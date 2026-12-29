@@ -33,6 +33,12 @@ During a [local replay](test262/README.md), open `artifacts/test262/replay.svg` 
 
 [Coverage by area and milestone](docs/benchmarks/areas.md) tracks 24 areas, with counts for each milestone and the remaining files in each area. [CI performance by commit](docs/benchmarks/README.md) compares throughput, worker counts, batch times and peak memory across measured runs.
 
+## Verifying compiler output
+
+The proof target is the JavaScript that will run. A [tsc-rs example](https://github.com/kazhiramatsu/tsc-rs/blob/86b744f976371748c23aa5ea24a3970cb3d5cec1/proofs/interop/README.md) checks the emitted bytes, including [calls through an imported callback](https://github.com/kazhiramatsu/tsc-rs/blob/86b744f976371748c23aa5ea24a3970cb3d5cec1/proofs/interop/linked/batch.mts). The separate type-erasure theorem covers a smaller single-module language.
+
+The [integration plan](docs/design/javascript-lean/compiler-output.md) explains how [Touchstone](https://github.com/kazhiramatsu/touchstone/blob/7c1ca5a050dfb92cc7c9816fac5439ef501e80f1/README.md) could identify possible callees and how Lean would check their preconditions against the emitted code. For example, knowing that an argument is a BigInt still leaves the obligation to exclude zero before division. Using the resulting facts in [Garnet](https://github.com/kazhiramatsu/garnet/blob/278e3fb3e1d348a657d91f54ba85208371b9d290/README.md) would also require proving that the optimization preserves the observable behavior. Neither tool is required to run the verifier.
+
 ## Composing proofs across statements
 
 [Lean contract rules](docs/design/javascript-lean/composition.md) connect operations through their intermediate state, including effects before an exception. For example, deleting a mapped argument breaks its link to a parameter. Defining the index again cannot restore that link. Every accepted argument-map script has a [proof for each split of its statement list](lean/Test262ArgumentSequence.lean). The same rules cover ordinary property access, argument evaluation and cleanup for computations with normal or throwing exits.

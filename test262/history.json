@@ -338,6 +338,13 @@
       "provedVariants": 88567,
       "digest": "80638a791f21f1836a133472543095b95afe5744acd6ac7c314359bb85c41ffc",
       "date": "2026-12-30"
+    },
+    {
+      "label": "46275 files with duration conversions",
+      "proved": 46275,
+      "provedVariants": 88975,
+      "digest": "97c774e742ef71f6c7f93b86dbdad1e140548b8eb64e306c84687a1aa38c20a0",
+      "date": "2026-12-30"
     }
   ]
 }

@@ -22,10 +22,14 @@ import { typedImmutableBufferSliceProfile, typedImmutableBufferSliceMetadata,
 import { typedImmutableBufferConversionsProfile, typedImmutableBufferConversionsMetadata,
   observeTypedImmutableBufferConversions } from "./typed-immutable-buffer-conversions.mjs";
 
+import { typedImmutableDataViewProfile, typedImmutableDataViewMetadata,
+  observeTypedImmutableDataView } from "./typed-immutable-data-view.mjs";
+
 import { typedImmutableUint8Profile, typedImmutableUint8Metadata,
   observeTypedImmutableUint8 } from "./typed-immutable-uint8.mjs";
 
 const runtimes = [
+  [typedImmutableDataViewProfile, typedImmutableDataViewMetadata, observeTypedImmutableDataView],
   [typedImmutableUint8Profile, typedImmutableUint8Metadata, observeTypedImmutableUint8],
   [typedImmutableBufferConversionsProfile, typedImmutableBufferConversionsMetadata, observeTypedImmutableBufferConversions],
   [typedImmutableBufferSliceProfile, typedImmutableBufferSliceMetadata, observeTypedImmutableBufferSlice],

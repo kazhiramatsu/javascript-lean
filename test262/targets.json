@@ -50009,5 +50009,295 @@
     "test/built-ins/SetIteratorPrototype/Symbol.toStringTag.js",
     "test/built-ins/SetIteratorPrototype/next/length.js",
     "test/built-ins/SetIteratorPrototype/next/name.js"
+  ],
+  "uriOctets": [
+    "test/built-ins/decodeURI/S15.1.3.1_A2.3_T1.js",
+    "test/built-ins/decodeURI/S15.1.3.1_A2.4_T1.js",
+    "test/built-ins/decodeURI/S15.1.3.1_A2.5_T1.js",
+    "test/built-ins/decodeURIComponent/S15.1.3.2_A2.3_T1.js",
+    "test/built-ins/decodeURIComponent/S15.1.3.2_A2.4_T1.js",
+    "test/built-ins/decodeURIComponent/S15.1.3.2_A2.5_T1.js"
+  ],
+  "errorReceiverBag": [
+    "test/built-ins/Object/defineProperties/15.2.3.7-2-15.js"
+  ],
+  "uriWrite": [
+    "test/built-ins/encodeURI/S15.1.3.3_A2.2_T1.js",
+    "test/built-ins/encodeURI/S15.1.3.3_A2.3_T1.js",
+    "test/built-ins/encodeURI/S15.1.3.3_A2.4_T1.js",
+    "test/built-ins/encodeURI/S15.1.3.3_A2.4_T2.js",
+    "test/built-ins/encodeURI/S15.1.3.3_A2.5_T1.js",
+    "test/built-ins/encodeURIComponent/S15.1.3.4_A2.2_T1.js",
+    "test/built-ins/encodeURIComponent/S15.1.3.4_A2.3_T1.js",
+    "test/built-ins/encodeURIComponent/S15.1.3.4_A2.4_T1.js",
+    "test/built-ins/encodeURIComponent/S15.1.3.4_A2.4_T2.js",
+    "test/built-ins/encodeURIComponent/S15.1.3.4_A2.5_T1.js"
+  ],
+  "errorCreateCopy": [
+    "test/built-ins/Object/create/15.2.3.5-4-14.js",
+    "test/built-ins/Object/create/15.2.3.5-4-37.js"
+  ],
+  "documentFormHook": [
+    "test/built-ins/Object/defineProperty/S15.2.3.6_A1.js"
+  ],
+  "asyncDisposeSurface": [
+    "test/built-ins/AsyncIteratorPrototype/Symbol.asyncDispose/is-function.js",
+    "test/built-ins/AsyncIteratorPrototype/Symbol.asyncDispose/return-val.js"
+  ],
+  "asyncDisposeDescriptor": [
+    "test/built-ins/AsyncIteratorPrototype/Symbol.asyncDispose/length.js",
+    "test/built-ins/AsyncIteratorPrototype/Symbol.asyncDispose/name.js",
+    "test/built-ins/AsyncIteratorPrototype/Symbol.asyncDispose/prop-desc.js"
+  ],
+  "asyncDisposeReturn": [
+    "test/built-ins/AsyncIteratorPrototype/Symbol.asyncDispose/throw-rejected-return.js",
+    "test/built-ins/AsyncIteratorPrototype/Symbol.asyncDispose/throw-return-getter.js",
+    "test/built-ins/AsyncIteratorPrototype/Symbol.asyncDispose/throw-return.js"
+  ],
+  "dateAppearance": [
+    "test/built-ins/Date/S15.9.3.1_A1_T1.js",
+    "test/built-ins/Date/S15.9.3.1_A1_T2.js",
+    "test/built-ins/Date/S15.9.3.1_A1_T3.js",
+    "test/built-ins/Date/S15.9.3.1_A1_T4.js",
+    "test/built-ins/Date/S15.9.3.1_A1_T5.js",
+    "test/built-ins/Date/S15.9.3.1_A1_T6.js",
+    "test/built-ins/Date/S15.9.3.1_A2_T1.js",
+    "test/built-ins/Date/S15.9.3.1_A2_T2.js",
+    "test/built-ins/Date/S15.9.3.1_A2_T3.js",
+    "test/built-ins/Date/S15.9.3.1_A2_T4.js",
+    "test/built-ins/Date/S15.9.3.1_A2_T5.js",
+    "test/built-ins/Date/S15.9.3.1_A2_T6.js",
+    "test/built-ins/Date/S15.9.3.1_A3_T1.1.js",
+    "test/built-ins/Date/S15.9.3.1_A3_T1.2.js",
+    "test/built-ins/Date/S15.9.3.1_A3_T2.1.js",
+    "test/built-ins/Date/S15.9.3.1_A3_T2.2.js",
+    "test/built-ins/Date/S15.9.3.1_A3_T3.1.js",
+    "test/built-ins/Date/S15.9.3.1_A3_T3.2.js",
+    "test/built-ins/Date/S15.9.3.1_A3_T4.1.js",
+    "test/built-ins/Date/S15.9.3.1_A3_T4.2.js",
+    "test/built-ins/Date/S15.9.3.1_A3_T5.1.js",
+    "test/built-ins/Date/S15.9.3.1_A3_T5.2.js",
+    "test/built-ins/Date/S15.9.3.1_A3_T6.1.js",
+    "test/built-ins/Date/S15.9.3.1_A3_T6.2.js"
+  ],
+  "generatorResource": [
+    "test/language/statements/using/initializer-disposed-at-end-of-generatorbody.js"
+  ],
+  "asyncGeneratorResource": [
+    "test/language/statements/await-using/initializer-Symbol.asyncDispose-called-at-end-of-asyncgeneratorbody.js",
+    "test/language/statements/await-using/initializer-Symbol.dispose-called-at-end-of-asyncgeneratorbody.js",
+    "test/language/statements/using/initializer-disposed-at-end-of-asyncgeneratorbody.js"
+  ],
+  "dateConstantUse": [
+    "test/built-ins/Date/S15.9.3.2_A1_T1.js",
+    "test/built-ins/Date/S15.9.3.2_A2_T1.js",
+    "test/built-ins/Date/S15.9.3.2_A3_T1.1.js",
+    "test/built-ins/Date/S15.9.3.2_A3_T1.2.js"
+  ],
+  "typedImmutableDataView": [
+    "test/built-ins/DataView/prototype/setBigInt64/immutable-buffer.js",
+    "test/built-ins/DataView/prototype/setBigUint64/immutable-buffer.js",
+    "test/built-ins/DataView/prototype/setFloat16/immutable-buffer.js",
+    "test/built-ins/DataView/prototype/setFloat32/immutable-buffer.js",
+    "test/built-ins/DataView/prototype/setFloat64/immutable-buffer.js",
+    "test/built-ins/DataView/prototype/setInt16/immutable-buffer.js",
+    "test/built-ins/DataView/prototype/setInt32/immutable-buffer.js",
+    "test/built-ins/DataView/prototype/setInt8/immutable-buffer.js",
+    "test/built-ins/DataView/prototype/setUint16/immutable-buffer.js",
+    "test/built-ins/DataView/prototype/setUint32/immutable-buffer.js",
+    "test/built-ins/DataView/prototype/setUint8/immutable-buffer.js"
+  ],
+  "yieldRelation": [
+    "test/language/expressions/yield/in-rltn-expr.js",
+    "test/language/expressions/yield/star-in-rltn-expr.js"
+  ],
+  "scalarConstructor": [
+    "test/built-ins/BigInt/parseInt/nonexistent.js",
+    "test/built-ins/Boolean/prototype/S15.6.3.1_A4.js"
+  ],
+  "scalarConstructorProbe": [
+    "test/built-ins/Boolean/prototype/S15.6.3.1_A2.js"
+  ],
+  "scalarConstructorStrict": [
+    "test/built-ins/Boolean/prototype/S15.6.3.1_A3.js"
+  ],
+  "datePoison": [
+    "test/built-ins/Date/S15.9.3.1_A4_T0.js",
+    "test/built-ins/Date/S15.9.3.1_A4_T1.js",
+    "test/built-ins/Date/S15.9.3.1_A4_T2.js",
+    "test/built-ins/Date/S15.9.3.1_A4_T3.js",
+    "test/built-ins/Date/S15.9.3.1_A4_T4.js",
+    "test/built-ins/Date/S15.9.3.1_A4_T5.js",
+    "test/built-ins/Date/S15.9.3.1_A4_T6.js"
+  ],
+  "dateForward": [
+    "test/built-ins/Date/S15.9.3.1_A6_T1.js",
+    "test/built-ins/Date/S15.9.3.1_A6_T2.js",
+    "test/built-ins/Date/S15.9.3.1_A6_T3.js",
+    "test/built-ins/Date/S15.9.3.1_A6_T4.js",
+    "test/built-ins/Date/S15.9.3.1_A6_T5.js"
+  ],
+  "yieldOperand": [
+    "test/language/expressions/yield/rhs-iter.js",
+    "test/language/expressions/yield/rhs-unresolvable.js"
+  ],
+  "yieldWith": [
+    "test/language/expressions/yield/from-with.js"
+  ],
+  "scalarArgument": [
+    "test/built-ins/Boolean/S15.6.1.1_A1_T4.js",
+    "test/built-ins/Boolean/S9.2_A1_T1.js",
+    "test/built-ins/Boolean/S9.2_A6_T1.js",
+    "test/built-ins/Boolean/symbol-coercion.js",
+    "test/built-ins/Number/isFinite/arg-is-not-number.js",
+    "test/built-ins/Number/isInteger/arg-is-not-number.js",
+    "test/built-ins/Number/isNaN/arg-is-not-number.js",
+    "test/built-ins/Number/isSafeInteger/arg-is-not-number.js"
+  ],
+  "temporalDurationInfinity": [
+    "test/built-ins/Temporal/Duration/from/infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/Duration/prototype/add/infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/Duration/prototype/add/negative-infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/Duration/prototype/subtract/infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/Duration/prototype/subtract/negative-infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/Duration/prototype/with/infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/Duration/prototype/with/negative-infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/Instant/prototype/add/infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/Instant/prototype/add/negative-infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/Instant/prototype/subtract/infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/Instant/prototype/subtract/negative-infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/PlainDate/prototype/add/infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/PlainDate/prototype/add/negative-infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/PlainDate/prototype/subtract/infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/PlainDate/prototype/subtract/negative-infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/add/infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/add/negative-infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/subtract/infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/subtract/negative-infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/PlainTime/prototype/add/infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/PlainTime/prototype/add/negative-infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/PlainTime/prototype/subtract/infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/PlainTime/prototype/subtract/negative-infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/add/infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/add/negative-infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/subtract/infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/subtract/negative-infinity-throws-rangeerror.js"
+  ],
+  "yieldLiteral": [
+    "test/language/expressions/yield/rhs-regexp.js",
+    "test/language/expressions/yield/rhs-template-middle.js"
+  ],
+  "dateRelative": [
+    "test/built-ins/Date/S15.9.3.1_A5_T1.js",
+    "test/built-ins/Date/S15.9.3.1_A5_T2.js",
+    "test/built-ins/Date/S15.9.3.1_A5_T3.js",
+    "test/built-ins/Date/S15.9.3.1_A5_T4.js",
+    "test/built-ins/Date/S15.9.3.1_A5_T5.js",
+    "test/built-ins/Date/S15.9.3.1_A5_T6.js"
+  ],
+  "numberSpelling": [
+    "test/built-ins/Number/S9.3.1_A2_U180E.js",
+    "test/built-ins/Number/S9.3.1_A3_T2.js",
+    "test/built-ins/Number/S9.3.1_A3_T2_U180E.js",
+    "test/built-ins/Number/S9.3.1_A4_T2.js",
+    "test/built-ins/Number/S9.3.1_A5_T3.js",
+    "test/built-ins/Number/S9.3.1_A6_T1.js",
+    "test/built-ins/Number/S9.3.1_A6_T2.js"
+  ],
+  "generatorArity": [
+    "test/language/rest-parameters/expected-argument-count-binding-pattern-arrow-function.js",
+    "test/language/rest-parameters/expected-argument-count-binding-pattern-async-arrow-function.js",
+    "test/language/rest-parameters/expected-argument-count-binding-pattern-async-function.js",
+    "test/language/rest-parameters/expected-argument-count-binding-pattern-async-generator-function.js",
+    "test/language/rest-parameters/expected-argument-count-binding-pattern-class-constructor.js",
+    "test/language/rest-parameters/expected-argument-count-binding-pattern-class-method.js",
+    "test/language/rest-parameters/expected-argument-count-binding-pattern-function-declaration.js",
+    "test/language/rest-parameters/expected-argument-count-binding-pattern-function-expression.js",
+    "test/language/rest-parameters/expected-argument-count-binding-pattern-generator-function.js",
+    "test/language/rest-parameters/expected-argument-count-binding-pattern-method.js",
+    "test/language/rest-parameters/expected-argument-count.js"
+  ],
+  "generatorArityNames": [
+    "test/language/expressions/async-arrow-function/name.js",
+    "test/language/expressions/async-function/name.js",
+    "test/language/expressions/async-generator/name.js"
+  ],
+  "dateStatics": [
+    "test/built-ins/Date/S15.9.4_A1.js",
+    "test/built-ins/Date/S15.9.4_A2.js",
+    "test/built-ins/Date/S15.9.4_A3.js",
+    "test/built-ins/Date/S15.9.4_A4.js",
+    "test/built-ins/Date/S15.9.4_A5.js",
+    "test/built-ins/Date/now/15.9.4.4-0-4.js"
+  ],
+  "dateUtc": [
+    "test/built-ins/Date/UTC/infinity-make-day.js",
+    "test/built-ins/Date/UTC/infinity-make-time.js",
+    "test/built-ins/Date/UTC/nans.js",
+    "test/built-ins/Date/UTC/no-arg.js",
+    "test/built-ins/Date/UTC/non-integer-values.js",
+    "test/built-ins/Date/UTC/overflow-make-day.js",
+    "test/built-ins/Date/UTC/overflow-make-time.js",
+    "test/built-ins/Date/UTC/return-value.js",
+    "test/built-ins/Date/UTC/time-clip.js",
+    "test/built-ins/Date/UTC/year-offset.js"
+  ],
+  "generatorCaptured": [
+    "test/language/expressions/function/arguments-with-arguments-fn.js",
+    "test/language/expressions/function/arguments-with-arguments-lex.js",
+    "test/language/expressions/generators/arguments-with-arguments-fn.js",
+    "test/language/expressions/generators/arguments-with-arguments-lex.js",
+    "test/language/statements/generators/arguments-with-arguments-fn.js",
+    "test/language/statements/generators/arguments-with-arguments-lex.js"
+  ],
+  "generatorClosed": [
+    "test/language/expressions/function/scope-name-var-close.js",
+    "test/language/expressions/generators/scope-name-var-close.js"
+  ],
+  "generatorFrozen": [
+    "test/language/expressions/function/scope-name-var-open-non-strict.js",
+    "test/language/expressions/generators/scope-name-var-open-non-strict.js"
+  ],
+  "generatorFrozenStrict": [
+    "test/language/expressions/function/scope-name-var-open-strict.js",
+    "test/language/expressions/generators/scope-name-var-open-strict.js"
+  ],
+  "temporalDurationLimit": [
+    "test/built-ins/Temporal/Duration/compare/argument-duration-out-of-range.js",
+    "test/built-ins/Temporal/Duration/prototype/add/argument-duration-out-of-range.js",
+    "test/built-ins/Temporal/Duration/prototype/subtract/argument-duration-out-of-range.js",
+    "test/built-ins/Temporal/Instant/prototype/add/argument-duration-out-of-range.js",
+    "test/built-ins/Temporal/Instant/prototype/subtract/argument-duration-out-of-range.js",
+    "test/built-ins/Temporal/PlainDate/prototype/add/argument-duration-out-of-range.js",
+    "test/built-ins/Temporal/PlainDate/prototype/subtract/argument-duration-out-of-range.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/add/argument-duration-out-of-range.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/subtract/argument-duration-out-of-range.js",
+    "test/built-ins/Temporal/PlainTime/prototype/add/argument-duration-out-of-range.js",
+    "test/built-ins/Temporal/PlainTime/prototype/subtract/argument-duration-out-of-range.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/add/argument-duration-out-of-range.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/subtract/argument-duration-out-of-range.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/add/argument-duration-out-of-range.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/subtract/argument-duration-out-of-range.js"
+  ],
+  "numberHooks": [
+    "test/built-ins/Number/S8.12.8_A3.js",
+    "test/built-ins/Number/S8.12.8_A4.js",
+    "test/built-ins/Number/return-abrupt-tonumber-value.js"
+  ],
+  "datePrecision": [
+    "test/built-ins/Date/TimeClip_negative_zero.js",
+    "test/built-ins/Date/UTC/fp-evaluation-order.js",
+    "test/built-ins/Date/makedate-float-arithmetic.js"
+  ],
+  "dateCopy": [
+    "test/built-ins/Date/construct_with_date.js"
+  ],
+  "generatorFormal": [
+    "test/language/expressions/await/await-in-generator.js",
+    "test/language/expressions/generators/implicit-name.js",
+    "test/language/expressions/generators/no-name.js"
+  ],
+  "numberBoxed": [
+    "test/built-ins/Number/S9.3_A5_T1.js"
   ]
 }
