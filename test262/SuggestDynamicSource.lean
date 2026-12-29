@@ -6,6 +6,8 @@ import Test262DynamicDeferredAbrupt
 import Test262ModuleDeferredProof
 import Test262ModuleDeferredOrder
 import Test262ModuleSync
+import Test262ModuleTraversal
+import Test262ModuleSchedule
 import Test262ModulePayload
 import Test262ModuleDelivery
 import Test262ModuleComponent
@@ -38,7 +40,7 @@ private def select (kind header body : String) : Option String := do
   let graph := ["moduleDeferredAsync","moduleDeferredOrder","moduleDeferredSyntax"].contains kind
   let deferred := kind == "moduleDeferred" || kind == "moduleDeferredPrivate"
   let leaf := kind == "dynamicDeferredLeaf" || kind == "dynamicDeferredLeafSloppy"
-  if ["moduleDeferredReject", "moduleDeferredThrow", "moduleDeferredMissing"].contains kind || ["moduleDeferredJSON", "moduleDeferredExotic", "moduleDeferredTag"].contains kind || ["moduleDeferredIdentity"].contains kind || ["moduleDeferredCoordination"].contains kind || ["moduleDeferredComponent"].contains kind || ["moduleDeferredDelivery"].contains kind || ["moduleText", "moduleBytes"].contains kind || cycle || graph || leaf || kind == "asyncDeferredAbrupt" || realm || deferred || kind == "asyncSourceRefusal" || kind == "asyncSourceIndirect" || kind == "asyncSourceAwait" || kind == "moduleSourceExport" || kind == "asyncSourceReject" || kind == "dynamicSourceObject" || kind == "dynamicSourceObjectSloppy" then
+  if ["moduleDeferredReject", "moduleDeferredThrow", "moduleDeferredMissing"].contains kind || ["moduleDeferredJSON", "moduleDeferredExotic", "moduleDeferredTag"].contains kind || ["moduleDeferredIdentity"].contains kind || ["moduleDeferredCoordination"].contains kind || ["moduleDeferredComponent"].contains kind || ["moduleDeferredDelivery"].contains kind || ["moduleText", "moduleBytes"].contains kind || ["moduleSchedule", "moduleScheduleCycle"].contains kind || cycle || graph || leaf || kind == "asyncDeferredAbrupt" || realm || deferred || kind == "asyncSourceRefusal" || kind == "asyncSourceIndirect" || kind == "asyncSourceAwait" || kind == "moduleSourceExport" || kind == "asyncSourceReject" || kind == "dynamicSourceObject" || kind == "dynamicSourceObjectSloppy" then
     let .ok (.arr entries) := Lean.Json.parse body | none
     let mut files : Array Modules.File := #[]
     for pair in entries do
@@ -56,6 +58,8 @@ private def select (kind header body : String) : Option String := do
     else if kind == "moduleDeferredDelivery" then guard (ModuleDelivery.check files.toList)
     else if kind == "moduleText" then guard (ModulePayload.check .text files.toList)
     else if kind == "moduleBytes" then guard (ModulePayload.check .bytes files.toList)
+    else if kind == "moduleSchedule" then guard (ModuleSchedule.check false files.toList)
+    else if kind == "moduleScheduleCycle" then guard (ModuleSchedule.check true files.toList)
     else if cycle then guard (ModuleSync.check (kind == "moduleDeferredCycleAsync") files.toList)
     else if graph then guard (ModuleDeferredGraph.check (kind == "moduleDeferredAsync")
       (kind != "moduleDeferredSyntax") files.toList)

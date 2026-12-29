@@ -20,6 +20,7 @@ import { isReuse, reuseAssertions, validateReuse } from "./import-reuse.mjs";
 import { activeTests, checkActive } from "./dynamic-script.mjs";
 import { nativeScript, observeNativeScript, validateNativeScript } from "./source-script.mjs";
 import { deferredCall, validateDeferredCall } from "./deferred-call.mjs";
+import { schedule, scheduleResults } from "./module-schedule.mjs";
 import { payload, payloadInputs, observePayload } from "./module-payload.mjs";
 import { deferredOrder, observeOrder, orderMetadata } from "./deferred-order.mjs";
 import { deferred, observeDeferred, validateDeferred } from "./deferred-native.mjs";
@@ -361,6 +362,7 @@ function runModules(cases, harness, controlsOnly) {
     for (const name of row.harness) helpers[name] = harness.get(name);
     return { path: row.path, source, phase: row.phase, type: row.type,
       harness: row.harness, dependencies, linkMessage, runtimeMessage, asynchronous, failedReaction,
+      log: schedule(profile) ? (asynchronous ? "logs" : "test262") : null,
       reuse, once, order, metaConversion, resourceLoop, rejectedOrder: profile === "moduleOrderEdition",
       computedKeys: profile === "moduleAsyncKeys",
       sourceRealm: sourceRealm(profile) ? validateSourceRealm(row,profile,dependencies) : null,
@@ -581,6 +583,7 @@ function graph(context, test) {
     return child;
   }
   function verifyRequests() {
+    if (test.log) return scheduleResults(test,context,requests,opened,modules);
     if (test.sourcePhase) {
       const names = test.dependencies.map(d => d.specifier);
       assert.deepEqual(requests, names, test.path);
@@ -831,6 +834,7 @@ async function check(test, helpers) {
       assert.ok(!(letter in ctx), "unexpected global binding " + letter);
     }
   }
+  if (test.log) assert.ok(!(test.log in ctx),test.path);
   const { parse, link, evaluate, dynamic, verifyRequests, timeline, sourceRequests } = graph(ctx, test);
   if (test.phase === "positive") {
     let comparisons = test.rejection ? 1 : undefined;

@@ -46379,17 +46379,7 @@
     "test/staging/sm/Iterator/prototype/reduce/error-from-correct-realm.js",
     "test/staging/sm/Iterator/prototype/some/error-from-correct-realm.js"
   ],
-  "atomicRevalidate": [
-    "test/built-ins/Atomics/add/revalidate-range.js",
-    "test/built-ins/Atomics/and/revalidate-range.js",
-    "test/built-ins/Atomics/compareExchange/revalidate-range.js",
-    "test/built-ins/Atomics/exchange/revalidate-range.js",
-    "test/built-ins/Atomics/load/revalidate-range.js",
-    "test/built-ins/Atomics/or/revalidate-range.js",
-    "test/built-ins/Atomics/store/revalidate-range.js",
-    "test/built-ins/Atomics/sub/revalidate-range.js",
-    "test/built-ins/Atomics/xor/revalidate-range.js"
-  ],
+  "atomicRevalidate": [],
   "typedReverseLength": [
     "test/built-ins/TypedArray/prototype/reverse/BigInt/get-length-uses-internal-arraylength.js",
     "test/built-ins/TypedArray/prototype/reverse/get-length-uses-internal-arraylength.js"
@@ -46397,5 +46387,27 @@
   "typedSortLength": [
     "test/built-ins/TypedArray/prototype/sort/BigInt/arraylength-internal.js",
     "test/built-ins/TypedArray/prototype/sort/arraylength-internal.js"
+  ],
+  "iteratorRealmResult": [
+    "test/staging/sm/Iterator/from/wrap-new-global.js",
+    "test/staging/sm/Iterator/prototype/toArray/create-in-current-realm.js"
+  ],
+  "moduleSchedule": [
+    "test/language/module-code/top-level-await/dfs-invariant.js"
+  ],
+  "moduleScheduleCycle": [
+    "test/language/module-code/top-level-await/pending-async-dep-from-cycle.js"
+  ],
+  "typedReverseProps": [
+    "test/built-ins/TypedArray/prototype/reverse/BigInt/preserves-non-numeric-properties.js",
+    "test/built-ins/TypedArray/prototype/reverse/preserves-non-numeric-properties.js"
+  ],
+  "typedSortPrimitive": [
+    "test/built-ins/TypedArray/prototype/sort/BigInt/sortcompare-with-no-tostring.js",
+    "test/built-ins/TypedArray/prototype/sort/sortcompare-with-no-tostring.js"
+  ],
+  "iteratorArrayResult": [
+    "test/staging/sm/Iterator/prototype/toArray/iterator-empty.js",
+    "test/staging/sm/Iterator/prototype/toArray/toArray.js"
   ]
 }

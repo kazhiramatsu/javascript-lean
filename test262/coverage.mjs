@@ -18,6 +18,7 @@ import { keyProfile, validateKeyDifference } from "./key-conversion.mjs";
 import { publicationPath, publicationProfile, validatePublication } from "./eval-publication.mjs";
 import { evalSpreadPath, validateEvalSpread } from "./call-eval-spread.mjs";
 import { annexNestedPath, validateAnnexNested } from "./annex-local-alias.mjs";
+import { atomicRevalidateDifference, validateAtomicRevalidate } from "./atomic-revalidate.mjs";
 import { withResizeDifference, validateWithResizeDifference } from "./typed-with-resize.mjs";
 import { regionPath, regionProfile, validateRegionArgs } from "./species-region.mjs";
 import { callTailPath, callTailProfile, validateCallTail } from "./call-tail.mjs";
@@ -127,6 +128,8 @@ export function differenceMetadata(row,profile) {
     validateEvalSpread(row,profile);
   } else if (profile === "annexNested") {
     validateAnnexNested(row,profile);
+  } else if (profile === "atomicRevalidate") {
+    validateAtomicRevalidate(row,profile);
   } else if (profile === "typedWithResize") {
     validateWithResizeDifference(row,profile);
   } else if (profile === regionProfile) {
@@ -219,6 +222,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
   }
   for (const path of byPath.keys()) {
     assert.notEqual(path,annexNestedPath,"unexpected nested declaration credit");
+    assert.ok(!atomicRevalidateDifference(path),"unexpected atomics credit for " + path);
     assert.ok(!withResizeDifference(path),"unexpected resize credit for " + path);
     assert.ok(path !== exportConflict && !orderDifference(path) && !deferredDifference(path) && !deferredCallPath(path),
       "unexpected import credit for " + path);
