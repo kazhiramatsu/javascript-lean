@@ -104,10 +104,6 @@ export function dependenciesFor(inventory, row, names, profile) {
     assert.ok(Array.isArray(names) && names.length <= 1, row.path);
     if (names.length) assert.match(names[0], /\.m?js$/);
   }
-  if (profile === "moduleDeferredMissing") {
-    const path = dirname(row.path) + "/missing.js";
-    assert.ok(!inventory.files.has(path) && !inventory.auxiliary.has(path), "expected absent input " + path);
-  }
   if (profile === "asyncMissing") {
     const path = dirname(row.path) + "/" + absentRequest.slice(2);
     assert.ok(!inventory.files.has(path) && !inventory.auxiliary.has(path), "expected absent input " + path);

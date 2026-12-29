@@ -63,6 +63,7 @@ import { typedOwnDetachProfile, typedOwnDetachMetadata, typedOwnDetachPlan } fro
 import { typedDefineProfile, typedDefineMetadata, typedDefinePlan } from "./typed-define.mjs";
 import { typedRelativeProfile, typedRelativeMetadata, typedRelativePlan } from "./typed-relative.mjs";
 import { typedWithProfile, typedWithMetadata, typedWithPlan } from "./typed-with.mjs";
+import { typedWithEditProfile, typedWithEditMetadata, typedWithEditPlan } from "./typed-with-edit.mjs";
 import { typedInputProfile, typedInputMetadata, typedInputPlan } from "./typed-input.mjs";
 import { typedRangeProfile, typedRangeMetadata, typedRangePlan } from "./typed-range.mjs";
 import { typedSetProfile, typedSetMetadata, typedSetPlan } from "./typed-set.mjs";
@@ -3618,8 +3619,15 @@ const modules = [
   "Test262AnnexCapture",
   "ObjectTypedWith", "Test262TypedSameType", "Test262TypedWithLoop", "Test262TypedWithRead",
   "Test262TypedWithCast", "Test262TypedWithRun", "Test262TypedWith",
+  "Test262TypedMutation", "Test262TypedWithEditRead", "Test262TypedWithEditMachine",
+  "Test262TypedWithEdit",
+  "Test262AnnexGlobalProbe", "Test262AnnexGlobalPrepare", "Test262AnnexGlobalPublish",
+  "Test262AnnexGlobalRun", "Test262AnnexGlobalEffects", "Test262AnnexGlobalRead",
+  "Test262AnnexGlobal",
 ];
 const checks = [
+  "Test262AnnexGlobalTests",
+  "Test262TypedWithEditTests",
   "Test262TypedWithTests",
   "Test262AnnexCaptureTests",
   "Test262IteratorSurfaceAudit", "Test262IteratorSurfaceOrdinary", "Test262IteratorSurfaceWrong",
@@ -6796,6 +6804,8 @@ const profiles = {
   annexCapture: { phase: "positive", template: "AnnexCapture" },
   typedWithValues: { phase: "positive", template: "TypedWithValues", includes: ["testTypedArray.js","compareArray.js"] },
   typedWithCalls: { phase: "positive", template: "TypedWithCalls", includes: ["testTypedArray.js"] },
+  typedWithEdit: { phase: "positive", template: "TypedWithEdit", includes: ["testTypedArray.js","compareArray.js"] },
+  annexGlobal: { phase: "positive", template: "AnnexGlobal", includes: ["fnGlobalObject.js","propertyHelper.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6959,6 +6969,9 @@ const typedRelativeProfiles = new Set([
 ]);
 const typedWithProfiles = new Set([
   "typedWithValues", "typedWithCalls",
+]);
+const typedWithEditProfiles = new Set([
+  "typedWithEdit",
 ]);
 const typedInputProfiles = new Set([
   "typedInputHooks",
@@ -7144,6 +7157,7 @@ export function route(row, profile) {
   if (typedDefineProfiles.has(profile)) return typedDefineMetadata(row,profile);
   if (typedRelativeProfiles.has(profile)) return typedRelativeMetadata(row,profile);
   if (typedWithProfiles.has(profile)) return typedWithMetadata(row,profile);
+  if (typedWithEditProfiles.has(profile)) return typedWithEditMetadata(row,profile);
   if (typedInputProfiles.has(profile)) return typedInputMetadata(row,profile);
   if (typedRangeProfiles.has(profile)) return typedRangeMetadata(row,profile);
   if (typedSetProfiles.has(profile)) return typedSetMetadata(row,profile);
@@ -7840,6 +7854,7 @@ export function observe({ row, source, profile }, harness) {
     : typedDefineProfiles.has(profile) ? typedDefinePlan(row,source,harness,profile)
     : typedRelativeProfiles.has(profile) ? typedRelativePlan(row,source,harness,profile)
     : typedWithProfiles.has(profile) ? typedWithPlan(row,source,harness,profile)
+    : typedWithEditProfiles.has(profile) ? typedWithEditPlan(row,source,harness,profile)
     : typedInputProfiles.has(profile) ? typedInputPlan(row,source,harness,profile)
     : typedRangeProfiles.has(profile) ? typedRangePlan(row,source,harness,profile)
     : typedSetProfiles.has(profile) ? typedSetPlan(row,source,harness,profile)
@@ -8712,6 +8727,7 @@ export function selectorFor(kind) {
   if (["typedDefineOrdinary","typedDefineNumeric","typedDefineClosed"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedRelative"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedWithValues","typedWithCalls"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedWithEdit"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
@@ -8804,6 +8820,7 @@ export function selectorFor(kind) {
   if (["annexScript"].includes(kind)) return "test262/SuggestCall.lean";
   if (["annexParameter"].includes(kind)) return "test262/SuggestCall.lean";
   if (["annexCapture"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["annexGlobal"].includes(kind)) return "test262/SuggestCall.lean";
   if (kind.startsWith("eval") && forOfProfile(kind)) return "test262/SuggestEval.lean";
   if ((kind.startsWith("function") || kind.startsWith("ordinary")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";
@@ -10047,6 +10064,11 @@ export function suggestionInputs(inventory) {
     const typedWithMatch = typedWithProfile(row.path);
     if (typedWithMatch) {
       candidates.push(JSON.stringify([row.path,typedWithMatch,...split(inventory.read(row))]));
+      continue;
+    }
+    const typedEditMatch = typedWithEditProfile(row.path);
+    if (typedEditMatch) {
+      candidates.push(JSON.stringify([row.path,typedEditMatch,...split(inventory.read(row))]));
       continue;
     }
     const inputProfile = typedInputProfile(row.path);

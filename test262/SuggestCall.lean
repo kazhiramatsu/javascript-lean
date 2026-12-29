@@ -37,6 +37,7 @@ import Test262AnnexBarrier
 import Test262AnnexScript
 import Test262AnnexParameter
 import Test262AnnexCapture
+import Test262AnnexGlobal
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -439,6 +440,14 @@ private def annexCaptureCandidate (body : String) : Bool :=
     | some p => AnnexCapture.check p
     | none => false
 
+private def annexGlobalCandidate (body : String) : Bool :=
+  match AnnexGlobal.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AnnexGlobal.parse ts with
+    | some p => AnnexGlobal.checkKind false p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["callMember"] => do
@@ -640,6 +649,10 @@ private def choose (kind header body : String) : Option String :=
   | ["annexCapture"] => do
     guard (headerOK header)
     guard (annexCaptureCandidate body)
+    return kind
+  | ["annexGlobal"] => do
+    guard (headerOK header)
+    guard (annexGlobalCandidate body)
     return kind
   | _ => none
 

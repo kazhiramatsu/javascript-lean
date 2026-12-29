@@ -417,6 +417,9 @@ const groups = {
   ReplayAnnexCapture: [
     "AnnexCapture",
   ],
+  ReplayAnnexGlobal: [
+    "AnnexGlobal", "AnnexGlobalCompletion",
+  ],
   ReplayEval: [
     "ArrowEnvironmentSloppy", "ArrowEnvironment", "ArrowEnvironmentStrict",
     "ArrowSuper",
@@ -1147,6 +1150,7 @@ const groups = {
   ReplayTypedRelative: ["TypedRelative"],
   ReplayTypedWithValues: ["TypedWithValues"],
   ReplayTypedWithCalls: ["TypedWithCalls"],
+  ReplayTypedWithEdit: ["TypedWithEdit"],
   ReplayDescriptorView: ["DescriptorView"],
   ReplayDescriptorLine: ["DescriptorLine"],
   ReplayDescriptorFactory: ["DescriptorFactory"],
