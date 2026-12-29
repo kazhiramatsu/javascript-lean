@@ -188,10 +188,15 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
       ...row, path: f.path, sha256: f.sha256, includes: ["nativeFunctionMatcher.js"],
       harness: [...row.harness, "nativeFunctionMatcher.js"],
     }];
-    if (["asyncAtomicRace","asyncAtomicPair","asyncAtomicLocation","asyncAtomicWake"].includes(f.profile)) return [f.path, {
+    if (["asyncAtomicRace","asyncAtomicPair","asyncAtomicLocation","asyncAtomicWake","asyncAtomicPoll"].includes(f.profile)) return [f.path, {
       ...row, path:f.path, sha256:f.sha256, flags:["async"],
-      features:["Atomics.waitAsync","SharedArrayBuffer","TypedArray","Atomics",
-        ...(f.path.includes("/bigint/") ? ["BigInt"] : []),"arrow-function","async-functions"],
+      features:f.profile==="asyncAtomicPoll" ? (f.path.endsWith("/true-for-timeout.js")
+        ? ["Atomics.waitAsync","SharedArrayBuffer","TypedArray","Atomics",
+            ...(f.path.includes("/bigint/") ? ["BigInt"] : []),
+            "computed-property-names","Symbol","Symbol.toPrimitive","arrow-function"]
+        : ["Atomics.waitAsync","TypedArray","SharedArrayBuffer","destructuring-binding","Atomics","arrow-function"])
+        : ["Atomics.waitAsync","SharedArrayBuffer","TypedArray","Atomics",
+          ...(f.path.includes("/bigint/") ? ["BigInt"] : []),"arrow-function","async-functions"],
       includes:["atomicsHelper.js"],harness:[...row.harness,"doneprintHandle.js","atomicsHelper.js"],
     }];
     if (f.profile === "temporalClock") return [f.path, {
@@ -254,11 +259,11 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.divergences.files, 0);
   assert.equal(summary.moduleOutcomes.positive.diagnostics,1);
   assert.equal(summary.moduleOutcomes.positive.matched,0);
-  assert.deepEqual(summary.findings, { files: 223, variants: 405 });
+  assert.deepEqual(summary.findings, { files: 226, variants: 411 });
   assert.equal(summary.pending["Proposal difference"], 29);
   assert.equal(summary.pending["Implementation-defined rendering"], 28);
   assert.equal(summary.pending["Implementation-defined approximation"], 7);
-  assert.equal(summary.pending["Host assumption"], 28);
+  assert.equal(summary.pending["Host assumption"], 31);
   assert.equal(summary.pending["Enumeration order"], 1);
   assert.equal(summary.pending["Global binding"], 2);
   assert.equal(summary.pending["Declaration completion"], 32);
@@ -273,8 +278,9 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(notes.match(/Proposal method/g).length,27);
   assert.equal(notes.match(/Two mapped values/g).length,1);
   assert.equal(notes.match(/The measured interval must reach/g).length,18);
+  assert.equal(notes.match(/The polling loop checks/g).length,3);
   assert.equal(notes.match(/A notification before registration/g).length,2);
-  for (const item of reports.filter(f => ["asyncAtomicRace","asyncAtomicPair","asyncAtomicLocation","asyncAtomicWake"].includes(f.profile))) {
+  for (const item of reports.filter(f => ["asyncAtomicRace","asyncAtomicPair","asyncAtomicLocation","asyncAtomicWake","asyncAtomicPoll"].includes(f.profile))) {
     const base = files.get(item.path);
     assert.throws(() => route(base,"asyncAtomicAgent"),/diagnostic cannot receive coverage/);
     for (const patch of [{flags:[]},{modes:["strict"]},{features:[]},
