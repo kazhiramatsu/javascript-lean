@@ -73,6 +73,8 @@ import { typedSortProfile, typedSortMetadata, typedSortPlan } from "./typed-sort
 import { typedAnswerProfile, typedAnswerMetadata, typedAnswerPlan } from "./typed-answer.mjs";
 import { typedTransformProfile, typedTransformMetadata, typedTransformPlan } from "./typed-transform.mjs";
 import { typedFilterCutProfile, typedFilterCutMetadata, typedFilterCutPlan } from "./typed-filter-cut.mjs";
+import { typedReverseProfile, typedReverseMetadata, typedReversePlan } from "./typed-reverse.mjs";
+import { typedInPlaceLengthProfile, typedInPlaceLengthMetadata, typedInPlaceLengthPlan } from "./typed-in-place-length.mjs";
 import { typedInputProfile, typedInputMetadata, typedInputPlan } from "./typed-input.mjs";
 import { typedRangeProfile, typedRangeMetadata, typedRangePlan } from "./typed-range.mjs";
 import { typedSetProfile, typedSetMetadata, typedSetPlan } from "./typed-set.mjs";
@@ -3734,8 +3736,23 @@ const modules = [
   "Test262IteratorInnerThrowRealm", "Test262IteratorInnerThrowCalls", "Test262IteratorInnerThrowRun",
   "Test262IteratorInnerThrowRead", "Test262IteratorInnerThrow",
   "Test262AtomicRejectRun", "Test262AtomicRejectRead", "Test262AtomicReject",
+  "ObjectTypedMirror", "Test262TypedIndices", "Test262TypedSwapsStorage", "Test262TypedSwapsStep",
+  "Test262TypedSwaps", "Test262TypedSwapsZero", "Test262TypedReverseRegion",
+  "Test262TypedReverseIdentity", "Test262TypedReversePaint", "Test262TypedReverseAlias",
+  "Test262TypedReverseRead", "Test262TypedReverse",
+  "Test262IteratorRealms", "Test262IteratorRealmErrorCall", "Test262IteratorRealmErrorRun",
+  "Test262IteratorRealmErrorRead", "Test262IteratorRealmError",
+  "Test262AtomicRevalidateGate", "Test262AtomicRevalidateHooks", "Test262AtomicRevalidateState",
+  "Test262AtomicRevalidateConvert", "Test262AtomicRevalidateRun", "Test262AtomicRevalidateRead",
+  "Test262AtomicRevalidate",
+  "Test262TypedInPlaceLengthGetter", "Test262TypedInPlaceLengthRun", "Test262TypedInPlaceLength",
 ];
 const checks = [
+  "Test262TypedInPlaceLengthTests",
+  "Test262AtomicRevalidateTests",
+  "Test262IteratorRealmErrorAudit", "Test262IteratorRealmErrorOrdinary",
+  "Test262IteratorRealmErrorWrong", "Test262IteratorRealmErrorBoundary",
+  "Test262TypedReverseTests",
   "Test262AtomicRejectTests",
   "Test262IteratorInnerThrowAudit", "Test262IteratorInnerThrowOrdinary",
   "Test262IteratorInnerThrowWrong", "Test262IteratorInnerThrowBoundary",
@@ -7052,6 +7069,12 @@ const profiles = {
   iteratorRelayNested: { phase: "positive", template: "IteratorRelayNested" },
   iteratorInnerThrow: { phase: "positive", template: "IteratorInnerThrow" },
   atomicReject: { phase: "positive", template: "AtomicReject", includes: ["testTypedArray.js"] },
+  typedReverse: { phase: "positive", template: "TypedReverse", includes: ["testTypedArray.js"] },
+  typedReverseViews: { phase: "positive", template: "TypedReverseViews", includes: ["testTypedArray.js","compareArray.js"] },
+  iteratorRealmError: { phase: "positive", template: "IteratorRealmError", hosts: 1 },
+  atomicRevalidate: { phase: "positive", template: "AtomicRevalidate", includes: ["testAtomics.js","testTypedArray.js"] },
+  typedReverseLength: { phase: "positive", template: "TypedReverseLength", includes: ["testTypedArray.js"] },
+  typedSortLength: { phase: "positive", template: "TypedSortLength", includes: ["testTypedArray.js","compareArray.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -7254,6 +7277,12 @@ const typedTransformProfiles = new Set([
 const typedFilterCutProfiles = new Set([
   "typedFilterDetach", "typedFilterDraftDetach", "typedFilterDraftShrink",
 ]);
+const typedReverseProfiles = new Set([
+  "typedReverse", "typedReverseViews",
+]);
+const typedInPlaceLengthProfiles = new Set([
+  "typedReverseLength", "typedSortLength",
+]);
 const typedInputProfiles = new Set([
   "typedInputHooks",
   "typedInputCells",
@@ -7447,6 +7476,8 @@ export function route(row, profile) {
   if (typedAnswerProfiles.has(profile)) return typedAnswerMetadata(row,profile);
   if (typedTransformProfiles.has(profile)) return typedTransformMetadata(row,profile);
   if (typedFilterCutProfiles.has(profile)) return typedFilterCutMetadata(row,profile);
+  if (typedReverseProfiles.has(profile)) return typedReverseMetadata(row,profile);
+  if (typedInPlaceLengthProfiles.has(profile)) return typedInPlaceLengthMetadata(row,profile);
   if (typedInputProfiles.has(profile)) return typedInputMetadata(row,profile);
   if (typedRangeProfiles.has(profile)) return typedRangeMetadata(row,profile);
   if (typedSetProfiles.has(profile)) return typedSetMetadata(row,profile);
@@ -7652,7 +7683,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,sloppy ? ["noStrict"] : [],row.path);
     assert.deepEqual(row.modes,sloppy ? ["sloppy"] : ["sloppy","strict"],row.path);
   }
-  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper","descriptorFactory","descriptorFactoryHelper","descriptorBag","descriptorMirror","descriptorReceiver","descriptorReceiverHelper","prototypeObservation","prototypeObservationHelper","prototypeChain","prototypeChainHelper","descriptorRecoveryHelper","descriptorHidden","entryFailure","entryArray","entryArrayHelper","entryArrayCompare","entrySequence","entrySequenceCompare","prototypeChange","prototypeAccessor","prototypeBoundary","prototypeBoundaryLegacy","prototypeAttributes","boundNewTarget","boundMetadata","boundMetadataHelper","reflectAbrupt","reflectData","reflectDataHelper","reflectDataCompare","reflectSetter","reflectExtensible","reflectConstruct","objectIdentity","descriptorSnapshotHelper","descriptorCallbacks","boundIntrinsic","boundDispatch","prototypeGlobals","prototypeGuards","prototypeGuardsHelper","throwerIntrinsic","throwerIntrinsicHelper","throwerRealm","globalConstructor","globalDynamicConstructor","accessorSurface","numberSurface","numberSurfaceHelper","numberRange","numberRangeHelper","wrapperInheritance","wrapperBindings","wrapperTag","preventAbrupt","proxyKeyOrder","integrityPatch","dynamicMetadata","dynamicMetadataHelper","dynamicLookup","dynamicConstruction","enumerationIntrinsic","enumerationIntrinsicDynamic","iteratorSurface","iteratorInputs","iteratorClosure","iteratorProxyValue","iteratorEager","iteratorAdapt","iteratorLive","iteratorPass","iteratorConsumer","iteratorLazy","iteratorRelease","iteratorBinding","iteratorLimits","iteratorTrap","iteratorProxyCounter","iteratorRelay","iteratorRelayNested","iteratorInnerThrow","descriptorLine"].includes(profile)) {
+  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper","descriptorFactory","descriptorFactoryHelper","descriptorBag","descriptorMirror","descriptorReceiver","descriptorReceiverHelper","prototypeObservation","prototypeObservationHelper","prototypeChain","prototypeChainHelper","descriptorRecoveryHelper","descriptorHidden","entryFailure","entryArray","entryArrayHelper","entryArrayCompare","entrySequence","entrySequenceCompare","prototypeChange","prototypeAccessor","prototypeBoundary","prototypeBoundaryLegacy","prototypeAttributes","boundNewTarget","boundMetadata","boundMetadataHelper","reflectAbrupt","reflectData","reflectDataHelper","reflectDataCompare","reflectSetter","reflectExtensible","reflectConstruct","objectIdentity","descriptorSnapshotHelper","descriptorCallbacks","boundIntrinsic","boundDispatch","prototypeGlobals","prototypeGuards","prototypeGuardsHelper","throwerIntrinsic","throwerIntrinsicHelper","throwerRealm","globalConstructor","globalDynamicConstructor","accessorSurface","numberSurface","numberSurfaceHelper","numberRange","numberRangeHelper","wrapperInheritance","wrapperBindings","wrapperTag","preventAbrupt","proxyKeyOrder","integrityPatch","dynamicMetadata","dynamicMetadataHelper","dynamicLookup","dynamicConstruction","enumerationIntrinsic","enumerationIntrinsicDynamic","iteratorSurface","iteratorInputs","iteratorClosure","iteratorProxyValue","iteratorEager","iteratorAdapt","iteratorLive","iteratorPass","iteratorConsumer","iteratorLazy","iteratorRelease","iteratorBinding","iteratorLimits","iteratorTrap","iteratorProxyCounter","iteratorRelay","iteratorRelayNested","iteratorInnerThrow","iteratorRealmError","descriptorLine"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.deepEqual(row.modes, ["sloppy","strict"], row.path);
   }
@@ -8155,6 +8186,8 @@ export function observe({ row, source, profile }, harness) {
     : typedAnswerProfiles.has(profile) ? typedAnswerPlan(row,source,harness,profile)
     : typedTransformProfiles.has(profile) ? typedTransformPlan(row,source,harness,profile)
     : typedFilterCutProfiles.has(profile) ? typedFilterCutPlan(row,source,harness,profile)
+    : typedReverseProfiles.has(profile) ? typedReversePlan(row,source,harness,profile)
+    : typedInPlaceLengthProfiles.has(profile) ? typedInPlaceLengthPlan(row,source,harness,profile)
     : typedInputProfiles.has(profile) ? typedInputPlan(row,source,harness,profile)
     : typedRangeProfiles.has(profile) ? typedRangePlan(row,source,harness,profile)
     : typedSetProfiles.has(profile) ? typedSetPlan(row,source,harness,profile)
@@ -8977,6 +9010,7 @@ export function selectorFor(kind) {
   if (kind === "iteratorProxyCounter") return "test262/SuggestIteratorProxyCounter.lean";
   if (kind === "iteratorRelay" || kind === "iteratorRelayNested") return "test262/SuggestIteratorRelay.lean";
   if (kind === "iteratorInnerThrow") return "test262/SuggestIteratorInnerThrow.lean";
+  if (kind === "iteratorRealmError") return "test262/SuggestIteratorRealmError.lean";
   if (kind === "boundInvocation") return "test262/SuggestBoundInvocation.lean";
   if (kind === "boundSurface") return "test262/SuggestBoundSurface.lean";
   if (["prototypeChange","prototypeAccessor","prototypeAttributes"].includes(kind)) return "test262/SuggestPrototype.lean";
@@ -9072,6 +9106,8 @@ export function selectorFor(kind) {
   if (["typedTransform","typedTransformCompare"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedFilterOrder"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedFilterDetach","typedFilterDraftDetach","typedFilterDraftShrink"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedReverse","typedReverseViews"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedReverseLength","typedSortLength"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
@@ -9177,6 +9213,7 @@ export function selectorFor(kind) {
   if (["atomicAccessBoth","atomicAccessHelpers","atomicAccessTyped","atomicAccess"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicCellTyped","atomicCell"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicReject"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["atomicRevalidate"].includes(kind)) return "test262/SuggestCall.lean";
   if (kind.startsWith("eval") && forOfProfile(kind)) return "test262/SuggestEval.lean";
   if ((kind.startsWith("function") || kind.startsWith("ordinary")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";
@@ -9520,6 +9557,11 @@ export function suggestionInputs(inventory) {
     if (/^test\/staging\/sm\/Iterator\/prototype\/flatMap\/close-iterator-when-inner-(complete|next|value)-throws\.js$/.test(row.path) && row.phase === "positive" &&
         !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
       candidates.push(JSON.stringify([row.path,"iteratorInnerThrow",...split(inventory.read(row))]));
+      continue;
+    }
+    if (/^test\/staging\/sm\/Iterator\/prototype\/(every|find|forEach|reduce|some)\/error-from-correct-realm\.js$/.test(row.path) && row.phase === "positive" &&
+        !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
+      candidates.push(JSON.stringify([row.path,"iteratorRealmError",...split(inventory.read(row))]));
       continue;
     }
     if (/^test\/built-ins\/Function\/prototype\/bind\/15\.3\.4\.5-2-[345689]\.js$/.test(row.path) && row.phase === "positive" &&
@@ -10540,6 +10582,16 @@ export function suggestionInputs(inventory) {
     const typedFilterCutMatch = typedFilterCutProfile(row.path);
     if (typedFilterCutMatch) {
       candidates.push(JSON.stringify([row.path,typedFilterCutMatch,...split(inventory.read(row))]));
+      continue;
+    }
+    const typedReverseMatch = typedReverseProfile(row.path);
+    if (typedReverseMatch) {
+      candidates.push(JSON.stringify([row.path,typedReverseMatch,...split(inventory.read(row))]));
+      continue;
+    }
+    const typedInPlaceLengthMatch = typedInPlaceLengthProfile(row.path);
+    if (typedInPlaceLengthMatch) {
+      candidates.push(JSON.stringify([row.path,typedInPlaceLengthMatch,...split(inventory.read(row))]));
       continue;
     }
     const inputProfile = typedInputProfile(row.path);

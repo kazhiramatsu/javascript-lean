@@ -50,6 +50,7 @@ import Test262ActivationScope
 import Test262AtomicAccess
 import Test262AtomicCell
 import Test262AtomicReject
+import Test262AtomicRevalidate
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -708,6 +709,14 @@ private def atomicRejectCandidate (body : String) : Bool :=
     | some p => AtomicReject.check p
     | none => false
 
+private def atomicRevalidateCandidate (body : String) : Bool :=
+  match AtomicRevalidate.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AtomicRevalidate.parse ts with
+    | some p => AtomicRevalidate.check p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["callMember"] => do
@@ -1029,6 +1038,10 @@ private def choose (kind header body : String) : Option String :=
   | ["atomicReject"] => do
     guard (headerOK header)
     guard (atomicRejectCandidate body)
+    return kind
+  | ["atomicRevalidate"] => do
+    guard (headerOK header)
+    guard (atomicRevalidateCandidate body)
     return kind
   | _ => none
 
