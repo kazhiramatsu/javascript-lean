@@ -9,8 +9,10 @@ import { usingAbortedSite, usingAbortedMetadata, monitorUsingAborted } from "./u
 import { usingLoopSite, usingLoopMetadata, monitorUsingLoop } from "./using-loop.mjs";
 import { usingSuspendSite, usingSuspendMetadata, monitorUsingSuspend } from "./using-suspend.mjs";
 import { usingNameSite, usingNameMetadata, monitorUsingName } from "./using-name.mjs";
+import { usingSyntaxSite, usingSyntaxMetadata, monitorUsingSyntax } from "./using-syntax.mjs";
 
 const handlers = [
+  [["usingSyntax","usingSyntaxAsync","usingSyntaxSloppy","usingSyntaxSloppyAsync"],usingSyntaxSite,usingSyntaxMetadata,monitorUsingSyntax],
   [["usingName","usingNameAsync"],usingNameSite,usingNameMetadata,monitorUsingName],
   [["usingSuspend"],usingSuspendSite,usingSuspendMetadata,monitorUsingSuspend],
   [["usingLoop","usingLoopAsync"],usingLoopSite,usingLoopMetadata,monitorUsingLoop],
