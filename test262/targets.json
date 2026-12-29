@@ -46093,5 +46093,11 @@
     "test/language/function-code/10.4.3-1-64gs.js",
     "test/language/function-code/10.4.3-1-65-s.js",
     "test/language/function-code/10.4.3-1-65gs.js"
+  ],
+  "iteratorLazy": [
+    "test/staging/sm/Iterator/prototype/lazy-methods-iterator-not-closed-on-next-throws.js",
+    "test/staging/sm/Iterator/prototype/lazy-methods-iterator-not-closed-on-value-throws.js",
+    "test/staging/sm/Iterator/prototype/lazy-methods-throw-next-done-throws.js",
+    "test/staging/sm/Iterator/prototype/lazy-methods-throw-next-not-object.js"
   ]
 }
