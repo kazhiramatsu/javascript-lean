@@ -398,6 +398,12 @@ const groups = {
   ReplayListActuals: [
     "ListActuals",
   ],
+  ReplayNumberGlobals: [
+    "NumberGlobals", "NumberGlobalsSloppy",
+  ],
+  ReplayGradualUnderflow: [
+    "GradualUnderflow",
+  ],
   ReplayEval: [
     "ArrowEnvironmentSloppy", "ArrowEnvironment", "ArrowEnvironmentStrict",
     "ArrowSuper",
@@ -1118,6 +1124,9 @@ const groups = {
   ReplayTypedGetter: ["TypedGetter"],
   ReplayTypedOwnKeys: ["TypedOwnKeys"],
   ReplayTypedOwnResize: ["TypedOwnResize"],
+  ReplayTypedHas: ["TypedHas"],
+  ReplayTypedOwnDetach: ["TypedOwnDetach"],
+  ReplayTypedOwnInfinity: ["TypedOwnInfinity"],
   ReplayDescriptorView: ["DescriptorView"],
   ReplayDescriptorLine: ["DescriptorLine"],
   ReplayDescriptorFactory: ["DescriptorFactory"],
@@ -1160,6 +1169,7 @@ const groups = {
   ReplayWrapperBindings: ["WrapperBindings"],
   ReplayWrapperTag: ["WrapperTag"],
   ReplayPreventAbrupt: ["PreventAbrupt"],
+  ReplayProxyKeyOrder: ["ProxyKeyOrder"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

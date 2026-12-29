@@ -207,14 +207,14 @@ export function differences(summary, rows) {
       "reads the receiver's own descriptor. Lean derives the expected ReferenceError because the export is still uninitialized. " +
       "The pinned Node.js runtime links successfully and fails the assertion with `" + superMessage + "`.");
   }
-  const calls = normal.filter(r => deferredCallPath(r.path));
-  if (calls.length) {
+  const deferredImports = normal.filter(r => deferredCallPath(r.path));
+  if (deferredImports.length) {
     lines.push("", "## Dynamic deferred calls", "",
       "Node.js 25.2.1 stops at the parser. Each source has a separate positive Lean proof " +
       "for an uncalled function, a deferred namespace request, or a throwing specifier conversion. " +
       "The syntax error is the only engine observation. It provides no execution evidence.", "",
       "| Upstream source | Modes | Node.js parse error |", "| --- | --- | --- |");
-    for (const r of calls) {
+    for (const r of deferredImports) {
       lines.push("| [`" + r.path.split("/").at(-1) + "`](" + link + r.path + ") | " +
         r.modes.join(", ") + " | `" + deferredSyntaxError + "` |");
     }
