@@ -8,6 +8,7 @@ import Test262DescriptorGlobalSlot
 import Test262PrototypeImmutable
 import Test262EnumerateOwn
 import Test262EnumerateIntrinsic
+import Test262EnumerateArguments
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -81,6 +82,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := EnumerateIntrinsic.lexAll body | none
     let p ← EnumerateIntrinsic.parse ts
     guard (EnumerateIntrinsic.check p)
+    return kind
+  | ["enumerateArguments"] => do
+    guard (headerOK header)
+    let .ok ts := EnumerateArguments.lexAll body | none
+    let p ← EnumerateArguments.parse ts
+    guard (EnumerateArguments.check p)
     return kind
   | _ => none
 

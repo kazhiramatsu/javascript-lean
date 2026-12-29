@@ -598,6 +598,7 @@ export function compareAssignments(harness) {
     ["PrototypeImmutable",2,2,"false"],
     ["EnumerateOwn",3,3,"false"],
     ["EnumerateIntrinsic",2,2,"false"],
+    ["EnumerateArguments",3,2,"false"],
     ["DescriptorDiagnostic",2,2,"properties"],
   ]) {
     for (const [suffix, total, valid, include = helper] of [

@@ -378,6 +378,7 @@ const groups = {
   ReplayAccessorBuiltin: [
     "AccessorBuiltin",
   ],
+  ReplayNumericGlobals: ["NumericGlobals"],
   ReplayAccessorCatalogue: [
     "AccessorCatalogue",
   ],
@@ -1551,6 +1552,7 @@ const groups = {
   ReplayPrototypeImmutable: ["PrototypeImmutable"],
   ReplayEnumerateOwn: ["EnumerateOwn"],
   ReplayEnumerateIntrinsic: ["EnumerateIntrinsic"],
+  ReplayEnumerateArguments: ["EnumerateArguments"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
