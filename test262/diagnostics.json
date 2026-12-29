@@ -1283,5 +1283,45 @@
     "path": "test/built-ins/Iterator/prototype/windows/next-method-returns-throwing-value-done.js",
     "profile": "iteratorProposalSteps",
     "sha256": "e56d5920c9badef6903ad2680b4cfd60442c5c7be5e83f326dfc4a76c531386b"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/basic-match-and-miss.js",
+    "profile": "iteratorProposalArrays",
+    "sha256": "66c3691b1e82603356bec0410db848ff6b309510e67b866e969ab30a501407c6"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/object-identity.js",
+    "profile": "iteratorProposalArrays",
+    "sha256": "faf533d426b2d9fe2fb8883de6ff609e3a35a0c93896c3f0320525dee4ab302e"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/symbol-identity.js",
+    "profile": "iteratorProposalArrays",
+    "sha256": "6263bb0f94ad8cbe17b795a3bef59d65d86c7b608ba82b2ac86844ddf6e9f509"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/samevaluezero-nan.js",
+    "profile": "iteratorProposalArrays",
+    "sha256": "e1ead944ad733c0c17f754f55295eb7608854b47230ea13ea54206e1991a6dea"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/samevaluezero-zeroes.js",
+    "profile": "iteratorProposalArrays",
+    "sha256": "e0daf172889b03214af83fb436ab59bb960d1ee028ed0a3ab56fdb35d533ad28"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/skipped-elements-default.js",
+    "profile": "iteratorProposalArrays",
+    "sha256": "e3c2b14d5c841959fcef730889be44c212daedce6b06b29908097322d0c75a82"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/skipped-elements-positive-integral.js",
+    "profile": "iteratorProposalArrays",
+    "sha256": "9b20a23d7584d3b2764d47a51b5bf78a90a27042ed5337c5767a320f3a964b72"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/skipped-elements-zero-and-negative-zero.js",
+    "profile": "iteratorProposalArrays",
+    "sha256": "49b210e25cfe2c6376a59aca91a985d666577c4c470a839e421625f3a18463c2"
   }
 ]

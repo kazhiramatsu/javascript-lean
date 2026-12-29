@@ -26,6 +26,9 @@ const absentValidation = new Map([
   ["windows/argument-validation-failure-close-throws","return getter is still consulted Expected SameValue(«0», «1») to be true"]
 ]);
 const profileFor = new Map([
+  ...["basic-match-and-miss","object-identity","symbol-identity","samevaluezero-nan",
+      "samevaluezero-zeroes","skipped-elements-default","skipped-elements-positive-integral",
+      "skipped-elements-zero-and-negative-zero"].map(x=>[x,"iteratorProposalArrays"]),
   ...Array.from(stepChecks,x=>[x,"iteratorProposalSteps"]),
   ["this-non-object","iteratorProposalReceiver"],["this-non-callable-next","iteratorProposalFirst"],
   ["name","iteratorProposalProperties"],["length","iteratorProposalProperties"],
@@ -40,6 +43,7 @@ export function validateIteratorProposal(row,profile) {
   assert.ok(found,path);
   const [,method,check]=found;
   assert.ok(iteratorProposalProfiles.has(profile),path);
+  if (profile==="iteratorProposalArrays") assert.equal(method,"includes",path);
   const message=absentValidation.get(method+"/"+check);
   const generator=noCoerceCase(method,check);
   assert.equal(generator?"iteratorProposalNoCoerce":message?"iteratorProposalValidation":profileFor.get(check),profile,path);
