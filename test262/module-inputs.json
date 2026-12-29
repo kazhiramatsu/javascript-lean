@@ -20,6 +20,8 @@
   "test/built-ins/ShadowRealm/prototype/importValue/throws-typeerror-import-throws.js": [
     "./import-value_throws_FIXTURE.js"
   ],
+  "test/harness/asyncHelpers-asyncTest-module.js": [],
+  "test/harness/asyncHelpers-asyncTest-without-async-flag-module.js": [],
   "test/language/comments/hashbang/module.js": [],
   "test/language/eval-code/direct/export.js": [],
   "test/language/eval-code/direct/import.js": [],
@@ -2490,6 +2492,7 @@
     "./rejection-order_setup_FIXTURE.js"
   ],
   "test/language/module-code/top-level-await/syntax/await-expr-dyn-import.js": [],
+  "test/language/module-code/top-level-await/syntax/catch-parameter.js": [],
   "test/language/module-code/top-level-await/unobservable-global-async-evaluation-count-reset.js": [
     "./unobservable-global-async-evaluation-count-reset-a_FIXTURE.js",
     "./unobservable-global-async-evaluation-count-reset-b_FIXTURE.js",
@@ -2523,6 +2526,10 @@
   "test/language/statements/using/syntax/using-allowed-at-top-level-of-module.js": [],
   "test/language/statements/using/syntax/using.js": [],
   "test/staging/explicit-resource-management/await-using-in-top-level-module.js": [],
+  "test/staging/sm/async-functions/async-function-declaration-in-modules.js": [],
+  "test/staging/sm/expressions/optional-chain-first-expression-module.js": [
+    "./optional-chain-first-expression-module_FIXTURE.js"
+  ],
   "test/staging/sm/module/bug1488117.js": [
     "./bug1488117-empty_FIXTURE.js",
     "./bug1488117-import-namespace_FIXTURE.js"

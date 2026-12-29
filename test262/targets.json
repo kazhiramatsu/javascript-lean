@@ -46716,5 +46716,27 @@
     "test/built-ins/Atomics/waitAsync/bigint/undefined-for-timeout.js",
     "test/built-ins/Atomics/waitAsync/implicit-infinity-for-timeout.js",
     "test/built-ins/Atomics/waitAsync/undefined-for-timeout.js"
+  ],
+  "moduleHelper": [
+    "test/harness/asyncHelpers-asyncTest-module.js"
+  ],
+  "moduleNoDone": [
+    "test/harness/asyncHelpers-asyncTest-without-async-flag-module.js"
+  ],
+  "moduleDeclaration": [
+    "test/staging/sm/async-functions/async-function-declaration-in-modules.js"
+  ],
+  "moduleCatch": [
+    "test/language/module-code/top-level-await/syntax/catch-parameter.js"
+  ],
+  "moduleChain": [
+    "test/staging/sm/expressions/optional-chain-first-expression-module.js"
+  ],
+  "iteratorResultCopy": [
+    "test/staging/sm/Iterator/prototype/lazy-methods-handle-empty-iterators.js",
+    "test/staging/sm/Iterator/prototype/lazy-methods-return-new-iterator-result.js"
+  ],
+  "asyncAtomicDeadline": [
+    "test/built-ins/Atomics/waitAsync/returns-result-object-value-is-promise-resolves-to-ok.js"
   ]
 }

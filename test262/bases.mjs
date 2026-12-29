@@ -156,6 +156,7 @@ const groups = {
   ReplayTemporalYear: ["TemporalYear","TemporalMonth"],
   ReplayAsyncRelationBrand: ["AsyncRelationBrand"],
   ReplayAsyncAtomicNotify: ["AsyncAtomicNotify"],
+  ReplayAsyncAtomicDeadline: ["AsyncAtomicDeadline"],
   ReplayAsyncAtomicImmediate: ["AsyncAtomicImmediate"],
   ReplayAsyncLiteralSuper: ["AsyncLiteralSuper"],
   ReplayAsyncPrivateCall: ["AsyncPrivateCall"],
@@ -990,6 +991,7 @@ const groups = {
     "ModuleResourceScope", "ModuleResourceHook",
     "ModuleObject",
     "ModuleShadow",
+    "ModuleHelper", "ModuleNoDone", "ModuleDeclaration", "ModuleCatch", "ModuleChain",
     "ModuleDeferred", "ModuleDeferredPrivate", "ModuleDeferredCycle", "ModuleDeferredCycleAsync",
     "ModuleDeferredAsync", "ModuleDeferredOrder", "ModuleDeferredSyntax",
     "AsyncSourceAwait", "ModuleSourceExport", "ModuleSourceRealm", "ModuleSourceRealmHelper",
@@ -1343,6 +1345,7 @@ const groups = {
   ReplayIteratorForeignWrapper: ["IteratorForeignWrapper"],
   ReplayIteratorGuestLazy: ["IteratorGuestLazy"],
   ReplayIteratorGuestHelper: ["IteratorGuestHelper"],
+  ReplayIteratorResultCopy: ["IteratorResultCopy"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
