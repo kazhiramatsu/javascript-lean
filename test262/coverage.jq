@@ -33,7 +33,7 @@ def summaryAndTools:
   and ((.modules | length) as $moduleCount | all(.moduleBuilds[]; . > 0 and . <= $moduleCount))
   and .workers >= 1 and (.workerMs | length) == .workers
   and .jobs >= 1 and .jobs <= 4 and .jobs == ((env.TEST262_EXPECT_JOBS // (.jobs | tostring)) | tonumber)
-  and .summary.divergences.files == 487 and .summary.divergences.variants == 747
+  and .summary.divergences.files == 490 and .summary.divergences.variants == 753
   and ([.differences.proofs[] | select(.profile == "syncEvalParams")] | length) == 56
   and .profiles.syncEvalParams.files >= 40 and .profiles.syncEvalParams.files == .profiles.syncEvalParams.variants
   and .profiles.symbolRealm.files >= 13 and .profiles.symbolRealm.variants == 2 * .profiles.symbolRealm.files
@@ -1331,11 +1331,16 @@ def typedArraysAndOperators:
   and .profiles.typedWithEdit.files >= 2 and .profiles.typedWithEdit.variants == 2 * .profiles.typedWithEdit.files
   and .profiles.annexGlobal.files >= 16 and .profiles.annexGlobal.variants == .profiles.annexGlobal.files
   and .profiles.iteratorInputs.files >= 16 and .profiles.iteratorInputs.variants == 2 * .profiles.iteratorInputs.files
-  and .profiles.typedWithResize.files >= 4 and .profiles.typedWithResize.variants == 2 * .profiles.typedWithResize.files
+  and .profiles.typedWithResize.files >= 1 and .profiles.typedWithResize.variants == 2 * .profiles.typedWithResize.files
   and .profiles.typedWithExtend.files >= 1 and .profiles.typedWithExtend.variants == 2 * .profiles.typedWithExtend.files
   and .profiles.typedWithShrink.files >= 2 and .profiles.typedWithShrink.variants == 2 * .profiles.typedWithShrink.files
   and .profiles.typedWithDraftShrink.files >= 2 and .profiles.typedWithDraftShrink.variants == 2 * .profiles.typedWithDraftShrink.files
   and .profiles.iteratorClosure.files >= 11 and .profiles.iteratorClosure.variants == 2 * .profiles.iteratorClosure.files
+  and .profiles.annexLocal.files >= 7 and .profiles.annexLocal.variants == .profiles.annexLocal.files
+  and .profiles.annexCollision.files >= 1 and .profiles.annexCollision.variants == .profiles.annexCollision.files
+  and .profiles.iteratorProxyValue.files >= 6 and .profiles.iteratorProxyValue.variants == 2 * .profiles.iteratorProxyValue.files
+  and .profiles.thisForward.files >= 30 and .profiles.thisForward.variants == 2 * .profiles.thisForward.files
+  and .profiles.thisForwardSloppy.files >= 34 and .profiles.thisForwardSloppy.variants == .profiles.thisForwardSloppy.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1531,6 +1536,7 @@ def arraysAndModules:
         or .profile == "dynamicFresh" or .profile == "moduleAsyncReuse" or .profile == "asyncDynamicReuse"
         or .profile == "dynamicDeferredLeaf" or .profile == "dynamicDeferredLeafSloppy" or .profile == "asyncDeferredAbrupt"
         or .profile == "moduleDeferred" or .profile == "moduleDeferredPrivate"
+        or .profile == "moduleDeferredReject" or .profile == "moduleDeferredThrow" or .profile == "moduleDeferredMissing"
         or .profile == "moduleDeferredCycle" or .profile == "moduleDeferredCycleAsync"
         or .profile == "moduleDeferredAsync" or .profile == "moduleDeferredOrder" or .profile == "moduleDeferredSyntax"
         or .profile == "asyncSourceRefusal"
@@ -1553,6 +1559,12 @@ def arraysAndModules:
   and ([.differences.proofs[] | select(.profile == "dynamicDeferredLeaf" and (.dependencies | length) == 1 and .dependencies[0].specifier == "./empty_FIXTURE.js")] | length) == 18
   and ([.differences.proofs[] | select(.profile == "dynamicDeferredLeafSloppy" and (.dependencies | length) == 1 and .dependencies[0].specifier == "./empty_FIXTURE.js")] | length) == 4
   and ([.differences.proofs[] | select(.profile == "asyncDeferredAbrupt" and .dependencies == [])] | length) == 16
+  and .profiles.moduleDeferredReject.files >= 2 and .profiles.moduleDeferredReject.variants == .profiles.moduleDeferredReject.files
+  and ([.proofs[] | select(.profile == "moduleDeferredReject") | .dependencies | length] | sort) == [1,2]
+  and .profiles.moduleDeferredThrow.files >= 1 and .profiles.moduleDeferredThrow.variants == .profiles.moduleDeferredThrow.files
+  and ([.proofs[] | select(.profile == "moduleDeferredThrow") | .dependencies | length] | sort) == [1]
+  and .profiles.moduleDeferredMissing.files >= 1 and .profiles.moduleDeferredMissing.variants == .profiles.moduleDeferredMissing.files
+  and ([.proofs[] | select(.profile == "moduleDeferredMissing") | .dependencies | length] | sort) == [2]
   and .profiles.moduleDeferredCycle.files >= 4 and .profiles.moduleDeferredCycle.variants == .profiles.moduleDeferredCycle.files
   and .profiles.moduleDeferredCycleAsync.files >= 1 and .profiles.moduleDeferredCycleAsync.variants == .profiles.moduleDeferredCycleAsync.files
   and ([.proofs[] | select(.profile == "moduleDeferredCycle") | .dependencies | length] | sort) == [0,1,1,3]
@@ -1756,7 +1768,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 11321 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 11335 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1
@@ -1769,6 +1781,8 @@ def comparisonsAndAudits:
   and ([.differences.proofs[] | select(.profile == "evalSpread")] as $spread
     | ($spread | length) == 1 and $spread[0].path == "test/language/expressions/call/eval-spread.js"
       and $spread[0].modes == ["sloppy","strict"])
+  and .withResizeChecks == 4
+  and ([.differences.proofs[] | select(.profile == "typedWithResize")] | length) == 3
   and ([.differences.proofs[] | select(.profile == "typedSpeciesRegionArgs")] as $region
     | ($region | length) == 2 and all($region[]; .modes == ["sloppy","strict"] and (.audit | keys | length) == 1
         and (.audit | keys[0] | test("^Case[0-9]+[.]proved$"))))
@@ -1788,7 +1802,7 @@ def comparisonsAndAudits:
     (if (.profile == "evalPreflight" or .profile == "editionMetadata" or .profile == "intlGetter" or .profile == "intlBrand" or .profile == "regExpSetFold" or .profile == "classElements" or .profile == "arrayConcat" or .profile == "unicodeDeclarations" or
          .profile == "iteratorResume" or .profile == "iteratorConcatSteps" or .profile == "dateMutation" or .profile == "deleteReference" or .profile == "compoundAccess" or .profile == "updateAccess" or .profile == "propertyEscapes" or
          .profile == "dynamicDeferredDormant" or .profile == "dynamicDeferredClosure" or .profile == "dynamicDeferredLeaf" or .profile == "asyncDeferredAbrupt" or
-         .profile == "throwType" or .profile == "throwTypeHelper" or .profile == "typedSpeciesRegionArgs" or .profile == "evalSpread") then
+         .profile == "throwType" or .profile == "throwTypeHelper" or .profile == "typedSpeciesRegionArgs" or .profile == "typedWithResize" or .profile == "evalSpread") then
        .modes == ["sloppy","strict"] and (.audit | length) == 1 and
          (.audit | keys[0] | test("^Case[0-9]+[.]proved$"))
      elif .profile == "callTailStrict" then

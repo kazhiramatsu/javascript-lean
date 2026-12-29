@@ -420,6 +420,12 @@ const groups = {
   ReplayAnnexGlobal: [
     "AnnexGlobal", "AnnexGlobalCompletion",
   ],
+  ReplayAnnexLocal: [
+    "AnnexLocal", "AnnexCollision",
+  ],
+  ReplayThisForward: [
+    "ThisForward", "ThisForwardSloppy",
+  ],
   ReplayEval: [
     "ArrowEnvironmentSloppy", "ArrowEnvironment", "ArrowEnvironmentStrict",
     "ArrowSuper",
@@ -907,6 +913,7 @@ const groups = {
   ReplayModules: [
     "AsyncSourceIndirect",
     "AsyncSourceRefusal",
+    "ModuleDeferredReject", "ModuleDeferredThrow", "ModuleDeferredMissing",
     "ModuleDeferred", "ModuleDeferredPrivate", "ModuleDeferredCycle", "ModuleDeferredCycleAsync",
     "ModuleDeferredAsync", "ModuleDeferredOrder", "ModuleDeferredSyntax",
     "AsyncSourceAwait", "ModuleSourceExport", "ModuleSourceRealm", "ModuleSourceRealmHelper",
@@ -1206,6 +1213,7 @@ const groups = {
   ReplayIteratorSurface: ["IteratorSurface"],
   ReplayIteratorInputs: ["IteratorInputs"],
   ReplayIteratorClosure: ["IteratorClosure"],
+  ReplayIteratorProxyValue: ["IteratorProxyValue"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

@@ -45723,9 +45723,6 @@
     "test/staging/sm/Iterator/prototype/toArray/this-not-iterator-throws.js"
   ],
   "typedWithResize": [
-    "test/built-ins/TypedArray/prototype/with/BigInt/negative-index-resize-to-out-of-bounds.js",
-    "test/built-ins/TypedArray/prototype/with/negative-index-resize-to-in-bounds.js",
-    "test/built-ins/TypedArray/prototype/with/negative-index-resize-to-out-of-bounds.js",
     "test/built-ins/TypedArray/prototype/with/valid-typedarray-index-checked-after-coercions.js"
   ],
   "typedWithExtend": [
@@ -45751,5 +45748,103 @@
     "test/staging/sm/Iterator/prototype/some/fn-throws-close-iterator.js",
     "test/staging/sm/Iterator/prototype/some/next-throws-iterator-not-closed.js",
     "test/staging/sm/Iterator/prototype/toArray/next-throws.js"
+  ],
+  "annexLocal": [
+    "test/annexB/language/function-code/block-decl-func-skip-arguments.js",
+    "test/annexB/language/function-code/block-decl-nested-blocks-with-fun-decl.js",
+    "test/annexB/language/function-code/block-decl-nostrict.js",
+    "test/annexB/language/function-code/function-redeclaration-block.js",
+    "test/annexB/language/function-code/function-redeclaration-switch.js",
+    "test/annexB/language/function-code/switch-case-decl-nostrict.js",
+    "test/annexB/language/function-code/switch-dflt-decl-nostrict.js"
+  ],
+  "annexCollision": [
+    "test/annexB/language/global-code/script-decl-lex-collision.js"
+  ],
+  "iteratorProxyValue": [
+    "test/staging/sm/Iterator/prototype/every/value-throws-iterator-not-closed.js",
+    "test/staging/sm/Iterator/prototype/find/value-throws-iterator-not-closed.js",
+    "test/staging/sm/Iterator/prototype/forEach/value-throws-iterator-not-closed.js",
+    "test/staging/sm/Iterator/prototype/reduce/value-throws-iterator-not-closed.js",
+    "test/staging/sm/Iterator/prototype/some/value-throws-iterator-not-closed.js",
+    "test/staging/sm/Iterator/prototype/toArray/value-throws-iterator-not-closed.js"
+  ],
+  "moduleDeferredReject": [
+    "test/language/import/import-defer/errors/module-throws/defer-import-after-evaluation.js",
+    "test/language/import/import-defer/errors/module-throws/third-party-evaluation-after-defer-import.js"
+  ],
+  "moduleDeferredThrow": [
+    "test/language/import/import-defer/errors/module-throws/trigger-evaluation.js"
+  ],
+  "moduleDeferredMissing": [
+    "test/language/import/import-defer/errors/resolution-error/import-defer-of-missing-module-fails.js"
+  ],
+  "thisForward": [
+    "test/language/function-code/10.4.3-1-62-s.js",
+    "test/language/function-code/10.4.3-1-62gs.js",
+    "test/language/function-code/10.4.3-1-66-s.js",
+    "test/language/function-code/10.4.3-1-66gs.js",
+    "test/language/function-code/10.4.3-1-67-s.js",
+    "test/language/function-code/10.4.3-1-67gs.js",
+    "test/language/function-code/10.4.3-1-68-s.js",
+    "test/language/function-code/10.4.3-1-68gs.js",
+    "test/language/function-code/10.4.3-1-69-s.js",
+    "test/language/function-code/10.4.3-1-69gs.js",
+    "test/language/function-code/10.4.3-1-70-s.js",
+    "test/language/function-code/10.4.3-1-70gs.js",
+    "test/language/function-code/10.4.3-1-71-s.js",
+    "test/language/function-code/10.4.3-1-71gs.js",
+    "test/language/function-code/10.4.3-1-72-s.js",
+    "test/language/function-code/10.4.3-1-72gs.js",
+    "test/language/function-code/10.4.3-1-73-s.js",
+    "test/language/function-code/10.4.3-1-73gs.js",
+    "test/language/function-code/10.4.3-1-74-s.js",
+    "test/language/function-code/10.4.3-1-74gs.js",
+    "test/language/function-code/10.4.3-1-75-s.js",
+    "test/language/function-code/10.4.3-1-75gs.js",
+    "test/language/function-code/10.4.3-1-76-s.js",
+    "test/language/function-code/10.4.3-1-76gs.js",
+    "test/language/function-code/10.4.3-1-77-s.js",
+    "test/language/function-code/10.4.3-1-77gs.js",
+    "test/language/function-code/10.4.3-1-78-s.js",
+    "test/language/function-code/10.4.3-1-78gs.js",
+    "test/language/function-code/10.4.3-1-79-s.js",
+    "test/language/function-code/10.4.3-1-79gs.js"
+  ],
+  "thisForwardSloppy": [
+    "test/language/function-code/10.4.3-1-80-s.js",
+    "test/language/function-code/10.4.3-1-80gs.js",
+    "test/language/function-code/10.4.3-1-81-s.js",
+    "test/language/function-code/10.4.3-1-81gs.js",
+    "test/language/function-code/10.4.3-1-85-s.js",
+    "test/language/function-code/10.4.3-1-85gs.js",
+    "test/language/function-code/10.4.3-1-86-s.js",
+    "test/language/function-code/10.4.3-1-86gs.js",
+    "test/language/function-code/10.4.3-1-87-s.js",
+    "test/language/function-code/10.4.3-1-87gs.js",
+    "test/language/function-code/10.4.3-1-88-s.js",
+    "test/language/function-code/10.4.3-1-88gs.js",
+    "test/language/function-code/10.4.3-1-89-s.js",
+    "test/language/function-code/10.4.3-1-89gs.js",
+    "test/language/function-code/10.4.3-1-90-s.js",
+    "test/language/function-code/10.4.3-1-90gs.js",
+    "test/language/function-code/10.4.3-1-91-s.js",
+    "test/language/function-code/10.4.3-1-91gs.js",
+    "test/language/function-code/10.4.3-1-92-s.js",
+    "test/language/function-code/10.4.3-1-92gs.js",
+    "test/language/function-code/10.4.3-1-93-s.js",
+    "test/language/function-code/10.4.3-1-93gs.js",
+    "test/language/function-code/10.4.3-1-94-s.js",
+    "test/language/function-code/10.4.3-1-94gs.js",
+    "test/language/function-code/10.4.3-1-95-s.js",
+    "test/language/function-code/10.4.3-1-95gs.js",
+    "test/language/function-code/10.4.3-1-96-s.js",
+    "test/language/function-code/10.4.3-1-96gs.js",
+    "test/language/function-code/10.4.3-1-97-s.js",
+    "test/language/function-code/10.4.3-1-97gs.js",
+    "test/language/function-code/10.4.3-1-98-s.js",
+    "test/language/function-code/10.4.3-1-98gs.js",
+    "test/language/function-code/10.4.3-1-99-s.js",
+    "test/language/function-code/10.4.3-1-99gs.js"
   ]
 }

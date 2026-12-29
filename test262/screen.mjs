@@ -218,38 +218,6 @@ async function screen(input, path, jobs) {
       const report = capabilities();
       const { dateCapabilities } = await import("./date-reentry.mjs");
       const inv = inventory();
-      const { scriptContext } = await import("./realm.mjs");
-      const { Script } = await import("node:vm");
-      const cases = (await import("./targets.json",{with:{type:"json"}})).default.typedWithResize;
-      report.resize=[];
-      for(const path of cases) {
-        const row=inv.files.get(path);
-        for(const mode of row.modes) {
-          const ctx=scriptContext(),trials=[];
-          const run=(s)=>new Script(s).runInContext(ctx,{timeout:1000});
-          for(const h of row.harness)run(inv.harness.get(h));
-          const proto=Object.getPrototypeOf(ctx.Int8Array.prototype)
-          proto.with=new Proxy(proto.with,{apply(fn,self,args) {
-            const event={ctor:self.constructor.name,before:self.length}
-            trials.push(event);
-            try{
-              const answer=Reflect.apply(fn,self,args);
-              event.result=Array.from(answer,String);
-              event.fresh=answer.buffer!==self.buffer;
-              event.width=answer.BYTES_PER_ELEMENT;
-              return answer;
-            } catch(e) {
-              event.fault=e.constructor.name;
-              event.message=e.message;
-              throw e;
-            } finally {event.after=self.length}
-          }});
-          const rec={path,mode,trials};
-          try{run((mode==="strict"?"'use strict';\n":"")+inv.read(row))}
-          catch(e){rec.fault=e.constructor.name;rec.message=e.message}
-          report.resize.push(rec);
-        }
-      }
       report.reentry = await reentryCapabilities(inv);
       report.dateSetters = dateCapabilities(inv);
       const { tailPath, classifyTemplateTail, templateTailProfile } = await import("./template-tail.mjs");

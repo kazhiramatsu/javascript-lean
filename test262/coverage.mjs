@@ -16,6 +16,7 @@ import { environmentChange, validateEnvironment } from "./assignment-env.mjs";
 import { keyProfile, validateKeyDifference } from "./key-conversion.mjs";
 import { publicationPath, publicationProfile, validatePublication } from "./eval-publication.mjs";
 import { evalSpreadPath, validateEvalSpread } from "./call-eval-spread.mjs";
+import { withResizeDifference, validateWithResizeDifference } from "./typed-with-resize.mjs";
 import { regionPath, regionProfile, validateRegionArgs } from "./species-region.mjs";
 import { callTailPath, callTailProfile, validateCallTail } from "./call-tail.mjs";
 import { tailPath, templateTailProfile, validateTemplateTail } from "./template-tail.mjs";
@@ -119,6 +120,8 @@ export function differenceMetadata(row,profile) {
     validatePublication(row,profile);
   } else if (profile === "evalSpread") {
     validateEvalSpread(row,profile);
+  } else if (profile === "typedWithResize") {
+    validateWithResizeDifference(row,profile);
   } else if (profile === regionProfile) {
     validateRegionArgs(row,profile);
   } else if (callTailProfile(profile) || callTailPath(row.path)) {
@@ -208,6 +211,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     divergences.variants += row.modes.length;
   }
   for (const path of byPath.keys()) {
+    assert.ok(!withResizeDifference(path),"unexpected resize credit for " + path);
     assert.ok(path !== exportConflict && !deferredDifference(path) && !deferredCallPath(path),
       "unexpected import credit for " + path);
     assert.ok(!callTailPath(path) && path !== evalSpreadPath && path !== bindingPath && path !== typedPath, "unexpected credit for " + path);

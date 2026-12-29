@@ -19,6 +19,7 @@ import { environmentChange } from "./assignment-env.mjs";
 import { keyProfile } from "./key-conversion.mjs";
 import { publicationPath, publishedKey } from "./eval-publication.mjs";
 import { evalSpreadPath } from "./call-eval-spread.mjs";
+import { withResizeDifference } from "./typed-with-resize.mjs";
 import { regionPath } from "./species-region.mjs";
 import { callTailPath } from "./call-tail.mjs";
 import { tailPath } from "./template-tail.mjs";
@@ -450,6 +451,22 @@ export function differences(summary, rows) {
       "Both evaluations advance the iterator three times. The observer pins the failing assertion, " +
       "the exception identity, both bindings and the final iterator counter.");
   }
+  const negativeIndex = normal.filter(r => withResizeDifference(r.path));
+  if (negativeIndex.length) {
+    lines.push("", "## TypedArray.with and a changing length", "",
+      "[ECMA-262](https://tc39.es/ecma262/multipage/indexed-collections.html#sec-%typedarray%.prototype.with) " +
+      "computes the absolute index from the initial length. After value conversion it validates this index against the new length. " +
+      "[Node.js 25.2.1](https://github.com/nodejs/node/blob/v25.2.1/deps/v8/src/builtins/typed-array-with.tq#L18-L45) " +
+      "uses the new length for both steps. In each mode the original assertion fails on the first constructor. " +
+      "A separate realm captures its result or exception.", "",
+      "| Upstream source | Modes | Expected and proved | Node.js observation |", "| --- | --- | --- | --- |");
+    for (const r of negativeIndex) {
+      const observed = r.path.includes("/BigInt/") ? "BigInt64Array throws TypeError" :
+        r.path.includes("-in-bounds.js") ? "Float64Array returns an empty array" : "Float64Array returns [123, NaN, NaN, NaN]";
+      lines.push("| [" + r.path.split("/with/").at(-1) + "](" + link + r.path +
+        ") | sloppy and strict | RangeError | " + observed + " |");
+    }
+  }
   const regions = normal.filter(r => regionPath(r.path));
   if (regions.length) {
     lines.push("", "## TypedArray subarray constructor arguments", "",
@@ -546,7 +563,7 @@ export function differences(summary, rows) {
       "Lean proves normal completion. Node.js rejects the source during parsing.", "",
     "| Upstream source | Modes | Expected and proved | Node.js |", "| --- | --- | --- | --- |");
   for (const r of normal) {
-    if (deferredCallPath(r.path) || r.path === bindingPath || r.path === typedPath ||
+    if (withResizeDifference(r.path) || deferredCallPath(r.path) || r.path === bindingPath || r.path === typedPath ||
         r.path === concatStepPath || r.path === uninitializedDelete || datePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
         r.path === concatLimit || environmentChange(r.path) || keyProfile(r.path) || changedProperty(r.path) ||
         publicationPath(r.path) || callTailPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||

@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { Script } from "node:vm";
+import { scriptContext } from "./realm.mjs";
 import { sha256 } from "./inventory.mjs";
 import { factoryRoster } from "./typed-callback.mjs";
 
@@ -21,6 +23,82 @@ const table = new Map([
   ["BigInt/index-coercion-shrinks",["DraftShrink",[1n,2n,3n],3,1,0,9n,true]],
   ["BigInt/value-coercion-shrinks",["DraftShrink",[1n,2n,3n],3,1,0,9n]],
 ]);
+
+
+const negative = new Map([
+  [prefix + "BigInt/negative-index-resize-to-out-of-bounds.js",
+    "018266cacdd37d6377a0dfb00eee6f171841a0e0774669511ae3fb1a6f177109"],
+  [prefix + "negative-index-resize-to-in-bounds.js",
+    "57dd8a729e557594ca71d883b447697bddd649080e491d349be285b672a95144"],
+  [prefix + "negative-index-resize-to-out-of-bounds.js",
+    "db3d0171a06ec8c98c3deb85ab8cd40df036b691ceb19c330b35ae477186ed9e"],
+]);
+
+export const withResizePaths = Object.freeze([...negative.keys()]);
+export const withResizeDifference = path => negative.has(path);
+
+export function validateWithResizeDifference(row,profile) {
+  assert.equal(profile,"typedWithResize",row.path);
+  assert.ok(withResizeDifference(row.path),row.path);
+  assert.equal(row.sha256,negative.get(row.path),row.path);
+  typedWithResizeMetadata(row,profile);
+}
+
+const innerMessage = "Cannot convert undefined to a BigInt";
+function expectedFailure(big) {
+  const reason = big ? "Expected a RangeError but got a TypeError" :
+    "Expected a RangeError to be thrown but no exception was thrown at all";
+  const first = big ? "BigInt64Array" : "Float64Array";
+  return {first,reason,message:reason + " (Testing with " + first + " and makePassthrough.)"};
+}
+
+function errorOf(error,ctor,message,path) {
+  assert.ok(error && error instanceof ctor,path);
+  assert.equal(Object.getPrototypeOf(error),ctor.prototype,path);
+  assert.equal(error.constructor,ctor,path);
+  assert.equal(error.message,message,path);
+}
+
+function makeRealm(row,harness) {
+  const ctx = scriptContext();
+  for (const name of row.harness) {
+    const body = harness.get(name);
+    assert.equal(sha256(body),helpers.get(name),name);
+    new Script(body,{filename:"harness/"+name}).runInContext(ctx,{timeout:1000});
+  }
+  return ctx;
+}
+
+// A single failed assertion terminates the helper at the first constructor.
+// Keep the original abrupt completion independent of the tracing realm.
+export function observeWithResizeDifference({row,source,profile},harness) {
+  validateWithResizeDifference(row,profile);
+  const path = row.path;
+  assert.equal(sha256(source),row.sha256,path);
+  const failure = expectedFailure(path.includes("/BigInt/"));
+  for (const mode of row.modes) {
+    const text = (mode === "strict" ? '"use strict";\n' : "") + source;
+    const script = new Script(text,{filename:path});
+    function failureIn(ctx) {
+      try {
+        script.runInContext(ctx,{timeout:1000});
+      } catch (error) {
+        errorOf(error,ctx.Test262Error,failure.message,path);
+        return error;
+      }
+      assert.fail("Review the negative-index resize disagreement for "+path+" ("+mode+")");
+    }
+    const plain = makeRealm(row,harness);
+    const original = failureIn(plain);
+    const traced = makeRealm(row,harness);
+    assert.notEqual(plain.Test262Error,traced.Test262Error,path);
+    const finish = observe(traced,path,schedule(path),failure);
+    const second = failureIn(traced);
+    assert.equal(second.message,original.message,path);
+    finish(second);
+  }
+  return row.modes.length;
+}
 
 function schedule(path) {
   if (!path.startsWith(prefix) || !path.endsWith(".js")) return;
@@ -46,12 +124,13 @@ export function typedWithResizeMetadata(row,profile) {
 
 export function typedWithResizePlan(row,source,harness,profile) {
   typedWithResizeMetadata(row,profile);
+  assert.ok(!withResizeDifference(row.path),row.path);
   assert.equal(sha256(source),row.sha256,row.path);
   for (const name of row.harness) assert.equal(sha256(harness.get(name)),helpers.get(name),name);
   return ctx => observe(ctx,row.path,schedule(row.path));
 }
 
-function observe(ctx,path,[area,before,limit,next,i,v,inIndex = false]) {
+function observe(ctx,path,[area,before,limit,next,i,v,inIndex = false],failure) {
   const solo = area === "Extend", big = typeof v === "bigint";
   const helper = big ? "testWithBigIntTypedArrayConstructors" : "testWithTypedArrayConstructors";
   const roster = solo ? [] : factoryRoster(ctx,big,true);
@@ -78,6 +157,49 @@ function observe(ctx,path,[area,before,limit,next,i,v,inIndex = false]) {
     assert.equal(active.classifier,area === "Shrink" ? 1 : 0,path);
     checkSource(after);
   }
+
+  if (failure) {
+    // Distinguish the callback's inner throw from the outer assertion error.
+    ctx.assert.throws = new Proxy(ctx.assert.throws,{
+      apply(fn,self,args) {
+        assert.equal(active?.stage,0,path);
+        assert.equal(active.asserting,undefined,path);
+        assert.equal(cursor,1,path);
+        assert.equal(active.ctor.name,failure.first,path);
+        assert.equal(active.width,8,path);
+        assert.equal(args.length,2,path);
+        assert.equal(args[0],ctx.RangeError,path);
+        active.asserting = true;
+        args[1] = new Proxy(args[1],{
+          apply(body,that,argv) {
+            assert.equal(active.stage,0,path);
+            assert.equal(argv.length,0,path);
+            try {
+              const answer = Reflect.apply(body,that,argv);
+              assert.equal(answer,undefined,path);
+              assert.ok(!big && active.returned,path);
+              return answer;
+            } catch (error) {
+              assert.ok(big && error === active.inner,path);
+              throw error;
+            } finally {
+              assert.equal(active.stage,5,path);
+              active.exited = true;
+            }
+          }
+        });
+        try {
+          Reflect.apply(fn,self,args);
+        } catch (error) {
+          assert.equal(active.exited,true,path);
+          errorOf(error,ctx.Test262Error,failure.reason,path);
+          active.failure = error;
+          throw error;
+        }
+        assert.fail(path);
+      }
+    });
+  }
   buf.resize = new Proxy(buf.resize,{
     apply(fn,self,args) {
       assert.equal(active?.stage,2,path);
@@ -94,6 +216,7 @@ function observe(ctx,path,[area,before,limit,next,i,v,inIndex = false]) {
   proto.with = new Proxy(proto.with,{
     apply(fn,self,args) {
       assert.equal(active?.stage,0,path);
+      if (failure) assert.equal(active.asserting,true,path);
       assert.equal(Object.getPrototypeOf(self),active.ctor.prototype,path);
       active.input = self;
       active.buffer = self.buffer;
@@ -116,13 +239,18 @@ function observe(ctx,path,[area,before,limit,next,i,v,inIndex = false]) {
           return x;
         }
       });
-      const throws = i < 0 ? ctx.RangeError : area === "DraftShrink" ? ctx.TypeError : null;
+      const throws = failure ? (big ? ctx.TypeError : null)
+        : i < 0 ? ctx.RangeError : area === "DraftShrink" ? ctx.TypeError : null;
       if (throws) {
         try {
           Reflect.apply(fn,self,args);
         } catch (error) {
           assert.equal(active.stage,4,path);
           assert.equal(Object.getPrototypeOf(error),throws.prototype,path);
+          if (failure) {
+            errorOf(error,ctx.TypeError,innerMessage,path);
+            active.inner = error;
+          }
           checkSource(after);
           active.stage = 5;
           throw error;
@@ -139,8 +267,10 @@ function observe(ctx,path,[area,before,limit,next,i,v,inIndex = false]) {
       assert.equal(out.byteOffset,0,path);
       assert.equal(Object.getPrototypeOf(out),active.ctor.prototype,path);
       const fill = active.ctor.name.startsWith("Float") ? NaN : 0;
-      const expected = before.map((_,j) => j === i ? v : after[j] ?? fill);
+      const expected = failure ? (before.length ? [123,NaN,NaN,NaN] : [])
+        : before.map((_,j) => j === i ? v : after[j] ?? fill);
       assert.deepEqual(Array.from(out),expected,path);
+      active.returned = true;
       active.stage = 5;
       return out;
     }
@@ -182,8 +312,58 @@ function observe(ctx,path,[area,before,limit,next,i,v,inIndex = false]) {
     });
   }
   return completion => {
+    if (failure) {
+      assert.equal(completion,active?.failure,path);
+      errorOf(completion,ctx.Test262Error,failure.message,path);
+      assert.deepEqual([calls,cursor,active.exited],[1,1,true],path);
+      finish();
+      return;
+    }
     assert.equal(completion,undefined,path);
     if (solo) finish();
     else assert.deepEqual([calls,cursor],[1,roster.length],path);
   };
+}
+
+// Independent controls. These cases do not depend on whether a negative
+// relative offset is resolved before or after coercion.
+export function checkWithResizeControls() {
+  const valid = prefix + "valid-typedarray-index-checked-after-coercions.js";
+  assert.equal(withResizeDifference(valid),false);
+  assert.equal(typedWithResizeProfile(valid),"typedWithResize");
+  for (const path of withResizePaths) {
+    const big = path.includes("/BigInt/");
+    assert.equal(withResizeDifference(path),true);
+    const row = {
+      path,sha256:negative.get(path),phase:"positive",type:null,flags:[],modes:["sloppy","strict"],
+      features:[...(big ? ["BigInt"] : []),"TypedArray","change-array-by-copy","resizable-arraybuffer"],
+      includes:["testTypedArray.js"],harness:["assert.js","sta.js","testTypedArray.js"],
+    };
+    validateWithResizeDifference(row,"typedWithResize");
+    for (const change of [{sha256:"0".repeat(64)},{path:valid},{modes:["sloppy"]}]) {
+      assert.throws(() => validateWithResizeDifference({...row,...change},"typedWithResize"),assert.AssertionError);
+    }
+    assert.throws(() => validateWithResizeDifference(row,"typedWithExtend"),assert.AssertionError);
+    assert.throws(() => typedWithResizePlan(row,"",new Map(),"typedWithResize"),assert.AssertionError);
+  }
+  // Same-size replacement and shrink-to-zero distinguish an actual resize
+  // from suppressing the callback or unconditionally accepting every offset.
+  for (const strict of [false,true]) for (const big of [false,true]) {
+    const ctx = scriptContext();
+    const ctor = big ? "BigInt64Array" : "Float64Array";
+    const text = (strict ? '"use strict";\n' : "") +
+      "const b = new ArrayBuffer(16,{maxByteLength:24});\n" +
+      "const a = new " + ctor + "(b);\n" +
+      "const same = a.with(-1,"+(big ? "7n" : "7")+");\n" +
+      "let hits = 0, failure;\n" +
+      "try { a.with(-1,{valueOf() { hits++; b.resize(0); return "+(big ? "1n" : "1")+"; }}); }\n" +
+      "catch (e) { failure = e; }\n" +
+      "({ hits, failure, same, length:a.length });";
+    const out = new Script(text).runInContext(ctx,{timeout:1000});
+    assert.equal(out.hits,1);
+    assert.equal(out.length,0);
+    assert.deepEqual(Array.from(out.same),big ? [0n,7n] : [0,7]);
+    errorOf(out.failure,ctx.RangeError,"Invalid typed array index",ctor);
+  }
+  return 4;
 }

@@ -469,5 +469,88 @@
     },
     "slots": {},
     "views": []
+  },
+  "test/language/import/import-defer/errors/module-throws/defer-import-after-evaluation.js": {
+    "profile": "moduleDeferredReject",
+    "files": {
+      "./defer-import-after-evaluation.js": {
+        "sha256": "75df1f7bec485b6c0c794c2d7ff65a615fecab6e67269edc7fef401d8958a5fd",
+        "links": [
+          "./throws_FIXTURE.js",
+          "./import-defer-throws_FIXTURE.js"
+        ]
+      },
+      "./throws_FIXTURE.js": {
+        "sha256": "48d0ff7d9d2a505098af56b2552feda866c8f7e11f7ecee4056ca54f7825659c",
+        "links": []
+      },
+      "./import-defer-throws_FIXTURE.js": {
+        "sha256": "88770e488fa2263216ab07550b6e28dc4d74910ad79f6d361ceee2bb8645643a",
+        "links": [
+          "./throws_FIXTURE.js"
+        ]
+      }
+    },
+    "views": []
+  },
+  "test/language/import/import-defer/errors/module-throws/third-party-evaluation-after-defer-import.js": {
+    "profile": "moduleDeferredReject",
+    "files": {
+      "./third-party-evaluation-after-defer-import.js": {
+        "sha256": "7359bbfe20eb5c3fb818c89924b48bccab0c8d82a5be7f63e6550845af6c0781",
+        "links": [
+          "./throws_FIXTURE.js",
+          "./throws_FIXTURE.js"
+        ]
+      },
+      "./throws_FIXTURE.js": {
+        "sha256": "48d0ff7d9d2a505098af56b2552feda866c8f7e11f7ecee4056ca54f7825659c",
+        "links": []
+      }
+    },
+    "views": []
+  },
+  "test/language/import/import-defer/errors/module-throws/trigger-evaluation.js": {
+    "profile": "moduleDeferredThrow",
+    "files": {
+      "./trigger-evaluation.js": {
+        "sha256": "df560b41acbb6e275ac03396db706349d755c1bd055863be687dc3c6ec9d4194",
+        "links": [
+          "./throws_FIXTURE.js"
+        ]
+      },
+      "./throws_FIXTURE.js": {
+        "sha256": "48d0ff7d9d2a505098af56b2552feda866c8f7e11f7ecee4056ca54f7825659c",
+        "links": []
+      }
+    },
+    "views": []
+  },
+  "test/language/import/import-defer/errors/resolution-error/import-defer-of-missing-module-fails.js": {
+    "profile": "moduleDeferredMissing",
+    "files": {
+      "./import-defer-of-missing-module-fails.js": {
+        "sha256": "5746679a16c4864a72e2b6cc618065a3c08d33605395b5c6210d22b3c8feafa0",
+        "links": [
+          "./main_FIXTURE.js"
+        ]
+      },
+      "./main_FIXTURE.js": {
+        "sha256": "9c88c919dedfe12517d90b30e6e0f413e3193c6fc3c34cba8ba9253acabbd83c",
+        "links": [
+          "./resolution-error_FIXTURE.js"
+        ]
+      },
+      "./resolution-error_FIXTURE.js": {
+        "sha256": "c03ca13117cccf1853f2ef012a306f5b841739e41c3ba6cabda940d3bd6b2e9b",
+        "links": [
+          "./missing.js"
+        ]
+      }
+    },
+    "views": [],
+    "slots": {
+      "evaluated": false
+    }
   }
 }
