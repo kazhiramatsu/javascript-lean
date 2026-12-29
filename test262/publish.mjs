@@ -811,6 +811,8 @@ export function differences(summary, rows) {
           ? "The polling loop checks elapsed time before results. A late callback reports Test timed out even with settled waits"
         : r.path.includes("/Atomics/waitAsync/") && r.path.endsWith("/was-woken-before-timeout.js")
           ? "The waiter must enroll before the notification, resume before the time limit and report the expected status"
+        : r.path.endsWith("/notify-all-on-loc.js") && r.path.includes("/Atomics/notify/")
+          ? "A waiter at another index can time out. Its marker read can precede or follow the store after notification"
         : r.reason === "Edition difference" && r.path.includes("/Atomics/notify/")
           ? "Notification counts only active waiters. The remaining synchronous waits depend on the ES2023 timeout rule"
         : r.path.includes("/Atomics/wait/") && r.path.includes("/no-spurious-wakeup-")

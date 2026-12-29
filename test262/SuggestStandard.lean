@@ -3,6 +3,8 @@ import Test262JSONControlLoop
 import Test262JSONMember
 import Test262JSONCoercion
 import Test262JSONReviver
+import Test262JSONLocked
+import Test262JSONInherited
 import Test262MathExact
 import Test262IntrinsicPresence
 import Lean.Data.Json
@@ -36,6 +38,18 @@ private def jsonCoercionCandidate (body : String) : Option String := do
   guard (JSONCoercion.check p)
   return "jsonCoercion"
 
+private def jsonLockedCandidate (body : String) : Option String := do
+  let .ok ts := JSONLocked.lexAll body | none
+  let p ← JSONLocked.parse ts
+  guard (JSONLocked.check p)
+  return "jsonLocked"
+
+private def jsonInheritedCandidate (body : String) : Option String := do
+  let .ok ts := JSONInherited.lexAll body | none
+  let p ← JSONInherited.parse ts
+  guard (JSONInherited.check p)
+  return "jsonInherited"
+
 private def reviverCandidate (body : String) (ordered : Bool) : Option String := do
   let .ok ts := JSONReviver.lexAll body | none
   let p ← JSONReviver.parse ts
@@ -55,11 +69,14 @@ private def choose (kind header body : String) : Option String := do
     let p ← IntrinsicPresence.parse ts
     guard (IntrinsicPresence.check p)
     return kind
-  | "jsonDirect" | "jsonControlLoop" | "jsonMember" | "jsonCoercion" | "jsonReviver" =>
+  | "jsonDirect" | "jsonControlLoop" | "jsonMember" | "jsonCoercion" | "jsonLocked" | "jsonInherited"
+  | "jsonReviver" =>
     jsonDirectCandidate body <|>
       jsonControlLoopCandidate body <|>
       jsonMemberCandidate body <|>
       jsonCoercionCandidate body <|>
+      jsonLockedCandidate body <|>
+      jsonInheritedCandidate body <|>
       reviverCandidate body false
   | "jsonReviverOrder" => reviverCandidate body true
   | _ => none

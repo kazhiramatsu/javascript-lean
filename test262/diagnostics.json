@@ -1918,5 +1918,15 @@
     "path": "test/built-ins/Atomics/notify/notify-two.js",
     "profile": "atomicTimeout2023",
     "sha256": "03309fe924420caf6fc40817dce1095895470233268502687a2168a27769d9ab"
+  },
+  {
+    "path": "test/built-ins/Atomics/notify/bigint/notify-all-on-loc.js",
+    "profile": "atomicWatch2023",
+    "sha256": "442a9e3af420e81107defd515e5bfe539a7a5a133e61797fad9a640e93439b3d"
+  },
+  {
+    "path": "test/built-ins/Atomics/notify/notify-all-on-loc.js",
+    "profile": "atomicWatch2023",
+    "sha256": "f2f60a1f70c6f6c47d28ad602418889b81586b4d4c1f06e8c09e063c4e510844"
   }
 ]

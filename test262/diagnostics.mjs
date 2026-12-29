@@ -41,6 +41,7 @@ import { validateAtomicWindow2023, observeAtomicWindow2023 } from "./atomic-wind
 import { validateAtomicSuspend, observeAtomicSuspend, atomicSuspendProfile } from "./atomic-suspend.mjs";
 import { validateAtomicSleep2023, observeAtomicSleep2023 } from "./atomic-sleep2023.mjs";
 import { validateAtomicTimeout2023, observeAtomicTimeout2023 } from "./atomic-timeout2023.mjs";
+import { validateAtomicWatch2023, observeAtomicWatch2023 } from "./atomic-watch2023.mjs";
 import { renderingProfile, validateRendering, observeRendering } from "./async-rendering.mjs";
 import { clockProfile, validateClock } from "./import-clock.mjs";
 import { observeTemporal, temporalMetadata } from "./temporal.mjs";
@@ -59,6 +60,7 @@ const byPath = new Map(records.map(r => [r.path, r]));
 assert.equal(records.length, byPath.size);
 const immutableSet = p => p === "typedImmutableSetStrict" || p === "typedImmutableSetSloppy";
 export const diagnosticTemplates = Object.freeze({
+  atomicWatch2023: "AtomicWatch2023",
   atomicTimeout2023: "AtomicTimeout2023",
   atomicSleep2023: "AtomicSleep2023",
   typedSetSameGrow: "TypedSetSameGrow",
@@ -181,6 +183,7 @@ export function validateDiagnostic(row, profile) {
   if (profile === "atomicSignal") return validateAtomicSignal(row,profile);
   if (profile === "atomicSleep2023") return validateAtomicSleep2023(row,profile);
   if (profile === "atomicTimeout2023") return validateAtomicTimeout2023(row,profile);
+  if (profile === "atomicWatch2023") return validateAtomicWatch2023(row,profile);
   if (profile === powerBoundaryProfile) return validatePowerBoundary(row,profile);
   if (iteratorProposalProfiles.has(profile)) return validateIteratorProposal(row,profile);
   if (profile === iteratorPowerProfile) return validateIteratorPower(row,profile);
@@ -228,6 +231,7 @@ export function diagnosticCases(inventory) {
 }
 
 const promiseOrEdition = c =>
+  c.profile !== "atomicWatch2023" &&
   c.profile !== "atomicTimeout2023" &&
   c.profile !== "atomicSleep2023" &&
   c.profile !== "typedSetSameGrow" &&
@@ -286,6 +290,7 @@ export function observeDiagnosticSelection(all,harness) {
     + observeAtomicSignal(all.filter(c => c.profile === "atomicSignal"),harness)
     + observeAtomicSleep2023(all.filter(c => c.profile === "atomicSleep2023"),harness)
     + observeAtomicTimeout2023(all.filter(c => c.profile === "atomicTimeout2023"),harness)
+    + observeAtomicWatch2023(all.filter(c => c.profile === "atomicWatch2023"),harness)
     + observePrivateExponent(all.filter(c => c.profile === privateExponentProfile),harness)
     + (observeTemporal(all.filter(c => c.profile === "temporalClock"),harness)?.observations ?? 0)
     + observeImportScripts(all.filter(c => c.profile === clockProfile),harness)
