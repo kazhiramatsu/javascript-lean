@@ -1442,6 +1442,9 @@ def typedArraysAndOperators:
   and .profiles.bufferView.files >= 8 and .profiles.bufferView.variants == 2 * .profiles.bufferView.files
   and .profiles.bufferViewTyped.files >= 5 and .profiles.bufferViewTyped.variants == 2 * .profiles.bufferViewTyped.files
   and .profiles.bufferBuild.files >= 30 and .profiles.bufferBuild.variants == 2 * .profiles.bufferBuild.files
+  and .profiles.bufferTarget.files >= 8 and .profiles.bufferTarget.variants == 2 * .profiles.bufferTarget.files
+  and .profiles.bufferTargetEmpty.files >= 2 and .profiles.bufferTargetEmpty.variants == 2 * .profiles.bufferTargetEmpty.files
+  and .profiles.bufferIndex.files >= 2 and .profiles.bufferIndex.variants == 2 * .profiles.bufferIndex.files
   and .profiles.atomicWaitGate.files >= 35 and .profiles.atomicWaitGate.variants == 2 * .profiles.atomicWaitGate.files
   and .profiles.iteratorCrossBrand.files >= 2 and .profiles.iteratorCrossBrand.variants == 2 * .profiles.iteratorCrossBrand.files
   and .profiles.iteratorMethodView.files >= 1 and .profiles.iteratorMethodView.variants == 2 * .profiles.iteratorMethodView.files
@@ -1581,6 +1584,8 @@ def typedArraysAndOperators:
   and .profiles.jsonStringify.files >= 18 and .profiles.jsonStringify.variants == 2 * .profiles.jsonStringify.files
   and .profiles.typedRABSetTarget.files >= 1 and .profiles.typedRABSetTarget.variants == 2 * .profiles.typedRABSetTarget.files
   and .profiles.jsonStringMethods.files >= 12 and .profiles.jsonStringMethods.variants == 2 * .profiles.jsonStringMethods.files
+  and .profiles.typedMixedSet.files >= 1 and .profiles.typedMixedSet.variants == 2 * .profiles.typedMixedSet.files
+  and .profiles.jsonStringNumber.files >= 1 and .profiles.jsonStringNumber.variants == 2 * .profiles.jsonStringNumber.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files

@@ -58,6 +58,8 @@ import Test262BufferSpecies
 import Test262BufferSlice
 import Test262BufferView
 import Test262BufferBuild
+import Test262BufferTarget
+import Test262BufferIndex
 import Test262BufferSlots
 import Test262BufferBoundary
 import Test262BufferAttempt
@@ -1268,6 +1270,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := BufferBuild.lex body | none
     let p ← BufferBuild.parse ts
     guard (BufferBuild.check p)
+    return kind
+  | ["bufferTarget"] | ["bufferTargetEmpty"] => do
+    guard (headerOK header)
+    let .ok ts := BufferTarget.lex body | none
+    let p ← BufferTarget.parse ts
+    guard (BufferTarget.approved (kind == "bufferTargetEmpty") p)
+    return kind
+  | ["bufferIndex"] => do
+    guard (headerOK header)
+    let .ok ts := BufferIndex.lex body | none
+    let p ← BufferIndex.parse ts
+    guard (BufferIndex.check p)
     return kind
   | ["bufferSlots"] | ["bufferSlotsDetach"] => do
     guard (headerOK header)
