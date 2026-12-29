@@ -51437,5 +51437,25 @@
     "test/built-ins/Temporal/PlainYearMonth/prototype/until/leap-second.js",
     "test/built-ins/Temporal/ZonedDateTime/prototype/since/leap-second.js",
     "test/built-ins/Temporal/ZonedDateTime/prototype/until/leap-second.js"
+  ],
+  "usingConstant": [
+    "test/language/statements/using/syntax/using-invalid-assignment-next-expression-for.js",
+    "test/language/statements/using/syntax/using-invalid-assignment-statement-body-for-of.js"
+  ],
+  "usingConstantAsync": [
+    "test/language/statements/await-using/syntax/await-using-invalid-assignment-next-expression-for.js",
+    "test/language/statements/await-using/syntax/await-using-invalid-assignment-statement-body-for-of.js"
+  ],
+  "stringCodes": [
+    "test/built-ins/String/fromCharCode/S15.5.3.2_A2.js",
+    "test/built-ins/String/fromCharCode/S15.5.3.2_A3_T1.js",
+    "test/built-ins/String/fromCharCode/touint16-tonumber-throws-bigint.js",
+    "test/built-ins/String/fromCharCode/touint16-tonumber-throws-valueof.js",
+    "test/built-ins/String/fromCodePoint/argument-is-Symbol.js",
+    "test/built-ins/String/fromCodePoint/argument-is-not-integer.js",
+    "test/built-ins/String/fromCodePoint/arguments-is-empty.js",
+    "test/built-ins/String/fromCodePoint/number-is-out-of-range.js",
+    "test/built-ins/String/fromCodePoint/return-string-value.js",
+    "test/built-ins/String/fromCodePoint/to-number-conversions.js"
   ]
 }

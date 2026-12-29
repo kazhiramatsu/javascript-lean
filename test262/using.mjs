@@ -10,8 +10,10 @@ import { usingLoopSite, usingLoopMetadata, monitorUsingLoop } from "./using-loop
 import { usingSuspendSite, usingSuspendMetadata, monitorUsingSuspend } from "./using-suspend.mjs";
 import { usingNameSite, usingNameMetadata, monitorUsingName } from "./using-name.mjs";
 import { usingSyntaxSite, usingSyntaxMetadata, monitorUsingSyntax } from "./using-syntax.mjs";
+import { usingConstantSite, usingConstantMetadata, monitorUsingConstant } from "./using-constant.mjs";
 
 const handlers = [
+  [["usingConstant","usingConstantAsync"],usingConstantSite,usingConstantMetadata,monitorUsingConstant],
   [["usingSyntax","usingSyntaxAsync","usingSyntaxSloppy","usingSyntaxSloppyAsync"],usingSyntaxSite,usingSyntaxMetadata,monitorUsingSyntax],
   [["usingName","usingNameAsync"],usingNameSite,usingNameMetadata,monitorUsingName],
   [["usingSuspend"],usingSuspendSite,usingSuspendMetadata,monitorUsingSuspend],
