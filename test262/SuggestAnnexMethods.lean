@@ -1,3 +1,4 @@
+import Test262AnnexHtml
 import Test262AnnexMethods
 import Lean.Data.Json
 
@@ -8,6 +9,12 @@ open JsProof.Test262 JsProof.Values
 
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
+  | ["annexHtml"] => do
+    guard (headerOK header)
+    let .ok ts := AnnexHtml.lexAll body | none
+    let p ← AnnexHtml.parse ts
+    guard (AnnexHtml.check p)
+    return kind
   | ["annexMethods"] => do
     guard (headerOK header)
     let .ok ts := Source.lexAll body | none
