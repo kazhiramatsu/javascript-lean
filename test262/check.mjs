@@ -40,6 +40,7 @@ import { incrementPath } from "./temporal-increment.mjs";
 import { observeTemporal, observeUpsert, observeConcat, observeConcatStep, temporalProfile, temporalMetadata } from "./temporal.mjs";
 import { viewLengthProfile, viewLengthMetadata, viewLengthPlan } from "./typed-view-length.mjs";
 import { typedCtorBufferProfile, typedCtorBufferMetadata, typedCtorBufferPlan } from "./typed-ctor-buffer.mjs";
+import { typedCtorCopyProfile, typedCtorCopyMetadata, typedCtorCopyPlan } from "./typed-ctor-copy.mjs";
 import { typedCtorNewProfile, typedCtorNewMetadata, typedCtorNewPlan } from "./typed-ctor-new.mjs";
 import { typedSearchProfile, typedSearchMetadata, typedSearchPlan } from "./typed-search.mjs";
 import { typedCtorIndexProfile, typedCtorIndexMetadata, typedCtorIndexPlan } from "./typed-ctor-index.mjs";
@@ -3862,8 +3863,22 @@ const modules = [
   "Test262IteratorGuestMatrix", "Test262IteratorGuestCalls", "Test262IteratorGuestCreate",
   "Test262IteratorGuestResume", "Test262IteratorGuestLazyRun", "Test262IteratorGuestTicket",
   "Test262IteratorGuestTerms", "Test262IteratorGuestLazyRead", "Test262IteratorGuestLazy",
+  "Test262IteratorGuestHelperRealm", "Test262IteratorGuestHelperSelect",
+  "Test262IteratorGuestHelperRun", "Test262IteratorGuestHelperLoops",
+  "Test262IteratorGuestHelperReplay", "Test262IteratorGuestHelperRead", "Test262IteratorGuestHelper",
+  "ObjectTypedCopy", "Test262TypedCtorCopySyntax", "Test262TypedCtorCopyBytes",
+  "Test262TypedCtorCopySource", "Test262TypedCtorCopyObjects", "Test262TypedCtorCopyRun",
+  "Test262TypedCtorCopy",
+  "Test262AsyncAtomicNotifyEnroll", "Test262AsyncAtomicNotifyWaiters",
+  "Test262AsyncAtomicNotifyResolve", "Test262AsyncAtomicNotifyDrain", "Test262AsyncAtomicNotifyWait",
+  "Test262AsyncAtomicNotifyObjects", "Test262AsyncAtomicNotifyRun", "Test262AsyncAtomicNotifyRead",
+  "Test262AsyncAtomicNotify",
 ];
 const checks = [
+  "Test262AsyncAtomicNotifyTests",
+  "Test262TypedCtorCopyTests",
+  "Test262IteratorGuestHelperAudit", "Test262IteratorGuestHelperOrdinary",
+  "Test262IteratorGuestHelperWrong", "Test262IteratorGuestHelperBoundary",
   "Test262IteratorGuestLazyAudit", "Test262IteratorGuestLazyOrdinary",
   "Test262IteratorGuestLazyWrong", "Test262IteratorGuestLazyBoundary",
   "Test262TypedRABWindowTests",
@@ -7292,6 +7307,9 @@ const profiles = {
   atomicPause: { phase: "positive", template: "AtomicPause", includes: [] },
   typedRABWindow: { phase: "positive", template: "TypedRABWindow", includes: ["compareArray.js","resizableArrayBufferUtils.js"] },
   iteratorGuestLazy: { phase: "positive", template: "IteratorGuestLazy", hosts: 1 },
+  iteratorGuestHelper: { phase: "positive", template: "IteratorGuestHelper", hosts: 1 },
+  typedCtorCopy: { phase: "positive", template: "TypedCtorCopy", includes: ["testTypedArray.js"] },
+  asyncAtomicNotify: { phase: "positive", template: "AsyncAtomicNotify" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -7699,6 +7717,7 @@ export function route(row, profile) {
   if (resourceLoopFor(row.path) || ["asyncForOfUsingDraft","moduleAsyncForOfUsingDraft"].includes(profile))
     return forOfUsingDraftMetadata(row,profile);
   if (profile === "typedCtorBuffer" || profile === "typedCtorDetach") return typedCtorBufferMetadata(row,profile);
+  if (profile === "typedCtorCopy") return typedCtorCopyMetadata(row,profile);
   if (profile === "typedCtorNew") return typedCtorNewMetadata(row,profile);
   if (profile === "typedSearch" || profile === "typedSearchNaN" || profile === "typedSearchDetach") return typedSearchMetadata(row,profile);
   if (profile === "typedCtorIndex") return typedCtorIndexMetadata(row,profile);
@@ -7771,6 +7790,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags, ["generated"], row.path);
   }
   if (profile === "asyncRelationBrand") assert.deepEqual(row.flags,["async"],row.path);
+  if (profile === "asyncAtomicNotify") assert.deepEqual(row.flags,["async"],row.path);
   if (profile === "asyncAtomicImmediate") assert.deepEqual(row.flags,["async"],row.path);
   if (profile === "asyncLiteralSuper") assert.deepEqual(row.flags,["async"],row.path);
   if (profile === "asyncReturned" || profile === "asyncYieldStar" || profile === "asyncSpread" || profile === "asyncSpreadCompare" ||
@@ -7944,7 +7964,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,sloppy ? ["noStrict"] : [],row.path);
     assert.deepEqual(row.modes,sloppy ? ["sloppy"] : ["sloppy","strict"],row.path);
   }
-  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper","descriptorFactory","descriptorFactoryHelper","descriptorBag","descriptorMirror","descriptorReceiver","descriptorReceiverHelper","prototypeObservation","prototypeObservationHelper","prototypeChain","prototypeChainHelper","descriptorRecoveryHelper","descriptorHidden","entryFailure","entryArray","entryArrayHelper","entryArrayCompare","entrySequence","entrySequenceCompare","prototypeChange","prototypeAccessor","prototypeBoundary","prototypeBoundaryLegacy","prototypeAttributes","boundNewTarget","boundMetadata","boundMetadataHelper","reflectAbrupt","reflectData","reflectDataHelper","reflectDataCompare","reflectSetter","reflectExtensible","reflectConstruct","objectIdentity","descriptorSnapshotHelper","descriptorCallbacks","boundIntrinsic","boundDispatch","prototypeGlobals","prototypeGuards","prototypeGuardsHelper","throwerIntrinsic","throwerIntrinsicHelper","throwerRealm","globalConstructor","globalDynamicConstructor","accessorSurface","numberSurface","numberSurfaceHelper","numberRange","numberRangeHelper","wrapperInheritance","wrapperBindings","wrapperTag","preventAbrupt","proxyKeyOrder","integrityPatch","dynamicMetadata","dynamicMetadataHelper","dynamicLookup","dynamicConstruction","enumerationIntrinsic","enumerationIntrinsicDynamic","iteratorSurface","iteratorInputs","iteratorClosure","iteratorProxyValue","iteratorEager","iteratorAdapt","iteratorLive","iteratorPass","iteratorConsumer","iteratorLazy","iteratorRelease","iteratorBinding","iteratorLimits","iteratorTrap","iteratorProxyCounter","iteratorRelay","iteratorRelayNested","iteratorInnerThrow","iteratorRealmError","iteratorRealmResult","iteratorArrayResult","iteratorCrossBrand","iteratorMethodView","iteratorProxyMap","iteratorProxyField","iteratorProxyBatch","iteratorQuota","iteratorNestedResume","iteratorMapped","iteratorForeignWrapper","iteratorGuestLazy","descriptorLine"].includes(profile)) {
+  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper","descriptorFactory","descriptorFactoryHelper","descriptorBag","descriptorMirror","descriptorReceiver","descriptorReceiverHelper","prototypeObservation","prototypeObservationHelper","prototypeChain","prototypeChainHelper","descriptorRecoveryHelper","descriptorHidden","entryFailure","entryArray","entryArrayHelper","entryArrayCompare","entrySequence","entrySequenceCompare","prototypeChange","prototypeAccessor","prototypeBoundary","prototypeBoundaryLegacy","prototypeAttributes","boundNewTarget","boundMetadata","boundMetadataHelper","reflectAbrupt","reflectData","reflectDataHelper","reflectDataCompare","reflectSetter","reflectExtensible","reflectConstruct","objectIdentity","descriptorSnapshotHelper","descriptorCallbacks","boundIntrinsic","boundDispatch","prototypeGlobals","prototypeGuards","prototypeGuardsHelper","throwerIntrinsic","throwerIntrinsicHelper","throwerRealm","globalConstructor","globalDynamicConstructor","accessorSurface","numberSurface","numberSurfaceHelper","numberRange","numberRangeHelper","wrapperInheritance","wrapperBindings","wrapperTag","preventAbrupt","proxyKeyOrder","integrityPatch","dynamicMetadata","dynamicMetadataHelper","dynamicLookup","dynamicConstruction","enumerationIntrinsic","enumerationIntrinsicDynamic","iteratorSurface","iteratorInputs","iteratorClosure","iteratorProxyValue","iteratorEager","iteratorAdapt","iteratorLive","iteratorPass","iteratorConsumer","iteratorLazy","iteratorRelease","iteratorBinding","iteratorLimits","iteratorTrap","iteratorProxyCounter","iteratorRelay","iteratorRelayNested","iteratorInnerThrow","iteratorRealmError","iteratorRealmResult","iteratorArrayResult","iteratorCrossBrand","iteratorMethodView","iteratorProxyMap","iteratorProxyField","iteratorProxyBatch","iteratorQuota","iteratorNestedResume","iteratorMapped","iteratorForeignWrapper","iteratorGuestLazy","iteratorGuestHelper","descriptorLine"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.deepEqual(row.modes, ["sloppy","strict"], row.path);
   }
@@ -8091,7 +8111,7 @@ export function route(row, profile) {
   if (["Async", "AsyncGen", "AsyncClose", "AsyncBinding", "AsyncForBinding", "AsyncForWrite",
     "AsyncGeneratorGetter", "AsyncGeneratorBrand", "AsyncGeneratorRequests", "AsyncGeneratorAwaitRequests",
     "AsyncForYield", "AsyncTicks", "AsyncGeneratorQueue", "AsyncReturned", "AsyncYieldStar", "AsyncSpread", "AsyncSpreadCompare", "AsyncDelegate", "AsyncReject", "AsyncParams", "AsyncElements",
-    "AsyncClassAll", "AsyncClassBare", "AsyncPrivateCall", "AsyncAtomicImmediate", "AsyncLiteralSuper", "AsyncRelationBrand", "AsyncArgumentCalls", "AsyncHead", "AsyncNull",
+    "AsyncClassAll", "AsyncClassBare", "AsyncPrivateCall", "AsyncAtomicNotify", "AsyncAtomicImmediate", "AsyncLiteralSuper", "AsyncRelationBrand", "AsyncArgumentCalls", "AsyncHead", "AsyncNull",
     "ResourceEffectAsync", "ResourceEffectMoveAsync", "ResourceEffectOrder", "ResourceReject", "ResourceTurn", "PromiseMethod",
     "AsyncPromiseIter", "AsyncPromiseInvoke", "AsyncPromiseDispatch", "AsyncThenable",
     "AsyncThenableHelper", "AsyncPromiseOrder", "AsyncPromiseOrderCompare", "AsyncPromiseResolve",
@@ -8469,6 +8489,7 @@ export function observe({ row, source, profile }, harness) {
     : profile === "typedCtorIndex" ? typedCtorIndexPlan(row,source,harness,profile)
     : profile === "typedCtorBuffer" || profile === "typedCtorDetach"
     ? typedCtorBufferPlan(row,source,harness,profile)
+    : profile === "typedCtorCopy" ? typedCtorCopyPlan(row,source,harness,profile)
     : profile === "typedCtorNew" ? typedCtorNewPlan(row,source,harness,profile)
     : profile === "typedCtorProto" || profile === "typedCtorRealm"
     ? typedCtorPlan(row,source,harness,profile)
@@ -9322,6 +9343,7 @@ export function selectorFor(kind) {
   if (kind === "iteratorMapped") return "test262/SuggestIteratorMapped.lean";
   if (kind === "iteratorForeignWrapper") return "test262/SuggestIteratorForeignWrapper.lean";
   if (kind === "iteratorGuestLazy") return "test262/SuggestIteratorGuestLazy.lean";
+  if (kind === "iteratorGuestHelper") return "test262/SuggestIteratorGuestHelper.lean";
   if (kind === "boundInvocation") return "test262/SuggestBoundInvocation.lean";
   if (kind === "boundSurface") return "test262/SuggestBoundSurface.lean";
   if (["prototypeChange","prototypeAccessor","prototypeAttributes"].includes(kind)) return "test262/SuggestPrototype.lean";
@@ -9359,6 +9381,7 @@ export function selectorFor(kind) {
   if (["typedRABIterator","typedAttempt"].includes(kind)) return "test262/SuggestResizable.lean";
   if (["typedViewLength"].includes(kind)) return "test262/SuggestResizable.lean";
   if (["typedCtorProto","typedCtorRealm"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedCtorCopy"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedCtorNew"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedCtorBuffer","typedCtorDetach"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedCtorIndex"].includes(kind)) return "test262/SuggestConstruction.lean";
@@ -9947,6 +9970,11 @@ export function suggestionInputs(inventory) {
     if (/^test\/staging\/sm\/Iterator\/prototype\/lazy-methods-from-other-global\.js$/.test(row.path) && row.phase === "positive" &&
         !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
       candidates.push(JSON.stringify([row.path,"iteratorGuestLazy",...split(inventory.read(row))]));
+      continue;
+    }
+    if (/^test\/staging\/sm\/Iterator\/prototype\/iterator-helpers-from-other-global\.js$/.test(row.path) && row.phase === "positive" &&
+        !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
+      candidates.push(JSON.stringify([row.path,"iteratorGuestHelper",...split(inventory.read(row))]));
       continue;
     }
     if (/^test\/built-ins\/Function\/prototype\/bind\/15\.3\.4\.5-2-[345689]\.js$/.test(row.path) && row.phase === "positive" &&
@@ -10865,6 +10893,10 @@ export function suggestionInputs(inventory) {
     const bufferForm = typedCtorBufferProfile(row.path);
     if (bufferForm) {
       candidates.push(JSON.stringify([row.path,bufferForm,...split(inventory.read(row))]));
+      continue;
+    }
+    if (typedCtorCopyProfile(row.path)) {
+      candidates.push(JSON.stringify([row.path,"typedCtorCopy",...split(inventory.read(row))]));
       continue;
     }
     if (typedCtorNewProfile(row.path)) {

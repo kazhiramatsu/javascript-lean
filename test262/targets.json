@@ -46693,5 +46693,28 @@
   ],
   "iteratorGuestLazy": [
     "test/staging/sm/Iterator/prototype/lazy-methods-from-other-global.js"
+  ],
+  "iteratorGuestHelper": [
+    "test/staging/sm/Iterator/prototype/iterator-helpers-from-other-global.js"
+  ],
+  "typedCtorCopy": [
+    "test/built-ins/TypedArrayConstructors/ctors-bigint/typedarray-arg/other-ctor-buffer-ctor-species-null.js",
+    "test/built-ins/TypedArrayConstructors/ctors-bigint/typedarray-arg/other-ctor-buffer-ctor-species-undefined.js",
+    "test/built-ins/TypedArrayConstructors/ctors-bigint/typedarray-arg/other-ctor-returns-new-typedarray.js",
+    "test/built-ins/TypedArrayConstructors/ctors-bigint/typedarray-arg/same-ctor-buffer-ctor-species-null.js",
+    "test/built-ins/TypedArrayConstructors/ctors-bigint/typedarray-arg/same-ctor-buffer-ctor-species-undefined.js",
+    "test/built-ins/TypedArrayConstructors/ctors-bigint/typedarray-arg/same-ctor-returns-new-cloned-typedarray.js",
+    "test/built-ins/TypedArrayConstructors/ctors-bigint/typedarray-arg/src-typedarray-not-big-throws.js",
+    "test/built-ins/TypedArrayConstructors/ctors/typedarray-arg/other-ctor-returns-new-typedarray.js",
+    "test/built-ins/TypedArrayConstructors/ctors/typedarray-arg/returns-new-instance.js",
+    "test/built-ins/TypedArrayConstructors/ctors/typedarray-arg/same-ctor-buffer-ctor-species-null.js",
+    "test/built-ins/TypedArrayConstructors/ctors/typedarray-arg/same-ctor-buffer-ctor-species-undefined.js",
+    "test/built-ins/TypedArrayConstructors/ctors/typedarray-arg/same-ctor-returns-new-cloned-typedarray.js",
+    "test/built-ins/TypedArrayConstructors/ctors/typedarray-arg/src-typedarray-big-throws.js"
+  ],
+  "asyncAtomicNotify": [
+    "test/built-ins/Atomics/waitAsync/bigint/undefined-for-timeout.js",
+    "test/built-ins/Atomics/waitAsync/implicit-infinity-for-timeout.js",
+    "test/built-ins/Atomics/waitAsync/undefined-for-timeout.js"
   ]
 }
