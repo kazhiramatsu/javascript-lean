@@ -1,4 +1,5 @@
 import Test262ScalarConstructor
+import Test262ScalarArgument
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -8,6 +9,12 @@ open JsProof.Test262 JsProof.Values
 
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
+  | ["scalarArgument"] => do
+    guard (headerOK header)
+    let .ok ts := ScalarArgument.lex body | none
+    let p ← ScalarArgument.parse ts
+    guard (ScalarArgument.approved p)
+    return kind
   | ["scalarConstructor"] => do
     guard (headerOK header)
     let .ok ts := ScalarConstructor.lex body | none

@@ -50143,5 +50143,44 @@
   ],
   "yieldWith": [
     "test/language/expressions/yield/from-with.js"
+  ],
+  "scalarArgument": [
+    "test/built-ins/Boolean/S15.6.1.1_A1_T4.js",
+    "test/built-ins/Boolean/S9.2_A1_T1.js",
+    "test/built-ins/Boolean/S9.2_A6_T1.js",
+    "test/built-ins/Boolean/symbol-coercion.js",
+    "test/built-ins/Number/isFinite/arg-is-not-number.js",
+    "test/built-ins/Number/isInteger/arg-is-not-number.js",
+    "test/built-ins/Number/isNaN/arg-is-not-number.js",
+    "test/built-ins/Number/isSafeInteger/arg-is-not-number.js"
+  ],
+  "temporalDurationInfinity": [
+    "test/built-ins/Temporal/Duration/from/infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/Duration/prototype/add/infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/Duration/prototype/add/negative-infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/Duration/prototype/subtract/infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/Duration/prototype/subtract/negative-infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/Duration/prototype/with/infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/Duration/prototype/with/negative-infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/Instant/prototype/add/infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/Instant/prototype/add/negative-infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/Instant/prototype/subtract/infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/Instant/prototype/subtract/negative-infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/PlainDate/prototype/add/infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/PlainDate/prototype/add/negative-infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/PlainDate/prototype/subtract/infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/PlainDate/prototype/subtract/negative-infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/add/infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/add/negative-infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/subtract/infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/subtract/negative-infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/PlainTime/prototype/add/infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/PlainTime/prototype/add/negative-infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/PlainTime/prototype/subtract/infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/PlainTime/prototype/subtract/negative-infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/add/infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/add/negative-infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/subtract/infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/subtract/negative-infinity-throws-rangeerror.js"
   ]
 }
