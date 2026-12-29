@@ -96,8 +96,9 @@ def declarations : Read Declarations := fun t => do
     let (msg,t) ← readThrower .valueOf t
     guard (msg = Poison.valueOf.reason .both)
     let (msg,t) ← readThrower .primitive t
-    guard (msg = Poison.primitive.reason .both)
-    pure (.both,t)
+    let defs := if msg = Poison.primitive.reason .both then Declarations.both else .sameMessage
+    guard (msg = Poison.primitive.reason defs)
+    pure (defs,t)
   | _ => pure (.none,t)
 
 def operand : Read Arg
