@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262TypedSetCastResize
 import Test262TypedSetCoerce
 import Test262TypedFillCoerce
 import Test262TypedChangeInvalid
@@ -88,4 +89,10 @@ elab "typedSetCoerceSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := TypedSetCoerce.lexAll body | throwError "unsupported typedSetCoerce token"
   let some p := TypedSetCoerce.parse ts | throwError "unsupported typedSetCoerce script"
+  return Lean.ShareCommon.shareCommon (Lean.toExpr (ts,p))
+
+elab "typedSetCastResizeSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TypedSetCastResize.lexAll body | throwError "unsupported typedSetCastResize token"
+  let some p := TypedSetCastResize.parse ts | throwError "unsupported typedSetCastResize script"
   return Lean.ShareCommon.shareCommon (Lean.toExpr (ts,p))

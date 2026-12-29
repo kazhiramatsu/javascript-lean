@@ -1499,6 +1499,7 @@ def typedArraysAndOperators:
   and .profiles.typedFillCoerce.files >= 3 and .profiles.typedFillCoerce.variants == 2 * .profiles.typedFillCoerce.files
   and .profiles.typedSetCoerce.files >= 2 and .profiles.typedSetCoerce.variants == 2 * .profiles.typedSetCoerce.files
   and .profiles.typedSetResize.files >= 4 and .profiles.typedSetResize.variants == 2 * .profiles.typedSetResize.files
+  and .profiles.typedSetCastResize.files >= 1 and .profiles.typedSetCastResize.variants == 2 * .profiles.typedSetCastResize.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1950,7 +1951,7 @@ def modesAndDiagnostics:
     | ($exp | length) == 2 and all($exp[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "sineAccuracyDiagnostic")] | length) == 1
-  and .summary.pending["Host assumption"] == 31
+  and .summary.pending["Host assumption"] == 33
   and ([.diagnostics.proofs[] | select(.profile == "asyncAtomicPair")] as $pairs
     | ($pairs | length) == 4 and all($pairs[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
@@ -1962,6 +1963,9 @@ def modesAndDiagnostics:
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "asyncAtomicPoll")] as $cases
     | ($cases | length) == 3 and all($cases[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "asyncAtomicWoken")] as $cases
+    | ($cases | length) == 2 and all($cases[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "asyncAtomicRace")] as $races
     | ($races | length) == 2 and all($races[]; .modes == ["sloppy","strict"]
