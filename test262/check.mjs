@@ -48,6 +48,7 @@ import { typedJoinProfile, typedJoinMetadata, typedJoinPlan } from "./typed-join
 import { typedWindowProfile, typedWindowMetadata, typedWindowPlan } from "./typed-window.mjs";
 import { nativeScript, nativeScriptProfile, validateNativeScript } from "./source-script.mjs";
 import { deferredCall, deferredCalls, deferredCallPath, deferredSyntaxError, observeDeferredCall, validateDeferredCall } from "./deferred-call.mjs";
+import { payload, payloadProfile, payloadMetadata } from "./module-payload.mjs";
 import { deferredOrder, orderProfile, orderMetadata, orderDifference, orderConflicts, conflictPaths, observeOrderDifference } from "./deferred-order.mjs";
 import { deferred, deferredProfile, validateDeferred, deferredDifference, deferredConflicts, deferredRoot, observeDeferred, compareDeferredKeys } from "./deferred-native.mjs";
 import { nativeProfile, validateExport, exportConflict, exportMessage, observeSourceGraph } from "./source-native.mjs";
@@ -3505,6 +3506,8 @@ const modules = [
   "Test262ModuleFailureSyntax", "Test262ModuleFailureJobs", "Test262ModuleFailureGraph",
   "Test262ModuleFailureObject", "Test262ModuleFailure",
   "Test262ModuleMissingSyntax", "Test262ModuleMissingLoad", "Test262ModuleMissing",
+  "ObjectImmutableBuffer", "Test262ModulePayloadBytes", "Test262ModulePayloadLex",
+  "Test262ModulePayloadSyntax", "Test262ModulePayloadLoad", "Test262ModulePayloadRun", "Test262ModulePayload",
   "Test262ModuleFrontier", "Test262ModuleCoordinationQueue", "Test262ModuleCoordinationSyntax", "Test262ModuleCoordinationRead",
   "Test262ModuleCoordinationGraph", "Test262ModuleCoordination",
   "Test262ModuleDeliverySyntax", "Test262ModuleDeliveryQueue", "Test262ModuleDeliveryRun", "Test262ModuleDelivery",
@@ -3858,6 +3861,7 @@ const checks = [
   "Test262ModuleCoordinationTests",
   "Test262ModuleComponentTests",
   "Test262ModuleDeliveryTests",
+  "Test262ModulePayloadTests",
   "Test262ModuleSyncTests", "Test262ModuleDeferredGraphTests",
   "Test262ModuleDeferredTests", "Test262DynamicDeferredTests",
   "Test262ModuleSourceRefusalTests",
@@ -5469,6 +5473,7 @@ const moduleGraphs = new Set([
   "moduleDeferredCoordination",
   "moduleDeferredComponent",
   "moduleDeferredDelivery",
+  "moduleText", "moduleBytes",
   "moduleDeferredCycle", "moduleDeferredCycleAsync",
   "dynamicDeferredLeaf", "dynamicDeferredLeafSloppy",
   "moduleSourceExport", "moduleSourceRealm", "moduleSourceRealmHelper",
@@ -7091,6 +7096,8 @@ const profiles = {
   moduleDeferredCoordination: { phase: "positive", template: "ModuleDeferredCoordination", asyncModule: true, includes: ["asyncHelpers.js"] },
   moduleDeferredComponent: { phase: "positive", template: "ModuleDeferredComponent", asyncModule: true },
   moduleDeferredDelivery: { phase: "positive", template: "ModuleDeferredDelivery", asyncModule: true, includes: ["compareArray.js"] },
+  moduleText: { phase: "positive", template: "ModuleText" },
+  moduleBytes: { phase: "positive", template: "ModuleBytes", includes: ["compareArray.js"] },
   moduleDeferredCycle: { phase: "positive", template: "ModuleDeferredCycle" },
   moduleDeferredCycleAsync: { phase: "positive", template: "ModuleDeferredCycleAsync", asyncModule: true },
   moduleDeferredAsync: { phase: "positive", template: "ModuleDeferredAsync", asyncModule: true, includes: ["compareArray.js"] },
@@ -7500,6 +7507,7 @@ export function route(row, profile) {
   if (nativeScript(profile)) return validateNativeScript(row,profile);
   if (deferredCall(profile)) return validateDeferredCall(row,profile);
   if (deferred(profile)) return validateDeferred(row,profile);
+  if (payload(profile)) return payloadMetadata(row,profile);
   if (deferredOrder(profile)) return orderMetadata(row,profile);
   if (profile === "moduleSourceExport") return validateExport(row,profile);
   if (sourceRealm(profile)) return validateSourceRealm(row,profile);
@@ -8909,7 +8917,7 @@ export function selectorFor(kind) {
   if (kind === "boundNewTarget") return "test262/SuggestBoundNewTarget.lean";
   if (kind === "boundMetadata" || kind === "boundMetadataHelper") return "test262/SuggestBoundMetadata.lean";
   if (["reflectRead","reflectReadProperty","reflectReadCompare","objectIdentity"].includes(kind)) return "test262/SuggestReflectData.lean";
-  if (deferredCall(kind) || deferred(kind) || deferredOrder(kind) || nativeScript(kind) || kind === "moduleSourceExport" || sourceRealm(kind) || ["asyncSourceReject","dynamicSourceDormant","dynamicSourceObject","dynamicSourceObjectSloppy"].includes(kind)) return "test262/SuggestDynamicSource.lean";
+  if (deferredCall(kind) || deferred(kind) || deferredOrder(kind) || payload(kind) || nativeScript(kind) || kind === "moduleSourceExport" || sourceRealm(kind) || ["asyncSourceReject","dynamicSourceDormant","dynamicSourceObject","dynamicSourceObjectSloppy"].includes(kind)) return "test262/SuggestDynamicSource.lean";
   if (kind === "reflectAbrupt") return "test262/SuggestReflectAbrupt.lean";
   if (kind === "boundIntrinsic") return "test262/SuggestBoundIntrinsic.lean";
   if (kind === "boundDispatch") return "test262/SuggestBoundDispatch.lean";
@@ -10963,7 +10971,7 @@ export function suggestionInputs(inventory) {
     if (Object.hasOwn(graphInputs, row.path)) {
       const source = inventory.read(row);
       const profile = row.path === metaPath ? metaProfile : deferredCallPath(row.path) ? (row.flags.includes("async") ? "asyncDeferredAbrupt" :
-        row.flags.includes("noStrict") ? "dynamicDeferredLeafSloppy" : "dynamicDeferredLeaf") : orderProfile(row.path) ?? deferredProfile(row.path) ?? nativeScriptProfile(row.path) ?? nativeProfile(row.path) ?? sourceRealmProfile(row.path) ?? streamProfile(row.path) ?? onceProfile(row.path) ?? reuseProfile(row.path) ?? (row.phase === "positive"
+        row.flags.includes("noStrict") ? "dynamicDeferredLeafSloppy" : "dynamicDeferredLeaf") : payloadProfile(row.path) ?? orderProfile(row.path) ?? deferredProfile(row.path) ?? nativeScriptProfile(row.path) ?? nativeProfile(row.path) ?? sourceRealmProfile(row.path) ?? streamProfile(row.path) ?? onceProfile(row.path) ?? reuseProfile(row.path) ?? (row.phase === "positive"
         ? (!row.flags.includes("module") ? (!row.flags.includes("async") ?
           (row.flags.length === 0 && row.features.includes("import-attributes") ? "dynamicOptionOrder" : activeProfile(row))
           : row.features.includes("source-phase-imports") ? "asyncSourceReject"

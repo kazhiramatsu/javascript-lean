@@ -1523,6 +1523,34 @@
   "test/language/import/import-attributes/json-via-namespace.js": [
     "./json-via-namespace_FIXTURE.json"
   ],
+  "test/language/import/import-attributes/text-empty.js": [
+    "./text-empty_FIXTURE"
+  ],
+  "test/language/import/import-attributes/text-javascript.js": [
+    "./text-javascript_FIXTURE.js"
+  ],
+  "test/language/import/import-attributes/text-self.js": [],
+  "test/language/import/import-attributes/text-string.js": [
+    "./text-string_FIXTURE"
+  ],
+  "test/language/import/import-attributes/text-via-namespace.js": [
+    "./text-via-namespace_FIXTURE"
+  ],
+  "test/language/import/import-bytes/bytes-from-empty.js": [
+    "./bytes-from-empty_FIXTURE.bin"
+  ],
+  "test/language/import/import-bytes/bytes-from-js.js": [
+    "./bytes-from-js_FIXTURE.js"
+  ],
+  "test/language/import/import-bytes/bytes-from-json.js": [
+    "./bytes-from-json_FIXTURE.json"
+  ],
+  "test/language/import/import-bytes/bytes-from-png.js": [
+    "./bytes-from-png_FIXTURE.png"
+  ],
+  "test/language/import/import-bytes/bytes-from-txt.js": [
+    "./bytes-from-txt_FIXTURE.txt"
+  ],
   "test/language/import/import-defer/deferred-namespace-object/exotic-object-behavior.js": [
     "./dep_FIXTURE.js"
   ],

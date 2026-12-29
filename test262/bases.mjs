@@ -943,6 +943,7 @@ const groups = {
     "ModuleDeferredCoordination",
     "ModuleDeferredComponent",
     "ModuleDeferredDelivery",
+    "ModuleText", "ModuleBytes",
     "ModuleDeferred", "ModuleDeferredPrivate", "ModuleDeferredCycle", "ModuleDeferredCycleAsync",
     "ModuleDeferredAsync", "ModuleDeferredOrder", "ModuleDeferredSyntax",
     "AsyncSourceAwait", "ModuleSourceExport", "ModuleSourceRealm", "ModuleSourceRealmHelper",
