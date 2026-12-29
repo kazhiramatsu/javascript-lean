@@ -30,7 +30,7 @@ theorem empty : checked r#"function near(a,b){
 assert(near(Date(),(new Date()).toString()), "one tick");
 "# = some true := by kernel_rfl
 
-#print axioms advance
-#print axioms empty
+#print axioms JsProof.Test262.DateClockPair.Ordinary.advance
+#print axioms JsProof.Test262.DateClockPair.Ordinary.empty
 
 end JsProof.Test262.DateClockPair.Ordinary

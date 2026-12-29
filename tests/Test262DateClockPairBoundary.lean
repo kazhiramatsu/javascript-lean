@@ -92,16 +92,16 @@ assert(near(Date(12,null),(new Date()).toString()), "one tick");
 new Date();
 "# = false := by kernel_rfl
 
-#print axioms excluded_longer
-#print axioms excluded_split
-#print axioms excluded_restricted
-#print axioms excluded_interrupted
-#print axioms excluded_swapped
-#print axioms excluded_rebound
-#print axioms excluded_notEmpty
-#print axioms excluded_unknown
-#print axioms excluded_dup
-#print axioms excluded_missing
-#print axioms excluded_extra
+#print axioms JsProof.Test262.DateClockPair.Boundary.excluded_longer
+#print axioms JsProof.Test262.DateClockPair.Boundary.excluded_split
+#print axioms JsProof.Test262.DateClockPair.Boundary.excluded_restricted
+#print axioms JsProof.Test262.DateClockPair.Boundary.excluded_interrupted
+#print axioms JsProof.Test262.DateClockPair.Boundary.excluded_swapped
+#print axioms JsProof.Test262.DateClockPair.Boundary.excluded_rebound
+#print axioms JsProof.Test262.DateClockPair.Boundary.excluded_notEmpty
+#print axioms JsProof.Test262.DateClockPair.Boundary.excluded_unknown
+#print axioms JsProof.Test262.DateClockPair.Boundary.excluded_dup
+#print axioms JsProof.Test262.DateClockPair.Boundary.excluded_missing
+#print axioms JsProof.Test262.DateClockPair.Boundary.excluded_extra
 
 end JsProof.Test262.DateClockPair.Boundary
