@@ -673,6 +673,7 @@ export function compareAssignments(harness) {
     ["DateCallType",2,2,"false"],
     ["DateSubclass",2,4,"false"],
     ["DatePattern",2,3,"false"],
+    ["DatePatternZone",2,3,"false"],
     ["DescriptorDiagnostic",2,2,"properties"],
   ]) {
     for (const [suffix, total, valid, include = helper] of [

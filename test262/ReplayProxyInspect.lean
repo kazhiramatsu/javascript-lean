@@ -1,0 +1,15 @@
+import ReplayBasis
+import Test262ProxyInspect
+
+set_option backward.match.sparseCases false
+set_option Elab.async false
+set_option maxHeartbeats 6000000
+set_option maxRecDepth 24000
+set_option exponentiation.threshold 4096
+open JsProof.Test262 JsProof.Values
+
+elab "proxyInspectSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ProxyInspect.lexAll body | throwError "unsupported proxyInspect token"
+  let some p := ProxyInspect.parse ts | throwError "unsupported proxyInspect script"
+  return Lean.ShareCommon.shareCommon (Lean.toExpr (ts,p))

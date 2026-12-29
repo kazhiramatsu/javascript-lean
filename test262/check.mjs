@@ -5078,8 +5078,17 @@ const modules = [
   "Test262ErrorPrototypeRead", "Test262ErrorPrototype",
   "ObjectTemporalWideAfter", "Test262TemporalWideRealm", "Test262TemporalWideFollow",
   "Test262TemporalWideProgram", "Test262TemporalWide",
+  "ObjectRegExpConsumption", "ObjectRegExpTake", "ObjectRegExpParentheses", "ObjectDateZonePattern",
+  "Test262DatePatternMatch", "Test262DatePatternZoneRun", "Test262DatePatternZoneRead",
+  "Test262DatePatternZone",
+  "ObjectProxyMutationProof", "Test262ProxyInspectRealm", "Test262ProxyInspectProbe",
+  "Test262ProxyInspectVerify", "Test262ProxyInspectCheck", "Test262ProxyInspectRead",
+  "Test262ProxyInspectDefine", "Test262ProxyInspectScript", "Test262ProxyInspect",
 ];
 const checks = [
+  "Test262ProxyInspectTests",
+  "Test262DatePatternZoneAudit", "Test262DatePatternZoneBoundary", "Test262DatePatternZoneOrdinary",
+  "Test262DatePatternZoneWrong",
   "Test262TemporalWideTests",
   "Test262ErrorPrototypeTests",
   "Test262ProxyRemoveTests",
@@ -8942,6 +8951,10 @@ const profiles = {
   proxyRemove: { phase: "positive", template: "ProxyRemove" },
   proxyRemoveSloppy: { phase: "positive", template: "ProxyRemoveSloppy" },
   proxyRemoveStrict: { phase: "positive", template: "ProxyRemoveStrict" },
+  datePatternZone: { phase: "positive", template: "DatePatternZone" },
+  proxyInspect: { phase: "positive", template: "ProxyInspect" },
+  proxyInspectHelper: { phase: "positive", template: "ProxyInspectHelper", includes: ["propertyHelper.js"] },
+  proxyInspectArray: { phase: "positive", template: "ProxyInspectArray", includes: ["compareArray.js"] },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -9838,6 +9851,17 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/Proxy/defineProperty/trap-is-undefined-target-is-proxy.js","proxyInspectArray"],
+  ["test/built-ins/Proxy/defineProperty/return-boolean-and-define-target.js","proxyInspectHelper"],
+  ["test/built-ins/Proxy/defineProperty/trap-is-null-target-is-proxy.js","proxyInspectHelper"],
+  ["test/built-ins/Proxy/defineProperty/trap-is-undefined.js","proxyInspectHelper"],
+  ["test/built-ins/Proxy/getOwnPropertyDescriptor/trap-is-missing-target-is-proxy.js","proxyInspectHelper"],
+  ["test/built-ins/Proxy/getOwnPropertyDescriptor/trap-is-null-target-is-proxy.js","proxyInspectHelper"],
+  ["test/built-ins/Proxy/getOwnPropertyDescriptor/trap-is-undefined-target-is-proxy.js","proxyInspectHelper"],
+  ["test/built-ins/Proxy/getOwnPropertyDescriptor/trap-is-undefined.js","proxyInspectHelper"],
+  ["test/built-ins/Proxy/defineProperty/trap-is-missing-target-is-proxy.js","proxyInspect"],
+  ["test/built-ins/Date/prototype/toString/format.js","datePatternZone"],
+  ["test/built-ins/Date/prototype/toTimeString/format.js","datePatternZone"],
   ["test/built-ins/Proxy/deleteProperty/trap-is-undefined-strict.js","proxyRemoveStrict"],
   ["test/built-ins/Proxy/deleteProperty/trap-is-undefined-not-strict.js","proxyRemoveSloppy"],
   ["test/built-ins/Proxy/deleteProperty/trap-is-missing-target-is-proxy.js","proxyRemove"],
@@ -10256,6 +10280,12 @@ export function route(row, profile) {
     if (profile === "proxyRemoveSloppy") assert.deepEqual(row.features,
       ["Proxy"],row.path);
     if (profile === "proxyRemoveStrict") assert.deepEqual(row.features,
+      ["Proxy","Reflect"],row.path);
+    if (profile === "proxyInspect") assert.deepEqual(row.features,
+      ["Proxy","Reflect"],row.path);
+    if (profile === "proxyInspectHelper") assert.deepEqual(row.features,
+      row.path.includes("/defineProperty/") && !row.path.endsWith("/trap-is-undefined.js") ? ["Proxy","Reflect"] : ["Proxy"],row.path);
+    if (profile === "proxyInspectArray") assert.deepEqual(row.features,
       ["Proxy","Reflect"],row.path);
     if (profile === "dateJSONBox") assert.deepEqual(row.features,
       row.path.endsWith("/to-object.js") ? ["Symbol"] : [],row.path);
@@ -11175,6 +11205,31 @@ function observeRegionDifference({row,source,profile},harness) {
   return row.modes.length;
 }
 
+// Check the host conditions independently of the regular expressions in
+// Test262. An annotation may differ between instants in the same zone.
+function requireDateZonePattern(path) {
+  const time = path.includes("/toTimeString/");
+  const clocks = new Script(`
+    (() => {
+      const {toString,toTimeString} = Date.prototype;
+      return [toTimeString.call(new Date(0)),toString.call(new Date(0)),
+        toString.call(new Date("0020-01-01T00:00:00Z"))];
+    })()
+  `).runInNewContext({}, { timeout: 1000 });
+  function check(text,prefix) {
+    assert.equal(text.slice(0,prefix.length),prefix,path);
+    const suffix = text.slice(prefix.length);
+    if (!suffix) return;
+    assert.ok(suffix.length > 3 && suffix.startsWith(" (") && suffix.endsWith(")"),path);
+    assert.doesNotMatch(suffix.slice(2,-1),/[\r\n\u2028\u2029]/,path);
+  }
+  if (time) check(clocks[0],"00:00:00 GMT+0000");
+  else {
+    check(clocks[1],"Thu Jan 01 1970 00:00:00 GMT+0000");
+    check(clocks[2],"Wed Jan 01 0020 00:00:00 GMT+0000");
+  }
+}
+
 // Only the caller feature profile assumes a stable non-strict extension.
 // Probe a separate realm, then run the unmodified Test262 file in its own.
 function requireCallerFeature() {
@@ -11210,9 +11265,10 @@ export function observe({ row, source, profile }, harness) {
   if (profile === "dateConstantUse") dateConstants(harness);
   if (profile === "dateRelative") relativeDate(harness);
   if ((profile === "datePattern" && row.path.includes("/toDateString/")) ||
-      ["dateDisplayYear", "dateDisplayYearZone", "dateReduced", "dateLocalISO", "dateISO", "dateSetGrid", "dateFieldLog", "datePrecision", "dateRelative", "dateConstantUse", "dateAppearance", "dateObjectIdentity", "dateGetter", "dateMutation", "dateSetter", "dateClip", "dateFailure", "dateValue", "dateOrder", "dateOrderArray"].includes(profile)) {
+      ["datePatternZone", "dateDisplayYear", "dateDisplayYearZone", "dateReduced", "dateLocalISO", "dateISO", "dateSetGrid", "dateFieldLog", "datePrecision", "dateRelative", "dateConstantUse", "dateAppearance", "dateObjectIdentity", "dateGetter", "dateMutation", "dateSetter", "dateClip", "dateFailure", "dateValue", "dateOrder", "dateOrderArray"].includes(profile)) {
     assert.equal(Intl.DateTimeFormat("en").resolvedOptions().timeZone, "UTC", "Date proofs require TZ=UTC");
   }
+  if (profile === "datePatternZone") requireDateZonePattern(row.path);
   if (profile === "regExpGlobalPrint" || row.path === arrayPrintPath) {
     printMetadata(row,profile);
     assert.equal(sha256(source),row.sha256,row.path);

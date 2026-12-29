@@ -416,6 +416,10 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "proxyRemoveStrict" ||
         profile === "errorPrototype" || profile === "errorPrototypeProperty" ||
         profile === "temporalWide" ||
+        profile === "datePatternZone" ||
+        profile === "proxyInspect" ||
+        profile === "proxyInspectHelper" ||
+        profile === "proxyInspectArray" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;

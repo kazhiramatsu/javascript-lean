@@ -235,6 +235,11 @@ The [callback proof](../lean/Test262TypedCallback.lean) quantifies over the muta
 - [Date format patterns](../lean/Test262DatePattern.lean) replay both
   matches on the same regular expression, with separate Date objects.
   Only the local date string case needs the UTC assumption.
+- [Time zone patterns](../lean/Test262DatePatternZone.lean) cover UTC
+  with or without a display name. If present, the name must be nonempty
+  and contain no line terminator. The theorem allows different names at
+  different instants and includes counterexamples for the excluded cases.
+  The engine check verifies each prefix and suffix in a fresh realm.
 - [Date constants](../lean/Test262DateConstants.lean) check the ten dateConstants.js declarations against the year boundaries and the TimeClip limits. The harness text is bound to the source proof, with shadowed names rejected.
 - [Date construction](../lean/Test262DateAppearance.lean) follows argument evaluation and allocation in the UTC host, then checks the object tag, prototype, constructor and type observations for each row.
 - [Nonenumerable indices](../lean/Test262ArrayHiddenIndex.lean) follow array getter definitions through the length update and subsequent enumeration, with an enumerable control.
@@ -255,6 +260,9 @@ The [callback proof](../lean/Test262TypedCallback.lean) quantifies over the muta
 - [Proxy deletion](../lean/Test262ProxyRemove.lean) separates the Boolean
   returned by the internal method from the strict delete operator's
   TypeError. Reflect exposes the Boolean directly in either mode.
+- [Proxy descriptor checks](../lean/Test262ProxyInspect.lean) follow the
+  target's actual descriptor across the trap, the helper's write and
+  restoration, and a subsequent read after deletion.
 - [Proxy prototype checks](../lean/Test262ProxyLineage.lean) follow the chain starting from a proxy argument and distinguish a matching prototype from a null terminator.
 - [Proxy key lists](../lean/ObjectProxyKeyList.lean) validate each key as soon as it is read. The descriptor map skips a key when the descriptor trap reports `undefined`.
 - [Proxy descriptor traces](../lean/ObjectOwnDescriptorEffects.lean) record the key snapshot before the per-key lookups. Each proxy trap sees the state left by earlier calls.
