@@ -50100,6 +50100,9 @@
   "stackAccessDelete": [],
   "stackAccessAssign": [],
   "stackAccessTable": [],
+  "stackAccessFailure": [],
+  "stackAccessAround": [],
+  "stackAccessPair": [],
   "mathSumClose": [],
   "generatorResource": [
     "test/language/statements/using/initializer-disposed-at-end-of-generatorbody.js"

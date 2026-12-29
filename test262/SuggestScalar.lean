@@ -35,6 +35,7 @@ import Test262StackGuard
 import Test262StackData
 import Test262StackBorrow
 import Test262StackTable
+import Test262StackProxy
 import Test262MathSqrt
 import Lean.Data.Json
 
@@ -422,6 +423,24 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := StackTable.lex body | none
     let p ← StackTable.parse ts
     guard (StackTable.approved true p)
+    return kind
+  | ["stackAccessFailure"] => do
+    guard (headerOK header)
+    let .ok ts := StackProxy.lex body | none
+    let p ← StackProxy.parse ts
+    guard (StackProxy.approved StackProxy.Mode.errors p)
+    return kind
+  | ["stackAccessAround"] => do
+    guard (headerOK header)
+    let .ok ts := StackProxy.lex body | none
+    let p ← StackProxy.parse ts
+    guard (StackProxy.approved StackProxy.Mode.around p)
+    return kind
+  | ["stackAccessPair"] => do
+    guard (headerOK header)
+    let .ok ts := StackProxy.lex body | none
+    let p ← StackProxy.parse ts
+    guard (StackProxy.approved StackProxy.Mode.pair p)
     return kind
   | ["mathSqrt"] => do
     guard (headerOK header)

@@ -1379,6 +1379,37 @@
         "test/built-ins/Error/prototype/stack/setter-creates-own-property.js",
         "test/built-ins/Error/prototype/stack/setter-receiver-is-other-prototype.js"
       ]
+    },
+    {
+      "profile": "stackAccessFailure",
+      "phase": "positive",
+      "expected": null,
+      "observed": "TypeError",
+      "message": "Cannot read properties of undefined (reading 'set')",
+      "files": [
+        "test/built-ins/Error/prototype/stack/setter-proxy-trap-rejects.js",
+        "test/built-ins/Error/prototype/stack/setter-proxy-trap-throws.js"
+      ]
+    },
+    {
+      "profile": "stackAccessAround",
+      "phase": "positive",
+      "expected": null,
+      "observed": "TypeError",
+      "message": "Cannot read properties of undefined (reading 'set')",
+      "files": [
+        "test/built-ins/Error/prototype/stack/setter-proxy-wrapping-prototype.js"
+      ]
+    },
+    {
+      "profile": "stackAccessPair",
+      "phase": "positive",
+      "expected": null,
+      "observed": "TypeError",
+      "message": "Cannot read properties of undefined (reading 'set')",
+      "files": [
+        "test/built-ins/Error/prototype/stack/setter-receiver-is-proxy.js"
+      ]
     }
   ],
   "noDiagnostic": [

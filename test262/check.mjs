@@ -5237,8 +5237,14 @@ const modules = [
   "ObjectStringRawPlan", "ObjectStringRawScan", "ObjectStringRaw", "ObjectStringRawEffects",
   "Test262StringRawRealm", "Test262StringRawArguments", "Test262StringRawCall",
   "Test262StringRawRun", "Test262StringRawTerms", "Test262StringRawRead", "Test262StringRaw",
+  "Test262StackProxySetter", "Test262StackProxyReport", "Test262StackProxyRealm",
+  "Test262StackProxyTraps", "Test262StackProxyFalse", "Test262StackProxyThrow",
+  "Test262StackProxyAround", "Test262StackProxyCreate", "Test262StackProxyUpdate",
+  "Test262StackProxyTrace", "Test262StackProxyRun", "Test262StackProxyRead",
+  "Test262StackProxyAssertions", "Test262StackProxy",
 ];
 const checks = [
+  "Test262StackProxyTests",
   "Test262StringRawAudit", "Test262StringRawBoundary", "Test262StringRawOrdinary",
   "Test262StringRawWrong",
   "Test262UsingThenTests",
@@ -7796,6 +7802,9 @@ const profiles = {
   stackAccessDelete: { phase: "positive", template: "StackBorrowDelete", includes: ["nativeErrors.js"] },
   stackAccessAssign: { phase: "positive", template: "StackBorrowAssign", includes: ["propertyHelper.js","nativeErrors.js"] },
   stackAccessTable: { phase: "positive", template: "StackTable", includes: ["nativeErrors.js","propertyHelper.js"] },
+  stackAccessFailure: { phase: "positive", template: "StackProxy" },
+  stackAccessAround: { phase: "positive", template: "StackProxyAround", includes: ["proxyTrapsHelper.js"] },
+  stackAccessPair: { phase: "positive", template: "StackProxyPair", includes: ["proxyTrapsHelper.js"] },
   mathSumClose: { phase: "positive", template: "MathSumClose" },
   iteratorZipResult: { phase: "positive", template: "IteratorZipResult" },
   iteratorZipProxy: { phase: "positive", template: "IteratorZipProxy" },
@@ -12035,6 +12044,9 @@ export function disagreements(inventory, cases, manifest) {
       stackAccessDelete: ["positive", null, "TypeError"],
       stackAccessAssign: ["positive", null, "TypeError"],
       stackAccessTable: ["positive", null, "TypeError"],
+      stackAccessFailure: ["positive", null, "TypeError"],
+      stackAccessAround: ["positive", null, "TypeError"],
+      stackAccessPair: ["positive", null, "TypeError"],
       mathSumClose: ["positive", null, "Test262Error"],
       usingConstantAsync: ["positive", null, "Test262Error"],
       asyncDisposeReturn: ["positive", null, "Test262Error"],
@@ -13075,6 +13087,7 @@ export function selectorFor(kind) {
   if (["stackAccessData","stackAccessOther"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["stackAccessBorrow","stackAccessDelete","stackAccessAssign"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["stackAccessTable"].includes(kind)) return "test262/SuggestScalar.lean";
+  if (["stackAccessFailure","stackAccessAround","stackAccessPair"].includes(kind)) return "test262/SuggestScalar.lean";
   if (kind === "mathSumClose") return "test262/SuggestScalar.lean";
   if (kind === "mathGather") return "test262/SuggestScalar.lean";
   if (kind === "mathNaN") return "test262/SuggestScalar.lean";
