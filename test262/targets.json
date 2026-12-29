@@ -50725,5 +50725,19 @@
     "test/built-ins/global/S10.2.3_A2.3_T2.js",
     "test/built-ins/global/S10.2.3_A2.3_T3.js",
     "test/built-ins/global/S10.2.3_A2.3_T4.js"
+  ],
+  "temporalUnitOrder": [
+    "test/built-ins/Temporal/Instant/prototype/since/largestunit-smallestunit-mismatch.js",
+    "test/built-ins/Temporal/Instant/prototype/until/largestunit-smallestunit-mismatch.js",
+    "test/built-ins/Temporal/PlainDate/prototype/since/largestunit-smallestunit-mismatch.js",
+    "test/built-ins/Temporal/PlainDate/prototype/until/largestunit-smallestunit-mismatch.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/since/largestunit-smallestunit-mismatch.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/until/largestunit-smallestunit-mismatch.js",
+    "test/built-ins/Temporal/PlainTime/prototype/since/largestunit-smallestunit-mismatch.js",
+    "test/built-ins/Temporal/PlainTime/prototype/until/largestunit-smallestunit-mismatch.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/since/largestunit-smallestunit-mismatch.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/until/largestunit-smallestunit-mismatch.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/since/largestunit-smallestunit-mismatch.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/until/largestunit-smallestunit-mismatch.js"
   ]
 }

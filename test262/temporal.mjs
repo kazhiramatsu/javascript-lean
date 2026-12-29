@@ -23,6 +23,7 @@ import { durationRejectionSite, observeDurationRejections } from "./temporal-dur
 import { durationInfinitySite, observeDurationInfinity } from "./temporal-duration-infinity.mjs";
 import { durationLimitSite, observeDurationLimit, wideDuration, observeWideDuration, validateWideDuration } from "./temporal-duration-limit.mjs";
 import { durationStringSite, observeDurationString } from "./temporal-duration-string.mjs";
+import { unitOrderSite, observeUnitOrder } from "./temporal-unit-order.mjs";
 import { precisionSite, observePrecision } from "./temporal-precision.mjs";
 import { durationOperandSite, observeDurationOperand } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite, observeFractionalFields } from "./temporal-fractional-fields.mjs";
@@ -74,6 +75,7 @@ const profiles = {
   temporalDurationLimit: [],
   temporalDurationStringHelper: ["temporalHelpers.js"],
   temporalDurationString: [],
+  temporalUnitOrder: [],
   temporalPrecision: [],
   temporalPrecisionHelper: ["temporalHelpers.js"],
   temporalDurationOperandHelper: ["temporalHelpers.js"],
@@ -165,6 +167,10 @@ export function temporalMetadata(row,profile) {
   } else if (profile === "temporalDurationString" || profile === "temporalDurationStringHelper") {
     assert.equal(durationStringSite(path)?.profile,profile,path);
     assert.deepEqual(row.features,["Temporal"],path);
+  } else if (unitOrderSite(path) || profile === "temporalUnitOrder") {
+    const site = unitOrderSite(path);
+    assert.equal(site?.profile,profile,path);
+    assert.deepEqual(row.features,site.features,path);
   } else if (precisionSite(path) || profile === "temporalPrecision" || profile === "temporalPrecisionHelper") {
     const site = precisionSite(path);
     assert.equal(site?.profile,profile,path);
@@ -458,6 +464,7 @@ if (process.argv[1] === entry) {
           if (item.profile === "temporalDurationLimit") observeDurationLimit(row,script,ctx,initialized(row));
           if (item.profile === "temporalDurationString" || item.profile === "temporalDurationStringHelper")
             observeDurationString(row,script,ctx,initialized(row));
+          if (item.profile === "temporalUnitOrder") observeUnitOrder(row,script,initialized(row));
           if (item.profile === "temporalPrecision" || item.profile === "temporalPrecisionHelper")
             observePrecision(row,script,initialized(row));
           if (item.profile === "temporalDurationOperand" || item.profile === "temporalDurationOperandHelper")

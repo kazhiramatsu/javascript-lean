@@ -383,6 +383,7 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "dateEnglish" ||
         profile === "mathApprox" ||
         profile === "globalVisibility" || profile === "globalVisibilityEval" ||
+        profile === "temporalUnitOrder" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;

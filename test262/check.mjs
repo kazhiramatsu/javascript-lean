@@ -49,6 +49,7 @@ import { durationRejectionSite } from "./temporal-duration-reject.mjs";
 import { durationInfinitySite } from "./temporal-duration-infinity.mjs";
 import { durationLimitSite, wideDuration, wideFailure, validateWideDuration } from "./temporal-duration-limit.mjs";
 import { durationStringSite } from "./temporal-duration-string.mjs";
+import { unitOrderSite } from "./temporal-unit-order.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -5010,8 +5011,11 @@ const modules = [
   "Test262GlobalVisibilityShape", "Test262GlobalVisibilityTransfer",
   "Test262GlobalVisibilityBinding", "Test262GlobalVisibilitySites", "Test262GlobalVisibilityStart",
   "Test262GlobalVisibilityRun", "Test262GlobalVisibilityRead", "Test262GlobalVisibility",
+  "ObjectTemporalUnitOrderPairs", "Test262TemporalUnitOrderExecute",
+  "Test262TemporalUnitOrderProgram", "Test262TemporalUnitOrderRead", "Test262TemporalUnitOrder",
 ];
 const checks = [
+  "Test262TemporalUnitOrderTests",
   "Test262GlobalVisibilityTests",
   "Test262MathApproxTests",
   "ObjectDateCanonicalTests",
@@ -8044,6 +8048,7 @@ const profiles = {
   temporalDurationLimit: { phase: "positive", template: "TemporalDurationLimit" },
   temporalDurationStringHelper: { phase: "positive", template: "TemporalDurationStringHelper", includes: ["temporalHelpers.js"] },
   temporalDurationString: { phase: "positive", template: "TemporalDurationString" },
+  temporalUnitOrder: { phase: "positive", template: "TemporalUnitOrder" },
   temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
   temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
   temporalDurationOperandHelper: { phase: "positive", template: "TemporalDurationOperandHelper", includes: ["temporalHelpers.js"] },
@@ -12273,6 +12278,7 @@ export function selectorFor(kind) {
   if (kind === "numberSpelling") return "test262/SuggestScalar.lean";
   if (kind === "numberHooks") return "test262/SuggestScalar.lean";
   if (kind === "numberBoxed") return "test262/SuggestScalar.lean";
+  if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
   if (kind === "mathSum") return "test262/SuggestScalar.lean";
@@ -14439,6 +14445,12 @@ export function suggestionInputs(inventory) {
     }
     if (durationStringSite(row.path)) {
       const {profile} = durationStringSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (unitOrderSite(row.path)) {
+      const {profile} = unitOrderSite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;
