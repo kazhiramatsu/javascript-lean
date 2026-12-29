@@ -153,6 +153,7 @@ const groups = {
   ReplayTemporalSubclass: ["TemporalSubclass"],
   ReplayIntl: ["IntlBound", "IntlBuiltinHelper", "IntlParent", "IntlBuiltin", "IntlBrand", "IntlGetter", "IntlSurface", "IntlProperty"],
   ReplayTemporalNow: ["TemporalClock", "TemporalRegion", "TemporalOverride", "TemporalZoneWrong", "TemporalZone", "TemporalNow"],
+  ReplayTemporalDay: ["TemporalDay"],
   ReplayTemporalMerge: ["TemporalMerge"],
   ReplayTemporalYear: ["TemporalYear","TemporalMonth"],
   ReplayAsyncRelationBrand: ["AsyncRelationBrand"],
@@ -485,6 +486,7 @@ const groups = {
   ReplayAsyncAtomicAgent: ["AsyncAtomicAgent"],
   ReplayAsyncAtomicFast: ["AsyncAtomicFast"],
   ReplayAsyncAtomicExpiry: ["AsyncAtomicExpiry"],
+  ReplayAsyncAtomicBoundary: ["AsyncAtomicBoundary"],
   ReplayAtomicStoreViews: [
     "AtomicStoreViews",
   ],
@@ -1360,6 +1362,7 @@ const groups = {
   ReplayHTMLDDADefaults: ["HTMLDDADefaults"],
   ReplayHTMLDDAFrom: ["HTMLDDAFrom", "HTMLDDATypedFrom"],
   ReplayHTMLDDAAsync: ["HTMLDDAAsync"],
+  ReplayHTMLDDADelegate: ["HTMLDDADelegate"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

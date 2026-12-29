@@ -64,6 +64,7 @@ import Test262AtomicAgent
 import Test262AsyncAtomicAgent
 import Test262AsyncAtomicFast
 import Test262AsyncAtomicExpiry
+import Test262AsyncAtomicBoundary
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -882,6 +883,14 @@ private def asyncAtomicExpiryCandidate (body : String) : Bool :=
     | some p => AsyncAtomicExpiry.check p
     | none => false
 
+private def asyncAtomicBoundaryCandidate (body : String) : Bool :=
+  match AsyncAtomicBoundary.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AsyncAtomicBoundary.parse ts with
+    | some p => AsyncAtomicBoundary.check p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["callMember"] => do
@@ -1283,6 +1292,10 @@ private def choose (kind header body : String) : Option String :=
   | ["asyncAtomicExpiry"] => do
     guard (headerOK header)
     guard (asyncAtomicExpiryCandidate body)
+    return kind
+  | ["asyncAtomicBoundary"] => do
+    guard (headerOK header)
+    guard (asyncAtomicBoundaryCandidate body)
     return kind
   | _ => none
 
