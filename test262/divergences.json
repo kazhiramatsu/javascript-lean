@@ -3,6 +3,16 @@
   "node": "v25.2.1",
   "groups": [
     {
+      "profile": "temporalDurationLimit",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "message": "string with days = 2^64 - 1 is out of range Expected a RangeError to be thrown but no exception was thrown at all",
+      "files": [
+        "test/built-ins/Temporal/Duration/from/argument-duration-out-of-range.js"
+      ]
+    },
+    {
       "profile": "asyncDisposeReturn",
       "phase": "positive",
       "expected": null,
