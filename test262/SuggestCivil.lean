@@ -69,6 +69,7 @@ private def choose (kind header body : String) : Option String :=
     guard (headerOK header)
     guard (TemporalRows.candidate body)
     return kind
+  | ["temporalFrom"]
   | ["temporalMoveDate"]
   | ["temporalMoveTime"]
   | ["temporalMoveZoned"]

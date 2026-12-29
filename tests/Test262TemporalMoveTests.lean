@@ -67,7 +67,48 @@ theorem wrongClock : read {c with p:={c.p with kind:=.dateTime}}
 theorem suffix : read c "const a = new Temporal.Duration(8); extra();" = none := by kernel_rfl
 theorem missingSemi : read c "const a = new Temporal.Duration(8)" = none := by kernel_rfl
 
+def jan31 : TemporalMerge.Expected :=
+  ⟨⟨2024,1,"M01",some 31,none,some ⟨"ce",2024⟩⟩,false⟩
+def direct : Statement := .inspect (.named (key "today")) jan31
+theorem readDirect : (read c
+    "TemporalHelpers.assertPlainDate(today,2024,1,'M01',31,'same day','ce',2024);").isSome :=
+  by kernel_rfl
+theorem evaluateNamed : verify c (beginning ++ [direct]) := by kernel_rfl
+theorem evaluateInline : verify c [.calendar,.inspect (.inlineValue jan) jan31] :=
+  by kernel_rfl
+theorem earlyRead : verify c (direct :: beginning) = false := by kernel_rfl
+theorem wrongResult : verify c (beginning ++ [.inspect (.named (key "today")) feb]) =
+    false := by kernel_rfl
+theorem unboundPolicy : verify c [.calendar,.inspect (.inlineValue {jan with reject:=true}) jan31] =
+    false := by kernel_rfl
+theorem wrongObject : verify c [.calendar,.options,.inspect (.named policy) jan31] =
+    false := by kernel_rfl
+
+def ethiopic : Context := ⟨⟨.fixed .ethiopic,.date⟩,false⟩
+def atAA (n y : Int) : Statement :=
+  .inspect (.inlineValue ⟨{era:=some "aa",eraYear:=some n,month:=some 1,day:=some 1},true⟩)
+    ⟨⟨y,1,"M01",some 1,none,some ⟨"aa",n⟩⟩,false⟩
+theorem beforeEra : verify ethiopic [.calendar,.options,atAA 0 (-5500),atAA (-1) (-5501)] :=
+  by kernel_rfl
+theorem eraOffset : verify ethiopic [.calendar,.options,atAA 0 (-5499)] = false :=
+  by kernel_rfl
+theorem providerEdge : verify ethiopic [.calendar,.options,atAA (-4500) (-10000)] :=
+  by kernel_rfl
+theorem providerMissing : verify ethiopic [.calendar,.options,atAA (-4501) (-10001)] = false :=
+  by kernel_rfl
+
 end JsProof.Test262.TemporalMove.Control
+#print axioms JsProof.Test262.TemporalMove.Control.readDirect
+#print axioms JsProof.Test262.TemporalMove.Control.evaluateNamed
+#print axioms JsProof.Test262.TemporalMove.Control.evaluateInline
+#print axioms JsProof.Test262.TemporalMove.Control.earlyRead
+#print axioms JsProof.Test262.TemporalMove.Control.wrongResult
+#print axioms JsProof.Test262.TemporalMove.Control.unboundPolicy
+#print axioms JsProof.Test262.TemporalMove.Control.wrongObject
+#print axioms JsProof.Test262.TemporalMove.Control.beforeEra
+#print axioms JsProof.Test262.TemporalMove.Control.eraOffset
+#print axioms JsProof.Test262.TemporalMove.Control.providerEdge
+#print axioms JsProof.Test262.TemporalMove.Control.providerMissing
 #print axioms JsProof.Test262.ReplayFragments.spelling
 
 #print axioms JsProof.Test262.TemporalMove.Represents.keep

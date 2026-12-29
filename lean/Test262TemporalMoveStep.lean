@@ -45,6 +45,14 @@ theorem progress (strict : Bool) (s : State r c st e w a) (sc : Scope st e (head
     obtain ⟨v,built,ok⟩ := unpack ok
     cases ok
     exact dateStep strict s sc built
+  | inspect src exp =>
+    rw [update] at ok
+    obtain ⟨v,built,ok⟩ := unpack ok
+    obtain ⟨_,eq,ok⟩ := unpack ok
+    cases ok
+    obtain ⟨i,t,b,checked,valid,slot,ex⟩ := receiver (op := src) strict s built
+    have view := TemporalBoundary.observed (e := exp) (p := c.p) valid (requireTrue eq)
+    exact ⟨e,t,b,⟨rfl,i,v,checked,valid,slot,view⟩,ex,sc,(s.extend ex).locals rfl (fun h => h)⟩
   | normal call exp =>
     rw [update] at ok
     obtain ⟨out,ans,ok⟩ := unpack ok

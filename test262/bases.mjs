@@ -1280,6 +1280,7 @@ const groups = {
   ReplayBufferSurface: ["BufferSurface","BufferSurfaceConstructor"],
   ReplayTypedLocaleResize: ["TypedLocaleResize"],
   ReplayTypedPowerLimit: ["TypedPowerLimit"],
+  ReplayBufferProtect: ["BufferProtect","BufferProtectDetach","BufferProtectReentry"],
   ReplayTypedRABBatch: ["TypedRABBatch"],
   ReplayTypedCtorNew: ["TypedSetRetry", "TypedSetCastResize", "TypedSetCoerce", "TypedFillCoerce", "TypedChangeInvalid", "TypedChangeBorrow", "TypedSortGate", "TypedSliceAlias", "TypedCtorPop", "TypedCtorObject", "TypedFromTruncate", "TypedOfEdit", "TypedFromEdit", "TypedCtorNew"],
   ReplayTypedCtorBuffer: ["TypedCtorBuffer"],
