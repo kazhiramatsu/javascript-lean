@@ -4708,8 +4708,12 @@ const modules = [
   "Test262TemporalDurationRejectRead", "Test262TemporalDurationReject",
   "ObjectEnumerateDenseVisits", "ObjectEnumerateMarkers", "Test262EnumerateGlobalKeys",
   "Test262EnumerateGlobalMapRun", "Test262EnumerateGlobalMapRead", "Test262EnumerateGlobalMap",
+  "Test262UriRejectBrand", "Test262UriRejectCatch", "Test262UriRejectHelper", "Test262UriRejectPair",
+  "Test262UriRejectPlan", "Test262UriRejectRun", "Test262UriRejectLex", "Test262UriRejectRead",
+  "Test262UriReject",
 ];
 const checks = [
+  "Test262UriRejectTests",
   "Test262EnumerateGlobalMapAudit", "Test262EnumerateGlobalMapBoundary",
   "Test262EnumerateGlobalMapOrdinary", "Test262EnumerateGlobalMapWrong",
   "Test262TemporalDurationRejectTests",
@@ -8412,6 +8416,7 @@ const profiles = {
   numericHooks: { phase: "positive", template: "NumericHooks" },
   numericSpaces: { phase: "positive", template: "NumericSpaces" },
   numericUnits: { phase: "positive", template: "NumericUnits", includes: ["decimalToHexString.js"] },
+  uriReject: { phase: "positive", template: "UriReject", includes: ["decimalToHexString.js"] },
   accessorCatalogue: { phase: "positive", template: "AccessorCatalogue" },
   typedJoinGrowth: { phase: "positive", template: "TypedJoinGrowth", includes: ["resizableArrayBufferUtils.js"] },
   typedJoinOnce: { phase: "positive", template: "TypedJoinOnce", includes: [] },
@@ -11361,6 +11366,7 @@ export function selectorFor(kind) {
   if (["numericHooks"].includes(kind)) return "test262/SuggestNumeric.lean";
   if (["numericSpaces"].includes(kind)) return "test262/SuggestNumeric.lean";
   if (["numericUnits"].includes(kind)) return "test262/SuggestNumeric.lean";
+  if (kind === "uriReject") return "test262/SuggestURI.lean";
   if (["numericGuards"].includes(kind)) return "test262/SuggestNumeric.lean";
   if (["numericWrappers"].includes(kind)) return "test262/SuggestNumeric.lean";
   if (["accessorCatalogue"].includes(kind)) return "test262/SuggestCall.lean";

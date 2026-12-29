@@ -1335,6 +1335,7 @@ def typedArraysAndOperators:
   and .profiles.numericHooks.files >= 3 and .profiles.numericHooks.variants == 2 * .profiles.numericHooks.files
   and .profiles.numericSpaces.files >= 5 and .profiles.numericSpaces.variants == 2 * .profiles.numericSpaces.files
   and .profiles.numericUnits.files >= 1 and .profiles.numericUnits.variants == 2 * .profiles.numericUnits.files
+  and .profiles.uriReject.files >= 46 and .profiles.uriReject.variants == 2 * .profiles.uriReject.files
   and .profiles.accessorCatalogue.files >= 9 and .profiles.accessorCatalogue.variants == 2 * .profiles.accessorCatalogue.files
   and .profiles.typedJoinGrowth.files >= 2 and .profiles.typedJoinGrowth.variants == 2 * .profiles.typedJoinGrowth.files
   and .profiles.typedJoinOnce.files >= 1 and .profiles.typedJoinOnce.variants == 2 * .profiles.typedJoinOnce.files
