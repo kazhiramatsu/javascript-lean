@@ -1271,6 +1271,8 @@
     "test/built-ins/Iterator/zipKeyed/iterables-iteration-inherited.js",
     "test/built-ins/Iterator/zipKeyed/iterables-iteration-symbol-key.js",
     "test/built-ins/Iterator/zipKeyed/iterables-iteration-undefined.js",
-    "test/built-ins/Iterator/zipKeyed/results-object-has-default-attributes.js"
+    "test/built-ins/Iterator/zipKeyed/results-object-has-default-attributes.js",
+    "test/built-ins/Iterator/zip/iterator-zip-iteration.js",
+    "test/built-ins/Iterator/zipKeyed/iterator-zip-iteration.js"
   ]
 }

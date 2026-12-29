@@ -50559,5 +50559,29 @@
   ],
   "iteratorZipRows": [],
   "iteratorZipRowsArray": [],
-  "iteratorZipRowsProperties": []
+  "iteratorZipRowsProperties": [],
+  "asiCall": [
+    "test/language/asi/S7.9.2_A1_T4.js",
+    "test/language/asi/S7.9.2_A1_T7.js",
+    "test/language/asi/S7.9_A10_T1.js",
+    "test/language/asi/S7.9_A10_T3.js",
+    "test/language/asi/S7.9_A10_T5.js",
+    "test/language/asi/S7.9_A3.js",
+    "test/language/asi/S7.9_A5.5_T1.js",
+    "test/language/asi/S7.9_A5.5_T2.js",
+    "test/language/asi/S7.9_A5.5_T3.js",
+    "test/language/asi/S7.9_A5.5_T4.js",
+    "test/language/asi/S7.9_A5.5_T5.js"
+  ],
+  "iteratorZipResult": [],
+  "dateISO": [
+    "test/built-ins/Date/prototype/toISOString/15.9.5.43-0-10.js",
+    "test/built-ins/Date/prototype/toISOString/15.9.5.43-0-11.js",
+    "test/built-ins/Date/prototype/toISOString/15.9.5.43-0-12.js",
+    "test/built-ins/Date/prototype/toISOString/15.9.5.43-0-14.js",
+    "test/built-ins/Date/prototype/toISOString/15.9.5.43-0-15.js",
+    "test/built-ins/Date/prototype/toISOString/15.9.5.43-0-5.js",
+    "test/built-ins/Date/prototype/toISOString/15.9.5.43-0-8.js",
+    "test/built-ins/Date/prototype/toISOString/15.9.5.43-0-9.js"
+  ]
 }
