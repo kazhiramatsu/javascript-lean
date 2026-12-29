@@ -41,6 +41,7 @@ import Test262TypedCopyOffset
 import Test262TypedRABOriginStage
 import Test262TypedRABSetSourceStage
 import Test262TypedRABSetTargetStage
+import Test262TypedMixedSetStage
 import Test262TypedRABBatchStage
 import Lean.Data.Json
 
@@ -564,6 +565,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TypedRABSetTarget.lexAll body | none
     let xs ← TypedRABSetTarget.parse ts
     guard (TypedRABSetTarget.verify xs)
+    return kind
+  | ["typedMixedSet"] => do
+    guard (headerOK header)
+    let .ok ts := TypedMixedSet.lexAll body | none
+    let xs ← TypedMixedSet.parse ts
+    guard (TypedMixedSet.verify xs)
     return kind
   | ["typedRABBatch"] => do
     guard (headerOK header)

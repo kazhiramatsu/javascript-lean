@@ -48700,5 +48700,29 @@
     "test/built-ins/SharedArrayBuffer/return-abrupt-from-length.js",
     "test/built-ins/SharedArrayBuffer/undefined-newtarget-throws.js",
     "test/built-ins/SharedArrayBuffer/zero-length.js"
+  ],
+  "bufferTarget": [
+    "test/built-ins/ArrayBuffer/data-allocation-after-object-creation.js",
+    "test/built-ins/ArrayBuffer/newtarget-prototype-is-not-object.js",
+    "test/built-ins/ArrayBuffer/options-maxbytelength-compared-before-object-creation.js",
+    "test/built-ins/ArrayBuffer/prototype-from-newtarget.js",
+    "test/built-ins/SharedArrayBuffer/data-allocation-after-object-creation.js",
+    "test/built-ins/SharedArrayBuffer/newtarget-prototype-is-not-object.js",
+    "test/built-ins/SharedArrayBuffer/options-maxbytelength-compared-before-object-creation.js",
+    "test/built-ins/SharedArrayBuffer/prototype-from-newtarget.js"
+  ],
+  "bufferTargetEmpty": [
+    "test/built-ins/ArrayBuffer/options-maxbytelength-data-allocation-after-object-creation.js",
+    "test/built-ins/SharedArrayBuffer/options-maxbytelength-data-allocation-after-object-creation.js"
+  ],
+  "bufferIndex": [
+    "test/built-ins/ArrayBuffer/toindex-length.js",
+    "test/built-ins/SharedArrayBuffer/toindex-length.js"
+  ],
+  "typedMixedSet": [
+    "test/built-ins/TypedArray/prototype/set/typedarray-arg-set-values-same-buffer-other-type.js"
+  ],
+  "jsonStringNumber": [
+    "test/built-ins/JSON/stringify/value-number.js"
   ]
 }
