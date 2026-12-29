@@ -11598,7 +11598,7 @@ export function observe({ row, source, profile }, harness) {
         const result = script.runInContext(ctx, { timeout: loop?.timeout ?? 1000 });
         if (usingProfile(profile)) {
           const traced = realm(row,harness);
-          const finish = monitorUsing(traced,row.path,profile);
+          const finish = monitorUsing(traced,row.path,profile,mode);
           finish(script.runInContext(traced,{timeout:1000}));
         }
         if (resourceEffectMetadata(row,profile)) {
