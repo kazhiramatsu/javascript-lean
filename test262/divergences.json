@@ -1151,6 +1151,16 @@
     "test/language/statements/using/syntax/using-invalid-arraybindingpattern-after-bindingidentifier.js",
     "test/language/statements/using/syntax/using-invalid-objectbindingpattern-after-bindingidentifier.js",
     "test/language/expressions/dynamic-import/import-fulfilled-member-of-errored-cycle.js",
-    "test/built-ins/Array/fromAsync/mapfn-throws-close-rejection-not-masked.js"
+    "test/built-ins/Array/fromAsync/mapfn-throws-close-rejection-not-masked.js",
+    "test/built-ins/Iterator/prototype/join/descriptor.js",
+    "test/built-ins/Iterator/prototype/join/length.js",
+    "test/built-ins/Iterator/prototype/join/name.js",
+    "test/built-ins/Iterator/zip/length.js",
+    "test/built-ins/Iterator/zip/name.js",
+    "test/built-ins/Iterator/zip/prop-desc.js",
+    "test/built-ins/Iterator/zipKeyed/length.js",
+    "test/built-ins/Iterator/zipKeyed/name.js",
+    "test/built-ins/Iterator/zipKeyed/prop-desc.js",
+    "test/built-ins/Iterator/prototype/join/not-a-constructor.js"
   ]
 }

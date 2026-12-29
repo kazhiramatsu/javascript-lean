@@ -42,6 +42,7 @@ import { evalDifferences, evalMetadata, evalPaths, evalProfile } from "./eval-ar
 import { throwTypeProfile } from "./throw-type.mjs";
 import { linkDiagnostics, superPath } from "./modules.mjs";
 import { rejectMetadata } from "./iterator-reject.mjs";
+import { proposalProfile, proposalMetadata } from "./iterator-proposals.mjs";
 import { concatLimit, noDiagnostic, rejectedClosePath, pin, sha256 } from "./inventory.mjs";
 
 export const format = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
@@ -231,6 +232,8 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
       validateCycle(row,proof.dependencies);
     } else if (row.path === rejectedClosePath) {
       rejectMetadata(row,proof.profile);
+    } else if (proposalProfile(row.path)) {
+      proposalMetadata(row,proof.profile);
     } else {
       assert.deepEqual([proof.profile, row.phase, row.type, row.modes],
         ["resourceErrors", "parse", "SyntaxError", ["sloppy", "strict"]]);
