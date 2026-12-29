@@ -47241,5 +47241,9 @@
     "test/built-ins/Atomics/notify/undefined-index-defaults-to-zero.js",
     "test/built-ins/Atomics/wait/bigint/waiterlist-block-indexedposition-wake.js",
     "test/built-ins/Atomics/wait/waiterlist-block-indexedposition-wake.js"
+  ],
+  "typedImmutableCreate": [
+    "test/built-ins/TypedArrayConstructors/from/custom-ctor-returns-immutable-arraybuffer.js",
+    "test/built-ins/TypedArrayConstructors/of/custom-ctor-returns-immutable-arraybuffer.js"
   ]
 }

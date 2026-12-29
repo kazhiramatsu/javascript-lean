@@ -1388,5 +1388,40 @@
     "path": "test/built-ins/Iterator/prototype/windows/iterator-already-exhausted.js",
     "profile": "iteratorProposalGroups",
     "sha256": "8a34979140910cd4e251136d3b66dd503900e1c54293e69685035698422ad501"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/callable.js",
+    "profile": "iteratorProposalResult",
+    "sha256": "59572dad6bacc481624b232e01122ba0c6dcb9f2e888c382e05733fc32af473b"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/callable.js",
+    "profile": "iteratorProposalResult",
+    "sha256": "6181e40e26c32344f41aa3b227d822aa428f5be61e1074a1e9ff0d393cfc426e"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/callable.js",
+    "profile": "iteratorProposalResult",
+    "sha256": "3747a20ad9f2b2745a4c87c92b3e0de1664444a0c45cdd0c620557926414e2bd"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/result-is-iterator.js",
+    "profile": "iteratorProposalResult",
+    "sha256": "0e8d94068337862d4df8d9d6987fa01969a58caaf07fb9352dcd9f630c81bee9"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/result-is-iterator.js",
+    "profile": "iteratorProposalResult",
+    "sha256": "c08f3ef33008f79ae8690736d6a8f0382f8de7e612db68cfc15ce11951855f03"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/result-is-boolean.js",
+    "profile": "iteratorProposalResult",
+    "sha256": "e41277af56d87458dc098be519d4385345aada0dac5947800b634cd1610b9d28"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/iterator-already-exhausted.js",
+    "profile": "iteratorProposalResult",
+    "sha256": "baa926636a0c39891c921d05f20dec759b4da538f8e1f5b975a3998371bca54c"
   }
 ]

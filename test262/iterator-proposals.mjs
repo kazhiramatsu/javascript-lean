@@ -31,6 +31,8 @@ const absentValidation = new Map([
   ["windows/argument-validation-failure-close-throws","return getter is still consulted Expected SameValue(«0», «1») to be true"]
 ]);
 const profileFor = new Map([
+  ["callable","iteratorProposalResult"],["result-is-iterator","iteratorProposalResult"],
+  ["result-is-boolean","iteratorProposalResult"],
   ...Array.from(groups,x=>[x,"iteratorProposalGroups"]),
   ...["basic-match-and-miss","object-identity","symbol-identity","samevaluezero-nan",
       "samevaluezero-zeroes","skipped-elements-default","skipped-elements-positive-integral",
@@ -52,11 +54,18 @@ export function validateIteratorProposal(row,profile) {
   if (profile==="iteratorProposalArrays") assert.equal(method,"includes",path);
   const message=absentValidation.get(method+"/"+check);
   const generator=noCoerceCase(method,check);
-  assert.equal(generator?"iteratorProposalNoCoerce":message?"iteratorProposalValidation":profileFor.get(check),profile,path);
+  const result = check==="iterator-already-exhausted" && method==="includes";
+  assert.equal(generator?"iteratorProposalNoCoerce":message?"iteratorProposalValidation":
+    result?"iteratorProposalResult":profileFor.get(check),profile,path);
   const includes=profile==="iteratorProposalProperties"?[property]:[];
   const features=method==="includes"?["iterator-includes"]:["iterator-chunking"];
   if (generator) features.push("generators");
-  if (groups.has(check)) {
+  if (profile==="iteratorProposalResult") {
+    if (method!=="includes") features.push("generators");
+    if (check==="result-is-boolean") assert.equal(method,"includes",path);
+    if (check==="result-is-iterator") assert.notEqual(method,"includes",path);
+  }
+  if (profile==="iteratorProposalGroups") {
     assert.notEqual(method,"includes",path);
     features.push("generators");
     if (check==="undersized-default") assert.equal(method,"windows",path);
