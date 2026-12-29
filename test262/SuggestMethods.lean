@@ -1,3 +1,4 @@
+import Test262MethodConstructors
 import Test262MethodBuiltin
 import Test262ArrayOf
 import Test262ArrayLocked
@@ -562,6 +563,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := ArrayConcatSparse.lexAll body | none
     let p ← ArrayConcatSparse.parse ts
     guard (ArrayConcatSparse.verify p)
+    return kind
+  | ["methodConstructors"] => do
+    guard (headerOK header)
+    let .ok ts := MethodConstructors.lexAll body | none
+    let p ← MethodConstructors.parse ts
+    guard (MethodConstructors.check p)
     return kind
   | ["methodBuiltin"] | ["methodBuiltin26"] => do
     guard (headerOK header)

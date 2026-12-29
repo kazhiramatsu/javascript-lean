@@ -48910,5 +48910,22 @@
     "test/intl402/Temporal/ZonedDateTime/from/era-boundary-japanese.js",
     "test/intl402/Temporal/ZonedDateTime/from/era-boundary-roc.js",
     "test/intl402/Temporal/ZonedDateTime/from/leap-months-hebrew.js"
+  ],
+  "jsonBigInt": [
+    "test/built-ins/JSON/stringify/value-bigint-order.js",
+    "test/built-ins/JSON/stringify/value-bigint-tojson-receiver.js",
+    "test/built-ins/JSON/stringify/value-bigint-tojson.js"
+  ],
+  "jsonBigIntRealm": [
+    "test/built-ins/JSON/stringify/value-bigint-cross-realm.js"
+  ],
+  "methodConstructors": [
+    "test/built-ins/JSON/isRawJSON/not-a-constructor.js",
+    "test/built-ins/JSON/rawJSON/not-a-constructor.js",
+    "test/built-ins/Math/sumPrecise/not-a-constructor.js"
+  ],
+  "typedImmutableBufferCopy": [
+    "test/built-ins/ArrayBuffer/prototype/transferToImmutable/to-larger.js",
+    "test/built-ins/ArrayBuffer/prototype/transferToImmutable/to-same-or-smaller.js"
   ]
 }

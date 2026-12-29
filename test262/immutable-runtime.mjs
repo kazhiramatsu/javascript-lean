@@ -13,7 +13,11 @@ import { typedImmutableBufferSurfaceProfile, typedImmutableBufferSurfaceMetadata
 import { typedImmutableBufferProtectProfile, typedImmutableBufferProtectMetadata,
   observeTypedImmutableBufferProtect } from "./typed-immutable-buffer-protect.mjs";
 
+import { typedImmutableBufferCopyProfile, typedImmutableBufferCopyMetadata,
+  observeTypedImmutableBufferCopy } from "./typed-immutable-buffer-copy.mjs";
+
 const runtimes = [
+  [typedImmutableBufferCopyProfile, typedImmutableBufferCopyMetadata, observeTypedImmutableBufferCopy],
   [typedImmutableBufferProtectProfile, typedImmutableBufferProtectMetadata, observeTypedImmutableBufferProtect],
   [typedImmutableBufferSurfaceProfile, typedImmutableBufferSurfaceMetadata, observeTypedImmutableBufferSurface],
   [typedImmutableBufferBrandProfile, typedImmutableBufferBrandMetadata, observeTypedImmutableBufferBrand],
