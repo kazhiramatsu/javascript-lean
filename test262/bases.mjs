@@ -471,6 +471,7 @@ const groups = {
   ReplayAtomicRevalidate: [
     "AtomicRevalidate",
   ],
+  ReplayAtomicPermit: ["AtomicPermit"],
   ReplayAtomicWaitGate: [
     "AtomicWaitGate",
   ],
@@ -1010,6 +1011,7 @@ const groups = {
   ReplayJSONReviver: ["JSONReviver", "JSONReviverOrder"],
   ReplayJSONLocked: ["JSONLocked"],
   ReplayJSONInherited: ["JSONInherited"],
+  ReplayJSONGetter: ["JSONGetter"],
   ReplayModuleKeys: ["ModuleAsyncKeys"],
   ReplayImportSpace: ["ModuleSpace", "AsyncSpace", "AsyncSpaceStrict", "AsyncSpaceSloppy"],
   ReplayModuleComponent: ["ModuleDeferredComponent"],
@@ -1235,6 +1237,7 @@ const groups = {
   ReplayTypedRABFillOne: ["TypedRABFillOne"],
   ReplayTypedRABBound: ["TypedRABBound"],
   ReplayTypedRABZero: ["TypedRABZero"],
+  ReplayTypedSubDetach: ["TypedSubDetach"],
   ReplayTypedCtorNew: ["TypedSetRetry", "TypedSetCastResize", "TypedSetCoerce", "TypedFillCoerce", "TypedChangeInvalid", "TypedChangeBorrow", "TypedSortGate", "TypedSliceAlias", "TypedCtorPop", "TypedCtorObject", "TypedFromTruncate", "TypedOfEdit", "TypedFromEdit", "TypedCtorNew"],
   ReplayTypedCtorBuffer: ["TypedCtorBuffer"],
   ReplayTypedCtorDetach: ["TypedCtorDetach"],

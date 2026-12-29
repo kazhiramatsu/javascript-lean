@@ -51,6 +51,7 @@ import Test262AtomicAccess
 import Test262AtomicCell
 import Test262AtomicReject
 import Test262AtomicRevalidate
+import Test262AtomicPermit
 import Test262AtomicWaitGate
 import Test262AtomicWaitReceiver
 import Test262AtomicCaptured
@@ -728,6 +729,14 @@ private def atomicRevalidateCandidate (body : String) : Bool :=
     | some p => AtomicRevalidate.check p
     | none => false
 
+private def atomicPermitCandidate (body : String) : Bool :=
+  match AtomicPermit.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AtomicPermit.parse ts with
+    | some p => AtomicPermit.check p
+    | none => false
+
 private def atomicWaitGateCandidate (body : String) : Bool :=
   match AtomicWaitGate.lex body with
   | .error _ => false
@@ -1189,6 +1198,10 @@ private def choose (kind header body : String) : Option String :=
   | ["atomicRevalidate"] => do
     guard (headerOK header)
     guard (atomicRevalidateCandidate body)
+    return kind
+  | ["atomicPermit"] => do
+    guard (headerOK header)
+    guard (atomicPermitCandidate body)
     return kind
   | ["atomicWaitGate"] => do
     guard (headerOK header)
