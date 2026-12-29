@@ -1529,6 +1529,7 @@ def typedArraysAndOperators:
   and .profiles.typedRABMapSpecies.files >= 2 and .profiles.typedRABMapSpecies.variants == 2 * .profiles.typedRABMapSpecies.files
   and .profiles.jsonDirect.files >= 34 and .profiles.jsonDirect.variants == 2 * .profiles.jsonDirect.files
   and .profiles.jsonControlLoop.files >= 10 and .profiles.jsonControlLoop.variants == 2 * .profiles.jsonControlLoop.files
+  and .profiles.jsonMember.files >= 2 and .profiles.jsonMember.variants == 2 * .profiles.jsonMember.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -2077,6 +2078,9 @@ def modesAndDiagnostics:
   and ([.diagnostics.proofs[] | select(.profile == "atomicWindow2023")] as $cases
     | ($cases | length) == 1 and all($cases[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "atomicSleep2023")] as $cases
+    | ($cases | length) == 18 and all($cases[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "atomicSignal")] as $cases
     | ($cases | length) == 4 and all($cases[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
@@ -2090,7 +2094,7 @@ def modesAndDiagnostics:
   and ([.diagnostics.proofs[] | select(.profile == "iteratorDraftLimit")] | length) == 2
   and ([.diagnostics.proofs[] | select(.profile == "regExpPairEdition")] | length) == 2
   and ([.diagnostics.proofs[] | select(.profile == "regExpPairEditionArray")] | length) == 2
-  and .summary.pending["Edition difference"] == 58 and .summary.pending["Unhandled rejection"] == 51
+  and .summary.pending["Edition difference"] == 76 and .summary.pending["Unhandled rejection"] == 51
   and ([.diagnostics.proofs[] | select(.profile == "asyncChainRejected")] | length) == 1
   and ([.diagnostics.proofs[] | select(.profile == "arraySortShort")] | length) == 1
   and ([.diagnostics.proofs[] | select(.profile == "activationRejected")] | length) == 1
