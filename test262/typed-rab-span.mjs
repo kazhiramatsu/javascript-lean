@@ -7,7 +7,12 @@ const grow = root + "coerced-begin-end-grow.js";
 const shrink = root + "coerced-begin-end-shrink.js";
 const offset = root + "result-byteOffset-from-out-of-bounds.js";
 
+const sliceRoot = "test/built-ins/TypedArray/prototype/slice/";
+const sliceGrow = sliceRoot + "coerced-start-end-grow.js";
+const sliceShrink = sliceRoot + "coerced-start-end-shrink.js";
+
 export function typedRABSpanProfile(path) {
+  if (path === sliceGrow || path === sliceShrink) return "typedRABSlice";
   if (path === offset) return "typedRABOffset";
   if (path === grow || path === shrink) return "typedRABSpan";
 }
@@ -261,13 +266,141 @@ function observeSpan(ctx,path,roster) {
   };
 }
 
+function observeSlice(ctx,path,roster) {
+  const grows = path === sliceGrow;
+  const phases = grows ?
+    [{starts:[null]}, {starts:[4,3]}] :
+    [{starts:[null],fixed:true}, {starts:[null,null]},
+     {starts:[1],fixed:true}, {starts:[1]}];
+  const desired = grows ? 6 : 2;
+  const proto = Object.getPrototypeOf(ctx.Int8Array.prototype);
+  const seen = new WeakSet();
+  const data = s => Array.from(new s.C(s.buffer),Number);
+  let cursor = 0, active;
+  const finish = () => {
+    if (!active) return;
+    assert.equal(active.state,"ready",path);
+    assert.equal(active.call,active.row.starts.length,path);
+    assert.equal(active.buffer.byteLength,desired*active.width,path);
+    assert.deepEqual(data(active),active.cells,path);
+  };
+  ctx.CreateResizableArrayBuffer = new Proxy(ctx.CreateResizableArrayBuffer,{
+    apply(fn,self,args) {
+      finish();
+      const C = roster[cursor % roster.length];
+      const row = phases[Math.floor(cursor++ / roster.length)];
+      assert.ok(row,path);
+      const width = C.BYTES_PER_ELEMENT;
+      assert.deepEqual(Array.from(args),[4*width,8*width],path);
+      const buffer = Reflect.apply(fn,self,args);
+      assert.ok(!seen.has(buffer),path);
+      seen.add(buffer);
+      active = {C,row,buffer,width,call:0,state:"ready",cells:Array(4).fill(0)};
+      assert.deepEqual(data(active),active.cells,path);
+      if (!row.fixed) active.cells = [1,2,3,4];
+      return buffer;
+    },
+  });
+  ctx.ArrayBuffer.prototype.resize = new Proxy(ctx.ArrayBuffer.prototype.resize,{
+    apply(fn,self,args) {
+      const s = active;
+      assert.equal(s.state,"coercing",path);
+      assert.equal(self,s.buffer,path);
+      assert.deepEqual(Array.from(args),[desired*s.width],path);
+      assert.deepEqual(data(s),s.cells,path);
+      const result = Reflect.apply(fn,self,args);
+      s.cells = Array.from({length:desired},(_,i) => s.cells[i] ?? 0);
+      s.state = "resized";
+      assert.deepEqual(data(s),s.cells,path);
+      return result;
+    },
+  });
+  proto.slice = new Proxy(proto.slice,{
+    apply(fn,self,args) {
+      const s = active;
+      assert.equal(s.state,"ready",path);
+      const first = s.row.starts[s.call++];
+      assert.notEqual(first,undefined,path);
+      const end = first !== null;
+      if (!s.view) {
+        s.view = self;
+        s.object = args[end ? 1 : 0];
+      }
+      assert.equal(self,s.view,path);
+      assert.equal(self.buffer,s.buffer,path);
+      assert.equal(self.constructor,s.C,path);
+      assert.equal(self.byteOffset,0,path);
+      assert.equal(self.length,s.cells.length,path);
+      assert.deepEqual(data(s),s.cells,path);
+      assert.equal(args.length,end ? 2 : 1,path);
+      if (end) assert.equal(args[0],first,path);
+      assert.equal(args[end ? 1 : 0],s.object,path);
+      const index = end ? 5 : 0;
+      const from = first ?? 0;
+      const last = end ? Math.min(index,s.cells.length) : s.cells.length;
+      const count = Math.max(last-from,0);
+      s.state = "coercing";
+      let result;
+      try {
+        result = ordered(ctx,path,s.C,self,index,s.object,() => {
+          assert.equal(s.state,"resized",path);
+          assert.equal(self.length,s.row.fixed ? 0 : desired,path);
+        },() => Reflect.apply(fn,self,args));
+      } catch (e) {
+        if (!s.row.fixed) throw e;
+        assert.ok(count > 0,path);
+        assert.equal(Object.getPrototypeOf(e),ctx.TypeError.prototype,path);
+        s.state = "ready";
+        throw e;
+      }
+      assert.ok(!s.row.fixed,path);
+      assert.equal(Object.getPrototypeOf(result),s.C.prototype,path);
+      assert.ok(!seen.has(result.buffer),path);
+      seen.add(result.buffer);
+      assert.equal(result.buffer.resizable,false,path);
+      assert.equal(result.byteOffset,0,path);
+      assert.equal(result.length,count,path);
+      assert.equal(result.buffer.byteLength,count*s.width,path);
+      s.want = Array.from({length:count},(_,i) => s.cells[from+i] ?? 0);
+      assert.deepEqual(Array.from(result,Number),s.want,path);
+      const copied = Math.max(0,Math.min(last,desired)-from)*s.width;
+      const bytes = new ctx.Uint8Array(result.buffer);
+      assert.deepEqual(Array.from(bytes),[
+        ...new ctx.Uint8Array(s.buffer,Math.min(from,desired)*s.width,copied),
+        ...Array(count*s.width-copied).fill(0),
+      ],path);
+      s.output = result;
+      s.state = "returned";
+      return result;
+    },
+  });
+  ctx.ToNumbers = new Proxy(ctx.ToNumbers,{
+    apply(fn,self,args) {
+      const s = active;
+      assert.equal(s.state,"returned",path);
+      assert.equal(args.length,1,path);
+      assert.equal(args[0],s.output,path);
+      const values = Reflect.apply(fn,self,args);
+      assert.deepEqual(Array.from(values),s.want,path);
+      s.state = "ready";
+      return values;
+    },
+  });
+  return result => {
+    assert.equal(result,undefined,path);
+    finish();
+    assert.equal(cursor,roster.length*phases.length,path);
+  };
+}
+
 export function typedRABSpanPlan(row,source,harness,profile) {
   const {path} = row;
   typedRABSpanMetadata(row,profile);
   assert.equal(sha256(source),row.sha256,path);
   if (path !== offset) {
     verifyResizeHelpers(row,harness);
-    return ctx => observeSpan(ctx,path,constructors(ctx,path));
+    const observe = profile === "typedRABSlice" ? observeSlice : observeSpan;
+    return ctx => observe(ctx,path,constructors(ctx,path));
   }
   assert.equal(sha256(harness.get("assert.js")),
     "206e274ca325eb8a652e3911c3fbd090e2480d11ed7579dc17a5d17a2360ed48",path);

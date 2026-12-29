@@ -203,7 +203,7 @@ async function observe(test,harness,strict,schedule) {
       microtaskMode:"afterEvaluate",codeGeneration:{strings:false,wasm:false}
     });
     const timers=[];
-    function schedule(fn,delay) {
+    function scheduleTimer(fn,delay) {
       assert.equal(arguments.length,2,path);
       assert.equal(typeof fn,"function",path);
       assert.equal(delay,1000,path);
@@ -228,7 +228,7 @@ async function observe(test,harness,strict,schedule) {
       }
       assert.equal(timers.length,0,path);
     }
-    install.runInContext(ctx,limits)({...host,schedule});
+    install.runInContext(ctx,limits)({...host,schedule:scheduleTimer});
     for (const name of helpers.keys()) {
       new Script(harness.get(name),{filename:name}).runInContext(ctx,limits);
     }

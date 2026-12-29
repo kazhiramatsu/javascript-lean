@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262TypedRABSlice
 import Test262TypedRABOffset
 import Test262TypedRABSpan
 import Test262ReplayFragments
@@ -47,3 +48,35 @@ elab "typedRABOffsetSnapshot%" filename:str : term => do
   let .ok ts := TypedRABOffset.lexAll body | throwError "unsupported typedRABOffset token"
   let some p := TypedRABOffset.parse ts | throwError "unsupported typedRABOffset script"
   return Lean.ShareCommon.shareCommon (Lean.toExpr (ts,p))
+
+open Lean Meta ReplayFragments in
+elab "typedRABSliceSnapshot%" filename:str : term => do
+  let source ← IO.FS.readFile filename.getString
+  let mut parts : Array (String × TypedRABSlice.Piece) := #[]
+  let mut pending : List String := []
+  for line in source.splitOn "\n" do
+    pending := line :: pending
+    let edge := line.trimAsciiEnd
+    unless edge.endsWith ";" || edge.endsWith "}" do continue
+    let raw := String.intercalate "\n" pending.reverse
+    let some item := TypedRABSlice.read raw | continue
+    parts := parts.push (raw,item)
+    pending := []
+  unless pending.isEmpty do
+    let some (last,_) := parts.back? | throwError "no complete typedRABSlice statement"
+    let raw := last ++ "\n" ++ String.intercalate "\n" pending.reverse
+    let some item := TypedRABSlice.read raw | throwError "incomplete typedRABSlice tail"
+    parts := parts.pop.push (raw,item)
+  let some p := TypedRABSlice.grouped (parts.toList.map Prod.snd) |
+    throwError "unsupported typedRABSlice layout"
+  let ty := mkConst ``TypedRABSlice.Piece
+  let reader := mkConst ``TypedRABSlice.read
+  let root ← tree source ty reader parts
+  let items := mkApp5 (mkConst ``IteratorFragments.Chunk.items) ty reader
+    (toExpr true) (toExpr source) root
+  let program := toExpr p
+  let target := mkApp2 (mkConst ``Option.some [.zero]) (mkConst ``TypedRABSlice.Program) program
+  let parsed ← prove (mkApp (mkConst ``TypedRABSlice.grouped) items) target
+  let tested ← prove (mkApp (mkConst ``TypedRABSlice.verify) program) (toExpr true)
+  return mkApp5 (mkConst ``TypedRABSlice.Staged.Certificate.mk)
+    (toExpr source) root program parsed tested
