@@ -33,7 +33,7 @@ def summaryAndTools:
   and ((.modules | length) as $moduleCount | all(.moduleBuilds[]; . > 0 and . <= $moduleCount))
   and .workers >= 1 and (.workerMs | length) == .workers
   and .jobs >= 1 and .jobs <= 4 and .jobs == ((env.TEST262_EXPECT_JOBS // (.jobs | tostring)) | tonumber)
-  and .summary.divergences.files == 427 and .summary.divergences.variants == 633
+  and .summary.divergences.files == 430 and .summary.divergences.variants == 636
   and ([.differences.proofs[] | select(.profile == "syncEvalParams")] | length) == 56
   and .profiles.syncEvalParams.files >= 40 and .profiles.syncEvalParams.files == .profiles.syncEvalParams.variants
   and .profiles.symbolRealm.files >= 13 and .profiles.symbolRealm.variants == 2 * .profiles.symbolRealm.files
@@ -1488,6 +1488,7 @@ def arraysAndModules:
         or .profile == "dynamicIntrinsic" or .profile == "asyncDynamicOnce"
         or .profile == "moduleAsyncDynamicMeta" or .profile == "moduleAsyncDynamicOnce" or .profile == "asyncDynamicOnceScript"
         or .profile == "dynamicFresh" or .profile == "moduleAsyncReuse" or .profile == "asyncDynamicReuse"
+        or .profile == "moduleDeferred" or .profile == "moduleDeferredPrivate"
         or .profile == "asyncSourceRefusal"
         or .profile == "asyncSourceIndirect"
         or .profile == "asyncSourceAwait" or .profile == "moduleSourceExport" or .profile == "moduleSourceRealm" or .profile == "moduleSourceRealmHelper"
@@ -1501,6 +1502,11 @@ def arraysAndModules:
   and .profiles.moduleLocal.files >= 4 and .moduleChecks == 556
   and .profiles.moduleNames.files >= 10 and .profiles.moduleNames.variants == .profiles.moduleNames.files
   and .profiles.moduleMeta.files >= 10 and .profiles.moduleMeta.variants == .profiles.moduleMeta.files
+  and all(.proofs[], .differences.proofs[]; if (.profile == "moduleDeferred" or .profile == "moduleDeferredPrivate")
+    then (.dependencies | length) == 2 and .modes == ["module"] else true end)
+  and .profiles.moduleDeferred.files >= 67 and .profiles.moduleDeferred.variants == .profiles.moduleDeferred.files
+  and ([.differences.proofs[] | select(.profile == "moduleDeferred")] | length) == 2
+  and ([.differences.proofs[] | select(.profile == "moduleDeferredPrivate")] | length) == 1
   and .profiles.moduleSourceExport.files >= 2 and .profiles.moduleSourceExport.variants == .profiles.moduleSourceExport.files
   and .profiles.moduleSourceRealm.files >= 3 and .profiles.moduleSourceRealm.variants == .profiles.moduleSourceRealm.files
   and .profiles.moduleSourceRealmHelper.files >= 5 and .profiles.moduleSourceRealmHelper.variants == .profiles.moduleSourceRealmHelper.files
@@ -1685,6 +1691,7 @@ def modesAndDiagnostics:
 
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
+  and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
   and .assignmentChecks == 11115 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants

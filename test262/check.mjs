@@ -47,6 +47,7 @@ import { joinResizeProfile, joinResizeMetadata, joinResizePlan } from "./typed-j
 import { typedJoinProfile, typedJoinMetadata, typedJoinPlan } from "./typed-join.mjs";
 import { typedWindowProfile, typedWindowMetadata, typedWindowPlan } from "./typed-window.mjs";
 import { nativeScript, nativeScriptProfile, validateNativeScript } from "./source-script.mjs";
+import { deferred, deferredProfile, validateDeferred, deferredDifference, deferredConflicts, deferredRoot, observeDeferred, compareDeferredKeys } from "./deferred-native.mjs";
 import { nativeProfile, validateExport, exportConflict, exportMessage, observeSourceGraph } from "./source-native.mjs";
 import { sourceRealm, sourceRealmProfile, validateSourceRealm } from "./module-source-realm.mjs";
 import { inputBigProfile, inputBigMetadata, inputBigPlan } from "./typed-input-big.mjs";
@@ -3472,6 +3473,9 @@ const modules = [
   "Test262ModuleSourceAwait",
   "Test262ModuleSourceThrows", "Test262ModuleSourceIndirect",
   "Test262ModuleSourceRefusalScript", "Test262ModuleSourceRefusalLoad", "Test262ModuleSourceRefusalQueue", "Test262ModuleSourceRefusal",
+  "Test262ModuleDeferred", "Test262ModuleDeferredSyntax", "Test262ModuleDeferredKeyRead",
+  "Test262ModuleDeferredRead", "Test262ModuleDeferredRun", "Test262ModuleDeferredLaws",
+  "Test262ModuleDeferredProof",
   "Test262ObjectAttributesLocked", "Test262ObjectAttributesLoop", "Test262ObjectAttributesCreation",
   "Test262ObjectAttributesOutcome", "Test262ObjectAttributesRead", "Test262ObjectAttributes",
   "ObjectTypedInput", "ObjectTypedInputRun", "Test262TypedInputRead", "Test262TypedInputRealm",
@@ -3572,6 +3576,7 @@ const checks = [
   "Test262TypedInputCellsTests",
   "Test262TypedInputTests",
   "Test262ModuleSourceIndirectTests",
+  "Test262ModuleDeferredTests",
   "Test262ModuleSourceRefusalTests",
   "Test262ModuleSourceAwaitTests",
   "Test262ModuleSourceExportTests", "Test262ModuleSourceRealmTests",
@@ -5173,6 +5178,7 @@ const checks = [
   "ObjectArrayAudit", "Test262AssignArrayAudit", "Test262AssignArrayBoundary", "Test262AssignArrayControls"];
 const importScripts = new Set(["asyncSourceRefusal", "asyncSourceIndirect", "asyncSourceAwait", ...streamProfiles, ...optionScripts, ...argumentScripts, ...namespaceScripts, "asyncSourceReject", "asyncDynamic", "asyncMissing", "asyncThen", "asyncThenGlobal"]);
 const moduleGraphs = new Set([
+  "moduleDeferred", "moduleDeferredPrivate",
   "moduleSourceExport", "moduleSourceRealm", "moduleSourceRealmHelper",
   cycleProfile, metaProfile, "dynamicUnaryRejected", "dynamicCoveredRejected",
   ...onceProfiles,
@@ -6683,6 +6689,8 @@ const profiles = {
   moduleGlobal: { phase: "positive", template: "ModuleGlobal", includes: ["fnGlobalObject.js"] },
   moduleNames: { phase: "positive", template: "ModuleNames" },
   moduleMeta: { phase: "positive", template: "ModuleMeta" },
+  moduleDeferred: { phase: "positive", template: "ModuleDeferred" },
+  moduleDeferredPrivate: { phase: "positive", template: "ModuleDeferredPrivate" },
   moduleSourceExport: { phase: "positive", template: "ModuleSourceExport" },
   moduleSourceRealm: { phase: "positive", template: "ModuleSourceRealm" },
   moduleSourceRealmHelper: { phase: "positive", template: "ModuleSourceRealmHelper", includes: ["propertyHelper.js"] },
@@ -7020,6 +7028,7 @@ export function route(row, profile) {
   if (isReuse(profile)) return validateReuse(row, profile);
   if (activeImport(profile)) return validateActive(row, profile);
   if (nativeScript(profile)) return validateNativeScript(row,profile);
+  if (deferred(profile)) return validateDeferred(row,profile);
   if (profile === "moduleSourceExport") return validateExport(row,profile);
   if (sourceRealm(profile)) return validateSourceRealm(row,profile);
   if (profile === "asyncSourceReject") return validateSourceReject(row);
@@ -7335,6 +7344,7 @@ function inputs(inventory, targets) {
     for (const path of paths) {
       const row = inventory.files.get(path);
       assert.ok(!noDiagnostic.includes(path), "missing engine result for " + path);
+      assert.equal(deferredDifference(path),null,"reserved deferred module disagreement");
       assert.notEqual(path,exportConflict,"reserved source export disagreement");
       assert.ok(!evalPaths.has(path), "reserved eval disagreement " + path);
       assert.ok(!proxyWithDiagnostics.has(path), "reserved Proxy disagreement " + path);
@@ -7820,6 +7830,8 @@ export function disagreements(inventory, cases, manifest) {
       resourceErrors: ["parse", "SyntaxError", "accepted"],
       runtime: ["runtime", "ReferenceError", "normal"],
       resolution: ["resolution", "SyntaxError", "parse SyntaxError"],
+      moduleDeferred: ["positive", null, "Test262Error"],
+      moduleDeferredPrivate: ["positive", null, "Test262Error"],
       moduleSourceExport: ["positive", null, "resolution SyntaxError"],
       moduleLive: ["positive", null, "resolution SyntaxError"],
       moduleNamespace: ["positive", null, "Test262Error"],
@@ -7872,6 +7884,9 @@ export function disagreements(inventory, cases, manifest) {
     } else if (profile === "moduleNamespace") {
       assert.equal(message, superMessage);
       assert.deepEqual(files, [superPath]);
+    } else if (deferred(profile)) {
+      assert.equal(message,deferredConflicts[profile].message);
+      assert.deepEqual(files,deferredConflicts[profile].names.map(n => deferredRoot+n));
     } else if (profile === "moduleSourceExport") {
       assert.equal(message,exportMessage);
       assert.deepEqual(files,[exportConflict]);
@@ -8023,6 +8038,7 @@ export function observeDisagreement({ row, source, profile, dependencies }, harn
       row: { ...row, phase: "runtime", type: "Test262Error" }, source, dependencies, runtimeMessage: superMessage,
     }], harness);
   }
+  if (deferred(profile)) return observeDeferred({row,source,profile,dependencies},harness,true);
   if (profile === "moduleSourceExport") return observeSourceGraph({row,source,profile,dependencies},harness,true);
   if (profile === "moduleLive") {
     const linkMessage = linkDiagnostics.get(row.path);
@@ -8205,7 +8221,7 @@ export function engineReview(work, names) {
     const { assignmentChecks, flagOrderChecks, indexedGroupChecks, entryCloseChecks, primitiveSetChecks, resizeJoinChecks, dateClockChecks } = compareAssignments(work.inventory.harness);
     const proxyChecks = compareProxies();
     const moduleChecks = compareModules(work.inventory.harness);
-    controls = { foldVersions: compareFolding(), assignmentChecks, flagOrderChecks, indexedGroupChecks, entryCloseChecks, primitiveSetChecks, resizeJoinChecks, dateClockChecks, proxyChecks, moduleChecks };
+    controls = { deferredKeys: compareDeferredKeys(), foldVersions: compareFolding(), assignmentChecks, flagOrderChecks, indexedGroupChecks, entryCloseChecks, primitiveSetChecks, resizeJoinChecks, dateClockChecks, proxyChecks, moduleChecks };
     console.error("Control comparisons", controls);
   });
   let matched = 0, disagreements = 0, findings = 0;
@@ -8331,7 +8347,7 @@ function compareRemaining(work, result) {
   for (const c of work.separate) result.differences.observations += observeDisagreement(c, work.inventory.harness);
   const dateReentry = compareDates(work.separate,work.inventory.harness);
   const iteratorReentry = compareReentry(work.separate,work.inventory.harness);
-  return { ...result, globals, ...observations, foldVersions: compareFolding(), dateReentry, iteratorReentry, assignmentChecks, flagOrderChecks, indexedGroupChecks, entryCloseChecks, primitiveSetChecks, resizeJoinChecks, dateClockChecks, proxyChecks,
+  return { ...result, globals, ...observations, deferredKeys: compareDeferredKeys(), foldVersions: compareFolding(), dateReentry, iteratorReentry, assignmentChecks, flagOrderChecks, indexedGroupChecks, entryCloseChecks, primitiveSetChecks, resizeJoinChecks, dateClockChecks, proxyChecks,
     moduleChecks };
 }
 
@@ -8380,7 +8396,7 @@ export function selectorFor(kind) {
   if (kind === "boundNewTarget") return "test262/SuggestBoundNewTarget.lean";
   if (kind === "boundMetadata" || kind === "boundMetadataHelper") return "test262/SuggestBoundMetadata.lean";
   if (["reflectRead","reflectReadProperty","reflectReadCompare","objectIdentity"].includes(kind)) return "test262/SuggestReflectData.lean";
-  if (nativeScript(kind) || kind === "moduleSourceExport" || sourceRealm(kind) || ["asyncSourceReject","dynamicSourceDormant","dynamicSourceObject","dynamicSourceObjectSloppy"].includes(kind)) return "test262/SuggestDynamicSource.lean";
+  if (deferred(kind) || nativeScript(kind) || kind === "moduleSourceExport" || sourceRealm(kind) || ["asyncSourceReject","dynamicSourceDormant","dynamicSourceObject","dynamicSourceObjectSloppy"].includes(kind)) return "test262/SuggestDynamicSource.lean";
   if (kind === "reflectAbrupt") return "test262/SuggestReflectAbrupt.lean";
   if (kind === "boundIntrinsic") return "test262/SuggestBoundIntrinsic.lean";
   if (kind === "boundDispatch") return "test262/SuggestBoundDispatch.lean";
@@ -10171,7 +10187,7 @@ export function suggestionInputs(inventory) {
     }
     if (Object.hasOwn(graphInputs, row.path)) {
       const source = inventory.read(row);
-      const profile = row.path === metaPath ? metaProfile : nativeScriptProfile(row.path) ?? nativeProfile(row.path) ?? sourceRealmProfile(row.path) ?? streamProfile(row.path) ?? onceProfile(row.path) ?? reuseProfile(row.path) ?? (row.phase === "positive"
+      const profile = row.path === metaPath ? metaProfile : deferredProfile(row.path) ?? nativeScriptProfile(row.path) ?? nativeProfile(row.path) ?? sourceRealmProfile(row.path) ?? streamProfile(row.path) ?? onceProfile(row.path) ?? reuseProfile(row.path) ?? (row.phase === "positive"
         ? (!row.flags.includes("module") ? (!row.flags.includes("async") ?
           (row.flags.length === 0 && row.features.includes("import-attributes") ? "dynamicOptionOrder" : activeProfile(row))
           : row.features.includes("source-phase-imports") ? "asyncSourceReject"

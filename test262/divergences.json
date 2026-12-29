@@ -139,6 +139,27 @@
       ]
     },
     {
+      "profile": "moduleDeferred",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "message": "It triggers evaluation",
+      "files": [
+        "test/language/import/import-defer/evaluation-triggers/trigger-exported-string-super-property-set-exported.js",
+        "test/language/import/import-defer/evaluation-triggers/trigger-not-exported-string-super-property-set-exported.js"
+      ]
+    },
+    {
+      "profile": "moduleDeferredPrivate",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "message": "Expected a TypeError to be thrown but no exception was thrown at all",
+      "files": [
+        "test/language/import/import-defer/evaluation-triggers/ignore-private-name-access.js"
+      ]
+    },
+    {
       "profile": "moduleSourceExport",
       "phase": "positive",
       "expected": null,

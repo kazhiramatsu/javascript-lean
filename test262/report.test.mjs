@@ -3,6 +3,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
+import { exportConflict, exportMessage } from "./source-native.mjs";
 import { differences } from "./publish.mjs";
 import { evalPaths } from "./eval-arguments.mjs";
 import { bindingPath, typedPath } from "./binding-resolution.mjs";
@@ -39,6 +40,16 @@ test("the published file gates agree with the manifest before replay starts", ()
     const count = targets[profile]?.length;
     assert.ok(op === "==" ? count === Number(n) : count >= Number(n), profile + " has " + count + " files");
   }
+});
+
+test("the source-phase re-export retains its link diagnostic in the report", () => {
+  const summary = {revision:"fixture",divergences:{files:1,variants:1},unobserved:{files:0,variants:0}};
+  const row = {path:exportConflict,phase:"positive",modes:["module"],
+    status:"pending",reason:"Engine disagreement"};
+  const rendered = differences(summary,[row]);
+  assert.equal(rendered.split("/fixture/"+row.path+")").length,2);
+  assert.ok(rendered.includes(exportMessage));
+  assert.throws(() => differences(summary,[{...row,path:row.path+".unknown"}]));
 });
 
 test("publication lists every eval, deleted binding, receiver and unobserved cycle once", () => {
