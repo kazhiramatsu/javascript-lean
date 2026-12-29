@@ -27,6 +27,7 @@ structure Input where
   params : Params
   year : Int
   month : Nat
+  hour : Option Nat := none
   deriving Lean.ToExpr
 
 def Input.fields (x : Input) : Fields :=
@@ -45,22 +46,31 @@ namespace Read
 open TemporalLex (arrow family name string take word endTest)
 open TemporalMerge.Parser (number unsigned)
 
+def zone (ts : Tokens) : Option Tokens := do
+  let (s,t) ← name (← take [.comma,.word "timeZone",.colon] ts)
+  guard (s = "UTC")
+  return t
+
 def start (ts : Tokens) : Option (Input × Tokens) := do
   let (f,t) ← family (← take [.word "const",.word "instance",.eq] ts)
   let k ← CalendarYear.ofFamily f
   let (cal,t) ← name (← take [.dot,.word "from",.lp,.lc,.word "calendar",.colon] t)
   let system ← Civil.ofName cal
   guard ([Civil.System.chinese,.dangi,.hebrew].contains system)
+  let before := if k = .zoned then zone t else none
+  let t := before.getD t
   let (year,t) ← number (← take [.comma,.word "year",.colon] t)
   let (month,t) ← unsigned (← take [.comma,.word "month",.colon] t)
   guard (0 < month)
   let t ← if k = .yearMonth then some t else take [.comma,.word "day",.colon,.number 1] t
-  let t ← if k = .zoned then do
-    let (zone,u) ← name (← take [.comma,.word "timeZone",.colon] t)
-    guard (zone = "UTC")
-    pure u
-  else some t
-  return (⟨⟨system,k⟩,year,month⟩,← take [.rc,.rp,.semi] t)
+  let t ← if k = .zoned ∧ before.isNone then zone t else some t
+  let (hour,t) ← if let some u := take [.comma,.word "hour",.colon] t then do
+    guard (k = .zoned ∨ k = .dateTime)
+    let (h,t) ← unsigned u
+    guard (h < 24)
+    pure (some h,t)
+  else some (none,t)
+  return (⟨⟨system,k⟩,year,month,hour⟩,← take [.rc,.rp,.semi] t)
 
 def opening (ts : Tokens) : Option (Bool × Tokens) := do
   let t ← take [.word "assert",.dot,.word "throws",.lp,.word "RangeError",.comma,.lp,.rp] ts

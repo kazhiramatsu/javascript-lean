@@ -994,6 +994,8 @@ const groups = {
     "ModuleErrors", "Negative", "RawErrors",
   ],
   ReplayLive: ["ModuleLive"],
+  ReplayMathExact: ["MathExact"],
+  ReplayIntrinsicPresence: ["IntrinsicPresence"],
   ReplayModuleKeys: ["ModuleAsyncKeys"],
   ReplayImportSpace: ["ModuleSpace", "AsyncSpace", "AsyncSpaceStrict", "AsyncSpaceSloppy"],
   ReplayModuleComponent: ["ModuleDeferredComponent"],

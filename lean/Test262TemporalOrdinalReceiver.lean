@@ -1,9 +1,9 @@
 import Test262TemporalOrdinalCheck
 
 /-!
-Allocate an ordinary input bag without hour or minute properties.
+Allocate an ordinary input bag with a possible hour property.
 Calendar, timeZone and date fields are read through ordinary Get.
-The receiver has its own calendar slot and the exact midnight payload.
+The receiver has its own calendar slot and the stored local time.
 -/
 set_option Elab.async false
 set_option backward.match.sparseCases false
@@ -28,12 +28,13 @@ variable {S : Type} {r : Host} {p : Program} {v : DateValue} {d : Amount}
 def bag (p : Program) : Part → Option Atom
   | .calendar => some (.text (ascii p.params.system.name))
   | .timeZone => if p.params.kind = .zoned then some (.text (ascii "UTC")) else none
+  | .hour => p.hour.map fun h => .int h
   | k => TemporalMerge.property p.toInput.fields k
 
 structure Holds (r : Host) (p : Program) (v : DateValue) (w : World S) (a : Calendars)
     (i : ObjectId) : Prop where
   node : w.heap.node i = some {prototype := some (r.prototype p.params.kind.family)}
-  slot : w.internal i = some (payload p.params v)
+  slot : w.internal i = some (payload p v)
   brand : w.slots i p.params.kind.family
   calendar : a i = some p.params.system
 
@@ -41,19 +42,19 @@ theorem Holds.keep (h : Holds r p v w a i) (ex : w.extendsHeap t) : Holds r p v 
   obtain ⟨node,slot⟩ := ex.2 _ _ h.node
   refine ⟨node,slot.trans h.slot,?_,h.calendar⟩
   rw [World.slots,slot,h.slot]
-  exact decide_eq_true (family p.params v)
+  exact decide_eq_true (family p v)
 
 structure Opened (strict : Bool) (r : Host) (p : Program) (v : DateValue) (w : World S)
     (a : Calendars) (i : ObjectId) (t : World S) : Prop where
   method : TemporalBuiltin.Resolved strict w.heap r.root r.factory p.params.factory
   args : ∃ b u, Prepared r.base w (bag p) b u ∧
-    u.create r.prototype (payload p.params v) = some (i,t) ∧
-    World.Created u r.prototype (payload p.params v) i t
+    u.create r.prototype (payload p v) = some (i,t) ∧
+    World.Created u r.prototype (payload p v) i t
   complete : (p.toInput.fields.prepare p.params.system.eras p.params.kind).incomplete
     p.params.system.eras p.params.kind = false
   input : Resolved (p.toInput.fields.prepare p.params.system.eras p.params.kind)
     p.params.system p.params.kind v
-  inverse : namedDay p.params v = some (v.place.month,v.place.day) ∧
+  inverse : namedDay p v = some (v.place.month,v.place.day) ∧
     v.place.year = p.year ∧ v.place.month = p.month ∧ v.place.day = 1
   stored : Holds r p v t (put a i p.params.system) i
   kept : w.extendsHeap t
