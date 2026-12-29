@@ -590,6 +590,7 @@ export function compareAssignments(harness) {
     ["JSONNamespace",3,3],
     ["JSONIgnoredKeys",3,2],
     ["DescriptorSetter",2,2,"properties"],
+    ["DescriptorSymbol",2,2,"properties"],
     ["DescriptorDiagnostic",2,2,"properties"],
   ]) {
     for (const [suffix, total, valid] of [["Ordinary", pass, "true"], ["Wrong", fail, "false"]]) {

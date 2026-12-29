@@ -1531,6 +1531,7 @@ const groups = {
   ReplayIteratorFlatDelegate: ["IteratorFlatDelegate"],
   ReplayDescriptorDiagnostic: ["DescriptorDiagnostic"],
   ReplayDescriptorSetter: ["DescriptorSetter"],
+  ReplayDescriptorSymbol: ["DescriptorSymbol"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

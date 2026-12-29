@@ -49146,5 +49146,11 @@
     "test/built-ins/Object/freeze/15.2.3.9-2-c-2.js",
     "test/built-ins/Object/freeze/15.2.3.9-2-c-3.js",
     "test/built-ins/Object/freeze/15.2.3.9-2-c-4.js"
+  ],
+  "descriptorSymbol": [
+    "test/built-ins/Object/defineProperty/symbol-data-property-configurable.js",
+    "test/built-ins/Object/defineProperty/symbol-data-property-default-non-strict.js",
+    "test/built-ins/Object/defineProperty/symbol-data-property-default-strict.js",
+    "test/built-ins/Object/defineProperty/symbol-data-property-writable.js"
   ]
 }
