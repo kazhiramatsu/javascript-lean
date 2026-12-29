@@ -105,6 +105,8 @@ import { speciesMetadata, speciesProfile, typedSpeciesPlan, typedSpeciesRegionPl
 import { regionProfile, regionPaths, regionPath, validateRegionArgs } from "./species-region.mjs";
 import { callbackKind, callbackMetadata, callbackProfile, detaches, typedCallbackPlan } from "./typed-callback.mjs";
 import { resizeMetadata, resizePlan, resizeProfile, resizeObserver } from "./iterator-resize.mjs";
+import { runHTMLDDA } from "./html-dda.mjs";
+import { htmlDDAMetadata, usesHTMLDDA } from "./html-dda-plan.mjs";
 import { atomicAgentFor, atomicAgentProfile, validateAtomicAgent, observeAtomicAgent } from "./atomic-agent.mjs";
 import { loopProfileFor, forOfProfile, forOfMetadata, forOfPlan } from "./for-of.mjs";
 import { resourceLoopFor, forOfUsingDraftMetadata } from "./for-of-using-draft.mjs";
@@ -3899,11 +3901,16 @@ const modules = [
   "Test262AtomicAgentCatch", "Test262AtomicAgentWord", "Test262AtomicAgentWorker",
   "Test262AtomicAgentTimeline", "Test262AtomicAgentLex", "Test262AtomicAgentExpand",
   "Test262AtomicAgentWorkerRead", "Test262AtomicAgentRun", "Test262AtomicAgentParent",
-  "Test262AtomicAgentRead", "Test262AtomicAgent",
+  "Test262AtomicAgentRead", "Test262AtomicAgent", "Test262AtomicAgentMoments",
   "Test262TypedRABBackwardRead", "Test262TypedRABBackwardFill", "Test262TypedRABBackwardSearch",
   "Test262TypedRABBackward",
+  "ObjectHTMLDDA", "ObjectIteratorHTMLDDA", "Test262IteratorHTMLDDAScript",
+  "Test262IteratorHTMLDDARealm", "Test262IteratorHTMLDDAEval", "Test262IteratorHTMLDDARead",
+  "Test262IteratorHTMLDDACut", "Test262IteratorHTMLDDA",
 ];
 const checks = [
+  "Test262IteratorHTMLDDAAudit", "Test262IteratorHTMLDDAOrdinary", "Test262IteratorHTMLDDAWrong",
+  "Test262IteratorHTMLDDABoundary",
   "Test262TypedRABBackwardTests",
   "Test262AtomicAgentTests",
   "Test262TypedRABFloatTests",
@@ -7365,6 +7372,7 @@ const profiles = {
   typedRABFloat: { phase: "positive", template: "TypedRABFloat", includes: ["resizableArrayBufferUtils.js"] },
   atomicAgent: { phase: "positive", template: "AtomicAgent", includes: ["atomicsHelper.js"] },
   typedRABBackward: { phase: "positive", template: "TypedRABBackward", includes: ["testTypedArray.js"] },
+  iteratorHTMLDDA: { phase: "positive", template: "IteratorHTMLDDA" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -7640,6 +7648,7 @@ export function route(row, profile) {
   if (profile === "regExpGlobalPrint" || row.path === arrayPrintPath) printMetadata(row,profile);
   if (concatProfile(profile) || concatPath(row.path)) concatMetadata(row,profile);
   if (upsertProfile(profile) || upsertPath(row.path)) upsertMetadata(row,profile);
+  if (usesHTMLDDA(row,profile)) return htmlDDAMetadata(row,profile);
   if (atomicAgentProfile(profile) || atomicAgentFor(row.path)) return validateAtomicAgent(row,profile);
   if (temporalProfile(profile) || row.path.startsWith("test/built-ins/Temporal/")) return temporalMetadata(row,profile);
   if (intlProfiles.has(profile)) validateIntl(row,profile);
@@ -8483,6 +8492,11 @@ export function observe({ row, source, profile }, harness) {
   assert.ok(!temporalProfile(profile), "Temporal needs its own native runtime");
   assert.ok(!noDiagnostic.includes(row.path), row.path);
   assert.ok(!row.flags.includes("async") && !row.flags.includes("module"), row.path);
+  if (usesHTMLDDA(row,profile)) {
+    htmlDDAMetadata(row,profile);
+    for (const mode of row.modes) runHTMLDDA({row,source},harness,mode);
+    return row.modes.length;
+  }
   if (["dateGetter", "dateMutation", "dateSetter", "dateClip", "dateFailure", "dateValue", "dateOrder", "dateOrderArray"].includes(profile)) {
     assert.equal(Intl.DateTimeFormat("en").resolvedOptions().timeZone, "UTC", "Date proofs require TZ=UTC");
   }
@@ -9416,6 +9430,7 @@ export function selectorFor(kind) {
   if (kind === "iteratorResultCopy") return "test262/SuggestIteratorResultCopy.lean";
   if (kind === "iteratorMethodChain") return "test262/SuggestIteratorMethodChain.lean";
   if (kind === "iteratorMethodPair") return "test262/SuggestIteratorMethodPair.lean";
+  if (kind === "iteratorHTMLDDA") return "test262/SuggestIteratorHTMLDDA.lean";
   if (kind === "boundInvocation") return "test262/SuggestBoundInvocation.lean";
   if (kind === "boundSurface") return "test262/SuggestBoundSurface.lean";
   if (["prototypeChange","prototypeAccessor","prototypeAttributes"].includes(kind)) return "test262/SuggestPrototype.lean";
@@ -10065,6 +10080,11 @@ export function suggestionInputs(inventory) {
     if (/^test\/staging\/sm\/Iterator\/prototype\/lazy-methods-interleaved\.js$/.test(row.path) && row.phase === "positive" &&
         !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
       candidates.push(JSON.stringify([row.path,"iteratorMethodPair",...split(inventory.read(row))]));
+      continue;
+    }
+    if (/^test\/staging\/sm\/Iterator\/prototype\/(?:every|find|some)\/coerce-result-to-boolean\.js$/.test(row.path) && row.phase === "positive" &&
+        !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
+      candidates.push(JSON.stringify([row.path,"iteratorHTMLDDA",...split(inventory.read(row))]));
       continue;
     }
     if (/^test\/built-ins\/Function\/prototype\/bind\/15\.3\.4\.5-2-[345689]\.js$/.test(row.path) && row.phase === "positive" &&

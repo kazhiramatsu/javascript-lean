@@ -5,6 +5,24 @@ import { readFileSync } from "node:fs";
 const plans = JSON.parse(readFileSync(new URL("./html-dda.json", import.meta.url), "utf8"));
 const base = ["assert.js", "sta.js"];
 
+const profiles = new Set(Object.values(plans).map(plan => plan.profile));
+
+export function usesHTMLDDA(row, profile) {
+  return profiles.has(profile) || Object.hasOwn(plans, row.path);
+}
+
+export function htmlDDAMetadata(row, profile) {
+  assert.ok(Object.hasOwn(plans, row.path), "unregistered IsHTMLDDA path");
+  assert.equal(profile, plans[row.path].profile, row.path);
+  assert.equal(row.sha256, plans[row.path].sha256, row.path);
+  assert.equal(row.phase, "positive", row.path);
+  assert.ok(row.features.includes("IsHTMLDDA"), row.path);
+  assert.deepEqual(row.flags, [], row.path);
+  assert.deepEqual(row.includes, [], row.path);
+  assert.deepEqual(row.modes, ["sloppy", "strict"], row.path);
+  assert.deepEqual(row.harness, base, row.path);
+}
+
 // Keep the native host tied to explicitly reviewed positive Scripts.
 // The repository's existing harness digest check precedes this boundary.
 export function validateHTMLDDA(packet) {

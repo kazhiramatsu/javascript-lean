@@ -46791,5 +46791,10 @@
   ],
   "typedRABBackward": [
     "test/built-ins/TypedArray/prototype/lastIndexOf/negative-index-and-resize-to-smaller.js"
+  ],
+  "iteratorHTMLDDA": [
+    "test/staging/sm/Iterator/prototype/every/coerce-result-to-boolean.js",
+    "test/staging/sm/Iterator/prototype/find/coerce-result-to-boolean.js",
+    "test/staging/sm/Iterator/prototype/some/coerce-result-to-boolean.js"
   ]
 }
