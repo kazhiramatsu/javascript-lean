@@ -29,3 +29,6 @@ theorem split_inequality : checked r#";(function(first, second) {
 }(7, 6));"# = none := by kernel_rfl
 
 end JsProof.Test262.ArgumentScripts.Detach
+
+#print axioms JsProof.Test262.ArgumentScripts.Detach.two_empty
+#print axioms JsProof.Test262.ArgumentScripts.Detach.split_inequality

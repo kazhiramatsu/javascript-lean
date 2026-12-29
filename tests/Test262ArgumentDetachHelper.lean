@@ -22,3 +22,5 @@ theorem detached : checked r#";(function(first, second) {
 }(7, 6));"# = some true := by kernel_rfl
 
 end JsProof.Test262.ArgumentScripts.Detach
+
+#print axioms JsProof.Test262.ArgumentScripts.Detach.detached
