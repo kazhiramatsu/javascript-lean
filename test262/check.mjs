@@ -5232,8 +5232,11 @@ const modules = [
   "Test262StringCodeZero",
   "Test262StringCodeHooksShift", "Test262StringCodeHooksProjection", "Test262StringCodeHooksRun",
   "Test262StringCodeHooksTerms", "Test262StringCodeHooksRead", "Test262StringCodeHooks",
+  "Test262UsingThenRead", "Test262UsingThenRealm", "Test262UsingThenJobs", "Test262UsingThenRun",
+  "Test262UsingThen",
 ];
 const checks = [
+  "Test262UsingThenTests",
   "Test262StringCodeHooksAudit", "Test262StringCodeHooksBoundary", "Test262StringCodeHooksOrdinary",
   "Test262StringCodeHooksWrong",
   "Test262StringCodeZeroAudit", "Test262StringCodeZeroBoundary", "Test262StringCodeZeroOrdinary",
@@ -7822,6 +7825,7 @@ const profiles = {
   usingEvalAsync: { phase: "positive", template: "UsingEvalAsync", includes: ["asyncHelpers.js"] },
   usingShadow: { phase: "positive", template: "UsingShadow" },
   usingShadowAsync: { phase: "positive", template: "UsingShadowAsync", includes: ["asyncHelpers.js"] },
+  usingThen: { phase: "positive", template: "UsingThen", includes: ["asyncHelpers.js"] },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },

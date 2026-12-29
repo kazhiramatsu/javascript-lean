@@ -242,6 +242,7 @@ const groups = {
   ReplayStackBorrow: ["StackBorrow","StackBorrowDelete","StackBorrowAssign"],
   ReplayStackTable: ["StackTable"],
   ReplayUsingShadow: ["UsingShadow","UsingShadowAsync"],
+  ReplayUsingThen: ["UsingThen"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],

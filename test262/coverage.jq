@@ -893,6 +893,7 @@ def regularExpressionsAndScopes:
   and .profiles.usingEvalAsync.files >= 1 and .profiles.usingEvalAsync.variants == 2 * .profiles.usingEvalAsync.files
   and .profiles.usingShadow.files >= 1 and .profiles.usingShadow.variants == 2 * .profiles.usingShadow.files
   and .profiles.usingShadowAsync.files >= 1 and .profiles.usingShadowAsync.variants == 2 * .profiles.usingShadowAsync.files
+  and .profiles.usingThen.files >= 1 and .profiles.usingThen.variants == 2 * .profiles.usingThen.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files

@@ -382,6 +382,10 @@ const source = `
     const calls = { source:await importCalls("source"), defer:await importCalls("defer"), wasm:await sourceObject(), abstract:abstractSource(), graph:await sourceGraph() };
     console.log(JSON.stringify({
     usingWrites,
+    keyedPromises:new Script(\`["allKeyed","allSettledKeyed","try","withResolvers"].map(name => {
+      const value = Promise[name];
+      return { name, type:typeof value, length:value && value.length };
+    })\`).runInContext(context),
     sumPrecise: new Script('typeof Math.sumPrecise === "function" ? {name: Math.sumPrecise.name, length: Math.sumPrecise.length, exact: Math.sumPrecise([1e20,1,-1e20]) === 1} : null').runInContext(context),
     errors: new Script(\`(() => {
       const d = Object.getOwnPropertyDescriptor(Error.prototype,"stack");
@@ -406,10 +410,10 @@ function probe(flags, executable = process.execPath) {
   const options = spawnSync(executable,["--v8-options"],{ encoding:"utf8", timeout:10_000 });
   if (options.error) throw options.error;
   if (options.status !== 0) throw new Error("Could not list V8 options");
-  const errorFlags = options.stdout.split("\n")
-    .filter(line => /^\s*--(?:harmony|js)-.*(?:error|stack)/i.test(line))
+  const featureFlags = options.stdout.split("\n")
+    .filter(line => /^\s*--(?:harmony|js)-.*(?:error|stack|promise|keyed)/i.test(line))
     .map(line => line.trim().split(/\s+/)[0]);
-  return { flags, errorFlags, ...JSON.parse(child.stdout) };
+  return { flags, featureFlags, ...JSON.parse(child.stdout) };
 }
 
 export function capabilities() {
