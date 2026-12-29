@@ -385,6 +385,7 @@ const groups = {
   ReplayNumericInput: ["NumericInput","NumericInputNaN","NumericInputPower"],
   ReplayNumericPrefix: ["NumericPrefix"],
   ReplayNumericGuards: ["NumericGuards"],
+  ReplayNumericWrappers: ["NumericWrappers"],
   ReplayAccessorCatalogue: [
     "AccessorCatalogue",
   ],
