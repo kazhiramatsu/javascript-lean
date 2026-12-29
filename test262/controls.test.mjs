@@ -206,6 +206,12 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
       return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],features,
         includes,harness:[...row.harness,...includes]}];
     }
+    if (f.profile === "typedSortCalls") {
+      const includes=["testTypedArray.js"];
+      const features=f.path.includes("/BigInt/")?["BigInt","TypedArray"]:["TypedArray"];
+      return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],features,includes,
+        harness:[...row.harness,...includes]}];
+    }
     if (f.profile === "typedSetSameGrow") {
       const includes=["testTypedArray.js","compareArray.js"];
       return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],
@@ -352,11 +358,11 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.divergences.files, 0);
   assert.equal(summary.moduleOutcomes.positive.diagnostics,1);
   assert.equal(summary.moduleOutcomes.positive.matched,0);
-  assert.deepEqual(summary.findings, { files: 399, variants: 753 });
+  assert.deepEqual(summary.findings, { files: 403, variants: 761 });
   assert.equal(summary.pending["Proposal difference"], 132);
   assert.equal(summary.pending["Implementation-defined rendering"], 28);
   assert.equal(summary.pending["Implementation-defined approximation"], 7);
-  assert.equal(summary.pending["Host assumption"], 61);
+  assert.equal(summary.pending["Host assumption"], 65);
   assert.equal(summary.pending["Enumeration order"], 1);
   assert.equal(summary.pending["Global binding"], 2);
   assert.equal(summary.pending["Declaration completion"], 32);
@@ -422,6 +428,16 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   for (const item of reports.filter(f=>f.profile==="typedPowerLimit")) {
     const base=files.get(item.path);
     assert.throws(()=>route(base,"typedWithCalls"),/diagnostic cannot receive coverage/);
+    for (const patch of [{features:[]},{includes:[]},{sha256:""},{modes:["strict"]},{flags:["onlyStrict"]},{harness:[]}]) {
+      const changed=new Map(files);
+      changed.set(item.path,{...base,...patch});
+      assert.throws(()=>coverage({...corpus,files:changed},[],[],[],reports));
+    }
+  }
+  assert.equal(notes.split("A sort comparison occurs. If the test logs calls, the log fits in an array.").length-1,4);
+  for (const item of reports.filter(f=>f.profile==="typedSortCalls")) {
+    const base=files.get(item.path);
+    assert.throws(()=>route(base,"typedSortGate"),/diagnostic cannot receive coverage/);
     for (const patch of [{features:[]},{includes:[]},{sha256:""},{modes:["strict"]},{flags:["onlyStrict"]},{harness:[]}]) {
       const changed=new Map(files);
       changed.set(item.path,{...base,...patch});

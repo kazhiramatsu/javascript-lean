@@ -4482,8 +4482,11 @@ const modules = [
   "Test262TypedSortStableRead", "Test262TypedSortStable",
   "ObjectJSONRawGrowth", "Test262JSONRawWriteValue", "Test262JSONRawWriteRun",
   "Test262JSONRawWriteRead", "Test262JSONRawWrite",
+  "Test262TypedSortCallsSyntax", "Test262TypedSortCallsRead", "Test262TypedSortCallsFrame",
+  "Test262TypedSortCallsHistory", "Test262TypedSortCallsVisit", "Test262TypedSortCalls",
 ];
 const checks = [
+  "Test262TypedSortCallsTests",
   "Test262JSONRawWriteAudit", "Test262JSONRawWriteBoundary", "Test262JSONRawWriteOrdinary",
   "Test262JSONRawWriteWrong",
   "Test262TypedSortStableTests",

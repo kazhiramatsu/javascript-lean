@@ -39,6 +39,7 @@ import { observeBufferLimit, validateBufferLimit } from "./buffer-limit.mjs";
 import { observeTypedJoinFormat, validateTypedJoinFormat } from "./typed-join-format.mjs";
 import { observeTypedLocaleResize, validateTypedLocaleResize } from "./typed-locale-resize.mjs";
 import { observeTypedPowerLimit, validateTypedPowerLimit } from "./typed-power-limit.mjs";
+import { observeTypedSortCalls, validateTypedSortCalls } from "./typed-sort-calls.mjs";
 import { observeTypedSetSameGrow, validateTypedSetSameGrow } from "./typed-set-same-resize.mjs";
 import { validateAtomicSignal, observeAtomicSignal } from "./atomic-signal.mjs";
 import { validateAtomicWindow2023, observeAtomicWindow2023 } from "./atomic-window2023.mjs";
@@ -71,6 +72,7 @@ export const diagnosticTemplates = Object.freeze({
   typedJoinFormat: "TypedJoinFormat",
   typedLocaleResize: "TypedLocaleResize",
   typedPowerLimit: "TypedPowerLimit",
+  typedSortCalls: "TypedSortCalls",
   typedSetSameGrow: "TypedSetSameGrow",
   atomicSignal: "AtomicSignal",
   atomicWindow2023: "AtomicWindow2023",
@@ -169,6 +171,7 @@ export function diagnosticReason(profile) {
   if (profile === "typedJoinFormat") return "Host assumption";
   if (profile === "typedLocaleResize") return "Host assumption";
   if (profile === "typedPowerLimit") return "Host assumption";
+  if (profile === "typedSortCalls") return "Host assumption";
   if (profile === "asyncAtomicRace" || profile === "asyncAtomicPair" || profile === "asyncAtomicLocation" || profile === "asyncAtomicWake" || profile === "asyncAtomicPoll" || profile === "asyncAtomicWoken" || profile === "atomicBatch" || profile === "atomicFifo" || profile === "atomicSignal" || profile === "typedSetSameGrow" || profile === clockProfile || profile === "temporalClock") return "Host assumption";
   return (importRefusal(profile) || profile.endsWith("Rejected")) ? "Unhandled rejection" : "Edition difference";
 }
@@ -193,6 +196,7 @@ export function validateDiagnostic(row, profile) {
   if (profile === "typedJoinFormat") return validateTypedJoinFormat(row,profile);
   if (profile === "typedLocaleResize") return validateTypedLocaleResize(row,profile);
   if (profile === "typedPowerLimit") return validateTypedPowerLimit(row,profile);
+  if (profile === "typedSortCalls") return validateTypedSortCalls(row,profile);
   if (profile === "typedSetSameGrow") return validateTypedSetSameGrow(row,profile);
   if (profile === "atomicWindow2023") return validateAtomicWindow2023(row,profile);
   if (atomicSuspendProfile(profile)) return validateAtomicSuspend(row,profile);
@@ -254,6 +258,7 @@ const promiseOrEdition = c =>
   c.profile !== "typedJoinFormat" &&
   c.profile !== "typedLocaleResize" &&
   c.profile !== "typedPowerLimit" &&
+  c.profile !== "typedSortCalls" &&
   c.profile !== "typedSetSameGrow" &&
   c.profile !== "atomicWindow2023" &&
   !atomicSuspendProfile(c.profile) &&
@@ -308,6 +313,7 @@ export function observeDiagnosticSelection(all,harness) {
     + all.filter(c=>c.profile==="typedJoinFormat").reduce((n,c)=>n+observeTypedJoinFormat(c,harness),0)
     + all.filter(c=>c.profile==="typedLocaleResize").reduce((n,c)=>n+observeTypedLocaleResize(c,harness),0)
     + all.filter(c=>c.profile==="typedPowerLimit").reduce((n,c)=>n+observeTypedPowerLimit(c,harness),0)
+    + all.filter(c=>c.profile==="typedSortCalls").reduce((n,c)=>n+observeTypedSortCalls(c,harness),0)
     + all.filter(c=>c.profile==="typedSetSameGrow").reduce((n,c)=>n+observeTypedSetSameGrow(c,harness),0)
     + observeAtomicWindow2023(all.filter(c => c.profile === "atomicWindow2023"),harness)
     + observeAtomicSuspend(all.filter(c => atomicSuspendProfile(c.profile)),harness)

@@ -9,7 +9,9 @@ const cases = new Map([
   ["test/built-ins/SharedArrayBuffer/options-maxbytelength-allocation-limit.js",{"sha256":"c11e9092d48d4f9fe2f64aa8bea87f2b65bfa47c8bbc6fd02529d058ea3f3781","kind":"options-maxbytelength-allocation-limit","profile":"bufferLimit","shared":true,"probes":2,"max":true}],
 ]);
 
-const profiles = new Map([["bufferLimit",{modes:["sloppy","strict"],flags:[]}]]);
+// The runtime can collect the heap several times before rejecting an
+// allocation request of several PiB. Keep both runs bounded separately.
+const profiles = new Map([["bufferLimit",{modes:["sloppy","strict"],flags:[],scriptTimeoutMs:5000}]]);
 const { verifyEval, requireSource, trace } = pinned(cases,profiles);
 
 
