@@ -165,6 +165,45 @@ const source = `
       })()\`).runInContext(context,{timeout:1000});
     } catch (error) { return {error:error.name}; }
   }
+  async function sourceGraph() {
+    const sources = new Map([
+      ["./left", "import source value from '<module source>'; export {value}"],
+      ["./right", "import source value from '<module source>'; export {value}"],
+      ["./bridge", "export * from './left'; export * from './right'"],
+      ["./leaf", "export const n=31"],
+      ["./indirect", "import source data from './leaf'"],
+      ["./unused", "import source name from '<do not resolve>'"],
+    ]);
+    const events = [], result = {events};
+    const hook = require('node:module').registerHooks({
+      resolve(name,c) {
+        events.push([name,c.parentURL?.split('/').at(-1)]);
+        if(name==='<module source>')return {url:"data:application/wasm;base64,AGFzbQEAAAA=#graph",shortCircuit:true};
+        if(name==='<do not resolve>')throw new Error('intentional refusal');
+        if(!sources.has(name))throw new Error('invalid request');
+        return {url:"js-lean://cases/"+name.slice(2),shortCircuit:true};
+      },
+      load(url,c,next) {
+        events.push(['load',url]);
+        if(url.startsWith('data:'))return next(url,c);
+        const text = sources.get('./'+url.split('/').at(-1));
+        if(text===undefined) throw new Error('bad input');
+        return {format:'module',source:text,shortCircuit:true};
+      }
+    });
+    const load = s=>new Script(s,{importModuleDynamically:constants.USE_MAIN_CONTEXT_DEFAULT_LOADER}).runInThisContext({timeout:1000});
+    try {
+      for(const [k,e] of [['star',"import('./bridge')"],['one',"import('./left')"],['host',"import.source('<module source>')"],['direct',"import.source('./leaf')"],['indirect',"import('./indirect')"],['bad',"import('./unused')"]]){
+        try {
+          const x=await load(e);
+          const a=k==='host'?x:x.value;
+          const C=Object.getPrototypeOf(WebAssembly.Module);
+          result[k]={keys:Object.keys(x),type:typeof a,brand:a instanceof C,base:a&&Object.getPrototypeOf(Object.getPrototypeOf(a))===C.prototype};
+        } catch (err) {result[k]={name:err.name,code:err.code,msg:err.message.slice(0,128),syntax:err instanceof SyntaxError}}
+      }
+    } finally {hook.deregister()}
+    return result;
+  }
   async function sourceObject() {
     const trace = [], values = [];
     const { registerHooks } = require("node:module");
@@ -219,7 +258,7 @@ const source = `
     return result;
   }
   (async () => {
-    const calls = { source:await importCalls("source"), defer:await importCalls("defer"), wasm:await sourceObject(), abstract:abstractSource() };
+    const calls = { source:await importCalls("source"), defer:await importCalls("defer"), wasm:await sourceObject(), abstract:abstractSource(), graph:await sourceGraph() };
     console.log(JSON.stringify({
     calls, temporalIsolation, iterator, substitutions, regExpPairs, regExpSets, argumentIterators, localeProperties, calendars, node: process.versions.node, v8: process.versions.v8, temporal, module: parses("export {};"),
     deferred: parses('import defer * as ns from "./dep.js";'),
