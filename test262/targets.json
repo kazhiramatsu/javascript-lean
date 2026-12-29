@@ -45236,5 +45236,10 @@
     "test/built-ins/Object/preventExtensions/throws-when-false.js",
     "test/built-ins/Object/seal/abrupt-completion.js",
     "test/built-ins/Object/seal/throws-when-false.js"
-  ]
+  ],
+  "dynamicDeferredDormant": [],
+  "dynamicDeferredClosure": [],
+  "dynamicDeferredLeaf": [],
+  "dynamicDeferredLeafSloppy": [],
+  "asyncDeferredAbrupt": []
 }

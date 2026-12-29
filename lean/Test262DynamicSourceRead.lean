@@ -2,7 +2,7 @@ import Test262ModuleDynamic
 import Test262DynamicDormantRequest
 
 /-!
-Source-phase imports in the generated Script rejection contexts.
+Phased imports in the generated Script rejection contexts.
 Keep the declaration separate from the string it produces. Only a
 read of the unshadowed constant may call its toString method.
 -/
@@ -34,8 +34,8 @@ def declaration : Reader Operand
     | _ => none
   | ts => some (.literal,ts)
 
-def request (fromArg : Operand) (ts : Tokens) : Option (Argument × Tokens) := do
-  let ts ← take [.word "import",.dot,.word "source",.lp] ts
+def requestWith (keyword : String) (fromArg : Operand) (ts : Tokens) : Option (Argument × Tokens) := do
+  let ts ← take [.word "import",.dot,.word keyword,.lp] ts
   match fromArg,ts with
   | .literal,⟨.str units,_⟩ :: ⟨.rp,_⟩ :: t =>
     return (.string (← Modules.Parse.ascii units),t)
@@ -52,12 +52,14 @@ structure Script where
   program : ModuleDynamic.Program
   deriving Repr, DecidableEq
 
-def parse (ts : Tokens) : Option Script := do
+def parseWith (keyword : String) (ts : Tokens) : Option Script := do
   let (operand,t) ← declaration ts
-  let (p,t) ← Read.entry ⟨operand.outer,request operand⟩ t
+  let (p,t) ← Read.entry ⟨operand.outer,requestWith keyword operand⟩ t
   match t with
   | [] | [⟨.semi,_⟩] => return ⟨operand,p⟩
   | _ => none
+
+def parse := parseWith "source"
 
 def decode (strict : Bool) (source : String) : Option Script := do
   parse (← Runtime.tokenize strict source)

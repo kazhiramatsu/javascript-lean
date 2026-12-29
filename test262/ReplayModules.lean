@@ -10,6 +10,7 @@ import Test262ModuleTree
 import Test262ModuleOrder
 import Test262ModuleDynamic
 import Test262DynamicSource
+import Test262DynamicDeferredAbrupt
 import Test262ModuleThen
 import Test262ModuleBindings
 import Test262ModuleSourceIndirect

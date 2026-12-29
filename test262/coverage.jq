@@ -33,7 +33,7 @@ def summaryAndTools:
   and ((.modules | length) as $moduleCount | all(.moduleBuilds[]; . > 0 and . <= $moduleCount))
   and .workers >= 1 and (.workerMs | length) == .workers
   and .jobs >= 1 and .jobs <= 4 and .jobs == ((env.TEST262_EXPECT_JOBS // (.jobs | tostring)) | tonumber)
-  and .summary.divergences.files == 429 and .summary.divergences.variants == 635
+  and .summary.divergences.files == 487 and .summary.divergences.variants == 747
   and ([.differences.proofs[] | select(.profile == "syncEvalParams")] | length) == 56
   and .profiles.syncEvalParams.files >= 40 and .profiles.syncEvalParams.files == .profiles.syncEvalParams.variants
   and .profiles.symbolRealm.files >= 13 and .profiles.symbolRealm.variants == 2 * .profiles.symbolRealm.files
@@ -1496,6 +1496,7 @@ def arraysAndModules:
         or .profile == "dynamicIntrinsic" or .profile == "asyncDynamicOnce"
         or .profile == "moduleAsyncDynamicMeta" or .profile == "moduleAsyncDynamicOnce" or .profile == "asyncDynamicOnceScript"
         or .profile == "dynamicFresh" or .profile == "moduleAsyncReuse" or .profile == "asyncDynamicReuse"
+        or .profile == "dynamicDeferredLeaf" or .profile == "dynamicDeferredLeafSloppy" or .profile == "asyncDeferredAbrupt"
         or .profile == "moduleDeferred" or .profile == "moduleDeferredPrivate"
         or .profile == "asyncSourceRefusal"
         or .profile == "asyncSourceIndirect"
@@ -1512,6 +1513,11 @@ def arraysAndModules:
   and .profiles.moduleMeta.files >= 10 and .profiles.moduleMeta.variants == .profiles.moduleMeta.files
   and all(.proofs[], .differences.proofs[]; if (.profile == "moduleDeferred" or .profile == "moduleDeferredPrivate")
     then (.dependencies | length) == 2 and .modes == ["module"] else true end)
+  and ([.differences.proofs[] | select(.profile == "dynamicDeferredDormant" and .dependencies == null)] | length) == 16
+  and ([.differences.proofs[] | select(.profile == "dynamicDeferredClosure" and .dependencies == null)] | length) == 4
+  and ([.differences.proofs[] | select(.profile == "dynamicDeferredLeaf" and (.dependencies | length) == 1 and .dependencies[0].specifier == "./empty_FIXTURE.js")] | length) == 18
+  and ([.differences.proofs[] | select(.profile == "dynamicDeferredLeafSloppy" and (.dependencies | length) == 1 and .dependencies[0].specifier == "./empty_FIXTURE.js")] | length) == 4
+  and ([.differences.proofs[] | select(.profile == "asyncDeferredAbrupt" and .dependencies == [])] | length) == 16
   and .profiles.moduleDeferred.files >= 67 and .profiles.moduleDeferred.variants == .profiles.moduleDeferred.files
   and ([.differences.proofs[] | select(.profile == "moduleDeferred")] | length) == 2
   and .profiles.moduleDeferredPrivate.files >= 1 and .profiles.moduleDeferredPrivate.variants == .profiles.moduleDeferredPrivate.files
@@ -1731,13 +1737,14 @@ def comparisonsAndAudits:
   and all(.differences.proofs[];
     (if (.profile == "evalPreflight" or .profile == "editionMetadata" or .profile == "intlGetter" or .profile == "intlBrand" or .profile == "regExpSetFold" or .profile == "classElements" or .profile == "arrayConcat" or .profile == "unicodeDeclarations" or
          .profile == "iteratorResume" or .profile == "iteratorConcatSteps" or .profile == "dateMutation" or .profile == "deleteReference" or .profile == "compoundAccess" or .profile == "updateAccess" or .profile == "propertyEscapes" or
+         .profile == "dynamicDeferredDormant" or .profile == "dynamicDeferredClosure" or .profile == "dynamicDeferredLeaf" or .profile == "asyncDeferredAbrupt" or
          .profile == "throwType" or .profile == "throwTypeHelper" or .profile == "typedSpeciesRegionArgs" or .profile == "evalSpread") then
        .modes == ["sloppy","strict"] and (.audit | length) == 1 and
          (.audit | keys[0] | test("^Case[0-9]+[.]proved$"))
      elif .profile == "callTailStrict" then
        .modes == ["strict"] and (.audit | length) == 1 and
          (.audit | keys[0] | test("^Case[0-9]+[.]proved$"))
-     elif (.profile == "callTailSloppy" or .profile == "evalPreflightSloppy" or .profile == "withCapture" or .profile == "withTyped" or .profile == "assignmentEnv" or .profile == "compoundEnv" or .profile == "updateEnv"
+     elif (.profile == "dynamicDeferredLeafSloppy" or .profile == "callTailSloppy" or .profile == "evalPreflightSloppy" or .profile == "withCapture" or .profile == "withTyped" or .profile == "assignmentEnv" or .profile == "compoundEnv" or .profile == "updateEnv"
            or .profile == "asyncEvalParams" or .profile == "generatorEvalParams" or .profile == "syncEvalParams") then
        .modes == ["sloppy"] and (.audit | length) == 1 and
          (.audit | keys[0] | test("^Case[0-9]+[.]proved$"))

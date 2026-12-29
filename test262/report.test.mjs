@@ -82,7 +82,8 @@ test("the CI gate checks universal and per-mode disagreement receipts", () => {
   });
   const both = { path: "test/x.js", modes: ["sloppy", "strict"], audit: { "Case42.proved": ["propext"] } };
   const split = { "Case42.sloppy": [], "Case42.strict": [] };
-  const universal = ["classElements", "arrayConcat", "throwType", "throwTypeHelper", "deleteReference", "typedSpeciesRegionArgs", "evalSpread"]
+  const universal = ["dynamicDeferredDormant","dynamicDeferredClosure","dynamicDeferredLeaf","asyncDeferredAbrupt",
+    "classElements", "arrayConcat", "throwType", "throwTypeHelper", "deleteReference", "typedSpeciesRegionArgs", "evalSpread"]
     .map(profile => ({ ...both, profile }));
   assert.equal(check(...universal, { ...both, profile: "imports", audit: split }), "true\n");
   for (const receipt of universal) {
