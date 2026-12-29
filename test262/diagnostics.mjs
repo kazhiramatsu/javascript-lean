@@ -32,6 +32,7 @@ import { validateAsyncAtomicLocation, observeAsyncAtomicLocation } from "./async
 import { validateAsyncAtomicWake, observeAsyncAtomicWake } from "./async-atomic-wake.mjs";
 import { validateAsyncAtomicPoll, observeAsyncAtomicPoll } from "./async-atomic-poll.mjs";
 import { validateAsyncAtomicWoken, observeAsyncAtomicWoken } from "./async-atomic-woken.mjs";
+import { observeImmutableSetDifference, validateImmutableSetDifference } from "./typed-immutable.mjs";
 import { validateAtomicBatch, observeAtomicBatch } from "./atomic-batch.mjs";
 import { renderingProfile, validateRendering, observeRendering } from "./async-rendering.mjs";
 import { clockProfile, validateClock } from "./import-clock.mjs";
@@ -49,7 +50,10 @@ const entry = fileURLToPath(import.meta.url);
 const records = JSON.parse(readFileSync(new URL("diagnostics.json", import.meta.url)));
 const byPath = new Map(records.map(r => [r.path, r]));
 assert.equal(records.length, byPath.size);
+const immutableSet = p => p === "typedImmutableSetStrict" || p === "typedImmutableSetSloppy";
 export const diagnosticTemplates = Object.freeze({
+  typedImmutableSetStrict: "TypedImmutableSetStrict",
+  typedImmutableSetSloppy: "TypedImmutableSetSloppy",
   atomicBatch: "AtomicBatch",
   asyncAtomicWoken: "AsyncAtomicWoken",
   asyncAtomicPoll: "AsyncAtomicPoll",
@@ -123,7 +127,7 @@ export function diagnosticReason(profile) {
   if (profile === "annexDuplicate") return "Global binding";
   if (profile === "annexGlobalCompletion" || profile === "annexScriptCompletion") return "Declaration completion";
   if (profile === "blockSwitchResult") return "Switch completion";
-  if (profile === closedProfile || iteratorProposalProfiles.has(profile)) return "Proposal difference";
+  if (profile === closedProfile || iteratorProposalProfiles.has(profile) || immutableSet(profile)) return "Proposal difference";
   if ([renderingProfile, regExpLiteralRenderingProfile, regExpReplacementRenderingProfile,
     templateDisplayProfile, arrowTemplateProfile, regExpStatementRenderingProfile].includes(profile)) {
     return "Implementation-defined rendering";
@@ -145,6 +149,7 @@ export function validateDiagnostic(row, profile) {
   if (profile === "asyncAtomicWake") return validateAsyncAtomicWake(row,profile);
   if (profile === "asyncAtomicPoll") return validateAsyncAtomicPoll(row,profile);
   if (profile === "asyncAtomicWoken") return validateAsyncAtomicWoken(row,profile);
+  if (immutableSet(profile)) return validateImmutableSetDifference(row,profile);
   if (profile === "atomicBatch") return validateAtomicBatch(row,profile);
   if (profile === powerBoundaryProfile) return validatePowerBoundary(row,profile);
   if (iteratorProposalProfiles.has(profile)) return validateIteratorProposal(row,profile);
@@ -193,6 +198,7 @@ export function diagnosticCases(inventory) {
 }
 
 const promiseOrEdition = c =>
+  !immutableSet(c.profile) &&
   c.profile !== "atomicBatch" &&
   c.profile !== "asyncAtomicWoken" &&
   c.profile !== "asyncAtomicPoll" &&
@@ -226,6 +232,7 @@ export function observeDiagnosticSelection(all,harness) {
     console.error("Math.sin threshold observations",JSON.stringify(sine));
   }
   const extra = sine.length + (modules.length ? observeModules(modules,harness) : 0)
+    + all.filter(c=>immutableSet(c.profile)).reduce((n,c)=>n+observeImmutableSetDifference(c,harness),0)
     + observeAsyncAtomicRace(all.filter(c => c.profile === "asyncAtomicRace"),harness)
     + observeAsyncAtomicPair(all.filter(c => c.profile === "asyncAtomicPair"),harness)
     + observeAsyncAtomicLocation(all.filter(c => c.profile === "asyncAtomicLocation"),harness)

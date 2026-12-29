@@ -59,8 +59,10 @@ export function typedImmutableMetadata(row,profile) {
     row.path);
 }
 
-function validate({row,profile,source,scripts}) {
-  typedImmutableMetadata(row,profile);
+function validate({row,profile,source,scripts,difference}) {
+  assert.equal(difference,immutableSetDifference(row.path));
+  if (difference) validateImmutableSetDifference(row,profile);
+  else typedImmutableMetadata(row,profile);
   assert.equal(sha256(source),row.sha256,row.path);
   for (const name of row.harness) {
     assert.ok(helpers.has(name),name);
@@ -68,9 +70,61 @@ function validate({row,profile,source,scripts}) {
   }
 }
 
+const missing = new Map([
+  ["test/built-ins/TypedArrayConstructors/internals/Set/immutable-buffer-key-is-canonical-non-strict.js",
+    "d07a5e9742f79c271fccf1f342f60b308c33b617a6e138ed9db566068f8c42d3"],
+  ["test/built-ins/TypedArrayConstructors/internals/Set/immutable-buffer-key-is-canonical-prototype-chain-non-strict.js",
+    "a99b383edf0539b7f5ea6a6498d2f2aca69f8a477d7fa81b746920cb2094a5af"],
+  ["test/built-ins/TypedArrayConstructors/internals/Set/immutable-buffer-key-is-canonical-prototype-chain-strict.js",
+    "8cbf492612a04f6cdec150bb5a842617b3302d1c560388abc2947ca0f862ffe6"],
+  ["test/built-ins/TypedArrayConstructors/internals/Set/immutable-buffer-key-is-canonical-strict.js",
+    "dc8a7c46e36bd785429bcafc8eb8c39d01684ba09365df28b3af0cbca7c6d571"],
+]);
+
+export const immutableSetDifference = path => missing.has(path);
+export const immutableSetPaths = profile =>
+  [...missing.keys()].filter(path => typedImmutableProfile(path) === profile);
+
+export function validateImmutableSetDifference(row,profile) {
+  typedImmutableMetadata(row,profile);
+  assert.ok(missing.has(row.path),row.path);
+  assert.equal(row.sha256,missing.get(row.path),row.path);
+}
+
+const claim = "Reflect.set must return false for canonical numeric index string entry [string 10, string 0]";
+const inner = claim+" Expected SameValue(«true», «false») to be true";
+export const immutableSetMessage = inner+" (Testing with Float64Array and makeImmutableArrayBuffer.)";
+
+function fault(ctx,error,message) {
+  assert.ok(error instanceof ctx.Test262Error);
+  assert.equal(error.constructor,ctx.Test262Error);
+  assert.equal(Object.getPrototypeOf(error),ctx.Test262Error.prototype);
+  assert.equal(error.message,message);
+}
+
+function mismatch(ctx,script) {
+  try {
+    script.runInContext(ctx,{timeout:1000});
+  } catch (e) {
+    fault(ctx,e,immutableSetMessage);
+    return e;
+  }
+  assert.fail("immutable indexed writes now agree or no longer reach the pinned assertion");
+}
+
+export function observeImmutableSetDifference({row,source,profile},harness) {
+  validateImmutableSetDifference(row,profile);
+  return child({row,source,profile},harness,true);
+}
+
 export function observeTypedImmutable({row,source,profile},harness) {
+  assert.ok(!immutableSetDifference(row.path),"diagnostic-only immutable [[Set]] case");
+  return child({row,source,profile},harness,false);
+}
+
+function child({row,source,profile},harness,difference) {
   const scripts = Object.fromEntries(row.harness.map(n => [n,harness.get(n)]));
-  const input = {row,source,profile,scripts};
+  const input = {row,source,profile,scripts,difference};
   validate(input);
   const exe = process.env.TEST262_TEMPORAL_NODE;
   assert.ok(exe && isAbsolute(exe),"expected pinned Node "+runtime);
@@ -78,7 +132,7 @@ export function observeTypedImmutable({row,source,profile},harness) {
     input:JSON.stringify(input),stdio:"pipe",encoding:"utf8",timeout:10000,
     env:{...process.env,NODE_OPTIONS:""},
   }));
-  assert.deepEqual(result,{hash:row.sha256,profile,modes:row.modes},row.path);
+  assert.deepEqual(result,{hash:row.sha256,profile,modes:row.modes,difference},row.path);
   return row.modes.length;
 }
 
@@ -105,7 +159,7 @@ function roster(ctx,all) {
 
 function instrument(ctx,item,hooks) {
   const visits = roster(ctx,!!item.all);
-  let index = 0, active = null, invoked = false;
+  let index = 0, active = null, invoked = false, failure;
   const current = () => {
     assert.ok(active,"call outside constructor visit");
     return active;
@@ -162,7 +216,16 @@ function instrument(ctx,item,hooks) {
               return out;
             },
           });
-          const out = Reflect.apply(cb,receiver,[ctor,inspect]);
+          let out;
+          try {
+            out = Reflect.apply(cb,receiver,[ctor,inspect]);
+          } catch (e) {
+            if (!finish.abrupt) throw e;
+            finish.abrupt(s,e);
+            active = null;
+            failure = e;
+            throw e;
+          }
           assert.equal(out,undefined);
           finish(s);
           active = null;
@@ -172,9 +235,15 @@ function instrument(ctx,item,hooks) {
       return Reflect.apply(f,self,[wrapped,...tail]);
     },
   });
-  return () => {
+  return error => {
     assert.ok(invoked && !active);
-    assert.equal(index,visits.length);
+    if (finish.abrupt) {
+      assert.equal(index,1);
+      assert.ok(failure && failure === error);
+    } else {
+      assert.equal(index,visits.length);
+      assert.equal(error,undefined);
+    }
   };
 }
 
@@ -564,18 +633,25 @@ function propertyWrites(ctx,{chain,strict},current) {
     apply(f,self,args) {
       const s = current();
       const [view,k,v] = args;
-      const own = !!s.receiver && view === s.receiver;
-      if (own) assert.equal(args.length,3);
-      else {
-        target(s,view);
-        assert.equal(args.length,chain ? 4 : 3);
-        if (chain) assert.equal(args[3],s.receiver);
+      target(s,view);
+      assert.equal(args.length,chain ? 4 : 3);
+      if (chain) assert.equal(args[3],s.receiver);
+      s.attempts = (s.attempts ?? 0)+1;
+      const last = s.attempts === 8;
+      if (last) {
+        assert.equal(k,"10");
+        assert.equal(v,"0");
+        assert.equal(Object.hasOwn(view,k),false);
+        if (chain) assert.equal(Object.hasOwn(s.receiver,k),false);
       }
       s.events.push(["reflect",show(s,k),show(s,v)]);
       const out = Reflect.apply(f,self,args);
-      assert.equal(out,own);
-      if (own) assert.equal(view[k],v);
-      else target(s,view);
+      assert.equal(out,last);
+      target(s,view);
+      if (last) {
+        assert.equal(Object.hasOwn(view,k),false);
+        if (chain) assert.equal(Object.hasOwn(s.receiver,k),false);
+      }
       s.events.push(["set",out]);
       return out;
     },
@@ -597,30 +673,32 @@ function propertyWrites(ctx,{chain,strict},current) {
   });
   ctx.assert.sameValue = new Proxy(ctx.assert.sameValue,{
     apply(f,self,args) {
+      const s = current();
+      if (s.attempts === 8) {
+        assert.deepEqual(Array.from(args),[true,false,claim]);
+        try {
+          Reflect.apply(f,self,args);
+        } catch (error) {
+          fault(ctx,error,inner);
+          s.events.push("mismatch");
+          s.fault = error;
+          throw error;
+        }
+        assert.fail("expected failing Reflect.set assertion");
+      }
       const out = Reflect.apply(f,self,args);
-      current().events.push(["same",args[0],args[1]]);
+      s.events.push(["same",args[0],args[1]]);
       return out;
     },
   });
-  ctx.assert.compareArray = new Proxy(ctx.assert.compareArray,{
-    apply(f,self,args) {
-      const s = current();
-      const [actual,expected] = args;
-      if (s.view === actual) {
-        target(s,actual);
-        assert.notEqual(actual,expected);
-        assert.equal(Object.getPrototypeOf(expected),s.ctor.prototype);
-        assert.deepEqual(Array.from(expected),cells(s));
-        s.events.push("unchanged");
-      } else {
-        assert.equal(actual,s.log);
-        assert.deepEqual(Array.from(actual),["key toString","key toString"]);
-        s.events.push("calls");
-      }
-      return Reflect.apply(f,self,args);
-    },
-  });
-  function finish(s) {
+  ctx.assert.compareArray = () => assert.fail("unexpected completion");
+  const finish = () => assert.fail("expected first constructor to fail");
+  finish.abrupt = (s,error) => {
+    assert.equal(s.ctor,ctx.Float64Array);
+    assert.equal(s.attempts,8);
+    assert.equal(s.fault,error);
+    fault(ctx,error,inner);
+    assert.deepEqual(Array.from(s.log),["key toString","key toString"]);
     assert.deepEqual(s.args,[strings]);
     assert.equal(s.blocks.length,1);
     assert.equal(s.products.length,1);
@@ -628,17 +706,15 @@ function propertyWrites(ctx,{chain,strict},current) {
     assert.equal(!!s.receiver,chain);
     if (chain) {
       assert.deepEqual(Reflect.ownKeys(s.receiver),["2","3"]);
-      for (const i of [2,3]) assert.equal(s.receiver[i],"foo");
+      for (const i of [2,3]) assert.equal(s.receiver[i],undefined);
     }
     const rows = [
       ["0","1"],[0,"1"],["key object","value object"],["1",cells(s)[0]],[1,cells(s)[0]],
-      ["1","0"],[1,"0"],["10","0"],[10,"0"],["-0","0"],["-1","0"],["1.5","0"],
-      ["590295810358705700000","0"],["5e-324","0"],["1.7976931348623157e+308","0"],
-      ["Infinity","0"],["NaN","0"],
+      ["1","0"],[1,"0"],
     ];
     const want = [];
-    for (const [i,[k,v]] of rows.entries()) {
-      const hit = i < 7;
+    for (const [k,v] of rows) {
+      const hit = true;
       const conversion = k === "key object" ? ["key toString"] : [];
       want.push(["own",k],...conversion,["has",hit],
         ["reflect",k,v],...conversion,["set",false],["same",false,false]);
@@ -648,14 +724,9 @@ function propertyWrites(ctx,{chain,strict},current) {
       want.push(["own",k],...conversion,["has",hit],["same",hit,hit]);
       if (chain) want.push(["child",k],...conversion,["has",false],["same",false,false]);
     }
-    if (chain) {
-      for (const k of [2,3]) for (const v of ["0","foo"]) {
-        want.push(["reflect",k,v],["set",true],["same",true,true],["same",v,v],["same",v,v]);
-      }
-    }
-    want.push("unchanged","calls");
+    want.push(["own","10"],["has",false],["reflect","10","0"],["set",true],"mismatch");
     assert.deepEqual(s.events,want);
-  }
+  };
   // Script-level declarations exist at the point the helper is called.
   // Installing wrappers sooner would let declaration instantiation replace them.
   finish.start = () => {
@@ -786,12 +857,23 @@ if (process.argv[1] === entry) {
   for (const mode of row.modes) {
     const text = (mode === "strict" ? '"use strict";\n' : "")+source;
     const script = new Script(text,{filename:row.path});
-    assert.equal(script.runInContext(makeRealm(input),{timeout:1000}),undefined);
-    const ctx = makeRealm(input);
-    const finish = instrument(ctx,cases.get(row.path),observers[profile]);
-    assert.equal(script.runInContext(ctx,{timeout:1000}),undefined);
-    finish();
+    const plain = makeRealm(input);
+    if (input.difference) {
+      const original = mismatch(plain,script);
+      const ctx = makeRealm(input);
+      assert.notEqual(plain.Test262Error,ctx.Test262Error);
+      const finish = instrument(ctx,cases.get(row.path),observers[profile]);
+      const traced = mismatch(ctx,script);
+      assert.equal(traced.message,original.message);
+      finish(traced);
+    } else {
+      assert.equal(script.runInContext(plain,{timeout:1000}),undefined);
+      const ctx = makeRealm(input);
+      const finish = instrument(ctx,cases.get(row.path),observers[profile]);
+      assert.equal(script.runInContext(ctx,{timeout:1000}),undefined);
+      finish();
+    }
     modes.push(mode);
   }
-  console.log(JSON.stringify({hash:sha256(source),profile,modes}));
+  console.log(JSON.stringify({hash:sha256(source),profile,modes,difference:input.difference}));
 }
