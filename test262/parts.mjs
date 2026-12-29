@@ -197,6 +197,15 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "descriptorCaptureHelper" ||
         profile === "uint8Decode" || profile === "uint8DecodeArray" ||
         profile === "temporalFault" ||
+        profile === "uint8Options" ||
+        profile === "uint8Factory" ||
+        profile === "uint8Limit" ||
+        profile === "descriptorBagArguments" ||
+        profile === "descriptorBagArgumentsHelper" ||
+        profile === "descriptorIntrinsicSlot" ||
+        profile === "descriptorIntrinsicSlotHelper" ||
+        profile === "descriptorGlobalSlot" ||
+        profile === "descriptorGlobalSlotHelper" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;

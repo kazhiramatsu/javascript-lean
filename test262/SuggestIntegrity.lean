@@ -2,6 +2,9 @@ import Test262DescriptorDiagnostic
 import Test262DescriptorSetter
 import Test262DescriptorSymbol
 import Test262DescriptorCapture
+import Test262DescriptorBagArguments
+import Test262DescriptorIntrinsicSlot
+import Test262DescriptorGlobalSlot
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -39,6 +42,24 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := DescriptorCapture.lexAll body | none
     let p ← DescriptorCapture.parse ts
     guard (DescriptorCapture.check (kind == "descriptorCaptureHelper") p)
+    return kind
+  | ["descriptorBagArguments"] | ["descriptorBagArgumentsHelper"] => do
+    guard (headerOK header)
+    let .ok ts := DescriptorBagArguments.lexAll body | none
+    let p ← DescriptorBagArguments.parse ts
+    guard (DescriptorBagArguments.check (kind == "descriptorBagArgumentsHelper") p)
+    return kind
+  | ["descriptorIntrinsicSlot"] | ["descriptorIntrinsicSlotHelper"] => do
+    guard (headerOK header)
+    let .ok ts := DescriptorIntrinsicSlot.lexAll body | none
+    let p ← DescriptorIntrinsicSlot.parse ts
+    guard (DescriptorIntrinsicSlot.check (kind == "descriptorIntrinsicSlotHelper") p)
+    return kind
+  | ["descriptorGlobalSlot"] | ["descriptorGlobalSlotHelper"] => do
+    guard (headerOK header)
+    let .ok ts := DescriptorGlobalSlot.lexAll body | none
+    let p ← DescriptorGlobalSlot.parse ts
+    guard (DescriptorGlobalSlot.check (kind == "descriptorGlobalSlotHelper") p)
     return kind
   | _ => none
 

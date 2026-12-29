@@ -496,6 +496,9 @@ const groups = {
   ReplayUint8Brand: ["Uint8Brand"],
   ReplayUint8Encode: ["Uint8Encode"],
   ReplayUint8Decode: ["Uint8Decode","Uint8DecodeArray"],
+  ReplayUint8Options: ["Uint8Options"],
+  ReplayUint8Factory: ["Uint8Factory"],
+  ReplayUint8Limit: ["Uint8Limit"],
   ReplayBufferMeta: ["BufferMeta","BufferMetaProperties"],
   ReplayBufferLimit: ["BufferLimit"],
   ReplayAtomicWaitReceiver: [
@@ -1535,6 +1538,9 @@ const groups = {
   ReplayDescriptorSetter: ["DescriptorSetter"],
   ReplayDescriptorSymbol: ["DescriptorSymbol"],
   ReplayDescriptorCapture: ["DescriptorCapture"],
+  ReplayDescriptorBagArguments: ["DescriptorBagArguments"],
+  ReplayDescriptorIntrinsicSlot: ["DescriptorIntrinsicSlot"],
+  ReplayDescriptorGlobalSlot: ["DescriptorGlobalSlot"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
