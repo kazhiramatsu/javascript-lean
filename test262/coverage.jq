@@ -40,7 +40,7 @@ def summaryAndTools:
   and ((.modules | length) as $moduleCount | all(.moduleBuilds[]; . > 0 and . <= $moduleCount))
   and .workers >= 1 and (.workerMs | length) == .workers
   and .jobs >= 1 and .jobs <= 4 and .jobs == ((env.TEST262_EXPECT_JOBS // (.jobs | tostring)) | tonumber)
-  and .summary.divergences.files == 520 and .summary.divergences.variants == 802
+  and .summary.divergences.files == 522 and .summary.divergences.variants == 806
   and ([.differences.proofs[] | select(.profile == "syncEvalParams")] | length) == 56
   and .profiles.syncEvalParams.files >= 40 and .profiles.syncEvalParams.files == .profiles.syncEvalParams.variants
   and .profiles.symbolRealm.files >= 13 and .profiles.symbolRealm.variants == 2 * .profiles.symbolRealm.files
@@ -1106,6 +1106,7 @@ def callbacksAndDescriptors:
   and .profiles.enumerateOwn.files >= 3 and .profiles.enumerateOwn.variants == 2 * .profiles.enumerateOwn.files
   and .profiles.enumerateIntrinsic.files >= 2 and .profiles.enumerateIntrinsic.variants == 2 * .profiles.enumerateIntrinsic.files
   and .profiles.enumerateArguments.files >= 2 and .profiles.enumerateArguments.variants == 2 * .profiles.enumerateArguments.files
+  and .profiles.enumerateOrderMap.files >= 1 and .profiles.enumerateOrderMap.variants == 2 * .profiles.enumerateOrderMap.files
   and .profiles.descriptorFlow.files >= 18 and .profiles.descriptorFlow.variants == 2 * .profiles.descriptorFlow.files
   and .profiles.descriptorFlowHelper.files >= 14 and .profiles.descriptorFlowHelper.variants == 2 * .profiles.descriptorFlowHelper.files
   and .profiles.statementPair.files >= 32 and .profiles.statementPair.variants == 2 * .profiles.statementPair.files
@@ -1599,7 +1600,10 @@ def typedArraysAndOperators:
   and .profiles.typedImmutableBufferCopy.files >= 2 and .profiles.typedImmutableBufferCopy.variants == 2 * .profiles.typedImmutableBufferCopy.files
   and .profiles.typedImmutableBufferSlice.files >= 2 and .profiles.typedImmutableBufferSlice.variants == 2 * .profiles.typedImmutableBufferSlice.files
   and .profiles.typedImmutableBufferSliceDetach.files >= 4 and .profiles.typedImmutableBufferSliceDetach.variants == 2 * .profiles.typedImmutableBufferSliceDetach.files
-  and .profiles.typedImmutableUint8.files >= 2 and .profiles.typedImmutableUint8.variants == 2 * .profiles.typedImmutableUint8.files
+  and ([.differences.proofs[] | select(.profile == "typedImmutableUint8") | [.path, .sha256]] | sort) == [
+    ["test/built-ins/Uint8Array/prototype/setFromBase64/throws-when-target-is-backed-by-immutable-arraybuffer.js","fee923a3c18559334074de13d909df5121a3231fbc5590a73295679a21924b4c"],
+    ["test/built-ins/Uint8Array/prototype/setFromHex/throws-when-target-is-backed-by-immutable-arraybuffer.js","073d49425690beff81d18ed6e2048453fe5242bd0eed3f76d8672a9fbec9d756"]
+  ]
   and .profiles.typedImmutableBufferConversions.files >= 2 and .profiles.typedImmutableBufferConversions.variants == 2 * .profiles.typedImmutableBufferConversions.files
   and .profiles.typedImmutableAtomic.files >= 9 and .profiles.typedImmutableAtomic.variants == 2 * .profiles.typedImmutableAtomic.files
   and .profiles.typedSetSameResize.files >= 1 and .profiles.typedSetSameResize.variants == 2 * .profiles.typedSetSameResize.files
@@ -1672,6 +1676,7 @@ def typedArraysAndOperators:
   and .profiles.arrayJoinGrowth.files >= 2 and .profiles.arrayJoinGrowth.variants == 2 * .profiles.arrayJoinGrowth.files
   and .profiles.arrayCoercion.files >= 8 and .profiles.arrayCoercion.variants == 2 * .profiles.arrayCoercion.files
   and .profiles.arraySigned.files >= 3 and .profiles.arraySigned.variants == 2 * .profiles.arraySigned.files
+  and .profiles.arrayBoundary.files >= 2 and .profiles.arrayBoundary.variants == 2 * .profiles.arrayBoundary.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -2358,7 +2363,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 12047 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 12059 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1
@@ -2398,7 +2403,7 @@ def comparisonsAndAudits:
     (if (.profile == "evalPreflight" or .profile == "editionMetadata" or .profile == "methodConstructors" or .profile == "intlGetter" or .profile == "intlBrand" or .profile == "regExpSetFold" or .profile == "classElements" or .profile == "arrayConcat" or .profile == "unicodeDeclarations" or
          .profile == "iteratorResume" or .profile == "iteratorConcatSteps" or .profile == "dateMutation" or .profile == "deleteReference" or .profile == "compoundAccess" or .profile == "updateAccess" or .profile == "propertyEscapes" or
          .profile == "dynamicDeferredDormant" or .profile == "dynamicDeferredClosure" or .profile == "dynamicDeferredLeaf" or .profile == "asyncDeferredAbrupt" or
-         .profile == "throwType" or .profile == "throwTypeHelper" or .profile == "typedSpeciesRegionArgs" or .profile == "typedWithResize" or .profile == "atomicRevalidate" or .profile == "uint8Limit" or .profile == "bufferSlice" or .profile == "atomicLockFree" or .profile == "atomicCaptured" or .profile == "atomicCapturedDetach" or .profile == "evalSpread") then
+         .profile == "throwType" or .profile == "throwTypeHelper" or .profile == "typedSpeciesRegionArgs" or .profile == "typedWithResize" or .profile == "atomicRevalidate" or .profile == "typedImmutableUint8" or .profile == "uint8Limit" or .profile == "bufferSlice" or .profile == "atomicLockFree" or .profile == "atomicCaptured" or .profile == "atomicCapturedDetach" or .profile == "evalSpread") then
        .modes == ["sloppy","strict"] and (.audit | length) == 1 and
          (.audit | keys[0] | test("^Case[0-9]+[.]proved$"))
      elif .profile == "callTailStrict" then

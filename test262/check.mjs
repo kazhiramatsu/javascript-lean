@@ -101,6 +101,7 @@ import { typedRelativeProfile, typedRelativeMetadata, typedRelativePlan } from "
 import { typedWithProfile, typedWithMetadata, typedWithPlan } from "./typed-with.mjs";
 import { typedWithEditProfile, typedWithEditMetadata, typedWithEditPlan } from "./typed-with-edit.mjs";
 import { annexNestedPath, validateAnnexNested, observeAnnexNested } from "./annex-local-alias.mjs";
+import { typedImmutableUint8Profile, observeTypedImmutableUint8 } from "./typed-immutable-uint8.mjs";
 import { uint8LimitPaths, uint8LimitDifference, uint8LimitMessage, observeUint8LimitDifference, validateUint8LimitDifference } from "./uint8-limit-difference.mjs";
 import { emptySharedPath, emptySharedMessage, validateEmptyShared, observeEmptyShared } from "./buffer-slice-difference.mjs";
 import { atomicLockFreePath, validateAtomicLockFree, observeAtomicLockFree } from "./atomic-lock-free-difference.mjs";
@@ -4604,8 +4605,15 @@ const modules = [
   "Test262EnumerateArgumentsRead", "Test262EnumerateArguments",
   "Test262ArraySignedRead", "Test262ArraySignedWrapper", "Test262ArraySignedObserve",
   "Test262ArraySigned", "Test262ArraySignedStage",
+  "ObjectOwnDescriptorsOrder", "Test262EnumerateOrderMapBuild", "Test262EnumerateOrderMapRun",
+  "Test262EnumerateOrderMapRead", "Test262EnumerateOrderMap",
+  "ObjectArrayLockedPush", "Test262ArrayBoundaryRead", "Test262ArrayBoundaryPush",
+  "Test262ArrayBoundaryProto", "Test262ArrayBoundary",
 ];
 const checks = [
+  "Test262ArrayBoundaryTests",
+  "Test262EnumerateOrderMapAudit", "Test262EnumerateOrderMapBoundary",
+  "Test262EnumerateOrderMapOrdinary", "Test262EnumerateOrderMapWrong",
   "Test262ArraySignedTests",
   "Test262EnumerateArgumentsAudit", "Test262EnumerateArgumentsBoundary",
   "Test262EnumerateArgumentsOrdinary", "Test262EnumerateArgumentsWrong",
@@ -8028,6 +8036,7 @@ const profiles = {
   enumerateOwn: { phase: "positive", template: "EnumerateOwn" },
   enumerateIntrinsic: { phase: "positive", template: "EnumerateIntrinsic" },
   enumerateArguments: { phase: "positive", template: "EnumerateArguments" },
+  enumerateOrderMap: { phase: "positive", template: "EnumerateOrderMap", includes: ["compareArray.js"] },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -8586,6 +8595,7 @@ const profiles = {
   arrayJoinGrowth: { phase: "positive", template: "ArrayJoinGrowth", includes: ["resizableArrayBufferUtils.js"] },
   arrayCoercion: { phase: "positive", template: "ArrayCoercion" },
   arraySigned: { phase: "positive", template: "ArraySigned" },
+  arrayBoundary: { phase: "positive", template: "ArrayBoundary" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -8871,6 +8881,8 @@ const standardProfiles = new Set([
 const stringifyProfiles = new Set(["jsonStringify", "jsonBigIntRealm", "jsonBigInt", "jsonCallback", "jsonStringProxyRealm", "jsonStringProxy", "jsonStringEscapes", "jsonStringMethods", "jsonStringNumber"]);
 const stringifyScript = /^test\/built-ins\/JSON\/stringify\/(?!(?:name|length|not-a-constructor|prop-desc|builtin)\.js$)[^/]+\.js$/;
 const arrayEffectsTargets = new Map([
+  ["test/built-ins/Array/prototype/exotic-array.js","arrayBoundary"],
+  ["test/built-ins/Array/prototype/push/array-non-extensible.js","arrayBoundary"],
   ["test/built-ins/Array/prototype/join/S15.4.4.5_A2_T2.js","arraySigned"],
   ["test/built-ins/Array/prototype/pop/S15.4.4.6_A2_T2.js","arraySigned"],
   ["test/built-ins/Array/prototype/shift/S15.4.4.9_A2_T2.js","arraySigned"],
@@ -8885,6 +8897,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/Object/getOwnPropertyDescriptors/order-after-define-property.js","enumerateOrderMap"],
   ["test/built-ins/Object/keys/15.2.3.14-3-4.js","enumerateArguments"],
   ["test/built-ins/Object/keys/15.2.3.14-6-4.js","enumerateArguments"],
   ["test/built-ins/Object/getOwnPropertyNames/15.2.3.4-2-4.js","enumerateIntrinsic"],
@@ -9632,6 +9645,7 @@ function inputs(inventory, targets) {
       assert.ok(!publicationPath(path), "reserved eval publication disagreement " + path);
       assert.notEqual(path,evalSpreadPath,"reserved spread eval disagreement " + path);
       assert.notEqual(path,annexNestedPath,"reserved nested declaration disagreement");
+      assert.ok(!typedImmutableUint8Profile(path),"reserved immutable byte write disagreement");
       assert.ok(!uint8LimitDifference(path),"reserved Base64 capacity disagreement");
       assert.notEqual(path,emptySharedPath,"reserved empty shared slice disagreement");
       assert.notEqual(path,atomicLockFreePath,"reserved fractional atomic size disagreement");
@@ -10200,6 +10214,7 @@ export function disagreements(inventory, cases, manifest) {
       evalPreflightSloppy: ["positive", null, "published binding"],
       evalSpread: ["positive", null, "Test262Error"],
       annexNested: ["positive", null, "Test262Error"],
+      typedImmutableUint8: ["positive", null, "Test262Error"],
       uint8Limit: ["positive", null, "SyntaxError"],
       bufferSlice: ["positive", null, "TypeError"],
       atomicLockFree: ["positive", null, "Test262Error"],
@@ -10306,6 +10321,10 @@ export function disagreements(inventory, cases, manifest) {
     } else if (profile === "annexNested") {
       assert.equal(message,undefined);
       assert.deepEqual(files,[annexNestedPath]);
+    } else if (profile === "typedImmutableUint8") {
+      assert.equal(message,undefined);
+      assert.equal(files.length,2);
+      for (const path of files) assert.equal(typedImmutableUint8Profile(path),profile,path);
     } else if (profile === "uint8Limit") {
       assert.equal(message,uint8LimitMessage);
       assert.deepEqual(files,uint8LimitPaths);
@@ -10384,6 +10403,7 @@ export function observeDisagreement({ row, source, profile, dependencies }, harn
   if (profile === "dateMutation") return observeDate(row,source,harness);
   if (publicationProfile(profile)) return observePublication({row,source,profile},harness);
   if (profile === "evalSpread") return observeEvalSpread({row,source,profile},harness);
+  if (profile === "typedImmutableUint8") return observeTypedImmutableUint8({row,source,profile},harness);
   if (profile === "uint8Limit") return observeUint8LimitDifference({row,source,profile},harness);
   if (profile === "bufferSlice") return observeEmptyShared({row,source,profile},harness);
   if (profile === "atomicLockFree") return observeAtomicLockFree({row,source,profile},harness);
@@ -10633,9 +10653,7 @@ function compareCases(work, diagnose = false) {
 // This report contains engine observations only. Independent families
 // keep running after an error so a single stopped assertion cannot hide
 // the other disagreements until the next kernel replay.
-import { execFileSync as sampleWriter } from "node:child_process";
 export function engineReview(work, names) {
-  console.log("WRITER-DETAIL",sampleWriter(process.env.TEST262_TEMPORAL_NODE,["--js-immutable-arraybuffer","--input-type=module","-e","import { constants, createContext, Script } from \"node:vm\";\nimport assert from \"node:assert/strict\";\n\nassert.equal(process.version,\"v26.15.1\");\nassert.ok(process.execArgv.includes(\"--js-immutable-arraybuffer\"));\nconst observations=[];\nfor (const strict of [false,true]) for (const locked of [false,true]) {\n  for (const method of [\"setFromBase64\",\"setFromHex\"]) {\n    const capture=createContext(constants.DONT_CONTEXTIFY,{codeGeneration:{strings:false,wasm:false}});\n    const program=(strict ? '\"use strict\";\\n' : \"\")+String.raw`\n    (() => {\n      const method = ${JSON.stringify(method)};\n      const locked = ${locked};\n      const base = method === \"setFromBase64\";\n      const ab = new Uint8Array([1,2,3,4]).buffer;\n      const buf = locked ? ab.transferToImmutable() : ab;\n      const ta = new Uint8Array(buf);\n      const calls=[];\n      const opts={\n        get alphabet() { calls.push(\"alphabet\"); return undefined; },\n        get lastChunkHandling() { calls.push(\"lastChunkHandling\"); return undefined; },\n      };\n      const image=()=>({u8:[...ta], raw:Array.from({length:4},(_,i)=>new DataView(buf).getUint8(i)),\n        locked:buf.immutable,detached:buf.detached});\n      const result={strict:${strict},method,locked,originalDetached:ab.detached,before:image(),input:[]};\n      for (const s of [base ? \"Zm9v\" : \"666f6f\",\"\"]) {\n        calls.length=0;\n        let value,error;\n        try { value=base ? ta[method](s,opts) : ta[method](s); }\n        catch(e) { error=[e.constructor.name,e.message]; }\n        result.input.push({s,value,error,after:image(),calls:[...calls]});\n      }\n      try { result.fill=ta.fill(0)===ta; }\n      catch(e) { result.fill=[e.constructor.name,e.message]; }\n      result.final=image();\n      return result;\n    })()`;\n    observations.push(new Script(program).runInContext(capture,{timeout:1000}));\n  }\n}\nconsole.log(JSON.stringify(observations));\n"],{encoding:"utf8",timeout:15000}));
   const failures = [], groups = Map.groupBy(work.cases,c => c.profile);
   const selected = names.length ? new Set(names) : null;
   if (selected) {
