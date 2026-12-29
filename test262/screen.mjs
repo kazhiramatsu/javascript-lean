@@ -218,31 +218,6 @@ async function screen(input, path, jobs) {
       const report = capabilities();
       const { dateCapabilities } = await import("./date-reentry.mjs");
       const inv = inventory();
-      const { scriptContext } = await import("./realm.mjs");
-      const { Script } = await import("node:vm");
-      const ann = (await import("./targets.json",{with:{type:"json"}})).default.annexLocal;
-      report.annex=[];
-      for(const path of ann.filter(x=>/redeclaration|with-fun-decl/.test(x))) {
-        const row=inv.files.get(path);
-        const ctx=scriptContext();
-        const run=(s)=>new Script(s).runInContext(ctx,{timeout:1000});
-        for (const h of row.harness)run(inv.harness.get(h));
-        const desc=(k)=>{
-          const d=Object.getOwnPropertyDescriptor(ctx,k);
-          return d&&{w:d.writable,e:d.enumerable,c:d.configurable,type:typeof d.value,name:d.value?.name};
-        };
-        const r={path};
-        try {
-          const v=run(inv.read(row));
-          r.completion=typeof v;
-          r.same=typeof v==="function"&&v===ctx.a;
-          r.label=v?.name;
-        } catch(e){r.fault=e.constructor.name;r.message=e.message;r.local=Object.getPrototypeOf(e)===ctx.Test262Error.prototype}
-        r.a=desc("a");r.x=desc("x");r.g=desc("g");
-        try{r.slotX=typeof run("x")}catch(e){r.slotX=e.constructor.name}
-        try{r.slotA=typeof run("a")}catch(e){r.slotA=e.constructor.name}
-        report.annex.push(r);
-      }
       report.reentry = await reentryCapabilities(inv);
       report.dateSetters = dateCapabilities(inv);
       const { tailPath, classifyTemplateTail, templateTailProfile } = await import("./template-tail.mjs");

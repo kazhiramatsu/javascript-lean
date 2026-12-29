@@ -1341,6 +1341,11 @@ def typedArraysAndOperators:
   and .profiles.iteratorProxyValue.files >= 6 and .profiles.iteratorProxyValue.variants == 2 * .profiles.iteratorProxyValue.files
   and .profiles.thisForward.files >= 30 and .profiles.thisForward.variants == 2 * .profiles.thisForward.files
   and .profiles.thisForwardSloppy.files >= 34 and .profiles.thisForwardSloppy.variants == .profiles.thisForwardSloppy.files
+  and .profiles.iteratorEager.files >= 11 and .profiles.iteratorEager.variants == 2 * .profiles.iteratorEager.files
+  and .profiles.thisNestSloppy.files >= 42 and .profiles.thisNestSloppy.variants == .profiles.thisNestSloppy.files
+  and .profiles.thisNestStrict.files >= 24 and .profiles.thisNestStrict.variants == .profiles.thisNestStrict.files
+  and .profiles.iteratorAdapt.files >= 5 and .profiles.iteratorAdapt.variants == 2 * .profiles.iteratorAdapt.files
+  and .profiles.typedChange.files >= 3 and .profiles.typedChange.variants == 2 * .profiles.typedChange.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1537,6 +1542,7 @@ def arraysAndModules:
         or .profile == "dynamicDeferredLeaf" or .profile == "dynamicDeferredLeafSloppy" or .profile == "asyncDeferredAbrupt"
         or .profile == "moduleDeferred" or .profile == "moduleDeferredPrivate"
         or .profile == "moduleDeferredReject" or .profile == "moduleDeferredThrow" or .profile == "moduleDeferredMissing"
+        or .profile == "moduleDeferredJSON" or .profile == "moduleDeferredExotic" or .profile == "moduleDeferredTag"
         or .profile == "moduleDeferredCycle" or .profile == "moduleDeferredCycleAsync"
         or .profile == "moduleDeferredAsync" or .profile == "moduleDeferredOrder" or .profile == "moduleDeferredSyntax"
         or .profile == "asyncSourceRefusal"
@@ -1565,6 +1571,12 @@ def arraysAndModules:
   and ([.proofs[] | select(.profile == "moduleDeferredThrow") | .dependencies | length] | sort) == [1]
   and .profiles.moduleDeferredMissing.files >= 1 and .profiles.moduleDeferredMissing.variants == .profiles.moduleDeferredMissing.files
   and ([.proofs[] | select(.profile == "moduleDeferredMissing") | .dependencies | length] | sort) == [2]
+  and .profiles.moduleDeferredJSON.files >= 1 and .profiles.moduleDeferredJSON.variants == .profiles.moduleDeferredJSON.files
+  and ([.proofs[] | select(.profile == "moduleDeferredJSON") | .dependencies | length] | sort) == [1]
+  and .profiles.moduleDeferredExotic.files >= 1 and .profiles.moduleDeferredExotic.variants == .profiles.moduleDeferredExotic.files
+  and ([.proofs[] | select(.profile == "moduleDeferredExotic") | .dependencies | length] | sort) == [1]
+  and .profiles.moduleDeferredTag.files >= 1 and .profiles.moduleDeferredTag.variants == .profiles.moduleDeferredTag.files
+  and ([.proofs[] | select(.profile == "moduleDeferredTag") | .dependencies | length] | sort) == [1]
   and .profiles.moduleDeferredCycle.files >= 4 and .profiles.moduleDeferredCycle.variants == .profiles.moduleDeferredCycle.files
   and .profiles.moduleDeferredCycleAsync.files >= 1 and .profiles.moduleDeferredCycleAsync.variants == .profiles.moduleDeferredCycleAsync.files
   and ([.proofs[] | select(.profile == "moduleDeferredCycle") | .dependencies | length] | sort) == [0,1,1,3]
@@ -1768,7 +1780,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 11335 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 11375 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1

@@ -19,6 +19,7 @@ import Test262ModuleSourceAwait
 import Test262ModuleDeferredProof
 import Test262ModuleDeferredOrder
 import Test262ModuleSync
+import Test262ModuleMirror
 import Test262ModuleFailure
 import Test262ModuleMissing
 import Test262ModuleSourceExport

@@ -40,6 +40,7 @@ import Test262AnnexCapture
 import Test262AnnexGlobal
 import Test262AnnexLocal
 import Test262ThisForward
+import Test262ThisNest
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -482,6 +483,22 @@ private def thisForwardSloppyCandidate (body : String) : Bool :=
     | some p => ThisForward.succeeds false p
     | none => false
 
+private def thisNestSloppyCandidate (body : String) : Bool :=
+  match ThisNest.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ThisNest.parse ts with
+    | some p => ThisNest.succeeds false p
+    | none => false
+
+private def thisNestStrictCandidate (body : String) : Bool :=
+  match ThisNest.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ThisNest.parse ts with
+    | some p => ThisNest.succeeds true p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["callMember"] => do
@@ -703,6 +720,14 @@ private def choose (kind header body : String) : Option String :=
   | ["thisForwardSloppy"] => do
     guard (headerOK header)
     guard (thisForwardSloppyCandidate body)
+    return kind
+  | ["thisNestSloppy"] => do
+    guard (headerOK header)
+    guard (thisNestSloppyCandidate body)
+    return kind
+  | ["thisNestStrict"] => do
+    guard (headerOK header)
+    guard (thisNestStrictCandidate body)
     return kind
   | _ => none
 
