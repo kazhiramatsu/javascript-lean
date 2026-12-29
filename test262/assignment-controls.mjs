@@ -668,6 +668,9 @@ export function compareAssignments(harness) {
     ["DateCoercion",3,4,"false"],
     ["DateArgumentThrow",2,2,"false"],
     ["DateArgumentLog",2,3,"false"],
+    ["DateArgumentObject",2,2,"false"],
+    ["DateArgumentBypass",1,1,"false"],
+    ["DateCallType",2,2,"false"],
     ["DescriptorDiagnostic",2,2,"properties"],
   ]) {
     for (const [suffix, total, valid, include = helper] of [

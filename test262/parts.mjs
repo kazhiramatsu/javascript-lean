@@ -399,6 +399,13 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "dateArgumentThrow" ||
         profile === "dateArgumentLog" ||
         profile === "evalBuiltin" || profile === "evalBuiltinProperty" || profile === "evalBuiltinPrivate" ||
+        profile === "temporalResolution" ||
+        profile === "proxyQuery" ||
+        profile === "proxyQueryArray" ||
+        profile === "errorRender" ||
+        profile === "dateArgumentObject" ||
+        profile === "dateArgumentBypass" ||
+        profile === "dateCallType" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;

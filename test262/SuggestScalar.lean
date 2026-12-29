@@ -18,6 +18,7 @@ import Test262GlobalVisibility
 import Test262GlobalPrimitive
 import Test262GlobalIdentity
 import Test262EvalBuiltin
+import Test262ErrorRender
 import Test262MathSqrt
 import Lean.Data.Json
 
@@ -183,6 +184,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := EvalBuiltin.lex body | none
     let p ← EvalBuiltin.parse ts
     guard (EvalBuiltin.approved .direct p)
+    return kind
+  | ["errorRender"] => do
+    guard (headerOK header)
+    let .ok ts := ErrorRender.lex body | none
+    let p ← ErrorRender.parse ts
+    guard (ErrorRender.approved p)
     return kind
   | ["mathSqrt"] => do
     guard (headerOK header)

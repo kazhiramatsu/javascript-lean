@@ -50,6 +50,7 @@ import { durationInfinitySite } from "./temporal-duration-infinity.mjs";
 import { durationLimitSite, wideDuration, wideFailure, validateWideDuration } from "./temporal-duration-limit.mjs";
 import { durationStringSite } from "./temporal-duration-string.mjs";
 import { unitOrderSite } from "./temporal-unit-order.mjs";
+import { resolutionSite } from "./temporal-resolution.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -5048,8 +5049,30 @@ const modules = [
   "Test262DateArgumentLogRun", "Test262DateArgumentLogRead", "Test262DateArgumentLog",
   "Test262EvalBuiltinRealm", "Test262EvalBuiltinFault", "Test262EvalBuiltinChecks",
   "Test262EvalBuiltinRun", "Test262EvalBuiltinRead", "Test262EvalBuiltin",
+  "ObjectTemporalResolutionSlots", "ObjectTemporalResolutionBreakdown",
+  "ObjectTemporalResolutionUnit", "Test262TemporalResolutionCall",
+  "Test262TemporalResolutionProgram", "Test262TemporalResolution",
+  "ObjectProxyQueries", "Test262ProxyQueryRealm", "Test262ProxyQueryRun", "Test262ProxyQueryCheck",
+  "Test262ProxyQueryRead", "Test262ProxyQuerySections", "Test262ProxyQueryScript",
+  "Test262ProxyQuery",
+  "Test262ErrorRenderRealm", "Test262ErrorRenderInstance", "Test262ErrorRenderGeneric",
+  "Test262ErrorRenderTag", "Test262ErrorRenderRun", "Test262ErrorRenderRead", "Test262ErrorRender",
+  "Test262ErrorRenderFamily",
+  "Test262DateArgumentObjectRun", "Test262DateArgumentObjectRead", "Test262DateArgumentObject",
+  "ObjectDateCallNow", "Test262DateArgumentSlots", "Test262DateArgumentBypassRun",
+  "Test262DateArgumentBypassRead", "Test262DateArgumentBypass",
+  "Test262DateCallTypeRun", "Test262DateCallTypeRead", "Test262DateCallType",
 ];
 const checks = [
+  "Test262DateCallTypeAudit", "Test262DateCallTypeBoundary", "Test262DateCallTypeOrdinary",
+  "Test262DateCallTypeWrong",
+  "Test262DateArgumentBypassAudit", "Test262DateArgumentBypassBoundary",
+  "Test262DateArgumentBypassOrdinary", "Test262DateArgumentBypassWrong",
+  "Test262DateArgumentObjectAudit", "Test262DateArgumentObjectBoundary",
+  "Test262DateArgumentObjectOrdinary", "Test262DateArgumentObjectWrong",
+  "Test262ErrorRenderTests",
+  "Test262ProxyQueryTests",
+  "Test262TemporalResolutionTests",
   "Test262EvalBuiltinTests",
   "Test262DateArgumentLogAudit", "Test262DateArgumentLogBoundary", "Test262DateArgumentLogOrdinary",
   "Test262DateArgumentLogWrong",
@@ -7523,6 +7546,7 @@ const profiles = {
   evalBuiltin: { phase: "positive", template: "EvalBuiltin" },
   evalBuiltinProperty: { phase: "positive", template: "EvalBuiltinProperty", includes: ["propertyHelper.js"] },
   evalBuiltinPrivate: { phase: "positive", template: "EvalBuiltinPrivate" },
+  errorRender: { phase: "positive", template: "ErrorRender" },
   mathSqrt: { phase: "positive", template: "MathSqrt" },
   scalarConstructor: { phase: "positive", template: "ScalarConstructor" },
   scalarConstructorProbe: { phase: "positive", template: "ScalarConstructorProbe", includes: ["propertyHelper.js"] },
@@ -8114,6 +8138,7 @@ const profiles = {
   temporalDurationStringHelper: { phase: "positive", template: "TemporalDurationStringHelper", includes: ["temporalHelpers.js"] },
   temporalDurationString: { phase: "positive", template: "TemporalDurationString" },
   temporalUnitOrder: { phase: "positive", template: "TemporalUnitOrder" },
+  temporalResolution: { phase: "positive", template: "TemporalResolution", includes: ["temporalHelpers.js"] },
   temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
   temporalPrecisionCompare: { phase: "positive", template: "TemporalPrecisionCompare", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
@@ -8876,6 +8901,11 @@ const profiles = {
   proxyDelegateArray: { phase: "positive", template: "ProxyDelegateArray", includes: ["compareArray.js"] },
   dateArgumentThrow: { phase: "positive", template: "DateArgumentThrow" },
   dateArgumentLog: { phase: "positive", template: "DateArgumentLog" },
+  proxyQuery: { phase: "positive", template: "ProxyQuery" },
+  proxyQueryArray: { phase: "positive", template: "ProxyQueryArray", includes: ["compareArray.js"] },
+  dateArgumentObject: { phase: "positive", template: "DateArgumentObject" },
+  dateArgumentBypass: { phase: "positive", template: "DateArgumentBypass" },
+  dateCallType: { phase: "positive", template: "DateCallType" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -9772,6 +9802,20 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/Date/S15.9.2.1_A1.js","dateCallType"],
+  ["test/built-ins/Date/value-to-primitive-get-meth-err.js","dateArgumentBypass"],
+  ["test/built-ins/Date/value-symbol-to-prim-return-obj.js","dateArgumentObject"],
+  ["test/built-ins/Date/value-to-primitive-result-faulty.js","dateArgumentObject"],
+  ["test/built-ins/Proxy/get/trap-is-undefined-target-is-proxy.js","proxyQueryArray"],
+  ["test/built-ins/Proxy/get/trap-is-missing-target-is-proxy.js","proxyQuery"],
+  ["test/built-ins/Proxy/get/trap-is-null-target-is-proxy.js","proxyQuery"],
+  ["test/built-ins/Proxy/get/trap-is-undefined-no-property.js","proxyQuery"],
+  ["test/built-ins/Proxy/get/trap-is-undefined-receiver.js","proxyQuery"],
+  ["test/built-ins/Proxy/get/trap-is-undefined.js","proxyQuery"],
+  ["test/built-ins/Proxy/has/trap-is-missing-target-is-proxy.js","proxyQuery"],
+  ["test/built-ins/Proxy/has/trap-is-null-target-is-proxy.js","proxyQuery"],
+  ["test/built-ins/Proxy/has/trap-is-undefined-target-is-proxy.js","proxyQuery"],
+  ["test/built-ins/Proxy/has/trap-is-undefined.js","proxyQuery"],
   ["test/built-ins/Date/value-symbol-to-prim-invocation.js","dateArgumentLog"],
   ["test/built-ins/Date/value-to-primitive-call.js","dateArgumentLog"],
   ["test/built-ins/Date/value-get-symbol-to-prim-err.js","dateArgumentThrow"],
@@ -10136,13 +10180,21 @@ export function route(row, profile) {
     assert.equal(integrityTargets.get(row.path),profile,row.path);
     if (profile === "proxyForward") assert.deepEqual(row.features,
       row.path.includes("/construct/trap-") ? ["Proxy","Reflect","Reflect.construct"] : ["Proxy"],row.path);
-    if (["dateCoercion","dateArgumentLog","dateArgumentThrow"].includes(profile))
+    if (["dateCoercion","dateArgumentLog","dateArgumentThrow","dateArgumentObject","dateArgumentBypass"].includes(profile))
       assert.deepEqual(row.features,["Symbol.toPrimitive"],row.path);
     if (profile === "proxyDelegate") assert.deepEqual(row.features,
       row.path.includes("/construct/") ? ["class","Proxy","Reflect","Reflect.construct"] :
         row.path.includes("/trap-is-missing-") ? ["Proxy","Reflect"] : ["Proxy"],row.path);
     if (profile === "proxyDelegateArray") assert.deepEqual(row.features,
       row.path.includes("/construct/") ? ["class","Proxy","Reflect","Reflect.construct"] : ["generators","Proxy","Reflect"],row.path);
+    if (profile === "proxyQuery") assert.deepEqual(row.features,
+      row.path.endsWith("/get/trap-is-missing-target-is-proxy.js") ? ["Proxy","Symbol.match"] :
+      row.path.endsWith("/get/trap-is-null-target-is-proxy.js") ? ["Proxy","Symbol"] :
+      row.path.endsWith("/has/trap-is-missing-target-is-proxy.js") ? ["Proxy","Symbol.replace","Reflect"] :
+      row.path.endsWith("/has/trap-is-null-target-is-proxy.js") ? ["Proxy","Symbol","Reflect","Array.prototype.includes"] :
+      row.path.endsWith("/has/trap-is-undefined-target-is-proxy.js") ? ["Proxy","Reflect"] : ["Proxy"],row.path);
+    if (profile === "proxyQueryArray") assert.deepEqual(row.features,
+      ["Proxy"],row.path);
     if (profile === "dateJSONBox") assert.deepEqual(row.features,
       row.path.endsWith("/to-object.js") ? ["Symbol"] : [],row.path);
     if (profile === "dateJSONTrack") assert.deepEqual(row.features,
@@ -12391,6 +12443,7 @@ export function selectorFor(kind) {
   if (kind === "numberSpelling") return "test262/SuggestScalar.lean";
   if (kind === "numberHooks") return "test262/SuggestScalar.lean";
   if (kind === "numberBoxed") return "test262/SuggestScalar.lean";
+  if (kind === "temporalResolution") return "test262/SuggestPrecision.lean";
   if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPrecisionCompare" || kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
@@ -12409,6 +12462,7 @@ export function selectorFor(kind) {
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["evalBuiltin","evalBuiltinProperty","evalBuiltinPrivate"].includes(kind)) return "test262/SuggestScalar.lean";
+  if (["errorRender"].includes(kind)) return "test262/SuggestScalar.lean";
   if (kind === "mathSqrt") return "test262/SuggestScalar.lean";
   if (kind.startsWith("scalarConstructor")) return "test262/SuggestScalar.lean";
   if (kind === "yieldRelation") return "test262/SuggestYieldSteps.lean";
@@ -14567,6 +14621,12 @@ export function suggestionInputs(inventory) {
     }
     if (unitOrderSite(row.path)) {
       const {profile} = unitOrderSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (resolutionSite(row.path)) {
+      const {profile} = resolutionSite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;

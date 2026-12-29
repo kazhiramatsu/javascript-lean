@@ -78,6 +78,10 @@ import Test262DateCoercion
 import Test262ProxyDelegate
 import Test262DateArgumentThrow
 import Test262DateArgumentLog
+import Test262ProxyQuery
+import Test262DateArgumentObject
+import Test262DateArgumentBypass
+import Test262DateCallType
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -577,6 +581,36 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := DateArgumentLog.lexAll body | none
     let p ← DateArgumentLog.parse ts
     guard (DateArgumentLog.check p)
+    return kind
+  | ["proxyQuery"] => do
+    guard (headerOK header)
+    let .ok ts := ProxyQuery.lexAll body | none
+    let xs ← ProxyQuery.parse ts
+    guard (ProxyQuery.verify false xs)
+    return kind
+  | ["proxyQueryArray"] => do
+    guard (headerOK header)
+    let .ok ts := ProxyQuery.lexAll body | none
+    let xs ← ProxyQuery.parse ts
+    guard (ProxyQuery.verify true xs)
+    return kind
+  | ["dateArgumentObject"] => do
+    guard (headerOK header)
+    let .ok ts := DateArgumentObject.lexAll body | none
+    let p ← DateArgumentObject.parse ts
+    guard (DateArgumentObject.check p)
+    return kind
+  | ["dateArgumentBypass"] => do
+    guard (headerOK header)
+    let .ok ts := DateArgumentBypass.lexAll body | none
+    let p ← DateArgumentBypass.parse ts
+    guard (DateArgumentBypass.check p)
+    return kind
+  | ["dateCallType"] => do
+    guard (headerOK header)
+    let .ok ts := DateCallType.lexAll body | none
+    let p ← DateCallType.parse ts
+    guard (DateCallType.check p)
     return kind
   | _ => none
 

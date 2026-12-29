@@ -628,6 +628,7 @@ def classesAndIterators:
   and .profiles.iteratorDisposeMetadata.files >= 3 and .profiles.iteratorDisposeMetadata.variants == 2 * .profiles.iteratorDisposeMetadata.files
   and .profiles.regExpSplitEarly.files >= 4 and .profiles.regExpSplitEarly.variants == 2 * .profiles.regExpSplitEarly.files
   and .profiles.temporalUnitOrder.files >= 12 and .profiles.temporalUnitOrder.variants == 2 * .profiles.temporalUnitOrder.files
+  and .profiles.temporalResolution.files >= 24 and .profiles.temporalResolution.variants == 2 * .profiles.temporalResolution.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
   and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
   and .profiles.temporalPrecisionHelper.files >= 111 and .profiles.temporalPrecisionHelper.variants == 2 * .profiles.temporalPrecisionHelper.files
@@ -1267,6 +1268,11 @@ def callbacksAndDescriptors:
   and .profiles.proxyDelegateArray.files >= 2 and .profiles.proxyDelegateArray.variants == 2 * .profiles.proxyDelegateArray.files
   and .profiles.dateArgumentThrow.files >= 3 and .profiles.dateArgumentThrow.variants == 2 * .profiles.dateArgumentThrow.files
   and .profiles.dateArgumentLog.files >= 2 and .profiles.dateArgumentLog.variants == 2 * .profiles.dateArgumentLog.files
+  and .profiles.proxyQuery.files >= 9 and .profiles.proxyQuery.variants == 2 * .profiles.proxyQuery.files
+  and .profiles.proxyQueryArray.files >= 1 and .profiles.proxyQueryArray.variants == 2 * .profiles.proxyQueryArray.files
+  and .profiles.dateArgumentObject.files >= 2 and .profiles.dateArgumentObject.variants == 2 * .profiles.dateArgumentObject.files
+  and .profiles.dateArgumentBypass.files >= 1 and .profiles.dateArgumentBypass.variants == 2 * .profiles.dateArgumentBypass.files
+  and .profiles.dateCallType.files >= 1 and .profiles.dateCallType.variants == 2 * .profiles.dateCallType.files
   and .profiles.descriptorFlow.files >= 18 and .profiles.descriptorFlow.variants == 2 * .profiles.descriptorFlow.files
   and .profiles.descriptorFlowHelper.files >= 14 and .profiles.descriptorFlowHelper.variants == 2 * .profiles.descriptorFlowHelper.files
   and .profiles.statementPair.files >= 32 and .profiles.statementPair.variants == 2 * .profiles.statementPair.files
@@ -1893,6 +1899,7 @@ def typedArraysAndOperators:
   and .profiles.evalBuiltin.files >= 5 and .profiles.evalBuiltin.variants == 2 * .profiles.evalBuiltin.files
   and .profiles.evalBuiltinProperty.files >= 1 and .profiles.evalBuiltinProperty.variants == 2 * .profiles.evalBuiltinProperty.files
   and .profiles.evalBuiltinPrivate.files >= 1 and .profiles.evalBuiltinPrivate.variants == 2 * .profiles.evalBuiltinPrivate.files
+  and .profiles.errorRender.files >= 11 and .profiles.errorRender.variants == 2 * .profiles.errorRender.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -2626,7 +2633,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 12667 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 12687 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1
