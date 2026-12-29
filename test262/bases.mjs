@@ -221,6 +221,7 @@ const groups = {
   ReplayAggregateTarget: ["AggregateTarget","AggregateTargetEval"],
   ReplayUsingOrder: ["UsingOrder","UsingOrderAsync"],
   ReplayUsingAccess: ["UsingAccess","UsingAccessAsync","UsingAccessOrder"],
+  ReplayAggregateIter: ["AggregateIter","AggregateIterArray","AggregateIterOrder"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],

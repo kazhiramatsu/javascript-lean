@@ -51234,5 +51234,14 @@
     "test/language/statements/await-using/gets-initializer-Symbol.dispose-after-Symbol.asyncDispose-is-null.js",
     "test/language/statements/await-using/gets-initializer-Symbol.dispose-after-Symbol.asyncDispose-is-undefined.js",
     "test/language/statements/await-using/gets-initializer-does-not-read-Symbol.dispose-if-Symbol.asyncDispose-exists.js"
+  ],
+  "aggregateIter": [
+    "test/built-ins/AggregateError/errors-iterabletolist-failures.js"
+  ],
+  "aggregateIterArray": [
+    "test/built-ins/AggregateError/errors-iterabletolist.js"
+  ],
+  "aggregateIterOrder": [
+    "test/built-ins/AggregateError/order-of-args-evaluation.js"
   ]
 }

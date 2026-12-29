@@ -1947,6 +1947,9 @@ def typedArraysAndOperators:
   and .profiles.aggregateFieldsProperty.files >= 4 and .profiles.aggregateFieldsProperty.variants == 2 * .profiles.aggregateFieldsProperty.files
   and .profiles.aggregateTarget.files >= 3 and .profiles.aggregateTarget.variants == 2 * .profiles.aggregateTarget.files
   and .profiles.aggregateTargetEval.files >= 1 and .profiles.aggregateTargetEval.variants == 2 * .profiles.aggregateTargetEval.files
+  and .profiles.aggregateIter.files >= 1 and .profiles.aggregateIter.variants == 2 * .profiles.aggregateIter.files
+  and .profiles.aggregateIterArray.files >= 1 and .profiles.aggregateIterArray.variants == 2 * .profiles.aggregateIterArray.files
+  and .profiles.aggregateIterOrder.files >= 1 and .profiles.aggregateIterOrder.variants == 2 * .profiles.aggregateIterOrder.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
