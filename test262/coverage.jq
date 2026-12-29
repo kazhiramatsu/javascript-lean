@@ -1441,6 +1441,7 @@ def typedArraysAndOperators:
   and .profiles.bufferSlice.files >= 33 and .profiles.bufferSlice.variants == 2 * .profiles.bufferSlice.files
   and .profiles.bufferView.files >= 8 and .profiles.bufferView.variants == 2 * .profiles.bufferView.files
   and .profiles.bufferViewTyped.files >= 5 and .profiles.bufferViewTyped.variants == 2 * .profiles.bufferViewTyped.files
+  and .profiles.bufferBuild.files >= 30 and .profiles.bufferBuild.variants == 2 * .profiles.bufferBuild.files
   and .profiles.atomicWaitGate.files >= 35 and .profiles.atomicWaitGate.variants == 2 * .profiles.atomicWaitGate.files
   and .profiles.iteratorCrossBrand.files >= 2 and .profiles.iteratorCrossBrand.variants == 2 * .profiles.iteratorCrossBrand.files
   and .profiles.iteratorMethodView.files >= 1 and .profiles.iteratorMethodView.variants == 2 * .profiles.iteratorMethodView.files

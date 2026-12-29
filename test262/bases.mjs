@@ -485,6 +485,7 @@ const groups = {
   ReplayBufferSpecies: ["BufferSpecies"],
   ReplayBufferSlice: ["BufferSlice"],
   ReplayBufferView: ["BufferView","BufferViewTyped"],
+  ReplayBufferBuild: ["BufferBuild"],
   ReplayAtomicWaitReceiver: [
     "AtomicWaitReceiver", "AtomicWaitReceiverDetach",
   ],
