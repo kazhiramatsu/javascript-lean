@@ -4263,6 +4263,9 @@ const modules = [
   "Test262TypedRABCopyEditions", "Test262TypedRABCopy",
   "Test262JSONCoercionSetup", "Test262JSONCoercionRun", "Test262JSONCoercionRead",
   "Test262JSONCoercion",
+  "Test262TemporalRowsSyntax", "Test262TemporalRowsRead", "Test262TemporalRowsEval",
+  "Test262TemporalRowsScope", "Test262TemporalRowsBody", "Test262TemporalRowsTable",
+  "Test262TemporalRowsVisit", "Test262TemporalRowsExecution", "Test262TemporalRows",
 ];
 const checks = [
   "Test262JSONCoercionAudit", "Test262JSONCoercionBoundary", "Test262JSONCoercionOrdinary",
@@ -5183,7 +5186,7 @@ const checks = [
   "Test262IteratorLocateTests",
   "Test262TemporalMonthTests", "Test262TemporalMergeTests", "Test262TemporalDayTests", "Test262TemporalEndTests",
   "Test262TemporalChainTests",
-  "Test262TemporalMoveTests", "Test262TemporalOrdinalTests",
+  "Test262TemporalMoveTests", "Test262TemporalRowsTests", "Test262TemporalOrdinalTests",
   "Test262TemporalBoundaryTests",
   "Test262TemporalSeriesTests",
   "Test262WithEvalTests",
@@ -6824,6 +6827,7 @@ const profiles = {
   temporalEnd: { phase: "positive", template: "TemporalEnd" },
   temporalSeries: { phase: "positive", template: "TemporalSeries", includes: ["temporalHelpers.js"] },
   temporalOrdinal: { phase: "positive", template: "TemporalOrdinal" },
+  temporalRows: { phase: "positive", template: "TemporalRows", includes: ["temporalHelpers.js"] },
   temporalMoveDate: { phase: "positive", template: "TemporalMove", includes: ["temporalHelpers.js"] },
   temporalMoveTime: { phase: "positive", template: "TemporalMove", includes: ["temporalHelpers.js"] },
   temporalMoveZoned: { phase: "positive", template: "TemporalMove", includes: ["temporalHelpers.js"] },

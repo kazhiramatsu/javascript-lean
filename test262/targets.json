@@ -48024,5 +48024,19 @@
   "jsonCoercion": [
     "test/built-ins/JSON/parse/text-object-abrupt.js",
     "test/built-ins/JSON/parse/text-object.js"
+  ],
+  "temporalRows": [
+    "test/intl402/Temporal/PlainDate/prototype/add/constrain-day-indian.js",
+    "test/intl402/Temporal/PlainDate/prototype/add/constrain-day-islamic-umalqura.js",
+    "test/intl402/Temporal/PlainDate/prototype/subtract/constrain-day-indian.js",
+    "test/intl402/Temporal/PlainDate/prototype/subtract/constrain-day-islamic-umalqura.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/add/constrain-day-indian.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/add/constrain-day-islamic-umalqura.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/subtract/constrain-day-indian.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/subtract/constrain-day-islamic-umalqura.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/add/constrain-day-indian.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/add/constrain-day-islamic-umalqura.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/subtract/constrain-day-indian.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/subtract/constrain-day-islamic-umalqura.js"
   ]
 }
