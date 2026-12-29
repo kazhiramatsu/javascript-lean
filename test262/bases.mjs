@@ -155,6 +155,7 @@ const groups = {
   ReplayTemporalNow: ["TemporalClock", "TemporalRegion", "TemporalOverride", "TemporalZoneWrong", "TemporalZone", "TemporalNow"],
   ReplayTemporalDay: ["TemporalDay"],
   ReplayTemporalEnd: ["TemporalEnd"],
+  ReplayTemporalSeries: ["TemporalSeries"],
   ReplayTemporalMerge: ["TemporalMerge"],
   ReplayTemporalYear: ["TemporalYear","TemporalMonth"],
   ReplayAsyncRelationBrand: ["AsyncRelationBrand"],
@@ -489,6 +490,7 @@ const groups = {
   ReplayAsyncAtomicExpiry: ["AsyncAtomicExpiry"],
   ReplayAsyncAtomicBoundary: ["AsyncAtomicBoundary"],
   ReplayAsyncAtomicRace: ["AsyncAtomicRace"],
+  ReplayAsyncAtomicPair: ["AsyncAtomicPair"],
   ReplayAtomicStoreViews: [
     "AtomicStoreViews",
   ],

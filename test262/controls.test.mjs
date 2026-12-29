@@ -176,7 +176,7 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
       ...row, path: f.path, sha256: f.sha256, includes: ["nativeFunctionMatcher.js"],
       harness: [...row.harness, "nativeFunctionMatcher.js"],
     }];
-    if (f.profile === "asyncAtomicRace") return [f.path, {
+    if (["asyncAtomicRace","asyncAtomicPair"].includes(f.profile)) return [f.path, {
       ...row, path:f.path, sha256:f.sha256, flags:["async"],
       features:["Atomics.waitAsync","SharedArrayBuffer","TypedArray","Atomics",
         ...(f.path.includes("/bigint/") ? ["BigInt"] : []),"arrow-function","async-functions"],
@@ -242,11 +242,11 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.divergences.files, 0);
   assert.equal(summary.moduleOutcomes.positive.diagnostics,1);
   assert.equal(summary.moduleOutcomes.positive.matched,0);
-  assert.deepEqual(summary.findings, { files: 171, variants: 301 });
+  assert.deepEqual(summary.findings, { files: 175, variants: 309 });
   assert.equal(summary.pending["Proposal difference"], 2);
   assert.equal(summary.pending["Implementation-defined rendering"], 28);
   assert.equal(summary.pending["Implementation-defined approximation"], 6);
-  assert.equal(summary.pending["Host assumption"], 4);
+  assert.equal(summary.pending["Host assumption"], 8);
   assert.equal(summary.pending["Enumeration order"], 1);
   assert.equal(summary.pending["Global binding"], 2);
   assert.equal(summary.pending["Declaration completion"], 32);
@@ -256,8 +256,9 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.ok(rows.every(r => r.status === "pending"));
   const notes = differences(summary, rows);
   assert.match(notes, /Separate diagnostics/);
+  assert.equal(notes.match(/Both waiters must register/g).length,4);
   assert.equal(notes.match(/A notification before registration/g).length,2);
-  for (const item of reports.filter(f => f.profile === "asyncAtomicRace")) {
+  for (const item of reports.filter(f => ["asyncAtomicRace","asyncAtomicPair"].includes(f.profile))) {
     const base = files.get(item.path);
     assert.throws(() => route(base,"asyncAtomicAgent"),/diagnostic cannot receive coverage/);
     for (const patch of [{flags:[]},{modes:["strict"]},{features:[]},

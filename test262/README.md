@@ -793,6 +793,14 @@ runs the original script after synchronizing registration, then reproduces
 the missed wake in a separate instrumented run. A final diagnostic notification
 checks that one waiter was left behind. Both scripts stay outside coverage.
 
+Four [two-worker cases](../lean/Test262AsyncAtomicPair.lean) expose the
+same race when the parent sees two increments. The notification can reach
+zero, one or both workers. Success requires both registrations and eventual
+service of the jobs. The [observer](async-atomic-pair.mjs) checks both
+registration orders and delays the second worker in another run, where
+only one waiter wakes. The cleanup notification is outside the original
+assertion. These files also remain diagnostic.
+
 The [two switch declarations](../lean/Test262BlockSwitchResult.lean) have no source assertion about their completion values. [Annex B.3.2.2](https://tc39.es/ecma262/2025/multipage/additional-ecmascript-features-for-web-browsers.html#sec-web-compat-globaldeclarationinstantiation) ends its assignment with the specification marker `unused`. [CaseBlockEvaluation](https://tc39.es/ecma262/2025/multipage/ecmascript-language-statements-and-declarations.html#sec-runtime-semantics-caseblockevaluation) distinguishes a language value from `empty`. The diagnostic models the literal marker and separately proves the result if a host projects it to `empty`. [Node observations](block-switch-result.mjs) compare the sloppy completion with the identity of the new global function. Strict mode checks `undefined` and the absence of that global. These additional observations are outside the conformance totals.
 
 [An async body](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/async-function/evaluation-body.js) sets the expected flag before attempting to create a Promise without an executor. The flag assertion passes. The failed construction leaves an unhandled TypeError rejection. The [separate theorem](../lean/Test262AsyncActivation.lean) accounts for both observations and the file remains pending.
