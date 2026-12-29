@@ -3707,8 +3707,15 @@ const modules = [
   "Test262TypedTransformSyntax", "Test262TypedTransformGet", "Test262TypedTransformLoop",
   "Test262TypedTransformSpecies", "Test262TypedTransformRun", "Test262TypedTransformRead",
   "Test262TypedTransform",
+  "Test262TypedFilterOrderLoop", "Test262TypedFilterOrderGetter", "Test262TypedFilterOrder",
+  "ObjectIteratorProxyGuard", "Test262IteratorTrapRealm", "Test262IteratorTrapHandler",
+  "Test262IteratorTrapLog", "Test262IteratorTrapRun", "Test262IteratorTrapLex",
+  "Test262IteratorTrapRead", "Test262IteratorTrap",
 ];
 const checks = [
+  "Test262IteratorTrapAudit", "Test262IteratorTrapOrdinary", "Test262IteratorTrapWrong",
+  "Test262IteratorTrapBoundary",
+  "Test262TypedFilterOrderTests",
   "Test262TypedTransformTests",
   "Test262IteratorLimitsAudit", "Test262IteratorLimitsOrdinary", "Test262IteratorLimitsWrong",
   "Test262IteratorLimitsBoundary",
@@ -6994,6 +7001,8 @@ const profiles = {
   iteratorLimits: { phase: "positive", template: "IteratorLimits" },
   typedTransform: { phase: "positive", template: "TypedTransform", includes: ["testTypedArray.js"] },
   typedTransformCompare: { phase: "positive", template: "TypedTransformCompare", includes: ["testTypedArray.js","compareArray.js"] },
+  typedFilterOrder: { phase: "positive", template: "TypedFilterOrder", includes: ["testTypedArray.js"] },
+  iteratorTrap: { phase: "positive", template: "IteratorTrap", includes: ["compareArray.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -7188,6 +7197,7 @@ const typedAnswerProfiles = new Set([
   "typedAnswer",
 ]);
 const typedTransformProfiles = new Set([
+  "typedFilterOrder",
   "typedTransform", "typedTransformCompare",
 ]);
 const typedInputProfiles = new Set([
@@ -7586,7 +7596,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,sloppy ? ["noStrict"] : [],row.path);
     assert.deepEqual(row.modes,sloppy ? ["sloppy"] : ["sloppy","strict"],row.path);
   }
-  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper","descriptorFactory","descriptorFactoryHelper","descriptorBag","descriptorMirror","descriptorReceiver","descriptorReceiverHelper","prototypeObservation","prototypeObservationHelper","prototypeChain","prototypeChainHelper","descriptorRecoveryHelper","descriptorHidden","entryFailure","entryArray","entryArrayHelper","entryArrayCompare","entrySequence","entrySequenceCompare","prototypeChange","prototypeAccessor","prototypeBoundary","prototypeBoundaryLegacy","prototypeAttributes","boundNewTarget","boundMetadata","boundMetadataHelper","reflectAbrupt","reflectData","reflectDataHelper","reflectDataCompare","reflectSetter","reflectExtensible","reflectConstruct","objectIdentity","descriptorSnapshotHelper","descriptorCallbacks","boundIntrinsic","boundDispatch","prototypeGlobals","prototypeGuards","prototypeGuardsHelper","throwerIntrinsic","throwerIntrinsicHelper","throwerRealm","globalConstructor","globalDynamicConstructor","accessorSurface","numberSurface","numberSurfaceHelper","numberRange","numberRangeHelper","wrapperInheritance","wrapperBindings","wrapperTag","preventAbrupt","proxyKeyOrder","integrityPatch","dynamicMetadata","dynamicMetadataHelper","dynamicLookup","dynamicConstruction","enumerationIntrinsic","enumerationIntrinsicDynamic","iteratorSurface","iteratorInputs","iteratorClosure","iteratorProxyValue","iteratorEager","iteratorAdapt","iteratorLive","iteratorPass","iteratorConsumer","iteratorLazy","iteratorRelease","iteratorBinding","iteratorLimits","descriptorLine"].includes(profile)) {
+  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper","descriptorFactory","descriptorFactoryHelper","descriptorBag","descriptorMirror","descriptorReceiver","descriptorReceiverHelper","prototypeObservation","prototypeObservationHelper","prototypeChain","prototypeChainHelper","descriptorRecoveryHelper","descriptorHidden","entryFailure","entryArray","entryArrayHelper","entryArrayCompare","entrySequence","entrySequenceCompare","prototypeChange","prototypeAccessor","prototypeBoundary","prototypeBoundaryLegacy","prototypeAttributes","boundNewTarget","boundMetadata","boundMetadataHelper","reflectAbrupt","reflectData","reflectDataHelper","reflectDataCompare","reflectSetter","reflectExtensible","reflectConstruct","objectIdentity","descriptorSnapshotHelper","descriptorCallbacks","boundIntrinsic","boundDispatch","prototypeGlobals","prototypeGuards","prototypeGuardsHelper","throwerIntrinsic","throwerIntrinsicHelper","throwerRealm","globalConstructor","globalDynamicConstructor","accessorSurface","numberSurface","numberSurfaceHelper","numberRange","numberRangeHelper","wrapperInheritance","wrapperBindings","wrapperTag","preventAbrupt","proxyKeyOrder","integrityPatch","dynamicMetadata","dynamicMetadataHelper","dynamicLookup","dynamicConstruction","enumerationIntrinsic","enumerationIntrinsicDynamic","iteratorSurface","iteratorInputs","iteratorClosure","iteratorProxyValue","iteratorEager","iteratorAdapt","iteratorLive","iteratorPass","iteratorConsumer","iteratorLazy","iteratorRelease","iteratorBinding","iteratorLimits","iteratorTrap","descriptorLine"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.deepEqual(row.modes, ["sloppy","strict"], row.path);
   }
@@ -8905,6 +8915,7 @@ export function selectorFor(kind) {
   if (kind === "iteratorRelease") return "test262/SuggestIteratorRelease.lean";
   if (kind === "iteratorBinding") return "test262/SuggestIteratorBinding.lean";
   if (kind === "iteratorLimits") return "test262/SuggestIteratorLimits.lean";
+  if (kind === "iteratorTrap") return "test262/SuggestIteratorTrap.lean";
   if (kind === "boundInvocation") return "test262/SuggestBoundInvocation.lean";
   if (kind === "boundSurface") return "test262/SuggestBoundSurface.lean";
   if (["prototypeChange","prototypeAccessor","prototypeAttributes"].includes(kind)) return "test262/SuggestPrototype.lean";
@@ -8998,6 +9009,7 @@ export function selectorFor(kind) {
   if (["typedAnswerAny"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedAnswerBool"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedTransform","typedTransformCompare"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedFilterOrder"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
@@ -9418,6 +9430,11 @@ export function suggestionInputs(inventory) {
     if (/^test\/staging\/sm\/Iterator\/prototype\/take-drop-throw-eagerly-on-(?:negative|non-integer)\.js$/.test(row.path) && row.phase === "positive" &&
         !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
       candidates.push(JSON.stringify([row.path,"iteratorLimits",...split(inventory.read(row))]));
+      continue;
+    }
+    if (/^test\/staging\/sm\/Iterator\/prototype\/(every|find|forEach|reduce|some)\/check-fn-after-getting-iterator\.js$/.test(row.path) && row.phase === "positive" &&
+        row.includes.join(",") === "compareArray.js" && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
+      candidates.push(JSON.stringify([row.path,"iteratorTrap",...split(inventory.read(row))]));
       continue;
     }
     if (/^test\/built-ins\/Function\/prototype\/bind\/15\.3\.4\.5-2-[345689]\.js$/.test(row.path) && row.phase === "positive" &&

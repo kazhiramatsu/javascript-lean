@@ -21,6 +21,8 @@ const plans = {
     "result-empty-callbackfn-returns-false":"none",
     "result-full-callbackfn-returns-true":"all",
     "values-are-set":"threshold",
+    "callbackfn-called-before-ctor":"beforeCtor",
+    "callbackfn-called-before-species":"beforeSpecies",
   },
 };
 const directory = /^test\/built-ins\/TypedArray\/prototype\/(map|filter)\/(BigInt\/)?([a-z-]+)\.js$/;
@@ -31,6 +33,10 @@ function script(path) {
   const [,method,family,name] = parts;
   if (!Object.hasOwn(plans[method],name)) return;
   const type = plans[method][name], big = !!family;
+  if (type === "beforeCtor" || type === "beforeSpecies") {
+    const features = [...(big ? ["BigInt"] : []),"Symbol.species","TypedArray"];
+    return {method,big,type,features,order:true,profile:"typedFilterOrder"};
+  }
   const compare = type === "all" || type === "threshold";
   const symbol = type === "all" || type === "extra";
   const features = [...(big ? ["BigInt"] : []),...(symbol ? ["Symbol"] : []),"TypedArray"];
@@ -60,7 +66,9 @@ export function typedTransformPlan(row,source,harness,profile) {
 
 const obj = Symbol(), sym = Symbol(), array = Symbol();
 
-function arrange({big,type}) {
+function arrange({big,type,order}) {
+  if (order) return {source:42,before:Array(42).fill(big ? 0n : 0),rows:null,
+    steps:[{reply:()=>undefined,output:[]}]};
   const n = i => big ? BigInt(i) : i;
   const shape = {
     multiply:[1,2,4],extra:[7,8],empty:0,copy:3,separate:[40,41,42],
@@ -82,7 +90,7 @@ function arrange({big,type}) {
   return {source,before,rows,steps,zero:n(0)};
 }
 
-function observe(ctx,path,{method,big,type},{source,before,rows,steps,zero}) {
+function observe(ctx,path,{method,big,type,order},{source,before,rows,steps,zero}) {
   const roster = factoryRoster(ctx,big);
   const proto = ctx.TypedArray.prototype;
   const helper = big ? "testWithBigIntTypedArrayConstructors" : "testWithTypedArrayConstructors";
@@ -135,6 +143,48 @@ function observe(ctx,path,{method,big,type},{source,before,rows,steps,zero}) {
     });
   }
 
+  // The getter is part of these source programs. Preserve its receiver,
+  // attributes, arguments and return value, recording its exact entry time.
+  if (order) {
+    const symbol = type === "beforeSpecies";
+    const expected = symbol ? ctx.Symbol.species : "constructor";
+    ctx.Object.defineProperty = new Proxy(ctx.Object.defineProperty,{
+      apply(fn,self,args) {
+        if (!active || args[1] !== expected) return Reflect.apply(fn,self,args);
+        const [holder,,desc] = args;
+        assert.ok(active.created && !active.holder,path);
+        active.holder = holder;
+        if (symbol) captured(holder,obj);
+        else {
+          assert.equal(Object.getPrototypeOf(holder),active.ctor.prototype,path);
+          const old = Object.getOwnPropertyDescriptor(holder,"constructor");
+          assert.ok(old.writable && old.enumerable && old.configurable,path);
+          captured(old.value,obj);
+        }
+        assert.deepEqual(Reflect.ownKeys(desc),["get"],path);
+        desc.get = new Proxy(desc.get,{
+          apply(getter,that,input) {
+            assert.equal(that,holder,path);
+            assert.equal(input.length,0,path);
+            const state = active.watched;
+            assert.equal(state.phase++,0,path);
+            assert.equal(state.count,before.length,path);
+            const out = Reflect.apply(getter,that,input);
+            assert.equal(out,undefined,path);
+            return out;
+          }
+        });
+        const out = Reflect.apply(fn,self,args);
+        assert.equal(out,holder,path);
+        const actual = Object.getOwnPropertyDescriptor(out,expected);
+        assert.equal(actual.get,desc.get,path);
+        assert.equal(actual.set,undefined,path);
+        assert.deepEqual([actual.enumerable,actual.configurable],[!symbol,!symbol],path);
+        return out;
+      }
+    });
+  }
+
   // Only the independent observation realm installs these relays. Forward
   // the native species getter with the actual constructor as receiver.
   function relay(self,C,state,step) {
@@ -160,7 +210,9 @@ function observe(ctx,path,{method,big,type},{source,before,rows,steps,zero}) {
           assert.equal(state.phase++,2,path);
           assert.equal(target,C,path);
           assert.notEqual(newTarget,target,path);
-          assert.deepEqual(args,[step.output.length],path);
+          // Construct traps can receive argument arrays from the tested realm.
+          assert.equal(args.length,1,path);
+          assert.equal(args[0],step.output.length,path);
           const result = Reflect.construct(target,args,target);
           fresh(result);
           fresh(result.buffer);
@@ -194,7 +246,12 @@ function observe(ctx,path,{method,big,type},{source,before,rows,steps,zero}) {
         assert.equal(self[syms[0]],1,path);
       }
       const state = {count:0,phase:0};
-      const restore = relay(self,C,state,step);
+      if (order) {
+        const holder = type === "beforeSpecies" ? Object.getOwnPropertyDescriptor(self,"constructor").value : self;
+        assert.equal(holder,active.holder,path);
+        active.watched = state;
+      }
+      const restore = order ? () => {active.watched = null;} : relay(self,C,state,step);
       args[0] = new Proxy(args[0],{
         apply(cb,that,input) {
           const i = state.count++;
@@ -215,8 +272,11 @@ function observe(ctx,path,{method,big,type},{source,before,rows,steps,zero}) {
       });
       let result;
       try {result = Reflect.apply(fn,self,args);} finally {restore();}
-      assert.deepEqual([state.count,state.phase],[before.length,3],path);
-      assert.equal(result,state.result,path);
+      assert.deepEqual([state.count,state.phase],[before.length,order ? 1 : 3],path);
+      if (order) {
+        fresh(result);
+        fresh(result.buffer);
+      } else assert.equal(result,state.result,path);
       assert.equal(result.constructor,C,path);
       assert.ok(result instanceof C && result.buffer !== self.buffer,path);
       assert.deepEqual(Array.from(result),step.output,path);
