@@ -54,6 +54,8 @@ import { inputBigProfile, inputBigMetadata, inputBigPlan } from "./typed-input-b
 import { typedLocaleProfile, typedLocaleMetadata, typedLocalePlan } from "./typed-locale.mjs";
 import { typedIterProfile, typedIterMetadata, typedIterPlan } from "./typed-iter-core.mjs";
 import { typedGetterProfile, typedGetterMetadata, typedGetterPlan } from "./typed-getter.mjs";
+import { typedOwnKeysProfile, typedOwnKeysMetadata, typedOwnKeysPlan } from "./typed-own-keys.mjs";
+import { typedOwnResizeProfile, typedOwnResizeMetadata, typedOwnResizePlan } from "./typed-own-resize.mjs";
 import { typedInputProfile, typedInputMetadata, typedInputPlan } from "./typed-input.mjs";
 import { typedRangeProfile, typedRangeMetadata, typedRangePlan } from "./typed-range.mjs";
 import { typedSetProfile, typedSetMetadata, typedSetPlan } from "./typed-set.mjs";
@@ -3535,8 +3537,35 @@ const modules = [
   "Test262WrapperInheritanceRead", "Test262WrapperInheritance",
   "Test262EqualityIdentityOperator", "Test262EqualityIdentitySymbol", "Test262EqualityIdentityFresh",
   "Test262EqualityIdentityRun", "Test262EqualityIdentityRead", "Test262EqualityIdentity",
+  "ObjectTypedOwnKeys", "ObjectTypedOwnReflect", "Test262TypedOwnKeysOrdinary",
+  "Test262TypedOwnKeysRead", "Test262TypedOwnKeysRun", "Test262TypedOwnKeys",
+  "Test262TypedOwnResizeJoin", "Test262TypedOwnResizeRead", "Test262TypedOwnResizeObserve",
+  "Test262TypedOwnResizeRun", "Test262TypedOwnResize",
+  "Test262WrapperBindingsArgument", "Test262WrapperBindingsTrace", "Test262WrapperBindingsRun",
+  "Test262WrapperBindingsRead", "Test262WrapperBindings",
+  "Test262WrapperTagSlots", "Test262WrapperTagConversion", "Test262WrapperTagMutation",
+  "Test262WrapperTagRun", "Test262WrapperTagTerms", "Test262WrapperTagRead", "Test262WrapperTag",
+  "Test262EqualityThrowCall", "Test262EqualityThrowRun", "Test262EqualityThrowRead",
+  "Test262EqualityThrow",
+  "Test262EqualityEvalSite", "Test262EqualityEvalRun", "Test262EqualityEvalRead",
+  "Test262EqualityEval",
+  "Test262ListActualsFrame", "Test262ListActualsLoop", "Test262ListActualsRun",
+  "Test262ListActualsRead", "Test262ListActuals",
+  "ObjectIntegrityMutation", "Test262IntegrityHandler", "Test262PreventAbruptRealm",
+  "Test262PreventAbruptRun", "Test262PreventAbruptRead", "Test262PreventAbrupt",
 ];
 const checks = [
+  "Test262PreventAbruptAudit", "Test262PreventAbruptOrdinary", "Test262PreventAbruptWrong",
+  "Test262PreventAbruptBoundary",
+  "Test262ListActualsTests",
+  "Test262EqualityEvalTests",
+  "Test262EqualityThrowTests",
+  "Test262WrapperTagAudit", "Test262WrapperTagOrdinary", "Test262WrapperTagWrong",
+  "Test262WrapperTagBoundary",
+  "Test262WrapperBindingsAudit", "Test262WrapperBindingsOrdinary", "Test262WrapperBindingsWrong",
+  "Test262WrapperBindingsBoundary",
+  "Test262TypedOwnResizeTests",
+  "Test262TypedOwnKeysTests",
   "Test262EqualityIdentityTests",
   "Test262WrapperInheritanceAudit", "Test262WrapperInheritanceOrdinary",
   "Test262WrapperInheritanceWrong", "Test262WrapperInheritanceBoundary",
@@ -6638,6 +6667,14 @@ const profiles = {
   numberRangeHelper: { phase: "positive", template: "NumberRange", includes: ["propertyHelper.js"] },
   wrapperInheritance: { phase: "positive", template: "WrapperInheritance" },
   equalityIdentity: { phase: "positive", template: "EqualityIdentity" },
+  typedOwnKeys: { phase: "positive", template: "TypedOwnKeys", includes: ["testTypedArray.js","compareArray.js"] },
+  typedOwnResize: { phase: "positive", template: "TypedOwnResize", includes: ["testTypedArray.js"] },
+  wrapperBindings: { phase: "positive", template: "WrapperBindings" },
+  wrapperTag: { phase: "positive", template: "WrapperTag" },
+  equalityThrow: { phase: "positive", template: "EqualityThrow" },
+  equalityEval: { phase: "positive", template: "EqualityEval" },
+  listActuals: { phase: "positive", template: "ListActuals" },
+  preventAbrupt: { phase: "positive", template: "PreventAbrupt" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6770,6 +6807,12 @@ const typedIterProfiles = new Set([
 ]);
 const typedGetterProfiles = new Set([
   "typedGetter",
+]);
+const typedOwnKeysProfiles = new Set([
+  "typedOwnKeys",
+]);
+const typedOwnResizeProfiles = new Set([
+  "typedOwnResize",
 ]);
 const typedInputProfiles = new Set([
   "typedInputHooks",
@@ -6948,6 +6991,8 @@ export function route(row, profile) {
   if (typedLocaleProfiles.has(profile)) return typedLocaleMetadata(row,profile);
   if (typedIterProfiles.has(profile)) return typedIterMetadata(row,profile);
   if (typedGetterProfiles.has(profile)) return typedGetterMetadata(row,profile);
+  if (typedOwnKeysProfiles.has(profile)) return typedOwnKeysMetadata(row,profile);
+  if (typedOwnResizeProfiles.has(profile)) return typedOwnResizeMetadata(row,profile);
   if (typedInputProfiles.has(profile)) return typedInputMetadata(row,profile);
   if (typedRangeProfiles.has(profile)) return typedRangeMetadata(row,profile);
   if (typedSetProfiles.has(profile)) return typedSetMetadata(row,profile);
@@ -7150,7 +7195,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,sloppy ? ["noStrict"] : [],row.path);
     assert.deepEqual(row.modes,sloppy ? ["sloppy"] : ["sloppy","strict"],row.path);
   }
-  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper","descriptorFactory","descriptorFactoryHelper","descriptorBag","descriptorMirror","descriptorReceiver","descriptorReceiverHelper","prototypeObservation","prototypeObservationHelper","prototypeChain","prototypeChainHelper","descriptorRecoveryHelper","descriptorHidden","entryFailure","entryArray","entryArrayHelper","entryArrayCompare","entrySequence","entrySequenceCompare","prototypeChange","prototypeAccessor","prototypeBoundary","prototypeBoundaryLegacy","prototypeAttributes","boundNewTarget","boundMetadata","boundMetadataHelper","reflectAbrupt","reflectData","reflectDataHelper","reflectDataCompare","reflectSetter","reflectExtensible","reflectConstruct","objectIdentity","descriptorSnapshotHelper","descriptorCallbacks","boundIntrinsic","boundDispatch","prototypeGlobals","prototypeGuards","prototypeGuardsHelper","throwerIntrinsic","throwerIntrinsicHelper","throwerRealm","globalConstructor","globalDynamicConstructor","accessorSurface","numberSurface","numberSurfaceHelper","numberRange","numberRangeHelper","wrapperInheritance","descriptorLine"].includes(profile)) {
+  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper","descriptorFactory","descriptorFactoryHelper","descriptorBag","descriptorMirror","descriptorReceiver","descriptorReceiverHelper","prototypeObservation","prototypeObservationHelper","prototypeChain","prototypeChainHelper","descriptorRecoveryHelper","descriptorHidden","entryFailure","entryArray","entryArrayHelper","entryArrayCompare","entrySequence","entrySequenceCompare","prototypeChange","prototypeAccessor","prototypeBoundary","prototypeBoundaryLegacy","prototypeAttributes","boundNewTarget","boundMetadata","boundMetadataHelper","reflectAbrupt","reflectData","reflectDataHelper","reflectDataCompare","reflectSetter","reflectExtensible","reflectConstruct","objectIdentity","descriptorSnapshotHelper","descriptorCallbacks","boundIntrinsic","boundDispatch","prototypeGlobals","prototypeGuards","prototypeGuardsHelper","throwerIntrinsic","throwerIntrinsicHelper","throwerRealm","globalConstructor","globalDynamicConstructor","accessorSurface","numberSurface","numberSurfaceHelper","numberRange","numberRangeHelper","wrapperInheritance","wrapperBindings","wrapperTag","preventAbrupt","descriptorLine"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.deepEqual(row.modes, ["sloppy","strict"], row.path);
   }
@@ -7634,6 +7679,8 @@ export function observe({ row, source, profile }, harness) {
     : typedLocaleProfiles.has(profile) ? typedLocalePlan(row,source,harness,profile)
     : typedIterProfiles.has(profile) ? typedIterPlan(row,source,harness,profile)
     : typedGetterProfiles.has(profile) ? typedGetterPlan(row,source,harness,profile)
+    : typedOwnKeysProfiles.has(profile) ? typedOwnKeysPlan(row,source,harness,profile)
+    : typedOwnResizeProfiles.has(profile) ? typedOwnResizePlan(row,source,harness,profile)
     : typedInputProfiles.has(profile) ? typedInputPlan(row,source,harness,profile)
     : typedRangeProfiles.has(profile) ? typedRangePlan(row,source,harness,profile)
     : typedSetProfiles.has(profile) ? typedSetPlan(row,source,harness,profile)
@@ -7831,7 +7878,6 @@ export function disagreements(inventory, cases, manifest) {
       runtime: ["runtime", "ReferenceError", "normal"],
       resolution: ["resolution", "SyntaxError", "parse SyntaxError"],
       moduleDeferred: ["positive", null, "Test262Error"],
-      moduleDeferredPrivate: ["positive", null, "Test262Error"],
       moduleSourceExport: ["positive", null, "resolution SyntaxError"],
       moduleLive: ["positive", null, "resolution SyntaxError"],
       moduleNamespace: ["positive", null, "Test262Error"],
@@ -7884,7 +7930,7 @@ export function disagreements(inventory, cases, manifest) {
     } else if (profile === "moduleNamespace") {
       assert.equal(message, superMessage);
       assert.deepEqual(files, [superPath]);
-    } else if (deferred(profile)) {
+    } else if (profile === "moduleDeferred") {
       assert.equal(message,deferredConflicts[profile].message);
       assert.deepEqual(files,deferredConflicts[profile].names.map(n => deferredRoot+n));
     } else if (profile === "moduleSourceExport") {
@@ -8408,6 +8454,9 @@ export function selectorFor(kind) {
   if (kind === "throwerRealm") return "test262/SuggestThrowerRealm.lean";
   if (kind === "accessorSurface") return "test262/SuggestAccessorSurface.lean";
   if (kind === "wrapperInheritance") return "test262/SuggestWrapperInheritance.lean";
+  if (kind === "wrapperBindings") return "test262/SuggestWrapperBindings.lean";
+  if (kind === "wrapperTag") return "test262/SuggestWrapperTag.lean";
+  if (kind === "preventAbrupt") return "test262/SuggestPreventAbrupt.lean";
   if (kind === "boundInvocation") return "test262/SuggestBoundInvocation.lean";
   if (kind === "boundSurface") return "test262/SuggestBoundSurface.lean";
   if (["prototypeChange","prototypeAccessor","prototypeAttributes"].includes(kind)) return "test262/SuggestPrototype.lean";
@@ -8484,6 +8533,8 @@ export function selectorFor(kind) {
   if (["typedLocaleFormat","typedLocaleTag","typedLocaleCapture"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedIterCore","typedIterPair"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedGetter"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedOwnKeys"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedOwnResize"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
@@ -8567,6 +8618,9 @@ export function selectorFor(kind) {
   if (["stringPair"].includes(kind)) return "test262/SuggestCall.lean";
   if (["equalityHook"].includes(kind)) return "test262/SuggestCall.lean";
   if (["equalityIdentity"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["equalityThrow"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["equalityEval"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["listActuals"].includes(kind)) return "test262/SuggestCall.lean";
   if (kind.startsWith("eval") && forOfProfile(kind)) return "test262/SuggestEval.lean";
   if ((kind.startsWith("function") || kind.startsWith("ordinary")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";
@@ -8771,6 +8825,21 @@ export function suggestionInputs(inventory) {
     if (/^test\/built-ins\/(?:Boolean\/(?:S15\.6\.3_A[1-3]|prototype\/S15\.6\.4_A2)|Number\/(?:S15\.7\.5_A1_T0[1-7]|prototype\/(?:15\.7\.3\.1-2|S15\.7\.4_A(?:2|3\.[1-7]))))\.js$/.test(row.path) && row.phase === "positive" &&
         !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
       candidates.push(JSON.stringify([row.path,"wrapperInheritance",...split(inventory.read(row))]));
+      continue;
+    }
+    if (/^test\/built-ins\/(?:Boolean\/S15\.6\.2\.1_A[23]|Number\/S15\.7\.2\.1_A[23])\.js$/.test(row.path) && row.phase === "positive" &&
+        !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
+      candidates.push(JSON.stringify([row.path,"wrapperBindings",...split(inventory.read(row))]));
+      continue;
+    }
+    if (/^test\/built-ins\/(?:Boolean\/(?:S15\.6\.2\.1_A4|prototype\/S15\.6\.3\.1_A1)|Number\/(?:15\.7\.4-1|S15\.7\.2\.1_A4|prototype\/(?:S15\.7\.3\.1_A(?:2_T[12]|3)|S15\.7\.4_A1)))\.js$/.test(row.path) && row.phase === "positive" &&
+        !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
+      candidates.push(JSON.stringify([row.path,"wrapperTag",...split(inventory.read(row))]));
+      continue;
+    }
+    if (/^test\/built-ins\/Object\/(?:freeze|preventExtensions|seal)\/(?:abrupt-completion|throws-when-false)\.js$/.test(row.path) && row.phase === "positive" &&
+        !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
+      candidates.push(JSON.stringify([row.path,"preventAbrupt",...split(inventory.read(row))]));
       continue;
     }
     if (/^test\/built-ins\/Function\/prototype\/bind\/15\.3\.4\.5-2-[345689]\.js$/.test(row.path) && row.phase === "positive" &&
@@ -9721,6 +9790,16 @@ export function suggestionInputs(inventory) {
     const getterProfile = typedGetterProfile(row.path);
     if (getterProfile) {
       candidates.push(JSON.stringify([row.path,getterProfile,...split(inventory.read(row))]));
+      continue;
+    }
+    const typedOwnKeysMatch = typedOwnKeysProfile(row.path);
+    if (typedOwnKeysMatch) {
+      candidates.push(JSON.stringify([row.path,typedOwnKeysMatch,...split(inventory.read(row))]));
+      continue;
+    }
+    const typedOwnResizeMatch = typedOwnResizeProfile(row.path);
+    if (typedOwnResizeMatch) {
+      candidates.push(JSON.stringify([row.path,typedOwnResizeMatch,...split(inventory.read(row))]));
       continue;
     }
     const inputProfile = typedInputProfile(row.path);

@@ -49,6 +49,8 @@ import Test262TypedLocaleCapture
 import Test262TypedIterCore
 import Test262TypedIterPair
 import Test262TypedGetter
+import Test262TypedOwnKeys
+import Test262TypedOwnResize
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -480,6 +482,22 @@ private def typedGetterCandidate (body : String) : Bool :=
     | some p => TypedGetter.verify p
     | none => false
 
+private def typedOwnKeysCandidate (body : String) : Bool :=
+  match TypedOwnKeys.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedOwnKeys.parse ts with
+    | some p => TypedOwnKeys.verify p
+    | none => false
+
+private def typedOwnResizeCandidate (body : String) : Bool :=
+  match TypedOwnResize.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedOwnResize.parse ts with
+    | some p => TypedOwnResize.verify p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedCtorProto"] => do
@@ -693,6 +711,14 @@ private def choose (kind header body : String) : Option String :=
   | ["typedGetter"] => do
     guard (headerOK header)
     guard (typedGetterCandidate body)
+    return kind
+  | ["typedOwnKeys"] => do
+    guard (headerOK header)
+    guard (typedOwnKeysCandidate body)
+    return kind
+  | ["typedOwnResize"] => do
+    guard (headerOK header)
+    guard (typedOwnResizeCandidate body)
     return kind
   | _ => none
 
