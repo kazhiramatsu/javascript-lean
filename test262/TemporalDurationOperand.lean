@@ -10,8 +10,8 @@ theorem comment : headerOK header = true := by kernel_rfl
 theorem lex : TemporalDurationOperand.lexAll body = .ok proposal.1 := by kernel_rfl
 theorem parse : TemporalDurationOperand.parse proposal.1 = some proposal.2 := by kernel_rfl
 theorem evaluated : TemporalDurationOperand.check false proposal.2 = true := by kernel_rfl
-theorem proved : ∀ strict, TemporalDurationOperand.Pass false strict (script strict raw) :=
-  TemporalDurationOperand.pass bind comment lex parse evaluated
+theorem proved : ∀ strict, TemporalDurationOperand.Certified false strict (script strict raw) :=
+  fun strict => TemporalDurationOperand.certify (TemporalDurationOperand.pass bind comment lex parse evaluated strict)
 
 end Case0
 #print axioms Case0.proved

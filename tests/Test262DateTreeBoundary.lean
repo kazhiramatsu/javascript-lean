@@ -2,7 +2,7 @@ import Test262DateTree
 
 set_option backward.match.sparseCases false
 namespace JsProof.Test262.DateTree.Boundary
-open Objects
+open Objects Objects.PrototypeRank
 
 -- The Temporal fixture's parent index is 1. An own read at index 1
 -- succeeds even though the next prototype step would revisit the node.
