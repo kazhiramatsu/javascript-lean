@@ -49075,5 +49075,32 @@
   ],
   "jsonIgnoredKeys": [
     "test/built-ins/JSON/stringify/replacer-array-wrong-type.js"
+  ],
+  "uint8Guard": [
+    "test/built-ins/Uint8Array/fromBase64/string-coercion.js",
+    "test/built-ins/Uint8Array/fromHex/string-coercion.js",
+    "test/built-ins/Uint8Array/prototype/setFromBase64/string-coercion.js",
+    "test/built-ins/Uint8Array/prototype/setFromHex/string-coercion.js"
+  ],
+  "uint8GuardConstructor": [
+    "test/built-ins/Uint8Array/fromBase64/nonconstructor.js",
+    "test/built-ins/Uint8Array/fromHex/nonconstructor.js",
+    "test/built-ins/Uint8Array/prototype/setFromBase64/nonconstructor.js",
+    "test/built-ins/Uint8Array/prototype/setFromHex/nonconstructor.js",
+    "test/built-ins/Uint8Array/prototype/toBase64/nonconstructor.js",
+    "test/built-ins/Uint8Array/prototype/toHex/nonconstructor.js"
+  ],
+  "uint8GuardDetach": [
+    "test/built-ins/Uint8Array/prototype/setFromBase64/detached-buffer.js",
+    "test/built-ins/Uint8Array/prototype/setFromHex/detached-buffer.js",
+    "test/built-ins/Uint8Array/prototype/toBase64/detached-buffer.js",
+    "test/built-ins/Uint8Array/prototype/toHex/detached-buffer.js"
+  ],
+  "jsonHookArguments": [
+    "test/built-ins/JSON/stringify/value-tojson-arguments.js"
+  ],
+  "arrayJoinGrowth": [
+    "test/built-ins/Array/prototype/join/coerced-separator-grow.js",
+    "test/built-ins/Array/prototype/join/coerced-separator-shrink.js"
   ]
 }

@@ -147,6 +147,7 @@ import { regionProfile, regionPaths, regionPath, validateRegionArgs } from "./sp
 import { callbackKind, callbackMetadata, callbackProfile, detaches, typedCallbackPlan } from "./typed-callback.mjs";
 import { resizeMetadata, resizePlan, resizeProfile, resizeObserver } from "./iterator-resize.mjs";
 import { bufferSlotsDetach } from "./buffer-slots.mjs";
+import { uint8GuardDetach } from "./uint8-guard.mjs";
 import { bufferAttemptDetach } from "./buffer-attempt.mjs";
 import { atomicPermitFor, usesAtomicPermit, atomicPermitMetadata, runAtomicPermit } from "./atomic-permit.mjs";
 import { runHTMLDDA } from "./html-dda.mjs";
@@ -4521,8 +4522,19 @@ const modules = [
   "Test262JSONNonHookValue", "Test262JSONNonHookRun", "Test262JSONNonHookRead", "Test262JSONNonHook",
   "Test262JSONIgnoredKeysWorld", "Test262JSONIgnoredKeysRun", "Test262JSONIgnoredKeysRead",
   "Test262JSONIgnoredKeys",
+  "Test262Uint8GuardMethod", "Test262Uint8GuardOptions", "Test262Uint8GuardGate",
+  "Test262Uint8GuardEffects", "Test262Uint8GuardProgram", "Test262Uint8GuardTerms",
+  "Test262Uint8GuardRead", "Test262Uint8Guard",
+  "Test262JSONHookArgumentsCall", "Test262JSONHookArgumentsRun", "Test262JSONHookArgumentsRead",
+  "Test262JSONHookArguments",
+  "Test262ArrayJoinGrowthRead", "Test262ArrayJoinGrowthBorrow", "Test262ArrayJoinGrowthFlow",
+  "Test262ArrayJoinGrowth",
 ];
 const checks = [
+  "Test262ArrayJoinGrowthTests",
+  "Test262JSONHookArgumentsAudit", "Test262JSONHookArgumentsBoundary",
+  "Test262JSONHookArgumentsOrdinary", "Test262JSONHookArgumentsWrong",
+  "Test262Uint8GuardTests",
   "Test262JSONIgnoredKeysAudit", "Test262JSONIgnoredKeysBoundary", "Test262JSONIgnoredKeysOrdinary",
   "Test262JSONIgnoredKeysWrong",
   "Test262JSONNonHookAudit", "Test262JSONNonHookBoundary", "Test262JSONNonHookOrdinary",
@@ -8240,6 +8252,9 @@ const profiles = {
   bufferMetaProperties: { phase: "positive", template: "BufferMetaProperties", includes: ["propertyHelper.js"] },
   uint8Hex: { phase: "positive", template: "Uint8Hex" },
   uint8HexArray: { phase: "positive", template: "Uint8HexArray", includes: ["compareArray.js"] },
+  uint8Guard: { phase: "positive", template: "Uint8Guard" },
+  uint8GuardConstructor: { phase: "positive", template: "Uint8GuardConstructor", includes: ["isConstructor.js"] },
+  uint8GuardDetach: { phase: "positive", template: "Uint8GuardDetach", includes: ["detachArrayBuffer.js"] },
   bufferMeta: { phase: "positive", template: "BufferMeta" },
   atomicWaitReceiver: { phase: "positive", template: "AtomicWaitReceiver" },
   atomicWaitReceiverDetach: { phase: "positive", template: "AtomicWaitReceiverDetach", includes: ["detachArrayBuffer.js"] },
@@ -8411,8 +8426,10 @@ const profiles = {
   jsonArrayExit: { phase: "positive", template: "JSONArrayExit" },
   jsonNonHook: { phase: "positive", template: "JSONNonHook" },
   jsonIgnoredKeys: { phase: "positive", template: "JSONIgnoredKeys" },
+  jsonHookArguments: { phase: "positive", template: "JSONHookArguments" },
   jsonRawRoundTrip: { phase: "positive", template: "JSONRawRoundTrip" },
   arraySortResize: { phase: "positive", template: "ArraySortResize", includes: ["compareArray.js","resizableArrayBufferUtils.js"] },
+  arrayJoinGrowth: { phase: "positive", template: "ArrayJoinGrowth", includes: ["resizableArrayBufferUtils.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -8693,11 +8710,12 @@ const specialMath = /^test\/built-ins\/Math\/(?!sumPrecise\/|pow\/)[a-z0-9]+\/(?
 const standardProfiles = new Set([
   "mathExact", "intrinsicPresence", "jsonDirect", "jsonControlLoop", "jsonMember",
   "jsonCoercion", "jsonReviver", "jsonReviverOrder",
-  "jsonGetter", "jsonTrap", "jsonVisibility", "jsonWrapper", "jsonSourceScalar", "jsonSourceContainer", "jsonForwardAppend", "jsonForwardReplace", "jsonStringify", "jsonStringMethods", "jsonStringNumber", "jsonStringEscapes", "jsonStringProxy", "jsonStringProxyRealm", "jsonCallback", "jsonBigInt", "jsonBigIntRealm", "jsonRaw", "jsonRawBrand", "jsonRawShape", "jsonRawWrite", "jsonNamespace", "jsonGetterOrder", "jsonReplacerHolder", "jsonArrayExit", "jsonNonHook", "jsonIgnoredKeys", "jsonRawRoundTrip", "jsonLocked", "jsonInherited",
+  "jsonGetter", "jsonTrap", "jsonVisibility", "jsonWrapper", "jsonSourceScalar", "jsonSourceContainer", "jsonForwardAppend", "jsonForwardReplace", "jsonStringify", "jsonStringMethods", "jsonStringNumber", "jsonStringEscapes", "jsonStringProxy", "jsonStringProxyRealm", "jsonCallback", "jsonBigInt", "jsonBigIntRealm", "jsonRaw", "jsonRawBrand", "jsonRawShape", "jsonRawWrite", "jsonNamespace", "jsonGetterOrder", "jsonReplacerHolder", "jsonArrayExit", "jsonNonHook", "jsonIgnoredKeys", "jsonHookArguments", "jsonRawRoundTrip", "jsonLocked", "jsonInherited",
 ]);
 const stringifyProfiles = new Set(["jsonStringify", "jsonBigIntRealm", "jsonBigInt", "jsonCallback", "jsonStringProxyRealm", "jsonStringProxy", "jsonStringEscapes", "jsonStringMethods", "jsonStringNumber"]);
 const stringifyScript = /^test\/built-ins\/JSON\/stringify\/(?!(?:name|length|not-a-constructor|prop-desc|builtin)\.js$)[^/]+\.js$/;
 const exactJSONTargets = new Map([
+  ["test/built-ins/JSON/stringify/value-tojson-arguments.js","jsonHookArguments"],
   ["test/built-ins/JSON/stringify/replacer-array-wrong-type.js","jsonIgnoredKeys"],
   ["test/built-ins/JSON/stringify/value-tojson-not-function.js","jsonNonHook"],
   ["test/built-ins/JSON/stringify/replacer-array-abrupt.js","jsonArrayExit"],
@@ -8729,7 +8747,7 @@ export function route(row, profile) {
       profile === "mathExact" ? specialMath : profile === "intrinsicPresence" ?
       datePresent : stringifyProfiles.has(profile) ? stringifyScript : directJSONScript;
     assert.ok(accepted.test(row.path),row.path);
-    if (["jsonNamespace","jsonReplacerHolder","jsonNonHook"].includes(profile)) assert.deepEqual(row.features,[],row.path);
+    if (["jsonNamespace","jsonReplacerHolder","jsonNonHook","jsonHookArguments"].includes(profile)) assert.deepEqual(row.features,[],row.path);
     else if (profile === "jsonGetterOrder") assert.deepEqual(row.features,
       row.path.endsWith("/property-order.js") ? ["for-in-order"] : [],row.path);
     else if (profile === "jsonArrayExit") assert.deepEqual(row.features,["Proxy"],row.path);
@@ -8909,7 +8927,7 @@ export function route(row, profile) {
   if (profile === "typedCtorNew") return typedCtorNewMetadata(row,profile);
   if (profile === "typedSearch" || profile === "typedSearchNaN" || profile === "typedSearchDetach") return typedSearchMetadata(row,profile);
   if (profile === "typedCtorIndex") return typedCtorIndexMetadata(row,profile);
-  if (profile === "typedJoinGrowth" || profile === "typedJoinOnce") return joinResizeMetadata(row,profile);
+  if (profile === "arrayJoinGrowth" || profile === "typedJoinGrowth" || profile === "typedJoinOnce") return joinResizeMetadata(row,profile);
   if (typedJoinProfiles.has(profile)) return typedJoinMetadata(row,profile);
   if (typedWindowProfiles.has(profile)) return typedWindowMetadata(row,profile);
   if (inputBigProfiles.has(profile)) return inputBigMetadata(row,profile);
@@ -9658,7 +9676,7 @@ export function observe({ row, source, profile }, harness) {
     ["typedJoinDetach"].includes(profile) ||
     profile === "typedSearchDetach" || profile === "typedSetDetach";
   const singleDetach = profile === "atomicWaitReceiverDetach";
-  const needsDetach = profile === "bufferAttemptDetach" || profile === "bufferSlotsDetach" || detachTyped || singleDetach || profile === "dataViewDetach" || profile === "dataViewConstructDetach" ||
+  const needsDetach = profile === "uint8GuardDetach" || profile === "bufferAttemptDetach" || profile === "bufferSlotsDetach" || detachTyped || singleDetach || profile === "dataViewDetach" || profile === "dataViewConstructDetach" ||
     profile === "dataViewHelpersDetach" || profile === "typedArrayDetach" ||
     profile === "typedArrayIndexDetach" || profile === "typedArrayOrdinaryDetach" ||
     profile === "typedArrayDeleteDetach" || profile === "iteratorDetach";
@@ -9688,9 +9706,9 @@ export function observe({ row, source, profile }, harness) {
     spanProfiles.has(profile) ? typedRABSpanPlan(row,source,harness,profile) :
     ["typedRABStable","typedRABStableArray","typedRABLocate","typedRABViews","typedRABResult","typedRABAt","typedRABWindow"].includes(profile) ? typedRABStablePlan(row,source,harness,profile) :
     profile.startsWith("typedRAB") ? typedRABPlan(row,source,harness,profile) : null;
-  const joinResize = profile === "typedJoinGrowth" || profile === "typedJoinOnce"
+  const joinResize = profile === "arrayJoinGrowth" || profile === "typedJoinGrowth" || profile === "typedJoinOnce"
     ? joinResizePlan(row,source,harness,profile) : null;
-  const stringsForResize = (!!rab && !["typedRABOffset","typedRABFillOne","typedRABZero","typedSubDetach","typedCtorBacked","typedCtorSubclass","typedCopyOffset","typedMixedSet"].includes(profile)) || profile === "typedJoinGrowth" ||
+  const stringsForResize = (!!rab && !["typedRABOffset","typedRABFillOne","typedRABZero","typedSubDetach","typedCtorBacked","typedCtorSubclass","typedCopyOffset","typedMixedSet"].includes(profile)) || profile === "arrayJoinGrowth" || profile === "typedJoinGrowth" ||
     profile === "typedSetResize";
   const typed = joinResize ?? (typedJoinProfiles.has(profile) ? typedJoinPlan(row,source,harness,profile)
     : typedWindowProfiles.has(profile) ? typedWindowPlan(row,source,harness,profile)
@@ -9784,7 +9802,8 @@ export function observe({ row, source, profile }, harness) {
       : sourceText ? { codeGeneration: { strings: profile === "asyncSourceDynamic", wasm: false } } : undefined);
     const checkPrint = profile === "regExpGlobalPrint" ? arrayPrintHost(ctx) : undefined;
     const checkDetach = needsDetach ? detachHost(ctx) : undefined;
-    let detachCount = profile === "bufferAttemptDetach" ? bufferAttemptDetach.get(row.path).detach :
+    let detachCount = profile === "uint8GuardDetach" ? uint8GuardDetach.get(row.path).detach :
+      profile === "bufferAttemptDetach" ? bufferAttemptDetach.get(row.path).detach :
       profile === "bufferSlotsDetach" ? bufferSlotsDetach.get(row.path).detach :
       singleDetach ? 1 : undefined;
     const arrays = visits?.(ctx);
@@ -10718,7 +10737,7 @@ export function selectorFor(kind) {
   if (["typedJoin"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedWindowDiff"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedInternal","typedJoinDetach"].includes(kind)) return "test262/SuggestConstruction.lean";
-  if (["typedJoinGrowth","typedJoinOnce"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["arrayJoinGrowth","typedJoinGrowth","typedJoinOnce"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedInput"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedInputCells"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedInputHooks"].includes(kind)) return "test262/SuggestConstruction.lean";
@@ -10885,6 +10904,7 @@ export function selectorFor(kind) {
   if (kind === "bufferTarget" || kind === "bufferTargetEmpty") return "test262/SuggestCall.lean";
   if (kind === "bufferIndex") return "test262/SuggestCall.lean";
   if (kind === "uint8Hex" || kind === "uint8HexArray") return "test262/SuggestCall.lean";
+  if (kind === "uint8Guard" || kind === "uint8GuardConstructor" || kind === "uint8GuardDetach") return "test262/SuggestCall.lean";
   if (kind === "bufferMeta" || kind === "bufferMetaProperties") return "test262/SuggestCall.lean";
   if (["bufferResize","bufferUnbound","bufferAttempt","bufferAttemptDetach","bufferSlots","bufferSlotsDetach","atomicWaitReceiver","atomicWaitReceiverDetach"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicCapturedDetach","atomicCaptured"].includes(kind)) return "test262/SuggestCall.lean";

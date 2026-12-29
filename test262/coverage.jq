@@ -1457,6 +1457,9 @@ def typedArraysAndOperators:
   and .profiles.bufferIndex.files >= 2 and .profiles.bufferIndex.variants == 2 * .profiles.bufferIndex.files
   and .profiles.uint8Hex.files >= 5 and .profiles.uint8Hex.variants == 2 * .profiles.uint8Hex.files
   and .profiles.uint8HexArray.files >= 5 and .profiles.uint8HexArray.variants == 2 * .profiles.uint8HexArray.files
+  and .profiles.uint8Guard.files >= 4 and .profiles.uint8Guard.variants == 2 * .profiles.uint8Guard.files
+  and .profiles.uint8GuardConstructor.files >= 6 and .profiles.uint8GuardConstructor.variants == 2 * .profiles.uint8GuardConstructor.files
+  and .profiles.uint8GuardDetach.files >= 4 and .profiles.uint8GuardDetach.variants == 2 * .profiles.uint8GuardDetach.files
   and .profiles.bufferMeta.files >= 1 and .profiles.bufferMeta.variants == 2 * .profiles.bufferMeta.files
   and .profiles.bufferMetaProperties.files >= 2 and .profiles.bufferMetaProperties.variants == 2 * .profiles.bufferMetaProperties.files
   and .profiles.atomicWaitGate.files >= 35 and .profiles.atomicWaitGate.variants == 2 * .profiles.atomicWaitGate.files
@@ -1630,8 +1633,10 @@ def typedArraysAndOperators:
   and .profiles.jsonArrayExit.files >= 2 and .profiles.jsonArrayExit.variants == 2 * .profiles.jsonArrayExit.files
   and .profiles.jsonNonHook.files >= 1 and .profiles.jsonNonHook.variants == 2 * .profiles.jsonNonHook.files
   and .profiles.jsonIgnoredKeys.files >= 1 and .profiles.jsonIgnoredKeys.variants == 2 * .profiles.jsonIgnoredKeys.files
+  and .profiles.jsonHookArguments.files >= 1 and .profiles.jsonHookArguments.variants == 2 * .profiles.jsonHookArguments.files
   and .profiles.jsonRawRoundTrip.files >= 1 and .profiles.jsonRawRoundTrip.variants == 2 * .profiles.jsonRawRoundTrip.files
   and .profiles.arraySortResize.files >= 2 and .profiles.arraySortResize.variants == 2 * .profiles.arraySortResize.files
+  and .profiles.arrayJoinGrowth.files >= 2 and .profiles.arrayJoinGrowth.variants == 2 * .profiles.arrayJoinGrowth.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
