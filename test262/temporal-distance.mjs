@@ -65,7 +65,15 @@ export function observeDistance(row,script,original,ctx) {
       assert.ok(!dates.has(date),path);
       verifyDate(date,family,calendar,path);
       for (const k of ["year","monthCode","month","day","hour","minute","timeZone"]) {
-        if (Object.hasOwn(bag,k)) assert.equal(date[k==="timeZone"?"timeZoneId":k],bag[k],path);
+        if (!Object.hasOwn(bag,k)) continue;
+        // Only the default overflow policy can clamp an overlong day.
+        let expected=bag[k];
+        if (k==="day" && args.length===1) {
+          const {widths}=validateYear(calendar,bag.year);
+          assert.ok(Number.isSafeInteger(expected) && expected>0,path);
+          expected=Math.min(expected,widths[date.month-1]);
+        }
+        assert.equal(date[k==="timeZone"?"timeZoneId":k],expected,path);
       }
       dates.set(date,String(date));
       return date;

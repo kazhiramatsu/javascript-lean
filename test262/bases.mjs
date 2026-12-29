@@ -479,6 +479,7 @@ const groups = {
   ],
   ReplayBufferSlots: ["BufferSlots","BufferSlotsDetach"],
   ReplayBufferMove: ["BufferMove"],
+  ReplayBufferAttempt: ["BufferAttempt","BufferAttemptDetach"],
   ReplayAtomicWaitReceiver: [
     "AtomicWaitReceiver", "AtomicWaitReceiverDetach",
   ],
@@ -1250,6 +1251,7 @@ const groups = {
   ReplayTypedCtorBacked: ["TypedCtorBacked"],
   ReplayTypedCtorSubclass: ["TypedCtorSubclass"],
   ReplayTypedCopyOffset: ["TypedCopyOffset"],
+  ReplayTypedRABBatch: ["TypedRABBatch"],
   ReplayTypedCtorNew: ["TypedSetRetry", "TypedSetCastResize", "TypedSetCoerce", "TypedFillCoerce", "TypedChangeInvalid", "TypedChangeBorrow", "TypedSortGate", "TypedSliceAlias", "TypedCtorPop", "TypedCtorObject", "TypedFromTruncate", "TypedOfEdit", "TypedFromEdit", "TypedCtorNew"],
   ReplayTypedCtorBuffer: ["TypedCtorBuffer"],
   ReplayTypedCtorDetach: ["TypedCtorDetach"],

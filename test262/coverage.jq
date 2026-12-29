@@ -1429,6 +1429,8 @@ def typedArraysAndOperators:
   and .profiles.bufferSlots.files >= 44 and .profiles.bufferSlots.variants == 2 * .profiles.bufferSlots.files
   and .profiles.bufferSlotsDetach.files >= 5 and .profiles.bufferSlotsDetach.variants == 2 * .profiles.bufferSlotsDetach.files
   and .profiles.bufferMove.files >= 24 and .profiles.bufferMove.variants == 2 * .profiles.bufferMove.files
+  and .profiles.bufferAttempt.files >= 28 and .profiles.bufferAttempt.variants == 2 * .profiles.bufferAttempt.files
+  and .profiles.bufferAttemptDetach.files >= 4 and .profiles.bufferAttemptDetach.variants == 2 * .profiles.bufferAttemptDetach.files
   and .profiles.atomicWaitGate.files >= 35 and .profiles.atomicWaitGate.variants == 2 * .profiles.atomicWaitGate.files
   and .profiles.iteratorCrossBrand.files >= 2 and .profiles.iteratorCrossBrand.variants == 2 * .profiles.iteratorCrossBrand.files
   and .profiles.iteratorMethodView.files >= 1 and .profiles.iteratorMethodView.variants == 2 * .profiles.iteratorMethodView.files
@@ -1560,6 +1562,7 @@ def typedArraysAndOperators:
   and .profiles.jsonSourceScalar.files >= 1 and .profiles.jsonSourceScalar.variants == 2 * .profiles.jsonSourceScalar.files
   and .profiles.typedCopyOffset.files >= 1 and .profiles.typedCopyOffset.variants == 2 * .profiles.typedCopyOffset.files
   and .profiles.jsonSourceContainer.files >= 2 and .profiles.jsonSourceContainer.variants == 2 * .profiles.jsonSourceContainer.files
+  and .profiles.typedRABBatch.files >= 3 and .profiles.typedRABBatch.variants == 2 * .profiles.typedRABBatch.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files

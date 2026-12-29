@@ -55,6 +55,7 @@ import Test262AtomicPermit
 import Test262AtomicWaitGate
 import Test262BufferMove
 import Test262BufferSlots
+import Test262BufferAttempt
 import Test262AtomicWaitReceiver
 import Test262AtomicCaptured
 import Test262AtomicImmediate
@@ -755,6 +756,14 @@ private def bufferSlotsCandidate (detached : Bool) (body : String) : Bool :=
     | some p => BufferSlots.approved detached p
     | none => false
 
+private def bufferAttemptCandidate (detached : Bool) (body : String) : Bool :=
+  match BufferAttempt.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match BufferAttempt.parse ts with
+    | some p => BufferAttempt.approved detached p
+    | none => false
+
 private def atomicWaitReceiverCandidate (body : String) : Bool :=
   match AtomicWaitReceiver.lex body with
   | .error _ => false
@@ -1226,6 +1235,10 @@ private def choose (kind header body : String) : Option String :=
   | ["bufferSlots"] | ["bufferSlotsDetach"] => do
     guard (headerOK header)
     guard (bufferSlotsCandidate (kind == "bufferSlotsDetach") body)
+    return kind
+  | ["bufferAttempt"] | ["bufferAttemptDetach"] => do
+    guard (headerOK header)
+    guard (bufferAttemptCandidate (kind == "bufferAttemptDetach") body)
     return kind
   | ["atomicWaitReceiver"] => do
     guard (headerOK header)
