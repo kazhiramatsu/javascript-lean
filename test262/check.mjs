@@ -64,6 +64,7 @@ import { typedDefineProfile, typedDefineMetadata, typedDefinePlan } from "./type
 import { typedRelativeProfile, typedRelativeMetadata, typedRelativePlan } from "./typed-relative.mjs";
 import { typedWithProfile, typedWithMetadata, typedWithPlan } from "./typed-with.mjs";
 import { typedWithEditProfile, typedWithEditMetadata, typedWithEditPlan } from "./typed-with-edit.mjs";
+import { typedWithResizeProfile, typedWithResizeMetadata, typedWithResizePlan } from "./typed-with-resize.mjs";
 import { typedInputProfile, typedInputMetadata, typedInputPlan } from "./typed-input.mjs";
 import { typedRangeProfile, typedRangeMetadata, typedRangePlan } from "./typed-range.mjs";
 import { typedSetProfile, typedSetMetadata, typedSetPlan } from "./typed-set.mjs";
@@ -3627,8 +3628,16 @@ const modules = [
   "Test262IteratorInputsRealm", "Test262IteratorInputsArgs", "Test262IteratorInputsDispatch",
   "Test262IteratorInputsInvoke", "Test262IteratorInputsRun", "Test262IteratorInputsTerms",
   "Test262IteratorInputsRead", "Test262IteratorInputs",
+  "Test262TypedTrackingView", "Test262TypedTrackingCells", "Test262TypedTracking",
+  "Test262TypedWithResizeSyntax", "Test262TypedWithResizeRead", "Test262TypedWithResizeMachine",
+  "Test262TypedWithResizeDraft", "Test262TypedWithResizeRun", "Test262TypedWithResize",
+  "Test262IteratorClosureRealm", "Test262IteratorClosureCalls", "Test262IteratorClosureRun",
+  "Test262IteratorClosureTerms", "Test262IteratorClosureRead", "Test262IteratorClosure",
 ];
 const checks = [
+  "Test262IteratorClosureAudit", "Test262IteratorClosureOrdinary", "Test262IteratorClosureWrong",
+  "Test262IteratorClosureBoundary",
+  "Test262TypedWithResizeTests", "Test262TypedWithResizeShrinkTests",
   "Test262IteratorInputsAudit", "Test262IteratorInputsOrdinary", "Test262IteratorInputsWrong",
   "Test262IteratorInputsBoundary",
   "Test262AnnexGlobalTests",
@@ -6812,6 +6821,11 @@ const profiles = {
   typedWithEdit: { phase: "positive", template: "TypedWithEdit", includes: ["testTypedArray.js","compareArray.js"] },
   annexGlobal: { phase: "positive", template: "AnnexGlobal", includes: ["fnGlobalObject.js","propertyHelper.js"] },
   iteratorInputs: { phase: "positive", template: "IteratorInputs" },
+  typedWithResize: { phase: "positive", template: "TypedWithResize", includes: ["testTypedArray.js"] },
+  typedWithExtend: { phase: "positive", template: "TypedWithExtend", includes: [] },
+  typedWithShrink: { phase: "positive", template: "TypedWithShrink", includes: ["testTypedArray.js","compareArray.js"] },
+  typedWithDraftShrink: { phase: "positive", template: "TypedWithDraftShrink", includes: ["testTypedArray.js"] },
+  iteratorClosure: { phase: "positive", template: "IteratorClosure" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6978,6 +6992,9 @@ const typedWithProfiles = new Set([
 ]);
 const typedWithEditProfiles = new Set([
   "typedWithEdit",
+]);
+const typedWithResizeProfiles = new Set([
+  "typedWithResize", "typedWithExtend", "typedWithShrink", "typedWithDraftShrink",
 ]);
 const typedInputProfiles = new Set([
   "typedInputHooks",
@@ -7164,6 +7181,7 @@ export function route(row, profile) {
   if (typedRelativeProfiles.has(profile)) return typedRelativeMetadata(row,profile);
   if (typedWithProfiles.has(profile)) return typedWithMetadata(row,profile);
   if (typedWithEditProfiles.has(profile)) return typedWithEditMetadata(row,profile);
+  if (typedWithResizeProfiles.has(profile)) return typedWithResizeMetadata(row,profile);
   if (typedInputProfiles.has(profile)) return typedInputMetadata(row,profile);
   if (typedRangeProfiles.has(profile)) return typedRangeMetadata(row,profile);
   if (typedSetProfiles.has(profile)) return typedSetMetadata(row,profile);
@@ -7368,7 +7386,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,sloppy ? ["noStrict"] : [],row.path);
     assert.deepEqual(row.modes,sloppy ? ["sloppy"] : ["sloppy","strict"],row.path);
   }
-  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper","descriptorFactory","descriptorFactoryHelper","descriptorBag","descriptorMirror","descriptorReceiver","descriptorReceiverHelper","prototypeObservation","prototypeObservationHelper","prototypeChain","prototypeChainHelper","descriptorRecoveryHelper","descriptorHidden","entryFailure","entryArray","entryArrayHelper","entryArrayCompare","entrySequence","entrySequenceCompare","prototypeChange","prototypeAccessor","prototypeBoundary","prototypeBoundaryLegacy","prototypeAttributes","boundNewTarget","boundMetadata","boundMetadataHelper","reflectAbrupt","reflectData","reflectDataHelper","reflectDataCompare","reflectSetter","reflectExtensible","reflectConstruct","objectIdentity","descriptorSnapshotHelper","descriptorCallbacks","boundIntrinsic","boundDispatch","prototypeGlobals","prototypeGuards","prototypeGuardsHelper","throwerIntrinsic","throwerIntrinsicHelper","throwerRealm","globalConstructor","globalDynamicConstructor","accessorSurface","numberSurface","numberSurfaceHelper","numberRange","numberRangeHelper","wrapperInheritance","wrapperBindings","wrapperTag","preventAbrupt","proxyKeyOrder","integrityPatch","dynamicMetadata","dynamicMetadataHelper","dynamicLookup","dynamicConstruction","enumerationIntrinsic","enumerationIntrinsicDynamic","iteratorSurface","iteratorInputs","descriptorLine"].includes(profile)) {
+  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper","descriptorFactory","descriptorFactoryHelper","descriptorBag","descriptorMirror","descriptorReceiver","descriptorReceiverHelper","prototypeObservation","prototypeObservationHelper","prototypeChain","prototypeChainHelper","descriptorRecoveryHelper","descriptorHidden","entryFailure","entryArray","entryArrayHelper","entryArrayCompare","entrySequence","entrySequenceCompare","prototypeChange","prototypeAccessor","prototypeBoundary","prototypeBoundaryLegacy","prototypeAttributes","boundNewTarget","boundMetadata","boundMetadataHelper","reflectAbrupt","reflectData","reflectDataHelper","reflectDataCompare","reflectSetter","reflectExtensible","reflectConstruct","objectIdentity","descriptorSnapshotHelper","descriptorCallbacks","boundIntrinsic","boundDispatch","prototypeGlobals","prototypeGuards","prototypeGuardsHelper","throwerIntrinsic","throwerIntrinsicHelper","throwerRealm","globalConstructor","globalDynamicConstructor","accessorSurface","numberSurface","numberSurfaceHelper","numberRange","numberRangeHelper","wrapperInheritance","wrapperBindings","wrapperTag","preventAbrupt","proxyKeyOrder","integrityPatch","dynamicMetadata","dynamicMetadataHelper","dynamicLookup","dynamicConstruction","enumerationIntrinsic","enumerationIntrinsicDynamic","iteratorSurface","iteratorInputs","iteratorClosure","descriptorLine"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.deepEqual(row.modes, ["sloppy","strict"], row.path);
   }
@@ -7861,6 +7879,7 @@ export function observe({ row, source, profile }, harness) {
     : typedRelativeProfiles.has(profile) ? typedRelativePlan(row,source,harness,profile)
     : typedWithProfiles.has(profile) ? typedWithPlan(row,source,harness,profile)
     : typedWithEditProfiles.has(profile) ? typedWithEditPlan(row,source,harness,profile)
+    : typedWithResizeProfiles.has(profile) ? typedWithResizePlan(row,source,harness,profile)
     : typedInputProfiles.has(profile) ? typedInputPlan(row,source,harness,profile)
     : typedRangeProfiles.has(profile) ? typedRangePlan(row,source,harness,profile)
     : typedSetProfiles.has(profile) ? typedSetPlan(row,source,harness,profile)
@@ -8651,6 +8670,7 @@ export function selectorFor(kind) {
   if (kind === "dynamicConstruction") return "test262/SuggestDynamicConstruction.lean";
   if (kind === "iteratorSurface") return "test262/SuggestIteratorSurface.lean";
   if (kind === "iteratorInputs") return "test262/SuggestIteratorInputs.lean";
+  if (kind === "iteratorClosure") return "test262/SuggestIteratorClosure.lean";
   if (kind === "boundInvocation") return "test262/SuggestBoundInvocation.lean";
   if (kind === "boundSurface") return "test262/SuggestBoundSurface.lean";
   if (["prototypeChange","prototypeAccessor","prototypeAttributes"].includes(kind)) return "test262/SuggestPrototype.lean";
@@ -8735,6 +8755,7 @@ export function selectorFor(kind) {
   if (["typedRelative"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedWithValues","typedWithCalls"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedWithEdit"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedWithResize","typedWithExtend","typedWithShrink","typedWithDraftShrink"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
@@ -9091,6 +9112,11 @@ export function suggestionInputs(inventory) {
     if (/^test\/staging\/sm\/Iterator\/prototype\/\w+\/(?:(?:fn|mapper|reducer)-not-callable-throws?|this-not-iterator-throws?|this-value-array-throws|empty-iterator-without-initial-value-throws|iterator-empty-return-initial-value)\.js$/.test(row.path) && row.phase === "positive" &&
         !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
       candidates.push(JSON.stringify([row.path,"iteratorInputs",...split(inventory.read(row))]));
+      continue;
+    }
+    if (/^test\/staging\/sm\/Iterator\/prototype\/\w+\/(?:fn-throws-close-iterator|next-throws(?:-iterator-not-closed)?|reducer-throws-iterator-closed)\.js$/.test(row.path) && row.phase === "positive" &&
+        !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
+      candidates.push(JSON.stringify([row.path,"iteratorClosure",...split(inventory.read(row))]));
       continue;
     }
     if (/^test\/built-ins\/Function\/prototype\/bind\/15\.3\.4\.5-2-[345689]\.js$/.test(row.path) && row.phase === "positive" &&
@@ -10081,6 +10107,11 @@ export function suggestionInputs(inventory) {
     const typedEditMatch = typedWithEditProfile(row.path);
     if (typedEditMatch) {
       candidates.push(JSON.stringify([row.path,typedEditMatch,...split(inventory.read(row))]));
+      continue;
+    }
+    const typedWithResizeMatch = typedWithResizeProfile(row.path);
+    if (typedWithResizeMatch) {
+      candidates.push(JSON.stringify([row.path,typedWithResizeMatch,...split(inventory.read(row))]));
       continue;
     }
     const inputProfile = typedInputProfile(row.path);
