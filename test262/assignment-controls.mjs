@@ -580,7 +580,7 @@ export function compareAssignments(harness) {
   // Replay positive examples and deliberate assertion failures in fresh realms.
   for (const [group, pass, fail, helper = "false"] of [
     ["JSONReplacerArguments",2,2,"true"],
-    ["JSONReplacerHolder",2,3],
+    ["JSONReplacerHolder",2,3,"properties"],
     ["JSONReplacerAppend",3,2],
     ["JSONReplacerSwitch",3,3],
     ["JSONGetterOrder",6,4],
@@ -589,6 +589,7 @@ export function compareAssignments(harness) {
     ["JSONArrayExit",4,3],
     ["JSONNamespace",3,3],
     ["JSONIgnoredKeys",3,2],
+    ["DescriptorSetter",2,2,"properties"],
     ["DescriptorDiagnostic",2,2,"properties"],
   ]) {
     for (const [suffix, total, valid] of [["Ordinary", pass, "true"], ["Wrong", fail, "false"]]) {

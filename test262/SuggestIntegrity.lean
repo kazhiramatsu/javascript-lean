@@ -1,4 +1,5 @@
 import Test262DescriptorDiagnostic
+import Test262DescriptorSetter
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -13,6 +14,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := DescriptorDiagnostic.lexAll body | none
     let p ← DescriptorDiagnostic.parse ts
     guard (DescriptorDiagnostic.check p)
+    return kind
+  | ["descriptorSetter"] => do
+    guard (headerOK header)
+    let .ok ts := DescriptorSetter.lexAll body | none
+    let p ← DescriptorSetter.parse ts
+    guard (DescriptorSetter.check p)
     return kind
   | _ => none
 

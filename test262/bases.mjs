@@ -1530,6 +1530,7 @@ const groups = {
   ReplayIteratorInvalidInner: ["IteratorInvalidInner"],
   ReplayIteratorFlatDelegate: ["IteratorFlatDelegate"],
   ReplayDescriptorDiagnostic: ["DescriptorDiagnostic"],
+  ReplayDescriptorSetter: ["DescriptorSetter"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
