@@ -1,0 +1,289 @@
+{
+  "inputs": {
+    "./dep-then_FIXTURE.js": "dd109cef770bdca7d6bdbbfbcd265a207637dad1ec91fe93e8627de0f717992c",
+    "./setup_FIXTURE.js": "d2aa02db730113a30761791619d6b4e9bbabdde9f27d018caa1025d8c2679856",
+    "./dep_FIXTURE.js": "11bfb5a7c748da448d49d1edc82fb14a0423d5a8b80eedb591330728f3837bdf"
+  },
+  "roots": {
+    "test/language/import/import-defer/evaluation-triggers/ignore-exported-then-defineOwnProperty.js": {
+      "sha256": "bf27f6aaafdbe88e909b53c741833814f9ac13e255af702418efa696c81e94d1",
+      "dependency": "./dep-then_FIXTURE.js"
+    },
+    "test/language/import/import-defer/evaluation-triggers/ignore-exported-then-delete.js": {
+      "sha256": "17e852b346db341babd6fd6faea0ba282b27a3798b7a05ed6af409e77b8b905d",
+      "dependency": "./dep-then_FIXTURE.js"
+    },
+    "test/language/import/import-defer/evaluation-triggers/ignore-exported-then-get-in-prototype.js": {
+      "sha256": "20b9e260d258a28a115b11dc3c634f3e2d0ab66479353bc67895cb950f4ca984",
+      "dependency": "./dep-then_FIXTURE.js"
+    },
+    "test/language/import/import-defer/evaluation-triggers/ignore-exported-then-get.js": {
+      "sha256": "a3a3667cbc639df15bc42d7a08911caec20586c36b8410b3d8296f8713ef6ff8",
+      "dependency": "./dep-then_FIXTURE.js"
+    },
+    "test/language/import/import-defer/evaluation-triggers/ignore-exported-then-getOwnProperty.js": {
+      "sha256": "d6104aa328f923cb52827b7b20a5785dcbc4532e41a5d2ee0cebd553801400a5",
+      "dependency": "./dep-then_FIXTURE.js"
+    },
+    "test/language/import/import-defer/evaluation-triggers/ignore-exported-then-hasProperty-in-prototype.js": {
+      "sha256": "cfab4340be0bf8e2535999a9ce47351e1c78decae635cdba0353e09265331ac7",
+      "dependency": "./dep-then_FIXTURE.js"
+    },
+    "test/language/import/import-defer/evaluation-triggers/ignore-exported-then-hasProperty.js": {
+      "sha256": "4120d875186f78da564aeacb16af9a7e00d001cfc82def5a315a0dc472ffd905",
+      "dependency": "./dep-then_FIXTURE.js"
+    },
+    "test/language/import/import-defer/evaluation-triggers/ignore-exported-then-super-get.js": {
+      "sha256": "e9dbc60c0d942d1665eee2b3a093a984730b64d120e785790f47b7c9a1f90698",
+      "dependency": "./dep-then_FIXTURE.js"
+    },
+    "test/language/import/import-defer/evaluation-triggers/ignore-exported-then-super-property-define.js": {
+      "sha256": "7d3a4c8b003bd92542aa11cd19fc3a4b31e1b0fa63c126713a3c509e214c187d",
+      "dependency": "./dep-then_FIXTURE.js"
+    },
+    "test/language/import/import-defer/evaluation-triggers/ignore-exported-then-super-property-set-exported.js": {
+      "sha256": "737df3603b86291eaa3a5f977d99f360649c81dab2a6ed951489f81200b3b7c2",
+      "dependency": "./dep-then_FIXTURE.js"
+    },
+    "test/language/import/import-defer/evaluation-triggers/ignore-getPrototypeOf.js": {
+      "sha256": "8c11cf11432b7358df876e3d5f1f632c117189ebda9e85a42a0e1a92d4a89e36",
+      "dependency": "./dep_FIXTURE.js"
+    },
+    "test/language/import/import-defer/evaluation-triggers/ignore-isExtensible.js": {
+      "sha256": "3d488ea7183fa15d3f0d2a8ca297b39ca387706ac47447ea00f6ba194bf40f94",
+      "dependency": "./dep_FIXTURE.js"
+    },
+    "test/language/import/import-defer/evaluation-triggers/ignore-not-exported-then-defineOwnProperty.js": {
+      "sha256": "f013a9a563157f20f05b8665a1812d164cb534500bd8854a88441ad6f92ffc55",
+      "dependency": "./dep_FIXTURE.js"
+    },
+    "test/language/import/import-defer/evaluation-triggers/ignore-not-exported-then-delete.js": {
+      "sha256": "42af2098db709bd37a352f5efe010e4b1caacdc7b3edfacc9726c588ac892c5f",
+      "dependency": "./dep_FIXTURE.js"
+    },
+    "test/language/import/import-defer/evaluation-triggers/ignore-not-exported-then-get-in-prototype.js": {
+      "sha256": "efa4e409224f31a8878ff04a5707815c24ec499210f17bf73617263c8c782879",
+      "dependency": "./dep_FIXTURE.js"
+    },
+    "test/language/import/import-defer/evaluation-triggers/ignore-not-exported-then-get.js": {
+      "sha256": "b687f90db4c2fccf5a4f9cc4f73efba79a7925b8bb27222dcf8eaf4e940b6276",
+      "dependency": "./dep_FIXTURE.js"
+    },
+    "test/language/import/import-defer/evaluation-triggers/ignore-not-exported-then-getOwnProperty.js": {
+      "sha256": "96ea3fd0f93880365f8a2d0263e0cf35d2d89438349f8c427cc8a1013cac0de7",
+      "dependency": "./dep_FIXTURE.js"
+    },
+    "test/language/import/import-defer/evaluation-triggers/ignore-not-exported-then-hasProperty-in-prototype.js": {
+      "sha256": "ed281b079747741e08238027481609360af6b3e71fb6fbfb3c6f669dab92eee6",
+      "dependency": "./dep_FIXTURE.js"
+    },
+    "test/language/import/import-defer/evaluation-triggers/ignore-not-exported-then-hasProperty.js": {
+      "sha256": "3f214d2d28a95885056bcaa2c3a6bc2ee152b49c480937b60244261e2509f9ee",
+      "dependency": "./dep_FIXTURE.js"
+    },
+    "test/language/import/import-defer/evaluation-triggers/ignore-not-exported-then-super-get.js": {
+      "sha256": "6709a0365499792ccb3f82d2fba507a5873bb5e12dc8ab415df9cd0c7e916648",
+      "dependency": "./dep_FIXTURE.js"
+    },
+    "test/language/import/import-defer/evaluation-triggers/ignore-not-exported-then-super-property-define.js": {
+      "sha256": "8b0c26ed8b03dd03a77f41c7332e8dee5cd4177806eec3bb725dab46a2b102f2",
+      "dependency": "./dep_FIXTURE.js"
+    },
+    "test/language/import/import-defer/evaluation-triggers/ignore-not-exported-then-super-property-set-exported.js": {
+      "sha256": "76e1e777304ee0c5deb7ff773dd62bde1fb08af885c2fb757a9107f9812c76a1",
+      "dependency": "./dep_FIXTURE.js"
+    },
+    "test/language/import/import-defer/evaluation-triggers/ignore-preventExtensions.js": {
+      "sha256": "36563b634df1373f36596d44d01a2ec8d8668c95f7237fc8129978a38d8d970a",
+      "dependency": "./dep_FIXTURE.js"
+    },
+    "test/language/import/import-defer/evaluation-triggers/ignore-private-name-access.js": {
+      "sha256": "c27c1491c92fa63a82ff16520ac4776ae17317ff9fc0c328bcd2b6f8f3fe97d0",
+      "dependency": "./dep_FIXTURE.js"
+    },
+    "test/language/import/import-defer/evaluation-triggers/ignore-set-string-exported.js": {
+      "sha256": "a320ae97deed694cf5b163f1f28780b02476acaa3f52f1e5d4776290c6c0475d",
+      "dependency": "./dep_FIXTURE.js"
+    },
+    "test/language/import/import-defer/evaluation-triggers/ignore-set-string-not-exported.js": {
+      "sha256": "d89567cacf26676ec7f9f85082d93528aa25e2e50d9a5a37c2350d63411c9240",
+      "dependency": "./dep_FIXTURE.js"
+    },
+    "test/language/import/import-defer/evaluation-triggers/ignore-setPrototypeOf.js": {
+      "sha256": "edaa8eb0362ef4b3f410f91b94c7f1c4e3bc101a215cc59cc94840da63df56c7",
+      "dependency": "./dep_FIXTURE.js"
+    },
+    "test/language/import/import-defer/evaluation-triggers/ignore-symbol-other-defineOwnProperty.js": {
+      "sha256": "2bffbae0a815fb5eec2eb0704183ffad93b33bd6a5428f3338d165db604d4a67",
+      "dependency": "./dep_FIXTURE.js"
+    },
+    "test/language/import/import-defer/evaluation-triggers/ignore-symbol-other-delete.js": {
+      "sha256": "35b44ce95388d1f83133be00da1c7862dbc799d9c033fd916e8c6a7590bf67fa",
+      "dependency": "./dep_FIXTURE.js"
+    },
+    "test/language/import/import-defer/evaluation-triggers/ignore-symbol-other-get-in-prototype.js": {
+      "sha256": "da3f1a7e7247b9ecfdeb52bf60c3834f97fe83d20e0a3cfc3a9a7a0c79dd4c06",
+      "dependency": "./dep_FIXTURE.js"
+    },
+    "test/language/import/import-defer/evaluation-triggers/ignore-symbol-other-get.js": {
+      "sha256": "15b13332719b86f9738a142fa813b049df6e9f218352df0df0c6a928953230bc",
+      "dependency": "./dep_FIXTURE.js"
+    },
+    "test/language/import/import-defer/evaluation-triggers/ignore-symbol-other-getOwnProperty.js": {
+      "sha256": "1a2f3259387c3a8789c98cf9fcbdd54b87f3984e7629a6b0a76f44f936fe5516",
+      "dependency": "./dep_FIXTURE.js"
+    },
+    "test/language/import/import-defer/evaluation-triggers/ignore-symbol-other-hasProperty-in-prototype.js": {
+      "sha256": "40be15936ef05ddda87d0e7064d6feb767bb893adff5cd378b6de16b6ac57cb4",
+      "dependency": "./dep_FIXTURE.js"
+    },
+    "test/language/import/import-defer/evaluation-triggers/ignore-symbol-other-hasProperty.js": {
+      "sha256": "db9ff77d4470695502338e18b14a371b20d3dd59bafd9ab5557855ec70e01482",
+      "dependency": "./dep_FIXTURE.js"
+    },
+    "test/language/import/import-defer/evaluation-triggers/ignore-symbol-other-super-get.js": {
+      "sha256": "2c3c284c234612a526a0d0ce04b6d0d58215bf0ee7c2a786020dc911326aec97",
+      "dependency": "./dep_FIXTURE.js"
+    },
+    "test/language/import/import-defer/evaluation-triggers/ignore-symbol-other-super-property-define.js": {
+      "sha256": "e7d8bdcb7c66846234ab733e795438f60042c0e67d0a7065f14d7f40e08a5acf",
+      "dependency": "./dep_FIXTURE.js"
+    },
+    "test/language/import/import-defer/evaluation-triggers/ignore-symbol-other-super-property-set-exported.js": {
+      "sha256": "66ce37247bf7ba7e21daed6333cf303b6d910c3dd96fa7b760280254c5378b57",
+      "dependency": "./dep_FIXTURE.js"
+    },
+    "test/language/import/import-defer/evaluation-triggers/ignore-symbol-toStringTag-defineOwnProperty.js": {
+      "sha256": "2710ea6f76fe3c0ac74a1273a523cdd33ccf68b00a34fe61b6dee94a819c3b8b",
+      "dependency": "./dep_FIXTURE.js"
+    },
+    "test/language/import/import-defer/evaluation-triggers/ignore-symbol-toStringTag-delete.js": {
+      "sha256": "e44890fad4b940933eb89f0b3104030214d4a5ea1178ac544ccaecc3f5bd88c1",
+      "dependency": "./dep_FIXTURE.js"
+    },
+    "test/language/import/import-defer/evaluation-triggers/ignore-symbol-toStringTag-get-in-prototype.js": {
+      "sha256": "d11b0bb20d8d8ab4f1e48827d0723aa983db1fcdc3fb4fa0eea333bc57848535",
+      "dependency": "./dep_FIXTURE.js"
+    },
+    "test/language/import/import-defer/evaluation-triggers/ignore-symbol-toStringTag-get.js": {
+      "sha256": "bf552ff576d188009f71cd08fe95b3e3886fec3b800b4d09711faf1ba28f892a",
+      "dependency": "./dep_FIXTURE.js"
+    },
+    "test/language/import/import-defer/evaluation-triggers/ignore-symbol-toStringTag-getOwnProperty.js": {
+      "sha256": "8728f7d8fc1f849c3f0797263afc7e795a247861e89cb6a76de48e41d37662e9",
+      "dependency": "./dep_FIXTURE.js"
+    },
+    "test/language/import/import-defer/evaluation-triggers/ignore-symbol-toStringTag-hasProperty-in-prototype.js": {
+      "sha256": "cd4d998388978dd23a9b970348eafe86c8fbc4e14c78683682aa303e00b2e04c",
+      "dependency": "./dep_FIXTURE.js"
+    },
+    "test/language/import/import-defer/evaluation-triggers/ignore-symbol-toStringTag-hasProperty.js": {
+      "sha256": "4cc202082f4586a23e997bfd61798fca318465008a7050a96b018e8b722dbf57",
+      "dependency": "./dep_FIXTURE.js"
+    },
+    "test/language/import/import-defer/evaluation-triggers/ignore-symbol-toStringTag-super-get.js": {
+      "sha256": "186ca4e05ca499d9cb7f4ed1e154948319f4a8dd363e9cd4157398dea727a012",
+      "dependency": "./dep_FIXTURE.js"
+    },
+    "test/language/import/import-defer/evaluation-triggers/ignore-symbol-toStringTag-super-property-define.js": {
+      "sha256": "c9c1e97ebf94ed5a8efc69dce7fc02e98b2718b3b8859c5e05e243c1d4f31564",
+      "dependency": "./dep_FIXTURE.js"
+    },
+    "test/language/import/import-defer/evaluation-triggers/ignore-symbol-toStringTag-super-property-set-exported.js": {
+      "sha256": "ef67903589f3aea82686904ee25dfd468f2ce93d98648960c082a4e3e7cf3343",
+      "dependency": "./dep_FIXTURE.js"
+    },
+    "test/language/import/import-defer/evaluation-triggers/trigger-exported-string-defineOwnProperty.js": {
+      "sha256": "ae81566e80bf48d2eb0f52703f45e600abf8c7e832c89f8cb0b584652896e803",
+      "dependency": "./dep_FIXTURE.js"
+    },
+    "test/language/import/import-defer/evaluation-triggers/trigger-exported-string-delete.js": {
+      "sha256": "06352aba68b79edcdced7b99c3899ea7dcb8e5ce02a7f954d614c661d7744b95",
+      "dependency": "./dep_FIXTURE.js"
+    },
+    "test/language/import/import-defer/evaluation-triggers/trigger-exported-string-get-in-prototype.js": {
+      "sha256": "0528d4e7b123eb7b6bf1bdf23cb9b1e59191f04b73e36342fea2ef72f42d10c4",
+      "dependency": "./dep_FIXTURE.js"
+    },
+    "test/language/import/import-defer/evaluation-triggers/trigger-exported-string-get.js": {
+      "sha256": "acf3d510a06344dd9d4fc6f482100dcd512622febce2021bb0cdf9d1a5228898",
+      "dependency": "./dep_FIXTURE.js"
+    },
+    "test/language/import/import-defer/evaluation-triggers/trigger-exported-string-getOwnProperty.js": {
+      "sha256": "9f1348de19df80c881c8c0e503441885bd05d7927e3c7861ff9909ce1a74c730",
+      "dependency": "./dep_FIXTURE.js"
+    },
+    "test/language/import/import-defer/evaluation-triggers/trigger-exported-string-hasProperty-in-prototype.js": {
+      "sha256": "b71b5689099b1c3ae92a5a942649be557b54d93909b1ead840156e1a72680a36",
+      "dependency": "./dep_FIXTURE.js"
+    },
+    "test/language/import/import-defer/evaluation-triggers/trigger-exported-string-hasProperty.js": {
+      "sha256": "5ddb6ba0725850c38126508bb2b0fa1e407e1d6e48c6ff02a579447ccf334a64",
+      "dependency": "./dep_FIXTURE.js"
+    },
+    "test/language/import/import-defer/evaluation-triggers/trigger-exported-string-super-get.js": {
+      "sha256": "79dddaf1acca517491ae2a85a266cb669274743c6889a8a79db048fb28a5ea48",
+      "dependency": "./dep_FIXTURE.js"
+    },
+    "test/language/import/import-defer/evaluation-triggers/trigger-exported-string-super-property-define.js": {
+      "sha256": "8e1fffb2bf41edff4f73791beb421fb0327f97740767e2e527fe96b1729cfe4c",
+      "dependency": "./dep_FIXTURE.js"
+    },
+    "test/language/import/import-defer/evaluation-triggers/trigger-exported-string-super-property-set-exported.js": {
+      "sha256": "5e27f96ad823f06e977d76c4d44deee40ded64cd058cc34e43b97d50d45e4241",
+      "dependency": "./dep_FIXTURE.js"
+    },
+    "test/language/import/import-defer/evaluation-triggers/trigger-not-exported-string-defineOwnProperty.js": {
+      "sha256": "5c7bd4c3b8a6a4138b504593b685811a19c7f0a3235eab556b10c031884dc14e",
+      "dependency": "./dep_FIXTURE.js"
+    },
+    "test/language/import/import-defer/evaluation-triggers/trigger-not-exported-string-delete.js": {
+      "sha256": "e36437aceb5e124762b0bcbfddbbaab400a5dc5303cd69cf71ca341ce9936494",
+      "dependency": "./dep_FIXTURE.js"
+    },
+    "test/language/import/import-defer/evaluation-triggers/trigger-not-exported-string-get-in-prototype.js": {
+      "sha256": "ddbd031f2187ad5b2e82bab6365b3888889fa771e257c2c024bdacd76fddca8c",
+      "dependency": "./dep_FIXTURE.js"
+    },
+    "test/language/import/import-defer/evaluation-triggers/trigger-not-exported-string-get.js": {
+      "sha256": "850054f766771300e3378a09dd1f353501e5d5a7ce943770bdeb609a04dcec13",
+      "dependency": "./dep_FIXTURE.js"
+    },
+    "test/language/import/import-defer/evaluation-triggers/trigger-not-exported-string-getOwnProperty.js": {
+      "sha256": "35e14700a5f36379155090366d9a572c0506da20771cf338629e33083f6fbec8",
+      "dependency": "./dep_FIXTURE.js"
+    },
+    "test/language/import/import-defer/evaluation-triggers/trigger-not-exported-string-hasProperty-in-prototype.js": {
+      "sha256": "7ee2d8b9813b3bcf9d8cacf85c62139982cff11ae96ee07d7df4472a79a81065",
+      "dependency": "./dep_FIXTURE.js"
+    },
+    "test/language/import/import-defer/evaluation-triggers/trigger-not-exported-string-hasProperty.js": {
+      "sha256": "e253e24ff13a8bff6363a13a0565a81eb0ffe37e6deceba9c4d0b2fadd2951b8",
+      "dependency": "./dep_FIXTURE.js"
+    },
+    "test/language/import/import-defer/evaluation-triggers/trigger-not-exported-string-super-get.js": {
+      "sha256": "2aba4bfe13e4c38ef585e5b35796690c97a6ad5bdf4e9f6d37fd1573a33e5f9d",
+      "dependency": "./dep_FIXTURE.js"
+    },
+    "test/language/import/import-defer/evaluation-triggers/trigger-not-exported-string-super-property-define.js": {
+      "sha256": "d8a42ef4a4807d97a779bcd9048d52d2a9f0f89df29c8ff2f85cd4cc598fe964",
+      "dependency": "./dep_FIXTURE.js"
+    },
+    "test/language/import/import-defer/evaluation-triggers/trigger-not-exported-string-super-property-set-exported.js": {
+      "sha256": "f16fc2a2f5dab555ca9f9e74c2181e546e643696d0217230c4343f61557ca103",
+      "dependency": "./dep_FIXTURE.js"
+    },
+    "test/language/import/import-defer/evaluation-triggers/trigger-ownPropertyKey-names.js": {
+      "sha256": "982c05fccafa0d33a2e3aac227b7bd8d5ac566267e45303a423fd6fc195b5840",
+      "dependency": "./dep_FIXTURE.js"
+    },
+    "test/language/import/import-defer/evaluation-triggers/trigger-ownPropertyKeys-symbols.js": {
+      "sha256": "47cbe93407be376e015a5483ee38b34c4e8ebc66f0ffdc2074a03533d07282c0",
+      "dependency": "./dep_FIXTURE.js"
+    },
+    "test/language/import/import-defer/evaluation-triggers/trigger-ownPropertyKeys.js": {
+      "sha256": "5c4ec175c976d76ecddac6d7aaa9acb0adb6e2fe088db63fd95eab9f0bc5f3f6",
+      "dependency": "./dep_FIXTURE.js"
+    }
+  }
+}
