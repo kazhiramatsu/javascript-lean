@@ -14,7 +14,7 @@ open GeneratorMeta (V Store key str flag num unpack repack guarded)
 set_option maxHeartbeats 3200000
 set_option exponentiation.threshold 4096
 
-#print axioms JsProof.Test262.TypedWithEdit.TypedMutation.change
+#print axioms JsProof.Test262.TypedMutation.change
 #print axioms JsProof.Test262.TypedWithEdit.invoked
 #print axioms JsProof.Test262.TypedWithEdit.selected
 #print axioms JsProof.Test262.TypedWithEdit.visited
