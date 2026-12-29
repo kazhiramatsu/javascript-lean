@@ -48742,5 +48742,21 @@
     "test/built-ins/JSON/stringify/value-array-proxy.js",
     "test/built-ins/JSON/stringify/value-object-proxy-revoked.js",
     "test/built-ins/JSON/stringify/value-object-proxy.js"
+  ],
+  "jsonStringProxyRealm": [
+    "test/built-ins/JSON/stringify/replacer-array-proxy-revoked-realm.js"
+  ],
+  "typedImmutableBufferBrand": [
+    "test/built-ins/ArrayBuffer/prototype/immutable/this-has-no-arraybufferdata-internal.js",
+    "test/built-ins/ArrayBuffer/prototype/immutable/this-is-not-object.js",
+    "test/built-ins/ArrayBuffer/prototype/immutable/this-is-sharedarraybuffer.js"
+  ],
+  "typedImmutableBufferMethod": [
+    "test/built-ins/ArrayBuffer/prototype/sliceToImmutable/this-has-no-arraybufferdata-internal.js",
+    "test/built-ins/ArrayBuffer/prototype/sliceToImmutable/this-is-not-object.js",
+    "test/built-ins/ArrayBuffer/prototype/sliceToImmutable/this-is-sharedarraybuffer.js",
+    "test/built-ins/ArrayBuffer/prototype/transferToImmutable/this-has-no-arraybufferdata-internal.js",
+    "test/built-ins/ArrayBuffer/prototype/transferToImmutable/this-is-not-object.js",
+    "test/built-ins/ArrayBuffer/prototype/transferToImmutable/this-is-sharedarraybuffer.js"
   ]
 }

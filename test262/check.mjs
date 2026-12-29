@@ -4418,8 +4418,15 @@ const modules = [
   "ObjectProxyChainOwn", "Test262JSONStringProxySlot", "Test262JSONStringProxyHooks",
   "Test262JSONStringProxyWorld", "Test262JSONStringProxyRun", "Test262JSONStringProxySyntax",
   "Test262JSONStringProxyRead", "Test262JSONStringProxy",
+  "Test262JSONStringProxyRealmHost", "Test262JSONStringProxyRealmRun",
+  "Test262JSONStringProxyRealmRead", "Test262JSONStringProxyRealm",
+  "ObjectBufferProtection", "Test262BufferBrandRealm", "Test262BufferBrandRun",
+  "Test262BufferBrandLex", "Test262BufferBrandTerms", "Test262BufferBrandRead", "Test262BufferBrand",
 ];
 const checks = [
+  "Test262BufferBrandTests",
+  "Test262JSONStringProxyRealmAudit", "Test262JSONStringProxyRealmBoundary",
+  "Test262JSONStringProxyRealmOrdinary", "Test262JSONStringProxyRealmWrong",
   "Test262JSONStringProxyAudit", "Test262JSONStringProxyBoundary", "Test262JSONStringProxyOrdinary",
   "Test262JSONStringProxyWrong",
   "Test262TypedJoinFormatTests",
@@ -8177,6 +8184,8 @@ const profiles = {
   typedImmutableDescriptor: { phase: "positive", template: "TypedImmutableDescriptor", includes: ["testTypedArray.js","compareArray.js","propertyHelper.js"] },
   typedImmutableDefine: { phase: "positive", template: "TypedImmutableDefine", includes: ["testTypedArray.js","compareArray.js","deepEqual.js"] },
   typedChangePreserves: { phase: "positive", template: "TypedChangePreserves", includes: ["testTypedArray.js","compareArray.js"] },
+  typedImmutableBufferBrand: { phase: "positive", template: "BufferBrand" },
+  typedImmutableBufferMethod: { phase: "positive", template: "BufferBrandMethod", includes: ["compareArray.js"] },
   typedImmutableAtomic: { phase: "positive", template: "TypedImmutableAtomic", includes: ["compareArray.js","testTypedArray.js"] },
   typedSetSameResize: { phase: "positive", template: "TypedSetSameResize", includes: ["testTypedArray.js","compareArray.js"] },
   typedSliceCast: { phase: "positive", template: "TypedSliceCast", includes: ["testTypedArray.js","compareArray.js"] },
@@ -8221,6 +8230,7 @@ const profiles = {
   jsonStringNumber: { phase: "positive", template: "JSONStringNumber" },
   jsonStringEscapes: { phase: "positive", template: "JSONStringEscapes" },
   jsonStringProxy: { phase: "positive", template: "JSONStringProxy" },
+  jsonStringProxyRealm: { phase: "positive", template: "JSONStringProxyRealm", hosts: 1 },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -8497,9 +8507,9 @@ const specialMath = /^test\/built-ins\/Math\/(?!sumPrecise\/|pow\/)[a-z0-9]+\/(?
 const standardProfiles = new Set([
   "mathExact", "intrinsicPresence", "jsonDirect", "jsonControlLoop", "jsonMember",
   "jsonCoercion", "jsonReviver", "jsonReviverOrder",
-  "jsonGetter", "jsonTrap", "jsonVisibility", "jsonWrapper", "jsonSourceScalar", "jsonSourceContainer", "jsonForwardAppend", "jsonForwardReplace", "jsonStringify", "jsonStringMethods", "jsonStringNumber", "jsonStringEscapes", "jsonStringProxy", "jsonLocked", "jsonInherited",
+  "jsonGetter", "jsonTrap", "jsonVisibility", "jsonWrapper", "jsonSourceScalar", "jsonSourceContainer", "jsonForwardAppend", "jsonForwardReplace", "jsonStringify", "jsonStringMethods", "jsonStringNumber", "jsonStringEscapes", "jsonStringProxy", "jsonStringProxyRealm", "jsonLocked", "jsonInherited",
 ]);
-const stringifyProfiles = new Set(["jsonStringify", "jsonStringProxy", "jsonStringEscapes", "jsonStringMethods", "jsonStringNumber"]);
+const stringifyProfiles = new Set(["jsonStringify", "jsonStringProxyRealm", "jsonStringProxy", "jsonStringEscapes", "jsonStringMethods", "jsonStringNumber"]);
 const stringifyScript = /^test\/built-ins\/JSON\/stringify\/(?!(?:name|length|not-a-constructor|prop-desc|builtin)\.js$)[^/]+\.js$/;
 const directJSONScript = /^test\/built-ins\/JSON\/parse\/(?!(?:name|length|not-a-constructor|prop-desc|builtin)\.js$)[^/]+\.js$/;
 const datePresent = /^test\/built-ins\/Date\/prototype\/S15\.9\.5_A(?:0[1-9]|[123][0-9]|4[0-2])_T1\.js$/;
@@ -8514,7 +8524,8 @@ export function route(row, profile) {
       datePresent : stringifyProfiles.has(profile) ? stringifyScript : directJSONScript;
     assert.ok(accepted.test(row.path),row.path);
     assert.deepEqual(row.flags,[],row.path);
-    assert.ok(!row.features.includes("cross-realm"),row.path);
+    assert.equal(row.features.includes("cross-realm"),profile === "jsonStringProxyRealm",row.path);
+    if (profile === "jsonStringProxyRealm") assert.deepEqual(row.features,["cross-realm","Proxy"],row.path);
   }
   if (profile === "regExpGlobalPrint" || row.path === arrayPrintPath) printMetadata(row,profile);
   if (concatProfile(profile) || concatPath(row.path)) concatMetadata(row,profile);
@@ -10786,13 +10797,14 @@ export function suggestionInputs(inventory) {
     if (row.path === evalSpreadPath || noDiagnostic.includes(row.path) || isDiagnostic(row.path) || publicationPath(row.path) || callTailPath(row.path) || tailPath(row.path) || regionPath(row.path) || sumPath(row.path) || variantPath(row.path) || regExpSetFoldPath(row.path) || unicodeGap.includes(row.path) || keyProfile(row.path) || environmentChange(row.path)) continue;
     if (row.path === bindingPath || row.path === typedPath) continue;
     const stringify = stringifyScript.test(row.path);
+    const otherJSON = stringify && row.features.join(",")==="cross-realm,Proxy";
     const jsonContext = directJSONScript.test(row.path) && row.includes.join(",") === "compareArray.js,propertyHelper.js";
     const jsonWrapper = directJSONScript.test(row.path) && row.includes.join(",") === "propertyHelper.js";
     const jsonOrder = directJSONScript.test(row.path) && row.includes.join(",") === "compareArray.js";
     if ((specialMath.test(row.path) || datePresent.test(row.path) || directJSONScript.test(row.path) || stringify) &&
         row.phase === "positive" && (!row.includes.length || jsonOrder || jsonWrapper || jsonContext) && !row.flags.length &&
-        !row.features.includes("cross-realm") && row.modes.join(",")==="sloppy,strict") {
-      const profile=stringify ? "jsonStringify" : specialMath.test(row.path) ? "mathExact" : datePresent.test(row.path) ?
+        (otherJSON || !row.features.includes("cross-realm")) && row.modes.join(",")==="sloppy,strict") {
+      const profile=otherJSON ? "jsonStringProxyRealm" : stringify ? "jsonStringify" : specialMath.test(row.path) ? "mathExact" : datePresent.test(row.path) ?
         "intrinsicPresence" : jsonContext ? "jsonSourceScalar" : jsonWrapper ? "jsonWrapper" : jsonOrder ? "jsonReviverOrder" : "jsonDirect";
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;
