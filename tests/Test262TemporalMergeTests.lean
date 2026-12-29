@@ -60,12 +60,21 @@ def lunar (year : Nat) (subject : String) (error : String) :=
   "assert.throws(" ++ error ++ ",()=>" ++ subject ++ ".with({eraYear:4,era:'ad'}),'bad',);"
 
 theorem noEra : accepts (lunar 1981 "instance" "TypeError") = true := by kernel_rfl
-theorem uncharted : accepts (lunar 1982 "instance" "TypeError") = false := by kernel_rfl
+theorem uncharted : accepts (lunar 2101 "instance" "TypeError") = false := by kernel_rfl
 theorem wrongReceiver : accepts (lunar 1981 "other" "TypeError") = false := by kernel_rfl
 theorem wrongError : accepts (lunar 1981 "instance" "RangeError") = false := by kernel_rfl
 
+theorem china2018 : ((Civil.System.chinese.plan 2018).bind fun z =>
+    CalendarMonth.width z.widths 8) = some 30 := by kernel_rfl
+theorem korea2017 : ((Civil.System.dangi.plan 2017).bind fun z =>
+    z.ordinal ⟨5,true⟩) = some 6 := by kernel_rfl
+theorem different2017 : ((Civil.System.chinese.plan 2017).bind fun z =>
+    z.ordinal ⟨5,true⟩) = none := by kernel_rfl
+
 end JsProof.Test262.TemporalMerge.Control
 
+#print axioms JsProof.Objects.Temporal.Civil.count
+#print axioms JsProof.Objects.Temporal.Civil.month_count
 #print axioms JsProof.Objects.Temporal.Civil.roundtrip
 #print axioms JsProof.Objects.Temporal.Civil.compatible
 #print axioms JsProof.Objects.Temporal.Civil.position
@@ -122,3 +131,6 @@ end JsProof.Test262.TemporalMerge.Control
 #print axioms JsProof.Test262.TemporalMerge.Control.uncharted
 #print axioms JsProof.Test262.TemporalMerge.Control.wrongReceiver
 #print axioms JsProof.Test262.TemporalMerge.Control.wrongError
+#print axioms JsProof.Test262.TemporalMerge.Control.china2018
+#print axioms JsProof.Test262.TemporalMerge.Control.korea2017
+#print axioms JsProof.Test262.TemporalMerge.Control.different2017

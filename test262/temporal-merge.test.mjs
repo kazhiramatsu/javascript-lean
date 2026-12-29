@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import test from "node:test";
+import { execFileSync } from "node:child_process";
 import { civilYear, isMerge } from "./temporal-merge.mjs";
 import { observeTemporal, temporalMetadata, temporalNode } from "./temporal.mjs";
 
@@ -11,9 +12,17 @@ test("calendar years retain their era near the beginning of the common era", () 
   assert.equal(civilYear("gregory",0).widths[1],29);
   assert.equal(civilYear("hebrew",5784).widths.length,13);
   assert.equal(civilYear("hebrew",5783).widths.length,12);
-  assert.throws(() => civilYear("islamic-umalqura",1446));
-  assert.throws(() => civilYear("dangi",1980));
-  assert.throws(() => civilYear("chinese",1982));
+  assert.throws(() => civilYear("islamic-umalqura",1601));
+  assert.throws(() => civilYear("dangi",1899));
+  assert.throws(() => civilYear("chinese",2101));
+});
+
+test("two endpoints in every ICU4X month agree with the separate native runtime",
+    {skip:!process.env.TEST262_TEMPORAL_NODE}, () => {
+  const url = new URL("./temporal-merge.mjs",import.meta.url).href;
+  const body = 'import { checkCivilTables } from '+JSON.stringify(url)+'; checkCivilTables(true);';
+  execFileSync(process.env.TEST262_TEMPORAL_NODE,["--input-type=module","--eval",body],
+    {timeout:30000,encoding:"utf8"});
 });
 
 const path = "test/intl402/Temporal/PlainDate/prototype/with/mutually-exclusive-fields-gregory.js";

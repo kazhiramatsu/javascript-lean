@@ -46902,5 +46902,23 @@
     "test/annexB/language/expressions/typeof/emulates-undefined.js",
     "test/annexB/language/statements/if/emulated-undefined.js",
     "test/annexB/language/statements/switch/emulates-undefined.js"
+  ],
+  "htmlDDAProtocol": [
+    "test/annexB/built-ins/String/prototype/match/custom-matcher-emulates-undefined.js",
+    "test/annexB/built-ins/String/prototype/matchAll/custom-matcher-emulates-undefined.js",
+    "test/annexB/built-ins/String/prototype/replace/custom-replacer-emulates-undefined.js",
+    "test/annexB/built-ins/String/prototype/replaceAll/custom-replacer-emulates-undefined.js",
+    "test/annexB/built-ins/String/prototype/search/custom-searcher-emulates-undefined.js",
+    "test/annexB/built-ins/String/prototype/split/custom-splitter-emulates-undefined.js"
+  ],
+  "asyncAtomicFast": [
+    "test/built-ins/Atomics/waitAsync/bigint/false-for-timeout-agent.js",
+    "test/built-ins/Atomics/waitAsync/bigint/negative-timeout-agent.js",
+    "test/built-ins/Atomics/waitAsync/bigint/null-for-timeout-agent.js",
+    "test/built-ins/Atomics/waitAsync/bigint/object-for-timeout-agent.js",
+    "test/built-ins/Atomics/waitAsync/false-for-timeout-agent.js",
+    "test/built-ins/Atomics/waitAsync/negative-timeout-agent.js",
+    "test/built-ins/Atomics/waitAsync/null-for-timeout-agent.js",
+    "test/built-ins/Atomics/waitAsync/object-for-timeout-agent.js"
   ]
 }

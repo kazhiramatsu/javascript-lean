@@ -5,6 +5,9 @@ import { performance } from "node:perf_hooks";
 import { identifyChild, planFor } from "./atomic-agent-meta.mjs";
 import { asyncAtomicAgentFor, identifyChild as identifyAsync, planFor as planAsync } from "./async-atomic-agent-meta.mjs";
 
+import { asyncAtomicFastFor, identifyChild as identifyFast, planFor as planFast } from "./async-atomic-fast-meta.mjs";
+import { dispatchFast, verifyFastWorker } from "./async-atomic-fast-worker.mjs";
+
 const {path,code,port,inspect}=workerData;
 const limits={timeout:1500};
 const sleepWord=new Int32Array(new SharedArrayBuffer(4));
@@ -29,17 +32,25 @@ const probe=new Script(`(() => {
         const objects=new Set(args.slice(1).filter(x=>typeof x==="object" && x!==null));
         const restore=[];
         for (const object of objects) {
-          const key=Object.hasOwn(object,Symbol.toPrimitive) ? Symbol.toPrimitive : "valueOf";
-          const previous=object[key];
-          object[key]=new Proxy(previous,{
-            apply(target,receiver,input) {
-              const hook={object,receiver,key,input};
-              hooks.push(hook);
-              try { return Reflect.apply(target,receiver,input); }
-              catch (error) { hook.caught=error; throw error; }
-            }
-          });
-          restore.push(()=>{object[key]=previous;});
+          const methods=Object.hasOwn(object,Symbol.toPrimitive)
+            ? [[object,Symbol.toPrimitive]]
+            : Object.hasOwn(object,"toString")
+              ? [[Object.getPrototypeOf(object),"valueOf"],[object,"toString"]]
+              : [[object,"valueOf"]];
+          for (const [owner,key] of methods) {
+            const previous=owner[key];
+            owner[key]=new Proxy(previous,{
+              apply(target,receiver,input) {
+                const hook={object,receiver,key,input};
+                hooks.push(hook);
+                try {
+                  hook.result=Reflect.apply(target,receiver,input);
+                  return hook.result;
+                } catch (error) { hook.caught=error; throw error; }
+              }
+            });
+            restore.push(()=>{owner[key]=previous;});
+          }
         }
         try {
           item.result=Reflect.apply(fn,self,args);
@@ -113,6 +124,11 @@ function resultText(step,plan,log) {
 }
 
 function verifyWorker(log,plan,buffer,events) {
+  if (plan.fast) {
+    const view=log.steps[0].args[0];
+    checkView(view,log,plan,buffer);
+    return verifyFastWorker(path,log,plan,events,view);
+  }
   const {stored,empty,zero,one,saved,kind,reports}=plan;
   const {steps,hooks,ops}=log;
   assert.equal(steps.length,empty ? 1 : 3,path);
@@ -161,7 +177,9 @@ function nextBroadcast() {
 }
 
 async function run() {
-  const plan=asyncAtomicAgentFor(path) === "asyncAtomicAgent"
+  const plan=asyncAtomicFastFor(path) === "asyncAtomicFast"
+    ? planFast(identifyFast(path,code).kind)
+    : asyncAtomicAgentFor(path) === "asyncAtomicAgent"
     ? planAsync(identifyAsync(path,code).kind) : planFor(identifyChild(path,code).kind);
   const ctx=createContext({},{
     codeGeneration:{strings:false,wasm:false},microtaskMode:"afterEvaluate"
@@ -216,10 +234,15 @@ async function run() {
   assert.equal(buffer.byteLength,plan.bytes,path);
   assert.equal(id,0,path);
   port.postMessage({op:"received"});
-  const bind=new Script('fn=>{globalThis.dispatch=()=>fn();}');
-  bind.runInContext(ctx,limits)(()=>Reflect.apply(action,undefined,[buffer,id]));
-  const done=new Script("dispatch()",{filename:"atomic-agent-child-dispatch.js"});
-  assert.equal(done.runInContext(ctx,limits),undefined,path);
+  const invoke=()=>Reflect.apply(action,undefined,[buffer,id]);
+  if (plan.fast) {
+    dispatchFast(path,ctx,limits,invoke,plan,log,events);
+  } else {
+    const bind=new Script('fn=>{globalThis.dispatch=()=>fn();}');
+    bind.runInContext(ctx,limits)(invoke);
+    const done=new Script("dispatch()",{filename:"atomic-agent-child-dispatch.js"});
+    assert.equal(done.runInContext(ctx,limits),undefined,path);
+  }
   assert.equal(left,true,path);
   if (inspect) verifyWorker(log,plan,buffer,events);
   port.postMessage({op:"done"});
