@@ -3,6 +3,19 @@
   "node": "v25.2.1",
   "groups": [
     {
+      "profile": "mathSum",
+      "phase": "positive",
+      "expected": null,
+      "observed": "TypeError",
+      "message": "Math.sumPrecise is not a function",
+      "files": [
+        "test/built-ins/Math/sumPrecise/sum-is-NaN.js",
+        "test/built-ins/Math/sumPrecise/sum-is-infinite.js",
+        "test/built-ins/Math/sumPrecise/sum-is-minus-zero.js",
+        "test/built-ins/Math/sumPrecise/sum.js"
+      ]
+    },
+    {
       "profile": "temporalDurationLimit",
       "phase": "positive",
       "expected": null,
