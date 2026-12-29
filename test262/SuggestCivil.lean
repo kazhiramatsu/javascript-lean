@@ -6,6 +6,7 @@ import Test262TemporalMoveStaged
 import Test262TemporalOrdinal
 import Test262TemporalRows
 import Test262TemporalDistance
+import Test262TemporalPair
 import Test262TemporalMatrix
 import Test262TemporalWrap
 import Test262TemporalChain
@@ -49,6 +50,13 @@ private def choose (kind header body : String) : Option String :=
   | ["temporalWrap"] => do
     guard (headerOK header)
     guard (TemporalWrap.candidate body)
+    return kind
+  | ["temporalPairDate"]
+  | ["temporalPairTime"]
+  | ["temporalPairMonth"]
+  | ["temporalPairZoned"] => do
+    guard (headerOK header)
+    guard (TemporalPair.candidate body)
     return kind
   | ["temporalMatrixDate"]
   | ["temporalMatrixTime"]
