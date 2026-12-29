@@ -1276,6 +1276,8 @@
     "test/built-ins/Iterator/zipKeyed/iterator-zip-iteration.js",
     "test/built-ins/Iterator/zip/iterables-iteration.js",
     "test/built-ins/Iterator/zipKeyed/iterables-iteration-after-reading-options.js",
-    "test/built-ins/Iterator/zipKeyed/iterables-iteration.js"
+    "test/built-ins/Iterator/zipKeyed/iterables-iteration.js",
+    "test/built-ins/Iterator/zip/padding-iteration.js",
+    "test/built-ins/Iterator/zipKeyed/padding-iteration.js"
   ]
 }
