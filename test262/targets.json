@@ -49460,5 +49460,9 @@
     "test/built-ins/parseInt/S15.1.2.2_A3.1_T4.js",
     "test/built-ins/parseInt/S15.1.2.2_A3.1_T5.js",
     "test/built-ins/parseInt/S15.1.2.2_A3.1_T6.js"
+  ],
+  "typedDefineResize": [
+    "test/built-ins/Object/defineProperty/coerced-P-grow.js",
+    "test/built-ins/Object/defineProperty/coerced-P-shrink.js"
   ]
 }

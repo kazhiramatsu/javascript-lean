@@ -16,6 +16,7 @@ import Test262EnumerateTrapMissing
 import Test262EnumerateTrapKeys
 import Test262ProxyLineage
 import Test262TypedFreeze
+import Test262TypedDefineResize
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -137,6 +138,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TypedFreeze.lexAll body | none
     let p ← TypedFreeze.parse ts
     guard (TypedFreeze.check p)
+    return kind
+  | ["typedDefineResize"] => do
+    guard (headerOK header)
+    let .ok ts := TypedDefineResize.lexAll body | none
+    let p ← TypedDefineResize.parse ts
+    guard (TypedDefineResize.check p)
     return kind
   | _ => none
 
