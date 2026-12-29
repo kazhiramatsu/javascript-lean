@@ -1,4 +1,7 @@
 import assert from "node:assert/strict";
+import { deferredDifference, validateDeferred } from "./deferred-native.mjs";
+import { deferredCall, deferredCallPath, validateDeferredCall } from "./deferred-call.mjs";
+import { exportConflict, validateExport } from "./source-native.mjs";
 import { queueCoverage } from "./queue-proofs.mjs";
 import { concatProfile, concatPath, concatMetadata, concatStepPath, validateConcatStep } from "./iterator-concat.mjs";
 import { upsertProfile, upsertPath, upsertMetadata } from "./upsert.mjs";
@@ -14,6 +17,7 @@ import { keyProfile, validateKeyDifference } from "./key-conversion.mjs";
 import { publicationPath, publicationProfile, validatePublication } from "./eval-publication.mjs";
 import { evalSpreadPath, validateEvalSpread } from "./call-eval-spread.mjs";
 import { regionPath, regionProfile, validateRegionArgs } from "./species-region.mjs";
+import { callTailPath, callTailProfile, validateCallTail } from "./call-tail.mjs";
 import { tailPath, templateTailProfile, validateTemplateTail } from "./template-tail.mjs";
 import { sumPath, validateSum } from "./sum-precise.mjs";
 import { variantPath, validateVariant } from "./intl-variants.mjs";
@@ -56,6 +60,88 @@ function add(group, row, proved) {
     group.provedVariants += row.modes.length;
   } else {
     group.remaining++;
+  }
+}
+
+// Check the same routing policy on source rows before launching proofs
+// and independently on the submitted receipts during collection.
+export function differenceMetadata(row,profile) {
+  if (profile === "moduleDeferred") {
+    validateDeferred(row,profile);
+    assert.ok(deferredDifference(row.path),row.path);
+  } else if (profile === "moduleSourceExport") {
+    assert.equal(row.path,exportConflict);
+    validateExport(row,profile);
+  } else if (deferredCall(profile)) {
+    validateDeferredCall(row,profile);
+  } else if (evalProfile(profile)) {
+    evalMetadata(row, profile);
+    assert.ok(evalDifferences(profile).includes(row.path));
+  } else if (profile === "proxyWith" || profile === "proxyWithLog") {
+    assert.equal(proxyWithProfile(row.path), profile);
+    const extra = profile === "proxyWithLog" ? ["compareArray.js", "proxyTrapsHelper.js"] : [];
+    assert.deepEqual([row.phase, row.type, row.includes, row.flags, row.modes],
+      ["positive", null, extra, ["noStrict"], ["sloppy"]]);
+  } else if (profile === "resolution") {
+    assert.deepEqual([row.phase, row.type, row.modes], ["resolution", "SyntaxError", ["module"]]);
+  } else if (profile === "moduleLive" || profile === "moduleNamespace") {
+    if (profile === "moduleLive") assert.ok(linkDiagnostics.has(row.path));
+    else assert.equal(row.path, superPath);
+    assert.deepEqual([row.phase, row.type, row.includes, row.modes],
+      ["positive", null, [], ["module"]]);
+  } else if (profile === "throwType" || profile === "throwTypeHelper") {
+    assert.equal(throwTypeProfile(row.path), profile);
+    const extra = profile === "throwTypeHelper" ? ["propertyHelper.js", "wellKnownIntrinsicObjects.js"] : [];
+    assert.deepEqual([row.phase, row.type, row.includes, row.modes],
+      ["positive", null, extra, ["sloppy", "strict"]]);
+  } else if (profile === "arrayConcat") {
+    assert.equal(row.path, concatLimit);
+    assert.deepEqual([row.phase, row.type, row.includes, row.modes],
+      ["positive", null, [], ["sloppy", "strict"]]);
+  } else if (profile === "iteratorConcatSteps") {
+    validateConcatStep(row,profile);
+  } else if (profile === "dateMutation") {
+    validateDate(row);
+  } else if (profile === "iteratorResume") {
+    validateReentry(row);
+  } else if (profile === "withCapture" || profile === "withTyped") {
+    validateBinding(row,profile);
+  } else if (profile === "deleteReference") {
+    validateDeleteDifference(row);
+  } else if (["assignmentEnv","compoundEnv","updateEnv"].includes(profile)) {
+    validateEnvironment(row,profile);
+  } else if (profile === "compoundAccess" || profile === "updateAccess") {
+    validateKeyDifference(row, profile);
+  } else if (profile === "propertyEscapes") {
+    assert.ok(changedProperty(row.path),row.path);
+    validateProperty(row);
+  } else if (publicationProfile(profile)) {
+    validatePublication(row,profile);
+  } else if (profile === "evalSpread") {
+    validateEvalSpread(row,profile);
+  } else if (profile === regionProfile) {
+    validateRegionArgs(row,profile);
+  } else if (callTailProfile(profile) || callTailPath(row.path)) {
+    validateCallTail(row,profile);
+  } else if (profile === templateTailProfile) {
+    validateTemplateTail(row,profile);
+  } else if (profile === "editionMetadata") {
+    validateSum(row);
+  } else if (profile === "intlGetter" || profile === "intlBrand") {
+    validateVariant(row,profile);
+  } else if (profile === "regExpSetFold") {
+    validateRegExpSetFold(row);
+  } else if (profile === "unicodeDeclarations") {
+    assert.ok(unicodeGap.includes(row.path), row.path);
+    validateUnicode(row);
+  } else if (profile === "classElements") {
+    assert.deepEqual([row.phase, row.type, row.includes, row.modes],
+      ["positive", null, ["compareArray.js"], ["sloppy", "strict"]]);
+  } else if (profile === "runtime") {
+    assert.deepEqual([row.phase, row.type, row.modes], ["runtime", "ReferenceError", ["strict"]]);
+  } else {
+    assert.ok(["imports", "iterations", "resourceErrors"].includes(profile), "unclassified disagreement " + profile + " in " + row.path);
+    assert.deepEqual([row.phase, row.type], ["parse", "SyntaxError"]);
   }
 }
 
@@ -116,79 +202,15 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
   const divergences = { files: separate.length, variants: 0 };
   for (const proof of separate) {
     const row = inventory.files.get(proof.path);
-    if (evalProfile(proof.profile)) {
-      evalMetadata(row, proof.profile);
-      assert.ok(evalDifferences(proof.profile).includes(row.path));
-    } else if (proof.profile === "proxyWith" || proof.profile === "proxyWithLog") {
-      assert.equal(proxyWithProfile(row.path), proof.profile);
-      const extra = proof.profile === "proxyWithLog" ? ["compareArray.js", "proxyTrapsHelper.js"] : [];
-      assert.deepEqual([row.phase, row.type, row.includes, row.flags, row.modes],
-        ["positive", null, extra, ["noStrict"], ["sloppy"]]);
-    } else if (proof.profile === "resolution") {
-      assert.deepEqual([row.phase, row.type, row.modes], ["resolution", "SyntaxError", ["module"]]);
-    } else if (proof.profile === "moduleLive" || proof.profile === "moduleNamespace") {
-      if (proof.profile === "moduleLive") assert.ok(linkDiagnostics.has(row.path));
-      else assert.equal(row.path, superPath);
-      assert.deepEqual([row.phase, row.type, row.includes, row.modes],
-        ["positive", null, [], ["module"]]);
-    } else if (proof.profile === "throwType" || proof.profile === "throwTypeHelper") {
-      assert.equal(throwTypeProfile(row.path), proof.profile);
-      const extra = proof.profile === "throwTypeHelper" ? ["propertyHelper.js", "wellKnownIntrinsicObjects.js"] : [];
-      assert.deepEqual([row.phase, row.type, row.includes, row.modes],
-        ["positive", null, extra, ["sloppy", "strict"]]);
-    } else if (proof.profile === "arrayConcat") {
-      assert.equal(row.path, concatLimit);
-      assert.deepEqual([row.phase, row.type, row.includes, row.modes],
-        ["positive", null, [], ["sloppy", "strict"]]);
-    } else if (proof.profile === "iteratorConcatSteps") {
-      validateConcatStep(row,proof.profile);
-    } else if (proof.profile === "dateMutation") {
-      validateDate(row);
-    } else if (proof.profile === "iteratorResume") {
-      validateReentry(row);
-    } else if (proof.profile === "withCapture" || proof.profile === "withTyped") {
-      validateBinding(row,proof.profile);
-    } else if (proof.profile === "deleteReference") {
-      validateDeleteDifference(row);
-    } else if (["assignmentEnv","compoundEnv","updateEnv"].includes(proof.profile)) {
-      validateEnvironment(row,proof.profile);
-    } else if (proof.profile === "compoundAccess" || proof.profile === "updateAccess") {
-      validateKeyDifference(row, proof.profile);
-    } else if (proof.profile === "propertyEscapes") {
-      assert.ok(changedProperty(row.path),row.path);
-      validateProperty(row);
-    } else if (publicationProfile(proof.profile)) {
-      validatePublication(row,proof.profile);
-    } else if (proof.profile === "evalSpread") {
-      validateEvalSpread(row,proof.profile);
-    } else if (proof.profile === regionProfile) {
-      validateRegionArgs(row,proof.profile);
-    } else if (proof.profile === templateTailProfile) {
-      validateTemplateTail(row,proof.profile);
-    } else if (proof.profile === "editionMetadata") {
-      validateSum(row);
-    } else if (proof.profile === "intlGetter" || proof.profile === "intlBrand") {
-      validateVariant(row,proof.profile);
-    } else if (proof.profile === "regExpSetFold") {
-      validateRegExpSetFold(row);
-    } else if (proof.profile === "unicodeDeclarations") {
-      assert.ok(unicodeGap.includes(row.path), row.path);
-      validateUnicode(row);
-    } else if (proof.profile === "classElements") {
-      assert.deepEqual([row.phase, row.type, row.includes, row.modes],
-        ["positive", null, ["compareArray.js"], ["sloppy", "strict"]]);
-    } else if (proof.profile === "runtime") {
-      assert.deepEqual([row.phase, row.type, row.modes], ["runtime", "ReferenceError", ["strict"]]);
-    } else {
-      assert.ok(["imports", "iterations", "resourceErrors"].includes(proof.profile));
-      assert.deepEqual([row.phase, row.type], ["parse", "SyntaxError"]);
-    }
+    differenceMetadata(row,proof.profile);
     byPath.delete(row.path);
     divergent.set(row.path, proof);
     divergences.variants += row.modes.length;
   }
   for (const path of byPath.keys()) {
-    assert.ok(path !== evalSpreadPath && path !== bindingPath && path !== typedPath, "unexpected credit for " + path);
+    assert.ok(path !== exportConflict && !deferredDifference(path) && !deferredCallPath(path),
+      "unexpected import credit for " + path);
+    assert.ok(!callTailPath(path) && path !== evalSpreadPath && path !== bindingPath && path !== typedPath, "unexpected credit for " + path);
     assert.ok(path !== concatStepPath && !reentryPaths.includes(path) && !datePaths.includes(path) && path !== uninitializedDelete && !environmentChange(path) && !changedProperty(path) && !keyProfile(path) && !publicationPath(path) && !tailPath(path) && !regionPath(path) && !sumPath(path) && !variantPath(path) && !regExpSetFoldPath(path) && !unicodeGap.includes(path), "unexpected credit for " + path);
   }
   for (const path of evalPaths) assert.ok(!byPath.has(path), "unexpected credit for " + path);

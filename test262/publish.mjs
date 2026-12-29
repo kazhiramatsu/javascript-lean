@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { diagnosticReason } from "./diagnostics.mjs";
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { evalPaths, evalDifferences } from "./eval-arguments.mjs";
@@ -19,6 +20,7 @@ import { keyProfile } from "./key-conversion.mjs";
 import { publicationPath, publishedKey } from "./eval-publication.mjs";
 import { evalSpreadPath } from "./call-eval-spread.mjs";
 import { regionPath } from "./species-region.mjs";
+import { callTailPath } from "./call-tail.mjs";
 import { tailPath } from "./template-tail.mjs";
 import { sumPath, sumObservation } from "./sum-precise.mjs";
 import { variantPath, variantField, variantBrandPath } from "./intl-variants.mjs";
@@ -26,8 +28,11 @@ import { regExpSetFoldPath, regExpSetFoldMessage } from "./regexp-set-fold.mjs";
 import { unicodeGap } from "./identifiers.mjs";
 import { proxyWithDiagnostics } from "./proxy-with.mjs";
 import { throwTypeDiagnostics } from "./throw-type.mjs";
+import { deferredCallPath, deferredSyntaxError } from "./deferred-call.mjs";
+import { deferredDifference } from "./deferred-native.mjs";
+import { exportConflict, exportMessage } from "./source-native.mjs";
 import { linkDiagnostics, superPath, superMessage } from "./modules.mjs";
-import { format, percent } from "./coverage.mjs";
+import { differenceMetadata, format, percent } from "./coverage.mjs";
 import { graph, outcomeGraph, outcomes } from "./graph.mjs";
 
 function table(name, data) {
@@ -165,6 +170,30 @@ export function explorer(template, chart, rows, revision, byOutcome = "") {
     .replace("<!--inventory-->", () => data);
 }
 
+// Exercise the publication route for every pending observation before
+// checking proofs. This returns no report and cannot supply a receipt.
+export function checkDifferenceLinks({ separate, kernelOnly, diagnostics }) {
+  for (const {row,profile} of separate) differenceMetadata(row,profile);
+  const rows = [], summary = { revision: "preflight" };
+  for (const [group,cases,reason] of [
+    ["divergences", separate, "Engine disagreement"],
+    ["unobserved", kernelOnly, "No engine result"],
+    ["findings", diagnostics, null],
+  ]) {
+    const totals = summary[group] = { files: cases.length, variants: 0 };
+    for (const { row, profile } of cases) {
+      totals.variants += row.modes.length;
+      rows.push({ ...row, status: "pending", reason: reason ?? diagnosticReason(profile) });
+    }
+  }
+  const paths = new Set(rows.map(row => row.path));
+  assert.equal(paths.size, rows.length, "duplicate pending source");
+  for (const [,path] of differences(summary, rows).matchAll(/\/preflight\/([^)]+)\)/g)) {
+    assert.ok(paths.delete(path), "duplicate or unknown link " + path);
+  }
+  assert.deepEqual([...paths], [], "pending sources without a link");
+}
+
 export function differences(summary, rows) {
   const affected = rows.filter(r => r.status === "pending" && r.reason === "Engine disagreement");
   assert.equal(affected.length, summary.divergences.files);
@@ -203,7 +232,33 @@ export function differences(summary, rows) {
       "reads the receiver's own descriptor. Lean derives the expected ReferenceError because the export is still uninitialized. " +
       "The pinned Node.js runtime links successfully and fails the assertion with `" + superMessage + "`.");
   }
-  const modules = normal.filter(r => r.modes.includes("module") && r.path !== superPath);
+  const deferredImports = normal.filter(r => deferredCallPath(r.path));
+  if (deferredImports.length) {
+    lines.push("", "## Dynamic deferred calls", "",
+      "Node.js 25.2.1 stops at the parser. Each source has a separate positive Lean proof " +
+      "for an uncalled function, a deferred namespace request, or a throwing specifier conversion. " +
+      "The syntax error is the only engine observation. It provides no execution evidence.", "",
+      "| Upstream source | Modes | Node.js parse error |", "| --- | --- | --- |");
+    for (const r of deferredImports) {
+      lines.push("| [`" + r.path.split("/").at(-1) + "`](" + link + r.path + ") | " +
+        r.modes.join(", ") + " | `" + deferredSyntaxError + "` |");
+    }
+  }
+  const deferred = normal.filter(r => deferredDifference(r.path));
+  if (deferred.length) {
+    lines.push("", "## Deferred module evaluation", "",
+      "A [super assignment](../../lean/Test262ModuleDeferredRun.lean) reads the namespace receiver's own descriptor. " +
+      "That query evaluates the dependency before a failed write. " +
+      "Node.js 26.15.1 runs these static imports with `--js-defer-import-eval`.", "",
+      "| Upstream source | Expected and proved | Node.js assertion failure |", "| --- | --- | --- |");
+    for (const r of deferred) {
+      const message = deferredDifference(r.path);
+      assert.ok(message);
+      lines.push("| [`" + r.path.split("/").at(-1) + "`](" + link + r.path +
+        ") | One evaluation | `" + message + "` |");
+    }
+  }
+  const modules = normal.filter(r => r.modes.includes("module") && r.path !== superPath && !deferredDifference(r.path));
   if (modules.length) {
     lines.push("", "## Re-exported bindings", "",
       "Lean resolves these imports to a single binding. Node.js throws a SyntaxError while linking. " +
@@ -211,7 +266,7 @@ export function differences(summary, rows) {
       "(https://tc39.es/ecma262/multipage/ecmascript-language-scripts-and-modules.html#sec-parsemodule).", "",
       "| Upstream source | Modes | Expected and proved | Node.js diagnostic |", "| --- | --- | --- | --- |");
     for (const r of modules) {
-      const message = linkDiagnostics.get(r.path);
+      const message = r.path === exportConflict ? exportMessage : linkDiagnostics.get(r.path);
       assert.ok(message);
       lines.push("| [`" + r.path.split("/").at(-1) + "`](" + link + r.path +
         ") | module | Normal completion | `" + message + "` |");
@@ -409,6 +464,20 @@ export function differences(summary, rows) {
         ") | sloppy and strict | `[buffer, offset]` | `[buffer, offset, undefined]` |");
     }
   }
+  const calls = normal.filter(r => callTailPath(r.path));
+  if (calls.length) {
+    lines.push("", "## Ordinary tail calls", "",
+      "The [Lean proof](../../lean/Test262CallTail.lean) binds the original Script and the pinned " +
+      "100,000-step helper. The recursive function is strict in both Script modes. A local or " +
+      "global alias named `eval` calls the same ordinary function. A `with` binding also supplies " +
+      "the receiver. Only the base case increments `callCount`. The Node.js process reaches its " +
+      "stack limit with `callCount` still zero, before the assertion runs.", "",
+      "| Upstream source | Mode | Expected and proved | Node.js observation |", "| --- | --- | --- | --- |");
+    for (const r of calls) {
+      lines.push("| [`" + r.path.split("/").at(-1) + "`](" + link + r.path +
+        ") | " + r.modes[0] + " | `callCount` is 1 | `RangeError` with message `Maximum call stack size exceeded` |");
+    }
+  }
   const tails = normal.filter(r => tailPath(r.path));
   if (tails.length) {
     lines.push("", "## Strict tail calls in tagged templates", "",
@@ -477,10 +546,10 @@ export function differences(summary, rows) {
       "Lean proves normal completion. Node.js rejects the source during parsing.", "",
     "| Upstream source | Modes | Expected and proved | Node.js |", "| --- | --- | --- | --- |");
   for (const r of normal) {
-    if (r.path === bindingPath || r.path === typedPath ||
+    if (deferredCallPath(r.path) || r.path === bindingPath || r.path === typedPath ||
         r.path === concatStepPath || r.path === uninitializedDelete || datePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
         r.path === concatLimit || environmentChange(r.path) || keyProfile(r.path) || changedProperty(r.path) ||
-        publicationPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
+        publicationPath(r.path) || callTailPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
         proxyWithDiagnostics.has(r.path)) continue;
     const name = r.path.split("/").slice(2).join("/");
     assert.match(name, /^(expressions|statements)\/class\/elements\/escaped-(get|set)-field-asi-before-[a-z-]+\.js$/);
@@ -528,7 +597,7 @@ export function differences(summary, rows) {
   }
   if (summary.findings?.files) {
     const findings = rows.filter(r => r.status === "pending" &&
-      ["Edition difference", "Unhandled rejection", "Host assumption", "Enumeration order", "Switch completion", "Proposal difference", "Implementation-defined rendering",
+      ["Edition difference", "Unhandled rejection", "Host assumption", "Enumeration order", "Declaration completion", "Switch completion", "Proposal difference", "Implementation-defined rendering",
         "Implementation-defined approximation"].includes(r.reason));
     assert.equal(findings.length, summary.findings.files);
     assert.equal(findings.reduce((n,r) => n + r.modes.length, 0), summary.findings.variants);
@@ -544,6 +613,8 @@ export function differences(summary, rows) {
         : r.path === unaryPath ? "Eight unhandled import rejections from unary expressions"
         : r.path.includes("/compound-assignment/left-hand-side-private-reference-") && r.path.endsWith("-exp.js")
           ? "The assignment and the updated private cell both yield 1000 for 10 ** 3. An unbranded receiver throws TypeError"
+        : r.path.startsWith("test/language/types/number/S8.5_")
+          ? "Exact powers pass. The preceding binary64 value of 2^971 changes the product and fails the comparison"
         : r.reason === "Implementation-defined approximation"
           ? "Four Math.sin calls checked against the script's 1/65536 threshold in each mode"
         : r.reason === "Proposal difference" ? "Private field installed on a nonextensible receiver (ES2025), first expected TypeError absent"
@@ -564,6 +635,8 @@ export function differences(summary, rows) {
           : "At 2^53 the engine returns a helper, the draft throws RangeError")
         : r.path.endsWith("/sort/precise-length-1-no-access.js")
           ? "At length one ES2025 gets and sets index 0. Node and the draft return after reading length"
+        : r.reason === "Declaration completion"
+          ? "All assertions pass. The final statement completes with the newly published global function in sloppy mode"
         : r.reason === "Switch completion" ? "Sloppy completion equals the published function. Strict completion is undefined."
         : r.reason === "Enumeration order" ? "TypedArray indices visited as 012, another permitted order 021 fails the assertion"
         : r.path === "test/built-ins/Temporal/Now/instant/return-value-value.js"

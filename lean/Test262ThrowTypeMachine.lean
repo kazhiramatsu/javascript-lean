@@ -85,6 +85,10 @@ def step (s : State) : Command → Option Action
     return (.verified k restore,{s with heap := h})
   | .same a b => do
     return (← compareTerms s a b,s)
+  | .unmapped x => do
+    let i ← calleeGetter thrower
+    let t ← s.bind x (.intrinsic (.object i))
+    return (.collected (.object i),t)
   | .collect x _ => do
     guard s.helper
     let t ← s.bind x (.intrinsic s.registry)

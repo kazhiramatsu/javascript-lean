@@ -10,6 +10,8 @@ export const throwTypeDiagnostics = new Map([
     "Function.prototype.arguments and Function.prototype.caller accessor functions should match (%ThrowTypeError%) Expected SameValue(«function get caller() { [native code] }», «function get arguments() { [native code] }») to be true"],
   ["test/built-ins/Function/prototype/caller/prop-desc.js",
     "Caller property getter/setter are the same function Expected SameValue(«function get caller() { [native code] }», «function set caller() { [native code] }») to be true"],
+  ["test/built-ins/ThrowTypeError/unique-per-realm-function-proto.js",
+    "arguments.get Expected SameValue(«function () { [native code] }», «function get arguments() { [native code] }») to be true"],
 ]);
 
 export function throwTypeProfile(path) {

@@ -658,5 +658,140 @@
     "path": "test/language/expressions/compound-assignment/left-hand-side-private-reference-data-property-exp.js",
     "profile": "privateExponent",
     "sha256": "2858206f3a686dde14d056a41eb8d4b9319c3eb7fb370682b41438409fdc6550"
+  },
+  {
+    "path": "test/language/types/number/S8.5_A13_T2.js",
+    "profile": "powerBoundary",
+    "sha256": "8e1c21263fb1351e600227d2ce51df88af4c0f42a55d395532c7dfc89562f0b6"
+  },
+  {
+    "path": "test/language/types/number/S8.5_A14_T1.js",
+    "profile": "powerBoundary",
+    "sha256": "183ea2d67b1fa3079a5b89f8df79582a38c3636e2a3b82b4c0e40f4bf6201c5a"
+  },
+  {
+    "path": "test/language/types/number/S8.5_A14_T2.js",
+    "profile": "powerBoundary",
+    "sha256": "7bc58583b2f9ccf301d7fd07eacad83c0f9b2bf9a8e8a4a1cb221e453b553549"
+  },
+  {
+    "path": "test/annexB/language/global-code/block-decl-global-existing-block-fn-no-init.js",
+    "profile": "annexScriptCompletion",
+    "sha256": "9055958a74f1c844c46086677dd805bb33ac226f3bbdb842fadf84affd190d66"
+  },
+  {
+    "path": "test/annexB/language/global-code/block-decl-global-existing-fn-no-init.js",
+    "profile": "annexScriptCompletion",
+    "sha256": "68f09425cea26ca60b5cc3e5abd4cf27fbc6b749469c8ab929a1ef6faeda46cc"
+  },
+  {
+    "path": "test/annexB/language/global-code/block-decl-global-existing-var-no-init.js",
+    "profile": "annexScriptCompletion",
+    "sha256": "5114d76695b1d49252c19f09bd0334674475ee432eed052215d02b7ea1076236"
+  },
+  {
+    "path": "test/annexB/language/global-code/if-decl-else-decl-a-global-existing-block-fn-no-init.js",
+    "profile": "annexScriptCompletion",
+    "sha256": "40a5454b8187f08e57a637433f0de3435bcfdacae51a277395d31ba95268bb81"
+  },
+  {
+    "path": "test/annexB/language/global-code/if-decl-else-decl-a-global-existing-fn-no-init.js",
+    "profile": "annexScriptCompletion",
+    "sha256": "fea85c9b0693f6f7420cc24ea5b6d59d22bd936af66ff4c7aba3f2740e975622"
+  },
+  {
+    "path": "test/annexB/language/global-code/if-decl-else-decl-a-global-existing-var-no-init.js",
+    "profile": "annexScriptCompletion",
+    "sha256": "d12d3e51c718398e4386929d1a17906b0be31ff240fc9833f9a36e108206e91e"
+  },
+  {
+    "path": "test/annexB/language/global-code/if-decl-else-decl-b-global-existing-block-fn-no-init.js",
+    "profile": "annexScriptCompletion",
+    "sha256": "2c264219d7919b8f5af805a62c4f639e6dc184c85e0c821406bb61107cc1b6d1"
+  },
+  {
+    "path": "test/annexB/language/global-code/if-decl-else-decl-b-global-existing-fn-no-init.js",
+    "profile": "annexScriptCompletion",
+    "sha256": "f02eec95f2f1990a76d5e062636e9427adf42560f16bc274873b08351d9cb5b4"
+  },
+  {
+    "path": "test/annexB/language/global-code/if-decl-else-decl-b-global-existing-var-no-init.js",
+    "profile": "annexScriptCompletion",
+    "sha256": "4bebb30f010cab712d50ec180be3b7d5be4ada8a73245fa96a19e486fa439b46"
+  },
+  {
+    "path": "test/annexB/language/global-code/if-decl-else-stmt-global-existing-block-fn-no-init.js",
+    "profile": "annexScriptCompletion",
+    "sha256": "b933dea6807f95b84201199477ec716287d69a119be31f23125e8140d3977fc6"
+  },
+  {
+    "path": "test/annexB/language/global-code/if-decl-else-stmt-global-existing-fn-no-init.js",
+    "profile": "annexScriptCompletion",
+    "sha256": "cf522a7f28f9f527700c4f5af48f2e53cdc262536917f9610a37a81a798eb2ee"
+  },
+  {
+    "path": "test/annexB/language/global-code/if-decl-else-stmt-global-existing-var-no-init.js",
+    "profile": "annexScriptCompletion",
+    "sha256": "d2e294756f62354bea36258c4a830fdfb6a6c4145bdfe3d86e6c52bf61da6123"
+  },
+  {
+    "path": "test/annexB/language/global-code/if-decl-no-else-global-existing-block-fn-no-init.js",
+    "profile": "annexScriptCompletion",
+    "sha256": "39f1b312e60859eff6f37f44937b9a6e47bb6ba0c1183d026f53d81aefb8d5d6"
+  },
+  {
+    "path": "test/annexB/language/global-code/if-decl-no-else-global-existing-fn-no-init.js",
+    "profile": "annexScriptCompletion",
+    "sha256": "1186df4a9486fd3a06c05b10eb6b6da6343cff6aed090454dd73b63a2a5e59bd"
+  },
+  {
+    "path": "test/annexB/language/global-code/if-decl-no-else-global-existing-var-no-init.js",
+    "profile": "annexScriptCompletion",
+    "sha256": "bf36406081ec7b1f0d7023515e015a409b49d54dc2782b2321d98f740171fa23"
+  },
+  {
+    "path": "test/annexB/language/global-code/if-stmt-else-decl-global-existing-block-fn-no-init.js",
+    "profile": "annexScriptCompletion",
+    "sha256": "e376686ed1268ad4b1ef280a6243f9e5e6e1e871b10412b2e65c28aaaa555cdc"
+  },
+  {
+    "path": "test/annexB/language/global-code/if-stmt-else-decl-global-existing-fn-no-init.js",
+    "profile": "annexScriptCompletion",
+    "sha256": "9ff7b4f0735d59a527ea1db8d2123342c7b8adedf7d604fa044317821a29000c"
+  },
+  {
+    "path": "test/annexB/language/global-code/if-stmt-else-decl-global-existing-var-no-init.js",
+    "profile": "annexScriptCompletion",
+    "sha256": "642faeaf82f2c284d74eb3d3625be2df642e24e661011600285ce65311af1745"
+  },
+  {
+    "path": "test/annexB/language/global-code/switch-case-global-existing-block-fn-no-init.js",
+    "profile": "annexScriptCompletion",
+    "sha256": "f14c503c63d52bbaf9823692071ef29edf6b385cb83d872d80214f558cf3af89"
+  },
+  {
+    "path": "test/annexB/language/global-code/switch-case-global-existing-fn-no-init.js",
+    "profile": "annexScriptCompletion",
+    "sha256": "1c4895796726f766f16cc910735244f3d332a5a8f5a6c9430a117b554a7d42f9"
+  },
+  {
+    "path": "test/annexB/language/global-code/switch-case-global-existing-var-no-init.js",
+    "profile": "annexScriptCompletion",
+    "sha256": "14dbc73582bdb0c771ddd34a4b7e9b217975671ed5cdc3593f623d2cf0114b6c"
+  },
+  {
+    "path": "test/annexB/language/global-code/switch-dflt-global-existing-block-fn-no-init.js",
+    "profile": "annexScriptCompletion",
+    "sha256": "7b78605ad73278eda14af827ea16701ba79a4f6248bba5ef5fc40e7c623bfb53"
+  },
+  {
+    "path": "test/annexB/language/global-code/switch-dflt-global-existing-fn-no-init.js",
+    "profile": "annexScriptCompletion",
+    "sha256": "e4337fb11617905f00c4f253f60c87e44c6c0ab81426b40e711418229151bc19"
+  },
+  {
+    "path": "test/annexB/language/global-code/switch-dflt-global-existing-var-no-init.js",
+    "profile": "annexScriptCompletion",
+    "sha256": "806356231e0fa12e16f29517a33651034042dadc7ab6e84aa022326666b93e41"
   }
 ]

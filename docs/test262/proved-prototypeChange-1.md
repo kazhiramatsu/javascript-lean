@@ -1,0 +1,22 @@
+# prototypeChange · 1–16 of 16
+
+[Test262 proof coverage](coverage.md#proved-files) · [Proof profiles](../../test262/README.md#what-lean-proves)
+
+| Source | Expected outcome | Modes |
+| --- | --- | --- |
+| [<code>built-ins/Object/setPrototypeOf/bigint.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/setPrototypeOf/bigint.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Object/setPrototypeOf/o-not-obj-coercible.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/setPrototypeOf/o-not-obj-coercible.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Object/setPrototypeOf/o-not-obj.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/setPrototypeOf/o-not-obj.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Object/setPrototypeOf/proto-not-obj.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/setPrototypeOf/proto-not-obj.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Object/setPrototypeOf/set-failure-cycle.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/setPrototypeOf/set-failure-cycle.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Object/setPrototypeOf/set-failure-non-extensible.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/setPrototypeOf/set-failure-non-extensible.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Object/setPrototypeOf/success.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/setPrototypeOf/success.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Reflect/setPrototypeOf/proto-is-not-object-and-not-null-throws.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Reflect/setPrototypeOf/proto-is-not-object-and-not-null-throws.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Reflect/setPrototypeOf/proto-is-symbol-throws.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Reflect/setPrototypeOf/proto-is-symbol-throws.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Reflect/setPrototypeOf/return-false-if-target-and-proto-are-the-same.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Reflect/setPrototypeOf/return-false-if-target-and-proto-are-the-same.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Reflect/setPrototypeOf/return-false-if-target-is-not-extensible.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Reflect/setPrototypeOf/return-false-if-target-is-not-extensible.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Reflect/setPrototypeOf/return-false-if-target-is-prototype-of-proto.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Reflect/setPrototypeOf/return-false-if-target-is-prototype-of-proto.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Reflect/setPrototypeOf/return-true-if-new-prototype-is-set.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Reflect/setPrototypeOf/return-true-if-new-prototype-is-set.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Reflect/setPrototypeOf/return-true-if-proto-is-current.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Reflect/setPrototypeOf/return-true-if-proto-is-current.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Reflect/setPrototypeOf/target-is-not-object-throws.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Reflect/setPrototypeOf/target-is-not-object-throws.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Reflect/setPrototypeOf/target-is-symbol-throws.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Reflect/setPrototypeOf/target-is-symbol-throws.js) | Normal completion | sloppy, strict |

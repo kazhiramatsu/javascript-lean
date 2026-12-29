@@ -19,7 +19,7 @@ theorem instantiated {σ} (strict duplicate : Bool) (host : Host σ) (x : σ) (o
   cases duplicate <;> rfl
 
 theorem direct {σ} (strict duplicate : Bool) (host : Host σ) (x : σ)
-    (expr : DynamicSyntax.Expr) :
+    (expr : Request) :
     execute host (initial strict) x (prelude strict duplicate ++ [.evaluate expr]) =
       (host expr x >>= fun pair =>
         some ({environment strict duplicate with
@@ -51,7 +51,7 @@ theorem Program.no_call {σ} (p : Program) (strict : Bool) (host : Host σ) (x :
   rw [eval,code,instantiated]
   rfl
 
-theorem Program.duplicate_preserved (form : Form) (body : DynamicSyntax.Expr) (strict : Bool) :
+theorem Program.duplicate_preserved (form : Form) (body : Request) (strict : Bool) :
     let p : Program := ⟨true,form,body⟩
     let t := p.final strict
     (.smoosh,0) ∈ t.globals ∧
@@ -59,7 +59,7 @@ theorem Program.duplicate_preserved (form : Form) (body : DynamicSyntax.Expr) (s
   cases form <;> first | exact ⟨.head _,rfl⟩ | exact ⟨.tail _ (.head _),rfl⟩
 
 structure Normal (strict : Bool) (p : Program) : Prop where
-  grammar : ∀ suffix ∈ p.body.tails, Negative.Imports.Permitted strict suffix.site
+  grammar : p.body.Grammar strict
   unused : ∀ {σ} (host : Host σ) (x : σ), p.eval strict host x = some (p.final strict,x)
   stored : (p.final strict).functions =
     (environment strict p.duplicate).functions ++ [p.closure strict]

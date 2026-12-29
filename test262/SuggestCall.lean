@@ -5,6 +5,38 @@ import Test262CallActual
 import Test262CallOrder
 import Test262EvalArguments
 import Test262EvalInherited
+import Test262EvalForeign
+import Test262CallCapture
+import Test262CallBase
+import Test262ReferencePrimitive
+import Test262ReferenceMissing
+import Test262ReferenceDelete
+import Test262ReferenceUpdate
+import Test262ReferenceVoid
+import Test262ReferenceFields
+import Test262ReferenceLineage
+import Test262ReferenceCounter
+import Test262ReferenceAliases
+import Test262AccessorBuiltin
+import Test262AccessorCatalogue
+import Test262ObjectAttributes
+import Test262OperatorTypeof
+import Test262EvalSpacing
+import Test262StringUnits
+import Test262StringLegacy
+import Test262StringLineEval
+import Test262StringPair
+import Test262EqualityHook
+import Test262EqualityIdentity
+import Test262EqualityThrow
+import Test262EqualityEval
+import Test262ListActuals
+import Test262NumberGlobals
+import Test262GradualUnderflow
+import Test262AnnexBarrier
+import Test262AnnexScript
+import Test262AnnexParameter
+import Test262AnnexCapture
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -100,6 +132,313 @@ private def evalInheritedSloppyCandidate (body : String) : Bool :=
     | some p => EvalInherited.succeeds false p
     | none => false
 
+private def evalForeignSloppyCandidate (body : String) : Bool :=
+  match EvalForeign.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match EvalForeign.parse ts with
+    | some p => EvalForeign.check p
+    | none => false
+
+private def callCaptureCandidate (body : String) : Bool :=
+  match CallCapture.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match CallCapture.parse ts with
+    | some p => CallCapture.check p
+    | none => false
+
+private def callBaseSloppyCandidate (body : String) : Bool :=
+  match CallBase.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match CallBase.parse ts with
+    | some p => CallBase.check p
+    | none => false
+
+private def referencePrimitiveCandidate (body : String) : Bool :=
+  match ReferencePrimitive.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ReferencePrimitive.parse ts with
+    | some p => ReferencePrimitive.check false p
+    | none => false
+
+private def referencePrimitiveRealmCandidate (body : String) : Bool :=
+  match ReferencePrimitive.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ReferencePrimitive.parse ts with
+    | some p => ReferencePrimitive.check true p
+    | none => false
+
+private def referenceMissingCandidate (body : String) : Bool :=
+  match ReferenceMissing.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ReferenceMissing.parse ts with
+    | some p => ReferenceMissing.check p
+    | none => false
+
+private def referenceMissingStrictCandidate (body : String) : Bool :=
+  match ReferenceMissing.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ReferenceMissing.parse ts with
+    | some p => ReferenceMissing.strictCheck p
+    | none => false
+
+private def referenceDeleteCandidate (body : String) : Bool :=
+  match ReferenceDelete.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ReferenceDelete.parse ts with
+    | some p => ReferenceDelete.check p
+    | none => false
+
+private def referenceDeleteSloppyCandidate (body : String) : Bool :=
+  match ReferenceDelete.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ReferenceDelete.parse ts with
+    | some p => ReferenceDelete.single p
+    | none => false
+
+private def referenceUpdateCandidate (body : String) : Bool :=
+  match ReferenceUpdate.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ReferenceUpdate.parse ts with
+    | some p => ReferenceUpdate.check p
+    | none => false
+
+private def referenceVoidCandidate (body : String) : Bool :=
+  match ReferenceVoid.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ReferenceVoid.parse ts with
+    | some p => ReferenceVoid.check p
+    | none => false
+
+private def referenceVoidSloppyCandidate (body : String) : Bool :=
+  match ReferenceVoid.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ReferenceVoid.parse ts with
+    | some p => ReferenceVoid.singleCheck p
+    | none => false
+
+private def referenceFieldsCandidate (body : String) : Bool :=
+  match ReferenceFields.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ReferenceFields.parse ts with
+    | some p => ReferenceFields.check p
+    | none => false
+
+private def referenceLineageCandidate (body : String) : Bool :=
+  match ReferenceLineage.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ReferenceLineage.parse ts with
+    | some p => ReferenceLineage.check p
+    | none => false
+
+private def referenceCounterCandidate (body : String) : Bool :=
+  match ReferenceCounter.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ReferenceCounter.parse ts with
+    | some p => ReferenceCounter.check p
+    | none => false
+
+private def referenceAliasesCandidate (body : String) : Bool :=
+  match ReferenceAliases.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ReferenceAliases.parse ts with
+    | some p => ReferenceAliases.check p
+    | none => false
+
+private def accessorBuiltinCandidate (body : String) : Bool :=
+  match AccessorBuiltin.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AccessorBuiltin.parse ts with
+    | some p => AccessorBuiltin.check p
+    | none => false
+
+private def accessorCatalogueCandidate (body : String) : Bool :=
+  match AccessorCatalogue.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AccessorCatalogue.parse ts with
+    | some p => AccessorCatalogue.check p
+    | none => false
+
+private def objectAttributesCandidate (body : String) : Bool :=
+  match ObjectAttributes.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ObjectAttributes.parse ts with
+    | some p => ObjectAttributes.check p
+    | none => false
+
+private def objectAttributesSloppyCandidate (body : String) : Bool :=
+  match ObjectAttributes.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ObjectAttributes.parse ts with
+    | some p => ObjectAttributes.single p
+    | none => false
+
+private def operatorTypeofCandidate (body : String) : Bool :=
+  match OperatorTypeof.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match OperatorTypeof.parse ts with
+    | some p => OperatorTypeof.check false p
+    | none => false
+
+private def operatorTypeofFunctionCandidate (body : String) : Bool :=
+  match OperatorTypeof.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match OperatorTypeof.parse ts with
+    | some p => OperatorTypeof.check true p
+    | none => false
+
+private def evalSpacingCandidate (body : String) : Bool :=
+  match EvalSpacing.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match EvalSpacing.parse ts with
+    | some p => EvalSpacing.check p
+    | none => false
+
+private def stringUnitsCandidate (body : String) : Bool :=
+  match StringUnits.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match StringUnits.parse ts with
+    | some p => StringUnits.check p
+    | none => false
+
+private def stringLegacySloppyCandidate (body : String) : Bool :=
+  StringLegacy.candidate (body.splitOn "\n")
+
+private def stringLineEvalCandidate (body : String) : Bool :=
+  match StringLineEval.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match StringLineEval.parse ts with
+    | some p => StringLineEval.check p
+    | none => false
+
+private def stringPairCandidate (body : String) : Bool :=
+  match StringPair.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match StringPair.parse ts with
+    | some p => StringPair.check p
+    | none => false
+
+private def equalityHookCandidate (body : String) : Bool :=
+  match EqualityHook.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match EqualityHook.parse ts with
+    | some p => EqualityHook.check p
+    | none => false
+
+private def equalityIdentityCandidate (body : String) : Bool :=
+  match EqualityIdentity.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match EqualityIdentity.parse ts with
+    | some p => EqualityIdentity.check p
+    | none => false
+
+private def equalityThrowCandidate (body : String) : Bool :=
+  match EqualityThrow.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match EqualityThrow.parse ts with
+    | some p => EqualityThrow.check p
+    | none => false
+
+private def equalityEvalCandidate (body : String) : Bool :=
+  match EqualityEval.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match EqualityEval.parse ts with
+    | some p => EqualityEval.check p
+    | none => false
+
+private def listActualsCandidate (body : String) : Bool :=
+  match ListActuals.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ListActuals.parse ts with
+    | some p => ListActuals.check p
+    | none => false
+
+private def numberGlobalsCandidate (body : String) : Bool :=
+  match NumberGlobals.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match NumberGlobals.parse ts with
+    | some p => NumberGlobals.check p
+    | none => false
+
+private def numberGlobalsSloppyCandidate (body : String) : Bool :=
+  match NumberGlobals.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match NumberGlobals.parse ts with
+    | some p => NumberGlobals.single p
+    | none => false
+
+private def gradualUnderflowCandidate (body : String) : Bool :=
+  match GradualUnderflow.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match GradualUnderflow.parse ts with
+    | some p => GradualUnderflow.check p
+    | none => false
+
+private def annexBarrierCandidate (body : String) : Bool :=
+  match AnnexBarrier.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AnnexBarrier.parse ts with
+    | some p => AnnexBarrier.check p
+    | none => false
+
+private def annexScriptCandidate (body : String) : Bool :=
+  match AnnexScript.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AnnexScript.parse ts with
+    | some p => AnnexScript.checkKind false p
+    | none => false
+
+private def annexParameterCandidate (body : String) : Bool :=
+  match AnnexParameter.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AnnexParameter.parse ts with
+    | some p => AnnexParameter.check p
+    | none => false
+
+private def annexCaptureCandidate (body : String) : Bool :=
+  match AnnexCapture.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AnnexCapture.parse ts with
+    | some p => AnnexCapture.check p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["callMember"] => do
@@ -145,6 +484,162 @@ private def choose (kind header body : String) : Option String :=
   | ["evalInheritedStrict"] => do
     guard (headerOK header)
     guard (evalInheritedStrictCandidate body)
+    return kind
+  | ["evalForeignSloppy"] => do
+    guard (headerOK header)
+    guard (evalForeignSloppyCandidate body)
+    return kind
+  | ["callCapture"] => do
+    guard (headerOK header)
+    guard (callCaptureCandidate body)
+    return kind
+  | ["callBaseSloppy"] => do
+    guard (headerOK header)
+    guard (callBaseSloppyCandidate body)
+    return kind
+  | ["referencePrimitiveRealm"] => do
+    guard (headerOK header)
+    guard (referencePrimitiveRealmCandidate body)
+    return kind
+  | ["referencePrimitive"] => do
+    guard (headerOK header)
+    guard (referencePrimitiveCandidate body)
+    return kind
+  | ["referenceMissing"] => do
+    guard (headerOK header)
+    guard (referenceMissingCandidate body)
+    return kind
+  | ["referenceMissingStrict"] => do
+    guard (headerOK header)
+    guard (referenceMissingStrictCandidate body)
+    return kind
+  | ["referenceDelete"] => do
+    guard (headerOK header)
+    guard (referenceDeleteCandidate body)
+    return kind
+  | ["referenceDeleteSloppy"] => do
+    guard (headerOK header)
+    guard (referenceDeleteSloppyCandidate body)
+    return kind
+  | ["referenceUpdate"] => do
+    guard (headerOK header)
+    guard (referenceUpdateCandidate body)
+    return kind
+  | ["referenceVoid"] => do
+    guard (headerOK header)
+    guard (referenceVoidCandidate body)
+    return kind
+  | ["referenceVoidSloppy"] => do
+    guard (headerOK header)
+    guard (referenceVoidSloppyCandidate body)
+    return kind
+  | ["referenceFields"] => do
+    guard (headerOK header)
+    guard (referenceFieldsCandidate body)
+    return kind
+  | ["referenceLineage"] => do
+    guard (headerOK header)
+    guard (referenceLineageCandidate body)
+    return kind
+  | ["referenceCounter"] => do
+    guard (headerOK header)
+    guard (referenceCounterCandidate body)
+    return kind
+  | ["referenceAliases"] => do
+    guard (headerOK header)
+    guard (referenceAliasesCandidate body)
+    return kind
+  | ["accessorBuiltin"] => do
+    guard (headerOK header)
+    guard (accessorBuiltinCandidate body)
+    return kind
+  | ["accessorCatalogue"] => do
+    guard (headerOK header)
+    guard (accessorCatalogueCandidate body)
+    return kind
+  | ["objectAttributesSloppy"] => do
+    guard (headerOK header)
+    guard (objectAttributesSloppyCandidate body)
+    return kind
+  | ["objectAttributes"] => do
+    guard (headerOK header)
+    guard (objectAttributesCandidate body)
+    return kind
+  | ["operatorTypeof"] => do
+    guard (headerOK header)
+    guard (operatorTypeofCandidate body)
+    return kind
+  | ["operatorTypeofFunction"] => do
+    guard (headerOK header)
+    guard (operatorTypeofFunctionCandidate body)
+    return kind
+  | ["evalSpacing"] => do
+    guard (headerOK header)
+    guard (evalSpacingCandidate body)
+    return kind
+  | ["stringUnits"] => do
+    guard (headerOK header)
+    guard (stringUnitsCandidate body)
+    return kind
+  | ["stringLegacySloppy"] => do
+    guard (headerOK header)
+    guard (stringLegacySloppyCandidate body)
+    return kind
+  | ["stringLineEval"] => do
+    guard (headerOK header)
+    guard (stringLineEvalCandidate body)
+    return kind
+  | ["stringPair"] => do
+    guard (headerOK header)
+    guard (stringPairCandidate body)
+    return kind
+  | ["equalityHook"] => do
+    guard (headerOK header)
+    guard (equalityHookCandidate body)
+    return kind
+  | ["equalityIdentity"] => do
+    guard (headerOK header)
+    guard (equalityIdentityCandidate body)
+    return kind
+  | ["equalityThrow"] => do
+    guard (headerOK header)
+    guard (equalityThrowCandidate body)
+    return kind
+  | ["equalityEval"] => do
+    guard (headerOK header)
+    guard (equalityEvalCandidate body)
+    return kind
+  | ["listActuals"] => do
+    guard (headerOK header)
+    guard (listActualsCandidate body)
+    return kind
+  | ["numberGlobals"] => do
+    guard (headerOK header)
+    guard (numberGlobalsCandidate body)
+    return kind
+  | ["numberGlobalsSloppy"] => do
+    guard (headerOK header)
+    guard (numberGlobalsSloppyCandidate body)
+    return kind
+  | ["gradualUnderflow"] => do
+    guard (headerOK header)
+    guard (gradualUnderflowCandidate body)
+    return kind
+  | ["annexBarrier"] => do
+    guard (headerOK header)
+    guard (annexBarrierCandidate body)
+    return kind
+  | ["annexScript"] => do
+    guard (headerOK header)
+    guard (annexScriptCandidate body)
+    return kind
+  | ["annexParameter"] => do
+    guard (headerOK header)
+    guard (annexParameterCandidate body)
+    return kind
+  | ["annexCapture"] => do
+    guard (headerOK header)
+    guard (annexCaptureCandidate body)
     return kind
   | _ => none
 

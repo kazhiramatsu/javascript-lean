@@ -37,6 +37,80 @@ test("an unopened dynamic import does not call the host and preserves the correc
   assert.throws(() => observeDormant([{ ...expr, dependencies: [] }], helpers));
 });
 
+test("a captured source-phase import preserves the original Script completion without loading", () => {
+  const item = (profile,body) => {
+    const source = "/*---\nflags: [generated]\nfeatures: [source-phase-imports, source-phase-imports-module-source, dynamic-import]\n---*/\n" + body;
+    const row = metadata(source,"test/language/expressions/dynamic-import/syntax/valid/synthetic.js");
+    route(row,profile);
+    return { row, source, profile };
+  };
+  const decl = item("dynamicSourceDormant","function fn() { return import.source('unused.wasm'); }");
+  const expr = item("dynamicSourceClosure","(async () => await import.source('unused.wasm'));");
+  assert.equal(observeDormant([decl,expr],helpers),4);
+  assert.throws(() => route(decl.row,"dynamicDormant"));
+  for (const change of [{features:["dynamic-import"]}, {flags:["noStrict"]}, {modes:["sloppy"]},
+    {features:["import-defer","dynamic-import"]}, {includes:["propertyHelper.js"]}]) {
+    assert.throws(() => route({...decl.row,...change},decl.profile));
+  }
+  assert.throws(() => observeDormant([{...expr,profile:decl.profile}],helpers));
+  assert.throws(() => observeDormant([{...decl,source:"import.source('opened').catch(() => {}); void 0;"}],helpers));
+});
+
+test("the reserved name resolves to an empty Wasm Module Source in both Script modes", () => {
+  const harness = new Map(helpers);
+  harness.set("assert.js", "var assert={sameValue(a,b){if(a!==b)throw Error('different');}};");
+  const make = (body, name, sloppy) => {
+    const source = "/*---\nflags: [generated" + (sloppy ? ", noStrict" : "") +
+      "]\nfeatures: [source-phase-imports, source-phase-imports-module-source, dynamic-import]\n---*/\n" + body;
+    const profile = sloppy ? "dynamicSourceObjectSloppy" : "dynamicSourceObject";
+    const row = metadata(source, "test/language/expressions/dynamic-import/syntax/valid/" + name + ".js");
+    route(row, profile);
+    return { row, profile, source, dependencies: [] };
+  };
+  const expr = "import.source('<module source>')";
+  const plain = make(expr, "direct", false);
+  const scope = make("with (" + expr + ") {assert.sameValue(then,Promise.prototype.then);" +
+    "assert.sameValue(constructor,Promise);}", "nested-with-expression-test", true);
+  assert.equal(observeActive([plain,scope], harness), 3);
+  for (const source of ["void 0", "import('<module source>')", "import.source('other')", expr + ";" + expr]) {
+    assert.throws(() => observeActive([{ ...plain, source }], harness));
+  }
+  assert.throws(() => observeActive([{ ...plain, dependencies:[{specifier:"./unused.js",source:""}] }],harness));
+  assert.throws(() => route(scope.row, plain.profile));
+  assert.throws(() => route({ ...plain.row, features:["dynamic-import"] }, plain.profile));
+});
+
+test("module source intrinsics are realm-local and require each assertion", () => {
+  const harness = new Map(helpers);
+  harness.set("assert.js", "var assert={sameValue(a,b){if(!Object.is(a,b)) throw Error('value');}," +
+    "throws(t,f){try{f()}catch(e){if(e.constructor===t)return}throw Error('error type')}};");
+  harness.set("propertyHelper.js","function verifyProperty(o,k,d) {" +
+    "assert.sameValue(o[k],d.value); if (d.configurable) delete o[k]; }");
+  const header = "assert.sameValue(typeof $262.AbstractModuleSource,'function');";
+  const build = (file, body, helper = false) => {
+    const profile = helper ? "moduleSourceRealmHelper" : "moduleSourceRealm";
+    const source = "/*---\nflags: [module]\nfeatures: [source-phase-imports]\n" +
+      (helper ? "includes: [propertyHelper.js]\n" : "") + "---*/\n" + header + body;
+    const row = metadata(source,"test/built-ins/AbstractModuleSource/" + file + ".js");
+    route(row,profile);
+    return {row,profile,source,dependencies:[]};
+  };
+  const length = build("length","verifyProperty($262.AbstractModuleSource,'length'," +
+    "{value:0,writable:false,enumerable:false,configurable:true});",true);
+  const ctor = build("throw-from-constructor","assert.throws(TypeError,()=>new $262.AbstractModuleSource());");
+  const parent = build("proto","assert.sameValue(Object.getPrototypeOf($262.AbstractModuleSource),Function.prototype);");
+  assert.equal(observeModules([length,ctor,parent,length],harness),4);
+  assert.throws(() => route(ctor.row,length.profile));
+  assert.throws(() => route({...length.row,features:[]},length.profile));
+  assert.throws(() => route({...ctor.row,flags:[],modes:["sloppy","strict"]},ctor.profile));
+  assert.throws(() => dependenciesFor({},ctor.row,["./other.js"],ctor.profile));
+  assert.throws(() => observeModules([{...parent,source:header}],harness));
+  assert.throws(() => observeModules([{...ctor,source:header+"assert.throws(TypeError,()=>{throw new TypeError()});"+header}],harness));
+  const unchanged = new Map(harness);
+  unchanged.set("propertyHelper.js","function verifyProperty() {}");
+  assert.throws(() => observeModules([length],unchanged));
+});
+
 test("active scripts isolate fulfilled imports, empty requests and nested refusals", () => {
   const harness = new Map(helpers);
   harness.set("assert.js", "var assert={sameValue(a,b){if(a!==b)throw Error('different');}};");
@@ -360,6 +434,35 @@ const asyncHelpers = new Map([
   ["doneprintHandle.js", 'function $DONE(e) { print(e ? "failure" : "Test262:AsyncTestComplete"); }'],
   ["compareArray.js", "assert.compareArray = function () { throw new Error(); };"],
 ]);
+
+test("source requests distinguish coercion from a native rejection after loading", () => {
+  const make = (body, dependencies) => {
+    const source = "/*---\nflags: [generated, async]\nfeatures: [source-phase-imports, dynamic-import]\n---*/\n" + body;
+    const row = metadata(source, "test/language/expressions/dynamic-import/catch/generated.js");
+    const profile = "asyncSourceReject";
+    route(row, profile);
+    return { row, source, profile, dependencies };
+  };
+  const fixture = { specifier: "./leaf.mjs", source: "// empty\r\n" };
+  const catchName = ".catch(e=>{assert.sameValue(e.name,'SyntaxError');}).then($DONE,$DONE);";
+  const direct = make("import.source('./leaf.mjs')" + catchName, [fixture]);
+  const abrupt = make("const x={toString(){throw 'stopped';}};" +
+    "import.source(x).catch(e=>{assert.sameValue(e,'stopped');}).then($DONE,$DONE);", []);
+  const coerced = make("const x={toString(){return './leaf.mjs';}};import.source(x)" + catchName, [fixture]);
+  assert.equal(observeImportScripts([direct, abrupt, coerced], asyncHelpers), 6);
+  for (const broken of [
+    { ...abrupt, dependencies: [fixture] },
+    { ...direct, dependencies: [] },
+    { ...direct, source: direct.source.replace("import.source", "import") },
+    { ...direct, source: direct.source.replace("leaf.mjs", "other.mjs") },
+    { ...direct, source: direct.source.replace("SyntaxError", "TypeError") },
+    { ...direct, source: direct.source.replace("leaf.mjs'", "leaf.mjs', {with:{type:'json'}}") },
+    { ...direct, dependencies: [{ ...fixture, source: "export default 3;" }] },
+    { ...direct, dependencies: [{ ...fixture, source: "// text\u2028export default 1" }] },
+    { ...direct, row: { ...direct.row, features: ["dynamic-import"] } },
+    { ...direct, row: { ...direct.row, flags: ["generated"] } },
+  ]) assert.throws(() => observeImportScripts([broken], asyncHelpers));
+});
 
 test("two imports create distinct promises and reuse the actual static namespace", () => {
   const harness = new Map(asyncHelpers);

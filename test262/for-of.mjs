@@ -168,6 +168,38 @@ import { callActual, verifyEval as verifyCallActual } from "./call-actual.mjs";
 import { callOrderSloppy, callOrder, verifyEval as verifyCallOrder } from "./call-order.mjs";
 import { evalArguments, verifyEval as verifyEvalArguments } from "./call-eval-arguments.mjs";
 import { evalInheritedSloppy, evalInheritedStrict, verifyEval as verifyEvalInherited } from "./call-eval-inherited.mjs";
+import { evalForeignSloppy, verifyEval as verifyEvalForeign } from "./call-eval-realm.mjs";
+import { callCapture, verifyEval as verifyCallCapture } from "./call-capture.mjs";
+import { callBaseSloppy, verifyEval as verifyCallBase } from "./call-base.mjs";
+import { referencePrimitiveRealm, referencePrimitive, verifyEval as verifyReferencePrimitive } from "./reference-primitive.mjs";
+import { referenceMissing, referenceMissingStrict, verifyEval as verifyReferenceMissing } from "./reference-missing.mjs";
+import { referenceDelete, referenceDeleteSloppy, verifyEval as verifyReferenceDelete } from "./reference-delete.mjs";
+import { referenceUpdate, verifyEval as verifyReferenceUpdate } from "./reference-update.mjs";
+import { referenceVoid, referenceVoidSloppy, verifyEval as verifyReferenceVoid } from "./reference-void.mjs";
+import { referenceFields, verifyEval as verifyReferenceFields } from "./reference-fields.mjs";
+import { referenceLineage, verifyEval as verifyReferenceLineage } from "./reference-lineage.mjs";
+import { referenceCounter, verifyEval as verifyReferenceCounter } from "./reference-counter.mjs";
+import { referenceAliases, verifyEval as verifyReferenceAliases } from "./reference-aliases.mjs";
+import { accessorBuiltin, verifyEval as verifyAccessorBuiltin } from "./accessor-builtin.mjs";
+import { accessorCatalogue, verifyEval as verifyAccessorCatalogue } from "./accessor-catalogue.mjs";
+import { objectAttributesSloppy, objectAttributes, verifyEval as verifyObjectAttributes } from "./object-attributes.mjs";
+import { operatorTypeof, operatorTypeofFunction, verifyEval as verifyOperatorTypeof } from "./operator-typeof.mjs";
+import { evalSpacing, verifyEval as verifyEvalSpacing } from "./eval-spacing.mjs";
+import { stringUnits, verifyEval as verifyStringUnits } from "./string-units.mjs";
+import { stringLegacySloppy, verifyEval as verifyStringLegacy } from "./string-legacy.mjs";
+import { stringLineEval, verifyEval as verifyStringLineEval } from "./string-line-eval.mjs";
+import { stringPair, verifyEval as verifyStringPair } from "./string-pair.mjs";
+import { equalityHook, verifyEval as verifyEqualityHook } from "./equality-hook.mjs";
+import { equalityIdentity, verifyEval as verifyEqualityIdentity } from "./equality-identity.mjs";
+import { equalityThrow, verifyEval as verifyEqualityThrow } from "./equality-throw.mjs";
+import { equalityEval, verifyEval as verifyEqualityEval } from "./equality-eval.mjs";
+import { listActuals, verifyEval as verifyListActuals } from "./list-actuals.mjs";
+import { numberGlobals, numberGlobalsSloppy, verifyEval as verifyNumberGlobals } from "./number-globals.mjs";
+import { gradualUnderflow, verifyEval as verifyGradualUnderflow } from "./gradual-underflow.mjs";
+import { annexBarrier, verifyEval as verifyAnnexBarrier } from "./annex-barrier.mjs";
+import { annexScript, verifyEval as verifyAnnexScript } from "./annex-script.mjs";
+import { annexParameter, verifyEval as verifyAnnexParameter } from "./annex-parameter.mjs";
+import { annexCapture, verifyEval as verifyAnnexCapture } from "./annex-capture.mjs";
 import { observer as forOfAbrupt } from "./for-of-abrupt.mjs";
 import { observer as forOfResult } from "./for-of-result.mjs";
 import { observer as forOfSuspend } from "./for-of-suspend.mjs";
@@ -184,7 +216,7 @@ import { observer as forOfClose } from "./for-of-close.mjs";
 
 // These receipts constrain engine observations. Lean parses the original
 // body independently and never reads this index or the expected trace.
-const observers = { evalInheritedSloppy, evalInheritedStrict, evalArguments, callOrderSloppy, callOrder, callActual, newCapture, newCaptureRealm, callInvalid, callMember, callMemberSloppy, literalBigInt, literalCopyProperty, literalCopy, literalParamsSloppy, literalWithSloppy, literalProto, literalKeys, literalKeysSloppy, literalSuper, literalMethod, literalMethodSloppy, relationRhs, relationBrand, relationBrandSloppy, relationMethod, relationCode, relationOrder, relationOrderSloppy, computedNumeric, computedCoerce, computedHome, computedAccess, computedReserved, computedOrder, accessorCapture, computedPower, computedAsync, literalSpace, statementPairEval, statementPair, templateFrozenSloppy, templateFrozenStrict, templateFrozen, templateFlow, templateTags, templateTagsSloppy, templateTagsStrict, templateCacheRealm, templateCacheLoop, templateCacheEval, templateCache, templateCacheCompile, templateSteps, templateExpressions, templateValues, arrowEnvironmentSloppy, arrowEnvironment, arrowEnvironmentStrict, arrowSuper, arrowCapture, arrowCaptureSloppy, arrowShape, arrowBindings, arrowBindingsSloppy, chainMember, chainCall, chainEval, chainOperand, chainReceiver, chainKey, chainFlow, branchSyntaxEval, branchSyntax, branchValue, valueChoice, blockKeys, blockRedeclare, blockMissing, blockLeave, blockBindings, evalOtherRealm, evalMeta, evalVisibilitySloppy, evalVisibilityStrict, evalVisibility, evalCellsSloppy, evalGlobalSloppy, evalGlobal, evalGlobalMultiSloppy, evalGlobalMulti, evalPreflightSloppy, evalPreflightStrict, evalPreflight, evalLexical, evalScopes, evalScopesSloppy, evalScopesStrict, evalStrictnessSloppy, evalStrictnessStrict, evalStrictness, evalSyntax, evalResult, ordinarySine, ordinaryComparator, ordinaryParameterSloppy, ordinaryDynamicStrict, ordinaryDynamicSloppy, ordinaryDynamic, ordinaryWithSloppy, ordinaryCompute, ordinaryArgumentsSloppy, ordinaryArguments, ordinaryResolution, ordinaryResolutionSloppy, ordinaryAlias, ordinaryAliasSloppy, ordinaryReturn, ordinaryReturnSloppy, ordinaryNew, ordinaryNewProperty, functionAccess, functionAccessStrict, functionAccessSloppy, annexRealm, annexResolution, annexProperty, annexOverwrite, annexClosure, annexBinding, annexConflict, annexEval, annexLabel, annexForIn, annexCatch, expressionEval, statementTrail, statementTrailSloppy, variableFrame, withTyped, withStatement, withConstructorRejected, withConstructorStrict, withCapture, withCaptureEval, withEval, variableGlobal, variableGlobalSloppy, variableHoist, variableHoistEval, lexicalDynamic, lexicalDynamicStrict, lexicalDirectSloppy, lexicalNamesSloppy, returnFlow, blockAbrupt, lexicalCapture, lexicalShadow, lexicalUpdate, lexicalSwitch, lexicalFor, lexicalInit, jumpBlock, jumpGroup, jumpLet, jumpEval, jumpSum, jumpLine, jumpCatch, labelBreak, labelAwait, labelYield, letLine, ifChoice, ifChoiceEval, switchScope, switchScopeEval, staticArrow, staticArrowUsing, tryInteger, switchMatch, trySwitch, tryCompletion, tryErrors, tryWith, tryDelete, tryReceiver, throwCall, tryCatch, tryScope, tryScopeEval, tryBindings, tryFunction, tryForIn, throwArray, throwAlias, tryFinally, tryLoop, throwValue, whileEval, whileLabel, whileAbrupt, whileGuard, classicForLet, classicForContinue, classicForCount, classicForCellsEval, classicForCells, classicForInEval, classicForEmpty, classicForEval, classicForUpdate, classicForDeep, classicForDeepSloppy, classicForTrap, classicForLabel, classicFor, forInAccumulate, forInEval, forInGuard, forInReturn, forInHead, forInHeadSloppy, forInScope, forInScopeEval, forInOrder, optionalLoop, forOfScope, forOfScopeSloppy, forOfScopeEval,
+const observers = { annexCapture, annexParameter, annexScript, annexBarrier, gradualUnderflow, numberGlobals, numberGlobalsSloppy, listActuals, equalityEval, equalityThrow, equalityIdentity, equalityHook, stringPair, stringLineEval, stringLegacySloppy, stringUnits, evalSpacing, operatorTypeof, operatorTypeofFunction, objectAttributesSloppy, objectAttributes, accessorCatalogue, accessorBuiltin, referenceAliases, referenceCounter, referenceLineage, referenceFields, referenceVoid, referenceVoidSloppy, referenceUpdate, referenceDelete, referenceDeleteSloppy, referenceMissing, referenceMissingStrict, referencePrimitiveRealm, referencePrimitive, callBaseSloppy, callCapture, evalForeignSloppy, evalInheritedSloppy, evalInheritedStrict, evalArguments, callOrderSloppy, callOrder, callActual, newCapture, newCaptureRealm, callInvalid, callMember, callMemberSloppy, literalBigInt, literalCopyProperty, literalCopy, literalParamsSloppy, literalWithSloppy, literalProto, literalKeys, literalKeysSloppy, literalSuper, literalMethod, literalMethodSloppy, relationRhs, relationBrand, relationBrandSloppy, relationMethod, relationCode, relationOrder, relationOrderSloppy, computedNumeric, computedCoerce, computedHome, computedAccess, computedReserved, computedOrder, accessorCapture, computedPower, computedAsync, literalSpace, statementPairEval, statementPair, templateFrozenSloppy, templateFrozenStrict, templateFrozen, templateFlow, templateTags, templateTagsSloppy, templateTagsStrict, templateCacheRealm, templateCacheLoop, templateCacheEval, templateCache, templateCacheCompile, templateSteps, templateExpressions, templateValues, arrowEnvironmentSloppy, arrowEnvironment, arrowEnvironmentStrict, arrowSuper, arrowCapture, arrowCaptureSloppy, arrowShape, arrowBindings, arrowBindingsSloppy, chainMember, chainCall, chainEval, chainOperand, chainReceiver, chainKey, chainFlow, branchSyntaxEval, branchSyntax, branchValue, valueChoice, blockKeys, blockRedeclare, blockMissing, blockLeave, blockBindings, evalOtherRealm, evalMeta, evalVisibilitySloppy, evalVisibilityStrict, evalVisibility, evalCellsSloppy, evalGlobalSloppy, evalGlobal, evalGlobalMultiSloppy, evalGlobalMulti, evalPreflightSloppy, evalPreflightStrict, evalPreflight, evalLexical, evalScopes, evalScopesSloppy, evalScopesStrict, evalStrictnessSloppy, evalStrictnessStrict, evalStrictness, evalSyntax, evalResult, ordinarySine, ordinaryComparator, ordinaryParameterSloppy, ordinaryDynamicStrict, ordinaryDynamicSloppy, ordinaryDynamic, ordinaryWithSloppy, ordinaryCompute, ordinaryArgumentsSloppy, ordinaryArguments, ordinaryResolution, ordinaryResolutionSloppy, ordinaryAlias, ordinaryAliasSloppy, ordinaryReturn, ordinaryReturnSloppy, ordinaryNew, ordinaryNewProperty, functionAccess, functionAccessStrict, functionAccessSloppy, annexRealm, annexResolution, annexProperty, annexOverwrite, annexClosure, annexBinding, annexConflict, annexEval, annexLabel, annexForIn, annexCatch, expressionEval, statementTrail, statementTrailSloppy, variableFrame, withTyped, withStatement, withConstructorRejected, withConstructorStrict, withCapture, withCaptureEval, withEval, variableGlobal, variableGlobalSloppy, variableHoist, variableHoistEval, lexicalDynamic, lexicalDynamicStrict, lexicalDirectSloppy, lexicalNamesSloppy, returnFlow, blockAbrupt, lexicalCapture, lexicalShadow, lexicalUpdate, lexicalSwitch, lexicalFor, lexicalInit, jumpBlock, jumpGroup, jumpLet, jumpEval, jumpSum, jumpLine, jumpCatch, labelBreak, labelAwait, labelYield, letLine, ifChoice, ifChoiceEval, switchScope, switchScopeEval, staticArrow, staticArrowUsing, tryInteger, switchMatch, trySwitch, tryCompletion, tryErrors, tryWith, tryDelete, tryReceiver, throwCall, tryCatch, tryScope, tryScopeEval, tryBindings, tryFunction, tryForIn, throwArray, throwAlias, tryFinally, tryLoop, throwValue, whileEval, whileLabel, whileAbrupt, whileGuard, classicForLet, classicForContinue, classicForCount, classicForCellsEval, classicForCells, classicForInEval, classicForEmpty, classicForEval, classicForUpdate, classicForDeep, classicForDeepSloppy, classicForTrap, classicForLabel, classicFor, forInAccumulate, forInEval, forInGuard, forInReturn, forInHead, forInHeadSloppy, forInScope, forInScopeEval, forInOrder, optionalLoop, forOfScope, forOfScopeSloppy, forOfScopeEval,
   forOfAbrupt, forOfUsingDraft, forOfResize, forOfAssign, forOfValues, forOfArray, forOfArguments, forOfLive, forOfTyped, forOfSuspend, forOfResult, forOfClose };
 const index = new Map();
 for (const [profile, observer] of Object.entries(observers)) {
@@ -204,9 +236,9 @@ export function forOfMetadata(row,profile) {
   const spec = observers[profile].get(path);
   assert.equal(row.sha256,spec.sha256,path);
   if (profile === "forOfUsingDraft") forOfUsingDraftMetadata(row,profile);
-  const sloppy = ["forOfArguments","forOfScopeSloppy","forOfScopeEval","forInHeadSloppy","classicForDeepSloppy","classicForCellsEval","classicForLet","tryScopeEval","tryReceiver","tryDelete","tryWith","switchScopeEval","letLine","labelYield","lexicalDirectSloppy","lexicalNamesSloppy","variableHoistEval","variableGlobalSloppy","withEval","withCapture","withCaptureEval","withStatement","withConstructorRejected","withTyped","statementTrailSloppy","annexForIn","annexLabel","annexEval","annexConflict","annexBinding","annexClosure","annexOverwrite","annexProperty","annexResolution","functionAccessSloppy","ordinaryReturnSloppy","ordinaryAliasSloppy","ordinaryResolutionSloppy","ordinaryArgumentsSloppy","ordinaryWithSloppy","ordinaryDynamicSloppy","ordinaryParameterSloppy","evalStrictnessSloppy","evalScopesSloppy","evalPreflightSloppy","evalGlobalSloppy","evalGlobalMultiSloppy","evalCellsSloppy","evalVisibilitySloppy","arrowBindingsSloppy","arrowCaptureSloppy","arrowEnvironmentSloppy","templateTagsSloppy","templateFrozenSloppy","relationOrderSloppy","relationBrandSloppy","literalMethodSloppy","literalKeysSloppy","literalWithSloppy","literalParamsSloppy","callMemberSloppy","callOrderSloppy","evalInheritedSloppy","forInScopeEval"].includes(profile);
-  const strict = profile === "evalInheritedStrict" || profile === "templateFrozenStrict" || profile === "templateTagsStrict" || profile === "arrowEnvironmentStrict" || profile === "evalVisibilityStrict" || profile === "evalPreflightStrict" || profile === "evalScopesStrict" || profile === "evalStrictnessStrict" || profile === "ordinaryDynamicStrict" || profile === "functionAccessStrict" || profile === "lexicalDynamicStrict" || profile === "withConstructorStrict";
-  const flags = ["annexEval","annexConflict","annexBinding","annexClosure","annexOverwrite","annexProperty"].includes(profile) ? ["generated","noStrict"] :
+  const sloppy = ["forOfArguments","forOfScopeSloppy","forOfScopeEval","forInHeadSloppy","classicForDeepSloppy","classicForCellsEval","classicForLet","tryScopeEval","tryReceiver","tryDelete","tryWith","switchScopeEval","letLine","labelYield","lexicalDirectSloppy","lexicalNamesSloppy","variableHoistEval","variableGlobalSloppy","withEval","withCapture","withCaptureEval","withStatement","withConstructorRejected","withTyped","statementTrailSloppy","annexForIn","annexLabel","annexScript","annexParameter","annexCapture","annexBarrier","annexEval","annexConflict","annexBinding","annexClosure","annexOverwrite","annexProperty","annexResolution","functionAccessSloppy","ordinaryReturnSloppy","ordinaryAliasSloppy","ordinaryResolutionSloppy","ordinaryArgumentsSloppy","ordinaryWithSloppy","ordinaryDynamicSloppy","ordinaryParameterSloppy","evalStrictnessSloppy","evalScopesSloppy","evalPreflightSloppy","evalGlobalSloppy","evalGlobalMultiSloppy","evalCellsSloppy","evalVisibilitySloppy","arrowBindingsSloppy","arrowCaptureSloppy","arrowEnvironmentSloppy","templateTagsSloppy","templateFrozenSloppy","relationOrderSloppy","relationBrandSloppy","literalMethodSloppy","literalKeysSloppy","literalWithSloppy","literalParamsSloppy","callMemberSloppy","callOrderSloppy","evalInheritedSloppy","evalForeignSloppy","callBaseSloppy","referenceDeleteSloppy","referenceVoidSloppy","objectAttributesSloppy","stringLegacySloppy","numberGlobalsSloppy","forInScopeEval"].includes(profile);
+  const strict = profile === "referenceMissingStrict" || profile === "evalInheritedStrict" || profile === "templateFrozenStrict" || profile === "templateTagsStrict" || profile === "arrowEnvironmentStrict" || profile === "evalVisibilityStrict" || profile === "evalPreflightStrict" || profile === "evalScopesStrict" || profile === "evalStrictnessStrict" || profile === "ordinaryDynamicStrict" || profile === "functionAccessStrict" || profile === "lexicalDynamicStrict" || profile === "withConstructorStrict";
+  const flags = ["annexScript","annexParameter","annexCapture","annexBarrier","annexEval","annexConflict","annexBinding","annexClosure","annexOverwrite","annexProperty"].includes(profile) ? ["generated","noStrict"] :
     profile === "computedAsync" || profile === "computedPower" || profile === "accessorCapture" || ["literalSpace","statementPair","statementPairEval"].includes(profile) ? ["generated"] :
     profile === "blockRedeclare" && spec.generated ? ["generated"] :
     profile === "switchScope" && spec.kind === "bare" ? ["generated"] :
@@ -290,6 +322,38 @@ export function forOfPlan(row,source,profile,harness) {
     verifyCallOrder(row,profile,harness) ||
     verifyEvalArguments(row,profile,harness) ||
     verifyEvalInherited(row,profile,harness) ||
+    verifyEvalForeign(row,profile,harness) ||
+    verifyCallCapture(row,profile,harness) ||
+    verifyCallBase(row,profile,harness) ||
+    verifyReferencePrimitive(row,profile,harness) ||
+    verifyReferenceMissing(row,profile,harness) ||
+    verifyReferenceDelete(row,profile,harness) ||
+    verifyReferenceUpdate(row,profile,harness) ||
+    verifyReferenceVoid(row,profile,harness) ||
+    verifyReferenceFields(row,profile,harness) ||
+    verifyReferenceLineage(row,profile,harness) ||
+    verifyReferenceCounter(row,profile,harness) ||
+    verifyReferenceAliases(row,profile,harness) ||
+    verifyAccessorBuiltin(row,profile,harness) ||
+    verifyAccessorCatalogue(row,profile,harness) ||
+    verifyObjectAttributes(row,profile,harness) ||
+    verifyOperatorTypeof(row,profile,harness) ||
+    verifyEvalSpacing(row,profile,harness) ||
+    verifyStringUnits(row,profile,harness) ||
+    verifyStringLegacy(row,profile,harness) ||
+    verifyStringLineEval(row,profile,harness) ||
+    verifyStringPair(row,profile,harness) ||
+    verifyEqualityHook(row,profile,harness) ||
+    verifyEqualityIdentity(row,profile,harness) ||
+    verifyEqualityThrow(row,profile,harness) ||
+    verifyEqualityEval(row,profile,harness) ||
+    verifyListActuals(row,profile,harness) ||
+    verifyNumberGlobals(row,profile,harness) ||
+    verifyGradualUnderflow(row,profile,harness) ||
+    verifyAnnexBarrier(row,profile,harness) ||
+    verifyAnnexScript(row,profile,harness) ||
+    verifyAnnexParameter(row,profile,harness) ||
+    verifyAnnexCapture(row,profile,harness) ||
     verifyLexicalEval(row,profile,harness) ||
     (profile === "whileEval" && permitsWhileEval(row)) ||
     (profile === "jumpEval" && permitsJumpEval(row)) ||

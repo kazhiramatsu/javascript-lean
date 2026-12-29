@@ -3,7 +3,9 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { differences } from "./publish.mjs";
+import manifest from "./source-graphs.json" with { type: "json" };
+import { exportConflict, exportMessage } from "./source-native.mjs";
+import { checkDifferenceLinks, differences } from "./publish.mjs";
 import { evalPaths } from "./eval-arguments.mjs";
 import { bindingPath, typedPath } from "./binding-resolution.mjs";
 import { uninitializedDelete } from "./delete-reference.mjs";
@@ -41,6 +43,24 @@ test("the published file gates agree with the manifest before replay starts", ()
   }
 });
 
+test("the source-phase re-export retains its link diagnostic in the report", () => {
+  const summary = {revision:"fixture",divergences:{files:1,variants:1},unobserved:{files:0,variants:0}};
+  const row = {path:exportConflict,phase:"positive",type:null,modes:["module"],
+    sha256:manifest[exportConflict].sha256,flags:["module"],includes:[],harness:["assert.js","sta.js"],
+    features:["source-phase-imports","source-phase-imports-module-source"],
+    status:"pending",reason:"Engine disagreement"};
+  const receipt = {row,profile:"moduleSourceExport"};
+  const work = {separate:[receipt],kernelOnly:[],diagnostics:[]};
+  checkDifferenceLinks(work);
+  assert.throws(() => checkDifferenceLinks({...work,separate:[receipt,receipt]}), /duplicate pending source/);
+  assert.throws(() => checkDifferenceLinks({...work,separate:[{row,profile:"unknown"}]}), /unclassified disagreement/);
+  assert.throws(() => checkDifferenceLinks({...work,separate:[{...receipt,row:{...row,includes:["x.js"]}}]}));
+  const rendered = differences(summary,[row]);
+  assert.equal(rendered.split("/fixture/"+row.path+")").length,2);
+  assert.ok(rendered.includes(exportMessage));
+  assert.throws(() => differences(summary,[{...row,path:row.path+".unknown"}]));
+});
+
 test("publication lists every eval, deleted binding, receiver and unobserved cycle once", () => {
   const affected = [...evalPaths, uninitializedDelete, bindingPath, typedPath];
   const rows = [...affected, cyclePath, rejectedClosePath].map(path => ({
@@ -71,7 +91,8 @@ test("the CI gate checks universal and per-mode disagreement receipts", () => {
   });
   const both = { path: "test/x.js", modes: ["sloppy", "strict"], audit: { "Case42.proved": ["propext"] } };
   const split = { "Case42.sloppy": [], "Case42.strict": [] };
-  const universal = ["classElements", "arrayConcat", "throwType", "throwTypeHelper", "deleteReference", "typedSpeciesRegionArgs", "evalSpread"]
+  const universal = ["dynamicDeferredDormant","dynamicDeferredClosure","dynamicDeferredLeaf","asyncDeferredAbrupt",
+    "classElements", "arrayConcat", "throwType", "throwTypeHelper", "deleteReference", "typedSpeciesRegionArgs", "evalSpread"]
     .map(profile => ({ ...both, profile }));
   assert.equal(check(...universal, { ...both, profile: "imports", audit: split }), "true\n");
   for (const receipt of universal) {
@@ -80,13 +101,19 @@ test("the CI gate checks universal and per-mode disagreement receipts", () => {
       assert.throws(() => check({ ...receipt, ...invalid }), /unexpected disagreement audit/);
     }
   }
-  for (const profile of ["asyncEvalParams", "generatorEvalParams", "syncEvalParams", "assignmentEnv", "compoundEnv", "updateEnv", "withCapture", "withTyped"]) {
+  for (const profile of ["asyncEvalParams", "generatorEvalParams", "syncEvalParams", "assignmentEnv", "compoundEnv", "updateEnv", "withCapture", "withTyped", "callTailSloppy"]) {
     const receipt = { ...both, profile, modes: ["sloppy"] };
     assert.equal(check(receipt), "true\n");
     for (const invalid of [{ audit: split }, { modes: both.modes }, { modes: ["strict"] },
       { audit: { "Case42.sloppy": [] } }]) {
       assert.throws(() => check({ ...receipt, ...invalid }), /unexpected disagreement audit/);
     }
+  }
+  const strict = { ...both, profile: "callTailStrict", modes: ["strict"] };
+  assert.equal(check(strict), "true\n");
+  for (const invalid of [{ audit: split }, { modes: both.modes }, { modes: ["sloppy"] },
+    { audit: { "Case42.strict": [] } }]) {
+    assert.throws(() => check({ ...strict, ...invalid }), /unexpected disagreement audit/);
   }
   assert.throws(() => check({ ...both, profile: "resourceErrors" }), /unexpected disagreement audit/);
 });

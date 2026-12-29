@@ -1,0 +1,66 @@
+import Test262ModuleSourceIndirect
+import Test262ModuleSourceRefusal
+import Test262ModuleSourceAwait
+import Test262DynamicDeferred
+import Test262DynamicDeferredAbrupt
+import Test262ModuleDeferredProof
+import Test262ModuleDeferredOrder
+import Test262ModuleSync
+import Test262ModuleSourceExport
+import Test262ModuleSourceRealmProof
+import Test262DynamicSourceObjectProof
+import Test262DynamicSource
+import Test262DynamicPhased
+import Lean.Data.Json
+
+set_option Elab.async false
+set_option maxHeartbeats 6000000
+set_option maxRecDepth 18000
+
+open JsProof.Test262
+
+private def select (kind header body : String) : Option String := do
+  guard header.isEmpty
+  if kind == "dynamicDeferredDormant" then
+    if DynamicDormant.Phased.predicts .deferred body false then return kind
+    if DynamicDormant.Phased.predicts .deferred body true then return "dynamicDeferredClosure"
+    none
+  let realm := kind == "moduleSourceRealm" || kind == "moduleSourceRealmHelper"
+  let cycle := kind == "moduleDeferredCycle" || kind == "moduleDeferredCycleAsync"
+  let graph := ["moduleDeferredAsync","moduleDeferredOrder","moduleDeferredSyntax"].contains kind
+  let deferred := kind == "moduleDeferred" || kind == "moduleDeferredPrivate"
+  let leaf := kind == "dynamicDeferredLeaf" || kind == "dynamicDeferredLeafSloppy"
+  if cycle || graph || leaf || kind == "asyncDeferredAbrupt" || realm || deferred || kind == "asyncSourceRefusal" || kind == "asyncSourceIndirect" || kind == "asyncSourceAwait" || kind == "moduleSourceExport" || kind == "asyncSourceReject" || kind == "dynamicSourceObject" || kind == "dynamicSourceObjectSloppy" then
+    let .ok (.arr entries) := Lean.Json.parse body | none
+    let mut files : Array Modules.File := #[]
+    for pair in entries do
+      let .arr #[.str path, .str source] := pair | none
+      files := files.push ⟨path, source⟩
+    if cycle then guard (ModuleSync.check (kind == "moduleDeferredCycleAsync") files.toList)
+    else if graph then guard (ModuleDeferredGraph.check (kind == "moduleDeferredAsync")
+      (kind != "moduleDeferredSyntax") files.toList)
+    else if leaf then guard (DynamicDeferred.check (kind == "dynamicDeferredLeaf") files.toList)
+    else if kind == "asyncDeferredAbrupt" then guard (DynamicDeferredAbrupt.check false files.toList)
+    else if deferred then guard (ModuleDeferred.check (kind == "moduleDeferredPrivate") files.toList)
+    else if kind == "asyncSourceRefusal" then guard (ModuleSourceRefusal.check files.toList)
+    else if kind == "asyncSourceIndirect" then guard (ModuleSourceIndirect.check files.toList)
+    else if kind == "asyncSourceAwait" then guard (ModuleSourceAwait.check files.toList)
+    else if kind == "moduleSourceExport" then guard (ModuleSourceBinding.check (files.size == 4) files.toList)
+    else if realm then guard (ModuleSourceRealm.check (kind == "moduleSourceRealmHelper") files.toList)
+    else if kind == "asyncSourceReject" then guard (DynamicSource.check false files.toList)
+    else guard (DynamicSourceObject.check (kind == "dynamicSourceObject") files.toList)
+    return kind
+  guard (kind == "dynamicSourceDormant")
+  if DynamicDormant.Phased.predicts .source body false then return kind
+  if DynamicDormant.Phased.predicts .source body true then return "dynamicSourceClosure"
+  none
+
+def main : IO Unit := do
+  let stdin ← IO.getStdin
+  repeat
+    let line ← stdin.getLine
+    if line.isEmpty then break
+    let .ok (.arr #[.str id, .str kind, .str header, .str body]) := Lean.Json.parse line
+      | throw (IO.userError "invalid input")
+    if let some profile := select kind header body then
+      IO.println (Lean.Json.arr #[.str profile, .str id]).compress

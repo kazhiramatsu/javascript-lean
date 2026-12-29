@@ -61,8 +61,23 @@ def same (ts : Tokens) : Option ((Term × Term) × Tokens) := do
     | _ => ts
   return ((a,b),← take [.rp,.semi] ts)
 
+def declaration : Reader String
+  | ⟨.word "const",_⟩ :: ts | ⟨.word "var",_⟩ :: ts => do
+    let (x,tail) ← localName ts
+    guard (x != "eval" && x != "arguments")
+    return (x,tail)
+  | _ => none
+
+def unmapped (ts : Tokens) : Option (Command × Tokens) := do
+  let (x,ts) ← declaration ts
+  let ts ← take [.eq,.word "Object",.dot,.word "getOwnPropertyDescriptor",.lp,
+    .word "function",.lp,.rp,.lc,.str (ascii "use strict"),.semi,.word "return"] ts
+  guard (!ts.head?.any (fun t => t.line))
+  return (.unmapped x,← take [.word "arguments",.semi,.rc,.lp,.rp,.comma,.str (ascii "callee"),
+    .rp,.dot,.word "get",.semi] ts)
+
 def capture (ts : Tokens) : Option (Command × Tokens) := do
-  let (x,ts) ← localName (← take [.word "const"] ts)
+  let (x,ts) ← declaration ts
   let ts ← take [.eq,.word "Object",.dot,.word "getOwnPropertyDescriptor",.lp] ts
   let (k,ts) ← literal (← take (receiver ++ [.comma]) ts)
   return (.capture x k,← take [.rp,.semi] ts)
@@ -109,6 +124,7 @@ def access (ts : Tokens) : Option (Command × Tokens) := do
 
 def command (ts : Tokens) : Option (Command × Tokens) := do
   if let some c := capture ts then return c
+  if let some c := unmapped ts then return c
   if let some c := verify ts then return c
   if let some c := collect ts then return c
   if let some c := conditional ts then return c

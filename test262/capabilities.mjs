@@ -144,11 +144,128 @@ const source = `
   \`).runInContext(context);
   const calendars = new Script('typeof Intl === "object" && typeof Intl.supportedValuesOf === "function" ? Intl.supportedValuesOf("calendar") : null')
     .runInContext(context);
-  console.log(JSON.stringify({
-    temporalIsolation, iterator, substitutions, regExpPairs, regExpSets, argumentIterators, localeProperties, calendars, node: process.versions.node, v8: process.versions.v8, temporal, module: parses("export {};"),
+  function abstractSource() {
+    try {
+      return new Script(\`(() => {
+        const A = Object.getPrototypeOf(WebAssembly.Module), P = A.prototype;
+        const tag = Object.getOwnPropertyDescriptor(P, Symbol.toStringTag)?.get;
+        const shape = (o,k) => {
+          const d = Object.getOwnPropertyDescriptor(o,k);
+          return d && [d.writable ?? null, d.enumerable, d.configurable, typeof d.get, typeof d.set];
+        };
+        let error;
+        try { new A(); } catch (e) { error = e instanceof TypeError; }
+        return { name:A.name, length:A.length, functions:Object.getPrototypeOf(A) === Function.prototype,
+          ordinary:Object.getPrototypeOf(P) === Object.prototype, constructor:P.constructor === A,
+          prototype:Object.getPrototypeOf(WebAssembly.Module.prototype) === P,
+          error, global:Object.hasOwn(globalThis, "AbstractModuleSource"),
+          descriptors:[shape(A,"name"), shape(A,"length"), shape(A,"prototype"), shape(P,"constructor"), shape(P,Symbol.toStringTag)],
+          named:tag?.name, blank:tag && [262,P].every(x => tag.call(x) === undefined),
+        };
+      })()\`).runInContext(context,{timeout:1000});
+    } catch (error) { return {error:error.name}; }
+  }
+  async function sourceGraph() {
+    const sources = new Map([
+      ["./root", "import {mod} from './bridge'; export {mod}"],
+      ["./left", "import source mod from '<module source>'; export {mod}"],
+      ["./right", "import source mod from '<module source>'; export {mod}"],
+      ["./bridge", "export * from './left'; export * from './right'"],
+      ["./leaf", "export const n=31"],
+      ["./indirect", "import source data from './leaf'"],
+      ["./unused", "import source name from '<do not resolve>'"],
+    ]);
+    const events = [], result = {events};
+    const hook = require('node:module').registerHooks({
+      resolve(name,c) {
+        events.push([name,c.parentURL?.split('/').at(-1)]);
+        if(name==='<module source>')return {url:"data:application/wasm;base64,AGFzbQEAAAA=#graph",shortCircuit:true};
+        if(name==='<do not resolve>')throw new Error('intentional refusal');
+        if(!sources.has(name))throw new Error('invalid request');
+        return {url:"js-lean://cases/"+name.slice(2),shortCircuit:true};
+      },
+      load(url,c,next) {
+        events.push(['load',url]);
+        if(url.startsWith('data:'))return next(url,c);
+        const text = sources.get('./'+url.split('/').at(-1));
+        if(text===undefined) throw new Error('bad input');
+        return {format:'module',source:text,shortCircuit:true};
+      }
+    });
+    const load = s=>new Script(s,{importModuleDynamically:constants.USE_MAIN_CONTEXT_DEFAULT_LOADER}).runInThisContext({timeout:1000});
+    try {
+      for(const [k,e] of [['read',"import('./root')"],['star',"import('./bridge')"],['one',"import('./left')"],['host',"import.source('<module source>')"],['direct',"import.source('./leaf')"],['indirect',"import('./indirect')"],['bad',"import('./unused')"]]){
+        try {
+          const x=await load(e);
+          const a=k==='host'?x:x.mod;
+          const C=Object.getPrototypeOf(WebAssembly.Module);
+          result[k]={keys:Object.keys(x),type:typeof a,brand:a instanceof C,base:a&&Object.getPrototypeOf(Object.getPrototypeOf(a))===C.prototype};
+        } catch (err) {result[k]={name:err.name,code:err.code,msg:err.message.slice(0,128),syntax:err instanceof SyntaxError}}
+      }
+    } finally {hook.deregister()}
+    return result;
+  }
+  async function sourceObject() {
+    const trace = [], values = [];
+    const { registerHooks } = require("node:module");
+    if (!registerHooks) return { hooks:false };
+    const hook = registerHooks({ resolve(name, attributes) {
+      trace.push([name,Reflect.ownKeys(attributes.importAttributes || {})]);
+      if (name !== "<module source>") throw Error("unexpected source request");
+      return { shortCircuit:true, url:"data:application/wasm;base64,AGFzbQEAAAA=" };
+    }});
+    try {
+      for (let i=0; i<2; i++) {
+        const script = new Script("import.source('<module source>')", {
+          importModuleDynamically:constants.USE_MAIN_CONTEXT_DEFAULT_LOADER,
+        });
+        const promise = script.runInContext(context,{timeout:1000});
+        const value = await promise;
+        values.push({
+          local:promise instanceof context.Promise, wasm:value instanceof WebAssembly.Module,
+          tag:Object.prototype.toString.call(value), imports:WebAssembly.Module.imports(value).length,
+          exports:WebAssembly.Module.exports(value).length,
+        });
+      }
+    } catch (error) {
+      return {trace,values,error:{name:error.name,code:error.code,message:error.message.slice(0,160)}};
+    } finally { hook.deregister(); }
+    return {trace,values};
+  }
+  async function importCalls(selector) {
+    const source = 'import.' + selector + '("data:text/javascript,export%20%7B%7D")';
+    const phases = [];
+    const marker = {};
+    const result = { phases };
+    try {
+      const script = new Script(source, { importModuleDynamically(name, referrer, attributes, phase) {
+        phases.push({name,phase,keys:Object.keys(attributes)});
+        throw marker;
+      }});
+      result.syntax = true;
+      try { await script.runInContext(context); result.refused = false; }
+      catch (error) { result.refused = error === marker; }
+    } catch (error) {
+      if (error.name !== "SyntaxError") throw error;
+      return { syntax:false };
+    }
+    try {
+      const native = new Script(source, { importModuleDynamically:constants.USE_MAIN_CONTEXT_DEFAULT_LOADER });
+      await native.runInContext(context);
+      result.native = "normal";
+    } catch (error) {
+      result.native = { name:error.name, code:error.code, message:error.message.slice(0,168) };
+    }
+    return result;
+  }
+  (async () => {
+    const calls = { source:await importCalls("source"), defer:await importCalls("defer"), wasm:await sourceObject(), abstract:abstractSource(), graph:await sourceGraph() };
+    console.log(JSON.stringify({
+    calls, temporalIsolation, iterator, substitutions, regExpPairs, regExpSets, argumentIterators, localeProperties, calendars, node: process.versions.node, v8: process.versions.v8, temporal, module: parses("export {};"),
     deferred: parses('import defer * as ns from "./dep.js";'),
     source: parses('import source value from "./dep.js";')
-  }));
+    }));
+  })().catch(error => { console.error(error); process.exitCode = 1; });
 `;
 
 function probe(flags, executable = process.execPath) {

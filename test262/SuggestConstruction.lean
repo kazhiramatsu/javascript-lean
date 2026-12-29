@@ -17,6 +17,46 @@ import Test262TypedSetDetach
 import Test262TypedSetEffects
 import Test262TypedSetLate
 import Test262TypedSetPayload
+import Test262TypedSetTables
+import Test262TypedSetSlots
+import Test262TypedSetPrimitive
+import Test262TypedSetBigInt
+import Test262TypedSetWidth
+import Test262TypedSetContent
+import Test262TypedRange
+import Test262TypedRangeGate
+import Test262TypedRangeFill
+import Test262TypedRangeDetach
+import Test262TypedRangeReturn
+import Test262TypedWindow
+import Test262TypedWindowGate
+import Test262TypedWindowSizes
+import Test262TypedJoin
+import Test262TypedWindowDiff
+import Test262TypedInternal
+import Test262TypedJoinDetach
+import Test262TypedJoinGrowth
+import Test262TypedJoinOnce
+import Test262TypedInput
+import Test262TypedInputCells
+import Test262TypedInputHooks
+import Test262TypedInputBig
+import Test262TypedInputWidth
+import Test262TypedLocale
+import Test262TypedLocaleFormat
+import Test262TypedLocaleTag
+import Test262TypedLocaleCapture
+import Test262TypedIterCore
+import Test262TypedIterPair
+import Test262TypedGetter
+import Test262TypedOwnKeys
+import Test262TypedOwnResize
+import Test262TypedHas
+import Test262TypedOwnDetach
+import Test262TypedOwnInfinity
+import Test262TypedDefine
+import Test262TypedRelative
+import Test262TypedWith
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -192,6 +232,350 @@ private def typedSetPayloadCandidate (body : String) : Bool :=
     | some p => TypedSetPayload.verify p
     | none => false
 
+private def typedSetTablesCandidate (body : String) : Bool :=
+  match TypedSetTables.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedSetTables.parse ts with
+    | some p => TypedSetTables.verify p
+    | none => false
+
+private def typedSetSlotsCandidate (body : String) : Bool :=
+  match TypedSetSlots.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedSetSlots.parse ts with
+    | some p => TypedSetSlots.verify p
+    | none => false
+
+private def typedSetPrimitiveCandidate (body : String) : Bool :=
+  match TypedSetPrimitive.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedSetPrimitive.parse ts with
+    | some p => TypedSetPrimitive.verify p
+    | none => false
+
+private def typedSetBigIntCandidate (body : String) : Bool :=
+  match TypedSetBigInt.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedSetBigInt.parse ts with
+    | some p => TypedSetBigInt.verify p
+    | none => false
+
+private def typedSetWidthCandidate (body : String) : Bool :=
+  match TypedSetWidth.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedSetWidth.parse ts with
+    | some p => TypedSetWidth.verify p
+    | none => false
+
+private def typedSetContentCandidate (body : String) : Bool :=
+  match TypedSetContent.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedSetContent.parse ts with
+    | some p => TypedSetContent.verify p
+    | none => false
+
+private def typedRangeCandidate (body : String) : Bool :=
+  match TypedRange.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedRange.parse ts with
+    | some p => TypedRange.verify p
+    | none => false
+
+private def typedRangeGateCandidate (body : String) : Bool :=
+  match TypedRangeGate.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedRangeGate.parse ts with
+    | some p => TypedRangeGate.verify p
+    | none => false
+
+private def typedRangeFillCandidate (body : String) : Bool :=
+  match TypedRangeFill.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedRangeFill.parse ts with
+    | some p => TypedRangeFill.verify p
+    | none => false
+
+private def typedRangeDetachCandidate (body : String) : Bool :=
+  match TypedRangeDetach.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedRangeDetach.parse ts with
+    | some p => TypedRangeDetach.verify p
+    | none => false
+
+private def typedRangeReturnCandidate (body : String) : Bool :=
+  match TypedRangeReturn.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedRangeReturn.parse ts with
+    | some p => TypedRangeReturn.verify p
+    | none => false
+
+private def typedWindowCandidate (body : String) : Bool :=
+  match TypedWindow.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedWindow.parse ts with
+    | some p => TypedWindow.verify p
+    | none => false
+
+private def typedWindowGateCandidate (body : String) : Bool :=
+  match TypedWindowGate.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedWindowGate.parse ts with
+    | some p => TypedWindowGate.verify p
+    | none => false
+
+private def typedWindowSizesCandidate (body : String) : Bool :=
+  match TypedWindowSizes.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedWindowSizes.parse ts with
+    | some p => TypedWindowSizes.verify p
+    | none => false
+
+private def typedJoinCandidate (body : String) : Bool :=
+  match TypedJoin.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedJoin.parse ts with
+    | some p => TypedJoin.verify p
+    | none => false
+
+private def typedWindowDiffCandidate (body : String) : Bool :=
+  match TypedWindowDiff.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedWindowDiff.parse ts with
+    | some p => TypedWindowDiff.verify p
+    | none => false
+
+private def typedInternalCandidate (body : String) : Bool :=
+  match TypedInternal.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedInternal.parse ts with
+    | some p => TypedInternal.verify p
+    | none => false
+
+private def typedJoinDetachCandidate (body : String) : Bool :=
+  match TypedJoinDetach.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedJoinDetach.parse ts with
+    | some p => TypedJoinDetach.verify p
+    | none => false
+
+private def typedJoinGrowthCandidate (body : String) : Bool :=
+  match TypedJoinGrowth.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedJoinGrowth.parse ts with
+    | some p => TypedJoinGrowth.verify p
+    | none => false
+
+private def typedJoinOnceCandidate (body : String) : Bool :=
+  match TypedJoinOnce.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedJoinOnce.parse ts with
+    | some p => TypedJoinOnce.verify p
+    | none => false
+
+private def typedInputCandidate (body : String) : Bool :=
+  match TypedInput.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedInput.parse ts with
+    | some p => TypedInput.verify p
+    | none => false
+
+private def typedInputCellsCandidate (body : String) : Bool :=
+  match TypedInputCells.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedInputCells.parse ts with
+    | some p => TypedInputCells.verify p
+    | none => false
+
+private def typedInputHooksCandidate (body : String) : Bool :=
+  match TypedInputHooks.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedInputHooks.parse ts with
+    | some p => TypedInputHooks.verify p
+    | none => false
+
+private def typedInputBigCandidate (body : String) : Bool :=
+  match TypedInputBig.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedInputBig.parse ts with
+    | some p => TypedInputBig.verify p
+    | none => false
+
+private def typedInputWidthCandidate (body : String) : Bool :=
+  match TypedInputWidth.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedInputWidth.parse ts with
+    | some p => TypedInputWidth.verify p
+    | none => false
+
+private def typedLocaleCandidate (body : String) : Bool :=
+  match TypedLocale.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedLocale.parse ts with
+    | some p => TypedLocale.verify p
+    | none => false
+
+private def typedLocaleFormatCandidate (body : String) : Bool :=
+  match TypedLocaleFormat.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedLocaleFormat.parse ts with
+    | some p => TypedLocaleFormat.verify p
+    | none => false
+
+private def typedLocaleTagCandidate (body : String) : Bool :=
+  match TypedLocaleTag.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedLocaleTag.parse ts with
+    | some p => TypedLocaleTag.verify p
+    | none => false
+
+private def typedLocaleCaptureCandidate (body : String) : Bool :=
+  match TypedLocaleCapture.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedLocaleCapture.parse ts with
+    | some p => TypedLocaleCapture.verify p
+    | none => false
+
+private def typedIterCoreCandidate (body : String) : Bool :=
+  match TypedIterCore.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedIterCore.parse ts with
+    | some p => TypedIterCore.verify p
+    | none => false
+
+private def typedIterPairCandidate (body : String) : Bool :=
+  match TypedIterPair.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedIterPair.parse ts with
+    | some p => TypedIterPair.verify p
+    | none => false
+
+private def typedGetterCandidate (body : String) : Bool :=
+  match TypedGetter.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedGetter.parse ts with
+    | some p => TypedGetter.verify p
+    | none => false
+
+private def typedOwnKeysCandidate (body : String) : Bool :=
+  match TypedOwnKeys.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedOwnKeys.parse ts with
+    | some p => TypedOwnKeys.verify p
+    | none => false
+
+private def typedOwnResizeCandidate (body : String) : Bool :=
+  match TypedOwnResize.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedOwnResize.parse ts with
+    | some p => TypedOwnResize.verify p
+    | none => false
+
+private def typedHasCandidate (body : String) : Bool :=
+  match TypedHas.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedHas.parse ts with
+    | some p => TypedHas.verify p
+    | none => false
+
+private def typedOwnDetachCandidate (body : String) : Bool :=
+  match TypedOwnDetach.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedOwnDetach.parse ts with
+    | some p => TypedOwnDetach.verify p
+    | none => false
+
+private def typedOwnInfinityCandidate (body : String) : Bool :=
+  match TypedOwnInfinity.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedOwnInfinity.parse ts with
+    | some p => TypedOwnInfinity.verify p
+    | none => false
+
+private def typedDefineOrdinaryCandidate (body : String) : Bool :=
+  match TypedDefine.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedDefine.parse .ordinary ts with
+    | some p => TypedDefine.verify .ordinary p
+    | none => false
+
+private def typedDefineNumericCandidate (body : String) : Bool :=
+  match TypedDefine.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedDefine.parse .numeric ts with
+    | some p => TypedDefine.verify .numeric p
+    | none => false
+
+private def typedDefineClosedCandidate (body : String) : Bool :=
+  match TypedDefine.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedDefine.parse .closed ts with
+    | some p => TypedDefine.verify .closed p
+    | none => false
+
+private def typedRelativeCandidate (body : String) : Bool :=
+  match TypedRelative.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedRelative.parse ts with
+    | some p => TypedRelative.verify p
+    | none => false
+
+private def typedWithValuesCandidate (body : String) : Bool :=
+  match TypedWith.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedWith.parse .values ts with
+    | some p => TypedWith.verify .values p
+    | none => false
+
+private def typedWithCallsCandidate (body : String) : Bool :=
+  match TypedWith.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedWith.parse .calls ts with
+    | some p => TypedWith.verify .calls p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedCtorProto"] => do
@@ -277,6 +661,178 @@ private def choose (kind header body : String) : Option String :=
   | ["typedSetPayload"] => do
     guard (headerOK header)
     guard (typedSetPayloadCandidate body)
+    return kind
+  | ["typedSetTables"] => do
+    guard (headerOK header)
+    guard (typedSetTablesCandidate body)
+    return kind
+  | ["typedSetSlots"] => do
+    guard (headerOK header)
+    guard (typedSetSlotsCandidate body)
+    return kind
+  | ["typedSetPrimitive"] => do
+    guard (headerOK header)
+    guard (typedSetPrimitiveCandidate body)
+    return kind
+  | ["typedSetBigInt"] => do
+    guard (headerOK header)
+    guard (typedSetBigIntCandidate body)
+    return kind
+  | ["typedSetWidth"] => do
+    guard (headerOK header)
+    guard (typedSetWidthCandidate body)
+    return kind
+  | ["typedSetContent"] => do
+    guard (headerOK header)
+    guard (typedSetContentCandidate body)
+    return kind
+  | ["typedRange"] => do
+    guard (headerOK header)
+    guard (typedRangeCandidate body)
+    return kind
+  | ["typedRangeGate"] => do
+    guard (headerOK header)
+    guard (typedRangeGateCandidate body)
+    return kind
+  | ["typedRangeFill"] => do
+    guard (headerOK header)
+    guard (typedRangeFillCandidate body)
+    return kind
+  | ["typedRangeDetach"] => do
+    guard (headerOK header)
+    guard (typedRangeDetachCandidate body)
+    return kind
+  | ["typedRangeReturn"] => do
+    guard (headerOK header)
+    guard (typedRangeReturnCandidate body)
+    return kind
+  | ["typedWindow"] => do
+    guard (headerOK header)
+    guard (typedWindowCandidate body)
+    return kind
+  | ["typedWindowGate"] => do
+    guard (headerOK header)
+    guard (typedWindowGateCandidate body)
+    return kind
+  | ["typedWindowSizes"] => do
+    guard (headerOK header)
+    guard (typedWindowSizesCandidate body)
+    return kind
+  | ["typedJoin"] => do
+    guard (headerOK header)
+    guard (typedJoinCandidate body)
+    return kind
+  | ["typedWindowDiff"] => do
+    guard (headerOK header)
+    guard (typedWindowDiffCandidate body)
+    return kind
+  | ["typedInternal"] => do
+    guard (headerOK header)
+    guard (typedInternalCandidate body)
+    return kind
+  | ["typedJoinDetach"] => do
+    guard (headerOK header)
+    guard (typedJoinDetachCandidate body)
+    return kind
+  | ["typedJoinGrowth"] => do
+    guard (headerOK header)
+    guard (typedJoinGrowthCandidate body)
+    return kind
+  | ["typedJoinOnce"] => do
+    guard (headerOK header)
+    guard (typedJoinOnceCandidate body)
+    return kind
+  | ["typedInput"] => do
+    guard (headerOK header)
+    guard (typedInputCandidate body)
+    return kind
+  | ["typedInputCells"] => do
+    guard (headerOK header)
+    guard (typedInputCellsCandidate body)
+    return kind
+  | ["typedInputHooks"] => do
+    guard (headerOK header)
+    guard (typedInputHooksCandidate body)
+    return kind
+  | ["typedInputBig"] => do
+    guard (headerOK header)
+    guard (typedInputBigCandidate body)
+    return kind
+  | ["typedInputWidth"] => do
+    guard (headerOK header)
+    guard (typedInputWidthCandidate body)
+    return kind
+  | ["typedLocale"] => do
+    guard (headerOK header)
+    guard (typedLocaleCandidate body)
+    return kind
+  | ["typedLocaleFormat"] => do
+    guard (headerOK header)
+    guard (typedLocaleFormatCandidate body)
+    return kind
+  | ["typedLocaleTag"] => do
+    guard (headerOK header)
+    guard (typedLocaleTagCandidate body)
+    return kind
+  | ["typedLocaleCapture"] => do
+    guard (headerOK header)
+    guard (typedLocaleCaptureCandidate body)
+    return kind
+  | ["typedIterCore"] => do
+    guard (headerOK header)
+    guard (typedIterCoreCandidate body)
+    return kind
+  | ["typedIterPair"] => do
+    guard (headerOK header)
+    guard (typedIterPairCandidate body)
+    return kind
+  | ["typedGetter"] => do
+    guard (headerOK header)
+    guard (typedGetterCandidate body)
+    return kind
+  | ["typedOwnKeys"] => do
+    guard (headerOK header)
+    guard (typedOwnKeysCandidate body)
+    return kind
+  | ["typedOwnResize"] => do
+    guard (headerOK header)
+    guard (typedOwnResizeCandidate body)
+    return kind
+  | ["typedHas"] => do
+    guard (headerOK header)
+    guard (typedHasCandidate body)
+    return kind
+  | ["typedOwnDetach"] => do
+    guard (headerOK header)
+    guard (typedOwnDetachCandidate body)
+    return kind
+  | ["typedOwnInfinity"] => do
+    guard (headerOK header)
+    guard (typedOwnInfinityCandidate body)
+    return kind
+  | ["typedDefineOrdinary"] => do
+    guard (headerOK header)
+    guard (typedDefineOrdinaryCandidate body)
+    return kind
+  | ["typedDefineNumeric"] => do
+    guard (headerOK header)
+    guard (typedDefineNumericCandidate body)
+    return kind
+  | ["typedDefineClosed"] => do
+    guard (headerOK header)
+    guard (typedDefineClosedCandidate body)
+    return kind
+  | ["typedRelative"] => do
+    guard (headerOK header)
+    guard (typedRelativeCandidate body)
+    return kind
+  | ["typedWithValues"] => do
+    guard (headerOK header)
+    guard (typedWithValuesCandidate body)
+    return kind
+  | ["typedWithCalls"] => do
+    guard (headerOK header)
+    guard (typedWithCallsCandidate body)
     return kind
   | _ => none
 

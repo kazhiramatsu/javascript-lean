@@ -1,0 +1,16 @@
+# typedJoin · 1–10 of 10
+
+[Test262 proof coverage](coverage.md#proved-files) · [Proof profiles](../../test262/README.md#what-lean-proves)
+
+| Source | Expected outcome | Modes |
+| --- | --- | --- |
+| [<code>built-ins/TypedArray/prototype/join/BigInt/custom-separator-result-from-tostring-on-each-simple-value.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/TypedArray/prototype/join/BigInt/custom-separator-result-from-tostring-on-each-simple-value.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/TypedArray/prototype/join/BigInt/empty-instance-empty-string.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/TypedArray/prototype/join/BigInt/empty-instance-empty-string.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/TypedArray/prototype/join/BigInt/result-from-tostring-on-each-simple-value.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/TypedArray/prototype/join/BigInt/result-from-tostring-on-each-simple-value.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/TypedArray/prototype/join/BigInt/return-abrupt-from-separator-symbol.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/TypedArray/prototype/join/BigInt/return-abrupt-from-separator-symbol.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/TypedArray/prototype/join/BigInt/return-abrupt-from-separator.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/TypedArray/prototype/join/BigInt/return-abrupt-from-separator.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/TypedArray/prototype/join/custom-separator-result-from-tostring-on-each-simple-value.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/TypedArray/prototype/join/custom-separator-result-from-tostring-on-each-simple-value.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/TypedArray/prototype/join/empty-instance-empty-string.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/TypedArray/prototype/join/empty-instance-empty-string.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/TypedArray/prototype/join/result-from-tostring-on-each-simple-value.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/TypedArray/prototype/join/result-from-tostring-on-each-simple-value.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/TypedArray/prototype/join/return-abrupt-from-separator-symbol.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/TypedArray/prototype/join/return-abrupt-from-separator-symbol.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/TypedArray/prototype/join/return-abrupt-from-separator.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/TypedArray/prototype/join/return-abrupt-from-separator.js) | Normal completion | sloppy, strict |

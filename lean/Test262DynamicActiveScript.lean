@@ -29,8 +29,8 @@ structure Snapshot where
 
 def Program.script (p : Program) (strict : Bool) : Option Snapshot := do
   guard (p.form.enabled strict)
-  let code := DynamicDormant.prelude strict p.duplicate ++ [.evaluate p.expr]
-  let (env,batch) ← DynamicDormant.execute issue (DynamicDormant.initial strict) {} code
+  let code := DynamicDormant.prelude strict p.duplicate ++ [.evaluate (.evaluation p.expr)]
+  let (env,batch) ← DynamicDormant.execute ordinary (DynamicDormant.initial strict) {} code
   let comparisons ← p.form.tests
   guard (comparisons.all Comparison.correct)
   return ⟨env,batch,comparisons,p.form.finish env⟩
@@ -38,7 +38,7 @@ def Program.script (p : Program) (strict : Bool) : Option Snapshot := do
 def Program.snapshot (p : Program) (strict : Bool) : Snapshot :=
   let id := (schedule p.expr {}).1
   let env := {DynamicDormant.environment strict p.duplicate with
-    completion := some (.promise id),entered := [p.expr]}
+    completion := some (.promise id),entered := [.evaluation p.expr]}
   ⟨env,(schedule p.expr {}).2,p.form.expected,p.form.completion id⟩
 
 def Program.allowed (p : Program) (strict : Bool) :=
@@ -48,10 +48,10 @@ theorem alwaysChecked (f : Form) : f.expected.all Comparison.correct = true := b
   cases f <;> rfl
 
 theorem once (p : Program) (strict : Bool) :
-    DynamicDormant.execute issue (DynamicDormant.initial strict) {}
-      (DynamicDormant.prelude strict p.duplicate ++ [.evaluate p.expr]) =
+    DynamicDormant.execute ordinary (DynamicDormant.initial strict) {}
+      (DynamicDormant.prelude strict p.duplicate ++ [.evaluate (.evaluation p.expr)]) =
       some ((p.snapshot strict).declarations,(p.snapshot strict).batch) := by
-  rw [DynamicDormant.direct,scheduled]
+  rw [DynamicDormant.direct,ordinary,scheduled]
   rfl
 
 theorem finished (p : Program) (strict : Bool) (ok : p.allowed strict = true) :
@@ -77,7 +77,7 @@ structure Entered (strict : Bool) (source : String) (p : Program) : Prop where
   control : Enters strict p.form
   grammar : ∀ t ∈ p.expr.tails, Negative.Imports.Permitted strict t.site
   execution : p.script strict = some (p.snapshot strict)
-  enteredOnce : (p.snapshot strict).declarations.entered = [p.expr]
+  enteredOnce : (p.snapshot strict).declarations.entered = [.evaluation p.expr]
   assertions : ∀ c ∈ (p.snapshot strict).comparisons, c.actual = c.expected
   result : (p.snapshot strict).result = p.form.completion (schedule p.expr {}).1
   issued : (p.snapshot strict).batch.requests.map Request.name = names p.expr

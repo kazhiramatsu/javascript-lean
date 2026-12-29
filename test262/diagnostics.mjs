@@ -13,8 +13,10 @@ import { regExpReplacementRenderingProfile, validateRegExpReplacementRendering, 
 import { regExpLiteralRenderingProfile, validateRegExpLiteralRendering, observeRegExpLiteralRendering } from "./regexp-literal-rendering.mjs";
 import { arrowTemplateProfile, validateArrowTemplate, observeArrowTemplate } from "./arrow-template.mjs";
 import { sortShortProfile, validateSortShort, observeSortShort } from "./array-sort-short.mjs";
+import { validateAnnexScriptCompletion, observeAnnexScriptCompletion } from "./annex-script.mjs";
 import { observeSwitch, validateSwitch } from "./block-switch-result.mjs";
 import { privateExponentProfile, validatePrivateExponent, observePrivateExponent } from "./private-exponent.mjs";
+import { powerBoundaryProfile, validatePowerBoundary, observePowerBoundary } from "./power-boundary.mjs";
 import { diagnoseSine } from "./sine-accuracy.mjs";
 import { runActivationFault, checkActivationFault } from "./activation-fault.mjs";
 import { iteratorEdition, observeIteratorEdition, validateIteratorEdition } from "./iterator-edition.mjs";
@@ -43,6 +45,7 @@ export const diagnosticTemplates = Object.freeze({
   [regExpLiteralRenderingProfile]: "RegExpLiteralRendering",
   [arrowTemplateProfile]: "ArrowTemplate",
   [sortShortProfile]: "ArraySortShort",
+  annexScriptCompletion: "AnnexScriptCompletion",
   blockSwitchResult: "BlockSwitchResult",
   iteratorDraftEffects: "IteratorDraftEffects",
   iteratorDraftGetter: "IteratorDraftGetter",
@@ -53,6 +56,7 @@ export const diagnosticTemplates = Object.freeze({
   [clockProfile]: "AsyncDynamicClock",
   temporalClock: "TemporalClock",
   [privateExponentProfile]: "PrivateExponent",
+  [powerBoundaryProfile]: "PowerBoundary",
   sineAccuracyDiagnostic: "SineAccuracyDiagnostic",
   regExpPairEdition: "RegExpPairEdition",
   regExpPairEditionArray: "RegExpPairEdition",
@@ -77,8 +81,9 @@ export const diagnosticTemplates = Object.freeze({
 
 export function diagnosticReason(profile) {
   assert.ok(Object.hasOwn(diagnosticTemplates, profile));
-  if (profile === privateExponentProfile || profile === "sineAccuracyDiagnostic") return "Implementation-defined approximation";
+  if (profile === privateExponentProfile || profile === powerBoundaryProfile || profile === "sineAccuracyDiagnostic") return "Implementation-defined approximation";
   if (profile === resizeOrderProfile) return "Enumeration order";
+  if (profile === "annexScriptCompletion") return "Declaration completion";
   if (profile === "blockSwitchResult") return "Switch completion";
   if (profile === closedProfile) return "Proposal difference";
   if ([renderingProfile, regExpLiteralRenderingProfile, regExpReplacementRenderingProfile,
@@ -96,6 +101,7 @@ export function validateDiagnostic(row, profile) {
   assert.ok(item && Object.hasOwn(diagnosticTemplates, profile), row.path);
   assert.equal(item.profile, profile, row.path);
   assert.equal(row.sha256, item.sha256, row.path);
+  if (profile === powerBoundaryProfile) return validatePowerBoundary(row,profile);
   if (profile === privateExponentProfile) return validatePrivateExponent(row,profile);
   if (profile === regExpStatementRenderingProfile) return validateRegExpStatementRendering(row,profile);
   if (profile === templateDisplayProfile) return validateTemplateDisplay(row,profile);
@@ -103,6 +109,7 @@ export function validateDiagnostic(row, profile) {
   if (profile === regExpLiteralRenderingProfile) return validateRegExpLiteralRendering(row,profile);
   if (profile === arrowTemplateProfile) return validateArrowTemplate(row,profile);
   if (profile === sortShortProfile) return validateSortShort(row,profile);
+  if (profile === "annexScriptCompletion") return validateAnnexScriptCompletion(row);
   if (profile === "blockSwitchResult") return validateSwitch(row);
   if (iteratorEdition(profile)) return validateIteratorEdition(row,profile);
   if (profile === resizeOrderProfile) return validateResizeOrder(row,profile);
@@ -140,9 +147,9 @@ const promiseOrEdition = c =>
   c.profile !== regExpReplacementRenderingProfile &&
   c.profile !== regExpLiteralRenderingProfile &&
   c.profile !== regExpStatementRenderingProfile &&
-  c.profile !== templateDisplayProfile && c.profile !== arrowTemplateProfile && c.profile !== sortShortProfile && c.profile !== "blockSwitchResult" &&
+  c.profile !== templateDisplayProfile && c.profile !== arrowTemplateProfile && c.profile !== sortShortProfile && c.profile !== "blockSwitchResult" && c.profile !== "annexScriptCompletion" &&
   !iteratorEdition(c.profile) && c.profile !== resizeOrderProfile && c.profile !== closedProfile && c.profile !== renderingProfile && c.profile !== clockProfile &&
-  c.profile !== privateExponentProfile && c.profile !== "sineAccuracyDiagnostic" && c.profile !== "temporalClock" && c.profile !== "moduleOrderEdition" && !importRefusal(c.profile) && !stringEdition(c.profile) &&
+  c.profile !== powerBoundaryProfile && c.profile !== privateExponentProfile && c.profile !== "sineAccuracyDiagnostic" && c.profile !== "temporalClock" && c.profile !== "moduleOrderEdition" && !importRefusal(c.profile) && !stringEdition(c.profile) &&
   !regExpPairEdition(c.profile);
 
 export function observeDiagnostics(all, harness) {
@@ -172,8 +179,10 @@ export function observeDiagnosticSelection(all,harness) {
     + observeTemplateDisplay(all.filter(c => c.profile === templateDisplayProfile),harness)
     + observeRegExpReplacementRendering(all.filter(c => c.profile === regExpReplacementRenderingProfile),harness)
     + observeRegExpLiteralRendering(all.filter(c => c.profile === regExpLiteralRenderingProfile),harness)
+    + observePowerBoundary(all.filter(c => c.profile === powerBoundaryProfile),harness)
     + observeArrowTemplate(all.filter(c => c.profile === arrowTemplateProfile),harness)
     + observeSortShort(all.filter(c => c.profile === sortShortProfile),harness,"draft")
+    + observeAnnexScriptCompletion(all.filter(c => c.profile === "annexScriptCompletion"),harness)
     + observeSwitch(all.filter(c => c.profile === "blockSwitchResult"),harness)
     + observeClosed(all.filter(c => c.profile === closedProfile),harness)
     + observeRendering(all.filter(c => c.profile === renderingProfile),harness)

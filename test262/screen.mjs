@@ -225,6 +225,11 @@ async function screen(input, path, jobs) {
         path:row.path, outcome:classifyTemplateTail({row,source:inv.read(row),profile:templateTailProfile},inv.harness),
       }));
       assert.equal(report.templateTail.length,2);
+      const { callTailPath, classifyCallTail, callTailProfileFor } = await import("./call-tail.mjs");
+      report.callTail = [...inv.files.values()].filter(row => callTailPath(row.path)).map(row => ({
+        path:row.path, outcome:classifyCallTail({row,source:inv.read(row),profile:callTailProfileFor(row.path)},inv.harness),
+      }));
+      assert.equal(report.callTail.length,6);
       console.log(JSON.stringify(report));
       writeFileSync(path, JSON.stringify(report, null, 2) + "\n");
       return;
@@ -235,6 +240,8 @@ async function screen(input, path, jobs) {
     }
     const { prepare, probe, engineReview, scriptReview } = await import("./check.mjs");
     const work = prepare(inventory(), json("targets"), json("divergences"));
+    const { checkDifferenceLinks } = await import("./publish.mjs");
+    checkDifferenceLinks(work);
     const closure = (roots, groups) => screenBuilds(roots, groups, read, sourceFor);
     const report = names.length === 2 && names[0] === "Engines" && names[1] === "Scripts" ? await scriptReview(work)
       : names[0] === "Engines" ? engineReview(work,names.slice(1))
