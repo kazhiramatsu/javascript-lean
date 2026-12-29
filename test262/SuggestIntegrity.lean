@@ -109,6 +109,7 @@ import Test262StringCodeHooks
 import Test262StringRaw
 import Test262StringRawGetter
 import Test262StringRawTag
+import Test262StringPatternPair
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -836,6 +837,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := StringRawTag.lexAll body | none
     let p ← StringRawTag.parse ts
     guard (StringRawTag.check p)
+    return kind
+  | ["stringPatternPair"] => do
+    guard (headerOK header)
+    let .ok ts := StringPatternPair.lexAll body | none
+    let p ← StringPatternPair.parse ts
+    guard (StringPatternPair.check p)
     return kind
   | _ => none
 

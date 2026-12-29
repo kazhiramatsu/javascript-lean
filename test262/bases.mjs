@@ -206,6 +206,7 @@ const groups = {
   ReplayTemporalLeap: ["TemporalLeap","TemporalLeapHelper"],
   ReplayTemporalFast: ["TemporalFast"],
   ReplayTemporalEpoch: ["TemporalEpoch","TemporalEpochHelper"],
+  ReplayTemporalDisplay: ["TemporalDisplay","TemporalDisplayHelper"],
   ReplayTemporalPrecision: ["TemporalPrecision","TemporalPrecisionHelper","TemporalPrecisionCompare"],
   ReplayGlobalVisibility: ["GlobalVisibility","GlobalVisibilityEval"],
   ReplayIteratorZipBasic: ["IteratorZipBasic"],
@@ -1801,6 +1802,7 @@ const groups = {
   ReplayStringRaw: ["StringRaw"],
   ReplayStringRawGetter: ["StringRawGetter"],
   ReplayStringRawTag: ["StringRawTag"],
+  ReplayStringPatternPair: ["StringPatternPair"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

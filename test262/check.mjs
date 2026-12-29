@@ -65,6 +65,7 @@ import { slotSite } from "./temporal-slot.mjs";
 import { leapSite } from "./temporal-leap.mjs";
 import { fastSite } from "./temporal-fast.mjs";
 import { epochSite } from "./temporal-epoch-conversion.mjs";
+import { displaySite } from "./temporal-display.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -5271,8 +5272,17 @@ const modules = [
   "Test262PromiseDictionaryTypesRead", "Test262PromiseDictionaryTypesGate",
   "Test262PromiseDictionaryTypesQueue", "Test262PromiseDictionaryTypesRun",
   "Test262PromiseDictionaryTypes",
+  "Test262TemporalDisplayView", "Test262TemporalDisplayRealm", "Test262TemporalDisplayGet",
+  "Test262TemporalDisplayCall", "Test262TemporalDisplayProgram", "Test262TemporalDisplayRead",
+  "Test262TemporalDisplay",
+  "Test262StringPatternPairInput", "Test262StringPatternPairMatch", "Test262StringPatternPairExec",
+  "Test262StringPatternPairFields", "Test262StringPatternPairRun", "Test262StringPatternPairTerms",
+  "Test262StringPatternPairRead", "Test262StringPatternPair",
 ];
 const checks = [
+  "Test262StringPatternPairAudit", "Test262StringPatternPairBoundary",
+  "Test262StringPatternPairOrdinary", "Test262StringPatternPairWrong",
+  "Test262TemporalDisplayTests",
   "Test262PromiseDictionaryTypesTests",
   "Test262ShadowGateTests",
   "Test262StringRawTagAudit", "Test262StringRawTagBoundary", "Test262StringRawTagOrdinary",
@@ -8538,6 +8548,8 @@ const profiles = {
   temporalFast: { phase: "positive", template: "TemporalFast", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalEpochHelper: { phase: "positive", template: "TemporalEpochHelper", includes: ["temporalHelpers.js"] },
   temporalEpoch: { phase: "positive", template: "TemporalEpoch" },
+  temporalDisplayHelper: { phase: "positive", template: "TemporalDisplayHelper", includes: ["temporalHelpers.js"] },
+  temporalDisplay: { phase: "positive", template: "TemporalDisplay" },
   temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
   temporalPrecisionCompare: { phase: "positive", template: "TemporalPrecisionCompare", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
@@ -9338,6 +9350,7 @@ const profiles = {
   stringRaw: { phase: "positive", template: "StringRaw" },
   stringRawGetter: { phase: "positive", template: "StringRawGetter" },
   stringRawTag: { phase: "positive", template: "StringRawTag" },
+  stringPatternPair: { phase: "positive", template: "StringPatternPair" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -10234,6 +10247,11 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/String/prototype/match/S15.5.4.10_A1_T4.js","stringPatternPair"],
+  ["test/built-ins/String/prototype/match/S15.5.4.10_A1_T6.js","stringPatternPair"],
+  ["test/built-ins/String/prototype/match/S15.5.4.10_A1_T7.js","stringPatternPair"],
+  ["test/built-ins/String/prototype/match/S15.5.4.10_A1_T8.js","stringPatternPair"],
+  ["test/built-ins/String/prototype/match/S15.5.4.10_A1_T9.js","stringPatternPair"],
   ["test/built-ins/String/raw/return-the-string-value-from-template.js","stringRawTag"],
   ["test/built-ins/String/raw/special-characters.js","stringRawTag"],
   ["test/built-ins/String/raw/template-substitutions-are-appended-on-same-index.js","stringRawTag"],
@@ -13151,6 +13169,7 @@ export function selectorFor(kind) {
   if (kind === "temporalLeap" || kind === "temporalLeapHelper") return "test262/SuggestPrecision.lean";
   if (kind === "temporalFast") return "test262/SuggestPrecision.lean";
   if (kind === "temporalEpoch" || kind === "temporalEpochHelper") return "test262/SuggestPrecision.lean";
+  if (kind === "temporalDisplay" || kind === "temporalDisplayHelper") return "test262/SuggestPrecision.lean";
   if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPrecisionCompare" || kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
@@ -15419,6 +15438,12 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     }
     if (epochSite(row.path)) {
       const {profile} = epochSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (displaySite(row.path)) {
+      const {profile} = displaySite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;
