@@ -23,15 +23,13 @@ export const style = `<style>
 export function graph(summary, history) {
   const { totals: t, revision } = summary;
   const sections = Object.entries(summary.sections).sort((a, b) => b[1].files - a[1].files);
-  const right = 816, height = 368 + sections.length * 34;
+  const right = 816, height = 412 + sections.length * 34;
   const points = history.points;
-  const start = Math.max(0, points.length - 12);
-  const visible = points.slice(start);
   const title = "Test262 proof coverage";
   const svg = [
     `<svg xmlns="http://www.w3.org/2000/svg" width="848" height="${height}" viewBox="0 0 848 ${height}" role="img" aria-labelledby="title desc">`,
     `<title id="title">${title}</title>`,
-    `<desc id="desc">Lean proofs cover ${t.proved} of ${t.files} files and ${t.provedVariants} of ${t.variants} required variants. The line shows completed file counts by milestone. Section bars share a count scale.</desc>`,
+    `<desc id="desc">Lean proofs cover ${t.proved} of ${t.files} files and ${t.provedVariants} of ${t.variants} required variants. The line includes every milestone from the initial baseline through #${points.length - 1}. Section bars share a count scale.</desc>`,
     style,
     '<rect width="100%" height="100%" fill="var(--bg)"/>',
   ];
@@ -50,33 +48,40 @@ export function graph(summary, history) {
   line(30, right, 126);
   text(30, 156, "Files proved by milestone", "heading");
   text(right, 156, "Latest  ·  " + points.at(-1).label, "label", "end");
-  const ymax = Math.max(...visible.map(p => p.proved), 2);
-  const step = Math.pow(10, Math.floor(Math.log10(ymax / 2)));
-  const top = 2 * Math.ceil(ymax / (2 * step)) * step;
-  const x = i => Math.round(80 + (right - 106) * i / Math.max(1, visible.length - 1));
-  const y = n => Math.round(276 - n * 86 / top);
-  for (const tick of [0, top / 2, top]) {
+  // Plot every milestone, including the initial baseline. Only thin
+  // tick labels so that adding a milestone never hides earlier results.
+  const last = points.length - 1;
+  const x = i => +(80 + (right - 106) * i / Math.max(1, last)).toFixed(2);
+  const y = n => +(320 - n * 130 / Math.max(1, t.files)).toFixed(2);
+  for (const tick of new Set([0, Math.round(t.files / 2), t.files])) {
     text(64, y(tick) + 5, format(tick), "label", "end");
     line(78, right, y(tick));
   }
-  const coords = visible.map((p, i) => x(i) + "," + y(p.proved)).join(" ");
-  svg.push(`<polyline fill="none" stroke="var(--green)" stroke-width="3" points="${coords}"/>`);
-  for (const [i, p] of visible.entries()) {
-    svg.push(`<circle class="green" cx="${x(i)}" cy="${y(p.proved)}" r="4"><title>${xml(p.label)} · ${p.proved}</title></circle>`);
-    text(x(i), 301, i + start === 0 ? "Start" : "#" + (i + start), "label", "middle");
-    if (i === visible.length - 1 || (visible.length <= 8 && p.proved)) {
+  const coords = points.map((p, i) => x(i) + "," + y(p.proved)).join(" ");
+  svg.push(`<polyline fill="none" stroke="var(--green)" stroke-width="2.5" points="${coords}"/>`);
+  const scale = 10 ** Math.floor(Math.log10(Math.max(1, last / 12)));
+  const stride = [1, 2, 5, 10].map(n => n * scale).find(n => n * 12 >= last);
+  for (const [i, p] of points.entries()) {
+    const radius = i === last || i === 0 ? 4 : Math.min(3.5, Math.max(1, 200 / last));
+    const label = i === 0 ? "Start" : "#" + i;
+    const caption = label + " · " + p.label + " · " + format(p.proved) + " files";
+    svg.push(`<circle class="green" cx="${x(i)}" cy="${y(p.proved)}" r="${radius}"><title>${xml(caption)}</title></circle>`);
+    if (i === last || i === 0 || (i % stride === 0 && x(last) - x(i) >= 56)) {
+      text(x(i), 345, label, "label", "middle");
+    }
+    if (i === last || (last < 8 && p.proved)) {
       text(x(i), y(p.proved) - 11, format(p.proved), "green", "middle");
     }
   }
   const max = Math.max(1, ...sections.map(([, a]) => a.proved));
-  text(30, 341, "Section", "label");
-  text(154, 341, "Proved files (0–" + format(max) + ")", "label");
+  text(30, 385, "Section", "label");
+  text(154, 385, "Proved files (0–" + format(max) + ")", "label");
   for (const [left, name] of [[436, "Proved"], [562, "Remaining"], [682, "Total"], [right, "Coverage"]]) {
-    text(left, 341, name, "label", "end");
+    text(left, 385, name, "label", "end");
   }
-  line(30, right, 352);
+  line(30, right, 396);
   for (const [i, [name, a]] of sections.entries()) {
-    const baseline = 377 + i * 34;
+    const baseline = 421 + i * 34;
     text(30, baseline, name);
     svg.push(`<rect class="green" x="154" y="${baseline - 11}" width="${(196*a.proved/max).toFixed(2)}" height="11"/>`);
     text(436, baseline, format(a.proved), "green", "end");

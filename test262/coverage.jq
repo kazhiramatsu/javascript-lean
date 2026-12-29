@@ -1407,6 +1407,12 @@ def typedArraysAndOperators:
   and .profiles.atomicWaitGate.files >= 35 and .profiles.atomicWaitGate.variants == 2 * .profiles.atomicWaitGate.files
   and .profiles.iteratorCrossBrand.files >= 2 and .profiles.iteratorCrossBrand.variants == 2 * .profiles.iteratorCrossBrand.files
   and .profiles.iteratorMethodView.files >= 1 and .profiles.iteratorMethodView.variants == 2 * .profiles.iteratorMethodView.files
+  and .profiles.atomicWaitReceiver.files >= 17 and .profiles.atomicWaitReceiver.variants == 2 * .profiles.atomicWaitReceiver.files
+  and .profiles.atomicWaitReceiverDetach.files >= 6 and .profiles.atomicWaitReceiverDetach.variants == 2 * .profiles.atomicWaitReceiverDetach.files
+  and .profiles.atomicCapturedDetach.files >= 1 and .profiles.atomicCapturedDetach.variants == 2 * .profiles.atomicCapturedDetach.files
+  and .profiles.atomicCaptured.files >= 5 and .profiles.atomicCaptured.variants == 2 * .profiles.atomicCaptured.files
+  and .profiles.iteratorProxyMap.files >= 3 and .profiles.iteratorProxyMap.variants == 2 * .profiles.iteratorProxyMap.files
+  and .profiles.typedOtherSet.files >= 8 and .profiles.typedOtherSet.variants == 2 * .profiles.typedOtherSet.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1611,6 +1617,7 @@ def arraysAndModules:
         or .profile == "moduleText" or .profile == "moduleBytes"
         or .profile == "moduleSchedule" or .profile == "moduleScheduleCycle"
         or .profile == "moduleCache"
+        or .profile == "moduleAwaitExports" or .profile == "moduleThenExports" or .profile == "moduleImportFailure" or .profile == "moduleImportCatch"
         or .profile == "moduleDeferredCycle" or .profile == "moduleDeferredCycleAsync"
         or .profile == "moduleDeferredAsync" or .profile == "moduleDeferredOrder" or .profile == "moduleDeferredSyntax"
         or .profile == "asyncSourceRefusal"
@@ -1660,6 +1667,14 @@ def arraysAndModules:
   and ([.proofs[] | select(.profile == "moduleScheduleCycle") | .dependencies | length] | sort) == [4]
   and .profiles.moduleCache.files >= 3 and .profiles.moduleCache.variants == .profiles.moduleCache.files
   and ([.proofs[] | select(.profile == "moduleCache") | .dependencies | length] | sort) == [1,3,3]
+  and .profiles.moduleAwaitExports.files >= 1 and .profiles.moduleAwaitExports.variants == .profiles.moduleAwaitExports.files
+  and ([.proofs[] | select(.profile == "moduleAwaitExports") | .dependencies | length] | sort) == [1]
+  and .profiles.moduleThenExports.files >= 1 and .profiles.moduleThenExports.variants == .profiles.moduleThenExports.files
+  and ([.proofs[] | select(.profile == "moduleThenExports") | .dependencies | length] | sort) == [1]
+  and .profiles.moduleImportFailure.files >= 1 and .profiles.moduleImportFailure.variants == .profiles.moduleImportFailure.files
+  and ([.proofs[] | select(.profile == "moduleImportFailure") | .dependencies | length] | sort) == [1]
+  and .profiles.moduleImportCatch.files >= 1 and .profiles.moduleImportCatch.variants == .profiles.moduleImportCatch.files
+  and ([.proofs[] | select(.profile == "moduleImportCatch") | .dependencies | length] | sort) == [0]
   and .profiles.moduleDeferredCycle.files >= 4 and .profiles.moduleDeferredCycle.variants == .profiles.moduleDeferredCycle.files
   and .profiles.moduleDeferredCycleAsync.files >= 1 and .profiles.moduleDeferredCycleAsync.variants == .profiles.moduleDeferredCycleAsync.files
   and ([.proofs[] | select(.profile == "moduleDeferredCycle") | .dependencies | length] | sort) == [0,1,1,3]
@@ -1865,7 +1880,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 11611 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 11629 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1
