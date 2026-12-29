@@ -4549,8 +4549,11 @@ const modules = [
   "Test262Uint8EncodeEffects", "Test262Uint8Encode",
   "Test262DescriptorDiagnosticRead", "Test262DescriptorDiagnostic",
   "Test262DescriptorSetterRun", "Test262DescriptorSetterRead", "Test262DescriptorSetter",
+  "Test262DescriptorSymbolRun", "Test262DescriptorSymbolRead", "Test262DescriptorSymbol",
 ];
 const checks = [
+  "Test262DescriptorSymbolAudit", "Test262DescriptorSymbolBoundary", "Test262DescriptorSymbolModes",
+  "Test262DescriptorSymbolOrdinary", "Test262DescriptorSymbolWrong",
   "Test262DescriptorSetterAudit", "Test262DescriptorSetterBoundary",
   "Test262DescriptorSetterOrdinary", "Test262DescriptorSetterWrong",
   "Test262DescriptorDiagnosticAudit", "Test262DescriptorDiagnosticBoundary",
@@ -7924,6 +7927,7 @@ const profiles = {
   typedCallbackThisSloppy: { phase: "positive", template: "TypedCallbackThisSloppy", includes: ["testTypedArray.js"] },
   descriptorDiagnostic: { phase: "positive", template: "DescriptorDiagnostic", includes: ["propertyHelper.js"] },
   descriptorSetter: { phase: "positive", template: "DescriptorSetter", includes: ["propertyHelper.js"] },
+  descriptorSymbol: { phase: "positive", template: "DescriptorSymbol", includes: ["propertyHelper.js"] },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -8756,6 +8760,19 @@ const standardProfiles = new Set([
 ]);
 const stringifyProfiles = new Set(["jsonStringify", "jsonBigIntRealm", "jsonBigInt", "jsonCallback", "jsonStringProxyRealm", "jsonStringProxy", "jsonStringEscapes", "jsonStringMethods", "jsonStringNumber"]);
 const stringifyScript = /^test\/built-ins\/JSON\/stringify\/(?!(?:name|length|not-a-constructor|prop-desc|builtin)\.js$)[^/]+\.js$/;
+const integrityTargets = new Map([
+  ["test/built-ins/Object/seal/configurable-attribute-all-own-properties-set-from-true-to-false-property-are-unaltered.js","descriptorDiagnostic"],
+  ["test/built-ins/Object/seal/configurable-attribute-own-accessor-property-set-from-true-to-false-property-are-unaltered.js","descriptorDiagnostic"],
+  ["test/built-ins/Object/seal/object-seal-all-own-properties-of-o-are-already-non-configurable.js","descriptorDiagnostic"],
+  ["test/built-ins/Object/seal/object-seal-configurable-attribute-of-own-data-property-of-o-is-set-from-true-to-false-and-other-attributes-of-the-property-are-unaltered.js","descriptorDiagnostic"],
+  ["test/built-ins/Object/freeze/15.2.3.9-2-c-2.js","descriptorSetter"],
+  ["test/built-ins/Object/freeze/15.2.3.9-2-c-3.js","descriptorSetter"],
+  ["test/built-ins/Object/freeze/15.2.3.9-2-c-4.js","descriptorSetter"],
+  ["test/built-ins/Object/defineProperty/symbol-data-property-configurable.js","descriptorSymbol"],
+  ["test/built-ins/Object/defineProperty/symbol-data-property-default-non-strict.js","descriptorSymbol"],
+  ["test/built-ins/Object/defineProperty/symbol-data-property-default-strict.js","descriptorSymbol"],
+  ["test/built-ins/Object/defineProperty/symbol-data-property-writable.js","descriptorSymbol"],
+]);
 const exactJSONTargets = new Map([
   ["test/built-ins/JSON/stringify/replacer-function-arguments.js","jsonReplacerArguments"],
   ["test/built-ins/JSON/stringify/replacer-function-tojson.js","jsonReplacerAppend"],
@@ -8787,6 +8804,16 @@ export function route(row, profile) {
   assert.ok(!isDiagnostic(row.path), "diagnostic cannot receive coverage " + row.path);
   assert.ok(Object.hasOwn(profiles, profile), "unknown proof profile " + profile);
   assert.equal(row.phase, profiles[profile].phase, row.path);
+  if (["descriptorDiagnostic","descriptorSetter","descriptorSymbol"].includes(profile)) {
+    assert.equal(integrityTargets.get(row.path),profile,row.path);
+    if (profile === "descriptorSymbol") {
+      const suffix = row.path.split("/").at(-1);
+      const flags = suffix === "symbol-data-property-default-non-strict.js" ? ["noStrict"] :
+        suffix === "symbol-data-property-default-strict.js" ? ["onlyStrict"] : [];
+      assert.deepEqual(row.flags,flags,row.path);
+      assert.deepEqual(row.modes,modes(flags),row.path);
+    }
+  }
   if (standardProfiles.has(profile)) {
     const accepted = exactJSONProfiles.has(profile) ? {test:path=>exactJSONTargets.get(path)===profile} :
       profile === "mathExact" ? specialMath : profile === "intrinsicPresence" ?
@@ -10943,6 +10970,7 @@ export function selectorFor(kind) {
   if (["atomicWaitGate","atomicPermit"].includes(kind)) return "test262/SuggestCall.lean";
   if (kind === "descriptorDiagnostic") return "test262/SuggestIntegrity.lean";
   if (kind === "descriptorSetter") return "test262/SuggestIntegrity.lean";
+  if (kind.startsWith("descriptorSymbol/")) return "test262/SuggestIntegrity.lean";
   if (kind === "bufferMove") return "test262/SuggestBuffer.lean";
   if (kind === "bufferSpecies") return "test262/SuggestBuffer.lean";
   if (kind === "bufferSlice") return "test262/SuggestBuffer.lean";
@@ -11098,6 +11126,13 @@ export function suggestionInputs(inventory) {
   for (const row of inventory.files.values()) {
     if (row.path === evalSpreadPath || noDiagnostic.includes(row.path) || isDiagnostic(row.path) || publicationPath(row.path) || callTailPath(row.path) || tailPath(row.path) || regionPath(row.path) || sumPath(row.path) || variantPath(row.path) || regExpSetFoldPath(row.path) || unicodeGap.includes(row.path) || keyProfile(row.path) || environmentChange(row.path)) continue;
     if (row.path === bindingPath || row.path === typedPath) continue;
+    const integrity = integrityTargets.get(row.path);
+    if (integrity) {
+      route(row,integrity);
+      const kind = integrity === "descriptorSymbol" ? integrity + "/" + patternModes(row) : integrity;
+      candidates.push(JSON.stringify([row.path,kind,...split(inventory.read(row))]));
+      continue;
+    }
     const stringify = stringifyScript.test(row.path);
     const exactMethod=exactJSONTargets.get(row.path);
     if (exactMethod) {
