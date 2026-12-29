@@ -626,5 +626,83 @@
       }
     },
     "views": []
+  },
+  "test/language/import/import-defer/errors/get-other-while-dep-evaluating-async/main.js": {
+    "profile": "moduleDeferredCoordination",
+    "files": {
+      "./main.js": {
+        "sha256": "e79014d1c9ddc53fb6b542d953278aa4f06898a9f1e56dc4522cf22f3ded83e8",
+        "links": [
+          "./promises_FIXTURE.js",
+          "./dep-1-tla_FIXTURE.js"
+        ]
+      },
+      "./promises_FIXTURE.js": {
+        "sha256": "090fcef3b8427c1d14f817e428d3e6d508880fdcd33868b6584ff5145a501502",
+        "links": []
+      },
+      "./dep-1-tla_FIXTURE.js": {
+        "sha256": "e51af92d2368e9806f4915627646ebdd073d7b5617d82f43ec6cfcdfe38810fc",
+        "links": [
+          "./promises_FIXTURE.js",
+          "./dep-1.1_FIXTURE.js"
+        ]
+      },
+      "./dep-1.1_FIXTURE.js": {
+        "sha256": "cbc92a55b7b1c69f0a54e32e3a4693aa2f8ca6cc931e1202345d9592a8e641d2",
+        "links": [
+          "./promises_FIXTURE.js",
+          "./dep-1.1.1_FIXTURE.js"
+        ]
+      },
+      "./dep-1.1.1_FIXTURE.js": {
+        "sha256": "950db496581d092c826e6494dabc3c9bf180964a18ba1f9de8d69bc2346dc650",
+        "links": [
+          "./dep-1-tla_FIXTURE.js"
+        ]
+      }
+    },
+    "views": [],
+    "slots": {
+      "error on ns.foo while evaluating": "TypeError",
+      "error on ns.foo while evaluating-async": "TypeError",
+      "value of ns.foo when evaluated": 1
+    }
+  },
+  "test/language/import/import-defer/errors/get-other-while-evaluating-async/main.js": {
+    "profile": "moduleDeferredCoordination",
+    "files": {
+      "./main.js": {
+        "sha256": "3b4c66bed03c6ad9b213aa71a625dee0e1faa189f2e3d2bfa9f958c66beb5456",
+        "links": [
+          "./promises_FIXTURE.js",
+          "./dep-1-tla_FIXTURE.js"
+        ]
+      },
+      "./promises_FIXTURE.js": {
+        "sha256": "090fcef3b8427c1d14f817e428d3e6d508880fdcd33868b6584ff5145a501502",
+        "links": []
+      },
+      "./dep-1-tla_FIXTURE.js": {
+        "sha256": "918a39fdd481ce5cfcc4613391baf3561c29277f4c8fc76d4923ff89928ef90f",
+        "links": [
+          "./promises_FIXTURE.js",
+          "./dep-1.1_FIXTURE.js"
+        ]
+      },
+      "./dep-1.1_FIXTURE.js": {
+        "sha256": "0bd46c1650de1956aa1d3798624b887985dda056214865b856b907317f9c2c8c",
+        "links": [
+          "./promises_FIXTURE.js",
+          "./dep-1-tla_FIXTURE.js"
+        ]
+      }
+    },
+    "views": [],
+    "slots": {
+      "error on ns.foo while evaluating": "TypeError",
+      "error on ns.foo while evaluating-async": "TypeError",
+      "value of ns.foo when evaluated": 1
+    }
   }
 }

@@ -1516,10 +1516,21 @@
   "test/language/import/import-defer/deferred-namespace-object/to-string-tag.js": [
     "./dep_FIXTURE.js"
   ],
+  "test/language/import/import-defer/errors/get-other-while-dep-evaluating-async/main.js": [
+    "./dep-1-tla_FIXTURE.js",
+    "./dep-1.1.1_FIXTURE.js",
+    "./dep-1.1_FIXTURE.js",
+    "./promises_FIXTURE.js"
+  ],
   "test/language/import/import-defer/errors/get-other-while-dep-evaluating/main.js": [
     "./dep-1_FIXTURE.js",
     "./dep-2_FIXTURE.js",
     "./dep-3_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/errors/get-other-while-evaluating-async/main.js": [
+    "./dep-1-tla_FIXTURE.js",
+    "./dep-1.1_FIXTURE.js",
+    "./promises_FIXTURE.js"
   ],
   "test/language/import/import-defer/errors/get-other-while-evaluating/main.js": [
     "./dep_FIXTURE.js"

@@ -23,17 +23,18 @@ function script(path) {
   const indexed = method.endsWith("Index");
   const backward = method.includes("Last") || method.endsWith("Right");
   const fold = method.startsWith("reduce");
+  const any = fold && name === "result-of-any-type";
   const hit = name === (indexed ? indexSuccess : findSuccess);
   const lookup = method.startsWith("find");
   if (lookup ? !(hit || name === (indexed ? indexFailure : findFailure)) :
-      fold ? name !== "result-is-last-callbackfn-return" : name !== "returns-undefined") return;
-  const features = [...(big?["BigInt"]:[]),...(lookup && (hit || !indexed)?["Symbol"]:[]),
+      fold ? !any && name !== "result-is-last-callbackfn-return" : name !== "returns-undefined") return;
+  const features = [...(big?["BigInt"]:[]),...(any || lookup && (hit || !indexed)?["Symbol"]:[]),
     "TypedArray",...(method.includes("Last")?["array-find-from-last"]:[])];
-  return {method,big,indexed,backward,fold,hit,features};
+  return {method,big,indexed,backward,fold,hit,features,any,profile:any ? "typedAnswerAny" : "typedAnswer"};
 }
 
 export function typedAnswerProfile(path) {
-  return script(path) && "typedAnswer";
+  return script(path)?.profile;
 }
 
 export function typedAnswerMetadata(row,profile) {
@@ -54,8 +55,17 @@ export function typedAnswerPlan(row,source,harness,profile) {
 
 const freshObject = Symbol(), freshSymbol = Symbol();
 
-function arrange({method,big,indexed,backward,fold,hit}) {
+function arrange({method,big,indexed,backward,fold,hit,any}) {
   const convert = xs => big ? xs.map(x => BigInt(x)) : xs;
+  if (any) {
+    const source = convert([42,43,44]);
+    const rows = [["test262","string"],["","empty string"],[undefined,"undefined"],
+      [null,"null"],[-0,"-0"],[42,"integer"],[NaN,"NaN"],[Infinity,"Infinity"],
+      [0.6,"float number"],[true,"true"],[false,"false"],[freshSymbol,"symbol"],
+      [freshObject,"object"]];
+    const steps = rows.flatMap(() => [{count:2},{count:3,seed:0}]);
+    return [{source,steps,rows}];
+  }
   if (fold) {
     const source = convert([1,2,3]);
     return [
@@ -84,7 +94,7 @@ function arrange({method,big,indexed,backward,fold,hit}) {
   return [{source,steps}];
 }
 
-function observe(ctx,path,{method,big,backward,fold},runs) {
+function observe(ctx,path,{method,big,backward,fold,any},runs) {
   const roster = factoryRoster(ctx,big);
   const proto = ctx.TypedArray.prototype;
   const name = big ? "testWithBigIntTypedArrayConstructors" : "testWithTypedArrayConstructors";
@@ -102,6 +112,40 @@ function observe(ctx,path,{method,big,backward,fold},runs) {
         assert.deepEqual(Reflect.ownKeys(actual),[],path);
       }
     } else assert.equal(actual,wanted,path);
+  }
+  if (any) {
+    const { rows } = runs[0];
+    ctx.Array.prototype.forEach = new Proxy(ctx.Array.prototype.forEach,{
+      apply(fn,self,args) {
+        if (!active || self.length !== rows.length) return Reflect.apply(fn,self,args);
+        assert.ok(!active.traversed && active.created === 1,path);
+        active.traversed = true;
+        assert.equal(args.length,1,path);
+        let pos = 0;
+        args[0] = new Proxy(args[0],{
+          apply(cb,that,input) {
+            const [item,i,outer] = input;
+            assert.equal(that,undefined,path);
+            assert.equal(input.length,3,path);
+            assert.equal(outer,self,path);
+            assert.equal(i,pos++,path);
+            assert.equal(active.position,2*i,path);
+            assert.ok(Array.isArray(item) && item.length === 2 && !seen.has(item),path);
+            seen.add(item);
+            check(item[0],rows[i][0]);
+            assert.equal(item[1],rows[i][1],path);
+            active.capture = item[0];
+            const a = Reflect.apply(cb,that,input);
+            assert.equal(active.position,2*i+2,path);
+            assert.equal(item[0],active.capture,path);
+            return a;
+          }
+        });
+        const done = Reflect.apply(fn,self,args);
+        assert.equal(pos,rows.length,path);
+        return done;
+      }
+    });
   }
   proto[method] = new Proxy(proto[method],{
     apply(fn,self,args) {
@@ -132,13 +176,14 @@ function observe(ctx,path,{method,big,backward,fold},runs) {
           assert.equal(input.at(-2),index,path);
           assert.equal(input.at(-1),self,path);
           accumulator = Reflect.apply(cb,that,input);
-          check(accumulator,step.reply(count++));
+          check(accumulator,any ? active.capture : step.reply(count));
+          count++;
           return accumulator;
         }
       });
       const answer = Reflect.apply(fn,self,args);
       assert.equal(count,step.count,path);
-      check(answer,step.expected);
+      check(answer,any ? active.capture : step.expected);
       assert.deepEqual(Array.from(self),before,path);
       return answer;
     }
@@ -168,6 +213,7 @@ function observe(ctx,path,{method,big,backward,fold},runs) {
             }
           });
           const result = Reflect.apply(body,that,[pair[0],factory]);
+          if (any) assert.equal(active.traversed,true,path);
           assert.equal(active.created,runs.length,path);
           assert.equal(active.position,runs.at(-1).steps.length,path);
           active = undefined;

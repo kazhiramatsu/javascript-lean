@@ -438,6 +438,9 @@ const groups = {
   ReplayThisDynamic: [
     "ThisDynamicStrict", "ThisDynamicSloppy", "ThisDynamic",
   ],
+  ReplayThisReplace: [
+    "ThisReplace", "ThisReplaceSloppy",
+  ],
   ReplayEval: [
     "ArrowEnvironmentSloppy", "ArrowEnvironment", "ArrowEnvironmentStrict",
     "ArrowSuper",
@@ -928,6 +931,7 @@ const groups = {
     "ModuleDeferredReject", "ModuleDeferredThrow", "ModuleDeferredMissing",
     "ModuleDeferredJSON", "ModuleDeferredExotic", "ModuleDeferredTag",
     "ModuleDeferredIdentity",
+    "ModuleDeferredCoordination",
     "ModuleDeferred", "ModuleDeferredPrivate", "ModuleDeferredCycle", "ModuleDeferredCycleAsync",
     "ModuleDeferredAsync", "ModuleDeferredOrder", "ModuleDeferredSyntax",
     "AsyncSourceAwait", "ModuleSourceExport", "ModuleSourceRealm", "ModuleSourceRealmHelper",
@@ -1183,6 +1187,7 @@ const groups = {
   ReplayTypedSortExplicit: ["TypedSortExplicit"],
   ReplayTypedSortValues: ["TypedSortValues"],
   ReplayTypedAnswer: ["TypedAnswer"],
+  ReplayTypedAnswerAny: ["TypedAnswerAny"],
   ReplayDescriptorView: ["DescriptorView"],
   ReplayDescriptorLine: ["DescriptorLine"],
   ReplayDescriptorFactory: ["DescriptorFactory"],

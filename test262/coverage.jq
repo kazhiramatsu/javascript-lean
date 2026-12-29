@@ -1365,6 +1365,9 @@ def typedArraysAndOperators:
   and .profiles.thisDynamicSloppy.files >= 13 and .profiles.thisDynamicSloppy.variants == .profiles.thisDynamicSloppy.files
   and .profiles.thisDynamic.files >= 6 and .profiles.thisDynamic.variants == 2 * .profiles.thisDynamic.files
   and .profiles.iteratorLazy.files >= 4 and .profiles.iteratorLazy.variants == 2 * .profiles.iteratorLazy.files
+  and .profiles.typedAnswerAny.files >= 4 and .profiles.typedAnswerAny.variants == 2 * .profiles.typedAnswerAny.files
+  and .profiles.thisReplace.files >= 4 and .profiles.thisReplace.variants == 2 * .profiles.thisReplace.files
+  and .profiles.thisReplaceSloppy.files >= 2 and .profiles.thisReplaceSloppy.variants == .profiles.thisReplaceSloppy.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1563,6 +1566,7 @@ def arraysAndModules:
         or .profile == "moduleDeferredReject" or .profile == "moduleDeferredThrow" or .profile == "moduleDeferredMissing"
         or .profile == "moduleDeferredJSON" or .profile == "moduleDeferredExotic" or .profile == "moduleDeferredTag"
         or .profile == "moduleDeferredIdentity"
+        or .profile == "moduleDeferredCoordination"
         or .profile == "moduleDeferredCycle" or .profile == "moduleDeferredCycleAsync"
         or .profile == "moduleDeferredAsync" or .profile == "moduleDeferredOrder" or .profile == "moduleDeferredSyntax"
         or .profile == "asyncSourceRefusal"
@@ -1598,6 +1602,8 @@ def arraysAndModules:
   and .profiles.moduleDeferredTag.files >= 1 and .profiles.moduleDeferredTag.variants == .profiles.moduleDeferredTag.files
   and ([.proofs[] | select(.profile == "moduleDeferredTag") | .dependencies | length] | sort) == [1]
   and ([.differences.proofs[] | select(.profile == "moduleDeferredIdentity") | .dependencies | length] | sort) == [2]
+  and .profiles.moduleDeferredCoordination.files >= 2 and .profiles.moduleDeferredCoordination.variants == .profiles.moduleDeferredCoordination.files
+  and ([.proofs[] | select(.profile == "moduleDeferredCoordination") | .dependencies | length] | sort) == [3,4]
   and .profiles.moduleDeferredCycle.files >= 4 and .profiles.moduleDeferredCycle.variants == .profiles.moduleDeferredCycle.files
   and .profiles.moduleDeferredCycleAsync.files >= 1 and .profiles.moduleDeferredCycleAsync.variants == .profiles.moduleDeferredCycleAsync.files
   and ([.proofs[] | select(.profile == "moduleDeferredCycle") | .dependencies | length] | sort) == [0,1,1,3]
