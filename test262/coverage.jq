@@ -18,6 +18,10 @@ def summaryAndTools:
   and .iteratorConcat.node == "v26.15.1" and .iteratorConcat == .summary.iteratorConcat
   and .iteratorConcat.files == ([.proofs[] | select(.path | startswith("test/built-ins/Iterator/concat/"))] | length)
   and .iteratorConcat.observations == 2 * .iteratorConcat.files
+  and .immutable.node == "v26.15.1" and .immutable == .summary.immutable
+  and .immutable.flag == "--js-immutable-arraybuffer"
+  and .immutable.files == ([.proofs[] | select(.profile | startswith("typedImmutable"))] | length)
+  and .immutable.observations == 2 * .immutable.files
   and .upsert.node == "v26.15.1" and .upsert == .summary.upsert
   and .upsert.files == ([.proofs[] | select(.path | test("^test/built-ins/(Weak)?Map/prototype/getOrInsert(Computed)?/"))] | length)
   and .upsert.observations == ([.proofs[] | select(.path | test("^test/built-ins/(Weak)?Map/prototype/getOrInsert(Computed)?/")) | .modes | length] | add)
@@ -1501,6 +1505,7 @@ def typedArraysAndOperators:
   and .profiles.typedSetResize.files >= 4 and .profiles.typedSetResize.variants == 2 * .profiles.typedSetResize.files
   and .profiles.typedSetCastResize.files >= 1 and .profiles.typedSetCastResize.variants == 2 * .profiles.typedSetCastResize.files
   and .profiles.typedSetRetry.files >= 2 and .profiles.typedSetRetry.variants == 2 * .profiles.typedSetRetry.files
+  and .profiles.typedImmutableGate.files >= 5 and .profiles.typedImmutableGate.variants == 2 * .profiles.typedImmutableGate.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files

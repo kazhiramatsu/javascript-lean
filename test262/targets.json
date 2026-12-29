@@ -47223,5 +47223,12 @@
   "typedSetRetry": [
     "test/built-ins/TypedArray/prototype/set/BigInt/typedarray-arg-target-out-of-bounds.js",
     "test/built-ins/TypedArray/prototype/set/typedarray-arg-target-out-of-bounds.js"
+  ],
+  "typedImmutableGate": [
+    "test/built-ins/TypedArray/prototype/copyWithin/immutable-buffer.js",
+    "test/built-ins/TypedArray/prototype/fill/immutable-buffer.js",
+    "test/built-ins/TypedArray/prototype/reverse/immutable-buffer.js",
+    "test/built-ins/TypedArray/prototype/set/immutable-buffer.js",
+    "test/built-ins/TypedArray/prototype/sort/immutable-buffer.js"
   ]
 }

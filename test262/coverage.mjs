@@ -6,6 +6,8 @@ import { exportedResource, resourceMetadata as moduleResourceMetadata } from "./
 import { exportConflict, validateExport } from "./source-native.mjs";
 import { queueCoverage } from "./queue-proofs.mjs";
 import { concatProfile, concatPath, concatMetadata, concatStepPath, validateConcatStep } from "./iterator-concat.mjs";
+import { immutableFeature, immutableFlag, immutableNode,
+  typedImmutableProfile, typedImmutableMetadata } from "./immutable-runtime.mjs";
 import { upsertProfile, upsertPath, upsertMetadata } from "./upsert.mjs";
 import { temporalNode, temporalProfile, temporalMetadata } from "./temporal.mjs";
 import { cyclePath, cycleProfile, validateCycle } from "./import-cycle.mjs";
@@ -180,6 +182,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     const row = inventory.files.get(proof.path);
     assert.ok(row, "foreign proof " + proof.path);
     if (concatProfile(proof.profile) || concatPath(row.path)) concatMetadata(row,proof.profile);
+    if (immutableFeature(proof.profile) || typedImmutableProfile(row.path)) typedImmutableMetadata(row,proof.profile);
     if (upsertProfile(proof.profile) || upsertPath(row.path)) upsertMetadata(row,proof.profile);
     if (temporalProfile(proof.profile) || row.path.startsWith("test/built-ins/Temporal/")) temporalMetadata(row,proof.profile);
     assert.equal(row.sha256, proof.sha256, row.path);
@@ -251,6 +254,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
   // naming. Fixtures can appear in several graphs and add no roots.
   const moduleOutcomes = {};
   const iteratorConcat = { node:temporalNode, files:0, observations:0 };
+  const immutable = { node:immutableNode, flag:immutableFlag, files:0, observations:0 };
   const upsert = { node:temporalNode, files:0, observations:0 };
   const temporal = { node:temporalNode, files:0, observations:0 };
   for (const row of inventory.files.values()) {
@@ -261,6 +265,10 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     if (proof && concatProfile(proof.profile)) {
       iteratorConcat.files++;
       iteratorConcat.observations += row.modes.length;
+    }
+    if (proof && immutableFeature(proof.profile)) {
+      immutable.files++;
+      immutable.observations += row.modes.length;
     }
     if (proof && upsertProfile(proof.profile)) {
       upsert.files++;
@@ -303,7 +311,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     [path, sha256, profile, modes, ...(dependencies ?? [])]).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)));
   const summary = { revision: pin.revision, digest, fixtures: inventory.fixtures,
     queue: queueCoverage(proofs,diagnostics),
-    helpers: inventory.helpers, totals, sections, phases, modes, moduleOutcomes, asyncVariants, temporal, upsert, iteratorConcat, pending, divergences, unobserved, findings, kernel };
+    helpers: inventory.helpers, totals, sections, phases, modes, moduleOutcomes, asyncVariants, temporal, upsert, immutable, iteratorConcat, pending, divergences, unobserved, findings, kernel };
   return { summary, rows };
 }
 

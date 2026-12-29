@@ -6,7 +6,7 @@ The goal is a proof of the expected outcome for every file in [TC39 Test262](htt
 
 ## Reproduce the graph
 
-Use Node.js 25.2.1 on PATH, npm, Lean 4.37.1, Bash, curl, tar and jq from the repository root. Set `TEST262_TEMPORAL_NODE` to the absolute path of a separate [Node.js 26.15.1](https://nodejs.org/en/blog/release/v26.15.1) executable when collecting or replaying Temporal, Map and WeakMap insertion, or Iterator.concat observations. The separate runtime is also required for the paired Date and Iterator reentry comparisons. [Node.js 26](https://nodejs.org/en/blog/release/v26.0.0) enables Temporal by default. GitHub Actions [checks the Linux archive digest](../scripts/temporal-node.sh) and passes the second path only to the jobs that need it.
+Use Node.js 25.2.1 on PATH, npm, Lean 4.37.1, Bash, curl, tar and jq from the repository root. Set `TEST262_TEMPORAL_NODE` to the absolute path of a separate [Node.js 26.15.1](https://nodejs.org/en/blog/release/v26.15.1) executable when collecting or replaying Temporal, Map and WeakMap insertion, Iterator.concat or immutable ArrayBuffer observations. The separate runtime is also required for the paired Date and Iterator reentry comparisons. [Node.js 26](https://nodejs.org/en/blog/release/v26.0.0) enables Temporal by default. GitHub Actions [checks the Linux archive digest](../scripts/temporal-node.sh) and passes the second path only to the jobs that need it.
 
 For a full replay, build the V8 addon with a C++20 compiler and the headers belonging to the exact Node.js installation. Each runtime uses a separate ignored output directory. GitHub Actions prepares the addon in the collection job.
 
@@ -100,6 +100,8 @@ enabling string compilation for its realm. Lean parses those arguments
 from the Script itself. The proof assumes the host permits direct eval.
 
 ### Typed arrays, callbacks and result construction
+
+- The [immutable ArrayBuffers proposal](https://tc39.es/proposal-immutable-arraybuffer/) has a [dedicated observer](immutable-runtime.mjs). Only registered proposal cases start a child with `--js-immutable-arraybuffer`. This keeps the ordinary constructor and argument factories unchanged. The [write checks](../lean/Test262TypedImmutableGate.lean) cover `copyWithin`, `fill`, `reverse`, `set` and `sort`. Each case checks the exception, preservation of the stored bytes and the order of observable conversions or callbacks. The coverage table reports these proposal files and executions separately within the total.
 
 The [callback proof](../lean/Test262TypedCallback.lean) quantifies over the mutable argument factories supported by the pinned helper and both byte orders. Each execution fixes a constructor roster. The [observer](typed-callback.mjs) runs the original Script before replaying it in a second realm with instrumentation. It checks the order of the constructors, callback receivers, visited indices and accumulator values. Profiles with an explicit immutable exclusion verify the exclusion in the source. Unrestricted profiles require a realm without an immutable factory.
 
