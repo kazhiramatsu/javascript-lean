@@ -1,4 +1,5 @@
 import Test262ShadowBase
+import Test262ShadowGate
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -25,6 +26,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := ShadowBase.lex body | none
     let p ← ShadowBase.parse ts
     guard (ShadowBase.approved ShadowBase.Mode.ctor p)
+    return kind
+  | ["shadowGate"] => do
+    guard (headerOK header)
+    let .ok ts := ShadowGate.lex body | none
+    let p ← ShadowGate.parse ts
+    guard (ShadowGate.approved false p)
+    return kind
+  | ["shadowGateCtor"] => do
+    guard (headerOK header)
+    let .ok ts := ShadowGate.lex body | none
+    let p ← ShadowGate.parse ts
+    guard (ShadowGate.approved true p)
     return kind
   | _ => none
 
