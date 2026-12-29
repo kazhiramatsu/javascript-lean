@@ -651,7 +651,7 @@ export function differences(summary, rows) {
   if (sum.length) {
     lines.push("", "## Math.sumPrecise", "",
       "The [ES2026 method](https://tc39.es/ecma262/2026/multipage/numbers-and-dates.html#sec-math.sumprecise) " +
-      "is absent in Node.js 25.2.1. A second realm records the receiver and key passed to the helper.", "",
+      "is absent in Node.js 25.2.1. A second realm records the arguments passed to each helper.", "",
       "| Upstream source | Modes | Expected and proved | Node.js observation |", "| --- | --- | --- | --- |");
     for (const r of sum) {
       lines.push("| [`" + r.path.split("/").at(-1) + "`](" + link + r.path + ") | " +
@@ -840,6 +840,12 @@ export function differences(summary, rows) {
           ? "Both sizes pass ToIndex. The assertions require the host to refuse the 7 PiB and 2^53 - 1 byte requests"
         : r.reason === "Host assumption" && r.path.endsWith("result-from-tostring-on-each-value.js") && r.path.includes("/TypedArray/prototype/join/")
           ? "Both joins agree if Number formatting stays consistent across calls, including the value 2^53"
+        : r.reason === "Host assumption" && r.path.includes("/TypedArray/prototype/toLocaleString/")
+          ? "The length is captured before conversion and each element is read live. The expected text assumes ASCII decimal digits for the small integers"
+        : r.reason === "Host assumption" && /\/(?:index-(?:bigger-or-eq-than|smaller-than-minus)-length|length-excessive-throws)\.js$/.test(r.path) && r.path.includes("/TypedArray")
+          ? "Power evaluation produces the indicated exact number. Single-byte views also assume the host refuses the oversized allocation."
+        : r.reason === "Host assumption" && /\/TypedArray\/prototype\/sort\/(?:BigInt\/)?comparefn-call(?:s|-throws)\.js$/.test(r.path)
+          ? "A sort comparison occurs. If the test logs calls, the log fits in an array."
         : r.reason === "Host assumption" ? "Successful with bounded monotone readings that advance beyond 100 ms"
         : r.path === "test/language/statements/async-function/evaluation-body.js"
           ? "Missing Promise executor leaves a TypeError rejection after the assertion passes"

@@ -18,17 +18,17 @@ def bind (env : Env) (name : String) (v : Objects.Value) :=
 
 def locals (o : Object) (p : Program) (id : ObjectId) (ref : Option ObjectId) : Env :=
   let a := bind ⟨o,[]⟩ "calendar" (str p.calendar.name)
-  let b := bind a "options" (.object id)
+  let b := if p.calendar.compact then a else bind a "options" (.object id)
   match ref with
   | none => b
   | some i => bind b "leapYears" (.object i)
 
 def Constants (strict : Bool) (p : Program) (id : ObjectId) (ref : Option ObjectId) (env : Env) :=
   env.read (.script strict) (key "calendar") = some (str p.calendar.name) ∧
-  env.read (.script strict) (key "options") = some (.object id) ∧
+  (p.calendar.compact = false → env.read (.script strict) (key "options") = some (.object id)) ∧
   (∀ i, ref = some i → env.read (.script strict) (key "leapYears") = some (.object i)) ∧
   ∀ v, env.assign (.script strict) (key "calendar") v = none ∧
-    env.assign (.script strict) (key "options") v = none ∧
+    (p.calendar.compact = false → env.assign (.script strict) (key "options") v = none) ∧
     (ref.isSome = true → env.assign (.script strict) (key "leapYears") v = none)
 
 theorem constants (strict : Bool) (o : Object) (p : Program) (id : ObjectId)
@@ -36,15 +36,30 @@ theorem constants (strict : Bool) (o : Object) (p : Program) (id : ObjectId)
     Constants strict p id ref (locals o p id ref) ∧
     TopLevel.find (key "year") (locals o p id ref).locals = none ∧
     (locals o p id ref).target = o := by
-  cases ref with
-  | none =>
-    exact ⟨⟨rfl,rfl,by intros;contradiction,fun _ => ⟨rfl,rfl,by intro;contradiction⟩⟩,rfl,rfl⟩
-  | some i =>
-    exact ⟨⟨rfl,rfl,by intro j h;cases h;rfl,fun _ => ⟨rfl,rfl,fun _ => rfl⟩⟩,rfl,rfl⟩
+  unfold locals Constants
+  cases p.calendar.compact <;> cases ref
+  · exact ⟨⟨rfl,fun _ => rfl,by intros;contradiction,fun _ =>
+      ⟨rfl,fun _ => rfl,by intro;contradiction⟩⟩,rfl,rfl⟩
+  · exact ⟨⟨rfl,fun _ => rfl,by intro j h;cases h;rfl,fun _ =>
+      ⟨rfl,fun _ => rfl,fun _ => rfl⟩⟩,rfl,rfl⟩
+  · exact ⟨⟨rfl,by intro;contradiction,by intros;contradiction,fun _ =>
+      ⟨rfl,by intro;contradiction,by intro;contradiction⟩⟩,rfl,rfl⟩
+  · exact ⟨⟨rfl,by intro;contradiction,by intro j h;cases h;rfl,fun _ =>
+      ⟨rfl,by intro;contradiction,fun _ => rfl⟩⟩,rfl,rfl⟩
+
+def initialization (r : Realm) (p : Program) (w : World S) :=
+  if p.calendar.compact then w else w.push (options r) none
+
+theorem preserves (r : Realm) (p : Program) (w : World S) :
+    w.extendsHeap (initialization r p w) := by
+  unfold initialization
+  split
+  · exact w.unchanged
+  · exact w.push_preserves _ _
 
 def Executed (strict : Bool) (p : Program) (r : Realm) (w : World S) (o : Object) : Prop :=
   let id := w.heap.nodes.length
-  let initial := w.push (options r) none
+  let initial := initialization r p w
   ∃ ref s env first finalEnd t,
     Allocate r initial p.expected.table ref s ∧ env = locals o p id ref ∧
     Constants strict p id ref env ∧ Declared env (key "year") strict p.start first ∧
@@ -58,7 +73,7 @@ structure Verified (strict : Bool) (p : Program) : Prop where
   entered : p.start < p.stop
   every : ∀ y, p.start ≤ y → y < p.stop →
     p.calendar.valid p.kind y = true ∧
-    CalendarYear.read p.calendar y p.property = p.expected.eval y
+    Series.read p.calendar y p.property = p.expected.eval y
   execute : ∀ (S : Type) (r : Realm) (w : World S) (o : Object), Live r p w →
     o.own (key "year") = none → o.extensible = true → Executed strict p r w o
 
@@ -69,8 +84,8 @@ theorem verified {p : Program} (ok : check p = true) (strict : Bool) : Verified 
   obtain ⟨⟨⟨known,prop⟩,safe,lt,le,_⟩,checks⟩ := ok
   refine ⟨TemporalBuiltin.listed known,TemporalGetter.member prop,lt,years,?_⟩
   intro S r w o live fresh openForWrite
-  let initial := w.push (options r) none
-  have start := w.push_preserves (options r) none
+  let initial := initialization r p w
+  have start := preserves r p w
   obtain ⟨ref,s,created,here,e⟩ := allocate r initial p.expected.table
   have pre := World.append start e
   obtain ⟨fixed,missing,global⟩ := constants strict o p w.heap.nodes.length ref

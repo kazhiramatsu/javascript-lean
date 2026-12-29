@@ -145,6 +145,29 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "jsonStringEscapes" ||
         profile === "typedJoinFormat" ||
         profile === "jsonStringProxy" ||
+        profile === "jsonStringProxyRealm" ||
+        profile === "typedImmutableBufferBrand" || profile === "typedImmutableBufferMethod" ||
+        profile === "temporalPairDate" || profile === "temporalPairTime" || profile === "temporalPairMonth" || profile === "temporalPairZoned" ||
+        profile === "typedImmutableBufferSurface" || profile === "typedImmutableBufferConstructor" ||
+        profile === "typedLocaleResize" ||
+        profile === "jsonCallback" ||
+        profile === "typedPowerLimit" ||
+        profile === "typedImmutableBufferProtect" || profile === "typedImmutableBufferDetach" || profile === "typedImmutableBufferReentry" ||
+        profile === "temporalFrom" ||
+        profile === "jsonBigInt" ||
+        profile === "jsonBigIntRealm" ||
+        profile === "typedImmutableBufferCopy" ||
+        profile === "temporalCycle" ||
+        profile === "typedSortResize" ||
+        profile === "typedImmutableBufferSlice" || profile === "typedImmutableBufferSliceDetach" ||
+        profile === "jsonRaw" ||
+        profile === "jsonRawBrand" ||
+        profile === "jsonRawShape" ||
+        profile === "temporalSpan" ||
+        profile === "typedSortStable" ||
+        profile === "jsonRawWrite" ||
+        profile === "typedSortCalls" ||
+        profile === "jsonRawRoundTrip" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;

@@ -12,13 +12,14 @@ import { concatMetadata, concatIntrinsics, concatStepPath, concatStepMessage, va
 import { upsertMetadata } from "./upsert.mjs";
 import { isOrdinal, observeOrdinal } from "./temporal-ordinal.mjs";
 import { distanceProfile, distanceProfiles, observeDistance } from "./temporal-distance.mjs";
+import { cycleInfo, observeCycle } from "./temporal-cycle.mjs";
 import { moveProfile, moveProfiles, observeMove } from "./temporal-move.mjs";
 import { isBoundary, observeBoundary } from "./temporal-boundary.mjs";
 import { isChain, observeChain } from "./temporal-chain.mjs";
 import { isMonthEnd, observeEnd } from "./temporal-end.mjs";
 import { isDay, isSeries, observeDay } from "./temporal-day.mjs";
 import { isMerge, observeMerge, checkCivilTables } from "./temporal-merge.mjs";
-import { isMonthLoop, observeMonths } from "./temporal-month.mjs";
+import { isMonthLoop, spanProfile, observeMonths } from "./temporal-month.mjs";
 import { observeNow, validateNow, observeZone, validateZone, validateRegion, observeZoneWrong, validateZoneWrong, observeOverride } from "./temporal-now.mjs";
 import { isCalendarLoop, observeYears } from "./temporal-year.mjs";
 import { observeSubclass } from "./temporal-subclass.mjs";
@@ -57,6 +58,7 @@ const profiles = {
   temporalOrdinal: [],
   ...Object.fromEntries([...distanceProfiles].map(profile=>[profile,["temporalHelpers.js"]])),
   temporalRows: ["temporalHelpers.js"],
+  temporalFrom: ["temporalHelpers.js"],
   temporalMoveDate: ["temporalHelpers.js"],
   temporalMoveTime: ["temporalHelpers.js"],
   temporalMoveZoned: ["temporalHelpers.js"],
@@ -64,6 +66,8 @@ const profiles = {
   temporalBoundary: ["temporalHelpers.js"],
   temporalChain: ["temporalHelpers.js"],
   temporalMonth: [],
+  temporalSpan: [],
+  temporalCycle: [],
   temporalYear: [],
   temporalEra: ["compareArray.js","temporalHelpers.js"],
   temporalInfinity: ["compareArray.js","temporalHelpers.js"],
@@ -111,6 +115,13 @@ export function temporalMetadata(row,profile) {
   } else if (profile === "temporalEnd") {
     assert.ok(isMonthEnd(path),path);
     assert.deepEqual(row.features,["Temporal","Intl.Era-monthcode"],path);
+  } else if (profile === "temporalSpan") {
+    assert.equal(spanProfile(path),profile,path);
+    assert.deepEqual(row.features,["Temporal","Intl.Era-monthcode"],path);
+  } else if (profile === "temporalCycle") {
+    const info=cycleInfo(path);
+    assert.ok(info,path);
+    assert.deepEqual(row.features,info.compact?["Temporal"]:["Temporal","Intl.Era-monthcode"],path);
   } else if (profile === "temporalYear" || profile === "temporalMonth") {
     assert.ok(profile === "temporalYear" ? isCalendarLoop(path) : isMonthLoop(path),path);
     assert.deepEqual(row.features,["Temporal","Intl.Era-monthcode"],path);
@@ -172,7 +183,7 @@ export function temporalMetadata(row,profile) {
   assert.ok(row.features.includes("Temporal") && row.features.every(feature =>
     (["temporalClock","temporalDefault","temporalAccessor"].includes(profile) && feature === "BigInt") ||
     (["temporalTypes","temporalCalendar","temporalWrong","temporalZoneWrong"].includes(profile) && (feature === "Symbol" || feature === "BigInt")) ||
-    ((distanceProfiles.has(profile) || moveProfiles.has(profile) || profile === "temporalBoundary" || profile === "temporalChain" || profile === "temporalSeries" || profile === "temporalEnd" || profile === "temporalDay" || profile === "temporalMerge" || profile === "temporalYear" || profile === "temporalMonth") && feature === "Intl.Era-monthcode") ||
+    ((profile === "temporalSpan" || profile === "temporalCycle" || distanceProfiles.has(profile) || moveProfiles.has(profile) || profile === "temporalBoundary" || profile === "temporalChain" || profile === "temporalSeries" || profile === "temporalEnd" || profile === "temporalDay" || profile === "temporalMerge" || profile === "temporalYear" || profile === "temporalMonth") && feature === "Intl.Era-monthcode") ||
     (profile === "temporalBrand" && feature === "Symbol") ||
     ["Temporal","Reflect.construct","arrow-function","Symbol.toStringTag"].includes(feature)),path);
 }
@@ -259,7 +270,7 @@ if (process.argv[1] === entry) {
     checkCalendars(Intl.supportedValuesOf("calendar"));
   if (cases.some(c => c.profile === "temporalRegion"))
     checkRegions(id => new Temporal.ZonedDateTime(0n,id).timeZoneId);
-  if (cases.some(c => distanceProfiles.has(c.profile) || c.profile === "temporalMerge" || c.profile === "temporalDay" || c.profile === "temporalSeries" || c.profile === "temporalChain" || c.profile === "temporalBoundary" || moveProfiles.has(c.profile) || c.profile === "temporalOrdinal")) checkCivilTables();
+  if (cases.some(c => c.profile === "temporalSpan" || c.profile === "temporalCycle" || distanceProfiles.has(c.profile) || c.profile === "temporalMerge" || c.profile === "temporalDay" || c.profile === "temporalSeries" || c.profile === "temporalChain" || c.profile === "temporalBoundary" || moveProfiles.has(c.profile) || c.profile === "temporalOrdinal")) checkCivilTables();
   if (cases.some(c => c.profile === "temporalEra"))
     assert.ok(Intl.supportedValuesOf("calendar").includes("gregory"),"missing Gregorian calendar");
   const scripts = new Map(helpers.map(([name,source]) =>
@@ -351,7 +362,8 @@ if (process.argv[1] === entry) {
           if (item.profile === "temporalEnd") observeEnd(row,script,ctx,initialized(row));
           if (item.profile === "temporalDay" || item.profile === "temporalSeries") observeDay(row,source,script,ctx,initialized(row));
           if (item.profile === "temporalMerge") observeMerge(row,script,ctx,initialized(row));
-          if (item.profile === "temporalMonth") observeMonths(row,source,script,ctx,initialized(row));
+          if (item.profile === "temporalSpan" || item.profile === "temporalMonth") observeMonths(row,source,script,ctx,initialized(row));
+          if (item.profile === "temporalCycle") observeCycle(row,source,script,ctx,initialized(row));
           if (item.profile === "temporalYear") observeYears(row,source,script,ctx,initialized(row));
         }
       } catch (error) {

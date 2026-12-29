@@ -16,6 +16,15 @@ import Test262JSONForwardAppend
 import Test262JSONStringNumber
 import Test262JSONStringEscapes
 import Test262JSONStringProxy
+import Test262JSONStringProxyRealm
+import Test262JSONCallback
+import Test262JSONBigInt
+import Test262JSONBigIntRealm
+import Test262JSONRaw
+import Test262JSONRawBrand
+import Test262JSONRawShape
+import Test262JSONRawWrite
+import Test262JSONRawRoundTrip
 import Test262JSONStringMethods
 import Test262JSONStringify
 import Test262MathExact
@@ -117,6 +126,30 @@ private def jsonStringProxyCandidate (body : String) : Option String := do
   guard (JSONStringProxy.check p)
   return "jsonStringProxy"
 
+private def jsonStringProxyRealmCandidate (body : String) : Option String := do
+  let .ok ts := JSONStringProxyRealm.lexAll body | none
+  let p ← JSONStringProxyRealm.parse ts
+  guard (JSONStringProxyRealm.check p)
+  return "jsonStringProxyRealm"
+
+private def jsonCallbackCandidate (body : String) : Option String := do
+  let .ok ts := JSONCallback.lexAll body | none
+  let p ← JSONCallback.parse ts
+  guard (JSONCallback.check p)
+  return "jsonCallback"
+
+private def jsonBigIntCandidate (body : String) : Option String := do
+  let .ok ts := JSONBigInt.lexAll body | none
+  let p ← JSONBigInt.parse ts
+  guard (JSONBigInt.check p)
+  return "jsonBigInt"
+
+private def jsonBigIntRealmCandidate (body : String) : Option String := do
+  let .ok ts := JSONBigIntRealm.lexAll body | none
+  let p ← JSONBigIntRealm.parse ts
+  guard (JSONBigIntRealm.check p)
+  return "jsonBigIntRealm"
+
 private def jsonStringMethodsCandidate (body : String) : Option String := do
   let .ok ts := JSONStringMethods.lexAll body | none
   let p ← JSONStringMethods.parse ts
@@ -144,10 +177,39 @@ private def reviverCandidate (body : String) (ordered : Bool) : Option String :=
 private def choose (kind header body : String) : Option String := do
   guard (headerOK header)
   match kind with
-  | "jsonStringify" | "jsonStringEscapes" | "jsonStringProxy" | "jsonStringMethods" | "jsonStringNumber" =>
+  | "jsonRaw" =>
+    let .ok ts := JSONRaw.lexAll body | none
+    let p ← JSONRaw.parse ts
+    guard (JSONRaw.check p)
+    return kind
+  | "jsonRawBrand" =>
+    let .ok ts := JSONRawBrand.lexAll body | none
+    let p ← JSONRawBrand.parse ts
+    guard (JSONRawBrand.check p)
+    return kind
+  | "jsonRawShape" =>
+    let .ok ts := JSONRawShape.lexAll body | none
+    let p ← JSONRawShape.parse ts
+    guard (JSONRawShape.check p)
+    return kind
+  | "jsonRawWrite" =>
+    let .ok ts := JSONRawWrite.lexAll body | none
+    let p ← JSONRawWrite.parse ts
+    guard (JSONRawWrite.check p)
+    return kind
+  | "jsonRawRoundTrip" =>
+    let .ok ts := JSONRawRoundTrip.lexAll body | none
+    let p ← JSONRawRoundTrip.parse ts
+    guard (JSONRawRoundTrip.check p)
+    return kind
+  | "jsonStringify" | "jsonStringEscapes" | "jsonStringProxy" | "jsonStringProxyRealm" | "jsonCallback" | "jsonBigInt" | "jsonBigIntRealm" | "jsonStringMethods" | "jsonStringNumber" =>
     jsonStringifyCandidate body <|>
       jsonStringEscapesCandidate body <|>
-      jsonStringProxyCandidate body <|> jsonStringMethodsCandidate body <|> jsonStringNumberCandidate body
+      jsonStringProxyCandidate body <|>
+      jsonStringProxyRealmCandidate body <|>
+      jsonCallbackCandidate body <|>
+      jsonBigIntCandidate body <|>
+      jsonBigIntRealmCandidate body <|> jsonStringMethodsCandidate body <|> jsonStringNumberCandidate body
   | "mathExact" =>
     let .ok ts := MathExact.lexAll body | none
     let p ← MathExact.parse ts

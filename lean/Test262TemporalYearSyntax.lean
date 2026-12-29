@@ -1,4 +1,4 @@
-import ObjectTemporalYearProjection
+import ObjectTemporalCivilMetricSeries
 import Test262TemporalLex
 
 /-!
@@ -19,7 +19,7 @@ inductive Expression where
   deriving Lean.ToExpr
 
 structure Program where
-  calendar : Calendar
+  calendar : Series
   start : Nat
   stop : Nat
   kind : CalendarYear.Kind
@@ -69,17 +69,24 @@ def endArray : Tokens → Option Tokens
   | t@((⟨.js (.word "for"),true⟩)::_) => some t
   | _ => none
 
-def setup (ts : Tokens) : Option (Calendar × Option (List Nat) × Tokens) := do
+def source (ts : Tokens) : Option (Series × Option (List Nat) × Tokens) := do
   let (id,t) ← name (← take [.word "const",.word "calendar",.eq] ts)
-  let c ← ofName id
-  let (overflow,t) ← name (← take [.semi,.word "const",.word "options",.eq,.lc,
-    .word "overflow",.colon] t)
-  guard (overflow = "reject")
-  let t ← take [.rc,.semi] t
+  let t ← take [.semi] t
+  let (compact,t) ← (do
+    if let some a := take [.word "const",.word "options",.eq,.lc,.word "overflow",.colon] t then
+      let (policy,u) ← name a
+      guard (policy = "reject")
+      return (false,← take [.rc,.semi] u)
+    return (true,t))
+  let c ← Series.identify id compact
   if let some t := take [.word "const",.word "leapYears",.eq,.lb] t then
     let (xs,t) ← entries 128 t
     return (c,some xs,← endArray t)
   return (c,none,t)
+
+def setup (ts : Tokens) : Option (Calendar × Option (List Nat) × Tokens) := do
+  let (.fixed c,xs,t) ← source ts | none
+  return (c,xs,t)
 
 def loop (ts : Tokens) : Option (Nat × Nat × Tokens) := do
   let (start,t) ← unsigned (← take [.word "for",.lp,.word "var",.word "year",.eq] ts)

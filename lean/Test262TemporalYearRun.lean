@@ -27,7 +27,7 @@ theorem same (a : Answer) : Same (value a) (value a) := by
 
 def Program.test (p : Program) (y : Nat) :=
   p.calendar.valid p.kind y &&
-    decide (CalendarYear.read p.calendar y p.property = p.expected.eval y)
+    decide (Series.read p.calendar y p.property = p.expected.eval y)
 
 def Invariant (r : Realm) (p : Program) (ref : Option ObjectId) (w : World S) :=
   Live r p w ∧ Ready r w p.expected.table ref
@@ -61,7 +61,7 @@ def check (p : Program) :=
 theorem all_years : check p = true ↔
     valid p = true ∧ ∀ y, p.start ≤ y → y < p.stop →
       p.calendar.valid p.kind y = true ∧
-      CalendarYear.read p.calendar y p.property = p.expected.eval y := by
+      Series.read p.calendar y p.property = p.expected.eval y := by
   rw [check,Bool.and_eq_true,CountedLoop.checks_iff]
   have finish (ok : valid p = true) : p.start + (p.stop - p.start) = p.stop := by
     rw [valid,Bool.and_eq_true,Bool.and_eq_true,decide_eq_true_eq] at ok

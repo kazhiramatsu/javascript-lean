@@ -55,7 +55,9 @@ export function pinned(cases,profiles,helpers = scripts) {
     }
     const finish = install(ctx);
     const text = (mode === "strict" ? '"use strict";\n' : "") + source;
-    const result = new Script(text,{filename:row.path}).runInContext(ctx,{timeout:1000});
+    const timeout = profiles.get(spec.profile).scriptTimeoutMs ?? 1000;
+    assert.ok(Number.isSafeInteger(timeout) && timeout > 0 && timeout <= 5000,row.path);
+    const result = new Script(text,{filename:row.path}).runInContext(ctx,{timeout});
     finish(result);
   }
   return { permitsEval, verifyEval, requireSource, trace };

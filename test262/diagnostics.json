@@ -1958,5 +1958,60 @@
     "path": "test/built-ins/TypedArray/prototype/join/result-from-tostring-on-each-value.js",
     "profile": "typedJoinFormat",
     "sha256": "fb06226c06665d0b4621c15055160de80a3a632c6dd37ce725e7d903932005b3"
+  },
+  {
+    "path": "test/built-ins/TypedArray/prototype/toLocaleString/resizable-buffer.js",
+    "profile": "typedLocaleResize",
+    "sha256": "75dfe663e4db48a8a014d98960e2b890a3b47fa62fd71dd2644102a88a7ea5f1"
+  },
+  {
+    "path": "test/built-ins/TypedArray/prototype/toLocaleString/user-provided-tolocalestring-grow.js",
+    "profile": "typedLocaleResize",
+    "sha256": "206f6718f5ae54e331acaa5c364326915c2ef2741b041805e22a7e8abe23724f"
+  },
+  {
+    "path": "test/built-ins/TypedArray/prototype/toLocaleString/user-provided-tolocalestring-shrink.js",
+    "profile": "typedLocaleResize",
+    "sha256": "428e04f4f8c79887c0a4ef57df02326c13f1b7e1f97eb083d5fa34bcfbc7c2a6"
+  },
+  {
+    "path": "test/built-ins/TypedArray/prototype/with/index-bigger-or-eq-than-length.js",
+    "profile": "typedPowerLimit",
+    "sha256": "60e6236813dfb89e23b987db9542adf4ac2c95dcc16d41b21bf7916af4b825f2"
+  },
+  {
+    "path": "test/built-ins/TypedArray/prototype/with/index-smaller-than-minus-length.js",
+    "profile": "typedPowerLimit",
+    "sha256": "113b2ce2c860506e2c11cebf4bfdf04b5605b43500994f2388e266cc9ab0b3fb"
+  },
+  {
+    "path": "test/built-ins/TypedArrayConstructors/ctors-bigint/object-arg/length-excessive-throws.js",
+    "profile": "typedPowerLimit",
+    "sha256": "0b3c0d042a729843d6272b22e263499f00fdbbb9d1994f9f771b5eefffe91001"
+  },
+  {
+    "path": "test/built-ins/TypedArrayConstructors/ctors/object-arg/length-excessive-throws.js",
+    "profile": "typedPowerLimit",
+    "sha256": "d939b91fa8674e048f2ce1c62ec7774e33e87f4cdac3fc3eb14b16e58d257cbb"
+  },
+  {
+    "path": "test/built-ins/TypedArray/prototype/sort/BigInt/comparefn-call-throws.js",
+    "profile": "typedSortCalls",
+    "sha256": "74825141a5c1f38204d412b7b1318cb639be8c17ca46d560a7c5c3c767a8c686"
+  },
+  {
+    "path": "test/built-ins/TypedArray/prototype/sort/BigInt/comparefn-calls.js",
+    "profile": "typedSortCalls",
+    "sha256": "a0eed5425635898bcc87db45acf8d24999bef4dd9bb6f669f3c904090272d0ac"
+  },
+  {
+    "path": "test/built-ins/TypedArray/prototype/sort/comparefn-call-throws.js",
+    "profile": "typedSortCalls",
+    "sha256": "9173cc1428ac403c83c3bd1108ae3896ba7a4c23e9e223c7727285dd1292aedb"
+  },
+  {
+    "path": "test/built-ins/TypedArray/prototype/sort/comparefn-calls.js",
+    "profile": "typedSortCalls",
+    "sha256": "1e0143bde64a659b70ce6acc1513c8aea491653ba87a1ba6303a1e738c242c50"
   }
 ]

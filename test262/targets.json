@@ -48742,5 +48742,290 @@
     "test/built-ins/JSON/stringify/value-array-proxy.js",
     "test/built-ins/JSON/stringify/value-object-proxy-revoked.js",
     "test/built-ins/JSON/stringify/value-object-proxy.js"
+  ],
+  "jsonStringProxyRealm": [
+    "test/built-ins/JSON/stringify/replacer-array-proxy-revoked-realm.js"
+  ],
+  "typedImmutableBufferBrand": [
+    "test/built-ins/ArrayBuffer/prototype/immutable/this-has-no-arraybufferdata-internal.js",
+    "test/built-ins/ArrayBuffer/prototype/immutable/this-is-not-object.js",
+    "test/built-ins/ArrayBuffer/prototype/immutable/this-is-sharedarraybuffer.js"
+  ],
+  "typedImmutableBufferMethod": [
+    "test/built-ins/ArrayBuffer/prototype/sliceToImmutable/this-has-no-arraybufferdata-internal.js",
+    "test/built-ins/ArrayBuffer/prototype/sliceToImmutable/this-is-not-object.js",
+    "test/built-ins/ArrayBuffer/prototype/sliceToImmutable/this-is-sharedarraybuffer.js",
+    "test/built-ins/ArrayBuffer/prototype/transferToImmutable/this-has-no-arraybufferdata-internal.js",
+    "test/built-ins/ArrayBuffer/prototype/transferToImmutable/this-is-not-object.js",
+    "test/built-ins/ArrayBuffer/prototype/transferToImmutable/this-is-sharedarraybuffer.js"
+  ],
+  "temporalPairDate": [
+    "test/intl402/Temporal/PlainDate/prototype/since/era-boundary-ethiopic.js",
+    "test/intl402/Temporal/PlainDate/prototype/since/era-boundary-gregory.js",
+    "test/intl402/Temporal/PlainDate/prototype/since/era-boundary-islamic-civil.js",
+    "test/intl402/Temporal/PlainDate/prototype/since/era-boundary-islamic-tbla.js",
+    "test/intl402/Temporal/PlainDate/prototype/since/era-boundary-islamic-umalqura.js",
+    "test/intl402/Temporal/PlainDate/prototype/since/era-boundary-japanese.js",
+    "test/intl402/Temporal/PlainDate/prototype/since/era-boundary-roc.js",
+    "test/intl402/Temporal/PlainDate/prototype/since/leap-months-chinese.js",
+    "test/intl402/Temporal/PlainDate/prototype/since/leap-months-dangi.js",
+    "test/intl402/Temporal/PlainDate/prototype/since/leap-months-hebrew.js",
+    "test/intl402/Temporal/PlainDate/prototype/until/era-boundary-ethiopic.js",
+    "test/intl402/Temporal/PlainDate/prototype/until/era-boundary-gregory.js",
+    "test/intl402/Temporal/PlainDate/prototype/until/era-boundary-islamic-civil.js",
+    "test/intl402/Temporal/PlainDate/prototype/until/era-boundary-islamic-tbla.js",
+    "test/intl402/Temporal/PlainDate/prototype/until/era-boundary-islamic-umalqura.js",
+    "test/intl402/Temporal/PlainDate/prototype/until/era-boundary-japanese.js",
+    "test/intl402/Temporal/PlainDate/prototype/until/era-boundary-roc.js",
+    "test/intl402/Temporal/PlainDate/prototype/until/leap-months-chinese.js",
+    "test/intl402/Temporal/PlainDate/prototype/until/leap-months-dangi.js",
+    "test/intl402/Temporal/PlainDate/prototype/until/leap-months-hebrew.js"
+  ],
+  "temporalPairTime": [
+    "test/intl402/Temporal/PlainDateTime/prototype/since/era-boundary-ethiopic.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/since/era-boundary-gregory.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/since/era-boundary-islamic-civil.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/since/era-boundary-islamic-tbla.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/since/era-boundary-islamic-umalqura.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/since/era-boundary-japanese.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/since/era-boundary-roc.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/since/leap-months-chinese.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/since/leap-months-dangi.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/since/leap-months-hebrew.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/until/era-boundary-ethiopic.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/until/era-boundary-gregory.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/until/era-boundary-islamic-civil.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/until/era-boundary-islamic-tbla.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/until/era-boundary-islamic-umalqura.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/until/era-boundary-japanese.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/until/era-boundary-roc.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/until/leap-months-chinese.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/until/leap-months-dangi.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/until/leap-months-hebrew.js"
+  ],
+  "temporalPairMonth": [
+    "test/intl402/Temporal/PlainYearMonth/prototype/since/era-boundary-ethiopic.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/since/era-boundary-gregory.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/since/era-boundary-islamic-civil.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/since/era-boundary-islamic-tbla.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/since/era-boundary-islamic-umalqura.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/since/era-boundary-japanese.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/since/era-boundary-roc.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/since/leap-months-chinese.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/since/leap-months-dangi.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/since/leap-months-hebrew.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/until/era-boundary-ethiopic.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/until/era-boundary-gregory.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/until/era-boundary-islamic-civil.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/until/era-boundary-islamic-tbla.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/until/era-boundary-islamic-umalqura.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/until/era-boundary-japanese.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/until/era-boundary-roc.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/until/leap-months-chinese.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/until/leap-months-dangi.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/until/leap-months-hebrew.js"
+  ],
+  "temporalPairZoned": [
+    "test/intl402/Temporal/ZonedDateTime/prototype/since/era-boundary-ethiopic.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/since/era-boundary-gregory.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/since/era-boundary-islamic-civil.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/since/era-boundary-islamic-tbla.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/since/era-boundary-islamic-umalqura.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/since/era-boundary-japanese.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/since/era-boundary-roc.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/since/leap-months-chinese.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/since/leap-months-dangi.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/since/leap-months-hebrew.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/until/era-boundary-ethiopic.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/until/era-boundary-gregory.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/until/era-boundary-islamic-civil.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/until/era-boundary-islamic-tbla.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/until/era-boundary-islamic-umalqura.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/until/era-boundary-japanese.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/until/era-boundary-roc.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/until/leap-months-chinese.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/until/leap-months-dangi.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/until/leap-months-hebrew.js"
+  ],
+  "typedImmutableBufferSurface": [
+    "test/built-ins/ArrayBuffer/prototype/immutable/prop-desc.js",
+    "test/built-ins/ArrayBuffer/prototype/sliceToImmutable/prop-desc.js",
+    "test/built-ins/ArrayBuffer/prototype/transferToImmutable/prop-desc.js"
+  ],
+  "typedImmutableBufferConstructor": [
+    "test/built-ins/ArrayBuffer/prototype/sliceToImmutable/not-a-constructor.js",
+    "test/built-ins/ArrayBuffer/prototype/transferToImmutable/not-a-constructor.js"
+  ],
+  "jsonCallback": [
+    "test/built-ins/JSON/stringify/replacer-function-array-circular.js",
+    "test/built-ins/JSON/stringify/replacer-function-object-circular.js",
+    "test/built-ins/JSON/stringify/replacer-function-object-deleted-property.js",
+    "test/built-ins/JSON/stringify/value-array-circular.js",
+    "test/built-ins/JSON/stringify/value-object-abrupt.js",
+    "test/built-ins/JSON/stringify/value-object-circular.js",
+    "test/built-ins/JSON/stringify/value-tojson-array-circular.js",
+    "test/built-ins/JSON/stringify/value-tojson-object-circular.js"
+  ],
+  "typedImmutableBufferProtect": [
+    "test/built-ins/ArrayBuffer/prototype/resize/this-is-immutable-arraybuffer-object.js",
+    "test/built-ins/ArrayBuffer/prototype/transfer/this-is-immutable-arraybuffer.js",
+    "test/built-ins/ArrayBuffer/prototype/transferToFixedLength/this-is-immutable-arraybuffer.js"
+  ],
+  "typedImmutableBufferDetach": [
+    "test/built-ins/ArrayBuffer/prototype/immutable/return-immutable.js"
+  ],
+  "typedImmutableBufferReentry": [
+    "test/built-ins/ArrayBuffer/prototype/transferToImmutable/this-is-not-detachable.js"
+  ],
+  "temporalFrom": [
+    "test/intl402/Temporal/PlainDate/from/era-boundary-ethiopic.js",
+    "test/intl402/Temporal/PlainDate/from/era-boundary-gregory.js",
+    "test/intl402/Temporal/PlainDate/from/era-boundary-islamic-civil.js",
+    "test/intl402/Temporal/PlainDate/from/era-boundary-islamic-tbla.js",
+    "test/intl402/Temporal/PlainDate/from/era-boundary-islamic-umalqura.js",
+    "test/intl402/Temporal/PlainDate/from/era-boundary-japanese.js",
+    "test/intl402/Temporal/PlainDate/from/era-boundary-roc.js",
+    "test/intl402/Temporal/PlainDate/from/leap-months-hebrew.js",
+    "test/intl402/Temporal/PlainDateTime/from/era-boundary-ethiopic.js",
+    "test/intl402/Temporal/PlainDateTime/from/era-boundary-gregory.js",
+    "test/intl402/Temporal/PlainDateTime/from/era-boundary-islamic-civil.js",
+    "test/intl402/Temporal/PlainDateTime/from/era-boundary-islamic-tbla.js",
+    "test/intl402/Temporal/PlainDateTime/from/era-boundary-islamic-umalqura.js",
+    "test/intl402/Temporal/PlainDateTime/from/era-boundary-japanese.js",
+    "test/intl402/Temporal/PlainDateTime/from/era-boundary-roc.js",
+    "test/intl402/Temporal/PlainDateTime/from/leap-months-hebrew.js",
+    "test/intl402/Temporal/PlainYearMonth/from/era-boundary-ethiopic.js",
+    "test/intl402/Temporal/PlainYearMonth/from/era-boundary-gregory.js",
+    "test/intl402/Temporal/PlainYearMonth/from/era-boundary-islamic-civil.js",
+    "test/intl402/Temporal/PlainYearMonth/from/era-boundary-islamic-tbla.js",
+    "test/intl402/Temporal/PlainYearMonth/from/era-boundary-islamic-umalqura.js",
+    "test/intl402/Temporal/PlainYearMonth/from/era-boundary-japanese.js",
+    "test/intl402/Temporal/PlainYearMonth/from/era-boundary-roc.js",
+    "test/intl402/Temporal/PlainYearMonth/from/leap-months-hebrew.js",
+    "test/intl402/Temporal/ZonedDateTime/from/era-boundary-ethiopic.js",
+    "test/intl402/Temporal/ZonedDateTime/from/era-boundary-gregory.js",
+    "test/intl402/Temporal/ZonedDateTime/from/era-boundary-islamic-civil.js",
+    "test/intl402/Temporal/ZonedDateTime/from/era-boundary-islamic-tbla.js",
+    "test/intl402/Temporal/ZonedDateTime/from/era-boundary-islamic-umalqura.js",
+    "test/intl402/Temporal/ZonedDateTime/from/era-boundary-japanese.js",
+    "test/intl402/Temporal/ZonedDateTime/from/era-boundary-roc.js",
+    "test/intl402/Temporal/ZonedDateTime/from/leap-months-hebrew.js"
+  ],
+  "jsonBigInt": [
+    "test/built-ins/JSON/stringify/value-bigint-order.js",
+    "test/built-ins/JSON/stringify/value-bigint-tojson-receiver.js",
+    "test/built-ins/JSON/stringify/value-bigint-tojson.js"
+  ],
+  "jsonBigIntRealm": [
+    "test/built-ins/JSON/stringify/value-bigint-cross-realm.js"
+  ],
+  "methodConstructors": [
+    "test/built-ins/JSON/isRawJSON/not-a-constructor.js",
+    "test/built-ins/JSON/rawJSON/not-a-constructor.js"
+  ],
+  "typedImmutableBufferCopy": [
+    "test/built-ins/ArrayBuffer/prototype/transferToImmutable/to-larger.js",
+    "test/built-ins/ArrayBuffer/prototype/transferToImmutable/to-same-or-smaller.js"
+  ],
+  "temporalCycle": [
+    "test/intl402/Temporal/PlainDate/prototype/daysInYear/basic-islamic-umalqura.js",
+    "test/intl402/Temporal/PlainDate/prototype/inLeapYear/basic-chinese.js",
+    "test/intl402/Temporal/PlainDate/prototype/inLeapYear/basic-dangi.js",
+    "test/intl402/Temporal/PlainDate/prototype/inLeapYear/basic-hebrew.js",
+    "test/intl402/Temporal/PlainDate/prototype/inLeapYear/basic-islamic-umalqura.js",
+    "test/intl402/Temporal/PlainDate/prototype/inLeapYear/chinese-calendar-dates.js",
+    "test/intl402/Temporal/PlainDate/prototype/inLeapYear/dangi-calendar-dates.js",
+    "test/intl402/Temporal/PlainDate/prototype/monthsInYear/basic-chinese.js",
+    "test/intl402/Temporal/PlainDate/prototype/monthsInYear/basic-dangi.js",
+    "test/intl402/Temporal/PlainDate/prototype/monthsInYear/basic-hebrew.js",
+    "test/intl402/Temporal/PlainDate/prototype/monthsInYear/basic-islamic-umalqura.js",
+    "test/intl402/Temporal/PlainDate/prototype/monthsInYear/chinese-calendar-leap-days.js",
+    "test/intl402/Temporal/PlainDate/prototype/monthsInYear/dangi-calendar-leap-days.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/daysInYear/basic-islamic-umalqura.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/inLeapYear/basic-chinese.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/inLeapYear/basic-dangi.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/inLeapYear/basic-hebrew.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/inLeapYear/basic-islamic-umalqura.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/inLeapYear/chinese-calendar-dates.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/inLeapYear/dangi-calendar-dates.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/monthsInYear/basic-chinese.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/monthsInYear/basic-dangi.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/monthsInYear/basic-hebrew.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/monthsInYear/basic-islamic-umalqura.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/monthsInYear/chinese-calendar-leap-days.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/monthsInYear/dangi-calendar-leap-days.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/daysInYear/basic-islamic-umalqura.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/inLeapYear/basic-chinese.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/inLeapYear/basic-dangi.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/inLeapYear/basic-hebrew.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/inLeapYear/basic-islamic-umalqura.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/inLeapYear/chinese-calendar-dates.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/inLeapYear/dangi-calendar-dates.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/monthsInYear/basic-chinese.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/monthsInYear/basic-dangi.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/monthsInYear/basic-hebrew.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/monthsInYear/basic-islamic-umalqura.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/monthsInYear/chinese-calendar-leap-days.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/monthsInYear/dangi-calendar-leap-days.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/daysInYear/basic-islamic-umalqura.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/inLeapYear/basic-chinese.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/inLeapYear/basic-dangi.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/inLeapYear/basic-hebrew.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/inLeapYear/basic-islamic-umalqura.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/inLeapYear/chinese-calendar-dates.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/inLeapYear/dangi-calendar-dates.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/monthsInYear/basic-chinese.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/monthsInYear/basic-dangi.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/monthsInYear/basic-hebrew.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/monthsInYear/basic-islamic-umalqura.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/monthsInYear/chinese-calendar-leap-days.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/monthsInYear/dangi-calendar-leap-days.js"
+  ],
+  "typedSortResize": [
+    "test/built-ins/TypedArray/prototype/sort/comparefn-resizable-buffer.js",
+    "test/built-ins/TypedArray/prototype/sort/resizable-buffer-default-comparator.js"
+  ],
+  "typedImmutableBufferSlice": [
+    "test/built-ins/ArrayBuffer/prototype/slice/species-returns-immutable-arraybuffer.js",
+    "test/built-ins/ArrayBuffer/prototype/sliceToImmutable/this-grows.js"
+  ],
+  "typedImmutableBufferSliceDetach": [
+    "test/built-ins/ArrayBuffer/prototype/sliceToImmutable/modify-source-after-return.js",
+    "test/built-ins/ArrayBuffer/prototype/sliceToImmutable/this-becomes-detached.js",
+    "test/built-ins/ArrayBuffer/prototype/sliceToImmutable/this-is-not-detached.js",
+    "test/built-ins/ArrayBuffer/prototype/sliceToImmutable/this-shrinks.js"
+  ],
+  "jsonRaw": [
+    "test/built-ins/JSON/rawJSON/illegal-empty-and-start-end-chars.js",
+    "test/built-ins/JSON/rawJSON/invalid-JSON-text.js"
+  ],
+  "jsonRawBrand": [
+    "test/built-ins/JSON/isRawJSON/basic.js"
+  ],
+  "jsonRawShape": [
+    "test/built-ins/JSON/rawJSON/returns-expected-object.js"
+  ],
+  "temporalSpan": [
+    "test/intl402/Temporal/PlainDate/prototype/daysInMonth/basic-chinese.js",
+    "test/intl402/Temporal/PlainDate/prototype/daysInMonth/basic-dangi.js",
+    "test/intl402/Temporal/PlainDate/prototype/daysInMonth/basic-islamic-umalqura.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/daysInMonth/basic-chinese.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/daysInMonth/basic-dangi.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/daysInMonth/basic-islamic-umalqura.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/daysInMonth/basic-chinese.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/daysInMonth/basic-dangi.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/daysInMonth/basic-islamic-umalqura.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/daysInMonth/basic-chinese.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/daysInMonth/basic-dangi.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/daysInMonth/basic-islamic-umalqura.js"
+  ],
+  "typedSortStable": [
+    "test/built-ins/TypedArray/prototype/sort/stability.js"
+  ],
+  "jsonRawWrite": [
+    "test/built-ins/JSON/rawJSON/basic.js"
+  ],
+  "jsonRawRoundTrip": [
+    "test/built-ins/JSON/rawJSON/bigint-raw-json-can-be-stringified.js"
   ]
 }
