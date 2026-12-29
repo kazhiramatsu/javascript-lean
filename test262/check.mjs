@@ -5129,8 +5129,11 @@ const modules = [
   "Test262AggregateTargetProxy", "Test262AggregateTargetStart", "Test262AggregateTargetBuild",
   "Test262AggregateTargetDirect", "Test262AggregateTargetRun", "Test262AggregateTargetRead",
   "Test262AggregateTarget",
+  "Test262UsingRunSelect", "Test262UsingRunCall", "Test262UsingRun", "Test262UsingOrderStart",
+  "Test262UsingOrderRead", "Test262UsingOrder",
 ];
 const checks = [
+  "Test262UsingOrderTests",
   "Test262AggregateTargetTests",
   "Test262UsingInvalidTests",
   "Test262StringPatternSearchAudit", "Test262StringPatternSearchBoundary",
@@ -7626,6 +7629,8 @@ const profiles = {
   usingCheckpoint: { phase: "positive", template: "UsingCheckpoint", includes: ["asyncHelpers.js"] },
   usingInvalid: { phase: "positive", template: "UsingInvalid" },
   usingInvalidAsync: { phase: "positive", template: "UsingInvalidAsync", includes: ["asyncHelpers.js"] },
+  usingOrder: { phase: "positive", template: "UsingOrder" },
+  usingOrderAsync: { phase: "positive", template: "UsingOrderAsync", includes: ["asyncHelpers.js"] },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },

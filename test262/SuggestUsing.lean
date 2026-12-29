@@ -1,6 +1,7 @@
 import Test262UsingScope
 import Test262UsingCheckpoint
 import Test262UsingInvalid
+import Test262UsingOrder
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -39,6 +40,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := UsingInvalid.lexAll body | none
     let xs ← UsingInvalid.parse ts
     guard (UsingInvalid.verify true xs)
+    return kind
+  | ["usingOrder"] => do
+    guard (headerOK header)
+    let .ok ts := UsingOrder.lexAll body | none
+    let xs ← UsingOrder.parse ts
+    guard (UsingOrder.verify false xs)
+    return kind
+  | ["usingOrderAsync"] => do
+    guard (headerOK header)
+    let .ok ts := UsingOrder.lexAll body | none
+    let xs ← UsingOrder.parse ts
+    guard (UsingOrder.verify true xs)
     return kind
   | _ => none
 

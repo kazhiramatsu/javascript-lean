@@ -2,8 +2,10 @@ import assert from "node:assert/strict";
 import { usingScopeSite, usingScopeMetadata, monitorUsingScope } from "./using-scope.mjs";
 import { usingCheckpointSite, usingCheckpointMetadata, monitorUsingCheckpoint } from "./using-checkpoint.mjs";
 import { usingInvalidSite, usingInvalidMetadata, monitorUsingInvalid } from "./using-invalid.mjs";
+import { usingOrderSite, usingOrderMetadata, monitorUsingOrder } from "./using-order.mjs";
 
 const handlers = [
+  [["usingOrder","usingOrderAsync"],usingOrderSite,usingOrderMetadata,monitorUsingOrder],
   [["usingInvalid","usingInvalidAsync"],usingInvalidSite,usingInvalidMetadata,monitorUsingInvalid],
   [["usingScope","usingScopeAsync"],usingScopeSite,usingScopeMetadata,monitorUsingScope],
   [["usingCheckpoint"],usingCheckpointSite,usingCheckpointMetadata,monitorUsingCheckpoint],
