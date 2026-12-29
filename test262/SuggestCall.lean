@@ -27,6 +27,7 @@ import Test262StringLegacy
 import Test262StringLineEval
 import Test262StringPair
 import Test262EqualityHook
+import Test262EqualityIdentity
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -341,6 +342,14 @@ private def equalityHookCandidate (body : String) : Bool :=
     | some p => EqualityHook.check p
     | none => false
 
+private def equalityIdentityCandidate (body : String) : Bool :=
+  match EqualityIdentity.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match EqualityIdentity.parse ts with
+    | some p => EqualityIdentity.check p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["callMember"] => do
@@ -498,6 +507,10 @@ private def choose (kind header body : String) : Option String :=
   | ["equalityHook"] => do
     guard (headerOK header)
     guard (equalityHookCandidate body)
+    return kind
+  | ["equalityIdentity"] => do
+    guard (headerOK header)
+    guard (equalityIdentityCandidate body)
     return kind
   | _ => none
 
