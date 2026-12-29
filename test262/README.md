@@ -219,6 +219,7 @@ The [callback proof](../lean/Test262TypedCallback.lean) quantifies over the muta
 - [Successful Date JSON calls](../lean/Test262DateJSONTrackRun.lean) preserve object identity through primitive conversion and check the arguments received by the hook. The expected receiver and result are compared with the recorded objects, including a fresh function returned by a getter.
 - [Date JSON receivers](../lean/Test262DateJSONBoxRun.lean) use the boxed object for primitive receivers. Non-finite numeric primitives must return null before looking up an ISO method.
 - [ISO date strings](../lean/ObjectDateISO.lean) check clipped times at both ends of the supported range. The model reconstructs the time from the ISO fields, including extended years and milliseconds. Invalid times take the RangeError path.
+- [Date brand checks](../lean/Test262DateNoSlotRun.lean) require a Date internal slot before invoking the rest of a built-in. The rejection proof rules out later effects and identifies the thrown TypeError even when the receiver is a boxed string.
 - [Date constants](../lean/Test262DateConstants.lean) check the ten dateConstants.js declarations against the year boundaries and the TimeClip limits. The harness text is bound to the source proof, with shadowed names rejected.
 - [Date construction](../lean/Test262DateAppearance.lean) follows argument evaluation and allocation in the UTC host, then checks the object tag, prototype, constructor and type observations for each row.
 - [Nonenumerable indices](../lean/Test262ArrayHiddenIndex.lean) follow array getter definitions through the length update and subsequent enumeration, with an enumerable control.
@@ -1318,6 +1319,8 @@ The [joint iteration proof](../lean/Test262IteratorZip.lean) distinguishes short
 The [`Iterator.prototype.join` proof](../lean/Test262IteratorJoin.lean) counts requests and preserves abrupt completions. A failed separator or element conversion closes the iterator. A failure while obtaining or stepping the iterator propagates directly.
 
 [Iterator result access](../lean/Test262IteratorZipResultRun.lean) models the order of done and value reads under all three zip modes. A completed input must not have its value getter read.
+
+[Proxy inputs](../lean/Test262IteratorZipProxyDispatch.lean) use the shared proxy algorithms for key enumeration and descriptors. The adapter's read operation agrees with the proxy Get operation, including the receiver forwarded to the trap.
 
 [Collecting zipped rows](../lean/ObjectIteratorZipConsumer.lean) threads the heap through each resumed iterator and the consuming `Array.from`. The [observations](../lean/Test262IteratorZipRowsObserve.lean) distinguish key order, data descriptors and getter effects when a source deletes or changes properties.
 

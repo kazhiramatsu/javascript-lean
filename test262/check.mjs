@@ -4975,8 +4975,15 @@ const modules = [
   "Test262IteratorZipResultRun", "Test262IteratorZipResultRead", "Test262IteratorZipResult",
   "ObjectDateISO", "Test262DateISORealm", "Test262DateISOInputs", "Test262DateISORun",
   "Test262DateISORead", "Test262DateISO",
+  "Test262DateNoSlotRealm", "Test262DateNoSlotRun", "Test262DateNoSlotRead", "Test262DateNoSlot",
+  "Test262IteratorZipProxySyntax", "Test262IteratorZipProxyDispatch", "Test262IteratorZipProxyCalls",
+  "Test262IteratorZipProxyRun", "Test262IteratorZipProxyLaws", "Test262IteratorZipProxyRead",
+  "Test262IteratorZipProxyScript", "Test262IteratorZipProxy",
 ];
 const checks = [
+  "Test262IteratorZipProxyTests",
+  "Test262DateNoSlotAudit", "Test262DateNoSlotBoundary", "Test262DateNoSlotOrdinary",
+  "Test262DateNoSlotWrong",
   "Test262DateISOAudit", "Test262DateISOBoundary", "Test262DateISOOrdinary", "Test262DateISOWrong",
   "Test262IteratorZipResultTests",
   "Test262AsiCallTests",
@@ -7382,6 +7389,7 @@ const profiles = {
   iteratorZipRowsProperties: { phase: "positive", template: "IteratorZipRowsProperties" },
   mathSumClose: { phase: "positive", template: "MathSumClose" },
   iteratorZipResult: { phase: "positive", template: "IteratorZipResult" },
+  iteratorZipProxy: { phase: "positive", template: "IteratorZipProxy" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -8728,6 +8736,7 @@ const profiles = {
   dateJSONTrack: { phase: "positive", template: "DateJSONTrack" },
   dateJSONBox: { phase: "positive", template: "DateJSONBox" },
   dateISO: { phase: "positive", template: "DateISO" },
+  dateNoSlot: { phase: "positive", template: "DateNoSlot" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -9624,6 +9633,12 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/Date/prototype/no-date-value.js","dateNoSlot"],
+  ["test/built-ins/Date/prototype/setFullYear/15.9.5.40_1.js","dateNoSlot"],
+  ["test/built-ins/Date/prototype/toISOString/15.9.5.43-0-16.js","dateNoSlot"],
+  ["test/built-ins/Date/prototype/toISOString/15.9.5.43-0-6.js","dateNoSlot"],
+  ["test/built-ins/Date/prototype/toISOString/15.9.5.43-0-7.js","dateNoSlot"],
+  ["test/built-ins/Date/prototype/toString/non-date-receiver.js","dateNoSlot"],
   ["test/built-ins/Date/prototype/toISOString/15.9.5.43-0-10.js","dateISO"],
   ["test/built-ins/Date/prototype/toISOString/15.9.5.43-0-11.js","dateISO"],
   ["test/built-ins/Date/prototype/toISOString/15.9.5.43-0-12.js","dateISO"],
