@@ -43,6 +43,7 @@ import { asyncDisposeMetadata, disposeSite, disposeDifference, disposeFailure, o
 import { resumeMetadata, resumeSite } from "./keyed-resume.mjs";
 import { annexMethod, validateAnnexMethod } from "./annex-methods.mjs";
 import { durationRejectionSite } from "./temporal-duration-reject.mjs";
+import { durationInfinitySite } from "./temporal-duration-infinity.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
 import { fractionSite } from "./temporal-fractions.mjs";
 import { aliasSite } from "./temporal-alias.mjs";
@@ -4822,8 +4823,17 @@ const modules = [
   "Test262DateForwardRead", "Test262DateForward",
   "Test262YieldOperandRealm", "Test262YieldOperandFlow", "Test262YieldOperandObserve",
   "Test262YieldOperandRead", "Test262YieldOperand",
+  "Test262ScalarArgumentCall", "Test262ScalarArgumentFresh", "Test262ScalarArgumentScope",
+  "Test262ScalarArgumentStep", "Test262ScalarArgumentRun", "Test262ScalarArgumentRead",
+  "Test262ScalarArgument",
+  "Test262NumberCounter", "Test262TemporalDurationInfinityOrigin",
+  "Test262TemporalDurationInfinityArgument", "Test262TemporalDurationInfinityCall",
+  "Test262TemporalDurationInfinityLoops", "Test262TemporalDurationInfinityRun",
+  "Test262TemporalDurationInfinityRead", "Test262TemporalDurationInfinity",
 ];
 const checks = [
+  "Test262TemporalDurationInfinityTests",
+  "Test262ScalarArgumentTests",
   "Test262YieldOperandTests",
   "Test262DateForwardAudit", "Test262DateForwardBoundary", "Test262DateForwardOrdinary",
   "Test262DateForwardWrong",
@@ -7129,6 +7139,7 @@ const profiles = {
   yieldOperand: { phase: "positive", template: "YieldOperand" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
+  scalarArgument: { phase: "positive", template: "ScalarArgument" },
   scalarConstructor: { phase: "positive", template: "ScalarConstructor" },
   scalarConstructorProbe: { phase: "positive", template: "ScalarConstructorProbe", includes: ["propertyHelper.js"] },
   scalarConstructorStrict: { phase: "positive", template: "ScalarConstructorStrict", includes: ["propertyHelper.js"] },
@@ -7714,6 +7725,7 @@ const profiles = {
   temporalChain: { phase: "positive", template: "TemporalChain", includes: ["temporalHelpers.js"] },
   temporalFuture: { phase: "positive", template: "TemporalFuture", includes: ["temporalHelpers.js"] },
   temporalDurationReject: { phase: "positive", template: "TemporalDurationReject" },
+  temporalDurationInfinity: { phase: "positive", template: "TemporalDurationInfinity" },
   temporalFraction: { phase: "positive", template: "TemporalFraction" },
   temporalRejectLoop: { phase: "positive", template: "TemporalRejectLoop" },
   temporalAlias: { phase: "positive", template: "TemporalAlias" },
@@ -11731,6 +11743,7 @@ export function selectorFor(kind) {
   if (["atomicRevalidate"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicWaitGate","atomicPermit"].includes(kind)) return "test262/SuggestCall.lean";
   if (["typedDefineResize","typedDefineSeries","typedFreeze"].includes(kind)) return "test262/SuggestDefineView.lean";
+  if (kind === "scalarArgument") return "test262/SuggestScalar.lean";
   if (kind.startsWith("scalarConstructor")) return "test262/SuggestScalar.lean";
   if (kind === "yieldRelation") return "test262/SuggestYieldSteps.lean";
   if (kind === "yieldWith" || kind === "yieldOperand") return "test262/SuggestYieldSteps.lean";
@@ -11764,7 +11777,7 @@ export function selectorFor(kind) {
   if (kind === "keyedResume" || kind === "keyedResumeMetadata") return "test262/SuggestKeyedResume.lean";
   if (kind === "annexHtml") return "test262/SuggestAnnexMethods.lean";
   if (kind === "annexMethods" || kind === "annexConstructors") return "test262/SuggestAnnexMethods.lean";
-  if (kind === "temporalFraction" || kind === "temporalDurationReject" || kind === "temporalRejectLoop" || kind === "temporalFuture" || kind === "temporalAlias" || kind === "temporalFault" || kind === "temporalYearTable" || kind === "temporalSpan" || kind === "temporalCycle" || kind === "temporalOrdinal") return "test262/SuggestCivil.lean";
+  if (kind === "temporalDurationInfinity" || kind === "temporalFraction" || kind === "temporalDurationReject" || kind === "temporalRejectLoop" || kind === "temporalFuture" || kind === "temporalAlias" || kind === "temporalFault" || kind === "temporalYearTable" || kind === "temporalSpan" || kind === "temporalCycle" || kind === "temporalOrdinal") return "test262/SuggestCivil.lean";
   if (distanceProfiles.has(kind) || moveProfiles.has(kind) || kind === "temporalBoundary" || kind === "temporalChain" || kind === "temporalSeries" || kind === "temporalEnd" || kind === "temporalDay" || kind === "temporalMerge") return "test262/SuggestCivil.lean";
   if (["atomicViews"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicStoreViews"].includes(kind)) return "test262/SuggestCall.lean";
@@ -13840,6 +13853,11 @@ export function suggestionInputs(inventory) {
     if (durationRejectionSite(row.path)) {
       route(row,"temporalDurationReject");
       candidates.push(JSON.stringify([row.path,"temporalDurationReject",...split(inventory.read(row))]));
+      continue;
+    }
+    if (durationInfinitySite(row.path)) {
+      route(row,"temporalDurationInfinity");
+      candidates.push(JSON.stringify([row.path,"temporalDurationInfinity",...split(inventory.read(row))]));
       continue;
     }
     if (fractionalFieldSite(row.path)) {
