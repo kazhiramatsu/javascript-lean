@@ -88,6 +88,8 @@ import Test262DatePattern
 import Test262ProxyRemove
 import Test262DatePatternZone
 import Test262ProxyInspect
+import Test262DateYearZero
+import Test262ProxyNames
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -683,6 +685,24 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := ProxyInspect.lexAll body | none
     let xs ← ProxyInspect.parse ts
     guard (ProxyInspect.verify .compare xs)
+    return kind
+  | ["dateYearZero"] => do
+    guard (headerOK header)
+    let .ok ts := DateYearZero.lexAll body | none
+    let p ← DateYearZero.parse ts
+    guard (DateYearZero.check p)
+    return kind
+  | ["proxyNames"] => do
+    guard (headerOK header)
+    let .ok ts := ProxyNames.lexAll body | none
+    let xs ← ProxyNames.parse ts
+    guard (ProxyNames.verify false xs)
+    return kind
+  | ["proxyNamesArray"] => do
+    guard (headerOK header)
+    let .ok ts := ProxyNames.lexAll body | none
+    let xs ← ProxyNames.parse ts
+    guard (ProxyNames.verify true xs)
     return kind
   | _ => none
 

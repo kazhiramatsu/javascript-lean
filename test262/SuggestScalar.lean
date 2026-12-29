@@ -21,6 +21,7 @@ import Test262EvalBuiltin
 import Test262ErrorRender
 import Test262ErrorAbrupt
 import Test262ErrorPrototype
+import Test262ErrorIdentity
 import Test262MathSqrt
 import Lean.Data.Json
 
@@ -210,6 +211,30 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := ErrorPrototype.lex body | none
     let p ← ErrorPrototype.parse ts
     guard (ErrorPrototype.approved true p)
+    return kind
+  | ["errorIdentity"] => do
+    guard (headerOK header)
+    let .ok ts := ErrorIdentity.lex body | none
+    let p ← ErrorIdentity.parse ts
+    guard (ErrorIdentity.approved .base p)
+    return kind
+  | ["errorIdentityConstructor"] => do
+    guard (headerOK header)
+    let .ok ts := ErrorIdentity.lex body | none
+    let p ← ErrorIdentity.parse ts
+    guard (ErrorIdentity.approved .ctor p)
+    return kind
+  | ["errorIdentityCross"] => do
+    guard (headerOK header)
+    let .ok ts := ErrorIdentity.lex body | none
+    let p ← ErrorIdentity.parse ts
+    guard (ErrorIdentity.approved .cross p)
+    return kind
+  | ["errorIdentityDynamic"] => do
+    guard (headerOK header)
+    let .ok ts := ErrorIdentity.lex body | none
+    let p ← ErrorIdentity.parse ts
+    guard (ErrorIdentity.approved .dynamic p)
     return kind
   | ["mathSqrt"] => do
     guard (headerOK header)
