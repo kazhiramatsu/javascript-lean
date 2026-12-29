@@ -232,5 +232,50 @@
       0,
       1
     ]
+  },
+  "test/annexB/language/expressions/assignment/dstr/array-pattern-emulates-undefined.js": {
+    "profile": "htmlDDADefaults",
+    "sha256": "4d69d492f17be7e830131fd9d801b3fa36acde519cd30792a53cef0690a4b145",
+    "calls": [
+      0,
+      0,
+      0
+    ]
+  },
+  "test/annexB/language/expressions/assignment/dstr/object-pattern-emulates-undefined.js": {
+    "profile": "htmlDDADefaults",
+    "sha256": "62694ae214c6cdd63763bdf61875a6e93a219f074bdf70b2ffbc43ea032812d0",
+    "calls": [
+      0,
+      0,
+      0
+    ]
+  },
+  "test/annexB/language/statements/const/dstr/array-pattern-emulates-undefined.js": {
+    "profile": "htmlDDADefaults",
+    "sha256": "1ca4446535bb73a75d16ea3476ba0fcbe408e8327fa051d7d59cc35cab5671a3",
+    "calls": [
+      0,
+      0,
+      0
+    ]
+  },
+  "test/annexB/language/statements/const/dstr/object-pattern-emulates-undefined.js": {
+    "profile": "htmlDDADefaults",
+    "sha256": "0b76839e8ca5cff3b24e4c4439c5245a48bf261bcd1aff97b9e612492f5aeb68",
+    "calls": [
+      0,
+      0,
+      0
+    ]
+  },
+  "test/annexB/language/statements/function/default-parameters-emulates-undefined.js": {
+    "profile": "htmlDDADefaults",
+    "sha256": "7f5f0cdd1b7859508ca383951c395d61054bf9595afa8cee6e056f142f6602df",
+    "calls": [
+      0,
+      0,
+      0
+    ]
   }
 }

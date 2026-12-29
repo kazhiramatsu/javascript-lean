@@ -1464,6 +1464,11 @@ def typedArraysAndOperators:
   and .profiles.htmlDDAOperators.files >= 16 and .profiles.htmlDDAOperators.variants == 2 * .profiles.htmlDDAOperators.files
   and .profiles.htmlDDAProtocol.files >= 6 and .profiles.htmlDDAProtocol.variants == 2 * .profiles.htmlDDAProtocol.files
   and .profiles.asyncAtomicFast.files >= 8 and .profiles.asyncAtomicFast.variants == 2 * .profiles.asyncAtomicFast.files
+  and .profiles.typedFromDetach.files >= 3 and .profiles.typedFromDetach.variants == 2 * .profiles.typedFromDetach.files
+  and .profiles.typedFromShrink.files >= 3 and .profiles.typedFromShrink.variants == 2 * .profiles.typedFromShrink.files
+  and .profiles.htmlDDADefaults.files >= 5 and .profiles.htmlDDADefaults.variants == 2 * .profiles.htmlDDADefaults.files
+  and .profiles.typedOfEdit.files >= 1 and .profiles.typedOfEdit.variants == 2 * .profiles.typedOfEdit.files
+  and .profiles.asyncAtomicExpiry.files >= 2 and .profiles.asyncAtomicExpiry.variants == 2 * .profiles.asyncAtomicExpiry.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files

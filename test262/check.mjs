@@ -42,6 +42,7 @@ import { observeTemporal, observeUpsert, observeConcat, observeConcatStep, tempo
 import { viewLengthProfile, viewLengthMetadata, viewLengthPlan } from "./typed-view-length.mjs";
 import { typedCtorBufferProfile, typedCtorBufferMetadata, typedCtorBufferPlan } from "./typed-ctor-buffer.mjs";
 import { typedCtorCopyProfile, typedCtorCopyMetadata, typedCtorCopyPlan } from "./typed-ctor-copy.mjs";
+import { typedStaticEditProfile, typedStaticEditMetadata, typedStaticEditPlan } from "./typed-static-edit.mjs";
 import { typedCtorNewProfile, typedCtorNewMetadata, typedCtorNewPlan } from "./typed-ctor-new.mjs";
 import { typedSearchProfile, typedSearchMetadata, typedSearchPlan } from "./typed-search.mjs";
 import { typedCtorIndexProfile, typedCtorIndexMetadata, typedCtorIndexPlan } from "./typed-ctor-index.mjs";
@@ -3935,8 +3936,24 @@ const modules = [
   "Test262AsyncAtomicFastDelay", "Test262AsyncAtomicFastBatch", "Test262AsyncAtomicFastWorker",
   "Test262AsyncAtomicFastParent", "Test262AsyncAtomicFastDrain", "Test262AsyncAtomicFastRun",
   "Test262AsyncAtomicFastRead", "Test262AsyncAtomicFastObservation", "Test262AsyncAtomicFast",
+  "Test262TypedStaticEditStore", "Test262TypedFromEditRead", "Test262TypedFromEditHeap",
+  "Test262TypedFromEditRun", "Test262TypedFromEditLaws", "Test262TypedFromEditResult",
+  "Test262TypedFromEdit",
+  "Test262HTMLDDADefaultsCore", "Test262HTMLDDADefaultsRun", "Test262HTMLDDADefaultsTerms",
+  "Test262HTMLDDADefaultsRead", "Test262HTMLDDADefaults",
+  "Test262TypedStaticEditConvert", "Test262TypedStaticEditInspect", "Test262TypedOfEditRead",
+  "Test262TypedOfEditRealm", "Test262TypedOfEdit",
+  "Test262AsyncAtomicExpiryConversion", "Test262AsyncAtomicExpiryTimer",
+  "Test262AsyncAtomicExpiryRound", "Test262AsyncAtomicExpiryChain", "Test262AsyncAtomicExpiryWorker",
+  "Test262AsyncAtomicExpiryRun", "Test262AsyncAtomicExpiryObservation",
+  "Test262AsyncAtomicExpiryRead", "Test262AsyncAtomicExpiry",
 ];
 const checks = [
+  "Test262AsyncAtomicExpiryTests",
+  "Test262TypedOfEditTests",
+  "Test262HTMLDDADefaultsAudit", "Test262HTMLDDADefaultsOrdinary", "Test262HTMLDDADefaultsWrong",
+  "Test262HTMLDDADefaultsBoundary",
+  "Test262TypedFromEditTests",
   "Test262AsyncAtomicFastTests",
   "Test262HTMLDDAProtocolAudit", "Test262HTMLDDAProtocolOrdinary", "Test262HTMLDDAProtocolWrong",
   "Test262HTMLDDAProtocolBoundary",
@@ -7421,6 +7438,11 @@ const profiles = {
   htmlDDAOperators: { phase: "positive", template: "HTMLDDAOperators" },
   htmlDDAProtocol: { phase: "positive", template: "HTMLDDAProtocol" },
   asyncAtomicFast: { phase: "positive", template: "AsyncAtomicFast", includes: ["atomicsHelper.js"] },
+  typedFromDetach: { phase: "positive", template: "TypedFromEdit", includes: ["detachArrayBuffer.js"] },
+  typedFromShrink: { phase: "positive", template: "TypedFromEdit", includes: [] },
+  htmlDDADefaults: { phase: "positive", template: "HTMLDDADefaults" },
+  typedOfEdit: { phase: "positive", template: "TypedOfEdit", includes: [] },
+  asyncAtomicExpiry: { phase: "positive", template: "AsyncAtomicExpiry", includes: ["atomicsHelper.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -7837,6 +7859,7 @@ export function route(row, profile) {
     return forOfUsingDraftMetadata(row,profile);
   if (profile === "typedCtorBuffer" || profile === "typedCtorDetach") return typedCtorBufferMetadata(row,profile);
   if (profile === "typedCtorCopy") return typedCtorCopyMetadata(row,profile);
+  if (["typedFromDetach","typedFromShrink","typedOfEdit"].includes(profile)) return typedStaticEditMetadata(row,profile);
   if (profile === "typedCtorNew") return typedCtorNewMetadata(row,profile);
   if (profile === "typedSearch" || profile === "typedSearchNaN" || profile === "typedSearchDetach") return typedSearchMetadata(row,profile);
   if (profile === "typedCtorIndex") return typedCtorIndexMetadata(row,profile);
@@ -8561,7 +8584,7 @@ export function observe({ row, source, profile }, harness) {
     route(row, profile);
     requireCallerFeature();
   }
-  const detachTyped = profile === "typedSliceDetach" || typedOwnDetachProfiles.has(profile) || detaches(profile) || profile === "typedCtorDetach" ||
+  const detachTyped = profile === "typedFromDetach" || profile === "typedSliceDetach" || typedOwnDetachProfiles.has(profile) || detaches(profile) || profile === "typedCtorDetach" ||
     ["typedFilterDetach","typedFilterDraftDetach"].includes(profile) ||
     ["typedSetLate"].includes(profile) ||
     ["typedRangeDetach"].includes(profile) ||
@@ -8624,6 +8647,7 @@ export function observe({ row, source, profile }, harness) {
     : profile === "typedCtorBuffer" || profile === "typedCtorDetach"
     ? typedCtorBufferPlan(row,source,harness,profile)
     : profile === "typedCtorCopy" ? typedCtorCopyPlan(row,source,harness,profile)
+    : ["typedFromDetach","typedFromShrink","typedOfEdit"].includes(profile) ? typedStaticEditPlan(row,source,harness,profile)
     : profile === "typedCtorNew" ? typedCtorNewPlan(row,source,harness,profile)
     : profile === "typedCtorProto" || profile === "typedCtorRealm"
     ? typedCtorPlan(row,source,harness,profile)
@@ -9486,6 +9510,7 @@ export function selectorFor(kind) {
   if (kind === "iteratorMethodPair") return "test262/SuggestIteratorMethodPair.lean";
   if (kind === "htmlDDAOperators") return "test262/SuggestHTMLDDAOperators.lean";
   if (kind === "htmlDDAProtocol") return "test262/SuggestHTMLDDAProtocol.lean";
+  if (kind === "htmlDDADefaults") return "test262/SuggestHTMLDDADefaults.lean";
   if (kind === "iteratorHTMLDDA") return "test262/SuggestIteratorHTMLDDA.lean";
   if (kind === "iteratorHTMLDDAFilter") return "test262/SuggestIteratorHTMLDDAFilter.lean";
   if (kind === "boundInvocation") return "test262/SuggestBoundInvocation.lean";
@@ -9526,6 +9551,7 @@ export function selectorFor(kind) {
   if (["typedViewLength"].includes(kind)) return "test262/SuggestResizable.lean";
   if (["typedCtorProto","typedCtorRealm"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedCtorCopy"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedFromDetach","typedFromShrink","typedOfEdit"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedCtorNew"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedCtorBuffer","typedCtorDetach"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedCtorIndex"].includes(kind)) return "test262/SuggestConstruction.lean";
@@ -9707,6 +9733,7 @@ export function selectorFor(kind) {
   if (["atomicImmediate"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicNotify","atomicNotifyNaN"].includes(kind)) return "test262/SuggestCall.lean";
   if (kind === "asyncAtomicFast") return "test262/SuggestCall.lean";
+  if (kind === "asyncAtomicExpiry") return "test262/SuggestCall.lean";
   if (atomicAgentProfile(kind)) return "test262/SuggestCall.lean";
   if (asyncAtomicAgentProfile(kind)) return "test262/SuggestCall.lean";
   if (["atomicViews"].includes(kind)) return "test262/SuggestCall.lean";
@@ -11097,6 +11124,10 @@ export function suggestionInputs(inventory) {
     }
     if (typedCtorCopyProfile(row.path)) {
       candidates.push(JSON.stringify([row.path,"typedCtorCopy",...split(inventory.read(row))]));
+      continue;
+    }
+    if (typedStaticEditProfile(row.path)) {
+      candidates.push(JSON.stringify([row.path,typedStaticEditProfile(row.path),...split(inventory.read(row))]));
       continue;
     }
     if (typedCtorNewProfile(row.path)) {

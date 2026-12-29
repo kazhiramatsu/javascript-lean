@@ -76,6 +76,8 @@ import Test262TypedInPlaceSurface
 import Test262TypedOtherSet
 import Test262TypedSliceDetach
 import Test262TypedWindowAlias
+import Test262TypedFromEdit
+import Test262TypedOfEdit
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -840,6 +842,22 @@ private def typedCtorCopyCandidate (body : String) : Bool :=
     | some p => TypedCtorCopy.verify p
     | none => false
 
+private def typedFromEditCandidate (body : String) : Bool :=
+  match TypedFromEdit.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedFromEdit.parse ts with
+    | some p => TypedFromEdit.verify p
+    | none => false
+
+private def typedOfEditCandidate (body : String) : Bool :=
+  match TypedOfEdit.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedOfEdit.parse ts with
+    | some p => TypedOfEdit.verify p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedCtorProto"] => do
@@ -1221,6 +1239,18 @@ private def choose (kind header body : String) : Option String :=
   | ["typedWindowAliasValues"] => do
     guard (headerOK header)
     guard (typedWindowAliasValuesCandidate body)
+    return kind
+  | ["typedFromDetach"] => do
+    guard (headerOK header)
+    guard (typedFromEditCandidate body)
+    return kind
+  | ["typedFromShrink"] => do
+    guard (headerOK header)
+    guard (typedFromEditCandidate body)
+    return kind
+  | ["typedOfEdit"] => do
+    guard (headerOK header)
+    guard (typedOfEditCandidate body)
     return kind
   | _ => none
 

@@ -46920,5 +46920,29 @@
     "test/built-ins/Atomics/waitAsync/negative-timeout-agent.js",
     "test/built-ins/Atomics/waitAsync/null-for-timeout-agent.js",
     "test/built-ins/Atomics/waitAsync/object-for-timeout-agent.js"
+  ],
+  "typedFromDetach": [
+    "test/built-ins/TypedArray/from/from-array-mapper-detaches-result.js",
+    "test/built-ins/TypedArray/from/from-typedarray-into-itself-mapper-detaches-result.js",
+    "test/built-ins/TypedArray/from/from-typedarray-mapper-detaches-result.js"
+  ],
+  "typedFromShrink": [
+    "test/built-ins/TypedArray/from/from-array-mapper-makes-result-out-of-bounds.js",
+    "test/built-ins/TypedArray/from/from-typedarray-into-itself-mapper-makes-result-out-of-bounds.js",
+    "test/built-ins/TypedArray/from/from-typedarray-mapper-makes-result-out-of-bounds.js"
+  ],
+  "htmlDDADefaults": [
+    "test/annexB/language/expressions/assignment/dstr/array-pattern-emulates-undefined.js",
+    "test/annexB/language/expressions/assignment/dstr/object-pattern-emulates-undefined.js",
+    "test/annexB/language/statements/const/dstr/array-pattern-emulates-undefined.js",
+    "test/annexB/language/statements/const/dstr/object-pattern-emulates-undefined.js",
+    "test/annexB/language/statements/function/default-parameters-emulates-undefined.js"
+  ],
+  "typedOfEdit": [
+    "test/built-ins/TypedArray/of/resized-with-out-of-bounds-and-in-bounds-indices.js"
+  ],
+  "asyncAtomicExpiry": [
+    "test/built-ins/Atomics/waitAsync/bigint/true-for-timeout-agent.js",
+    "test/built-ins/Atomics/waitAsync/true-for-timeout-agent.js"
   ]
 }

@@ -41,7 +41,7 @@ export function verifyFastWorker(path,log,plan,events,view) {
   assert.equal(steps[0].method,"add",path);
   assert.deepEqual([...steps[0].args].slice(1),[1,one],path);
   assert.deepEqual([steps[0].before,steps[0].result,steps[0].after],[zero,zero,one],path);
-  const seen=new Set();
+  const seen=new Set(), promises=new Set();
   let next=0;
   function called(object,key,value) {
     const event=hooks[next++];
@@ -70,11 +70,19 @@ export function verifyFastWorker(path,log,plan,events,view) {
     assert.equal(seen.has(result),false,path);
     seen.add(result);
     assert.deepEqual(Reflect.ownKeys(result),["async","value"],path);
-    for (const [key,value] of [["async",false],["value",reports[i]]]) {
+    if (plan.expiry) {
+      assert.equal(Object.getPrototypeOf(result.value),log.promise,path);
+      assert.equal(promises.has(result.value),false,path);
+      promises.add(result.value);
+      assert.equal(step.reactions.length,1,path);
+      assert.equal(step.reactions[0].value,reports[i],path);
+      assert.equal(step.reactions[0].index,i+2,path);
+    }
+    for (const [key,value] of [["async",plan.expiry],["value",plan.expiry ? result.value : reports[i]]]) {
       assert.deepEqual(Object.getOwnPropertyDescriptor(result,key),
         {value,writable:true,enumerable:true,configurable:true},path);
     }
-    const timeout=step.args[3],literal=kind==="flag" ? false : kind==="null" ? null : 0;
+    const timeout=step.args[3],literal=plan.expiry ? true : kind==="flag" ? false : kind==="null" ? null : 0;
     if (i>=3) assert.equal(timeout,steps[i-2].args[3],path);
     if (kind==="negative") {
       assert.equal(timeout,-5,path);
@@ -95,7 +103,7 @@ export function verifyFastWorker(path,log,plan,events,view) {
       }
     }
     assert.equal(events[i].at,i+2,path);
-    assert.equal(events[i].value,result.value,path);
+    assert.equal(events[i].value,plan.expiry ? step.reactions[0].value : result.value,path);
   }
   assert.equal(events.length,steps.length,path);
   assert.equal(events.at(-1).at,steps.length,path);
