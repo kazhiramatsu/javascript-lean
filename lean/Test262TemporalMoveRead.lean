@@ -57,9 +57,12 @@ def statement (c : Context) (ts : Tokens) : Option (Statement × Tokens) := do
     return (.calendar,t)
   if let some t := options ts then return (.options,t)
   if let some t := opening c ts then
-    let (v,t) ← call c t
+    if let some (v,u) := call c t then
+      let (e,u) ← expected c.p.kind u
+      return (.normal v e,u)
+    let (src,t) ← operand (date c.p.kind) t
     let (e,t) ← expected c.p.kind t
-    return (.normal v e,t)
+    return (.inspect src e,t)
   if let some t := take [.word "assert",.dot,.word "throws",.lp,.word "RangeError",
       .comma,.word "function",.lp,.rp,.lc] ts then
     let (v,t) ← call c t

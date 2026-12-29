@@ -35,6 +35,22 @@ def Program.known (p : Program) := p.target.admitted &&
 def method (id : ObjectId) := Descriptor.data (.object id) true false true
 
 -- Symbol.toPrimitive has id 1 and Symbol.iterator has id 2 in this realm.
+structure EntryTools (r : Realm) (w : World S) : Prop where
+  entries : ValueSlot w.heap r.objectCtor "entries" r.entries
+  iterator : HasSlot w.heap r.arrayProto (.symbol 2) (method r.values)
+  cursor : ∃ a b c, w.heap.node r.iterProto = some a ∧ w.heap.node r.iterParent = some b ∧
+    w.heap.node r.objectProto = some c ∧ a.prototype = some r.iterParent ∧
+    b.prototype = some r.objectProto ∧ c.prototype = none ∧
+    a.own (key "next") = some (method r.next) ∧ a.own (key "return") = none ∧
+    b.own (key "return") = none ∧ c.own (key "return") = none ∧ r.calls r.next = true
+  callable : r.calls r.entries = true ∧ r.calls r.values = true
+
+theorem EntryTools.keep {w t : World S} {r : Realm} (h : EntryTools r w) (e : w.extendsHeap t) :
+    EntryTools r t := by
+  obtain ⟨a,b,c,n,m,j,ok⟩ := h.cursor
+  exact ⟨keeps e h.entries,keeps e h.iterator,
+    ⟨a,b,c,(e.2 _ _ n).1,(e.2 _ _ m).1,(e.2 _ _ j).1,ok⟩,h.callable⟩
+
 structure Live (r : Realm) (p : Program) (w : World S) : Prop where
   clean : TemporalTypes.Clean r.base w
   freeYears : ∃ o, w.heap.node r.objectProto = some o ∧ o.prototype = none ∧
@@ -48,26 +64,17 @@ structure Live (r : Realm) (p : Program) (w : World S) : Prop where
     o.own Conversion.toStringKey = some (method r.printer) ∧
     o.own (.symbol 1) = none ∧ o.prototype = some r.objectProto ∧
     w.heap.node r.objectProto = some b ∧ b.own (.symbol 1) = none ∧ b.prototype = none
-  entries : ValueSlot w.heap r.objectCtor "entries" r.entries
-  iterator : HasSlot w.heap r.arrayProto (.symbol 2) (method r.values)
-  cursor : ∃ a b c, w.heap.node r.iterProto = some a ∧ w.heap.node r.iterParent = some b ∧
-    w.heap.node r.objectProto = some c ∧ a.prototype = some r.iterParent ∧
-    b.prototype = some r.objectProto ∧ c.prototype = none ∧
-    a.own (key "next") = some (method r.next) ∧ a.own (key "return") = none ∧
-    b.own (key "return") = none ∧ c.own (key "return") = none ∧ r.calls r.next = true
-  calls : r.calls r.fn = true ∧ r.calls r.getter = true ∧ r.calls r.printer = true ∧
-    r.calls r.entries = true ∧ r.calls r.values = true
+  tools : EntryTools r w
+  calls : r.calls r.fn = true ∧ r.calls r.getter = true ∧ r.calls r.printer = true
 
 variable {S : Type} {w t : World S} {r : Realm} {p : Program}
 
 theorem Live.keep (h : Live r p w) (e : w.extendsHeap t) : Live r p t := by
   obtain ⟨o,b,node,a,l,k,root,s,v⟩ := h.display
   obtain ⟨q,hit,blank⟩ := h.freeYears
-  obtain ⟨a',b',c',n,m,j,ok⟩ := h.cursor
   exact ⟨h.clean.preserved e,⟨q,(e.2 _ _ hit).1,blank⟩,keeps e h.root,keeps e h.op,keeps e h.prototype,
     keeps e h.field,⟨o,b,(e.2 _ _ node).1,a,l,k,(e.2 _ _ root).1,s,v⟩,
-    keeps e h.entries,keeps e h.iterator,
-    ⟨a',b',c',(e.2 _ _ n).1,(e.2 _ _ m).1,(e.2 _ _ j).1,ok⟩,h.calls⟩
+    h.tools.keep e,h.calls⟩
 
 theorem Live.lookup (h : Live r p w) (strict : Bool) :
     TemporalBuiltin.Resolved strict w.heap r.root r.fn p.target :=
@@ -96,9 +103,9 @@ theorem live (p : Program) : Live realm p (world p) := by
   refine ⟨⟨{},rfl,rfl,fun _ => rfl⟩,⟨{},rfl,rfl,rfl,rfl⟩,
     ⟨box _ _,rfl,Object.own_put _ _ _⟩,⟨TemporalYear.Example.ctor,rfl,Object.own_put _ _ _⟩,
     ⟨TemporalYear.Example.ctor,rfl,rfl⟩,⟨field,rfl,Object.own_put _ _ _⟩,
-    ⟨field,{},rfl,rfl,rfl,rfl,rfl,rfl,rfl⟩,⟨box _ _,rfl,Object.own_put _ _ _⟩,
+    ⟨field,{},rfl,rfl,rfl,rfl,rfl,rfl,rfl⟩,⟨⟨box _ _,rfl,Object.own_put _ _ _⟩,
     ⟨arrayProto,rfl,Object.own_put _ _ _⟩,
-    ⟨cursor,parent,{},rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl⟩,rfl,rfl,rfl,rfl,rfl⟩
+    ⟨cursor,parent,{},rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl⟩,rfl,rfl⟩,rfl,rfl,rfl⟩
 
 end Example
 

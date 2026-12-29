@@ -47,7 +47,7 @@ function tishrei(y) {
 }
 
 export function civilYear(calendar,y) {
-  assert.ok(Number.isInteger(y) && y >= -5000 && y <= 10000);
+  assert.ok(Number.isInteger(y) && y >= -10000 && y <= 10000);
   if (calendar === "islamic-umalqura" && (y < 1300 || y > 1600)) return civilYear("islamic-civil",y);
   if (["dangi","chinese","islamic-umalqura"].includes(calendar)) {
     const plan = tables().get(calendar)[y-(calendar === "islamic-umalqura" ? 1300 : 1900)];
@@ -117,7 +117,8 @@ export function checkCivilTables(full = false) {
   validateYear("islamic-umalqura",1447);
 }
 
-export function verifyDate(value,family,calendar,path) {
+export function verifyDate(value,family,calendar,path,midnight=false) {
+  const [hour,minute]=midnight?[0,0]:[12,34];
   const ym = family === "PlainYearMonth", zoned = family === "ZonedDateTime";
   assert.equal(value.calendarId,calendar,path);
   const plan = validateYear(calendar,value.year), {month,monthCode:code} = value;
@@ -129,11 +130,11 @@ export function verifyDate(value,family,calendar,path) {
   if (ym) assert.equal(isoDay(value.toPlainDate({day:1})),index,path);
   if (family === "PlainDateTime" || zoned) {
     assert.deepEqual([value.hour,value.minute,value.second,value.millisecond,value.microsecond,value.nanosecond],
-      [12,34,0,0,0,0],path);
+      [hour,minute,0,0,0,0],path);
   }
   if (zoned) {
     assert.equal(value.timeZoneId,"UTC",path);
-    assert.equal(value.epochNanoseconds,BigInt(index*86400+12*3600+34*60)*1000000000n,path);
+    assert.equal(value.epochNanoseconds,BigInt(index*86400+hour*3600+minute*60)*1000000000n,path);
   }
 }
 

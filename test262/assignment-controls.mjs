@@ -576,6 +576,38 @@ export function compareAssignments(harness) {
       cases.push([null, id, kind, source, valid, mode]);
     }
   }
+  // These adapters fix the helper set and prove both source modes.
+  // Replay positive examples and deliberate assertion failures in fresh realms.
+  for (const [group, pass, fail, helper = "false", positiveWithHelper = 0] of [
+    ["JSONReplacerArguments",2,2,"true"],
+    ["JSONReplacerHolder",2,3,"properties"],
+    ["JSONReplacerAppend",3,2],
+    ["JSONReplacerSwitch",3,3],
+    ["JSONGetterOrder",6,4],
+    ["JSONHookArguments",3,3],
+    ["JSONNonHook",3,3],
+    ["JSONArrayExit",4,3],
+    ["JSONNamespace",3,3],
+    ["JSONIgnoredKeys",3,2],
+    ["DescriptorSetter",2,2,"properties"],
+    ["DescriptorSymbol",2,2,"properties"],
+    ["DescriptorCapture",3,3,"false",1],
+    ["DescriptorDiagnostic",2,2,"properties"],
+  ]) {
+    for (const [suffix, total, valid, include = helper] of [
+      ["Ordinary", pass, "true"], ["Wrong", fail, "false"], ["Helper", positiveWithHelper, "true", "properties"],
+    ]) {
+      if (!total) continue;
+      const file = "Test262" + group + suffix;
+      const src = readFileSync(new URL("../tests/" + file + ".lean", import.meta.url), "utf8");
+      const examples = [...src.matchAll(/theorem (\w+) : checked r#"((?:(?!"#)[\s\S])*)"# = some (true|false) := by kernel_rfl/g)];
+      assert.equal(examples.length, total, file);
+      for (const [, id, source, result] of examples) {
+        assert.equal(result, valid, file + "." + id);
+        cases.push([null, group + "." + id, include, source, result]);
+      }
+    }
+  }
   let count = 0;
   for (const [, id, compare, source, valid, mode = "both"] of cases) {
     for (const strict of mode === "both" ? [false, true] : [mode === "strict"]) {

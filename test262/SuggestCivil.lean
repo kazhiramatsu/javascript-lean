@@ -1,3 +1,5 @@
+import Test262TemporalTableYear
+import Test262TemporalYear
 import Test262TemporalDay
 import Test262TemporalEnd
 import Test262TemporalSeriesFragments
@@ -6,6 +8,9 @@ import Test262TemporalMoveStaged
 import Test262TemporalOrdinal
 import Test262TemporalRows
 import Test262TemporalDistance
+import Test262TemporalPair
+import Test262TemporalMatrix
+import Test262TemporalWrap
 import Test262TemporalChain
 import Test262TemporalMerge
 import Lean.Data.Json
@@ -44,10 +49,47 @@ private def choose (kind header body : String) : Option String :=
     guard (headerOK header)
     guard (TemporalDistance.candidate body)
     return kind
+  | ["temporalWrap"] => do
+    guard (headerOK header)
+    guard (TemporalWrap.candidate body)
+    return kind
+  | ["temporalPairDate"]
+  | ["temporalPairTime"]
+  | ["temporalPairMonth"]
+  | ["temporalPairZoned"] => do
+    guard (headerOK header)
+    guard (TemporalPair.candidate body)
+    return kind
+  | ["temporalMatrixDate"]
+  | ["temporalMatrixTime"]
+  | ["temporalMatrixZoned"]
+  | ["temporalMatrixMonth"] => do
+    guard (headerOK header)
+    guard (TemporalMatrix.candidate body)
+    return kind
   | ["temporalRows"] => do
     guard (headerOK header)
     guard (TemporalRows.candidate body)
     return kind
+  | ["temporalYearTable"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalTable.Years.lexAll body | none
+    let p ← TemporalTable.Years.parse ts
+    guard p.check
+    return kind
+  | ["temporalSpan"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalMonth.lexAll body | none
+    let p ← TemporalTable.Months.parse ts
+    guard (TemporalTable.Months.check p)
+    return kind
+  | ["temporalCycle"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalYear.lexAll body | none
+    let p ← TemporalYear.parse ts
+    guard (TemporalYear.check p)
+    return kind
+  | ["temporalFrom"]
   | ["temporalMoveDate"]
   | ["temporalMoveTime"]
   | ["temporalMoveZoned"]

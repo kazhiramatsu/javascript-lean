@@ -25,7 +25,7 @@ def Opened (r : Realm) (w : World S) (i j : ObjectId) (t : World S) :=
   j = w.heap.nodes.length ∧ t = w.push (iter r) none ∧
   (∀ call, Get call t.heap j (key "next") (.object j) 2 (.normal (.object r.next),t.heap))
 
-theorem opened (h : Live r p w) (pairAt : Pair r w i x y) :
+theorem opened (h : EntryTools r w) (pairAt : Pair r w i x y) :
     Opened r w i w.heap.nodes.length (w.push (iter r) none) := by
   obtain ⟨proto,parent,slot⟩ := h.iterator
   obtain ⟨a,_,_,node,_,_,_,_,_,next,_⟩ := h.cursor

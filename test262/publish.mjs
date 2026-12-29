@@ -21,6 +21,7 @@ import { publicationPath, publishedKey } from "./eval-publication.mjs";
 import { evalSpreadPath } from "./call-eval-spread.mjs";
 import { annexNestedPath } from "./annex-local-alias.mjs";
 import { exportedResource } from "./module-resource.mjs";
+import { emptySharedPath } from "./buffer-slice-difference.mjs";
 import { atomicLockFreePath } from "./atomic-lock-free-difference.mjs";
 import { atomicCapturedProfile, atomicCapturedPaths } from "./atomic-captured.mjs";
 import { atomicRevalidateDifference } from "./atomic-revalidate.mjs";
@@ -123,9 +124,9 @@ export function historyTable(series) {
   return [
     "## History", "",
     "The graph shows every milestone from the [empty baseline](https://github.com/kazhiramatsu/javascript-lean/tree/d968d78f258a9185299d39c8c2e409f7fe196a61) through the latest result. " +
-      "The [first Test262 proofs](https://github.com/kazhiramatsu/javascript-lean/commit/91e0993d95abdcd6e54548f98126c94c911d80c8) landed on December 27, 2026 (JST). Each step represents a distinct set of checked paths and modes.", "",
-    "| # | Milestone | Proved files | Proved variants |", "| ---: | --- | ---: | ---: |",
-    ...series.points.map((p, i) => `| ${i} | ${p.label} | ${format(p.proved)} | ${format(p.provedVariants)} |`), "",
+      "The [first Test262 proofs](https://github.com/kazhiramatsu/javascript-lean/commit/91e0993d95abdcd6e54548f98126c94c911d80c8) landed on December 27, 2026 (JST). Each step represents a distinct set of checked paths and modes. Dates use Japan Standard Time. Earlier dates come from the first main-branch commit that included each milestone. New milestones use the date of the reviewed report.", "",
+    "| # | Date (JST) | Milestone | Proved files | Proved variants |", "| ---: | --- | --- | ---: | ---: |",
+    ...series.points.map((p, i) => `| ${i} | ${p.date} | ${p.label} | ${format(p.proved)} | ${format(p.provedVariants)} |`), "",
   ];
 }
 
@@ -546,6 +547,14 @@ export function differences(summary, rows) {
     for (const r of providers) lines.push("| [" + r.path.split("/").at(-1) +
       "](" + link + r.path + ") | true | false |");
   }
+  if (normal.some(r => r.path === emptySharedPath)) {
+    lines.push("", "## Slicing an empty SharedArrayBuffer", "",
+      "Lean proves that [the empty shared buffer script](" + link + emptySharedPath +
+      ") creates a fresh result. The specification allocates a [new shared data block](https://tc39.es/ecma262/multipage/ecmascript-data-types-and-values.html#sec-createsharedbytedatablock) even for zero bytes. " +
+      "The [slice algorithm](https://tc39.es/ecma262/multipage/structured-data.html#sec-sharedarraybuffer.prototype.slice) checks block identity. " +
+      "Node.js 25.2.1 throws TypeError on the first call in both modes. " +
+      "An independent realm verifies the receiver, the empty argument list and the exact exception. This file earns no matched coverage.");
+  }
   if (normal.some(r => r.path === atomicLockFreePath)) {
     lines.push("", "## Fractional atomic sizes", "",
       "The [size conversion](https://tc39.es/ecma262/multipage/structured-data.html#sec-atomics.islockfree) " +
@@ -642,7 +651,7 @@ export function differences(summary, rows) {
   if (sum.length) {
     lines.push("", "## Math.sumPrecise", "",
       "The [ES2026 method](https://tc39.es/ecma262/2026/multipage/numbers-and-dates.html#sec-math.sumprecise) " +
-      "is absent in Node.js 25.2.1. A second realm records the receiver and key passed to the helper.", "",
+      "is absent in Node.js 25.2.1. A second realm records the arguments passed to each helper.", "",
       "| Upstream source | Modes | Expected and proved | Node.js observation |", "| --- | --- | --- | --- |");
     for (const r of sum) {
       lines.push("| [`" + r.path.split("/").at(-1) + "`](" + link + r.path + ") | " +
@@ -693,7 +702,7 @@ export function differences(summary, rows) {
       "Lean proves normal completion. Node.js rejects the source during parsing.", "",
     "| Upstream source | Modes | Expected and proved | Node.js |", "| --- | --- | --- | --- |");
   for (const r of normal) {
-    if (r.path === atomicLockFreePath || r.path === annexNestedPath || exportedResource(r.path) || atomicCapturedProfile(r.path) || atomicRevalidateDifference(r.path) || withResizeDifference(r.path) || deferredCallPath(r.path) || r.path === bindingPath || r.path === typedPath ||
+    if (r.path === emptySharedPath || r.path === atomicLockFreePath || r.path === annexNestedPath || exportedResource(r.path) || atomicCapturedProfile(r.path) || atomicRevalidateDifference(r.path) || withResizeDifference(r.path) || deferredCallPath(r.path) || r.path === bindingPath || r.path === typedPath ||
         r.path === concatStepPath || r.path === uninitializedDelete || datePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
         r.path === concatLimit || environmentChange(r.path) || keyProfile(r.path) || changedProperty(r.path) ||
         publicationPath(r.path) || callTailPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
@@ -827,6 +836,24 @@ export function differences(summary, rows) {
           ? "The readiness counter can advance before wait-list registration. A single notification may wake fewer agents than expected"
         : r.path === "test/built-ins/TypedArray/prototype/set/BigInt/typedarray-arg-set-values-same-buffer-same-type-resized.js"
           ? "A refused grow leaves BigInt elements in the view. The fallback expects Number values, so the first comparison fails"
+        : r.reason === "Host assumption" && r.path.endsWith("allocation-limit.js")
+          ? "Both sizes pass ToIndex. The assertions require the host to refuse the 7 PiB and 2^53 - 1 byte requests"
+        : r.reason === "Host assumption" && r.path.endsWith("result-from-tostring-on-each-value.js") && r.path.includes("/TypedArray/prototype/join/")
+          ? "Both joins agree if Number formatting stays consistent across calls, including the value 2^53"
+        : r.reason === "Host assumption" && r.path.includes("/TypedArray/prototype/toLocaleString/")
+          ? "The length is captured before conversion and each element is read live. The expected text assumes ASCII decimal digits for the small integers"
+        : r.reason === "Host assumption" && /\/(?:index-(?:bigger-or-eq-than|smaller-than-minus)-length|length-excessive-throws)\.js$/.test(r.path) && r.path.includes("/TypedArray")
+          ? "Power evaluation produces the indicated exact number. Single-byte views also assume the host refuses the oversized allocation."
+        : r.reason === "Host assumption" && /\/TypedArray\/prototype\/sort\/(?:BigInt\/)?comparefn-call(?:s|-throws)\.js$/.test(r.path)
+          ? "A sort comparison occurs. If the test logs calls, the log fits in an array."
+        : r.reason === "Host assumption" && r.path.endsWith("/TypedArray/prototype/sort/sort-tonumber.js")
+          ? "At least one sort comparison occurs. The argument covers every permitted output permutation after detachment."
+        : r.reason === "Host assumption" && /\/TypedArray\/prototype\/sort\/comparefn-(?:grow|shrink)\.js$/.test(r.path)
+          ? "A comparison resizes the backing store. Growth assumes numeric order. Shrinkage admits any permutation."
+        : r.reason === "Host assumption" && /\/Array\/prototype\/sort\/comparefn-(?:grow|shrink)\.js$/.test(r.path)
+          ? "A comparison resizes the store during Array.prototype.sort. Growth assumes numeric order. Shrinkage admits any permutation."
+        : r.reason === "Host assumption" && /\/Array\/prototype\/toLocaleString\/(?:resizable-buffer|user-provided-tolocalestring-(?:grow|shrink))\.js$/.test(r.path)
+          ? "Borrowed locale conversion observes each live element, assuming ASCII digits for the numeric strings."
         : r.reason === "Host assumption" ? "Successful with bounded monotone readings that advance beyond 100 ms"
         : r.path === "test/language/statements/async-function/evaluation-body.js"
           ? "Missing Promise executor leaves a TypeError rejection after the assertion passes"

@@ -22,6 +22,7 @@ theorem excluded_getter : admitted r#"var inj=new Proxy({z:true},{getOwnProperty
 theorem excluded_proto : admitted r#"var inj=new Proxy({__proto__:null},{deleteProperty:function(){throw new Test262Error();}}); assert.throws(Test262Error,function(){JSON.parse('["tap",3,9]',function(){this[2]=inj;});});"# = false := by kernel_rfl
 theorem excluded_extra_name : admitted r#"var bad={valueOf:function(){throw new Test262Error();}}; var Proxy=new Proxy([false],{get:function(_,field){ if(field==='length'){return bad;} }}); assert.throws(Test262Error,function(){JSON.parse('["tap",3,9]',function(){this[2]=inj;});});"# = false := by kernel_rfl
 theorem excluded_fallthrough : admitted r#"var inj=new Proxy([false],{defineProperty:function(){throw new Test262Error();}}); assert.throws(Test262Error,function(){JSON.parse('["tap",3,9]',function(_,x){ if(x==='tap'){this[2]=inj;}});});"# = false := by kernel_rfl
+theorem excluded_operator_key : admitted r#"var inj=new Proxy({/:null},{deleteProperty:function(){throw new Test262Error();}}); assert.throws(Test262Error,function(){JSON.parse('["tap",3,9]',function(){this[2]=inj;});});"# = false := by kernel_rfl
 
 #print axioms JsProof.Test262.JSONTrap.Boundary.excluded_bad_capture
 #print axioms JsProof.Test262.JSONTrap.Boundary.excluded_shadow
@@ -32,5 +33,6 @@ theorem excluded_fallthrough : admitted r#"var inj=new Proxy([false],{defineProp
 #print axioms JsProof.Test262.JSONTrap.Boundary.excluded_proto
 #print axioms JsProof.Test262.JSONTrap.Boundary.excluded_extra_name
 #print axioms JsProof.Test262.JSONTrap.Boundary.excluded_fallthrough
+#print axioms JsProof.Test262.JSONTrap.Boundary.excluded_operator_key
 
 end JsProof.Test262.JSONTrap.Boundary

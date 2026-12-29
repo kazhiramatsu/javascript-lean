@@ -1,4 +1,4 @@
-import ObjectTemporalCivilDifferenceCompare
+import ObjectTemporalCivilDifferenceCursor
 
 /-!
 The bounded evaluator either supplies the entire sequence of trials
@@ -14,8 +14,6 @@ namespace JsProof.Objects.Temporal.Civil.Difference
 open Shift (Amount Valid target Chosen sourceCode)
 open Options (Measure)
 open CalendarYear (Kind)
-
-def next (back : Bool) (i : Int) := if back then i - 1 else i + 1
 
 def search (test : Int → Option Bool) (back : Bool) : Nat → Int → Option Int
   | 0,_ => none
@@ -46,9 +44,18 @@ def years (s : System) (a b : DateValue) (unit : Measure) :=
   if unit = .year then search (fun i => surpasses s a b i 0) (backwards a b) 128 0
   else some 0
 
-def months (s : System) (a b : DateValue) (unit : Measure) (y : Int) :=
-  if unit = .year ∨ unit = .month then search (surpasses s a b y) (backwards a b) 192 0
-  else some 0
+def scan (s : System) (a b : DateValue) : Nat → Int → Shift.Target → Option Int
+  | 0,_,_ => none
+  | n+1,i,x => do
+    let x' ← following s (backwards a b) x
+    if byOrdinal a b x' then return i
+    scan s a b n (next (backwards a b) i) x'
+
+def months (s : System) (a b : DateValue) (unit : Measure) (y : Int) : Option Int := do
+  unless unit = .year ∨ unit = .month do return 0
+  if byCode a b y then return 0
+  let start ← seed s a y
+  scan s a b 1536 0 start
 
 def Years (s : System) (a b : DateValue) (unit : Measure) (y : Int) :=
   if unit = .year then Searched (fun i => Compared s a b i 0) (backwards a b) 0 y else y = 0
@@ -67,13 +74,36 @@ theorem yearSteps (ok : years s a b unit = some y) : Years s a b unit y := by
   · rw [ite_eq_right h]
     exact (Option.some.inj ok).symm
 
+theorem scanned {fuel : Nat} {i : Int} {x : Shift.Target} (code : byCode a b y = false)
+    (pos : Position s (backwards a b) a y i x) (ok : scan s a b fuel i x = some m) :
+    Searched (Compared s a b y) (backwards a b) i m := by
+  induction fuel generalizing i x with
+  | zero => contradiction
+  | succ n ih =>
+    rw [scan] at ok
+    obtain ⟨z,h,ok⟩ := Shift.unpack ok
+    obtain ⟨p,c⟩ := progress pos h
+    have law := Compared.ordinal code c
+    cases e : byOrdinal a b z with
+    | true =>
+      rw [e] at law ok
+      cases ok
+      exact .last law
+    | false =>
+      rw [e] at law ok
+      exact .step law (ih p ok)
+
 theorem monthSteps (ok : months s a b unit y = some m) : Months s a b unit y m := by
   unfold months at ok
   unfold Months
-  split at ok <;> rename_i h
-  · rw [ite_eq_left h]
-    exact searched (test := surpasses s a b y) (fun _ _ => compared) ok
-  · rw [ite_eq_right h]
+  split <;> rename_i h
+  · simp only [h,↓reduceIte] at ok
+    split at ok
+    · next past => cases ok;exact .last (.past past)
+    · next within =>
+      obtain ⟨x,start,ok⟩ := Shift.unpack ok
+      exact scanned (Bool.eq_false_iff.mpr within) (initial start) ok
+  · simp only [h,↓reduceIte] at ok
     exact (Option.some.inj ok).symm
 
 end JsProof.Objects.Temporal.Civil.Difference

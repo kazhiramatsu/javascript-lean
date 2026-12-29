@@ -17,7 +17,7 @@ Choose the command that matches your module. Each profile checks every declarati
 
 The long-term goal is to prove the expected outcome of every [TC39 Test262](https://github.com/tc39/test262) file in Lean. A file counts only when the complete source has a proof for **every required mode** under the supported semantics. Every credited mode also has to match the pinned Node.js observation. [Engine disagreements and missing diagnostics](docs/test262/differences.md) stay pending. The tests cover concrete cases. The contract commands above quantify over all admitted inputs.
 
-The graph shows every milestone since the [first Test262 run](https://github.com/kazhiramatsu/javascript-lean/commit/91e0993d95abdcd6e54548f98126c94c911d80c8) on December 27, 2026 (JST). Each step on the horizontal axis represents one milestone.
+The graph shows every milestone since the [first Test262 run](https://github.com/kazhiramatsu/javascript-lean/commit/91e0993d95abdcd6e54548f98126c94c911d80c8) on December 27, 2026 (JST). The horizontal axis gives each milestone equal space. Day boundaries use Japan Standard Time. The [full history](docs/test262/coverage.md#history) lists the date and counts for every point.
 
 [![Test262 files proved from the starting baseline through the latest milestone, with remaining counts by section](docs/test262/progress.svg)](docs/test262/coverage.md)
 

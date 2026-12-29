@@ -215,7 +215,21 @@ import { atomicCellTyped, atomicCell, verifyEval as verifyAtomicCell } from "./a
 import { atomicReject, verifyEval as verifyAtomicReject } from "./atomic-reject.mjs";
 import { atomicWaitGate, verifyEval as verifyAtomicWaitGate } from "./atomic-wait-gate.mjs";
 import { bufferMove, verifyEval as verifyBufferMove } from "./buffer-move.mjs";
+import { bufferSpecies, verifyEval as verifyBufferSpecies } from "./buffer-species.mjs";
+import { bufferSlice, verifyEval as verifyBufferSlice } from "./buffer-slice.mjs";
+import { bufferViewTyped, bufferView, verifyEval as verifyBufferView } from "./buffer-view.mjs";
+import { bufferBuild, verifyEval as verifyBufferBuild } from "./buffer-build.mjs";
+import { bufferTargetEmpty, bufferTarget, verifyEval as verifyBufferTarget } from "./buffer-target.mjs";
+import { bufferIndex, verifyEval as verifyBufferIndex } from "./buffer-index.mjs";
+import { uint8Hex, uint8HexArray, verifyEval as verifyUint8Hex } from "./uint8-hex.mjs";
+import { uint8Guard, uint8GuardConstructor, uint8GuardDetach, verifyEval as verifyUint8Guard } from "./uint8-guard.mjs";
+import { uint8Brand, verifyEval as verifyUint8Brand } from "./uint8-brand.mjs";
+import { uint8Encode, verifyEval as verifyUint8Encode } from "./uint8-encode.mjs";
+import { uint8Decode, uint8DecodeArray, verifyEval as verifyUint8Decode } from "./uint8-decode.mjs";
+import { bufferMetaProperties, bufferMeta, verifyEval as verifyBufferMeta } from "./buffer-meta.mjs";
 import { bufferSlots, bufferSlotsDetach, verifyEval as verifyBufferSlots } from "./buffer-slots.mjs";
+import { bufferResize, bufferUnbound, verifyEval as verifyBufferBoundary } from "./buffer-boundary.mjs";
+import { bufferAttempt, bufferAttemptDetach, verifyEval as verifyBufferAttempt } from "./buffer-attempt.mjs";
 import { atomicWaitReceiver, atomicWaitReceiverDetach, verifyEval as verifyAtomicWaitReceiver } from "./atomic-wait-receiver.mjs";
 import { atomicImmediate, verifyEval as verifyAtomicImmediate } from "./atomic-immediate.mjs";
 import { atomicNotify, atomicNotifyNaN, verifyEval as verifyAtomicNotify } from "./atomic-notify.mjs";
@@ -239,7 +253,7 @@ import { observer as forOfClose } from "./for-of-close.mjs";
 
 // These receipts constrain engine observations. Lean parses the original
 // body independently and never reads this index or the expected trace.
-const observers = { bufferMove, bufferSlots, bufferSlotsDetach, atomicPauseConstructor, atomicPause, atomicLockFreeBig, atomicLockFreeStable, atomicStoreViews, atomicViews, atomicNotify, atomicNotifyNaN, atomicImmediate, atomicWaitReceiver, atomicWaitReceiverDetach, atomicWaitGate, atomicReject, atomicCellTyped, atomicCell, atomicAccessBoth, atomicAccessHelpers, atomicAccessTyped, atomicAccess, activationScopeStrict, activationScopeSloppy, callActivationSloppy, callActivation, callActivationStrict, thisReplace, thisReplaceSloppy, thisDynamicStrict, thisDynamicSloppy, thisDynamic, thisCreatedSloppy, thisCreatedStrict, thisCreated, thisAccessor, thisAccessorStrict, thisAccessorSloppy, thisNestSloppy, thisNestStrict, thisForward, thisForwardSloppy, annexLocal, annexCollision, annexGlobal, annexCapture, annexParameter, annexScript, annexBarrier, gradualUnderflow, numberGlobals, numberGlobalsSloppy, listActuals, equalityEval, equalityThrow, equalityIdentity, equalityHook, stringPair, stringLineEval, stringLegacySloppy, stringUnits, evalSpacing, operatorTypeof, operatorTypeofFunction, objectAttributesSloppy, objectAttributes, accessorCatalogue, accessorBuiltin, referenceAliases, referenceCounter, referenceLineage, referenceFields, referenceVoid, referenceVoidSloppy, referenceUpdate, referenceDelete, referenceDeleteSloppy, referenceMissing, referenceMissingStrict, referencePrimitiveRealm, referencePrimitive, callBaseSloppy, callCapture, evalForeignSloppy, evalInheritedSloppy, evalInheritedStrict, evalArguments, callOrderSloppy, callOrder, callActual, newCapture, newCaptureRealm, callInvalid, callMember, callMemberSloppy, literalBigInt, literalCopyProperty, literalCopy, literalParamsSloppy, literalWithSloppy, literalProto, literalKeys, literalKeysSloppy, literalSuper, literalMethod, literalMethodSloppy, relationRhs, relationBrand, relationBrandSloppy, relationMethod, relationCode, relationOrder, relationOrderSloppy, computedNumeric, computedCoerce, computedHome, computedAccess, computedReserved, computedOrder, accessorCapture, computedPower, computedAsync, literalSpace, statementPairEval, statementPair, templateFrozenSloppy, templateFrozenStrict, templateFrozen, templateFlow, templateTags, templateTagsSloppy, templateTagsStrict, templateCacheRealm, templateCacheLoop, templateCacheEval, templateCache, templateCacheCompile, templateSteps, templateExpressions, templateValues, arrowEnvironmentSloppy, arrowEnvironment, arrowEnvironmentStrict, arrowSuper, arrowCapture, arrowCaptureSloppy, arrowShape, arrowBindings, arrowBindingsSloppy, chainMember, chainCall, chainEval, chainOperand, chainReceiver, chainKey, chainFlow, branchSyntaxEval, branchSyntax, branchValue, valueChoice, blockKeys, blockRedeclare, blockMissing, blockLeave, blockBindings, evalOtherRealm, evalMeta, evalVisibilitySloppy, evalVisibilityStrict, evalVisibility, evalCellsSloppy, evalGlobalSloppy, evalGlobal, evalGlobalMultiSloppy, evalGlobalMulti, evalPreflightSloppy, evalPreflightStrict, evalPreflight, evalLexical, evalScopes, evalScopesSloppy, evalScopesStrict, evalStrictnessSloppy, evalStrictnessStrict, evalStrictness, evalSyntax, evalResult, ordinarySine, ordinaryComparator, ordinaryParameterSloppy, ordinaryDynamicStrict, ordinaryDynamicSloppy, ordinaryDynamic, ordinaryWithSloppy, ordinaryCompute, ordinaryArgumentsSloppy, ordinaryArguments, ordinaryResolution, ordinaryResolutionSloppy, ordinaryAlias, ordinaryAliasSloppy, ordinaryReturn, ordinaryReturnSloppy, ordinaryNew, ordinaryNewProperty, functionAccess, functionAccessStrict, functionAccessSloppy, annexRealm, annexResolution, annexProperty, annexOverwrite, annexClosure, annexBinding, annexConflict, annexEval, annexLabel, annexForIn, annexCatch, expressionEval, statementTrail, statementTrailSloppy, variableFrame, withTyped, withStatement, withConstructorRejected, withConstructorStrict, withCapture, withCaptureEval, withEval, variableGlobal, variableGlobalSloppy, variableHoist, variableHoistEval, lexicalDynamic, lexicalDynamicStrict, lexicalDirectSloppy, lexicalNamesSloppy, returnFlow, blockAbrupt, lexicalCapture, lexicalShadow, lexicalUpdate, lexicalSwitch, lexicalFor, lexicalInit, jumpBlock, jumpGroup, jumpLet, jumpEval, jumpSum, jumpLine, jumpCatch, labelBreak, labelAwait, labelYield, letLine, ifChoice, ifChoiceEval, switchScope, switchScopeEval, staticArrow, staticArrowUsing, tryInteger, switchMatch, trySwitch, tryCompletion, tryErrors, tryWith, tryDelete, tryReceiver, throwCall, tryCatch, tryScope, tryScopeEval, tryBindings, tryFunction, tryForIn, throwArray, throwAlias, tryFinally, tryLoop, throwValue, whileEval, whileLabel, whileAbrupt, whileGuard, classicForLet, classicForContinue, classicForCount, classicForCellsEval, classicForCells, classicForInEval, classicForEmpty, classicForEval, classicForUpdate, classicForDeep, classicForDeepSloppy, classicForTrap, classicForLabel, classicFor, forInAccumulate, forInEval, forInGuard, forInReturn, forInHead, forInHeadSloppy, forInScope, forInScopeEval, forInOrder, optionalLoop, forOfScope, forOfScopeSloppy, forOfScopeEval,
+const observers = { uint8Decode, uint8DecodeArray, uint8Encode, uint8Brand, uint8Guard, uint8GuardConstructor, uint8GuardDetach, uint8Hex, uint8HexArray, bufferMetaProperties, bufferMeta, bufferIndex, bufferTargetEmpty, bufferTarget, bufferBuild, bufferViewTyped, bufferView, bufferSlice, bufferSpecies, bufferResize, bufferUnbound, bufferAttempt, bufferAttemptDetach, bufferMove, bufferSlots, bufferSlotsDetach, atomicPauseConstructor, atomicPause, atomicLockFreeBig, atomicLockFreeStable, atomicStoreViews, atomicViews, atomicNotify, atomicNotifyNaN, atomicImmediate, atomicWaitReceiver, atomicWaitReceiverDetach, atomicWaitGate, atomicReject, atomicCellTyped, atomicCell, atomicAccessBoth, atomicAccessHelpers, atomicAccessTyped, atomicAccess, activationScopeStrict, activationScopeSloppy, callActivationSloppy, callActivation, callActivationStrict, thisReplace, thisReplaceSloppy, thisDynamicStrict, thisDynamicSloppy, thisDynamic, thisCreatedSloppy, thisCreatedStrict, thisCreated, thisAccessor, thisAccessorStrict, thisAccessorSloppy, thisNestSloppy, thisNestStrict, thisForward, thisForwardSloppy, annexLocal, annexCollision, annexGlobal, annexCapture, annexParameter, annexScript, annexBarrier, gradualUnderflow, numberGlobals, numberGlobalsSloppy, listActuals, equalityEval, equalityThrow, equalityIdentity, equalityHook, stringPair, stringLineEval, stringLegacySloppy, stringUnits, evalSpacing, operatorTypeof, operatorTypeofFunction, objectAttributesSloppy, objectAttributes, accessorCatalogue, accessorBuiltin, referenceAliases, referenceCounter, referenceLineage, referenceFields, referenceVoid, referenceVoidSloppy, referenceUpdate, referenceDelete, referenceDeleteSloppy, referenceMissing, referenceMissingStrict, referencePrimitiveRealm, referencePrimitive, callBaseSloppy, callCapture, evalForeignSloppy, evalInheritedSloppy, evalInheritedStrict, evalArguments, callOrderSloppy, callOrder, callActual, newCapture, newCaptureRealm, callInvalid, callMember, callMemberSloppy, literalBigInt, literalCopyProperty, literalCopy, literalParamsSloppy, literalWithSloppy, literalProto, literalKeys, literalKeysSloppy, literalSuper, literalMethod, literalMethodSloppy, relationRhs, relationBrand, relationBrandSloppy, relationMethod, relationCode, relationOrder, relationOrderSloppy, computedNumeric, computedCoerce, computedHome, computedAccess, computedReserved, computedOrder, accessorCapture, computedPower, computedAsync, literalSpace, statementPairEval, statementPair, templateFrozenSloppy, templateFrozenStrict, templateFrozen, templateFlow, templateTags, templateTagsSloppy, templateTagsStrict, templateCacheRealm, templateCacheLoop, templateCacheEval, templateCache, templateCacheCompile, templateSteps, templateExpressions, templateValues, arrowEnvironmentSloppy, arrowEnvironment, arrowEnvironmentStrict, arrowSuper, arrowCapture, arrowCaptureSloppy, arrowShape, arrowBindings, arrowBindingsSloppy, chainMember, chainCall, chainEval, chainOperand, chainReceiver, chainKey, chainFlow, branchSyntaxEval, branchSyntax, branchValue, valueChoice, blockKeys, blockRedeclare, blockMissing, blockLeave, blockBindings, evalOtherRealm, evalMeta, evalVisibilitySloppy, evalVisibilityStrict, evalVisibility, evalCellsSloppy, evalGlobalSloppy, evalGlobal, evalGlobalMultiSloppy, evalGlobalMulti, evalPreflightSloppy, evalPreflightStrict, evalPreflight, evalLexical, evalScopes, evalScopesSloppy, evalScopesStrict, evalStrictnessSloppy, evalStrictnessStrict, evalStrictness, evalSyntax, evalResult, ordinarySine, ordinaryComparator, ordinaryParameterSloppy, ordinaryDynamicStrict, ordinaryDynamicSloppy, ordinaryDynamic, ordinaryWithSloppy, ordinaryCompute, ordinaryArgumentsSloppy, ordinaryArguments, ordinaryResolution, ordinaryResolutionSloppy, ordinaryAlias, ordinaryAliasSloppy, ordinaryReturn, ordinaryReturnSloppy, ordinaryNew, ordinaryNewProperty, functionAccess, functionAccessStrict, functionAccessSloppy, annexRealm, annexResolution, annexProperty, annexOverwrite, annexClosure, annexBinding, annexConflict, annexEval, annexLabel, annexForIn, annexCatch, expressionEval, statementTrail, statementTrailSloppy, variableFrame, withTyped, withStatement, withConstructorRejected, withConstructorStrict, withCapture, withCaptureEval, withEval, variableGlobal, variableGlobalSloppy, variableHoist, variableHoistEval, lexicalDynamic, lexicalDynamicStrict, lexicalDirectSloppy, lexicalNamesSloppy, returnFlow, blockAbrupt, lexicalCapture, lexicalShadow, lexicalUpdate, lexicalSwitch, lexicalFor, lexicalInit, jumpBlock, jumpGroup, jumpLet, jumpEval, jumpSum, jumpLine, jumpCatch, labelBreak, labelAwait, labelYield, letLine, ifChoice, ifChoiceEval, switchScope, switchScopeEval, staticArrow, staticArrowUsing, tryInteger, switchMatch, trySwitch, tryCompletion, tryErrors, tryWith, tryDelete, tryReceiver, throwCall, tryCatch, tryScope, tryScopeEval, tryBindings, tryFunction, tryForIn, throwArray, throwAlias, tryFinally, tryLoop, throwValue, whileEval, whileLabel, whileAbrupt, whileGuard, classicForLet, classicForContinue, classicForCount, classicForCellsEval, classicForCells, classicForInEval, classicForEmpty, classicForEval, classicForUpdate, classicForDeep, classicForDeepSloppy, classicForTrap, classicForLabel, classicFor, forInAccumulate, forInEval, forInGuard, forInReturn, forInHead, forInHeadSloppy, forInScope, forInScopeEval, forInOrder, optionalLoop, forOfScope, forOfScopeSloppy, forOfScopeEval,
   forOfAbrupt, forOfUsingDraft, forOfResize, forOfAssign, forOfValues, forOfArray, forOfArguments, forOfLive, forOfTyped, forOfSuspend, forOfResult, forOfClose };
 const index = new Map();
 for (const [profile, observer] of Object.entries(observers)) {
@@ -269,22 +283,27 @@ export function forOfMetadata(row,profile) {
   const includes = profile === "atomicPause" ? [] :
     profile === "atomicPauseConstructor" ? ["isConstructor.js"] :
     profile === "atomicLockFreeStable" ? [] :
-    profile === "atomicLockFreeBig" ? ["testTypedArray.js"] :
+    profile === "bufferViewTyped" || profile === "atomicLockFreeBig" ? ["testTypedArray.js"] :
     profile === "atomicStoreViews" ? ["testAtomics.js","testTypedArray.js"] :
     profile === "atomicViews" ? ["testAtomics.js","testTypedArray.js"] :
     profile === "atomicNotifyNaN" ? ["nans.js"] :
-    profile === "bufferSlotsDetach" || profile === "atomicWaitReceiverDetach" ? ["detachArrayBuffer.js"] :
+    profile === "bufferAttemptDetach" || profile === "bufferSlotsDetach" || profile === "atomicWaitReceiverDetach" ? ["detachArrayBuffer.js"] :
     profile === "atomicReject" ? ["testTypedArray.js"] :
     profile === "atomicCellTyped" ? ["testTypedArray.js"] :
     profile === "atomicAccessTyped" ? ["testTypedArray.js"] :
     profile === "atomicAccessHelpers" ? ["testAtomics.js"] :
     profile === "atomicAccessBoth" ? ["testAtomics.js","testTypedArray.js"] :
     profile === "annexGlobal" ? ["fnGlobalObject.js","propertyHelper.js"] :
+    profile === "uint8HexArray" ? ["compareArray.js"] :
+    profile === "uint8GuardConstructor" ? ["isConstructor.js"] :
+    profile === "uint8GuardDetach" ? ["detachArrayBuffer.js"] :
+    profile === "uint8Brand" ? ["testTypedArray.js"] :
+    profile === "uint8DecodeArray" ? ["compareArray.js"] :
     profile === "literalCopy" ? ["compareArray.js"] :
     profile === "literalCopyProperty" ? ["compareArray.js","propertyHelper.js"] :
     profile === "computedCoerce" ? ["compareArray.js"] :
     profile === "computedOrder" ? ["compareArray.js"] :
-    profile === "templateFrozen" ? ["propertyHelper.js"] :
+    profile === "bufferMetaProperties" || profile === "templateFrozen" ? ["propertyHelper.js"] :
     profile === "evalGlobal" ? ["propertyHelper.js"] :
     profile === "evalGlobalSloppy" ? ["propertyHelper.js"] :
     profile === "ordinaryNewProperty" ? ["propertyHelper.js"] :
@@ -406,7 +425,21 @@ export function forOfPlan(row,source,profile,harness) {
     verifyAtomicReject(row,profile,harness) ||
     verifyAtomicWaitGate(row,profile,harness) ||
     verifyBufferMove(row,profile,harness) ||
+    verifyBufferSpecies(row,profile,harness) ||
+    verifyBufferSlice(row,profile,harness) ||
+    verifyBufferView(row,profile,harness) ||
+    verifyBufferBuild(row,profile,harness) ||
+    verifyBufferTarget(row,profile,harness) ||
+    verifyBufferIndex(row,profile,harness) ||
+    verifyUint8Hex(row,profile,harness) ||
+    verifyUint8Guard(row,profile,harness) ||
+    verifyUint8Brand(row,profile,harness) ||
+    verifyUint8Encode(row,profile,harness) ||
+    verifyUint8Decode(row,profile,harness) ||
+    verifyBufferMeta(row,profile,harness) ||
     verifyBufferSlots(row,profile,harness) ||
+    verifyBufferBoundary(row,profile,harness) ||
+    verifyBufferAttempt(row,profile,harness) ||
     verifyAtomicWaitReceiver(row,profile,harness) ||
     verifyAtomicImmediate(row,profile,harness) ||
     verifyAtomicNotify(row,profile,harness) ||

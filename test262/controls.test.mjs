@@ -1,4 +1,5 @@
 import test from "node:test";
+import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { temporalMetadata, observeTemporal } from "./temporal.mjs";
@@ -143,6 +144,23 @@ test("module outcomes partition roots without granting credit for an unchecked f
   assert.deepEqual(moduleTable(scriptsOnly),[]);
 });
 
+// Exercise the same global rule as the final collector before a full run.
+// Evaluate every mode list in one jq process, including the wrong variants.
+function checkDiagnosticModes(reports) {
+  const script=readFileSync(new URL("./coverage.jq",import.meta.url),"utf8");
+  const rule=script.match(/^def diagnosticModes:[^]*?;\s*$(?=\n\ndef modesAndDiagnostics:)/m)?.[0];
+  assert.ok(rule);
+  const alternatives=[[],["module"],["strict"],["sloppy"],["sloppy","strict"],["strict","sloppy"]];
+  const rows=reports.flatMap(({profile})=>alternatives.map(modes=>({profile,modes})));
+  const accepted=JSON.parse(execFileSync("jq",["-c",rule+
+    "\nmap({diagnostics:{proofs:[.]}} | diagnosticModes)"],{input:JSON.stringify(rows)}));
+  assert.equal(accepted.length,rows.length);
+  for (const [i,item] of reports.entries()) {
+    const index=i*alternatives.length;
+    assert.deepEqual(alternatives.filter((_,j)=>accepted[index+j]),[item.modes],item.path);
+  }
+}
+
 test("diagnostics have fixed sources, never count as conformance or engine disagreements", () => {
   const files = new Map(findings.map(f => {
     if (f.profile.startsWith("iteratorDraft")) {
@@ -165,6 +183,59 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
     if (f.profile === "annexScriptCompletion") return [f.path, {
       ...row, path:f.path, sha256:f.sha256, flags:["generated","noStrict"], modes:["sloppy"],
     }];
+    if (f.profile === "bufferLimit") {
+      const features = [];
+      if (f.path.includes("/SharedArrayBuffer/")) features.push("SharedArrayBuffer");
+      if (f.path.includes("options-maxbytelength")) features.push("resizable-arraybuffer");
+      return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],features}];
+    }
+    if (f.profile === "typedJoinFormat") {
+      const includes=["testTypedArray.js"];
+      return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],features:["TypedArray"],
+        includes,harness:[...row.harness,...includes]}];
+    }
+    if (f.profile === "typedLocaleResize") {
+      const includes=["resizableArrayBufferUtils.js"];
+      return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],features:["resizable-arraybuffer"],
+        includes,harness:[...row.harness,...includes]}];
+    }
+    if (f.profile === "typedPowerLimit") {
+      const includes=["testTypedArray.js"];
+      const features=f.path.includes("/ctors-bigint/") ? ["BigInt","TypedArray"]
+        : f.path.includes("/ctors/") ? ["TypedArray"] : ["TypedArray","change-array-by-copy"];
+      return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],features,
+        includes,harness:[...row.harness,...includes]}];
+    }
+    if (f.profile === "typedSortCalls") {
+      const includes=["testTypedArray.js"];
+      const features=f.path.includes("/BigInt/")?["BigInt","TypedArray"]:["TypedArray"];
+      return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],features,includes,
+        harness:[...row.harness,...includes]}];
+    }
+    if (f.profile === "typedSortDetach") {
+      const includes=["testTypedArray.js","detachArrayBuffer.js"];
+      return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],features:["TypedArray"],includes,
+        harness:[...row.harness,...includes]}];
+    }
+    if (f.profile === "typedSortAdjust") {
+      const includes=["compareArray.js","resizableArrayBufferUtils.js"];
+      const features=["resizable-arraybuffer"];
+      if (f.path.endsWith("/comparefn-shrink.js")) features.push("Array.prototype.includes");
+      return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],features,includes,
+        harness:[...row.harness,...includes]}];
+    }
+    if (f.profile === "arraySortAdjust") {
+      const includes=["compareArray.js","resizableArrayBufferUtils.js"];
+      const features=["resizable-arraybuffer"];
+      if (f.path.endsWith("/comparefn-shrink.js")) features.push("Array.prototype.includes");
+      return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],features,includes,
+        harness:[...row.harness,...includes]}];
+    }
+    if (f.profile === "arrayLocaleResize") {
+      const includes=["resizableArrayBufferUtils.js"];
+      return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],features:["resizable-arraybuffer"],
+        includes,harness:[...row.harness,...includes]}];
+    }
     if (f.profile === "typedSetSameGrow") {
       const includes=["testTypedArray.js","compareArray.js"];
       return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],
@@ -304,17 +375,18 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   const inventory = { ...corpus, files };
   const reports = findings.map((f,i) => ({ ...f, modes: files.get(f.path).modes,
     ...(f.profile === "asyncChainRejected" ? {audit:{["Case"+i+".diagnostic"]:[],["Case"+i+".reactions"]:[]}} : {}) }));
+  checkDiagnosticModes(reports);
   const { summary, rows } = coverage(inventory, [], [], [], reports);
   assert.equal(summary.totals.proved, 0);
   assert.equal(summary.kernel.files, 0);
   assert.equal(summary.divergences.files, 0);
   assert.equal(summary.moduleOutcomes.positive.diagnostics,1);
   assert.equal(summary.moduleOutcomes.positive.matched,0);
-  assert.deepEqual(summary.findings, { files: 386, variants: 727 });
+  assert.deepEqual(summary.findings, { files: 411, variants: 777 });
   assert.equal(summary.pending["Proposal difference"], 132);
   assert.equal(summary.pending["Implementation-defined rendering"], 28);
   assert.equal(summary.pending["Implementation-defined approximation"], 7);
-  assert.equal(summary.pending["Host assumption"], 48);
+  assert.equal(summary.pending["Host assumption"], 73);
   assert.equal(summary.pending["Enumeration order"], 1);
   assert.equal(summary.pending["Global binding"], 2);
   assert.equal(summary.pending["Declaration completion"], 32);
@@ -346,6 +418,96 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(notes.match(/The readiness counter can advance/g).length,6);
   assert.equal(notes.match(/FIFO applies to the wait list/g).length,4);
   assert.equal(notes.match(/A refused grow leaves BigInt/g).length,1);
+  assert.equal(notes.split("Both sizes pass ToIndex. The assertions require the host to refuse the 7 PiB and 2^53 - 1 byte requests").length-1,4);
+  for (const item of reports.filter(f=>f.profile==="bufferLimit")) {
+    const base=files.get(item.path);
+    assert.throws(()=>route(base,"bufferBuild"),/diagnostic cannot receive coverage/);
+    for (const patch of [{includes:["propertyHelper.js"]},{features:["other"]},{sha256:""},{modes:["strict"]},{flags:["onlyStrict"]},{harness:[]}]) {
+      const changed=new Map(files);
+      changed.set(item.path,{...base,...patch});
+      assert.throws(()=>coverage({...corpus,files:changed},[],[],[],reports));
+    }
+  }
+  assert.equal(notes.split("Both joins agree if Number formatting stays consistent across calls, including the value 2^53").length-1,2);
+  for (const item of reports.filter(f=>f.profile==="typedJoinFormat")) {
+    const base=files.get(item.path);
+    assert.throws(()=>route(base,"typedJoin"),/diagnostic cannot receive coverage/);
+    for (const patch of [{includes:[]},{features:[]},{sha256:""},{modes:["strict"]},{flags:["onlyStrict"]},{harness:[]}]) {
+      const changed=new Map(files);
+      changed.set(item.path,{...base,...patch});
+      assert.throws(()=>coverage({...corpus,files:changed},[],[],[],reports));
+    }
+  }
+  assert.equal(notes.split("The length is captured before conversion and each element is read live. The expected text assumes ASCII decimal digits for the small integers").length-1,3);
+  for (const item of reports.filter(f=>f.profile==="typedLocaleResize")) {
+    const base=files.get(item.path);
+    assert.throws(()=>route(base,"typedLocaleFormat"),/diagnostic cannot receive coverage/);
+    for (const patch of [{includes:[]},{features:[]},{sha256:""},{modes:["strict"]},{flags:["onlyStrict"]},{harness:[]}]) {
+      const changed=new Map(files);
+      changed.set(item.path,{...base,...patch});
+      assert.throws(()=>coverage({...corpus,files:changed},[],[],[],reports));
+    }
+  }
+  assert.equal(notes.split("Power evaluation produces the indicated exact number. Single-byte views also assume the host refuses the oversized allocation.").length-1,4);
+  for (const item of reports.filter(f=>f.profile==="typedPowerLimit")) {
+    const base=files.get(item.path);
+    assert.throws(()=>route(base,"typedWithCalls"),/diagnostic cannot receive coverage/);
+    for (const patch of [{features:[]},{includes:[]},{sha256:""},{modes:["strict"]},{flags:["onlyStrict"]},{harness:[]}]) {
+      const changed=new Map(files);
+      changed.set(item.path,{...base,...patch});
+      assert.throws(()=>coverage({...corpus,files:changed},[],[],[],reports));
+    }
+  }
+  assert.equal(notes.split("A sort comparison occurs. If the test logs calls, the log fits in an array.").length-1,4);
+  for (const item of reports.filter(f=>f.profile==="typedSortCalls")) {
+    const base=files.get(item.path);
+    assert.throws(()=>route(base,"typedSortGate"),/diagnostic cannot receive coverage/);
+    for (const patch of [{features:[]},{includes:[]},{sha256:""},{modes:["strict"]},{flags:["onlyStrict"]},{harness:[]}]) {
+      const changed=new Map(files);
+      changed.set(item.path,{...base,...patch});
+      assert.throws(()=>coverage({...corpus,files:changed},[],[],[],reports));
+    }
+  }
+  assert.equal(notes.split("At least one sort comparison occurs. The argument covers every permitted output permutation after detachment.").length-1,1);
+  for (const item of reports.filter(f=>f.profile==="typedSortDetach")) {
+    const base=files.get(item.path);
+    assert.throws(()=>route(base,"typedSortGate"),/diagnostic cannot receive coverage/);
+    for (const patch of [{features:[]},{includes:[]},{sha256:""},{modes:["strict"]},{flags:["onlyStrict"]},{harness:[]}]) {
+      const changed=new Map(files);
+      changed.set(item.path,{...base,...patch});
+      assert.throws(()=>coverage({...corpus,files:changed},[],[],[],reports));
+    }
+  }
+  assert.equal(notes.split("A comparison resizes the backing store. Growth assumes numeric order. Shrinkage admits any permutation.").length-1,2);
+  for (const item of reports.filter(f=>f.profile==="typedSortAdjust")) {
+    const base=files.get(item.path);
+    assert.throws(()=>route(base,"typedSortGate"),/diagnostic cannot receive coverage/);
+    for (const patch of [{features:[]},{includes:[]},{sha256:""},{modes:["strict"]},{flags:["onlyStrict"]},{harness:[]}]) {
+      const changed=new Map(files);
+      changed.set(item.path,{...base,...patch});
+      assert.throws(()=>coverage({...corpus,files:changed},[],[],[],reports));
+    }
+  }
+  assert.equal(notes.split("A comparison resizes the store during Array.prototype.sort. Growth assumes numeric order. Shrinkage admits any permutation.").length-1,2);
+  for (const item of reports.filter(f=>f.profile==="arraySortAdjust")) {
+    const base=files.get(item.path);
+    assert.throws(()=>route(base,"typedSortGate"),/diagnostic cannot receive coverage/);
+    for (const patch of [{features:[]},{includes:[]},{sha256:""},{modes:["strict"]},{flags:["onlyStrict"]},{harness:[]}]) {
+      const changed=new Map(files);
+      changed.set(item.path,{...base,...patch});
+      assert.throws(()=>coverage({...corpus,files:changed},[],[],[],reports));
+    }
+  }
+  assert.equal(notes.split("Borrowed locale conversion observes each live element, assuming ASCII digits for the numeric strings.").length-1,3);
+  for (const item of reports.filter(f=>f.profile==="arrayLocaleResize")) {
+    const base=files.get(item.path);
+    assert.throws(()=>route(base,"typedSortGate"),/diagnostic cannot receive coverage/);
+    for (const patch of [{features:[]},{includes:[]},{sha256:""},{modes:["strict"]},{flags:["onlyStrict"]},{harness:[]}]) {
+      const changed=new Map(files);
+      changed.set(item.path,{...base,...patch});
+      assert.throws(()=>coverage({...corpus,files:changed},[],[],[],reports));
+    }
+  }
   for (const item of reports.filter(f=>f.profile==="typedSetSameGrow")) {
     const base=files.get(item.path);
     assert.throws(()=>route(base,"typedSetSameResize"),/diagnostic cannot receive coverage/);
@@ -1809,10 +1971,16 @@ test("mode-sensitive assignment certificates require the complete flag-derived m
 test("milestones are reproducible and a new pin cannot change the denominator in place", () => {
   const { summary } = coverage(corpus, [proof]);
   const h = { revision: pin.revision, files: 1, variants: 2, points: [] };
-  const base = history(h, coverage(corpus, []).summary, "Before Test262");
+  const base = history(h, coverage(corpus, []).summary, "Before Test262", Date.parse("2026-12-27T14:59:59Z"));
   assert.throws(() => history(base, summary));
   assert.throws(() => history(base, summary, "Invalid,name"), /invalid milestone/);
-  const current = history(base, summary, "Sample");
+  const current = history(base, summary, "Sample", Date.parse("2026-12-27T15:00:00Z"));
+  assert.deepEqual(current.points.map(p => p.date), ["2026-12-27","2026-12-28"]);
+  assert.deepEqual(history(current, summary, undefined, Date.parse("2027-03-21T12:00:00Z")), current);
+  for (const date of ["2026-02-29", "2026-12-26", "2026-13-01", "12/28", undefined]) {
+    const points = [base.points[0], { ...current.points[1], date }];
+    assert.throws(() => history({ ...current, points }, summary), /date/);
+  }
   assert.deepEqual(history(current, summary), current);
   assert.throws(() => history({ ...current, revision: "changed" }, summary));
   assert.throws(() => history({ ...current, files: 2 }, summary));
@@ -1820,7 +1988,7 @@ test("milestones are reproducible and a new pin cannot change the denominator in
   assert.match(graph(summary, current), /100\.0000%/);
   const page = historyTable(current).join("\n");
   assert.match(page, /every milestone from the \[empty baseline\]/);
-  assert.match(page, /\| 0 \| Before Test262 \| 0 \| 0 \|\n\| 1 \| Sample \| 1 \| 2 \|/);
+  assert.ok(page.includes("| 0 | 2026-12-27 | Before Test262 | 0 | 0 |\n| 1 | 2026-12-28 | Sample | 1 | 2 |"));
 });
 
 test("source lists partition the exact proof set into bounded pages", () => {

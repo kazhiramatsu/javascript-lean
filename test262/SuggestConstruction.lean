@@ -36,6 +36,7 @@ import Test262TypedJoin
 import Test262TypedWindowDiff
 import Test262TypedInternal
 import Test262TypedJoinDetach
+import Test262ArrayJoinGrowth
 import Test262TypedJoinGrowth
 import Test262TypedJoinOnce
 import Test262TypedInput
@@ -1001,6 +1002,12 @@ private def choose (kind header body : String) : Option String :=
   | ["typedJoinDetach"] => do
     guard (headerOK header)
     guard (typedJoinDetachCandidate body)
+    return kind
+  | ["arrayJoinGrowth"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayJoinGrowth.lexAll body | none
+    let xs ← ArrayJoinGrowth.parse ts
+    guard (ArrayJoinGrowth.verify xs)
     return kind
   | ["typedJoinGrowth"] => do
     guard (headerOK header)

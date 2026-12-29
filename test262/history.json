@@ -7,271 +7,323 @@
       "label": "Before Test262",
       "proved": 0,
       "provedVariants": 0,
-      "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "date": "2026-12-27"
     },
     {
       "label": "Primitives and syntax errors",
       "proved": 53,
       "provedVariants": 100,
-      "digest": "db901fd7ad43d3a6b639340f8bd7b053b0a391387e10469b79278410649c0f10"
+      "digest": "db901fd7ad43d3a6b639340f8bd7b053b0a391387e10469b79278410649c0f10",
+      "date": "2026-12-27"
     },
     {
       "label": "Assignment targets and decimals",
       "proved": 393,
       "provedVariants": 741,
-      "digest": "c62008c25b3f2fda4a62bfde55c4f8f2b565557d8e08747f6bd1d56b844e2dea"
+      "digest": "c62008c25b3f2fda4a62bfde55c4f8f2b565557d8e08747f6bd1d56b844e2dea",
+      "date": "2026-12-27"
     },
     {
       "label": "Methods and early errors",
       "proved": 1544,
       "provedVariants": 2998,
-      "digest": "f842d72c10520d3bb1100747d4ff780289a891a740a7397d9dd51c5947c1faeb"
+      "digest": "f842d72c10520d3bb1100747d4ff780289a891a740a7397d9dd51c5947c1faeb",
+      "date": "2026-12-27"
     },
     {
       "label": "Constructors and string escapes",
       "proved": 1925,
       "provedVariants": 3738,
-      "digest": "c9fba0bd4c6fcaab8bf67a55114dd7e49af15d127348c5c7102721fe272b0801"
+      "digest": "c9fba0bd4c6fcaab8bf67a55114dd7e49af15d127348c5c7102721fe272b0801",
+      "date": "2026-12-27"
     },
     {
       "label": "Classes and early errors",
       "proved": 4487,
       "provedVariants": 8778,
-      "digest": "a47e055628c4ee6ceafecfcb1db3ab9c57fd356c603cc83026c7e3a9dbd8e0e3"
+      "digest": "a47e055628c4ee6ceafecfcb1db3ab9c57fd356c603cc83026c7e3a9dbd8e0e3",
+      "date": "2026-12-27"
     },
     {
       "label": "Promises and object effects",
       "proved": 5650,
       "provedVariants": 10862,
-      "digest": "2e86c90fffc219c3f6ab96b2333598f04f13fc7ad421980e2e56980cc041646b"
+      "digest": "2e86c90fffc219c3f6ab96b2333598f04f13fc7ad421980e2e56980cc041646b",
+      "date": "2026-12-27"
     },
     {
       "label": "Module resolution and async iteration",
       "proved": 7187,
       "provedVariants": 13710,
-      "digest": "88900a522c928b4dcfe1be7977010a4c37120a4abe1c2985f86946909eb79c11"
+      "digest": "88900a522c928b4dcfe1be7977010a4c37120a4abe1c2985f86946909eb79c11",
+      "date": "2026-12-27"
     },
     {
       "label": "Binding patterns and error coverage",
       "proved": 13561,
       "provedVariants": 26427,
-      "digest": "e3f22fbf3230da4def8b34dad4830129fc3291d8966fd79b5a43983060cbf218"
+      "digest": "e3f22fbf3230da4def8b34dad4830129fc3291d8966fd79b5a43983060cbf218",
+      "date": "2026-12-27"
     },
     {
       "label": "Assignment targets and Promise methods",
       "proved": 15514,
       "provedVariants": 30236,
-      "digest": "4ea0cd25d0bad267e3bf2d14586f0db44c343afd39702a97445be27265a4c26f"
+      "digest": "4ea0cd25d0bad267e3bf2d14586f0db44c343afd39702a97445be27265a4c26f",
+      "date": "2026-12-27"
     },
     {
       "label": "Generators and array callbacks",
       "proved": 20249,
       "provedVariants": 39636,
-      "digest": "7349f4f5650645cc26d399298c74bbc4483654e1788a180170331aeccd6d3d04"
+      "digest": "7349f4f5650645cc26d399298c74bbc4483654e1788a180170331aeccd6d3d04",
+      "date": "2026-12-27"
     },
     {
       "label": "Live modules and async control flow",
       "proved": 24728,
       "provedVariants": 48042,
-      "digest": "1fd9b79e6d637b31dcce244ba629590b704422b4ac993f25b55427016210a44d"
+      "digest": "1fd9b79e6d637b31dcce244ba629590b704422b4ac993f25b55427016210a44d",
+      "date": "2026-12-27"
     },
     {
       "label": "Async module graphs and intrinsic properties",
       "proved": 25840,
       "provedVariants": 50070,
-      "digest": "085b9832df5523e86141fb207d1a59967a7245b6c42bbb5a4dd5c0c9b879680d"
+      "digest": "085b9832df5523e86141fb207d1a59967a7245b6c42bbb5a4dd5c0c9b879680d",
+      "date": "2026-12-27"
     },
     {
       "label": "Dynamic imports and Promise diagnostics",
       "proved": 26421,
       "provedVariants": 51202,
-      "digest": "bb606df88c3798d6ac730c3975643fac5411ed2b472b78fb1b5275d708f68a9d"
+      "digest": "bb606df88c3798d6ac730c3975643fac5411ed2b472b78fb1b5275d708f68a9d",
+      "date": "2026-12-27"
     },
     {
       "label": "Super + RegExp + numeric literals",
       "proved": 29617,
       "provedVariants": 57310,
-      "digest": "b2651acdb84ccb8b623400b46dca874b0427dfdf49ff684f6eed1cc45d528f62"
+      "digest": "b2651acdb84ccb8b623400b46dca874b0427dfdf49ff684f6eed1cc45d528f62",
+      "date": "2026-12-28"
     },
     {
       "label": "Binary + iterator + class semantics",
       "proved": 30380,
       "provedVariants": 58732,
-      "digest": "8587aa60941d7737651316f932e6f049d757864ad130d502ad69c7734698583b"
+      "digest": "8587aa60941d7737651316f932e6f049d757864ad130d502ad69c7734698583b",
+      "date": "2026-12-28"
     },
     {
       "label": "Unicode and async functions",
       "proved": 30770,
       "provedVariants": 59512,
-      "digest": "85ba62f044e974f2dfeebcfb390dcf3d7e8bf929b39fb25dae69ce91c352307b"
+      "digest": "85ba62f044e974f2dfeebcfb390dcf3d7e8bf929b39fb25dae69ce91c352307b",
+      "date": "2026-12-28"
     },
     {
       "label": "String calls and deferred evaluation",
       "proved": 31460,
       "provedVariants": 60811,
-      "digest": "6113488069daa44161d418e5d00bc36aa6052894e5be748250463610d4705e5b"
+      "digest": "6113488069daa44161d418e5d00bc36aa6052894e5be748250463610d4705e5b",
+      "date": "2026-12-28"
     },
     {
       "label": "Temporal metadata and statement completions",
       "proved": 32444,
       "provedVariants": 62775,
-      "digest": "38da809f2d44cc3725e5eacb253f99eac219cc1052b1bd05a333864c92439dd8"
+      "digest": "38da809f2d44cc3725e5eacb253f99eac219cc1052b1bd05a333864c92439dd8",
+      "date": "2026-12-28"
     },
     {
       "label": "Temporal receivers and collection iteration",
       "proved": 33122,
       "provedVariants": 64126,
-      "digest": "0562a09ea5db3e79d8ed4f686448d7a0512dd1de6c63aa218ff01bcf3c0b4ea8"
+      "digest": "0562a09ea5db3e79d8ed4f686448d7a0512dd1de6c63aa218ff01bcf3c0b4ea8",
+      "date": "2026-12-28"
     },
     {
       "label": "ISO errors and live Set operations",
       "proved": 33592,
       "provedVariants": 65056,
-      "digest": "95b2d527f0cddbee6183561a996ab0d93da1c43d75b06c2cd0548cf3e775a667"
+      "digest": "95b2d527f0cddbee6183561a996ab0d93da1c43d75b06c2cd0548cf3e775a667",
+      "date": "2026-12-28"
     },
     {
       "label": "ISO strings and asynchronous iteration",
       "proved": 33910,
       "provedVariants": 65689,
-      "digest": "e33df092fb22caba6b912688ca311715cb0e54fa2a4f811429e2069c268b0362"
+      "digest": "e33df092fb22caba6b912688ca311715cb0e54fa2a4f811429e2069c268b0362",
+      "date": "2026-12-28"
     },
     {
       "label": "Native Map insertion and regular expressions",
       "proved": 34131,
       "provedVariants": 66129,
-      "digest": "0e93b1cbaeaa3b63e04655c60c36aa10ae3803852905dd80c17962de60d93077"
+      "digest": "0e93b1cbaeaa3b63e04655c60c36aa10ae3803852905dd80c17962de60d93077",
+      "date": "2026-12-28"
     },
     {
       "label": "Temporal argument order and RegExp captures",
       "proved": 34308,
       "provedVariants": 66477,
-      "digest": "7ac7863a38c6aa9440669cdc477b0103592e57053b22d77ac3bfae2e653a83b5"
+      "digest": "7ac7863a38c6aa9440669cdc477b0103592e57053b22d77ac3bfae2e653a83b5",
+      "date": "2026-12-28"
     },
     {
       "label": "Iterator helpers and calendar identifiers",
       "proved": 34746,
       "provedVariants": 67351,
-      "digest": "62550b5250754d1f263aafd6894f846d820f0e302b5ae67e63036dafc31634b8"
+      "digest": "62550b5250754d1f263aafd6894f846d820f0e302b5ae67e63036dafc31634b8",
+      "date": "2026-12-28"
     },
     {
       "label": "Iterator reentry and calendar fields",
       "proved": 35217,
       "provedVariants": 68284,
-      "digest": "cadf70effdc7ae06928c52b2f2b8a0eec8b918101464b5db25ebe199cdd9b39a"
+      "digest": "cadf70effdc7ae06928c52b2f2b8a0eec8b918101464b5db25ebe199cdd9b39a",
+      "date": "2026-12-28"
     },
     {
       "label": "Date arguments and rounded differences",
       "proved": 35614,
       "provedVariants": 69078,
-      "digest": "113795d76143f8c341f1b9b90e02bce3ac9f0032757d17f63684e2e92b04a75c"
+      "digest": "113795d76143f8c341f1b9b90e02bce3ac9f0032757d17f63684e2e92b04a75c",
+      "date": "2026-12-28"
     },
     {
       "label": "Date effects and RegExp context",
       "proved": 36055,
       "provedVariants": 69945,
-      "digest": "ea984a7f37ba1aee41ab3260b5c803c3441e230f2f9d091329dab759d38eb4b3"
+      "digest": "ea984a7f37ba1aee41ab3260b5c803c3441e230f2f9d091329dab759d38eb4b3",
+      "date": "2026-12-28"
     },
     {
       "label": "Linked calls and ISO dates",
       "proved": 37380,
       "provedVariants": 72154,
-      "digest": "a84ec20f96e2bc1b05ac1dd960f26a21dedd43590123c8318064559922e4384c"
+      "digest": "a84ec20f96e2bc1b05ac1dd960f26a21dedd43590123c8318064559922e4384c",
+      "date": "2026-12-28"
     },
     {
       "label": "Host clocks and prototype properties",
       "proved": 38095,
       "provedVariants": 73395,
-      "digest": "12e0f1aaea670b4c4e12e7c3946deaafc072fdc008071d370216cddd815a5c30"
+      "digest": "12e0f1aaea670b4c4e12e7c3946deaafc072fdc008071d370216cddd815a5c30",
+      "date": "2026-12-28"
     },
     {
       "label": "eval RegExp and array effects 38508",
       "proved": 38508,
       "provedVariants": 74172,
-      "digest": "b3f2c80016fa58f26178389ab8d4b623e4d5f2a206add740b97284fb5fdb734a"
+      "digest": "b3f2c80016fa58f26178389ab8d4b623e4d5f2a206add740b97284fb5fdb734a",
+      "date": "2026-12-28"
     },
     {
       "label": "38915 including resource disposal and eval",
       "proved": 38915,
       "provedVariants": 74984,
-      "digest": "abf4e95575ca046eac832425c275db5708f549620d1e2b51248f02b0b383fdb2"
+      "digest": "abf4e95575ca046eac832425c275db5708f549620d1e2b51248f02b0b383fdb2",
+      "date": "2026-12-29"
     },
     {
       "label": "39038 including Promise queue proofs",
       "proved": 39038,
       "provedVariants": 75215,
-      "digest": "9a544ab5f495ebd0f23fbff32f8cb77399fe3f8cdf7f5bffe998508475497edd"
+      "digest": "9a544ab5f495ebd0f23fbff32f8cb77399fe3f8cdf7f5bffe998508475497edd",
+      "date": "2026-12-29"
     },
     {
       "label": "39133 including generator return proofs",
       "proved": 39133,
       "provedVariants": 75402,
-      "digest": "25599a1785f8541b4f11e8a690e37bb4b9e9c2c2fca2ee2b79cb346a71e3fbd7"
+      "digest": "25599a1785f8541b4f11e8a690e37bb4b9e9c2c2fca2ee2b79cb346a71e3fbd7",
+      "date": "2026-12-29"
     },
     {
       "label": "39815 including typed callback proofs",
       "proved": 39815,
       "provedVariants": 76748,
-      "digest": "da29df038b1e40ef67c1360e220f6d3b2c592289cbc592d643c8c95e280e90da"
+      "digest": "da29df038b1e40ef67c1360e220f6d3b2c592289cbc592d643c8c95e280e90da",
+      "date": "2026-12-29"
     },
     {
       "label": "40386 plus audited species arity splits",
       "proved": 40386,
       "provedVariants": 77871,
-      "digest": "f52cc6f2944f25d30ce08eef09b38f83dabedfe4bfaac8d510e33e4b664fa00c"
+      "digest": "f52cc6f2944f25d30ce08eef09b38f83dabedfe4bfaac8d510e33e4b664fa00c",
+      "date": "2026-12-29"
     },
     {
       "label": "41176 and direct eval scope",
       "proved": 41176,
       "provedVariants": 79396,
-      "digest": "5dc5bb72753873aa58d13f88a038a7eb3ca4c30e7e8e7c69d09fdaf3985d7978"
+      "digest": "5dc5bb72753873aa58d13f88a038a7eb3ca4c30e7e8e7c69d09fdaf3985d7978",
+      "date": "2026-12-29"
     },
     {
       "label": "42596 files and deferred module cycles",
       "proved": 42596,
       "provedVariants": 81856,
-      "digest": "064e1bb778eaa95c82436a268651dc6814e7aa844979fd9404f73d39f0179fdc"
+      "digest": "064e1bb778eaa95c82436a268651dc6814e7aa844979fd9404f73d39f0179fdc",
+      "date": "2026-12-29"
     },
     {
       "label": "43107 files and typed module dependencies",
       "proved": 43107,
       "provedVariants": 82685,
-      "digest": "de6c24a83eedd228126d7dc46ac52f24ca52344b847133fd6de1a4c53e71fa58"
+      "digest": "de6c24a83eedd228126d7dc46ac52f24ca52344b847133fd6de1a4c53e71fa58",
+      "date": "2026-12-29"
     },
     {
       "label": "43323 files and module disposal",
       "proved": 43323,
       "provedVariants": 83095,
-      "digest": "db54bd287b7ce4d030205a4b2cdef21ff8f231efae5be9f5020c8734f206038b"
+      "digest": "db54bd287b7ce4d030205a4b2cdef21ff8f231efae5be9f5020c8734f206038b",
+      "date": "2026-12-29"
     },
     {
       "label": "43517 files with smaller parser",
       "proved": 43517,
       "provedVariants": 83474,
-      "digest": "9523d57e303aa28a45da0bb10584e9482838c5d3a7e84a9e3e245420d231b6c1"
+      "digest": "9523d57e303aa28a45da0bb10584e9482838c5d3a7e84a9e3e245420d231b6c1",
+      "date": "2026-12-29"
     },
     {
       "label": "43651 files with all IsHTMLDDA cases",
       "proved": 43651,
       "provedVariants": 83742,
-      "digest": "40e0ca7925d915060d83c9eefad73a885fbe6e2692d43cb5b26fe825083030e5"
+      "digest": "40e0ca7925d915060d83c9eefad73a885fbe6e2692d43cb5b26fe825083030e5",
+      "date": "2026-12-29"
     },
     {
       "label": "43732 files with calendar chaining",
       "proved": 43732,
       "provedVariants": 83904,
-      "digest": "dee8340550c9fae1f3107dd4a5b3580a79e86017df3d92b2f0c2f7037c455605"
+      "digest": "dee8340550c9fae1f3107dd4a5b3580a79e86017df3d92b2f0c2f7037c455605",
+      "date": "2026-12-29"
     },
     {
       "label": "43836 files with month boundaries",
       "proved": 43836,
       "provedVariants": 84112,
-      "digest": "b12d3a12202369208f776338114d822caab0d15e1ffef04a05fc69754d15d10c"
+      "digest": "b12d3a12202369208f776338114d822caab0d15e1ffef04a05fc69754d15d10c",
+      "date": "2026-12-29"
     },
     {
       "label": "44621 files and calendar balancing",
       "proved": 44621,
       "provedVariants": 85682,
-      "digest": "60e44d4fad5a1b71b4a50900052338ba77ca4ecc00286bb529dedc906c195e62"
+      "digest": "60e44d4fad5a1b71b4a50900052338ba77ca4ecc00286bb529dedc906c195e62",
+      "date": "2026-12-29"
+    },
+    {
+      "label": "45410 files and dated proof history",
+      "proved": 45410,
+      "provedVariants": 87258,
+      "digest": "d382d444ea6fc54d31abd96a04a2403affe5b8352e6ccfbf4bf1f0e7006cb917",
+      "date": "2026-12-30"
     }
   ]
 }

@@ -25,7 +25,7 @@ def fromSlot (k : CalendarYear.Kind) (slot : Slot) : Option DateValue := do
 
 def advance (s : System) (k : CalendarYear.Kind) (v : DateValue) (d : Amount)
     (x : Target) : Option DateValue := do
-  let slot ← move s .days 32 x.slot.year (x.base v + d.elapsed)
+  let slot ← move s .days 130 x.slot.year (x.base v + d.elapsed)
   fromSlot k slot
 
 structure Landed (s : System) (k : CalendarYear.Kind) (slot : Slot) (u : DateValue) : Prop where

@@ -14,6 +14,28 @@ function fixture() {
   return {row,source:"fixture",profile:"typedImmutableGate"};
 }
 
+test("buffer receivers select just their proposal observer and helper roster",()=>{
+  const items = [
+    ["immutable","typedImmutableBufferBrand",[],
+      "1d1aa788e288630145b756f4a375b309cca9cb2eeabf210fbba877cfe3d3c6e0"],
+    ["sliceToImmutable","typedImmutableBufferMethod",["compareArray.js"],
+      "34adc5be5f01111289968086847c4f8b364c4adedab64d3a114fffdc9cb3d9a1"],
+  ];
+  for (const [method,profile,includes,sha256] of items) {
+    const path="test/built-ins/ArrayBuffer/prototype/"+method+"/this-is-not-object.js";
+    const row={...fixture().row,path,sha256,features:["ArrayBuffer","immutable-arraybuffer"],
+      includes,harness:["assert.js","sta.js",...includes]};
+    assert.equal(typedImmutableProfile(path),profile);
+    assert.equal(ordinaryScript({row,profile}),false);
+    route(row,profile);
+    for (const other of ["bufferBuild","typedImmutableAtomic","typedImmutableGate",...items.map(x=>x[1])]) {
+      if (other!==profile) assert.throws(()=>route(row,other));
+    }
+    for (const patch of [{sha256:""}, {flags:["onlyStrict"]}, {modes:["sloppy"]}, {features:[]},
+        {includes:["testTypedArray.js"]}, {harness:[]}]) assert.throws(()=>route({...row,...patch},profile));
+  }
+});
+
 test("only the registered immutable cases may opt in to a different factory roster",()=>{
   const item=fixture(), {row,profile}=item;
   assert.equal(typedImmutableProfile(row.path),profile);

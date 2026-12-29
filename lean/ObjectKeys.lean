@@ -202,6 +202,23 @@ theorem Object.mem_ownKeys (o : Object) (k : Key) :
     k ∈ o.ownKeys ↔ (o.own k).isSome = true :=
   (mem_ordered k _).trans (o.mem_creationOrder k)
 
+/-- A literal whose keys are already in rank order is a fixed point.
+This applies even when several ordinary string keys have equal rank. -/
+theorem Object.ownKeys_of_ordered (o : Object)
+    (h : o.creationOrder.Pairwise (fun a b => a.rank ≤ b.rank)) :
+    o.ownKeys = o.creationOrder := by
+  unfold ownKeys
+  revert h
+  induction o.creationOrder with
+  | nil => exact fun _ => rfl
+  | cons k ks ih =>
+    intro h
+    obtain ⟨first,tail⟩ := List.pairwise_cons.mp h
+    rw [ordered,ih tail]
+    cases ks with
+    | nil => rfl
+    | cons q qs => exact ite_eq_left (first q (List.mem_cons_self ..))
+
 theorem Object.ownKeys_sorted (o : Object) :
     o.ownKeys.Pairwise (fun a b => a.rank ≤ b.rank) := by
   unfold ownKeys

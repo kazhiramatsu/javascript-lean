@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { isFrom, observeFrom } from "./temporal-from.mjs";
 import { Script } from "node:vm";
 import { monthCode, verifyDate, validateYear } from "./temporal-merge.mjs";
 
@@ -7,8 +8,9 @@ const kinds = new Map([
   ["PlainDate","temporalMoveDate"],["PlainDateTime","temporalMoveTime"],
   ["PlainYearMonth","temporalMoveMonth"],["ZonedDateTime","temporalMoveZoned"],
 ]);
-export const moveProfiles = new Set([...kinds.values(),"temporalRows"]);
+export const moveProfiles = new Set([...kinds.values(),"temporalRows","temporalFrom"]);
 export function moveProfile(path) {
+  if (isFrom(path)) return "temporalFrom";
   const p = pattern.exec(path);
   if (!p) return;
   if (p[3] === "constrain-day" && ["indian","islamic-umalqura"].includes(p[4])) {
@@ -58,6 +60,7 @@ export function destination(calendar,start,amount,reject,provider=validateYear) 
 // pass traces allocations, argument identity, abrupt completions and
 // the final object consumed by each TemporalHelpers assertion.
 export function observeMove(row,script,original,ctx) {
+  if (isFrom(row.path)) return observeFrom(row,script,original,ctx);
   const {path}=row;
   const [,family,method,,calendar] = pattern.exec(path);
   assert.equal(lexical(original,"calendar"),calendar,path);

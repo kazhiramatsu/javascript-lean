@@ -62,12 +62,14 @@ open TemporalMerge.Example (ctor)
 def realm : Host :=
   ⟨⟨⟨⟨⟨⟨0,1,2,3,fun _ => 4,5,fun i => i == 3 || i == 5 || i == 7 || i == 9 ||
     i == 10 || i == 11 || i == 12 || i == 13 || i == 15 || i == 16 || i == 17 || i == 18 || i == 20 ||
-    i == 21 || i == 22⟩,
+    i == 21 || i == 22 || i == 23 || i == 24 || i == 25⟩,
     6,7⟩,⟨8,9⟩,10⟩,11,12⟩,13,14,15,16,17,18,19,20⟩,21,22⟩
 
 def prototype :=
-  (TemporalBoundary.Example.prototype.put (key "until") (.data (.object 21) true false true)).put
+  let p := (TemporalBoundary.Example.prototype.put (key "until") (.data (.object 21) true false true)).put
     (key "since") (.data (.object 22) true false true)
+  let m := p.put (key "withCalendar") (.data (.object 23) true false true)
+  (m.put (key "year") (TemporalGetter.field 24)).put (key "monthCode") (TemporalGetter.field 25)
 
 def root (p : Params) :=
   (box "Duration" 13).put (key p.kind.family.name) (.data (.object 3) true false true)
@@ -77,7 +79,7 @@ def arrayProto : Object :=
 
 def world (p : Params) : World Unit :=
   ⟨⟨[root p,{},arrayProto,ctor,prototype,{},box "constructor" 7,{},box "constructor" 9,{},{},{},{},
-      TemporalBuiltin.Example.owner 14,box "negated" 15,{},{},{},{},box "next" 20,{},{},{}],()⟩,fun _ => none,0⟩
+      TemporalBuiltin.Example.owner 14,box "negated" 15,{},{},{},{},box "next" 20,{},{},{},{},{},{}],()⟩,fun _ => none,0⟩
 
 theorem live (p : Params) : Live realm p (world p) := by
   refine ⟨?_,⟨{},rfl,rfl,fun _ => rfl⟩,fun since => ?_⟩

@@ -30,6 +30,26 @@ test("the README retains all milestones and thins only the axis labels", () => {
   }
 });
 
+test("JST day labels preserve both endpoints and every milestone date", () => {
+  for (const dates of [
+    ["2026-12-27"],
+    ["2026-12-27","2026-12-27","2026-12-28","2026-12-30"],
+    Array.from({length:241}, (_, i) => new Date(Date.UTC(2026,11,27+i)).toISOString().slice(0,10)),
+  ]) {
+    const points = dates.map((date, i) => ({ date, label:"Point " + i, proved:i }));
+    const totals = { files:300, proved:dates.length - 1, variants:600, provedVariants:2*(dates.length-1) };
+    const svg = graph({ totals, revision:history.revision, sections:{} }, { points });
+    const labels = [...svg.matchAll(/<text x="([^"]+)"[^>]*>(\d{4}-\d{2}-\d{2})<\/text>/g)];
+    assert.ok(svg.includes(">JST</text>"));
+    assert.equal(labels[0][2], dates[0]);
+    assert.equal(labels.at(-1)[2], dates.at(-1));
+    for (let i=1;i<labels.length;i++) assert.ok(+labels[i][1] - +labels[i-1][1] >= 96);
+    assert.equal((svg.match(/stroke-dasharray/g) ?? []).length,labels.length-1);
+    assert.deepEqual([...svg.matchAll(/<circle [^>]+><title>[^<]*?(\d{4}-\d{2}-\d{2}) JST/g)]
+      .map(m=>m[1]),dates);
+  }
+});
+
 test("the area trends cover the same full history as the README", () => {
   const svg = chart(areas);
   const lines = [...svg.matchAll(/<polyline [^>]*points="([^"]+)"/g)];

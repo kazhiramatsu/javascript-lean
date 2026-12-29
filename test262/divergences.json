@@ -890,6 +890,15 @@
       ]
     },
     {
+      "profile": "methodConstructors",
+      "phase": "positive",
+      "expected": null,
+      "observed": "missing method",
+      "files": [
+        "test/built-ins/Math/sumPrecise/not-a-constructor.js"
+      ]
+    },
+    {
       "profile": "evalPreflightSloppy",
       "phase": "positive",
       "expected": null,
@@ -1083,6 +1092,16 @@
       "observed": "Test262Error",
       "files": [
         "test/built-ins/Atomics/isLockFree/corner-cases.js"
+      ]
+    },
+    {
+      "profile": "bufferSlice",
+      "phase": "positive",
+      "expected": null,
+      "observed": "TypeError",
+      "message": "SharedArrayBuffer subclass returned this from species constructor",
+      "files": [
+        "test/built-ins/SharedArrayBuffer/prototype/slice/zero-length-buffer.js"
       ]
     }
   ],

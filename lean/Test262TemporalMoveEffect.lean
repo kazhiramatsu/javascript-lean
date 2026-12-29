@@ -40,6 +40,9 @@ def Effect (strict : Bool) (r : Host) (c : Context) (e : Env) (w : World S)
       Initialized (.script strict) e k (.object i) f
   | .date k x => ∃ i v, Made strict r c e x w a i v t b ∧
       Initialized (.script strict) e k (.object i) f
+  | .inspect src expected => f = e ∧ ∃ i v,
+      Receiver strict r c e w a i v t b src ∧ Shift.Valid c.p.system c.p.kind v ∧
+      At r.host c.p v t b i ∧ Observed expected c.p v
   | .normal call expected => f = e ∧ ∃ v,
       Invoked strict r c e w a call (.normal v) t b ∧ Observed expected c.p v
   | .rejected call => f = e ∧ call.reject = true ∧ Invoked strict r c e w a call .rangeError t b

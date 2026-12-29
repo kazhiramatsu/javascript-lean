@@ -3,9 +3,12 @@ import { sha256 } from "./inventory.mjs";
 import { constructors, verifyResizeHelpers } from "./for-of-resize.mjs";
 
 const directory = "test/built-ins/TypedArray/prototype/join/";
+const borrowed = "test/built-ins/Array/prototype/join/";
 const sizes = new Map([
   [directory+"coerced-separator-grow.js",6],
   [directory+"coerced-separator-shrink.js",2],
+  [borrowed+"coerced-separator-grow.js",6],
+  [borrowed+"coerced-separator-shrink.js",2],
   [directory+"separator-tostring-once-after-resized.js",0],
 ]);
 const basic = new Map([
@@ -14,6 +17,7 @@ const basic = new Map([
 ]);
 
 export function joinResizeProfile(path) {
+  if (sizes.has(path) && path.startsWith(borrowed)) return "arrayJoinGrowth";
   if (sizes.has(path)) return sizes.get(path) ? "typedJoinGrowth" : "typedJoinOnce";
 }
 
@@ -30,7 +34,7 @@ export function joinResizePlan(row,source,harness,profile) {
   const {path} = row;
   joinResizeMetadata(row,profile);
   assert.equal(sha256(source),row.sha256,path);
-  if (profile === "typedJoinGrowth") verifyResizeHelpers(row,harness,false);
+  if (profile !== "typedJoinOnce") verifyResizeHelpers(row,harness,false);
   else for (const [name,digest] of basic) assert.equal(sha256(harness.get(name)),digest,name);
   return ctx => observe(ctx,path,sizes.get(path));
 }
@@ -39,10 +43,12 @@ export function joinResizePlan(row,source,harness,profile) {
 // The VM must allow the pinned helper's subclass constructor factory.
 function observe(ctx,path,target) {
   const once = target === 0;
+  const ordinary = path.startsWith(borrowed);
   const roster = once ? [ctx.Int8Array] : constructors(ctx,path);
   const plan = (once ? [false] : [true,false]).flatMap(fixed => roster.map(C => ({C,fixed})));
   const [start,maximum,token] = once ? [3,5,"-"] : [4,8,"."];
   const typed = Object.getPrototypeOf(ctx.Int8Array.prototype);
+  const lengthGetter = Object.getOwnPropertyDescriptor(typed,"length").get;
   const proto = ctx.ArrayBuffer.prototype;
   const seen = new Set();
   let index = 0, buffer, view, expected;
@@ -65,7 +71,7 @@ function observe(ctx,path,target) {
     const {C} = plan[index];
     assert.equal(Object.getPrototypeOf(view),C.prototype,path);
     assert.equal(view.buffer,buffer,path);
-    assert.deepEqual([view.byteOffset,view.length,view.byteLength],[0,length,length*width()],path);
+    assert.deepEqual([view.byteOffset,Reflect.apply(lengthGetter,view,[]),view.byteLength],[0,length,length*width()],path);
     const zero = C.name.includes("Big") ? 0n : 0;
     for (let i=0; i<Math.max(start,length); i++) assert.equal(view[i],i<length ? zero : undefined,path);
   }
@@ -96,9 +102,26 @@ function observe(ctx,path,target) {
       return out;
     }
   });
-  typed.join = new Proxy(typed.join,{
+  // The generic method performs Get(length) before invoking the separator.
+  // Exempt observation code from its own probe by using the saved accessor.
+  if (ordinary) {
+    Object.defineProperty(typed,"length",{
+      get: new Proxy(lengthGetter,{
+        apply(fn,self,args) {
+          step("length","convert");
+          assert.equal(self,view,path);
+          assert.equal(args.length,0,path);
+          const value = Reflect.apply(fn,self,args);
+          assert.equal(value,start,path);
+          return value;
+        }
+      })
+    });
+  }
+  const holder = ordinary ? ctx.Array.prototype : typed;
+  holder.join = new Proxy(holder.join,{
     apply(fn,self,args) {
-      step("join","convert");
+      step("join",ordinary ? "length" : "convert");
       assert.equal(args.length,1,path);
       view = self;
       if (once) allocated(self.buffer);

@@ -21,6 +21,7 @@ import { keyProfile, validateKeyDifference } from "./key-conversion.mjs";
 import { publicationPath, publicationProfile, validatePublication } from "./eval-publication.mjs";
 import { evalSpreadPath, validateEvalSpread } from "./call-eval-spread.mjs";
 import { annexNestedPath, validateAnnexNested } from "./annex-local-alias.mjs";
+import { emptySharedPath, validateEmptyShared } from "./buffer-slice-difference.mjs";
 import { atomicLockFreePath, validateAtomicLockFree } from "./atomic-lock-free-difference.mjs";
 import { atomicCapturedProfile, validateAtomicCaptured } from "./atomic-captured.mjs";
 import { atomicRevalidateDifference, validateAtomicRevalidate } from "./atomic-revalidate.mjs";
@@ -136,6 +137,8 @@ export function differenceMetadata(row,profile) {
     validateEvalSpread(row,profile);
   } else if (profile === "annexNested") {
     validateAnnexNested(row,profile);
+  } else if (profile === "bufferSlice") {
+    validateEmptyShared(row,profile);
   } else if (profile === "atomicLockFree") {
     validateAtomicLockFree(row,profile);
   } else if (profile === "atomicCaptured" || profile === "atomicCapturedDetach") {
@@ -150,8 +153,8 @@ export function differenceMetadata(row,profile) {
     validateCallTail(row,profile);
   } else if (profile === templateTailProfile) {
     validateTemplateTail(row,profile);
-  } else if (profile === "editionMetadata") {
-    validateSum(row);
+  } else if (profile === "editionMetadata" || profile === "methodConstructors") {
+    validateSum(row,profile);
   } else if (profile === "intlGetter" || profile === "intlBrand") {
     validateVariant(row,profile);
   } else if (profile === "regExpSetFold") {
@@ -236,6 +239,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
   for (const path of byPath.keys()) {
     assert.notEqual(path,annexNestedPath,"unexpected nested declaration credit");
     assert.ok(!exportedResource(path),"unexpected resource export credit for " + path);
+    assert.notEqual(path,emptySharedPath,"unexpected empty shared slice credit");
     assert.notEqual(path,atomicLockFreePath,"unexpected fractional atomic size credit");
     assert.ok(!atomicCapturedProfile(path),"unexpected atomic length credit for " + path);
     assert.ok(!atomicRevalidateDifference(path),"unexpected atomics credit for " + path);
@@ -319,13 +323,26 @@ export function validateLabel(label) {
   assert.match(label, /^[a-zA-Z0-9 .+/-]{1,44}$/, "invalid milestone name");
 }
 
-export function history(previous, summary, label) {
+function checkDate(day, prior) {
+  assert.match(day, /^\d{4}-\d{2}-\d{2}$/, "invalid milestone date");
+  const time = Date.parse(day + "T00:00:00Z");
+  assert.ok(Number.isFinite(time) && new Date(time).toISOString().slice(0,10) === day,
+    "invalid milestone date");
+  if (prior) assert.ok(day >= prior, "milestone dates must be chronological");
+}
+
+// Only a new proof set gets a date. A later replay or retry must preserve
+// the recorded day, even when it finishes after midnight in Japan.
+export function history(previous, summary, label, now = Date.now()) {
   assert.equal(previous.revision, summary.revision, "start a new series for a new Test262 revision");
   const { files, variants, proved, provedVariants } = summary.totals;
   assert.equal(previous.files, files, "file denominator changed");
   assert.equal(previous.variants, variants, "variant denominator changed");
   const points = previous.points.slice();
+  let prior;
   for (const p of points) {
+    checkDate(p.date, prior);
+    prior = p.date;
     validateLabel(p.label);
     assert.match(p.digest, /^[\da-f]{64}$/);
     assert.ok(Number.isInteger(p.proved) && p.proved >= 0 && p.proved <= files);
@@ -340,7 +357,9 @@ export function history(previous, summary, label) {
     assert.ok(label, "proof set changed, record a new milestone with --record");
     validateLabel(label);
     assert.ok(!points.some(p => p.label === label), "use a distinct milestone name");
-    points.push({ label, proved, provedVariants, digest: summary.digest });
+    const date = new Date(now + 9 * 60 * 60 * 1000).toISOString().slice(0,10);
+    checkDate(date, prior);
+    points.push({ label, proved, provedVariants, digest: summary.digest, date });
   }
   return { revision: summary.revision, files, variants, points };
 }

@@ -26,6 +26,25 @@ export const noDiagnostic = Object.freeze(["await-using", "using"].flatMap(kind 
   ["array", "object"].map(pattern => "test/language/statements/" + kind + "/syntax/" +
     kind + "-invalid-" + pattern + "bindingpattern-after-bindingidentifier.js")).concat(cyclePath,rejectedClosePath));
 
+function fetchArchive(url, path) {
+  execFileSync("curl", ["-q", "--proto", "=https", "--fail", "--location",
+    "--retry", "2", "--max-time", "360", "--silent", "--show-error", url, "-o", path]);
+}
+
+// Only the compressed input may be shared across runs. Never extract an
+// unverified cache entry or publish a partially downloaded archive.
+export function verifiedArchive(cache, scratch, source, fetch = fetchArchive) {
+  assert.match(source.revision, /^[0-9a-f]{40}$/);
+  assert.match(source.archiveSha256, /^[0-9a-f]{64}$/);
+  const path = join(cache, "source.tar.gz");
+  if (existsSync(path) && sha256(readFileSync(path)) === source.archiveSha256) return path;
+  const file = join(scratch, "download.tar.gz");
+  fetch("https://codeload.github.com/tc39/test262/tar.gz/" + source.revision, file);
+  assert.equal(sha256(readFileSync(file)), source.archiveSha256, "unexpected Test262 archive");
+  renameSync(file, path);
+  return path;
+}
+
 export function checkout() {
   // A local checkout is convenient for offline runs. Verify its complete
   // test/ and harness/ trees by content just like the downloaded snapshot.
@@ -37,12 +56,7 @@ export function checkout() {
   mkdirSync(cache, { recursive: true });
   const dir = mkdtempSync(join(cache, "fetch-"));
   try {
-    assert.match(pin.revision, /^[0-9a-f]{40}$/);
-    const url = "https://codeload.github.com/tc39/test262/tar.gz/" + pin.revision;
-    const archive = join(dir, "archive.tar.gz");
-    execFileSync("curl", ["-q", "--proto", "=https", "--fail", "--location",
-      "--retry", "3", "--max-time", "240", "--silent", "--show-error", url, "-o", archive]);
-    assert.equal(sha256(readFileSync(archive)), pin.archiveSha256, "unexpected Test262 archive");
+    const archive = verifiedArchive(cache, dir, pin);
     execFileSync("tar", ["-xzf", archive, "-C", dir,
       name + "/test", name + "/harness", name + "/LICENSE"]);
     renameSync(join(dir, name), path);
