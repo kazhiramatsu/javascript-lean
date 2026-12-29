@@ -13,6 +13,7 @@ import Test262DynamicSource
 import Test262ModuleThen
 import Test262ModuleBindings
 import Test262ModuleSourceIndirect
+import Test262ModuleSourceRefusal
 import Test262ModuleSourceAwait
 import Test262ModuleSourceExport
 import Test262ModuleSourceRealmProof

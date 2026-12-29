@@ -865,6 +865,7 @@ const groups = {
   ReplayImportSpace: ["ModuleSpace", "AsyncSpace", "AsyncSpaceStrict", "AsyncSpaceSloppy"],
   ReplayModules: [
     "AsyncSourceIndirect",
+    "AsyncSourceRefusal",
     "AsyncSourceAwait", "ModuleSourceExport", "ModuleSourceRealm", "ModuleSourceRealmHelper",
     "ModuleOrder", "ModuleOrderEdition",
     "ModuleJSON", "ModuleJSONProperty", "ModuleAsyncJSON",

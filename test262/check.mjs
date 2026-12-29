@@ -3469,6 +3469,7 @@ const modules = [
   "Test262ModuleSourceBinding", "Test262ModuleSourceBindingRead", "Test262ModuleSourceExport",
   "Test262ModuleSourceAwait",
   "Test262ModuleSourceThrows", "Test262ModuleSourceIndirect",
+  "Test262ModuleSourceRefusalScript", "Test262ModuleSourceRefusalLoad", "Test262ModuleSourceRefusalQueue", "Test262ModuleSourceRefusal",
   "Test262ObjectAttributesLocked", "Test262ObjectAttributesLoop", "Test262ObjectAttributesCreation",
   "Test262ObjectAttributesOutcome", "Test262ObjectAttributesRead", "Test262ObjectAttributes",
   "ObjectTypedInput", "ObjectTypedInputRun", "Test262TypedInputRead", "Test262TypedInputRealm",
@@ -3532,6 +3533,7 @@ const checks = [
   "Test262TypedInputCellsTests",
   "Test262TypedInputTests",
   "Test262ModuleSourceIndirectTests",
+  "Test262ModuleSourceRefusalTests",
   "Test262ModuleSourceAwaitTests",
   "Test262ModuleSourceExportTests", "Test262ModuleSourceRealmTests",
   "Test262ObjectAttributesTests",
@@ -5130,7 +5132,7 @@ const checks = [
   "ObjectAssignAudit", "Test262AssignAudit", "Test262AssignControls",
   "ObjectProxyAudit", "ObjectPrototypeAudit", "Test262AssignProxyAudit", "ObjectProxyControls",
   "ObjectArrayAudit", "Test262AssignArrayAudit", "Test262AssignArrayBoundary", "Test262AssignArrayControls"];
-const importScripts = new Set(["asyncSourceIndirect", "asyncSourceAwait", ...streamProfiles, ...optionScripts, ...argumentScripts, ...namespaceScripts, "asyncSourceReject", "asyncDynamic", "asyncMissing", "asyncThen", "asyncThenGlobal"]);
+const importScripts = new Set(["asyncSourceRefusal", "asyncSourceIndirect", "asyncSourceAwait", ...streamProfiles, ...optionScripts, ...argumentScripts, ...namespaceScripts, "asyncSourceReject", "asyncDynamic", "asyncMissing", "asyncThen", "asyncThenGlobal"]);
 const moduleGraphs = new Set([
   "moduleSourceExport", "moduleSourceRealm", "moduleSourceRealmHelper",
   cycleProfile, metaProfile, "dynamicUnaryRejected", "dynamicCoveredRejected",
@@ -6610,6 +6612,7 @@ const profiles = {
   moduleAsync: { phase: "positive", template: "ModuleAsync", asyncModule: true },
   moduleAsyncDynamic: { phase: "positive", template: "ModuleDynamic", asyncModule: true },
   asyncSourceIndirect: { phase: "positive", template: "AsyncSourceIndirect", includes: ["asyncHelpers.js"] },
+  asyncSourceRefusal: { phase: "positive", template: "AsyncSourceRefusal", includes: ["asyncHelpers.js"] },
   asyncSourceAwait: { phase: "positive", template: "AsyncSourceAwait", includes: ["asyncHelpers.js"] },
   asyncSourceReject: { phase: "positive", template: "AsyncSourceReject" },
   asyncDynamic: { phase: "positive", template: "AsyncDynamic" },

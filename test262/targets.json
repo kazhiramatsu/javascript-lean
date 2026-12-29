@@ -44951,5 +44951,8 @@
   "typedLocaleCapture": [
     "test/built-ins/TypedArray/prototype/toLocaleString/BigInt/calls-tolocalestring-from-each-value.js",
     "test/built-ins/TypedArray/prototype/toLocaleString/calls-tolocalestring-from-each-value.js"
+  ],
+  "asyncSourceRefusal": [
+    "test/language/module-code/source-phase-import/import-source.js"
   ]
 }

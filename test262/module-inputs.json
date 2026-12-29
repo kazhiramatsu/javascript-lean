@@ -1861,6 +1861,12 @@
   "test/language/module-code/namespace/internals/super-access-to-tdz-binding.js": [],
   "test/language/module-code/namespace/internals/super-set-to-tdz-binding-with-accessor.js": [],
   "test/language/module-code/parse-export-empty.js": [],
+  "test/language/module-code/source-phase-import/import-source.js": [
+    "./ensure-linking-error_FIXTURE.js",
+    "./import-source-binding-name-2_FIXTURE.js",
+    "./import-source-binding-name_FIXTURE.js",
+    "./import-source-newlines_FIXTURE.js"
+  ],
   "test/language/module-code/source-phase-import/reexport-source-binding-named-import.js": [
     "./reexport-source-binding_FIXTURE.js"
   ],
