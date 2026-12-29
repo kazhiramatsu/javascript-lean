@@ -51210,5 +51210,29 @@
     "test/built-ins/Temporal/PlainYearMonth/prototype/until/exact-multiple-of-larger-unit.js",
     "test/built-ins/Temporal/ZonedDateTime/prototype/since/exact-multiple-of-larger-unit.js",
     "test/built-ins/Temporal/ZonedDateTime/prototype/until/exact-multiple-of-larger-unit.js"
+  ],
+  "usingAccess": [
+    "test/language/statements/using/Symbol.dispose-getter.js",
+    "test/language/statements/using/Symbol.dispose-method-called-with-correct-this.js",
+    "test/language/statements/using/gets-initializer-Symbol.dispose-property-once.js",
+    "test/language/statements/using/initializer-disposed-at-end-of-block.js",
+    "test/language/statements/using/initializer-disposed-at-end-of-functionbody.js"
+  ],
+  "usingAccessAsync": [
+    "test/language/statements/await-using/Symbol.asyncDispose-getter.js",
+    "test/language/statements/await-using/Symbol.asyncDispose-method-called-with-correct-this.js",
+    "test/language/statements/await-using/Symbol.asyncDispose-method-not-async.js",
+    "test/language/statements/await-using/Symbol.dispose-getter.js",
+    "test/language/statements/await-using/Symbol.dispose-method-called-with-correct-this.js",
+    "test/language/statements/await-using/await-using-Symbol.asyncDispose-allows-non-promise-return-value.js",
+    "test/language/statements/await-using/gets-initializer-Symbol.asyncDispose-property-once.js",
+    "test/language/statements/await-using/gets-initializer-Symbol.dispose-property-once.js",
+    "test/language/statements/await-using/initializer-Symbol.asyncDispose-called-at-end-of-block.js",
+    "test/language/statements/await-using/initializer-Symbol.dispose-called-at-end-of-block.js"
+  ],
+  "usingAccessOrder": [
+    "test/language/statements/await-using/gets-initializer-Symbol.dispose-after-Symbol.asyncDispose-is-null.js",
+    "test/language/statements/await-using/gets-initializer-Symbol.dispose-after-Symbol.asyncDispose-is-undefined.js",
+    "test/language/statements/await-using/gets-initializer-does-not-read-Symbol.dispose-if-Symbol.asyncDispose-exists.js"
   ]
 }
