@@ -286,6 +286,17 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "uriHooks" ||
         profile === "arrayPrototypeIndex" ||
         profile === "arraySparseSplice" ||
+        profile === "annexHtml" ||
+        profile === "arrayWritableProbe" ||
+        profile === "objectPreventGrowth" ||
+        profile === "uriAscii" ||
+        profile === "dateInheritedProperty" ||
+        profile === "globalLockedShadow" ||
+        profile === "arrayJoinNumbers" ||
+        profile === "dateObjectIdentity" ||
+        profile === "argumentBagTag" ||
+        profile === "globalBagFailure" ||
+        profile === "keyedResume" || profile === "keyedResumeMetadata" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;

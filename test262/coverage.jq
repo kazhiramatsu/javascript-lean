@@ -744,6 +744,9 @@ def regularExpressionsAndScopes:
   and .profiles.temporalRejectLoop.files >= 29 and .profiles.temporalRejectLoop.variants == 2 * .profiles.temporalRejectLoop.files
   and .profiles.temporalDurationReject.files >= 60 and .profiles.temporalDurationReject.variants == 2 * .profiles.temporalDurationReject.files
   and .profiles.temporalFraction.files >= 16 and .profiles.temporalFraction.variants == 2 * .profiles.temporalFraction.files
+  and .profiles.annexHtml.files >= 30 and .profiles.annexHtml.variants == 2 * .profiles.annexHtml.files
+  and .profiles.keyedResume.files >= 16 and .profiles.keyedResume.variants == 2 * .profiles.keyedResume.files
+  and .profiles.keyedResumeMetadata.files >= 6 and .profiles.keyedResumeMetadata.variants == 2 * .profiles.keyedResumeMetadata.files
   and .profiles.annexMethods.files >= 56 and .profiles.annexMethods.variants == 2 * .profiles.annexMethods.files
   and .profiles.annexConstructors.files >= 16 and .profiles.annexConstructors.variants == 2 * .profiles.annexConstructors.files
   and .profiles.temporalAlias.files >= 26 and .profiles.temporalAlias.variants == 2 * .profiles.temporalAlias.files
@@ -1138,6 +1141,13 @@ def callbacksAndDescriptors:
   and .profiles.arrayConfigGuard.files >= 1 and .profiles.arrayConfigGuard.variants == 2 * .profiles.arrayConfigGuard.files
   and .profiles.arrayHiddenIndex.files >= 1 and .profiles.arrayHiddenIndex.variants == 2 * .profiles.arrayHiddenIndex.files
   and .profiles.arrayPrototypeIndex.files >= 1 and .profiles.arrayPrototypeIndex.variants == 2 * .profiles.arrayPrototypeIndex.files
+  and .profiles.arrayWritableProbe.files >= 1 and .profiles.arrayWritableProbe.variants == 2 * .profiles.arrayWritableProbe.files
+  and .profiles.objectPreventGrowth.files >= 1 and .profiles.objectPreventGrowth.variants == 2 * .profiles.objectPreventGrowth.files
+  and .profiles.dateInheritedProperty.files >= 1 and .profiles.dateInheritedProperty.variants == 2 * .profiles.dateInheritedProperty.files
+  and .profiles.globalLockedShadow.files >= 1 and .profiles.globalLockedShadow.variants == 2 * .profiles.globalLockedShadow.files
+  and .profiles.dateObjectIdentity.files >= 1 and .profiles.dateObjectIdentity.variants == 2 * .profiles.dateObjectIdentity.files
+  and .profiles.argumentBagTag.files >= 1 and .profiles.argumentBagTag.variants == 2 * .profiles.argumentBagTag.files
+  and .profiles.globalBagFailure.files >= 1 and .profiles.globalBagFailure.variants == 2 * .profiles.globalBagFailure.files
   and .profiles.descriptorFlow.files >= 18 and .profiles.descriptorFlow.variants == 2 * .profiles.descriptorFlow.files
   and .profiles.descriptorFlowHelper.files >= 14 and .profiles.descriptorFlowHelper.variants == 2 * .profiles.descriptorFlowHelper.files
   and .profiles.statementPair.files >= 32 and .profiles.statementPair.variants == 2 * .profiles.statementPair.files
@@ -1354,6 +1364,7 @@ def typedArraysAndOperators:
   and .profiles.uriUnitsRaw.files >= 2 and .profiles.uriUnitsRaw.variants == 2 * .profiles.uriUnitsRaw.files
   and .profiles.uriUnits.files >= 8 and .profiles.uriUnits.variants == 2 * .profiles.uriUnits.files
   and .profiles.uriHooks.files >= 4 and .profiles.uriHooks.variants == 2 * .profiles.uriHooks.files
+  and .profiles.uriAscii.files >= 4 and .profiles.uriAscii.variants == 2 * .profiles.uriAscii.files
   and .profiles.accessorCatalogue.files >= 9 and .profiles.accessorCatalogue.variants == 2 * .profiles.accessorCatalogue.files
   and .profiles.typedJoinGrowth.files >= 2 and .profiles.typedJoinGrowth.variants == 2 * .profiles.typedJoinGrowth.files
   and .profiles.typedJoinOnce.files >= 1 and .profiles.typedJoinOnce.variants == 2 * .profiles.typedJoinOnce.files
@@ -1878,7 +1889,7 @@ def arraysAndModules:
   and .profiles.unmapped.files >= 4 and .profiles.unmapped.variants >= 7
   and .profiles.unmappedProperties.files >= 1 and .profiles.unmappedProperties.variants >= 1
   and ([.proofs[].path | select(startswith("test/language/arguments-object/unmapped/"))] | length) == 5
-  and .profiles.argumentMapProperties.files >= 85 and .profiles.argumentMapProperties.variants >= 143
+  and .profiles.argumentMapProperties.files >= 86 and .profiles.argumentMapProperties.variants >= 145
   and ([.proofs[].path | select(startswith("test/language/arguments-object/mapped/"))] | length) == 43
   and .profiles.objectDefaults.files >= 18 and .profiles.objectDefaults.variants >= 36
   and .profiles.functionMetadata.files >= 69 and .profiles.functionMetadata.variants >= 138
@@ -2253,7 +2264,7 @@ def modesAndDiagnostics:
     | ($exp | length) == 2 and all($exp[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "sineAccuracyDiagnostic")] | length) == 1
-  and .summary.pending["Host assumption"] == 114
+  and .summary.pending["Host assumption"] == 115
   and ([.diagnostics.proofs[] | select(.profile == "asyncAtomicPair")] as $pairs
     | ($pairs | length) == 4 and all($pairs[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
@@ -2362,6 +2373,9 @@ def modesAndDiagnostics:
   and ([.diagnostics.proofs[] | select(.profile == "arraySparseSplice")] as $cases
     | ($cases | length) == 1 and all($cases[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "arrayJoinNumbers")] as $cases
+    | ($cases | length) == 1 and all($cases[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "typedSetSameGrow")] as $cases
     | ($cases | length) == 1 and all($cases[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
@@ -2458,7 +2472,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 12269 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 12319 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1

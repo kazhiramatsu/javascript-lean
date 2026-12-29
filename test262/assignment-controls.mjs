@@ -624,6 +624,14 @@ export function compareAssignments(harness) {
     ["ArrayConfigGuard",2,2,"false"],
     ["ArrayHiddenIndex",2,1,"false"],
     ["ArrayPrototypeIndex",1,2,"false"],
+    ["ArrayWritableProbe",2,1,"properties"],
+    ["ArgumentDetach",0,1,"properties",1,"properties"],
+    ["ObjectPreventGrowth",2,2,"false"],
+    ["DateInheritedProperty",2,2,"properties"],
+    ["GlobalLockedShadow",2,1,"false"],
+    ["DateObjectIdentity",2,2,"false"],
+    ["ArgumentBagTag",1,2,"false"],
+    ["GlobalBagFailure",1,1,"false"],
     ["DescriptorDiagnostic",2,2,"properties"],
   ]) {
     for (const [suffix, total, valid, include = helper] of [

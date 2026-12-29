@@ -30,6 +30,13 @@ import Test262ArrayLengthRestore
 import Test262ArrayConfigGuard
 import Test262ArrayHiddenIndex
 import Test262ArrayPrototypeIndex
+import Test262ArrayWritableProbe
+import Test262ObjectPreventGrowth
+import Test262DateInheritedProperty
+import Test262GlobalLockedShadow
+import Test262DateObjectIdentity
+import Test262ArgumentBagTag
+import Test262GlobalBagFailure
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -235,6 +242,48 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := ArrayPrototypeIndex.lexAll body | none
     let p ← ArrayPrototypeIndex.parse ts
     guard (ArrayPrototypeIndex.check p)
+    return kind
+  | ["arrayWritableProbe"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayWritableProbe.lexAll body | none
+    let p ← ArrayWritableProbe.parse ts
+    guard (ArrayWritableProbe.check p)
+    return kind
+  | ["objectPreventGrowth"] => do
+    guard (headerOK header)
+    let .ok ts := ObjectPreventGrowth.lexAll body | none
+    let p ← ObjectPreventGrowth.parse ts
+    guard (ObjectPreventGrowth.check p)
+    return kind
+  | ["dateInheritedProperty"] => do
+    guard (headerOK header)
+    let .ok ts := DateInheritedProperty.lexAll body | none
+    let p ← DateInheritedProperty.parse ts
+    guard (DateInheritedProperty.check p)
+    return kind
+  | ["globalLockedShadow"] => do
+    guard (headerOK header)
+    let .ok ts := GlobalLockedShadow.lexAll body | none
+    let p ← GlobalLockedShadow.parse ts
+    guard (GlobalLockedShadow.check p)
+    return kind
+  | ["dateObjectIdentity"] => do
+    guard (headerOK header)
+    let .ok ts := DateObjectIdentity.lexAll body | none
+    let p ← DateObjectIdentity.parse ts
+    guard (DateObjectIdentity.check p)
+    return kind
+  | ["argumentBagTag"] => do
+    guard (headerOK header)
+    let .ok ts := ArgumentBagTag.lexAll body | none
+    let p ← ArgumentBagTag.parse ts
+    guard (ArgumentBagTag.check p)
+    return kind
+  | ["globalBagFailure"] => do
+    guard (headerOK header)
+    let .ok ts := GlobalBagFailure.lexAll body | none
+    let p ← GlobalBagFailure.parse ts
+    guard (GlobalBagFailure.check p)
     return kind
   | _ => none
 
