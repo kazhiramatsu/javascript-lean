@@ -1389,6 +1389,8 @@ def typedArraysAndOperators:
   and .profiles.typedFilterDetach.files >= 2 and .profiles.typedFilterDetach.variants == 2 * .profiles.typedFilterDetach.files
   and .profiles.typedFilterDraftDetach.files >= 1 and .profiles.typedFilterDraftDetach.variants == 2 * .profiles.typedFilterDraftDetach.files
   and .profiles.typedFilterDraftShrink.files >= 1 and .profiles.typedFilterDraftShrink.variants == 2 * .profiles.typedFilterDraftShrink.files
+  and .profiles.atomicCellTyped.files >= 18 and .profiles.atomicCellTyped.variants == 2 * .profiles.atomicCellTyped.files
+  and .profiles.atomicCell.files >= 10 and .profiles.atomicCell.variants == 2 * .profiles.atomicCell.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files

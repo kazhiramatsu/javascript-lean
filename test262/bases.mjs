@@ -450,6 +450,9 @@ const groups = {
   ReplayAtomicAccess: [
     "AtomicAccessBoth", "AtomicAccessHelpers", "AtomicAccessTyped", "AtomicAccess",
   ],
+  ReplayAtomicCell: [
+    "AtomicCellTyped", "AtomicCell",
+  ],
   ReplayEval: [
     "ArrowEnvironmentSloppy", "ArrowEnvironment", "ArrowEnvironmentStrict",
     "ArrowSuper",
