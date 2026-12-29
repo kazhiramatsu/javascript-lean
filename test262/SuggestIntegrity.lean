@@ -73,6 +73,8 @@ import Test262DateDisplayYear
 import Test262DateDisplayYearZone
 import Test262DateParseLimit
 import Test262DateReduced
+import Test262ProxyForward
+import Test262DateCoercion
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -536,6 +538,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := DateReduced.lexAll body | none
     let p ← DateReduced.parse ts
     guard (DateReduced.check p)
+    return kind
+  | ["proxyForward"] => do
+    guard (headerOK header)
+    let .ok ts := ProxyForward.lexAll body | none
+    let xs ← ProxyForward.parse ts
+    guard (ProxyForward.verify xs)
+    return kind
+  | ["dateCoercion"] => do
+    guard (headerOK header)
+    let .ok ts := DateCoercion.lexAll body | none
+    let p ← DateCoercion.parse ts
+    guard (DateCoercion.check p)
     return kind
   | _ => none
 

@@ -201,6 +201,7 @@ const groups = {
   ReplayGlobalVisibility: ["GlobalVisibility","GlobalVisibilityEval"],
   ReplayIteratorZipBasic: ["IteratorZipBasic"],
   ReplayGlobalPrimitive: ["GlobalPrimitive","GlobalPrimitiveSloppy","GlobalPrimitiveStrict","GlobalPrimitiveEval"],
+  ReplayGlobalIdentity: ["GlobalIdentity","GlobalIdentityStrict"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],
@@ -1713,6 +1714,8 @@ const groups = {
   ReplayDateDisplayYearZone: ["DateDisplayYearZone"],
   ReplayDateParseLimit: ["DateParseLimit"],
   ReplayDateReduced: ["DateReduced"],
+  ReplayProxyForward: ["ProxyForward"],
+  ReplayDateCoercion: ["DateCoercion"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
