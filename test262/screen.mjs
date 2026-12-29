@@ -218,6 +218,19 @@ async function screen(input, path, jobs) {
       const report = capabilities();
       const { dateCapabilities } = await import("./date-reentry.mjs");
       const inv = inventory();
+      const {spawnSync:probeDefer} = await import("node:child_process");
+      const specs = ["import.defer('a');","void import.defer('x')","import defer * as child from 'x';"];
+      report.defer = [process.execPath,process.env.TEST262_TEMPORAL_NODE].filter(Boolean).map(exe => {
+        const flags = probeDefer(exe,["--v8-options"],{encoding:"utf8",maxBuffer:4194304});
+        const rows = flags.stdout.split("\n").filter(l => /--[^ ]*(?:defer|source-phase|import-eval)/.test(l)).slice(0,19);
+        const exec = add => {
+          const source = "const vm=require('node:vm');console.log(JSON.stringify("+JSON.stringify(specs)+".map((s,i)=>{try{if(i===2)new vm.SourceTextModule(s);else new vm.Script(s);return 'parsed'}catch(e){return[e.name,e.message]}})))";
+          const r = probeDefer(exe,["--experimental-vm-modules",...add,"-e",source],{encoding:"utf8"});
+          return {add,status:r.status,text:r.stdout.trim(),warn:r.stderr.slice(0,128)};
+        };
+        const found = rows.map(l=>l.trim().split(" ")[0]).filter(t => /^--(?:js-|harmony-)[^ ]*(?:defer|import-eval)/.test(t));
+        return {exe,rows,out:[exec([]),...found.map(f=>exec([f]))]};
+      });
       report.reentry = await reentryCapabilities(inv);
       report.dateSetters = dateCapabilities(inv);
       const { tailPath, classifyTemplateTail, templateTailProfile } = await import("./template-tail.mjs");
