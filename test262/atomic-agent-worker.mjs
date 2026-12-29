@@ -112,7 +112,10 @@ function verifyWorker(log,plan,buffer,events) {
   assert.equal(add.method,"add",path);
   assert.deepEqual([...add.args].slice(1),[1,one],path);
   assert.deepEqual([add.before,add.result,add.after],[zero,zero,one],path);
-  assert.deepEqual(events.map(r=>r.at),empty ? [1] : stored ? [2,3,3] : [3,3,3],path);
+  // The two non-equal waits report immediately. The throwing trials
+  // collect both exceptions before sending either result.
+  const inline = stored || kind === "fraction";
+  assert.deepEqual(events.map(r=>r.at), empty ? [1] : inline ? [2,3,3] : [3,3,3],path);
   if (empty) return;
   assert.equal(b.method,"wait",path);
   if (stored) {
