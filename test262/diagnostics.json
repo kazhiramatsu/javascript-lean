@@ -1583,5 +1583,40 @@
     "path": "test/built-ins/TypedArrayConstructors/internals/Set/immutable-buffer-key-is-canonical-prototype-chain-non-strict.js",
     "profile": "typedImmutableSetSloppy",
     "sha256": "a99b383edf0539b7f5ea6a6498d2f2aca69f8a477d7fa81b746920cb2094a5af"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/closes-on-match.js",
+    "profile": "iteratorProposalCounts",
+    "sha256": "163465c4232a05eca64f09666668662be727a05af133df54bc246dc456693264"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/exhaustion-does-not-call-return.js",
+    "profile": "iteratorProposalCounts",
+    "sha256": "ecc2df37d5a996cf2b9407e1a6d583ae8f06ef07b2cf671ce522cee8044137c7"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/get-return-method-throws.js",
+    "profile": "iteratorProposalCounts",
+    "sha256": "1e512969dec9073989cf1b158239243ab760bb01ae5db90ff24badfb3577dbaa"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/iterator-return-method-throws.js",
+    "profile": "iteratorProposalCounts",
+    "sha256": "5b56cea73a9d849475e367eb48d39c89e235f90b78b125ce8546b7d7640137da"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/skipped-elements-max-safe-integer.js",
+    "profile": "iteratorProposalCounts",
+    "sha256": "5068c8896083f15ce52cbe09fe4dbb167545122b1100c30f264c92da45f58d1b"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/skipped-elements-positive-infinity.js",
+    "profile": "iteratorProposalCounts",
+    "sha256": "2c24be8146ae572e14c554edc459b2836d76557ad30c9db4d60905c03ef31d40"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/iterator-has-no-return.js",
+    "profile": "iteratorProposalRetained",
+    "sha256": "46f5e7a84422f1686ef73c379a65f9fc6251ef7c66dfe50bf7447fae923d95c5"
   }
 ]

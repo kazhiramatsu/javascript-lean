@@ -4169,8 +4169,17 @@ const modules = [
   "Test262IteratorProposalSkippedRead", "Test262IteratorProposalSkipped",
   "Test262TypedImmutableSetFirstStep", "Test262TypedImmutableSetFirstTrace",
   "Test262TypedImmutableSetFirst",
+  "Test262IteratorProposalCountsRealm", "Test262IteratorProposalCountsRun",
+  "Test262IteratorProposalCountsSteps", "Test262IteratorProposalCountsTerms",
+  "Test262IteratorProposalCountsRead", "Test262IteratorProposalCounts",
+  "Test262IteratorProposalRetainedRun", "Test262IteratorProposalRetainedSteps",
+  "Test262IteratorProposalRetainedRead", "Test262IteratorProposalRetained",
 ];
 const checks = [
+  "Test262IteratorProposalRetainedAudit", "Test262IteratorProposalRetainedBoundary",
+  "Test262IteratorProposalRetainedOrdinary", "Test262IteratorProposalRetainedWrong",
+  "Test262IteratorProposalCountsAudit", "Test262IteratorProposalCountsBoundary",
+  "Test262IteratorProposalCountsOrdinary", "Test262IteratorProposalCountsWrong",
   "Test262TypedImmutableSetFirstTests",
   "Test262IteratorProposalSkippedAudit", "Test262IteratorProposalSkippedBoundary",
   "Test262IteratorProposalSkippedOrdinary", "Test262IteratorProposalSkippedWrong",

@@ -95,6 +95,8 @@ export const diagnosticTemplates = Object.freeze({
   iteratorProposalInherited: "IteratorProposalInherited",
   iteratorProposalOrder: "IteratorProposalOrder",
   iteratorProposalSkipped: "IteratorProposalSkipped",
+  iteratorProposalCounts: "IteratorProposalCounts",
+  iteratorProposalRetained: "IteratorProposalRetained",
   [iteratorPowerProfile]: "IteratorPower",
   [privateExponentProfile]: "PrivateExponent",
   [powerBoundaryProfile]: "PowerBoundary",
