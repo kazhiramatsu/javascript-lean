@@ -23,7 +23,7 @@ def decimal (n : Nat) : Values.Text := (Nat.toDigits 10 n).map Char.toNat
 def yearAtom (p : Program) (n : Nat) : Atom :=
   if p.source.stringYear then .text (decimal n) else .int n
 
-def lead (c : Calendar) (k : CalendarYear.Kind) : Bag :=
+def lead (c : Series) (k : CalendarYear.Kind) : Bag :=
   let tag := (Part.calendar, Atom.text (ascii c.name))
   let date := [tag,(.day,.int 1)]
   let time := (.minute,.int 34)::(.hour,.int 12)::date

@@ -1,5 +1,5 @@
 import Test262TemporalYear
-import ObjectTemporalMonth
+import ObjectTemporalCivilMetricMonth
 
 /-!
 Two-row month checks. A length bound is kept separate from a numeric
@@ -26,7 +26,7 @@ inductive Source where
   deriving Lean.ToExpr
 
 structure Program where
-  calendar : Calendar
+  calendar : Series
   kind : CalendarYear.Kind
   a : Row
   b : Row

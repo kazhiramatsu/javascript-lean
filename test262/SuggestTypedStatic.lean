@@ -48,6 +48,7 @@ import Test262TypedRABSetSourceStage
 import Test262TypedRABSetTargetStage
 import Test262TypedMixedSetStage
 import Test262TypedSortResizeStage
+import Test262TypedSortStable
 import Test262TypedRABBatchStage
 import Lean.Data.Json
 
@@ -613,6 +614,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TypedSortResize.lexAll body | none
     let xs ← TypedSortResize.parse ts
     guard (TypedSortResize.verify xs)
+    return kind
+  | ["typedSortStable"] => do
+    guard (headerOK header)
+    let .ok ts := TypedSortStable.lexAll body | none
+    let xs ← TypedSortStable.parse ts
+    guard (TypedSortStable.verify xs)
     return kind
   | ["typedRABBatch"] => do
     guard (headerOK header)

@@ -49004,5 +49004,25 @@
   ],
   "jsonRawShape": [
     "test/built-ins/JSON/rawJSON/returns-expected-object.js"
+  ],
+  "temporalSpan": [
+    "test/intl402/Temporal/PlainDate/prototype/daysInMonth/basic-chinese.js",
+    "test/intl402/Temporal/PlainDate/prototype/daysInMonth/basic-dangi.js",
+    "test/intl402/Temporal/PlainDate/prototype/daysInMonth/basic-islamic-umalqura.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/daysInMonth/basic-chinese.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/daysInMonth/basic-dangi.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/daysInMonth/basic-islamic-umalqura.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/daysInMonth/basic-chinese.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/daysInMonth/basic-dangi.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/daysInMonth/basic-islamic-umalqura.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/daysInMonth/basic-chinese.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/daysInMonth/basic-dangi.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/daysInMonth/basic-islamic-umalqura.js"
+  ],
+  "typedSortStable": [
+    "test/built-ins/TypedArray/prototype/sort/stability.js"
+  ],
+  "jsonRawWrite": [
+    "test/built-ins/JSON/rawJSON/basic.js"
   ]
 }

@@ -69,7 +69,8 @@ end Parser
 open Parser
 
 def parse (ts : Tokens) : Option Program := do
-  let (c,none,t) ← TemporalYear.Parser.setup ts | none
+  let (c,none,t) ← TemporalYear.Parser.source ts | none
+  guard (!c.compact)
   if let some (a,b,t) := table t then
     let (limit,t) ← inner true t
     let (k,t) ← construct t

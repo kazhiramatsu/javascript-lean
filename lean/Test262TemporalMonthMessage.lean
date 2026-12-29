@@ -13,7 +13,7 @@ namespace JsProof.Test262.TemporalMonth
 open Objects Objects.Temporal Objects.Temporal.CalendarYear
 open GeneratorMeta (str)
 open Conversion (toStringKey)
-open CalendarMonth (day)
+open CalendarSpan (day)
 
 def pad (width n : Nat) :=
   let digits := Nat.toDigits 10 n
@@ -64,7 +64,7 @@ theorem message {strict : Bool} (live : Live r p w) (made : Construct strict r p
   change dayOf (p.kind.make d) = _ at ok
   rw [local_day] at ok
   have enough := made.admissible
-  simp only [CalendarMonth.valid,Bool.and_eq_true] at enough
+  simp only [CalendarSpan.valid,Bool.and_eq_true] at enough
   refine ⟨⟨d,slot,enough.2.1,Option.some.inj ok,rfl⟩,accepted brand _ _ _,?_⟩
   intro call
   obtain ⟨o,b,base,method,noExotic,link,root,miss,last⟩ := (live.keep made.preserved).display

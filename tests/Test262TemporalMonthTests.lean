@@ -64,7 +64,37 @@ theorem gregorianFebruary :
 theorem differentOrigin :
     CalendarMonth.day .civil 1390 0 = CalendarMonth.day .tbla 1390 0 + 1 := by kernel_rfl
 
+def sample (first second limit : String) :=
+  "const calendar='chinese';const options={overflow:'reject'};" ++
+  "const sampleYears={" ++ first ++ "," ++ second ++ ",};" ++
+  "for(var [year,daysInMonth] of Object.entries(sampleYears)){" ++
+  "for(var month=1;month<" ++ limit ++ ";month++){" ++
+  "const date=Temporal.PlainYearMonth.from({year,month,calendar});" ++
+  "assert.sameValue(date.daysInMonth,daysInMonth[month-1],`${date}`);}}"
+
+theorem lunarRows : checked (sample "1971:[29,30,0]" "1972:[29,30,0]" "daysInMonth.length") :=
+  by kernel_rfl
+theorem wrongLunarWidth : checked (sample "1971:[29,29,0]" "1972:[29,30,0]" "daysInMonth.length") =
+    false := by kernel_rfl
+theorem missingCell : checked (sample "1971:[29,30]" "1972:[29,30]" "4") =
+    false := by kernel_rfl
+theorem unavailable : checked (sample "1899:[29,30]" "1972:[29,30]" "2") =
+    false := by kernel_rfl
+theorem beforeFinal : checked (sample "1971:[29,30,0]" "1972:[29,30,0]" "4") =
+    false := by kernel_rfl
+theorem leapRecovery :
+    CalendarSpan.valid (.lunar .hebrew false) .zoned 5779 5 = true := by kernel_rfl
+theorem leapWidth :
+    CalendarMonth.width ((Series.lunar .hebrew false).widths 5779) 5 = some 30 := by kernel_rfl
+
 end JsProof.Test262.TemporalMonth.Controls
+#print axioms JsProof.Test262.TemporalMonth.Controls.lunarRows
+#print axioms JsProof.Test262.TemporalMonth.Controls.wrongLunarWidth
+#print axioms JsProof.Test262.TemporalMonth.Controls.missingCell
+#print axioms JsProof.Test262.TemporalMonth.Controls.unavailable
+#print axioms JsProof.Test262.TemporalMonth.Controls.beforeFinal
+#print axioms JsProof.Test262.TemporalMonth.Controls.leapRecovery
+#print axioms JsProof.Test262.TemporalMonth.Controls.leapWidth
 
 #print axioms JsProof.Test262.TemporalMonth.Controls.lengthBound
 #print axioms JsProof.Test262.TemporalMonth.Controls.extraVisit
@@ -84,6 +114,8 @@ end JsProof.Test262.TemporalMonth.Controls
 #print axioms JsProof.Objects.Enumerate.fresh_data
 #print axioms JsProof.Objects.Enumerate.entry
 #print axioms JsProof.Objects.Enumerate.two_entries
+#print axioms JsProof.Objects.Temporal.CalendarSpan.first
+#print axioms JsProof.Objects.Temporal.CalendarSpan.getter
 #print axioms JsProof.Objects.Temporal.CalendarMonth.width
 #print axioms JsProof.Objects.Temporal.CalendarMonth.contains
 #print axioms JsProof.Objects.Temporal.CalendarMonth.first

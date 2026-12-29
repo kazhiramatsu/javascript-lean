@@ -45,3 +45,23 @@ test("calendar loops require a getter on the actual instance and a search of the
       a.replace("day:1","day:1,hour:1"),a.replace("13:12","12:13"),a.replace("includes(year)","includes(year,0)")])
     assert.throws(()=>run(bad));
 });
+
+test("table-driven month widths use the actual number of iterations",
+    {skip:!process.env.TEST262_TEMPORAL_NODE},()=>{
+  const item=row("basic-chinese","daysInMonth","PlainYearMonth");
+  const profile="temporalSpan";
+  const source=`const calendar="chinese",options={overflow:"reject"};
+    const sampleYears={1971:[29,30,0],1972:[29,30,0]};
+    for (var [year,daysInMonth] of Object.entries(sampleYears)) {
+      for (var month=1; month<daysInMonth.length; month++) {
+        const date=Temporal.PlainYearMonth.from({year,month,calendar});
+        assert.sameValue(date.daysInMonth,daysInMonth[month-1],\`\${date}\`);
+      }
+    }`;
+  const run=source=>observeTemporal([{row:{...item,
+    sha256:createHash("sha256").update(source).digest("hex")},source,profile}],helpers);
+  assert.deepEqual(run(source),{node:temporalNode,files:1,observations:2});
+  for (const bad of [source.replace("[29,30,0]","[29,29,0]"),source.replace("month-1","month"),
+      source.replace("${date}","${date.year}"),source.replace("daysInMonth.length","4")])
+    assert.throws(()=>run(bad));
+});

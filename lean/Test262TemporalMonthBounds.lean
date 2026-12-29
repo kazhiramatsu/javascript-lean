@@ -10,7 +10,8 @@ set_option maxRecDepth 22000
 set_option maxHeartbeats 2600000
 namespace JsProof.Test262.TemporalMonth
 open Objects Objects.Temporal Objects.Temporal.CalendarYear
-open CalendarMonth (width valid)
+open CalendarMonth (width)
+open CalendarSpan (valid)
 open CountedLoop (checks checks_iff)
 
 def Program.test (p : Program) (r : Row) (m : Nat) :=

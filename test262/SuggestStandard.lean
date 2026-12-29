@@ -23,6 +23,7 @@ import Test262JSONBigIntRealm
 import Test262JSONRaw
 import Test262JSONRawBrand
 import Test262JSONRawShape
+import Test262JSONRawWrite
 import Test262JSONStringMethods
 import Test262JSONStringify
 import Test262MathExact
@@ -189,6 +190,11 @@ private def choose (kind header body : String) : Option String := do
     let .ok ts := JSONRawShape.lexAll body | none
     let p ← JSONRawShape.parse ts
     guard (JSONRawShape.check p)
+    return kind
+  | "jsonRawWrite" =>
+    let .ok ts := JSONRawWrite.lexAll body | none
+    let p ← JSONRawWrite.parse ts
+    guard (JSONRawWrite.check p)
     return kind
   | "jsonStringify" | "jsonStringEscapes" | "jsonStringProxy" | "jsonStringProxyRealm" | "jsonCallback" | "jsonBigInt" | "jsonBigIntRealm" | "jsonStringMethods" | "jsonStringNumber" =>
     jsonStringifyCandidate body <|>
