@@ -5,6 +5,9 @@ import Test262DescriptorCapture
 import Test262DescriptorBagArguments
 import Test262DescriptorIntrinsicSlot
 import Test262DescriptorGlobalSlot
+import Test262PrototypeImmutable
+import Test262EnumerateOwn
+import Test262EnumerateIntrinsic
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -60,6 +63,24 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := DescriptorGlobalSlot.lexAll body | none
     let p ← DescriptorGlobalSlot.parse ts
     guard (DescriptorGlobalSlot.check (kind == "descriptorGlobalSlotHelper") p)
+    return kind
+  | ["prototypeImmutable"] => do
+    guard (headerOK header)
+    let .ok ts := PrototypeImmutable.lexAll body | none
+    let p ← PrototypeImmutable.parse ts
+    guard (PrototypeImmutable.check p)
+    return kind
+  | ["enumerateOwn"] => do
+    guard (headerOK header)
+    let .ok ts := EnumerateOwn.lexAll body | none
+    let p ← EnumerateOwn.parse ts
+    guard (EnumerateOwn.check p)
+    return kind
+  | ["enumerateIntrinsic"] => do
+    guard (headerOK header)
+    let .ok ts := EnumerateIntrinsic.lexAll body | none
+    let p ← EnumerateIntrinsic.parse ts
+    guard (EnumerateIntrinsic.check p)
     return kind
   | _ => none
 

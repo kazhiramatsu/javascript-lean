@@ -595,6 +595,9 @@ export function compareAssignments(harness) {
     ["DescriptorBagArguments",2,2,"false",1],
     ["DescriptorIntrinsicSlot",2,2,"false",1],
     ["DescriptorGlobalSlot",1,1,"false",1,"properties"],
+    ["PrototypeImmutable",2,2,"false"],
+    ["EnumerateOwn",3,3,"false"],
+    ["EnumerateIntrinsic",2,2,"false"],
     ["DescriptorDiagnostic",2,2,"properties"],
   ]) {
     for (const [suffix, total, valid, include = helper] of [
