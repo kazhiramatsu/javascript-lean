@@ -4195,8 +4195,14 @@ const modules = [
   "Test262TypedImmutableAtomicGate", "Test262TypedImmutableAtomicBuffer",
   "Test262TypedImmutableAtomicNotify", "Test262TypedImmutableAtomicCoercion",
   "Test262TypedImmutableAtomicRead", "Test262TypedImmutableAtomicRun", "Test262TypedImmutableAtomic",
+  "Test262IteratorProposalStream", "Test262IteratorProposalStreamStep",
+  "Test262IteratorProposalPlainFields", "Test262IteratorProposalPlainBody",
+  "Test262IteratorProposalPlainRun", "Test262IteratorProposalPlainTerms",
+  "Test262IteratorProposalPlainRead", "Test262IteratorProposalPlain",
 ];
 const checks = [
+  "Test262IteratorProposalPlainAudit", "Test262IteratorProposalPlainBoundary",
+  "Test262IteratorProposalPlainOrdinary", "Test262IteratorProposalPlainWrong",
   "Test262TypedImmutableAtomicTests",
   "Test262TypedChangePreservesTests",
   "Test262IteratorProposalReenterAudit", "Test262IteratorProposalReenterBoundary",

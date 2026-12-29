@@ -1653,5 +1653,25 @@
     "path": "test/built-ins/Iterator/prototype/windows/throws-typeerror-when-generator-is-running.js",
     "profile": "iteratorProposalReenter",
     "sha256": "fc02bc20953658e2cd8cbf2b7d809310c7287825701ea8a6022f13b5409b222c"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/this-plain-iterator.js",
+    "profile": "iteratorProposalPlain",
+    "sha256": "5e17b8f88f78d0890c3f4576ac2b0e5eddd3dfbeeed0c9c5084026075aba68ce"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/get-next-method-only-once.js",
+    "profile": "iteratorProposalPlain",
+    "sha256": "bfd8ead73be50cdeabb139c0a447385f3591708b3467fb5c9bfb2135d3398261"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/this-plain-iterator.js",
+    "profile": "iteratorProposalPlainArray",
+    "sha256": "bbce25532dff232ce8843aefa9b0a4fd3fc76cce161859e37f5da4c83d60ff0e"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/this-plain-iterator.js",
+    "profile": "iteratorProposalPlainArray",
+    "sha256": "95b8856e7d4ae6a211bf40c5ff7d8f5fcd525babb9f4bee56d9ed5d22842732e"
   }
 ]

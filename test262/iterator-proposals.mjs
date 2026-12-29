@@ -35,6 +35,7 @@ const absentValidation = new Map([
 const profileFor = new Map([
   ...["skipped-elements-no-coercion","skipped-elements-not-a-number","skipped-elements-too-large-rangeerror"]
     .map(x=>[x,"iteratorProposalSkipped"]),
+  ["this-plain-iterator","iteratorProposalPlainArray"],
   ["throws-typeerror-when-generator-is-running","iteratorProposalReenter"],
   ["argument-effect-order","iteratorProposalOrder"],
   ["underlying-iterator-not-closed-when-step-throws","iteratorProposalInherited"],
@@ -56,6 +57,7 @@ const profileFor = new Map([
   ["proto","iteratorProposalSurface"],["non-constructible","iteratorProposalConstruct"],
 ]);
 const includesOnly=new Map([
+  ["this-plain-iterator","iteratorProposalPlain"],["get-next-method-only-once","iteratorProposalPlain"],
   ["infinite-iterator","iteratorProposalInfinite"],
   ["iterator-has-no-return","iteratorProposalRetained"],
   ...["closes-on-match","exhaustion-does-not-call-return","get-return-method-throws",
@@ -79,6 +81,7 @@ export function validateIteratorProposal(row,profile) {
       (method==="includes" ? includesOnly.get(check) : undefined) ?? profileFor.get(check),profile,path);
   const includes=profile==="iteratorProposalProperties"?[property]:[];
   const features=method==="includes"?["iterator-includes"]:["iterator-chunking"];
+  if (profile==="iteratorProposalPlainArray") includes.push(compare);
   if (profile==="iteratorProposalReenter") assert.notEqual(method,"includes",path);
   if (profile==="iteratorProposalOrder") includes.push(compare);
   if (generator) features.push("generators");

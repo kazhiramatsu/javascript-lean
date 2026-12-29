@@ -183,7 +183,7 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
       }
       const includes=f.profile==="iteratorProposalProperties"?["propertyHelper.js"]:[];
       if (f.profile==="iteratorProposalResult" && features[0]==="iterator-chunking") features.push("generators");
-      if (f.profile==="iteratorProposalOrder") includes.push("compareArray.js");
+      if (f.profile==="iteratorProposalOrder" || f.profile==="iteratorProposalPlainArray") includes.push("compareArray.js");
       if (f.profile==="iteratorProposalInterleave") {
         features.push("generators");
         if (f.path.endsWith("advanced-in-parallel.js")) includes.push("compareArray.js");
@@ -284,8 +284,8 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.divergences.files, 0);
   assert.equal(summary.moduleOutcomes.positive.diagnostics,1);
   assert.equal(summary.moduleOutcomes.positive.matched,0);
-  assert.deepEqual(summary.findings, { files: 331, variants: 617 });
-  assert.equal(summary.pending["Proposal difference"], 122);
+  assert.deepEqual(summary.findings, { files: 335, variants: 625 });
+  assert.equal(summary.pending["Proposal difference"], 126);
   assert.equal(summary.pending["Implementation-defined rendering"], 28);
   assert.equal(summary.pending["Implementation-defined approximation"], 7);
   assert.equal(summary.pending["Host assumption"], 43);
@@ -312,7 +312,7 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
       assert.throws(()=>coverage({...inventory,files:changed},[],[],[],reports));
     }
   }
-  assert.equal(notes.match(/Proposal method/g).length,116);
+  assert.equal(notes.match(/Proposal method/g).length,120);
   assert.equal(notes.match(/Two mapped values/g).length,1);
   assert.equal(notes.match(/The measured interval must reach/g).length,18);
   assert.equal(notes.match(/The polling loop checks/g).length,3);
