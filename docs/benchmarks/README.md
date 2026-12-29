@@ -4,7 +4,7 @@
 
 ![Throughput, processing time and peak memory by commit](performance.svg)
 
-Each row records one successful GitHub Actions replay. The chart shows up to twelve recent measurements. Compare the file mix, tool versions, worker count and process limits when interpreting a change in throughput.
+Each row records one successful GitHub Actions replay. The chart includes every recorded measurement. Compare the file mix, tool versions, worker count and process limits when interpreting a change in throughput.
 
 | Commit | CI run | Files | Modes | Workers | Jobs per worker | Time | Modes/s | Engine | Batches | Median | P95 | Peak RSS |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |

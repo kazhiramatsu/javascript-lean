@@ -2409,11 +2409,20 @@
   "test/language/module-code/top-level-await/await-dynamic-import-rejection.js": [
     "./module-import-rejection-body_FIXTURE.js"
   ],
+  "test/language/module-code/top-level-await/await-dynamic-import-resolution.js": [
+    "./module-import-resolution_FIXTURE.js"
+  ],
   "test/language/module-code/top-level-await/dfs-invariant.js": [
     "./dfs-invariant-async_FIXTURE.js",
     "./dfs-invariant-direct-1_FIXTURE.js",
     "./dfs-invariant-direct-2_FIXTURE.js",
     "./dfs-invariant-indirect_FIXTURE.js"
+  ],
+  "test/language/module-code/top-level-await/dynamic-import-rejection.js": [
+    "./module-import-rejection_FIXTURE.js"
+  ],
+  "test/language/module-code/top-level-await/dynamic-import-resolution.js": [
+    "./module-import-resolution_FIXTURE.js"
   ],
   "test/language/module-code/top-level-await/fulfillment-order.js": [
     "./fulfillment-order_a-sentinel_FIXTURE.js",
@@ -2465,6 +2474,7 @@
     "./rejection-order_b_FIXTURE.js",
     "./rejection-order_setup_FIXTURE.js"
   ],
+  "test/language/module-code/top-level-await/syntax/await-expr-dyn-import.js": [],
   "test/language/statements/class/cpn-class-decl-accessors-computed-property-name-from-await-expression.js": [],
   "test/language/statements/class/cpn-class-decl-computed-property-name-from-await-expression.js": [],
   "test/language/statements/class/cpn-class-decl-fields-computed-property-name-from-await-expression.js": [],

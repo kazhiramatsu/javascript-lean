@@ -46458,5 +46458,69 @@
   ],
   "iteratorMethodView": [
     "test/staging/sm/Iterator/prototype/map/map.js"
+  ],
+  "atomicWaitReceiver": [
+    "test/built-ins/Atomics/notify/bigint/non-bigint64-typedarray-throws.js",
+    "test/built-ins/Atomics/notify/bigint/non-shared-bufferdata-non-shared-int-views-throws.js",
+    "test/built-ins/Atomics/notify/non-int32-typedarray-throws.js",
+    "test/built-ins/Atomics/notify/non-shared-bufferdata-non-shared-int-views-throws.js",
+    "test/built-ins/Atomics/notify/non-shared-int-views.js",
+    "test/built-ins/Atomics/notify/not-a-typedarray-throws.js",
+    "test/built-ins/Atomics/notify/not-an-object-throws.js",
+    "test/built-ins/Atomics/wait/bigint/non-bigint64-typedarray-throws.js",
+    "test/built-ins/Atomics/wait/non-int32-typedarray-throws.js",
+    "test/built-ins/Atomics/wait/not-a-typedarray-throws.js",
+    "test/built-ins/Atomics/wait/not-an-object-throws.js",
+    "test/built-ins/Atomics/waitAsync/bigint/non-bigint64-typedarray-throws.js",
+    "test/built-ins/Atomics/waitAsync/bigint/not-a-typedarray-throws.js",
+    "test/built-ins/Atomics/waitAsync/bigint/not-an-object-throws.js",
+    "test/built-ins/Atomics/waitAsync/non-int32-typedarray-throws.js",
+    "test/built-ins/Atomics/waitAsync/not-a-typedarray-throws.js",
+    "test/built-ins/Atomics/waitAsync/not-an-object-throws.js"
+  ],
+  "atomicWaitReceiverDetach": [
+    "test/built-ins/Atomics/notify/bigint/null-bufferdata-throws.js",
+    "test/built-ins/Atomics/notify/null-bufferdata-throws.js",
+    "test/built-ins/Atomics/wait/bigint/null-bufferdata-throws.js",
+    "test/built-ins/Atomics/wait/null-bufferdata-throws.js",
+    "test/built-ins/Atomics/waitAsync/bigint/null-bufferdata-throws.js",
+    "test/built-ins/Atomics/waitAsync/null-bufferdata-throws.js"
+  ],
+  "atomicCapturedDetach": [
+    "test/built-ins/Atomics/notify/retrieve-length-before-index-coercion-non-shared-detached.js"
+  ],
+  "atomicCaptured": [
+    "test/built-ins/Atomics/notify/retrieve-length-before-index-coercion-non-shared-resize-to-zero.js",
+    "test/built-ins/Atomics/notify/retrieve-length-before-index-coercion-non-shared.js",
+    "test/built-ins/Atomics/notify/retrieve-length-before-index-coercion.js",
+    "test/built-ins/Atomics/wait/retrieve-length-before-index-coercion.js",
+    "test/built-ins/Atomics/waitAsync/retrieve-length-before-index-coercion.js"
+  ],
+  "iteratorProxyMap": [
+    "test/staging/sm/Iterator/prototype/map/proxy-abrupt-completion-in-iteratorValue.js",
+    "test/staging/sm/Iterator/prototype/map/proxy-abrupt-completion-in-yield.js",
+    "test/staging/sm/Iterator/prototype/map/proxy-abrupt-completion.js"
+  ],
+  "typedOtherSet": [
+    "test/built-ins/TypedArrayConstructors/internals/Set/BigInt/key-is-canonical-invalid-index-prototype-chain-set.js",
+    "test/built-ins/TypedArrayConstructors/internals/Set/BigInt/key-is-canonical-invalid-index-reflect-set.js",
+    "test/built-ins/TypedArrayConstructors/internals/Set/BigInt/key-is-valid-index-prototype-chain-set.js",
+    "test/built-ins/TypedArrayConstructors/internals/Set/BigInt/key-is-valid-index-reflect-set.js",
+    "test/built-ins/TypedArrayConstructors/internals/Set/key-is-canonical-invalid-index-prototype-chain-set.js",
+    "test/built-ins/TypedArrayConstructors/internals/Set/key-is-canonical-invalid-index-reflect-set.js",
+    "test/built-ins/TypedArrayConstructors/internals/Set/key-is-valid-index-prototype-chain-set.js",
+    "test/built-ins/TypedArrayConstructors/internals/Set/key-is-valid-index-reflect-set.js"
+  ],
+  "moduleAwaitExports": [
+    "test/language/module-code/top-level-await/await-dynamic-import-resolution.js"
+  ],
+  "moduleThenExports": [
+    "test/language/module-code/top-level-await/dynamic-import-resolution.js"
+  ],
+  "moduleImportFailure": [
+    "test/language/module-code/top-level-await/dynamic-import-rejection.js"
+  ],
+  "moduleImportCatch": [
+    "test/language/module-code/top-level-await/syntax/await-expr-dyn-import.js"
   ]
 }

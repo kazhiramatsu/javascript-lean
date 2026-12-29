@@ -20,6 +20,7 @@ import { isReuse, reuseAssertions, validateReuse } from "./import-reuse.mjs";
 import { activeTests, checkActive } from "./dynamic-script.mjs";
 import { nativeScript, observeNativeScript, validateNativeScript } from "./source-script.mjs";
 import { deferredCall, validateDeferredCall } from "./deferred-call.mjs";
+import { importValue, importValueMetadata, importValueResults } from "./module-import-values.mjs";
 import { cacheMetadata, beforeImport, cacheResults } from "./module-cache.mjs";
 import { schedule, scheduleResults } from "./module-schedule.mjs";
 import { payload, payloadInputs, observePayload } from "./module-payload.mjs";
@@ -363,6 +364,7 @@ function runModules(cases, harness, controlsOnly) {
     for (const name of row.harness) helpers[name] = harness.get(name);
     return { path: row.path, source, phase: row.phase, type: row.type,
       harness: row.harness, dependencies, linkMessage, runtimeMessage, asynchronous, failedReaction,
+      imported: importValue(profile) ? importValueMetadata(row,profile) : null,
       cache: profile === "moduleCache" ? cacheMetadata(row) : null,
       log: schedule(profile) ? (asynchronous ? "logs" : "test262") : null,
       reuse, once, order, metaConversion, resourceLoop, rejectedOrder: profile === "moduleOrderEdition",
@@ -543,6 +545,17 @@ function graph(context, test) {
   const sourceRequests = [];
   async function dynamic(name, _referrer, attrs, phase) {
     requests.push(name);
+    if (test.imported) {
+      assert.equal(_referrer,modules.get(main),test.path);
+      assert.equal(phase,"evaluation",test.path);
+      assert.deepEqual(Reflect.ownKeys(attrs),[],test.path);
+      assert.equal(modules.has(name),false,test.path);
+      if (test.imported.absent) {
+        const error = new context.TypeError("unavailable bare specifier");
+        replies.push({name,failed:true,result:error});
+        throw error;
+      }
+    }
     if (test.cache) initialDependency = beforeImport(test,modules,modules.get(main),_referrer,name,attrs,phase);
     if (test.sourcePhase) {
       assert.equal(phase, "source", test.path);
@@ -577,9 +590,9 @@ function graph(context, test) {
       if (child.status === "unlinked") link(child);
       try {
         await evaluate(child);
-        if (test.stream) replies.push({ name, failed: false, result: child.namespace });
+        if (test.imported || test.stream) replies.push({ name, failed: false, result: child.namespace });
       } catch (error) {
-        if (test.stream) replies.push({ name, failed: true, result: error });
+        if (test.imported || test.stream) replies.push({ name, failed: true, result: error });
         throw error;
       }
     }
@@ -587,6 +600,7 @@ function graph(context, test) {
     return child;
   }
   function verifyRequests() {
+    if (test.imported) return importValueResults(test,context,modules.get(main),requests,opened,modules,replies);
     if (test.cache) return cacheResults(test,requests,opened,modules,initialDependency,returned);
     if (test.log) return scheduleResults(test,context,requests,opened,modules);
     if (test.sourcePhase) {
@@ -843,7 +857,8 @@ async function check(test, helpers) {
   const { parse, link, evaluate, dynamic, verifyRequests, timeline, sourceRequests } = graph(ctx, test);
   if (test.phase === "positive") {
     let comparisons = test.rejection ? 1 : undefined;
-    if (test.metaConversion) comparisons = 2;
+    if (test.imported) comparisons = test.imported.comparisons;
+    else if (test.metaConversion) comparisons = 2;
     else if (test.stream) comparisons = test.stream.same;
     else if (test.once) comparisons = test.once.assertions;
     else if (test.reuse) comparisons = test.reuse.assertions;

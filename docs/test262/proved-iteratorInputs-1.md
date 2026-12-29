@@ -1,0 +1,22 @@
+# iteratorInputs · 1–16 of 16
+
+[Test262 proof coverage](coverage.md#proved-files) · [Proof profiles](../../test262/README.md#what-lean-proves)
+
+| Source | Expected outcome | Modes |
+| --- | --- | --- |
+| [<code>staging/sm/Iterator/prototype/every/fn-not-callable-throws.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/staging/sm/Iterator/prototype/every/fn-not-callable-throws.js) | Normal completion | sloppy, strict |
+| [<code>staging/sm/Iterator/prototype/every/this-not-iterator-throws.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/staging/sm/Iterator/prototype/every/this-not-iterator-throws.js) | Normal completion | sloppy, strict |
+| [<code>staging/sm/Iterator/prototype/find/fn-not-callable-throws.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/staging/sm/Iterator/prototype/find/fn-not-callable-throws.js) | Normal completion | sloppy, strict |
+| [<code>staging/sm/Iterator/prototype/find/this-not-iterator-throws.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/staging/sm/Iterator/prototype/find/this-not-iterator-throws.js) | Normal completion | sloppy, strict |
+| [<code>staging/sm/Iterator/prototype/forEach/fn-not-callable-throws.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/staging/sm/Iterator/prototype/forEach/fn-not-callable-throws.js) | Normal completion | sloppy, strict |
+| [<code>staging/sm/Iterator/prototype/forEach/this-not-iterator-throws.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/staging/sm/Iterator/prototype/forEach/this-not-iterator-throws.js) | Normal completion | sloppy, strict |
+| [<code>staging/sm/Iterator/prototype/map/mapper-not-callable-throw.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/staging/sm/Iterator/prototype/map/mapper-not-callable-throw.js) | Normal completion | sloppy, strict |
+| [<code>staging/sm/Iterator/prototype/map/this-not-iterator-throw.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/staging/sm/Iterator/prototype/map/this-not-iterator-throw.js) | Normal completion | sloppy, strict |
+| [<code>staging/sm/Iterator/prototype/map/this-value-array-throws.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/staging/sm/Iterator/prototype/map/this-value-array-throws.js) | Normal completion | sloppy, strict |
+| [<code>staging/sm/Iterator/prototype/reduce/empty-iterator-without-initial-value-throws.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/staging/sm/Iterator/prototype/reduce/empty-iterator-without-initial-value-throws.js) | Normal completion | sloppy, strict |
+| [<code>staging/sm/Iterator/prototype/reduce/iterator-empty-return-initial-value.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/staging/sm/Iterator/prototype/reduce/iterator-empty-return-initial-value.js) | Normal completion | sloppy, strict |
+| [<code>staging/sm/Iterator/prototype/reduce/reducer-not-callable-throws.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/staging/sm/Iterator/prototype/reduce/reducer-not-callable-throws.js) | Normal completion | sloppy, strict |
+| [<code>staging/sm/Iterator/prototype/reduce/this-not-iterator-throws.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/staging/sm/Iterator/prototype/reduce/this-not-iterator-throws.js) | Normal completion | sloppy, strict |
+| [<code>staging/sm/Iterator/prototype/some/fn-not-callable-throws.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/staging/sm/Iterator/prototype/some/fn-not-callable-throws.js) | Normal completion | sloppy, strict |
+| [<code>staging/sm/Iterator/prototype/some/this-not-iterator-throws.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/staging/sm/Iterator/prototype/some/this-not-iterator-throws.js) | Normal completion | sloppy, strict |
+| [<code>staging/sm/Iterator/prototype/toArray/this-not-iterator-throws.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/staging/sm/Iterator/prototype/toArray/this-not-iterator-throws.js) | Normal completion | sloppy, strict |

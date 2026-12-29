@@ -462,6 +462,12 @@ const groups = {
   ReplayAtomicWaitGate: [
     "AtomicWaitGate",
   ],
+  ReplayAtomicWaitReceiver: [
+    "AtomicWaitReceiver", "AtomicWaitReceiverDetach",
+  ],
+  ReplayAtomicCaptured: [
+    "AtomicCapturedDetach", "AtomicCaptured",
+  ],
   ReplayEval: [
     "ArrowEnvironmentSloppy", "ArrowEnvironment", "ArrowEnvironmentStrict",
     "ArrowSuper",
@@ -958,6 +964,7 @@ const groups = {
     "ModuleText", "ModuleBytes",
     "ModuleSchedule", "ModuleScheduleCycle",
     "ModuleCache",
+    "ModuleAwaitExports", "ModuleThenExports", "ModuleImportFailure", "ModuleImportCatch",
     "ModuleDeferred", "ModuleDeferredPrivate", "ModuleDeferredCycle", "ModuleDeferredCycleAsync",
     "ModuleDeferredAsync", "ModuleDeferredOrder", "ModuleDeferredSyntax",
     "AsyncSourceAwait", "ModuleSourceExport", "ModuleSourceRealm", "ModuleSourceRealmHelper",
@@ -1227,6 +1234,7 @@ const groups = {
   ReplayTypedSortLength: ["TypedSortLength"],
   ReplayTypedReverseProps: ["TypedReverseProps"],
   ReplayTypedSortPrimitive: ["TypedSortPrimitive"],
+  ReplayTypedOtherSet: ["TypedOtherSet"],
   ReplayDescriptorView: ["DescriptorView"],
   ReplayDescriptorLine: ["DescriptorLine"],
   ReplayDescriptorFactory: ["DescriptorFactory"],
@@ -1297,6 +1305,7 @@ const groups = {
   ReplayIteratorArrayResult: ["IteratorArrayResult"],
   ReplayIteratorCrossBrand: ["IteratorCrossBrand"],
   ReplayIteratorMethodView: ["IteratorMethodView"],
+  ReplayIteratorProxyMap: ["IteratorProxyMap"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

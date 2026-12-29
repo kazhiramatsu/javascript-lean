@@ -151,7 +151,6 @@ function rows(data) {
 // fits each area's history. Only the horizontal bars compare percentages.
 export function chart(data) {
   const count = sum(data.points.at(-1).counts), total = sum(data.totals);
-  const start = Math.max(0, data.points.length - 12);
   const latest = data.points.length - 1;
   const gained = count - sum(data.points.at(-2).counts);
   const height = keys.length * 36 + 258;
@@ -176,7 +175,7 @@ export function chart(data) {
     text(26, 126, "Each trend line uses its own scale. The bars share a scale from 0% to 100%.", "label"),
     line(143),
     text(26, 168, "Area", "label"),
-    text(293, 168, "Trend  #" + start + "–" + latest, "label", "middle"),
+    text(293, 168, "Trend  #0–" + latest, "label", "middle"),
     text(394, 168, "Share matched", "label"),
     ...["Matched", "Change", "Left", "Total"].map((s, i) =>
       text([695, 780, 865, 948][i], 168, s, "label", "end")),
@@ -189,15 +188,14 @@ export function chart(data) {
       svg.push(line(y - 19));
       y += 8;
     }
-    const sample = values.slice(start);
-    const peak = Math.max(1, ...sample);
-    const points = sample.map((value, j) => [
-      Math.round(225 + 136 * j / (sample.length - 1)), Math.round(y + 3 - 20 * value / peak),
+    const peak = Math.max(1, ...values);
+    const points = values.map((value, j) => [
+      +(225 + 136 * j / (values.length - 1)).toFixed(2), Math.round(y + 3 - 20 * value / peak),
     ]);
-    svg.push('<g>', '<title>' + xml(name + " · " + sample.map(format).join(" → ")) + '</title>',
+    svg.push('<g>', '<title>' + xml(name + " · " + values.map(format).join(" → ")) + '</title>',
       text(26, y, name),
       '<path d="M225 ' + (y+3) + 'H361" class="grid" fill="none"/>');
-    if (sample.some(Boolean)) {
+    if (values.some(Boolean)) {
       const [x0, y0] = points.at(-1);
       svg.push('<polyline fill="none" stroke="var(--blue)" stroke-width="1.9" points="' +
         points.map(p => p.join(",")).join(" ") + '"/>',

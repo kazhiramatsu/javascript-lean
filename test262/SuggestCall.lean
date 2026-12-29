@@ -52,6 +52,8 @@ import Test262AtomicCell
 import Test262AtomicReject
 import Test262AtomicRevalidate
 import Test262AtomicWaitGate
+import Test262AtomicWaitReceiver
+import Test262AtomicCaptured
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -726,6 +728,38 @@ private def atomicWaitGateCandidate (body : String) : Bool :=
     | some p => AtomicWaitGate.check p
     | none => false
 
+private def atomicWaitReceiverCandidate (body : String) : Bool :=
+  match AtomicWaitReceiver.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AtomicWaitReceiver.parse ts with
+    | some p => AtomicWaitReceiver.checkAs false p
+    | none => false
+
+private def atomicWaitReceiverDetachCandidate (body : String) : Bool :=
+  match AtomicWaitReceiver.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AtomicWaitReceiver.parse ts with
+    | some p => AtomicWaitReceiver.checkAs true p
+    | none => false
+
+private def atomicCapturedCandidate (body : String) : Bool :=
+  match AtomicCaptured.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AtomicCaptured.parse ts with
+    | some p => AtomicCaptured.checkAs false p
+    | none => false
+
+private def atomicCapturedDetachCandidate (body : String) : Bool :=
+  match AtomicCaptured.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AtomicCaptured.parse ts with
+    | some p => AtomicCaptured.checkAs true p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["callMember"] => do
@@ -1055,6 +1089,22 @@ private def choose (kind header body : String) : Option String :=
   | ["atomicWaitGate"] => do
     guard (headerOK header)
     guard (atomicWaitGateCandidate body)
+    return kind
+  | ["atomicWaitReceiver"] => do
+    guard (headerOK header)
+    guard (atomicWaitReceiverCandidate body)
+    return kind
+  | ["atomicWaitReceiverDetach"] => do
+    guard (headerOK header)
+    guard (atomicWaitReceiverDetachCandidate body)
+    return kind
+  | ["atomicCapturedDetach"] => do
+    guard (headerOK header)
+    guard (atomicCapturedDetachCandidate body)
+    return kind
+  | ["atomicCaptured"] => do
+    guard (headerOK header)
+    guard (atomicCapturedCandidate body)
     return kind
   | _ => none
 

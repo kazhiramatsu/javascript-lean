@@ -72,6 +72,7 @@ import Test262TypedFilterCut
 import Test262TypedReverse
 import Test262TypedInPlaceLength
 import Test262TypedInPlaceSurface
+import Test262TypedOtherSet
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -799,6 +800,11 @@ private def typedSortPrimitiveCandidate (body : String) : Bool :=
     | some p => TypedInPlaceSurface.verify .primitive p
     | none => false
 
+private def typedOtherSetCandidate (body : String) : Bool :=
+  match TypedOtherSet.lexAll body with
+  | none => false
+  | some ts => (TypedOtherSet.parse ts).any TypedOtherSet.verify
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedCtorProto"] => do
@@ -1160,6 +1166,10 @@ private def choose (kind header body : String) : Option String :=
   | ["typedSortPrimitive"] => do
     guard (headerOK header)
     guard (typedSortPrimitiveCandidate body)
+    return kind
+  | ["typedOtherSet"] => do
+    guard (headerOK header)
+    guard (typedOtherSetCandidate body)
     return kind
   | _ => none
 
