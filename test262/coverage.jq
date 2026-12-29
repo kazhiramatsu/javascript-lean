@@ -1552,6 +1552,8 @@ def typedArraysAndOperators:
   and .profiles.typedChangePreserves.files >= 3 and .profiles.typedChangePreserves.variants == 2 * .profiles.typedChangePreserves.files
   and .profiles.typedImmutableBufferBrand.files >= 3 and .profiles.typedImmutableBufferBrand.variants == 2 * .profiles.typedImmutableBufferBrand.files
   and .profiles.typedImmutableBufferMethod.files >= 6 and .profiles.typedImmutableBufferMethod.variants == 2 * .profiles.typedImmutableBufferMethod.files
+  and .profiles.typedImmutableBufferSurface.files >= 3 and .profiles.typedImmutableBufferSurface.variants == 2 * .profiles.typedImmutableBufferSurface.files
+  and .profiles.typedImmutableBufferConstructor.files >= 2 and .profiles.typedImmutableBufferConstructor.variants == 2 * .profiles.typedImmutableBufferConstructor.files
   and .profiles.typedImmutableAtomic.files >= 9 and .profiles.typedImmutableAtomic.variants == 2 * .profiles.typedImmutableAtomic.files
   and .profiles.typedSetSameResize.files >= 1 and .profiles.typedSetSameResize.variants == 2 * .profiles.typedSetSameResize.files
   and .profiles.typedSliceCast.files >= 2 and .profiles.typedSliceCast.variants == 2 * .profiles.typedSliceCast.files
@@ -2117,7 +2119,7 @@ def modesAndDiagnostics:
     | ($exp | length) == 2 and all($exp[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "sineAccuracyDiagnostic")] | length) == 1
-  and .summary.pending["Host assumption"] == 54
+  and .summary.pending["Host assumption"] == 57
   and ([.diagnostics.proofs[] | select(.profile == "asyncAtomicPair")] as $pairs
     | ($pairs | length) == 4 and all($pairs[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
@@ -2150,6 +2152,9 @@ def modesAndDiagnostics:
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "typedJoinFormat")] as $cases
     | ($cases | length) == 2 and all($cases[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "typedLocaleResize")] as $cases
+    | ($cases | length) == 3 and all($cases[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "typedSetSameGrow")] as $cases
     | ($cases | length) == 1 and all($cases[]; .modes == ["sloppy","strict"]

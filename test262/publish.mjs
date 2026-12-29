@@ -840,6 +840,8 @@ export function differences(summary, rows) {
           ? "Both sizes pass ToIndex. The assertions require the host to refuse the 7 PiB and 2^53 - 1 byte requests"
         : r.reason === "Host assumption" && r.path.endsWith("result-from-tostring-on-each-value.js") && r.path.includes("/TypedArray/prototype/join/")
           ? "Both joins agree if Number formatting stays consistent across calls, including the value 2^53"
+        : r.reason === "Host assumption" && r.path.includes("/TypedArray/prototype/toLocaleString/")
+          ? "The length is captured before conversion and each element is read live. The expected text assumes ASCII decimal digits for the small integers"
         : r.reason === "Host assumption" ? "Successful with bounded monotone readings that advance beyond 100 ms"
         : r.path === "test/language/statements/async-function/evaluation-body.js"
           ? "Missing Promise executor leaves a TypeError rejection after the assertion passes"

@@ -1958,5 +1958,20 @@
     "path": "test/built-ins/TypedArray/prototype/join/result-from-tostring-on-each-value.js",
     "profile": "typedJoinFormat",
     "sha256": "fb06226c06665d0b4621c15055160de80a3a632c6dd37ce725e7d903932005b3"
+  },
+  {
+    "path": "test/built-ins/TypedArray/prototype/toLocaleString/resizable-buffer.js",
+    "profile": "typedLocaleResize",
+    "sha256": "75dfe663e4db48a8a014d98960e2b890a3b47fa62fd71dd2644102a88a7ea5f1"
+  },
+  {
+    "path": "test/built-ins/TypedArray/prototype/toLocaleString/user-provided-tolocalestring-grow.js",
+    "profile": "typedLocaleResize",
+    "sha256": "206f6718f5ae54e331acaa5c364326915c2ef2741b041805e22a7e8abe23724f"
+  },
+  {
+    "path": "test/built-ins/TypedArray/prototype/toLocaleString/user-provided-tolocalestring-shrink.js",
+    "profile": "typedLocaleResize",
+    "sha256": "428e04f4f8c79887c0a4ef57df02326c13f1b7e1f97eb083d5fa34bcfbc7c2a6"
   }
 ]

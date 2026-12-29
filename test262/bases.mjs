@@ -1276,6 +1276,8 @@ const groups = {
   ReplayTypedMixedSet: ["TypedMixedSet"],
   ReplayTypedJoinFormat: ["TypedJoinFormat"],
   ReplayBufferBrand: ["BufferBrand","BufferBrandMethod"],
+  ReplayBufferSurface: ["BufferSurface","BufferSurfaceConstructor"],
+  ReplayTypedLocaleResize: ["TypedLocaleResize"],
   ReplayTypedRABBatch: ["TypedRABBatch"],
   ReplayTypedCtorNew: ["TypedSetRetry", "TypedSetCastResize", "TypedSetCoerce", "TypedFillCoerce", "TypedChangeInvalid", "TypedChangeBorrow", "TypedSortGate", "TypedSliceAlias", "TypedCtorPop", "TypedCtorObject", "TypedFromTruncate", "TypedOfEdit", "TypedFromEdit", "TypedCtorNew"],
   ReplayTypedCtorBuffer: ["TypedCtorBuffer"],
