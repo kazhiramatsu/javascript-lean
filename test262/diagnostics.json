@@ -1163,5 +1163,35 @@
     "path": "test/built-ins/Atomics/waitAsync/was-woken-before-timeout.js",
     "profile": "asyncAtomicWoken",
     "sha256": "3a3afa12908478f59ab8d63fb01eb22480499bd30868b6d00e3e711930089ee1"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/this-non-object.js",
+    "profile": "iteratorProposalReceiver",
+    "sha256": "396894047cec0025de4c5e89429db2d846e5e3d07265483a6385bd004c027720"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/this-non-object.js",
+    "profile": "iteratorProposalReceiver",
+    "sha256": "ddbff3736be789586624948a0d4b8575d64b69374f18a2e5d2c96cf5de395605"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/this-non-object.js",
+    "profile": "iteratorProposalReceiver",
+    "sha256": "5a4d85bc5e9d24a4723ba9c095419f073b8d4f8d18baeb0ae439139302b94413"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/this-non-callable-next.js",
+    "profile": "iteratorProposalFirst",
+    "sha256": "dcd10ad6059419f6d22861f3678217fc4a18ee5ec8e1829e88bc4f082c2ff193"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/this-non-callable-next.js",
+    "profile": "iteratorProposalFirst",
+    "sha256": "6ede6a90b6224027f979cb4b9b96979285a439b70698857464ca0350144d3b85"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/this-non-callable-next.js",
+    "profile": "iteratorProposalFirst",
+    "sha256": "2fcfd7dca0081379c97ea717129348f2b6b10a3d148f7d4576e7dd00c0621cdd"
   }
 ]

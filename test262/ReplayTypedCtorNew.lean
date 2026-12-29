@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262TypedSetRetry
 import Test262TypedSetCastResize
 import Test262TypedSetCoerce
 import Test262TypedFillCoerce
@@ -95,4 +96,10 @@ elab "typedSetCastResizeSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := TypedSetCastResize.lexAll body | throwError "unsupported typedSetCastResize token"
   let some p := TypedSetCastResize.parse ts | throwError "unsupported typedSetCastResize script"
+  return Lean.ShareCommon.shareCommon (Lean.toExpr (ts,p))
+
+elab "typedSetRetrySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TypedSetRetry.lexAll body | throwError "unsupported typedSetRetry token"
+  let some p := TypedSetRetry.parse ts | throwError "unsupported typedSetRetry script"
   return Lean.ShareCommon.shareCommon (Lean.toExpr (ts,p))
