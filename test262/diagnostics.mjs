@@ -230,6 +230,7 @@ export function diagnosticReason(profile) {
 }
 
 export const isDiagnostic = path => byPath.has(path);
+export const diagnosticProfile = path => byPath.get(path)?.profile;
 
 export function validateDiagnostic(row, profile) {
   const item = byPath.get(row.path);

@@ -400,6 +400,7 @@ const groups = {
   ReplayUriHex: ["UriHex"],
   ReplayUriBinding: ["UriBinding","UriBindingProperty"],
   ReplayUriLiteral: ["UriLiteral"],
+  ReplayUriSurrogates: ["UriSurrogates"],
   ReplayAccessorCatalogue: [
     "AccessorCatalogue",
   ],
@@ -1606,6 +1607,7 @@ const groups = {
   ReplayRegExpConsistency: ["RegExpConsistency"],
   ReplayObjectPrototypeCall: ["ObjectPrototypeCall"],
   ReplayArrayLengthRestore: ["ArrayLengthRestore"],
+  ReplayArrayConfigGuard: ["ArrayConfigGuard"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

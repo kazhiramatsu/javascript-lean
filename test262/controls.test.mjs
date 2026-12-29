@@ -744,6 +744,8 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   }
   assert.equal(notes.split("The exponentiation result must give the array-like length and the getter keys used by the throwing prefix.").length-1,2);
   for (const item of reports.filter(f=>f.profile === "arraySparseExit")) {
+    const note = notes.split("\n").find(s=>s.includes("/"+item.path+") | Host assumption | "));
+    assert.match(note,/getter keys used by the throwing prefix/);
     const base=files.get(item.path);
     assert.throws(()=>route(base,"arrayJoinGrowth"),/diagnostic cannot receive coverage/);
     for (const patch of [{features:["Temporal"]},{includes:["not-a-helper.js"]},{sha256:""},{modes:["sloppy"]},{flags:["generated"]},{harness:[]}]) {

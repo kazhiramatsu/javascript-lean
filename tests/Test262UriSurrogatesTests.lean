@@ -1,0 +1,97 @@
+import Test262UriSurrogates
+import Test262Reflexivity
+
+set_option Elab.async false
+set_option backward.match.sparseCases false
+set_option maxRecDepth 32000
+set_option exponentiation.threshold 4096
+set_option maxHeartbeats 3000000
+
+namespace JsProof.Test262.UriSurrogates.Tests
+
+open JsProof.Values
+
+def inspect (s : String) : Bool :=
+  match (lex s).toOption.bind parse with
+  | none => false
+  | some p => approved p
+
+example : approved ⟨.component,0xD800,0xDFFF,.unit⟩ = true := by kernel_rfl
+example : approved ⟨.component,0xD800,0xDBFF,.table []⟩ = false := by kernel_rfl
+example : approved ⟨.uri,0xD7FF,0xDFFF,.unit⟩ = false := by kernel_rfl
+example : approved ⟨.uri,0xD800,0xDBFF,.table [0xD800,0xDFFF,0xE000]⟩ = false := by kernel_rfl
+example : (finish ⟨.uri,0xD800,0xD801,.table [1,2,3]⟩).inner = some 3 := by kernel_rfl
+example : inspect "var errorCount=0;var count=0;var indexP;var indexO=0;for(var index=0xD9A0;index<=0xD9A3;index++){count++;try{encodeURI(String.fromCharCode(index));}catch(e){if((e instanceof URIError)===true)continue;}if(indexO===0){indexO=index;}else{if((index-indexP)!==1){if((indexP-indexO)!==0){var hexP=decimalToHexString(indexP);var hexO=decimalToHexString(indexO);throw new Test262Error(\"from\"+hexO+\"to\"+hexP+\"!\");}else{var hexP=decimalToHexString(indexP);throw new Test262Error(\"single\"+hexP+\"!\");}indexO=index;}}indexP=index;errorCount++;}if(errorCount>0){if((indexP-indexO)!==0){var hexP=decimalToHexString(indexP);var hexO=decimalToHexString(indexO);throw new Test262Error(\"from\"+hexO+\"to\"+hexP+\"!\");}else{var hexP=decimalToHexString(indexP);throw new Test262Error(\"single\"+hexP+\"!\");}throw new Test262Error(\"failed\"+errorCount+\"out of\"+count+\"!\");}" = true := by kernel_rfl
+example : inspect "var errorCount=0;var count=0;var indexP;var indexO=0;for(var index=0xD9A0;index<=0xD9A3;index++){count++;try{encodeURI(String.fromCharCode(index,0x00AF));}catch(e){if((e instanceof URIError)===true)continue;}if(indexO===0){indexO=index;}else{if((index-indexP)!==1){if((indexP-indexO)!==0){var hexP=decimalToHexString(indexP);var hexO=decimalToHexString(indexO);throw new Test262Error(\"from\"+hexO+\"to\"+hexP+\"!\");}else{var hexP=decimalToHexString(indexP);throw new Test262Error(\"single\"+hexP+\"!\");}indexO=index;}}indexP=index;errorCount++;}if(errorCount>0){if((indexP-indexO)!==0){var hexP=decimalToHexString(indexP);var hexO=decimalToHexString(indexO);throw new Test262Error(\"from\"+hexO+\"to\"+hexP+\"!\");}else{var hexP=decimalToHexString(indexP);throw new Test262Error(\"single\"+hexP+\"!\");}throw new Test262Error(\"failed\"+errorCount+\"out of\"+count+\"!\");}" = true := by kernel_rfl
+example : inspect "var errorCount=0;var count=0;var indexP;var indexO=0;for(var index=0xD9A0;index<=0xD9A3;index++){count++;try{encodeURIComponent(String.fromCharCode(0x0000,index));}catch(e){if((e instanceof URIError)===true)continue;}if(indexO===0){indexO=index;}else{if((index-indexP)!==1){if((indexP-indexO)!==0){var hexP=decimalToHexString(indexP);var hexO=decimalToHexString(indexO);throw new Test262Error(\"from\"+hexO+\"to\"+hexP+\"!\");}else{var hexP=decimalToHexString(indexP);throw new Test262Error(\"single\"+hexP+\"!\");}indexO=index;}}indexP=index;errorCount++;}if(errorCount>0){if((indexP-indexO)!==0){var hexP=decimalToHexString(indexP);var hexO=decimalToHexString(indexO);throw new Test262Error(\"from\"+hexO+\"to\"+hexP+\"!\");}else{var hexP=decimalToHexString(indexP);throw new Test262Error(\"single\"+hexP+\"!\");}throw new Test262Error(\"failed\"+errorCount+\"out of\"+count+\"!\");}" = true := by kernel_rfl
+example : inspect "var chars=[0xFFFE,0xDBDF,0x0000];var errorCount=0;var count=0;var indexP;var indexO=0;for(var index=0xD9A0;index<=0xD9A3;index++){count++;var res=true;for(var indexC=0;indexC<chars.length;indexC++){try{encodeURIComponent(String.fromCharCode(index,chars[indexC]));}catch(e){if((e instanceof URIError)===true)continue;}res=false;}if(res!==true){if(indexO===0){indexO=index;}else{if((index-indexP)!==1){if((indexP-indexO)!==0){var hexP=decimalToHexString(indexP);var hexO=decimalToHexString(indexO);throw new Test262Error(\"from\"+hexO+\"to\"+hexP+\"!\");}else{var hexP=decimalToHexString(indexP);throw new Test262Error(\"single\"+hexP+\"!\");}indexO=index;}}indexP=index;errorCount++;}}if(errorCount>0){if((indexP-indexO)!==0){var hexP=decimalToHexString(indexP);var hexO=decimalToHexString(indexO);throw new Test262Error(\"from\"+hexO+\"to\"+hexP+\"!\");}else{var hexP=decimalToHexString(indexP);throw new Test262Error(\"single\"+hexP+\"!\");}throw new Test262Error(\"failed\"+errorCount+\"out of\"+count+\"!\");}" = true := by kernel_rfl
+example : inspect "var errorCount=0;var count=0;var indexP;var indexO=0;for(var index=0xD9A5;index<=0xD9A3;index++){count++;try{encodeURI(String.fromCharCode(index));}catch(e){if((e instanceof URIError)===true)continue;}if(indexO===0){indexO=index;}else{if((index-indexP)!==1){if((indexP-indexO)!==0){var hexP=decimalToHexString(indexP);var hexO=decimalToHexString(indexO);throw new Test262Error(\"from\"+hexO+\"to\"+hexP+\"!\");}else{var hexP=decimalToHexString(indexP);throw new Test262Error(\"single\"+hexP+\"!\");}indexO=index;}}indexP=index;errorCount++;}if(errorCount>0){if((indexP-indexO)!==0){var hexP=decimalToHexString(indexP);var hexO=decimalToHexString(indexO);throw new Test262Error(\"from\"+hexO+\"to\"+hexP+\"!\");}else{var hexP=decimalToHexString(indexP);throw new Test262Error(\"single\"+hexP+\"!\");}throw new Test262Error(\"failed\"+errorCount+\"out of\"+count+\"!\");}" = false := by kernel_rfl
+example : inspect "var errorCount=0;var count=0;var indexP;var indexO=0;for(var index=0xD9A0;index<=0xE000;index++){count++;try{encodeURI(String.fromCharCode(index));}catch(e){if((e instanceof URIError)===true)continue;}if(indexO===0){indexO=index;}else{if((index-indexP)!==1){if((indexP-indexO)!==0){var hexP=decimalToHexString(indexP);var hexO=decimalToHexString(indexO);throw new Test262Error(\"from\"+hexO+\"to\"+hexP+\"!\");}else{var hexP=decimalToHexString(indexP);throw new Test262Error(\"single\"+hexP+\"!\");}indexO=index;}}indexP=index;errorCount++;}if(errorCount>0){if((indexP-indexO)!==0){var hexP=decimalToHexString(indexP);var hexO=decimalToHexString(indexO);throw new Test262Error(\"from\"+hexO+\"to\"+hexP+\"!\");}else{var hexP=decimalToHexString(indexP);throw new Test262Error(\"single\"+hexP+\"!\");}throw new Test262Error(\"failed\"+errorCount+\"out of\"+count+\"!\");}" = false := by kernel_rfl
+example : inspect "var errorCount=0;var count=0;var indexP;var indexO=0;for(var index=0xD9A0;index<=0xD9A3;index++){count++;try{encodeURI(String.fromCharCode(index));}catch(e){if((e instanceof TypeError)===true)continue;}if(indexO===0){indexO=index;}else{if((index-indexP)!==1){if((indexP-indexO)!==0){var hexP=decimalToHexString(indexP);var hexO=decimalToHexString(indexO);throw new Test262Error(\"from\"+hexO+\"to\"+hexP+\"!\");}else{var hexP=decimalToHexString(indexP);throw new Test262Error(\"single\"+hexP+\"!\");}indexO=index;}}indexP=index;errorCount++;}if(errorCount>0){if((indexP-indexO)!==0){var hexP=decimalToHexString(indexP);var hexO=decimalToHexString(indexO);throw new Test262Error(\"from\"+hexO+\"to\"+hexP+\"!\");}else{var hexP=decimalToHexString(indexP);throw new Test262Error(\"single\"+hexP+\"!\");}throw new Test262Error(\"failed\"+errorCount+\"out of\"+count+\"!\");}" = false := by kernel_rfl
+example : inspect "var errorCount=0;var count=0;var indexP;var indexO=0;for(var index=0xD9A0;index<=0xD9A3;index++){count++;try{encodeURI(String.fromCharCode(index));}catch(e){if((e instanceof URIError)===true)break;}if(indexO===0){indexO=index;}else{if((index-indexP)!==1){if((indexP-indexO)!==0){var hexP=decimalToHexString(indexP);var hexO=decimalToHexString(indexO);throw new Test262Error(\"from\"+hexO+\"to\"+hexP+\"!\");}else{var hexP=decimalToHexString(indexP);throw new Test262Error(\"single\"+hexP+\"!\");}indexO=index;}}indexP=index;errorCount++;}if(errorCount>0){if((indexP-indexO)!==0){var hexP=decimalToHexString(indexP);var hexO=decimalToHexString(indexO);throw new Test262Error(\"from\"+hexO+\"to\"+hexP+\"!\");}else{var hexP=decimalToHexString(indexP);throw new Test262Error(\"single\"+hexP+\"!\");}throw new Test262Error(\"failed\"+errorCount+\"out of\"+count+\"!\");}" = false := by kernel_rfl
+example : inspect "var errorCount=0;var count=0;var indexP;var indexO=0;for(var index=0xD9A0;index<=0xD9A3;index++){count++;try{encodeURI(String.fromCharCode(index,0xDC00));}catch(e){if((e instanceof URIError)===true)continue;}if(indexO===0){indexO=index;}else{if((index-indexP)!==1){if((indexP-indexO)!==0){var hexP=decimalToHexString(indexP);var hexO=decimalToHexString(indexO);throw new Test262Error(\"from\"+hexO+\"to\"+hexP+\"!\");}else{var hexP=decimalToHexString(indexP);throw new Test262Error(\"single\"+hexP+\"!\");}indexO=index;}}indexP=index;errorCount++;}if(errorCount>0){if((indexP-indexO)!==0){var hexP=decimalToHexString(indexP);var hexO=decimalToHexString(indexO);throw new Test262Error(\"from\"+hexO+\"to\"+hexP+\"!\");}else{var hexP=decimalToHexString(indexP);throw new Test262Error(\"single\"+hexP+\"!\");}throw new Test262Error(\"failed\"+errorCount+\"out of\"+count+\"!\");}" = false := by kernel_rfl
+example : inspect "var errorCount=0;var count=0;var indexP;var indexO=0;for(var index=0xD9A0;index<=0xD9A3;index++){count++;try{encodeURIComponent(String.fromCharCode(0xDC01,index));}catch(e){if((e instanceof URIError)===true)continue;}if(indexO===0){indexO=index;}else{if((index-indexP)!==1){if((indexP-indexO)!==0){var hexP=decimalToHexString(indexP);var hexO=decimalToHexString(indexO);throw new Test262Error(\"from\"+hexO+\"to\"+hexP+\"!\");}else{var hexP=decimalToHexString(indexP);throw new Test262Error(\"single\"+hexP+\"!\");}indexO=index;}}indexP=index;errorCount++;}if(errorCount>0){if((indexP-indexO)!==0){var hexP=decimalToHexString(indexP);var hexO=decimalToHexString(indexO);throw new Test262Error(\"from\"+hexO+\"to\"+hexP+\"!\");}else{var hexP=decimalToHexString(indexP);throw new Test262Error(\"single\"+hexP+\"!\");}throw new Test262Error(\"failed\"+errorCount+\"out of\"+count+\"!\");}" = false := by kernel_rfl
+example : inspect "var chars=[0xFFFE,0xDFFF,0x0000];var errorCount=0;var count=0;var indexP;var indexO=0;for(var index=0xD9A0;index<=0xD9A3;index++){count++;var res=true;for(var indexC=0;indexC<chars.length;indexC++){try{encodeURIComponent(String.fromCharCode(index,chars[indexC]));}catch(e){if((e instanceof URIError)===true)continue;}res=false;}if(res!==true){if(indexO===0){indexO=index;}else{if((index-indexP)!==1){if((indexP-indexO)!==0){var hexP=decimalToHexString(indexP);var hexO=decimalToHexString(indexO);throw new Test262Error(\"from\"+hexO+\"to\"+hexP+\"!\");}else{var hexP=decimalToHexString(indexP);throw new Test262Error(\"single\"+hexP+\"!\");}indexO=index;}}indexP=index;errorCount++;}}if(errorCount>0){if((indexP-indexO)!==0){var hexP=decimalToHexString(indexP);var hexO=decimalToHexString(indexO);throw new Test262Error(\"from\"+hexO+\"to\"+hexP+\"!\");}else{var hexP=decimalToHexString(indexP);throw new Test262Error(\"single\"+hexP+\"!\");}throw new Test262Error(\"failed\"+errorCount+\"out of\"+count+\"!\");}" = false := by kernel_rfl
+example : inspect "var chars=[0xFFFE,0xDBDF,0x0000];var errorCount=0;var count=0;var indexP;var indexO=0;for(var index=0xD9A0;index<=0xD9A3;index++){count++;var res=true;for(var indexC=0;indexC<chars.length;indexC\n++){try{encodeURIComponent(String.fromCharCode(index,chars[indexC]));}catch(e){if((e instanceof URIError)===true)continue;}res=false;}if(res!==true){if(indexO===0){indexO=index;}else{if((index-indexP)!==1){if((indexP-indexO)!==0){var hexP=decimalToHexString(indexP);var hexO=decimalToHexString(indexO);throw new Test262Error(\"from\"+hexO+\"to\"+hexP+\"!\");}else{var hexP=decimalToHexString(indexP);throw new Test262Error(\"single\"+hexP+\"!\");}indexO=index;}}indexP=index;errorCount++;}}if(errorCount>0){if((indexP-indexO)!==0){var hexP=decimalToHexString(indexP);var hexO=decimalToHexString(indexO);throw new Test262Error(\"from\"+hexO+\"to\"+hexP+\"!\");}else{var hexP=decimalToHexString(indexP);throw new Test262Error(\"single\"+hexP+\"!\");}throw new Test262Error(\"failed\"+errorCount+\"out of\"+count+\"!\");}" = false := by kernel_rfl
+example : inspect "var chars=[0xFFFE,0xDBDF,0x0000];var errorCount=0;var count=0;var indexP;var indexO=0;for(var index=0xD9A0;index<=0xD9A3;index++){count++;var res=true;for(var indexC=0;indexC<chars.length;indexC++){try{encodeURIComponent(String.fromCharCode(index,chars[indexC]));}catch(e){if((e instanceof URIError)===true)continue;}res=true;}if(res!==true){if(indexO===0){indexO=index;}else{if((index-indexP)!==1){if((indexP-indexO)!==0){var hexP=decimalToHexString(indexP);var hexO=decimalToHexString(indexO);throw new Test262Error(\"from\"+hexO+\"to\"+hexP+\"!\");}else{var hexP=decimalToHexString(indexP);throw new Test262Error(\"single\"+hexP+\"!\");}indexO=index;}}indexP=index;errorCount++;}}if(errorCount>0){if((indexP-indexO)!==0){var hexP=decimalToHexString(indexP);var hexO=decimalToHexString(indexO);throw new Test262Error(\"from\"+hexO+\"to\"+hexP+\"!\");}else{var hexP=decimalToHexString(indexP);throw new Test262Error(\"single\"+hexP+\"!\");}throw new Test262Error(\"failed\"+errorCount+\"out of\"+count+\"!\");}" = false := by kernel_rfl
+example : inspect "var chars=[0xFFFE,0xDBDF,0x0000];var errorCount=0;var count=0;var indexP;var indexO=0;for(var index=0xD9A0;index<=0xD9A3;index++){count++;var res=true;for(var indexC=0;indexC<chars.length;indexC++){try{encodeURIComponent(String.fromCharCode(index,chars[index]));}catch(e){if((e instanceof URIError)===true)continue;}res=false;}if(res!==true){if(indexO===0){indexO=index;}else{if((index-indexP)!==1){if((indexP-indexO)!==0){var hexP=decimalToHexString(indexP);var hexO=decimalToHexString(indexO);throw new Test262Error(\"from\"+hexO+\"to\"+hexP+\"!\");}else{var hexP=decimalToHexString(indexP);throw new Test262Error(\"single\"+hexP+\"!\");}indexO=index;}}indexP=index;errorCount++;}}if(errorCount>0){if((indexP-indexO)!==0){var hexP=decimalToHexString(indexP);var hexO=decimalToHexString(indexO);throw new Test262Error(\"from\"+hexO+\"to\"+hexP+\"!\");}else{var hexP=decimalToHexString(indexP);throw new Test262Error(\"single\"+hexP+\"!\");}throw new Test262Error(\"failed\"+errorCount+\"out of\"+count+\"!\");}" = false := by kernel_rfl
+example : inspect "var chars=[0xFFFE,0xDBDF,0x0000];var errorCount=0;var count=0;var indexP;var indexO=0;for(var index=0xD9A0;index<=0xD9A3;index++){count++;var res=true;for(var indexC=0;indexC<chars.length;indexC++){try{encodeURIComponent(String.fromCharCode(index,chars[indexC]));}catch(e){if((e instanceof URIError)===true)continue;}res=false;}if(res!==true){if(indexO===0){indexO=index;}else{if((index-indexP)!==1){if((indexP-indexO)!==0){var hexP=decimalToHexString(indexP);var hexO=decimalToHexString(indexO);throw\nnew Test262Error(\"from\"+hexO+\"to\"+hexP+\"!\");}else{var hexP=decimalToHexString(indexP);throw new Test262Error(\"single\"+hexP+\"!\");}indexO=index;}}indexP=index;errorCount++;}}if(errorCount>0){if((indexP-indexO)!==0){var hexP=decimalToHexString(indexP);var hexO=decimalToHexString(indexO);throw new Test262Error(\"from\"+hexO+\"to\"+hexP+\"!\");}else{var hexP=decimalToHexString(indexP);throw new Test262Error(\"single\"+hexP+\"!\");}throw new Test262Error(\"failed\"+errorCount+\"out of\"+count+\"!\");}" = false := by kernel_rfl
+example : inspect "var chars=[0xFFFE,0xDBDF,0x0000];var errorCount=0;var count=0;var indexP;var indexO=0;for(var index=0xD9A0;index<=0xD9A3;index++){count++;var res=true;for(var indexC=0;indexC<chars.length;indexC++){try{encodeURIComponent(String.fromCharCode(index,chars[indexC]));}catch(e){if((e instanceof URIError)===true)continue;}res=false;}if(res!==true){if(indexO===0){indexO=index;}else{if((index-indexP)!==1){if((indexP-indexO)!==0){var hexP=decimalToHexString(indexP);var hexO=decimalToHexString(indexO);throw new Test262Error(\"from\"+hexO+\"to\"+hexP+\"!\");}else{var hexP=decimalToHexString(indexP);throw new Test262Error(\"single\"+hexP+\"!\");}indexO=index;}}indexP=index;errorCount++;}}if(errorCount>0){if((indexP-indexO)!==0){var hexP=decimalToHexString(indexP);var hexO=decimalToHexString(indexO);throw new Test262Error(\"from\"+hexO+\"to\"+hexP+\"!\");}else{var hexP=decimalToHexString(indexP);throw new Test262Error(\"single\"+hexP+\"!\");}throw new Test262Error(\"failed\"+errorCount+\"out of\"+count+\"!\");};" = false := by kernel_rfl
+
+end JsProof.Test262.UriSurrogates.Tests
+
+#print axioms JsProof.Test262.UriSurrogates.Pieces
+#print axioms JsProof.Test262.UriSurrogates.Make
+#print axioms JsProof.Test262.UriSurrogates.pieces
+#print axioms JsProof.Test262.UriSurrogates.make
+#print axioms JsProof.Test262.UriSurrogates.make_one
+#print axioms JsProof.Test262.UriSurrogates.make_two
+#print axioms JsProof.Test262.UriSurrogates.array
+#print axioms JsProof.Test262.UriSurrogates.entry
+#print axioms JsProof.Test262.UriSurrogates.indexed
+#print axioms JsProof.Test262.UriSurrogates.encoder
+#print axioms JsProof.Test262.UriSurrogates.decoder
+#print axioms JsProof.Test262.UriSurrogates.encoded
+#print axioms JsProof.Test262.UriSurrogates.decoded
+#print axioms JsProof.Test262.UriSurrogates.Shape
+#print axioms JsProof.Test262.UriSurrogates.Shape.width
+#print axioms JsProof.Test262.UriSurrogates.num
+#print axioms JsProof.Test262.UriSurrogates.Arguments
+#print axioms JsProof.Test262.UriSurrogates.gap
+#print axioms JsProof.Test262.UriSurrogates.Shape.safe
+#print axioms JsProof.Test262.UriSurrogates.gap_at
+#print axioms JsProof.Test262.UriSurrogates.no_trail
+#print axioms JsProof.Test262.UriSurrogates.hazard
+#print axioms JsProof.Test262.UriSurrogates.Program
+#print axioms JsProof.Test262.UriSurrogates.Program.rows
+#print axioms JsProof.Test262.UriSurrogates.approved
+#print axioms JsProof.Test262.UriSurrogates.Probe
+#print axioms JsProof.Test262.UriSurrogates.produces
+#print axioms JsProof.Test262.UriSurrogates.Covers
+#print axioms JsProof.Test262.UriSurrogates.approved_iff
+#print axioms JsProof.Test262.UriSurrogates.Visit
+#print axioms JsProof.Test262.UriSurrogates.Outer
+#print axioms JsProof.Test262.UriSurrogates.Traversed
+#print axioms JsProof.Test262.UriSurrogates.stop
+#print axioms JsProof.Test262.UriSurrogates.Covers.traversed
+#print axioms JsProof.Test262.UriSurrogates.Outer.size
+#print axioms JsProof.Test262.UriSurrogates.Traversed.size
+#print axioms JsProof.Test262.UriSurrogates.Covers.counters
+#print axioms JsProof.Test262.UriSurrogates.Exit
+#print axioms JsProof.Test262.UriSurrogates.finish
+#print axioms JsProof.Test262.UriSurrogates.Executes
+#print axioms JsProof.Test262.UriSurrogates.postcondition
+#print axioms JsProof.Test262.UriSurrogates.Read.setup
+#print axioms JsProof.Test262.UriSurrogates.Read.table
+#print axioms JsProof.Test262.UriSurrogates.Read.entries
+#print axioms JsProof.Test262.UriSurrogates.Read.inner
+#print axioms JsProof.Test262.UriSurrogates.Read.encoder
+#print axioms JsProof.Test262.UriSurrogates.Read.argument
+#print axioms JsProof.Test262.UriSurrogates.Read.test
+#print axioms JsProof.Test262.UriSurrogates.Read.noTable
+#print axioms JsProof.Test262.UriSurrogates.Read.hasTable
+#print axioms JsProof.Test262.UriSurrogates.lex
+#print axioms JsProof.Test262.UriSurrogates.parse
+#print axioms JsProof.Test262.UriSurrogates.Pass
+#print axioms JsProof.Test262.UriSurrogates.verified
+#print axioms JsProof.Test262.UriSurrogates.Pass.replay
