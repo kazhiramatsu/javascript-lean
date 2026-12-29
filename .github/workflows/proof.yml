@@ -44,6 +44,9 @@ jobs:
       - name: Prepare the separate native runtime
         if: inputs.preview == 'probe/Capabilities' || inputs.preview == 'probe/Engines' || contains(inputs.preview, ',Controls') || contains(inputs.preview, 'withCapture') || contains(inputs.preview, 'withTyped') || contains(inputs.preview, 'ReplayEnumeration') || contains(inputs.preview, 'temporal') || contains(inputs.preview, 'keyed') || contains(inputs.preview, 'ReplayCollections') || contains(inputs.preview, 'iteratorResume') || contains(inputs.preview, 'iteratorConcat') || contains(inputs.preview, 'ReplayIteratorHelpers') || contains(inputs.preview, 'dateMutation') || contains(inputs.preview, 'ReplayDates') || contains(inputs.preview, 'moduleDeferred') || contains(inputs.preview, 'moduleText') || contains(inputs.preview, 'moduleBytes') || contains(inputs.preview, 'moduleSchedule') || contains(inputs.preview, 'moduleResource') || contains(inputs.preview, 'ReplayModules')
         run: bash scripts/temporal-node.sh
+      - name: Check the IsHTMLDDA host on both runtimes
+        if: inputs.preview == 'probe/Capabilities' || inputs.preview == 'probe/Engines' || contains(inputs.preview, ',Controls')
+        run: bash scripts/test262-html-dda.sh --both
       - name: Screen the pinned inventory without issuing proof receipts
         env:
           DISCOVERY: ${{ inputs.preview }}

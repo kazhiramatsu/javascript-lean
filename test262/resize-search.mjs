@@ -15,7 +15,7 @@ export function searchWindow(method,view,needle,from) {
 
 // In the second realm, observe the call to valueOf and its nested resize
 // exactly once. The first realm executes the original script unchanged.
-export function observeSearch(ctx,path,roster) {
+export function observeSearch(ctx,path,roster,{typed=false}={}) {
   const method = path.split("/").at(-2);
   const shrink = [[0,2,0],[0,2,0],[2,2,0]], grow = [[6,6,0],[6,6,-4]];
   if (method === "lastIndexOf") {
@@ -23,7 +23,8 @@ export function observeSearch(ctx,path,roster) {
     grow[0][2] = -1;
   }
   const steps = method === "includes" ? [...shrink,...grow] : path.endsWith("-grow.js") ? grow : shrink;
-  const seen = new Set(), methods = ctx.Array.prototype, buffers = ctx.ArrayBuffer.prototype;
+  const seen = new Set(), buffers = ctx.ArrayBuffer.prototype;
+  const methods = typed ? Object.getPrototypeOf(ctx.Int8Array.prototype) : ctx.Array.prototype;
   let calls = 0, active, first;
   buffers.resize = new Proxy(buffers.resize,{
     apply(fn,self,args) {
@@ -50,6 +51,19 @@ export function observeSearch(ctx,path,roster) {
       assert.equal(buffer.byteLength,4*width,path);
       assert.equal(buffer.maxByteLength,8*width,path);
       const before = Array.from(self);
+      if (typed) {
+        const n = typeof before[0] === "bigint" ? BigInt : Number;
+        const part = Math.floor(index / roster.length);
+        const growPart = method === "includes" ? part-3 : part;
+        const initial = size === 6 ? (growPart === 0 ? [1,1,1,1] :
+            method === "lastIndexOf" ? [0,0,0,0] : [1,0,0,0]) :
+          method !== "includes" && part === 2 ? [0,1,2,3] : [0,0,0,0];
+        assert.deepEqual(before,initial.map(n),path);
+        const target = size === 6 ? n(growPart && method !== "lastIndexOf" ? 1 : 0)
+          : method === "includes" ? (part === 1 ? n(0) : undefined)
+          : part === 1 && calls % 2 ? undefined : n(part === 2 ? 2 : 0);
+        assert.equal(args[0],target,path);
+      }
       if (++calls % 2 === 1) {
         assert.ok(!seen.has(buffer),path);
         seen.add(buffer);
@@ -100,13 +114,15 @@ export function observeSearch(ctx,path,roster) {
 // Verify helper identity, successful stores and visible contents. In
 // indexOf the last two assignments use indices 4 and 5 of a length-4
 // view. They cannot contribute a stored NaN to the search.
-export function observeFloats(ctx,path,roster,floats) {
+export function observeFloats(ctx,path,roster,floats,{typed=false}={}) {
   const method = path.split("/").at(-2), includes = method === "includes";
   const names = ["Float32Array","Float64Array","MyFloat32Array"];
   if (roster.some(C => C.name === "Float16Array")) names.push("Float16Array");
   assert.deepEqual(floats,names.map(name => roster.find(C => C.name === name)),path);
   const expected = includes ? [-Infinity,Infinity,NaN,0] : [-Infinity,-Infinity,Infinity,Infinity];
-  const methods = ctx.Array.prototype, seen = new Set();
+  const methods = typed ? Object.getPrototypeOf(ctx.Int8Array.prototype) : ctx.Array.prototype;
+  const seen = new Set();
+  const indices = typed && method === "lastIndexOf" ? [1,3,-1] : [0,2,-1];
   let calls = 0, view;
   methods[method] = new Proxy(methods[method],{
     apply(fn,self,args) {
@@ -126,7 +142,7 @@ export function observeFloats(ctx,path,roster,floats) {
       assert.equal(args.length,1,path);
       assert.equal(args[0],[-Infinity,Infinity,NaN][i],path);
       const value = Reflect.apply(fn,self,args);
-      assert.equal(value,includes ? true : [0,2,-1][i],path);
+      assert.equal(value,includes ? true : indices[i],path);
       return value;
     }
   });

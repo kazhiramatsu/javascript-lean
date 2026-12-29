@@ -46758,5 +46758,25 @@
   ],
   "iteratorMethodPair": [
     "test/staging/sm/Iterator/prototype/lazy-methods-interleaved.js"
+  ],
+  "typedRABProbe": [
+    "test/built-ins/TypedArray/prototype/includes/coerced-searchelement-fromindex-resize.js",
+    "test/built-ins/TypedArray/prototype/indexOf/coerced-searchelement-fromindex-grow.js",
+    "test/built-ins/TypedArray/prototype/indexOf/coerced-searchelement-fromindex-shrink.js",
+    "test/built-ins/TypedArray/prototype/lastIndexOf/coerced-position-grow.js",
+    "test/built-ins/TypedArray/prototype/lastIndexOf/coerced-position-shrink.js"
+  ],
+  "typedRABProbeDirect": [
+    "test/built-ins/TypedArray/prototype/includes/index-compared-against-initial-length-out-of-bounds.js",
+    "test/built-ins/TypedArray/prototype/includes/index-compared-against-initial-length.js"
+  ],
+  "typedRABProbeHelpers": [
+    "test/built-ins/TypedArray/prototype/includes/search-undefined-after-shrinking-buffer-index-is-oob.js",
+    "test/built-ins/TypedArray/prototype/includes/search-undefined-after-shrinking-buffer.js"
+  ],
+  "typedRABFloat": [
+    "test/built-ins/TypedArray/prototype/includes/resizable-buffer-special-float-values.js",
+    "test/built-ins/TypedArray/prototype/indexOf/resizable-buffer-special-float-values.js",
+    "test/built-ins/TypedArray/prototype/lastIndexOf/resizable-buffer-special-float-values.js"
   ]
 }

@@ -9,6 +9,9 @@ import Test262TypedRABResultStage
 import Test262TypedRABAt
 import Test262TypedRABWindowStage
 import Test262TypedRABLength
+import Test262TypedRABProbe
+import Test262TypedRABProbeSingle
+import Test262TypedRABFloat
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -116,6 +119,34 @@ private def typedRABLengthCandidateAs (tracking : Bool) (body : String) : Bool :
 private def typedRABLengthCandidate := typedRABLengthCandidateAs false
 private def typedRABTrackingCandidate := typedRABLengthCandidateAs true
 
+private def typedRABProbeCandidate (body : String) : Bool :=
+  match TypedRABProbe.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedRABProbe.parse ts with
+    | some p => TypedRABProbe.verify p
+    | none => false
+
+private def typedRABProbeSingleCandidateAs (helper : Bool) (body : String) : Bool :=
+  match TypedRABProbe.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedRABProbe.Single.parse ts with
+    | some p => p.helper == helper && TypedRABProbe.Single.verify p
+    | none => false
+
+
+private def typedRABProbeDirectCandidate := typedRABProbeSingleCandidateAs false
+private def typedRABProbeHelpersCandidate := typedRABProbeSingleCandidateAs true
+
+private def typedRABFloatCandidate (body : String) : Bool :=
+  match TypedRABFloat.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedRABFloat.parse ts with
+    | some p => TypedRABFloat.verify p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedRABCallback"] => do
@@ -169,6 +200,22 @@ private def choose (kind header body : String) : Option String :=
   | ["typedRABTracking"] => do
     guard (headerOK header)
     guard (typedRABTrackingCandidate body)
+    return kind
+  | ["typedRABProbe"] => do
+    guard (headerOK header)
+    guard (typedRABProbeCandidate body)
+    return kind
+  | ["typedRABProbeDirect"] => do
+    guard (headerOK header)
+    guard (typedRABProbeDirectCandidate body)
+    return kind
+  | ["typedRABProbeHelpers"] => do
+    guard (headerOK header)
+    guard (typedRABProbeHelpersCandidate body)
+    return kind
+  | ["typedRABFloat"] => do
+    guard (headerOK header)
+    guard (typedRABFloatCandidate body)
     return kind
   | _ => none
 
