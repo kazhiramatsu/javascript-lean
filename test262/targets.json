@@ -45960,5 +45960,40 @@
     "test/staging/sm/Iterator/from/modify-return.js",
     "test/staging/sm/Iterator/from/wrap-next-forwards-value.js",
     "test/staging/sm/Iterator/from/wrap-return-closes-iterator.js"
+  ],
+  "typedChangeLength": [
+    "test/built-ins/TypedArray/prototype/toReversed/length-property-ignored.js",
+    "test/built-ins/TypedArray/prototype/toSorted/length-property-ignored.js",
+    "test/built-ins/TypedArray/prototype/with/length-property-ignored.js"
+  ],
+  "iteratorPass": [
+    "test/staging/sm/Iterator/from/wrap-method-with-non-wrap-this-throws.js",
+    "test/staging/sm/Iterator/from/wrap-next-not-object-throws.js"
+  ],
+  "thisAccessor": [
+    "test/language/function-code/10.4.3-1-103.js",
+    "test/language/function-code/10.4.3-1-54-s.js",
+    "test/language/function-code/10.4.3-1-55-s.js",
+    "test/language/function-code/10.4.3-1-55gs.js",
+    "test/language/function-code/10.4.3-1-56-s.js",
+    "test/language/function-code/10.4.3-1-56gs.js",
+    "test/language/function-code/10.4.3-1-57-s.js",
+    "test/language/function-code/10.4.3-1-57gs.js",
+    "test/language/function-code/10.4.3-1-58-s.js",
+    "test/language/function-code/10.4.3-1-58gs.js",
+    "test/language/function-code/10.4.3-1-59-s.js",
+    "test/language/function-code/10.4.3-1-59gs.js",
+    "test/language/function-code/10.4.3-1-60-s.js",
+    "test/language/function-code/10.4.3-1-60gs.js",
+    "test/language/function-code/10.4.3-1-61-s.js",
+    "test/language/function-code/10.4.3-1-61gs.js"
+  ],
+  "thisAccessorStrict": [
+    "test/language/function-code/10.4.3-1-104.js",
+    "test/language/function-code/10.4.3-1-106.js"
+  ],
+  "thisAccessorSloppy": [
+    "test/language/function-code/10.4.3-1-105.js",
+    "test/language/function-code/10.4.3-1-54gs.js"
   ]
 }

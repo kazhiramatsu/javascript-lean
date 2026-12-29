@@ -429,6 +429,9 @@ const groups = {
   ReplayThisNest: [
     "ThisNestSloppy", "ThisNestStrict",
   ],
+  ReplayThisAccessor: [
+    "ThisAccessor", "ThisAccessorStrict", "ThisAccessorSloppy",
+  ],
   ReplayEval: [
     "ArrowEnvironmentSloppy", "ArrowEnvironment", "ArrowEnvironmentStrict",
     "ArrowSuper",
@@ -1168,6 +1171,7 @@ const groups = {
   ReplayTypedWithDraftShrink: ["TypedWithDraftShrink"],
   ReplayTypedChange: ["TypedChange"],
   ReplayTypedChangeKind: ["TypedChangeKind"],
+  ReplayTypedChangeLength: ["TypedChangeLength"],
   ReplayDescriptorView: ["DescriptorView"],
   ReplayDescriptorLine: ["DescriptorLine"],
   ReplayDescriptorFactory: ["DescriptorFactory"],
@@ -1223,6 +1227,7 @@ const groups = {
   ReplayIteratorEager: ["IteratorEager"],
   ReplayIteratorAdapt: ["IteratorAdapt"],
   ReplayIteratorLive: ["IteratorLive"],
+  ReplayIteratorPass: ["IteratorPass"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
