@@ -48038,5 +48038,20 @@
     "test/intl402/Temporal/ZonedDateTime/prototype/add/constrain-day-islamic-umalqura.js",
     "test/intl402/Temporal/ZonedDateTime/prototype/subtract/constrain-day-indian.js",
     "test/intl402/Temporal/ZonedDateTime/prototype/subtract/constrain-day-islamic-umalqura.js"
+  ],
+  "typedRABFill": [
+    "test/built-ins/TypedArray/prototype/fill/coerced-value-start-end-resize.js"
+  ],
+  "typedRABFillOne": [
+    "test/built-ins/TypedArray/prototype/fill/absent-indices-computed-from-initial-length.js"
+  ],
+  "typedRABBound": [
+    "test/built-ins/TypedArrayConstructors/ctors/buffer-arg/resizable-out-of-bounds.js"
+  ],
+  "jsonReviver": [
+    "test/built-ins/JSON/parse/reviver-call-err.js"
+  ],
+  "jsonReviverOrder": [
+    "test/built-ins/JSON/parse/reviver-call-order.js"
   ]
 }

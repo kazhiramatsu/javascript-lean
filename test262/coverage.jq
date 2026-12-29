@@ -1533,6 +1533,11 @@ def typedArraysAndOperators:
   and .profiles.jsonMember.files >= 2 and .profiles.jsonMember.variants == 2 * .profiles.jsonMember.files
   and .profiles.typedRABCopy.files >= 2 and .profiles.typedRABCopy.variants == 2 * .profiles.typedRABCopy.files
   and .profiles.jsonCoercion.files >= 2 and .profiles.jsonCoercion.variants == 2 * .profiles.jsonCoercion.files
+  and .profiles.typedRABFill.files >= 1 and .profiles.typedRABFill.variants == 2 * .profiles.typedRABFill.files
+  and .profiles.typedRABFillOne.files >= 1 and .profiles.typedRABFillOne.variants == 2 * .profiles.typedRABFillOne.files
+  and .profiles.typedRABBound.files >= 1 and .profiles.typedRABBound.variants == 2 * .profiles.typedRABBound.files
+  and .profiles.jsonReviver.files >= 1 and .profiles.jsonReviver.variants == 2 * .profiles.jsonReviver.files
+  and .profiles.jsonReviverOrder.files >= 1 and .profiles.jsonReviverOrder.variants == 2 * .profiles.jsonReviverOrder.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -2084,6 +2089,9 @@ def modesAndDiagnostics:
   and ([.diagnostics.proofs[] | select(.profile == "atomicSleep2023")] as $cases
     | ($cases | length) == 18 and all($cases[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "atomicTimeout2023")] as $cases
+    | ($cases | length) == 5 and all($cases[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "atomicSignal")] as $cases
     | ($cases | length) == 4 and all($cases[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
@@ -2097,7 +2105,7 @@ def modesAndDiagnostics:
   and ([.diagnostics.proofs[] | select(.profile == "iteratorDraftLimit")] | length) == 2
   and ([.diagnostics.proofs[] | select(.profile == "regExpPairEdition")] | length) == 2
   and ([.diagnostics.proofs[] | select(.profile == "regExpPairEditionArray")] | length) == 2
-  and .summary.pending["Edition difference"] == 76 and .summary.pending["Unhandled rejection"] == 51
+  and .summary.pending["Edition difference"] == 81 and .summary.pending["Unhandled rejection"] == 51
   and ([.diagnostics.proofs[] | select(.profile == "asyncChainRejected")] | length) == 1
   and ([.diagnostics.proofs[] | select(.profile == "arraySortShort")] | length) == 1
   and ([.diagnostics.proofs[] | select(.profile == "activationRejected")] | length) == 1

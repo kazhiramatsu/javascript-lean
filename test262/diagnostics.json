@@ -1893,5 +1893,30 @@
     "path": "test/built-ins/Atomics/wait/no-spurious-wakeup-on-xor.js",
     "profile": "atomicSleep2023",
     "sha256": "be9af683186fd217591b733ca6cb685db3b091b28331cdfd609d0cb756fb9e04"
+  },
+  {
+    "path": "test/built-ins/Atomics/notify/negative-count.js",
+    "profile": "atomicTimeout2023",
+    "sha256": "fe734b6972c67082995e6140e781449198828b79d0ddb24a51a204b5afd6390e"
+  },
+  {
+    "path": "test/built-ins/Atomics/notify/notify-nan.js",
+    "profile": "atomicTimeout2023",
+    "sha256": "9d022e8e59572cbcd5dc672b3249b9c67407e9007c7e56f4156b4aea2e4857c5"
+  },
+  {
+    "path": "test/built-ins/Atomics/notify/notify-zero.js",
+    "profile": "atomicTimeout2023",
+    "sha256": "57018cbe3c726eeecbbce24f9b40a3ab5f845372030731b0255adbbbda27c80f"
+  },
+  {
+    "path": "test/built-ins/Atomics/notify/notify-one.js",
+    "profile": "atomicTimeout2023",
+    "sha256": "3364d4844004ba73efe5036da4fd0cafa1bab5218885946e5b704bd06082dd61"
+  },
+  {
+    "path": "test/built-ins/Atomics/notify/notify-two.js",
+    "profile": "atomicTimeout2023",
+    "sha256": "03309fe924420caf6fc40817dce1095895470233268502687a2168a27769d9ab"
   }
 ]
