@@ -1,3 +1,4 @@
+import Test262TemporalYear
 import Test262TemporalDay
 import Test262TemporalEnd
 import Test262TemporalSeriesFragments
@@ -68,6 +69,12 @@ private def choose (kind header body : String) : Option String :=
   | ["temporalRows"] => do
     guard (headerOK header)
     guard (TemporalRows.candidate body)
+    return kind
+  | ["temporalCycle"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalYear.lexAll body | none
+    let p ← TemporalYear.parse ts
+    guard (TemporalYear.check p)
     return kind
   | ["temporalFrom"]
   | ["temporalMoveDate"]

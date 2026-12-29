@@ -1,0 +1,47 @@
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import test from "node:test";
+import { cycleProfile } from "./temporal-cycle.mjs";
+import { observeTemporal, temporalMetadata, temporalNode } from "./temporal.mjs";
+
+const profile="temporalCycle";
+function row(file,property="monthsInYear",family="ZonedDateTime") {
+  return {path:"test/intl402/Temporal/"+family+"/prototype/"+property+"/"+file+".js",
+    phase:"positive",type:null,flags:[],modes:["sloppy","strict"],includes:[],
+    features:file.startsWith("basic-")?["Temporal","Intl.Era-monthcode"]:["Temporal"],
+    harness:["assert.js","sta.js"]};
+}
+
+test("year membership loops pin the getter and feature set",()=>{
+  for (const x of [row("basic-chinese"),row("dangi-calendar-dates","inLeapYear"),
+      row("basic-hebrew"),row("chinese-calendar-leap-days"),row("basic-islamic-umalqura","daysInYear")]) {
+    assert.equal(cycleProfile(x.path),profile);
+    temporalMetadata(x,profile);
+    assert.throws(()=>temporalMetadata(x,"temporalYear"));
+    for (const patch of [{features:[]},{flags:["onlyStrict"]},{harness:[]},{modes:["strict"]}])
+      assert.throws(()=>temporalMetadata({...x,...patch},profile));
+  }
+  for (const x of [row("chinese-calendar-dates"),row("basic-chinese","daysInYear"),
+      row("basic-hebrew","monthsInYear","PlainMonthDay"),row("basic-islamic-civil")])
+    assert.equal(cycleProfile(x.path),undefined);
+});
+
+const helpers=new Map([["sta.js",""],["assert.js","var assert={sameValue(){}};"]]);
+test("calendar loops require a getter on the actual instance and a search of the original list",
+    {skip:!process.env.TEST262_TEMPORAL_NODE},()=>{
+  const x=row("chinese-calendar-leap-days");
+  const a=`const calendar="chinese";const leapYears=[2023];
+    for (var year=2022; year<2024; year++) {
+      const date=Temporal.ZonedDateTime.from({year,month:1,day:1,timeZone:"UTC",calendar});
+      assert.sameValue(date.monthsInYear,leapYears.includes(year)?13:12);
+    }`;
+  const run=(source,item=x)=>observeTemporal([{row:{...item,
+    sha256:createHash("sha256").update(source).digest("hex")},source,profile}],helpers);
+  for (const [source,item] of [[a,x],[a.replace("day:1","day:1,hour:12,minute:34"),row("basic-chinese")]]) {
+    assert.deepEqual(run(source,item),{node:temporalNode,files:1,observations:2});
+  }
+  for (const bad of [a.replace("date.monthsInYear","year===2023?13:12"),
+      a.replace("leapYears.includes","[2023].includes"),a.replace("year,month","year:2022,month"),
+      a.replace("day:1","day:1,hour:1"),a.replace("13:12","12:13"),a.replace("includes(year)","includes(year,0)")])
+    assert.throws(()=>run(bad));
+});

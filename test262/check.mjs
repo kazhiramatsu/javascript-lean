@@ -39,6 +39,7 @@ import { isMonthEnd } from "./temporal-end.mjs";
 import { isDay, isSeries } from "./temporal-day.mjs";
 import { isMerge } from "./temporal-merge.mjs";
 import { isMonthLoop } from "./temporal-month.mjs";
+import { cycleProfile } from "./temporal-cycle.mjs";
 import { isCalendarLoop } from "./temporal-year.mjs";
 import { compileProfile, constructorScript } from "./constructor-scripts.mjs";
 import { accessorPath } from "./temporal-accessor.mjs";
@@ -2308,6 +2309,8 @@ const modules = [
   "ObjectTemporalYear", "ObjectTemporalYearFloor", "ObjectTemporalYearRule",
   "ObjectTemporalYearLaws", "ObjectTemporalYearAnchor", "ObjectTemporalYearProjection",
   "ObjectArrayDenseIncludes", "ObjectCountedLoop", "ObjectCountedLoopRun",
+  "ObjectTemporalMonth", "ObjectTemporalCalendarData", "ObjectTemporalCivilYear",
+  "ObjectTemporalCivilMetric", "ObjectTemporalCivilMetricYear", "ObjectTemporalCivilMetricSeries",
   "Test262TemporalYearSyntax", "Test262TemporalYearRead", "Test262TemporalYearIncludes",
   "Test262TemporalYearRealm", "Test262TemporalYearBag", "Test262TemporalYearCreation",
   "Test262TemporalYearTable", "Test262TemporalYearRun", "Test262TemporalYear",
@@ -2397,7 +2400,7 @@ const modules = [
   "Test262WithEvalReference", "Test262WithEvalHeap", "Test262WithEvalEffects",
   "Test262WithEvalObserve", "Test262WithEvalProgram", "Test262WithEvalLiteral",
   "Test262WithEvalRead", "Test262WithEval",
-  "ObjectEnumeratePair", "ObjectTemporalMonth", "Test262TemporalMonthSyntax",
+  "ObjectEnumeratePair", "Test262TemporalMonthSyntax",
   "Test262TemporalMonthRead", "Test262TemporalMonthBag", "Test262TemporalMonthRealm",
   "Test262TemporalMonthCreation", "Test262TemporalMonthMessage", "Test262TemporalMonthBounds",
   "Test262TemporalMonthTable", "Test262TemporalMonthEntries", "Test262TemporalMonthIterator",
@@ -2405,7 +2408,7 @@ const modules = [
   "Test262TemporalMonthSetup", "Test262TemporalMonthExpected", "Test262TemporalMonthLoop",
   "Test262TemporalMonthGlobals", "Test262TemporalMonthHead", "Test262TemporalMonthOuter",
   "Test262TemporalMonth",
-  "ObjectTemporalCalendarData", "ObjectTemporalCivilYear", "ObjectTemporalCivilDate", "ObjectTemporalCivilEra",
+  "ObjectTemporalCivilDate", "ObjectTemporalCivilEra",
   "ObjectTemporalCivilFields", "ObjectTemporalCivilResolve", "ObjectTemporalCivilRead",
   "Test262TemporalMergeSyntax", "Test262TemporalMergeRead", "Test262TemporalMergeObserve",
   "Test262TemporalMergeBag", "Test262TemporalMergeRealm", "Test262TemporalMergeStep",
@@ -7113,6 +7116,7 @@ const profiles = {
   temporalChain: { phase: "positive", template: "TemporalChain", includes: ["temporalHelpers.js"] },
   temporalMerge: { phase: "positive", template: "TemporalMerge", includes: ["temporalHelpers.js"] },
   temporalMonth: { phase: "positive", template: "TemporalMonth" },
+  temporalCycle: { phase: "positive", template: "TemporalYear" },
   temporalYear: { phase: "positive", template: "TemporalYear" },
   temporalEra: { phase: "positive", template: "TemporalEra", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalInfinity: { phase: "positive", template: "TemporalInfinity", includes: ["compareArray.js","temporalHelpers.js"] },
@@ -10733,7 +10737,7 @@ export function selectorFor(kind) {
   if (atomicRetryProfile(kind)) return "test262/SuggestCall.lean";
   if (atomicAgentProfile(kind)) return "test262/SuggestCall.lean";
   if (asyncAtomicAgentProfile(kind)) return "test262/SuggestAgentJobs.lean";
-  if (kind === "temporalOrdinal") return "test262/SuggestCivil.lean";
+  if (kind === "temporalCycle" || kind === "temporalOrdinal") return "test262/SuggestCivil.lean";
   if (distanceProfiles.has(kind) || moveProfiles.has(kind) || kind === "temporalBoundary" || kind === "temporalChain" || kind === "temporalSeries" || kind === "temporalEnd" || kind === "temporalDay" || kind === "temporalMerge") return "test262/SuggestCivil.lean";
   if (["atomicViews"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicStoreViews"].includes(kind)) return "test262/SuggestCall.lean";
@@ -12709,7 +12713,7 @@ export function suggestionInputs(inventory) {
       candidates.push(JSON.stringify([row.path,"temporalOrdinal",...split(inventory.read(row))]));
       continue;
     }
-    const moving=distanceProfile(row.path) ?? moveProfile(row.path);
+    const moving=distanceProfile(row.path) ?? moveProfile(row.path) ?? cycleProfile(row.path);
     if (moving) {
       route(row,moving);
       candidates.push(JSON.stringify([row.path,moving,...split(inventory.read(row))]));
