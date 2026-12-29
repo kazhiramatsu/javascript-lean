@@ -1618,6 +1618,7 @@ def typedArraysAndOperators:
   and .profiles.jsonRawShape.files >= 1 and .profiles.jsonRawShape.variants == 2 * .profiles.jsonRawShape.files
   and .profiles.typedSortStable.files >= 1 and .profiles.typedSortStable.variants == 2 * .profiles.typedSortStable.files
   and .profiles.jsonRawWrite.files >= 1 and .profiles.jsonRawWrite.variants == 2 * .profiles.jsonRawWrite.files
+  and .profiles.jsonRawRoundTrip.files >= 1 and .profiles.jsonRawRoundTrip.variants == 2 * .profiles.jsonRawRoundTrip.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files

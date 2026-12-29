@@ -49024,5 +49024,8 @@
   ],
   "jsonRawWrite": [
     "test/built-ins/JSON/rawJSON/basic.js"
+  ],
+  "jsonRawRoundTrip": [
+    "test/built-ins/JSON/rawJSON/bigint-raw-json-can-be-stringified.js"
   ]
 }

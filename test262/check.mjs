@@ -4484,8 +4484,13 @@ const modules = [
   "Test262JSONRawWriteRead", "Test262JSONRawWrite",
   "Test262TypedSortCallsSyntax", "Test262TypedSortCallsRead", "Test262TypedSortCallsFrame",
   "Test262TypedSortCallsHistory", "Test262TypedSortCallsVisit", "Test262TypedSortCalls",
+  "Test262JSONRawRoundTripCall", "Test262JSONRawRoundTripParse", "Test262JSONRawRoundTripEmit",
+  "Test262JSONRawRoundTripRun", "Test262JSONRawRoundTripRead", "Test262JSONRawRoundTrip",
 ];
 const checks = [
+  "Test262JSONRawRoundTripAudit", "Test262JSONRawRoundTripBoundary",
+  "Test262JSONRawRoundTripOrdinary", "Test262JSONRawRoundTripWrong",
+  "Test262JSONRawRoundTripPrecision",
   "Test262TypedSortCallsTests",
   "Test262JSONRawWriteAudit", "Test262JSONRawWriteBoundary", "Test262JSONRawWriteOrdinary",
   "Test262JSONRawWriteWrong",
@@ -8343,6 +8348,7 @@ const profiles = {
   jsonRawShape: { phase: "positive", template: "JSONRawShape", includes: ["compareArray.js"] },
   typedSortStable: { phase: "positive", template: "TypedSortStable", includes: ["testTypedArray.js","compareArray.js"] },
   jsonRawWrite: { phase: "positive", template: "JSONRawWrite" },
+  jsonRawRoundTrip: { phase: "positive", template: "JSONRawRoundTrip" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -8623,11 +8629,12 @@ const specialMath = /^test\/built-ins\/Math\/(?!sumPrecise\/|pow\/)[a-z0-9]+\/(?
 const standardProfiles = new Set([
   "mathExact", "intrinsicPresence", "jsonDirect", "jsonControlLoop", "jsonMember",
   "jsonCoercion", "jsonReviver", "jsonReviverOrder",
-  "jsonGetter", "jsonTrap", "jsonVisibility", "jsonWrapper", "jsonSourceScalar", "jsonSourceContainer", "jsonForwardAppend", "jsonForwardReplace", "jsonStringify", "jsonStringMethods", "jsonStringNumber", "jsonStringEscapes", "jsonStringProxy", "jsonStringProxyRealm", "jsonCallback", "jsonBigInt", "jsonBigIntRealm", "jsonRaw", "jsonRawBrand", "jsonRawShape", "jsonRawWrite", "jsonLocked", "jsonInherited",
+  "jsonGetter", "jsonTrap", "jsonVisibility", "jsonWrapper", "jsonSourceScalar", "jsonSourceContainer", "jsonForwardAppend", "jsonForwardReplace", "jsonStringify", "jsonStringMethods", "jsonStringNumber", "jsonStringEscapes", "jsonStringProxy", "jsonStringProxyRealm", "jsonCallback", "jsonBigInt", "jsonBigIntRealm", "jsonRaw", "jsonRawBrand", "jsonRawShape", "jsonRawWrite", "jsonRawRoundTrip", "jsonLocked", "jsonInherited",
 ]);
 const stringifyProfiles = new Set(["jsonStringify", "jsonBigIntRealm", "jsonBigInt", "jsonCallback", "jsonStringProxyRealm", "jsonStringProxy", "jsonStringEscapes", "jsonStringMethods", "jsonStringNumber"]);
 const stringifyScript = /^test\/built-ins\/JSON\/stringify\/(?!(?:name|length|not-a-constructor|prop-desc|builtin)\.js$)[^/]+\.js$/;
 const rawJSONTargets = new Map([
+  ["test/built-ins/JSON/rawJSON/bigint-raw-json-can-be-stringified.js","jsonRawRoundTrip"],
   ["test/built-ins/JSON/rawJSON/basic.js","jsonRawWrite"],
   ["test/built-ins/JSON/rawJSON/returns-expected-object.js","jsonRawShape"],
   ["test/built-ins/JSON/isRawJSON/basic.js","jsonRawBrand"],
