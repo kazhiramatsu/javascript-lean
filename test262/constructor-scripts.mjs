@@ -143,6 +143,8 @@ const scripts = new Map([
   ["test/built-ins/Function/S15.3.5_A2_T2.js",["dynamicConstruction","bd7cce182b27ffa4d065b6d054b5154653c571ec4f961c800b5d084461e2a255"]],
   ["test/built-ins/Function/S15.3.5_A3_T1.js",["dynamicConstruction","83ea06e2e0e9afa8e2d37ec35b9fbd512c2d339a0d8ed6cc962ab8c93868cbce"]],
   ["test/built-ins/Function/S15.3.5_A3_T2.js",["dynamicConstruction","16418cef71a4f948dbf42310f85e7359df139eb880ed659f86cd245144be96a5"]],
+  ["test/built-ins/Object/entries/tamper-with-global-object.js",["enumerationIntrinsicDynamic","4f0a9bd02c8733a08a30d313aff90d98a20c78a52c19976b22b0b86892ffdd31"]],
+  ["test/built-ins/Object/values/tamper-with-global-object.js",["enumerationIntrinsicDynamic","f6ba4fe0aa65d7e7eccd05aa36bbe029e85dc6331387d9dbcf1da425dd146d03"]],
 ]);
 
 const allowed = new Set(Array.from(scripts.values(), ([profile]) => profile));

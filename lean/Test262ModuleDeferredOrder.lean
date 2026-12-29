@@ -93,6 +93,10 @@ theorem reenter {p : Program} {w : World} {x : String}
         rw [walk,shared_visit p started]
         rfl
   unfold activate
+  rw [finished_ready done]
+  change ((walk p (fuel p) w [.visit x []]) >>= fun u => do
+    guard (quiet u && u.finished.contains x)
+    return u) = some w
   rw [steps]
   change (guard ((quiet w && w.finished.contains x) = true) >>= fun _ => some w) = some w
   rw [ready,done]

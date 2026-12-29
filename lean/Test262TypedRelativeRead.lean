@@ -1,12 +1,8 @@
-import Test262ArrayAtRun
-import Test262TypedColumn
-import Test262TypedRangeObserve
-import ObjectTypedRelative
+import Test262TypedRelativeSyntax
 
 /-!
-TypedArray.prototype.at. Reuse the ordinary at argument parser, anonymous
-function conversion, sparse literals and the user valueOf callback. The
-outer helper and the inner constructors are read here.
+Global and inherited method assertions, typed constructor arguments,
+the sparse filler branch and the helper mode are read from the source.
 -/
 set_option backward.match.sparseCases false
 set_option maxRecDepth 12000
@@ -14,50 +10,12 @@ namespace JsProof.Test262.TypedRelative
 open Values Objects
 
 open GeneratorMeta (V Store key str flag num unpack repack guarded)
-open TypedArrays (Element Witness)
-open TypedArrayFamily (Family Factory Features Visits)
-open TypedArrayIndex (Snapshot)
-open ByteConversions (Column atIndex)
 open KeyedTable.Read (take word text datum Reader)
 open Assignments (ascii)
 open TypedCallback (Parts)
 open TypedCallback.Read (same)
-open IteratorCells (Elements State Memory)
-open ArrayAt (Argument Hook)
-open TypedArrays.Relative (readAt CheckedAt)
-open TypedColumn (normalize image Built ready)
-
-abbrev Tokens := Lex.Tokens
-def lexAll := ArrayAt.lexAll
-
-inductive Want where
-  | known (v : Datum)
-  | filler
-  | error
-  deriving Repr, Lean.ToExpr
-
-structure Query where
-  arg : Argument
-  want : Want
-  deriving Repr, Lean.ToExpr
-
-structure Batch where
-  hook : Option Hook
-  items : Elements
-  tests : List Query
-  count : Option Nat
-  deriving Repr, Lean.ToExpr
-
-inductive Program where
-  | calls (b : Batch)
-  | invalid
-  deriving Repr, Lean.ToExpr
 
 namespace Read
-open IteratorCopy.Read (endAssertion)
-open IteratorCells.Read (array value)
-open ArrayAt.Read (throws atCall series)
-open ArrayPrepare.Read (endRaises small)
 
 def helper : Parts := [.word "testWithTypedArrayConstructors",.lp]
 
@@ -100,7 +58,7 @@ def check (bound hole : Bool) : Reader Query := fun t => do
 def calls (t : Tokens) : Option Program := do
   let t ← start [.lp,.word "TA",.comma,.word "makeCtorArg",.rp] t
   let t := (callable "TA" t).getD t
-  let (hook,t) := match ArrayAt.Read.hook t with
+  let (hook,t) := match Read.hook t with
     | some (x,t) => (some x,t)
     | none => (none,t)
   let (items,t) ← array (← take [.word "let",.word "a",.eq,.word "new",.word "TA",.lp,
