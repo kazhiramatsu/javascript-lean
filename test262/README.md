@@ -506,6 +506,13 @@ a function that returns 2, and both normal results satisfy all ten
 duration assertions. The native trace checks both early exits and the
 ordering of the two observer events relative to the four option reads.
 
+The [cross-unit rounding proofs](../lean/Test262TemporalCarry.lean)
+use the calendar distance between neighboring month boundaries.
+For a time carry the proof reconstructs the resulting UTC endpoint
+before splitting it into years, months, days and time. A carry of
+one nanosecond can change the year. The native trace also checks
+the four option reads and fresh identities for every lexical block.
+
 The [precision option proofs](../lean/Test262TemporalPrecisionCall.lean) cover `since` and `until` for six ISO or UTC families. They distinguish omitted and undefined options from literals and arrow functions. [Increment validation](../lean/ObjectTemporalPrecisionStep.lean) truncates the binary64 value before checking divisibility. Calendar units with an increment of one use the calendar difference model. Larger increments use an exact scale or a short sequence of whole months. Each comparison runs on the heap returned by the preceding one. In a separate realm, [the observer](temporal-precision.mjs) records fresh duration identities, option shapes and the asserted fields.
 
 The [default options proofs](../lean/Test262TemporalDefault.lean) distinguish omitted options from explicit values. [Field order](../lean/Test262TemporalFieldOrder.lean) covers observable property reads. [Invalid overflow](../lean/Test262TemporalOverflow.lean) requires every earlier conversion to succeed before an invalid option can explain a RangeError. An invalid receiver cannot serve as evidence that the option was checked.

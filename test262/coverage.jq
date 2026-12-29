@@ -631,6 +631,7 @@ def classesAndIterators:
   and .profiles.temporalResolution.files >= 24 and .profiles.temporalResolution.variants == 2 * .profiles.temporalResolution.files
   and .profiles.temporalWide.files >= 6 and .profiles.temporalWide.variants == 2 * .profiles.temporalWide.files
   and .profiles.temporalCoercion.files >= 12 and .profiles.temporalCoercion.variants == 2 * .profiles.temporalCoercion.files
+  and .profiles.temporalCarry.files >= 12 and .profiles.temporalCarry.variants == 2 * .profiles.temporalCarry.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
   and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
   and .profiles.temporalPrecisionHelper.files >= 111 and .profiles.temporalPrecisionHelper.variants == 2 * .profiles.temporalPrecisionHelper.files
