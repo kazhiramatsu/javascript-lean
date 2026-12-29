@@ -485,6 +485,7 @@ const groups = {
   ReplayAtomicViews: [
     "AtomicViews",
   ],
+  ReplayAtomicRetry: ["AtomicRetry"],
   ReplayAtomicAgent: ["AtomicAgent"],
   ReplayAsyncAtomicAgent: ["AsyncAtomicAgent"],
   ReplayAsyncAtomicFast: ["AsyncAtomicFast"],

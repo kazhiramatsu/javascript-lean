@@ -127,6 +127,7 @@ import { callbackKind, callbackMetadata, callbackProfile, detaches, typedCallbac
 import { resizeMetadata, resizePlan, resizeProfile, resizeObserver } from "./iterator-resize.mjs";
 import { runHTMLDDA } from "./html-dda.mjs";
 import { htmlDDAFor, htmlDDAMetadata, usesHTMLDDA } from "./html-dda-plan.mjs";
+import { atomicRetryFor, atomicRetryProfile, validateAtomicRetry, observeAtomicRetry } from "./atomic-retry.mjs";
 import { atomicAgentFor, atomicAgentProfile, validateAtomicAgent, observeAtomicAgent } from "./atomic-agent.mjs";
 import { asyncAtomicAgentFor, asyncAtomicAgentProfile, validateAsyncAtomicAgent, observeAsyncAtomicAgent } from "./async-atomic-agent.mjs";
 import { loopProfileFor, forOfProfile, forOfMetadata, forOfPlan } from "./for-of.mjs";
@@ -4115,8 +4116,16 @@ const modules = [
   "Test262IteratorProposalCollect", "Test262IteratorProposalGroupsRun",
   "Test262IteratorProposalGroupsSteps", "Test262IteratorProposalGroupsTerms",
   "Test262IteratorProposalGroupsRead", "Test262IteratorProposalGroups",
+  "Test262AtomicRetryPool", "Test262AtomicRetrySlots", "Test262AtomicRetryGrant",
+  "Test262AtomicRetryQueue", "Test262AtomicRetryMachine", "Test262AtomicRetryProgress",
+  "Test262AtomicRetryCounter", "Test262AtomicRetryMemory", "Test262AtomicRetryCalls",
+  "Test262AtomicRetryResponses", "Test262AtomicRetryDriver", "Test262AtomicRetryExecution",
+  "Test262AtomicRetryRun", "Test262AtomicRetryWorker", "Test262AtomicRetryStart",
+  "Test262AtomicRetryRead", "Test262AtomicRetrySchedule", "Test262AtomicRetryDelivery",
+  "Test262AtomicRetry",
 ];
 const checks = [
+  "Test262AtomicRetryTests",
   "Test262IteratorProposalGroupsAudit", "Test262IteratorProposalGroupsBoundary",
   "Test262IteratorProposalGroupsOrdinary", "Test262IteratorProposalGroupsWrong",
   "Test262TypedImmutableSpeciesTests",
@@ -7714,6 +7723,7 @@ const profiles = {
   typedSetRetry: { phase: "positive", template: "TypedSetRetry", includes: ["testTypedArray.js"] },
   typedImmutableGate: { phase: "positive", template: "TypedImmutableGate", includes: ["testTypedArray.js","compareArray.js"] },
   typedImmutableSpecies: { phase: "positive", template: "TypedImmutableSpecies", includes: ["testTypedArray.js","compareArray.js"] },
+  atomicRetry: { phase: "positive", template: "AtomicRetry", includes: ["atomicsHelper.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -7991,6 +8001,7 @@ export function route(row, profile) {
   if (immutableFeature(profile) || typedImmutableProfile(row.path)) return typedImmutableMetadata(row,profile);
   if (upsertProfile(profile) || upsertPath(row.path)) upsertMetadata(row,profile);
   if (usesHTMLDDA(row,profile)) return htmlDDAMetadata(row,profile);
+  if (atomicRetryProfile(profile) || atomicRetryFor(row.path)) return validateAtomicRetry(row,profile);
   if (atomicAgentProfile(profile) || atomicAgentFor(row.path)) return validateAtomicAgent(row,profile);
   if (asyncAtomicAgentProfile(profile) || asyncAtomicAgentFor(row.path)) return validateAsyncAtomicAgent(row,profile);
   if (temporalProfile(profile) || row.path.startsWith("test/built-ins/Temporal/")) return temporalMetadata(row,profile);
@@ -9501,7 +9512,7 @@ const usesCache = c => isReuse(c.profile) || isOnce(c.profile);
 
 export function ordinaryScript(c) {
   return !immutableFeature(c.profile) && !typedImmutableProfile(c.row.path) &&
-    !atomicAgentProfile(c.profile) && !concatProfile(c.profile) && !upsertProfile(c.profile) && !temporalProfile(c.profile) &&
+    !atomicRetryProfile(c.profile) && !atomicAgentProfile(c.profile) && !concatProfile(c.profile) && !upsertProfile(c.profile) && !temporalProfile(c.profile) &&
     !dormant(c.profile) && !usesCache(c) && !activeImport(c.profile) && !synchronousOptions(c.profile) &&
     !c.row.flags.some(f => f === "module" || f === "async");
 }
@@ -9541,6 +9552,7 @@ function compareCases(work, diagnose = false) {
   let observations = asyncObservations + moduleObservations + dormantObservations +
     activeObservations + optionObservations + (temporal?.observations ?? 0) + (upsert?.observations ?? 0) +
     (iteratorConcat?.observations ?? 0) + (immutable?.observations ?? 0);
+  observations += observeAtomicRetry(work.cases.filter(c => atomicRetryProfile(c.profile)),work.inventory.harness);
   const agents = work.cases.filter(c => atomicAgentProfile(c.profile));
   observations += observeAtomicAgent(agents,work.inventory.harness);
   for (const c of work.cases) {
@@ -10056,6 +10068,7 @@ export function selectorFor(kind) {
   if (["atomicCapturedDetach","atomicCaptured"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicImmediate"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicNotify","atomicNotifyNaN"].includes(kind)) return "test262/SuggestCall.lean";
+  if (atomicRetryProfile(kind)) return "test262/SuggestCall.lean";
   if (atomicAgentProfile(kind)) return "test262/SuggestCall.lean";
   if (asyncAtomicAgentProfile(kind)) return "test262/SuggestAgentJobs.lean";
   if (kind === "temporalChain" || kind === "temporalSeries" || kind === "temporalEnd" || kind === "temporalDay" || kind === "temporalMerge") return "test262/SuggestCivil.lean";
@@ -12051,7 +12064,7 @@ export function suggestionInputs(inventory) {
       candidates.push(JSON.stringify([row.path,"temporalGetter",...split(inventory.read(row))]));
       continue;
     }
-    const scope = htmlDDAFor(row.path) ?? asyncAtomicAgentFor(row.path) ?? atomicAgentFor(row.path) ?? (row.path === atomicLockFreePath ? "atomicLockFree" : null) ?? atomicCapturedProfile(row.path) ?? (atomicRevalidateDifference(row.path) ? "atomicRevalidate" : null) ?? namedScopeFor(row.path) ?? withMaskFor(row.path)
+    const scope = htmlDDAFor(row.path) ?? asyncAtomicAgentFor(row.path) ?? atomicRetryFor(row.path) ?? atomicAgentFor(row.path) ?? (row.path === atomicLockFreePath ? "atomicLockFree" : null) ?? atomicCapturedProfile(row.path) ?? (atomicRevalidateDifference(row.path) ? "atomicRevalidate" : null) ?? namedScopeFor(row.path) ?? withMaskFor(row.path)
       ?? yieldFlowFor(row.path) ?? yieldIdentifierFor(row.path) ?? yieldTicksFor(row.path)
       ?? yieldMethodFor(row.path) ?? evalDefaultFor(row.path) ?? activationFor(row.path) ?? generatorEnterFor(row.path)
       ?? flatCompletionFor(row.path) ?? flowFor(row.path) ?? usingDraftFor(row.path) ?? usingLookaheadFor(row.path)
