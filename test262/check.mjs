@@ -3523,7 +3523,7 @@ const modules = [
   "Test262NumberSurfaceRead", "Test262NumberSurface",
 ];
 const checks = [
-  "Test262NumberSurfaceAudit", "Test262NumberSurfaceOrdinary", "Test262NumberSurfaceHelper",
+  "Test262NumberSurfaceAudit", "Test262NumberSurfaceOrdinary", "Test262NumberSurfaceHelperExamples",
   "Test262NumberSurfaceWrong", "Test262NumberSurfaceBoundary",
   "Test262EqualityHookTests",
 
