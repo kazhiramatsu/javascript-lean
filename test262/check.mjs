@@ -4711,8 +4711,11 @@ const modules = [
   "Test262UriRejectBrand", "Test262UriRejectCatch", "Test262UriRejectHelper", "Test262UriRejectPair",
   "Test262UriRejectPlan", "Test262UriRejectRun", "Test262UriRejectLex", "Test262UriRejectRead",
   "Test262UriReject",
+  "Test262UriHexRange", "Test262UriHexEscape", "Test262UriHexRun", "Test262UriHexRead",
+  "Test262UriHex",
 ];
 const checks = [
+  "Test262UriHexTests",
   "Test262UriRejectTests",
   "Test262EnumerateGlobalMapAudit", "Test262EnumerateGlobalMapBoundary",
   "Test262EnumerateGlobalMapOrdinary", "Test262EnumerateGlobalMapWrong",
@@ -8417,6 +8420,7 @@ const profiles = {
   numericSpaces: { phase: "positive", template: "NumericSpaces" },
   numericUnits: { phase: "positive", template: "NumericUnits", includes: ["decimalToHexString.js"] },
   uriReject: { phase: "positive", template: "UriReject", includes: ["decimalToHexString.js"] },
+  uriHex: { phase: "positive", template: "UriHex" },
   accessorCatalogue: { phase: "positive", template: "AccessorCatalogue" },
   typedJoinGrowth: { phase: "positive", template: "TypedJoinGrowth", includes: ["resizableArrayBufferUtils.js"] },
   typedJoinOnce: { phase: "positive", template: "TypedJoinOnce", includes: [] },
@@ -10346,7 +10350,7 @@ export function observe({ row, source, profile }, harness) {
         const verifyNativeError = profile === "asyncNativeError" ? monitorAsyncNativeError(ctx,row) : null;
         const verifyFactory = profile.startsWith("generatorAsyncFactory") ? monitorAsyncFactory(ctx,row,profile) : null;
         const verifyMeta = profile.startsWith("generatorAsyncMeta") ? monitorAsyncMeta(ctx,row,profile) : null;
-        const result = script.runInContext(ctx, { timeout: 1000 });
+        const result = script.runInContext(ctx, { timeout: loop?.timeout ?? 1000 });
         if (resourceEffectMetadata(row,profile)) {
           const traced = realm(row,harness);
           const finish = monitorResourceEffects(traced,row.path);
@@ -11367,6 +11371,7 @@ export function selectorFor(kind) {
   if (["numericSpaces"].includes(kind)) return "test262/SuggestNumeric.lean";
   if (["numericUnits"].includes(kind)) return "test262/SuggestNumeric.lean";
   if (kind === "uriReject") return "test262/SuggestURI.lean";
+  if (["uriHex"].includes(kind)) return "test262/SuggestURI.lean";
   if (["numericGuards"].includes(kind)) return "test262/SuggestNumeric.lean";
   if (["numericWrappers"].includes(kind)) return "test262/SuggestNumeric.lean";
   if (["accessorCatalogue"].includes(kind)) return "test262/SuggestCall.lean";

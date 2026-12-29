@@ -395,6 +395,7 @@ const groups = {
   ReplayNumericSpaces: ["NumericSpaces"],
   ReplayNumericUnits: ["NumericUnits","NumericUnitsRadix"],
   ReplayUriReject: ["UriReject"],
+  ReplayUriHex: ["UriHex"],
   ReplayAccessorCatalogue: [
     "AccessorCatalogue",
   ],
