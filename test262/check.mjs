@@ -4495,8 +4495,13 @@ const modules = [
   "Test262TypedSortDetachFlow", "Test262TypedSortDetach",
   "Test262JSONNamespaceRealm", "Test262JSONNamespaceRun", "Test262JSONNamespaceRead",
   "Test262JSONNamespace",
+  "ObjectPartialGet", "ObjectPartialSet", "Test262JSONGetterOrderEffect",
+  "Test262JSONGetterOrderBuild", "Test262JSONGetterOrderRun", "Test262JSONGetterOrderRead",
+  "Test262JSONGetterOrder",
 ];
 const checks = [
+  "Test262JSONGetterOrderAudit", "Test262JSONGetterOrderBoundary", "Test262JSONGetterOrderOrdinary",
+  "Test262JSONGetterOrderPartial", "Test262JSONGetterOrderWrong",
   "Test262JSONNamespaceAudit", "Test262JSONNamespaceOrdinary", "Test262JSONNamespaceBoundary",
   "Test262JSONNamespaceWrong",
   "Test262TypedSortDetachTests",
@@ -8363,6 +8368,7 @@ const profiles = {
   typedSortStable: { phase: "positive", template: "TypedSortStable", includes: ["testTypedArray.js","compareArray.js"] },
   jsonRawWrite: { phase: "positive", template: "JSONRawWrite" },
   jsonNamespace: { phase: "positive", template: "JSONNamespace" },
+  jsonGetterOrder: { phase: "positive", template: "JSONGetterOrder" },
   jsonRawRoundTrip: { phase: "positive", template: "JSONRawRoundTrip" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
@@ -8644,11 +8650,13 @@ const specialMath = /^test\/built-ins\/Math\/(?!sumPrecise\/|pow\/)[a-z0-9]+\/(?
 const standardProfiles = new Set([
   "mathExact", "intrinsicPresence", "jsonDirect", "jsonControlLoop", "jsonMember",
   "jsonCoercion", "jsonReviver", "jsonReviverOrder",
-  "jsonGetter", "jsonTrap", "jsonVisibility", "jsonWrapper", "jsonSourceScalar", "jsonSourceContainer", "jsonForwardAppend", "jsonForwardReplace", "jsonStringify", "jsonStringMethods", "jsonStringNumber", "jsonStringEscapes", "jsonStringProxy", "jsonStringProxyRealm", "jsonCallback", "jsonBigInt", "jsonBigIntRealm", "jsonRaw", "jsonRawBrand", "jsonRawShape", "jsonRawWrite", "jsonNamespace", "jsonRawRoundTrip", "jsonLocked", "jsonInherited",
+  "jsonGetter", "jsonTrap", "jsonVisibility", "jsonWrapper", "jsonSourceScalar", "jsonSourceContainer", "jsonForwardAppend", "jsonForwardReplace", "jsonStringify", "jsonStringMethods", "jsonStringNumber", "jsonStringEscapes", "jsonStringProxy", "jsonStringProxyRealm", "jsonCallback", "jsonBigInt", "jsonBigIntRealm", "jsonRaw", "jsonRawBrand", "jsonRawShape", "jsonRawWrite", "jsonNamespace", "jsonGetterOrder", "jsonRawRoundTrip", "jsonLocked", "jsonInherited",
 ]);
 const stringifyProfiles = new Set(["jsonStringify", "jsonBigIntRealm", "jsonBigInt", "jsonCallback", "jsonStringProxyRealm", "jsonStringProxy", "jsonStringEscapes", "jsonStringMethods", "jsonStringNumber"]);
 const stringifyScript = /^test\/built-ins\/JSON\/stringify\/(?!(?:name|length|not-a-constructor|prop-desc|builtin)\.js$)[^/]+\.js$/;
 const exactJSONTargets = new Map([
+  ["test/built-ins/JSON/stringify/property-order.js","jsonGetterOrder"],
+  ["test/built-ins/JSON/stringify/replacer-array-duplicates.js","jsonGetterOrder"],
   ["test/built-ins/JSON/15.12-0-2.js","jsonNamespace"],
   ["test/built-ins/JSON/15.12-0-3.js","jsonNamespace"],
   ["test/built-ins/JSON/15.12-0-4.js","jsonNamespace"],
@@ -8674,6 +8682,8 @@ export function route(row, profile) {
       datePresent : stringifyProfiles.has(profile) ? stringifyScript : directJSONScript;
     assert.ok(accepted.test(row.path),row.path);
     if (profile === "jsonNamespace") assert.deepEqual(row.features,[],row.path);
+    else if (profile === "jsonGetterOrder") assert.deepEqual(row.features,
+      row.path.endsWith("/property-order.js") ? ["for-in-order"] : [],row.path);
     else if (exactJSONProfiles.has(profile)) assert.deepEqual(row.features,
       row.path.endsWith("/bigint-raw-json-can-be-stringified.js")?
         ["BigInt","json-parse-with-source"]:["json-parse-with-source"],row.path);

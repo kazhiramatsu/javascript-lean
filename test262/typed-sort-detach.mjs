@@ -98,8 +98,8 @@ function observe(ctx,path) {
     assert.deepEqual(Array.from(self),[0,0,0,0],path);
     s.buffer = self.buffer;
     const bytes = 4*s.C.BYTES_PER_ELEMENT;
-    const grow = s.kind === "makeGrownArrayBuffer";
-    const larger = ["makeResizableArrayBuffer","makeShrunkArrayBuffer"].includes(s.kind);
+    const grow = s.kind === "bound makeGrownArrayBuffer";
+    const larger = ["bound makeResizableArrayBuffer","bound makeShrunkArrayBuffer"].includes(s.kind);
     assert.equal(s.buffer.byteLength,bytes,path);
     assert.equal(s.buffer.resizable,grow || larger,path);
     assert.equal(s.buffer.maxByteLength,larger ? 2*bytes : bytes,path);
