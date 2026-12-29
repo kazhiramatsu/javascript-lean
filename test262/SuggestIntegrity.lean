@@ -40,6 +40,8 @@ import Test262GlobalBagFailure
 import Test262ErrorReceiverBag
 import Test262ErrorCreateCopy
 import Test262DocumentFormHook
+import Test262DateAppearance
+import Test262DateConstantUse
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -305,6 +307,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := DocumentFormHook.lexAll body | none
     let p ← DocumentFormHook.parse ts
     guard (DocumentFormHook.check p)
+    return kind
+  | ["dateAppearance"] => do
+    guard (headerOK header)
+    let .ok ts := DateAppearance.lexAll body | none
+    let p ← DateAppearance.parse ts
+    guard (DateAppearance.check p)
+    return kind
+  | ["dateConstantUse"] => do
+    guard (headerOK header)
+    let .ok ts := DateConstantUse.lexAll body | none
+    let p ← DateConstantUse.parse ts
+    guard (DateConstantUse.check p)
     return kind
   | _ => none
 
