@@ -68,8 +68,6 @@ def poison (loop : Bool) (t : Tokens) : Option Tokens := do
   let (_,t) ← text t
   take [.rp,.semi,.rc] t
 
-def ctor : Parts := [.word "new",.word "TA",.lp,.word "makeCtorArg",.lp,.lb]
-
 def make (big : Bool) (n : Nat) : Reader Bool := fun t => do
   let t ← take (ctor ++ scalarLit big n) t
   if let some t := take [.rb,.rp,.rp,.semi] t then return (false,t)
@@ -79,10 +77,6 @@ def counters : Parts :=
   [.word "var",.word "valueOfCalls",.eq,.decimal 0,.semi,
    .word "var",.word "value",.eq,.lc,.word "valueOf",.colon,.word "function",.lp,.rp,.lc,
    .word "++",.word "valueOfCalls",.semi,.word "return"]
-
-def coerce : Parts :=
-  [.word "function",.word "coerceValue",.lp,.word "value",.rp,.lc,.word "return"] ++
-    ctor ++ [.word "value",.rb,.rp,.rp,.lb,.decimal 0,.rb,.semi,.rc]
 
 def start : Reader (Bool × Bool) := fun t => do
   let t ← take counters t

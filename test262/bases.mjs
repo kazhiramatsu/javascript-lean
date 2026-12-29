@@ -965,6 +965,7 @@ const groups = {
     "ModuleSchedule", "ModuleScheduleCycle",
     "ModuleCache",
     "ModuleAwaitExports", "ModuleThenExports", "ModuleImportFailure", "ModuleImportCatch",
+    "ModuleDfs",
     "ModuleDeferred", "ModuleDeferredPrivate", "ModuleDeferredCycle", "ModuleDeferredCycleAsync",
     "ModuleDeferredAsync", "ModuleDeferredOrder", "ModuleDeferredSyntax",
     "AsyncSourceAwait", "ModuleSourceExport", "ModuleSourceRealm", "ModuleSourceRealmHelper",

@@ -46514,5 +46514,8 @@
   ],
   "moduleImportCatch": [
     "test/language/module-code/top-level-await/syntax/await-expr-dyn-import.js"
+  ],
+  "moduleDfs": [
+    "test/language/module-code/verify-dfs.js"
   ]
 }
