@@ -51626,5 +51626,35 @@
   "shadowGateCtor": [
     "test/built-ins/ShadowRealm/prototype/evaluate/not-constructor.js",
     "test/built-ins/ShadowRealm/prototype/importValue/not-constructor.js"
+  ],
+  "temporalDisplay": [
+    "test/built-ins/Temporal/Instant/prototype/toJSON/negative-epochnanoseconds.js",
+    "test/built-ins/Temporal/Instant/prototype/toString/negative-epochnanoseconds.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/day/balance-negative-time-units.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/hour/balance-negative-time-units.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/microsecond/balance-negative-time-units.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/microsecond/negative-epochnanoseconds.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/millisecond/balance-negative-time-units.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/millisecond/negative-epochnanoseconds.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/minute/balance-negative-time-units.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/nanosecond/negative-epochnanoseconds.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/second/balance-negative-time-units.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/toJSON/balance-negative-time-units.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/toJSON/negative-epochnanoseconds.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/toString/balance-negative-time-units.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/toString/negative-epochnanoseconds.js"
+  ],
+  "temporalDisplayHelper": [
+    "test/built-ins/Temporal/ZonedDateTime/prototype/toPlainDateTime/balance-negative-time-units.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/toPlainDateTime/negative-epochnanoseconds.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/toPlainTime/balance-negative-time-units.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/toPlainTime/negative-epochnanoseconds.js"
+  ],
+  "stringPatternPair": [
+    "test/built-ins/String/prototype/match/S15.5.4.10_A1_T4.js",
+    "test/built-ins/String/prototype/match/S15.5.4.10_A1_T6.js",
+    "test/built-ins/String/prototype/match/S15.5.4.10_A1_T7.js",
+    "test/built-ins/String/prototype/match/S15.5.4.10_A1_T8.js",
+    "test/built-ins/String/prototype/match/S15.5.4.10_A1_T9.js"
   ]
 }
