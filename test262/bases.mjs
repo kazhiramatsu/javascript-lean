@@ -1373,6 +1373,7 @@ const groups = {
   ReplayHTMLDDAReflect: ["HTMLDDAReflect"],
   ReplayHTMLDDANullish: ["HTMLDDANullish"],
   ReplayIteratorSymbolWrite: ["IteratorSymbolWrite"],
+  ReplayIteratorInvalidInner: ["IteratorInvalidInner"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
