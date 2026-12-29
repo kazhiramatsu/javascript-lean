@@ -51243,5 +51243,16 @@
   ],
   "aggregateIterOrder": [
     "test/built-ins/AggregateError/order-of-args-evaluation.js"
+  ],
+  "stringPatternCursor": [
+    "test/built-ins/String/prototype/match/S15.5.4.10_A2_T10.js",
+    "test/built-ins/String/prototype/match/S15.5.4.10_A2_T11.js",
+    "test/built-ins/String/prototype/match/S15.5.4.10_A2_T12.js",
+    "test/built-ins/String/prototype/match/S15.5.4.10_A2_T13.js",
+    "test/built-ins/String/prototype/match/S15.5.4.10_A2_T14.js",
+    "test/built-ins/String/prototype/match/S15.5.4.10_A2_T15.js",
+    "test/built-ins/String/prototype/match/S15.5.4.10_A2_T16.js",
+    "test/built-ins/String/prototype/match/S15.5.4.10_A2_T8.js",
+    "test/built-ins/String/prototype/match/S15.5.4.10_A2_T9.js"
   ]
 }
