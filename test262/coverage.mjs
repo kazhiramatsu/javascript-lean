@@ -19,6 +19,7 @@ import { keyProfile, validateKeyDifference } from "./key-conversion.mjs";
 import { publicationPath, publicationProfile, validatePublication } from "./eval-publication.mjs";
 import { evalSpreadPath, validateEvalSpread } from "./call-eval-spread.mjs";
 import { annexNestedPath, validateAnnexNested } from "./annex-local-alias.mjs";
+import { atomicLockFreePath, validateAtomicLockFree } from "./atomic-lock-free-difference.mjs";
 import { atomicCapturedProfile, validateAtomicCaptured } from "./atomic-captured.mjs";
 import { atomicRevalidateDifference, validateAtomicRevalidate } from "./atomic-revalidate.mjs";
 import { withResizeDifference, validateWithResizeDifference } from "./typed-with-resize.mjs";
@@ -133,6 +134,8 @@ export function differenceMetadata(row,profile) {
     validateEvalSpread(row,profile);
   } else if (profile === "annexNested") {
     validateAnnexNested(row,profile);
+  } else if (profile === "atomicLockFree") {
+    validateAtomicLockFree(row,profile);
   } else if (profile === "atomicCaptured" || profile === "atomicCapturedDetach") {
     validateAtomicCaptured(row,profile);
   } else if (profile === "atomicRevalidate") {
@@ -230,6 +233,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
   for (const path of byPath.keys()) {
     assert.notEqual(path,annexNestedPath,"unexpected nested declaration credit");
     assert.ok(!exportedResource(path),"unexpected resource export credit for " + path);
+    assert.notEqual(path,atomicLockFreePath,"unexpected fractional atomic size credit");
     assert.ok(!atomicCapturedProfile(path),"unexpected atomic length credit for " + path);
     assert.ok(!atomicRevalidateDifference(path),"unexpected atomics credit for " + path);
     assert.ok(!withResizeDifference(path),"unexpected resize credit for " + path);

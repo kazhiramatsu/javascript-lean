@@ -21,6 +21,7 @@ import { publicationPath, publishedKey } from "./eval-publication.mjs";
 import { evalSpreadPath } from "./call-eval-spread.mjs";
 import { annexNestedPath } from "./annex-local-alias.mjs";
 import { exportedResource } from "./module-resource.mjs";
+import { atomicLockFreePath } from "./atomic-lock-free-difference.mjs";
 import { atomicCapturedProfile, atomicCapturedPaths } from "./atomic-captured.mjs";
 import { atomicRevalidateDifference } from "./atomic-revalidate.mjs";
 import { withResizeDifference } from "./typed-with-resize.mjs";
@@ -506,6 +507,15 @@ export function differences(summary, rows) {
     for (const r of providers) lines.push("| [" + r.path.split("/").at(-1) +
       "](" + link + r.path + ") | true | false |");
   }
+  if (normal.some(r => r.path === atomicLockFreePath)) {
+    lines.push("", "## Fractional atomic sizes", "",
+      "The [size conversion](https://tc39.es/ecma262/multipage/structured-data.html#sec-atomics.islockfree) " +
+      "truncates a fraction before querying the agent. Lean proves all 14 comparisons in " +
+      "[corner-cases.js](" + link + atomicLockFreePath + ") for every permitted choice of the agent fields. " +
+      "In each Script mode Node.js 25.2.1 returns false for 2.1 and true for 2. " +
+      "The twelfth assertion throws Test262Error. Separate probes also distinguish 2.9 from 2 " +
+      "and 4.5 from 4. These probes earn no coverage.");
+  }
   const captured = normal.filter(r => atomicCapturedProfile(r.path));
   if (captured.length) {
     lines.push("", "## Atomic wait and notify during index conversion", "",
@@ -644,7 +654,7 @@ export function differences(summary, rows) {
       "Lean proves normal completion. Node.js rejects the source during parsing.", "",
     "| Upstream source | Modes | Expected and proved | Node.js |", "| --- | --- | --- | --- |");
   for (const r of normal) {
-    if (r.path === annexNestedPath || exportedResource(r.path) || atomicCapturedProfile(r.path) || atomicRevalidateDifference(r.path) || withResizeDifference(r.path) || deferredCallPath(r.path) || r.path === bindingPath || r.path === typedPath ||
+    if (r.path === atomicLockFreePath || r.path === annexNestedPath || exportedResource(r.path) || atomicCapturedProfile(r.path) || atomicRevalidateDifference(r.path) || withResizeDifference(r.path) || deferredCallPath(r.path) || r.path === bindingPath || r.path === typedPath ||
         r.path === concatStepPath || r.path === uninitializedDelete || datePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
         r.path === concatLimit || environmentChange(r.path) || keyProfile(r.path) || changedProperty(r.path) ||
         publicationPath(r.path) || callTailPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||

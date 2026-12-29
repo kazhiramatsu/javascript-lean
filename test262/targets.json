@@ -46547,6 +46547,7 @@
   "asyncAtomicImmediate": [
     "test/built-ins/Atomics/waitAsync/bigint/false-for-timeout.js",
     "test/built-ins/Atomics/waitAsync/bigint/negative-timeout.js",
+    "test/built-ins/Atomics/waitAsync/bigint/object-for-timeout.js",
     "test/built-ins/Atomics/waitAsync/bigint/value-not-equal.js",
     "test/built-ins/Atomics/waitAsync/false-for-timeout.js",
     "test/built-ins/Atomics/waitAsync/negative-timeout.js",
@@ -46667,13 +46668,20 @@
   "atomicLockFreeBig": [
     "test/built-ins/Atomics/isLockFree/bigint/expected-return-value.js"
   ],
-  "atomicLockFree": [
-    "test/built-ins/Atomics/isLockFree/corner-cases.js"
-  ],
   "atomicLockFreeStable": [
     "test/built-ins/Atomics/isLockFree/expected-return-value.js"
   ],
   "iteratorForeignWrapper": [
     "test/staging/sm/Iterator/from/wrap-functions-on-other-global.js"
+  ],
+  "atomicPauseConstructor": [
+    "test/built-ins/Atomics/pause/not-a-constructor.js"
+  ],
+  "atomicPause": [
+    "test/built-ins/Atomics/pause/returns-undefined.js"
+  ],
+  "typedRABWindow": [
+    "test/built-ins/TypedArray/prototype/slice/resizable-buffer.js",
+    "test/built-ins/TypedArray/prototype/subarray/resizable-buffer.js"
   ]
 }
