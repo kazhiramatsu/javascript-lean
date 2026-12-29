@@ -45681,5 +45681,664 @@
     "test/built-ins/TypedArray/prototype/with/index-throw-completion.js",
     "test/built-ins/TypedArray/prototype/with/negative-fractional-index-truncated-to-zero.js",
     "test/built-ins/TypedArray/prototype/with/value-throw-completion.js"
+  ],
+  "typedWithEdit": [
+    "test/built-ins/TypedArray/prototype/with/BigInt/early-type-coercion-bigint.js",
+    "test/built-ins/TypedArray/prototype/with/early-type-coercion.js"
+  ],
+  "annexGlobal": [
+    "test/annexB/language/global-code/block-decl-global-existing-global-init.js",
+    "test/annexB/language/global-code/block-decl-global-existing-non-enumerable-global-init.js",
+    "test/annexB/language/global-code/if-decl-else-decl-a-global-existing-global-init.js",
+    "test/annexB/language/global-code/if-decl-else-decl-a-global-existing-non-enumerable-global-init.js",
+    "test/annexB/language/global-code/if-decl-else-decl-b-global-existing-global-init.js",
+    "test/annexB/language/global-code/if-decl-else-decl-b-global-existing-non-enumerable-global-init.js",
+    "test/annexB/language/global-code/if-decl-else-stmt-global-existing-global-init.js",
+    "test/annexB/language/global-code/if-decl-else-stmt-global-existing-non-enumerable-global-init.js",
+    "test/annexB/language/global-code/if-decl-no-else-global-existing-global-init.js",
+    "test/annexB/language/global-code/if-decl-no-else-global-existing-non-enumerable-global-init.js",
+    "test/annexB/language/global-code/if-stmt-else-decl-global-existing-global-init.js",
+    "test/annexB/language/global-code/if-stmt-else-decl-global-existing-non-enumerable-global-init.js",
+    "test/annexB/language/global-code/switch-case-global-existing-global-init.js",
+    "test/annexB/language/global-code/switch-case-global-existing-non-enumerable-global-init.js",
+    "test/annexB/language/global-code/switch-dflt-global-existing-global-init.js",
+    "test/annexB/language/global-code/switch-dflt-global-existing-non-enumerable-global-init.js"
+  ],
+  "iteratorInputs": [
+    "test/staging/sm/Iterator/prototype/every/fn-not-callable-throws.js",
+    "test/staging/sm/Iterator/prototype/every/this-not-iterator-throws.js",
+    "test/staging/sm/Iterator/prototype/find/fn-not-callable-throws.js",
+    "test/staging/sm/Iterator/prototype/find/this-not-iterator-throws.js",
+    "test/staging/sm/Iterator/prototype/forEach/fn-not-callable-throws.js",
+    "test/staging/sm/Iterator/prototype/forEach/this-not-iterator-throws.js",
+    "test/staging/sm/Iterator/prototype/map/mapper-not-callable-throw.js",
+    "test/staging/sm/Iterator/prototype/map/this-not-iterator-throw.js",
+    "test/staging/sm/Iterator/prototype/map/this-value-array-throws.js",
+    "test/staging/sm/Iterator/prototype/reduce/empty-iterator-without-initial-value-throws.js",
+    "test/staging/sm/Iterator/prototype/reduce/iterator-empty-return-initial-value.js",
+    "test/staging/sm/Iterator/prototype/reduce/reducer-not-callable-throws.js",
+    "test/staging/sm/Iterator/prototype/reduce/this-not-iterator-throws.js",
+    "test/staging/sm/Iterator/prototype/some/fn-not-callable-throws.js",
+    "test/staging/sm/Iterator/prototype/some/this-not-iterator-throws.js",
+    "test/staging/sm/Iterator/prototype/toArray/this-not-iterator-throws.js"
+  ],
+  "typedWithResize": [
+    "test/built-ins/TypedArray/prototype/with/valid-typedarray-index-checked-after-coercions.js"
+  ],
+  "typedWithExtend": [
+    "test/built-ins/TypedArray/prototype/with/index-validated-against-current-length.js"
+  ],
+  "typedWithShrink": [
+    "test/built-ins/TypedArray/prototype/with/index-coercion-shrinks.js",
+    "test/built-ins/TypedArray/prototype/with/value-coercion-shrinks.js"
+  ],
+  "typedWithDraftShrink": [
+    "test/built-ins/TypedArray/prototype/with/BigInt/index-coercion-shrinks.js",
+    "test/built-ins/TypedArray/prototype/with/BigInt/value-coercion-shrinks.js"
+  ],
+  "iteratorClosure": [
+    "test/staging/sm/Iterator/prototype/every/fn-throws-close-iterator.js",
+    "test/staging/sm/Iterator/prototype/every/next-throws-iterator-not-closed.js",
+    "test/staging/sm/Iterator/prototype/find/fn-throws-close-iterator.js",
+    "test/staging/sm/Iterator/prototype/find/next-throws-iterator-not-closed.js",
+    "test/staging/sm/Iterator/prototype/forEach/fn-throws-close-iterator.js",
+    "test/staging/sm/Iterator/prototype/forEach/next-throws-iterator-not-closed.js",
+    "test/staging/sm/Iterator/prototype/reduce/next-throws-iterator-not-closed.js",
+    "test/staging/sm/Iterator/prototype/reduce/reducer-throws-iterator-closed.js",
+    "test/staging/sm/Iterator/prototype/some/fn-throws-close-iterator.js",
+    "test/staging/sm/Iterator/prototype/some/next-throws-iterator-not-closed.js",
+    "test/staging/sm/Iterator/prototype/toArray/next-throws.js"
+  ],
+  "annexLocal": [
+    "test/annexB/language/function-code/block-decl-func-skip-arguments.js",
+    "test/annexB/language/function-code/block-decl-nostrict.js",
+    "test/annexB/language/function-code/switch-case-decl-nostrict.js",
+    "test/annexB/language/function-code/switch-dflt-decl-nostrict.js"
+  ],
+  "annexCollision": [
+    "test/annexB/language/global-code/script-decl-lex-collision.js"
+  ],
+  "iteratorProxyValue": [
+    "test/staging/sm/Iterator/prototype/every/value-throws-iterator-not-closed.js",
+    "test/staging/sm/Iterator/prototype/find/value-throws-iterator-not-closed.js",
+    "test/staging/sm/Iterator/prototype/forEach/value-throws-iterator-not-closed.js",
+    "test/staging/sm/Iterator/prototype/reduce/value-throws-iterator-not-closed.js",
+    "test/staging/sm/Iterator/prototype/some/value-throws-iterator-not-closed.js",
+    "test/staging/sm/Iterator/prototype/toArray/value-throws-iterator-not-closed.js"
+  ],
+  "moduleDeferredReject": [
+    "test/language/import/import-defer/errors/module-throws/defer-import-after-evaluation.js",
+    "test/language/import/import-defer/errors/module-throws/third-party-evaluation-after-defer-import.js"
+  ],
+  "moduleDeferredThrow": [
+    "test/language/import/import-defer/errors/module-throws/trigger-evaluation.js"
+  ],
+  "moduleDeferredMissing": [
+    "test/language/import/import-defer/errors/resolution-error/import-defer-of-missing-module-fails.js"
+  ],
+  "thisForward": [
+    "test/language/function-code/10.4.3-1-62-s.js",
+    "test/language/function-code/10.4.3-1-62gs.js",
+    "test/language/function-code/10.4.3-1-66-s.js",
+    "test/language/function-code/10.4.3-1-66gs.js",
+    "test/language/function-code/10.4.3-1-67-s.js",
+    "test/language/function-code/10.4.3-1-67gs.js",
+    "test/language/function-code/10.4.3-1-68-s.js",
+    "test/language/function-code/10.4.3-1-68gs.js",
+    "test/language/function-code/10.4.3-1-69-s.js",
+    "test/language/function-code/10.4.3-1-69gs.js",
+    "test/language/function-code/10.4.3-1-70-s.js",
+    "test/language/function-code/10.4.3-1-70gs.js",
+    "test/language/function-code/10.4.3-1-71-s.js",
+    "test/language/function-code/10.4.3-1-71gs.js",
+    "test/language/function-code/10.4.3-1-72-s.js",
+    "test/language/function-code/10.4.3-1-72gs.js",
+    "test/language/function-code/10.4.3-1-73-s.js",
+    "test/language/function-code/10.4.3-1-73gs.js",
+    "test/language/function-code/10.4.3-1-74-s.js",
+    "test/language/function-code/10.4.3-1-74gs.js",
+    "test/language/function-code/10.4.3-1-75-s.js",
+    "test/language/function-code/10.4.3-1-75gs.js",
+    "test/language/function-code/10.4.3-1-76-s.js",
+    "test/language/function-code/10.4.3-1-76gs.js",
+    "test/language/function-code/10.4.3-1-77-s.js",
+    "test/language/function-code/10.4.3-1-77gs.js",
+    "test/language/function-code/10.4.3-1-78-s.js",
+    "test/language/function-code/10.4.3-1-78gs.js",
+    "test/language/function-code/10.4.3-1-79-s.js",
+    "test/language/function-code/10.4.3-1-79gs.js"
+  ],
+  "thisForwardSloppy": [
+    "test/language/function-code/10.4.3-1-80-s.js",
+    "test/language/function-code/10.4.3-1-80gs.js",
+    "test/language/function-code/10.4.3-1-81-s.js",
+    "test/language/function-code/10.4.3-1-81gs.js",
+    "test/language/function-code/10.4.3-1-85-s.js",
+    "test/language/function-code/10.4.3-1-85gs.js",
+    "test/language/function-code/10.4.3-1-86-s.js",
+    "test/language/function-code/10.4.3-1-86gs.js",
+    "test/language/function-code/10.4.3-1-87-s.js",
+    "test/language/function-code/10.4.3-1-87gs.js",
+    "test/language/function-code/10.4.3-1-88-s.js",
+    "test/language/function-code/10.4.3-1-88gs.js",
+    "test/language/function-code/10.4.3-1-89-s.js",
+    "test/language/function-code/10.4.3-1-89gs.js",
+    "test/language/function-code/10.4.3-1-90-s.js",
+    "test/language/function-code/10.4.3-1-90gs.js",
+    "test/language/function-code/10.4.3-1-91-s.js",
+    "test/language/function-code/10.4.3-1-91gs.js",
+    "test/language/function-code/10.4.3-1-92-s.js",
+    "test/language/function-code/10.4.3-1-92gs.js",
+    "test/language/function-code/10.4.3-1-93-s.js",
+    "test/language/function-code/10.4.3-1-93gs.js",
+    "test/language/function-code/10.4.3-1-94-s.js",
+    "test/language/function-code/10.4.3-1-94gs.js",
+    "test/language/function-code/10.4.3-1-95-s.js",
+    "test/language/function-code/10.4.3-1-95gs.js",
+    "test/language/function-code/10.4.3-1-96-s.js",
+    "test/language/function-code/10.4.3-1-96gs.js",
+    "test/language/function-code/10.4.3-1-97-s.js",
+    "test/language/function-code/10.4.3-1-97gs.js",
+    "test/language/function-code/10.4.3-1-98-s.js",
+    "test/language/function-code/10.4.3-1-98gs.js",
+    "test/language/function-code/10.4.3-1-99-s.js",
+    "test/language/function-code/10.4.3-1-99gs.js"
+  ],
+  "iteratorEager": [
+    "test/staging/sm/Iterator/prototype/every/return-true-if-all-match.js",
+    "test/staging/sm/Iterator/prototype/every/short-circuit-on-false.js",
+    "test/staging/sm/Iterator/prototype/find/return-undefined-if-none-match.js",
+    "test/staging/sm/Iterator/prototype/find/short-circuit-on-match.js",
+    "test/staging/sm/Iterator/prototype/forEach/forEach.js",
+    "test/staging/sm/Iterator/prototype/reduce/accumulator-set-to-initial-value.js",
+    "test/staging/sm/Iterator/prototype/reduce/left-associative.js",
+    "test/staging/sm/Iterator/prototype/reduce/no-initial-value-set-accumulator-to-first-value.js",
+    "test/staging/sm/Iterator/prototype/reduce/reduce.js",
+    "test/staging/sm/Iterator/prototype/some/return-false-if-none-match.js",
+    "test/staging/sm/Iterator/prototype/some/short-circuit-on-true.js"
+  ],
+  "moduleDeferredJSON": [
+    "test/language/import/import-defer/deferred-namespace-object/json-module.js"
+  ],
+  "moduleDeferredExotic": [
+    "test/language/import/import-defer/deferred-namespace-object/exotic-object-behavior.js"
+  ],
+  "moduleDeferredTag": [
+    "test/language/import/import-defer/deferred-namespace-object/to-string-tag.js"
+  ],
+  "thisNestSloppy": [
+    "test/language/function-code/10.4.3-1-10-s.js",
+    "test/language/function-code/10.4.3-1-10gs.js",
+    "test/language/function-code/10.4.3-1-12-s.js",
+    "test/language/function-code/10.4.3-1-12gs.js",
+    "test/language/function-code/10.4.3-1-36-s.js",
+    "test/language/function-code/10.4.3-1-36gs.js",
+    "test/language/function-code/10.4.3-1-37-s.js",
+    "test/language/function-code/10.4.3-1-37gs.js",
+    "test/language/function-code/10.4.3-1-38-s.js",
+    "test/language/function-code/10.4.3-1-38gs.js",
+    "test/language/function-code/10.4.3-1-39-s.js",
+    "test/language/function-code/10.4.3-1-39gs.js",
+    "test/language/function-code/10.4.3-1-40-s.js",
+    "test/language/function-code/10.4.3-1-40gs.js",
+    "test/language/function-code/10.4.3-1-41-s.js",
+    "test/language/function-code/10.4.3-1-41gs.js",
+    "test/language/function-code/10.4.3-1-42-s.js",
+    "test/language/function-code/10.4.3-1-42gs.js",
+    "test/language/function-code/10.4.3-1-43-s.js",
+    "test/language/function-code/10.4.3-1-43gs.js",
+    "test/language/function-code/10.4.3-1-44-s.js",
+    "test/language/function-code/10.4.3-1-44gs.js",
+    "test/language/function-code/10.4.3-1-45-s.js",
+    "test/language/function-code/10.4.3-1-45gs.js",
+    "test/language/function-code/10.4.3-1-46-s.js",
+    "test/language/function-code/10.4.3-1-46gs.js",
+    "test/language/function-code/10.4.3-1-47-s.js",
+    "test/language/function-code/10.4.3-1-47gs.js",
+    "test/language/function-code/10.4.3-1-48-s.js",
+    "test/language/function-code/10.4.3-1-48gs.js",
+    "test/language/function-code/10.4.3-1-49-s.js",
+    "test/language/function-code/10.4.3-1-49gs.js",
+    "test/language/function-code/10.4.3-1-50-s.js",
+    "test/language/function-code/10.4.3-1-50gs.js",
+    "test/language/function-code/10.4.3-1-51-s.js",
+    "test/language/function-code/10.4.3-1-51gs.js",
+    "test/language/function-code/10.4.3-1-52-s.js",
+    "test/language/function-code/10.4.3-1-52gs.js",
+    "test/language/function-code/10.4.3-1-53-s.js",
+    "test/language/function-code/10.4.3-1-53gs.js",
+    "test/language/function-code/10.4.3-1-8-s.js",
+    "test/language/function-code/10.4.3-1-8gs.js"
+  ],
+  "thisNestStrict": [
+    "test/language/function-code/10.4.3-1-11-s.js",
+    "test/language/function-code/10.4.3-1-11gs.js",
+    "test/language/function-code/10.4.3-1-27-s.js",
+    "test/language/function-code/10.4.3-1-27gs.js",
+    "test/language/function-code/10.4.3-1-28-s.js",
+    "test/language/function-code/10.4.3-1-28gs.js",
+    "test/language/function-code/10.4.3-1-29-s.js",
+    "test/language/function-code/10.4.3-1-29gs.js",
+    "test/language/function-code/10.4.3-1-30-s.js",
+    "test/language/function-code/10.4.3-1-30gs.js",
+    "test/language/function-code/10.4.3-1-31-s.js",
+    "test/language/function-code/10.4.3-1-31gs.js",
+    "test/language/function-code/10.4.3-1-32-s.js",
+    "test/language/function-code/10.4.3-1-32gs.js",
+    "test/language/function-code/10.4.3-1-33-s.js",
+    "test/language/function-code/10.4.3-1-33gs.js",
+    "test/language/function-code/10.4.3-1-34-s.js",
+    "test/language/function-code/10.4.3-1-34gs.js",
+    "test/language/function-code/10.4.3-1-35-s.js",
+    "test/language/function-code/10.4.3-1-35gs.js",
+    "test/language/function-code/10.4.3-1-7-s.js",
+    "test/language/function-code/10.4.3-1-7gs.js",
+    "test/language/function-code/10.4.3-1-9-s.js",
+    "test/language/function-code/10.4.3-1-9gs.js"
+  ],
+  "iteratorAdapt": [
+    "test/staging/sm/Iterator/from/iterator-not-callable-throws.js",
+    "test/staging/sm/Iterator/from/o-not-object-throws.js",
+    "test/staging/sm/Iterator/from/return-iterator-if-iterable.js",
+    "test/staging/sm/Iterator/from/return-wrapper-if-not-iterable.js",
+    "test/staging/sm/Iterator/from/return-wrapper-if-not-iterator-instance.js"
+  ],
+  "typedChange": [
+    "test/built-ins/TypedArray/prototype/toReversed/reverses.js",
+    "test/built-ins/TypedArray/prototype/toSorted/comparefn-controls-sort.js",
+    "test/built-ins/TypedArray/prototype/toSorted/comparefn-default.js"
+  ],
+  "annexNested": [],
+  "typedChangeKind": [
+    "test/built-ins/TypedArray/prototype/toReversed/ignores-species.js",
+    "test/built-ins/TypedArray/prototype/toSorted/ignores-species.js",
+    "test/built-ins/TypedArray/prototype/with/ignores-species.js"
+  ],
+  "iteratorLive": [
+    "test/staging/sm/Iterator/from/call-from-with-different-this.js",
+    "test/staging/sm/Iterator/from/modify-next.js",
+    "test/staging/sm/Iterator/from/modify-return.js",
+    "test/staging/sm/Iterator/from/wrap-next-forwards-value.js",
+    "test/staging/sm/Iterator/from/wrap-return-closes-iterator.js"
+  ],
+  "typedChangeLength": [
+    "test/built-ins/TypedArray/prototype/toReversed/length-property-ignored.js",
+    "test/built-ins/TypedArray/prototype/toSorted/length-property-ignored.js",
+    "test/built-ins/TypedArray/prototype/with/length-property-ignored.js"
+  ],
+  "iteratorPass": [
+    "test/staging/sm/Iterator/from/wrap-method-with-non-wrap-this-throws.js",
+    "test/staging/sm/Iterator/from/wrap-next-not-object-throws.js"
+  ],
+  "thisAccessor": [
+    "test/language/function-code/10.4.3-1-103.js",
+    "test/language/function-code/10.4.3-1-54-s.js",
+    "test/language/function-code/10.4.3-1-55-s.js",
+    "test/language/function-code/10.4.3-1-55gs.js",
+    "test/language/function-code/10.4.3-1-56-s.js",
+    "test/language/function-code/10.4.3-1-56gs.js",
+    "test/language/function-code/10.4.3-1-57-s.js",
+    "test/language/function-code/10.4.3-1-57gs.js",
+    "test/language/function-code/10.4.3-1-58-s.js",
+    "test/language/function-code/10.4.3-1-58gs.js",
+    "test/language/function-code/10.4.3-1-59-s.js",
+    "test/language/function-code/10.4.3-1-59gs.js",
+    "test/language/function-code/10.4.3-1-60-s.js",
+    "test/language/function-code/10.4.3-1-60gs.js",
+    "test/language/function-code/10.4.3-1-61-s.js",
+    "test/language/function-code/10.4.3-1-61gs.js"
+  ],
+  "thisAccessorStrict": [
+    "test/language/function-code/10.4.3-1-104.js",
+    "test/language/function-code/10.4.3-1-106.js"
+  ],
+  "thisAccessorSloppy": [
+    "test/language/function-code/10.4.3-1-105.js",
+    "test/language/function-code/10.4.3-1-54gs.js"
+  ],
+  "typedSort": [
+    "test/built-ins/TypedArray/prototype/sort/BigInt/return-same-instance.js",
+    "test/built-ins/TypedArray/prototype/sort/return-same-instance.js",
+    "test/built-ins/TypedArray/prototype/sort/sorted-values-nan.js"
+  ],
+  "typedSortExplicit": [
+    "test/built-ins/TypedArray/prototype/sort/BigInt/comparefn-is-undefined.js",
+    "test/built-ins/TypedArray/prototype/sort/comparefn-is-undefined.js"
+  ],
+  "typedSortValues": [
+    "test/built-ins/TypedArray/prototype/sort/BigInt/sorted-values.js",
+    "test/built-ins/TypedArray/prototype/sort/sorted-values.js"
+  ],
+  "thisCreatedSloppy": [
+    "test/language/function-code/10.4.3-1-1-s.js",
+    "test/language/function-code/10.4.3-1-2-s.js",
+    "test/language/function-code/10.4.3-1-22-s.js",
+    "test/language/function-code/10.4.3-1-22gs.js",
+    "test/language/function-code/10.4.3-1-24-s.js",
+    "test/language/function-code/10.4.3-1-24gs.js",
+    "test/language/function-code/10.4.3-1-26-s.js",
+    "test/language/function-code/10.4.3-1-26gs.js",
+    "test/language/function-code/10.4.3-1-3-s.js",
+    "test/language/function-code/10.4.3-1-4-s.js"
+  ],
+  "thisCreatedStrict": [
+    "test/language/function-code/10.4.3-1-21-s.js",
+    "test/language/function-code/10.4.3-1-21gs.js",
+    "test/language/function-code/10.4.3-1-23-s.js",
+    "test/language/function-code/10.4.3-1-23gs.js",
+    "test/language/function-code/10.4.3-1-25-s.js",
+    "test/language/function-code/10.4.3-1-25gs.js"
+  ],
+  "thisCreated": [
+    "test/language/function-code/10.4.3-1-5-s.js"
+  ],
+  "iteratorConsumer": [
+    "test/staging/sm/Iterator/prototype/map/throw-when-iterator-returns-non-object.js",
+    "test/staging/sm/Iterator/prototype/reduce/iterator-next-return-non-object-throws.js"
+  ],
+  "moduleDeferredIdentity": [],
+  "typedAnswer": [
+    "test/built-ins/TypedArray/prototype/find/BigInt/return-found-value-predicate-result-is-true.js",
+    "test/built-ins/TypedArray/prototype/find/BigInt/return-undefined-if-predicate-returns-false-value.js",
+    "test/built-ins/TypedArray/prototype/find/return-found-value-predicate-result-is-true.js",
+    "test/built-ins/TypedArray/prototype/find/return-undefined-if-predicate-returns-false-value.js",
+    "test/built-ins/TypedArray/prototype/findIndex/BigInt/return-index-predicate-result-is-true.js",
+    "test/built-ins/TypedArray/prototype/findIndex/BigInt/return-negative-one-if-predicate-returns-false-value.js",
+    "test/built-ins/TypedArray/prototype/findIndex/return-index-predicate-result-is-true.js",
+    "test/built-ins/TypedArray/prototype/findIndex/return-negative-one-if-predicate-returns-false-value.js",
+    "test/built-ins/TypedArray/prototype/findLast/BigInt/return-found-value-predicate-result-is-true.js",
+    "test/built-ins/TypedArray/prototype/findLast/BigInt/return-undefined-if-predicate-returns-false-value.js",
+    "test/built-ins/TypedArray/prototype/findLast/return-found-value-predicate-result-is-true.js",
+    "test/built-ins/TypedArray/prototype/findLast/return-undefined-if-predicate-returns-false-value.js",
+    "test/built-ins/TypedArray/prototype/findLastIndex/BigInt/return-index-predicate-result-is-true.js",
+    "test/built-ins/TypedArray/prototype/findLastIndex/BigInt/return-negative-one-if-predicate-returns-false-value.js",
+    "test/built-ins/TypedArray/prototype/findLastIndex/return-index-predicate-result-is-true.js",
+    "test/built-ins/TypedArray/prototype/findLastIndex/return-negative-one-if-predicate-returns-false-value.js",
+    "test/built-ins/TypedArray/prototype/forEach/BigInt/returns-undefined.js",
+    "test/built-ins/TypedArray/prototype/forEach/returns-undefined.js",
+    "test/built-ins/TypedArray/prototype/reduce/BigInt/result-is-last-callbackfn-return.js",
+    "test/built-ins/TypedArray/prototype/reduce/result-is-last-callbackfn-return.js",
+    "test/built-ins/TypedArray/prototype/reduceRight/BigInt/result-is-last-callbackfn-return.js",
+    "test/built-ins/TypedArray/prototype/reduceRight/result-is-last-callbackfn-return.js"
+  ],
+  "thisDynamicStrict": [
+    "test/language/function-code/10.4.3-1-13-s.js",
+    "test/language/function-code/10.4.3-1-13gs.js",
+    "test/language/function-code/10.4.3-1-15-s.js",
+    "test/language/function-code/10.4.3-1-15gs.js",
+    "test/language/function-code/10.4.3-1-17-s.js",
+    "test/language/function-code/10.4.3-1-17gs.js",
+    "test/language/function-code/10.4.3-1-19-s.js",
+    "test/language/function-code/10.4.3-1-19gs.js"
+  ],
+  "thisDynamicSloppy": [
+    "test/language/function-code/10.4.3-1-14-s.js",
+    "test/language/function-code/10.4.3-1-14gs.js",
+    "test/language/function-code/10.4.3-1-16-s.js",
+    "test/language/function-code/10.4.3-1-16gs.js",
+    "test/language/function-code/10.4.3-1-18gs.js",
+    "test/language/function-code/10.4.3-1-20-s.js",
+    "test/language/function-code/10.4.3-1-20gs.js",
+    "test/language/function-code/10.4.3-1-82-s.js",
+    "test/language/function-code/10.4.3-1-82gs.js",
+    "test/language/function-code/10.4.3-1-83-s.js",
+    "test/language/function-code/10.4.3-1-83gs.js",
+    "test/language/function-code/10.4.3-1-84-s.js",
+    "test/language/function-code/10.4.3-1-84gs.js"
+  ],
+  "thisDynamic": [
+    "test/language/function-code/10.4.3-1-63-s.js",
+    "test/language/function-code/10.4.3-1-63gs.js",
+    "test/language/function-code/10.4.3-1-64-s.js",
+    "test/language/function-code/10.4.3-1-64gs.js",
+    "test/language/function-code/10.4.3-1-65-s.js",
+    "test/language/function-code/10.4.3-1-65gs.js"
+  ],
+  "iteratorLazy": [
+    "test/staging/sm/Iterator/prototype/lazy-methods-iterator-not-closed-on-next-throws.js",
+    "test/staging/sm/Iterator/prototype/lazy-methods-iterator-not-closed-on-value-throws.js",
+    "test/staging/sm/Iterator/prototype/lazy-methods-throw-next-done-throws.js",
+    "test/staging/sm/Iterator/prototype/lazy-methods-throw-next-not-object.js"
+  ],
+  "typedAnswerAny": [
+    "test/built-ins/TypedArray/prototype/reduce/BigInt/result-of-any-type.js",
+    "test/built-ins/TypedArray/prototype/reduce/result-of-any-type.js",
+    "test/built-ins/TypedArray/prototype/reduceRight/BigInt/result-of-any-type.js",
+    "test/built-ins/TypedArray/prototype/reduceRight/result-of-any-type.js"
+  ],
+  "thisReplace": [
+    "test/language/function-code/10.4.3-1-100-s.js",
+    "test/language/function-code/10.4.3-1-100gs.js",
+    "test/language/function-code/10.4.3-1-102-s.js",
+    "test/language/function-code/10.4.3-1-102gs.js"
+  ],
+  "thisReplaceSloppy": [
+    "test/language/function-code/10.4.3-1-101-s.js",
+    "test/language/function-code/10.4.3-1-101gs.js"
+  ],
+  "moduleDeferredCoordination": [
+    "test/language/import/import-defer/errors/get-other-while-dep-evaluating-async/main.js",
+    "test/language/import/import-defer/errors/get-other-while-evaluating-async/main.js"
+  ],
+  "iteratorRelease": [
+    "test/staging/sm/Iterator/prototype/lazy-methods-iterator-closed-on-call-throws.js",
+    "test/staging/sm/Iterator/prototype/lazy-methods-iterator-closed-on-yield-throws.js",
+    "test/staging/sm/Iterator/prototype/lazy-methods-iterator-returns-done-generator-finishes.js",
+    "test/staging/sm/Iterator/prototype/lazy-methods-multiple-return-close-iterator-once.js",
+    "test/staging/sm/Iterator/prototype/lazy-methods-pass-through-lastValue.js",
+    "test/staging/sm/Iterator/prototype/lazy-methods-return-closes-iterator.js"
+  ],
+  "typedAnswerBool": [
+    "test/built-ins/TypedArray/prototype/every/BigInt/returns-false-if-any-cb-returns-false.js",
+    "test/built-ins/TypedArray/prototype/every/BigInt/returns-true-if-every-cb-returns-true.js",
+    "test/built-ins/TypedArray/prototype/every/returns-false-if-any-cb-returns-false.js",
+    "test/built-ins/TypedArray/prototype/every/returns-true-if-every-cb-returns-true.js",
+    "test/built-ins/TypedArray/prototype/some/BigInt/returns-false-if-every-cb-returns-false.js",
+    "test/built-ins/TypedArray/prototype/some/BigInt/returns-true-if-any-cb-returns-true.js",
+    "test/built-ins/TypedArray/prototype/some/returns-false-if-every-cb-returns-false.js",
+    "test/built-ins/TypedArray/prototype/some/returns-true-if-any-cb-returns-true.js"
+  ],
+  "callActivationSloppy": [
+    "test/language/function-code/S10.1.6_A1_T1.js",
+    "test/language/function-code/S10.2.1_A2.js",
+    "test/language/function-code/S10.2.1_A3.js",
+    "test/language/function-code/S10.2.1_A4_T1.js"
+  ],
+  "callActivation": [
+    "test/language/function-code/S10.2.1_A1.js",
+    "test/language/function-code/S10.2.1_A4_T2.js",
+    "test/language/function-code/S10.2.1_A5.1_T1.js",
+    "test/language/function-code/S10.2.1_A5.1_T2.js",
+    "test/language/function-code/S10.2.1_A5.2_T1.js",
+    "test/language/function-code/S10.4A1.1_T2.js",
+    "test/language/function-code/S10.4_A1.1_T1.js"
+  ],
+  "callActivationStrict": [
+    "test/language/function-code/S10.4.3_A1.js"
+  ],
+  "moduleDeferredComponent": [],
+  "iteratorBinding": [
+    "test/staging/sm/Iterator/prototype/lazy-methods-throw-eagerly-on-next-non-callable.js",
+    "test/staging/sm/Iterator/prototype/lazy-methods-throw-eagerly-on-non-callable.js",
+    "test/staging/sm/Iterator/prototype/lazy-methods-throw-eagerly-on-non-iterator.js"
+  ],
+  "activationScopeStrict": [
+    "test/language/function-code/block-decl-onlystrict.js",
+    "test/language/function-code/switch-case-decl-onlystrict.js",
+    "test/language/function-code/switch-dflt-decl-onlystrict.js"
+  ],
+  "activationScopeSloppy": [
+    "test/language/function-code/eval-param-env-with-computed-key.js",
+    "test/language/function-code/eval-param-env-with-prop-initializer.js"
+  ],
+  "iteratorLimits": [
+    "test/staging/sm/Iterator/prototype/take-drop-throw-eagerly-on-negative.js",
+    "test/staging/sm/Iterator/prototype/take-drop-throw-eagerly-on-non-integer.js"
+  ],
+  "typedTransform": [
+    "test/built-ins/TypedArray/prototype/filter/BigInt/result-does-not-share-buffer.js",
+    "test/built-ins/TypedArray/prototype/filter/BigInt/result-empty-callbackfn-returns-false.js",
+    "test/built-ins/TypedArray/prototype/filter/result-does-not-share-buffer.js",
+    "test/built-ins/TypedArray/prototype/filter/result-empty-callbackfn-returns-false.js",
+    "test/built-ins/TypedArray/prototype/map/BigInt/callbackfn-return-affects-returned-object.js",
+    "test/built-ins/TypedArray/prototype/map/BigInt/callbackfn-return-does-not-copy-non-integer-properties.js",
+    "test/built-ins/TypedArray/prototype/map/BigInt/return-new-typedarray-from-empty-length.js",
+    "test/built-ins/TypedArray/prototype/map/BigInt/return-new-typedarray-from-positive-length.js",
+    "test/built-ins/TypedArray/prototype/map/callbackfn-return-affects-returned-object.js",
+    "test/built-ins/TypedArray/prototype/map/callbackfn-return-does-not-copy-non-integer-properties.js",
+    "test/built-ins/TypedArray/prototype/map/return-new-typedarray-from-empty-length.js",
+    "test/built-ins/TypedArray/prototype/map/return-new-typedarray-from-positive-length.js"
+  ],
+  "typedTransformCompare": [
+    "test/built-ins/TypedArray/prototype/filter/BigInt/result-full-callbackfn-returns-true.js",
+    "test/built-ins/TypedArray/prototype/filter/BigInt/values-are-set.js",
+    "test/built-ins/TypedArray/prototype/filter/result-full-callbackfn-returns-true.js",
+    "test/built-ins/TypedArray/prototype/filter/values-are-set.js"
+  ],
+  "moduleDeferredDelivery": [],
+  "typedFilterOrder": [
+    "test/built-ins/TypedArray/prototype/filter/BigInt/callbackfn-called-before-ctor.js",
+    "test/built-ins/TypedArray/prototype/filter/BigInt/callbackfn-called-before-species.js",
+    "test/built-ins/TypedArray/prototype/filter/callbackfn-called-before-ctor.js",
+    "test/built-ins/TypedArray/prototype/filter/callbackfn-called-before-species.js"
+  ],
+  "iteratorTrap": [
+    "test/staging/sm/Iterator/prototype/every/check-fn-after-getting-iterator.js",
+    "test/staging/sm/Iterator/prototype/find/check-fn-after-getting-iterator.js",
+    "test/staging/sm/Iterator/prototype/forEach/check-fn-after-getting-iterator.js",
+    "test/staging/sm/Iterator/prototype/reduce/check-fn-after-getting-iterator.js",
+    "test/staging/sm/Iterator/prototype/some/check-fn-after-getting-iterator.js"
+  ],
+  "atomicAccessBoth": [
+    "test/built-ins/Atomics/add/bad-range.js",
+    "test/built-ins/Atomics/add/bigint/bad-range.js",
+    "test/built-ins/Atomics/and/bad-range.js",
+    "test/built-ins/Atomics/and/bigint/bad-range.js",
+    "test/built-ins/Atomics/compareExchange/bad-range.js",
+    "test/built-ins/Atomics/compareExchange/bigint/bad-range.js",
+    "test/built-ins/Atomics/exchange/bad-range.js",
+    "test/built-ins/Atomics/exchange/bigint/bad-range.js",
+    "test/built-ins/Atomics/load/bad-range.js",
+    "test/built-ins/Atomics/load/bigint/bad-range.js",
+    "test/built-ins/Atomics/or/bad-range.js",
+    "test/built-ins/Atomics/or/bigint/bad-range.js",
+    "test/built-ins/Atomics/store/bad-range.js",
+    "test/built-ins/Atomics/store/bigint/bad-range.js",
+    "test/built-ins/Atomics/sub/bad-range.js",
+    "test/built-ins/Atomics/sub/bigint/bad-range.js",
+    "test/built-ins/Atomics/xor/bad-range.js",
+    "test/built-ins/Atomics/xor/bigint/bad-range.js"
+  ],
+  "atomicAccessHelpers": [
+    "test/built-ins/Atomics/add/non-views.js",
+    "test/built-ins/Atomics/and/non-views.js",
+    "test/built-ins/Atomics/compareExchange/non-views.js",
+    "test/built-ins/Atomics/exchange/non-views.js",
+    "test/built-ins/Atomics/load/non-views.js",
+    "test/built-ins/Atomics/notify/bad-range.js",
+    "test/built-ins/Atomics/notify/bigint/bad-range.js",
+    "test/built-ins/Atomics/notify/non-views.js",
+    "test/built-ins/Atomics/or/non-views.js",
+    "test/built-ins/Atomics/store/non-views.js",
+    "test/built-ins/Atomics/sub/non-views.js",
+    "test/built-ins/Atomics/wait/bad-range.js",
+    "test/built-ins/Atomics/wait/bigint/bad-range.js",
+    "test/built-ins/Atomics/waitAsync/bad-range.js",
+    "test/built-ins/Atomics/waitAsync/bigint/bad-range.js",
+    "test/built-ins/Atomics/xor/non-views.js"
+  ],
+  "atomicAccessTyped": [
+    "test/built-ins/Atomics/add/validate-arraytype-before-index-coercion.js",
+    "test/built-ins/Atomics/add/validate-arraytype-before-value-coercion.js",
+    "test/built-ins/Atomics/and/validate-arraytype-before-index-coercion.js",
+    "test/built-ins/Atomics/and/validate-arraytype-before-value-coercion.js",
+    "test/built-ins/Atomics/compareExchange/validate-arraytype-before-expectedValue-coercion.js",
+    "test/built-ins/Atomics/compareExchange/validate-arraytype-before-index-coercion.js",
+    "test/built-ins/Atomics/compareExchange/validate-arraytype-before-replacementValue-coercion.js",
+    "test/built-ins/Atomics/exchange/validate-arraytype-before-index-coercion.js",
+    "test/built-ins/Atomics/exchange/validate-arraytype-before-value-coercion.js",
+    "test/built-ins/Atomics/load/validate-arraytype-before-index-coercion.js",
+    "test/built-ins/Atomics/notify/validate-arraytype-before-count-coercion.js",
+    "test/built-ins/Atomics/notify/validate-arraytype-before-index-coercion.js",
+    "test/built-ins/Atomics/or/validate-arraytype-before-index-coercion.js",
+    "test/built-ins/Atomics/or/validate-arraytype-before-value-coercion.js",
+    "test/built-ins/Atomics/store/validate-arraytype-before-index-coercion.js",
+    "test/built-ins/Atomics/store/validate-arraytype-before-value-coercion.js",
+    "test/built-ins/Atomics/sub/validate-arraytype-before-index-coercion.js",
+    "test/built-ins/Atomics/sub/validate-arraytype-before-value-coercion.js",
+    "test/built-ins/Atomics/wait/validate-arraytype-before-index-coercion.js",
+    "test/built-ins/Atomics/wait/validate-arraytype-before-timeout-coercion.js",
+    "test/built-ins/Atomics/wait/validate-arraytype-before-value-coercion.js",
+    "test/built-ins/Atomics/waitAsync/validate-arraytype-before-index-coercion.js",
+    "test/built-ins/Atomics/waitAsync/validate-arraytype-before-value-coercion.js",
+    "test/built-ins/Atomics/xor/validate-arraytype-before-index-coercion.js",
+    "test/built-ins/Atomics/xor/validate-arraytype-before-value-coercion.js"
+  ],
+  "atomicAccess": [
+    "test/built-ins/Atomics/waitAsync/validate-arraytype-before-timeout-coercion.js"
+  ],
+  "iteratorProxyCounter": [
+    "test/staging/sm/Iterator/prototype/every/proxy.js",
+    "test/staging/sm/Iterator/prototype/find/proxy.js",
+    "test/staging/sm/Iterator/prototype/forEach/proxy.js",
+    "test/staging/sm/Iterator/prototype/reduce/proxy.js",
+    "test/staging/sm/Iterator/prototype/some/proxy.js",
+    "test/staging/sm/Iterator/prototype/toArray/proxy.js"
+  ],
+  "typedFilterDetach": [
+    "test/built-ins/TypedArray/prototype/filter/BigInt/callbackfn-detachbuffer.js",
+    "test/built-ins/TypedArray/prototype/filter/callbackfn-detachbuffer.js"
+  ],
+  "typedFilterDraftDetach": [
+    "test/built-ins/TypedArray/prototype/filter/BigInt/callbackfn-detachbuffer-kept-undefined.js"
+  ],
+  "typedFilterDraftShrink": [
+    "test/built-ins/TypedArray/prototype/filter/BigInt/callbackfn-shrink-kept-undefined.js"
+  ],
+  "moduleText": [
+    "test/language/import/import-attributes/text-empty.js",
+    "test/language/import/import-attributes/text-javascript.js",
+    "test/language/import/import-attributes/text-self.js",
+    "test/language/import/import-attributes/text-string.js",
+    "test/language/import/import-attributes/text-via-namespace.js"
+  ],
+  "moduleBytes": [
+    "test/language/import/import-bytes/bytes-from-empty.js",
+    "test/language/import/import-bytes/bytes-from-js.js",
+    "test/language/import/import-bytes/bytes-from-json.js",
+    "test/language/import/import-bytes/bytes-from-png.js",
+    "test/language/import/import-bytes/bytes-from-txt.js"
+  ],
+  "atomicCellTyped": [
+    "test/built-ins/Atomics/add/bigint/non-shared-bufferdata.js",
+    "test/built-ins/Atomics/add/non-shared-bufferdata.js",
+    "test/built-ins/Atomics/and/bigint/non-shared-bufferdata.js",
+    "test/built-ins/Atomics/and/non-shared-bufferdata.js",
+    "test/built-ins/Atomics/compareExchange/bigint/non-shared-bufferdata.js",
+    "test/built-ins/Atomics/compareExchange/non-shared-bufferdata.js",
+    "test/built-ins/Atomics/exchange/bigint/non-shared-bufferdata.js",
+    "test/built-ins/Atomics/exchange/non-shared-bufferdata.js",
+    "test/built-ins/Atomics/load/bigint/non-shared-bufferdata.js",
+    "test/built-ins/Atomics/load/non-shared-bufferdata.js",
+    "test/built-ins/Atomics/or/bigint/non-shared-bufferdata.js",
+    "test/built-ins/Atomics/or/non-shared-bufferdata.js",
+    "test/built-ins/Atomics/store/bigint/non-shared-bufferdata.js",
+    "test/built-ins/Atomics/store/non-shared-bufferdata.js",
+    "test/built-ins/Atomics/sub/bigint/non-shared-bufferdata.js",
+    "test/built-ins/Atomics/sub/non-shared-bufferdata.js",
+    "test/built-ins/Atomics/xor/bigint/non-shared-bufferdata.js",
+    "test/built-ins/Atomics/xor/non-shared-bufferdata.js"
+  ],
+  "atomicCell": [
+    "test/built-ins/Atomics/add/expected-return-value.js",
+    "test/built-ins/Atomics/and/expected-return-value.js",
+    "test/built-ins/Atomics/compareExchange/expected-return-value.js",
+    "test/built-ins/Atomics/exchange/expected-return-value.js",
+    "test/built-ins/Atomics/load/expected-return-value.js",
+    "test/built-ins/Atomics/or/expected-return-value.js",
+    "test/built-ins/Atomics/store/expected-return-value-negative-zero.js",
+    "test/built-ins/Atomics/store/expected-return-value.js",
+    "test/built-ins/Atomics/sub/expected-return-value.js",
+    "test/built-ins/Atomics/xor/expected-return-value.js"
   ]
 }

@@ -962,6 +962,60 @@
       "files": [
         "test/language/expressions/call/eval-spread.js"
       ]
+    },
+    {
+      "profile": "typedWithResize",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "files": [
+        "test/built-ins/TypedArray/prototype/with/BigInt/negative-index-resize-to-out-of-bounds.js",
+        "test/built-ins/TypedArray/prototype/with/negative-index-resize-to-in-bounds.js",
+        "test/built-ins/TypedArray/prototype/with/negative-index-resize-to-out-of-bounds.js"
+      ]
+    },
+    {
+      "profile": "annexNested",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "files": [
+        "test/annexB/language/function-code/block-decl-nested-blocks-with-fun-decl.js"
+      ]
+    },
+    {
+      "profile": "moduleDeferredIdentity",
+      "phase": "positive",
+      "expected": null,
+      "observed": "parse SyntaxError",
+      "message": "Unexpected token '*'",
+      "files": [
+        "test/language/import/import-defer/deferred-namespace-object/identity.js"
+      ]
+    },
+    {
+      "profile": "moduleDeferredComponent",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "message": "Actual [B, A-before-await, Middle-before-nsD.z, Middle-after-nsD.z, resolve-blocker, C, A-after-await, D] and expected [B, A-before-await, resolve-blocker, A-after-await, Middle-before-nsD.z, D, Middle-after-nsD.z, C] should have the same contents. ",
+      "files": [
+        "test/language/import/import-defer/evaluation-top-level-await/async-cycle-dependency-of-deferred-module/main.js"
+      ]
+    },
+    {
+      "profile": "moduleDeferredDelivery",
+      "phase": "positive",
+      "expected": null,
+      "observed": "parse SyntaxError",
+      "message": "Unexpected identifier 'defer'",
+      "files": [
+        "test/language/expressions/dynamic-import/import-defer/import-defer-async-module/main.js",
+        "test/language/expressions/dynamic-import/import-defer/import-defer-transitive-async-module/main.js",
+        "test/language/expressions/dynamic-import/import-defer/import-defer-transitive-async-module/promise-prototype-then-not-called.js",
+        "test/language/expressions/dynamic-import/import-defer/sync-dependency-of-deferred-async-module/main.js",
+        "test/language/expressions/dynamic-import/import-defer/sync/main.js"
+      ]
     }
   ],
   "noDiagnostic": [

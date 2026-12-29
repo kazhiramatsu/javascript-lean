@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { orderDifference, orderConflicts, orderMetadata } from "./deferred-order.mjs";
 import { deferredDifference, validateDeferred } from "./deferred-native.mjs";
 import { deferredCall, deferredCallPath, validateDeferredCall } from "./deferred-call.mjs";
 import { exportConflict, validateExport } from "./source-native.mjs";
@@ -16,6 +17,8 @@ import { environmentChange, validateEnvironment } from "./assignment-env.mjs";
 import { keyProfile, validateKeyDifference } from "./key-conversion.mjs";
 import { publicationPath, publicationProfile, validatePublication } from "./eval-publication.mjs";
 import { evalSpreadPath, validateEvalSpread } from "./call-eval-spread.mjs";
+import { annexNestedPath, validateAnnexNested } from "./annex-local-alias.mjs";
+import { withResizeDifference, validateWithResizeDifference } from "./typed-with-resize.mjs";
 import { regionPath, regionProfile, validateRegionArgs } from "./species-region.mjs";
 import { callTailPath, callTailProfile, validateCallTail } from "./call-tail.mjs";
 import { tailPath, templateTailProfile, validateTemplateTail } from "./template-tail.mjs";
@@ -66,7 +69,10 @@ function add(group, row, proved) {
 // Check the same routing policy on source rows before launching proofs
 // and independently on the submitted receipts during collection.
 export function differenceMetadata(row,profile) {
-  if (profile === "moduleDeferred") {
+  if (Object.hasOwn(orderConflicts,profile)) {
+    orderMetadata(row,profile);
+    assert.equal(orderDifference(row.path)?.path,row.path);
+  } else if (profile === "moduleDeferred") {
     validateDeferred(row,profile);
     assert.ok(deferredDifference(row.path),row.path);
   } else if (profile === "moduleSourceExport") {
@@ -119,6 +125,10 @@ export function differenceMetadata(row,profile) {
     validatePublication(row,profile);
   } else if (profile === "evalSpread") {
     validateEvalSpread(row,profile);
+  } else if (profile === "annexNested") {
+    validateAnnexNested(row,profile);
+  } else if (profile === "typedWithResize") {
+    validateWithResizeDifference(row,profile);
   } else if (profile === regionProfile) {
     validateRegionArgs(row,profile);
   } else if (callTailProfile(profile) || callTailPath(row.path)) {
@@ -208,7 +218,9 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     divergences.variants += row.modes.length;
   }
   for (const path of byPath.keys()) {
-    assert.ok(path !== exportConflict && !deferredDifference(path) && !deferredCallPath(path),
+    assert.notEqual(path,annexNestedPath,"unexpected nested declaration credit");
+    assert.ok(!withResizeDifference(path),"unexpected resize credit for " + path);
+    assert.ok(path !== exportConflict && !orderDifference(path) && !deferredDifference(path) && !deferredCallPath(path),
       "unexpected import credit for " + path);
     assert.ok(!callTailPath(path) && path !== evalSpreadPath && path !== bindingPath && path !== typedPath, "unexpected credit for " + path);
     assert.ok(path !== concatStepPath && !reentryPaths.includes(path) && !datePaths.includes(path) && path !== uninitializedDelete && !environmentChange(path) && !changedProperty(path) && !keyProfile(path) && !publicationPath(path) && !tailPath(path) && !regionPath(path) && !sumPath(path) && !variantPath(path) && !regExpSetFoldPath(path) && !unicodeGap.includes(path), "unexpected credit for " + path);

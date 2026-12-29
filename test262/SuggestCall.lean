@@ -37,6 +37,18 @@ import Test262AnnexBarrier
 import Test262AnnexScript
 import Test262AnnexParameter
 import Test262AnnexCapture
+import Test262AnnexGlobal
+import Test262AnnexLocalContrast
+import Test262ThisForward
+import Test262ThisNest
+import Test262ThisAccessor
+import Test262ThisCreated
+import Test262ThisDynamic
+import Test262ThisReplace
+import Test262CallActivation
+import Test262ActivationScope
+import Test262AtomicAccess
+import Test262AtomicCell
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -439,6 +451,254 @@ private def annexCaptureCandidate (body : String) : Bool :=
     | some p => AnnexCapture.check p
     | none => false
 
+private def annexGlobalCandidate (body : String) : Bool :=
+  match AnnexGlobal.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AnnexGlobal.parse ts with
+    | some p => AnnexGlobal.checkKind false p
+    | none => false
+
+private def annexLocalCandidate (body : String) : Bool :=
+  match AnnexLocal.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AnnexLocal.parse ts with
+    | some p => AnnexLocal.Contrast.ordinary p
+    | none => false
+
+private def annexNestedCandidate (body : String) : Bool :=
+  match AnnexLocal.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AnnexLocal.parse ts with
+    | some p => AnnexLocal.Contrast.divergence p
+    | none => false
+
+private def annexDuplicateCandidate (body : String) : Bool :=
+  match AnnexLocal.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AnnexLocal.parse ts with
+    | some p => AnnexLocal.Contrast.diagnostic p
+    | none => false
+
+private def annexCollisionCandidate (body : String) : Bool :=
+  match AnnexLocal.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AnnexLocal.parse ts with
+    | some p => AnnexLocal.checkKind true p
+    | none => false
+
+private def thisForwardCandidate (body : String) : Bool :=
+  match ThisForward.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ThisForward.parse ts with
+    | some p => ThisForward.check p
+    | none => false
+
+private def thisForwardSloppyCandidate (body : String) : Bool :=
+  match ThisForward.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ThisForward.parse ts with
+    | some p => ThisForward.succeeds false p
+    | none => false
+
+private def thisNestSloppyCandidate (body : String) : Bool :=
+  match ThisNest.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ThisNest.parse ts with
+    | some p => ThisNest.succeeds false p
+    | none => false
+
+private def thisNestStrictCandidate (body : String) : Bool :=
+  match ThisNest.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ThisNest.parse ts with
+    | some p => ThisNest.succeeds true p
+    | none => false
+
+private def thisAccessorCandidate (body : String) : Bool :=
+  match ThisAccessor.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ThisAccessor.parse ts with
+    | some p => ThisAccessor.check p
+    | none => false
+
+private def thisAccessorSloppyCandidate (body : String) : Bool :=
+  match ThisAccessor.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ThisAccessor.parse ts with
+    | some p => ThisAccessor.succeeds false p
+    | none => false
+
+private def thisAccessorStrictCandidate (body : String) : Bool :=
+  match ThisAccessor.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ThisAccessor.parse ts with
+    | some p => ThisAccessor.succeeds true p
+    | none => false
+
+private def thisCreatedCandidate (body : String) : Bool :=
+  match ThisCreated.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ThisCreated.parse ts with
+    | some p => ThisCreated.check p
+    | none => false
+
+private def thisCreatedSloppyCandidate (body : String) : Bool :=
+  match ThisCreated.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ThisCreated.parse ts with
+    | some p => ThisCreated.succeeds false p
+    | none => false
+
+private def thisCreatedStrictCandidate (body : String) : Bool :=
+  match ThisCreated.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ThisCreated.parse ts with
+    | some p => ThisCreated.succeeds true p
+    | none => false
+
+private def thisDynamicCandidate (body : String) : Bool :=
+  match ThisDynamic.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ThisDynamic.parse ts with
+    | some p => ThisDynamic.check p
+    | none => false
+
+private def thisDynamicSloppyCandidate (body : String) : Bool :=
+  match ThisDynamic.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ThisDynamic.parse ts with
+    | some p => ThisDynamic.succeeds false p
+    | none => false
+
+private def thisDynamicStrictCandidate (body : String) : Bool :=
+  match ThisDynamic.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ThisDynamic.parse ts with
+    | some p => ThisDynamic.succeeds true p
+    | none => false
+
+private def thisReplaceCandidate (body : String) : Bool :=
+  match ThisReplace.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ThisReplace.parse ts with
+    | some p => ThisReplace.check p
+    | none => false
+
+private def thisReplaceSloppyCandidate (body : String) : Bool :=
+  match ThisReplace.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ThisReplace.parse ts with
+    | some p => ThisReplace.succeeds false p
+    | none => false
+
+private def callActivationCandidate (body : String) : Bool :=
+  match CallActivation.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match CallActivation.parse ts with
+    | some p => CallActivation.check p
+    | none => false
+
+private def callActivationSloppyCandidate (body : String) : Bool :=
+  match CallActivation.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match CallActivation.parse ts with
+    | some p => CallActivation.succeeds false p
+    | none => false
+
+private def callActivationStrictCandidate (body : String) : Bool :=
+  match CallActivation.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match CallActivation.parse ts with
+    | some p => CallActivation.succeeds true p
+    | none => false
+
+private def activationScopeSloppyCandidate (body : String) : Bool :=
+  match ActivationScope.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ActivationScope.parse ts with
+    | some p => ActivationScope.succeeds false p
+    | none => false
+
+private def activationScopeStrictCandidate (body : String) : Bool :=
+  match ActivationScope.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ActivationScope.parse ts with
+    | some p => ActivationScope.succeeds true p
+    | none => false
+
+private def atomicAccessCandidate (body : String) : Bool :=
+  match AtomicAccess.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AtomicAccess.parse ts with
+    | some p => AtomicAccess.checkAs .core p
+    | none => false
+
+private def atomicAccessTypedCandidate (body : String) : Bool :=
+  match AtomicAccess.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AtomicAccess.parse ts with
+    | some p => AtomicAccess.checkAs .typed p
+    | none => false
+
+private def atomicAccessHelpersCandidate (body : String) : Bool :=
+  match AtomicAccess.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AtomicAccess.parse ts with
+    | some p => AtomicAccess.checkAs .atomics p
+    | none => false
+
+private def atomicAccessBothCandidate (body : String) : Bool :=
+  match AtomicAccess.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AtomicAccess.parse ts with
+    | some p => AtomicAccess.checkAs .both p
+    | none => false
+
+private def atomicCellCandidate (body : String) : Bool :=
+  match AtomicCell.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AtomicCell.parse ts with
+    | some p => AtomicCell.checkAs true p
+    | none => false
+
+private def atomicCellTypedCandidate (body : String) : Bool :=
+  match AtomicCell.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AtomicCell.parse ts with
+    | some p => AtomicCell.checkAs false p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["callMember"] => do
@@ -640,6 +900,122 @@ private def choose (kind header body : String) : Option String :=
   | ["annexCapture"] => do
     guard (headerOK header)
     guard (annexCaptureCandidate body)
+    return kind
+  | ["annexGlobal"] => do
+    guard (headerOK header)
+    guard (annexGlobalCandidate body)
+    return kind
+  | ["annexLocal"] => do
+    guard (headerOK header)
+    guard (annexLocalCandidate body)
+    return kind
+  | ["annexCollision"] => do
+    guard (headerOK header)
+    guard (annexCollisionCandidate body)
+    return kind
+  | ["thisForward"] => do
+    guard (headerOK header)
+    guard (thisForwardCandidate body)
+    return kind
+  | ["thisForwardSloppy"] => do
+    guard (headerOK header)
+    guard (thisForwardSloppyCandidate body)
+    return kind
+  | ["thisNestSloppy"] => do
+    guard (headerOK header)
+    guard (thisNestSloppyCandidate body)
+    return kind
+  | ["thisNestStrict"] => do
+    guard (headerOK header)
+    guard (thisNestStrictCandidate body)
+    return kind
+  | ["thisAccessor"] => do
+    guard (headerOK header)
+    guard (thisAccessorCandidate body)
+    return kind
+  | ["thisAccessorStrict"] => do
+    guard (headerOK header)
+    guard (thisAccessorStrictCandidate body)
+    return kind
+  | ["thisAccessorSloppy"] => do
+    guard (headerOK header)
+    guard (thisAccessorSloppyCandidate body)
+    return kind
+  | ["thisCreatedSloppy"] => do
+    guard (headerOK header)
+    guard (thisCreatedSloppyCandidate body)
+    return kind
+  | ["thisCreatedStrict"] => do
+    guard (headerOK header)
+    guard (thisCreatedStrictCandidate body)
+    return kind
+  | ["thisCreated"] => do
+    guard (headerOK header)
+    guard (thisCreatedCandidate body)
+    return kind
+  | ["thisDynamicStrict"] => do
+    guard (headerOK header)
+    guard (thisDynamicStrictCandidate body)
+    return kind
+  | ["thisDynamicSloppy"] => do
+    guard (headerOK header)
+    guard (thisDynamicSloppyCandidate body)
+    return kind
+  | ["thisDynamic"] => do
+    guard (headerOK header)
+    guard (thisDynamicCandidate body)
+    return kind
+  | ["thisReplace"] => do
+    guard (headerOK header)
+    guard (thisReplaceCandidate body)
+    return kind
+  | ["thisReplaceSloppy"] => do
+    guard (headerOK header)
+    guard (thisReplaceSloppyCandidate body)
+    return kind
+  | ["callActivationSloppy"] => do
+    guard (headerOK header)
+    guard (callActivationSloppyCandidate body)
+    return kind
+  | ["callActivation"] => do
+    guard (headerOK header)
+    guard (callActivationCandidate body)
+    return kind
+  | ["callActivationStrict"] => do
+    guard (headerOK header)
+    guard (callActivationStrictCandidate body)
+    return kind
+  | ["activationScopeStrict"] => do
+    guard (headerOK header)
+    guard (activationScopeStrictCandidate body)
+    return kind
+  | ["activationScopeSloppy"] => do
+    guard (headerOK header)
+    guard (activationScopeSloppyCandidate body)
+    return kind
+  | ["atomicAccessBoth"] => do
+    guard (headerOK header)
+    guard (atomicAccessBothCandidate body)
+    return kind
+  | ["atomicAccessHelpers"] => do
+    guard (headerOK header)
+    guard (atomicAccessHelpersCandidate body)
+    return kind
+  | ["atomicAccessTyped"] => do
+    guard (headerOK header)
+    guard (atomicAccessTypedCandidate body)
+    return kind
+  | ["atomicAccess"] => do
+    guard (headerOK header)
+    guard (atomicAccessCandidate body)
+    return kind
+  | ["atomicCellTyped"] => do
+    guard (headerOK header)
+    guard (atomicCellTypedCandidate body)
+    return kind
+  | ["atomicCell"] => do
+    guard (headerOK header)
+    guard (atomicCellCandidate body)
     return kind
   | _ => none
 

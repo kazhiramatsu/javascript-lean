@@ -53,6 +53,18 @@ test("discovery reports every omitted or rerouted profile without assigning cred
   assert.throws(() => compareSuggestions(expected,[["a","other"]]));
 });
 
+test("a difference-only selector is reviewable without changing its target count", () => {
+  const targets = { conflict:[], both:["a"] };
+  const files = new Map(["a","b"].map(path => [path,{path}]));
+  const differences = [{profile:"conflict",files:["b"]},{profile:"both",files:["b"]}];
+  const { expected } = selection(files,targets,["conflict","both"],differences);
+  assert.deepEqual([...expected],[["b","conflict"],["a","both"]]);
+  assert.deepEqual(targets,{conflict:[],both:["a"]});
+  assert.throws(() => selection(files,targets,["conflict"]));
+  assert.throws(() => selection(files,{},["conflict"],differences));
+  assert.throws(() => selection(files,targets,["conflict"],differences.concat(differences)));
+});
+
 test("manual selection only accepts a profile in the checkout", () => {
   assert.equal(screenName("screen/StringForm"), "StringForm");
   for (const arg of ["", "screen/../foo", "screen/X\n", "Screen/X", "screen/A.lean", "screen/a/b"]) {

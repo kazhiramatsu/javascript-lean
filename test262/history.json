@@ -230,6 +230,12 @@
       "proved": 42596,
       "provedVariants": 81856,
       "digest": "064e1bb778eaa95c82436a268651dc6814e7aa844979fd9404f73d39f0179fdc"
+    },
+    {
+      "label": "43107 files and typed module dependencies",
+      "proved": 43107,
+      "provedVariants": 82685,
+      "digest": "de6c24a83eedd228126d7dc46ac52f24ca52344b847133fd6de1a4c53e71fa58"
     }
   ]
 }

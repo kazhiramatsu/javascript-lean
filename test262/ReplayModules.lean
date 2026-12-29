@@ -19,6 +19,14 @@ import Test262ModuleSourceAwait
 import Test262ModuleDeferredProof
 import Test262ModuleDeferredOrder
 import Test262ModuleSync
+import Test262ModulePayload
+import Test262ModuleDelivery
+import Test262ModuleComponent
+import Test262ModuleCoordination
+import Test262ModuleIdentity
+import Test262ModuleMirror
+import Test262ModuleFailure
+import Test262ModuleMissing
 import Test262ModuleSourceExport
 import Test262ModuleSourceRealmProof
 import Test262ModuleJSON
