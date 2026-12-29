@@ -43,6 +43,7 @@ import Test262ArrayBoundaryProgram
 import Test262ArrayIntrinsicStage
 import Test262ArrayShorten
 import Test262ArrayBareStage
+import Test262ArraySpliceWrites
 import Test262ArrayJoinGrowth
 import Test262TypedJoinGrowth
 import Test262TypedJoinOnce
@@ -1047,6 +1048,18 @@ private def choose (kind header body : String) : Option String :=
     guard (headerOK header)
     let p ← ArrayBare.proposal body
     guard (ArrayBare.verify p)
+    return kind
+  | ["arraySpliceWrites"] => do
+    guard (headerOK header)
+    let .ok ts := ArraySpliceWrites.lexAll body | none
+    let xs ← ArraySpliceWrites.parse ts
+    guard (ArraySpliceWrites.verify false xs)
+    return kind
+  | ["arraySpliceWritesLog"] => do
+    guard (headerOK header)
+    let .ok ts := ArraySpliceWrites.lexAll body | none
+    let xs ← ArraySpliceWrites.parse ts
+    guard (ArraySpliceWrites.verify true xs)
     return kind
   | ["arrayJoinGrowth"] => do
     guard (headerOK header)
