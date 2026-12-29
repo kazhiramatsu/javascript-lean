@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { promiseDictionarySurfaceTryMetadata, monitorPromiseDictionarySurfaceTry } from "./promise-dictionary-surface.mjs";
 import { proposalProfile, proposalMetadata, isProposalProfile } from "./iterator-unavailable.mjs";
 import { asiProfile, asiMetadata, asiReport, observeAsi } from "./asi.mjs";
 import { mathSumProfile, mathSumPaths, validateMathSum, mathSumDiagnostic, observeMathSumAbsent } from "./math-sum.mjs";
@@ -62,7 +63,7 @@ import { alignedSite } from "./temporal-aligned.mjs";
 import { slotSite } from "./temporal-slot.mjs";
 import { leapSite } from "./temporal-leap.mjs";
 import { fastSite } from "./temporal-fast.mjs";
-import { epochSite } from "./temporal-epoch.mjs";
+import { epochSite } from "./temporal-epoch-conversion.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -5246,8 +5247,15 @@ const modules = [
   "ObjectTemporalEpochKernel", "Test262TemporalEpochConvert", "Test262TemporalEpochStep",
   "Test262TemporalEpochProgram", "Test262TemporalEpochArguments", "Test262TemporalEpochRead",
   "Test262TemporalEpoch",
+  "Test262PromiseDictionarySyntax", "Test262PromiseDictionarySurfaceRead",
+  "Test262PromiseDictionarySurfaceRealm", "Test262PromiseDictionarySurfaceRun",
+  "Test262PromiseDictionarySurface",
+  "Test262PromiseDictionaryGateRead", "Test262PromiseDictionaryGateBoundary",
+  "Test262PromiseDictionaryGateSupplied", "Test262PromiseDictionaryGate",
 ];
 const checks = [
+  "Test262PromiseDictionaryGateTests",
+  "Test262PromiseDictionarySurfaceTests",
   "Test262TemporalEpochTests",
   "Test262StackProxyTests",
   "Test262StringRawAudit", "Test262StringRawBoundary", "Test262StringRawOrdinary",
@@ -7845,6 +7853,11 @@ const profiles = {
   usingShadow: { phase: "positive", template: "UsingShadow" },
   usingShadowAsync: { phase: "positive", template: "UsingShadowAsync", includes: ["asyncHelpers.js"] },
   usingThen: { phase: "positive", template: "UsingThen", includes: ["asyncHelpers.js"] },
+  promiseDictionarySurface: { phase: "positive", template: "PromiseDictionarySurface" },
+  promiseDictionarySurfaceProperty: { phase: "positive", template: "PromiseDictionarySurfaceProperty", includes: ["propertyHelper.js"] },
+  promiseDictionarySurfaceConstruct: { phase: "positive", template: "PromiseDictionarySurfaceConstruct", includes: ["isConstructor.js"] },
+  promiseDictionarySurfaceTry: { phase: "positive", template: "PromiseDictionarySurfaceTry", includes: ["propertyHelper.js"] },
+  promiseDictionaryGate: { phase: "positive", template: "PromiseDictionaryGate" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -10685,6 +10698,8 @@ export function route(row, profile) {
   if (mathSumProfile(row.path) || profile.startsWith("mathSum")) return validateMathSum(row,profile);
   if (profile === "asiFlow" || profile === "asiCall" || asiProfile(row.path)) return asiMetadata(row,profile);
   if (proposalProfile(row.path) || isProposalProfile(profile)) return proposalMetadata(row,profile);
+  if (profile === "promiseDictionarySurfaceTry" || row.path === "test/built-ins/Promise/try/prop-desc.js")
+    return promiseDictionarySurfaceTryMetadata(row,profile);
   if (usingMetadata(row,profile)) return true;
   if (["generatorResource","asyncGeneratorResource"].includes(profile) || generatorResourceSite(row.path))
     return generatorResourceMetadata(row,profile);
@@ -11945,6 +11960,12 @@ export function observe({ row, source, profile }, harness) {
         const verifyFactory = profile.startsWith("generatorAsyncFactory") ? monitorAsyncFactory(ctx,row,profile) : null;
         const verifyMeta = profile.startsWith("generatorAsyncMeta") ? monitorAsyncMeta(ctx,row,profile) : null;
         const result = script.runInContext(ctx, { timeout: loop?.timeout ?? 1000 });
+        if (profile === "promiseDictionarySurfaceTry") {
+          assert.equal(result,true,row.path);
+          const traced = realm(row,harness);
+          const finish = monitorPromiseDictionarySurfaceTry(traced,row.path);
+          finish(script.runInContext(traced,{timeout:1000}));
+        }
         if (usingProfile(profile)) {
           const traced = realm(row,harness,scriptContext({codeGeneration:{strings:usingStrings,wasm:false}}));
           const finish = monitorUsing(traced,row.path,profile,mode);
@@ -13153,6 +13174,7 @@ export function selectorFor(kind) {
   if (atomicRetryProfile(kind)) return "test262/SuggestCall.lean";
   if (atomicAgentProfile(kind)) return "test262/SuggestCall.lean";
   if (asyncAtomicAgentProfile(kind)) return "test262/SuggestAgentJobs.lean";
+  if (kind.startsWith("promiseDictionary")) return "test262/SuggestDictionary.lean";
   if (usingProfile(kind)) return "test262/SuggestUsing.lean";
   if (kind === "generatorResource" || kind === "asyncGeneratorResource") return "test262/SuggestGeneratorResource.lean";
   if (kind.startsWith("asyncDispose")) return "test262/SuggestAsyncDispose.lean";

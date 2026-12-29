@@ -245,6 +245,8 @@ const groups = {
   ReplayUsingShadow: ["UsingShadow","UsingShadowAsync"],
   ReplayUsingThen: ["UsingThen"],
   ReplayStackProxy: ["StackProxy","StackProxyAround","StackProxyPair"],
+  ReplayPromiseDictionarySurface: ["PromiseDictionarySurface","PromiseDictionarySurfaceProperty","PromiseDictionarySurfaceConstruct","PromiseDictionarySurfaceTry"],
+  ReplayPromiseDictionaryGate: ["PromiseDictionaryGate"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],

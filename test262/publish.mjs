@@ -809,7 +809,7 @@ export function differences(summary, rows) {
   assert.equal(unavailable.reduce((n,r) => n + r.modes.length, 0), summary.unobserved.variants);
   lines.push("", "## No engine result", "",
     "The engine returned no usable result for four syntax checks, an asynchronous module cycle and an iterator close. " +
-      "The pinned engines also lack Iterator.prototype.join, Iterator.zip and Iterator.zipKeyed. " +
+      "The pinned engines also lack Iterator.prototype.join, Iterator.zip, Iterator.zipKeyed, Promise.allKeyed and Promise.allSettledKeyed. " +
       "CI checks the Lean proof only. These entries do not count as engine disagreements.", "",
     "| Upstream source | Expected and proved | Modes |", "| --- | --- | --- |");
   for (const r of unavailable) {

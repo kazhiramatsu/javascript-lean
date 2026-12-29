@@ -53,3 +53,18 @@ test("a runtime gaining any of the methods requires an engine review", () => {
     assert.deepEqual(JSON.parse(status),[false,false,false],binary);
   }
 });
+
+test("a dictionary method proof requires the exact Script, features and helper", () => {
+  const path = "test/built-ins/Promise/allKeyed/length.js";
+  const profile = "promiseDictionarySurfaceProperty";
+  const row = { path,phase:"positive",type:null,flags:[],modes:["sloppy","strict"],
+    includes:["propertyHelper.js"],harness:["assert.js","sta.js","propertyHelper.js"],
+    features:["await-dictionary"],sha256:"c38c5ec526b4aeef3b7b52d9f29c3924574c5a14bb7351b772594eac6b31b2f0" };
+  route(row,profile);
+  for (const change of [{modes:["sloppy"]},{flags:["async"]},{includes:[]},{harness:[]},
+    {sha256:"0".repeat(64)},{features:[]},{path:path.replace("allKeyed","allSettledKeyed")}])
+    assert.throws(() => route({...row,...change},profile));
+  assert.throws(() => route(row,"promiseDictionarySurface"));
+  assert.throws(() => route(row,"promiseDictionarySurfaceTry"));
+  assert.throws(() => route({...row,path:"test/built-ins/Promise/try/prop-desc.js"},profile));
+});
