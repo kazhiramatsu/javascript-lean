@@ -1,5 +1,5 @@
 import ReplayBasis
-import Test262AnnexLocal
+import Test262AnnexLocalContrast
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

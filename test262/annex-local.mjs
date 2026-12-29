@@ -7,10 +7,7 @@ import { pinned, select } from "./function-checked.mjs";
 
 const cases = new Map([
   ["test/annexB/language/function-code/block-decl-func-skip-arguments.js",{"sha256":"907f95c793deafe992ca8240df872357878c37025a3eace99c5d9342e1fd31be","profile":"annexLocal","kind":"arguments","probes":14}],
-  ["test/annexB/language/function-code/block-decl-nested-blocks-with-fun-decl.js",{"sha256":"83c12b9e0966e1ee76e0d51c8c1b9a6861881807a579c769629ce672d2e0c729","profile":"annexLocal","kind":"nested","probes":1}],
   ["test/annexB/language/function-code/block-decl-nostrict.js",{"sha256":"a1b68e14a6e60b8fcc6afe8ec557812a89f052632a6de4c8407cff53c2d50670","profile":"annexLocal","kind":"beforeAfter","probes":2}],
-  ["test/annexB/language/function-code/function-redeclaration-block.js",{"sha256":"8d4a3f259dabceeee101959aac117a19f5bfe9e374e1178b45f45a1142195d9e","profile":"annexLocal","kind":"duplicates","probes":0}],
-  ["test/annexB/language/function-code/function-redeclaration-switch.js",{"sha256":"780859b6d92926f14a7aff5df1baadc06cf5fd535929a0de88bc1a4d2bad4d24","profile":"annexLocal","kind":"duplicateSwitch","probes":0}],
   ["test/annexB/language/function-code/switch-case-decl-nostrict.js",{"sha256":"a656dd75a23a9adf29d96f09ff5672077fb0f68ede01fe8f50e08a4549a15cdf","profile":"annexLocal","kind":"beforeAfter","probes":2}],
   ["test/annexB/language/function-code/switch-dflt-decl-nostrict.js",{"sha256":"a34cb7cf7a97352d96d87eb01d819c5f696054b68d8d2aad39a8761ca04ca885","profile":"annexLocal","kind":"beforeAfter","probes":2}],
   ["test/annexB/language/global-code/script-decl-lex-collision.js",{"sha256":"ed48784b7378374223cd93181925314720bb4418aa90d3337e214fb81db233c8","profile":"annexCollision","kind":"collision","probes":2}],
@@ -97,24 +94,10 @@ function monitor(ctx,row,mode,spec,source) {
         probes.same("number");
         probes.same("number");
         break;
-      case "nested":
-        probes.same(1);
-        callable(ctx,path,"g",fnProto,base);
-        break;
       case "beforeAfter":
         for (const name of ["err1","err2"]) {
           probes.same(undefined);
           expectData(path,ctx,name,undefined,true,true,false);
-        }
-        break;
-      case "duplicates":
-      case "duplicateSwitch":
-        assert.equal("a" in ctx,false,path);
-        assert.equal("x" in ctx,false,path);
-        if (spec.kind === "duplicateSwitch") {
-          const value = new Script("x",{filename:path+"#lexical"})
-            .runInContext(ctx,{timeout:1000});
-          assert.equal(value,undefined,path);
         }
         break;
       case "collision":

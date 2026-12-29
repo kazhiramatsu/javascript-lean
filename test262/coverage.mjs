@@ -16,6 +16,7 @@ import { environmentChange, validateEnvironment } from "./assignment-env.mjs";
 import { keyProfile, validateKeyDifference } from "./key-conversion.mjs";
 import { publicationPath, publicationProfile, validatePublication } from "./eval-publication.mjs";
 import { evalSpreadPath, validateEvalSpread } from "./call-eval-spread.mjs";
+import { annexNestedPath, validateAnnexNested } from "./annex-local-alias.mjs";
 import { withResizeDifference, validateWithResizeDifference } from "./typed-with-resize.mjs";
 import { regionPath, regionProfile, validateRegionArgs } from "./species-region.mjs";
 import { callTailPath, callTailProfile, validateCallTail } from "./call-tail.mjs";
@@ -120,6 +121,8 @@ export function differenceMetadata(row,profile) {
     validatePublication(row,profile);
   } else if (profile === "evalSpread") {
     validateEvalSpread(row,profile);
+  } else if (profile === "annexNested") {
+    validateAnnexNested(row,profile);
   } else if (profile === "typedWithResize") {
     validateWithResizeDifference(row,profile);
   } else if (profile === regionProfile) {
@@ -211,6 +214,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     divergences.variants += row.modes.length;
   }
   for (const path of byPath.keys()) {
+    assert.notEqual(path,annexNestedPath,"unexpected nested declaration credit");
     assert.ok(!withResizeDifference(path),"unexpected resize credit for " + path);
     assert.ok(path !== exportConflict && !deferredDifference(path) && !deferredCallPath(path),
       "unexpected import credit for " + path);

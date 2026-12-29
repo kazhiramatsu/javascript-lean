@@ -27,6 +27,7 @@ function script(path) {
   const parts = directory.exec(path);
   if (!parts) return;
   const [,method,name] = parts;
+  if (name === "ignores-species") return {profile:"typedChangeKind",method};
   const rows = scripts.get(method+"/"+name);
   if (rows) return {profile:"typedChange",method,descending:name==="comparefn-controls-sort",rows};
 }
@@ -37,9 +38,11 @@ export function typedChangeProfile(path) {
 
 export function typedChangeMetadata(row,profile) {
   assert.ok(profile && profile === typedChangeProfile(row.path),row.path);
-  const includes = ["testTypedArray.js","compareArray.js"];
+  const kind = profile === "typedChangeKind";
+  const includes = kind ? ["testTypedArray.js"] : ["testTypedArray.js","compareArray.js"];
+  const features = [...(kind?["Symbol.species"]:[]),"TypedArray","change-array-by-copy"];
   assert.deepEqual([row.phase,row.type,row.flags,row.modes,row.features,row.includes,row.harness],
-    ["positive",null,[],["sloppy","strict"],["TypedArray","change-array-by-copy"],
+    ["positive",null,[],["sloppy","strict"],features,
       includes,["assert.js","sta.js",...includes]],row.path);
 }
 
@@ -48,6 +51,7 @@ export function typedChangePlan(row,source,harness,profile) {
   assert.equal(sha256(source),row.sha256,row.path);
   for (const name of row.harness) assert.equal(sha256(harness.get(name)),helpers.get(name),name);
   const spec = script(row.path);
+  if (profile === "typedChangeKind") return ctx => observeKind(ctx,row.path,spec.method);
   return ctx => observe(ctx,row.path,spec);
 }
 
@@ -153,5 +157,113 @@ function observe(ctx,path,{method,descending,rows}) {
   return completion => {
     assert.equal(completion,undefined,path);
     assert.deepEqual([calls,cursor],[1,roster.length],path);
+  };
+}
+
+// Check both visible constructor shadows and the poison getter. Calling
+// the getter still throws the original error in the observed realm.
+function observeKind(ctx,path,method) {
+  const roster = factoryRoster(ctx,false);
+  const {image,input,output} = matrix(ctx,path);
+  const before = method === "with" ? [1,2,3] : [];
+  const after = method === "with" ? [2,2,3] : [];
+  const proto = ctx.TypedArray.prototype;
+  let calls = 0, cursor = 0, poisonReads = 0, active;
+  ctx.Object.defineProperty = new Proxy(ctx.Object.defineProperty,{
+    apply(fn,self,args) {
+      if (active && args[1] === "constructor") {
+        const [obj,,descriptor] = args;
+        assert.equal(active.called,2,path);
+        assert.equal(active.poison,undefined,path);
+        assert.deepEqual(Reflect.ownKeys(descriptor),["get"],path);
+        active.poison = obj;
+        active.getter = descriptor.get = new Proxy(descriptor.get,{
+          apply(getter,receiver,values) {
+            poisonReads++;
+            return Reflect.apply(getter,receiver,values);
+          }
+        });
+      }
+      return Reflect.apply(fn,self,args);
+    }
+  });
+  ctx.Object.getPrototypeOf = new Proxy(ctx.Object.getPrototypeOf,{
+    apply(fn,self,args) {
+      const result = Reflect.apply(fn,self,args);
+      if (active?.answer) {
+        assert.equal(args.length,1,path);
+        assert.equal(args[0],active.answer,path);
+        assert.equal(result,active.ctor.prototype,path);
+        active.answer = undefined;
+        active.probes++;
+      }
+      return result;
+    }
+  });
+  proto[method] = new Proxy(proto[method],{
+    apply(fn,self,args) {
+      const {ctor:C} = active;
+      const other = C === ctx.Uint8Array ? ctx.Int32Array : ctx.Uint8Array;
+      const i = active.called++;
+      assert.equal(active.made,i+1,path);
+      assert.equal(active.answer,undefined,path);
+      assert.deepEqual(Array.from(args),method === "with" ? [0,2] : [],path);
+      input(self,C,before);
+      const d = Object.getOwnPropertyDescriptor(self,"constructor");
+      if (i < 2) {
+        assert.equal(d.writable && d.enumerable && d.configurable,true,path);
+        if (i === 0) assert.equal(d.value,other,path);
+        else {
+          assert.deepEqual(Reflect.ownKeys(d.value),[ctx.Symbol.species],path);
+          assert.equal(d.value[ctx.Symbol.species],other,path);
+        }
+      } else {
+        assert.equal(i,2,path);
+        assert.equal(active.poison,self,path);
+        assert.equal(d.get,active.getter,path);
+        assert.deepEqual([d.set,d.enumerable,d.configurable],[undefined,false,false],path);
+      }
+      const result = Reflect.apply(fn,self,args);
+      image(self,C,before);
+      output(result,C,after);
+      if (i < 2) active.answer = result;
+      assert.equal(poisonReads,0,path);
+      return result;
+    }
+  });
+  ctx.testWithTypedArrayConstructors = new Proxy(ctx.testWithTypedArrayConstructors,{
+    apply(fn,self,args) {
+      assert.equal(++calls,1,path);
+      assert.equal(args.length,1,path);
+      args[0] = new Proxy(args[0],{
+        apply(body,that,pair) {
+          const row = roster[cursor++];
+          assert.equal(pair.length,2,path);
+          assert.equal(pair[0],row.ctor,path);
+          assert.equal(pair[1].name,row.name,path);
+          active = {made:0,called:0,probes:0,ctor:row.ctor};
+          const factory = new Proxy(pair[1],{
+            apply(make,receiver,input) {
+              assert.equal(input.length,1,path);
+              if (before.length) {
+                assert.ok(Array.isArray(input[0]),path);
+                assert.deepEqual(Array.from(input[0]),before,path);
+              } else assert.equal(input[0],0,path);
+              assert.equal(active.made++,active.called,path);
+              return Reflect.apply(make,receiver,input);
+            }
+          });
+          const result = Reflect.apply(body,that,[pair[0],factory]);
+          assert.deepEqual([active.made,active.called,active.probes],[3,3,2],path);
+          active = undefined;
+          return result;
+        }
+      });
+      return Reflect.apply(fn,self,args);
+    }
+  });
+  return completion => {
+    assert.equal(completion,undefined,path);
+    assert.deepEqual([calls,cursor,poisonReads],[1,roster.length,0],path);
   };
 }

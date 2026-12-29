@@ -973,6 +973,15 @@
         "test/built-ins/TypedArray/prototype/with/negative-index-resize-to-in-bounds.js",
         "test/built-ins/TypedArray/prototype/with/negative-index-resize-to-out-of-bounds.js"
       ]
+    },
+    {
+      "profile": "annexNested",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "files": [
+        "test/annexB/language/function-code/block-decl-nested-blocks-with-fun-decl.js"
+      ]
     }
   ],
   "noDiagnostic": [

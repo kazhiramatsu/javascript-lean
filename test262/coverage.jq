@@ -33,7 +33,7 @@ def summaryAndTools:
   and ((.modules | length) as $moduleCount | all(.moduleBuilds[]; . > 0 and . <= $moduleCount))
   and .workers >= 1 and (.workerMs | length) == .workers
   and .jobs >= 1 and .jobs <= 4 and .jobs == ((env.TEST262_EXPECT_JOBS // (.jobs | tostring)) | tonumber)
-  and .summary.divergences.files == 490 and .summary.divergences.variants == 753
+  and .summary.divergences.files == 491 and .summary.divergences.variants == 754
   and ([.differences.proofs[] | select(.profile == "syncEvalParams")] | length) == 56
   and .profiles.syncEvalParams.files >= 40 and .profiles.syncEvalParams.files == .profiles.syncEvalParams.variants
   and .profiles.symbolRealm.files >= 13 and .profiles.symbolRealm.variants == 2 * .profiles.symbolRealm.files
@@ -1336,7 +1336,7 @@ def typedArraysAndOperators:
   and .profiles.typedWithShrink.files >= 2 and .profiles.typedWithShrink.variants == 2 * .profiles.typedWithShrink.files
   and .profiles.typedWithDraftShrink.files >= 2 and .profiles.typedWithDraftShrink.variants == 2 * .profiles.typedWithDraftShrink.files
   and .profiles.iteratorClosure.files >= 11 and .profiles.iteratorClosure.variants == 2 * .profiles.iteratorClosure.files
-  and .profiles.annexLocal.files >= 7 and .profiles.annexLocal.variants == .profiles.annexLocal.files
+  and .profiles.annexLocal.files >= 4 and .profiles.annexLocal.variants == .profiles.annexLocal.files
   and .profiles.annexCollision.files >= 1 and .profiles.annexCollision.variants == .profiles.annexCollision.files
   and .profiles.iteratorProxyValue.files >= 6 and .profiles.iteratorProxyValue.variants == 2 * .profiles.iteratorProxyValue.files
   and .profiles.thisForward.files >= 30 and .profiles.thisForward.variants == 2 * .profiles.thisForward.files
@@ -1346,6 +1346,7 @@ def typedArraysAndOperators:
   and .profiles.thisNestStrict.files >= 24 and .profiles.thisNestStrict.variants == .profiles.thisNestStrict.files
   and .profiles.iteratorAdapt.files >= 5 and .profiles.iteratorAdapt.variants == 2 * .profiles.iteratorAdapt.files
   and .profiles.typedChange.files >= 3 and .profiles.typedChange.variants == 2 * .profiles.typedChange.files
+  and .profiles.typedChangeKind.files >= 3 and .profiles.typedChangeKind.variants == 2 * .profiles.typedChangeKind.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1695,6 +1696,8 @@ def modesAndDiagnostics:
   and ([.diagnostics.proofs[] | select(.profile == "arrowTemplate")] | length) == 1
   and ([.diagnostics.proofs[] | select(.profile == "asyncRendering")] | length) == 12
   and .summary.pending["Switch completion"] == 2
+  and .summary.pending["Global binding"] == 2
+  and ([.diagnostics.proofs[] | select(.profile == "annexDuplicate")] | length) == 2
   and .summary.pending["Declaration completion"] == 32
   and ([.diagnostics.proofs[] | select(.profile == "annexGlobalCompletion")] | length) == 8
   and ([.diagnostics.proofs[] | select(.profile == "annexScriptCompletion")] | length) == 24
@@ -1733,7 +1736,7 @@ def modesAndDiagnostics:
   and all(.diagnostics.proofs[];
     (if .profile == "moduleOrderEdition" then .modes == ["module"] and (.dependencies | length) == 5
       and all(.dependencies[]; (.sha256 | test("^[a-f0-9]{64}$")))
-     elif .profile == "annexScriptCompletion" or .profile == "annexGlobalCompletion" then .modes == ["sloppy"] and .dependencies == null
+     elif .profile == "annexDuplicate" or .profile == "annexScriptCompletion" or .profile == "annexGlobalCompletion" then .modes == ["sloppy"] and .dependencies == null
      elif .profile == "classPrivateClosedStrict" then .modes == ["strict"] and .dependencies == null
      elif .profile == "asyncDynamicClock" then
        (.path | endswith("/await-import-evaluation.js")) and .modes == ["sloppy","strict"]
@@ -1793,6 +1796,7 @@ def comparisonsAndAudits:
   and ([.differences.proofs[] | select(.profile == "evalSpread")] as $spread
     | ($spread | length) == 1 and $spread[0].path == "test/language/expressions/call/eval-spread.js"
       and $spread[0].modes == ["sloppy","strict"])
+  and ([.differences.proofs[] | select(.profile == "annexNested" and .modes == ["sloppy"])] | length) == 1
   and .withResizeChecks == 4
   and ([.differences.proofs[] | select(.profile == "typedWithResize")] | length) == 3
   and ([.differences.proofs[] | select(.profile == "typedSpeciesRegionArgs")] as $region
