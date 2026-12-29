@@ -1618,5 +1618,25 @@
     "path": "test/built-ins/Iterator/prototype/includes/iterator-has-no-return.js",
     "profile": "iteratorProposalRetained",
     "sha256": "46f5e7a84422f1686ef73c379a65f9fc6251ef7c66dfe50bf7447fae923d95c5"
+  },
+  {
+    "path": "test/built-ins/Atomics/notify/notify-in-order-one-time.js",
+    "profile": "atomicFifo",
+    "sha256": "9cdc624fc8932d14b137b5daf34bf27efedce16fb53a0f4ef94fcdd0f26af989"
+  },
+  {
+    "path": "test/built-ins/Atomics/notify/notify-in-order.js",
+    "profile": "atomicFifo",
+    "sha256": "9cdc624fc8932d14b137b5daf34bf27efedce16fb53a0f4ef94fcdd0f26af989"
+  },
+  {
+    "path": "test/built-ins/Atomics/wait/bigint/waiterlist-order-of-operations-is-fifo.js",
+    "profile": "atomicFifo",
+    "sha256": "bfa8cc8764efee31ea7bda7f25755853e5fbf3b109ddc72650e65c53058b3f88"
+  },
+  {
+    "path": "test/built-ins/Atomics/wait/waiterlist-order-of-operations-is-fifo.js",
+    "profile": "atomicFifo",
+    "sha256": "6503e1b20e4c55d661c165020ee7b83a3cd35326fed0211358df41b67b2adda1"
   }
 ]
