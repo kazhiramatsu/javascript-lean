@@ -7,10 +7,25 @@ import { createContext, Script } from "node:vm";
 import { completionMonitor } from "./jobs.mjs";
 import { literalProbes } from "./literal-probes.mjs";
 import { withAgent } from "./atomic-agent-channel.mjs";
-import { authenticate, helpers, identifyChild, planFor } from "./async-atomic-agent-meta.mjs";
+import * as paired from "./async-atomic-agent-meta.mjs";
+import * as fast from "./async-atomic-fast-meta.mjs";
 
-export { asyncAtomicAgentFor, validateAsyncAtomicAgent } from "./async-atomic-agent-meta.mjs";
-export function asyncAtomicAgentProfile(profile) { return profile==="asyncAtomicAgent"; }
+const {helpers}=paired;
+const family=path=>fast.asyncAtomicFastFor(path) ? fast : paired;
+const authenticate=(test,harness)=>family(test.row.path).authenticate(test,harness);
+
+export const asyncAtomicAgentFor = path =>
+  paired.asyncAtomicAgentFor(path) ?? fast.asyncAtomicFastFor(path);
+
+export function validateAsyncAtomicAgent(row,profile) {
+  return fast.asyncAtomicFastFor(row.path)
+    ? fast.validateAsyncAtomicFast(row,profile)
+    : paired.validateAsyncAtomicAgent(row,profile);
+}
+
+export function asyncAtomicAgentProfile(profile) {
+  return profile==="asyncAtomicAgent" || profile==="asyncAtomicFast";
+}
 
 const entry=fileURLToPath(import.meta.url);
 const workerURL=new URL("./atomic-agent-worker.mjs",import.meta.url);
@@ -78,7 +93,8 @@ const probe=new Script(`big => {
         log.privateJobs++;
         return Reflect.apply(fn,self,args);
       }
-      const reg={self,original:[...args],ready:log.ready,reads:log.requests.length};
+      const reg={self,original:[...args],ready:log.ready,
+        reads:log.requests.length,notified:log.notices.length};
       log.registrations.push(reg);
       for (let branch=0; branch<args.length; branch++) {
         args[branch]=new Proxy(args[branch],{
@@ -113,7 +129,11 @@ function verifyReactions(log,plan,path,record,result) {
   assert.notEqual(adopt.original[0],adopt.original[1],path);
   assert.deepEqual([...log.registrations].map(r=>r.ready),[0,0,2],path);
   const ready=record.polled[0]!==null;
-  assert.deepEqual([...log.registrations].map(r=>r.reads),[0,0,ready ? 2 : 1],path);
+  const count=plan.reports.length;
+  assert.deepEqual([...log.registrations].map(r=>r.reads),[0,0,ready ? Math.min(count,2) : 1],path);
+  // Only a single immediately readable report lets the callback
+  // settle and run its final notification before native adoption.
+  assert.equal(adopt.notified,ready && count===1 ? 1 : 0,path);
   assert.equal(log.privateJobs>0,record.polled.includes(null),path);
   assert.equal(log.reactions.length,3,path);
   const [entered,forwarded,done]=log.reactions;
@@ -127,13 +147,13 @@ function verifyReactions(log,plan,path,record,result) {
     assert.equal(r.input.length,1,path);
     assert.equal(r.input[0],r===entered ? plan.one : undefined,path);
     assert.equal(r.ready,2,path);
-    assert.equal(r.reads,r===entered ? 0 : 2,path);
+    assert.equal(r.reads,r===entered ? 0 : count,path);
     assert.equal(r.notifications,r===entered ? 0 : 1,path);
     if (r!==entered) assert.equal(r.result,undefined,path);
   }
   const ps=[entry.self,entry.result,last.result,entered.result,adopt.result,
     ...[...log.requests].map(x=>x.result)];
-  assert.equal(new Set(ps).size,7,path);
+  assert.equal(new Set(ps).size,5+count,path);
   for (const p of ps) assert.equal(Object.getPrototypeOf(p),log.promise,path);
 }
 
@@ -155,7 +175,7 @@ function inspectParent(ctx,path,spec,plan) {
     assert.equal(log.helper.self,log.agent,path);
     assert.equal(log.helper.args[0],view,path);
     assert.deepEqual([...log.helper.args].slice(1),[1,one],path);
-    assert.equal(log.requests.length,2,path);
+    assert.equal(log.requests.length,reports.length,path);
     for (const call of log.requests) {
       assert.equal(call.self,log.agent,path);
       assert.equal(call.args.length,0,path);
@@ -165,7 +185,7 @@ function inspectParent(ctx,path,spec,plan) {
     const note=log.notices[0];
     assert.equal(note.self,log.ops,path);
     assert.equal(note.ready,2,path);
-    assert.equal(note.reads,2,path);
+    assert.equal(note.reads,reports.length,path);
     assert.equal(note.args[0],view,path);
     assert.deepEqual([...note.args].slice(1),stored ? [0,1] : [0],path);
     assert.equal(note.result,0,path);
@@ -187,6 +207,7 @@ function inspectParent(ctx,path,spec,plan) {
 
 async function observe(test,harness,mode,inspect) {
   const {path}=test.row;
+  const {identifyChild,planFor}=family(path);
   const spec=authenticate(test,harness),plan=planFor(spec.kind);
   await withAgent(path,inspect,workerURL,identifyChild,async host=>{
     const ctx=createContext({},{

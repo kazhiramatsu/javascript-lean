@@ -8,15 +8,31 @@ export const isMerge = path => pattern.test(path);
 const epoch = (y,m,d) => new Date(0).setUTCFullYear(y,m-1,d)/86400000;
 const western = ["gregory","japanese","buddhist","roc"];
 
-// The two observational tables belong to the calendar provider. Check
-// every boundary independently, even where the Script only reads M05.
-function table(name) {
-  const file = new URL("../lean/ObjectTemporalCivilYear.lean", import.meta.url);
-  const line = readFileSync(file,"utf8").split("def "+name+" : Year :=\n")[1]?.split("\n")[0];
-  const match = /^  ⟨\(Date\.mk (\d+) (\d+) (\d+)\)\.epochDays,(\[[\d,]+\]),none⟩$/.exec(line);
-  assert.ok(match,"missing civil calendar provider "+name);
-  const [,y,m,d,widths] = match;
-  return { start:epoch(+y,+m,+d), widths:JSON.parse(widths) };
+// Decode the same ICU4X data rows as the kernel. Reject a dropped or
+// repeated year at the first discontinuity.
+let providers;
+function tables() {
+  if (providers) return providers;
+  const file = readFileSync(new URL("../lean/ObjectTemporalCalendarData.lean",import.meta.url),"utf8");
+  const result = new Map();
+  for (const [name,key,count] of [["chinese","chinese",201],["dangi","dangi",201],["umm","islamic-umalqura",301]]) {
+    const rows = file.split("def "+name+" : List Row := [")[1].split("]")[0];
+    const all = [];
+    let next;
+    for (const [,d,b,a] of rows.matchAll(/\((-?\d+),(\d+),(\d+)\)/g)) {
+      const start = Number(d), after = Number(a), mask = Number(b);
+      if (next !== undefined) assert.equal(start,next,name);
+      const count = after ? 13 : 12;
+      assert.ok(after <= 12 && mask < 2**count,name);
+      const widths = Array.from({length:count},(_,i)=>29+((mask>>i)&1));
+      next = start+widths.reduce((a,b)=>a+b);
+      all.push({start,widths,after});
+    }
+    assert.equal(all.length,count,name);
+    result.set(key,all);
+  }
+  providers = result;
+  return result;
 }
 
 function tishrei(y) {
@@ -32,19 +48,16 @@ function tishrei(y) {
 
 export function civilYear(calendar,y) {
   assert.ok(Number.isInteger(y) && y >= -5000 && y <= 10000);
-  if (calendar === "dangi" || calendar === "chinese") {
-    assert.equal(y,1981,calendar);
-    return table("lunar1981");
-  }
-  if (calendar === "islamic-umalqura") {
-    if (y < 1300) return civilYear("islamic-civil",y);
-    assert.equal(y,1447,calendar);
-    return table("umm1447");
+  if (calendar === "islamic-umalqura" && y < 1300) return civilYear("islamic-civil",y);
+  if (["dangi","chinese","islamic-umalqura"].includes(calendar)) {
+    const plan = tables().get(calendar)[y-(calendar === "islamic-umalqura" ? 1300 : 1900)];
+    assert.ok(plan,"unavailable calendar year "+calendar+"/"+y);
+    return plan;
   }
   if (calendar === "hebrew") {
     assert.ok(y > 0);
     const start = tishrei(y), days = tishrei(y+1)-start, leap = days > 360;
-    return { start, leap, widths:[30,days%10 === 5 ? 30 : 29,days%10 === 3 ? 29 : 30,
+    return { start, after:leap ? 5 : 0, widths:[30,days%10 === 5 ? 30 : 29,days%10 === 3 ? 29 : 30,
       29,30,...(leap ? [30] : []),29,30,29,30,29,30,29] };
   }
   if (calendar === "persian") assert.ok(y >= 1300 && y < 1500);
@@ -61,8 +74,9 @@ export function civilYear(calendar,y) {
 }
 
 function monthCode(plan,month) {
-  if (plan.leap && month === 6) return "M05L";
-  return "M"+String(plan.leap && month > 6 ? month-1 : month).padStart(2,"0");
+  const repeated = plan.after && month === plan.after+1;
+  const code = plan.after && month > plan.after ? month-1 : month;
+  return "M"+String(code).padStart(2,"0")+(repeated ? "L" : "");
 }
 
 function isoDay(date) {
@@ -90,7 +104,13 @@ function validateYear(calendar,year) {
   return plan;
 }
 
-export function checkCivilTables() {
+export function checkCivilTables(full = false) {
+  if (full) {
+    for (const [calendar,rows] of tables()) {
+      const start = calendar === "islamic-umalqura" ? 1300 : 1900;
+      for (let i=0;i<rows.length;i++) validateYear(calendar,start+i);
+    }
+  }
   for (const cal of ["chinese","dangi"]) validateYear(cal,1981);
   validateYear("islamic-umalqura",1447);
 }

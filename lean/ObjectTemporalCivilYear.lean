@@ -1,4 +1,5 @@
 import ObjectTemporalMonth
+import ObjectTemporalCalendarData
 
 /-!
 A bounded Intl calendar provider for civil date fields. Signed extended
@@ -76,13 +77,32 @@ def hebrewYear (y : Int) : Year :=
   ⟨first,[30,heshvan,kislev,29,30] ++ (if leap then [30] else []) ++
     [29,30,29,30,29,30,29],if leap then some 5 else none⟩
 
--- These two providers agree for this particular lunar year. A table
--- includes every month, even when a client reads only a single date.
-def lunar1981 : Year :=
-  ⟨(Date.mk 1981 2 5).epochDays,[29,30,29,29,30,29,29,30,30,29,30,30],none⟩
+/-- Each bit chooses between a 29-day and a 30-day month. -/
+def unpack : Nat → Nat → List Nat
+  | 0,_ => []
+  | n+1,bits => (29+bits%2) :: unpack n (bits/2)
 
-def umm1447 : Year :=
-  ⟨(Date.mk 2025 6 26).epochDays,[30,29,30,30,30,29,30,29,30,29,30,29],none⟩
+theorem count (n bits : Nat) : (unpack n bits).length = n := by
+  induction n generalizing bits with
+  | zero => rfl
+  | succ n ih => rw [unpack,List.length_cons,ih]
+
+def expand (r : CalendarData.Row) : Year :=
+  let (start,bits,after) := r
+  let leap := if after = 0 then none else some after
+  ⟨start,unpack (if leap.isSome then 13 else 12) bits,leap⟩
+
+theorem month_count (r : CalendarData.Row) :
+    (expand r).widths.length = if (expand r).leapAfter.isSome then 13 else 12 :=
+  count _ _
+
+def rowAt : List CalendarData.Row → Nat → Option Year
+  | [],_ => none
+  | row::_,0 => some (expand row)
+  | _::tail,i+1 => rowAt tail i
+
+def table (rows : List CalendarData.Row) (first y : Int) : Option Year :=
+  if y < first then none else rowAt rows (y-first).toNat
 
 def System.plan (s : System) (y : Int) : Option Year := do
   guard (-5000 ≤ y ∧ y ≤ 10000)
@@ -95,12 +115,10 @@ def System.plan (s : System) (y : Int) : Option Year := do
     let z := hebrewYear y
     guard (tishrei (y+1) - z.start = (z.widths.sum : Int))
     return z
-  | .chinese | .dangi =>
-    guard (y = 1981)
-    return lunar1981
+  | .chinese => table CalendarData.chinese 1900 y
+  | .dangi => table CalendarData.dangi 1900 y
   | .umalqura =>
     if y < 1300 then return arithmetic .civil y
-    guard (y = 1447)
-    return umm1447
+    table CalendarData.umm 1300 y
 
 end JsProof.Objects.Temporal.Civil

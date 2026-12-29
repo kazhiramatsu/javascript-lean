@@ -483,6 +483,7 @@ const groups = {
   ],
   ReplayAtomicAgent: ["AtomicAgent"],
   ReplayAsyncAtomicAgent: ["AsyncAtomicAgent"],
+  ReplayAsyncAtomicFast: ["AsyncAtomicFast"],
   ReplayAtomicStoreViews: [
     "AtomicStoreViews",
   ],
@@ -1354,6 +1355,7 @@ const groups = {
   ReplayIteratorHTMLDDA: ["IteratorHTMLDDA"],
   ReplayIteratorHTMLDDAFilter: ["IteratorHTMLDDAFilter"],
   ReplayHTMLDDAOperators: ["HTMLDDAOperators"],
+  ReplayHTMLDDAProtocol: ["HTMLDDAProtocol"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

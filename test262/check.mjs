@@ -2367,7 +2367,7 @@ const modules = [
   "Test262TemporalMonthSetup", "Test262TemporalMonthExpected", "Test262TemporalMonthLoop",
   "Test262TemporalMonthGlobals", "Test262TemporalMonthHead", "Test262TemporalMonthOuter",
   "Test262TemporalMonth",
-  "ObjectTemporalCivilYear", "ObjectTemporalCivilDate", "ObjectTemporalCivilEra",
+  "ObjectTemporalCalendarData", "ObjectTemporalCivilYear", "ObjectTemporalCivilDate", "ObjectTemporalCivilEra",
   "ObjectTemporalCivilFields", "ObjectTemporalCivilResolve", "ObjectTemporalCivilRead",
   "Test262TemporalMergeSyntax", "Test262TemporalMergeRead", "Test262TemporalMergeObserve",
   "Test262TemporalMergeBag", "Test262TemporalMergeRealm", "Test262TemporalMergeStep",
@@ -3930,8 +3930,16 @@ const modules = [
   "ObjectHTMLDDAOperators", "Test262HTMLDDAOperatorsState", "Test262HTMLDDAOperatorsExpr",
   "Test262HTMLDDAOperatorsControl", "Test262HTMLDDAOperatorsRun", "Test262HTMLDDAOperatorsLex",
   "Test262HTMLDDAOperatorsRead", "Test262HTMLDDAOperators",
+  "Test262HTMLDDAGetMethod", "Test262HTMLDDAProtocolRun", "Test262HTMLDDAProtocolRead",
+  "Test262HTMLDDAProtocol",
+  "Test262AsyncAtomicFastDelay", "Test262AsyncAtomicFastBatch", "Test262AsyncAtomicFastWorker",
+  "Test262AsyncAtomicFastParent", "Test262AsyncAtomicFastDrain", "Test262AsyncAtomicFastRun",
+  "Test262AsyncAtomicFastRead", "Test262AsyncAtomicFastObservation", "Test262AsyncAtomicFast",
 ];
 const checks = [
+  "Test262AsyncAtomicFastTests",
+  "Test262HTMLDDAProtocolAudit", "Test262HTMLDDAProtocolOrdinary", "Test262HTMLDDAProtocolWrong",
+  "Test262HTMLDDAProtocolBoundary",
   "Test262HTMLDDAOperatorsAudit", "Test262HTMLDDAOperatorsOrdinary", "Test262HTMLDDAOperatorsWrong",
   "Test262HTMLDDAOperatorsBoundary",
   "Test262TypedRABExhaustedTests",
@@ -7411,6 +7419,8 @@ const profiles = {
   asyncAtomicAgent: { phase: "positive", template: "AsyncAtomicAgent", includes: ["atomicsHelper.js"] },
   typedRABExhausted: { phase: "positive", template: "TypedRABExhausted", includes: [] },
   htmlDDAOperators: { phase: "positive", template: "HTMLDDAOperators" },
+  htmlDDAProtocol: { phase: "positive", template: "HTMLDDAProtocol" },
+  asyncAtomicFast: { phase: "positive", template: "AsyncAtomicFast", includes: ["atomicsHelper.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -9475,6 +9485,7 @@ export function selectorFor(kind) {
   if (kind === "iteratorMethodChain") return "test262/SuggestIteratorMethodChain.lean";
   if (kind === "iteratorMethodPair") return "test262/SuggestIteratorMethodPair.lean";
   if (kind === "htmlDDAOperators") return "test262/SuggestHTMLDDAOperators.lean";
+  if (kind === "htmlDDAProtocol") return "test262/SuggestHTMLDDAProtocol.lean";
   if (kind === "iteratorHTMLDDA") return "test262/SuggestIteratorHTMLDDA.lean";
   if (kind === "iteratorHTMLDDAFilter") return "test262/SuggestIteratorHTMLDDAFilter.lean";
   if (kind === "boundInvocation") return "test262/SuggestBoundInvocation.lean";
@@ -9695,6 +9706,7 @@ export function selectorFor(kind) {
   if (["atomicCapturedDetach","atomicCaptured"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicImmediate"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicNotify","atomicNotifyNaN"].includes(kind)) return "test262/SuggestCall.lean";
+  if (kind === "asyncAtomicFast") return "test262/SuggestCall.lean";
   if (atomicAgentProfile(kind)) return "test262/SuggestCall.lean";
   if (asyncAtomicAgentProfile(kind)) return "test262/SuggestCall.lean";
   if (["atomicViews"].includes(kind)) return "test262/SuggestCall.lean";

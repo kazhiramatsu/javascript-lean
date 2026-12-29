@@ -178,5 +178,59 @@
       0,
       0
     ]
+  },
+  "test/annexB/built-ins/String/prototype/match/custom-matcher-emulates-undefined.js": {
+    "profile": "htmlDDAProtocol",
+    "sha256": "242cdc94bbcff567bf71a8bebb30caf7b976c9463e50bcebb1b84358a409191d",
+    "calls": [
+      0,
+      0,
+      1
+    ]
+  },
+  "test/annexB/built-ins/String/prototype/matchAll/custom-matcher-emulates-undefined.js": {
+    "profile": "htmlDDAProtocol",
+    "sha256": "3b31153544b47117a357165ffc16ac182cacc6c53e0629cba76fff08c6676efc",
+    "calls": [
+      0,
+      0,
+      1
+    ]
+  },
+  "test/annexB/built-ins/String/prototype/replace/custom-replacer-emulates-undefined.js": {
+    "profile": "htmlDDAProtocol",
+    "sha256": "4bfac1780ec800d70d584ab5abbc0dc8ced42a0efff2031f63ebe2f83df4a417",
+    "calls": [
+      0,
+      0,
+      1
+    ]
+  },
+  "test/annexB/built-ins/String/prototype/replaceAll/custom-replacer-emulates-undefined.js": {
+    "profile": "htmlDDAProtocol",
+    "sha256": "8d018b819185f658371bf00a3c19c898f9d8a2f9b4adecfd3f1c8010b7e76544",
+    "calls": [
+      0,
+      0,
+      1
+    ]
+  },
+  "test/annexB/built-ins/String/prototype/search/custom-searcher-emulates-undefined.js": {
+    "profile": "htmlDDAProtocol",
+    "sha256": "d81591161fd702519eabab89f469ba556b3f498d2449857ad806eb736e859f52",
+    "calls": [
+      0,
+      0,
+      1
+    ]
+  },
+  "test/annexB/built-ins/String/prototype/split/custom-splitter-emulates-undefined.js": {
+    "profile": "htmlDDAProtocol",
+    "sha256": "4ac9d2ec8808af9b7cf3be9c52316c9820e0c209592dff8872f2ce072b3b0492",
+    "calls": [
+      0,
+      0,
+      1
+    ]
   }
 }

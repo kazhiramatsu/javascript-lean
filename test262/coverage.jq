@@ -1462,6 +1462,8 @@ def typedArraysAndOperators:
   and .profiles.asyncAtomicAgent.files >= 10 and .profiles.asyncAtomicAgent.variants == 2 * .profiles.asyncAtomicAgent.files
   and .profiles.typedRABExhausted.files >= 2 and .profiles.typedRABExhausted.variants == 2 * .profiles.typedRABExhausted.files
   and .profiles.htmlDDAOperators.files >= 16 and .profiles.htmlDDAOperators.variants == 2 * .profiles.htmlDDAOperators.files
+  and .profiles.htmlDDAProtocol.files >= 6 and .profiles.htmlDDAProtocol.variants == 2 * .profiles.htmlDDAProtocol.files
+  and .profiles.asyncAtomicFast.files >= 8 and .profiles.asyncAtomicFast.variants == 2 * .profiles.asyncAtomicFast.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
