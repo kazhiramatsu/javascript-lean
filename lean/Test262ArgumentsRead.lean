@@ -150,6 +150,7 @@ end Read
 def parseProgram (ts : Lex.Tokens) : Option Program := do
   guard (contiguous ts)
   match Read.tokens ts with
+  | .semi :: .lp :: .word "function" :: .lp :: xs
   | .lp :: .word "function" :: .lp :: xs => Read.call none xs
   | .word "function" :: .word fn :: .lp :: xs => Read.call (some fn) xs <|> Read.asserted fn xs
   | _ => none

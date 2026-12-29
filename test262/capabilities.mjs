@@ -29,6 +29,15 @@ const source = `
   const temporalIsolation = temporal && { hostFirst:fresh(true), scriptFirst:fresh(false) };
   const iterator = new Script(\`
     typeof Iterator !== "function" ? null : {
+      asyncDispose:(() => {
+        const generator = (async function*() {}).prototype;
+        const proto = Object.getPrototypeOf(Object.getPrototypeOf(generator));
+        if (typeof Symbol.asyncDispose !== "symbol") return null;
+        const d = Object.getOwnPropertyDescriptor(proto,Symbol.asyncDispose);
+        if (!d || typeof d.value !== "function") return null;
+        return { name:d.value.name, length:d.value.length, writable:d.writable,
+          configurable:d.configurable, enumerable:d.enumerable };
+      })(),
       concatStep:(${concatStepCapabilities.toString()})(),
       arrayReentry:["keys","values","entries"].map(method => {
         const events = [];

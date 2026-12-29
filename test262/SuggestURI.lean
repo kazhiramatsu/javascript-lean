@@ -4,6 +4,7 @@ import Test262UriLiteral
 import Test262UriSurrogates
 import Test262UriUnits
 import Test262UriHooks
+import Test262UriAscii
 import Test262UriReject
 import Lean.Data.Json
 
@@ -49,6 +50,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := UriHooks.lex body | none
     let p ← UriHooks.parse ts
     guard (UriHooks.approved p)
+    return kind
+  | ["uriAscii"] => do
+    guard (headerOK header)
+    let .ok ts := UriAscii.lex body | none
+    let p ← UriAscii.parse ts
+    guard (UriAscii.approved p)
     return kind
   | ["uriReject"] => do
     guard (headerOK header)
