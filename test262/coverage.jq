@@ -1552,6 +1552,8 @@ def typedArraysAndOperators:
   and .profiles.typedCtorBacked.files >= 2 and .profiles.typedCtorBacked.variants == 2 * .profiles.typedCtorBacked.files
   and .profiles.typedCtorSubclass.files >= 1 and .profiles.typedCtorSubclass.variants == 2 * .profiles.typedCtorSubclass.files
   and .profiles.jsonWrapper.files >= 1 and .profiles.jsonWrapper.variants == 2 * .profiles.jsonWrapper.files
+  and .profiles.jsonSourceScalar.files >= 1 and .profiles.jsonSourceScalar.variants == 2 * .profiles.jsonSourceScalar.files
+  and .profiles.typedCopyOffset.files >= 1 and .profiles.typedCopyOffset.variants == 2 * .profiles.typedCopyOffset.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
