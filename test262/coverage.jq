@@ -1273,6 +1273,10 @@ def callbacksAndDescriptors:
   and .profiles.dateArgumentObject.files >= 2 and .profiles.dateArgumentObject.variants == 2 * .profiles.dateArgumentObject.files
   and .profiles.dateArgumentBypass.files >= 1 and .profiles.dateArgumentBypass.variants == 2 * .profiles.dateArgumentBypass.files
   and .profiles.dateCallType.files >= 1 and .profiles.dateCallType.variants == 2 * .profiles.dateCallType.files
+  and .profiles.dateSubclass.files >= 1 and .profiles.dateSubclass.variants == 2 * .profiles.dateSubclass.files
+  and .profiles.proxyUpdate.files >= 5 and .profiles.proxyUpdate.variants == 2 * .profiles.proxyUpdate.files
+  and .profiles.proxyUpdateArray.files >= 3 and .profiles.proxyUpdateArray.variants == 2 * .profiles.proxyUpdateArray.files
+  and .profiles.datePattern.files >= 2 and .profiles.datePattern.variants == 2 * .profiles.datePattern.files
   and .profiles.descriptorFlow.files >= 18 and .profiles.descriptorFlow.variants == 2 * .profiles.descriptorFlow.files
   and .profiles.descriptorFlowHelper.files >= 14 and .profiles.descriptorFlowHelper.variants == 2 * .profiles.descriptorFlowHelper.files
   and .profiles.statementPair.files >= 32 and .profiles.statementPair.variants == 2 * .profiles.statementPair.files
@@ -1900,6 +1904,7 @@ def typedArraysAndOperators:
   and .profiles.evalBuiltinProperty.files >= 1 and .profiles.evalBuiltinProperty.variants == 2 * .profiles.evalBuiltinProperty.files
   and .profiles.evalBuiltinPrivate.files >= 1 and .profiles.evalBuiltinPrivate.variants == 2 * .profiles.evalBuiltinPrivate.files
   and .profiles.errorRender.files >= 11 and .profiles.errorRender.variants == 2 * .profiles.errorRender.files
+  and .profiles.errorAbrupt.files >= 9 and .profiles.errorAbrupt.variants == 2 * .profiles.errorAbrupt.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -2633,7 +2638,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 12687 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 12709 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1

@@ -82,6 +82,9 @@ import Test262ProxyQuery
 import Test262DateArgumentObject
 import Test262DateArgumentBypass
 import Test262DateCallType
+import Test262DateSubclass
+import Test262ProxyUpdate
+import Test262DatePattern
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -611,6 +614,30 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := DateCallType.lexAll body | none
     let p ← DateCallType.parse ts
     guard (DateCallType.check p)
+    return kind
+  | ["dateSubclass"] => do
+    guard (headerOK header)
+    let .ok ts := DateSubclass.lexAll body | none
+    let p ← DateSubclass.parse ts
+    guard (DateSubclass.check p)
+    return kind
+  | ["proxyUpdate"] => do
+    guard (headerOK header)
+    let .ok ts := ProxyUpdate.lexAll body | none
+    let xs ← ProxyUpdate.parse ts
+    guard (ProxyUpdate.verify false xs)
+    return kind
+  | ["proxyUpdateArray"] => do
+    guard (headerOK header)
+    let .ok ts := ProxyUpdate.lexAll body | none
+    let xs ← ProxyUpdate.parse ts
+    guard (ProxyUpdate.verify true xs)
+    return kind
+  | ["datePattern"] => do
+    guard (headerOK header)
+    let .ok ts := DatePattern.lexAll body | none
+    let p ← DatePattern.parse ts
+    guard (DatePattern.check p)
     return kind
   | _ => none
 

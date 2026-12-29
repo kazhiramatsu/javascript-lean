@@ -228,6 +228,13 @@ The [callback proof](../lean/Test262TypedCallback.lean) quantifies over the muta
 - [One-argument Date construction](../lean/ObjectDateArgument.lean) checks the Date slot before deciding whether to coerce an object. [Conversion](../lean/Test262DateCoercionRun.lean) calls `Symbol.toPrimitive` on the original receiver with the default hint. String and numeric results follow distinct paths.
 - [Date conversion failures](../lean/Test262DateArgumentThrowRun.lean) distinguish an exception thrown by the getter from one thrown by the method. The [call trace](../lean/Test262DateArgumentLogRun.lean) checks the original receiver, argument count, default hint and writes before abrupt completion.
 - [Calling Date](../lean/ObjectDateCallNow.lean) returns a string determined by the host clock, ignoring the argument. [The constructor](../lean/Test262DateArgumentBypassRun.lean) instead copies a Date slot or converts an ordinary argument. [An object returned by the conversion method](../lean/Test262DateArgumentObjectRun.lean) triggers a TypeError.
+- [Date subclass construction](../lean/Test262DateSubclass.lean) follows
+  `Reflect.construct` through the argument list, Date's internal time slot,
+  and two reads of the new target's prototype. A null prototype value selects
+  the intrinsic of the constructor realm on the second construction.
+- [Date format patterns](../lean/Test262DatePattern.lean) replay both
+  matches on the same regular expression, with separate Date objects.
+  Only the local date string case needs the UTC assumption.
 - [Date constants](../lean/Test262DateConstants.lean) check the ten dateConstants.js declarations against the year boundaries and the TimeClip limits. The harness text is bound to the source proof, with shadowed names rejected.
 - [Date construction](../lean/Test262DateAppearance.lean) follows argument evaluation and allocation in the UTC host, then checks the object tag, prototype, constructor and type observations for each row.
 - [Nonenumerable indices](../lean/Test262ArrayHiddenIndex.lean) follow array getter definitions through the length update and subsequent enumeration, with an enumerable control.
@@ -241,6 +248,10 @@ The [callback proof](../lean/Test262TypedCallback.lean) quantifies over the muta
 - [Proxy call and construction](../lean/ObjectProxyForwardRun.lean) follow any number of missing, undefined or null traps. Getter effects carry into the next lookup. Selection, revocation or an exception ends the search. The [invocation proof](../lean/ObjectProxyInvoke.lean) preserves `this`, the captured target and `newTarget`, and allocates an argument array with fresh identity.
 - [Nested proxy fallback](../lean/Test262ProxyDelegate.lean) reaches an ordinary call or constructor when both handlers omit a trap. The cases distinguish a bound constructor from a derived class, preserve the incoming receiver during writes and resume a generator before collecting its values.
 - [Nested property reads](../lean/ObjectProxyQueries.lean) distinguish the get and has traps. Missing methods forward to the next target while preserving the original receiver, including inherited access through a child object.
+- [Proxy assignment forwarding](../lean/Test262ProxyUpdate.lean) checks the
+  receiver of an inherited setter, strict assignment failures and descriptor
+  updates through nested proxies. Repeated writes of the same value must
+  still perform the receiver's property lookup and definition.
 - [Proxy prototype checks](../lean/Test262ProxyLineage.lean) follow the chain starting from a proxy argument and distinguish a matching prototype from a null terminator.
 - [Proxy key lists](../lean/ObjectProxyKeyList.lean) validate each key as soon as it is read. The descriptor map skips a key when the descriptor trap reports `undefined`.
 - [Proxy descriptor traces](../lean/ObjectOwnDescriptorEffects.lean) record the key snapshot before the per-key lookups. Each proxy trap sees the state left by earlier calls.
@@ -272,6 +283,9 @@ The [callback proof](../lean/Test262TypedCallback.lean) quantifies over the muta
 - [Global identity and restoration](../lean/Test262GlobalIdentityCell.lean) distinguish the value of an assignment in `try` from a later write in `finally`. A normal cleanup restores the original constructor while preserving the value 12. The [trace](global-identity.mjs) checks the reads and writes in an independent realm.
 - [Built-in eval](../lean/Test262EvalBuiltin.lean) checks descriptors, attempted writes, non-constructibility and the inherited zero length after deleting the own property. A [pinned direct call](eval-builtin.mjs) verifies the syntax error for an unresolved private name before any assignment can run.
 - [Error rendering](../lean/Test262ErrorRender.lean) follows prototype lookups of `name`, `message` and the selected method. An independent [family check](../lean/Test262ErrorRenderFamily.lean) compares the brand and ordinary property layouts for each built-in error constructor.
+- [Error construction and abrupt completion](../lean/Test262ErrorAbrupt.lean)
+  follows reads, receivers and throws in order. Effects completed before
+  a throw remain visible after the exception is caught.
 - [Global function bindings](../lean/Test262NumericBinding.lean) check the name, length and descriptors of numeric built-ins. The model follows deletion and restoration, checks enumeration and proves why invoking these functions with `new` throws.
 - [Typed views in concat](../lean/Test262ArrayViewConcat.lean) check indexed copies, retained holes, unsigned conversions and exact floating-point storage. Both scripts use `Math.pow` for their divisors. Their proofs explicitly require a representable remainder, so the two results remain diagnostics.
 - [Sorting after an exception](../lean/Test262ArraySortAbort.lean) checks the first thrown value, the inherited getter and the absence of later writes. The comparison tests require enough calls to reach the throw. A getter that throws during collection needs no such assumption.

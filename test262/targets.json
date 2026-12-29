@@ -50942,5 +50942,35 @@
   ],
   "dateCallType": [
     "test/built-ins/Date/S15.9.2.1_A1.js"
+  ],
+  "dateSubclass": [
+    "test/built-ins/Date/subclassing.js"
+  ],
+  "proxyUpdate": [
+    "test/built-ins/Proxy/set/trap-is-missing-target-is-proxy.js",
+    "test/built-ins/Proxy/set/trap-is-null-receiver.js",
+    "test/built-ins/Proxy/set/trap-is-undefined-no-property.js",
+    "test/built-ins/Proxy/set/trap-is-undefined-target-is-proxy.js",
+    "test/built-ins/Proxy/set/trap-is-undefined.js"
+  ],
+  "proxyUpdateArray": [
+    "test/built-ins/Proxy/set/trap-is-missing-receiver-multiple-calls-index.js",
+    "test/built-ins/Proxy/set/trap-is-missing-receiver-multiple-calls.js",
+    "test/built-ins/Proxy/set/trap-is-null-target-is-proxy.js"
+  ],
+  "errorAbrupt": [
+    "test/built-ins/Error/error-message-tostring-symbol.js",
+    "test/built-ins/Error/error-message-tostring-toprimitive.js",
+    "test/built-ins/Error/prototype/toString/called-as-function.js",
+    "test/built-ins/Error/prototype/toString/invalid-receiver.js",
+    "test/built-ins/Error/prototype/toString/tostring-get-throws.js",
+    "test/built-ins/Error/prototype/toString/tostring-message-throws-symbol.js",
+    "test/built-ins/Error/prototype/toString/tostring-message-throws-toprimitive.js",
+    "test/built-ins/NativeErrors/nativeerror-tostring-message-throws-symbol.js",
+    "test/built-ins/NativeErrors/nativeerror-tostring-message-throws-toprimitive.js"
+  ],
+  "datePattern": [
+    "test/built-ins/Date/prototype/toDateString/format.js",
+    "test/built-ins/Date/prototype/toUTCString/format.js"
   ]
 }

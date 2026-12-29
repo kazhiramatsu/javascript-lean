@@ -5062,8 +5062,23 @@ const modules = [
   "ObjectDateCallNow", "Test262DateArgumentSlots", "Test262DateArgumentBypassRun",
   "Test262DateArgumentBypassRead", "Test262DateArgumentBypass",
   "Test262DateCallTypeRun", "Test262DateCallTypeRead", "Test262DateCallType",
+  "ObjectDateNewTarget", "Test262DateSubclassRealm", "Test262DateSubclassRun",
+  "Test262DateSubclassRead", "Test262DateSubclass",
+  "ObjectProxyMutation", "ObjectProxyMutationWrite", "Test262ProxyUpdateRealm",
+  "Test262ProxyUpdateRun", "Test262ProxyUpdateCheck", "Test262ProxyUpdateRead",
+  "Test262ProxyUpdateSections", "Test262ProxyUpdateScript", "Test262ProxyUpdate",
+  "Test262ErrorAbruptMessage", "Test262ErrorAbruptArgument", "Test262ErrorAbruptGetter",
+  "Test262ErrorAbruptSequence", "Test262ErrorAbruptReceiver", "Test262ErrorAbruptRead",
+  "Test262ErrorAbrupt",
+  "Test262DatePatternStore", "Test262DatePatternRun", "Test262DatePatternRead", "Test262DatePattern",
 ];
 const checks = [
+  "Test262DatePatternAudit", "Test262DatePatternBoundary", "Test262DatePatternOrdinary",
+  "Test262DatePatternWrong",
+  "Test262ErrorAbruptTests",
+  "Test262ProxyUpdateTests",
+  "Test262DateSubclassAudit", "Test262DateSubclassBoundary", "Test262DateSubclassOrdinary",
+  "Test262DateSubclassWrong",
   "Test262DateCallTypeAudit", "Test262DateCallTypeBoundary", "Test262DateCallTypeOrdinary",
   "Test262DateCallTypeWrong",
   "Test262DateArgumentBypassAudit", "Test262DateArgumentBypassBoundary",
@@ -7547,6 +7562,7 @@ const profiles = {
   evalBuiltinProperty: { phase: "positive", template: "EvalBuiltinProperty", includes: ["propertyHelper.js"] },
   evalBuiltinPrivate: { phase: "positive", template: "EvalBuiltinPrivate" },
   errorRender: { phase: "positive", template: "ErrorRender" },
+  errorAbrupt: { phase: "positive", template: "ErrorAbrupt" },
   mathSqrt: { phase: "positive", template: "MathSqrt" },
   scalarConstructor: { phase: "positive", template: "ScalarConstructor" },
   scalarConstructorProbe: { phase: "positive", template: "ScalarConstructorProbe", includes: ["propertyHelper.js"] },
@@ -8906,6 +8922,10 @@ const profiles = {
   dateArgumentObject: { phase: "positive", template: "DateArgumentObject" },
   dateArgumentBypass: { phase: "positive", template: "DateArgumentBypass" },
   dateCallType: { phase: "positive", template: "DateCallType" },
+  dateSubclass: { phase: "positive", template: "DateSubclass" },
+  proxyUpdate: { phase: "positive", template: "ProxyUpdate" },
+  proxyUpdateArray: { phase: "positive", template: "ProxyUpdateArray", includes: ["compareArray.js"] },
+  datePattern: { phase: "positive", template: "DatePattern" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -9802,6 +9822,17 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/Date/prototype/toDateString/format.js","datePattern"],
+  ["test/built-ins/Date/prototype/toUTCString/format.js","datePattern"],
+  ["test/built-ins/Proxy/set/trap-is-missing-receiver-multiple-calls-index.js","proxyUpdateArray"],
+  ["test/built-ins/Proxy/set/trap-is-missing-receiver-multiple-calls.js","proxyUpdateArray"],
+  ["test/built-ins/Proxy/set/trap-is-null-target-is-proxy.js","proxyUpdateArray"],
+  ["test/built-ins/Proxy/set/trap-is-missing-target-is-proxy.js","proxyUpdate"],
+  ["test/built-ins/Proxy/set/trap-is-null-receiver.js","proxyUpdate"],
+  ["test/built-ins/Proxy/set/trap-is-undefined-no-property.js","proxyUpdate"],
+  ["test/built-ins/Proxy/set/trap-is-undefined-target-is-proxy.js","proxyUpdate"],
+  ["test/built-ins/Proxy/set/trap-is-undefined.js","proxyUpdate"],
+  ["test/built-ins/Date/subclassing.js","dateSubclass"],
   ["test/built-ins/Date/S15.9.2.1_A1.js","dateCallType"],
   ["test/built-ins/Date/value-to-primitive-get-meth-err.js","dateArgumentBypass"],
   ["test/built-ins/Date/value-symbol-to-prim-return-obj.js","dateArgumentObject"],
@@ -10194,6 +10225,10 @@ export function route(row, profile) {
       row.path.endsWith("/has/trap-is-null-target-is-proxy.js") ? ["Proxy","Symbol","Reflect","Array.prototype.includes"] :
       row.path.endsWith("/has/trap-is-undefined-target-is-proxy.js") ? ["Proxy","Reflect"] : ["Proxy"],row.path);
     if (profile === "proxyQueryArray") assert.deepEqual(row.features,
+      ["Proxy"],row.path);
+    if (profile === "proxyUpdate") assert.deepEqual(row.features,
+      ["Proxy"],row.path);
+    if (profile === "proxyUpdateArray") assert.deepEqual(row.features,
       ["Proxy"],row.path);
     if (profile === "dateJSONBox") assert.deepEqual(row.features,
       row.path.endsWith("/to-object.js") ? ["Symbol"] : [],row.path);
@@ -11143,7 +11178,8 @@ export function observe({ row, source, profile }, harness) {
   }
   if (profile === "dateConstantUse") dateConstants(harness);
   if (profile === "dateRelative") relativeDate(harness);
-  if (["dateDisplayYear", "dateDisplayYearZone", "dateReduced", "dateLocalISO", "dateISO", "dateSetGrid", "dateFieldLog", "datePrecision", "dateRelative", "dateConstantUse", "dateAppearance", "dateObjectIdentity", "dateGetter", "dateMutation", "dateSetter", "dateClip", "dateFailure", "dateValue", "dateOrder", "dateOrderArray"].includes(profile)) {
+  if ((profile === "datePattern" && row.path.includes("/toDateString/")) ||
+      ["dateDisplayYear", "dateDisplayYearZone", "dateReduced", "dateLocalISO", "dateISO", "dateSetGrid", "dateFieldLog", "datePrecision", "dateRelative", "dateConstantUse", "dateAppearance", "dateObjectIdentity", "dateGetter", "dateMutation", "dateSetter", "dateClip", "dateFailure", "dateValue", "dateOrder", "dateOrderArray"].includes(profile)) {
     assert.equal(Intl.DateTimeFormat("en").resolvedOptions().timeZone, "UTC", "Date proofs require TZ=UTC");
   }
   if (profile === "regExpGlobalPrint" || row.path === arrayPrintPath) {
@@ -12463,6 +12499,7 @@ export function selectorFor(kind) {
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["evalBuiltin","evalBuiltinProperty","evalBuiltinPrivate"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["errorRender"].includes(kind)) return "test262/SuggestScalar.lean";
+  if (["errorAbrupt"].includes(kind)) return "test262/SuggestScalar.lean";
   if (kind === "mathSqrt") return "test262/SuggestScalar.lean";
   if (kind.startsWith("scalarConstructor")) return "test262/SuggestScalar.lean";
   if (kind === "yieldRelation") return "test262/SuggestYieldSteps.lean";
