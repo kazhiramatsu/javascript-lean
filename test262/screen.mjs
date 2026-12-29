@@ -218,6 +218,20 @@ async function screen(input, path, jobs) {
       const report = capabilities();
       const { dateCapabilities } = await import("./date-reentry.mjs");
       const inv = inventory();
+      const {measureOrder} = await import("./deferred-order.mjs");
+      const {default:man} = await import("./deferred-order.json",{with:{type:"json"}});
+      report.order = Object.entries(man).map(([path,spec])=>{
+        const row = inv.files.get(path);
+        const root = "./"+path.split("/").at(-1);
+        const dependencies=Object.keys(spec.files).filter(k=>k!==root).sort().map(specifier=>{
+          const name=path.slice(0,path.lastIndexOf("/")+1)+specifier.slice(2);
+          const r=inv.auxiliary.get(name);
+          return {specifier,path:name,sha256:r.sha256,source:inv.read(r)};
+        });
+        const test={row,profile:spec.profile,source:inv.read(row),dependencies};
+        const value=measureOrder(test,inv.harness,!!spec.views.length);
+        return {path,...value};
+      });
       report.reentry = await reentryCapabilities(inv);
       report.dateSetters = dateCapabilities(inv);
       const { tailPath, classifyTemplateTail, templateTailProfile } = await import("./template-tail.mjs");
