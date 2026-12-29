@@ -13,6 +13,8 @@ import Test262TypedRABProbe
 import Test262TypedRABProbeSingle
 import Test262TypedRABFloat
 import Test262TypedRABBackward
+import Test262TypedRABRestored
+import Test262TypedRABPrototype
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -156,6 +158,22 @@ private def typedRABBackwardCandidate (body : String) : Bool :=
     | some p => TypedRABBackward.verify p
     | none => false
 
+private def typedRABRestoredCandidate (body : String) : Bool :=
+  match TypedRABRestored.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedRABRestored.parse ts with
+    | some p => TypedRABRestored.verify p
+    | none => false
+
+private def typedRABPrototypeCandidate (body : String) : Bool :=
+  match TypedRABPrototype.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedRABPrototype.parse ts with
+    | some p => TypedRABPrototype.verify p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedRABCallback"] => do
@@ -229,6 +247,14 @@ private def choose (kind header body : String) : Option String :=
   | ["typedRABBackward"] => do
     guard (headerOK header)
     guard (typedRABBackwardCandidate body)
+    return kind
+  | ["typedRABRestored"] => do
+    guard (headerOK header)
+    guard (typedRABRestoredCandidate body)
+    return kind
+  | ["typedRABPrototype"] => do
+    guard (headerOK header)
+    guard (typedRABPrototypeCandidate body)
     return kind
   | _ => none
 

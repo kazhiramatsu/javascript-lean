@@ -1455,6 +1455,9 @@ def typedArraysAndOperators:
   and .profiles.atomicAgent.files >= 8 and .profiles.atomicAgent.variants == 2 * .profiles.atomicAgent.files
   and .profiles.typedRABBackward.files >= 1 and .profiles.typedRABBackward.variants == 2 * .profiles.typedRABBackward.files
   and .profiles.iteratorHTMLDDA.files >= 3 and .profiles.iteratorHTMLDDA.variants == 2 * .profiles.iteratorHTMLDDA.files
+  and .profiles.typedRABRestored.files >= 2 and .profiles.typedRABRestored.variants == 2 * .profiles.typedRABRestored.files
+  and .profiles.iteratorHTMLDDAFilter.files >= 1 and .profiles.iteratorHTMLDDAFilter.variants == 2 * .profiles.iteratorHTMLDDAFilter.files
+  and .profiles.typedRABPrototype.files >= 1 and .profiles.typedRABPrototype.variants == 2 * .profiles.typedRABPrototype.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files

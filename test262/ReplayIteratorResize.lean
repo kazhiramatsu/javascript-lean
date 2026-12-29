@@ -1,4 +1,6 @@
 import ReplayBasis
+import Test262TypedRABPrototype
+import Test262TypedRABRestored
 import Test262TypedRABBackward
 import Test262TypedRABFloat
 import Test262TypedRABProbe
@@ -956,4 +958,16 @@ elab "typedRABBackwardSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := TypedRABBackward.lexAll body | throwError "unsupported typedRABBackward token"
   let some p := TypedRABBackward.parse ts | throwError "unsupported typedRABBackward script"
+  return Lean.ShareCommon.shareCommon (Lean.toExpr (ts,p))
+
+elab "typedRABRestoredSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TypedRABRestored.lexAll body | throwError "unsupported typedRABRestored token"
+  let some p := TypedRABRestored.parse ts | throwError "unsupported typedRABRestored script"
+  return Lean.ShareCommon.shareCommon (Lean.toExpr (ts,p))
+
+elab "typedRABPrototypeSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TypedRABPrototype.lexAll body | throwError "unsupported typedRABPrototype token"
+  let some p := TypedRABPrototype.parse ts | throwError "unsupported typedRABPrototype script"
   return Lean.ShareCommon.shareCommon (Lean.toExpr (ts,p))

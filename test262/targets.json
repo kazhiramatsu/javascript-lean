@@ -46796,5 +46796,15 @@
     "test/staging/sm/Iterator/prototype/every/coerce-result-to-boolean.js",
     "test/staging/sm/Iterator/prototype/find/coerce-result-to-boolean.js",
     "test/staging/sm/Iterator/prototype/some/coerce-result-to-boolean.js"
+  ],
+  "typedRABRestored": [
+    "test/built-ins/TypedArray/out-of-bounds-get-and-set.js",
+    "test/built-ins/TypedArray/out-of-bounds-has.js"
+  ],
+  "iteratorHTMLDDAFilter": [
+    "test/staging/sm/Iterator/prototype/filter/coerce-result-to-boolean.js"
+  ],
+  "typedRABPrototype": [
+    "test/built-ins/TypedArray/out-of-bounds-behaves-like-detached.js"
   ]
 }
