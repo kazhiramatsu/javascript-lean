@@ -1,7 +1,8 @@
-import Test262TypedRelativeRead
+import Test262TypedRelativeState
+import Test262TypedSpan
 
 /-!
-Compact tests evaluate each argument in the Array.at coercion realm.
+Compact tests evaluate each argument in the at coercion realm.
 Replace only the length and indexed reads by the actual typed witness.
 The conversion state is threaded across successive calls.
 -/
@@ -11,23 +12,20 @@ namespace JsProof.Test262.TypedRelative
 open Values Objects
 
 open GeneratorMeta (V Store key str flag num unpack repack guarded)
-open TypedArrays (Element Witness)
-open TypedArrayFamily (Family Factory Features Visits)
-open TypedArrayIndex (Snapshot)
-open ByteConversions (Column atIndex)
 open KeyedTable.Read (take word text datum Reader)
 open Assignments (ascii)
 open TypedCallback (Parts)
 open TypedCallback.Read (same)
-open IteratorCells (Elements State Memory)
-open ArrayAt (Argument Hook)
 open TypedArrays.Relative (readAt CheckedAt)
+open TypedArrayIndex (Snapshot)
+open ByteConversions (Column atIndex)
+open TypedArrays (Element Witness)
+open TypedArrayFamily (Family Factory Features Visits)
 open TypedColumn (normalize image Built ready)
 
 open ArrayRange (index)
-open ArrayAt (convert observed)
 open TypedArrays.Relative (read_iff)
-open TypedRange (Indexed)
+open TypedSpan (Indexed)
 
 def Want.answer (floating : Bool) : Want → Objects.Completion V
   | .known x => .normal (.primitive x)
@@ -45,7 +43,7 @@ def one (hook : Option Hook) (xs : Column) (floating : Bool)
   return t
 
 def ops (a : Snapshot) (hook : Option Hook) : ArraySearch.Ops State :=
-  {TypedSearch.indexed a IteratorCells.invoke 2 with convert:=convert hook}
+  {TypedSearch.indexed a unused 2 with convert:=convert hook}
 
 def Actual (hook : Option Hook) (a : Snapshot) (floating : Bool)
     (h : Memory) (q : Query) (t : Memory) :=
@@ -63,7 +61,7 @@ theorem read_matches (cells : Indexed a.record a.little a.bytes xs) (x : ArraySe
     obtain ⟨v,slot⟩ := TypedArrayIndex.in_range.mpr (ArrayRange.index_lt hit)
     dsimp only
     rw [slot]
-    exact (cells i v slot _ IteratorCells.invoke h 2).symm
+    exact (cells i v slot _ unused h 2).symm
 
 theorem calls_iff (cells : Indexed a.record a.little a.bytes xs)
     (size : a.record.length = some xs.length) :
@@ -88,24 +86,43 @@ theorem one_iff (cells : Indexed a.record a.little a.bytes xs)
   · intro ok
     exact repack ok (repack (GeneratorMeta.entrust (decide_eq_true rfl)) rfl)
 
-def Batch.start (b : Batch) := ArrayAt.start b.items b.hook
+def Batch.start (b : Batch) := TypedRelative.start b.items b.hook
+
+def run (hook : Option Hook) (xs : Column) (floating : Bool) : Memory → List Query → Option Memory
+  | h,[] => some h
+  | h,x::rest => do run hook xs floating (← one hook xs floating h x) rest
+
+inductive Sequence (hook : Option Hook) (a : Snapshot) (floating : Bool) :
+    Memory → List Query → Memory → Prop where
+  | done : Sequence hook a floating s [] s
+  | next : Actual hook a floating s x u → Sequence hook a floating u rest z →
+      Sequence hook a floating s (x::rest) z
+
+theorem recorded {tests : List Query} (cells : Indexed a.record a.little a.bytes xs)
+    (size : a.record.length = some xs.length)
+    (ok : run hook xs floating h tests = some t) : Sequence hook a floating h tests t := by
+  induction tests generalizing h with
+  | nil => cases ok; exact .done
+  | cons x tests ih =>
+    rw [run] at ok
+    obtain ⟨_,first,rest⟩ := unpack ok
+    exact .next ((one_iff cells size).mp first) (ih rest)
 
 def Batch.test (b : Batch) (xs : Column) (floating : Bool) :=
-  match ArrayIncludes.run (one b.hook xs floating) b.start b.tests with
+  match run b.hook xs floating b.start b.tests with
   | none => false
   | some t => observed t b.count
 
 def Execution (b : Batch) (a : Snapshot) (floating : Bool) :=
-  ∃ t, ArrayIncludes.Sequence (Actual b.hook a floating) b.start b.tests t ∧ observed t b.count = true
+  ∃ t, Sequence b.hook a floating b.start b.tests t ∧ observed t b.count = true
 
 theorem executed {b : Batch} (cells : Indexed a.record a.little a.bytes xs)
     (size : a.record.length = some xs.length) (ok : b.test xs floating = true) :
     Execution b a floating := by
   unfold Batch.test at ok
-  cases eq : ArrayIncludes.run (one b.hook xs floating) b.start b.tests with
+  cases eq : run b.hook xs floating b.start b.tests with
   | none => rw [eq] at ok;cases ok
   | some t =>
     rw [eq] at ok
-    exact ⟨t,(ArrayIncludes.sequence_iff (step:=Actual b.hook a floating)
-      (one_iff cells size)).mp eq,ok⟩
+    exact ⟨t,recorded cells size eq,ok⟩
 end JsProof.Test262.TypedRelative

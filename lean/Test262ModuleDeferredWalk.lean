@@ -1,4 +1,5 @@
 import Test262ModuleDeferredJobs
+import Test262ModuleSyncReady
 
 /-!
 The work list separates discovery from the start of a module body.
@@ -97,13 +98,30 @@ theorem initialized {p w} (h : initial p = some w) : Initial p w := by
 theorem Initial.idle {p w} (h : Initial p w) : quiet w = true := by
   cases h with | ready _ _ jobs => exact jobs.completed
 
+def inputs (p : Program) (w : World) : ModuleSync.Inputs :=
+  ⟨p.database, fun x =>
+    if w.finished.contains x then .evaluated true
+    else if w.started.contains x || x == p.name then .evaluating
+    else .linked ((p.find x).any fun d => d.body.async)⟩
+
+theorem finished_ready {p : Program} {w : World} {x} (done : w.finished.contains x = true) :
+    ModuleSync.ready (inputs p w) x = some true := by
+  apply ModuleSync.reuse
+  dsimp only [inputs]
+  rw [done]
+  rfl
+
 def activate (p : Program) (w : World) (x : String) : Option World := do
+  let .true ← ModuleSync.ready (inputs p w) x | none
   let t ← walk p (fuel p) w [.visit x []]
   guard (quiet t && t.finished.contains x)
   return t
 
 theorem activated {p w name t} (ok : activate p w name = some t) :
     Executes p w [.visit name []] t ∧ quiet t = true ∧ t.finished.contains name = true := by
+  obtain ⟨answer,_,ok⟩ := Objects.Assign.bind_some_iff.mp ok
+  cases answer
+  · cases ok
   obtain ⟨v,run,h⟩ := Objects.Assign.bind_some_iff.mp ok
   obtain ⟨_,g,h⟩ := Objects.Assign.bind_some_iff.mp h
   cases h
@@ -112,5 +130,12 @@ theorem activated {p w name t} (ok : activate p w name = some t) :
     | false => rw [q] at g; cases g
     | true => rfl
   exact ⟨executed run,Bool.and_eq_true_iff.mp both⟩
+
+theorem requested {p w name t} (ok : activate p w name = some t) :
+    ModuleSync.Checks (inputs p w) [] [name] true := by
+  obtain ⟨answer,safe,ok⟩ := Objects.Assign.bind_some_iff.mp ok
+  cases answer with
+  | false => cases ok
+  | true => exact ModuleSync.searched safe
 
 end JsProof.Test262.ModuleDeferredGraph

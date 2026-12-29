@@ -1,5 +1,4 @@
 import Test262TypedRelativeObserve
-import Test262TypedSearchNaNRead
 
 /-!
 The iterator over a sparse source consumes an undefined value for a
@@ -13,24 +12,20 @@ namespace JsProof.Test262.TypedRelative
 open Values Objects
 
 open GeneratorMeta (V Store key str flag num unpack repack guarded)
-open TypedArrays (Element Witness)
-open TypedArrayFamily (Family Factory Features Visits)
-open TypedArrayIndex (Snapshot)
-open ByteConversions (Column atIndex)
 open KeyedTable.Read (take word text datum Reader)
 open Assignments (ascii)
 open TypedCallback (Parts)
 open TypedCallback.Read (same)
-open IteratorCells (Elements State Memory)
-open ArrayAt (Argument Hook)
 open TypedArrays.Relative (readAt CheckedAt)
+open TypedArrayIndex (Snapshot)
+open ByteConversions (Column atIndex)
+open TypedArrays (Element Witness)
+open TypedArrayFamily (Family Factory Features Visits)
 open TypedColumn (normalize image Built ready)
 
 open DataViews (Admits Encoding)
 open TypedArrayResize (format)
 open TypedArraySetup (Request)
-open IteratorCells (literal)
-open IteratorCells.Id (source arrayProto)
 open TypedArrayBrands (Entry resolve)
 
 def method : Entry := ⟨3,.prototype,"at",1,.validate⟩
@@ -53,7 +48,7 @@ theorem source_read {items : Elements} (fit : items.length ≤ Arrays.maxLength)
     ((literal items).own (Assign.indexKey i) = none ∧ x = .undef) := by
   have shorter := TypedArrayIndex.in_range.mp ⟨_,hit⟩
   rw [expand,List.length_map] at shorter
-  rw [Arrays.literal_slot (IteratorCells.literal_ok fit) i (Nat.lt_of_lt_of_le shorter fit)]
+  rw [Arrays.literal_slot (literal_ok fit) i (Nat.lt_of_lt_of_le shorter fit)]
   clear fit shorter
   induction items generalizing i with
   | nil => cases hit
@@ -119,11 +114,11 @@ theorem prepared (ok : check b = true) (ctor : e ∈ Family.numeric.elements hal
     Prepared b e f := by
   obtain ⟨bound,admitted,xs,decodes,calls⟩ := decoded ok ctor
   have fit := Nat.le_trans bound (show 10 ≤ Arrays.maxLength from by decide)
-  obtain ⟨obj,literal,_⟩ := ArrayAt.created b.items b.hook fit
+  obtain ⟨obj,literal,_⟩ := created b.items b.hook fit
   refine ⟨obj,literal,fun _ _ => source_read fit,named e,lookup _ _,fun le => ?_⟩
   obtain ⟨log,init⟩ := TypedColumn.built admitted decodes (flags:=flags) (fun _ => off) selected le
   have small : xs.length ≤ 10 := by rw [init.normalized.length,Batch.raw,expand,List.length_map];exact bound
   refine ⟨xs,log,init,⟨_,init.admits⟩,fun pick allowed => ?_⟩
   have size := init.sizeOf pick
-  exact executed (TypedRange.indexed size small (fun _ _ hit => init.read allowed hit)) size calls
+  exact executed (TypedSpan.indexed size small (fun _ _ hit => init.read allowed hit)) size calls
 end JsProof.Test262.TypedRelative

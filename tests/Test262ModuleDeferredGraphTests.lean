@@ -104,6 +104,8 @@ end JsProof.Test262.ModuleDeferredGraph.Control
 #print axioms JsProof.Test262.ModuleDeferredGraph.sound
 #print axioms JsProof.Test262.ModuleDeferredGraph.Verified.no_early_entry
 #print axioms JsProof.Test262.ModuleDeferredGraph.reenter
+#print axioms JsProof.Test262.ModuleDeferredGraph.requested
+#print axioms JsProof.Test262.ModuleDeferredGraph.finished_ready
 #print axioms JsProof.Test262.ModuleDeferredGraph.Control.suspended
 #print axioms JsProof.Test262.ModuleDeferredGraph.Control.eager
 #print axioms JsProof.Test262.ModuleDeferredGraph.Control.inline

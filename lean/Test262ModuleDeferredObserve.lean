@@ -68,7 +68,8 @@ theorem then_unchanged {p s x name} (h : owner p s x = some name) :
 
 theorem demand {p s x key k t v} (mapped : ModuleDeferred.mapped (.name key) = some k)
     (ok : read p s x key = some (t,v)) :
-    ∃ m, owner p s x = some m ∧ Executes p s.world [.visit m []] t.world ∧
+    ∃ m, owner p s x = some m ∧ ModuleSync.Checks (inputs p s.world) [] [m] true ∧
+      Executes p s.world [.visit m []] t.world ∧
       quiet t.world = true ∧ t.world.finished.contains m = true := by
   unfold read at ok
   rw [mapped] at ok
@@ -77,7 +78,7 @@ theorem demand {p s x key k t v} (mapped : ModuleDeferred.mapped (.name key) = s
   obtain ⟨_,_,ok⟩ := Objects.Assign.bind_some_iff.mp ok
   obtain ⟨_,_,ok⟩ := Objects.Assign.bind_some_iff.mp ok
   cases ok
-  exact ⟨m,bound,activated demanded⟩
+  exact ⟨m,bound,requested demanded,activated demanded⟩
 
 def apply (p : Program) (s : Context) : Step → Option Context
   | .length n => do

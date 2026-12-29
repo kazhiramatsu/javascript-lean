@@ -411,6 +411,9 @@ const groups = {
   ReplayAnnexScript: [
     "AnnexScript", "AnnexScriptCompletion",
   ],
+  ReplayAnnexParameter: [
+    "AnnexParameter",
+  ],
   ReplayEval: [
     "ArrowEnvironmentSloppy", "ArrowEnvironment", "ArrowEnvironmentStrict",
     "ArrowSuper",
@@ -1186,6 +1189,7 @@ const groups = {
   ReplayDynamicMetadata: ["DynamicMetadata"],
   ReplayDynamicLookup: ["DynamicLookup"],
   ReplayDynamicConstruction: ["DynamicConstruction"],
+  ReplayEnumerationIntrinsic: ["EnumerationIntrinsic"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
