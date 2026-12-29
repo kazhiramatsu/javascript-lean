@@ -771,5 +771,145 @@
         "C"
       ]
     ]
+  },
+  "test/language/expressions/dynamic-import/import-defer/import-defer-async-module/main.js": {
+    "profile": "moduleDeferredDelivery",
+    "files": {
+      "./main.js": {
+        "sha256": "f0b61497ddc7d846b53296f433b615a304b95def2c44a20e36c9214e8a638d83",
+        "links": [
+          "./setup_FIXTURE.js",
+          "./tla_FIXTURE.js"
+        ]
+      },
+      "./setup_FIXTURE.js": {
+        "sha256": "039d42d23370cb01320cae6bf19a3af91b04270e387e8fe96aa0c7e960f8ffcb",
+        "links": []
+      },
+      "./tla_FIXTURE.js": {
+        "sha256": "2d01cbff66fb23322043232ad1af2b0ff1fb83eeb9901746fb5848ce1a9c23bc",
+        "links": []
+      }
+    },
+    "views": [],
+    "top": true
+  },
+  "test/language/expressions/dynamic-import/import-defer/import-defer-transitive-async-module/main.js": {
+    "profile": "moduleDeferredDelivery",
+    "files": {
+      "./main.js": {
+        "sha256": "b26f2da234db4308d1b765f3c0ab29d97f746b300fe4cf8e312330a1961ecdef",
+        "links": [
+          "./setup_FIXTURE.js",
+          "./imports-tla_FIXTURE.js"
+        ]
+      },
+      "./setup_FIXTURE.js": {
+        "sha256": "039d42d23370cb01320cae6bf19a3af91b04270e387e8fe96aa0c7e960f8ffcb",
+        "links": []
+      },
+      "./imports-tla_FIXTURE.js": {
+        "sha256": "0fa088eb704157055b5a1182f3baf649d68ac60212e364da1fed9351e69e0140",
+        "links": [
+          "./tla_FIXTURE.js"
+        ]
+      },
+      "./tla_FIXTURE.js": {
+        "sha256": "2d01cbff66fb23322043232ad1af2b0ff1fb83eeb9901746fb5848ce1a9c23bc",
+        "links": []
+      }
+    },
+    "views": [],
+    "top": true
+  },
+  "test/language/expressions/dynamic-import/import-defer/import-defer-transitive-async-module/promise-prototype-then-not-called.js": {
+    "profile": "moduleDeferredDelivery",
+    "files": {
+      "./promise-prototype-then-not-called.js": {
+        "sha256": "c7edf70a2f2acb583ade3675393314c4631d9228edb3293aef71207866794ea8",
+        "links": [
+          "./setup_FIXTURE.js",
+          "./imports-tla_FIXTURE.js"
+        ]
+      },
+      "./setup_FIXTURE.js": {
+        "sha256": "039d42d23370cb01320cae6bf19a3af91b04270e387e8fe96aa0c7e960f8ffcb",
+        "links": []
+      },
+      "./imports-tla_FIXTURE.js": {
+        "sha256": "0fa088eb704157055b5a1182f3baf649d68ac60212e364da1fed9351e69e0140",
+        "links": [
+          "./tla_FIXTURE.js"
+        ]
+      },
+      "./tla_FIXTURE.js": {
+        "sha256": "2d01cbff66fb23322043232ad1af2b0ff1fb83eeb9901746fb5848ce1a9c23bc",
+        "links": []
+      }
+    },
+    "views": [],
+    "top": true
+  },
+  "test/language/expressions/dynamic-import/import-defer/sync-dependency-of-deferred-async-module/main.js": {
+    "profile": "moduleDeferredDelivery",
+    "files": {
+      "./main.js": {
+        "sha256": "4d1f2e004fa8b31a71f1d01ad8c5ffc0352a168ffe1c00a9333e1e16ee366f04",
+        "links": [
+          "./setup_FIXTURE.js",
+          "./imports-tla-with-dep_FIXTURE.js"
+        ]
+      },
+      "./setup_FIXTURE.js": {
+        "sha256": "039d42d23370cb01320cae6bf19a3af91b04270e387e8fe96aa0c7e960f8ffcb",
+        "links": []
+      },
+      "./imports-tla-with-dep_FIXTURE.js": {
+        "sha256": "3a7a30cbaebea96a8ac5fe59941077fec3c17a293c685d1489c6ab70997550fd",
+        "links": [
+          "./tla-with-dep_FIXTURE.js"
+        ]
+      },
+      "./tla-with-dep_FIXTURE.js": {
+        "sha256": "7018fac1ba7df3a9eb372c72c21e5e99758ad64df3b7eafd73ec2018aa6b6e67",
+        "links": [
+          "./dep_FIXTURE.js"
+        ]
+      },
+      "./dep_FIXTURE.js": {
+        "sha256": "4af146458dd002494de722d1aeaf8c232a5d5afc67107e6eeea9c6e652f5939c",
+        "links": []
+      }
+    },
+    "views": [],
+    "top": true
+  },
+  "test/language/expressions/dynamic-import/import-defer/sync/main.js": {
+    "profile": "moduleDeferredDelivery",
+    "files": {
+      "./main.js": {
+        "sha256": "82a1e52951a628c007825663e7f5e0f55c91ce5825aec38feb9ccb5cbd6d655c",
+        "links": [
+          "./setup_FIXTURE.js",
+          "./sync_FIXTURE.js"
+        ]
+      },
+      "./setup_FIXTURE.js": {
+        "sha256": "039d42d23370cb01320cae6bf19a3af91b04270e387e8fe96aa0c7e960f8ffcb",
+        "links": []
+      },
+      "./sync_FIXTURE.js": {
+        "sha256": "5620e90b5d842dc9e0cc7e1584ef4477fb4763b1c271342088a9414d2747a7e5",
+        "links": [
+          "./dep_FIXTURE.js"
+        ]
+      },
+      "./dep_FIXTURE.js": {
+        "sha256": "4af146458dd002494de722d1aeaf8c232a5d5afc67107e6eeea9c6e652f5939c",
+        "links": []
+      }
+    },
+    "views": [],
+    "top": false
   }
 }

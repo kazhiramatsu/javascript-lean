@@ -261,6 +261,17 @@ export function differences(summary, rows) {
         ") | One evaluation | `" + message + "` |");
     }
   }
+  const delivery = orderConflicts.moduleDeferredDelivery;
+  const delivered = normal.filter(r => delivery.paths.includes(r.path));
+  if (delivered.length) {
+    lines.push("", "## Dynamic deferred requests from modules", "",
+      "The functions inspect the evaluation log both before and after an ordinary namespace read. " +
+      "One replaces Promise.prototype.then and checks that its counter stays at zero during the internal join. " +
+      "Node.js rejects the dynamic request during module parsing with `" + delivery.message + "`.", "");
+    for (const r of delivered) {
+      lines.push("- [" + r.path.split("/").slice(-2).join("/") + "](" + link + r.path + ")");
+    }
+  }
   const component = orderConflicts.moduleDeferredComponent;
   if (normal.some(r => r.path === component.path)) {
     lines.push("", "## Deferred dependency of a suspended cycle", "",

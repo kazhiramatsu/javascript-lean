@@ -444,6 +444,9 @@ const groups = {
   ReplayCallActivation: [
     "CallActivationSloppy", "CallActivation", "CallActivationStrict",
   ],
+  ReplayActivationScope: [
+    "ActivationScopeStrict", "ActivationScopeSloppy",
+  ],
   ReplayEval: [
     "ArrowEnvironmentSloppy", "ArrowEnvironment", "ArrowEnvironmentStrict",
     "ArrowSuper",
@@ -936,6 +939,7 @@ const groups = {
     "ModuleDeferredIdentity",
     "ModuleDeferredCoordination",
     "ModuleDeferredComponent",
+    "ModuleDeferredDelivery",
     "ModuleDeferred", "ModuleDeferredPrivate", "ModuleDeferredCycle", "ModuleDeferredCycleAsync",
     "ModuleDeferredAsync", "ModuleDeferredOrder", "ModuleDeferredSyntax",
     "AsyncSourceAwait", "ModuleSourceExport", "ModuleSourceRealm", "ModuleSourceRealmHelper",
@@ -1193,6 +1197,8 @@ const groups = {
   ReplayTypedAnswer: ["TypedAnswer"],
   ReplayTypedAnswerAny: ["TypedAnswerAny"],
   ReplayTypedAnswerBool: ["TypedAnswerBool"],
+  ReplayTypedTransform: ["TypedTransform"],
+  ReplayTypedTransformCompare: ["TypedTransformCompare"],
   ReplayDescriptorView: ["DescriptorView"],
   ReplayDescriptorLine: ["DescriptorLine"],
   ReplayDescriptorFactory: ["DescriptorFactory"],
@@ -1253,6 +1259,7 @@ const groups = {
   ReplayIteratorLazy: ["IteratorLazy"],
   ReplayIteratorRelease: ["IteratorRelease"],
   ReplayIteratorBinding: ["IteratorBinding"],
+  ReplayIteratorLimits: ["IteratorLimits"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

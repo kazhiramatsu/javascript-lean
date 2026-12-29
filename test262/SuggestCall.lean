@@ -46,6 +46,7 @@ import Test262ThisCreated
 import Test262ThisDynamic
 import Test262ThisReplace
 import Test262CallActivation
+import Test262ActivationScope
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -632,6 +633,22 @@ private def callActivationStrictCandidate (body : String) : Bool :=
     | some p => CallActivation.succeeds true p
     | none => false
 
+private def activationScopeSloppyCandidate (body : String) : Bool :=
+  match ActivationScope.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ActivationScope.parse ts with
+    | some p => ActivationScope.succeeds false p
+    | none => false
+
+private def activationScopeStrictCandidate (body : String) : Bool :=
+  match ActivationScope.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ActivationScope.parse ts with
+    | some p => ActivationScope.succeeds true p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["callMember"] => do
@@ -917,6 +934,14 @@ private def choose (kind header body : String) : Option String :=
   | ["callActivationStrict"] => do
     guard (headerOK header)
     guard (callActivationStrictCandidate body)
+    return kind
+  | ["activationScopeStrict"] => do
+    guard (headerOK header)
+    guard (activationScopeStrictCandidate body)
+    return kind
+  | ["activationScopeSloppy"] => do
+    guard (headerOK header)
+    guard (activationScopeSloppyCandidate body)
     return kind
   | _ => none
 

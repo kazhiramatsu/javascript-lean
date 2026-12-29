@@ -46161,5 +46161,39 @@
     "test/staging/sm/Iterator/prototype/lazy-methods-throw-eagerly-on-next-non-callable.js",
     "test/staging/sm/Iterator/prototype/lazy-methods-throw-eagerly-on-non-callable.js",
     "test/staging/sm/Iterator/prototype/lazy-methods-throw-eagerly-on-non-iterator.js"
-  ]
+  ],
+  "activationScopeStrict": [
+    "test/language/function-code/block-decl-onlystrict.js",
+    "test/language/function-code/switch-case-decl-onlystrict.js",
+    "test/language/function-code/switch-dflt-decl-onlystrict.js"
+  ],
+  "activationScopeSloppy": [
+    "test/language/function-code/eval-param-env-with-computed-key.js",
+    "test/language/function-code/eval-param-env-with-prop-initializer.js"
+  ],
+  "iteratorLimits": [
+    "test/staging/sm/Iterator/prototype/take-drop-throw-eagerly-on-negative.js",
+    "test/staging/sm/Iterator/prototype/take-drop-throw-eagerly-on-non-integer.js"
+  ],
+  "typedTransform": [
+    "test/built-ins/TypedArray/prototype/filter/BigInt/result-does-not-share-buffer.js",
+    "test/built-ins/TypedArray/prototype/filter/BigInt/result-empty-callbackfn-returns-false.js",
+    "test/built-ins/TypedArray/prototype/filter/result-does-not-share-buffer.js",
+    "test/built-ins/TypedArray/prototype/filter/result-empty-callbackfn-returns-false.js",
+    "test/built-ins/TypedArray/prototype/map/BigInt/callbackfn-return-affects-returned-object.js",
+    "test/built-ins/TypedArray/prototype/map/BigInt/callbackfn-return-does-not-copy-non-integer-properties.js",
+    "test/built-ins/TypedArray/prototype/map/BigInt/return-new-typedarray-from-empty-length.js",
+    "test/built-ins/TypedArray/prototype/map/BigInt/return-new-typedarray-from-positive-length.js",
+    "test/built-ins/TypedArray/prototype/map/callbackfn-return-affects-returned-object.js",
+    "test/built-ins/TypedArray/prototype/map/callbackfn-return-does-not-copy-non-integer-properties.js",
+    "test/built-ins/TypedArray/prototype/map/return-new-typedarray-from-empty-length.js",
+    "test/built-ins/TypedArray/prototype/map/return-new-typedarray-from-positive-length.js"
+  ],
+  "typedTransformCompare": [
+    "test/built-ins/TypedArray/prototype/filter/BigInt/result-full-callbackfn-returns-true.js",
+    "test/built-ins/TypedArray/prototype/filter/BigInt/values-are-set.js",
+    "test/built-ins/TypedArray/prototype/filter/result-full-callbackfn-returns-true.js",
+    "test/built-ins/TypedArray/prototype/filter/values-are-set.js"
+  ],
+  "moduleDeferredDelivery": []
 }

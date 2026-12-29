@@ -6,6 +6,7 @@ import Test262DynamicDeferredAbrupt
 import Test262ModuleDeferredProof
 import Test262ModuleDeferredOrder
 import Test262ModuleSync
+import Test262ModuleDelivery
 import Test262ModuleComponent
 import Test262ModuleCoordination
 import Test262ModuleIdentity
@@ -36,7 +37,7 @@ private def select (kind header body : String) : Option String := do
   let graph := ["moduleDeferredAsync","moduleDeferredOrder","moduleDeferredSyntax"].contains kind
   let deferred := kind == "moduleDeferred" || kind == "moduleDeferredPrivate"
   let leaf := kind == "dynamicDeferredLeaf" || kind == "dynamicDeferredLeafSloppy"
-  if ["moduleDeferredReject", "moduleDeferredThrow", "moduleDeferredMissing"].contains kind || ["moduleDeferredJSON", "moduleDeferredExotic", "moduleDeferredTag"].contains kind || ["moduleDeferredIdentity"].contains kind || ["moduleDeferredCoordination"].contains kind || ["moduleDeferredComponent"].contains kind || cycle || graph || leaf || kind == "asyncDeferredAbrupt" || realm || deferred || kind == "asyncSourceRefusal" || kind == "asyncSourceIndirect" || kind == "asyncSourceAwait" || kind == "moduleSourceExport" || kind == "asyncSourceReject" || kind == "dynamicSourceObject" || kind == "dynamicSourceObjectSloppy" then
+  if ["moduleDeferredReject", "moduleDeferredThrow", "moduleDeferredMissing"].contains kind || ["moduleDeferredJSON", "moduleDeferredExotic", "moduleDeferredTag"].contains kind || ["moduleDeferredIdentity"].contains kind || ["moduleDeferredCoordination"].contains kind || ["moduleDeferredComponent"].contains kind || ["moduleDeferredDelivery"].contains kind || cycle || graph || leaf || kind == "asyncDeferredAbrupt" || realm || deferred || kind == "asyncSourceRefusal" || kind == "asyncSourceIndirect" || kind == "asyncSourceAwait" || kind == "moduleSourceExport" || kind == "asyncSourceReject" || kind == "dynamicSourceObject" || kind == "dynamicSourceObjectSloppy" then
     let .ok (.arr entries) := Lean.Json.parse body | none
     let mut files : Array Modules.File := #[]
     for pair in entries do
@@ -51,6 +52,7 @@ private def select (kind header body : String) : Option String := do
     else if kind == "moduleDeferredIdentity" then guard (ModuleIdentity.check files.toList)
     else if kind == "moduleDeferredCoordination" then guard (ModuleCoordination.check files.toList)
     else if kind == "moduleDeferredComponent" then guard (ModuleComponent.check files.toList)
+    else if kind == "moduleDeferredDelivery" then guard (ModuleDelivery.check files.toList)
     else if cycle then guard (ModuleSync.check (kind == "moduleDeferredCycleAsync") files.toList)
     else if graph then guard (ModuleDeferredGraph.check (kind == "moduleDeferredAsync")
       (kind != "moduleDeferredSyntax") files.toList)
