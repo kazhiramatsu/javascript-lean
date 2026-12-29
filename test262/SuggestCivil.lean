@@ -12,6 +12,7 @@ import Test262TemporalPair
 import Test262TemporalMatrix
 import Test262TemporalWrap
 import Test262TemporalChain
+import Test262TemporalFuture
 import Test262TemporalAlias
 import Test262TemporalFault
 import Test262TemporalMerge
@@ -112,6 +113,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TemporalChain.lexAll body | none
     let p ← TemporalChain.parse ts
     guard (TemporalChain.ready p)
+    return kind
+  | ["temporalFuture"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalFuture.lexAll body | none
+    let p ← TemporalFuture.parse ts
+    guard (TemporalFuture.check p)
     return kind
   | ["temporalAlias"] => do
     guard (headerOK header)

@@ -49476,5 +49476,29 @@
   ],
   "arrayBare": [
     "test/built-ins/Array/prototype/methods-called-as-functions.js"
+  ],
+  "temporalFuture": [
+    "test/intl402/Temporal/PlainDate/compare/future-calendar.js",
+    "test/intl402/Temporal/PlainDate/from/future-calendar.js",
+    "test/intl402/Temporal/PlainDate/future-calendar.js",
+    "test/intl402/Temporal/PlainDate/prototype/equals/future-calendar.js",
+    "test/intl402/Temporal/PlainDate/prototype/withCalendar/future-calendar.js",
+    "test/intl402/Temporal/PlainDateTime/compare/future-calendar.js",
+    "test/intl402/Temporal/PlainDateTime/from/future-calendar.js",
+    "test/intl402/Temporal/PlainDateTime/future-calendar.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/equals/future-calendar.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/withCalendar/future-calendar.js",
+    "test/intl402/Temporal/PlainMonthDay/from/future-calendar.js",
+    "test/intl402/Temporal/PlainMonthDay/future-calendar.js",
+    "test/intl402/Temporal/PlainMonthDay/prototype/equals/future-calendar.js",
+    "test/intl402/Temporal/PlainYearMonth/compare/future-calendar.js",
+    "test/intl402/Temporal/PlainYearMonth/from/future-calendar.js",
+    "test/intl402/Temporal/PlainYearMonth/future-calendar.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/equals/future-calendar.js",
+    "test/intl402/Temporal/ZonedDateTime/compare/future-calendar.js",
+    "test/intl402/Temporal/ZonedDateTime/from/future-calendar.js",
+    "test/intl402/Temporal/ZonedDateTime/future-calendar.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/equals/future-calendar.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/withCalendar/future-calendar.js"
   ]
 }
