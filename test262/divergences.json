@@ -3,6 +3,16 @@
   "node": "v25.2.1",
   "groups": [
     {
+      "profile": "mathSumClose",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "message": "Expected SameValue(«0», «1») to be true",
+      "files": [
+        "test/built-ins/Math/sumPrecise/throws-on-non-number.js"
+      ]
+    },
+    {
       "profile": "mathSumIterator",
       "phase": "positive",
       "expected": null,
