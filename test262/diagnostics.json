@@ -2018,5 +2018,15 @@
     "path": "test/built-ins/TypedArray/prototype/sort/sort-tonumber.js",
     "profile": "typedSortDetach",
     "sha256": "06b2afea445d7d8fbd24918427fd38ea76e9a94aa9f87304de48b1f974364cfa"
+  },
+  {
+    "path": "test/built-ins/TypedArray/prototype/sort/comparefn-grow.js",
+    "profile": "typedSortAdjust",
+    "sha256": "e0bf17b4e7628a707bbd384e1c895f2db4a573b383a1ab067ca96138fba099ba"
+  },
+  {
+    "path": "test/built-ins/TypedArray/prototype/sort/comparefn-shrink.js",
+    "profile": "typedSortAdjust",
+    "sha256": "3983dfd1bc19bbc4c93a7096471ac66f0d1497192cb44c75590c120717768bec"
   }
 ]

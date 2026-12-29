@@ -848,6 +848,8 @@ export function differences(summary, rows) {
           ? "A sort comparison occurs. If the test logs calls, the log fits in an array."
         : r.reason === "Host assumption" && r.path.endsWith("/TypedArray/prototype/sort/sort-tonumber.js")
           ? "At least one sort comparison occurs. The argument covers every permitted output permutation after detachment."
+        : r.reason === "Host assumption" && /\/TypedArray\/prototype\/sort\/comparefn-(?:grow|shrink)\.js$/.test(r.path)
+          ? "A comparison resizes the backing store. Growth assumes numeric order. Shrinkage admits any permutation."
         : r.reason === "Host assumption" ? "Successful with bounded monotone readings that advance beyond 100 ms"
         : r.path === "test/language/statements/async-function/evaluation-body.js"
           ? "Missing Promise executor leaves a TypeError rejection after the assertion passes"
