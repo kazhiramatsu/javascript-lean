@@ -836,6 +836,8 @@ export function differences(summary, rows) {
           ? "The readiness counter can advance before wait-list registration. A single notification may wake fewer agents than expected"
         : r.path === "test/built-ins/TypedArray/prototype/set/BigInt/typedarray-arg-set-values-same-buffer-same-type-resized.js"
           ? "A refused grow leaves BigInt elements in the view. The fallback expects Number values, so the first comparison fails"
+        : r.reason === "Host assumption" && r.path.endsWith("allocation-limit.js")
+          ? "Both sizes pass ToIndex. The assertions require the host to refuse the 7 PiB and 2^53 - 1 byte requests"
         : r.reason === "Host assumption" ? "Successful with bounded monotone readings that advance beyond 100 ms"
         : r.path === "test/language/statements/async-function/evaluation-body.js"
           ? "Missing Promise executor leaves a TypeError rejection after the assertion passes"

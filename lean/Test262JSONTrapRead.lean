@@ -16,6 +16,7 @@ abbrev lexAll := JSONReviver.lexAll
 
 def ownField : Reader Key
   | .word name :: .colon :: ts => do
+    guard (JSONMember.propertyName name)
     guard (name ≠ "__proto__")
     return (GeneratorMeta.key name,ts)
   | .number n :: .colon :: ts => do

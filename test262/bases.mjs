@@ -489,6 +489,7 @@ const groups = {
   ReplayBufferTarget: ["BufferTarget","BufferTargetEmpty"],
   ReplayBufferIndex: ["BufferIndex"],
   ReplayBufferMeta: ["BufferMeta","BufferMetaProperties"],
+  ReplayBufferLimit: ["BufferLimit"],
   ReplayAtomicWaitReceiver: [
     "AtomicWaitReceiver", "AtomicWaitReceiverDetach",
   ],

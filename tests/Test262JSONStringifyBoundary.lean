@@ -19,6 +19,10 @@ theorem excluded_redeclaration : admitted r#"var a=1;var a=2;assert.sameValue(JS
 theorem excluded_callback : admitted r#"assert.sameValue(JSON.stringify({toJSON:function(){return [];}}),'[]');"# = false := by kernel_rfl
 theorem excluded_mutator : admitted r#"var a={};a.__proto__=null;assert.sameValue(JSON.stringify(a),'{}');"# = false := by kernel_rfl
 theorem excluded_shadow : admitted r#"var JSON={};assert.sameValue(JSON.stringify(1),'1');"# = false := by kernel_rfl
+theorem excluded_operator_label : admitted r#"assert.sameValue(JSON.stringify({<:1}),'{"<":1}');"# = false := by kernel_rfl
+theorem excluded_division_label : admitted r#"assert.sameValue(JSON.stringify({/:3}),'{"/":3}');"# = false := by kernel_rfl
+theorem excluded_operator_store : admitted r#"var t={};t.> =3;assert.sameValue(JSON.stringify(t),'{">":3}');"# = false := by kernel_rfl
+theorem allows_keyword : admitted r#"assert.sameValue(JSON.stringify({default:1,"/":2}), '{"default":1,"/":2}');"# = true := by kernel_rfl
 
 #print axioms JsProof.Test262.JSONStringify.Boundary.excluded_getter
 #print axioms JsProof.Test262.JSONStringify.Boundary.excluded_no_assert
@@ -27,5 +31,9 @@ theorem excluded_shadow : admitted r#"var JSON={};assert.sameValue(JSON.stringif
 #print axioms JsProof.Test262.JSONStringify.Boundary.excluded_callback
 #print axioms JsProof.Test262.JSONStringify.Boundary.excluded_mutator
 #print axioms JsProof.Test262.JSONStringify.Boundary.excluded_shadow
+#print axioms JsProof.Test262.JSONStringify.Boundary.excluded_operator_label
+#print axioms JsProof.Test262.JSONStringify.Boundary.excluded_division_label
+#print axioms JsProof.Test262.JSONStringify.Boundary.excluded_operator_store
+#print axioms JsProof.Test262.JSONStringify.Boundary.allows_keyword
 
 end JsProof.Test262.JSONStringify.Boundary

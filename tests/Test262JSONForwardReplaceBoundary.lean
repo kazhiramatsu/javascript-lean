@@ -28,6 +28,7 @@ assert.compareArray(JSON.parse('[1, {"x":2}]',change),[1,9],'nested');}"# = fals
 theorem excluded_broken_increment : admitted r#"{let n=0;const names=['0','1',''];const change=function(key,val,{source}){assert.sameValue(key,names[n
 ++]);if(key==='0'){this[1]=9;}else if(key==='1'){assert.sameValue(source,undefined);}return val;}
 assert.compareArray(JSON.parse('[1, {"x":2}]',change),[1,9],'nested');}"# = false := by kernel_rfl
+theorem excluded_operator_seed : admitted r#"function inspect(it,names,hint){assert.compareArray(Object.getOwnPropertyNames(it),names,`${hint}: keys`);assert.compareArray(Object.getOwnPropertySymbols(it),[],`${hint}: symbols`);}const choices=[{<:"v"}];for(const x of choices){let done=false;let ids=['a','b',''];if(typeof x==='object'){ids.splice(1,0,...Object.keys(x));}const out=JSON.parse('{"a":7,"b":8}',function(j,y,{source}){assert.sameValue(j,ids.shift());if(j==='a'){if(!done){this.b=x;done=true;}}else if(j!==''){assert.sameValue(source,undefined);}return this[j];});assert.sameValue(ids.length,0);inspect(out,['a','b'],`shape ${x}`);assert.sameValue(out.b,x);}"# = false := by kernel_rfl
 
 #print axioms JsProof.Test262.JSONForwardReplace.Boundary.excluded_dynamic
 #print axioms JsProof.Test262.JSONForwardReplace.Boundary.excluded_computed
@@ -41,5 +42,6 @@ assert.compareArray(JSON.parse('[1, {"x":2}]',change),[1,9],'nested');}"# = fals
 #print axioms JsProof.Test262.JSONForwardReplace.Boundary.excluded_no_asi
 #print axioms JsProof.Test262.JSONForwardReplace.Boundary.excluded_broken_return
 #print axioms JsProof.Test262.JSONForwardReplace.Boundary.excluded_broken_increment
+#print axioms JsProof.Test262.JSONForwardReplace.Boundary.excluded_operator_seed
 
 end JsProof.Test262.JSONForwardReplace.Boundary
