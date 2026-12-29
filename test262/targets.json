@@ -50477,5 +50477,14 @@
   "iteratorZipIntrinsic": [],
   "mathHalf": [
     "test/built-ins/Math/f16round/value-conversion.js"
-  ]
+  ],
+  "dateUnbound": [
+    "test/built-ins/Date/prototype/Symbol.toPrimitive/called-as-function.js",
+    "test/built-ins/Date/prototype/toJSON/called-as-function.js"
+  ],
+  "dateJSONAbrupt": [
+    "test/built-ins/Date/prototype/toJSON/invoke-abrupt.js",
+    "test/built-ins/Date/prototype/toJSON/to-primitive-abrupt.js"
+  ],
+  "iteratorZipOpen": []
 }

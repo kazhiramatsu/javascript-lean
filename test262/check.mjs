@@ -4928,8 +4928,20 @@ const modules = [
   "Test262IteratorZipGateRealm", "Test262IteratorZipGateSample", "Test262IteratorZipGateTrial",
   "Test262IteratorZipGateRead", "Test262IteratorZipGateLoops", "Test262IteratorZipGate",
   "Test262MathHalfLane", "Test262MathHalfRun", "Test262MathHalfRead", "Test262MathHalf",
+  "ObjectDateJSON", "Test262DateJSONRealm", "Test262DateUnboundGlobal", "Test262DateUnboundRun",
+  "Test262DateUnboundRead", "Test262DateUnbound",
+  "Test262DateJSONCall", "Test262DateJSONErrors", "Test262DateJSONAbruptRun",
+  "Test262DateJSONAbruptRead", "Test262DateJSONAbrupt",
+  "Test262IteratorZipOpenSyntax", "Test262IteratorZipOpenBuild", "Test262IteratorZipOpenSite",
+  "Test262IteratorZipOpenCalls", "Test262IteratorZipOpenRun", "Test262IteratorZipOpenRead",
+  "Test262IteratorZipOpenBad", "Test262IteratorZipOpenPadding", "Test262IteratorZipOpen",
 ];
 const checks = [
+  "Test262IteratorZipOpenTests",
+  "Test262DateJSONAbruptAudit", "Test262DateJSONAbruptBoundary", "Test262DateJSONAbruptOrdinary",
+  "Test262DateJSONAbruptWrong",
+  "Test262DateUnboundAudit", "Test262DateUnboundBoundary", "Test262DateUnboundOrdinary",
+  "Test262DateUnboundWrong",
   "Test262MathHalfTests",
   "Test262IteratorZipGateTests",
   "Test262DateHintRejectAudit", "Test262DateHintRejectBoundary", "Test262DateHintRejectOrdinary",
@@ -7308,6 +7320,7 @@ const profiles = {
   iteratorZipArray: { phase: "positive", template: "IteratorZipArray" },
   iteratorZipGate: { phase: "positive", template: "IteratorZipGate" },
   iteratorZipIntrinsic: { phase: "positive", template: "IteratorZipIntrinsic" },
+  iteratorZipOpen: { phase: "positive", template: "IteratorZipOpen" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -8649,6 +8662,8 @@ const profiles = {
   temporalDateInstant: { phase: "positive", template: "DateInstant" },
   dateHint: { phase: "positive", template: "DateHint" },
   dateHintReject: { phase: "positive", template: "DateHintReject" },
+  dateUnbound: { phase: "positive", template: "DateUnbound" },
+  dateJSONAbrupt: { phase: "positive", template: "DateJSONAbrupt" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -9545,6 +9560,10 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/Date/prototype/toJSON/invoke-abrupt.js","dateJSONAbrupt"],
+  ["test/built-ins/Date/prototype/toJSON/to-primitive-abrupt.js","dateJSONAbrupt"],
+  ["test/built-ins/Date/prototype/Symbol.toPrimitive/called-as-function.js","dateUnbound"],
+  ["test/built-ins/Date/prototype/toJSON/called-as-function.js","dateUnbound"],
   ["test/built-ins/Date/prototype/Symbol.toPrimitive/hint-invalid.js","dateHintReject"],
   ["test/built-ins/Date/prototype/Symbol.toPrimitive/this-val-non-obj.js","dateHintReject"],
   ["test/built-ins/Date/prototype/Symbol.toPrimitive/hint-default-first-invalid.js","dateHint"],

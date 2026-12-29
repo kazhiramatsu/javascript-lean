@@ -186,6 +186,7 @@ const groups = {
   ReplayIteratorJoin: ["IteratorJoin"],
   ReplayIteratorZip: ["IteratorZip","IteratorZipArray"],
   ReplayIteratorZipGate: ["IteratorZipGate","IteratorZipIntrinsic"],
+  ReplayIteratorZipOpen: ["IteratorZipOpen"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],
@@ -1681,6 +1682,8 @@ const groups = {
   ReplayDateInstant: ["DateInstant"],
   ReplayDateHint: ["DateHint"],
   ReplayDateHintReject: ["DateHintReject"],
+  ReplayDateUnbound: ["DateUnbound"],
+  ReplayDateJSONAbrupt: ["DateJSONAbrupt"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
