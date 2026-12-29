@@ -213,6 +213,8 @@ const groups = {
   ReplayErrorIdentity: ["ErrorIdentity","ErrorIdentityConstructor","ErrorIdentityCross","ErrorIdentityDynamic"],
   ReplayErrorCause: ["ErrorCause","ErrorCauseNative"],
   ReplayErrorSequence: ["ErrorSequence","ErrorSequenceArray"],
+  ReplayUsingScope: ["UsingScope","UsingScopeAsync"],
+  ReplayUsingCheckpoint: ["UsingCheckpoint"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],

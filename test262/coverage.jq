@@ -821,6 +821,9 @@ def regularExpressionsAndScopes:
   and .profiles.generatorGoalIntrinsic.files >= 1 and .profiles.generatorGoalIntrinsic.variants == 2 * .profiles.generatorGoalIntrinsic.files
   and .profiles.asiCall.files >= 11 and .profiles.asiCall.variants == 2 * .profiles.asiCall.files
   and .profiles.asiFlow.files >= 56 and .profiles.asiFlow.variants == 2 * .profiles.asiFlow.files
+  and .profiles.usingScope.files >= 9 and .profiles.usingScope.variants == 2 * .profiles.usingScope.files
+  and .profiles.usingScopeAsync.files >= 12 and .profiles.usingScopeAsync.variants == 2 * .profiles.usingScopeAsync.files
+  and .profiles.usingCheckpoint.files >= 2 and .profiles.usingCheckpoint.variants == 2 * .profiles.usingCheckpoint.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files

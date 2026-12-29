@@ -51104,5 +51104,34 @@
   ],
   "errorSequenceArray": [
     "test/built-ins/Error/constructor.js"
+  ],
+  "usingScope": [
+    "test/language/statements/using/block-local-closure-get-before-initialization.js",
+    "test/language/statements/using/block-local-use-before-initialization-in-declaration-statement.js",
+    "test/language/statements/using/block-local-use-before-initialization-in-prior-statement.js",
+    "test/language/statements/using/function-local-closure-get-before-initialization.js",
+    "test/language/statements/using/function-local-use-before-initialization-in-declaration-statement.js",
+    "test/language/statements/using/function-local-use-before-initialization-in-prior-statement.js",
+    "test/language/statements/using/global-closure-get-before-initialization.js",
+    "test/language/statements/using/using-allows-null-initializer.js",
+    "test/language/statements/using/using-allows-undefined-initializer.js"
+  ],
+  "usingScopeAsync": [
+    "test/language/statements/await-using/await-using-allows-null-initializer.js",
+    "test/language/statements/await-using/await-using-allows-undefined-initializer.js",
+    "test/language/statements/await-using/block-local-closure-get-before-initialization.js",
+    "test/language/statements/await-using/block-local-use-before-initialization-in-declaration-statement.js",
+    "test/language/statements/await-using/block-local-use-before-initialization-in-prior-statement.js",
+    "test/language/statements/await-using/function-local-closure-get-before-initialization.js",
+    "test/language/statements/await-using/function-local-use-before-initialization-in-declaration-statement.js",
+    "test/language/statements/await-using/function-local-use-before-initialization-in-prior-statement.js",
+    "test/language/statements/await-using/global-closure-get-before-initialization.js",
+    "test/language/statements/await-using/global-use-before-initialization-in-declaration-statement.js",
+    "test/language/statements/await-using/global-use-before-initialization-in-prior-statement.js",
+    "test/language/statements/await-using/syntax/await-using-allows-bindingidentifier.js"
+  ],
+  "usingCheckpoint": [
+    "test/language/statements/await-using/await-using-does-not-imply-await-if-not-evaluated.js",
+    "test/language/statements/await-using/await-using-implies-await-if-evaluated.js"
   ]
 }
