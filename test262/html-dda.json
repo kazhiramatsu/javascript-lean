@@ -277,5 +277,104 @@
       0,
       0
     ]
+  },
+  "test/annexB/built-ins/Array/from/iterator-method-emulates-undefined.js": {
+    "profile": "htmlDDAFrom",
+    "sha256": "f25bbcaf0ff2d7943eea56ce6c11214f4c5c7f7824c74d0fe63964df6855440b",
+    "calls": [
+      1,
+      0,
+      0
+    ]
+  },
+  "test/annexB/built-ins/TypedArrayConstructors/from/iterator-method-emulates-undefined.js": {
+    "profile": "htmlDDATypedFrom",
+    "sha256": "0db413b2472f8e3ba42c8d957719d71de97fb64041bff4c7f09ced25a8fd35ec",
+    "calls": [
+      80,
+      0,
+      0
+    ]
+  },
+  "test/annexB/language/statements/for-await-of/iterator-close-return-emulates-undefined-throws-when-called.js": {
+    "profile": "htmlDDAAsync",
+    "sha256": "daa382f54ea2e19859f2f1ccf114d0e0a121ccea34f9c0363dc92725ec19c527",
+    "calls": [
+      1,
+      0,
+      0
+    ]
+  },
+  "test/annexB/language/expressions/yield/star-iterable-return-emulates-undefined-throws-when-called.js": {
+    "profile": "htmlDDADelegate",
+    "sha256": "2f020c001f5d26be0133ae568586dd440e732717cec9e6626718d10f33d7c97b",
+    "calls": [
+      0,
+      0,
+      1
+    ]
+  },
+  "test/annexB/language/expressions/yield/star-iterable-throw-emulates-undefined-throws-when-called.js": {
+    "profile": "htmlDDADelegate",
+    "sha256": "506e714b0a153d3cbcada1335435a0dcf2421ddfa40a017950f684b96e449d09",
+    "calls": [
+      0,
+      0,
+      1
+    ]
+  },
+  "test/annexB/language/statements/for-of/iterator-close-return-emulates-undefined-throws-when-called.js": {
+    "profile": "htmlDDADelegate",
+    "sha256": "fb01caed6dda66a677f3ed1df9c3b8b6a334390407c23fdc021c8388525b39bf",
+    "calls": [
+      1,
+      0,
+      0
+    ]
+  },
+  "test/staging/sm/generators/yield-star-throw-htmldda.js": {
+    "profile": "htmlDDADelegate",
+    "sha256": "06d9452cfa35cb41e55f9eeb4ecb36af4557b11a6a3da5357ffaa30067dadc93",
+    "calls": [
+      0,
+      0,
+      1
+    ]
+  },
+  "test/annexB/language/statements/class/subclass/superclass-emulates-undefined.js": {
+    "profile": "htmlDDAHeritage",
+    "sha256": "8b270e361612a5325213778ca8a0bcf11a6ab0fedcb8a0c139e963ea7f15920a",
+    "calls": [
+      0,
+      0,
+      0
+    ]
+  },
+  "test/annexB/language/statements/class/subclass/superclass-prototype-emulates-undefined.js": {
+    "profile": "htmlDDAHeritage",
+    "sha256": "d3f87da6dc59ce519f1bddde17075c77a8f6f1085dec264a29763a9f8d7ccf4b",
+    "calls": [
+      0,
+      0,
+      0
+    ]
+  },
+  "test/staging/sm/Reflect/defineProperty.js": {
+    "profile": "htmlDDAReflect",
+    "sha256": "bbf37b6adcdd49fd59d2b5e0666eab409e625c2cd742eb6906a651cbf0742ee1",
+    "calls": [
+      0,
+      0,
+      0
+    ]
+  },
+  "test/staging/sm/expressions/nullish-coalescing.js": {
+    "profile": "htmlDDANullish",
+    "sha256": "a24ad864d09bcf3ff91675cbfd9615ef7a65197d1f43785f6b393c0b9e0b0a6d",
+    "calls": [
+      0,
+      0,
+      0
+    ]
   }
 }

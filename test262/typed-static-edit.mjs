@@ -11,6 +11,9 @@ const root = "test/built-ins/TypedArray/";
 const from = /^from\/from-(array|typedarray|typedarray-into-itself)-mapper-(detaches-result|makes-result-out-of-bounds)\.js$/;
 
 function script(path) {
+  if (path === root + "from/iterated-array-changed-by-tonumber.js") {
+    return {profile:"typedFromTruncate",includes:[],features:["TypedArray"]};
+  }
   if (path === root + "of/resized-with-out-of-bounds-and-in-bounds-indices.js") {
     return {profile:"typedOfEdit",includes:[],features:["TypedArray","resizable-arraybuffer"]};
   }
@@ -41,8 +44,48 @@ export function typedStaticEditPlan(row,source,harness,profile) {
   assert.equal(sha256(source),row.sha256,row.path);
   for (const name of row.harness) assert.equal(sha256(harness.get(name)),helpers.get(name),name);
   const spec = script(row.path);
+  if (profile === "typedFromTruncate") return ctx => truncate(ctx,row.path);
   if (profile === "typedOfEdit") return ctx => ofItems(ctx,row.path);
   return ctx => mapped(ctx,row.path,spec);
+}
+
+// Only the second realm has a temporary retrieval point on this input.
+// Keep both original receiver objects. The iterator is fully consumed
+// before invoking the constructor, including when it aliases the target.
+function watchSource(ctx,path,input,next,values) {
+  const key = ctx.Symbol.iterator;
+  assert.equal(Object.hasOwn(input,key),false,path);
+  const native = input[key];
+  const method = new Proxy(native,{
+    apply(fn,self,args) {
+      next("iterator");
+      assert.equal(self,input,path);
+      assert.equal(args.length,0,path);
+      const it = Reflect.apply(fn,self,args);
+      const originalNext = it.next;
+      let i = 0;
+      Object.defineProperty(it,"next",{configurable:true,value:new Proxy(originalNext,{
+        apply(fn,receiver,args) {
+          const done = i === values.length;
+          next(done ? "done" : "item");
+          assert.equal(receiver,it,path);
+          assert.equal(args.length,0,path);
+          const r = Reflect.apply(fn,receiver,args);
+          assert.equal(r.done,done,path);
+          assert.equal(r.value,done ? undefined : values[i],path);
+          ++i;
+          return r;
+        },
+      })});
+      return it;
+    },
+  });
+  Object.defineProperty(input,key,{configurable:true,get() {
+    next("method");
+    assert.equal(this,input,path);
+    return method;
+  }});
+  return () => { assert.equal(Reflect.deleteProperty(input,key),true,path); };
 }
 
 function mapped(ctx,path,{detach,array,alias}) {
@@ -110,45 +153,6 @@ function mapped(ctx,path,{detach,array,alias}) {
     },
   });
 
-  // Only the second realm has a temporary retrieval point on this input.
-  // Keep both original receiver objects. The iterator is fully consumed
-  // before invoking the constructor, including when it aliases the target.
-  function watchSource() {
-    const key = ctx.Symbol.iterator;
-    assert.equal(Object.hasOwn(input,key),false,path);
-    const native = input[key];
-    const method = new Proxy(native,{
-      apply(fn,self,args) {
-        next("iterator");
-        assert.equal(self,input,path);
-        assert.equal(args.length,0,path);
-        const it = Reflect.apply(fn,self,args);
-        const originalNext = it.next;
-        let i = 0;
-        Object.defineProperty(it,"next",{configurable:true,value:new Proxy(originalNext,{
-          apply(fn,receiver,args) {
-            const done = i === 3;
-            next(done ? "done" : "item");
-            assert.equal(receiver,it,path);
-            assert.equal(args.length,0,path);
-            const r = Reflect.apply(fn,receiver,args);
-            assert.equal(r.done,done,path);
-            assert.equal(r.value,done ? undefined : i,path);
-            ++i;
-            return r;
-          },
-        })});
-        return it;
-      },
-    });
-    Object.defineProperty(input,key,{configurable:true,get() {
-      next("method");
-      assert.equal(this,input,path);
-      return method;
-    }});
-    return () => { assert.equal(Reflect.deleteProperty(input,key),true,path); };
-  }
-
   Static.from = new Proxy(Static.from,{
     apply(fn,self,args) {
       next("from");
@@ -193,7 +197,7 @@ function mapped(ctx,path,{detach,array,alias}) {
           return result;
         },
       });
-      const restore = watchSource();
+      const restore = watchSource(ctx,path,input,next,[0,1,2]);
       try {
         returned = Reflect.apply(fn,ctor,[input,callback]);
       } finally {
@@ -326,5 +330,100 @@ function ofItems(ctx,path) {
     assert.equal(checked,10,path);
     assert.equal(returned,target,path);
     view([0,2,3,0]);
+  };
+}
+
+function truncate(ctx,path) {
+  const C = ctx.Int32Array, Static = Object.getPrototypeOf(C);
+  const actions = [
+    "from","method","iterator","item","item","item","done",
+    "constructor","valueOf","return","check","check","check","check",
+  ];
+  let cursor = 0, checks = 0, input, target, returned;
+  function next(op) {
+    assert.equal(op,actions[cursor++],path);
+  }
+  function empty() {
+    assert.equal(input.length,0,path);
+    for (let k=0;k<3;k++) assert.equal(k in input,false,path);
+  }
+  function cells(expected) {
+    assert.equal(Object.getPrototypeOf(target),C.prototype,path);
+    assert.equal(target.length,3,path);
+    assert.equal(target.byteLength,12,path);
+    assert.equal(target.buffer.resizable,false,path);
+    assert.deepEqual([target[0],target[1],target[2]],expected,path);
+  }
+  Static.from = new Proxy(Static.from,{
+    apply(fn,self,args) {
+      next("from");
+      assert.equal(self,C,path);
+      assert.equal(args.length,1,path);
+      input = args[0];
+      assert.equal(Object.getPrototypeOf(input),ctx.Array.prototype,path);
+      assert.equal(input.length,3,path);
+      const item = input[1];
+      assert.equal(Object.getPrototypeOf(item),ctx.Object.prototype,path);
+      assert.deepEqual(Reflect.ownKeys(item),["valueOf"],path);
+      const values = [0,item,2];
+      function original() {
+        assert.equal(input.length,3,path);
+        for (let i=0;i<3;i++) assert.equal(input[i],values[i],path);
+      }
+      original();
+      const restore = watchSource(ctx,path,input,next,values);
+      const ctor = new Proxy(self,{
+        construct(base,args,newTarget) {
+          next("constructor");
+          assert.equal(newTarget,ctor,path);
+          assert.deepEqual(Array.from(args),[3],path);
+          original();
+          target = Reflect.construct(base,args,base);
+          cells([0,0,0]);
+          return target;
+        },
+      });
+      item.valueOf = new Proxy(item.valueOf,{
+        apply(fn,receiver,args) {
+          next("valueOf");
+          assert.equal(receiver,item,path);
+          assert.equal(args.length,0,path);
+          original();
+          cells([0,0,0]);
+          const value = Reflect.apply(fn,receiver,args);
+          assert.equal(value,100,path);
+          empty();
+          cells([0,0,0]);
+          return value;
+        },
+      });
+      try {
+        returned = Reflect.apply(fn,ctor,args);
+      } finally {
+        restore();
+      }
+      next("return");
+      assert.equal(target,returned,path);
+      empty();
+      cells([0,100,2]);
+      return returned;
+    },
+  });
+  ctx.assert.sameValue = new Proxy(ctx.assert.sameValue,{
+    apply(fn,self,args) {
+      next("check");
+      const value = [3,0,100,2][checks++];
+      assert.equal(args.length,2,path);
+      assert.equal(args[0],value,path);
+      assert.equal(args[1],value,path);
+      return Reflect.apply(fn,self,args);
+    },
+  });
+  return completion => {
+    assert.equal(completion,undefined,path);
+    assert.equal(cursor,actions.length,path);
+    assert.equal(target,returned,path);
+    empty();
+    cells([0,100,2]);
   };
 }

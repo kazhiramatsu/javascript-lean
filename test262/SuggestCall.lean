@@ -61,9 +61,6 @@ import Test262AtomicStoreViews
 import Test262AtomicLockFree
 import Test262AtomicPause
 import Test262AtomicAgent
-import Test262AsyncAtomicAgent
-import Test262AsyncAtomicFast
-import Test262AsyncAtomicExpiry
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -858,30 +855,6 @@ private def atomicAgentCandidate (body : String) : Bool :=
     | some p => AtomicAgent.check p
     | none => false
 
-private def asyncAtomicAgentCandidate (body : String) : Bool :=
-  match AsyncAtomicAgent.lex body with
-  | .error _ => false
-  | .ok ts =>
-    match AsyncAtomicAgent.parse ts with
-    | some p => AsyncAtomicAgent.check p
-    | none => false
-
-private def asyncAtomicFastCandidate (body : String) : Bool :=
-  match AsyncAtomicFast.lex body with
-  | .error _ => false
-  | .ok ts =>
-    match AsyncAtomicFast.parse ts with
-    | some p => AsyncAtomicFast.check p
-    | none => false
-
-private def asyncAtomicExpiryCandidate (body : String) : Bool :=
-  match AsyncAtomicExpiry.lex body with
-  | .error _ => false
-  | .ok ts =>
-    match AsyncAtomicExpiry.parse ts with
-    | some p => AsyncAtomicExpiry.check p
-    | none => false
-
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["callMember"] => do
@@ -1271,18 +1244,6 @@ private def choose (kind header body : String) : Option String :=
   | ["atomicAgent"] => do
     guard (headerOK header)
     guard (atomicAgentCandidate body)
-    return kind
-  | ["asyncAtomicAgent"] => do
-    guard (headerOK header)
-    guard (asyncAtomicAgentCandidate body)
-    return kind
-  | ["asyncAtomicFast"] => do
-    guard (headerOK header)
-    guard (asyncAtomicFastCandidate body)
-    return kind
-  | ["asyncAtomicExpiry"] => do
-    guard (headerOK header)
-    guard (asyncAtomicExpiryCandidate body)
     return kind
   | _ => none
 

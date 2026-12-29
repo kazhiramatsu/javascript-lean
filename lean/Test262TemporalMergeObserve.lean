@@ -27,7 +27,7 @@ theorem day_digits (d : Date) : readDigits d = d.day := by
 def toDate (v : DateValue) (s : Civil.System) : Fields :=
   (v.fields .yearMonth).merge s.eras {day := some 1}
 
-def reference (v : DateValue) (p : Program) (deriveDay : Bool) : Bool :=
+def reference (v : DateValue) (p : Params) (deriveDay : Bool) : Bool :=
   if p.kind ≠ .yearMonth then !deriveDay
   else if !deriveDay then decide (readDigits (datePart v) = 1)
   else
@@ -36,13 +36,13 @@ def reference (v : DateValue) (p : Program) (deriveDay : Bool) : Bool :=
     | none => false
     | some d => decide (d.place.day = 1 ∧ readDigits (datePart v) = (datePart d).day)
 
-def ReferenceDay (v : DateValue) (p : Program) (deriveDay : Bool) : Prop :=
+def ReferenceDay (v : DateValue) (p : Params) (deriveDay : Bool) : Prop :=
   if p.kind ≠ .yearMonth then deriveDay = false
   else if !deriveDay then (datePart v).day = 1
   else ∃ d, Resolved (toDate v p.system) p.system .date d ∧
     d.place.day = 1 ∧ (datePart v).day = (datePart d).day
 
-theorem reference_day {v : DateValue} {p : Program} {b : Bool} (ok : reference v p b) :
+theorem reference_day {v : DateValue} {p : Params} {b : Bool} (ok : reference v p b) :
     ReferenceDay v p b := by
   unfold reference at ok
   unfold ReferenceDay
@@ -72,10 +72,10 @@ def project (k : CalendarYear.Kind) (v : DateValue) : Payload :=
 def plain (k : CalendarYear.Kind) : CalendarYear.Kind :=
   if k = .zoned then .dateTime else k
 
-def Expected.ok (e : Expected) (p : Program) (v : DateValue) : Bool :=
+def Expected.ok (e : Expected) (p : Params) (v : DateValue) : Bool :=
   decide (v.read p.system p.kind = e.view) && reference v p e.deriveDay
 
-structure Observed (e : Expected) (p : Program) (v : DateValue) : Prop where
+structure Observed (e : Expected) (p : Params) (v : DateValue) : Prop where
   reference : ReferenceDay v p e.deriveDay
   type : (project p.kind v).family = (plain p.kind).family
   fields : decode p.system p.kind v.place.year (project p.kind v) = some e.view
@@ -91,7 +91,7 @@ theorem projection (k : CalendarYear.Kind) (v : DateValue) :
       (localClock .zoned (datePart v)).symm⟩
   | _ => exact ⟨rfl,rfl,rfl⟩
 
-theorem observed {e : Expected} {v : DateValue} {p : Program} {f : Fields}
+theorem observed {e : Expected} {v : DateValue} {p : Params} {f : Fields}
     (built : Resolved f p.system p.kind v) (h : e.ok p v) : Observed e p v := by
   obtain ⟨eq,h⟩ := Bool.and_eq_true_iff.mp h
   have view : v.read p.system p.kind = e.view := of_decide_eq_true eq

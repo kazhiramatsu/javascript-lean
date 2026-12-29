@@ -1,0 +1,47 @@
+import Test262TemporalDay
+import Test262TemporalEnd
+import Test262TemporalSeriesFragments
+import Test262TemporalMerge
+import Lean.Data.Json
+
+set_option Elab.async false
+set_option maxHeartbeats 6000000
+set_option maxRecDepth 18000
+open JsProof.Test262 JsProof.Values
+
+private def choose (kind header body : String) : Option String :=
+  match kind.splitOn "/" with
+  | ["temporalDay"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalDay.lexAll body | none
+    let p ← TemporalDay.parse ts
+    guard (TemporalDay.check p)
+    return kind
+  | ["temporalEnd"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalEnd.lexAll body | none
+    let p ← TemporalEnd.parse ts
+    guard (TemporalEnd.check p)
+    return kind
+  | ["temporalSeries"] => do
+    guard (headerOK header)
+    let (_,p) ← TemporalSeries.Fragments.propose body
+    guard (TemporalSeries.check p)
+    return kind
+  | ["temporalMerge"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalMerge.lexAll body | none
+    let p ← TemporalMerge.parse ts
+    guard (TemporalMerge.check p)
+    return kind
+  | _ => none
+
+def main : IO Unit := do
+  let stdin ← IO.getStdin
+  repeat
+    let line ← stdin.getLine
+    if line.isEmpty then break
+    let .ok (.arr #[.str id, .str kind, .str header, .str body]) := Lean.Json.parse line
+      | throw (IO.userError "invalid input")
+    if let some profile := choose kind header body then
+      IO.println (Lean.Json.arr #[.str profile, .str id]).compress

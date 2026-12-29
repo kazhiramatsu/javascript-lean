@@ -1,0 +1,141 @@
+import Test262TypedFromEdit
+import Test262TypedOfEdit
+import Test262TypedFromTruncate
+import Test262TypedCtorObject
+import Test262TypedCtorPop
+import Test262TypedRABSpan
+import Test262TypedRABOffset
+import Test262TypedRABSlice
+import Test262TypedRABSpecies
+import Lean.Data.Json
+
+set_option Elab.async false
+set_option maxHeartbeats 6000000
+set_option maxRecDepth 18000
+open JsProof.Test262 JsProof.Values
+
+private def typedFromEditCandidate (body : String) : Bool :=
+  match TypedFromEdit.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedFromEdit.parse ts with
+    | some p => TypedFromEdit.verify p
+    | none => false
+
+private def typedOfEditCandidate (body : String) : Bool :=
+  match TypedOfEdit.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedOfEdit.parse ts with
+    | some p => TypedOfEdit.verify p
+    | none => false
+
+private def typedFromTruncateCandidate (body : String) : Bool :=
+  match TypedFromTruncate.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedFromTruncate.parse ts with
+    | some p => TypedFromTruncate.verify p
+    | none => false
+
+private def typedCtorObjectCandidate (body : String) : Bool :=
+  match TypedCtorObject.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedCtorObject.parse ts with
+    | some p => TypedCtorObject.verify p
+    | none => false
+
+private def typedCtorPopCandidate (body : String) : Bool :=
+  match TypedCtorPop.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedCtorPop.parse ts with
+    | some p => TypedCtorPop.verify p
+    | none => false
+
+private def typedRABSpanCandidate (body : String) : Bool :=
+  match TypedRABSpan.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedRABSpan.parse ts with
+    | some p => TypedRABSpan.verify p
+    | none => false
+
+private def typedRABOffsetCandidate (body : String) : Bool :=
+  match TypedRABOffset.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedRABOffset.parse ts with
+    | some p => TypedRABOffset.verify p
+    | none => false
+
+private def typedRABSliceCandidate (body : String) : Bool :=
+  match TypedRABSlice.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedRABSlice.parse ts with
+    | some p => TypedRABSlice.verify p
+    | none => false
+
+private def typedRABSpeciesCandidate (body : String) : Bool :=
+  match TypedRABSpecies.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedRABSpecies.parse ts with
+    | some p => TypedRABSpecies.verify p
+    | none => false
+
+private def choose (kind header body : String) : Option String :=
+  match kind.splitOn "/" with
+  | ["typedFromDetach"] => do
+    guard (headerOK header)
+    guard (typedFromEditCandidate body)
+    return kind
+  | ["typedFromShrink"] => do
+    guard (headerOK header)
+    guard (typedFromEditCandidate body)
+    return kind
+  | ["typedOfEdit"] => do
+    guard (headerOK header)
+    guard (typedOfEditCandidate body)
+    return kind
+  | ["typedFromTruncate"] => do
+    guard (headerOK header)
+    guard (typedFromTruncateCandidate body)
+    return kind
+  | ["typedCtorObject"] => do
+    guard (headerOK header)
+    guard (typedCtorObjectCandidate body)
+    return kind
+  | ["typedCtorPop"] => do
+    guard (headerOK header)
+    guard (typedCtorPopCandidate body)
+    return kind
+  | ["typedRABSpan"] => do
+    guard (headerOK header)
+    guard (typedRABSpanCandidate body)
+    return kind
+  | ["typedRABOffset"] => do
+    guard (headerOK header)
+    guard (typedRABOffsetCandidate body)
+    return kind
+  | ["typedRABSlice"] => do
+    guard (headerOK header)
+    guard (typedRABSliceCandidate body)
+    return kind
+  | ["typedRABSpecies"] => do
+    guard (headerOK header)
+    guard (typedRABSpeciesCandidate body)
+    return kind
+  | _ => none
+
+def main : IO Unit := do
+  let stdin ← IO.getStdin
+  repeat
+    let line ← stdin.getLine
+    if line.isEmpty then break
+    let .ok (.arr #[.str id, .str kind, .str header, .str body]) := Lean.Json.parse line
+      | throw (IO.userError "invalid input")
+    if let some profile := choose kind header body then
+      IO.println (Lean.Json.arr #[.str profile, .str id]).compress

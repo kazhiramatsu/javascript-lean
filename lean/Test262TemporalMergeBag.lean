@@ -26,12 +26,12 @@ def property (f : Fields) : Part → Option Atom
   | .eraYear => f.eraYear.map .int
   | _ => none
 
-def origin (p : Program) : Part → Option Atom
+def origin (p : Params) (input : Fields) : Part → Option Atom
   | .calendar => some (.text (ascii p.system.name))
   | .timeZone => if p.kind = .zoned then some (.text (ascii "UTC")) else none
   | .hour => (clockFor p.kind).map fun t => .int t.hour
   | .minute => (clockFor p.kind).map fun t => .int t.minute
-  | k => property p.input k
+  | k => property input k
 
 abbrev Source := Part → Option Atom
 

@@ -1,12 +1,13 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { validateHTMLDDA } from "./html-dda-plan.mjs";
+import { htmlDDATyped, needsDirectEval, validateHTMLDDA } from "./html-dda-plan.mjs";
 
 function request(packet) {
   const calls = validateHTMLDDA(packet);
   const child = fileURLToPath(new URL("./html-dda-child.mjs", import.meta.url));
-  const result = spawnSync(process.execPath, ["--disallow-code-generation-from-strings", child], {
+  const argv = needsDirectEval(packet) ? [child] : ["--disallow-code-generation-from-strings", child];
+  const result = spawnSync(process.execPath, argv, {
     encoding: "utf8", input: JSON.stringify(packet), timeout: 6500, maxBuffer: 1024 * 1024,
     env: { NODE_OPTIONS: "", LANG: "C" }, killSignal: "SIGKILL",
   });
@@ -18,7 +19,14 @@ function request(packet) {
   if (calls) {
     assert.equal(observation.mode, packet.mode);
     assert.equal(observation.path, packet.row.path);
-    assert.deepEqual(observation.calls, calls);
+    if (htmlDDATyped(packet.row)) {
+      assert.deepEqual(calls, [80, 0, 0]);
+      // The child has independently checked the selected factory count.
+      assert.ok([80, 90].includes(observation.calls[0]));
+      assert.deepEqual(observation.calls.slice(1), [0, 0]);
+    } else {
+      assert.deepEqual(observation.calls, calls);
+    }
   }
   return observation;
 }

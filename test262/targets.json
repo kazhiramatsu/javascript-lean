@@ -46944,5 +46944,175 @@
   "asyncAtomicExpiry": [
     "test/built-ins/Atomics/waitAsync/bigint/true-for-timeout-agent.js",
     "test/built-ins/Atomics/waitAsync/true-for-timeout-agent.js"
+  ],
+  "htmlDDAFrom": [
+    "test/annexB/built-ins/Array/from/iterator-method-emulates-undefined.js"
+  ],
+  "htmlDDATypedFrom": [
+    "test/annexB/built-ins/TypedArrayConstructors/from/iterator-method-emulates-undefined.js"
+  ],
+  "typedFromTruncate": [
+    "test/built-ins/TypedArray/from/iterated-array-changed-by-tonumber.js"
+  ],
+  "htmlDDAAsync": [
+    "test/annexB/language/statements/for-await-of/iterator-close-return-emulates-undefined-throws-when-called.js"
+  ],
+  "htmlDDADelegate": [
+    "test/annexB/language/expressions/yield/star-iterable-return-emulates-undefined-throws-when-called.js",
+    "test/annexB/language/expressions/yield/star-iterable-throw-emulates-undefined-throws-when-called.js",
+    "test/annexB/language/statements/for-of/iterator-close-return-emulates-undefined-throws-when-called.js",
+    "test/staging/sm/generators/yield-star-throw-htmldda.js"
+  ],
+  "asyncAtomicBoundary": [
+    "test/built-ins/Atomics/waitAsync/bigint/good-views.js",
+    "test/built-ins/Atomics/waitAsync/good-views.js"
+  ],
+  "temporalDay": [
+    "test/intl402/Temporal/PlainDate/prototype/with/constrain-day-buddhist.js",
+    "test/intl402/Temporal/PlainDate/prototype/with/constrain-day-chinese.js",
+    "test/intl402/Temporal/PlainDate/prototype/with/constrain-day-coptic.js",
+    "test/intl402/Temporal/PlainDate/prototype/with/constrain-day-dangi.js",
+    "test/intl402/Temporal/PlainDate/prototype/with/constrain-day-ethioaa.js",
+    "test/intl402/Temporal/PlainDate/prototype/with/constrain-day-ethiopic.js",
+    "test/intl402/Temporal/PlainDate/prototype/with/constrain-day-gregory.js",
+    "test/intl402/Temporal/PlainDate/prototype/with/constrain-day-hebrew.js",
+    "test/intl402/Temporal/PlainDate/prototype/with/constrain-day-islamic-civil.js",
+    "test/intl402/Temporal/PlainDate/prototype/with/constrain-day-islamic-tbla.js",
+    "test/intl402/Temporal/PlainDate/prototype/with/constrain-day-japanese.js",
+    "test/intl402/Temporal/PlainDate/prototype/with/constrain-day-persian.js",
+    "test/intl402/Temporal/PlainDate/prototype/with/constrain-day-roc.js",
+    "test/intl402/Temporal/PlainDate/prototype/with/leap-months-chinese.js",
+    "test/intl402/Temporal/PlainDate/prototype/with/leap-months-dangi.js",
+    "test/intl402/Temporal/PlainDate/prototype/with/leap-months-hebrew.js",
+    "test/intl402/Temporal/PlainDate/prototype/with/leap-year-buddhist.js",
+    "test/intl402/Temporal/PlainDate/prototype/with/leap-year-coptic.js",
+    "test/intl402/Temporal/PlainDate/prototype/with/leap-year-ethioaa.js",
+    "test/intl402/Temporal/PlainDate/prototype/with/leap-year-ethiopic.js",
+    "test/intl402/Temporal/PlainDate/prototype/with/leap-year-gregory.js",
+    "test/intl402/Temporal/PlainDate/prototype/with/leap-year-hebrew.js",
+    "test/intl402/Temporal/PlainDate/prototype/with/leap-year-indian.js",
+    "test/intl402/Temporal/PlainDate/prototype/with/leap-year-islamic-civil.js",
+    "test/intl402/Temporal/PlainDate/prototype/with/leap-year-islamic-tbla.js",
+    "test/intl402/Temporal/PlainDate/prototype/with/leap-year-japanese.js",
+    "test/intl402/Temporal/PlainDate/prototype/with/leap-year-roc.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/constrain-day-buddhist.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/constrain-day-chinese.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/constrain-day-coptic.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/constrain-day-dangi.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/constrain-day-ethioaa.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/constrain-day-ethiopic.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/constrain-day-gregory.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/constrain-day-hebrew.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/constrain-day-islamic-civil.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/constrain-day-islamic-tbla.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/constrain-day-japanese.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/constrain-day-persian.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/constrain-day-roc.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/leap-months-chinese.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/leap-months-dangi.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/leap-months-hebrew.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/leap-year-buddhist.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/leap-year-coptic.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/leap-year-ethioaa.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/leap-year-ethiopic.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/leap-year-gregory.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/leap-year-hebrew.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/leap-year-indian.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/leap-year-islamic-civil.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/leap-year-islamic-tbla.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/leap-year-japanese.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/leap-year-roc.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/with/leap-months-chinese.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/with/leap-months-dangi.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/with/leap-months-hebrew.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/constrain-day-buddhist.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/constrain-day-chinese.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/constrain-day-coptic.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/constrain-day-dangi.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/constrain-day-ethioaa.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/constrain-day-ethiopic.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/constrain-day-gregory.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/constrain-day-hebrew.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/constrain-day-islamic-civil.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/constrain-day-islamic-tbla.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/constrain-day-japanese.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/constrain-day-persian.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/constrain-day-roc.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/leap-months-chinese.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/leap-months-dangi.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/leap-months-hebrew.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/leap-year-buddhist.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/leap-year-coptic.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/leap-year-ethioaa.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/leap-year-ethiopic.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/leap-year-gregory.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/leap-year-hebrew.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/leap-year-indian.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/leap-year-islamic-civil.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/leap-year-islamic-tbla.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/leap-year-japanese.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/leap-year-roc.js"
+  ],
+  "typedCtorObject": [
+    "test/built-ins/TypedArrayConstructors/ctors-bigint/object-arg/as-generator-iterable-returns.js",
+    "test/built-ins/TypedArrayConstructors/ctors/object-arg/as-generator-iterable-returns.js",
+    "test/built-ins/TypedArrayConstructors/ctors/object-arg/iterated-array-changed-by-tonumber.js",
+    "test/built-ins/TypedArrayConstructors/ctors/object-arg/iterator-is-null-as-array-like.js",
+    "test/built-ins/TypedArrayConstructors/ctors/object-arg/returns.js"
+  ],
+  "htmlDDAHeritage": [
+    "test/annexB/language/statements/class/subclass/superclass-emulates-undefined.js",
+    "test/annexB/language/statements/class/subclass/superclass-prototype-emulates-undefined.js"
+  ],
+  "typedCtorPop": [
+    "test/built-ins/TypedArrayConstructors/ctors/object-arg/iterated-array-with-modified-array-iterator.js"
+  ],
+  "temporalEnd": [
+    "test/intl402/Temporal/PlainDate/prototype/with/wrapping-at-end-of-month-buddhist.js",
+    "test/intl402/Temporal/PlainDate/prototype/with/wrapping-at-end-of-month-coptic.js",
+    "test/intl402/Temporal/PlainDate/prototype/with/wrapping-at-end-of-month-ethioaa.js",
+    "test/intl402/Temporal/PlainDate/prototype/with/wrapping-at-end-of-month-ethiopic.js",
+    "test/intl402/Temporal/PlainDate/prototype/with/wrapping-at-end-of-month-gregory.js",
+    "test/intl402/Temporal/PlainDate/prototype/with/wrapping-at-end-of-month-japanese.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/wrapping-at-end-of-month-buddhist.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/wrapping-at-end-of-month-coptic.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/wrapping-at-end-of-month-ethioaa.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/wrapping-at-end-of-month-ethiopic.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/wrapping-at-end-of-month-gregory.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/wrapping-at-end-of-month-japanese.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/wrapping-at-end-of-month-buddhist.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/wrapping-at-end-of-month-coptic.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/wrapping-at-end-of-month-ethioaa.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/wrapping-at-end-of-month-ethiopic.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/wrapping-at-end-of-month-gregory.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/wrapping-at-end-of-month-japanese.js"
+  ],
+  "typedRABSpan": [
+    "test/built-ins/TypedArray/prototype/subarray/coerced-begin-end-grow.js",
+    "test/built-ins/TypedArray/prototype/subarray/coerced-begin-end-shrink.js"
+  ],
+  "typedRABOffset": [
+    "test/built-ins/TypedArray/prototype/subarray/result-byteOffset-from-out-of-bounds.js"
+  ],
+  "htmlDDAReflect": [
+    "test/staging/sm/Reflect/defineProperty.js"
+  ],
+  "typedRABSlice": [
+    "test/built-ins/TypedArray/prototype/slice/coerced-start-end-grow.js",
+    "test/built-ins/TypedArray/prototype/slice/coerced-start-end-shrink.js"
+  ],
+  "temporalSeries": [
+    "test/intl402/Temporal/PlainDate/prototype/with/constrain-day-indian.js",
+    "test/intl402/Temporal/PlainDate/prototype/with/constrain-day-islamic-umalqura.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/constrain-day-indian.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/constrain-day-islamic-umalqura.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/constrain-day-indian.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/constrain-day-islamic-umalqura.js"
+  ],
+  "typedRABSpecies": [
+    "test/built-ins/TypedArray/prototype/slice/speciesctor-resize.js"
+  ],
+  "htmlDDANullish": [
+    "test/staging/sm/expressions/nullish-coalescing.js"
   ]
 }

@@ -248,6 +248,12 @@
       "proved": 43517,
       "provedVariants": 83474,
       "digest": "9523d57e303aa28a45da0bb10584e9482838c5d3a7e84a9e3e245420d231b6c1"
+    },
+    {
+      "label": "43651 files with all IsHTMLDDA cases",
+      "proved": 43651,
+      "provedVariants": 83742,
+      "digest": "40e0ca7925d915060d83c9eefad73a885fbe6e2692d43cb5b26fe825083030e5"
     }
   ]
 }

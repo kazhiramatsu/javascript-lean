@@ -90,6 +90,29 @@ const source = `
         typeof Object.getOwnPropertyDescriptor(Iterator.prototype,k).value === "function")
     }
   \`).runInContext(context);
+  // A species constructor can return storage overlapping the source.
+  // Under forward copying the first read propagates through the overlap.
+  const overlappingSlice = new Script(\`
+    (() => {
+      const answers = {};
+      for (const C of [Int8Array,Uint8Array,Uint8ClampedArray,Int16Array,Uint16Array,
+        Int32Array,Uint32Array,globalThis.Float16Array,Float32Array,Float64Array,
+        BigInt64Array,BigUint64Array].filter(Boolean)) {
+        for (const Buffer of [ArrayBuffer,SharedArrayBuffer]) for (const maximum of [false,true]) {
+          const size = 6 * C.BYTES_PER_ELEMENT;
+          const buffer = new Buffer(size,maximum ? {maxByteLength:2*size} : undefined);
+          const a = new C(buffer);
+          const big = C === BigInt64Array || C === BigUint64Array;
+          a.set([11,22,33,44,55,66].map(big ? BigInt : Number));
+          a.constructor = {[Symbol.species]:function () { return new C(buffer,2*C.BYTES_PER_ELEMENT); }};
+          const result = a.slice(1,4);
+          const key = Array.from(result).join();
+          (answers[key] ??= []).push([C.name,Buffer.name,maximum]);
+        }
+      }
+      return answers;
+    })()
+  \`).runInContext(context,{timeout:1000});
   const substitutions = new Script(\`
     (() => {
       function run(groups) {
@@ -261,7 +284,7 @@ const source = `
   (async () => {
     const calls = { source:await importCalls("source"), defer:await importCalls("defer"), wasm:await sourceObject(), abstract:abstractSource(), graph:await sourceGraph() };
     console.log(JSON.stringify({
-    calls, temporalIsolation, iterator, substitutions, regExpPairs, regExpSets, argumentIterators, localeProperties, calendars, node: process.versions.node, v8: process.versions.v8, temporal, module: parses("export {};"),
+    calls, temporalIsolation, overlappingSlice, iterator, substitutions, regExpPairs, regExpSets, argumentIterators, localeProperties, calendars, node: process.versions.node, v8: process.versions.v8, temporal, module: parses("export {};"),
     deferred: parses('import defer * as ns from "./dep.js";'),
     source: parses('import source value from "./dep.js";')
     }));
