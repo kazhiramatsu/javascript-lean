@@ -80,6 +80,37 @@ test("the reserved name resolves to an empty Wasm Module Source in both Script m
   assert.throws(() => route({ ...plain.row, features:["dynamic-import"] }, plain.profile));
 });
 
+test("module source intrinsics are realm-local and require each assertion", () => {
+  const harness = new Map(helpers);
+  harness.set("assert.js", "var assert={sameValue(a,b){if(!Object.is(a,b)) throw Error('value');}," +
+    "throws(t,f){try{f()}catch(e){if(e.constructor===t)return}throw Error('error type')}};");
+  harness.set("propertyHelper.js","function verifyProperty(o,k,d) {" +
+    "assert.sameValue(o[k],d.value); if (d.configurable) delete o[k]; }");
+  const header = "assert.sameValue(typeof $262.AbstractModuleSource,'function');";
+  const build = (file, body, helper = false) => {
+    const profile = helper ? "moduleSourceRealmHelper" : "moduleSourceRealm";
+    const source = "/*---\nflags: [module]\nfeatures: [source-phase-imports]\n" +
+      (helper ? "includes: [propertyHelper.js]\n" : "") + "---*/\n" + header + body;
+    const row = metadata(source,"test/built-ins/AbstractModuleSource/" + file + ".js");
+    route(row,profile);
+    return {row,profile,source,dependencies:[]};
+  };
+  const length = build("length","verifyProperty($262.AbstractModuleSource,'length'," +
+    "{value:0,writable:false,enumerable:false,configurable:true});",true);
+  const ctor = build("throw-from-constructor","assert.throws(TypeError,()=>new $262.AbstractModuleSource());");
+  const parent = build("proto","assert.sameValue(Object.getPrototypeOf($262.AbstractModuleSource),Function.prototype);");
+  assert.equal(observeModules([length,ctor,parent,length],harness),4);
+  assert.throws(() => route(ctor.row,length.profile));
+  assert.throws(() => route({...length.row,features:[]},length.profile));
+  assert.throws(() => route({...ctor.row,flags:[],modes:["sloppy","strict"]},ctor.profile));
+  assert.throws(() => dependenciesFor({},ctor.row,["./other.js"],ctor.profile));
+  assert.throws(() => observeModules([{...parent,source:header}],harness));
+  assert.throws(() => observeModules([{...ctor,source:header+"assert.throws(TypeError,()=>{throw new TypeError()});"+header}],harness));
+  const unchanged = new Map(harness);
+  unchanged.set("propertyHelper.js","function verifyProperty() {}");
+  assert.throws(() => observeModules([length],unchanged));
+});
+
 test("active scripts isolate fulfilled imports, empty requests and nested refusals", () => {
   const harness = new Map(helpers);
   harness.set("assert.js", "var assert={sameValue(a,b){if(a!==b)throw Error('different');}};");

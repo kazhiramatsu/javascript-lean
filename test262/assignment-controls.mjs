@@ -60,6 +60,7 @@ export function compareAssignments(harness) {
     ["Test262DescriptorBagOrdinary",7], ["Test262DescriptorBagWrong",5],
     ["Test262DynamicFormalsOrdinary",7], ["Test262DynamicFormalsWrong",3],
     ["Test262BoundDispatchOrdinary",4], ["Test262BoundDispatchWrong",3],
+    ["Test262PrototypeGlobalsOrdinary",6], ["Test262PrototypeGlobalsWrong",7],
     ["Test262ArrayShadowOrdinary",8], ["Test262ArrayShadowWrong",6],
     ["Test262LengthOperandOrdinary",7], ["Test262LengthOperandWrong",6],
     ["Test262FreshSealOrdinary",4], ["Test262FreshSealDynamic",2],

@@ -46,6 +46,7 @@ import { typedCtorIndexProfile, typedCtorIndexMetadata, typedCtorIndexPlan } fro
 import { joinResizeProfile, joinResizeMetadata, joinResizePlan } from "./typed-join-resize.mjs";
 import { typedJoinProfile, typedJoinMetadata, typedJoinPlan } from "./typed-join.mjs";
 import { typedWindowProfile, typedWindowMetadata, typedWindowPlan } from "./typed-window.mjs";
+import { sourceRealm, sourceRealmProfile, validateSourceRealm } from "./module-source-realm.mjs";
 import { typedInputProfile, typedInputMetadata, typedInputPlan } from "./typed-input.mjs";
 import { typedRangeProfile, typedRangeMetadata, typedRangePlan } from "./typed-range.mjs";
 import { typedSetProfile, typedSetMetadata, typedSetPlan } from "./typed-set.mjs";
@@ -3460,16 +3461,23 @@ const modules = [
   "Test262BoundIntrinsicRun", "Test262BoundIntrinsicRead", "Test262BoundIntrinsic",
   "Test262BoundDispatchCore", "Test262BoundDispatchShadow", "Test262BoundDispatchRun",
   "Test262BoundDispatchRead", "Test262BoundDispatch",
+  "Test262ModuleSourceRealm", "Test262ModuleSourceSlots", "Test262ModuleSourceRealmRead", "Test262ModuleSourceRealmProof",
   "Test262ObjectAttributesLocked", "Test262ObjectAttributesLoop", "Test262ObjectAttributesCreation",
   "Test262ObjectAttributesOutcome", "Test262ObjectAttributesRead", "Test262ObjectAttributes",
   "ObjectTypedInput", "ObjectTypedInputRun", "Test262TypedInputRead", "Test262TypedInputRealm",
   "Test262TypedInput",
   "ObjectTypedInputSim", "Test262TypedInputCellsRead", "Test262TypedInputCellsRealm",
   "Test262TypedInputCellsStorage", "Test262TypedInputCells",
+  "Test262PrototypeGlobalsRealm", "Test262PrototypeGlobalsValues", "Test262PrototypeGlobalsEval",
+  "Test262PrototypeGlobalsRun", "Test262PrototypeGlobalsTerms", "Test262PrototypeGlobalsRead",
+  "Test262PrototypeGlobals",
 ];
 const checks = [
+  "Test262PrototypeGlobalsAudit", "Test262PrototypeGlobalsOrdinary", "Test262PrototypeGlobalsWrong",
+  "Test262PrototypeGlobalsBoundary",
   "Test262TypedInputCellsTests",
   "Test262TypedInputTests",
+  "Test262ModuleSourceRealmTests",
   "Test262ObjectAttributesTests",
   "Test262BoundDispatchAudit", "Test262BoundDispatchOrdinary", "Test262BoundDispatchWrong",
   "Test262BoundDispatchBoundary",
@@ -5068,6 +5076,7 @@ const checks = [
   "ObjectArrayAudit", "Test262AssignArrayAudit", "Test262AssignArrayBoundary", "Test262AssignArrayControls"];
 const importScripts = new Set([...streamProfiles, ...optionScripts, ...argumentScripts, ...namespaceScripts, "asyncSourceReject", "asyncDynamic", "asyncMissing", "asyncThen", "asyncThenGlobal"]);
 const moduleGraphs = new Set([
+  "moduleSourceRealm", "moduleSourceRealmHelper",
   cycleProfile, metaProfile, "dynamicUnaryRejected", "dynamicCoveredRejected",
   ...onceProfiles,
   "dynamicFresh", "asyncDynamicReuse", "moduleAsyncReuse",
@@ -6493,6 +6502,7 @@ const profiles = {
   objectAttributes: { phase: "positive", template: "ObjectAttributes" },
   typedInput: { phase: "positive", template: "TypedInput", includes: ["testTypedArray.js"] },
   typedInputCells: { phase: "positive", template: "TypedInputCells", includes: ["testTypedArray.js"] },
+  prototypeGlobals: { phase: "positive", template: "PrototypeGlobals" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6541,6 +6551,8 @@ const profiles = {
   moduleGlobal: { phase: "positive", template: "ModuleGlobal", includes: ["fnGlobalObject.js"] },
   moduleNames: { phase: "positive", template: "ModuleNames" },
   moduleMeta: { phase: "positive", template: "ModuleMeta" },
+  moduleSourceRealm: { phase: "positive", template: "ModuleSourceRealm" },
+  moduleSourceRealmHelper: { phase: "positive", template: "ModuleSourceRealmHelper", includes: ["propertyHelper.js"] },
   moduleNamespace: { phase: "positive", template: "ModuleNamespace" },
   moduleJSON: { phase: "positive", template: "ModuleJSON" },
   moduleJSONProperty: { phase: "positive", template: "ModuleJSONProperty", includes: ["propertyHelper.js"] },
@@ -6856,6 +6868,7 @@ export function route(row, profile) {
   if (isOnce(profile)) return validateOnce(row,profile);
   if (isReuse(profile)) return validateReuse(row, profile);
   if (activeImport(profile)) return validateActive(row, profile);
+  if (sourceRealm(profile)) return validateSourceRealm(row,profile);
   if (profile === "asyncSourceReject") return validateSourceReject(row);
   if (dormant(profile)) return validateDormant(row,profile);
   if (profile === "compoundPrivate" || profile === "memberIdentifier") {
@@ -6975,7 +6988,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,sloppy ? ["noStrict"] : [],row.path);
     assert.deepEqual(row.modes,sloppy ? ["sloppy"] : ["sloppy","strict"],row.path);
   }
-  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper","descriptorFactory","descriptorFactoryHelper","descriptorBag","descriptorMirror","descriptorReceiver","descriptorReceiverHelper","prototypeObservation","prototypeObservationHelper","prototypeChain","prototypeChainHelper","descriptorRecoveryHelper","descriptorHidden","entryFailure","entryArray","entryArrayHelper","entryArrayCompare","entrySequence","entrySequenceCompare","prototypeChange","prototypeAccessor","prototypeBoundary","prototypeBoundaryLegacy","prototypeAttributes","boundNewTarget","boundMetadata","boundMetadataHelper","reflectAbrupt","reflectData","reflectDataHelper","reflectDataCompare","reflectSetter","reflectExtensible","reflectConstruct","objectIdentity","descriptorSnapshotHelper","descriptorCallbacks","boundIntrinsic","boundDispatch","descriptorLine"].includes(profile)) {
+  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper","descriptorFactory","descriptorFactoryHelper","descriptorBag","descriptorMirror","descriptorReceiver","descriptorReceiverHelper","prototypeObservation","prototypeObservationHelper","prototypeChain","prototypeChainHelper","descriptorRecoveryHelper","descriptorHidden","entryFailure","entryArray","entryArrayHelper","entryArrayCompare","entrySequence","entrySequenceCompare","prototypeChange","prototypeAccessor","prototypeBoundary","prototypeBoundaryLegacy","prototypeAttributes","boundNewTarget","boundMetadata","boundMetadataHelper","reflectAbrupt","reflectData","reflectDataHelper","reflectDataCompare","reflectSetter","reflectExtensible","reflectConstruct","objectIdentity","descriptorSnapshotHelper","descriptorCallbacks","boundIntrinsic","boundDispatch","prototypeGlobals","descriptorLine"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.deepEqual(row.modes, ["sloppy","strict"], row.path);
   }
@@ -8204,10 +8217,11 @@ export function selectorFor(kind) {
   if (kind === "boundNewTarget") return "test262/SuggestBoundNewTarget.lean";
   if (kind === "boundMetadata" || kind === "boundMetadataHelper") return "test262/SuggestBoundMetadata.lean";
   if (["reflectRead","reflectReadProperty","reflectReadCompare","objectIdentity"].includes(kind)) return "test262/SuggestReflectData.lean";
-  if (["asyncSourceReject","dynamicSourceDormant","dynamicSourceObject","dynamicSourceObjectSloppy"].includes(kind)) return "test262/SuggestDynamicSource.lean";
+  if (sourceRealm(kind) || ["asyncSourceReject","dynamicSourceDormant","dynamicSourceObject","dynamicSourceObjectSloppy"].includes(kind)) return "test262/SuggestDynamicSource.lean";
   if (kind === "reflectAbrupt") return "test262/SuggestReflectAbrupt.lean";
   if (kind === "boundIntrinsic") return "test262/SuggestBoundIntrinsic.lean";
   if (kind === "boundDispatch") return "test262/SuggestBoundDispatch.lean";
+  if (kind === "prototypeGlobals") return "test262/SuggestPrototypeGlobals.lean";
   if (kind === "boundInvocation") return "test262/SuggestBoundInvocation.lean";
   if (kind === "boundSurface") return "test262/SuggestBoundSurface.lean";
   if (["prototypeChange","prototypeAccessor","prototypeAttributes"].includes(kind)) return "test262/SuggestPrototype.lean";
@@ -8502,6 +8516,11 @@ export function suggestionInputs(inventory) {
     if (/^test\/built-ins\/Function\/prototype\/bind\/(?:15\.3\.4\.5-2-16|S15\.3\.4\.5_A[124])\.js$/.test(row.path) && row.phase === "positive" &&
         !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
       candidates.push(JSON.stringify([row.path,"boundDispatch",...split(inventory.read(row))]));
+      continue;
+    }
+    if (/^test\/built-ins\/(?:Function\/(?:S15\.3(?:\.3_A2_T[12]|_A1)|length\/15\.3\.3\.2-1|prototype\/(?:S15\.3\.4_A(?:1|2_T[123]|3_T2|4)|apply\/S15\.3\.4\.3_A12|bind\/S15\.3\.4\.5_A3|call\/S15\.3\.4\.4_A2_T1))|Object\/prototype\/(?:15\.2\.3\.1|S15\.2\.4_A(?:1_T1|[23])|extensibility))\.js$/.test(row.path) && row.phase === "positive" &&
+        !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
+      candidates.push(JSON.stringify([row.path,"prototypeGlobals",...split(inventory.read(row))]));
       continue;
     }
     if (/^test\/built-ins\/Function\/prototype\/bind\/15\.3\.4\.5-2-[345689]\.js$/.test(row.path) && row.phase === "positive" &&
@@ -9898,7 +9917,7 @@ export function suggestionInputs(inventory) {
     }
     if (Object.hasOwn(graphInputs, row.path)) {
       const source = inventory.read(row);
-      const profile = row.path === metaPath ? metaProfile : streamProfile(row.path) ?? onceProfile(row.path) ?? reuseProfile(row.path) ?? (row.phase === "positive"
+      const profile = row.path === metaPath ? metaProfile : sourceRealmProfile(row.path) ?? streamProfile(row.path) ?? onceProfile(row.path) ?? reuseProfile(row.path) ?? (row.phase === "positive"
         ? (!row.flags.includes("module") ? (!row.flags.includes("async") ?
           (row.flags.length === 0 && row.features.includes("import-attributes") ? "dynamicOptionOrder" : activeProfile(row))
           : row.features.includes("source-phase-imports") ? "asyncSourceReject"
