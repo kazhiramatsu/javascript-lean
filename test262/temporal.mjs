@@ -11,7 +11,7 @@ import { concatMetadata, concatIntrinsics, concatStepPath, concatStepMessage, va
   concatStepCapabilities, checkConcatStepCases } from "./iterator-concat.mjs";
 import { upsertMetadata } from "./upsert.mjs";
 import { isOrdinal, observeOrdinal } from "./temporal-ordinal.mjs";
-import { distanceProfile, observeDistance } from "./temporal-distance.mjs";
+import { distanceProfile, distanceProfiles, observeDistance } from "./temporal-distance.mjs";
 import { moveProfile, moveProfiles, observeMove } from "./temporal-move.mjs";
 import { isBoundary, observeBoundary } from "./temporal-boundary.mjs";
 import { isChain, observeChain } from "./temporal-chain.mjs";
@@ -56,6 +56,10 @@ const profiles = {
   temporalSeries: ["temporalHelpers.js"],
   temporalOrdinal: [],
   temporalDistance: ["temporalHelpers.js"],
+  temporalMatrixDate: ["temporalHelpers.js"],
+  temporalMatrixTime: ["temporalHelpers.js"],
+  temporalMatrixZoned: ["temporalHelpers.js"],
+  temporalMatrixMonth: ["temporalHelpers.js"],
   temporalRows: ["temporalHelpers.js"],
   temporalMoveDate: ["temporalHelpers.js"],
   temporalMoveTime: ["temporalHelpers.js"],
@@ -99,7 +103,7 @@ export function temporalMetadata(row,profile) {
   if (profile === "temporalOrdinal") {
     assert.ok(isOrdinal(path),path);
     assert.deepEqual(row.features,["Temporal"],path);
-  } else if (profile === "temporalDistance") {
+  } else if (distanceProfiles.has(profile)) {
     assert.equal(distanceProfile(path),profile,path);
     assert.deepEqual(row.features,["Temporal","Intl.Era-monthcode"],path);
   } else if (moveProfiles.has(profile)) {
@@ -172,7 +176,7 @@ export function temporalMetadata(row,profile) {
   assert.ok(row.features.includes("Temporal") && row.features.every(feature =>
     (["temporalClock","temporalDefault","temporalAccessor"].includes(profile) && feature === "BigInt") ||
     (["temporalTypes","temporalCalendar","temporalWrong","temporalZoneWrong"].includes(profile) && (feature === "Symbol" || feature === "BigInt")) ||
-    ((profile === "temporalDistance" || moveProfiles.has(profile) || profile === "temporalBoundary" || profile === "temporalChain" || profile === "temporalSeries" || profile === "temporalEnd" || profile === "temporalDay" || profile === "temporalMerge" || profile === "temporalYear" || profile === "temporalMonth") && feature === "Intl.Era-monthcode") ||
+    ((distanceProfiles.has(profile) || moveProfiles.has(profile) || profile === "temporalBoundary" || profile === "temporalChain" || profile === "temporalSeries" || profile === "temporalEnd" || profile === "temporalDay" || profile === "temporalMerge" || profile === "temporalYear" || profile === "temporalMonth") && feature === "Intl.Era-monthcode") ||
     (profile === "temporalBrand" && feature === "Symbol") ||
     ["Temporal","Reflect.construct","arrow-function","Symbol.toStringTag"].includes(feature)),path);
 }
@@ -259,7 +263,7 @@ if (process.argv[1] === entry) {
     checkCalendars(Intl.supportedValuesOf("calendar"));
   if (cases.some(c => c.profile === "temporalRegion"))
     checkRegions(id => new Temporal.ZonedDateTime(0n,id).timeZoneId);
-  if (cases.some(c => c.profile === "temporalDistance" || c.profile === "temporalMerge" || c.profile === "temporalDay" || c.profile === "temporalSeries" || c.profile === "temporalChain" || c.profile === "temporalBoundary" || moveProfiles.has(c.profile) || c.profile === "temporalOrdinal")) checkCivilTables();
+  if (cases.some(c => distanceProfiles.has(c.profile) || c.profile === "temporalMerge" || c.profile === "temporalDay" || c.profile === "temporalSeries" || c.profile === "temporalChain" || c.profile === "temporalBoundary" || moveProfiles.has(c.profile) || c.profile === "temporalOrdinal")) checkCivilTables();
   if (cases.some(c => c.profile === "temporalEra"))
     assert.ok(Intl.supportedValuesOf("calendar").includes("gregory"),"missing Gregorian calendar");
   const scripts = new Map(helpers.map(([name,source]) =>
@@ -344,7 +348,7 @@ if (process.argv[1] === entry) {
             observeZone(row,script,ctx,initialized(row));
           if (item.profile === "temporalNow") observeNow(row,script,ctx,initialized(row));
           if (item.profile === "temporalOrdinal") observeOrdinal(row,script,ctx,initialized(row));
-          if (item.profile === "temporalDistance") observeDistance(row,script,ctx,initialized(row));
+          if (distanceProfiles.has(item.profile)) observeDistance(row,script,ctx,initialized(row));
           if (moveProfiles.has(item.profile)) observeMove(row,script,ctx,initialized(row));
           if (item.profile === "temporalBoundary") observeBoundary(row,script,ctx,initialized(row));
           if (item.profile === "temporalChain") observeChain(row,script,ctx,initialized(row));
