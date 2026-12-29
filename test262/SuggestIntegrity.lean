@@ -18,6 +18,7 @@ import Test262ProxyLineage
 import Test262TypedFreeze
 import Test262TypedDefineResize
 import Test262TypedDefineSeries
+import Test262PropertyNaN
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -151,6 +152,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TypedDefineSeries.lexAll body | none
     let p ← TypedDefineSeries.parse ts
     guard (TypedDefineSeries.check p)
+    return kind
+  | ["propertyNaN"] => do
+    guard (headerOK header)
+    let .ok ts := PropertyNaN.lexAll body | none
+    let p ← PropertyNaN.parse ts
+    guard (PropertyNaN.check p)
     return kind
   | _ => none
 

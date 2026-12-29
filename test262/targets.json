@@ -49500,5 +49500,9 @@
     "test/intl402/Temporal/ZonedDateTime/future-calendar.js",
     "test/intl402/Temporal/ZonedDateTime/prototype/equals/future-calendar.js",
     "test/intl402/Temporal/ZonedDateTime/prototype/withCalendar/future-calendar.js"
+  ],
+  "propertyNaN": [
+    "test/built-ins/Object/internals/DefineOwnProperty/nan-equivalence-define-own-property-reassign.js",
+    "test/built-ins/Object/internals/DefineOwnProperty/nan-equivalence-define-own-property-reconfigure.js"
   ]
 }
