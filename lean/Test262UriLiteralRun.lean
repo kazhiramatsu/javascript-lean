@@ -15,8 +15,8 @@ open UriReject (Ready native)
 open ErrorFamily (World Message)
 
 inductive Alternate where
-  | literal (text : Text)
-  | lowerTail (front rest : Text)
+  | literal (input text : Text)
+  | lowerTail (input front rest : Text)
   deriving Repr, DecidableEq, Lean.ToExpr
 
 inductive Expect where

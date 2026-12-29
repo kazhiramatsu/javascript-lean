@@ -1,7 +1,7 @@
 import Test262UriLiteralRun
 
 /-!
-Three complete Script families. A repeated call in an unchosen arm must still use the same built-in and argument. Callback names cannot shadow the built-in, harness or error constructor.
+Three complete Script families. A repeated call in an unchosen arm must still use the same built-in. Its own literal argument is retained. Callback names cannot shadow the built-in, harness or error constructor.
 -/
 set_option Elab.async false
 set_option backward.match.sparseCases false
@@ -27,23 +27,23 @@ def call (ts : Tokens) : Option (Native × Text × Tokens) := do
   let (s,ts) ← message (← take [.lp] ts)
   return (k,s,← take [.rp] ts)
 
-def repeated (k : Native) (s : Text) (ts : Tokens) : Option (Alternate × Tokens) := do
+def repeated (k : Native) (ts : Tokens) : Option (Alternate × Tokens) := do
   let (rk,rs,ts) ← call ts
-  guard (rk = k ∧ rs = s)
+  guard (rk = k)
   let (front,ts) ← message (← take [.word "!=="] ts)
   if let some ts := take [.plus] ts then
     let (rest,ts) ← message ts
-    return (.lowerTail front rest,← take [.dot,.word "toLowerCase",.lp,.rp] ts)
-  return (.literal front,ts)
+    return (.lowerTail rs front rest,← take [.dot,.word "toLowerCase",.lp,.rp] ts)
+  return (.literal rs front,ts)
 
-def alternate (k : Native) (s : Text) (ts : Tokens) : Option (Alternate × Tokens) := do
+def alternate (k : Native) (ts : Tokens) : Option (Alternate × Tokens) := do
   if let some ts := take [.lp,.lp] ts then
-    let (x,ts) ← repeated k s ts
+    let (x,ts) ← repeated k ts
     return (x,← take [.rp,.rp] ts)
   if let some ts := take [.lp] ts then
-    let (x,ts) ← repeated k s ts
+    let (x,ts) ← repeated k ts
     return (x,← take [.rp] ts)
-  repeated k s ts
+  repeated k ts
 
 def equal (ts : Tokens) : Option (Row × Tokens) := do
   let ts ← take [.word "if",.lp] ts
@@ -51,7 +51,7 @@ def equal (ts : Tokens) : Option (Row × Tokens) := do
   let (k,s,ts) ← call (grouped.getD ts)
   let (expected,ts) ← message (← take [.word "!=="] ts)
   let (also,ts) ← if grouped.isSome then do
-    let (x,ts) ← alternate k s (← take [.rp,.both] ts)
+    let (x,ts) ← alternate k (← take [.rp,.both] ts)
     pure (some x,ts)
   else pure (none,ts)
   let ts ← take [.rp,.lc] ts

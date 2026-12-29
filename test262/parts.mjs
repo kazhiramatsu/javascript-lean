@@ -283,6 +283,9 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "uriUnitsRaw" ||
         profile === "arraySparseProxy" ||
         profile === "arrayHiddenIndex" ||
+        profile === "uriHooks" ||
+        profile === "arrayPrototypeIndex" ||
+        profile === "arraySparseSplice" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;

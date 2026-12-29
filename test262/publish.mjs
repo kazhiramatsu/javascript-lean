@@ -912,6 +912,8 @@ export function differences(summary, rows) {
           ? "The exponentiation result must give the array-like length and the getter keys used by the throwing prefix."
         : r.reason === "Host assumption" && group === "arraySparseProxy"
           ? "The power of two gives the high keys used by the proxy traps before reverse throws."
+        : r.reason === "Host assumption" && group === "arraySparseSplice"
+          ? "The power of two determines the clipped length and the species allocation before splice throws."
         : r.reason === "Host assumption" ? "Successful with bounded monotone readings that advance beyond 100 ms"
         : r.path === "test/language/statements/async-function/evaluation-body.js"
           ? "Missing Promise executor leaves a TypeError rejection after the assertion passes"

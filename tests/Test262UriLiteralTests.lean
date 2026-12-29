@@ -41,6 +41,15 @@ example : inspect "assert.throws(URIError,function CHECK3(){decodeURIComponent(\
 example : inspect "if(encodeURI(\"a?b\")!==\"a?b\"){throw\nnew Test262Error(\"reason\");}" = false := by kernel_rfl
 example : inspect "if (decodeURI(\"%F0%9f%98%80\") != \"😀\") {throw new Test262Error(\"reason\");} if(encodeURIComponent(\"ж\")!==\"%D0%B6\"){throw new Test262Error(\"reason\");}" = false := by kernel_rfl
 example : inspect "" = false := by kernel_rfl
+-- The right branch retains its own input, yet a passing certificate
+-- still requires the first comparison to short-circuit it.
+example : ((lex "if ((encodeURIComponent(\"#\") !== \"%23\") && ((encodeURIComponent(\"%23\") !== \"\"+\"%23\".toLowerCase()))) {throw new Test262Error(\"alternate\");}").toOption.bind parse) =
+    some [⟨.encodePart,[35],.equal [37,50,51] (some (.lowerTail [37,50,51] [] [37,50,51]))⟩] := by kernel_rfl
+example : inspect "if ((encodeURIComponent(\"#\") !== \"%23\") && ((encodeURIComponent(\"%23\") !== \"\"+\"%23\".toLowerCase()))) {throw new Test262Error(\"alternate\");}" = true := by kernel_rfl
+example : inspect "if ((encodeURIComponent(\"#\") !== \"x\") && encodeURIComponent(\"%23\") !== \"%2523\") {throw new Test262Error(\"alternate\");}" = false := by kernel_rfl
+example : inspect "if ((encodeURIComponent(\"#\") !== \"%23\") && ((encodeURI(\"%23\") !== \"\"+\"%23\".toLowerCase()))) {throw new Test262Error(\"alternate\");}" = false := by kernel_rfl
+example : inspect "if ((encodeURIComponent(\"#\") !== \"%23\") && ((encodeURIComponent(other) !== \"\"+\"%23\".toLowerCase()))) {throw new Test262Error(\"alternate\");}" = false := by kernel_rfl
+
 
 end JsProof.Test262.UriLiteral.Tests
 

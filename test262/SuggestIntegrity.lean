@@ -29,6 +29,7 @@ import Test262ObjectPrototypeCall
 import Test262ArrayLengthRestore
 import Test262ArrayConfigGuard
 import Test262ArrayHiddenIndex
+import Test262ArrayPrototypeIndex
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -228,6 +229,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := ArrayHiddenIndex.lexAll body | none
     let p ← ArrayHiddenIndex.parse ts
     guard (ArrayHiddenIndex.check p)
+    return kind
+  | ["arrayPrototypeIndex"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayPrototypeIndex.lexAll body | none
+    let p ← ArrayPrototypeIndex.parse ts
+    guard (ArrayPrototypeIndex.check p)
     return kind
   | _ => none
 
