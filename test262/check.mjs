@@ -5140,8 +5140,14 @@ const modules = [
   "Test262TemporalAligned",
   "Test262UsingAccessInput", "Test262UsingAccessGet", "Test262UsingAccessRead",
   "Test262UsingAccessRun", "Test262UsingAccess",
+  "Test262AggregateIterList", "Test262AggregateIterRealm", "Test262AggregateIterDispatch",
+  "Test262AggregateIterFailure", "Test262AggregateIterCounter", "Test262AggregateIterDrain",
+  "Test262AggregateIterPublish", "Test262AggregateIterNumbers", "Test262AggregateIterOrder",
+  "Test262AggregateIterRun", "Test262AggregateIterCases", "Test262AggregateIterRead",
+  "Test262AggregateIter", "Test262AggregateIterPieces",
 ];
 const checks = [
+  "Test262AggregateIterTests",
   "Test262UsingAccessTests",
   "Test262TemporalAlignedTests",
   "Test262StringPatternMatchAudit", "Test262StringPatternMatchBoundary",
@@ -7688,6 +7694,9 @@ const profiles = {
   aggregateFieldsProperty: { phase: "positive", template: "AggregateFieldsProperty", includes: ["propertyHelper.js"] },
   aggregateTarget: { phase: "positive", template: "AggregateTarget" },
   aggregateTargetEval: { phase: "positive", template: "AggregateTargetEval" },
+  aggregateIter: { phase: "positive", template: "AggregateIter" },
+  aggregateIterArray: { phase: "positive", template: "AggregateIterArray", includes: ["compareArray.js"] },
+  aggregateIterOrder: { phase: "positive", template: "AggregateIterOrder", includes: ["promiseHelper.js"] },
   mathSqrt: { phase: "positive", template: "MathSqrt" },
   scalarConstructor: { phase: "positive", template: "ScalarConstructor" },
   scalarConstructorProbe: { phase: "positive", template: "ScalarConstructorProbe", includes: ["propertyHelper.js"] },
@@ -12761,6 +12770,7 @@ export function selectorFor(kind) {
   if (["errorSequence","errorSequenceArray"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["aggregateFields","aggregateFieldsProperty"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["aggregateTarget","aggregateTargetEval"].includes(kind)) return "test262/SuggestScalar.lean";
+  if (["aggregateIter","aggregateIterArray","aggregateIterOrder"].includes(kind)) return "test262/SuggestScalar.lean";
   if (kind === "mathSqrt") return "test262/SuggestScalar.lean";
   if (kind.startsWith("scalarConstructor")) return "test262/SuggestScalar.lean";
   if (kind === "yieldRelation") return "test262/SuggestYieldSteps.lean";

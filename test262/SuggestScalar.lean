@@ -26,6 +26,7 @@ import Test262ErrorCause
 import Test262ErrorSequence
 import Test262AggregateFields
 import Test262AggregateTarget
+import Test262AggregateIter
 import Test262MathSqrt
 import Lean.Data.Json
 
@@ -287,6 +288,24 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := AggregateTarget.lex body | none
     let p ← AggregateTarget.parse ts
     guard (AggregateTarget.approved true p)
+    return kind
+  | ["aggregateIter"] => do
+    guard (headerOK header)
+    let .ok ts := AggregateIter.lex body | none
+    let p ← AggregateIter.parse ts
+    guard (AggregateIter.approved .failures p)
+    return kind
+  | ["aggregateIterArray"] => do
+    guard (headerOK header)
+    let .ok ts := AggregateIter.lex body | none
+    let p ← AggregateIter.parse ts
+    guard (AggregateIter.approved .array p)
+    return kind
+  | ["aggregateIterOrder"] => do
+    guard (headerOK header)
+    let .ok ts := AggregateIter.lex body | none
+    let p ← AggregateIter.parse ts
+    guard (AggregateIter.approved .order p)
     return kind
   | ["mathSqrt"] => do
     guard (headerOK header)
