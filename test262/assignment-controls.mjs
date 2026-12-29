@@ -100,6 +100,7 @@ export function compareAssignments(harness) {
     ["Test262IteratorNestedResumeOrdinary",4], ["Test262IteratorNestedResumeWrong",4],
     ["Test262IteratorSymbolWriteOrdinary",3], ["Test262IteratorSymbolWriteWrong",3],
     ["Test262IteratorInvalidInnerOrdinary",3], ["Test262IteratorInvalidInnerWrong",3],
+    ["Test262IteratorFlatDelegateOrdinary",3], ["Test262IteratorFlatDelegateWrong",3],
     ["Test262IteratorMappedOrdinary",5], ["Test262IteratorMappedWrong",5],
     ["Test262IteratorForeignWrapperOrdinary",4], ["Test262IteratorForeignWrapperWrong",3],
     ["Test262IteratorGuestLazyOrdinary",5], ["Test262IteratorGuestLazyWrong",4],

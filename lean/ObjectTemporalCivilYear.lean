@@ -108,7 +108,9 @@ def System.plan (s : System) (y : Int) : Option Year := do
   guard (-5000 ≤ y ∧ y ≤ 10000)
   match s with
   | .fixed c =>
-    if c = .persian then guard (c.covers y.toNat)
+    -- ICU4X uses the 33-year rule through AP 1501, including negative
+    -- extended years. Its first irregular correction is at AP 1502.
+    if c = .persian then guard (y < 1502)
     return arithmetic c y
   | .hebrew =>
     guard (1 ≤ y)
@@ -118,7 +120,9 @@ def System.plan (s : System) (y : Int) : Option Year := do
   | .chinese => table CalendarData.chinese 1900 y
   | .dangi => table CalendarData.dangi 1900 y
   | .umalqura =>
-    if y < 1300 then return arithmetic .civil y
+    -- The pinned Umm al-Qura provider uses the tabular Friday epoch
+    -- on both sides of its inclusive AH 1300 through 1600 table.
+    if y < 1300 ∨ y > 1600 then return arithmetic .civil y
     table CalendarData.umm 1300 y
 
 end JsProof.Objects.Temporal.Civil

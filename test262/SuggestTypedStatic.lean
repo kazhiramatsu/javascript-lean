@@ -8,6 +8,8 @@ import Test262TypedRABOffset
 import Test262TypedRABSlice
 import Test262TypedRABSpecies
 import Test262TypedSliceAlias
+import Test262TypedSortGate
+import Test262TypedChangeInvalid
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -95,6 +97,30 @@ private def typedSliceAliasCandidate (body : String) : Bool :=
     | some p => TypedSliceAlias.verify p
     | none => false
 
+private def typedSortGateCandidate (body : String) : Bool :=
+  match TypedSortGate.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedSortGate.parse ts with
+    | some p => TypedSortGate.verify p
+    | none => false
+
+private def typedChangeInvalidCandidate (body : String) : Bool :=
+  match TypedChangeInvalid.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedChangeInvalid.parse ts with
+    | some p => TypedChangeInvalid.verify true p
+    | none => false
+
+private def typedChangeBorrowCandidate (body : String) : Bool :=
+  match TypedChangeInvalid.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedChangeInvalid.parse ts with
+    | some p => TypedChangeInvalid.verify false p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedFromDetach"] => do
@@ -140,6 +166,18 @@ private def choose (kind header body : String) : Option String :=
   | ["typedSliceAlias"] => do
     guard (headerOK header)
     guard (typedSliceAliasCandidate body)
+    return kind
+  | ["typedSortGate"] => do
+    guard (headerOK header)
+    guard (typedSortGateCandidate body)
+    return kind
+  | ["typedChangeInvalid"] => do
+    guard (headerOK header)
+    guard (typedChangeInvalidCandidate body)
+    return kind
+  | ["typedChangeBorrow"] => do
+    guard (headerOK header)
+    guard (typedChangeBorrowCandidate body)
     return kind
   | _ => none
 
