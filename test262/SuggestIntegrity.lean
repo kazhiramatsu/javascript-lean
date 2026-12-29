@@ -38,6 +38,8 @@ import Test262DateObjectIdentity
 import Test262ArgumentBagTag
 import Test262GlobalBagFailure
 import Test262ErrorReceiverBag
+import Test262ErrorCreateCopy
+import Test262DocumentFormHook
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -291,6 +293,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := ErrorReceiverBag.lexAll body | none
     let p ← ErrorReceiverBag.parse ts
     guard (ErrorReceiverBag.check p)
+    return kind
+  | ["errorCreateCopy"] => do
+    guard (headerOK header)
+    let .ok ts := ErrorCreateCopy.lexAll body | none
+    let p ← ErrorCreateCopy.parse ts
+    guard (ErrorCreateCopy.check p)
+    return kind
+  | ["documentFormHook"] => do
+    guard (headerOK header)
+    let .ok ts := DocumentFormHook.lexAll body | none
+    let p ← DocumentFormHook.parse ts
+    guard (DocumentFormHook.check p)
     return kind
   | _ => none
 
