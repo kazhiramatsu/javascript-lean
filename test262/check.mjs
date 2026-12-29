@@ -4550,8 +4550,17 @@ const modules = [
   "Test262DescriptorDiagnosticRead", "Test262DescriptorDiagnostic",
   "Test262DescriptorSetterRun", "Test262DescriptorSetterRead", "Test262DescriptorSetter",
   "Test262DescriptorSymbolRun", "Test262DescriptorSymbolRead", "Test262DescriptorSymbol",
+  "Test262DescriptorCaptureRun", "Test262DescriptorCaptureRead", "Test262DescriptorCapture",
+  "ObjectUint8DecodeStep", "ObjectUint8DecodeBound", "ObjectUint8DecodeRun",
+  "ObjectUint8DecodeRound", "ObjectUint8DecodePrefix", "Test262Uint8DecodeEntry",
+  "Test262Uint8DecodeRun", "Test262Uint8DecodeDirect", "Test262Uint8DecodeTables",
+  "Test262Uint8DecodeRead", "Test262Uint8Decode",
 ];
 const checks = [
+  "Test262Uint8DecodeTests",
+  "Test262DescriptorCaptureAudit", "Test262DescriptorCaptureBoundary",
+  "Test262DescriptorCaptureOrdinary", "Test262DescriptorCaptureWrong",
+  "Test262DescriptorCaptureHelper",
   "Test262DescriptorSymbolAudit", "Test262DescriptorSymbolBoundary", "Test262DescriptorSymbolModes",
   "Test262DescriptorSymbolOrdinary", "Test262DescriptorSymbolWrong",
   "Test262DescriptorSetterAudit", "Test262DescriptorSetterBoundary",
@@ -7928,6 +7937,8 @@ const profiles = {
   descriptorDiagnostic: { phase: "positive", template: "DescriptorDiagnostic", includes: ["propertyHelper.js"] },
   descriptorSetter: { phase: "positive", template: "DescriptorSetter", includes: ["propertyHelper.js"] },
   descriptorSymbol: { phase: "positive", template: "DescriptorSymbol", includes: ["propertyHelper.js"] },
+  descriptorCaptureHelper: { phase: "positive", template: "DescriptorCapture", includes: ["propertyHelper.js"] },
+  descriptorCapture: { phase: "positive", template: "DescriptorCapture" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -8298,6 +8309,8 @@ const profiles = {
   uint8GuardDetach: { phase: "positive", template: "Uint8GuardDetach", includes: ["detachArrayBuffer.js"] },
   uint8Brand: { phase: "positive", template: "Uint8Brand", includes: ["testTypedArray.js"] },
   uint8Encode: { phase: "positive", template: "Uint8Encode" },
+  uint8Decode: { phase: "positive", template: "Uint8Decode" },
+  uint8DecodeArray: { phase: "positive", template: "Uint8DecodeArray", includes: ["compareArray.js"] },
   bufferMeta: { phase: "positive", template: "BufferMeta" },
   atomicWaitReceiver: { phase: "positive", template: "AtomicWaitReceiver" },
   atomicWaitReceiverDetach: { phase: "positive", template: "AtomicWaitReceiverDetach", includes: ["detachArrayBuffer.js"] },
@@ -8761,6 +8774,11 @@ const standardProfiles = new Set([
 const stringifyProfiles = new Set(["jsonStringify", "jsonBigIntRealm", "jsonBigInt", "jsonCallback", "jsonStringProxyRealm", "jsonStringProxy", "jsonStringEscapes", "jsonStringMethods", "jsonStringNumber"]);
 const stringifyScript = /^test\/built-ins\/JSON\/stringify\/(?!(?:name|length|not-a-constructor|prop-desc|builtin)\.js$)[^/]+\.js$/;
 const integrityTargets = new Map([
+  ["test/built-ins/Object/defineProperties/15.2.3.7-5-b-107.js","descriptorCapture"],
+  ["test/built-ins/Object/defineProperties/15.2.3.7-5-b-186.js","descriptorCapture"],
+  ["test/built-ins/Object/defineProperties/15.2.3.7-6-a-22.js","descriptorCapture"],
+  ["test/built-ins/Object/preventExtensions/15.2.3.10-3-11.js","descriptorCaptureHelper"],
+  ["test/built-ins/Object/preventExtensions/15.2.3.10-3-21.js","descriptorCaptureHelper"],
   ["test/built-ins/Object/seal/configurable-attribute-all-own-properties-set-from-true-to-false-property-are-unaltered.js","descriptorDiagnostic"],
   ["test/built-ins/Object/seal/configurable-attribute-own-accessor-property-set-from-true-to-false-property-are-unaltered.js","descriptorDiagnostic"],
   ["test/built-ins/Object/seal/object-seal-all-own-properties-of-o-are-already-non-configurable.js","descriptorDiagnostic"],
@@ -8804,7 +8822,7 @@ export function route(row, profile) {
   assert.ok(!isDiagnostic(row.path), "diagnostic cannot receive coverage " + row.path);
   assert.ok(Object.hasOwn(profiles, profile), "unknown proof profile " + profile);
   assert.equal(row.phase, profiles[profile].phase, row.path);
-  if (["descriptorDiagnostic","descriptorSetter","descriptorSymbol"].includes(profile)) {
+  if (["descriptorDiagnostic","descriptorSetter","descriptorSymbol","descriptorCapture","descriptorCaptureHelper"].includes(profile)) {
     assert.equal(integrityTargets.get(row.path),profile,row.path);
     if (profile === "descriptorSymbol") {
       const suffix = row.path.split("/").at(-1);
@@ -9261,7 +9279,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,sloppy ? ["noStrict"] : [],row.path);
     assert.deepEqual(row.modes,sloppy ? ["sloppy"] : ["sloppy","strict"],row.path);
   }
-  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorDiagnostic","descriptorSetter","descriptorFlow","descriptorFlowHelper","descriptorFactory","descriptorFactoryHelper","descriptorBag","descriptorMirror","descriptorReceiver","descriptorReceiverHelper","prototypeObservation","prototypeObservationHelper","prototypeChain","prototypeChainHelper","descriptorRecoveryHelper","descriptorHidden","entryFailure","entryArray","entryArrayHelper","entryArrayCompare","entrySequence","entrySequenceCompare","prototypeChange","prototypeAccessor","prototypeBoundary","prototypeBoundaryLegacy","prototypeAttributes","boundNewTarget","boundMetadata","boundMetadataHelper","reflectAbrupt","reflectData","reflectDataHelper","reflectDataCompare","reflectSetter","reflectExtensible","reflectConstruct","objectIdentity","descriptorSnapshotHelper","descriptorCallbacks","boundIntrinsic","boundDispatch","prototypeGlobals","prototypeGuards","prototypeGuardsHelper","throwerIntrinsic","throwerIntrinsicHelper","throwerRealm","globalConstructor","globalDynamicConstructor","accessorSurface","numberSurface","numberSurfaceHelper","numberRange","numberRangeHelper","wrapperInheritance","wrapperBindings","wrapperTag","preventAbrupt","proxyKeyOrder","integrityPatch","dynamicMetadata","dynamicMetadataHelper","dynamicLookup","dynamicConstruction","enumerationIntrinsic","enumerationIntrinsicDynamic","iteratorSurface","iteratorInputs","iteratorClosure","iteratorProxyValue","iteratorEager","iteratorAdapt","iteratorLive","iteratorPass","iteratorConsumer","iteratorLazy","iteratorRelease","iteratorBinding","iteratorLimits","iteratorTrap","iteratorProxyCounter","iteratorRelay","iteratorRelayNested","iteratorInnerThrow","iteratorRealmError","iteratorRealmResult","iteratorArrayResult","iteratorCrossBrand","iteratorMethodView","iteratorProxyMap","iteratorProxyField","iteratorProxyBatch","iteratorQuota","iteratorNestedResume","iteratorMapped","iteratorForeignWrapper","iteratorGuestLazy","iteratorGuestHelper","iteratorResultCopy","iteratorMethodChain","iteratorMethodPair","iteratorSymbolWrite","iteratorInvalidInner","iteratorFlatDelegate","descriptorLine"].includes(profile)) {
+  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorDiagnostic","descriptorSetter","descriptorCapture","descriptorCaptureHelper","descriptorFlow","descriptorFlowHelper","descriptorFactory","descriptorFactoryHelper","descriptorBag","descriptorMirror","descriptorReceiver","descriptorReceiverHelper","prototypeObservation","prototypeObservationHelper","prototypeChain","prototypeChainHelper","descriptorRecoveryHelper","descriptorHidden","entryFailure","entryArray","entryArrayHelper","entryArrayCompare","entrySequence","entrySequenceCompare","prototypeChange","prototypeAccessor","prototypeBoundary","prototypeBoundaryLegacy","prototypeAttributes","boundNewTarget","boundMetadata","boundMetadataHelper","reflectAbrupt","reflectData","reflectDataHelper","reflectDataCompare","reflectSetter","reflectExtensible","reflectConstruct","objectIdentity","descriptorSnapshotHelper","descriptorCallbacks","boundIntrinsic","boundDispatch","prototypeGlobals","prototypeGuards","prototypeGuardsHelper","throwerIntrinsic","throwerIntrinsicHelper","throwerRealm","globalConstructor","globalDynamicConstructor","accessorSurface","numberSurface","numberSurfaceHelper","numberRange","numberRangeHelper","wrapperInheritance","wrapperBindings","wrapperTag","preventAbrupt","proxyKeyOrder","integrityPatch","dynamicMetadata","dynamicMetadataHelper","dynamicLookup","dynamicConstruction","enumerationIntrinsic","enumerationIntrinsicDynamic","iteratorSurface","iteratorInputs","iteratorClosure","iteratorProxyValue","iteratorEager","iteratorAdapt","iteratorLive","iteratorPass","iteratorConsumer","iteratorLazy","iteratorRelease","iteratorBinding","iteratorLimits","iteratorTrap","iteratorProxyCounter","iteratorRelay","iteratorRelayNested","iteratorInnerThrow","iteratorRealmError","iteratorRealmResult","iteratorArrayResult","iteratorCrossBrand","iteratorMethodView","iteratorProxyMap","iteratorProxyField","iteratorProxyBatch","iteratorQuota","iteratorNestedResume","iteratorMapped","iteratorForeignWrapper","iteratorGuestLazy","iteratorGuestHelper","iteratorResultCopy","iteratorMethodChain","iteratorMethodPair","iteratorSymbolWrite","iteratorInvalidInner","iteratorFlatDelegate","descriptorLine"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.deepEqual(row.modes, ["sloppy","strict"], row.path);
   }
@@ -10971,6 +10989,7 @@ export function selectorFor(kind) {
   if (kind === "descriptorDiagnostic") return "test262/SuggestIntegrity.lean";
   if (kind === "descriptorSetter") return "test262/SuggestIntegrity.lean";
   if (kind.startsWith("descriptorSymbol/")) return "test262/SuggestIntegrity.lean";
+  if (kind === "descriptorCapture" || kind === "descriptorCaptureHelper") return "test262/SuggestIntegrity.lean";
   if (kind === "bufferMove") return "test262/SuggestBuffer.lean";
   if (kind === "bufferSpecies") return "test262/SuggestBuffer.lean";
   if (kind === "bufferSlice") return "test262/SuggestBuffer.lean";
@@ -10982,6 +11001,7 @@ export function selectorFor(kind) {
   if (kind === "uint8Guard" || kind === "uint8GuardConstructor" || kind === "uint8GuardDetach") return "test262/SuggestBuffer.lean";
   if (kind === "uint8Brand") return "test262/SuggestBuffer.lean";
   if (kind === "uint8Encode") return "test262/SuggestBuffer.lean";
+  if (kind === "uint8Decode" || kind === "uint8DecodeArray") return "test262/SuggestBuffer.lean";
   if (kind === "bufferMeta" || kind === "bufferMetaProperties") return "test262/SuggestBuffer.lean";
   if (["atomicWaitReceiver","atomicWaitReceiverDetach"].includes(kind)) return "test262/SuggestCall.lean";
   if (["bufferResize","bufferUnbound","bufferAttempt","bufferAttemptDetach","bufferSlots","bufferSlotsDetach"].includes(kind)) return "test262/SuggestBuffer.lean";
