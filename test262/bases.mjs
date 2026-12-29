@@ -199,6 +199,8 @@ const groups = {
   ReplayTemporalUnitOrder: ["TemporalUnitOrder"],
   ReplayTemporalPrecision: ["TemporalPrecision","TemporalPrecisionHelper"],
   ReplayGlobalVisibility: ["GlobalVisibility","GlobalVisibilityEval"],
+  ReplayIteratorZipBasic: ["IteratorZipBasic"],
+  ReplayGlobalPrimitive: ["GlobalPrimitive","GlobalPrimitiveSloppy","GlobalPrimitiveStrict","GlobalPrimitiveEval"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],

@@ -131,6 +131,11 @@ export function inventory(dir = checkout()) {
     assert.ok(isUtf8(bytes), path);
     harness.set(path.slice("harness/".length), bytes.toString("utf8"));
   });
+  // The dense zip proof depends on the exact enumeration of 156 input
+  // combinations and the result-descriptor checks of this helper.
+  assert.equal(sha256(harness.get("iteratorZipUtils.js")),
+    "225712bd535058c9e60000dbda45759be56b8e1e1d3999a531e44254ae46c94f",
+    "review the joint iteration helper before changing the inventory pin");
   const entries = tree(dir, "test", pin.testSha256, (path, bytes, digest) => {
     if (basename(path).includes("_FIXTURE")) {
       auxiliary.set(path, { path, sha256: digest });

@@ -71,7 +71,9 @@ def summaryAndTools:
     if (.profile | startswith("proxyWith")) then .modes == ["sloppy"] else true end)
   and ([.differences.proofs[] | select(.profile == "throwType")] | length) == 2
   and ([.differences.proofs[] | select(.profile == "throwTypeHelper")] | length) == 2
-  and .summary.unobserved.files == 100 and .summary.unobserved.variants == 200
+  and .summary.unobserved.files == 106 and .summary.unobserved.variants == 212
+  and ([.kernelOnly.proofs[] | select(.profile == "iteratorZipBasic" and (.audit | length) == 1
+    and .modes == ["sloppy","strict"])] | length) == 6
   and ([.kernelOnly.proofs[] | select(.profile == "iteratorZipPadding" and (.audit | length) == 1
     and .modes == ["sloppy","strict"])] | length) == 2
   and ([.kernelOnly.proofs[] | select(.profile == "iteratorZipProxy" and (.audit | length) == 1
@@ -1875,6 +1877,10 @@ def typedArraysAndOperators:
   and .profiles.arraySpliceWritesLog.files >= 1 and .profiles.arraySpliceWritesLog.variants == 2 * .profiles.arraySpliceWritesLog.files
   and .profiles.globalVisibility.files >= 12 and .profiles.globalVisibility.variants == 2 * .profiles.globalVisibility.files
   and .profiles.globalVisibilityEval.files >= 8 and .profiles.globalVisibilityEval.variants == 2 * .profiles.globalVisibilityEval.files
+  and .profiles.globalPrimitive.files >= 7 and .profiles.globalPrimitive.variants == 2 * .profiles.globalPrimitive.files
+  and .profiles.globalPrimitiveSloppy.files >= 7 and .profiles.globalPrimitiveSloppy.variants == .profiles.globalPrimitiveSloppy.files
+  and .profiles.globalPrimitiveStrict.files >= 1 and .profiles.globalPrimitiveStrict.variants == .profiles.globalPrimitiveStrict.files
+  and .profiles.globalPrimitiveEval.files >= 1 and .profiles.globalPrimitiveEval.variants == 2 * .profiles.globalPrimitiveEval.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
