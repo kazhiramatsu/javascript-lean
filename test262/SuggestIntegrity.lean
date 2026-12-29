@@ -15,13 +15,11 @@ import Test262EnumerateTrapMap
 import Test262EnumerateTrapMissing
 import Test262EnumerateTrapKeys
 import Test262ProxyLineage
-import Test262TypedFreeze
-import Test262TypedDefineResize
-import Test262TypedDefineSeries
 import Test262PropertyNaN
 import Test262ErrorIntegrity
 import Test262EnumerateOwnFlag
 import Test262PrototypeInstance
+import Test262DescriptorRepeat
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -138,24 +136,6 @@ private def choose (kind header body : String) : Option String :=
     let p ← ProxyLineage.parse ts
     guard (ProxyLineage.check p)
     return kind
-  | ["typedFreeze"] => do
-    guard (headerOK header)
-    let .ok ts := TypedFreeze.lexAll body | none
-    let p ← TypedFreeze.parse ts
-    guard (TypedFreeze.check p)
-    return kind
-  | ["typedDefineResize"] => do
-    guard (headerOK header)
-    let .ok ts := TypedDefineResize.lexAll body | none
-    let p ← TypedDefineResize.parse ts
-    guard (TypedDefineResize.check p)
-    return kind
-  | ["typedDefineSeries"] => do
-    guard (headerOK header)
-    let .ok ts := TypedDefineSeries.lexAll body | none
-    let p ← TypedDefineSeries.parse ts
-    guard (TypedDefineSeries.check p)
-    return kind
   | ["propertyNaN"] => do
     guard (headerOK header)
     let .ok ts := PropertyNaN.lexAll body | none
@@ -179,6 +159,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := PrototypeInstance.lexAll body | none
     let p ← PrototypeInstance.parse ts
     guard (PrototypeInstance.check p)
+    return kind
+  | ["descriptorRepeat"] => do
+    guard (headerOK header)
+    let .ok ts := DescriptorRepeat.lexAll body | none
+    let p ← DescriptorRepeat.parse ts
+    guard (DescriptorRepeat.check p)
     return kind
   | _ => none
 

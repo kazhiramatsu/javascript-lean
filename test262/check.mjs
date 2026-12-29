@@ -4655,8 +4655,8 @@ const modules = [
   "Test262TypedViewWrite", "Test262TypedViewDefine", "Test262TypedViewObserve",
   "Test262TypedDefineResizeKey", "Test262TypedDefineResizeRun", "Test262TypedDefineResizeRead",
   "Test262TypedDefineResize",
-  "Test262TypedViewEntries", "Test262TypedDefineSeriesRun", "Test262TypedDefineSeriesRules",
-  "Test262TypedDefineSeriesRead", "Test262TypedDefineSeries",
+  "Test262TypedViewEntries", "Test262TypedDefineSeriesSyntax", "Test262TypedDefineSeriesRun", "Test262TypedDefineSeriesRules",
+  "Test262TypedDefineSeriesPiece", "Test262TypedDefineSeriesRead", "Test262TypedDefineSeries",
   "Test262NumericHooksOrder", "Test262NumericHooksRun", "Test262NumericHooksRead",
   "Test262NumericHooks",
   "ObjectArrayBare", "ObjectArrayBareBindings", "ObjectArrayBareGuards", "ObjectArrayBareCalls",
@@ -4681,8 +4681,17 @@ const modules = [
   "Test262PrototypeInstanceRead", "Test262PrototypeInstance",
   "Test262NumericMixedArithmetic", "Test262NumericMixedBuild", "Test262NumericMixedRun",
   "Test262NumericMixedResult", "Test262NumericMixedRead", "Test262NumericMixed",
+  "Test262DescriptorCopies", "Test262DescriptorRepeatWrite", "Test262DescriptorRepeatRun",
+  "Test262DescriptorRepeatRead", "Test262DescriptorRepeat",
+  "ObjectArraySortAbort", "Test262ArraySortAbortSyntax", "Test262ArraySortAbortRead",
+  "Test262ArraySortAbortCalls", "Test262ArraySortAbortHistory", "Test262ArraySortAbortCapture",
+  "Test262ArraySortAbortThrow", "Test262ArraySortAbortGetter", "Test262ArraySortAbortCatch",
+  "Test262ArraySortAbort",
 ];
 const checks = [
+  "Test262ArraySortAbortTests",
+  "Test262DescriptorRepeatAudit", "Test262DescriptorRepeatBoundary",
+  "Test262DescriptorRepeatOrdinary", "Test262DescriptorRepeatWrong",
   "Test262NumericMixedTests",
   "Test262PrototypeInstanceAudit", "Test262PrototypeInstanceBoundary",
   "Test262PrototypeInstanceOrdinary", "Test262PrototypeInstanceWrong",
@@ -8165,6 +8174,7 @@ const profiles = {
   errorIntegrity: { phase: "positive", template: "ErrorIntegrity" },
   enumerateOwnFlag: { phase: "positive", template: "EnumerateOwnFlag" },
   prototypeInstance: { phase: "positive", template: "PrototypeInstance" },
+  descriptorRepeat: { phase: "positive", template: "DescriptorRepeat" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -9045,6 +9055,8 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/Object/defineProperty/15.2.3.6-4-5.js","descriptorRepeat"],
+  ["test/built-ins/Object/defineProperty/15.2.3.6-4-6.js","descriptorRepeat"],
   ["test/built-ins/Object/prototype/hasOwnProperty/S15.2.4.5_A1_T3.js","prototypeInstance"],
   ["test/built-ins/Object/prototype/propertyIsEnumerable/S15.2.4.7_A1_T1.js","prototypeInstance"],
   ["test/built-ins/Object/prototype/propertyIsEnumerable/S15.2.4.7_A2_T2.js","prototypeInstance"],
@@ -11339,6 +11351,7 @@ export function selectorFor(kind) {
   if (["atomicReject"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicRevalidate"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicWaitGate","atomicPermit"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["typedDefineResize","typedDefineSeries","typedFreeze"].includes(kind)) return "test262/SuggestDefineView.lean";
   if (integrityProfiles.has(kind) || kind.startsWith("descriptorSymbol/")) return "test262/SuggestIntegrity.lean";
   if (kind === "bufferMove") return "test262/SuggestBuffer.lean";
   if (kind === "bufferSpecies") return "test262/SuggestBuffer.lean";

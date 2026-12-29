@@ -52,6 +52,10 @@ def readDef (x : String) : Reader Definition
   | _ => none
 
 def readFlag : Reader (Option String)
+  -- This profile loads only assert.js and sta.js. The wider Realm
+  -- reserves isEnumerable for propertyHelper.js, which is absent here.
+  | ⟨.word "var",_⟩::⟨.word "isEnumerable",_⟩::t => do
+    return (some "isEnumerable",← take [.eq,.word "false",.semi] t)
   | ⟨.word "var",_⟩::t => do
     let (flag,t) ← localName t
     return (some flag,← take [.eq,.word "false",.semi] t)

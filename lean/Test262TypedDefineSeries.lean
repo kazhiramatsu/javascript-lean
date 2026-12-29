@@ -1,3 +1,4 @@
+import Test262TypedDefineSeriesRules
 import Test262TypedDefineSeriesRead
 import Test262IteratorFragments
 

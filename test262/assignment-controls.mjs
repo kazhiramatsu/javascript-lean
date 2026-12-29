@@ -611,8 +611,9 @@ export function compareAssignments(harness) {
     ["TypedDefineSeries",2,2,"viewArray"],
     ["PropertyNaN",2,2,"nans"],
     ["ErrorIntegrity",2,2,"false"],
-    ["EnumerateOwnFlag",3,3,"false"],
+    ["EnumerateOwnFlag",4,3,"false"],
     ["PrototypeInstance",3,3,"false"],
+    ["DescriptorRepeat",3,3,"false"],
     ["DescriptorDiagnostic",2,2,"properties"],
   ]) {
     for (const [suffix, total, valid, include = helper] of [

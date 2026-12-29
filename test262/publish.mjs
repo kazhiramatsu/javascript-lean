@@ -895,6 +895,10 @@ export function differences(summary, rows) {
           ? "Exponentiation gives exactly 2^53. The proof follows the length write and any preceding sparse property changes."
         : r.reason === "Host assumption" && /\/Array\/prototype\/(?:slice|splice|toSpliced)\/(?:length-(?:and-deleteCount-)?exceeding-integer-limit(?:-proxied-array|-shrink-array)?|length-near-integer-limit-grow-array|length-clamped-to-2pow53minus1)\.js$/.test(r.path)
           ? "Exponentiation gives exactly 2^53. The proof checks the copied list and the exact sparse keys read, moved or deleted."
+        : r.reason === "Host assumption" && ["sort/S15.4.4.11_A5_T1.js","sort/precise-comparefn-throws.js","toSorted/comparefn-stop-after-error.js"].some(s => r.path.endsWith("/Array/prototype/"+s))
+          ? "Reaching the throwing comparison requires an implementation schedule with sufficiently many comparisons."
+        : r.reason === "Host assumption" && r.path.endsWith("/Array/prototype/toSorted/comparefn-called-after-get-elements.js")
+          ? "Comparison counts depend on the host schedule. A throwing getter during collection preempts every comparison."
         : r.reason === "Host assumption" ? "Successful with bounded monotone readings that advance beyond 100 ms"
         : r.path === "test/language/statements/async-function/evaluation-body.js"
           ? "Missing Promise executor leaves a TypeError rejection after the assertion passes"

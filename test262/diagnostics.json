@@ -2258,5 +2258,25 @@
     "path": "test/built-ins/parseInt/S15.1.2.2_A7.3_T1.js",
     "profile": "numericMixed",
     "sha256": "f8ee6f09c135bd03cd773f201cd3582eb9e4e311551391a283523ddbd0e4dc91"
+  },
+  {
+    "path": "test/built-ins/Array/prototype/sort/S15.4.4.11_A5_T1.js",
+    "profile": "arraySortAbort",
+    "sha256": "48545f58176e8f987aa76d20dd4f4b6a23af6cc8c397ee15c6c1ce92778e7b82"
+  },
+  {
+    "path": "test/built-ins/Array/prototype/sort/precise-comparefn-throws.js",
+    "profile": "arraySortAbort",
+    "sha256": "3250f5db41c4751ca7657af55f42c719874c0bccd2a5c72bccd873925dd433ab"
+  },
+  {
+    "path": "test/built-ins/Array/prototype/toSorted/comparefn-stop-after-error.js",
+    "profile": "arraySortAbort",
+    "sha256": "1e1e6bb328094159d3fe4c3f1ddf6030f4e8269f780acbd09f2f4a1c55075665"
+  },
+  {
+    "path": "test/built-ins/Array/prototype/toSorted/comparefn-called-after-get-elements.js",
+    "profile": "arraySortAbortLog",
+    "sha256": "78c5e24ae168d6d47d5871ed8545344cad93ce2ec838c15bcb000e6326292a49"
   }
 ]
