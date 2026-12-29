@@ -1323,5 +1323,70 @@
     "path": "test/built-ins/Iterator/prototype/includes/skipped-elements-zero-and-negative-zero.js",
     "profile": "iteratorProposalArrays",
     "sha256": "49b210e25cfe2c6376a59aca91a985d666577c4c470a839e421625f3a18463c2"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/chunks-evenly-divisible.js",
+    "profile": "iteratorProposalGroups",
+    "sha256": "001d958593bdfa11f33ab198207b53adaf3e7d7e8633890428a3e9cf873c4745"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/chunks-last-chunk-partial.js",
+    "profile": "iteratorProposalGroups",
+    "sha256": "86be23d9e9fbd6d8fc644a905e2f3c85fb12515cb489d1989196fd79ea5d058b"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/chunks-size-1.js",
+    "profile": "iteratorProposalGroups",
+    "sha256": "0c5ed6cb78eb3cd872bc3e5af44a59acf9460496fffe809bd8e7759f78ad56ab"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/chunks-size-larger-than-iterator.js",
+    "profile": "iteratorProposalGroups",
+    "sha256": "dacd5ae4116bde41e1235aadd78a396384c9ef594585cf74ff0f0c7e597b60c9"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/yields-distinct-arrays.js",
+    "profile": "iteratorProposalGroups",
+    "sha256": "6c0c360fa29ae90db3eb80a57492e279cd95f27fe79d0fac3a7ce97ca0ef0cc7"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/yields-distinct-arrays.js",
+    "profile": "iteratorProposalGroups",
+    "sha256": "4823f53cbfd728892e72594864c9b5cc28cf399a1a0b6373c769daf6a741535a"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/windows-allow-partial.js",
+    "profile": "iteratorProposalGroups",
+    "sha256": "b6b52d97174c61da3c4b99497ff81c8195ad6d2e0e56120216e3ce7b6cfbab81"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/windows-basic.js",
+    "profile": "iteratorProposalGroups",
+    "sha256": "cc9a3b11922a03acae2c80a4bd1c951222495c3cb6a6cc5c6bfb9c7ddcd286d8"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/windows-size-3.js",
+    "profile": "iteratorProposalGroups",
+    "sha256": "7912d14a7158cf338a4de0f05e96d8c13934a24580a1b82fe67d87edc1aefe81"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/windows-size-1.js",
+    "profile": "iteratorProposalGroups",
+    "sha256": "d1e8b3d427a248ba9ce85906e524df7f83b1c316e5e361317d6fc088209882fc"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/undersized-default.js",
+    "profile": "iteratorProposalGroups",
+    "sha256": "cb863954110e589d0608b2ea695dcd1bc05c1b2639fbb0cc1020baa975df1ba2"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/iterator-already-exhausted.js",
+    "profile": "iteratorProposalGroups",
+    "sha256": "a2839282c2d0fadbe2097d0e9dbc330f1fcec9902dcd2000b8ffe715ab1db2e9"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/iterator-already-exhausted.js",
+    "profile": "iteratorProposalGroups",
+    "sha256": "8a34979140910cd4e251136d3b66dd503900e1c54293e69685035698422ad501"
   }
 ]

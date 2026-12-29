@@ -4111,8 +4111,14 @@ const modules = [
   "Test262TypedImmutableSpeciesRealm", "Test262TypedImmutableSpeciesFilter",
   "Test262TypedImmutableSpeciesSlice", "Test262TypedImmutableSpeciesRun",
   "Test262TypedImmutableSpeciesContrast", "Test262TypedImmutableSpecies",
+  "ObjectIteratorProposalYield", "Test262IteratorProposalSequence", "Test262IteratorProposalDriver",
+  "Test262IteratorProposalCollect", "Test262IteratorProposalGroupsRun",
+  "Test262IteratorProposalGroupsSteps", "Test262IteratorProposalGroupsTerms",
+  "Test262IteratorProposalGroupsRead", "Test262IteratorProposalGroups",
 ];
 const checks = [
+  "Test262IteratorProposalGroupsAudit", "Test262IteratorProposalGroupsBoundary",
+  "Test262IteratorProposalGroupsOrdinary", "Test262IteratorProposalGroupsWrong",
   "Test262TypedImmutableSpeciesTests",
   "Test262TypedImmutableGateTests",
   "Test262IteratorProposalArraysAudit", "Test262IteratorProposalArraysBoundary",
