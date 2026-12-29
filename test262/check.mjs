@@ -24,6 +24,8 @@ import { keyDiagnostics, keyFiles, keyProfile, observeKeyDifference } from "./ke
 import { validateUnrelated, observeUnrelated } from "./string-edition.mjs";
 import { metaPath, metaProfile, validateMeta } from "./import-meta.mjs";
 import { concatProfile, concatPath, concatMetadata, concatStepPath, concatStepMessage, validateConcatStep } from "./iterator-concat.mjs";
+import { immutableFeature, typedImmutableProfile, typedImmutableMetadata,
+  observeImmutable } from "./immutable-runtime.mjs";
 import { upsertProfile, upsertPath, upsertMetadata } from "./upsert.mjs";
 import { bindingPath, typedPath, bindingMessage, typedMessage, observeBinding } from "./binding-resolution.mjs";
 import { compareFolding } from "./fold-versions.mjs";
@@ -4101,8 +4103,12 @@ const modules = [
   "Test262IteratorProposalArraysValues", "Test262IteratorProposalArraysRun",
   "Test262IteratorProposalArraysSteps", "Test262IteratorProposalArraysRead",
   "Test262IteratorProposalArrays",
+  "ObjectTypedImmutable", "ObjectTypedImmutableBytes", "Test262TypedImmutableGateSyntax",
+  "Test262TypedImmutableGateRead", "Test262TypedImmutableGateConvert",
+  "Test262TypedImmutableGatePrepare", "Test262TypedImmutableGateRun", "Test262TypedImmutableGate",
 ];
 const checks = [
+  "Test262TypedImmutableGateTests",
   "Test262IteratorProposalArraysAudit", "Test262IteratorProposalArraysBoundary",
   "Test262IteratorProposalArraysOrdinary", "Test262IteratorProposalArraysWrong",
   "Test262IteratorProposalStepsAudit", "Test262IteratorProposalStepsBoundary",
@@ -7694,6 +7700,7 @@ const profiles = {
   typedSetResize: { phase: "positive", template: "TypedSetResize", includes: ["compareArray.js","resizableArrayBufferUtils.js"] },
   typedSetCastResize: { phase: "positive", template: "TypedSetCastResize", includes: ["compareArray.js"] },
   typedSetRetry: { phase: "positive", template: "TypedSetRetry", includes: ["testTypedArray.js"] },
+  typedImmutableGate: { phase: "positive", template: "TypedImmutableGate", includes: ["testTypedArray.js","compareArray.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -7968,6 +7975,7 @@ export function route(row, profile) {
   assert.equal(row.phase, profiles[profile].phase, row.path);
   if (profile === "regExpGlobalPrint" || row.path === arrayPrintPath) printMetadata(row,profile);
   if (concatProfile(profile) || concatPath(row.path)) concatMetadata(row,profile);
+  if (immutableFeature(profile) || typedImmutableProfile(row.path)) return typedImmutableMetadata(row,profile);
   if (upsertProfile(profile) || upsertPath(row.path)) upsertMetadata(row,profile);
   if (usesHTMLDDA(row,profile)) return htmlDDAMetadata(row,profile);
   if (atomicAgentProfile(profile) || atomicAgentFor(row.path)) return validateAtomicAgent(row,profile);
@@ -8824,6 +8832,7 @@ function requireCallerFeature() {
 
 export function observe({ row, source, profile }, harness) {
   assert.ok(!concatProfile(profile) && !concatPath(row.path), "Iterator.concat needs the separate native runtime");
+  assert.ok(!immutableFeature(profile) && !typedImmutableProfile(row.path), "immutable buffers need their native runtime");
   assert.ok(!upsertProfile(profile) && !upsertPath(row.path), "upsert needs the separate native runtime");
   assert.ok(!temporalProfile(profile), "Temporal needs its own native runtime");
   assert.ok(!noDiagnostic.includes(row.path), row.path);
@@ -9478,7 +9487,8 @@ export async function prove(work, worker = 0, onProgress = () => {}, jobs = 1) {
 const usesCache = c => isReuse(c.profile) || isOnce(c.profile);
 
 export function ordinaryScript(c) {
-  return !atomicAgentProfile(c.profile) && !concatProfile(c.profile) && !upsertProfile(c.profile) && !temporalProfile(c.profile) &&
+  return !immutableFeature(c.profile) && !typedImmutableProfile(c.row.path) &&
+    !atomicAgentProfile(c.profile) && !concatProfile(c.profile) && !upsertProfile(c.profile) && !temporalProfile(c.profile) &&
     !dormant(c.profile) && !usesCache(c) && !activeImport(c.profile) && !synchronousOptions(c.profile) &&
     !c.row.flags.some(f => f === "module" || f === "async");
 }
@@ -9512,11 +9522,12 @@ function compareCases(work, diagnose = false) {
   const activeObservations = reused.sync + observeActive(work.cases.filter(c => activeImport(c.profile)), work.inventory.harness);
   const optionObservations = observeOptions(work.cases.filter(c => synchronousOptions(c.profile)), work.inventory.harness);
   const iteratorConcat = observeConcat(work.cases.filter(c => concatProfile(c.profile)), work.inventory.harness);
+  const immutable = observeImmutable(work.cases.filter(c => immutableFeature(c.profile)),work.inventory.harness);
   const upsert = observeUpsert(work.cases.filter(c => upsertProfile(c.profile)), work.inventory.harness);
   const temporal = observeTemporal(work.cases.filter(c => temporalProfile(c.profile)), work.inventory.harness);
   let observations = asyncObservations + moduleObservations + dormantObservations +
     activeObservations + optionObservations + (temporal?.observations ?? 0) + (upsert?.observations ?? 0) +
-    (iteratorConcat?.observations ?? 0);
+    (iteratorConcat?.observations ?? 0) + (immutable?.observations ?? 0);
   const agents = work.cases.filter(c => atomicAgentProfile(c.profile));
   observations += observeAtomicAgent(agents,work.inventory.harness);
   for (const c of work.cases) {
@@ -9530,7 +9541,7 @@ function compareCases(work, diagnose = false) {
     }
   }
   if (failures.length) throw new AggregateError(failures, "Script comparisons failed");
-  return { observations, temporal, upsert, iteratorConcat, dormantObservations, activeObservations, optionObservations,
+  return { observations, temporal, upsert, immutable, iteratorConcat, dormantObservations, activeObservations, optionObservations,
     asyncObservations, moduleObservations, asyncModuleObservations };
 }
 
@@ -9848,6 +9859,7 @@ export function selectorFor(kind) {
   if (["typedSetCoerce"].includes(kind)) return "test262/SuggestTypedStatic.lean";
   if (["typedSetResize"].includes(kind)) return "test262/SuggestTypedStatic.lean";
   if (["typedSetCastResize"].includes(kind)) return "test262/SuggestTypedStatic.lean";
+  if (immutableFeature(kind)) return "test262/SuggestTypedStatic.lean";
   if (["typedSetRetry"].includes(kind)) return "test262/SuggestTypedStatic.lean";
   if (["typedFromDetach","typedFromShrink","typedOfEdit","typedFromTruncate"].includes(kind)) return "test262/SuggestTypedStatic.lean";
   if (["typedCtorNew"].includes(kind)) return "test262/SuggestConstruction.lean";
@@ -11479,6 +11491,10 @@ export function suggestionInputs(inventory) {
     }
     if (typedSetCastResizeProfile(row.path)) {
       candidates.push(JSON.stringify([row.path,typedSetCastResizeProfile(row.path),...split(inventory.read(row))]));
+      continue;
+    }
+    if (typedImmutableProfile(row.path)) {
+      candidates.push(JSON.stringify([row.path,typedImmutableProfile(row.path),...split(inventory.read(row))]));
       continue;
     }
     if (typedSetRetryProfile(row.path)) {

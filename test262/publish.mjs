@@ -133,12 +133,13 @@ export function markdown(summary, series, pages) {
     "The [pinned suite](" + root + ") includes staging and Intl402. " +
       format(fixtures) + " fixtures are dependencies. Node observations do not earn proof credit. " +
       "See the [proof boundary and reproduction steps](../../test262/README.md) for the supported semantics.", "",
-    ...([summary.temporal,summary.upsert,summary.iteratorConcat].some(s => s?.files) ? [
+    ...([summary.temporal,summary.upsert,summary.iteratorConcat,summary.immutable].some(s => s?.files) ? [
       "The totals combine several specification editions. The following profiles use a separate " +
       "native runtime. Other credited files use Node.js v25.2.1.", "",
       "| Native feature | Node.js | Files | Executions |", "| --- | --- | ---: | ---: |",
       ...[["Temporal",summary.temporal],["Map and WeakMap insertion",summary.upsert],
-          ["Iterator.concat",summary.iteratorConcat]].filter(([,s]) => s?.files)
+          ["Iterator.concat",summary.iteratorConcat],
+          ["Immutable ArrayBuffer proposal (`--js-immutable-arraybuffer`)",summary.immutable]].filter(([,s]) => s?.files)
         .map(([name,s]) => "| " + name + " | " + s.node + " | " + format(s.files) +
           " | " + format(s.observations) + " |"),
       "",
