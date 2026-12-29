@@ -38,6 +38,8 @@ import Test262AnnexScript
 import Test262AnnexParameter
 import Test262AnnexCapture
 import Test262AnnexGlobal
+import Test262AnnexLocal
+import Test262ThisForward
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -448,6 +450,38 @@ private def annexGlobalCandidate (body : String) : Bool :=
     | some p => AnnexGlobal.checkKind false p
     | none => false
 
+private def annexLocalCandidate (body : String) : Bool :=
+  match AnnexLocal.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AnnexLocal.parse ts with
+    | some p => AnnexLocal.checkKind false p
+    | none => false
+
+private def annexCollisionCandidate (body : String) : Bool :=
+  match AnnexLocal.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AnnexLocal.parse ts with
+    | some p => AnnexLocal.checkKind true p
+    | none => false
+
+private def thisForwardCandidate (body : String) : Bool :=
+  match ThisForward.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ThisForward.parse ts with
+    | some p => ThisForward.check p
+    | none => false
+
+private def thisForwardSloppyCandidate (body : String) : Bool :=
+  match ThisForward.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ThisForward.parse ts with
+    | some p => ThisForward.succeeds false p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["callMember"] => do
@@ -653,6 +687,22 @@ private def choose (kind header body : String) : Option String :=
   | ["annexGlobal"] => do
     guard (headerOK header)
     guard (annexGlobalCandidate body)
+    return kind
+  | ["annexLocal"] => do
+    guard (headerOK header)
+    guard (annexLocalCandidate body)
+    return kind
+  | ["annexCollision"] => do
+    guard (headerOK header)
+    guard (annexCollisionCandidate body)
+    return kind
+  | ["thisForward"] => do
+    guard (headerOK header)
+    guard (thisForwardCandidate body)
+    return kind
+  | ["thisForwardSloppy"] => do
+    guard (headerOK header)
+    guard (thisForwardSloppyCandidate body)
     return kind
   | _ => none
 

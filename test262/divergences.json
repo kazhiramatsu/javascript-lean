@@ -962,6 +962,17 @@
       "files": [
         "test/language/expressions/call/eval-spread.js"
       ]
+    },
+    {
+      "profile": "typedWithResize",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "files": [
+        "test/built-ins/TypedArray/prototype/with/BigInt/negative-index-resize-to-out-of-bounds.js",
+        "test/built-ins/TypedArray/prototype/with/negative-index-resize-to-in-bounds.js",
+        "test/built-ins/TypedArray/prototype/with/negative-index-resize-to-out-of-bounds.js"
+      ]
     }
   ],
   "noDiagnostic": [

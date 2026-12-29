@@ -16,30 +16,47 @@ const entry = fileURLToPath(import.meta.url);
 const flag = "--js-defer-import-eval";
 const runtime = "v26.15.1";
 const done = "doneprintHandle.js", compare = "compareArray.js";
+const property = "propertyHelper.js", asyncHelpers = "asyncHelpers.js", deep = "deepEqual.js";
 const hashes = new Map([...scripts,
+  [asyncHelpers,"9132aa08e6814bc5b2a573b0ea49f1e20621be1c3ed95e447a2a2407c983ddd5"],
+  [deep,"b884b27b927d91c62eb9fc7d2ff9d76050d524d8179b9993eda3d5a2d9f86525"],
+  [property,"e2c648048dd2e51b393f1a65391d7348e148ac3646b38f34ae169790f513692e"],
   [done,"01282de15feb05d865dfc2cdfc68f59d8e760eb7d81a14ade3bc08cbc8520add"],
   [compare,"3330423fe116cd96db70077d194471319ae9767ba1c8e2f73d7c133c5204509d"],
 ]);
 
 const cycle = p => p === "moduleDeferredCycle" || p === "moduleDeferredCycleAsync";
-const waits = p => p === "moduleDeferredAsync" || p === "moduleDeferredCycleAsync";
+const helpersByKind = new Map([
+  ["moduleDeferredExotic",[property,compare]],
+  ["moduleDeferredJSON",[property]],
+  ["moduleDeferredTag",[property]],
+  ["moduleDeferredReject",[asyncHelpers]],
+  ["moduleDeferredThrow",[deep]],
+  ["moduleDeferredMissing",[asyncHelpers]],
+]);
+const tla = p => p === "moduleDeferredAsync" || p === "moduleDeferredCycleAsync";
+const waits = p => tla(p) || p === "moduleDeferredReject" || p === "moduleDeferredMissing";
 export const deferredOrder = p =>
-  cycle(p) || p === "moduleDeferredSyntax" || p === "moduleDeferredOrder" || p === "moduleDeferredAsync";
+  helpersByKind.has(p) || cycle(p) || p === "moduleDeferredSyntax" || p === "moduleDeferredOrder" || p === "moduleDeferredAsync";
 export const orderProfile = path => graphs[path]?.profile;
 
 export function orderMetadata(row,profile,names) {
   const { path } = row, root = "./" + basename(path);
   const async = waits(profile);
-  const includes = cycle(profile) || profile === "moduleDeferredSyntax" ? [] : [compare];
+  const includes = helpersByKind.get(profile) ??
+    (cycle(profile) || profile === "moduleDeferredSyntax" ? [] : [compare]);
+  const features = ["import-defer"];
+  if (tla(profile)) features.push("top-level-await");
+  if (profile === "moduleDeferredJSON") features.push("import-attributes","json-modules");
   assert.ok(deferredOrder(profile),path);
   assert.equal(orderProfile(path),profile,path);
   const {files,views,slots} = graphs[path];
-  assert.equal(slots !== undefined,cycle(profile),path);
+  assert.equal(slots !== undefined,cycle(profile) || profile === "moduleDeferredMissing",path);
   assert.equal(row.sha256,files[root].sha256,path);
-  assert.equal(views.length > 0,!!includes.length,path);
+  assert.equal(views.length > 0,!helpersByKind.has(profile) && !!includes.length,path);
   assert.deepEqual([row.phase,row.type,row.modes],["positive",null,["module"]],path);
-  assert.deepEqual(row.flags,async ? ["module","async"] : ["module"],path);
-  assert.deepEqual(row.features,async ? ["import-defer","top-level-await"] : ["import-defer"],path);
+  assert.deepEqual(row.flags,profile === "moduleDeferredMissing" ? ["async","module"] : async ? ["module","async"] : ["module"],path);
+  assert.deepEqual(row.features,features,path);
   assert.deepEqual(row.includes,includes,path);
   assert.deepEqual(row.harness,[...scripts.keys(),...(async ? [done] : []),...includes],path);
   if (names !== undefined) assert.deepEqual(names,Object.keys(files).filter(k => k !== root).sort(),path);
@@ -91,18 +108,20 @@ function install({row,source,dependencies},root) {
   const loads = [], resolutions = new Set();
   const hook = registerHooks({
     resolve(name,{parentURL,importAttributes}) {
-      assert.deepEqual(Object.keys(importAttributes),[],path);
+      assert.deepEqual({...importAttributes},name.endsWith(".json") ? {type:"json"} : {},path);
       const parent = parentURL === import.meta.url ? null : names.get(parentURL);
       assert.ok(parent === null ? name === root : files[parent]?.links.includes(name),path);
-      assert.ok(code.has(name),path);
       resolutions.add(JSON.stringify([parent,name]));
+      if (files[parent] && graphs[path].profile === "moduleDeferredMissing" && name === "./missing.js")
+        throw new TypeError("Absent module in the closed input graph");
+      assert.ok(code.has(name),path);
       return {shortCircuit:true,url:urls.get(name)};
     },
     load(url) {
       const name = names.get(url);
       assert.ok(name,path);
       loads.push(name);
-      return {format:"module",source:code.get(name),shortCircuit:true};
+      return {format:name.endsWith(".json") ? "json" : "module",source:code.get(name),shortCircuit:true};
     },
   });
   return {hook,verify() {
@@ -120,7 +139,11 @@ async function check(test) {
   assert.equal(process.version,runtime);
   assert.ok(process.execArgv.includes(flag));
   const printed = [], arrays = [];
-  if (row.flags.includes("async")) globalThis.print = message => printed.push(message);
+  const completion = Promise.withResolvers();
+  if (row.flags.includes("async")) globalThis.print = message => {
+    printed.push(message);
+    completion.resolve();
+  };
   for (const name of row.harness) {
     new Script(helpers[name],{filename:"harness/"+name}).runInThisContext({timeout:1000});
   }
@@ -140,6 +163,7 @@ async function check(test) {
   try {
     const ns = await import(root);
     assert.deepEqual(Object.keys(ns),[],row.path);
+    if (waits(test.profile)) await completion.promise;
   } catch (error) {
     if (error?.constructor !== globalThis.Test262Error) throw error;
     failure = error.message;
@@ -149,7 +173,7 @@ async function check(test) {
   graph.verify();
   await new Promise(resolve => setImmediate(resolve));
   const last = globalThis.evaluations;
-  if (cycle(test.profile) || test.profile === "moduleDeferredSyntax") assert.ok(!Object.hasOwn(globalThis,"evaluations"));
+  if (!graphs[row.path].views.length) assert.ok(!Object.hasOwn(globalThis,"evaluations"));
   else assert.ok(Array.isArray(last));
   const slots = Object.fromEntries(observed.map(name => {
     assert.ok(Object.hasOwn(globalThis,name),name);

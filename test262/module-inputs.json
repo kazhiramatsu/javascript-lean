@@ -1518,6 +1518,20 @@
     "./dep_FIXTURE.js"
   ],
   "test/language/import/import-defer/errors/get-self-while-evaluating.js": [],
+  "test/language/import/import-defer/errors/module-throws/defer-import-after-evaluation.js": [
+    "./import-defer-throws_FIXTURE.js",
+    "./throws_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/errors/module-throws/third-party-evaluation-after-defer-import.js": [
+    "./throws_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/errors/module-throws/trigger-evaluation.js": [
+    "./throws_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/errors/resolution-error/import-defer-of-missing-module-fails.js": [
+    "./main_FIXTURE.js",
+    "./resolution-error_FIXTURE.js"
+  ],
   "test/language/import/import-defer/errors/syntax-error/import-defer-of-syntax-error-fails.js": [
     "./syntax-error_FIXTURE.js"
   ],
