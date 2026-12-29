@@ -46451,5 +46451,12 @@
     "test/language/module-code/top-level-await/import-evaluated-non-root-module.js",
     "test/language/module-code/top-level-await/module-graphs-does-not-hang.js",
     "test/staging/top-level-await/tla-hang-entry.js"
+  ],
+  "iteratorCrossBrand": [
+    "test/staging/sm/Iterator/prototype/generator-methods-throw-on-iterator-helpers.js",
+    "test/staging/sm/Iterator/prototype/iterator-helper-methods-throw-on-generators.js"
+  ],
+  "iteratorMethodView": [
+    "test/staging/sm/Iterator/prototype/map/map.js"
   ]
 }
