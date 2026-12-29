@@ -21,6 +21,7 @@ import Test262AccessorBuiltin
 import Test262NumericGlobals
 import Test262NumericBinding
 import Test262NumericInput
+import Test262NumericPrefix
 import Test262AccessorCatalogue
 import Test262ObjectAttributes
 import Test262OperatorTypeof
@@ -1007,6 +1008,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := NumericInput.lex body | none
     let p ← NumericInput.parse ts
     guard (NumericInput.approved (if kind == "numericInputNaN" then .helper else .direct) p)
+    return kind
+  | ["numericPrefix"] => do
+    guard (headerOK header)
+    let .ok ts := NumericPrefix.lex body | none
+    let p ← NumericPrefix.parse ts
+    guard (NumericPrefix.approved p)
     return kind
   | ["accessorCatalogue"] => do
     guard (headerOK header)

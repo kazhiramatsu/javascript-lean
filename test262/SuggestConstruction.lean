@@ -41,6 +41,7 @@ import Test262ArrayCoercionStage
 import Test262ArraySignedStage
 import Test262ArrayBoundaryProgram
 import Test262ArrayIntrinsicStage
+import Test262ArrayShorten
 import Test262ArrayJoinGrowth
 import Test262TypedJoinGrowth
 import Test262TypedJoinOnce
@@ -1034,6 +1035,12 @@ private def choose (kind header body : String) : Option String :=
     guard (headerOK header)
     let p ← ArrayIntrinsic.proposal body
     guard (ArrayIntrinsic.verify p)
+    return kind
+  | ["arrayShorten"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayShorten.lexAll body | none
+    let xs ← ArrayShorten.parse ts
+    guard (ArrayShorten.verify xs)
     return kind
   | ["arrayJoinGrowth"] => do
     guard (headerOK header)

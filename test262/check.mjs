@@ -4629,8 +4629,19 @@ const modules = [
   "Test262TemporalAliasBag", "Test262TemporalAliasSyntax", "Test262TemporalAliasCheck",
   "Test262TemporalAliasVisit", "Test262TemporalAliasCompare", "Test262TemporalAliasBinding",
   "Test262TemporalAliasRun", "Test262TemporalAlias",
+  "ObjectProxyRecorder", "Test262EnumerateTrapKeysRealm", "Test262EnumerateTrapKeysRun",
+  "Test262EnumerateTrapKeysTerms", "Test262EnumerateTrapKeysRead", "Test262EnumerateTrapKeys",
+  "Test262NumericPrefixDecimal", "Test262NumericPrefixRadix", "Test262NumericPrefixInteger",
+  "Test262NumericPrefixInvoke", "Test262NumericPrefixProgram", "Test262NumericPrefixLex",
+  "Test262NumericPrefixRead", "Test262NumericPrefix",
+  "ObjectArrayShorten", "Test262ArrayShortenRead", "Test262ArrayShortenExpected",
+  "Test262ArrayShortenCopy", "Test262ArrayShorten",
 ];
 const checks = [
+  "Test262ArrayShortenTests",
+  "Test262NumericPrefixTests",
+  "Test262EnumerateTrapKeysAudit", "Test262EnumerateTrapKeysBoundary",
+  "Test262EnumerateTrapKeysOrdinary", "Test262EnumerateTrapKeysWrong",
   "Test262TemporalAliasTests",
   "Test262EnumerateTrapMissingAudit", "Test262EnumerateTrapMissingBoundary",
   "Test262EnumerateTrapMissingOrdinary", "Test262EnumerateTrapMissingWrong",
@@ -8071,6 +8082,7 @@ const profiles = {
   enumerateValuesRecord: { phase: "positive", template: "EnumerateValuesRecord", includes: ["compareArray.js"] },
   enumerateTrapMap: { phase: "positive", template: "EnumerateTrapMap", includes: ["proxyTrapsHelper.js"] },
   enumerateTrapMissing: { phase: "positive", template: "EnumerateTrapMissing", includes: ["proxyTrapsHelper.js"] },
+  enumerateTrapKeys: { phase: "positive", template: "EnumerateTrapKeys" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -8266,6 +8278,7 @@ const profiles = {
   numericBinding: { phase: "positive", template: "NumericBinding" },
   numericInputNaN: { phase: "positive", template: "NumericInputNaN", includes: ["nans.js"] },
   numericInput: { phase: "positive", template: "NumericInput" },
+  numericPrefix: { phase: "positive", template: "NumericPrefix" },
   accessorCatalogue: { phase: "positive", template: "AccessorCatalogue" },
   typedJoinGrowth: { phase: "positive", template: "TypedJoinGrowth", includes: ["resizableArrayBufferUtils.js"] },
   typedJoinOnce: { phase: "positive", template: "TypedJoinOnce", includes: [] },
@@ -8635,6 +8648,7 @@ const profiles = {
   arraySigned: { phase: "positive", template: "ArraySigned" },
   arrayBoundary: { phase: "positive", template: "ArrayBoundary" },
   arrayIntrinsic: { phase: "positive", template: "ArrayIntrinsic" },
+  arrayShorten: { phase: "positive", template: "ArrayShorten", includes: ["compareArray.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -8920,6 +8934,8 @@ const standardProfiles = new Set([
 const stringifyProfiles = new Set(["jsonStringify", "jsonBigIntRealm", "jsonBigInt", "jsonCallback", "jsonStringProxyRealm", "jsonStringProxy", "jsonStringEscapes", "jsonStringMethods", "jsonStringNumber"]);
 const stringifyScript = /^test\/built-ins\/JSON\/stringify\/(?!(?:name|length|not-a-constructor|prop-desc|builtin)\.js$)[^/]+\.js$/;
 const arrayEffectsTargets = new Map([
+  ["test/built-ins/Array/prototype/copyWithin/coerced-values-start-change-start.js","arrayShorten"],
+  ["test/built-ins/Array/prototype/copyWithin/coerced-values-start-change-target.js","arrayShorten"],
   ["test/built-ins/Array/prototype/toString/non-callable-join-string-tag.js","arrayIntrinsic"],
   ["test/built-ins/Array/prototype/exotic-array.js","arrayBoundary"],
   ["test/built-ins/Array/prototype/push/array-non-extensible.js","arrayBoundary"],
@@ -8937,6 +8953,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/Object/keys/proxy-keys.js","enumerateTrapKeys"],
   ["test/built-ins/Object/getOwnPropertyDescriptors/proxy-undefined-descriptor.js","enumerateTrapMissing"],
   ["test/built-ins/Object/getOwnPropertyDescriptors/observable-operations.js","enumerateTrapMap"],
   ["test/built-ins/Object/values/order-after-define-property.js","enumerateValuesRecord"],
@@ -11172,6 +11189,7 @@ export function selectorFor(kind) {
   if (["numericGlobals"].includes(kind)) return "test262/SuggestCall.lean";
   if (["numericBinding","numericBindingProperty"].includes(kind)) return "test262/SuggestCall.lean";
   if (["numericInput","numericInputNaN"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["numericPrefix"].includes(kind)) return "test262/SuggestCall.lean";
   if (["accessorCatalogue"].includes(kind)) return "test262/SuggestCall.lean";
   if (["objectAttributesSloppy","objectAttributes"].includes(kind)) return "test262/SuggestCall.lean";
   if (["operatorTypeof","operatorTypeofFunction"].includes(kind)) return "test262/SuggestCall.lean";

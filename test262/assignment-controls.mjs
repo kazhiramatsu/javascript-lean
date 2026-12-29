@@ -603,6 +603,7 @@ export function compareAssignments(harness) {
     ["EnumerateValuesRecord",3,3,"true"],
     ["EnumerateTrapMap",2,2,"traps"],
     ["EnumerateTrapMissing",2,2,"traps"],
+    ["EnumerateTrapKeys",2,2,"false"],
     ["DescriptorDiagnostic",2,2,"properties"],
   ]) {
     for (const [suffix, total, valid, include = helper] of [
