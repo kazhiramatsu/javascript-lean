@@ -788,6 +788,7 @@ def regularExpressionsAndScopes:
   and .profiles.generatorYieldGlobal.files >= 1 and .profiles.generatorYieldGlobal.variants == .profiles.generatorYieldGlobal.files
   and .profiles.generatorGoal.files >= 5 and .profiles.generatorGoal.variants == 2 * .profiles.generatorGoal.files
   and .profiles.generatorGoalIntrinsic.files >= 1 and .profiles.generatorGoalIntrinsic.variants == 2 * .profiles.generatorGoalIntrinsic.files
+  and .profiles.asiFlow.files >= 56 and .profiles.asiFlow.variants == 2 * .profiles.asiFlow.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
