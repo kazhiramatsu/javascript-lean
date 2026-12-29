@@ -1,5 +1,5 @@
 import Test262TypedJoinResize
-import Test262Reflexivity
+import Test262TypedJoinResizeDigits
 
 /-!
 A single tracking Uint8Array, first grown and then shrunk inside
@@ -16,6 +16,34 @@ open Assignments (ascii)
 open DataViews (Span Bytes)
 open Resizable (Block resized Resize)
 open TypedJoinDetach (Executed)
+
+open TypedJoin (digits front fold)
+open ByteConversions (Column)
+
+theorem printedDigit {n : Number} {text : Text}
+    (repr : NumberText.render n = some text) (valid : Strings.allowed text = true) :
+    digits (.number n) = some text := by
+  simp only [digits,TypedJoin.codec,Strings.Codec.asText,Strings.Codec.render,repr]
+  change (do
+    let .normal units ← (if Strings.allowed text then some (Completion.normal text) else none) | none
+    return units) = some text
+  rw [valid]
+  rfl
+
+theorem prepend {sep acc units next out : Text} {k : Nat} {x : Datum} {xs : Column}
+    (repr : digits x = some units)
+    (append : (do ArrayJoin.append (← front sep k acc) units) = some next)
+    (rest : fold sep (k+1) next xs = some out) :
+    fold sep k acc (x::xs) = some out := by
+  rw [fold,repr]
+  cases h : front sep k acc with
+  | none => rw [h] at append; cases append
+  | some h' =>
+    rw [h] at append
+    change ArrayJoin.append h' units = some next at append
+    change (ArrayJoin.append h' units).bind (fun s => fold sep (k+1) s xs) = some out
+    rw [append]
+    exact rest
 
 def store (i value : Nat) : Bytes → Bytes := (Span.mk 0 i 1 true).write value
 
@@ -38,13 +66,26 @@ theorem writes :
     TypedRange.Indexed (record filled.size) true filled.data currentValues :=
   ⟨rfl,rfl,rfl,indexed (a:=snapshot filled) (by decide) (by kernel_rfl)⟩
 
+theorem assembled {before after : Block} {xs : ByteConversions.Column} {sep out : Text}
+    (old : (record before.size).length = some xs.length)
+    (small : xs.length ≤ 10)
+    (valid : Strings.allowed sep = true)
+    (read : matchesAt (snapshot after) 0 xs = true)
+    (printed : TypedJoin.fold sep 0 [] xs = some out) :
+    Executed (record before.size) (snapshot after) sep out :=
+  TypedJoinDetach.executed rfl rfl old valid (indexed small read) printed
+
 theorem growing :
     Executed (record first.size) (snapshot filled) (ascii "/") (ascii "7/8/9") :=
-  observed (before:=first) (after:=filled) (xs:=prefixValues) (by kernel_rfl)
+  assembled (before:=first) (after:=filled) (xs:=prefixValues) rfl (by decide) rfl (by kernel_rfl)
+    (prepend (next:=[55]) (printedDigit seven rfl) rfl
+      (prepend (next:=[55,47,56]) (printedDigit eight rfl) rfl
+        (prepend (next:=[55,47,56,47,57]) (printedDigit nine rfl) rfl rfl)))
 
 theorem shrinking :
     Executed (record filled.size) (snapshot smaller) (ascii ":") (ascii "7::::") :=
-  observed (before:=filled) (after:=smaller) (xs:=shorterValues) (by kernel_rfl)
+  assembled (before:=filled) (after:=smaller) (xs:=shorterValues) rfl (by decide) rfl (by kernel_rfl)
+    (prepend (next:=[55]) (printedDigit seven rfl) rfl (by kernel_rfl))
 
 theorem no_extensions :
     ¬ Executed (record first.size) (snapshot filled) (ascii "/") (ascii "7/8/9/1/2") :=
@@ -56,7 +97,8 @@ theorem separators_remain :
 
 theorem repeated :
     Executed (record smaller.size) (snapshot smaller) (ascii ":") (ascii "7") :=
-  observed (before:=smaller) (after:=smaller) (xs:=[.number (.ofNat 7)]) (by kernel_rfl)
+  assembled (before:=smaller) (after:=smaller) (xs:=[.number (.ofNat 7)]) rfl (by decide) rfl
+    (by kernel_rfl) (prepend (next:=[55]) (printedDigit seven rfl) rfl rfl)
 
 def fill (b : Block) : Block := { b with data := store 4 2 (store 3 1 b.data) }
 
@@ -80,6 +122,12 @@ end JsProof.Test262.TypedJoinResize.Control
 #print axioms JsProof.Test262.TypedJoinResize.observed
 #print axioms JsProof.Test262.TypedJoinResize.only_output
 #print axioms JsProof.Test262.TypedJoinResize.excludes
+#print axioms JsProof.Test262.TypedJoinResize.Control.seven
+#print axioms JsProof.Test262.TypedJoinResize.Control.eight
+#print axioms JsProof.Test262.TypedJoinResize.Control.nine
+#print axioms JsProof.Test262.TypedJoinResize.Control.printedDigit
+#print axioms JsProof.Test262.TypedJoinResize.Control.prepend
+#print axioms JsProof.Test262.TypedJoinResize.Control.assembled
 #print axioms JsProof.Test262.TypedJoinResize.Control.growth
 #print axioms JsProof.Test262.TypedJoinResize.Control.shrink
 #print axioms JsProof.Test262.TypedJoinResize.Control.writes
