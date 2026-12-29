@@ -50099,6 +50099,7 @@
   "stackAccessBorrow": [],
   "stackAccessDelete": [],
   "stackAccessAssign": [],
+  "stackAccessTable": [],
   "mathSumClose": [],
   "generatorResource": [
     "test/language/statements/using/initializer-disposed-at-end-of-generatorbody.js"
@@ -51480,5 +51481,14 @@
     "test/built-ins/String/fromCharCode/S15.5.3.2_A1.js",
     "test/built-ins/String/fromCharCode/S15.5.3.2_A3_T2.js",
     "test/built-ins/String/fromCharCode/S15.5.3.2_A4.js"
+  ],
+  "stringCodeGetter": [
+    "test/built-ins/String/fromCodePoint/argument-not-coercible.js"
+  ],
+  "usingShadow": [
+    "test/language/statements/using/syntax/using-outer-inner-using-bindings.js"
+  ],
+  "usingShadowAsync": [
+    "test/language/statements/await-using/syntax/await-using-outer-inner-using-bindings.js"
   ]
 }
