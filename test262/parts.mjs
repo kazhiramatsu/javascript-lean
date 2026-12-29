@@ -435,6 +435,8 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "usingScope" || profile === "usingScopeAsync" ||
         profile === "usingCheckpoint" ||
         profile === "aggregateFields" || profile === "aggregateFieldsProperty" ||
+        profile === "stringPatternSearch" ||
+        profile === "usingInvalid" || profile === "usingInvalidAsync" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;

@@ -51143,5 +51143,35 @@
     "test/built-ins/AggregateError/message-method-prop.js",
     "test/built-ins/AggregateError/prototype/message.js",
     "test/built-ins/AggregateError/prototype/name.js"
+  ],
+  "stringPatternSearch": [
+    "test/built-ins/String/prototype/search/S15.5.4.12_A1_T6.js",
+    "test/built-ins/String/prototype/search/S15.5.4.12_A1_T7.js",
+    "test/built-ins/String/prototype/search/S15.5.4.12_A2_T1.js",
+    "test/built-ins/String/prototype/search/S15.5.4.12_A2_T2.js",
+    "test/built-ins/String/prototype/search/S15.5.4.12_A2_T3.js",
+    "test/built-ins/String/prototype/search/S15.5.4.12_A2_T4.js",
+    "test/built-ins/String/prototype/search/S15.5.4.12_A2_T5.js",
+    "test/built-ins/String/prototype/search/S15.5.4.12_A2_T6.js",
+    "test/built-ins/String/prototype/search/S15.5.4.12_A2_T7.js",
+    "test/built-ins/String/prototype/search/S15.5.4.12_A3_T1.js",
+    "test/built-ins/String/prototype/search/S15.5.4.12_A3_T2.js"
+  ],
+  "usingInvalid": [
+    "test/language/statements/using/throws-if-initializer-Symbol.dispose-property-is-null.js",
+    "test/language/statements/using/throws-if-initializer-Symbol.dispose-property-is-undefined.js",
+    "test/language/statements/using/throws-if-initializer-Symbol.dispose-property-not-callable.js",
+    "test/language/statements/using/throws-if-initializer-missing-Symbol.dispose.js",
+    "test/language/statements/using/throws-if-initializer-not-object.js"
+  ],
+  "usingInvalidAsync": [
+    "test/language/statements/await-using/throws-if-initializer-Symbol.asyncDispose-property-is-null.js",
+    "test/language/statements/await-using/throws-if-initializer-Symbol.asyncDispose-property-is-undefined.js",
+    "test/language/statements/await-using/throws-if-initializer-Symbol.asyncDispose-property-not-callable.js",
+    "test/language/statements/await-using/throws-if-initializer-Symbol.dispose-property-is-null.js",
+    "test/language/statements/await-using/throws-if-initializer-Symbol.dispose-property-is-undefined.js",
+    "test/language/statements/await-using/throws-if-initializer-Symbol.dispose-property-not-callable.js",
+    "test/language/statements/await-using/throws-if-initializer-missing-both-Symbol.asyncDispose-and-Symbol.dispose.js",
+    "test/language/statements/await-using/throws-if-initializer-not-object.js"
   ]
 }

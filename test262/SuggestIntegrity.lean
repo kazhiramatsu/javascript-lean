@@ -92,6 +92,7 @@ import Test262DateYearZero
 import Test262ProxyNames
 import Test262DateRoundTrip
 import Test262ProxyRevoke
+import Test262StringPatternSearch
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -717,6 +718,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := ProxyRevoke.lexAll body | none
     let xs ← ProxyRevoke.parse ts
     guard (ProxyRevoke.verify xs)
+    return kind
+  | ["stringPatternSearch"] => do
+    guard (headerOK header)
+    let .ok ts := StringPatternSearch.lexAll body | none
+    let p ← StringPatternSearch.parse ts
+    guard (StringPatternSearch.check p)
     return kind
   | _ => none
 

@@ -41,8 +41,7 @@ import { isChain } from "./temporal-chain.mjs";
 import { isMonthEnd } from "./temporal-end.mjs";
 import { isDay, isSeries } from "./temporal-day.mjs";
 import { futureSite } from "./temporal-future.mjs";
-import { usingScopeMetadata, usingScopeSite, monitorUsingScope } from "./using-scope.mjs";
-import { usingCheckpointMetadata, usingCheckpointSite } from "./using-checkpoint.mjs";
+import { monitorUsing, usingMetadata, usingProfile, usingSite } from "./using.mjs";
 import { generatorResourceMetadata, generatorResourceSite } from "./generator-resource.mjs";
 import { asyncDisposeMetadata, disposeSite, disposeDifference, disposeFailure, observeDisposeDifference } from "./async-dispose.mjs";
 import { resumeMetadata, resumeSite } from "./keyed-resume.mjs";
@@ -5122,8 +5121,16 @@ const modules = [
   "Test262AggregateFieldsArgument", "Test262AggregateFieldsSetup", "Test262AggregateFieldsCopy",
   "Test262AggregateFieldsRun", "Test262AggregateFieldsPrototype", "Test262AggregateFieldsRead",
   "Test262AggregateFields", "Test262AggregateFieldsNumber",
+  "Test262StringPatternRealm", "Test262StringPatternCall", "Test262StringPatternFrame",
+  "Test262StringPatternSearchRun", "Test262StringPatternSyntax", "Test262StringPatternSearchRead",
+  "Test262StringPatternSearch",
+  "Test262UsingInvalidReject", "Test262UsingInvalidAssertion", "Test262UsingInvalidRun",
+  "Test262UsingInvalidRead", "Test262UsingInvalid",
 ];
 const checks = [
+  "Test262UsingInvalidTests",
+  "Test262StringPatternSearchAudit", "Test262StringPatternSearchBoundary",
+  "Test262StringPatternSearchOrdinary", "Test262StringPatternSearchWrong",
   "Test262AggregateFieldsTests",
   "Test262UsingCheckpointTests",
   "Test262UsingScopeTests",
@@ -7613,6 +7620,8 @@ const profiles = {
   usingScope: { phase: "positive", template: "UsingScope" },
   usingScopeAsync: { phase: "positive", template: "UsingScopeAsync", includes: ["asyncHelpers.js"] },
   usingCheckpoint: { phase: "positive", template: "UsingCheckpoint", includes: ["asyncHelpers.js"] },
+  usingInvalid: { phase: "positive", template: "UsingInvalid" },
+  usingInvalidAsync: { phase: "positive", template: "UsingInvalidAsync", includes: ["asyncHelpers.js"] },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -9030,6 +9039,7 @@ const profiles = {
   proxyNamesArray: { phase: "positive", template: "ProxyNamesArray", includes: ["compareArray.js"] },
   dateRoundTrip: { phase: "positive", template: "DateRoundTrip" },
   proxyRevoke: { phase: "positive", template: "ProxyRevoke", hosts: 1 },
+  stringPatternSearch: { phase: "positive", template: "StringPatternSearch" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -9926,6 +9936,17 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/String/prototype/search/S15.5.4.12_A1_T6.js","stringPatternSearch"],
+  ["test/built-ins/String/prototype/search/S15.5.4.12_A1_T7.js","stringPatternSearch"],
+  ["test/built-ins/String/prototype/search/S15.5.4.12_A2_T1.js","stringPatternSearch"],
+  ["test/built-ins/String/prototype/search/S15.5.4.12_A2_T2.js","stringPatternSearch"],
+  ["test/built-ins/String/prototype/search/S15.5.4.12_A2_T3.js","stringPatternSearch"],
+  ["test/built-ins/String/prototype/search/S15.5.4.12_A2_T4.js","stringPatternSearch"],
+  ["test/built-ins/String/prototype/search/S15.5.4.12_A2_T5.js","stringPatternSearch"],
+  ["test/built-ins/String/prototype/search/S15.5.4.12_A2_T6.js","stringPatternSearch"],
+  ["test/built-ins/String/prototype/search/S15.5.4.12_A2_T7.js","stringPatternSearch"],
+  ["test/built-ins/String/prototype/search/S15.5.4.12_A3_T1.js","stringPatternSearch"],
+  ["test/built-ins/String/prototype/search/S15.5.4.12_A3_T2.js","stringPatternSearch"],
   ["test/built-ins/Proxy/revocable/tco-fn-realm.js","proxyRevoke"],
   ["test/built-ins/Date/parse/zero.js","dateRoundTrip"],
   ["test/built-ins/Proxy/ownKeys/trap-is-missing-target-is-proxy.js","proxyNamesArray"],
@@ -10318,10 +10339,7 @@ export function route(row, profile) {
   if (mathSumProfile(row.path) || profile.startsWith("mathSum")) return validateMathSum(row,profile);
   if (profile === "asiFlow" || profile === "asiCall" || asiProfile(row.path)) return asiMetadata(row,profile);
   if (proposalProfile(row.path) || isProposalProfile(profile)) return proposalMetadata(row,profile);
-  if (profile === "usingScope" || profile === "usingScopeAsync" || usingScopeSite(row.path))
-    return usingScopeMetadata(row,profile);
-  if (profile === "usingCheckpoint" || usingCheckpointSite(row.path))
-    return usingCheckpointMetadata(row,profile);
+  if (usingMetadata(row,profile)) return true;
   if (["generatorResource","asyncGeneratorResource"].includes(profile) || generatorResourceSite(row.path))
     return generatorResourceMetadata(row,profile);
   if (profile.startsWith("asyncDispose") || disposeSite(row.path)) return asyncDisposeMetadata(row,profile);
@@ -11578,9 +11596,9 @@ export function observe({ row, source, profile }, harness) {
         const verifyFactory = profile.startsWith("generatorAsyncFactory") ? monitorAsyncFactory(ctx,row,profile) : null;
         const verifyMeta = profile.startsWith("generatorAsyncMeta") ? monitorAsyncMeta(ctx,row,profile) : null;
         const result = script.runInContext(ctx, { timeout: loop?.timeout ?? 1000 });
-        if (profile === "usingScope") {
+        if (usingProfile(profile)) {
           const traced = realm(row,harness);
-          const finish = monitorUsingScope(traced,row.path,profile);
+          const finish = monitorUsing(traced,row.path,profile);
           finish(script.runInContext(traced,{timeout:1000}));
         }
         if (resourceEffectMetadata(row,profile)) {
@@ -12740,7 +12758,7 @@ export function selectorFor(kind) {
   if (atomicRetryProfile(kind)) return "test262/SuggestCall.lean";
   if (atomicAgentProfile(kind)) return "test262/SuggestCall.lean";
   if (asyncAtomicAgentProfile(kind)) return "test262/SuggestAgentJobs.lean";
-  if (kind === "usingScope" || kind === "usingScopeAsync" || kind === "usingCheckpoint") return "test262/SuggestUsing.lean";
+  if (usingProfile(kind)) return "test262/SuggestUsing.lean";
   if (kind === "generatorResource" || kind === "asyncGeneratorResource") return "test262/SuggestGeneratorResource.lean";
   if (kind.startsWith("asyncDispose")) return "test262/SuggestAsyncDispose.lean";
   if (kind === "keyedResume" || kind === "keyedResumeMetadata") return "test262/SuggestKeyedResume.lean";
@@ -12923,7 +12941,7 @@ export function suggestionInputs(inventory) {
       candidates.push(JSON.stringify([row.path,asi,...split(inventory.read(row))]));
       continue;
     }
-    const generatorUsing = usingScopeSite(row.path) ?? usingCheckpointSite(row.path) ?? generatorResourceSite(row.path);
+    const generatorUsing = usingSite(row.path) ?? generatorResourceSite(row.path);
     if (generatorUsing) {
       route(row,generatorUsing);
       candidates.push(JSON.stringify([row.path,generatorUsing,...split(inventory.read(row))]));
