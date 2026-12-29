@@ -905,6 +905,8 @@ export function differences(summary, rows) {
           ? "Counting both object conversions depends on at least one default comparison."
         : r.reason === "Host assumption" && r.path.endsWith("/Array/prototype/sort/delete-holes.js")
           ? "The expected write order needs a comparison, ascending output and successful buffer resizes. The initial deletion fails in either order."
+        : r.reason === "Host assumption" && r.path.includes("/Array/prototype/with/index-") && /(?:bigger-or-eq-than-length|smaller-than-minus-length)\.js$/.test(r.path)
+          ? "The integer derived from exponentiation must lie outside the array bounds after index conversion."
         : r.reason === "Host assumption" ? "Successful with bounded monotone readings that advance beyond 100 ms"
         : r.path === "test/language/statements/async-function/evaluation-body.js"
           ? "Missing Promise executor leaves a TypeError rejection after the assertion passes"
