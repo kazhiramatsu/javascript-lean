@@ -4179,8 +4179,13 @@ const modules = [
   "Test262AtomicFifoJoin", "Test262AtomicFifoDriver", "Test262AtomicFifoTranscript",
   "Test262AtomicFifoWitness", "Test262AtomicFifoWorker", "Test262AtomicFifoRead",
   "Test262AtomicFifoRun", "Test262AtomicFifo",
+  "Test262IteratorProposalInfiniteSource", "Test262IteratorProposalInfiniteMove",
+  "Test262IteratorProposalInfiniteInduction", "Test262IteratorProposalInfiniteRun",
+  "Test262IteratorProposalInfiniteRead", "Test262IteratorProposalInfinite",
 ];
 const checks = [
+  "Test262IteratorProposalInfiniteAudit", "Test262IteratorProposalInfiniteBoundary",
+  "Test262IteratorProposalInfiniteOrdinary", "Test262IteratorProposalInfiniteWrong",
   "Test262AtomicFifoTests",
   "Test262IteratorProposalRetainedAudit", "Test262IteratorProposalRetainedBoundary",
   "Test262IteratorProposalRetainedOrdinary", "Test262IteratorProposalRetainedWrong",

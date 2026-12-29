@@ -55,6 +55,7 @@ const profileFor = new Map([
   ["proto","iteratorProposalSurface"],["non-constructible","iteratorProposalConstruct"],
 ]);
 const includesOnly=new Map([
+  ["infinite-iterator","iteratorProposalInfinite"],
   ["iterator-has-no-return","iteratorProposalRetained"],
   ...["closes-on-match","exhaustion-does-not-call-return","get-return-method-throws",
     "iterator-return-method-throws","skipped-elements-max-safe-integer","skipped-elements-positive-infinity"]
