@@ -1,6 +1,7 @@
 import Test262YieldRelation
 import Test262YieldOperand
 import Test262YieldLiteral
+import Test262GeneratorArity
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -33,6 +34,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := YieldLiteral.lexAll body | none
     let xs ← YieldLiteral.parse ts
     guard (YieldLiteral.verify xs)
+    return kind
+  | ["generatorArity"] => do
+    guard (headerOK header)
+    let .ok ts := GeneratorArity.lexAll body | none
+    let xs ← GeneratorArity.parse ts
+    guard (GeneratorArity.verify false xs)
+    return kind
+  | ["generatorArityNames"] => do
+    guard (headerOK header)
+    let .ok ts := GeneratorArity.lexAll body | none
+    let xs ← GeneratorArity.parse ts
+    guard (GeneratorArity.verify true xs)
     return kind
   | _ => none
 

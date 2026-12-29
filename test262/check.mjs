@@ -4838,8 +4838,14 @@ const modules = [
   "Test262DateRelative",
   "Test262NumberSpellingExponent", "Test262NumberSpellingText", "Test262NumberSpellingChecks",
   "Test262NumberSpellingRead", "Test262NumberSpelling",
+  "Test262GeneratorArityFormals", "Test262GeneratorArityObserve", "Test262GeneratorArityParams",
+  "Test262GeneratorArityRead", "Test262GeneratorArity",
+  "Test262DateStaticsRealm", "Test262DateStaticsRun", "Test262DateStaticsRead", "Test262DateStatics",
 ];
 const checks = [
+  "Test262DateStaticsAudit", "Test262DateStaticsBoundary", "Test262DateStaticsOrdinary",
+  "Test262DateStaticsWrong",
+  "Test262GeneratorArityTests",
   "Test262NumberSpellingTests",
   "Test262DateRelativeAudit", "Test262DateRelativeBoundary", "Test262DateRelativeOrdinary",
   "Test262DateRelativeWrong",
@@ -7151,6 +7157,8 @@ const profiles = {
   yieldWith: { phase: "positive", template: "YieldWith" },
   yieldOperand: { phase: "positive", template: "YieldOperand" },
   yieldLiteral: { phase: "positive", template: "YieldLiteral" },
+  generatorArityNames: { phase: "positive", template: "GeneratorArityNames", includes: ["propertyHelper.js"] },
+  generatorArity: { phase: "positive", template: "GeneratorArity" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -8464,6 +8472,7 @@ const profiles = {
   datePoison: { phase: "positive", template: "DatePoison" },
   dateForward: { phase: "positive", template: "DateForward" },
   dateRelative: { phase: "positive", template: "DateRelative", includes: ["assertRelativeDateMs.js"] },
+  dateStatics: { phase: "positive", template: "DateStatics" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -9360,6 +9369,26 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/Date/S15.9.4_A1.js","dateStatics"],
+  ["test/built-ins/Date/S15.9.4_A2.js","dateStatics"],
+  ["test/built-ins/Date/S15.9.4_A3.js","dateStatics"],
+  ["test/built-ins/Date/S15.9.4_A4.js","dateStatics"],
+  ["test/built-ins/Date/S15.9.4_A5.js","dateStatics"],
+  ["test/built-ins/Date/now/15.9.4.4-0-4.js","dateStatics"],
+  ["test/language/expressions/async-arrow-function/name.js","generatorArityNames"],
+  ["test/language/expressions/async-function/name.js","generatorArityNames"],
+  ["test/language/expressions/async-generator/name.js","generatorArityNames"],
+  ["test/language/rest-parameters/expected-argument-count-binding-pattern-arrow-function.js","generatorArity"],
+  ["test/language/rest-parameters/expected-argument-count-binding-pattern-async-arrow-function.js","generatorArity"],
+  ["test/language/rest-parameters/expected-argument-count-binding-pattern-async-function.js","generatorArity"],
+  ["test/language/rest-parameters/expected-argument-count-binding-pattern-async-generator-function.js","generatorArity"],
+  ["test/language/rest-parameters/expected-argument-count-binding-pattern-class-constructor.js","generatorArity"],
+  ["test/language/rest-parameters/expected-argument-count-binding-pattern-class-method.js","generatorArity"],
+  ["test/language/rest-parameters/expected-argument-count-binding-pattern-function-declaration.js","generatorArity"],
+  ["test/language/rest-parameters/expected-argument-count-binding-pattern-function-expression.js","generatorArity"],
+  ["test/language/rest-parameters/expected-argument-count-binding-pattern-generator-function.js","generatorArity"],
+  ["test/language/rest-parameters/expected-argument-count-binding-pattern-method.js","generatorArity"],
+  ["test/language/rest-parameters/expected-argument-count.js","generatorArity"],
   ["test/built-ins/Date/S15.9.3.1_A5_T1.js","dateRelative"],
   ["test/built-ins/Date/S15.9.3.1_A5_T2.js","dateRelative"],
   ["test/built-ins/Date/S15.9.3.1_A5_T3.js","dateRelative"],
@@ -11776,6 +11805,7 @@ export function selectorFor(kind) {
   if (kind === "yieldRelation") return "test262/SuggestYieldSteps.lean";
   if (kind === "yieldWith" || kind === "yieldOperand") return "test262/SuggestYieldSteps.lean";
   if (kind === "yieldLiteral") return "test262/SuggestYieldSteps.lean";
+  if (kind === "generatorArityNames" || kind === "generatorArity") return "test262/SuggestYieldSteps.lean";
   if (integrityProfiles.has(kind) || kind.startsWith("descriptorSymbol/")) return "test262/SuggestIntegrity.lean";
   if (kind === "bufferMove") return "test262/SuggestBuffer.lean";
   if (kind === "bufferSpecies") return "test262/SuggestBuffer.lean";
