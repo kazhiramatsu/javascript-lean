@@ -46099,5 +46099,25 @@
     "test/staging/sm/Iterator/prototype/lazy-methods-iterator-not-closed-on-value-throws.js",
     "test/staging/sm/Iterator/prototype/lazy-methods-throw-next-done-throws.js",
     "test/staging/sm/Iterator/prototype/lazy-methods-throw-next-not-object.js"
+  ],
+  "typedAnswerAny": [
+    "test/built-ins/TypedArray/prototype/reduce/BigInt/result-of-any-type.js",
+    "test/built-ins/TypedArray/prototype/reduce/result-of-any-type.js",
+    "test/built-ins/TypedArray/prototype/reduceRight/BigInt/result-of-any-type.js",
+    "test/built-ins/TypedArray/prototype/reduceRight/result-of-any-type.js"
+  ],
+  "thisReplace": [
+    "test/language/function-code/10.4.3-1-100-s.js",
+    "test/language/function-code/10.4.3-1-100gs.js",
+    "test/language/function-code/10.4.3-1-102-s.js",
+    "test/language/function-code/10.4.3-1-102gs.js"
+  ],
+  "thisReplaceSloppy": [
+    "test/language/function-code/10.4.3-1-101-s.js",
+    "test/language/function-code/10.4.3-1-101gs.js"
+  ],
+  "moduleDeferredCoordination": [
+    "test/language/import/import-defer/errors/get-other-while-dep-evaluating-async/main.js",
+    "test/language/import/import-defer/errors/get-other-while-evaluating-async/main.js"
   ]
 }

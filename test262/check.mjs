@@ -3503,6 +3503,8 @@ const modules = [
   "Test262ModuleFailureSyntax", "Test262ModuleFailureJobs", "Test262ModuleFailureGraph",
   "Test262ModuleFailureObject", "Test262ModuleFailure",
   "Test262ModuleMissingSyntax", "Test262ModuleMissingLoad", "Test262ModuleMissing",
+  "Test262ModuleFrontier", "Test262ModuleCoordinationQueue", "Test262ModuleCoordinationSyntax", "Test262ModuleCoordinationRead",
+  "Test262ModuleCoordinationGraph", "Test262ModuleCoordination",
   "Test262ModuleIdentityPool", "Test262ModuleIdentitySyntax", "Test262ModuleIdentityRun", "Test262ModuleIdentity",
   "Test262ObjectAttributesLocked", "Test262ObjectAttributesLoop", "Test262ObjectAttributesCreation",
   "Test262ObjectAttributesOutcome", "Test262ObjectAttributesRead", "Test262ObjectAttributes",
@@ -3682,8 +3684,13 @@ const modules = [
   "Test262IteratorLazyMethods", "Test262IteratorLazyClass", "Test262IteratorLazyCalls",
   "Test262IteratorLazyRun", "Test262IteratorLazyLoop", "Test262IteratorLazyTerms",
   "Test262IteratorLazyRead", "Test262IteratorLazy",
+  "Test262TypedAnswerAnyRead", "Test262TypedAnswerAny",
+  "Test262ThisReplaceWrite", "Test262ThisReplaceEffect", "Test262ThisReplaceRun",
+  "Test262ThisReplaceRead", "Test262ThisReplace",
 ];
 const checks = [
+  "Test262ThisReplaceTests",
+  "Test262TypedAnswerAnyTests",
   "Test262IteratorLazyAudit", "Test262IteratorLazyOrdinary", "Test262IteratorLazyWrong",
   "Test262IteratorLazyBoundary",
   "Test262ThisDynamicTests",
@@ -3797,6 +3804,7 @@ const checks = [
   "Test262ModuleFailureTests", "Test262ModuleMissingTests",
   "Test262ModuleMirrorTests",
   "Test262ModuleIdentityTests",
+  "Test262ModuleCoordinationTests",
   "Test262ModuleSyncTests", "Test262ModuleDeferredGraphTests",
   "Test262ModuleDeferredTests", "Test262DynamicDeferredTests",
   "Test262ModuleSourceRefusalTests",
@@ -5405,6 +5413,7 @@ const moduleGraphs = new Set([
   "moduleDeferredReject", "moduleDeferredThrow", "moduleDeferredMissing",
   "moduleDeferredJSON", "moduleDeferredExotic", "moduleDeferredTag",
   "moduleDeferredIdentity",
+  "moduleDeferredCoordination",
   "moduleDeferredCycle", "moduleDeferredCycleAsync",
   "dynamicDeferredLeaf", "dynamicDeferredLeafSloppy",
   "moduleSourceExport", "moduleSourceRealm", "moduleSourceRealmHelper",
@@ -6937,6 +6946,9 @@ const profiles = {
   thisDynamicSloppy: { phase: "positive", template: "ThisDynamicSloppy" },
   thisDynamic: { phase: "positive", template: "ThisDynamic" },
   iteratorLazy: { phase: "positive", template: "IteratorLazy" },
+  typedAnswerAny: { phase: "positive", template: "TypedAnswerAny", includes: ["testTypedArray.js"] },
+  thisReplace: { phase: "positive", template: "ThisReplace" },
+  thisReplaceSloppy: { phase: "positive", template: "ThisReplaceSloppy" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -7000,6 +7012,7 @@ const profiles = {
   moduleDeferredExotic: { phase: "positive", template: "ModuleDeferredExotic", includes: ["propertyHelper.js","compareArray.js"] },
   moduleDeferredTag: { phase: "positive", template: "ModuleDeferredTag", includes: ["propertyHelper.js"] },
   moduleDeferredIdentity: { phase: "positive", template: "ModuleDeferredIdentity" },
+  moduleDeferredCoordination: { phase: "positive", template: "ModuleDeferredCoordination", asyncModule: true, includes: ["asyncHelpers.js"] },
   moduleDeferredCycle: { phase: "positive", template: "ModuleDeferredCycle" },
   moduleDeferredCycleAsync: { phase: "positive", template: "ModuleDeferredCycleAsync", asyncModule: true },
   moduleDeferredAsync: { phase: "positive", template: "ModuleDeferredAsync", asyncModule: true, includes: ["compareArray.js"] },
@@ -7123,6 +7136,7 @@ const typedSortProfiles = new Set([
   "typedSort", "typedSortExplicit", "typedSortValues",
 ]);
 const typedAnswerProfiles = new Set([
+  "typedAnswerAny",
   "typedAnswer",
 ]);
 const typedInputProfiles = new Set([
@@ -8923,6 +8937,7 @@ export function selectorFor(kind) {
   if (["typedChangeLength"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedSort","typedSortExplicit","typedSortValues"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedAnswer"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedAnswerAny"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
@@ -9022,6 +9037,7 @@ export function selectorFor(kind) {
   if (["thisAccessor","thisAccessorStrict","thisAccessorSloppy"].includes(kind)) return "test262/SuggestCall.lean";
   if (["thisCreatedSloppy","thisCreatedStrict","thisCreated"].includes(kind)) return "test262/SuggestCall.lean";
   if (["thisDynamicStrict","thisDynamicSloppy","thisDynamic"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["thisReplace","thisReplaceSloppy"].includes(kind)) return "test262/SuggestCall.lean";
   if (kind.startsWith("eval") && forOfProfile(kind)) return "test262/SuggestEval.lean";
   if ((kind.startsWith("function") || kind.startsWith("ordinary")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";

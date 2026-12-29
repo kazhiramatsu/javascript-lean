@@ -44,6 +44,7 @@ import Test262ThisNest
 import Test262ThisAccessor
 import Test262ThisCreated
 import Test262ThisDynamic
+import Test262ThisReplace
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -590,6 +591,22 @@ private def thisDynamicStrictCandidate (body : String) : Bool :=
     | some p => ThisDynamic.succeeds true p
     | none => false
 
+private def thisReplaceCandidate (body : String) : Bool :=
+  match ThisReplace.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ThisReplace.parse ts with
+    | some p => ThisReplace.check p
+    | none => false
+
+private def thisReplaceSloppyCandidate (body : String) : Bool :=
+  match ThisReplace.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ThisReplace.parse ts with
+    | some p => ThisReplace.succeeds false p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["callMember"] => do
@@ -855,6 +872,14 @@ private def choose (kind header body : String) : Option String :=
   | ["thisDynamic"] => do
     guard (headerOK header)
     guard (thisDynamicCandidate body)
+    return kind
+  | ["thisReplace"] => do
+    guard (headerOK header)
+    guard (thisReplaceCandidate body)
+    return kind
+  | ["thisReplaceSloppy"] => do
+    guard (headerOK header)
+    guard (thisReplaceSloppyCandidate body)
     return kind
   | _ => none
 
