@@ -51003,5 +51003,24 @@
     "test/built-ins/Temporal/PlainDateTime/prototype/until/float64-representable-integer.js",
     "test/built-ins/Temporal/ZonedDateTime/prototype/since/float64-representable-integer.js",
     "test/built-ins/Temporal/ZonedDateTime/prototype/until/float64-representable-integer.js"
+  ],
+  "datePatternZone": [
+    "test/built-ins/Date/prototype/toString/format.js",
+    "test/built-ins/Date/prototype/toTimeString/format.js"
+  ],
+  "proxyInspect": [
+    "test/built-ins/Proxy/defineProperty/trap-is-missing-target-is-proxy.js"
+  ],
+  "proxyInspectHelper": [
+    "test/built-ins/Proxy/defineProperty/return-boolean-and-define-target.js",
+    "test/built-ins/Proxy/defineProperty/trap-is-null-target-is-proxy.js",
+    "test/built-ins/Proxy/defineProperty/trap-is-undefined.js",
+    "test/built-ins/Proxy/getOwnPropertyDescriptor/trap-is-missing-target-is-proxy.js",
+    "test/built-ins/Proxy/getOwnPropertyDescriptor/trap-is-null-target-is-proxy.js",
+    "test/built-ins/Proxy/getOwnPropertyDescriptor/trap-is-undefined-target-is-proxy.js",
+    "test/built-ins/Proxy/getOwnPropertyDescriptor/trap-is-undefined.js"
+  ],
+  "proxyInspectArray": [
+    "test/built-ins/Proxy/defineProperty/trap-is-undefined-target-is-proxy.js"
   ]
 }

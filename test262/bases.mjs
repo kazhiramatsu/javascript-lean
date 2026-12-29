@@ -1733,6 +1733,8 @@ const groups = {
   ReplayProxyUpdate: ["ProxyUpdate","ProxyUpdateArray"],
   ReplayDatePattern: ["DatePattern"],
   ReplayProxyRemove: ["ProxyRemove","ProxyRemoveSloppy","ProxyRemoveStrict"],
+  ReplayDatePatternZone: ["DatePatternZone"],
+  ReplayProxyInspect: ["ProxyInspect","ProxyInspectHelper","ProxyInspectArray"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
