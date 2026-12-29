@@ -38,6 +38,7 @@ import { isChain } from "./temporal-chain.mjs";
 import { isMonthEnd } from "./temporal-end.mjs";
 import { isDay, isSeries } from "./temporal-day.mjs";
 import { futureSite } from "./temporal-future.mjs";
+import { durationRejectionSite } from "./temporal-duration-reject.mjs";
 import { fractionSite } from "./temporal-fractions.mjs";
 import { aliasSite } from "./temporal-alias.mjs";
 import { isFault } from "./temporal-fault.mjs";
@@ -4698,8 +4699,20 @@ const modules = [
   "Test262ArraySortPairCounter", "Test262ArraySortPairDefault", "Test262ArraySortPair",
   "Test262UriCodecOctet", "Test262UriCodecTail", "Test262UriCodecEscape", "Test262UriCodecCases",
   "Test262UriCodecDecode", "Test262UriCodec",
+  "Test262TemporalDurationRejectData", "Test262TemporalDurationRejectObject",
+  "Test262TemporalDurationRejectRealm", "Test262TemporalDurationRejectAccess",
+  "Test262TemporalDurationRejectMerge", "Test262TemporalDurationRejectCall",
+  "Test262TemporalDurationRejectConvert", "Test262TemporalDurationRejectArgument",
+  "Test262TemporalDurationRejectInvoke", "Test262TemporalDurationRejectItems",
+  "Test262TemporalDurationRejectProgram", "Test262TemporalDurationRejectLiteral",
+  "Test262TemporalDurationRejectRead", "Test262TemporalDurationReject",
+  "ObjectEnumerateDenseVisits", "ObjectEnumerateMarkers", "Test262EnumerateGlobalKeys",
+  "Test262EnumerateGlobalMapRun", "Test262EnumerateGlobalMapRead", "Test262EnumerateGlobalMap",
 ];
 const checks = [
+  "Test262EnumerateGlobalMapAudit", "Test262EnumerateGlobalMapBoundary",
+  "Test262EnumerateGlobalMapOrdinary", "Test262EnumerateGlobalMapWrong",
+  "Test262TemporalDurationRejectTests",
   "Test262UriCodecTests",
   "Test262ArraySortPairTests",
   "Test262EnumerateIntrinsicIndexAudit", "Test262EnumerateIntrinsicIndexBoundary",
@@ -7497,6 +7510,7 @@ const profiles = {
   temporalBoundary: { phase: "positive", template: "TemporalBoundary", includes: ["temporalHelpers.js"] },
   temporalChain: { phase: "positive", template: "TemporalChain", includes: ["temporalHelpers.js"] },
   temporalFuture: { phase: "positive", template: "TemporalFuture", includes: ["temporalHelpers.js"] },
+  temporalDurationReject: { phase: "positive", template: "TemporalDurationReject" },
   temporalRejectLoop: { phase: "positive", template: "TemporalRejectLoop" },
   temporalAlias: { phase: "positive", template: "TemporalAlias" },
   temporalFault: { phase: "positive", template: "TemporalFault" },
@@ -8196,6 +8210,7 @@ const profiles = {
   functionDescriptorDynamic: { phase: "positive", template: "FunctionDescriptor" },
   functionDescriptor: { phase: "positive", template: "FunctionDescriptor" },
   enumerateIntrinsicIndex: { phase: "positive", template: "EnumerateIntrinsicIndex" },
+  enumerateGlobalMap: { phase: "positive", template: "EnumerateGlobalMap" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -9079,6 +9094,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/Object/getOwnPropertyNames/15.2.3.4-4-1.js","enumerateGlobalMap"],
   ["test/built-ins/Object/getOwnPropertyNames/15.2.3.4-4-2.js","enumerateIntrinsicIndex"],
   ["test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-187.js","functionDescriptorDynamic"],
   ["test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-188.js","functionDescriptorDynamic"],
@@ -11407,7 +11423,7 @@ export function selectorFor(kind) {
   if (atomicRetryProfile(kind)) return "test262/SuggestCall.lean";
   if (atomicAgentProfile(kind)) return "test262/SuggestCall.lean";
   if (asyncAtomicAgentProfile(kind)) return "test262/SuggestAgentJobs.lean";
-  if (kind === "temporalRejectLoop" || kind === "temporalFuture" || kind === "temporalAlias" || kind === "temporalFault" || kind === "temporalYearTable" || kind === "temporalSpan" || kind === "temporalCycle" || kind === "temporalOrdinal") return "test262/SuggestCivil.lean";
+  if (kind === "temporalDurationReject" || kind === "temporalRejectLoop" || kind === "temporalFuture" || kind === "temporalAlias" || kind === "temporalFault" || kind === "temporalYearTable" || kind === "temporalSpan" || kind === "temporalCycle" || kind === "temporalOrdinal") return "test262/SuggestCivil.lean";
   if (distanceProfiles.has(kind) || moveProfiles.has(kind) || kind === "temporalBoundary" || kind === "temporalChain" || kind === "temporalSeries" || kind === "temporalEnd" || kind === "temporalDay" || kind === "temporalMerge") return "test262/SuggestCivil.lean";
   if (["atomicViews"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicStoreViews"].includes(kind)) return "test262/SuggestCall.lean";
@@ -13438,6 +13454,11 @@ export function suggestionInputs(inventory) {
     if (futureSite(row.path)) {
       route(row,"temporalFuture");
       candidates.push(JSON.stringify([row.path,"temporalFuture",...split(inventory.read(row))]));
+      continue;
+    }
+    if (durationRejectionSite(row.path)) {
+      route(row,"temporalDurationReject");
+      candidates.push(JSON.stringify([row.path,"temporalDurationReject",...split(inventory.read(row))]));
       continue;
     }
     if (fractionSite(row.path)) {
