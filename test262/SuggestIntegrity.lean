@@ -50,6 +50,7 @@ import Test262DateUtc
 import Test262DatePrecision
 import Test262DateCopy
 import Test262DateFieldStop
+import Test262DateFieldLog
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -375,6 +376,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := DateFieldStop.lexAll body | none
     let p ← DateFieldStop.parse ts
     guard (DateFieldStop.check p)
+    return kind
+  | ["dateFieldLog"] => do
+    guard (headerOK header)
+    let .ok ts := DateFieldLog.lexAll body | none
+    let p ← DateFieldLog.parse ts
+    guard (DateFieldLog.check p)
     return kind
   | _ => none
 

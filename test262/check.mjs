@@ -4870,8 +4870,22 @@ const modules = [
   "Test262DateFieldStopRun", "Test262DateFieldStopRead", "Test262DateFieldStop",
   "Test262MathGatherPrefix", "Test262MathGatherMath", "Test262MathGatherRealm",
   "Test262MathGatherRun", "Test262MathGatherRead", "Test262MathGather",
+  "Test262DateFieldBindings", "Test262DateFieldConversions", "Test262DateFieldLogRun",
+  "Test262DateFieldLogRead", "Test262DateFieldLog",
+  "Test262MathNaNMatrix", "Test262MathNaNRows", "Test262MathNaNBatch", "Test262MathNaNLex",
+  "Test262MathNaNValues", "Test262MathNaNRead", "Test262MathNaN",
+  "Test262GeneratorGoalSyntax", "Test262GeneratorGoalEarly", "Test262GeneratorGoalRealm",
+  "Test262GeneratorGoalThrow", "Test262GeneratorGoalRead", "Test262GeneratorGoalChecks",
+  "Test262GeneratorGoal",
+  "Test262MathAngleSigned", "Test262MathAngleArray", "Test262MathAngleRun", "Test262MathAngleRead",
+  "Test262MathAngle",
 ];
 const checks = [
+  "Test262MathAngleTests",
+  "Test262GeneratorGoalTests",
+  "Test262MathNaNTests",
+  "Test262DateFieldLogAudit", "Test262DateFieldLogBoundary", "Test262DateFieldLogOrdinary",
+  "Test262DateFieldLogWrong",
   "Test262MathGatherTests",
   "Test262DateFieldStopAudit", "Test262DateFieldStopBoundary", "Test262DateFieldStopOrdinary",
   "Test262DateFieldStopWrong",
@@ -7209,6 +7223,8 @@ const profiles = {
   generatorFormal: { phase: "positive", template: "GeneratorFormal" },
   generatorAwait: { phase: "positive", template: "GeneratorAwait" },
   generatorYieldGlobal: { phase: "positive", template: "GeneratorYieldGlobal" },
+  generatorGoal: { phase: "positive", template: "GeneratorGoal" },
+  generatorGoalIntrinsic: { phase: "positive", template: "GeneratorGoalIntrinsic", includes: ["isConstructor.js","wellKnownIntrinsicObjects.js"] },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -7216,6 +7232,8 @@ const profiles = {
   numberHooks: { phase: "positive", template: "NumberHooks" },
   numberBoxed: { phase: "positive", template: "NumberBoxed" },
   mathGather: { phase: "positive", template: "MathGather" },
+  mathNaN: { phase: "positive", template: "MathNaN" },
+  mathAngle: { phase: "positive", template: "MathAngle" },
   scalarConstructor: { phase: "positive", template: "ScalarConstructor" },
   scalarConstructorProbe: { phase: "positive", template: "ScalarConstructorProbe", includes: ["propertyHelper.js"] },
   scalarConstructorStrict: { phase: "positive", template: "ScalarConstructorStrict", includes: ["propertyHelper.js"] },
@@ -8531,6 +8549,7 @@ const profiles = {
   datePrecision: { phase: "positive", template: "DatePrecision" },
   dateCopy: { phase: "positive", template: "DateCopy" },
   dateFieldStop: { phase: "positive", template: "DateFieldStop" },
+  dateFieldLog: { phase: "positive", template: "DateFieldLog" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -9427,6 +9446,14 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/language/expressions/import.meta/syntax/goal-async-function-params-or-body.js","generatorGoal"],
+  ["test/language/expressions/import.meta/syntax/goal-function-params-or-body.js","generatorGoal"],
+  ["test/language/expressions/import.meta/syntax/goal-async-generator-params-or-body.js","generatorGoal"],
+  ["test/language/expressions/import.meta/syntax/goal-generator-params-or-body.js","generatorGoal"],
+  ["test/built-ins/GeneratorFunction/instance-yield-expr-in-param.js","generatorGoal"],
+  ["test/built-ins/GeneratorFunction/is-a-constructor.js","generatorGoalIntrinsic"],
+  ["test/built-ins/Date/UTC/coercion-order.js","dateFieldLog"],
+  ["test/built-ins/Date/coercion-order.js","dateFieldLog"],
   ["test/language/expressions/await/await-in-function.js","generatorAwait"],
   ["test/language/expressions/await/await-in-nested-function.js","generatorAwait"],
   ["test/language/expressions/class/static-init-await-reference.js","generatorAwait"],
@@ -10620,7 +10647,7 @@ export function observe({ row, source, profile }, harness) {
   }
   if (profile === "dateConstantUse") dateConstants(harness);
   if (profile === "dateRelative") relativeDate(harness);
-  if (["datePrecision", "dateRelative", "dateConstantUse", "dateAppearance", "dateObjectIdentity", "dateGetter", "dateMutation", "dateSetter", "dateClip", "dateFailure", "dateValue", "dateOrder", "dateOrderArray"].includes(profile)) {
+  if (["dateFieldLog", "datePrecision", "dateRelative", "dateConstantUse", "dateAppearance", "dateObjectIdentity", "dateGetter", "dateMutation", "dateSetter", "dateClip", "dateFailure", "dateValue", "dateOrder", "dateOrderArray"].includes(profile)) {
     assert.equal(Intl.DateTimeFormat("en").resolvedOptions().timeZone, "UTC", "Date proofs require TZ=UTC");
   }
   if (profile === "regExpGlobalPrint" || row.path === arrayPrintPath) {
@@ -10735,7 +10762,7 @@ export function observe({ row, source, profile }, harness) {
     ? resizePlan(row,source,profile,harness) : null;
   const auditApply = profile === "applyEffects" || profile === "applyEffectsRest"
     ? applyPlan(row,profile,source) : null;
-  const compileConstructor = constructorScript(row,profile,source);
+  const compileConstructor = constructorScript(row,profile,source,harness);
   if (compileConstructor) route(row,profile);
   const statementEval = profile === "regExpStatementEval";
   if (statementEval) {
@@ -11913,6 +11940,8 @@ export function selectorFor(kind) {
   if (kind === "numberHooks") return "test262/SuggestScalar.lean";
   if (kind === "numberBoxed") return "test262/SuggestScalar.lean";
   if (kind === "mathGather") return "test262/SuggestScalar.lean";
+  if (kind === "mathNaN") return "test262/SuggestScalar.lean";
+  if (kind === "mathAngle") return "test262/SuggestScalar.lean";
   if (kind.startsWith("scalarConstructor")) return "test262/SuggestScalar.lean";
   if (kind === "yieldRelation") return "test262/SuggestYieldSteps.lean";
   if (kind === "yieldWith" || kind === "yieldOperand") return "test262/SuggestYieldSteps.lean";
@@ -11921,6 +11950,7 @@ export function selectorFor(kind) {
   if (["generatorCaptured","generatorClosed","generatorFrozen","generatorFrozenStrict"].includes(kind)) return "test262/SuggestYieldSteps.lean";
   if (kind === "generatorFormal") return "test262/SuggestYieldSteps.lean";
   if (["generatorAwait","generatorYieldGlobal"].includes(kind)) return "test262/SuggestYieldSteps.lean";
+  if (["generatorGoal","generatorGoalIntrinsic"].includes(kind)) return "test262/SuggestYieldSteps.lean";
   if (integrityProfiles.has(kind) || kind.startsWith("descriptorSymbol/")) return "test262/SuggestIntegrity.lean";
   if (kind === "bufferMove") return "test262/SuggestBuffer.lean";
   if (kind === "bufferSpecies") return "test262/SuggestBuffer.lean";
@@ -12150,7 +12180,7 @@ export function suggestionInputs(inventory) {
     const jsonContext = directJSONScript.test(row.path) && row.includes.join(",") === "compareArray.js,propertyHelper.js";
     const jsonWrapper = directJSONScript.test(row.path) && row.includes.join(",") === "propertyHelper.js";
     const jsonOrder = directJSONScript.test(row.path) && row.includes.join(",") === "compareArray.js";
-    if ((specialMath.test(row.path) || datePresent.test(row.path) || directJSONScript.test(row.path) || stringify) &&
+    if (((specialMath.test(row.path) && !loopProfileFor(row.path)) || datePresent.test(row.path) || directJSONScript.test(row.path) || stringify) &&
         row.phase === "positive" && (!row.includes.length || jsonOrder || jsonWrapper || jsonContext) && !row.flags.length &&
         (otherJSON || !row.features.includes("cross-realm")) && row.modes.join(",")==="sloppy,strict") {
       const profile=otherJSON || (stringify ? "jsonStringify" : specialMath.test(row.path) ? "mathExact" : datePresent.test(row.path) ?

@@ -646,6 +646,7 @@ export function compareAssignments(harness) {
     ["DatePrecision",3,3,"false"],
     ["DateCopy",2,2,"false"],
     ["DateFieldStop",2,2,"false"],
+    ["DateFieldLog",2,2,"false"],
     ["DescriptorDiagnostic",2,2,"properties"],
   ]) {
     for (const [suffix, total, valid, include = helper] of [

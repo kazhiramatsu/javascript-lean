@@ -4,6 +4,8 @@ import Test262NumberSpelling
 import Test262NumberHooks
 import Test262NumberBoxed
 import Test262MathGather
+import Test262MathNaN
+import Test262MathAngle
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -42,6 +44,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := MathGather.lex body | none
     let p ← MathGather.parse ts
     guard (MathGather.approved p)
+    return kind
+  | ["mathNaN"] => do
+    guard (headerOK header)
+    let .ok ts := MathNaN.lex body | none
+    let p ← MathNaN.parse ts
+    guard (MathNaN.approved p)
+    return kind
+  | ["mathAngle"] => do
+    guard (headerOK header)
+    let .ok ts := MathAngle.lex body | none
+    let p ← MathAngle.parse ts
+    guard (MathAngle.approved p)
     return kind
   | ["scalarConstructor"] => do
     guard (headerOK header)
