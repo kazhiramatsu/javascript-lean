@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { isMainThread } from "node:worker_threads";
 import { createContext, Script } from "node:vm";
-import { completionMonitor } from "./jobs.mjs";
+import { measuredCompletionMonitor } from "./jobs.mjs";
 import { withAgent } from "./async-atomic-wake-channel.mjs";
 import { helpers, authenticate, planFor } from "./async-atomic-wake-meta.mjs";
 export { asyncAtomicWakeFor, validateAsyncAtomicWake } from "./async-atomic-wake-meta.mjs";
@@ -160,7 +160,7 @@ function inspectParent(ctx,path,plan,early,host) {
   ctx.assert.sameValue=new Proxy(ctx.assert.sameValue,capture);
   ctx.assert=new Proxy(ctx.assert,capture);
   return (record,result)=>{
-    const failed=early && plan.value!==zero;
+    const failed=!record.enough || (early && plan.value!==zero);
     const view=new Script(big?"i64a":"i32a").runInContext(ctx,limits);
     assert.equal(log.view,view,path);
     assert.equal(log.zeros,0,path);
@@ -234,7 +234,6 @@ async function observe(test,harness,strict,schedule) {
   const {path}=test.row;
   const spec=authenticate(test,harness),plan=planFor(spec.kind);
   const early=schedule==="early";
-  const failed=early && plan.value!==plan.zero;
   await withAgent(path,plan,schedule,async host=>{
     const ctx=createContext({},{
       microtaskMode:"afterEvaluate",codeGeneration:{strings:false,wasm:false}
@@ -269,14 +268,23 @@ async function observe(test,harness,strict,schedule) {
     for (const name of helpers.keys()) {
       new Script(harness.get(name),{filename:name}).runInContext(ctx,limits);
     }
-    const finish=completionMonitor(ctx,path,failed,failed?undefined:spec.probes+1,true,true,1,checkpoint);
+    const finish=measuredCompletionMonitor(ctx,path,checkpoint);
     const verify=schedule==="plain"?null:inspectParent(ctx,path,plan,early,host);
     const proto=new Script("Promise.prototype").runInContext(ctx,limits);
     const source=(strict==="strict"?'"use strict";\n':"")+test.source;
     const result=new Script(source,{filename:path}).runInContext(ctx,limits);
     assert.equal(Object.getPrototypeOf(result),proto,path);
-    await finish();
-    return record=>verify?.(record,result);
+    const check=await finish();
+    return record=>{
+      // The time assertion precedes the second report in the source.
+      // If the clock is short, no status assertion or notify is reached.
+      if (!record.enough) {
+        check(spec.probes-1,'The result of evaluating `(lapse >= TIMEOUT)` is true');
+      } else if (early && plan.value!==plan.zero) {
+        check(spec.probes,'The value of `result` is "timed-out" Expected SameValue(«"not-equal"», «"timed-out"») to be true');
+      } else check(spec.probes+1);
+      verify?.(record,result);
+    };
   });
 }
 
