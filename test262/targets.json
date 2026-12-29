@@ -49977,5 +49977,8 @@
   ],
   "dateObjectIdentity": [
     "test/built-ins/Object/S15.2.2.1_A2_T5.js"
+  ],
+  "argumentBagTag": [
+    "test/built-ins/Object/defineProperties/15.2.3.7-2-16.js"
   ]
 }

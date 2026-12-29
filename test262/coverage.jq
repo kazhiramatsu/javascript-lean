@@ -1144,6 +1144,7 @@ def callbacksAndDescriptors:
   and .profiles.dateInheritedProperty.files >= 1 and .profiles.dateInheritedProperty.variants == 2 * .profiles.dateInheritedProperty.files
   and .profiles.globalLockedShadow.files >= 1 and .profiles.globalLockedShadow.variants == 2 * .profiles.globalLockedShadow.files
   and .profiles.dateObjectIdentity.files >= 1 and .profiles.dateObjectIdentity.variants == 2 * .profiles.dateObjectIdentity.files
+  and .profiles.argumentBagTag.files >= 1 and .profiles.argumentBagTag.variants == 2 * .profiles.argumentBagTag.files
   and .profiles.descriptorFlow.files >= 18 and .profiles.descriptorFlow.variants == 2 * .profiles.descriptorFlow.files
   and .profiles.descriptorFlowHelper.files >= 14 and .profiles.descriptorFlowHelper.variants == 2 * .profiles.descriptorFlowHelper.files
   and .profiles.statementPair.files >= 32 and .profiles.statementPair.variants == 2 * .profiles.statementPair.files
@@ -2468,7 +2469,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 12309 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 12315 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1

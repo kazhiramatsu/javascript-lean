@@ -1622,6 +1622,7 @@ const groups = {
   ReplayDateInheritedProperty: ["DateInheritedProperty"],
   ReplayGlobalLockedShadow: ["GlobalLockedShadow"],
   ReplayDateObjectIdentity: ["DateObjectIdentity"],
+  ReplayArgumentBagTag: ["ArgumentBagTag"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

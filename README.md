@@ -33,6 +33,10 @@ During a [local replay](test262/README.md), open `artifacts/test262/replay.svg` 
 
 [Coverage by area and milestone](docs/benchmarks/areas.md) tracks 24 areas, with counts for each milestone and the remaining files in each area. [CI performance by commit](docs/benchmarks/README.md) compares throughput, worker counts, batch times and peak memory across measured runs.
 
+## Composing proofs across statements
+
+[Lean contract rules](docs/design/javascript-lean/composition.md) connect operations through their intermediate state, including effects before an exception. For example, deleting a mapped argument breaks its link to a parameter. Defining the index again cannot restore that link. Every accepted argument-map script has a [proof for each split of its statement list](lean/Test262ArgumentSequence.lean). The same rules cover ordinary property access, argument evaluation and cleanup for computations with normal or throwing exits.
+
 ## A guard that changes the result
 
 ```js
