@@ -53,17 +53,35 @@ function observe(ctx,path,{big,method,own,writes}) {
     used.add(x);
   }
 
-  // Delegate the inherited species getter to its original body. Keep its
-  // result so the native overload receives the actual view and its buffer.
-  const desc = Object.getOwnPropertyDescriptor(ctx.TypedArray,ctx.Symbol.species);
-  Object.defineProperty(ctx.TypedArray,ctx.Symbol.species,{...desc,get() {
-    assert.equal(current.phase,"invoke",path);
-    assert.equal(this,current.C,path);
-    const out = Reflect.apply(desc.get,this,[]);
-    assert.equal(out,this,path);
-    current.phase = "selected";
-    return out;
-  }});
+  // In the second realm, interpose directly on the receiver and its
+  // concrete constructor. A hook only on %TypedArray% can remain unobserved
+  // on native views. Both lookups delegate to the original prototype with
+  // the actual receiver. Keep the native constructor and its overloads.
+  function relay(src,C) {
+    const species = ctx.Symbol.species;
+    assert.ok(!Object.hasOwn(src,"constructor") && !Object.hasOwn(C,species),path);
+    assert.equal(Object.getPrototypeOf(C),ctx.TypedArray,path);
+    Object.defineProperty(src,"constructor",{configurable:true,get() {
+      assert.equal(this,src,path);
+      assert.equal(current.phase,"invoke",path);
+      const result = Reflect.get(Object.getPrototypeOf(src),"constructor",this);
+      assert.equal(result,C,path);
+      current.phase = "constructor";
+      return result;
+    }});
+    Object.defineProperty(C,species,{configurable:true,get() {
+      assert.equal(this,C,path);
+      assert.equal(current.phase,"constructor",path);
+      const result = Reflect.get(Object.getPrototypeOf(C),species,this);
+      assert.equal(result,C,path);
+      current.phase = "selected";
+      return result;
+    }});
+    return () => {
+      delete C[species];
+      delete src.constructor;
+    };
+  }
   const proto = ctx.TypedArray.prototype;
   proto[method] = new Proxy(proto[method],{
     apply(fn,src,args) {
@@ -84,7 +102,10 @@ function observe(ctx,path,{big,method,own,writes}) {
           [42,true,true,true],path);
       }
       current.phase = "invoke";
-      const dst = Reflect.apply(fn,src,args);
+      const reset = relay(src,C);
+      let dst;
+      try { dst = Reflect.apply(fn,src,args); }
+      finally { reset(); }
       assert.equal(current.phase,"selected",path);
       fresh(dst);
       assert.equal(Object.getPrototypeOf(dst),C.prototype,path);
