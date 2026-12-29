@@ -223,6 +223,16 @@ async function screen(input, path, jobs) {
       const report = capabilities();
       const { dateCapabilities } = await import("./date-reentry.mjs");
       const inv = inventory();
+      const {spawnSync} = await import("node:child_process");
+      report.syntax=[...inv.files.values()].filter(r=>r.flags.includes("module")&&
+        (r.path.includes("/dynamic-import/import-defer/")||r.path.includes("/import/import-bytes/")||
+         r.path.includes("/import/import-attributes/"))).map(r=>{
+        const parser="const vm=require('node:vm');let a=null;try { new vm.SourceTextModule(require('node:fs').readFileSync(0,'utf8')); }catch(e){a=[e.constructor.name,e.message]}console.log(JSON.stringify(a))";
+        const ret=spawnSync(process.execPath,["--experimental-vm-modules","-e",parser],{
+          encoding:"utf8",env:{...process.env,NODE_OPTIONS:""},input:inv.read(r),timeout:3000});
+        assert.equal(ret.status,0);
+        return [r.path,JSON.parse(ret.stdout)];
+      });
       report.reentry = await reentryCapabilities(inv);
       report.dateSetters = dateCapabilities(inv);
       const { tailPath, classifyTemplateTail, templateTailProfile } = await import("./template-tail.mjs");
