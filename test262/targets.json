@@ -49251,10 +49251,6 @@
     "test/built-ins/Object/getOwnPropertyNames/15.2.3.4-2-4.js",
     "test/built-ins/Object/keys/15.2.3.14-2-3.js"
   ],
-  "typedImmutableUint8": [
-    "test/built-ins/Uint8Array/prototype/setFromBase64/throws-when-target-is-backed-by-immutable-arraybuffer.js",
-    "test/built-ins/Uint8Array/prototype/setFromHex/throws-when-target-is-backed-by-immutable-arraybuffer.js"
-  ],
   "arrayCoercion": [
     "test/built-ins/Array/prototype/join/S15.4.4.5_A2_T4.js",
     "test/built-ins/Array/prototype/join/S15.4.4.5_A3.1_T2.js",
@@ -49290,5 +49286,12 @@
     "test/built-ins/Array/prototype/join/S15.4.4.5_A2_T2.js",
     "test/built-ins/Array/prototype/pop/S15.4.4.6_A2_T2.js",
     "test/built-ins/Array/prototype/shift/S15.4.4.9_A2_T2.js"
+  ],
+  "enumerateOrderMap": [
+    "test/built-ins/Object/getOwnPropertyDescriptors/order-after-define-property.js"
+  ],
+  "arrayBoundary": [
+    "test/built-ins/Array/prototype/exotic-array.js",
+    "test/built-ins/Array/prototype/push/array-non-extensible.js"
   ]
 }

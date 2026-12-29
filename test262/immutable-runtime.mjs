@@ -69,6 +69,7 @@ export function observeImmutable(cases,harness) {
   for (const c of cases) {
     const {row,profile}=c;
     assert.ok(immutableFeature(profile),row.path);
+    assert.notEqual(profile,"typedImmutableUint8","immutable byte writes must reproduce the disagreement");
     assert.ok(!seen.has(row.path),row.path);
     seen.add(row.path);
     const observe = runtime(row,profile);
