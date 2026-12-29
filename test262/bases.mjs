@@ -154,6 +154,7 @@ const groups = {
   ReplayIntl: ["IntlBound", "IntlBuiltinHelper", "IntlParent", "IntlBuiltin", "IntlBrand", "IntlGetter", "IntlSurface", "IntlProperty"],
   ReplayTemporalNow: ["TemporalClock", "TemporalRegion", "TemporalOverride", "TemporalZoneWrong", "TemporalZone", "TemporalNow"],
   ReplayTemporalDay: ["TemporalDay"],
+  ReplayTemporalEnd: ["TemporalEnd"],
   ReplayTemporalMerge: ["TemporalMerge"],
   ReplayTemporalYear: ["TemporalYear","TemporalMonth"],
   ReplayAsyncRelationBrand: ["AsyncRelationBrand"],
