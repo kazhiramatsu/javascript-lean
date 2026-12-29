@@ -319,3 +319,17 @@ test("a suggestion probe builds shared imports once and defers the general pass"
   }),/build stopped/);
   assert.equal(selected,false);
 });
+
+test("dictionary proof selection leaves the observed target list empty", () => {
+  const profile = "promiseDictionarySurface";
+  const targets = {[profile]:[]};
+  const paths = ["allKeyed","allSettledKeyed"].flatMap(name =>
+    ["extensible.js","proto.js"].map(file => "test/built-ins/Promise/"+name+"/"+file));
+  const files = new Map(paths.map(path => [path,{path}]));
+  const {expected} = selection(files,targets,[profile]);
+  assert.deepEqual([...expected.keys()].sort(),[...paths].sort());
+  assert.deepEqual([...expected.values()],paths.map(() => profile));
+  assert.deepEqual(targets[profile],[]);
+  files.delete(paths[0]);
+  assert.throws(() => selection(files,targets,[profile]));
+});

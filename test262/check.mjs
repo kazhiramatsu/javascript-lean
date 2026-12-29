@@ -5265,8 +5265,12 @@ const modules = [
   "Test262PromiseDictionaryAbruptRun", "Test262PromiseDictionaryAbrupt",
   "Test262StringRawTagFrame", "Test262StringRawTagModel", "Test262StringRawTagRun",
   "Test262StringRawTagRead", "Test262StringRawTag",
+  "Test262ShadowGateCheck", "Test262ShadowGateHooks", "Test262ShadowGateEffects",
+  "Test262ShadowGateRefusal", "Test262ShadowGateProgram", "Test262ShadowGateRead",
+  "Test262ShadowGate",
 ];
 const checks = [
+  "Test262ShadowGateTests",
   "Test262StringRawTagAudit", "Test262StringRawTagBoundary", "Test262StringRawTagOrdinary",
   "Test262StringRawTagWrong",
   "Test262PromiseDictionaryAbruptTests",
@@ -7881,6 +7885,8 @@ const profiles = {
   shadowBaseProperty: { phase: "positive", template: "ShadowBaseProperty", includes: ["propertyHelper.js"] },
   shadowBaseCtor: { phase: "positive", template: "ShadowBaseCtor", includes: ["isConstructor.js"] },
   promiseDictionaryAbrupt: { phase: "positive", template: "PromiseDictionaryAbrupt", includes: ["asyncHelpers.js"] },
+  shadowGate: { phase: "positive", template: "ShadowGate" },
+  shadowGateCtor: { phase: "positive", template: "ShadowGateCtor", includes: ["isConstructor.js"] },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -13364,11 +13370,17 @@ export function generalScriptProfile(helpers) {
   });
 }
 
-export function suggestionInputs(inventory) {
+export function suggestionInputs(inventory, {proofOnly = false} = {}) {
   const candidates = [];
   for (const row of inventory.files.values()) {
-    if (shadowRealmProfile(row.path)) {
-      const profile = shadowRealmProfile(row.path);
+    // The manual selector may validate a reviewed Lean-only source.
+    // Regular discovery still excludes the entire noDiagnostic manifest.
+    const dictionary = proofOnly && proposalProfile(row.path);
+    const exact = shadowRealmProfile(row.path) ||
+      (row.path === "test/built-ins/Promise/try/prop-desc.js" ? "promiseDictionarySurfaceTry" : null) ||
+      (dictionary && dictionary.startsWith("promiseDictionary") && dictionary);
+    if (exact) {
+      const profile = exact;
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;

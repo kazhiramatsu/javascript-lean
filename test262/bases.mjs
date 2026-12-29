@@ -249,6 +249,7 @@ const groups = {
   ReplayPromiseDictionaryGate: ["PromiseDictionaryGate"],
   ReplayShadowBase: ["ShadowBase","ShadowBaseProperty","ShadowBaseCtor"],
   ReplayPromiseDictionaryAbrupt: ["PromiseDictionaryAbrupt"],
+  ReplayShadowGate: ["ShadowGate","ShadowGateCtor"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],

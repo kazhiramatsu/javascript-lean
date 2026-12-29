@@ -177,8 +177,10 @@ export function proposalMetadata(row,profile) {
   assert.deepEqual([row.phase,row.type],["positive",null],row.path);
   assert.deepEqual(row.features,rule.features,row.path);
   assert.deepEqual(row.includes,rule.includes,row.path);
-  assert.deepEqual(row.harness,["assert.js","sta.js",...rule.includes],row.path);
-  assert.deepEqual(row.flags,rule.flags ?? [],row.path);
+  const flags = rule.flags ?? [];
+  const core = flags.includes("async") ? ["assert.js","sta.js","doneprintHandle.js"] : ["assert.js","sta.js"];
+  assert.deepEqual(row.harness,[...core,...rule.includes],row.path);
+  assert.deepEqual(row.flags,flags,row.path);
   if (rule.sha256) assert.equal(row.sha256,rule.sha256,row.path);
   assert.deepEqual(row.modes,["sloppy","strict"],row.path);
 }
