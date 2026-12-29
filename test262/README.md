@@ -327,6 +327,7 @@ The [callback proof](../lean/Test262TypedCallback.lean) quantifies over the muta
 - [Error initialization order](../lean/Test262ErrorSequence.lean)
   verifies the order of message conversion and cause lookup. A throwing
   trap or getter propagates its original exception before later effects.
+- [AggregateError fields](../lean/Test262AggregateFields.lean) distinguish an omitted message from text obtained through conversion. The checks cover the instance descriptors and the inherited `name` and `message` fields, including the absence of `errors` on the prototype.
 - [Global function bindings](../lean/Test262NumericBinding.lean) check the name, length and descriptors of numeric built-ins. The model follows deletion and restoration, checks enumeration and proves why invoking these functions with `new` throws.
 - [Typed views in concat](../lean/Test262ArrayViewConcat.lean) check indexed copies, retained holes, unsigned conversions and exact floating-point storage. Both scripts use `Math.pow` for their divisors. Their proofs explicitly require a representable remainder, so the two results remain diagnostics.
 - [Sorting after an exception](../lean/Test262ArraySortAbort.lean) checks the first thrown value, the inherited getter and the absence of later writes. The comparison tests require enough calls to reach the throw. A getter that throws during collection needs no such assumption.

@@ -215,6 +215,7 @@ const groups = {
   ReplayErrorSequence: ["ErrorSequence","ErrorSequenceArray"],
   ReplayUsingScope: ["UsingScope","UsingScopeAsync"],
   ReplayUsingCheckpoint: ["UsingCheckpoint"],
+  ReplayAggregateFields: ["AggregateFields","AggregateFieldsProperty"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],
