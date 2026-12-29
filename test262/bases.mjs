@@ -217,6 +217,7 @@ const groups = {
   ReplayUsingCheckpoint: ["UsingCheckpoint"],
   ReplayAggregateFields: ["AggregateFields","AggregateFieldsProperty"],
   ReplayUsingInvalid: ["UsingInvalid","UsingInvalidAsync"],
+  ReplayAggregateTarget: ["AggregateTarget","AggregateTargetEval"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],

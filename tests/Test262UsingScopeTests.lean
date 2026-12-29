@@ -49,5 +49,15 @@ example : order ⟨.procedure,true,true,.self⟩ =
     [.forward 3 4,.adopt 5 1,.checkType 21 5,.forward 1 6,.complete 0,.observe] := rfl
 example : order ⟨.procedure,true,true,.captured⟩ = [.complete 0,.observe] := rfl
 example : order ⟨.procedure,true,false,.simple true⟩ = [.observe] := rfl
+-- A lexical declaration completes with Empty, which propagates the
+-- earlier directive. A helper call produces an explicit undefined.
+example (x : Bool) : Program.scriptValue ⟨.block,false,false,.simple x⟩ true =
+    GeneratorMeta.str "use strict" := rfl
+example (x : Bool) : Program.scriptValue ⟨.block,false,false,.simple x⟩ false = .undef := rfl
+example (x : Bool) : Program.scriptValue ⟨.procedure,true,true,.simple x⟩ true = .undef := rfl
+example : Program.scriptValue ⟨.block,false,false,.captured⟩ true = .undef := rfl
+example : Program.scriptValue ⟨.block,false,false,.earlier⟩ true = .undef := rfl
+
+#print axioms JsProof.Test262.UsingScope.Program.propagation
 #print axioms JsProof.Test262.UsingScope.passBoth
 end JsProof.Test262.UsingScope.Checks

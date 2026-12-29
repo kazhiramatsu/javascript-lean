@@ -1,3 +1,4 @@
+import ObjectArrayDescriptor
 import Test262ArrayHookRead
 
 /-!
