@@ -49,6 +49,11 @@ const cases = new Map([
   ["test/built-ins/parseInt/S15.1.2.2_A5.1_T1.js",{"sha256":"745937f849d52ed034e55a39c794f614d0b4b4f8c6a30f4fe99e7962331b8686","kind":"leading","probes":1,"profile":"numericPrefix","name":"parseInt","message":true}],
   ["test/built-ins/parseInt/S15.1.2.2_A5.2_T1.js",{"sha256":"c6439581d33e0c455a9d3e02bc94afb66aba41625d6f60eaa71e494a5799a40e","kind":"hex","probes":18,"profile":"numericPrefix","name":"parseInt","message":true}],
   ["test/built-ins/parseInt/S15.1.2.2_A5.2_T2.js",{"sha256":"b29bc22e8e23204ece30ff0d026e3abc4129656d9eb819bca8294f497676f79a","kind":"upper","probes":18,"profile":"numericPrefix","name":"parseInt","message":true}],
+  ["test/built-ins/parseInt/S15.1.2.2_A7.1_T2.js",{"sha256":"7bbbabde13262914f9d84b95120cd5dfe7aa77e22f8f298be605b201f18d8a7f","kind":"absent","probes":5,"profile":"numericPrefix","name":"parseInt","message":true}],
+  ["test/built-ins/parseInt/S15.1.2.2_A7.2_T2.js",{"sha256":"375a3f22fa55a9366e7d64fc3120a9d3e73d1b62cc4449f38bf7fa4abe0f5b5a","kind":"repunits","probes":20,"profile":"numericPrefix","name":"parseInt","message":true}],
+  ["test/built-ins/parseInt/S15.1.2.2_A7.2_T3.js",{"sha256":"86b2bb5fdf25712b1d337cb330aa725bf11670a2003a1ed148cc08b75e434e6d","kind":"hexPowers","probes":20,"profile":"numericPrefix","name":"parseInt","message":true}],
+  ["test/built-ins/parseInt/S15.1.2.2_A7.3_T2.js",{"sha256":"a8e6b3fda7950f9280b5439d03d24be3dff10f058f987919b8b73f2e7a3a47fc","kind":"negativeUnits","probes":20,"profile":"numericPrefix","name":"parseInt","message":true}],
+  ["test/built-ins/parseInt/S15.1.2.2_A7.3_T3.js",{"sha256":"7363ec4f62a649a34a0ee05bdaf0a9bfdcf665e4df49a572bbf7acd6061deb4f","kind":"negativePowers","probes":20,"profile":"numericPrefix","name":"parseInt","message":true}],
 ]);
 
 const profile = "numericPrefix";
@@ -101,6 +106,19 @@ function plan({kind,arg,value,start,unit,radix}) {
       const left=(kind==="hex" ? "0x" : "0X")+digits;
       return [n,kind==="hex" || n===0 ? [left,0] : [left],[digits,16]];
     });
+    case "absent": return invalid(["$0x","$0X","$$$",""," "]);
+    case "repunits":
+    case "negativeUnits": return Array.from({length:20},(_,i)=>{
+      const minus=kind==="negativeUnits";
+      const n=2**(i+1)-1;
+      return [minus ? -n : n,[(minus ? "-" : "")+"1".repeat(i+1),2]];
+    });
+    case "hexPowers": return Array.from({length:20},(_,i)=>{
+      const prefix=[1,3,5].includes(i) ? "0X" : "0x";
+      return [Number(16n**BigInt(i)),[prefix+"1"+"0".repeat(i),16]];
+    });
+    case "negativePowers": return Array.from({length:20},(_,i)=>
+      [-Number(10n**BigInt(i)),["-1"+"0".repeat(i),10]]);
     default: assert.fail(kind);
   }
 }

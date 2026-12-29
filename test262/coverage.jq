@@ -1112,6 +1112,7 @@ def callbacksAndDescriptors:
   and .profiles.enumerateTrapMap.files >= 1 and .profiles.enumerateTrapMap.variants == 2 * .profiles.enumerateTrapMap.files
   and .profiles.enumerateTrapMissing.files >= 1 and .profiles.enumerateTrapMissing.variants == 2 * .profiles.enumerateTrapMissing.files
   and .profiles.enumerateTrapKeys.files >= 1 and .profiles.enumerateTrapKeys.variants == 2 * .profiles.enumerateTrapKeys.files
+  and .profiles.proxyLineage.files >= 1 and .profiles.proxyLineage.variants == 2 * .profiles.proxyLineage.files
   and .profiles.descriptorFlow.files >= 18 and .profiles.descriptorFlow.variants == 2 * .profiles.descriptorFlow.files
   and .profiles.descriptorFlowHelper.files >= 14 and .profiles.descriptorFlowHelper.variants == 2 * .profiles.descriptorFlowHelper.files
   and .profiles.statementPair.files >= 32 and .profiles.statementPair.variants == 2 * .profiles.statementPair.files
@@ -1313,7 +1314,7 @@ def typedArraysAndOperators:
   and .profiles.numericBinding.files >= 9 and .profiles.numericBinding.variants == 2 * .profiles.numericBinding.files
   and .profiles.numericInputNaN.files >= 1 and .profiles.numericInputNaN.variants == 2 * .profiles.numericInputNaN.files
   and .profiles.numericInput.files >= 3 and .profiles.numericInput.variants == 2 * .profiles.numericInput.files
-  and .profiles.numericPrefix.files >= 46 and .profiles.numericPrefix.variants == 2 * .profiles.numericPrefix.files
+  and .profiles.numericPrefix.files >= 51 and .profiles.numericPrefix.variants == 2 * .profiles.numericPrefix.files
   and .profiles.accessorCatalogue.files >= 9 and .profiles.accessorCatalogue.variants == 2 * .profiles.accessorCatalogue.files
   and .profiles.typedJoinGrowth.files >= 2 and .profiles.typedJoinGrowth.variants == 2 * .profiles.typedJoinGrowth.files
   and .profiles.typedJoinOnce.files >= 1 and .profiles.typedJoinOnce.variants == 2 * .profiles.typedJoinOnce.files
@@ -2378,7 +2379,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 12095 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 12105 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1
