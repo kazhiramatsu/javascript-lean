@@ -51173,5 +51173,13 @@
     "test/language/statements/await-using/throws-if-initializer-Symbol.dispose-property-not-callable.js",
     "test/language/statements/await-using/throws-if-initializer-missing-both-Symbol.asyncDispose-and-Symbol.dispose.js",
     "test/language/statements/await-using/throws-if-initializer-not-object.js"
+  ],
+  "aggregateTarget": [
+    "test/built-ins/AggregateError/newtarget-is-undefined.js",
+    "test/built-ins/AggregateError/newtarget-proto-custom.js",
+    "test/built-ins/AggregateError/newtarget-proto.js"
+  ],
+  "aggregateTargetEval": [
+    "test/built-ins/AggregateError/newtarget-proto-fallback.js"
   ]
 }

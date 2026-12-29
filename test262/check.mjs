@@ -5126,8 +5126,12 @@ const modules = [
   "Test262StringPatternSearch",
   "Test262UsingInvalidReject", "Test262UsingInvalidAssertion", "Test262UsingInvalidRun",
   "Test262UsingInvalidRead", "Test262UsingInvalid",
+  "Test262AggregateTargetProxy", "Test262AggregateTargetStart", "Test262AggregateTargetBuild",
+  "Test262AggregateTargetDirect", "Test262AggregateTargetRun", "Test262AggregateTargetRead",
+  "Test262AggregateTarget",
 ];
 const checks = [
+  "Test262AggregateTargetTests",
   "Test262UsingInvalidTests",
   "Test262StringPatternSearchAudit", "Test262StringPatternSearchBoundary",
   "Test262StringPatternSearchOrdinary", "Test262StringPatternSearchWrong",
@@ -7661,6 +7665,8 @@ const profiles = {
   errorSequenceArray: { phase: "positive", template: "ErrorSequenceArray", includes: ["compareArray.js"] },
   aggregateFields: { phase: "positive", template: "AggregateFields" },
   aggregateFieldsProperty: { phase: "positive", template: "AggregateFieldsProperty", includes: ["propertyHelper.js"] },
+  aggregateTarget: { phase: "positive", template: "AggregateTarget" },
+  aggregateTargetEval: { phase: "positive", template: "AggregateTargetEval" },
   mathSqrt: { phase: "positive", template: "MathSqrt" },
   scalarConstructor: { phase: "positive", template: "ScalarConstructor" },
   scalarConstructorProbe: { phase: "positive", template: "ScalarConstructorProbe", includes: ["propertyHelper.js"] },
@@ -12723,6 +12729,7 @@ export function selectorFor(kind) {
   if (["errorCause","errorCauseNative"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["errorSequence","errorSequenceArray"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["aggregateFields","aggregateFieldsProperty"].includes(kind)) return "test262/SuggestScalar.lean";
+  if (["aggregateTarget","aggregateTargetEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (kind === "mathSqrt") return "test262/SuggestScalar.lean";
   if (kind.startsWith("scalarConstructor")) return "test262/SuggestScalar.lean";
   if (kind === "yieldRelation") return "test262/SuggestYieldSteps.lean";

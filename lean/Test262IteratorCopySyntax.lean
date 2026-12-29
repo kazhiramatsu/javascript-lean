@@ -1,7 +1,7 @@
+import Test262IteratorObjects
 import ObjectArrayFromLaws
 import ObjectArrayFromWrites
 import Test262IteratorStreamSyntax
-import Test262IteratorIndexedRealm
 
 /-!
 A closed fragment of Array.from scripts with simple poison functions,
