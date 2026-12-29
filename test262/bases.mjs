@@ -210,6 +210,7 @@ const groups = {
   ReplayErrorAbrupt: ["ErrorAbrupt"],
   ReplayErrorPrototype: ["ErrorPrototype","ErrorPrototypeProperty"],
   ReplayErrorIdentity: ["ErrorIdentity","ErrorIdentityConstructor","ErrorIdentityCross","ErrorIdentityDynamic"],
+  ReplayErrorCause: ["ErrorCause","ErrorCauseNative"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],
@@ -1741,6 +1742,7 @@ const groups = {
   ReplayProxyNames: ["ProxyNames","ProxyNamesArray"],
   ReplayProxyEnumerate: ["ProxyEnumerate"],
   ReplayDateRoundTrip: ["DateRoundTrip"],
+  ReplayProxyRevoke: ["ProxyRevoke"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

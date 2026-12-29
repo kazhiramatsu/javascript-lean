@@ -52,6 +52,7 @@ import { durationStringSite } from "./temporal-duration-string.mjs";
 import { unitOrderSite } from "./temporal-unit-order.mjs";
 import { resolutionSite } from "./temporal-resolution.mjs";
 import { wideSite } from "./temporal-wide.mjs";
+import { proxyRevokeHost, proxyRevokeMetadata } from "./proxy-revoke.mjs";
 import { coercionSite } from "./temporal-coercion.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
@@ -5099,8 +5100,15 @@ const modules = [
   "Test262ProxyEnumerateRead", "Test262ProxyEnumerate",
   "ObjectDateEnglishText", "ObjectDateEnglishHost", "Test262DateRoundTripRun",
   "Test262DateRoundTripRead", "Test262DateRoundTrip",
+  "ObjectProxyRevocation", "Test262ProxyRevokeRealm", "Test262ProxyRevokeCheck",
+  "Test262ProxyRevokeRead", "Test262ProxyRevoke",
+  "Test262ErrorCauseInstall", "Test262ErrorCauseProbe", "Test262ErrorCauseWorld",
+  "Test262ErrorCauseBuild", "Test262ErrorCauseWitness", "Test262ErrorCauseRun",
+  "Test262ErrorCauseRead", "Test262ErrorCause",
 ];
 const checks = [
+  "Test262ErrorCauseTests",
+  "Test262ProxyRevokeTests",
   "Test262DateRoundTripAudit", "Test262DateRoundTripBoundary", "Test262DateRoundTripOrdinary",
   "Test262DateRoundTripWrong",
   "Test262ProxyEnumerateTests",
@@ -7611,6 +7619,8 @@ const profiles = {
   errorIdentityConstructor: { phase: "positive", template: "ErrorIdentityConstructor", includes: ["isConstructor.js"] },
   errorIdentityCross: { phase: "positive", template: "ErrorIdentityCross" },
   errorIdentityDynamic: { phase: "positive", template: "ErrorIdentityDynamic" },
+  errorCause: { phase: "positive", template: "ErrorCause", includes: ["propertyHelper.js"] },
+  errorCauseNative: { phase: "positive", template: "ErrorCauseNative", includes: ["propertyHelper.js","nativeErrors.js"] },
   mathSqrt: { phase: "positive", template: "MathSqrt" },
   scalarConstructor: { phase: "positive", template: "ScalarConstructor" },
   scalarConstructorProbe: { phase: "positive", template: "ScalarConstructorProbe", includes: ["propertyHelper.js"] },
@@ -8987,6 +8997,7 @@ const profiles = {
   proxyNames: { phase: "positive", template: "ProxyNames" },
   proxyNamesArray: { phase: "positive", template: "ProxyNamesArray", includes: ["compareArray.js"] },
   dateRoundTrip: { phase: "positive", template: "DateRoundTrip" },
+  proxyRevoke: { phase: "positive", template: "ProxyRevoke", hosts: 1 },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -9883,6 +9894,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/Proxy/revocable/tco-fn-realm.js","proxyRevoke"],
   ["test/built-ins/Date/parse/zero.js","dateRoundTrip"],
   ["test/built-ins/Proxy/ownKeys/trap-is-missing-target-is-proxy.js","proxyNamesArray"],
   ["test/built-ins/Proxy/ownKeys/trap-is-null-target-is-proxy.js","proxyNamesArray"],
@@ -10335,7 +10347,9 @@ export function route(row, profile) {
     if (profile === "dateJSONTrack") assert.deepEqual(row.features,
       row.path.endsWith("/to-primitive-symbol.js") ? ["Symbol","Symbol.toPrimitive"] : [],row.path);
     if (typedIntegrityProfiles.has(profile)) typedIntegrityMetadata(row,profile);
-    if (profile === "proxyRemoveSloppy" || profile === "proxyRemoveStrict") {
+    if (profile === "proxyRevoke") {
+      proxyRevokeMetadata(row,profile);
+    } else if (profile === "proxyRemoveSloppy" || profile === "proxyRemoveStrict") {
       const flags = profile === "proxyRemoveStrict" ? ["onlyStrict"] : ["noStrict"];
       assert.deepEqual(row.flags,flags,row.path);
       assert.deepEqual(row.modes,modes(flags),row.path);
@@ -11478,7 +11492,8 @@ export function observe({ row, source, profile }, harness) {
     const hosts = profiles[profile]?.hosts;
     if (hosts !== undefined) {
       route(row, profile);
-      if (hosts > 0) checkRealms = factoryHost(ctx, hosts);
+      if (profile === "proxyRevoke") checkRealms = proxyRevokeHost(ctx,row,source);
+      else if (hosts > 0) checkRealms = factoryHost(ctx, hosts);
     }
     const filename = row.path;
     const text = (mode === "strict" ? '"use strict";\n' : "") + source;
@@ -12645,6 +12660,7 @@ export function selectorFor(kind) {
   if (["errorAbrupt"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["errorPrototype","errorPrototypeProperty"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["errorIdentity","errorIdentityConstructor","errorIdentityCross","errorIdentityDynamic"].includes(kind)) return "test262/SuggestScalar.lean";
+  if (["errorCause","errorCauseNative"].includes(kind)) return "test262/SuggestScalar.lean";
   if (kind === "mathSqrt") return "test262/SuggestScalar.lean";
   if (kind.startsWith("scalarConstructor")) return "test262/SuggestScalar.lean";
   if (kind === "yieldRelation") return "test262/SuggestYieldSteps.lean";
