@@ -153,6 +153,7 @@ const groups = {
   ReplayTemporalSubclass: ["TemporalSubclass"],
   ReplayIntl: ["IntlBound", "IntlBuiltinHelper", "IntlParent", "IntlBuiltin", "IntlBrand", "IntlGetter", "IntlSurface", "IntlProperty"],
   ReplayTemporalNow: ["TemporalClock", "TemporalRegion", "TemporalOverride", "TemporalZoneWrong", "TemporalZone", "TemporalNow"],
+  ReplayTemporalMerge: ["TemporalMerge"],
   ReplayTemporalYear: ["TemporalYear","TemporalMonth"],
   ReplayAsyncRelationBrand: ["AsyncRelationBrand"],
   ReplayAsyncAtomicNotify: ["AsyncAtomicNotify"],

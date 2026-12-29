@@ -28,6 +28,7 @@ import { upsertProfile, upsertPath, upsertMetadata } from "./upsert.mjs";
 import { bindingPath, typedPath, bindingMessage, typedMessage, observeBinding } from "./binding-resolution.mjs";
 import { compareFolding } from "./fold-versions.mjs";
 import { observeShield } from "./regexp-shield.mjs";
+import { isMerge } from "./temporal-merge.mjs";
 import { isMonthLoop } from "./temporal-month.mjs";
 import { isCalendarLoop } from "./temporal-year.mjs";
 import { compileProfile, constructorScript } from "./constructor-scripts.mjs";
@@ -2364,6 +2365,11 @@ const modules = [
   "Test262TemporalMonthSetup", "Test262TemporalMonthExpected", "Test262TemporalMonthLoop",
   "Test262TemporalMonthGlobals", "Test262TemporalMonthHead", "Test262TemporalMonthOuter",
   "Test262TemporalMonth",
+  "ObjectTemporalCivilYear", "ObjectTemporalCivilDate", "ObjectTemporalCivilEra",
+  "ObjectTemporalCivilFields", "ObjectTemporalCivilResolve", "ObjectTemporalCivilRead",
+  "Test262TemporalMergeSyntax", "Test262TemporalMergeRead", "Test262TemporalMergeObserve",
+  "Test262TemporalMergeBag", "Test262TemporalMergeRealm", "Test262TemporalMergeStep",
+  "Test262TemporalMergeRun", "Test262TemporalMerge",
   "Test262IteratorLocateSyntax", "Test262IteratorLocateScalars", "Test262IteratorLocateResolve",
   "Test262IteratorLocateProbe", "Test262IteratorLocateSearch", "Test262IteratorLocateJoin",
   "Test262IteratorLocate", "Test262IteratorLocateStage",
@@ -4693,7 +4699,7 @@ const checks = [
   "Test262RegExpIndexViewBad", "Test262RegExpIndexViewBoundary",
   "Test262WithCaptureTests",
   "Test262IteratorLocateTests",
-  "Test262TemporalMonthTests",
+  "Test262TemporalMonthTests", "Test262TemporalMergeTests",
   "Test262WithEvalTests",
   "Test262RegExpOverrideAudit", "Test262RegExpOverrideConstruct", "Test262RegExpOverrideApply",
   "Test262RegExpOverrideBad", "Test262RegExpOverrideBoundary",
@@ -6328,6 +6334,7 @@ const profiles = {
   temporalIncrement: { phase: "positive", template: "TemporalIncrement" },
   temporalOptions: { phase: "positive", template: "TemporalOptions" },
   temporalTypes: { phase: "positive", template: "TemporalTypes" },
+  temporalMerge: { phase: "positive", template: "TemporalMerge", includes: ["temporalHelpers.js"] },
   temporalMonth: { phase: "positive", template: "TemporalMonth" },
   temporalYear: { phase: "positive", template: "TemporalYear" },
   temporalEra: { phase: "positive", template: "TemporalEra", includes: ["compareArray.js","temporalHelpers.js"] },
@@ -11460,6 +11467,11 @@ export function suggestionInputs(inventory) {
     if (row.path.startsWith("test/built-ins/Temporal/") && row.path.endsWith("/options-wrong-type.js") &&
         row.phase === "positive" && !row.flags.length && !row.includes.length) {
       candidates.push(JSON.stringify([row.path,"temporalTypes",...split(inventory.read(row))]));
+      continue;
+    }
+    if (isMerge(row.path)) {
+      route(row,"temporalMerge");
+      candidates.push(JSON.stringify([row.path,"temporalMerge",...split(inventory.read(row))]));
       continue;
     }
     if ((isCalendarLoop(row.path) || isMonthLoop(row.path)) && row.phase === "positive" && !row.flags.length &&
