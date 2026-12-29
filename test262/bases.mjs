@@ -1365,7 +1365,7 @@ const groups = {
   ReplayTypedWindowDiff: ["TypedWindowDiff"],
   ReplayTypedInternal: ["TypedInternal"],
   ReplayTypedJoinDetach: ["TypedJoinDetach"],
-  ReplayArrayCoercion: ["ArrayCoercion"],
+  ReplayArrayHooks: ["ArrayCoercion"],
   ReplayArrayJoinGrowth: ["ArrayJoinGrowth"],
   ReplayTypedJoinGrowth: ["TypedJoinGrowth"],
   ReplayTypedJoinOnce: ["TypedJoinOnce"],
