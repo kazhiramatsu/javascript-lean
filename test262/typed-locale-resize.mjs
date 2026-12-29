@@ -114,6 +114,9 @@ function observe(ctx,path,mode) {
   }
   const blocks = new Set(), boxes = new Set(), users = new Set();
   let state,expecting = false,errors = 0,actual;
+  // MayNeedBigInt makes its own assert.sameValue call before a write.
+  // Keep its single type check distinct from the test's string assertions.
+  let checkingNumber = false;
   function next(op) {
     const event = events.next().value;
     assert.equal(event?.op,op,path);
@@ -164,7 +167,10 @@ function observe(ctx,path,mode) {
     assert.equal(args.length,2,path);
     assert.equal(args[0],state.views[4],path);
     assert.equal(args[1],n,path);
+    assert.equal(checkingNumber,false,path);
+    checkingNumber = true;
     const cast = Reflect.apply(fn,self,args);
+    assert.equal(checkingNumber,false,path);
     assert.equal(cast,value(state.C,n),path);
     return cast;
   });
@@ -273,6 +279,12 @@ function observe(ctx,path,mode) {
     return result;
   });
   wrap(ctx.assert,"sameValue",(fn,self,args) => {
+    if (checkingNumber) {
+      assert.equal(self,ctx.assert,path);
+      assert.deepEqual(Array.from(args),["number","number"],path);
+      checkingNumber = false;
+      return Reflect.apply(fn,self,args);
+    }
     const {xs} = next("compare");
     assert.equal(args.length,2,path);
     assert.equal(args[0],actual,path);
