@@ -47096,5 +47096,9 @@
   ],
   "htmlDDAReflect": [
     "test/staging/sm/Reflect/defineProperty.js"
+  ],
+  "typedRABSlice": [
+    "test/built-ins/TypedArray/prototype/slice/coerced-start-end-grow.js",
+    "test/built-ins/TypedArray/prototype/slice/coerced-start-end-shrink.js"
   ]
 }

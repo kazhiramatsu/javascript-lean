@@ -5,6 +5,7 @@ import Test262TypedCtorObject
 import Test262TypedCtorPop
 import Test262TypedRABSpan
 import Test262TypedRABOffset
+import Test262TypedRABSlice
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -68,6 +69,14 @@ private def typedRABOffsetCandidate (body : String) : Bool :=
     | some p => TypedRABOffset.verify p
     | none => false
 
+private def typedRABSliceCandidate (body : String) : Bool :=
+  match TypedRABSlice.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedRABSlice.parse ts with
+    | some p => TypedRABSlice.verify p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedFromDetach"] => do
@@ -101,6 +110,10 @@ private def choose (kind header body : String) : Option String :=
   | ["typedRABOffset"] => do
     guard (headerOK header)
     guard (typedRABOffsetCandidate body)
+    return kind
+  | ["typedRABSlice"] => do
+    guard (headerOK header)
+    guard (typedRABSliceCandidate body)
     return kind
   | _ => none
 
