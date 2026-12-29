@@ -1,4 +1,4 @@
-import Test262DateClipNumber
+import Test262DateTimeClipValueNumber
 
 /-!
 Each row allocates a new Date. Value observations keep the heap, and a
@@ -7,7 +7,7 @@ The next declaration starts with all earlier instances still present.
 -/
 set_option backward.match.sparseCases false
 set_option maxRecDepth 18000
-namespace JsProof.Test262.DateClip
+namespace JsProof.Test262.DateTimeClipValue
 open Objects Objects.Dates Values
 open DateISORealm (realm range)
 open DateFields (result number Numbered)
@@ -86,4 +86,4 @@ def Verified (p : Program) := ∃ t, Runs initial p t
 
 theorem verified {p} (ok : check p = true) : Verified p := runs ready ok
 
-end JsProof.Test262.DateClip
+end JsProof.Test262.DateTimeClipValue

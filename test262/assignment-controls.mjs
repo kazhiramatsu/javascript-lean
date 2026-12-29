@@ -656,7 +656,7 @@ export function compareAssignments(harness) {
     ["DateJSONBox",3,3,"false"],
     ["DateISO",5,4,"false"],
     ["DateNoSlot",3,2,"false"],
-    ["DateClip",3,4,"false"],
+    ["DateTimeClipValue",3,4,"false"],
     ["DescriptorDiagnostic",2,2,"properties"],
   ]) {
     for (const [suffix, total, valid, include = helper] of [

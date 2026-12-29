@@ -1246,7 +1246,7 @@ def callbacksAndDescriptors:
   and .profiles.dateJSONBox.files >= 2 and .profiles.dateJSONBox.variants == 2 * .profiles.dateJSONBox.files
   and .profiles.dateISO.files >= 8 and .profiles.dateISO.variants == 2 * .profiles.dateISO.files
   and .profiles.dateNoSlot.files >= 6 and .profiles.dateNoSlot.variants == 2 * .profiles.dateNoSlot.files
-  and .profiles.dateClip.files >= 3 and .profiles.dateClip.variants == 2 * .profiles.dateClip.files
+  and .profiles.dateTimeClipValue.files >= 3 and .profiles.dateTimeClipValue.variants == 2 * .profiles.dateTimeClipValue.files
   and .profiles.descriptorFlow.files >= 18 and .profiles.descriptorFlow.variants == 2 * .profiles.descriptorFlow.files
   and .profiles.descriptorFlowHelper.files >= 14 and .profiles.descriptorFlowHelper.variants == 2 * .profiles.descriptorFlowHelper.files
   and .profiles.statementPair.files >= 32 and .profiles.statementPair.variants == 2 * .profiles.statementPair.files

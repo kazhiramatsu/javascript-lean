@@ -45,6 +45,5 @@ example : validBound "for (var n = 0; n <= 3; ++k) {" = false := by kernel_rfl
 #print axioms JsProof.Test262.IteratorZipPadding.invalid_padding
 #print axioms JsProof.Test262.IteratorZipPadding.complete
 #print axioms JsProof.Objects.Iteration.Zip.padding_end
-#print axioms JsProof.Objects.Iteration.Zip.padding_live
 
 end JsProof.Test262.IteratorZipPadding.Checks

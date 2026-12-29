@@ -1698,7 +1698,7 @@ const groups = {
   ReplayDateJSONBox: ["DateJSONBox"],
   ReplayDateISO: ["DateISO"],
   ReplayDateNoSlot: ["DateNoSlot"],
-  ReplayDateClip: ["DateClip"],
+  ReplayDateTimeClipValue: ["DateTimeClipValue"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
