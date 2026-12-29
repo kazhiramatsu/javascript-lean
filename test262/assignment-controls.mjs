@@ -632,6 +632,7 @@ export function compareAssignments(harness) {
     ["DateObjectIdentity",2,2,"false"],
     ["ArgumentBagTag",1,2,"false"],
     ["GlobalBagFailure",1,1,"false"],
+    ["ErrorReceiverBag",1,1,"false"],
     ["DescriptorDiagnostic",2,2,"properties"],
   ]) {
     for (const [suffix, total, valid, include = helper] of [

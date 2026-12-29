@@ -37,6 +37,7 @@ import Test262GlobalLockedShadow
 import Test262DateObjectIdentity
 import Test262ArgumentBagTag
 import Test262GlobalBagFailure
+import Test262ErrorReceiverBag
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -284,6 +285,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := GlobalBagFailure.lexAll body | none
     let p ← GlobalBagFailure.parse ts
     guard (GlobalBagFailure.check p)
+    return kind
+  | ["errorReceiverBag"] => do
+    guard (headerOK header)
+    let .ok ts := ErrorReceiverBag.lexAll body | none
+    let p ← ErrorReceiverBag.parse ts
+    guard (ErrorReceiverBag.check p)
     return kind
   | _ => none
 
