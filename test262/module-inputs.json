@@ -1498,10 +1498,19 @@
   "test/language/import/import-attributes/json-via-namespace.js": [
     "./json-via-namespace_FIXTURE.json"
   ],
+  "test/language/import/import-defer/deferred-namespace-object/exotic-object-behavior.js": [
+    "./dep_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/deferred-namespace-object/json-module.js": [
+    "./json-module_FIXTURE.json"
+  ],
   "test/language/import/import-defer/deferred-namespace-object/reexport-deferred-ns-evaluation.js": [
     "./deferred_ns_export_FIXTURE.js",
     "./dep2_FIXTURE.js",
     "./setup_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/deferred-namespace-object/to-string-tag.js": [
+    "./dep_FIXTURE.js"
   ],
   "test/language/import/import-defer/errors/get-other-while-dep-evaluating/main.js": [
     "./dep-1_FIXTURE.js",

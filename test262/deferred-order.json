@@ -552,5 +552,53 @@
     "slots": {
       "evaluated": false
     }
+  },
+  "test/language/import/import-defer/deferred-namespace-object/exotic-object-behavior.js": {
+    "profile": "moduleDeferredExotic",
+    "files": {
+      "./exotic-object-behavior.js": {
+        "sha256": "5a0c5e77f4d995c8956ba8b3e2f929f949fa1cb6fdba0a435b149286e4642c58",
+        "links": [
+          "./dep_FIXTURE.js"
+        ]
+      },
+      "./dep_FIXTURE.js": {
+        "sha256": "5393a6011de12ff42d19933b9190a56c55b8d5a0ccd7bd3ecb1242d3e5053cb9",
+        "links": []
+      }
+    },
+    "views": []
+  },
+  "test/language/import/import-defer/deferred-namespace-object/json-module.js": {
+    "profile": "moduleDeferredJSON",
+    "files": {
+      "./json-module.js": {
+        "sha256": "229249e61df45c0b3600f5a48f0030704b4f8cb7905968f7718e8442c1e9caea",
+        "links": [
+          "./json-module_FIXTURE.json"
+        ]
+      },
+      "./json-module_FIXTURE.json": {
+        "sha256": "32bee19ca3b587bd704183f4ba0dabdeefe68c854dbf4ffa83b7f53df2c3541d",
+        "links": []
+      }
+    },
+    "views": []
+  },
+  "test/language/import/import-defer/deferred-namespace-object/to-string-tag.js": {
+    "profile": "moduleDeferredTag",
+    "files": {
+      "./to-string-tag.js": {
+        "sha256": "8d094c91c60464861f6724f6540e26f3f3a090e5f98165f2577727de547bc81e",
+        "links": [
+          "./dep_FIXTURE.js"
+        ]
+      },
+      "./dep_FIXTURE.js": {
+        "sha256": "5393a6011de12ff42d19933b9190a56c55b8d5a0ccd7bd3ecb1242d3e5053cb9",
+        "links": []
+      }
+    },
+    "views": []
   }
 }

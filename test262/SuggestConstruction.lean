@@ -59,6 +59,7 @@ import Test262TypedRelative
 import Test262TypedWith
 import Test262TypedWithEdit
 import Test262TypedWithResize
+import Test262TypedChange
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -618,6 +619,14 @@ private def typedWithDraftShrinkCandidate (body : String) : Bool :=
     | some p => TypedWithResize.verify .draft p
     | none => false
 
+private def typedChangeCandidate (body : String) : Bool :=
+  match TypedChange.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedChange.parse ts with
+    | some p => TypedChange.verify p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedCtorProto"] => do
@@ -895,6 +904,10 @@ private def choose (kind header body : String) : Option String :=
   | ["typedWithDraftShrink"] => do
     guard (headerOK header)
     guard (typedWithDraftShrinkCandidate body)
+    return kind
+  | ["typedChange"] => do
+    guard (headerOK header)
+    guard (typedChangeCandidate body)
     return kind
   | _ => none
 
