@@ -907,6 +907,8 @@ export function differences(summary, rows) {
           ? "The expected write order needs a comparison, ascending output and successful buffer resizes. The initial deletion fails in either order."
         : r.reason === "Host assumption" && r.path.includes("/Array/prototype/with/index-") && /(?:bigger-or-eq-than-length|smaller-than-minus-length)\.js$/.test(r.path)
           ? "The integer derived from exponentiation must lie outside the array bounds after index conversion."
+        : r.reason === "Host assumption" && /(?:\/reverse\/length-exceeding-integer-limit-with-object|\/unshift\/length-near-integer-limit)\.js$/.test(r.path)
+          ? "The exponentiation result must give the array-like length and the getter keys used by the throwing prefix."
         : r.reason === "Host assumption" ? "Successful with bounded monotone readings that advance beyond 100 ms"
         : r.path === "test/language/statements/async-function/evaluation-body.js"
           ? "Missing Promise executor leaves a TypeError rejection after the assertion passes"
