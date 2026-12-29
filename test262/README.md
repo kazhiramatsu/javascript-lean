@@ -252,6 +252,9 @@ The [callback proof](../lean/Test262TypedCallback.lean) quantifies over the muta
   receiver of an inherited setter, strict assignment failures and descriptor
   updates through nested proxies. Repeated writes of the same value must
   still perform the receiver's property lookup and definition.
+- [Proxy deletion](../lean/Test262ProxyRemove.lean) separates the Boolean
+  returned by the internal method from the strict delete operator's
+  TypeError. Reflect exposes the Boolean directly in either mode.
 - [Proxy prototype checks](../lean/Test262ProxyLineage.lean) follow the chain starting from a proxy argument and distinguish a matching prototype from a null terminator.
 - [Proxy key lists](../lean/ObjectProxyKeyList.lean) validate each key as soon as it is read. The descriptor map skips a key when the descriptor trap reports `undefined`.
 - [Proxy descriptor traces](../lean/ObjectOwnDescriptorEffects.lean) record the key snapshot before the per-key lookups. Each proxy trap sees the state left by earlier calls.
@@ -286,6 +289,8 @@ The [callback proof](../lean/Test262TypedCallback.lean) quantifies over the muta
 - [Error construction and abrupt completion](../lean/Test262ErrorAbrupt.lean)
   follows reads, receivers and throws in order. Effects completed before
   a throw remain visible after the exception is caught.
+- [Error prototype observations](../lean/Test262ErrorPrototype.lean)
+  track inherited and own properties and the property helper's checks.
 - [Global function bindings](../lean/Test262NumericBinding.lean) check the name, length and descriptors of numeric built-ins. The model follows deletion and restoration, checks enumeration and proves why invoking these functions with `new` throws.
 - [Typed views in concat](../lean/Test262ArrayViewConcat.lean) check indexed copies, retained holes, unsigned conversions and exact floating-point storage. Both scripts use `Math.pow` for their divisors. Their proofs explicitly require a representable remainder, so the two results remain diagnostics.
 - [Sorting after an exception](../lean/Test262ArraySortAbort.lean) checks the first thrown value, the inherited getter and the absence of later writes. The comparison tests require enough calls to reach the throw. A getter that throws during collection needs no such assumption.
@@ -454,6 +459,13 @@ The [unit-order proof](../lean/ObjectTemporalUnitOrderPairs.lean) shows which ar
 [Inline operands](../lean/Test262TemporalPrecisionParse.lean) preserve evaluation order for constructors on either side of a difference. Equal but distinct objects produce zero in all ten fields. Additional cases exercise negative subsecond balancing, leap years and every proper divisor of the hour, minute, second and subsecond radices. The [observer](temporal-precision.mjs) checks the increment sequence independently.
 
 The [unit alias theorem](../lean/ObjectTemporalResolutionUnit.lean) proves that singular and plural unit names compute the same difference for every pair of modeled operands. [Each call](../lean/Test262TemporalResolutionCall.lean) still has to return a fresh, valid Duration. Calendar and elapsed differences are balanced before [binary64 field conversion](../lean/ObjectTemporalResolutionSlots.lean). A large field can lose precision without changing a smaller field.
+
+The [wide difference proofs](../lean/Test262TemporalWide.lean) track
+large microsecond fields through binary64 storage, getter dispatch,
+formatting, addition and comparison. Both conversions lose precision.
+The exact sum increases by 1,000 ns, yet the new object has the same
+stored components as the original and compares equal with positive zero.
+The independent observer derives both rounds from the operand coordinates.
 
 The [precision option proofs](../lean/Test262TemporalPrecisionCall.lean) cover `since` and `until` for six ISO or UTC families. They distinguish omitted and undefined options from literals and arrow functions. [Increment validation](../lean/ObjectTemporalPrecisionStep.lean) truncates the binary64 value before checking divisibility. Calendar units with an increment of one use the calendar difference model. Larger increments use an exact scale or a short sequence of whole months. Each comparison runs on the heap returned by the preceding one. In a separate realm, [the observer](temporal-precision.mjs) records fresh duration identities, option shapes and the asserted fields.
 

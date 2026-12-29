@@ -198,6 +198,7 @@ const groups = {
   ReplayIteratorZipPadding: ["IteratorZipPadding"],
   ReplayTemporalUnitOrder: ["TemporalUnitOrder"],
   ReplayTemporalResolution: ["TemporalResolution"],
+  ReplayTemporalWide: ["TemporalWide"],
   ReplayTemporalPrecision: ["TemporalPrecision","TemporalPrecisionHelper","TemporalPrecisionCompare"],
   ReplayGlobalVisibility: ["GlobalVisibility","GlobalVisibilityEval"],
   ReplayIteratorZipBasic: ["IteratorZipBasic"],
@@ -206,6 +207,7 @@ const groups = {
   ReplayEvalBuiltin: ["EvalBuiltin","EvalBuiltinProperty","EvalBuiltinPrivate"],
   ReplayErrorRender: ["ErrorRender"],
   ReplayErrorAbrupt: ["ErrorAbrupt"],
+  ReplayErrorPrototype: ["ErrorPrototype","ErrorPrototypeProperty"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],
@@ -1730,6 +1732,7 @@ const groups = {
   ReplayDateSubclass: ["DateSubclass"],
   ReplayProxyUpdate: ["ProxyUpdate","ProxyUpdateArray"],
   ReplayDatePattern: ["DatePattern"],
+  ReplayProxyRemove: ["ProxyRemove","ProxyRemoveSloppy","ProxyRemoveStrict"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

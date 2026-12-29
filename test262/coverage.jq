@@ -629,6 +629,7 @@ def classesAndIterators:
   and .profiles.regExpSplitEarly.files >= 4 and .profiles.regExpSplitEarly.variants == 2 * .profiles.regExpSplitEarly.files
   and .profiles.temporalUnitOrder.files >= 12 and .profiles.temporalUnitOrder.variants == 2 * .profiles.temporalUnitOrder.files
   and .profiles.temporalResolution.files >= 24 and .profiles.temporalResolution.variants == 2 * .profiles.temporalResolution.files
+  and .profiles.temporalWide.files >= 6 and .profiles.temporalWide.variants == 2 * .profiles.temporalWide.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
   and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
   and .profiles.temporalPrecisionHelper.files >= 111 and .profiles.temporalPrecisionHelper.variants == 2 * .profiles.temporalPrecisionHelper.files
@@ -1277,6 +1278,9 @@ def callbacksAndDescriptors:
   and .profiles.proxyUpdate.files >= 5 and .profiles.proxyUpdate.variants == 2 * .profiles.proxyUpdate.files
   and .profiles.proxyUpdateArray.files >= 3 and .profiles.proxyUpdateArray.variants == 2 * .profiles.proxyUpdateArray.files
   and .profiles.datePattern.files >= 2 and .profiles.datePattern.variants == 2 * .profiles.datePattern.files
+  and .profiles.proxyRemove.files >= 3 and .profiles.proxyRemove.variants == 2 * .profiles.proxyRemove.files
+  and .profiles.proxyRemoveSloppy.files >= 1 and .profiles.proxyRemoveSloppy.variants == .profiles.proxyRemoveSloppy.files
+  and .profiles.proxyRemoveStrict.files >= 1 and .profiles.proxyRemoveStrict.variants == .profiles.proxyRemoveStrict.files
   and .profiles.descriptorFlow.files >= 18 and .profiles.descriptorFlow.variants == 2 * .profiles.descriptorFlow.files
   and .profiles.descriptorFlowHelper.files >= 14 and .profiles.descriptorFlowHelper.variants == 2 * .profiles.descriptorFlowHelper.files
   and .profiles.statementPair.files >= 32 and .profiles.statementPair.variants == 2 * .profiles.statementPair.files
@@ -1905,6 +1909,8 @@ def typedArraysAndOperators:
   and .profiles.evalBuiltinPrivate.files >= 1 and .profiles.evalBuiltinPrivate.variants == 2 * .profiles.evalBuiltinPrivate.files
   and .profiles.errorRender.files >= 11 and .profiles.errorRender.variants == 2 * .profiles.errorRender.files
   and .profiles.errorAbrupt.files >= 9 and .profiles.errorAbrupt.variants == 2 * .profiles.errorAbrupt.files
+  and .profiles.errorPrototype.files >= 6 and .profiles.errorPrototype.variants == 2 * .profiles.errorPrototype.files
+  and .profiles.errorPrototypeProperty.files >= 2 and .profiles.errorPrototypeProperty.variants == 2 * .profiles.errorPrototypeProperty.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
