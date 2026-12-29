@@ -22,6 +22,7 @@ import Test262NumericGlobals
 import Test262NumericBinding
 import Test262NumericInput
 import Test262NumericPrefix
+import Test262NumericGuards
 import Test262AccessorCatalogue
 import Test262ObjectAttributes
 import Test262OperatorTypeof
@@ -1014,6 +1015,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := NumericPrefix.lex body | none
     let p ← NumericPrefix.parse ts
     guard (NumericPrefix.approved p)
+    return kind
+  | ["numericGuards"] => do
+    guard (headerOK header)
+    let .ok ts := NumericGuards.lex body | none
+    let p ← NumericGuards.parse ts
+    guard (NumericGuards.approved p)
     return kind
   | ["accessorCatalogue"] => do
     guard (headerOK header)

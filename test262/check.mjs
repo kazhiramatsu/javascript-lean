@@ -4639,8 +4639,10 @@ const modules = [
   "Test262ArrayShortenCopy", "Test262ArrayShorten",
   "Test262ProxyLineageWalk", "Test262ProxyLineageRun", "Test262ProxyLineageRead",
   "Test262ProxyLineage",
+  "Test262NumericGuardsRun", "Test262NumericGuards",
 ];
 const checks = [
+  "Test262NumericGuardsTests",
   "Test262ProxyLineageAudit", "Test262ProxyLineageBoundary", "Test262ProxyLineageOrdinary",
   "Test262ProxyLineageWrong",
   "Test262ArrayShortenTests",
@@ -8285,6 +8287,7 @@ const profiles = {
   numericInputNaN: { phase: "positive", template: "NumericInputNaN", includes: ["nans.js"] },
   numericInput: { phase: "positive", template: "NumericInput" },
   numericPrefix: { phase: "positive", template: "NumericPrefix" },
+  numericGuards: { phase: "positive", template: "NumericGuards" },
   accessorCatalogue: { phase: "positive", template: "AccessorCatalogue" },
   typedJoinGrowth: { phase: "positive", template: "TypedJoinGrowth", includes: ["resizableArrayBufferUtils.js"] },
   typedJoinOnce: { phase: "positive", template: "TypedJoinOnce", includes: [] },
@@ -11197,6 +11200,7 @@ export function selectorFor(kind) {
   if (["numericBinding","numericBindingProperty"].includes(kind)) return "test262/SuggestCall.lean";
   if (["numericInput","numericInputNaN"].includes(kind)) return "test262/SuggestCall.lean";
   if (["numericPrefix"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["numericGuards"].includes(kind)) return "test262/SuggestCall.lean";
   if (["accessorCatalogue"].includes(kind)) return "test262/SuggestCall.lean";
   if (["objectAttributesSloppy","objectAttributes"].includes(kind)) return "test262/SuggestCall.lean";
   if (["operatorTypeof","operatorTypeofFunction"].includes(kind)) return "test262/SuggestCall.lean";
