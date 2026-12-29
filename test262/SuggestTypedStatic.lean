@@ -19,6 +19,7 @@ import Test262TypedSetRetry
 import Test262BufferBrand
 import Test262BufferSurface
 import Test262BufferProtect
+import Test262TypedImmutableDataView
 import Test262BufferCopy
 import Test262BufferWindow
 import Test262Uint8Immutable
@@ -487,6 +488,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := BufferProtect.lex body | none
     let p ← BufferProtect.parse ts
     guard (BufferProtect.approved (if kind == "typedImmutableBufferDetach" then .detached else if kind == "typedImmutableBufferReentry" then .reentry else .protect) p)
+    return kind
+  | ["typedImmutableDataView"] => do
+    guard (headerOK header)
+    let .ok ts := TypedImmutableDataView.lex body | none
+    let p ← TypedImmutableDataView.parse ts
+    guard (TypedImmutableDataView.approved p)
     return kind
   | ["typedImmutableBufferCopy"] => do
     guard (headerOK header)

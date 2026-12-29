@@ -331,6 +331,13 @@
       "provedVariants": 87678,
       "digest": "6794394d6e7c41e410699aa64f9d0a047d932709629edb553d4e613eeb9a2f6c",
       "date": "2026-12-30"
+    },
+    {
+      "label": "46065 files and composition across calls",
+      "proved": 46065,
+      "provedVariants": 88567,
+      "digest": "80638a791f21f1836a133472543095b95afe5744acd6ac7c314359bb85c41ffc",
+      "date": "2026-12-30"
     }
   ]
 }

@@ -5,6 +5,7 @@ import { deferredCall, deferredCallPath, validateDeferredCall } from "./deferred
 import { exportedResource, resourceMetadata as moduleResourceMetadata } from "./module-resource.mjs";
 import { exportConflict, validateExport } from "./source-native.mjs";
 import { queueCoverage } from "./queue-proofs.mjs";
+import { wideDuration, validateWideDuration } from "./temporal-duration-limit.mjs";
 import { concatProfile, concatPath, concatMetadata, concatStepPath, validateConcatStep } from "./iterator-concat.mjs";
 import { immutableFeature, immutableFlag, immutableNode,
   typedImmutableProfile, typedImmutableMetadata } from "./immutable-runtime.mjs";
@@ -36,6 +37,7 @@ import { regExpSetFoldPath, validateRegExpSetFold } from "./regexp-set-fold.mjs"
 import { unicodeGap, validateUnicode } from "./identifiers.mjs";
 import { diagnosticReason, isDiagnostic, validateDiagnostic } from "./diagnostics.mjs";
 import { proxyWithDiagnostics, proxyWithProfile } from "./proxy-with.mjs";
+import { asyncDisposeMetadata, disposeDifference } from "./async-dispose.mjs";
 import { evalDifferences, evalMetadata, evalPaths, evalProfile } from "./eval-arguments.mjs";
 import { throwTypeProfile } from "./throw-type.mjs";
 import { linkDiagnostics, superPath } from "./modules.mjs";
@@ -91,6 +93,9 @@ export function differenceMetadata(row,profile) {
     validateExport(row,profile);
   } else if (deferredCall(profile)) {
     validateDeferredCall(row,profile);
+  } else if (profile === "asyncDisposeReturn") {
+    assert.equal(row.path,disposeDifference);
+    asyncDisposeMetadata(row,profile);
   } else if (evalProfile(profile)) {
     evalMetadata(row, profile);
     assert.ok(evalDifferences(profile).includes(row.path));
@@ -115,6 +120,8 @@ export function differenceMetadata(row,profile) {
     assert.equal(row.path, concatLimit);
     assert.deepEqual([row.phase, row.type, row.includes, row.modes],
       ["positive", null, [], ["sloppy", "strict"]]);
+  } else if (profile === "temporalDurationLimit") {
+    validateWideDuration(row,profile);
   } else if (profile === "iteratorConcatSteps") {
     validateConcatStep(row,profile);
   } else if (profile === "dateMutation") {
@@ -242,6 +249,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     divergences.variants += row.modes.length;
   }
   for (const path of byPath.keys()) {
+    assert.notEqual(path,wideDuration,"unexpected large duration credit");
     assert.notEqual(path,annexNestedPath,"unexpected nested declaration credit");
     assert.ok(!exportedResource(path),"unexpected resource export credit for " + path);
     assert.notEqual(typedImmutableProfile(path),"typedImmutableUint8","unexpected immutable byte write credit");
@@ -256,6 +264,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     assert.ok(!callTailPath(path) && path !== evalSpreadPath && path !== bindingPath && path !== typedPath, "unexpected credit for " + path);
     assert.ok(path !== concatStepPath && !reentryPaths.includes(path) && !datePaths.includes(path) && path !== uninitializedDelete && !environmentChange(path) && !changedProperty(path) && !keyProfile(path) && !publicationPath(path) && !tailPath(path) && !regionPath(path) && !sumPath(path) && !variantPath(path) && !regExpSetFoldPath(path) && !unicodeGap.includes(path), "unexpected credit for " + path);
   }
+  assert.ok(!byPath.has(disposeDifference), "unexpected credit for " + disposeDifference);
   for (const path of evalPaths) assert.ok(!byPath.has(path), "unexpected credit for " + path);
   const totals = empty(), sections = {}, phases = {}, pending = {}, modes = {};
   // A synchronous Script can examine an async function's source or properties.

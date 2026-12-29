@@ -1,0 +1,22 @@
+# annexConstructors · 1–16 of 16
+
+[Test262 proof coverage](coverage.md#proved-files) · [Proof profiles](../../test262/README.md#what-lean-proves)
+
+| Source | Expected outcome | Modes |
+| --- | --- | --- |
+| [<code>annexB/built-ins/Date/prototype/getYear/not-a-constructor.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/built-ins/Date/prototype/getYear/not-a-constructor.js) | Normal completion | sloppy, strict |
+| [<code>annexB/built-ins/Date/prototype/setYear/not-a-constructor.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/built-ins/Date/prototype/setYear/not-a-constructor.js) | Normal completion | sloppy, strict |
+| [<code>annexB/built-ins/Date/prototype/toGMTString/not-a-constructor.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/built-ins/Date/prototype/toGMTString/not-a-constructor.js) | Normal completion | sloppy, strict |
+| [<code>annexB/built-ins/String/prototype/anchor/not-a-constructor.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/built-ins/String/prototype/anchor/not-a-constructor.js) | Normal completion | sloppy, strict |
+| [<code>annexB/built-ins/String/prototype/big/not-a-constructor.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/built-ins/String/prototype/big/not-a-constructor.js) | Normal completion | sloppy, strict |
+| [<code>annexB/built-ins/String/prototype/blink/not-a-constructor.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/built-ins/String/prototype/blink/not-a-constructor.js) | Normal completion | sloppy, strict |
+| [<code>annexB/built-ins/String/prototype/bold/not-a-constructor.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/built-ins/String/prototype/bold/not-a-constructor.js) | Normal completion | sloppy, strict |
+| [<code>annexB/built-ins/String/prototype/fixed/not-a-constructor.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/built-ins/String/prototype/fixed/not-a-constructor.js) | Normal completion | sloppy, strict |
+| [<code>annexB/built-ins/String/prototype/fontcolor/not-a-constructor.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/built-ins/String/prototype/fontcolor/not-a-constructor.js) | Normal completion | sloppy, strict |
+| [<code>annexB/built-ins/String/prototype/fontsize/not-a-constructor.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/built-ins/String/prototype/fontsize/not-a-constructor.js) | Normal completion | sloppy, strict |
+| [<code>annexB/built-ins/String/prototype/italics/not-a-constructor.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/built-ins/String/prototype/italics/not-a-constructor.js) | Normal completion | sloppy, strict |
+| [<code>annexB/built-ins/String/prototype/link/not-a-constructor.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/built-ins/String/prototype/link/not-a-constructor.js) | Normal completion | sloppy, strict |
+| [<code>annexB/built-ins/String/prototype/small/not-a-constructor.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/built-ins/String/prototype/small/not-a-constructor.js) | Normal completion | sloppy, strict |
+| [<code>annexB/built-ins/String/prototype/strike/not-a-constructor.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/built-ins/String/prototype/strike/not-a-constructor.js) | Normal completion | sloppy, strict |
+| [<code>annexB/built-ins/String/prototype/sub/not-a-constructor.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/built-ins/String/prototype/sub/not-a-constructor.js) | Normal completion | sloppy, strict |
+| [<code>annexB/built-ins/String/prototype/sup/not-a-constructor.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/built-ins/String/prototype/sup/not-a-constructor.js) | Normal completion | sloppy, strict |

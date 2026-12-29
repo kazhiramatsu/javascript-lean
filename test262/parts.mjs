@@ -297,6 +297,38 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "argumentBagTag" ||
         profile === "globalBagFailure" ||
         profile === "keyedResume" || profile === "keyedResumeMetadata" ||
+        profile === "uriOctets" ||
+        profile === "errorReceiverBag" ||
+        profile === "uriWrite" ||
+        profile === "errorCreateCopy" ||
+        profile === "documentFormHook" ||
+        profile === "asyncDisposeSurface" || profile === "asyncDisposeDescriptor" || profile === "asyncDisposeReturn" ||
+        profile === "dateAppearance" ||
+        profile === "generatorResource" || profile === "asyncGeneratorResource" ||
+        profile === "dateConstantUse" ||
+        profile === "typedImmutableDataView" ||
+        profile === "yieldRelation" ||
+        profile === "scalarConstructor" || profile === "scalarConstructorProbe" || profile === "scalarConstructorStrict" ||
+        profile === "datePoison" ||
+        profile === "dateForward" ||
+        profile === "yieldOperand" ||
+        profile === "yieldWith" ||
+        profile === "scalarArgument" ||
+        profile === "temporalDurationInfinity" ||
+        profile === "yieldLiteral" ||
+        profile === "dateRelative" ||
+        profile === "numberSpelling" ||
+        profile === "generatorArity" ||
+        profile === "generatorArityNames" ||
+        profile === "dateStatics" ||
+        profile === "dateUtc" ||
+        profile === "generatorCaptured" || profile === "generatorClosed" || profile === "generatorFrozen" || profile === "generatorFrozenStrict" ||
+        profile === "temporalDurationLimit" ||
+        profile === "numberHooks" ||
+        profile === "datePrecision" ||
+        profile === "dateCopy" ||
+        profile === "generatorFormal" ||
+        profile === "numberBoxed" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;

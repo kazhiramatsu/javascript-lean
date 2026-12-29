@@ -37,6 +37,18 @@ import Test262GlobalLockedShadow
 import Test262DateObjectIdentity
 import Test262ArgumentBagTag
 import Test262GlobalBagFailure
+import Test262ErrorReceiverBag
+import Test262ErrorCreateCopy
+import Test262DocumentFormHook
+import Test262DateAppearance
+import Test262DateConstantUse
+import Test262DatePoison
+import Test262DateForward
+import Test262DateRelative
+import Test262DateStatics
+import Test262DateUtc
+import Test262DatePrecision
+import Test262DateCopy
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -284,6 +296,78 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := GlobalBagFailure.lexAll body | none
     let p ← GlobalBagFailure.parse ts
     guard (GlobalBagFailure.check p)
+    return kind
+  | ["errorReceiverBag"] => do
+    guard (headerOK header)
+    let .ok ts := ErrorReceiverBag.lexAll body | none
+    let p ← ErrorReceiverBag.parse ts
+    guard (ErrorReceiverBag.check p)
+    return kind
+  | ["errorCreateCopy"] => do
+    guard (headerOK header)
+    let .ok ts := ErrorCreateCopy.lexAll body | none
+    let p ← ErrorCreateCopy.parse ts
+    guard (ErrorCreateCopy.check p)
+    return kind
+  | ["documentFormHook"] => do
+    guard (headerOK header)
+    let .ok ts := DocumentFormHook.lexAll body | none
+    let p ← DocumentFormHook.parse ts
+    guard (DocumentFormHook.check p)
+    return kind
+  | ["dateAppearance"] => do
+    guard (headerOK header)
+    let .ok ts := DateAppearance.lexAll body | none
+    let p ← DateAppearance.parse ts
+    guard (DateAppearance.check p)
+    return kind
+  | ["dateConstantUse"] => do
+    guard (headerOK header)
+    let .ok ts := DateConstantUse.lexAll body | none
+    let p ← DateConstantUse.parse ts
+    guard (DateConstantUse.check p)
+    return kind
+  | ["datePoison"] => do
+    guard (headerOK header)
+    let .ok ts := DatePoison.lexAll body | none
+    let p ← DatePoison.parse ts
+    guard (DatePoison.check p)
+    return kind
+  | ["dateForward"] => do
+    guard (headerOK header)
+    let .ok ts := DateForward.lexAll body | none
+    let p ← DateForward.parse ts
+    guard (DateForward.check p)
+    return kind
+  | ["dateRelative"] => do
+    guard (headerOK header)
+    let .ok ts := DateRelative.lexAll body | none
+    let p ← DateRelative.parse ts
+    guard (DateRelative.check p)
+    return kind
+  | ["dateStatics"] => do
+    guard (headerOK header)
+    let .ok ts := DateStatics.lexAll body | none
+    let p ← DateStatics.parse ts
+    guard (DateStatics.check p)
+    return kind
+  | ["dateUtc"] => do
+    guard (headerOK header)
+    let .ok ts := DateUtc.lexAll body | none
+    let p ← DateUtc.parse ts
+    guard (DateUtc.check p)
+    return kind
+  | ["datePrecision"] => do
+    guard (headerOK header)
+    let .ok ts := DatePrecision.lexAll body | none
+    let p ← DatePrecision.parse ts
+    guard (DatePrecision.check p)
+    return kind
+  | ["dateCopy"] => do
+    guard (headerOK header)
+    let .ok ts := DateCopy.lexAll body | none
+    let p ← DateCopy.parse ts
+    guard (DateCopy.check p)
     return kind
   | _ => none
 

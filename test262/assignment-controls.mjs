@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createContext, Script } from "node:vm";
 import { observeRegExpStatement, observeStatementEval } from "./regexp-statement.mjs";
+import { dateConstants, relativeDate } from "./date-constants.mjs";
 import { compareResizeJoin } from "./typed-join-controls.mjs";
 import { comparePrimitiveSet } from "./typed-set-controls.mjs";
 import { closeControl, compareEntryClose } from "./entry-close-controls.mjs";
@@ -632,6 +633,18 @@ export function compareAssignments(harness) {
     ["DateObjectIdentity",2,2,"false"],
     ["ArgumentBagTag",1,2,"false"],
     ["GlobalBagFailure",1,1,"false"],
+    ["ErrorReceiverBag",1,1,"false"],
+    ["ErrorCreateCopy",2,2,"false"],
+    ["DocumentFormHook",2,1,"false"],
+    ["DateAppearance",3,3,"false"],
+    ["DateConstantUse",2,1,"dateConstants"],
+    ["DatePoison",3,1,"false"],
+    ["DateForward",3,1,"false"],
+    ["DateRelative",2,2,"relativeDate"],
+    ["DateStatics",3,3,"false"],
+    ["DateUtc",4,3,"false"],
+    ["DatePrecision",3,3,"false"],
+    ["DateCopy",2,2,"false"],
     ["DescriptorDiagnostic",2,2,"properties"],
   ]) {
     for (const [suffix, total, valid, include = helper] of [
@@ -673,6 +686,15 @@ export function compareAssignments(harness) {
       if (compare === "true" || compare === "emptyFunction") helpers.push("compareArray.js");
       if (compare === "iterator") helpers.push("compareArray.js", "compareIterator.js", "regExpUtils.js");
       if (compare === "properties" || compare === "evalProperties") helpers.push("propertyHelper.js");
+      if (compare === "relativeDate") {
+        assert.equal(Intl.DateTimeFormat("en").resolvedOptions().timeZone, "UTC", "relative Date controls require TZ=UTC");
+        relativeDate(harness);
+        helpers.push("assertRelativeDateMs.js");
+      }
+      if (compare === "dateConstants") {
+        dateConstants(harness);
+        helpers.push("dateConstants.js");
+      }
       if (compare === "nans") helpers.push("nans.js");
       if (compare === "traps") helpers.push("proxyTrapsHelper.js");
       if (compare === "constructor") helpers.push("isConstructor.js");

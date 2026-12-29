@@ -15,6 +15,8 @@ import Test262TemporalChain
 import Test262TemporalFuture
 import Test262TemporalRejectLoop
 import Test262TemporalDurationReject
+import Test262TemporalDurationInfinity
+import Test262TemporalDurationLimit
 import Test262TemporalFraction
 import Test262TemporalAlias
 import Test262TemporalFault
@@ -134,6 +136,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TemporalDurationReject.lexAll body | none
     let p ← TemporalDurationReject.parse ts
     guard (TemporalDurationReject.check p)
+    return kind
+  | ["temporalDurationInfinity"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalDurationInfinity.lexAll body | none
+    let p ← TemporalDurationInfinity.parse ts
+    guard (TemporalDurationInfinity.check p)
+    return kind
+  | ["temporalDurationLimit"] => do
+    guard (headerOK header)
+    let pieces ← TemporalDurationLimit.chunks body
+    let p ← TemporalDurationLimit.assemble (pieces.toList.map Prod.snd)
+    guard (TemporalDurationLimit.check p)
     return kind
   | ["temporalFraction"] => do
     guard (headerOK header)

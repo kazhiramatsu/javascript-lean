@@ -35,7 +35,15 @@ const source = `
         if (typeof Symbol.asyncDispose !== "symbol") return null;
         const d = Object.getOwnPropertyDescriptor(proto,Symbol.asyncDispose);
         if (!d || typeof d.value !== "function") return null;
-        return { name:d.value.name, length:d.value.length, writable:d.writable,
+        const calls = [];
+        const value = Object.create(proto);
+        value.return = async function(...args) {
+          calls.push({ receiver:this === value, count:args.length, undefined:args[0] === undefined });
+          return { done:true };
+        };
+        const disposal = d.value.call(value);
+        return { calls, promise:disposal instanceof Promise,
+          name:d.value.name, length:d.value.length, writable:d.writable,
           configurable:d.configurable, enumerable:d.enumerable };
       })(),
       concatStep:(${concatStepCapabilities.toString()})(),

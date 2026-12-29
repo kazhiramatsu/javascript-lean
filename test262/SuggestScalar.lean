@@ -1,0 +1,67 @@
+import Test262ScalarConstructor
+import Test262ScalarArgument
+import Test262NumberSpelling
+import Test262NumberHooks
+import Test262NumberBoxed
+import Lean.Data.Json
+
+set_option Elab.async false
+set_option maxHeartbeats 6000000
+set_option maxRecDepth 28000
+open JsProof.Test262 JsProof.Values
+
+private def choose (kind header body : String) : Option String :=
+  match kind.splitOn "/" with
+  | ["scalarArgument"] => do
+    guard (headerOK header)
+    let .ok ts := ScalarArgument.lex body | none
+    let p ← ScalarArgument.parse ts
+    guard (ScalarArgument.approved p)
+    return kind
+  | ["numberSpelling"] => do
+    guard (headerOK header)
+    let .ok ts := NumberSpelling.lex body | none
+    let p ← NumberSpelling.parse ts
+    guard (NumberSpelling.approved p)
+    return kind
+  | ["numberHooks"] => do
+    guard (headerOK header)
+    let .ok ts := NumberHooks.lex body | none
+    let p ← NumberHooks.parse ts
+    guard (NumberHooks.approved p)
+    return kind
+  | ["numberBoxed"] => do
+    guard (headerOK header)
+    let .ok ts := NumberBoxed.lex body | none
+    let p ← NumberBoxed.parse ts
+    guard (NumberBoxed.approved p)
+    return kind
+  | ["scalarConstructor"] => do
+    guard (headerOK header)
+    let .ok ts := ScalarConstructor.lex body | none
+    let p ← ScalarConstructor.parse ts
+    guard (ScalarConstructor.approved .bare p)
+    return kind
+  | ["scalarConstructorProbe"] => do
+    guard (headerOK header)
+    let .ok ts := ScalarConstructor.lex body | none
+    let p ← ScalarConstructor.parse ts
+    guard (ScalarConstructor.approved .helper p)
+    return kind
+  | ["scalarConstructorStrict"] => do
+    guard (headerOK header)
+    let .ok ts := ScalarConstructor.lex body | none
+    let p ← ScalarConstructor.parse ts
+    guard (ScalarConstructor.approved .strictHelper p)
+    return kind
+  | _ => none
+
+def main : IO Unit := do
+  let stdin ← IO.getStdin
+  repeat
+    let line ← stdin.getLine
+    if line.isEmpty then break
+    let .ok (.arr #[.str id, .str kind, .str header, .str body]) := Lean.Json.parse line
+      | throw (IO.userError "invalid input")
+    if let some profile := choose kind header body then
+      IO.println (Lean.Json.arr #[.str profile, .str id]).compress

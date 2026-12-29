@@ -39,7 +39,7 @@ JavaScript source + independent contracts
 
 This project owns the JavaScript model, source reader, contract language, proofs, and differential tests. We pin the [16th edition of ECMA-262 (2025)](https://262.ecma-international.org/16.0/) as the specification reference. The [rule inventory](rules.md) records the scope of each implemented rule and separates proof evidence from observations.
 
-An optional TypeScript adapter can supply emitted JavaScript and provenance. Type checking, type-level proofs, and emit records belong to `tsc-rs`. JavaScript verification works independently. An annotation or type assertion alone cannot establish a runtime precondition.
+The [compiler output plan](compiler-output.md) traces a working tsc-rs example and a proposed route from Touchstone's value analysis to verified JavaScript and individual Garnet optimizations. Type checking, type-level proofs, and emit records belong to `tsc-rs`. JavaScript verification works independently. An annotation or type assertion alone cannot establish a runtime precondition.
 
 The original [step relation](https://github.com/kazhiramatsu/tsc-rs/blob/2e2ff88423a765813eccf43f0b59d90728904255/proofs/EcmaRules.lean), [evaluator](https://github.com/kazhiramatsu/tsc-rs/blob/2e2ff88423a765813eccf43f0b59d90728904255/proofs/EcmaInterpreter.lean), and [purity proofs](https://github.com/kazhiramatsu/tsc-rs/blob/2e2ff88423a765813eccf43f0b59d90728904255/proofs/EcmaPurity.lean) are useful references. Each port must separate TypeScript-specific dependencies, reprove its statement here, and pass shared positive and negative examples. Only proofs checked in this project count toward its metrics.
 
