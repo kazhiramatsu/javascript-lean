@@ -56,6 +56,7 @@ import { wideSite } from "./temporal-wide.mjs";
 import { proxyRevokeHost, proxyRevokeMetadata } from "./proxy-revoke.mjs";
 import { coercionSite } from "./temporal-coercion.mjs";
 import { carrySite } from "./temporal-carry.mjs";
+import { alignedSite } from "./temporal-aligned.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -5134,8 +5135,12 @@ const modules = [
   "Test262RegExpIdentitySpace", "Test262StringPatternValues", "Test262StringPatternRows",
   "Test262StringPatternLoop", "Test262StringPatternMatchRun", "Test262StringPatternFields",
   "Test262StringPatternMatchRead", "Test262StringPatternMatch",
+  "ObjectTemporalAlignedWindow", "ObjectTemporalAlignedKernel", "Test262TemporalAlignedSource",
+  "Test262TemporalAlignedCall", "Test262TemporalAlignedStep", "Test262TemporalAlignedProgram",
+  "Test262TemporalAligned",
 ];
 const checks = [
+  "Test262TemporalAlignedTests",
   "Test262StringPatternMatchAudit", "Test262StringPatternMatchBoundary",
   "Test262StringPatternMatchOrdinary", "Test262StringPatternMatchWrong",
   "Test262UsingOrderTests",
@@ -8272,6 +8277,7 @@ const profiles = {
   temporalWide: { phase: "positive", template: "TemporalWide" },
   temporalCoercion: { phase: "positive", template: "TemporalCoercion", includes: ["temporalHelpers.js","compareArray.js"] },
   temporalCarry: { phase: "positive", template: "TemporalCarry", includes: ["temporalHelpers.js"] },
+  temporalAligned: { phase: "positive", template: "TemporalAligned", includes: ["temporalHelpers.js"] },
   temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
   temporalPrecisionCompare: { phase: "positive", template: "TemporalPrecisionCompare", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
@@ -12722,6 +12728,7 @@ export function selectorFor(kind) {
   if (kind === "temporalWide") return "test262/SuggestPrecision.lean";
   if (kind === "temporalCoercion") return "test262/SuggestPrecision.lean";
   if (kind === "temporalCarry") return "test262/SuggestPrecision.lean";
+  if (kind === "temporalAligned") return "test262/SuggestPrecision.lean";
   if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPrecisionCompare" || kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
@@ -14931,6 +14938,12 @@ export function suggestionInputs(inventory) {
     }
     if (carrySite(row.path)) {
       const {profile} = carrySite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (alignedSite(row.path)) {
+      const {profile} = alignedSite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;
