@@ -1285,6 +1285,8 @@ const groups = {
   ReplayTypedPowerLimit: ["TypedPowerLimit"],
   ReplayBufferProtect: ["BufferProtect","BufferProtectDetach","BufferProtectReentry"],
   ReplayBufferCopy: ["BufferCopy"],
+  ReplayTypedSortResize: ["TypedSortResize"],
+  ReplayBufferWindow: ["BufferWindow","BufferWindowDetach"],
   ReplayTypedRABBatch: ["TypedRABBatch"],
   ReplayTypedCtorNew: ["TypedSetRetry", "TypedSetCastResize", "TypedSetCoerce", "TypedFillCoerce", "TypedChangeInvalid", "TypedChangeBorrow", "TypedSortGate", "TypedSliceAlias", "TypedCtorPop", "TypedCtorObject", "TypedFromTruncate", "TypedOfEdit", "TypedFromEdit", "TypedCtorNew"],
   ReplayTypedCtorBuffer: ["TypedCtorBuffer"],
