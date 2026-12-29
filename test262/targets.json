@@ -47063,5 +47063,8 @@
   "htmlDDAHeritage": [
     "test/annexB/language/statements/class/subclass/superclass-emulates-undefined.js",
     "test/annexB/language/statements/class/subclass/superclass-prototype-emulates-undefined.js"
+  ],
+  "typedCtorPop": [
+    "test/built-ins/TypedArrayConstructors/ctors/object-arg/iterated-array-with-modified-array-iterator.js"
   ]
 }

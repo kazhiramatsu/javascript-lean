@@ -1,4 +1,4 @@
-import Test262TemporalDay
+import Test262TemporalDayFragments
 import Test262Reflexivity
 
 set_option Elab.async false
@@ -61,6 +61,21 @@ theorem moveBack : accepts (month "2024" "M02") = true := by kernel_rfl
 theorem unsupported : accepts (month "2200" "M02") = false := by kernel_rfl
 theorem malformed : accepts (two ++ day "later" "2100" "28" "" ++ "x();") = false := by kernel_rfl
 
+def parsedItems : List String → Option (List Fragments.Item)
+  | [] => some []
+  | x::xs => do return (← Fragments.read .date x) :: (← parsedItems xs)
+
+def pieces (items : List String) :=
+  ((parsedItems items).bind (Fragments.assemble .date)).any check
+
+theorem boundaries : pieces [start "gregory",date "x" "1900" ++ " // receiver",
+    thrown "x" ",options" "RangeError" ++ "\n// trailing\n"] = true := by kernel_rfl
+theorem gap : pieces [start "gregory",date "x" "1900","return;",
+    day "x" "1900" "28" ""] = false := by kernel_rfl
+theorem missingHeader : pieces [date "x" "1900",day "x" "1900" "28" ""] = false := by kernel_rfl
+theorem trailingCode : pieces [start "gregory",date "x" "1900",
+    day "x" "1900" "28" "" ++ "\nx"] = false := by kernel_rfl
+
 end JsProof.Test262.TemporalDay.Control
 
 #print axioms JsProof.Objects.Temporal.Civil.Selection.inBounds
@@ -83,6 +98,7 @@ end JsProof.Test262.TemporalDay.Control
 #print axioms JsProof.Test262.TemporalDay.execute
 #print axioms JsProof.Test262.TemporalDay.verified
 #print axioms JsProof.Test262.TemporalDay.pass
+#print axioms JsProof.Test262.TemporalDay.Fragments.pass
 #print axioms JsProof.Test262.TemporalDay.Control.unchanged
 #print axioms JsProof.Test262.TemporalDay.Control.wrongPolicy
 #print axioms JsProof.Test262.TemporalDay.Control.wrongReceiver
@@ -98,3 +114,7 @@ end JsProof.Test262.TemporalDay.Control
 #print axioms JsProof.Test262.TemporalDay.Control.moveBack
 #print axioms JsProof.Test262.TemporalDay.Control.unsupported
 #print axioms JsProof.Test262.TemporalDay.Control.malformed
+#print axioms JsProof.Test262.TemporalDay.Control.boundaries
+#print axioms JsProof.Test262.TemporalDay.Control.gap
+#print axioms JsProof.Test262.TemporalDay.Control.missingHeader
+#print axioms JsProof.Test262.TemporalDay.Control.trailingCode

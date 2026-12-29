@@ -19,6 +19,17 @@ test("selector estimates count each source once and share imports across drivers
   assert.deepEqual(cost([]),{inputs:0,modules:0,drivers:[]});
 });
 
+test("focused calendar, agent and typed array selection uses the narrower drivers", () => {
+  for (const [name, profiles] of Object.entries({
+    Civil: ["temporalMerge", "temporalDay"],
+    AgentJobs: ["asyncAtomicAgent", "asyncAtomicFast", "asyncAtomicExpiry", "asyncAtomicBoundary"],
+    TypedStatic: ["typedFromDetach", "typedFromShrink", "typedOfEdit", "typedFromTruncate",
+      "typedCtorObject", "typedCtorPop"],
+  })) {
+    for (const profile of profiles) assert.equal(selectorFor(profile),"test262/Suggest"+name+".lean");
+  }
+});
+
 test("only the stand-alone selector can use the larger memory allowance", () => {
   assert.equal(memoryLimit(["--run","test262/Suggest.lean"]),"-M4096");
   for (const args of [["test262/Suggest.lean"],["--run","tests/Suggest.lean"],["--run","test262/SuggestDirect.lean"],

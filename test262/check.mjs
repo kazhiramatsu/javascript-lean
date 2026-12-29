@@ -2309,7 +2309,7 @@ const modules = [
   "ObjectRegExpAnchoredDot", "ObjectRegExpDotSearch", "ObjectArrayIteratorBody",
   "Test262RegExpDotTest", "Test262RegExpDotArray", "Test262RegExpDotRun", "Test262RegExpDotRead",
   "Test262RegExpDot",
-  "Test262IteratorFragments", "Test262IteratorRegrowStage",
+  "Test262IteratorFragments", "Test262ReplayFragments", "Test262IteratorRegrowStage",
   "Test262LexicalCaptureCell", "Test262LexicalCaptureObject", "Test262LexicalCaptureCheck",
   "Test262LexicalCapture",
   "Test262RegExpGlyph", "Test262RegExpGlyphExec", "Test262RegExpControlLoop",
@@ -2377,7 +2377,7 @@ const modules = [
   "Test262TemporalMergeRun", "Test262TemporalMerge",
   "ObjectTemporalCivilLimit", "ObjectTemporalCivilBound", "Test262TemporalDaySyntax",
   "Test262TemporalDayStep", "Test262TemporalDayScope", "Test262TemporalDayState",
-  "Test262TemporalDayRun", "Test262TemporalDay",
+  "Test262TemporalDayRun", "Test262TemporalDay", "Test262TemporalDayFragments",
   "Test262IteratorLocateSyntax", "Test262IteratorLocateScalars", "Test262IteratorLocateResolve",
   "Test262IteratorLocateProbe", "Test262IteratorLocateSearch", "Test262IteratorLocateJoin",
   "Test262IteratorLocate", "Test262IteratorLocateStage",
@@ -3970,8 +3970,11 @@ const modules = [
   "Test262TypedCtorObjectStorage", "Test262TypedCtorObject",
   "Test262HTMLDDAHeritageGate", "Test262HTMLDDAHeritageBuild", "Test262HTMLDDAHeritageRun",
   "Test262HTMLDDAHeritageRead", "Test262HTMLDDAHeritage",
+  "Test262TypedCtorPopRead", "Test262TypedCtorPopArray", "Test262TypedCtorPopRealm",
+  "Test262TypedCtorPopRun", "Test262TypedCtorPop",
 ];
 const checks = [
+  "Test262TypedCtorPopTests",
   "Test262HTMLDDAHeritageAudit", "Test262HTMLDDAHeritageOrdinary", "Test262HTMLDDAHeritageWrong",
   "Test262HTMLDDAHeritageBoundary",
   "Test262TypedCtorObjectTests",
@@ -7486,6 +7489,7 @@ const profiles = {
   asyncAtomicBoundary: { phase: "positive", template: "AsyncAtomicBoundary", includes: ["atomicsHelper.js","asyncHelpers.js"] },
   typedCtorObject: { phase: "positive", template: "TypedCtorObject", includes: ["testTypedArray.js"] },
   htmlDDAHeritage: { phase: "positive", template: "HTMLDDAHeritage" },
+  typedCtorPop: { phase: "positive", template: "TypedCtorPop", includes: ["testTypedArray.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -7902,7 +7906,7 @@ export function route(row, profile) {
     return forOfUsingDraftMetadata(row,profile);
   if (profile === "typedCtorBuffer" || profile === "typedCtorDetach") return typedCtorBufferMetadata(row,profile);
   if (profile === "typedCtorCopy") return typedCtorCopyMetadata(row,profile);
-  if (["typedCtorObject"].includes(profile)) return typedCtorObjectMetadata(row,profile);
+  if (["typedCtorObject","typedCtorPop"].includes(profile)) return typedCtorObjectMetadata(row,profile);
   if (["typedFromDetach","typedFromShrink","typedOfEdit","typedFromTruncate"].includes(profile)) return typedStaticEditMetadata(row,profile);
   if (profile === "typedCtorNew") return typedCtorNewMetadata(row,profile);
   if (profile === "typedSearch" || profile === "typedSearchNaN" || profile === "typedSearchDetach") return typedSearchMetadata(row,profile);
@@ -8691,7 +8695,7 @@ export function observe({ row, source, profile }, harness) {
     : profile === "typedCtorBuffer" || profile === "typedCtorDetach"
     ? typedCtorBufferPlan(row,source,harness,profile)
     : profile === "typedCtorCopy" ? typedCtorCopyPlan(row,source,harness,profile)
-    : ["typedCtorObject"].includes(profile) ? typedCtorObjectPlan(row,source,harness,profile)
+    : ["typedCtorObject","typedCtorPop"].includes(profile) ? typedCtorObjectPlan(row,source,harness,profile)
     : ["typedFromDetach","typedFromShrink","typedOfEdit","typedFromTruncate"].includes(profile) ? typedStaticEditPlan(row,source,harness,profile)
     : profile === "typedCtorNew" ? typedCtorNewPlan(row,source,harness,profile)
     : profile === "typedCtorProto" || profile === "typedCtorRealm"
@@ -9605,8 +9609,8 @@ export function selectorFor(kind) {
   if (["typedViewLength"].includes(kind)) return "test262/SuggestResizable.lean";
   if (["typedCtorProto","typedCtorRealm"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedCtorCopy"].includes(kind)) return "test262/SuggestConstruction.lean";
-  if (["typedCtorObject"].includes(kind)) return "test262/SuggestConstruction.lean";
-  if (["typedFromDetach","typedFromShrink","typedOfEdit","typedFromTruncate"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedCtorObject","typedCtorPop"].includes(kind)) return "test262/SuggestTypedStatic.lean";
+  if (["typedFromDetach","typedFromShrink","typedOfEdit","typedFromTruncate"].includes(kind)) return "test262/SuggestTypedStatic.lean";
   if (["typedCtorNew"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedCtorBuffer","typedCtorDetach"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedCtorIndex"].includes(kind)) return "test262/SuggestConstruction.lean";
@@ -9787,11 +9791,9 @@ export function selectorFor(kind) {
   if (["atomicCapturedDetach","atomicCaptured"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicImmediate"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicNotify","atomicNotifyNaN"].includes(kind)) return "test262/SuggestCall.lean";
-  if (kind === "asyncAtomicFast") return "test262/SuggestCall.lean";
-  if (kind === "asyncAtomicExpiry") return "test262/SuggestCall.lean";
-  if (kind === "asyncAtomicBoundary") return "test262/SuggestCall.lean";
   if (atomicAgentProfile(kind)) return "test262/SuggestCall.lean";
-  if (asyncAtomicAgentProfile(kind)) return "test262/SuggestCall.lean";
+  if (asyncAtomicAgentProfile(kind)) return "test262/SuggestAgentJobs.lean";
+  if (kind === "temporalDay" || kind === "temporalMerge") return "test262/SuggestCivil.lean";
   if (["atomicViews"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicStoreViews"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicLockFreeBig","atomicLockFree","atomicLockFreeStable"].includes(kind)) return "test262/SuggestCall.lean";
