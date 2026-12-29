@@ -48610,8 +48610,7 @@
     "test/built-ins/SharedArrayBuffer/prototype/slice/start-exceeds-length.js",
     "test/built-ins/SharedArrayBuffer/prototype/slice/this-is-arraybuffer.js",
     "test/built-ins/SharedArrayBuffer/prototype/slice/tointeger-conversion-end.js",
-    "test/built-ins/SharedArrayBuffer/prototype/slice/tointeger-conversion-start.js",
-    "test/built-ins/SharedArrayBuffer/prototype/slice/zero-length-buffer.js"
+    "test/built-ins/SharedArrayBuffer/prototype/slice/tointeger-conversion-start.js"
   ],
   "typedRABSetSource": [
     "test/built-ins/TypedArray/prototype/set/typedarray-arg-src-backed-by-resizable-buffer.js"
@@ -48652,5 +48651,22 @@
     "test/built-ins/JSON/stringify/value-primitive-top-level.js",
     "test/built-ins/JSON/stringify/value-string-escape-unicode.js",
     "test/built-ins/JSON/stringify/value-symbol.js"
+  ],
+  "typedRABSetTarget": [
+    "test/built-ins/TypedArray/prototype/set/this-backed-by-resizable-buffer.js"
+  ],
+  "jsonStringMethods": [
+    "test/built-ins/JSON/stringify/replacer-array-number-object.js",
+    "test/built-ins/JSON/stringify/replacer-array-string-object.js",
+    "test/built-ins/JSON/stringify/replacer-function-abrupt.js",
+    "test/built-ins/JSON/stringify/replacer-function-result-undefined.js",
+    "test/built-ins/JSON/stringify/space-number-object.js",
+    "test/built-ins/JSON/stringify/space-string-object.js",
+    "test/built-ins/JSON/stringify/value-bigint-replacer.js",
+    "test/built-ins/JSON/stringify/value-boolean-object.js",
+    "test/built-ins/JSON/stringify/value-number-object.js",
+    "test/built-ins/JSON/stringify/value-string-object.js",
+    "test/built-ins/JSON/stringify/value-tojson-abrupt.js",
+    "test/built-ins/JSON/stringify/value-tojson-result.js"
   ]
 }

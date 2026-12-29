@@ -96,6 +96,21 @@ example : pass (same "{}" "false") true = false := by kernel_rfl
 
 end JsProof.Test262.BufferView.Tests
 
+#print axioms JsProof.Objects.Buffers.Viewed.Slots
+#print axioms JsProof.Objects.Buffers.Viewed.isView
+#print axioms JsProof.Objects.Buffers.Viewed.HasView
+#print axioms JsProof.Objects.Buffers.Viewed.isView_iff
+#print axioms JsProof.Objects.Buffers.Viewed.ignored_this
+#print axioms JsProof.Objects.Buffers.Viewed.ignored_rest
+#print axioms JsProof.Objects.Buffers.Viewed.absent
+#print axioms JsProof.Objects.Buffers.Viewed.no_slots
+#print axioms JsProof.Objects.Buffers.Viewed.primitive
+#print axioms JsProof.Objects.Buffers.Viewed.symbol
+#print axioms JsProof.Objects.Buffers.Viewed.independent_of_get
+#print axioms JsProof.Objects.Buffers.Viewed.viewBuffer
+#print axioms JsProof.Objects.Buffers.Viewed.data_getter
+#print axioms JsProof.Objects.Buffers.Viewed.data_view
+#print axioms JsProof.Objects.Buffers.Viewed.typed_view
 #print axioms JsProof.Test262.BufferView.key
 #print axioms JsProof.Test262.BufferView.home
 #print axioms JsProof.Test262.BufferView.tag

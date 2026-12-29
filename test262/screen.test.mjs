@@ -26,7 +26,7 @@ test("focused calendar, agent and typed array selection uses the narrower driver
       "temporalDistance",
       "temporalWrap", "temporalMatrixDate", "temporalMatrixTime", "temporalMatrixZoned", "temporalMatrixMonth"],
     Standard: ["mathExact", "intrinsicPresence", "jsonDirect", "jsonControlLoop", "jsonMember", "jsonCoercion", "jsonReviver", "jsonReviverOrder",
-      "jsonGetter", "jsonTrap", "jsonVisibility", "jsonWrapper", "jsonSourceScalar", "jsonSourceContainer", "jsonForwardAppend", "jsonForwardReplace", "jsonStringify", "jsonLocked", "jsonInherited"],
+      "jsonGetter", "jsonTrap", "jsonVisibility", "jsonWrapper", "jsonSourceScalar", "jsonSourceContainer", "jsonForwardAppend", "jsonForwardReplace", "jsonStringify", "jsonStringMethods", "jsonLocked", "jsonInherited"],
     AgentJobs: ["asyncAtomicAgent", "asyncAtomicFast", "asyncAtomicExpiry", "asyncAtomicBoundary"],
     TypedStatic: ["typedFromDetach", "typedFromShrink", "typedOfEdit", "typedFromTruncate",
       "typedCtorObject", "typedCtorPop"],

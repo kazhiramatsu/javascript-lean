@@ -1084,6 +1084,16 @@
       "files": [
         "test/built-ins/Atomics/isLockFree/corner-cases.js"
       ]
+    },
+    {
+      "profile": "bufferSlice",
+      "phase": "positive",
+      "expected": null,
+      "observed": "TypeError",
+      "message": "SharedArrayBuffer subclass returned this from species constructor",
+      "files": [
+        "test/built-ins/SharedArrayBuffer/prototype/slice/zero-length-buffer.js"
+      ]
     }
   ],
   "noDiagnostic": [
