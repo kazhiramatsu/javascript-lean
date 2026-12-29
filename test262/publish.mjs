@@ -27,7 +27,7 @@ import { regExpSetFoldPath, regExpSetFoldMessage } from "./regexp-set-fold.mjs";
 import { unicodeGap } from "./identifiers.mjs";
 import { proxyWithDiagnostics } from "./proxy-with.mjs";
 import { throwTypeDiagnostics } from "./throw-type.mjs";
-import { deferredDifference, deferredProfile } from "./deferred-native.mjs";
+import { deferredDifference } from "./deferred-native.mjs";
 import { exportConflict, exportMessage } from "./source-native.mjs";
 import { linkDiagnostics, superPath, superMessage } from "./modules.mjs";
 import { format, percent } from "./coverage.mjs";
@@ -206,23 +206,21 @@ export function differences(summary, rows) {
       "reads the receiver's own descriptor. Lean derives the expected ReferenceError because the export is still uninitialized. " +
       "The pinned Node.js runtime links successfully and fails the assertion with `" + superMessage + "`.");
   }
-  const deferred = normal.filter(r => deferredProfile(r.path));
+  const deferred = normal.filter(r => deferredDifference(r.path));
   if (deferred.length) {
     lines.push("", "## Deferred module evaluation", "",
       "A [super assignment](../../lean/Test262ModuleDeferredRun.lean) reads the namespace receiver's own descriptor. " +
-      "That query evaluates the dependency before a failed write. The private-field test also assumes the " +
-      "[nonextensible private field proposal](https://tc39.es/proposal-nonextensible-applies-to-private/). " +
+      "That query evaluates the dependency before a failed write. " +
       "Node.js 26.15.1 runs these static imports with `--js-defer-import-eval`.", "",
       "| Upstream source | Expected and proved | Node.js assertion failure |", "| --- | --- | --- |");
     for (const r of deferred) {
       const message = deferredDifference(r.path);
       assert.ok(message);
-      const expected = deferredProfile(r.path) === "moduleDeferred" ? "One evaluation" : "TypeError, no private field installed";
       lines.push("| [`" + r.path.split("/").at(-1) + "`](" + link + r.path +
-        ") | " + expected + " | `" + message + "` |");
+        ") | One evaluation | `" + message + "` |");
     }
   }
-  const modules = normal.filter(r => r.modes.includes("module") && r.path !== superPath && !deferredProfile(r.path));
+  const modules = normal.filter(r => r.modes.includes("module") && r.path !== superPath && !deferredDifference(r.path));
   if (modules.length) {
     lines.push("", "## Re-exported bindings", "",
       "Lean resolves these imports to a single binding. Node.js throws a SyntaxError while linking. " +

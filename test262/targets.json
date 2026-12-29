@@ -45177,5 +45177,64 @@
     "test/language/import/import-defer/evaluation-triggers/trigger-ownPropertyKeys-symbols.js",
     "test/language/import/import-defer/evaluation-triggers/trigger-ownPropertyKeys.js"
   ],
-  "moduleDeferredPrivate": []
+  "moduleDeferredPrivate": [
+    "test/language/import/import-defer/evaluation-triggers/ignore-private-name-access.js"
+  ],
+  "typedOwnKeys": [
+    "test/built-ins/TypedArrayConstructors/internals/OwnPropertyKeys/BigInt/integer-indexes-and-string-and-symbol-keys-.js",
+    "test/built-ins/TypedArrayConstructors/internals/OwnPropertyKeys/BigInt/integer-indexes-and-string-keys.js",
+    "test/built-ins/TypedArrayConstructors/internals/OwnPropertyKeys/BigInt/integer-indexes.js",
+    "test/built-ins/TypedArrayConstructors/internals/OwnPropertyKeys/BigInt/not-enumerable-keys.js",
+    "test/built-ins/TypedArrayConstructors/internals/OwnPropertyKeys/integer-indexes-and-string-and-symbol-keys-.js",
+    "test/built-ins/TypedArrayConstructors/internals/OwnPropertyKeys/integer-indexes-and-string-keys.js",
+    "test/built-ins/TypedArrayConstructors/internals/OwnPropertyKeys/integer-indexes.js",
+    "test/built-ins/TypedArrayConstructors/internals/OwnPropertyKeys/not-enumerable-keys.js"
+  ],
+  "typedOwnResize": [
+    "test/built-ins/TypedArrayConstructors/internals/HasProperty/resizable-array-buffer-auto.js",
+    "test/built-ins/TypedArrayConstructors/internals/HasProperty/resizable-array-buffer-fixed.js",
+    "test/built-ins/TypedArrayConstructors/internals/OwnPropertyKeys/integer-indexes-resizable-array-buffer-auto.js",
+    "test/built-ins/TypedArrayConstructors/internals/OwnPropertyKeys/integer-indexes-resizable-array-buffer-fixed.js"
+  ],
+  "wrapperBindings": [
+    "test/built-ins/Boolean/S15.6.2.1_A2.js",
+    "test/built-ins/Boolean/S15.6.2.1_A3.js",
+    "test/built-ins/Number/S15.7.2.1_A2.js",
+    "test/built-ins/Number/S15.7.2.1_A3.js"
+  ],
+  "wrapperTag": [
+    "test/built-ins/Boolean/S15.6.2.1_A4.js",
+    "test/built-ins/Boolean/prototype/S15.6.3.1_A1.js",
+    "test/built-ins/Number/15.7.4-1.js",
+    "test/built-ins/Number/S15.7.2.1_A4.js",
+    "test/built-ins/Number/prototype/S15.7.3.1_A2_T1.js",
+    "test/built-ins/Number/prototype/S15.7.3.1_A2_T2.js",
+    "test/built-ins/Number/prototype/S15.7.3.1_A3.js",
+    "test/built-ins/Number/prototype/S15.7.4_A1.js"
+  ],
+  "equalityThrow": [
+    "test/language/expressions/strict-does-not-equals/S11.9.5_A2.4_T2.js",
+    "test/language/expressions/strict-does-not-equals/S11.9.5_A8_T5.js",
+    "test/language/expressions/strict-equals/S11.9.4_A2.4_T2.js",
+    "test/language/expressions/strict-equals/S11.9.4_A8_T5.js"
+  ],
+  "equalityEval": [
+    "test/language/expressions/does-not-equals/S11.9.2_A6.1.js",
+    "test/language/expressions/equals/S11.9.1_A6.1.js",
+    "test/language/expressions/strict-does-not-equals/S11.9.5_A6.1.js",
+    "test/language/expressions/strict-equals/S11.9.4_A6.1.js"
+  ],
+  "listActuals": [
+    "test/language/types/list/S8.8_A2_T1.js",
+    "test/language/types/list/S8.8_A2_T2.js",
+    "test/language/types/list/S8.8_A2_T3.js"
+  ],
+  "preventAbrupt": [
+    "test/built-ins/Object/freeze/abrupt-completion.js",
+    "test/built-ins/Object/freeze/throws-when-false.js",
+    "test/built-ins/Object/preventExtensions/abrupt-completion.js",
+    "test/built-ins/Object/preventExtensions/throws-when-false.js",
+    "test/built-ins/Object/seal/abrupt-completion.js",
+    "test/built-ins/Object/seal/throws-when-false.js"
+  ]
 }

@@ -16,6 +16,7 @@ const entry = fileURLToPath(import.meta.url);
 const setup = "./setup_FIXTURE.js";
 const base = "js-lean://deferred/";
 const flag = "--js-defer-import-eval";
+const privateFlag = "--js-nonextensible-applies-to-private";
 const runtime = "v26.15.1";
 
 export const deferredProfile = path => Object.hasOwn(manifest.roots,path) ?
@@ -58,7 +59,8 @@ export function measureDeferred(test,harness) {
   validate(input);
   const exe = process.env.TEST262_TEMPORAL_NODE;
   assert.ok(exe && isAbsolute(exe),"expected pinned Node "+runtime);
-  return JSON.parse(execFileSync(exe,[flag,"--unhandled-rejections=strict",entry],{
+  const flags = input.profile === "moduleDeferredPrivate" ? [flag,privateFlag] : [flag];
+  return JSON.parse(execFileSync(exe,[...flags,"--unhandled-rejections=strict",entry],{
     input:JSON.stringify(input),stdio:"pipe",encoding:"utf8",timeout:10000,
     env:{...process.env,NODE_OPTIONS:""},
   }));
@@ -69,10 +71,6 @@ export const deferredConflicts = Object.freeze({
     message:"It triggers evaluation",
     names:["trigger-exported-string-super-property-set-exported.js",
       "trigger-not-exported-string-super-property-set-exported.js"],
-  },
-  moduleDeferredPrivate: {
-    message:"Expected a TypeError to be thrown but no exception was thrown at all",
-    names:["ignore-private-name-access.js"],
   },
 });
 
@@ -126,6 +124,7 @@ async function check(test) {
   const {row,helpers} = test;
   assert.equal(process.version,runtime);
   assert.ok(process.execArgv.includes(flag));
+  assert.equal(process.execArgv.includes(privateFlag),test.profile === "moduleDeferredPrivate");
   for (const name of row.harness) {
     new Script(helpers[name],{filename:"harness/"+name}).runInThisContext({timeout:1000});
   }

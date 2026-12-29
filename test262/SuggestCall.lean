@@ -28,6 +28,9 @@ import Test262StringLineEval
 import Test262StringPair
 import Test262EqualityHook
 import Test262EqualityIdentity
+import Test262EqualityThrow
+import Test262EqualityEval
+import Test262ListActuals
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -350,6 +353,30 @@ private def equalityIdentityCandidate (body : String) : Bool :=
     | some p => EqualityIdentity.check p
     | none => false
 
+private def equalityThrowCandidate (body : String) : Bool :=
+  match EqualityThrow.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match EqualityThrow.parse ts with
+    | some p => EqualityThrow.check p
+    | none => false
+
+private def equalityEvalCandidate (body : String) : Bool :=
+  match EqualityEval.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match EqualityEval.parse ts with
+    | some p => EqualityEval.check p
+    | none => false
+
+private def listActualsCandidate (body : String) : Bool :=
+  match ListActuals.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ListActuals.parse ts with
+    | some p => ListActuals.check p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["callMember"] => do
@@ -511,6 +538,18 @@ private def choose (kind header body : String) : Option String :=
   | ["equalityIdentity"] => do
     guard (headerOK header)
     guard (equalityIdentityCandidate body)
+    return kind
+  | ["equalityThrow"] => do
+    guard (headerOK header)
+    guard (equalityThrowCandidate body)
+    return kind
+  | ["equalityEval"] => do
+    guard (headerOK header)
+    guard (equalityEvalCandidate body)
+    return kind
+  | ["listActuals"] => do
+    guard (headerOK header)
+    guard (listActualsCandidate body)
     return kind
   | _ => none
 
