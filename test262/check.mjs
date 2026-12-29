@@ -98,6 +98,7 @@ import { typedCtorProfile, typedCtorMetadata, typedCtorPlan } from "./typed-ctor
 import { typedAttemptMethod, attemptMethod, attemptMetadata, attemptPlan } from "./resize-attempt.mjs";
 import { applyProfile, applyMetadata, applyPlan } from "./apply-effects.mjs";
 import { typedRABLengthMetadata, typedRABLengthPlan, typedRABLengthProfile } from "./typed-rab-length.mjs";
+import { typedRABProbeMetadata, typedRABProbePlan, typedRABProbeProfile } from "./typed-rab-probe.mjs";
 import { typedRABStableMetadata, typedRABStablePlan, typedRABStableProfile } from "./typed-rab-stable.mjs";
 import { rabProfile, rabMetadata, typedRABPlan } from "./typed-rab.mjs";
 import { speciesMetadata, speciesProfile, typedSpeciesPlan, typedSpeciesRegionPlan } from "./typed-species.mjs";
@@ -3890,8 +3891,13 @@ const modules = [
   "Test262TypedRABLengthSchedule", "Test262TypedRABLength",
   "Test262IteratorMethodPairUpdate", "Test262IteratorMethodPairSource",
   "Test262IteratorMethodPairRun", "Test262IteratorMethodPairRead", "Test262IteratorMethodPair",
+  "Test262TypedRABProbeRead", "Test262TypedRABProbeBranch", "Test262TypedRABProbe",
+  "Test262TypedRABProbeSingleRead", "Test262TypedRABProbeSingleRun", "Test262TypedRABProbeSingle",
+  "Test262TypedRABFloatBranch", "Test262TypedRABFloat",
 ];
 const checks = [
+  "Test262TypedRABFloatTests",
+  "Test262TypedRABProbeTests",
   "Test262IteratorMethodPairAudit", "Test262IteratorMethodPairOrdinary",
   "Test262IteratorMethodPairWrong", "Test262IteratorMethodPairBoundary",
   "Test262TypedRABLengthTests",
@@ -7343,6 +7349,10 @@ const profiles = {
   typedRABLength: { phase: "positive", template: "TypedRABLength", includes: ["compareArray.js","resizableArrayBufferUtils.js"] },
   typedRABTracking: { phase: "positive", template: "TypedRABLength", includes: ["resizableArrayBufferUtils.js"] },
   iteratorMethodPair: { phase: "positive", template: "IteratorMethodPair" },
+  typedRABProbe: { phase: "positive", template: "TypedRABProbe", includes: ["resizableArrayBufferUtils.js"] },
+  typedRABProbeDirect: { phase: "positive", template: "TypedRABProbeSingle", includes: [] },
+  typedRABProbeHelpers: { phase: "positive", template: "TypedRABProbeSingle", includes: ["testTypedArray.js"] },
+  typedRABFloat: { phase: "positive", template: "TypedRABFloat", includes: ["resizableArrayBufferUtils.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -7987,6 +7997,7 @@ export function route(row, profile) {
   }
   if (profile === "applyEffects" || profile === "applyEffectsRest") applyMetadata(row,profile);
   if (["typedRABLength","typedRABTracking"].includes(profile)) return typedRABLengthMetadata(row,profile);
+  if (["typedRABFloat","typedRABProbe","typedRABProbeDirect","typedRABProbeHelpers"].includes(profile)) return typedRABProbeMetadata(row,profile);
   if (["typedRABStable","typedRABStableArray","typedRABLocate","typedRABViews","typedRABResult","typedRABAt","typedRABWindow"].includes(profile)) return typedRABStableMetadata(row,profile);
   if (profile.startsWith("typedRAB")) rabMetadata(row,profile);
   if (profile.startsWith("typedSpecies")) speciesMetadata(row,profile);
@@ -8490,7 +8501,8 @@ export function observe({ row, source, profile }, harness) {
     : profile === "iteratorAttempt" || profile === "typedAttempt" ? attemptPlan(row,source,harness,profile) : null;
   // The pinned resize helper creates three subclasses via new Function.
   // Verify its digest before enabling strings in either observation realm.
-  const rab = ["typedRABLength","typedRABTracking"].includes(profile) ? typedRABLengthPlan(row,source,harness,profile) :
+  const rab = ["typedRABFloat","typedRABProbe","typedRABProbeDirect","typedRABProbeHelpers"].includes(profile) ? typedRABProbePlan(row,source,harness,profile) :
+    ["typedRABLength","typedRABTracking"].includes(profile) ? typedRABLengthPlan(row,source,harness,profile) :
     ["typedRABStable","typedRABStableArray","typedRABLocate","typedRABViews","typedRABResult","typedRABAt","typedRABWindow"].includes(profile) ? typedRABStablePlan(row,source,harness,profile) :
     profile.startsWith("typedRAB") ? typedRABPlan(row,source,harness,profile) : null;
   const joinResize = profile === "typedJoinGrowth" || profile === "typedJoinOnce"
@@ -9492,6 +9504,7 @@ export function selectorFor(kind) {
   if (["typedSliceDetach"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedWindowAlias","typedWindowAliasValues"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedRABLength","typedRABTracking"].includes(kind)) return "test262/SuggestResizable.lean";
+  if (["typedRABFloat","typedRABProbe","typedRABProbeDirect","typedRABProbeHelpers"].includes(kind)) return "test262/SuggestResizable.lean";
   if (["typedRABStable","typedRABStableArray","typedRABLocate","typedRABViews","typedRABResult","typedRABAt","typedRABWindow"].includes(kind)) return "test262/SuggestResizable.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
@@ -10213,6 +10226,12 @@ export function suggestionInputs(inventory) {
     if (typedRABLength) {
       typedRABLengthMetadata(row,typedRABLength);
       candidates.push(JSON.stringify([row.path,typedRABLength,...split(inventory.read(row))]));
+      continue;
+    }
+    const typedRABProbe = typedRABProbeProfile(row.path);
+    if (typedRABProbe) {
+      typedRABProbeMetadata(row,typedRABProbe);
+      candidates.push(JSON.stringify([row.path,typedRABProbe,...split(inventory.read(row))]));
       continue;
     }
     const typedRABStable = typedRABStableProfile(row.path);
