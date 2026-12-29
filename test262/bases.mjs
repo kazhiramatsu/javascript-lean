@@ -196,6 +196,7 @@ const groups = {
   ReplayIteratorZipResult: ["IteratorZipResult"],
   ReplayIteratorZipProxy: ["IteratorZipProxy"],
   ReplayIteratorZipPadding: ["IteratorZipPadding"],
+  ReplayTemporalPrecision: ["TemporalPrecision","TemporalPrecisionHelper"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],
