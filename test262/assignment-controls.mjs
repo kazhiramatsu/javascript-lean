@@ -608,6 +608,22 @@ export function compareAssignments(harness) {
     ["ProxyLineage",3,2,"traps"],
     ["TypedFreeze",3,1,"view"],
     ["TypedDefineResize",2,2,"viewArray"],
+    ["TypedDefineSeries",2,2,"viewArray"],
+    ["PropertyNaN",2,2,"nans"],
+    ["ErrorIntegrity",2,2,"false"],
+    ["EnumerateOwnFlag",4,3,"false"],
+    ["PrototypeInstance",3,3,"false"],
+    ["DescriptorRepeat",3,3,"false"],
+    ["FunctionDescriptor",2,2,"false"],
+    ["EnumerateIntrinsicIndex",2,2,"false"],
+    ["EnumerateGlobalMap",2,2,"false"],
+    ["FunctionConsistency",3,2,"false"],
+    ["RegExpConsistency",3,2,"false"],
+    ["ObjectPrototypeCall",2,3,"false"],
+    ["ArrayLengthRestore",2,4,"false"],
+    ["ArrayConfigGuard",2,2,"false"],
+    ["ArrayHiddenIndex",2,1,"false"],
+    ["ArrayPrototypeIndex",1,2,"false"],
     ["DescriptorDiagnostic",2,2,"properties"],
   ]) {
     for (const [suffix, total, valid, include = helper] of [
@@ -649,6 +665,7 @@ export function compareAssignments(harness) {
       if (compare === "true" || compare === "emptyFunction") helpers.push("compareArray.js");
       if (compare === "iterator") helpers.push("compareArray.js", "compareIterator.js", "regExpUtils.js");
       if (compare === "properties" || compare === "evalProperties") helpers.push("propertyHelper.js");
+      if (compare === "nans") helpers.push("nans.js");
       if (compare === "traps") helpers.push("proxyTrapsHelper.js");
       if (compare === "constructor") helpers.push("isConstructor.js");
       for (const name of helpers) {

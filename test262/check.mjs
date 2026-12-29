@@ -37,6 +37,11 @@ import { isBoundary } from "./temporal-boundary.mjs";
 import { isChain } from "./temporal-chain.mjs";
 import { isMonthEnd } from "./temporal-end.mjs";
 import { isDay, isSeries } from "./temporal-day.mjs";
+import { futureSite } from "./temporal-future.mjs";
+import { annexMethod, validateAnnexMethod } from "./annex-methods.mjs";
+import { durationRejectionSite } from "./temporal-duration-reject.mjs";
+import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
+import { fractionSite } from "./temporal-fractions.mjs";
 import { aliasSite } from "./temporal-alias.mjs";
 import { isFault } from "./temporal-fault.mjs";
 import { isMerge } from "./temporal-merge.mjs";
@@ -4653,8 +4658,164 @@ const modules = [
   "Test262TypedViewWrite", "Test262TypedViewDefine", "Test262TypedViewObserve",
   "Test262TypedDefineResizeKey", "Test262TypedDefineResizeRun", "Test262TypedDefineResizeRead",
   "Test262TypedDefineResize",
+  "Test262TypedViewEntries", "Test262TypedDefineSeriesSyntax", "Test262TypedDefineSeriesRun", "Test262TypedDefineSeriesRules",
+  "Test262TypedDefineSeriesPiece", "Test262TypedDefineSeriesRead", "Test262TypedDefineSeries",
+  "Test262NumericHooksOrder", "Test262NumericHooksRun", "Test262NumericHooksRead",
+  "Test262NumericHooks",
+  "ObjectArrayBare", "ObjectArrayBareBindings", "ObjectArrayBareGuards", "ObjectArrayBareCalls",
+  "Test262ArrayBareSyntax", "Test262ArrayBareRead", "Test262ArrayBare", "Test262ArrayBareStage",
+  "Test262TemporalFutureCalendars", "Test262TemporalFutureSyntax", "Test262TemporalFutureRead",
+  "Test262TemporalFutureRealm", "Test262TemporalFutureArgument", "Test262TemporalFutureCall",
+  "Test262TemporalFutureLoop", "Test262TemporalFuture",
+  "Test262PropertyNaNStore", "Test262PropertyNaNRun", "Test262PropertyNaNScan",
+  "Test262PropertyNaNRead", "Test262PropertyNaN",
+  "Test262TemporalRejectLoopRead", "Test262TemporalRejectLoopRun", "Test262TemporalRejectLoop",
+  "Test262NumericSpacesLoop", "Test262NumericSpacesRow", "Test262NumericSpacesRun",
+  "Test262NumericSpacesLex", "Test262NumericSpacesRead", "Test262NumericSpaces",
+  "Test262ErrorIntegrityRun", "Test262ErrorIntegrityRead", "Test262ErrorIntegrity",
+  "ObjectArrayForward", "Test262ArraySpliceWritesSyntax", "Test262ArraySpliceWritesRead",
+  "Test262ArraySpliceWritesRealm", "Test262ArraySpliceWritesProxy", "Test262ArraySpliceWritesCut",
+  "Test262ArraySpliceWritesObserve", "Test262ArraySpliceWrites",
+  "Test262EnumerateOwnFlagSetup", "Test262EnumerateOwnFlagRun", "Test262EnumerateOwnFlagRead",
+  "Test262EnumerateOwnFlag",
+  "Test262NumericRadixExact", "Test262NumericRadixCheck", "Test262NumericRadixPlan",
+  "Test262NumericRadixRun", "Test262NumericRadixRead", "Test262NumericRadix",
+  "ObjectPlainReceiver", "Test262PrototypeInstanceBuild", "Test262PrototypeInstanceRun",
+  "Test262PrototypeInstanceRead", "Test262PrototypeInstance",
+  "Test262NumericMixedArithmetic", "Test262NumericMixedBuild", "Test262NumericMixedRun",
+  "Test262NumericMixedResult", "Test262NumericMixedRead", "Test262NumericMixed",
+  "Test262DescriptorCopies", "Test262DescriptorRepeatWrite", "Test262DescriptorRepeatRun",
+  "Test262DescriptorRepeatRead", "Test262DescriptorRepeat",
+  "ObjectArraySortAbort", "Test262ArraySortAbortSyntax", "Test262ArraySortAbortRead",
+  "Test262ArraySortAbortCalls", "Test262ArraySortAbortHistory", "Test262ArraySortAbortCapture",
+  "Test262ArraySortAbortThrow", "Test262ArraySortAbortGetter", "Test262ArraySortAbortCatch",
+  "Test262ArraySortAbort",
+  "Test262NumericUnitsDigit", "Test262NumericUnitsFloat", "Test262NumericUnitsInteger",
+  "Test262NumericUnitsCount", "Test262NumericUnitsRun", "Test262NumericUnitsLex",
+  "Test262NumericUnitsRead", "Test262NumericUnits",
+  "Test262FunctionDescriptorBuild", "Test262FunctionDescriptorRun", "Test262FunctionDescriptorRead",
+  "Test262FunctionDescriptor",
+  "ObjectEnumerateFirst", "Test262EnumerateIntrinsicIndexRun", "Test262EnumerateIntrinsicIndexRead",
+  "Test262EnumerateIntrinsicIndex",
+  "Test262ArraySortPairSyntax", "Test262ArraySortPairRealm", "Test262ArraySortPairCompare",
+  "Test262ArraySortPairCounter", "Test262ArraySortPairDefault", "Test262ArraySortPair",
+  "Test262UriCodecOctet", "Test262UriCodecTail", "Test262UriCodecEscape", "Test262UriCodecCases",
+  "Test262UriCodecDecode", "Test262UriCodec",
+  "Test262TemporalDurationRejectData", "Test262TemporalDurationRejectObject",
+  "Test262TemporalDurationRejectRealm", "Test262TemporalDurationRejectAccess",
+  "Test262TemporalDurationRejectMerge", "Test262TemporalDurationRejectCall",
+  "Test262TemporalDurationRejectConvert", "Test262TemporalDurationRejectArgument",
+  "Test262TemporalDurationRejectInvoke", "Test262TemporalDurationRejectItems",
+  "Test262TemporalDurationRejectProgram", "Test262TemporalDurationRejectLiteral",
+  "Test262TemporalDurationRejectRead", "Test262TemporalDurationReject",
+  "ObjectEnumerateDenseVisits", "ObjectEnumerateMarkers", "Test262EnumerateGlobalKeys",
+  "Test262EnumerateGlobalMapRun", "Test262EnumerateGlobalMapRead", "Test262EnumerateGlobalMap",
+  "Test262UriRejectBrand", "Test262UriRejectCatch", "Test262UriRejectHelper", "Test262UriRejectPair",
+  "Test262UriRejectPlan", "Test262UriRejectRun", "Test262UriRejectLex", "Test262UriRejectRead",
+  "Test262UriReject",
+  "Test262UriHexRange", "Test262UriHexEscape", "Test262UriHexRun", "Test262UriHexRead",
+  "Test262UriHex",
+  "ObjectLockedValue", "Test262LockedDescriptor", "Test262FunctionConsistencyRun",
+  "Test262FunctionConsistencyRead", "Test262FunctionConsistency",
+  "Test262TemporalFractionValue", "Test262TemporalFractionSite", "Test262TemporalFractionInvoke",
+  "Test262TemporalFractionRun", "Test262TemporalFractionRead", "Test262TemporalFraction",
+  "Test262ArraySortDeleteSyntax", "Test262ArraySortDeleteProxyRead", "Test262ArraySortDeleteRead",
+  "Test262ArraySortDeletePlan", "Test262ArraySortDeleteOrdinary", "Test262ArraySortDeleteLocked",
+  "Test262ArraySortDeleteProxy", "Test262ArraySortDeleteTrap", "Test262ArraySortDeleteImage",
+  "Test262ArraySortDeleteAccess", "Test262ArraySortDeleteResize", "Test262ArraySortDeleteView",
+  "Test262ArraySortDeleteLoop", "Test262ArraySortDeleteObserve", "Test262ArraySortDelete",
+  "Test262ArraySortDeleteStage",
+  "Test262RegExpConsistencyExec", "Test262RegExpConsistencyRun", "Test262RegExpConsistencyRead",
+  "Test262RegExpConsistency",
+  "Test262UriBindingHeap", "Test262UriBindingProgram", "Test262UriBindingRead", "Test262UriBinding",
+  "Test262ObjectPrototypeCallRealm", "Test262ObjectPrototypeCallRun",
+  "Test262ObjectPrototypeCallRead", "Test262ObjectPrototypeCall",
+  "Test262ArrayWithLimitsRead", "Test262ArrayWithLimitsPrepare", "Test262ArrayWithLimitsCheck",
+  "Test262ArrayWithLimits",
+  "Test262AnnexMethods",
+  "Test262UriEncodeOctets", "Test262UriEncodeInverse", "Test262UriEncodeRun", "Test262UriEncode",
+  "ObjectArraySparseExit", "Test262ArraySparseExitSyntax", "Test262ArraySparseExitRead",
+  "Test262ArraySparseExitRealm", "Test262ArraySparseExitMachine", "Test262ArraySparseExitObserve",
+  "Test262ArraySparseExit",
+  "Test262UriLiteralCall", "Test262UriLiteralRun", "Test262UriLiteralRead", "Test262UriLiteral",
+  "Test262ArrayLengthRestoreBuild", "Test262ArrayLengthRestoreRun", "Test262ArrayLengthRestoreRead",
+  "Test262ArrayLengthRestore",
+  "Test262ArrayConfigGuardRun", "Test262ArrayConfigGuardRead", "Test262ArrayConfigGuard",
+  "Test262UriSurrogatesInput", "Test262UriSurrogatesPlan", "Test262UriSurrogatesRun",
+  "Test262UriSurrogatesRead", "Test262UriSurrogates",
+  "Test262UriUnitsSequence", "Test262UriUnitsProgram", "Test262UriUnitsRead", "Test262UriUnits",
+  "ObjectProxyReflectWrite", "Test262ArraySparseProxyLex", "Test262ArraySparseProxyRead",
+  "Test262ArraySparseProxyLog", "Test262ArraySparseProxyDispatch", "Test262ArraySparseProxy",
+  "Test262ArraySparseProxyStage",
+  "ObjectArrayIndexEntry", "Test262ArrayHiddenIndexRun", "Test262ArrayHiddenIndexRead",
+  "Test262ArrayHiddenIndex",
+  "Test262UriHooksConversion", "Test262UriHooksRun", "Test262UriHooksRead", "Test262UriHooks",
+  "Test262ArrayPrototypePair", "Test262ArrayPrototypeIndexRun", "Test262ArrayPrototypeIndexRead",
+  "Test262ArrayPrototypeIndex",
+  "Test262ArraySparseSpliceRead", "Test262ArraySparseSpliceRealm", "Test262ArraySparseSpliceTraps",
+  "Test262ArraySparseSpliceCut", "Test262ArraySparseSplice", "Test262ArraySparseSpliceStage",
 ];
 const checks = [
+  "Test262ArraySparseSpliceTests",
+  "Test262ArrayPrototypeIndexAudit", "Test262ArrayPrototypeIndexBoundary",
+  "Test262ArrayPrototypeIndexOrdinary", "Test262ArrayPrototypeIndexWrong",
+  "Test262UriHooksTests",
+  "Test262ArrayHiddenIndexAudit", "Test262ArrayHiddenIndexBoundary",
+  "Test262ArrayHiddenIndexOrdinary", "Test262ArrayHiddenIndexWrong",
+  "Test262ArraySparseProxyTests",
+  "Test262UriUnitsTests",
+  "Test262UriSurrogatesTests",
+  "Test262ArrayConfigGuardAudit", "Test262ArrayConfigGuardBoundary",
+  "Test262ArrayConfigGuardOrdinary", "Test262ArrayConfigGuardWrong",
+  "Test262ArrayLengthRestoreAudit", "Test262ArrayLengthRestoreBoundary",
+  "Test262ArrayLengthRestoreOrdinary", "Test262ArrayLengthRestoreWrong",
+  "Test262UriLiteralTests",
+  "Test262ArraySparseExitTests",
+  "Test262UriEncodeTests",
+  "Test262AnnexMethodsTests",
+  "Test262ArrayWithLimitsTests",
+  "Test262ObjectPrototypeCallAudit", "Test262ObjectPrototypeCallBoundary",
+  "Test262ObjectPrototypeCallOrdinary", "Test262ObjectPrototypeCallWrong",
+  "Test262UriBindingTests",
+  "Test262RegExpConsistencyAudit", "Test262RegExpConsistencyBoundary",
+  "Test262RegExpConsistencyOrdinary", "Test262RegExpConsistencyWrong",
+  "Test262ArraySortDeleteTests",
+  "Test262TemporalFractionTests",
+  "Test262FunctionConsistencyAudit", "Test262FunctionConsistencyBoundary",
+  "Test262FunctionConsistencyOrdinary", "Test262FunctionConsistencyWrong",
+  "Test262UriHexTests",
+  "Test262UriRejectTests",
+  "Test262EnumerateGlobalMapAudit", "Test262EnumerateGlobalMapBoundary",
+  "Test262EnumerateGlobalMapOrdinary", "Test262EnumerateGlobalMapWrong",
+  "Test262TemporalDurationRejectTests",
+  "Test262UriCodecTests",
+  "Test262ArraySortPairTests",
+  "Test262EnumerateIntrinsicIndexAudit", "Test262EnumerateIntrinsicIndexBoundary",
+  "Test262EnumerateIntrinsicIndexOrdinary", "Test262EnumerateIntrinsicIndexWrong",
+  "Test262FunctionDescriptorAudit", "Test262FunctionDescriptorBoundary",
+  "Test262FunctionDescriptorOrdinary", "Test262FunctionDescriptorWrong",
+  "Test262NumericUnitsTests",
+  "Test262ArraySortAbortTests",
+  "Test262DescriptorRepeatAudit", "Test262DescriptorRepeatBoundary",
+  "Test262DescriptorRepeatOrdinary", "Test262DescriptorRepeatWrong",
+  "Test262NumericMixedTests",
+  "Test262PrototypeInstanceAudit", "Test262PrototypeInstanceBoundary",
+  "Test262PrototypeInstanceOrdinary", "Test262PrototypeInstanceWrong",
+  "Test262NumericRadixTests",
+  "Test262EnumerateOwnFlagAudit", "Test262EnumerateOwnFlagBoundary",
+  "Test262EnumerateOwnFlagOrdinary", "Test262EnumerateOwnFlagWrong",
+  "Test262ArraySpliceWritesTests",
+  "Test262ErrorIntegrityAudit", "Test262ErrorIntegrityBoundary", "Test262ErrorIntegrityOrdinary",
+  "Test262ErrorIntegrityWrong",
+  "Test262NumericSpacesTests",
+  "Test262TemporalRejectLoopTests",
+  "Test262PropertyNaNAudit", "Test262PropertyNaNBoundary", "Test262PropertyNaNOrdinary",
+  "Test262PropertyNaNWrong",
+  "Test262TemporalFutureTests",
+  "Test262ArrayBareTests",
+  "Test262NumericHooksTests",
+  "Test262TypedDefineSeriesAudit", "Test262TypedDefineSeriesBoundary",
+  "Test262TypedDefineSeriesOrdinary", "Test262TypedDefineSeriesWrong",
   "Test262TypedDefineResizeAudit", "Test262TypedDefineResizeBoundary",
   "Test262TypedDefineResizeOrdinary", "Test262TypedDefineResizeWrong",
   "Test262NumericWrappersTests",
@@ -6850,6 +7011,8 @@ const moduleGraphs = new Set([
 const profiles = {
   positive: { phase: "positive", template: "Positive" },
   classes: { phase: "positive", template: "Class" },
+  annexMethods: { phase: "positive", template: "AnnexMethods", includes: ["propertyHelper.js"] },
+  annexConstructors: { phase: "positive", template: "AnnexConstructors", includes: ["isConstructor.js"] },
   properties: { phase: "positive", template: "Properties", includes: ["propertyHelper.js"] },
   classProperties: { phase: "positive", template: "ClassProperty", includes: ["propertyHelper.js"] },
   constants: { phase: "positive", template: "Constants", includes: ["propertyHelper.js"] },
@@ -7423,6 +7586,10 @@ const profiles = {
   temporalMoveMonth: { phase: "positive", template: "TemporalMove", includes: ["temporalHelpers.js"] },
   temporalBoundary: { phase: "positive", template: "TemporalBoundary", includes: ["temporalHelpers.js"] },
   temporalChain: { phase: "positive", template: "TemporalChain", includes: ["temporalHelpers.js"] },
+  temporalFuture: { phase: "positive", template: "TemporalFuture", includes: ["temporalHelpers.js"] },
+  temporalDurationReject: { phase: "positive", template: "TemporalDurationReject" },
+  temporalFraction: { phase: "positive", template: "TemporalFraction" },
+  temporalRejectLoop: { phase: "positive", template: "TemporalRejectLoop" },
   temporalAlias: { phase: "positive", template: "TemporalAlias" },
   temporalFault: { phase: "positive", template: "TemporalFault" },
   temporalMerge: { phase: "positive", template: "TemporalMerge", includes: ["temporalHelpers.js"] },
@@ -8112,6 +8279,23 @@ const profiles = {
   proxyLineage: { phase: "positive", template: "ProxyLineage", includes: ["proxyTrapsHelper.js"] },
   typedFreeze: { phase: "positive", template: "TypedFreeze", includes: ["resizableArrayBufferUtils.js"] },
   typedDefineResize: { phase: "positive", template: "TypedDefineResize", includes: ["compareArray.js","resizableArrayBufferUtils.js"] },
+  typedDefineSeries: { phase: "positive", template: "TypedDefineSeries", includes: ["compareArray.js","resizableArrayBufferUtils.js"] },
+  propertyNaN: { phase: "positive", template: "PropertyNaN", includes: ["nans.js"] },
+  errorIntegrity: { phase: "positive", template: "ErrorIntegrity" },
+  enumerateOwnFlag: { phase: "positive", template: "EnumerateOwnFlag" },
+  prototypeInstance: { phase: "positive", template: "PrototypeInstance" },
+  descriptorRepeat: { phase: "positive", template: "DescriptorRepeat" },
+  functionDescriptorDynamic: { phase: "positive", template: "FunctionDescriptor" },
+  functionDescriptor: { phase: "positive", template: "FunctionDescriptor" },
+  enumerateIntrinsicIndex: { phase: "positive", template: "EnumerateIntrinsicIndex" },
+  enumerateGlobalMap: { phase: "positive", template: "EnumerateGlobalMap" },
+  functionConsistency: { phase: "positive", template: "FunctionConsistency" },
+  regExpConsistency: { phase: "positive", template: "RegExpConsistency" },
+  objectPrototypeCall: { phase: "positive", template: "ObjectPrototypeCall" },
+  arrayLengthRestore: { phase: "positive", template: "ArrayLengthRestore" },
+  arrayConfigGuard: { phase: "positive", template: "ArrayConfigGuard" },
+  arrayHiddenIndex: { phase: "positive", template: "ArrayHiddenIndex" },
+  arrayPrototypeIndex: { phase: "positive", template: "ArrayPrototypeIndex" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -8310,6 +8494,18 @@ const profiles = {
   numericPrefix: { phase: "positive", template: "NumericPrefix" },
   numericGuards: { phase: "positive", template: "NumericGuards" },
   numericWrappers: { phase: "positive", template: "NumericWrappers" },
+  numericHooks: { phase: "positive", template: "NumericHooks" },
+  numericSpaces: { phase: "positive", template: "NumericSpaces" },
+  numericUnits: { phase: "positive", template: "NumericUnits", includes: ["decimalToHexString.js"] },
+  uriReject: { phase: "positive", template: "UriReject", includes: ["decimalToHexString.js"] },
+  uriHex: { phase: "positive", template: "UriHex" },
+  uriBindingProperty: { phase: "positive", template: "UriBindingProperty", includes: ["propertyHelper.js"] },
+  uriBinding: { phase: "positive", template: "UriBinding" },
+  uriLiteral: { phase: "positive", template: "UriLiteral" },
+  uriSurrogates: { phase: "positive", template: "UriSurrogates", includes: ["decimalToHexString.js"] },
+  uriUnitsRaw: { phase: "positive", template: "UriUnitsRaw", includes: ["decimalToHexString.js"] },
+  uriUnits: { phase: "positive", template: "UriUnits" },
+  uriHooks: { phase: "positive", template: "UriHooks" },
   accessorCatalogue: { phase: "positive", template: "AccessorCatalogue" },
   typedJoinGrowth: { phase: "positive", template: "TypedJoinGrowth", includes: ["resizableArrayBufferUtils.js"] },
   typedJoinOnce: { phase: "positive", template: "TypedJoinOnce", includes: [] },
@@ -8680,6 +8876,10 @@ const profiles = {
   arrayBoundary: { phase: "positive", template: "ArrayBoundary" },
   arrayIntrinsic: { phase: "positive", template: "ArrayIntrinsic" },
   arrayShorten: { phase: "positive", template: "ArrayShorten", includes: ["compareArray.js"] },
+  arraySortPairSloppy: { phase: "positive", template: "ArraySortPairSloppy" },
+  arrayBare: { phase: "positive", template: "ArrayBare" },
+  arraySpliceWrites: { phase: "positive", template: "ArraySpliceWrites" },
+  arraySpliceWritesLog: { phase: "positive", template: "ArraySpliceWritesLog", includes: ["compareArray.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -8965,6 +9165,10 @@ const standardProfiles = new Set([
 const stringifyProfiles = new Set(["jsonStringify", "jsonBigIntRealm", "jsonBigInt", "jsonCallback", "jsonStringProxyRealm", "jsonStringProxy", "jsonStringEscapes", "jsonStringMethods", "jsonStringNumber"]);
 const stringifyScript = /^test\/built-ins\/JSON\/stringify\/(?!(?:name|length|not-a-constructor|prop-desc|builtin)\.js$)[^/]+\.js$/;
 const arrayEffectsTargets = new Map([
+  ["test/built-ins/Array/prototype/sort/S15.4.4.11_A8.js","arraySortPairSloppy"],
+  ["test/built-ins/Array/prototype/splice/property-traps-order-with-species.js","arraySpliceWritesLog"],
+  ["test/built-ins/Array/prototype/splice/15.4.4.12-9-c-ii-1.js","arraySpliceWrites"],
+  ["test/built-ins/Array/prototype/methods-called-as-functions.js","arrayBare"],
   ["test/built-ins/Array/prototype/copyWithin/coerced-values-start-change-start.js","arrayShorten"],
   ["test/built-ins/Array/prototype/copyWithin/coerced-values-start-change-target.js","arrayShorten"],
   ["test/built-ins/Array/prototype/toString/non-callable-join-string-tag.js","arrayIntrinsic"],
@@ -8984,6 +9188,34 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/Object/defineProperty/15.2.3.6-4-191.js","arrayPrototypeIndex"],
+  ["test/built-ins/Object/defineProperties/15.2.3.7-6-a-203.js","arrayHiddenIndex"],
+  ["test/built-ins/Object/defineProperty/redefine-length-with-various-values-and-configurable-true.js","arrayConfigGuard"],
+  ["test/built-ins/Object/defineProperties/15.2.3.7-6-a-113.js","arrayLengthRestore"],
+  ["test/built-ins/Object/defineProperty/15.2.3.6-4-117.js","arrayLengthRestore"],
+  ["test/built-ins/Object/prototype/S15.2.4_A1_T2.js","objectPrototypeCall"],
+  ["test/built-ins/Object/prototype/constructor/S15.2.4.1_A1_T2.js","objectPrototypeCall"],
+  ["test/built-ins/Object/internals/DefineOwnProperty/consistent-value-regexp-dollar1.js","regExpConsistency"],
+  ["test/built-ins/Object/internals/DefineOwnProperty/consistent-writable-regexp-dollar1.js","regExpConsistency"],
+  ["test/built-ins/Object/internals/DefineOwnProperty/consistent-value-function-arguments.js","functionConsistency"],
+  ["test/built-ins/Object/internals/DefineOwnProperty/consistent-value-function-caller.js","functionConsistency"],
+  ["test/built-ins/Object/getOwnPropertyNames/15.2.3.4-4-1.js","enumerateGlobalMap"],
+  ["test/built-ins/Object/getOwnPropertyNames/15.2.3.4-4-2.js","enumerateIntrinsicIndex"],
+  ["test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-187.js","functionDescriptorDynamic"],
+  ["test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-188.js","functionDescriptorDynamic"],
+  ["test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-3-15.js","functionDescriptor"],
+  ["test/built-ins/Object/defineProperty/15.2.3.6-4-5.js","descriptorRepeat"],
+  ["test/built-ins/Object/defineProperty/15.2.3.6-4-6.js","descriptorRepeat"],
+  ["test/built-ins/Object/prototype/hasOwnProperty/S15.2.4.5_A1_T3.js","prototypeInstance"],
+  ["test/built-ins/Object/prototype/propertyIsEnumerable/S15.2.4.7_A1_T1.js","prototypeInstance"],
+  ["test/built-ins/Object/prototype/propertyIsEnumerable/S15.2.4.7_A2_T2.js","prototypeInstance"],
+  ["test/built-ins/Object/defineProperties/15.2.3.7-6-a-29.js","enumerateOwnFlag"],
+  ["test/built-ins/Object/defineProperty/15.2.3.6-4-46.js","enumerateOwnFlag"],
+  ["test/built-ins/Object/freeze/15.2.3.9-2-d-8.js","errorIntegrity"],
+  ["test/built-ins/Object/internals/DefineOwnProperty/nan-equivalence-define-own-property-reassign.js","propertyNaN"],
+  ["test/built-ins/Object/internals/DefineOwnProperty/nan-equivalence-define-own-property-reconfigure.js","propertyNaN"],
+  ["test/built-ins/Object/defineProperties/typedarray-backed-by-resizable-buffer.js","typedDefineSeries"],
+  ["test/built-ins/Object/defineProperty/typedarray-backed-by-resizable-buffer.js","typedDefineSeries"],
   ["test/built-ins/Object/defineProperty/coerced-P-grow.js","typedDefineResize"],
   ["test/built-ins/Object/defineProperty/coerced-P-shrink.js","typedDefineResize"],
   ["test/built-ins/Object/freeze/typedarray-backed-by-resizable-buffer.js","typedFreeze"],
@@ -9065,11 +9297,16 @@ export function route(row, profile) {
   assert.ok(!isDiagnostic(row.path), "diagnostic cannot receive coverage " + row.path);
   assert.ok(Object.hasOwn(profiles, profile), "unknown proof profile " + profile);
   assert.equal(row.phase, profiles[profile].phase, row.path);
+  if (profile === "annexMethods" || profile === "annexConstructors") validateAnnexMethod(row,profile);
   if (arrayEffectsProfiles.has(profile)) {
     assert.equal(arrayEffectsTargets.get(row.path),profile,row.path);
-    assert.deepEqual(row.flags,[],row.path);
-    assert.deepEqual(row.modes,["sloppy","strict"],row.path);
-    const features = profile === "arrayIntrinsic" ? ["Symbol.toStringTag","Proxy","Reflect","BigInt"] : [];
+    const flags = profile === "arraySortPairSloppy" ? ["noStrict"] : [];
+    assert.deepEqual(row.flags,flags,row.path);
+    assert.deepEqual(row.modes,modes(flags),row.path);
+    const features = profile === "arrayIntrinsic" ? ["Symbol.toStringTag","Proxy","Reflect","BigInt"] :
+      profile === "arraySpliceWritesLog" ? ["Proxy","Symbol.species"] :
+      profile === "arrayBare" ? ["Symbol","Symbol.isConcatSpreadable","Symbol.iterator","Symbol.species",
+        "Array.prototype.flat","Array.prototype.flatMap","Array.prototype.includes"] : [];
     assert.deepEqual(row.features,features,row.path);
   }
   if (integrityProfiles.has(profile)) {
@@ -9410,7 +9647,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,[...generated ? ["generated"] : [], ...sloppy ? ["noStrict"] : []],row.path);
     assert.deepEqual(row.features,[],row.path);
   }
-  if (["arrayBarrierSloppy", "arrayProbesSloppy", "arrayConcatItemsSloppy", "arrayThisSloppy", "arrayLockedSloppy", "iteratorFindSloppy", "iteratorMapSloppy", "iteratorActuals", "compoundEnv", "updateEnv", "assignmentDeleted", "assignmentOrderWith", "deleteOrdinarySloppy", "deleteArgsSloppy", "deleteScriptSloppy", "superErrorsSloppy", "assignmentSilent"].includes(profile)) {
+  if (["arraySortPairSloppy", "arrayBarrierSloppy", "arrayProbesSloppy", "arrayConcatItemsSloppy", "arrayThisSloppy", "arrayLockedSloppy", "iteratorFindSloppy", "iteratorMapSloppy", "iteratorActuals", "compoundEnv", "updateEnv", "assignmentDeleted", "assignmentOrderWith", "deleteOrdinarySloppy", "deleteArgsSloppy", "deleteScriptSloppy", "superErrorsSloppy", "assignmentSilent"].includes(profile)) {
     assert.deepEqual(row.flags, ["noStrict"], row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
@@ -10210,7 +10447,7 @@ export function observe({ row, source, profile }, harness) {
         const verifyNativeError = profile === "asyncNativeError" ? monitorAsyncNativeError(ctx,row) : null;
         const verifyFactory = profile.startsWith("generatorAsyncFactory") ? monitorAsyncFactory(ctx,row,profile) : null;
         const verifyMeta = profile.startsWith("generatorAsyncMeta") ? monitorAsyncMeta(ctx,row,profile) : null;
-        const result = script.runInContext(ctx, { timeout: 1000 });
+        const result = script.runInContext(ctx, { timeout: loop?.timeout ?? 1000 });
         if (resourceEffectMetadata(row,profile)) {
           const traced = realm(row,harness);
           const finish = monitorResourceEffects(traced,row.path);
@@ -11227,6 +11464,16 @@ export function selectorFor(kind) {
   if (["numericBinding","numericBindingProperty"].includes(kind)) return "test262/SuggestNumeric.lean";
   if (["numericInput","numericInputNaN"].includes(kind)) return "test262/SuggestNumeric.lean";
   if (["numericPrefix"].includes(kind)) return "test262/SuggestNumeric.lean";
+  if (["numericHooks"].includes(kind)) return "test262/SuggestNumeric.lean";
+  if (["numericSpaces"].includes(kind)) return "test262/SuggestNumeric.lean";
+  if (["numericUnits"].includes(kind)) return "test262/SuggestNumeric.lean";
+  if (kind === "uriReject") return "test262/SuggestURI.lean";
+  if (["uriHex"].includes(kind)) return "test262/SuggestURI.lean";
+  if (["uriBinding","uriBindingProperty"].includes(kind)) return "test262/SuggestURI.lean";
+  if (["uriLiteral"].includes(kind)) return "test262/SuggestURI.lean";
+  if (["uriSurrogates"].includes(kind)) return "test262/SuggestURI.lean";
+  if (["uriUnits","uriUnitsRaw"].includes(kind)) return "test262/SuggestURI.lean";
+  if (["uriHooks"].includes(kind)) return "test262/SuggestURI.lean";
   if (["numericGuards"].includes(kind)) return "test262/SuggestNumeric.lean";
   if (["numericWrappers"].includes(kind)) return "test262/SuggestNumeric.lean";
   if (["accessorCatalogue"].includes(kind)) return "test262/SuggestCall.lean";
@@ -11263,6 +11510,7 @@ export function selectorFor(kind) {
   if (["atomicReject"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicRevalidate"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicWaitGate","atomicPermit"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["typedDefineResize","typedDefineSeries","typedFreeze"].includes(kind)) return "test262/SuggestDefineView.lean";
   if (integrityProfiles.has(kind) || kind.startsWith("descriptorSymbol/")) return "test262/SuggestIntegrity.lean";
   if (kind === "bufferMove") return "test262/SuggestBuffer.lean";
   if (kind === "bufferSpecies") return "test262/SuggestBuffer.lean";
@@ -11288,7 +11536,8 @@ export function selectorFor(kind) {
   if (atomicRetryProfile(kind)) return "test262/SuggestCall.lean";
   if (atomicAgentProfile(kind)) return "test262/SuggestCall.lean";
   if (asyncAtomicAgentProfile(kind)) return "test262/SuggestAgentJobs.lean";
-  if (kind === "temporalAlias" || kind === "temporalFault" || kind === "temporalYearTable" || kind === "temporalSpan" || kind === "temporalCycle" || kind === "temporalOrdinal") return "test262/SuggestCivil.lean";
+  if (kind === "annexMethods" || kind === "annexConstructors") return "test262/SuggestAnnexMethods.lean";
+  if (kind === "temporalFraction" || kind === "temporalDurationReject" || kind === "temporalRejectLoop" || kind === "temporalFuture" || kind === "temporalAlias" || kind === "temporalFault" || kind === "temporalYearTable" || kind === "temporalSpan" || kind === "temporalCycle" || kind === "temporalOrdinal") return "test262/SuggestCivil.lean";
   if (distanceProfiles.has(kind) || moveProfiles.has(kind) || kind === "temporalBoundary" || kind === "temporalChain" || kind === "temporalSeries" || kind === "temporalEnd" || kind === "temporalDay" || kind === "temporalMerge") return "test262/SuggestCivil.lean";
   if (["atomicViews"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicStoreViews"].includes(kind)) return "test262/SuggestCall.lean";
@@ -11426,6 +11675,12 @@ export function suggestionInputs(inventory) {
     if (uint8LimitDifference(row.path)) {
       route(row,"uint8Limit");
       candidates.push(JSON.stringify([row.path,"uint8Limit",...split(inventory.read(row))]));
+      continue;
+    }
+    const annex = annexMethod(row.path);
+    if (annex) {
+      route(row,annex);
+      candidates.push(JSON.stringify([row.path,annex,...split(inventory.read(row))]));
       continue;
     }
     const integrity = integrityTargets.get(row.path);
@@ -13314,6 +13569,26 @@ export function suggestionInputs(inventory) {
     if (isChain(row.path)) {
       route(row,"temporalChain");
       candidates.push(JSON.stringify([row.path,"temporalChain",...split(inventory.read(row))]));
+      continue;
+    }
+    if (futureSite(row.path)) {
+      route(row,"temporalFuture");
+      candidates.push(JSON.stringify([row.path,"temporalFuture",...split(inventory.read(row))]));
+      continue;
+    }
+    if (durationRejectionSite(row.path)) {
+      route(row,"temporalDurationReject");
+      candidates.push(JSON.stringify([row.path,"temporalDurationReject",...split(inventory.read(row))]));
+      continue;
+    }
+    if (fractionalFieldSite(row.path)) {
+      route(row,"temporalFraction");
+      candidates.push(JSON.stringify([row.path,"temporalFraction",...split(inventory.read(row))]));
+      continue;
+    }
+    if (fractionSite(row.path)) {
+      route(row,"temporalRejectLoop");
+      candidates.push(JSON.stringify([row.path,"temporalRejectLoop",...split(inventory.read(row))]));
       continue;
     }
     if (aliasSite(row.path)) {

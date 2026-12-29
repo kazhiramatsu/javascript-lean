@@ -48,6 +48,16 @@ import { observeArrayReserve, validateArrayReserve } from "./array-reserve.mjs";
 import { observeArrayHigh, validateArrayHigh } from "./array-high.mjs";
 import { observeNumericPower, validateNumericPower } from "./numeric-power.mjs";
 import { observeArrayViewConcat, validateArrayViewConcat } from "./array-view-concat.mjs";
+import { observeNumericRadix, validateNumericRadix } from "./numeric-radix.mjs";
+import { observeNumericMixed, validateNumericMixed } from "./numeric-mixed.mjs";
+import { observeArraySortAbort, validateArraySortAbort } from "./array-sort-abort.mjs";
+import { observeNumericUnitsRadix, validateNumericUnitsRadix } from "./numeric-units.mjs";
+import { observeArraySortPair, validateArraySortPair } from "./array-sort-pair.mjs";
+import { observeArraySortDelete, validateArraySortDelete } from "./array-sort-delete.mjs";
+import { observeArrayWithLimits, validateArrayWithLimits } from "./array-with-limits.mjs";
+import { observeArraySparseExit, validateArraySparseExit } from "./array-sparse-exit.mjs";
+import { observeArraySparseProxy, validateArraySparseProxy } from "./array-sparse-proxy.mjs";
+import { observeArraySparseSplice, validateArraySparseSplice } from "./array-sparse-splice.mjs";
 import { observeTypedSetSameGrow, validateTypedSetSameGrow } from "./typed-set-same-resize.mjs";
 import { validateAtomicSignal, observeAtomicSignal } from "./atomic-signal.mjs";
 import { validateAtomicWindow2023, observeAtomicWindow2023 } from "./atomic-window2023.mjs";
@@ -92,6 +102,17 @@ export const diagnosticTemplates = Object.freeze({
   arrayHighList: "ArrayHighList",
   numericPower: "NumericInputPower",
   arrayViewConcat: "ArrayViewConcat",
+  numericRadix: "NumericRadix",
+  numericMixed: "NumericMixed",
+  arraySortAbort: "ArraySortAbort",
+  arraySortAbortLog: "ArraySortAbortLog",
+  numericUnitsRadix: "NumericUnitsRadix",
+  arraySortPairCalls: "ArraySortPairCalls",
+  arraySortDelete: "ArraySortDelete",
+  arrayWithLimits: "ArrayWithLimits",
+  arraySparseExit: "ArraySparseExit",
+  arraySparseProxy: "ArraySparseProxy",
+  arraySparseSplice: "ArraySparseSplice",
   typedSetSameGrow: "TypedSetSameGrow",
   atomicSignal: "AtomicSignal",
   atomicWindow2023: "AtomicWindow2023",
@@ -200,11 +221,22 @@ export function diagnosticReason(profile) {
   if (profile === "arrayHigh" || profile === "arrayHighList") return "Host assumption";
   if (profile === "numericPower") return "Implementation-defined approximation";
   if (profile === "arrayViewConcat") return "Implementation-defined approximation";
+  if (profile === "numericRadix") return "Implementation-defined approximation";
+  if (profile === "numericMixed") return "Implementation-defined approximation";
+  if (profile === "arraySortAbort" || profile === "arraySortAbortLog") return "Host assumption";
+  if (profile === "numericUnitsRadix") return "Implementation-defined approximation";
+  if (profile === "arraySortPairCalls") return "Host assumption";
+  if (profile === "arraySortDelete") return "Host assumption";
+  if (profile === "arrayWithLimits") return "Host assumption";
+  if (profile === "arraySparseExit") return "Host assumption";
+  if (profile === "arraySparseProxy") return "Host assumption";
+  if (profile === "arraySparseSplice") return "Host assumption";
   if (profile === "asyncAtomicRace" || profile === "asyncAtomicPair" || profile === "asyncAtomicLocation" || profile === "asyncAtomicWake" || profile === "asyncAtomicPoll" || profile === "asyncAtomicWoken" || profile === "atomicBatch" || profile === "atomicFifo" || profile === "atomicSignal" || profile === "typedSetSameGrow" || profile === clockProfile || profile === "temporalClock") return "Host assumption";
   return (importRefusal(profile) || profile.endsWith("Rejected")) ? "Unhandled rejection" : "Edition difference";
 }
 
 export const isDiagnostic = path => byPath.has(path);
+export const diagnosticProfile = path => byPath.get(path)?.profile;
 
 export function validateDiagnostic(row, profile) {
   const item = byPath.get(row.path);
@@ -234,6 +266,16 @@ export function validateDiagnostic(row, profile) {
   if (profile === "arrayHigh" || profile === "arrayHighList") return validateArrayHigh(row,profile);
   if (profile === "numericPower") return validateNumericPower(row,profile);
   if (profile === "arrayViewConcat") return validateArrayViewConcat(row,profile);
+  if (profile === "numericRadix") return validateNumericRadix(row,profile);
+  if (profile === "numericMixed") return validateNumericMixed(row,profile);
+  if (profile === "arraySortAbort" || profile === "arraySortAbortLog") return validateArraySortAbort(row,profile);
+  if (profile === "numericUnitsRadix") return validateNumericUnitsRadix(row,profile);
+  if (profile === "arraySortPairCalls") return validateArraySortPair(row,profile);
+  if (profile === "arraySortDelete") return validateArraySortDelete(row,profile);
+  if (profile === "arrayWithLimits") return validateArrayWithLimits(row,profile);
+  if (profile === "arraySparseExit") return validateArraySparseExit(row,profile);
+  if (profile === "arraySparseProxy") return validateArraySparseProxy(row,profile);
+  if (profile === "arraySparseSplice") return validateArraySparseSplice(row,profile);
   if (profile === "typedSetSameGrow") return validateTypedSetSameGrow(row,profile);
   if (profile === "atomicWindow2023") return validateAtomicWindow2023(row,profile);
   if (atomicSuspendProfile(profile)) return validateAtomicSuspend(row,profile);
@@ -305,6 +347,16 @@ const promiseOrEdition = c =>
   c.profile !== "arrayHigh" && c.profile !== "arrayHighList" &&
   c.profile !== "numericPower" &&
   c.profile !== "arrayViewConcat" &&
+  c.profile !== "numericRadix" &&
+  c.profile !== "numericMixed" &&
+  c.profile !== "arraySortAbort" && c.profile !== "arraySortAbortLog" &&
+  c.profile !== "numericUnitsRadix" &&
+  c.profile !== "arraySortPairCalls" &&
+  c.profile !== "arraySortDelete" &&
+  c.profile !== "arrayWithLimits" &&
+  c.profile !== "arraySparseExit" &&
+  c.profile !== "arraySparseProxy" &&
+  c.profile !== "arraySparseSplice" &&
   c.profile !== "typedSetSameGrow" &&
   c.profile !== "atomicWindow2023" &&
   !atomicSuspendProfile(c.profile) &&
@@ -369,6 +421,16 @@ export function observeDiagnosticSelection(all,harness) {
     + all.filter(c=>c.profile === "arrayHigh" || c.profile === "arrayHighList").reduce((n,c)=>n+observeArrayHigh(c,harness),0)
     + all.filter(c=>c.profile === "numericPower").reduce((n,c)=>n+observeNumericPower(c,harness),0)
     + all.filter(c=>c.profile === "arrayViewConcat").reduce((n,c)=>n+observeArrayViewConcat(c,harness),0)
+    + all.filter(c=>c.profile === "numericRadix").reduce((n,c)=>n+observeNumericRadix(c,harness),0)
+    + all.filter(c=>c.profile === "numericMixed").reduce((n,c)=>n+observeNumericMixed(c,harness),0)
+    + all.filter(c=>c.profile === "arraySortAbort" || c.profile === "arraySortAbortLog").reduce((n,c)=>n+observeArraySortAbort(c,harness),0)
+    + all.filter(c=>c.profile === "numericUnitsRadix").reduce((n,c)=>n+observeNumericUnitsRadix(c,harness),0)
+    + all.filter(c=>c.profile === "arraySortPairCalls").reduce((n,c)=>n+observeArraySortPair(c,harness),0)
+    + all.filter(c=>c.profile === "arraySortDelete").reduce((n,c)=>n+observeArraySortDelete(c,harness),0)
+    + all.filter(c=>c.profile === "arrayWithLimits").reduce((n,c)=>n+observeArrayWithLimits(c,harness),0)
+    + all.filter(c=>c.profile === "arraySparseExit").reduce((n,c)=>n+observeArraySparseExit(c,harness),0)
+    + all.filter(c=>c.profile === "arraySparseProxy").reduce((n,c)=>n+observeArraySparseProxy(c,harness),0)
+    + all.filter(c=>c.profile === "arraySparseSplice").reduce((n,c)=>n+observeArraySparseSplice(c,harness),0)
     + all.filter(c=>c.profile==="typedSetSameGrow").reduce((n,c)=>n+observeTypedSetSameGrow(c,harness),0)
     + observeAtomicWindow2023(all.filter(c => c.profile === "atomicWindow2023"),harness)
     + observeAtomicSuspend(all.filter(c => atomicSuspendProfile(c.profile)),harness)

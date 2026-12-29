@@ -4,6 +4,8 @@ import assert from "node:assert/strict";
 import { sha256 } from "./inventory.mjs";
 
 const scripts = new Map([
+  ["test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-187.js",["functionDescriptorDynamic","4460ef42b4eddcb4a64ca4c6d8a4ee5ecadbf45e50478c7bddd91cb3809b7e66"]],
+  ["test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-188.js",["functionDescriptorDynamic","b359b6bd65f15bb8f45bd8f063668c1b9798e3ad80f4231f5444ddbe7b27ef3c"]],
   ["test/built-ins/Function/is-a-constructor.js",["globalDynamicConstructor","9ae83534bebf2eaf85c7d804386ba92656af3d9c9f82240cec086e283d811ea8"]],
   ["test/built-ins/Function/15.3.2.1-10-6gs.js",["dynamicFormals","65f19e5b986f34401d1185edfc8ed2d18f0ee4606a7c709c4fb1ec7e60d781a9"]],
   ["test/built-ins/Function/15.3.2.1-11-1-s.js",["dynamicFormals","0f04348d109c895c067024df960b868bcdbd0cc61c8c12651dc4843fa648eedf"]],

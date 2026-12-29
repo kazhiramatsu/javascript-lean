@@ -1,0 +1,30 @@
+import assert from "node:assert/strict";
+
+const prefix = "test/annexB/built-ins/";
+const string = /^String\/prototype\/(?:anchor|big|blink|bold|fixed|fontcolor|fontsize|italics|link|small|strike|sub|sup)\/(?:length|name|prop-desc|not-a-constructor)\.js$/;
+const trim = /^String\/prototype\/trim(?:Left|Right)\/(?:length|name|prop-desc)\.js$/;
+const date = /^Date\/prototype\/(?:(?:getYear|setYear)\/(?:length|name|not-a-constructor)|getYear\/B\.2\.4|setYear\/B\.2\.5|toGMTString\/(?:prop-desc|not-a-constructor))\.js$/;
+const global = /^(?:un)?escape\/(?:length|name)\.js$/;
+
+// A file name selects the optional library and harness. The observed object,
+// key, descriptor fields and arguments must all come from the checked source.
+export function annexMethod(path) {
+  if (!path.startsWith(prefix)) return;
+  const site = path.slice(prefix.length);
+  if (string.test(site) || trim.test(site) || date.test(site) || global.test(site))
+    return site.endsWith("/not-a-constructor.js") ? "annexConstructors" : "annexMethods";
+}
+
+export function validateAnnexMethod(row,profile) {
+  assert.equal(annexMethod(row.path),profile,row.path);
+  assert.deepEqual(row.flags,[],row.path);
+  assert.deepEqual(row.modes,["sloppy","strict"],row.path);
+  const features = profile === "annexConstructors" ? ["Reflect.construct","arrow-function"] : [];
+  if (trim.test(row.path.slice(prefix.length))) {
+    features.push("string-trimming");
+    if (row.path.endsWith("/name.js"))
+      features.push(row.path.includes("/trimLeft/") ? "String.prototype.trimStart" : "String.prototype.trimEnd");
+  }
+  assert.deepEqual(row.features,features,row.path);
+  assert.deepEqual(row.includes,[profile === "annexConstructors" ? "isConstructor.js" : "propertyHelper.js"],row.path);
+}

@@ -6,6 +6,14 @@ import { constructors, verifyResizeHelpers } from "./for-of-resize.mjs";
 // Each input is replayed in its own realm. The helper creates subclasses
 // with Function. Check the exact script and helper bytes before permitting it.
 const cases = new Map([
+  ["test/built-ins/Object/defineProperty/typedarray-backed-by-resizable-buffer.js", {
+    profile:"typedDefineSeries", digest:"1d1b18e31ab8d6471c6bb1b098aedeca99a5bf71fd66f1de10417526bb635846",
+    loops:[{ resize:[3,1,0,6], throws:15, compare:17, convert:28 }],
+  }],
+  ["test/built-ins/Object/defineProperties/typedarray-backed-by-resizable-buffer.js", {
+    profile:"typedDefineSeries", digest:"a25abf802f1e0c9b06e828f341a039e55141537d9a96c85197a490ed525040d5",
+    loops:[{ resize:[3,1,0,6], throws:15, compare:17, convert:28 }],
+  }],
   ["test/built-ins/Object/defineProperty/coerced-P-grow.js", {
     profile:"typedDefineResize", digest:"8a91d112a3e751dd92e8c9e24c2c70e6dd1686fbff1fa8c418f314efcfe233d4",
     loops:[

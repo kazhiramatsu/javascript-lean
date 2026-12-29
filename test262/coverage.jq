@@ -740,6 +740,12 @@ def regularExpressionsAndScopes:
   and .profiles.regExpFlagRows.files >= 1 and .profiles.regExpFlagRows.variants == 2 * .profiles.regExpFlagRows.files
   and .profiles.regExpOverride.files >= 3 and .profiles.regExpOverride.variants == 2 * .profiles.regExpOverride.files
   and .profiles.withEval.files >= 12 and .profiles.withEval.variants == .profiles.withEval.files
+  and .profiles.temporalFuture.files >= 22 and .profiles.temporalFuture.variants == 2 * .profiles.temporalFuture.files
+  and .profiles.temporalRejectLoop.files >= 29 and .profiles.temporalRejectLoop.variants == 2 * .profiles.temporalRejectLoop.files
+  and .profiles.temporalDurationReject.files >= 60 and .profiles.temporalDurationReject.variants == 2 * .profiles.temporalDurationReject.files
+  and .profiles.temporalFraction.files >= 16 and .profiles.temporalFraction.variants == 2 * .profiles.temporalFraction.files
+  and .profiles.annexMethods.files >= 56 and .profiles.annexMethods.variants == 2 * .profiles.annexMethods.files
+  and .profiles.annexConstructors.files >= 16 and .profiles.annexConstructors.variants == 2 * .profiles.annexConstructors.files
   and .profiles.temporalAlias.files >= 26 and .profiles.temporalAlias.variants == 2 * .profiles.temporalAlias.files
   and .profiles.temporalFault.files >= 16 and .profiles.temporalFault.variants == 2 * .profiles.temporalFault.files
   and .profiles.temporalMerge.files >= 60 and .profiles.temporalMerge.variants == 2 * .profiles.temporalMerge.files
@@ -1115,6 +1121,23 @@ def callbacksAndDescriptors:
   and .profiles.proxyLineage.files >= 1 and .profiles.proxyLineage.variants == 2 * .profiles.proxyLineage.files
   and .profiles.typedFreeze.files >= 1 and .profiles.typedFreeze.variants == 2 * .profiles.typedFreeze.files
   and .profiles.typedDefineResize.files >= 2 and .profiles.typedDefineResize.variants == 2 * .profiles.typedDefineResize.files
+  and .profiles.typedDefineSeries.files >= 2 and .profiles.typedDefineSeries.variants == 2 * .profiles.typedDefineSeries.files
+  and .profiles.propertyNaN.files >= 2 and .profiles.propertyNaN.variants == 2 * .profiles.propertyNaN.files
+  and .profiles.errorIntegrity.files >= 1 and .profiles.errorIntegrity.variants == 2 * .profiles.errorIntegrity.files
+  and .profiles.enumerateOwnFlag.files >= 2 and .profiles.enumerateOwnFlag.variants == 2 * .profiles.enumerateOwnFlag.files
+  and .profiles.prototypeInstance.files >= 3 and .profiles.prototypeInstance.variants == 2 * .profiles.prototypeInstance.files
+  and .profiles.descriptorRepeat.files >= 2 and .profiles.descriptorRepeat.variants == 2 * .profiles.descriptorRepeat.files
+  and .profiles.functionDescriptor.files >= 1 and .profiles.functionDescriptor.variants == 2 * .profiles.functionDescriptor.files
+  and .profiles.functionDescriptorDynamic.files >= 2 and .profiles.functionDescriptorDynamic.variants == 2 * .profiles.functionDescriptorDynamic.files
+  and .profiles.enumerateIntrinsicIndex.files >= 1 and .profiles.enumerateIntrinsicIndex.variants == 2 * .profiles.enumerateIntrinsicIndex.files
+  and .profiles.enumerateGlobalMap.files >= 1 and .profiles.enumerateGlobalMap.variants == 2 * .profiles.enumerateGlobalMap.files
+  and .profiles.functionConsistency.files >= 2 and .profiles.functionConsistency.variants == 2 * .profiles.functionConsistency.files
+  and .profiles.regExpConsistency.files >= 2 and .profiles.regExpConsistency.variants == 2 * .profiles.regExpConsistency.files
+  and .profiles.objectPrototypeCall.files >= 2 and .profiles.objectPrototypeCall.variants == 2 * .profiles.objectPrototypeCall.files
+  and .profiles.arrayLengthRestore.files >= 2 and .profiles.arrayLengthRestore.variants == 2 * .profiles.arrayLengthRestore.files
+  and .profiles.arrayConfigGuard.files >= 1 and .profiles.arrayConfigGuard.variants == 2 * .profiles.arrayConfigGuard.files
+  and .profiles.arrayHiddenIndex.files >= 1 and .profiles.arrayHiddenIndex.variants == 2 * .profiles.arrayHiddenIndex.files
+  and .profiles.arrayPrototypeIndex.files >= 1 and .profiles.arrayPrototypeIndex.variants == 2 * .profiles.arrayPrototypeIndex.files
   and .profiles.descriptorFlow.files >= 18 and .profiles.descriptorFlow.variants == 2 * .profiles.descriptorFlow.files
   and .profiles.descriptorFlowHelper.files >= 14 and .profiles.descriptorFlowHelper.variants == 2 * .profiles.descriptorFlowHelper.files
   and .profiles.statementPair.files >= 32 and .profiles.statementPair.variants == 2 * .profiles.statementPair.files
@@ -1319,6 +1342,18 @@ def typedArraysAndOperators:
   and .profiles.numericPrefix.files >= 51 and .profiles.numericPrefix.variants == 2 * .profiles.numericPrefix.files
   and .profiles.numericGuards.files >= 20 and .profiles.numericGuards.variants == 2 * .profiles.numericGuards.files
   and .profiles.numericWrappers.files >= 11 and .profiles.numericWrappers.variants == 2 * .profiles.numericWrappers.files
+  and .profiles.numericHooks.files >= 3 and .profiles.numericHooks.variants == 2 * .profiles.numericHooks.files
+  and .profiles.numericSpaces.files >= 5 and .profiles.numericSpaces.variants == 2 * .profiles.numericSpaces.files
+  and .profiles.numericUnits.files >= 1 and .profiles.numericUnits.variants == 2 * .profiles.numericUnits.files
+  and .profiles.uriReject.files >= 46 and .profiles.uriReject.variants == 2 * .profiles.uriReject.files
+  and .profiles.uriHex.files >= 16 and .profiles.uriHex.variants == 2 * .profiles.uriHex.files
+  and .profiles.uriBindingProperty.files >= 4 and .profiles.uriBindingProperty.variants == 2 * .profiles.uriBindingProperty.files
+  and .profiles.uriBinding.files >= 24 and .profiles.uriBinding.variants == 2 * .profiles.uriBinding.files
+  and .profiles.uriLiteral.files >= 27 and .profiles.uriLiteral.variants == 2 * .profiles.uriLiteral.files
+  and .profiles.uriSurrogates.files >= 10 and .profiles.uriSurrogates.variants == 2 * .profiles.uriSurrogates.files
+  and .profiles.uriUnitsRaw.files >= 2 and .profiles.uriUnitsRaw.variants == 2 * .profiles.uriUnitsRaw.files
+  and .profiles.uriUnits.files >= 8 and .profiles.uriUnits.variants == 2 * .profiles.uriUnits.files
+  and .profiles.uriHooks.files >= 4 and .profiles.uriHooks.variants == 2 * .profiles.uriHooks.files
   and .profiles.accessorCatalogue.files >= 9 and .profiles.accessorCatalogue.variants == 2 * .profiles.accessorCatalogue.files
   and .profiles.typedJoinGrowth.files >= 2 and .profiles.typedJoinGrowth.variants == 2 * .profiles.typedJoinGrowth.files
   and .profiles.typedJoinOnce.files >= 1 and .profiles.typedJoinOnce.variants == 2 * .profiles.typedJoinOnce.files
@@ -1694,6 +1729,10 @@ def typedArraysAndOperators:
   and .profiles.arrayBoundary.files >= 2 and .profiles.arrayBoundary.variants == 2 * .profiles.arrayBoundary.files
   and .profiles.arrayIntrinsic.files >= 1 and .profiles.arrayIntrinsic.variants == 2 * .profiles.arrayIntrinsic.files
   and .profiles.arrayShorten.files >= 2 and .profiles.arrayShorten.variants == 2 * .profiles.arrayShorten.files
+  and .profiles.arraySortPairSloppy.files >= 1 and .profiles.arraySortPairSloppy.variants == .profiles.arraySortPairSloppy.files
+  and .profiles.arrayBare.files >= 1 and .profiles.arrayBare.variants == 2 * .profiles.arrayBare.files
+  and .profiles.arraySpliceWrites.files >= 1 and .profiles.arraySpliceWrites.variants == 2 * .profiles.arraySpliceWrites.files
+  and .profiles.arraySpliceWritesLog.files >= 1 and .profiles.arraySpliceWritesLog.variants == 2 * .profiles.arraySpliceWritesLog.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -2133,7 +2172,7 @@ def modesAndDiagnostics:
   and ([.diagnostics.proofs[] | select(.profile == "blockSwitchResult")] | length) == 2
   and .summary.pending["Enumeration order"] == 1
   and ([.diagnostics.proofs[] | select(.profile == "forInResize")] | length) == 1
-  and .summary.pending["Implementation-defined approximation"] == 11
+  and .summary.pending["Implementation-defined approximation"] == 20
   and ([.diagnostics.proofs[] | select(.profile == "powerBoundary")] | length) == 3
   and ([.diagnostics.proofs[] | select(.profile == "iteratorProposalProperties")] as $cases
     | ($cases | length) == 9 and all($cases[]; .modes == ["sloppy","strict"]
@@ -2214,7 +2253,7 @@ def modesAndDiagnostics:
     | ($exp | length) == 2 and all($exp[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "sineAccuracyDiagnostic")] | length) == 1
-  and .summary.pending["Host assumption"] == 102
+  and .summary.pending["Host assumption"] == 114
   and ([.diagnostics.proofs[] | select(.profile == "asyncAtomicPair")] as $pairs
     | ($pairs | length) == 4 and all($pairs[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
@@ -2289,6 +2328,39 @@ def modesAndDiagnostics:
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "arrayViewConcat")] as $cases
     | ($cases | length) == 2 and all($cases[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "numericRadix")] as $cases
+    | ($cases | length) == 6 and all($cases[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "numericMixed")] as $cases
+    | ($cases | length) == 2 and all($cases[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "arraySortAbort")] as $cases
+    | ($cases | length) == 3 and all($cases[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "arraySortAbortLog")] as $cases
+    | ($cases | length) == 1 and all($cases[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "numericUnitsRadix")] as $cases
+    | ($cases | length) == 1 and all($cases[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "arraySortPairCalls")] as $cases
+    | ($cases | length) == 1 and all($cases[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "arraySortDelete")] as $cases
+    | ($cases | length) == 1 and all($cases[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "arrayWithLimits")] as $cases
+    | ($cases | length) == 2 and all($cases[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "arraySparseExit")] as $cases
+    | ($cases | length) == 2 and all($cases[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "arraySparseProxy")] as $cases
+    | ($cases | length) == 1 and all($cases[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "arraySparseSplice")] as $cases
+    | ($cases | length) == 1 and all($cases[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "typedSetSameGrow")] as $cases
     | ($cases | length) == 1 and all($cases[]; .modes == ["sloppy","strict"]
@@ -2386,7 +2458,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 12121 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 12269 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { diagnosticReason } from "./diagnostics.mjs";
+import { diagnosticProfile, diagnosticReason } from "./diagnostics.mjs";
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { evalPaths, evalDifferences } from "./eval-arguments.mjs";
@@ -786,6 +786,7 @@ export function differences(summary, rows) {
       "See [the assumptions and comparison procedure](../../test262/README.md#separate-diagnostics).", "",
       "| Upstream source | Reason | Observed in the declared modes |", "| --- | --- | --- |");
     for (const r of findings) {
+      const group = diagnosticProfile(r.path);
       const finding = r.path.endsWith("-nested-imports.js") ? "Two unhandled import rejections after Promise conversion"
         : r.path.endsWith("-empty-str-is-valid-assign-expr.js") ? "One unhandled import rejection for an empty specifier"
         : r.path === coveredPath ? "Three unhandled import rejections after parenthesized new operands"
@@ -800,6 +801,12 @@ export function differences(summary, rows) {
           ? "Both calls to Math.pow(2, 53) return finite values. The numeric predicate is checked for every finite output."
         : r.reason === "Implementation-defined approximation" && r.path.includes("/concat/Array.prototype.concat_")
           ? "The typed view concatenation proof assumes that every computed remainder is an integer representable by the corresponding unsigned element type. The engine checks each observed divisor separately."
+        : r.reason === "Implementation-defined approximation" && r.path.includes("/parseInt/S15.1.2.2_A6.1_")
+          ? "These radix loops require exact conversion for the tested integers even in bases that permit an implementation-defined approximation."
+        : r.reason === "Implementation-defined approximation" && r.path.includes("/parseInt/S15.1.2.2_A7.")
+          ? "These mixed-case parseInt tests require exact results at implementation-approximated radices."
+        : r.reason === "Implementation-defined approximation" && r.path.endsWith("/parseInt/S15.1.2.2_A8.js")
+          ? "This base-36 suffix loop requires parseInt to convert the prefix 1Z to exactly 71."
         : r.reason === "Implementation-defined approximation"
           ? "Four Math.sin calls checked against the script's 1/65536 threshold in each mode"
         : r.reason === "Proposal difference" && r.path.includes("/TypedArrayConstructors/internals/Set/")
@@ -887,10 +894,26 @@ export function differences(summary, rows) {
           ? "The host separator fits the result of both strict boolean receiver tests."
         : r.reason === "Host assumption" && /\/Array\/prototype\/(?:map|slice|splice|toReversed|toSorted|toSpliced|with)\/(?:create-.*-invalid-len|length-exceeding-array-length-limit)\.js$/.test(r.path)
           ? "Powers of two in the source are exact. The proof distinguishes excessive array lengths from the safe integer limit."
-        : r.reason === "Host assumption" && /\/Array\/prototype\/(?:pop|push|splice|unshift)\/(?:clamps-(?:length-)?to-integer-limit|length-near-integer-limit|throws-if-integer-limit-exceeded)\.js$/.test(r.path)
+        : r.reason === "Host assumption" && group === "arrayHigh"
           ? "Exponentiation gives exactly 2^53. The proof follows the length write and any preceding sparse property changes."
-        : r.reason === "Host assumption" && /\/Array\/prototype\/(?:slice|splice|toSpliced)\/(?:length-(?:and-deleteCount-)?exceeding-integer-limit(?:-proxied-array|-shrink-array)?|length-near-integer-limit-grow-array|length-clamped-to-2pow53minus1)\.js$/.test(r.path)
+        : r.reason === "Host assumption" && group === "arrayHighList"
           ? "Exponentiation gives exactly 2^53. The proof checks the copied list and the exact sparse keys read, moved or deleted."
+        : r.reason === "Host assumption" && ["sort/S15.4.4.11_A5_T1.js","sort/precise-comparefn-throws.js","toSorted/comparefn-stop-after-error.js"].some(s => r.path.endsWith("/Array/prototype/"+s))
+          ? "Reaching the throwing comparison requires an implementation schedule with sufficiently many comparisons."
+        : r.reason === "Host assumption" && r.path.endsWith("/Array/prototype/toSorted/comparefn-called-after-get-elements.js")
+          ? "Comparison counts depend on the host schedule. A throwing getter during collection preempts every comparison."
+        : r.reason === "Host assumption" && r.path.endsWith("/Array/prototype/sort/bug_596_1.js")
+          ? "Counting both object conversions depends on at least one default comparison."
+        : r.reason === "Host assumption" && r.path.endsWith("/Array/prototype/sort/delete-holes.js")
+          ? "The expected write order needs a comparison, ascending output and successful buffer resizes. The initial deletion fails in either order."
+        : r.reason === "Host assumption" && group === "arrayWithLimits"
+          ? "The integer derived from exponentiation must lie outside the array bounds after index conversion."
+        : r.reason === "Host assumption" && group === "arraySparseExit"
+          ? "The exponentiation result must give the array-like length and the getter keys used by the throwing prefix."
+        : r.reason === "Host assumption" && group === "arraySparseProxy"
+          ? "The power of two gives the high keys used by the proxy traps before reverse throws."
+        : r.reason === "Host assumption" && group === "arraySparseSplice"
+          ? "The power of two determines the clipped length and the species allocation before splice throws."
         : r.reason === "Host assumption" ? "Successful with bounded monotone readings that advance beyond 100 ms"
         : r.path === "test/language/statements/async-function/evaluation-body.js"
           ? "Missing Promise executor leaves a TypeError rejection after the assertion passes"

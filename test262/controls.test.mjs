@@ -21,8 +21,21 @@ import { reentryPaths, reentryMessage, validateReentry, checkReentryTrace } from
 import { arrayPrintHost, arrayPrintPath } from "./array-print.mjs";
 import { throwTypeDiagnostics, throwTypeProfile } from "./throw-type.mjs";
 import { typedIntegrityMetadata, typedIntegrityPlan } from "./typed-integrity.mjs";
+import { compileProfile, constructorScript } from "./constructor-scripts.mjs";
 import { graph, outcomeGraph } from "./graph.mjs";
 import { differences, explorer, historyTable, moduleTable, sourcePages } from "./publish.mjs";
+
+test("a constructor in a descriptor test needs both the pinned path and original script", () => {
+  const profile = "functionDescriptorDynamic";
+  const path = "test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-187.js";
+  const row = {path,sha256:"4460ef42b4eddcb4a64ca4c6d8a4ee5ecadbf45e50478c7bddd91cb3809b7e66"};
+  const changed = "Function('return 7;')";
+  assert.equal(compileProfile(profile),true);
+  assert.equal(constructorScript(row,"functionDescriptor",changed),false);
+  assert.throws(() => constructorScript(row,profile,changed));
+  assert.throws(() => constructorScript({...row,sha256:sha256(changed)},profile,changed));
+  assert.throws(() => constructorScript({...row,path:path+"x"},profile,changed));
+});
 
 test("resizable view checks pin the digest, mode, feature and subclass helper", () => {
   const path = "test/built-ins/Object/freeze/typedarray-backed-by-resizable-buffer.js";
@@ -289,6 +302,61 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
       return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],modes:["sloppy","strict"],
         features,includes,harness:[...row.harness,...includes]}];
     }
+    if (f.profile === "numericRadix") {
+      const features=[], includes=[];
+      return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],modes:["sloppy","strict"],
+        features,includes,harness:[...row.harness,...includes]}];
+    }
+    if (f.profile === "numericMixed") {
+      const features=[], includes=[];
+      return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],modes:["sloppy","strict"],
+        features,includes,harness:[...row.harness,...includes]}];
+    }
+    if (f.profile === "arraySortAbort") {
+      const features = f.path.includes("/toSorted/") ? ["change-array-by-copy"] : [], includes = [];
+      return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],modes:["sloppy","strict"],
+        features,includes,harness:[...row.harness,...includes]}];
+    }
+    if (f.profile === "arraySortAbortLog") {
+      const features = ["change-array-by-copy"], includes = ["compareArray.js"];
+      return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],modes:["sloppy","strict"],
+        features,includes,harness:[...row.harness,...includes]}];
+    }
+    if (f.profile === "numericUnitsRadix") {
+      const features=[], includes=["decimalToHexString.js"];
+      return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],modes:["sloppy","strict"],
+        features,includes,harness:[...row.harness,...includes]}];
+    }
+    if (f.profile === "arraySortPairCalls") {
+      const features=[], includes=[];
+      return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],modes:["sloppy","strict"],
+        features,includes,harness:[...row.harness,...includes]}];
+    }
+    if (f.profile === "arraySortDelete") {
+      const features=[], includes=["compareArray.js"];
+      return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],modes:["sloppy","strict"],
+        features,includes,harness:[...row.harness,...includes]}];
+    }
+    if (f.profile === "arrayWithLimits") {
+      const features=["change-array-by-copy","exponentiation"], includes=[];
+      return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],modes:["sloppy","strict"],
+        features,includes,harness:[...row.harness,...includes]}];
+    }
+    if (f.profile === "arraySparseExit") {
+      const features=["exponentiation"], includes=[];
+      return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],modes:["sloppy","strict"],
+        features,includes,harness:[...row.harness,...includes]}];
+    }
+    if (f.profile === "arraySparseProxy") {
+      const features=["exponentiation"], includes=["compareArray.js","proxyTrapsHelper.js"];
+      return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],modes:["sloppy","strict"],
+        features,includes,harness:[...row.harness,...includes]}];
+    }
+    if (f.profile === "arraySparseSplice") {
+      const features=["Symbol.species","exponentiation"], includes=["compareArray.js","proxyTrapsHelper.js"];
+      return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],modes:["sloppy","strict"],
+        features,includes,harness:[...row.harness,...includes]}];
+    }
     if (f.profile === "typedSetSameGrow") {
       const includes=["testTypedArray.js","compareArray.js"];
       return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],
@@ -435,11 +503,11 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.divergences.files, 0);
   assert.equal(summary.moduleOutcomes.positive.diagnostics,1);
   assert.equal(summary.moduleOutcomes.positive.matched,0);
-  assert.deepEqual(summary.findings, { files: 444, variants: 841 });
+  assert.deepEqual(summary.findings, { files: 465, variants: 883 });
   assert.equal(summary.pending["Proposal difference"], 132);
   assert.equal(summary.pending["Implementation-defined rendering"], 28);
-  assert.equal(summary.pending["Implementation-defined approximation"], 11);
-  assert.equal(summary.pending["Host assumption"], 102);
+  assert.equal(summary.pending["Implementation-defined approximation"], 20);
+  assert.equal(summary.pending["Host assumption"], 114);
   assert.equal(summary.pending["Enumeration order"], 1);
   assert.equal(summary.pending["Global binding"], 2);
   assert.equal(summary.pending["Declaration completion"], 32);
@@ -605,6 +673,109 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   }
   assert.equal(notes.split("The typed view concatenation proof assumes that every computed remainder is an integer representable by the corresponding unsigned element type. The engine checks each observed divisor separately.").length-1,2);
   for (const item of reports.filter(f=>f.profile === "arrayViewConcat")) {
+    const base=files.get(item.path);
+    assert.throws(()=>route(base,"arrayJoinGrowth"),/diagnostic cannot receive coverage/);
+    for (const patch of [{features:["Temporal"]},{includes:["not-a-helper.js"]},{sha256:""},{modes:["sloppy"]},{flags:["generated"]},{harness:[]}]) {
+      const changed=new Map(files);
+      changed.set(item.path,{...base,...patch});
+      assert.throws(()=>coverage({...corpus,files:changed},[],[],[],reports));
+    }
+  }
+  assert.equal(notes.split("These radix loops require exact conversion for the tested integers even in bases that permit an implementation-defined approximation.").length-1,6);
+  for (const item of reports.filter(f=>f.profile === "numericRadix")) {
+    const base=files.get(item.path);
+    assert.throws(()=>route(base,"arrayJoinGrowth"),/diagnostic cannot receive coverage/);
+    for (const patch of [{features:["Temporal"]},{includes:["not-a-helper.js"]},{sha256:""},{modes:["sloppy"]},{flags:["generated"]},{harness:[]}]) {
+      const changed=new Map(files);
+      changed.set(item.path,{...base,...patch});
+      assert.throws(()=>coverage({...corpus,files:changed},[],[],[],reports));
+    }
+  }
+  assert.equal(notes.split("These mixed-case parseInt tests require exact results at implementation-approximated radices.").length-1,2);
+  for (const item of reports.filter(f=>f.profile === "numericMixed")) {
+    const base=files.get(item.path);
+    assert.throws(()=>route(base,"arrayJoinGrowth"),/diagnostic cannot receive coverage/);
+    for (const patch of [{features:["Temporal"]},{includes:["not-a-helper.js"]},{sha256:""},{modes:["sloppy"]},{flags:["generated"]},{harness:[]}]) {
+      const changed=new Map(files);
+      changed.set(item.path,{...base,...patch});
+      assert.throws(()=>coverage({...corpus,files:changed},[],[],[],reports));
+    }
+  }
+  assert.equal(notes.split("Reaching the throwing comparison requires an implementation schedule with sufficiently many comparisons.").length-1,3);
+  assert.equal(notes.split("Comparison counts depend on the host schedule. A throwing getter during collection preempts every comparison.").length-1,1);
+  for (const item of reports.filter(f=>f.profile === "arraySortAbort" || f.profile === "arraySortAbortLog")) {
+    const base=files.get(item.path);
+    assert.throws(()=>route(base,"arrayJoinGrowth"),/diagnostic cannot receive coverage/);
+    for (const patch of [{features:["Temporal"]},{includes:["not-a-helper.js"]},{sha256:""},{modes:["sloppy"]},{flags:["generated"]},{harness:[]}]) {
+      const changed=new Map(files);
+      changed.set(item.path,{...base,...patch});
+      assert.throws(()=>coverage({...corpus,files:changed},[],[],[],reports));
+    }
+  }
+  assert.equal(notes.split("This base-36 suffix loop requires parseInt to convert the prefix 1Z to exactly 71.").length-1,1);
+  for (const item of reports.filter(f=>f.profile === "numericUnitsRadix")) {
+    const base=files.get(item.path);
+    assert.throws(()=>route(base,"arrayJoinGrowth"),/diagnostic cannot receive coverage/);
+    for (const patch of [{features:["Temporal"]},{includes:["not-a-helper.js"]},{sha256:""},{modes:["sloppy"]},{flags:["generated"]},{harness:[]}]) {
+      const changed=new Map(files);
+      changed.set(item.path,{...base,...patch});
+      assert.throws(()=>coverage({...corpus,files:changed},[],[],[],reports));
+    }
+  }
+  assert.equal(notes.split("Counting both object conversions depends on at least one default comparison.").length-1,1);
+  for (const item of reports.filter(f=>f.profile === "arraySortPairCalls")) {
+    const base=files.get(item.path);
+    assert.throws(()=>route(base,"arrayJoinGrowth"),/diagnostic cannot receive coverage/);
+    for (const patch of [{features:["Temporal"]},{includes:["not-a-helper.js"]},{sha256:""},{modes:["sloppy"]},{flags:["generated"]},{harness:[]}]) {
+      const changed=new Map(files);
+      changed.set(item.path,{...base,...patch});
+      assert.throws(()=>coverage({...corpus,files:changed},[],[],[],reports));
+    }
+  }
+  assert.equal(notes.split("The expected write order needs a comparison, ascending output and successful buffer resizes. The initial deletion fails in either order.").length-1,1);
+  for (const item of reports.filter(f=>f.profile === "arraySortDelete")) {
+    const base=files.get(item.path);
+    assert.throws(()=>route(base,"arrayJoinGrowth"),/diagnostic cannot receive coverage/);
+    for (const patch of [{features:["Temporal"]},{includes:["not-a-helper.js"]},{sha256:""},{modes:["sloppy"]},{flags:["generated"]},{harness:[]}]) {
+      const changed=new Map(files);
+      changed.set(item.path,{...base,...patch});
+      assert.throws(()=>coverage({...corpus,files:changed},[],[],[],reports));
+    }
+  }
+  assert.equal(notes.split("The integer derived from exponentiation must lie outside the array bounds after index conversion.").length-1,2);
+  for (const item of reports.filter(f=>f.profile === "arrayWithLimits")) {
+    const base=files.get(item.path);
+    assert.throws(()=>route(base,"arrayJoinGrowth"),/diagnostic cannot receive coverage/);
+    for (const patch of [{features:["Temporal"]},{includes:["not-a-helper.js"]},{sha256:""},{modes:["sloppy"]},{flags:["generated"]},{harness:[]}]) {
+      const changed=new Map(files);
+      changed.set(item.path,{...base,...patch});
+      assert.throws(()=>coverage({...corpus,files:changed},[],[],[],reports));
+    }
+  }
+  assert.equal(notes.split("The exponentiation result must give the array-like length and the getter keys used by the throwing prefix.").length-1,2);
+  for (const item of reports.filter(f=>f.profile === "arraySparseExit")) {
+    const note = notes.split("\n").find(s=>s.includes("/"+item.path+") | Host assumption | "));
+    assert.match(note,/getter keys used by the throwing prefix/);
+    const base=files.get(item.path);
+    assert.throws(()=>route(base,"arrayJoinGrowth"),/diagnostic cannot receive coverage/);
+    for (const patch of [{features:["Temporal"]},{includes:["not-a-helper.js"]},{sha256:""},{modes:["sloppy"]},{flags:["generated"]},{harness:[]}]) {
+      const changed=new Map(files);
+      changed.set(item.path,{...base,...patch});
+      assert.throws(()=>coverage({...corpus,files:changed},[],[],[],reports));
+    }
+  }
+  assert.equal(notes.split("The power of two gives the high keys used by the proxy traps before reverse throws.").length-1,1);
+  for (const item of reports.filter(f=>f.profile === "arraySparseProxy")) {
+    const base=files.get(item.path);
+    assert.throws(()=>route(base,"arrayJoinGrowth"),/diagnostic cannot receive coverage/);
+    for (const patch of [{features:["Temporal"]},{includes:["not-a-helper.js"]},{sha256:""},{modes:["sloppy"]},{flags:["generated"]},{harness:[]}]) {
+      const changed=new Map(files);
+      changed.set(item.path,{...base,...patch});
+      assert.throws(()=>coverage({...corpus,files:changed},[],[],[],reports));
+    }
+  }
+  assert.equal(notes.split("The power of two determines the clipped length and the species allocation before splice throws.").length-1,1);
+  for (const item of reports.filter(f=>f.profile === "arraySparseSplice")) {
     const base=files.get(item.path);
     assert.throws(()=>route(base,"arrayJoinGrowth"),/diagnostic cannot receive coverage/);
     for (const patch of [{features:["Temporal"]},{includes:["not-a-helper.js"]},{sha256:""},{modes:["sloppy"]},{flags:["generated"]},{harness:[]}]) {

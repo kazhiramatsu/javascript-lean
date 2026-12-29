@@ -237,6 +237,55 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "arrayViewConcat" ||
         profile === "numericWrappers" ||
         profile === "typedDefineResize" ||
+        profile === "typedDefineSeries" ||
+        profile === "numericHooks" ||
+        profile === "arrayBare" ||
+        profile === "temporalFuture" ||
+        profile === "propertyNaN" ||
+        profile === "temporalRejectLoop" ||
+        profile === "numericSpaces" ||
+        profile === "errorIntegrity" ||
+        profile === "arraySpliceWrites" ||
+        profile === "arraySpliceWritesLog" ||
+        profile === "enumerateOwnFlag" ||
+        profile === "numericRadix" ||
+        profile === "prototypeInstance" ||
+        profile === "numericMixed" ||
+        profile === "descriptorRepeat" ||
+        profile === "arraySortAbort" ||
+        profile === "arraySortAbortLog" ||
+        profile === "numericUnits" ||
+        profile === "numericUnitsRadix" ||
+        profile === "functionDescriptor" ||
+        profile === "functionDescriptorDynamic" ||
+        profile === "enumerateIntrinsicIndex" ||
+        profile === "arraySortPairSloppy" ||
+        profile === "arraySortPairCalls" ||
+        profile === "temporalDurationReject" ||
+        profile === "enumerateGlobalMap" ||
+        profile === "uriReject" ||
+        profile === "uriHex" ||
+        profile === "functionConsistency" ||
+        profile === "temporalFraction" ||
+        profile === "arraySortDelete" ||
+        profile === "regExpConsistency" ||
+        profile === "uriBinding" ||
+        profile === "uriBindingProperty" ||
+        profile === "objectPrototypeCall" ||
+        profile === "arrayWithLimits" ||
+        profile === "annexMethods" || profile === "annexConstructors" ||
+        profile === "arraySparseExit" ||
+        profile === "uriLiteral" ||
+        profile === "arrayLengthRestore" ||
+        profile === "arrayConfigGuard" ||
+        profile === "uriSurrogates" ||
+        profile === "uriUnits" ||
+        profile === "uriUnitsRaw" ||
+        profile === "arraySparseProxy" ||
+        profile === "arrayHiddenIndex" ||
+        profile === "uriHooks" ||
+        profile === "arrayPrototypeIndex" ||
+        profile === "arraySparseSplice" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;
