@@ -306,6 +306,9 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "dateAppearance" ||
         profile === "generatorResource" || profile === "asyncGeneratorResource" ||
         profile === "dateConstantUse" ||
+        profile === "typedImmutableDataView" ||
+        profile === "yieldRelation" ||
+        profile === "scalarConstructor" || profile === "scalarConstructorProbe" || profile === "scalarConstructorStrict" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;
