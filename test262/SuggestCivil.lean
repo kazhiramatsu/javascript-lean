@@ -1,6 +1,7 @@
 import Test262TemporalDay
 import Test262TemporalEnd
 import Test262TemporalSeriesFragments
+import Test262TemporalBoundaryFragments
 import Test262TemporalChain
 import Test262TemporalMerge
 import Lean.Data.Json
@@ -28,6 +29,12 @@ private def choose (kind header body : String) : Option String :=
     guard (headerOK header)
     let (_,p) ← TemporalSeries.Fragments.propose body
     guard (TemporalSeries.check p)
+    return kind
+  | ["temporalBoundary"] => do
+    guard (headerOK header)
+    let parts ← TemporalBoundary.Fragments.chunks body
+    let p ← TemporalBoundary.Fragments.assemble (parts.toList.map Prod.snd)
+    guard (TemporalBoundary.ready p)
     return kind
   | ["temporalChain"] => do
     guard (headerOK header)

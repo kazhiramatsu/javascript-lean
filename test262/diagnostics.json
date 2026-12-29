@@ -1283,5 +1283,225 @@
     "path": "test/built-ins/Iterator/prototype/windows/next-method-returns-throwing-value-done.js",
     "profile": "iteratorProposalSteps",
     "sha256": "e56d5920c9badef6903ad2680b4cfd60442c5c7be5e83f326dfc4a76c531386b"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/basic-match-and-miss.js",
+    "profile": "iteratorProposalArrays",
+    "sha256": "66c3691b1e82603356bec0410db848ff6b309510e67b866e969ab30a501407c6"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/object-identity.js",
+    "profile": "iteratorProposalArrays",
+    "sha256": "faf533d426b2d9fe2fb8883de6ff609e3a35a0c93896c3f0320525dee4ab302e"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/symbol-identity.js",
+    "profile": "iteratorProposalArrays",
+    "sha256": "6263bb0f94ad8cbe17b795a3bef59d65d86c7b608ba82b2ac86844ddf6e9f509"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/samevaluezero-nan.js",
+    "profile": "iteratorProposalArrays",
+    "sha256": "e1ead944ad733c0c17f754f55295eb7608854b47230ea13ea54206e1991a6dea"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/samevaluezero-zeroes.js",
+    "profile": "iteratorProposalArrays",
+    "sha256": "e0daf172889b03214af83fb436ab59bb960d1ee028ed0a3ab56fdb35d533ad28"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/skipped-elements-default.js",
+    "profile": "iteratorProposalArrays",
+    "sha256": "e3c2b14d5c841959fcef730889be44c212daedce6b06b29908097322d0c75a82"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/skipped-elements-positive-integral.js",
+    "profile": "iteratorProposalArrays",
+    "sha256": "9b20a23d7584d3b2764d47a51b5bf78a90a27042ed5337c5767a320f3a964b72"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/skipped-elements-zero-and-negative-zero.js",
+    "profile": "iteratorProposalArrays",
+    "sha256": "49b210e25cfe2c6376a59aca91a985d666577c4c470a839e421625f3a18463c2"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/chunks-evenly-divisible.js",
+    "profile": "iteratorProposalGroups",
+    "sha256": "001d958593bdfa11f33ab198207b53adaf3e7d7e8633890428a3e9cf873c4745"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/chunks-last-chunk-partial.js",
+    "profile": "iteratorProposalGroups",
+    "sha256": "86be23d9e9fbd6d8fc644a905e2f3c85fb12515cb489d1989196fd79ea5d058b"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/chunks-size-1.js",
+    "profile": "iteratorProposalGroups",
+    "sha256": "0c5ed6cb78eb3cd872bc3e5af44a59acf9460496fffe809bd8e7759f78ad56ab"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/chunks-size-larger-than-iterator.js",
+    "profile": "iteratorProposalGroups",
+    "sha256": "dacd5ae4116bde41e1235aadd78a396384c9ef594585cf74ff0f0c7e597b60c9"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/yields-distinct-arrays.js",
+    "profile": "iteratorProposalGroups",
+    "sha256": "6c0c360fa29ae90db3eb80a57492e279cd95f27fe79d0fac3a7ce97ca0ef0cc7"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/yields-distinct-arrays.js",
+    "profile": "iteratorProposalGroups",
+    "sha256": "4823f53cbfd728892e72594864c9b5cc28cf399a1a0b6373c769daf6a741535a"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/windows-allow-partial.js",
+    "profile": "iteratorProposalGroups",
+    "sha256": "b6b52d97174c61da3c4b99497ff81c8195ad6d2e0e56120216e3ce7b6cfbab81"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/windows-basic.js",
+    "profile": "iteratorProposalGroups",
+    "sha256": "cc9a3b11922a03acae2c80a4bd1c951222495c3cb6a6cc5c6bfb9c7ddcd286d8"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/windows-size-3.js",
+    "profile": "iteratorProposalGroups",
+    "sha256": "7912d14a7158cf338a4de0f05e96d8c13934a24580a1b82fe67d87edc1aefe81"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/windows-size-1.js",
+    "profile": "iteratorProposalGroups",
+    "sha256": "d1e8b3d427a248ba9ce85906e524df7f83b1c316e5e361317d6fc088209882fc"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/undersized-default.js",
+    "profile": "iteratorProposalGroups",
+    "sha256": "cb863954110e589d0608b2ea695dcd1bc05c1b2639fbb0cc1020baa975df1ba2"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/iterator-already-exhausted.js",
+    "profile": "iteratorProposalGroups",
+    "sha256": "a2839282c2d0fadbe2097d0e9dbc330f1fcec9902dcd2000b8ffe715ab1db2e9"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/iterator-already-exhausted.js",
+    "profile": "iteratorProposalGroups",
+    "sha256": "8a34979140910cd4e251136d3b66dd503900e1c54293e69685035698422ad501"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/callable.js",
+    "profile": "iteratorProposalResult",
+    "sha256": "59572dad6bacc481624b232e01122ba0c6dcb9f2e888c382e05733fc32af473b"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/callable.js",
+    "profile": "iteratorProposalResult",
+    "sha256": "6181e40e26c32344f41aa3b227d822aa428f5be61e1074a1e9ff0d393cfc426e"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/callable.js",
+    "profile": "iteratorProposalResult",
+    "sha256": "3747a20ad9f2b2745a4c87c92b3e0de1664444a0c45cdd0c620557926414e2bd"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/result-is-iterator.js",
+    "profile": "iteratorProposalResult",
+    "sha256": "0e8d94068337862d4df8d9d6987fa01969a58caaf07fb9352dcd9f630c81bee9"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/result-is-iterator.js",
+    "profile": "iteratorProposalResult",
+    "sha256": "c08f3ef33008f79ae8690736d6a8f0382f8de7e612db68cfc15ce11951855f03"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/result-is-boolean.js",
+    "profile": "iteratorProposalResult",
+    "sha256": "e41277af56d87458dc098be519d4385345aada0dac5947800b634cd1610b9d28"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/iterator-already-exhausted.js",
+    "profile": "iteratorProposalResult",
+    "sha256": "baa926636a0c39891c921d05f20dec759b4da538f8e1f5b975a3998371bca54c"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/underlying-iterator-advanced-in-parallel.js",
+    "profile": "iteratorProposalInterleave",
+    "sha256": "6568af42b1c930d8cbf158e8cfc22bd5b981586e0fa04ee93084575b8150b61f"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/underlying-iterator-advanced-in-parallel.js",
+    "profile": "iteratorProposalInterleave",
+    "sha256": "5f7e444d0bb2f99387bf3ad7a741c4a6ae49427658a12455feda6b3289eed2b9"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/underlying-iterator-closed-in-parallel.js",
+    "profile": "iteratorProposalInterleave",
+    "sha256": "7c191d22208473b4405b3beddcdfef3ecf79e6ff2ed036c5b1ccfa0a2b30a3ed"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/underlying-iterator-closed-in-parallel.js",
+    "profile": "iteratorProposalInterleave",
+    "sha256": "0edf91c3aec2499046b8a0fc059e93a76a26e722b60004042f913be8811d1da8"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/completed-after-abrupt-completion.js",
+    "profile": "iteratorProposalClosing",
+    "sha256": "1a2c8d6ba05963005ef885be9f5e82ee69fb9b2c316195399ee5dc0c561420da"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/completed-after-abrupt-completion.js",
+    "profile": "iteratorProposalClosing",
+    "sha256": "dfe1f5b227d0195a3a27a124aa1f72cee8266aa5d79954ebef2a4a1703758963"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/get-return-method-throws.js",
+    "profile": "iteratorProposalClosing",
+    "sha256": "eff380cb70d563597c3ab786c6a61ce592cb3cfffb4da23c1e08846758fb8e0b"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/get-return-method-throws.js",
+    "profile": "iteratorProposalClosing",
+    "sha256": "678c9e400085f26d47c5f99b7a47681cbabcd20d6c6982f6521c8ca6ae72ad48"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/iterator-return-method-throws.js",
+    "profile": "iteratorProposalClosing",
+    "sha256": "3040eb01c130ca928e65e981adff225a87826aaa19c8e309fe827551146ca200"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/iterator-return-method-throws.js",
+    "profile": "iteratorProposalClosing",
+    "sha256": "dcad3c295d24855c6e409b8aa5b1408f39d6aab0542c13da5baf5d70cc96f511"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/return-is-forwarded-to-underlying-iterator.js",
+    "profile": "iteratorProposalClosing",
+    "sha256": "37343bf718a09cd0035e9f05986d62a11398baa999d13c7d28abec707c784453"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/return-is-forwarded-to-underlying-iterator.js",
+    "profile": "iteratorProposalClosing",
+    "sha256": "f6ff70c090a059cf5ab21c0bea38167c01d57606c55068a2bc91b87d004f9992"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/return-is-not-forwarded-after-exhaustion.js",
+    "profile": "iteratorProposalClosing",
+    "sha256": "4333a63b4fd5a7bff990db77e848fe5647c62999d5971810b201ca68936ce7ac"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/return-is-not-forwarded-after-exhaustion.js",
+    "profile": "iteratorProposalClosing",
+    "sha256": "33159e91617e2c8595d4f7b324f3d8977c1d9a3546131a3c50b83066fad80481"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/underlying-iterator-not-closed-when-step-throws.js",
+    "profile": "iteratorProposalInherited",
+    "sha256": "ef5b54a1230bd64b1419044015d854e50bd31dc4205d5175f16951922fa58c25"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/underlying-iterator-not-closed-when-step-throws.js",
+    "profile": "iteratorProposalInherited",
+    "sha256": "077be0f7052149fbdf4d9743e3c97485f43d9f9094d9549a0cfc98e1e3b42e73"
   }
 ]

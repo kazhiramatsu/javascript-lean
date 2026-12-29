@@ -1,0 +1,543 @@
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { isAbsolute } from "node:path";
+import { fileURLToPath } from "node:url";
+import { Script } from "node:vm";
+import { scriptContext } from "./realm.mjs";
+import { sha256 } from "./inventory.mjs";
+import { factoryRoster } from "./typed-callback.mjs";
+
+const helpers = new Map([
+  ["assert.js","206e274ca325eb8a652e3911c3fbd090e2480d11ed7579dc17a5d17a2360ed48"],
+  ["sta.js","1930c54af79455c484799f43e9a28e2b2f15c40d0917c9941ca54e26db243f35"],
+  ["testTypedArray.js","5123918585ff2c0865126a811d92952fcf75c352fb9f94de2d16477f95c2b0d0"],
+  ["compareArray.js","3330423fe116cd96db70077d194471319ae9767ba1c8e2f73d7c133c5204509d"],
+]);
+
+// TC39 Immutable ArrayBuffers proposal. A flag here must not change the
+// constructor roster of any ordinary Test262 target or host process.
+const entry = fileURLToPath(import.meta.url);
+const runtime = "v26.15.1";
+const enable = "--js-immutable-arraybuffer";
+export { runtime as immutableNode, enable as immutableFlag };
+const cases = new Map([
+  ["test/built-ins/TypedArrayConstructors/from/custom-ctor-returns-immutable-arraybuffer.js",{profile:"typedImmutableCreate",method:"from"}],
+  ["test/built-ins/TypedArrayConstructors/of/custom-ctor-returns-immutable-arraybuffer.js",{profile:"typedImmutableCreate",method:"of"}],
+  ["test/built-ins/TypedArray/prototype/filter/speciesctor-destination-backed-by-immutable-buffer.js",{profile:"typedImmutableSpecies",method:"filter",all:true}],
+  ["test/built-ins/TypedArray/prototype/map/speciesctor-destination-backed-by-immutable-buffer.js",{profile:"typedImmutableSpecies",method:"map",all:true}],
+  ["test/built-ins/TypedArray/prototype/slice/speciesctor-destination-backed-by-immutable-buffer.js",{profile:"typedImmutableSpecies",method:"slice",all:true}],
+  ["test/built-ins/TypedArray/prototype/copyWithin/immutable-buffer.js",{profile:"typedImmutableGate",method:"copyWithin"}],
+  ["test/built-ins/TypedArray/prototype/fill/immutable-buffer.js",{profile:"typedImmutableGate",method:"fill"}],
+  ["test/built-ins/TypedArray/prototype/reverse/immutable-buffer.js",{profile:"typedImmutableGate",method:"reverse"}],
+  ["test/built-ins/TypedArray/prototype/set/immutable-buffer.js",{profile:"typedImmutableGate",method:"set"}],
+  ["test/built-ins/TypedArray/prototype/sort/immutable-buffer.js",{profile:"typedImmutableGate",method:"sort"}],
+]);
+
+export function typedImmutableProfile(path) {
+  return cases.get(path)?.profile;
+}
+
+export function typedImmutableMetadata(row,profile) {
+  assert.ok(profile && profile === typedImmutableProfile(row.path),row.path);
+  const features = [...(profile === "typedImmutableSpecies" ? ["Symbol.species"] : []),
+    ...(profile === "typedImmutableCreate" ? ["Symbol.iterator"] : []),
+    "TypedArray","immutable-arraybuffer"];
+  const includes = ["testTypedArray.js","compareArray.js"];
+  assert.deepEqual([row.phase,row.type,row.flags,row.modes,row.features,row.includes,row.harness],
+    ["positive",null,[],["sloppy","strict"],features,includes,["assert.js","sta.js",...includes]],
+    row.path);
+}
+
+function validate({row,profile,source,scripts}) {
+  typedImmutableMetadata(row,profile);
+  assert.equal(sha256(source),row.sha256,row.path);
+  for (const name of row.harness) {
+    assert.ok(helpers.has(name),name);
+    assert.equal(sha256(scripts[name]),helpers.get(name),name);
+  }
+}
+
+export function observeTypedImmutable({row,source,profile},harness) {
+  const scripts = Object.fromEntries(row.harness.map(n => [n,harness.get(n)]));
+  const input = {row,source,profile,scripts};
+  validate(input);
+  const exe = process.env.TEST262_TEMPORAL_NODE;
+  assert.ok(exe && isAbsolute(exe),"expected pinned Node "+runtime);
+  const result = JSON.parse(execFileSync(exe,[enable,"--unhandled-rejections=strict",entry],{
+    input:JSON.stringify(input),stdio:"pipe",encoding:"utf8",timeout:10000,
+    env:{...process.env,NODE_OPTIONS:""},
+  }));
+  assert.deepEqual(result,{hash:row.sha256,profile,modes:row.modes},row.path);
+  return row.modes.length;
+}
+
+function makeRealm({scripts,row}) {
+  const ctx = scriptContext({codeGeneration:{strings:false,wasm:false}});
+  assert.equal(typeof ctx.ArrayBuffer.prototype.transferToImmutable,"function");
+  for (const name of row.harness) {
+    new Script(scripts[name],{filename:"harness/"+name}).runInContext(ctx,{timeout:1000});
+  }
+  return ctx;
+}
+
+function roster(ctx,all) {
+  const constructors = [false,true].flatMap(big =>
+    factoryRoster(ctx,big,true).map(r => r.ctor));
+  assert.deepEqual(Array.from(ctx.allTypedArrayConstructors),constructors);
+  factoryRoster(ctx,false,false,true);
+  const factories = Array.from(ctx.typedArrayCtorArgFactories);
+  assert.equal(factories.at(-1),ctx.makeImmutableArrayBuffer);
+  assert.equal(typeof ctx.makeImmutableArrayBuffer,"function");
+  return (all ? factories : factories.slice(-1)).flatMap(f =>
+    constructors.map(ctor => ({ctor,name:"bound "+f.name})));
+}
+
+function instrument(ctx,item,hooks) {
+  const visits = roster(ctx,!!item.all);
+  let index = 0, active = null, invoked = false;
+  const current = () => {
+    assert.ok(active,"call outside constructor visit");
+    return active;
+  };
+  const proto = ctx.ArrayBuffer.prototype;
+  proto.transferToImmutable = new Proxy(proto.transferToImmutable,{
+    apply(f,self,args) {
+      const s = current();
+      assert.equal(args.length,0);
+      assert.equal(self.immutable,false);
+      assert.equal(self.detached,false);
+      assert.equal(self.resizable,false);
+      const bytes = Array.from(new ctx.Uint8Array(self));
+      const result = Reflect.apply(f,self,args);
+      assert.equal(self.detached,true);
+      assert.notEqual(self,result);
+      assert.equal(result.immutable,true);
+      assert.equal(result.detached,false);
+      assert.equal(result.resizable,false);
+      assert.deepEqual(Array.from(new ctx.Uint8Array(result)),bytes);
+      s.blocks.push(result);
+      return result;
+    },
+  });
+  const finish = hooks(ctx,item,current);
+  ctx.testWithAllTypedArrayConstructors = new Proxy(ctx.testWithAllTypedArrayConstructors,{
+    apply(f,self,args) {
+      assert.ok(!invoked);
+      invoked = true;
+      const [body,...tail] = args;
+      if (item.all) assert.equal(tail.length,0);
+      else {
+        assert.equal(tail.length,2);
+        assert.equal(tail[0],null);
+        assert.deepEqual(Array.from(tail[1]),["immutable"]);
+      }
+      const wrapped = new Proxy(body,{
+        apply(cb,receiver,pair) {
+          const [ctor,factory] = pair;
+          const expected = visits[index++];
+          assert.ok(expected && !active);
+          assert.equal(pair.length,2);
+          assert.equal(ctor,expected.ctor);
+          assert.equal(factory.name,expected.name);
+          const s = active = {ctor,factory:factory.name,blocks:[],args:[],products:[],events:[]};
+          const inspect = new Proxy(factory,{
+            apply(create,receiver,inputs) {
+              assert.equal(inputs.length,1);
+              const arg = inputs[0];
+              s.args.push(Array.isArray(arg) ? Array.from(arg) : arg);
+              const out = Reflect.apply(create,receiver,inputs);
+              s.products.push(out);
+              return out;
+            },
+          });
+          const out = Reflect.apply(cb,receiver,[ctor,inspect]);
+          assert.equal(out,undefined);
+          finish(s);
+          active = null;
+          return out;
+        },
+      });
+      return Reflect.apply(f,self,[wrapped,...tail]);
+    },
+  });
+  return () => {
+    assert.ok(invoked && !active);
+    assert.equal(index,visits.length);
+  };
+}
+
+function assertTypeError(ctx,invoke,onThrow) {
+  try {
+    invoke();
+  } catch (e) {
+    assert.equal(Object.getPrototypeOf(e),ctx.TypeError.prototype);
+    onThrow(e);
+    throw e;
+  }
+  assert.fail("expected native TypeError");
+}
+
+function gate(ctx,{method},current) {
+  const expected = ["1","2","3","4"];
+  const counts = {copyWithin:3,fill:3,reverse:0,set:2,sort:1};
+  const proto = ctx.TypedArray.prototype;
+  const cells = s => expected.map(["BigInt64Array","BigUint64Array"].includes(s.ctor.name)
+    ? BigInt : Number);
+  ctx.assert.throws = new Proxy(ctx.assert.throws,{
+    apply(f,self,args) {
+      const s = current();
+      assert.equal(args[0],ctx.TypeError);
+      s.events.push("assert.throws");
+      const out = Reflect.apply(f,self,args);
+      s.events.push("caught");
+      return out;
+    },
+  });
+  proto[method] = new Proxy(proto[method],{
+    apply(f,self,args) {
+      const s = current(),i = s.calls ?? 0;
+      s.calls = i+1;
+      assert.equal(Object.getPrototypeOf(self),s.ctor.prototype);
+      assert.equal(self.buffer,s.blocks[i]);
+      assert.equal(self.buffer.immutable,true);
+      assert.equal(self.buffer,s.products[i]);
+      assert.equal(args.length,counts[method]);
+      assert.deepEqual(Array.from(self),i ? [] : cells(s));
+      if (method === "sort") {
+        assert.equal(typeof args[0],"function");
+        if (i) assert.equal(args[0],s.comparator);
+        else s.comparator = args[0];
+      }
+      const bytes = Array.from(new ctx.Uint8Array(self.buffer));
+      if (!i) s.receiver = self;
+      s.events.push(method);
+      return assertTypeError(ctx,() => Reflect.apply(f,self,args),() => {
+        assert.deepEqual(Array.from(new ctx.Uint8Array(self.buffer)),bytes);
+        s.events.push("TypeError");
+      });
+    },
+  });
+  ctx.assert.compareArray = new Proxy(ctx.assert.compareArray,{
+    apply(f,self,args) {
+      const s = current();
+      const [actual,want] = args;
+      if (actual === s.receiver) {
+        assert.notEqual(actual,want);
+        assert.equal(Object.getPrototypeOf(want),s.ctor.prototype);
+        assert.deepEqual(Array.from(actual),cells(s));
+        assert.deepEqual(Array.from(want),cells(s));
+        s.events.push("preserved");
+      } else {
+        assert.deepEqual(Array.from(actual),[]);
+        assert.deepEqual(Array.from(want),[]);
+        s.events.push("silent");
+      }
+      return Reflect.apply(f,self,args);
+    },
+  });
+  return s => {
+    const call = ["assert.throws",method,"TypeError","caught"];
+    const sort = method === "sort";
+    assert.deepEqual(s.args,sort ? [expected,0] : [expected]);
+    assert.equal(s.blocks.length,s.args.length);
+    assert.equal(s.calls,s.blocks.length);
+    assert.deepEqual(s.events,[...call,...(method === "reverse" ? [] : ["silent"]),
+      "preserved",...(sort ? call : [])]);
+  };
+}
+
+function species(ctx,{method},current) {
+  const proto = ctx.TypedArray.prototype;
+  const typed = (s,xs) => xs.map(["BigInt64Array","BigUint64Array"].includes(s.ctor.name)
+    ? BigInt : Number);
+  const before = method === "slice" ? ["start.valueOf","end.valueOf"] :
+    method === "filter" ? ["filter index 0","filter index 1"] : [];
+  const trace = [...before,"get ta.constructor","get ta.constructor[Symbol.species]",
+    "construct result","return result"];
+
+  ctx.Object.defineProperty = new Proxy(ctx.Object.defineProperty,{
+    apply(f,self,args) {
+      const s = current();
+      const [base,key,desc] = args;
+      const holder = key === "constructor";
+      assert.equal(args.length,3);
+      assert.deepEqual(Object.keys(desc),["get"]);
+      assert.equal(typeof desc.get,"function");
+      if (holder) {
+        assert.equal(s.receiver,undefined);
+        assert.equal(Object.getPrototypeOf(base),s.ctor.prototype);
+        s.receiver = base;
+      } else {
+        assert.equal(key,ctx.Symbol.species);
+        assert.ok(s.receiver && !s.holder);
+        assert.equal(Object.getPrototypeOf(base),ctx.Object.prototype);
+        s.holder = base;
+      }
+      const get = new Proxy(desc.get,{
+        apply(read,receiver,list) {
+          assert.equal(receiver,base);
+          assert.equal(list.length,0);
+          s.events.push(holder ? "get ta.constructor" : "get ta.constructor[Symbol.species]");
+          const result = Reflect.apply(read,receiver,list);
+          if (holder) {
+            assert.equal(result,s.holder);
+            return result;
+          }
+          assert.equal(typeof result,"function");
+          const wrapped = new Proxy(result,{
+            construct(ctor,actuals,newTarget) {
+              assert.equal(newTarget,wrapped);
+              assert.deepEqual(Array.from(actuals),[method === "filter" ? 1 : 2]);
+              s.events.push("construct result");
+              const out = Reflect.construct(ctor,actuals,newTarget);
+              assert.equal(Object.getPrototypeOf(out),s.ctor.prototype);
+              assert.equal(out.buffer,s.blocks.at(-1));
+              assert.equal(out.buffer.immutable,true);
+              assert.notEqual(out.buffer,s.receiver.buffer);
+              assert.deepEqual(Array.from(out),typed(s,[3,4]));
+              s.result = out;
+              s.events.push("return result");
+              return out;
+            },
+          });
+          return wrapped;
+        },
+      });
+      return Reflect.apply(f,self,[base,key,{get}]);
+    },
+  });
+
+  proto[method] = new Proxy(proto[method],{
+    apply(f,self,args) {
+      const s = current();
+      assert.equal(self,s.receiver);
+      assert.deepEqual(Array.from(self),typed(s,[1,2]));
+      const frozen = s.factory === "bound makeImmutableArrayBuffer";
+      assert.equal(self.buffer.immutable,frozen);
+      if (frozen) assert.equal(self.buffer,s.blocks[0]);
+      assert.equal(s.blocks.length,frozen ? 2 : 1);
+      assert.equal(args.length,method === "slice" ? 2 : 1);
+      if (method === "slice") {
+        args.forEach((obj,i) => {
+          obj.valueOf = new Proxy(obj.valueOf,{
+            apply(fn,receiver,xs) {
+              assert.equal(receiver,obj);
+              assert.equal(xs.length,0);
+              s.events.push(i ? "end.valueOf" : "start.valueOf");
+              const n = Reflect.apply(fn,receiver,xs);
+              assert.equal(n,i === 0 ? 0 : 2);
+              return n;
+            },
+          });
+        });
+      } else {
+        args[0] = new Proxy(args[0],{
+          apply(fn,receiver,xs) {
+            const i = s.events.length;
+            assert.equal(method,"filter");
+            assert.equal(xs.length,3);
+            assert.equal(xs[0],typed(s,[1,2])[i]);
+            assert.equal(xs[1],i);
+            assert.equal(xs[2],self);
+            s.events.push("filter index "+i);
+            const keep = Reflect.apply(fn,receiver,xs);
+            assert.equal(keep,!i);
+            return keep;
+          },
+        });
+      }
+      return assertTypeError(ctx,() => Reflect.apply(f,self,args),() => {
+        assert.deepEqual(s.events,trace);
+        assert.deepEqual(Array.from(s.result),typed(s,[3,4]));
+        assert.deepEqual(Array.from(self),typed(s,[1,2]));
+        s.events.push("TypeError");
+      });
+    },
+  });
+
+  ctx.assert.compareArray = new Proxy(ctx.assert.compareArray,{
+    apply(f,self,args) {
+      const s = current();
+      assert.deepEqual(Array.from(args[0]),trace);
+      assert.deepEqual(Array.from(args[1]),trace);
+      s.events.push("compare");
+      return Reflect.apply(f,self,args);
+    },
+  });
+  return s => {
+    assert.deepEqual(s.args,[["1","2"]]);
+    assert.deepEqual(s.events,[...trace,"TypeError","compare"]);
+  };
+}
+
+function create(ctx,{method},current) {
+  const each = method === "from" ? [
+    ["get source[Symbol.iterator]","get source.length","construct(1)"],
+    ["get source[Symbol.iterator]","call source[Symbol.iterator]","get source iterator.next",
+      "source iterator yield 4","get iterationResult.done false","get iterationResult.value 4",
+      "source iterator done","get iterationResult.done true","construct(1)"],
+  ] : [["construct(2)"]];
+  const notReached = () => assert.fail("unexpected read, mapper call or value conversion");
+  const get = (base,key,hook) => {
+    const d = Object.getOwnPropertyDescriptor(base,key);
+    assert.equal(typeof d.get,"function");
+    Object.defineProperty(base,key,{...d,get:new Proxy(d.get,{
+      apply(f,self,args) {
+        assert.equal(self,base);
+        assert.equal(args.length,0);
+        return hook(Reflect.apply(f,self,args));
+      },
+    })});
+  };
+
+  if (method === "from") {
+    ctx.Object.defineProperty = new Proxy(ctx.Object.defineProperty,{
+      apply(f,self,args) {
+        const s = current();
+        const [src,key,desc] = args;
+        assert.equal(key,ctx.Symbol.iterator);
+        const i = s.phase ?? 0;
+        s.src = src;
+        if (i === 0) {
+          get(src,"length",v => {
+            assert.equal(v,1);
+            s.events.push("get source.length");
+            return v;
+          });
+          get(src,"0",notReached);
+        }
+        const getter = new Proxy(desc.get,{
+          apply(read,base,list) {
+            assert.equal(base,src);
+            assert.equal(list.length,0);
+            s.events.push("get source[Symbol.iterator]");
+            const open = Reflect.apply(read,base,list);
+            if (i === 0) {
+              assert.equal(open,undefined);
+              return open;
+            }
+            assert.equal(i,1);
+            return new Proxy(open,{
+              apply(call,receiver,xs) {
+                assert.equal(receiver,src);
+                assert.equal(xs.length,0);
+                s.events.push("call source[Symbol.iterator]");
+                const iter = Reflect.apply(call,receiver,xs);
+                let turns = 0;
+                get(iter,"next",next => {
+                  s.events.push("get source iterator.next");
+                  return new Proxy(next,{
+                    apply(advance,iterator,params) {
+                      assert.equal(iterator,iter);
+                      assert.equal(params.length,0);
+                      const index = turns++;
+                      assert.ok(index < 2);
+                      const answer = Reflect.apply(advance,iterator,params);
+                      s.events.push(index ? "source iterator done" : "source iterator yield 4");
+                      get(answer,"done",done => {
+                        assert.equal(done,index === 1);
+                        s.events.push("get iterationResult.done "+done);
+                        return done;
+                      });
+                      get(answer,"value",v => {
+                        assert.equal(index,0);
+                        assert.equal(v,"4");
+                        s.events.push("get iterationResult.value "+v);
+                        return v;
+                      });
+                      return answer;
+                    },
+                  });
+                });
+                return iter;
+              },
+            });
+          },
+        });
+        return Reflect.apply(f,self,[src,key,{get:getter}]);
+      },
+    });
+  }
+
+  ctx.TypedArray[method] = new Proxy(ctx.TypedArray[method],{
+    apply(f,self,args) {
+      const s = current(),i = s.phase ?? 0;
+      assert.equal(args.length,2);
+      assert.equal(typeof self,"function");
+      if (i === 0) s.constructorFn = self;
+      else assert.equal(self,s.constructorFn);
+      if (method === "from") {
+        assert.equal(args[0],s.src);
+        if (i === 0) s.mapper = args[1];
+        else assert.equal(args[1],s.mapper);
+        args[1] = new Proxy(args[1],{apply:notReached});
+      } else {
+        for (const obj of args) obj.valueOf = new Proxy(obj.valueOf,{apply:notReached});
+      }
+      const wrapped = new Proxy(self,{
+        construct(fn,list,newTarget) {
+          assert.equal(newTarget,wrapped);
+          const n = method === "from" ? 1 : 2;
+          assert.deepEqual(Array.from(list),[n]);
+          s.events.push("construct("+n+")");
+          const out = Reflect.construct(fn,list,newTarget);
+          assert.equal(Object.getPrototypeOf(out),s.ctor.prototype);
+          assert.equal(out.buffer,s.blocks[0]);
+          assert.equal(out.buffer,s.products[0]);
+          assert.equal(out.buffer.immutable,true);
+          assert.equal(out.length,2);
+          if (i === 0) s.custom = out;
+          else assert.equal(out,s.custom);
+          return out;
+        },
+      });
+      return assertTypeError(ctx,() => Reflect.apply(f,wrapped,args),() => {
+        assert.deepEqual(s.events,each[i]);
+        assert.ok(Array.from(new ctx.Uint8Array(s.custom.buffer)).every(b => b === 0));
+        s.events.push("TypeError");
+      });
+    },
+  });
+  ctx.assert.compareArray = new Proxy(ctx.assert.compareArray,{
+    apply(f,self,args) {
+      const s = current(),i = s.phase ?? 0;
+      assert.deepEqual(Array.from(args[0]),each[i]);
+      assert.deepEqual(Array.from(args[1]),each[i]);
+      assert.deepEqual(s.events,[...each[i],"TypeError"]);
+      const result = Reflect.apply(f,self,args);
+      s.phase = i+1;
+      s.events = [];
+      return result;
+    },
+  });
+  return s => {
+    assert.deepEqual(s.args,[2]);
+    assert.equal(s.blocks.length,1);
+    assert.equal(s.phase,each.length);
+    assert.deepEqual(s.events,[]);
+  };
+}
+
+const observers = {typedImmutableGate:gate,typedImmutableSpecies:species,
+  typedImmutableCreate:create};
+
+if (process.argv[1] === entry) {
+  const input = JSON.parse(readFileSync(0,"utf8"));
+  validate(input);
+  assert.equal(process.version,runtime);
+  assert.ok(process.execArgv.includes(enable));
+  const {row,profile,source} = input;
+  const modes = [];
+  for (const mode of row.modes) {
+    const text = (mode === "strict" ? '"use strict";\n' : "")+source;
+    const script = new Script(text,{filename:row.path});
+    assert.equal(script.runInContext(makeRealm(input),{timeout:1000}),undefined);
+    const ctx = makeRealm(input);
+    const finish = instrument(ctx,cases.get(row.path),observers[profile]);
+    assert.equal(script.runInContext(ctx,{timeout:1000}),undefined);
+    finish();
+    modes.push(mode);
+  }
+  console.log(JSON.stringify({hash:sha256(source),profile,modes}));
+}

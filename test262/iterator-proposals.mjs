@@ -9,7 +9,12 @@ import { sha256 } from "./inventory.mjs";
 import { scriptContext } from "./realm.mjs";
 
 const property = "propertyHelper.js";
+const compare = "compareArray.js";
+const groups = new Set(["chunks-evenly-divisible","chunks-last-chunk-partial","chunks-size-1",
+  "chunks-size-larger-than-iterator","windows-allow-partial","windows-basic","windows-size-3",
+  "windows-size-1","undersized-default","yields-distinct-arrays","iterator-already-exhausted"]);
 const digests = new Map([...scripts,
+  [compare,"3330423fe116cd96db70077d194471319ae9767ba1c8e2f73d7c133c5204509d"],
   [property,"e2c648048dd2e51b393f1a65391d7348e148ac3646b38f34ae169790f513692e"]
 ]);
 const rangeMismatch="Expected a RangeError but got a TypeError";
@@ -26,6 +31,18 @@ const absentValidation = new Map([
   ["windows/argument-validation-failure-close-throws","return getter is still consulted Expected SameValue(«0», «1») to be true"]
 ]);
 const profileFor = new Map([
+  ["underlying-iterator-not-closed-when-step-throws","iteratorProposalInherited"],
+  ...["completed-after-abrupt-completion","get-return-method-throws","iterator-return-method-throws",
+      "return-is-forwarded-to-underlying-iterator","return-is-not-forwarded-after-exhaustion"]
+    .map(x=>[x,"iteratorProposalClosing"]),
+  ["underlying-iterator-advanced-in-parallel","iteratorProposalInterleave"],
+  ["underlying-iterator-closed-in-parallel","iteratorProposalInterleave"],
+  ["callable","iteratorProposalResult"],["result-is-iterator","iteratorProposalResult"],
+  ["result-is-boolean","iteratorProposalResult"],
+  ...Array.from(groups,x=>[x,"iteratorProposalGroups"]),
+  ...["basic-match-and-miss","object-identity","symbol-identity","samevaluezero-nan",
+      "samevaluezero-zeroes","skipped-elements-default","skipped-elements-positive-integral",
+      "skipped-elements-zero-and-negative-zero"].map(x=>[x,"iteratorProposalArrays"]),
   ...Array.from(stepChecks,x=>[x,"iteratorProposalSteps"]),
   ["this-non-object","iteratorProposalReceiver"],["this-non-callable-next","iteratorProposalFirst"],
   ["name","iteratorProposalProperties"],["length","iteratorProposalProperties"],
@@ -36,16 +53,42 @@ export const iteratorProposalProfiles = new Set([...profileFor.values(),"iterato
 
 export function validateIteratorProposal(row,profile) {
   const {path}=row;
-  const found=/^test\/built-ins\/Iterator\/prototype\/(includes|chunks|windows)\/([a-zA-Z-]+)\.js$/.exec(path);
+  const found=/^test\/built-ins\/Iterator\/prototype\/(includes|chunks|windows)\/([a-zA-Z0-9-]+)\.js$/.exec(path);
   assert.ok(found,path);
   const [,method,check]=found;
   assert.ok(iteratorProposalProfiles.has(profile),path);
+  if (profile==="iteratorProposalArrays") assert.equal(method,"includes",path);
   const message=absentValidation.get(method+"/"+check);
   const generator=noCoerceCase(method,check);
-  assert.equal(generator?"iteratorProposalNoCoerce":message?"iteratorProposalValidation":profileFor.get(check),profile,path);
+  const result = check==="iterator-already-exhausted" && method==="includes";
+  assert.equal(generator?"iteratorProposalNoCoerce":message?"iteratorProposalValidation":
+    result?"iteratorProposalResult":profileFor.get(check),profile,path);
   const includes=profile==="iteratorProposalProperties"?[property]:[];
   const features=method==="includes"?["iterator-includes"]:["iterator-chunking"];
   if (generator) features.push("generators");
+  if (profile==="iteratorProposalResult") {
+    if (method!=="includes") features.push("generators");
+    if (check==="result-is-boolean") assert.equal(method,"includes",path);
+    if (check==="result-is-iterator") assert.notEqual(method,"includes",path);
+  }
+  if (profile==="iteratorProposalClosing" || profile==="iteratorProposalInherited") {
+    assert.notEqual(method,"includes",path);
+    features.push("class");
+  }
+  if (profile==="iteratorProposalInterleave") {
+    assert.notEqual(method,"includes",path);
+    features.push("generators");
+    if (check==="underlying-iterator-advanced-in-parallel") includes.push(compare);
+  }
+  if (profile==="iteratorProposalGroups") {
+    assert.notEqual(method,"includes",path);
+    features.push("generators");
+    if (check==="undersized-default") assert.equal(method,"windows",path);
+    if (/^(chunks|windows)-/.test(check)) {
+      assert.ok(check.startsWith(method+"-"),path);
+      includes.push(compare);
+    }
+  }
   if (method!=="includes" && stepChecks.has(check)) features.push("class");
   if (method!=="includes" && check==="non-constructible") {
     features.push("generators");
