@@ -18,12 +18,27 @@ import { streamAssertions, streamProfiles, streamResults, validateStream } from 
 import { isOnce, onceAssertions, validateOnce } from "./import-once.mjs";
 import { isReuse, reuseAssertions, validateReuse } from "./import-reuse.mjs";
 import { activeTests, checkActive } from "./dynamic-script.mjs";
+import { nativeScript, observeNativeScript, validateNativeScript } from "./source-script.mjs";
+import { observeSourceGraph, validateExport } from "./source-native.mjs";
+import { installSourceRealm, sourceRealm, validateSourceRealm } from "./module-source-realm.mjs";
 import { scriptContext } from "./realm.mjs";
 import counts from "./module-observations.json" with { type: "json" };
 
 export const assertionCounts = Object.freeze(counts);
 export const argumentScripts = Object.freeze(["asyncDynamicArgument", "asyncDynamicArgumentSloppy"]);
 export const argumentScript = row => row.flags.includes("noStrict") ? "asyncDynamicArgumentSloppy" : "asyncDynamicArgument";
+
+export function validateSourceReject(row) {
+  assert.equal(row.phase, "positive", row.path);
+  assert.equal(row.type, null, row.path);
+  assert.deepEqual(row.modes, ["sloppy", "strict"], row.path);
+  assert.deepEqual(row.flags, ["generated", "async"], row.path);
+  assert.deepEqual(row.includes, [], row.path);
+  assert.deepEqual(row.harness, ["assert.js", "sta.js", "doneprintHandle.js"], row.path);
+  const features = ["source-phase-imports", "dynamic-import"];
+  if (row.features.includes("async-iteration")) features.push("async-iteration");
+  assert.deepEqual(row.features, features, row.path);
+}
 
 export function validateArgument(row, profile) {
   assert.equal(profile, argumentScript(row), row.path);
@@ -75,6 +90,14 @@ const dependencyName = /^\.\/[A-Za-z_$][\w$.-]*\.(?:js|mjs|json)$/;
 export const absentRequest = "./THIS_FILE_DOES_NOT_EXIST.js";
 
 export function dependenciesFor(inventory, row, names, profile) {
+  if (nativeScript(profile)) validateNativeScript(row,profile,names);
+  if (profile === "moduleSourceExport") validateExport(row,profile,names);
+  if (sourceRealm(profile)) validateSourceRealm(row,profile,names);
+  if (profile === "asyncSourceReject") {
+    validateSourceReject(row);
+    assert.ok(Array.isArray(names) && names.length <= 1, row.path);
+    if (names.length) assert.match(names[0], /\.m?js$/);
+  }
   if (profile === "asyncMissing") {
     const path = dirname(row.path) + "/" + absentRequest.slice(2);
     assert.ok(!inventory.files.has(path) && !inventory.auxiliary.has(path), "expected absent input " + path);
@@ -132,16 +155,29 @@ export const superPath = moduleRoot + "namespace/internals/super-access-to-tdz-b
 export const superMessage = "Expected a ReferenceError but got a TypeError";
 
 export function observeModules(cases, harness) {
-  return runModules(cases, harness, false);
+  const native = cases.filter(c => c.profile === "moduleSourceExport");
+  const ordinary = cases.filter(c => c.profile !== "moduleSourceExport");
+  return runModules(ordinary, harness, false) + native.reduce((n,c) => n + observeSourceGraph(c,harness),0);
 }
 
-export const dormant = profile => ["dynamicDormant","dynamicClosure","dynamicYieldStar"].includes(profile);
+const sourceDormant = profile => ["dynamicSourceDormant","dynamicSourceClosure"].includes(profile);
+export const dormant = profile => sourceDormant(profile) ||
+  ["dynamicDormant","dynamicClosure","dynamicYieldStar"].includes(profile);
 
 export function validateDormant(row,profile) {
   assert.deepEqual([row.phase,row.type], ["positive",null], row.path);
   assert.deepEqual(row.modes, ["sloppy","strict"], row.path);
   assert.deepEqual(row.harness, ["assert.js","sta.js"], row.path);
   assert.deepEqual(row.includes, [], row.path);
+  if (sourceDormant(profile)) {
+    assert.ok(row.path.startsWith("test/language/expressions/dynamic-import/syntax/valid/"),row.path);
+    assert.deepEqual(row.flags,["generated"],row.path);
+    assert.deepEqual(row.features,[
+      "source-phase-imports","source-phase-imports-module-source","dynamic-import",
+      ...(row.features.includes("async-iteration") ? ["async-iteration"] : []),
+    ],row.path);
+    return;
+  }
   if (profile === "dynamicYieldStar") {
     assert.equal(row.path,"test/language/expressions/dynamic-import/assignment-expression/yield-star.js");
     assert.deepEqual(row.flags,[],row.path);
@@ -165,7 +201,7 @@ export function observeDormant(cases, harness) {
     assert.equal(dependencies, undefined, row.path);
     for (const mode of row.modes) {
       tests.push({ path: row.path, source, mode, harness: row.harness, dormant: true,
-        closure: profile === "dynamicClosure" });
+        closure: profile === "dynamicClosure" || profile === "dynamicSourceClosure" });
     }
   }
   const names = ["assert.js", "sta.js"];
@@ -207,15 +243,30 @@ export function observeActive(cases, harness, diagnostics = false) {
 
 export function observeImportScripts(cases, harness) {
   if (!cases.length) return 0;
+  let native = 0;
   const helpers = {}, tests = [];
   for (const { row, source, dependencies, profile } of cases) {
+    if (nativeScript(profile)) {
+      native += observeNativeScript({row,source,dependencies,profile},harness);
+      continue;
+    }
     const stream = streamProfiles.includes(profile) ? validateStream(row,profile,dependencies) : null;
+    const sourcePhase = profile === "asyncSourceReject";
+    if (sourcePhase) {
+      validateSourceReject(row);
+      assert.ok(Array.isArray(dependencies) && dependencies.length <= 1, row.path);
+      for (const { specifier, source } of dependencies) {
+        assert.match(specifier, /\.m?js$/);
+        // The native loader below only receives inert lines from the pinned fixture.
+        assert.ok(source.split(/\r\n?|\n/).every(line => /^[ \t]*(?:\/\/[^\u2028\u2029]*)?$/.test(line)), row.path);
+      }
+    }
     const namespace = namespaceScripts.includes(profile);
     const argument = argumentScripts.includes(profile);
     const load = optionScripts.includes(profile) ? loadOptions(row, profile) : undefined;
     if (load) assert.deepEqual(dependencies.map(d => d.specifier), [load.fixture], row.path);
     const fulfillment = Boolean(load || stream) || argument || namespace || profile === "asyncThen" || profile === "asyncThenGlobal";
-    assert.ok(fulfillment || profile === "asyncDynamic" || profile === "asyncMissing", row.path);
+    assert.ok(fulfillment || sourcePhase || profile === "asyncDynamic" || profile === "asyncMissing", row.path);
     assert.equal(row.phase, "positive");
     assert.equal(row.type, null);
     if (argument) validateArgument(row, profile);
@@ -232,10 +283,10 @@ export function observeImportScripts(cases, harness) {
     if (profile === "asyncMissing") assert.deepEqual(dependencies, []);
     for (const mode of row.modes) {
       tests.push({ path: row.path, source, phase: row.phase, type: null, mode, harness: row.harness,
-        dependencies, namespace, argument, load, stream, asynchronous: true, rejection: !fulfillment, fulfillment, absent: profile === "asyncMissing" });
+        dependencies, namespace, argument, load, stream, sourcePhase, asynchronous: true, rejection: !fulfillment, fulfillment, absent: profile === "asyncMissing" });
     }
   }
-  return run(tests, helpers);
+  return native + (tests.length ? run(tests, helpers) : 0);
 }
 
 function runModules(cases, harness, controlsOnly) {
@@ -293,6 +344,7 @@ function runModules(cases, harness, controlsOnly) {
       harness: row.harness, dependencies, linkMessage, runtimeMessage, asynchronous, failedReaction,
       reuse, once, order, metaConversion, resourceLoop, rejectedOrder: profile === "moduleOrderEdition",
       computedKeys: profile === "moduleAsyncKeys",
+      sourceRealm: sourceRealm(profile) ? validateSourceRealm(row,profile,dependencies) : null,
       jsonModules: ["moduleJSON", "moduleJSONProperty", "moduleAsyncJSON"].includes(profile),
       controlsOnly, localBindings: profile === "moduleBindings", namespace: profile === "moduleAsyncSpace", rejection: profile === "moduleAsyncDynamic",
       fulfillment: profile === "moduleAsyncThen" || profile === "moduleAsyncSpace" };
@@ -432,6 +484,15 @@ export function compareModules(harness) {
   return runModules(cases, harness, true);
 }
 
+// Ask the native source-phase loader for the exact fixture bytes. Never
+// send a path, host URL or executable source to the default loader.
+function nativeSource(text) {
+  const request = new vm.Script("name => import.source(name)", {
+    importModuleDynamically: vm.constants.USE_MAIN_CONTEXT_DEFAULT_LOADER,
+  }).runInThisContext({ timeout: 1000 });
+  return request("data:text/javascript;base64," + Buffer.from(text, "utf8").toString("base64"));
+}
+
 function graph(context, test) {
   const main = "./" + basename(test.path);
   const sources = new Map([[main, test.source]]);
@@ -455,8 +516,25 @@ function graph(context, test) {
   }
   const requests = [], opened = new Set(), returned = [], referrers = [], replies = [];
   let unavailable = false;
-  async function dynamic(name, _referrer, attrs) {
+  const sourceRequests = [];
+  async function dynamic(name, _referrer, attrs, phase) {
     requests.push(name);
+    if (test.sourcePhase) {
+      assert.equal(phase, "source", test.path);
+      assert.deepEqual(Reflect.ownKeys(attrs), [], test.path);
+      assert.equal(name, test.dependencies[0]?.specifier, test.path);
+      const child = load(name, attrs);
+      assert.equal(child.status, "unlinked", test.path);
+      assert.deepEqual(child.moduleRequests, [], test.path);
+      const pending = nativeSource(sources.get(name));
+      sourceRequests.push(pending);
+      try { await pending; }
+      catch (error) {
+        replies.push({ name, phase, error: error.name, code: error.code });
+        throw error;
+      }
+      assert.fail("unexpected source object for a JavaScript module");
+    }
     if (test.once || test.stream) referrers.push(_referrer);
     if (test.jsonModules) {
       assert.ok(json.has(name), "expected a static JSON import before the callback");
@@ -484,6 +562,19 @@ function graph(context, test) {
     return child;
   }
   function verifyRequests() {
+    if (test.sourcePhase) {
+      const names = test.dependencies.map(d => d.specifier);
+      assert.deepEqual(requests, names, test.path);
+      assert.deepEqual([...opened], names, test.path);
+      assert.equal(modules.size, names.length, test.path);
+      assert.equal(evaluations.size, 0, test.path);
+      assert.equal(sourceRequests.length, names.length, test.path);
+      for (const name of names) assert.equal(modules.get(name).status, "unlinked", test.path);
+      assert.deepEqual(replies, names.map(name => ({
+        name, phase: "source", error: "SyntaxError", code: "ERR_SOURCE_PHASE_NOT_DEFINED",
+      })), test.path);
+      return;
+    }
     if (test.metaConversion) return metaResults(test.path,main,requests,opened,modules,evaluations);
     if (test.stream) return streamResults(test,requests,modules,evaluations,replies,referrers);
     if (test.once) {
@@ -664,7 +755,7 @@ function graph(context, test) {
     visit(mod);
     if (mod instanceof vm.SourceTextModule) mod.instantiate();
   }
-  return { parse: () => load(main, {}), link, evaluate, dynamic, verifyRequests, timeline: { requests, replies } };
+  return { sourceRequests, parse: () => load(main, {}), link, evaluate, dynamic, verifyRequests, timeline: { requests, replies } };
 }
 
 // The global-property model reserves the two helper names. Check that
@@ -690,6 +781,7 @@ async function check(test, helpers) {
       assert.equal(globalIdentities.runInContext(ctx, { timeout: 1000 }), true, test.path);
     }
   }
+  const verifyRealm = test.sourceRealm ? installSourceRealm(ctx,test) : null;
   if (test.options) return checkOptions(ctx, test);
   if (test.active) return checkActive(ctx, test);
   if (test.dormant) {
@@ -720,7 +812,7 @@ async function check(test, helpers) {
       assert.ok(!(letter in ctx), "unexpected global binding " + letter);
     }
   }
-  const { parse, link, evaluate, dynamic, verifyRequests, timeline } = graph(ctx, test);
+  const { parse, link, evaluate, dynamic, verifyRequests, timeline, sourceRequests } = graph(ctx, test);
   if (test.phase === "positive") {
     let comparisons = test.rejection ? 1 : undefined;
     if (test.metaConversion) comparisons = 2;
@@ -747,7 +839,8 @@ async function check(test, helpers) {
     }
     const failure = test.computedKeys && test.failedReaction ? "catch-then-done" : test.failedReaction;
     const completed = test.order ? orderMonitor(ctx, test.path, test.rejectedOrder) : test.asynchronous
-      ? completionMonitor(ctx, test.path, failure, comparisons, test.namespace, test.metaConversion || test.argument || Boolean(test.load || test.reuse || test.once || test.stream)) : null;
+      ? completionMonitor(ctx, test.path, failure, comparisons, test.namespace, test.metaConversion || test.argument || test.sourcePhase || Boolean(test.load || test.reuse || test.once || test.stream),
+          test.sourcePhase ? 1 : undefined) : null;
     const record = test.load ? optionAssertions(ctx, test) : null;
     const verifyReuse = test.reuse ? reuseAssertions(ctx, test) : null;
     const verifyOnce = test.once ? onceAssertions(ctx,test) : null;
@@ -759,9 +852,9 @@ async function check(test, helpers) {
       const body = (test.mode === "strict" ? '"use strict";\n' : "") + test.source;
       const script = new vm.Script(body, {
         filename: test.path,
-        importModuleDynamically(name, referrer, attrs) {
-          if (test.argument || test.load || test.reuse || test.once || test.stream) assert.equal(referrer, script, test.path);
-          return dynamic(name, referrer, attrs);
+        importModuleDynamically(name, referrer, attrs, phase) {
+          if (test.sourcePhase || test.argument || test.load || test.reuse || test.once || test.stream) assert.equal(referrer, script, test.path);
+          return dynamic(name, referrer, attrs, phase);
         },
       });
       result = script.runInContext(ctx, { timeout: 1000 });
@@ -770,15 +863,17 @@ async function check(test, helpers) {
       if (record) settled = record(result);
     } else {
       const mod = parse();
-      if (test.resourceLoop) assert.equal(mod.moduleRequests.length,0,test.path);
+      if (test.resourceLoop || test.sourceRealm) assert.equal(mod.moduleRequests.length,0,test.path);
       link(mod);
       await evaluate(mod);
       assert.equal(mod.status, "evaluated", test.path);
     }
+    if (test.sourcePhase) await Promise.allSettled(sourceRequests);
     if (completed) await completed();
     if (settled) await settled();
     if (test.reuse?.fresh || test.once?.intrinsic) await setImmediate();
     const namespace = verifyRequests();
+    verifyRealm?.();
     verifyResourceLoop?.(result);
     if (verifyReuse) await verifyReuse(result, namespace);
     if (verifyOnce) await verifyOnce(result, namespace);
@@ -808,6 +903,9 @@ async function check(test, helpers) {
 
 if (process.argv[1] === entry) {
   const { tests, helpers } = JSON.parse(readFileSync(0, "utf8"));
-  for (const test of tests) await check(test, helpers);
+  for (const test of tests) {
+    await check(test, helpers);
+    if (test.sourceRealm) await check({...test,traceRealm:true},helpers);
+  }
   console.log(tests.length);
 }

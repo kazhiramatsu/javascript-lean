@@ -60,11 +60,15 @@ theorem dispatched (a : Argument) (tail : Tail) (s : Batch) :
   rw [capability,coercion,Intrinsic.no_attributes]
   rfl
 
-def issue : DynamicDormant.Host Batch
+def issue : DynamicSyntax.Expr → Batch → Option (Nat × Batch)
   | .literal text tail,s => capability (.literal text) tail s
   | .nested inner tail,s => do
     let (id,t) ← issue inner s
     capability (.promise id) tail t
+
+def ordinary : DynamicDormant.Host Batch
+  | .evaluation expr => issue expr
+  | _ => fun _ => none
 
 def schedule : DynamicSyntax.Expr → Batch → Nat × Batch
   | .literal text _,s => submit (.literal text) s

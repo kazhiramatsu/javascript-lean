@@ -13,6 +13,7 @@ import { proxyWithDiagnostics, proxyWithProfile } from "./proxy-with.mjs";
 import { evalDifferences, evalMissingThrow } from "./eval-arguments.mjs";
 import { evalSpreadPath, validateEvalSpread } from "./call-eval-spread.mjs";
 import { regionPaths, regionProfile, validateRegionArgs } from "./species-region.mjs";
+import { callTailPaths, validateCallTail } from "./call-tail.mjs";
 import { tailPaths, templateTailProfile, validateTemplateTail, stageTailHelper } from "./template-tail.mjs";
 import { datePaths, validateDate, checkDateTrace } from "./date-reentry.mjs";
 import { reentryPaths, reentryMessage, validateReentry, checkReentryTrace } from "./iterator-reentry.mjs";
@@ -1329,6 +1330,52 @@ test("a direct eval scope mismatch requires the exact spread argument and both m
   assert.match(differences(summary,rows),/Direct eval with a final spread/);
 });
 
+test("ordinary tail calls keep the strict and sloppy disagreements separate", () => {
+  const groups = ["callTailStrict","callTailSloppy"].map(profile => ({
+    profile,phase:"positive",expected:null,observed:"stack-limit",
+    message:"Maximum call stack size exceeded",files:callTailPaths(profile),
+  }));
+  assert.deepEqual(groups.map(g => g.files.length),[2,4]);
+  const hashes = [
+    "a04125ba26381cfe00cdd5cccb4c0b511267742629d19e2dc4c75efbc4deba1c",
+    "f5c5906b1c713cdd22560c7872438fe2c7119011d6a96cf47675ce1ca26a92e0",
+    "8d381595908fa414b6aaa027f3386bf922220738e1902b16037f08f836b1c803",
+    "d87d82ebfe86486a7b96a1fec941feb15f6a106ee21014576d1c8e5829c66e4c",
+    "f94189f89e34ede682bb5745abb28cb8dd75b60e1d5011037bfbc49b737d1cce",
+    "d50ebf30dfa315ea5ba57fe555176a0ecbd393fe4515fcaf7ae52e8f256eebec",
+  ];
+  const files = new Map(groups.flatMap(g => g.files).map((path,i) => [path,{
+    ...row,path,sha256:hashes[i],flags:[i < 2 ? "onlyStrict" : "noStrict"],
+    modes:[i < 2 ? "strict" : "sloppy"],includes:["tcoHelper.js"],features:["tail-call-optimization"],
+    harness:["assert.js","sta.js","tcoHelper.js"],
+  }]));
+  const inventory = {...corpus,files,read:() => ""};
+  const manifest = {revision:pin.revision,node:process.version,groups};
+  const records = disagreements(inventory,[],manifest);
+  assert.equal(records.length,6);
+  for (const entry of records) {
+    const {row:r,profile} = entry;
+    for (const change of [{flags:[]},{modes:[]},{includes:[]},{features:[]},{harness:[]},{sha256:"0".repeat(64)}])
+      assert.throws(() => validateCallTail({...r,...change},profile));
+    assert.throws(() => route(r,templateTailProfile));
+    assert.throws(() => validateCallTail(r,profile === "callTailStrict" ? "callTailSloppy" : "callTailStrict"));
+    assert.throws(() => observeDisagreement(entry,new Map()));
+  }
+  for (const group of groups) {
+    for (const change of [{message:"other"},{observed:"RangeError"},{files:group.files.slice(1)}])
+      assert.throws(() => disagreements(inventory,[],{...manifest,groups:[{...group,...change}]}));
+  }
+  assert.throws(() => disagreements(inventory,[records[0]],manifest));
+  const proofs = records.map(({row,profile}) => ({...proof,path:row.path,profile,sha256:row.sha256,modes:row.modes}));
+  assert.throws(() => coverage(inventory,proofs),/unexpected credit/);
+  const {summary,rows} = coverage(inventory,[],proofs);
+  assert.deepEqual(summary.divergences,{files:6,variants:6});
+  assert.equal(summary.totals.proved,0);
+  const report = differences(summary,rows);
+  assert.equal(report.match(/Maximum call stack size exceeded/g).length,6);
+  for (const {row} of records) assert.equal(report.split(row.path + ")").length,2);
+});
+
 test("a stack limit is distinct from a proven strict tail call", () => {
   const profile = templateTailProfile;
   const hashes = ["43bf6ad98c060a309bbd630e6bb64ff1d07a211513f7e606b7384612380ddf5c",
@@ -1438,7 +1485,8 @@ test("reentry while closing a suspended iterator stays outside the coverage tota
 });
 
 test("restricted accessor differences pin the exact getter pair, harness and failure", () => {
-  assert.equal(throwTypeDiagnostics.size, 3);
+  assert.equal(throwTypeDiagnostics.size, 4);
+  assert.equal(throwTypeProfile("test/built-ins/ThrowTypeError/unique-per-realm-function-proto.js"), "throwType");
   const helper = new Map([
     ["assert.js", ""], ["sta.js", "function Test262Error(m) { this.message = m; }"],
     ["propertyHelper.js", ""], ["wellKnownIntrinsicObjects.js", ""],

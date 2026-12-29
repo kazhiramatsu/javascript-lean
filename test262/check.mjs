@@ -31,7 +31,8 @@ import { observeShield } from "./regexp-shield.mjs";
 import { isMonthLoop } from "./temporal-month.mjs";
 import { isCalendarLoop } from "./temporal-year.mjs";
 import { compileProfile, constructorScript } from "./constructor-scripts.mjs";
-import { stringOptionPath } from "./temporal-string-option.mjs";
+import { accessorPath } from "./temporal-accessor.mjs";
+import { stringOptionPath, factoryOptionPath } from "./temporal-string-option.mjs";
 import { overflowPath } from "./temporal-overflow.mjs";
 import { defaultProfile } from "./temporal-default.mjs";
 import { fieldOrderPath, observedPath } from "./temporal-observed.mjs";
@@ -42,6 +43,16 @@ import { typedCtorBufferProfile, typedCtorBufferMetadata, typedCtorBufferPlan } 
 import { typedCtorNewProfile, typedCtorNewMetadata, typedCtorNewPlan } from "./typed-ctor-new.mjs";
 import { typedSearchProfile, typedSearchMetadata, typedSearchPlan } from "./typed-search.mjs";
 import { typedCtorIndexProfile, typedCtorIndexMetadata, typedCtorIndexPlan } from "./typed-ctor-index.mjs";
+import { joinResizeProfile, joinResizeMetadata, joinResizePlan } from "./typed-join-resize.mjs";
+import { typedJoinProfile, typedJoinMetadata, typedJoinPlan } from "./typed-join.mjs";
+import { typedWindowProfile, typedWindowMetadata, typedWindowPlan } from "./typed-window.mjs";
+import { nativeScript, nativeScriptProfile, validateNativeScript } from "./source-script.mjs";
+import { nativeProfile, validateExport, exportConflict, exportMessage, observeSourceGraph } from "./source-native.mjs";
+import { sourceRealm, sourceRealmProfile, validateSourceRealm } from "./module-source-realm.mjs";
+import { inputBigProfile, inputBigMetadata, inputBigPlan } from "./typed-input-big.mjs";
+import { typedLocaleProfile, typedLocaleMetadata, typedLocalePlan } from "./typed-locale.mjs";
+import { typedInputProfile, typedInputMetadata, typedInputPlan } from "./typed-input.mjs";
+import { typedRangeProfile, typedRangeMetadata, typedRangePlan } from "./typed-range.mjs";
 import { typedSetProfile, typedSetMetadata, typedSetPlan } from "./typed-set.mjs";
 import { typedStaticProfile, typedStaticMetadata, typedStaticPlan } from "./typed-static.mjs";
 import { typedCtorProfile, typedCtorMetadata, typedCtorPlan } from "./typed-ctor.mjs";
@@ -100,7 +111,7 @@ import { meter } from "./replay-graph.mjs";
 import { compareNumbers } from "./number-strings.mjs";
 import { compareAssignments } from "./assignment-controls.mjs";
 import { argumentScript, argumentScripts, validateArgument, absentRequest, assertionCounts, namespaceGraph, namespaceScript, namespaceScripts,
-  dormant, validateDormant, observeDormant, validateNamespace, compareModules, dependenciesFor, graphSources, linkDiagnostics,
+  dormant, validateDormant, validateSourceReject, observeDormant, validateNamespace, compareModules, dependenciesFor, graphSources, linkDiagnostics,
   observeOptions, observeActive, observeReuse, observeImportScripts, observeModules, superMessage, superPath } from "./modules.mjs";
 import { compareIntrinsicNames, compareRealmNames, detachHost, factoryHost, foreignArrayHost, localArrayHost, scriptContext } from "./realm.mjs";
 import { fromAsyncKind, fromAsyncProfile, fromAsyncMetadata } from "./iterator-from-async.mjs";
@@ -115,6 +126,7 @@ import { detached } from "./regexp-detached.mjs";
 import { traceIntlBrand } from "./intl-brand.mjs";
 import { searchPowers, requirePower } from "./search-power.mjs";
 import { publicationProfile, publicationPaths, publicationPath, validatePublication, observePublication } from "./eval-publication.mjs";
+import { callTailProfile, callTailPath, callTailPaths, validateCallTail, observeCallTailDifference } from "./call-tail.mjs";
 import { templateTailProfile, tailPaths, tailPath, validateTemplateTail, stageTailHelper, observeTailDifference } from "./template-tail.mjs";
 import { validateSum, sumPaths, sumPath, observeSum } from "./sum-precise.mjs";
 import { variantPaths, variantBrandPath, variantPath, validateVariant, observeVariant } from "./intl-variants.mjs";
@@ -484,7 +496,7 @@ const modules = [
   "Test262SpeciesCaptureSlots", "Test262SpeciesCaptureCtor", "Test262SpeciesCaptureRead",
   "Test262SpeciesCaptureCall", "Test262SpeciesCaptureObservation", "Test262SpeciesCaptureLog",
   "Test262SpeciesCapture",
-  "ObjectGlobalBinding", "ObjectGlobalBindingRules",
+  "ObjectGlobalBinding", "ObjectGlobalBindingRules", "ObjectGlobalConstants",
   "Test262ModuleLocalSyntax", "Test262ModuleLocalRead", "Test262ModuleLocalExec",
   "Test262ModuleLocal",
   "Test262TlaLex", "Test262TlaSyntax", "Test262TlaOperand", "Test262TlaDeclaration",
@@ -1003,8 +1015,10 @@ const modules = [
   "ObjectInvoke", "Test262ObjectLocaleSyntax", "Test262ObjectLocaleRead", "Test262ObjectLocaleRealm",
   "Test262ObjectLocaleRun", "Test262ObjectLocaleEffects", "Test262ObjectLocaleCommands",
   "Test262ObjectLocale", "Test262ObjectLocaleReceivers",
-  "Test262DynamicImport", "Test262DynamicImportRead", "Test262DynamicDormantRead",
-  "Test262DynamicDormantMachine", "Test262DynamicDormantProof", "Test262DynamicDormant",
+  "Test262DynamicImport", "Test262DynamicImportRead", "Test262DynamicDormantRequest",
+  "Test262DynamicDormantRead",
+  "Test262DynamicDormantMachine", "Test262DynamicDormantProof", "Test262DynamicDormant", "Test262DynamicPhased",
+  "Test262DynamicSourceRead", "Test262DynamicSourceLoad", "Test262DynamicSource",
   "ObjectCompound", "ObjectCompoundOrder", "ObjectCompoundBinary", "Test262NumberExponent",
   "Test262CompoundNumbers",
   "Test262CompoundArithmetic", "Test262CompoundLex", "Test262CompoundSyntax", "Test262CompoundRead",
@@ -1023,6 +1037,7 @@ const modules = [
   "Test262StringSearchState", "Test262StringSearchRead", "Test262StringSearch",
   "Test262DynamicActiveSyntax", "Test262DynamicActiveRead", "Test262DynamicActiveRealm",
   "Test262DynamicActiveWith", "Test262DynamicActiveRequest", "Test262DynamicActiveScript",
+  "Test262DynamicSourceObject", "Test262DynamicSourceObjectProof",
   "Test262DynamicActiveTarget", "Test262DynamicActiveRun", "Test262DynamicLeaf",
   "Test262DynamicTiming", "Test262DynamicRefusal", "Test262DynamicDiagnostic",
   "ObjectCompoundEnv", "Test262CompoundEnvSyntax", "Test262CompoundEnvRead",
@@ -3238,14 +3253,30 @@ const modules = [
   "Test262TemporalDefaultPrepare", "Test262TemporalDefaultResult", "Test262TemporalDefault",
   "ObjectTemporalCoerceOptionRealm", "ObjectTemporalCoerceOptionTrace", "ObjectTemporalCoerceOptionBag",
   "ObjectTemporalCoerceOptionGate", "ObjectTemporalCoerceOptionStops", "Test262TemporalStringOptionSyntax",
-  "ObjectTemporalExactDate", "ObjectTemporalExactMaximal", "ObjectTemporalExactBalance",
+  "ObjectTemporalExactDate", "ObjectTemporalExactMaximal", "ObjectTemporalExactBalance", "ObjectTemporalExactResidual",
   "ObjectTemporalExactDifference", "Test262TemporalStringOptionDelta",
-  "Test262TemporalStringOptionRead", "Test262TemporalStringOptionCompute", "Test262TemporalStringOptionSample",
-  "Test262TemporalStringOptionObject", "Test262TemporalStringOptionContext", "Test262TemporalStringOptionInvoke",
+  "ObjectTemporalRenderFields", "ObjectTemporalRenderISO",
+  "ObjectTemporalRenderDuration", "ObjectTemporalRenderResult",
+  "Test262TemporalStringOptionRead", "Test262TemporalStringOptionValue",
+  "Test262TemporalStringOptionInline", "Test262TemporalStringOptionPeriod",
+  "ObjectTemporalAddStep", "ObjectTemporalAddResult", "Test262TemporalStringOptionAdd",
+  "Test262TemporalStringOptionPatch",
+  "Test262TemporalStringOptionCompute", "Test262TemporalStringOptionSample",
+  "Test262TemporalStringOptionObject", "Test262TemporalStringOptionContext",
+  "Test262TemporalStringOptionProvided", "Test262TemporalStringOptionInvoke",
   "Test262TemporalStringOptionLoop", "Test262TemporalStringOption",
   "Test262TemporalOverflowSyntax", "Test262TemporalOverflowRead", "Test262TemporalOverflowOptions",
   "Test262TemporalOverflowItems", "Test262TemporalOverflowConversion", "Test262TemporalOverflowInvoke",
   "Test262TemporalOverflowLoop", "Test262TemporalOverflowMethod", "Test262TemporalOverflow",
+  "Test262TemporalFactoryOptionSyntax", "Test262TemporalFactoryOptionRead",
+  "Test262TemporalFactoryOptionFields", "Test262TemporalFactoryOptionResult",
+  "Test262TemporalFactoryOptionCheck", "Test262TemporalFactoryOptionEntry",
+  "Test262TemporalFactoryOptionWalk", "Test262TemporalFactoryOptionArray",
+  "Test262TemporalFactoryOptionBlock", "Test262TemporalFactoryOption",
+  "ObjectTemporalProjection", "ObjectTemporalProjectionLaws",
+  "Test262TemporalAccessorSyntax", "Test262TemporalAccessorRead", "Test262TemporalAccessorCheck",
+  "Test262TemporalAccessorRealm", "Test262TemporalAccessorGet", "Test262TemporalAccessorRun",
+  "Test262TemporalAccessor",
   "Test262AsyncLiteralSuperRead", "Test262AsyncLiteralSuperEnter", "Test262AsyncLiteralSuperJobs",
   "Test262AsyncLiteralSuper",
   "Test262TypedColumnConvert", "Test262TypedColumnWrites", "Test262TypedColumn",
@@ -3297,7 +3328,7 @@ const modules = [
   "ObjectCallSequence", "Test262CallMemberSyntax", "Test262CallMemberRead", "Test262CallMemberRealm",
   "Test262CallMemberOrder", "Test262CallMemberRun", "Test262CallMember",
   "Test262DescriptorHiddenLoop", "Test262DescriptorHiddenScope", "Test262DescriptorHiddenRun",
-  "Test262DescriptorHiddenRead", "Test262DescriptorHidden", "Test262SelectDescriptor",
+  "Test262DescriptorHiddenRead", "Test262DescriptorHidden",
   "ObjectCallConstruct", "Test262CallInvalidRead", "Test262CallInvalidDispatch",
   "Test262CallInvalidCatch", "Test262CallInvalid",
   "ObjectTypedTransfer", "ObjectTypedTransferRun", "ObjectTypedTransferLaws",
@@ -3331,8 +3362,257 @@ const modules = [
   "Test262EntrySequenceCode", "Test262EntrySequenceRealm", "Test262EntrySequenceStep",
   "Test262EntrySequenceCall", "Test262EntrySequenceRun", "Test262EntrySequenceHooks",
   "Test262EntrySequenceLoop", "Test262EntrySequenceRead", "Test262EntrySequence",
+  "Test262EvalForeignRead", "Test262EvalForeignRoute", "Test262EvalForeignEffects",
+  "Test262EvalForeign",
+  "Test262TypedSetTablesNumeric", "Test262TypedSetTablesRun", "Test262TypedSetTablesSyntax",
+  "Test262TypedSetTablesRead", "Test262TypedSetTablesReady", "Test262TypedSetTablesEntry",
+  "Test262TypedSetTables",
+  "Test262CallCaptureRead", "Test262CallCaptureWorld", "Test262CallCaptureLaws",
+  "Test262CallCaptureProbe", "Test262CallCapture",
+  "ObjectPrototypeChange", "ObjectPrototypeChangeRules", "Test262PrototypeChangeRealm",
+  "Test262PrototypeChangeTerms", "Test262PrototypeChangeEval", "Test262PrototypeChangeRun",
+  "Test262PrototypeChangeSyntax", "Test262PrototypeChangeRead", "Test262PrototypeChange",
+  "Test262CallBaseReference", "Test262CallBaseRead", "Test262CallBaseHeap", "Test262CallBaseEffects",
+  "Test262CallBase",
+  "Test262CallTailEnvironment", "Test262CallTailTransfer", "Test262CallTailStep",
+  "Test262CallTailTrace", "Test262CallTailRead", "Test262CallTail",
+  "Test262TypedSetSlotsDispatch", "Test262TypedSetSlotsGetter", "Test262TypedSetSlotsRead",
+  "Test262TypedSetSlotsCells", "Test262TypedSetSlotsVisit", "Test262TypedSetSlots",
+  "ObjectPrototypeBoundary", "ObjectPrototypeBoundarySet", "Test262PrototypeBoundaryData",
+  "Test262PrototypeBoundaryRealm", "Test262PrototypeBoundaryCall", "Test262PrototypeBoundaryRun",
+  "Test262PrototypeBoundaryRead", "Test262PrototypeBoundary",
+  "Test262PrototypeAttributesBase", "Test262PrototypeAttributesRun",
+  "Test262PrototypeAttributesRead", "Test262PrototypeAttributes",
+  "Test262TypedSetPrimitiveBox", "Test262TypedSetPrimitiveCast", "Test262TypedSetPrimitiveRead",
+  "Test262TypedSetPrimitiveRun", "Test262TypedSetPrimitiveTrace", "Test262TypedSetPrimitive",
+  "ObjectBoundChain", "Test262BoundNewTargetRealm", "Test262BoundNewTargetRun",
+  "Test262BoundNewTargetRead", "Test262BoundNewTarget",
+  "Test262TypedSetBigIntSyntax", "Test262TypedSetBigIntRead", "Test262TypedSetBigIntMachine",
+  "Test262TypedSetBigIntStep", "Test262TypedSetBigIntOrder", "Test262TypedSetBigInt",
+  "Test262TypedSetWidth",
+  "ObjectPrimitivePut", "ObjectPrimitivePutLaws", "Test262ReferencePrimitiveRealm",
+  "Test262ReferencePrimitiveTrap", "Test262ReferencePrimitiveRun", "Test262ReferencePrimitiveRules",
+  "Test262ReferencePrimitiveTrace", "Test262ReferencePrimitiveRead", "Test262ReferencePrimitive",
+  "Test262TypedSetContentRead", "Test262TypedSetContentEffect", "Test262TypedSetContentVisit",
+  "Test262TypedSetContent",
+  "Test262ReferenceMissingState", "Test262ReferenceMissingRun", "Test262ReferenceMissingRead",
+  "Test262ReferenceMissing",
+  "ObjectBoundLength", "ObjectBoundMetadata", "ObjectBoundMetadataRules",
+  "Test262BoundMetadataSyntax", "Test262BoundMetadataRealm", "Test262BoundMetadataChain",
+  "Test262BoundMetadataRun", "Test262BoundMetadataValues", "Test262BoundMetadataTerms",
+  "Test262BoundMetadataRead", "Test262BoundMetadata",
+  "Test262ReferenceDeleteState", "Test262ReferenceDeleteRun", "Test262ReferenceDeleteRead",
+  "Test262ReferenceDelete",
+  "ObjectTypedRangeBytes", "ObjectTypedRangeLimit", "ObjectTypedRangeLanes",
+  "ObjectTypedRangePrepare", "Test262TypedRangeRead", "Test262TypedRangeRealm",
+  "Test262TypedRangeSource", "Test262TypedRangeObserve", "Test262TypedRange",
+  "Test262TypedRangeGateRead", "Test262TypedRangeGateEffect", "Test262TypedRangeGate",
+  "Test262ReferenceUpdatePosition", "Test262ReferenceUpdateGetter", "Test262ReferenceUpdateRun",
+  "Test262ReferenceUpdateRead", "Test262ReferenceUpdate",
+  "ObjectReflect", "ObjectReflectRules", "ObjectReflectTrap", "ObjectReflectOrdinary",
+  "Test262ReflectAbruptSyntax", "Test262ReflectAbruptRealm", "Test262ReflectAbruptCall",
+  "Test262ReflectAbruptRun", "Test262ReflectAbruptTerms", "Test262ReflectAbruptRead",
+  "Test262ReflectAbrupt",
+  "Test262TypedRangeFillRead", "Test262TypedRangeFillWrites", "Test262TypedRangeFillObserve",
+  "Test262TypedRangeFill",
+  "Test262ReferenceVoidCall", "Test262ReferenceVoidRun", "Test262ReferenceVoidRead",
+  "Test262ReferenceVoid",
+  "ObjectArrayDenseFill", "Test262TypedRangeDetachRead", "Test262TypedRangeDetachShape",
+  "Test262TypedRangeDetachRealm", "Test262TypedRangeDetach",
+  "Test262ReflectDataScope", "Test262ReflectDataCall", "Test262ReflectDataObserve",
+  "Test262ReflectDataRun", "Test262ReflectDataTerms", "Test262ReflectDataRead", "Test262ReflectData",
+  "Test262ReferenceFieldsState", "Test262ReferenceFieldsProgram", "Test262ReferenceFieldsTrace",
+  "Test262ReferenceFieldsEffects", "Test262ReferenceFieldsRead", "Test262ReferenceFields",
+  "Test262TypedRangeReturnRead", "Test262TypedRangeReturnCoerce", "Test262TypedRangeReturnFinish",
+  "Test262TypedRangeReturnShadow", "Test262TypedRangeReturn",
+  "Test262ReflectSetterSyntax", "Test262ReflectSetterCall", "Test262ReflectSetterRun",
+  "Test262ReflectSetterTerms", "Test262ReflectSetterRead", "Test262ReflectSetter",
+  "Test262ReferenceLineageRealm", "Test262ReferenceLineageChain", "Test262ReferenceLineageKinds",
+  "Test262ReferenceLineageClosed", "Test262ReferenceLineageRead", "Test262ReferenceLineage",
+  "ObjectReflectPrevent", "Test262ReflectExtensibleRealm", "Test262ReflectExtensibleCall",
+  "Test262ReflectExtensibleRun", "Test262ReflectExtensibleRead", "Test262ReflectExtensible",
+  "Test262ReferenceCounterUpdate", "Test262ReferenceCounterSetup", "Test262ReferenceCounterCall",
+  "Test262ReferenceCounterRun", "Test262ReferenceCounterRead", "Test262ReferenceCounter",
+  "ObjectTypedWindowPrepare", "ObjectTypedWindowBounds", "ObjectTypedWindowBytes",
+  "Test262TypedWindowRead", "Test262TypedWindowCast", "Test262TypedWindowShape",
+  "Test262TypedWindowMemory", "Test262TypedWindowInvoke", "Test262TypedWindow",
+  "ObjectReflectConstruct", "Test262ReflectConstructCall", "Test262ReflectConstructRun",
+  "Test262ReflectConstructRead", "Test262ReflectConstruct",
+  "Test262TypedWindowGateRead", "Test262TypedWindowGateEffect", "Test262TypedWindowGate",
+  "ObjectIdentityCompare", "Test262ObjectIdentityTerms", "Test262ObjectIdentityRun",
+  "Test262ObjectIdentityRead", "Test262ObjectIdentity",
+  "Test262TypedWindowSizesRead", "Test262TypedWindowSizesProperties", "Test262TypedWindowSizes",
+  "Test262ReferenceAliasesArray", "Test262ReferenceAliasesEffects", "Test262ReferenceAliasesString",
+  "Test262ReferenceAliasesRead", "Test262ReferenceAliases",
+  "ObjectDynamicFormals", "Test262DynamicFormalsBody", "Test262DynamicFormalsRun",
+  "Test262DynamicFormalsRead", "Test262DynamicFormals",
+  "Test262DescriptorSnapshotRules", "Test262DescriptorSnapshotRead", "Test262DescriptorSnapshot",
+  "ObjectTypedJoin", "Test262TypedJoinLoop", "Test262TypedJoinSeparator", "Test262TypedJoinRead",
+  "Test262TypedJoin",
+  "Test262AccessorBuiltinFormat", "Test262AccessorBuiltinRealm", "Test262AccessorBuiltinProbe",
+  "Test262AccessorBuiltinCatch", "Test262AccessorBuiltinRead", "Test262AccessorBuiltin",
+  "Test262TypedWindowDiffRead", "Test262TypedWindowDiffString", "Test262TypedWindowDiff",
+  "Test262TypedInternalRead", "Test262TypedInternalKeys", "Test262TypedInternal",
+  "Test262TypedJoinDetachRead", "Test262TypedJoinDetachChange", "Test262TypedJoinDetach",
+  "Test262DescriptorCallbacksBody", "Test262DescriptorCallbacksInstall",
+  "Test262DescriptorCallbacksObserve", "Test262DescriptorCallbacksRun",
+  "Test262DescriptorCallbacksRead", "Test262DescriptorCallbacks", "Test262SelectDescriptor",
+  "Test262AccessorCatalogueRealm", "Test262AccessorCatalogueAccess", "Test262AccessorCatalogueProbe",
+  "Test262AccessorCatalogueRead", "Test262AccessorCataloguePartition", "Test262AccessorCatalogue",
+  "Test262TypedJoinGrowthMemory", "Test262TypedJoinGrowthRead", "Test262TypedJoinGrowth",
+  "Test262TypedJoinResize", "Test262TypedJoinOnce",
+  "Test262BoundIntrinsicCall", "Test262BoundIntrinsicInstall", "Test262BoundIntrinsicObserve",
+  "Test262BoundIntrinsicRun", "Test262BoundIntrinsicRead", "Test262BoundIntrinsic",
+  "Test262BoundDispatchCore", "Test262BoundDispatchShadow", "Test262BoundDispatchRun",
+  "Test262BoundDispatchRead", "Test262BoundDispatch",
+  "Test262ModuleSourceRealm", "Test262ModuleSourceSlots", "Test262ModuleSourceRealmRead", "Test262ModuleSourceRealmProof",
+  "Test262ModuleSourceBinding", "Test262ModuleSourceBindingRead", "Test262ModuleSourceExport",
+  "Test262ModuleSourceAwait",
+  "Test262ModuleSourceThrows", "Test262ModuleSourceIndirect",
+  "Test262ModuleSourceRefusalScript", "Test262ModuleSourceRefusalLoad", "Test262ModuleSourceRefusalQueue", "Test262ModuleSourceRefusal",
+  "Test262ObjectAttributesLocked", "Test262ObjectAttributesLoop", "Test262ObjectAttributesCreation",
+  "Test262ObjectAttributesOutcome", "Test262ObjectAttributesRead", "Test262ObjectAttributes",
+  "ObjectTypedInput", "ObjectTypedInputRun", "Test262TypedInputRead", "Test262TypedInputRealm",
+  "Test262TypedInput",
+  "ObjectTypedInputSim", "Test262TypedInputCellsRead", "Test262TypedInputCellsRealm",
+  "Test262TypedInputCellsStorage", "Test262TypedInputCells",
+  "Test262PrototypeGlobalsRealm", "Test262PrototypeGlobalsValues", "Test262PrototypeGlobalsEval",
+  "Test262PrototypeGlobalsRun", "Test262PrototypeGlobalsTerms", "Test262PrototypeGlobalsRead",
+  "Test262PrototypeGlobals",
+  "Test262PrototypeGuardsFacts", "Test262PrototypeGuardsTrial", "Test262PrototypeGuardsRun",
+  "Test262PrototypeGuardsTerms", "Test262PrototypeGuardsRead", "Test262PrototypeGuards",
+  "Test262TypedInputHooksRead", "Test262TypedInputHooksMachine", "Test262TypedInputHooksEffects",
+  "Test262TypedInputHooks",
+  "Test262OperatorTypeofProxy", "Test262OperatorTypeofRealm", "Test262OperatorTypeofExpression",
+  "Test262OperatorTypeofSeries", "Test262OperatorTypeofRead", "Test262OperatorTypeof",
+  "Test262EvalSpacingText", "Test262EvalSpacingState", "Test262EvalSpacingSeries",
+  "Test262EvalSpacingRead", "Test262EvalSpacing",
+  "Test262TypedInputBigRead", "Test262TypedInputBigMachine", "Test262TypedInputBigEffect",
+  "Test262TypedInputBig",
+  "Test262TypedInputWidth",
+  "Test262ThrowerIntrinsicRealm", "Test262ThrowerIntrinsicOrder", "Test262ThrowerIntrinsicRun",
+  "Test262ThrowerIntrinsicTerms", "Test262ThrowerIntrinsicRead", "Test262ThrowerIntrinsic",
+  "Test262StringUnitsCall", "Test262StringUnitsTable", "Test262StringUnitsLoop",
+  "Test262StringUnitsRead", "Test262StringUnits",
+  "ObjectTypedLocale", "Test262TypedLocaleRead", "Test262TypedLocaleRealm",
+  "Test262TypedLocaleFailure", "Test262TypedLocale",
+  "Test262ThrowerRealmCall", "Test262ThrowerRealmRun", "Test262ThrowerRealmTerms",
+  "Test262ThrowerRealmRead", "Test262ThrowerRealm",
+  "Test262StringLegacyDigits", "Test262StringLegacyRead", "Test262StringLegacy",
+  "Test262StringLineEvalText", "Test262StringLineEvalState", "Test262StringLineEval",
+  "Test262GlobalConstructorProbe", "Test262GlobalConstructorSlots", "Test262GlobalConstructorNew",
+  "Test262GlobalConstructorRun", "Test262GlobalConstructorRead", "Test262GlobalConstructor",
+  "ObjectTypedLocaleParts", "Test262TypedLocaleFormatLiteral", "Test262TypedLocaleFormatNative",
+  "Test262TypedLocaleFormatRead", "Test262TypedLocaleFormat",
+  "Test262TypedLocaleTagRead", "Test262TypedLocaleTag",
+  "Test262TypedLocaleCaptureBox", "Test262TypedLocaleCapture",
+  "Test262StringPairRealm", "Test262StringPairCompare", "Test262StringPairRun",
+  "Test262StringPairRead", "Test262StringPair",
+  "Test262AccessorSurfaceSlots", "Test262AccessorSurfaceGetter", "Test262AccessorSurfaceMetadata",
+  "Test262AccessorSurfaceRun", "Test262AccessorSurfaceTerms", "Test262AccessorSurfaceRead",
+  "Test262AccessorSurface",
 ];
 const checks = [
+  "Test262AccessorSurfaceAudit", "Test262AccessorSurfaceOrdinary", "Test262AccessorSurfaceWrong",
+  "Test262AccessorSurfaceBoundary",
+  "Test262StringPairTests",
+
+  "Test262TypedLocaleTagTests",
+  "Test262TypedLocaleFormatTests",
+  "Test262GlobalConstructorAudit", "Test262GlobalConstructorOrdinary",
+  "Test262GlobalConstructorWrong", "Test262GlobalConstructorBoundary",
+  "Test262StringLineEvalTests",
+  "Test262StringLegacyTests",
+  "Test262ThrowerRealmAudit", "Test262ThrowerRealmOrdinary", "Test262ThrowerRealmWrong",
+  "Test262ThrowerRealmBoundary",
+  "Test262TypedLocaleTests",
+  "Test262StringUnitsTests",
+  "Test262ThrowerIntrinsicAudit", "Test262ThrowerIntrinsicOrdinary", "Test262ThrowerIntrinsicHelper",
+  "Test262ThrowerIntrinsicWrong", "Test262ThrowerIntrinsicBoundary",
+
+  "Test262TypedInputBigTests",
+  "Test262EvalSpacingTests",
+  "Test262OperatorTypeofTests",
+  "Test262TypedInputHooksTests",
+  "Test262PrototypeGuardsAudit", "Test262PrototypeGuardsOrdinary", "Test262PrototypeGuardsHelper",
+  "Test262PrototypeGuardsWrong", "Test262PrototypeGuardsBoundary",
+  "Test262PrototypeGlobalsAudit", "Test262PrototypeGlobalsOrdinary", "Test262PrototypeGlobalsWrong",
+  "Test262PrototypeGlobalsBoundary",
+  "Test262TypedInputCellsTests",
+  "Test262TypedInputTests",
+  "Test262ModuleSourceIndirectTests",
+  "Test262ModuleSourceRefusalTests",
+  "Test262ModuleSourceAwaitTests",
+  "Test262ModuleSourceExportTests", "Test262ModuleSourceRealmTests",
+  "Test262ObjectAttributesTests",
+  "Test262BoundDispatchAudit", "Test262BoundDispatchOrdinary", "Test262BoundDispatchWrong",
+  "Test262BoundDispatchBoundary",
+  "Test262BoundIntrinsicAudit", "Test262BoundIntrinsicOrdinary", "Test262BoundIntrinsicWrong",
+  "Test262BoundIntrinsicBoundary",
+
+  "Test262TypedJoinResizeTests", "Test262TypedJoinGrowthTests",
+  "Test262AccessorCatalogueTests",
+  "Test262DescriptorCallbacksAudit", "Test262DescriptorCallbacksOrdinary",
+  "Test262DescriptorCallbacksWrong", "Test262DescriptorCallbacksBoundary",
+  "Test262TypedJoinDetachTests",
+  "Test262TypedInternalTests",
+  "Test262TypedWindowDiffTests",
+  "Test262AccessorBuiltinTests",
+  "Test262TypedJoinTests",
+  "Test262DescriptorSnapshotAudit", "Test262DescriptorSnapshotHelper",
+  "Test262DescriptorSnapshotWrong", "Test262DescriptorSnapshotBoundary",
+  "Test262DynamicFormalsAudit", "Test262DynamicFormalsOrdinary", "Test262DynamicFormalsWrong",
+  "Test262DynamicFormalsBoundary",
+  "Test262ReferenceAliasesTests",
+  "Test262TypedWindowSizesTests",
+  "Test262ObjectIdentityAudit", "Test262ObjectIdentityOrdinary", "Test262ObjectIdentityWrong",
+  "Test262ObjectIdentityBoundary",
+  "Test262TypedWindowGateTests",
+  "Test262ReflectConstructAudit", "Test262ReflectConstructOrdinary", "Test262ReflectConstructWrong",
+  "Test262ReflectConstructBoundary",
+  "Test262TypedWindowTests",
+  "Test262ReferenceCounterTests",
+  "Test262ReflectExtensibleAudit", "Test262ReflectExtensibleOrdinary",
+  "Test262ReflectExtensibleWrong", "Test262ReflectExtensibleBoundary",
+  "Test262ReferenceLineageTests",
+  "Test262ReflectSetterAudit", "Test262ReflectSetterOrdinary", "Test262ReflectSetterWrong",
+  "Test262ReflectSetterBoundary",
+  "Test262TypedRangeReturnTests",
+  "Test262ReferenceFieldsTests",
+  "Test262ReflectDataAudit", "Test262ReflectDataOrdinary", "Test262ReflectDataHelper",
+  "Test262ReflectDataWrong", "Test262ReflectDataBoundary", "Test262ReflectDataCompare",
+  "Test262TypedRangeDetachTests",
+  "Test262ReferenceVoidTests",
+  "Test262TypedRangeFillTests",
+  "Test262ReflectAbruptAudit", "Test262ReflectAbruptOrdinary", "Test262ReflectAbruptWrong",
+  "Test262ReflectAbruptBoundary",
+  "Test262ReferenceUpdateTests",
+  "Test262TypedRangeGateTests",
+  "Test262TypedRangeTests",
+  "Test262ReferenceDeleteTests",
+  "Test262BoundMetadataAudit", "Test262BoundMetadataOrdinary", "Test262BoundMetadataHelper",
+  "Test262BoundMetadataWrong", "Test262BoundMetadataBoundary",
+  "Test262ReferenceMissingTests",
+  "Test262TypedSetContentTests",
+  "Test262ReferencePrimitiveTests",
+
+  "Test262TypedSetBigIntTests",
+  "Test262BoundNewTargetAudit", "Test262BoundNewTargetOrdinary", "Test262BoundNewTargetWrong",
+  "Test262BoundNewTargetBoundary",
+  "Test262TypedSetPrimitiveTests",
+  "Test262PrototypeAttributesAudit", "Test262PrototypeAttributesHelper",
+  "Test262PrototypeAttributesWrong", "Test262PrototypeAttributesBoundary",
+  "Test262PrototypeBoundaryAudit", "Test262PrototypeBoundaryOrdinary",
+  "Test262PrototypeBoundaryLegacy", "Test262PrototypeBoundaryLegacyWrong",
+  "Test262PrototypeBoundaryWrong", "Test262PrototypeBoundaryBoundary",
+  "Test262TypedSetSlotsTests",
+  "Test262CallBaseTests", "Test262CallTailTests",
+  "Test262PrototypeChangeAudit", "Test262PrototypeChangeOrdinary", "Test262PrototypeChangeLegacy",
+  "Test262PrototypeChangeLegacyWrong", "Test262PrototypeChangeWrong",
+  "Test262PrototypeChangeBoundary",
+  "Test262CallCaptureTests",
+  "Test262TypedSetTablesTests",
+  "Test262EvalForeignTests",
   "Test262EntrySequenceCompare",
   "Test262EntrySequenceAudit", "Test262EntrySequenceOrdinary", "Test262EntrySequenceWrong",
   "Test262EntrySequenceBoundary",
@@ -3454,7 +3734,8 @@ const checks = [
   "Test262ForwardReceiverBoundary",
   "Test262TypedSpeciesInheritedTests",
   "Test262TypedSpeciesDefaultTests",
-  "Test262TemporalStringOptionTests",
+  "Test262TemporalAccessorTests",
+  "Test262TemporalDraftDays", "Test262TemporalStringOptionTests", "Test262TemporalFactoryOptionTests",
   "Test262TemporalOverflowTests",
   "Test262TemporalDefaultTests", "Test262TemporalFieldOrderTests",
   "Test262TemporalIncrementTests", "Test262TemporalObservedTests",
@@ -4469,7 +4750,7 @@ const checks = [
   "Test262StringRegExpAudit", "Test262StringRegExpBoundary", "Test262StringRegExpGetter",
   "Test262StringRegExpMatch",
   "Test262CompoundEnvTests",
-  "Test262DynamicLeafTests", "Test262DynamicDiagnosticTests",
+  "Test262DynamicSourceObjectTests", "Test262DynamicLeafTests", "Test262DynamicDiagnosticTests",
   "Test262StringSearchAudit", "Test262StringSearchBoundary", "Test262StringSearchEffects",
   "Test262StringSearchWindow",
   "Test262UnicodeAudit", "Test262UnicodeScriptAudit",
@@ -4477,7 +4758,7 @@ const checks = [
   "Test262StringPositionAudit", "Test262StringPositionBoundary", "Test262StringPositionDirect",
   "Test262StringPositionErrors",
   "Test262CompoundTests",
-  "Test262DynamicDormantTests",
+  "Test262DynamicDormantTests", "Test262DynamicPhasedTests", "Test262DynamicSourceTests",
   "Test262ObjectLocaleTests",
   "Test262AsyncGeneratorBrandTests",
   "Test262StringMethodRealmAudit", "Test262StringMethodRealmBorrow",
@@ -4859,11 +5140,13 @@ const checks = [
   "ObjectAssignAudit", "Test262AssignAudit", "Test262AssignControls",
   "ObjectProxyAudit", "ObjectPrototypeAudit", "Test262AssignProxyAudit", "ObjectProxyControls",
   "ObjectArrayAudit", "Test262AssignArrayAudit", "Test262AssignArrayBoundary", "Test262AssignArrayControls"];
-const importScripts = new Set([...streamProfiles, ...optionScripts, ...argumentScripts, ...namespaceScripts, "asyncDynamic", "asyncMissing", "asyncThen", "asyncThenGlobal"]);
+const importScripts = new Set(["asyncSourceRefusal", "asyncSourceIndirect", "asyncSourceAwait", ...streamProfiles, ...optionScripts, ...argumentScripts, ...namespaceScripts, "asyncSourceReject", "asyncDynamic", "asyncMissing", "asyncThen", "asyncThenGlobal"]);
 const moduleGraphs = new Set([
+  "moduleSourceExport", "moduleSourceRealm", "moduleSourceRealmHelper",
   cycleProfile, metaProfile, "dynamicUnaryRejected", "dynamicCoveredRejected",
   ...onceProfiles,
   "dynamicFresh", "asyncDynamicReuse", "moduleAsyncReuse",
+  "dynamicSourceObject", "dynamicSourceObjectSloppy",
   "dynamicOptionOrder", "dynamicInvoke", "dynamicLeaf", "dynamicLeafSloppy", "dynamicDiagnostic", "dynamicDiagnosticSloppy",
   "moduleAsyncOrder", "moduleOrderEdition",
   ...importScripts, "moduleAsyncSpace", "moduleAsyncDynamic", "moduleAsyncThen",
@@ -5167,6 +5450,8 @@ const profiles = {
   objectLocale: { phase: "positive", template: "ObjectLocale" },
   objectLocaleHelper: { phase: "positive", template: "ObjectLocale", includes: ["propertyHelper.js"] },
   objectLocaleStrict: { phase: "positive", template: "ObjectLocaleStrict" },
+  dynamicSourceDormant: { phase: "positive", template: "DynamicSource" },
+  dynamicSourceClosure: { phase: "positive", template: "DynamicSource" },
   dynamicDormant: { phase: "positive", template: "DynamicDormant" },
   dynamicClosure: { phase: "positive", template: "DynamicDormant" },
   compound: { phase: "positive", template: "Compound" },
@@ -5176,6 +5461,8 @@ const profiles = {
   propertyEscapes: { phase: "positive", template: "PropertyEscapes", includes: ["regExpUtils.js"] },
   unicodeDeclarations: { phase: "positive", template: "UnicodeDeclarations" },
   stringSearch: { phase: "positive", template: "StringSearch" },
+  dynamicSourceObject: { phase: "positive", template: "DynamicSourceObject" },
+  dynamicSourceObjectSloppy: { phase: "positive", template: "DynamicSourceObjectSloppy" },
   dynamicLeaf: { phase: "positive", template: "DynamicLeaf" },
   dynamicLeafSloppy: { phase: "positive", template: "DynamicLeafSloppy" },
   compoundEnv: { phase: "positive", template: "CompoundEnv" },
@@ -5411,6 +5698,8 @@ const profiles = {
   temporalOffsetHelper: { phase: "positive", template: "TemporalOffsetHelper", includes: ["temporalHelpers.js"] },
   temporalLimits: { phase: "positive", template: "TemporalLimits" },
   temporalWall: { phase: "positive", template: "TemporalWall" },
+  temporalFactoryOption: { phase: "positive", template: "TemporalFactoryOption", includes: ["compareArray.js","temporalHelpers.js"] },
+  temporalAccessor: { phase: "positive", template: "TemporalAccessor" },
   temporalStringOption: { phase: "positive", template: "TemporalStringOption", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalOverflow: { phase: "positive", template: "TemporalOverflow" },
   temporalDefault: { phase: "positive", template: "TemporalDefault" },
@@ -6082,6 +6371,8 @@ const profiles = {
   typedCallbackThisSloppy: { phase: "positive", template: "TypedCallbackThisSloppy", includes: ["testTypedArray.js"] },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
+  callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
+  callTailSloppy: { phase: "positive", template: "CallTailSloppy", includes: ["tcoHelper.js"] },
   templateTailStrict: { phase: "positive", template: "TemplateTailStrict", includes: ["tcoHelper.js"] },
   statementPair: { phase: "positive", template: "StatementPair" },
   typedCallbackLength: { phase: "positive", template: "TypedCallbackLength", includes: ["testTypedArray.js"] },
@@ -6214,6 +6505,92 @@ const profiles = {
   evalInheritedStrict: { phase: "positive", template: "EvalInheritedStrict" },
   entrySequence: { phase: "positive", template: "EntrySequence" },
   entrySequenceCompare: { phase: "positive", template: "EntrySequenceCompare", includes: ["compareArray.js"] },
+  evalForeignSloppy: { phase: "positive", template: "EvalForeignSloppy" },
+  typedSetTables: { phase: "positive", template: "TypedSetTables", includes: ["testTypedArray.js","compareArray.js"] },
+  callCapture: { phase: "positive", template: "CallCapture" },
+  prototypeChange: { phase: "positive", template: "PrototypeChange" },
+  prototypeAccessor: { phase: "positive", template: "PrototypeAccessor" },
+  callBaseSloppy: { phase: "positive", template: "CallBaseSloppy" },
+  typedSetSlots: { phase: "positive", template: "TypedSetSlots", includes: ["testTypedArray.js"] },
+  prototypeBoundary: { phase: "positive", template: "PrototypeBoundary" },
+  prototypeBoundaryLegacy: { phase: "positive", template: "PrototypeBoundaryLegacy" },
+  prototypeAttributes: { phase: "positive", template: "PrototypeAttributes", includes: ["propertyHelper.js"] },
+  typedSetPrimitive: { phase: "positive", template: "TypedSetPrimitive", includes: ["testTypedArray.js","compareArray.js"] },
+  boundNewTarget: { phase: "positive", template: "BoundNewTarget" },
+  typedSetBigInt: { phase: "positive", template: "TypedSetBigInt", includes: ["testTypedArray.js"] },
+  typedSetWidth: { phase: "positive", template: "TypedSetWidth", includes: [] },
+  referencePrimitiveRealm: { phase: "positive", template: "ReferencePrimitiveRealm" },
+  referencePrimitive: { phase: "positive", template: "ReferencePrimitive" },
+  typedSetContent: { phase: "positive", template: "TypedSetContent", includes: ["testTypedArray.js"] },
+  referenceMissing: { phase: "positive", template: "ReferenceMissing" },
+  referenceMissingStrict: { phase: "positive", template: "ReferenceMissingStrict" },
+  boundMetadata: { phase: "positive", template: "BoundMetadata" },
+  boundMetadataHelper: { phase: "positive", template: "BoundMetadata", includes: ["propertyHelper.js"] },
+  referenceDelete: { phase: "positive", template: "ReferenceDelete" },
+  referenceDeleteSloppy: { phase: "positive", template: "ReferenceDeleteSloppy" },
+  typedRange: { phase: "positive", template: "TypedRange", includes: ["compareArray.js","testTypedArray.js"] },
+  typedRangeGate: { phase: "positive", template: "TypedRangeGate", includes: ["testTypedArray.js"] },
+  referenceUpdate: { phase: "positive", template: "ReferenceUpdate" },
+  reflectAbrupt: { phase: "positive", template: "ReflectAbrupt" },
+  typedRangeFill: { phase: "positive", template: "TypedRangeFill", includes: ["compareArray.js","testTypedArray.js"] },
+  referenceVoid: { phase: "positive", template: "ReferenceVoid" },
+  referenceVoidSloppy: { phase: "positive", template: "ReferenceVoidSloppy" },
+  typedRangeDetach: { phase: "positive", template: "TypedRangeDetach", includes: ["testTypedArray.js","detachArrayBuffer.js"] },
+  reflectData: { phase: "positive", template: "ReflectData" },
+  reflectDataCompare: { phase: "positive", template: "ReflectDataCompare", includes: ["compareArray.js"] },
+  reflectDataHelper: { phase: "positive", template: "ReflectData", includes: ["propertyHelper.js"] },
+  referenceFields: { phase: "positive", template: "ReferenceFields" },
+  typedRangeReturn: { phase: "positive", template: "TypedRangeReturn", includes: ["testTypedArray.js"] },
+  reflectSetter: { phase: "positive", template: "ReflectSetter" },
+  referenceLineage: { phase: "positive", template: "ReferenceLineage" },
+  reflectExtensible: { phase: "positive", template: "ReflectExtensible" },
+  referenceCounter: { phase: "positive", template: "ReferenceCounter" },
+  typedWindow: { phase: "positive", template: "TypedWindow", includes: ["testTypedArray.js","compareArray.js"] },
+  reflectConstruct: { phase: "positive", template: "ReflectConstruct" },
+  typedWindowGate: { phase: "positive", template: "TypedWindowGate", includes: ["testTypedArray.js"] },
+  objectIdentity: { phase: "positive", template: "ObjectIdentity" },
+  typedWindowSizes: { phase: "positive", template: "TypedWindowSizes", includes: ["testTypedArray.js"] },
+  referenceAliases: { phase: "positive", template: "ReferenceAliases" },
+  dynamicFormals: { phase: "positive", template: "DynamicFormals" },
+  descriptorSnapshotHelper: { phase: "positive", template: "DescriptorSnapshot", includes: ["propertyHelper.js"] },
+  typedJoin: { phase: "positive", template: "TypedJoin", includes: ["testTypedArray.js"] },
+  accessorBuiltin: { phase: "positive", template: "AccessorBuiltin" },
+  typedWindowDiff: { phase: "positive", template: "TypedWindowDiff", includes: ["testTypedArray.js","compareArray.js"] },
+  typedInternal: { phase: "positive", template: "TypedInternal", includes: ["testTypedArray.js"] },
+  typedJoinDetach: { phase: "positive", template: "TypedJoinDetach", includes: ["testTypedArray.js","detachArrayBuffer.js"] },
+  descriptorCallbacks: { phase: "positive", template: "DescriptorCallbacks" },
+  accessorCatalogue: { phase: "positive", template: "AccessorCatalogue" },
+  typedJoinGrowth: { phase: "positive", template: "TypedJoinGrowth", includes: ["resizableArrayBufferUtils.js"] },
+  typedJoinOnce: { phase: "positive", template: "TypedJoinOnce", includes: [] },
+  boundIntrinsic: { phase: "positive", template: "BoundIntrinsic" },
+  boundDispatch: { phase: "positive", template: "BoundDispatch" },
+  objectAttributesSloppy: { phase: "positive", template: "ObjectAttributesSloppy" },
+  objectAttributes: { phase: "positive", template: "ObjectAttributes" },
+  typedInput: { phase: "positive", template: "TypedInput", includes: ["testTypedArray.js"] },
+  typedInputCells: { phase: "positive", template: "TypedInputCells", includes: ["testTypedArray.js"] },
+  prototypeGlobals: { phase: "positive", template: "PrototypeGlobals" },
+  prototypeGuards: { phase: "positive", template: "PrototypeGuards" },
+  prototypeGuardsHelper: { phase: "positive", template: "PrototypeGuards", includes: ["propertyHelper.js"] },
+  typedInputHooks: { phase: "positive", template: "TypedInputHooks", includes: ["testTypedArray.js"] },
+  operatorTypeof: { phase: "positive", template: "OperatorTypeof" },
+  operatorTypeofFunction: { phase: "positive", template: "OperatorTypeofFunction" },
+  evalSpacing: { phase: "positive", template: "EvalSpacing" },
+  typedInputBig: { phase: "positive", template: "TypedInputBig", includes: ["testTypedArray.js"] },
+  typedInputWidth: { phase: "positive", template: "TypedInputWidth", includes: [] },
+  throwerIntrinsic: { phase: "positive", template: "ThrowerIntrinsic" },
+  throwerIntrinsicHelper: { phase: "positive", template: "ThrowerIntrinsic", includes: ["propertyHelper.js"] },
+  stringUnits: { phase: "positive", template: "StringUnits" },
+  typedLocale: { phase: "positive", template: "TypedLocale", includes: ["testTypedArray.js"] },
+  throwerRealm: { phase: "positive", template: "ThrowerRealm", hosts: 1 },
+  stringLegacySloppy: { phase: "positive", template: "StringLegacySloppy" },
+  stringLineEval: { phase: "positive", template: "StringLineEval" },
+  globalConstructor: { phase: "positive", template: "GlobalConstructor", includes: ["isConstructor.js"] },
+  globalDynamicConstructor: { phase: "positive", template: "GlobalConstructor", includes: ["isConstructor.js"] },
+  typedLocaleFormat: { phase: "positive", template: "TypedLocaleFormat", includes: ["testTypedArray.js"] },
+  typedLocaleTag: { phase: "positive", template: "TypedLocaleTag", includes: ["testTypedArray.js"] },
+  typedLocaleCapture: { phase: "positive", template: "TypedLocaleCapture", includes: ["testTypedArray.js","compareArray.js"] },
+  stringPair: { phase: "positive", template: "StringPair" },
+  accessorSurface: { phase: "positive", template: "AccessorSurface", includes: ["propertyHelper.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6244,6 +6621,10 @@ const profiles = {
   moduleLocal: { phase: "positive", template: "ModuleLocal" },
   moduleAsync: { phase: "positive", template: "ModuleAsync", asyncModule: true },
   moduleAsyncDynamic: { phase: "positive", template: "ModuleDynamic", asyncModule: true },
+  asyncSourceIndirect: { phase: "positive", template: "AsyncSourceIndirect", includes: ["asyncHelpers.js"] },
+  asyncSourceRefusal: { phase: "positive", template: "AsyncSourceRefusal", includes: ["asyncHelpers.js"] },
+  asyncSourceAwait: { phase: "positive", template: "AsyncSourceAwait", includes: ["asyncHelpers.js"] },
+  asyncSourceReject: { phase: "positive", template: "AsyncSourceReject" },
   asyncDynamic: { phase: "positive", template: "AsyncDynamic" },
   asyncMissing: { phase: "positive", template: "AsyncMissing" },
   moduleAsyncSpace: { phase: "positive", template: "ModuleSpace", asyncModule: true },
@@ -6261,6 +6642,9 @@ const profiles = {
   moduleGlobal: { phase: "positive", template: "ModuleGlobal", includes: ["fnGlobalObject.js"] },
   moduleNames: { phase: "positive", template: "ModuleNames" },
   moduleMeta: { phase: "positive", template: "ModuleMeta" },
+  moduleSourceExport: { phase: "positive", template: "ModuleSourceExport" },
+  moduleSourceRealm: { phase: "positive", template: "ModuleSourceRealm" },
+  moduleSourceRealmHelper: { phase: "positive", template: "ModuleSourceRealmHelper", includes: ["propertyHelper.js"] },
   moduleNamespace: { phase: "positive", template: "ModuleNamespace" },
   moduleJSON: { phase: "positive", template: "ModuleJSON" },
   moduleJSONProperty: { phase: "positive", template: "ModuleJSONProperty", includes: ["propertyHelper.js"] },
@@ -6315,7 +6699,41 @@ function validateIntl(row,profile) {
     "Intl.DisplayNames","Intl-enumeration","Symbol.toStringTag"].includes(f)),row.path);
 }
 
+const typedJoinProfiles = new Set([
+  "typedInternal", "typedJoinDetach",
+  "typedJoin",
+]);
+const typedWindowProfiles = new Set([
+  "typedWindowDiff",
+  "typedWindowSizes",
+  "typedWindowGate",
+  "typedWindow",
+]);
+const inputBigProfiles = new Set([
+  "typedInputBig", "typedInputWidth",
+]);
+const typedLocaleProfiles = new Set([
+  "typedLocaleFormat", "typedLocaleTag", "typedLocaleCapture",
+  "typedLocale",
+]);
+const typedInputProfiles = new Set([
+  "typedInputHooks",
+  "typedInputCells",
+  "typedInput",
+]);
+const typedRangeProfiles = new Set([
+  "typedRangeReturn",
+  "typedRangeDetach",
+  "typedRangeFill",
+  "typedRangeGate",
+  "typedRange",
+]);
 const typedSetProfiles = new Set([
+  "typedSetContent",
+  "typedSetBigInt", "typedSetWidth",
+  "typedSetPrimitive",
+  "typedSetSlots",
+  "typedSetTables",
   "typedSetPayload",
   "typedSetEffects", "typedSetLate",
   "typedSetDetach",
@@ -6344,6 +6762,7 @@ export function route(row, profile) {
   }
   if (profile === "evalSpread" || row.path === evalSpreadPath) return validateEvalSpread(row,profile);
   if (profile === regionProfile || regionPath(row.path)) validateRegionArgs(row,profile);
+  if (callTailProfile(profile) || callTailPath(row.path)) return validateCallTail(row,profile);
   if (profile === templateTailProfile || tailPath(row.path)) validateTemplateTail(row,profile);
   if (profile === "editionMetadata") {
     assert.ok(/^test\/built-ins\/(?:Uint8Array\/(?:from(?:Hex|Base64)|prototype\/(?:setFrom|to)(?:Hex|Base64))|Error\/isError|Math\/sumPrecise|JSON\/(?:isRawJSON|rawJSON))\/(?:name|length|descriptor|prop-desc)\.js$/.test(row.path),row.path);
@@ -6467,6 +6886,13 @@ export function route(row, profile) {
   if (profile === "typedCtorNew") return typedCtorNewMetadata(row,profile);
   if (profile === "typedSearch" || profile === "typedSearchNaN" || profile === "typedSearchDetach") return typedSearchMetadata(row,profile);
   if (profile === "typedCtorIndex") return typedCtorIndexMetadata(row,profile);
+  if (profile === "typedJoinGrowth" || profile === "typedJoinOnce") return joinResizeMetadata(row,profile);
+  if (typedJoinProfiles.has(profile)) return typedJoinMetadata(row,profile);
+  if (typedWindowProfiles.has(profile)) return typedWindowMetadata(row,profile);
+  if (inputBigProfiles.has(profile)) return inputBigMetadata(row,profile);
+  if (typedLocaleProfiles.has(profile)) return typedLocaleMetadata(row,profile);
+  if (typedInputProfiles.has(profile)) return typedInputMetadata(row,profile);
+  if (typedRangeProfiles.has(profile)) return typedRangeMetadata(row,profile);
   if (typedSetProfiles.has(profile)) return typedSetMetadata(row,profile);
   if (typedStaticProfiles.has(profile)) return typedStaticMetadata(row,profile);
   if (profile === "typedCtorProto" || profile === "typedCtorRealm") return typedCtorMetadata(row,profile);
@@ -6544,6 +6970,10 @@ export function route(row, profile) {
   if (isOnce(profile)) return validateOnce(row,profile);
   if (isReuse(profile)) return validateReuse(row, profile);
   if (activeImport(profile)) return validateActive(row, profile);
+  if (nativeScript(profile)) return validateNativeScript(row,profile);
+  if (profile === "moduleSourceExport") return validateExport(row,profile);
+  if (sourceRealm(profile)) return validateSourceRealm(row,profile);
+  if (profile === "asyncSourceReject") return validateSourceReject(row);
   if (dormant(profile)) return validateDormant(row,profile);
   if (profile === "compoundPrivate" || profile === "memberIdentifier") {
     assert.deepEqual(row.flags, ["generated"], row.path);
@@ -6662,7 +7092,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,sloppy ? ["noStrict"] : [],row.path);
     assert.deepEqual(row.modes,sloppy ? ["sloppy"] : ["sloppy","strict"],row.path);
   }
-  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper","descriptorFactory","descriptorFactoryHelper","descriptorBag","descriptorMirror","descriptorReceiver","descriptorReceiverHelper","prototypeObservation","prototypeObservationHelper","prototypeChain","prototypeChainHelper","descriptorRecoveryHelper","descriptorHidden","entryFailure","entryArray","entryArrayHelper","entryArrayCompare","entrySequence","entrySequenceCompare","descriptorLine"].includes(profile)) {
+  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper","descriptorFactory","descriptorFactoryHelper","descriptorBag","descriptorMirror","descriptorReceiver","descriptorReceiverHelper","prototypeObservation","prototypeObservationHelper","prototypeChain","prototypeChainHelper","descriptorRecoveryHelper","descriptorHidden","entryFailure","entryArray","entryArrayHelper","entryArrayCompare","entrySequence","entrySequenceCompare","prototypeChange","prototypeAccessor","prototypeBoundary","prototypeBoundaryLegacy","prototypeAttributes","boundNewTarget","boundMetadata","boundMetadataHelper","reflectAbrupt","reflectData","reflectDataHelper","reflectDataCompare","reflectSetter","reflectExtensible","reflectConstruct","objectIdentity","descriptorSnapshotHelper","descriptorCallbacks","boundIntrinsic","boundDispatch","prototypeGlobals","prototypeGuards","prototypeGuardsHelper","throwerIntrinsic","throwerIntrinsicHelper","throwerRealm","globalConstructor","globalDynamicConstructor","accessorSurface","descriptorLine"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.deepEqual(row.modes, ["sloppy","strict"], row.path);
   }
@@ -6671,6 +7101,10 @@ export function route(row, profile) {
       row.path);
   }
   if (profile === "withScope" || profile === "withScopeTail") assert.deepEqual(row.flags, ["noStrict"], row.path);
+  if (profile === "dynamicFormals") {
+    assert.ok(["","noStrict","onlyStrict"].includes(row.flags.join(",")), row.path);
+    assert.deepEqual(row.modes, row.flags.length ? [row.flags[0] === "noStrict" ? "sloppy" : "strict"] : ["sloppy","strict"], row.path);
+  }
   if (profile === "promiseBirth") assert.ok(row.flags.every(x => ["onlyStrict", "noStrict"].includes(x)), row.path);
   if (["symbolWriteStrict", "symbolWriteSloppy", "symbolAutoBoxStrict", "symbolAutoBoxSloppy"].includes(profile)) {
     const strict = profile.endsWith("Strict");
@@ -6852,6 +7286,7 @@ function inputs(inventory, targets) {
     for (const path of paths) {
       const row = inventory.files.get(path);
       assert.ok(!noDiagnostic.includes(path), "missing engine result for " + path);
+      assert.notEqual(path,exportConflict,"reserved source export disagreement");
       assert.ok(!evalPaths.has(path), "reserved eval disagreement " + path);
       assert.ok(!proxyWithDiagnostics.has(path), "reserved Proxy disagreement " + path);
       assert.ok(!changedProperty(path), "reserved UCD property change " + path);
@@ -6860,6 +7295,7 @@ function inputs(inventory, targets) {
       assert.ok(!publicationPath(path), "reserved eval publication disagreement " + path);
       assert.notEqual(path,evalSpreadPath,"reserved spread eval disagreement " + path);
       assert.ok(!regionPath(path), "reserved subarray constructor disagreement " + path);
+      assert.ok(!callTailPath(path), "reserved tail call disagreement " + path);
       assert.ok(!tailPath(path), "reserved strict tail call disagreement " + path);
       assert.ok(!sumPath(path), "reserved Math.sumPrecise disagreement " + path);
       assert.ok(!variantPath(path), "reserved Locale descriptor disagreement " + path);
@@ -6963,7 +7399,7 @@ async function batch({ dir, child, src }, cases, offset, prelude) {
         .replaceAll("FORWARD_DYNAMIC", String(compileProfile(profile)))
         .replaceAll("SEAL_DYNAMIC", String(profile === "freshSealDynamic"))
         .replaceAll("SCOPE_EVAL", String(namedScopeEval(row,profile)))
-        .replaceAll("RETURN_CLOSURE", String(profile === "dynamicClosure"))
+        .replaceAll("RETURN_CLOSURE", String(profile === "dynamicClosure" || profile === "dynamicSourceClosure"))
         .replaceAll("REQUIRED", patternModes(row))
         .replaceAll("VIEW_HELPER", profile === "dataViewHelpersDetach" ? ".detach"
           : profile === "dataViewHelpersProperty" ? ".property" : ".isConstructor")
@@ -7115,6 +7551,8 @@ export function observe({ row, source, profile }, harness) {
   }
   const detachTyped = detaches(profile) || profile === "typedCtorDetach" ||
     ["typedSetLate"].includes(profile) ||
+    ["typedRangeDetach"].includes(profile) ||
+    ["typedJoinDetach"].includes(profile) ||
     profile === "typedSearchDetach" || profile === "typedSetDetach";
   const needsDetach = detachTyped || profile === "dataViewDetach" || profile === "dataViewConstructDetach" ||
     profile === "dataViewHelpersDetach" || profile === "typedArrayDetach" ||
@@ -7128,7 +7566,16 @@ export function observe({ row, source, profile }, harness) {
   // The pinned resize helper creates three subclasses via new Function.
   // Verify its digest before enabling strings in either observation realm.
   const rab = profile.startsWith("typedRAB") ? typedRABPlan(row,source,harness,profile) : null;
-  const typed = typedSetProfiles.has(profile) ? typedSetPlan(row,source,harness,profile)
+  const joinResize = profile === "typedJoinGrowth" || profile === "typedJoinOnce"
+    ? joinResizePlan(row,source,harness,profile) : null;
+  const stringsForResize = !!rab || profile === "typedJoinGrowth";
+  const typed = joinResize ?? (typedJoinProfiles.has(profile) ? typedJoinPlan(row,source,harness,profile)
+    : typedWindowProfiles.has(profile) ? typedWindowPlan(row,source,harness,profile)
+    : inputBigProfiles.has(profile) ? inputBigPlan(row,source,harness,profile)
+    : typedLocaleProfiles.has(profile) ? typedLocalePlan(row,source,harness,profile)
+    : typedInputProfiles.has(profile) ? typedInputPlan(row,source,harness,profile)
+    : typedRangeProfiles.has(profile) ? typedRangePlan(row,source,harness,profile)
+    : typedSetProfiles.has(profile) ? typedSetPlan(row,source,harness,profile)
     : typedStaticProfiles.has(profile) ? typedStaticPlan(row,source,harness,profile)
     : profile === "typedSearch" || profile === "typedSearchNaN" || profile === "typedSearchDetach"
     ? typedSearchPlan(row,source,harness,profile)
@@ -7140,7 +7587,7 @@ export function observe({ row, source, profile }, harness) {
     ? typedCtorPlan(row,source,harness,profile)
     : callbackKind(profile)
     ? typedCallbackPlan(row,source,harness,profile)
-    : rab ?? (profile.startsWith("typedSpecies") ? typedSpeciesPlan(row,source,harness,profile) : null);
+    : rab ?? (profile.startsWith("typedSpecies") ? typedSpeciesPlan(row,source,harness,profile) : null));
   const resize = resizeObserver(profile)
     ? resizePlan(row,source,profile,harness) : null;
   const auditApply = profile === "applyEffects" || profile === "applyEffectsRest"
@@ -7168,7 +7615,7 @@ export function observe({ row, source, profile }, harness) {
   for (const mode of row.modes) {
     const sourceText = profile === "asyncSourceText" || profile === "asyncSourceDynamic";
     const execution = control ?? draft ?? declarations ?? (lookahead ? { strings:false } : null);
-    const ctx = scriptContext((resize || rab || regExpEval || statementEval || compileConstructor) ? { codeGeneration: { strings:true, wasm:false } }
+    const ctx = scriptContext((resize || stringsForResize || regExpEval || statementEval || compileConstructor) ? { codeGeneration: { strings:true, wasm:false } }
       : loop ? { codeGeneration: { strings: loop.strings, wasm: false } }
       : execution ? { codeGeneration: { strings: execution.strings, wasm: false } }
       : defaults ? { codeGeneration: { strings: evalDefaultStrings(row.path,source,defaults), wasm: false } }
@@ -7257,10 +7704,10 @@ export function observe({ row, source, profile }, harness) {
           finish();
         }
         if (typed) {
-          const traced = scriptContext({codeGeneration:{strings:!!rab,wasm:false}});
+          const traced = scriptContext({codeGeneration:{strings:stringsForResize,wasm:false}});
           const checkTrace = detachTyped ? detachHost(traced) : undefined;
           const checkForeign = profile === "typedCtorRealm" ? factoryHost(traced,1) : null;
-          const finish = typed(realm(row,harness,traced));
+          const finish = typed(realm(row,harness,traced),mode);
           const completion = script.runInContext(traced,{timeout:1000});
           assert.equal(completion,result,filename);
           detachCount = finish(completion);
@@ -7322,12 +7769,15 @@ export function disagreements(inventory, cases, manifest) {
       resourceErrors: ["parse", "SyntaxError", "accepted"],
       runtime: ["runtime", "ReferenceError", "normal"],
       resolution: ["resolution", "SyntaxError", "parse SyntaxError"],
+      moduleSourceExport: ["positive", null, "resolution SyntaxError"],
       moduleLive: ["positive", null, "resolution SyntaxError"],
       moduleNamespace: ["positive", null, "Test262Error"],
       evalPreflight: ["positive", null, "published binding"],
       evalPreflightSloppy: ["positive", null, "published binding"],
       evalSpread: ["positive", null, "Test262Error"],
       [regionProfile]: ["positive", null, "Test262Error"],
+      callTailStrict: ["positive", null, "stack-limit"],
+      callTailSloppy: ["positive", null, "stack-limit"],
       [templateTailProfile]: ["positive", null, "stack-limit"],
       editionMetadata: ["positive", null, "missing method"],
       intlBrand: ["positive", null, "missing getter"],
@@ -7371,6 +7821,9 @@ export function disagreements(inventory, cases, manifest) {
     } else if (profile === "moduleNamespace") {
       assert.equal(message, superMessage);
       assert.deepEqual(files, [superPath]);
+    } else if (profile === "moduleSourceExport") {
+      assert.equal(message,exportMessage);
+      assert.deepEqual(files,[exportConflict]);
     } else if (profile === "moduleLive") {
       assert.equal(message, undefined);
       assert.deepEqual(files, [...linkDiagnostics.keys()].sort());
@@ -7407,6 +7860,9 @@ export function disagreements(inventory, cases, manifest) {
     } else if (profile === regionProfile) {
       assert.equal(message,undefined);
       assert.deepEqual(files,regionPaths);
+    } else if (callTailProfile(profile)) {
+      assert.equal(message,"Maximum call stack size exceeded");
+      assert.deepEqual(files,callTailPaths(profile));
     } else if (profile === templateTailProfile) {
       assert.equal(message,"Maximum call stack size exceeded");
       assert.deepEqual(files,tailPaths);
@@ -7458,6 +7914,7 @@ export function observeDisagreement({ row, source, profile, dependencies }, harn
   if (publicationProfile(profile)) return observePublication({row,source,profile},harness);
   if (profile === "evalSpread") return observeEvalSpread({row,source,profile},harness);
   if (profile === regionProfile) return observeRegionDifference({row,source,profile},harness);
+  if (callTailProfile(profile)) return observeCallTailDifference({row,source,profile},harness);
   if (profile === templateTailProfile) return observeTailDifference({row,source,profile},harness);
   if (profile === "editionMetadata") return observeSum(row,source,() => realm(row,harness));
   if (profile === "intlGetter" || profile === "intlBrand")
@@ -7515,6 +7972,7 @@ export function observeDisagreement({ row, source, profile, dependencies }, harn
       row: { ...row, phase: "runtime", type: "Test262Error" }, source, dependencies, runtimeMessage: superMessage,
     }], harness);
   }
+  if (profile === "moduleSourceExport") return observeSourceGraph({row,source,profile,dependencies},harness,true);
   if (profile === "moduleLive") {
     const linkMessage = linkDiagnostics.get(row.path);
     assert.ok(linkMessage, row.path);
@@ -7584,7 +8042,7 @@ export async function prove(work, worker = 0, onProgress = () => {}, jobs = 1) {
   const config = { modules: share.modules, checks: share.checks, onReady: progress.preparing, measure: true,
     collectFailures: process.env.TEST262_REVIEW === "1" };
   const result = await checkScheduled(config, jobs, async tools => {
-    if (assigned.some(task => task.profile === templateTailProfile)) stageTailHelper({...tools,harness:work.inventory.harness});
+    if (assigned.some(task => task.profile === templateTailProfile || callTailProfile(task.profile))) stageTailHelper({...tools,harness:work.inventory.harness});
     const harnessProofs = needsConversions(assigned)
       ? proveConversions({ ...tools, harness: work.inventory.harness }) : undefined;
     const prelude = compilePrelude(tools);
@@ -7693,10 +8151,10 @@ export function engineReview(work, names) {
   }
   let controls;
   review("Controls", () => {
-    const { assignmentChecks, flagOrderChecks, indexedGroupChecks, entryCloseChecks, dateClockChecks } = compareAssignments(work.inventory.harness);
+    const { assignmentChecks, flagOrderChecks, indexedGroupChecks, entryCloseChecks, primitiveSetChecks, resizeJoinChecks, dateClockChecks } = compareAssignments(work.inventory.harness);
     const proxyChecks = compareProxies();
     const moduleChecks = compareModules(work.inventory.harness);
-    controls = { foldVersions: compareFolding(), assignmentChecks, flagOrderChecks, indexedGroupChecks, entryCloseChecks, dateClockChecks, proxyChecks, moduleChecks };
+    controls = { foldVersions: compareFolding(), assignmentChecks, flagOrderChecks, indexedGroupChecks, entryCloseChecks, primitiveSetChecks, resizeJoinChecks, dateClockChecks, proxyChecks, moduleChecks };
     console.error("Control comparisons", controls);
   });
   let matched = 0, disagreements = 0, findings = 0;
@@ -7758,7 +8216,7 @@ export async function probe(work, names, closure, jobs, isolate = false) {
   const { modules, checks } = closure([...roots], work.environment.groups);
   console.error("Focused replay:", cases.length, "files,", separate.length, "disagreements,", tasks.length, "batches,", modules.length, "modules,", checks.length, "audits");
   await checkScheduled({ modules, checks, collectFailures: true }, jobs, async tools => {
-    if (tasks.some(task => task.profile === templateTailProfile)) stageTailHelper({...tools,harness:work.inventory.harness});
+    if (tasks.some(task => task.profile === templateTailProfile || callTailProfile(task.profile))) stageTailHelper({...tools,harness:work.inventory.harness});
     if (needsConversions(tasks)) proveConversions({ ...tools, harness: work.inventory.harness });
     const prelude = compilePrelude(tools);
     for (const task of tasks) prelude(templateFor(task.profile));
@@ -7817,12 +8275,12 @@ function compareRemaining(work, result) {
   const globals = compareRealmNames(work.inventory.harness, result.realmNames);
   const proxyChecks = compareProxies();
   const moduleChecks = compareModules(work.inventory.harness);
-  const { assignmentChecks, flagOrderChecks, indexedGroupChecks, entryCloseChecks, dateClockChecks } = compareAssignments(work.inventory.harness);
+  const { assignmentChecks, flagOrderChecks, indexedGroupChecks, entryCloseChecks, primitiveSetChecks, resizeJoinChecks, dateClockChecks } = compareAssignments(work.inventory.harness);
   const observations = compareCases(work);
   for (const c of work.separate) result.differences.observations += observeDisagreement(c, work.inventory.harness);
   const dateReentry = compareDates(work.separate,work.inventory.harness);
   const iteratorReentry = compareReentry(work.separate,work.inventory.harness);
-  return { ...result, globals, ...observations, foldVersions: compareFolding(), dateReentry, iteratorReentry, assignmentChecks, flagOrderChecks, indexedGroupChecks, entryCloseChecks, dateClockChecks, proxyChecks,
+  return { ...result, globals, ...observations, foldVersions: compareFolding(), dateReentry, iteratorReentry, assignmentChecks, flagOrderChecks, indexedGroupChecks, entryCloseChecks, primitiveSetChecks, resizeJoinChecks, dateClockChecks, proxyChecks,
     moduleChecks };
 }
 
@@ -7868,9 +8326,24 @@ export function selectorFor(kind) {
   if (["typedCallback","typedCallbackGate"].includes(kind)) return "test262/SuggestTyped.lean";
   if (["typedCallbackExtra","typedCallbackThisStrict","typedCallbackThisSloppy"].includes(kind)) return "test262/SuggestTyped.lean";
   if (kind === "forwardReceiver" || kind === "forwardReceiverSloppy") return "test262/SuggestForwardReceiver.lean";
+  if (kind === "boundNewTarget") return "test262/SuggestBoundNewTarget.lean";
+  if (kind === "boundMetadata" || kind === "boundMetadataHelper") return "test262/SuggestBoundMetadata.lean";
+  if (["reflectRead","reflectReadProperty","reflectReadCompare","objectIdentity"].includes(kind)) return "test262/SuggestReflectData.lean";
+  if (nativeScript(kind) || kind === "moduleSourceExport" || sourceRealm(kind) || ["asyncSourceReject","dynamicSourceDormant","dynamicSourceObject","dynamicSourceObjectSloppy"].includes(kind)) return "test262/SuggestDynamicSource.lean";
+  if (kind === "reflectAbrupt") return "test262/SuggestReflectAbrupt.lean";
+  if (kind === "boundIntrinsic") return "test262/SuggestBoundIntrinsic.lean";
+  if (kind === "boundDispatch") return "test262/SuggestBoundDispatch.lean";
+  if (["globalConstructor","globalDynamicConstructor"].includes(kind)) return "test262/SuggestGlobalConstructor.lean";
+  if (["throwerIntrinsic","throwerIntrinsicHelper"].includes(kind)) return "test262/SuggestThrowerIntrinsic.lean";
+  if (["prototypeGlobals","prototypeGuards","prototypeGuardsHelper"].includes(kind)) return "test262/SuggestPrototypeGlobals.lean";
+  if (kind === "throwerRealm") return "test262/SuggestThrowerRealm.lean";
+  if (kind === "accessorSurface") return "test262/SuggestAccessorSurface.lean";
   if (kind === "boundInvocation") return "test262/SuggestBoundInvocation.lean";
   if (kind === "boundSurface") return "test262/SuggestBoundSurface.lean";
+  if (["prototypeChange","prototypeAccessor","prototypeAttributes"].includes(kind)) return "test262/SuggestPrototype.lean";
   if (["entries","entriesProperty","entriesCompare"].includes(kind)) return "test262/SuggestEntries.lean";
+  if (kind === "temporalFactoryOption") return "test262/SuggestTemporalFactoryOption.lean";
+  if (kind === "temporalAccessor") return "test262/SuggestTemporalAccessor.lean";
   if (kind === "temporalStringOption") return "test262/SuggestTemporalStringOption.lean";
   if (kind === "temporalOverflow") return "test262/SuggestTemporalOverflow.lean";
   if (kind === "temporalDefault") return "test262/SuggestTemporalDefault.lean";
@@ -7883,6 +8356,7 @@ export function selectorFor(kind) {
   if (kind === "functionThisStrict") return "test262/SuggestFunctionThis.lean";
   if (kind === "forwardFailure") return "test262/SuggestForwardFailure.lean";
   if (kind === "functionInstance") return "test262/SuggestFunctionInstance.lean";
+  if (kind === "dynamicFormals") return "test262/SuggestDynamicFormals.lean";
   if (kind === "dynamicFunction") return "test262/SuggestDynamicFunction.lean";
   if (kind === "dynamicLength") return "test262/SuggestDynamicLength.lean";
   if (kind === "keyIteration") return "test262/SuggestKeyIteration.lean";
@@ -7915,6 +8389,29 @@ export function selectorFor(kind) {
   if (["typedSetDetach"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedSetEffects","typedSetLate"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedSetPayload"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedSetTables"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedSetSlots"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedSetPrimitive"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedSetBigInt","typedSetWidth"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedSetContent"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedRange"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedRangeGate"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedRangeFill"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedRangeDetach"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedRangeReturn"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedWindow"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedWindowGate"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedWindowSizes"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedJoin"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedWindowDiff"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedInternal","typedJoinDetach"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedJoinGrowth","typedJoinOnce"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedInput"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedInputCells"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedInputHooks"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedInputBig","typedInputWidth"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedLocale"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedLocaleFormat","typedLocaleTag","typedLocaleCapture"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
@@ -7975,6 +8472,27 @@ export function selectorFor(kind) {
   if (["callOrderSloppy","callOrder"].includes(kind)) return "test262/SuggestCall.lean";
   if (["evalArguments"].includes(kind)) return "test262/SuggestCall.lean";
   if (["evalInheritedSloppy","evalInheritedStrict"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["evalForeignSloppy"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["callCapture"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["callBaseSloppy"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["referencePrimitiveRealm","referencePrimitive"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["referenceMissing","referenceMissingStrict"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["referenceDelete","referenceDeleteSloppy"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["referenceUpdate"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["referenceVoid","referenceVoidSloppy"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["referenceFields"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["referenceLineage"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["referenceCounter"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["referenceAliases"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["accessorBuiltin"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["accessorCatalogue"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["objectAttributesSloppy","objectAttributes"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["operatorTypeof","operatorTypeofFunction"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["evalSpacing"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["stringUnits"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["stringLegacySloppy"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["stringLineEval"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["stringPair"].includes(kind)) return "test262/SuggestCall.lean";
   if (kind.startsWith("eval") && forOfProfile(kind)) return "test262/SuggestEval.lean";
   if ((kind.startsWith("function") || kind.startsWith("ordinary")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";
@@ -8102,8 +8620,71 @@ function resourceStackCase(path) {
 export function suggestionInputs(inventory) {
   const candidates = [];
   for (const row of inventory.files.values()) {
-    if (row.path === evalSpreadPath || noDiagnostic.includes(row.path) || isDiagnostic(row.path) || publicationPath(row.path) || tailPath(row.path) || regionPath(row.path) || sumPath(row.path) || variantPath(row.path) || regExpSetFoldPath(row.path) || unicodeGap.includes(row.path) || keyProfile(row.path) || environmentChange(row.path)) continue;
+    if (row.path === evalSpreadPath || noDiagnostic.includes(row.path) || isDiagnostic(row.path) || publicationPath(row.path) || callTailPath(row.path) || tailPath(row.path) || regionPath(row.path) || sumPath(row.path) || variantPath(row.path) || regExpSetFoldPath(row.path) || unicodeGap.includes(row.path) || keyProfile(row.path) || environmentChange(row.path)) continue;
     if (row.path === bindingPath || row.path === typedPath) continue;
+    if (/^test\/built-ins\/(?:Function\/prototype\/(?:S15\.3\.3\.1_A[123]|name|length)|Object\/prototype\/S15\.2\.3\.1_A[123])\.js$/.test(row.path) &&
+        row.phase === "positive" && !row.flags.length && row.modes.join(",") === "sloppy,strict" &&
+        (!row.includes.length || row.includes.join(",") === "propertyHelper.js")) {
+      const kind = row.includes.length ? "prototypeGuardsHelper" : "prototypeGuards";
+      candidates.push(JSON.stringify([row.path,kind,...split(inventory.read(row))]));
+      continue;
+    }
+    if (/^test\/built-ins\/(?:(?:Function(?:\/prototype)?|Object)\/property-order|ThrowTypeError\/(?:length|name|extensible|forbidden-(?:arguments|caller)|frozen|is-function|property-order|prototype|throws-type-error|unique-per-realm-(?:non-simple|unmapped-args)))\.js$/.test(row.path) &&
+        row.phase === "positive" && !row.flags.length && row.modes.join(",") === "sloppy,strict" &&
+        (!row.includes.length || row.includes.join(",") === "propertyHelper.js")) {
+      const kind = row.includes.length ? "throwerIntrinsicHelper" : "throwerIntrinsic";
+      candidates.push(JSON.stringify([row.path,kind,...split(inventory.read(row))]));
+      continue;
+    }
+    if (/^test\/built-ins\/(?:(?:AggregateError|ArrayBuffer|Boolean|Date|Function|Number|Object|RegExp|SharedArrayBuffer)\/is|(?:decodeURI(?:Component)?|encodeURI(?:Component)?|eval|isFinite|isNaN|parseFloat|parseInt)\/not)-a-constructor\.js$/.test(row.path) &&
+        row.phase === "positive" && !row.flags.length && row.modes.join(",") === "sloppy,strict" &&
+        row.includes.join(",") === "isConstructor.js") {
+      const kind = row.path.includes("/Function/") ? "globalDynamicConstructor" : "globalConstructor";
+      candidates.push(JSON.stringify([row.path,kind,...split(inventory.read(row))]));
+      continue;
+    }
+    if (/^test\/built-ins\/Function\/prototype\/bind\/instance-construct-newtarget-/.test(row.path) && row.phase === "positive" &&
+        !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
+      candidates.push(JSON.stringify([row.path,"boundNewTarget",...split(inventory.read(row))]));
+      continue;
+    }
+    if (/^test\/built-ins\/Function\/prototype\/bind\/instance-(?:name|length)/.test(row.path) && row.phase === "positive" &&
+        (!row.includes.length || row.includes.join(",") === "propertyHelper.js") &&
+        !row.flags.length && row.modes.join(",") === "sloppy,strict") {
+      const kind = row.includes.length ? "boundMetadataHelper" : "boundMetadata";
+      candidates.push(JSON.stringify([row.path,kind,...split(inventory.read(row))]));
+      continue;
+    }
+    if (/^test\/built-ins\/Reflect\/(?:(?:defineProperty|deleteProperty|get|getOwnPropertyDescriptor|getPrototypeOf|has|isExtensible|preventExtensions|set)\/return-abrupt-from-|defineProperty\/target-is-symbol-|(?:deleteProperty|get|getOwnPropertyDescriptor|has|isExtensible|preventExtensions|set)\/target-is-)/.test(row.path) && row.phase === "positive" &&
+        !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
+      candidates.push(JSON.stringify([row.path,"reflectAbrupt",...split(inventory.read(row))]));
+      continue;
+    }
+    if (/^test\/built-ins\/Function\/prototype\/bind\/(?:15\.3\.4\.5-2-16|S15\.3\.4\.5_A[124])\.js$/.test(row.path) && row.phase === "positive" &&
+        !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
+      candidates.push(JSON.stringify([row.path,"boundDispatch",...split(inventory.read(row))]));
+      continue;
+    }
+    if (/^test\/built-ins\/(?:Function\/(?:S15\.3(?:\.3_A2_T[12]|_A1)|length\/15\.3\.3\.2-1|prototype\/(?:S15\.3\.4_A(?:1|2_T[123]|3_T2|4)|apply\/S15\.3\.4\.3_A12|bind\/S15\.3\.4\.5_A3|call\/S15\.3\.4\.4_A2_T1))|Object\/prototype\/(?:15\.2\.3\.1|S15\.2\.4_A(?:1_T1|[23])|extensibility))\.js$/.test(row.path) && row.phase === "positive" &&
+        !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
+      candidates.push(JSON.stringify([row.path,"prototypeGlobals",...split(inventory.read(row))]));
+      continue;
+    }
+    if (/^test\/built-ins\/ThrowTypeError\/distinct-cross-realm\.js$/.test(row.path) && row.phase === "positive" &&
+        !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
+      candidates.push(JSON.stringify([row.path,"throwerRealm",...split(inventory.read(row))]));
+      continue;
+    }
+    if (/^test\/built-ins\/(?:(?:ArrayBuffer|SharedArrayBuffer|RegExp)\/(?:Symbol\.species\/|prototype\/(?:source|byteLength|maxByteLength|resizable|growable|detached)\/)|(?:Function|Date)\/prototype\/Symbol\.(?:hasInstance|toPrimitive)\/)(?:length|name|prop-desc|symbol-species)\.js$/.test(row.path) && row.phase === "positive" &&
+        row.includes.join(",") === "propertyHelper.js" && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
+      candidates.push(JSON.stringify([row.path,"accessorSurface",...split(inventory.read(row))]));
+      continue;
+    }
+    if (/^test\/built-ins\/Function\/prototype\/bind\/15\.3\.4\.5-2-[345689]\.js$/.test(row.path) && row.phase === "positive" &&
+        !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
+      candidates.push(JSON.stringify([row.path,"boundIntrinsic",...split(inventory.read(row))]));
+      continue;
+    }
     if (/^test\/built-ins\/Function\/prototype\/bind\/15\.3\.4\.5\.[12]-4-/.test(row.path) && row.phase === "positive" &&
         !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
       candidates.push(JSON.stringify([row.path,"boundInvocation",...split(inventory.read(row))]));
@@ -8132,6 +8713,11 @@ export function suggestionInputs(inventory) {
     if (/^test\/built-ins\/Function\/prototype\/Symbol\.hasInstance\/(?:value-|this-val-)/.test(row.path) && row.phase === "positive" &&
         !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
       candidates.push(JSON.stringify([row.path,"functionInstance",...split(inventory.read(row))]));
+      continue;
+    }
+    if (/^test\/built-ins\/Function\/(?:15\.3\.2\.1-(?:10-6gs|11-\d+(?:-s)?)|StrictFunction_reservedwords_with)\.js$/.test(row.path) &&
+        row.phase === "positive" && !row.includes.length && ["","noStrict","onlyStrict"].includes(row.flags.join(","))) {
+      candidates.push(JSON.stringify([row.path,"dynamicFormals",...split(inventory.read(row))]));
       continue;
     }
     if (/^test\/built-ins\/Function\/S15\.3\.2\.1_A[123]_T\d+\.js$/.test(row.path) && row.phase === "positive" &&
@@ -8165,6 +8751,38 @@ export function suggestionInputs(inventory) {
       candidates.push(JSON.stringify([row.path,"freshSeal",...split(inventory.read(row))]));
       continue;
     }
+    if (row.phase === "positive" && !row.flags.length &&
+        row.includes.join(",") === "propertyHelper.js" && row.modes.join(",") === "sloppy,strict" &&
+        row.path.startsWith("test/built-ins/Object/prototype/__proto__/")) {
+      candidates.push(JSON.stringify([row.path,"prototypeAttributes",...split(inventory.read(row))]));
+      continue;
+    }
+    if (row.phase === "positive" && !row.flags.length && !row.includes.length &&
+        row.modes.join(",") === "sloppy,strict" && !row.path.endsWith("/not-a-constructor.js")) {
+      if (/^test\/built-ins\/Object\/is\/(?:(?:not-)?same-value-x-y-(?:object|string|symbol|type)|not-same-value-x-y-boolean|symbol-object-is-same-value)\.js$/.test(row.path)) {
+        candidates.push(JSON.stringify([row.path,"objectIdentity",...split(inventory.read(row))]));
+        continue;
+      }
+      const change = ["Object","Reflect"].some(name =>
+        row.path.startsWith("test/built-ins/" + name + "/setPrototypeOf/"));
+      const accessor = row.path.startsWith("test/built-ins/Object/prototype/__proto__/");
+      if (change || accessor) {
+        const tag = change ? "prototypeChange" : "prototypeAccessor";
+        candidates.push(JSON.stringify([row.path,tag,...split(inventory.read(row))]));
+        continue;
+      }
+    }
+    if (/^test\/built-ins\/Reflect\/(?:construct\/arguments-list-|(?:deleteProperty|enumerate|get|getOwnPropertyDescriptor|has|isExtensible|preventExtensions|set)\/)/.test(row.path) &&
+        row.phase === "positive" && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
+      const tag = !row.includes.length ? "reflectRead"
+        : row.includes.join(",") === "propertyHelper.js" ? "reflectReadProperty"
+        : row.includes.join(",") === "compareArray.js" ? "reflectReadCompare" : null;
+      if (tag && !/\/(?:name|length|not-a-constructor)\.js$/.test(row.path) &&
+          row.path.split("/").at(-1) !== row.path.split("/").at(-2) + ".js") {
+        candidates.push(JSON.stringify([row.path,tag,...split(inventory.read(row))]));
+        continue;
+      }
+    }
     if (row.path.startsWith("test/built-ins/Object/fromEntries/") && row.phase === "positive" &&
         !row.flags.length && row.modes.join(",") === "sloppy,strict") {
       const tag = !row.includes.length ? "entries"
@@ -8174,6 +8792,16 @@ export function suggestionInputs(inventory) {
         candidates.push(JSON.stringify([row.path,tag,...split(inventory.read(row))]));
         continue;
       }
+    }
+    if (accessorPath(row.path)) {
+      temporalMetadata(row,"temporalAccessor");
+      candidates.push(JSON.stringify([row.path,"temporalAccessor",...split(inventory.read(row))]));
+      continue;
+    }
+    if (factoryOptionPath(row.path)) {
+      temporalMetadata(row,"temporalFactoryOption");
+      candidates.push(JSON.stringify([row.path,"temporalFactoryOption",...split(inventory.read(row))]));
+      continue;
     }
     if (stringOptionPath(row.path)) {
       temporalMetadata(row,"temporalStringOption");
@@ -8972,6 +9600,36 @@ export function suggestionInputs(inventory) {
       candidates.push(JSON.stringify([row.path,"typedCtorIndex",...split(inventory.read(row))]));
       continue;
     }
+    const joinProfile = joinResizeProfile(row.path) ?? typedJoinProfile(row.path);
+    if (joinProfile) {
+      candidates.push(JSON.stringify([row.path,joinProfile,...split(inventory.read(row))]));
+      continue;
+    }
+    const windowProfile = typedWindowProfile(row.path);
+    if (windowProfile) {
+      candidates.push(JSON.stringify([row.path,windowProfile,...split(inventory.read(row))]));
+      continue;
+    }
+    const bigProfile = inputBigProfile(row.path);
+    if (bigProfile) {
+      candidates.push(JSON.stringify([row.path,bigProfile,...split(inventory.read(row))]));
+      continue;
+    }
+    const localeProfile = typedLocaleProfile(row.path);
+    if (localeProfile) {
+      candidates.push(JSON.stringify([row.path,localeProfile,...split(inventory.read(row))]));
+      continue;
+    }
+    const inputProfile = typedInputProfile(row.path);
+    if (inputProfile) {
+      candidates.push(JSON.stringify([row.path,inputProfile,...split(inventory.read(row))]));
+      continue;
+    }
+    const rangeProfile = typedRangeProfile(row.path);
+    if (rangeProfile) {
+      candidates.push(JSON.stringify([row.path,rangeProfile,...split(inventory.read(row))]));
+      continue;
+    }
     const setProfile = typedSetProfile(row.path);
     if (setProfile) {
       candidates.push(JSON.stringify([row.path,setProfile,...split(inventory.read(row))]));
@@ -9404,6 +10062,13 @@ export function suggestionInputs(inventory) {
       candidates.push(JSON.stringify([row.path, profile, "", inventory.read(row)]));
       continue;
     }
+    if (row.phase === "positive" && !row.includes.length && row.flags.join(",") === "generated" &&
+        row.path.startsWith("test/language/expressions/dynamic-import/syntax/valid/") &&
+        row.features.includes("source-phase-imports") && !Object.hasOwn(graphInputs, row.path)) {
+      validateDormant(row,"dynamicSourceDormant");
+      candidates.push(JSON.stringify([row.path,"dynamicSourceDormant","",inventory.read(row)]));
+      continue;
+    }
     if (throwTypeDiagnostics.has(row.path)) {
       const kind = throwTypeProfile(row.path);
       route(row, kind);
@@ -9419,9 +10084,10 @@ export function suggestionInputs(inventory) {
     }
     if (Object.hasOwn(graphInputs, row.path)) {
       const source = inventory.read(row);
-      const profile = row.path === metaPath ? metaProfile : streamProfile(row.path) ?? onceProfile(row.path) ?? reuseProfile(row.path) ?? (row.phase === "positive"
+      const profile = row.path === metaPath ? metaProfile : nativeScriptProfile(row.path) ?? nativeProfile(row.path) ?? sourceRealmProfile(row.path) ?? streamProfile(row.path) ?? onceProfile(row.path) ?? reuseProfile(row.path) ?? (row.phase === "positive"
         ? (!row.flags.includes("module") ? (!row.flags.includes("async") ?
           (row.flags.length === 0 && row.features.includes("import-attributes") ? "dynamicOptionOrder" : activeProfile(row))
+          : row.features.includes("source-phase-imports") ? "asyncSourceReject"
           : row.features.includes("import-attributes") ? optionScript(row)
           : row.includes.includes("asyncHelpers.js") ? argumentScript(row)
           : source.includes(absentRequest) ? "asyncMissing"

@@ -139,6 +139,16 @@
       ]
     },
     {
+      "profile": "moduleSourceExport",
+      "phase": "positive",
+      "expected": null,
+      "observed": "resolution SyntaxError",
+      "message": "The requested module './namespace-import-source-and-export-reexport_FIXTURE.js' contains conflicting star exports for name 'mod'",
+      "files": [
+        "test/language/module-code/ambiguous-export-bindings/namespace-unambiguous-if-import-source-and-export.js"
+      ]
+    },
+    {
       "profile": "moduleLive",
       "phase": "positive",
       "expected": null,
@@ -178,6 +188,16 @@
       "message": "Caller property getter/setter are the same function Expected SameValue(«function get caller() { [native code] }», «function set caller() { [native code] }») to be true",
       "files": [
         "test/built-ins/Function/prototype/caller/prop-desc.js"
+      ]
+    },
+    {
+      "profile": "throwType",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "message": "arguments.get Expected SameValue(«function () { [native code] }», «function get arguments() { [native code] }») to be true",
+      "files": [
+        "test/built-ins/ThrowTypeError/unique-per-realm-function-proto.js"
       ]
     },
     {
@@ -773,6 +793,30 @@
       "files": [
         "test/language/eval-code/indirect/non-definable-function-with-function.js",
         "test/language/eval-code/indirect/non-definable-function-with-variable.js"
+      ]
+    },
+    {
+      "profile": "callTailStrict",
+      "phase": "positive",
+      "expected": null,
+      "observed": "stack-limit",
+      "message": "Maximum call stack size exceeded",
+      "files": [
+        "test/language/expressions/call/tco-call-args.js",
+        "test/language/expressions/call/tco-member-args.js"
+      ]
+    },
+    {
+      "profile": "callTailSloppy",
+      "phase": "positive",
+      "expected": null,
+      "observed": "stack-limit",
+      "message": "Maximum call stack size exceeded",
+      "files": [
+        "test/language/expressions/call/tco-non-eval-function-dynamic.js",
+        "test/language/expressions/call/tco-non-eval-function.js",
+        "test/language/expressions/call/tco-non-eval-global.js",
+        "test/language/expressions/call/tco-non-eval-with.js"
       ]
     },
     {

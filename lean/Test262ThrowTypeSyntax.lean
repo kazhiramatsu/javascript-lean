@@ -16,9 +16,17 @@ abbrev V := Objects.Value
 abbrev Tokens := Runtime.Tokens
 abbrev Kind := Runtime.Lexeme
 abbrev Reader := Defaults.Reader
-abbrev lexAll := Defaults.lexAll
 
 def ascii (s : String) : Text := (bytes s).map Char.toNat
+-- Direct acquisition must contain an unescaped strict directive.
+-- An escaped spelling elsewhere is conservatively excluded if a
+-- directive candidate is present.
+def lexAll (s : String) : Result Tokens := do
+  let ts ← Defaults.lexAll s
+  if (bytes s).contains '\\' && ts.any (fun t => decide (t.lexeme = .str (ascii "use strict"))) then
+    reject "syntax" "escaped strict arguments directive"
+  else return ts
+
 def intrinsicName := ascii "%ThrowTypeError%"
 
 inductive Name where
@@ -49,6 +57,7 @@ inductive Command where
   | capture (x : String) (k : Name)
   | verify (k : Name) (enumerable configurable restore : Bool)
   | same (x y : Term)
+  | unmapped (x : String)
   | collect (x param : String)
   | whenReady (x : String) (a b : Term)
   | access (k : Name) (op : Access)

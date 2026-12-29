@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createContext, Script } from "node:vm";
 import { observeRegExpStatement, observeStatementEval } from "./regexp-statement.mjs";
+import { compareResizeJoin } from "./typed-join-controls.mjs";
+import { comparePrimitiveSet } from "./typed-set-controls.mjs";
 import { closeControl, compareEntryClose } from "./entry-close-controls.mjs";
 import { arrayPrintHost } from "./array-print.mjs";
 import { factoryHost, scriptContext } from "./realm.mjs";
@@ -56,6 +58,11 @@ export function compareAssignments(harness) {
     ["Test262KeySequenceOrdinary",7], ["Test262KeySequenceWrong",5],
     ["Test262KeyOperandOrdinary",9], ["Test262KeyOperandWrong",6],
     ["Test262DescriptorBagOrdinary",7], ["Test262DescriptorBagWrong",5],
+    ["Test262DynamicFormalsOrdinary",7], ["Test262DynamicFormalsWrong",3],
+    ["Test262BoundDispatchOrdinary",4], ["Test262BoundDispatchWrong",3],
+    ["Test262PrototypeGlobalsOrdinary",6], ["Test262PrototypeGlobalsWrong",7],
+    ["Test262ThrowerRealmOrdinary",4], ["Test262ThrowerRealmWrong",3],
+    ["Test262AccessorSurfaceOrdinary",6], ["Test262AccessorSurfaceWrong",6],
     ["Test262ArrayShadowOrdinary",8], ["Test262ArrayShadowWrong",6],
     ["Test262LengthOperandOrdinary",7], ["Test262LengthOperandWrong",6],
     ["Test262FreshSealOrdinary",4], ["Test262FreshSealDynamic",2],
@@ -377,7 +384,7 @@ export function compareAssignments(harness) {
         file.startsWith("Test262StringNullSplit")) &&
         source.includes("compareArray");
       const helpers = file === "Test262DynamicLengthProperties" ? "evalProperties"
-        : file === "Test262StringExoticHelper" || file.startsWith("Test262StringSurfaceHelper") ||
+        : file.startsWith("Test262AccessorSurface") || file === "Test262StringExoticHelper" || file.startsWith("Test262StringSurfaceHelper") ||
         file.startsWith("Test262ProtocolProperty") || file.startsWith("Test262IteratorProperty") ||
         file.startsWith("Test262ArrayIteratorProperty") ? "properties"
         : /^Test262RegexpFlag(?:Property|Write)/.test(file) ? "properties"
@@ -393,7 +400,7 @@ export function compareAssignments(harness) {
         : file === "Test262ApplyEffectsRestControls" ? "emptyFunction"
         : file === "Test262FunctionGateDynamic" || file === "Test262FreshSealDynamic" || file.startsWith("Test262ForwardReceiverDynamic") ||
           file.startsWith("Test262ForwardArguments") ||
-          file.startsWith("Test262DynamicFunction") || file.startsWith("Test262DynamicLength") ? "eval"
+          file.startsWith("Test262DynamicFormals") || file.startsWith("Test262DynamicFunction") || file.startsWith("Test262DynamicLength") ? "eval"
         : file === "Test262BinaryEffectsControls" && id === "throughEval" ? "eval"
         : (file.startsWith("Test262StringMatchIterator") || file.startsWith("Test262RegExpWord") ||
            file.startsWith("Test262RegExpMatchIterator") || file.startsWith("Test262RegExpMatchSnapshot")) ? "iterator"
@@ -402,7 +409,7 @@ export function compareAssignments(harness) {
         : file === "Test262RegExpStatementEvalInner" ? "statementEval"
         : file.startsWith("Test262RegExpStatement") ? "statement"
         : ["Test262RegExpGlobalPrintSupply","Test262RegExpGlobalPrintBad"].includes(file) ? "storePrint"
-        : (file === "Test262FunctionThisForeign" || file === "Test262ForwardFailureRealm" || file.startsWith("Test262RegexpFlagRealm") || file.startsWith("Test262RegExpSplitForeign")) ? "realm" : String(compare);
+        : (file === "Test262FunctionThisForeign" || file === "Test262ForwardFailureRealm" || file.startsWith("Test262ThrowerRealm") || file.startsWith("Test262RegexpFlagRealm") || file.startsWith("Test262RegExpSplitForeign")) ? "realm" : String(compare);
       const mode = file === "Test262FunctionThisStrict" ? "strict" : file.startsWith("Test262StringWith") ||
         (file.startsWith("Test262ForwardReceiver") && file.endsWith("Sloppy")) ? "sloppy" : "both";
       cases.push([null, id, helpers, source, valid, mode]);
@@ -476,6 +483,25 @@ export function compareAssignments(harness) {
     ["Test262EntryFailureOrdinary",10], ["Test262EntryFailureWrong",3],
     ["Test262EntryArrayOrdinary",8], ["Test262EntryArrayHelper",1], ["Test262EntryArrayWrong",6],
     ["Test262EntrySequenceOrdinary",3], ["Test262EntrySequenceWrong",1],
+    ["Test262PrototypeChangeOrdinary",9], ["Test262PrototypeChangeWrong",4],
+    ["Test262PrototypeChangeLegacy",6], ["Test262PrototypeChangeLegacyWrong",2],
+    ["Test262PrototypeBoundaryOrdinary",2], ["Test262PrototypeBoundaryWrong",3],
+    ["Test262PrototypeBoundaryLegacy",4], ["Test262PrototypeBoundaryLegacyWrong",2],
+    ["Test262PrototypeAttributesHelper",4], ["Test262PrototypeAttributesWrong",4],
+    ["Test262BoundNewTargetOrdinary",4], ["Test262BoundNewTargetWrong",4],
+    ["Test262BoundMetadataOrdinary",9], ["Test262BoundMetadataHelper",3], ["Test262BoundMetadataWrong",8],
+    ["Test262ReflectAbruptOrdinary",10], ["Test262ReflectAbruptWrong",8],
+    ["Test262ReflectDataOrdinary",9], ["Test262ReflectDataHelper",1], ["Test262ReflectDataWrong",7],
+    ["Test262ReflectSetterOrdinary",3], ["Test262ReflectSetterWrong",5],
+    ["Test262ReflectExtensibleOrdinary",5], ["Test262ReflectExtensibleWrong",4],
+    ["Test262ReflectConstructOrdinary",3], ["Test262ReflectConstructWrong",3],
+    ["Test262ObjectIdentityOrdinary",5], ["Test262ObjectIdentityWrong",5],
+    ["Test262DescriptorSnapshotHelper",5], ["Test262DescriptorSnapshotWrong",4],
+    ["Test262DescriptorCallbacksOrdinary",5], ["Test262DescriptorCallbacksWrong",6],
+    ["Test262BoundIntrinsicOrdinary",6], ["Test262BoundIntrinsicWrong",5],
+    ["Test262PrototypeGuardsOrdinary",1], ["Test262PrototypeGuardsHelper",4], ["Test262PrototypeGuardsWrong",5],
+    ["Test262ThrowerIntrinsicOrdinary",4], ["Test262ThrowerIntrinsicHelper",1], ["Test262ThrowerIntrinsicWrong",5],
+    ["Test262GlobalConstructorOrdinary",4], ["Test262GlobalConstructorWrong",3],
     ["Test262DescriptorFlowOrdinary",4], ["Test262DescriptorFlowHelper",1], ["Test262DescriptorFlowWrong",4],
     ["Test262DescriptorControls9",22], ["Test262DescriptorControls10",22],
     ["Test262DescriptorControls8",22],
@@ -495,7 +521,7 @@ export function compareAssignments(harness) {
       }
       const directEval = ["Test262StrictCallerDynamic", "Test262ArgumentContextControls", "Test262EvalErrorsControls", "Test262ScopeEvalTests"]
         .includes(file) && helpers === "false";
-      const kind = directEval ? "eval" : helpers === "true" ? "properties" : "false";
+      const kind = file.startsWith("Test262GlobalConstructor") ? "constructor" : directEval ? "eval" : helpers === "true" ? "properties" : "false";
       cases.push([null, id, kind, source, valid, mode]);
     }
   }
@@ -572,6 +598,8 @@ export function compareAssignments(harness) {
   return { assignmentChecks: count, flagOrderChecks: compareFlagOrder(harness, getterOrder),
     indexedGroupChecks: compareIndexedGroups(harness,indexedGroups),
     entryCloseChecks: compareEntryClose(harness,entryClose),
+    primitiveSetChecks: comparePrimitiveSet(harness),
+    resizeJoinChecks: compareResizeJoin(),
     dateClockChecks: compareDateClock(harness,dateClock) };
 }
 

@@ -4,12 +4,15 @@ import assert from "node:assert/strict";
 import { setImmediate } from "node:timers/promises";
 import { types } from "node:util";
 import vm from "node:vm";
+import { registerHooks } from "node:module";
+import { promiseHooks } from "node:v8";
 import { coveredPath, coveredProfile, validateCovered, coveredRefusal } from "./import-covered.mjs";
 import { unaryPath, unaryProfile, validateUnary, unaryRefusal } from "./import-unary.mjs";
 
 export const fixture = "./empty_FIXTURE.js";
 const converted = "[object Promise]";
-const leaf = ["dynamicLeaf", "dynamicLeafSloppy", "dynamicInvoke"];
+const sourced = ["dynamicSourceObject", "dynamicSourceObjectSloppy"];
+const leaf = [...sourced, "dynamicLeaf", "dynamicLeafSloppy", "dynamicInvoke"];
 const invokeRoot = "test/language/expressions/dynamic-import/syntax/valid/callexpression-";
 const invokes = new Map([[invokeRoot + "arguments.js", 4], [invokeRoot + "templateliteral.js", 3]]);
 const refusal = [coveredProfile, unaryProfile, "dynamicDiagnostic", "dynamicDiagnosticSloppy"];
@@ -25,6 +28,9 @@ export function refusalKind(path) {
 }
 
 export function activeProfile(row) {
+  if (row.features.includes("source-phase-imports-module-source")) {
+    return row.flags.includes("noStrict") ? "dynamicSourceObjectSloppy" : "dynamicSourceObject";
+  }
   if (invokes.has(row.path)) return "dynamicInvoke";
   return row.flags.includes("noStrict") ? "dynamicLeafSloppy" : "dynamicLeaf";
 }
@@ -43,6 +49,11 @@ export function validateActive(row, profile) {
   assert.deepEqual(row.modes, oneMode ? ["sloppy"] : ["sloppy","strict"], row.path);
   assert.deepEqual(row.includes, [], row.path);
   assert.deepEqual(row.harness, ["assert.js","sta.js"], row.path);
+  if (sourced.includes(profile)) {
+    assert.equal(activeProfile(row), profile, row.path);
+    assert.deepEqual(row.features, ["source-phase-imports","source-phase-imports-module-source","dynamic-import"], row.path);
+    return;
+  }
   const attributes = row.path.includes("-import-attributes-");
   assert.deepEqual(row.features, attributes ? ["import-attributes","dynamic-import"] : ["dynamic-import"], row.path);
   if (importRefusal(profile)) {
@@ -56,9 +67,9 @@ export function activeTests(cases, diagnostics) {
   for (const { row, profile, source, dependencies } of cases) {
     validateActive(row, profile);
     assert.equal(importRefusal(profile), diagnostics, row.path);
-    const kind = diagnostics ? refusalKind(row.path) : profile === "dynamicInvoke" ? "invoke" : "leaf";
+    const kind = sourced.includes(profile) ? "source" : diagnostics ? refusalKind(row.path) : profile === "dynamicInvoke" ? "invoke" : "leaf";
     const scope = row.path.split("/").at(-1).startsWith("nested-with-expression-");
-    assert.deepEqual(dependencies.map(d => d.specifier), ["empty","unary","covered"].includes(kind) ? [] : [fixture], row.path);
+    assert.deepEqual(dependencies.map(d => d.specifier), ["empty","unary","covered","source"].includes(kind) ? [] : [fixture], row.path);
     for (const mode of row.modes) {
       tests.push({ active: kind, scope, mode, source, dependencies, path: row.path, harness: row.harness });
     }
@@ -66,10 +77,64 @@ export function activeTests(cases, diagnostics) {
   return tests;
 }
 
+// For the reserved Test262 name the host must supply a genuine Module
+// Source. In this child, only one Script runs while the hook is installed.
+// The 8 bytes encode the header and version of an empty WebAssembly module.
+const sourceURL = "data:application/wasm;base64,AGFzbQEAAAA=";
+
+async function checkSource(ctx, { source, mode, path, scope }) {
+  const code = (mode === "strict" ? '"use strict";\n' : "") + source;
+  const script = new vm.Script(code, {
+    filename: path, importModuleDynamically: vm.constants.USE_MAIN_CONTEXT_DEFAULT_LOADER,
+  });
+  const requests = [], assertions = [], created = [];
+  const local = ctx.Promise, then = local.prototype.then;
+  ctx.assert.sameValue = new Proxy(ctx.assert.sameValue, {
+    apply(fn, self, args) {
+      assert.equal(args.length, 2, path);
+      assertions.push([args[0],args[1]]);
+      return Reflect.apply(fn, self, args);
+    },
+  });
+  const hook = registerHooks({
+    resolve(name, context) {
+      requests.push([name, Reflect.ownKeys(context.importAttributes)]);
+      assert.equal(name, "<module source>", path);
+      assert.equal(requests.length, 1, path);
+      return { shortCircuit: true, url: sourceURL };
+    },
+  });
+  try {
+    // A with statement returns the last assertion's value. Capture the
+    // original promise without installing any accessor in its realm.
+    const stop = promiseHooks.onInit(p => {
+      if (Object.getPrototypeOf(p) === local.prototype) created.push(p);
+    });
+    let completion;
+    try { completion = script.runInContext(ctx, { timeout: 1000 }); }
+    finally { stop(); }
+    assert.equal(created.length, 1, path);
+    const [promise] = created;
+    assert.ok(types.isPromise(promise) && promise instanceof local, path);
+    assert.equal(completion, scope ? undefined : promise, path);
+    assert.deepEqual(assertions, scope ? [[then,then],[local,local]] : [], path);
+    const sourceObject = await promise;
+    assert.ok(sourceObject instanceof WebAssembly.Module, path);
+    assert.equal(Reflect.has(sourceObject, "then"), false, path);
+    assert.deepEqual(WebAssembly.Module.imports(sourceObject), [], path);
+    assert.deepEqual(WebAssembly.Module.exports(sourceObject), [], path);
+    await setImmediate();
+    assert.deepEqual(requests, [["<module source>",[]]], path);
+  } finally {
+    hook.deregister();
+  }
+}
+
 // Do not await a result until the host has emitted unhandledRejection.
 // In the refusal lane no observer ever handles a rejected import promise.
 export async function checkActive(ctx, test) {
   const { active: kind, path, scope, mode, dependencies } = test;
+  if (kind === "source") return checkSource(ctx, test);
   if (kind === "covered") return coveredRefusal(ctx, test);
   if (kind === "unary") return unaryRefusal(ctx, test);
   if (kind === "invoke") return checkInvoked(ctx, test);

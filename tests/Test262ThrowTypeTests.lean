@@ -75,6 +75,11 @@ set_option exponentiation.threshold 4096
 #print axioms JsProof.Test262.ThrowType.receiver_write
 #print axioms JsProof.Test262.ThrowType.hidden_and_restored
 
+#print axioms JsProof.Test262.ThrowType.Read.declaration
+#print axioms JsProof.Test262.ThrowType.Read.unmapped
+#print axioms JsProof.Test262.ThrowType.unmapped_step
+#print axioms JsProof.Test262.ThrowType.split_position
+
 namespace Tests
 
 def checks (helper : Bool) (s : String) : Bool × Bool :=
@@ -127,6 +132,19 @@ example : checks false "const Object=Object.getOwnPropertyDescriptor(Function.pr
 example : checks false "" = (false,false) := by kernel_rfl
 example : checks false "verifyProperty(Function.prototype,'caller',{enumerable:false,configurable:true},{restore:true});" = (false,false) := by kernel_rfl
 example : checks false "var intrinsic;WellKnownIntrinsicObjects.forEach(function(item){if(item.name===\"%ThrowTypeError%\"){intrinsic=item.value;}});assert.throws(TypeError,function(){return Function.prototype.caller;});" = (false,false) := by kernel_rfl
+
+-- A strict IIFE obtains %ThrowTypeError% without a harness registry.
+def direct := "var fixed=Object.getOwnPropertyDescriptor(function(){'use strict';return arguments;}(),'callee').get;"
+def captured := "var slots=Object.getOwnPropertyDescriptor(Function.prototype,'arguments');"
+
+example : checks false (direct ++ captured ++ "assert.sameValue(fixed,slots.get);") = (true,true) := by kernel_rfl
+example : checks false (direct ++ captured ++ "assert.sameValue(fixed,slots.set);") = (true,true) := by kernel_rfl
+example : checks false (direct ++ "assert.sameValue(fixed,fixed);") = (true,false) := by kernel_rfl
+example : checks false (direct ++ captured ++ "assert.sameValue(fixed,other.set);") = (false,false) := by kernel_rfl
+example : checks false (direct ++ direct ++ "assert.sameValue(fixed,fixed);") = (false,false) := by kernel_rfl
+example : checks false "var f=Object.getOwnPropertyDescriptor(function(){'use strict';return\narguments;}(),'callee').get;assert.sameValue(f,f);" = (false,false) := by kernel_rfl
+example : checks false "var f=Object.getOwnPropertyDescriptor(function(){'use\\x20strict';return arguments;}(),'callee').get;assert.sameValue(f,f);" = (false,false) := by kernel_rfl
+example : checks false "var f=Object.getOwnPropertyDescriptor(function(){return arguments;}(),'callee').get;assert.sameValue(f,f);" = (false,false) := by kernel_rfl
 
 end Tests
 end JsProof.Test262.ThrowType

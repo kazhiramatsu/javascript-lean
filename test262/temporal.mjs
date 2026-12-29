@@ -14,7 +14,8 @@ import { isMonthLoop, observeMonths } from "./temporal-month.mjs";
 import { observeNow, validateNow, observeZone, validateZone, validateRegion, observeZoneWrong, validateZoneWrong, observeOverride } from "./temporal-now.mjs";
 import { isCalendarLoop, observeYears } from "./temporal-year.mjs";
 import { observeSubclass } from "./temporal-subclass.mjs";
-import { observeStringOption, stringOptionPath } from "./temporal-string-option.mjs";
+import { accessorFeatures, observeAccessor } from "./temporal-accessor.mjs";
+import { observeStringOption, stringOptionPath, factoryOptionPath } from "./temporal-string-option.mjs";
 import { observeOverflow, overflowPath } from "./temporal-overflow.mjs";
 import { observeDefaults, validateDefaults } from "./temporal-default.mjs";
 import { fieldOrderPath, observedPath, observeOptions } from "./temporal-observed.mjs";
@@ -47,6 +48,8 @@ const profiles = {
   temporalInfinity: ["compareArray.js","temporalHelpers.js"],
   temporalTypes: [],
   temporalIncrement: [],
+  temporalFactoryOption: ["compareArray.js","temporalHelpers.js"],
+  temporalAccessor: [],
   temporalStringOption: ["compareArray.js","temporalHelpers.js"],
   temporalOverflow: [],
   temporalDefault: [],
@@ -84,6 +87,11 @@ export function temporalMetadata(row,profile) {
   if (profile === "temporalClock") {
     assert.equal(path,"test/built-ins/Temporal/Now/instant/return-value-value.js",path);
     assert.deepEqual(row.features,["BigInt","Temporal"],path);
+  }
+  if (profile === "temporalAccessor") assert.deepEqual(row.features,accessorFeatures(path),path);
+  if (profile === "temporalFactoryOption") {
+    assert.ok(factoryOptionPath(path),path);
+    assert.deepEqual(row.features,["Temporal"],path);
   }
   if (profile === "temporalStringOption") {
     assert.ok(stringOptionPath(path),path);
@@ -126,7 +134,7 @@ export function temporalMetadata(row,profile) {
   assert.deepEqual([row.phase,row.type,row.flags,row.modes,row.includes,row.harness],
     ["positive",null,[],["sloppy","strict"],helpers,["assert.js","sta.js",...helpers]],path);
   assert.ok(row.features.includes("Temporal") && row.features.every(feature =>
-    ((profile === "temporalClock" || profile === "temporalDefault") && feature === "BigInt") ||
+    (["temporalClock","temporalDefault","temporalAccessor"].includes(profile) && feature === "BigInt") ||
     (["temporalTypes","temporalCalendar","temporalWrong","temporalZoneWrong"].includes(profile) && (feature === "Symbol" || feature === "BigInt")) ||
     ((profile === "temporalYear" || profile === "temporalMonth") && feature === "Intl.Era-monthcode") ||
     (profile === "temporalBrand" && feature === "Symbol") ||
@@ -283,7 +291,9 @@ if (process.argv[1] === entry) {
           observeClock(row,script,ctx,initialized(row));
         } else {
           script.runInContext(ctx,{ timeout:1000 });
-          if (item.profile === "temporalStringOption") observeStringOption(row,script,initialized(row));
+          if (item.profile === "temporalAccessor") observeAccessor(row,script,initialized(row));
+          if (item.profile === "temporalStringOption" || item.profile === "temporalFactoryOption")
+            observeStringOption(row,script,initialized(row));
           if (item.profile === "temporalOverflow") observeOverflow(row,script,initialized(row));
           if (item.profile === "temporalDefault" || item.profile === "temporalDefaultHelper")
             observeDefaults(row,script,initialized(row));

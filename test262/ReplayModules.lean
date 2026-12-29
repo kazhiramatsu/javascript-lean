@@ -9,8 +9,14 @@ import Test262ModuleJobs
 import Test262ModuleTree
 import Test262ModuleOrder
 import Test262ModuleDynamic
+import Test262DynamicSource
 import Test262ModuleThen
 import Test262ModuleBindings
+import Test262ModuleSourceIndirect
+import Test262ModuleSourceRefusal
+import Test262ModuleSourceAwait
+import Test262ModuleSourceExport
+import Test262ModuleSourceRealmProof
 import Test262ModuleJSON
 
 set_option Elab.async false

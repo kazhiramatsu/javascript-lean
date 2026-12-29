@@ -1,0 +1,16 @@
+# typedSetEffects · 1–10 of 10
+
+[Test262 proof coverage](coverage.md#proved-files) · [Proof profiles](../../test262/README.md#what-lean-proves)
+
+| Source | Expected outcome | Modes |
+| --- | --- | --- |
+| [<code>built-ins/TypedArray/prototype/set/BigInt/array-arg-return-abrupt-from-src-get-value.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/TypedArray/prototype/set/BigInt/array-arg-return-abrupt-from-src-get-value.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/TypedArray/prototype/set/BigInt/array-arg-return-abrupt-from-src-tonumber-value-symbol.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/TypedArray/prototype/set/BigInt/array-arg-return-abrupt-from-src-tonumber-value-symbol.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/TypedArray/prototype/set/BigInt/array-arg-return-abrupt-from-src-tonumber-value.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/TypedArray/prototype/set/BigInt/array-arg-return-abrupt-from-src-tonumber-value.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/TypedArray/prototype/set/BigInt/array-arg-set-values-in-order.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/TypedArray/prototype/set/BigInt/array-arg-set-values-in-order.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/TypedArray/prototype/set/BigInt/array-arg-src-values-are-not-cached.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/TypedArray/prototype/set/BigInt/array-arg-src-values-are-not-cached.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/TypedArray/prototype/set/array-arg-return-abrupt-from-src-get-value.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/TypedArray/prototype/set/array-arg-return-abrupt-from-src-get-value.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/TypedArray/prototype/set/array-arg-return-abrupt-from-src-tonumber-value-symbol.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/TypedArray/prototype/set/array-arg-return-abrupt-from-src-tonumber-value-symbol.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/TypedArray/prototype/set/array-arg-return-abrupt-from-src-tonumber-value.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/TypedArray/prototype/set/array-arg-return-abrupt-from-src-tonumber-value.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/TypedArray/prototype/set/array-arg-set-values-in-order.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/TypedArray/prototype/set/array-arg-set-values-in-order.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/TypedArray/prototype/set/array-arg-src-values-are-not-cached.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/TypedArray/prototype/set/array-arg-src-values-are-not-cached.js) | Normal completion | sloppy, strict |
