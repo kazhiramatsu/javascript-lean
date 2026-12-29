@@ -50082,6 +50082,13 @@
   ],
   "mathSum": [],
   "mathSumIterator": [],
+  "stackAccessGet": [],
+  "stackAccessGetCtor": [],
+  "stackAccessSet": [],
+  "stackAccessSetCtor": [],
+  "stackAccessOwn": [],
+  "stackAccessNames": [],
+  "stackAccessProperty": [],
   "mathSumClose": [],
   "generatorResource": [
     "test/language/statements/using/initializer-disposed-at-end-of-generatorbody.js"
