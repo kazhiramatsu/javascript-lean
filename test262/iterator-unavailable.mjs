@@ -145,6 +145,15 @@ register("iteratorZipPadding",["joint-iteration"],["proxyTrapsHelper.js","compar
   "zipKeyed/padding-iteration.js",
 ]);
 
+register("iteratorZipBasic",["joint-iteration"],["compareArray.js","propertyHelper.js","iteratorZipUtils.js"],[
+  "zip/basic-longest.js",
+  "zip/basic-shortest.js",
+  "zip/basic-strict.js",
+  "zipKeyed/basic-longest.js",
+  "zipKeyed/basic-shortest.js",
+  "zipKeyed/basic-strict.js",
+]);
+
 const profiles = new Set([...records.values()].map(r => r.profile));
 export const isProposalProfile = profile => profiles.has(profile);
 export const proposalProfile = path => records.get(path)?.profile;

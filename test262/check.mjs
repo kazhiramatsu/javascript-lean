@@ -5020,8 +5020,22 @@ const modules = [
   "Test262DateCalendarReads", "Test262DateParseLimitRun", "Test262DateParseLimitRead",
   "Test262DateParseLimit",
   "ObjectDateReduced", "Test262DateReducedRun", "Test262DateReducedRead", "Test262DateReduced",
+  "ObjectIteratorZipDense", "ObjectIteratorZipDenseResult", "ObjectIteratorZipDenseBounds",
+  "ObjectIteratorZipDenseLanes", "ObjectIteratorZipDenseArray", "ObjectIteratorZipDenseMachine",
+  "ObjectIteratorZipDensePadding", "Test262IteratorZipBasicProbe", "Test262IteratorZipBasicLength",
+  "Test262IteratorZipBasicLayout", "Test262IteratorZipBasicVerify",
+  "Test262IteratorZipBasicDelivery", "Test262IteratorZipBasicSetup",
+  "Test262IteratorZipBasicPadding", "Test262IteratorZipBasicOptions",
+  "Test262IteratorZipBasicSequence", "Test262IteratorZipBasicObserve",
+  "Test262IteratorZipBasicHarness", "Test262IteratorZipBasicSchedule", "Test262IteratorZipBasicBody",
+  "Test262IteratorZipBasicRead", "Test262IteratorZipBasic",
+  "Test262GlobalPrimitiveFixed", "Test262GlobalPrimitiveVars", "Test262GlobalPrimitiveInspect",
+  "Test262GlobalPrimitiveCases", "Test262GlobalPrimitiveRun", "Test262GlobalPrimitiveRead",
+  "Test262GlobalPrimitive",
 ];
 const checks = [
+  "Test262GlobalPrimitiveTests",
+  "Test262IteratorZipBasicTests",
   "Test262DateReducedAudit", "Test262DateReducedBoundary", "Test262DateReducedOrdinary",
   "Test262DateReducedWrong",
   "Test262DateParseLimitAudit", "Test262DateParseLimitBoundary", "Test262DateParseLimitOrdinary",
@@ -7457,6 +7471,7 @@ const profiles = {
   iteratorZipResult: { phase: "positive", template: "IteratorZipResult" },
   iteratorZipProxy: { phase: "positive", template: "IteratorZipProxy" },
   iteratorZipPadding: { phase: "positive", template: "IteratorZipPadding" },
+  iteratorZipBasic: { phase: "positive", template: "IteratorZipBasic" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -7473,6 +7488,10 @@ const profiles = {
   mathHalf: { phase: "positive", template: "MathHalf", includes: ["byteConversionValues.js"] },
   globalVisibility: { phase: "positive", template: "GlobalVisibility" },
   globalVisibilityEval: { phase: "positive", template: "GlobalVisibilityEval" },
+  globalPrimitive: { phase: "positive", template: "GlobalPrimitive" },
+  globalPrimitiveSloppy: { phase: "positive", template: "GlobalPrimitiveSloppy" },
+  globalPrimitiveStrict: { phase: "positive", template: "GlobalPrimitiveStrict" },
+  globalPrimitiveEval: { phase: "positive", template: "GlobalPrimitiveEval" },
   mathSqrt: { phase: "positive", template: "MathSqrt" },
   scalarConstructor: { phase: "positive", template: "ScalarConstructor" },
   scalarConstructorProbe: { phase: "positive", template: "ScalarConstructorProbe", includes: ["propertyHelper.js"] },
@@ -12318,6 +12337,7 @@ export function selectorFor(kind) {
   if (kind === "mathRandom") return "test262/SuggestScalar.lean";
   if (kind === "mathHalf") return "test262/SuggestScalar.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
+  if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (kind === "mathSqrt") return "test262/SuggestScalar.lean";
   if (kind.startsWith("scalarConstructor")) return "test262/SuggestScalar.lean";
   if (kind === "yieldRelation") return "test262/SuggestYieldSteps.lean";

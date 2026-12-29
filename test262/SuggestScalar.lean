@@ -15,6 +15,7 @@ import Test262MathSum
 import Test262MathSumIterator
 import Test262MathSumClose
 import Test262GlobalVisibility
+import Test262GlobalPrimitive
 import Test262MathSqrt
 import Lean.Data.Json
 
@@ -126,6 +127,30 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := GlobalVisibility.lex body | none
     let p ← GlobalVisibility.parse ts
     guard (GlobalVisibility.approved true p)
+    return kind
+  | ["globalPrimitive"] => do
+    guard (headerOK header)
+    let .ok ts := GlobalPrimitive.lex body | none
+    let p ← GlobalPrimitive.parse ts
+    guard (GlobalPrimitive.approved .both p)
+    return kind
+  | ["globalPrimitiveSloppy"] => do
+    guard (headerOK header)
+    let .ok ts := GlobalPrimitive.lex body | none
+    let p ← GlobalPrimitive.parse ts
+    guard (GlobalPrimitive.approved .sloppy p)
+    return kind
+  | ["globalPrimitiveStrict"] => do
+    guard (headerOK header)
+    let .ok ts := GlobalPrimitive.lex body | none
+    let p ← GlobalPrimitive.parse ts
+    guard (GlobalPrimitive.approved .strict p)
+    return kind
+  | ["globalPrimitiveEval"] => do
+    guard (headerOK header)
+    let .ok ts := GlobalPrimitive.lex body | none
+    let p ← GlobalPrimitive.parse ts
+    guard (GlobalPrimitive.approved .direct p)
     return kind
   | ["mathSqrt"] => do
     guard (headerOK header)
