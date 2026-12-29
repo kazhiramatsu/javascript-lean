@@ -8,6 +8,7 @@ import Test262TypedRABViewsStage
 import Test262TypedRABResultStage
 import Test262TypedRABAt
 import Test262TypedRABWindowStage
+import Test262TypedRABLength
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -103,6 +104,18 @@ private def typedRABWindowCandidate (body : String) : Bool :=
     | some p => TypedRABWindow.verify p
     | none => false
 
+private def typedRABLengthCandidateAs (tracking : Bool) (body : String) : Bool :=
+  match TypedRABLength.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedRABLength.parse ts with
+    | some p => p.tracking == tracking && TypedRABLength.verify p
+    | none => false
+
+
+private def typedRABLengthCandidate := typedRABLengthCandidateAs false
+private def typedRABTrackingCandidate := typedRABLengthCandidateAs true
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedRABCallback"] => do
@@ -148,6 +161,14 @@ private def choose (kind header body : String) : Option String :=
   | ["typedRABWindow"] => do
     guard (headerOK header)
     guard (typedRABWindowCandidate body)
+    return kind
+  | ["typedRABLength"] => do
+    guard (headerOK header)
+    guard (typedRABLengthCandidate body)
+    return kind
+  | ["typedRABTracking"] => do
+    guard (headerOK header)
+    guard (typedRABTrackingCandidate body)
     return kind
   | _ => none
 

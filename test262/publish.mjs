@@ -88,6 +88,37 @@ export function sourcePages(summary, rows) {
   return pages;
 }
 
+export function moduleTable({moduleOutcomes, modes}) {
+  if (!moduleOutcomes || !modes.module?.required) return [];
+  const columns = ["matched","disagreements","unobserved","diagnostics","unchecked"];
+  const lines = [
+    "## Module evidence", "",
+    "Each [Module goal](../../test262/README.md#module-graphs) counts once. " +
+      "Only matching outcomes earn coverage. [Engine differences and diagnostics](differences.md) " +
+      "have separate receipts. The last column counts roots with no receipt.", "",
+    "| Expected outcome | Match | Disagreement | No engine result | Diagnostic | Unchecked |",
+    "| --- | ---: | ---: | ---: | ---: | ---: |",
+  ];
+  const totals = columns.map(() => 0);
+  function append(label,counts) {
+    lines.push("| " + label + " | " + counts.map(format).join(" | ") + " |");
+  }
+  for (const [phase,label] of Object.entries(outcomes)) {
+    const group = moduleOutcomes[phase];
+    if (!group) continue;
+    append(label,columns.map((key,i) => {
+      assert.ok(Number.isSafeInteger(group[key]) && group[key] >= 0);
+      totals[i] += group[key];
+      return group[key];
+    }));
+  }
+  assert.equal(totals[0],modes.module.proved);
+  assert.equal(totals.reduce((n,m) => n + m,0),modes.module.required);
+  append("All " + format(modes.module.required) + " modules",totals);
+  lines.push("");
+  return lines;
+}
+
 export function markdown(summary, series, pages) {
   const { totals, revision, fixtures, sections, phases, modes, pending } = summary;
   const upstream = "https://github.com/tc39/test262/";
@@ -138,6 +169,7 @@ export function markdown(summary, series, pages) {
     "| Mode | Proved | Remaining | Required |", "| --- | ---: | ---: | ---: |",
     ...Object.entries(modes).map(([key, m]) =>
       `| ${key} | ${format(m.proved)} | ${format(m.required - m.proved)} | ${format(m.required)} |`), "",
+    ...moduleTable(summary),
     "## Pending files", "",
     "The first matching group determines the row. A test can require more than one new feature. " +
       "The offline inventory in the [CI artifacts](https://github.com/kazhiramatsu/javascript-lean/actions/workflows/proof.yml) includes each path, mode, outcome and feature list.", "",
