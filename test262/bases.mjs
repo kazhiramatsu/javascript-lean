@@ -385,6 +385,7 @@ const groups = {
   ReplayNumericBinding: ["NumericBinding","NumericBindingProperty"],
   ReplayArrayViewConcat: ["ArrayViewConcat"],
   ReplayNumericRadix: ["NumericRadix"],
+  ReplayNumericMixed: ["NumericMixed"],
   ReplayNumericInput: ["NumericInput","NumericInputNaN","NumericInputPower"],
   ReplayNumericPrefix: ["NumericPrefix"],
   ReplayNumericGuards: ["NumericGuards"],
@@ -1583,6 +1584,7 @@ const groups = {
   ReplayPropertyNaN: ["PropertyNaN"],
   ReplayErrorIntegrity: ["ErrorIntegrity"],
   ReplayEnumerateOwnFlag: ["EnumerateOwnFlag"],
+  ReplayPrototypeInstance: ["PrototypeInstance"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

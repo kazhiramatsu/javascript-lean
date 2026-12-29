@@ -4677,8 +4677,15 @@ const modules = [
   "Test262EnumerateOwnFlag",
   "Test262NumericRadixExact", "Test262NumericRadixCheck", "Test262NumericRadixPlan",
   "Test262NumericRadixRun", "Test262NumericRadixRead", "Test262NumericRadix",
+  "ObjectPlainReceiver", "Test262PrototypeInstanceBuild", "Test262PrototypeInstanceRun",
+  "Test262PrototypeInstanceRead", "Test262PrototypeInstance",
+  "Test262NumericMixedArithmetic", "Test262NumericMixedBuild", "Test262NumericMixedRun",
+  "Test262NumericMixedResult", "Test262NumericMixedRead", "Test262NumericMixed",
 ];
 const checks = [
+  "Test262NumericMixedTests",
+  "Test262PrototypeInstanceAudit", "Test262PrototypeInstanceBoundary",
+  "Test262PrototypeInstanceOrdinary", "Test262PrototypeInstanceWrong",
   "Test262NumericRadixTests",
   "Test262EnumerateOwnFlagAudit", "Test262EnumerateOwnFlagBoundary",
   "Test262EnumerateOwnFlagOrdinary", "Test262EnumerateOwnFlagWrong",
@@ -8157,6 +8164,7 @@ const profiles = {
   propertyNaN: { phase: "positive", template: "PropertyNaN", includes: ["nans.js"] },
   errorIntegrity: { phase: "positive", template: "ErrorIntegrity" },
   enumerateOwnFlag: { phase: "positive", template: "EnumerateOwnFlag" },
+  prototypeInstance: { phase: "positive", template: "PrototypeInstance" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -9037,6 +9045,9 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/Object/prototype/hasOwnProperty/S15.2.4.5_A1_T3.js","prototypeInstance"],
+  ["test/built-ins/Object/prototype/propertyIsEnumerable/S15.2.4.7_A1_T1.js","prototypeInstance"],
+  ["test/built-ins/Object/prototype/propertyIsEnumerable/S15.2.4.7_A2_T2.js","prototypeInstance"],
   ["test/built-ins/Object/defineProperties/15.2.3.7-6-a-29.js","enumerateOwnFlag"],
   ["test/built-ins/Object/defineProperty/15.2.3.6-4-46.js","enumerateOwnFlag"],
   ["test/built-ins/Object/freeze/15.2.3.9-2-d-8.js","errorIntegrity"],

@@ -802,6 +802,8 @@ export function differences(summary, rows) {
           ? "The typed view concatenation proof assumes that every computed remainder is an integer representable by the corresponding unsigned element type. The engine checks each observed divisor separately."
         : r.reason === "Implementation-defined approximation" && r.path.includes("/parseInt/S15.1.2.2_A6.1_")
           ? "These radix loops require exact conversion for the tested integers even in bases that permit an implementation-defined approximation."
+        : r.reason === "Implementation-defined approximation" && r.path.includes("/parseInt/S15.1.2.2_A7.")
+          ? "These mixed-case parseInt tests require exact results at implementation-approximated radices."
         : r.reason === "Implementation-defined approximation"
           ? "Four Math.sin calls checked against the script's 1/65536 threshold in each mode"
         : r.reason === "Proposal difference" && r.path.includes("/TypedArrayConstructors/internals/Set/")

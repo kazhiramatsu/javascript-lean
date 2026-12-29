@@ -2248,5 +2248,15 @@
     "path": "test/built-ins/parseInt/S15.1.2.2_A6.1_T6.js",
     "profile": "numericRadix",
     "sha256": "0d7313e7821de25edf5ec4d6b24f20c138cdb818e12f7c3a2a8ab8327e63a51a"
+  },
+  {
+    "path": "test/built-ins/parseInt/S15.1.2.2_A7.2_T1.js",
+    "profile": "numericMixed",
+    "sha256": "a8a4234ec0b14605ee8cffeaba08e4c412aee1e0c911ce250ec791e0a5c6beaa"
+  },
+  {
+    "path": "test/built-ins/parseInt/S15.1.2.2_A7.3_T1.js",
+    "profile": "numericMixed",
+    "sha256": "f8ee6f09c135bd03cd773f201cd3582eb9e4e311551391a283523ddbd0e4dc91"
   }
 ]

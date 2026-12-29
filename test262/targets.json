@@ -49555,5 +49555,10 @@
   "enumerateOwnFlag": [
     "test/built-ins/Object/defineProperties/15.2.3.7-6-a-29.js",
     "test/built-ins/Object/defineProperty/15.2.3.6-4-46.js"
+  ],
+  "prototypeInstance": [
+    "test/built-ins/Object/prototype/hasOwnProperty/S15.2.4.5_A1_T3.js",
+    "test/built-ins/Object/prototype/propertyIsEnumerable/S15.2.4.7_A1_T1.js",
+    "test/built-ins/Object/prototype/propertyIsEnumerable/S15.2.4.7_A2_T2.js"
   ]
 }
