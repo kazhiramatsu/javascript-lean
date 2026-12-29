@@ -13,6 +13,7 @@ import Test262JSONSourceScalar
 import Test262JSONSourceContainer
 import Test262JSONForwardReplace
 import Test262JSONForwardAppend
+import Test262JSONStringify
 import Test262MathExact
 import Test262IntrinsicPresence
 import Lean.Data.Json
@@ -109,6 +110,11 @@ private def reviverCandidate (body : String) (ordered : Bool) : Option String :=
 private def choose (kind header body : String) : Option String := do
   guard (headerOK header)
   match kind with
+  | "jsonStringify" => do
+    let .ok ts := JSONStringify.lexAll body | none
+    let p ← JSONStringify.parse ts
+    guard (JSONStringify.check p)
+    return kind
   | "mathExact" =>
     let .ok ts := MathExact.lexAll body | none
     let p ← MathExact.parse ts

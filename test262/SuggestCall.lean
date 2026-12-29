@@ -56,6 +56,7 @@ import Test262AtomicWaitGate
 import Test262BufferMove
 import Test262BufferSpecies
 import Test262BufferSlice
+import Test262BufferView
 import Test262BufferSlots
 import Test262BufferBoundary
 import Test262BufferAttempt
@@ -1254,6 +1255,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := BufferSlice.lex body | none
     let p ← BufferSlice.parse ts
     guard (BufferSlice.check p)
+    return kind
+  | ["bufferView"] | ["bufferViewTyped"] => do
+    guard (headerOK header)
+    let .ok ts := BufferView.lex body | none
+    let p ← BufferView.parse ts
+    guard (BufferView.approved (kind == "bufferViewTyped") p)
     return kind
   | ["bufferSlots"] | ["bufferSlotsDetach"] => do
     guard (headerOK header)

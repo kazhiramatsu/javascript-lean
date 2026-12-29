@@ -484,6 +484,7 @@ const groups = {
   ReplayBufferAttempt: ["BufferAttempt","BufferAttemptDetach"],
   ReplayBufferSpecies: ["BufferSpecies"],
   ReplayBufferSlice: ["BufferSlice"],
+  ReplayBufferView: ["BufferView","BufferViewTyped"],
   ReplayAtomicWaitReceiver: [
     "AtomicWaitReceiver", "AtomicWaitReceiverDetach",
   ],
@@ -1028,6 +1029,7 @@ const groups = {
   ReplayJSONSourceContainer: ["JSONSourceContainer"],
   ReplayJSONForwardAppend: ["JSONForwardAppend"],
   ReplayJSONForwardReplace: ["JSONForwardReplace"],
+  ReplayJSONStringify: ["JSONStringify"],
   ReplayModuleKeys: ["ModuleAsyncKeys"],
   ReplayImportSpace: ["ModuleSpace", "AsyncSpace", "AsyncSpaceStrict", "AsyncSpaceSloppy"],
   ReplayModuleComponent: ["ModuleDeferredComponent"],

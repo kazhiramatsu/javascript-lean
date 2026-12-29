@@ -48615,5 +48615,42 @@
   ],
   "typedRABSetSource": [
     "test/built-ins/TypedArray/prototype/set/typedarray-arg-src-backed-by-resizable-buffer.js"
+  ],
+  "bufferViewTyped": [
+    "test/built-ins/ArrayBuffer/isView/arg-is-typedarray-buffer.js",
+    "test/built-ins/ArrayBuffer/isView/arg-is-typedarray-constructor.js",
+    "test/built-ins/ArrayBuffer/isView/arg-is-typedarray-subclass-instance.js",
+    "test/built-ins/ArrayBuffer/isView/arg-is-typedarray.js",
+    "test/built-ins/ArrayBuffer/isView/invoked-as-a-fn.js"
+  ],
+  "bufferView": [
+    "test/built-ins/ArrayBuffer/isView/arg-has-no-viewedarraybuffer.js",
+    "test/built-ins/ArrayBuffer/isView/arg-is-arraybuffer.js",
+    "test/built-ins/ArrayBuffer/isView/arg-is-dataview-buffer.js",
+    "test/built-ins/ArrayBuffer/isView/arg-is-dataview-constructor.js",
+    "test/built-ins/ArrayBuffer/isView/arg-is-dataview-subclass-instance.js",
+    "test/built-ins/ArrayBuffer/isView/arg-is-dataview.js",
+    "test/built-ins/ArrayBuffer/isView/arg-is-not-object.js",
+    "test/built-ins/ArrayBuffer/isView/no-arg.js"
+  ],
+  "jsonStringify": [
+    "test/built-ins/JSON/stringify/replacer-array-empty.js",
+    "test/built-ins/JSON/stringify/replacer-array-number.js",
+    "test/built-ins/JSON/stringify/replacer-array-order.js",
+    "test/built-ins/JSON/stringify/replacer-array-undefined.js",
+    "test/built-ins/JSON/stringify/replacer-wrong-type.js",
+    "test/built-ins/JSON/stringify/space-number-float.js",
+    "test/built-ins/JSON/stringify/space-number-range.js",
+    "test/built-ins/JSON/stringify/space-number.js",
+    "test/built-ins/JSON/stringify/space-string-range.js",
+    "test/built-ins/JSON/stringify/space-string.js",
+    "test/built-ins/JSON/stringify/space-wrong-type.js",
+    "test/built-ins/JSON/stringify/value-bigint.js",
+    "test/built-ins/JSON/stringify/value-function.js",
+    "test/built-ins/JSON/stringify/value-number-negative-zero.js",
+    "test/built-ins/JSON/stringify/value-number-non-finite.js",
+    "test/built-ins/JSON/stringify/value-primitive-top-level.js",
+    "test/built-ins/JSON/stringify/value-string-escape-unicode.js",
+    "test/built-ins/JSON/stringify/value-symbol.js"
   ]
 }
