@@ -11,7 +11,11 @@ const sliceRoot = "test/built-ins/TypedArray/prototype/slice/";
 const sliceGrow = sliceRoot + "coerced-start-end-grow.js";
 const sliceShrink = sliceRoot + "coerced-start-end-shrink.js";
 
+const mapRoot = "test/built-ins/TypedArray/prototype/map/speciesctor-resizable-buffer-";
+const mapGrow = mapRoot+"grow.js", mapShrink = mapRoot+"shrink.js";
+
 export function typedRABSpanProfile(path) {
+  if (path === mapGrow || path === mapShrink) return "typedRABMapSpecies";
   if (path === sliceRoot + "speciesctor-resize.js") return "typedRABSpecies";
   if (path === sliceGrow || path === sliceShrink) return "typedRABSlice";
   if (path === offset) return "typedRABOffset";
@@ -550,13 +554,217 @@ function observeSpecies(ctx,path,roster) {
   };
 }
 
+// Install the constructor relay only during map in the watched realm.
+// Interpose on super as well. This observes allocation before resize,
+// even when shrinking makes every source slot inaccessible.
+function observeMapSpecies(ctx,path,roster) {
+  const proto = Object.getPrototypeOf(ctx.Int8Array.prototype);
+  const symbol = ctx.Symbol.species;
+  const growth = path === mapGrow;
+  const buffers = new WeakSet();
+  const bytes = b => Array.from(new ctx.Uint8Array(b));
+  let index = 0, s;
+  ctx.CreateResizableArrayBuffer = new Proxy(ctx.CreateResizableArrayBuffer,{
+    apply(fn,self,args) {
+      if (s) assert.equal(s.phase,"done",path);
+      assert.ok(index < roster.length*2,path);
+      const fixed = index < roster.length, base = roster[index++ % roster.length];
+      const width = base.BYTES_PER_ELEMENT;
+      const convert = base.name.includes("Big") ? BigInt : Number;
+      const writes = fixed && !growth ? 0 : 4;
+      const values = growth ? [0,1,2,3] : fixed ?
+        Array(4).fill(undefined) : [0,1,undefined,undefined];
+      assert.deepEqual(Array.from(args),[4*width,8*width],path);
+      const buffer = Reflect.apply(fn,self,args);
+      assert.equal(buffer.byteLength,4*width,path);
+      assert.equal(buffer.maxByteLength,8*width,path);
+      assert.ok(!buffers.has(buffer) && buffer.resizable,path);
+      buffers.add(buffer);
+      s = {base,buffer,width,fixed,convert,writes,values,phase:"ready",count:0,
+        size:(growth ? 6 : 2)*width,k:0,pushes:0};
+      return buffer;
+    }
+  });
+  ctx.MayNeedBigInt = new Proxy(ctx.MayNeedBigInt,{
+    apply(fn,self,args) {
+      const i = s.count++;
+      assert.equal(s.phase,"ready",path);
+      assert.ok(i < s.writes,path);
+      assert.equal(args.length,2,path);
+      assert.equal(args[1],i,path);
+      s.writer ??= args[0];
+      assert.equal(s.writer,args[0],path);
+      assert.equal(s.writer.constructor,s.base,path);
+      assert.equal(s.writer.buffer,s.buffer,path);
+      s.phase = "helper";
+      const value = Reflect.apply(fn,self,args);
+      assert.equal(s.phase,"number",path);
+      assert.equal(value,s.convert(i),path);
+      s.phase = "ready";
+      return value;
+    }
+  });
+  const resize = ctx.ArrayBuffer.prototype.resize;
+  ctx.ArrayBuffer.prototype.resize = new Proxy(resize,{
+    apply(fn,self,args) {
+      assert.equal(s.phase,"allocated",path);
+      assert.equal(self,s.buffer,path);
+      assert.deepEqual(Array.from(args),[s.size],path);
+      assert.deepEqual(bytes(self),s.previous,path);
+      const result = Reflect.apply(fn,self,args);
+      const kept = s.previous.slice(0,s.size);
+      assert.deepEqual(bytes(self),kept.concat(Array(s.size-kept.length).fill(0)),path);
+      assert.equal(s.receiver.length,s.fixed ? (growth ? 4 : 0) : (growth ? 6 : 2),path);
+      assert.equal(s.output.length,4,path);
+      s.phase = "resized";
+      return result;
+    }
+  });
+  ctx.Array.prototype.push = new Proxy(ctx.Array.prototype.push,{
+    apply(fn,self,args) {
+      if (s?.phase !== "callback") return Reflect.apply(fn,self,args);
+      s.log ??= self;
+      assert.equal(self,s.log,path);
+      assert.equal(self.length,s.k,path);
+      assert.deepEqual(Array.from(args),[s.values[s.k]],path);
+      const result = Reflect.apply(fn,self,args);
+      assert.equal(result,++s.pushes,path);
+      s.phase = "pushed";
+      return result;
+    }
+  });
+  proto.map = new Proxy(proto.map,{
+    apply(fn,self,args) {
+      assert.equal(s.phase,"ready",path);
+      assert.equal(args.length,1,path);
+      assert.equal(s.count,s.writes,path);
+      assert.equal(self.length,4,path);
+      assert.equal(self.byteOffset,0,path);
+      assert.equal(self.buffer,s.buffer,path);
+      assert.notEqual(self,s.writer,path);
+      const C = self.constructor;
+      assert.equal(Object.getPrototypeOf(C),s.base,path);
+      assert.equal(Object.getPrototypeOf(C.prototype),s.base.prototype,path);
+      assert.deepEqual(Array.from(self,Number),s.writes ? [0,1,2,3] : [0,0,0,0],path);
+      s.previous = bytes(self.buffer);
+      s.receiver = self;
+      s.phase = "entered";
+      const sup = new Proxy(s.base,{
+        construct(base,values,nt) {
+          assert.equal(nt,C,path);
+          assert.equal(s.phase,"allocating",path);
+          assert.deepEqual(Array.from(values),[4],path);
+          assert.equal(s.buffer.byteLength,4*s.width,path);
+          const made = Reflect.construct(base,values,nt);
+          assert.equal(Object.getPrototypeOf(made),C.prototype,path);
+          assert.equal(made.length,4,path);
+          assert.ok(!buffers.has(made.buffer),path);
+          buffers.add(made.buffer);
+          assert.equal(made.buffer.resizable,false,path);
+          assert.deepEqual(bytes(made.buffer),Array(4*s.width).fill(0),path);
+          s.output = made;
+          s.phase = "allocated";
+          return made;
+        }
+      });
+      const species = new Proxy(C,{
+        construct(cls,params,nt) {
+          assert.equal(s.phase,"selected",path);
+          assert.equal(nt,species,path);
+          assert.deepEqual(Array.from(params),[4],path);
+          s.phase = "allocating";
+          Object.setPrototypeOf(C,sup);
+          let made;
+          try { made = Reflect.construct(cls,params,C); }
+          finally { Object.setPrototypeOf(C,s.base); }
+          assert.equal(s.phase,"resized",path);
+          assert.equal(made,s.output,path);
+          s.phase = "iterating";
+          return made;
+        }
+      });
+      assert.ok(!Object.hasOwn(C,symbol) && !Object.hasOwn(self,"constructor"),path);
+      Object.defineProperty(self,"constructor",{configurable:true,get() {
+        assert.equal(this,self,path);
+        assert.equal(s.phase,"entered",path);
+        s.phase = "getter";
+        return C;
+      }});
+      Object.defineProperty(C,symbol,{configurable:true,get() {
+        assert.equal(this,C,path);
+        assert.equal(s.phase,"getter",path);
+        assert.equal(Reflect.get(s.base,symbol,C),C,path);
+        s.phase = "selected";
+        return species;
+      }});
+      args[0] = new Proxy(args[0],{
+        apply(cb,receiver,params) {
+          assert.equal(s.phase,"iterating",path);
+          assert.equal(receiver,undefined,path);
+          assert.ok(s.k < 4,path);
+          assert.equal(params.length,3,path);
+          assert.equal(params[0],s.values[s.k] === undefined ? undefined : s.convert(s.k),path);
+          assert.equal(params[1],s.k,path);
+          assert.equal(params[2],self,path);
+          s.phase = "callback";
+          const v = Reflect.apply(cb,receiver,params);
+          assert.equal(v,s.convert(0),path);
+          assert.equal(s.phase,"pushed",path);
+          s.k++;
+          s.phase = "iterating";
+          return v;
+        }
+      });
+      let result;
+      try { result = Reflect.apply(fn,self,args); }
+      finally { delete C[symbol]; delete self.constructor; }
+      assert.equal(s.phase,"iterating",path);
+      assert.equal(result,s.output,path);
+      assert.deepEqual([s.k,s.pushes],[4,4],path);
+      assert.deepEqual(Array.from(result),Array(4).fill(s.convert(0)),path);
+      s.phase = "returned";
+      return result;
+    }
+  });
+  ctx.assert.compareArray = new Proxy(ctx.assert.compareArray,{
+    apply(fn,self,args) {
+      assert.equal(s.phase,"returned",path);
+      assert.equal(args.length,2,path);
+      assert.equal(args[0],s.log,path);
+      for (const values of args) assert.deepEqual(Array.from(values),s.values,path);
+      const result = Reflect.apply(fn,self,args);
+      s.phase = "compared";
+      return result;
+    }
+  });
+  ctx.assert.sameValue = new Proxy(ctx.assert.sameValue,{
+    apply(fn,self,args) {
+      if (s.phase === "helper") {
+        assert.deepEqual(Array.from(args),["number","number"],path);
+        s.phase = "number";
+      } else {
+        assert.equal(s.phase,"compared",path);
+        assert.deepEqual(Array.from(args),[s.size,s.size],path);
+        s.phase = "done";
+      }
+      return Reflect.apply(fn,self,args);
+    }
+  });
+  return completion => {
+    assert.equal(completion,undefined,path);
+    assert.equal(s.phase,"done",path);
+    assert.equal(index,2*roster.length,path);
+  };
+}
+
 export function typedRABSpanPlan(row,source,harness,profile) {
   const {path} = row;
   typedRABSpanMetadata(row,profile);
   assert.equal(sha256(source),row.sha256,path);
   if (path !== offset) {
     verifyResizeHelpers(row,harness);
-    const observe = profile === "typedRABSpecies" ? observeSpecies :
+    const observe = profile === "typedRABMapSpecies" ? observeMapSpecies :
+      profile === "typedRABSpecies" ? observeSpecies :
       profile === "typedRABSlice" ? observeSlice : observeSpan;
     return ctx => observe(ctx,path,constructors(ctx,path));
   }

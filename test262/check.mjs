@@ -4247,8 +4247,19 @@ const modules = [
   "Test262AtomicWindowIndex", "Test262AtomicWindowMemory", "Test262AtomicWindowWait",
   "Test262AtomicWindowMailbox", "Test262AtomicWindowRun", "Test262AtomicWindowRead",
   "Test262AtomicWindow",
+  "Test262TypedRABMapSpeciesRead", "Test262TypedRABMapSpeciesRun", "Test262TypedRABMapSpeciesCalls",
+  "Test262TypedRABMapSpeciesEffects", "Test262TypedRABMapSpecies",
+  "Test262JSONCharacters", "Test262JSONTokens", "Test262JSONGrammar", "Test262JSONValue",
+  "Test262JSONDirectCall", "Test262JSONDirectRun", "Test262JSONDirectRead", "Test262JSONDirect",
+  "ObjectArrayForInDense", "ObjectArrayForInWalk", "Test262JSONControlBody", "Test262JSONControlRun",
+  "Test262JSONControlLoopRead", "Test262JSONControlLoop",
 ];
 const checks = [
+  "Test262JSONControlLoopAudit", "Test262JSONControlLoopBoundary", "Test262JSONControlLoopOrdinary",
+  "Test262JSONControlLoopWrong",
+  "Test262JSONDirectAudit", "Test262JSONDirectBoundary", "Test262JSONDirectOrdinary",
+  "Test262JSONDirectWrong",
+  "Test262TypedRABMapSpeciesTests",
   "Test262AtomicWindowTests",
   "Test262AtomicSuspendTests",
   "Test262TypedNaNCompareTests",
@@ -7916,6 +7927,9 @@ const profiles = {
   typedNaNCopy: { phase: "positive", template: "TypedNaNCopy", includes: ["nans.js","compareArray.js","testTypedArray.js"] },
   typedNaNOrigin: { phase: "positive", template: "TypedNaNOrigin", includes: ["nans.js","testTypedArray.js","compareArray.js"] },
   typedNaNCompare: { phase: "positive", template: "TypedNaNCompare", includes: ["nans.js","testTypedArray.js"] },
+  typedRABMapSpecies: { phase: "positive", template: "TypedRABMapSpecies", includes: ["compareArray.js","resizableArrayBufferUtils.js"] },
+  jsonDirect: { phase: "positive", template: "JSONDirect" },
+  jsonControlLoop: { phase: "positive", template: "JSONControlLoop" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -8185,6 +8199,7 @@ const typedStaticProfiles = new Set([
 ]);
 
 const specialMath = /^test\/built-ins\/Math\/(?!sumPrecise\/|pow\/)[a-z0-9]+\/(?!(?:name|length|not-a-constructor|prop-desc|proto)\.js$)[^/]+\.js$/;
+const directJSONScript = /^test\/built-ins\/JSON\/parse\/(?!(?:name|length|not-a-constructor|prop-desc|builtin)\.js$)[^/]+\.js$/;
 const datePresent = /^test\/built-ins\/Date\/prototype\/S15\.9\.5_A(?:0[1-9]|[123][0-9]|4[0-2])_T1\.js$/;
 
 export function route(row, profile) {
@@ -8192,8 +8207,8 @@ export function route(row, profile) {
   assert.ok(!isDiagnostic(row.path), "diagnostic cannot receive coverage " + row.path);
   assert.ok(Object.hasOwn(profiles, profile), "unknown proof profile " + profile);
   assert.equal(row.phase, profiles[profile].phase, row.path);
-  if (profile === "mathExact" || profile === "intrinsicPresence") {
-    assert.ok((profile === "mathExact" ? specialMath : datePresent).test(row.path),row.path);
+  if (["mathExact", "intrinsicPresence", "jsonDirect", "jsonControlLoop"].includes(profile)) {
+    assert.ok((profile === "mathExact" ? specialMath : profile === "intrinsicPresence" ? datePresent : directJSONScript).test(row.path),row.path);
     assert.deepEqual(row.flags,[],row.path);
     assert.ok(!row.features.includes("cross-realm"),row.path);
   }
@@ -8591,7 +8606,7 @@ export function route(row, profile) {
   if (["typedRABFloat","typedRABBackward","typedRABProbe","typedRABProbeDirect","typedRABProbeHelpers"].includes(profile)) return typedRABProbeMetadata(row,profile);
   if (["typedRABRestored","typedRABPrototype"].includes(profile)) return typedRABRestoredMetadata(row,profile);
   if (["typedRABExhausted"].includes(profile)) return typedRABExhaustedMetadata(row,profile);
-  if (["typedRABSpan","typedRABOffset","typedRABSlice","typedRABSpecies"].includes(profile)) return typedRABSpanMetadata(row,profile);
+  if (["typedRABSpan","typedRABOffset","typedRABSlice","typedRABSpecies","typedRABMapSpecies"].includes(profile)) return typedRABSpanMetadata(row,profile);
   if (["typedRABStable","typedRABStableArray","typedRABLocate","typedRABViews","typedRABResult","typedRABAt","typedRABWindow"].includes(profile)) return typedRABStableMetadata(row,profile);
   if (profile.startsWith("typedRAB")) rabMetadata(row,profile);
   if (profile.startsWith("typedSpecies")) speciesMetadata(row,profile);
@@ -9106,7 +9121,7 @@ export function observe({ row, source, profile }, harness) {
     ["typedRABRestored","typedRABPrototype"].includes(profile) ? typedRABRestoredPlan(row,source,harness,profile) :
     ["typedRABFloat","typedRABBackward","typedRABProbe","typedRABProbeDirect","typedRABProbeHelpers"].includes(profile) ? typedRABProbePlan(row,source,harness,profile) :
     ["typedRABLength","typedRABTracking"].includes(profile) ? typedRABLengthPlan(row,source,harness,profile) :
-    ["typedRABSpan","typedRABOffset","typedRABSlice","typedRABSpecies"].includes(profile) ? typedRABSpanPlan(row,source,harness,profile) :
+    ["typedRABSpan","typedRABOffset","typedRABSlice","typedRABSpecies","typedRABMapSpecies"].includes(profile) ? typedRABSpanPlan(row,source,harness,profile) :
     ["typedRABStable","typedRABStableArray","typedRABLocate","typedRABViews","typedRABResult","typedRABAt","typedRABWindow"].includes(profile) ? typedRABStablePlan(row,source,harness,profile) :
     profile.startsWith("typedRAB") ? typedRABPlan(row,source,harness,profile) : null;
   const joinResize = profile === "typedJoinGrowth" || profile === "typedJoinOnce"
@@ -9967,7 +9982,7 @@ const valueSelectors = new Set([
 const errorSelectors = new Set(["strict","sloppy","rawErrors","moduleErrors"]);
 
 export function selectorFor(kind) {
-  if (kind === "mathExact" || kind === "intrinsicPresence") return "test262/SuggestStandard.lean";
+  if (["mathExact", "intrinsicPresence", "jsonDirect", "jsonControlLoop"].includes(kind)) return "test262/SuggestStandard.lean";
   if (descriptorRetry.has(kind) || descriptorTags.has(kind) || descriptorComposite.test(kind)) return descriptorSelector;
   if (errorSelectors.has(kind)) return "test262/SuggestErrors.lean";
   if (valueSelectors.has(kind)) return "test262/SuggestValues.lean";
@@ -10165,7 +10180,7 @@ export function selectorFor(kind) {
   if (["typedRABFloat","typedRABBackward","typedRABProbe","typedRABProbeDirect","typedRABProbeHelpers"].includes(kind)) return "test262/SuggestResizable.lean";
   if (["typedRABRestored","typedRABPrototype"].includes(kind)) return "test262/SuggestResizable.lean";
   if (["typedRABExhausted"].includes(kind)) return "test262/SuggestResizable.lean";
-  if (["typedRABSpan","typedRABOffset","typedRABSlice","typedRABSpecies"].includes(kind)) return "test262/SuggestTypedStatic.lean";
+  if (["typedRABSpan","typedRABOffset","typedRABSlice","typedRABSpecies","typedRABMapSpecies"].includes(kind)) return "test262/SuggestTypedStatic.lean";
   if (["typedRABStable","typedRABStableArray","typedRABLocate","typedRABViews","typedRABResult","typedRABAt","typedRABWindow"].includes(kind)) return "test262/SuggestResizable.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
@@ -10416,10 +10431,10 @@ export function suggestionInputs(inventory) {
   for (const row of inventory.files.values()) {
     if (row.path === evalSpreadPath || noDiagnostic.includes(row.path) || isDiagnostic(row.path) || publicationPath(row.path) || callTailPath(row.path) || tailPath(row.path) || regionPath(row.path) || sumPath(row.path) || variantPath(row.path) || regExpSetFoldPath(row.path) || unicodeGap.includes(row.path) || keyProfile(row.path) || environmentChange(row.path)) continue;
     if (row.path === bindingPath || row.path === typedPath) continue;
-    if ((specialMath.test(row.path) || datePresent.test(row.path)) &&
+    if ((specialMath.test(row.path) || datePresent.test(row.path) || directJSONScript.test(row.path)) &&
         row.phase === "positive" && !row.includes.length && !row.flags.length &&
         !row.features.includes("cross-realm") && row.modes.join(",")==="sloppy,strict") {
-      const profile=specialMath.test(row.path) ? "mathExact" : "intrinsicPresence";
+      const profile=specialMath.test(row.path) ? "mathExact" : datePresent.test(row.path) ? "intrinsicPresence" : "jsonDirect";
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;
     }

@@ -1,3 +1,5 @@
+import Test262JSONDirect
+import Test262JSONControlLoop
 import Test262MathExact
 import Test262IntrinsicPresence
 import Lean.Data.Json
@@ -20,6 +22,14 @@ private def choose (kind header body : String) : Option String := do
     let p ← IntrinsicPresence.parse ts
     guard (IntrinsicPresence.check p)
     return kind
+  | "jsonDirect" | "jsonControlLoop" =>
+    let .ok ts := JSONDirect.lexAll body | none
+    if let some p := JSONDirect.parse ts then
+      guard (JSONDirect.check p)
+      return "jsonDirect"
+    let p ← JSONControlLoop.parse ts
+    guard (JSONControlLoop.check p)
+    return "jsonControlLoop"
   | _ => none
 
 def main : IO Unit := do
