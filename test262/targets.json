@@ -48012,5 +48012,207 @@
     "test/built-ins/JSON/parse/15.12.2-2-7.js",
     "test/built-ins/JSON/parse/15.12.2-2-8.js",
     "test/built-ins/JSON/parse/15.12.2-2-9.js"
+  ],
+  "jsonMember": [
+    "test/built-ins/JSON/parse/S15.12.2_A1.js",
+    "test/built-ins/JSON/parse/duplicate-proto.js"
+  ],
+  "typedRABCopy": [
+    "test/built-ins/TypedArray/prototype/copyWithin/coerced-target-start-end-shrink.js",
+    "test/built-ins/TypedArray/prototype/copyWithin/coerced-target-start-grow.js"
+  ],
+  "jsonCoercion": [
+    "test/built-ins/JSON/parse/text-object-abrupt.js",
+    "test/built-ins/JSON/parse/text-object.js"
+  ],
+  "temporalRows": [
+    "test/intl402/Temporal/PlainDate/prototype/add/constrain-day-indian.js",
+    "test/intl402/Temporal/PlainDate/prototype/add/constrain-day-islamic-umalqura.js",
+    "test/intl402/Temporal/PlainDate/prototype/subtract/constrain-day-indian.js",
+    "test/intl402/Temporal/PlainDate/prototype/subtract/constrain-day-islamic-umalqura.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/add/constrain-day-indian.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/add/constrain-day-islamic-umalqura.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/subtract/constrain-day-indian.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/subtract/constrain-day-islamic-umalqura.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/add/constrain-day-indian.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/add/constrain-day-islamic-umalqura.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/subtract/constrain-day-indian.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/subtract/constrain-day-islamic-umalqura.js"
+  ],
+  "typedRABFill": [
+    "test/built-ins/TypedArray/prototype/fill/coerced-value-start-end-resize.js"
+  ],
+  "typedRABFillOne": [
+    "test/built-ins/TypedArray/prototype/fill/absent-indices-computed-from-initial-length.js"
+  ],
+  "typedRABBound": [
+    "test/built-ins/TypedArrayConstructors/ctors/buffer-arg/resizable-out-of-bounds.js"
+  ],
+  "jsonReviver": [
+    "test/built-ins/JSON/parse/reviver-call-err.js"
+  ],
+  "jsonReviverOrder": [
+    "test/built-ins/JSON/parse/reviver-call-order.js"
+  ],
+  "typedRABZero": [
+    "test/built-ins/TypedArray/prototype/slice/resize-count-bytes-to-zero.js"
+  ],
+  "jsonLocked": [
+    "test/built-ins/JSON/parse/reviver-array-non-configurable-prop-create.js",
+    "test/built-ins/JSON/parse/reviver-array-non-configurable-prop-delete.js",
+    "test/built-ins/JSON/parse/reviver-object-non-configurable-prop-create.js",
+    "test/built-ins/JSON/parse/reviver-object-non-configurable-prop-delete.js"
+  ],
+  "jsonInherited": [
+    "test/built-ins/JSON/parse/reviver-array-get-prop-from-prototype.js",
+    "test/built-ins/JSON/parse/reviver-object-get-prop-from-prototype.js"
+  ],
+  "jsonGetter": [
+    "test/built-ins/JSON/parse/reviver-get-name-err.js"
+  ],
+  "atomicPermit": [
+    "test/built-ins/Atomics/wait/bigint/cannot-suspend-throws.js",
+    "test/built-ins/Atomics/wait/cannot-suspend-throws.js"
+  ],
+  "typedSubDetach": [
+    "test/built-ins/TypedArray/prototype/subarray/byteoffset-with-detached-buffer.js"
+  ],
+  "jsonTrap": [
+    "test/built-ins/JSON/parse/revived-proxy-revoked.js",
+    "test/built-ins/JSON/parse/reviver-array-define-prop-err.js",
+    "test/built-ins/JSON/parse/reviver-array-delete-err.js",
+    "test/built-ins/JSON/parse/reviver-array-length-coerce-err.js",
+    "test/built-ins/JSON/parse/reviver-array-length-get-err.js",
+    "test/built-ins/JSON/parse/reviver-object-define-prop-err.js",
+    "test/built-ins/JSON/parse/reviver-object-delete-err.js",
+    "test/built-ins/JSON/parse/reviver-object-own-keys-err.js"
+  ],
+  "temporalDistance": [
+    "test/intl402/Temporal/PlainDate/prototype/since/proleptic-buddhist.js",
+    "test/intl402/Temporal/PlainDate/prototype/since/proleptic-gregory.js",
+    "test/intl402/Temporal/PlainDate/prototype/since/proleptic-japanese.js",
+    "test/intl402/Temporal/PlainDate/prototype/since/proleptic-roc.js",
+    "test/intl402/Temporal/PlainDate/prototype/until/proleptic-buddhist.js",
+    "test/intl402/Temporal/PlainDate/prototype/until/proleptic-gregory.js",
+    "test/intl402/Temporal/PlainDate/prototype/until/proleptic-japanese.js",
+    "test/intl402/Temporal/PlainDate/prototype/until/proleptic-roc.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/since/proleptic-buddhist.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/since/proleptic-gregory.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/since/proleptic-japanese.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/since/proleptic-roc.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/until/proleptic-buddhist.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/until/proleptic-gregory.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/until/proleptic-japanese.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/until/proleptic-roc.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/since/proleptic-buddhist.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/since/proleptic-gregory.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/since/proleptic-japanese.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/since/proleptic-roc.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/until/proleptic-buddhist.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/until/proleptic-gregory.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/until/proleptic-japanese.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/until/proleptic-roc.js"
+  ],
+  "jsonVisibility": [
+    "test/built-ins/JSON/parse/revived-proxy.js"
+  ],
+  "typedCtorBacked": [
+    "test/built-ins/TypedArrayConstructors/ctors-bigint/buffer-arg/typedarray-backed-by-sharedarraybuffer.js",
+    "test/built-ins/TypedArrayConstructors/ctors/buffer-arg/typedarray-backed-by-sharedarraybuffer.js"
+  ],
+  "typedCtorSubclass": [
+    "test/built-ins/TypedArrayConstructors/ctors/no-species.js"
+  ],
+  "jsonWrapper": [
+    "test/built-ins/JSON/parse/reviver-wrapper.js"
+  ],
+  "bufferSlots": [
+    "test/built-ins/ArrayBuffer/prototype/byteLength/invoked-as-accessor.js",
+    "test/built-ins/ArrayBuffer/prototype/byteLength/invoked-as-func.js",
+    "test/built-ins/ArrayBuffer/prototype/byteLength/return-bytelength.js",
+    "test/built-ins/ArrayBuffer/prototype/byteLength/this-has-no-typedarrayname-internal.js",
+    "test/built-ins/ArrayBuffer/prototype/byteLength/this-is-not-object.js",
+    "test/built-ins/ArrayBuffer/prototype/byteLength/this-is-sharedarraybuffer.js",
+    "test/built-ins/ArrayBuffer/prototype/detached/invoked-as-accessor.js",
+    "test/built-ins/ArrayBuffer/prototype/detached/invoked-as-func.js",
+    "test/built-ins/ArrayBuffer/prototype/detached/this-has-no-arraybufferdata-internal.js",
+    "test/built-ins/ArrayBuffer/prototype/detached/this-is-not-object.js",
+    "test/built-ins/ArrayBuffer/prototype/detached/this-is-sharedarraybuffer-resizable.js",
+    "test/built-ins/ArrayBuffer/prototype/detached/this-is-sharedarraybuffer.js",
+    "test/built-ins/ArrayBuffer/prototype/maxByteLength/invoked-as-accessor.js",
+    "test/built-ins/ArrayBuffer/prototype/maxByteLength/invoked-as-func.js",
+    "test/built-ins/ArrayBuffer/prototype/maxByteLength/return-maxbytelength-non-resizable.js",
+    "test/built-ins/ArrayBuffer/prototype/maxByteLength/return-maxbytelength-resizable.js",
+    "test/built-ins/ArrayBuffer/prototype/maxByteLength/this-has-no-arraybufferdata-internal.js",
+    "test/built-ins/ArrayBuffer/prototype/maxByteLength/this-is-not-object.js",
+    "test/built-ins/ArrayBuffer/prototype/maxByteLength/this-is-sharedarraybuffer.js",
+    "test/built-ins/ArrayBuffer/prototype/resizable/invoked-as-accessor.js",
+    "test/built-ins/ArrayBuffer/prototype/resizable/invoked-as-func.js",
+    "test/built-ins/ArrayBuffer/prototype/resizable/return-resizable.js",
+    "test/built-ins/ArrayBuffer/prototype/resizable/this-has-no-arraybufferdata-internal.js",
+    "test/built-ins/ArrayBuffer/prototype/resizable/this-is-not-object.js",
+    "test/built-ins/ArrayBuffer/prototype/resizable/this-is-sharedarraybuffer.js",
+    "test/built-ins/SharedArrayBuffer/prototype/byteLength/invoked-as-accessor.js",
+    "test/built-ins/SharedArrayBuffer/prototype/byteLength/invoked-as-func.js",
+    "test/built-ins/SharedArrayBuffer/prototype/byteLength/return-bytelength.js",
+    "test/built-ins/SharedArrayBuffer/prototype/byteLength/this-has-no-typedarrayname-internal.js",
+    "test/built-ins/SharedArrayBuffer/prototype/byteLength/this-is-arraybuffer.js",
+    "test/built-ins/SharedArrayBuffer/prototype/byteLength/this-is-not-object.js",
+    "test/built-ins/SharedArrayBuffer/prototype/growable/invoked-as-accessor.js",
+    "test/built-ins/SharedArrayBuffer/prototype/growable/invoked-as-func.js",
+    "test/built-ins/SharedArrayBuffer/prototype/growable/return-growable.js",
+    "test/built-ins/SharedArrayBuffer/prototype/growable/this-has-no-arraybufferdata-internal.js",
+    "test/built-ins/SharedArrayBuffer/prototype/growable/this-is-arraybuffer.js",
+    "test/built-ins/SharedArrayBuffer/prototype/growable/this-is-not-object.js",
+    "test/built-ins/SharedArrayBuffer/prototype/maxByteLength/invoked-as-accessor.js",
+    "test/built-ins/SharedArrayBuffer/prototype/maxByteLength/invoked-as-func.js",
+    "test/built-ins/SharedArrayBuffer/prototype/maxByteLength/return-maxbytelength-growable.js",
+    "test/built-ins/SharedArrayBuffer/prototype/maxByteLength/return-maxbytelength-non-growable.js",
+    "test/built-ins/SharedArrayBuffer/prototype/maxByteLength/this-has-no-arraybufferdata-internal.js",
+    "test/built-ins/SharedArrayBuffer/prototype/maxByteLength/this-is-arraybuffer.js",
+    "test/built-ins/SharedArrayBuffer/prototype/maxByteLength/this-is-not-object.js"
+  ],
+  "bufferSlotsDetach": [
+    "test/built-ins/ArrayBuffer/prototype/byteLength/detached-buffer.js",
+    "test/built-ins/ArrayBuffer/prototype/detached/detached-buffer-resizable.js",
+    "test/built-ins/ArrayBuffer/prototype/detached/detached-buffer.js",
+    "test/built-ins/ArrayBuffer/prototype/maxByteLength/detached-buffer.js",
+    "test/built-ins/ArrayBuffer/prototype/resizable/detached-buffer.js"
+  ],
+  "jsonSourceScalar": [
+    "test/built-ins/JSON/parse/reviver-context-source-primitive-literal.js"
+  ],
+  "typedCopyOffset": [
+    "test/built-ins/TypedArray/prototype/copyWithin/byteoffset.js"
+  ],
+  "bufferMove": [
+    "test/built-ins/ArrayBuffer/prototype/transfer/from-fixed-to-larger-no-resizable.js",
+    "test/built-ins/ArrayBuffer/prototype/transfer/from-fixed-to-larger.js",
+    "test/built-ins/ArrayBuffer/prototype/transfer/from-fixed-to-same-no-resizable.js",
+    "test/built-ins/ArrayBuffer/prototype/transfer/from-fixed-to-same.js",
+    "test/built-ins/ArrayBuffer/prototype/transfer/from-fixed-to-smaller-no-resizable.js",
+    "test/built-ins/ArrayBuffer/prototype/transfer/from-fixed-to-smaller.js",
+    "test/built-ins/ArrayBuffer/prototype/transfer/from-fixed-to-zero-no-resizable.js",
+    "test/built-ins/ArrayBuffer/prototype/transfer/from-fixed-to-zero.js",
+    "test/built-ins/ArrayBuffer/prototype/transfer/from-resizable-to-larger.js",
+    "test/built-ins/ArrayBuffer/prototype/transfer/from-resizable-to-same.js",
+    "test/built-ins/ArrayBuffer/prototype/transfer/from-resizable-to-smaller.js",
+    "test/built-ins/ArrayBuffer/prototype/transfer/from-resizable-to-zero.js",
+    "test/built-ins/ArrayBuffer/prototype/transferToFixedLength/from-fixed-to-larger-no-resizable.js",
+    "test/built-ins/ArrayBuffer/prototype/transferToFixedLength/from-fixed-to-larger.js",
+    "test/built-ins/ArrayBuffer/prototype/transferToFixedLength/from-fixed-to-same-no-resizable.js",
+    "test/built-ins/ArrayBuffer/prototype/transferToFixedLength/from-fixed-to-same.js",
+    "test/built-ins/ArrayBuffer/prototype/transferToFixedLength/from-fixed-to-smaller-no-resizable.js",
+    "test/built-ins/ArrayBuffer/prototype/transferToFixedLength/from-fixed-to-smaller.js",
+    "test/built-ins/ArrayBuffer/prototype/transferToFixedLength/from-fixed-to-zero-no-resizable.js",
+    "test/built-ins/ArrayBuffer/prototype/transferToFixedLength/from-fixed-to-zero.js",
+    "test/built-ins/ArrayBuffer/prototype/transferToFixedLength/from-resizable-to-larger.js",
+    "test/built-ins/ArrayBuffer/prototype/transferToFixedLength/from-resizable-to-same.js",
+    "test/built-ins/ArrayBuffer/prototype/transferToFixedLength/from-resizable-to-smaller.js",
+    "test/built-ins/ArrayBuffer/prototype/transferToFixedLength/from-resizable-to-zero.js"
+  ],
+  "jsonSourceContainer": [
+    "test/built-ins/JSON/parse/reviver-context-source-array-literal.js",
+    "test/built-ins/JSON/parse/reviver-context-source-object-literal.js"
   ]
 }

@@ -31,6 +31,7 @@ import { bindingPath, typedPath, bindingMessage, typedMessage, observeBinding } 
 import { compareFolding } from "./fold-versions.mjs";
 import { observeShield } from "./regexp-shield.mjs";
 import { isOrdinal } from "./temporal-ordinal.mjs";
+import { distanceProfile } from "./temporal-distance.mjs";
 import { moveProfile, moveProfiles } from "./temporal-move.mjs";
 import { isBoundary } from "./temporal-boundary.mjs";
 import { isChain } from "./temporal-chain.mjs";
@@ -124,6 +125,10 @@ import { typedRABLengthMetadata, typedRABLengthPlan, typedRABLengthProfile } fro
 import { typedRABProbeMetadata, typedRABProbePlan, typedRABProbeProfile } from "./typed-rab-probe.mjs";
 import { typedRABRestoredMetadata, typedRABRestoredPlan, typedRABRestoredProfile } from "./typed-rab-restored.mjs";
 import { typedRABExhaustedMetadata, typedRABExhaustedPlan, typedRABExhaustedProfile } from "./typed-rab-exhausted.mjs";
+import { typedRABZeroProfile, typedRABZeroMetadata, typedRABZeroPlan } from "./typed-rab-zero.mjs";
+import { typedSubDetachProfile, typedSubDetachMetadata, typedSubDetachPlan } from "./typed-sub-detach.mjs";
+import { typedCtorBackedProfile, typedCtorBackedMetadata, typedCtorBackedPlan } from "./typed-ctor-backed.mjs";
+import { typedCopyOffsetProfile, typedCopyOffsetMetadata, typedCopyOffsetPlan } from "./typed-copy-offset.mjs";
 import { typedRABSpanProfile, typedRABSpanMetadata, typedRABSpanPlan } from "./typed-rab-span.mjs";
 import { typedRABStableMetadata, typedRABStablePlan, typedRABStableProfile } from "./typed-rab-stable.mjs";
 import { rabProfile, rabMetadata, typedRABPlan } from "./typed-rab.mjs";
@@ -131,6 +136,8 @@ import { speciesMetadata, speciesProfile, typedSpeciesPlan, typedSpeciesRegionPl
 import { regionProfile, regionPaths, regionPath, validateRegionArgs } from "./species-region.mjs";
 import { callbackKind, callbackMetadata, callbackProfile, detaches, typedCallbackPlan } from "./typed-callback.mjs";
 import { resizeMetadata, resizePlan, resizeProfile, resizeObserver } from "./iterator-resize.mjs";
+import { bufferSlotsDetach } from "./buffer-slots.mjs";
+import { atomicPermitFor, usesAtomicPermit, atomicPermitMetadata, runAtomicPermit } from "./atomic-permit.mjs";
 import { runHTMLDDA } from "./html-dda.mjs";
 import { htmlDDAFor, htmlDDAMetadata, usesHTMLDDA } from "./html-dda-plan.mjs";
 import { atomicRetryFor, atomicRetryProfile, validateAtomicRetry, observeAtomicRetry } from "./atomic-retry.mjs";
@@ -3834,10 +3841,14 @@ const modules = [
   "Test262AtomicWaitGateArguments", "Test262AtomicWaitGateFlow", "Test262AtomicWaitGateLaws",
   "Test262AtomicWaitGateProgram", "Test262AtomicWaitGateRun", "Test262AtomicWaitGateSyntax",
   "Test262AtomicWaitGateRead", "Test262AtomicWaitGate",
+  "Test262AtomicPermitGate", "Test262AtomicPermitRead", "Test262AtomicPermitRun", "Test262AtomicPermit",
   "ObjectIteratorBrandCheck", "Test262IteratorCrossBrandRealm", "Test262IteratorCrossBrandSetup",
   "Test262IteratorCrossBrandCall", "Test262IteratorCrossBrandRun", "Test262IteratorCrossBrandRead",
   "Test262IteratorCrossBrand",
   "Test262IteratorMethodViewRun", "Test262IteratorMethodViewRead", "Test262IteratorMethodView",
+  "ObjectBufferSlots", "ObjectBufferDispatch", "ObjectBufferTransfer",
+  "Test262BufferSlotsBatch", "Test262BufferSlotsBrand", "Test262BufferSlotsRead",
+  "Test262BufferSlotsDecode", "Test262BufferSlotsRun", "Test262BufferSlots",
   "Test262AtomicWaitReceiverStorage", "Test262AtomicWaitReceiverResolve",
   "Test262AtomicWaitReceiverProgram", "Test262AtomicWaitReceiverRun",
   "Test262AtomicWaitReceiverSyntax", "Test262AtomicWaitReceiverRead", "Test262AtomicWaitReceiver",
@@ -4253,8 +4264,103 @@ const modules = [
   "Test262JSONDirectCall", "Test262JSONDirectRun", "Test262JSONDirectRead", "Test262JSONDirect",
   "ObjectArrayForInDense", "ObjectArrayForInWalk", "Test262JSONControlBody", "Test262JSONControlRun",
   "Test262JSONControlLoopRead", "Test262JSONControlLoop",
+  "Test262AtomicSleepOperand", "Test262AtomicSleepQueue", "Test262AtomicSleepMemory",
+  "Test262AtomicSleepParent", "Test262AtomicSleepRun", "Test262AtomicSleepObservations",
+  "Test262AtomicSleepLex", "Test262AtomicSleepRead", "Test262AtomicSleep",
+  "Test262JSONContainerShape", "Test262JSONContainerHeap", "Test262JSONMemberRun",
+  "Test262JSONMemberRead", "Test262JSONMember",
+  "ObjectTypedRangeEdition", "Test262TypedRABCopySyntax", "Test262TypedRABCopyRead",
+  "Test262TypedRABCopyMemory", "Test262TypedRABCopyEffect", "Test262TypedRABCopyRun",
+  "Test262TypedRABCopyEditions", "Test262TypedRABCopy",
+  "Test262JSONCoercionSetup", "Test262JSONCoercionRun", "Test262JSONCoercionRead",
+  "Test262JSONCoercion",
+  "Test262TemporalRowsSyntax", "Test262TemporalRowsRead", "Test262TemporalRowsEval",
+  "Test262TemporalRowsScope", "Test262TemporalRowsBody", "Test262TemporalRowsTable",
+  "Test262TemporalRowsVisit", "Test262TemporalRowsExecution", "Test262TemporalRows",
+  "Test262TypedRABFillRead", "Test262TypedRABFillEffect", "Test262TypedRABFill",
+  "Test262TypedRABFillWrites", "Test262TypedRABFillOneRead", "Test262TypedRABFillOnePlan",
+  "Test262TypedRABFillOneObserve", "Test262TypedRABFillOne",
+  "Test262TypedRABBoundRead", "Test262TypedRABBoundNumber", "Test262TypedRABBoundReject",
+  "Test262TypedRABBound",
+  "Test262AtomicTimeoutInterval", "Test262AtomicTimeoutFlow", "Test262AtomicTimeoutSchedule",
+  "Test262AtomicTimeoutClient", "Test262AtomicTimeoutReports", "Test262AtomicTimeoutRun",
+  "Test262AtomicTimeoutChild", "Test262AtomicTimeoutRead", "Test262AtomicTimeout",
+  "ObjectJSONContext", "ObjectJSONReviver", "ObjectJSONReviverRules", "ObjectJSONReviverMachine",
+  "ObjectJSONReviverLaws", "ObjectJSONReviverEdition", "Test262JSONReviverHeap",
+  "Test262JSONReviverRun", "Test262JSONReviverRead", "Test262JSONReviver",
+  "Test262TypedRABZeroRead", "Test262TypedRABZeroChoice", "Test262TypedRABZeroPlan",
+  "Test262TypedRABZeroDelivery", "Test262TypedRABZeroStorage", "Test262TypedRABZeroRun",
+  "Test262TypedRABZero",
+  "Test262JSONInspection", "Test262JSONLockedStatus", "Test262JSONLockedRun",
+  "Test262JSONLockedRead", "Test262JSONLocked",
+  "Test262JSONAmbient", "Test262JSONInheritedSet", "Test262JSONInheritedVisit",
+  "Test262JSONInheritedRun", "Test262JSONInheritedRead", "Test262JSONInherited",
+  "Test262AtomicWatchLayout", "Test262AtomicWatchMarker", "Test262AtomicWatchQueue",
+  "Test262AtomicWatchPublication", "Test262AtomicWatchSort", "Test262AtomicWatchTrace",
+  "Test262AtomicWatchRun", "Test262AtomicWatchWorker", "Test262AtomicWatchRead",
+  "Test262AtomicWatch",
+  "Test262JSONLive", "Test262JSONGetterEffect", "Test262JSONGetterRun", "Test262JSONGetterRead",
+  "Test262JSONGetter",
+  "Test262TypedSubDetachRead", "Test262TypedSubDetachSetup", "Test262TypedSubDetachRealm",
+  "Test262TypedSubDetachConvert", "Test262TypedSubDetachCreate", "Test262TypedSubDetach",
+  "Test262JSONTrapRealm", "Test262JSONTrapHooks", "Test262JSONTrapVisit", "Test262JSONTrapCall",
+  "Test262JSONTrapRun", "Test262JSONTrapRead", "Test262JSONTrap",
+  "ObjectTemporalCivilDifferenceCompare", "ObjectTemporalCivilDifferenceSearch",
+  "ObjectTemporalCivilDifferenceTail", "ObjectTemporalCivilDifferenceRecord",
+  "ObjectTemporalCivilDifference", "Test262TemporalDistanceRealm", "Test262TemporalDistanceOptions",
+  "Test262TemporalDistanceCall", "Test262TemporalDistanceInvoke", "Test262TemporalDistanceRead",
+  "Test262TemporalDistanceExecution", "Test262TemporalDistance",
+  "Test262JSONVisibilityWorld", "Test262JSONVisibilitySteps", "Test262JSONVisibilityRead",
+  "Test262JSONVisibility",
+  "Test262TypedCtorBackedRead", "Test262TypedCtorBackedView", "Test262TypedCtorBackedBuffer",
+  "Test262TypedCtorBacked",
+  "Test262TypedCtorSubclassRead", "Test262TypedCtorSubclassSpread", "Test262TypedCtorSubclassBirth",
+  "Test262TypedCtorSubclass",
+  "Test262JSONProbe", "Test262JSONWrapperRoot", "Test262JSONWrapperRun", "Test262JSONWrapperRead",
+  "Test262JSONWrapper",
+  "Test262JSONSlice", "Test262JSONContext", "Test262JSONSourceScalarRun", "Test262JSONSourceLex",
+  "Test262JSONSourceHelpers", "Test262JSONSourceScalarRead", "Test262JSONSourceScalar",
+  "ObjectTypedRangeAlias", "Test262TypedCopyOffsetRead", "Test262TypedCopyOffsetWindow",
+  "Test262TypedCopyOffsetRealm", "Test262TypedCopyOffsetObserve", "Test262TypedCopyOffset",
+  "ObjectBufferMove", "ObjectBufferMoveViews", "Test262BufferMoveRead", "Test262BufferMoveHeap",
+  "Test262BufferMoveRun", "Test262BufferMoveLaws", "Test262BufferMove",
+  "Test262JSONOrigin", "Test262JSONOriginRules", "Test262JSONOriginLinks", "Test262JSONSourceClaim",
+  "Test262JSONSourceContainerRun", "Test262JSONSourceContainerRead", "Test262JSONSourceContainer",
 ];
 const checks = [
+  "Test262JSONSourceContainerAudit", "Test262JSONSourceContainerBoundary",
+  "Test262JSONSourceContainerOrdinary", "Test262JSONSourceContainerWrong",
+  "Test262TypedCopyOffsetTests",
+  "Test262JSONSourceScalarAudit", "Test262JSONSourceScalarBoundary",
+  "Test262JSONSourceScalarOrdinary", "Test262JSONSourceScalarWrong",
+  "Test262JSONWrapperAudit", "Test262JSONWrapperBoundary", "Test262JSONWrapperOrdinary",
+  "Test262JSONWrapperWrong",
+  "Test262TypedCtorSubclassTests",
+  "Test262TypedCtorBackedTests",
+  "Test262JSONVisibilityAudit", "Test262JSONVisibilityBoundary", "Test262JSONVisibilityOrdinary",
+  "Test262JSONVisibilityWrong",
+  "Test262JSONTrapAudit", "Test262JSONTrapBoundary", "Test262JSONTrapOrdinary",
+  "Test262JSONTrapWrong",
+  "Test262TypedSubDetachTests",
+  "Test262JSONGetterAudit", "Test262JSONGetterBoundary", "Test262JSONGetterOrdinary",
+  "Test262JSONGetterWrong",
+  "Test262AtomicWatchTests",
+  "Test262JSONInheritedAudit", "Test262JSONInheritedBoundary", "Test262JSONInheritedOrdinary",
+  "Test262JSONInheritedWrong",
+  "Test262JSONLockedAudit", "Test262JSONLockedBoundary", "Test262JSONLockedOrdinary",
+  "Test262JSONLockedWrong",
+  "Test262TypedRABZeroTests",
+  "Test262JSONReviverAudit", "Test262JSONReviverBoundary", "Test262JSONReviverOrdinary",
+  "Test262JSONReviverWrong",
+  "Test262AtomicTimeoutTests",
+  "Test262TypedRABBoundTests",
+  "Test262TypedRABFillTests",
+  "Test262JSONCoercionAudit", "Test262JSONCoercionBoundary", "Test262JSONCoercionOrdinary",
+  "Test262JSONCoercionWrong",
+  "Test262TypedRABCopyTests",
+  "Test262JSONMemberAudit", "Test262JSONMemberBoundary", "Test262JSONMemberOrdinary",
+  "Test262JSONMemberWrong",
+  "Test262AtomicSleepTests",
   "Test262JSONControlLoopAudit", "Test262JSONControlLoopBoundary", "Test262JSONControlLoopOrdinary",
   "Test262JSONControlLoopWrong",
   "Test262JSONDirectAudit", "Test262JSONDirectBoundary", "Test262JSONDirectOrdinary",
@@ -4443,11 +4549,14 @@ const checks = [
   "Test262IteratorProxyMapAudit", "Test262IteratorProxyMapOrdinary", "Test262IteratorProxyMapWrong",
   "Test262IteratorProxyMapBoundary",
   "Test262AtomicCapturedTests",
+  "Test262BufferSlotsTests",
+  "Test262BufferMoveTests",
   "Test262AtomicWaitReceiverTests",
   "Test262IteratorMethodViewAudit", "Test262IteratorMethodViewOrdinary",
   "Test262IteratorMethodViewWrong", "Test262IteratorMethodViewBoundary",
   "Test262IteratorCrossBrandAudit", "Test262IteratorCrossBrandOrdinary",
   "Test262IteratorCrossBrandWrong", "Test262IteratorCrossBrandBoundary",
+  "Test262AtomicPermitTests",
   "Test262AtomicWaitGateTests",
   "Test262IteratorArrayResultAudit", "Test262IteratorArrayResultOrdinary",
   "Test262IteratorArrayResultWrong", "Test262IteratorArrayResultBoundary",
@@ -5167,7 +5276,8 @@ const checks = [
   "Test262IteratorLocateTests",
   "Test262TemporalMonthTests", "Test262TemporalMergeTests", "Test262TemporalDayTests", "Test262TemporalEndTests",
   "Test262TemporalChainTests",
-  "Test262TemporalMoveTests", "Test262TemporalOrdinalTests",
+  "ObjectTemporalCivilDifferenceTests", "Test262TemporalDistanceTests",
+  "Test262TemporalMoveTests", "Test262TemporalRowsTests", "Test262TemporalOrdinalTests",
   "Test262TemporalBoundaryTests",
   "Test262TemporalSeriesTests",
   "Test262WithEvalTests",
@@ -6808,6 +6918,8 @@ const profiles = {
   temporalEnd: { phase: "positive", template: "TemporalEnd" },
   temporalSeries: { phase: "positive", template: "TemporalSeries", includes: ["temporalHelpers.js"] },
   temporalOrdinal: { phase: "positive", template: "TemporalOrdinal" },
+  temporalDistance: { phase: "positive", template: "TemporalDistance", includes: ["temporalHelpers.js"] },
+  temporalRows: { phase: "positive", template: "TemporalRows", includes: ["temporalHelpers.js"] },
   temporalMoveDate: { phase: "positive", template: "TemporalMove", includes: ["temporalHelpers.js"] },
   temporalMoveTime: { phase: "positive", template: "TemporalMove", includes: ["temporalHelpers.js"] },
   temporalMoveZoned: { phase: "positive", template: "TemporalMove", includes: ["temporalHelpers.js"] },
@@ -7818,9 +7930,13 @@ const profiles = {
   typedReverseProps: { phase: "positive", template: "TypedReverseProps", includes: ["testTypedArray.js"] },
   typedSortPrimitive: { phase: "positive", template: "TypedSortPrimitive", includes: ["testTypedArray.js","compareArray.js"] },
   iteratorArrayResult: { phase: "positive", template: "IteratorArrayResult" },
+  atomicPermit: { phase: "positive", template: "AtomicPermit" },
   atomicWaitGate: { phase: "positive", template: "AtomicWaitGate" },
   iteratorCrossBrand: { phase: "positive", template: "IteratorCrossBrand" },
   iteratorMethodView: { phase: "positive", template: "IteratorMethodView" },
+  bufferSlots: { phase: "positive", template: "BufferSlots" },
+  bufferSlotsDetach: { phase: "positive", template: "BufferSlotsDetach", includes: ["detachArrayBuffer.js"] },
+  bufferMove: { phase: "positive", template: "BufferMove" },
   atomicWaitReceiver: { phase: "positive", template: "AtomicWaitReceiver" },
   atomicWaitReceiverDetach: { phase: "positive", template: "AtomicWaitReceiverDetach", includes: ["detachArrayBuffer.js"] },
   atomicCapturedDetach: { phase: "positive", template: "AtomicCapturedDetach", includes: ["detachArrayBuffer.js"] },
@@ -7930,6 +8046,27 @@ const profiles = {
   typedRABMapSpecies: { phase: "positive", template: "TypedRABMapSpecies", includes: ["compareArray.js","resizableArrayBufferUtils.js"] },
   jsonDirect: { phase: "positive", template: "JSONDirect" },
   jsonControlLoop: { phase: "positive", template: "JSONControlLoop" },
+  jsonMember: { phase: "positive", template: "JSONMember" },
+  typedRABCopy: { phase: "positive", template: "TypedRABCopy", includes: ["compareArray.js","resizableArrayBufferUtils.js"] },
+  jsonCoercion: { phase: "positive", template: "JSONCoercion" },
+  typedRABFill: { phase: "positive", template: "TypedRABFill", includes: ["resizableArrayBufferUtils.js"] },
+  typedRABFillOne: { phase: "positive", template: "TypedRABFillOne" },
+  typedRABBound: { phase: "positive", template: "TypedRABBound", includes: ["resizableArrayBufferUtils.js"] },
+  jsonReviverOrder: { phase: "positive", template: "JSONReviverOrder", includes: ["compareArray.js"] },
+  jsonReviver: { phase: "positive", template: "JSONReviver" },
+  typedRABZero: { phase: "positive", template: "TypedRABZero", includes: ["compareArray.js","testTypedArray.js"] },
+  jsonLocked: { phase: "positive", template: "JSONLocked" },
+  jsonInherited: { phase: "positive", template: "JSONInherited" },
+  jsonGetter: { phase: "positive", template: "JSONGetter" },
+  typedSubDetach: { phase: "positive", template: "TypedSubDetach", includes: ["testTypedArray.js","detachArrayBuffer.js"] },
+  jsonTrap: { phase: "positive", template: "JSONTrap" },
+  jsonVisibility: { phase: "positive", template: "JSONVisibility" },
+  typedCtorBacked: { phase: "positive", template: "TypedCtorBacked", includes: ["testTypedArray.js"] },
+  typedCtorSubclass: { phase: "positive", template: "TypedCtorSubclass" },
+  jsonWrapper: { phase: "positive", template: "JSONWrapper", includes: ["propertyHelper.js"] },
+  jsonSourceScalar: { phase: "positive", template: "JSONSourceScalar", includes: ["compareArray.js","propertyHelper.js"] },
+  typedCopyOffset: { phase: "positive", template: "TypedCopyOffset", includes: ["testTypedArray.js","compareArray.js"] },
+  jsonSourceContainer: { phase: "positive", template: "JSONSourceContainer", includes: ["compareArray.js","propertyHelper.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -8198,7 +8335,16 @@ const typedStaticProfiles = new Set([
   "typedStaticGate", "typedStaticValues", "typedStaticMap", "typedStaticMapStrict", "typedStaticMapSloppy",
 ]);
 
+const spanProfiles = new Set([
+  "typedRABSpan", "typedRABOffset", "typedRABSlice", "typedRABSpecies", "typedRABMapSpecies",
+  "typedRABCopy", "typedRABFill", "typedRABFillOne", "typedRABBound",
+]);
 const specialMath = /^test\/built-ins\/Math\/(?!sumPrecise\/|pow\/)[a-z0-9]+\/(?!(?:name|length|not-a-constructor|prop-desc|proto)\.js$)[^/]+\.js$/;
+const standardProfiles = new Set([
+  "mathExact", "intrinsicPresence", "jsonDirect", "jsonControlLoop", "jsonMember",
+  "jsonCoercion", "jsonReviver", "jsonReviverOrder",
+  "jsonGetter", "jsonTrap", "jsonVisibility", "jsonWrapper", "jsonSourceScalar", "jsonSourceContainer", "jsonLocked", "jsonInherited",
+]);
 const directJSONScript = /^test\/built-ins\/JSON\/parse\/(?!(?:name|length|not-a-constructor|prop-desc|builtin)\.js$)[^/]+\.js$/;
 const datePresent = /^test\/built-ins\/Date\/prototype\/S15\.9\.5_A(?:0[1-9]|[123][0-9]|4[0-2])_T1\.js$/;
 
@@ -8207,7 +8353,7 @@ export function route(row, profile) {
   assert.ok(!isDiagnostic(row.path), "diagnostic cannot receive coverage " + row.path);
   assert.ok(Object.hasOwn(profiles, profile), "unknown proof profile " + profile);
   assert.equal(row.phase, profiles[profile].phase, row.path);
-  if (["mathExact", "intrinsicPresence", "jsonDirect", "jsonControlLoop"].includes(profile)) {
+  if (standardProfiles.has(profile)) {
     assert.ok((profile === "mathExact" ? specialMath : profile === "intrinsicPresence" ? datePresent : directJSONScript).test(row.path),row.path);
     assert.deepEqual(row.flags,[],row.path);
     assert.ok(!row.features.includes("cross-realm"),row.path);
@@ -8216,6 +8362,7 @@ export function route(row, profile) {
   if (concatProfile(profile) || concatPath(row.path)) concatMetadata(row,profile);
   if (immutableFeature(profile) || typedImmutableProfile(row.path)) return typedImmutableMetadata(row,profile);
   if (upsertProfile(profile) || upsertPath(row.path)) upsertMetadata(row,profile);
+  if (usesAtomicPermit(row,profile)) return atomicPermitMetadata(row,profile);
   if (usesHTMLDDA(row,profile)) return htmlDDAMetadata(row,profile);
   if (atomicRetryProfile(profile) || atomicRetryFor(row.path)) return validateAtomicRetry(row,profile);
   if (atomicAgentProfile(profile) || atomicAgentFor(row.path)) return validateAtomicAgent(row,profile);
@@ -8606,7 +8753,11 @@ export function route(row, profile) {
   if (["typedRABFloat","typedRABBackward","typedRABProbe","typedRABProbeDirect","typedRABProbeHelpers"].includes(profile)) return typedRABProbeMetadata(row,profile);
   if (["typedRABRestored","typedRABPrototype"].includes(profile)) return typedRABRestoredMetadata(row,profile);
   if (["typedRABExhausted"].includes(profile)) return typedRABExhaustedMetadata(row,profile);
-  if (["typedRABSpan","typedRABOffset","typedRABSlice","typedRABSpecies","typedRABMapSpecies"].includes(profile)) return typedRABSpanMetadata(row,profile);
+  if (profile === "typedRABZero") return typedRABZeroMetadata(row,profile);
+  if (profile === "typedSubDetach") return typedSubDetachMetadata(row,profile);
+  if (profile === "typedCtorBacked" || profile === "typedCtorSubclass") return typedCtorBackedMetadata(row,profile);
+  if (profile === "typedCopyOffset") return typedCopyOffsetMetadata(row,profile);
+  if (spanProfiles.has(profile)) return typedRABSpanMetadata(row,profile);
   if (["typedRABStable","typedRABStableArray","typedRABLocate","typedRABViews","typedRABResult","typedRABAt","typedRABWindow"].includes(profile)) return typedRABStableMetadata(row,profile);
   if (profile.startsWith("typedRAB")) rabMetadata(row,profile);
   if (profile.startsWith("typedSpecies")) speciesMetadata(row,profile);
@@ -9081,6 +9232,11 @@ export function observe({ row, source, profile }, harness) {
   assert.ok(!temporalProfile(profile), "Temporal needs its own native runtime");
   assert.ok(!noDiagnostic.includes(row.path), row.path);
   assert.ok(!row.flags.includes("async") && !row.flags.includes("module"), row.path);
+  if (usesAtomicPermit(row,profile)) {
+    atomicPermitMetadata(row,profile);
+    for (const mode of row.modes) runAtomicPermit({row,source,profile},harness,mode);
+    return row.modes.length;
+  }
   if (usesHTMLDDA(row,profile)) {
     htmlDDAMetadata(row,profile);
     for (const mode of row.modes) runHTMLDDA({row,source},harness,mode);
@@ -9099,14 +9255,14 @@ export function observe({ row, source, profile }, harness) {
     route(row, profile);
     requireCallerFeature();
   }
-  const detachTyped = profile === "typedChangeInvalid" || profile === "typedFromDetach" || profile === "typedSliceDetach" || typedOwnDetachProfiles.has(profile) || detaches(profile) || profile === "typedCtorDetach" ||
+  const detachTyped = profile === "typedChangeInvalid" || profile === "typedFromDetach" || profile === "typedSliceDetach" || profile === "typedSubDetach" || typedOwnDetachProfiles.has(profile) || detaches(profile) || profile === "typedCtorDetach" ||
     ["typedFilterDetach","typedFilterDraftDetach"].includes(profile) ||
     ["typedSetLate"].includes(profile) ||
     ["typedRangeDetach"].includes(profile) ||
     ["typedJoinDetach"].includes(profile) ||
     profile === "typedSearchDetach" || profile === "typedSetDetach";
   const singleDetach = profile === "atomicWaitReceiverDetach";
-  const needsDetach = detachTyped || singleDetach || profile === "dataViewDetach" || profile === "dataViewConstructDetach" ||
+  const needsDetach = profile === "bufferSlotsDetach" || detachTyped || singleDetach || profile === "dataViewDetach" || profile === "dataViewConstructDetach" ||
     profile === "dataViewHelpersDetach" || profile === "typedArrayDetach" ||
     profile === "typedArrayIndexDetach" || profile === "typedArrayOrdinaryDetach" ||
     profile === "typedArrayDeleteDetach" || profile === "iteratorDetach";
@@ -9121,12 +9277,16 @@ export function observe({ row, source, profile }, harness) {
     ["typedRABRestored","typedRABPrototype"].includes(profile) ? typedRABRestoredPlan(row,source,harness,profile) :
     ["typedRABFloat","typedRABBackward","typedRABProbe","typedRABProbeDirect","typedRABProbeHelpers"].includes(profile) ? typedRABProbePlan(row,source,harness,profile) :
     ["typedRABLength","typedRABTracking"].includes(profile) ? typedRABLengthPlan(row,source,harness,profile) :
-    ["typedRABSpan","typedRABOffset","typedRABSlice","typedRABSpecies","typedRABMapSpecies"].includes(profile) ? typedRABSpanPlan(row,source,harness,profile) :
+    profile === "typedRABZero" ? typedRABZeroPlan(row,source,harness,profile) :
+    profile === "typedSubDetach" ? typedSubDetachPlan(row,source,harness,profile) :
+    profile === "typedCtorBacked" || profile === "typedCtorSubclass" ? typedCtorBackedPlan(row,source,harness,profile) :
+    profile === "typedCopyOffset" ? typedCopyOffsetPlan(row,source,harness,profile) :
+    spanProfiles.has(profile) ? typedRABSpanPlan(row,source,harness,profile) :
     ["typedRABStable","typedRABStableArray","typedRABLocate","typedRABViews","typedRABResult","typedRABAt","typedRABWindow"].includes(profile) ? typedRABStablePlan(row,source,harness,profile) :
     profile.startsWith("typedRAB") ? typedRABPlan(row,source,harness,profile) : null;
   const joinResize = profile === "typedJoinGrowth" || profile === "typedJoinOnce"
     ? joinResizePlan(row,source,harness,profile) : null;
-  const stringsForResize = (!!rab && profile !== "typedRABOffset") || profile === "typedJoinGrowth" ||
+  const stringsForResize = (!!rab && !["typedRABOffset","typedRABFillOne","typedRABZero","typedSubDetach","typedCtorBacked","typedCtorSubclass","typedCopyOffset"].includes(profile)) || profile === "typedJoinGrowth" ||
     profile === "typedSetResize";
   const typed = joinResize ?? (typedJoinProfiles.has(profile) ? typedJoinPlan(row,source,harness,profile)
     : typedWindowProfiles.has(profile) ? typedWindowPlan(row,source,harness,profile)
@@ -9220,7 +9380,8 @@ export function observe({ row, source, profile }, harness) {
       : sourceText ? { codeGeneration: { strings: profile === "asyncSourceDynamic", wasm: false } } : undefined);
     const checkPrint = profile === "regExpGlobalPrint" ? arrayPrintHost(ctx) : undefined;
     const checkDetach = needsDetach ? detachHost(ctx) : undefined;
-    let detachCount = singleDetach ? 1 : undefined;
+    let detachCount = profile === "bufferSlotsDetach" ? bufferSlotsDetach.get(row.path).detach :
+      singleDetach ? 1 : undefined;
     const arrays = visits?.(ctx);
     realm(row, harness, ctx);
     arrays?.observe();
@@ -9982,7 +10143,7 @@ const valueSelectors = new Set([
 const errorSelectors = new Set(["strict","sloppy","rawErrors","moduleErrors"]);
 
 export function selectorFor(kind) {
-  if (["mathExact", "intrinsicPresence", "jsonDirect", "jsonControlLoop"].includes(kind)) return "test262/SuggestStandard.lean";
+  if (standardProfiles.has(kind)) return "test262/SuggestStandard.lean";
   if (descriptorRetry.has(kind) || descriptorTags.has(kind) || descriptorComposite.test(kind)) return descriptorSelector;
   if (errorSelectors.has(kind)) return "test262/SuggestErrors.lean";
   if (valueSelectors.has(kind)) return "test262/SuggestValues.lean";
@@ -10180,7 +10341,11 @@ export function selectorFor(kind) {
   if (["typedRABFloat","typedRABBackward","typedRABProbe","typedRABProbeDirect","typedRABProbeHelpers"].includes(kind)) return "test262/SuggestResizable.lean";
   if (["typedRABRestored","typedRABPrototype"].includes(kind)) return "test262/SuggestResizable.lean";
   if (["typedRABExhausted"].includes(kind)) return "test262/SuggestResizable.lean";
-  if (["typedRABSpan","typedRABOffset","typedRABSlice","typedRABSpecies","typedRABMapSpecies"].includes(kind)) return "test262/SuggestTypedStatic.lean";
+  if (kind === "typedRABZero") return "test262/SuggestTypedStatic.lean";
+  if (kind === "typedSubDetach") return "test262/SuggestTypedStatic.lean";
+  if (kind === "typedCtorBacked" || kind === "typedCtorSubclass") return "test262/SuggestTypedStatic.lean";
+  if (kind === "typedCopyOffset") return "test262/SuggestTypedStatic.lean";
+  if (spanProfiles.has(kind)) return "test262/SuggestTypedStatic.lean";
   if (["typedRABStable","typedRABStableArray","typedRABLocate","typedRABViews","typedRABResult","typedRABAt","typedRABWindow"].includes(kind)) return "test262/SuggestResizable.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
@@ -10288,8 +10453,9 @@ export function selectorFor(kind) {
   if (["atomicCellTyped","atomicCell"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicReject"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicRevalidate"].includes(kind)) return "test262/SuggestCall.lean";
-  if (["atomicWaitGate"].includes(kind)) return "test262/SuggestCall.lean";
-  if (["atomicWaitReceiver","atomicWaitReceiverDetach"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["atomicWaitGate","atomicPermit"].includes(kind)) return "test262/SuggestCall.lean";
+  if (kind === "bufferMove") return "test262/SuggestCall.lean";
+  if (["bufferSlots","bufferSlotsDetach","atomicWaitReceiver","atomicWaitReceiverDetach"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicCapturedDetach","atomicCaptured"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicImmediate"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicNotify","atomicNotifyNaN"].includes(kind)) return "test262/SuggestCall.lean";
@@ -10297,7 +10463,7 @@ export function selectorFor(kind) {
   if (atomicAgentProfile(kind)) return "test262/SuggestCall.lean";
   if (asyncAtomicAgentProfile(kind)) return "test262/SuggestAgentJobs.lean";
   if (kind === "temporalOrdinal") return "test262/SuggestCivil.lean";
-  if (moveProfiles.has(kind) || kind === "temporalBoundary" || kind === "temporalChain" || kind === "temporalSeries" || kind === "temporalEnd" || kind === "temporalDay" || kind === "temporalMerge") return "test262/SuggestCivil.lean";
+  if (kind === "temporalDistance" || moveProfiles.has(kind) || kind === "temporalBoundary" || kind === "temporalChain" || kind === "temporalSeries" || kind === "temporalEnd" || kind === "temporalDay" || kind === "temporalMerge") return "test262/SuggestCivil.lean";
   if (["atomicViews"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicStoreViews"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicLockFreeBig","atomicLockFree","atomicLockFreeStable"].includes(kind)) return "test262/SuggestCall.lean";
@@ -10431,10 +10597,14 @@ export function suggestionInputs(inventory) {
   for (const row of inventory.files.values()) {
     if (row.path === evalSpreadPath || noDiagnostic.includes(row.path) || isDiagnostic(row.path) || publicationPath(row.path) || callTailPath(row.path) || tailPath(row.path) || regionPath(row.path) || sumPath(row.path) || variantPath(row.path) || regExpSetFoldPath(row.path) || unicodeGap.includes(row.path) || keyProfile(row.path) || environmentChange(row.path)) continue;
     if (row.path === bindingPath || row.path === typedPath) continue;
+    const jsonContext = directJSONScript.test(row.path) && row.includes.join(",") === "compareArray.js,propertyHelper.js";
+    const jsonWrapper = directJSONScript.test(row.path) && row.includes.join(",") === "propertyHelper.js";
+    const jsonOrder = directJSONScript.test(row.path) && row.includes.join(",") === "compareArray.js";
     if ((specialMath.test(row.path) || datePresent.test(row.path) || directJSONScript.test(row.path)) &&
-        row.phase === "positive" && !row.includes.length && !row.flags.length &&
+        row.phase === "positive" && (!row.includes.length || jsonOrder || jsonWrapper || jsonContext) && !row.flags.length &&
         !row.features.includes("cross-realm") && row.modes.join(",")==="sloppy,strict") {
-      const profile=specialMath.test(row.path) ? "mathExact" : datePresent.test(row.path) ? "intrinsicPresence" : "jsonDirect";
+      const profile=specialMath.test(row.path) ? "mathExact" : datePresent.test(row.path) ?
+        "intrinsicPresence" : jsonContext ? "jsonSourceScalar" : jsonWrapper ? "jsonWrapper" : jsonOrder ? "jsonReviverOrder" : "jsonDirect";
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;
     }
@@ -10957,6 +11127,30 @@ export function suggestionInputs(inventory) {
     if (typedRABExhausted) {
       typedRABExhaustedMetadata(row,typedRABExhausted);
       candidates.push(JSON.stringify([row.path,typedRABExhausted,...split(inventory.read(row))]));
+      continue;
+    }
+    const typedRABZero = typedRABZeroProfile(row.path);
+    if (typedRABZero) {
+      typedRABZeroMetadata(row,typedRABZero);
+      candidates.push(JSON.stringify([row.path,typedRABZero,...split(inventory.read(row))]));
+      continue;
+    }
+    const typedSubDetach = typedSubDetachProfile(row.path);
+    if (typedSubDetach) {
+      typedSubDetachMetadata(row,typedSubDetach);
+      candidates.push(JSON.stringify([row.path,typedSubDetach,...split(inventory.read(row))]));
+      continue;
+    }
+    const typedCtorBacked = typedCtorBackedProfile(row.path);
+    if (typedCtorBacked) {
+      typedCtorBackedMetadata(row,typedCtorBacked);
+      candidates.push(JSON.stringify([row.path,typedCtorBacked,...split(inventory.read(row))]));
+      continue;
+    }
+    const typedCopyOffset = typedCopyOffsetProfile(row.path);
+    if (typedCopyOffset) {
+      typedCopyOffsetMetadata(row,typedCopyOffset);
+      candidates.push(JSON.stringify([row.path,typedCopyOffset,...split(inventory.read(row))]));
       continue;
     }
     const typedRABSpan = typedRABSpanProfile(row.path);
@@ -12210,7 +12404,7 @@ export function suggestionInputs(inventory) {
       candidates.push(JSON.stringify([row.path,"temporalOrdinal",...split(inventory.read(row))]));
       continue;
     }
-    const moving=moveProfile(row.path);
+    const moving=distanceProfile(row.path) ?? moveProfile(row.path);
     if (moving) {
       route(row,moving);
       candidates.push(JSON.stringify([row.path,moving,...split(inventory.read(row))]));
@@ -12327,7 +12521,7 @@ export function suggestionInputs(inventory) {
       candidates.push(JSON.stringify([row.path,"temporalGetter",...split(inventory.read(row))]));
       continue;
     }
-    const scope = htmlDDAFor(row.path) ?? asyncAtomicAgentFor(row.path) ?? atomicRetryFor(row.path) ?? atomicAgentFor(row.path) ?? (row.path === atomicLockFreePath ? "atomicLockFree" : null) ?? atomicCapturedProfile(row.path) ?? (atomicRevalidateDifference(row.path) ? "atomicRevalidate" : null) ?? namedScopeFor(row.path) ?? withMaskFor(row.path)
+    const scope = atomicPermitFor(row.path) ?? htmlDDAFor(row.path) ?? asyncAtomicAgentFor(row.path) ?? atomicRetryFor(row.path) ?? atomicAgentFor(row.path) ?? (row.path === atomicLockFreePath ? "atomicLockFree" : null) ?? atomicCapturedProfile(row.path) ?? (atomicRevalidateDifference(row.path) ? "atomicRevalidate" : null) ?? namedScopeFor(row.path) ?? withMaskFor(row.path)
       ?? yieldFlowFor(row.path) ?? yieldIdentifierFor(row.path) ?? yieldTicksFor(row.path)
       ?? yieldMethodFor(row.path) ?? evalDefaultFor(row.path) ?? activationFor(row.path) ?? generatorEnterFor(row.path)
       ?? flatCompletionFor(row.path) ?? flowFor(row.path) ?? usingDraftFor(row.path) ?? usingLookaheadFor(row.path)

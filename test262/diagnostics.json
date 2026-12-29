@@ -1803,5 +1803,130 @@
     "path": "test/built-ins/Atomics/wait/good-views.js",
     "profile": "atomicWindow2023",
     "sha256": "7ab45f324e0f668a9d9f3df03c866b0ac32276eb1dfb649d1e5783a88f70bb21"
+  },
+  {
+    "path": "test/built-ins/Atomics/wait/bigint/no-spurious-wakeup-no-operation.js",
+    "profile": "atomicSleep2023",
+    "sha256": "9002df4475d2b76914f49e2c431e77a3396a1cc114f0715078fbdf8eb11346ee"
+  },
+  {
+    "path": "test/built-ins/Atomics/wait/bigint/no-spurious-wakeup-on-add.js",
+    "profile": "atomicSleep2023",
+    "sha256": "1a661c6660fbb3a33fbc097ff1af549ec5995e69758871b4851f88d36531a676"
+  },
+  {
+    "path": "test/built-ins/Atomics/wait/bigint/no-spurious-wakeup-on-and.js",
+    "profile": "atomicSleep2023",
+    "sha256": "8e097032ed544fcbf3c0290d4324dfbb3fa782c8669b3299b74b580b4af9223c"
+  },
+  {
+    "path": "test/built-ins/Atomics/wait/bigint/no-spurious-wakeup-on-compareExchange.js",
+    "profile": "atomicSleep2023",
+    "sha256": "0900f28d7cedcd006904fea08be5953415c83af9ea579ac1c31b12efb7ae612a"
+  },
+  {
+    "path": "test/built-ins/Atomics/wait/bigint/no-spurious-wakeup-on-exchange.js",
+    "profile": "atomicSleep2023",
+    "sha256": "27e9693ceb73db3d177d57899cf5240251af31617cb31d7ca8c21aa3848130f3"
+  },
+  {
+    "path": "test/built-ins/Atomics/wait/bigint/no-spurious-wakeup-on-or.js",
+    "profile": "atomicSleep2023",
+    "sha256": "b31f24fa0de4383b7a85d504629a181cba7d8400707664fc084c90c7ca29d57c"
+  },
+  {
+    "path": "test/built-ins/Atomics/wait/bigint/no-spurious-wakeup-on-store.js",
+    "profile": "atomicSleep2023",
+    "sha256": "ace9fe8ca799b7c9898a263f10df37beaf2ca97cc1aaaed5382aaeedce275989"
+  },
+  {
+    "path": "test/built-ins/Atomics/wait/bigint/no-spurious-wakeup-on-sub.js",
+    "profile": "atomicSleep2023",
+    "sha256": "5a1a1b1eff5407f32f2195f4f5a45f610c51dfae67d7e4fcf5230d600957c546"
+  },
+  {
+    "path": "test/built-ins/Atomics/wait/bigint/no-spurious-wakeup-on-xor.js",
+    "profile": "atomicSleep2023",
+    "sha256": "c4c1bf8012da172bdc5114e995869a5a82a2b01d88fd6a53a39d7fffc5445e3e"
+  },
+  {
+    "path": "test/built-ins/Atomics/wait/no-spurious-wakeup-no-operation.js",
+    "profile": "atomicSleep2023",
+    "sha256": "7436557067aa3940e9882a53387257a60ef034d6173c10335ad8f5415d15ceb9"
+  },
+  {
+    "path": "test/built-ins/Atomics/wait/no-spurious-wakeup-on-add.js",
+    "profile": "atomicSleep2023",
+    "sha256": "672834f107ba1c574a19323aca5284b45dbf6db0384892e9388629127ca7015c"
+  },
+  {
+    "path": "test/built-ins/Atomics/wait/no-spurious-wakeup-on-and.js",
+    "profile": "atomicSleep2023",
+    "sha256": "f4b63fb173a054c591a38d36bdf2d74181c1596571b3f2857d501b4c3cda1469"
+  },
+  {
+    "path": "test/built-ins/Atomics/wait/no-spurious-wakeup-on-compareExchange.js",
+    "profile": "atomicSleep2023",
+    "sha256": "51129ba0e54af3cea300b23b85a631f2186dab1e264b7b05edb214e1d4048eb4"
+  },
+  {
+    "path": "test/built-ins/Atomics/wait/no-spurious-wakeup-on-exchange.js",
+    "profile": "atomicSleep2023",
+    "sha256": "03068ee53c5a70deb59271de3311190e9524c0dffa1a081a17593103a1e1c9c9"
+  },
+  {
+    "path": "test/built-ins/Atomics/wait/no-spurious-wakeup-on-or.js",
+    "profile": "atomicSleep2023",
+    "sha256": "6e15a69b550977979fe2bed9a60d667a0e194f2a7ade50bc92f1e82c2fe3a086"
+  },
+  {
+    "path": "test/built-ins/Atomics/wait/no-spurious-wakeup-on-store.js",
+    "profile": "atomicSleep2023",
+    "sha256": "f018200f54d42e169cda405f92f99f017abae44bb2aae18319633d857d3d7171"
+  },
+  {
+    "path": "test/built-ins/Atomics/wait/no-spurious-wakeup-on-sub.js",
+    "profile": "atomicSleep2023",
+    "sha256": "3f77bf071ef009ebb098d3a43e2670b847bea3954177df1751252dcd07f1c5e5"
+  },
+  {
+    "path": "test/built-ins/Atomics/wait/no-spurious-wakeup-on-xor.js",
+    "profile": "atomicSleep2023",
+    "sha256": "be9af683186fd217591b733ca6cb685db3b091b28331cdfd609d0cb756fb9e04"
+  },
+  {
+    "path": "test/built-ins/Atomics/notify/negative-count.js",
+    "profile": "atomicTimeout2023",
+    "sha256": "fe734b6972c67082995e6140e781449198828b79d0ddb24a51a204b5afd6390e"
+  },
+  {
+    "path": "test/built-ins/Atomics/notify/notify-nan.js",
+    "profile": "atomicTimeout2023",
+    "sha256": "9d022e8e59572cbcd5dc672b3249b9c67407e9007c7e56f4156b4aea2e4857c5"
+  },
+  {
+    "path": "test/built-ins/Atomics/notify/notify-zero.js",
+    "profile": "atomicTimeout2023",
+    "sha256": "57018cbe3c726eeecbbce24f9b40a3ab5f845372030731b0255adbbbda27c80f"
+  },
+  {
+    "path": "test/built-ins/Atomics/notify/notify-one.js",
+    "profile": "atomicTimeout2023",
+    "sha256": "3364d4844004ba73efe5036da4fd0cafa1bab5218885946e5b704bd06082dd61"
+  },
+  {
+    "path": "test/built-ins/Atomics/notify/notify-two.js",
+    "profile": "atomicTimeout2023",
+    "sha256": "03309fe924420caf6fc40817dce1095895470233268502687a2168a27769d9ab"
+  },
+  {
+    "path": "test/built-ins/Atomics/notify/bigint/notify-all-on-loc.js",
+    "profile": "atomicWatch2023",
+    "sha256": "442a9e3af420e81107defd515e5bfe539a7a5a133e61797fad9a640e93439b3d"
+  },
+  {
+    "path": "test/built-ins/Atomics/notify/notify-all-on-loc.js",
+    "profile": "atomicWatch2023",
+    "sha256": "f2f60a1f70c6f6c47d28ad602418889b81586b4d4c1f06e8c09e063c4e510844"
   }
 ]

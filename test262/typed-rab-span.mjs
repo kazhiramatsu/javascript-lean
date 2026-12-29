@@ -1,3 +1,5 @@
+import { constructionProfile, observeBound } from "./typed-rab-construction.mjs";
+import { observeCopy, observeFill, observeFillOne, rangeProfile } from "./typed-rab-range.mjs";
 import assert from "node:assert/strict";
 import { sha256 } from "./inventory.mjs";
 import { constructors, verifyResizeHelpers } from "./for-of-resize.mjs";
@@ -15,6 +17,8 @@ const mapRoot = "test/built-ins/TypedArray/prototype/map/speciesctor-resizable-b
 const mapGrow = mapRoot+"grow.js", mapShrink = mapRoot+"shrink.js";
 
 export function typedRABSpanProfile(path) {
+  if (constructionProfile(path)) return constructionProfile(path);
+  if (rangeProfile(path)) return rangeProfile(path);
   if (path === mapGrow || path === mapShrink) return "typedRABMapSpecies";
   if (path === sliceRoot + "speciesctor-resize.js") return "typedRABSpecies";
   if (path === sliceGrow || path === sliceShrink) return "typedRABSlice";
@@ -25,8 +29,10 @@ export function typedRABSpanProfile(path) {
 export function typedRABSpanMetadata(row,profile) {
   const {path} = row;
   assert.ok(profile && profile === typedRABSpanProfile(path),path);
-  const features = path === offset ? ["TypedArray","resizable-arraybuffer"] : ["resizable-arraybuffer"];
-  const includes = path === offset ? [] : ["compareArray.js","resizableArrayBufferUtils.js"];
+  const helperFree = path === offset || profile === "typedRABFillOne";
+  const features = helperFree ? ["TypedArray","resizable-arraybuffer"] : ["resizable-arraybuffer"];
+  const includes = helperFree ? [] : ["typedRABFill","typedRABBound"].includes(profile) ?
+    ["resizableArrayBufferUtils.js"] : ["compareArray.js","resizableArrayBufferUtils.js"];
   assert.deepEqual([row.phase,row.type,row.modes,row.flags,row.features,row.includes,row.harness],
     ["positive",null,["sloppy","strict"],[],features,includes,["assert.js","sta.js",...includes]],path);
 }
@@ -761,9 +767,12 @@ export function typedRABSpanPlan(row,source,harness,profile) {
   const {path} = row;
   typedRABSpanMetadata(row,profile);
   assert.equal(sha256(source),row.sha256,path);
-  if (path !== offset) {
-    verifyResizeHelpers(row,harness);
-    const observe = profile === "typedRABMapSpecies" ? observeMapSpecies :
+  if (path !== offset && profile !== "typedRABFillOne") {
+    verifyResizeHelpers(row,harness,row.includes.includes("compareArray.js"));
+    const observe = profile === "typedRABBound" ? observeBound :
+      profile === "typedRABFill" ? observeFill :
+      profile === "typedRABCopy" ? observeCopy :
+      profile === "typedRABMapSpecies" ? observeMapSpecies :
       profile === "typedRABSpecies" ? observeSpecies :
       profile === "typedRABSlice" ? observeSlice : observeSpan;
     return ctx => observe(ctx,path,constructors(ctx,path));
@@ -772,5 +781,5 @@ export function typedRABSpanPlan(row,source,harness,profile) {
     "206e274ca325eb8a652e3911c3fbd090e2480d11ed7579dc17a5d17a2360ed48",path);
   assert.equal(sha256(harness.get("sta.js")),
     "1930c54af79455c484799f43e9a28e2b2f15c40d0917c9941ca54e26db243f35",path);
-  return ctx => observeOffset(ctx,path);
+  return ctx => profile === "typedRABFillOne" ? observeFillOne(ctx,path) : observeOffset(ctx,path);
 }

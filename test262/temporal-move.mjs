@@ -7,10 +7,14 @@ const kinds = new Map([
   ["PlainDate","temporalMoveDate"],["PlainDateTime","temporalMoveTime"],
   ["PlainYearMonth","temporalMoveMonth"],["ZonedDateTime","temporalMoveZoned"],
 ]);
-export const moveProfiles = new Set(kinds.values());
+export const moveProfiles = new Set([...kinds.values(),"temporalRows"]);
 export function moveProfile(path) {
   const p = pattern.exec(path);
-  if (!p || p[3] === "constrain-day" && ["indian","islamic-umalqura"].includes(p[4])) return;
+  if (!p) return;
+  if (p[3] === "constrain-day" && ["indian","islamic-umalqura"].includes(p[4])) {
+    if (p[1] !== "PlainYearMonth") return "temporalRows";
+    return;
+  }
   return kinds.get(p[1]);
 }
 
