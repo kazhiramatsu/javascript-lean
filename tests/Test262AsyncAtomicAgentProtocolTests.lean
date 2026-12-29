@@ -34,17 +34,24 @@ def worker (native gate : Bool) :=
     succeeds true ⟨.words,body,ascii ("1" ++ label),ascii ("2" ++ label),⟨.omitted,0⟩⟩
   | none => false
 
-example : worker true false = true := by kernel_rfl
-example : worker false true = true := by kernel_rfl
-example : worker false false = false := by kernel_rfl
+theorem nativeWorker : worker true false = true := by kernel_rfl
+theorem symbolWorker : worker false true = true := by kernel_rfl
+theorem rejectsMissingHandler : worker false false = false := by kernel_rfl
 
 def expands (s : String) :=
   match lex s with
   | .error _ => false
   | .ok ts => (AtomicAgent.expand .decimal 4 true ts).isSome
 
-example : expands "`${value}`" = true := by kernel_rfl
-example : expands "`${other}`" = false := by kernel_rfl
-example : expands "`${value + 0}`" = false := by kernel_rfl
+theorem boundSubstitution : expands "`${value}`" = true := by kernel_rfl
+theorem unknownSubstitution : expands "`${other}`" = false := by kernel_rfl
+theorem unsupportedExpression : expands "`${value + 0}`" = false := by kernel_rfl
 
 end JsProof.Test262.AsyncAtomicAgent.ProtocolTests
+
+#print axioms JsProof.Test262.AsyncAtomicAgent.ProtocolTests.nativeWorker
+#print axioms JsProof.Test262.AsyncAtomicAgent.ProtocolTests.symbolWorker
+#print axioms JsProof.Test262.AsyncAtomicAgent.ProtocolTests.rejectsMissingHandler
+#print axioms JsProof.Test262.AsyncAtomicAgent.ProtocolTests.boundSubstitution
+#print axioms JsProof.Test262.AsyncAtomicAgent.ProtocolTests.unknownSubstitution
+#print axioms JsProof.Test262.AsyncAtomicAgent.ProtocolTests.unsupportedExpression
