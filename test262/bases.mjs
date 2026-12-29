@@ -205,6 +205,7 @@ const groups = {
   ReplayGlobalIdentity: ["GlobalIdentity","GlobalIdentityStrict"],
   ReplayEvalBuiltin: ["EvalBuiltin","EvalBuiltinProperty","EvalBuiltinPrivate"],
   ReplayErrorRender: ["ErrorRender"],
+  ReplayErrorAbrupt: ["ErrorAbrupt"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],
@@ -1726,6 +1727,9 @@ const groups = {
   ReplayDateArgumentObject: ["DateArgumentObject"],
   ReplayDateArgumentBypass: ["DateArgumentBypass"],
   ReplayDateCallType: ["DateCallType"],
+  ReplayDateSubclass: ["DateSubclass"],
+  ReplayProxyUpdate: ["ProxyUpdate","ProxyUpdateArray"],
+  ReplayDatePattern: ["DatePattern"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
