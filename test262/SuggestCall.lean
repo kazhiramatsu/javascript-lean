@@ -45,6 +45,7 @@ import Test262ThisAccessor
 import Test262ThisCreated
 import Test262ThisDynamic
 import Test262ThisReplace
+import Test262CallActivation
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -607,6 +608,30 @@ private def thisReplaceSloppyCandidate (body : String) : Bool :=
     | some p => ThisReplace.succeeds false p
     | none => false
 
+private def callActivationCandidate (body : String) : Bool :=
+  match CallActivation.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match CallActivation.parse ts with
+    | some p => CallActivation.check p
+    | none => false
+
+private def callActivationSloppyCandidate (body : String) : Bool :=
+  match CallActivation.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match CallActivation.parse ts with
+    | some p => CallActivation.succeeds false p
+    | none => false
+
+private def callActivationStrictCandidate (body : String) : Bool :=
+  match CallActivation.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match CallActivation.parse ts with
+    | some p => CallActivation.succeeds true p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["callMember"] => do
@@ -880,6 +905,18 @@ private def choose (kind header body : String) : Option String :=
   | ["thisReplaceSloppy"] => do
     guard (headerOK header)
     guard (thisReplaceSloppyCandidate body)
+    return kind
+  | ["callActivationSloppy"] => do
+    guard (headerOK header)
+    guard (callActivationSloppyCandidate body)
+    return kind
+  | ["callActivation"] => do
+    guard (headerOK header)
+    guard (callActivationCandidate body)
+    return kind
+  | ["callActivationStrict"] => do
+    guard (headerOK header)
+    guard (callActivationStrictCandidate body)
     return kind
   | _ => none
 

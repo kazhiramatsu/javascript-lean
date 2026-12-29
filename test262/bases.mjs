@@ -441,6 +441,9 @@ const groups = {
   ReplayThisReplace: [
     "ThisReplace", "ThisReplaceSloppy",
   ],
+  ReplayCallActivation: [
+    "CallActivationSloppy", "CallActivation", "CallActivationStrict",
+  ],
   ReplayEval: [
     "ArrowEnvironmentSloppy", "ArrowEnvironment", "ArrowEnvironmentStrict",
     "ArrowSuper",
@@ -932,6 +935,7 @@ const groups = {
     "ModuleDeferredJSON", "ModuleDeferredExotic", "ModuleDeferredTag",
     "ModuleDeferredIdentity",
     "ModuleDeferredCoordination",
+    "ModuleDeferredComponent",
     "ModuleDeferred", "ModuleDeferredPrivate", "ModuleDeferredCycle", "ModuleDeferredCycleAsync",
     "ModuleDeferredAsync", "ModuleDeferredOrder", "ModuleDeferredSyntax",
     "AsyncSourceAwait", "ModuleSourceExport", "ModuleSourceRealm", "ModuleSourceRealmHelper",
@@ -1188,6 +1192,7 @@ const groups = {
   ReplayTypedSortValues: ["TypedSortValues"],
   ReplayTypedAnswer: ["TypedAnswer"],
   ReplayTypedAnswerAny: ["TypedAnswerAny"],
+  ReplayTypedAnswerBool: ["TypedAnswerBool"],
   ReplayDescriptorView: ["DescriptorView"],
   ReplayDescriptorLine: ["DescriptorLine"],
   ReplayDescriptorFactory: ["DescriptorFactory"],
@@ -1246,6 +1251,8 @@ const groups = {
   ReplayIteratorPass: ["IteratorPass"],
   ReplayIteratorConsumer: ["IteratorConsumer"],
   ReplayIteratorLazy: ["IteratorLazy"],
+  ReplayIteratorRelease: ["IteratorRelease"],
+  ReplayIteratorBinding: ["IteratorBinding"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

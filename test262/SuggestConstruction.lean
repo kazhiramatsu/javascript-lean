@@ -65,6 +65,7 @@ import Test262TypedChangeLength
 import Test262TypedSort
 import Test262TypedAnswer
 import Test262TypedAnswerAny
+import Test262TypedAnswerBool
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -688,6 +689,14 @@ private def typedAnswerAnyCandidate (body : String) : Bool :=
     | some p => TypedAnswerAny.verify p
     | none => false
 
+private def typedAnswerBoolCandidate (body : String) : Bool :=
+  match TypedAnswerBool.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedAnswerBool.parse ts with
+    | some p => TypedAnswerBool.verify p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedCtorProto"] => do
@@ -997,6 +1006,10 @@ private def choose (kind header body : String) : Option String :=
   | ["typedAnswerAny"] => do
     guard (headerOK header)
     guard (typedAnswerAnyCandidate body)
+    return kind
+  | ["typedAnswerBool"] => do
+    guard (headerOK header)
+    guard (typedAnswerBoolCandidate body)
     return kind
   | _ => none
 

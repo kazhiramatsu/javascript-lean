@@ -3505,6 +3505,8 @@ const modules = [
   "Test262ModuleMissingSyntax", "Test262ModuleMissingLoad", "Test262ModuleMissing",
   "Test262ModuleFrontier", "Test262ModuleCoordinationQueue", "Test262ModuleCoordinationSyntax", "Test262ModuleCoordinationRead",
   "Test262ModuleCoordinationGraph", "Test262ModuleCoordination",
+  "Test262ModuleComponentSyntax", "Test262ModuleComponentGraph", "Test262ModuleComponentWait", "Test262ModuleComponentCycle",
+  "Test262ModuleComponentQueue", "Test262ModuleComponentRun", "Test262ModuleComponent",
   "Test262ModuleIdentityPool", "Test262ModuleIdentitySyntax", "Test262ModuleIdentityRun", "Test262ModuleIdentity",
   "Test262ObjectAttributesLocked", "Test262ObjectAttributesLoop", "Test262ObjectAttributesCreation",
   "Test262ObjectAttributesOutcome", "Test262ObjectAttributesRead", "Test262ObjectAttributes",
@@ -3687,8 +3689,23 @@ const modules = [
   "Test262TypedAnswerAnyRead", "Test262TypedAnswerAny",
   "Test262ThisReplaceWrite", "Test262ThisReplaceEffect", "Test262ThisReplaceRun",
   "Test262ThisReplaceRead", "Test262ThisReplace",
+  "Test262IteratorReleaseField", "Test262IteratorReleaseCalls", "Test262IteratorReleaseEvents",
+  "Test262IteratorReleaseLoop", "Test262IteratorReleaseClass", "Test262IteratorReleaseTerms",
+  "Test262IteratorReleaseRead", "Test262IteratorRelease",
+  "ObjectArrayUnshiftEmpty", "Test262TypedAnswerBoolRead", "Test262TypedAnswerBool",
+  "Test262CallActivationBindings", "Test262CallActivationBody", "Test262CallActivationChecks",
+  "Test262CallActivationIsolation", "Test262CallActivationRun", "Test262CallActivationDeclarations",
+  "Test262CallActivationRead", "Test262CallActivation",
+  "Test262IteratorBindingRealm", "Test262IteratorBindingCalls", "Test262IteratorBindingRun",
+  "Test262IteratorBindingTerms", "Test262IteratorBindingRead", "Test262IteratorBinding",
 ];
 const checks = [
+  "Test262IteratorBindingAudit", "Test262IteratorBindingOrdinary", "Test262IteratorBindingWrong",
+  "Test262IteratorBindingBoundary",
+  "Test262CallActivationTests",
+  "Test262TypedAnswerBoolTests",
+  "Test262IteratorReleaseAudit", "Test262IteratorReleaseOrdinary", "Test262IteratorReleaseWrong",
+  "Test262IteratorReleaseBoundary",
   "Test262ThisReplaceTests",
   "Test262TypedAnswerAnyTests",
   "Test262IteratorLazyAudit", "Test262IteratorLazyOrdinary", "Test262IteratorLazyWrong",
@@ -3805,6 +3822,7 @@ const checks = [
   "Test262ModuleMirrorTests",
   "Test262ModuleIdentityTests",
   "Test262ModuleCoordinationTests",
+  "Test262ModuleComponentTests",
   "Test262ModuleSyncTests", "Test262ModuleDeferredGraphTests",
   "Test262ModuleDeferredTests", "Test262DynamicDeferredTests",
   "Test262ModuleSourceRefusalTests",
@@ -5414,6 +5432,7 @@ const moduleGraphs = new Set([
   "moduleDeferredJSON", "moduleDeferredExotic", "moduleDeferredTag",
   "moduleDeferredIdentity",
   "moduleDeferredCoordination",
+  "moduleDeferredComponent",
   "moduleDeferredCycle", "moduleDeferredCycleAsync",
   "dynamicDeferredLeaf", "dynamicDeferredLeafSloppy",
   "moduleSourceExport", "moduleSourceRealm", "moduleSourceRealmHelper",
@@ -6949,6 +6968,12 @@ const profiles = {
   typedAnswerAny: { phase: "positive", template: "TypedAnswerAny", includes: ["testTypedArray.js"] },
   thisReplace: { phase: "positive", template: "ThisReplace" },
   thisReplaceSloppy: { phase: "positive", template: "ThisReplaceSloppy" },
+  iteratorRelease: { phase: "positive", template: "IteratorRelease" },
+  typedAnswerBool: { phase: "positive", template: "TypedAnswerBool", includes: ["testTypedArray.js"] },
+  callActivationSloppy: { phase: "positive", template: "CallActivationSloppy" },
+  callActivation: { phase: "positive", template: "CallActivation" },
+  callActivationStrict: { phase: "positive", template: "CallActivationStrict" },
+  iteratorBinding: { phase: "positive", template: "IteratorBinding" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -7013,6 +7038,7 @@ const profiles = {
   moduleDeferredTag: { phase: "positive", template: "ModuleDeferredTag", includes: ["propertyHelper.js"] },
   moduleDeferredIdentity: { phase: "positive", template: "ModuleDeferredIdentity" },
   moduleDeferredCoordination: { phase: "positive", template: "ModuleDeferredCoordination", asyncModule: true, includes: ["asyncHelpers.js"] },
+  moduleDeferredComponent: { phase: "positive", template: "ModuleDeferredComponent", asyncModule: true },
   moduleDeferredCycle: { phase: "positive", template: "ModuleDeferredCycle" },
   moduleDeferredCycleAsync: { phase: "positive", template: "ModuleDeferredCycleAsync", asyncModule: true },
   moduleDeferredAsync: { phase: "positive", template: "ModuleDeferredAsync", asyncModule: true, includes: ["compareArray.js"] },
@@ -7136,6 +7162,7 @@ const typedSortProfiles = new Set([
   "typedSort", "typedSortExplicit", "typedSortValues",
 ]);
 const typedAnswerProfiles = new Set([
+  "typedAnswerBool",
   "typedAnswerAny",
   "typedAnswer",
 ]);
@@ -7534,7 +7561,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,sloppy ? ["noStrict"] : [],row.path);
     assert.deepEqual(row.modes,sloppy ? ["sloppy"] : ["sloppy","strict"],row.path);
   }
-  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper","descriptorFactory","descriptorFactoryHelper","descriptorBag","descriptorMirror","descriptorReceiver","descriptorReceiverHelper","prototypeObservation","prototypeObservationHelper","prototypeChain","prototypeChainHelper","descriptorRecoveryHelper","descriptorHidden","entryFailure","entryArray","entryArrayHelper","entryArrayCompare","entrySequence","entrySequenceCompare","prototypeChange","prototypeAccessor","prototypeBoundary","prototypeBoundaryLegacy","prototypeAttributes","boundNewTarget","boundMetadata","boundMetadataHelper","reflectAbrupt","reflectData","reflectDataHelper","reflectDataCompare","reflectSetter","reflectExtensible","reflectConstruct","objectIdentity","descriptorSnapshotHelper","descriptorCallbacks","boundIntrinsic","boundDispatch","prototypeGlobals","prototypeGuards","prototypeGuardsHelper","throwerIntrinsic","throwerIntrinsicHelper","throwerRealm","globalConstructor","globalDynamicConstructor","accessorSurface","numberSurface","numberSurfaceHelper","numberRange","numberRangeHelper","wrapperInheritance","wrapperBindings","wrapperTag","preventAbrupt","proxyKeyOrder","integrityPatch","dynamicMetadata","dynamicMetadataHelper","dynamicLookup","dynamicConstruction","enumerationIntrinsic","enumerationIntrinsicDynamic","iteratorSurface","iteratorInputs","iteratorClosure","iteratorProxyValue","iteratorEager","iteratorAdapt","iteratorLive","iteratorPass","iteratorConsumer","iteratorLazy","descriptorLine"].includes(profile)) {
+  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper","descriptorFactory","descriptorFactoryHelper","descriptorBag","descriptorMirror","descriptorReceiver","descriptorReceiverHelper","prototypeObservation","prototypeObservationHelper","prototypeChain","prototypeChainHelper","descriptorRecoveryHelper","descriptorHidden","entryFailure","entryArray","entryArrayHelper","entryArrayCompare","entrySequence","entrySequenceCompare","prototypeChange","prototypeAccessor","prototypeBoundary","prototypeBoundaryLegacy","prototypeAttributes","boundNewTarget","boundMetadata","boundMetadataHelper","reflectAbrupt","reflectData","reflectDataHelper","reflectDataCompare","reflectSetter","reflectExtensible","reflectConstruct","objectIdentity","descriptorSnapshotHelper","descriptorCallbacks","boundIntrinsic","boundDispatch","prototypeGlobals","prototypeGuards","prototypeGuardsHelper","throwerIntrinsic","throwerIntrinsicHelper","throwerRealm","globalConstructor","globalDynamicConstructor","accessorSurface","numberSurface","numberSurfaceHelper","numberRange","numberRangeHelper","wrapperInheritance","wrapperBindings","wrapperTag","preventAbrupt","proxyKeyOrder","integrityPatch","dynamicMetadata","dynamicMetadataHelper","dynamicLookup","dynamicConstruction","enumerationIntrinsic","enumerationIntrinsicDynamic","iteratorSurface","iteratorInputs","iteratorClosure","iteratorProxyValue","iteratorEager","iteratorAdapt","iteratorLive","iteratorPass","iteratorConsumer","iteratorLazy","iteratorRelease","iteratorBinding","descriptorLine"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.deepEqual(row.modes, ["sloppy","strict"], row.path);
   }
@@ -8231,6 +8258,7 @@ export function disagreements(inventory, cases, manifest) {
       runtime: ["runtime", "ReferenceError", "normal"],
       resolution: ["resolution", "SyntaxError", "parse SyntaxError"],
       ...Object.fromEntries(Object.keys(deferredCalls).map(p => [p,["positive", null, "parse SyntaxError"]])),
+      moduleDeferredComponent: ["positive", null, "Test262Error"],
       moduleDeferredIdentity: ["positive", null, "parse SyntaxError"],
       moduleDeferred: ["positive", null, "Test262Error"],
       moduleSourceExport: ["positive", null, "resolution SyntaxError"],
@@ -8847,6 +8875,8 @@ export function selectorFor(kind) {
   if (kind === "iteratorPass") return "test262/SuggestIteratorPass.lean";
   if (kind === "iteratorConsumer") return "test262/SuggestIteratorConsumer.lean";
   if (kind === "iteratorLazy") return "test262/SuggestIteratorLazy.lean";
+  if (kind === "iteratorRelease") return "test262/SuggestIteratorRelease.lean";
+  if (kind === "iteratorBinding") return "test262/SuggestIteratorBinding.lean";
   if (kind === "boundInvocation") return "test262/SuggestBoundInvocation.lean";
   if (kind === "boundSurface") return "test262/SuggestBoundSurface.lean";
   if (["prototypeChange","prototypeAccessor","prototypeAttributes"].includes(kind)) return "test262/SuggestPrototype.lean";
@@ -8938,6 +8968,7 @@ export function selectorFor(kind) {
   if (["typedSort","typedSortExplicit","typedSortValues"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedAnswer"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedAnswerAny"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedAnswerBool"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
@@ -9038,6 +9069,7 @@ export function selectorFor(kind) {
   if (["thisCreatedSloppy","thisCreatedStrict","thisCreated"].includes(kind)) return "test262/SuggestCall.lean";
   if (["thisDynamicStrict","thisDynamicSloppy","thisDynamic"].includes(kind)) return "test262/SuggestCall.lean";
   if (["thisReplace","thisReplaceSloppy"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["callActivationSloppy","callActivation","callActivationStrict"].includes(kind)) return "test262/SuggestCall.lean";
   if (kind.startsWith("eval") && forOfProfile(kind)) return "test262/SuggestEval.lean";
   if ((kind.startsWith("function") || kind.startsWith("ordinary")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";
@@ -9341,6 +9373,16 @@ export function suggestionInputs(inventory) {
     if (/^test\/staging\/sm\/Iterator\/prototype\/lazy-methods-(?:iterator-not-closed-on-(?:next|value)-throws|throw-next-(?:done-throws|not-object))\.js$/.test(row.path) && row.phase === "positive" &&
         !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
       candidates.push(JSON.stringify([row.path,"iteratorLazy",...split(inventory.read(row))]));
+      continue;
+    }
+    if (/^test\/staging\/sm\/Iterator\/prototype\/lazy-methods-(?:iterator-closed-on-(?:call|yield)-throws|iterator-returns-done-generator-finishes|multiple-return-close-iterator-once|pass-through-lastValue|return-closes-iterator)\.js$/.test(row.path) && row.phase === "positive" &&
+        !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
+      candidates.push(JSON.stringify([row.path,"iteratorRelease",...split(inventory.read(row))]));
+      continue;
+    }
+    if (/^test\/staging\/sm\/Iterator\/prototype\/lazy-methods-throw-eagerly-on-(?:next-non-callable|non-callable|non-iterator)\.js$/.test(row.path) && row.phase === "positive" &&
+        !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
+      candidates.push(JSON.stringify([row.path,"iteratorBinding",...split(inventory.read(row))]));
       continue;
     }
     if (/^test\/built-ins\/Function\/prototype\/bind\/15\.3\.4\.5-2-[345689]\.js$/.test(row.path) && row.phase === "positive" &&

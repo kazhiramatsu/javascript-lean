@@ -3,6 +3,8 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
+import { orderConflicts } from "./deferred-order.mjs";
+import ordered from "./deferred-order.json" with { type:"json" };
 import manifest from "./source-graphs.json" with { type: "json" };
 import { exportConflict, exportMessage } from "./source-native.mjs";
 import { checkDifferenceLinks, differences } from "./publish.mjs";
@@ -41,6 +43,28 @@ test("the published file gates agree with the manifest before replay starts", ()
     const count = targets[profile]?.length;
     assert.ok(op === "==" ? count === Number(n) : count >= Number(n), profile + " has " + count + " files");
   }
+});
+
+test("deferred namespace parsing and suspended cycles have independent evidence", () => {
+  const summary = {revision:"fixture",divergences:{files:2,variants:2},unobserved:{files:0,variants:0}};
+  const separate = Object.entries(orderConflicts).map(([profile,{path}]) => {
+    const {sha256} = ordered[path].files["./"+path.split("/").at(-1)];
+    const cycle = profile === "moduleDeferredComponent";
+    return {profile,row:{path,phase:"positive",type:null,modes:["module"],sha256,
+      flags:cycle ? ["module","async"] : ["module"], includes:[],
+      harness:cycle ? ["assert.js","sta.js","doneprintHandle.js"] : ["assert.js","sta.js"],
+      features:cycle ? ["import-defer","top-level-await","dynamic-import","promise-with-resolvers"] : ["import-defer"],
+      status:"pending",reason:"Engine disagreement"}};
+  });
+  const work = {separate,kernelOnly:[],diagnostics:[]};
+  checkDifferenceLinks(work);
+  const rendered = differences(summary,separate.map(r => r.row));
+  for (const {profile,row} of separate) {
+    assert.equal(rendered.split("/fixture/"+row.path+")").length,2);
+    assert.throws(() => checkDifferenceLinks({...work,separate:[{profile,row:{...row,sha256:"wrong"}}]}));
+  }
+  assert.ok(rendered.includes(orderConflicts.moduleDeferredIdentity.message));
+  assert.ok(rendered.includes(orderConflicts.moduleDeferredComponent.actual.join(" → ")));
 });
 
 test("the source-phase re-export retains its link diagnostic in the report", () => {
