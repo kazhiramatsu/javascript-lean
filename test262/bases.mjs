@@ -490,6 +490,7 @@ const groups = {
   ReplayBufferBuild: ["BufferBuild"],
   ReplayBufferTarget: ["BufferTarget","BufferTargetEmpty"],
   ReplayBufferIndex: ["BufferIndex"],
+  ReplayUint8Hex: ["Uint8Hex","Uint8HexArray"],
   ReplayBufferMeta: ["BufferMeta","BufferMetaProperties"],
   ReplayBufferLimit: ["BufferLimit"],
   ReplayAtomicWaitReceiver: [
@@ -1053,6 +1054,7 @@ const groups = {
   ReplayJSONNamespace: ["JSONNamespace"],
   ReplayJSONGetterOrder: ["JSONGetterOrder"],
   ReplayJSONReplacerHolder: ["JSONReplacerHolder"],
+  ReplayJSONArrayExit: ["JSONArrayExit"],
   ReplayJSONRawRoundTrip: ["JSONRawRoundTrip"],
   ReplayModuleKeys: ["ModuleAsyncKeys"],
   ReplayImportSpace: ["ModuleSpace", "AsyncSpace", "AsyncSpaceStrict", "AsyncSpaceSloppy"],
@@ -1302,6 +1304,7 @@ const groups = {
   ReplayTypedSortDetach: ["TypedSortDetach"],
   ReplayTypedSortAdjust: ["TypedSortAdjust"],
   ReplayArraySortAdjust: ["ArraySortAdjust"],
+  ReplayArraySortResize: ["ArraySortResize"],
   ReplayTypedRABBatch: ["TypedRABBatch"],
   ReplayTypedCtorNew: ["TypedSetRetry", "TypedSetCastResize", "TypedSetCoerce", "TypedFillCoerce", "TypedChangeInvalid", "TypedChangeBorrow", "TypedSortGate", "TypedSliceAlias", "TypedCtorPop", "TypedCtorObject", "TypedFromTruncate", "TypedOfEdit", "TypedFromEdit", "TypedCtorNew"],
   ReplayTypedCtorBuffer: ["TypedCtorBuffer"],

@@ -88,15 +88,15 @@ def Observe (strict : Bool) (r : Realm) (x : Months) : Body S :=
       out.read (.script strict) days = some (.object i)
 
 def rule (strict : Bool) (r : Realm) (ok : ValidMonths x) :
-    Rule r x.program (Observe (S:=S) strict r x) where
+    Rule r (Observe (S:=S) strict r x) where
   ready := Ready r x
-  inv := fun env _ => Vars x.program env
+  inv := fun env w => Live r x.program w ∧ Vars x.program env
   keep := by
     rintro w t z ⟨row,mem,i,eq,table⟩ e
     exact ⟨row,mem,i,eq,(e.2 _ _ table).1⟩
-  extend := fun vars _ => vars
+  extend := fun h e => ⟨h.1.keep e,h.2⟩
   advance := by
-    rintro env w name val live vars ⟨row,mem,i,eq,table⟩
+    rintro env w name val _ ⟨live,vars⟩ ⟨row,mem,i,eq,table⟩
     obtain ⟨range,every⟩ := ok.rows row mem
     have bound : Bound r x.program row w (some i) := .entry ok.source table
     obtain ⟨active,entered⟩ := head strict vars bound
@@ -108,7 +108,7 @@ def rule (strict : Bool) (r : Realm) (ok : ValidMonths x) :
     rw [TemporalMonth.yearAtom,ok.source] at field
     cases eq
     exact ⟨_,t,⟨row,mem,i,active,after,rfl,rfl,entered,loop,rfl,
-      counter,field,cells ok.source _ rfl⟩,loop.2.2.2.2,post⟩
+      counter,field,cells ok.source _ rfl⟩,loop.2.2.2.2,live.keep loop.2.2.2.2,post⟩
 
 end Months
 end JsProof.Test262.TemporalTable

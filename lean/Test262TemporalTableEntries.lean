@@ -8,10 +8,10 @@ set_option backward.match.sparseCases false
 set_option Elab.async false
 namespace JsProof.Test262.TemporalTable
 open Objects Objects.Temporal
-open TemporalMonth (Realm Live factory)
+open TemporalMonth (Realm EntryTools factory)
 open Enumerate (Fields create Rows ordinary namesOf Enumerates)
 open GeneratorMeta (key)
-variable {S : Type} {r : Realm} {w t : World S} {p : TemporalMonth.Program}
+variable {S : Type} {r : Realm} {w t : World S}
   {i : ObjectId} {o : Object} {xs : Fields}
 
 structure Entries (r : Realm) (i : ObjectId) (xs : Fields) (w : World S)
@@ -28,7 +28,7 @@ structure Entries (r : Realm) (i : ObjectId) (xs : Fields) (w : World S)
   length : ids.length = xs.length
   preserved : w.extendsHeap t
 
-theorem entries (live : Live r p w) (node : w.heap.node i = some o)
+theorem entries (live : EntryTools r w) (node : w.heap.node i = some o)
     (order : o.ownKeys = namesOf xs) (data : Enumerate.Visible o xs)
     (small : xs.length ≤ Arrays.maxLength) :
     ∃ ids j t, Entries r i xs w ids j t := by
@@ -46,7 +46,7 @@ abbrev FieldsFor (id : α → Nat) (value : α → Objects.Value) (xs : List α)
 def source (r : Realm) (id : α → Nat) (value : α → Objects.Value) (xs : List α) :=
   Enumerate.Indexed.table (some r.objectProto) id value xs
 
-theorem ordered (live : Live r p w) {values : List α} {id : α → Nat}
+theorem ordered (live : EntryTools r w) {values : List α} {id : α → Nat}
     {value : α → Objects.Value} (ok : Enumerate.Indexed.increasing id 0 values = true)
     (small : values.length ≤ Arrays.maxLength)
     (atSource : w.heap.node i = some (source r id value values)) :

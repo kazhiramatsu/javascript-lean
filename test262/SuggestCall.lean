@@ -60,6 +60,7 @@ import Test262BufferView
 import Test262BufferBuild
 import Test262BufferTarget
 import Test262BufferIndex
+import Test262Uint8Hex
 import Test262BufferMeta
 import Test262BufferSlots
 import Test262BufferBoundary
@@ -1283,6 +1284,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := BufferIndex.lex body | none
     let p ← BufferIndex.parse ts
     guard (BufferIndex.check p)
+    return kind
+  | ["uint8Hex"] | ["uint8HexArray"] => do
+    guard (headerOK header)
+    let .ok ts := Uint8Hex.lex body | none
+    let p ← Uint8Hex.parse ts
+    guard (Uint8Hex.approved (kind == "uint8HexArray") p)
     return kind
   | ["bufferMeta"] | ["bufferMetaProperties"] => do
     guard (headerOK header)

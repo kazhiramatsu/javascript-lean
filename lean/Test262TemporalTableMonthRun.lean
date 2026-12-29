@@ -74,13 +74,13 @@ theorem verified (checked : x.check = true) (strict : Bool) : Verified strict x 
   have small : (linked x initial).length ≤ Arrays.maxLength := by
     rw [linked,count]
     exact ok.length
-  obtain ⟨out,t,loop,last⟩ := run (env:=start) (rule strict r ok) (live.keep kept)
-    vars inc small made.node made.cells
+  obtain ⟨out,t,loop,last⟩ := run (env:=start) (rule strict r ok) (live.tools.keep kept)
+    ⟨live.keep kept,vars⟩ inc small made.node made.cells
   have ext := loop
   obtain ⟨_,_,_,_,_,_,_,_,done⟩ := ext
   rw [len] at loop
   exact ⟨(TemporalMonth.fixed _ _ _ strict).1,w.heap.node_allocate _,made,
-    start,out,t,decl,locals,loop,last,World.append kept done⟩
+    start,out,t,decl,locals,loop,last.2,World.append kept done⟩
 
 theorem realized {strict : Bool} (ok : Verified strict x) :
     Executed strict x TemporalMonth.Example.realm (TemporalMonth.Example.world x.program) {} :=
