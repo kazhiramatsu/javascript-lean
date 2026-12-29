@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { proposalProfile, proposalMetadata, isProposalProfile } from "./iterator-unavailable.mjs";
-import { asiPath, asiMetadata, asiReport, observeAsi } from "./asi.mjs";
+import { asiProfile, asiMetadata, asiReport, observeAsi } from "./asi.mjs";
 import { mathSumProfile, mathSumPaths, validateMathSum, mathSumDiagnostic, observeMathSumAbsent } from "./math-sum.mjs";
 import { compareScripts } from "./script-workers.mjs";
 import { chainAwaitMetadata } from "./chain-await.mjs";
@@ -4964,8 +4964,22 @@ const modules = [
   "Test262MathSumCloseRealm", "Test262MathSumCloseArray", "Test262MathSumClosePrefix",
   "Test262MathSumCloseRun", "Test262MathSumCloseLex", "Test262MathSumCloseRead",
   "Test262MathSumClose",
+  "Test262AsiCallSyntax",
+  "Test262AsiCallRead",
+  "Test262AsiCallStore",
+  "Test262AsiCallTerm",
+  "Test262AsiCallGrowth",
+  "Test262AsiCallRun",
+  "Test262AsiCall",
+  "Test262IteratorZipTemplates", "Test262IteratorZipResultSyntax", "Test262IteratorZipResultCalls",
+  "Test262IteratorZipResultRun", "Test262IteratorZipResultRead", "Test262IteratorZipResult",
+  "ObjectDateISO", "Test262DateISORealm", "Test262DateISOInputs", "Test262DateISORun",
+  "Test262DateISORead", "Test262DateISO",
 ];
 const checks = [
+  "Test262DateISOAudit", "Test262DateISOBoundary", "Test262DateISOOrdinary", "Test262DateISOWrong",
+  "Test262IteratorZipResultTests",
+  "Test262AsiCallTests",
   "Test262MathSumCloseTests",
   "Test262IteratorZipRowsTests",
   "Test262DateJSONBoxAudit", "Test262DateJSONBoxBoundary", "Test262DateJSONBoxOrdinary",
@@ -7359,6 +7373,7 @@ const profiles = {
   iteratorZipGate: { phase: "positive", template: "IteratorZipGate" },
   iteratorZipIntrinsic: { phase: "positive", template: "IteratorZipIntrinsic" },
   iteratorZipOpen: { phase: "positive", template: "IteratorZipOpen" },
+  asiCall: { phase: "positive", template: "AsiCall" },
   asiFlow: { phase: "positive", template: "AsiFlow" },
   mathSum: { phase: "positive", template: "MathSum" },
   mathSumIterator: { phase: "positive", template: "MathSumIterator" },
@@ -7366,6 +7381,7 @@ const profiles = {
   iteratorZipRowsArray: { phase: "positive", template: "IteratorZipRowsArray" },
   iteratorZipRowsProperties: { phase: "positive", template: "IteratorZipRowsProperties" },
   mathSumClose: { phase: "positive", template: "MathSumClose" },
+  iteratorZipResult: { phase: "positive", template: "IteratorZipResult" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -8711,6 +8727,7 @@ const profiles = {
   dateJSONAbrupt: { phase: "positive", template: "DateJSONAbrupt" },
   dateJSONTrack: { phase: "positive", template: "DateJSONTrack" },
   dateJSONBox: { phase: "positive", template: "DateJSONBox" },
+  dateISO: { phase: "positive", template: "DateISO" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -9607,6 +9624,14 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/Date/prototype/toISOString/15.9.5.43-0-10.js","dateISO"],
+  ["test/built-ins/Date/prototype/toISOString/15.9.5.43-0-11.js","dateISO"],
+  ["test/built-ins/Date/prototype/toISOString/15.9.5.43-0-12.js","dateISO"],
+  ["test/built-ins/Date/prototype/toISOString/15.9.5.43-0-14.js","dateISO"],
+  ["test/built-ins/Date/prototype/toISOString/15.9.5.43-0-15.js","dateISO"],
+  ["test/built-ins/Date/prototype/toISOString/15.9.5.43-0-5.js","dateISO"],
+  ["test/built-ins/Date/prototype/toISOString/15.9.5.43-0-8.js","dateISO"],
+  ["test/built-ins/Date/prototype/toISOString/15.9.5.43-0-9.js","dateISO"],
   ["test/built-ins/Date/prototype/toJSON/non-finite.js","dateJSONBox"],
   ["test/built-ins/Date/prototype/toJSON/to-object.js","dateJSONBox"],
   ["test/built-ins/Date/prototype/toJSON/invoke-arguments.js","dateJSONTrack"],
@@ -9895,7 +9920,7 @@ export function route(row, profile) {
   assert.ok(Object.hasOwn(profiles, profile), "unknown proof profile " + profile);
   assert.equal(row.phase, profiles[profile].phase, row.path);
   if (mathSumProfile(row.path) || profile.startsWith("mathSum")) return validateMathSum(row,profile);
-  if (profile === "asiFlow" || asiPath(row.path)) return asiMetadata(row,profile);
+  if (profile === "asiFlow" || profile === "asiCall" || asiProfile(row.path)) return asiMetadata(row,profile);
   if (proposalProfile(row.path) || isProposalProfile(profile)) return proposalMetadata(row,profile);
   if (["generatorResource","asyncGeneratorResource"].includes(profile) || generatorResourceSite(row.path))
     return generatorResourceMetadata(row,profile);
@@ -10704,7 +10729,7 @@ async function batch({ dir, child, src }, cases, offset, prelude) {
         : row.path === uninitializedDelete ? deleteReplay(template,row)
         : change ? environmentReplay(template,row,profile) : template;
       statements.push(code.replaceAll("Case0", id)
-        .replaceAll("EXPECT_ASI_REPORT",profile === "asiFlow" ? asiReport(row.path) : "")
+        .replaceAll("EXPECT_ASI_REPORT",asiProfile(row.path) ? asiReport(row.path) : "")
         .replaceAll("EXPECT_SEARCH_POWERS", searchPowers(row.path))
         .replaceAll("EXPECT_POWER", profile === "stringExoticPower" ? "[(2,32)]" : "[]")
         .replaceAll("EXPECT_HELPER", String(profile === "stringExoticProperties"))
@@ -10864,7 +10889,7 @@ export function observe({ row, source, profile }, harness) {
   }
   if (profile === "dateConstantUse") dateConstants(harness);
   if (profile === "dateRelative") relativeDate(harness);
-  if (["dateSetGrid", "dateFieldLog", "datePrecision", "dateRelative", "dateConstantUse", "dateAppearance", "dateObjectIdentity", "dateGetter", "dateMutation", "dateSetter", "dateClip", "dateFailure", "dateValue", "dateOrder", "dateOrderArray"].includes(profile)) {
+  if (["dateISO", "dateSetGrid", "dateFieldLog", "datePrecision", "dateRelative", "dateConstantUse", "dateAppearance", "dateObjectIdentity", "dateGetter", "dateMutation", "dateSetter", "dateClip", "dateFailure", "dateValue", "dateOrder", "dateOrderArray"].includes(profile)) {
     assert.equal(Intl.DateTimeFormat("en").resolvedOptions().timeZone, "UTC", "Date proofs require TZ=UTC");
   }
   if (profile === "regExpGlobalPrint" || row.path === arrayPrintPath) {
@@ -11077,7 +11102,7 @@ export function observe({ row, source, profile }, harness) {
           script.runInContext(traced, { timeout: 1000 });
           finish();
         }
-        if (profile === "asiFlow") observeAsi(row,ctx,result,mode);
+        if (asiProfile(row.path)) observeAsi(row,ctx,result,mode);
         if (statementEval) observeStatementEval(ctx,source,result,row.path,mode === "strict");
         if (profile === "regExpStatement") observeRegExpStatement(ctx,source,result,row.path);
         if (profile === "intlBrand") traceIntlBrand(realm(row,harness),script,row.path);
@@ -12164,7 +12189,7 @@ export function selectorFor(kind) {
   if (kind === "numberSpelling") return "test262/SuggestScalar.lean";
   if (kind === "numberHooks") return "test262/SuggestScalar.lean";
   if (kind === "numberBoxed") return "test262/SuggestScalar.lean";
-  if (kind === "asiFlow") return "test262/SuggestAsi.lean";
+  if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
   if (kind === "mathSum") return "test262/SuggestScalar.lean";
   if (kind === "mathSumIterator") return "test262/SuggestScalar.lean";
   if (kind === "mathSumClose") return "test262/SuggestScalar.lean";
@@ -12386,9 +12411,10 @@ export function suggestionInputs(inventory) {
       candidates.push(JSON.stringify([row.path,"mathSumClose",...split(inventory.read(row))]));
       continue;
     }
-    if (asiPath(row.path)) {
-      route(row,"asiFlow");
-      candidates.push(JSON.stringify([row.path,"asiFlow",...split(inventory.read(row))]));
+    const asi = asiProfile(row.path);
+    if (asi) {
+      route(row,asi);
+      candidates.push(JSON.stringify([row.path,asi,...split(inventory.read(row))]));
       continue;
     }
     const generatorUsing = generatorResourceSite(row.path);

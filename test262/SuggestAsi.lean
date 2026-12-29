@@ -1,4 +1,5 @@
 import Test262AsiReport
+import Test262AsiCall
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -8,6 +9,12 @@ open JsProof.Test262 JsProof.Values
 
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
+  | ["asiCall"] => do
+    guard (headerOK header)
+    let .ok ts := Asi.lexAll body | none
+    let p ← Asi.Call.parse ts
+    guard (Asi.Call.check p)
+    return kind
   | ["asiFlow"] => do
     guard (headerOK header)
     let .ok ts := Asi.lexAll body | none

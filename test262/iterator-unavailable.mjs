@@ -129,6 +129,11 @@ register("iteratorZipRowsProperties",["joint-iteration"],["compareArray.js","pro
   "zipKeyed/results-object-has-default-attributes.js",
 ]);
 
+register("iteratorZipResult",["joint-iteration"],["compareArray.js"],[
+  "zip/iterator-zip-iteration.js",
+  "zipKeyed/iterator-zip-iteration.js",
+]);
+
 const profiles = new Set([...records.values()].map(r => r.profile));
 export const isProposalProfile = profile => profiles.has(profile);
 export const proposalProfile = path => records.get(path)?.profile;
