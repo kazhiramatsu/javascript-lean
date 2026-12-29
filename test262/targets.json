@@ -44745,5 +44745,37 @@
     "test/built-ins/TypedArrayConstructors/ctors/object-arg/throws-from-property.js",
     "test/built-ins/TypedArrayConstructors/ctors/object-arg/throws-setting-property.js",
     "test/built-ins/TypedArrayConstructors/ctors/object-arg/throws-setting-symbol-property.js"
+  ],
+  "moduleSourceRealm": [
+    "test/built-ins/AbstractModuleSource/proto.js",
+    "test/built-ins/AbstractModuleSource/prototype/proto.js",
+    "test/built-ins/AbstractModuleSource/throw-from-constructor.js"
+  ],
+  "moduleSourceRealmHelper": [
+    "test/built-ins/AbstractModuleSource/length.js",
+    "test/built-ins/AbstractModuleSource/name.js",
+    "test/built-ins/AbstractModuleSource/prototype.js",
+    "test/built-ins/AbstractModuleSource/prototype/Symbol.toStringTag.js",
+    "test/built-ins/AbstractModuleSource/prototype/constructor.js"
+  ],
+  "prototypeGlobals": [
+    "test/built-ins/Function/S15.3.3_A2_T1.js",
+    "test/built-ins/Function/S15.3.3_A2_T2.js",
+    "test/built-ins/Function/S15.3_A1.js",
+    "test/built-ins/Function/length/15.3.3.2-1.js",
+    "test/built-ins/Function/prototype/S15.3.4_A1.js",
+    "test/built-ins/Function/prototype/S15.3.4_A2_T1.js",
+    "test/built-ins/Function/prototype/S15.3.4_A2_T2.js",
+    "test/built-ins/Function/prototype/S15.3.4_A2_T3.js",
+    "test/built-ins/Function/prototype/S15.3.4_A3_T2.js",
+    "test/built-ins/Function/prototype/S15.3.4_A4.js",
+    "test/built-ins/Function/prototype/apply/S15.3.4.3_A12.js",
+    "test/built-ins/Function/prototype/bind/S15.3.4.5_A3.js",
+    "test/built-ins/Function/prototype/call/S15.3.4.4_A2_T1.js",
+    "test/built-ins/Object/prototype/15.2.3.1.js",
+    "test/built-ins/Object/prototype/S15.2.4_A1_T1.js",
+    "test/built-ins/Object/prototype/S15.2.4_A2.js",
+    "test/built-ins/Object/prototype/S15.2.4_A3.js",
+    "test/built-ins/Object/prototype/extensibility.js"
   ]
 }

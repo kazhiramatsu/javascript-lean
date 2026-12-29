@@ -18,6 +18,7 @@ import { streamAssertions, streamProfiles, streamResults, validateStream } from 
 import { isOnce, onceAssertions, validateOnce } from "./import-once.mjs";
 import { isReuse, reuseAssertions, validateReuse } from "./import-reuse.mjs";
 import { activeTests, checkActive } from "./dynamic-script.mjs";
+import { installSourceRealm, sourceRealm, validateSourceRealm } from "./module-source-realm.mjs";
 import { scriptContext } from "./realm.mjs";
 import counts from "./module-observations.json" with { type: "json" };
 
@@ -87,6 +88,7 @@ const dependencyName = /^\.\/[A-Za-z_$][\w$.-]*\.(?:js|mjs|json)$/;
 export const absentRequest = "./THIS_FILE_DOES_NOT_EXIST.js";
 
 export function dependenciesFor(inventory, row, names, profile) {
+  if (sourceRealm(profile)) validateSourceRealm(row,profile,names);
   if (profile === "asyncSourceReject") {
     validateSourceReject(row);
     assert.ok(Array.isArray(names) && names.length <= 1, row.path);
@@ -331,6 +333,7 @@ function runModules(cases, harness, controlsOnly) {
       harness: row.harness, dependencies, linkMessage, runtimeMessage, asynchronous, failedReaction,
       reuse, once, order, metaConversion, resourceLoop, rejectedOrder: profile === "moduleOrderEdition",
       computedKeys: profile === "moduleAsyncKeys",
+      sourceRealm: sourceRealm(profile) ? validateSourceRealm(row,profile,dependencies) : null,
       jsonModules: ["moduleJSON", "moduleJSONProperty", "moduleAsyncJSON"].includes(profile),
       controlsOnly, localBindings: profile === "moduleBindings", namespace: profile === "moduleAsyncSpace", rejection: profile === "moduleAsyncDynamic",
       fulfillment: profile === "moduleAsyncThen" || profile === "moduleAsyncSpace" };
@@ -767,6 +770,7 @@ async function check(test, helpers) {
       assert.equal(globalIdentities.runInContext(ctx, { timeout: 1000 }), true, test.path);
     }
   }
+  const verifyRealm = test.sourceRealm ? installSourceRealm(ctx,test) : null;
   if (test.options) return checkOptions(ctx, test);
   if (test.active) return checkActive(ctx, test);
   if (test.dormant) {
@@ -848,7 +852,7 @@ async function check(test, helpers) {
       if (record) settled = record(result);
     } else {
       const mod = parse();
-      if (test.resourceLoop) assert.equal(mod.moduleRequests.length,0,test.path);
+      if (test.resourceLoop || test.sourceRealm) assert.equal(mod.moduleRequests.length,0,test.path);
       link(mod);
       await evaluate(mod);
       assert.equal(mod.status, "evaluated", test.path);
@@ -858,6 +862,7 @@ async function check(test, helpers) {
     if (settled) await settled();
     if (test.reuse?.fresh || test.once?.intrinsic) await setImmediate();
     const namespace = verifyRequests();
+    verifyRealm?.();
     verifyResourceLoop?.(result);
     if (verifyReuse) await verifyReuse(result, namespace);
     if (verifyOnce) await verifyOnce(result, namespace);
@@ -887,6 +892,9 @@ async function check(test, helpers) {
 
 if (process.argv[1] === entry) {
   const { tests, helpers } = JSON.parse(readFileSync(0, "utf8"));
-  for (const test of tests) await check(test, helpers);
+  for (const test of tests) {
+    await check(test, helpers);
+    if (test.sourceRealm) await check({...test,traceRealm:true},helpers);
+  }
   console.log(tests.length);
 }
