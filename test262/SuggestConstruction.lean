@@ -39,7 +39,7 @@ import Test262TypedJoinDetach
 import Test262ArrayLocaleElementsArgs
 import Test262ArrayCoercionStage
 import Test262ArraySignedStage
-import Test262ArrayBoundary
+import Test262ArrayBoundaryProgram
 import Test262ArrayJoinGrowth
 import Test262TypedJoinGrowth
 import Test262TypedJoinOnce

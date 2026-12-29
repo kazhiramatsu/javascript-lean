@@ -4608,7 +4608,7 @@ const modules = [
   "ObjectOwnDescriptorsOrder", "Test262EnumerateOrderMapBuild", "Test262EnumerateOrderMapRun",
   "Test262EnumerateOrderMapRead", "Test262EnumerateOrderMap",
   "ObjectArrayLockedPush", "Test262ArrayBoundaryRead", "Test262ArrayBoundaryPush",
-  "Test262ArrayBoundaryProto", "Test262ArrayBoundary",
+  "Test262ArrayBoundaryProto", "Test262ArrayBoundaryProgram",
 ];
 const checks = [
   "Test262ArrayBoundaryTests",
