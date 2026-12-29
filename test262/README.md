@@ -822,6 +822,12 @@ The [call trace](../lean/Test262CallTailTrace.lean) proves a bounded active stac
 
 On Node 25.2.1 the iterator's return method also runs for a non-callable next, a primitive step result and a throw from next, done or value. The [six authored controls](entry-close-controls.mjs) pin the five sites and the opposite assertion for a primitive step result. Each runs in both modes. A second realm checks the exact sequence through a single call to return. These controls carry no Test262 credit.
 
+### TypedArray copies across resize
+
+The [copy evaluator](../lean/Test262TypedWithEdit.lean) observes a write to the source during conversion of the replacement. A later read must see this update. For resizable buffers, [tracking views](../lean/Test262TypedTracking.lean) preserve the surviving bytes and expose zero-initialised growth. The [negative index proof](../lean/Test262TypedWithResizeDifference.lean) computes the index from the saved length and tests it against the current length. Two BigInt copy cases explicitly follow the [draft store step](https://tc39.es/ecma262/multipage/indexed-collections.html#sec-%typedarray%.prototype.with).
+
+The [observer](typed-with-resize.mjs) isolates three negative-index disagreements. [Node.js 25.2.1](https://github.com/nodejs/node/blob/v25.2.1/deps/v8/src/builtins/typed-array-with.tq#L18-L45) uses the later length to rebase the index. A clean realm checks the precise harness failure. A second realm captures the underlying result, buffer shape or conversion error. Independent controls exercise unchanged length and shrinkage to zero in both modes.
+
 ### TypedArray subarray and argument count
 
 The [subarray proof](../lean/Test262TypedSpeciesRegionArgs.lean) covers custom species constructors for Number and BigInt views. The [specified argument list](https://tc39.es/ecma262/2025/multipage/indexed-collections.html#sec-%typedarray%.prototype.subarray) contains the buffer and offset when the end is omitted on a length-tracking view. The fixed-length view also passes the remaining length. A constructor that reads its arguments can distinguish omission from a third argument set to `undefined`. The observer checks the unmodified failure on Node.js 25.2.1 and independently traces the first differing call and comparison in a fresh realm. Both files stay in the disagreement report, outside the coverage total.
@@ -963,6 +969,20 @@ The [static trigger comparisons](deferred-native.mjs) use Node.js 26.15.1 with `
 A separate control exports a hoisted function named `then`. Before and after key enumeration the runtime exposes it through a read, a membership query and a descriptor query. All six results disagree with the namespace model. The single evaluation during enumeration agrees. This is a synthetic comparison with no Test262 coverage credit.
 
 For [dynamic deferred calls](deferred-call.mjs), Node.js 25.2.1 only parses the Script. It rejects the deferred keyword before any request. The comparison records the actual syntax error for each mode. These cases remain pending and give no evidence of native evaluation.
+
+#### Loading, first use and repeated errors
+
+The [closed loader](deferred-order.mjs) pins every source and harness digest, checks allowed requests against the referring file and records the actual loads. An isolated child runs each graph. Where a test exposes an evaluation log, a second child captures the arrays at the comparisons. Async cases keep the loader active until the completion signal. A missing dependency must be absent from both source inventories.
+
+| Question | Evidence in Lean |
+| --- | --- |
+| When does a deferred dependency suspend a parent? | [Gathering](../lean/Test262ModuleDeferredGather.lean) traverses deferred edges in request order. [Jobs](../lean/Test262ModuleDeferredJobs.lean) distinguish resumption of a body from release of an importing module. The acyclic cases admit a single await of an already fulfilled promise per suspended body. |
+| Can a namespace be read from a cycle? | [Readiness](../lean/Test262ModuleSyncReady.lean) checks active frames and the status of the component root. A repeated vertex within the search is harmless. A forbidden demand leaves any initial state unchanged for any proposed body. |
+| What happens after an object is thrown? | [Evaluation](../lean/Test262ModuleDeferred.lean) caches the completion including the object identity. [Delivery](../lean/Test262ModuleFailure.lean) checks the first catch and the next read, including a deferred namespace obtained through a re-export after an ordinary dynamic import fails. |
+| Can an importer run before an unresolved descendant fails? | [The missing-input witness](../lean/Test262ModuleMissingLoad.lean) identifies the failed lookup, rules out every successful link and preserves the initial state. An exhausted traversal budget provides no witness. |
+| Which observations demand evaluation? | [Descriptor probes](../lean/Test262ModuleMirrorReflect.lean) on the tag leave the body cold. [Own keys](../lean/Test262ModuleMirrorSurface.lean) demand evaluation. Subsequent descriptors read the live bindings. The [JSON case](../lean/Test262ModuleMirrorJSON.lean) checks the import attribute, parsed heap, prototype, default identity and data properties. |
+
+The [proposal](https://tc39.es/proposal-defer-import-eval/) supplies the module rules. Each proof checks its supported statement forms and dependencies from the supplied source. Arbitrary host loaders, external promise producers and general callbacks remain outside these profiles.
 
 ### Namespace receiver during super assignment
 

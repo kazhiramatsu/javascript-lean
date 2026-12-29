@@ -1222,6 +1222,7 @@ const groups = {
   ReplayIteratorProxyValue: ["IteratorProxyValue"],
   ReplayIteratorEager: ["IteratorEager"],
   ReplayIteratorAdapt: ["IteratorAdapt"],
+  ReplayIteratorLive: ["IteratorLive"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

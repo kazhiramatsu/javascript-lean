@@ -45949,10 +45949,16 @@
     "test/built-ins/TypedArray/prototype/toSorted/comparefn-default.js"
   ],
   "annexNested": [],
-  "annexDuplicate": [],
   "typedChangeKind": [
     "test/built-ins/TypedArray/prototype/toReversed/ignores-species.js",
     "test/built-ins/TypedArray/prototype/toSorted/ignores-species.js",
     "test/built-ins/TypedArray/prototype/with/ignores-species.js"
+  ],
+  "iteratorLive": [
+    "test/staging/sm/Iterator/from/call-from-with-different-this.js",
+    "test/staging/sm/Iterator/from/modify-next.js",
+    "test/staging/sm/Iterator/from/modify-return.js",
+    "test/staging/sm/Iterator/from/wrap-next-forwards-value.js",
+    "test/staging/sm/Iterator/from/wrap-return-closes-iterator.js"
   ]
 }
