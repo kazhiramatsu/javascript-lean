@@ -1948,5 +1948,15 @@
     "path": "test/built-ins/SharedArrayBuffer/options-maxbytelength-allocation-limit.js",
     "profile": "bufferLimit",
     "sha256": "c11e9092d48d4f9fe2f64aa8bea87f2b65bfa47c8bbc6fd02529d058ea3f3781"
+  },
+  {
+    "path": "test/built-ins/TypedArray/prototype/join/custom-separator-result-from-tostring-on-each-value.js",
+    "profile": "typedJoinFormat",
+    "sha256": "2311588dce7c741cff7246cd5f05f2dc5a721c8785b02a37ba594a88de9d9574"
+  },
+  {
+    "path": "test/built-ins/TypedArray/prototype/join/result-from-tostring-on-each-value.js",
+    "profile": "typedJoinFormat",
+    "sha256": "fb06226c06665d0b4621c15055160de80a3a632c6dd37ce725e7d903932005b3"
   }
 ]

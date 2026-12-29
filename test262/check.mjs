@@ -4410,8 +4410,14 @@ const modules = [
   "Test262BufferMetaRead", "Test262BufferMeta",
   "Test262BufferLimitRequest", "Test262BufferLimitEffects", "Test262BufferLimitRead",
   "Test262BufferLimit",
+  "ObjectArrayJoinAligned", "ObjectArrayJoinDense", "Test262TypedJoinFormatTie",
+  "Test262TypedJoinFormatSyntax", "Test262TypedJoinFormatRead", "Test262TypedJoinFormatText",
+  "Test262TypedJoinFormatMatch", "Test262TypedJoinFormatMap", "Test262TypedJoinFormatVisit",
+  "Test262TypedJoinFormatTrail", "Test262TypedJoinFormatOrder", "Test262TypedJoinFormatObserve",
+  "Test262TypedJoinFormat", "Test262TypedJoinFormatStage",
 ];
 const checks = [
+  "Test262TypedJoinFormatTests",
   "Test262BufferLimitTests",
   "Test262JSONStringEscapesAudit", "Test262JSONStringEscapesBoundary",
   "Test262JSONStringEscapesOrdinary", "Test262JSONStringEscapesWrong",

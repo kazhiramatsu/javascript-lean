@@ -1271,6 +1271,7 @@ const groups = {
   ReplayTypedRABSetSource: ["TypedRABSetSource"],
   ReplayTypedRABSetTarget: ["TypedRABSetTarget"],
   ReplayTypedMixedSet: ["TypedMixedSet"],
+  ReplayTypedJoinFormat: ["TypedJoinFormat"],
   ReplayTypedRABBatch: ["TypedRABBatch"],
   ReplayTypedCtorNew: ["TypedSetRetry", "TypedSetCastResize", "TypedSetCoerce", "TypedFillCoerce", "TypedChangeInvalid", "TypedChangeBorrow", "TypedSortGate", "TypedSliceAlias", "TypedCtorPop", "TypedCtorObject", "TypedFromTruncate", "TypedOfEdit", "TypedFromEdit", "TypedCtorNew"],
   ReplayTypedCtorBuffer: ["TypedCtorBuffer"],
