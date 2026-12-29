@@ -383,6 +383,7 @@ const groups = {
   ReplayNumericBinding: ["NumericBinding","NumericBindingProperty"],
   ReplayNumericInput: ["NumericInput","NumericInputNaN","NumericInputPower"],
   ReplayNumericPrefix: ["NumericPrefix"],
+  ReplayNumericGuards: ["NumericGuards"],
   ReplayAccessorCatalogue: [
     "AccessorCatalogue",
   ],

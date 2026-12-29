@@ -1315,6 +1315,7 @@ def typedArraysAndOperators:
   and .profiles.numericInputNaN.files >= 1 and .profiles.numericInputNaN.variants == 2 * .profiles.numericInputNaN.files
   and .profiles.numericInput.files >= 3 and .profiles.numericInput.variants == 2 * .profiles.numericInput.files
   and .profiles.numericPrefix.files >= 51 and .profiles.numericPrefix.variants == 2 * .profiles.numericPrefix.files
+  and .profiles.numericGuards.files >= 20 and .profiles.numericGuards.variants == 2 * .profiles.numericGuards.files
   and .profiles.accessorCatalogue.files >= 9 and .profiles.accessorCatalogue.variants == 2 * .profiles.accessorCatalogue.files
   and .profiles.typedJoinGrowth.files >= 2 and .profiles.typedJoinGrowth.variants == 2 * .profiles.typedJoinGrowth.files
   and .profiles.typedJoinOnce.files >= 1 and .profiles.typedJoinOnce.variants == 2 * .profiles.typedJoinOnce.files
