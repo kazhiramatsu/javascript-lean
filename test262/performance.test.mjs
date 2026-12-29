@@ -20,15 +20,16 @@ test("committed CI measurements match the proof series, chart and table", () => 
   assert.throws(() => validate(points.toReversed(), history));
 });
 
-test("the overview stays compact and the table preserves the full series", () => {
+test("the chart and table preserve every performance measurement", () => {
   const fifteen = Array.from({ length: 15 }, (_, i) => ({
     ...points[0], commit: String(i+1).padStart(7,"0") + "a".repeat(33),
     workers: 2, jobs: 4, totalMs: 5000, modes: 50, peakRssBytes: i ? 1048577 : null,
   }));
   const svg = chart(fifteen), md = table(fifteen);
-  assert.doesNotMatch(svg, /0000003/);
-  assert.match(svg, /0000004/);
-  assert.match(svg, /0000015/);
+  for (const point of fifteen) {
+    assert.ok(svg.includes(">" + point.commit.slice(0,7) + "</text>"));
+    assert.ok(md.includes(point.commit));
+  }
   assert.match(svg, /10\.00 modes per second/);
   assert.match(svg, /2 × 4/);
   assert.match(md, /Jobs per worker/);

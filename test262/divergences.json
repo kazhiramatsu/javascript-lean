@@ -1016,6 +1016,65 @@
         "test/language/expressions/dynamic-import/import-defer/sync-dependency-of-deferred-async-module/main.js",
         "test/language/expressions/dynamic-import/import-defer/sync/main.js"
       ]
+    },
+    {
+      "profile": "atomicRevalidate",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "files": [
+        "test/built-ins/Atomics/add/revalidate-range.js",
+        "test/built-ins/Atomics/and/revalidate-range.js",
+        "test/built-ins/Atomics/compareExchange/revalidate-range.js",
+        "test/built-ins/Atomics/exchange/revalidate-range.js",
+        "test/built-ins/Atomics/load/revalidate-range.js",
+        "test/built-ins/Atomics/or/revalidate-range.js",
+        "test/built-ins/Atomics/store/revalidate-range.js",
+        "test/built-ins/Atomics/sub/revalidate-range.js",
+        "test/built-ins/Atomics/xor/revalidate-range.js"
+      ]
+    },
+    {
+      "profile": "atomicCapturedDetach",
+      "phase": "positive",
+      "expected": null,
+      "observed": "RangeError",
+      "files": [
+        "test/built-ins/Atomics/notify/retrieve-length-before-index-coercion-non-shared-detached.js"
+      ]
+    },
+    {
+      "profile": "atomicCaptured",
+      "phase": "positive",
+      "expected": null,
+      "observed": "RangeError",
+      "files": [
+        "test/built-ins/Atomics/notify/retrieve-length-before-index-coercion-non-shared-resize-to-zero.js"
+      ]
+    },
+    {
+      "profile": "atomicCaptured",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "files": [
+        "test/built-ins/Atomics/notify/retrieve-length-before-index-coercion-non-shared.js",
+        "test/built-ins/Atomics/notify/retrieve-length-before-index-coercion.js",
+        "test/built-ins/Atomics/wait/retrieve-length-before-index-coercion.js",
+        "test/built-ins/Atomics/waitAsync/retrieve-length-before-index-coercion.js"
+      ]
+    },
+    {
+      "profile": "moduleResourceHook",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "message": "resource should be disposed once imported module evaluation finishes",
+      "files": [
+        "test/language/statements/await-using/initializer-Symbol.asyncDispose-disposed-at-end-of-imported-module.js",
+        "test/language/statements/await-using/initializer-Symbol.dispose-disposed-at-end-of-imported-module.js",
+        "test/language/statements/using/initializer-disposed-at-end-of-imported-module.js"
+      ]
     }
   ],
   "noDiagnostic": [

@@ -19,6 +19,16 @@ import Test262ModuleSourceAwait
 import Test262ModuleDeferredProof
 import Test262ModuleDeferredOrder
 import Test262ModuleSync
+import Test262ModuleObject
+import Test262ModuleResource
+import Test262ModuleOverlap
+import Test262ModuleDfs
+import Test262ModuleImportValues
+import Test262ModuleImportFailure
+import Test262ModuleImportCatch
+import Test262ModuleCache
+import Test262ModuleTraversal
+import Test262ModuleSchedule
 import Test262ModulePayload
 import Test262ModuleDelivery
 import Test262ModuleComponent
@@ -61,6 +71,18 @@ elab "moduleJobsSnapshot%" filename:str : term => do
   let .ok ts := ModuleJobs.lexAll body | throwError "unsupported module token"
   let some program := ModuleJobs.parse ts | throwError "unsupported module job schedule"
   return Lean.toExpr (ts, program)
+
+elab "overlapRoot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let some ts := Modules.tokenizeModule body | throwError "unsupported module tokens"
+  let some syntaxTree := ModuleOverlap.Read.root ts | throwError "unsupported module syntax"
+  return Lean.ShareCommon.shareCommon (Lean.toExpr syntaxTree)
+
+elab "overlapBody%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let some ts := Modules.tokenizeModule body | throwError "unsupported module tokens"
+  let some syntaxTree := ModuleOverlap.Read.body ts | throwError "unsupported module syntax"
+  return Lean.ShareCommon.shareCommon (Lean.toExpr syntaxTree)
 
 def echoGraph (files : List Modules.File) : IO Unit := do
   let data := files.toArray.map fun f => Lean.Json.arr #[.str f.name, .str f.source]

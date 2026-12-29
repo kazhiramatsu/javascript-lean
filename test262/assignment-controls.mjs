@@ -86,6 +86,19 @@ export function compareAssignments(harness) {
     ["Test262IteratorLimitsOrdinary",3], ["Test262IteratorLimitsWrong",4],
     ["Test262IteratorTrapOrdinary",3], ["Test262IteratorTrapWrong",5],
     ["Test262IteratorProxyCounterOrdinary",4], ["Test262IteratorProxyCounterWrong",4],
+    ["Test262IteratorRelayOrdinary",4], ["Test262IteratorRelayWrong",4],
+    ["Test262IteratorInnerThrowOrdinary",3], ["Test262IteratorInnerThrowWrong",3],
+    ["Test262IteratorRealmErrorOrdinary",3], ["Test262IteratorRealmErrorWrong",3],
+    ["Test262IteratorRealmResultOrdinary",3], ["Test262IteratorRealmResultWrong",3],
+    ["Test262IteratorArrayResultOrdinary",3], ["Test262IteratorArrayResultWrong",5],
+    ["Test262IteratorCrossBrandOrdinary",4], ["Test262IteratorCrossBrandWrong",4],
+    ["Test262IteratorMethodViewOrdinary",2], ["Test262IteratorMethodViewWrong",3],
+    ["Test262IteratorProxyMapOrdinary",5], ["Test262IteratorProxyMapWrong",4],
+    ["Test262IteratorProxyFieldOrdinary",1], ["Test262IteratorProxyFieldWrong",3],
+    ["Test262IteratorProxyBatchOrdinary",2], ["Test262IteratorProxyBatchWrong",3],
+    ["Test262IteratorQuotaOrdinary",5], ["Test262IteratorQuotaWrong",5],
+    ["Test262IteratorNestedResumeOrdinary",4], ["Test262IteratorNestedResumeWrong",4],
+    ["Test262IteratorMappedOrdinary",5], ["Test262IteratorMappedWrong",5],
     ["Test262ArrayShadowOrdinary",8], ["Test262ArrayShadowWrong",6],
     ["Test262LengthOperandOrdinary",7], ["Test262LengthOperandWrong",6],
     ["Test262FreshSealOrdinary",4], ["Test262FreshSealDynamic",2],
@@ -404,7 +417,7 @@ export function compareAssignments(harness) {
       const compare = (file.startsWith("Test262ProxyKeyOrder") || file === "Test262DateOrderTests" || file.startsWith("Test262Concat") || file.startsWith("Test262Sort") ||
         file.startsWith("Test262StringCallbackLog") || file.startsWith("Test262RegExpTextCollect") ||
         file.startsWith("Test262RegExpTextSeparator") || file.startsWith("Test262RegExpSubclassCallback") ||
-        file.startsWith("Test262IteratorTrap") || file.startsWith("Test262StringNullSplit")) &&
+        file.startsWith("Test262IteratorTrap") || file.startsWith("Test262IteratorRelay") || file.startsWith("Test262StringNullSplit")) &&
         source.includes("compareArray");
       const helpers = file === "Test262DynamicLengthProperties" ? "evalProperties"
         : file.startsWith("Test262AccessorSurface") || file === "Test262StringExoticHelper" || file.startsWith("Test262StringSurfaceHelper") ||
@@ -432,7 +445,7 @@ export function compareAssignments(harness) {
         : file === "Test262RegExpStatementEvalInner" ? "statementEval"
         : file.startsWith("Test262RegExpStatement") ? "statement"
         : ["Test262RegExpGlobalPrintSupply","Test262RegExpGlobalPrintBad"].includes(file) ? "storePrint"
-        : (file === "Test262FunctionThisForeign" || file === "Test262ForwardFailureRealm" || file.startsWith("Test262ThrowerRealm") || file.startsWith("Test262RegexpFlagRealm") || file.startsWith("Test262RegExpSplitForeign")) ? "realm" : String(compare);
+        : (file === "Test262FunctionThisForeign" || file === "Test262ForwardFailureRealm" || file.startsWith("Test262IteratorRealmResult") || file.startsWith("Test262IteratorRealmError") || file.startsWith("Test262ThrowerRealm") || file.startsWith("Test262RegexpFlagRealm") || file.startsWith("Test262RegExpSplitForeign")) ? "realm" : String(compare);
       const mode = file === "Test262FunctionThisStrict" ? "strict" : file.startsWith("Test262StringWith") ||
         (file.startsWith("Test262ForwardReceiver") && file.endsWith("Sloppy")) ? "sloppy" : "both";
       cases.push([null, id, helpers, source, valid, mode]);

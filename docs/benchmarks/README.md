@@ -4,7 +4,7 @@
 
 ![Throughput, processing time and peak memory by commit](performance.svg)
 
-Each row records one successful GitHub Actions replay. The chart shows up to twelve recent measurements. Compare the file mix, tool versions, worker count and process limits when interpreting a change in throughput.
+Each row records one successful GitHub Actions replay. The chart includes every recorded measurement. Compare the file mix, tool versions, worker count and process limits when interpreting a change in throughput.
 
 | Commit | CI run | Files | Modes | Workers | Jobs per worker | Time | Modes/s | Engine | Batches | Median | P95 | Peak RSS |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -51,6 +51,7 @@ Each row records one successful GitHub Actions replay. The chart shows up to twe
 | [af66c1d](https://github.com/kazhiramatsu/javascript-lean/commit/af66c1d06a4b91b294f70afd37afc395c572a5e7) | [52389495568](https://github.com/kazhiramatsu/javascript-lean/actions/runs/52389495568/attempts/1) | 40,386 | 77,871 | 16 | 4 | 36:11 | 35.87 | 68.40 s | 6,775 | 6.99 s | 19.50 s | 1,285 MiB |
 | [90cf8ec](https://github.com/kazhiramatsu/javascript-lean/commit/90cf8ec96f749f11102e7b5ed64a77c67b67978c) | [52414511972](https://github.com/kazhiramatsu/javascript-lean/actions/runs/52414511972/attempts/1) | 41,176 | 79,396 | 16 | 4 | 36:40 | 36.09 | 57.18 s | 6,914 | 6.48 s | 18.22 s | 1,287 MiB |
 | [c19e178](https://github.com/kazhiramatsu/javascript-lean/commit/c19e1784b1e6c1f0713afdfa202cd1a96c434d29) | [52438390151](https://github.com/kazhiramatsu/javascript-lean/actions/runs/52438390151/attempts/1) | 42,596 | 81,856 | 16 | 4 | 39:50 | 34.25 | 107.03 s | 7,200 | 5.73 s | 16.58 s | 1,309 MiB |
+| [49dcbe5](https://github.com/kazhiramatsu/javascript-lean/commit/49dcbe52c814d0d2aa691aa598d2b6ea4eef2487) | [52450131092](https://github.com/kazhiramatsu/javascript-lean/actions/runs/52450131092/attempts/1) | 43,107 | 82,685 | 16 | 4 | 39:57 | 34.50 | 111.82 s | 7,313 | 6.36 s | 18.26 s | 1,309 MiB |
 
 ## Reading the measurements
 

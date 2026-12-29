@@ -2,6 +2,11 @@ import Test262TypedRABCallback
 import Test262TypedRABIterator
 import Test262TypedRABAttempt
 import Test262TypedViewLength
+import Test262TypedRABStableStage
+import Test262TypedRABLocateStage
+import Test262TypedRABViewsStage
+import Test262TypedRABResultStage
+import Test262TypedRABAt
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -41,6 +46,54 @@ private def typedViewLengthCandidate (body : String) : Bool :=
     | some p => TypedViewLength.verify p
     | none => false
 
+private def typedRABStableCandidate (body : String) : Bool :=
+  match TypedRABStable.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedRABStable.parse ts with
+    | some p => TypedRABStable.verify false p
+    | none => false
+
+private def typedRABStableArrayCandidate (body : String) : Bool :=
+  match TypedRABStable.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedRABStable.parse ts with
+    | some p => TypedRABStable.verify true p
+    | none => false
+
+private def typedRABLocateCandidate (body : String) : Bool :=
+  match TypedRABLocate.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedRABLocate.parse ts with
+    | some p => p.both
+    | none => false
+
+private def typedRABViewsCandidate (body : String) : Bool :=
+  match TypedRABViews.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedRABViews.parse ts with
+    | some p => p.both
+    | none => false
+
+private def typedRABResultCandidate (body : String) : Bool :=
+  match TypedRABResult.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedRABResult.parse ts with
+    | some p => TypedRABResult.verify p
+    | none => false
+
+private def typedRABAtCandidate (body : String) : Bool :=
+  match TypedRABAt.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedRABAt.parse ts with
+    | some p => TypedRABAt.verify p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedRABCallback"] => do
@@ -58,6 +111,30 @@ private def choose (kind header body : String) : Option String :=
   | ["typedViewLength"] => do
     guard (headerOK header)
     guard (typedViewLengthCandidate body)
+    return kind
+  | ["typedRABStable"] => do
+    guard (headerOK header)
+    guard (typedRABStableCandidate body)
+    return kind
+  | ["typedRABStableArray"] => do
+    guard (headerOK header)
+    guard (typedRABStableArrayCandidate body)
+    return kind
+  | ["typedRABLocate"] => do
+    guard (headerOK header)
+    guard (typedRABLocateCandidate body)
+    return kind
+  | ["typedRABViews"] => do
+    guard (headerOK header)
+    guard (typedRABViewsCandidate body)
+    return kind
+  | ["typedRABResult"] => do
+    guard (headerOK header)
+    guard (typedRABResultCandidate body)
+    return kind
+  | ["typedRABAt"] => do
+    guard (headerOK header)
+    guard (typedRABAtCandidate body)
     return kind
   | _ => none
 

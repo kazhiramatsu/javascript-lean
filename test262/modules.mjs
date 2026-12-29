@@ -6,7 +6,7 @@ import { forOfUsingDraftMetadata, monitorForOfUsing } from "./for-of-using-draft
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { setImmediate } from "node:timers/promises";
-import { basename, dirname } from "node:path";
+import { basename, dirname, isAbsolute } from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 import { checkOptions, optionCases, loadOptions, optionAssertions, optionScripts, optionFixture } from "./import-options.mjs";
@@ -20,6 +20,11 @@ import { isReuse, reuseAssertions, validateReuse } from "./import-reuse.mjs";
 import { activeTests, checkActive } from "./dynamic-script.mjs";
 import { nativeScript, observeNativeScript, validateNativeScript } from "./source-script.mjs";
 import { deferredCall, validateDeferredCall } from "./deferred-call.mjs";
+import { importValue, importValueMetadata, importValueResults } from "./module-import-values.mjs";
+import { objectAssertions, objectMetadata, objectResults } from "./module-object.mjs";
+import { resourceMetadata, resourceAssertions, resourceResults, exportedResource, verifyExportFailure } from "./module-resource.mjs";
+import { cacheMetadata, beforeImport, cacheResults, dfsResults, overlapAssertions, overlapResults } from "./module-cache.mjs";
+import { schedule, scheduleResults } from "./module-schedule.mjs";
 import { payload, payloadInputs, observePayload } from "./module-payload.mjs";
 import { deferredOrder, observeOrder, orderMetadata } from "./deferred-order.mjs";
 import { deferred, observeDeferred, validateDeferred } from "./deferred-native.mjs";
@@ -311,7 +316,9 @@ export function observeImportScripts(cases, harness) {
 function runModules(cases, harness, controlsOnly) {
   if (cases.length === 0) return 0;
   const helpers = {};
-  const tests = cases.map(({ row, source, dependencies = [], profile, linkMessage, runtimeMessage, failedReaction }) => {
+  const tests = cases.map(({ row, source, dependencies = [], profile, linkMessage, runtimeMessage, failedReaction, exportFailure = false }) => {
+    assert.equal(exportFailure, exportedResource(row.path), row.path);
+    if (exportFailure) assert.equal(profile, "moduleResourceHook", row.path);
     if (failedReaction !== undefined) {
       assert.ok(controlsOnly && row.path.startsWith("controls/async/"), row.path);
       assert.equal(failedReaction, true);
@@ -361,6 +368,13 @@ function runModules(cases, harness, controlsOnly) {
     for (const name of row.harness) helpers[name] = harness.get(name);
     return { path: row.path, source, phase: row.phase, type: row.type,
       harness: row.harness, dependencies, linkMessage, runtimeMessage, asynchronous, failedReaction,
+      imported: importValue(profile) ? importValueMetadata(row,profile) : null,
+      exportFailure,
+      objectCase: profile === "moduleObject" ? objectMetadata(row) : null,
+      resource: ["moduleResourceHook","moduleResourceScope"].includes(profile) ? resourceMetadata(row,profile) : null,
+      dfs: profile === "moduleDfs", overlap: profile === "moduleOverlap",
+      cache: profile === "moduleCache" ? cacheMetadata(row) : null,
+      log: schedule(profile) ? (asynchronous ? "logs" : "test262") : null,
       reuse, once, order, metaConversion, resourceLoop, rejectedOrder: profile === "moduleOrderEdition",
       computedKeys: profile === "moduleAsyncKeys",
       sourceRealm: sourceRealm(profile) ? validateSourceRealm(row,profile,dependencies) : null,
@@ -368,10 +382,17 @@ function runModules(cases, harness, controlsOnly) {
       controlsOnly, localBindings: profile === "moduleBindings", namespace: profile === "moduleAsyncSpace", rejection: profile === "moduleAsyncDynamic",
       fulfillment: profile === "moduleAsyncThen" || profile === "moduleAsyncSpace" };
   });
+  if (tests.some(t => t.exportFailure)) {
+    assert.equal(tests.length, 1);
+    const other = process.env.TEST262_TEMPORAL_NODE;
+    assert.ok(other && isAbsolute(other), "expected pinned secondary runtime");
+    run([{...tests[0],engine:"v26.15.1"}], helpers, other);
+    return run([{...tests[0],engine:"v25.2.1"}], helpers);
+  }
   return run(tests, helpers);
 }
 
-function run(tests, helpers) {
+function run(tests, helpers, executable = process.execPath) {
   let flags = args;
   const refusal = t => ["nested", "empty", "unary", "covered"].includes(t.active);
   if (tests.some(refusal)) {
@@ -382,7 +403,7 @@ function run(tests, helpers) {
     assert.equal(tests.length, 1);
     flags = ["--experimental-vm-modules", "--unhandled-rejections=throw", entry];
   }
-  const output = execFileSync(process.execPath, flags, {
+  const output = execFileSync(executable, flags, {
     input: JSON.stringify({ tests, helpers }), stdio: "pipe", encoding: "utf8", timeout: 90000,
     env: { ...process.env, NODE_OPTIONS: "" },
   });
@@ -534,10 +555,43 @@ function graph(context, test) {
     return promise;
   }
   const requests = [], opened = new Set(), returned = [], referrers = [], replies = [];
+  let initialDependency;
   let unavailable = false;
   const sourceRequests = [];
   async function dynamic(name, _referrer, attrs, phase) {
     requests.push(name);
+    if (test.imported) {
+      assert.equal(_referrer,modules.get(main),test.path);
+      assert.equal(phase,"evaluation",test.path);
+      assert.deepEqual(Reflect.ownKeys(attrs),[],test.path);
+      assert.equal(modules.has(name),false,test.path);
+      if (test.imported.absent) {
+        const error = new context.TypeError("unavailable bare specifier");
+        replies.push({name,failed:true,result:error});
+        throw error;
+      }
+    }
+    if (test.overlap) {
+      assert.equal(_referrer, modules.get(main), test.path);
+      assert.equal(phase, "evaluation", test.path);
+      assert.deepEqual(Reflect.ownKeys(attrs), [], test.path);
+      assert.equal(modules.has(name), false, test.path);
+    }
+    if (test.dfs) {
+      // The requesting module has no await. Finish its synchronous
+      // component before returning the already evaluated sibling.
+      assert.equal(phase,"evaluation",test.path);
+      assert.deepEqual(Reflect.ownKeys(attrs),[],test.path);
+      const child = modules.get(name);
+      assert.ok(child,test.path);
+      const complete = evaluations.get(modules.get(main));
+      assert.ok(complete,test.path);
+      await complete;
+      assert.equal(child.status,"evaluated",test.path);
+      replies.push({from:_referrer,child});
+      return child;
+    }
+    if (test.cache) initialDependency = beforeImport(test,modules,modules.get(main),_referrer,name,attrs,phase);
     if (test.sourcePhase) {
       assert.equal(phase, "source", test.path);
       assert.deepEqual(Reflect.ownKeys(attrs), [], test.path);
@@ -571,16 +625,23 @@ function graph(context, test) {
       if (child.status === "unlinked") link(child);
       try {
         await evaluate(child);
-        if (test.stream) replies.push({ name, failed: false, result: child.namespace });
+        if (test.imported || test.stream) replies.push({ name, failed: false, result: child.namespace });
       } catch (error) {
-        if (test.stream) replies.push({ name, failed: true, result: error });
+        if (test.imported || test.stream) replies.push({ name, failed: true, result: error });
         throw error;
       }
     }
-    if (test.load || test.reuse || test.once) returned.push(child.namespace);
+    if (test.load || test.reuse || test.once || test.cache) returned.push(child.namespace);
     return child;
   }
   function verifyRequests() {
+    if (test.imported) return importValueResults(test,context,modules.get(main),requests,opened,modules,replies);
+    if (test.objectCase) return objectResults(test, modules.get(main), requests, opened, modules);
+    if (test.resource) return resourceResults(test, context, modules.get(main), requests, opened, modules);
+    if (test.overlap) return overlapResults(test, modules.get(main), requests, opened, modules, evaluations);
+    if (test.dfs) return dfsResults(test,modules.get(main),requests,modules,opened,replies);
+    if (test.cache) return cacheResults(test,requests,opened,modules,initialDependency,returned);
+    if (test.log) return scheduleResults(test,context,requests,opened,modules);
     if (test.sourcePhase) {
       const names = test.dependencies.map(d => d.specifier);
       assert.deepEqual(requests, names, test.path);
@@ -730,7 +791,7 @@ function graph(context, test) {
   const parseJSON = vm.runInContext("JSON.parse", context);
   const json = new Map();
   function load(specifier, attributes) {
-    if (test.argument || test.reuse || test.once || test.stream) assert.deepEqual(Reflect.ownKeys(attributes), [], test.path);
+    if (test.overlap || test.argument || test.reuse || test.once || test.stream) assert.deepEqual(Reflect.ownKeys(attributes), [], test.path);
     if (test.load) {
       assert.equal(specifier, test.load.fixture, test.path);
       assert.deepEqual(Reflect.ownKeys(attributes), test.load.json ? ["type"] : [], test.path);
@@ -831,10 +892,14 @@ async function check(test, helpers) {
       assert.ok(!(letter in ctx), "unexpected global binding " + letter);
     }
   }
+  if (test.log) assert.ok(!(test.log in ctx),test.path);
   const { parse, link, evaluate, dynamic, verifyRequests, timeline, sourceRequests } = graph(ctx, test);
+  if (test.exportFailure) return verifyExportFailure(ctx,test,{parse,link,evaluate,verifyRequests});
   if (test.phase === "positive") {
     let comparisons = test.rejection ? 1 : undefined;
-    if (test.metaConversion) comparisons = 2;
+    if (test.dfs) comparisons = 3;
+    else if (test.imported) comparisons = test.imported.comparisons;
+    else if (test.metaConversion) comparisons = 2;
     else if (test.stream) comparisons = test.stream.same;
     else if (test.once) comparisons = test.once.assertions;
     else if (test.reuse) comparisons = test.reuse.assertions;
@@ -858,9 +923,12 @@ async function check(test, helpers) {
     }
     const failure = test.computedKeys && test.failedReaction ? "catch-then-done" : test.failedReaction;
     const completed = test.order ? orderMonitor(ctx, test.path, test.rejectedOrder) : test.asynchronous
-      ? completionMonitor(ctx, test.path, failure, comparisons, test.namespace, test.metaConversion || test.argument || test.sourcePhase || Boolean(test.load || test.reuse || test.once || test.stream),
-          test.sourcePhase ? 1 : undefined) : null;
+      ? completionMonitor(ctx, test.path, failure, comparisons, test.namespace, test.metaConversion || test.argument || test.sourcePhase || test.overlap || Boolean(test.resource) || Boolean(test.load || test.reuse || test.once || test.stream),
+          test.sourcePhase || test.overlap ? 1 : test.resource ? 0 : undefined) : null;
     const record = test.load ? optionAssertions(ctx, test) : null;
+    const verifyObject = test.objectCase ? objectAssertions(ctx,test) : null;
+    const verifyResource = test.resource ? resourceAssertions(ctx, test) : null;
+    const verifyOverlap = test.overlap ? overlapAssertions(ctx, test.path) : null;
     const verifyReuse = test.reuse ? reuseAssertions(ctx, test) : null;
     const verifyOnce = test.once ? onceAssertions(ctx,test) : null;
     const verifyMeta = test.metaConversion ? metaAssertions(ctx,test.path) : null;
@@ -892,6 +960,9 @@ async function check(test, helpers) {
     if (settled) await settled();
     if (test.reuse?.fresh || test.once?.intrinsic) await setImmediate();
     const namespace = verifyRequests();
+    verifyObject?.();
+    verifyResource?.();
+    verifyOverlap?.(namespace);
     verifyRealm?.();
     verifyResourceLoop?.(result);
     if (verifyReuse) await verifyReuse(result, namespace);

@@ -49,6 +49,15 @@ import Test262CallActivation
 import Test262ActivationScope
 import Test262AtomicAccess
 import Test262AtomicCell
+import Test262AtomicReject
+import Test262AtomicRevalidate
+import Test262AtomicWaitGate
+import Test262AtomicWaitReceiver
+import Test262AtomicCaptured
+import Test262AtomicImmediate
+import Test262AtomicNotify
+import Test262AtomicViews
+import Test262AtomicStoreViews
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -699,6 +708,102 @@ private def atomicCellTypedCandidate (body : String) : Bool :=
     | some p => AtomicCell.checkAs false p
     | none => false
 
+private def atomicRejectCandidate (body : String) : Bool :=
+  match AtomicReject.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AtomicReject.parse ts with
+    | some p => AtomicReject.check p
+    | none => false
+
+private def atomicRevalidateCandidate (body : String) : Bool :=
+  match AtomicRevalidate.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AtomicRevalidate.parse ts with
+    | some p => AtomicRevalidate.check p
+    | none => false
+
+private def atomicWaitGateCandidate (body : String) : Bool :=
+  match AtomicWaitGate.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AtomicWaitGate.parse ts with
+    | some p => AtomicWaitGate.check p
+    | none => false
+
+private def atomicWaitReceiverCandidate (body : String) : Bool :=
+  match AtomicWaitReceiver.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AtomicWaitReceiver.parse ts with
+    | some p => AtomicWaitReceiver.checkAs false p
+    | none => false
+
+private def atomicWaitReceiverDetachCandidate (body : String) : Bool :=
+  match AtomicWaitReceiver.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AtomicWaitReceiver.parse ts with
+    | some p => AtomicWaitReceiver.checkAs true p
+    | none => false
+
+private def atomicCapturedCandidate (body : String) : Bool :=
+  match AtomicCaptured.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AtomicCaptured.parse ts with
+    | some p => AtomicCaptured.checkAs false p
+    | none => false
+
+private def atomicCapturedDetachCandidate (body : String) : Bool :=
+  match AtomicCaptured.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AtomicCaptured.parse ts with
+    | some p => AtomicCaptured.checkAs true p
+    | none => false
+
+private def atomicImmediateCandidate (body : String) : Bool :=
+  match AtomicImmediate.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AtomicImmediate.parse ts with
+    | some p => AtomicImmediate.check p
+    | none => false
+
+private def atomicNotifyCandidate (body : String) : Bool :=
+  match AtomicNotify.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AtomicNotify.parse ts with
+    | some p => AtomicNotify.checkAs false p
+    | none => false
+
+private def atomicNotifyNaNCandidate (body : String) : Bool :=
+  match AtomicNotify.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AtomicNotify.parse ts with
+    | some p => AtomicNotify.checkAs true p
+    | none => false
+
+private def atomicViewsCandidate (body : String) : Bool :=
+  match AtomicViews.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AtomicViews.parse ts with
+    | some p => AtomicViews.check p
+    | none => false
+
+private def atomicStoreViewsCandidate (body : String) : Bool :=
+  match AtomicStoreViews.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AtomicStoreViews.parse ts with
+    | some p => AtomicStoreViews.check p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["callMember"] => do
@@ -1016,6 +1121,54 @@ private def choose (kind header body : String) : Option String :=
   | ["atomicCell"] => do
     guard (headerOK header)
     guard (atomicCellCandidate body)
+    return kind
+  | ["atomicReject"] => do
+    guard (headerOK header)
+    guard (atomicRejectCandidate body)
+    return kind
+  | ["atomicRevalidate"] => do
+    guard (headerOK header)
+    guard (atomicRevalidateCandidate body)
+    return kind
+  | ["atomicWaitGate"] => do
+    guard (headerOK header)
+    guard (atomicWaitGateCandidate body)
+    return kind
+  | ["atomicWaitReceiver"] => do
+    guard (headerOK header)
+    guard (atomicWaitReceiverCandidate body)
+    return kind
+  | ["atomicWaitReceiverDetach"] => do
+    guard (headerOK header)
+    guard (atomicWaitReceiverDetachCandidate body)
+    return kind
+  | ["atomicCapturedDetach"] => do
+    guard (headerOK header)
+    guard (atomicCapturedDetachCandidate body)
+    return kind
+  | ["atomicCaptured"] => do
+    guard (headerOK header)
+    guard (atomicCapturedCandidate body)
+    return kind
+  | ["atomicImmediate"] => do
+    guard (headerOK header)
+    guard (atomicImmediateCandidate body)
+    return kind
+  | ["atomicNotify"] => do
+    guard (headerOK header)
+    guard (atomicNotifyCandidate body)
+    return kind
+  | ["atomicNotifyNaN"] => do
+    guard (headerOK header)
+    guard (atomicNotifyNaNCandidate body)
+    return kind
+  | ["atomicViews"] => do
+    guard (headerOK header)
+    guard (atomicViewsCandidate body)
+    return kind
+  | ["atomicStoreViews"] => do
+    guard (headerOK header)
+    guard (atomicStoreViewsCandidate body)
     return kind
   | _ => none
 
