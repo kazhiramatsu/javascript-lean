@@ -5119,8 +5119,12 @@ const modules = [
   "Test262UsingScopeCell", "Test262UsingScopeJobs", "Test262UsingScopeRead", "Test262UsingScope",
   "Test262UsingCheckpointBoundary", "Test262UsingCheckpointRun", "Test262UsingCheckpointRead",
   "Test262UsingCheckpoint",
+  "Test262AggregateFieldsArgument", "Test262AggregateFieldsSetup", "Test262AggregateFieldsCopy",
+  "Test262AggregateFieldsRun", "Test262AggregateFieldsPrototype", "Test262AggregateFieldsRead",
+  "Test262AggregateFields", "Test262AggregateFieldsNumber",
 ];
 const checks = [
+  "Test262AggregateFieldsTests",
   "Test262UsingCheckpointTests",
   "Test262UsingScopeTests",
   "Test262ErrorSequenceTests",
@@ -7646,6 +7650,8 @@ const profiles = {
   errorCauseNative: { phase: "positive", template: "ErrorCauseNative", includes: ["propertyHelper.js","nativeErrors.js"] },
   errorSequence: { phase: "positive", template: "ErrorSequence" },
   errorSequenceArray: { phase: "positive", template: "ErrorSequenceArray", includes: ["compareArray.js"] },
+  aggregateFields: { phase: "positive", template: "AggregateFields" },
+  aggregateFieldsProperty: { phase: "positive", template: "AggregateFieldsProperty", includes: ["propertyHelper.js"] },
   mathSqrt: { phase: "positive", template: "MathSqrt" },
   scalarConstructor: { phase: "positive", template: "ScalarConstructor" },
   scalarConstructorProbe: { phase: "positive", template: "ScalarConstructorProbe", includes: ["propertyHelper.js"] },
@@ -12698,6 +12704,7 @@ export function selectorFor(kind) {
   if (["errorIdentity","errorIdentityConstructor","errorIdentityCross","errorIdentityDynamic"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["errorCause","errorCauseNative"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["errorSequence","errorSequenceArray"].includes(kind)) return "test262/SuggestScalar.lean";
+  if (["aggregateFields","aggregateFieldsProperty"].includes(kind)) return "test262/SuggestScalar.lean";
   if (kind === "mathSqrt") return "test262/SuggestScalar.lean";
   if (kind.startsWith("scalarConstructor")) return "test262/SuggestScalar.lean";
   if (kind === "yieldRelation") return "test262/SuggestYieldSteps.lean";

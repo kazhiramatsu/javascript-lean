@@ -51133,5 +51133,15 @@
   "usingCheckpoint": [
     "test/language/statements/await-using/await-using-does-not-imply-await-if-not-evaluated.js",
     "test/language/statements/await-using/await-using-implies-await-if-evaluated.js"
+  ],
+  "aggregateFields": [
+    "test/built-ins/AggregateError/message-undefined-no-prop.js",
+    "test/built-ins/AggregateError/prototype/errors-absent-on-prototype.js"
+  ],
+  "aggregateFieldsProperty": [
+    "test/built-ins/AggregateError/message-method-prop-cast.js",
+    "test/built-ins/AggregateError/message-method-prop.js",
+    "test/built-ins/AggregateError/prototype/message.js",
+    "test/built-ins/AggregateError/prototype/name.js"
   ]
 }
