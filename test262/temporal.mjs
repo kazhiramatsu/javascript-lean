@@ -18,6 +18,7 @@ import { isBoundary, observeBoundary } from "./temporal-boundary.mjs";
 import { isChain, observeChain } from "./temporal-chain.mjs";
 import { isMonthEnd, observeEnd } from "./temporal-end.mjs";
 import { isDay, isSeries, observeDay } from "./temporal-day.mjs";
+import { futureSite, observeFuture } from "./temporal-future.mjs";
 import { validateAlias, observeAlias } from "./temporal-alias.mjs";
 import { isFault, observeFault } from "./temporal-fault.mjs";
 import { isMerge, observeMerge, checkCivilTables } from "./temporal-merge.mjs";
@@ -54,6 +55,7 @@ const profiles = {
   temporalNumeric: [],
   temporalCalendar: [],
   temporalDay: ["temporalHelpers.js"],
+  temporalFuture: ["temporalHelpers.js"],
   temporalAlias: [],
   temporalFault: [],
   temporalMerge: ["temporalHelpers.js"],
@@ -120,6 +122,9 @@ export function temporalMetadata(row,profile) {
   } else if (profile === "temporalEnd") {
     assert.ok(isMonthEnd(path),path);
     assert.deepEqual(row.features,["Temporal","Intl.Era-monthcode"],path);
+  } else if (profile === "temporalFuture") {
+    assert.ok(futureSite(path),path);
+    assert.deepEqual(row.features,["Intl.Era-monthcode","Temporal"],path);
   } else if (profile === "temporalAlias") {
     validateAlias(row);
   } else if (profile === "temporalFault") {
@@ -196,7 +201,7 @@ export function temporalMetadata(row,profile) {
   assert.ok(row.features.includes("Temporal") && row.features.every(feature =>
     (["temporalClock","temporalDefault","temporalAccessor"].includes(profile) && feature === "BigInt") ||
     (["temporalTypes","temporalCalendar","temporalWrong","temporalZoneWrong"].includes(profile) && (feature === "Symbol" || feature === "BigInt")) ||
-    ((profile === "temporalAlias" || profile === "temporalFault" || profile === "temporalYearTable" || profile === "temporalSpan" || profile === "temporalCycle" || distanceProfiles.has(profile) || moveProfiles.has(profile) || profile === "temporalBoundary" || profile === "temporalChain" || profile === "temporalSeries" || profile === "temporalEnd" || profile === "temporalDay" || profile === "temporalMerge" || profile === "temporalYear" || profile === "temporalMonth") && feature === "Intl.Era-monthcode") ||
+    ((profile === "temporalFuture" || profile === "temporalAlias" || profile === "temporalFault" || profile === "temporalYearTable" || profile === "temporalSpan" || profile === "temporalCycle" || distanceProfiles.has(profile) || moveProfiles.has(profile) || profile === "temporalBoundary" || profile === "temporalChain" || profile === "temporalSeries" || profile === "temporalEnd" || profile === "temporalDay" || profile === "temporalMerge" || profile === "temporalYear" || profile === "temporalMonth") && feature === "Intl.Era-monthcode") ||
     (profile === "temporalBrand" && feature === "Symbol") ||
     ["Temporal","Reflect.construct","arrow-function","Symbol.toStringTag"].includes(feature)),path);
 }
@@ -279,7 +284,7 @@ if (process.argv[1] === entry) {
   const { family, cases, helpers } = JSON.parse(readFileSync(0,"utf8"));
   const concatStep = family === "Iterator.concat step";
   assert.ok(family === "Temporal" || family === "upsert" || family === "Iterator.concat" || concatStep);
-  if (cases.some(c => ["temporalCalendar","temporalRecord","temporalRecordHelper"].includes(c.profile)))
+  if (cases.some(c => ["temporalCalendar","temporalRecord","temporalRecordHelper","temporalFuture"].includes(c.profile)))
     checkCalendars(Intl.supportedValuesOf("calendar"));
   if (cases.some(c => c.profile === "temporalAlias")) {
     const calendars = Intl.supportedValuesOf("calendar");
@@ -378,6 +383,7 @@ if (process.argv[1] === entry) {
           if (item.profile === "temporalChain") observeChain(row,script,ctx,initialized(row));
           if (item.profile === "temporalEnd") observeEnd(row,script,ctx,initialized(row));
           if (item.profile === "temporalDay" || item.profile === "temporalSeries") observeDay(row,source,script,ctx,initialized(row));
+          if (item.profile === "temporalFuture") observeFuture(row,script,ctx,initialized(row));
           if (item.profile === "temporalAlias") observeAlias(row,script,ctx,initialized(row));
           if (item.profile === "temporalFault") observeFault(row,script,ctx,initialized(row));
           if (item.profile === "temporalMerge") observeMerge(row,script,ctx,initialized(row));

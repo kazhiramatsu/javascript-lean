@@ -165,6 +165,7 @@ const groups = {
   ReplayTemporalMove: ["TemporalMove"],
   ReplayTemporalBoundary: ["TemporalBoundary"],
   ReplayTemporalChain: ["TemporalChain"],
+  ReplayTemporalFuture: ["TemporalFuture"],
   ReplayTemporalAlias: ["TemporalAlias"],
   ReplayTemporalFault: ["TemporalFault"],
   ReplayTemporalMerge: ["TemporalMerge"],

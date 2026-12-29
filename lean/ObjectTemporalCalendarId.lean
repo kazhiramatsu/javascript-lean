@@ -39,9 +39,15 @@ def minimal : Host where
     rw [eq]
     decide
 
+/-- A leading time designator starts AnnotatedTime only when an Hour
+    follows. The two decimal digits are necessary for every TimeSpec.
+    The bare AnnotationValue path remains independent of this guard. -/
 def plausible : Text → Bool
   | [] => false
-  | x::_ => ISO.decimal x || x == 43 || x == 45 || lowerASCII x == 116
+  | x::xs => ISO.decimal x || x == 43 || x == 45 ||
+      (lowerASCII x == 116 && match xs with
+        | a::b::_ => ISO.decimal a && ISO.decimal b
+        | _ => false)
 
 /-- Deliberately leave the remaining ISO productions unconstrained.
     The necessary conditions suffice for these rejections. -/
