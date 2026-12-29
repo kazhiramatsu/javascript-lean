@@ -60,6 +60,7 @@ import Test262AtomicViews
 import Test262AtomicStoreViews
 import Test262AtomicLockFree
 import Test262AtomicPause
+import Test262AtomicAgent
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -846,6 +847,14 @@ private def atomicPauseConstructorCandidate (body : String) : Bool :=
     | some p => AtomicPause.checkAs .constructor p
     | none => false
 
+private def atomicAgentCandidate (body : String) : Bool :=
+  match AtomicAgent.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AtomicAgent.parse ts with
+    | some p => AtomicAgent.check p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["callMember"] => do
@@ -1231,6 +1240,10 @@ private def choose (kind header body : String) : Option String :=
   | ["atomicPause"] => do
     guard (headerOK header)
     guard (atomicPauseCandidate body)
+    return kind
+  | ["atomicAgent"] => do
+    guard (headerOK header)
+    guard (atomicAgentCandidate body)
     return kind
   | _ => none
 

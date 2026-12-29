@@ -46778,5 +46778,18 @@
     "test/built-ins/TypedArray/prototype/includes/resizable-buffer-special-float-values.js",
     "test/built-ins/TypedArray/prototype/indexOf/resizable-buffer-special-float-values.js",
     "test/built-ins/TypedArray/prototype/lastIndexOf/resizable-buffer-special-float-values.js"
+  ],
+  "atomicAgent": [
+    "test/built-ins/Atomics/notify/notify-with-no-agents-waiting.js",
+    "test/built-ins/Atomics/wait/bigint/value-not-equal.js",
+    "test/built-ins/Atomics/wait/poisoned-object-for-timeout-throws-agent.js",
+    "test/built-ins/Atomics/wait/symbol-for-index-throws-agent.js",
+    "test/built-ins/Atomics/wait/symbol-for-timeout-throws-agent.js",
+    "test/built-ins/Atomics/wait/symbol-for-value-throws-agent.js",
+    "test/built-ins/Atomics/wait/value-not-equal.js",
+    "test/built-ins/Atomics/wait/wait-index-value-not-equal.js"
+  ],
+  "typedRABBackward": [
+    "test/built-ins/TypedArray/prototype/lastIndexOf/negative-index-and-resize-to-smaller.js"
   ]
 }
