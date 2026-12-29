@@ -1,4 +1,5 @@
 import test from "node:test";
+import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { temporalMetadata, observeTemporal } from "./temporal.mjs";
@@ -142,6 +143,23 @@ test("module outcomes partition roots without granting credit for an unchecked f
   const scriptsOnly = coverage(corpus,[proof]).summary;
   assert.deepEqual(moduleTable(scriptsOnly),[]);
 });
+
+// Exercise the same global rule as the final collector before a full run.
+// Evaluate every mode list in one jq process, including the wrong variants.
+function checkDiagnosticModes(reports) {
+  const script=readFileSync(new URL("./coverage.jq",import.meta.url),"utf8");
+  const rule=script.match(/^def diagnosticModes:[^]*?;\s*$(?=\n\ndef modesAndDiagnostics:)/m)?.[0];
+  assert.ok(rule);
+  const alternatives=[[],["module"],["strict"],["sloppy"],["sloppy","strict"],["strict","sloppy"]];
+  const rows=reports.flatMap(({profile})=>alternatives.map(modes=>({profile,modes})));
+  const accepted=JSON.parse(execFileSync("jq",["-c",rule+
+    "\nmap({diagnostics:{proofs:[.]}} | diagnosticModes)"],{input:JSON.stringify(rows)}));
+  assert.equal(accepted.length,rows.length);
+  for (const [i,item] of reports.entries()) {
+    const index=i*alternatives.length;
+    assert.deepEqual(alternatives.filter((_,j)=>accepted[index+j]),[item.modes],item.path);
+  }
+}
 
 test("diagnostics have fixed sources, never count as conformance or engine disagreements", () => {
   const files = new Map(findings.map(f => {
@@ -304,6 +322,7 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   const inventory = { ...corpus, files };
   const reports = findings.map((f,i) => ({ ...f, modes: files.get(f.path).modes,
     ...(f.profile === "asyncChainRejected" ? {audit:{["Case"+i+".diagnostic"]:[],["Case"+i+".reactions"]:[]}} : {}) }));
+  checkDiagnosticModes(reports);
   const { summary, rows } = coverage(inventory, [], [], [], reports);
   assert.equal(summary.totals.proved, 0);
   assert.equal(summary.kernel.files, 0);

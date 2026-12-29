@@ -34,6 +34,8 @@ for (const [rate,profiles] of [
 // independent checks. In run 52508718252, the day and boundary groups
 // alone consumed 1,555 CPU seconds for 508 kB of source. Static byte
 // weights spread these families without consulting any run-time result.
+// In run 52508781192 the four move families used 12,510 CPU seconds.
+// One average module cost about as much as 249–261 source bytes.
 const calendarBytes = new Map([
   ["temporalDay",272], ["temporalBoundary",272], ["temporalSeries",272],
   ["temporalMatrixDate",224],
@@ -41,8 +43,8 @@ const calendarBytes = new Map([
   ["temporalMatrixZoned",224],
   ["temporalMatrixMonth",224],
   ["temporalRows",320], ["temporalDistance",320],
-  ["temporalMoveDate",384], ["temporalMoveTime",384],
-  ["temporalMoveZoned",384], ["temporalMoveMonth",384],
+  ["temporalMoveDate",256], ["temporalMoveTime",256],
+  ["temporalMoveZoned",256], ["temporalMoveMonth",256],
 ]);
 
 export function batchCost(task) {

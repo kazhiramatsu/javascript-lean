@@ -135,6 +135,8 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "jsonSourceContainer" ||
         profile === "temporalMatrixDate" || profile === "temporalMatrixTime" || profile === "temporalMatrixZoned" || profile === "temporalMatrixMonth" ||
         profile === "typedRABBatch" ||
+        profile === "typedRABOrigin" ||
+        profile === "jsonForwardReplace" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;

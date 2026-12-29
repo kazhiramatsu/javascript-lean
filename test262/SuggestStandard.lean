@@ -11,6 +11,7 @@ import Test262JSONVisibility
 import Test262JSONWrapper
 import Test262JSONSourceScalar
 import Test262JSONSourceContainer
+import Test262JSONForwardReplace
 import Test262JSONForwardAppend
 import Test262MathExact
 import Test262IntrinsicPresence
@@ -87,6 +88,12 @@ private def sourceContainerCandidate (body : String) : Option String := do
   guard (JSONSourceContainer.check p)
   return "jsonSourceContainer"
 
+private def jsonForwardReplaceCandidate (body : String) : Option String := do
+  let .ok ts := JSONForwardReplace.lexAll body | none
+  let p ← JSONForwardReplace.parse ts
+  guard (JSONForwardReplace.check p)
+  return "jsonForwardReplace"
+
 private def jsonForwardAppendCandidate (body : String) : Option String := do
   let .ok ts := JSONForwardAppend.lexAll body | none
   let p ← JSONForwardAppend.parse ts
@@ -134,8 +141,8 @@ private def choose (kind header body : String) : Option String := do
     let p ← JSONWrapper.parse ts
     guard (JSONWrapper.check p)
     return "jsonWrapper"
-  | "jsonReviverOrder" | "jsonForwardAppend" =>
-    reviverCandidate body true <|> jsonForwardAppendCandidate body
+  | "jsonReviverOrder" | "jsonForwardAppend" | "jsonForwardReplace" =>
+    reviverCandidate body true <|> jsonForwardAppendCandidate body <|> jsonForwardReplaceCandidate body
   | _ => none
 
 def main : IO Unit := do

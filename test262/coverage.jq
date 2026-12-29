@@ -1433,6 +1433,7 @@ def typedArraysAndOperators:
   and .profiles.bufferAttemptDetach.files >= 4 and .profiles.bufferAttemptDetach.variants == 2 * .profiles.bufferAttemptDetach.files
   and .profiles.bufferResize.files >= 7 and .profiles.bufferResize.variants == 2 * .profiles.bufferResize.files
   and .profiles.bufferUnbound.files >= 3 and .profiles.bufferUnbound.variants == 2 * .profiles.bufferUnbound.files
+  and .profiles.bufferSpecies.files >= 22 and .profiles.bufferSpecies.variants == 2 * .profiles.bufferSpecies.files
   and .profiles.atomicWaitGate.files >= 35 and .profiles.atomicWaitGate.variants == 2 * .profiles.atomicWaitGate.files
   and .profiles.iteratorCrossBrand.files >= 2 and .profiles.iteratorCrossBrand.variants == 2 * .profiles.iteratorCrossBrand.files
   and .profiles.iteratorMethodView.files >= 1 and .profiles.iteratorMethodView.variants == 2 * .profiles.iteratorMethodView.files
@@ -1566,6 +1567,8 @@ def typedArraysAndOperators:
   and .profiles.jsonSourceContainer.files >= 2 and .profiles.jsonSourceContainer.variants == 2 * .profiles.jsonSourceContainer.files
   and .profiles.typedRABBatch.files >= 3 and .profiles.typedRABBatch.variants == 2 * .profiles.typedRABBatch.files
   and .profiles.jsonForwardAppend.files >= 1 and .profiles.jsonForwardAppend.variants == 2 * .profiles.jsonForwardAppend.files
+  and .profiles.typedRABOrigin.files >= 1 and .profiles.typedRABOrigin.variants == 2 * .profiles.typedRABOrigin.files
+  and .profiles.jsonForwardReplace.files >= 1 and .profiles.jsonForwardReplace.variants == 2 * .profiles.jsonForwardReplace.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1926,6 +1929,18 @@ def arraysAndModules:
   and .profiles.asyncSpaceSloppy.files >= 8 and .profiles.asyncSpaceSloppy.files == .profiles.asyncSpaceSloppy.variants
   and .profiles.asyncSpaceStrict.files >= 8 and .profiles.asyncSpaceStrict.files == .profiles.asyncSpaceStrict.variants;
 
+# Keep the mode check executable on the small set of fixture reports.
+# These are the exact alternatives permitted by the pinned source flags.
+def diagnosticModes:
+  all(.diagnostics.proofs[];
+    .modes == (if .profile == "moduleOrderEdition" then ["module"]
+      elif .profile == "classPrivateClosedStrict" or .profile == "typedImmutableSetStrict"
+        then ["strict"]
+      elif .profile == "annexDuplicate" or .profile == "annexScriptCompletion" or
+          .profile == "annexGlobalCompletion" or .profile == "dynamicDiagnosticSloppy" or
+          .profile == "typedImmutableSetSloppy" then ["sloppy"]
+      else ["sloppy","strict"] end));
+
 def modesAndDiagnostics:
   all(.proofs[];
     if .profile == "withMaskSloppy" or .profile == "asyncWithMaskSloppy" or
@@ -2152,25 +2167,22 @@ def modesAndDiagnostics:
   and (.diagnostics.proofs | length) == .summary.findings.files
   and ([.diagnostics.proofs[] | select(.profile == "moduleOrderEdition")] | length) == 1
   and all(.diagnostics.proofs[];
-    (if .profile == "moduleOrderEdition" then .modes == ["module"] and (.dependencies | length) == 5
+    (if .profile == "moduleOrderEdition" then (.dependencies | length) == 5
       and all(.dependencies[]; (.sha256 | test("^[a-f0-9]{64}$")))
-     elif .profile == "annexDuplicate" or .profile == "annexScriptCompletion" or .profile == "annexGlobalCompletion" then .modes == ["sloppy"] and .dependencies == null
-     elif .profile == "classPrivateClosedStrict" then .modes == ["strict"] and .dependencies == null
      elif .profile == "asyncDynamicClock" then
-       (.path | endswith("/await-import-evaluation.js")) and .modes == ["sloppy","strict"]
+       (.path | endswith("/await-import-evaluation.js"))
        and (.dependencies | length) == 1 and .dependencies[0].specifier == "./await-import-evaluation_FIXTURE.js"
        and (.dependencies[0].sha256 | test("^[a-f0-9]{64}$"))
      elif .profile == "dynamicCoveredRejected" then
-       (.path | endswith("/new-covered-expression-is-valid.js")) and .modes == ["sloppy","strict"] and .dependencies == []
+       (.path | endswith("/new-covered-expression-is-valid.js")) and .dependencies == []
      elif .profile == "dynamicUnaryRejected" then
-       (.path | endswith("/assignment-expression/unary-expr.js")) and .modes == ["sloppy","strict"] and .dependencies == []
+       (.path | endswith("/assignment-expression/unary-expr.js")) and .dependencies == []
      elif (.profile | startswith("dynamicDiagnostic")) then
-      (.modes == (if .profile == "dynamicDiagnosticSloppy" then ["sloppy"] else ["sloppy","strict"] end))
-      and (.dependencies | type) == "array"
+      (.dependencies | type) == "array"
       and (if (.path | endswith("-nested-imports.js")) then (.dependencies | length) == 1
         and .dependencies[0].specifier == "./empty_FIXTURE.js" and (.dependencies[0].sha256 | test("^[a-f0-9]{64}$"))
        else (.path | endswith("-empty-str-is-valid-assign-expr.js")) and .dependencies == [] end)
-     else .modes == ["sloppy","strict"] and .dependencies == null end)
+     else .dependencies == null end)
     and (if .profile == "asyncChainRejected" then
            (.audit | keys | length) == 2 and (.audit | keys[1] | endswith(".reactions"))
          else (.audit | keys | length) == 1 end)
@@ -2275,5 +2287,6 @@ and (callbacksAndDescriptors or error("Test262 coverage gate failed in callbacks
 and (typedArraysAndOperators or error("Test262 coverage gate failed in typedArraysAndOperators"))
 and (textAndBuiltins or error("Test262 coverage gate failed in textAndBuiltins"))
 and (arraysAndModules or error("Test262 coverage gate failed in arraysAndModules"))
+and (diagnosticModes or error("Test262 coverage gate failed in diagnosticModes"))
 and (modesAndDiagnostics or error("Test262 coverage gate failed in modesAndDiagnostics"))
 and (comparisonsAndAudits or error("Test262 coverage gate failed in comparisonsAndAudits"))
