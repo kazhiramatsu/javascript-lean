@@ -873,5 +873,415 @@
     "path": "test/built-ins/Atomics/waitAsync/undefined-index-defaults-to-zero-agent.js",
     "profile": "asyncAtomicPair",
     "sha256": "d6769f65448f8524a28bc3800d9e38e80490a6e11a03928c43780c67ab0b7c6b"
+  },
+  {
+    "path": "test/built-ins/Atomics/waitAsync/bigint/waiterlist-block-indexedposition-wake.js",
+    "profile": "asyncAtomicLocation",
+    "sha256": "9993cf5b20b66910cf74d67c66422a56ebb932e0396186ef12bbd67959939cb9"
+  },
+  {
+    "path": "test/built-ins/Atomics/waitAsync/waiterlist-block-indexedposition-wake.js",
+    "profile": "asyncAtomicLocation",
+    "sha256": "8499f5430a873f8b2350932424991fb7c3ecab098c59815670c3ae383f1ba8d6"
+  },
+  {
+    "path": "test/built-ins/Atomics/waitAsync/bigint/no-spurious-wakeup-no-operation.js",
+    "profile": "asyncAtomicWake",
+    "sha256": "7f7678343a5ce25d9b41ed5470dc22070f092f1f2fe21870454d0c078b59a627"
+  },
+  {
+    "path": "test/built-ins/Atomics/waitAsync/bigint/no-spurious-wakeup-on-add.js",
+    "profile": "asyncAtomicWake",
+    "sha256": "8591c5b129e99b0a4517647a6d4f68dccca147fb287e37ef83f2b390319877b9"
+  },
+  {
+    "path": "test/built-ins/Atomics/waitAsync/bigint/no-spurious-wakeup-on-and.js",
+    "profile": "asyncAtomicWake",
+    "sha256": "9cedcae623533fa85d49bb8cbb1d3eea3891f69549c22b14da181f01563a21c0"
+  },
+  {
+    "path": "test/built-ins/Atomics/waitAsync/bigint/no-spurious-wakeup-on-compareExchange.js",
+    "profile": "asyncAtomicWake",
+    "sha256": "6b4f909e3534faa5fbc99efbdc3b0f2d7ed88cee724f96b30af6bced011d8095"
+  },
+  {
+    "path": "test/built-ins/Atomics/waitAsync/bigint/no-spurious-wakeup-on-exchange.js",
+    "profile": "asyncAtomicWake",
+    "sha256": "3cee2d0e333d52d2142cd86d00d9897490f458d99f6eb1b7c5e04371d236dc07"
+  },
+  {
+    "path": "test/built-ins/Atomics/waitAsync/bigint/no-spurious-wakeup-on-or.js",
+    "profile": "asyncAtomicWake",
+    "sha256": "d08f6aed21b975147d326ad9f616d4a6bb0d945927532e63761dd55a62039dc4"
+  },
+  {
+    "path": "test/built-ins/Atomics/waitAsync/bigint/no-spurious-wakeup-on-store.js",
+    "profile": "asyncAtomicWake",
+    "sha256": "cb185d75242c053685d6ee4758207b5157fb1f328fe15bbbfcfa31f3bd5f1cbe"
+  },
+  {
+    "path": "test/built-ins/Atomics/waitAsync/bigint/no-spurious-wakeup-on-sub.js",
+    "profile": "asyncAtomicWake",
+    "sha256": "4b5b9868e6a4774b2fb69bd8c236e7c6aec99061a77b2672ac23ef5b201118ec"
+  },
+  {
+    "path": "test/built-ins/Atomics/waitAsync/bigint/no-spurious-wakeup-on-xor.js",
+    "profile": "asyncAtomicWake",
+    "sha256": "de90e540c143c5cb50023076a01e6316a972e9f236576370d292ec64a25c4dd7"
+  },
+  {
+    "path": "test/built-ins/Atomics/waitAsync/no-spurious-wakeup-no-operation.js",
+    "profile": "asyncAtomicWake",
+    "sha256": "9d806b453d15f27188b271f2214e26c0752534b427784d32313fada1720d678f"
+  },
+  {
+    "path": "test/built-ins/Atomics/waitAsync/no-spurious-wakeup-on-add.js",
+    "profile": "asyncAtomicWake",
+    "sha256": "7795d53ff56eb8a9b4ca14f74bca9469b99369a8b22f45d8cd9a593a221b0f3e"
+  },
+  {
+    "path": "test/built-ins/Atomics/waitAsync/no-spurious-wakeup-on-and.js",
+    "profile": "asyncAtomicWake",
+    "sha256": "c58e769cd2472d706c92ac4df2771998b83688b8f7dabae6b29a7ee6f8b9a9f9"
+  },
+  {
+    "path": "test/built-ins/Atomics/waitAsync/no-spurious-wakeup-on-compareExchange.js",
+    "profile": "asyncAtomicWake",
+    "sha256": "fb28eca939b0833c7d8cfe5f707673de5f3bdf20b9a6456349d42e95852abecd"
+  },
+  {
+    "path": "test/built-ins/Atomics/waitAsync/no-spurious-wakeup-on-exchange.js",
+    "profile": "asyncAtomicWake",
+    "sha256": "7bf270e195246064bef06d6f4d8f5b4263d68e934a247a3b776f25fd0377fc77"
+  },
+  {
+    "path": "test/built-ins/Atomics/waitAsync/no-spurious-wakeup-on-or.js",
+    "profile": "asyncAtomicWake",
+    "sha256": "1be5e5cca2aee87ee89f3b2a90ad3b6b027d879e8e7c011c524f7be22cad64cf"
+  },
+  {
+    "path": "test/built-ins/Atomics/waitAsync/no-spurious-wakeup-on-store.js",
+    "profile": "asyncAtomicWake",
+    "sha256": "b6babe1aa7b06920dc821f400437f632e8d3d55df20e56a1f2a61485ee055a1f"
+  },
+  {
+    "path": "test/built-ins/Atomics/waitAsync/no-spurious-wakeup-on-sub.js",
+    "profile": "asyncAtomicWake",
+    "sha256": "26c9f572e814c38067f0b095f016ef9c73b9e11a1e6db544438e83f5478cce10"
+  },
+  {
+    "path": "test/built-ins/Atomics/waitAsync/no-spurious-wakeup-on-xor.js",
+    "profile": "asyncAtomicWake",
+    "sha256": "cbaf61b300200aafcedd1d0b33c3649e259dde885a17a7df37e6eb1839fe10ff"
+  },
+  {
+    "path": "test/staging/sm/Iterator/prototype/map/call-next-on-iterator-while-iterating.js",
+    "profile": "iteratorPower",
+    "sha256": "be1c8fe530c654c9789c7cbbcc57166c4822323e9d00ed5ae5b161c7af20278e"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/name.js",
+    "profile": "iteratorProposalProperties",
+    "sha256": "ebee7a6f54873ec3bd21bd22e66787b3fee59c56f1b27b8c9592e5c42067c0c3"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/name.js",
+    "profile": "iteratorProposalProperties",
+    "sha256": "1119dd1a570eeb21ec1c7e58c47705d281f9498c12bf0c6b986b8011f9621ef0"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/name.js",
+    "profile": "iteratorProposalProperties",
+    "sha256": "a08fbbaf3fbf1552838681968f342bcc13c4585af6663a2e1ac55ec7b8bed8b2"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/length.js",
+    "profile": "iteratorProposalProperties",
+    "sha256": "ed3de77a1d2f91770e2fd01ffd939a6689efe23f7d33bbfa8298dc03f0028f3f"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/length.js",
+    "profile": "iteratorProposalProperties",
+    "sha256": "fa320f74191dad83dc43db2ea5736cfafd36383780038edc0c041583d7c48a39"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/length.js",
+    "profile": "iteratorProposalProperties",
+    "sha256": "d5cf98da07e2c5797c7266039b4e7dafb59d84bc2903f51e69c22b5eb0f3ec63"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/prop-desc.js",
+    "profile": "iteratorProposalProperties",
+    "sha256": "c15f160ef39f056305cd5912a452a5e88126eb81c784340f53d1f30cefe5a914"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/prop-desc.js",
+    "profile": "iteratorProposalProperties",
+    "sha256": "b293f47b0db18c0e0bf0fb21e0ec0304b0c36277d10aabcb50b16d72302c0af2"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/prop-desc.js",
+    "profile": "iteratorProposalProperties",
+    "sha256": "4be2898980d9c4ada70c141c51576848179446e57ebc58f63805beba1fe078ef"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/is-function.js",
+    "profile": "iteratorProposalSurface",
+    "sha256": "5ef824a00e039464b87623c4d7c09172650fe5e5a71c1ca850a865580cac6b3a"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/is-function.js",
+    "profile": "iteratorProposalSurface",
+    "sha256": "73447f117b02d41a7fbed72380d77fbc591a3587db226b76b839d771084d2bb7"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/is-function.js",
+    "profile": "iteratorProposalSurface",
+    "sha256": "3ec658afc50dc31eeb81ac6a71ea47c31a63750ade8e1f5261026978cdca589a"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/proto.js",
+    "profile": "iteratorProposalSurface",
+    "sha256": "9033502e45188cc798d8c74e49f5307e7a71b82fd2bd965aa6cb015bd2ec06ad"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/proto.js",
+    "profile": "iteratorProposalSurface",
+    "sha256": "378010bb74bb1005d155800068b75559007b4ff40bfde1a65addae11b94cab68"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/proto.js",
+    "profile": "iteratorProposalSurface",
+    "sha256": "378299d90139c0f4b688e124238e00c10370dc503e93aff03d024c99c38750d2"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/non-constructible.js",
+    "profile": "iteratorProposalConstruct",
+    "sha256": "2cbe176aca786dc8e1e3e49743e5f019537ec9279ebfd001e1b89dc6ad48adff"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/non-constructible.js",
+    "profile": "iteratorProposalConstruct",
+    "sha256": "92438163ed8de4374bbf16e04ac7dbfcfc68377716380b4c78e708abd3fa0851"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/non-constructible.js",
+    "profile": "iteratorProposalConstruct",
+    "sha256": "f698381912a542da2e1b82f598b9a357508c9df0b69015eda3a38ab71dc864d0"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/argument-validation-failure-closes-underlying.js",
+    "profile": "iteratorProposalValidation",
+    "sha256": "9c9b8f5737c86933b079ef861e6805876f9613e2d78d3eaeb1acf907aa81a287"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/skipped-elements-negative-integral-rangeerror.js",
+    "profile": "iteratorProposalValidation",
+    "sha256": "2b63574b6459d628f92f7cb031094d46f81cc48c8b2c3d769677e8f4a0e986fe"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/skipped-elements-negative-infinity-rangeerror.js",
+    "profile": "iteratorProposalValidation",
+    "sha256": "7c343a418cfb90713e862501818f4badf349e05bdd6493698883f5bb8eca4009"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/skipped-elements-nan-typeerror.js",
+    "profile": "iteratorProposalValidation",
+    "sha256": "069ecd8f423c668d1033fb142c09d9a7abfcf95ee70709f1927cd587c71b61ce"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/skipped-elements-non-integral-typeerror.js",
+    "profile": "iteratorProposalValidation",
+    "sha256": "65dc56f78cb950ac40b0e496753606165cac6a023ee53596b7c45726ce0c0d3a"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/argument-validation-failure-closes-underlying.js",
+    "profile": "iteratorProposalValidation",
+    "sha256": "c6c60b3719113d5e4c85ef200a943b5ae8e5fc8a06b4fa5d51756e2fe7d7b604"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/argument-validation-failure-closes-underlying.js",
+    "profile": "iteratorProposalValidation",
+    "sha256": "03385a80e78d4ba40ee70260662879c66a63bb582eb98d2c56199f172a72a413"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/argument-validation-failure-close-throws.js",
+    "profile": "iteratorProposalValidation",
+    "sha256": "62abe9efeb30dcdac9807df4cc115d772476423d28d30748944ddbddfa9c6890"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/argument-validation-failure-close-throws.js",
+    "profile": "iteratorProposalValidation",
+    "sha256": "3ae1aa2f96d260677260219f280c2eba70d74e2438d7d14e825b7129217444c8"
+  },
+  {
+    "path": "test/built-ins/Atomics/waitAsync/bigint/true-for-timeout.js",
+    "profile": "asyncAtomicPoll",
+    "sha256": "38933fe31babb3f8d5c890873acf3080c7fcc3fa6f224bab0a56a0f5ce295e22"
+  },
+  {
+    "path": "test/built-ins/Atomics/waitAsync/returns-result-object-value-is-promise-resolves-to-timed-out.js",
+    "profile": "asyncAtomicPoll",
+    "sha256": "f02b47ea9e4e2f72c3a0bcc1e1d16c1b4fa1a437e40aba3ce6e4715935f1e319"
+  },
+  {
+    "path": "test/built-ins/Atomics/waitAsync/true-for-timeout.js",
+    "profile": "asyncAtomicPoll",
+    "sha256": "0362521706f97b271852136aac0c8dbe96519bc3a014ce1c49edace028d79443"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/chunkSize-not-a-number.js",
+    "profile": "iteratorProposalNoCoerce",
+    "sha256": "4403c7f4069b5cdd9badeafd727c91e4a6ec6735448c6c079d23e27c1ef9a8ea"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/windowSize-not-a-number.js",
+    "profile": "iteratorProposalNoCoerce",
+    "sha256": "ef19bab67495940f718b1ada591f8cf616c4675037bf72bfb026be92f9b51538"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/undersized-invalid.js",
+    "profile": "iteratorProposalNoCoerce",
+    "sha256": "5c8d60b3b00d54e19fc1c0db9b0e0e9b964fe206615c8650b0bf48402fdf1c58"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/chunkSize-no-coercion.js",
+    "profile": "iteratorProposalNoCoerce",
+    "sha256": "e08e3b93c22fad35f00d2cd56bae9a2e014f61b60775fdd9f7430e693f804393"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/windowSize-no-coercion.js",
+    "profile": "iteratorProposalNoCoerce",
+    "sha256": "5b831c5b0530a362fea89b475197c133492d42117b47eaae58150cb9502b4b45"
+  },
+  {
+    "path": "test/built-ins/Atomics/waitAsync/bigint/was-woken-before-timeout.js",
+    "profile": "asyncAtomicWoken",
+    "sha256": "cebd542ded9216b2fccfcf194824085047da4b3621fb62dc33b4cbfd67a181b8"
+  },
+  {
+    "path": "test/built-ins/Atomics/waitAsync/was-woken-before-timeout.js",
+    "profile": "asyncAtomicWoken",
+    "sha256": "3a3afa12908478f59ab8d63fb01eb22480499bd30868b6d00e3e711930089ee1"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/this-non-object.js",
+    "profile": "iteratorProposalReceiver",
+    "sha256": "396894047cec0025de4c5e89429db2d846e5e3d07265483a6385bd004c027720"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/this-non-object.js",
+    "profile": "iteratorProposalReceiver",
+    "sha256": "ddbff3736be789586624948a0d4b8575d64b69374f18a2e5d2c96cf5de395605"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/this-non-object.js",
+    "profile": "iteratorProposalReceiver",
+    "sha256": "5a4d85bc5e9d24a4723ba9c095419f073b8d4f8d18baeb0ae439139302b94413"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/this-non-callable-next.js",
+    "profile": "iteratorProposalFirst",
+    "sha256": "dcd10ad6059419f6d22861f3678217fc4a18ee5ec8e1829e88bc4f082c2ff193"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/this-non-callable-next.js",
+    "profile": "iteratorProposalFirst",
+    "sha256": "6ede6a90b6224027f979cb4b9b96979285a439b70698857464ca0350144d3b85"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/this-non-callable-next.js",
+    "profile": "iteratorProposalFirst",
+    "sha256": "2fcfd7dca0081379c97ea717129348f2b6b10a3d148f7d4576e7dd00c0621cdd"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/get-next-method-throws.js",
+    "profile": "iteratorProposalSteps",
+    "sha256": "0027aa3402230f2077bea04569a62f582a942b22c79227707888d4d1d8af0d43"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/get-next-method-throws.js",
+    "profile": "iteratorProposalSteps",
+    "sha256": "0d302ae40023f71d202614dd28932d77d6eecc8c1e0050d75896fdc397650224"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/get-next-method-throws.js",
+    "profile": "iteratorProposalSteps",
+    "sha256": "5f19dec8b4a709764d8cad858427c6a052d6d7cfc86dae51f581a968e8bc814e"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/next-method-returns-non-object.js",
+    "profile": "iteratorProposalSteps",
+    "sha256": "7216820440004f3c676e54c30c9529e49b803bc6a861a1edfced817b1a027858"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/next-method-returns-non-object.js",
+    "profile": "iteratorProposalSteps",
+    "sha256": "8503183301287978fd0eeff86a6e75bd12ac381e68343b224384f673507e0e98"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/next-method-returns-non-object.js",
+    "profile": "iteratorProposalSteps",
+    "sha256": "98b2430e5b301e78d8a67535dd158c7bbc272a6fb9f1420cc6c3ec77e5747b9a"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/next-method-throws.js",
+    "profile": "iteratorProposalSteps",
+    "sha256": "2d157ff1af66725020122a0945d1ad443e79b9a78cdb884a91c5c356f5c6bd68"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/next-method-throws.js",
+    "profile": "iteratorProposalSteps",
+    "sha256": "e58f2520193cb40683f6644d21070a67ba82daed0ebecaed13668a2744f0726b"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/next-method-throws.js",
+    "profile": "iteratorProposalSteps",
+    "sha256": "4c6ac0cd1b2b34ee6a02d86db2b27aec4df5936d78ef0b018ae8abd1f661479e"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/next-method-returns-throwing-done.js",
+    "profile": "iteratorProposalSteps",
+    "sha256": "66df2874498eb1a4446e54744b386f070279967230704a2162130bae83fb4969"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/next-method-returns-throwing-done.js",
+    "profile": "iteratorProposalSteps",
+    "sha256": "d9723b75bb5b78509e7a36ff6a984b4f9983318678eb797f2cf4f9d0cbf1f615"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/next-method-returns-throwing-done.js",
+    "profile": "iteratorProposalSteps",
+    "sha256": "c0532d1603d90ad2c8a7dae44516bacebcc9f4c7cb7f9f9f81e77c2fa57e49be"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/next-method-returns-throwing-value.js",
+    "profile": "iteratorProposalSteps",
+    "sha256": "f6e79ac8de9dfc70e453eedf9ac8a21fca73733fa97b8be383395ff9dcea6f72"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/next-method-returns-throwing-value.js",
+    "profile": "iteratorProposalSteps",
+    "sha256": "b958dc53267d7d97c7b49ee8b8335a74c7fcf417c815f22a6975fb64b7282332"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/next-method-returns-throwing-value.js",
+    "profile": "iteratorProposalSteps",
+    "sha256": "1fef7d2c5012e675ca90416698b6e9159bfb6489d7c31b721d24573f94babb88"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/next-method-returns-throwing-value-done.js",
+    "profile": "iteratorProposalSteps",
+    "sha256": "6a7a9f208b4c836acb73a10b9cd4944597f19a6249236cf3c72d188aa86da6ce"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/next-method-returns-throwing-value-done.js",
+    "profile": "iteratorProposalSteps",
+    "sha256": "b8dfbef7ae8a7f784718cc9d97cf5d1f6a1b95bb4f4120f4306cbd7ab028e7e0"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/next-method-returns-throwing-value-done.js",
+    "profile": "iteratorProposalSteps",
+    "sha256": "e56d5920c9badef6903ad2680b4cfd60442c5c7be5e83f326dfc4a76c531386b"
   }
 ]

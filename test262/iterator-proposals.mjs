@@ -1,0 +1,185 @@
+import assert from "node:assert/strict";
+import { Script } from "node:vm";
+import { noCoerceCase, traceIteratorProposalCatches } from "./iterator-proposal-catches.mjs";
+import { firstExpectation, traceIteratorProposalAssertions } from "./iterator-proposal-assertions.mjs";
+import { traceIteratorProposalReceiver } from "./iterator-proposal-receiver.mjs";
+import { stepChecks, stepExpectation } from "./iterator-proposal-steps.mjs";
+import { scripts } from "./function-checked.mjs";
+import { sha256 } from "./inventory.mjs";
+import { scriptContext } from "./realm.mjs";
+
+const property = "propertyHelper.js";
+const digests = new Map([...scripts,
+  [property,"e2c648048dd2e51b393f1a65391d7348e148ac3646b38f34ae169790f513692e"]
+]);
+const rangeMismatch="Expected a RangeError but got a TypeError";
+const stillOpen="Expected SameValue(«false», «true») to be true";
+const absentValidation = new Map([
+  ["includes/argument-validation-failure-closes-underlying",rangeMismatch],
+  ["includes/skipped-elements-negative-integral-rangeerror",rangeMismatch],
+  ["includes/skipped-elements-negative-infinity-rangeerror",rangeMismatch],
+  ["includes/skipped-elements-nan-typeerror",stillOpen],
+  ["includes/skipped-elements-non-integral-typeerror","closed on -0.1 "+stillOpen],
+  ["chunks/argument-validation-failure-closes-underlying","iterator closed when chunkSize is undefined "+stillOpen],
+  ["windows/argument-validation-failure-closes-underlying","iterator closed when windowSize is undefined "+stillOpen],
+  ["chunks/argument-validation-failure-close-throws",rangeMismatch],
+  ["windows/argument-validation-failure-close-throws","return getter is still consulted Expected SameValue(«0», «1») to be true"]
+]);
+const profileFor = new Map([
+  ...Array.from(stepChecks,x=>[x,"iteratorProposalSteps"]),
+  ["this-non-object","iteratorProposalReceiver"],["this-non-callable-next","iteratorProposalFirst"],
+  ["name","iteratorProposalProperties"],["length","iteratorProposalProperties"],
+  ["prop-desc","iteratorProposalProperties"],["is-function","iteratorProposalSurface"],
+  ["proto","iteratorProposalSurface"],["non-constructible","iteratorProposalConstruct"],
+]);
+export const iteratorProposalProfiles = new Set([...profileFor.values(),"iteratorProposalValidation","iteratorProposalNoCoerce"]);
+
+export function validateIteratorProposal(row,profile) {
+  const {path}=row;
+  const found=/^test\/built-ins\/Iterator\/prototype\/(includes|chunks|windows)\/([a-zA-Z-]+)\.js$/.exec(path);
+  assert.ok(found,path);
+  const [,method,check]=found;
+  assert.ok(iteratorProposalProfiles.has(profile),path);
+  const message=absentValidation.get(method+"/"+check);
+  const generator=noCoerceCase(method,check);
+  assert.equal(generator?"iteratorProposalNoCoerce":message?"iteratorProposalValidation":profileFor.get(check),profile,path);
+  const includes=profile==="iteratorProposalProperties"?[property]:[];
+  const features=method==="includes"?["iterator-includes"]:["iterator-chunking"];
+  if (generator) features.push("generators");
+  if (method!=="includes" && stepChecks.has(check)) features.push("class");
+  if (method!=="includes" && check==="non-constructible") {
+    features.push("generators");
+    if (method==="chunks") features.push("class");
+  }
+  assert.deepEqual([row.phase,row.type,row.modes,row.flags,row.features,row.includes,row.harness],
+    ["positive",null,["sloppy","strict"],[],features,includes,[...scripts.keys(),...includes]],path);
+  return {method,check,message,generator};
+}
+
+// A failed new expression by itself cannot separate an unimplemented
+// method from a present, non-constructible built-in. Read own attributes
+// before propertyHelper has a chance to modify or delete the property.
+export function inspectIteratorMember(ctx,method,label) {
+  const owner=ctx.Iterator.prototype;
+  const d=Object.getOwnPropertyDescriptor(owner,method);
+  if (!d) {
+    assert.equal(method in owner,false,label);
+    return false;
+  }
+  assert.equal(typeof d.value,"function",label);
+  assert.equal(Object.getPrototypeOf(d.value),ctx.Function.prototype,label);
+  assert.deepEqual(d,{value:d.value,writable:true,enumerable:false,configurable:true},label);
+  for (const [k,value] of [["length",1],["name",method]]) {
+    assert.deepEqual(Object.getOwnPropertyDescriptor(d.value,k),
+      {value,writable:false,enumerable:false,configurable:true},label);
+  }
+  assert.throws(()=>Reflect.construct(Object,[],d.value),TypeError,label);
+  return true;
+}
+
+function traceThrows(ctx,method,label) {
+  let calls=0;
+  const errors=[];
+  ctx.assert.throws=new Proxy(ctx.assert.throws,{
+    apply(fn,self,args) {
+      assert.equal(self,ctx.assert,label);
+      assert.equal(args.length,2,label);
+      assert.equal(args[0],ctx.TypeError,label);
+      calls++;
+      const thunk=new Proxy(args[1],{
+        apply(callback,receiver,argv) {
+          try { return Reflect.apply(callback,receiver,argv); }
+          catch (e) {
+            assert.equal(Object.getPrototypeOf(e),ctx.TypeError.prototype,label);
+            errors.push(e);
+            throw e;
+          }
+        }
+      });
+      return Reflect.apply(fn,self,[args[0],thunk]);
+    }
+  });
+  return ()=>{
+    assert.equal(calls,3,label);
+    assert.equal(new Set(errors).size,3,label);
+    const iter=new Script("iter").runInContext(ctx,{timeout:1000});
+    assert.equal(ctx.Iterator.prototype.isPrototypeOf(iter),true,label);
+    assert.equal(iter[method],ctx.Iterator.prototype[method],label);
+    if (method!=="includes") {
+      const subclass=new Script("(class extends Iterator {})").runInContext(ctx,{timeout:1000});
+      assert.equal(method in subclass,false,label);
+    }
+  };
+}
+
+function observe(row,source,harness,mode,spec) {
+  const label=row.path+" ["+mode+"]";
+  const {method,check}=spec;
+  const text=(mode==="strict"?'"use strict";\n':"")+source;
+  const script=new Script(text,{filename:row.path});
+  function fresh() {
+    const ctx=scriptContext({codeGeneration:{strings:false,wasm:false}});
+    for (const file of row.harness) {
+      new Script(harness.get(file),{filename:file}).runInContext(ctx,{timeout:1000});
+    }
+    return ctx;
+  }
+  const ctx=fresh();
+  const present=inspectIteratorMember(ctx,method,label);
+  const run=()=>script.runInContext(ctx,{timeout:1000});
+  const expected=firstExpectation(method,check,present) ?? stepExpectation(method,check,present);
+  if (expected || check==="this-non-object") {
+    if (expected && expected.outcome!=="normal") {
+      assert.throws(run,e=>{
+        assert.equal(Object.getPrototypeOf(e),ctx[expected.outcome].prototype,label);
+        if (expected.message!==undefined) assert.equal(e.message,expected.message,label);
+        return true;
+      },label);
+    } else run();
+    const observed=fresh();
+    assert.equal(inspectIteratorMember(observed,method,label),present,label);
+    const input={ctx:observed,script,label,present,method,check};
+    if (expected) traceIteratorProposalAssertions(input,expected);
+    else traceIteratorProposalReceiver(input);
+  } else if (spec.generator) {
+    run();
+    const observed=fresh();
+    assert.equal(inspectIteratorMember(observed,method,label),present,label);
+    traceIteratorProposalCatches({ctx:observed,script,label,present,method,check});
+  } else if (check==="non-constructible") {
+    run();
+    const observed=fresh();
+    assert.equal(inspectIteratorMember(observed,method,label),present,label);
+    const finish=traceThrows(observed,method,label);
+    script.runInContext(observed,{timeout:1000});
+    finish();
+  } else if (present) {
+    run();
+  } else {
+    const reason=spec.message ? spec.message : check==="is-function"?'Expected SameValue(«"undefined"», «"function"») to be true':
+      check==="prop-desc"?method+" should be an own property":null;
+    assert.throws(run,e=>{
+      const expected=reason===null?ctx.TypeError:ctx.Test262Error;
+      assert.equal(Object.getPrototypeOf(e),expected.prototype,label);
+      if (reason!==null) assert.equal(e.message,reason,label);
+      return true;
+    },label);
+  }
+}
+
+export function observeIteratorProposals(selection,harness) {
+  const seen=new Set();
+  let count=0;
+  for (const {row,profile,source} of selection) {
+    const spec=validateIteratorProposal(row,profile);
+    assert.ok(!seen.has(row.path),row.path);
+    seen.add(row.path);
+    assert.equal(sha256(source),row.sha256,row.path);
+    for (const file of row.harness) assert.equal(sha256(harness.get(file)),digests.get(file),file);
+    for (const mode of row.modes) {
+      observe(row,source,harness,mode,spec);
+      count++;
+    }
+  }
+  return count;
+}

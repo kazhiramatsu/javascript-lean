@@ -254,6 +254,12 @@
       "proved": 43651,
       "provedVariants": 83742,
       "digest": "40e0ca7925d915060d83c9eefad73a885fbe6e2692d43cb5b26fe825083030e5"
+    },
+    {
+      "label": "43732 files with calendar chaining",
+      "proved": 43732,
+      "provedVariants": 83904,
+      "digest": "dee8340550c9fae1f3107dd4a5b3580a79e86017df3d92b2f0c2f7037c455605"
     }
   ]
 }

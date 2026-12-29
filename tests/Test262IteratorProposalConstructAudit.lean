@@ -1,0 +1,10 @@
+import Test262IteratorProposalConstruct
+
+
+namespace JsProof.Test262.IteratorProposalConstruct
+#print axioms JsProof.Test262.IteratorProposalConstruct.selected
+#print axioms JsProof.Test262.IteratorProposalConstruct.caught
+#print axioms JsProof.Test262.IteratorProposalConstruct.catches
+#print axioms JsProof.Test262.IteratorProposalConstruct.verified
+#print axioms JsProof.Test262.IteratorProposalConstruct.diagnostic_both
+end JsProof.Test262.IteratorProposalConstruct

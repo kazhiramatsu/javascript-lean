@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { metadata } from "./inventory.mjs";
 import { observe, route } from "./check.mjs";
-import { observeAsync } from "./jobs.mjs";
+import { measuredCompletionMonitor, observeAsync } from "./jobs.mjs";
 import { createContext, Script } from "node:vm";
 import { monitorResourceEffects, resourceEffectMetadata } from "./resource-effects.mjs";
 import { monitorOptionalAwait } from "./optional-await.mjs";
@@ -16,6 +16,36 @@ const harness = new Map([
   ["propertyHelper.js", "function verifyProperty(valid) { if (!valid) throw new Error(); }"],
   ["doneprintHandle.js", 'function $DONE(e) { print(e ? "failure" : "Test262:AsyncTestComplete"); }'],
 ]);
+
+test("timed diagnostics bind the exact callback to independently measured expectations", async () => {
+  async function run(body) {
+    const ctx=createContext({}, {microtaskMode:"afterEvaluate"});
+    new Script(`
+      var Test262Error = class extends Error {};
+      function assert(ok,message) { if (!ok) throw new Test262Error(message); }
+      function $DONE(error) {
+        print(error ? "Test262:AsyncTestFailure:Test262Error: "+String(error) : "Test262:AsyncTestComplete");
+      }
+    `).runInContext(ctx);
+    const finish=measuredCompletionMonitor(ctx,"timer");
+    new Script(body).runInContext(ctx);
+    return finish();
+  }
+  const good=await run("assert(true); $DONE(undefined)");
+  good(1);
+  assert.throws(() => good(2));
+  assert.throws(() => good(1,"short"));
+  const miss=await run('try { assert(false,"short"); } catch (e) { $DONE(e); }');
+  miss(1,"short");
+  assert.throws(() => miss(1,"late"));
+  assert.throws(() => miss(1));
+  const fake=await run('assert(true); $DONE(new Test262Error("short"))');
+  assert.throws(() => fake(1,"short"));
+  const twice=await run("assert(true); $DONE(undefined); $DONE(undefined)");
+  assert.throws(() => twice(1));
+  const arity=await run("assert(true); $DONE()");
+  assert.throws(() => arity(1));
+});
 
 function script(source, flags = "async", includes = "") {
   const text = "/*---\nflags: [" + flags + "]\nincludes: [" + includes + "]\n---*/\n" + source;
