@@ -38,6 +38,7 @@ import { isChain } from "./temporal-chain.mjs";
 import { isMonthEnd } from "./temporal-end.mjs";
 import { isDay, isSeries } from "./temporal-day.mjs";
 import { futureSite } from "./temporal-future.mjs";
+import { asyncDisposeMetadata, disposeSite } from "./async-dispose.mjs";
 import { resumeMetadata, resumeSite } from "./keyed-resume.mjs";
 import { annexMethod, validateAnnexMethod } from "./annex-methods.mjs";
 import { durationRejectionSite } from "./temporal-duration-reject.mjs";
@@ -4794,8 +4795,13 @@ const modules = [
   "Test262ErrorCreateCopyWitness", "Test262ErrorCreateCopyRead", "Test262ErrorCreateCopy",
   "Test262DocumentFormHookHost", "Test262DocumentFormHookRun", "Test262DocumentFormHookRead",
   "Test262DocumentFormHook",
+  "ObjectIteratorAsyncDispose", "Test262AsyncDisposeRealm", "Test262AsyncDisposeState",
+  "Test262AsyncDisposeBody", "Test262AsyncDisposeRequest", "Test262AsyncDisposeJobs",
+  "Test262AsyncDisposeRun", "Test262AsyncDisposeRead", "Test262AsyncDisposeObserve",
+  "Test262AsyncDispose",
 ];
 const checks = [
+  "Test262AsyncDisposeTests",
   "Test262DocumentFormHookAudit", "Test262DocumentFormHookBoundary",
   "Test262DocumentFormHookOrdinary", "Test262DocumentFormHookWrong",
   "Test262ErrorCreateCopyAudit", "Test262ErrorCreateCopyBoundary", "Test262ErrorCreateCopyOrdinary",
@@ -7082,6 +7088,9 @@ const profiles = {
   positive: { phase: "positive", template: "Positive" },
   classes: { phase: "positive", template: "Class" },
   annexHtml: { phase: "positive", template: "AnnexHtml" },
+  asyncDisposeSurface: { phase: "positive", template: "AsyncDisposeSurface" },
+  asyncDisposeDescriptor: { phase: "positive", template: "AsyncDisposeDescriptor", includes: ["propertyHelper.js"] },
+  asyncDisposeReturn: { phase: "positive", template: "AsyncDisposeReturn", includes: ["asyncHelpers.js"] },
   keyedResume: { phase: "positive", template: "KeyedResume" },
   keyedResumeMetadata: { phase: "positive", template: "KeyedResumeMetadata", includes: ["propertyHelper.js"] },
   annexMethods: { phase: "positive", template: "AnnexMethods", includes: ["propertyHelper.js"] },
@@ -9394,6 +9403,7 @@ export function route(row, profile) {
   assert.ok(!isDiagnostic(row.path), "diagnostic cannot receive coverage " + row.path);
   assert.ok(Object.hasOwn(profiles, profile), "unknown proof profile " + profile);
   assert.equal(row.phase, profiles[profile].phase, row.path);
+  if (profile.startsWith("asyncDispose") || disposeSite(row.path)) return asyncDisposeMetadata(row,profile);
   if (profile === "keyedResume" || profile === "keyedResumeMetadata") resumeMetadata(row,profile);
   if (profile === "annexHtml") validateAnnexMethod(row,profile);
   if (profile === "annexMethods" || profile === "annexConstructors") validateAnnexMethod(row,profile);
@@ -11638,6 +11648,7 @@ export function selectorFor(kind) {
   if (atomicRetryProfile(kind)) return "test262/SuggestCall.lean";
   if (atomicAgentProfile(kind)) return "test262/SuggestCall.lean";
   if (asyncAtomicAgentProfile(kind)) return "test262/SuggestAgentJobs.lean";
+  if (kind.startsWith("asyncDispose")) return "test262/SuggestAsyncDispose.lean";
   if (kind === "keyedResume" || kind === "keyedResumeMetadata") return "test262/SuggestKeyedResume.lean";
   if (kind === "annexHtml") return "test262/SuggestAnnexMethods.lean";
   if (kind === "annexMethods" || kind === "annexConstructors") return "test262/SuggestAnnexMethods.lean";
@@ -11795,6 +11806,12 @@ export function suggestionInputs(inventory) {
     if (uint8LimitDifference(row.path)) {
       route(row,"uint8Limit");
       candidates.push(JSON.stringify([row.path,"uint8Limit",...split(inventory.read(row))]));
+      continue;
+    }
+    const dispose = disposeSite(row.path);
+    if (dispose) {
+      route(row,dispose);
+      candidates.push(JSON.stringify([row.path,dispose,...split(inventory.read(row))]));
       continue;
     }
     const resumed = resumeSite(row.path);

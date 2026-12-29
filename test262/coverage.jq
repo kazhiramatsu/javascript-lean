@@ -745,6 +745,9 @@ def regularExpressionsAndScopes:
   and .profiles.temporalDurationReject.files >= 60 and .profiles.temporalDurationReject.variants == 2 * .profiles.temporalDurationReject.files
   and .profiles.temporalFraction.files >= 16 and .profiles.temporalFraction.variants == 2 * .profiles.temporalFraction.files
   and .profiles.annexHtml.files >= 30 and .profiles.annexHtml.variants == 2 * .profiles.annexHtml.files
+  and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
+  and .profiles.asyncDisposeDescriptor.files >= 3 and .profiles.asyncDisposeDescriptor.variants == 2 * .profiles.asyncDisposeDescriptor.files
+  and .profiles.asyncDisposeReturn.files >= 4 and .profiles.asyncDisposeReturn.variants == 2 * .profiles.asyncDisposeReturn.files
   and .profiles.keyedResume.files >= 16 and .profiles.keyedResume.variants == 2 * .profiles.keyedResume.files
   and .profiles.keyedResumeMetadata.files >= 6 and .profiles.keyedResumeMetadata.variants == 2 * .profiles.keyedResumeMetadata.files
   and .profiles.annexMethods.files >= 56 and .profiles.annexMethods.variants == 2 * .profiles.annexMethods.files

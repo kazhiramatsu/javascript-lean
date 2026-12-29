@@ -302,6 +302,7 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "uriWrite" ||
         profile === "errorCreateCopy" ||
         profile === "documentFormHook" ||
+        profile === "asyncDisposeSurface" || profile === "asyncDisposeDescriptor" || profile === "asyncDisposeReturn" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;
