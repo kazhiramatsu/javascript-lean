@@ -4019,8 +4019,14 @@ const modules = [
   "Test262AsyncAtomicLocationMachine", "Test262AsyncAtomicLocationRun",
   "Test262AsyncAtomicLocationObserve", "Test262AsyncAtomicLocationWorker",
   "Test262AsyncAtomicLocationRead", "Test262AsyncAtomicLocation",
+  "Test262IteratorInvalidInnerRealm", "Test262IteratorInvalidInnerCalls",
+  "Test262IteratorInvalidInnerRun", "Test262IteratorInvalidInnerLoop",
+  "Test262IteratorInvalidInnerTerms", "Test262IteratorInvalidInnerRead",
+  "Test262IteratorInvalidInner",
 ];
 const checks = [
+  "Test262IteratorInvalidInnerAudit", "Test262IteratorInvalidInnerOrdinary",
+  "Test262IteratorInvalidInnerWrong", "Test262IteratorInvalidInnerBoundary",
   "Test262AsyncAtomicLocationTests",
   "Test262IteratorSymbolWriteAudit", "Test262IteratorSymbolWriteOrdinary",
   "Test262IteratorSymbolWriteWrong", "Test262IteratorSymbolWriteBoundary",
@@ -7562,6 +7568,7 @@ const profiles = {
   htmlDDANullish: { phase: "positive", template: "HTMLDDANullish" },
   typedSliceAlias: { phase: "positive", template: "TypedSliceAlias", includes: ["testTypedArray.js","compareArray.js"] },
   iteratorSymbolWrite: { phase: "positive", template: "IteratorSymbolWrite" },
+  iteratorInvalidInner: { phase: "positive", template: "IteratorInvalidInner" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -8234,7 +8241,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,sloppy ? ["noStrict"] : [],row.path);
     assert.deepEqual(row.modes,sloppy ? ["sloppy"] : ["sloppy","strict"],row.path);
   }
-  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper","descriptorFactory","descriptorFactoryHelper","descriptorBag","descriptorMirror","descriptorReceiver","descriptorReceiverHelper","prototypeObservation","prototypeObservationHelper","prototypeChain","prototypeChainHelper","descriptorRecoveryHelper","descriptorHidden","entryFailure","entryArray","entryArrayHelper","entryArrayCompare","entrySequence","entrySequenceCompare","prototypeChange","prototypeAccessor","prototypeBoundary","prototypeBoundaryLegacy","prototypeAttributes","boundNewTarget","boundMetadata","boundMetadataHelper","reflectAbrupt","reflectData","reflectDataHelper","reflectDataCompare","reflectSetter","reflectExtensible","reflectConstruct","objectIdentity","descriptorSnapshotHelper","descriptorCallbacks","boundIntrinsic","boundDispatch","prototypeGlobals","prototypeGuards","prototypeGuardsHelper","throwerIntrinsic","throwerIntrinsicHelper","throwerRealm","globalConstructor","globalDynamicConstructor","accessorSurface","numberSurface","numberSurfaceHelper","numberRange","numberRangeHelper","wrapperInheritance","wrapperBindings","wrapperTag","preventAbrupt","proxyKeyOrder","integrityPatch","dynamicMetadata","dynamicMetadataHelper","dynamicLookup","dynamicConstruction","enumerationIntrinsic","enumerationIntrinsicDynamic","iteratorSurface","iteratorInputs","iteratorClosure","iteratorProxyValue","iteratorEager","iteratorAdapt","iteratorLive","iteratorPass","iteratorConsumer","iteratorLazy","iteratorRelease","iteratorBinding","iteratorLimits","iteratorTrap","iteratorProxyCounter","iteratorRelay","iteratorRelayNested","iteratorInnerThrow","iteratorRealmError","iteratorRealmResult","iteratorArrayResult","iteratorCrossBrand","iteratorMethodView","iteratorProxyMap","iteratorProxyField","iteratorProxyBatch","iteratorQuota","iteratorNestedResume","iteratorMapped","iteratorForeignWrapper","iteratorGuestLazy","iteratorGuestHelper","iteratorResultCopy","iteratorMethodChain","iteratorMethodPair","iteratorSymbolWrite","descriptorLine"].includes(profile)) {
+  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper","descriptorFactory","descriptorFactoryHelper","descriptorBag","descriptorMirror","descriptorReceiver","descriptorReceiverHelper","prototypeObservation","prototypeObservationHelper","prototypeChain","prototypeChainHelper","descriptorRecoveryHelper","descriptorHidden","entryFailure","entryArray","entryArrayHelper","entryArrayCompare","entrySequence","entrySequenceCompare","prototypeChange","prototypeAccessor","prototypeBoundary","prototypeBoundaryLegacy","prototypeAttributes","boundNewTarget","boundMetadata","boundMetadataHelper","reflectAbrupt","reflectData","reflectDataHelper","reflectDataCompare","reflectSetter","reflectExtensible","reflectConstruct","objectIdentity","descriptorSnapshotHelper","descriptorCallbacks","boundIntrinsic","boundDispatch","prototypeGlobals","prototypeGuards","prototypeGuardsHelper","throwerIntrinsic","throwerIntrinsicHelper","throwerRealm","globalConstructor","globalDynamicConstructor","accessorSurface","numberSurface","numberSurfaceHelper","numberRange","numberRangeHelper","wrapperInheritance","wrapperBindings","wrapperTag","preventAbrupt","proxyKeyOrder","integrityPatch","dynamicMetadata","dynamicMetadataHelper","dynamicLookup","dynamicConstruction","enumerationIntrinsic","enumerationIntrinsicDynamic","iteratorSurface","iteratorInputs","iteratorClosure","iteratorProxyValue","iteratorEager","iteratorAdapt","iteratorLive","iteratorPass","iteratorConsumer","iteratorLazy","iteratorRelease","iteratorBinding","iteratorLimits","iteratorTrap","iteratorProxyCounter","iteratorRelay","iteratorRelayNested","iteratorInnerThrow","iteratorRealmError","iteratorRealmResult","iteratorArrayResult","iteratorCrossBrand","iteratorMethodView","iteratorProxyMap","iteratorProxyField","iteratorProxyBatch","iteratorQuota","iteratorNestedResume","iteratorMapped","iteratorForeignWrapper","iteratorGuestLazy","iteratorGuestHelper","iteratorResultCopy","iteratorMethodChain","iteratorMethodPair","iteratorSymbolWrite","iteratorInvalidInner","descriptorLine"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.deepEqual(row.modes, ["sloppy","strict"], row.path);
   }
@@ -9632,6 +9639,7 @@ export function selectorFor(kind) {
   if (kind === "iteratorQuota") return "test262/SuggestIteratorQuota.lean";
   if (kind === "iteratorNestedResume") return "test262/SuggestIteratorNestedResume.lean";
   if (kind === "iteratorSymbolWrite") return "test262/SuggestIteratorSymbolWrite.lean";
+  if (kind === "iteratorInvalidInner") return "test262/SuggestIteratorInvalidInner.lean";
   if (kind === "iteratorMapped") return "test262/SuggestIteratorMapped.lean";
   if (kind === "iteratorForeignWrapper") return "test262/SuggestIteratorForeignWrapper.lean";
   if (kind === "iteratorGuestLazy") return "test262/SuggestIteratorGuestLazy.lean";
@@ -10277,6 +10285,11 @@ export function suggestionInputs(inventory) {
     if (["test/staging/sm/Iterator/prototype/map/clobber-symbol.js"].includes(row.path) && row.phase === "positive" &&
         !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
       candidates.push(JSON.stringify([row.path,"iteratorSymbolWrite",...split(inventory.read(row))]));
+      continue;
+    }
+    if (["test/staging/sm/Iterator/prototype/flatMap/throw-when-inner-not-iterable.js"].includes(row.path) && row.phase === "positive" &&
+        !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
+      candidates.push(JSON.stringify([row.path,"iteratorInvalidInner",...split(inventory.read(row))]));
       continue;
     }
     if (/^test\/staging\/sm\/Iterator\/prototype\/map\/(?:interleaved-map-calls|mutate-iterator(?:-after-done)?|pass-lastValue-to-next|values-pass-through-chained-maps-to-next)\.js$/.test(row.path) && row.phase === "positive" &&
