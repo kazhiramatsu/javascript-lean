@@ -48178,5 +48178,11 @@
     "test/built-ins/ArrayBuffer/prototype/detached/detached-buffer.js",
     "test/built-ins/ArrayBuffer/prototype/maxByteLength/detached-buffer.js",
     "test/built-ins/ArrayBuffer/prototype/resizable/detached-buffer.js"
+  ],
+  "jsonSourceScalar": [
+    "test/built-ins/JSON/parse/reviver-context-source-primitive-literal.js"
+  ],
+  "typedCopyOffset": [
+    "test/built-ins/TypedArray/prototype/copyWithin/byteoffset.js"
   ]
 }

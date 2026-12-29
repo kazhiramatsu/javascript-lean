@@ -128,6 +128,7 @@ import { typedRABExhaustedMetadata, typedRABExhaustedPlan, typedRABExhaustedProf
 import { typedRABZeroProfile, typedRABZeroMetadata, typedRABZeroPlan } from "./typed-rab-zero.mjs";
 import { typedSubDetachProfile, typedSubDetachMetadata, typedSubDetachPlan } from "./typed-sub-detach.mjs";
 import { typedCtorBackedProfile, typedCtorBackedMetadata, typedCtorBackedPlan } from "./typed-ctor-backed.mjs";
+import { typedCopyOffsetProfile, typedCopyOffsetMetadata, typedCopyOffsetPlan } from "./typed-copy-offset.mjs";
 import { typedRABSpanProfile, typedRABSpanMetadata, typedRABSpanPlan } from "./typed-rab-span.mjs";
 import { typedRABStableMetadata, typedRABStablePlan, typedRABStableProfile } from "./typed-rab-stable.mjs";
 import { rabProfile, rabMetadata, typedRABPlan } from "./typed-rab.mjs";
@@ -4317,8 +4318,15 @@ const modules = [
   "Test262TypedCtorSubclass",
   "Test262JSONProbe", "Test262JSONWrapperRoot", "Test262JSONWrapperRun", "Test262JSONWrapperRead",
   "Test262JSONWrapper",
+  "Test262JSONSlice", "Test262JSONContext", "Test262JSONSourceScalarRun", "Test262JSONSourceLex",
+  "Test262JSONSourceHelpers", "Test262JSONSourceScalarRead", "Test262JSONSourceScalar",
+  "ObjectTypedRangeAlias", "Test262TypedCopyOffsetRead", "Test262TypedCopyOffsetWindow",
+  "Test262TypedCopyOffsetRealm", "Test262TypedCopyOffsetObserve", "Test262TypedCopyOffset",
 ];
 const checks = [
+  "Test262TypedCopyOffsetTests",
+  "Test262JSONSourceScalarAudit", "Test262JSONSourceScalarBoundary",
+  "Test262JSONSourceScalarOrdinary", "Test262JSONSourceScalarWrong",
   "Test262JSONWrapperAudit", "Test262JSONWrapperBoundary", "Test262JSONWrapperOrdinary",
   "Test262JSONWrapperWrong",
   "Test262TypedCtorSubclassTests",
@@ -8048,6 +8056,8 @@ const profiles = {
   typedCtorBacked: { phase: "positive", template: "TypedCtorBacked", includes: ["testTypedArray.js"] },
   typedCtorSubclass: { phase: "positive", template: "TypedCtorSubclass" },
   jsonWrapper: { phase: "positive", template: "JSONWrapper", includes: ["propertyHelper.js"] },
+  jsonSourceScalar: { phase: "positive", template: "JSONSourceScalar", includes: ["compareArray.js","propertyHelper.js"] },
+  typedCopyOffset: { phase: "positive", template: "TypedCopyOffset", includes: ["testTypedArray.js","compareArray.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -8324,7 +8334,7 @@ const specialMath = /^test\/built-ins\/Math\/(?!sumPrecise\/|pow\/)[a-z0-9]+\/(?
 const standardProfiles = new Set([
   "mathExact", "intrinsicPresence", "jsonDirect", "jsonControlLoop", "jsonMember",
   "jsonCoercion", "jsonReviver", "jsonReviverOrder",
-  "jsonGetter", "jsonTrap", "jsonVisibility", "jsonWrapper", "jsonLocked", "jsonInherited",
+  "jsonGetter", "jsonTrap", "jsonVisibility", "jsonWrapper", "jsonSourceScalar", "jsonLocked", "jsonInherited",
 ]);
 const directJSONScript = /^test\/built-ins\/JSON\/parse\/(?!(?:name|length|not-a-constructor|prop-desc|builtin)\.js$)[^/]+\.js$/;
 const datePresent = /^test\/built-ins\/Date\/prototype\/S15\.9\.5_A(?:0[1-9]|[123][0-9]|4[0-2])_T1\.js$/;
@@ -8737,6 +8747,7 @@ export function route(row, profile) {
   if (profile === "typedRABZero") return typedRABZeroMetadata(row,profile);
   if (profile === "typedSubDetach") return typedSubDetachMetadata(row,profile);
   if (profile === "typedCtorBacked" || profile === "typedCtorSubclass") return typedCtorBackedMetadata(row,profile);
+  if (profile === "typedCopyOffset") return typedCopyOffsetMetadata(row,profile);
   if (spanProfiles.has(profile)) return typedRABSpanMetadata(row,profile);
   if (["typedRABStable","typedRABStableArray","typedRABLocate","typedRABViews","typedRABResult","typedRABAt","typedRABWindow"].includes(profile)) return typedRABStableMetadata(row,profile);
   if (profile.startsWith("typedRAB")) rabMetadata(row,profile);
@@ -9260,12 +9271,13 @@ export function observe({ row, source, profile }, harness) {
     profile === "typedRABZero" ? typedRABZeroPlan(row,source,harness,profile) :
     profile === "typedSubDetach" ? typedSubDetachPlan(row,source,harness,profile) :
     profile === "typedCtorBacked" || profile === "typedCtorSubclass" ? typedCtorBackedPlan(row,source,harness,profile) :
+    profile === "typedCopyOffset" ? typedCopyOffsetPlan(row,source,harness,profile) :
     spanProfiles.has(profile) ? typedRABSpanPlan(row,source,harness,profile) :
     ["typedRABStable","typedRABStableArray","typedRABLocate","typedRABViews","typedRABResult","typedRABAt","typedRABWindow"].includes(profile) ? typedRABStablePlan(row,source,harness,profile) :
     profile.startsWith("typedRAB") ? typedRABPlan(row,source,harness,profile) : null;
   const joinResize = profile === "typedJoinGrowth" || profile === "typedJoinOnce"
     ? joinResizePlan(row,source,harness,profile) : null;
-  const stringsForResize = (!!rab && !["typedRABOffset","typedRABFillOne","typedRABZero","typedSubDetach","typedCtorBacked","typedCtorSubclass"].includes(profile)) || profile === "typedJoinGrowth" ||
+  const stringsForResize = (!!rab && !["typedRABOffset","typedRABFillOne","typedRABZero","typedSubDetach","typedCtorBacked","typedCtorSubclass","typedCopyOffset"].includes(profile)) || profile === "typedJoinGrowth" ||
     profile === "typedSetResize";
   const typed = joinResize ?? (typedJoinProfiles.has(profile) ? typedJoinPlan(row,source,harness,profile)
     : typedWindowProfiles.has(profile) ? typedWindowPlan(row,source,harness,profile)
@@ -10323,6 +10335,7 @@ export function selectorFor(kind) {
   if (kind === "typedRABZero") return "test262/SuggestTypedStatic.lean";
   if (kind === "typedSubDetach") return "test262/SuggestTypedStatic.lean";
   if (kind === "typedCtorBacked" || kind === "typedCtorSubclass") return "test262/SuggestTypedStatic.lean";
+  if (kind === "typedCopyOffset") return "test262/SuggestTypedStatic.lean";
   if (spanProfiles.has(kind)) return "test262/SuggestTypedStatic.lean";
   if (["typedRABStable","typedRABStableArray","typedRABLocate","typedRABViews","typedRABResult","typedRABAt","typedRABWindow"].includes(kind)) return "test262/SuggestResizable.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
@@ -10574,13 +10587,14 @@ export function suggestionInputs(inventory) {
   for (const row of inventory.files.values()) {
     if (row.path === evalSpreadPath || noDiagnostic.includes(row.path) || isDiagnostic(row.path) || publicationPath(row.path) || callTailPath(row.path) || tailPath(row.path) || regionPath(row.path) || sumPath(row.path) || variantPath(row.path) || regExpSetFoldPath(row.path) || unicodeGap.includes(row.path) || keyProfile(row.path) || environmentChange(row.path)) continue;
     if (row.path === bindingPath || row.path === typedPath) continue;
+    const jsonSourceScalar = directJSONScript.test(row.path) && row.includes.join(",") === "compareArray.js,propertyHelper.js";
     const jsonWrapper = directJSONScript.test(row.path) && row.includes.join(",") === "propertyHelper.js";
     const jsonOrder = directJSONScript.test(row.path) && row.includes.join(",") === "compareArray.js";
     if ((specialMath.test(row.path) || datePresent.test(row.path) || directJSONScript.test(row.path)) &&
-        row.phase === "positive" && (!row.includes.length || jsonOrder || jsonWrapper) && !row.flags.length &&
+        row.phase === "positive" && (!row.includes.length || jsonOrder || jsonWrapper || jsonSourceScalar) && !row.flags.length &&
         !row.features.includes("cross-realm") && row.modes.join(",")==="sloppy,strict") {
       const profile=specialMath.test(row.path) ? "mathExact" : datePresent.test(row.path) ?
-        "intrinsicPresence" : jsonWrapper ? "jsonWrapper" : jsonOrder ? "jsonReviverOrder" : "jsonDirect";
+        "intrinsicPresence" : jsonSourceScalar ? "jsonSourceScalar" : jsonWrapper ? "jsonWrapper" : jsonOrder ? "jsonReviverOrder" : "jsonDirect";
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;
     }
@@ -11121,6 +11135,12 @@ export function suggestionInputs(inventory) {
     if (typedCtorBacked) {
       typedCtorBackedMetadata(row,typedCtorBacked);
       candidates.push(JSON.stringify([row.path,typedCtorBacked,...split(inventory.read(row))]));
+      continue;
+    }
+    const typedCopyOffset = typedCopyOffsetProfile(row.path);
+    if (typedCopyOffset) {
+      typedCopyOffsetMetadata(row,typedCopyOffset);
+      candidates.push(JSON.stringify([row.path,typedCopyOffset,...split(inventory.read(row))]));
       continue;
     }
     const typedRABSpan = typedRABSpanProfile(row.path);

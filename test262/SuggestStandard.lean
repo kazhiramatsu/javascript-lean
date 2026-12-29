@@ -9,6 +9,7 @@ import Test262JSONGetter
 import Test262JSONTrap
 import Test262JSONVisibility
 import Test262JSONWrapper
+import Test262JSONSourceScalar
 import Test262MathExact
 import Test262IntrinsicPresence
 import Lean.Data.Json
@@ -106,6 +107,11 @@ private def choose (kind header body : String) : Option String := do
       jsonTrapCandidate body <|>
       jsonVisibilityCandidate body <|>
       reviverCandidate body false
+  | "jsonSourceScalar" => do
+    let .ok ts := JSONSourceScalar.lexAll body | none
+    let p ← JSONSourceScalar.parse ts
+    guard (JSONSourceScalar.check p)
+    return "jsonSourceScalar"
   | "jsonWrapper" => do
     let .ok ts := JSONWrapper.lexAll body | none
     let p ← JSONWrapper.parse ts

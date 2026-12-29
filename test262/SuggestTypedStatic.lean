@@ -37,6 +37,7 @@ import Test262TypedRABZero
 import Test262TypedSubDetach
 import Test262TypedCtorBacked
 import Test262TypedCtorSubclass
+import Test262TypedCopyOffset
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -364,6 +365,14 @@ private def typedCtorSubclassCandidate (body : String) : Bool :=
     | some p => TypedCtorSubclass.verify p
     | none => false
 
+private def typedCopyOffsetCandidate (body : String) : Bool :=
+  match TypedCopyOffset.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedCopyOffset.parse ts with
+    | some p => TypedCopyOffset.verify p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedFromDetach"] => do
@@ -529,6 +538,10 @@ private def choose (kind header body : String) : Option String :=
   | ["typedCtorSubclass"] => do
     guard (headerOK header)
     guard (typedCtorSubclassCandidate body)
+    return kind
+  | ["typedCopyOffset"] => do
+    guard (headerOK header)
+    guard (typedCopyOffsetCandidate body)
     return kind
   | _ => none
 
