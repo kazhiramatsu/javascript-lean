@@ -18,6 +18,16 @@
         "./modules-import-source_FIXTURE.js": "b9fb17156503ac90c2f82ab6e004afe5ceee57405393414a06f1490eb8486d6c",
         "./modules-simple_FIXTURE.js": "b18066226ce5c9723030a58e21e17d6dbbabc7fa18b23933037c0b2a93eb9cff"
       }
+    },
+    "test/language/module-code/source-phase-import/import-source.js": {
+      "profile": "asyncSourceRefusal",
+      "sha256": "f878a92d40b4d01a441332a808d96d07be2261896e911058f4609c2359e4da7b",
+      "inputs": {
+        "./ensure-linking-error_FIXTURE.js": "9d29e52f5c2dd55535179ef1769d353927fd830116f1633687d5cbf546f07e7c",
+        "./import-source-binding-name-2_FIXTURE.js": "247a5cf4847557a5bac19f78beebd2dcab39a3dc9464bdca7695a94944080d03",
+        "./import-source-binding-name_FIXTURE.js": "b3cff549622a43c24ad0a661703a44701a56f8f0436dd9d2747a86ccb2f3afa6",
+        "./import-source-newlines_FIXTURE.js": "c15e42da67bf89d86bb2ad075c9314bf0fec876530e6b6b4e7403ddd3771ceed"
+      }
     }
   }
 }

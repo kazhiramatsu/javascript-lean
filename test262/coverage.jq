@@ -1466,6 +1466,7 @@ def arraysAndModules:
         or .profile == "dynamicIntrinsic" or .profile == "asyncDynamicOnce"
         or .profile == "moduleAsyncDynamicMeta" or .profile == "moduleAsyncDynamicOnce" or .profile == "asyncDynamicOnceScript"
         or .profile == "dynamicFresh" or .profile == "moduleAsyncReuse" or .profile == "asyncDynamicReuse"
+        or .profile == "asyncSourceRefusal"
         or .profile == "asyncSourceIndirect"
         or .profile == "asyncSourceAwait" or .profile == "moduleSourceExport" or .profile == "moduleSourceRealm" or .profile == "moduleSourceRealmHelper"
         or .profile == "dynamicSourceObject" or .profile == "dynamicSourceObjectSloppy"
@@ -1551,6 +1552,7 @@ def modesAndDiagnostics:
   and .profiles.asyncDynamicOptionLoadSloppy.files >= 1 and .profiles.asyncDynamicOptionLoadSloppy.variants == .profiles.asyncDynamicOptionLoadSloppy.files
   and .profiles.asyncDynamicArgument.files >= 22 and .profiles.asyncDynamicArgument.variants == 2 * .profiles.asyncDynamicArgument.files
   and .profiles.asyncDynamicArgumentSloppy.files >= 2 and .profiles.asyncDynamicArgumentSloppy.variants == .profiles.asyncDynamicArgumentSloppy.files
+  and .profiles.asyncSourceRefusal.files >= 1 and .profiles.asyncSourceRefusal.variants == 2 * .profiles.asyncSourceRefusal.files
   and .profiles.asyncSourceIndirect.files >= 1 and .profiles.asyncSourceIndirect.variants == 2 * .profiles.asyncSourceIndirect.files
   and .profiles.asyncSourceAwait.files >= 1 and .profiles.asyncSourceAwait.variants == 2 * .profiles.asyncSourceAwait.files
   and .profiles.asyncSourceReject.files >= 48 and .profiles.asyncSourceReject.variants == 2 * .profiles.asyncSourceReject.files

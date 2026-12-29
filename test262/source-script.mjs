@@ -165,6 +165,70 @@ function indirect({row,trace,dependencies}) {
   }};
 }
 
+// A non-syntax failure during loading must win over the self-import's
+// missing binding. No other request can obtain this host error.
+function refusal({row,dependencies,trace}) {
+  const {path} = row;
+  const [gate,phased,ordinary,multiline] = dependencies;
+  const base = "js-lean://refusal/";
+  const url = name => base + name.slice(2);
+  const file = new Map(dependencies.map(d => [url(d.specifier),d]));
+  const imports = [ordinary,phased,multiline].map(d => d.specifier);
+  const denied = "<do not resolve>";
+  for (const d of dependencies) {
+    const record = new vm.SourceTextModule(d.source);
+    const actual = record.moduleRequests.map(r => [r.specifier,r.phase,Object.keys(r.attributes)]);
+    const expected = [[gate.specifier,"evaluation",[]]];
+    if (d !== gate) expected.push([denied,d === ordinary ? "evaluation" : "source",[]]);
+    assert.deepEqual(actual,expected,d.path);
+  }
+  const issued = [], thrown = [], caught = [], events = [], loaded = [];
+  if (trace) {
+    const check = Function.prototype[Symbol.hasInstance];
+    Object.defineProperty(SyntaxError,Symbol.hasInstance,{value(value) {
+      if (thrown.includes(value)) caught.push(value);
+      return Reflect.apply(check,this,[value]);
+    }});
+  }
+  const hook = registerHooks({
+    resolve(name,{parentURL,importAttributes}) {
+      assert.deepEqual(Object.keys(importAttributes),[],path);
+      const parent = file.get(parentURL)?.specifier ?? null;
+      events.push([parent,name]);
+      if (parent === null) {
+        assert.equal(name,imports[issued.length],path);
+        assert.equal(thrown.length,issued.length,path);
+        if (trace) assert.equal(caught.length,issued.length,path);
+        issued.push(name);
+      } else if (name === denied) {
+        assert.equal(parent,imports[thrown.length],path);
+        const error = new TypeError("reserved Test262 input");
+        thrown.push(error);
+        throw error;
+      } else assert.equal(name,gate.specifier,path);
+      assert.ok(file.has(url(name)),path);
+      return {shortCircuit:true,url:url(name)};
+    },
+    load(id) {
+      const d = file.get(id);
+      assert.ok(d,path);
+      loaded.push(d.specifier);
+      return {shortCircuit:true,format:"module",source:d.source};
+    },
+  });
+  return {hook,verify() {
+    assert.deepEqual(issued,imports,path);
+    assert.equal(thrown.length,3,path);
+    assert.deepEqual(loaded,[imports[0],gate.specifier,...imports.slice(1)],path);
+    assert.deepEqual(events.filter(([parent]) => parent !== gate.specifier),
+      imports.flatMap(key => [[null,key],[key,gate.specifier],[key,denied]]),path);
+    if (trace) {
+      assert.equal(caught.length,3,path);
+      caught.forEach((e,i) => assert.equal(e,thrown[i],path));
+    }
+  }};
+}
+
 async function check(test) {
   validate(test);
   const {row,profile,helpers,trace,mode} = test;
@@ -186,7 +250,8 @@ async function check(test) {
     };
   }
   assert.ok(nativeScript(profile),row.path);
-  const graph = profile === "asyncSourceIndirect" ? indirect(test)
+  const graph = profile === "asyncSourceRefusal" ? refusal(test)
+    : profile === "asyncSourceIndirect" ? indirect(test)
     : sourceObject(test);
   try {
     const source = (mode === "strict" ? '"use strict";\n' : "") + test.source;
