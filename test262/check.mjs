@@ -4923,8 +4923,17 @@ const modules = [
   "Test262IteratorZipStrict", "Test262IteratorZip",
   "Test262MathRandomDraw", "Test262MathRandomObserve", "Test262MathRandomLoop",
   "Test262MathRandomRead", "Test262MathRandom",
+  "Test262DateHintInput", "Test262DateHintRejectRun", "Test262DateHintRejectRead",
+  "Test262DateHintReject",
+  "Test262IteratorZipGateRealm", "Test262IteratorZipGateSample", "Test262IteratorZipGateTrial",
+  "Test262IteratorZipGateRead", "Test262IteratorZipGateLoops", "Test262IteratorZipGate",
+  "Test262MathHalfLane", "Test262MathHalfRun", "Test262MathHalfRead", "Test262MathHalf",
 ];
 const checks = [
+  "Test262MathHalfTests",
+  "Test262IteratorZipGateTests",
+  "Test262DateHintRejectAudit", "Test262DateHintRejectBoundary", "Test262DateHintRejectOrdinary",
+  "Test262DateHintRejectWrong",
   "Test262MathRandomTests",
   "Test262IteratorZipTests",
   "Test262MathScalarTests",
@@ -7297,6 +7306,8 @@ const profiles = {
   iteratorJoin: { phase: "positive", template: "IteratorJoin" },
   iteratorZip: { phase: "positive", template: "IteratorZip" },
   iteratorZipArray: { phase: "positive", template: "IteratorZipArray" },
+  iteratorZipGate: { phase: "positive", template: "IteratorZipGate" },
+  iteratorZipIntrinsic: { phase: "positive", template: "IteratorZipIntrinsic" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -7310,6 +7321,7 @@ const profiles = {
   mathRound: { phase: "positive", template: "MathRound" },
   mathScalar: { phase: "positive", template: "MathScalar" },
   mathRandom: { phase: "positive", template: "MathRandom" },
+  mathHalf: { phase: "positive", template: "MathHalf", includes: ["byteConversionValues.js"] },
   scalarConstructor: { phase: "positive", template: "ScalarConstructor" },
   scalarConstructorProbe: { phase: "positive", template: "ScalarConstructorProbe", includes: ["propertyHelper.js"] },
   scalarConstructorStrict: { phase: "positive", template: "ScalarConstructorStrict", includes: ["propertyHelper.js"] },
@@ -8636,6 +8648,7 @@ const profiles = {
   temporalDateInstantBrand: { phase: "positive", template: "DateInstantBrand" },
   temporalDateInstant: { phase: "positive", template: "DateInstant" },
   dateHint: { phase: "positive", template: "DateHint" },
+  dateHintReject: { phase: "positive", template: "DateHintReject" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -9532,6 +9545,8 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/Date/prototype/Symbol.toPrimitive/hint-invalid.js","dateHintReject"],
+  ["test/built-ins/Date/prototype/Symbol.toPrimitive/this-val-non-obj.js","dateHintReject"],
   ["test/built-ins/Date/prototype/Symbol.toPrimitive/hint-default-first-invalid.js","dateHint"],
   ["test/built-ins/Date/prototype/Symbol.toPrimitive/hint-default-first-non-callable.js","dateHint"],
   ["test/built-ins/Date/prototype/Symbol.toPrimitive/hint-default-first-valid.js","dateHint"],
@@ -12069,6 +12084,7 @@ export function selectorFor(kind) {
   if (kind === "mathRound") return "test262/SuggestScalar.lean";
   if (kind === "mathScalar") return "test262/SuggestScalar.lean";
   if (kind === "mathRandom") return "test262/SuggestScalar.lean";
+  if (kind === "mathHalf") return "test262/SuggestScalar.lean";
   if (kind.startsWith("scalarConstructor")) return "test262/SuggestScalar.lean";
   if (kind === "yieldRelation") return "test262/SuggestYieldSteps.lean";
   if (kind === "yieldWith" || kind === "yieldOperand") return "test262/SuggestYieldSteps.lean";

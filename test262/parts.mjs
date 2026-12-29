@@ -355,6 +355,9 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "mathScalar" ||
         profile === "iteratorZip" || profile === "iteratorZipArray" ||
         profile === "mathRandom" ||
+        profile === "dateHintReject" ||
+        profile === "iteratorZipGate" || profile === "iteratorZipIntrinsic" ||
+        profile === "mathHalf" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;

@@ -10,6 +10,7 @@ import Test262MathDual
 import Test262MathRound
 import Test262MathScalar
 import Test262MathRandom
+import Test262MathHalf
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -84,6 +85,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := MathRandom.lex body | none
     let p ← MathRandom.parse ts
     guard (MathRandom.approved p)
+    return kind
+  | ["mathHalf"] => do
+    guard (headerOK header)
+    let .ok ts := MathHalf.lex body | none
+    let p ← MathHalf.parse ts
+    guard (MathHalf.approved p)
     return kind
   | ["scalarConstructor"] => do
     guard (headerOK header)

@@ -185,6 +185,7 @@ const groups = {
   ReplayIteratorDraft: ["IteratorDraftMethods","IteratorJoinConstructor"],
   ReplayIteratorJoin: ["IteratorJoin"],
   ReplayIteratorZip: ["IteratorZip","IteratorZipArray"],
+  ReplayIteratorZipGate: ["IteratorZipGate","IteratorZipIntrinsic"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],
@@ -198,6 +199,7 @@ const groups = {
   ReplayMathRound: ["MathRound"],
   ReplayMathScalar: ["MathScalar"],
   ReplayMathRandom: ["MathRandom"],
+  ReplayMathHalf: ["MathHalf"],
   ReplayScalarConstructor: ["ScalarConstructor","ScalarConstructorProbe","ScalarConstructorStrict"],
   ReplayAsyncDispose: ["AsyncDisposeSurface","AsyncDisposeDescriptor","AsyncDisposeReturn"],
   ReplayKeyedResume: ["KeyedResume"],
@@ -1678,6 +1680,7 @@ const groups = {
   ReplayDateInstantBrand: ["DateInstantBrand"],
   ReplayDateInstant: ["DateInstant"],
   ReplayDateHint: ["DateHint"],
+  ReplayDateHintReject: ["DateHintReject"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
