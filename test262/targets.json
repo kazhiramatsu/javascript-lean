@@ -50595,5 +50595,6 @@
   "iteratorZipProxy": [],
   "mathSqrt": [
     "test/built-ins/Math/sqrt/results.js"
-  ]
+  ],
+  "iteratorZipPadding": []
 }

@@ -71,7 +71,9 @@ def summaryAndTools:
     if (.profile | startswith("proxyWith")) then .modes == ["sloppy"] else true end)
   and ([.differences.proofs[] | select(.profile == "throwType")] | length) == 2
   and ([.differences.proofs[] | select(.profile == "throwTypeHelper")] | length) == 2
-  and .summary.unobserved.files == 98 and .summary.unobserved.variants == 196
+  and .summary.unobserved.files == 100 and .summary.unobserved.variants == 200
+  and ([.kernelOnly.proofs[] | select(.profile == "iteratorZipPadding" and (.audit | length) == 1
+    and .modes == ["sloppy","strict"])] | length) == 2
   and ([.kernelOnly.proofs[] | select(.profile == "iteratorZipProxy" and (.audit | length) == 1
     and .modes == ["sloppy","strict"])] | length) == 3
   and ([.kernelOnly.proofs[] | select(.profile == "iteratorZipResult" and (.audit | length) == 1
@@ -1244,6 +1246,7 @@ def callbacksAndDescriptors:
   and .profiles.dateJSONBox.files >= 2 and .profiles.dateJSONBox.variants == 2 * .profiles.dateJSONBox.files
   and .profiles.dateISO.files >= 8 and .profiles.dateISO.variants == 2 * .profiles.dateISO.files
   and .profiles.dateNoSlot.files >= 6 and .profiles.dateNoSlot.variants == 2 * .profiles.dateNoSlot.files
+  and .profiles.dateClip.files >= 3 and .profiles.dateClip.variants == 2 * .profiles.dateClip.files
   and .profiles.descriptorFlow.files >= 18 and .profiles.descriptorFlow.variants == 2 * .profiles.descriptorFlow.files
   and .profiles.descriptorFlowHelper.files >= 14 and .profiles.descriptorFlowHelper.variants == 2 * .profiles.descriptorFlowHelper.files
   and .profiles.statementPair.files >= 32 and .profiles.statementPair.variants == 2 * .profiles.statementPair.files
@@ -2587,7 +2590,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 12547 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 12561 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1
