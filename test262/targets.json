@@ -46608,5 +46608,11 @@
     "test/built-ins/TypedArray/prototype/forEach/resizable-buffer.js",
     "test/built-ins/TypedArray/prototype/reduce/resizable-buffer.js",
     "test/built-ins/TypedArray/prototype/reduceRight/resizable-buffer.js"
+  ],
+  "typedRABLocate": [
+    "test/built-ins/TypedArray/prototype/includes/resizable-buffer.js",
+    "test/built-ins/TypedArray/prototype/indexOf/resizable-buffer.js",
+    "test/built-ins/TypedArray/prototype/join/resizable-buffer.js",
+    "test/built-ins/TypedArray/prototype/lastIndexOf/resizable-buffer.js"
   ]
 }

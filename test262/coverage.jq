@@ -1423,6 +1423,7 @@ def typedArraysAndOperators:
   and .profiles.iteratorQuota.files >= 5 and .profiles.iteratorQuota.variants == 2 * .profiles.iteratorQuota.files
   and .profiles.typedRABStable.files >= 6 and .profiles.typedRABStable.variants == 2 * .profiles.typedRABStable.files
   and .profiles.typedRABStableArray.files >= 3 and .profiles.typedRABStableArray.variants == 2 * .profiles.typedRABStableArray.files
+  and .profiles.typedRABLocate.files >= 4 and .profiles.typedRABLocate.variants == 2 * .profiles.typedRABLocate.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files

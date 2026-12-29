@@ -157,8 +157,33 @@ export function observeStable(ctx,path,roster,{typed=false}={}) {
       const values = words.slice(offset,limit);
       assert.equal(self.length,values.length,path);
       for (let i=0; i<values.length; i++) assert.equal(self[i],values[i],path);
+      function rejectInvalid(visits) {
+        try {
+          Reflect.apply(fn,self,args);
+        } catch (error) {
+          assert.equal(Object.getPrototypeOf(error),ctx.TypeError.prototype,path);
+          assert.equal(visits(),0,path);
+          throw error;
+        }
+        assert.fail("out-of-bounds typed method returned normally: " + path);
+      }
       if (["join","includes","indexOf","lastIndexOf"].includes(method)) {
         count++;
+        if (typed && method !== "join") {
+          assert.ok(args.length === 1 || args.length === 2,path);
+          if (args[0] !== undefined) {
+            assert.equal(typeof args[0],C.name.includes("Big") ? "bigint" : "number",path);
+            assert.ok([0,1,2,4,8].includes(Number(args[0])),path);
+          }
+          if (args.length === 2) assert.ok(Number.isSafeInteger(args[1]),path);
+          if (outside) {
+            const target = method === "includes" ? 2 : size() === 3 ? 1 : 0;
+            assert.equal(args.length,1,path);
+            assert.equal(Number(args[0]),target,path);
+          }
+        }
+        if (typed && method === "join") assert.equal(args.length,0,path);
+        if (typed && outside) return rejectInvalid(() => 0);
         const want = locate(method,values,args);
         const value = Reflect.apply(fn,self,args);
         assert.equal(value,want,path);
@@ -185,16 +210,7 @@ export function observeStable(ctx,path,roster,{typed=false}={}) {
           return answer;
         }
       });
-      if (typed && outside) {
-        try {
-          Reflect.apply(fn,self,args);
-        } catch (error) {
-          assert.equal(Object.getPrototypeOf(error),ctx.TypeError.prototype,path);
-          assert.equal(visits,0,path);
-          throw error;
-        }
-        assert.fail("out-of-bounds typed method returned normally: " + path);
-      }
+      if (typed && outside) return rejectInvalid(() => visits);
       const value = Reflect.apply(fn,self,args);
       assert.equal(visits,plan.calls.length,path);
       if (Array.isArray(plan.result)) {

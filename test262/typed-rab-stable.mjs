@@ -7,6 +7,7 @@ const pattern = /^test\/built-ins\/TypedArray\/prototype\/([a-zA-Z]+)\/resizable
 
 export function typedRABStableProfile(path) {
   const method = pattern.exec(path)?.[1];
+  if (["includes","indexOf","lastIndexOf","join"].includes(method)) return "typedRABLocate";
   if (["some","every","find","findLast","findIndex","findLastIndex"].includes(method))
     return "typedRABStable";
   if (["forEach","reduce","reduceRight"].includes(method)) return "typedRABStableArray";
@@ -17,8 +18,10 @@ export function typedRABStableMetadata(row,profile) {
   assert.ok(profile && profile === typedRABStableProfile(path),path);
   const includes = ["resizableArrayBufferUtils.js"];
   if (profile === "typedRABStableArray") includes.unshift("compareArray.js");
+  const features = ["resizable-arraybuffer"];
+  if (path.includes("/includes/")) features.push("Array.prototype.includes");
   assert.deepEqual([row.phase,row.type,row.modes,row.flags,row.features,row.includes,row.harness],
-    ["positive",null,["sloppy","strict"],[],["resizable-arraybuffer"],includes,
+    ["positive",null,["sloppy","strict"],[],features,includes,
      ["assert.js","sta.js",...includes]],path);
 }
 

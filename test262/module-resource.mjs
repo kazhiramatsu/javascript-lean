@@ -39,7 +39,9 @@ export function resourceAssertions(ctx, test) {
   const { path, resource } = test;
   const seen = [];
   const capture = (target, receiver, args) => {
-    seen.push(args.slice());
+    // Materialize the argument list in the observer's realm. Preserve
+    // the identity of each element when comparing the bound resource.
+    seen.push(Array.from(args));
     return Reflect.apply(target, receiver, args);
   };
   if (resource === "provider") ctx.assert = new Proxy(ctx.assert, {apply: capture});
