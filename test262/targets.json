@@ -49152,5 +49152,32 @@
     "test/built-ins/Object/defineProperty/symbol-data-property-default-non-strict.js",
     "test/built-ins/Object/defineProperty/symbol-data-property-default-strict.js",
     "test/built-ins/Object/defineProperty/symbol-data-property-writable.js"
+  ],
+  "descriptorCapture": [
+    "test/built-ins/Object/defineProperties/15.2.3.7-5-b-107.js",
+    "test/built-ins/Object/defineProperties/15.2.3.7-5-b-186.js",
+    "test/built-ins/Object/defineProperties/15.2.3.7-6-a-22.js"
+  ],
+  "descriptorCaptureHelper": [
+    "test/built-ins/Object/preventExtensions/15.2.3.10-3-11.js",
+    "test/built-ins/Object/preventExtensions/15.2.3.10-3-21.js"
+  ],
+  "uint8Decode": [
+    "test/built-ins/Uint8Array/fromBase64/illegal-characters.js",
+    "test/built-ins/Uint8Array/prototype/setFromBase64/illegal-characters.js"
+  ],
+  "uint8DecodeArray": [
+    "test/built-ins/Uint8Array/fromBase64/alphabet.js",
+    "test/built-ins/Uint8Array/fromBase64/last-chunk-handling.js",
+    "test/built-ins/Uint8Array/fromBase64/last-chunk-invalid.js",
+    "test/built-ins/Uint8Array/fromBase64/results.js",
+    "test/built-ins/Uint8Array/fromBase64/whitespace.js",
+    "test/built-ins/Uint8Array/prototype/setFromBase64/alphabet.js",
+    "test/built-ins/Uint8Array/prototype/setFromBase64/last-chunk-handling.js",
+    "test/built-ins/Uint8Array/prototype/setFromBase64/results.js",
+    "test/built-ins/Uint8Array/prototype/setFromBase64/subarray.js",
+    "test/built-ins/Uint8Array/prototype/setFromBase64/target-size.js",
+    "test/built-ins/Uint8Array/prototype/setFromBase64/whitespace.js",
+    "test/built-ins/Uint8Array/prototype/setFromBase64/writes-up-to-error.js"
   ]
 }
