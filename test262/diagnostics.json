@@ -1643,5 +1643,15 @@
     "path": "test/built-ins/Iterator/prototype/includes/infinite-iterator.js",
     "profile": "iteratorProposalInfinite",
     "sha256": "2c526014b2ec3f05791d6bd3edc4b23f1d4faaa45d619a055b8090fe771f0046"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/throws-typeerror-when-generator-is-running.js",
+    "profile": "iteratorProposalReenter",
+    "sha256": "611c4b6e225d6fde64e0756329087371241407cd6bf2d3b3205f1217703ec844"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/throws-typeerror-when-generator-is-running.js",
+    "profile": "iteratorProposalReenter",
+    "sha256": "fc02bc20953658e2cd8cbf2b7d809310c7287825701ea8a6022f13b5409b222c"
   }
 ]

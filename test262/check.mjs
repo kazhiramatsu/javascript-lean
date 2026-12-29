@@ -4187,8 +4187,13 @@ const modules = [
   "Test262TypedImmutableDefineBag", "Test262TypedImmutableDefineConvert",
   "Test262TypedImmutableDefineJSON", "Test262TypedImmutableDefineMessage",
   "Test262TypedImmutableDefineProbe", "Test262TypedImmutableDefine",
+  "Test262IteratorProposalGetter", "Test262IteratorProposalReenterRealm",
+  "Test262IteratorProposalReenterRun", "Test262IteratorProposalReenterRead",
+  "Test262IteratorProposalReenter",
 ];
 const checks = [
+  "Test262IteratorProposalReenterAudit", "Test262IteratorProposalReenterBoundary",
+  "Test262IteratorProposalReenterOrdinary", "Test262IteratorProposalReenterWrong",
   "Test262TypedImmutableDefineTests",
   "Test262IteratorProposalInfiniteAudit", "Test262IteratorProposalInfiniteBoundary",
   "Test262IteratorProposalInfiniteOrdinary", "Test262IteratorProposalInfiniteWrong",
