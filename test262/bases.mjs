@@ -168,6 +168,7 @@ const groups = {
   ReplayTemporalFuture: ["TemporalFuture"],
   ReplayTemporalRejectLoop: ["TemporalRejectLoop"],
   ReplayTemporalDurationReject: ["TemporalDurationReject"],
+  ReplayTemporalFraction: ["TemporalFraction"],
   ReplayTemporalAlias: ["TemporalAlias"],
   ReplayTemporalFault: ["TemporalFault"],
   ReplayTemporalMerge: ["TemporalMerge"],
@@ -1391,6 +1392,7 @@ const groups = {
   ReplayArraySpliceWrites: ["ArraySpliceWrites","ArraySpliceWritesLog"],
   ReplayArraySortAbort: ["ArraySortAbort","ArraySortAbortLog"],
   ReplayArraySortPair: ["ArraySortPairSloppy","ArraySortPairCalls"],
+  ReplayArraySortDelete: ["ArraySortDelete"],
   ReplayArrayJoinGrowth: ["ArrayJoinGrowth"],
   ReplayTypedJoinGrowth: ["TypedJoinGrowth"],
   ReplayTypedJoinOnce: ["TypedJoinOnce"],
@@ -1595,6 +1597,7 @@ const groups = {
   ReplayFunctionDescriptor: ["FunctionDescriptor"],
   ReplayEnumerateIntrinsicIndex: ["EnumerateIntrinsicIndex"],
   ReplayEnumerateGlobalMap: ["EnumerateGlobalMap"],
+  ReplayFunctionConsistency: ["FunctionConsistency"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

@@ -2288,5 +2288,10 @@
     "path": "test/built-ins/Array/prototype/sort/bug_596_1.js",
     "profile": "arraySortPairCalls",
     "sha256": "08e0aec81605b917b442ea8e8ae6789ee1e49214121b8a540d04cfdcf464cf34"
+  },
+  {
+    "path": "test/built-ins/Array/prototype/sort/delete-holes.js",
+    "profile": "arraySortDelete",
+    "sha256": "c82e0f572cb0aa632af7265e17e1b69adeebab94491a11a976f483d7195d75f3"
   }
 ]

@@ -23,6 +23,7 @@ import Test262DescriptorRepeat
 import Test262FunctionDescriptor
 import Test262EnumerateIntrinsicIndex
 import Test262EnumerateGlobalMap
+import Test262FunctionConsistency
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -186,6 +187,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := EnumerateGlobalMap.lexAll body | none
     let p ← EnumerateGlobalMap.parse ts
     guard (EnumerateGlobalMap.check p)
+    return kind
+  | ["functionConsistency"] => do
+    guard (headerOK header)
+    let .ok ts := FunctionConsistency.lexAll body | none
+    let p ← FunctionConsistency.parse ts
+    guard (FunctionConsistency.check p)
     return kind
   | _ => none
 
