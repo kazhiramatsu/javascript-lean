@@ -49567,5 +49567,12 @@
   ],
   "numericUnits": [
     "test/built-ins/parseFloat/S15.1.2.3_A6.js"
+  ],
+  "functionDescriptor": [
+    "test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-3-15.js"
+  ],
+  "functionDescriptorDynamic": [
+    "test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-187.js",
+    "test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-188.js"
   ]
 }

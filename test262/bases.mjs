@@ -1588,6 +1588,7 @@ const groups = {
   ReplayEnumerateOwnFlag: ["EnumerateOwnFlag"],
   ReplayPrototypeInstance: ["PrototypeInstance"],
   ReplayDescriptorRepeat: ["DescriptorRepeat"],
+  ReplayFunctionDescriptor: ["FunctionDescriptor"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

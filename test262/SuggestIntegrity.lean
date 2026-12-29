@@ -20,6 +20,7 @@ import Test262ErrorIntegrity
 import Test262EnumerateOwnFlag
 import Test262PrototypeInstance
 import Test262DescriptorRepeat
+import Test262FunctionDescriptor
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -165,6 +166,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := DescriptorRepeat.lexAll body | none
     let p ← DescriptorRepeat.parse ts
     guard (DescriptorRepeat.check p)
+    return kind
+  | ["functionDescriptor"] | ["functionDescriptorDynamic"] => do
+    guard (headerOK header)
+    let .ok ts := FunctionDescriptor.lexAll body | none
+    let p ← FunctionDescriptor.parse ts
+    guard (FunctionDescriptor.check (kind == "functionDescriptorDynamic") p)
     return kind
   | _ => none
 
