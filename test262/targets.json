@@ -50080,6 +50080,7 @@
     "test/built-ins/Date/S15.9.3.1_A3_T6.1.js",
     "test/built-ins/Date/S15.9.3.1_A3_T6.2.js"
   ],
+  "mathSum": [],
   "generatorResource": [
     "test/language/statements/using/initializer-disposed-at-end-of-generatorbody.js"
   ],
@@ -50544,5 +50545,10 @@
     "test/language/asi/S7.9_A9_T5.js",
     "test/language/asi/S7.9_A9_T9.js",
     "test/language/asi/do-while-same-line.js"
+  ],
+  "dateJSONTrack": [
+    "test/built-ins/Date/prototype/toJSON/invoke-arguments.js",
+    "test/built-ins/Date/prototype/toJSON/to-primitive-symbol.js",
+    "test/built-ins/Date/prototype/toJSON/to-primitive-value-of.js"
   ]
 }

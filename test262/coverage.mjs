@@ -31,6 +31,7 @@ import { withResizeDifference, validateWithResizeDifference } from "./typed-with
 import { regionPath, regionProfile, validateRegionArgs } from "./species-region.mjs";
 import { callTailPath, callTailProfile, validateCallTail } from "./call-tail.mjs";
 import { tailPath, templateTailProfile, validateTemplateTail } from "./template-tail.mjs";
+import { mathSumProfile, validateMathSum } from "./math-sum.mjs";
 import { sumPath, validateSum } from "./sum-precise.mjs";
 import { variantPath, validateVariant } from "./intl-variants.mjs";
 import { regExpSetFoldPath, validateRegExpSetFold } from "./regexp-set-fold.mjs";
@@ -80,7 +81,9 @@ function add(group, row, proved) {
 // Check the same routing policy on source rows before launching proofs
 // and independently on the submitted receipts during collection.
 export function differenceMetadata(row,profile) {
-  if (Object.hasOwn(orderConflicts,profile)) {
+  if (mathSumProfile(row.path) || profile.startsWith("mathSum")) {
+    validateMathSum(row,profile);
+  } else if (Object.hasOwn(orderConflicts,profile)) {
     orderMetadata(row,profile);
     assert.equal(orderDifference(row.path)?.path,row.path);
   } else if (profile === "moduleDeferred") {
@@ -260,6 +263,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     assert.ok(!uint8LimitDifference(path),"unexpected Base64 capacity credit");
     assert.notEqual(path,emptySharedPath,"unexpected empty shared slice credit");
     assert.notEqual(path,atomicLockFreePath,"unexpected fractional atomic size credit");
+    assert.ok(!mathSumProfile(path),"unexpected precise sum credit for " + path);
     assert.ok(!atomicCapturedProfile(path),"unexpected atomic length credit for " + path);
     assert.ok(!atomicRevalidateDifference(path),"unexpected atomics credit for " + path);
     assert.ok(!withResizeDifference(path),"unexpected resize credit for " + path);

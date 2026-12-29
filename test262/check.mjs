@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { proposalProfile, proposalMetadata, isProposalProfile } from "./iterator-unavailable.mjs";
 import { asiPath, asiMetadata, asiReport, observeAsi } from "./asi.mjs";
+import { mathSumProfile, mathSumPaths, validateMathSum, mathSumDiagnostic, observeMathSumAbsent } from "./math-sum.mjs";
 import { compareScripts } from "./script-workers.mjs";
 import { chainAwaitMetadata } from "./chain-await.mjs";
 import { optionalAwaitMetadata } from "./optional-await.mjs";
@@ -4947,8 +4948,15 @@ const modules = [
   "Test262AsiEval",
   "Test262Asi",
   "Test262AsiReport",
+  "Test262MathSumState", "Test262MathSumResult", "Test262MathSumSteps", "Test262MathSumArray",
+  "Test262MathSumRead", "Test262MathSum",
+  "Test262DateJSONTrackState", "Test262DateJSONTrackRun", "Test262DateJSONTrackRead",
+  "Test262DateJSONTrack",
 ];
 const checks = [
+  "Test262DateJSONTrackAudit", "Test262DateJSONTrackBoundary", "Test262DateJSONTrackOrdinary",
+  "Test262DateJSONTrackWrong",
+  "Test262MathSumTests",
   "Test262AsiTests",
   "Test262IteratorZipOpenTests",
   "Test262DateJSONAbruptAudit", "Test262DateJSONAbruptBoundary", "Test262DateJSONAbruptOrdinary",
@@ -7335,6 +7343,7 @@ const profiles = {
   iteratorZipIntrinsic: { phase: "positive", template: "IteratorZipIntrinsic" },
   iteratorZipOpen: { phase: "positive", template: "IteratorZipOpen" },
   asiFlow: { phase: "positive", template: "AsiFlow" },
+  mathSum: { phase: "positive", template: "MathSum" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -8678,6 +8687,7 @@ const profiles = {
   dateHintReject: { phase: "positive", template: "DateHintReject" },
   dateUnbound: { phase: "positive", template: "DateUnbound" },
   dateJSONAbrupt: { phase: "positive", template: "DateJSONAbrupt" },
+  dateJSONTrack: { phase: "positive", template: "DateJSONTrack" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -9574,6 +9584,9 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/Date/prototype/toJSON/invoke-arguments.js","dateJSONTrack"],
+  ["test/built-ins/Date/prototype/toJSON/to-primitive-symbol.js","dateJSONTrack"],
+  ["test/built-ins/Date/prototype/toJSON/to-primitive-value-of.js","dateJSONTrack"],
   ["test/built-ins/Date/prototype/toJSON/invoke-abrupt.js","dateJSONAbrupt"],
   ["test/built-ins/Date/prototype/toJSON/to-primitive-abrupt.js","dateJSONAbrupt"],
   ["test/built-ins/Date/prototype/Symbol.toPrimitive/called-as-function.js","dateUnbound"],
@@ -9856,6 +9869,7 @@ export function route(row, profile) {
   assert.ok(!isDiagnostic(row.path), "diagnostic cannot receive coverage " + row.path);
   assert.ok(Object.hasOwn(profiles, profile), "unknown proof profile " + profile);
   assert.equal(row.phase, profiles[profile].phase, row.path);
+  if (mathSumProfile(row.path) || profile.startsWith("mathSum")) return validateMathSum(row,profile);
   if (profile === "asiFlow" || asiPath(row.path)) return asiMetadata(row,profile);
   if (proposalProfile(row.path) || isProposalProfile(profile)) return proposalMetadata(row,profile);
   if (["generatorResource","asyncGeneratorResource"].includes(profile) || generatorResourceSite(row.path))
@@ -9877,6 +9891,8 @@ export function route(row, profile) {
   }
   if (integrityProfiles.has(profile)) {
     assert.equal(integrityTargets.get(row.path),profile,row.path);
+    if (profile === "dateJSONTrack") assert.deepEqual(row.features,
+      row.path.endsWith("/to-primitive-symbol.js") ? ["Symbol","Symbol.toPrimitive"] : [],row.path);
     if (typedIntegrityProfiles.has(profile)) typedIntegrityMetadata(row,profile);
     if (["generatorYieldGlobal","generatorCaptured","generatorFrozen","generatorFrozenStrict"].includes(profile)) {
       const flags = ["generatorFrozenStrict"].includes(profile) ? ["onlyStrict"] : ["noStrict"];
@@ -10565,6 +10581,7 @@ function inputs(inventory, targets) {
       assert.ok(!regionPath(path), "reserved subarray constructor disagreement " + path);
       assert.ok(!callTailPath(path), "reserved tail call disagreement " + path);
       assert.ok(!tailPath(path), "reserved strict tail call disagreement " + path);
+      assert.ok(!mathSumProfile(path), "reserved Math.sumPrecise call disagreement " + path);
       assert.ok(!sumPath(path), "reserved Math.sumPrecise disagreement " + path);
       assert.ok(!variantPath(path), "reserved Locale descriptor disagreement " + path);
       assert.ok(!regExpSetFoldPath(path), "reserved set folding disagreement " + path);
@@ -11108,6 +11125,7 @@ export function disagreements(inventory, cases, manifest) {
   const seen = new Set(cases.map(c => c.row.path));
   return groups.flatMap(({ profile, phase, expected, observed, message, files }) => {
     const supported = {
+      mathSum: ["positive", null, "TypeError"],
       asyncDisposeReturn: ["positive", null, "Test262Error"],
       asyncEvalParams: ["positive", null, "double $DONE"],
       generatorEvalParams: ["positive", null, "Test262Error"],
@@ -11170,7 +11188,10 @@ export function disagreements(inventory, cases, manifest) {
     };
     assert.ok(Object.hasOwn(supported, profile));
     assert.deepEqual([phase, expected, observed], supported[profile]);
-    if (profile === "asyncDisposeReturn") {
+    if (profile.startsWith("mathSum")) {
+      assert.deepEqual(files,mathSumPaths(profile));
+      assert.deepEqual([observed,message],mathSumDiagnostic(profile));
+    } else if (profile === "asyncDisposeReturn") {
       assert.deepEqual(files,[disposeDifference]);
       assert.equal(message,disposeFailure);
     } else if (evalProfile(profile)) {
@@ -11330,6 +11351,7 @@ export function observeDisagreement({ row, source, profile, dependencies }, harn
   if (profile === "evalSpread") return observeEvalSpread({row,source,profile},harness);
   if (profile === "typedImmutableUint8") return observeTypedImmutableUint8({row,source,profile},harness);
   if (profile === "uint8Limit") return observeUint8LimitDifference({row,source,profile},harness);
+  if (mathSumProfile(row.path)) return observeMathSumAbsent({row,source,profile},harness);
   if (profile === "asyncDisposeReturn") return observeDisposeDifference({row,source,profile},harness);
   if (profile === "bufferSlice") return observeEmptyShared({row,source,profile},harness);
   if (profile === "atomicLockFree") return observeAtomicLockFree({row,source,profile},harness);
@@ -12114,6 +12136,7 @@ export function selectorFor(kind) {
   if (kind === "numberHooks") return "test262/SuggestScalar.lean";
   if (kind === "numberBoxed") return "test262/SuggestScalar.lean";
   if (kind === "asiFlow") return "test262/SuggestAsi.lean";
+  if (kind === "mathSum") return "test262/SuggestScalar.lean";
   if (kind === "mathGather") return "test262/SuggestScalar.lean";
   if (kind === "mathNaN") return "test262/SuggestScalar.lean";
   if (kind === "mathAngle") return "test262/SuggestScalar.lean";
@@ -12315,6 +12338,11 @@ export function suggestionInputs(inventory) {
     if (uint8LimitDifference(row.path)) {
       route(row,"uint8Limit");
       candidates.push(JSON.stringify([row.path,"uint8Limit",...split(inventory.read(row))]));
+      continue;
+    }
+    if (mathSumProfile(row.path) === "mathSum") {
+      route(row,"mathSum");
+      candidates.push(JSON.stringify([row.path,"mathSum",...split(inventory.read(row))]));
       continue;
     }
     if (asiPath(row.path)) {

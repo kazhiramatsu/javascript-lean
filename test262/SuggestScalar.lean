@@ -11,6 +11,7 @@ import Test262MathRound
 import Test262MathScalar
 import Test262MathRandom
 import Test262MathHalf
+import Test262MathSum
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -20,6 +21,12 @@ open JsProof.Test262 JsProof.Values
 
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
+  | ["mathSum"] => do
+    guard (headerOK header)
+    let .ok ts := MathSum.lex body | none
+    let p ← MathSum.parse ts
+    guard (MathSum.approved p)
+    return kind
   | ["scalarArgument"] => do
     guard (headerOK header)
     let .ok ts := ScalarArgument.lex body | none
