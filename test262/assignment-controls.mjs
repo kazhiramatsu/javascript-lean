@@ -619,6 +619,7 @@ export function compareAssignments(harness) {
     ["EnumerateGlobalMap",2,2,"false"],
     ["FunctionConsistency",3,2,"false"],
     ["RegExpConsistency",3,2,"false"],
+    ["ObjectPrototypeCall",2,3,"false"],
     ["DescriptorDiagnostic",2,2,"properties"],
   ]) {
     for (const [suffix, total, valid, include = helper] of [

@@ -25,6 +25,7 @@ import Test262EnumerateIntrinsicIndex
 import Test262EnumerateGlobalMap
 import Test262FunctionConsistency
 import Test262RegExpConsistency
+import Test262ObjectPrototypeCall
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -200,6 +201,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := RegExpConsistency.lexAll body | none
     let p ← RegExpConsistency.parse ts
     guard (RegExpConsistency.check p)
+    return kind
+  | ["objectPrototypeCall"] => do
+    guard (headerOK header)
+    let .ok ts := ObjectPrototypeCall.lexAll body | none
+    let p ← ObjectPrototypeCall.parse ts
+    guard (ObjectPrototypeCall.check p)
     return kind
   | _ => none
 

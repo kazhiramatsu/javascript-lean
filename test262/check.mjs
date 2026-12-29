@@ -38,6 +38,7 @@ import { isChain } from "./temporal-chain.mjs";
 import { isMonthEnd } from "./temporal-end.mjs";
 import { isDay, isSeries } from "./temporal-day.mjs";
 import { futureSite } from "./temporal-future.mjs";
+import { annexMethod, validateAnnexMethod } from "./annex-methods.mjs";
 import { durationRejectionSite } from "./temporal-duration-reject.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
 import { fractionSite } from "./temporal-fractions.mjs";
@@ -4727,8 +4728,19 @@ const modules = [
   "Test262RegExpConsistencyExec", "Test262RegExpConsistencyRun", "Test262RegExpConsistencyRead",
   "Test262RegExpConsistency",
   "Test262UriBindingHeap", "Test262UriBindingProgram", "Test262UriBindingRead", "Test262UriBinding",
+  "Test262ObjectPrototypeCallRealm", "Test262ObjectPrototypeCallRun",
+  "Test262ObjectPrototypeCallRead", "Test262ObjectPrototypeCall",
+  "Test262ArrayWithLimitsRead", "Test262ArrayWithLimitsPrepare", "Test262ArrayWithLimitsCheck",
+  "Test262ArrayWithLimits",
+  "Test262AnnexMethods",
+  "Test262UriEncodeOctets", "Test262UriEncodeInverse", "Test262UriEncodeRun", "Test262UriEncode",
 ];
 const checks = [
+  "Test262UriEncodeTests",
+  "Test262AnnexMethodsTests",
+  "Test262ArrayWithLimitsTests",
+  "Test262ObjectPrototypeCallAudit", "Test262ObjectPrototypeCallBoundary",
+  "Test262ObjectPrototypeCallOrdinary", "Test262ObjectPrototypeCallWrong",
   "Test262UriBindingTests",
   "Test262RegExpConsistencyAudit", "Test262RegExpConsistencyBoundary",
   "Test262RegExpConsistencyOrdinary", "Test262RegExpConsistencyWrong",
@@ -6964,6 +6976,8 @@ const moduleGraphs = new Set([
 const profiles = {
   positive: { phase: "positive", template: "Positive" },
   classes: { phase: "positive", template: "Class" },
+  annexMethods: { phase: "positive", template: "AnnexMethods", includes: ["propertyHelper.js"] },
+  annexConstructors: { phase: "positive", template: "AnnexConstructors", includes: ["isConstructor.js"] },
   properties: { phase: "positive", template: "Properties", includes: ["propertyHelper.js"] },
   classProperties: { phase: "positive", template: "ClassProperty", includes: ["propertyHelper.js"] },
   constants: { phase: "positive", template: "Constants", includes: ["propertyHelper.js"] },
@@ -8242,6 +8256,7 @@ const profiles = {
   enumerateGlobalMap: { phase: "positive", template: "EnumerateGlobalMap" },
   functionConsistency: { phase: "positive", template: "FunctionConsistency" },
   regExpConsistency: { phase: "positive", template: "RegExpConsistency" },
+  objectPrototypeCall: { phase: "positive", template: "ObjectPrototypeCall" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -9129,6 +9144,8 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/Object/prototype/S15.2.4_A1_T2.js","objectPrototypeCall"],
+  ["test/built-ins/Object/prototype/constructor/S15.2.4.1_A1_T2.js","objectPrototypeCall"],
   ["test/built-ins/Object/internals/DefineOwnProperty/consistent-value-regexp-dollar1.js","regExpConsistency"],
   ["test/built-ins/Object/internals/DefineOwnProperty/consistent-writable-regexp-dollar1.js","regExpConsistency"],
   ["test/built-ins/Object/internals/DefineOwnProperty/consistent-value-function-arguments.js","functionConsistency"],
@@ -9231,6 +9248,7 @@ export function route(row, profile) {
   assert.ok(!isDiagnostic(row.path), "diagnostic cannot receive coverage " + row.path);
   assert.ok(Object.hasOwn(profiles, profile), "unknown proof profile " + profile);
   assert.equal(row.phase, profiles[profile].phase, row.path);
+  if (profile === "annexMethods" || profile === "annexConstructors") validateAnnexMethod(row,profile);
   if (arrayEffectsProfiles.has(profile)) {
     assert.equal(arrayEffectsTargets.get(row.path),profile,row.path);
     const flags = profile === "arraySortPairSloppy" ? ["noStrict"] : [];
@@ -11465,6 +11483,7 @@ export function selectorFor(kind) {
   if (atomicRetryProfile(kind)) return "test262/SuggestCall.lean";
   if (atomicAgentProfile(kind)) return "test262/SuggestCall.lean";
   if (asyncAtomicAgentProfile(kind)) return "test262/SuggestAgentJobs.lean";
+  if (kind === "annexMethods" || kind === "annexConstructors") return "test262/SuggestAnnexMethods.lean";
   if (kind === "temporalFraction" || kind === "temporalDurationReject" || kind === "temporalRejectLoop" || kind === "temporalFuture" || kind === "temporalAlias" || kind === "temporalFault" || kind === "temporalYearTable" || kind === "temporalSpan" || kind === "temporalCycle" || kind === "temporalOrdinal") return "test262/SuggestCivil.lean";
   if (distanceProfiles.has(kind) || moveProfiles.has(kind) || kind === "temporalBoundary" || kind === "temporalChain" || kind === "temporalSeries" || kind === "temporalEnd" || kind === "temporalDay" || kind === "temporalMerge") return "test262/SuggestCivil.lean";
   if (["atomicViews"].includes(kind)) return "test262/SuggestCall.lean";
@@ -11603,6 +11622,12 @@ export function suggestionInputs(inventory) {
     if (uint8LimitDifference(row.path)) {
       route(row,"uint8Limit");
       candidates.push(JSON.stringify([row.path,"uint8Limit",...split(inventory.read(row))]));
+      continue;
+    }
+    const annex = annexMethod(row.path);
+    if (annex) {
+      route(row,annex);
+      candidates.push(JSON.stringify([row.path,annex,...split(inventory.read(row))]));
       continue;
     }
     const integrity = integrityTargets.get(row.path);

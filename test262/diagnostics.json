@@ -2293,5 +2293,15 @@
     "path": "test/built-ins/Array/prototype/sort/delete-holes.js",
     "profile": "arraySortDelete",
     "sha256": "c82e0f572cb0aa632af7265e17e1b69adeebab94491a11a976f483d7195d75f3"
+  },
+  {
+    "path": "test/built-ins/Array/prototype/with/index-bigger-or-eq-than-length.js",
+    "profile": "arrayWithLimits",
+    "sha256": "e5b94e61665232f16081f51fbf43a976fb2086ebf14b8b9b664564578e118961"
+  },
+  {
+    "path": "test/built-ins/Array/prototype/with/index-smaller-than-minus-length.js",
+    "profile": "arrayWithLimits",
+    "sha256": "970e1f550fa6d999a3df154c3b9658ea70e764dc78fe4bbca425850407eaf845"
   }
 ]
