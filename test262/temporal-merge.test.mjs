@@ -12,7 +12,11 @@ test("calendar years retain their era near the beginning of the common era", () 
   assert.equal(civilYear("gregory",0).widths[1],29);
   assert.equal(civilYear("hebrew",5784).widths.length,13);
   assert.equal(civilYear("hebrew",5783).widths.length,12);
-  assert.throws(() => civilYear("islamic-umalqura",1601));
+  for (const year of [1299,1601]) {
+    assert.deepEqual(civilYear("islamic-umalqura",year),civilYear("islamic-civil",year));
+  }
+  assert.throws(() => civilYear("islamic-umalqura",10001));
+  assert.throws(() => civilYear("persian",1502));
   assert.throws(() => civilYear("dangi",1899));
   assert.throws(() => civilYear("chinese",2101));
 });

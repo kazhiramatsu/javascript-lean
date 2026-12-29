@@ -106,6 +106,8 @@ export function validateYear(calendar,year) {
 
 export function checkCivilTables(full = false) {
   if (full) {
+    for (const year of [1299,1601]) validateYear("islamic-umalqura",year);
+    for (const year of [-621,-1,0,1,1501]) validateYear("persian",year);
     for (const [calendar,rows] of tables()) {
       const start = calendar === "islamic-umalqura" ? 1300 : 1900;
       for (let i=0;i<rows.length;i++) validateYear(calendar,start+i);
