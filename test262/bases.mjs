@@ -1151,6 +1151,10 @@ const groups = {
   ReplayTypedWithValues: ["TypedWithValues"],
   ReplayTypedWithCalls: ["TypedWithCalls"],
   ReplayTypedWithEdit: ["TypedWithEdit"],
+  ReplayTypedWithResize: ["TypedWithResize"],
+  ReplayTypedWithExtend: ["TypedWithExtend"],
+  ReplayTypedWithShrink: ["TypedWithShrink"],
+  ReplayTypedWithDraftShrink: ["TypedWithDraftShrink"],
   ReplayDescriptorView: ["DescriptorView"],
   ReplayDescriptorLine: ["DescriptorLine"],
   ReplayDescriptorFactory: ["DescriptorFactory"],
@@ -1201,6 +1205,7 @@ const groups = {
   ReplayEnumerationIntrinsic: ["EnumerationIntrinsic"],
   ReplayIteratorSurface: ["IteratorSurface"],
   ReplayIteratorInputs: ["IteratorInputs"],
+  ReplayIteratorClosure: ["IteratorClosure"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

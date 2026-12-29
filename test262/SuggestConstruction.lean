@@ -58,6 +58,7 @@ import Test262TypedDefine
 import Test262TypedRelative
 import Test262TypedWith
 import Test262TypedWithEdit
+import Test262TypedWithResize
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -585,6 +586,38 @@ private def typedWithEditCandidate (body : String) : Bool :=
     | some p => TypedWithEdit.verify p
     | none => false
 
+private def typedWithResizeCandidate (body : String) : Bool :=
+  match TypedWithResize.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedWithResize.parse .resize ts with
+    | some p => TypedWithResize.verify .resize p
+    | none => false
+
+private def typedWithExtendCandidate (body : String) : Bool :=
+  match TypedWithResize.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedWithResize.parse .extend ts with
+    | some p => TypedWithResize.verify .extend p
+    | none => false
+
+private def typedWithShrinkCandidate (body : String) : Bool :=
+  match TypedWithResize.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedWithResize.parse .shrink ts with
+    | some p => TypedWithResize.verify .shrink p
+    | none => false
+
+private def typedWithDraftShrinkCandidate (body : String) : Bool :=
+  match TypedWithResize.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedWithResize.parse .draft ts with
+    | some p => TypedWithResize.verify .draft p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedCtorProto"] => do
@@ -846,6 +879,22 @@ private def choose (kind header body : String) : Option String :=
   | ["typedWithEdit"] => do
     guard (headerOK header)
     guard (typedWithEditCandidate body)
+    return kind
+  | ["typedWithResize"] => do
+    guard (headerOK header)
+    guard (typedWithResizeCandidate body)
+    return kind
+  | ["typedWithExtend"] => do
+    guard (headerOK header)
+    guard (typedWithExtendCandidate body)
+    return kind
+  | ["typedWithShrink"] => do
+    guard (headerOK header)
+    guard (typedWithShrinkCandidate body)
+    return kind
+  | ["typedWithDraftShrink"] => do
+    guard (headerOK header)
+    guard (typedWithDraftShrinkCandidate body)
     return kind
   | _ => none
 
