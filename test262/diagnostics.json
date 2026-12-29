@@ -1548,5 +1548,20 @@
     "path": "test/built-ins/Iterator/prototype/includes/argument-effect-order.js",
     "profile": "iteratorProposalOrder",
     "sha256": "a09cbfe1ce81bb7a21914741d1ef0e73c60426fb83a877e2500b46beec749d77"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/skipped-elements-not-a-number.js",
+    "profile": "iteratorProposalSkipped",
+    "sha256": "63af539cc55c097e7e35c19556994e2b9e62202eeacf257180252f050d4303f8"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/skipped-elements-no-coercion.js",
+    "profile": "iteratorProposalSkipped",
+    "sha256": "f9a62bdc992a32bb4a29c0d3b1cd936ae7e44b99ed31de6100c79c033681be18"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/skipped-elements-too-large-rangeerror.js",
+    "profile": "iteratorProposalSkipped",
+    "sha256": "e89f692ffc14f4286aee0851a6c7ef0c3bfe97f80de38831800fb332338088b2"
   }
 ]

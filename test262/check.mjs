@@ -4164,8 +4164,13 @@ const modules = [
   "Test262IteratorProposalOrderRead", "Test262IteratorProposalOrder",
   "Test262TypedImmutableDescriptorSyntax", "Test262TypedImmutableDescriptorCells",
   "Test262TypedImmutableDescriptorProbe", "Test262TypedImmutableDescriptor",
+  "Test262IteratorProposalSkippedRealm", "Test262IteratorProposalSkippedRun",
+  "Test262IteratorProposalSkippedSteps", "Test262IteratorProposalSkippedTerms",
+  "Test262IteratorProposalSkippedRead", "Test262IteratorProposalSkipped",
 ];
 const checks = [
+  "Test262IteratorProposalSkippedAudit", "Test262IteratorProposalSkippedBoundary",
+  "Test262IteratorProposalSkippedOrdinary", "Test262IteratorProposalSkippedWrong",
   "Test262TypedImmutableDescriptorTests",
   "Test262IteratorProposalOrderAudit", "Test262IteratorProposalOrderBoundary",
   "Test262IteratorProposalOrderOrdinary", "Test262IteratorProposalOrderWrong",

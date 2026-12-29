@@ -277,8 +277,8 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.divergences.files, 0);
   assert.equal(summary.moduleOutcomes.positive.diagnostics,1);
   assert.equal(summary.moduleOutcomes.positive.matched,0);
-  assert.deepEqual(summary.findings, { files: 310, variants: 579 });
-  assert.equal(summary.pending["Proposal difference"], 105);
+  assert.deepEqual(summary.findings, { files: 313, variants: 585 });
+  assert.equal(summary.pending["Proposal difference"], 108);
   assert.equal(summary.pending["Implementation-defined rendering"], 28);
   assert.equal(summary.pending["Implementation-defined approximation"], 7);
   assert.equal(summary.pending["Host assumption"], 39);
@@ -293,7 +293,7 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.match(notes, /Separate diagnostics/);
   assert.equal(notes.match(/Both waiters must register/g).length,4);
   assert.equal(notes.match(/Each waiter must register/g).length,2);
-  assert.equal(notes.match(/Proposal method/g).length,103);
+  assert.equal(notes.match(/Proposal method/g).length,106);
   assert.equal(notes.match(/Two mapped values/g).length,1);
   assert.equal(notes.match(/The measured interval must reach/g).length,18);
   assert.equal(notes.match(/The polling loop checks/g).length,3);

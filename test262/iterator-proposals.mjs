@@ -4,6 +4,7 @@ import { noCoerceCase, traceIteratorProposalCatches } from "./iterator-proposal-
 import { firstExpectation, traceIteratorProposalAssertions } from "./iterator-proposal-assertions.mjs";
 import { traceIteratorProposalReceiver } from "./iterator-proposal-receiver.mjs";
 import { orderExpectation } from "./iterator-proposal-order.mjs";
+import { skippedExpectation } from "./iterator-proposal-skipped.mjs";
 import { stepChecks, stepExpectation } from "./iterator-proposal-steps.mjs";
 import { scripts } from "./function-checked.mjs";
 import { sha256 } from "./inventory.mjs";
@@ -32,6 +33,8 @@ const absentValidation = new Map([
   ["windows/argument-validation-failure-close-throws","return getter is still consulted Expected SameValue(«0», «1») to be true"]
 ]);
 const profileFor = new Map([
+  ...["skipped-elements-no-coercion","skipped-elements-not-a-number","skipped-elements-too-large-rangeerror"]
+    .map(x=>[x,"iteratorProposalSkipped"]),
   ["argument-effect-order","iteratorProposalOrder"],
   ["underlying-iterator-not-closed-when-step-throws","iteratorProposalInherited"],
   ...["completed-after-abrupt-completion","get-return-method-throws","iterator-return-method-throws",
@@ -59,7 +62,7 @@ export function validateIteratorProposal(row,profile) {
   assert.ok(found,path);
   const [,method,check]=found;
   assert.ok(iteratorProposalProfiles.has(profile),path);
-  if (profile==="iteratorProposalArrays") assert.equal(method,"includes",path);
+  if (profile==="iteratorProposalArrays" || profile==="iteratorProposalSkipped") assert.equal(method,"includes",path);
   const message=absentValidation.get(method+"/"+check);
   const generator=noCoerceCase(method,check);
   const result = check==="iterator-already-exhausted" && method==="includes";
@@ -174,7 +177,7 @@ function observe(row,source,harness,mode,spec) {
   const present=inspectIteratorMember(ctx,method,label);
   const run=()=>script.runInContext(ctx,{timeout:1000});
   const expected=firstExpectation(method,check,present) ?? stepExpectation(method,check,present)
-    ?? orderExpectation(method,check,present);
+    ?? orderExpectation(method,check,present) ?? skippedExpectation(method,check,present);
   if (expected || check==="this-non-object") {
     if (expected && expected.outcome!=="normal") {
       assert.throws(run,e=>{
