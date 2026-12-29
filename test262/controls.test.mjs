@@ -221,6 +221,19 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
       ...row, path: f.path, sha256: f.sha256, includes: ["nativeFunctionMatcher.js"],
       harness: [...row.harness, "nativeFunctionMatcher.js"],
     }];
+    if (f.profile === "atomicWindow2023") return [f.path,{
+      ...row,path:f.path,sha256:f.sha256,features:["Atomics"],flags:[],
+      includes:["atomicsHelper.js"],harness:[...row.harness,"atomicsHelper.js"],
+    }];
+    if (f.profile.startsWith("atomicSuspend2023")) {
+      const worker=f.profile.endsWith("Worker");
+      const includes=worker?["atomicsHelper.js"]:[];
+      const features=["Atomics",...(f.path.includes("/bigint/")?["BigInt"]:[]),"SharedArrayBuffer",
+        ...(!worker && !f.path.endsWith("negative-timeout.js")?["Symbol","Symbol.toPrimitive"]:[]),
+        "TypedArray"];
+      return [f.path,{...row,path:f.path,sha256:f.sha256,features,includes,
+        flags:worker?[]:["CanBlockIsTrue"],harness:[...row.harness,...includes]}];
+    }
     if (f.profile === "atomicBatch" || f.profile === "atomicSignal" || f.profile === "atomicFifo") return [f.path, {
       ...row, path:f.path, sha256:f.sha256, flags:[],
       features:["Atomics",...(f.path.includes("/bigint/") ? ["BigInt"] : []),"SharedArrayBuffer","TypedArray"],
@@ -297,7 +310,7 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.divergences.files, 0);
   assert.equal(summary.moduleOutcomes.positive.diagnostics,1);
   assert.equal(summary.moduleOutcomes.positive.matched,0);
-  assert.deepEqual(summary.findings, { files: 346, variants: 647 });
+  assert.deepEqual(summary.findings, { files: 361, variants: 677 });
   assert.equal(summary.pending["Proposal difference"], 132);
   assert.equal(summary.pending["Implementation-defined rendering"], 28);
   assert.equal(summary.pending["Implementation-defined approximation"], 7);
@@ -306,7 +319,7 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.pending["Global binding"], 2);
   assert.equal(summary.pending["Declaration completion"], 32);
   assert.equal(summary.pending["Switch completion"], 2);
-  assert.equal(summary.pending["Edition difference"], 43);
+  assert.equal(summary.pending["Edition difference"], 58);
   assert.equal(summary.pending["Unhandled rejection"], 51);
   assert.ok(rows.every(r => r.status === "pending"));
   const notes = differences(summary, rows);
@@ -338,6 +351,17 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
     assert.throws(()=>route(base,"typedSetSameResize"),/diagnostic cannot receive coverage/);
     for (const patch of [{includes:[]},{features:[]},{sha256:""},{modes:["strict"]},
         {flags:["onlyStrict"]},{harness:[]}]) {
+      const changed=new Map(files);
+      changed.set(item.path,{...base,...patch});
+      assert.throws(()=>coverage({...corpus,files:changed},[],[],[],reports));
+    }
+  }
+  assert.equal(notes.match(/The ES2023 timeout steps/g).length,15);
+  for (const item of reports.filter(f=>f.profile.startsWith("atomicSuspend2023") || f.profile==="atomicWindow2023")) {
+    const base=files.get(item.path);
+    assert.throws(()=>route(base,"atomicViews"),/diagnostic cannot receive coverage/);
+    for (const patch of [{modes:["strict"]},{features:[]},{flags:["async"]},{sha256:""},
+        {includes:["sta.js"]},{harness:[]}]) {
       const changed=new Map(files);
       changed.set(item.path,{...base,...patch});
       assert.throws(()=>coverage({...corpus,files:changed},[],[],[],reports));

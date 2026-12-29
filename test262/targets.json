@@ -47947,5 +47947,18 @@
     "test/built-ins/Date/prototype/S15.9.5_A40_T1.js",
     "test/built-ins/Date/prototype/S15.9.5_A41_T1.js",
     "test/built-ins/Date/prototype/S15.9.5_A42_T1.js"
+  ],
+  "typedNaNCopy": [
+    "test/built-ins/TypedArray/prototype/copyWithin/bit-precision.js",
+    "test/built-ins/TypedArray/prototype/slice/bit-precision.js"
+  ],
+  "typedNaNOrigin": [
+    "test/built-ins/TypedArray/prototype/map/return-new-typedarray-conversion-operation-consistent-nan.js",
+    "test/built-ins/TypedArrayConstructors/ctors/object-arg/conversion-operation-consistent-nan.js"
+  ],
+  "typedNaNCompare": [
+    "test/built-ins/TypedArray/prototype/fill/fill-values-conversion-operations-consistent-nan.js",
+    "test/built-ins/TypedArrayConstructors/internals/DefineOwnProperty/conversion-operation-consistent-nan.js",
+    "test/built-ins/TypedArrayConstructors/internals/Set/conversion-operation-consistent-nan.js"
   ]
 }

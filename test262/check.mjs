@@ -61,6 +61,7 @@ import { typedSetResizeProfile, typedSetResizeMetadata, typedSetResizePlan } fro
 import { typedSetCastResizeProfile, typedSetCastResizeMetadata, typedSetCastResizePlan } from "./typed-set-cast-resize.mjs";
 import { typedSetSameResizeProfile, typedSetSameResizeMetadata, typedSetSameResizePlan } from "./typed-set-same-resize.mjs";
 import { typedSliceCastProfile, typedSliceCastMetadata, typedSliceCastPlan } from "./typed-slice-cast.mjs";
+import { typedNaNProfile, typedNaNMetadata, typedNaNPlan } from "./typed-nan.mjs";
 import { typedSetRetryProfile, typedSetRetryMetadata, typedSetRetryPlan } from "./typed-set-retry.mjs";
 import { typedStaticEditProfile, typedStaticEditMetadata, typedStaticEditPlan } from "./typed-static-edit.mjs";
 import { typedCtorNewProfile, typedCtorNewMetadata, typedCtorNewPlan } from "./typed-ctor-new.mjs";
@@ -4233,8 +4234,26 @@ const modules = [
   "Test262MathExactRun", "Test262MathExactTrace", "Test262MathExactRead", "Test262MathExact",
   "Test262IntrinsicPresenceState", "Test262IntrinsicPresenceCall", "Test262IntrinsicPresenceRead",
   "Test262IntrinsicPresence",
+  "Test262TypedNaNCopyInputs", "Test262TypedNaNCopyBytes", "Test262TypedNaNCopyRead",
+  "Test262TypedNaNCopyWithin", "Test262TypedNaNCopySlice", "Test262TypedNaNCopy",
+  "Test262TypedNaNOriginPolicy", "Test262TypedNaNOriginMap", "Test262TypedNaNOriginRead",
+  "Test262TypedNaNOrigin",
+  "ObjectBufferOverlay", "Test262TypedNaNCompareSyntax", "Test262TypedNaNCompareRead",
+  "Test262TypedNaNCompareInputs", "Test262TypedNaNCompareMemory", "Test262TypedNaNCompareEffects",
+  "Test262TypedNaNCompareBatch", "Test262TypedNaNCompareLoop", "Test262TypedNaNCompare",
+  "Test262AtomicSuspendQueue", "Test262AtomicSuspendConversion", "Test262AtomicSuspendSequence",
+  "Test262AtomicSuspendMemory", "Test262AtomicSuspendRun", "Test262AtomicSuspendDirect",
+  "Test262AtomicSuspendWorker", "Test262AtomicSuspend",
+  "Test262AtomicWindowIndex", "Test262AtomicWindowMemory", "Test262AtomicWindowWait",
+  "Test262AtomicWindowMailbox", "Test262AtomicWindowRun", "Test262AtomicWindowRead",
+  "Test262AtomicWindow",
 ];
 const checks = [
+  "Test262AtomicWindowTests",
+  "Test262AtomicSuspendTests",
+  "Test262TypedNaNCompareTests",
+  "Test262TypedNaNOriginTests",
+  "Test262TypedNaNCopyTests",
   "Test262IntrinsicPresenceAudit", "Test262IntrinsicPresenceBoundary",
   "Test262IntrinsicPresenceOrdinary", "Test262IntrinsicPresenceWrong",
   "Test262MathExactAudit", "Test262MathExactBoundary", "Test262MathExactOrdinary",
@@ -7894,6 +7913,9 @@ const profiles = {
   typedSliceCast: { phase: "positive", template: "TypedSliceCast", includes: ["testTypedArray.js","compareArray.js"] },
   mathExact: { phase: "positive", template: "MathExact" },
   intrinsicPresence: { phase: "positive", template: "IntrinsicPresence" },
+  typedNaNCopy: { phase: "positive", template: "TypedNaNCopy", includes: ["nans.js","compareArray.js","testTypedArray.js"] },
+  typedNaNOrigin: { phase: "positive", template: "TypedNaNOrigin", includes: ["nans.js","testTypedArray.js","compareArray.js"] },
+  typedNaNCompare: { phase: "positive", template: "TypedNaNCompare", includes: ["nans.js","testTypedArray.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -8332,6 +8354,7 @@ export function route(row, profile) {
   if (["typedSetCastResize"].includes(profile)) return typedSetCastResizeMetadata(row,profile);
   if (profile === "typedSetSameResize") return typedSetSameResizeMetadata(row,profile);
   if (profile === "typedSliceCast") return typedSliceCastMetadata(row,profile);
+  if (profile.startsWith("typedNaN") || typedNaNProfile(row.path)) return typedNaNMetadata(row,profile);
   if (["typedSetRetry"].includes(profile)) return typedSetRetryMetadata(row,profile);
   if (["typedFromDetach","typedFromShrink","typedOfEdit","typedFromTruncate"].includes(profile)) return typedStaticEditMetadata(row,profile);
   if (profile === "typedCtorNew") return typedCtorNewMetadata(row,profile);
@@ -9137,6 +9160,7 @@ export function observe({ row, source, profile }, harness) {
     : ["typedSetCastResize"].includes(profile) ? typedSetCastResizePlan(row,source,harness,profile)
     : profile === "typedSetSameResize" ? typedSetSameResizePlan(row,source,harness,profile)
     : profile === "typedSliceCast" ? typedSliceCastPlan(row,source,harness,profile)
+    : profile.startsWith("typedNaN") ? typedNaNPlan(row,source,harness,profile)
     : ["typedSetRetry"].includes(profile) ? typedSetRetryPlan(row,source,harness,profile)
     : ["typedFromDetach","typedFromShrink","typedOfEdit","typedFromTruncate"].includes(profile) ? typedStaticEditPlan(row,source,harness,profile)
     : profile === "typedCtorNew" ? typedCtorNewPlan(row,source,harness,profile)
@@ -10070,7 +10094,8 @@ export function selectorFor(kind) {
   if (["typedSetResize"].includes(kind)) return "test262/SuggestTypedStatic.lean";
   if (["typedSetCastResize"].includes(kind)) return "test262/SuggestTypedStatic.lean";
   if (immutableFeature(kind)) return "test262/SuggestTypedStatic.lean";
-  if (["typedChangePreserves","typedSetSameResize","typedSliceCast","typedSetRetry"].includes(kind)) return "test262/SuggestTypedStatic.lean";
+  if (["typedChangePreserves","typedSetSameResize","typedSliceCast","typedSetRetry",
+      "typedNaNCopy","typedNaNOrigin","typedNaNCompare"].includes(kind)) return "test262/SuggestTypedStatic.lean";
   if (["typedFromDetach","typedFromShrink","typedOfEdit","typedFromTruncate"].includes(kind)) return "test262/SuggestTypedStatic.lean";
   if (["typedCtorNew"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedCtorBuffer","typedCtorDetach"].includes(kind)) return "test262/SuggestConstruction.lean";
@@ -11722,6 +11747,12 @@ export function suggestionInputs(inventory) {
     }
     if (typedSliceCastProfile(row.path)) {
       candidates.push(JSON.stringify([row.path,typedSliceCastProfile(row.path),...split(inventory.read(row))]));
+      continue;
+    }
+    const nan=typedNaNProfile(row.path);
+    if (nan) {
+      route(row,nan);
+      candidates.push(JSON.stringify([row.path,nan,...split(inventory.read(row))]));
       continue;
     }
     if (typedSetRetryProfile(row.path)) {

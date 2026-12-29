@@ -1523,6 +1523,9 @@ def typedArraysAndOperators:
   and .profiles.typedSliceCast.files >= 2 and .profiles.typedSliceCast.variants == 2 * .profiles.typedSliceCast.files
   and .profiles.mathExact.files >= 103 and .profiles.mathExact.variants == 2 * .profiles.mathExact.files
   and .profiles.intrinsicPresence.files >= 42 and .profiles.intrinsicPresence.variants == 2 * .profiles.intrinsicPresence.files
+  and .profiles.typedNaNCopy.files >= 2 and .profiles.typedNaNCopy.variants == 2 * .profiles.typedNaNCopy.files
+  and .profiles.typedNaNOrigin.files >= 2 and .profiles.typedNaNOrigin.variants == 2 * .profiles.typedNaNOrigin.files
+  and .profiles.typedNaNCompare.files >= 3 and .profiles.typedNaNCompare.variants == 2 * .profiles.typedNaNCompare.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -2062,6 +2065,15 @@ def modesAndDiagnostics:
   and ([.diagnostics.proofs[] | select(.profile == "typedSetSameGrow")] as $cases
     | ($cases | length) == 1 and all($cases[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "atomicSuspend2023")] as $cases
+    | ($cases | length) == 7 and all($cases[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "atomicSuspend2023Worker")] as $cases
+    | ($cases | length) == 7 and all($cases[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "atomicWindow2023")] as $cases
+    | ($cases | length) == 1 and all($cases[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "atomicSignal")] as $cases
     | ($cases | length) == 4 and all($cases[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
@@ -2075,7 +2087,7 @@ def modesAndDiagnostics:
   and ([.diagnostics.proofs[] | select(.profile == "iteratorDraftLimit")] | length) == 2
   and ([.diagnostics.proofs[] | select(.profile == "regExpPairEdition")] | length) == 2
   and ([.diagnostics.proofs[] | select(.profile == "regExpPairEditionArray")] | length) == 2
-  and .summary.pending["Edition difference"] == 43 and .summary.pending["Unhandled rejection"] == 51
+  and .summary.pending["Edition difference"] == 58 and .summary.pending["Unhandled rejection"] == 51
   and ([.diagnostics.proofs[] | select(.profile == "asyncChainRejected")] | length) == 1
   and ([.diagnostics.proofs[] | select(.profile == "arraySortShort")] | length) == 1
   and ([.diagnostics.proofs[] | select(.profile == "activationRejected")] | length) == 1

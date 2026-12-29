@@ -811,6 +811,8 @@ export function differences(summary, rows) {
           ? "The polling loop checks elapsed time before results. A late callback reports Test timed out even with settled waits"
         : r.path.includes("/Atomics/waitAsync/") && r.path.endsWith("/was-woken-before-timeout.js")
           ? "The waiter must enroll before the notification, resume before the time limit and report the expected status"
+        : r.reason === "Edition difference" && r.path.includes("/Atomics/wait/")
+          ? "The ES2023 timeout steps remove the waiting agent and return timed-out. The ES2025 synchronous steps leave the initial result unchanged on this trace"
         : r.path.includes("/Atomics/notify/notify-in-order") || r.path.endsWith("/waiterlist-order-of-operations-is-fifo.js")
           ? "FIFO applies to the wait list. Each worker can announce readiness before it joins that list"
         : r.reason === "Host assumption" && /\/(?:notify-renotify-noop|was-woken-before-timeout|undefined-index-defaults-to-zero)\.js$/.test(r.path)

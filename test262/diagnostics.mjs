@@ -37,6 +37,8 @@ import { validateAtomicBatch, observeAtomicBatch } from "./atomic-batch.mjs";
 import { validateAtomicFifo, observeAtomicFifo } from "./atomic-fifo.mjs";
 import { observeTypedSetSameGrow, validateTypedSetSameGrow } from "./typed-set-same-resize.mjs";
 import { validateAtomicSignal, observeAtomicSignal } from "./atomic-signal.mjs";
+import { validateAtomicWindow2023, observeAtomicWindow2023 } from "./atomic-window2023.mjs";
+import { validateAtomicSuspend, observeAtomicSuspend, atomicSuspendProfile } from "./atomic-suspend.mjs";
 import { renderingProfile, validateRendering, observeRendering } from "./async-rendering.mjs";
 import { clockProfile, validateClock } from "./import-clock.mjs";
 import { observeTemporal, temporalMetadata } from "./temporal.mjs";
@@ -57,6 +59,9 @@ const immutableSet = p => p === "typedImmutableSetStrict" || p === "typedImmutab
 export const diagnosticTemplates = Object.freeze({
   typedSetSameGrow: "TypedSetSameGrow",
   atomicSignal: "AtomicSignal",
+  atomicWindow2023: "AtomicWindow2023",
+  atomicSuspend2023: "AtomicSuspend2023",
+  atomicSuspend2023Worker: "AtomicSuspend2023Worker",
   atomicFifo: "AtomicFifo",
   typedImmutableSetStrict: "TypedImmutableSetStrict",
   typedImmutableSetSloppy: "TypedImmutableSetSloppy",
@@ -167,6 +172,8 @@ export function validateDiagnostic(row, profile) {
   if (profile === "atomicBatch") return validateAtomicBatch(row,profile);
   if (profile === "atomicFifo") return validateAtomicFifo(row,profile);
   if (profile === "typedSetSameGrow") return validateTypedSetSameGrow(row,profile);
+  if (profile === "atomicWindow2023") return validateAtomicWindow2023(row,profile);
+  if (atomicSuspendProfile(profile)) return validateAtomicSuspend(row,profile);
   if (profile === "atomicSignal") return validateAtomicSignal(row,profile);
   if (profile === powerBoundaryProfile) return validatePowerBoundary(row,profile);
   if (iteratorProposalProfiles.has(profile)) return validateIteratorProposal(row,profile);
@@ -216,6 +223,8 @@ export function diagnosticCases(inventory) {
 
 const promiseOrEdition = c =>
   c.profile !== "typedSetSameGrow" &&
+  c.profile !== "atomicWindow2023" &&
+  !atomicSuspendProfile(c.profile) &&
   c.profile !== "atomicSignal" &&
   c.profile !== "atomicFifo" &&
   !immutableSet(c.profile) &&
@@ -264,6 +273,8 @@ export function observeDiagnosticSelection(all,harness) {
     + observeAtomicBatch(all.filter(c => c.profile === "atomicBatch"),harness)
     + observeAtomicFifo(all.filter(c => c.profile === "atomicFifo"),harness)
     + all.filter(c=>c.profile==="typedSetSameGrow").reduce((n,c)=>n+observeTypedSetSameGrow(c,harness),0)
+    + observeAtomicWindow2023(all.filter(c => c.profile === "atomicWindow2023"),harness)
+    + observeAtomicSuspend(all.filter(c => atomicSuspendProfile(c.profile)),harness)
     + observeAtomicSignal(all.filter(c => c.profile === "atomicSignal"),harness)
     + observePrivateExponent(all.filter(c => c.profile === privateExponentProfile),harness)
     + (observeTemporal(all.filter(c => c.profile === "temporalClock"),harness)?.observations ?? 0)

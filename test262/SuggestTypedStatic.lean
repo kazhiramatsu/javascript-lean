@@ -25,6 +25,9 @@ import Test262TypedChangePreserves
 import Test262TypedImmutableAtomic
 import Test262TypedSetSameResize
 import Test262TypedSliceCast
+import Test262TypedNaNCopy
+import Test262TypedNaNOrigin
+import Test262TypedNaNCompare
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -256,6 +259,30 @@ private def typedSliceCastCandidate (body : String) : Bool :=
     | some p => TypedSliceCast.verify p
     | none => false
 
+private def typedNaNCopyCandidate (body : String) : Bool :=
+  match TypedNaNCopy.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedNaNCopy.parse ts with
+    | some p => TypedNaNCopy.verify p
+    | none => false
+
+private def typedNaNOriginCandidate (body : String) : Bool :=
+  match TypedNaNOrigin.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedNaNOrigin.parse ts with
+    | some p => TypedNaNOrigin.verify p
+    | none => false
+
+private def typedNaNCompareCandidate (body : String) : Bool :=
+  match TypedNaNCompare.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedNaNCompare.parse ts with
+    | some p => TypedNaNCompare.verify p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedFromDetach"] => do
@@ -373,6 +400,18 @@ private def choose (kind header body : String) : Option String :=
   | ["typedSliceCast"] => do
     guard (headerOK header)
     guard (typedSliceCastCandidate body)
+    return kind
+  | ["typedNaNCopy"] => do
+    guard (headerOK header)
+    guard (typedNaNCopyCandidate body)
+    return kind
+  | ["typedNaNOrigin"] => do
+    guard (headerOK header)
+    guard (typedNaNOriginCandidate body)
+    return kind
+  | ["typedNaNCompare"] => do
+    guard (headerOK header)
+    guard (typedNaNCompareCandidate body)
     return kind
   | _ => none
 
