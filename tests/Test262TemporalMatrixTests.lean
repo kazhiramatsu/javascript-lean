@@ -43,6 +43,14 @@ theorem noTrailingSource : (assemble [.start,.row period true,.finish .plain,
 theorem ending : (assemble [.start,.row period true,.row period false,
     .finish .appended]).isSome := by kernel_rfl
 
+theorem emptyStatements :
+    read greg "const calendar = \"gregory\";; /* no effects */ ;" =
+      some (.declare .calendar) := by kernel_rfl
+theorem expressionAfter :
+    (read greg "const calendar = \"gregory\";; 1;").isNone := by kernel_rfl
+theorem extraDeclaration :
+    (read greg "const calendar = \"gregory\";; const tests = [];").isNone := by kernel_rfl
+
 theorem description : (read greg
     "];\nfor (const [one, two, descr, ...units] of tests) {\n  for (const [largestUnit, years, months, weeks, days] of units) {\n    TemporalHelpers.assertDuration(one.until(two, { largestUnit }),\n      years, months, weeks, days, 0, 0, 0, 0, 0, 0, descr);\n  }\n}\n").isSome := by kernel_rfl
 theorem interpolation : (read greg
@@ -76,6 +84,9 @@ theorem threeElements : (read ⟨⟨.fixed .gregory,.yearMonth⟩,false⟩
 
 end JsProof.Test262.TemporalMatrix.Control
 
+#print axioms JsProof.Test262.TemporalMatrix.Control.emptyStatements
+#print axioms JsProof.Test262.TemporalMatrix.Control.expressionAfter
+#print axioms JsProof.Test262.TemporalMatrix.Control.extraDeclaration
 #print axioms JsProof.Test262.TemporalMatrix.Control.separate
 #print axioms JsProof.Test262.TemporalMatrix.Control.emptyFirst
 #print axioms JsProof.Test262.TemporalMatrix.Control.noRows
