@@ -44814,5 +44814,13 @@
   ],
   "operatorTypeofFunction": [
     "test/language/expressions/typeof/native-call.js"
+  ],
+  "moduleSourceExport": [
+    "test/language/module-code/source-phase-import/reexport-source-binding-named-import.js",
+    "test/language/module-code/source-phase-import/reexport-source-binding-namespace-get.js"
+  ],
+  "evalSpacing": [
+    "test/language/expressions/property-accessors/S11.2.1_A1.2.js",
+    "test/language/expressions/typeof/syntax.js"
   ]
 }

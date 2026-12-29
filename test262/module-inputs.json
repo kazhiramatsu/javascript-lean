@@ -1457,6 +1457,11 @@
     "./namespace-export-star-as-from-1_FIXTURE.js",
     "./namespace-export-star-as-from-2_FIXTURE.js"
   ],
+  "test/language/module-code/ambiguous-export-bindings/namespace-unambiguous-if-import-source-and-export.js": [
+    "./namespace-import-source-and-export-1_FIXTURE.js",
+    "./namespace-import-source-and-export-2_FIXTURE.js",
+    "./namespace-import-source-and-export-reexport_FIXTURE.js"
+  ],
   "test/language/module-code/ambiguous-export-bindings/namespace-unambiguous-if-import-star-as-and-export.js": [
     "./namespace-empty-module_FIXTURE.js",
     "./namespace-import-star-as-and-export-1_FIXTURE.js",
@@ -1856,6 +1861,12 @@
   "test/language/module-code/namespace/internals/super-access-to-tdz-binding.js": [],
   "test/language/module-code/namespace/internals/super-set-to-tdz-binding-with-accessor.js": [],
   "test/language/module-code/parse-export-empty.js": [],
+  "test/language/module-code/source-phase-import/reexport-source-binding-named-import.js": [
+    "./reexport-source-binding_FIXTURE.js"
+  ],
+  "test/language/module-code/source-phase-import/reexport-source-binding-namespace-get.js": [
+    "./reexport-source-binding_FIXTURE.js"
+  ],
   "test/language/module-code/top-level-await/async-module-does-not-block-sibling-modules.js": [
     "./async-module-sync_FIXTURE.js",
     "./async-module-tla_FIXTURE.js"

@@ -46,6 +46,7 @@ import { typedCtorIndexProfile, typedCtorIndexMetadata, typedCtorIndexPlan } fro
 import { joinResizeProfile, joinResizeMetadata, joinResizePlan } from "./typed-join-resize.mjs";
 import { typedJoinProfile, typedJoinMetadata, typedJoinPlan } from "./typed-join.mjs";
 import { typedWindowProfile, typedWindowMetadata, typedWindowPlan } from "./typed-window.mjs";
+import { nativeProfile, validateExport, exportConflict, exportMessage, observeSourceGraph } from "./source-native.mjs";
 import { sourceRealm, sourceRealmProfile, validateSourceRealm } from "./module-source-realm.mjs";
 import { typedInputProfile, typedInputMetadata, typedInputPlan } from "./typed-input.mjs";
 import { typedRangeProfile, typedRangeMetadata, typedRangePlan } from "./typed-range.mjs";
@@ -3462,6 +3463,7 @@ const modules = [
   "Test262BoundDispatchCore", "Test262BoundDispatchShadow", "Test262BoundDispatchRun",
   "Test262BoundDispatchRead", "Test262BoundDispatch",
   "Test262ModuleSourceRealm", "Test262ModuleSourceSlots", "Test262ModuleSourceRealmRead", "Test262ModuleSourceRealmProof",
+  "Test262ModuleSourceBinding", "Test262ModuleSourceBindingRead", "Test262ModuleSourceExport",
   "Test262ObjectAttributesLocked", "Test262ObjectAttributesLoop", "Test262ObjectAttributesCreation",
   "Test262ObjectAttributesOutcome", "Test262ObjectAttributesRead", "Test262ObjectAttributes",
   "ObjectTypedInput", "ObjectTypedInputRun", "Test262TypedInputRead", "Test262TypedInputRealm",
@@ -3477,8 +3479,11 @@ const modules = [
   "Test262TypedInputHooks",
   "Test262OperatorTypeofProxy", "Test262OperatorTypeofRealm", "Test262OperatorTypeofExpression",
   "Test262OperatorTypeofSeries", "Test262OperatorTypeofRead", "Test262OperatorTypeof",
+  "Test262EvalSpacingText", "Test262EvalSpacingState", "Test262EvalSpacingSeries",
+  "Test262EvalSpacingRead", "Test262EvalSpacing",
 ];
 const checks = [
+  "Test262EvalSpacingTests",
   "Test262OperatorTypeofTests",
   "Test262TypedInputHooksTests",
   "Test262PrototypeGuardsAudit", "Test262PrototypeGuardsOrdinary", "Test262PrototypeGuardsHelper",
@@ -3487,7 +3492,7 @@ const checks = [
   "Test262PrototypeGlobalsBoundary",
   "Test262TypedInputCellsTests",
   "Test262TypedInputTests",
-  "Test262ModuleSourceRealmTests",
+  "Test262ModuleSourceExportTests", "Test262ModuleSourceRealmTests",
   "Test262ObjectAttributesTests",
   "Test262BoundDispatchAudit", "Test262BoundDispatchOrdinary", "Test262BoundDispatchWrong",
   "Test262BoundDispatchBoundary",
@@ -5086,7 +5091,7 @@ const checks = [
   "ObjectArrayAudit", "Test262AssignArrayAudit", "Test262AssignArrayBoundary", "Test262AssignArrayControls"];
 const importScripts = new Set([...streamProfiles, ...optionScripts, ...argumentScripts, ...namespaceScripts, "asyncSourceReject", "asyncDynamic", "asyncMissing", "asyncThen", "asyncThenGlobal"]);
 const moduleGraphs = new Set([
-  "moduleSourceRealm", "moduleSourceRealmHelper",
+  "moduleSourceExport", "moduleSourceRealm", "moduleSourceRealmHelper",
   cycleProfile, metaProfile, "dynamicUnaryRejected", "dynamicCoveredRejected",
   ...onceProfiles,
   "dynamicFresh", "asyncDynamicReuse", "moduleAsyncReuse",
@@ -6518,6 +6523,7 @@ const profiles = {
   typedInputHooks: { phase: "positive", template: "TypedInputHooks", includes: ["testTypedArray.js"] },
   operatorTypeof: { phase: "positive", template: "OperatorTypeof" },
   operatorTypeofFunction: { phase: "positive", template: "OperatorTypeofFunction" },
+  evalSpacing: { phase: "positive", template: "EvalSpacing" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6566,6 +6572,7 @@ const profiles = {
   moduleGlobal: { phase: "positive", template: "ModuleGlobal", includes: ["fnGlobalObject.js"] },
   moduleNames: { phase: "positive", template: "ModuleNames" },
   moduleMeta: { phase: "positive", template: "ModuleMeta" },
+  moduleSourceExport: { phase: "positive", template: "ModuleSourceExport" },
   moduleSourceRealm: { phase: "positive", template: "ModuleSourceRealm" },
   moduleSourceRealmHelper: { phase: "positive", template: "ModuleSourceRealmHelper", includes: ["propertyHelper.js"] },
   moduleNamespace: { phase: "positive", template: "ModuleNamespace" },
@@ -6884,6 +6891,7 @@ export function route(row, profile) {
   if (isOnce(profile)) return validateOnce(row,profile);
   if (isReuse(profile)) return validateReuse(row, profile);
   if (activeImport(profile)) return validateActive(row, profile);
+  if (profile === "moduleSourceExport") return validateExport(row,profile);
   if (sourceRealm(profile)) return validateSourceRealm(row,profile);
   if (profile === "asyncSourceReject") return validateSourceReject(row);
   if (dormant(profile)) return validateDormant(row,profile);
@@ -7198,6 +7206,7 @@ function inputs(inventory, targets) {
     for (const path of paths) {
       const row = inventory.files.get(path);
       assert.ok(!noDiagnostic.includes(path), "missing engine result for " + path);
+      assert.notEqual(path,exportConflict,"reserved source export disagreement");
       assert.ok(!evalPaths.has(path), "reserved eval disagreement " + path);
       assert.ok(!proxyWithDiagnostics.has(path), "reserved Proxy disagreement " + path);
       assert.ok(!changedProperty(path), "reserved UCD property change " + path);
@@ -7678,6 +7687,7 @@ export function disagreements(inventory, cases, manifest) {
       resourceErrors: ["parse", "SyntaxError", "accepted"],
       runtime: ["runtime", "ReferenceError", "normal"],
       resolution: ["resolution", "SyntaxError", "parse SyntaxError"],
+      moduleSourceExport: ["positive", null, "resolution SyntaxError"],
       moduleLive: ["positive", null, "resolution SyntaxError"],
       moduleNamespace: ["positive", null, "Test262Error"],
       evalPreflight: ["positive", null, "published binding"],
@@ -7729,6 +7739,9 @@ export function disagreements(inventory, cases, manifest) {
     } else if (profile === "moduleNamespace") {
       assert.equal(message, superMessage);
       assert.deepEqual(files, [superPath]);
+    } else if (profile === "moduleSourceExport") {
+      assert.equal(message,exportMessage);
+      assert.deepEqual(files,[exportConflict]);
     } else if (profile === "moduleLive") {
       assert.equal(message, undefined);
       assert.deepEqual(files, [...linkDiagnostics.keys()].sort());
@@ -7877,6 +7890,7 @@ export function observeDisagreement({ row, source, profile, dependencies }, harn
       row: { ...row, phase: "runtime", type: "Test262Error" }, source, dependencies, runtimeMessage: superMessage,
     }], harness);
   }
+  if (profile === "moduleSourceExport") return observeSourceGraph({row,source,profile,dependencies},harness,true);
   if (profile === "moduleLive") {
     const linkMessage = linkDiagnostics.get(row.path);
     assert.ok(linkMessage, row.path);
@@ -8233,7 +8247,7 @@ export function selectorFor(kind) {
   if (kind === "boundNewTarget") return "test262/SuggestBoundNewTarget.lean";
   if (kind === "boundMetadata" || kind === "boundMetadataHelper") return "test262/SuggestBoundMetadata.lean";
   if (["reflectRead","reflectReadProperty","reflectReadCompare","objectIdentity"].includes(kind)) return "test262/SuggestReflectData.lean";
-  if (sourceRealm(kind) || ["asyncSourceReject","dynamicSourceDormant","dynamicSourceObject","dynamicSourceObjectSloppy"].includes(kind)) return "test262/SuggestDynamicSource.lean";
+  if (kind === "moduleSourceExport" || sourceRealm(kind) || ["asyncSourceReject","dynamicSourceDormant","dynamicSourceObject","dynamicSourceObjectSloppy"].includes(kind)) return "test262/SuggestDynamicSource.lean";
   if (kind === "reflectAbrupt") return "test262/SuggestReflectAbrupt.lean";
   if (kind === "boundIntrinsic") return "test262/SuggestBoundIntrinsic.lean";
   if (kind === "boundDispatch") return "test262/SuggestBoundDispatch.lean";
@@ -8385,6 +8399,7 @@ export function selectorFor(kind) {
   if (["accessorCatalogue"].includes(kind)) return "test262/SuggestCall.lean";
   if (["objectAttributesSloppy","objectAttributes"].includes(kind)) return "test262/SuggestCall.lean";
   if (["operatorTypeof","operatorTypeofFunction"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["evalSpacing"].includes(kind)) return "test262/SuggestCall.lean";
   if (kind.startsWith("eval") && forOfProfile(kind)) return "test262/SuggestEval.lean";
   if ((kind.startsWith("function") || kind.startsWith("ordinary")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";
@@ -9942,7 +9957,7 @@ export function suggestionInputs(inventory) {
     }
     if (Object.hasOwn(graphInputs, row.path)) {
       const source = inventory.read(row);
-      const profile = row.path === metaPath ? metaProfile : sourceRealmProfile(row.path) ?? streamProfile(row.path) ?? onceProfile(row.path) ?? reuseProfile(row.path) ?? (row.phase === "positive"
+      const profile = row.path === metaPath ? metaProfile : nativeProfile(row.path) ?? sourceRealmProfile(row.path) ?? streamProfile(row.path) ?? onceProfile(row.path) ?? reuseProfile(row.path) ?? (row.phase === "positive"
         ? (!row.flags.includes("module") ? (!row.flags.includes("async") ?
           (row.flags.length === 0 && row.features.includes("import-attributes") ? "dynamicOptionOrder" : activeProfile(row))
           : row.features.includes("source-phase-imports") ? "asyncSourceReject"

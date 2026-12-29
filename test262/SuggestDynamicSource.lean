@@ -1,3 +1,4 @@
+import Test262ModuleSourceExport
 import Test262ModuleSourceRealmProof
 import Test262DynamicSourceObjectProof
 import Test262DynamicSource
@@ -13,13 +14,14 @@ open JsProof.Test262
 private def select (kind header body : String) : Option String := do
   guard header.isEmpty
   let realm := kind == "moduleSourceRealm" || kind == "moduleSourceRealmHelper"
-  if realm || kind == "asyncSourceReject" || kind == "dynamicSourceObject" || kind == "dynamicSourceObjectSloppy" then
+  if realm || kind == "moduleSourceExport" || kind == "asyncSourceReject" || kind == "dynamicSourceObject" || kind == "dynamicSourceObjectSloppy" then
     let .ok (.arr entries) := Lean.Json.parse body | none
     let mut files : Array Modules.File := #[]
     for pair in entries do
       let .arr #[.str path, .str source] := pair | none
       files := files.push ⟨path, source⟩
-    if realm then guard (ModuleSourceRealm.check (kind == "moduleSourceRealmHelper") files.toList)
+    if kind == "moduleSourceExport" then guard (ModuleSourceBinding.check (files.size == 4) files.toList)
+    else if realm then guard (ModuleSourceRealm.check (kind == "moduleSourceRealmHelper") files.toList)
     else if kind == "asyncSourceReject" then guard (DynamicSource.check false files.toList)
     else guard (DynamicSourceObject.check (kind == "dynamicSourceObject") files.toList)
     return kind

@@ -1258,6 +1258,7 @@ def classesAndIterators:
   and .profiles.typedInputHooks.files >= 10 and .profiles.typedInputHooks.variants == 2 * .profiles.typedInputHooks.files
   and .profiles.operatorTypeof.files >= 8 and .profiles.operatorTypeof.variants == 2 * .profiles.operatorTypeof.files
   and .profiles.operatorTypeofFunction.files >= 1 and .profiles.operatorTypeofFunction.variants == 2 * .profiles.operatorTypeofFunction.files
+  and .profiles.evalSpacing.files >= 2 and .profiles.evalSpacing.variants == 2 * .profiles.evalSpacing.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1451,7 +1452,7 @@ def arraysAndModules:
         or .profile == "dynamicIntrinsic" or .profile == "asyncDynamicOnce"
         or .profile == "moduleAsyncDynamicMeta" or .profile == "moduleAsyncDynamicOnce" or .profile == "asyncDynamicOnceScript"
         or .profile == "dynamicFresh" or .profile == "moduleAsyncReuse" or .profile == "asyncDynamicReuse"
-        or .profile == "moduleSourceRealm" or .profile == "moduleSourceRealmHelper"
+        or .profile == "moduleSourceExport" or .profile == "moduleSourceRealm" or .profile == "moduleSourceRealmHelper"
         or .profile == "dynamicSourceObject" or .profile == "dynamicSourceObjectSloppy"
         or .profile == "dynamicInvoke" or .profile == "dynamicOptionOrder" or .profile == "dynamicLeaf" or .profile == "dynamicLeafSloppy"
         or .profile == "asyncDynamicOptionLoad" or .profile == "asyncDynamicOptionLoadSloppy"
@@ -1462,6 +1463,7 @@ def arraysAndModules:
   and .profiles.moduleLocal.files >= 4 and .moduleChecks == 556
   and .profiles.moduleNames.files >= 10 and .profiles.moduleNames.variants == .profiles.moduleNames.files
   and .profiles.moduleMeta.files >= 10 and .profiles.moduleMeta.variants == .profiles.moduleMeta.files
+  and .profiles.moduleSourceExport.files >= 2 and .profiles.moduleSourceExport.variants == .profiles.moduleSourceExport.files
   and .profiles.moduleSourceRealm.files >= 3 and .profiles.moduleSourceRealm.variants == .profiles.moduleSourceRealm.files
   and .profiles.moduleSourceRealmHelper.files >= 5 and .profiles.moduleSourceRealmHelper.variants == .profiles.moduleSourceRealmHelper.files
   and .profiles.moduleNamespace.files >= 32 and .profiles.moduleNamespace.variants == .profiles.moduleNamespace.files
@@ -1508,6 +1510,7 @@ def arraysAndModules:
   and .profiles.moduleBindings.files >= 14 and .profiles.moduleBindings.variants == .profiles.moduleBindings.files
   and .profiles.moduleHashbang.files >= 1 and .profiles.moduleHashbang.variants == .profiles.moduleHashbang.files
   and .profiles.moduleLive.files >= 69 and .profiles.moduleLive.variants == .profiles.moduleLive.files
+  and ([.differences.proofs[] | select(.profile == "moduleSourceExport" and (.dependencies|length) == 3)] | length) == 1
   and ([.differences.proofs[] | select(.profile == "moduleLive")] | length) == 4
   and ([.differences.proofs[] | select(.profile == "moduleNamespace")] | length) == 1
   and .profiles.moduleAsyncTicks.files >= 2 and .profiles.moduleAsyncTicks.variants == .profiles.moduleAsyncTicks.files

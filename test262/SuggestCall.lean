@@ -21,6 +21,7 @@ import Test262AccessorBuiltin
 import Test262AccessorCatalogue
 import Test262ObjectAttributes
 import Test262OperatorTypeof
+import Test262EvalSpacing
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -292,6 +293,14 @@ private def operatorTypeofFunctionCandidate (body : String) : Bool :=
     | some p => OperatorTypeof.check true p
     | none => false
 
+private def evalSpacingCandidate (body : String) : Bool :=
+  match EvalSpacing.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match EvalSpacing.parse ts with
+    | some p => EvalSpacing.check p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["callMember"] => do
@@ -425,6 +434,10 @@ private def choose (kind header body : String) : Option String :=
   | ["operatorTypeofFunction"] => do
     guard (headerOK header)
     guard (operatorTypeofFunctionCandidate body)
+    return kind
+  | ["evalSpacing"] => do
+    guard (headerOK header)
+    guard (evalSpacingCandidate body)
     return kind
   | _ => none
 
