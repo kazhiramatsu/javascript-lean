@@ -6,6 +6,7 @@ import Test262JSONReviver
 import Test262JSONLocked
 import Test262JSONInherited
 import Test262JSONGetter
+import Test262JSONTrap
 import Test262MathExact
 import Test262IntrinsicPresence
 import Lean.Data.Json
@@ -57,6 +58,12 @@ private def jsonGetterCandidate (body : String) : Option String := do
   guard (JSONGetter.check p)
   return "jsonGetter"
 
+private def jsonTrapCandidate (body : String) : Option String := do
+  let .ok ts := JSONTrap.lexAll body | none
+  let p ← JSONTrap.parse ts
+  guard (JSONTrap.check p)
+  return "jsonTrap"
+
 private def reviverCandidate (body : String) (ordered : Bool) : Option String := do
   let .ok ts := JSONReviver.lexAll body | none
   let p ← JSONReviver.parse ts
@@ -78,6 +85,7 @@ private def choose (kind header body : String) : Option String := do
     return kind
   | "jsonDirect" | "jsonControlLoop" | "jsonMember" | "jsonCoercion" | "jsonLocked" | "jsonInherited"
   | "jsonGetter"
+  | "jsonTrap"
   | "jsonReviver" =>
     jsonDirectCandidate body <|>
       jsonControlLoopCandidate body <|>
@@ -86,6 +94,7 @@ private def choose (kind header body : String) : Option String := do
       jsonLockedCandidate body <|>
       jsonInheritedCandidate body <|>
       jsonGetterCandidate body <|>
+      jsonTrapCandidate body <|>
       reviverCandidate body false
   | "jsonReviverOrder" => reviverCandidate body true
   | _ => none

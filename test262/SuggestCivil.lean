@@ -5,6 +5,7 @@ import Test262TemporalBoundaryFragments
 import Test262TemporalMoveStaged
 import Test262TemporalOrdinal
 import Test262TemporalRows
+import Test262TemporalDistance
 import Test262TemporalChain
 import Test262TemporalMerge
 import Lean.Data.Json
@@ -38,6 +39,10 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TemporalOrdinal.lexAll body | none
     let p ← TemporalOrdinal.parse ts
     guard (TemporalOrdinal.verify p)
+    return kind
+  | ["temporalDistance"] => do
+    guard (headerOK header)
+    guard (TemporalDistance.candidate body)
     return kind
   | ["temporalRows"] => do
     guard (headerOK header)

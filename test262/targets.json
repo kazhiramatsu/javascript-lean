@@ -48076,5 +48076,41 @@
   ],
   "typedSubDetach": [
     "test/built-ins/TypedArray/prototype/subarray/byteoffset-with-detached-buffer.js"
+  ],
+  "jsonTrap": [
+    "test/built-ins/JSON/parse/revived-proxy-revoked.js",
+    "test/built-ins/JSON/parse/reviver-array-define-prop-err.js",
+    "test/built-ins/JSON/parse/reviver-array-delete-err.js",
+    "test/built-ins/JSON/parse/reviver-array-length-coerce-err.js",
+    "test/built-ins/JSON/parse/reviver-array-length-get-err.js",
+    "test/built-ins/JSON/parse/reviver-object-define-prop-err.js",
+    "test/built-ins/JSON/parse/reviver-object-delete-err.js",
+    "test/built-ins/JSON/parse/reviver-object-own-keys-err.js"
+  ],
+  "temporalDistance": [
+    "test/intl402/Temporal/PlainDate/prototype/since/proleptic-buddhist.js",
+    "test/intl402/Temporal/PlainDate/prototype/since/proleptic-gregory.js",
+    "test/intl402/Temporal/PlainDate/prototype/since/proleptic-japanese.js",
+    "test/intl402/Temporal/PlainDate/prototype/since/proleptic-roc.js",
+    "test/intl402/Temporal/PlainDate/prototype/until/proleptic-buddhist.js",
+    "test/intl402/Temporal/PlainDate/prototype/until/proleptic-gregory.js",
+    "test/intl402/Temporal/PlainDate/prototype/until/proleptic-japanese.js",
+    "test/intl402/Temporal/PlainDate/prototype/until/proleptic-roc.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/since/proleptic-buddhist.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/since/proleptic-gregory.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/since/proleptic-japanese.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/since/proleptic-roc.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/until/proleptic-buddhist.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/until/proleptic-gregory.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/until/proleptic-japanese.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/until/proleptic-roc.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/since/proleptic-buddhist.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/since/proleptic-gregory.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/since/proleptic-japanese.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/since/proleptic-roc.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/until/proleptic-buddhist.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/until/proleptic-gregory.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/until/proleptic-japanese.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/until/proleptic-roc.js"
   ]
 }
