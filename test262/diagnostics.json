@@ -2283,5 +2283,10 @@
     "path": "test/built-ins/parseInt/S15.1.2.2_A8.js",
     "profile": "numericUnitsRadix",
     "sha256": "fd1f595a482b841bbf0ae02b8b80fe58ffcef9609afc4d9f4501e86b721235d9"
+  },
+  {
+    "path": "test/built-ins/Array/prototype/sort/bug_596_1.js",
+    "profile": "arraySortPairCalls",
+    "sha256": "08e0aec81605b917b442ea8e8ae6789ee1e49214121b8a540d04cfdcf464cf34"
   }
 ]

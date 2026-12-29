@@ -4692,8 +4692,18 @@ const modules = [
   "Test262NumericUnitsRead", "Test262NumericUnits",
   "Test262FunctionDescriptorBuild", "Test262FunctionDescriptorRun", "Test262FunctionDescriptorRead",
   "Test262FunctionDescriptor",
+  "ObjectEnumerateFirst", "Test262EnumerateIntrinsicIndexRun", "Test262EnumerateIntrinsicIndexRead",
+  "Test262EnumerateIntrinsicIndex",
+  "Test262ArraySortPairSyntax", "Test262ArraySortPairRealm", "Test262ArraySortPairCompare",
+  "Test262ArraySortPairCounter", "Test262ArraySortPairDefault", "Test262ArraySortPair",
+  "Test262UriCodecOctet", "Test262UriCodecTail", "Test262UriCodecEscape", "Test262UriCodecCases",
+  "Test262UriCodecDecode", "Test262UriCodec",
 ];
 const checks = [
+  "Test262UriCodecTests",
+  "Test262ArraySortPairTests",
+  "Test262EnumerateIntrinsicIndexAudit", "Test262EnumerateIntrinsicIndexBoundary",
+  "Test262EnumerateIntrinsicIndexOrdinary", "Test262EnumerateIntrinsicIndexWrong",
   "Test262FunctionDescriptorAudit", "Test262FunctionDescriptorBoundary",
   "Test262FunctionDescriptorOrdinary", "Test262FunctionDescriptorWrong",
   "Test262NumericUnitsTests",
@@ -8185,6 +8195,7 @@ const profiles = {
   descriptorRepeat: { phase: "positive", template: "DescriptorRepeat" },
   functionDescriptorDynamic: { phase: "positive", template: "FunctionDescriptor" },
   functionDescriptor: { phase: "positive", template: "FunctionDescriptor" },
+  enumerateIntrinsicIndex: { phase: "positive", template: "EnumerateIntrinsicIndex" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -8756,6 +8767,7 @@ const profiles = {
   arrayBoundary: { phase: "positive", template: "ArrayBoundary" },
   arrayIntrinsic: { phase: "positive", template: "ArrayIntrinsic" },
   arrayShorten: { phase: "positive", template: "ArrayShorten", includes: ["compareArray.js"] },
+  arraySortPairSloppy: { phase: "positive", template: "ArraySortPairSloppy" },
   arrayBare: { phase: "positive", template: "ArrayBare" },
   arraySpliceWrites: { phase: "positive", template: "ArraySpliceWrites" },
   arraySpliceWritesLog: { phase: "positive", template: "ArraySpliceWritesLog", includes: ["compareArray.js"] },
@@ -9044,6 +9056,7 @@ const standardProfiles = new Set([
 const stringifyProfiles = new Set(["jsonStringify", "jsonBigIntRealm", "jsonBigInt", "jsonCallback", "jsonStringProxyRealm", "jsonStringProxy", "jsonStringEscapes", "jsonStringMethods", "jsonStringNumber"]);
 const stringifyScript = /^test\/built-ins\/JSON\/stringify\/(?!(?:name|length|not-a-constructor|prop-desc|builtin)\.js$)[^/]+\.js$/;
 const arrayEffectsTargets = new Map([
+  ["test/built-ins/Array/prototype/sort/S15.4.4.11_A8.js","arraySortPairSloppy"],
   ["test/built-ins/Array/prototype/splice/property-traps-order-with-species.js","arraySpliceWritesLog"],
   ["test/built-ins/Array/prototype/splice/15.4.4.12-9-c-ii-1.js","arraySpliceWrites"],
   ["test/built-ins/Array/prototype/methods-called-as-functions.js","arrayBare"],
@@ -9066,6 +9079,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/Object/getOwnPropertyNames/15.2.3.4-4-2.js","enumerateIntrinsicIndex"],
   ["test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-187.js","functionDescriptorDynamic"],
   ["test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-188.js","functionDescriptorDynamic"],
   ["test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-3-15.js","functionDescriptor"],
@@ -9164,8 +9178,9 @@ export function route(row, profile) {
   assert.equal(row.phase, profiles[profile].phase, row.path);
   if (arrayEffectsProfiles.has(profile)) {
     assert.equal(arrayEffectsTargets.get(row.path),profile,row.path);
-    assert.deepEqual(row.flags,[],row.path);
-    assert.deepEqual(row.modes,["sloppy","strict"],row.path);
+    const flags = profile === "arraySortPairSloppy" ? ["noStrict"] : [];
+    assert.deepEqual(row.flags,flags,row.path);
+    assert.deepEqual(row.modes,modes(flags),row.path);
     const features = profile === "arrayIntrinsic" ? ["Symbol.toStringTag","Proxy","Reflect","BigInt"] :
       profile === "arraySpliceWritesLog" ? ["Proxy","Symbol.species"] :
       profile === "arrayBare" ? ["Symbol","Symbol.isConcatSpreadable","Symbol.iterator","Symbol.species",
@@ -9510,7 +9525,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,[...generated ? ["generated"] : [], ...sloppy ? ["noStrict"] : []],row.path);
     assert.deepEqual(row.features,[],row.path);
   }
-  if (["arrayBarrierSloppy", "arrayProbesSloppy", "arrayConcatItemsSloppy", "arrayThisSloppy", "arrayLockedSloppy", "iteratorFindSloppy", "iteratorMapSloppy", "iteratorActuals", "compoundEnv", "updateEnv", "assignmentDeleted", "assignmentOrderWith", "deleteOrdinarySloppy", "deleteArgsSloppy", "deleteScriptSloppy", "superErrorsSloppy", "assignmentSilent"].includes(profile)) {
+  if (["arraySortPairSloppy", "arrayBarrierSloppy", "arrayProbesSloppy", "arrayConcatItemsSloppy", "arrayThisSloppy", "arrayLockedSloppy", "iteratorFindSloppy", "iteratorMapSloppy", "iteratorActuals", "compoundEnv", "updateEnv", "assignmentDeleted", "assignmentOrderWith", "deleteOrdinarySloppy", "deleteArgsSloppy", "deleteScriptSloppy", "superErrorsSloppy", "assignmentSilent"].includes(profile)) {
     assert.deepEqual(row.flags, ["noStrict"], row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
