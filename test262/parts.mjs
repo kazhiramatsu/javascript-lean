@@ -321,6 +321,8 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "generatorArity" ||
         profile === "generatorArityNames" ||
         profile === "dateStatics" ||
+        profile === "dateUtc" ||
+        profile === "generatorCaptured" || profile === "generatorClosed" || profile === "generatorFrozen" || profile === "generatorFrozenStrict" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;

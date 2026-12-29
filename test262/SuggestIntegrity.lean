@@ -46,6 +46,7 @@ import Test262DatePoison
 import Test262DateForward
 import Test262DateRelative
 import Test262DateStatics
+import Test262DateUtc
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -347,6 +348,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := DateStatics.lexAll body | none
     let p ← DateStatics.parse ts
     guard (DateStatics.check p)
+    return kind
+  | ["dateUtc"] => do
+    guard (headerOK header)
+    let .ok ts := DateUtc.lexAll body | none
+    let p ← DateUtc.parse ts
+    guard (DateUtc.check p)
     return kind
   | _ => none
 
