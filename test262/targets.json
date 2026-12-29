@@ -49545,5 +49545,15 @@
   ],
   "errorIntegrity": [
     "test/built-ins/Object/freeze/15.2.3.9-2-d-8.js"
+  ],
+  "arraySpliceWrites": [
+    "test/built-ins/Array/prototype/splice/15.4.4.12-9-c-ii-1.js"
+  ],
+  "arraySpliceWritesLog": [
+    "test/built-ins/Array/prototype/splice/property-traps-order-with-species.js"
+  ],
+  "enumerateOwnFlag": [
+    "test/built-ins/Object/defineProperties/15.2.3.7-6-a-29.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-46.js"
   ]
 }

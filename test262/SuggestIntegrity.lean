@@ -20,6 +20,7 @@ import Test262TypedDefineResize
 import Test262TypedDefineSeries
 import Test262PropertyNaN
 import Test262ErrorIntegrity
+import Test262EnumerateOwnFlag
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -165,6 +166,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := ErrorIntegrity.lexAll body | none
     let p ← ErrorIntegrity.parse ts
     guard (ErrorIntegrity.check p)
+    return kind
+  | ["enumerateOwnFlag"] => do
+    guard (headerOK header)
+    let .ok ts := EnumerateOwnFlag.lexAll body | none
+    let p ← EnumerateOwnFlag.parse ts
+    guard (EnumerateOwnFlag.check p)
     return kind
   | _ => none
 

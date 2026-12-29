@@ -4670,8 +4670,19 @@ const modules = [
   "Test262NumericSpacesLoop", "Test262NumericSpacesRow", "Test262NumericSpacesRun",
   "Test262NumericSpacesLex", "Test262NumericSpacesRead", "Test262NumericSpaces",
   "Test262ErrorIntegrityRun", "Test262ErrorIntegrityRead", "Test262ErrorIntegrity",
+  "ObjectArrayForward", "Test262ArraySpliceWritesSyntax", "Test262ArraySpliceWritesRead",
+  "Test262ArraySpliceWritesRealm", "Test262ArraySpliceWritesProxy", "Test262ArraySpliceWritesCut",
+  "Test262ArraySpliceWritesObserve", "Test262ArraySpliceWrites",
+  "Test262EnumerateOwnFlagSetup", "Test262EnumerateOwnFlagRun", "Test262EnumerateOwnFlagRead",
+  "Test262EnumerateOwnFlag",
+  "Test262NumericRadixExact", "Test262NumericRadixCheck", "Test262NumericRadixPlan",
+  "Test262NumericRadixRun", "Test262NumericRadixRead", "Test262NumericRadix",
 ];
 const checks = [
+  "Test262NumericRadixTests",
+  "Test262EnumerateOwnFlagAudit", "Test262EnumerateOwnFlagBoundary",
+  "Test262EnumerateOwnFlagOrdinary", "Test262EnumerateOwnFlagWrong",
+  "Test262ArraySpliceWritesTests",
   "Test262ErrorIntegrityAudit", "Test262ErrorIntegrityBoundary", "Test262ErrorIntegrityOrdinary",
   "Test262ErrorIntegrityWrong",
   "Test262NumericSpacesTests",
@@ -8145,6 +8156,7 @@ const profiles = {
   typedDefineSeries: { phase: "positive", template: "TypedDefineSeries", includes: ["compareArray.js","resizableArrayBufferUtils.js"] },
   propertyNaN: { phase: "positive", template: "PropertyNaN", includes: ["nans.js"] },
   errorIntegrity: { phase: "positive", template: "ErrorIntegrity" },
+  enumerateOwnFlag: { phase: "positive", template: "EnumerateOwnFlag" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -8716,6 +8728,8 @@ const profiles = {
   arrayIntrinsic: { phase: "positive", template: "ArrayIntrinsic" },
   arrayShorten: { phase: "positive", template: "ArrayShorten", includes: ["compareArray.js"] },
   arrayBare: { phase: "positive", template: "ArrayBare" },
+  arraySpliceWrites: { phase: "positive", template: "ArraySpliceWrites" },
+  arraySpliceWritesLog: { phase: "positive", template: "ArraySpliceWritesLog", includes: ["compareArray.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -9001,6 +9015,8 @@ const standardProfiles = new Set([
 const stringifyProfiles = new Set(["jsonStringify", "jsonBigIntRealm", "jsonBigInt", "jsonCallback", "jsonStringProxyRealm", "jsonStringProxy", "jsonStringEscapes", "jsonStringMethods", "jsonStringNumber"]);
 const stringifyScript = /^test\/built-ins\/JSON\/stringify\/(?!(?:name|length|not-a-constructor|prop-desc|builtin)\.js$)[^/]+\.js$/;
 const arrayEffectsTargets = new Map([
+  ["test/built-ins/Array/prototype/splice/property-traps-order-with-species.js","arraySpliceWritesLog"],
+  ["test/built-ins/Array/prototype/splice/15.4.4.12-9-c-ii-1.js","arraySpliceWrites"],
   ["test/built-ins/Array/prototype/methods-called-as-functions.js","arrayBare"],
   ["test/built-ins/Array/prototype/copyWithin/coerced-values-start-change-start.js","arrayShorten"],
   ["test/built-ins/Array/prototype/copyWithin/coerced-values-start-change-target.js","arrayShorten"],
@@ -9021,6 +9037,8 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/Object/defineProperties/15.2.3.7-6-a-29.js","enumerateOwnFlag"],
+  ["test/built-ins/Object/defineProperty/15.2.3.6-4-46.js","enumerateOwnFlag"],
   ["test/built-ins/Object/freeze/15.2.3.9-2-d-8.js","errorIntegrity"],
   ["test/built-ins/Object/internals/DefineOwnProperty/nan-equivalence-define-own-property-reassign.js","propertyNaN"],
   ["test/built-ins/Object/internals/DefineOwnProperty/nan-equivalence-define-own-property-reconfigure.js","propertyNaN"],
@@ -9112,6 +9130,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,[],row.path);
     assert.deepEqual(row.modes,["sloppy","strict"],row.path);
     const features = profile === "arrayIntrinsic" ? ["Symbol.toStringTag","Proxy","Reflect","BigInt"] :
+      profile === "arraySpliceWritesLog" ? ["Proxy","Symbol.species"] :
       profile === "arrayBare" ? ["Symbol","Symbol.isConcatSpreadable","Symbol.iterator","Symbol.species",
         "Array.prototype.flat","Array.prototype.flatMap","Array.prototype.includes"] : [];
     assert.deepEqual(row.features,features,row.path);

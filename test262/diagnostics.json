@@ -2218,5 +2218,35 @@
     "path": "test/built-ins/Array/prototype/concat/Array.prototype.concat_small-typed-array.js",
     "profile": "arrayViewConcat",
     "sha256": "c564955350118c490da1e221eaf76200306f157dc5817c4afde810b40fec219a"
+  },
+  {
+    "path": "test/built-ins/parseInt/S15.1.2.2_A6.1_T1.js",
+    "profile": "numericRadix",
+    "sha256": "a799f55d4307aa538d63e70dccfd7ae6ab7b59553d3a16892d06ba5207152942"
+  },
+  {
+    "path": "test/built-ins/parseInt/S15.1.2.2_A6.1_T2.js",
+    "profile": "numericRadix",
+    "sha256": "ac965f90d8c20ed76f24df3446e777798e45f02685ff6fb899e932b35794827c"
+  },
+  {
+    "path": "test/built-ins/parseInt/S15.1.2.2_A6.1_T3.js",
+    "profile": "numericRadix",
+    "sha256": "b557018c92bc9b763eb297753d87c359c53aca4daada92f931dac8f7b9c8f83a"
+  },
+  {
+    "path": "test/built-ins/parseInt/S15.1.2.2_A6.1_T4.js",
+    "profile": "numericRadix",
+    "sha256": "0c209da631bb9163ed3c68a2fe836f2ff6d6c2d0bebc62789f8597a43d2e06df"
+  },
+  {
+    "path": "test/built-ins/parseInt/S15.1.2.2_A6.1_T5.js",
+    "profile": "numericRadix",
+    "sha256": "65e6fe289138ce48fb9c481267743190952c507caa593817f31b7db4dfdc7972"
+  },
+  {
+    "path": "test/built-ins/parseInt/S15.1.2.2_A6.1_T6.js",
+    "profile": "numericRadix",
+    "sha256": "0d7313e7821de25edf5ec4d6b24f20c138cdb818e12f7c3a2a8ab8327e63a51a"
   }
 ]
