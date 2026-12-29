@@ -43,6 +43,7 @@ import { observeTemporal, observeUpsert, observeConcat, observeConcatStep, tempo
 import { viewLengthProfile, viewLengthMetadata, viewLengthPlan } from "./typed-view-length.mjs";
 import { typedCtorBufferProfile, typedCtorBufferMetadata, typedCtorBufferPlan } from "./typed-ctor-buffer.mjs";
 import { typedCtorCopyProfile, typedCtorCopyMetadata, typedCtorCopyPlan } from "./typed-ctor-copy.mjs";
+import { typedCtorObjectProfile, typedCtorObjectMetadata, typedCtorObjectPlan } from "./typed-ctor-object.mjs";
 import { typedStaticEditProfile, typedStaticEditMetadata, typedStaticEditPlan } from "./typed-static-edit.mjs";
 import { typedCtorNewProfile, typedCtorNewMetadata, typedCtorNewPlan } from "./typed-ctor-new.mjs";
 import { typedSearchProfile, typedSearchMetadata, typedSearchPlan } from "./typed-search.mjs";
@@ -3964,8 +3965,16 @@ const modules = [
   "Test262AsyncAtomicBoundaryObservation", "Test262AsyncAtomicBoundaryLex",
   "Test262AsyncAtomicBoundaryWorkerRead", "Test262AsyncAtomicBoundaryRead",
   "Test262AsyncAtomicBoundary",
+  "Test262TypedCtorObjectSyntax", "Test262TypedCtorObjectRead", "Test262TypedCtorObjectRealm",
+  "Test262TypedCtorObjectCall", "Test262TypedCtorObjectRun", "Test262TypedCtorObjectObserve",
+  "Test262TypedCtorObjectStorage", "Test262TypedCtorObject",
+  "Test262HTMLDDAHeritageGate", "Test262HTMLDDAHeritageBuild", "Test262HTMLDDAHeritageRun",
+  "Test262HTMLDDAHeritageRead", "Test262HTMLDDAHeritage",
 ];
 const checks = [
+  "Test262HTMLDDAHeritageAudit", "Test262HTMLDDAHeritageOrdinary", "Test262HTMLDDAHeritageWrong",
+  "Test262HTMLDDAHeritageBoundary",
+  "Test262TypedCtorObjectTests",
   "Test262AsyncAtomicBoundaryTests",
   "Test262HTMLDDADelegateAudit", "Test262HTMLDDADelegateOrdinary", "Test262HTMLDDADelegateWrong",
   "Test262HTMLDDADelegateBoundary",
@@ -7475,6 +7484,8 @@ const profiles = {
   htmlDDAAsync: { phase: "positive", template: "HTMLDDAAsync" },
   htmlDDADelegate: { phase: "positive", template: "HTMLDDADelegate" },
   asyncAtomicBoundary: { phase: "positive", template: "AsyncAtomicBoundary", includes: ["atomicsHelper.js","asyncHelpers.js"] },
+  typedCtorObject: { phase: "positive", template: "TypedCtorObject", includes: ["testTypedArray.js"] },
+  htmlDDAHeritage: { phase: "positive", template: "HTMLDDAHeritage" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -7891,6 +7902,7 @@ export function route(row, profile) {
     return forOfUsingDraftMetadata(row,profile);
   if (profile === "typedCtorBuffer" || profile === "typedCtorDetach") return typedCtorBufferMetadata(row,profile);
   if (profile === "typedCtorCopy") return typedCtorCopyMetadata(row,profile);
+  if (["typedCtorObject"].includes(profile)) return typedCtorObjectMetadata(row,profile);
   if (["typedFromDetach","typedFromShrink","typedOfEdit","typedFromTruncate"].includes(profile)) return typedStaticEditMetadata(row,profile);
   if (profile === "typedCtorNew") return typedCtorNewMetadata(row,profile);
   if (profile === "typedSearch" || profile === "typedSearchNaN" || profile === "typedSearchDetach") return typedSearchMetadata(row,profile);
@@ -8679,6 +8691,7 @@ export function observe({ row, source, profile }, harness) {
     : profile === "typedCtorBuffer" || profile === "typedCtorDetach"
     ? typedCtorBufferPlan(row,source,harness,profile)
     : profile === "typedCtorCopy" ? typedCtorCopyPlan(row,source,harness,profile)
+    : ["typedCtorObject"].includes(profile) ? typedCtorObjectPlan(row,source,harness,profile)
     : ["typedFromDetach","typedFromShrink","typedOfEdit","typedFromTruncate"].includes(profile) ? typedStaticEditPlan(row,source,harness,profile)
     : profile === "typedCtorNew" ? typedCtorNewPlan(row,source,harness,profile)
     : profile === "typedCtorProto" || profile === "typedCtorRealm"
@@ -9551,6 +9564,7 @@ export function selectorFor(kind) {
   if (kind === "htmlDDAFrom" || kind === "htmlDDATypedFrom") return "test262/SuggestHTMLDDAFrom.lean";
   if (kind === "htmlDDAAsync") return "test262/SuggestHTMLDDAAsync.lean";
   if (kind === "htmlDDADelegate") return "test262/SuggestHTMLDDADelegate.lean";
+  if (kind === "htmlDDAHeritage") return "test262/SuggestHTMLDDAHeritage.lean";
   if (kind === "iteratorHTMLDDA") return "test262/SuggestIteratorHTMLDDA.lean";
   if (kind === "iteratorHTMLDDAFilter") return "test262/SuggestIteratorHTMLDDAFilter.lean";
   if (kind === "boundInvocation") return "test262/SuggestBoundInvocation.lean";
@@ -9591,6 +9605,7 @@ export function selectorFor(kind) {
   if (["typedViewLength"].includes(kind)) return "test262/SuggestResizable.lean";
   if (["typedCtorProto","typedCtorRealm"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedCtorCopy"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedCtorObject"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedFromDetach","typedFromShrink","typedOfEdit","typedFromTruncate"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedCtorNew"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedCtorBuffer","typedCtorDetach"].includes(kind)) return "test262/SuggestConstruction.lean";
@@ -11165,6 +11180,10 @@ export function suggestionInputs(inventory) {
     }
     if (typedCtorCopyProfile(row.path)) {
       candidates.push(JSON.stringify([row.path,"typedCtorCopy",...split(inventory.read(row))]));
+      continue;
+    }
+    if (typedCtorObjectProfile(row.path)) {
+      candidates.push(JSON.stringify([row.path,typedCtorObjectProfile(row.path),...split(inventory.read(row))]));
       continue;
     }
     if (typedStaticEditProfile(row.path)) {

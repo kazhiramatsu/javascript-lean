@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262TypedCtorObject
 import Test262TypedFromTruncate
 import Test262TypedOfEdit
 import Test262TypedFromEdit
@@ -33,4 +34,10 @@ elab "typedFromTruncateSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := TypedFromTruncate.lexAll body | throwError "unsupported typedFromTruncate token"
   let some p := TypedFromTruncate.parse ts | throwError "unsupported typedFromTruncate script"
+  return Lean.ShareCommon.shareCommon (Lean.toExpr (ts,p))
+
+elab "typedCtorObjectSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TypedCtorObject.lexAll body | throwError "unsupported typedCtorObject token"
+  let some p := TypedCtorObject.parse ts | throwError "unsupported typedCtorObject script"
   return Lean.ShareCommon.shareCommon (Lean.toExpr (ts,p))
