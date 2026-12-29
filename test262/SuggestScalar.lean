@@ -27,6 +27,8 @@ import Test262ErrorSequence
 import Test262AggregateFields
 import Test262AggregateTarget
 import Test262AggregateIter
+import Test262StackAccess
+import Test262StackProbe
 import Test262MathSqrt
 import Lean.Data.Json
 
@@ -306,6 +308,48 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := AggregateIter.lex body | none
     let p ← AggregateIter.parse ts
     guard (AggregateIter.approved .order p)
+    return kind
+  | ["stackAccessGet"] => do
+    guard (headerOK header)
+    let .ok ts := StackAccess.lex body | none
+    let p ← StackAccess.parse ts
+    guard (StackAccess.approved StackAccess.Mode.get p)
+    return kind
+  | ["stackAccessGetCtor"] => do
+    guard (headerOK header)
+    let .ok ts := StackAccess.lex body | none
+    let p ← StackAccess.parse ts
+    guard (StackAccess.approved StackAccess.Mode.getCtor p)
+    return kind
+  | ["stackAccessSet"] => do
+    guard (headerOK header)
+    let .ok ts := StackAccess.lex body | none
+    let p ← StackAccess.parse ts
+    guard (StackAccess.approved StackAccess.Mode.set p)
+    return kind
+  | ["stackAccessSetCtor"] => do
+    guard (headerOK header)
+    let .ok ts := StackAccess.lex body | none
+    let p ← StackAccess.parse ts
+    guard (StackAccess.approved StackAccess.Mode.setCtor p)
+    return kind
+  | ["stackAccessOwn"] => do
+    guard (headerOK header)
+    let .ok ts := StackProbe.lex body | none
+    let p ← StackProbe.parse ts
+    guard (StackProbe.approved StackProbe.Mode.own p)
+    return kind
+  | ["stackAccessNames"] => do
+    guard (headerOK header)
+    let .ok ts := StackProbe.lex body | none
+    let p ← StackProbe.parse ts
+    guard (StackProbe.approved StackProbe.Mode.names p)
+    return kind
+  | ["stackAccessProperty"] => do
+    guard (headerOK header)
+    let .ok ts := StackProbe.lex body | none
+    let p ← StackProbe.parse ts
+    guard (StackProbe.approved StackProbe.Mode.property p)
     return kind
   | ["mathSqrt"] => do
     guard (headerOK header)

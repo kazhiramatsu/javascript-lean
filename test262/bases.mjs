@@ -225,6 +225,8 @@ const groups = {
   ReplayAggregateIter: ["AggregateIter","AggregateIterArray","AggregateIterOrder"],
   ReplayUsingThrow: ["UsingThrow","UsingThrowAsync"],
   ReplayUsingAborted: ["UsingAborted","UsingAbortedAsync"],
+  ReplayStackAccess: ["StackAccessGet","StackAccessGetCtor","StackAccessSet","StackAccessSetCtor"],
+  ReplayStackProbe: ["StackProbeOwn","StackProbeNames","StackProbeProperty"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],

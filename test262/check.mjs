@@ -129,6 +129,7 @@ import { typedWithEditProfile, typedWithEditMetadata, typedWithEditPlan } from "
 import { annexNestedPath, validateAnnexNested, observeAnnexNested } from "./annex-local-alias.mjs";
 import { typedImmutableUint8Profile, observeTypedImmutableUint8 } from "./typed-immutable-uint8.mjs";
 import { uint8LimitPaths, uint8LimitDifference, uint8LimitMessage, observeUint8LimitDifference, validateUint8LimitDifference } from "./uint8-limit-difference.mjs";
+import { stackAccessProfile, stackAccessPaths, stackAccessDiagnostic, validateStackAccess, observeStackAccessAbsent } from "./stack-access.mjs";
 import { emptySharedPath, emptySharedMessage, validateEmptyShared, observeEmptyShared } from "./buffer-slice-difference.mjs";
 import { atomicLockFreePath, validateAtomicLockFree, observeAtomicLockFree } from "./atomic-lock-free-difference.mjs";
 import { atomicCapturedPaths, atomicCapturedProfile, validateAtomicCaptured, observeAtomicCaptured } from "./atomic-captured.mjs";
@@ -5136,6 +5137,7 @@ const modules = [
   "Test262RegExpIdentitySpace", "Test262StringPatternValues", "Test262StringPatternRows",
   "Test262StringPatternLoop", "Test262StringPatternMatchRun", "Test262StringPatternFields",
   "Test262StringPatternMatchRead", "Test262StringPatternMatch",
+  "Test262StringPatternParts", "Test262StringPatternMarks", "Test262StringPatternMatchParts",
   "ObjectTemporalAlignedWindow", "ObjectTemporalAlignedKernel", "Test262TemporalAlignedSource",
   "Test262TemporalAlignedCall", "Test262TemporalAlignedStep", "Test262TemporalAlignedProgram",
   "Test262TemporalAligned",
@@ -5159,8 +5161,15 @@ const modules = [
   "Test262TemporalSlotCompute", "Test262TemporalSlotInput", "Test262TemporalSlotBind",
   "Test262TemporalSlotDispatch", "Test262TemporalSlotAction", "Test262TemporalSlotHelper",
   "Test262TemporalSlotRead", "Test262TemporalSlot",
+  "Test262StackAccessCore", "Test262StackAccessRealm", "Test262StackAccessObserve",
+  "Test262StackAccessRead", "Test262StackAccess",
+  "Test262StackProbeMemory", "Test262StackProbeEnumeration", "Test262StackProbeJSON",
+  "Test262StackProbeDescriptor", "Test262StackProbeLoop", "Test262StackProbeObserve",
+  "Test262StackProbeRead", "Test262StackProbe",
 ];
 const checks = [
+  "Test262StackProbeTests",
+  "Test262StackAccessTests",
   "Test262TemporalSlotTests",
   "Test262UsingAbortedTests",
   "Test262StringPatternObjectAudit", "Test262StringPatternObjectBoundary",
@@ -5171,6 +5180,7 @@ const checks = [
   "Test262AggregateIterTests",
   "Test262UsingAccessTests",
   "Test262TemporalAlignedTests",
+  "Test262StringPatternMatchPartsAudit",
   "Test262StringPatternMatchAudit", "Test262StringPatternMatchBoundary",
   "Test262StringPatternMatchOrdinary", "Test262StringPatternMatchWrong",
   "Test262UsingOrderTests",
@@ -7659,6 +7669,13 @@ const profiles = {
   iteratorZipRows: { phase: "positive", template: "IteratorZipRows" },
   iteratorZipRowsArray: { phase: "positive", template: "IteratorZipRowsArray" },
   iteratorZipRowsProperties: { phase: "positive", template: "IteratorZipRowsProperties" },
+  stackAccessGet: { phase: "positive", template: "StackAccessGet" },
+  stackAccessGetCtor: { phase: "positive", template: "StackAccessGetCtor", includes: ["isConstructor.js"] },
+  stackAccessSet: { phase: "positive", template: "StackAccessSet" },
+  stackAccessSetCtor: { phase: "positive", template: "StackAccessSetCtor", includes: ["isConstructor.js"] },
+  stackAccessOwn: { phase: "positive", template: "StackProbeOwn", includes: ["nativeErrors.js"] },
+  stackAccessNames: { phase: "positive", template: "StackProbeNames", includes: ["nativeErrors.js"] },
+  stackAccessProperty: { phase: "positive", template: "StackProbeProperty", includes: ["propertyHelper.js"] },
   mathSumClose: { phase: "positive", template: "MathSumClose" },
   iteratorZipResult: { phase: "positive", template: "IteratorZipResult" },
   iteratorZipProxy: { phase: "positive", template: "IteratorZipProxy" },
@@ -10428,6 +10445,7 @@ export function route(row, profile) {
   assert.ok(!isDiagnostic(row.path), "diagnostic cannot receive coverage " + row.path);
   assert.ok(Object.hasOwn(profiles, profile), "unknown proof profile " + profile);
   assert.equal(row.phase, profiles[profile].phase, row.path);
+  if (stackAccessProfile(row.path) || profile.startsWith("stackAccess")) return validateStackAccess(row,profile);
   if (mathSumProfile(row.path) || profile.startsWith("mathSum")) return validateMathSum(row,profile);
   if (profile === "asiFlow" || profile === "asiCall" || asiProfile(row.path)) return asiMetadata(row,profile);
   if (proposalProfile(row.path) || isProposalProfile(profile)) return proposalMetadata(row,profile);
@@ -11186,6 +11204,7 @@ function inputs(inventory, targets) {
       assert.ok(!regionPath(path), "reserved subarray constructor disagreement " + path);
       assert.ok(!callTailPath(path), "reserved tail call disagreement " + path);
       assert.ok(!tailPath(path), "reserved strict tail call disagreement " + path);
+      assert.ok(!stackAccessProfile(path),"reserved stack accessor disagreement " + path);
       assert.ok(!mathSumProfile(path), "reserved Math.sumPrecise call disagreement " + path);
       assert.ok(!sumPath(path), "reserved Math.sumPrecise disagreement " + path);
       assert.ok(!variantPath(path), "reserved Locale descriptor disagreement " + path);
@@ -11776,6 +11795,13 @@ export function disagreements(inventory, cases, manifest) {
     const supported = {
       mathSum: ["positive", null, "TypeError"],
       mathSumIterator: ["positive", null, "TypeError"],
+      stackAccessGet: ["positive", null, "TypeError"],
+      stackAccessGetCtor: ["positive", null, "TypeError"],
+      stackAccessSet: ["positive", null, "TypeError"],
+      stackAccessSetCtor: ["positive", null, "TypeError"],
+      stackAccessOwn: ["positive", null, "Test262Error"],
+      stackAccessNames: ["positive", null, "Test262Error"],
+      stackAccessProperty: ["positive", null, "Test262Error"],
       mathSumClose: ["positive", null, "Test262Error"],
       asyncDisposeReturn: ["positive", null, "Test262Error"],
       asyncEvalParams: ["positive", null, "double $DONE"],
@@ -11839,7 +11865,10 @@ export function disagreements(inventory, cases, manifest) {
     };
     assert.ok(Object.hasOwn(supported, profile));
     assert.deepEqual([phase, expected, observed], supported[profile]);
-    if (profile.startsWith("mathSum")) {
+    if (profile.startsWith("stackAccess")) {
+      assert.deepEqual(files,stackAccessPaths(profile));
+      assert.deepEqual([observed,message],stackAccessDiagnostic(profile));
+    } else if (profile.startsWith("mathSum")) {
       assert.deepEqual(files,mathSumPaths(profile));
       assert.deepEqual([observed,message],mathSumDiagnostic(profile));
     } else if (profile === "asyncDisposeReturn") {
@@ -12002,6 +12031,7 @@ export function observeDisagreement({ row, source, profile, dependencies }, harn
   if (profile === "evalSpread") return observeEvalSpread({row,source,profile},harness);
   if (profile === "typedImmutableUint8") return observeTypedImmutableUint8({row,source,profile},harness);
   if (profile === "uint8Limit") return observeUint8LimitDifference({row,source,profile},harness);
+  if (stackAccessProfile(row.path)) return observeStackAccessAbsent({row,source,profile},harness);
   if (mathSumProfile(row.path)) return observeMathSumAbsent({row,source,profile},harness);
   if (profile === "asyncDisposeReturn") return observeDisposeDifference({row,source,profile},harness);
   if (profile === "bufferSlice") return observeEmptyShared({row,source,profile},harness);
@@ -12797,6 +12827,8 @@ export function selectorFor(kind) {
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
   if (kind === "mathSum") return "test262/SuggestScalar.lean";
   if (kind === "mathSumIterator") return "test262/SuggestScalar.lean";
+  if (["stackAccessGet","stackAccessGetCtor","stackAccessSet","stackAccessSetCtor"].includes(kind)) return "test262/SuggestScalar.lean";
+  if (["stackAccessOwn","stackAccessNames","stackAccessProperty"].includes(kind)) return "test262/SuggestScalar.lean";
   if (kind === "mathSumClose") return "test262/SuggestScalar.lean";
   if (kind === "mathGather") return "test262/SuggestScalar.lean";
   if (kind === "mathNaN") return "test262/SuggestScalar.lean";
@@ -13014,6 +13046,12 @@ export function suggestionInputs(inventory) {
     if (uint8LimitDifference(row.path)) {
       route(row,"uint8Limit");
       candidates.push(JSON.stringify([row.path,"uint8Limit",...split(inventory.read(row))]));
+      continue;
+    }
+    if (stackAccessProfile(row.path)) {
+      const profile = stackAccessProfile(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;
     }
     if (mathSumProfile(row.path) === "mathSum") {

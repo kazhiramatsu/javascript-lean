@@ -1,0 +1,204 @@
+// TC39 Error Stack Accessor, Stage 3 draft 21 May 2026.
+// Validate the exact disagreement with this proposal. A completed program,
+// a different exception, or a different failure site is a new result.
+import assert from "node:assert/strict";
+import { Script } from "node:vm";
+import { scriptContext } from "./realm.mjs";
+import { sha256 } from "./inventory.mjs";
+
+const helpers = {
+  "assert.js": "206e274ca325eb8a652e3911c3fbd090e2480d11ed7579dc17a5d17a2360ed48",
+  "sta.js": "1930c54af79455c484799f43e9a28e2b2f15c40d0917c9941ca54e26db243f35",
+  "nativeErrors.js": "601b5841cc3df18b72c3b5ce35c4d737acb3843c733b786991461ec5a6184508",
+  "isConstructor.js": "68e1a3e4565a8d33ea7fc918627fbbf446bcf14d7a939777616b2b545a5e7d32",
+  "proxyTrapsHelper.js": "0fb687804ab799e320c5dc4a0d4316162e6a14c286873405d881a151cb15787a",
+  "propertyHelper.js": "e2c648048dd2e51b393f1a65391d7348e148ac3646b38f34ae169790f513692e"
+};
+const cases = new Map([
+  ["test/built-ins/Error/prototype/stack/getter-not-a-constructor.js",{"sha256":"9dd387d70abd2facb094959507409e3b0ce4eb3b9a2fbbc0115759b6490be527","kind":"get","probes":2,"profile":"stackAccessGetCtor","features":["error-stack-accessor","Reflect.construct"],"harness":["assert.js","sta.js","isConstructor.js"]}],
+  ["test/built-ins/Error/prototype/stack/getter-this-not-object.js",{"sha256":"bba757a77bb67002cf86071d2ea551f82a336cb5bda8d14e144b886348a2b838","kind":"get","probes":9,"profile":"stackAccessGet","features":["error-stack-accessor"],"harness":["assert.js","sta.js"]}],
+  ["test/built-ins/Error/prototype/stack/setter-not-a-constructor.js",{"sha256":"ee3282caa6a3805a7ba8e3c80f8eaf1c19f5eada9d775f10def88b56e6396ea3","kind":"set","probes":2,"profile":"stackAccessSetCtor","features":["error-stack-accessor","Reflect.construct"],"harness":["assert.js","sta.js","isConstructor.js"]}],
+  ["test/built-ins/Error/prototype/stack/setter-receiver-is-prototype.js",{"sha256":"1971669235df1762a8f569c877ce2e0449eda092ff874ee00ea32a9f02484faa","kind":"set","probes":7,"profile":"stackAccessSet","features":["error-stack-accessor"],"harness":["assert.js","sta.js"]}],
+  ["test/built-ins/Error/prototype/stack/setter-this-not-object.js",{"sha256":"04a17ec3f31867db722c224607e2d93740cbab5073ded974a058f60525122452","kind":"set","probes":11,"profile":"stackAccessSet","features":["error-stack-accessor"],"harness":["assert.js","sta.js"]}],
+  ["test/built-ins/Error/prototype/stack/instance-no-own-stack.js",{"sha256":"6e3561587c6919620d593b7e57041f41d8096f49c16f5549218e2ceae43f37a4","kind":"own","probes":41,"profile":"stackAccessOwn","features":["error-stack-accessor"],"harness":["assert.js","sta.js","nativeErrors.js"]}],
+  ["test/built-ins/Error/prototype/stack/instance-not-enumerable.js",{"sha256":"dec2cd0c59748c9d42489b75d7824eff8a1d66c04b69a1cf3144fd60549302d3","kind":"names","probes":49,"profile":"stackAccessNames","features":["error-stack-accessor"],"harness":["assert.js","sta.js","nativeErrors.js"]}],
+  ["test/built-ins/Error/prototype/stack/prop-desc.js",{"sha256":"46b553b544f20bac8d21a0571d8adc682f28b571d147280fc158254731dc50b4","kind":"property","probes":1,"profile":"stackAccessProperty","features":["error-stack-accessor"],"harness":["assert.js","sta.js","propertyHelper.js"]}],
+]);
+
+export const stackAccessProfile = path => cases.get(path)?.profile;
+export const stackAccessPaths = profile => [...cases]
+  .filter(([,item])=>profile===undefined||item.profile===profile)
+  .map(([path])=>path).sort();
+
+export function validateStackAccess(row,profile) {
+  const path=row.path, spec=cases.get(path);
+  assert.ok(spec,path);
+  assert.equal(profile,spec.profile,path);
+  assert.equal(row.sha256,spec.sha256,path);
+  assert.deepEqual([row.phase,row.type,row.features,row.flags,row.includes,row.harness,row.modes],
+    ["positive",null,spec.features,[],spec.harness.slice(2),spec.harness,["sloppy","strict"]],path);
+}
+
+export function stackAccessDiagnostic(profile) {
+  assert.equal(typeof profile,"string");
+  const paths=stackAccessPaths(profile);
+  assert.ok(paths.length,profile);
+  const kind=cases.get(paths[0]).kind;
+  assert.ok(paths.every(path=>cases.get(path).kind===kind),profile);
+  if (Object.hasOwn(testFailure,kind)) return ["Test262Error",testFailure[kind]];
+  assert.ok(kind==="get"||kind==="set",profile);
+  return ["TypeError","Cannot read properties of undefined (reading '"+kind+"')"];
+}
+
+function fresh(spec,harness) {
+  const ctx=scriptContext({codeGeneration:{strings:false,wasm:false}});
+  for (const name of spec.harness) {
+    const text=harness.get(name);
+    assert.equal(typeof text,"string",name);
+    assert.equal(sha256(text),helpers[name],name);
+    new Script(text,{filename:"harness/"+name}).runInContext(ctx,{timeout:1000});
+  }
+  return ctx;
+}
+
+function absent(ctx,path) {
+  assert.equal(Object.getOwnPropertyDescriptor(ctx.Error.prototype,"stack"),undefined,path);
+  assert.equal(Reflect.has(ctx.Error.prototype,"stack"),false,path);
+  const instance=new ctx.Error();
+  const d=Object.getOwnPropertyDescriptor(instance,"stack");
+  assert.equal(Object.getPrototypeOf(instance),ctx.Error.prototype,path);
+  assert.deepEqual([typeof d?.get,typeof d?.set,d?.enumerable,d?.configurable],
+    ["function","function",false,true],path);
+}
+
+function wrap(holder,key,apply) {
+  const d=Object.getOwnPropertyDescriptor(holder,key);
+  assert.equal(typeof d?.value,"function");
+  Object.defineProperty(holder,key,{...d,value:new Proxy(d.value,{apply})});
+}
+
+function traceFirst(ctx,path) {
+  const trace=[];
+  const object=ctx.Object, proto=ctx.Error.prototype;
+  wrap(object,"getOwnPropertyDescriptor",(fn,self,args)=>{
+    assert.equal(self,object,path);
+    assert.equal(args.length,2,path);
+    assert.equal(args[0],proto,path);
+    assert.equal(args[1],"stack",path);
+    const value=Reflect.apply(fn,self,args);
+    assert.equal(value,undefined,path);
+    trace.push("missing");
+    return value;
+  });
+  for (const name of ["sameValue","notSameValue","throws"]) {
+    wrap(ctx.assert,name,()=>assert.fail("assert."+name+" reached in "+path));
+  }
+  return ()=>assert.deepEqual(trace,["missing"],path);
+}
+
+
+const testFailure={
+  own:'Error: hasOwnProperty("stack") is false Expected SameValue(«true», «false») to be true',
+  names:'Error: getOwnPropertyNames does not include "stack" Expected SameValue(«0», «-1») to be true',
+  property:'Error.prototype.stack getter should be a function Expected SameValue(«"undefined"», «"function"») to be true'
+};
+
+function traceChecks(ctx,path,kind) {
+  const log=[];
+  if (kind==="property") {
+    // The helper captures the descriptor intrinsic during initialization.
+    // Trace its public interface and failing assertion, leaving the capture intact.
+    wrap(ctx,"verifyPrimordialAccessorProperty",(fn,self,args)=>{
+      assert.equal(args.length,4,path);
+      assert.equal(args[0],ctx.Error.prototype,path);
+      assert.equal(args[1],"stack",path);
+      const {get,set}=args[2];
+      assert.deepEqual([get.name,get.length,set.name,set.length,args[3].label],
+        ["get stack",0,"set stack",1,"Error.prototype.stack"],path);
+      log.push("verify");
+      return Reflect.apply(fn,self,args);
+    });
+  } else if (kind==="names") {
+    for (const name of ["keys","getOwnPropertyNames"]) {
+      wrap(ctx.Object,name,(fn,self,args)=>{
+        assert.equal(args.length,1,path);
+        assert.equal(args[0],ctx.err,path);
+        const answer=Reflect.apply(fn,self,args);
+        assert.deepEqual([...answer],name==="keys"?[]:["stack","message"],path);
+        log.push(name);
+        return answer;
+      });
+    }
+  }
+  wrap(ctx.assert,"sameValue",(fn,self,args)=>{
+    assert.equal(args.length,3,path);
+    log.push([args[0],args[1]]);
+    const result=Reflect.apply(fn,self,args);
+    log.push("passed");
+    return result;
+  });
+  return ()=>{
+    const expected=kind==="property"?["verify",["undefined","function"]]:
+      kind==="names"?["keys",[-1,-1],"passed","getOwnPropertyNames",[0,-1]]:[[true,false]];
+    assert.deepEqual(log,expected,path);
+  };
+}
+
+function missingOwn(ctx,script,path,spec,auxiliary) {
+  const type=ctx.Test262Error;
+  const [name,message]=stackAccessDiagnostic(spec.profile);
+  assert.equal(name,"Test262Error",path);
+  const done=auxiliary?traceChecks(ctx,path,spec.kind):undefined;
+  assert.throws(()=>script.runInContext(ctx,{timeout:1000}),error=>
+    !!error && Object.getPrototypeOf(error)===type.prototype && error.message===message,path);
+  done?.();
+  absent(ctx,path);
+  if (spec.kind!=="property") {
+    assert.equal(ctx.i,0,path);
+    assert.equal(ctx.Ctor,ctx.Error,path);
+    assert.equal(Object.getPrototypeOf(ctx.err),ctx.Error.prototype,path);
+    const d=Object.getOwnPropertyDescriptor(ctx.err,"stack");
+    assert.deepEqual([typeof d?.get,typeof d?.set,d?.enumerable,d?.configurable],
+      ["function","function",false,true],path);
+    assert.equal(ctx.err.message,"msg",path);
+  }
+}
+
+function run(ctx,script,code,path,spec,auxiliary) {
+  absent(ctx,path);
+  if (Object.hasOwn(testFailure,spec.kind)) return missingOwn(ctx,script,path,spec,auxiliary);
+  const type=ctx.TypeError;
+  const [name,diagnostic]=stackAccessDiagnostic(spec.profile);
+  assert.equal(name,"TypeError",path);
+  const kind=spec.kind;
+  const declaration="var "+kind+(code.includes("var "+kind+"A = Object.getOwnPropertyDescriptor(")?"A":"")+
+    " = Object.getOwnPropertyDescriptor(Error.prototype, 'stack').";
+  const i=code.indexOf(declaration+kind+";");
+  assert.ok(i>=0,path);
+  const line=code.slice(0,i).split("\n").length;
+  const frame=path+":"+line;
+  const column=i-code.lastIndexOf("\n",i-1)+declaration.length-1; // V8 points at the member access dot.
+  const done=auxiliary?traceFirst(ctx,path):undefined;
+  assert.throws(()=>script.runInContext(ctx,{timeout:1000}),error=>{
+    if (!error||Object.getPrototypeOf(error)!==type.prototype||error.message!==diagnostic) return false;
+    const lines=error.stack.split("\n");
+    return lines[0]===frame && lines.includes("    at "+frame+":"+column);
+  },path);
+  done?.();
+  absent(ctx,path);
+}
+
+export function observeStackAccessAbsent({row,source,profile},harness) {
+  validateStackAccess(row,profile);
+  const path=row.path, spec=cases.get(path);
+  assert.equal(sha256(source),spec.sha256,path);
+  for (const mode of row.modes) {
+    const code=(mode==="strict"?'"use strict";\n':"")+source;
+    const script=new Script(code,{filename:path});
+    const plain=fresh(spec,harness), traced=fresh(spec,harness);
+    assert.notEqual(plain.Error,traced.Error,path);
+    run(plain,script,code,path,spec,false);
+    run(traced,script,code,path,spec,true);
+  }
+  return row.modes.length;
+}
