@@ -4039,8 +4039,18 @@ const modules = [
   "Test262TypedChangeInvalidSyntax", "Test262TypedChangeInvalidRead",
   "Test262TypedChangeInvalidBrand", "Test262TypedChangeInvalidTable",
   "Test262TypedChangeInvalidDetach", "Test262TypedChangeInvalid",
+  "Test262AsyncAtomicWakeClock", "Test262AsyncAtomicWakeChange", "Test262AsyncAtomicWakeMemory",
+  "Test262AsyncAtomicWakeFrame", "Test262AsyncAtomicWakeWait", "Test262AsyncAtomicWakeInvariant",
+  "Test262AsyncAtomicWakeWorker", "Test262AsyncAtomicWakeDelivery", "Test262AsyncAtomicWakeSchedule",
+  "Test262AsyncAtomicWakeRun", "Test262AsyncAtomicWakeObservation", "Test262AsyncAtomicWakeLex",
+  "Test262AsyncAtomicWakeRead", "Test262AsyncAtomicWake",
+  "Test262IteratorPowerModel", "Test262IteratorPowerRules", "Test262IteratorPowerNumbers",
+  "Test262IteratorPowerRead", "Test262IteratorPower",
 ];
 const checks = [
+  "Test262IteratorPowerAudit", "Test262IteratorPowerBoundary",
+  "Test262IteratorPowerOrdinary", "Test262IteratorPowerWrong",
+  "Test262AsyncAtomicWakeTests",
   "Test262TypedChangeInvalidTests",
   "Test262TypedSortGateTests",
   "Test262IteratorFlatDelegateAudit", "Test262IteratorFlatDelegateOrdinary",

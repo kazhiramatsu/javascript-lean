@@ -17,6 +17,7 @@ import { validateAnnexDuplicate, observeAnnexDuplicate } from "./annex-local-ali
 import { validateAnnexGlobalCompletion, observeAnnexGlobalCompletion } from "./annex-global.mjs";
 import { validateAnnexScriptCompletion, observeAnnexScriptCompletion } from "./annex-script.mjs";
 import { observeSwitch, validateSwitch } from "./block-switch-result.mjs";
+import { iteratorPowerProfile, validateIteratorPower, observeIteratorPower } from "./iterator-power.mjs";
 import { privateExponentProfile, validatePrivateExponent, observePrivateExponent } from "./private-exponent.mjs";
 import { powerBoundaryProfile, validatePowerBoundary, observePowerBoundary } from "./power-boundary.mjs";
 import { diagnoseSine } from "./sine-accuracy.mjs";
@@ -27,6 +28,7 @@ import { closedProfile, validateClosed, observeClosed } from "./private-closed.m
 import { validateAsyncAtomicRace, observeAsyncAtomicRace } from "./async-atomic-race.mjs";
 import { validateAsyncAtomicPair, observeAsyncAtomicPair } from "./async-atomic-pair.mjs";
 import { validateAsyncAtomicLocation, observeAsyncAtomicLocation } from "./async-atomic-location.mjs";
+import { validateAsyncAtomicWake, observeAsyncAtomicWake } from "./async-atomic-wake.mjs";
 import { renderingProfile, validateRendering, observeRendering } from "./async-rendering.mjs";
 import { clockProfile, validateClock } from "./import-clock.mjs";
 import { observeTemporal, temporalMetadata } from "./temporal.mjs";
@@ -44,6 +46,7 @@ const records = JSON.parse(readFileSync(new URL("diagnostics.json", import.meta.
 const byPath = new Map(records.map(r => [r.path, r]));
 assert.equal(records.length, byPath.size);
 export const diagnosticTemplates = Object.freeze({
+  asyncAtomicWake: "AsyncAtomicWake",
   asyncAtomicLocation: "AsyncAtomicLocation",
   asyncAtomicPair: "AsyncAtomicPair",
   asyncAtomicRace: "AsyncAtomicRace",
@@ -65,6 +68,7 @@ export const diagnosticTemplates = Object.freeze({
   [renderingProfile]: "AsyncRendering",
   [clockProfile]: "AsyncDynamicClock",
   temporalClock: "TemporalClock",
+  [iteratorPowerProfile]: "IteratorPower",
   [privateExponentProfile]: "PrivateExponent",
   [powerBoundaryProfile]: "PowerBoundary",
   sineAccuracyDiagnostic: "SineAccuracyDiagnostic",
@@ -91,7 +95,7 @@ export const diagnosticTemplates = Object.freeze({
 
 export function diagnosticReason(profile) {
   assert.ok(Object.hasOwn(diagnosticTemplates, profile));
-  if (profile === privateExponentProfile || profile === powerBoundaryProfile || profile === "sineAccuracyDiagnostic") return "Implementation-defined approximation";
+  if (profile === iteratorPowerProfile || profile === privateExponentProfile || profile === powerBoundaryProfile || profile === "sineAccuracyDiagnostic") return "Implementation-defined approximation";
   if (profile === resizeOrderProfile) return "Enumeration order";
   if (profile === "annexDuplicate") return "Global binding";
   if (profile === "annexGlobalCompletion" || profile === "annexScriptCompletion") return "Declaration completion";
@@ -101,7 +105,7 @@ export function diagnosticReason(profile) {
     templateDisplayProfile, arrowTemplateProfile, regExpStatementRenderingProfile].includes(profile)) {
     return "Implementation-defined rendering";
   }
-  if (profile === "asyncAtomicRace" || profile === "asyncAtomicPair" || profile === "asyncAtomicLocation" || profile === clockProfile || profile === "temporalClock") return "Host assumption";
+  if (profile === "asyncAtomicRace" || profile === "asyncAtomicPair" || profile === "asyncAtomicLocation" || profile === "asyncAtomicWake" || profile === clockProfile || profile === "temporalClock") return "Host assumption";
   return (importRefusal(profile) || profile.endsWith("Rejected")) ? "Unhandled rejection" : "Edition difference";
 }
 
@@ -115,7 +119,9 @@ export function validateDiagnostic(row, profile) {
   if (profile === "asyncAtomicRace") return validateAsyncAtomicRace(row,profile);
   if (profile === "asyncAtomicPair") return validateAsyncAtomicPair(row,profile);
   if (profile === "asyncAtomicLocation") return validateAsyncAtomicLocation(row,profile);
+  if (profile === "asyncAtomicWake") return validateAsyncAtomicWake(row,profile);
   if (profile === powerBoundaryProfile) return validatePowerBoundary(row,profile);
+  if (profile === iteratorPowerProfile) return validateIteratorPower(row,profile);
   if (profile === privateExponentProfile) return validatePrivateExponent(row,profile);
   if (profile === regExpStatementRenderingProfile) return validateRegExpStatementRendering(row,profile);
   if (profile === templateDisplayProfile) return validateTemplateDisplay(row,profile);
@@ -160,6 +166,7 @@ export function diagnosticCases(inventory) {
 }
 
 const promiseOrEdition = c =>
+  c.profile !== "asyncAtomicWake" &&
   c.profile !== "asyncAtomicLocation" &&
   c.profile !== "asyncAtomicPair" &&
   c.profile !== "asyncAtomicRace" &&
@@ -168,7 +175,7 @@ const promiseOrEdition = c =>
   c.profile !== regExpStatementRenderingProfile &&
   c.profile !== templateDisplayProfile && c.profile !== arrowTemplateProfile && c.profile !== sortShortProfile && c.profile !== "blockSwitchResult" && c.profile !== "annexScriptCompletion" && c.profile !== "annexGlobalCompletion" && c.profile !== "annexDuplicate" &&
   !iteratorEdition(c.profile) && c.profile !== resizeOrderProfile && c.profile !== closedProfile && c.profile !== renderingProfile && c.profile !== clockProfile &&
-  c.profile !== powerBoundaryProfile && c.profile !== privateExponentProfile && c.profile !== "sineAccuracyDiagnostic" && c.profile !== "temporalClock" && c.profile !== "moduleOrderEdition" && !importRefusal(c.profile) && !stringEdition(c.profile) &&
+  c.profile !== iteratorPowerProfile && c.profile !== powerBoundaryProfile && c.profile !== privateExponentProfile && c.profile !== "sineAccuracyDiagnostic" && c.profile !== "temporalClock" && c.profile !== "moduleOrderEdition" && !importRefusal(c.profile) && !stringEdition(c.profile) &&
   !regExpPairEdition(c.profile);
 
 export function observeDiagnostics(all, harness) {
@@ -191,6 +198,8 @@ export function observeDiagnosticSelection(all,harness) {
     + observeAsyncAtomicRace(all.filter(c => c.profile === "asyncAtomicRace"),harness)
     + observeAsyncAtomicPair(all.filter(c => c.profile === "asyncAtomicPair"),harness)
     + observeAsyncAtomicLocation(all.filter(c => c.profile === "asyncAtomicLocation"),harness)
+    + observeAsyncAtomicWake(all.filter(c => c.profile === "asyncAtomicWake"),harness)
+    + observeIteratorPower(all.filter(c => c.profile === iteratorPowerProfile),harness)
     + observePrivateExponent(all.filter(c => c.profile === privateExponentProfile),harness)
     + (observeTemporal(all.filter(c => c.profile === "temporalClock"),harness)?.observations ?? 0)
     + observeImportScripts(all.filter(c => c.profile === clockProfile),harness)

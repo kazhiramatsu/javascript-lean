@@ -883,5 +883,100 @@
     "path": "test/built-ins/Atomics/waitAsync/waiterlist-block-indexedposition-wake.js",
     "profile": "asyncAtomicLocation",
     "sha256": "8499f5430a873f8b2350932424991fb7c3ecab098c59815670c3ae383f1ba8d6"
+  },
+  {
+    "path": "test/built-ins/Atomics/waitAsync/bigint/no-spurious-wakeup-no-operation.js",
+    "profile": "asyncAtomicWake",
+    "sha256": "7f7678343a5ce25d9b41ed5470dc22070f092f1f2fe21870454d0c078b59a627"
+  },
+  {
+    "path": "test/built-ins/Atomics/waitAsync/bigint/no-spurious-wakeup-on-add.js",
+    "profile": "asyncAtomicWake",
+    "sha256": "8591c5b129e99b0a4517647a6d4f68dccca147fb287e37ef83f2b390319877b9"
+  },
+  {
+    "path": "test/built-ins/Atomics/waitAsync/bigint/no-spurious-wakeup-on-and.js",
+    "profile": "asyncAtomicWake",
+    "sha256": "9cedcae623533fa85d49bb8cbb1d3eea3891f69549c22b14da181f01563a21c0"
+  },
+  {
+    "path": "test/built-ins/Atomics/waitAsync/bigint/no-spurious-wakeup-on-compareExchange.js",
+    "profile": "asyncAtomicWake",
+    "sha256": "6b4f909e3534faa5fbc99efbdc3b0f2d7ed88cee724f96b30af6bced011d8095"
+  },
+  {
+    "path": "test/built-ins/Atomics/waitAsync/bigint/no-spurious-wakeup-on-exchange.js",
+    "profile": "asyncAtomicWake",
+    "sha256": "3cee2d0e333d52d2142cd86d00d9897490f458d99f6eb1b7c5e04371d236dc07"
+  },
+  {
+    "path": "test/built-ins/Atomics/waitAsync/bigint/no-spurious-wakeup-on-or.js",
+    "profile": "asyncAtomicWake",
+    "sha256": "d08f6aed21b975147d326ad9f616d4a6bb0d945927532e63761dd55a62039dc4"
+  },
+  {
+    "path": "test/built-ins/Atomics/waitAsync/bigint/no-spurious-wakeup-on-store.js",
+    "profile": "asyncAtomicWake",
+    "sha256": "cb185d75242c053685d6ee4758207b5157fb1f328fe15bbbfcfa31f3bd5f1cbe"
+  },
+  {
+    "path": "test/built-ins/Atomics/waitAsync/bigint/no-spurious-wakeup-on-sub.js",
+    "profile": "asyncAtomicWake",
+    "sha256": "4b5b9868e6a4774b2fb69bd8c236e7c6aec99061a77b2672ac23ef5b201118ec"
+  },
+  {
+    "path": "test/built-ins/Atomics/waitAsync/bigint/no-spurious-wakeup-on-xor.js",
+    "profile": "asyncAtomicWake",
+    "sha256": "de90e540c143c5cb50023076a01e6316a972e9f236576370d292ec64a25c4dd7"
+  },
+  {
+    "path": "test/built-ins/Atomics/waitAsync/no-spurious-wakeup-no-operation.js",
+    "profile": "asyncAtomicWake",
+    "sha256": "9d806b453d15f27188b271f2214e26c0752534b427784d32313fada1720d678f"
+  },
+  {
+    "path": "test/built-ins/Atomics/waitAsync/no-spurious-wakeup-on-add.js",
+    "profile": "asyncAtomicWake",
+    "sha256": "7795d53ff56eb8a9b4ca14f74bca9469b99369a8b22f45d8cd9a593a221b0f3e"
+  },
+  {
+    "path": "test/built-ins/Atomics/waitAsync/no-spurious-wakeup-on-and.js",
+    "profile": "asyncAtomicWake",
+    "sha256": "c58e769cd2472d706c92ac4df2771998b83688b8f7dabae6b29a7ee6f8b9a9f9"
+  },
+  {
+    "path": "test/built-ins/Atomics/waitAsync/no-spurious-wakeup-on-compareExchange.js",
+    "profile": "asyncAtomicWake",
+    "sha256": "fb28eca939b0833c7d8cfe5f707673de5f3bdf20b9a6456349d42e95852abecd"
+  },
+  {
+    "path": "test/built-ins/Atomics/waitAsync/no-spurious-wakeup-on-exchange.js",
+    "profile": "asyncAtomicWake",
+    "sha256": "7bf270e195246064bef06d6f4d8f5b4263d68e934a247a3b776f25fd0377fc77"
+  },
+  {
+    "path": "test/built-ins/Atomics/waitAsync/no-spurious-wakeup-on-or.js",
+    "profile": "asyncAtomicWake",
+    "sha256": "1be5e5cca2aee87ee89f3b2a90ad3b6b027d879e8e7c011c524f7be22cad64cf"
+  },
+  {
+    "path": "test/built-ins/Atomics/waitAsync/no-spurious-wakeup-on-store.js",
+    "profile": "asyncAtomicWake",
+    "sha256": "b6babe1aa7b06920dc821f400437f632e8d3d55df20e56a1f2a61485ee055a1f"
+  },
+  {
+    "path": "test/built-ins/Atomics/waitAsync/no-spurious-wakeup-on-sub.js",
+    "profile": "asyncAtomicWake",
+    "sha256": "26c9f572e814c38067f0b095f016ef9c73b9e11a1e6db544438e83f5478cce10"
+  },
+  {
+    "path": "test/built-ins/Atomics/waitAsync/no-spurious-wakeup-on-xor.js",
+    "profile": "asyncAtomicWake",
+    "sha256": "cbaf61b300200aafcedd1d0b33c3649e259dde885a17a7df37e6eb1839fe10ff"
+  },
+  {
+    "path": "test/staging/sm/Iterator/prototype/map/call-next-on-iterator-while-iterating.js",
+    "profile": "iteratorPower",
+    "sha256": "be1c8fe530c654c9789c7cbbcc57166c4822323e9d00ed5ae5b161c7af20278e"
   }
 ]
