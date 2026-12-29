@@ -1,4 +1,6 @@
 import ReplayBasis
+import Test262TypedChangeInvalid
+import Test262TypedSortGate
 import Test262TypedSliceAlias
 import Test262TypedCtorPop
 import Test262TypedCtorObject
@@ -54,4 +56,22 @@ elab "typedSliceAliasSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := TypedSliceAlias.lexAll body | throwError "unsupported typedSliceAlias token"
   let some p := TypedSliceAlias.parse ts | throwError "unsupported typedSliceAlias script"
+  return Lean.ShareCommon.shareCommon (Lean.toExpr (ts,p))
+
+elab "typedSortGateSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TypedSortGate.lexAll body | throwError "unsupported typedSortGate token"
+  let some p := TypedSortGate.parse ts | throwError "unsupported typedSortGate script"
+  return Lean.ShareCommon.shareCommon (Lean.toExpr (ts,p))
+
+elab "typedChangeInvalidSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TypedChangeInvalid.lexAll body | throwError "unsupported typedChangeInvalid token"
+  let some p := TypedChangeInvalid.parse ts | throwError "unsupported typedChangeInvalid script"
+  return Lean.ShareCommon.shareCommon (Lean.toExpr (ts,p))
+
+elab "typedChangeBorrowSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TypedChangeInvalid.lexAll body | throwError "unsupported typedChangeBorrow token"
+  let some p := TypedChangeInvalid.parse ts | throwError "unsupported typedChangeBorrow script"
   return Lean.ShareCommon.shareCommon (Lean.toExpr (ts,p))

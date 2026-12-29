@@ -47123,5 +47123,75 @@
   ],
   "iteratorInvalidInner": [
     "test/staging/sm/Iterator/prototype/flatMap/throw-when-inner-not-iterable.js"
+  ],
+  "temporalChain": [
+    "test/intl402/Temporal/PlainDate/prototype/with/basic-buddhist.js",
+    "test/intl402/Temporal/PlainDate/prototype/with/basic-coptic.js",
+    "test/intl402/Temporal/PlainDate/prototype/with/basic-ethioaa.js",
+    "test/intl402/Temporal/PlainDate/prototype/with/basic-ethiopic.js",
+    "test/intl402/Temporal/PlainDate/prototype/with/basic-gregory.js",
+    "test/intl402/Temporal/PlainDate/prototype/with/basic-hebrew.js",
+    "test/intl402/Temporal/PlainDate/prototype/with/basic-indian.js",
+    "test/intl402/Temporal/PlainDate/prototype/with/basic-islamic-civil.js",
+    "test/intl402/Temporal/PlainDate/prototype/with/basic-islamic-tbla.js",
+    "test/intl402/Temporal/PlainDate/prototype/with/basic-islamic-umalqura.js",
+    "test/intl402/Temporal/PlainDate/prototype/with/basic-japanese.js",
+    "test/intl402/Temporal/PlainDate/prototype/with/basic-persian.js",
+    "test/intl402/Temporal/PlainDate/prototype/with/basic-roc.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/basic-buddhist.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/basic-coptic.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/basic-ethioaa.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/basic-ethiopic.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/basic-gregory.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/basic-hebrew.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/basic-indian.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/basic-islamic-civil.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/basic-islamic-tbla.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/basic-islamic-umalqura.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/basic-japanese.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/basic-persian.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/basic-roc.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/with/basic-buddhist.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/with/basic-coptic.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/with/basic-ethioaa.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/with/basic-ethiopic.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/with/basic-gregory.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/with/basic-hebrew.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/with/basic-indian.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/with/basic-islamic-civil.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/with/basic-islamic-tbla.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/with/basic-islamic-umalqura.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/with/basic-japanese.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/with/basic-persian.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/with/basic-roc.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/basic-buddhist.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/basic-coptic.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/basic-ethioaa.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/basic-ethiopic.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/basic-gregory.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/basic-hebrew.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/basic-indian.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/basic-islamic-civil.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/basic-islamic-tbla.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/basic-islamic-umalqura.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/basic-japanese.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/basic-persian.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/basic-roc.js"
+  ],
+  "iteratorFlatDelegate": [
+    "test/staging/sm/Iterator/prototype/flatMap/inner-generator.js"
+  ],
+  "typedSortGate": [
+    "test/built-ins/TypedArray/prototype/sort/BigInt/comparefn-nonfunction-call-throws.js",
+    "test/built-ins/TypedArray/prototype/sort/comparefn-nonfunction-call-throws.js",
+    "test/built-ins/TypedArray/prototype/toSorted/comparefn-not-a-function.js",
+    "test/built-ins/TypedArray/prototype/toSorted/comparefn-stop-after-error.js"
+  ],
+  "typedChangeInvalid": [
+    "test/built-ins/TypedArray/prototype/toReversed/this-value-invalid.js",
+    "test/built-ins/TypedArray/prototype/toSorted/this-value-invalid.js"
+  ],
+  "typedChangeBorrow": [
+    "test/built-ins/TypedArray/prototype/with/this-value-invalid.js"
   ]
 }
