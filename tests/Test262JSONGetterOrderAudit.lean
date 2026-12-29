@@ -2,12 +2,12 @@ import Test262JSONGetterOrder
 
 
 namespace JsProof.Objects.PartialAccess
-#print axioms JsProof.Test262.JSONGetterOrder.read_iff
-#print axioms JsProof.Test262.JSONGetterOrder.get_iff
-#print axioms JsProof.Test262.JSONGetterOrder.getter
-#print axioms JsProof.Test262.JSONGetterOrder.write_iff
-#print axioms JsProof.Test262.JSONGetterOrder.set_iff
-#print axioms JsProof.Test262.JSONGetterOrder.setter
+#print axioms JsProof.Objects.PartialAccess.read_iff
+#print axioms JsProof.Objects.PartialAccess.get_iff
+#print axioms JsProof.Objects.PartialAccess.getter
+#print axioms JsProof.Objects.PartialAccess.write_iff
+#print axioms JsProof.Objects.PartialAccess.set_iff
+#print axioms JsProof.Objects.PartialAccess.setter
 end JsProof.Objects.PartialAccess
 
 

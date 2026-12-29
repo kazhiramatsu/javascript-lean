@@ -20,11 +20,11 @@ theorem hidden : checked r#"var rec={a:4,z:5};Object.defineProperty(rec,'h',{enu
 theorem explicit : checked r#"var rec={a:4,z:5};Object.defineProperty(rec,'h',{enumerable:false,get:function(){rec.late=6;return 7;}});var s=JSON.stringify(rec,['h','late']);var want='{"h":7,"late":6}';assert.sameValue(s,want);"# = some true := by kernel_rfl
 theorem special : checked r#"var n=0;var obj={get toJSON(){n+=1;return 8;},};assert.sameValue(JSON.stringify(obj),'{"toJSON":8}');assert.sameValue(n,2);"# = some true := by kernel_rfl
 
-#print axioms JsProof.Test262.JSONGetterOrder.add
-#print axioms JsProof.Test262.JSONGetterOrder.duplicates
-#print axioms JsProof.Test262.JSONGetterOrder.live_write
-#print axioms JsProof.Test262.JSONGetterOrder.hidden
-#print axioms JsProof.Test262.JSONGetterOrder.explicit
-#print axioms JsProof.Test262.JSONGetterOrder.special
+#print axioms JsProof.Test262.JSONGetterOrder.Ordinary.add
+#print axioms JsProof.Test262.JSONGetterOrder.Ordinary.duplicates
+#print axioms JsProof.Test262.JSONGetterOrder.Ordinary.live_write
+#print axioms JsProof.Test262.JSONGetterOrder.Ordinary.hidden
+#print axioms JsProof.Test262.JSONGetterOrder.Ordinary.explicit
+#print axioms JsProof.Test262.JSONGetterOrder.Ordinary.special
 
 end JsProof.Test262.JSONGetterOrder.Ordinary

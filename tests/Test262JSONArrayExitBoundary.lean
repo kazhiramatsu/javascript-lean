@@ -24,15 +24,15 @@ new Test262Error();},});assert.throws(Test262Error,function(){JSON.stringify({fi
 theorem excluded_distinct : admitted r#"var p=new Proxy([],{get:function(t,k){if(k==='length'){throw new Test262Error();}},});assert.throws(Test262Error,function(){JSON.stringify([p]);});var p=new Proxy([],{get:function(t,k){if(k==='length'){throw new Test262Error();}},});assert.throws(Test262Error,function(){JSON.stringify([p]);});"# = false := by kernel_rfl
 theorem excluded_trailing : admitted r#"var p=new Proxy([],{get:function(t,k){if(k==='length'){throw new Test262Error();}},});assert.throws(Test262Error,function(){JSON.stringify([p]);});more();"# = false := by kernel_rfl
 
-#print axioms JsProof.Test262.JSONArrayExit.excluded_shadow
-#print axioms JsProof.Test262.JSONArrayExit.excluded_bad_capture
-#print axioms JsProof.Test262.JSONArrayExit.excluded_trigger
-#print axioms JsProof.Test262.JSONArrayExit.excluded_target
-#print axioms JsProof.Test262.JSONArrayExit.excluded_index_alias
-#print axioms JsProof.Test262.JSONArrayExit.excluded_proto
-#print axioms JsProof.Test262.JSONArrayExit.excluded_operator
-#print axioms JsProof.Test262.JSONArrayExit.excluded_newline
-#print axioms JsProof.Test262.JSONArrayExit.excluded_distinct
-#print axioms JsProof.Test262.JSONArrayExit.excluded_trailing
+#print axioms JsProof.Test262.JSONArrayExit.Boundary.excluded_shadow
+#print axioms JsProof.Test262.JSONArrayExit.Boundary.excluded_bad_capture
+#print axioms JsProof.Test262.JSONArrayExit.Boundary.excluded_trigger
+#print axioms JsProof.Test262.JSONArrayExit.Boundary.excluded_target
+#print axioms JsProof.Test262.JSONArrayExit.Boundary.excluded_index_alias
+#print axioms JsProof.Test262.JSONArrayExit.Boundary.excluded_proto
+#print axioms JsProof.Test262.JSONArrayExit.Boundary.excluded_operator
+#print axioms JsProof.Test262.JSONArrayExit.Boundary.excluded_newline
+#print axioms JsProof.Test262.JSONArrayExit.Boundary.excluded_distinct
+#print axioms JsProof.Test262.JSONArrayExit.Boundary.excluded_trailing
 
 end JsProof.Test262.JSONArrayExit.Boundary

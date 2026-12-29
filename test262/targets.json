@@ -49069,5 +49069,8 @@
   "jsonArrayExit": [
     "test/built-ins/JSON/stringify/replacer-array-abrupt.js",
     "test/built-ins/JSON/stringify/value-array-abrupt.js"
+  ],
+  "jsonNonHook": [
+    "test/built-ins/JSON/stringify/value-tojson-not-function.js"
   ]
 }

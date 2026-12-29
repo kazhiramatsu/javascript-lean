@@ -17,8 +17,8 @@ theorem aliased : checked r#"var lib=JSON;assert.throws(TypeError,function(){lib
 theorem construct : checked r#"var lib=JSON;assert.throws(TypeError,function(){var result=new lib();});"# = some true := by kernel_rfl
 theorem walk : checked r#"var lib=JSON;var count=0;for(var name in JSON){count++;}assert.sameValue(count,0);"# = some true := by kernel_rfl
 
-#print axioms JsProof.Test262.JSONNamespace.aliased
-#print axioms JsProof.Test262.JSONNamespace.construct
-#print axioms JsProof.Test262.JSONNamespace.walk
+#print axioms JsProof.Test262.JSONNamespace.Ordinary.aliased
+#print axioms JsProof.Test262.JSONNamespace.Ordinary.construct
+#print axioms JsProof.Test262.JSONNamespace.Ordinary.walk
 
 end JsProof.Test262.JSONNamespace.Ordinary

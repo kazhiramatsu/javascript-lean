@@ -178,6 +178,7 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "uint8Hex" || profile === "uint8HexArray" ||
         profile === "arraySortResize" ||
         profile === "jsonArrayExit" ||
+        profile === "jsonNonHook" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;

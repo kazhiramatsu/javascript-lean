@@ -1055,6 +1055,7 @@ const groups = {
   ReplayJSONGetterOrder: ["JSONGetterOrder"],
   ReplayJSONReplacerHolder: ["JSONReplacerHolder"],
   ReplayJSONArrayExit: ["JSONArrayExit"],
+  ReplayJSONNonHook: ["JSONNonHook"],
   ReplayJSONRawRoundTrip: ["JSONRawRoundTrip"],
   ReplayModuleKeys: ["ModuleAsyncKeys"],
   ReplayImportSpace: ["ModuleSpace", "AsyncSpace", "AsyncSpaceStrict", "AsyncSpaceSloppy"],

@@ -17,8 +17,8 @@ theorem raised : checked r#"var lib=JSON;assert.throws(RangeError,function(){lib
 theorem constructed : checked r#"var lib=JSON;assert.throws(RangeError,function(){var result=new lib();});"# = some false := by kernel_rfl
 theorem symbol : checked r#"var lib=JSON;var count=0;for(var name in JSON){count++;}assert.sameValue(count,1);"# = some false := by kernel_rfl
 
-#print axioms JsProof.Test262.JSONNamespace.raised
-#print axioms JsProof.Test262.JSONNamespace.constructed
-#print axioms JsProof.Test262.JSONNamespace.symbol
+#print axioms JsProof.Test262.JSONNamespace.Wrong.raised
+#print axioms JsProof.Test262.JSONNamespace.Wrong.constructed
+#print axioms JsProof.Test262.JSONNamespace.Wrong.symbol
 
 end JsProof.Test262.JSONNamespace.Wrong
