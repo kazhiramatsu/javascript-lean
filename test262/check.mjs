@@ -4162,8 +4162,11 @@ const modules = [
   "Test262IteratorProposalOrderEvents", "Test262IteratorProposalOrderRun",
   "Test262IteratorProposalOrderSteps", "Test262IteratorProposalOrderTerms",
   "Test262IteratorProposalOrderRead", "Test262IteratorProposalOrder",
+  "Test262TypedImmutableDescriptorSyntax", "Test262TypedImmutableDescriptorCells",
+  "Test262TypedImmutableDescriptorProbe", "Test262TypedImmutableDescriptor",
 ];
 const checks = [
+  "Test262TypedImmutableDescriptorTests",
   "Test262IteratorProposalOrderAudit", "Test262IteratorProposalOrderBoundary",
   "Test262IteratorProposalOrderOrdinary", "Test262IteratorProposalOrderWrong",
   "Test262AtomicBatchTests",
@@ -7782,6 +7785,7 @@ const profiles = {
   typedImmutableCreate: { phase: "positive", template: "TypedImmutableCreate", includes: ["testTypedArray.js","compareArray.js"] },
   typedImmutableSetStrict: { phase: "positive", template: "TypedImmutableSetStrict", includes: ["testTypedArray.js","compareArray.js"] },
   typedImmutableSetSloppy: { phase: "positive", template: "TypedImmutableSetSloppy", includes: ["testTypedArray.js","compareArray.js"] },
+  typedImmutableDescriptor: { phase: "positive", template: "TypedImmutableDescriptor", includes: ["testTypedArray.js","compareArray.js","propertyHelper.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },

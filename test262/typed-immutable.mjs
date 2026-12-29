@@ -9,6 +9,7 @@ import { sha256 } from "./inventory.mjs";
 import { factoryRoster } from "./typed-callback.mjs";
 
 const helpers = new Map([
+  ["propertyHelper.js","e2c648048dd2e51b393f1a65391d7348e148ac3646b38f34ae169790f513692e"],
   ["assert.js","206e274ca325eb8a652e3911c3fbd090e2480d11ed7579dc17a5d17a2360ed48"],
   ["sta.js","1930c54af79455c484799f43e9a28e2b2f15c40d0917c9941ca54e26db243f35"],
   ["testTypedArray.js","5123918585ff2c0865126a811d92952fcf75c352fb9f94de2d16477f95c2b0d0"],
@@ -22,6 +23,7 @@ const runtime = "v26.15.1";
 const enable = "--js-immutable-arraybuffer";
 export { runtime as immutableNode, enable as immutableFlag };
 const cases = new Map([
+  ["test/built-ins/TypedArrayConstructors/internals/GetOwnProperty/immutable-buffer.js",{profile:"typedImmutableDescriptor",extra:"propertyHelper.js"}],
   ["test/built-ins/TypedArrayConstructors/internals/Set/immutable-buffer-key-is-canonical-non-strict.js",{profile:"typedImmutableSetSloppy",strict:false,chain:false}],
   ["test/built-ins/TypedArrayConstructors/internals/Set/immutable-buffer-key-is-canonical-prototype-chain-non-strict.js",{profile:"typedImmutableSetSloppy",strict:false,chain:true}],
   ["test/built-ins/TypedArrayConstructors/internals/Set/immutable-buffer-key-is-canonical-prototype-chain-strict.js",{profile:"typedImmutableSetStrict",strict:true,chain:true}],
@@ -48,7 +50,8 @@ export function typedImmutableMetadata(row,profile) {
     ...(profile === "typedImmutableCreate" ? ["Symbol.iterator"] : []),
     "TypedArray","immutable-arraybuffer"];
   const includes = ["testTypedArray.js","compareArray.js"];
-  const {strict} = cases.get(row.path);
+  const {strict,extra} = cases.get(row.path);
+  if (extra) includes.push(extra);
   const flags = strict === undefined ? [] : [strict ? "onlyStrict" : "noStrict"];
   const modes = strict === undefined ? ["sloppy","strict"] : [strict ? "strict" : "sloppy"];
   assert.deepEqual([row.phase,row.type,row.flags,row.modes,row.features,row.includes,row.harness],
@@ -703,7 +706,73 @@ function propertyWrites(ctx,{chain,strict},current) {
   return finish;
 }
 
-const observers = {typedImmutableSetStrict:propertyWrites,
+function descriptor(ctx,item,current) {
+  const pair = ["42","43"];
+  const values = s => pair.map(["BigInt64Array","BigUint64Array"].includes(s.ctor.name)
+    ? BigInt : Number);
+  function check(s,obj,k) {
+    assert.equal(Object.getPrototypeOf(obj),s.ctor.prototype);
+    assert.equal(obj.buffer,s.blocks[0]);
+    assert.equal(obj.buffer,s.products[0]);
+    assert.deepEqual(Reflect.ownKeys(obj),["0","1"]);
+    assert.deepEqual(Array.from(obj),values(s));
+    const desc = {value:values(s)[k],writable:false,enumerable:true,configurable:false};
+    assert.deepEqual(Object.getOwnPropertyDescriptor(obj,k),desc);
+    return desc;
+  }
+  ctx.assert.compareArray = new Proxy(ctx.assert.compareArray,{
+    apply(f,self,args) {
+      assert.deepEqual(Array.from(args[0]),pair);
+      assert.deepEqual(Array.from(args[1]),pair);
+      current().events.push("strings");
+      return Reflect.apply(f,self,args);
+    },
+  });
+  ctx.verifyProperty = new Proxy(ctx.verifyProperty,{
+    apply(f,self,args) {
+      const s = current();
+      const [obj,k,expected] = args;
+      assert.equal(k,String(s.index ?? 0));
+      if (s.view) assert.equal(s.view,obj);
+      else s.view = obj;
+      s.key = k;
+      assert.deepEqual({...expected},check(s,obj,k));
+      s.events.push("verify "+k);
+      const out = Reflect.apply(f,self,args);
+      assert.equal(out,true);
+      check(s,obj,k);
+      s.index = Number(k)+1;
+      return out;
+    },
+  });
+  const queries = [["isEnumerable",true],["isWritable",false],["isConfigurable",false]];
+  for (const [name,want] of queries) {
+    ctx[name] = new Proxy(ctx[name],{
+      apply(f,self,args) {
+        const s = current();
+        assert.equal(args[0],s.view);
+        assert.equal(args[1],s.key);
+        const before = check(s,s.view,s.key);
+        const out = Reflect.apply(f,self,args);
+        assert.equal(out,want);
+        assert.deepEqual(check(s,s.view,s.key),before);
+        s.events.push(name);
+        return out;
+      },
+    });
+  }
+  return s => {
+    assert.deepEqual(s.args,[pair]);
+    assert.equal(s.blocks.length,1);
+    assert.equal(s.products.length,1);
+    assert.equal(s.index,2);
+    const names = queries.map(([name]) => name);
+    assert.deepEqual(s.events,["strings","verify 0",...names,"verify 1",...names]);
+  };
+}
+
+const observers = {typedImmutableDescriptor:descriptor,
+  typedImmutableSetStrict:propertyWrites,
   typedImmutableSetSloppy:propertyWrites,typedImmutableGate:gate,typedImmutableSpecies:species,
   typedImmutableCreate:create};
 
