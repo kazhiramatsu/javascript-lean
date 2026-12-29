@@ -1153,5 +1153,15 @@
     "path": "test/built-ins/Iterator/prototype/windows/windowSize-no-coercion.js",
     "profile": "iteratorProposalNoCoerce",
     "sha256": "5b831c5b0530a362fea89b475197c133492d42117b47eaae58150cb9502b4b45"
+  },
+  {
+    "path": "test/built-ins/Atomics/waitAsync/bigint/was-woken-before-timeout.js",
+    "profile": "asyncAtomicWoken",
+    "sha256": "cebd542ded9216b2fccfcf194824085047da4b3621fb62dc33b4cbfd67a181b8"
+  },
+  {
+    "path": "test/built-ins/Atomics/waitAsync/was-woken-before-timeout.js",
+    "profile": "asyncAtomicWoken",
+    "sha256": "3a3afa12908478f59ab8d63fb01eb22480499bd30868b6d00e3e711930089ee1"
   }
 ]

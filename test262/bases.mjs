@@ -495,6 +495,7 @@ const groups = {
   ReplayAsyncAtomicLocation: ["AsyncAtomicLocation"],
   ReplayAsyncAtomicWake: ["AsyncAtomicWake"],
   ReplayAsyncAtomicPoll: ["AsyncAtomicPoll"],
+  ReplayAsyncAtomicWoken: ["AsyncAtomicWoken"],
   ReplayAtomicStoreViews: [
     "AtomicStoreViews",
   ],
@@ -1192,7 +1193,7 @@ const groups = {
   ReplayTypedRABSpan: ["TypedRABSpecies", "TypedRABSlice", "TypedRABOffset", "TypedRABSpan"],
   ReplayTypedSetOffset: ["TypedSetOffset"],
   ReplayTypedSetResize: ["TypedSetResize"],
-  ReplayTypedCtorNew: ["TypedSetCoerce", "TypedFillCoerce", "TypedChangeInvalid", "TypedChangeBorrow", "TypedSortGate", "TypedSliceAlias", "TypedCtorPop", "TypedCtorObject", "TypedFromTruncate", "TypedOfEdit", "TypedFromEdit", "TypedCtorNew"],
+  ReplayTypedCtorNew: ["TypedSetCastResize", "TypedSetCoerce", "TypedFillCoerce", "TypedChangeInvalid", "TypedChangeBorrow", "TypedSortGate", "TypedSliceAlias", "TypedCtorPop", "TypedCtorObject", "TypedFromTruncate", "TypedOfEdit", "TypedFromEdit", "TypedCtorNew"],
   ReplayTypedCtorBuffer: ["TypedCtorBuffer"],
   ReplayTypedCtorDetach: ["TypedCtorDetach"],
   ReplayTypedCtorIndex: ["TypedCtorIndex"],

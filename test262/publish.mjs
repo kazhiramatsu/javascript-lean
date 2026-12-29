@@ -800,6 +800,8 @@ export function differences(summary, rows) {
           ? "The measured interval must reach 200 ms and the waiter must time out. An earlier value change can yield not-equal"
         : r.path.includes("/Atomics/waitAsync/") && (r.path.endsWith("/true-for-timeout.js") || r.path.endsWith("/returns-result-object-value-is-promise-resolves-to-timed-out.js"))
           ? "The polling loop checks elapsed time before results. A late callback reports Test timed out even with settled waits"
+        : r.path.includes("/Atomics/waitAsync/") && r.path.endsWith("/was-woken-before-timeout.js")
+          ? "The waiter must enroll before the notification, resume before the time limit and report the expected status"
         : r.reason === "Host assumption" ? "Successful with bounded monotone readings that advance beyond 100 ms"
         : r.path === "test/language/statements/async-function/evaluation-body.js"
           ? "Missing Promise executor leaves a TypeError rejection after the assertion passes"
