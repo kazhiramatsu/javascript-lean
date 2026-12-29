@@ -135,6 +135,7 @@ import { speciesMetadata, speciesProfile, typedSpeciesPlan, typedSpeciesRegionPl
 import { regionProfile, regionPaths, regionPath, validateRegionArgs } from "./species-region.mjs";
 import { callbackKind, callbackMetadata, callbackProfile, detaches, typedCallbackPlan } from "./typed-callback.mjs";
 import { resizeMetadata, resizePlan, resizeProfile, resizeObserver } from "./iterator-resize.mjs";
+import { bufferSlotsDetach } from "./buffer-slots.mjs";
 import { atomicPermitFor, usesAtomicPermit, atomicPermitMetadata, runAtomicPermit } from "./atomic-permit.mjs";
 import { runHTMLDDA } from "./html-dda.mjs";
 import { htmlDDAFor, htmlDDAMetadata, usesHTMLDDA } from "./html-dda-plan.mjs";
@@ -3844,6 +3845,9 @@ const modules = [
   "Test262IteratorCrossBrandCall", "Test262IteratorCrossBrandRun", "Test262IteratorCrossBrandRead",
   "Test262IteratorCrossBrand",
   "Test262IteratorMethodViewRun", "Test262IteratorMethodViewRead", "Test262IteratorMethodView",
+  "ObjectBufferSlots", "ObjectBufferDispatch", "ObjectBufferTransfer",
+  "Test262BufferSlotsBatch", "Test262BufferSlotsBrand", "Test262BufferSlotsRead",
+  "Test262BufferSlotsDecode", "Test262BufferSlotsRun", "Test262BufferSlots",
   "Test262AtomicWaitReceiverStorage", "Test262AtomicWaitReceiverResolve",
   "Test262AtomicWaitReceiverProgram", "Test262AtomicWaitReceiverRun",
   "Test262AtomicWaitReceiverSyntax", "Test262AtomicWaitReceiverRead", "Test262AtomicWaitReceiver",
@@ -4531,6 +4535,7 @@ const checks = [
   "Test262IteratorProxyMapAudit", "Test262IteratorProxyMapOrdinary", "Test262IteratorProxyMapWrong",
   "Test262IteratorProxyMapBoundary",
   "Test262AtomicCapturedTests",
+  "Test262BufferSlotsTests",
   "Test262AtomicWaitReceiverTests",
   "Test262IteratorMethodViewAudit", "Test262IteratorMethodViewOrdinary",
   "Test262IteratorMethodViewWrong", "Test262IteratorMethodViewBoundary",
@@ -7914,6 +7919,8 @@ const profiles = {
   atomicWaitGate: { phase: "positive", template: "AtomicWaitGate" },
   iteratorCrossBrand: { phase: "positive", template: "IteratorCrossBrand" },
   iteratorMethodView: { phase: "positive", template: "IteratorMethodView" },
+  bufferSlots: { phase: "positive", template: "BufferSlots" },
+  bufferSlotsDetach: { phase: "positive", template: "BufferSlotsDetach", includes: ["detachArrayBuffer.js"] },
   atomicWaitReceiver: { phase: "positive", template: "AtomicWaitReceiver" },
   atomicWaitReceiverDetach: { phase: "positive", template: "AtomicWaitReceiverDetach", includes: ["detachArrayBuffer.js"] },
   atomicCapturedDetach: { phase: "positive", template: "AtomicCapturedDetach", includes: ["detachArrayBuffer.js"] },
@@ -9235,7 +9242,7 @@ export function observe({ row, source, profile }, harness) {
     ["typedJoinDetach"].includes(profile) ||
     profile === "typedSearchDetach" || profile === "typedSetDetach";
   const singleDetach = profile === "atomicWaitReceiverDetach";
-  const needsDetach = detachTyped || singleDetach || profile === "dataViewDetach" || profile === "dataViewConstructDetach" ||
+  const needsDetach = profile === "bufferSlotsDetach" || detachTyped || singleDetach || profile === "dataViewDetach" || profile === "dataViewConstructDetach" ||
     profile === "dataViewHelpersDetach" || profile === "typedArrayDetach" ||
     profile === "typedArrayIndexDetach" || profile === "typedArrayOrdinaryDetach" ||
     profile === "typedArrayDeleteDetach" || profile === "iteratorDetach";
@@ -9352,7 +9359,8 @@ export function observe({ row, source, profile }, harness) {
       : sourceText ? { codeGeneration: { strings: profile === "asyncSourceDynamic", wasm: false } } : undefined);
     const checkPrint = profile === "regExpGlobalPrint" ? arrayPrintHost(ctx) : undefined;
     const checkDetach = needsDetach ? detachHost(ctx) : undefined;
-    let detachCount = singleDetach ? 1 : undefined;
+    let detachCount = profile === "bufferSlotsDetach" ? bufferSlotsDetach.get(row.path).detach :
+      singleDetach ? 1 : undefined;
     const arrays = visits?.(ctx);
     realm(row, harness, ctx);
     arrays?.observe();
@@ -10424,7 +10432,7 @@ export function selectorFor(kind) {
   if (["atomicReject"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicRevalidate"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicWaitGate","atomicPermit"].includes(kind)) return "test262/SuggestCall.lean";
-  if (["atomicWaitReceiver","atomicWaitReceiverDetach"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["bufferSlots","bufferSlotsDetach","atomicWaitReceiver","atomicWaitReceiverDetach"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicCapturedDetach","atomicCaptured"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicImmediate"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicNotify","atomicNotifyNaN"].includes(kind)) return "test262/SuggestCall.lean";

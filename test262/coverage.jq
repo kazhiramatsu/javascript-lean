@@ -1422,6 +1422,8 @@ def typedArraysAndOperators:
   and .profiles.typedSortPrimitive.files >= 2 and .profiles.typedSortPrimitive.variants == 2 * .profiles.typedSortPrimitive.files
   and .profiles.iteratorArrayResult.files >= 2 and .profiles.iteratorArrayResult.variants == 2 * .profiles.iteratorArrayResult.files
   and .profiles.atomicPermit.files >= 2 and .profiles.atomicPermit.variants == 2 * .profiles.atomicPermit.files
+  and .profiles.bufferSlots.files >= 44 and .profiles.bufferSlots.variants == 2 * .profiles.bufferSlots.files
+  and .profiles.bufferSlotsDetach.files >= 5 and .profiles.bufferSlotsDetach.variants == 2 * .profiles.bufferSlotsDetach.files
   and .profiles.atomicWaitGate.files >= 35 and .profiles.atomicWaitGate.variants == 2 * .profiles.atomicWaitGate.files
   and .profiles.iteratorCrossBrand.files >= 2 and .profiles.iteratorCrossBrand.variants == 2 * .profiles.iteratorCrossBrand.files
   and .profiles.iteratorMethodView.files >= 1 and .profiles.iteratorMethodView.variants == 2 * .profiles.iteratorMethodView.files

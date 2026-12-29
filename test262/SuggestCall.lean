@@ -53,6 +53,7 @@ import Test262AtomicReject
 import Test262AtomicRevalidate
 import Test262AtomicPermit
 import Test262AtomicWaitGate
+import Test262BufferSlots
 import Test262AtomicWaitReceiver
 import Test262AtomicCaptured
 import Test262AtomicImmediate
@@ -745,6 +746,14 @@ private def atomicWaitGateCandidate (body : String) : Bool :=
     | some p => AtomicWaitGate.check p
     | none => false
 
+private def bufferSlotsCandidate (detached : Bool) (body : String) : Bool :=
+  match BufferSlots.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match BufferSlots.parse ts with
+    | some p => BufferSlots.approved detached p
+    | none => false
+
 private def atomicWaitReceiverCandidate (body : String) : Bool :=
   match AtomicWaitReceiver.lex body with
   | .error _ => false
@@ -1206,6 +1215,10 @@ private def choose (kind header body : String) : Option String :=
   | ["atomicWaitGate"] => do
     guard (headerOK header)
     guard (atomicWaitGateCandidate body)
+    return kind
+  | ["bufferSlots"] | ["bufferSlotsDetach"] => do
+    guard (headerOK header)
+    guard (bufferSlotsCandidate (kind == "bufferSlotsDetach") body)
     return kind
   | ["atomicWaitReceiver"] => do
     guard (headerOK header)
