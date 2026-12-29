@@ -78,7 +78,11 @@ def readFailure (ts : Tokens) : Option (Failure × Tokens) := do
     | none => primitive true t
     | some more =>
       let (f,u) ← nextBody more
-      return (f,← take [.rc,.semi,.rc] u)
+      -- §12.10.1. After the complete object expression, } closes the
+      -- method even if the semicolon was inserted just before that brace.
+      let close ← take [.rc] u
+      let rest ← take [.semi,.rc] close <|> take [.rc] close
+      return (f,rest)
 
 def arrow (ts : Tokens) : Option Tokens := do
   let ⟨.arrow,false⟩::⟨.lc,_⟩::u ← take [.comma,.lp,.rp] ts | none

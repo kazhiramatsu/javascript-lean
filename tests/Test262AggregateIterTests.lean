@@ -14,6 +14,19 @@ open JsProof.Values
 
 def inspect (mode : Mode) (s : String) := ((lex s).toOption.bind parse).map (approved mode)
 
+-- ASI may precede the method's closing brace. An inserted break after
+-- return does not evaluate the iterator expression.
+example : inspect .failures "var case1={[Symbol.iterator](){return {get next(){throw new Test262Error();}}\n}};assert.throws(Test262Error,()=>{var obj=new AggregateError(case1);},\"sample\");" = some true := by kernel_rfl
+example : inspect .failures "var case1={[Symbol.iterator](){return {get next(){return {};}}\n}};assert.throws(TypeError,()=>{var obj=new AggregateError(case1);},\"sample\");" = some true := by kernel_rfl
+example : inspect .failures "var case1={[Symbol.iterator](){return {next(){throw new Test262Error();}}\n}};assert.throws(Test262Error,()=>{var obj=new AggregateError(case1);},\"sample\");" = some true := by kernel_rfl
+example : inspect .failures "var case1={[Symbol.iterator](){return {next(){return undefined;}}\n}};assert.throws(TypeError,()=>{var obj=new AggregateError(case1);},\"sample\");" = some true := by kernel_rfl
+example : inspect .failures "var case1={[Symbol.iterator](){return {next(){return 'bad';}}\n}};assert.throws(TypeError,()=>{var obj=new AggregateError(case1);},\"sample\");" = some true := by kernel_rfl
+example : inspect .failures "var case1={[Symbol.iterator](){return {next(){return {get done(){throw new Test262Error();}};}}\n}};assert.throws(Test262Error,()=>{var obj=new AggregateError(case1);},\"sample\");" = some true := by kernel_rfl
+example : inspect .failures "var case1={[Symbol.iterator](){return\n{get next(){throw new Test262Error();}}\n}};assert.throws(Test262Error,()=>{var obj=new AggregateError(case1);},\"sample\");" = none := by kernel_rfl
+example : inspect .failures "var case1={[Symbol.iterator](){return {get next(){throw new Test262Error();}}extra()}};assert.throws(Test262Error,()=>{var obj=new AggregateError(case1);},\"sample\");" = none := by kernel_rfl
+example : inspect .failures "var case1={[Symbol.iterator](){return {next(){return 'bad';}}\n};assert.throws(TypeError,()=>{var obj=new AggregateError(case1);},\"sample\");" = none := by kernel_rfl
+example : inspect .failures "var case1={[Symbol.iterator](){return {next(){return 'bad';}}\n}}\nassert.throws(TypeError,()=>{var obj=new AggregateError(case1);},\"sample\");" = none := by kernel_rfl
+
 example : inspect .array "var count=0;var values=[];var case1={[Symbol.iterator](){return {next(){count+=1;return {done: count===5,get value(){values.push(count)}};}};}};new AggregateError(case1);assert.sameValue(count,5);assert.compareArray(values,[1,2,3,4]);assert.throws(TypeError,()=>{new AggregateError();},\"probe\");" = some true := by kernel_rfl
 example : inspect .order "let sequence=[];const message={toString(){sequence.push(1);return \"probe\";}};const errors={[Symbol.iterator](){sequence.push(2);return {next(){sequence.push(3);return {done:true};}};}};new AggregateError(errors,message);assert.sameValue(sequence.length,3);checkSequence(sequence);" = some true := by kernel_rfl
 example : inspect .failures "var case1={get [Symbol.iterator](){throw new Test262Error();}};assert.throws(Test262Error,()=>{var obj=new AggregateError(case1);},\"sample\");" = some true := by kernel_rfl
