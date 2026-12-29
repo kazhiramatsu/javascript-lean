@@ -1295,6 +1295,8 @@ const groups = {
   ReplayIteratorRealmError: ["IteratorRealmError"],
   ReplayIteratorRealmResult: ["IteratorRealmResult"],
   ReplayIteratorArrayResult: ["IteratorArrayResult"],
+  ReplayIteratorCrossBrand: ["IteratorCrossBrand"],
+  ReplayIteratorMethodView: ["IteratorMethodView"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
