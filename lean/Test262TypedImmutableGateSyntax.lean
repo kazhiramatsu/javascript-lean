@@ -84,9 +84,12 @@ def effects : Reader Method := fun t => do
   if let some t := take [.word "function",.word "comparator"] t then
     return (.sort true,← callback "compare" t)
   if let some t := source t then return (.set,← coercion "offset" t)
-  let (op,t) ← if let some t := coercion "target" t then some (Method.copyWithin,t)
-    else do return (.fill,← coercion "value" t)
-  return (op,← coercion "end" (← coercion "start" t))
+  -- Both operations must consume the two range arguments before
+  -- returning. An early return after reading value loses their tokens.
+  if let some t := coercion "target" t then
+    return (.copyWithin,← coercion "end" (← coercion "start" t))
+  let t ← coercion "value" t
+  return (.fill,← coercion "end" (← coercion "start" t))
 
 end Read
 end JsProof.Test262.TypedImmutableGate
