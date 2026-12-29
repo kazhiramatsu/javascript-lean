@@ -57,6 +57,7 @@ import { proxyRevokeHost, proxyRevokeMetadata } from "./proxy-revoke.mjs";
 import { coercionSite } from "./temporal-coercion.mjs";
 import { carrySite } from "./temporal-carry.mjs";
 import { alignedSite } from "./temporal-aligned.mjs";
+import { slotSite } from "./temporal-slot.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -5154,8 +5155,13 @@ const modules = [
   "Test262StringPatternObjectSyntax", "Test262StringPatternObjectRead", "Test262StringPatternObject",
   "Test262UsingAbortedLex", "Test262UsingAbortedCall", "Test262UsingAbortedInput",
   "Test262UsingAbortedRead", "Test262UsingAbortedRun", "Test262UsingAborted",
+  "Test262TemporalSlotGuard", "Test262TemporalSlotFields", "Test262TemporalSlotRelative",
+  "Test262TemporalSlotCompute", "Test262TemporalSlotInput", "Test262TemporalSlotBind",
+  "Test262TemporalSlotDispatch", "Test262TemporalSlotAction", "Test262TemporalSlotHelper",
+  "Test262TemporalSlotRead", "Test262TemporalSlot",
 ];
 const checks = [
+  "Test262TemporalSlotTests",
   "Test262UsingAbortedTests",
   "Test262StringPatternObjectAudit", "Test262StringPatternObjectBoundary",
   "Test262StringPatternObjectOrdinary", "Test262StringPatternObjectWrong",
@@ -8312,6 +8318,7 @@ const profiles = {
   temporalCoercion: { phase: "positive", template: "TemporalCoercion", includes: ["temporalHelpers.js","compareArray.js"] },
   temporalCarry: { phase: "positive", template: "TemporalCarry", includes: ["temporalHelpers.js"] },
   temporalAligned: { phase: "positive", template: "TemporalAligned", includes: ["temporalHelpers.js"] },
+  temporalSlot: { phase: "positive", template: "TemporalSlot", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
   temporalPrecisionCompare: { phase: "positive", template: "TemporalPrecisionCompare", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
@@ -12784,6 +12791,7 @@ export function selectorFor(kind) {
   if (kind === "temporalCoercion") return "test262/SuggestPrecision.lean";
   if (kind === "temporalCarry") return "test262/SuggestPrecision.lean";
   if (kind === "temporalAligned") return "test262/SuggestPrecision.lean";
+  if (kind === "temporalSlot") return "test262/SuggestPrecision.lean";
   if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPrecisionCompare" || kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
@@ -15000,6 +15008,12 @@ export function suggestionInputs(inventory) {
     }
     if (alignedSite(row.path)) {
       const {profile} = alignedSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (slotSite(row.path)) {
+      const {profile} = slotSite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;

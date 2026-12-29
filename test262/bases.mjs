@@ -202,6 +202,7 @@ const groups = {
   ReplayTemporalCoercion: ["TemporalCoercion"],
   ReplayTemporalCarry: ["TemporalCarry"],
   ReplayTemporalAligned: ["TemporalAligned"],
+  ReplayTemporalSlot: ["TemporalSlot"],
   ReplayTemporalPrecision: ["TemporalPrecision","TemporalPrecisionHelper","TemporalPrecisionCompare"],
   ReplayGlobalVisibility: ["GlobalVisibility","GlobalVisibilityEval"],
   ReplayIteratorZipBasic: ["IteratorZipBasic"],
