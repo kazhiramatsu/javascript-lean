@@ -30,6 +30,7 @@ import { upsertProfile, upsertPath, upsertMetadata } from "./upsert.mjs";
 import { bindingPath, typedPath, bindingMessage, typedMessage, observeBinding } from "./binding-resolution.mjs";
 import { compareFolding } from "./fold-versions.mjs";
 import { observeShield } from "./regexp-shield.mjs";
+import { isOrdinal } from "./temporal-ordinal.mjs";
 import { moveProfile, moveProfiles } from "./temporal-move.mjs";
 import { isBoundary } from "./temporal-boundary.mjs";
 import { isChain } from "./temporal-chain.mjs";
@@ -4225,6 +4226,8 @@ const modules = [
   "Test262TypedSetSameResize",
   "Test262TypedSliceCastRead", "Test262TypedSliceCastRealm", "Test262TypedSliceCastWindow",
   "Test262TypedSliceCastConvert", "Test262TypedSliceCastDelivery", "Test262TypedSliceCast",
+  "Test262TemporalOrdinalSyntax", "Test262TemporalOrdinalReject", "Test262TemporalOrdinalCheck",
+  "Test262TemporalOrdinalReceiver", "Test262TemporalOrdinalCall", "Test262TemporalOrdinal",
 ];
 const checks = [
   "Test262TypedSliceCastTests",
@@ -5125,7 +5128,7 @@ const checks = [
   "Test262IteratorLocateTests",
   "Test262TemporalMonthTests", "Test262TemporalMergeTests", "Test262TemporalDayTests", "Test262TemporalEndTests",
   "Test262TemporalChainTests",
-  "Test262TemporalMoveTests",
+  "Test262TemporalMoveTests", "Test262TemporalOrdinalTests",
   "Test262TemporalBoundaryTests",
   "Test262TemporalSeriesTests",
   "Test262WithEvalTests",
@@ -6765,6 +6768,7 @@ const profiles = {
   temporalDay: { phase: "positive", template: "TemporalDay", includes: ["temporalHelpers.js"] },
   temporalEnd: { phase: "positive", template: "TemporalEnd" },
   temporalSeries: { phase: "positive", template: "TemporalSeries", includes: ["temporalHelpers.js"] },
+  temporalOrdinal: { phase: "positive", template: "TemporalOrdinal" },
   temporalMoveDate: { phase: "positive", template: "TemporalMove", includes: ["temporalHelpers.js"] },
   temporalMoveTime: { phase: "positive", template: "TemporalMove", includes: ["temporalHelpers.js"] },
   temporalMoveZoned: { phase: "positive", template: "TemporalMove", includes: ["temporalHelpers.js"] },
@@ -10232,6 +10236,7 @@ export function selectorFor(kind) {
   if (atomicRetryProfile(kind)) return "test262/SuggestCall.lean";
   if (atomicAgentProfile(kind)) return "test262/SuggestCall.lean";
   if (asyncAtomicAgentProfile(kind)) return "test262/SuggestAgentJobs.lean";
+  if (kind === "temporalOrdinal") return "test262/SuggestCivil.lean";
   if (moveProfiles.has(kind) || kind === "temporalBoundary" || kind === "temporalChain" || kind === "temporalSeries" || kind === "temporalEnd" || kind === "temporalDay" || kind === "temporalMerge") return "test262/SuggestCivil.lean";
   if (["atomicViews"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicStoreViews"].includes(kind)) return "test262/SuggestCall.lean";
@@ -12125,6 +12130,11 @@ export function suggestionInputs(inventory) {
     if (isSeries(row.path)) {
       route(row,"temporalSeries");
       candidates.push(JSON.stringify([row.path,"temporalSeries",...split(inventory.read(row))]));
+      continue;
+    }
+    if (isOrdinal(row.path)) {
+      route(row,"temporalOrdinal");
+      candidates.push(JSON.stringify([row.path,"temporalOrdinal",...split(inventory.read(row))]));
       continue;
     }
     const moving=moveProfile(row.path);
