@@ -5,6 +5,7 @@ Each written sameValue check observes a numeric own property. The
 descriptor is derived from the current snapshot and each key has a
 canonical numeral classification. The caller checks length separately.
 -/
+set_option Elab.async false
 set_option backward.match.sparseCases false
 namespace JsProof.Test262.TypedStaticEdit
 open Objects Values

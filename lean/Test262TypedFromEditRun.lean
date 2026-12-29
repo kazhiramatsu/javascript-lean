@@ -1,4 +1,6 @@
 import Test262TypedFromEditHeap
+import Test262ObjectBoxNumbers
+import ObjectTypedTransferLaws
 
 /-!
 The iterator is consumed to completion before construction. The mapper
@@ -6,6 +8,7 @@ acts on the captured pair, mutates the destination first, and computes
 the numeric addition. The ensuing Set reads the updated capacity.
 The aliased case runs TypedArray.prototype.set on the literal first.
 -/
+set_option Elab.async false
 set_option backward.match.sparseCases false
 set_option maxRecDepth 12000
 namespace JsProof.Test262.TypedFromEdit
@@ -17,9 +20,6 @@ open TypedStaticEdit (Image Painted Edited)
 open TypedArrays.Static (Context Runs run End Ops)
 open TypedArrays.Species (number)
 open Iteration
-open KeyedTable.Read (take word datum Reader)
-open TypedCallback (Parts)
-open IteratorResize.Read (nat)
 open Assign (indexKey)
 open TypedStaticGate (iteratorKey ordinary symbol)
 

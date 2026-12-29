@@ -1,4 +1,7 @@
-import Test262TypedRABRestoredCells
+import ObjectResizableBuffer
+import Test262TypedSearchKey
+import Test262TypedArrayWriteSet
+import Test262TypedJoinGrowthMemory
 
 /-!
 Projection for a mutable destination of either typed static method.
@@ -6,6 +9,7 @@ Coercion may resize or detach the block. The same-receiver numeric
 [[Set]] commits only after coercion and always tests the updated limit.
 The unit replay uses one shared heap with separately indexed byte data.
 -/
+set_option Elab.async false
 set_option backward.match.sparseCases false
 set_option maxRecDepth 12000
 namespace JsProof.Test262.TypedStaticEdit
