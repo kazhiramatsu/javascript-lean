@@ -68,6 +68,7 @@ import Test262TypedAnswerAny
 import Test262TypedAnswerBool
 import Test262TypedTransform
 import Test262TypedFilterOrder
+import Test262TypedFilterCut
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -723,6 +724,30 @@ private def typedFilterOrderCandidate (body : String) : Bool :=
     | some p => TypedFilterOrder.verify p
     | none => false
 
+private def typedFilterDetachCandidate (body : String) : Bool :=
+  match TypedFilterCut.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedFilterCut.parse .detach ts with
+    | some p => TypedFilterCut.verify .detach p
+    | none => false
+
+private def typedFilterDraftDetachCandidate (body : String) : Bool :=
+  match TypedFilterCut.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedFilterCut.parse .draftDetach ts with
+    | some p => TypedFilterCut.verify .draftDetach p
+    | none => false
+
+private def typedFilterDraftShrinkCandidate (body : String) : Bool :=
+  match TypedFilterCut.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedFilterCut.parse .draftShrink ts with
+    | some p => TypedFilterCut.verify .draftShrink p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedCtorProto"] => do
@@ -1048,6 +1073,18 @@ private def choose (kind header body : String) : Option String :=
   | ["typedFilterOrder"] => do
     guard (headerOK header)
     guard (typedFilterOrderCandidate body)
+    return kind
+  | ["typedFilterDetach"] => do
+    guard (headerOK header)
+    guard (typedFilterDetachCandidate body)
+    return kind
+  | ["typedFilterDraftDetach"] => do
+    guard (headerOK header)
+    guard (typedFilterDraftDetachCandidate body)
+    return kind
+  | ["typedFilterDraftShrink"] => do
+    guard (headerOK header)
+    guard (typedFilterDraftShrinkCandidate body)
     return kind
   | _ => none
 
