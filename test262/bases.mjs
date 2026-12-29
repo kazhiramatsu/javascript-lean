@@ -421,7 +421,7 @@ const groups = {
     "AnnexGlobal", "AnnexGlobalCompletion",
   ],
   ReplayAnnexLocal: [
-    "AnnexLocal", "AnnexCollision",
+    "AnnexLocal", "AnnexCollision", "AnnexNested", "AnnexDuplicate",
   ],
   ReplayThisForward: [
     "ThisForward", "ThisForwardSloppy",
@@ -1167,6 +1167,7 @@ const groups = {
   ReplayTypedWithShrink: ["TypedWithShrink"],
   ReplayTypedWithDraftShrink: ["TypedWithDraftShrink"],
   ReplayTypedChange: ["TypedChange"],
+  ReplayTypedChangeKind: ["TypedChangeKind"],
   ReplayDescriptorView: ["DescriptorView"],
   ReplayDescriptorLine: ["DescriptorLine"],
   ReplayDescriptorFactory: ["DescriptorFactory"],

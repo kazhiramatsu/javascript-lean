@@ -64,6 +64,7 @@ import { typedDefineProfile, typedDefineMetadata, typedDefinePlan } from "./type
 import { typedRelativeProfile, typedRelativeMetadata, typedRelativePlan } from "./typed-relative.mjs";
 import { typedWithProfile, typedWithMetadata, typedWithPlan } from "./typed-with.mjs";
 import { typedWithEditProfile, typedWithEditMetadata, typedWithEditPlan } from "./typed-with-edit.mjs";
+import { annexNestedPath, validateAnnexNested, observeAnnexNested } from "./annex-local-alias.mjs";
 import { withResizePaths, withResizeDifference, validateWithResizeDifference, observeWithResizeDifference, checkWithResizeControls } from "./typed-with-resize.mjs";
 import { typedWithResizeProfile, typedWithResizeMetadata, typedWithResizePlan } from "./typed-with-resize.mjs";
 import { typedChangeProfile, typedChangeMetadata, typedChangePlan } from "./typed-change.mjs";
@@ -3642,7 +3643,7 @@ const modules = [
   "Test262IteratorClosureRealm", "Test262IteratorClosureCalls", "Test262IteratorClosureRun",
   "Test262IteratorClosureTerms", "Test262IteratorClosureRead", "Test262IteratorClosure",
   "Test262AnnexLocalArguments", "Test262AnnexLocalNested", "Test262AnnexLocalGlobal",
-  "Test262AnnexLocalRun", "Test262AnnexLocalRead", "Test262AnnexLocal",
+  "Test262AnnexLocalRun", "Test262AnnexLocalRead", "Test262AnnexLocal", "Test262AnnexLocalContrast",
   "ObjectIteratorProxyResult", "Test262IteratorProxyValueRealm", "Test262IteratorProxyValueHooks",
   "Test262IteratorProxyValueRun", "Test262IteratorProxyValueRead", "Test262IteratorProxyValue",
   "Test262ThisForwardFrames", "Test262ThisForwardClient", "Test262ThisForwardRun",
@@ -3655,8 +3656,10 @@ const modules = [
   "Test262IteratorAdaptLex", "Test262IteratorAdaptRead", "Test262IteratorAdapt",
   "ObjectTypedOrder", "ObjectTypedSorted", "Test262TypedChangeSyntax", "Test262TypedChangeCopy",
   "Test262TypedChangeRun", "Test262TypedChange",
+  "Test262TypedChangeKindShadow", "Test262TypedChangeKindRead", "Test262TypedChangeKind",
 ];
 const checks = [
+  "Test262TypedChangeKindTests",
   "Test262TypedChangeTests", "ObjectTypedOrderTests",
   "Test262IteratorAdaptAudit", "Test262IteratorAdaptOrdinary", "Test262IteratorAdaptWrong",
   "Test262IteratorAdaptBoundary",
@@ -3666,7 +3669,7 @@ const checks = [
   "Test262ThisForwardTests",
   "Test262IteratorProxyValueAudit", "Test262IteratorProxyValueOrdinary",
   "Test262IteratorProxyValueWrong", "Test262IteratorProxyValueBoundary",
-  "Test262AnnexLocalTests",
+  "Test262AnnexLocalTests", "Test262AnnexLocalContrastTests",
   "Test262IteratorClosureAudit", "Test262IteratorClosureOrdinary", "Test262IteratorClosureWrong",
   "Test262IteratorClosureBoundary",
   "Test262TypedWithResizeDifferenceTests",
@@ -6863,6 +6866,7 @@ const profiles = {
   typedWithShrink: { phase: "positive", template: "TypedWithShrink", includes: ["testTypedArray.js","compareArray.js"] },
   typedWithDraftShrink: { phase: "positive", template: "TypedWithDraftShrink", includes: ["testTypedArray.js"] },
   iteratorClosure: { phase: "positive", template: "IteratorClosure" },
+  annexNested: { phase: "positive", template: "AnnexNested" },
   annexLocal: { phase: "positive", template: "AnnexLocal" },
   annexCollision: { phase: "positive", template: "AnnexCollision" },
   iteratorProxyValue: { phase: "positive", template: "IteratorProxyValue" },
@@ -6873,6 +6877,7 @@ const profiles = {
   thisNestStrict: { phase: "positive", template: "ThisNestStrict" },
   iteratorAdapt: { phase: "positive", template: "IteratorAdapt" },
   typedChange: { phase: "positive", template: "TypedChange", includes: ["testTypedArray.js","compareArray.js"] },
+  typedChangeKind: { phase: "positive", template: "TypedChangeKind", includes: ["testTypedArray.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -7050,6 +7055,7 @@ const typedWithResizeProfiles = new Set([
   "typedWithResize", "typedWithExtend", "typedWithShrink", "typedWithDraftShrink",
 ]);
 const typedChangeProfiles = new Set([
+  "typedChangeKind",
   "typedChange",
 ]);
 const typedInputProfiles = new Set([
@@ -7097,6 +7103,7 @@ export function route(row, profile) {
     assert.deepEqual(row.features,["explicit-resource-management"],row.path);
   }
   if (profile === "evalSpread" || row.path === evalSpreadPath) return validateEvalSpread(row,profile);
+  if (profile === "annexNested" || row.path === annexNestedPath) return validateAnnexNested(row,profile);
   if (withResizeDifference(row.path)) validateWithResizeDifference(row,profile);
   if (profile === regionProfile || regionPath(row.path)) validateRegionArgs(row,profile);
   if (callTailProfile(profile) || callTailPath(row.path)) return validateCallTail(row,profile);
@@ -7648,6 +7655,7 @@ function inputs(inventory, targets) {
       assert.ok(!keyProfile(path), "reserved computed-key disagreement " + path);
       assert.ok(!publicationPath(path), "reserved eval publication disagreement " + path);
       assert.notEqual(path,evalSpreadPath,"reserved spread eval disagreement " + path);
+      assert.notEqual(path,annexNestedPath,"reserved nested declaration disagreement");
       assert.ok(!withResizeDifference(path),"reserved resize disagreement " + path);
       assert.ok(!regionPath(path), "reserved subarray constructor disagreement " + path);
       assert.ok(!callTailPath(path), "reserved tail call disagreement " + path);
@@ -8144,6 +8152,7 @@ export function disagreements(inventory, cases, manifest) {
       evalPreflight: ["positive", null, "published binding"],
       evalPreflightSloppy: ["positive", null, "published binding"],
       evalSpread: ["positive", null, "Test262Error"],
+      annexNested: ["positive", null, "Test262Error"],
       typedWithResize: ["positive", null, "Test262Error"],
       [regionProfile]: ["positive", null, "Test262Error"],
       callTailStrict: ["positive", null, "stack-limit"],
@@ -8234,6 +8243,9 @@ export function disagreements(inventory, cases, manifest) {
     } else if (profile === "evalSpread") {
       assert.equal(message,undefined);
       assert.deepEqual(files,[evalSpreadPath]);
+    } else if (profile === "annexNested") {
+      assert.equal(message,undefined);
+      assert.deepEqual(files,[annexNestedPath]);
     } else if (profile === "typedWithResize") {
       assert.equal(message,undefined);
       assert.deepEqual(files,withResizePaths);
@@ -8293,6 +8305,7 @@ export function observeDisagreement({ row, source, profile, dependencies }, harn
   if (profile === "dateMutation") return observeDate(row,source,harness);
   if (publicationProfile(profile)) return observePublication({row,source,profile},harness);
   if (profile === "evalSpread") return observeEvalSpread({row,source,profile},harness);
+  if (profile === "annexNested") return observeAnnexNested({row,source,profile},harness);
   if (profile === "typedWithResize") return observeWithResizeDifference({row,source,profile},harness);
   if (profile === regionProfile) return observeRegionDifference({row,source,profile},harness);
   if (callTailProfile(profile)) return observeCallTailDifference({row,source,profile},harness);
@@ -8825,6 +8838,7 @@ export function selectorFor(kind) {
   if (["typedWithEdit"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedWithResize","typedWithExtend","typedWithShrink","typedWithDraftShrink"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedChange"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedChangeKind"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";

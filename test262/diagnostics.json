@@ -833,5 +833,15 @@
     "path": "test/annexB/language/global-code/switch-dflt-global-init.js",
     "profile": "annexGlobalCompletion",
     "sha256": "395d1c61af1bc0a6a37e55734413baaeca4c68437b819a617d9deedc3d0b0b9f"
+  },
+  {
+    "path": "test/annexB/language/function-code/function-redeclaration-block.js",
+    "profile": "annexDuplicate",
+    "sha256": "8d4a3f259dabceeee101959aac117a19f5bfe9e374e1178b45f45a1142195d9e"
+  },
+  {
+    "path": "test/annexB/language/function-code/function-redeclaration-switch.js",
+    "profile": "annexDuplicate",
+    "sha256": "780859b6d92926f14a7aff5df1baadc06cf5fd535929a0de88bc1a4d2bad4d24"
   }
 ]

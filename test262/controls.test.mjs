@@ -141,6 +141,9 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
       ...row, path:f.path, sha256:f.sha256, includes:["resizableArrayBufferUtils.js"],
       harness:[...row.harness,"resizableArrayBufferUtils.js"],
     }];
+    if (f.profile === "annexDuplicate") return [f.path, {
+      ...row,path:f.path,sha256:f.sha256,flags:["noStrict"],modes:["sloppy"],features:[],
+    }];
     if (f.profile === "annexGlobalCompletion") {
       const includes = ["fnGlobalObject.js","propertyHelper.js"];
       return [f.path, { ...row, path:f.path, sha256:f.sha256, flags:["generated","noStrict"], modes:["sloppy"],
@@ -218,12 +221,13 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.totals.proved, 0);
   assert.equal(summary.kernel.files, 0);
   assert.equal(summary.divergences.files, 0);
-  assert.deepEqual(summary.findings, { files: 167, variants: 295 });
+  assert.deepEqual(summary.findings, { files: 169, variants: 297 });
   assert.equal(summary.pending["Proposal difference"], 2);
   assert.equal(summary.pending["Implementation-defined rendering"], 28);
   assert.equal(summary.pending["Implementation-defined approximation"], 6);
   assert.equal(summary.pending["Host assumption"], 2);
   assert.equal(summary.pending["Enumeration order"], 1);
+  assert.equal(summary.pending["Global binding"], 2);
   assert.equal(summary.pending["Declaration completion"], 32);
   assert.equal(summary.pending["Switch completion"], 2);
   assert.equal(summary.pending["Edition difference"], 43);

@@ -19,6 +19,7 @@ import { environmentChange } from "./assignment-env.mjs";
 import { keyProfile } from "./key-conversion.mjs";
 import { publicationPath, publishedKey } from "./eval-publication.mjs";
 import { evalSpreadPath } from "./call-eval-spread.mjs";
+import { annexNestedPath } from "./annex-local-alias.mjs";
 import { withResizeDifference } from "./typed-with-resize.mjs";
 import { regionPath } from "./species-region.mjs";
 import { callTailPath } from "./call-tail.mjs";
@@ -451,6 +452,12 @@ export function differences(summary, rows) {
       "Both evaluations advance the iterator three times. The observer pins the failing assertion, " +
       "the exception identity, both bindings and the final iterator counter.");
   }
+  if (normal.some(r => r.path === annexNestedPath)) {
+    lines.push("", "## Nested block functions", "",
+      "In [the nested block](" + link + annexNestedPath + ") the outer declaration supplies the function returning 1. " +
+      "Replacing the inner declaration with a var conflicts with the outer lexical name. " +
+      "Node.js 25.2.1 instead exposes the inner function returning 2, so the original SameValue assertion fails.");
+  }
   const negativeIndex = normal.filter(r => withResizeDifference(r.path));
   if (negativeIndex.length) {
     lines.push("", "## TypedArray.with and a changing length", "",
@@ -563,7 +570,7 @@ export function differences(summary, rows) {
       "Lean proves normal completion. Node.js rejects the source during parsing.", "",
     "| Upstream source | Modes | Expected and proved | Node.js |", "| --- | --- | --- | --- |");
   for (const r of normal) {
-    if (withResizeDifference(r.path) || deferredCallPath(r.path) || r.path === bindingPath || r.path === typedPath ||
+    if (r.path === annexNestedPath || withResizeDifference(r.path) || deferredCallPath(r.path) || r.path === bindingPath || r.path === typedPath ||
         r.path === concatStepPath || r.path === uninitializedDelete || datePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
         r.path === concatLimit || environmentChange(r.path) || keyProfile(r.path) || changedProperty(r.path) ||
         publicationPath(r.path) || callTailPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
@@ -614,7 +621,7 @@ export function differences(summary, rows) {
   }
   if (summary.findings?.files) {
     const findings = rows.filter(r => r.status === "pending" &&
-      ["Edition difference", "Unhandled rejection", "Host assumption", "Enumeration order", "Declaration completion", "Switch completion", "Proposal difference", "Implementation-defined rendering",
+      ["Edition difference", "Unhandled rejection", "Host assumption", "Enumeration order", "Global binding", "Declaration completion", "Switch completion", "Proposal difference", "Implementation-defined rendering",
         "Implementation-defined approximation"].includes(r.reason));
     assert.equal(findings.length, summary.findings.files);
     assert.equal(findings.reduce((n,r) => n + r.modes.length, 0), summary.findings.variants);
@@ -652,6 +659,9 @@ export function differences(summary, rows) {
           : "At 2^53 the engine returns a helper, the draft throws RangeError")
         : r.path.endsWith("/sort/precise-length-1-no-access.js")
           ? "At length one ES2025 gets and sets index 0. Node and the draft return after reading length"
+        : r.reason === "Global binding"
+          ? (r.path.endsWith("-switch.js") ? "Both declarations are skipped. The host exposes an extra global property with value undefined"
+            : "The host publishes the duplicate function as a global property and returns it as the completion value")
         : r.reason === "Declaration completion"
           ? "All assertions pass. The final statement completes with the newly published global function in sloppy mode"
         : r.reason === "Switch completion" ? "Sloppy completion equals the published function. Strict completion is undefined."

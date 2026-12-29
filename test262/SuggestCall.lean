@@ -38,7 +38,7 @@ import Test262AnnexScript
 import Test262AnnexParameter
 import Test262AnnexCapture
 import Test262AnnexGlobal
-import Test262AnnexLocal
+import Test262AnnexLocalContrast
 import Test262ThisForward
 import Test262ThisNest
 import Lean.Data.Json
@@ -456,7 +456,23 @@ private def annexLocalCandidate (body : String) : Bool :=
   | .error _ => false
   | .ok ts =>
     match AnnexLocal.parse ts with
-    | some p => AnnexLocal.checkKind false p
+    | some p => AnnexLocal.Contrast.ordinary p
+    | none => false
+
+private def annexNestedCandidate (body : String) : Bool :=
+  match AnnexLocal.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AnnexLocal.parse ts with
+    | some p => AnnexLocal.Contrast.divergence p
+    | none => false
+
+private def annexDuplicateCandidate (body : String) : Bool :=
+  match AnnexLocal.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AnnexLocal.parse ts with
+    | some p => AnnexLocal.Contrast.diagnostic p
     | none => false
 
 private def annexCollisionCandidate (body : String) : Bool :=
