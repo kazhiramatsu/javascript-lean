@@ -51082,5 +51082,19 @@
   "errorCauseNative": [
     "test/built-ins/NativeErrors/cause_property_native_error.js",
     "test/built-ins/NativeErrors/message_property_native_error.js"
+  ],
+  "temporalCarry": [
+    "test/built-ins/Temporal/Instant/prototype/since/round-cross-unit-boundary.js",
+    "test/built-ins/Temporal/Instant/prototype/until/round-cross-unit-boundary.js",
+    "test/built-ins/Temporal/PlainDate/prototype/since/round-cross-unit-boundary.js",
+    "test/built-ins/Temporal/PlainDate/prototype/until/round-cross-unit-boundary.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/since/round-cross-unit-boundary.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/until/round-cross-unit-boundary.js",
+    "test/built-ins/Temporal/PlainTime/prototype/since/round-cross-unit-boundary.js",
+    "test/built-ins/Temporal/PlainTime/prototype/until/round-cross-unit-boundary.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/since/round-cross-unit-boundary.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/until/round-cross-unit-boundary.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/since/round-cross-unit-boundary.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/until/round-cross-unit-boundary.js"
   ]
 }
