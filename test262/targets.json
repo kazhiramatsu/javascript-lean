@@ -50203,5 +50203,31 @@
     "test/built-ins/Number/S9.3.1_A5_T3.js",
     "test/built-ins/Number/S9.3.1_A6_T1.js",
     "test/built-ins/Number/S9.3.1_A6_T2.js"
+  ],
+  "generatorArity": [
+    "test/language/rest-parameters/expected-argument-count-binding-pattern-arrow-function.js",
+    "test/language/rest-parameters/expected-argument-count-binding-pattern-async-arrow-function.js",
+    "test/language/rest-parameters/expected-argument-count-binding-pattern-async-function.js",
+    "test/language/rest-parameters/expected-argument-count-binding-pattern-async-generator-function.js",
+    "test/language/rest-parameters/expected-argument-count-binding-pattern-class-constructor.js",
+    "test/language/rest-parameters/expected-argument-count-binding-pattern-class-method.js",
+    "test/language/rest-parameters/expected-argument-count-binding-pattern-function-declaration.js",
+    "test/language/rest-parameters/expected-argument-count-binding-pattern-function-expression.js",
+    "test/language/rest-parameters/expected-argument-count-binding-pattern-generator-function.js",
+    "test/language/rest-parameters/expected-argument-count-binding-pattern-method.js",
+    "test/language/rest-parameters/expected-argument-count.js"
+  ],
+  "generatorArityNames": [
+    "test/language/expressions/async-arrow-function/name.js",
+    "test/language/expressions/async-function/name.js",
+    "test/language/expressions/async-generator/name.js"
+  ],
+  "dateStatics": [
+    "test/built-ins/Date/S15.9.4_A1.js",
+    "test/built-ins/Date/S15.9.4_A2.js",
+    "test/built-ins/Date/S15.9.4_A3.js",
+    "test/built-ins/Date/S15.9.4_A4.js",
+    "test/built-ins/Date/S15.9.4_A5.js",
+    "test/built-ins/Date/now/15.9.4.4-0-4.js"
   ]
 }

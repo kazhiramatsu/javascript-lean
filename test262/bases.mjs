@@ -174,6 +174,7 @@ const groups = {
   ReplayYieldRelation: ["YieldRelation"],
   ReplayYieldOperand: ["YieldOperand","YieldWith"],
   ReplayYieldLiteral: ["YieldLiteral"],
+  ReplayGeneratorArity: ["GeneratorArity","GeneratorArityNames"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],
@@ -1646,6 +1647,7 @@ const groups = {
   ReplayDatePoison: ["DatePoison"],
   ReplayDateForward: ["DateForward"],
   ReplayDateRelative: ["DateRelative"],
+  ReplayDateStatics: ["DateStatics"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
