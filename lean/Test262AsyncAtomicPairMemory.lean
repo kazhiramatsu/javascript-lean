@@ -1,6 +1,7 @@
 import Test262AsyncAtomicPairOrder
 import Test262BigIntConversionCast
-import Test262AtomicStoreViewsNormalize
+import Test262AtomicNumber
+import Test262AtomicViewsLayout
 
 /-!
 Two increments and separate wait reads share an isolated block. The data slot remains zero for every merge preserving the two per-cell histories. The helper can observe any number of zero and one values before both successful reads of two.

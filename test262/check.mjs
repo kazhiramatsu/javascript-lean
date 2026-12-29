@@ -3891,7 +3891,7 @@ const modules = [
   "Test262TypedRABResultSyntax", "Test262TypedRABResultStore", "Test262TypedRABResultMachine",
   "Test262TypedRABResultExecution", "Test262TypedRABResult", "Test262TypedRABResultStage",
   "Test262TypedRABAtSyntax", "Test262TypedRABAtOperation", "Test262TypedRABAt",
-  "Test262AtomicStoreViewsInput", "Test262AtomicStoreViewsNormalize",
+  "Test262AtomicNumber", "Test262AtomicStoreViewsInput", "Test262AtomicStoreViewsNormalize",
   "Test262AtomicStoreViewsCompile", "Test262AtomicStoreViewsEffects", "Test262AtomicStoreViewsRun",
   "Test262AtomicStoreViewsSyntax", "Test262AtomicStoreViewsRead", "Test262AtomicStoreViews",
   "Test262AtomicLockFreeAgent", "Test262AtomicLockFreeInputs", "Test262AtomicLockFreeExecute",
