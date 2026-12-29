@@ -873,5 +873,15 @@
     "path": "test/built-ins/Atomics/waitAsync/undefined-index-defaults-to-zero-agent.js",
     "profile": "asyncAtomicPair",
     "sha256": "d6769f65448f8524a28bc3800d9e38e80490a6e11a03928c43780c67ab0b7c6b"
+  },
+  {
+    "path": "test/built-ins/Atomics/waitAsync/bigint/waiterlist-block-indexedposition-wake.js",
+    "profile": "asyncAtomicLocation",
+    "sha256": "9993cf5b20b66910cf74d67c66422a56ebb932e0396186ef12bbd67959939cb9"
+  },
+  {
+    "path": "test/built-ins/Atomics/waitAsync/waiterlist-block-indexedposition-wake.js",
+    "profile": "asyncAtomicLocation",
+    "sha256": "8499f5430a873f8b2350932424991fb7c3ecab098c59815670c3ae383f1ba8d6"
   }
 ]

@@ -26,6 +26,7 @@ import { resizeOrderProfile, validateResizeOrder, observeResizeOrder } from "./f
 import { closedProfile, validateClosed, observeClosed } from "./private-closed.mjs";
 import { validateAsyncAtomicRace, observeAsyncAtomicRace } from "./async-atomic-race.mjs";
 import { validateAsyncAtomicPair, observeAsyncAtomicPair } from "./async-atomic-pair.mjs";
+import { validateAsyncAtomicLocation, observeAsyncAtomicLocation } from "./async-atomic-location.mjs";
 import { renderingProfile, validateRendering, observeRendering } from "./async-rendering.mjs";
 import { clockProfile, validateClock } from "./import-clock.mjs";
 import { observeTemporal, temporalMetadata } from "./temporal.mjs";
@@ -43,6 +44,7 @@ const records = JSON.parse(readFileSync(new URL("diagnostics.json", import.meta.
 const byPath = new Map(records.map(r => [r.path, r]));
 assert.equal(records.length, byPath.size);
 export const diagnosticTemplates = Object.freeze({
+  asyncAtomicLocation: "AsyncAtomicLocation",
   asyncAtomicPair: "AsyncAtomicPair",
   asyncAtomicRace: "AsyncAtomicRace",
   [regExpStatementRenderingProfile]: "RegExpStatementRendering",
@@ -99,7 +101,7 @@ export function diagnosticReason(profile) {
     templateDisplayProfile, arrowTemplateProfile, regExpStatementRenderingProfile].includes(profile)) {
     return "Implementation-defined rendering";
   }
-  if (profile === "asyncAtomicRace" || profile === "asyncAtomicPair" || profile === clockProfile || profile === "temporalClock") return "Host assumption";
+  if (profile === "asyncAtomicRace" || profile === "asyncAtomicPair" || profile === "asyncAtomicLocation" || profile === clockProfile || profile === "temporalClock") return "Host assumption";
   return (importRefusal(profile) || profile.endsWith("Rejected")) ? "Unhandled rejection" : "Edition difference";
 }
 
@@ -112,6 +114,7 @@ export function validateDiagnostic(row, profile) {
   assert.equal(row.sha256, item.sha256, row.path);
   if (profile === "asyncAtomicRace") return validateAsyncAtomicRace(row,profile);
   if (profile === "asyncAtomicPair") return validateAsyncAtomicPair(row,profile);
+  if (profile === "asyncAtomicLocation") return validateAsyncAtomicLocation(row,profile);
   if (profile === powerBoundaryProfile) return validatePowerBoundary(row,profile);
   if (profile === privateExponentProfile) return validatePrivateExponent(row,profile);
   if (profile === regExpStatementRenderingProfile) return validateRegExpStatementRendering(row,profile);
@@ -157,6 +160,7 @@ export function diagnosticCases(inventory) {
 }
 
 const promiseOrEdition = c =>
+  c.profile !== "asyncAtomicLocation" &&
   c.profile !== "asyncAtomicPair" &&
   c.profile !== "asyncAtomicRace" &&
   c.profile !== regExpReplacementRenderingProfile &&
@@ -186,6 +190,7 @@ export function observeDiagnosticSelection(all,harness) {
   const extra = sine.length + (modules.length ? observeModules(modules,harness) : 0)
     + observeAsyncAtomicRace(all.filter(c => c.profile === "asyncAtomicRace"),harness)
     + observeAsyncAtomicPair(all.filter(c => c.profile === "asyncAtomicPair"),harness)
+    + observeAsyncAtomicLocation(all.filter(c => c.profile === "asyncAtomicLocation"),harness)
     + observePrivateExponent(all.filter(c => c.profile === privateExponentProfile),harness)
     + (observeTemporal(all.filter(c => c.profile === "temporalClock"),harness)?.observations ?? 0)
     + observeImportScripts(all.filter(c => c.profile === clockProfile),harness)

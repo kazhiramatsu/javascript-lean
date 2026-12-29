@@ -788,6 +788,8 @@ export function differences(summary, rows) {
           ? "A notification before registration wakes no waiter. The same script succeeds if registration happens first"
         : /\/Atomics\/waitAsync\/(bigint\/)?undefined-(for-timeout|index-defaults-to-zero)-agent\.js$/.test(r.path)
           ? "Both waiters must register before notify. A ready counter of two can still leave one waiter behind"
+        : r.path.endsWith("/waiterlist-block-indexedposition-wake.js") && r.path.includes("/Atomics/waitAsync/")
+          ? "Each waiter must register before its own notification. One may enroll while the other report is pending"
         : r.reason === "Host assumption" ? "Successful with bounded monotone readings that advance beyond 100 ms"
         : r.path === "test/language/statements/async-function/evaluation-body.js"
           ? "Missing Promise executor leaves a TypeError rejection after the assertion passes"
