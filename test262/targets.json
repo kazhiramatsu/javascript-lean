@@ -49264,5 +49264,26 @@
     "test/built-ins/Array/prototype/shift/S15.4.4.9_A2_T5.js",
     "test/built-ins/Array/prototype/toString/S15.4.4.2_A1_T4.js",
     "test/built-ins/Array/prototype/unshift/S15.4.4.13_A2_T3.js"
+  ],
+  "numericGlobals": [
+    "test/built-ins/isFinite/return-abrupt-from-tonumber-number-symbol.js",
+    "test/built-ins/isFinite/return-abrupt-from-tonumber-number.js",
+    "test/built-ins/isFinite/toprimitive-call-abrupt.js",
+    "test/built-ins/isFinite/toprimitive-get-abrupt.js",
+    "test/built-ins/isFinite/toprimitive-not-callable-throws.js",
+    "test/built-ins/isFinite/toprimitive-result-is-object-throws.js",
+    "test/built-ins/isFinite/toprimitive-result-is-symbol-throws.js",
+    "test/built-ins/isFinite/toprimitive-valid-result.js",
+    "test/built-ins/isNaN/return-abrupt-from-tonumber-number.js",
+    "test/built-ins/isNaN/toprimitive-call-abrupt.js",
+    "test/built-ins/isNaN/toprimitive-get-abrupt.js",
+    "test/built-ins/isNaN/toprimitive-not-callable-throws.js",
+    "test/built-ins/isNaN/toprimitive-result-is-object-throws.js",
+    "test/built-ins/isNaN/toprimitive-result-is-symbol-throws.js",
+    "test/built-ins/isNaN/toprimitive-valid-result.js"
+  ],
+  "enumerateArguments": [
+    "test/built-ins/Object/keys/15.2.3.14-3-4.js",
+    "test/built-ins/Object/keys/15.2.3.14-6-4.js"
   ]
 }

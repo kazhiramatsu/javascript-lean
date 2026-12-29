@@ -4598,8 +4598,15 @@ const modules = [
   "Test262ArrayCoercionSyntax", "Test262ArrayCoercionRead", "Test262ArrayCoercionRealm",
   "Test262ArrayCoercionConvert", "Test262ArrayCoercionCalls", "Test262ArrayCoercionSetup",
   "Test262ArrayCoercionObserve", "Test262ArrayCoercion", "Test262ArrayCoercionStage",
+  "Test262NumericGlobalsAPI", "Test262NumericGlobalsRealm", "Test262NumericGlobalsPlan",
+  "Test262NumericGlobalsTrace", "Test262NumericGlobalsRead", "Test262NumericGlobals",
+  "ObjectEnumerateForIn", "Test262EnumerateArgumentsKeys", "Test262EnumerateArgumentsRun",
+  "Test262EnumerateArgumentsRead", "Test262EnumerateArguments",
 ];
 const checks = [
+  "Test262EnumerateArgumentsAudit", "Test262EnumerateArgumentsBoundary",
+  "Test262EnumerateArgumentsOrdinary", "Test262EnumerateArgumentsWrong",
+  "Test262NumericGlobalsTests",
   "Test262ArrayCoercionTests",
   "Test262Uint8ImmutableTests",
   "Test262EnumerateIntrinsicAudit", "Test262EnumerateIntrinsicBoundary",
@@ -8017,6 +8024,7 @@ const profiles = {
   prototypeImmutable: { phase: "positive", template: "PrototypeImmutable" },
   enumerateOwn: { phase: "positive", template: "EnumerateOwn" },
   enumerateIntrinsic: { phase: "positive", template: "EnumerateIntrinsic" },
+  enumerateArguments: { phase: "positive", template: "EnumerateArguments" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -8207,6 +8215,7 @@ const profiles = {
   typedInternal: { phase: "positive", template: "TypedInternal", includes: ["testTypedArray.js"] },
   typedJoinDetach: { phase: "positive", template: "TypedJoinDetach", includes: ["testTypedArray.js","detachArrayBuffer.js"] },
   descriptorCallbacks: { phase: "positive", template: "DescriptorCallbacks" },
+  numericGlobals: { phase: "positive", template: "NumericGlobals" },
   accessorCatalogue: { phase: "positive", template: "AccessorCatalogue" },
   typedJoinGrowth: { phase: "positive", template: "TypedJoinGrowth", includes: ["resizableArrayBufferUtils.js"] },
   typedJoinOnce: { phase: "positive", template: "TypedJoinOnce", includes: [] },
@@ -8869,6 +8878,8 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/Object/keys/15.2.3.14-3-4.js","enumerateArguments"],
+  ["test/built-ins/Object/keys/15.2.3.14-6-4.js","enumerateArguments"],
   ["test/built-ins/Object/getOwnPropertyNames/15.2.3.4-2-4.js","enumerateIntrinsic"],
   ["test/built-ins/Object/keys/15.2.3.14-2-3.js","enumerateIntrinsic"],
   ["test/built-ins/Object/entries/inherited-properties-omitted.js","enumerateOwn"],
@@ -11087,6 +11098,7 @@ export function selectorFor(kind) {
   if (["referenceCounter"].includes(kind)) return "test262/SuggestCall.lean";
   if (["referenceAliases"].includes(kind)) return "test262/SuggestCall.lean";
   if (["accessorBuiltin"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["numericGlobals"].includes(kind)) return "test262/SuggestCall.lean";
   if (["accessorCatalogue"].includes(kind)) return "test262/SuggestCall.lean";
   if (["objectAttributesSloppy","objectAttributes"].includes(kind)) return "test262/SuggestCall.lean";
   if (["operatorTypeof","operatorTypeofFunction"].includes(kind)) return "test262/SuggestCall.lean";
