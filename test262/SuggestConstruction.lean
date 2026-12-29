@@ -57,6 +57,18 @@ import Test262TypedOwnInfinity
 import Test262TypedDefine
 import Test262TypedRelative
 import Test262TypedWith
+import Test262TypedWithEdit
+import Test262TypedWithResize
+import Test262TypedChange
+import Test262TypedChangeKind
+import Test262TypedChangeLength
+import Test262TypedSort
+import Test262TypedAnswer
+import Test262TypedAnswerAny
+import Test262TypedAnswerBool
+import Test262TypedTransform
+import Test262TypedFilterOrder
+import Test262TypedFilterCut
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -576,6 +588,166 @@ private def typedWithCallsCandidate (body : String) : Bool :=
     | some p => TypedWith.verify .calls p
     | none => false
 
+private def typedWithEditCandidate (body : String) : Bool :=
+  match TypedWithEdit.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedWithEdit.parse ts with
+    | some p => TypedWithEdit.verify p
+    | none => false
+
+private def typedWithResizeCandidate (body : String) : Bool :=
+  match TypedWithResize.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedWithResize.parse .resize ts with
+    | some p => TypedWithResize.verify .resize p
+    | none => false
+
+private def typedWithExtendCandidate (body : String) : Bool :=
+  match TypedWithResize.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedWithResize.parse .extend ts with
+    | some p => TypedWithResize.verify .extend p
+    | none => false
+
+private def typedWithShrinkCandidate (body : String) : Bool :=
+  match TypedWithResize.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedWithResize.parse .shrink ts with
+    | some p => TypedWithResize.verify .shrink p
+    | none => false
+
+private def typedWithDraftShrinkCandidate (body : String) : Bool :=
+  match TypedWithResize.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedWithResize.parse .draft ts with
+    | some p => TypedWithResize.verify .draft p
+    | none => false
+
+private def typedChangeCandidate (body : String) : Bool :=
+  match TypedChange.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedChange.parse ts with
+    | some p => TypedChange.verify p
+    | none => false
+
+private def typedChangeKindCandidate (body : String) : Bool :=
+  match TypedChangeKind.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedChangeKind.parse ts with
+    | some p => TypedChangeKind.verify p
+    | none => false
+
+private def typedChangeLengthCandidate (body : String) : Bool :=
+  match TypedChangeLength.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedChangeLength.parse ts with
+    | some p => TypedChangeLength.verify p
+    | none => false
+
+private def typedSortCandidate (body : String) : Bool :=
+  match TypedSort.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedSort.parse .identity ts with
+    | some p => TypedSort.verify .identity p
+    | none => false
+
+private def typedSortExplicitCandidate (body : String) : Bool :=
+  match TypedSort.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedSort.parse .explicit ts with
+    | some p => TypedSort.verify .explicit p
+    | none => false
+
+private def typedSortValuesCandidate (body : String) : Bool :=
+  match TypedSort.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedSort.parse .values ts with
+    | some p => TypedSort.verify .values p
+    | none => false
+
+private def typedAnswerCandidate (body : String) : Bool :=
+  match TypedAnswer.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedAnswer.parse ts with
+    | some p => TypedAnswer.verify p
+    | none => false
+
+private def typedAnswerAnyCandidate (body : String) : Bool :=
+  match TypedAnswerAny.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedAnswerAny.parse ts with
+    | some p => TypedAnswerAny.verify p
+    | none => false
+
+private def typedAnswerBoolCandidate (body : String) : Bool :=
+  match TypedAnswerBool.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedAnswerBool.parse ts with
+    | some p => TypedAnswerBool.verify p
+    | none => false
+
+private def typedTransformCandidate (body : String) : Bool :=
+  match TypedTransform.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedTransform.parse .plain ts with
+    | some p => TypedTransform.verify .plain p
+    | none => false
+
+private def typedTransformCompareCandidate (body : String) : Bool :=
+  match TypedTransform.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedTransform.parse .compare ts with
+    | some p => TypedTransform.verify .compare p
+    | none => false
+
+private def typedFilterOrderCandidate (body : String) : Bool :=
+  match TypedFilterOrder.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedFilterOrder.parse ts with
+    | some p => TypedFilterOrder.verify p
+    | none => false
+
+private def typedFilterDetachCandidate (body : String) : Bool :=
+  match TypedFilterCut.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedFilterCut.parse .detach ts with
+    | some p => TypedFilterCut.verify .detach p
+    | none => false
+
+private def typedFilterDraftDetachCandidate (body : String) : Bool :=
+  match TypedFilterCut.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedFilterCut.parse .draftDetach ts with
+    | some p => TypedFilterCut.verify .draftDetach p
+    | none => false
+
+private def typedFilterDraftShrinkCandidate (body : String) : Bool :=
+  match TypedFilterCut.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedFilterCut.parse .draftShrink ts with
+    | some p => TypedFilterCut.verify .draftShrink p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedCtorProto"] => do
@@ -833,6 +1005,86 @@ private def choose (kind header body : String) : Option String :=
   | ["typedWithCalls"] => do
     guard (headerOK header)
     guard (typedWithCallsCandidate body)
+    return kind
+  | ["typedWithEdit"] => do
+    guard (headerOK header)
+    guard (typedWithEditCandidate body)
+    return kind
+  | ["typedWithResize"] => do
+    guard (headerOK header)
+    guard (typedWithResizeCandidate body)
+    return kind
+  | ["typedWithExtend"] => do
+    guard (headerOK header)
+    guard (typedWithExtendCandidate body)
+    return kind
+  | ["typedWithShrink"] => do
+    guard (headerOK header)
+    guard (typedWithShrinkCandidate body)
+    return kind
+  | ["typedWithDraftShrink"] => do
+    guard (headerOK header)
+    guard (typedWithDraftShrinkCandidate body)
+    return kind
+  | ["typedChange"] => do
+    guard (headerOK header)
+    guard (typedChangeCandidate body)
+    return kind
+  | ["typedChangeKind"] => do
+    guard (headerOK header)
+    guard (typedChangeKindCandidate body)
+    return kind
+  | ["typedChangeLength"] => do
+    guard (headerOK header)
+    guard (typedChangeLengthCandidate body)
+    return kind
+  | ["typedSort"] => do
+    guard (headerOK header)
+    guard (typedSortCandidate body)
+    return kind
+  | ["typedSortExplicit"] => do
+    guard (headerOK header)
+    guard (typedSortExplicitCandidate body)
+    return kind
+  | ["typedSortValues"] => do
+    guard (headerOK header)
+    guard (typedSortValuesCandidate body)
+    return kind
+  | ["typedAnswer"] => do
+    guard (headerOK header)
+    guard (typedAnswerCandidate body)
+    return kind
+  | ["typedAnswerAny"] => do
+    guard (headerOK header)
+    guard (typedAnswerAnyCandidate body)
+    return kind
+  | ["typedAnswerBool"] => do
+    guard (headerOK header)
+    guard (typedAnswerBoolCandidate body)
+    return kind
+  | ["typedTransform"] => do
+    guard (headerOK header)
+    guard (typedTransformCandidate body)
+    return kind
+  | ["typedTransformCompare"] => do
+    guard (headerOK header)
+    guard (typedTransformCompareCandidate body)
+    return kind
+  | ["typedFilterOrder"] => do
+    guard (headerOK header)
+    guard (typedFilterOrderCandidate body)
+    return kind
+  | ["typedFilterDetach"] => do
+    guard (headerOK header)
+    guard (typedFilterDetachCandidate body)
+    return kind
+  | ["typedFilterDraftDetach"] => do
+    guard (headerOK header)
+    guard (typedFilterDraftDetachCandidate body)
+    return kind
+  | ["typedFilterDraftShrink"] => do
+    guard (headerOK header)
+    guard (typedFilterDraftShrinkCandidate body)
     return kind
   | _ => none
 

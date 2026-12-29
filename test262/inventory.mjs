@@ -126,9 +126,13 @@ export function inventory(dir = checkout()) {
     for (const helper of row.harness) assert.ok(harness.has(helper), path + " needs " + helper);
     files.set(path, { ...row, sha256: digest });
   });
-  return { dir, helpers, fixtures: entries - files.size, files, harness, auxiliary, read(row) {
+  function bytes(row) {
     const buf = readFileSync(join(dir, row.path));
     assert.equal(sha256(buf), row.sha256, "changed file " + row.path);
+    return buf;
+  }
+  return { dir, helpers, fixtures: entries - files.size, files, harness, auxiliary, bytes, read(row) {
+    const buf = bytes(row);
     assert.ok(isUtf8(buf), row.path);
     return buf.toString("utf8");
   } };

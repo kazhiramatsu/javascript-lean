@@ -19,6 +19,8 @@ import { environmentChange } from "./assignment-env.mjs";
 import { keyProfile } from "./key-conversion.mjs";
 import { publicationPath, publishedKey } from "./eval-publication.mjs";
 import { evalSpreadPath } from "./call-eval-spread.mjs";
+import { annexNestedPath } from "./annex-local-alias.mjs";
+import { withResizeDifference } from "./typed-with-resize.mjs";
 import { regionPath } from "./species-region.mjs";
 import { callTailPath } from "./call-tail.mjs";
 import { tailPath } from "./template-tail.mjs";
@@ -29,6 +31,7 @@ import { unicodeGap } from "./identifiers.mjs";
 import { proxyWithDiagnostics } from "./proxy-with.mjs";
 import { throwTypeDiagnostics } from "./throw-type.mjs";
 import { deferredCallPath, deferredSyntaxError } from "./deferred-call.mjs";
+import { orderDifference, orderConflicts } from "./deferred-order.mjs";
 import { deferredDifference } from "./deferred-native.mjs";
 import { exportConflict, exportMessage } from "./source-native.mjs";
 import { linkDiagnostics, superPath, superMessage } from "./modules.mjs";
@@ -258,7 +261,37 @@ export function differences(summary, rows) {
         ") | One evaluation | `" + message + "` |");
     }
   }
-  const modules = normal.filter(r => r.modes.includes("module") && r.path !== superPath && !deferredDifference(r.path));
+  const delivery = orderConflicts.moduleDeferredDelivery;
+  const delivered = normal.filter(r => delivery.paths.includes(r.path));
+  if (delivered.length) {
+    lines.push("", "## Dynamic deferred requests from modules", "",
+      "The functions inspect the evaluation log both before and after an ordinary namespace read. " +
+      "One replaces Promise.prototype.then and checks that its counter stays at zero during the internal join. " +
+      "Node.js rejects the dynamic request during module parsing with `" + delivery.message + "`.", "");
+    for (const r of delivered) {
+      lines.push("- [" + r.path.split("/").slice(-2).join("/") + "](" + link + r.path + ")");
+    }
+  }
+  const component = orderConflicts.moduleDeferredComponent;
+  if (normal.some(r => r.path === component.path)) {
+    lines.push("", "## Deferred dependency of a suspended cycle", "",
+      "In the [two dynamic imports](" + link + component.path + "), B has run, but its cycle root A is suspended. " +
+      "Under [the deferred evaluation proposal](https://tc39.es/proposal-defer-import-eval/), the middle module " +
+      "must wait for A. The other sibling resolves the blocker, A resumes, then reading the missing property " +
+      "runs D between the two middle events. Node.js 26.15.1 with the experimental flag reaches the middle " +
+      "module early and runs D last. The comparison fails before the completion signal.", "",
+      "Observed order was `" + component.actual.join(" → ") + "`.");
+  }
+  const identity = orderConflicts.moduleDeferredIdentity;
+  if (normal.some(r => r.path === identity.path)) {
+    lines.push("", "## Deferred namespace identity", "",
+      "The [identity test](" + link + identity.path + ") compares the same namespace through two declarations, " +
+      "a re-export and an awaited dynamic request. Lean also proves it is distinct from the eager namespace. " +
+      "The baseline Node.js module parser stops at the first static deferred import with `" + identity.message +
+      "`. No linking or dynamic call is attempted.");
+  }
+  const modules = normal.filter(r => r.modes.includes("module") && r.path !== superPath &&
+    !deferredDifference(r.path) && !orderDifference(r.path));
   if (modules.length) {
     lines.push("", "## Re-exported bindings", "",
       "Lean resolves these imports to a single binding. Node.js throws a SyntaxError while linking. " +
@@ -450,6 +483,28 @@ export function differences(summary, rows) {
       "Both evaluations advance the iterator three times. The observer pins the failing assertion, " +
       "the exception identity, both bindings and the final iterator counter.");
   }
+  if (normal.some(r => r.path === annexNestedPath)) {
+    lines.push("", "## Nested block functions", "",
+      "In [the nested block](" + link + annexNestedPath + ") the outer declaration supplies the function returning 1. " +
+      "Replacing the inner declaration with a var conflicts with the outer lexical name. " +
+      "Node.js 25.2.1 instead exposes the inner function returning 2, so the original SameValue assertion fails.");
+  }
+  const negativeIndex = normal.filter(r => withResizeDifference(r.path));
+  if (negativeIndex.length) {
+    lines.push("", "## TypedArray.with and a changing length", "",
+      "[ECMA-262](https://tc39.es/ecma262/multipage/indexed-collections.html#sec-%typedarray%.prototype.with) " +
+      "computes the absolute index from the initial length. After value conversion it validates this index against the new length. " +
+      "[Node.js 25.2.1](https://github.com/nodejs/node/blob/v25.2.1/deps/v8/src/builtins/typed-array-with.tq#L18-L45) " +
+      "uses the new length for both steps. In each mode the original assertion fails on the first constructor. " +
+      "A separate realm captures its result or exception.", "",
+      "| Upstream source | Modes | Expected and proved | Node.js observation |", "| --- | --- | --- | --- |");
+    for (const r of negativeIndex) {
+      const observed = r.path.includes("/BigInt/") ? "BigInt64Array throws TypeError" :
+        r.path.includes("-in-bounds.js") ? "Float64Array returns an empty array" : "Float64Array returns [123, NaN, NaN, NaN]";
+      lines.push("| [" + r.path.split("/with/").at(-1) + "](" + link + r.path +
+        ") | sloppy and strict | RangeError | " + observed + " |");
+    }
+  }
   const regions = normal.filter(r => regionPath(r.path));
   if (regions.length) {
     lines.push("", "## TypedArray subarray constructor arguments", "",
@@ -546,7 +601,7 @@ export function differences(summary, rows) {
       "Lean proves normal completion. Node.js rejects the source during parsing.", "",
     "| Upstream source | Modes | Expected and proved | Node.js |", "| --- | --- | --- | --- |");
   for (const r of normal) {
-    if (deferredCallPath(r.path) || r.path === bindingPath || r.path === typedPath ||
+    if (r.path === annexNestedPath || withResizeDifference(r.path) || deferredCallPath(r.path) || r.path === bindingPath || r.path === typedPath ||
         r.path === concatStepPath || r.path === uninitializedDelete || datePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
         r.path === concatLimit || environmentChange(r.path) || keyProfile(r.path) || changedProperty(r.path) ||
         publicationPath(r.path) || callTailPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
@@ -597,7 +652,7 @@ export function differences(summary, rows) {
   }
   if (summary.findings?.files) {
     const findings = rows.filter(r => r.status === "pending" &&
-      ["Edition difference", "Unhandled rejection", "Host assumption", "Enumeration order", "Declaration completion", "Switch completion", "Proposal difference", "Implementation-defined rendering",
+      ["Edition difference", "Unhandled rejection", "Host assumption", "Enumeration order", "Global binding", "Declaration completion", "Switch completion", "Proposal difference", "Implementation-defined rendering",
         "Implementation-defined approximation"].includes(r.reason));
     assert.equal(findings.length, summary.findings.files);
     assert.equal(findings.reduce((n,r) => n + r.modes.length, 0), summary.findings.variants);
@@ -635,6 +690,9 @@ export function differences(summary, rows) {
           : "At 2^53 the engine returns a helper, the draft throws RangeError")
         : r.path.endsWith("/sort/precise-length-1-no-access.js")
           ? "At length one ES2025 gets and sets index 0. Node and the draft return after reading length"
+        : r.reason === "Global binding"
+          ? (r.path.endsWith("-switch.js") ? "Both declarations are skipped. The host exposes an extra global property with value undefined"
+            : "The host publishes the duplicate function as a global property and returns it as the completion value")
         : r.reason === "Declaration completion"
           ? "All assertions pass. The final statement completes with the newly published global function in sloppy mode"
         : r.reason === "Switch completion" ? "Sloppy completion equals the published function. Strict completion is undefined."

@@ -33,7 +33,7 @@ def summaryAndTools:
   and ((.modules | length) as $moduleCount | all(.moduleBuilds[]; . > 0 and . <= $moduleCount))
   and .workers >= 1 and (.workerMs | length) == .workers
   and .jobs >= 1 and .jobs <= 4 and .jobs == ((env.TEST262_EXPECT_JOBS // (.jobs | tostring)) | tonumber)
-  and .summary.divergences.files == 487 and .summary.divergences.variants == 747
+  and .summary.divergences.files == 498 and .summary.divergences.variants == 761
   and ([.differences.proofs[] | select(.profile == "syncEvalParams")] | length) == 56
   and .profiles.syncEvalParams.files >= 40 and .profiles.syncEvalParams.files == .profiles.syncEvalParams.variants
   and .profiles.symbolRealm.files >= 13 and .profiles.symbolRealm.variants == 2 * .profiles.symbolRealm.files
@@ -1328,6 +1328,69 @@ def typedArraysAndOperators:
   and .profiles.annexCapture.files >= 16 and .profiles.annexCapture.variants == .profiles.annexCapture.files
   and .profiles.typedWithValues.files >= 3 and .profiles.typedWithValues.variants == 2 * .profiles.typedWithValues.files
   and .profiles.typedWithCalls.files >= 3 and .profiles.typedWithCalls.variants == 2 * .profiles.typedWithCalls.files
+  and .profiles.typedWithEdit.files >= 2 and .profiles.typedWithEdit.variants == 2 * .profiles.typedWithEdit.files
+  and .profiles.annexGlobal.files >= 16 and .profiles.annexGlobal.variants == .profiles.annexGlobal.files
+  and .profiles.iteratorInputs.files >= 16 and .profiles.iteratorInputs.variants == 2 * .profiles.iteratorInputs.files
+  and .profiles.typedWithResize.files >= 1 and .profiles.typedWithResize.variants == 2 * .profiles.typedWithResize.files
+  and .profiles.typedWithExtend.files >= 1 and .profiles.typedWithExtend.variants == 2 * .profiles.typedWithExtend.files
+  and .profiles.typedWithShrink.files >= 2 and .profiles.typedWithShrink.variants == 2 * .profiles.typedWithShrink.files
+  and .profiles.typedWithDraftShrink.files >= 2 and .profiles.typedWithDraftShrink.variants == 2 * .profiles.typedWithDraftShrink.files
+  and .profiles.iteratorClosure.files >= 11 and .profiles.iteratorClosure.variants == 2 * .profiles.iteratorClosure.files
+  and .profiles.annexLocal.files >= 4 and .profiles.annexLocal.variants == .profiles.annexLocal.files
+  and .profiles.annexCollision.files >= 1 and .profiles.annexCollision.variants == .profiles.annexCollision.files
+  and .profiles.iteratorProxyValue.files >= 6 and .profiles.iteratorProxyValue.variants == 2 * .profiles.iteratorProxyValue.files
+  and .profiles.thisForward.files >= 30 and .profiles.thisForward.variants == 2 * .profiles.thisForward.files
+  and .profiles.thisForwardSloppy.files >= 34 and .profiles.thisForwardSloppy.variants == .profiles.thisForwardSloppy.files
+  and .profiles.iteratorEager.files >= 11 and .profiles.iteratorEager.variants == 2 * .profiles.iteratorEager.files
+  and .profiles.thisNestSloppy.files >= 42 and .profiles.thisNestSloppy.variants == .profiles.thisNestSloppy.files
+  and .profiles.thisNestStrict.files >= 24 and .profiles.thisNestStrict.variants == .profiles.thisNestStrict.files
+  and .profiles.iteratorAdapt.files >= 5 and .profiles.iteratorAdapt.variants == 2 * .profiles.iteratorAdapt.files
+  and .profiles.typedChange.files >= 3 and .profiles.typedChange.variants == 2 * .profiles.typedChange.files
+  and .profiles.typedChangeKind.files >= 3 and .profiles.typedChangeKind.variants == 2 * .profiles.typedChangeKind.files
+  and .profiles.iteratorLive.files >= 5 and .profiles.iteratorLive.variants == 2 * .profiles.iteratorLive.files
+  and .profiles.typedChangeLength.files >= 3 and .profiles.typedChangeLength.variants == 2 * .profiles.typedChangeLength.files
+  and .profiles.iteratorPass.files >= 2 and .profiles.iteratorPass.variants == 2 * .profiles.iteratorPass.files
+  and .profiles.thisAccessor.files >= 16 and .profiles.thisAccessor.variants == 2 * .profiles.thisAccessor.files
+  and .profiles.thisAccessorStrict.files >= 2 and .profiles.thisAccessorStrict.variants == .profiles.thisAccessorStrict.files
+  and .profiles.thisAccessorSloppy.files >= 2 and .profiles.thisAccessorSloppy.variants == .profiles.thisAccessorSloppy.files
+  and .profiles.typedSort.files >= 3 and .profiles.typedSort.variants == 2 * .profiles.typedSort.files
+  and .profiles.typedSortExplicit.files >= 2 and .profiles.typedSortExplicit.variants == 2 * .profiles.typedSortExplicit.files
+  and .profiles.typedSortValues.files >= 2 and .profiles.typedSortValues.variants == 2 * .profiles.typedSortValues.files
+  and .profiles.thisCreatedSloppy.files >= 10 and .profiles.thisCreatedSloppy.variants == .profiles.thisCreatedSloppy.files
+  and .profiles.thisCreatedStrict.files >= 6 and .profiles.thisCreatedStrict.variants == .profiles.thisCreatedStrict.files
+  and .profiles.thisCreated.files >= 1 and .profiles.thisCreated.variants == 2 * .profiles.thisCreated.files
+  and .profiles.iteratorConsumer.files >= 2 and .profiles.iteratorConsumer.variants == 2 * .profiles.iteratorConsumer.files
+  and .profiles.typedAnswer.files >= 22 and .profiles.typedAnswer.variants == 2 * .profiles.typedAnswer.files
+  and .profiles.thisDynamicStrict.files >= 8 and .profiles.thisDynamicStrict.variants == .profiles.thisDynamicStrict.files
+  and .profiles.thisDynamicSloppy.files >= 13 and .profiles.thisDynamicSloppy.variants == .profiles.thisDynamicSloppy.files
+  and .profiles.thisDynamic.files >= 6 and .profiles.thisDynamic.variants == 2 * .profiles.thisDynamic.files
+  and .profiles.iteratorLazy.files >= 4 and .profiles.iteratorLazy.variants == 2 * .profiles.iteratorLazy.files
+  and .profiles.typedAnswerAny.files >= 4 and .profiles.typedAnswerAny.variants == 2 * .profiles.typedAnswerAny.files
+  and .profiles.thisReplace.files >= 4 and .profiles.thisReplace.variants == 2 * .profiles.thisReplace.files
+  and .profiles.thisReplaceSloppy.files >= 2 and .profiles.thisReplaceSloppy.variants == .profiles.thisReplaceSloppy.files
+  and .profiles.iteratorRelease.files >= 6 and .profiles.iteratorRelease.variants == 2 * .profiles.iteratorRelease.files
+  and .profiles.typedAnswerBool.files >= 8 and .profiles.typedAnswerBool.variants == 2 * .profiles.typedAnswerBool.files
+  and .profiles.callActivationSloppy.files >= 4 and .profiles.callActivationSloppy.variants == .profiles.callActivationSloppy.files
+  and .profiles.callActivation.files >= 7 and .profiles.callActivation.variants == 2 * .profiles.callActivation.files
+  and .profiles.callActivationStrict.files >= 1 and .profiles.callActivationStrict.variants == .profiles.callActivationStrict.files
+  and .profiles.iteratorBinding.files >= 3 and .profiles.iteratorBinding.variants == 2 * .profiles.iteratorBinding.files
+  and .profiles.activationScopeStrict.files >= 3 and .profiles.activationScopeStrict.variants == .profiles.activationScopeStrict.files
+  and .profiles.activationScopeSloppy.files >= 2 and .profiles.activationScopeSloppy.variants == .profiles.activationScopeSloppy.files
+  and .profiles.iteratorLimits.files >= 2 and .profiles.iteratorLimits.variants == 2 * .profiles.iteratorLimits.files
+  and .profiles.typedTransform.files >= 12 and .profiles.typedTransform.variants == 2 * .profiles.typedTransform.files
+  and .profiles.typedTransformCompare.files >= 4 and .profiles.typedTransformCompare.variants == 2 * .profiles.typedTransformCompare.files
+  and .profiles.typedFilterOrder.files >= 4 and .profiles.typedFilterOrder.variants == 2 * .profiles.typedFilterOrder.files
+  and .profiles.iteratorTrap.files >= 5 and .profiles.iteratorTrap.variants == 2 * .profiles.iteratorTrap.files
+  and .profiles.atomicAccessBoth.files >= 18 and .profiles.atomicAccessBoth.variants == 2 * .profiles.atomicAccessBoth.files
+  and .profiles.atomicAccessHelpers.files >= 16 and .profiles.atomicAccessHelpers.variants == 2 * .profiles.atomicAccessHelpers.files
+  and .profiles.atomicAccessTyped.files >= 25 and .profiles.atomicAccessTyped.variants == 2 * .profiles.atomicAccessTyped.files
+  and .profiles.atomicAccess.files >= 1 and .profiles.atomicAccess.variants == 2 * .profiles.atomicAccess.files
+  and .profiles.iteratorProxyCounter.files >= 6 and .profiles.iteratorProxyCounter.variants == 2 * .profiles.iteratorProxyCounter.files
+  and .profiles.typedFilterDetach.files >= 2 and .profiles.typedFilterDetach.variants == 2 * .profiles.typedFilterDetach.files
+  and .profiles.typedFilterDraftDetach.files >= 1 and .profiles.typedFilterDraftDetach.variants == 2 * .profiles.typedFilterDraftDetach.files
+  and .profiles.typedFilterDraftShrink.files >= 1 and .profiles.typedFilterDraftShrink.variants == 2 * .profiles.typedFilterDraftShrink.files
+  and .profiles.atomicCellTyped.files >= 18 and .profiles.atomicCellTyped.variants == 2 * .profiles.atomicCellTyped.files
+  and .profiles.atomicCell.files >= 10 and .profiles.atomicCell.variants == 2 * .profiles.atomicCell.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1523,6 +1586,13 @@ def arraysAndModules:
         or .profile == "dynamicFresh" or .profile == "moduleAsyncReuse" or .profile == "asyncDynamicReuse"
         or .profile == "dynamicDeferredLeaf" or .profile == "dynamicDeferredLeafSloppy" or .profile == "asyncDeferredAbrupt"
         or .profile == "moduleDeferred" or .profile == "moduleDeferredPrivate"
+        or .profile == "moduleDeferredReject" or .profile == "moduleDeferredThrow" or .profile == "moduleDeferredMissing"
+        or .profile == "moduleDeferredJSON" or .profile == "moduleDeferredExotic" or .profile == "moduleDeferredTag"
+        or .profile == "moduleDeferredIdentity"
+        or .profile == "moduleDeferredCoordination"
+        or .profile == "moduleDeferredComponent"
+        or .profile == "moduleDeferredDelivery"
+        or .profile == "moduleText" or .profile == "moduleBytes"
         or .profile == "moduleDeferredCycle" or .profile == "moduleDeferredCycleAsync"
         or .profile == "moduleDeferredAsync" or .profile == "moduleDeferredOrder" or .profile == "moduleDeferredSyntax"
         or .profile == "asyncSourceRefusal"
@@ -1545,6 +1615,27 @@ def arraysAndModules:
   and ([.differences.proofs[] | select(.profile == "dynamicDeferredLeaf" and (.dependencies | length) == 1 and .dependencies[0].specifier == "./empty_FIXTURE.js")] | length) == 18
   and ([.differences.proofs[] | select(.profile == "dynamicDeferredLeafSloppy" and (.dependencies | length) == 1 and .dependencies[0].specifier == "./empty_FIXTURE.js")] | length) == 4
   and ([.differences.proofs[] | select(.profile == "asyncDeferredAbrupt" and .dependencies == [])] | length) == 16
+  and .profiles.moduleDeferredReject.files >= 2 and .profiles.moduleDeferredReject.variants == .profiles.moduleDeferredReject.files
+  and ([.proofs[] | select(.profile == "moduleDeferredReject") | .dependencies | length] | sort) == [1,2]
+  and .profiles.moduleDeferredThrow.files >= 1 and .profiles.moduleDeferredThrow.variants == .profiles.moduleDeferredThrow.files
+  and ([.proofs[] | select(.profile == "moduleDeferredThrow") | .dependencies | length] | sort) == [1]
+  and .profiles.moduleDeferredMissing.files >= 1 and .profiles.moduleDeferredMissing.variants == .profiles.moduleDeferredMissing.files
+  and ([.proofs[] | select(.profile == "moduleDeferredMissing") | .dependencies | length] | sort) == [2]
+  and .profiles.moduleDeferredJSON.files >= 1 and .profiles.moduleDeferredJSON.variants == .profiles.moduleDeferredJSON.files
+  and ([.proofs[] | select(.profile == "moduleDeferredJSON") | .dependencies | length] | sort) == [1]
+  and .profiles.moduleDeferredExotic.files >= 1 and .profiles.moduleDeferredExotic.variants == .profiles.moduleDeferredExotic.files
+  and ([.proofs[] | select(.profile == "moduleDeferredExotic") | .dependencies | length] | sort) == [1]
+  and .profiles.moduleDeferredTag.files >= 1 and .profiles.moduleDeferredTag.variants == .profiles.moduleDeferredTag.files
+  and ([.proofs[] | select(.profile == "moduleDeferredTag") | .dependencies | length] | sort) == [1]
+  and ([.differences.proofs[] | select(.profile == "moduleDeferredIdentity") | .dependencies | length] | sort) == [2]
+  and .profiles.moduleDeferredCoordination.files >= 2 and .profiles.moduleDeferredCoordination.variants == .profiles.moduleDeferredCoordination.files
+  and ([.proofs[] | select(.profile == "moduleDeferredCoordination") | .dependencies | length] | sort) == [3,4]
+  and ([.differences.proofs[] | select(.profile == "moduleDeferredComponent") | .dependencies | length] | sort) == [7]
+  and ([.differences.proofs[] | select(.profile == "moduleDeferredDelivery") | .dependencies | length] | sort) == [2,3,3,3,4]
+  and .profiles.moduleText.files >= 5 and .profiles.moduleText.variants == .profiles.moduleText.files
+  and ([.proofs[] | select(.profile == "moduleText") | .dependencies | length] | sort) == [0,1,1,1,1]
+  and .profiles.moduleBytes.files >= 5 and .profiles.moduleBytes.variants == .profiles.moduleBytes.files
+  and ([.proofs[] | select(.profile == "moduleBytes") | .dependencies | length] | sort) == [1,1,1,1,1]
   and .profiles.moduleDeferredCycle.files >= 4 and .profiles.moduleDeferredCycle.variants == .profiles.moduleDeferredCycle.files
   and .profiles.moduleDeferredCycleAsync.files >= 1 and .profiles.moduleDeferredCycleAsync.variants == .profiles.moduleDeferredCycleAsync.files
   and ([.proofs[] | select(.profile == "moduleDeferredCycle") | .dependencies | length] | sort) == [0,1,1,3]
@@ -1663,7 +1754,10 @@ def modesAndDiagnostics:
   and ([.diagnostics.proofs[] | select(.profile == "arrowTemplate")] | length) == 1
   and ([.diagnostics.proofs[] | select(.profile == "asyncRendering")] | length) == 12
   and .summary.pending["Switch completion"] == 2
-  and .summary.pending["Declaration completion"] == 24
+  and .summary.pending["Global binding"] == 2
+  and ([.diagnostics.proofs[] | select(.profile == "annexDuplicate")] | length) == 2
+  and .summary.pending["Declaration completion"] == 32
+  and ([.diagnostics.proofs[] | select(.profile == "annexGlobalCompletion")] | length) == 8
   and ([.diagnostics.proofs[] | select(.profile == "annexScriptCompletion")] | length) == 24
   and ([.diagnostics.proofs[] | select(.profile == "blockSwitchResult")] | length) == 2
   and .summary.pending["Enumeration order"] == 1
@@ -1700,7 +1794,7 @@ def modesAndDiagnostics:
   and all(.diagnostics.proofs[];
     (if .profile == "moduleOrderEdition" then .modes == ["module"] and (.dependencies | length) == 5
       and all(.dependencies[]; (.sha256 | test("^[a-f0-9]{64}$")))
-     elif .profile == "annexScriptCompletion" then .modes == ["sloppy"] and .dependencies == null
+     elif .profile == "annexDuplicate" or .profile == "annexScriptCompletion" or .profile == "annexGlobalCompletion" then .modes == ["sloppy"] and .dependencies == null
      elif .profile == "classPrivateClosedStrict" then .modes == ["strict"] and .dependencies == null
      elif .profile == "asyncDynamicClock" then
        (.path | endswith("/await-import-evaluation.js")) and .modes == ["sloppy","strict"]
@@ -1747,7 +1841,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 11277 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 11517 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1
@@ -1760,6 +1854,9 @@ def comparisonsAndAudits:
   and ([.differences.proofs[] | select(.profile == "evalSpread")] as $spread
     | ($spread | length) == 1 and $spread[0].path == "test/language/expressions/call/eval-spread.js"
       and $spread[0].modes == ["sloppy","strict"])
+  and ([.differences.proofs[] | select(.profile == "annexNested" and .modes == ["sloppy"])] | length) == 1
+  and .withResizeChecks == 4
+  and ([.differences.proofs[] | select(.profile == "typedWithResize")] | length) == 3
   and ([.differences.proofs[] | select(.profile == "typedSpeciesRegionArgs")] as $region
     | ($region | length) == 2 and all($region[]; .modes == ["sloppy","strict"] and (.audit | keys | length) == 1
         and (.audit | keys[0] | test("^Case[0-9]+[.]proved$"))))
@@ -1779,7 +1876,7 @@ def comparisonsAndAudits:
     (if (.profile == "evalPreflight" or .profile == "editionMetadata" or .profile == "intlGetter" or .profile == "intlBrand" or .profile == "regExpSetFold" or .profile == "classElements" or .profile == "arrayConcat" or .profile == "unicodeDeclarations" or
          .profile == "iteratorResume" or .profile == "iteratorConcatSteps" or .profile == "dateMutation" or .profile == "deleteReference" or .profile == "compoundAccess" or .profile == "updateAccess" or .profile == "propertyEscapes" or
          .profile == "dynamicDeferredDormant" or .profile == "dynamicDeferredClosure" or .profile == "dynamicDeferredLeaf" or .profile == "asyncDeferredAbrupt" or
-         .profile == "throwType" or .profile == "throwTypeHelper" or .profile == "typedSpeciesRegionArgs" or .profile == "evalSpread") then
+         .profile == "throwType" or .profile == "throwTypeHelper" or .profile == "typedSpeciesRegionArgs" or .profile == "typedWithResize" or .profile == "evalSpread") then
        .modes == ["sloppy","strict"] and (.audit | length) == 1 and
          (.audit | keys[0] | test("^Case[0-9]+[.]proved$"))
      elif .profile == "callTailStrict" then

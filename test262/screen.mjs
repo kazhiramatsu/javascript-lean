@@ -84,12 +84,17 @@ export function probeNames(input) {
 
 // Compare the ordinary discovery route with a selection of registered
 // sources. This intentionally produces no proof receipts or coverage.
-export function selection(files, targets, profiles) {
+export function selection(files, targets, profiles, differences = []) {
   assert.ok(profiles.length, "select at least one registered profile");
   const expected = new Map(), rows = new Map();
   for (const name of profiles) {
-    assert.ok(Object.hasOwn(targets,name) && targets[name].length,"unknown or empty profile " + name);
-    for (const path of targets[name]) {
+    assert.ok(Object.hasOwn(targets,name),"unknown profile " + name);
+    // A registered profile may consist solely of observed disagreements.
+    // Exercise the discovery driver without moving them into targets.
+    const paths = targets[name].length ? targets[name] :
+      differences.filter(g => g.profile === name).flatMap(g => g.files);
+    assert.ok(paths.length,"empty profile " + name);
+    for (const path of paths) {
       assert.ok(files.has(path) && !rows.has(path),path);
       rows.set(path,files.get(path));
       expected.set(path,name);
@@ -163,7 +168,7 @@ export function selectorCosts(candidates, route, driver, source) {
 async function probeSuggestions(profiles,jobs) {
   const { selectorPasses, suggestionInputs, route } = await import("./check.mjs");
   const corpus = inventory();
-  const { expected, rows } = selection(corpus.files,json("targets"),profiles);
+  const { expected, rows } = selection(corpus.files,json("targets"),profiles,json("divergences").groups);
   const candidates = suggestionInputs({ ...corpus, files:rows });
   assert.ok(candidates.length,"no selectable inputs");
   const result = await checkScheduled({ modules:[] }, jobs, ({ lean, child, dir }) =>
@@ -198,7 +203,7 @@ async function screen(input, path, jobs) {
     if (names[0] === "Plan") {
       const { selectorFor, suggestionInputs } = await import("./check.mjs");
       const corpus = inventory();
-      const files = names.length === 1 ? corpus.files : selection(corpus.files,json("targets"),names.slice(1)).rows;
+      const files = names.length === 1 ? corpus.files : selection(corpus.files,json("targets"),names.slice(1),json("divergences").groups).rows;
       const candidates = suggestionInputs({ ...corpus, files });
       const result = selectorCosts(candidates,selectorFor,read,sourceFor);
       const plan = { schema:"js-lean.plan/1", revision:pin.revision, sources:files.size, ...result };

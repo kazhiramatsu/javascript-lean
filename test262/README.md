@@ -822,6 +822,18 @@ The [call trace](../lean/Test262CallTailTrace.lean) proves a bounded active stac
 
 On Node 25.2.1 the iterator's return method also runs for a non-callable next, a primitive step result and a throw from next, done or value. The [six authored controls](entry-close-controls.mjs) pin the five sites and the opposite assertion for a primitive step result. Each runs in both modes. A second realm checks the exact sequence through a single call to return. These controls carry no Test262 credit.
 
+### TypedArray ordering and callback results
+
+The [numeric order](../lean/ObjectTypedOrder.lean) places negative zero before positive zero and all NaNs after positive infinity. [Stable ordering](../lean/Test262TypedSortMutation.lean) uses source positions to break ties. The [in-place operation](../lean/Test262TypedSortPlan.lean) returns the same view and threads the byte writes into the next call. The scope includes default numeric ordering and the admitted explicit comparisons. A separate realm inspects the receiver, buffer, values and comparator arguments.
+
+[Callback traces](../lean/Test262TypedAnswer.lean) retain the actual indexed values and stopping position. [Reduction results](../lean/Test262TypedAnswerAny.lean) can retain a symbol or an object across calls. The [predicate cases](../lean/Test262TypedAnswerBool.lean) also check the no-argument unshift performed by their callbacks. With a writable length this leaves the array contents intact and still performs the length write.
+
+### TypedArray copies across resize
+
+The [copy evaluator](../lean/Test262TypedWithEdit.lean) observes a write to the source during conversion of the replacement. A later read must see this update. For resizable buffers, [tracking views](../lean/Test262TypedTracking.lean) preserve the surviving bytes and expose zero-initialised growth. The [negative index proof](../lean/Test262TypedWithResizeDifference.lean) computes the index from the saved length and tests it against the current length. Two BigInt copy cases explicitly follow the [draft store step](https://tc39.es/ecma262/multipage/indexed-collections.html#sec-%typedarray%.prototype.with).
+
+The [observer](typed-with-resize.mjs) isolates three negative-index disagreements. [Node.js 25.2.1](https://github.com/nodejs/node/blob/v25.2.1/deps/v8/src/builtins/typed-array-with.tq#L18-L45) uses the later length to rebase the index. A clean realm checks the precise harness failure. A second realm captures the underlying result, buffer shape or conversion error. Independent controls exercise unchanged length and shrinkage to zero in both modes.
+
 ### TypedArray subarray and argument count
 
 The [subarray proof](../lean/Test262TypedSpeciesRegionArgs.lean) covers custom species constructors for Number and BigInt views. The [specified argument list](https://tc39.es/ecma262/2025/multipage/indexed-collections.html#sec-%typedarray%.prototype.subarray) contains the buffer and offset when the end is omitted on a length-tracking view. The fixed-length view also passes the remaining length. A constructor that reads its arguments can distinguish omission from a third argument set to `undefined`. The observer checks the unmodified failure on Node.js 25.2.1 and independently traces the first differing call and comparison in a fresh realm. Both files stay in the disagreement report, outside the coverage total.
@@ -837,6 +849,10 @@ The two strict tagged calls use the pinned `tcoHelper.js` limit of 100,000. The 
 ### Unicode case folding inside a modifier group
 
 [Scoped flags](../lean/ObjectRegExpFold.lean) affect only the enclosed matcher. In Unicode mode [Canonicalize](https://tc39.es/ecma262/2025/multipage/text-processing.html#sec-runtime-semantics-canonicalize-ch) uses the simple or common mappings from [CaseFolding.txt](https://www.unicode.org/Public/17.0.0/ucd/CaseFolding.txt). The supported alphabet here is ASCII, U+017F and U+212A. With a local `i` flag, Node 25.2.1 misses the matches of a Kelvin sign pattern against the letter k and a long s pattern against S. Node 26.15.1 agrees with Lean. The [paired controls](fold-versions.mjs) also test the reverse direction and a global flag. The controller counts these authored observations separately from Test262.
+
+### Iterator wrappers and lazy helpers
+
+The [wrapper](../lean/Test262IteratorPass.lean) relays a primitive result from the underlying next method. A [consumer](../lean/Test262IteratorConsumer.lean) that needs an iterator result object rejects it at the point of consumption. The [failure proofs](../lean/Test262IteratorLazy.lean) separate an abrupt step from a throwing callback. [Closing](../lean/Test262IteratorRelease.lean) tracks whether the underlying return method was already called. The checker reads the method name from each initializer even when the local variable or the filename suggests a different method.
 
 ### Abrupt steps in Iterator.concat
 
@@ -878,6 +894,14 @@ The pinned engine uses Unicode 16.0. Four new scripts give eight syntax errors a
 Eight Scripts exercise Unicode 17.0 additions in variables and private fields, both literal and escaped. The pinned Node.js build uses Unicode 16.0. Each source must contain a code point in the [new intervals](identifier-additions.json), and both Script modes must produce the exact syntax error during compilation. The kernel still checks normal declaration completion against the 17.0 tables. These files stay outside matched coverage.
 
 The [ledger](../docs/test262/differences.md) lists cases where the audited proof agrees with Test262 and the pinned Node.js observation differs. The [manifest](divergences.json) pins the engine, expected outcome and observed behavior. A change in either direction fails the comparison. The outcome graph includes these files under **Diff**.
+
+### Block functions, completion values and receivers
+
+In the [nested block](../lean/Test262AnnexLocalNested.lean), replacing the inner declaration with a var would collide with an enclosing lexical name. The saved reference therefore calls the function returning 1. The independent engine comparison observes 2 and retains the original failed assertion as a disagreement.
+
+The [Script](../lean/Test262AnnexScript.lean) and [global](../lean/Test262AnnexGlobal.lean) proofs distinguish the state after publication from the value returned to the embedding host. Twenty-four existing-binding cases and eight fresh declarations expose the published function as a completion. Two duplicate declarations also expose a global binding. The [diagnostic ledger](diagnostics.json) keeps these 34 observations outside matched coverage. They are separate from the nested-block assertion failure.
+
+The [accessor](../lean/Test262ThisAccessor.lean), [construction](../lean/Test262ThisCreated.lean) and [dynamic](../lean/Test262ThisDynamic.lean) cases follow the receiver across calls. The latter reparse the strings passed to eval and Function. The host authenticates the complete source and harness before enabling string compilation. [Replacement callbacks](../lean/Test262ThisReplace.lean) cover the write to the global binding and the resulting string.
 
 ### Global declarations before a failing eval
 
@@ -963,6 +987,38 @@ The [static trigger comparisons](deferred-native.mjs) use Node.js 26.15.1 with `
 A separate control exports a hoisted function named `then`. Before and after key enumeration the runtime exposes it through a read, a membership query and a descriptor query. All six results disagree with the namespace model. The single evaluation during enumeration agrees. This is a synthetic comparison with no Test262 coverage credit.
 
 For [dynamic deferred calls](deferred-call.mjs), Node.js 25.2.1 only parses the Script. It rejects the deferred keyword before any request. The comparison records the actual syntax error for each mode. These cases remain pending and give no evidence of native evaluation.
+
+#### Loading, first use and repeated errors
+
+The [closed loader](deferred-order.mjs) pins every source and harness digest, checks allowed requests against the referring file and records the actual loads. An isolated child runs each graph. Where a test exposes an evaluation log, a second child captures the arrays at the comparisons. Async cases keep the loader active until the completion signal. A missing dependency must be absent from both source inventories.
+
+| Question | Evidence in Lean |
+| --- | --- |
+| When does a deferred dependency suspend a parent? | [Gathering](../lean/Test262ModuleDeferredGather.lean) traverses deferred edges in request order. [Jobs](../lean/Test262ModuleDeferredJobs.lean) distinguish resumption of a body from release of an importing module. The acyclic cases admit a single await of an already fulfilled promise per suspended body. |
+| Can a namespace be read from a cycle? | [Readiness](../lean/Test262ModuleSyncReady.lean) checks active frames and the status of the component root. A repeated vertex within the search is harmless. A forbidden demand leaves any initial state unchanged for any proposed body. |
+| What happens after an object is thrown? | [Evaluation](../lean/Test262ModuleDeferred.lean) caches the completion including the object identity. [Delivery](../lean/Test262ModuleFailure.lean) checks the first catch and the next read, including a deferred namespace obtained through a re-export after an ordinary dynamic import fails. |
+| Can an importer run before an unresolved descendant fails? | [The missing-input witness](../lean/Test262ModuleMissingLoad.lean) identifies the failed lookup, rules out every successful link and preserves the initial state. An exhausted traversal budget provides no witness. |
+| Which observations demand evaluation? | [Descriptor probes](../lean/Test262ModuleMirrorReflect.lean) on the tag leave the body cold. [Own keys](../lean/Test262ModuleMirrorSurface.lean) demand evaluation. Subsequent descriptors read the live bindings. The [JSON case](../lean/Test262ModuleMirrorJSON.lean) checks the import attribute, parsed heap, prototype, default identity and data properties. |
+
+The [proposal](https://tc39.es/proposal-defer-import-eval/) supplies the module rules. Each proof checks its supported statement forms and dependencies from the supplied source. Arbitrary host loaders, external promise producers and general callbacks remain outside these profiles.
+
+#### Namespace identity and deferred cycles
+
+The [namespace table](../lean/Test262ModuleIdentityPool.lean) indexes an object by resolved module and phase. Every allocation preserves uniqueness and all previously allocated identities. The [identity proof](../lean/Test262ModuleIdentity.lean) quantifies over any valid initial table. It compares two static bindings, a re-export, and a dynamic result delivered by an await reaction. They share a deferred identity distinct from the eager namespace.
+
+The [dependency search](../lean/Test262ModuleFrontier.lean) covers JavaScript records without a stored failure. Its result contains no duplicates and is unique across successful fuel bounds. It is empty exactly when the synchronous readiness check succeeds. A [three-read protocol](../lean/Test262ModuleCoordination.lean) exercises a direct binding and a dependency behind a synchronous module. Both initial reads throw TypeError before the evaluator can change any state. A [FIFO trace](../lean/Test262ModuleCoordinationQueue.lean) places the last read after the component completes.
+
+In the [two-entry cycle](../lean/Test262ModuleComponent.lean), B has finished its body while the component root A is still suspended. The search retains B and the evaluator waits for A. The next sibling resolves the blocker. After A resumes, the first ordinary property read activates D, even though the property is absent. The proof permits either order of the two final promise deliveries. The engine comparison checks the original assertion and captures the observed order in a second fresh realm.
+
+For [dynamic delivery](../lean/Test262ModuleDelivery.lean), the static setup and the dynamic request link separately. Both event snapshots are compared to the executed trace. The admitted graphs have zero or one awaited frontier module. For any list of native promise handles, successful [internal subscription](../lean/Test262ModuleDeliveryQueue.lean) preserves the installed method and its call count, following [SafePerformPromiseAll](https://tc39.es/proposal-defer-import-eval/#sec-safeperformpromiseall). A control routes both user subscriptions through the replacement and checks two calls. The pinned parser rejects dynamic deferred calls. The comparison process only constructs the module, with no linking or evaluation.
+
+### Text and byte imports
+
+The [Import Text](https://tc39.es/proposal-import-text/) and [Import Bytes](https://tc39.es/proposal-import-bytes/) proposals both supply a single synthetic default export. These profiles are tracked against the proposals. The [loader](../lean/Test262ModulePayloadLoad.lean) distinguishes source and data even when both have the same URL. In that case the text value must come from the complete entry source. An extra dependency is rejected. A text fixture is data even when its name ends in `.js`.
+
+The pinned host checks the original bytes of each fixture. For a binary input it also checks a lossless hexadecimal transport through the string-based graph interface. The [codec](../lean/Test262ModulePayloadBytes.lean) proves unique decoding and the two-digit length relation. A separate parser reads decimal and hexadecimal expectations from the test. The [view proof](../lean/Test262ModulePayloadRun.lean) connects every expected element to the corresponding physical byte in either byte order. The [buffer rules](../lean/ObjectImmutableBuffer.lean) cover fixed private buffers, attempted resizing with a primitive index, and transfer with no argument. A mutable fixed buffer can still transfer.
+
+The [engine comparison](module-payload.mjs) uses Node 26.15.1 in a fresh process for each graph. For text, the native experimental loader reads the supplied source. The observer checks requests, load counts, namespace keys and the complete exported string. For bytes, the host creates a synthetic module with a real immutable buffer and checks the original digest after evaluation. V8 links the entry with its original import attributes and runs the original assertions. This covers a host-supplied byte module. Native discovery of a binary file format by Node is outside that claim.
 
 ### Namespace receiver during super assignment
 

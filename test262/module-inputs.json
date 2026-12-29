@@ -647,6 +647,31 @@
   "test/language/expressions/dynamic-import/import-attributes/trailing-comma-fulfill.js": [
     "./2nd-param_FIXTURE.js"
   ],
+  "test/language/expressions/dynamic-import/import-defer/import-defer-async-module/main.js": [
+    "./setup_FIXTURE.js",
+    "./tla_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/import-defer/import-defer-transitive-async-module/main.js": [
+    "./imports-tla_FIXTURE.js",
+    "./setup_FIXTURE.js",
+    "./tla_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/import-defer/import-defer-transitive-async-module/promise-prototype-then-not-called.js": [
+    "./imports-tla_FIXTURE.js",
+    "./setup_FIXTURE.js",
+    "./tla_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/import-defer/sync-dependency-of-deferred-async-module/main.js": [
+    "./dep_FIXTURE.js",
+    "./imports-tla-with-dep_FIXTURE.js",
+    "./setup_FIXTURE.js",
+    "./tla-with-dep_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/import-defer/sync/main.js": [
+    "./dep_FIXTURE.js",
+    "./setup_FIXTURE.js",
+    "./sync_FIXTURE.js"
+  ],
   "test/language/expressions/dynamic-import/import-errored-module.js": [
     "./import-errored-module_FIXTURE.js"
   ],
@@ -1498,15 +1523,67 @@
   "test/language/import/import-attributes/json-via-namespace.js": [
     "./json-via-namespace_FIXTURE.json"
   ],
+  "test/language/import/import-attributes/text-empty.js": [
+    "./text-empty_FIXTURE"
+  ],
+  "test/language/import/import-attributes/text-javascript.js": [
+    "./text-javascript_FIXTURE.js"
+  ],
+  "test/language/import/import-attributes/text-self.js": [],
+  "test/language/import/import-attributes/text-string.js": [
+    "./text-string_FIXTURE"
+  ],
+  "test/language/import/import-attributes/text-via-namespace.js": [
+    "./text-via-namespace_FIXTURE"
+  ],
+  "test/language/import/import-bytes/bytes-from-empty.js": [
+    "./bytes-from-empty_FIXTURE.bin"
+  ],
+  "test/language/import/import-bytes/bytes-from-js.js": [
+    "./bytes-from-js_FIXTURE.js"
+  ],
+  "test/language/import/import-bytes/bytes-from-json.js": [
+    "./bytes-from-json_FIXTURE.json"
+  ],
+  "test/language/import/import-bytes/bytes-from-png.js": [
+    "./bytes-from-png_FIXTURE.png"
+  ],
+  "test/language/import/import-bytes/bytes-from-txt.js": [
+    "./bytes-from-txt_FIXTURE.txt"
+  ],
+  "test/language/import/import-defer/deferred-namespace-object/exotic-object-behavior.js": [
+    "./dep_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/deferred-namespace-object/identity.js": [
+    "./dep-defer-ns_FIXTURE.js",
+    "./dep_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/deferred-namespace-object/json-module.js": [
+    "./json-module_FIXTURE.json"
+  ],
   "test/language/import/import-defer/deferred-namespace-object/reexport-deferred-ns-evaluation.js": [
     "./deferred_ns_export_FIXTURE.js",
     "./dep2_FIXTURE.js",
     "./setup_FIXTURE.js"
   ],
+  "test/language/import/import-defer/deferred-namespace-object/to-string-tag.js": [
+    "./dep_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/errors/get-other-while-dep-evaluating-async/main.js": [
+    "./dep-1-tla_FIXTURE.js",
+    "./dep-1.1.1_FIXTURE.js",
+    "./dep-1.1_FIXTURE.js",
+    "./promises_FIXTURE.js"
+  ],
   "test/language/import/import-defer/errors/get-other-while-dep-evaluating/main.js": [
     "./dep-1_FIXTURE.js",
     "./dep-2_FIXTURE.js",
     "./dep-3_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/errors/get-other-while-evaluating-async/main.js": [
+    "./dep-1-tla_FIXTURE.js",
+    "./dep-1.1_FIXTURE.js",
+    "./promises_FIXTURE.js"
   ],
   "test/language/import/import-defer/errors/get-other-while-evaluating/main.js": [
     "./dep_FIXTURE.js"
@@ -1518,6 +1595,20 @@
     "./dep_FIXTURE.js"
   ],
   "test/language/import/import-defer/errors/get-self-while-evaluating.js": [],
+  "test/language/import/import-defer/errors/module-throws/defer-import-after-evaluation.js": [
+    "./import-defer-throws_FIXTURE.js",
+    "./throws_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/errors/module-throws/third-party-evaluation-after-defer-import.js": [
+    "./throws_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/errors/module-throws/trigger-evaluation.js": [
+    "./throws_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/errors/resolution-error/import-defer-of-missing-module-fails.js": [
+    "./main_FIXTURE.js",
+    "./resolution-error_FIXTURE.js"
+  ],
   "test/language/import/import-defer/errors/syntax-error/import-defer-of-syntax-error-fails.js": [
     "./syntax-error_FIXTURE.js"
   ],
@@ -1532,6 +1623,15 @@
     "./dep-1.2_FIXTURE.js",
     "./dep-1_FIXTURE.js",
     "./dep-2_FIXTURE.js",
+    "./setup_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/evaluation-top-level-await/async-cycle-dependency-of-deferred-module/main.js": [
+    "./a-tla_FIXTURE.js",
+    "./b_FIXTURE.js",
+    "./c_FIXTURE.js",
+    "./d_FIXTURE.js",
+    "./middle_FIXTURE.js",
+    "./resolve-blocker_FIXTURE.js",
     "./setup_FIXTURE.js"
   ],
   "test/language/import/import-defer/evaluation-top-level-await/flattening-order/main.js": [

@@ -1,0 +1,62 @@
+{
+  "test/language/import/import-attributes/text-empty.js": {
+    "profile": "moduleText",
+    "request": "./text-empty_FIXTURE",
+    "root": "c73d71cf20672c142acd54bf50ee402456c391535966cee3f48f60bee042d36d",
+    "input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "test/language/import/import-attributes/text-javascript.js": {
+    "profile": "moduleText",
+    "request": "./text-javascript_FIXTURE.js",
+    "root": "bf3937c139014e441b5c9d143baa8b51ec0dde6a2c2f16c407eb66112cd97b41",
+    "input": "1b7797c75a96f1f65bc69a3a2869ce1fedb67f16be50e7d6af78df4c87ab1de8"
+  },
+  "test/language/import/import-attributes/text-self.js": {
+    "profile": "moduleText",
+    "request": "./text-self.js",
+    "root": "ce190f0ba63c080f0129b889a4a87d9308e71d9e9bd4c5cec285a331d5b7a16f",
+    "input": "ce190f0ba63c080f0129b889a4a87d9308e71d9e9bd4c5cec285a331d5b7a16f"
+  },
+  "test/language/import/import-attributes/text-string.js": {
+    "profile": "moduleText",
+    "request": "./text-string_FIXTURE",
+    "root": "69dee9bbd3613fa8dba26e5224ddc2529c17575a566741c21a43c8265402a9d6",
+    "input": "261ac899ffd2b01b752f007763110ed039eb9b923bf7b7b212287063006c549d"
+  },
+  "test/language/import/import-attributes/text-via-namespace.js": {
+    "profile": "moduleText",
+    "request": "./text-via-namespace_FIXTURE",
+    "root": "b131a7decfee45a3082905bc79c7e3d185e419fac6e932f0b6c5c150a3815284",
+    "input": "1b8bdfb87f3d60549cc3e640a0cb99ea4001da5b24efd7b240b5f7cf170e14cc"
+  },
+  "test/language/import/import-bytes/bytes-from-empty.js": {
+    "profile": "moduleBytes",
+    "request": "./bytes-from-empty_FIXTURE.bin",
+    "root": "7d0e094516abdec944a1c0e0943ff9bd25ebf12629d1ca44e33135980faff6ab",
+    "input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "test/language/import/import-bytes/bytes-from-js.js": {
+    "profile": "moduleBytes",
+    "request": "./bytes-from-js_FIXTURE.js",
+    "root": "8b751a1daf3aef18267bec3b5797ce58ef869c78b6f78e7ed1e340c410a5a2fc",
+    "input": "04f68b2d085c32cb26da765764ed8618c4dd2602923bc082a97622be630ac1da"
+  },
+  "test/language/import/import-bytes/bytes-from-json.js": {
+    "profile": "moduleBytes",
+    "request": "./bytes-from-json_FIXTURE.json",
+    "root": "d5e8f343899b704fdcc21c2fef1fd7df56b0d5b1301b7d355f3854b96f16963d",
+    "input": "7508eba4043cb82e62625a185c8a2685674f9af5bf8a381bb92b6805cc62d2fc"
+  },
+  "test/language/import/import-bytes/bytes-from-png.js": {
+    "profile": "moduleBytes",
+    "request": "./bytes-from-png_FIXTURE.png",
+    "root": "fd8f42c8267d13ba4afe3b4f74af0833f5197d13856cf047fbba260392903230",
+    "input": "836c5e8c94b74be78456122528bb2a44b4cf61b3922f211e2bae5bf327f95f09"
+  },
+  "test/language/import/import-bytes/bytes-from-txt.js": {
+    "profile": "moduleBytes",
+    "request": "./bytes-from-txt_FIXTURE.txt",
+    "root": "5f13652c000a09695759126bf0e1b7ce82f82ef5929f4da51e21ac808d5235b1",
+    "input": "03ba204e50d126e4674c005e04d82e84c21366780af1f43bd54a37816b6ab340"
+  }
+}

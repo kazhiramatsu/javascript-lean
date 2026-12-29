@@ -17,11 +17,11 @@ open ModuleLive ModuleNamespace
 open Values
 
 abbrev Result := Except Runtime.Error
-abbrev Body (σ : Type) := σ → Result Unit × σ
+abbrev Body (σ : Type) (ε : Type := Runtime.Error) := σ → Except ε Unit × σ
 
-structure Cell (σ : Type) where
+structure Cell (σ : Type) (ε : Type := Runtime.Error) where
   state : σ
-  cached : Option (Result Unit) := none
+  cached : Option (Except ε Unit) := none
 
 abbrev Action (σ α : Type) := Cell σ → Result α × Cell σ
 
@@ -35,18 +35,20 @@ def next (f : Action σ α) (g : α → Action σ β) : Action σ β := fun c =>
   | (.ok x,k) => g x k
   | (.error e,k) => (.error e,k)
 
-def evaluate (body : Body σ) : Action σ Unit := fun c =>
+/-- An evaluation error can be an arbitrary value, including an object
+    with an allocation identity. Store it verbatim for subsequent reads. -/
+def evaluate {ε : Type} (body : Body σ ε) (c : Cell σ ε) : Except ε Unit × Cell σ ε :=
   match c.cached with
   | some result => (result,c)
   | none =>
     let (result,s) := body c.state
     (result,⟨s,some result⟩)
 
-theorem first {body : Body σ} {s t result} (h : body s = (result,t)) :
+theorem first {ε : Type} {body : Body σ ε} {s t result} (h : body s = (result,t)) :
     evaluate body ⟨s,none⟩ = (result,⟨t,some result⟩) := by
   simp only [evaluate,h]
 
-theorem memoized {body : Body σ} {c d result} (h : evaluate body c = (result,d)) :
+theorem memoized {ε : Type} {body : Body σ ε} {c d result} (h : evaluate body c = (result,d)) :
     d.cached = some result ∧ ∀ other, evaluate other d = (result,d) := by
   cases c with
   | mk s cached =>
