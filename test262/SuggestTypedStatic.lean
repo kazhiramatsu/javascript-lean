@@ -40,6 +40,7 @@ import Test262TypedCtorSubclass
 import Test262TypedCopyOffset
 import Test262TypedRABOriginStage
 import Test262TypedRABSetSourceStage
+import Test262TypedRABSetTargetStage
 import Test262TypedRABBatchStage
 import Lean.Data.Json
 
@@ -557,6 +558,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TypedRABSetSource.lexAll body | none
     let xs ← TypedRABSetSource.parse ts
     guard (TypedRABSetSource.verify xs)
+    return kind
+  | ["typedRABSetTarget"] => do
+    guard (headerOK header)
+    let .ok ts := TypedRABSetTarget.lexAll body | none
+    let xs ← TypedRABSetTarget.parse ts
+    guard (TypedRABSetTarget.verify xs)
     return kind
   | ["typedRABBatch"] => do
     guard (headerOK header)

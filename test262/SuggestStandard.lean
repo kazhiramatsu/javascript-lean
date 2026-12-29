@@ -13,6 +13,7 @@ import Test262JSONSourceScalar
 import Test262JSONSourceContainer
 import Test262JSONForwardReplace
 import Test262JSONForwardAppend
+import Test262JSONStringMethods
 import Test262JSONStringify
 import Test262MathExact
 import Test262IntrinsicPresence
@@ -89,6 +90,18 @@ private def sourceContainerCandidate (body : String) : Option String := do
   guard (JSONSourceContainer.check p)
   return "jsonSourceContainer"
 
+private def jsonStringifyCandidate (body : String) : Option String := do
+  let .ok ts := JSONStringify.lexAll body | none
+  let p ← JSONStringify.parse ts
+  guard (JSONStringify.check p)
+  return "jsonStringify"
+
+private def jsonStringMethodsCandidate (body : String) : Option String := do
+  let .ok ts := JSONStringMethods.lexAll body | none
+  let p ← JSONStringMethods.parse ts
+  guard (JSONStringMethods.check p)
+  return "jsonStringMethods"
+
 private def jsonForwardReplaceCandidate (body : String) : Option String := do
   let .ok ts := JSONForwardReplace.lexAll body | none
   let p ← JSONForwardReplace.parse ts
@@ -110,11 +123,8 @@ private def reviverCandidate (body : String) (ordered : Bool) : Option String :=
 private def choose (kind header body : String) : Option String := do
   guard (headerOK header)
   match kind with
-  | "jsonStringify" => do
-    let .ok ts := JSONStringify.lexAll body | none
-    let p ← JSONStringify.parse ts
-    guard (JSONStringify.check p)
-    return kind
+  | "jsonStringify" | "jsonStringMethods" =>
+    jsonStringifyCandidate body <|> jsonStringMethodsCandidate body
   | "mathExact" =>
     let .ok ts := MathExact.lexAll body | none
     let p ← MathExact.parse ts

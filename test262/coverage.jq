@@ -37,7 +37,7 @@ def summaryAndTools:
   and ((.modules | length) as $moduleCount | all(.moduleBuilds[]; . > 0 and . <= $moduleCount))
   and .workers >= 1 and (.workerMs | length) == .workers
   and .jobs >= 1 and .jobs <= 4 and .jobs == ((env.TEST262_EXPECT_JOBS // (.jobs | tostring)) | tonumber)
-  and .summary.divergences.files == 517 and .summary.divergences.variants == 796
+  and .summary.divergences.files == 518 and .summary.divergences.variants == 798
   and ([.differences.proofs[] | select(.profile == "syncEvalParams")] | length) == 56
   and .profiles.syncEvalParams.files >= 40 and .profiles.syncEvalParams.files == .profiles.syncEvalParams.variants
   and .profiles.symbolRealm.files >= 13 and .profiles.symbolRealm.variants == 2 * .profiles.symbolRealm.files
@@ -1435,7 +1435,10 @@ def typedArraysAndOperators:
   and .profiles.bufferResize.files >= 7 and .profiles.bufferResize.variants == 2 * .profiles.bufferResize.files
   and .profiles.bufferUnbound.files >= 3 and .profiles.bufferUnbound.variants == 2 * .profiles.bufferUnbound.files
   and .profiles.bufferSpecies.files >= 22 and .profiles.bufferSpecies.variants == 2 * .profiles.bufferSpecies.files
-  and .profiles.bufferSlice.files >= 34 and .profiles.bufferSlice.variants == 2 * .profiles.bufferSlice.files
+  and ([.differences.proofs[] | select(.profile == "bufferSlice")] as $empty
+    | ($empty | length) == 1 and $empty[0].path == "test/built-ins/SharedArrayBuffer/prototype/slice/zero-length-buffer.js"
+      and $empty[0].sha256 == "cfbb8c1766ee7b87a53e5b9d072d540d591d874fe7d5e614409519f3169c4dbc")
+  and .profiles.bufferSlice.files >= 33 and .profiles.bufferSlice.variants == 2 * .profiles.bufferSlice.files
   and .profiles.bufferView.files >= 8 and .profiles.bufferView.variants == 2 * .profiles.bufferView.files
   and .profiles.bufferViewTyped.files >= 5 and .profiles.bufferViewTyped.variants == 2 * .profiles.bufferViewTyped.files
   and .profiles.atomicWaitGate.files >= 35 and .profiles.atomicWaitGate.variants == 2 * .profiles.atomicWaitGate.files
@@ -1575,6 +1578,8 @@ def typedArraysAndOperators:
   and .profiles.jsonForwardReplace.files >= 1 and .profiles.jsonForwardReplace.variants == 2 * .profiles.jsonForwardReplace.files
   and .profiles.typedRABSetSource.files >= 1 and .profiles.typedRABSetSource.variants == 2 * .profiles.typedRABSetSource.files
   and .profiles.jsonStringify.files >= 18 and .profiles.jsonStringify.variants == 2 * .profiles.jsonStringify.files
+  and .profiles.typedRABSetTarget.files >= 1 and .profiles.typedRABSetTarget.variants == 2 * .profiles.typedRABSetTarget.files
+  and .profiles.jsonStringMethods.files >= 12 and .profiles.jsonStringMethods.variants == 2 * .profiles.jsonStringMethods.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -2257,7 +2262,7 @@ def comparisonsAndAudits:
     (if (.profile == "evalPreflight" or .profile == "editionMetadata" or .profile == "intlGetter" or .profile == "intlBrand" or .profile == "regExpSetFold" or .profile == "classElements" or .profile == "arrayConcat" or .profile == "unicodeDeclarations" or
          .profile == "iteratorResume" or .profile == "iteratorConcatSteps" or .profile == "dateMutation" or .profile == "deleteReference" or .profile == "compoundAccess" or .profile == "updateAccess" or .profile == "propertyEscapes" or
          .profile == "dynamicDeferredDormant" or .profile == "dynamicDeferredClosure" or .profile == "dynamicDeferredLeaf" or .profile == "asyncDeferredAbrupt" or
-         .profile == "throwType" or .profile == "throwTypeHelper" or .profile == "typedSpeciesRegionArgs" or .profile == "typedWithResize" or .profile == "atomicRevalidate" or .profile == "atomicLockFree" or .profile == "atomicCaptured" or .profile == "atomicCapturedDetach" or .profile == "evalSpread") then
+         .profile == "throwType" or .profile == "throwTypeHelper" or .profile == "typedSpeciesRegionArgs" or .profile == "typedWithResize" or .profile == "atomicRevalidate" or .profile == "bufferSlice" or .profile == "atomicLockFree" or .profile == "atomicCaptured" or .profile == "atomicCapturedDetach" or .profile == "evalSpread") then
        .modes == ["sloppy","strict"] and (.audit | length) == 1 and
          (.audit | keys[0] | test("^Case[0-9]+[.]proved$"))
      elif .profile == "callTailStrict" then

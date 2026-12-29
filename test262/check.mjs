@@ -98,6 +98,7 @@ import { typedRelativeProfile, typedRelativeMetadata, typedRelativePlan } from "
 import { typedWithProfile, typedWithMetadata, typedWithPlan } from "./typed-with.mjs";
 import { typedWithEditProfile, typedWithEditMetadata, typedWithEditPlan } from "./typed-with-edit.mjs";
 import { annexNestedPath, validateAnnexNested, observeAnnexNested } from "./annex-local-alias.mjs";
+import { emptySharedPath, emptySharedMessage, validateEmptyShared, observeEmptyShared } from "./buffer-slice-difference.mjs";
 import { atomicLockFreePath, validateAtomicLockFree, observeAtomicLockFree } from "./atomic-lock-free-difference.mjs";
 import { atomicCapturedPaths, atomicCapturedProfile, validateAtomicCaptured, observeAtomicCaptured } from "./atomic-captured.mjs";
 import { atomicRevalidatePaths, atomicRevalidateDifference, validateAtomicRevalidate, observeAtomicRevalidate } from "./atomic-revalidate.mjs";
@@ -132,6 +133,7 @@ import { typedCopyOffsetProfile, typedCopyOffsetMetadata, typedCopyOffsetPlan } 
 import { typedRABBatchProfile, typedRABBatchMetadata, typedRABBatchPlan } from "./typed-rab-batch.mjs";
 import { typedRABOriginProfile, typedRABOriginMetadata, typedRABOriginPlan } from "./typed-rab-origin.mjs";
 import { typedRABSetSourceProfile, typedRABSetSourceMetadata, typedRABSetSourcePlan } from "./typed-rab-set-source.mjs";
+import { typedRABSetTargetProfile, typedRABSetTargetMetadata, typedRABSetTargetPlan } from "./typed-rab-set-target.mjs";
 import { typedRABSpanProfile, typedRABSpanMetadata, typedRABSpanPlan } from "./typed-rab-span.mjs";
 import { typedRABStableMetadata, typedRABStablePlan, typedRABStableProfile } from "./typed-rab-stable.mjs";
 import { rabProfile, rabMetadata, typedRABPlan } from "./typed-rab.mjs";
@@ -4377,8 +4379,21 @@ const modules = [
   "Test262JSONStringRealm", "Test262JSONStringValue", "Test262JSONStringCall",
   "Test262JSONStringifyRun", "Test262JSONStringExpr", "Test262JSONStringifyRead",
   "Test262JSONStringify",
+  "Test262TypedRABSetTargetSyntax", "Test262TypedRABSetTargetRead", "Test262TypedRABSetTargetBlock",
+  "Test262TypedRABSetTargetLower", "Test262TypedRABSetTargetMiddle", "Test262TypedRABSetTargetUpper",
+  "Test262TypedRABSetTargetCodec", "Test262TypedRABSetTargetStorage",
+  "Test262TypedRABSetTargetProxy", "Test262TypedRABSetTargetIterate",
+  "Test262TypedRABSetTargetDispatch", "Test262TypedRABSetTargetCall", "Test262TypedRABSetTarget",
+  "Test262TypedRABSetTargetStage",
+  "Test262JSONMethodBody", "Test262JSONMethodState", "Test262JSONMethodCall",
+  "Test262JSONMethodConvert", "Test262JSONMethodHooks", "Test262JSONMethodObserve",
+  "Test262JSONStringMethodsRun", "Test262JSONMethodRead", "Test262JSONStringMethodsRead",
+  "Test262JSONStringMethods",
 ];
 const checks = [
+  "Test262JSONStringMethodsAudit", "Test262JSONStringMethodsBoundary",
+  "Test262JSONStringMethodsOrdinary", "Test262JSONStringMethodsWrong",
+  "Test262TypedRABSetTargetTests",
   "Test262JSONStringifyAudit", "Test262JSONStringifyBoundary", "Test262JSONStringifyOrdinary",
   "Test262JSONStringifyWrong",
   "Test262TypedRABSetSourceTests",
@@ -8152,6 +8167,8 @@ const profiles = {
   jsonForwardReplace: { phase: "positive", template: "JSONForwardReplace", includes: ["compareArray.js"] },
   typedRABSetSource: { phase: "positive", template: "TypedRABSetSource", includes: ["compareArray.js","resizableArrayBufferUtils.js"] },
   jsonStringify: { phase: "positive", template: "JSONStringify" },
+  typedRABSetTarget: { phase: "positive", template: "TypedRABSetTarget", includes: ["compareArray.js","resizableArrayBufferUtils.js"] },
+  jsonStringMethods: { phase: "positive", template: "JSONStringMethods" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -8428,7 +8445,7 @@ const specialMath = /^test\/built-ins\/Math\/(?!sumPrecise\/|pow\/)[a-z0-9]+\/(?
 const standardProfiles = new Set([
   "mathExact", "intrinsicPresence", "jsonDirect", "jsonControlLoop", "jsonMember",
   "jsonCoercion", "jsonReviver", "jsonReviverOrder",
-  "jsonGetter", "jsonTrap", "jsonVisibility", "jsonWrapper", "jsonSourceScalar", "jsonSourceContainer", "jsonForwardAppend", "jsonForwardReplace", "jsonStringify", "jsonLocked", "jsonInherited",
+  "jsonGetter", "jsonTrap", "jsonVisibility", "jsonWrapper", "jsonSourceScalar", "jsonSourceContainer", "jsonForwardAppend", "jsonForwardReplace", "jsonStringify", "jsonStringMethods", "jsonLocked", "jsonInherited",
 ]);
 const stringifyScript = /^test\/built-ins\/JSON\/stringify\/(?!(?:name|length|not-a-constructor|prop-desc|builtin)\.js$)[^/]+\.js$/;
 const directJSONScript = /^test\/built-ins\/JSON\/parse\/(?!(?:name|length|not-a-constructor|prop-desc|builtin)\.js$)[^/]+\.js$/;
@@ -8441,7 +8458,7 @@ export function route(row, profile) {
   assert.equal(row.phase, profiles[profile].phase, row.path);
   if (standardProfiles.has(profile)) {
     const accepted = profile === "mathExact" ? specialMath : profile === "intrinsicPresence" ?
-      datePresent : profile === "jsonStringify" ? stringifyScript : directJSONScript;
+      datePresent : profile === "jsonStringify" || profile === "jsonStringMethods" ? stringifyScript : directJSONScript;
     assert.ok(accepted.test(row.path),row.path);
     assert.deepEqual(row.flags,[],row.path);
     assert.ok(!row.features.includes("cross-realm"),row.path);
@@ -8464,6 +8481,7 @@ export function route(row, profile) {
   }
   if (profile === "evalSpread" || row.path === evalSpreadPath) return validateEvalSpread(row,profile);
   if (profile === "annexNested" || row.path === annexNestedPath) return validateAnnexNested(row,profile);
+  if (row.path === emptySharedPath) return validateEmptyShared(row,profile);
   if (profile === "atomicLockFree" || row.path === atomicLockFreePath) return validateAtomicLockFree(row,profile);
   if (profile === "atomicCaptured" || profile === "atomicCapturedDetach" || atomicCapturedProfile(row.path)) {
     return validateAtomicCaptured(row,profile);
@@ -8848,6 +8866,7 @@ export function route(row, profile) {
   if (profile === "typedRABBatch") return typedRABBatchMetadata(row,profile);
   if (profile === "typedRABOrigin") return typedRABOriginMetadata(row,profile);
   if (profile === "typedRABSetSource") return typedRABSetSourceMetadata(row,profile);
+  if (profile === "typedRABSetTarget") return typedRABSetTargetMetadata(row,profile);
   if (spanProfiles.has(profile)) return typedRABSpanMetadata(row,profile);
   if (["typedRABStable","typedRABStableArray","typedRABLocate","typedRABViews","typedRABResult","typedRABAt","typedRABWindow"].includes(profile)) return typedRABStableMetadata(row,profile);
   if (profile.startsWith("typedRAB")) rabMetadata(row,profile);
@@ -9074,6 +9093,7 @@ function inputs(inventory, targets) {
       assert.ok(!publicationPath(path), "reserved eval publication disagreement " + path);
       assert.notEqual(path,evalSpreadPath,"reserved spread eval disagreement " + path);
       assert.notEqual(path,annexNestedPath,"reserved nested declaration disagreement");
+      assert.notEqual(path,emptySharedPath,"reserved empty shared slice disagreement");
       assert.notEqual(path,atomicLockFreePath,"reserved fractional atomic size disagreement");
       assert.ok(!atomicCapturedProfile(path),"reserved atomic length disagreement " + path);
       assert.ok(!atomicRevalidateDifference(path),"reserved atomic revalidation disagreement " + path);
@@ -9375,6 +9395,7 @@ export function observe({ row, source, profile }, harness) {
     profile === "typedRABBatch" ? typedRABBatchPlan(row,source,harness,profile) :
     profile === "typedRABOrigin" ? typedRABOriginPlan(row,source,harness,profile) :
     profile === "typedRABSetSource" ? typedRABSetSourcePlan(row,source,harness,profile) :
+    profile === "typedRABSetTarget" ? typedRABSetTargetPlan(row,source,harness,profile) :
     spanProfiles.has(profile) ? typedRABSpanPlan(row,source,harness,profile) :
     ["typedRABStable","typedRABStableArray","typedRABLocate","typedRABViews","typedRABResult","typedRABAt","typedRABWindow"].includes(profile) ? typedRABStablePlan(row,source,harness,profile) :
     profile.startsWith("typedRAB") ? typedRABPlan(row,source,harness,profile) : null;
@@ -9634,6 +9655,7 @@ export function disagreements(inventory, cases, manifest) {
       evalPreflightSloppy: ["positive", null, "published binding"],
       evalSpread: ["positive", null, "Test262Error"],
       annexNested: ["positive", null, "Test262Error"],
+      bufferSlice: ["positive", null, "TypeError"],
       atomicLockFree: ["positive", null, "Test262Error"],
       atomicCaptured: ["positive", null, observed === "RangeError" ? "RangeError" : "Test262Error"],
       atomicCapturedDetach: ["positive", null, "RangeError"],
@@ -9737,6 +9759,9 @@ export function disagreements(inventory, cases, manifest) {
     } else if (profile === "annexNested") {
       assert.equal(message,undefined);
       assert.deepEqual(files,[annexNestedPath]);
+    } else if (profile === "bufferSlice") {
+      assert.equal(message,emptySharedMessage);
+      assert.deepEqual(files,[emptySharedPath]);
     } else if (profile === "atomicLockFree") {
       assert.equal(message,undefined);
       assert.deepEqual(files,[atomicLockFreePath]);
@@ -9806,6 +9831,7 @@ export function observeDisagreement({ row, source, profile, dependencies }, harn
   if (profile === "dateMutation") return observeDate(row,source,harness);
   if (publicationProfile(profile)) return observePublication({row,source,profile},harness);
   if (profile === "evalSpread") return observeEvalSpread({row,source,profile},harness);
+  if (profile === "bufferSlice") return observeEmptyShared({row,source,profile},harness);
   if (profile === "atomicLockFree") return observeAtomicLockFree({row,source,profile},harness);
   if (profile === "annexNested") return observeAnnexNested({row,source,profile},harness);
   if (profile === "atomicCaptured" || profile === "atomicCapturedDetach") {
@@ -10443,6 +10469,7 @@ export function selectorFor(kind) {
   if (kind === "typedRABBatch") return "test262/SuggestTypedStatic.lean";
   if (kind === "typedRABOrigin") return "test262/SuggestTypedStatic.lean";
   if (kind === "typedRABSetSource") return "test262/SuggestTypedStatic.lean";
+  if (kind === "typedRABSetTarget") return "test262/SuggestTypedStatic.lean";
   if (spanProfiles.has(kind)) return "test262/SuggestTypedStatic.lean";
   if (["typedRABStable","typedRABStableArray","typedRABLocate","typedRABViews","typedRABResult","typedRABAt","typedRABWindow"].includes(kind)) return "test262/SuggestResizable.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
@@ -11271,6 +11298,12 @@ export function suggestionInputs(inventory) {
     if (typedRABSetSource) {
       typedRABSetSourceMetadata(row,typedRABSetSource);
       candidates.push(JSON.stringify([row.path,typedRABSetSource,...split(inventory.read(row))]));
+      continue;
+    }
+    const typedRABSetTarget = typedRABSetTargetProfile(row.path);
+    if (typedRABSetTarget) {
+      typedRABSetTargetMetadata(row,typedRABSetTarget);
+      candidates.push(JSON.stringify([row.path,typedRABSetTarget,...split(inventory.read(row))]));
       continue;
     }
     const typedRABSpan = typedRABSpanProfile(row.path);
