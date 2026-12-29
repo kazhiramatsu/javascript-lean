@@ -45054,5 +45054,58 @@
     "test/built-ins/Number/POSITIVE_INFINITY/prop-desc.js",
     "test/built-ins/Number/parseFloat.js",
     "test/built-ins/Number/parseInt.js"
+  ],
+  "typedGetter": [
+    "test/built-ins/TypedArray/prototype/Symbol.toStringTag/BigInt/return-typedarrayname.js",
+    "test/built-ins/TypedArray/prototype/Symbol.toStringTag/return-typedarrayname.js",
+    "test/built-ins/TypedArray/prototype/buffer/BigInt/return-buffer.js",
+    "test/built-ins/TypedArray/prototype/buffer/return-buffer.js",
+    "test/built-ins/TypedArray/prototype/buffer/this-has-no-typedarrayname-internal.js",
+    "test/built-ins/TypedArray/prototype/buffer/this-inherits-typedarray.js",
+    "test/built-ins/TypedArray/prototype/byteLength/BigInt/return-bytelength.js",
+    "test/built-ins/TypedArray/prototype/byteLength/return-bytelength.js",
+    "test/built-ins/TypedArray/prototype/byteLength/this-has-no-typedarrayname-internal.js",
+    "test/built-ins/TypedArray/prototype/byteOffset/BigInt/return-byteoffset.js",
+    "test/built-ins/TypedArray/prototype/byteOffset/return-byteoffset.js",
+    "test/built-ins/TypedArray/prototype/byteOffset/this-has-no-typedarrayname-internal.js",
+    "test/built-ins/TypedArray/prototype/length/BigInt/return-length.js",
+    "test/built-ins/TypedArray/prototype/length/return-length.js",
+    "test/built-ins/TypedArray/prototype/length/this-has-no-typedarrayname-internal.js"
+  ],
+  "numberRange": [
+    "test/built-ins/Number/MIN_VALUE/value.js"
+  ],
+  "numberRangeHelper": [
+    "test/built-ins/Number/EPSILON.js"
+  ],
+  "wrapperInheritance": [
+    "test/built-ins/Boolean/S15.6.3_A1.js",
+    "test/built-ins/Boolean/S15.6.3_A2.js",
+    "test/built-ins/Boolean/S15.6.3_A3.js",
+    "test/built-ins/Boolean/prototype/S15.6.4_A2.js",
+    "test/built-ins/Number/S15.7.5_A1_T01.js",
+    "test/built-ins/Number/S15.7.5_A1_T02.js",
+    "test/built-ins/Number/S15.7.5_A1_T03.js",
+    "test/built-ins/Number/S15.7.5_A1_T04.js",
+    "test/built-ins/Number/S15.7.5_A1_T05.js",
+    "test/built-ins/Number/S15.7.5_A1_T06.js",
+    "test/built-ins/Number/S15.7.5_A1_T07.js",
+    "test/built-ins/Number/prototype/15.7.3.1-2.js",
+    "test/built-ins/Number/prototype/S15.7.4_A2.js",
+    "test/built-ins/Number/prototype/S15.7.4_A3.1.js",
+    "test/built-ins/Number/prototype/S15.7.4_A3.2.js",
+    "test/built-ins/Number/prototype/S15.7.4_A3.3.js",
+    "test/built-ins/Number/prototype/S15.7.4_A3.4.js",
+    "test/built-ins/Number/prototype/S15.7.4_A3.5.js",
+    "test/built-ins/Number/prototype/S15.7.4_A3.6.js",
+    "test/built-ins/Number/prototype/S15.7.4_A3.7.js"
+  ],
+  "equalityIdentity": [
+    "test/language/expressions/does-not-equals/S11.9.2_A7.1.js",
+    "test/language/expressions/equals/S11.9.1_A7.1.js",
+    "test/language/expressions/equals/symbol-abstract-equality-comparison.js",
+    "test/language/expressions/equals/symbol-strict-equality-comparison.js",
+    "test/language/expressions/strict-does-not-equals/S11.9.5_A7.js",
+    "test/language/expressions/strict-equals/S11.9.4_A7.js"
   ]
 }
