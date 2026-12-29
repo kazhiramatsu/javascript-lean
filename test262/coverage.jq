@@ -1427,6 +1427,10 @@ def typedArraysAndOperators:
   and .profiles.iteratorNestedResume.files >= 3 and .profiles.iteratorNestedResume.variants == 2 * .profiles.iteratorNestedResume.files
   and .profiles.typedRABViews.files >= 3 and .profiles.typedRABViews.variants == 2 * .profiles.typedRABViews.files
   and .profiles.atomicViews.files >= 16 and .profiles.atomicViews.variants == 2 * .profiles.atomicViews.files
+  and .profiles.iteratorMapped.files >= 5 and .profiles.iteratorMapped.variants == 2 * .profiles.iteratorMapped.files
+  and .profiles.typedRABResult.files >= 2 and .profiles.typedRABResult.variants == 2 * .profiles.typedRABResult.files
+  and .profiles.typedRABAt.files >= 2 and .profiles.typedRABAt.variants == 2 * .profiles.typedRABAt.files
+  and .profiles.atomicStoreViews.files >= 2 and .profiles.atomicStoreViews.variants == 2 * .profiles.atomicStoreViews.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1635,6 +1639,7 @@ def arraysAndModules:
         or .profile == "moduleDfs"
         or .profile == "moduleOverlap"
         or .profile == "moduleResourceScope" or .profile == "moduleResourceHook"
+        or .profile == "moduleObject"
         or .profile == "moduleDeferredCycle" or .profile == "moduleDeferredCycleAsync"
         or .profile == "moduleDeferredAsync" or .profile == "moduleDeferredOrder" or .profile == "moduleDeferredSyntax"
         or .profile == "asyncSourceRefusal"
@@ -1701,6 +1706,8 @@ def arraysAndModules:
   and .profiles.moduleResourceHook.files >= 3 and .profiles.moduleResourceHook.variants == .profiles.moduleResourceHook.files
   and ([.proofs[] | select(.profile == "moduleResourceHook") | .dependencies | length] | sort) == [0,0,0]
   and ([.differences.proofs[] | select(.profile == "moduleResourceHook") | .dependencies | length] | sort) == [1,1,1]
+  and .profiles.moduleObject.files >= 3 and .profiles.moduleObject.variants == .profiles.moduleObject.files
+  and ([.proofs[] | select(.profile == "moduleObject") | .dependencies | length] | sort) == [0,0,0]
   and .profiles.moduleDeferredCycle.files >= 4 and .profiles.moduleDeferredCycle.variants == .profiles.moduleDeferredCycle.files
   and .profiles.moduleDeferredCycleAsync.files >= 1 and .profiles.moduleDeferredCycleAsync.variants == .profiles.moduleDeferredCycleAsync.files
   and ([.proofs[] | select(.profile == "moduleDeferredCycle") | .dependencies | length] | sort) == [0,1,1,3]
@@ -1906,7 +1913,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 11683 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 11703 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1

@@ -18,9 +18,10 @@ namespace Lex
 def part (line : Bool) (c : Char) (cs : Input) : Option (Runtime.Lex.Part × Input) :=
   match c,cs with
   | '>',rest => some (.symbol (.word ">"),rest)
-  | '#','m' :: 'a' :: 'r' :: 'k' :: rest => do
-    guard (!rest.head?.any idPart)
-    return (.symbol (.word "#mark"),rest)
+  | '#',first :: rest => do
+    guard (idStart first)
+    let (.symbol (.word identifier),more) ← Runtime.Lex.read false false first rest | none
+    return (.symbol (.word ("#" ++ identifier)),more)
   | _,_ => Runtime.Lex.read false line c cs
 
 def scan : Nat → Bool → Input → Option Tokens

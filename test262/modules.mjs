@@ -21,6 +21,7 @@ import { activeTests, checkActive } from "./dynamic-script.mjs";
 import { nativeScript, observeNativeScript, validateNativeScript } from "./source-script.mjs";
 import { deferredCall, validateDeferredCall } from "./deferred-call.mjs";
 import { importValue, importValueMetadata, importValueResults } from "./module-import-values.mjs";
+import { objectAssertions, objectMetadata, objectResults } from "./module-object.mjs";
 import { resourceMetadata, resourceAssertions, resourceResults, exportedResource, verifyExportFailure } from "./module-resource.mjs";
 import { cacheMetadata, beforeImport, cacheResults, dfsResults, overlapAssertions, overlapResults } from "./module-cache.mjs";
 import { schedule, scheduleResults } from "./module-schedule.mjs";
@@ -369,6 +370,7 @@ function runModules(cases, harness, controlsOnly) {
       harness: row.harness, dependencies, linkMessage, runtimeMessage, asynchronous, failedReaction,
       imported: importValue(profile) ? importValueMetadata(row,profile) : null,
       exportFailure,
+      objectCase: profile === "moduleObject" ? objectMetadata(row) : null,
       resource: ["moduleResourceHook","moduleResourceScope"].includes(profile) ? resourceMetadata(row,profile) : null,
       dfs: profile === "moduleDfs", overlap: profile === "moduleOverlap",
       cache: profile === "moduleCache" ? cacheMetadata(row) : null,
@@ -634,6 +636,7 @@ function graph(context, test) {
   }
   function verifyRequests() {
     if (test.imported) return importValueResults(test,context,modules.get(main),requests,opened,modules,replies);
+    if (test.objectCase) return objectResults(test, modules.get(main), requests, opened, modules);
     if (test.resource) return resourceResults(test, context, modules.get(main), requests, opened, modules);
     if (test.overlap) return overlapResults(test, modules.get(main), requests, opened, modules, evaluations);
     if (test.dfs) return dfsResults(test,modules.get(main),requests,modules,opened,replies);
@@ -923,6 +926,7 @@ async function check(test, helpers) {
       ? completionMonitor(ctx, test.path, failure, comparisons, test.namespace, test.metaConversion || test.argument || test.sourcePhase || test.overlap || Boolean(test.resource) || Boolean(test.load || test.reuse || test.once || test.stream),
           test.sourcePhase || test.overlap ? 1 : test.resource ? 0 : undefined) : null;
     const record = test.load ? optionAssertions(ctx, test) : null;
+    const verifyObject = test.objectCase ? objectAssertions(ctx,test) : null;
     const verifyResource = test.resource ? resourceAssertions(ctx, test) : null;
     const verifyOverlap = test.overlap ? overlapAssertions(ctx, test.path) : null;
     const verifyReuse = test.reuse ? reuseAssertions(ctx, test) : null;
@@ -956,6 +960,7 @@ async function check(test, helpers) {
     if (settled) await settled();
     if (test.reuse?.fresh || test.once?.intrinsic) await setImmediate();
     const namespace = verifyRequests();
+    verifyObject?.();
     verifyResource?.();
     verifyOverlap?.(namespace);
     verifyRealm?.();

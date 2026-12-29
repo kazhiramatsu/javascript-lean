@@ -151,12 +151,49 @@ function watchViews(ctx,method,path) {
   };
 }
 
+// Observe ordinary species lookup without changing the constructor or
+// the identity of the callback's receiver. Forward inherited descriptors
+// with the original this. Only installed around the method in realm two.
+function watchSpecies(ctx,self,C,method,length,invalid,count,path) {
+  const symbol = ctx.Symbol.species;
+  let stage = 0;
+  const timing = () => {
+    assert.ok(!invalid,path);
+    assert.equal(count(),method === "map" ? 0 : length,path);
+  };
+  assert.ok(!Object.hasOwn(self,"constructor") && !Object.hasOwn(C,symbol),path);
+  Object.defineProperty(self,"constructor",{configurable:true,get() {
+    timing();
+    assert.equal(this,self,path);
+    assert.equal(stage++,0,path);
+    const selected = Reflect.get(Object.getPrototypeOf(self),"constructor",this);
+    assert.equal(selected,C,path);
+    return selected;
+  }});
+  Object.defineProperty(C,symbol,{configurable:true,get() {
+    timing();
+    assert.equal(this,C,path);
+    assert.equal(stage++,1,path);
+    const selected = Reflect.get(Object.getPrototypeOf(C),symbol,this);
+    assert.equal(selected,C,path);
+    return selected;
+  }});
+  return {
+    callback() { assert.equal(stage,method === "map" ? 2 : 0,path); },
+    finish() {
+      delete C[symbol];
+      delete self.constructor;
+      assert.equal(stage,invalid ? 0 : 2,path);
+    }
+  };
+}
+
 // Only used in the second realm. No callback is evaluated twice.
 export function observeStable(ctx,path,roster,{typed=false}={}) {
   const method = path.split("/").at(-2);
   const iter = typed && ["entries","keys","values"].includes(method)
     ? watchViews(ctx,method,path) : undefined;
-  const buffers = new Set();
+  const buffers = new Set(), destinations = new WeakSet();
   let index = 0, phase = 0, count = 0, views = new Map(), buffer;
   const size = () => sizes[phase];
   const order = () => {
@@ -272,9 +309,13 @@ export function observeStable(ctx,path,roster,{typed=false}={}) {
       count++;
       assert.equal(args.length,plan.fold ? 2 : 1,path);
       if (plan.fold) assert.equal(args[1],"initial value",path);
-      let visits = 0;
+      let visits = 0, inside = false;
+      const species = typed && (method === "map" || method === "filter")
+        ? watchSpecies(ctx,self,C,method,values.length,outside,() => inside ? -1 : visits,path)
+        : undefined;
       args[0] = new Proxy(args[0],{
         apply(callback,receiver,params) {
+          species?.callback();
           const event = plan.calls[visits++];
           assert.ok(event,path);
           assert.equal(receiver,undefined,path);
@@ -284,15 +325,34 @@ export function observeStable(ctx,path,roster,{typed=false}={}) {
           assert.equal(params[shift],event.v,path);
           assert.equal(params[shift+1],event.i,path);
           assert.equal(params[shift+2],self,path);
+          inside = true;
           const answer = Reflect.apply(callback,receiver,params);
+          inside = false;
           assert.equal(answer,event.answer,path);
           return answer;
         }
       });
-      if (typed && outside) return rejectInvalid(() => visits);
-      const value = Reflect.apply(fn,self,args);
+      let value;
+      try {
+        if (typed && outside) return rejectInvalid(() => visits);
+        value = Reflect.apply(fn,self,args);
+      } finally {
+        species?.finish();
+      }
       assert.equal(visits,plan.calls.length,path);
-      if (Array.isArray(plan.result)) {
+      if (species) {
+        assert.ok(ArrayBuffer.isView(value),path);
+        assert.equal(value.constructor,C,path);
+        assert.equal(Object.getPrototypeOf(value),C.prototype,path);
+        assert.notEqual(value.buffer,buffer,path);
+        assert.ok(!destinations.has(value.buffer),path);
+        destinations.add(value.buffer);
+        assert.equal(value.buffer.resizable,false,path);
+        assert.equal(value.byteOffset,0,path);
+        assert.equal(value.buffer.byteLength,plan.result.length*C.BYTES_PER_ELEMENT,path);
+        assert.deepEqual(Array.from(value),plan.result,path);
+        assert.deepEqual(Array.from(new C(buffer)),words,path);
+      } else if (Array.isArray(plan.result)) {
         assert.ok(Array.isArray(value) && Object.getPrototypeOf(value) === methods,path);
         assert.deepEqual(Array.from(value),plan.result,path);
       } else assert.equal(value,plan.result,path);

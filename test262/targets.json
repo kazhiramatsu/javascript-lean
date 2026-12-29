@@ -46639,5 +46639,29 @@
     "test/built-ins/Atomics/sub/good-views.js",
     "test/built-ins/Atomics/xor/bigint/good-views.js",
     "test/built-ins/Atomics/xor/good-views.js"
+  ],
+  "moduleObject": [
+    "test/built-ins/Proxy/preventExtensions/trap-is-undefined-target-is-proxy.js",
+    "test/language/expressions/class/elements/class-name-static-initializer-default-export.js",
+    "test/language/module-code/privatename-valid-no-earlyerr.js"
+  ],
+  "iteratorMapped": [
+    "test/staging/sm/Iterator/prototype/map/interleaved-map-calls.js",
+    "test/staging/sm/Iterator/prototype/map/mutate-iterator-after-done.js",
+    "test/staging/sm/Iterator/prototype/map/mutate-iterator.js",
+    "test/staging/sm/Iterator/prototype/map/pass-lastValue-to-next.js",
+    "test/staging/sm/Iterator/prototype/map/values-pass-through-chained-maps-to-next.js"
+  ],
+  "typedRABResult": [
+    "test/built-ins/TypedArray/prototype/filter/resizable-buffer.js",
+    "test/built-ins/TypedArray/prototype/map/resizable-buffer.js"
+  ],
+  "typedRABAt": [
+    "test/built-ins/TypedArray/prototype/at/coerced-index-resize.js",
+    "test/built-ins/TypedArray/prototype/at/resizable-buffer.js"
+  ],
+  "atomicStoreViews": [
+    "test/built-ins/Atomics/store/bigint/good-views.js",
+    "test/built-ins/Atomics/store/good-views.js"
   ]
 }
