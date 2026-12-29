@@ -22,7 +22,11 @@ import { typedImmutableBufferSliceProfile, typedImmutableBufferSliceMetadata,
 import { typedImmutableBufferConversionsProfile, typedImmutableBufferConversionsMetadata,
   observeTypedImmutableBufferConversions } from "./typed-immutable-buffer-conversions.mjs";
 
+import { typedImmutableUint8Profile, typedImmutableUint8Metadata,
+  observeTypedImmutableUint8 } from "./typed-immutable-uint8.mjs";
+
 const runtimes = [
+  [typedImmutableUint8Profile, typedImmutableUint8Metadata, observeTypedImmutableUint8],
   [typedImmutableBufferConversionsProfile, typedImmutableBufferConversionsMetadata, observeTypedImmutableBufferConversions],
   [typedImmutableBufferSliceProfile, typedImmutableBufferSliceMetadata, observeTypedImmutableBufferSlice],
   [typedImmutableBufferCopyProfile, typedImmutableBufferCopyMetadata, observeTypedImmutableBufferCopy],

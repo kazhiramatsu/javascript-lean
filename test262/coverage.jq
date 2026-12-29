@@ -1102,6 +1102,9 @@ def callbacksAndDescriptors:
   and .profiles.descriptorIntrinsicSlotHelper.files >= 2 and .profiles.descriptorIntrinsicSlotHelper.variants == 2 * .profiles.descriptorIntrinsicSlotHelper.files
   and .profiles.descriptorGlobalSlot.files >= 1 and .profiles.descriptorGlobalSlot.variants == 2 * .profiles.descriptorGlobalSlot.files
   and .profiles.descriptorGlobalSlotHelper.files >= 2 and .profiles.descriptorGlobalSlotHelper.variants == 2 * .profiles.descriptorGlobalSlotHelper.files
+  and .profiles.prototypeImmutable.files >= 4 and .profiles.prototypeImmutable.variants == 2 * .profiles.prototypeImmutable.files
+  and .profiles.enumerateOwn.files >= 3 and .profiles.enumerateOwn.variants == 2 * .profiles.enumerateOwn.files
+  and .profiles.enumerateIntrinsic.files >= 2 and .profiles.enumerateIntrinsic.variants == 2 * .profiles.enumerateIntrinsic.files
   and .profiles.descriptorFlow.files >= 18 and .profiles.descriptorFlow.variants == 2 * .profiles.descriptorFlow.files
   and .profiles.descriptorFlowHelper.files >= 14 and .profiles.descriptorFlowHelper.variants == 2 * .profiles.descriptorFlowHelper.files
   and .profiles.statementPair.files >= 32 and .profiles.statementPair.variants == 2 * .profiles.statementPair.files
@@ -1594,6 +1597,7 @@ def typedArraysAndOperators:
   and .profiles.typedImmutableBufferCopy.files >= 2 and .profiles.typedImmutableBufferCopy.variants == 2 * .profiles.typedImmutableBufferCopy.files
   and .profiles.typedImmutableBufferSlice.files >= 2 and .profiles.typedImmutableBufferSlice.variants == 2 * .profiles.typedImmutableBufferSlice.files
   and .profiles.typedImmutableBufferSliceDetach.files >= 4 and .profiles.typedImmutableBufferSliceDetach.variants == 2 * .profiles.typedImmutableBufferSliceDetach.files
+  and .profiles.typedImmutableUint8.files >= 2 and .profiles.typedImmutableUint8.variants == 2 * .profiles.typedImmutableUint8.files
   and .profiles.typedImmutableBufferConversions.files >= 2 and .profiles.typedImmutableBufferConversions.variants == 2 * .profiles.typedImmutableBufferConversions.files
   and .profiles.typedImmutableAtomic.files >= 9 and .profiles.typedImmutableAtomic.variants == 2 * .profiles.typedImmutableAtomic.files
   and .profiles.typedSetSameResize.files >= 1 and .profiles.typedSetSameResize.variants == 2 * .profiles.typedSetSameResize.files
@@ -1664,6 +1668,7 @@ def typedArraysAndOperators:
   and .profiles.arraySortResize.files >= 2 and .profiles.arraySortResize.variants == 2 * .profiles.arraySortResize.files
   and .profiles.arrayLocaleArgs.files >= 1 and .profiles.arrayLocaleArgs.variants == 2 * .profiles.arrayLocaleArgs.files
   and .profiles.arrayJoinGrowth.files >= 2 and .profiles.arrayJoinGrowth.variants == 2 * .profiles.arrayJoinGrowth.files
+  and .profiles.arrayCoercion.files >= 8 and .profiles.arrayCoercion.variants == 2 * .profiles.arrayCoercion.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -2350,7 +2355,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 12009 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 12037 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1

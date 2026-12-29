@@ -4586,8 +4586,28 @@ const modules = [
   "ObjectArraySparseLimit", "Test262ArrayHighSyntax", "Test262ArrayHighRead",
   "Test262ArrayHighSetup", "Test262ArrayHighOps", "Test262ArrayHighCheck", "Test262ArrayHighRun",
   "Test262ArrayHigh",
+  "ObjectPrototypeStable", "Test262PrototypeImmutableRun", "Test262PrototypeImmutableRead",
+  "Test262PrototypeImmutable",
+  "ObjectOwnDescriptors", "ObjectOwnDescriptorsRules", "Test262QuotedSearch",
+  "Test262EnumerateOwnCollect", "Test262EnumerateOwnRun", "Test262EnumerateOwnRead",
+  "Test262EnumerateOwn",
+  "ObjectEnumerateTag", "Test262EnumerateIntrinsicRun", "Test262EnumerateIntrinsicRead",
+  "Test262EnumerateIntrinsic",
+  "Test262Uint8ImmutableGate", "Test262Uint8ImmutableProgram", "Test262Uint8ImmutableRead",
+  "Test262Uint8Immutable",
+  "Test262ArrayCoercionSyntax", "Test262ArrayCoercionRead", "Test262ArrayCoercionRealm",
+  "Test262ArrayCoercionConvert", "Test262ArrayCoercionCalls", "Test262ArrayCoercionSetup",
+  "Test262ArrayCoercionObserve", "Test262ArrayCoercion", "Test262ArrayCoercionStage",
 ];
 const checks = [
+  "Test262ArrayCoercionTests",
+  "Test262Uint8ImmutableTests",
+  "Test262EnumerateIntrinsicAudit", "Test262EnumerateIntrinsicBoundary",
+  "Test262EnumerateIntrinsicOrdinary", "Test262EnumerateIntrinsicWrong",
+  "Test262EnumerateOwnAudit", "Test262EnumerateOwnBoundary", "Test262EnumerateOwnOrdinary",
+  "Test262EnumerateOwnWrong",
+  "Test262PrototypeImmutableAudit", "Test262PrototypeImmutableBoundary",
+  "Test262PrototypeImmutableOrdinary", "Test262PrototypeImmutableWrong",
   "Test262ArrayHighTests",
   "Test262ArrayReserveTests",
   "Test262ArrayLocaleElementsTests",
@@ -7994,6 +8014,9 @@ const profiles = {
   descriptorIntrinsicSlot: { phase: "positive", template: "DescriptorIntrinsicSlot" },
   descriptorGlobalSlotHelper: { phase: "positive", template: "DescriptorGlobalSlot", includes: ["propertyHelper.js"] },
   descriptorGlobalSlot: { phase: "positive", template: "DescriptorGlobalSlot" },
+  prototypeImmutable: { phase: "positive", template: "PrototypeImmutable" },
+  enumerateOwn: { phase: "positive", template: "EnumerateOwn" },
+  enumerateIntrinsic: { phase: "positive", template: "EnumerateIntrinsic" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -8478,6 +8501,7 @@ const profiles = {
   typedImmutableBufferCopy: { phase: "positive", template: "BufferCopy", includes: ["compareArray.js"] },
   typedImmutableBufferSlice: { phase: "positive", template: "BufferWindow", includes: ["compareArray.js"] },
   typedImmutableBufferSliceDetach: { phase: "positive", template: "BufferWindowDetach", includes: ["compareArray.js","detachArrayBuffer.js"] },
+  typedImmutableUint8: { phase: "positive", template: "Uint8Immutable", includes: ["testTypedArray.js","compareArray.js"] },
   typedImmutableBufferConversions: { phase: "positive", template: "BufferConversions", includes: ["compareArray.js"] },
   typedImmutableAtomic: { phase: "positive", template: "TypedImmutableAtomic", includes: ["compareArray.js","testTypedArray.js"] },
   typedSetSameResize: { phase: "positive", template: "TypedSetSameResize", includes: ["testTypedArray.js","compareArray.js"] },
@@ -8548,6 +8572,7 @@ const profiles = {
   arraySortResize: { phase: "positive", template: "ArraySortResize", includes: ["compareArray.js","resizableArrayBufferUtils.js"] },
   arrayLocaleArgs: { phase: "positive", template: "ArrayLocaleArgs", includes: ["compareArray.js"] },
   arrayJoinGrowth: { phase: "positive", template: "ArrayJoinGrowth", includes: ["resizableArrayBufferUtils.js"] },
+  arrayCoercion: { phase: "positive", template: "ArrayCoercion" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -8832,7 +8857,27 @@ const standardProfiles = new Set([
 ]);
 const stringifyProfiles = new Set(["jsonStringify", "jsonBigIntRealm", "jsonBigInt", "jsonCallback", "jsonStringProxyRealm", "jsonStringProxy", "jsonStringEscapes", "jsonStringMethods", "jsonStringNumber"]);
 const stringifyScript = /^test\/built-ins\/JSON\/stringify\/(?!(?:name|length|not-a-constructor|prop-desc|builtin)\.js$)[^/]+\.js$/;
+const arrayEffectsTargets = new Map([
+  ["test/built-ins/Array/prototype/join/S15.4.4.5_A2_T4.js","arrayCoercion"],
+  ["test/built-ins/Array/prototype/join/S15.4.4.5_A3.1_T2.js","arrayCoercion"],
+  ["test/built-ins/Array/prototype/join/S15.4.4.5_A3.2_T2.js","arrayCoercion"],
+  ["test/built-ins/Array/prototype/pop/S15.4.4.6_A2_T4.js","arrayCoercion"],
+  ["test/built-ins/Array/prototype/push/S15.4.4.7_A2_T3.js","arrayCoercion"],
+  ["test/built-ins/Array/prototype/shift/S15.4.4.9_A2_T5.js","arrayCoercion"],
+  ["test/built-ins/Array/prototype/toString/S15.4.4.2_A1_T4.js","arrayCoercion"],
+  ["test/built-ins/Array/prototype/unshift/S15.4.4.13_A2_T3.js","arrayCoercion"],
+]);
+const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/Object/getOwnPropertyNames/15.2.3.4-2-4.js","enumerateIntrinsic"],
+  ["test/built-ins/Object/keys/15.2.3.14-2-3.js","enumerateIntrinsic"],
+  ["test/built-ins/Object/entries/inherited-properties-omitted.js","enumerateOwn"],
+  ["test/built-ins/Object/getOwnPropertyDescriptors/inherited-properties-omitted.js","enumerateOwn"],
+  ["test/built-ins/Object/values/inherited-properties-omitted.js","enumerateOwn"],
+  ["test/built-ins/Object/prototype/setPrototypeOf-with-different-values.js","prototypeImmutable"],
+  ["test/built-ins/Object/prototype/setPrototypeOf-with-non-circular-values-__proto__.js","prototypeImmutable"],
+  ["test/built-ins/Object/prototype/setPrototypeOf-with-non-circular-values.js","prototypeImmutable"],
+  ["test/built-ins/Object/prototype/setPrototypeOf-with-same-value.js","prototypeImmutable"],
   ["test/built-ins/Object/defineProperties/15.2.3.7-6-a-17.js","descriptorIntrinsicSlot"],
   ["test/built-ins/Object/defineProperties/15.2.3.7-6-a-20.js","descriptorIntrinsicSlot"],
   ["test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-183.js","descriptorIntrinsicSlot"],
@@ -8894,6 +8939,12 @@ export function route(row, profile) {
   assert.ok(!isDiagnostic(row.path), "diagnostic cannot receive coverage " + row.path);
   assert.ok(Object.hasOwn(profiles, profile), "unknown proof profile " + profile);
   assert.equal(row.phase, profiles[profile].phase, row.path);
+  if (arrayEffectsProfiles.has(profile)) {
+    assert.equal(arrayEffectsTargets.get(row.path),profile,row.path);
+    assert.deepEqual(row.flags,[],row.path);
+    assert.deepEqual(row.modes,["sloppy","strict"],row.path);
+    assert.deepEqual(row.features,[],row.path);
+  }
   if (integrityProfiles.has(profile)) {
     assert.equal(integrityTargets.get(row.path),profile,row.path);
     if (profile === "descriptorSymbol") {
@@ -10910,6 +10961,7 @@ export function selectorFor(kind) {
   if (["typedJoin"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedWindowDiff"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedInternal","typedJoinDetach"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (arrayEffectsProfiles.has(kind)) return "test262/SuggestConstruction.lean";
   if (["arrayLocaleArgs","arrayJoinGrowth","typedJoinGrowth","typedJoinOnce"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedInput"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedInputCells"].includes(kind)) return "test262/SuggestConstruction.lean";
@@ -12682,7 +12734,7 @@ export function suggestionInputs(inventory) {
       candidates.push(JSON.stringify([row.path,"typedCtorIndex",...split(inventory.read(row))]));
       continue;
     }
-    const joinProfile = arrayLocaleArgsProfile(row.path) ?? joinResizeProfile(row.path) ?? typedJoinProfile(row.path);
+    const joinProfile = arrayEffectsTargets.get(row.path) ?? arrayLocaleArgsProfile(row.path) ?? joinResizeProfile(row.path) ?? typedJoinProfile(row.path);
     if (joinProfile) {
       candidates.push(JSON.stringify([row.path,joinProfile,...split(inventory.read(row))]));
       continue;

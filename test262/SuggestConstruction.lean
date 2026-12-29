@@ -37,6 +37,7 @@ import Test262TypedWindowDiff
 import Test262TypedInternal
 import Test262TypedJoinDetach
 import Test262ArrayLocaleElementsArgs
+import Test262ArrayCoercionStage
 import Test262ArrayJoinGrowth
 import Test262TypedJoinGrowth
 import Test262TypedJoinOnce
@@ -1009,6 +1010,11 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := ArrayLocaleElements.Args.lexAll body | none
     let xs ← ArrayLocaleElements.Args.parse ts
     guard (ArrayLocaleElements.Args.verify xs)
+    return kind
+  | ["arrayCoercion"] => do
+    guard (headerOK header)
+    let p ← ArrayCoercion.proposal body
+    guard (ArrayCoercion.verify p)
     return kind
   | ["arrayJoinGrowth"] => do
     guard (headerOK header)

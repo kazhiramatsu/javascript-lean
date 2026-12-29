@@ -21,6 +21,7 @@ import Test262BufferSurface
 import Test262BufferProtect
 import Test262BufferCopy
 import Test262BufferWindow
+import Test262Uint8Immutable
 import Test262BufferConversions
 import Test262TypedImmutableGate
 import Test262TypedImmutableSpecies
@@ -498,6 +499,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := BufferWindow.lex body | none
     let p ← BufferWindow.parse ts
     guard (BufferWindow.approved (kind == "typedImmutableBufferSliceDetach") p)
+    return kind
+  | ["typedImmutableUint8"] => do
+    guard (headerOK header)
+    let .ok ts := Uint8Immutable.lex body | none
+    let p ← Uint8Immutable.parse ts
+    guard (Uint8Immutable.approved p)
     return kind
   | ["typedImmutableBufferConversions"] => do
     guard (headerOK header)
