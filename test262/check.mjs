@@ -4498,8 +4498,12 @@ const modules = [
   "ObjectPartialGet", "ObjectPartialSet", "Test262JSONGetterOrderEffect",
   "Test262JSONGetterOrderBuild", "Test262JSONGetterOrderRun", "Test262JSONGetterOrderRead",
   "Test262JSONGetterOrder",
+  "Test262TypedSortAdjustSyntax", "Test262TypedSortAdjustRead", "Test262TypedSortAdjustCompare",
+  "Test262TypedSortAdjustSchedule", "Test262TypedSortAdjustOrder", "Test262TypedSortAdjustWrite",
+  "Test262TypedSortAdjustObserve", "Test262TypedSortAdjustFlow", "Test262TypedSortAdjust",
 ];
 const checks = [
+  "Test262TypedSortAdjustTests",
   "Test262JSONGetterOrderAudit", "Test262JSONGetterOrderBoundary", "Test262JSONGetterOrderOrdinary",
   "Test262JSONGetterOrderPartial", "Test262JSONGetterOrderWrong",
   "Test262JSONNamespaceAudit", "Test262JSONNamespaceOrdinary", "Test262JSONNamespaceBoundary",

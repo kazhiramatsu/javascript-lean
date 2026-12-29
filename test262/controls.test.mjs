@@ -217,6 +217,13 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
       return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],features:["TypedArray"],includes,
         harness:[...row.harness,...includes]}];
     }
+    if (f.profile === "typedSortAdjust") {
+      const includes=["compareArray.js","resizableArrayBufferUtils.js"];
+      const features=["resizable-arraybuffer"];
+      if (f.path.endsWith("/comparefn-shrink.js")) features.push("Array.prototype.includes");
+      return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],features,includes,
+        harness:[...row.harness,...includes]}];
+    }
     if (f.profile === "typedSetSameGrow") {
       const includes=["testTypedArray.js","compareArray.js"];
       return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],
@@ -363,11 +370,11 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.divergences.files, 0);
   assert.equal(summary.moduleOutcomes.positive.diagnostics,1);
   assert.equal(summary.moduleOutcomes.positive.matched,0);
-  assert.deepEqual(summary.findings, { files: 404, variants: 763 });
+  assert.deepEqual(summary.findings, { files: 406, variants: 767 });
   assert.equal(summary.pending["Proposal difference"], 132);
   assert.equal(summary.pending["Implementation-defined rendering"], 28);
   assert.equal(summary.pending["Implementation-defined approximation"], 7);
-  assert.equal(summary.pending["Host assumption"], 66);
+  assert.equal(summary.pending["Host assumption"], 68);
   assert.equal(summary.pending["Enumeration order"], 1);
   assert.equal(summary.pending["Global binding"], 2);
   assert.equal(summary.pending["Declaration completion"], 32);
@@ -451,6 +458,16 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   }
   assert.equal(notes.split("At least one sort comparison occurs. The argument covers every permitted output permutation after detachment.").length-1,1);
   for (const item of reports.filter(f=>f.profile==="typedSortDetach")) {
+    const base=files.get(item.path);
+    assert.throws(()=>route(base,"typedSortGate"),/diagnostic cannot receive coverage/);
+    for (const patch of [{features:[]},{includes:[]},{sha256:""},{modes:["strict"]},{flags:["onlyStrict"]},{harness:[]}]) {
+      const changed=new Map(files);
+      changed.set(item.path,{...base,...patch});
+      assert.throws(()=>coverage({...corpus,files:changed},[],[],[],reports));
+    }
+  }
+  assert.equal(notes.split("A comparison resizes the backing store. Growth assumes numeric order. Shrinkage admits any permutation.").length-1,2);
+  for (const item of reports.filter(f=>f.profile==="typedSortAdjust")) {
     const base=files.get(item.path);
     assert.throws(()=>route(base,"typedSortGate"),/diagnostic cannot receive coverage/);
     for (const patch of [{features:[]},{includes:[]},{sha256:""},{modes:["strict"]},{flags:["onlyStrict"]},{harness:[]}]) {
