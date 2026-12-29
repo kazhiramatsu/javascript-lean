@@ -44999,5 +44999,60 @@
     "test/built-ins/SharedArrayBuffer/prototype/maxByteLength/length.js",
     "test/built-ins/SharedArrayBuffer/prototype/maxByteLength/name.js",
     "test/built-ins/SharedArrayBuffer/prototype/maxByteLength/prop-desc.js"
+  ],
+  "typedIterCore": [
+    "test/built-ins/TypedArray/prototype/entries/BigInt/iter-prototype.js",
+    "test/built-ins/TypedArray/prototype/entries/iter-prototype.js",
+    "test/built-ins/TypedArray/prototype/keys/BigInt/iter-prototype.js",
+    "test/built-ins/TypedArray/prototype/keys/BigInt/return-itor.js",
+    "test/built-ins/TypedArray/prototype/keys/iter-prototype.js",
+    "test/built-ins/TypedArray/prototype/keys/return-itor.js",
+    "test/built-ins/TypedArray/prototype/values/BigInt/iter-prototype.js",
+    "test/built-ins/TypedArray/prototype/values/BigInt/return-itor.js",
+    "test/built-ins/TypedArray/prototype/values/iter-prototype.js",
+    "test/built-ins/TypedArray/prototype/values/return-itor.js"
+  ],
+  "typedIterPair": [
+    "test/built-ins/TypedArray/prototype/entries/BigInt/return-itor.js",
+    "test/built-ins/TypedArray/prototype/entries/return-itor.js"
+  ],
+  "equalityHook": [
+    "test/language/expressions/equals/coerce-symbol-to-prim-err.js",
+    "test/language/expressions/equals/coerce-symbol-to-prim-invocation.js",
+    "test/language/expressions/equals/coerce-symbol-to-prim-return-obj.js",
+    "test/language/expressions/equals/coerce-symbol-to-prim-return-prim.js",
+    "test/language/expressions/equals/get-symbol-to-prim-err.js",
+    "test/language/expressions/equals/to-prim-hint.js"
+  ],
+  "numberSurface": [
+    "test/built-ins/Number/15.7.3-1.js",
+    "test/built-ins/Number/MAX_VALUE/S15.7.3.2_A4.js",
+    "test/built-ins/Number/MIN_VALUE/S15.7.3.3_A4.js",
+    "test/built-ins/Number/NEGATIVE_INFINITY/S15.7.3.5_A1.js",
+    "test/built-ins/Number/POSITIVE_INFINITY/S15.7.3.6_A1.js",
+    "test/built-ins/Number/S15.7.3_A1.js",
+    "test/built-ins/Number/S15.7.3_A2.js",
+    "test/built-ins/Number/S15.7.3_A3.js",
+    "test/built-ins/Number/S15.7.3_A4.js",
+    "test/built-ins/Number/S15.7.3_A5.js",
+    "test/built-ins/Number/S15.7.3_A6.js",
+    "test/built-ins/Number/S15.7.3_A7.js",
+    "test/built-ins/Number/S15.7.3_A8.js"
+  ],
+  "numberSurfaceHelper": [
+    "test/built-ins/Math/SQRT1_2/prop-desc.js",
+    "test/built-ins/Number/MAX_SAFE_INTEGER.js",
+    "test/built-ins/Number/MAX_VALUE/S15.7.3.2_A2.js",
+    "test/built-ins/Number/MAX_VALUE/S15.7.3.2_A3.js",
+    "test/built-ins/Number/MIN_SAFE_INTEGER.js",
+    "test/built-ins/Number/MIN_VALUE/S15.7.3.3_A2.js",
+    "test/built-ins/Number/MIN_VALUE/S15.7.3.3_A3.js",
+    "test/built-ins/Number/NEGATIVE_INFINITY/S15.7.3.5_A2.js",
+    "test/built-ins/Number/NEGATIVE_INFINITY/prop-desc.js",
+    "test/built-ins/Number/NaN.js",
+    "test/built-ins/Number/POSITIVE_INFINITY/S15.7.3.6_A2.js",
+    "test/built-ins/Number/POSITIVE_INFINITY/prop-desc.js",
+    "test/built-ins/Number/parseFloat.js",
+    "test/built-ins/Number/parseInt.js"
   ]
 }

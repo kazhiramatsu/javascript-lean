@@ -382,6 +382,9 @@ const groups = {
   ReplayStringPair: [
     "StringPair",
   ],
+  ReplayEqualityHook: [
+    "EqualityHook",
+  ],
   ReplayEval: [
     "ArrowEnvironmentSloppy", "ArrowEnvironment", "ArrowEnvironmentStrict",
     "ArrowSuper",
@@ -1096,6 +1099,8 @@ const groups = {
   ReplayTypedLocaleFormat: ["TypedLocaleFormat"],
   ReplayTypedLocaleTag: ["TypedLocaleTag"],
   ReplayTypedLocaleCapture: ["TypedLocaleCapture"],
+  ReplayTypedIterCore: ["TypedIterCore"],
+  ReplayTypedIterPair: ["TypedIterPair"],
   ReplayDescriptorView: ["DescriptorView"],
   ReplayDescriptorLine: ["DescriptorLine"],
   ReplayDescriptorFactory: ["DescriptorFactory"],
@@ -1132,6 +1137,7 @@ const groups = {
   ReplayThrowerRealm: ["ThrowerRealm"],
   ReplayGlobalConstructor: ["GlobalConstructor"],
   ReplayAccessorSurface: ["AccessorSurface"],
+  ReplayNumberSurface: ["NumberSurface"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

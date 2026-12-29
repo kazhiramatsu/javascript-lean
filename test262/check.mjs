@@ -51,6 +51,7 @@ import { nativeProfile, validateExport, exportConflict, exportMessage, observeSo
 import { sourceRealm, sourceRealmProfile, validateSourceRealm } from "./module-source-realm.mjs";
 import { inputBigProfile, inputBigMetadata, inputBigPlan } from "./typed-input-big.mjs";
 import { typedLocaleProfile, typedLocaleMetadata, typedLocalePlan } from "./typed-locale.mjs";
+import { typedIterProfile, typedIterMetadata, typedIterPlan } from "./typed-iter-core.mjs";
 import { typedInputProfile, typedInputMetadata, typedInputPlan } from "./typed-input.mjs";
 import { typedRangeProfile, typedRangeMetadata, typedRangePlan } from "./typed-range.mjs";
 import { typedSetProfile, typedSetMetadata, typedSetPlan } from "./typed-set.mjs";
@@ -3511,8 +3512,22 @@ const modules = [
   "Test262AccessorSurfaceSlots", "Test262AccessorSurfaceGetter", "Test262AccessorSurfaceMetadata",
   "Test262AccessorSurfaceRun", "Test262AccessorSurfaceTerms", "Test262AccessorSurfaceRead",
   "Test262AccessorSurface",
+  "ObjectTypedIteration", "Test262TypedIterCoreRead", "Test262TypedIterCoreRun",
+  "Test262TypedIterCore",
+  "Test262TypedIterPair",
+  "Test262EqualityHookRealm", "Test262EqualityHookEffects", "Test262EqualityHookCompare",
+  "Test262EqualityHookStatements", "Test262EqualityHookRun", "Test262EqualityHookRead",
+  "Test262EqualityHook",
+  "Test262NumberSurfaceConstants", "Test262NumberSurfaceRealm", "Test262NumberSurfaceSnapshot",
+  "Test262NumberSurfaceRun", "Test262NumberSurfaceTerms", "Test262NumberSurfaceHelper",
+  "Test262NumberSurfaceRead", "Test262NumberSurface",
 ];
 const checks = [
+  "Test262NumberSurfaceAudit", "Test262NumberSurfaceOrdinary", "Test262NumberSurfaceHelper",
+  "Test262NumberSurfaceWrong", "Test262NumberSurfaceBoundary",
+  "Test262EqualityHookTests",
+
+  "Test262TypedIterCoreTests",
   "Test262AccessorSurfaceAudit", "Test262AccessorSurfaceOrdinary", "Test262AccessorSurfaceWrong",
   "Test262AccessorSurfaceBoundary",
   "Test262StringPairTests",
@@ -6591,6 +6606,11 @@ const profiles = {
   typedLocaleCapture: { phase: "positive", template: "TypedLocaleCapture", includes: ["testTypedArray.js","compareArray.js"] },
   stringPair: { phase: "positive", template: "StringPair" },
   accessorSurface: { phase: "positive", template: "AccessorSurface", includes: ["propertyHelper.js"] },
+  typedIterCore: { phase: "positive", template: "TypedIterCore", includes: ["testTypedArray.js"] },
+  typedIterPair: { phase: "positive", template: "TypedIterPair", includes: ["testTypedArray.js","compareArray.js"] },
+  equalityHook: { phase: "positive", template: "EqualityHook" },
+  numberSurface: { phase: "positive", template: "NumberSurface" },
+  numberSurfaceHelper: { phase: "positive", template: "NumberSurface", includes: ["propertyHelper.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6715,6 +6735,9 @@ const inputBigProfiles = new Set([
 const typedLocaleProfiles = new Set([
   "typedLocaleFormat", "typedLocaleTag", "typedLocaleCapture",
   "typedLocale",
+]);
+const typedIterProfiles = new Set([
+  "typedIterCore", "typedIterPair",
 ]);
 const typedInputProfiles = new Set([
   "typedInputHooks",
@@ -6891,6 +6914,7 @@ export function route(row, profile) {
   if (typedWindowProfiles.has(profile)) return typedWindowMetadata(row,profile);
   if (inputBigProfiles.has(profile)) return inputBigMetadata(row,profile);
   if (typedLocaleProfiles.has(profile)) return typedLocaleMetadata(row,profile);
+  if (typedIterProfiles.has(profile)) return typedIterMetadata(row,profile);
   if (typedInputProfiles.has(profile)) return typedInputMetadata(row,profile);
   if (typedRangeProfiles.has(profile)) return typedRangeMetadata(row,profile);
   if (typedSetProfiles.has(profile)) return typedSetMetadata(row,profile);
@@ -7092,7 +7116,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,sloppy ? ["noStrict"] : [],row.path);
     assert.deepEqual(row.modes,sloppy ? ["sloppy"] : ["sloppy","strict"],row.path);
   }
-  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper","descriptorFactory","descriptorFactoryHelper","descriptorBag","descriptorMirror","descriptorReceiver","descriptorReceiverHelper","prototypeObservation","prototypeObservationHelper","prototypeChain","prototypeChainHelper","descriptorRecoveryHelper","descriptorHidden","entryFailure","entryArray","entryArrayHelper","entryArrayCompare","entrySequence","entrySequenceCompare","prototypeChange","prototypeAccessor","prototypeBoundary","prototypeBoundaryLegacy","prototypeAttributes","boundNewTarget","boundMetadata","boundMetadataHelper","reflectAbrupt","reflectData","reflectDataHelper","reflectDataCompare","reflectSetter","reflectExtensible","reflectConstruct","objectIdentity","descriptorSnapshotHelper","descriptorCallbacks","boundIntrinsic","boundDispatch","prototypeGlobals","prototypeGuards","prototypeGuardsHelper","throwerIntrinsic","throwerIntrinsicHelper","throwerRealm","globalConstructor","globalDynamicConstructor","accessorSurface","descriptorLine"].includes(profile)) {
+  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper","descriptorFactory","descriptorFactoryHelper","descriptorBag","descriptorMirror","descriptorReceiver","descriptorReceiverHelper","prototypeObservation","prototypeObservationHelper","prototypeChain","prototypeChainHelper","descriptorRecoveryHelper","descriptorHidden","entryFailure","entryArray","entryArrayHelper","entryArrayCompare","entrySequence","entrySequenceCompare","prototypeChange","prototypeAccessor","prototypeBoundary","prototypeBoundaryLegacy","prototypeAttributes","boundNewTarget","boundMetadata","boundMetadataHelper","reflectAbrupt","reflectData","reflectDataHelper","reflectDataCompare","reflectSetter","reflectExtensible","reflectConstruct","objectIdentity","descriptorSnapshotHelper","descriptorCallbacks","boundIntrinsic","boundDispatch","prototypeGlobals","prototypeGuards","prototypeGuardsHelper","throwerIntrinsic","throwerIntrinsicHelper","throwerRealm","globalConstructor","globalDynamicConstructor","accessorSurface","numberSurface","numberSurfaceHelper","descriptorLine"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.deepEqual(row.modes, ["sloppy","strict"], row.path);
   }
@@ -7573,6 +7597,7 @@ export function observe({ row, source, profile }, harness) {
     : typedWindowProfiles.has(profile) ? typedWindowPlan(row,source,harness,profile)
     : inputBigProfiles.has(profile) ? inputBigPlan(row,source,harness,profile)
     : typedLocaleProfiles.has(profile) ? typedLocalePlan(row,source,harness,profile)
+    : typedIterProfiles.has(profile) ? typedIterPlan(row,source,harness,profile)
     : typedInputProfiles.has(profile) ? typedInputPlan(row,source,harness,profile)
     : typedRangeProfiles.has(profile) ? typedRangePlan(row,source,harness,profile)
     : typedSetProfiles.has(profile) ? typedSetPlan(row,source,harness,profile)
@@ -8335,6 +8360,7 @@ export function selectorFor(kind) {
   if (kind === "boundDispatch") return "test262/SuggestBoundDispatch.lean";
   if (["globalConstructor","globalDynamicConstructor"].includes(kind)) return "test262/SuggestGlobalConstructor.lean";
   if (["throwerIntrinsic","throwerIntrinsicHelper"].includes(kind)) return "test262/SuggestThrowerIntrinsic.lean";
+  if (["numberSurface","numberSurfaceHelper"].includes(kind)) return "test262/SuggestNumberSurface.lean";
   if (["prototypeGlobals","prototypeGuards","prototypeGuardsHelper"].includes(kind)) return "test262/SuggestPrototypeGlobals.lean";
   if (kind === "throwerRealm") return "test262/SuggestThrowerRealm.lean";
   if (kind === "accessorSurface") return "test262/SuggestAccessorSurface.lean";
@@ -8412,6 +8438,7 @@ export function selectorFor(kind) {
   if (["typedInputBig","typedInputWidth"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedLocale"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedLocaleFormat","typedLocaleTag","typedLocaleCapture"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedIterCore","typedIterPair"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
@@ -8493,6 +8520,7 @@ export function selectorFor(kind) {
   if (["stringLegacySloppy"].includes(kind)) return "test262/SuggestCall.lean";
   if (["stringLineEval"].includes(kind)) return "test262/SuggestCall.lean";
   if (["stringPair"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["equalityHook"].includes(kind)) return "test262/SuggestCall.lean";
   if (kind.startsWith("eval") && forOfProfile(kind)) return "test262/SuggestEval.lean";
   if ((kind.startsWith("function") || kind.startsWith("ordinary")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";
@@ -8640,6 +8668,13 @@ export function suggestionInputs(inventory) {
         row.phase === "positive" && !row.flags.length && row.modes.join(",") === "sloppy,strict" &&
         row.includes.join(",") === "isConstructor.js") {
       const kind = row.path.includes("/Function/") ? "globalDynamicConstructor" : "globalConstructor";
+      candidates.push(JSON.stringify([row.path,kind,...split(inventory.read(row))]));
+      continue;
+    }
+    if (/^test\/built-ins\/(?:Math\/SQRT1_2\/prop-desc|Number\/(?:MAX_SAFE_INTEGER|MIN_SAFE_INTEGER|(?:MAX_VALUE|MIN_VALUE|NEGATIVE_INFINITY|POSITIVE_INFINITY)\/(?:S15\.7\.3\.[2356]_A[1-4]|prop-desc)|NaN|parseInt|parseFloat|15\.7\.3-1|S15\.7\.3_A[1-8]))\.js$/.test(row.path) &&
+        row.phase === "positive" && !row.flags.length && row.modes.join(",") === "sloppy,strict" &&
+        (!row.includes.length || row.includes.join(",") === "propertyHelper.js")) {
+      const kind = row.includes.length ? "numberSurfaceHelper" : "numberSurface";
       candidates.push(JSON.stringify([row.path,kind,...split(inventory.read(row))]));
       continue;
     }
@@ -9618,6 +9653,11 @@ export function suggestionInputs(inventory) {
     const localeProfile = typedLocaleProfile(row.path);
     if (localeProfile) {
       candidates.push(JSON.stringify([row.path,localeProfile,...split(inventory.read(row))]));
+      continue;
+    }
+    const typedIterationChoice = typedIterProfile(row.path);
+    if (typedIterationChoice) {
+      candidates.push(JSON.stringify([row.path,typedIterationChoice,...split(inventory.read(row))]));
       continue;
     }
     const inputProfile = typedInputProfile(row.path);
