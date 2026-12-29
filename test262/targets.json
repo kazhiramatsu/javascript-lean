@@ -50108,6 +50108,7 @@
   "promiseDictionarySurfaceConstruct": [],
   "promiseDictionaryGate": [],
   "promiseDictionaryAbrupt": [],
+  "promiseDictionaryTypes": [],
   "mathSumClose": [],
   "generatorResource": [
     "test/language/statements/using/initializer-disposed-at-end-of-generatorbody.js"

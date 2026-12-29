@@ -1554,6 +1554,16 @@
     "test/built-ins/Promise/allSettledKeyed/invoke-resolve-get-error-reject.js",
     "test/built-ins/Promise/allSettledKeyed/invoke-then-error-reject.js",
     "test/built-ins/Promise/allSettledKeyed/invoke-then-get-error-reject.js",
-    "test/built-ins/Promise/allSettledKeyed/ownkeys-throws.js"
+    "test/built-ins/Promise/allSettledKeyed/ownkeys-throws.js",
+    "test/built-ins/Promise/allKeyed/arg-not-object-reject-bigint.js",
+    "test/built-ins/Promise/allKeyed/arg-not-object-reject.js",
+    "test/built-ins/Promise/allKeyed/invoke-then-not-callable-reject.js",
+    "test/built-ins/Promise/allKeyed/resolve-missing-reject-with-typeerror.js",
+    "test/built-ins/Promise/allKeyed/resolve-not-callable-reject-with-typeerror.js",
+    "test/built-ins/Promise/allSettledKeyed/arg-not-object-reject-bigint.js",
+    "test/built-ins/Promise/allSettledKeyed/arg-not-object-reject.js",
+    "test/built-ins/Promise/allSettledKeyed/invoke-then-not-callable-reject.js",
+    "test/built-ins/Promise/allSettledKeyed/resolve-missing-reject-with-typeerror.js",
+    "test/built-ins/Promise/allSettledKeyed/resolve-not-callable-reject-with-typeerror.js"
   ]
 }
