@@ -10006,7 +10006,28 @@ export function observe({ row, source, profile }, harness) {
         const verifyNativeError = profile === "asyncNativeError" ? monitorAsyncNativeError(ctx,row) : null;
         const verifyFactory = profile.startsWith("generatorAsyncFactory") ? monitorAsyncFactory(ctx,row,profile) : null;
         const verifyMeta = profile.startsWith("generatorAsyncMeta") ? monitorAsyncMeta(ctx,row,profile) : null;
-        const result = script.runInContext(ctx, { timeout: 1000 });
+        let result;
+        try {
+          result = script.runInContext(ctx,{timeout:1000});
+        } catch (error) {
+          if (profile === "uint8Limit" && row.path.endsWith("/trailing-garbage.js")) {
+            console.error("Native Base64 trace", JSON.stringify({
+              mode, text:ctx.valid, policy:ctx.lastChunkHandling,
+              buffer:Array.from(ctx.u8), previous:ctx.result ?? null,
+              error:error.name, message:error.message,
+            }));
+            for (const n of [4,5,6,7,8]) {
+              for (const policy of ["loose","strict","stop-before-partial"]) {
+                const a = new ctx.Uint8Array(3);
+                let report, issue;
+                try { report = a.setFromBase64("a".repeat(n)+"#",{lastChunkHandling:policy}); }
+                catch (e) { issue=e.message; }
+                console.error("Tail",JSON.stringify([n,policy,report,issue,Array.from(a)]));
+              }
+            }
+          }
+          throw error;
+        }
         if (resourceEffectMetadata(row,profile)) {
           const traced = realm(row,harness);
           const finish = monitorResourceEffects(traced,row.path);
