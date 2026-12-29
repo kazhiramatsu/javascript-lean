@@ -46665,6 +46665,7 @@
     "test/built-ins/Atomics/store/bigint/good-views.js",
     "test/built-ins/Atomics/store/good-views.js"
   ],
+  "atomicLockFree": [],
   "atomicLockFreeBig": [
     "test/built-ins/Atomics/isLockFree/bigint/expected-return-value.js"
   ],
@@ -46683,5 +46684,14 @@
   "typedRABWindow": [
     "test/built-ins/TypedArray/prototype/slice/resizable-buffer.js",
     "test/built-ins/TypedArray/prototype/subarray/resizable-buffer.js"
+  ],
+  "moduleShadow": [
+    "test/built-ins/ShadowRealm/prototype/importValue/import-value.js",
+    "test/built-ins/ShadowRealm/prototype/importValue/throws-if-import-value-does-not-exist.js",
+    "test/built-ins/ShadowRealm/prototype/importValue/throws-typeerror-import-syntax-error.js",
+    "test/built-ins/ShadowRealm/prototype/importValue/throws-typeerror-import-throws.js"
+  ],
+  "iteratorGuestLazy": [
+    "test/staging/sm/Iterator/prototype/lazy-methods-from-other-global.js"
   ]
 }
