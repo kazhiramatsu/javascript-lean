@@ -2307,7 +2307,10 @@ def modesAndDiagnostics:
   and ([.diagnostics.proofs[] | select(.profile == "blockSwitchResult")] | length) == 2
   and .summary.pending["Enumeration order"] == 1
   and ([.diagnostics.proofs[] | select(.profile == "forInResize")] | length) == 1
-  and .summary.pending["Implementation-defined approximation"] == 20
+  and .summary.pending["Implementation-defined approximation"] == 24
+  and ([.diagnostics.proofs[] | select(.profile == "mathApprox")] as $cases
+    | ($cases | length) == 4 and all($cases[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "powerBoundary")] | length) == 3
   and ([.diagnostics.proofs[] | select(.profile == "iteratorProposalProperties")] as $cases
     | ($cases | length) == 9 and all($cases[]; .modes == ["sloppy","strict"]

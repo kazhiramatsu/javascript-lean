@@ -5005,8 +5005,11 @@ const modules = [
   "ObjectDateDisplayFields", "ObjectDateDisplay", "Test262DateDisplayRealm",
   "Test262DateDisplayInvalidRun", "Test262DateDisplayInvalidRead", "Test262DateDisplayInvalid",
   "ObjectDateCanonical", "Test262DateEnglishRun", "Test262DateEnglishRead", "Test262DateEnglish",
+  "Test262MathApproxIdeal", "Test262MathApproxChoice", "Test262MathApproxRun",
+  "Test262MathApproxRead", "Test262MathApprox",
 ];
 const checks = [
+  "Test262MathApproxTests",
   "ObjectDateCanonicalTests",
   "Test262DateEnglishAudit", "Test262DateEnglishBoundary", "Test262DateEnglishOrdinary",
   "Test262DateEnglishWrong",

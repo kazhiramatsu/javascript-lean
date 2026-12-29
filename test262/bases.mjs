@@ -1453,6 +1453,7 @@ const groups = {
   ReplayArraySparseExit: ["ArraySparseExit"],
   ReplayArraySparseProxy: ["ArraySparseProxy"],
   ReplayArraySparseSplice: ["ArraySparseSplice"],
+  ReplayMathApprox: ["MathApprox"],
   ReplayArrayJoinNumbers: ["ArrayJoinNumbers"],
   ReplayArrayJoinGrowth: ["ArrayJoinGrowth"],
   ReplayTypedJoinGrowth: ["TypedJoinGrowth"],
