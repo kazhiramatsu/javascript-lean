@@ -1767,6 +1767,7 @@ const groups = {
   ReplayStringPatternCursor: ["StringPatternCursor"],
   ReplayStringPatternObject: ["StringPatternObject"],
   ReplayStringPatternBorrow: ["StringPatternBorrow"],
+  ReplayStringPatternTemplate: ["StringPatternTemplate"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
