@@ -1,0 +1,19 @@
+namespace Case0
+
+def raw := include_str "Case0.raw"
+def header := include_str "Case0.header"
+def body := include_str "Case0.body"
+def proposal : Runtime.Tokens × BufferSlots.Program :=
+  bufferSlots% "Case0.body"
+
+theorem bind : raw = header ++ body := by kernel_rfl
+theorem comment : headerOK header = true := by kernel_rfl
+theorem lex : BufferSlots.lex body = .ok proposal.1 := by kernel_rfl
+theorem parse : BufferSlots.parse proposal.1 = some proposal.2 := by kernel_rfl
+theorem evaluated : BufferSlots.approved true proposal.2 = true := by kernel_rfl
+theorem proved : ∀ strict, BufferSlots.Verified true strict (script strict raw) :=
+  BufferSlots.verified bind comment lex parse evaluated
+
+end Case0
+#print axioms Case0.proved
+#eval echo Case0.raw
