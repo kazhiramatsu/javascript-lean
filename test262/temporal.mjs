@@ -10,6 +10,7 @@ import { Script } from "node:vm";
 import { concatMetadata, concatIntrinsics, concatStepPath, concatStepMessage, validateConcatStep,
   concatStepCapabilities, checkConcatStepCases } from "./iterator-concat.mjs";
 import { upsertMetadata } from "./upsert.mjs";
+import { isOrdinal, observeOrdinal } from "./temporal-ordinal.mjs";
 import { moveProfile, moveProfiles, observeMove } from "./temporal-move.mjs";
 import { isBoundary, observeBoundary } from "./temporal-boundary.mjs";
 import { isChain, observeChain } from "./temporal-chain.mjs";
@@ -52,6 +53,7 @@ const profiles = {
   temporalMerge: ["temporalHelpers.js"],
   temporalEnd: [],
   temporalSeries: ["temporalHelpers.js"],
+  temporalOrdinal: [],
   temporalMoveDate: ["temporalHelpers.js"],
   temporalMoveTime: ["temporalHelpers.js"],
   temporalMoveZoned: ["temporalHelpers.js"],
@@ -91,7 +93,10 @@ export const temporalProfile = profile => Object.hasOwn(profiles,profile);
 export function temporalMetadata(row,profile) {
   const { path } = row;
   assert.ok(temporalProfile(profile),path);
-  if (moveProfiles.has(profile)) {
+  if (profile === "temporalOrdinal") {
+    assert.ok(isOrdinal(path),path);
+    assert.deepEqual(row.features,["Temporal"],path);
+  } else if (moveProfiles.has(profile)) {
     assert.equal(moveProfile(path),profile,path);
     assert.deepEqual(row.features,["Temporal","Intl.Era-monthcode"],path);
   } else if (profile === "temporalBoundary" || profile === "temporalChain" || profile === "temporalMerge" || profile === "temporalDay" || profile === "temporalSeries") {
@@ -248,7 +253,7 @@ if (process.argv[1] === entry) {
     checkCalendars(Intl.supportedValuesOf("calendar"));
   if (cases.some(c => c.profile === "temporalRegion"))
     checkRegions(id => new Temporal.ZonedDateTime(0n,id).timeZoneId);
-  if (cases.some(c => c.profile === "temporalMerge" || c.profile === "temporalDay" || c.profile === "temporalSeries" || c.profile === "temporalChain" || c.profile === "temporalBoundary" || moveProfiles.has(c.profile))) checkCivilTables();
+  if (cases.some(c => c.profile === "temporalMerge" || c.profile === "temporalDay" || c.profile === "temporalSeries" || c.profile === "temporalChain" || c.profile === "temporalBoundary" || moveProfiles.has(c.profile) || c.profile === "temporalOrdinal")) checkCivilTables();
   if (cases.some(c => c.profile === "temporalEra"))
     assert.ok(Intl.supportedValuesOf("calendar").includes("gregory"),"missing Gregorian calendar");
   const scripts = new Map(helpers.map(([name,source]) =>
@@ -332,6 +337,7 @@ if (process.argv[1] === entry) {
           if (item.profile === "temporalZone" || item.profile === "temporalRegion")
             observeZone(row,script,ctx,initialized(row));
           if (item.profile === "temporalNow") observeNow(row,script,ctx,initialized(row));
+          if (item.profile === "temporalOrdinal") observeOrdinal(row,script,ctx,initialized(row));
           if (moveProfiles.has(item.profile)) observeMove(row,script,ctx,initialized(row));
           if (item.profile === "temporalBoundary") observeBoundary(row,script,ctx,initialized(row));
           if (item.profile === "temporalChain") observeChain(row,script,ctx,initialized(row));
