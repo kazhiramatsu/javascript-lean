@@ -4770,8 +4770,18 @@ const modules = [
   "Test262ArrayJoinNumbersGroup", "Test262ArrayJoinNumbersJoin", "Test262ArrayJoinNumbersLoop",
   "Test262ArrayJoinNumbers", "Test262ArrayJoinNumbersStage",
   "Test262DateObjectIdentityRun", "Test262DateObjectIdentityRead", "Test262DateObjectIdentity",
+  "ObjectContract", "ObjectContractExit", "ObjectContractCalls", "ObjectContractEffects",
+  "ObjectContractDefine", "Test262ArgumentSequence",
+  "Test262ArgumentBagTagBuild", "Test262ArgumentBagTagRun", "Test262ArgumentBagTagRead",
+  "Test262ArgumentBagTag",
+  "Test262UriBitsWindow", "Test262UriBitsMask", "Test262UriBitsMachine", "Test262UriBitsExact",
+  "Test262UriBitsArithmetic", "Test262UriBitsField", "Test262UriBits",
 ];
 const checks = [
+  "Test262UriBitsTests",
+  "Test262ArgumentBagTagAudit", "Test262ArgumentBagTagBoundary", "Test262ArgumentBagTagOrdinary",
+  "Test262ArgumentBagTagWrong",
+  "ObjectContractTests", "Test262ArgumentSequenceTests",
   "Test262DateObjectIdentityAudit", "Test262DateObjectIdentityBoundary",
   "Test262DateObjectIdentityOrdinary", "Test262DateObjectIdentityWrong",
   "Test262ArrayJoinNumbersTests",
@@ -8333,6 +8343,7 @@ const profiles = {
   dateInheritedProperty: { phase: "positive", template: "DateInheritedProperty", includes: ["propertyHelper.js"] },
   globalLockedShadow: { phase: "positive", template: "GlobalLockedShadow" },
   dateObjectIdentity: { phase: "positive", template: "DateObjectIdentity" },
+  argumentBagTag: { phase: "positive", template: "ArgumentBagTag" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -9226,6 +9237,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/Object/defineProperties/15.2.3.7-2-16.js","argumentBagTag"],
   ["test/built-ins/Object/S15.2.2.1_A2_T5.js","dateObjectIdentity"],
   ["test/built-ins/Object/defineProperty/15.2.3.6-4-625gs.js","globalLockedShadow"],
   ["test/built-ins/Object/defineProperty/15.2.3.6-3-171-1.js","dateInheritedProperty"],

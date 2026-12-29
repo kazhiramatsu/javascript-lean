@@ -630,6 +630,7 @@ export function compareAssignments(harness) {
     ["DateInheritedProperty",2,2,"properties"],
     ["GlobalLockedShadow",2,1,"false"],
     ["DateObjectIdentity",2,2,"false"],
+    ["ArgumentBagTag",1,2,"false"],
     ["DescriptorDiagnostic",2,2,"properties"],
   ]) {
     for (const [suffix, total, valid, include = helper] of [
