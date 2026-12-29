@@ -1194,6 +1194,7 @@ const groups = {
   ReplayTypedSetOffset: ["TypedSetOffset"],
   ReplayTypedSetResize: ["TypedSetResize"],
   ReplayTypedImmutableGate: ["TypedImmutableGate"],
+  ReplayTypedImmutableSpecies: ["TypedImmutableSpecies"],
   ReplayTypedCtorNew: ["TypedSetRetry", "TypedSetCastResize", "TypedSetCoerce", "TypedFillCoerce", "TypedChangeInvalid", "TypedChangeBorrow", "TypedSortGate", "TypedSliceAlias", "TypedCtorPop", "TypedCtorObject", "TypedFromTruncate", "TypedOfEdit", "TypedFromEdit", "TypedCtorNew"],
   ReplayTypedCtorBuffer: ["TypedCtorBuffer"],
   ReplayTypedCtorDetach: ["TypedCtorDetach"],
