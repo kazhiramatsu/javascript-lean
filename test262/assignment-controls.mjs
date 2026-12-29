@@ -6,6 +6,7 @@ import { compareResizeJoin } from "./typed-join-controls.mjs";
 import { comparePrimitiveSet } from "./typed-set-controls.mjs";
 import { closeControl, compareEntryClose } from "./entry-close-controls.mjs";
 import { arrayPrintHost } from "./array-print.mjs";
+import { constructors, verifyResizeHelpers } from "./for-of-resize.mjs";
 import { factoryHost, scriptContext } from "./realm.mjs";
 import { regExpSetFoldControls, observeRegExpSetFoldControl } from "./regexp-set-fold.mjs";
 
@@ -605,6 +606,7 @@ export function compareAssignments(harness) {
     ["EnumerateTrapMissing",2,2,"traps"],
     ["EnumerateTrapKeys",2,2,"false"],
     ["ProxyLineage",3,2,"traps"],
+    ["TypedFreeze",3,1,"view"],
     ["DescriptorDiagnostic",2,2,"properties"],
   ]) {
     for (const [suffix, total, valid, include = helper] of [
@@ -626,8 +628,15 @@ export function compareAssignments(harness) {
     for (const strict of mode === "both" ? [false, true] : [mode === "strict"]) {
       const reports = [], prints = [];
       const asyncCall = compare === "notify";
+      const resize = compare === "view" || compare === "viewArray";
+      const helpers = ["assert.js", "sta.js"];
+      if (compare === "viewArray") helpers.push("compareArray.js");
+      if (resize) {
+        helpers.push("resizableArrayBufferUtils.js");
+        verifyResizeHelpers({path:id, harness:helpers}, harness, compare === "viewArray");
+      }
       const codeGeneration = {
-        strings: ["eval","evalProperties","statementEval","emptyFunction"].includes(compare), wasm: false,
+        strings: resize || ["eval","evalProperties","statementEval","emptyFunction"].includes(compare), wasm: false,
       };
       const ctx = asyncCall ? createContext({
         print: value => prints.push(value),
@@ -635,7 +644,6 @@ export function compareAssignments(harness) {
       }, { codeGeneration, microtaskMode: "afterEvaluate" }) : scriptContext({ codeGeneration });
       const checkPrint = compare === "storePrint" ? arrayPrintHost(ctx) : undefined;
       const checkRealms = compare === "realm" ? factoryHost(ctx, 1) : undefined;
-      const helpers = ["assert.js", "sta.js"];
       if (compare === "async" || asyncCall) helpers.push("doneprintHandle.js");
       if (compare === "true" || compare === "emptyFunction") helpers.push("compareArray.js");
       if (compare === "iterator") helpers.push("compareArray.js", "compareIterator.js", "regExpUtils.js");
@@ -645,6 +653,7 @@ export function compareAssignments(harness) {
       for (const name of helpers) {
         new Script(harness.get(name), { filename: name }).runInContext(ctx, { timeout: 1000 });
       }
+      if (resize) constructors(ctx,id);
       if (asyncCall) {
         new Script("$DONE = (done => value => { record(value); return done(value); })($DONE);")
           .runInContext(ctx, { timeout: 1000 });
