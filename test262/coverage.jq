@@ -1442,6 +1442,8 @@ def typedArraysAndOperators:
   and .profiles.iteratorGuestHelper.files >= 1 and .profiles.iteratorGuestHelper.variants == 2 * .profiles.iteratorGuestHelper.files
   and .profiles.typedCtorCopy.files >= 13 and .profiles.typedCtorCopy.variants == 2 * .profiles.typedCtorCopy.files
   and .profiles.asyncAtomicNotify.files >= 3 and .profiles.asyncAtomicNotify.variants == 2 * .profiles.asyncAtomicNotify.files
+  and .profiles.iteratorResultCopy.files >= 2 and .profiles.iteratorResultCopy.variants == 2 * .profiles.iteratorResultCopy.files
+  and .profiles.asyncAtomicDeadline.files >= 1 and .profiles.asyncAtomicDeadline.variants == 2 * .profiles.asyncAtomicDeadline.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1652,6 +1654,7 @@ def arraysAndModules:
         or .profile == "moduleResourceScope" or .profile == "moduleResourceHook"
         or .profile == "moduleObject"
         or .profile == "moduleShadow"
+        or .profile == "moduleHelper" or .profile == "moduleNoDone" or .profile == "moduleDeclaration" or .profile == "moduleCatch" or .profile == "moduleChain"
         or .profile == "moduleDeferredCycle" or .profile == "moduleDeferredCycleAsync"
         or .profile == "moduleDeferredAsync" or .profile == "moduleDeferredOrder" or .profile == "moduleDeferredSyntax"
         or .profile == "asyncSourceRefusal"
@@ -1722,6 +1725,16 @@ def arraysAndModules:
   and ([.proofs[] | select(.profile == "moduleObject") | .dependencies | length] | sort) == [0,0,0]
   and .profiles.moduleShadow.files >= 4 and .profiles.moduleShadow.variants == .profiles.moduleShadow.files
   and ([.proofs[] | select(.profile == "moduleShadow") | .dependencies | length] | sort) == [1,1,1,1]
+  and .profiles.moduleHelper.files >= 1 and .profiles.moduleHelper.variants == .profiles.moduleHelper.files
+  and ([.proofs[] | select(.profile == "moduleHelper") | .dependencies | length] | sort) == [0]
+  and .profiles.moduleNoDone.files >= 1 and .profiles.moduleNoDone.variants == .profiles.moduleNoDone.files
+  and ([.proofs[] | select(.profile == "moduleNoDone") | .dependencies | length] | sort) == [0]
+  and .profiles.moduleDeclaration.files >= 1 and .profiles.moduleDeclaration.variants == .profiles.moduleDeclaration.files
+  and ([.proofs[] | select(.profile == "moduleDeclaration") | .dependencies | length] | sort) == [0]
+  and .profiles.moduleCatch.files >= 1 and .profiles.moduleCatch.variants == .profiles.moduleCatch.files
+  and ([.proofs[] | select(.profile == "moduleCatch") | .dependencies | length] | sort) == [0]
+  and .profiles.moduleChain.files >= 1 and .profiles.moduleChain.variants == .profiles.moduleChain.files
+  and ([.proofs[] | select(.profile == "moduleChain") | .dependencies | length] | sort) == [1]
   and .profiles.moduleDeferredCycle.files >= 4 and .profiles.moduleDeferredCycle.variants == .profiles.moduleDeferredCycle.files
   and .profiles.moduleDeferredCycleAsync.files >= 1 and .profiles.moduleDeferredCycleAsync.variants == .profiles.moduleDeferredCycleAsync.files
   and ([.proofs[] | select(.profile == "moduleDeferredCycle") | .dependencies | length] | sort) == [0,1,1,3]
@@ -1927,7 +1940,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 11749 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 11765 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1
