@@ -34,6 +34,7 @@ import Test262ListActuals
 import Test262NumberGlobals
 import Test262GradualUnderflow
 import Test262AnnexBarrier
+import Test262AnnexScript
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -412,6 +413,14 @@ private def annexBarrierCandidate (body : String) : Bool :=
     | some p => AnnexBarrier.check p
     | none => false
 
+private def annexScriptCandidate (body : String) : Bool :=
+  match AnnexScript.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AnnexScript.parse ts with
+    | some p => AnnexScript.checkKind false p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["callMember"] => do
@@ -601,6 +610,10 @@ private def choose (kind header body : String) : Option String :=
   | ["annexBarrier"] => do
     guard (headerOK header)
     guard (annexBarrierCandidate body)
+    return kind
+  | ["annexScript"] => do
+    guard (headerOK header)
+    guard (annexScriptCandidate body)
     return kind
   | _ => none
 

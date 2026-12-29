@@ -1320,6 +1320,7 @@ def typedArraysAndOperators:
   and .profiles.dynamicLookup.files >= 6 and .profiles.dynamicLookup.variants == 2 * .profiles.dynamicLookup.files
   and .profiles.dynamicConstruction.files >= 4 and .profiles.dynamicConstruction.variants == 2 * .profiles.dynamicConstruction.files
   and .profiles.typedRelative.files >= 8 and .profiles.typedRelative.variants == 2 * .profiles.typedRelative.files
+  and .profiles.annexScript.files >= 106 and .profiles.annexScript.variants == .profiles.annexScript.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1649,7 +1650,8 @@ def modesAndDiagnostics:
   and ([.diagnostics.proofs[] | select(.profile == "regExpStatementRendering")] | length) == 6
   and ([.diagnostics.proofs[] | select(.profile == "arrowTemplate")] | length) == 1
   and ([.diagnostics.proofs[] | select(.profile == "asyncRendering")] | length) == 12
-  and .summary.pending["Switch completion"] == 2
+  and .summary.pending["Switch completion"] == 8
+  and ([.diagnostics.proofs[] | select(.profile == "annexScriptSwitch")] | length) == 6
   and ([.diagnostics.proofs[] | select(.profile == "blockSwitchResult")] | length) == 2
   and .summary.pending["Enumeration order"] == 1
   and ([.diagnostics.proofs[] | select(.profile == "forInResize")] | length) == 1
@@ -1685,6 +1687,7 @@ def modesAndDiagnostics:
   and all(.diagnostics.proofs[];
     (if .profile == "moduleOrderEdition" then .modes == ["module"] and (.dependencies | length) == 5
       and all(.dependencies[]; (.sha256 | test("^[a-f0-9]{64}$")))
+     elif .profile == "annexScriptSwitch" then .modes == ["sloppy"] and .dependencies == null
      elif .profile == "classPrivateClosedStrict" then .modes == ["strict"] and .dependencies == null
      elif .profile == "asyncDynamicClock" then
        (.path | endswith("/await-import-evaluation.js")) and .modes == ["sloppy","strict"]
