@@ -1,12 +1,13 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { htmlDDATyped, validateHTMLDDA } from "./html-dda-plan.mjs";
+import { htmlDDATyped, needsDirectEval, validateHTMLDDA } from "./html-dda-plan.mjs";
 
 function request(packet) {
   const calls = validateHTMLDDA(packet);
   const child = fileURLToPath(new URL("./html-dda-child.mjs", import.meta.url));
-  const result = spawnSync(process.execPath, ["--disallow-code-generation-from-strings", child], {
+  const argv = needsDirectEval(packet) ? [child] : ["--disallow-code-generation-from-strings", child];
+  const result = spawnSync(process.execPath, argv, {
     encoding: "utf8", input: JSON.stringify(packet), timeout: 6500, maxBuffer: 1024 * 1024,
     env: { NODE_OPTIONS: "", LANG: "C" }, killSignal: "SIGKILL",
   });

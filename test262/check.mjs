@@ -4003,8 +4003,14 @@ const modules = [
   "Test262TypedRABSpeciesRead", "Test262TypedRABSpeciesSyntax", "Test262TypedRABSpeciesMachine",
   "Test262TypedRABSpeciesOrder", "Test262TypedRABSpeciesRun", "Test262TypedRABSpeciesBytes",
   "Test262TypedRABSpeciesSplit", "Test262TypedRABSpeciesCross", "Test262TypedRABSpecies",
+  "Test262HTMLDDANullishOps", "Test262HTMLDDANullishGrammar", "Test262HTMLDDANullishEval",
+  "Test262HTMLDDANullishBasic", "Test262HTMLDDANullishEffects", "Test262HTMLDDANullishOptional",
+  "Test262HTMLDDANullishRun", "Test262HTMLDDANullishScan", "Test262HTMLDDANullishTerms",
+  "Test262HTMLDDANullishCases", "Test262HTMLDDANullishRead", "Test262HTMLDDANullish",
 ];
 const checks = [
+  "Test262HTMLDDANullishAudit", "Test262HTMLDDANullishOrdinary", "Test262HTMLDDANullishWrong",
+  "Test262HTMLDDANullishBoundary",
   "Test262TypedRABSpeciesTests",
   "Test262AsyncAtomicPairTests",
   "Test262TypedRABSliceTests",
@@ -7537,6 +7543,7 @@ const profiles = {
   htmlDDAReflect: { phase: "positive", template: "HTMLDDAReflect", includes: ["sm/assertThrowsValue.js", "sm/non262-Reflect-shell.js", "deepEqual.js"] },
   typedRABSlice: { phase: "positive", template: "TypedRABSlice", includes: ["compareArray.js","resizableArrayBufferUtils.js"] },
   typedRABSpecies: { phase: "positive", template: "TypedRABSpecies", includes: ["compareArray.js","resizableArrayBufferUtils.js"] },
+  htmlDDANullish: { phase: "positive", template: "HTMLDDANullish" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -9619,6 +9626,7 @@ export function selectorFor(kind) {
   if (kind === "htmlDDADelegate") return "test262/SuggestHTMLDDADelegate.lean";
   if (kind === "htmlDDAHeritage") return "test262/SuggestHTMLDDAHeritage.lean";
   if (kind === "htmlDDAReflect") return "test262/SuggestHTMLDDAReflect.lean";
+  if (kind === "htmlDDANullish") return "test262/SuggestHTMLDDANullish.lean";
   if (kind === "iteratorHTMLDDA") return "test262/SuggestIteratorHTMLDDA.lean";
   if (kind === "iteratorHTMLDDAFilter") return "test262/SuggestIteratorHTMLDDAFilter.lean";
   if (kind === "boundInvocation") return "test262/SuggestBoundInvocation.lean";

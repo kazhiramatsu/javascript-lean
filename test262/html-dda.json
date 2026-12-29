@@ -367,5 +367,14 @@
       0,
       0
     ]
+  },
+  "test/staging/sm/expressions/nullish-coalescing.js": {
+    "profile": "htmlDDANullish",
+    "sha256": "a24ad864d09bcf3ff91675cbfd9615ef7a65197d1f43785f6b393c0b9e0b0a6d",
+    "calls": [
+      0,
+      0,
+      0
+    ]
   }
 }

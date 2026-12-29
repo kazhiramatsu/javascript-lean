@@ -1370,6 +1370,7 @@ const groups = {
   ReplayHTMLDDADelegate: ["HTMLDDADelegate"],
   ReplayHTMLDDAHeritage: ["HTMLDDAHeritage"],
   ReplayHTMLDDAReflect: ["HTMLDDAReflect"],
+  ReplayHTMLDDANullish: ["HTMLDDANullish"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

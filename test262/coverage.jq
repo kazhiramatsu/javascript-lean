@@ -1486,6 +1486,7 @@ def typedArraysAndOperators:
   and .profiles.htmlDDAReflect.files >= 1 and .profiles.htmlDDAReflect.variants == 2 * .profiles.htmlDDAReflect.files
   and .profiles.typedRABSlice.files >= 2 and .profiles.typedRABSlice.variants == 2 * .profiles.typedRABSlice.files
   and .profiles.typedRABSpecies.files >= 1 and .profiles.typedRABSpecies.variants == 2 * .profiles.typedRABSpecies.files
+  and .profiles.htmlDDANullish.files >= 1 and .profiles.htmlDDANullish.variants == 2 * .profiles.htmlDDANullish.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
