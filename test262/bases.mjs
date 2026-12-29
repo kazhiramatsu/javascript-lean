@@ -875,6 +875,7 @@ const groups = {
   ReplayModules: [
     "AsyncSourceIndirect",
     "AsyncSourceRefusal",
+    "ModuleDeferred", "ModuleDeferredPrivate",
     "AsyncSourceAwait", "ModuleSourceExport", "ModuleSourceRealm", "ModuleSourceRealmHelper",
     "ModuleOrder", "ModuleOrderEdition",
     "ModuleJSON", "ModuleJSONProperty", "ModuleAsyncJSON",

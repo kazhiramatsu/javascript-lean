@@ -64,6 +64,36 @@ export function measureDeferred(test,harness) {
   }));
 }
 
+export const deferredConflicts = Object.freeze({
+  moduleDeferred: {
+    message:"It triggers evaluation",
+    names:["trigger-exported-string-super-property-set-exported.js",
+      "trigger-not-exported-string-super-property-set-exported.js"],
+  },
+  moduleDeferredPrivate: {
+    message:"Expected a TypeError to be thrown but no exception was thrown at all",
+    names:["ignore-private-name-access.js"],
+  },
+});
+
+export const deferredRoot = "test/language/import/import-defer/evaluation-triggers/";
+
+export function deferredDifference(path) {
+  const mismatch = deferredConflicts[deferredProfile(path)];
+  return mismatch?.names.some(n => deferredRoot+n === path) ? mismatch.message : null;
+}
+
+// Reproduce both the original assertion and the complete effect trace.
+// Positive observations and engine disagreements must use different paths.
+export function observeDeferred(test,harness,disagreement = false) {
+  const { row } = test, path = row.path;
+  const failure = deferredDifference(path);
+  assert.equal(failure !== null,disagreement,path);
+  const events = !failure && manifest.roots[path].evaluates ? ["dep"] : [];
+  assert.deepEqual(measureDeferred(test,harness),{failure,events},path);
+  return 1;
+}
+
 function install({row,source,dependencies}) {
   const root = "./" + basename(row.path);
   const files = new Map([[root,source],...dependencies.map(d => [d.specifier,d.source])]);
@@ -114,6 +144,33 @@ async function check(test) {
   graph.verify();
   assert.ok(Array.isArray(globalThis.evaluations),row.path);
   return {failure,events:globalThis.evaluations};
+}
+
+// The upstream trigger tests ignore the actual value of "then". Compare
+// this separately to ModuleDeferred.then_absent before and after ownKeys.
+// The experimental host leaks the hoisted binding but does not evaluate
+// the body on those reads. Count this separately from Test262 coverage.
+export function compareDeferredKeys() {
+  const exe = process.env.TEST262_TEMPORAL_NODE;
+  assert.ok(exe && isAbsolute(exe),"expected pinned Node "+runtime);
+  const child = "globalThis.entries.push('ran');export function then(cb){cb()}";
+  const source = `
+import defer * as ns from "data:text/javascript,${encodeURIComponent(child)}";
+globalThis.entries = [];
+function inspect() {
+  const d = Object.getOwnPropertyDescriptor(ns,"then");
+  return [typeof ns.then, "then" in ns, typeof d?.value, entries.length];
+}
+const before = inspect();
+const own = Reflect.ownKeys(ns).map(String);
+const after = inspect();
+console.log(JSON.stringify([process.version,ns[Symbol.toStringTag],before,own,after,entries]));`;
+  const result = JSON.parse(execFileSync(exe,[
+    flag,"--unhandled-rejections=strict","--input-type=module","--eval",source,
+  ],{encoding:"utf8",timeout:10000,stdio:"pipe",env:{...process.env,NODE_OPTIONS:""}}));
+  assert.deepEqual(result,[runtime,"Deferred Module",["function",true,"function",0],
+    ["then","Symbol(Symbol.toStringTag)"],["function",true,"function",1],["ran"]]);
+  return {runtime,flag,reads:6,differences:6,evaluations:1};
 }
 
 if (process.argv[1] === entry) {
