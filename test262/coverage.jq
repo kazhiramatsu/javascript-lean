@@ -1364,6 +1364,7 @@ def typedArraysAndOperators:
   and .profiles.thisDynamicStrict.files >= 8 and .profiles.thisDynamicStrict.variants == .profiles.thisDynamicStrict.files
   and .profiles.thisDynamicSloppy.files >= 13 and .profiles.thisDynamicSloppy.variants == .profiles.thisDynamicSloppy.files
   and .profiles.thisDynamic.files >= 6 and .profiles.thisDynamic.variants == 2 * .profiles.thisDynamic.files
+  and .profiles.iteratorLazy.files >= 4 and .profiles.iteratorLazy.variants == 2 * .profiles.iteratorLazy.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1802,7 +1803,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 11419 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 11435 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1

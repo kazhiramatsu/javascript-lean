@@ -1240,6 +1240,7 @@ const groups = {
   ReplayIteratorLive: ["IteratorLive"],
   ReplayIteratorPass: ["IteratorPass"],
   ReplayIteratorConsumer: ["IteratorConsumer"],
+  ReplayIteratorLazy: ["IteratorLazy"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

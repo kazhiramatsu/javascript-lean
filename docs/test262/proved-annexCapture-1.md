@@ -1,0 +1,22 @@
+# annexCapture · 1–16 of 16
+
+[Test262 proof coverage](coverage.md#proved-files) · [Proof profiles](../../test262/README.md#what-lean-proves)
+
+| Source | Expected outcome | Modes |
+| --- | --- | --- |
+| [<code>annexB/language/function-code/block-decl-func-block-scoping.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/language/function-code/block-decl-func-block-scoping.js) | Normal completion | sloppy |
+| [<code>annexB/language/function-code/if-decl-else-decl-a-func-block-scoping.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/language/function-code/if-decl-else-decl-a-func-block-scoping.js) | Normal completion | sloppy |
+| [<code>annexB/language/function-code/if-decl-else-decl-b-func-block-scoping.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/language/function-code/if-decl-else-decl-b-func-block-scoping.js) | Normal completion | sloppy |
+| [<code>annexB/language/function-code/if-decl-else-stmt-func-block-scoping.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/language/function-code/if-decl-else-stmt-func-block-scoping.js) | Normal completion | sloppy |
+| [<code>annexB/language/function-code/if-decl-no-else-func-block-scoping.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/language/function-code/if-decl-no-else-func-block-scoping.js) | Normal completion | sloppy |
+| [<code>annexB/language/function-code/if-stmt-else-decl-func-block-scoping.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/language/function-code/if-stmt-else-decl-func-block-scoping.js) | Normal completion | sloppy |
+| [<code>annexB/language/function-code/switch-case-func-block-scoping.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/language/function-code/switch-case-func-block-scoping.js) | Normal completion | sloppy |
+| [<code>annexB/language/function-code/switch-dflt-func-block-scoping.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/language/function-code/switch-dflt-func-block-scoping.js) | Normal completion | sloppy |
+| [<code>annexB/language/global-code/block-decl-global-block-scoping.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/language/global-code/block-decl-global-block-scoping.js) | Normal completion | sloppy |
+| [<code>annexB/language/global-code/if-decl-else-decl-a-global-block-scoping.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/language/global-code/if-decl-else-decl-a-global-block-scoping.js) | Normal completion | sloppy |
+| [<code>annexB/language/global-code/if-decl-else-decl-b-global-block-scoping.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/language/global-code/if-decl-else-decl-b-global-block-scoping.js) | Normal completion | sloppy |
+| [<code>annexB/language/global-code/if-decl-else-stmt-global-block-scoping.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/language/global-code/if-decl-else-stmt-global-block-scoping.js) | Normal completion | sloppy |
+| [<code>annexB/language/global-code/if-decl-no-else-global-block-scoping.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/language/global-code/if-decl-no-else-global-block-scoping.js) | Normal completion | sloppy |
+| [<code>annexB/language/global-code/if-stmt-else-decl-global-block-scoping.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/language/global-code/if-stmt-else-decl-global-block-scoping.js) | Normal completion | sloppy |
+| [<code>annexB/language/global-code/switch-case-global-block-scoping.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/language/global-code/switch-case-global-block-scoping.js) | Normal completion | sloppy |
+| [<code>annexB/language/global-code/switch-dflt-global-block-scoping.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/language/global-code/switch-dflt-global-block-scoping.js) | Normal completion | sloppy |
