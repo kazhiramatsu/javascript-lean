@@ -447,6 +447,9 @@ const groups = {
   ReplayActivationScope: [
     "ActivationScopeStrict", "ActivationScopeSloppy",
   ],
+  ReplayAtomicAccess: [
+    "AtomicAccessBoth", "AtomicAccessHelpers", "AtomicAccessTyped", "AtomicAccess",
+  ],
   ReplayEval: [
     "ArrowEnvironmentSloppy", "ArrowEnvironment", "ArrowEnvironmentStrict",
     "ArrowSuper",

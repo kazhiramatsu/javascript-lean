@@ -47,6 +47,7 @@ import Test262ThisDynamic
 import Test262ThisReplace
 import Test262CallActivation
 import Test262ActivationScope
+import Test262AtomicAccess
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -649,6 +650,38 @@ private def activationScopeStrictCandidate (body : String) : Bool :=
     | some p => ActivationScope.succeeds true p
     | none => false
 
+private def atomicAccessCandidate (body : String) : Bool :=
+  match AtomicAccess.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AtomicAccess.parse ts with
+    | some p => AtomicAccess.checkAs .core p
+    | none => false
+
+private def atomicAccessTypedCandidate (body : String) : Bool :=
+  match AtomicAccess.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AtomicAccess.parse ts with
+    | some p => AtomicAccess.checkAs .typed p
+    | none => false
+
+private def atomicAccessHelpersCandidate (body : String) : Bool :=
+  match AtomicAccess.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AtomicAccess.parse ts with
+    | some p => AtomicAccess.checkAs .atomics p
+    | none => false
+
+private def atomicAccessBothCandidate (body : String) : Bool :=
+  match AtomicAccess.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AtomicAccess.parse ts with
+    | some p => AtomicAccess.checkAs .both p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["callMember"] => do
@@ -942,6 +975,22 @@ private def choose (kind header body : String) : Option String :=
   | ["activationScopeSloppy"] => do
     guard (headerOK header)
     guard (activationScopeSloppyCandidate body)
+    return kind
+  | ["atomicAccessBoth"] => do
+    guard (headerOK header)
+    guard (atomicAccessBothCandidate body)
+    return kind
+  | ["atomicAccessHelpers"] => do
+    guard (headerOK header)
+    guard (atomicAccessHelpersCandidate body)
+    return kind
+  | ["atomicAccessTyped"] => do
+    guard (headerOK header)
+    guard (atomicAccessTypedCandidate body)
+    return kind
+  | ["atomicAccess"] => do
+    guard (headerOK header)
+    guard (atomicAccessCandidate body)
     return kind
   | _ => none
 

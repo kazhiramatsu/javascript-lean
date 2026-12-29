@@ -1381,6 +1381,10 @@ def typedArraysAndOperators:
   and .profiles.typedTransformCompare.files >= 4 and .profiles.typedTransformCompare.variants == 2 * .profiles.typedTransformCompare.files
   and .profiles.typedFilterOrder.files >= 4 and .profiles.typedFilterOrder.variants == 2 * .profiles.typedFilterOrder.files
   and .profiles.iteratorTrap.files >= 5 and .profiles.iteratorTrap.variants == 2 * .profiles.iteratorTrap.files
+  and .profiles.atomicAccessBoth.files >= 18 and .profiles.atomicAccessBoth.variants == 2 * .profiles.atomicAccessBoth.files
+  and .profiles.atomicAccessHelpers.files >= 16 and .profiles.atomicAccessHelpers.variants == 2 * .profiles.atomicAccessHelpers.files
+  and .profiles.atomicAccessTyped.files >= 25 and .profiles.atomicAccessTyped.variants == 2 * .profiles.atomicAccessTyped.files
+  and .profiles.atomicAccess.files >= 1 and .profiles.atomicAccess.variants == 2 * .profiles.atomicAccess.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
