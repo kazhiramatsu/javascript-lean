@@ -16,6 +16,7 @@ function spec(path) {
     "iterated-array-changed-by-tonumber":"cut",
     "iterator-is-null-as-array-like":"null",
     "returns":"sparse",
+    "iterated-array-with-modified-array-iterator":"pop",
   })[stem];
   if (typeof kind !== "string" || (big && kind !== "generator")) return;
   const feature = big ? "BigInt" : kind === "null" ? "Symbol.iterator" : kind === "sparse" ? "Symbol" : undefined;
@@ -23,12 +24,13 @@ function spec(path) {
 }
 
 export function typedCtorObjectProfile(path) {
-  return spec(path) && "typedCtorObject";
+  const info = spec(path);
+  return info && (info.kind === "pop" ? "typedCtorPop" : "typedCtorObject");
 }
 
 export function typedCtorObjectMetadata(row,profile) {
   const info = spec(row.path);
-  assert.ok(info && profile === "typedCtorObject",row.path);
+  assert.ok(info && profile === typedCtorObjectProfile(row.path),row.path);
   assert.deepEqual([row.phase,row.type,row.flags,row.modes,row.features,row.includes,row.harness],
     ["positive",null,[],["sloppy","strict"],info.features,["testTypedArray.js"],
       ["assert.js","sta.js","testTypedArray.js"]],row.path);
@@ -38,6 +40,7 @@ export function typedCtorObjectPlan(row,source,harness,profile) {
   typedCtorObjectMetadata(row,profile);
   assert.equal(sha256(source),row.sha256,row.path);
   for (const [name,digest] of helpers) assert.equal(sha256(harness.get(name)),digest,name);
+  if (profile === "typedCtorPop") return ctx => observePop(ctx,row.path);
   return ctx => observe(ctx,spec(row.path));
 }
 
@@ -244,6 +247,143 @@ function observe(ctx,{path,kind,big}) {
     assert.equal(completion,undefined,path);
     assert.equal(helpers,1,path);
     assert.equal(cursor,roster.length,path);
+    assert.equal(active,undefined,path);
+  };
+}
+
+// Inspect the roster before user code edits the realm's array iterator.
+// Avoid spreading realm arrays after that point: the edited next would
+// consume the test's captured values, even in setup and assertions.
+function observePop(ctx,path) {
+  const roster = factoryRoster(ctx,false,true);
+  const proto = ctx.Array.prototype;
+  const holder = Object.getPrototypeOf(Reflect.apply(proto.values,new ctx.Array(),[]));
+  const old = Object.getOwnPropertyDescriptor(holder,"next");
+  let cursor = 0, helpers = 0, active;
+  const arrays = new Set(), iterators = new Set();
+
+  function phase(key) {
+    assert.ok(active,path);
+    assert.equal(key,active.expected[active.index++],path);
+  }
+  function install() {
+    const assignment = Object.getOwnPropertyDescriptor(holder,"next");
+    assert.equal(typeof assignment.value,"function",path);
+    assert.notEqual(assignment.value,old.value,path);
+    assert.deepEqual([assignment.writable,assignment.enumerable,assignment.configurable],
+      [true,false,true],path);
+    const watched = new Proxy(assignment.value,{
+      apply(fn,self,args) {
+        phase("next");
+        assert.equal(Object.getPrototypeOf(self),holder,path);
+        assert.equal(args.length,0,path);
+        if (active.step === 0) {
+          assert.ok(!iterators.has(self),path);
+          iterators.add(self);
+          active.receiver = self;
+        }
+        assert.equal(self,active.receiver,path);
+        const result = Reflect.apply(fn,self,args);
+        phase("record");
+        assert.deepEqual(Reflect.ownKeys(result),["value","done"],path);
+        assert.equal(result.done,active.step === 4,path);
+        assert.equal(result.value,active.step === 4 ? undefined : 4-active.step,path);
+        active.step++;
+        return result;
+      },
+    });
+    Object.defineProperty(holder,"next",{...assignment,value:watched});
+    proto.pop = new Proxy(proto.pop,{
+      apply(fn,self,args) {
+        phase("pop");
+        assert.equal(args.length,0,path);
+        assert.equal(Object.getPrototypeOf(self),proto,path);
+        const n = 4-active.step;
+        if (n === 4) {
+          assert.ok(!arrays.has(self),path);
+          arrays.add(self);
+          active.values = self;
+        }
+        assert.equal(self,active.values,path);
+        assert.notEqual(self,active.arg,path);
+        assert.equal(self.length,n,path);
+        for (let i=0;i<n;i++) assert.equal(self[i],i+1,path);
+        const result = Reflect.apply(fn,self,args);
+        assert.equal(result,n || undefined,path);
+        const remaining = Math.max(0,n-1);
+        assert.equal(self.length,remaining,path);
+        assert.equal(remaining in self,false,path);
+        return result;
+      },
+    });
+    return watched;
+  }
+  ctx.assert.sameValue = new Proxy(ctx.assert.sameValue,{
+    apply(fn,self,args) {
+      phase("check");
+      const v = [4,4,3,2,1][active.checks++];
+      assert.equal(args.length,2,path);
+      assert.equal(args[0],v,path);
+      assert.equal(args[1],v,path);
+      return Reflect.apply(fn,self,args);
+    },
+  });
+  ctx.testWithTypedArrayConstructors = new Proxy(ctx.testWithTypedArrayConstructors,{
+    apply(fn,self,args) {
+      assert.equal(helpers++,0,path);
+      assert.equal(args.length,3,path);
+      assert.equal(args[1],null,path);
+      assert.equal(args[2].length,1,path);
+      assert.equal(args[2][0],"passthrough",path);
+      const next = install();
+      const body = new Proxy(args[0],{
+        apply(callback,receiver,pair) {
+          const row = roster[cursor++];
+          assert.equal(pair.length,2,path);
+          assert.equal(pair[0],row.ctor,path);
+          assert.equal(pair[1].name,row.name,path);
+          const expected = ["construct"];
+          for (let i=0;i<5;i++) expected.push("next","pop","record");
+          expected.push("return","check","check","check","check","check");
+          active = {expected,index:0,step:0,checks:0};
+          const wrapper = new Proxy(row.ctor,{
+            construct(C,items,target) {
+              phase("construct");
+              assert.equal(target,wrapper,path);
+              assert.equal(items.length,1,path);
+              const obj = active.arg = items[0];
+              assert.equal(Object.getPrototypeOf(obj),proto,path);
+              assert.ok(!arrays.has(obj),path);
+              arrays.add(obj);
+              assert.equal(obj.length,1,path);
+              assert.equal(obj[0],0,path);
+              assert.equal(holder.next,next,path);
+              const out = Reflect.construct(C,items,C);
+              phase("return");
+              assert.equal(holder.next,next,path);
+              assert.equal(obj.length,1,path);
+              assert.equal(obj[0],0,path);
+              assert.equal(active.values.length,0,path);
+              assert.equal(out.length,4,path);
+              assert.equal(Object.getPrototypeOf(out),C.prototype,path);
+              for (let i=0;i<4;i++) assert.equal(out[i],4-i,path);
+              return out;
+            },
+          });
+          const result = Reflect.apply(callback,receiver,[wrapper,pair[1]]);
+          assert.equal(result,undefined,path);
+          assert.deepEqual([active.index,active.step,active.checks],[expected.length,5,5],path);
+          active = undefined;
+          return result;
+        },
+      });
+      return Reflect.apply(fn,self,[body,args[1],args[2]]);
+    },
+  });
+  return completion => {
+    assert.equal(completion,undefined,path);
+    assert.deepEqual([helpers,cursor,arrays.size,iterators.size],
+      [1,roster.length,2*roster.length,roster.length],path);
     assert.equal(active,undefined,path);
   };
 }
