@@ -69,9 +69,9 @@ theorem counted : probe "assert.sameValue(typeof TypedArray.prototype.at,\"funct
 theorem earlyReturn : probe "assert.sameValue(typeof TypedArray.prototype.at,\"function\");testWithTypedArrayConstructors((TA,makeCtorArg)=>{let valueOfCallCount=0;let index={valueOf(){valueOfCallCount++;return\n-1;}};let a=new TA(makeCtorArg([1,7]));assert.sameValue(a.at(index),7);assert.throws(TypeError,()=>{a.at(Symbol());});assert.sameValue(valueOfCallCount,1);});" = false := by kernel_rfl
 theorem functions : probe "assert.sameValue(typeof TypedArray.prototype.at,\"function\");testWithTypedArrayConstructors((TA,makeCtorArg)=>{assert.sameValue(typeof TA.prototype.at,'function');let a=new TA(makeCtorArg([7]));assert.sameValue(a.at([]),7);assert.sameValue(a.at(function(){}),7);});" = true := by kernel_rfl
 
-#print axioms holes
-#print axioms mismatch
-#print axioms counted
-#print axioms earlyReturn
-#print axioms functions
+#print axioms JsProof.Test262.TypedRelative.holes
+#print axioms JsProof.Test262.TypedRelative.mismatch
+#print axioms JsProof.Test262.TypedRelative.counted
+#print axioms JsProof.Test262.TypedRelative.earlyReturn
+#print axioms JsProof.Test262.TypedRelative.functions
 end JsProof.Test262.TypedRelative
