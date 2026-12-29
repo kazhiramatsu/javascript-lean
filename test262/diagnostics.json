@@ -1068,5 +1068,50 @@
     "path": "test/built-ins/Iterator/prototype/windows/non-constructible.js",
     "profile": "iteratorProposalConstruct",
     "sha256": "f698381912a542da2e1b82f598b9a357508c9df0b69015eda3a38ab71dc864d0"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/argument-validation-failure-closes-underlying.js",
+    "profile": "iteratorProposalValidation",
+    "sha256": "9c9b8f5737c86933b079ef861e6805876f9613e2d78d3eaeb1acf907aa81a287"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/skipped-elements-negative-integral-rangeerror.js",
+    "profile": "iteratorProposalValidation",
+    "sha256": "2b63574b6459d628f92f7cb031094d46f81cc48c8b2c3d769677e8f4a0e986fe"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/skipped-elements-negative-infinity-rangeerror.js",
+    "profile": "iteratorProposalValidation",
+    "sha256": "7c343a418cfb90713e862501818f4badf349e05bdd6493698883f5bb8eca4009"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/skipped-elements-nan-typeerror.js",
+    "profile": "iteratorProposalValidation",
+    "sha256": "069ecd8f423c668d1033fb142c09d9a7abfcf95ee70709f1927cd587c71b61ce"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/skipped-elements-non-integral-typeerror.js",
+    "profile": "iteratorProposalValidation",
+    "sha256": "65dc56f78cb950ac40b0e496753606165cac6a023ee53596b7c45726ce0c0d3a"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/argument-validation-failure-closes-underlying.js",
+    "profile": "iteratorProposalValidation",
+    "sha256": "c6c60b3719113d5e4c85ef200a943b5ae8e5fc8a06b4fa5d51756e2fe7d7b604"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/argument-validation-failure-closes-underlying.js",
+    "profile": "iteratorProposalValidation",
+    "sha256": "03385a80e78d4ba40ee70260662879c66a63bb582eb98d2c56199f172a72a413"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/argument-validation-failure-close-throws.js",
+    "profile": "iteratorProposalValidation",
+    "sha256": "62abe9efeb30dcdac9807df4cc115d772476423d28d30748944ddbddfa9c6890"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/argument-validation-failure-close-throws.js",
+    "profile": "iteratorProposalValidation",
+    "sha256": "3ae1aa2f96d260677260219f280c2eba70d74e2438d7d14e825b7129217444c8"
   }
 ]

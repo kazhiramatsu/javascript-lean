@@ -8,12 +8,25 @@ const property = "propertyHelper.js";
 const digests = new Map([...scripts,
   [property,"e2c648048dd2e51b393f1a65391d7348e148ac3646b38f34ae169790f513692e"]
 ]);
+const rangeMismatch="Expected a RangeError but got a TypeError";
+const stillOpen="Expected SameValue(«false», «true») to be true";
+const absentValidation = new Map([
+  ["includes/argument-validation-failure-closes-underlying",rangeMismatch],
+  ["includes/skipped-elements-negative-integral-rangeerror",rangeMismatch],
+  ["includes/skipped-elements-negative-infinity-rangeerror",rangeMismatch],
+  ["includes/skipped-elements-nan-typeerror",stillOpen],
+  ["includes/skipped-elements-non-integral-typeerror","closed on -0.1 "+stillOpen],
+  ["chunks/argument-validation-failure-closes-underlying","iterator closed when chunkSize is undefined "+stillOpen],
+  ["windows/argument-validation-failure-closes-underlying","iterator closed when windowSize is undefined "+stillOpen],
+  ["chunks/argument-validation-failure-close-throws",rangeMismatch],
+  ["windows/argument-validation-failure-close-throws","return getter is still consulted Expected SameValue(«0», «1») to be true"]
+]);
 const profileFor = new Map([
   ["name","iteratorProposalProperties"],["length","iteratorProposalProperties"],
   ["prop-desc","iteratorProposalProperties"],["is-function","iteratorProposalSurface"],
   ["proto","iteratorProposalSurface"],["non-constructible","iteratorProposalConstruct"],
 ]);
-export const iteratorProposalProfiles = new Set(profileFor.values());
+export const iteratorProposalProfiles = new Set([...profileFor.values(),"iteratorProposalValidation"]);
 
 export function validateIteratorProposal(row,profile) {
   const {path}=row;
@@ -21,7 +34,8 @@ export function validateIteratorProposal(row,profile) {
   assert.ok(found,path);
   const [,method,check]=found;
   assert.ok(iteratorProposalProfiles.has(profile),path);
-  assert.equal(profileFor.get(check),profile,path);
+  const message=absentValidation.get(method+"/"+check);
+  assert.equal(message?"iteratorProposalValidation":profileFor.get(check),profile,path);
   const includes=profile==="iteratorProposalProperties"?[property]:[];
   const features=method==="includes"?["iterator-includes"]:["iterator-chunking"];
   if (method!=="includes" && check==="non-constructible") {
@@ -30,7 +44,7 @@ export function validateIteratorProposal(row,profile) {
   }
   assert.deepEqual([row.phase,row.type,row.modes,row.flags,row.features,row.includes,row.harness],
     ["positive",null,["sloppy","strict"],[],features,includes,[...scripts.keys(),...includes]],path);
-  return {method,check};
+  return {method,check,message};
 }
 
 // A failed new expression by itself cannot separate an unimplemented
@@ -114,7 +128,7 @@ function observe(row,source,harness,mode,spec) {
   } else if (present) {
     run();
   } else {
-    const reason=check==="is-function"?'Expected SameValue(«"undefined"», «"function"») to be true':
+    const reason=spec.message ? spec.message : check==="is-function"?'Expected SameValue(«"undefined"», «"function"») to be true':
       check==="prop-desc"?method+" should be an own property":null;
     assert.throws(run,e=>{
       const expected=reason===null?ctx.TypeError:ctx.Test262Error;

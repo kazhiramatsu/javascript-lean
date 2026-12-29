@@ -1360,6 +1360,7 @@ const groups = {
   ReplayIteratorProposalProperties: ["IteratorProposalProperties"],
   ReplayIteratorProposalSurface: ["IteratorProposalSurface"],
   ReplayIteratorProposalConstruct: ["IteratorProposalConstruct"],
+  ReplayIteratorProposalValidation: ["IteratorProposalValidation"],
   ReplayIteratorPower: ["IteratorPower"],
   ReplayIteratorMapped: ["IteratorMapped"],
   ReplayIteratorForeignWrapper: ["IteratorForeignWrapper"],
