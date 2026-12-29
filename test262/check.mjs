@@ -38,6 +38,7 @@ import { isChain } from "./temporal-chain.mjs";
 import { isMonthEnd } from "./temporal-end.mjs";
 import { isDay, isSeries } from "./temporal-day.mjs";
 import { futureSite } from "./temporal-future.mjs";
+import { resumeMetadata, resumeSite } from "./keyed-resume.mjs";
 import { annexMethod, validateAnnexMethod } from "./annex-methods.mjs";
 import { durationRejectionSite } from "./temporal-duration-reject.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -4776,8 +4777,17 @@ const modules = [
   "Test262ArgumentBagTag",
   "Test262UriBitsWindow", "Test262UriBitsMask", "Test262UriBitsMachine", "Test262UriBitsExact",
   "Test262UriBitsArithmetic", "Test262UriBitsField", "Test262UriBits",
+  "ObjectDescriptorPrefix", "Test262GlobalBagFailureBuild", "Test262GlobalBagFailureRun",
+  "Test262GlobalBagFailureRead", "Test262GlobalBagFailure",
+  "ObjectGeneratorValidate", "ObjectKeyedAppendVisit", "Test262KeyedResumeSlots",
+  "Test262KeyedResumeInvoke", "Test262KeyedResumeLaws", "Test262KeyedResumeRead",
+  "Test262KeyedResumeDispatch", "Test262KeyedResumeStep", "Test262KeyedResume",
+  "Test262KeyedResumeMetadata",
 ];
 const checks = [
+  "Test262KeyedResumeTests",
+  "Test262GlobalBagFailureAudit", "Test262GlobalBagFailureBoundary",
+  "Test262GlobalBagFailureOrdinary", "Test262GlobalBagFailureWrong",
   "Test262UriBitsTests",
   "Test262ArgumentBagTagAudit", "Test262ArgumentBagTagBoundary", "Test262ArgumentBagTagOrdinary",
   "Test262ArgumentBagTagWrong",
@@ -7053,6 +7063,8 @@ const profiles = {
   positive: { phase: "positive", template: "Positive" },
   classes: { phase: "positive", template: "Class" },
   annexHtml: { phase: "positive", template: "AnnexHtml" },
+  keyedResume: { phase: "positive", template: "KeyedResume" },
+  keyedResumeMetadata: { phase: "positive", template: "KeyedResumeMetadata", includes: ["propertyHelper.js"] },
   annexMethods: { phase: "positive", template: "AnnexMethods", includes: ["propertyHelper.js"] },
   annexConstructors: { phase: "positive", template: "AnnexConstructors", includes: ["isConstructor.js"] },
   properties: { phase: "positive", template: "Properties", includes: ["propertyHelper.js"] },
@@ -8344,6 +8356,7 @@ const profiles = {
   globalLockedShadow: { phase: "positive", template: "GlobalLockedShadow" },
   dateObjectIdentity: { phase: "positive", template: "DateObjectIdentity" },
   argumentBagTag: { phase: "positive", template: "ArgumentBagTag" },
+  globalBagFailure: { phase: "positive", template: "GlobalBagFailure" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -9237,6 +9250,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/Object/defineProperties/15.2.3.7-2-18.js","globalBagFailure"],
   ["test/built-ins/Object/defineProperties/15.2.3.7-2-16.js","argumentBagTag"],
   ["test/built-ins/Object/S15.2.2.1_A2_T5.js","dateObjectIdentity"],
   ["test/built-ins/Object/defineProperty/15.2.3.6-4-625gs.js","globalLockedShadow"],
@@ -9352,6 +9366,7 @@ export function route(row, profile) {
   assert.ok(!isDiagnostic(row.path), "diagnostic cannot receive coverage " + row.path);
   assert.ok(Object.hasOwn(profiles, profile), "unknown proof profile " + profile);
   assert.equal(row.phase, profiles[profile].phase, row.path);
+  if (profile === "keyedResume" || profile === "keyedResumeMetadata") resumeMetadata(row,profile);
   if (profile === "annexHtml") validateAnnexMethod(row,profile);
   if (profile === "annexMethods" || profile === "annexConstructors") validateAnnexMethod(row,profile);
   if (arrayEffectsProfiles.has(profile)) {
@@ -11593,6 +11608,7 @@ export function selectorFor(kind) {
   if (atomicRetryProfile(kind)) return "test262/SuggestCall.lean";
   if (atomicAgentProfile(kind)) return "test262/SuggestCall.lean";
   if (asyncAtomicAgentProfile(kind)) return "test262/SuggestAgentJobs.lean";
+  if (kind === "keyedResume" || kind === "keyedResumeMetadata") return "test262/SuggestKeyedResume.lean";
   if (kind === "annexHtml") return "test262/SuggestAnnexMethods.lean";
   if (kind === "annexMethods" || kind === "annexConstructors") return "test262/SuggestAnnexMethods.lean";
   if (kind === "temporalFraction" || kind === "temporalDurationReject" || kind === "temporalRejectLoop" || kind === "temporalFuture" || kind === "temporalAlias" || kind === "temporalFault" || kind === "temporalYearTable" || kind === "temporalSpan" || kind === "temporalCycle" || kind === "temporalOrdinal") return "test262/SuggestCivil.lean";
@@ -11725,6 +11741,22 @@ function resourceStackCase(path) {
     /^use\/(?:allows-(?:null|undefined)-value|returns-value|throws-if-disposed|throws-if-value-(?:not-object|missing-Symbol\..*|Symbol\..*))$/.test(method);
 }
 
+// These helpers describe the harness, not a particular library or realm.
+// Site-specific grammars have already had the opportunity to claim the file.
+export function generalScriptProfile(helpers) {
+  if (helpers.length === 0) return "positive";
+  if (helpers.length === 1) {
+    if (helpers[0] === "propertyHelper.js") return "properties";
+    if (helpers[0] === "isConstructor.js") return "constructors";
+  }
+  return Object.keys(profiles).find(name => {
+    if (["moduleGlobal", "throwType", "throwTypeHelper"].includes(name)) return false;
+    const { phase, includes = [] } = profiles[name];
+    return phase === "positive" && includes.length === helpers.length &&
+      includes.every((x, i) => x === helpers[i]);
+  });
+}
+
 export function suggestionInputs(inventory) {
   const candidates = [];
   for (const row of inventory.files.values()) {
@@ -11733,6 +11765,12 @@ export function suggestionInputs(inventory) {
     if (uint8LimitDifference(row.path)) {
       route(row,"uint8Limit");
       candidates.push(JSON.stringify([row.path,"uint8Limit",...split(inventory.read(row))]));
+      continue;
+    }
+    const resumed = resumeSite(row.path);
+    if (resumed) {
+      route(row,resumed);
+      candidates.push(JSON.stringify([row.path,resumed,...split(inventory.read(row))]));
       continue;
     }
     const annex = annexMethod(row.path);
@@ -13950,12 +13988,7 @@ export function suggestionInputs(inventory) {
     const negative = row.phase === "parse";
     if (negative && row.type !== "SyntaxError") continue;
     if (negative && row.includes.length) continue;
-    let kind = negative ? row.modes[0] : Object.keys(profiles).find(name => {
-      if (["moduleGlobal", "throwType", "throwTypeHelper"].includes(name)) return false;
-      const { phase, includes = [] } = profiles[name];
-      return phase === "positive" && includes.length === row.includes.length &&
-        includes.every((x, i) => x === row.includes[i]);
-    });
+    let kind = negative ? row.modes[0] : generalScriptProfile(row.includes);
     if (!kind) continue;
     if ((kind === "dataViewConversion" || kind === "typedArrayConversion") && row.flags.length) continue;
     if (kind === "typedArrayBrand" && row.flags.length === 1 &&

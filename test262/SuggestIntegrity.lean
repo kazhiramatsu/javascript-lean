@@ -36,6 +36,7 @@ import Test262DateInheritedProperty
 import Test262GlobalLockedShadow
 import Test262DateObjectIdentity
 import Test262ArgumentBagTag
+import Test262GlobalBagFailure
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -277,6 +278,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := ArgumentBagTag.lexAll body | none
     let p ← ArgumentBagTag.parse ts
     guard (ArgumentBagTag.check p)
+    return kind
+  | ["globalBagFailure"] => do
+    guard (headerOK header)
+    let .ok ts := GlobalBagFailure.lexAll body | none
+    let p ← GlobalBagFailure.parse ts
+    guard (GlobalBagFailure.check p)
     return kind
   | _ => none
 

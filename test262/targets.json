@@ -49980,5 +49980,34 @@
   ],
   "argumentBagTag": [
     "test/built-ins/Object/defineProperties/15.2.3.7-2-16.js"
+  ],
+  "globalBagFailure": [
+    "test/built-ins/Object/defineProperties/15.2.3.7-2-18.js"
+  ],
+  "keyedResume": [
+    "test/built-ins/MapIteratorPrototype/next/does-not-have-mapiterator-internal-slots-map.js",
+    "test/built-ins/MapIteratorPrototype/next/does-not-have-mapiterator-internal-slots.js",
+    "test/built-ins/MapIteratorPrototype/next/iteration-mutable.js",
+    "test/built-ins/MapIteratorPrototype/next/iteration.js",
+    "test/built-ins/MapIteratorPrototype/next/this-not-object-throw-entries.js",
+    "test/built-ins/MapIteratorPrototype/next/this-not-object-throw-keys.js",
+    "test/built-ins/MapIteratorPrototype/next/this-not-object-throw-prototype-iterator.js",
+    "test/built-ins/MapIteratorPrototype/next/this-not-object-throw-values.js",
+    "test/built-ins/SetIteratorPrototype/next/does-not-have-mapiterator-internal-slots-set.js",
+    "test/built-ins/SetIteratorPrototype/next/does-not-have-mapiterator-internal-slots.js",
+    "test/built-ins/SetIteratorPrototype/next/iteration-mutable.js",
+    "test/built-ins/SetIteratorPrototype/next/iteration.js",
+    "test/built-ins/SetIteratorPrototype/next/this-not-object-throw-entries.js",
+    "test/built-ins/SetIteratorPrototype/next/this-not-object-throw-keys.js",
+    "test/built-ins/SetIteratorPrototype/next/this-not-object-throw-prototype-iterator.js",
+    "test/built-ins/SetIteratorPrototype/next/this-not-object-throw-values.js"
+  ],
+  "keyedResumeMetadata": [
+    "test/built-ins/MapIteratorPrototype/Symbol.toStringTag.js",
+    "test/built-ins/MapIteratorPrototype/next/length.js",
+    "test/built-ins/MapIteratorPrototype/next/name.js",
+    "test/built-ins/SetIteratorPrototype/Symbol.toStringTag.js",
+    "test/built-ins/SetIteratorPrototype/next/length.js",
+    "test/built-ins/SetIteratorPrototype/next/name.js"
   ]
 }
