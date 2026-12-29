@@ -2318,5 +2318,10 @@
     "path": "test/built-ins/Array/prototype/reverse/length-exceeding-integer-limit-with-proxy.js",
     "profile": "arraySparseProxy",
     "sha256": "3a0c20b30f84e807e3baf56594a93a942c417318838ff03758d3d4966a5a37b4"
+  },
+  {
+    "path": "test/built-ins/Array/prototype/splice/create-species-length-exceeding-integer-limit.js",
+    "profile": "arraySparseSplice",
+    "sha256": "cffa35256e8eab822eb1a0a31d4f08bfc7e088669124840f49e3c31fb6911475"
   }
 ]
