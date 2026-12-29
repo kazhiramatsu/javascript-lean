@@ -1868,6 +1868,8 @@ def typedArraysAndOperators:
   and .profiles.arrayBare.files >= 1 and .profiles.arrayBare.variants == 2 * .profiles.arrayBare.files
   and .profiles.arraySpliceWrites.files >= 1 and .profiles.arraySpliceWrites.variants == 2 * .profiles.arraySpliceWrites.files
   and .profiles.arraySpliceWritesLog.files >= 1 and .profiles.arraySpliceWritesLog.variants == 2 * .profiles.arraySpliceWritesLog.files
+  and .profiles.globalVisibility.files >= 12 and .profiles.globalVisibility.variants == 2 * .profiles.globalVisibility.files
+  and .profiles.globalVisibilityEval.files >= 8 and .profiles.globalVisibilityEval.variants == 2 * .profiles.globalVisibilityEval.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
