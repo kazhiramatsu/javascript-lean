@@ -54,7 +54,13 @@ const profileFor = new Map([
   ["prop-desc","iteratorProposalProperties"],["is-function","iteratorProposalSurface"],
   ["proto","iteratorProposalSurface"],["non-constructible","iteratorProposalConstruct"],
 ]);
-export const iteratorProposalProfiles = new Set([...profileFor.values(),"iteratorProposalValidation","iteratorProposalNoCoerce"]);
+const includesOnly=new Map([
+  ["iterator-has-no-return","iteratorProposalRetained"],
+  ...["closes-on-match","exhaustion-does-not-call-return","get-return-method-throws",
+    "iterator-return-method-throws","skipped-elements-max-safe-integer","skipped-elements-positive-infinity"]
+    .map(x=>[x,"iteratorProposalCounts"]),
+]);
+export const iteratorProposalProfiles = new Set([...profileFor.values(),...includesOnly.values(),"iteratorProposalValidation","iteratorProposalNoCoerce"]);
 
 export function validateIteratorProposal(row,profile) {
   const {path}=row;
@@ -67,7 +73,8 @@ export function validateIteratorProposal(row,profile) {
   const generator=noCoerceCase(method,check);
   const result = check==="iterator-already-exhausted" && method==="includes";
   assert.equal(generator?"iteratorProposalNoCoerce":message?"iteratorProposalValidation":
-    result?"iteratorProposalResult":profileFor.get(check),profile,path);
+    result?"iteratorProposalResult":
+      (method==="includes" ? includesOnly.get(check) : undefined) ?? profileFor.get(check),profile,path);
   const includes=profile==="iteratorProposalProperties"?[property]:[];
   const features=method==="includes"?["iterator-includes"]:["iterator-chunking"];
   if (profile==="iteratorProposalOrder") includes.push(compare);
