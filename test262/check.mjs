@@ -4743,8 +4743,18 @@ const modules = [
   "Test262ArrayConfigGuardRun", "Test262ArrayConfigGuardRead", "Test262ArrayConfigGuard",
   "Test262UriSurrogatesInput", "Test262UriSurrogatesPlan", "Test262UriSurrogatesRun",
   "Test262UriSurrogatesRead", "Test262UriSurrogates",
+  "Test262UriUnitsSequence", "Test262UriUnitsProgram", "Test262UriUnitsRead", "Test262UriUnits",
+  "ObjectProxyReflectWrite", "Test262ArraySparseProxyLex", "Test262ArraySparseProxyRead",
+  "Test262ArraySparseProxyLog", "Test262ArraySparseProxyDispatch", "Test262ArraySparseProxy",
+  "Test262ArraySparseProxyStage",
+  "ObjectArrayIndexEntry", "Test262ArrayHiddenIndexRun", "Test262ArrayHiddenIndexRead",
+  "Test262ArrayHiddenIndex",
 ];
 const checks = [
+  "Test262ArrayHiddenIndexAudit", "Test262ArrayHiddenIndexBoundary",
+  "Test262ArrayHiddenIndexOrdinary", "Test262ArrayHiddenIndexWrong",
+  "Test262ArraySparseProxyTests",
+  "Test262UriUnitsTests",
   "Test262UriSurrogatesTests",
   "Test262ArrayConfigGuardAudit", "Test262ArrayConfigGuardBoundary",
   "Test262ArrayConfigGuardOrdinary", "Test262ArrayConfigGuardWrong",
@@ -8275,6 +8285,7 @@ const profiles = {
   objectPrototypeCall: { phase: "positive", template: "ObjectPrototypeCall" },
   arrayLengthRestore: { phase: "positive", template: "ArrayLengthRestore" },
   arrayConfigGuard: { phase: "positive", template: "ArrayConfigGuard" },
+  arrayHiddenIndex: { phase: "positive", template: "ArrayHiddenIndex" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -8482,6 +8493,8 @@ const profiles = {
   uriBinding: { phase: "positive", template: "UriBinding" },
   uriLiteral: { phase: "positive", template: "UriLiteral" },
   uriSurrogates: { phase: "positive", template: "UriSurrogates", includes: ["decimalToHexString.js"] },
+  uriUnitsRaw: { phase: "positive", template: "UriUnitsRaw", includes: ["decimalToHexString.js"] },
+  uriUnits: { phase: "positive", template: "UriUnits" },
   accessorCatalogue: { phase: "positive", template: "AccessorCatalogue" },
   typedJoinGrowth: { phase: "positive", template: "TypedJoinGrowth", includes: ["resizableArrayBufferUtils.js"] },
   typedJoinOnce: { phase: "positive", template: "TypedJoinOnce", includes: [] },
@@ -9164,6 +9177,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/Object/defineProperties/15.2.3.7-6-a-203.js","arrayHiddenIndex"],
   ["test/built-ins/Object/defineProperty/redefine-length-with-various-values-and-configurable-true.js","arrayConfigGuard"],
   ["test/built-ins/Object/defineProperties/15.2.3.7-6-a-113.js","arrayLengthRestore"],
   ["test/built-ins/Object/defineProperty/15.2.3.6-4-117.js","arrayLengthRestore"],
@@ -11446,6 +11460,7 @@ export function selectorFor(kind) {
   if (["uriBinding","uriBindingProperty"].includes(kind)) return "test262/SuggestURI.lean";
   if (["uriLiteral"].includes(kind)) return "test262/SuggestURI.lean";
   if (["uriSurrogates"].includes(kind)) return "test262/SuggestURI.lean";
+  if (["uriUnits","uriUnitsRaw"].includes(kind)) return "test262/SuggestURI.lean";
   if (["numericGuards"].includes(kind)) return "test262/SuggestNumeric.lean";
   if (["numericWrappers"].includes(kind)) return "test262/SuggestNumeric.lean";
   if (["accessorCatalogue"].includes(kind)) return "test262/SuggestCall.lean";

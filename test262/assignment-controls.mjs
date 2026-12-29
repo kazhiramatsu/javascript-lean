@@ -622,6 +622,7 @@ export function compareAssignments(harness) {
     ["ObjectPrototypeCall",2,3,"false"],
     ["ArrayLengthRestore",2,4,"false"],
     ["ArrayConfigGuard",2,2,"false"],
+    ["ArrayHiddenIndex",2,1,"false"],
     ["DescriptorDiagnostic",2,2,"properties"],
   ]) {
     for (const [suffix, total, valid, include = helper] of [
