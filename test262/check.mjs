@@ -4258,8 +4258,16 @@ const modules = [
   "Test262AtomicSleepLex", "Test262AtomicSleepRead", "Test262AtomicSleep",
   "Test262JSONContainerShape", "Test262JSONContainerHeap", "Test262JSONMemberRun",
   "Test262JSONMemberRead", "Test262JSONMember",
+  "ObjectTypedRangeEdition", "Test262TypedRABCopySyntax", "Test262TypedRABCopyRead",
+  "Test262TypedRABCopyMemory", "Test262TypedRABCopyEffect", "Test262TypedRABCopyRun",
+  "Test262TypedRABCopyEditions", "Test262TypedRABCopy",
+  "Test262JSONCoercionSetup", "Test262JSONCoercionRun", "Test262JSONCoercionRead",
+  "Test262JSONCoercion",
 ];
 const checks = [
+  "Test262JSONCoercionAudit", "Test262JSONCoercionBoundary", "Test262JSONCoercionOrdinary",
+  "Test262JSONCoercionWrong",
+  "Test262TypedRABCopyTests",
   "Test262JSONMemberAudit", "Test262JSONMemberBoundary", "Test262JSONMemberOrdinary",
   "Test262JSONMemberWrong",
   "Test262AtomicSleepTests",
@@ -7939,6 +7947,8 @@ const profiles = {
   jsonDirect: { phase: "positive", template: "JSONDirect" },
   jsonControlLoop: { phase: "positive", template: "JSONControlLoop" },
   jsonMember: { phase: "positive", template: "JSONMember" },
+  typedRABCopy: { phase: "positive", template: "TypedRABCopy", includes: ["compareArray.js","resizableArrayBufferUtils.js"] },
+  jsonCoercion: { phase: "positive", template: "JSONCoercion" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -8216,7 +8226,7 @@ export function route(row, profile) {
   assert.ok(!isDiagnostic(row.path), "diagnostic cannot receive coverage " + row.path);
   assert.ok(Object.hasOwn(profiles, profile), "unknown proof profile " + profile);
   assert.equal(row.phase, profiles[profile].phase, row.path);
-  if (["mathExact", "intrinsicPresence", "jsonDirect", "jsonControlLoop", "jsonMember"].includes(profile)) {
+  if (["mathExact", "intrinsicPresence", "jsonDirect", "jsonControlLoop", "jsonMember", "jsonCoercion"].includes(profile)) {
     assert.ok((profile === "mathExact" ? specialMath : profile === "intrinsicPresence" ? datePresent : directJSONScript).test(row.path),row.path);
     assert.deepEqual(row.flags,[],row.path);
     assert.ok(!row.features.includes("cross-realm"),row.path);
@@ -8615,7 +8625,7 @@ export function route(row, profile) {
   if (["typedRABFloat","typedRABBackward","typedRABProbe","typedRABProbeDirect","typedRABProbeHelpers"].includes(profile)) return typedRABProbeMetadata(row,profile);
   if (["typedRABRestored","typedRABPrototype"].includes(profile)) return typedRABRestoredMetadata(row,profile);
   if (["typedRABExhausted"].includes(profile)) return typedRABExhaustedMetadata(row,profile);
-  if (["typedRABSpan","typedRABOffset","typedRABSlice","typedRABSpecies","typedRABMapSpecies"].includes(profile)) return typedRABSpanMetadata(row,profile);
+  if (["typedRABSpan","typedRABOffset","typedRABSlice","typedRABSpecies","typedRABMapSpecies","typedRABCopy"].includes(profile)) return typedRABSpanMetadata(row,profile);
   if (["typedRABStable","typedRABStableArray","typedRABLocate","typedRABViews","typedRABResult","typedRABAt","typedRABWindow"].includes(profile)) return typedRABStableMetadata(row,profile);
   if (profile.startsWith("typedRAB")) rabMetadata(row,profile);
   if (profile.startsWith("typedSpecies")) speciesMetadata(row,profile);
@@ -9130,7 +9140,7 @@ export function observe({ row, source, profile }, harness) {
     ["typedRABRestored","typedRABPrototype"].includes(profile) ? typedRABRestoredPlan(row,source,harness,profile) :
     ["typedRABFloat","typedRABBackward","typedRABProbe","typedRABProbeDirect","typedRABProbeHelpers"].includes(profile) ? typedRABProbePlan(row,source,harness,profile) :
     ["typedRABLength","typedRABTracking"].includes(profile) ? typedRABLengthPlan(row,source,harness,profile) :
-    ["typedRABSpan","typedRABOffset","typedRABSlice","typedRABSpecies","typedRABMapSpecies"].includes(profile) ? typedRABSpanPlan(row,source,harness,profile) :
+    ["typedRABSpan","typedRABOffset","typedRABSlice","typedRABSpecies","typedRABMapSpecies","typedRABCopy"].includes(profile) ? typedRABSpanPlan(row,source,harness,profile) :
     ["typedRABStable","typedRABStableArray","typedRABLocate","typedRABViews","typedRABResult","typedRABAt","typedRABWindow"].includes(profile) ? typedRABStablePlan(row,source,harness,profile) :
     profile.startsWith("typedRAB") ? typedRABPlan(row,source,harness,profile) : null;
   const joinResize = profile === "typedJoinGrowth" || profile === "typedJoinOnce"
@@ -9991,7 +10001,7 @@ const valueSelectors = new Set([
 const errorSelectors = new Set(["strict","sloppy","rawErrors","moduleErrors"]);
 
 export function selectorFor(kind) {
-  if (["mathExact", "intrinsicPresence", "jsonDirect", "jsonControlLoop", "jsonMember"].includes(kind)) return "test262/SuggestStandard.lean";
+  if (["mathExact", "intrinsicPresence", "jsonDirect", "jsonControlLoop", "jsonMember", "jsonCoercion"].includes(kind)) return "test262/SuggestStandard.lean";
   if (descriptorRetry.has(kind) || descriptorTags.has(kind) || descriptorComposite.test(kind)) return descriptorSelector;
   if (errorSelectors.has(kind)) return "test262/SuggestErrors.lean";
   if (valueSelectors.has(kind)) return "test262/SuggestValues.lean";
@@ -10189,7 +10199,7 @@ export function selectorFor(kind) {
   if (["typedRABFloat","typedRABBackward","typedRABProbe","typedRABProbeDirect","typedRABProbeHelpers"].includes(kind)) return "test262/SuggestResizable.lean";
   if (["typedRABRestored","typedRABPrototype"].includes(kind)) return "test262/SuggestResizable.lean";
   if (["typedRABExhausted"].includes(kind)) return "test262/SuggestResizable.lean";
-  if (["typedRABSpan","typedRABOffset","typedRABSlice","typedRABSpecies","typedRABMapSpecies"].includes(kind)) return "test262/SuggestTypedStatic.lean";
+  if (["typedRABSpan","typedRABOffset","typedRABSlice","typedRABSpecies","typedRABMapSpecies","typedRABCopy"].includes(kind)) return "test262/SuggestTypedStatic.lean";
   if (["typedRABStable","typedRABStableArray","typedRABLocate","typedRABViews","typedRABResult","typedRABAt","typedRABWindow"].includes(kind)) return "test262/SuggestResizable.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";

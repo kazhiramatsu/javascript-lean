@@ -48016,5 +48016,13 @@
   "jsonMember": [
     "test/built-ins/JSON/parse/S15.12.2_A1.js",
     "test/built-ins/JSON/parse/duplicate-proto.js"
+  ],
+  "typedRABCopy": [
+    "test/built-ins/TypedArray/prototype/copyWithin/coerced-target-start-end-shrink.js",
+    "test/built-ins/TypedArray/prototype/copyWithin/coerced-target-start-grow.js"
+  ],
+  "jsonCoercion": [
+    "test/built-ins/JSON/parse/text-object-abrupt.js",
+    "test/built-ins/JSON/parse/text-object.js"
   ]
 }
