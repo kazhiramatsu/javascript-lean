@@ -2353,5 +2353,10 @@
     "path": "test/built-ins/Proxy/enumerate/removed-does-not-trigger.js",
     "profile": "proxyEnumerate",
     "sha256": "057848208e29cb7c76713ffc8636034d0109666ae5a05f5e1edcbcb6b45f8cd8"
+  },
+  {
+    "path": "test/built-ins/Date/S15.9.2.1_A2.js",
+    "profile": "dateClockPair",
+    "sha256": "62022039623945eb0238f9f7791bc1202ebfbf89cc7955658a535d4a33c37592"
   }
 ]

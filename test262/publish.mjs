@@ -870,6 +870,7 @@ export function differences(summary, rows) {
         : r.reason === "Declaration completion"
           ? "All assertions pass. The final statement completes with the newly published global function in sloppy mode"
         : r.reason === "Switch completion" ? "Sloppy completion equals the published function. Strict completion is undefined."
+        : group === "dateClockPair" ? "Paired Date clock reads agree within one displayed second. A two-second gap fails the first assertion."
         : group === "proxyEnumerate" ? "Proxy keys visited as 012. Swapping the first two breaks the for-in check while the iterator still returns the same values."
         : r.reason === "Enumeration order" ? "TypedArray indices visited as 012, another permitted order 021 fails the assertion"
         : r.path === "test/built-ins/Temporal/Now/instant/return-value-value.js"
