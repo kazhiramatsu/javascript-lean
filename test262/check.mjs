@@ -3711,8 +3711,12 @@ const modules = [
   "ObjectIteratorProxyGuard", "Test262IteratorTrapRealm", "Test262IteratorTrapHandler",
   "Test262IteratorTrapLog", "Test262IteratorTrapRun", "Test262IteratorTrapLex",
   "Test262IteratorTrapRead", "Test262IteratorTrap",
+  "Test262AtomicAccessGate", "Test262AtomicAccessIndices", "Test262AtomicAccessHarness",
+  "Test262AtomicAccessRun", "Test262AtomicAccessSyntax", "Test262AtomicAccessRead",
+  "Test262AtomicAccess",
 ];
 const checks = [
+  "Test262AtomicAccessTests",
   "Test262IteratorTrapAudit", "Test262IteratorTrapOrdinary", "Test262IteratorTrapWrong",
   "Test262IteratorTrapBoundary",
   "Test262TypedFilterOrderTests",
@@ -7003,6 +7007,10 @@ const profiles = {
   typedTransformCompare: { phase: "positive", template: "TypedTransformCompare", includes: ["testTypedArray.js","compareArray.js"] },
   typedFilterOrder: { phase: "positive", template: "TypedFilterOrder", includes: ["testTypedArray.js"] },
   iteratorTrap: { phase: "positive", template: "IteratorTrap", includes: ["compareArray.js"] },
+  atomicAccessBoth: { phase: "positive", template: "AtomicAccessBoth", includes: ["testAtomics.js","testTypedArray.js"] },
+  atomicAccessHelpers: { phase: "positive", template: "AtomicAccessHelpers", includes: ["testAtomics.js"] },
+  atomicAccessTyped: { phase: "positive", template: "AtomicAccessTyped", includes: ["testTypedArray.js"] },
+  atomicAccess: { phase: "positive", template: "AtomicAccess" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -9112,6 +9120,7 @@ export function selectorFor(kind) {
   if (["thisReplace","thisReplaceSloppy"].includes(kind)) return "test262/SuggestCall.lean";
   if (["callActivationSloppy","callActivation","callActivationStrict"].includes(kind)) return "test262/SuggestCall.lean";
   if (["activationScopeStrict","activationScopeSloppy"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["atomicAccessBoth","atomicAccessHelpers","atomicAccessTyped","atomicAccess"].includes(kind)) return "test262/SuggestCall.lean";
   if (kind.startsWith("eval") && forOfProfile(kind)) return "test262/SuggestEval.lean";
   if ((kind.startsWith("function") || kind.startsWith("ordinary")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";
