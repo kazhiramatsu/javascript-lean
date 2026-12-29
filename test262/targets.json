@@ -47345,5 +47345,8 @@
   "typedImmutableSetSloppy": [
     "test/built-ins/TypedArrayConstructors/internals/Set/immutable-buffer-key-is-canonical-non-strict.js",
     "test/built-ins/TypedArrayConstructors/internals/Set/immutable-buffer-key-is-canonical-prototype-chain-non-strict.js"
+  ],
+  "typedImmutableDescriptor": [
+    "test/built-ins/TypedArrayConstructors/internals/GetOwnProperty/immutable-buffer.js"
   ]
 }
