@@ -33,7 +33,7 @@ def summaryAndTools:
   and ((.modules | length) as $moduleCount | all(.moduleBuilds[]; . > 0 and . <= $moduleCount))
   and .workers >= 1 and (.workerMs | length) == .workers
   and .jobs >= 1 and .jobs <= 4 and .jobs == ((env.TEST262_EXPECT_JOBS // (.jobs | tostring)) | tonumber)
-  and .summary.divergences.files == 498 and .summary.divergences.variants == 761
+  and .summary.divergences.files == 507 and .summary.divergences.variants == 779
   and ([.differences.proofs[] | select(.profile == "syncEvalParams")] | length) == 56
   and .profiles.syncEvalParams.files >= 40 and .profiles.syncEvalParams.files == .profiles.syncEvalParams.variants
   and .profiles.symbolRealm.files >= 13 and .profiles.symbolRealm.variants == 2 * .profiles.symbolRealm.files
@@ -1398,9 +1398,12 @@ def typedArraysAndOperators:
   and .profiles.typedReverse.files >= 2 and .profiles.typedReverse.variants == 2 * .profiles.typedReverse.files
   and .profiles.typedReverseViews.files >= 2 and .profiles.typedReverseViews.variants == 2 * .profiles.typedReverseViews.files
   and .profiles.iteratorRealmError.files >= 5 and .profiles.iteratorRealmError.variants == 2 * .profiles.iteratorRealmError.files
-  and .profiles.atomicRevalidate.files >= 9 and .profiles.atomicRevalidate.variants == 2 * .profiles.atomicRevalidate.files
   and .profiles.typedReverseLength.files >= 2 and .profiles.typedReverseLength.variants == 2 * .profiles.typedReverseLength.files
   and .profiles.typedSortLength.files >= 2 and .profiles.typedSortLength.variants == 2 * .profiles.typedSortLength.files
+  and .profiles.iteratorRealmResult.files >= 2 and .profiles.iteratorRealmResult.variants == 2 * .profiles.iteratorRealmResult.files
+  and .profiles.typedReverseProps.files >= 2 and .profiles.typedReverseProps.variants == 2 * .profiles.typedReverseProps.files
+  and .profiles.typedSortPrimitive.files >= 2 and .profiles.typedSortPrimitive.variants == 2 * .profiles.typedSortPrimitive.files
+  and .profiles.iteratorArrayResult.files >= 2 and .profiles.iteratorArrayResult.variants == 2 * .profiles.iteratorArrayResult.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1603,6 +1606,7 @@ def arraysAndModules:
         or .profile == "moduleDeferredComponent"
         or .profile == "moduleDeferredDelivery"
         or .profile == "moduleText" or .profile == "moduleBytes"
+        or .profile == "moduleSchedule" or .profile == "moduleScheduleCycle"
         or .profile == "moduleDeferredCycle" or .profile == "moduleDeferredCycleAsync"
         or .profile == "moduleDeferredAsync" or .profile == "moduleDeferredOrder" or .profile == "moduleDeferredSyntax"
         or .profile == "asyncSourceRefusal"
@@ -1646,6 +1650,10 @@ def arraysAndModules:
   and ([.proofs[] | select(.profile == "moduleText") | .dependencies | length] | sort) == [0,1,1,1,1]
   and .profiles.moduleBytes.files >= 5 and .profiles.moduleBytes.variants == .profiles.moduleBytes.files
   and ([.proofs[] | select(.profile == "moduleBytes") | .dependencies | length] | sort) == [1,1,1,1,1]
+  and .profiles.moduleSchedule.files >= 1 and .profiles.moduleSchedule.variants == .profiles.moduleSchedule.files
+  and ([.proofs[] | select(.profile == "moduleSchedule") | .dependencies | length] | sort) == [4]
+  and .profiles.moduleScheduleCycle.files >= 1 and .profiles.moduleScheduleCycle.variants == .profiles.moduleScheduleCycle.files
+  and ([.proofs[] | select(.profile == "moduleScheduleCycle") | .dependencies | length] | sort) == [4]
   and .profiles.moduleDeferredCycle.files >= 4 and .profiles.moduleDeferredCycle.variants == .profiles.moduleDeferredCycle.files
   and .profiles.moduleDeferredCycleAsync.files >= 1 and .profiles.moduleDeferredCycleAsync.variants == .profiles.moduleDeferredCycleAsync.files
   and ([.proofs[] | select(.profile == "moduleDeferredCycle") | .dependencies | length] | sort) == [0,1,1,3]
@@ -1851,7 +1859,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 11557 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 11585 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1
@@ -1866,6 +1874,7 @@ def comparisonsAndAudits:
       and $spread[0].modes == ["sloppy","strict"])
   and ([.differences.proofs[] | select(.profile == "annexNested" and .modes == ["sloppy"])] | length) == 1
   and .withResizeChecks == 4
+  and ([.differences.proofs[] | select(.profile == "atomicRevalidate")] | length) == 9
   and ([.differences.proofs[] | select(.profile == "typedWithResize")] | length) == 3
   and ([.differences.proofs[] | select(.profile == "typedSpeciesRegionArgs")] as $region
     | ($region | length) == 2 and all($region[]; .modes == ["sloppy","strict"] and (.audit | keys | length) == 1
@@ -1886,7 +1895,7 @@ def comparisonsAndAudits:
     (if (.profile == "evalPreflight" or .profile == "editionMetadata" or .profile == "intlGetter" or .profile == "intlBrand" or .profile == "regExpSetFold" or .profile == "classElements" or .profile == "arrayConcat" or .profile == "unicodeDeclarations" or
          .profile == "iteratorResume" or .profile == "iteratorConcatSteps" or .profile == "dateMutation" or .profile == "deleteReference" or .profile == "compoundAccess" or .profile == "updateAccess" or .profile == "propertyEscapes" or
          .profile == "dynamicDeferredDormant" or .profile == "dynamicDeferredClosure" or .profile == "dynamicDeferredLeaf" or .profile == "asyncDeferredAbrupt" or
-         .profile == "throwType" or .profile == "throwTypeHelper" or .profile == "typedSpeciesRegionArgs" or .profile == "typedWithResize" or .profile == "evalSpread") then
+         .profile == "throwType" or .profile == "throwTypeHelper" or .profile == "typedSpeciesRegionArgs" or .profile == "typedWithResize" or .profile == "atomicRevalidate" or .profile == "evalSpread") then
        .modes == ["sloppy","strict"] and (.audit | length) == 1 and
          (.audit | keys[0] | test("^Case[0-9]+[.]proved$"))
      elif .profile == "callTailStrict" then

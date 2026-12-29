@@ -1,4 +1,5 @@
 import Test262TypedSearchKey
+import Test262TypedIndexUpper
 
 /-! Larger finite index certificates for dense methods. Each block certifies
 the UTF-16 key, canonical numeric route, exact binary64 index and its sign. -/
@@ -11,19 +12,13 @@ namespace JsProof.Test262.TypedIndices
 
 open Objects TypedArrays TypedSearch
 
-def table (base : Nat) : Nat → Bool
-  | 0 => true
-  | count+1 => table base count && checkedKey (base+count)
+theorem same (i : Nat) : Scalar.checkedKey i = checkedKey i := rfl
+
+abbrev table := Scalar.table
 
 theorem certified {base count i : Nat} (ok : table base count = true)
-    (lo : base ≤ i) (hi : i < base+count) : checkedKey i = true := by
-  induction count with
-  | zero => exact False.elim (Nat.not_lt_of_le lo hi)
-  | succ n ih =>
-    obtain ⟨prior,final⟩ := Bool.and_eq_true_iff.mp ok
-    rcases Nat.eq_or_lt_of_le (Nat.le_of_lt_succ hi) with eq | less
-    · rw [eq];exact final
-    · exact ih prior less
+    (lo : base ≤ i) (hi : i < base+count) : checkedKey i = true :=
+  Scalar.certified ok lo hi
 
 theorem key {i : Nat} (yes : checkedKey i = true) : KeyProof i := by
   rw [checkedKey] at yes
@@ -31,10 +26,10 @@ theorem key {i : Nat} (yes : checkedKey i = true) : KeyProof i := by
   exact ⟨TypedArrayIndex.classified_iff.mp tag,
     fun _ _ size bound => ⟨ByteConversions.integer_iff.mp integer,sign,_,size,bound⟩⟩
 
-theorem block0 : table 0 16 = true := by decide +kernel
-theorem block1 : table 16 16 = true := by decide +kernel
-theorem block2 : table 32 16 = true := by decide +kernel
-theorem block3 : table 48 16 = true := by decide +kernel
+theorem block0 : table 0 16 = true := Scalar.block0
+theorem block1 : table 16 16 = true := Scalar.block1
+theorem block2 : table 32 16 = true := Scalar.block2
+theorem block3 : table 48 16 = true := Scalar.block3
 
 theorem bounded {i : Nat} (small : i < 64) : KeyProof i := by
   apply key

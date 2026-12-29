@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
-import { makeObserver, noFailure } from "./try-flow.mjs";
-import { literalProbes } from "./literal-probes.mjs";
-import { pinned, select, scripts } from "./function-checked.mjs";
-
+import { Script } from "node:vm";
+import { scriptContext } from "./realm.mjs";
+import { sha256 } from "./inventory.mjs";
+import { scripts } from "./function-checked.mjs";
 
 const cases = new Map([
   ["test/built-ins/Atomics/add/revalidate-range.js",{"sha256":"6fa23ddabea1ee792ae239eb18f96c27a2782d947eb463287bf79bda3ff31b93","profile":"atomicRevalidate","kind":"add","probes":56}],
@@ -16,15 +16,24 @@ const cases = new Map([
   ["test/built-ins/Atomics/xor/revalidate-range.js",{"sha256":"62bafafdd429e04d50e230f5b552791d16af686d0b6cde3266c7bffed8c821ba","profile":"atomicRevalidate","kind":"xor","probes":56}],
 ]);
 
-const helpers = new Map([
+const helpers = new Map([...scripts,
   ["testAtomics.js","b8a4586e68cd3af01d1297c1ed19f82c59438c731bf847b3325f81ca4b801f33"],
   ["testTypedArray.js","5123918585ff2c0865126a811d92952fcf75c352fb9f94de2d16477f95c2b0d0"],
 ]);
-const profiles = new Map([
-  ["atomicRevalidate",{flags:[],modes:["sloppy","strict"],includes:[...helpers.keys()]}]
-]);
-export const { verifyEval, permitsEval, requireSource, trace } =
-  pinned(cases,profiles,new Map([...scripts,...helpers]));
+
+export const atomicRevalidatePaths = Object.freeze([...cases.keys()]);
+export const atomicRevalidateDifference = path => cases.has(path);
+
+export function validateAtomicRevalidate(row,profile) {
+  const spec = cases.get(row.path);
+  assert.ok(spec,row.path);
+  assert.equal(profile,spec.profile,row.path);
+  assert.equal(row.sha256,spec.sha256,row.path);
+  assert.deepEqual([row.phase,row.type,row.flags,row.modes,row.features,row.includes,row.harness],
+    ["positive",null,[],["sloppy","strict"],
+     ["ArrayBuffer","Atomics","TypedArray","resizable-arraybuffer"],
+     ["testAtomics.js","testTypedArray.js"],[...helpers.keys()]],row.path);
+}
 
 function layout(ctx,path) {
   const numeric = [ctx.Int32Array,ctx.Int16Array,ctx.Int8Array,
@@ -38,144 +47,198 @@ function layout(ctx,path) {
   return numeric.concat(bigint);
 }
 
-// The first execution uses unchanged intrinsics. In this separate realm the
-// monitor observes each conversion, the two view identities and their byte range.
-function extra(ctx,path,{kind}) {
-  const constructors = layout(ctx,path);
-  const clean = noFailure(ctx,path);
+const first = "shrink fixed-length TypedArray buffer";
+const second = "shrink auto-length TypedArray buffer to just under 2 elements";
+const mismatch = second+" Expected a RangeError but got a TypeError";
+const failure = mismatch+" (Testing with Int32Array and makePassthrough.)";
+
+function realm(harness) {
+  const ctx = scriptContext({codeGeneration:{strings:false,wasm:false}});
+  for (const [name,digest] of helpers) {
+    const body = harness.get(name);
+    assert.equal(typeof body,"string",name);
+    assert.equal(sha256(body),digest,name);
+    new Script(body,{filename:"harness/"+name}).runInContext(ctx,{timeout:1000});
+  }
+  return ctx;
+}
+
+function checkError(e,ctor,path) {
+  assert.ok(e instanceof ctor,path);
+  assert.equal(Object.getPrototypeOf(e),ctor.prototype,path);
+  assert.equal(e.constructor,ctor,path);
+}
+
+export function observeAtomicRevalidate({row,source,profile},harness) {
+  const {path} = row;
+  validateAtomicRevalidate(row,profile);
+  assert.equal(sha256(source),row.sha256,path);
+  for (const mode of row.modes) {
+    const text = (mode === "strict" ? '"use strict";\n' : "") + source;
+    const script = new Script(text,{filename:path});
+    function run(ctx) {
+      const TestError = ctx.Test262Error;
+      try { script.runInContext(ctx,{timeout:1000}); }
+      catch (e) {
+        checkError(e,TestError,path);
+        assert.equal(e.message,failure,path);
+        return e;
+      }
+      assert.fail("Review the Atomics revalidation disagreement for "+path+" ("+mode+")");
+    }
+    const plain = realm(harness);
+    const original = run(plain);
+    const diagnostic = realm(harness);
+    assert.notEqual(plain.Test262Error,diagnostic.Test262Error,path);
+    const finish = install(diagnostic,path,cases.get(path).kind);
+    const observed = run(diagnostic);
+    assert.equal(observed.message,original.message,path);
+    finish(observed);
+  }
+  return row.modes.length;
+}
+
+// The original Script aborts inside the first constructor's second throws
+// assertion. Require that exact prefix and never advance to the later stages.
+function install(ctx,path,kind) {
+  const ctors = layout(ctx,path);
+  const {TypeError:Type,RangeError:Range,Test262Error:Test,Atomics:ops,Uint8Array:Bytes} = ctx;
   const values = kind === "load" ? [] : kind === "compareExchange" ?
     ["10","0"] : [kind === "xor" ? "0" : "10"];
-  const Type = ctx.TypeError, Range = ctx.RangeError;
-  const buffers = new Set(),indices = new Set();
-  let fixed,auto,buffer,count=0;
-  const originals = ctx.Atomics;
-  const ByteView = ctx.Uint8Array;
-  function checkZero() {
-    for (const byte of new ByteView(buffer)) assert.equal(byte,0,path);
-  }
-  originals[kind] = new Proxy(originals[kind],{
+  let fixed,auto,buffer,inner;
+  const log = [], indices = new Set(), errors = [];
+  ctx.testWithTypedArrayConstructors = new Proxy(ctx.testWithTypedArrayConstructors,{
     apply(fn,self,args) {
-      assert.equal(self,originals,path);
-      assert.equal(args.length,values.length+2,path);
-      for (let i=0;i<values.length;i++) assert.equal(args[i+2],values[i],path);
-      const [view,index] = args;
-      const i = Math.floor(count/5), j = count%5;
-      const ctor = constructors[i];
-      assert.ok(ctor,path);
-      const w = ctor.BYTES_PER_ELEMENT;
-      const before = [4*w,4*w-1,2*w-1,4*w,4*w][j];
-      const after = [4*w-1,2*w-1,w-1,4*w,4*w][j];
-      const at = [1,1,0,1,3][j];
-      assert.equal(Object.getPrototypeOf(view),ctor.prototype,path);
-      if (j === 0) {
-        fixed=view;
-        buffer=view.buffer;
-        assert.ok(!buffers.has(buffer),path);
-        buffers.add(buffer);
-        assert.equal(Object.getPrototypeOf(buffer),ctx.ArrayBuffer.prototype,path);
-        assert.equal(buffer.resizable,true,path);
-        assert.equal(buffer.maxByteLength,4*w,path);
-      } else if (j === 1) {
-        auto=view;
-        assert.notEqual(auto,fixed,path);
-      }
-      assert.equal(view,j === 0 || j === 3 ? fixed : auto,path);
-      assert.equal(view.byteOffset,view === fixed ? 2*w : 0,path);
-      assert.equal(view.length,[2,3,1,2,4][j],path);
-      assert.equal(view.buffer,buffer,path);
-      assert.equal(buffer.byteLength,before,path);
-      if (j < 4) checkZero();
-      assert.deepEqual(Object.keys(index),["valueOf"],path);
-      assert.ok(!indices.has(index),path);
-      indices.add(index);
-      let calls=0;
-      index.valueOf=new Proxy(index.valueOf,{
-        apply(callback,receiver,argv) {
-          assert.equal(receiver,index,path);
-          assert.equal(argv.length,0,path);
-          assert.equal(++calls,1,path);
-          assert.equal(buffer.byteLength,before,path);
-          const result=Reflect.apply(callback,receiver,argv);
-          assert.equal(result,at,path);
-          assert.equal(buffer.byteLength,after,path);
-          return result;
+      log.push("constructors");
+      assert.equal(args.length,3,path);
+      assert.deepEqual(Array.from(args[1]),ctors,path);
+      assert.deepEqual(Array.from(args[2]),["passthrough"],path);
+      args[0] = new Proxy(args[0],{
+        apply(callback,receiver,pair) {
+          log.push("Int32Array");
+          assert.equal(pair.length,2,path);
+          assert.equal(pair[0],ctors[0],path);
+          assert.equal(pair[1].name,"bound makePassthrough",path);
+          return Reflect.apply(callback,receiver,pair);
         }
       });
-      const checkSize = () => {
-        assert.equal(calls,1,path);
-        assert.equal(buffer.byteLength,after,path);
-        assert.equal(fixed.length,j < 3 ? 0 : 2,path);
-        if (j > 0) assert.equal(auto.length,[0,1,0,4,4][j],path);
-      };
-      if (j < 3) {
-        try { Reflect.apply(fn,self,args); }
-        catch (e) {
-          assert.equal(Object.getPrototypeOf(e),j === 0 ? Type.prototype : Range.prototype,path);
-          checkSize();
-          checkZero();
-          count++;
-          throw e;
-        }
-        assert.fail("expected shrink rejection in "+path);
-      }
-      const signed = i < 3 || i === 6;
-      function lane(n) {
-        const v = (signed ? BigInt.asIntN : BigInt.asUintN)(w*8,BigInt(n));
-        return i < 6 ? Number(v) : v;
-      }
-      function contents(n) {
-        if (n === 0) return lane(0);
-        switch (kind) {
-          case "store": case "exchange": case "or": return lane(10);
-          case "add": return lane(10*n);
-          case "sub": return lane(-10*n);
-          case "load": case "and": case "compareExchange": case "xor": return lane(0);
-          default: assert.fail("unknown Atomics method in "+path);
-        }
-      }
-      const old = contents(j-3);
-      assert.equal(view[at],old,path);
-      const answer = Reflect.apply(fn,self,args);
-      checkSize();
-      assert.equal(answer,kind === "store" ? lane(10) : old,path);
-      assert.equal(fixed[1],contents(j-2),path);
-      assert.equal(auto[3],fixed[1],path);
-      for (let k=0;k<3;k++) assert.equal(auto[k],lane(0),path);
-      count++;
-      return answer;
+      return Reflect.apply(fn,self,args);
     }
   });
-  return result => {
-    clean();
-    assert.equal(result,undefined,path);
-    assert.equal(count,40,path);
-    assert.equal(buffers.size,8,path);
-    assert.equal(indices.size,count,path);
-  };
-}
-
-function monitor(ctx,row,mode,spec,source) {
-  const {path} = row;
-  requireSource(row,spec,source);
-  const ctors = layout(ctx,path);
-  const Type = ctx.TypeError, Range = ctx.RangeError;
-  const checks = literalProbes(ctx,path);
-  const clean = noFailure(ctx,path);
-  return result => {
-    clean();
-    assert.equal(result,undefined,path);
-    for (let i=0;i<ctors.length;i++) {
-      checks.truth("testAtomicsIndexRevalidation requires ArrayBuffer resizing");
-      checks.throws(Type,"shrink fixed-length TypedArray buffer");
-      checks.same(1,"fixed-length TypedArray buffer shrinker must be called");
-      checks.throws(Range,"shrink auto-length TypedArray buffer to just under 2 elements");
-      checks.same(1,"first auto-length TypedArray buffer shrinker must be called");
-      checks.throws(Range,"shrink auto-length TypedArray buffer to just under 1 element");
-      checks.same(1,"second auto-length TypedArray buffer shrinker must be called");
+  ctx.assert.sameValue = new Proxy(ctx.assert.sameValue,{
+    apply(fn,self,args) {
+      log.push("once");
+      assert.deepEqual([...args],[1,1,"fixed-length TypedArray buffer shrinker must be called"],path);
+      return Reflect.apply(fn,self,args);
     }
-    checks.finish(spec.probes);
-    trace(row,mode,spec,source,fresh => extra(fresh,path,spec));
+  });
+  ctx.assert.throws = new Proxy(ctx.assert.throws,{
+    apply(fn,self,args) {
+      const i = errors.length;
+      log.push("throws"+i);
+      assert.equal(args.length,3,path);
+      assert.equal(args[0],i === 0 ? Type : Range,path);
+      assert.equal(args[2],i === 0 ? first : second,path);
+      try {
+        const value = Reflect.apply(fn,self,args);
+        assert.equal(i,0,path);
+        assert.equal(value,undefined,path);
+        return value;
+      } catch (e) {
+        assert.equal(i,1,path);
+        checkError(e,Test,path);
+        assert.equal(e.message,mismatch,path);
+        inner=e;
+        log.push("mismatch");
+        throw e;
+      }
+    }
+  });
+  ctx.assert = new Proxy(ctx.assert,{
+    apply(fn,self,args) {
+      log.push("resizable");
+      assert.deepEqual([...args],[true,"testAtomicsIndexRevalidation requires ArrayBuffer resizing"],path);
+      return Reflect.apply(fn,self,args);
+    }
+  });
+  ctx.ArrayBuffer.prototype.resize = new Proxy(ctx.ArrayBuffer.prototype.resize,{
+    apply(fn,self,args) {
+      const i = errors.length;
+      log.push("resize"+i);
+      assert.equal(self,buffer,path);
+      assert.deepEqual([...args],[i === 0 ? 15 : 7],path);
+      assert.equal(buffer.byteLength,i === 0 ? 16 : 15,path);
+      const result = Reflect.apply(fn,self,args);
+      assert.equal(buffer.byteLength,args[0],path);
+      assert.equal(result,undefined,path);
+      return result;
+    }
+  });
+  ops[kind] = new Proxy(ops[kind],{
+    apply(fn,self,args) {
+      const i = errors.length;
+      log.push("operation"+i);
+      assert.ok(i < 2,path);
+      assert.equal(self,ops,path);
+      assert.equal(args.length,values.length+2,path);
+      assert.deepEqual([...args].slice(2),values,path);
+      const [view,index]=args;
+      assert.equal(Object.getPrototypeOf(view),ctors[0].prototype,path);
+      if (i === 0) {
+        fixed=view;
+        buffer=view.buffer;
+        assert.equal(Object.getPrototypeOf(buffer),ctx.ArrayBuffer.prototype,path);
+        assert.equal(buffer.maxByteLength,16,path);
+        assert.equal(buffer.resizable,true,path);
+      } else {
+        auto=view;
+        assert.notEqual(auto,fixed,path);
+        assert.equal(view.buffer,buffer,path);
+      }
+      assert.equal(view.byteOffset,i === 0 ? 8 : 0,path);
+      assert.equal(view.length,i === 0 ? 2 : 3,path);
+      assert.equal(buffer.byteLength,i === 0 ? 16 : 15,path);
+      assert.deepEqual(Object.keys(index),["valueOf"],path);
+      indices.add(index);
+      index.valueOf = new Proxy(index.valueOf,{
+        apply(hook,receiver,argv) {
+          log.push("coerce"+i);
+          assert.equal(receiver,index,path);
+          assert.equal(argv.length,0,path);
+          const n = Reflect.apply(hook,receiver,argv);
+          assert.equal(n,1,path);
+          assert.equal(buffer.byteLength,i === 0 ? 15 : 7,path);
+          assert.equal(fixed.length,0,path);
+          if (i === 1) assert.equal(auto.length,1,path);
+          log.push("one"+i);
+          return n;
+        }
+      });
+      try { Reflect.apply(fn,self,args); }
+      catch (e) {
+        checkError(e,Type,path);
+        assert.equal(typeof e.message,"string",path);
+        assert.ok(e.message.length > 0,path);
+        assert.equal(buffer.byteLength,i === 0 ? 15 : 7,path);
+        for (const b of new Bytes(buffer)) assert.equal(b,0,path);
+        errors.push(e);
+        log.push("TypeError"+i);
+        throw e;
+      }
+      assert.fail("Expected the indexed access to fail in "+path);
+    }
+  });
+  return observed => {
+    assert.equal(observed,inner,path);
+    assert.deepEqual(log,["constructors","Int32Array","resizable",
+      "throws0","operation0","coerce0","resize0","one0","TypeError0","once",
+      "throws1","operation1","coerce1","resize1","one1","TypeError1","mismatch"],path);
+    assert.equal(indices.size,2,path);
+    assert.equal(errors.length,2,path);
+    assert.notEqual(errors[0],errors[1],path);
+    assert.equal(buffer.byteLength,7,path);
+    assert.equal(fixed.length,0,path);
+    assert.equal(auto.length,1,path);
+    assert.equal(auto[0],0,path);
   };
 }
-
-export const atomicRevalidate = makeObserver(select(cases,"atomicRevalidate"),monitor);

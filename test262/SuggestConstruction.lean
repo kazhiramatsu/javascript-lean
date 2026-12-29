@@ -71,6 +71,7 @@ import Test262TypedFilterOrder
 import Test262TypedFilterCut
 import Test262TypedReverse
 import Test262TypedInPlaceLength
+import Test262TypedInPlaceSurface
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -782,6 +783,22 @@ private def typedSortLengthCandidate (body : String) : Bool :=
     | some p => TypedInPlaceLength.verify .sort p
     | none => false
 
+private def typedReversePropsCandidate (body : String) : Bool :=
+  match TypedInPlaceSurface.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedInPlaceSurface.parse .props ts with
+    | some p => TypedInPlaceSurface.verify .props p
+    | none => false
+
+private def typedSortPrimitiveCandidate (body : String) : Bool :=
+  match TypedInPlaceSurface.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedInPlaceSurface.parse .primitive ts with
+    | some p => TypedInPlaceSurface.verify .primitive p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedCtorProto"] => do
@@ -1135,6 +1152,14 @@ private def choose (kind header body : String) : Option String :=
   | ["typedSortLength"] => do
     guard (headerOK header)
     guard (typedSortLengthCandidate body)
+    return kind
+  | ["typedReverseProps"] => do
+    guard (headerOK header)
+    guard (typedReversePropsCandidate body)
+    return kind
+  | ["typedSortPrimitive"] => do
+    guard (headerOK header)
+    guard (typedSortPrimitiveCandidate body)
     return kind
   | _ => none
 

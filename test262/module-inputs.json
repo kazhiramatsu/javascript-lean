@@ -2409,6 +2409,12 @@
   "test/language/module-code/top-level-await/await-dynamic-import-rejection.js": [
     "./module-import-rejection-body_FIXTURE.js"
   ],
+  "test/language/module-code/top-level-await/dfs-invariant.js": [
+    "./dfs-invariant-async_FIXTURE.js",
+    "./dfs-invariant-direct-1_FIXTURE.js",
+    "./dfs-invariant-direct-2_FIXTURE.js",
+    "./dfs-invariant-indirect_FIXTURE.js"
+  ],
   "test/language/module-code/top-level-await/fulfillment-order.js": [
     "./fulfillment-order_a-sentinel_FIXTURE.js",
     "./fulfillment-order_a_FIXTURE.js",
@@ -2437,6 +2443,12 @@
   "test/language/module-code/top-level-await/module-self-import-async-resolution-ticks.js": [],
   "test/language/module-code/top-level-await/module-sync-import-async-resolution-ticks.js": [
     "./module-import-resolution_FIXTURE.js"
+  ],
+  "test/language/module-code/top-level-await/pending-async-dep-from-cycle.js": [
+    "./pending-async-dep-from-cycle_cycle-leaf_FIXTURE.js",
+    "./pending-async-dep-from-cycle_cycle-root_FIXTURE.js",
+    "./pending-async-dep-from-cycle_import-cycle-leaf_FIXTURE.js",
+    "./pending-async-dep-from-cycle_setup_FIXTURE.js"
   ],
   "test/language/module-code/top-level-await/rejection-order.js": [
     "./rejection-order_a-sentinel_FIXTURE.js",
