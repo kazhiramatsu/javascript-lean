@@ -4147,8 +4147,13 @@ const modules = [
   "Test262IteratorProposalClosingRun", "Test262IteratorProposalClosingSteps",
   "Test262IteratorProposalClosingTerms", "Test262IteratorProposalClosingRead",
   "Test262IteratorProposalClosing",
+  "Test262IteratorProposalInheritedClasses", "Test262IteratorProposalInheritedRun",
+  "Test262IteratorProposalInheritedSteps", "Test262IteratorProposalInheritedRead",
+  "Test262IteratorProposalInherited",
 ];
 const checks = [
+  "Test262IteratorProposalInheritedAudit", "Test262IteratorProposalInheritedBoundary",
+  "Test262IteratorProposalInheritedOrdinary", "Test262IteratorProposalInheritedWrong",
   "Test262IteratorProposalClosingAudit", "Test262IteratorProposalClosingBoundary",
   "Test262IteratorProposalClosingOrdinary", "Test262IteratorProposalClosingWrong",
   "Test262IteratorProposalInterleaveAudit", "Test262IteratorProposalInterleaveBoundary",
