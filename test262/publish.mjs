@@ -119,6 +119,16 @@ export function moduleTable({moduleOutcomes, modes}) {
   return lines;
 }
 
+export function historyTable(series) {
+  return [
+    "## History", "",
+    "The graph shows every milestone from the [empty baseline](https://github.com/kazhiramatsu/javascript-lean/tree/d968d78f258a9185299d39c8c2e409f7fe196a61) through the latest result. " +
+      "The [first Test262 proofs](https://github.com/kazhiramatsu/javascript-lean/commit/91e0993d95abdcd6e54548f98126c94c911d80c8) landed on December 27, 2026 (JST). Each step represents a distinct set of checked paths and modes.", "",
+    "| # | Milestone | Proved files | Proved variants |", "| ---: | --- | ---: | ---: |",
+    ...series.points.map((p, i) => `| ${i} | ${p.label} | ${format(p.proved)} | ${format(p.provedVariants)} |`), "",
+  ];
+}
+
 export function markdown(summary, series, pages) {
   const { totals, revision, fixtures, sections, phases, modes, pending } = summary;
   const upstream = "https://github.com/tc39/test262/";
@@ -188,11 +198,7 @@ export function markdown(summary, series, pages) {
     ...(summary.findings?.files ? ["[Separate diagnostics](differences.md#separate-diagnostics) cover **" +
       format(summary.findings.files) + " files** (" + format(summary.findings.variants) +
       " variants). These proofs explain a different edition or a remaining effect. The files stay pending.", ""] : []),
-    "## History", "",
-    "The graph uses milestone order. The initial point records the empty set before the first Test262 proof at [d968d78](https://github.com/kazhiramatsu/javascript-lean/tree/d968d78f258a9185299d39c8c2e409f7fe196a61). " +
-      "Every later point identifies a distinct set of checked paths and modes. The graph shows the latest twelve points.", "",
-    "| # | Milestone | Proved files | Proved variants |", "| ---: | --- | ---: | ---: |",
-    ...series.points.map((p, i) => `| ${i} | ${p.label} | ${format(p.proved)} | ${format(p.provedVariants)} |`), "",
+    ...historyTable(series),
     "## Proved files", "",
     "Each page lists complete sources for one proof profile. Links point to the pinned upstream files.", "",
     "| Profile | Source list | Files | Variants |", "| --- | --- | ---: | ---: |",

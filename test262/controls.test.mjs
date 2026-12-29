@@ -20,7 +20,7 @@ import { reentryPaths, reentryMessage, validateReentry, checkReentryTrace } from
 import { arrayPrintHost, arrayPrintPath } from "./array-print.mjs";
 import { throwTypeDiagnostics, throwTypeProfile } from "./throw-type.mjs";
 import { graph, outcomeGraph } from "./graph.mjs";
-import { differences, explorer, moduleTable, sourcePages } from "./publish.mjs";
+import { differences, explorer, historyTable, moduleTable, sourcePages } from "./publish.mjs";
 
 test("with resolves a var initializer against an object after reserving its global", () => {
   const ctx = scriptContext();
@@ -184,6 +184,10 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
       const includes=f.profile==="iteratorProposalProperties"?["propertyHelper.js"]:[];
       if (f.profile==="iteratorProposalResult" && features[0]==="iterator-chunking") features.push("generators");
       if (f.profile==="iteratorProposalOrder" || f.profile==="iteratorProposalPlainArray") includes.push("compareArray.js");
+      if (f.profile==="iteratorProposalExponent") {
+        features.push("generators");
+        if (f.path.includes("/chunks/")) features.push("exponentiation");
+      }
       if (f.profile==="iteratorProposalForward") {
         features.push("generators");
         if (f.path.includes("/windows/")) features.push("class");
@@ -288,8 +292,8 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.divergences.files, 0);
   assert.equal(summary.moduleOutcomes.positive.diagnostics,1);
   assert.equal(summary.moduleOutcomes.positive.matched,0);
-  assert.deepEqual(summary.findings, { files: 339, variants: 633 });
-  assert.equal(summary.pending["Proposal difference"], 130);
+  assert.deepEqual(summary.findings, { files: 341, variants: 637 });
+  assert.equal(summary.pending["Proposal difference"], 132);
   assert.equal(summary.pending["Implementation-defined rendering"], 28);
   assert.equal(summary.pending["Implementation-defined approximation"], 7);
   assert.equal(summary.pending["Host assumption"], 43);
@@ -316,7 +320,7 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
       assert.throws(()=>coverage({...inventory,files:changed},[],[],[],reports));
     }
   }
-  assert.equal(notes.match(/Proposal method/g).length,124);
+  assert.equal(notes.match(/Proposal method/g).length,126);
   assert.equal(notes.match(/Two mapped values/g).length,1);
   assert.equal(notes.match(/The measured interval must reach/g).length,18);
   assert.equal(notes.match(/The polling loop checks/g).length,3);
@@ -1769,6 +1773,9 @@ test("milestones are reproducible and a new pin cannot change the denominator in
   assert.throws(() => history({ ...current, files: 2 }, summary));
   assert.match(graph(summary, current), /1 \/ 1/);
   assert.match(graph(summary, current), /100\.0000%/);
+  const page = historyTable(current).join("\n");
+  assert.match(page, /every milestone from the \[empty baseline\]/);
+  assert.match(page, /\| 0 \| Before Test262 \| 0 \| 0 \|\n\| 1 \| Sample \| 1 \| 2 \|/);
 });
 
 test("source lists partition the exact proof set into bounded pages", () => {
