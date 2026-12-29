@@ -12,6 +12,7 @@ import Test262TemporalPair
 import Test262TemporalMatrix
 import Test262TemporalWrap
 import Test262TemporalChain
+import Test262TemporalFault
 import Test262TemporalMerge
 import Lean.Data.Json
 
@@ -110,6 +111,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TemporalChain.lexAll body | none
     let p ← TemporalChain.parse ts
     guard (TemporalChain.ready p)
+    return kind
+  | ["temporalFault"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalFault.lexAll body | none
+    let p ← TemporalFault.parse ts
+    guard (TemporalFault.check p)
     return kind
   | ["temporalMerge"] => do
     guard (headerOK header)
