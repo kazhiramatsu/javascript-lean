@@ -1329,6 +1329,7 @@ def typedArraysAndOperators:
   and .profiles.numericWrappers.files >= 11 and .profiles.numericWrappers.variants == 2 * .profiles.numericWrappers.files
   and .profiles.numericHooks.files >= 3 and .profiles.numericHooks.variants == 2 * .profiles.numericHooks.files
   and .profiles.numericSpaces.files >= 5 and .profiles.numericSpaces.variants == 2 * .profiles.numericSpaces.files
+  and .profiles.numericUnits.files >= 1 and .profiles.numericUnits.variants == 2 * .profiles.numericUnits.files
   and .profiles.accessorCatalogue.files >= 9 and .profiles.accessorCatalogue.variants == 2 * .profiles.accessorCatalogue.files
   and .profiles.typedJoinGrowth.files >= 2 and .profiles.typedJoinGrowth.variants == 2 * .profiles.typedJoinGrowth.files
   and .profiles.typedJoinOnce.files >= 1 and .profiles.typedJoinOnce.variants == 2 * .profiles.typedJoinOnce.files
@@ -2146,7 +2147,7 @@ def modesAndDiagnostics:
   and ([.diagnostics.proofs[] | select(.profile == "blockSwitchResult")] | length) == 2
   and .summary.pending["Enumeration order"] == 1
   and ([.diagnostics.proofs[] | select(.profile == "forInResize")] | length) == 1
-  and .summary.pending["Implementation-defined approximation"] == 19
+  and .summary.pending["Implementation-defined approximation"] == 20
   and ([.diagnostics.proofs[] | select(.profile == "powerBoundary")] | length) == 3
   and ([.diagnostics.proofs[] | select(.profile == "iteratorProposalProperties")] as $cases
     | ($cases | length) == 9 and all($cases[]; .modes == ["sloppy","strict"]
@@ -2313,6 +2314,9 @@ def modesAndDiagnostics:
     | ($cases | length) == 3 and all($cases[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "arraySortAbortLog")] as $cases
+    | ($cases | length) == 1 and all($cases[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "numericUnitsRadix")] as $cases
     | ($cases | length) == 1 and all($cases[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "typedSetSameGrow")] as $cases

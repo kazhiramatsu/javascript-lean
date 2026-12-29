@@ -4687,8 +4687,12 @@ const modules = [
   "Test262ArraySortAbortCalls", "Test262ArraySortAbortHistory", "Test262ArraySortAbortCapture",
   "Test262ArraySortAbortThrow", "Test262ArraySortAbortGetter", "Test262ArraySortAbortCatch",
   "Test262ArraySortAbort",
+  "Test262NumericUnitsDigit", "Test262NumericUnitsFloat", "Test262NumericUnitsInteger",
+  "Test262NumericUnitsCount", "Test262NumericUnitsRun", "Test262NumericUnitsLex",
+  "Test262NumericUnitsRead", "Test262NumericUnits",
 ];
 const checks = [
+  "Test262NumericUnitsTests",
   "Test262ArraySortAbortTests",
   "Test262DescriptorRepeatAudit", "Test262DescriptorRepeatBoundary",
   "Test262DescriptorRepeatOrdinary", "Test262DescriptorRepeatWrong",
@@ -8375,6 +8379,7 @@ const profiles = {
   numericWrappers: { phase: "positive", template: "NumericWrappers" },
   numericHooks: { phase: "positive", template: "NumericHooks" },
   numericSpaces: { phase: "positive", template: "NumericSpaces" },
+  numericUnits: { phase: "positive", template: "NumericUnits", includes: ["decimalToHexString.js"] },
   accessorCatalogue: { phase: "positive", template: "AccessorCatalogue" },
   typedJoinGrowth: { phase: "positive", template: "TypedJoinGrowth", includes: ["resizableArrayBufferUtils.js"] },
   typedJoinOnce: { phase: "positive", template: "TypedJoinOnce", includes: [] },
@@ -11315,6 +11320,7 @@ export function selectorFor(kind) {
   if (["numericPrefix"].includes(kind)) return "test262/SuggestNumeric.lean";
   if (["numericHooks"].includes(kind)) return "test262/SuggestNumeric.lean";
   if (["numericSpaces"].includes(kind)) return "test262/SuggestNumeric.lean";
+  if (["numericUnits"].includes(kind)) return "test262/SuggestNumeric.lean";
   if (["numericGuards"].includes(kind)) return "test262/SuggestNumeric.lean";
   if (["numericWrappers"].includes(kind)) return "test262/SuggestNumeric.lean";
   if (["accessorCatalogue"].includes(kind)) return "test262/SuggestCall.lean";

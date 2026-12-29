@@ -49564,5 +49564,8 @@
   "descriptorRepeat": [
     "test/built-ins/Object/defineProperty/15.2.3.6-4-5.js",
     "test/built-ins/Object/defineProperty/15.2.3.6-4-6.js"
+  ],
+  "numericUnits": [
+    "test/built-ins/parseFloat/S15.1.2.3_A6.js"
   ]
 }

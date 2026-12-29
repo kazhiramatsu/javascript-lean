@@ -392,6 +392,7 @@ const groups = {
   ReplayNumericWrappers: ["NumericWrappers"],
   ReplayNumericHooks: ["NumericHooks"],
   ReplayNumericSpaces: ["NumericSpaces"],
+  ReplayNumericUnits: ["NumericUnits","NumericUnitsRadix"],
   ReplayAccessorCatalogue: [
     "AccessorCatalogue",
   ],
