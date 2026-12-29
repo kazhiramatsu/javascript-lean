@@ -69,6 +69,10 @@ import Test262DateLocalISO
 import Test262DateJSONResult
 import Test262DateDisplayInvalid
 import Test262DateEnglish
+import Test262DateDisplayYear
+import Test262DateDisplayYearZone
+import Test262DateParseLimit
+import Test262DateReduced
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -508,6 +512,30 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := DateEnglish.lexAll body | none
     let p ← DateEnglish.parse ts
     guard (DateEnglish.check p)
+    return kind
+  | ["dateDisplayYear"] => do
+    guard (headerOK header)
+    let .ok ts := DateDisplayYear.lexAll body | none
+    let p ← DateDisplayYear.parse ts
+    guard (DateDisplayYear.check p)
+    return kind
+  | ["dateDisplayYearZone"] => do
+    guard (headerOK header)
+    let .ok ts := DateDisplayYearZone.lexAll body | none
+    let p ← DateDisplayYearZone.parse ts
+    guard (DateDisplayYearZone.check p)
+    return kind
+  | ["dateParseLimit"] => do
+    guard (headerOK header)
+    let .ok ts := DateParseLimit.lexAll body | none
+    let p ← DateParseLimit.parse ts
+    guard (DateParseLimit.check p)
+    return kind
+  | ["dateReduced"] => do
+    guard (headerOK header)
+    let .ok ts := DateReduced.lexAll body | none
+    let p ← DateReduced.parse ts
+    guard (DateReduced.check p)
     return kind
   | _ => none
 

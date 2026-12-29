@@ -661,6 +661,10 @@ export function compareAssignments(harness) {
     ["DateJSONResult",2,2,"false"],
     ["DateDisplayInvalid",4,2,"false"],
     ["DateEnglish",2,3,"false"],
+    ["DateDisplayYear",2,2,"false"],
+    ["DateDisplayYearZone",2,2,"false"],
+    ["DateParseLimit",3,2,"false"],
+    ["DateReduced",2,3,"false"],
     ["DescriptorDiagnostic",2,2,"properties"],
   ]) {
     for (const [suffix, total, valid, include = helper] of [

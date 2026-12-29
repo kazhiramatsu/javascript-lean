@@ -1254,6 +1254,10 @@ def callbacksAndDescriptors:
   and .profiles.dateJSONResult.files >= 1 and .profiles.dateJSONResult.variants == 2 * .profiles.dateJSONResult.files
   and .profiles.dateDisplayInvalid.files >= 4 and .profiles.dateDisplayInvalid.variants == 2 * .profiles.dateDisplayInvalid.files
   and .profiles.dateEnglish.files >= 2 and .profiles.dateEnglish.variants == 2 * .profiles.dateEnglish.files
+  and .profiles.dateDisplayYear.files >= 2 and .profiles.dateDisplayYear.variants == 2 * .profiles.dateDisplayYear.files
+  and .profiles.dateDisplayYearZone.files >= 1 and .profiles.dateDisplayYearZone.variants == 2 * .profiles.dateDisplayYearZone.files
+  and .profiles.dateParseLimit.files >= 1 and .profiles.dateParseLimit.variants == 2 * .profiles.dateParseLimit.files
+  and .profiles.dateReduced.files >= 2 and .profiles.dateReduced.variants == 2 * .profiles.dateReduced.files
   and .profiles.descriptorFlow.files >= 18 and .profiles.descriptorFlow.variants == 2 * .profiles.descriptorFlow.files
   and .profiles.descriptorFlowHelper.files >= 14 and .profiles.descriptorFlowHelper.variants == 2 * .profiles.descriptorFlowHelper.files
   and .profiles.statementPair.files >= 32 and .profiles.statementPair.variants == 2 * .profiles.statementPair.files
@@ -2602,7 +2606,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 12599 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 12635 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1
