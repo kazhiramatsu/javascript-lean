@@ -13,20 +13,22 @@ function receiver(value,family,calendar,label) {
   const plan=validateYear(calendar,year);
   assert.equal(monthCode(plan,month),code,label);
   assert.ok(code.endsWith("L"),label);
+  const hour=value.hour??0;
+  assert.ok(Number.isInteger(hour) && hour>=0 && hour<24,label);
   const midnight=plan.start+plan.widths.slice(0,month-1).reduce((a,b)=>a+b,0);
   if (family==="PlainYearMonth") {
     assert.equal(value.toPlainDate({day:1}).monthCode,code,label);
   } else {
     assert.equal(value.day,1,label);
-    if (family!=="PlainDate") assert.ok(noTime.every(k=>value[k]===0),label);
+    if (family!=="PlainDate") assert.ok(noTime.slice(1).every(k=>value[k]===0),label);
   }
   if (family==="ZonedDateTime") {
     assert.equal(value.timeZoneId,"UTC",label);
-    assert.equal(value.epochNanoseconds,BigInt(midnight)*86400000000000n,label);
+    assert.equal(value.epochNanoseconds,BigInt(midnight*24+hour)*3600000000000n,label);
   }
   const iso=new Date(midnight*86400000).toISOString().split("T")[0];
   assert.equal(value.toString({calendarName:"always"}).slice(0,iso.length),iso,label);
-  return [year,month,code];
+  return [year,month,code,hour];
 }
 
 // The original realm has finished. The second records the identity of
@@ -51,7 +53,9 @@ export function observeOrdinal({path},script,original,ctx) {
       const keys=["calendar","year","month"];
       if (family!=="PlainYearMonth") { keys.push("day"); assert.equal(bag.day,1,path); }
       if (family==="ZonedDateTime") { keys.push("timeZone"); assert.equal(bag.timeZone,"UTC",path); }
-      assert.deepEqual(Reflect.ownKeys(bag),keys,path);
+      if (Object.hasOwn(bag,"hour")) keys.push("hour");
+      assert.equal(value.hour??0,bag.hour??0,path);
+      assert.deepEqual(Reflect.ownKeys(bag).sort(),keys.sort(),path);
       return value;
     }
   });

@@ -4228,8 +4228,17 @@ const modules = [
   "Test262TypedSliceCastConvert", "Test262TypedSliceCastDelivery", "Test262TypedSliceCast",
   "Test262TemporalOrdinalSyntax", "Test262TemporalOrdinalReject", "Test262TemporalOrdinalCheck",
   "Test262TemporalOrdinalReceiver", "Test262TemporalOrdinalCall", "Test262TemporalOrdinal",
+  "ObjectMathIntegral", "ObjectMathRound", "ObjectMathSpecial", "ObjectMathSpecialRules",
+  "Test262MathExactArguments", "Test262MathExactCompute", "Test262MathExactTerms",
+  "Test262MathExactRun", "Test262MathExactTrace", "Test262MathExactRead", "Test262MathExact",
+  "Test262IntrinsicPresenceState", "Test262IntrinsicPresenceCall", "Test262IntrinsicPresenceRead",
+  "Test262IntrinsicPresence",
 ];
 const checks = [
+  "Test262IntrinsicPresenceAudit", "Test262IntrinsicPresenceBoundary",
+  "Test262IntrinsicPresenceOrdinary", "Test262IntrinsicPresenceWrong",
+  "Test262MathExactAudit", "Test262MathExactBoundary", "Test262MathExactOrdinary",
+  "Test262MathExactWrong",
   "Test262TypedSliceCastTests",
   "Test262TypedSetSameResizeTests",
   "Test262AtomicSignalTests",
@@ -7883,6 +7892,8 @@ const profiles = {
   typedImmutableAtomic: { phase: "positive", template: "TypedImmutableAtomic", includes: ["compareArray.js","testTypedArray.js"] },
   typedSetSameResize: { phase: "positive", template: "TypedSetSameResize", includes: ["testTypedArray.js","compareArray.js"] },
   typedSliceCast: { phase: "positive", template: "TypedSliceCast", includes: ["testTypedArray.js","compareArray.js"] },
+  mathExact: { phase: "positive", template: "MathExact" },
+  intrinsicPresence: { phase: "positive", template: "IntrinsicPresence" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -8151,11 +8162,19 @@ const typedStaticProfiles = new Set([
   "typedStaticGate", "typedStaticValues", "typedStaticMap", "typedStaticMapStrict", "typedStaticMapSloppy",
 ]);
 
+const specialMath = /^test\/built-ins\/Math\/(?!sumPrecise\/|pow\/)[a-z0-9]+\/(?!(?:name|length|not-a-constructor|prop-desc|proto)\.js$)[^/]+\.js$/;
+const datePresent = /^test\/built-ins\/Date\/prototype\/S15\.9\.5_A(?:0[1-9]|[123][0-9]|4[0-2])_T1\.js$/;
+
 export function route(row, profile) {
   assert.ok(row, "target missing from the pinned inventory");
   assert.ok(!isDiagnostic(row.path), "diagnostic cannot receive coverage " + row.path);
   assert.ok(Object.hasOwn(profiles, profile), "unknown proof profile " + profile);
   assert.equal(row.phase, profiles[profile].phase, row.path);
+  if (profile === "mathExact" || profile === "intrinsicPresence") {
+    assert.ok((profile === "mathExact" ? specialMath : datePresent).test(row.path),row.path);
+    assert.deepEqual(row.flags,[],row.path);
+    assert.ok(!row.features.includes("cross-realm"),row.path);
+  }
   if (profile === "regExpGlobalPrint" || row.path === arrayPrintPath) printMetadata(row,profile);
   if (concatProfile(profile) || concatPath(row.path)) concatMetadata(row,profile);
   if (immutableFeature(profile) || typedImmutableProfile(row.path)) return typedImmutableMetadata(row,profile);
@@ -9924,6 +9943,7 @@ const valueSelectors = new Set([
 const errorSelectors = new Set(["strict","sloppy","rawErrors","moduleErrors"]);
 
 export function selectorFor(kind) {
+  if (kind === "mathExact" || kind === "intrinsicPresence") return "test262/SuggestStandard.lean";
   if (descriptorRetry.has(kind) || descriptorTags.has(kind) || descriptorComposite.test(kind)) return descriptorSelector;
   if (errorSelectors.has(kind)) return "test262/SuggestErrors.lean";
   if (valueSelectors.has(kind)) return "test262/SuggestValues.lean";
@@ -10371,6 +10391,13 @@ export function suggestionInputs(inventory) {
   for (const row of inventory.files.values()) {
     if (row.path === evalSpreadPath || noDiagnostic.includes(row.path) || isDiagnostic(row.path) || publicationPath(row.path) || callTailPath(row.path) || tailPath(row.path) || regionPath(row.path) || sumPath(row.path) || variantPath(row.path) || regExpSetFoldPath(row.path) || unicodeGap.includes(row.path) || keyProfile(row.path) || environmentChange(row.path)) continue;
     if (row.path === bindingPath || row.path === typedPath) continue;
+    if ((specialMath.test(row.path) || datePresent.test(row.path)) &&
+        row.phase === "positive" && !row.includes.length && !row.flags.length &&
+        !row.features.includes("cross-realm") && row.modes.join(",")==="sloppy,strict") {
+      const profile=specialMath.test(row.path) ? "mathExact" : "intrinsicPresence";
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
     if (/^test\/built-ins\/(?:Function\/prototype\/(?:S15\.3\.3\.1_A[123]|name|length)|Object\/prototype\/S15\.2\.3\.1_A[123])\.js$/.test(row.path) &&
         row.phase === "positive" && !row.flags.length && row.modes.join(",") === "sloppy,strict" &&
         (!row.includes.length || row.includes.join(",") === "propertyHelper.js")) {

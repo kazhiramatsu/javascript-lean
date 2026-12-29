@@ -23,30 +23,40 @@ open Values (Text)
 open CalendarYear (dayOf)
 open Civil.Shift (sourceCode)
 
-def stamp (k : CalendarYear.Kind) (d : Date) : Payload :=
+def stamp (k : CalendarYear.Kind) (d : Date) (h : Nat) : Payload :=
   match k with
   | .date => .date d
-  | .dateTime => .dateTime d {}
+  | .dateTime => .dateTime d {hour := h}
   | .yearMonth => .yearMonth d
-  | .zoned => .zonedUTC (d.utc {})
+  | .zoned => .zonedUTC (d.utc {hour := h})
 
-theorem sameDay (k : CalendarYear.Kind) (d : Date) : dayOf (stamp k d) = dayOf (k.make d) := by
+theorem sameDay (k : CalendarYear.Kind) (d : Date) {h : Nat} (bounded : h < 24) :
+    dayOf (stamp k d h) = dayOf (k.make d) := by
   rw [CalendarYear.local_day]
   cases k
   · rfl
   · rfl
   · rfl
-  · change some ((d.epochDays * nsPerDay + ↑(Time.ns {})) / nsPerDay) = _
-    rw [Int.add_comm, Int.add_mul_ediv_right _ _ (by decide),
-      Int.ediv_eq_zero_of_lt (by decide : (0 : Int) ≤ ↑(Time.ns {}))
-        (by decide : (↑(Time.ns {}) : Int) < nsPerDay),Int.zero_add]
+  · have hi : (↑(Time.ns {hour := h}) : Int) < nsPerDay := by
+      have bound : Time.ns {hour := h} < 24*60*60*1000*1000*1000 := by
+        change h * 60 * 60 * 1000 * 1000 * 1000 < _
+        have minutes := Nat.mul_lt_mul_of_pos_right bounded (by decide : 0 < 60)
+        have seconds := Nat.mul_lt_mul_of_pos_right minutes (by decide : 0 < 60)
+        have milli := Nat.mul_lt_mul_of_pos_right seconds (by decide : 0 < 1000)
+        have micro := Nat.mul_lt_mul_of_pos_right milli (by decide : 0 < 1000)
+        exact Nat.mul_lt_mul_of_pos_right micro (by decide : 0 < 1000)
+      exact Int.ofNat_lt.mpr bound
+    change some ((d.epochDays * nsPerDay + ↑(Time.ns {hour := h})) / nsPerDay) = _
+    rw [Int.add_comm,Int.add_mul_ediv_right _ _ (by decide),
+      Int.ediv_eq_zero_of_lt (Int.natCast_nonneg _) hi,Int.zero_add]
 
-def payload (p : Params) (v : DateValue) := stamp p.kind (v.place.date v.calendarYear)
+def payload (p : Program) (v : DateValue) :=
+  stamp p.params.kind (v.place.date v.calendarYear) (p.hour.getD 0)
 
-theorem family (p : Params) (v : DateValue) :
-    (payload p v).family = p.kind.family := by
+theorem family (p : Program) (v : DateValue) :
+    (payload p v).family = p.params.kind.family := by
   unfold payload
-  cases p.kind <;> rfl
+  cases p.params.kind <;> rfl
 
 def period : Text → Option Amount
   | 80::rest => do

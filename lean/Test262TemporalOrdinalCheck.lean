@@ -3,7 +3,7 @@ import Test262TemporalOrdinalReject
 /-!
 Each exception must be due to the absence of the source code in
 the new year. Prove the original ordinal and day by reading the stored
-ISO payload, including a UTC receiver at the start of the day.
+ISO payload, including the receiver's default or supplied hour in UTC.
 -/
 set_option Elab.async false
 set_option backward.match.sparseCases false
@@ -22,7 +22,7 @@ open Values (Text)
 def verify (p : Program) : Bool :=
   match createDate p.params.system p.params.kind p.toInput.fields, period p.period with
   | some v, some d =>
-    (payload p.params v).valid && missing p.params v p.sub d &&
+    decide (p.hour.getD 0 < 24) && (payload p v).valid && missing p.params v p.sub d &&
     p.duration.duration.valid && missing p.params v p.sub p.duration
   | _,_ => false
 
@@ -30,7 +30,8 @@ variable {S : Type} {p : Program} {v : DateValue} {d : Amount}
 
 structure Facts (p : Program) (v : DateValue) (d : Amount) : Prop where
   built : createDate p.params.system p.params.kind p.toInput.fields = some v
-  valid : (payload p.params v).valid
+  within : p.hour.getD 0 < 24
+  valid : (payload p v).valid
   parse : Parsed p.period d
   first : Missing p.params v p.sub d
   duration : p.duration.duration.valid
@@ -41,20 +42,20 @@ theorem facts (ok : verify p) : ∃ v d, Facts p v d := by
   split at ok
   · next v d built dec =>
     simp only [Bool.and_eq_true] at ok
-    obtain ⟨⟨⟨valid,a⟩,b⟩,c⟩ := ok
-    exact ⟨v,d,built,valid,parsed dec,absent a,b,absent c⟩
+    obtain ⟨⟨⟨⟨within,valid⟩,a⟩,b⟩,c⟩ := ok
+    exact ⟨v,d,built,of_decide_eq_true within,valid,parsed dec,absent a,b,absent c⟩
   · contradiction
 
-def namedDay (p : Params) (v : DateValue) :=
+def namedDay (p : Program) (v : DateValue) :=
   (CalendarYear.dayOf (payload p v)).bind v.calendarYear.atDay
 
 theorem recovered (h : Facts p v d) :
-    namedDay p.params v = some (v.place.month,v.place.day) ∧
+    namedDay p v = some (v.place.month,v.place.day) ∧
     v.place.year = p.year ∧ v.place.month = p.month ∧ v.place.day = 1 := by
   have result := (created h.built).2
   refine ⟨?_,?_,?_,?_⟩
   · unfold namedDay payload
-    rw [sameDay]
+    rw [sameDay _ _ h.within]
     exact result.projection.inverse
   · have yr := result.arithmetic
     exact (of_decide_eq_true (show decide (p.year = v.place.year) from yr)).symm

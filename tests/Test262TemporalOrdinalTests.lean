@@ -8,7 +8,7 @@ set_option maxHeartbeats 6000000
 namespace JsProof.Test262.TemporalOrdinal.Control
 open Objects.Temporal Objects.Temporal.Civil GeneratorMeta
 
-def sample : Program := ⟨⟨⟨.chinese,.dateTime⟩,2023,3⟩,false,ascii "P1Y2M",1⟩
+def sample : Program := ⟨⟨⟨.chinese,.dateTime⟩,2023,3,none⟩,false,ascii "P1Y2M",1⟩
 def branch (k : CalendarYear.Kind) (back : Bool) :=
   {sample with params := ⟨.hebrew,k⟩, year := 5784, month := 6, sub := back}
 
@@ -16,6 +16,9 @@ theorem separated : verify sample := by kernel_rfl
 theorem earlier : verify (branch .yearMonth true) := by kernel_rfl
 theorem later : verify (branch .zoned false) := by kernel_rfl
 theorem plain : verify (branch .date true) := by kernel_rfl
+theorem atNoon : verify {branch .zoned false with hour := some 12} := by kernel_rfl
+theorem endOfDay : verify {sample with hour := some 23} := by kernel_rfl
+theorem nextDay : verify {sample with hour := some 24} = false := by kernel_rfl
 theorem regularMonth : verify {sample with month:=2} = false := by kernel_rfl
 theorem sameYear : verify {sample with period:=ascii "P0Y13M"} = false := by kernel_rfl
 theorem secondMatters : verify {sample with years:=0} = false := by kernel_rfl
@@ -79,3 +82,6 @@ end JsProof.Test262.TemporalOrdinal.Control
 #print axioms JsProof.Test262.TemporalOrdinal.Control.noSecond
 #print axioms JsProof.Test262.TemporalOrdinal.Control.tail
 #print axioms JsProof.Test262.TemporalOrdinal.Control.extra
+#print axioms JsProof.Test262.TemporalOrdinal.Control.atNoon
+#print axioms JsProof.Test262.TemporalOrdinal.Control.endOfDay
+#print axioms JsProof.Test262.TemporalOrdinal.Control.nextDay
