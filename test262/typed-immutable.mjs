@@ -9,6 +9,7 @@ import { sha256 } from "./inventory.mjs";
 import { factoryRoster } from "./typed-callback.mjs";
 
 const helpers = new Map([
+  ["deepEqual.js","b884b27b927d91c62eb9fc7d2ff9d76050d524d8179b9993eda3d5a2d9f86525"],
   ["propertyHelper.js","e2c648048dd2e51b393f1a65391d7348e148ac3646b38f34ae169790f513692e"],
   ["assert.js","206e274ca325eb8a652e3911c3fbd090e2480d11ed7579dc17a5d17a2360ed48"],
   ["sta.js","1930c54af79455c484799f43e9a28e2b2f15c40d0917c9941ca54e26db243f35"],
@@ -23,6 +24,7 @@ const runtime = "v26.15.1";
 const enable = "--js-immutable-arraybuffer";
 export { runtime as immutableNode, enable as immutableFlag };
 const cases = new Map([
+  ["test/built-ins/TypedArrayConstructors/internals/DefineOwnProperty/immutable-buffer.js",{profile:"typedImmutableDefine",extra:"deepEqual.js"}],
   ["test/built-ins/TypedArrayConstructors/internals/GetOwnProperty/immutable-buffer.js",{profile:"typedImmutableDescriptor",extra:"propertyHelper.js"}],
   ["test/built-ins/TypedArrayConstructors/internals/Set/immutable-buffer-key-is-canonical-non-strict.js",{profile:"typedImmutableSetSloppy",strict:false,chain:false}],
   ["test/built-ins/TypedArrayConstructors/internals/Set/immutable-buffer-key-is-canonical-prototype-chain-non-strict.js",{profile:"typedImmutableSetSloppy",strict:false,chain:true}],
@@ -129,7 +131,7 @@ function child({row,source,profile},harness,difference) {
   const exe = process.env.TEST262_TEMPORAL_NODE;
   assert.ok(exe && isAbsolute(exe),"expected pinned Node "+runtime);
   const result = JSON.parse(execFileSync(exe,[enable,"--unhandled-rejections=strict",entry],{
-    input:JSON.stringify(input),stdio:"pipe",encoding:"utf8",timeout:10000,
+    input:JSON.stringify(input),stdio:"pipe",encoding:"utf8",timeout:profile === "typedImmutableDefine" ? 20000 : 10000,
     env:{...process.env,NODE_OPTIONS:""},
   }));
   assert.deepEqual(result,{hash:row.sha256,profile,modes:row.modes,difference},row.path);
@@ -842,7 +844,168 @@ function descriptor(ctx,item,current) {
   };
 }
 
-const observers = {typedImmutableDescriptor:descriptor,
+// Build the descriptor stream independently using bit masks. Keep insertion
+// order and SameValue, including the different signs of numeric zero.
+function definitionPlan(zero) {
+  const names = ["value","configurable","enumerable","writable"];
+  const old = [zero,false,true,false];
+  const mutations = [undefined,"0",-0];
+  const rows = [];
+  function emit(mask,edit,bad) {
+    const fields = {};
+    for (const [i,name] of names.entries()) if (mask & (8>>i)) fields[name] = old[i];
+    if (edit >= 8) fields.value = mutations[edit>>3];
+    for (let i=1; i<4; i++) if (edit & (8>>i)) fields[names[i]] = !old[i];
+    const parts = Object.entries(fields).map(([name,x]) => {
+      const text = typeof x === "bigint" ? String(x)+"n" : Object.is(x,-0) ? "-0" : JSON.stringify(x);
+      return JSON.stringify(name)+":"+text;
+    });
+    rows.push({fields,bad,message:"{"+parts.join(",")+"}"});
+  }
+  for (let mask=0; mask<16; mask++) emit(mask,0,false);
+  for (let mask=0; mask<16; mask++) {
+    for (let edit=1; edit<24; edit++) {
+      if ((mask & edit & 7) || ((mask & 8) && edit >= 8)) continue;
+      emit(mask,edit,true);
+    }
+  }
+  assert.equal(rows.length,108);
+  return rows;
+}
+
+function definitions(ctx,item,current) {
+  const plans = [definitionPlan(0),definitionPlan(0n)];
+  const big = s => ["BigInt64Array","BigUint64Array"].includes(s.ctor.name);
+  function check(s,obj,key) {
+    assert.equal(obj,s.sample);
+    assert.equal(key,"0");
+    assert.equal(obj.buffer,s.blocks[0]);
+    assert.equal(obj.buffer,s.products[0]);
+    assert.equal(obj.buffer.immutable,true);
+    assert.equal(Object.getPrototypeOf(obj),s.ctor.prototype);
+    assert.deepEqual(Array.from(obj),big(s) ? [0n,1n] : [0,1]);
+    assert.deepEqual(Object.getOwnPropertyDescriptor(obj,key),s.baseline);
+  }
+  ctx.Object.getOwnPropertyDescriptor = new Proxy(ctx.Object.getOwnPropertyDescriptor,{
+    apply(f,self,args) {
+      const out = Reflect.apply(f,self,args);
+      if (!ArrayBuffer.isView(args[0])) return out;
+      const s = current();
+      assert.equal(args.length,2);
+      assert.equal(self,ctx.Object);
+      if (!s.sample) {
+        s.sample = args[0];
+        s.original = out;
+        s.baseline = {value:big(s) ? 0n : 0,writable:false,enumerable:true,configurable:false};
+        s.rows = plans[Number(big(s))];
+        s.index = 0;
+        s.bags = new Set();
+      } else assert.notEqual(out,s.original);
+      check(s,...args);
+      assert.deepEqual({...out},s.baseline);
+      s.events.push("G");
+      s.actual = out;
+      return out;
+    },
+  });
+  for (const host of [ctx.Reflect,ctx.Object]) {
+    host.defineProperty = new Proxy(host.defineProperty,{
+      apply(f,self,args) {
+        if (!ArrayBuffer.isView(args[0])) return Reflect.apply(f,self,args);
+        const s = current();
+        const [obj,key,desc] = args;
+        assert.equal(self,host);
+        assert.equal(args.length,3);
+        check(s,obj,key);
+        if (host === ctx.Reflect) {
+          s.row = s.rows[s.index++];
+          assert.ok(s.row);
+          assert.equal(Object.getPrototypeOf(desc),ctx.Object.prototype);
+          assert.ok(!s.bags.has(desc));
+          s.bags.add(desc);
+          s.desc = desc;
+          s.events.push("R");
+        } else {
+          assert.equal(desc,s.desc);
+          s.events.push("O");
+        }
+        assert.deepEqual(Reflect.ownKeys(desc),Object.keys(s.row.fields));
+        assert.deepEqual({...desc},s.row.fields);
+        const invoke = () => Reflect.apply(f,self,args);
+        if (host === ctx.Object && s.row.bad) {
+          return assertTypeError(ctx,invoke,error => {
+            assert.equal(error.constructor,ctx.TypeError);
+            check(s,obj,key);
+            s.events.push("!");
+          });
+        }
+        const result = invoke();
+        assert.equal(result,host === ctx.Object ? obj : !s.row.bad);
+        check(s,obj,key);
+        return result;
+      },
+    });
+  }
+  for (const name of ["sameValue","throws","deepEqual"]) {
+    ctx.assert[name] = new Proxy(ctx.assert[name],{
+      apply(f,self,args) {
+        const s = current();
+        assert.equal(self,ctx.assert);
+        assert.equal(args.length,3);
+        const [actual,expected,text] = args;
+        if (name === "sameValue") {
+          assert.equal(actual,!s.row.bad);
+          assert.equal(expected,!s.row.bad);
+          assert.equal(text,"Reflect.defineProperty "+s.row.message);
+          s.events.push("S");
+        } else if (name === "throws") {
+          assert.equal(actual,ctx.TypeError);
+          assert.equal(typeof expected,"function");
+          assert.ok(s.row.bad);
+          assert.equal(text,"Object.defineProperty "+s.row.message);
+          s.events.push("T");
+        } else {
+          assert.equal(actual,s.actual);
+          assert.equal(expected,s.original);
+          assert.deepEqual({...actual},s.baseline);
+          assert.deepEqual({...expected},s.baseline);
+          const which = s.events.at(-3) === "S" ? "Reflect" : "Object";
+          assert.equal(text,"results of "+which+".defineProperty "+s.row.message);
+          s.events.push("D");
+        }
+        const out = Reflect.apply(f,self,args);
+        if (name === "throws") s.events.push("t");
+        return out;
+      },
+    });
+  }
+  const finish = s => {
+    assert.equal(s.blocks.length,1);
+    assert.equal(s.products.length,1);
+    assert.deepEqual(s.args,[["0","1"]]);
+    assert.equal(s.index,108);
+    assert.equal(s.bags.size,s.index);
+    check(s,s.sample,"0");
+    const trace = "G"+"RrSGrDOGrD".repeat(16)+"RrSGrDrTO!tGrD".repeat(92);
+    assert.equal(s.events.join(""),trace);
+  };
+  finish.start = () => {
+    ctx.reprDesc = new Proxy(ctx.reprDesc,{
+      apply(f,self,args) {
+        const s = current();
+        assert.equal(args.length,1);
+        assert.equal(args[0],s.desc);
+        const out = Reflect.apply(f,self,args);
+        assert.equal(out,s.row.message);
+        s.events.push("r");
+        return out;
+      },
+    });
+  };
+  return finish;
+}
+
+const observers = {typedImmutableDefine:definitions,typedImmutableDescriptor:descriptor,
   typedImmutableSetStrict:propertyWrites,
   typedImmutableSetSloppy:propertyWrites,typedImmutableGate:gate,typedImmutableSpecies:species,
   typedImmutableCreate:create};
@@ -867,10 +1030,11 @@ if (process.argv[1] === entry) {
       assert.equal(traced.message,original.message);
       finish(traced);
     } else {
-      assert.equal(script.runInContext(plain,{timeout:1000}),undefined);
+      const timeout = profile === "typedImmutableDefine" ? 4000 : 1000;
+      assert.equal(script.runInContext(plain,{timeout}),undefined);
       const ctx = makeRealm(input);
       const finish = instrument(ctx,cases.get(row.path),observers[profile]);
-      assert.equal(script.runInContext(ctx,{timeout:1000}),undefined);
+      assert.equal(script.runInContext(ctx,{timeout}),undefined);
       finish();
     }
     modes.push(mode);

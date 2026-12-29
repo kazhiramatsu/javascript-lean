@@ -1511,6 +1511,7 @@ def typedArraysAndOperators:
   and .profiles.atomicRetry.files >= 4 and .profiles.atomicRetry.variants == 2 * .profiles.atomicRetry.files
   and .profiles.typedImmutableCreate.files >= 2 and .profiles.typedImmutableCreate.variants == 2 * .profiles.typedImmutableCreate.files
   and .profiles.typedImmutableDescriptor.files >= 1 and .profiles.typedImmutableDescriptor.variants == 2 * .profiles.typedImmutableDescriptor.files
+  and .profiles.typedImmutableDefine.files >= 1 and .profiles.typedImmutableDefine.variants == 2 * .profiles.typedImmutableDefine.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files

@@ -4182,8 +4182,14 @@ const modules = [
   "Test262IteratorProposalInfiniteSource", "Test262IteratorProposalInfiniteMove",
   "Test262IteratorProposalInfiniteInduction", "Test262IteratorProposalInfiniteRun",
   "Test262IteratorProposalInfiniteRead", "Test262IteratorProposalInfinite",
+  "Test262TypedImmutableDefineAt", "Test262TypedImmutableDefineSyntax",
+  "Test262TypedImmutableDefineRead", "Test262TypedImmutableDefineFields",
+  "Test262TypedImmutableDefineBag", "Test262TypedImmutableDefineConvert",
+  "Test262TypedImmutableDefineJSON", "Test262TypedImmutableDefineMessage",
+  "Test262TypedImmutableDefineProbe", "Test262TypedImmutableDefine",
 ];
 const checks = [
+  "Test262TypedImmutableDefineTests",
   "Test262IteratorProposalInfiniteAudit", "Test262IteratorProposalInfiniteBoundary",
   "Test262IteratorProposalInfiniteOrdinary", "Test262IteratorProposalInfiniteWrong",
   "Test262AtomicFifoTests",
@@ -7812,6 +7818,7 @@ const profiles = {
   atomicRetry: { phase: "positive", template: "AtomicRetry", includes: ["atomicsHelper.js"] },
   typedImmutableCreate: { phase: "positive", template: "TypedImmutableCreate", includes: ["testTypedArray.js","compareArray.js"] },
   typedImmutableDescriptor: { phase: "positive", template: "TypedImmutableDescriptor", includes: ["testTypedArray.js","compareArray.js","propertyHelper.js"] },
+  typedImmutableDefine: { phase: "positive", template: "TypedImmutableDefine", includes: ["testTypedArray.js","compareArray.js","deepEqual.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },

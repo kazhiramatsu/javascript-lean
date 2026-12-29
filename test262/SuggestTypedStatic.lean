@@ -20,6 +20,7 @@ import Test262TypedImmutableGate
 import Test262TypedImmutableSpecies
 import Test262TypedImmutableCreate
 import Test262TypedImmutableDescriptor
+import Test262TypedImmutableDefine
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -211,6 +212,14 @@ private def typedImmutableDescriptorCandidate (body : String) : Bool :=
     | some p => TypedImmutableDescriptor.verify p
     | none => false
 
+private def typedImmutableDefineCandidate (body : String) : Bool :=
+  match TypedImmutableDefine.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedImmutableDefine.parse ts with
+    | some p => TypedImmutableDefine.verify p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedFromDetach"] => do
@@ -308,6 +317,10 @@ private def choose (kind header body : String) : Option String :=
   | ["typedImmutableDescriptor"] => do
     guard (headerOK header)
     guard (typedImmutableDescriptorCandidate body)
+    return kind
+  | ["typedImmutableDefine"] => do
+    guard (headerOK header)
+    guard (typedImmutableDefineCandidate body)
     return kind
   | _ => none
 
