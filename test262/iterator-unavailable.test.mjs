@@ -29,6 +29,23 @@ test("a method descriptor proof requires its specific harness, features and both
   assert.throws(() => route(row,"positive"));
 });
 
+test("all six zip matrix scripts require the exact ordered helper list", () => {
+  const profile = "iteratorZipBasic";
+  const paths = proposalPaths.filter(path => proposalProfile(path) === profile);
+  assert.equal(paths.length,6);
+  for (const path of paths) {
+    const includes = ["compareArray.js","propertyHelper.js","iteratorZipUtils.js"];
+    const row = {path,phase:"positive",type:null,flags:[],modes:["sloppy","strict"],
+      includes,harness:["assert.js","sta.js",...includes],features:["joint-iteration"]};
+    route(row,profile);
+    for (const changed of [includes.slice(0,-1),includes.toReversed()]) {
+      assert.throws(() => route({...row,includes:changed,harness:["assert.js","sta.js",...changed]},profile));
+    }
+    assert.throws(() => route({...row,modes:["strict"]},profile));
+    assert.throws(() => route(row,"iteratorZipPadding"));
+  }
+});
+
 test("a runtime gaining any of the methods requires an engine review", () => {
   for (const binary of [process.execPath,process.env.TEST262_TEMPORAL_NODE].filter(Boolean)) {
     const script = `JSON.stringify(["join" in Iterator.prototype,"zip" in Iterator,"zipKeyed" in Iterator])`;

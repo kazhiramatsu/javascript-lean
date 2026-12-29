@@ -371,6 +371,51 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "asiCall" ||
         profile === "iteratorZipResult" ||
         profile === "dateISO" ||
+        profile === "dateNoSlot" ||
+        profile === "iteratorZipProxy" ||
+        profile === "mathSqrt" ||
+        profile === "dateTimeClipValue" ||
+        profile === "iteratorZipPadding" ||
+        profile === "temporalPrecision" || profile === "temporalPrecisionHelper" ||
+        profile === "dateLocalISO" ||
+        profile === "dateJSONResult" ||
+        profile === "dateDisplayInvalid" ||
+        profile === "dateEnglish" ||
+        profile === "mathApprox" ||
+        profile === "globalVisibility" || profile === "globalVisibilityEval" ||
+        profile === "temporalUnitOrder" ||
+        profile === "dateDisplayYear" ||
+        profile === "dateDisplayYearZone" ||
+        profile === "dateParseLimit" ||
+        profile === "dateReduced" ||
+        profile === "iteratorZipBasic" ||
+        profile === "globalPrimitive" || profile === "globalPrimitiveSloppy" || profile === "globalPrimitiveStrict" || profile === "globalPrimitiveEval" ||
+        profile === "temporalPrecisionCompare" ||
+        profile === "proxyForward" ||
+        profile === "globalIdentity" || profile === "globalIdentityStrict" ||
+        profile === "dateCoercion" ||
+        profile === "proxyDelegate" ||
+        profile === "proxyDelegateArray" ||
+        profile === "dateArgumentThrow" ||
+        profile === "dateArgumentLog" ||
+        profile === "evalBuiltin" || profile === "evalBuiltinProperty" || profile === "evalBuiltinPrivate" ||
+        profile === "temporalResolution" ||
+        profile === "proxyQuery" ||
+        profile === "proxyQueryArray" ||
+        profile === "errorRender" ||
+        profile === "dateArgumentObject" ||
+        profile === "dateArgumentBypass" ||
+        profile === "dateCallType" ||
+        profile === "dateSubclass" ||
+        profile === "proxyUpdate" ||
+        profile === "proxyUpdateArray" ||
+        profile === "errorAbrupt" ||
+        profile === "datePattern" ||
+        profile === "proxyRemove" ||
+        profile === "proxyRemoveSloppy" ||
+        profile === "proxyRemoveStrict" ||
+        profile === "errorPrototype" || profile === "errorPrototypeProperty" ||
+        profile === "temporalWide" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;

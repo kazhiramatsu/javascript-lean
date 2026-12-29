@@ -76,6 +76,7 @@ import { stringEdition, validateStringEdition, observeStringEdition } from "./st
 import { validateOrder } from "./module-order.mjs";
 import { completionMonitor } from "./jobs.mjs";
 import { sha256 } from "./inventory.mjs";
+import { mathApproxPaths, validateMathApprox, observeMathApprox } from "./math-approx.mjs";
 import { detachHost, scriptContext } from "./realm.mjs";
 
 const entry = fileURLToPath(import.meta.url);
@@ -83,6 +84,8 @@ const records = JSON.parse(readFileSync(new URL("diagnostics.json", import.meta.
 const byPath = new Map(records.map(r => [r.path, r]));
 assert.equal(records.length, byPath.size);
 const immutableSet = p => p === "typedImmutableSetStrict" || p === "typedImmutableSetSloppy";
+assert.deepEqual(records.filter(r => r.profile === "mathApprox").map(r => r.path).sort(), mathApproxPaths);
+
 export const diagnosticTemplates = Object.freeze({
   atomicWatch2023: "AtomicWatch2023",
   atomicTimeout2023: "AtomicTimeout2023",
@@ -114,6 +117,7 @@ export const diagnosticTemplates = Object.freeze({
   arraySparseExit: "ArraySparseExit",
   arraySparseProxy: "ArraySparseProxy",
   arraySparseSplice: "ArraySparseSplice",
+  mathApprox: "MathApprox",
   arrayJoinNumbers: "ArrayJoinNumbers",
   typedSetSameGrow: "TypedSetSameGrow",
   atomicSignal: "AtomicSignal",
@@ -221,6 +225,7 @@ export function diagnosticReason(profile) {
   if (profile === "arrayLocaleElements" || profile === "arrayLocaleStrict") return "Host assumption";
   if (profile === "arrayReserve") return "Host assumption";
   if (profile === "arrayHigh" || profile === "arrayHighList") return "Host assumption";
+  if (profile === "mathApprox") return "Implementation-defined approximation";
   if (profile === "numericPower") return "Implementation-defined approximation";
   if (profile === "arrayViewConcat") return "Implementation-defined approximation";
   if (profile === "numericRadix") return "Implementation-defined approximation";
@@ -279,6 +284,7 @@ export function validateDiagnostic(row, profile) {
   if (profile === "arraySparseExit") return validateArraySparseExit(row,profile);
   if (profile === "arraySparseProxy") return validateArraySparseProxy(row,profile);
   if (profile === "arraySparseSplice") return validateArraySparseSplice(row,profile);
+  if (profile === "mathApprox") return validateMathApprox(row,profile);
   if (profile === "arrayJoinNumbers") return validateArrayJoinNumbers(row,profile);
   if (profile === "typedSetSameGrow") return validateTypedSetSameGrow(row,profile);
   if (profile === "atomicWindow2023") return validateAtomicWindow2023(row,profile);
@@ -361,6 +367,7 @@ const promiseOrEdition = c =>
   c.profile !== "arraySparseExit" &&
   c.profile !== "arraySparseProxy" &&
   c.profile !== "arraySparseSplice" &&
+  c.profile !== "mathApprox" &&
   c.profile !== "arrayJoinNumbers" &&
   c.profile !== "typedSetSameGrow" &&
   c.profile !== "atomicWindow2023" &&
@@ -436,6 +443,7 @@ export function observeDiagnosticSelection(all,harness) {
     + all.filter(c=>c.profile === "arraySparseExit").reduce((n,c)=>n+observeArraySparseExit(c,harness),0)
     + all.filter(c=>c.profile === "arraySparseProxy").reduce((n,c)=>n+observeArraySparseProxy(c,harness),0)
     + all.filter(c=>c.profile === "arraySparseSplice").reduce((n,c)=>n+observeArraySparseSplice(c,harness),0)
+    + all.filter(c=>c.profile === "mathApprox").reduce((n,c)=>n+observeMathApprox(c,harness),0)
     + all.filter(c=>c.profile === "arrayJoinNumbers").reduce((n,c)=>n+observeArrayJoinNumbers(c,harness),0)
     + all.filter(c=>c.profile==="typedSetSameGrow").reduce((n,c)=>n+observeTypedSetSameGrow(c,harness),0)
     + observeAtomicWindow2023(all.filter(c => c.profile === "atomicWindow2023"),harness)

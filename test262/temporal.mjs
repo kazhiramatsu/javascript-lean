@@ -23,6 +23,10 @@ import { durationRejectionSite, observeDurationRejections } from "./temporal-dur
 import { durationInfinitySite, observeDurationInfinity } from "./temporal-duration-infinity.mjs";
 import { durationLimitSite, observeDurationLimit, wideDuration, observeWideDuration, validateWideDuration } from "./temporal-duration-limit.mjs";
 import { durationStringSite, observeDurationString } from "./temporal-duration-string.mjs";
+import { unitOrderSite, observeUnitOrder } from "./temporal-unit-order.mjs";
+import { resolutionSite, observeResolution } from "./temporal-resolution.mjs";
+import { wideSite, observeWide } from "./temporal-wide.mjs";
+import { precisionSite, observePrecision } from "./temporal-precision.mjs";
 import { durationOperandSite, observeDurationOperand } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite, observeFractionalFields } from "./temporal-fractional-fields.mjs";
 import { fractionSite, observeFractions } from "./temporal-fractions.mjs";
@@ -73,6 +77,12 @@ const profiles = {
   temporalDurationLimit: [],
   temporalDurationStringHelper: ["temporalHelpers.js"],
   temporalDurationString: [],
+  temporalUnitOrder: [],
+  temporalResolution: ["temporalHelpers.js"],
+  temporalWide: [],
+  temporalPrecision: [],
+  temporalPrecisionHelper: ["temporalHelpers.js"],
+  temporalPrecisionCompare: ["compareArray.js","temporalHelpers.js"],
   temporalDurationOperandHelper: ["temporalHelpers.js"],
   temporalDurationOperand: [],
   temporalFraction: [],
@@ -162,6 +172,22 @@ export function temporalMetadata(row,profile) {
   } else if (profile === "temporalDurationString" || profile === "temporalDurationStringHelper") {
     assert.equal(durationStringSite(path)?.profile,profile,path);
     assert.deepEqual(row.features,["Temporal"],path);
+  } else if (unitOrderSite(path) || profile === "temporalUnitOrder") {
+    const site = unitOrderSite(path);
+    assert.equal(site?.profile,profile,path);
+    assert.deepEqual(row.features,site.features,path);
+  } else if (resolutionSite(path) || profile === "temporalResolution") {
+    const site = resolutionSite(path);
+    assert.equal(site?.profile,profile,path);
+    assert.deepEqual(row.features,site.features,path);
+  } else if (wideSite(path) || profile === "temporalWide") {
+    const site = wideSite(path);
+    assert.equal(site?.profile,profile,path);
+    assert.deepEqual(row.features,site.features,path);
+  } else if (precisionSite(path) || profile === "temporalPrecisionCompare" || profile === "temporalPrecision" || profile === "temporalPrecisionHelper") {
+    const site = precisionSite(path);
+    assert.equal(site?.profile,profile,path);
+    assert.deepEqual(row.features,site.features,path);
   } else if (profile === "temporalDurationOperand" || profile === "temporalDurationOperandHelper") {
     assert.equal(durationOperandSite(path)?.profile,profile,path);
     assert.deepEqual(row.features,["Temporal"],path);
@@ -247,7 +273,7 @@ export function temporalMetadata(row,profile) {
     ["positive",null,[],["sloppy","strict"],helpers,["assert.js","sta.js",...helpers]],path);
   assert.ok(row.features.includes("Temporal") && row.features.every(feature =>
     (profile.startsWith("temporalDateInstant") && (feature === "BigInt" || feature === "Symbol")) ||
-    (["temporalClock","temporalDefault","temporalAccessor"].includes(profile) && feature === "BigInt") ||
+    (["temporalPrecision","temporalClock","temporalDefault","temporalAccessor"].includes(profile) && feature === "BigInt") ||
     (["temporalTypes","temporalCalendar","temporalWrong","temporalZoneWrong"].includes(profile) && (feature === "Symbol" || feature === "BigInt")) ||
     ((profile === "temporalFuture" || profile === "temporalAlias" || profile === "temporalFault" || profile === "temporalYearTable" || profile === "temporalSpan" || profile === "temporalCycle" || distanceProfiles.has(profile) || moveProfiles.has(profile) || profile === "temporalBoundary" || profile === "temporalChain" || profile === "temporalSeries" || profile === "temporalEnd" || profile === "temporalDay" || profile === "temporalMerge" || profile === "temporalYear" || profile === "temporalMonth") && feature === "Intl.Era-monthcode") ||
     (["temporalBrand","temporalDurationReject"].includes(profile) && feature === "Symbol") ||
@@ -451,6 +477,11 @@ if (process.argv[1] === entry) {
           if (item.profile === "temporalDurationLimit") observeDurationLimit(row,script,ctx,initialized(row));
           if (item.profile === "temporalDurationString" || item.profile === "temporalDurationStringHelper")
             observeDurationString(row,script,ctx,initialized(row));
+          if (item.profile === "temporalResolution") observeResolution(row,script,initialized(row));
+          if (item.profile === "temporalWide") observeWide(row,script,initialized(row));
+          if (item.profile === "temporalUnitOrder") observeUnitOrder(row,script,initialized(row));
+          if (["temporalPrecision","temporalPrecisionHelper","temporalPrecisionCompare"].includes(item.profile))
+            observePrecision(row,script,initialized(row));
           if (item.profile === "temporalDurationOperand" || item.profile === "temporalDurationOperandHelper")
             observeDurationOperand(row,script,ctx,initialized(row));
           if (item.profile === "temporalFraction") observeFractionalFields(row,script,ctx,initialized(row));

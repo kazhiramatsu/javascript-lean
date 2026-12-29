@@ -1273,6 +1273,17 @@
     "test/built-ins/Iterator/zipKeyed/iterables-iteration-undefined.js",
     "test/built-ins/Iterator/zipKeyed/results-object-has-default-attributes.js",
     "test/built-ins/Iterator/zip/iterator-zip-iteration.js",
-    "test/built-ins/Iterator/zipKeyed/iterator-zip-iteration.js"
+    "test/built-ins/Iterator/zipKeyed/iterator-zip-iteration.js",
+    "test/built-ins/Iterator/zip/iterables-iteration.js",
+    "test/built-ins/Iterator/zipKeyed/iterables-iteration-after-reading-options.js",
+    "test/built-ins/Iterator/zipKeyed/iterables-iteration.js",
+    "test/built-ins/Iterator/zip/padding-iteration.js",
+    "test/built-ins/Iterator/zipKeyed/padding-iteration.js",
+    "test/built-ins/Iterator/zip/basic-longest.js",
+    "test/built-ins/Iterator/zip/basic-shortest.js",
+    "test/built-ins/Iterator/zip/basic-strict.js",
+    "test/built-ins/Iterator/zipKeyed/basic-longest.js",
+    "test/built-ins/Iterator/zipKeyed/basic-shortest.js",
+    "test/built-ins/Iterator/zipKeyed/basic-strict.js"
   ]
 }

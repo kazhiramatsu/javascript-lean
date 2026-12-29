@@ -359,7 +359,7 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
       return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],modes:["sloppy","strict"],
         features,includes,harness:[...row.harness,...includes]}];
     }
-    if (f.profile === "arrayJoinNumbers") {
+    if (f.profile === "arrayJoinNumbers" || f.profile === "mathApprox") {
       const features=[], includes=[];
       return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],modes:["sloppy","strict"],
         features,includes,harness:[...row.harness,...includes]}];
@@ -510,10 +510,10 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.divergences.files, 0);
   assert.equal(summary.moduleOutcomes.positive.diagnostics,1);
   assert.equal(summary.moduleOutcomes.positive.matched,0);
-  assert.deepEqual(summary.findings, { files: 466, variants: 885 });
+  assert.deepEqual(summary.findings, { files: 470, variants: 893 });
   assert.equal(summary.pending["Proposal difference"], 132);
   assert.equal(summary.pending["Implementation-defined rendering"], 28);
-  assert.equal(summary.pending["Implementation-defined approximation"], 20);
+  assert.equal(summary.pending["Implementation-defined approximation"], 24);
   assert.equal(summary.pending["Host assumption"], 115);
   assert.equal(summary.pending["Enumeration order"], 1);
   assert.equal(summary.pending["Global binding"], 2);
@@ -792,6 +792,17 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
     }
   }
   assert.equal(notes.split("The host must choose the expected shortest decimal spelling for the numbers observed in the four joins.").length-1,1);
+  assert.equal(notes.split("The next higher value breaks the first approximation-dependent assertion.").length-1,4);
+  for (const item of reports.filter(f=>f.profile === "mathApprox")) {
+    const base=files.get(item.path);
+    assert.throws(()=>route(base,"mathSqrt"),/diagnostic cannot receive coverage/);
+    for (const patch of [{features:["Temporal"]},{includes:["not-a-helper.js"]},{sha256:""},
+      {phase:"runtime"},{type:"TypeError"},{modes:["strict"]},{flags:["generated"]},{harness:[]}]) {
+      const changed=new Map(files);
+      changed.set(item.path,{...base,...patch});
+      assert.throws(()=>coverage({...corpus,files:changed},[],[],[],reports));
+    }
+  }
   for (const item of reports.filter(f=>f.profile === "arrayJoinNumbers")) {
     const base=files.get(item.path);
     assert.throws(()=>route(base,"arrayJoinGrowth"),/diagnostic cannot receive coverage/);

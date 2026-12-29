@@ -14,6 +14,14 @@ import Test262MathHalf
 import Test262MathSum
 import Test262MathSumIterator
 import Test262MathSumClose
+import Test262GlobalVisibility
+import Test262GlobalPrimitive
+import Test262GlobalIdentity
+import Test262EvalBuiltin
+import Test262ErrorRender
+import Test262ErrorAbrupt
+import Test262ErrorPrototype
+import Test262MathSqrt
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -112,6 +120,102 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := MathHalf.lex body | none
     let p ← MathHalf.parse ts
     guard (MathHalf.approved p)
+    return kind
+  | ["globalVisibility"] => do
+    guard (headerOK header)
+    let .ok ts := GlobalVisibility.lex body | none
+    let p ← GlobalVisibility.parse ts
+    guard (GlobalVisibility.approved false p)
+    return kind
+  | ["globalVisibilityEval"] => do
+    guard (headerOK header)
+    let .ok ts := GlobalVisibility.lex body | none
+    let p ← GlobalVisibility.parse ts
+    guard (GlobalVisibility.approved true p)
+    return kind
+  | ["globalPrimitive"] => do
+    guard (headerOK header)
+    let .ok ts := GlobalPrimitive.lex body | none
+    let p ← GlobalPrimitive.parse ts
+    guard (GlobalPrimitive.approved .both p)
+    return kind
+  | ["globalPrimitiveSloppy"] => do
+    guard (headerOK header)
+    let .ok ts := GlobalPrimitive.lex body | none
+    let p ← GlobalPrimitive.parse ts
+    guard (GlobalPrimitive.approved .sloppy p)
+    return kind
+  | ["globalPrimitiveStrict"] => do
+    guard (headerOK header)
+    let .ok ts := GlobalPrimitive.lex body | none
+    let p ← GlobalPrimitive.parse ts
+    guard (GlobalPrimitive.approved .strict p)
+    return kind
+  | ["globalPrimitiveEval"] => do
+    guard (headerOK header)
+    let .ok ts := GlobalPrimitive.lex body | none
+    let p ← GlobalPrimitive.parse ts
+    guard (GlobalPrimitive.approved .direct p)
+    return kind
+  | ["globalIdentity"] => do
+    guard (headerOK header)
+    let .ok ts := GlobalIdentity.lex body | none
+    let p ← GlobalIdentity.parse ts
+    guard (GlobalIdentity.approved false p)
+    return kind
+  | ["globalIdentityStrict"] => do
+    guard (headerOK header)
+    let .ok ts := GlobalIdentity.lex body | none
+    let p ← GlobalIdentity.parse ts
+    guard (GlobalIdentity.approved true p)
+    return kind
+  | ["evalBuiltin"] => do
+    guard (headerOK header)
+    let .ok ts := EvalBuiltin.lex body | none
+    let p ← EvalBuiltin.parse ts
+    guard (EvalBuiltin.approved .ordinary p)
+    return kind
+  | ["evalBuiltinProperty"] => do
+    guard (headerOK header)
+    let .ok ts := EvalBuiltin.lex body | none
+    let p ← EvalBuiltin.parse ts
+    guard (EvalBuiltin.approved .helper p)
+    return kind
+  | ["evalBuiltinPrivate"] => do
+    guard (headerOK header)
+    let .ok ts := EvalBuiltin.lex body | none
+    let p ← EvalBuiltin.parse ts
+    guard (EvalBuiltin.approved .direct p)
+    return kind
+  | ["errorRender"] => do
+    guard (headerOK header)
+    let .ok ts := ErrorRender.lex body | none
+    let p ← ErrorRender.parse ts
+    guard (ErrorRender.approved p)
+    return kind
+  | ["errorAbrupt"] => do
+    guard (headerOK header)
+    let .ok ts := ErrorAbrupt.lex body | none
+    let p ← ErrorAbrupt.parse ts
+    guard (ErrorAbrupt.approved p)
+    return kind
+  | ["errorPrototype"] => do
+    guard (headerOK header)
+    let .ok ts := ErrorPrototype.lex body | none
+    let p ← ErrorPrototype.parse ts
+    guard (ErrorPrototype.approved false p)
+    return kind
+  | ["errorPrototypeProperty"] => do
+    guard (headerOK header)
+    let .ok ts := ErrorPrototype.lex body | none
+    let p ← ErrorPrototype.parse ts
+    guard (ErrorPrototype.approved true p)
+    return kind
+  | ["mathSqrt"] => do
+    guard (headerOK header)
+    let .ok ts := MathSqrt.lex body | none
+    let p ← MathSqrt.parse ts
+    guard (MathSqrt.approved p)
     return kind
   | ["scalarConstructor"] => do
     guard (headerOK header)
