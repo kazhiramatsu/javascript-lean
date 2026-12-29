@@ -165,6 +165,9 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
     if (f.profile === "annexScriptCompletion") return [f.path, {
       ...row, path:f.path, sha256:f.sha256, flags:["generated","noStrict"], modes:["sloppy"],
     }];
+    if (f.profile === "iteratorPower") return [f.path, {
+      ...row, path:f.path, sha256:f.sha256, features:["iterator-helpers"],
+    }];
     if (f.profile === "privateExponent") return [f.path, {
       ...row, path:f.path, sha256:f.sha256, flags:["generated"], features:["exponentiation","class-fields-private"],
     }];
@@ -176,7 +179,7 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
       ...row, path: f.path, sha256: f.sha256, includes: ["nativeFunctionMatcher.js"],
       harness: [...row.harness, "nativeFunctionMatcher.js"],
     }];
-    if (["asyncAtomicRace","asyncAtomicPair","asyncAtomicLocation"].includes(f.profile)) return [f.path, {
+    if (["asyncAtomicRace","asyncAtomicPair","asyncAtomicLocation","asyncAtomicWake"].includes(f.profile)) return [f.path, {
       ...row, path:f.path, sha256:f.sha256, flags:["async"],
       features:["Atomics.waitAsync","SharedArrayBuffer","TypedArray","Atomics",
         ...(f.path.includes("/bigint/") ? ["BigInt"] : []),"arrow-function","async-functions"],
@@ -242,11 +245,11 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.divergences.files, 0);
   assert.equal(summary.moduleOutcomes.positive.diagnostics,1);
   assert.equal(summary.moduleOutcomes.positive.matched,0);
-  assert.deepEqual(summary.findings, { files: 177, variants: 313 });
+  assert.deepEqual(summary.findings, { files: 196, variants: 351 });
   assert.equal(summary.pending["Proposal difference"], 2);
   assert.equal(summary.pending["Implementation-defined rendering"], 28);
-  assert.equal(summary.pending["Implementation-defined approximation"], 6);
-  assert.equal(summary.pending["Host assumption"], 10);
+  assert.equal(summary.pending["Implementation-defined approximation"], 7);
+  assert.equal(summary.pending["Host assumption"], 28);
   assert.equal(summary.pending["Enumeration order"], 1);
   assert.equal(summary.pending["Global binding"], 2);
   assert.equal(summary.pending["Declaration completion"], 32);
@@ -258,8 +261,10 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.match(notes, /Separate diagnostics/);
   assert.equal(notes.match(/Both waiters must register/g).length,4);
   assert.equal(notes.match(/Each waiter must register/g).length,2);
+  assert.equal(notes.match(/Two mapped values/g).length,1);
+  assert.equal(notes.match(/The measured interval must reach/g).length,18);
   assert.equal(notes.match(/A notification before registration/g).length,2);
-  for (const item of reports.filter(f => ["asyncAtomicRace","asyncAtomicPair","asyncAtomicLocation"].includes(f.profile))) {
+  for (const item of reports.filter(f => ["asyncAtomicRace","asyncAtomicPair","asyncAtomicLocation","asyncAtomicWake"].includes(f.profile))) {
     const base = files.get(item.path);
     assert.throws(() => route(base,"asyncAtomicAgent"),/diagnostic cannot receive coverage/);
     for (const patch of [{flags:[]},{modes:["strict"]},{features:[]},

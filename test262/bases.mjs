@@ -493,6 +493,7 @@ const groups = {
   ReplayAsyncAtomicRace: ["AsyncAtomicRace"],
   ReplayAsyncAtomicPair: ["AsyncAtomicPair"],
   ReplayAsyncAtomicLocation: ["AsyncAtomicLocation"],
+  ReplayAsyncAtomicWake: ["AsyncAtomicWake"],
   ReplayAtomicStoreViews: [
     "AtomicStoreViews",
   ],
@@ -1355,6 +1356,7 @@ const groups = {
   ReplayIteratorProxyBatch: ["IteratorProxyBatch"],
   ReplayIteratorQuota: ["IteratorQuota"],
   ReplayIteratorNestedResume: ["IteratorNestedResume"],
+  ReplayIteratorPower: ["IteratorPower"],
   ReplayIteratorMapped: ["IteratorMapped"],
   ReplayIteratorForeignWrapper: ["IteratorForeignWrapper"],
   ReplayIteratorGuestLazy: ["IteratorGuestLazy"],

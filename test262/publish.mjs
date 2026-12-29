@@ -755,6 +755,8 @@ export function differences(summary, rows) {
           ? "The assignment and the updated private cell both yield 1000 for 10 ** 3. An unbranded receiver throws TypeError"
         : r.path.startsWith("test/language/types/number/S8.5_")
           ? "Exact powers pass. The preceding binary64 value of 2^971 changes the product and fails the comparison"
+        : r.path === "test/staging/sm/Iterator/prototype/map/call-next-on-iterator-while-iterating.js"
+          ? "Two mapped values alternate with direct reads of the same iterator. Passing requires exact squares of 1 and 3"
         : r.reason === "Implementation-defined approximation"
           ? "Four Math.sin calls checked against the script's 1/65536 threshold in each mode"
         : r.reason === "Proposal difference" ? "Private field installed on a nonextensible receiver (ES2025), first expected TypeError absent"
@@ -790,6 +792,8 @@ export function differences(summary, rows) {
           ? "Both waiters must register before notify. A ready counter of two can still leave one waiter behind"
         : r.path.endsWith("/waiterlist-block-indexedposition-wake.js") && r.path.includes("/Atomics/waitAsync/")
           ? "Each waiter must register before its own notification. One may enroll while the other report is pending"
+        : r.path.includes("/Atomics/waitAsync/") && r.path.includes("/no-spurious-wakeup-")
+          ? "The measured interval must reach 200 ms and the waiter must time out. An earlier value change can yield not-equal"
         : r.reason === "Host assumption" ? "Successful with bounded monotone readings that advance beyond 100 ms"
         : r.path === "test/language/statements/async-function/evaluation-body.js"
           ? "Missing Promise executor leaves a TypeError rejection after the assertion passes"
