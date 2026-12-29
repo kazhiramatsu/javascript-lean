@@ -58,7 +58,7 @@ void Create(const FunctionCallbackInfo<Value>& args) {
     if (!type->NewInstance(guest).ToLocal(&instance)) return;
     // Do not expose the anonymous constructor synthesized by ObjectTemplate.
     // The closed profile uses an unmodified plain object as its realm anchor.
-    if (!instance->SetPrototype(guest, args[0].As<Object>()->GetPrototype()).FromMaybe(false))
+    if (!instance->SetPrototypeV2(guest, args[0].As<Object>()->GetPrototypeV2()).FromMaybe(false))
       return Reject(isolate, "Failed to set IsHTMLDDA realm prototype");
   }
   if (!instance->IsUndetectable() || !instance->IsCallable() || instance->IsConstructor())
@@ -69,7 +69,7 @@ void Create(const FunctionCallbackInfo<Value>& args) {
   args.GetReturnValue().Set(Array::New(isolate, fields, 4));
 }
 void Init(Local<Object> exports, Local<Value>, Local<Context> context, void*) {
-  auto* isolate = context->GetIsolate();
+  auto* isolate = Isolate::GetCurrent();
   v8::Local<v8::Function> create;
   if (!v8::Function::New(context, Create, {}, 1, v8::ConstructorBehavior::kThrow)
            .ToLocal(&create)) return;
