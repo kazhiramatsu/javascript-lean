@@ -100,6 +100,7 @@ import { typedRelativeProfile, typedRelativeMetadata, typedRelativePlan } from "
 import { typedWithProfile, typedWithMetadata, typedWithPlan } from "./typed-with.mjs";
 import { typedWithEditProfile, typedWithEditMetadata, typedWithEditPlan } from "./typed-with-edit.mjs";
 import { annexNestedPath, validateAnnexNested, observeAnnexNested } from "./annex-local-alias.mjs";
+import { uint8LimitPaths, uint8LimitDifference, uint8LimitMessage, observeUint8LimitDifference, validateUint8LimitDifference } from "./uint8-limit-difference.mjs";
 import { emptySharedPath, emptySharedMessage, validateEmptyShared, observeEmptyShared } from "./buffer-slice-difference.mjs";
 import { atomicLockFreePath, validateAtomicLockFree, observeAtomicLockFree } from "./atomic-lock-free-difference.mjs";
 import { atomicCapturedPaths, atomicCapturedProfile, validateAtomicCaptured, observeAtomicCaptured } from "./atomic-captured.mjs";
@@ -4573,6 +4574,7 @@ const modules = [
   "Test262DescriptorGlobalSlotRead", "Test262DescriptorGlobalSlot",
 ];
 const checks = [
+  "Test262Uint8LimitBoundaryTests",
   "Test262DescriptorGlobalSlotAudit", "Test262DescriptorGlobalSlotBoundary",
   "Test262DescriptorGlobalSlotOrdinary", "Test262DescriptorGlobalSlotWrong",
   "Test262DescriptorGlobalSlotHelper",
@@ -8925,6 +8927,7 @@ export function route(row, profile) {
   }
   if (profile === "evalSpread" || row.path === evalSpreadPath) return validateEvalSpread(row,profile);
   if (profile === "annexNested" || row.path === annexNestedPath) return validateAnnexNested(row,profile);
+  if (uint8LimitDifference(row.path)) return validateUint8LimitDifference(row,profile);
   if (row.path === emptySharedPath) return validateEmptyShared(row,profile);
   if (profile === "atomicLockFree" || row.path === atomicLockFreePath) return validateAtomicLockFree(row,profile);
   if (profile === "atomicCaptured" || profile === "atomicCapturedDetach" || atomicCapturedProfile(row.path)) {
@@ -9541,6 +9544,7 @@ function inputs(inventory, targets) {
       assert.ok(!publicationPath(path), "reserved eval publication disagreement " + path);
       assert.notEqual(path,evalSpreadPath,"reserved spread eval disagreement " + path);
       assert.notEqual(path,annexNestedPath,"reserved nested declaration disagreement");
+      assert.ok(!uint8LimitDifference(path),"reserved Base64 capacity disagreement");
       assert.notEqual(path,emptySharedPath,"reserved empty shared slice disagreement");
       assert.notEqual(path,atomicLockFreePath,"reserved fractional atomic size disagreement");
       assert.ok(!atomicCapturedProfile(path),"reserved atomic length disagreement " + path);
@@ -10006,28 +10010,7 @@ export function observe({ row, source, profile }, harness) {
         const verifyNativeError = profile === "asyncNativeError" ? monitorAsyncNativeError(ctx,row) : null;
         const verifyFactory = profile.startsWith("generatorAsyncFactory") ? monitorAsyncFactory(ctx,row,profile) : null;
         const verifyMeta = profile.startsWith("generatorAsyncMeta") ? monitorAsyncMeta(ctx,row,profile) : null;
-        let result;
-        try {
-          result = script.runInContext(ctx,{timeout:1000});
-        } catch (error) {
-          if (profile === "uint8Limit" && row.path.endsWith("/trailing-garbage.js")) {
-            console.error("Native Base64 trace", JSON.stringify({
-              mode, text:ctx.valid, policy:ctx.lastChunkHandling,
-              buffer:Array.from(ctx.u8), previous:ctx.result ?? null,
-              error:error.name, message:error.message,
-            }));
-            for (const n of [4,5,6,7,8]) {
-              for (const policy of ["loose","strict","stop-before-partial"]) {
-                const a = new ctx.Uint8Array(3);
-                let report, issue;
-                try { report = a.setFromBase64("a".repeat(n)+"#",{lastChunkHandling:policy}); }
-                catch (e) { issue=e.message; }
-                console.error("Tail",JSON.stringify([n,policy,report,issue,Array.from(a)]));
-              }
-            }
-          }
-          throw error;
-        }
+        const result = script.runInContext(ctx, { timeout: 1000 });
         if (resourceEffectMetadata(row,profile)) {
           const traced = realm(row,harness);
           const finish = monitorResourceEffects(traced,row.path);
@@ -10129,6 +10112,7 @@ export function disagreements(inventory, cases, manifest) {
       evalPreflightSloppy: ["positive", null, "published binding"],
       evalSpread: ["positive", null, "Test262Error"],
       annexNested: ["positive", null, "Test262Error"],
+      uint8Limit: ["positive", null, "SyntaxError"],
       bufferSlice: ["positive", null, "TypeError"],
       atomicLockFree: ["positive", null, "Test262Error"],
       atomicCaptured: ["positive", null, observed === "RangeError" ? "RangeError" : "Test262Error"],
@@ -10234,6 +10218,9 @@ export function disagreements(inventory, cases, manifest) {
     } else if (profile === "annexNested") {
       assert.equal(message,undefined);
       assert.deepEqual(files,[annexNestedPath]);
+    } else if (profile === "uint8Limit") {
+      assert.equal(message,uint8LimitMessage);
+      assert.deepEqual(files,uint8LimitPaths);
     } else if (profile === "bufferSlice") {
       assert.equal(message,emptySharedMessage);
       assert.deepEqual(files,[emptySharedPath]);
@@ -10309,6 +10296,7 @@ export function observeDisagreement({ row, source, profile, dependencies }, harn
   if (profile === "dateMutation") return observeDate(row,source,harness);
   if (publicationProfile(profile)) return observePublication({row,source,profile},harness);
   if (profile === "evalSpread") return observeEvalSpread({row,source,profile},harness);
+  if (profile === "uint8Limit") return observeUint8LimitDifference({row,source,profile},harness);
   if (profile === "bufferSlice") return observeEmptyShared({row,source,profile},harness);
   if (profile === "atomicLockFree") return observeAtomicLockFree({row,source,profile},harness);
   if (profile === "annexNested") return observeAnnexNested({row,source,profile},harness);
@@ -11222,6 +11210,11 @@ export function suggestionInputs(inventory) {
   for (const row of inventory.files.values()) {
     if (row.path === evalSpreadPath || noDiagnostic.includes(row.path) || isDiagnostic(row.path) || publicationPath(row.path) || callTailPath(row.path) || tailPath(row.path) || regionPath(row.path) || sumPath(row.path) || variantPath(row.path) || regExpSetFoldPath(row.path) || unicodeGap.includes(row.path) || keyProfile(row.path) || environmentChange(row.path)) continue;
     if (row.path === bindingPath || row.path === typedPath) continue;
+    if (uint8LimitDifference(row.path)) {
+      route(row,"uint8Limit");
+      candidates.push(JSON.stringify([row.path,"uint8Limit",...split(inventory.read(row))]));
+      continue;
+    }
     const integrity = integrityTargets.get(row.path);
     if (integrity) {
       route(row,integrity);

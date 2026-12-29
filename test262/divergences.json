@@ -1095,6 +1095,16 @@
       ]
     },
     {
+      "profile": "uint8Limit",
+      "phase": "positive",
+      "expected": null,
+      "observed": "SyntaxError",
+      "message": "Found a character that cannot be part of a valid base64 string.",
+      "files": [
+        "test/built-ins/Uint8Array/prototype/setFromBase64/trailing-garbage.js"
+      ]
+    },
+    {
       "profile": "bufferSlice",
       "phase": "positive",
       "expected": null,

@@ -4,7 +4,6 @@ import { pinned, scripts } from "./function-checked.mjs";
 
 const cases = new Map([
   ["test/built-ins/Uint8Array/prototype/setFromBase64/trailing-garbage-empty.js",{"sha256":"c7e378a945b612e14ab04299db6bb7cd221ce7669428e94c40858666757d0fa5","kind":"empty","probes":30,"profile":"uint8Limit","calls":15}],
-  ["test/built-ins/Uint8Array/prototype/setFromBase64/trailing-garbage.js",{"sha256":"a71b45ce1744bcc73f624aee88c8a5ca4b2948cb0dabc71c1286b0ab5bbf219e","kind":"full","probes":87,"profile":"uint8Limit","calls":27}],
 ]);
 
 const profile = "uint8Limit";
