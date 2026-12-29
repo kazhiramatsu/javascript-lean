@@ -3,6 +3,8 @@ import Test262TypedOfEdit
 import Test262TypedFromTruncate
 import Test262TypedCtorObject
 import Test262TypedCtorPop
+import Test262TypedRABSpan
+import Test262TypedRABOffset
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -50,6 +52,22 @@ private def typedCtorPopCandidate (body : String) : Bool :=
     | some p => TypedCtorPop.verify p
     | none => false
 
+private def typedRABSpanCandidate (body : String) : Bool :=
+  match TypedRABSpan.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedRABSpan.parse ts with
+    | some p => TypedRABSpan.verify p
+    | none => false
+
+private def typedRABOffsetCandidate (body : String) : Bool :=
+  match TypedRABOffset.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedRABOffset.parse ts with
+    | some p => TypedRABOffset.verify p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedFromDetach"] => do
@@ -75,6 +93,14 @@ private def choose (kind header body : String) : Option String :=
   | ["typedCtorPop"] => do
     guard (headerOK header)
     guard (typedCtorPopCandidate body)
+    return kind
+  | ["typedRABSpan"] => do
+    guard (headerOK header)
+    guard (typedRABSpanCandidate body)
+    return kind
+  | ["typedRABOffset"] => do
+    guard (headerOK header)
+    guard (typedRABOffsetCandidate body)
     return kind
   | _ => none
 
