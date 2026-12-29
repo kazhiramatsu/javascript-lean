@@ -52,6 +52,7 @@ import { typedChangeInvalidProfile, typedChangeInvalidMetadata, typedChangeInval
 import { typedSetOffsetProfile, typedSetOffsetMetadata, typedSetOffsetPlan } from "./typed-set-offset.mjs";
 import { typedFillCoerceProfile, typedFillCoerceMetadata, typedFillCoercePlan } from "./typed-fill-coerce.mjs";
 import { typedSetCoerceProfile, typedSetCoerceMetadata, typedSetCoercePlan } from "./typed-set-coerce.mjs";
+import { typedSetResizeProfile, typedSetResizeMetadata, typedSetResizePlan } from "./typed-set-resize.mjs";
 import { typedStaticEditProfile, typedStaticEditMetadata, typedStaticEditPlan } from "./typed-static-edit.mjs";
 import { typedCtorNewProfile, typedCtorNewMetadata, typedCtorNewPlan } from "./typed-ctor-new.mjs";
 import { typedSearchProfile, typedSearchMetadata, typedSearchPlan } from "./typed-search.mjs";
@@ -4073,8 +4074,15 @@ const modules = [
   "Test262AsyncAtomicPoll",
   "Test262IteratorProposalGenerator", "Test262IteratorProposalNoCoerceRun",
   "Test262IteratorProposalNoCoerceRead", "Test262IteratorProposalNoCoerce",
+  "ObjectTemporalCivilSpan", "ObjectTemporalCivilTarget", "ObjectTemporalCivilAdvance",
+  "ObjectTemporalCivilShift",
+  "Test262TypedSetResizeRead", "Test262TypedSetResizeProxy", "Test262TypedSetResizeLive",
+  "Test262TypedSetResizeRules", "Test262TypedSetResizeLoop", "Test262TypedSetResizeObserve",
+  "Test262TypedSetResize",
 ];
 const checks = [
+  "Test262TypedSetResizeTests",
+  "Test262TemporalShiftTests",
   "Test262IteratorProposalNoCoerceAudit", "Test262IteratorProposalNoCoerceBoundary",
   "Test262IteratorProposalNoCoerceOrdinary", "Test262IteratorProposalNoCoerceWrong",
   "Test262AsyncAtomicPollTests",
@@ -7650,6 +7658,7 @@ const profiles = {
   typedSetOffset: { phase: "positive", template: "TypedSetOffset", includes: ["testTypedArray.js","compareArray.js"] },
   typedFillCoerce: { phase: "positive", template: "TypedFillCoerce", includes: ["testTypedArray.js"] },
   typedSetCoerce: { phase: "positive", template: "TypedSetCoerce", includes: ["testTypedArray.js","compareArray.js"] },
+  typedSetResize: { phase: "positive", template: "TypedSetResize", includes: ["compareArray.js","resizableArrayBufferUtils.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -8073,6 +8082,7 @@ export function route(row, profile) {
   if (["typedSetOffset"].includes(profile)) return typedSetOffsetMetadata(row,profile);
   if (["typedFillCoerce"].includes(profile)) return typedFillCoerceMetadata(row,profile);
   if (["typedSetCoerce"].includes(profile)) return typedSetCoerceMetadata(row,profile);
+  if (["typedSetResize"].includes(profile)) return typedSetResizeMetadata(row,profile);
   if (["typedFromDetach","typedFromShrink","typedOfEdit","typedFromTruncate"].includes(profile)) return typedStaticEditMetadata(row,profile);
   if (profile === "typedCtorNew") return typedCtorNewMetadata(row,profile);
   if (profile === "typedSearch" || profile === "typedSearchNaN" || profile === "typedSearchDetach") return typedSearchMetadata(row,profile);
@@ -8826,7 +8836,8 @@ export function observe({ row, source, profile }, harness) {
     profile.startsWith("typedRAB") ? typedRABPlan(row,source,harness,profile) : null;
   const joinResize = profile === "typedJoinGrowth" || profile === "typedJoinOnce"
     ? joinResizePlan(row,source,harness,profile) : null;
-  const stringsForResize = (!!rab && profile !== "typedRABOffset") || profile === "typedJoinGrowth";
+  const stringsForResize = (!!rab && profile !== "typedRABOffset") || profile === "typedJoinGrowth" ||
+    profile === "typedSetResize";
   const typed = joinResize ?? (typedJoinProfiles.has(profile) ? typedJoinPlan(row,source,harness,profile)
     : typedWindowProfiles.has(profile) ? typedWindowPlan(row,source,harness,profile)
     : inputBigProfiles.has(profile) ? inputBigPlan(row,source,harness,profile)
@@ -8870,6 +8881,7 @@ export function observe({ row, source, profile }, harness) {
     : ["typedSetOffset"].includes(profile) ? typedSetOffsetPlan(row,source,harness,profile)
     : ["typedFillCoerce"].includes(profile) ? typedFillCoercePlan(row,source,harness,profile)
     : ["typedSetCoerce"].includes(profile) ? typedSetCoercePlan(row,source,harness,profile)
+    : ["typedSetResize"].includes(profile) ? typedSetResizePlan(row,source,harness,profile)
     : ["typedFromDetach","typedFromShrink","typedOfEdit","typedFromTruncate"].includes(profile) ? typedStaticEditPlan(row,source,harness,profile)
     : profile === "typedCtorNew" ? typedCtorNewPlan(row,source,harness,profile)
     : profile === "typedCtorProto" || profile === "typedCtorRealm"
@@ -9795,6 +9807,7 @@ export function selectorFor(kind) {
   if (["typedSetOffset"].includes(kind)) return "test262/SuggestTypedStatic.lean";
   if (["typedFillCoerce"].includes(kind)) return "test262/SuggestTypedStatic.lean";
   if (["typedSetCoerce"].includes(kind)) return "test262/SuggestTypedStatic.lean";
+  if (["typedSetResize"].includes(kind)) return "test262/SuggestTypedStatic.lean";
   if (["typedFromDetach","typedFromShrink","typedOfEdit","typedFromTruncate"].includes(kind)) return "test262/SuggestTypedStatic.lean";
   if (["typedCtorNew"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedCtorBuffer","typedCtorDetach"].includes(kind)) return "test262/SuggestConstruction.lean";
@@ -11417,6 +11430,10 @@ export function suggestionInputs(inventory) {
     }
     if (typedSetCoerceProfile(row.path)) {
       candidates.push(JSON.stringify([row.path,typedSetCoerceProfile(row.path),...split(inventory.read(row))]));
+      continue;
+    }
+    if (typedSetResizeProfile(row.path)) {
+      candidates.push(JSON.stringify([row.path,typedSetResizeProfile(row.path),...split(inventory.read(row))]));
       continue;
     }
     if (typedStaticEditProfile(row.path)) {

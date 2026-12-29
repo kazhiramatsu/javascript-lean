@@ -1498,6 +1498,7 @@ def typedArraysAndOperators:
   and .profiles.typedSetOffset.files >= 6 and .profiles.typedSetOffset.variants == 2 * .profiles.typedSetOffset.files
   and .profiles.typedFillCoerce.files >= 3 and .profiles.typedFillCoerce.variants == 2 * .profiles.typedFillCoerce.files
   and .profiles.typedSetCoerce.files >= 2 and .profiles.typedSetCoerce.variants == 2 * .profiles.typedSetCoerce.files
+  and .profiles.typedSetResize.files >= 4 and .profiles.typedSetResize.variants == 2 * .profiles.typedSetResize.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files

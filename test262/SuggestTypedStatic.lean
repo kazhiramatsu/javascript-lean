@@ -13,6 +13,7 @@ import Test262TypedChangeInvalid
 import Test262TypedSetOffset
 import Test262TypedFillCoerce
 import Test262TypedSetCoerce
+import Test262TypedSetResize
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -148,6 +149,14 @@ private def typedSetCoerceCandidate (body : String) : Bool :=
     | some p => TypedSetCoerce.verify p
     | none => false
 
+private def typedSetResizeCandidate (body : String) : Bool :=
+  match TypedSetResize.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedSetResize.parse ts with
+    | some p => TypedSetResize.verify p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedFromDetach"] => do
@@ -217,6 +226,10 @@ private def choose (kind header body : String) : Option String :=
   | ["typedSetCoerce"] => do
     guard (headerOK header)
     guard (typedSetCoerceCandidate body)
+    return kind
+  | ["typedSetResize"] => do
+    guard (headerOK header)
+    guard (typedSetResizeCandidate body)
     return kind
   | _ => none
 
