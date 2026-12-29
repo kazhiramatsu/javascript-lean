@@ -1572,6 +1572,7 @@ const groups = {
   ReplayProxyLineage: ["ProxyLineage"],
   ReplayTypedFreeze: ["TypedFreeze"],
   ReplayTypedDefineResize: ["TypedDefineResize"],
+  ReplayTypedDefineSeries: ["TypedDefineSeries"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

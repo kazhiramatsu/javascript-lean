@@ -4653,8 +4653,12 @@ const modules = [
   "Test262TypedViewWrite", "Test262TypedViewDefine", "Test262TypedViewObserve",
   "Test262TypedDefineResizeKey", "Test262TypedDefineResizeRun", "Test262TypedDefineResizeRead",
   "Test262TypedDefineResize",
+  "Test262TypedViewEntries", "Test262TypedDefineSeriesRun", "Test262TypedDefineSeriesRules",
+  "Test262TypedDefineSeriesRead", "Test262TypedDefineSeries",
 ];
 const checks = [
+  "Test262TypedDefineSeriesAudit", "Test262TypedDefineSeriesBoundary",
+  "Test262TypedDefineSeriesOrdinary", "Test262TypedDefineSeriesWrong",
   "Test262TypedDefineResizeAudit", "Test262TypedDefineResizeBoundary",
   "Test262TypedDefineResizeOrdinary", "Test262TypedDefineResizeWrong",
   "Test262NumericWrappersTests",
@@ -8112,6 +8116,7 @@ const profiles = {
   proxyLineage: { phase: "positive", template: "ProxyLineage", includes: ["proxyTrapsHelper.js"] },
   typedFreeze: { phase: "positive", template: "TypedFreeze", includes: ["resizableArrayBufferUtils.js"] },
   typedDefineResize: { phase: "positive", template: "TypedDefineResize", includes: ["compareArray.js","resizableArrayBufferUtils.js"] },
+  typedDefineSeries: { phase: "positive", template: "TypedDefineSeries", includes: ["compareArray.js","resizableArrayBufferUtils.js"] },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -8984,6 +8989,8 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/Object/defineProperties/typedarray-backed-by-resizable-buffer.js","typedDefineSeries"],
+  ["test/built-ins/Object/defineProperty/typedarray-backed-by-resizable-buffer.js","typedDefineSeries"],
   ["test/built-ins/Object/defineProperty/coerced-P-grow.js","typedDefineResize"],
   ["test/built-ins/Object/defineProperty/coerced-P-shrink.js","typedDefineResize"],
   ["test/built-ins/Object/freeze/typedarray-backed-by-resizable-buffer.js","typedFreeze"],
