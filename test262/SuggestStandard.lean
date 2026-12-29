@@ -27,6 +27,7 @@ import Test262JSONRawWrite
 import Test262JSONNamespace
 import Test262JSONGetterOrder
 import Test262JSONReplacerHolder
+import Test262JSONArrayExit
 import Test262JSONRawRoundTrip
 import Test262JSONStringMethods
 import Test262JSONStringify
@@ -214,6 +215,11 @@ private def choose (kind header body : String) : Option String := do
     let .ok ts := JSONReplacerHolder.lexAll body | none
     let p ← JSONReplacerHolder.parse ts
     guard (JSONReplacerHolder.check p)
+    return kind
+  | "jsonArrayExit" =>
+    let .ok ts := JSONArrayExit.lexAll body | none
+    let p ← JSONArrayExit.parse ts
+    guard (JSONArrayExit.check p)
     return kind
   | "jsonRawRoundTrip" =>
     let .ok ts := JSONRawRoundTrip.lexAll body | none

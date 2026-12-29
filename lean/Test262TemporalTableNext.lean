@@ -11,11 +11,11 @@ set_option maxHeartbeats 2600000
 namespace JsProof.Test262.TemporalTable
 open Objects Objects.Temporal Iteration
 open ArrayCallback.Dense (inherited buffer)
-open TemporalMonth (Realm Live Opened Request iter running pushResult position data_read)
-variable {S : Type} {w : World S} {r : Realm} {p : TemporalMonth.Program}
+open TemporalMonth (Realm EntryTools Opened Request iter running pushResult position data_read)
+variable {S : Type} {w : World S} {r : Realm}
   {ids : List Objects.Value} {v : Objects.Value} {i k : ObjectId}
 
-theorem start (h : Live r p w) (atArray : ArrayAt r w i ids)
+theorem start (h : EntryTools r w) (atArray : ArrayAt r w i ids)
     (small : ids.length ≤ Arrays.maxLength) :
     Opened r w i w.heap.nodes.length (w.push (iter r) none) := by
   obtain ⟨proto,parent,slot⟩ := h.iterator

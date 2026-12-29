@@ -1455,6 +1455,8 @@ def typedArraysAndOperators:
   and .profiles.bufferTarget.files >= 8 and .profiles.bufferTarget.variants == 2 * .profiles.bufferTarget.files
   and .profiles.bufferTargetEmpty.files >= 2 and .profiles.bufferTargetEmpty.variants == 2 * .profiles.bufferTargetEmpty.files
   and .profiles.bufferIndex.files >= 2 and .profiles.bufferIndex.variants == 2 * .profiles.bufferIndex.files
+  and .profiles.uint8Hex.files >= 5 and .profiles.uint8Hex.variants == 2 * .profiles.uint8Hex.files
+  and .profiles.uint8HexArray.files >= 5 and .profiles.uint8HexArray.variants == 2 * .profiles.uint8HexArray.files
   and .profiles.bufferMeta.files >= 1 and .profiles.bufferMeta.variants == 2 * .profiles.bufferMeta.files
   and .profiles.bufferMetaProperties.files >= 2 and .profiles.bufferMetaProperties.variants == 2 * .profiles.bufferMetaProperties.files
   and .profiles.atomicWaitGate.files >= 35 and .profiles.atomicWaitGate.variants == 2 * .profiles.atomicWaitGate.files
@@ -1625,7 +1627,9 @@ def typedArraysAndOperators:
   and .profiles.jsonNamespace.files >= 3 and .profiles.jsonNamespace.variants == 2 * .profiles.jsonNamespace.files
   and .profiles.jsonGetterOrder.files >= 2 and .profiles.jsonGetterOrder.variants == 2 * .profiles.jsonGetterOrder.files
   and .profiles.jsonReplacerHolder.files >= 1 and .profiles.jsonReplacerHolder.variants == 2 * .profiles.jsonReplacerHolder.files
+  and .profiles.jsonArrayExit.files >= 2 and .profiles.jsonArrayExit.variants == 2 * .profiles.jsonArrayExit.files
   and .profiles.jsonRawRoundTrip.files >= 1 and .profiles.jsonRawRoundTrip.variants == 2 * .profiles.jsonRawRoundTrip.files
+  and .profiles.arraySortResize.files >= 2 and .profiles.arraySortResize.variants == 2 * .profiles.arraySortResize.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files

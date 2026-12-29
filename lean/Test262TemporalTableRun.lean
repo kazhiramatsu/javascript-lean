@@ -8,7 +8,7 @@ set_option backward.match.sparseCases false
 set_option Elab.async false
 namespace JsProof.Test262.TemporalTable
 open Objects Objects.Temporal
-open TemporalMonth (Realm Live iter Opened)
+open TemporalMonth (Realm EntryTools iter Opened)
 open Enumerate (Fields)
 open TopLevel (Env)
 
@@ -17,8 +17,8 @@ def Run (r : Realm) (body : Body S) (i : ObjectId) (xs : Fields)
   ∃ ids j u v k, Entries r i xs w ids j u ∧ Opened r u j k v ∧
     Traverse r body j 0 xs env v out t ∧ w.extendsHeap t
 
-theorem run {S : Type} {body : Body S} (rule : Rule r p body) {xs : List α} {id : α → Nat} {val : α → Objects.Value}
-    {w : World S} (live : Live r p w) (state : rule.inv env w)
+theorem run {S : Type} {body : Body S} (rule : Rule r body) {xs : List α} {id : α → Nat} {val : α → Objects.Value}
+    {w : World S} (live : EntryTools r w) (state : rule.inv env w)
     (inc : Enumerate.Indexed.increasing id 0 xs = true)
     (small : xs.length ≤ Arrays.maxLength)
     (node : w.heap.node i = some (source r id val xs))

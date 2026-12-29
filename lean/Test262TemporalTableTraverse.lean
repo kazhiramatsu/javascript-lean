@@ -11,22 +11,22 @@ set_option maxHeartbeats 2200000
 namespace JsProof.Test262.TemporalTable
 open Objects Objects.Temporal Iteration
 open Enumerate (Fields)
-open TemporalMonth (Realm Live Pair Opened Request Destructure destructure
+open TemporalMonth (Realm EntryTools Pair Opened Request Destructure destructure
   iter running position pushResult)
 open TopLevel (Env)
 
 abbrev Body (S : Type) :=
   Values.Text → Objects.Value → Env → World S → Env → World S → Prop
 
-structure Rule (r : Realm) (p : TemporalMonth.Program) (body : Body S) where
+structure Rule (r : Realm) (body : Body S) where
   ready : World S → Values.Text × Objects.Value → Prop
   inv : Env → World S → Prop
   keep : ∀ {w t x}, ready w x → w.extendsHeap t → ready t x
   extend : ∀ {env w t}, inv env w → w.extendsHeap t → inv env t
-  advance : ∀ {env w name val}, Live r p w → inv env w → ready w (name,val) →
+  advance : ∀ {env w name val}, EntryTools r w → inv env w → ready w (name,val) →
     ∃ out t, body name val env w out t ∧ w.extendsHeap t ∧ inv out t
 
-variable {S : Type} {r : Realm} {p : TemporalMonth.Program} {body : Body S}
+variable {S : Type} {r : Realm} {body : Body S}
   {w : World S} {i : ObjectId} {xs : Fields} {ids : List Objects.Value} {env : Env}
 
 def Done (r : Realm) (i n : Nat) (w t : World S) :=
@@ -44,7 +44,7 @@ inductive Traverse (r : Realm) (body : Body S) (i : ObjectId) :
       Traverse r body i (n+1) rest mid u out t →
       Traverse r body i n ((name,val)::rest) env w out t
 
-theorem splitPair {w : World S} {name val j} (live : Live r p w)
+theorem splitPair {w : World S} {name val j} (live : EntryTools r w)
     (h : Pair r w j (.primitive (.text name)) val) :
     ∃ b, Destructure r w j (.primitive (.text name)) val b ∧ w.extendsHeap b := by
   obtain ⟨b,opened⟩ := destructure live h
@@ -57,10 +57,10 @@ theorem indexCons {pre : List Objects.Value} {v : Objects.Value} :
   | nil => rfl
   | cons _ _ ih => exact ih
 
-theorem traverse (rule : Rule r p body) (small : ids.length ≤ Arrays.maxLength)
+theorem traverse (rule : Rule r body) (small : ids.length ≤ Arrays.maxLength)
     (all : List Objects.Value) (max : all.length ≤ Arrays.maxLength)
     (pre : List Objects.Value) (eq : all = pre ++ ids)
-    (live : Live r p w) (atArray : ArrayAt r w i all) (cells : Pairs r w xs ids)
+    (live : EntryTools r w) (atArray : ArrayAt r w i all) (cells : Pairs r w xs ids)
     (good : rule.inv env w) (each : ∀ x ∈ xs, rule.ready w x) :
     ∃ out t, Traverse r body i pre.length xs env w out t ∧ w.extendsHeap t ∧ rule.inv out t := by
   induction xs generalizing w env ids pre with

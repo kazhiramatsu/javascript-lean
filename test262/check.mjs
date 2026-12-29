@@ -133,6 +133,7 @@ import { typedCtorBackedProfile, typedCtorBackedMetadata, typedCtorBackedPlan } 
 import { typedCopyOffsetProfile, typedCopyOffsetMetadata, typedCopyOffsetPlan } from "./typed-copy-offset.mjs";
 import { typedSortResizeProfile, typedSortResizeMetadata, typedSortResizePlan } from "./typed-sort-resize.mjs";
 import { typedSortStableProfile, typedSortStableMetadata, typedSortStablePlan } from "./typed-sort-stable.mjs";
+import { arraySortResizeProfile, arraySortResizeMetadata, arraySortResizePlan } from "./typed-sort-resize.mjs";
 import { typedRABBatchProfile, typedRABBatchMetadata, typedRABBatchPlan } from "./typed-rab-batch.mjs";
 import { typedRABOriginProfile, typedRABOriginMetadata, typedRABOriginPlan } from "./typed-rab-origin.mjs";
 import { typedRABSetSourceProfile, typedRABSetSourceMetadata, typedRABSetSourcePlan } from "./typed-rab-set-source.mjs";
@@ -4509,8 +4510,20 @@ const modules = [
   "Test262JSONReplacerHolderCall", "Test262JSONReplacerHolderRun", "Test262JSONReplacerHolderRead",
   "Test262JSONReplacerHolder",
   "Test262ArraySortBorrow", "Test262ArraySortAdjustRead", "Test262ArraySortAdjust",
+  "ObjectUint8Text", "ObjectUint8Hex", "ObjectUint8HexOrder", "Test262Uint8StoreMemory",
+  "Test262Uint8StoreWindow", "Test262Uint8StoreCommit", "Test262Uint8StoreSuite",
+  "Test262Uint8StoreParse", "Test262Uint8HexRun", "Test262Uint8HexCases", "Test262Uint8HexReject",
+  "Test262Uint8Hex",
+  "Test262ArraySortResizeRead", "Test262ArraySortResizeLex", "Test262ArraySortResizeOrder",
+  "Test262ArraySortResizeFlow", "Test262ArraySortResize", "Test262ArraySortResizeStage",
+  "Test262JSONArrayExitWorld", "Test262JSONArrayExitAccess", "Test262JSONArrayExitRun",
+  "Test262JSONArrayExitRead", "Test262JSONArrayExit",
 ];
 const checks = [
+  "Test262JSONArrayExitAudit", "Test262JSONArrayExitBoundary", "Test262JSONArrayExitOrdinary",
+  "Test262JSONArrayExitWrong",
+  "Test262ArraySortResizeTests",
+  "Test262Uint8HexTests",
   "Test262ArraySortAdjustTests",
   "Test262JSONReplacerHolderAudit", "Test262JSONReplacerHolderBoundary",
   "Test262JSONReplacerHolderOrdinary", "Test262JSONReplacerHolderWrong",
@@ -8218,6 +8231,8 @@ const profiles = {
   bufferTarget: { phase: "positive", template: "BufferTarget" },
   bufferIndex: { phase: "positive", template: "BufferIndex" },
   bufferMetaProperties: { phase: "positive", template: "BufferMetaProperties", includes: ["propertyHelper.js"] },
+  uint8Hex: { phase: "positive", template: "Uint8Hex" },
+  uint8HexArray: { phase: "positive", template: "Uint8HexArray", includes: ["compareArray.js"] },
   bufferMeta: { phase: "positive", template: "BufferMeta" },
   atomicWaitReceiver: { phase: "positive", template: "AtomicWaitReceiver" },
   atomicWaitReceiverDetach: { phase: "positive", template: "AtomicWaitReceiverDetach", includes: ["detachArrayBuffer.js"] },
@@ -8386,7 +8401,9 @@ const profiles = {
   jsonNamespace: { phase: "positive", template: "JSONNamespace" },
   jsonGetterOrder: { phase: "positive", template: "JSONGetterOrder" },
   jsonReplacerHolder: { phase: "positive", template: "JSONReplacerHolder", includes: ["propertyHelper.js"] },
+  jsonArrayExit: { phase: "positive", template: "JSONArrayExit" },
   jsonRawRoundTrip: { phase: "positive", template: "JSONRawRoundTrip" },
+  arraySortResize: { phase: "positive", template: "ArraySortResize", includes: ["compareArray.js","resizableArrayBufferUtils.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -8667,11 +8684,13 @@ const specialMath = /^test\/built-ins\/Math\/(?!sumPrecise\/|pow\/)[a-z0-9]+\/(?
 const standardProfiles = new Set([
   "mathExact", "intrinsicPresence", "jsonDirect", "jsonControlLoop", "jsonMember",
   "jsonCoercion", "jsonReviver", "jsonReviverOrder",
-  "jsonGetter", "jsonTrap", "jsonVisibility", "jsonWrapper", "jsonSourceScalar", "jsonSourceContainer", "jsonForwardAppend", "jsonForwardReplace", "jsonStringify", "jsonStringMethods", "jsonStringNumber", "jsonStringEscapes", "jsonStringProxy", "jsonStringProxyRealm", "jsonCallback", "jsonBigInt", "jsonBigIntRealm", "jsonRaw", "jsonRawBrand", "jsonRawShape", "jsonRawWrite", "jsonNamespace", "jsonGetterOrder", "jsonReplacerHolder", "jsonRawRoundTrip", "jsonLocked", "jsonInherited",
+  "jsonGetter", "jsonTrap", "jsonVisibility", "jsonWrapper", "jsonSourceScalar", "jsonSourceContainer", "jsonForwardAppend", "jsonForwardReplace", "jsonStringify", "jsonStringMethods", "jsonStringNumber", "jsonStringEscapes", "jsonStringProxy", "jsonStringProxyRealm", "jsonCallback", "jsonBigInt", "jsonBigIntRealm", "jsonRaw", "jsonRawBrand", "jsonRawShape", "jsonRawWrite", "jsonNamespace", "jsonGetterOrder", "jsonReplacerHolder", "jsonArrayExit", "jsonRawRoundTrip", "jsonLocked", "jsonInherited",
 ]);
 const stringifyProfiles = new Set(["jsonStringify", "jsonBigIntRealm", "jsonBigInt", "jsonCallback", "jsonStringProxyRealm", "jsonStringProxy", "jsonStringEscapes", "jsonStringMethods", "jsonStringNumber"]);
 const stringifyScript = /^test\/built-ins\/JSON\/stringify\/(?!(?:name|length|not-a-constructor|prop-desc|builtin)\.js$)[^/]+\.js$/;
 const exactJSONTargets = new Map([
+  ["test/built-ins/JSON/stringify/replacer-array-abrupt.js","jsonArrayExit"],
+  ["test/built-ins/JSON/stringify/value-array-abrupt.js","jsonArrayExit"],
   ["test/built-ins/JSON/stringify/replacer-function-wrapper.js","jsonReplacerHolder"],
   ["test/built-ins/JSON/stringify/property-order.js","jsonGetterOrder"],
   ["test/built-ins/JSON/stringify/replacer-array-duplicates.js","jsonGetterOrder"],
@@ -8702,6 +8721,7 @@ export function route(row, profile) {
     if (profile === "jsonNamespace" || profile === "jsonReplacerHolder") assert.deepEqual(row.features,[],row.path);
     else if (profile === "jsonGetterOrder") assert.deepEqual(row.features,
       row.path.endsWith("/property-order.js") ? ["for-in-order"] : [],row.path);
+    else if (profile === "jsonArrayExit") assert.deepEqual(row.features,["Proxy"],row.path);
     else if (exactJSONProfiles.has(profile)) assert.deepEqual(row.features,
       row.path.endsWith("/bigint-raw-json-can-be-stringified.js")?
         ["BigInt","json-parse-with-source"]:["json-parse-with-source"],row.path);
@@ -9114,6 +9134,7 @@ export function route(row, profile) {
   if (profile === "typedCopyOffset") return typedCopyOffsetMetadata(row,profile);
   if (profile === "typedSortResize") return typedSortResizeMetadata(row,profile);
   if (profile === "typedSortStable") return typedSortStableMetadata(row,profile);
+  if (profile === "arraySortResize") return arraySortResizeMetadata(row,profile);
   if (profile === "typedRABBatch") return typedRABBatchMetadata(row,profile);
   if (profile === "typedRABOrigin") return typedRABOriginMetadata(row,profile);
   if (profile === "typedRABSetSource") return typedRABSetSourceMetadata(row,profile);
@@ -9646,6 +9667,7 @@ export function observe({ row, source, profile }, harness) {
     profile === "typedCopyOffset" ? typedCopyOffsetPlan(row,source,harness,profile) :
     profile === "typedSortResize" ? typedSortResizePlan(row,source,harness,profile) :
     profile === "typedSortStable" ? typedSortStablePlan(row,source,harness,profile) :
+    profile === "arraySortResize" ? arraySortResizePlan(row,source,harness,profile) :
     profile === "typedRABBatch" ? typedRABBatchPlan(row,source,harness,profile) :
     profile === "typedRABOrigin" ? typedRABOriginPlan(row,source,harness,profile) :
     profile === "typedRABSetSource" ? typedRABSetSourcePlan(row,source,harness,profile) :
@@ -10728,6 +10750,7 @@ export function selectorFor(kind) {
   if (kind === "typedCopyOffset") return "test262/SuggestTypedStatic.lean";
   if (kind === "typedSortResize") return "test262/SuggestTypedStatic.lean";
   if (kind === "typedSortStable") return "test262/SuggestTypedStatic.lean";
+  if (kind === "arraySortResize") return "test262/SuggestTypedStatic.lean";
   if (kind === "typedRABBatch") return "test262/SuggestTypedStatic.lean";
   if (kind === "typedRABOrigin") return "test262/SuggestTypedStatic.lean";
   if (kind === "typedRABSetSource") return "test262/SuggestTypedStatic.lean";
@@ -10849,6 +10872,7 @@ export function selectorFor(kind) {
   if (kind === "bufferBuild") return "test262/SuggestCall.lean";
   if (kind === "bufferTarget" || kind === "bufferTargetEmpty") return "test262/SuggestCall.lean";
   if (kind === "bufferIndex") return "test262/SuggestCall.lean";
+  if (kind === "uint8Hex" || kind === "uint8HexArray") return "test262/SuggestCall.lean";
   if (kind === "bufferMeta" || kind === "bufferMetaProperties") return "test262/SuggestCall.lean";
   if (["bufferResize","bufferUnbound","bufferAttempt","bufferAttemptDetach","bufferSlots","bufferSlotsDetach","atomicWaitReceiver","atomicWaitReceiverDetach"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicCapturedDetach","atomicCaptured"].includes(kind)) return "test262/SuggestCall.lean";
@@ -11567,6 +11591,12 @@ export function suggestionInputs(inventory) {
     if (typedSortStable) {
       typedSortStableMetadata(row,typedSortStable);
       candidates.push(JSON.stringify([row.path,typedSortStable,...split(inventory.read(row))]));
+      continue;
+    }
+    const arraySortResize = arraySortResizeProfile(row.path);
+    if (arraySortResize) {
+      arraySortResizeMetadata(row,arraySortResize);
+      candidates.push(JSON.stringify([row.path,arraySortResize,...split(inventory.read(row))]));
       continue;
     }
     const typedRABBatch = typedRABBatchProfile(row.path);

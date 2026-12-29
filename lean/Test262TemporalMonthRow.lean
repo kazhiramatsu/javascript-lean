@@ -58,7 +58,7 @@ theorem unpack (live : Live r p w) (arg : Argument r p row w x) :
     ∃ id t, Unpack r p row w x id t ∧ Bound r p row t id ∧ w.extendsHeap t := by
   cases arg with
   | entries src arr bound =>
-    obtain ⟨u,ran⟩ := destructure live arr
+    obtain ⟨u,ran⟩ := destructure live.tools arr
     have e : w.extendsHeap u := by
       obtain ⟨_,_,_,_,_,_,_,e⟩ := ran
       exact e

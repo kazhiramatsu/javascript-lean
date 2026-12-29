@@ -49047,5 +49047,27 @@
   ],
   "jsonReplacerHolder": [
     "test/built-ins/JSON/stringify/replacer-function-wrapper.js"
+  ],
+  "uint8Hex": [
+    "test/built-ins/Uint8Array/fromHex/illegal-characters.js",
+    "test/built-ins/Uint8Array/fromHex/odd-length-input.js",
+    "test/built-ins/Uint8Array/prototype/setFromHex/illegal-characters.js",
+    "test/built-ins/Uint8Array/prototype/setFromHex/throws-when-string-length-is-odd.js",
+    "test/built-ins/Uint8Array/prototype/toHex/results.js"
+  ],
+  "uint8HexArray": [
+    "test/built-ins/Uint8Array/fromHex/results.js",
+    "test/built-ins/Uint8Array/prototype/setFromHex/results.js",
+    "test/built-ins/Uint8Array/prototype/setFromHex/subarray.js",
+    "test/built-ins/Uint8Array/prototype/setFromHex/target-size.js",
+    "test/built-ins/Uint8Array/prototype/setFromHex/writes-up-to-error.js"
+  ],
+  "arraySortResize": [
+    "test/built-ins/Array/prototype/sort/comparefn-resizable-buffer.js",
+    "test/built-ins/Array/prototype/sort/resizable-buffer-default-comparator.js"
+  ],
+  "jsonArrayExit": [
+    "test/built-ins/JSON/stringify/replacer-array-abrupt.js",
+    "test/built-ins/JSON/stringify/value-array-abrupt.js"
   ]
 }

@@ -81,7 +81,7 @@ theorem outer (strict : Bool) (live : Live r p w) (h : Vars p env) (ok : Bounds 
     (left : All p p.a) (right : All p p.b) :
     ∃ out t, Outer strict p r env w out t ∧ EndState strict p r env w out t := by
   obtain ⟨i,x,y,u,start⟩ := ready live ok
-  have op := opened (live.keep start.kept) start.iterable
+  have op := opened (live.tools.keep start.kept) start.iterable
   have before := u.push_preserves (iter r) none
   have a := pull (start.iterable.keep before) (by decide : 0 < 2) (v:=x) rfl
   have e := World.append before a.2.2.2
