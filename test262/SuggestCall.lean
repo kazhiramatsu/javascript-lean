@@ -54,6 +54,7 @@ import Test262AtomicRevalidate
 import Test262AtomicWaitGate
 import Test262AtomicWaitReceiver
 import Test262AtomicCaptured
+import Test262AtomicImmediate
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -760,6 +761,14 @@ private def atomicCapturedDetachCandidate (body : String) : Bool :=
     | some p => AtomicCaptured.checkAs true p
     | none => false
 
+private def atomicImmediateCandidate (body : String) : Bool :=
+  match AtomicImmediate.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AtomicImmediate.parse ts with
+    | some p => AtomicImmediate.check p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["callMember"] => do
@@ -1105,6 +1114,10 @@ private def choose (kind header body : String) : Option String :=
   | ["atomicCaptured"] => do
     guard (headerOK header)
     guard (atomicCapturedCandidate body)
+    return kind
+  | ["atomicImmediate"] => do
+    guard (headerOK header)
+    guard (atomicImmediateCandidate body)
     return kind
   | _ => none
 

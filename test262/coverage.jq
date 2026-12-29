@@ -1411,6 +1411,9 @@ def typedArraysAndOperators:
   and .profiles.atomicWaitReceiverDetach.files >= 6 and .profiles.atomicWaitReceiverDetach.variants == 2 * .profiles.atomicWaitReceiverDetach.files
   and .profiles.iteratorProxyMap.files >= 3 and .profiles.iteratorProxyMap.variants == 2 * .profiles.iteratorProxyMap.files
   and .profiles.typedOtherSet.files >= 8 and .profiles.typedOtherSet.variants == 2 * .profiles.typedOtherSet.files
+  and .profiles.atomicImmediate.files >= 4 and .profiles.atomicImmediate.variants == 2 * .profiles.atomicImmediate.files
+  and .profiles.typedSliceDetach.files >= 12 and .profiles.typedSliceDetach.variants == 2 * .profiles.typedSliceDetach.files
+  and .profiles.iteratorProxyField.files >= 1 and .profiles.iteratorProxyField.variants == 2 * .profiles.iteratorProxyField.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1617,6 +1620,7 @@ def arraysAndModules:
         or .profile == "moduleCache"
         or .profile == "moduleAwaitExports" or .profile == "moduleThenExports" or .profile == "moduleImportFailure" or .profile == "moduleImportCatch"
         or .profile == "moduleDfs"
+        or .profile == "moduleOverlap"
         or .profile == "moduleDeferredCycle" or .profile == "moduleDeferredCycleAsync"
         or .profile == "moduleDeferredAsync" or .profile == "moduleDeferredOrder" or .profile == "moduleDeferredSyntax"
         or .profile == "asyncSourceRefusal"
@@ -1676,6 +1680,8 @@ def arraysAndModules:
   and ([.proofs[] | select(.profile == "moduleImportCatch") | .dependencies | length] | sort) == [0]
   and .profiles.moduleDfs.files >= 1 and .profiles.moduleDfs.variants == .profiles.moduleDfs.files
   and ([.proofs[] | select(.profile == "moduleDfs") | .dependencies | length] | sort) == [2]
+  and .profiles.moduleOverlap.files >= 1 and .profiles.moduleOverlap.variants == .profiles.moduleOverlap.files
+  and ([.proofs[] | select(.profile == "moduleOverlap") | .dependencies | length] | sort) == [6]
   and .profiles.moduleDeferredCycle.files >= 4 and .profiles.moduleDeferredCycle.variants == .profiles.moduleDeferredCycle.files
   and .profiles.moduleDeferredCycleAsync.files >= 1 and .profiles.moduleDeferredCycleAsync.variants == .profiles.moduleDeferredCycleAsync.files
   and ([.proofs[] | select(.profile == "moduleDeferredCycle") | .dependencies | length] | sort) == [0,1,1,3]
@@ -1881,7 +1887,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 11629 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 11637 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1

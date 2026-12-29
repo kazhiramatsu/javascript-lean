@@ -2475,6 +2475,14 @@
     "./rejection-order_setup_FIXTURE.js"
   ],
   "test/language/module-code/top-level-await/syntax/await-expr-dyn-import.js": [],
+  "test/language/module-code/top-level-await/unobservable-global-async-evaluation-count-reset.js": [
+    "./unobservable-global-async-evaluation-count-reset-a_FIXTURE.js",
+    "./unobservable-global-async-evaluation-count-reset-b_FIXTURE.js",
+    "./unobservable-global-async-evaluation-count-reset-c_FIXTURE.js",
+    "./unobservable-global-async-evaluation-count-reset-d_FIXTURE.js",
+    "./unobservable-global-async-evaluation-count-reset-e_FIXTURE.js",
+    "./unobservable-global-async-evaluation-count-reset-setup_FIXTURE.js"
+  ],
   "test/language/module-code/verify-dfs.js": [
     "./verify-dfs-a_FIXTURE.js",
     "./verify-dfs-b_FIXTURE.js"

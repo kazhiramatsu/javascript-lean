@@ -73,6 +73,7 @@ import Test262TypedReverse
 import Test262TypedInPlaceLength
 import Test262TypedInPlaceSurface
 import Test262TypedOtherSet
+import Test262TypedSliceDetach
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -805,6 +806,14 @@ private def typedOtherSetCandidate (body : String) : Bool :=
   | none => false
   | some ts => (TypedOtherSet.parse ts).any TypedOtherSet.verify
 
+private def typedSliceDetachCandidate (body : String) : Bool :=
+  match TypedSliceDetach.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedSliceDetach.parse ts with
+    | some p => TypedSliceDetach.verify p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedCtorProto"] => do
@@ -1170,6 +1179,10 @@ private def choose (kind header body : String) : Option String :=
   | ["typedOtherSet"] => do
     guard (headerOK header)
     guard (typedOtherSetCandidate body)
+    return kind
+  | ["typedSliceDetach"] => do
+    guard (headerOK header)
+    guard (typedSliceDetachCandidate body)
     return kind
   | _ => none
 

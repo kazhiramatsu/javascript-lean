@@ -49,7 +49,7 @@ import { typedWindowProfile, typedWindowMetadata, typedWindowPlan } from "./type
 import { nativeScript, nativeScriptProfile, validateNativeScript } from "./source-script.mjs";
 import { deferredCall, deferredCalls, deferredCallPath, deferredSyntaxError, observeDeferredCall, validateDeferredCall } from "./deferred-call.mjs";
 import { importValue, importValueProfile, importValueMetadata } from "./module-import-values.mjs";
-import { cacheProfile, cacheMetadata, dfsMetadata } from "./module-cache.mjs";
+import { cacheProfile, cacheMetadata, dfsMetadata, overlapMetadata } from "./module-cache.mjs";
 import { schedule, scheduleProfile, scheduleMetadata } from "./module-schedule.mjs";
 import { payload, payloadProfile, payloadMetadata } from "./module-payload.mjs";
 import { deferredOrder, orderProfile, orderMetadata, orderDifference, orderConflicts, conflictPaths, observeOrderDifference } from "./deferred-order.mjs";
@@ -82,6 +82,7 @@ import { typedReverseProfile, typedReverseMetadata, typedReversePlan } from "./t
 import { typedInPlaceLengthProfile, typedInPlaceLengthMetadata, typedInPlaceLengthPlan } from "./typed-in-place-length.mjs";
 import { typedInPlaceSurfaceProfile, typedInPlaceSurfaceMetadata, typedInPlaceSurfacePlan } from "./typed-in-place-surface.mjs";
 import { typedOtherSetProfile, typedOtherSetMetadata, typedOtherSetPlan } from "./typed-other-set.mjs";
+import { typedSliceDetachProfile, typedSliceDetachMetadata, typedSliceDetachPlan } from "./typed-slice-detach.mjs";
 import { typedInputProfile, typedInputMetadata, typedInputPlan } from "./typed-input.mjs";
 import { typedRangeProfile, typedRangeMetadata, typedRangePlan } from "./typed-range.mjs";
 import { typedSetProfile, typedSetMetadata, typedSetPlan } from "./typed-set.mjs";
@@ -3530,6 +3531,8 @@ const modules = [
   "Test262ModuleImportFailureError", "Test262ModuleImportFailureSyntax", "Test262ModuleImportFailureRun", "Test262ModuleImportFailure",
   "Test262ModuleImportCatch",
   "Test262ModuleDfsSyntax", "Test262ModuleDfsRun", "Test262ModuleDfs",
+  "Test262ModuleOverlapSyntax", "Test262ModuleOverlapGraph", "Test262ModuleOverlapVisit",
+  "Test262ModuleOverlapRelease", "Test262ModuleOverlapQueue", "Test262ModuleOverlap",
   "Test262ModuleIdentityPool", "Test262ModuleIdentitySyntax", "Test262ModuleIdentityRun", "Test262ModuleIdentity",
   "Test262ObjectAttributesLocked", "Test262ObjectAttributesLoop", "Test262ObjectAttributesCreation",
   "Test262ObjectAttributesOutcome", "Test262ObjectAttributesRead", "Test262ObjectAttributes",
@@ -3790,8 +3793,22 @@ const modules = [
   "Test262TypedOtherSetSilent", "Test262TypedOtherSetLex", "Test262TypedOtherSetReadTarget",
   "Test262TypedOtherSetRead", "Test262TypedOtherSetRun", "Test262TypedOtherSetLoop",
   "Test262TypedOtherSet",
+  "Test262AtomicImmediateTimeout", "Test262AtomicImmediateReply", "Test262AtomicImmediateMemory",
+  "Test262AtomicImmediateRun", "Test262AtomicImmediateSyntax", "Test262AtomicImmediateRead",
+  "Test262AtomicImmediate",
+  "ObjectTypedWindowRefresh", "Test262TypedSliceDetachSyntax", "Test262TypedSliceDetachShape",
+  "Test262TypedSliceDetachRealm", "Test262TypedSliceDetachConstruct",
+  "Test262TypedSliceDetachCreate", "Test262TypedSliceDetachResult", "Test262TypedSliceDetachRun",
+  "Test262TypedSliceDetachEffect", "Test262TypedSliceDetachRead", "Test262TypedSliceDetach",
+  "ObjectDescriptorDynamic", "Test262IteratorProxyFieldReadOps", "Test262IteratorProxyFieldReport",
+  "Test262IteratorProxyFieldWrite", "Test262IteratorProxyFieldCalls", "Test262IteratorProxyFieldRun",
+  "Test262IteratorProxyFieldReplay", "Test262IteratorProxyFieldRead", "Test262IteratorProxyField",
 ];
 const checks = [
+  "Test262IteratorProxyFieldAudit", "Test262IteratorProxyFieldOrdinary",
+  "Test262IteratorProxyFieldWrong", "Test262IteratorProxyFieldBoundary",
+  "Test262TypedSliceDetachTests",
+  "Test262AtomicImmediateTests",
   "Test262TypedOtherSetTests",
   "Test262IteratorProxyMapAudit", "Test262IteratorProxyMapOrdinary", "Test262IteratorProxyMapWrong",
   "Test262IteratorProxyMapBoundary",
@@ -3958,6 +3975,7 @@ const checks = [
   "Test262ModuleCacheTests",
   "Test262ModuleImportValuesTests", "Test262ModuleImportFailureTests", "Test262ModuleImportCatchTests",
   "Test262ModuleDfsTests",
+  "Test262ModuleOverlapTests",
   "Test262ModuleSyncTests", "Test262ModuleDeferredGraphTests",
   "Test262ModuleDeferredTests", "Test262DynamicDeferredTests",
   "Test262ModuleSourceRefusalTests",
@@ -5574,6 +5592,7 @@ const moduleGraphs = new Set([
   "moduleCache",
   "moduleAwaitExports", "moduleThenExports", "moduleImportFailure", "moduleImportCatch",
   "moduleDfs",
+  "moduleOverlap",
   "moduleDeferredCycle", "moduleDeferredCycleAsync",
   "dynamicDeferredLeaf", "dynamicDeferredLeafSloppy",
   "moduleSourceExport", "moduleSourceRealm", "moduleSourceRealmHelper",
@@ -7155,6 +7174,9 @@ const profiles = {
   atomicCaptured: { phase: "positive", template: "AtomicCaptured" },
   iteratorProxyMap: { phase: "positive", template: "IteratorProxyMap" },
   typedOtherSet: { phase: "positive", template: "TypedOtherSet", includes: ["testTypedArray.js"] },
+  atomicImmediate: { phase: "positive", template: "AtomicImmediate" },
+  typedSliceDetach: { phase: "positive", template: "TypedSliceDetach", includes: ["testTypedArray.js","detachArrayBuffer.js"] },
+  iteratorProxyField: { phase: "positive", template: "IteratorProxyField" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -7231,6 +7253,7 @@ const profiles = {
   moduleImportFailure: { phase: "positive", template: "ModuleImportFailure", asyncModule: true },
   moduleImportCatch: { phase: "positive", template: "ModuleImportCatch" },
   moduleDfs: { phase: "positive", template: "ModuleDfs", asyncModule: true },
+  moduleOverlap: { phase: "positive", template: "ModuleOverlap", asyncModule: true, includes: ["compareArray.js"] },
   moduleDeferredCycle: { phase: "positive", template: "ModuleDeferredCycle" },
   moduleDeferredCycleAsync: { phase: "positive", template: "ModuleDeferredCycleAsync", asyncModule: true },
   moduleDeferredAsync: { phase: "positive", template: "ModuleDeferredAsync", asyncModule: true, includes: ["compareArray.js"] },
@@ -7376,6 +7399,9 @@ const typedInPlaceSurfaceProfiles = new Set([
 ]);
 const typedOtherSetProfiles = new Set([
   "typedOtherSet",
+]);
+const typedSliceDetachProfiles = new Set([
+  "typedSliceDetach",
 ]);
 const typedInputProfiles = new Set([
   "typedInputHooks",
@@ -7578,6 +7604,7 @@ export function route(row, profile) {
   if (typedInPlaceLengthProfiles.has(profile)) return typedInPlaceLengthMetadata(row,profile);
   if (typedInPlaceSurfaceProfiles.has(profile)) return typedInPlaceSurfaceMetadata(row,profile);
   if (typedOtherSetProfiles.has(profile)) return typedOtherSetMetadata(row,profile);
+  if (typedSliceDetachProfiles.has(profile)) return typedSliceDetachMetadata(row,profile);
   if (typedInputProfiles.has(profile)) return typedInputMetadata(row,profile);
   if (typedRangeProfiles.has(profile)) return typedRangeMetadata(row,profile);
   if (typedSetProfiles.has(profile)) return typedSetMetadata(row,profile);
@@ -7661,6 +7688,7 @@ export function route(row, profile) {
   if (deferredCall(profile)) return validateDeferredCall(row,profile);
   if (deferred(profile)) return validateDeferred(row,profile);
   if (importValue(profile)) return importValueMetadata(row,profile);
+  if (profile === "moduleOverlap") return overlapMetadata(row);
   if (profile === "moduleDfs") return dfsMetadata(row);
   if (profile === "moduleCache") return cacheMetadata(row);
   if (schedule(profile)) return scheduleMetadata(row,profile);
@@ -7787,7 +7815,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,sloppy ? ["noStrict"] : [],row.path);
     assert.deepEqual(row.modes,sloppy ? ["sloppy"] : ["sloppy","strict"],row.path);
   }
-  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper","descriptorFactory","descriptorFactoryHelper","descriptorBag","descriptorMirror","descriptorReceiver","descriptorReceiverHelper","prototypeObservation","prototypeObservationHelper","prototypeChain","prototypeChainHelper","descriptorRecoveryHelper","descriptorHidden","entryFailure","entryArray","entryArrayHelper","entryArrayCompare","entrySequence","entrySequenceCompare","prototypeChange","prototypeAccessor","prototypeBoundary","prototypeBoundaryLegacy","prototypeAttributes","boundNewTarget","boundMetadata","boundMetadataHelper","reflectAbrupt","reflectData","reflectDataHelper","reflectDataCompare","reflectSetter","reflectExtensible","reflectConstruct","objectIdentity","descriptorSnapshotHelper","descriptorCallbacks","boundIntrinsic","boundDispatch","prototypeGlobals","prototypeGuards","prototypeGuardsHelper","throwerIntrinsic","throwerIntrinsicHelper","throwerRealm","globalConstructor","globalDynamicConstructor","accessorSurface","numberSurface","numberSurfaceHelper","numberRange","numberRangeHelper","wrapperInheritance","wrapperBindings","wrapperTag","preventAbrupt","proxyKeyOrder","integrityPatch","dynamicMetadata","dynamicMetadataHelper","dynamicLookup","dynamicConstruction","enumerationIntrinsic","enumerationIntrinsicDynamic","iteratorSurface","iteratorInputs","iteratorClosure","iteratorProxyValue","iteratorEager","iteratorAdapt","iteratorLive","iteratorPass","iteratorConsumer","iteratorLazy","iteratorRelease","iteratorBinding","iteratorLimits","iteratorTrap","iteratorProxyCounter","iteratorRelay","iteratorRelayNested","iteratorInnerThrow","iteratorRealmError","iteratorRealmResult","iteratorArrayResult","iteratorCrossBrand","iteratorMethodView","iteratorProxyMap","descriptorLine"].includes(profile)) {
+  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper","descriptorFactory","descriptorFactoryHelper","descriptorBag","descriptorMirror","descriptorReceiver","descriptorReceiverHelper","prototypeObservation","prototypeObservationHelper","prototypeChain","prototypeChainHelper","descriptorRecoveryHelper","descriptorHidden","entryFailure","entryArray","entryArrayHelper","entryArrayCompare","entrySequence","entrySequenceCompare","prototypeChange","prototypeAccessor","prototypeBoundary","prototypeBoundaryLegacy","prototypeAttributes","boundNewTarget","boundMetadata","boundMetadataHelper","reflectAbrupt","reflectData","reflectDataHelper","reflectDataCompare","reflectSetter","reflectExtensible","reflectConstruct","objectIdentity","descriptorSnapshotHelper","descriptorCallbacks","boundIntrinsic","boundDispatch","prototypeGlobals","prototypeGuards","prototypeGuardsHelper","throwerIntrinsic","throwerIntrinsicHelper","throwerRealm","globalConstructor","globalDynamicConstructor","accessorSurface","numberSurface","numberSurfaceHelper","numberRange","numberRangeHelper","wrapperInheritance","wrapperBindings","wrapperTag","preventAbrupt","proxyKeyOrder","integrityPatch","dynamicMetadata","dynamicMetadataHelper","dynamicLookup","dynamicConstruction","enumerationIntrinsic","enumerationIntrinsicDynamic","iteratorSurface","iteratorInputs","iteratorClosure","iteratorProxyValue","iteratorEager","iteratorAdapt","iteratorLive","iteratorPass","iteratorConsumer","iteratorLazy","iteratorRelease","iteratorBinding","iteratorLimits","iteratorTrap","iteratorProxyCounter","iteratorRelay","iteratorRelayNested","iteratorInnerThrow","iteratorRealmError","iteratorRealmResult","iteratorArrayResult","iteratorCrossBrand","iteratorMethodView","iteratorProxyMap","iteratorProxyField","descriptorLine"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.deepEqual(row.modes, ["sloppy","strict"], row.path);
   }
@@ -8251,7 +8279,7 @@ export function observe({ row, source, profile }, harness) {
     route(row, profile);
     requireCallerFeature();
   }
-  const detachTyped = typedOwnDetachProfiles.has(profile) || detaches(profile) || profile === "typedCtorDetach" ||
+  const detachTyped = profile === "typedSliceDetach" || typedOwnDetachProfiles.has(profile) || detaches(profile) || profile === "typedCtorDetach" ||
     ["typedFilterDetach","typedFilterDraftDetach"].includes(profile) ||
     ["typedSetLate"].includes(profile) ||
     ["typedRangeDetach"].includes(profile) ||
@@ -8297,6 +8325,7 @@ export function observe({ row, source, profile }, harness) {
     : typedInPlaceLengthProfiles.has(profile) ? typedInPlaceLengthPlan(row,source,harness,profile)
     : typedInPlaceSurfaceProfiles.has(profile) ? typedInPlaceSurfacePlan(row,source,harness,profile)
     : typedOtherSetProfiles.has(profile) ? typedOtherSetPlan(row,source,harness,profile)
+    : typedSliceDetachProfiles.has(profile) ? typedSliceDetachPlan(row,source,harness,profile)
     : typedInputProfiles.has(profile) ? typedInputPlan(row,source,harness,profile)
     : typedRangeProfiles.has(profile) ? typedRangePlan(row,source,harness,profile)
     : typedSetProfiles.has(profile) ? typedSetPlan(row,source,harness,profile)
@@ -9095,7 +9124,7 @@ export function selectorFor(kind) {
   if (kind === "boundNewTarget") return "test262/SuggestBoundNewTarget.lean";
   if (kind === "boundMetadata" || kind === "boundMetadataHelper") return "test262/SuggestBoundMetadata.lean";
   if (["reflectRead","reflectReadProperty","reflectReadCompare","objectIdentity"].includes(kind)) return "test262/SuggestReflectData.lean";
-  if (deferredCall(kind) || deferred(kind) || deferredOrder(kind) || payload(kind) || schedule(kind) || importValue(kind) || kind === "moduleCache" || kind === "moduleDfs" || nativeScript(kind) || kind === "moduleSourceExport" || sourceRealm(kind) || ["asyncSourceReject","dynamicSourceDormant","dynamicSourceObject","dynamicSourceObjectSloppy"].includes(kind)) return "test262/SuggestDynamicSource.lean";
+  if (deferredCall(kind) || deferred(kind) || deferredOrder(kind) || payload(kind) || schedule(kind) || importValue(kind) || kind === "moduleCache" || kind === "moduleDfs" || kind === "moduleOverlap" || nativeScript(kind) || kind === "moduleSourceExport" || sourceRealm(kind) || ["asyncSourceReject","dynamicSourceDormant","dynamicSourceObject","dynamicSourceObjectSloppy"].includes(kind)) return "test262/SuggestDynamicSource.lean";
   if (kind === "reflectAbrupt") return "test262/SuggestReflectAbrupt.lean";
   if (kind === "boundIntrinsic") return "test262/SuggestBoundIntrinsic.lean";
   if (kind === "boundDispatch") return "test262/SuggestBoundDispatch.lean";
@@ -9139,6 +9168,7 @@ export function selectorFor(kind) {
   if (kind === "iteratorCrossBrand") return "test262/SuggestIteratorCrossBrand.lean";
   if (kind === "iteratorMethodView") return "test262/SuggestIteratorMethodView.lean";
   if (kind === "iteratorProxyMap") return "test262/SuggestIteratorProxyMap.lean";
+  if (kind === "iteratorProxyField") return "test262/SuggestIteratorProxyField.lean";
   if (kind === "boundInvocation") return "test262/SuggestBoundInvocation.lean";
   if (kind === "boundSurface") return "test262/SuggestBoundSurface.lean";
   if (["prototypeChange","prototypeAccessor","prototypeAttributes"].includes(kind)) return "test262/SuggestPrototype.lean";
@@ -9238,6 +9268,7 @@ export function selectorFor(kind) {
   if (["typedReverseLength","typedSortLength"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedReverseProps","typedSortPrimitive"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedOtherSet"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedSliceDetach"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
@@ -9347,6 +9378,7 @@ export function selectorFor(kind) {
   if (["atomicWaitGate"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicWaitReceiver","atomicWaitReceiverDetach"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicCapturedDetach","atomicCaptured"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["atomicImmediate"].includes(kind)) return "test262/SuggestCall.lean";
   if (kind.startsWith("eval") && forOfProfile(kind)) return "test262/SuggestEval.lean";
   if ((kind.startsWith("function") || kind.startsWith("ordinary")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";
@@ -9720,6 +9752,11 @@ export function suggestionInputs(inventory) {
     if (/^test\/staging\/sm\/Iterator\/prototype\/map\/proxy-abrupt-completion(-in-(iteratorValue|yield))?\.js$/.test(row.path) && row.phase === "positive" &&
         !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
       candidates.push(JSON.stringify([row.path,"iteratorProxyMap",...split(inventory.read(row))]));
+      continue;
+    }
+    if (/^test\/staging\/sm\/Iterator\/prototype\/map\/proxy-accesses\.js$/.test(row.path) && row.phase === "positive" &&
+        !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
+      candidates.push(JSON.stringify([row.path,"iteratorProxyField",...split(inventory.read(row))]));
       continue;
     }
     if (/^test\/built-ins\/Function\/prototype\/bind\/15\.3\.4\.5-2-[345689]\.js$/.test(row.path) && row.phase === "positive" &&
@@ -10760,6 +10797,11 @@ export function suggestionInputs(inventory) {
     const typedOtherSetMatch = typedOtherSetProfile(row.path);
     if (typedOtherSetMatch) {
       candidates.push(JSON.stringify([row.path,typedOtherSetMatch,...split(inventory.read(row))]));
+      continue;
+    }
+    const typedSliceDetachMatch = typedSliceDetachProfile(row.path);
+    if (typedSliceDetachMatch) {
+      candidates.push(JSON.stringify([row.path,typedSliceDetachMatch,...split(inventory.read(row))]));
       continue;
     }
     const inputProfile = typedInputProfile(row.path);
