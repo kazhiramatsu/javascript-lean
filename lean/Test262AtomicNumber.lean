@@ -7,6 +7,7 @@ wait-list operations. Neither a store expression nor its control
 assignment is needed to interpret an index or timeout.
 -/
 set_option Elab.async false
+set_option backward.match.sparseCases false
 namespace JsProof.Test262.AtomicStoreViews
 open Values (Datum Number)
 
