@@ -49207,8 +49207,7 @@
     "test/built-ins/Uint8Array/fromHex/ignores-receiver.js"
   ],
   "uint8Limit": [
-    "test/built-ins/Uint8Array/prototype/setFromBase64/trailing-garbage-empty.js",
-    "test/built-ins/Uint8Array/prototype/setFromBase64/trailing-garbage.js"
+    "test/built-ins/Uint8Array/prototype/setFromBase64/trailing-garbage-empty.js"
   ],
   "descriptorBagArguments": [
     "test/built-ins/Object/defineProperties/15.2.3.7-5-b-135.js",
