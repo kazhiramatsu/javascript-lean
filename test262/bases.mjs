@@ -481,6 +481,9 @@ const groups = {
   ReplayAtomicStoreViews: [
     "AtomicStoreViews",
   ],
+  ReplayAtomicLockFree: [
+    "AtomicLockFreeBig", "AtomicLockFree", "AtomicLockFreeStable",
+  ],
   ReplayEval: [
     "ArrowEnvironmentSloppy", "ArrowEnvironment", "ArrowEnvironmentStrict",
     "ArrowSuper",
@@ -1331,6 +1334,7 @@ const groups = {
   ReplayIteratorQuota: ["IteratorQuota"],
   ReplayIteratorNestedResume: ["IteratorNestedResume"],
   ReplayIteratorMapped: ["IteratorMapped"],
+  ReplayIteratorForeignWrapper: ["IteratorForeignWrapper"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

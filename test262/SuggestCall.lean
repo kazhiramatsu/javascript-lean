@@ -58,6 +58,7 @@ import Test262AtomicImmediate
 import Test262AtomicNotify
 import Test262AtomicViews
 import Test262AtomicStoreViews
+import Test262AtomicLockFree
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -804,6 +805,30 @@ private def atomicStoreViewsCandidate (body : String) : Bool :=
     | some p => AtomicStoreViews.check p
     | none => false
 
+private def atomicLockFreeCandidate (body : String) : Bool :=
+  match AtomicLockFree.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AtomicLockFree.parse ts with
+    | some p => AtomicLockFree.checkAs .corners p
+    | none => false
+
+private def atomicLockFreeStableCandidate (body : String) : Bool :=
+  match AtomicLockFree.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AtomicLockFree.parse ts with
+    | some p => AtomicLockFree.checkAs .stable p
+    | none => false
+
+private def atomicLockFreeBigCandidate (body : String) : Bool :=
+  match AtomicLockFree.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AtomicLockFree.parse ts with
+    | some p => AtomicLockFree.checkAs .big p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["callMember"] => do
@@ -1169,6 +1194,18 @@ private def choose (kind header body : String) : Option String :=
   | ["atomicStoreViews"] => do
     guard (headerOK header)
     guard (atomicStoreViewsCandidate body)
+    return kind
+  | ["atomicLockFreeBig"] => do
+    guard (headerOK header)
+    guard (atomicLockFreeBigCandidate body)
+    return kind
+  | ["atomicLockFree"] => do
+    guard (headerOK header)
+    guard (atomicLockFreeCandidate body)
+    return kind
+  | ["atomicLockFreeStable"] => do
+    guard (headerOK header)
+    guard (atomicLockFreeStableCandidate body)
     return kind
   | _ => none
 

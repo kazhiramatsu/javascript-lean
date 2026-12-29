@@ -1431,6 +1431,10 @@ def typedArraysAndOperators:
   and .profiles.typedRABResult.files >= 2 and .profiles.typedRABResult.variants == 2 * .profiles.typedRABResult.files
   and .profiles.typedRABAt.files >= 2 and .profiles.typedRABAt.variants == 2 * .profiles.typedRABAt.files
   and .profiles.atomicStoreViews.files >= 2 and .profiles.atomicStoreViews.variants == 2 * .profiles.atomicStoreViews.files
+  and .profiles.atomicLockFreeBig.files >= 1 and .profiles.atomicLockFreeBig.variants == 2 * .profiles.atomicLockFreeBig.files
+  and .profiles.atomicLockFree.files >= 1 and .profiles.atomicLockFree.variants == 2 * .profiles.atomicLockFree.files
+  and .profiles.atomicLockFreeStable.files >= 1 and .profiles.atomicLockFreeStable.variants == 2 * .profiles.atomicLockFreeStable.files
+  and .profiles.iteratorForeignWrapper.files >= 1 and .profiles.iteratorForeignWrapper.variants == 2 * .profiles.iteratorForeignWrapper.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1913,7 +1917,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 11703 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 11717 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1
