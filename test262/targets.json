@@ -51490,5 +51490,29 @@
   ],
   "usingShadowAsync": [
     "test/language/statements/await-using/syntax/await-using-outer-inner-using-bindings.js"
+  ],
+  "temporalFast": [
+    "test/built-ins/Temporal/Instant/compare/argument-zoneddatetime.js",
+    "test/built-ins/Temporal/Instant/from/argument-zoneddatetime.js",
+    "test/built-ins/Temporal/Instant/prototype/equals/argument-zoneddatetime.js",
+    "test/built-ins/Temporal/Instant/prototype/since/argument-zoneddatetime.js",
+    "test/built-ins/Temporal/Instant/prototype/until/argument-zoneddatetime.js",
+    "test/built-ins/Temporal/PlainDate/compare/argument-plaindatetime.js",
+    "test/built-ins/Temporal/PlainDate/from/argument-plaindatetime.js",
+    "test/built-ins/Temporal/PlainDate/prototype/equals/argument-plaindatetime.js",
+    "test/built-ins/Temporal/PlainDate/prototype/since/argument-plaindatetime.js",
+    "test/built-ins/Temporal/PlainDate/prototype/until/argument-plaindatetime.js",
+    "test/built-ins/Temporal/PlainDateTime/compare/argument-plaindate.js",
+    "test/built-ins/Temporal/PlainDateTime/from/argument-plaindate.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/equals/argument-plaindate.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/since/argument-plaindate.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/until/argument-plaindate.js",
+    "test/built-ins/Temporal/PlainTime/from/argument-plaindatetime.js"
+  ],
+  "stringCodeZero": [
+    "test/built-ins/String/fromCharCode/S9.7_A1.js"
+  ],
+  "stringCodeHooks": [
+    "test/built-ins/String/fromCharCode/S9.7_A3.1_T4.js"
   ]
 }

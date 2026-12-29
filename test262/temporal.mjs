@@ -31,6 +31,7 @@ import { carrySite, observeCarry } from "./temporal-carry.mjs";
 import { alignedSite, observeAligned } from "./temporal-aligned.mjs";
 import { slotSite, observeSlot } from "./temporal-slot.mjs";
 import { leapSite, observeLeap } from "./temporal-leap.mjs";
+import { fastSite, observeFast } from "./temporal-fast.mjs";
 import { precisionSite, observePrecision } from "./temporal-precision.mjs";
 import { durationOperandSite, observeDurationOperand } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite, observeFractionalFields } from "./temporal-fractional-fields.mjs";
@@ -91,6 +92,7 @@ const profiles = {
   temporalSlot: ["compareArray.js","temporalHelpers.js"],
   temporalLeap: [],
   temporalLeapHelper: ["temporalHelpers.js"],
+  temporalFast: ["compareArray.js","temporalHelpers.js"],
   temporalPrecision: [],
   temporalPrecisionHelper: ["temporalHelpers.js"],
   temporalPrecisionCompare: ["compareArray.js","temporalHelpers.js"],
@@ -213,6 +215,10 @@ export function temporalMetadata(row,profile) {
     assert.deepEqual(row.features,site.features,path);
   } else if (leapSite(path) || profile === "temporalLeap" || profile === "temporalLeapHelper") {
     const site = leapSite(path);
+    assert.equal(site?.profile,profile,path);
+    assert.deepEqual(row.features,site.features,path);
+  } else if (fastSite(path) || profile === "temporalFast") {
+    const site = fastSite(path);
     assert.equal(site?.profile,profile,path);
     assert.deepEqual(row.features,site.features,path);
   } else if (precisionSite(path) || profile === "temporalPrecisionCompare" || profile === "temporalPrecision" || profile === "temporalPrecisionHelper") {
@@ -516,6 +522,7 @@ if (process.argv[1] === entry) {
           if (item.profile === "temporalAligned") observeAligned(row,script,initialized(row));
           if (item.profile === "temporalSlot") observeSlot(row,script,initialized(row));
           if (item.profile === "temporalLeap" || item.profile === "temporalLeapHelper") observeLeap(row,script,initialized(row));
+          if (item.profile === "temporalFast") observeFast(row,script,initialized(row));
           if (item.profile === "temporalUnitOrder") observeUnitOrder(row,script,initialized(row));
           if (["temporalPrecision","temporalPrecisionHelper","temporalPrecisionCompare"].includes(item.profile))
             observePrecision(row,script,initialized(row));

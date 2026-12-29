@@ -61,6 +61,7 @@ import { carrySite } from "./temporal-carry.mjs";
 import { alignedSite } from "./temporal-aligned.mjs";
 import { slotSite } from "./temporal-slot.mjs";
 import { leapSite } from "./temporal-leap.mjs";
+import { fastSite } from "./temporal-fast.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -5223,8 +5224,21 @@ const modules = [
   "Test262StringCodeGetter",
   "Test262UsingShadowRead", "Test262UsingShadowCells", "Test262UsingShadowSetup",
   "Test262UsingShadowLoop", "Test262UsingShadowRun", "Test262UsingShadow",
+  "ObjectTemporalFastDefine", "ObjectTemporalFastProject", "Test262TemporalFastHelper",
+  "Test262TemporalFastCompute", "Test262TemporalFastBindings", "Test262TemporalFastTrial",
+  "Test262TemporalFastEnter", "Test262TemporalFastInvoke", "Test262TemporalFastProgram",
+  "Test262TemporalFastArguments", "Test262TemporalFastRead", "Test262TemporalFast",
+  "Test262StringCodeScan", "Test262StringCodeZeroRun", "Test262StringCodeZeroRead",
+  "Test262StringCodeZero",
+  "Test262StringCodeHooksShift", "Test262StringCodeHooksProjection", "Test262StringCodeHooksRun",
+  "Test262StringCodeHooksTerms", "Test262StringCodeHooksRead", "Test262StringCodeHooks",
 ];
 const checks = [
+  "Test262StringCodeHooksAudit", "Test262StringCodeHooksBoundary", "Test262StringCodeHooksOrdinary",
+  "Test262StringCodeHooksWrong",
+  "Test262StringCodeZeroAudit", "Test262StringCodeZeroBoundary", "Test262StringCodeZeroOrdinary",
+  "Test262StringCodeZeroWrong",
+  "Test262TemporalFastTests",
   "Test262UsingShadowTests",
   "Test262StringCodeGetterAudit", "Test262StringCodeGetterBoundary",
   "Test262StringCodeGetterOrdinary", "Test262StringCodeGetterWrong",
@@ -8451,6 +8465,7 @@ const profiles = {
   temporalSlot: { phase: "positive", template: "TemporalSlot", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalLeapHelper: { phase: "positive", template: "TemporalLeapHelper", includes: ["temporalHelpers.js"] },
   temporalLeap: { phase: "positive", template: "TemporalLeap" },
+  temporalFast: { phase: "positive", template: "TemporalFast", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
   temporalPrecisionCompare: { phase: "positive", template: "TemporalPrecisionCompare", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
@@ -9246,6 +9261,8 @@ const profiles = {
   stringCodeUnits: { phase: "positive", template: "StringCodeUnits" },
   stringCodeAlias: { phase: "positive", template: "StringCodeAlias" },
   stringCodeGetter: { phase: "positive", template: "StringCodeGetter" },
+  stringCodeZero: { phase: "positive", template: "StringCodeZero" },
+  stringCodeHooks: { phase: "positive", template: "StringCodeHooks" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -10142,6 +10159,8 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/String/fromCharCode/S9.7_A3.1_T4.js","stringCodeHooks"],
+  ["test/built-ins/String/fromCharCode/S9.7_A1.js","stringCodeZero"],
   ["test/built-ins/String/fromCodePoint/argument-not-coercible.js","stringCodeGetter"],
   ["test/built-ins/String/fromCharCode/S15.5.3.2_A1.js","stringCodeAlias"],
   ["test/built-ins/String/fromCharCode/S15.5.3.2_A3_T2.js","stringCodeAlias"],
@@ -13013,6 +13032,7 @@ export function selectorFor(kind) {
   if (kind === "temporalAligned") return "test262/SuggestPrecision.lean";
   if (kind === "temporalSlot") return "test262/SuggestPrecision.lean";
   if (kind === "temporalLeap" || kind === "temporalLeapHelper") return "test262/SuggestPrecision.lean";
+  if (kind === "temporalFast") return "test262/SuggestPrecision.lean";
   if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPrecisionCompare" || kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
@@ -15255,6 +15275,12 @@ export function suggestionInputs(inventory) {
     }
     if (leapSite(row.path)) {
       const {profile} = leapSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (fastSite(row.path)) {
+      const {profile} = fastSite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;

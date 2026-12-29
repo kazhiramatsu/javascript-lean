@@ -473,6 +473,9 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "stackAccessTable" ||
         profile === "stringCodeGetter" ||
         profile === "usingShadow" || profile === "usingShadowAsync" ||
+        profile === "temporalFast" ||
+        profile === "stringCodeZero" ||
+        profile === "stringCodeHooks" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;
