@@ -5174,8 +5174,13 @@ const modules = [
   "Test262StringPatternLoan", "Test262StringPatternBorrowInput", "Test262StringPatternBorrowCall",
   "Test262StringPatternBorrowObserve", "Test262StringPatternBorrowRun",
   "Test262StringPatternBorrowSyntax", "Test262StringPatternBorrowRead", "Test262StringPatternBorrow",
+  "Test262StringPatternReplace", "Test262StringPatternTemplateValue",
+  "Test262StringPatternTemplateCall", "Test262StringPatternTemplateRun",
+  "Test262StringPatternTemplateRead", "Test262StringPatternTemplate",
 ];
 const checks = [
+  "Test262StringPatternTemplateAudit", "Test262StringPatternTemplateBoundary",
+  "Test262StringPatternTemplateOrdinary", "Test262StringPatternTemplateWrong",
   "Test262StringPatternBorrowAudit", "Test262StringPatternBorrowBoundary",
   "Test262StringPatternBorrowOrdinary", "Test262StringPatternBorrowWrong",
   "Test262UsingSuspendTests",
@@ -9139,6 +9144,7 @@ const profiles = {
   stringPatternCursor: { phase: "positive", template: "StringPatternCursor" },
   stringPatternObject: { phase: "positive", template: "StringPatternObject" },
   stringPatternBorrow: { phase: "positive", template: "StringPatternBorrow" },
+  stringPatternTemplate: { phase: "positive", template: "StringPatternTemplate" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -10035,6 +10041,20 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/String/prototype/replace/S15.5.4.11_A1_T14.js","stringPatternTemplate"],
+  ["test/built-ins/String/prototype/replace/S15.5.4.11_A2_T1.js","stringPatternTemplate"],
+  ["test/built-ins/String/prototype/replace/S15.5.4.11_A2_T10.js","stringPatternTemplate"],
+  ["test/built-ins/String/prototype/replace/S15.5.4.11_A2_T2.js","stringPatternTemplate"],
+  ["test/built-ins/String/prototype/replace/S15.5.4.11_A2_T3.js","stringPatternTemplate"],
+  ["test/built-ins/String/prototype/replace/S15.5.4.11_A2_T4.js","stringPatternTemplate"],
+  ["test/built-ins/String/prototype/replace/S15.5.4.11_A2_T5.js","stringPatternTemplate"],
+  ["test/built-ins/String/prototype/replace/S15.5.4.11_A2_T6.js","stringPatternTemplate"],
+  ["test/built-ins/String/prototype/replace/S15.5.4.11_A2_T7.js","stringPatternTemplate"],
+  ["test/built-ins/String/prototype/replace/S15.5.4.11_A2_T8.js","stringPatternTemplate"],
+  ["test/built-ins/String/prototype/replace/S15.5.4.11_A2_T9.js","stringPatternTemplate"],
+  ["test/built-ins/String/prototype/replace/S15.5.4.11_A3_T1.js","stringPatternTemplate"],
+  ["test/built-ins/String/prototype/replace/S15.5.4.11_A3_T2.js","stringPatternTemplate"],
+  ["test/built-ins/String/prototype/replace/S15.5.4.11_A3_T3.js","stringPatternTemplate"],
   ["test/built-ins/String/prototype/match/S15.5.4.10_A2_T17.js","stringPatternBorrow"],
   ["test/built-ins/String/prototype/match/S15.5.4.10_A2_T18.js","stringPatternBorrow"],
   ["test/built-ins/String/prototype/match/this-val-bool.js","stringPatternBorrow"],

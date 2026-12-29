@@ -26,7 +26,7 @@ import { annexNestedPath } from "./annex-local-alias.mjs";
 import { exportedResource } from "./module-resource.mjs";
 import { typedImmutableUint8Profile } from "./typed-immutable-uint8.mjs";
 import { uint8LimitDifference, uint8LimitPaths } from "./uint8-limit-difference.mjs";
-import { stackAccessProfile } from "./stack-access.mjs";
+import { stackAccessProfile, stackAccessDiagnostic } from "./stack-access.mjs";
 import { emptySharedPath } from "./buffer-slice-difference.mjs";
 import { atomicLockFreePath } from "./atomic-lock-free-difference.mjs";
 import { atomicCapturedProfile, atomicCapturedPaths } from "./atomic-captured.mjs";
@@ -606,7 +606,13 @@ export function differences(summary, rows) {
     lines.push("", "## Error stack accessors", "",
       stack.length + " scripts exercise the [Stage 3 draft](https://tc39.es/proposal-error-stack-accessor/) " +
       "which installs an accessor on Error.prototype. The pinned engine installs an own accessor on fresh " +
-      "errors instead. Each observation checks the precise failure in both modes. These scripts are excluded from matched coverage.");
+      "errors instead. Each observation checks the precise failure in both modes. These scripts are excluded from matched coverage.", "",
+      "| Upstream script | First failure | Diagnostic |", "| --- | --- | --- |");
+    for (const r of stack) {
+      const [type,message] = stackAccessDiagnostic(stackAccessProfile(r.path));
+      lines.push("| [" + r.path.split("/").at(-1) + "](" + link + r.path +
+        ") | " + type + " | `" + message + "` |");
+    }
   }
   if (normal.some(r => r.path === atomicLockFreePath)) {
     lines.push("", "## Fractional atomic sizes", "",

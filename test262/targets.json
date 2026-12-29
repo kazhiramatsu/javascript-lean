@@ -51342,5 +51342,21 @@
     "test/built-ins/String/prototype/replace/S15.5.4.11_A1_T1.js",
     "test/built-ins/String/prototype/search/S15.5.4.12_A1_T1.js",
     "test/built-ins/String/prototype/search/S15.5.4.12_A1_T2.js"
+  ],
+  "stringPatternTemplate": [
+    "test/built-ins/String/prototype/replace/S15.5.4.11_A1_T14.js",
+    "test/built-ins/String/prototype/replace/S15.5.4.11_A2_T1.js",
+    "test/built-ins/String/prototype/replace/S15.5.4.11_A2_T10.js",
+    "test/built-ins/String/prototype/replace/S15.5.4.11_A2_T2.js",
+    "test/built-ins/String/prototype/replace/S15.5.4.11_A2_T3.js",
+    "test/built-ins/String/prototype/replace/S15.5.4.11_A2_T4.js",
+    "test/built-ins/String/prototype/replace/S15.5.4.11_A2_T5.js",
+    "test/built-ins/String/prototype/replace/S15.5.4.11_A2_T6.js",
+    "test/built-ins/String/prototype/replace/S15.5.4.11_A2_T7.js",
+    "test/built-ins/String/prototype/replace/S15.5.4.11_A2_T8.js",
+    "test/built-ins/String/prototype/replace/S15.5.4.11_A2_T9.js",
+    "test/built-ins/String/prototype/replace/S15.5.4.11_A3_T1.js",
+    "test/built-ins/String/prototype/replace/S15.5.4.11_A3_T2.js",
+    "test/built-ins/String/prototype/replace/S15.5.4.11_A3_T3.js"
   ]
 }
