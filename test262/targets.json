@@ -46755,5 +46755,8 @@
     "test/built-ins/TypedArray/prototype/resizable-and-fixed-have-same-prototype.js",
     "test/built-ins/TypedArray/resizable-buffer-length-tracking-1.js",
     "test/built-ins/TypedArray/resizable-buffer-length-tracking-2.js"
+  ],
+  "iteratorMethodPair": [
+    "test/staging/sm/Iterator/prototype/lazy-methods-interleaved.js"
   ]
 }
