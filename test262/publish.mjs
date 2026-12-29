@@ -294,7 +294,7 @@ export function differences(summary, rows) {
       "`. No linking or dynamic call is attempted.");
   }
   const modules = normal.filter(r => r.modes.includes("module") && r.path !== superPath &&
-    !deferredDifference(r.path) && !orderDifference(r.path));
+    !exportedResource(r.path) && !deferredDifference(r.path) && !orderDifference(r.path));
   if (modules.length) {
     lines.push("", "## Re-exported bindings", "",
       "Lean resolves these imports to a single binding. Node.js throws a SyntaxError while linking. " +
