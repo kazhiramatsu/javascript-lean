@@ -1,5 +1,6 @@
 {
   "test/staging/sm/Iterator/prototype/every/coerce-result-to-boolean.js": {
+    "profile": "iteratorHTMLDDA",
     "sha256": "a1fb481dbc0f4a7722e6cb8bc80f3fd39e1fd14ee235c83c46502df1595d369d",
     "calls": [
       0,
@@ -8,6 +9,7 @@
     ]
   },
   "test/staging/sm/Iterator/prototype/filter/coerce-result-to-boolean.js": {
+    "profile": "iteratorHTMLDDAFilter",
     "sha256": "06d6e7566bbb3d3e949e5025be6aeef85fc132c8ac744c3c2b822638c7e06e49",
     "calls": [
       0,
@@ -16,6 +18,7 @@
     ]
   },
   "test/staging/sm/Iterator/prototype/find/coerce-result-to-boolean.js": {
+    "profile": "iteratorHTMLDDA",
     "sha256": "afdbfa38afda2e542e2f23d9e5dc8fc4910293ea7116ceff8117e2b641584e60",
     "calls": [
       0,
@@ -24,6 +27,7 @@
     ]
   },
   "test/staging/sm/Iterator/prototype/some/coerce-result-to-boolean.js": {
+    "profile": "iteratorHTMLDDA",
     "sha256": "cb639e7329ef1f642f97af3c8b38386d72f8e074e7cb7624690b244275485807",
     "calls": [
       0,

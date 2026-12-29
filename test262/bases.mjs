@@ -1349,6 +1349,7 @@ const groups = {
   ReplayIteratorResultCopy: ["IteratorResultCopy"],
   ReplayIteratorMethodChain: ["IteratorMethodChain"],
   ReplayIteratorMethodPair: ["IteratorMethodPair"],
+  ReplayIteratorHTMLDDA: ["IteratorHTMLDDA"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

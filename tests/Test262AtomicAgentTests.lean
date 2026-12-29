@@ -1,4 +1,4 @@
-import Test262AtomicAgent
+import Test262AtomicAgentMoments
 import Test262Reflexivity
 
 set_option Elab.async false
@@ -273,3 +273,7 @@ end JsProof.Test262.AtomicAgent.Tests
 #print axioms JsProof.Test262.AtomicAgent.replay
 #print axioms JsProof.Test262.AtomicAgent.Pass.worker
 #print axioms JsProof.Test262.AtomicAgent.Pass.witness
+#print axioms JsProof.Test262.AtomicAgent.precise
+#print axioms JsProof.Test262.AtomicAgent.worker_order
+#print axioms JsProof.Test262.AtomicAgent.fractional_order
+#print axioms JsProof.Test262.AtomicAgent.stored_order
