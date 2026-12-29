@@ -4071,8 +4071,12 @@ const modules = [
   "Test262AsyncAtomicPollCuts", "Test262AsyncAtomicPollMonitor", "Test262AsyncAtomicPollProgress",
   "Test262AsyncAtomicPollRun", "Test262AsyncAtomicPollBoot", "Test262AsyncAtomicPollRead",
   "Test262AsyncAtomicPoll",
+  "Test262IteratorProposalGenerator", "Test262IteratorProposalNoCoerceRun",
+  "Test262IteratorProposalNoCoerceRead", "Test262IteratorProposalNoCoerce",
 ];
 const checks = [
+  "Test262IteratorProposalNoCoerceAudit", "Test262IteratorProposalNoCoerceBoundary",
+  "Test262IteratorProposalNoCoerceOrdinary", "Test262IteratorProposalNoCoerceWrong",
   "Test262AsyncAtomicPollTests",
   "Test262TemporalBalanceTests",
   "Test262IteratorProposalValidationAudit", "Test262IteratorProposalValidationBoundary",

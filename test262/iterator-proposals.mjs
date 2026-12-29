@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { Script } from "node:vm";
+import { noCoerceCase, traceIteratorProposalCatches } from "./iterator-proposal-catches.mjs";
 import { scripts } from "./function-checked.mjs";
 import { sha256 } from "./inventory.mjs";
 import { scriptContext } from "./realm.mjs";
@@ -26,25 +27,27 @@ const profileFor = new Map([
   ["prop-desc","iteratorProposalProperties"],["is-function","iteratorProposalSurface"],
   ["proto","iteratorProposalSurface"],["non-constructible","iteratorProposalConstruct"],
 ]);
-export const iteratorProposalProfiles = new Set([...profileFor.values(),"iteratorProposalValidation"]);
+export const iteratorProposalProfiles = new Set([...profileFor.values(),"iteratorProposalValidation","iteratorProposalNoCoerce"]);
 
 export function validateIteratorProposal(row,profile) {
   const {path}=row;
-  const found=/^test\/built-ins\/Iterator\/prototype\/(includes|chunks|windows)\/([a-z-]+)\.js$/.exec(path);
+  const found=/^test\/built-ins\/Iterator\/prototype\/(includes|chunks|windows)\/([a-zA-Z-]+)\.js$/.exec(path);
   assert.ok(found,path);
   const [,method,check]=found;
   assert.ok(iteratorProposalProfiles.has(profile),path);
   const message=absentValidation.get(method+"/"+check);
-  assert.equal(message?"iteratorProposalValidation":profileFor.get(check),profile,path);
+  const generator=noCoerceCase(method,check);
+  assert.equal(generator?"iteratorProposalNoCoerce":message?"iteratorProposalValidation":profileFor.get(check),profile,path);
   const includes=profile==="iteratorProposalProperties"?[property]:[];
   const features=method==="includes"?["iterator-includes"]:["iterator-chunking"];
+  if (generator) features.push("generators");
   if (method!=="includes" && check==="non-constructible") {
     features.push("generators");
     if (method==="chunks") features.push("class");
   }
   assert.deepEqual([row.phase,row.type,row.modes,row.flags,row.features,row.includes,row.harness],
     ["positive",null,["sloppy","strict"],[],features,includes,[...scripts.keys(),...includes]],path);
-  return {method,check,message};
+  return {method,check,message,generator};
 }
 
 // A failed new expression by itself cannot separate an unimplemented
@@ -118,7 +121,12 @@ function observe(row,source,harness,mode,spec) {
   const ctx=fresh();
   const present=inspectIteratorMember(ctx,method,label);
   const run=()=>script.runInContext(ctx,{timeout:1000});
-  if (check==="non-constructible") {
+  if (spec.generator) {
+    run();
+    const observed=fresh();
+    assert.equal(inspectIteratorMember(observed,method,label),present,label);
+    traceIteratorProposalCatches({ctx:observed,script,label,present,method,check});
+  } else if (check==="non-constructible") {
     run();
     const observed=fresh();
     assert.equal(inspectIteratorMember(observed,method,label),present,label);

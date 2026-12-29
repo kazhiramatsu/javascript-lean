@@ -1128,5 +1128,30 @@
     "path": "test/built-ins/Atomics/waitAsync/true-for-timeout.js",
     "profile": "asyncAtomicPoll",
     "sha256": "0362521706f97b271852136aac0c8dbe96519bc3a014ce1c49edace028d79443"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/chunkSize-not-a-number.js",
+    "profile": "iteratorProposalNoCoerce",
+    "sha256": "4403c7f4069b5cdd9badeafd727c91e4a6ec6735448c6c079d23e27c1ef9a8ea"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/windowSize-not-a-number.js",
+    "profile": "iteratorProposalNoCoerce",
+    "sha256": "ef19bab67495940f718b1ada591f8cf616c4675037bf72bfb026be92f9b51538"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/undersized-invalid.js",
+    "profile": "iteratorProposalNoCoerce",
+    "sha256": "5c8d60b3b00d54e19fc1c0db9b0e0e9b964fe206615c8650b0bf48402fdf1c58"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/chunkSize-no-coercion.js",
+    "profile": "iteratorProposalNoCoerce",
+    "sha256": "e08e3b93c22fad35f00d2cd56bae9a2e014f61b60775fdd9f7430e693f804393"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/windowSize-no-coercion.js",
+    "profile": "iteratorProposalNoCoerce",
+    "sha256": "5b831c5b0530a362fea89b475197c133492d42117b47eaae58150cb9502b4b45"
   }
 ]
