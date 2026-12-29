@@ -394,6 +394,7 @@ const groups = {
   ReplayNumericHooks: ["NumericHooks"],
   ReplayNumericSpaces: ["NumericSpaces"],
   ReplayNumericUnits: ["NumericUnits","NumericUnitsRadix"],
+  ReplayUriReject: ["UriReject"],
   ReplayAccessorCatalogue: [
     "AccessorCatalogue",
   ],
