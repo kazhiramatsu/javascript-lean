@@ -1076,3 +1076,11 @@ ISO の実行規則では [同じ版の参照実装](https://github.com/tc39/pro
 JSCert の ES5 モデルからは、操作の完了と後続の処理を分けて対応付ける方法を引き継いだ。モジュールの規則は [Source Phase Imports の提案](https://tc39.es/proposal-source-phase-imports/) に従う。通常の import はリンクと評価へ進む。ソース段階の import は、読み込み済みレコードのソース欄からオブジェクトを得るか、欄が空なら SyntaxError で拒否される。[継続の定理](../../../lean/Test262DynamicSourceLoad.lean) はリンクと評価にどの関数を渡しても、この分岐で状態が変わらないことを示す。
 
 [ResolveExport](https://tc39.es/proposal-source-phase-imports/#sec-resolveexport) は転送元が違っても、解決後のモジュールと束縛名がともに一致すれば同じ束縛とする。[Lean の表現](../../../lean/Test262ModuleSourceBinding.lean) ではホストのレコードに専用のキーを設け、公開名と名前空間用のキーから分離した。二つの `export *` が同じソースを公開する場合、通常のリンク規則で結果の一意性を証明できる。エンジンとの差異が出たときもこの規則を保つ。実際に照合するホストは、固定した空の WebAssembly モジュールを一つ供給する。一般の WebAssembly モジュールの実行意味論はこの範囲に含めない。
+
+## 遅延名前空間の読み取りと再評価
+
+[JSCert の評価関係](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L78-L119) から、操作が返す完了と操作後の状態を一緒に扱う方針を採った。ES5 の範囲を超える名前空間の規則には [Deferred Module Evaluation](https://tc39.es/proposal-defer-import-eval/) を使う。
+
+[Lean の評価セル](../../../lean/Test262ModuleDeferred.lean) は初回に本体の実行結果を保存する。任意の状態型について、同じセルをもう一度評価すると、正常終了の場合も例外の場合も本体を再実行せず、前回の状態と完了が保存されることを示した。[操作別の証明](../../../lean/Test262ModuleDeferredLaws.lean) では、直接の代入は失敗する一方、`super` の代入で受け手の記述子を調べると本体の評価が起き得る。成否だけを記録するとこの違いを検出できない。
+
+Promise が名前空間を受け取る際は `then` を読む。提案の [IsSymbolLikeNamespaceKey](https://tc39.es/proposal-defer-import-eval/#sec-issymbollikenamespacekey) は、この文字列を特別扱いする。そこで [動的な取得](../../../lean/Test262DynamicDeferred.lean) では、読み取りの戻り値と評価セルが変化しないことを別々に調べる。エンジンの比較には、同名の関数を公開する小さなモジュールを加えた。評価回数が一致していても、読み取り、存在判定、記述子が異なる場合を区別できる。

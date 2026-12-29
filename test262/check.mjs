@@ -3469,7 +3469,7 @@ const modules = [
   "Test262AccessorCatalogueRealm", "Test262AccessorCatalogueAccess", "Test262AccessorCatalogueProbe",
   "Test262AccessorCatalogueRead", "Test262AccessorCataloguePartition", "Test262AccessorCatalogue",
   "Test262TypedJoinGrowthMemory", "Test262TypedJoinGrowthRead", "Test262TypedJoinGrowth",
-  "Test262TypedJoinResize", "Test262TypedJoinOnce",
+  "Test262TypedJoinResizeDigits", "Test262TypedJoinResize", "Test262TypedJoinOnce",
   "Test262BoundIntrinsicCall", "Test262BoundIntrinsicInstall", "Test262BoundIntrinsicObserve",
   "Test262BoundIntrinsicRun", "Test262BoundIntrinsicRead", "Test262BoundIntrinsic",
   "Test262BoundDispatchCore", "Test262BoundDispatchShadow", "Test262BoundDispatchRun",
