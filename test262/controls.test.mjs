@@ -167,8 +167,10 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
     }];
     if (f.profile.startsWith("iteratorProposal")) {
       const features=f.path.includes("/includes/")?["iterator-includes"]:["iterator-chunking"];
-      if (features[0]==="iterator-chunking" && f.profile==="iteratorProposalConstruct")
-        features.push("generators","class");
+      if (features[0]==="iterator-chunking" && f.profile==="iteratorProposalConstruct") {
+        features.push("generators");
+        if (f.path.includes("/chunks/")) features.push("class");
+      }
       const includes=f.profile==="iteratorProposalProperties"?["propertyHelper.js"]:[];
       return [f.path,{...row,path:f.path,sha256:f.sha256,features,includes,harness:[...row.harness,...includes]}];
     }

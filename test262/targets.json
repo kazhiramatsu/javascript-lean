@@ -47206,5 +47206,9 @@
     "test/built-ins/TypedArray/prototype/fill/BigInt/fill-values-non-numeric-throw.js",
     "test/built-ins/TypedArray/prototype/fill/BigInt/fill-values-non-numeric.js",
     "test/built-ins/TypedArray/prototype/fill/fill-values-non-numeric.js"
+  ],
+  "typedSetCoerce": [
+    "test/built-ins/TypedArray/prototype/set/BigInt/array-arg-src-tonumber-value-type-conversions.js",
+    "test/built-ins/TypedArray/prototype/set/array-arg-src-tonumber-value-type-conversions.js"
   ]
 }

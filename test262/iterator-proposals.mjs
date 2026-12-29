@@ -24,7 +24,10 @@ export function validateIteratorProposal(row,profile) {
   assert.equal(profileFor.get(check),profile,path);
   const includes=profile==="iteratorProposalProperties"?[property]:[];
   const features=method==="includes"?["iterator-includes"]:["iterator-chunking"];
-  if (method!=="includes" && check==="non-constructible") features.push("generators","class");
+  if (method!=="includes" && check==="non-constructible") {
+    features.push("generators");
+    if (method==="chunks") features.push("class");
+  }
   assert.deepEqual([row.phase,row.type,row.modes,row.flags,row.features,row.includes,row.harness],
     ["positive",null,["sloppy","strict"],[],features,includes,[...scripts.keys(),...includes]],path);
   return {method,check};
