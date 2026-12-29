@@ -49126,5 +49126,8 @@
   ],
   "jsonReplacerAppend": [
     "test/built-ins/JSON/stringify/replacer-function-tojson.js"
+  ],
+  "jsonReplacerArguments": [
+    "test/built-ins/JSON/stringify/replacer-function-arguments.js"
   ]
 }

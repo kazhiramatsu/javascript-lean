@@ -1062,6 +1062,7 @@ const groups = {
   ReplayJSONHookArguments: ["JSONHookArguments"],
   ReplayJSONReplacerSwitch: ["JSONReplacerSwitch"],
   ReplayJSONReplacerAppend: ["JSONReplacerAppend"],
+  ReplayJSONReplacerArguments: ["JSONReplacerArguments"],
   ReplayJSONRawRoundTrip: ["JSONRawRoundTrip"],
   ReplayModuleKeys: ["ModuleAsyncKeys"],
   ReplayImportSpace: ["ModuleSpace", "AsyncSpace", "AsyncSpaceStrict", "AsyncSpaceSloppy"],

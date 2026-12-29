@@ -1638,6 +1638,7 @@ def typedArraysAndOperators:
   and .profiles.jsonHookArguments.files >= 1 and .profiles.jsonHookArguments.variants == 2 * .profiles.jsonHookArguments.files
   and .profiles.jsonReplacerSwitch.files >= 1 and .profiles.jsonReplacerSwitch.variants == 2 * .profiles.jsonReplacerSwitch.files
   and .profiles.jsonReplacerAppend.files >= 1 and .profiles.jsonReplacerAppend.variants == 2 * .profiles.jsonReplacerAppend.files
+  and .profiles.jsonReplacerArguments.files >= 1 and .profiles.jsonReplacerArguments.variants == 2 * .profiles.jsonReplacerArguments.files
   and .profiles.jsonRawRoundTrip.files >= 1 and .profiles.jsonRawRoundTrip.variants == 2 * .profiles.jsonRawRoundTrip.files
   and .profiles.arraySortResize.files >= 2 and .profiles.arraySortResize.variants == 2 * .profiles.arraySortResize.files
   and .profiles.arrayJoinGrowth.files >= 2 and .profiles.arrayJoinGrowth.variants == 2 * .profiles.arrayJoinGrowth.files
