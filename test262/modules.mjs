@@ -18,6 +18,7 @@ import { streamAssertions, streamProfiles, streamResults, validateStream } from 
 import { isOnce, onceAssertions, validateOnce } from "./import-once.mjs";
 import { isReuse, reuseAssertions, validateReuse } from "./import-reuse.mjs";
 import { activeTests, checkActive } from "./dynamic-script.mjs";
+import { nativeScript, observeNativeScript, validateNativeScript } from "./source-script.mjs";
 import { observeSourceGraph, validateExport } from "./source-native.mjs";
 import { installSourceRealm, sourceRealm, validateSourceRealm } from "./module-source-realm.mjs";
 import { scriptContext } from "./realm.mjs";
@@ -89,6 +90,7 @@ const dependencyName = /^\.\/[A-Za-z_$][\w$.-]*\.(?:js|mjs|json)$/;
 export const absentRequest = "./THIS_FILE_DOES_NOT_EXIST.js";
 
 export function dependenciesFor(inventory, row, names, profile) {
+  if (nativeScript(profile)) validateNativeScript(row,profile,names);
   if (profile === "moduleSourceExport") validateExport(row,profile,names);
   if (sourceRealm(profile)) validateSourceRealm(row,profile,names);
   if (profile === "asyncSourceReject") {
@@ -241,8 +243,13 @@ export function observeActive(cases, harness, diagnostics = false) {
 
 export function observeImportScripts(cases, harness) {
   if (!cases.length) return 0;
+  let native = 0;
   const helpers = {}, tests = [];
   for (const { row, source, dependencies, profile } of cases) {
+    if (nativeScript(profile)) {
+      native += observeNativeScript({row,source,dependencies,profile},harness);
+      continue;
+    }
     const stream = streamProfiles.includes(profile) ? validateStream(row,profile,dependencies) : null;
     const sourcePhase = profile === "asyncSourceReject";
     if (sourcePhase) {
@@ -279,7 +286,7 @@ export function observeImportScripts(cases, harness) {
         dependencies, namespace, argument, load, stream, sourcePhase, asynchronous: true, rejection: !fulfillment, fulfillment, absent: profile === "asyncMissing" });
     }
   }
-  return run(tests, helpers);
+  return native + (tests.length ? run(tests, helpers) : 0);
 }
 
 function runModules(cases, harness, controlsOnly) {

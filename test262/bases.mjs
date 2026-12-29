@@ -858,7 +858,7 @@ const groups = {
   ReplayModuleKeys: ["ModuleAsyncKeys"],
   ReplayImportSpace: ["ModuleSpace", "AsyncSpace", "AsyncSpaceStrict", "AsyncSpaceSloppy"],
   ReplayModules: [
-    "ModuleSourceExport", "ModuleSourceRealm", "ModuleSourceRealmHelper",
+    "AsyncSourceAwait", "ModuleSourceExport", "ModuleSourceRealm", "ModuleSourceRealmHelper",
     "ModuleOrder", "ModuleOrderEdition",
     "ModuleJSON", "ModuleJSONProperty", "ModuleAsyncJSON",
     "ModuleBindings", "ModuleHashbang",
@@ -1081,6 +1081,7 @@ const groups = {
   ReplayTypedInputHooks: ["TypedInputHooks"],
   ReplayTypedInputBig: ["TypedInputBig"],
   ReplayTypedInputWidth: ["TypedInputWidth"],
+  ReplayTypedLocale: ["TypedLocale"],
   ReplayDescriptorView: ["DescriptorView"],
   ReplayDescriptorLine: ["DescriptorLine"],
   ReplayDescriptorFactory: ["DescriptorFactory"],

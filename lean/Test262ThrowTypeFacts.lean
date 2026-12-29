@@ -98,4 +98,45 @@ theorem hidden_and_restored (k : Name) :
     rfl
   · rw [receiver_read node' own',empty]
     rfl
+
+-- A direct strict invocation uses this realm even when string
+-- compilation is unavailable. It does not read the harness registry.
+theorem unmapped_step {s : State} {x : String} (fresh : s.read x = none) :
+    Step s (.unmapped x) (.collected (.object thrower),
+      {s with env := (x,.intrinsic (.object thrower))::s.env}) := by
+  apply Step.unmapped (callee_getter _)
+  rw [State.bind,fresh]
+  rfl
+
+theorem split_position (helper strict available : Bool) (k l : Name) (side : Side)
+    {x y z : String} (xy : x ≠ y) (xz : x ≠ z) (yz : y ≠ z) (tail : List Command) :
+    position (execute (start splitLayout helper strict available)
+      (.unmapped x :: .capture y k :: .capture z l ::
+       .same (.binding x) (.field y side false) :: tail)) =
+      some (3,.object thrower,.object (splitLayout k side)) := by
+  let base := start splitLayout helper strict available
+  let a : State := {base with env := [(x,.intrinsic (.object thrower))]}
+  let b : State := {a with env := (y,.snapshot (pair splitLayout k))::a.env}
+  let c : State := {b with env := (z,.snapshot (pair splitLayout l))::b.env}
+  have first : Step base (.unmapped x) (.collected (.object thrower),a) := unmapped_step rfl
+  have second : Step a (.capture y k) (.captured k (pair splitLayout k),b) := by
+    apply Step.capture (initial_slots _ _)
+    simp only [State.bind,State.read,a,lookupCell,ite_eq_right (Ne.symm xy)]
+    rfl
+  have third : Step b (.capture z l) (.captured l (pair splitLayout l),c) := by
+    apply Step.capture (initial_slots _ _)
+    simp only [State.bind,State.read,b,a,lookupCell,ite_eq_right (Ne.symm yz),ite_eq_right (Ne.symm xz)]
+    rfl
+  have compare : Step c (.same (.binding x) (.field y side false))
+      (.compared (.object thrower) (.object (splitLayout k side)),c) := by
+    refine Step.same ⟨_,_,rfl,?_,?_⟩
+    · simp only [Term.eval,State.read,c,b,a,lookupCell,ite_eq_right xz,ite_eq_right xy]
+      rfl
+    · simp only [Term.eval,State.read,c,b,lookupCell,ite_eq_right yz]
+      cases k <;> cases side <;> rfl
+  have different : Objects.Value.object thrower ≠ .object (splitLayout k side) := by
+    cases k <;> cases side <;> decide
+  have failed := Ran.failed (cs := tail) compare different
+  rw [execute_iff.mpr (.more first trivial (.more second trivial (.more third trivial failed)))]
+  rfl
 end JsProof.Test262.ThrowType

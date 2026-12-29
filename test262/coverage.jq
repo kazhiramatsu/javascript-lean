@@ -33,7 +33,7 @@ def summaryAndTools:
   and ((.modules | length) as $moduleCount | all(.moduleBuilds[]; . > 0 and . <= $moduleCount))
   and .workers >= 1 and (.workerMs | length) == .workers
   and .jobs >= 1 and .jobs <= 4 and .jobs == ((env.TEST262_EXPECT_JOBS // (.jobs | tostring)) | tonumber)
-  and .summary.divergences.files == 426 and .summary.divergences.variants == 631
+  and .summary.divergences.files == 427 and .summary.divergences.variants == 633
   and ([.differences.proofs[] | select(.profile == "syncEvalParams")] | length) == 56
   and .profiles.syncEvalParams.files >= 40 and .profiles.syncEvalParams.files == .profiles.syncEvalParams.variants
   and .profiles.symbolRealm.files >= 13 and .profiles.symbolRealm.variants == 2 * .profiles.symbolRealm.files
@@ -47,7 +47,7 @@ def summaryAndTools:
   and ([.differences.proofs[] | select(.profile == "proxyWithLog")] | length) == 4
   and all(.proofs[], .differences.proofs[];
     if (.profile | startswith("proxyWith")) then .modes == ["sloppy"] else true end)
-  and ([.differences.proofs[] | select(.profile == "throwType")] | length) == 1
+  and ([.differences.proofs[] | select(.profile == "throwType")] | length) == 2
   and ([.differences.proofs[] | select(.profile == "throwTypeHelper")] | length) == 2
   and .summary.unobserved.files == 6 and .summary.unobserved.variants == 12
   and (.kernelOnly.proofs | length) == .summary.unobserved.files
@@ -1264,6 +1264,7 @@ def classesAndIterators:
   and .profiles.throwerIntrinsic.files >= 13 and .profiles.throwerIntrinsic.variants == 2 * .profiles.throwerIntrinsic.files
   and .profiles.throwerIntrinsicHelper.files >= 2 and .profiles.throwerIntrinsicHelper.variants == 2 * .profiles.throwerIntrinsicHelper.files
   and .profiles.stringUnits.files >= 20 and .profiles.stringUnits.variants == 2 * .profiles.stringUnits.files
+  and .profiles.typedLocale.files >= 14 and .profiles.typedLocale.variants == 2 * .profiles.typedLocale.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1457,7 +1458,7 @@ def arraysAndModules:
         or .profile == "dynamicIntrinsic" or .profile == "asyncDynamicOnce"
         or .profile == "moduleAsyncDynamicMeta" or .profile == "moduleAsyncDynamicOnce" or .profile == "asyncDynamicOnceScript"
         or .profile == "dynamicFresh" or .profile == "moduleAsyncReuse" or .profile == "asyncDynamicReuse"
-        or .profile == "moduleSourceExport" or .profile == "moduleSourceRealm" or .profile == "moduleSourceRealmHelper"
+        or .profile == "asyncSourceAwait" or .profile == "moduleSourceExport" or .profile == "moduleSourceRealm" or .profile == "moduleSourceRealmHelper"
         or .profile == "dynamicSourceObject" or .profile == "dynamicSourceObjectSloppy"
         or .profile == "dynamicInvoke" or .profile == "dynamicOptionOrder" or .profile == "dynamicLeaf" or .profile == "dynamicLeafSloppy"
         or .profile == "asyncDynamicOptionLoad" or .profile == "asyncDynamicOptionLoadSloppy"
@@ -1541,6 +1542,7 @@ def modesAndDiagnostics:
   and .profiles.asyncDynamicOptionLoadSloppy.files >= 1 and .profiles.asyncDynamicOptionLoadSloppy.variants == .profiles.asyncDynamicOptionLoadSloppy.files
   and .profiles.asyncDynamicArgument.files >= 22 and .profiles.asyncDynamicArgument.variants == 2 * .profiles.asyncDynamicArgument.files
   and .profiles.asyncDynamicArgumentSloppy.files >= 2 and .profiles.asyncDynamicArgumentSloppy.variants == .profiles.asyncDynamicArgumentSloppy.files
+  and .profiles.asyncSourceAwait.files >= 1 and .profiles.asyncSourceAwait.variants == 2 * .profiles.asyncSourceAwait.files
   and .profiles.asyncSourceReject.files >= 48 and .profiles.asyncSourceReject.variants == 2 * .profiles.asyncSourceReject.files
   and .profiles.asyncDynamic.files >= 80 and .profiles.asyncDynamic.variants >= 160
   and .profiles.asyncMissing.files >= 16 and .profiles.asyncMissing.variants >= 32

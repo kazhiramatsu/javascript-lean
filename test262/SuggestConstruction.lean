@@ -42,6 +42,7 @@ import Test262TypedInputCells
 import Test262TypedInputHooks
 import Test262TypedInputBig
 import Test262TypedInputWidth
+import Test262TypedLocale
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -417,6 +418,14 @@ private def typedInputWidthCandidate (body : String) : Bool :=
     | some p => TypedInputWidth.verify p
     | none => false
 
+private def typedLocaleCandidate (body : String) : Bool :=
+  match TypedLocale.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedLocale.parse ts with
+    | some p => TypedLocale.verify p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedCtorProto"] => do
@@ -602,6 +611,10 @@ private def choose (kind header body : String) : Option String :=
   | ["typedInputWidth"] => do
     guard (headerOK header)
     guard (typedInputWidthCandidate body)
+    return kind
+  | ["typedLocale"] => do
+    guard (headerOK header)
+    guard (typedLocaleCandidate body)
     return kind
   | _ => none
 

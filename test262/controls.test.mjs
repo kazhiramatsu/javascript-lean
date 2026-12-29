@@ -1485,7 +1485,8 @@ test("reentry while closing a suspended iterator stays outside the coverage tota
 });
 
 test("restricted accessor differences pin the exact getter pair, harness and failure", () => {
-  assert.equal(throwTypeDiagnostics.size, 3);
+  assert.equal(throwTypeDiagnostics.size, 4);
+  assert.equal(throwTypeProfile("test/built-ins/ThrowTypeError/unique-per-realm-function-proto.js"), "throwType");
   const helper = new Map([
     ["assert.js", ""], ["sta.js", "function Test262Error(m) { this.message = m; }"],
     ["propertyHelper.js", ""], ["wellKnownIntrinsicObjects.js", ""],
