@@ -105,6 +105,7 @@ import { speciesMetadata, speciesProfile, typedSpeciesPlan, typedSpeciesRegionPl
 import { regionProfile, regionPaths, regionPath, validateRegionArgs } from "./species-region.mjs";
 import { callbackKind, callbackMetadata, callbackProfile, detaches, typedCallbackPlan } from "./typed-callback.mjs";
 import { resizeMetadata, resizePlan, resizeProfile, resizeObserver } from "./iterator-resize.mjs";
+import { atomicAgentFor, atomicAgentProfile, validateAtomicAgent, observeAtomicAgent } from "./atomic-agent.mjs";
 import { loopProfileFor, forOfProfile, forOfMetadata, forOfPlan } from "./for-of.mjs";
 import { resourceLoopFor, forOfUsingDraftMetadata } from "./for-of-using-draft.mjs";
 import { usingLookaheadFor, usingLookaheadDraftPlan, usingLookaheadDraftMetadata,
@@ -3894,8 +3895,17 @@ const modules = [
   "Test262TypedRABProbeRead", "Test262TypedRABProbeBranch", "Test262TypedRABProbe",
   "Test262TypedRABProbeSingleRead", "Test262TypedRABProbeSingleRun", "Test262TypedRABProbeSingle",
   "Test262TypedRABFloatBranch", "Test262TypedRABFloat",
+  "Test262AtomicAgentMailbox", "Test262AtomicAgentCounter", "Test262AtomicAgentInterleave",
+  "Test262AtomicAgentCatch", "Test262AtomicAgentWord", "Test262AtomicAgentWorker",
+  "Test262AtomicAgentTimeline", "Test262AtomicAgentLex", "Test262AtomicAgentExpand",
+  "Test262AtomicAgentWorkerRead", "Test262AtomicAgentRun", "Test262AtomicAgentParent",
+  "Test262AtomicAgentRead", "Test262AtomicAgent",
+  "Test262TypedRABBackwardRead", "Test262TypedRABBackwardFill", "Test262TypedRABBackwardSearch",
+  "Test262TypedRABBackward",
 ];
 const checks = [
+  "Test262TypedRABBackwardTests",
+  "Test262AtomicAgentTests",
   "Test262TypedRABFloatTests",
   "Test262TypedRABProbeTests",
   "Test262IteratorMethodPairAudit", "Test262IteratorMethodPairOrdinary",
@@ -7353,6 +7363,8 @@ const profiles = {
   typedRABProbeDirect: { phase: "positive", template: "TypedRABProbeSingle", includes: [] },
   typedRABProbeHelpers: { phase: "positive", template: "TypedRABProbeSingle", includes: ["testTypedArray.js"] },
   typedRABFloat: { phase: "positive", template: "TypedRABFloat", includes: ["resizableArrayBufferUtils.js"] },
+  atomicAgent: { phase: "positive", template: "AtomicAgent", includes: ["atomicsHelper.js"] },
+  typedRABBackward: { phase: "positive", template: "TypedRABBackward", includes: ["testTypedArray.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -7628,6 +7640,7 @@ export function route(row, profile) {
   if (profile === "regExpGlobalPrint" || row.path === arrayPrintPath) printMetadata(row,profile);
   if (concatProfile(profile) || concatPath(row.path)) concatMetadata(row,profile);
   if (upsertProfile(profile) || upsertPath(row.path)) upsertMetadata(row,profile);
+  if (atomicAgentProfile(profile) || atomicAgentFor(row.path)) return validateAtomicAgent(row,profile);
   if (temporalProfile(profile) || row.path.startsWith("test/built-ins/Temporal/")) return temporalMetadata(row,profile);
   if (intlProfiles.has(profile)) validateIntl(row,profile);
   if (profile === "resourceMetadata") {
@@ -7997,7 +8010,7 @@ export function route(row, profile) {
   }
   if (profile === "applyEffects" || profile === "applyEffectsRest") applyMetadata(row,profile);
   if (["typedRABLength","typedRABTracking"].includes(profile)) return typedRABLengthMetadata(row,profile);
-  if (["typedRABFloat","typedRABProbe","typedRABProbeDirect","typedRABProbeHelpers"].includes(profile)) return typedRABProbeMetadata(row,profile);
+  if (["typedRABFloat","typedRABBackward","typedRABProbe","typedRABProbeDirect","typedRABProbeHelpers"].includes(profile)) return typedRABProbeMetadata(row,profile);
   if (["typedRABStable","typedRABStableArray","typedRABLocate","typedRABViews","typedRABResult","typedRABAt","typedRABWindow"].includes(profile)) return typedRABStableMetadata(row,profile);
   if (profile.startsWith("typedRAB")) rabMetadata(row,profile);
   if (profile.startsWith("typedSpecies")) speciesMetadata(row,profile);
@@ -8501,7 +8514,7 @@ export function observe({ row, source, profile }, harness) {
     : profile === "iteratorAttempt" || profile === "typedAttempt" ? attemptPlan(row,source,harness,profile) : null;
   // The pinned resize helper creates three subclasses via new Function.
   // Verify its digest before enabling strings in either observation realm.
-  const rab = ["typedRABFloat","typedRABProbe","typedRABProbeDirect","typedRABProbeHelpers"].includes(profile) ? typedRABProbePlan(row,source,harness,profile) :
+  const rab = ["typedRABFloat","typedRABBackward","typedRABProbe","typedRABProbeDirect","typedRABProbeHelpers"].includes(profile) ? typedRABProbePlan(row,source,harness,profile) :
     ["typedRABLength","typedRABTracking"].includes(profile) ? typedRABLengthPlan(row,source,harness,profile) :
     ["typedRABStable","typedRABStableArray","typedRABLocate","typedRABViews","typedRABResult","typedRABAt","typedRABWindow"].includes(profile) ? typedRABStablePlan(row,source,harness,profile) :
     profile.startsWith("typedRAB") ? typedRABPlan(row,source,harness,profile) : null;
@@ -9100,7 +9113,7 @@ export async function prove(work, worker = 0, onProgress = () => {}, jobs = 1) {
 const usesCache = c => isReuse(c.profile) || isOnce(c.profile);
 
 export function ordinaryScript(c) {
-  return !concatProfile(c.profile) && !upsertProfile(c.profile) && !temporalProfile(c.profile) &&
+  return !atomicAgentProfile(c.profile) && !concatProfile(c.profile) && !upsertProfile(c.profile) && !temporalProfile(c.profile) &&
     !dormant(c.profile) && !usesCache(c) && !activeImport(c.profile) && !synchronousOptions(c.profile) &&
     !c.row.flags.some(f => f === "module" || f === "async");
 }
@@ -9133,6 +9146,8 @@ function compareCases(work, diagnose = false) {
   let observations = asyncObservations + moduleObservations + dormantObservations +
     activeObservations + optionObservations + (temporal?.observations ?? 0) + (upsert?.observations ?? 0) +
     (iteratorConcat?.observations ?? 0);
+  const agents = work.cases.filter(c => atomicAgentProfile(c.profile));
+  observations += observeAtomicAgent(agents,work.inventory.harness);
   for (const c of work.cases) {
     if (ordinaryScript(c)) {
       try { observations += observe(c, work.inventory.harness); }
@@ -9504,7 +9519,7 @@ export function selectorFor(kind) {
   if (["typedSliceDetach"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedWindowAlias","typedWindowAliasValues"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedRABLength","typedRABTracking"].includes(kind)) return "test262/SuggestResizable.lean";
-  if (["typedRABFloat","typedRABProbe","typedRABProbeDirect","typedRABProbeHelpers"].includes(kind)) return "test262/SuggestResizable.lean";
+  if (["typedRABFloat","typedRABBackward","typedRABProbe","typedRABProbeDirect","typedRABProbeHelpers"].includes(kind)) return "test262/SuggestResizable.lean";
   if (["typedRABStable","typedRABStableArray","typedRABLocate","typedRABViews","typedRABResult","typedRABAt","typedRABWindow"].includes(kind)) return "test262/SuggestResizable.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
@@ -9617,6 +9632,7 @@ export function selectorFor(kind) {
   if (["atomicCapturedDetach","atomicCaptured"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicImmediate"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicNotify","atomicNotifyNaN"].includes(kind)) return "test262/SuggestCall.lean";
+  if (atomicAgentProfile(kind)) return "test262/SuggestCall.lean";
   if (["atomicViews"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicStoreViews"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicLockFreeBig","atomicLockFree","atomicLockFreeStable"].includes(kind)) return "test262/SuggestCall.lean";
@@ -11493,7 +11509,7 @@ export function suggestionInputs(inventory) {
       candidates.push(JSON.stringify([row.path,"temporalGetter",...split(inventory.read(row))]));
       continue;
     }
-    const scope = (row.path === atomicLockFreePath ? "atomicLockFree" : null) ?? atomicCapturedProfile(row.path) ?? (atomicRevalidateDifference(row.path) ? "atomicRevalidate" : null) ?? namedScopeFor(row.path) ?? withMaskFor(row.path)
+    const scope = atomicAgentFor(row.path) ?? (row.path === atomicLockFreePath ? "atomicLockFree" : null) ?? atomicCapturedProfile(row.path) ?? (atomicRevalidateDifference(row.path) ? "atomicRevalidate" : null) ?? namedScopeFor(row.path) ?? withMaskFor(row.path)
       ?? yieldFlowFor(row.path) ?? yieldIdentifierFor(row.path) ?? yieldTicksFor(row.path)
       ?? yieldMethodFor(row.path) ?? evalDefaultFor(row.path) ?? activationFor(row.path) ?? generatorEnterFor(row.path)
       ?? flatCompletionFor(row.path) ?? flowFor(row.path) ?? usingDraftFor(row.path) ?? usingLookaheadFor(row.path)
