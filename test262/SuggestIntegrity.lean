@@ -96,6 +96,7 @@ import Test262StringPatternSearch
 import Test262StringPatternMatch
 import Test262StringPatternCursor
 import Test262StringPatternObject
+import Test262StringPatternBorrow
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -745,6 +746,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := StringPatternObject.lexAll body | none
     let p ← StringPatternObject.parse ts
     guard (StringPatternObject.check p)
+    return kind
+  | ["stringPatternBorrow"] => do
+    guard (headerOK header)
+    let .ok ts := StringPatternBorrow.lexAll body | none
+    let p ← StringPatternBorrow.parse ts
+    guard (StringPatternBorrow.check p)
     return kind
   | _ => none
 

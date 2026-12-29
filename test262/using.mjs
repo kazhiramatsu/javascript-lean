@@ -6,8 +6,12 @@ import { usingOrderSite, usingOrderMetadata, monitorUsingOrder } from "./using-o
 import { usingAccessSite, usingAccessMetadata, monitorUsingAccess } from "./using-access.mjs";
 import { usingThrowSite, usingThrowMetadata, monitorUsingThrow } from "./using-throw.mjs";
 import { usingAbortedSite, usingAbortedMetadata, monitorUsingAborted } from "./using-aborted.mjs";
+import { usingLoopSite, usingLoopMetadata, monitorUsingLoop } from "./using-loop.mjs";
+import { usingSuspendSite, usingSuspendMetadata, monitorUsingSuspend } from "./using-suspend.mjs";
 
 const handlers = [
+  [["usingSuspend"],usingSuspendSite,usingSuspendMetadata,monitorUsingSuspend],
+  [["usingLoop","usingLoopAsync"],usingLoopSite,usingLoopMetadata,monitorUsingLoop],
   [["usingAborted","usingAbortedAsync"],usingAbortedSite,usingAbortedMetadata,monitorUsingAborted],
   [["usingThrow","usingThrowAsync"],usingThrowSite,usingThrowMetadata,monitorUsingThrow],
   [["usingAccess","usingAccessAsync","usingAccessOrder"],usingAccessSite,usingAccessMetadata,monitorUsingAccess],
