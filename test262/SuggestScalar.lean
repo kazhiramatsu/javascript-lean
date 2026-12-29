@@ -32,6 +32,7 @@ import Test262StackProbe
 import Test262StackNative
 import Test262StackGetter
 import Test262StackGuard
+import Test262StackData
 import Test262MathSqrt
 import Lean.Data.Json
 
@@ -383,6 +384,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := StackGuard.lex body | none
     let p ← StackGuard.parse ts
     guard (StackGuard.approved true p)
+    return kind
+  | ["stackAccessData"] => do
+    guard (headerOK header)
+    let .ok ts := StackData.lex body | none
+    let p ← StackData.parse ts
+    guard (StackData.approved true p)
+    return kind
+  | ["stackAccessOther"] => do
+    guard (headerOK header)
+    let .ok ts := StackData.lex body | none
+    let p ← StackData.parse ts
+    guard (StackData.approved false p)
     return kind
   | ["mathSqrt"] => do
     guard (headerOK header)

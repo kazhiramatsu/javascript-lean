@@ -40,7 +40,11 @@ def summaryAndTools:
   and ((.modules | length) as $moduleCount | all(.moduleBuilds[]; . > 0 and . <= $moduleCount))
   and .workers >= 1 and (.workerMs | length) == .workers
   and .jobs >= 1 and .jobs <= 4 and .jobs == ((env.TEST262_EXPECT_JOBS // (.jobs | tostring)) | tonumber)
-  and .summary.divergences.files == 551 and .summary.divergences.variants == 864
+  and .summary.divergences.files == 556 and .summary.divergences.variants == 874
+  and ([.differences.proofs[] | select(.profile == "stackAccessData") | .path] | sort) ==
+    ["test/built-ins/Error/prototype/stack/setter-empty-string.js","test/built-ins/Error/prototype/stack/setter-existing-own-property.js","test/built-ins/Error/prototype/stack/setter-non-writable-stack.js"]
+  and ([.differences.proofs[] | select(.profile == "stackAccessOther") | .path] | sort) ==
+    ["test/built-ins/Error/prototype/stack/setter-non-error-receiver.js","test/built-ins/Error/prototype/stack/setter-receiver-is-null-proto.js"]
   and ([.differences.proofs[] | select(.profile == "stackAccessGuard") | .path] | sort) ==
     ["test/built-ins/Error/prototype/stack/setter-no-argument.js","test/built-ins/Error/prototype/stack/setter-non-extensible-receiver.js","test/built-ins/Error/prototype/stack/setter-non-string-value.js","test/built-ins/Error/prototype/stack/setter-own-accessor.js"]
   and ([.differences.proofs[] | select(.profile == "stackAccessForeign") | .path] | sort) ==
@@ -874,6 +878,8 @@ def regularExpressionsAndScopes:
   and .profiles.usingSyntaxSloppyAsync.files >= 1 and .profiles.usingSyntaxSloppyAsync.variants == .profiles.usingSyntaxSloppyAsync.files
   and .profiles.usingConstant.files >= 2 and .profiles.usingConstant.variants == 2 * .profiles.usingConstant.files
   and .profiles.usingConstantAsync.files >= 2 and .profiles.usingConstantAsync.variants == 2 * .profiles.usingConstantAsync.files
+  and .profiles.usingEval.files >= 1 and .profiles.usingEval.variants == 2 * .profiles.usingEval.files
+  and .profiles.usingEvalAsync.files >= 1 and .profiles.usingEvalAsync.variants == 2 * .profiles.usingEvalAsync.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -1354,6 +1360,7 @@ def callbacksAndDescriptors:
   and .profiles.stringPatternCallback.files >= 4 and .profiles.stringPatternCallback.variants == 2 * .profiles.stringPatternCallback.files
   and .profiles.stringPatternOrder.files >= 4 and .profiles.stringPatternOrder.variants == 2 * .profiles.stringPatternOrder.files
   and .profiles.stringCodes.files >= 10 and .profiles.stringCodes.variants == 2 * .profiles.stringCodes.files
+  and .profiles.stringCodeUnits.files >= 6 and .profiles.stringCodeUnits.variants == 2 * .profiles.stringCodeUnits.files
   and .profiles.descriptorFlow.files >= 18 and .profiles.descriptorFlow.variants == 2 * .profiles.descriptorFlow.files
   and .profiles.descriptorFlowHelper.files >= 14 and .profiles.descriptorFlowHelper.variants == 2 * .profiles.descriptorFlowHelper.files
   and .profiles.statementPair.files >= 32 and .profiles.statementPair.variants == 2 * .profiles.statementPair.files
@@ -2738,7 +2745,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 12895 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 12911 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1
@@ -2792,6 +2799,8 @@ def comparisonsAndAudits:
          .profile == "stackAccessPlain" or
          .profile == "stackAccessProxy" or
          .profile == "stackAccessGuard" or
+         .profile == "stackAccessData" or
+         .profile == "stackAccessOther" or
          .profile == "mathSumClose" or
          .profile == "throwType" or .profile == "throwTypeHelper" or .profile == "typedSpeciesRegionArgs" or .profile == "typedWithResize" or .profile == "atomicRevalidate" or .profile == "asyncDisposeReturn" or .profile == "typedImmutableUint8" or .profile == "uint8Limit" or .profile == "bufferSlice" or .profile == "atomicLockFree" or .profile == "atomicCaptured" or .profile == "atomicCapturedDetach" or .profile == "evalSpread") then
        .modes == ["sloppy","strict"] and (.audit | length) == 1 and

@@ -50094,6 +50094,8 @@
   "stackAccessPlain": [],
   "stackAccessProxy": [],
   "stackAccessGuard": [],
+  "stackAccessData": [],
+  "stackAccessOther": [],
   "mathSumClose": [],
   "generatorResource": [
     "test/language/statements/using/initializer-disposed-at-end-of-generatorbody.js"
@@ -51457,5 +51459,19 @@
     "test/built-ins/String/fromCodePoint/number-is-out-of-range.js",
     "test/built-ins/String/fromCodePoint/return-string-value.js",
     "test/built-ins/String/fromCodePoint/to-number-conversions.js"
+  ],
+  "usingEval": [
+    "test/language/statements/using/syntax/using-not-allowed-at-top-level-of-eval.js"
+  ],
+  "usingEvalAsync": [
+    "test/language/statements/await-using/syntax/await-using-not-allowed-at-top-level-of-eval.js"
+  ],
+  "stringCodeUnits": [
+    "test/built-ins/String/fromCharCode/S9.7_A2.1.js",
+    "test/built-ins/String/fromCharCode/S9.7_A2.2.js",
+    "test/built-ins/String/fromCharCode/S9.7_A3.1_T1.js",
+    "test/built-ins/String/fromCharCode/S9.7_A3.1_T2.js",
+    "test/built-ins/String/fromCharCode/S9.7_A3.1_T3.js",
+    "test/built-ins/String/fromCharCode/S9.7_A3.2_T1.js"
   ]
 }
