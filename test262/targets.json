@@ -44835,5 +44835,46 @@
   "typedInputWidth": [
     "test/built-ins/TypedArrayConstructors/ctors-bigint/object-arg/bigint-tobigint64.js",
     "test/built-ins/TypedArrayConstructors/ctors-bigint/object-arg/bigint-tobiguint64.js"
+  ],
+  "throwerIntrinsic": [
+    "test/built-ins/Function/property-order.js",
+    "test/built-ins/Function/prototype/property-order.js",
+    "test/built-ins/Object/property-order.js",
+    "test/built-ins/ThrowTypeError/extensible.js",
+    "test/built-ins/ThrowTypeError/forbidden-arguments.js",
+    "test/built-ins/ThrowTypeError/forbidden-caller.js",
+    "test/built-ins/ThrowTypeError/frozen.js",
+    "test/built-ins/ThrowTypeError/is-function.js",
+    "test/built-ins/ThrowTypeError/property-order.js",
+    "test/built-ins/ThrowTypeError/prototype.js",
+    "test/built-ins/ThrowTypeError/throws-type-error.js",
+    "test/built-ins/ThrowTypeError/unique-per-realm-non-simple.js",
+    "test/built-ins/ThrowTypeError/unique-per-realm-unmapped-args.js"
+  ],
+  "throwerIntrinsicHelper": [
+    "test/built-ins/ThrowTypeError/length.js",
+    "test/built-ins/ThrowTypeError/name.js"
+  ],
+  "stringUnits": [
+    "test/language/literals/string/S7.8.4_A2.1_T1.js",
+    "test/language/literals/string/S7.8.4_A2.1_T2.js",
+    "test/language/literals/string/S7.8.4_A2.2_T1.js",
+    "test/language/literals/string/S7.8.4_A2.2_T2.js",
+    "test/language/literals/string/S7.8.4_A2.3_T1.js",
+    "test/language/literals/string/S7.8.4_A4.1_T1.js",
+    "test/language/literals/string/S7.8.4_A4.1_T2.js",
+    "test/language/literals/string/S7.8.4_A4.2_T1.js",
+    "test/language/literals/string/S7.8.4_A4.2_T3.js",
+    "test/language/literals/string/S7.8.4_A4.2_T5.js",
+    "test/language/literals/string/S7.8.4_A4.2_T7.js",
+    "test/language/literals/string/S7.8.4_A5.1_T1.js",
+    "test/language/literals/string/S7.8.4_A6.1_T1.js",
+    "test/language/literals/string/S7.8.4_A6.1_T2.js",
+    "test/language/literals/string/S7.8.4_A6.1_T3.js",
+    "test/language/literals/string/S7.8.4_A6.3_T1.js",
+    "test/language/literals/string/S7.8.4_A7.1_T1.js",
+    "test/language/literals/string/S7.8.4_A7.1_T2.js",
+    "test/language/literals/string/S7.8.4_A7.1_T3.js",
+    "test/language/literals/string/S7.8.4_A7.3_T1.js"
   ]
 }

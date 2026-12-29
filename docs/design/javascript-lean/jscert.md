@@ -1070,3 +1070,9 @@ ES5 の対象外である `Object.fromEntries` では、[AddEntriesFromIterable]
 [草案の反復](https://github.com/tc39/proposal-temporal/blob/b22a34546251139a9782f1bbd898687660b28f00/spec/calendar.html#L630-L657) で [ISODateSurpasses](https://github.com/tc39/proposal-temporal/blob/b22a34546251139a9782f1bbd898687660b28f00/spec/plaindate.html#L747-L758) が月数 0 で早期に戻ると、年の候補が許容範囲なら、後続の週数や日数は結果に影響しない。[反復の証明](../../../tests/Test262TemporalDraftDays.lean) はこの部分より後の計算を任意の関数として、有限の反復回数すべてで停止条件を満たせないことを示す。日付が初めから等しい場合の早期終了は別の経路である。
 
 ISO の実行規則では [同じ版の参照実装](https://github.com/tc39/proposal-temporal/blob/b22a34546251139a9782f1bbd898687660b28f00/polyfill/lib/calendar.mjs#L205-L241) に合わせ、年月の移動後に月末で日を制限してから通算日の差を取る。[残日数の一意性](../../../lean/ObjectTemporalExactResidual.lean) と、そこからもう一日進めたら行き過ぎることを示した。草案の版はリンクのコミットに固定している。
+
+## ソースを取得する import と束縛の同一性
+
+JSCert の ES5 モデルからは、操作の完了と後続の処理を分けて対応付ける方法を引き継いだ。モジュールの規則は [Source Phase Imports の提案](https://tc39.es/proposal-source-phase-imports/) に従う。通常の import はリンクと評価へ進む。ソース段階の import は、読み込み済みレコードのソース欄からオブジェクトを得るか、欄が空なら SyntaxError で拒否される。[継続の定理](../../../lean/Test262DynamicSourceLoad.lean) はリンクと評価にどの関数を渡しても、この分岐で状態が変わらないことを示す。
+
+[ResolveExport](https://tc39.es/proposal-source-phase-imports/#sec-resolveexport) は転送元が違っても、解決後のモジュールと束縛名がともに一致すれば同じ束縛とする。[Lean の表現](../../../lean/Test262ModuleSourceBinding.lean) ではホストのレコードに専用のキーを設け、公開名と名前空間用のキーから分離した。二つの `export *` が同じソースを公開する場合、通常のリンク規則で結果の一意性を証明できる。エンジンとの差異が出たときもこの規則を保つ。実際に照合するホストは、固定した空の WebAssembly モジュールを一つ供給する。一般の WebAssembly モジュールの実行意味論はこの範囲に含めない。

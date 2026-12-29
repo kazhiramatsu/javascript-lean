@@ -370,6 +370,9 @@ const groups = {
   ReplayEvalSpacing: [
     "EvalSpacing",
   ],
+  ReplayStringUnits: [
+    "StringUnits",
+  ],
   ReplayEval: [
     "ArrowEnvironmentSloppy", "ArrowEnvironment", "ArrowEnvironmentStrict",
     "ArrowSuper",
@@ -1110,6 +1113,7 @@ const groups = {
   ReplayBoundDispatch: ["BoundDispatch"],
   ReplayPrototypeGlobals: ["PrototypeGlobals"],
   ReplayPrototypeGuards: ["PrototypeGuards"],
+  ReplayThrowerIntrinsic: ["ThrowerIntrinsic"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
