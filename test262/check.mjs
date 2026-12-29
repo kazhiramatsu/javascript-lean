@@ -5212,8 +5212,15 @@ const modules = [
   "Test262StackDataEnumerate", "Test262StackDataProbe", "Test262StackDataCycle",
   "Test262StackDataReplace", "Test262StackDataLiteral", "Test262StackDataNative",
   "Test262StackDataRead", "Test262StackData",
+  "Test262StringCodeAliasRealm", "Test262StringCodeAliasDelete", "Test262StringCodeAliasCall",
+  "Test262StringCodeAliasRead", "Test262StringCodeAlias",
+  "Test262StackBorrowRealm", "Test262StackBorrowAssignment", "Test262StackBorrowDelete",
+  "Test262StackBorrowRun", "Test262StackBorrowRead", "Test262StackBorrow",
 ];
 const checks = [
+  "Test262StackBorrowTests",
+  "Test262StringCodeAliasAudit", "Test262StringCodeAliasBoundary", "Test262StringCodeAliasOrdinary",
+  "Test262StringCodeAliasWrong",
   "Test262StackDataTests",
   "Test262StringCodeUnitsAudit", "Test262StringCodeUnitsBoundary", "Test262StringCodeUnitsOrdinary",
   "Test262StringCodeUnitsWrong",
@@ -7752,6 +7759,9 @@ const profiles = {
   stackAccessGuard: { phase: "positive", template: "StackGuard", includes: ["nativeErrors.js"] },
   stackAccessData: { phase: "positive", template: "StackData", includes: ["propertyHelper.js","nativeErrors.js"] },
   stackAccessOther: { phase: "positive", template: "StackDataOther", includes: ["propertyHelper.js"] },
+  stackAccessBorrow: { phase: "positive", template: "StackBorrow", includes: ["propertyHelper.js"] },
+  stackAccessDelete: { phase: "positive", template: "StackBorrowDelete", includes: ["nativeErrors.js"] },
+  stackAccessAssign: { phase: "positive", template: "StackBorrowAssign", includes: ["propertyHelper.js","nativeErrors.js"] },
   mathSumClose: { phase: "positive", template: "MathSumClose" },
   iteratorZipResult: { phase: "positive", template: "IteratorZipResult" },
   iteratorZipProxy: { phase: "positive", template: "IteratorZipProxy" },
@@ -9220,6 +9230,7 @@ const profiles = {
   stringPatternOrder: { phase: "positive", template: "StringPatternOrder" },
   stringCodes: { phase: "positive", template: "StringCodes" },
   stringCodeUnits: { phase: "positive", template: "StringCodeUnits" },
+  stringCodeAlias: { phase: "positive", template: "StringCodeAlias" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -10116,6 +10127,9 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/String/fromCharCode/S15.5.3.2_A1.js","stringCodeAlias"],
+  ["test/built-ins/String/fromCharCode/S15.5.3.2_A3_T2.js","stringCodeAlias"],
+  ["test/built-ins/String/fromCharCode/S15.5.3.2_A4.js","stringCodeAlias"],
   ["test/built-ins/String/fromCharCode/S9.7_A2.1.js","stringCodeUnits"],
   ["test/built-ins/String/fromCharCode/S9.7_A2.2.js","stringCodeUnits"],
   ["test/built-ins/String/fromCharCode/S9.7_A3.1_T1.js","stringCodeUnits"],
@@ -11952,6 +11966,9 @@ export function disagreements(inventory, cases, manifest) {
       stackAccessGuard: ["positive", null, "TypeError"],
       stackAccessData: ["positive", null, "TypeError"],
       stackAccessOther: ["positive", null, "TypeError"],
+      stackAccessBorrow: ["positive", null, "TypeError"],
+      stackAccessDelete: ["positive", null, "TypeError"],
+      stackAccessAssign: ["positive", null, "TypeError"],
       mathSumClose: ["positive", null, "Test262Error"],
       asyncDisposeReturn: ["positive", null, "Test262Error"],
       asyncEvalParams: ["positive", null, "double $DONE"],
@@ -12984,6 +13001,7 @@ export function selectorFor(kind) {
   if (["stackAccessForeign","stackAccessPlain","stackAccessProxy"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["stackAccessGuard"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["stackAccessData","stackAccessOther"].includes(kind)) return "test262/SuggestScalar.lean";
+  if (["stackAccessBorrow","stackAccessDelete","stackAccessAssign"].includes(kind)) return "test262/SuggestScalar.lean";
   if (kind === "mathSumClose") return "test262/SuggestScalar.lean";
   if (kind === "mathGather") return "test262/SuggestScalar.lean";
   if (kind === "mathNaN") return "test262/SuggestScalar.lean";

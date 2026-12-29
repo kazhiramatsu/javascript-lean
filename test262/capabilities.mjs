@@ -50,9 +50,40 @@ function usingConstantCapabilities() {
       }
     }
   }
+  for (const mode of ["sloppy","strict"]) {
+    for (const head of ["const","using","await using"]) {
+      const ctx = createContext({},{
+        microtaskMode:"afterEvaluate",codeGeneration:{strings:false,wasm:false}
+      });
+      const probe = new Script(`
+        ${mode === "strict" ? '"use strict";' : ''}
+        const log = [];
+        const result = {log,iterations:0};
+        (async function() {
+          for (${head} item = null; item === null;
+              item = {[Symbol.dispose]() { log.push("replacement.disposed") }}) {
+            // Re-enter only to witness a no-op update. Never reach the update twice.
+            if (++result.iterations > 1) {
+              log.push("ignored");
+              break;
+            }
+            Promise.resolve().then(()=>log.push("checkpoint"));
+            log.push("enter");
+          }
+          log.push("finished");
+        })().then(
+          x => { result.fulfilled = x === undefined; log.push("fulfilled") },
+          e => { result.rejected = {name:e.constructor.name,message:e.message}; log.push("rejected") }
+        );
+        log.push("returned");
+        result;
+      `,{filename:"immutable-update-probe.js"});
+      const observed = probe.runInContext(ctx,{timeout:1000});
+      results.push({mode,head,update:true,...JSON.parse(JSON.stringify(observed))});
+    }
+  }
   return results;
 }
-
 const source = `
   const { Script, SourceTextModule, constants, createContext } = require("node:vm");
   const usingWrites = (${usingConstantCapabilities.toString()})();

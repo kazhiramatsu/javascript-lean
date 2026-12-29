@@ -1328,6 +1328,36 @@
         "test/built-ins/Error/prototype/stack/setter-non-error-receiver.js",
         "test/built-ins/Error/prototype/stack/setter-receiver-is-null-proto.js"
       ]
+    },
+    {
+      "profile": "stackAccessBorrow",
+      "phase": "positive",
+      "expected": null,
+      "observed": "TypeError",
+      "message": "Cannot read properties of undefined (reading 'set')",
+      "files": [
+        "test/built-ins/Error/prototype/stack/setter-cross-realm.js"
+      ]
+    },
+    {
+      "profile": "stackAccessDelete",
+      "phase": "positive",
+      "expected": null,
+      "observed": "TypeError",
+      "message": "Cannot read properties of undefined (reading 'get')",
+      "files": [
+        "test/built-ins/Error/prototype/stack/setter-delete-round-trip.js"
+      ]
+    },
+    {
+      "profile": "stackAccessAssign",
+      "phase": "positive",
+      "expected": null,
+      "observed": "TypeError",
+      "message": "Cannot read properties of undefined (reading 'get')",
+      "files": [
+        "test/built-ins/Error/prototype/stack/setter-via-assignment.js"
+      ]
     }
   ],
   "noDiagnostic": [
