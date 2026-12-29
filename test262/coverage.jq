@@ -2029,8 +2029,8 @@ def arraysAndModules:
 def diagnosticModes:
   all(.diagnostics.proofs[];
     .modes == (if .profile == "moduleOrderEdition" then ["module"]
-      elif .profile == "classPrivateClosedStrict" or .profile == "typedImmutableSetStrict"
-        then ["strict"]
+      elif .profile == "classPrivateClosedStrict" or .profile == "typedImmutableSetStrict" or
+          .profile == "arrayLocaleStrict" then ["strict"]
       elif .profile == "annexDuplicate" or .profile == "annexScriptCompletion" or
           .profile == "annexGlobalCompletion" or .profile == "dynamicDiagnosticSloppy" or
           .profile == "typedImmutableSetSloppy" then ["sloppy"]
