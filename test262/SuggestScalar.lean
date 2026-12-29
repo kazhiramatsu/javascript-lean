@@ -14,6 +14,7 @@ import Test262MathHalf
 import Test262MathSum
 import Test262MathSumIterator
 import Test262MathSumClose
+import Test262MathSqrt
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -112,6 +113,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := MathHalf.lex body | none
     let p ← MathHalf.parse ts
     guard (MathHalf.approved p)
+    return kind
+  | ["mathSqrt"] => do
+    guard (headerOK header)
+    let .ok ts := MathSqrt.lex body | none
+    let p ← MathSqrt.parse ts
+    guard (MathSqrt.approved p)
     return kind
   | ["scalarConstructor"] => do
     guard (headerOK header)

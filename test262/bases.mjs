@@ -209,6 +209,7 @@ const groups = {
   ReplayMathScalar: ["MathScalar"],
   ReplayMathRandom: ["MathRandom"],
   ReplayMathHalf: ["MathHalf"],
+  ReplayMathSqrt: ["MathSqrt"],
   ReplayScalarConstructor: ["ScalarConstructor","ScalarConstructorProbe","ScalarConstructorStrict"],
   ReplayAsyncDispose: ["AsyncDisposeSurface","AsyncDisposeDescriptor","AsyncDisposeReturn"],
   ReplayKeyedResume: ["KeyedResume"],

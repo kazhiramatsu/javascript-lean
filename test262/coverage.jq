@@ -1768,6 +1768,7 @@ def typedArraysAndOperators:
   and .profiles.mathScalar.files >= 4 and .profiles.mathScalar.variants == 2 * .profiles.mathScalar.files
   and .profiles.mathRandom.files >= 1 and .profiles.mathRandom.variants == 2 * .profiles.mathRandom.files
   and .profiles.mathHalf.files >= 1 and .profiles.mathHalf.variants == 2 * .profiles.mathHalf.files
+  and .profiles.mathSqrt.files >= 1 and .profiles.mathSqrt.variants == 2 * .profiles.mathSqrt.files
   and .profiles.scalarConstructor.files >= 2 and .profiles.scalarConstructor.variants == 2 * .profiles.scalarConstructor.files
   and .profiles.scalarConstructorProbe.files >= 1 and .profiles.scalarConstructorProbe.variants == 2 * .profiles.scalarConstructorProbe.files
   and .profiles.scalarConstructorStrict.files >= 1 and .profiles.scalarConstructorStrict.variants == .profiles.scalarConstructorStrict.files

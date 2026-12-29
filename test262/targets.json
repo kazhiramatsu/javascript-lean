@@ -50592,5 +50592,8 @@
     "test/built-ins/Date/prototype/toISOString/15.9.5.43-0-7.js",
     "test/built-ins/Date/prototype/toString/non-date-receiver.js"
   ],
-  "iteratorZipProxy": []
+  "iteratorZipProxy": [],
+  "mathSqrt": [
+    "test/built-ins/Math/sqrt/results.js"
+  ]
 }
