@@ -189,6 +189,7 @@ const groups = {
   ReplayIteratorZipOpen: ["IteratorZipOpen"],
   ReplayAsi: ["AsiFlow"],
   ReplayMathSum: ["MathSum"],
+  ReplayMathSumIterator: ["MathSumIterator"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],
