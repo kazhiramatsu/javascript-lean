@@ -4864,8 +4864,18 @@ const modules = [
   "Test262GeneratorFormalRead", "Test262GeneratorFormal",
   "Test262NumberBoxedSlot", "Test262NumberBoxedArray", "Test262NumberBoxedJoin",
   "Test262NumberBoxedRun", "Test262NumberBoxedRead", "Test262NumberBoxed",
+  "Test262GeneratorAwaitFrame", "Test262GeneratorAwaitGlobal", "Test262GeneratorAwaitNested",
+  "Test262GeneratorAwaitStatic", "Test262GeneratorAwaitRead", "Test262GeneratorAwait",
+  "Test262DateFieldRealm", "Test262DateSecondMethod", "Test262DateFieldStopSetup",
+  "Test262DateFieldStopRun", "Test262DateFieldStopRead", "Test262DateFieldStop",
+  "Test262MathGatherPrefix", "Test262MathGatherMath", "Test262MathGatherRealm",
+  "Test262MathGatherRun", "Test262MathGatherRead", "Test262MathGather",
 ];
 const checks = [
+  "Test262MathGatherTests",
+  "Test262DateFieldStopAudit", "Test262DateFieldStopBoundary", "Test262DateFieldStopOrdinary",
+  "Test262DateFieldStopWrong",
+  "Test262GeneratorAwaitTests",
   "Test262NumberBoxedTests",
   "Test262GeneratorFormalTests",
   "Test262DateCopyAudit", "Test262DateCopyBoundary", "Test262DateCopyOrdinary",
@@ -7197,12 +7207,15 @@ const profiles = {
   generatorFrozen: { phase: "positive", template: "GeneratorFrozen" },
   generatorFrozenStrict: { phase: "positive", template: "GeneratorFrozenStrict" },
   generatorFormal: { phase: "positive", template: "GeneratorFormal" },
+  generatorAwait: { phase: "positive", template: "GeneratorAwait" },
+  generatorYieldGlobal: { phase: "positive", template: "GeneratorYieldGlobal" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
   numberSpelling: { phase: "positive", template: "NumberSpelling" },
   numberHooks: { phase: "positive", template: "NumberHooks" },
   numberBoxed: { phase: "positive", template: "NumberBoxed" },
+  mathGather: { phase: "positive", template: "MathGather" },
   scalarConstructor: { phase: "positive", template: "ScalarConstructor" },
   scalarConstructorProbe: { phase: "positive", template: "ScalarConstructorProbe", includes: ["propertyHelper.js"] },
   scalarConstructorStrict: { phase: "positive", template: "ScalarConstructorStrict", includes: ["propertyHelper.js"] },
@@ -8517,6 +8530,7 @@ const profiles = {
   dateUtc: { phase: "positive", template: "DateUtc" },
   datePrecision: { phase: "positive", template: "DatePrecision" },
   dateCopy: { phase: "positive", template: "DateCopy" },
+  dateFieldStop: { phase: "positive", template: "DateFieldStop" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -9413,6 +9427,17 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/language/expressions/await/await-in-function.js","generatorAwait"],
+  ["test/language/expressions/await/await-in-nested-function.js","generatorAwait"],
+  ["test/language/expressions/class/static-init-await-reference.js","generatorAwait"],
+  ["test/language/expressions/function/static-init-await-binding.js","generatorAwait"],
+  ["test/language/expressions/function/static-init-await-reference.js","generatorAwait"],
+  ["test/language/expressions/generators/static-init-await-binding.js","generatorAwait"],
+  ["test/language/expressions/generators/static-init-await-reference.js","generatorAwait"],
+  ["test/language/expressions/await/await-in-nested-generator.js","generatorAwait"],
+  ["test/language/global-code/yield-non-strict.js","generatorYieldGlobal"],
+  ["test/built-ins/Date/UTC/coercion-errors.js","dateFieldStop"],
+  ["test/built-ins/Date/coercion-errors.js","dateFieldStop"],
   ["test/language/expressions/await/await-in-generator.js","generatorFormal"],
   ["test/language/expressions/generators/implicit-name.js","generatorFormal"],
   ["test/language/expressions/generators/no-name.js","generatorFormal"],
@@ -9655,7 +9680,7 @@ export function route(row, profile) {
   if (integrityProfiles.has(profile)) {
     assert.equal(integrityTargets.get(row.path),profile,row.path);
     if (typedIntegrityProfiles.has(profile)) typedIntegrityMetadata(row,profile);
-    if (["generatorCaptured","generatorFrozen","generatorFrozenStrict"].includes(profile)) {
+    if (["generatorYieldGlobal","generatorCaptured","generatorFrozen","generatorFrozenStrict"].includes(profile)) {
       const flags = ["generatorFrozenStrict"].includes(profile) ? ["onlyStrict"] : ["noStrict"];
       assert.deepEqual(row.flags,flags,row.path);
       assert.deepEqual(row.modes,modes(flags),row.path);
@@ -11887,6 +11912,7 @@ export function selectorFor(kind) {
   if (kind === "numberSpelling") return "test262/SuggestScalar.lean";
   if (kind === "numberHooks") return "test262/SuggestScalar.lean";
   if (kind === "numberBoxed") return "test262/SuggestScalar.lean";
+  if (kind === "mathGather") return "test262/SuggestScalar.lean";
   if (kind.startsWith("scalarConstructor")) return "test262/SuggestScalar.lean";
   if (kind === "yieldRelation") return "test262/SuggestYieldSteps.lean";
   if (kind === "yieldWith" || kind === "yieldOperand") return "test262/SuggestYieldSteps.lean";
@@ -11894,6 +11920,7 @@ export function selectorFor(kind) {
   if (kind === "generatorArityNames" || kind === "generatorArity") return "test262/SuggestYieldSteps.lean";
   if (["generatorCaptured","generatorClosed","generatorFrozen","generatorFrozenStrict"].includes(kind)) return "test262/SuggestYieldSteps.lean";
   if (kind === "generatorFormal") return "test262/SuggestYieldSteps.lean";
+  if (["generatorAwait","generatorYieldGlobal"].includes(kind)) return "test262/SuggestYieldSteps.lean";
   if (integrityProfiles.has(kind) || kind.startsWith("descriptorSymbol/")) return "test262/SuggestIntegrity.lean";
   if (kind === "bufferMove") return "test262/SuggestBuffer.lean";
   if (kind === "bufferSpecies") return "test262/SuggestBuffer.lean";
