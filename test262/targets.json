@@ -50457,5 +50457,13 @@
     "test/built-ins/Date/prototype/Symbol.toPrimitive/hint-string-first-non-callable.js",
     "test/built-ins/Date/prototype/Symbol.toPrimitive/hint-string-first-valid.js",
     "test/built-ins/Date/prototype/Symbol.toPrimitive/hint-string-no-callables.js"
-  ]
+  ],
+  "mathScalar": [
+    "test/built-ins/Math/abs/absolute-value.js",
+    "test/built-ins/Math/imul/results.js",
+    "test/built-ins/Math/trunc/Math.trunc_NegDecimal.js",
+    "test/built-ins/Math/trunc/Math.trunc_PosDecimal.js"
+  ],
+  "iteratorZip": [],
+  "iteratorZipArray": []
 }

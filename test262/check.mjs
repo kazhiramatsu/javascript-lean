@@ -4912,8 +4912,19 @@ const modules = [
   "ObjectPrototypeAllocation", "ObjectTemporalHeap", "Test262TemporalDurationGraph",
   "ObjectDateHint", "Test262DateHintRealm", "Test262DateHintObject", "Test262DateHintRun",
   "Test262DateHintRead", "Test262DateHint",
+  "Test262MathScalarWord", "Test262MathScalarCall", "Test262MathScalarLex", "Test262MathScalarRead",
+  "Test262MathScalar",
+  "ObjectIteratorZipClose", "ObjectIteratorZipProbe", "ObjectIteratorZipRow",
+  "ObjectIteratorZipScan", "ObjectIteratorZipShape", "ObjectIteratorZipFinish",
+  "ObjectIteratorZipControl", "ObjectIteratorZipOptions", "ObjectIteratorZipAcquire",
+  "ObjectIteratorZipPadding", "ObjectIteratorZipKeyed", "Test262IteratorZipSyntax",
+  "Test262IteratorZipRealm", "Test262IteratorZipCalls", "Test262IteratorZipRun",
+  "Test262IteratorZipLaws", "Test262IteratorZipRead", "Test262IteratorZipScript",
+  "Test262IteratorZipStrict", "Test262IteratorZip",
 ];
 const checks = [
+  "Test262IteratorZipTests",
+  "Test262MathScalarTests",
   "Test262DateHintAudit", "Test262DateHintBoundary", "Test262DateHintOrdinary",
   "Test262DateHintWrong",
   "Test262TemporalDurationGraphTests",
@@ -7281,6 +7292,8 @@ const profiles = {
   iteratorDraftMethods: { phase: "positive", template: "IteratorDraftMethods" },
   iteratorJoinConstructor: { phase: "positive", template: "IteratorJoinConstructor" },
   iteratorJoin: { phase: "positive", template: "IteratorJoin" },
+  iteratorZip: { phase: "positive", template: "IteratorZip" },
+  iteratorZipArray: { phase: "positive", template: "IteratorZipArray" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -7292,6 +7305,7 @@ const profiles = {
   mathAngle: { phase: "positive", template: "MathAngle" },
   mathDual: { phase: "positive", template: "MathDual" },
   mathRound: { phase: "positive", template: "MathRound" },
+  mathScalar: { phase: "positive", template: "MathScalar" },
   scalarConstructor: { phase: "positive", template: "ScalarConstructor" },
   scalarConstructorProbe: { phase: "positive", template: "ScalarConstructorProbe", includes: ["propertyHelper.js"] },
   scalarConstructorStrict: { phase: "positive", template: "ScalarConstructorStrict", includes: ["propertyHelper.js"] },
@@ -12049,6 +12063,7 @@ export function selectorFor(kind) {
   if (kind === "mathAngle") return "test262/SuggestScalar.lean";
   if (kind === "mathDual") return "test262/SuggestScalar.lean";
   if (kind === "mathRound") return "test262/SuggestScalar.lean";
+  if (kind === "mathScalar") return "test262/SuggestScalar.lean";
   if (kind.startsWith("scalarConstructor")) return "test262/SuggestScalar.lean";
   if (kind === "yieldRelation") return "test262/SuggestYieldSteps.lean";
   if (kind === "yieldWith" || kind === "yieldOperand") return "test262/SuggestYieldSteps.lean";
