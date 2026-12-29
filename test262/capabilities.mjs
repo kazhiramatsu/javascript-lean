@@ -5,8 +5,57 @@ import { regExpPairCapabilities } from "./regexp-pair-edition.mjs";
 import { regExpSetFoldCapabilities as foldedSets } from "./regexp-set-fold.mjs";
 import { spawnSync } from "node:child_process";
 
+function usingConstantCapabilities() {
+  const results = [];
+  for (const mode of ["sloppy","strict"]) {
+    for (const head of ["const","using","await using"]) {
+      for (const instrument of [false,true]) {
+        const ctx = createContext({},{
+          microtaskMode:"afterEvaluate",codeGeneration:{strings:false,wasm:false}
+        });
+        const script = new Script(`
+          ${mode === "strict" ? '"use strict";' : ''}
+          const log = [];
+          const result = {log};
+          ${instrument ? `
+          const iter = Object.getPrototypeOf([][Symbol.iterator]());
+          Object.defineProperty(iter,"return",{ configurable:true,get() {
+            log.push("close");
+            return undefined;
+          }});
+          ` : ""}
+          (async function(){
+            for (${head} item of [null]) {
+              Promise.resolve().then(()=>log.push("checkpoint"));
+              const replacement = {[Symbol.dispose](){log.push("replacement.disposed")}};
+              log.push("enter");
+              try {
+                item = replacement;
+                log.push(item === replacement ? "written" : "ignored");
+              } catch (e) {
+                log.push("write:" + e.constructor.name);
+                throw e;
+              }
+            }
+            log.push("finished");
+          })().then(
+            x => { result.fulfilled = x === undefined; log.push("fulfilled") },
+            e => { result.rejected = {name:e.constructor.name,message:e.message}; log.push("rejected") }
+          );
+          log.push("returned");
+          result;
+        `,{filename:"immutable-resource-probe.js"});
+        const observed = script.runInContext(ctx,{timeout:1000});
+        results.push({mode,head,instrument,...JSON.parse(JSON.stringify(observed))});
+      }
+    }
+  }
+  return results;
+}
+
 const source = `
   const { Script, SourceTextModule, constants, createContext } = require("node:vm");
+  const usingWrites = (${usingConstantCapabilities.toString()})();
   const context = createContext(constants.DONT_CONTEXTIFY);
   function parses(source) {
     try { new SourceTextModule(source, { context }); return true; }
@@ -301,6 +350,7 @@ const source = `
   (async () => {
     const calls = { source:await importCalls("source"), defer:await importCalls("defer"), wasm:await sourceObject(), abstract:abstractSource(), graph:await sourceGraph() };
     console.log(JSON.stringify({
+    usingWrites,
     sumPrecise: new Script('typeof Math.sumPrecise === "function" ? {name: Math.sumPrecise.name, length: Math.sumPrecise.length, exact: Math.sumPrecise([1e20,1,-1e20]) === 1} : null').runInContext(context),
     errors: new Script(\`(() => {
       const d = Object.getOwnPropertyDescriptor(Error.prototype,"stack");
