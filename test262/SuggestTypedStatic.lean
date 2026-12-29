@@ -20,6 +20,7 @@ import Test262BufferBrand
 import Test262BufferSurface
 import Test262BufferProtect
 import Test262BufferCopy
+import Test262BufferWindow
 import Test262TypedImmutableGate
 import Test262TypedImmutableSpecies
 import Test262TypedImmutableCreate
@@ -46,6 +47,7 @@ import Test262TypedRABOriginStage
 import Test262TypedRABSetSourceStage
 import Test262TypedRABSetTargetStage
 import Test262TypedMixedSetStage
+import Test262TypedSortResizeStage
 import Test262TypedRABBatchStage
 import Lean.Data.Json
 
@@ -488,6 +490,12 @@ private def choose (kind header body : String) : Option String :=
     let p ← BufferCopy.parse ts
     guard (BufferCopy.check p)
     return kind
+  | ["typedImmutableBufferSlice"] | ["typedImmutableBufferSliceDetach"] => do
+    guard (headerOK header)
+    let .ok ts := BufferWindow.lex body | none
+    let p ← BufferWindow.parse ts
+    guard (BufferWindow.approved (kind == "typedImmutableBufferSliceDetach") p)
+    return kind
   | ["typedImmutableGate"] => do
     guard (headerOK header)
     guard (typedImmutableGateCandidate body)
@@ -599,6 +607,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TypedMixedSet.lexAll body | none
     let xs ← TypedMixedSet.parse ts
     guard (TypedMixedSet.verify xs)
+    return kind
+  | ["typedSortResize"] => do
+    guard (headerOK header)
+    let .ok ts := TypedSortResize.lexAll body | none
+    let xs ← TypedSortResize.parse ts
+    guard (TypedSortResize.verify xs)
     return kind
   | ["typedRABBatch"] => do
     guard (headerOK header)

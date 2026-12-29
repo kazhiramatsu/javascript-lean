@@ -48980,5 +48980,19 @@
     "test/intl402/Temporal/ZonedDateTime/prototype/monthsInYear/basic-islamic-umalqura.js",
     "test/intl402/Temporal/ZonedDateTime/prototype/monthsInYear/chinese-calendar-leap-days.js",
     "test/intl402/Temporal/ZonedDateTime/prototype/monthsInYear/dangi-calendar-leap-days.js"
+  ],
+  "typedSortResize": [
+    "test/built-ins/TypedArray/prototype/sort/comparefn-resizable-buffer.js",
+    "test/built-ins/TypedArray/prototype/sort/resizable-buffer-default-comparator.js"
+  ],
+  "typedImmutableBufferSlice": [
+    "test/built-ins/ArrayBuffer/prototype/slice/species-returns-immutable-arraybuffer.js",
+    "test/built-ins/ArrayBuffer/prototype/sliceToImmutable/this-grows.js"
+  ],
+  "typedImmutableBufferSliceDetach": [
+    "test/built-ins/ArrayBuffer/prototype/sliceToImmutable/modify-source-after-return.js",
+    "test/built-ins/ArrayBuffer/prototype/sliceToImmutable/this-becomes-detached.js",
+    "test/built-ins/ArrayBuffer/prototype/sliceToImmutable/this-is-not-detached.js",
+    "test/built-ins/ArrayBuffer/prototype/sliceToImmutable/this-shrinks.js"
   ]
 }

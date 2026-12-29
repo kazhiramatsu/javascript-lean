@@ -39,7 +39,7 @@ import { isMonthEnd } from "./temporal-end.mjs";
 import { isDay, isSeries } from "./temporal-day.mjs";
 import { isMerge } from "./temporal-merge.mjs";
 import { isMonthLoop } from "./temporal-month.mjs";
-import { cycleProfile } from "./temporal-cycle.mjs";
+import { cycleProfile as temporalCycleProfile } from "./temporal-cycle.mjs";
 import { isCalendarLoop } from "./temporal-year.mjs";
 import { compileProfile, constructorScript } from "./constructor-scripts.mjs";
 import { accessorPath } from "./temporal-accessor.mjs";
@@ -131,6 +131,7 @@ import { typedRABZeroProfile, typedRABZeroMetadata, typedRABZeroPlan } from "./t
 import { typedSubDetachProfile, typedSubDetachMetadata, typedSubDetachPlan } from "./typed-sub-detach.mjs";
 import { typedCtorBackedProfile, typedCtorBackedMetadata, typedCtorBackedPlan } from "./typed-ctor-backed.mjs";
 import { typedCopyOffsetProfile, typedCopyOffsetMetadata, typedCopyOffsetPlan } from "./typed-copy-offset.mjs";
+import { typedSortResizeProfile, typedSortResizeMetadata, typedSortResizePlan } from "./typed-sort-resize.mjs";
 import { typedRABBatchProfile, typedRABBatchMetadata, typedRABBatchPlan } from "./typed-rab-batch.mjs";
 import { typedRABOriginProfile, typedRABOriginMetadata, typedRABOriginPlan } from "./typed-rab-origin.mjs";
 import { typedRABSetSourceProfile, typedRABSetSourceMetadata, typedRABSetSourcePlan } from "./typed-rab-set-source.mjs";
@@ -4456,8 +4457,19 @@ const modules = [
   "Test262MethodConstructorsCore", "Test262MethodConstructors",
   "ObjectBufferLockCopy", "Test262BufferCopyMake", "Test262BufferCopyPaint", "Test262BufferCopyCell",
   "Test262BufferCopyRun", "Test262BufferCopyLex", "Test262BufferCopyRead", "Test262BufferCopy",
+  "ObjectTypedNatSort", "ObjectTypedNatSchedule", "Test262TypedSortResizeNumbers",
+  "Test262TypedSortResizeSyntax", "Test262TypedSortResizeRead", "Test262TypedSortResizeComparator",
+  "Test262TypedSortResizeCells", "Test262TypedSortResizeGate", "Test262TypedSortResizeSort",
+  "Test262TypedSortResizeWriter", "Test262TypedSortResizeFlow", "Test262TypedSortResize",
+  "Test262TypedSortResizeStage",
+  "ObjectBufferLockWindow", "ObjectBufferLockSlice", "Test262BufferWindowHook",
+  "Test262BufferWindowBytes", "Test262BufferWindowSpecies", "Test262BufferWindowCell",
+  "Test262BufferWindowSteps", "Test262BufferWindowRun", "Test262BufferWindowTerms",
+  "Test262BufferWindowRead", "Test262BufferWindow",
 ];
 const checks = [
+  "Test262BufferWindowTests",
+  "Test262TypedSortResizeTests",
   "Test262BufferCopyTests",
   "Test262MethodConstructorsAudit", "Test262MethodConstructorsBoundary",
   "Test262MethodConstructorsOrdinary", "Test262MethodConstructorsWrong",
@@ -8246,6 +8258,8 @@ const profiles = {
   typedImmutableBufferDetach: { phase: "positive", template: "BufferProtectDetach", includes: ["detachArrayBuffer.js"] },
   typedImmutableBufferReentry: { phase: "positive", template: "BufferProtectReentry", includes: ["compareArray.js","detachArrayBuffer.js"] },
   typedImmutableBufferCopy: { phase: "positive", template: "BufferCopy", includes: ["compareArray.js"] },
+  typedImmutableBufferSlice: { phase: "positive", template: "BufferWindow", includes: ["compareArray.js"] },
+  typedImmutableBufferSliceDetach: { phase: "positive", template: "BufferWindowDetach", includes: ["compareArray.js","detachArrayBuffer.js"] },
   typedImmutableAtomic: { phase: "positive", template: "TypedImmutableAtomic", includes: ["compareArray.js","testTypedArray.js"] },
   typedSetSameResize: { phase: "positive", template: "TypedSetSameResize", includes: ["testTypedArray.js","compareArray.js"] },
   typedSliceCast: { phase: "positive", template: "TypedSliceCast", includes: ["testTypedArray.js","compareArray.js"] },
@@ -8295,6 +8309,7 @@ const profiles = {
   jsonBigInt: { phase: "positive", template: "JSONBigInt" },
   jsonBigIntRealm: { phase: "positive", template: "JSONBigIntRealm", hosts: 1 },
   methodConstructors: { phase: "positive", template: "MethodConstructors", includes: ["isConstructor.js"] },
+  typedSortResize: { phase: "positive", template: "TypedSortResize", includes: ["compareArray.js","resizableArrayBufferUtils.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -8998,6 +9013,7 @@ export function route(row, profile) {
   if (profile === "typedSubDetach") return typedSubDetachMetadata(row,profile);
   if (profile === "typedCtorBacked" || profile === "typedCtorSubclass") return typedCtorBackedMetadata(row,profile);
   if (profile === "typedCopyOffset") return typedCopyOffsetMetadata(row,profile);
+  if (profile === "typedSortResize") return typedSortResizeMetadata(row,profile);
   if (profile === "typedRABBatch") return typedRABBatchMetadata(row,profile);
   if (profile === "typedRABOrigin") return typedRABOriginMetadata(row,profile);
   if (profile === "typedRABSetSource") return typedRABSetSourceMetadata(row,profile);
@@ -9528,6 +9544,7 @@ export function observe({ row, source, profile }, harness) {
     profile === "typedSubDetach" ? typedSubDetachPlan(row,source,harness,profile) :
     profile === "typedCtorBacked" || profile === "typedCtorSubclass" ? typedCtorBackedPlan(row,source,harness,profile) :
     profile === "typedCopyOffset" ? typedCopyOffsetPlan(row,source,harness,profile) :
+    profile === "typedSortResize" ? typedSortResizePlan(row,source,harness,profile) :
     profile === "typedRABBatch" ? typedRABBatchPlan(row,source,harness,profile) :
     profile === "typedRABOrigin" ? typedRABOriginPlan(row,source,harness,profile) :
     profile === "typedRABSetSource" ? typedRABSetSourcePlan(row,source,harness,profile) :
@@ -10608,6 +10625,7 @@ export function selectorFor(kind) {
   if (kind === "typedSubDetach") return "test262/SuggestTypedStatic.lean";
   if (kind === "typedCtorBacked" || kind === "typedCtorSubclass") return "test262/SuggestTypedStatic.lean";
   if (kind === "typedCopyOffset") return "test262/SuggestTypedStatic.lean";
+  if (kind === "typedSortResize") return "test262/SuggestTypedStatic.lean";
   if (kind === "typedRABBatch") return "test262/SuggestTypedStatic.lean";
   if (kind === "typedRABOrigin") return "test262/SuggestTypedStatic.lean";
   if (kind === "typedRABSetSource") return "test262/SuggestTypedStatic.lean";
@@ -11429,6 +11447,12 @@ export function suggestionInputs(inventory) {
     if (typedCopyOffset) {
       typedCopyOffsetMetadata(row,typedCopyOffset);
       candidates.push(JSON.stringify([row.path,typedCopyOffset,...split(inventory.read(row))]));
+      continue;
+    }
+    const typedSortResize = typedSortResizeProfile(row.path);
+    if (typedSortResize) {
+      typedSortResizeMetadata(row,typedSortResize);
+      candidates.push(JSON.stringify([row.path,typedSortResize,...split(inventory.read(row))]));
       continue;
     }
     const typedRABBatch = typedRABBatchProfile(row.path);
@@ -12713,7 +12737,7 @@ export function suggestionInputs(inventory) {
       candidates.push(JSON.stringify([row.path,"temporalOrdinal",...split(inventory.read(row))]));
       continue;
     }
-    const moving=distanceProfile(row.path) ?? moveProfile(row.path) ?? cycleProfile(row.path);
+    const moving=distanceProfile(row.path) ?? moveProfile(row.path) ?? temporalCycleProfile(row.path);
     if (moving) {
       route(row,moving);
       candidates.push(JSON.stringify([row.path,moving,...split(inventory.read(row))]));
