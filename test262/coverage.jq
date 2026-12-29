@@ -637,8 +637,10 @@ def classesAndIterators:
   and .profiles.iteratorReentry.files >= 1 and .profiles.iteratorReentry.variants == 2 * .profiles.iteratorReentry.files
   and .profiles.regExpInvalid.files >= 65 and .profiles.regExpInvalid.variants == 2 * .profiles.regExpInvalid.files
   and .profiles.tryInteger.files >= 1 and .profiles.tryInteger.variants == 2 * .profiles.tryInteger.files
-  and .profiles.iteratorActuals.files >= 8 and .profiles.iteratorActuals.variants == .profiles.iteratorActuals.files
-  and .profiles.regExpModifier.files >= 52 and .profiles.regExpModifier.variants == 2 * .profiles.regExpModifier.files
+  and .profiles.iteratorActuals.files >= 8 and .profiles.iteratorActuals.variants == .profiles.iteratorActuals.files;
+
+def regularExpressionsAndScopes:
+  .profiles.regExpModifier.files >= 52 and .profiles.regExpModifier.variants == 2 * .profiles.regExpModifier.files
   and .profiles.regExpModeError.files >= 77 and .profiles.regExpModeError.variants == 2 * .profiles.regExpModeError.files
   and .profiles.regExpCopy.files >= 5 and .profiles.regExpCopy.variants == 2 * .profiles.regExpCopy.files
   and .profiles.regExpSource.files >= 3 and .profiles.regExpSource.variants == 2 * .profiles.regExpSource.files
@@ -786,8 +788,10 @@ def classesAndIterators:
   and .profiles.annexResolution.files >= 4 and .profiles.annexResolution.variants == .profiles.annexResolution.files
   and .profiles.annexRealm.files >= 1 and .profiles.annexRealm.variants == 2 * .profiles.annexRealm.files
   and .profiles.asyncIteratorTwin.files >= 1 and .profiles.asyncIteratorTwin.variants == 2 * .profiles.asyncIteratorTwin.files
-  and .profiles.regExpShield.files >= 1 and .profiles.regExpShield.variants == 2 * .profiles.regExpShield.files
-  and .profiles.functionAccess.files >= 13 and .profiles.functionAccess.variants == 2 * .profiles.functionAccess.files
+  and .profiles.regExpShield.files >= 1 and .profiles.regExpShield.variants == 2 * .profiles.regExpShield.files;
+
+def functionsAndEnvironments:
+  .profiles.functionAccess.files >= 13 and .profiles.functionAccess.variants == 2 * .profiles.functionAccess.files
   and .profiles.functionAccessStrict.files >= 9 and .profiles.functionAccessStrict.variants == .profiles.functionAccessStrict.files
   and .profiles.functionAccessSloppy.files >= 14 and .profiles.functionAccessSloppy.variants == .profiles.functionAccessSloppy.files
   and .profiles.asyncIteratorProxy.files >= 1 and .profiles.asyncIteratorProxy.variants == 2 * .profiles.asyncIteratorProxy.files
@@ -937,8 +941,10 @@ def classesAndIterators:
   and .profiles.resourceTargetRealmCase.files >= 2 and .profiles.resourceTargetRealmCase.variants == 2 * .profiles.resourceTargetRealmCase.files
   and .profiles.iteratorAt.files >= 2 and .profiles.iteratorAt.variants == 2 * .profiles.iteratorAt.files
   and .profiles.valueChoice.files >= 20 and .profiles.valueChoice.variants == 2 * .profiles.valueChoice.files
-  and .profiles.regExpCompileSplit.files >= 2 and .profiles.regExpCompileSplit.variants == 2 * .profiles.regExpCompileSplit.files
-  and .profiles.arrayCopy.files >= 9 and .profiles.arrayCopy.variants == 2 * .profiles.arrayCopy.files
+  and .profiles.regExpCompileSplit.files >= 2 and .profiles.regExpCompileSplit.variants == 2 * .profiles.regExpCompileSplit.files;
+
+def arraysAndResources:
+  .profiles.arrayCopy.files >= 9 and .profiles.arrayCopy.variants == 2 * .profiles.arrayCopy.files
   and .profiles.arrayCopyCompare.files >= 4 and .profiles.arrayCopyCompare.variants == 2 * .profiles.arrayCopyCompare.files
   and .profiles.branchValue.files >= 14 and .profiles.branchValue.variants == 2 * .profiles.branchValue.files
   and .profiles.regExpLegacyMatch.files >= 6 and .profiles.regExpLegacyMatch.variants == 2 * .profiles.regExpLegacyMatch.files
@@ -1044,8 +1050,10 @@ def classesAndIterators:
   and .profiles.iteratorFillResize.files >= 1 and .profiles.iteratorFillResize.variants == 2 * .profiles.iteratorFillResize.files
   and .profiles.descriptorView.files >= 106 and .profiles.descriptorView.variants == 2 * .profiles.descriptorView.files
   and .profiles.descriptorViewHelper.files >= 4 and .profiles.descriptorViewHelper.variants == 2 * .profiles.descriptorViewHelper.files
-  and .profiles.typedCallback.files >= 112 and .profiles.typedCallback.variants == 2 * .profiles.typedCallback.files
-  and .profiles.typedCallbackGate.files >= 22 and .profiles.typedCallbackGate.variants == 2 * .profiles.typedCallbackGate.files
+  and .profiles.typedCallback.files >= 112 and .profiles.typedCallback.variants == 2 * .profiles.typedCallback.files;
+
+def callbacksAndDescriptors:
+  .profiles.typedCallbackGate.files >= 22 and .profiles.typedCallbackGate.variants == 2 * .profiles.typedCallbackGate.files
   and .profiles.typedCallbackExtra.files >= 22 and .profiles.typedCallbackExtra.variants == 2 * .profiles.typedCallbackExtra.files
   and .profiles.typedCallbackThisStrict.files >= 8 and .profiles.typedCallbackThisStrict.variants == .profiles.typedCallbackThisStrict.files
   and .profiles.typedCallbackThisSloppy.files >= 8 and .profiles.typedCallbackThisSloppy.variants == .profiles.typedCallbackThisSloppy.files
@@ -1167,8 +1175,10 @@ def classesAndIterators:
   and .profiles.callMemberSloppy.files >= 1 and .profiles.callMemberSloppy.variants == .profiles.callMemberSloppy.files
   and .profiles.descriptorHidden.files >= 12 and .profiles.descriptorHidden.variants == 2 * .profiles.descriptorHidden.files
   and .profiles.callInvalid.files >= 22 and .profiles.callInvalid.variants == 2 * .profiles.callInvalid.files
-  and .profiles.temporalFactoryOption.files >= 8 and .profiles.temporalFactoryOption.variants == 2 * .profiles.temporalFactoryOption.files
-  and .profiles.temporalAccessor.files >= 87 and .profiles.temporalAccessor.variants == 2 * .profiles.temporalAccessor.files
+  and .profiles.temporalFactoryOption.files >= 8 and .profiles.temporalFactoryOption.variants == 2 * .profiles.temporalFactoryOption.files;
+
+def typedArraysAndOperators:
+  .profiles.temporalAccessor.files >= 87 and .profiles.temporalAccessor.variants == 2 * .profiles.temporalAccessor.files
   and .profiles.temporalStringOption.files >= 82 and .profiles.temporalStringOption.variants == 2 * .profiles.temporalStringOption.files
   and .profiles.typedSetGate.files >= 22 and .profiles.typedSetGate.variants == 2 * .profiles.typedSetGate.files
   and .profiles.newCapture.files >= 4 and .profiles.newCapture.variants == 2 * .profiles.newCapture.files
@@ -1730,6 +1740,11 @@ and (syntaxAndObjects or error("Test262 coverage gate failed in syntaxAndObjects
 and (referencesAndGenerators or error("Test262 coverage gate failed in referencesAndGenerators"))
 and (intrinsicsAndCalendars or error("Test262 coverage gate failed in intrinsicsAndCalendars"))
 and (classesAndIterators or error("Test262 coverage gate failed in classesAndIterators"))
+and (regularExpressionsAndScopes or error("Test262 coverage gate failed in regularExpressionsAndScopes"))
+and (functionsAndEnvironments or error("Test262 coverage gate failed in functionsAndEnvironments"))
+and (arraysAndResources or error("Test262 coverage gate failed in arraysAndResources"))
+and (callbacksAndDescriptors or error("Test262 coverage gate failed in callbacksAndDescriptors"))
+and (typedArraysAndOperators or error("Test262 coverage gate failed in typedArraysAndOperators"))
 and (textAndBuiltins or error("Test262 coverage gate failed in textAndBuiltins"))
 and (arraysAndModules or error("Test262 coverage gate failed in arraysAndModules"))
 and (modesAndDiagnostics or error("Test262 coverage gate failed in modesAndDiagnostics"))
