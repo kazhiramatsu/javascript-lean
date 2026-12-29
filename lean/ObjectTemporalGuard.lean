@@ -35,21 +35,46 @@ def nonISO (s : Text) : Bool :=
   | some a => decide ((a.calendar.getD isoId).map lowerASCII ≠ isoId)
   | none => false
 
+/-- A decimal separator belongs to seconds only. After a successful
+    TimeSpec, a second separator (or a separator following unaccompanied
+    hours or minutes) cannot begin an offset, an annotation or the end.
+    Fractions consumed by second are absent from the remaining suffix. -/
+def leftoverFraction (xs : Text) : Bool :=
+  match clock true xs with
+  | some (_,46::_) | some (_,44::_) => true
+  | _ => false
+
+def followingFraction : Text → Bool
+  | 84::t | 116::t | 32::t => leftoverFraction t
+  | _ => false
+
+def standaloneFraction : Text → Bool
+  | 84::t | 116::t => leftoverFraction t
+  | xs => leftoverFraction xs
+
+theorem leftover {xs t value sep} (read : clock true xs = some (value,sep::t))
+    (decimalPoint : sep = 46 ∨ sep = 44) : leftoverFraction xs = true := by
+  rw [leftoverFraction,read]
+  rcases decimalPoint with rfl | rfl <;> rfl
+
 /-- A minus after YYYY-MM might introduce the day. Do not decide that
     production as a short date. No such ambiguity follows a full date. -/
 def badSuffix (g : Goal) (s : Text) : Bool :=
   match date s with
-  | some (_,tail) => startsOffset tail
+  | some (_,tail) => startsOffset tail || followingFraction tail
   | none =>
     match shortTail g s with
     | some (91::_) => nonISO s
     | some (43::_) | some (90::_) | some (122::_) => true
-    | _ => false
+    | _ => standaloneFraction s
+
+theorem misplaced_fraction {s d tail} (hit : date s = some (d,tail))
+    (fraction : followingFraction tail = true) (g : Goal) : badSuffix g s = true := by
+  simp only [badSuffix,hit,fraction,Bool.or_true]
 
 theorem missing_time {s d tail} (hit : date s = some (d,tail))
     (offset : startsOffset tail = true) (g : Goal) : badSuffix g s = true := by
-  rw [badSuffix,hit]
-  exact offset
+  simp only [badSuffix,hit,offset,Bool.true_or]
 
 theorem short_calendar {g s rest} (hit : shortTail g s = some (91::rest))
     (short : date s = none) (named : nonISO s = true) : badSuffix g s = true := by

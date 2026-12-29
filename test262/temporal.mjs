@@ -19,6 +19,7 @@ import { isChain, observeChain } from "./temporal-chain.mjs";
 import { isMonthEnd, observeEnd } from "./temporal-end.mjs";
 import { isDay, isSeries, observeDay } from "./temporal-day.mjs";
 import { futureSite, observeFuture } from "./temporal-future.mjs";
+import { fractionSite, observeFractions } from "./temporal-fractions.mjs";
 import { validateAlias, observeAlias } from "./temporal-alias.mjs";
 import { isFault, observeFault } from "./temporal-fault.mjs";
 import { isMerge, observeMerge, checkCivilTables } from "./temporal-merge.mjs";
@@ -56,6 +57,7 @@ const profiles = {
   temporalCalendar: [],
   temporalDay: ["temporalHelpers.js"],
   temporalFuture: ["temporalHelpers.js"],
+  temporalRejectLoop: [],
   temporalAlias: [],
   temporalFault: [],
   temporalMerge: ["temporalHelpers.js"],
@@ -125,6 +127,9 @@ export function temporalMetadata(row,profile) {
   } else if (profile === "temporalFuture") {
     assert.ok(futureSite(path),path);
     assert.deepEqual(row.features,["Intl.Era-monthcode","Temporal"],path);
+  } else if (profile === "temporalRejectLoop") {
+    assert.ok(fractionSite(path),path);
+    assert.deepEqual(row.features,["Temporal"],path);
   } else if (profile === "temporalAlias") {
     validateAlias(row);
   } else if (profile === "temporalFault") {
@@ -384,6 +389,7 @@ if (process.argv[1] === entry) {
           if (item.profile === "temporalEnd") observeEnd(row,script,ctx,initialized(row));
           if (item.profile === "temporalDay" || item.profile === "temporalSeries") observeDay(row,source,script,ctx,initialized(row));
           if (item.profile === "temporalFuture") observeFuture(row,script,ctx,initialized(row));
+          if (item.profile === "temporalRejectLoop") observeFractions(row,script,ctx,initialized(row));
           if (item.profile === "temporalAlias") observeAlias(row,script,ctx,initialized(row));
           if (item.profile === "temporalFault") observeFault(row,script,ctx,initialized(row));
           if (item.profile === "temporalMerge") observeMerge(row,script,ctx,initialized(row));

@@ -166,6 +166,7 @@ const groups = {
   ReplayTemporalBoundary: ["TemporalBoundary"],
   ReplayTemporalChain: ["TemporalChain"],
   ReplayTemporalFuture: ["TemporalFuture"],
+  ReplayTemporalRejectLoop: ["TemporalRejectLoop"],
   ReplayTemporalAlias: ["TemporalAlias"],
   ReplayTemporalFault: ["TemporalFault"],
   ReplayTemporalMerge: ["TemporalMerge"],
@@ -388,6 +389,7 @@ const groups = {
   ReplayNumericGuards: ["NumericGuards"],
   ReplayNumericWrappers: ["NumericWrappers"],
   ReplayNumericHooks: ["NumericHooks"],
+  ReplayNumericSpaces: ["NumericSpaces"],
   ReplayAccessorCatalogue: [
     "AccessorCatalogue",
   ],
@@ -1577,6 +1579,7 @@ const groups = {
   ReplayTypedDefineResize: ["TypedDefineResize"],
   ReplayTypedDefineSeries: ["TypedDefineSeries"],
   ReplayPropertyNaN: ["PropertyNaN"],
+  ReplayErrorIntegrity: ["ErrorIntegrity"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
