@@ -1546,6 +1546,8 @@ def typedArraysAndOperators:
   and .profiles.typedImmutableDescriptor.files >= 1 and .profiles.typedImmutableDescriptor.variants == 2 * .profiles.typedImmutableDescriptor.files
   and .profiles.typedImmutableDefine.files >= 1 and .profiles.typedImmutableDefine.variants == 2 * .profiles.typedImmutableDefine.files
   and .profiles.typedChangePreserves.files >= 3 and .profiles.typedChangePreserves.variants == 2 * .profiles.typedChangePreserves.files
+  and .profiles.typedImmutableBufferBrand.files >= 3 and .profiles.typedImmutableBufferBrand.variants == 2 * .profiles.typedImmutableBufferBrand.files
+  and .profiles.typedImmutableBufferMethod.files >= 6 and .profiles.typedImmutableBufferMethod.variants == 2 * .profiles.typedImmutableBufferMethod.files
   and .profiles.typedImmutableAtomic.files >= 9 and .profiles.typedImmutableAtomic.variants == 2 * .profiles.typedImmutableAtomic.files
   and .profiles.typedSetSameResize.files >= 1 and .profiles.typedSetSameResize.variants == 2 * .profiles.typedSetSameResize.files
   and .profiles.typedSliceCast.files >= 2 and .profiles.typedSliceCast.variants == 2 * .profiles.typedSliceCast.files
@@ -1590,6 +1592,7 @@ def typedArraysAndOperators:
   and .profiles.jsonStringNumber.files >= 1 and .profiles.jsonStringNumber.variants == 2 * .profiles.jsonStringNumber.files
   and .profiles.jsonStringEscapes.files >= 1 and .profiles.jsonStringEscapes.variants == 2 * .profiles.jsonStringEscapes.files
   and .profiles.jsonStringProxy.files >= 6 and .profiles.jsonStringProxy.variants == 2 * .profiles.jsonStringProxy.files
+  and .profiles.jsonStringProxyRealm.files >= 1 and .profiles.jsonStringProxyRealm.variants == 2 * .profiles.jsonStringProxyRealm.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files

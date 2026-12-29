@@ -16,6 +16,7 @@ import Test262JSONForwardAppend
 import Test262JSONStringNumber
 import Test262JSONStringEscapes
 import Test262JSONStringProxy
+import Test262JSONStringProxyRealm
 import Test262JSONStringMethods
 import Test262JSONStringify
 import Test262MathExact
@@ -117,6 +118,12 @@ private def jsonStringProxyCandidate (body : String) : Option String := do
   guard (JSONStringProxy.check p)
   return "jsonStringProxy"
 
+private def jsonStringProxyRealmCandidate (body : String) : Option String := do
+  let .ok ts := JSONStringProxyRealm.lexAll body | none
+  let p ← JSONStringProxyRealm.parse ts
+  guard (JSONStringProxyRealm.check p)
+  return "jsonStringProxyRealm"
+
 private def jsonStringMethodsCandidate (body : String) : Option String := do
   let .ok ts := JSONStringMethods.lexAll body | none
   let p ← JSONStringMethods.parse ts
@@ -144,10 +151,11 @@ private def reviverCandidate (body : String) (ordered : Bool) : Option String :=
 private def choose (kind header body : String) : Option String := do
   guard (headerOK header)
   match kind with
-  | "jsonStringify" | "jsonStringEscapes" | "jsonStringProxy" | "jsonStringMethods" | "jsonStringNumber" =>
+  | "jsonStringify" | "jsonStringEscapes" | "jsonStringProxy" | "jsonStringProxyRealm" | "jsonStringMethods" | "jsonStringNumber" =>
     jsonStringifyCandidate body <|>
       jsonStringEscapesCandidate body <|>
-      jsonStringProxyCandidate body <|> jsonStringMethodsCandidate body <|> jsonStringNumberCandidate body
+      jsonStringProxyCandidate body <|>
+      jsonStringProxyRealmCandidate body <|> jsonStringMethodsCandidate body <|> jsonStringNumberCandidate body
   | "mathExact" =>
     let .ok ts := MathExact.lexAll body | none
     let p ← MathExact.parse ts

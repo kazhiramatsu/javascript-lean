@@ -145,6 +145,8 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "jsonStringEscapes" ||
         profile === "typedJoinFormat" ||
         profile === "jsonStringProxy" ||
+        profile === "jsonStringProxyRealm" ||
+        profile === "typedImmutableBufferBrand" || profile === "typedImmutableBufferMethod" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;
