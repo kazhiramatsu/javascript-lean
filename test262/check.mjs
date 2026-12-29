@@ -4643,8 +4643,13 @@ const modules = [
   "Test262NumericGuardsRun", "Test262NumericGuards",
   "ObjectTypedIntegrity", "Test262TypedViewPlan", "Test262TypedViewPlanRead",
   "Test262TypedFreezeRun", "Test262TypedFreezeRead", "Test262TypedFreeze",
+  "ObjectBufferFloatNaturals", "ObjectTypedArrayNaturals", "ObjectArrayConcatIndexed",
+  "ObjectArrayConcatBranches", "Test262ArrayViewConcatSyntax", "Test262ArrayViewConcatRead",
+  "Test262ArrayViewConcatPlan", "Test262ArrayViewConcatItems", "Test262ArrayViewConcatBytes",
+  "Test262ArrayViewConcatObserve", "Test262ArrayViewConcatInputs", "Test262ArrayViewConcat",
 ];
 const checks = [
+  "Test262ArrayViewConcatTests",
   "Test262TypedFreezeAudit", "Test262TypedFreezeBoundary", "Test262TypedFreezeOrdinary",
   "Test262TypedFreezeWrong",
   "Test262NumericGuardsTests",
