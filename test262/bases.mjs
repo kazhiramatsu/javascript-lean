@@ -177,6 +177,7 @@ const groups = {
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],
+  ReplayNumberSpelling: ["NumberSpelling"],
   ReplayScalarConstructor: ["ScalarConstructor","ScalarConstructorProbe","ScalarConstructorStrict"],
   ReplayAsyncDispose: ["AsyncDisposeSurface","AsyncDisposeDescriptor","AsyncDisposeReturn"],
   ReplayKeyedResume: ["KeyedResume"],
@@ -1644,6 +1645,7 @@ const groups = {
   ReplayDateConstantUse: ["DateConstantUse"],
   ReplayDatePoison: ["DatePoison"],
   ReplayDateForward: ["DateForward"],
+  ReplayDateRelative: ["DateRelative"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
