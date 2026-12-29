@@ -3,6 +3,7 @@ import { Script } from "node:vm";
 import { noCoerceCase, traceIteratorProposalCatches } from "./iterator-proposal-catches.mjs";
 import { firstExpectation, traceIteratorProposalAssertions } from "./iterator-proposal-assertions.mjs";
 import { traceIteratorProposalReceiver } from "./iterator-proposal-receiver.mjs";
+import { orderExpectation } from "./iterator-proposal-order.mjs";
 import { stepChecks, stepExpectation } from "./iterator-proposal-steps.mjs";
 import { scripts } from "./function-checked.mjs";
 import { sha256 } from "./inventory.mjs";
@@ -31,6 +32,7 @@ const absentValidation = new Map([
   ["windows/argument-validation-failure-close-throws","return getter is still consulted Expected SameValue(«0», «1») to be true"]
 ]);
 const profileFor = new Map([
+  ["argument-effect-order","iteratorProposalOrder"],
   ["underlying-iterator-not-closed-when-step-throws","iteratorProposalInherited"],
   ...["completed-after-abrupt-completion","get-return-method-throws","iterator-return-method-throws",
       "return-is-forwarded-to-underlying-iterator","return-is-not-forwarded-after-exhaustion"]
@@ -65,6 +67,7 @@ export function validateIteratorProposal(row,profile) {
     result?"iteratorProposalResult":profileFor.get(check),profile,path);
   const includes=profile==="iteratorProposalProperties"?[property]:[];
   const features=method==="includes"?["iterator-includes"]:["iterator-chunking"];
+  if (profile==="iteratorProposalOrder") includes.push(compare);
   if (generator) features.push("generators");
   if (profile==="iteratorProposalResult") {
     if (method!=="includes") features.push("generators");
@@ -170,7 +173,8 @@ function observe(row,source,harness,mode,spec) {
   const ctx=fresh();
   const present=inspectIteratorMember(ctx,method,label);
   const run=()=>script.runInContext(ctx,{timeout:1000});
-  const expected=firstExpectation(method,check,present) ?? stepExpectation(method,check,present);
+  const expected=firstExpectation(method,check,present) ?? stepExpectation(method,check,present)
+    ?? orderExpectation(method,check,present);
   if (expected || check==="this-non-object") {
     if (expected && expected.outcome!=="normal") {
       assert.throws(run,e=>{

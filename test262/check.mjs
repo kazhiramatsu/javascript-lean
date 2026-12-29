@@ -4158,8 +4158,14 @@ const modules = [
   "Test262AtomicBatchMemory", "Test262AtomicBatchReports", "Test262AtomicBatchRun",
   "Test262AtomicBatchSafety", "Test262AtomicBatchTemplate", "Test262AtomicBatchWorker",
   "Test262AtomicBatchStart", "Test262AtomicBatchRead", "Test262AtomicBatch",
+  "Test262IteratorProposalDirect", "Test262IteratorProposalDirectProofs",
+  "Test262IteratorProposalOrderEvents", "Test262IteratorProposalOrderRun",
+  "Test262IteratorProposalOrderSteps", "Test262IteratorProposalOrderTerms",
+  "Test262IteratorProposalOrderRead", "Test262IteratorProposalOrder",
 ];
 const checks = [
+  "Test262IteratorProposalOrderAudit", "Test262IteratorProposalOrderBoundary",
+  "Test262IteratorProposalOrderOrdinary", "Test262IteratorProposalOrderWrong",
   "Test262AtomicBatchTests",
   "Test262TypedImmutableSetTests",
   "Test262IteratorProposalInheritedAudit", "Test262IteratorProposalInheritedBoundary",
