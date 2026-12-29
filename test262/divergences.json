@@ -1538,6 +1538,22 @@
     "test/built-ins/Promise/allSettledKeyed/capability-executor-not-callable.js",
     "test/built-ins/Promise/allSettledKeyed/ctx-ctor-constructed.js",
     "test/built-ins/Promise/allSettledKeyed/ctx-ctor-throws.js",
-    "test/built-ins/Promise/allSettledKeyed/ctx-non-ctor.js"
+    "test/built-ins/Promise/allSettledKeyed/ctx-non-ctor.js",
+    "test/built-ins/Promise/allKeyed/capability-resolve-throws-reject.js",
+    "test/built-ins/Promise/allKeyed/get-value-throws-reject.js",
+    "test/built-ins/Promise/allKeyed/getownproperty-throws.js",
+    "test/built-ins/Promise/allKeyed/invoke-resolve-error-reject.js",
+    "test/built-ins/Promise/allKeyed/invoke-resolve-get-error-reject.js",
+    "test/built-ins/Promise/allKeyed/invoke-then-error-reject.js",
+    "test/built-ins/Promise/allKeyed/invoke-then-get-error-reject.js",
+    "test/built-ins/Promise/allKeyed/ownkeys-throws.js",
+    "test/built-ins/Promise/allSettledKeyed/capability-resolve-throws-reject.js",
+    "test/built-ins/Promise/allSettledKeyed/get-value-throws-reject.js",
+    "test/built-ins/Promise/allSettledKeyed/getownproperty-throws.js",
+    "test/built-ins/Promise/allSettledKeyed/invoke-resolve-error-reject.js",
+    "test/built-ins/Promise/allSettledKeyed/invoke-resolve-get-error-reject.js",
+    "test/built-ins/Promise/allSettledKeyed/invoke-then-error-reject.js",
+    "test/built-ins/Promise/allSettledKeyed/invoke-then-get-error-reject.js",
+    "test/built-ins/Promise/allSettledKeyed/ownkeys-throws.js"
   ]
 }

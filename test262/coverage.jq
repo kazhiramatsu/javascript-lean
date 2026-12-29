@@ -18,6 +18,10 @@ def summaryAndTools:
   and .iteratorConcat.node == "v26.15.1" and .iteratorConcat == .summary.iteratorConcat
   and .iteratorConcat.files == ([.proofs[] | select(.path | startswith("test/built-ins/Iterator/concat/"))] | length)
   and .iteratorConcat.observations == 2 * .iteratorConcat.files
+  and .shadowRealm.node == "v25.2.1" and .shadowRealm == .summary.shadowRealm
+  and .shadowRealm.flag == "--harmony-shadow-realm"
+  and .shadowRealm.files == ([.proofs[] | select(.profile | startswith("shadow"))] | length)
+  and .shadowRealm.observations == ([.proofs[] | select(.profile | startswith("shadow")) | .modes | length] | add)
   and .immutable.node == "v26.15.1" and .immutable == .summary.immutable
   and .immutable.flag == "--js-immutable-arraybuffer"
   and .immutable.files == ([.proofs[] | select(.profile | startswith("typedImmutable"))] | length)
@@ -115,7 +119,10 @@ def summaryAndTools:
     if (.profile | startswith("proxyWith")) then .modes == ["sloppy"] else true end)
   and ([.differences.proofs[] | select(.profile == "throwType")] | length) == 2
   and ([.differences.proofs[] | select(.profile == "throwTypeHelper")] | length) == 2
-  and .summary.unobserved.files == 126 and .summary.unobserved.variants == 252
+  and .summary.unobserved.files == 142 and .summary.unobserved.variants == 284
+  and ([.kernelOnly.proofs[] | select(.profile == "promiseDictionaryAbrupt" and (.audit | length) == 1
+    and .modes == ["sloppy","strict"]) | .path] | sort) ==
+    ["test/built-ins/Promise/allKeyed/capability-resolve-throws-reject.js","test/built-ins/Promise/allKeyed/get-value-throws-reject.js","test/built-ins/Promise/allKeyed/getownproperty-throws.js","test/built-ins/Promise/allKeyed/invoke-resolve-error-reject.js","test/built-ins/Promise/allKeyed/invoke-resolve-get-error-reject.js","test/built-ins/Promise/allKeyed/invoke-then-error-reject.js","test/built-ins/Promise/allKeyed/invoke-then-get-error-reject.js","test/built-ins/Promise/allKeyed/ownkeys-throws.js","test/built-ins/Promise/allSettledKeyed/capability-resolve-throws-reject.js","test/built-ins/Promise/allSettledKeyed/get-value-throws-reject.js","test/built-ins/Promise/allSettledKeyed/getownproperty-throws.js","test/built-ins/Promise/allSettledKeyed/invoke-resolve-error-reject.js","test/built-ins/Promise/allSettledKeyed/invoke-resolve-get-error-reject.js","test/built-ins/Promise/allSettledKeyed/invoke-then-error-reject.js","test/built-ins/Promise/allSettledKeyed/invoke-then-get-error-reject.js","test/built-ins/Promise/allSettledKeyed/ownkeys-throws.js"]
   and ([.kernelOnly.proofs[] | select(.profile == "promiseDictionaryGate" and (.audit | length) == 1
     and .modes == ["sloppy","strict"]) | .path] | sort) ==
     ["test/built-ins/Promise/allKeyed/capability-executor-not-callable.js","test/built-ins/Promise/allKeyed/ctx-ctor-constructed.js","test/built-ins/Promise/allKeyed/ctx-ctor-throws.js","test/built-ins/Promise/allKeyed/ctx-non-ctor.js","test/built-ins/Promise/allSettledKeyed/capability-executor-not-callable.js","test/built-ins/Promise/allSettledKeyed/ctx-ctor-constructed.js","test/built-ins/Promise/allSettledKeyed/ctx-ctor-throws.js","test/built-ins/Promise/allSettledKeyed/ctx-non-ctor.js"]
@@ -915,6 +922,9 @@ def regularExpressionsAndScopes:
   and .profiles.usingShadow.files >= 1 and .profiles.usingShadow.variants == 2 * .profiles.usingShadow.files
   and .profiles.usingShadowAsync.files >= 1 and .profiles.usingShadowAsync.variants == 2 * .profiles.usingShadowAsync.files
   and .profiles.usingThen.files >= 1 and .profiles.usingThen.variants == 2 * .profiles.usingThen.files
+  and .profiles.shadowBase.files >= 6 and .profiles.shadowBase.variants == 2 * .profiles.shadowBase.files
+  and .profiles.shadowBaseProperty.files >= 11 and .profiles.shadowBaseProperty.variants == 2 * .profiles.shadowBaseProperty.files
+  and .profiles.shadowBaseCtor.files >= 1 and .profiles.shadowBaseCtor.variants == 2 * .profiles.shadowBaseCtor.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -1402,6 +1412,7 @@ def callbacksAndDescriptors:
   and .profiles.stringCodeHooks.files >= 1 and .profiles.stringCodeHooks.variants == 2 * .profiles.stringCodeHooks.files
   and .profiles.stringRaw.files >= 19 and .profiles.stringRaw.variants == 2 * .profiles.stringRaw.files
   and .profiles.stringRawGetter.files >= 3 and .profiles.stringRawGetter.variants == 2 * .profiles.stringRawGetter.files
+  and .profiles.stringRawTag.files >= 4 and .profiles.stringRawTag.variants == 2 * .profiles.stringRawTag.files
   and .profiles.descriptorFlow.files >= 18 and .profiles.descriptorFlow.variants == 2 * .profiles.descriptorFlow.files
   and .profiles.descriptorFlowHelper.files >= 14 and .profiles.descriptorFlowHelper.variants == 2 * .profiles.descriptorFlowHelper.files
   and .profiles.statementPair.files >= 32 and .profiles.statementPair.variants == 2 * .profiles.statementPair.files
@@ -2786,7 +2797,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 12997 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 13011 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1
