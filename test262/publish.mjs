@@ -759,6 +759,10 @@ export function differences(summary, rows) {
           ? "Two mapped values alternate with direct reads of the same iterator. Passing requires exact squares of 1 and 3"
         : r.reason === "Implementation-defined approximation"
           ? "Four Math.sin calls checked against the script's 1/65536 threshold in each mode"
+        : r.reason === "Proposal difference" && r.path.includes("/Iterator/prototype/")
+          ? (r.path.endsWith("/non-constructible.js")
+            ? "Proposal method checked separately. A missing method also throws TypeError when called with new"
+            : "Proposal method checked against both the installed and absent cases in the engine realm")
         : r.reason === "Proposal difference" ? "Private field installed on a nonextensible receiver (ES2025), first expected TypeError absent"
         : r.path.endsWith("/template-literal/division-after-template-tail.js")
           ? "Both source getters run. An equivalent spelling of either regular expression changes the assigned text and fails the last comparison"

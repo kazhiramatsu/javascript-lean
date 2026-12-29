@@ -17,6 +17,7 @@ import { validateAnnexDuplicate, observeAnnexDuplicate } from "./annex-local-ali
 import { validateAnnexGlobalCompletion, observeAnnexGlobalCompletion } from "./annex-global.mjs";
 import { validateAnnexScriptCompletion, observeAnnexScriptCompletion } from "./annex-script.mjs";
 import { observeSwitch, validateSwitch } from "./block-switch-result.mjs";
+import { iteratorProposalProfiles, validateIteratorProposal, observeIteratorProposals } from "./iterator-proposals.mjs";
 import { iteratorPowerProfile, validateIteratorPower, observeIteratorPower } from "./iterator-power.mjs";
 import { privateExponentProfile, validatePrivateExponent, observePrivateExponent } from "./private-exponent.mjs";
 import { powerBoundaryProfile, validatePowerBoundary, observePowerBoundary } from "./power-boundary.mjs";
@@ -68,6 +69,9 @@ export const diagnosticTemplates = Object.freeze({
   [renderingProfile]: "AsyncRendering",
   [clockProfile]: "AsyncDynamicClock",
   temporalClock: "TemporalClock",
+  iteratorProposalProperties: "IteratorProposalProperties",
+  iteratorProposalSurface: "IteratorProposalSurface",
+  iteratorProposalConstruct: "IteratorProposalConstruct",
   [iteratorPowerProfile]: "IteratorPower",
   [privateExponentProfile]: "PrivateExponent",
   [powerBoundaryProfile]: "PowerBoundary",
@@ -100,7 +104,7 @@ export function diagnosticReason(profile) {
   if (profile === "annexDuplicate") return "Global binding";
   if (profile === "annexGlobalCompletion" || profile === "annexScriptCompletion") return "Declaration completion";
   if (profile === "blockSwitchResult") return "Switch completion";
-  if (profile === closedProfile) return "Proposal difference";
+  if (profile === closedProfile || iteratorProposalProfiles.has(profile)) return "Proposal difference";
   if ([renderingProfile, regExpLiteralRenderingProfile, regExpReplacementRenderingProfile,
     templateDisplayProfile, arrowTemplateProfile, regExpStatementRenderingProfile].includes(profile)) {
     return "Implementation-defined rendering";
@@ -121,6 +125,7 @@ export function validateDiagnostic(row, profile) {
   if (profile === "asyncAtomicLocation") return validateAsyncAtomicLocation(row,profile);
   if (profile === "asyncAtomicWake") return validateAsyncAtomicWake(row,profile);
   if (profile === powerBoundaryProfile) return validatePowerBoundary(row,profile);
+  if (iteratorProposalProfiles.has(profile)) return validateIteratorProposal(row,profile);
   if (profile === iteratorPowerProfile) return validateIteratorPower(row,profile);
   if (profile === privateExponentProfile) return validatePrivateExponent(row,profile);
   if (profile === regExpStatementRenderingProfile) return validateRegExpStatementRendering(row,profile);
@@ -166,6 +171,7 @@ export function diagnosticCases(inventory) {
 }
 
 const promiseOrEdition = c =>
+  !iteratorProposalProfiles.has(c.profile) &&
   c.profile !== "asyncAtomicWake" &&
   c.profile !== "asyncAtomicLocation" &&
   c.profile !== "asyncAtomicPair" &&
@@ -199,6 +205,7 @@ export function observeDiagnosticSelection(all,harness) {
     + observeAsyncAtomicPair(all.filter(c => c.profile === "asyncAtomicPair"),harness)
     + observeAsyncAtomicLocation(all.filter(c => c.profile === "asyncAtomicLocation"),harness)
     + observeAsyncAtomicWake(all.filter(c => c.profile === "asyncAtomicWake"),harness)
+    + observeIteratorProposals(all.filter(c => iteratorProposalProfiles.has(c.profile)),harness)
     + observeIteratorPower(all.filter(c => c.profile === iteratorPowerProfile),harness)
     + observePrivateExponent(all.filter(c => c.profile === privateExponentProfile),harness)
     + (observeTemporal(all.filter(c => c.profile === "temporalClock"),harness)?.observations ?? 0)
