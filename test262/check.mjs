@@ -4921,8 +4921,11 @@ const modules = [
   "Test262IteratorZipRealm", "Test262IteratorZipCalls", "Test262IteratorZipRun",
   "Test262IteratorZipLaws", "Test262IteratorZipRead", "Test262IteratorZipScript",
   "Test262IteratorZipStrict", "Test262IteratorZip",
+  "Test262MathRandomDraw", "Test262MathRandomObserve", "Test262MathRandomLoop",
+  "Test262MathRandomRead", "Test262MathRandom",
 ];
 const checks = [
+  "Test262MathRandomTests",
   "Test262IteratorZipTests",
   "Test262MathScalarTests",
   "Test262DateHintAudit", "Test262DateHintBoundary", "Test262DateHintOrdinary",
@@ -7306,6 +7309,7 @@ const profiles = {
   mathDual: { phase: "positive", template: "MathDual" },
   mathRound: { phase: "positive", template: "MathRound" },
   mathScalar: { phase: "positive", template: "MathScalar" },
+  mathRandom: { phase: "positive", template: "MathRandom" },
   scalarConstructor: { phase: "positive", template: "ScalarConstructor" },
   scalarConstructorProbe: { phase: "positive", template: "ScalarConstructorProbe", includes: ["propertyHelper.js"] },
   scalarConstructorStrict: { phase: "positive", template: "ScalarConstructorStrict", includes: ["propertyHelper.js"] },
@@ -12064,6 +12068,7 @@ export function selectorFor(kind) {
   if (kind === "mathDual") return "test262/SuggestScalar.lean";
   if (kind === "mathRound") return "test262/SuggestScalar.lean";
   if (kind === "mathScalar") return "test262/SuggestScalar.lean";
+  if (kind === "mathRandom") return "test262/SuggestScalar.lean";
   if (kind.startsWith("scalarConstructor")) return "test262/SuggestScalar.lean";
   if (kind === "yieldRelation") return "test262/SuggestYieldSteps.lean";
   if (kind === "yieldWith" || kind === "yieldOperand") return "test262/SuggestYieldSteps.lean";

@@ -1732,6 +1732,7 @@ def typedArraysAndOperators:
   and .profiles.mathDual.files >= 2 and .profiles.mathDual.variants == 2 * .profiles.mathDual.files
   and .profiles.mathRound.files >= 1 and .profiles.mathRound.variants == 2 * .profiles.mathRound.files
   and .profiles.mathScalar.files >= 4 and .profiles.mathScalar.variants == 2 * .profiles.mathScalar.files
+  and .profiles.mathRandom.files >= 1 and .profiles.mathRandom.variants == 2 * .profiles.mathRandom.files
   and .profiles.scalarConstructor.files >= 2 and .profiles.scalarConstructor.variants == 2 * .profiles.scalarConstructor.files
   and .profiles.scalarConstructorProbe.files >= 1 and .profiles.scalarConstructorProbe.variants == 2 * .profiles.scalarConstructorProbe.files
   and .profiles.scalarConstructorStrict.files >= 1 and .profiles.scalarConstructorStrict.variants == .profiles.scalarConstructorStrict.files

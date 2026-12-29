@@ -33,14 +33,14 @@ example : accepted false "var returnCallCount=0;var underlying={next(){return {v
 
 example : accepted true "var log=[];function makeIter(name,length){var count=0;return {next(){count++;log.push('call '+name+' next');return {done:count>length};},return(){log.push('unexpected call '+name+' return');}};}var it=Iterator.zip([makeIter('z',2),makeIter('b',2),makeIter('q',2)],{mode:'strict'});it.next();it.next();log.length=0;var result=it.next();assert.sameValue(result.done,true);assert.compareArray(log,['call z next','call b next','call q next']);" = true := by kernel_rfl
 
-#print axioms Zip.first_failure
-#print axioms Zip.Probed.complete
-#print axioms Zip.yielded
-#print axioms Zip.Columns.sublist
-#print axioms Zip.keyed_order
-#print axioms Zip.resume_iff
-#print axioms Zip.collect_iff
-#print axioms Zip.padding_live
-#print axioms Zip.keyed_failure
-#print axioms IteratorZip.passBoth
+#print axioms JsProof.Objects.Iteration.Zip.first_failure
+#print axioms JsProof.Objects.Iteration.Zip.Probed.complete
+#print axioms JsProof.Objects.Iteration.Zip.yielded
+#print axioms JsProof.Objects.Iteration.Zip.Columns.sublist
+#print axioms JsProof.Objects.Iteration.Zip.keyed_order
+#print axioms JsProof.Objects.Iteration.Zip.resume_iff
+#print axioms JsProof.Objects.Iteration.Zip.collect_iff
+#print axioms JsProof.Objects.Iteration.Zip.padding_live
+#print axioms JsProof.Objects.Iteration.Zip.keyed_failure
+#print axioms JsProof.Test262.IteratorZip.passBoth
 end JsProof.Test262.IteratorZip.Checks

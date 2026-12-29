@@ -50465,5 +50465,8 @@
     "test/built-ins/Math/trunc/Math.trunc_PosDecimal.js"
   ],
   "iteratorZip": [],
-  "iteratorZipArray": []
+  "iteratorZipArray": [],
+  "mathRandom": [
+    "test/built-ins/Math/random/S15.8.2.14_A1.js"
+  ]
 }
