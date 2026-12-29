@@ -49232,5 +49232,8 @@
   "descriptorGlobalSlotHelper": [
     "test/built-ins/Object/defineProperties/15.2.3.7-6-a-24.js",
     "test/built-ins/Object/defineProperty/15.2.3.6-4-45.js"
+  ],
+  "arrayLocaleArgs": [
+    "test/built-ins/Array/prototype/toLocaleString/invoke-element-tolocalestring.js"
   ]
 }

@@ -236,6 +236,33 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
       return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],features:["resizable-arraybuffer"],
         includes,harness:[...row.harness,...includes]}];
     }
+    if (f.profile === "arrayLocaleElements") {
+      const includes=[], features=[];
+      return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],modes:["sloppy","strict"],
+        features,includes,harness:[...row.harness,...includes]}];
+    }
+    if (f.profile === "arrayLocaleStrict") {
+      const includes=[], features=[];
+      return [f.path,{...row,path:f.path,sha256:f.sha256,flags:["onlyStrict"],modes:["strict"],
+        features,includes,harness:[...row.harness,...includes]}];
+    }
+    if (f.profile === "arrayReserve") {
+      const includes=[], features=f.path.includes("length-exceeding-array-length-limit")
+        ? ["change-array-by-copy","exponentiation"] : /(?:proxied|species-undef)/.test(f.path) ? ["Proxy"] : [];
+      return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],modes:["sloppy","strict"],
+        features,includes,harness:[...row.harness,...includes]}];
+    }
+    if (f.profile === "arrayHigh") {
+      const includes=[], features=["exponentiation"];
+      return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],modes:["sloppy","strict"],
+        features,includes,harness:[...row.harness,...includes]}];
+    }
+    if (f.profile === "arrayHighList") {
+      const includes=["compareArray.js"], features=f.path.includes("/toSpliced/")
+        ? ["change-array-by-copy","exponentiation"] : ["exponentiation"];
+      return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],modes:["sloppy","strict"],
+        features,includes,harness:[...row.harness,...includes]}];
+    }
     if (f.profile === "typedSetSameGrow") {
       const includes=["testTypedArray.js","compareArray.js"];
       return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],
@@ -382,11 +409,11 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.divergences.files, 0);
   assert.equal(summary.moduleOutcomes.positive.diagnostics,1);
   assert.equal(summary.moduleOutcomes.positive.matched,0);
-  assert.deepEqual(summary.findings, { files: 411, variants: 777 });
+  assert.deepEqual(summary.findings, { files: 440, variants: 833 });
   assert.equal(summary.pending["Proposal difference"], 132);
   assert.equal(summary.pending["Implementation-defined rendering"], 28);
   assert.equal(summary.pending["Implementation-defined approximation"], 7);
-  assert.equal(summary.pending["Host assumption"], 73);
+  assert.equal(summary.pending["Host assumption"], 102);
   assert.equal(summary.pending["Enumeration order"], 1);
   assert.equal(summary.pending["Global binding"], 2);
   assert.equal(summary.pending["Declaration completion"], 32);
@@ -503,6 +530,38 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
     const base=files.get(item.path);
     assert.throws(()=>route(base,"typedSortGate"),/diagnostic cannot receive coverage/);
     for (const patch of [{features:[]},{includes:[]},{sha256:""},{modes:["strict"]},{flags:["onlyStrict"]},{harness:[]}]) {
+      const changed=new Map(files);
+      changed.set(item.path,{...base,...patch});
+      assert.throws(()=>coverage({...corpus,files:changed},[],[],[],reports));
+    }
+  }
+  assert.equal(notes.split("The host separator allows the locale result to fit in an ECMAScript string after all element calls.").length-1,2);
+  assert.equal(notes.split("The host separator fits the result of both strict boolean receiver tests.").length-1,2);
+  for (const item of reports.filter(f=>f.profile === "arrayLocaleElements" || f.profile === "arrayLocaleStrict")) {
+    const base=files.get(item.path);
+    assert.throws(()=>route(base,"arrayJoinGrowth"),/diagnostic cannot receive coverage/);
+    for (const patch of [{features:["Temporal"]},{includes:["not-a-helper.js"]},{sha256:""},{modes:["sloppy"]},{flags:["generated"]},{harness:[]}]) {
+      const changed=new Map(files);
+      changed.set(item.path,{...base,...patch});
+      assert.throws(()=>coverage({...corpus,files:changed},[],[],[],reports));
+    }
+  }
+  assert.equal(notes.split("Powers of two in the source are exact. The proof distinguishes excessive array lengths from the safe integer limit.").length-1,10);
+  for (const item of reports.filter(f=>f.profile === "arrayReserve")) {
+    const base=files.get(item.path);
+    assert.throws(()=>route(base,"arrayJoinGrowth"),/diagnostic cannot receive coverage/);
+    for (const patch of [{features:["Temporal"]},{includes:["not-a-helper.js"]},{sha256:""},{modes:["sloppy"]},{flags:["generated"]},{harness:[]}]) {
+      const changed=new Map(files);
+      changed.set(item.path,{...base,...patch});
+      assert.throws(()=>coverage({...corpus,files:changed},[],[],[],reports));
+    }
+  }
+  assert.equal(notes.split("Exponentiation gives exactly 2^53. The proof follows the length write and any preceding sparse property changes.").length-1,9);
+  assert.equal(notes.split("Exponentiation gives exactly 2^53. The proof checks the copied list and the exact sparse keys read, moved or deleted.").length-1,6);
+  for (const item of reports.filter(f=>f.profile === "arrayHigh" || f.profile === "arrayHighList")) {
+    const base=files.get(item.path);
+    assert.throws(()=>route(base,"arrayJoinGrowth"),/diagnostic cannot receive coverage/);
+    for (const patch of [{features:["Temporal"]},{includes:["not-a-helper.js"]},{sha256:""},{modes:["sloppy"]},{flags:["generated"]},{harness:[]}]) {
       const changed=new Map(files);
       changed.set(item.path,{...base,...patch});
       assert.throws(()=>coverage({...corpus,files:changed},[],[],[],reports));

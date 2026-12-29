@@ -206,6 +206,9 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "descriptorIntrinsicSlotHelper" ||
         profile === "descriptorGlobalSlot" ||
         profile === "descriptorGlobalSlotHelper" ||
+        profile === "arrayLocaleElements" || profile === "arrayLocaleStrict" || profile === "arrayLocaleArgs" ||
+        profile === "arrayReserve" ||
+        profile === "arrayHigh" || profile === "arrayHighList" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;

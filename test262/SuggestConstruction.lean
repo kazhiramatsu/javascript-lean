@@ -36,6 +36,7 @@ import Test262TypedJoin
 import Test262TypedWindowDiff
 import Test262TypedInternal
 import Test262TypedJoinDetach
+import Test262ArrayLocaleElementsArgs
 import Test262ArrayJoinGrowth
 import Test262TypedJoinGrowth
 import Test262TypedJoinOnce
@@ -1002,6 +1003,12 @@ private def choose (kind header body : String) : Option String :=
   | ["typedJoinDetach"] => do
     guard (headerOK header)
     guard (typedJoinDetachCandidate body)
+    return kind
+  | ["arrayLocaleArgs"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayLocaleElements.Args.lexAll body | none
+    let xs ← ArrayLocaleElements.Args.parse ts
+    guard (ArrayLocaleElements.Args.verify xs)
     return kind
   | ["arrayJoinGrowth"] => do
     guard (headerOK header)

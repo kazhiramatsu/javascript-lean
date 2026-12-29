@@ -2053,5 +2053,150 @@
     "path": "test/built-ins/Array/prototype/toLocaleString/user-provided-tolocalestring-shrink.js",
     "profile": "arrayLocaleResize",
     "sha256": "796db74e847333ca59642f720d0dbf58e8a9d937665762ee506b644a641afc8f"
+  },
+  {
+    "path": "test/built-ins/Array/prototype/toLocaleString/S15.4.4.3_A1_T1.js",
+    "profile": "arrayLocaleElements",
+    "sha256": "a23f0e9668bd18a67a375cb70b878e1977e9bae5afc67812d8c6ba50090214ae"
+  },
+  {
+    "path": "test/built-ins/Array/prototype/toLocaleString/S15.4.4.3_A3_T1.js",
+    "profile": "arrayLocaleElements",
+    "sha256": "4ac1617b362e45598f5fb6e0b6040b87cb9768b2b55b45bbd6185a1dca13f40d"
+  },
+  {
+    "path": "test/built-ins/Array/prototype/toLocaleString/primitive_this_value.js",
+    "profile": "arrayLocaleStrict",
+    "sha256": "616a7b9c91272c02e23e048d9f2178f9b9a8fb3a3d2cc43993488bc501c8e12c"
+  },
+  {
+    "path": "test/built-ins/Array/prototype/toLocaleString/primitive_this_value_getter.js",
+    "profile": "arrayLocaleStrict",
+    "sha256": "bb0ab6e1abb9436514f510c89e862427e0ff5d483a5e18215379a3890d06e375"
+  },
+  {
+    "path": "test/built-ins/Array/prototype/map/create-non-array-invalid-len.js",
+    "profile": "arrayReserve",
+    "sha256": "d5afce33802584b6f12feecbdcd3f5e5169320d357e71b54667e8edaf753ce35"
+  },
+  {
+    "path": "test/built-ins/Array/prototype/map/create-species-undef-invalid-len.js",
+    "profile": "arrayReserve",
+    "sha256": "9d8f8aba82e2c6597bbe5781cccadd5c911873a74f2c2277368ad47d92cb2a20"
+  },
+  {
+    "path": "test/built-ins/Array/prototype/slice/create-non-array-invalid-len.js",
+    "profile": "arrayReserve",
+    "sha256": "f882459d9379ad5f45fa8564c3d3b4dfd7088562638f3af27858e074b6adaf42"
+  },
+  {
+    "path": "test/built-ins/Array/prototype/slice/create-proxied-array-invalid-len.js",
+    "profile": "arrayReserve",
+    "sha256": "c52406c83691de6bb1b87680515f66d4c50b8bcbc62f5b7becc1ba84e40eafd9"
+  },
+  {
+    "path": "test/built-ins/Array/prototype/splice/create-non-array-invalid-len.js",
+    "profile": "arrayReserve",
+    "sha256": "5e83493a02f9b542f1a599bc4a1f06eed9fb65ca0c3a0246ab1994c58989388b"
+  },
+  {
+    "path": "test/built-ins/Array/prototype/splice/create-species-undef-invalid-len.js",
+    "profile": "arrayReserve",
+    "sha256": "a679d1b4f6571e5dd254ec295c34ec7aab4f241319e9ec55d05456d66a66c881"
+  },
+  {
+    "path": "test/built-ins/Array/prototype/toReversed/length-exceeding-array-length-limit.js",
+    "profile": "arrayReserve",
+    "sha256": "cc92a783ec0975d3b704f4b3e1139731d1fe42726ce18bf2676bf1abefb5182c"
+  },
+  {
+    "path": "test/built-ins/Array/prototype/toSorted/length-exceeding-array-length-limit.js",
+    "profile": "arrayReserve",
+    "sha256": "67c9a67144cc0c8bcd7e50ebace4eba90459e365f19c3c36419826c22064e451"
+  },
+  {
+    "path": "test/built-ins/Array/prototype/toSpliced/length-exceeding-array-length-limit.js",
+    "profile": "arrayReserve",
+    "sha256": "c21e45fa796cb18144eca3e95141e960645151af71af6d29f65dd2cdf7a9eedd"
+  },
+  {
+    "path": "test/built-ins/Array/prototype/with/length-exceeding-array-length-limit.js",
+    "profile": "arrayReserve",
+    "sha256": "36eb0dff49d074cc7b31f3b92bf2a59ca08102cfb9eaecb3f5c5880a4780aa0f"
+  },
+  {
+    "path": "test/built-ins/Array/prototype/pop/clamps-to-integer-limit.js",
+    "profile": "arrayHigh",
+    "sha256": "7115df0d0ecea2e4d7eba9ede1b8fcf22e1d85487678c61e74ae1f4d88323ab4"
+  },
+  {
+    "path": "test/built-ins/Array/prototype/pop/length-near-integer-limit.js",
+    "profile": "arrayHigh",
+    "sha256": "ec3854460f7a72a29e70efbb519ac0e21a7596f515df2324a005e6bc3cf67eab"
+  },
+  {
+    "path": "test/built-ins/Array/prototype/push/clamps-to-integer-limit.js",
+    "profile": "arrayHigh",
+    "sha256": "5beec801c694eca8622a064483174e1477d288488eaefbceae2534b4f11c445e"
+  },
+  {
+    "path": "test/built-ins/Array/prototype/push/length-near-integer-limit.js",
+    "profile": "arrayHigh",
+    "sha256": "186e5a411922854b563c53563c5b0d5314a5a38a58524ffae595e6fd50fd2324"
+  },
+  {
+    "path": "test/built-ins/Array/prototype/push/throws-if-integer-limit-exceeded.js",
+    "profile": "arrayHigh",
+    "sha256": "8d5d53df4e44a635bf5b9c04f818135ca270a06ce405ceb67216f8768545f5ce"
+  },
+  {
+    "path": "test/built-ins/Array/prototype/splice/clamps-length-to-integer-limit.js",
+    "profile": "arrayHigh",
+    "sha256": "67a63c8e1949311cadf14faf050db229da8f0976b8dbe0b853edd4b48ef9a9c4"
+  },
+  {
+    "path": "test/built-ins/Array/prototype/splice/throws-if-integer-limit-exceeded.js",
+    "profile": "arrayHigh",
+    "sha256": "977c92b178a6af83678dcc6d16807e51e99953e65b2423805af88701724b2114"
+  },
+  {
+    "path": "test/built-ins/Array/prototype/unshift/clamps-to-integer-limit.js",
+    "profile": "arrayHigh",
+    "sha256": "70ce2fa0a12ec9607ab4cf6718f38970f962318d4e155316f57509fa7e060ce9"
+  },
+  {
+    "path": "test/built-ins/Array/prototype/unshift/throws-if-integer-limit-exceeded.js",
+    "profile": "arrayHigh",
+    "sha256": "28283b53d3a3a0ce0e7764d5c8bb804d7856d5fb7ce44254e90f1611396cdd53"
+  },
+  {
+    "path": "test/built-ins/Array/prototype/slice/length-exceeding-integer-limit-proxied-array.js",
+    "profile": "arrayHighList",
+    "sha256": "475e0b135b8a218fff681ab62bfd29d02d22629ff7c53f3e915fc5f30d6ab950"
+  },
+  {
+    "path": "test/built-ins/Array/prototype/slice/length-exceeding-integer-limit.js",
+    "profile": "arrayHighList",
+    "sha256": "92cdd37f32b339c53c9a827aa656a3fc233957ca8e8f52ba7e0432b4454778c6"
+  },
+  {
+    "path": "test/built-ins/Array/prototype/splice/length-and-deleteCount-exceeding-integer-limit.js",
+    "profile": "arrayHighList",
+    "sha256": "2696b40845ddc900d76d2eea47c7f44401fc252826d8674a3c57ab756a735146"
+  },
+  {
+    "path": "test/built-ins/Array/prototype/splice/length-exceeding-integer-limit-shrink-array.js",
+    "profile": "arrayHighList",
+    "sha256": "441386470d2365d364c8ab3c7915985940985a7091b9cd42fbc12c4c89fc4a9f"
+  },
+  {
+    "path": "test/built-ins/Array/prototype/splice/length-near-integer-limit-grow-array.js",
+    "profile": "arrayHighList",
+    "sha256": "5be580f92663b895b944b8c095ad706e23701209ddd1983cbd5b68317c01ef7f"
+  },
+  {
+    "path": "test/built-ins/Array/prototype/toSpliced/length-clamped-to-2pow53minus1.js",
+    "profile": "arrayHighList",
+    "sha256": "551fb2ec45a075966cc787eb3b349fd5afea782068cbf512b2a31814746a59fb"
   }
 ]

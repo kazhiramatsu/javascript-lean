@@ -864,6 +864,16 @@ export function differences(summary, rows) {
           ? "A comparison resizes the store during Array.prototype.sort. Growth assumes numeric order. Shrinkage admits any permutation."
         : r.reason === "Host assumption" && /\/Array\/prototype\/toLocaleString\/(?:resizable-buffer|user-provided-tolocalestring-(?:grow|shrink))\.js$/.test(r.path)
           ? "Borrowed locale conversion observes each live element, assuming ASCII digits for the numeric strings."
+        : r.reason === "Host assumption" && /\/Array\/prototype\/toLocaleString\/S15\.4\.4\.3_A[13]_T1\.js$/.test(r.path)
+          ? "The host separator allows the locale result to fit in an ECMAScript string after all element calls."
+        : r.reason === "Host assumption" && /\/Array\/prototype\/toLocaleString\/primitive_this_value(?:_getter)?\.js$/.test(r.path)
+          ? "The host separator fits the result of both strict boolean receiver tests."
+        : r.reason === "Host assumption" && /\/Array\/prototype\/(?:map|slice|splice|toReversed|toSorted|toSpliced|with)\/(?:create-.*-invalid-len|length-exceeding-array-length-limit)\.js$/.test(r.path)
+          ? "Powers of two in the source are exact. The proof distinguishes excessive array lengths from the safe integer limit."
+        : r.reason === "Host assumption" && /\/Array\/prototype\/(?:pop|push|splice|unshift)\/(?:clamps-(?:length-)?to-integer-limit|length-near-integer-limit|throws-if-integer-limit-exceeded)\.js$/.test(r.path)
+          ? "Exponentiation gives exactly 2^53. The proof follows the length write and any preceding sparse property changes."
+        : r.reason === "Host assumption" && /\/Array\/prototype\/(?:slice|splice|toSpliced)\/(?:length-(?:and-deleteCount-)?exceeding-integer-limit(?:-proxied-array|-shrink-array)?|length-near-integer-limit-grow-array|length-clamped-to-2pow53minus1)\.js$/.test(r.path)
+          ? "Exponentiation gives exactly 2^53. The proof checks the copied list and the exact sparse keys read, moved or deleted."
         : r.reason === "Host assumption" ? "Successful with bounded monotone readings that advance beyond 100 ms"
         : r.path === "test/language/statements/async-function/evaluation-body.js"
           ? "Missing Promise executor leaves a TypeError rejection after the assertion passes"
