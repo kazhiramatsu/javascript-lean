@@ -1378,6 +1378,7 @@ const groups = {
   ReplayIteratorProposalResult: ["IteratorProposalResult"],
   ReplayIteratorProposalInterleave: ["IteratorProposalInterleave"],
   ReplayIteratorProposalClosing: ["IteratorProposalClosing"],
+  ReplayIteratorProposalInherited: ["IteratorProposalInherited"],
   ReplayIteratorPower: ["IteratorPower"],
   ReplayIteratorMapped: ["IteratorMapped"],
   ReplayIteratorForeignWrapper: ["IteratorForeignWrapper"],

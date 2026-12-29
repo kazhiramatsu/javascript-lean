@@ -1493,5 +1493,15 @@
     "path": "test/built-ins/Iterator/prototype/windows/return-is-not-forwarded-after-exhaustion.js",
     "profile": "iteratorProposalClosing",
     "sha256": "33159e91617e2c8595d4f7b324f3d8977c1d9a3546131a3c50b83066fad80481"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/underlying-iterator-not-closed-when-step-throws.js",
+    "profile": "iteratorProposalInherited",
+    "sha256": "ef5b54a1230bd64b1419044015d854e50bd31dc4205d5175f16951922fa58c25"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/underlying-iterator-not-closed-when-step-throws.js",
+    "profile": "iteratorProposalInherited",
+    "sha256": "077be0f7052149fbdf4d9743e3c97485f43d9f9094d9549a0cfc98e1e3b42e73"
   }
 ]
