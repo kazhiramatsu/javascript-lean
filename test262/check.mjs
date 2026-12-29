@@ -28,6 +28,7 @@ import { keyDiagnostics, keyFiles, keyProfile, observeKeyDifference } from "./ke
 import { validateUnrelated, observeUnrelated } from "./string-edition.mjs";
 import { metaPath, metaProfile, validateMeta } from "./import-meta.mjs";
 import { concatProfile, concatPath, concatMetadata, concatStepPath, concatStepMessage, validateConcatStep } from "./iterator-concat.mjs";
+import { shadowFeature, shadowRealmProfile, shadowRealmMetadata, observeShadow } from "./shadow-runtime.mjs";
 import { immutableFeature, typedImmutableProfile, typedImmutableMetadata,
   observeImmutable } from "./immutable-runtime.mjs";
 import { upsertProfile, upsertPath, upsertMetadata } from "./upsert.mjs";
@@ -5256,8 +5257,20 @@ const modules = [
   "Test262StringRawGetterInstall", "Test262StringRawGetterObserve", "Test262StringRawGetterReplace",
   "Test262StringRawGetterRun", "Test262StringRawGetterTerms", "Test262StringRawGetterRead",
   "Test262StringRawGetter",
+  "Test262ShadowBaseRealm", "Test262ShadowBaseProbe", "Test262ShadowBaseOutcome",
+  "Test262ShadowBaseRead", "Test262ShadowBase",
+  "Test262PromiseDictionaryRejection", "Test262PromiseDictionaryJobs",
+  "Test262PromiseDictionaryAbruptRead", "Test262PromiseDictionaryAbruptRealm",
+  "Test262PromiseDictionaryAbruptLookup", "Test262PromiseDictionaryAbruptExecute",
+  "Test262PromiseDictionaryAbruptRun", "Test262PromiseDictionaryAbrupt",
+  "Test262StringRawTagFrame", "Test262StringRawTagModel", "Test262StringRawTagRun",
+  "Test262StringRawTagRead", "Test262StringRawTag",
 ];
 const checks = [
+  "Test262StringRawTagAudit", "Test262StringRawTagBoundary", "Test262StringRawTagOrdinary",
+  "Test262StringRawTagWrong",
+  "Test262PromiseDictionaryAbruptTests",
+  "Test262ShadowBaseTests",
   "Test262StringRawGetterAudit", "Test262StringRawGetterBoundary", "Test262StringRawGetterOrdinary",
   "Test262StringRawGetterWrong",
   "Test262PromiseDictionaryGateTests",
@@ -7864,6 +7877,10 @@ const profiles = {
   promiseDictionarySurfaceConstruct: { phase: "positive", template: "PromiseDictionarySurfaceConstruct", includes: ["isConstructor.js"] },
   promiseDictionarySurfaceTry: { phase: "positive", template: "PromiseDictionarySurfaceTry", includes: ["propertyHelper.js"] },
   promiseDictionaryGate: { phase: "positive", template: "PromiseDictionaryGate" },
+  shadowBase: { phase: "positive", template: "ShadowBase" },
+  shadowBaseProperty: { phase: "positive", template: "ShadowBaseProperty", includes: ["propertyHelper.js"] },
+  shadowBaseCtor: { phase: "positive", template: "ShadowBaseCtor", includes: ["isConstructor.js"] },
+  promiseDictionaryAbrupt: { phase: "positive", template: "PromiseDictionaryAbrupt", includes: ["asyncHelpers.js"] },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -9309,6 +9326,7 @@ const profiles = {
   stringCodeHooks: { phase: "positive", template: "StringCodeHooks" },
   stringRaw: { phase: "positive", template: "StringRaw" },
   stringRawGetter: { phase: "positive", template: "StringRawGetter" },
+  stringRawTag: { phase: "positive", template: "StringRawTag" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -10205,6 +10223,10 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/String/raw/return-the-string-value-from-template.js","stringRawTag"],
+  ["test/built-ins/String/raw/special-characters.js","stringRawTag"],
+  ["test/built-ins/String/raw/template-substitutions-are-appended-on-same-index.js","stringRawTag"],
+  ["test/built-ins/String/raw/zero-literal-segments.js","stringRawTag"],
   ["test/built-ins/String/raw/returns-abrupt-from-next-key.js","stringRawGetter"],
   ["test/built-ins/String/raw/template-length-throws.js","stringRawGetter"],
   ["test/built-ins/String/raw/template-raw-throws.js","stringRawGetter"],
@@ -10818,6 +10840,7 @@ export function route(row, profile) {
   }
   if (profile === "regExpGlobalPrint" || row.path === arrayPrintPath) printMetadata(row,profile);
   if (concatProfile(profile) || concatPath(row.path)) concatMetadata(row,profile);
+  if (shadowFeature(profile) || shadowRealmProfile(row.path)) return shadowRealmMetadata(row,profile);
   if (immutableFeature(profile) || typedImmutableProfile(row.path)) return typedImmutableMetadata(row,profile);
   if (upsertProfile(profile) || upsertPath(row.path)) upsertMetadata(row,profile);
   if (usesAtomicPermit(row,profile)) return atomicPermitMetadata(row,profile);
@@ -11731,6 +11754,7 @@ function requireCallerFeature() {
 
 export function observe({ row, source, profile }, harness) {
   assert.ok(!concatProfile(profile) && !concatPath(row.path), "Iterator.concat needs the separate native runtime");
+  assert.ok(!shadowFeature(profile) && !shadowRealmProfile(row.path), "ShadowRealm requires its isolated child");
   assert.ok(!immutableFeature(profile) && !typedImmutableProfile(row.path), "immutable buffers need their native runtime");
   assert.ok(!upsertProfile(profile) && !upsertPath(row.path), "upsert needs the separate native runtime");
   assert.ok(!temporalProfile(profile), "Temporal needs its own native runtime");
@@ -12510,7 +12534,8 @@ export async function prove(work, worker = 0, onProgress = () => {}, jobs = 1) {
 const usesCache = c => isReuse(c.profile) || isOnce(c.profile);
 
 export function ordinaryScript(c) {
-  return !immutableFeature(c.profile) && !typedImmutableProfile(c.row.path) &&
+  return !shadowFeature(c.profile) && !shadowRealmProfile(c.row.path) &&
+    !immutableFeature(c.profile) && !typedImmutableProfile(c.row.path) &&
     !atomicRetryProfile(c.profile) && !atomicAgentProfile(c.profile) && !concatProfile(c.profile) && !upsertProfile(c.profile) && !temporalProfile(c.profile) &&
     !dormant(c.profile) && !usesCache(c) && !activeImport(c.profile) && !synchronousOptions(c.profile) &&
     !c.row.flags.some(f => f === "module" || f === "async");
@@ -12545,12 +12570,13 @@ function compareCases(work, diagnose = false) {
   const activeObservations = reused.sync + observeActive(work.cases.filter(c => activeImport(c.profile)), work.inventory.harness);
   const optionObservations = observeOptions(work.cases.filter(c => synchronousOptions(c.profile)), work.inventory.harness);
   const iteratorConcat = observeConcat(work.cases.filter(c => concatProfile(c.profile)), work.inventory.harness);
+  const shadowRealm = observeShadow(work.cases.filter(c => shadowFeature(c.profile)),work.inventory.harness);
   const immutable = observeImmutable(work.cases.filter(c => immutableFeature(c.profile)),work.inventory.harness);
   const upsert = observeUpsert(work.cases.filter(c => upsertProfile(c.profile)), work.inventory.harness);
   const temporal = observeTemporal(work.cases.filter(c => temporalProfile(c.profile)), work.inventory.harness);
   let observations = asyncObservations + moduleObservations + dormantObservations +
     activeObservations + optionObservations + (temporal?.observations ?? 0) + (upsert?.observations ?? 0) +
-    (iteratorConcat?.observations ?? 0) + (immutable?.observations ?? 0);
+    (iteratorConcat?.observations ?? 0) + (immutable?.observations ?? 0) + (shadowRealm?.observations ?? 0);
   observations += observeAtomicRetry(work.cases.filter(c => atomicRetryProfile(c.profile)),work.inventory.harness);
   const agents = work.cases.filter(c => atomicAgentProfile(c.profile));
   observations += observeAtomicAgent(agents,work.inventory.harness);
@@ -12565,7 +12591,7 @@ function compareCases(work, diagnose = false) {
     }
   }
   if (failures.length) throw new AggregateError(failures, "Script comparisons failed");
-  return { observations, temporal, upsert, immutable, iteratorConcat, dormantObservations, activeObservations, optionObservations,
+  return { observations, temporal, upsert, immutable, shadowRealm, iteratorConcat, dormantObservations, activeObservations, optionObservations,
     asyncObservations, moduleObservations, asyncModuleObservations };
 }
 
@@ -12886,6 +12912,7 @@ export function selectorFor(kind) {
   if (["typedSetCoerce"].includes(kind)) return "test262/SuggestTypedStatic.lean";
   if (["typedSetResize"].includes(kind)) return "test262/SuggestTypedStatic.lean";
   if (["typedSetCastResize"].includes(kind)) return "test262/SuggestTypedStatic.lean";
+  if (shadowFeature(kind)) return "test262/SuggestShadowRealm.lean";
   if (immutableFeature(kind)) return "test262/SuggestTypedStatic.lean";
   if (["typedChangePreserves","typedSetSameResize","typedSliceCast","typedSetRetry",
       "typedNaNCopy","typedNaNOrigin","typedNaNCompare"].includes(kind)) return "test262/SuggestTypedStatic.lean";
@@ -13340,6 +13367,12 @@ export function generalScriptProfile(helpers) {
 export function suggestionInputs(inventory) {
   const candidates = [];
   for (const row of inventory.files.values()) {
+    if (shadowRealmProfile(row.path)) {
+      const profile = shadowRealmProfile(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
     if (row.path === evalSpreadPath || noDiagnostic.includes(row.path) || isDiagnostic(row.path) || publicationPath(row.path) || callTailPath(row.path) || tailPath(row.path) || regionPath(row.path) || sumPath(row.path) || variantPath(row.path) || regExpSetFoldPath(row.path) || unicodeGap.includes(row.path) || keyProfile(row.path) || environmentChange(row.path)) continue;
     if (row.path === bindingPath || row.path === typedPath) continue;
     if (uint8LimitDifference(row.path)) {

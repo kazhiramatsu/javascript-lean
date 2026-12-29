@@ -247,6 +247,8 @@ const groups = {
   ReplayStackProxy: ["StackProxy","StackProxyAround","StackProxyPair"],
   ReplayPromiseDictionarySurface: ["PromiseDictionarySurface","PromiseDictionarySurfaceProperty","PromiseDictionarySurfaceConstruct","PromiseDictionarySurfaceTry"],
   ReplayPromiseDictionaryGate: ["PromiseDictionaryGate"],
+  ReplayShadowBase: ["ShadowBase","ShadowBaseProperty","ShadowBaseCtor"],
+  ReplayPromiseDictionaryAbrupt: ["PromiseDictionaryAbrupt"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],
@@ -1796,6 +1798,7 @@ const groups = {
   ReplayStringCodeHooks: ["StringCodeHooks"],
   ReplayStringRaw: ["StringRaw"],
   ReplayStringRawGetter: ["StringRawGetter"],
+  ReplayStringRawTag: ["StringRawTag"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

@@ -484,6 +484,9 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "promiseDictionarySurface" || profile === "promiseDictionarySurfaceProperty" || profile === "promiseDictionarySurfaceConstruct" || profile === "promiseDictionarySurfaceTry" ||
         profile === "promiseDictionaryGate" ||
         profile === "stringRawGetter" ||
+        profile === "shadowBase" || profile === "shadowBaseProperty" || profile === "shadowBaseCtor" ||
+        profile === "promiseDictionaryAbrupt" ||
+        profile === "stringRawTag" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;

@@ -692,6 +692,7 @@ export function compareAssignments(harness) {
     ["StringCodeHooks",5,3,"false"],
     ["StringRaw",8,5,"false"],
     ["StringRawGetter",4,2,"false"],
+    ["StringRawTag",4,3,"false"],
     ["DescriptorDiagnostic",2,2,"properties"],
   ]) {
     for (const [suffix, total, valid, include = helper] of [

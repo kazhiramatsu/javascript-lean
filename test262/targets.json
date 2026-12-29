@@ -50107,6 +50107,7 @@
   "promiseDictionarySurfaceProperty": [],
   "promiseDictionarySurfaceConstruct": [],
   "promiseDictionaryGate": [],
+  "promiseDictionaryAbrupt": [],
   "mathSumClose": [],
   "generatorResource": [
     "test/language/statements/using/initializer-disposed-at-end-of-generatorbody.js"
@@ -51583,5 +51584,35 @@
     "test/built-ins/String/raw/returns-abrupt-from-next-key.js",
     "test/built-ins/String/raw/template-length-throws.js",
     "test/built-ins/String/raw/template-raw-throws.js"
+  ],
+  "shadowBase": [
+    "test/built-ins/ShadowRealm/extensibility.js",
+    "test/built-ins/ShadowRealm/instance.js",
+    "test/built-ins/ShadowRealm/proto.js",
+    "test/built-ins/ShadowRealm/prototype/evaluate/proto.js",
+    "test/built-ins/ShadowRealm/prototype/importValue/proto.js",
+    "test/built-ins/ShadowRealm/prototype/proto.js"
+  ],
+  "shadowBaseProperty": [
+    "test/built-ins/ShadowRealm/descriptor.js",
+    "test/built-ins/ShadowRealm/instance-extensibility.js",
+    "test/built-ins/ShadowRealm/length.js",
+    "test/built-ins/ShadowRealm/name.js",
+    "test/built-ins/ShadowRealm/prototype/Symbol.toStringTag.js",
+    "test/built-ins/ShadowRealm/prototype/evaluate/descriptor.js",
+    "test/built-ins/ShadowRealm/prototype/evaluate/length.js",
+    "test/built-ins/ShadowRealm/prototype/evaluate/name.js",
+    "test/built-ins/ShadowRealm/prototype/importValue/descriptor.js",
+    "test/built-ins/ShadowRealm/prototype/importValue/length.js",
+    "test/built-ins/ShadowRealm/prototype/importValue/name.js"
+  ],
+  "shadowBaseCtor": [
+    "test/built-ins/ShadowRealm/constructor.js"
+  ],
+  "stringRawTag": [
+    "test/built-ins/String/raw/return-the-string-value-from-template.js",
+    "test/built-ins/String/raw/special-characters.js",
+    "test/built-ins/String/raw/template-substitutions-are-appended-on-same-index.js",
+    "test/built-ins/String/raw/zero-literal-segments.js"
   ]
 }
