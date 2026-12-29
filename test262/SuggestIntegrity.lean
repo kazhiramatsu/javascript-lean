@@ -26,6 +26,7 @@ import Test262EnumerateGlobalMap
 import Test262FunctionConsistency
 import Test262RegExpConsistency
 import Test262ObjectPrototypeCall
+import Test262ArrayLengthRestore
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -207,6 +208,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := ObjectPrototypeCall.lexAll body | none
     let p ← ObjectPrototypeCall.parse ts
     guard (ObjectPrototypeCall.check p)
+    return kind
+  | ["arrayLengthRestore"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayLengthRestore.lexAll body | none
+    let p ← ArrayLengthRestore.parse ts
+    guard (ArrayLengthRestore.check p)
     return kind
   | _ => none
 

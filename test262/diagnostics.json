@@ -2303,5 +2303,15 @@
     "path": "test/built-ins/Array/prototype/with/index-smaller-than-minus-length.js",
     "profile": "arrayWithLimits",
     "sha256": "970e1f550fa6d999a3df154c3b9658ea70e764dc78fe4bbca425850407eaf845"
+  },
+  {
+    "path": "test/built-ins/Array/prototype/reverse/length-exceeding-integer-limit-with-object.js",
+    "profile": "arraySparseExit",
+    "sha256": "a5c8cb8188f8f1dfd93d8df8be30b387973b03486a1cf12c72f19ffee2d45b3a"
+  },
+  {
+    "path": "test/built-ins/Array/prototype/unshift/length-near-integer-limit.js",
+    "profile": "arraySparseExit",
+    "sha256": "57fe78876aaf67cfdb9008ddb2d198cc702aa1b03f9434eaae5eb350b66227d3"
   }
 ]
