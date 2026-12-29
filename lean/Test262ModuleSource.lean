@@ -12,16 +12,19 @@ inductive Site where
   | unlabeledBreak (hasTarget : Bool)
   | unary (hasOperand : Bool)
   | objectKey (quoted : Bool)
+  | adjacentIdentifiers (lineTerminator : Bool)
   deriving Repr, DecidableEq
 
 def Site.valid : Site → Bool
-  | .update simple | .unlabeledBreak simple | .unary simple | .objectKey simple => simple
+  | .update simple | .unlabeledBreak simple | .unary simple | .objectKey simple
+  | .adjacentIdentifiers simple => simple
 
 inductive Permitted : Site → Prop where
   | update : Permitted (.update true)
   | unlabeledBreak : Permitted (.unlabeledBreak true)
   | unary : Permitted (.unary true)
   | objectKey : Permitted (.objectKey true)
+  | separated : Permitted (.adjacentIdentifiers true)
 
 theorem Site.excluded {site : Site} (h : site.valid = false) : ¬ Permitted site := by
   intro ok
@@ -32,11 +35,21 @@ inductive Source where
   | invalid (site : Site)
   deriving Repr, DecidableEq
 
+-- A leading upper-case identifier is not a keyword or a declaration
+-- introducer. Exclude the two binary operators spelled as words.
+def juxtaposed (x y : String) : Bool :=
+  match bytes x with
+  | c :: _ => 'A' ≤ c && c ≤ 'Z' && fresh y && y != "in" && y != "instanceof"
+  | [] => false
+
 def violation : Tokens → Option Site
   | [⟨.number _, _⟩, ⟨.increment, false⟩, ⟨.semi, _⟩] => some (.update false)
   | [⟨.word "break", _⟩, ⟨.semi, _⟩] => some (.unlabeledBreak false)
-  | [⟨.word x, _⟩, ⟨.word y, false⟩, ⟨.bang, _⟩] =>
-    if fresh x && fresh y then some (.unary false) else none
+  | ⟨.word x,_⟩ :: ⟨.word y,false⟩ :: tail =>
+    if juxtaposed x y then some (.adjacentIdentifiers false)
+    else match tail with
+      | [⟨.bang,_⟩] => if fresh x && fresh y then some (.unary false) else none
+      | _ => none
   | _ => none
 
 def tokenizeModule (text : String) : Option Tokens :=

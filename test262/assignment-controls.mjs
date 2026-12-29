@@ -99,6 +99,12 @@ export function compareAssignments(harness) {
     ["Test262IteratorQuotaOrdinary",5], ["Test262IteratorQuotaWrong",5],
     ["Test262IteratorNestedResumeOrdinary",4], ["Test262IteratorNestedResumeWrong",4],
     ["Test262IteratorMappedOrdinary",5], ["Test262IteratorMappedWrong",5],
+    ["Test262IteratorForeignWrapperOrdinary",4], ["Test262IteratorForeignWrapperWrong",3],
+    ["Test262IteratorGuestLazyOrdinary",5], ["Test262IteratorGuestLazyWrong",4],
+    ["Test262IteratorGuestHelperOrdinary",3], ["Test262IteratorGuestHelperWrong",4],
+    ["Test262IteratorResultCopyOrdinary",4], ["Test262IteratorResultCopyWrong",4],
+    ["Test262IteratorMethodChainOrdinary",3], ["Test262IteratorMethodChainWrong",3],
+    ["Test262IteratorMethodPairOrdinary",3], ["Test262IteratorMethodPairWrong",3],
     ["Test262ArrayShadowOrdinary",8], ["Test262ArrayShadowWrong",6],
     ["Test262LengthOperandOrdinary",7], ["Test262LengthOperandWrong",6],
     ["Test262FreshSealOrdinary",4], ["Test262FreshSealDynamic",2],
@@ -373,9 +379,9 @@ export function compareAssignments(harness) {
       assert.equal(new Set(parts.map(m => m[1])).size,total,file);
       arrayCases.push(...parts);
     }
-    // The large matchAll examples split the kernel proof at heap boundaries.
+    // Larger matchAll and guest iterator examples split the proof at heap boundaries.
     // Bind each named source to the same checked verdict as the direct controls.
-    if (file.startsWith("Test262RegExpTextCollect")) {
+    if (file.startsWith("Test262RegExpTextCollect") || file.startsWith("Test262IteratorGuestHelper")) {
       const staged = /^private def source_(\w+) := r#"((?:(?!"#)[\s\S])*)"#\nprivate def proposal_\1 : Snapshot := \w+% source_\1\ntheorem \1 : checked source_\1 = some (true|false) := by\n  apply via proposal_\1$/gm;
       const parts = [...arrays.matchAll(staged)];
       assert.equal(parts.length, total, file);
@@ -445,7 +451,7 @@ export function compareAssignments(harness) {
         : file === "Test262RegExpStatementEvalInner" ? "statementEval"
         : file.startsWith("Test262RegExpStatement") ? "statement"
         : ["Test262RegExpGlobalPrintSupply","Test262RegExpGlobalPrintBad"].includes(file) ? "storePrint"
-        : (file === "Test262FunctionThisForeign" || file === "Test262ForwardFailureRealm" || file.startsWith("Test262IteratorRealmResult") || file.startsWith("Test262IteratorRealmError") || file.startsWith("Test262ThrowerRealm") || file.startsWith("Test262RegexpFlagRealm") || file.startsWith("Test262RegExpSplitForeign")) ? "realm" : String(compare);
+        : (file === "Test262FunctionThisForeign" || file === "Test262ForwardFailureRealm" || file.startsWith("Test262IteratorGuestHelper") || file.startsWith("Test262IteratorGuestLazy") || file.startsWith("Test262IteratorForeignWrapper") || file.startsWith("Test262IteratorRealmResult") || file.startsWith("Test262IteratorRealmError") || file.startsWith("Test262ThrowerRealm") || file.startsWith("Test262RegexpFlagRealm") || file.startsWith("Test262RegExpSplitForeign")) ? "realm" : String(compare);
       const mode = file === "Test262FunctionThisStrict" ? "strict" : file.startsWith("Test262StringWith") ||
         (file.startsWith("Test262ForwardReceiver") && file.endsWith("Sloppy")) ? "sloppy" : "both";
       cases.push([null, id, helpers, source, valid, mode]);

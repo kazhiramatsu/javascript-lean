@@ -21,6 +21,7 @@ import { publicationPath, publishedKey } from "./eval-publication.mjs";
 import { evalSpreadPath } from "./call-eval-spread.mjs";
 import { annexNestedPath } from "./annex-local-alias.mjs";
 import { exportedResource } from "./module-resource.mjs";
+import { atomicLockFreePath } from "./atomic-lock-free-difference.mjs";
 import { atomicCapturedProfile, atomicCapturedPaths } from "./atomic-captured.mjs";
 import { atomicRevalidateDifference } from "./atomic-revalidate.mjs";
 import { withResizeDifference } from "./typed-with-resize.mjs";
@@ -87,6 +88,37 @@ export function sourcePages(summary, rows) {
   return pages;
 }
 
+export function moduleTable({moduleOutcomes, modes}) {
+  if (!moduleOutcomes || !modes.module?.required) return [];
+  const columns = ["matched","disagreements","unobserved","diagnostics","unchecked"];
+  const lines = [
+    "## Module evidence", "",
+    "Each [Module goal](../../test262/README.md#module-graphs) counts once. " +
+      "Only matching outcomes earn coverage. [Engine differences and diagnostics](differences.md) " +
+      "have separate receipts. The last column counts roots with no receipt.", "",
+    "| Expected outcome | Match | Disagreement | No engine result | Diagnostic | Unchecked |",
+    "| --- | ---: | ---: | ---: | ---: | ---: |",
+  ];
+  const totals = columns.map(() => 0);
+  function append(label,counts) {
+    lines.push("| " + label + " | " + counts.map(format).join(" | ") + " |");
+  }
+  for (const [phase,label] of Object.entries(outcomes)) {
+    const group = moduleOutcomes[phase];
+    if (!group) continue;
+    append(label,columns.map((key,i) => {
+      assert.ok(Number.isSafeInteger(group[key]) && group[key] >= 0);
+      totals[i] += group[key];
+      return group[key];
+    }));
+  }
+  assert.equal(totals[0],modes.module.proved);
+  assert.equal(totals.reduce((n,m) => n + m,0),modes.module.required);
+  append("All " + format(modes.module.required) + " modules",totals);
+  lines.push("");
+  return lines;
+}
+
 export function markdown(summary, series, pages) {
   const { totals, revision, fixtures, sections, phases, modes, pending } = summary;
   const upstream = "https://github.com/tc39/test262/";
@@ -137,6 +169,7 @@ export function markdown(summary, series, pages) {
     "| Mode | Proved | Remaining | Required |", "| --- | ---: | ---: | ---: |",
     ...Object.entries(modes).map(([key, m]) =>
       `| ${key} | ${format(m.proved)} | ${format(m.required - m.proved)} | ${format(m.required)} |`), "",
+    ...moduleTable(summary),
     "## Pending files", "",
     "The first matching group determines the row. A test can require more than one new feature. " +
       "The offline inventory in the [CI artifacts](https://github.com/kazhiramatsu/javascript-lean/actions/workflows/proof.yml) includes each path, mode, outcome and feature list.", "",
@@ -506,6 +539,15 @@ export function differences(summary, rows) {
     for (const r of providers) lines.push("| [" + r.path.split("/").at(-1) +
       "](" + link + r.path + ") | true | false |");
   }
+  if (normal.some(r => r.path === atomicLockFreePath)) {
+    lines.push("", "## Fractional atomic sizes", "",
+      "The [size conversion](https://tc39.es/ecma262/multipage/structured-data.html#sec-atomics.islockfree) " +
+      "truncates a fraction before querying the agent. Lean proves all 14 comparisons in " +
+      "[corner-cases.js](" + link + atomicLockFreePath + ") for every permitted choice of the agent fields. " +
+      "In each Script mode Node.js 25.2.1 returns false for 2.1 and true for 2. " +
+      "The twelfth assertion throws Test262Error. Separate probes also distinguish 2.9 from 2 " +
+      "and 4.5 from 4. These probes earn no coverage.");
+  }
   const captured = normal.filter(r => atomicCapturedProfile(r.path));
   if (captured.length) {
     lines.push("", "## Atomic wait and notify during index conversion", "",
@@ -644,7 +686,7 @@ export function differences(summary, rows) {
       "Lean proves normal completion. Node.js rejects the source during parsing.", "",
     "| Upstream source | Modes | Expected and proved | Node.js |", "| --- | --- | --- | --- |");
   for (const r of normal) {
-    if (r.path === annexNestedPath || exportedResource(r.path) || atomicCapturedProfile(r.path) || atomicRevalidateDifference(r.path) || withResizeDifference(r.path) || deferredCallPath(r.path) || r.path === bindingPath || r.path === typedPath ||
+    if (r.path === atomicLockFreePath || r.path === annexNestedPath || exportedResource(r.path) || atomicCapturedProfile(r.path) || atomicRevalidateDifference(r.path) || withResizeDifference(r.path) || deferredCallPath(r.path) || r.path === bindingPath || r.path === typedPath ||
         r.path === concatStepPath || r.path === uninitializedDelete || datePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
         r.path === concatLimit || environmentChange(r.path) || keyProfile(r.path) || changedProperty(r.path) ||
         publicationPath(r.path) || callTailPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||

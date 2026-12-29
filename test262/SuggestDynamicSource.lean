@@ -6,6 +6,9 @@ import Test262DynamicDeferredAbrupt
 import Test262ModuleDeferredProof
 import Test262ModuleDeferredOrder
 import Test262ModuleSync
+import Test262ModuleClient
+import Test262ModuleChain
+import Test262ModuleShadow
 import Test262ModuleObject
 import Test262ModuleResource
 import Test262ModuleOverlap
@@ -48,7 +51,7 @@ private def select (kind header body : String) : Option String := do
   let graph := ["moduleDeferredAsync","moduleDeferredOrder","moduleDeferredSyntax"].contains kind
   let deferred := kind == "moduleDeferred" || kind == "moduleDeferredPrivate"
   let leaf := kind == "dynamicDeferredLeaf" || kind == "dynamicDeferredLeafSloppy"
-  if ["moduleDeferredReject", "moduleDeferredThrow", "moduleDeferredMissing"].contains kind || ["moduleDeferredJSON", "moduleDeferredExotic", "moduleDeferredTag"].contains kind || ["moduleDeferredIdentity"].contains kind || ["moduleDeferredCoordination"].contains kind || ["moduleDeferredComponent"].contains kind || ["moduleDeferredDelivery"].contains kind || ["moduleText", "moduleBytes"].contains kind || ["moduleSchedule", "moduleScheduleCycle"].contains kind || ["moduleCache"].contains kind || ["moduleAwaitExports", "moduleThenExports", "moduleImportFailure", "moduleImportCatch"].contains kind || ["moduleDfs"].contains kind || ["moduleOverlap"].contains kind || ["moduleResourceScope", "moduleResourceHook"].contains kind || ["moduleObject"].contains kind || cycle || graph || leaf || kind == "asyncDeferredAbrupt" || realm || deferred || kind == "asyncSourceRefusal" || kind == "asyncSourceIndirect" || kind == "asyncSourceAwait" || kind == "moduleSourceExport" || kind == "asyncSourceReject" || kind == "dynamicSourceObject" || kind == "dynamicSourceObjectSloppy" then
+  if ["moduleDeferredReject", "moduleDeferredThrow", "moduleDeferredMissing"].contains kind || ["moduleDeferredJSON", "moduleDeferredExotic", "moduleDeferredTag"].contains kind || ["moduleDeferredIdentity"].contains kind || ["moduleDeferredCoordination"].contains kind || ["moduleDeferredComponent"].contains kind || ["moduleDeferredDelivery"].contains kind || ["moduleText", "moduleBytes"].contains kind || ["moduleSchedule", "moduleScheduleCycle"].contains kind || ["moduleCache"].contains kind || ["moduleAwaitExports", "moduleThenExports", "moduleImportFailure", "moduleImportCatch"].contains kind || ["moduleDfs"].contains kind || ["moduleOverlap"].contains kind || ["moduleResourceScope", "moduleResourceHook"].contains kind || ["moduleObject"].contains kind || ["moduleShadow"].contains kind || ["moduleHelper", "moduleNoDone", "moduleDeclaration", "moduleCatch", "moduleChain"].contains kind || cycle || graph || leaf || kind == "asyncDeferredAbrupt" || realm || deferred || kind == "asyncSourceRefusal" || kind == "asyncSourceIndirect" || kind == "asyncSourceAwait" || kind == "moduleSourceExport" || kind == "asyncSourceReject" || kind == "dynamicSourceObject" || kind == "dynamicSourceObjectSloppy" then
     let .ok (.arr entries) := Lean.Json.parse body | none
     let mut files : Array Modules.File := #[]
     for pair in entries do
@@ -78,6 +81,12 @@ private def select (kind header body : String) : Option String := do
     else if kind == "moduleResourceScope" then guard (ModuleResource.check false files.toList)
     else if kind == "moduleResourceHook" then guard (ModuleResource.check true files.toList)
     else if kind == "moduleObject" then guard (ModuleObject.check files.toList)
+    else if kind == "moduleShadow" then guard (ModuleShadow.check files.toList)
+    else if kind == "moduleHelper" then guard (ModuleClient.check .helper files.toList)
+    else if kind == "moduleNoDone" then guard (ModuleClient.check .noDone files.toList)
+    else if kind == "moduleDeclaration" then guard (ModuleClient.check .declaration files.toList)
+    else if kind == "moduleCatch" then guard (ModuleClient.check .guarded files.toList)
+    else if kind == "moduleChain" then guard (ModuleChain.check files.toList)
     else if cycle then guard (ModuleSync.check (kind == "moduleDeferredCycleAsync") files.toList)
     else if graph then guard (ModuleDeferredGraph.check (kind == "moduleDeferredAsync")
       (kind != "moduleDeferredSyntax") files.toList)

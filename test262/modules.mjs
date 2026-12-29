@@ -21,6 +21,8 @@ import { activeTests, checkActive } from "./dynamic-script.mjs";
 import { nativeScript, observeNativeScript, validateNativeScript } from "./source-script.mjs";
 import { deferredCall, validateDeferredCall } from "./deferred-call.mjs";
 import { importValue, importValueMetadata, importValueResults } from "./module-import-values.mjs";
+import { clientMetadata, isClient, validateClient, clientAssertions, clientResults } from "./module-clients.mjs";
+import { shadowMetadata, observeShadow } from "./module-shadow.mjs";
 import { objectAssertions, objectMetadata, objectResults } from "./module-object.mjs";
 import { resourceMetadata, resourceAssertions, resourceResults, exportedResource, verifyExportFailure } from "./module-resource.mjs";
 import { cacheMetadata, beforeImport, cacheResults, dfsResults, overlapAssertions, overlapResults } from "./module-cache.mjs";
@@ -99,6 +101,8 @@ const dependencyName = /^\.\/[A-Za-z_$][\w$.-]*\.(?:js|mjs|json)$/;
 export const absentRequest = "./THIS_FILE_DOES_NOT_EXIST.js";
 
 export function dependenciesFor(inventory, row, names, profile) {
+  if (isClient(profile)) clientMetadata(row,profile,names);
+  if (profile === "moduleShadow") shadowMetadata(row,profile,names);
   if (payload(profile)) return payloadInputs(inventory,row,names,profile);
   if (nativeScript(profile)) validateNativeScript(row,profile,names);
   if (deferredCall(profile)) validateDeferredCall(row,profile,names);
@@ -176,9 +180,11 @@ export function observeModules(cases, harness) {
   const lazy = cases.filter(c => deferred(c.profile));
   const order = cases.filter(c => deferredOrder(c.profile));
   const values = cases.filter(c => payload(c.profile));
-  const ordinary = cases.filter(c => c.profile !== "moduleSourceExport" && !deferred(c.profile) &&
+  const shadows = cases.filter(c => c.profile === "moduleShadow");
+  const ordinary = cases.filter(c => c.profile !== "moduleShadow" && c.profile !== "moduleSourceExport" && !deferred(c.profile) &&
     !deferredOrder(c.profile) && !payload(c.profile));
   return runModules(ordinary, harness, false) + native.reduce((n,c) => n + observeSourceGraph(c,harness),0) +
+    shadows.reduce((n,c) => n + observeShadow(c,harness),0) +
     lazy.reduce((n,c) => n + observeDeferred(c,harness),0) +
     order.reduce((n,c) => n + observeOrder(c,harness),0) +
     values.reduce((n,c) => n + observePayload(c,harness),0);
@@ -370,6 +376,7 @@ function runModules(cases, harness, controlsOnly) {
       harness: row.harness, dependencies, linkMessage, runtimeMessage, asynchronous, failedReaction,
       imported: importValue(profile) ? importValueMetadata(row,profile) : null,
       exportFailure,
+      client: isClient(profile) ? validateClient({row,profile,source,dependencies},harness) : null,
       objectCase: profile === "moduleObject" ? objectMetadata(row) : null,
       resource: ["moduleResourceHook","moduleResourceScope"].includes(profile) ? resourceMetadata(row,profile) : null,
       dfs: profile === "moduleDfs", overlap: profile === "moduleOverlap",
@@ -557,9 +564,15 @@ function graph(context, test) {
   const requests = [], opened = new Set(), returned = [], referrers = [], replies = [];
   let initialDependency;
   let unavailable = false;
-  const sourceRequests = [];
+  const sourceRequests = [], metadata = [];
   async function dynamic(name, _referrer, attrs, phase) {
     requests.push(name);
+    if (test.client) {
+      assert.equal(test.client,"moduleChain",test.path);
+      assert.equal(_referrer,modules.get(main),test.path);
+      assert.equal(phase,"evaluation",test.path);
+      assert.deepEqual(Reflect.ownKeys(attrs),[],test.path);
+    }
     if (test.imported) {
       assert.equal(_referrer,modules.get(main),test.path);
       assert.equal(phase,"evaluation",test.path);
@@ -631,10 +644,12 @@ function graph(context, test) {
         throw error;
       }
     }
+    if (test.client) replies.push(child.namespace);
     if (test.load || test.reuse || test.once || test.cache) returned.push(child.namespace);
     return child;
   }
   function verifyRequests() {
+    if (test.client) return clientResults(test,modules.get(main),requests,opened,modules,replies,metadata);
     if (test.imported) return importValueResults(test,context,modules.get(main),requests,opened,modules,replies);
     if (test.objectCase) return objectResults(test, modules.get(main), requests, opened, modules);
     if (test.resource) return resourceResults(test, context, modules.get(main), requests, opened, modules);
@@ -806,6 +821,10 @@ function graph(context, test) {
     if (modules.has(specifier)) return modules.get(specifier);
     const text = sources.get(specifier);
     const options = { context, identifier: specifier };
+    if (test.client) options.initializeImportMeta = (obj,referrer) => {
+      assert.equal(referrer,modules.get(main),test.path);
+      metadata.push(obj);
+    };
     let mod;
     if (isJSON) {
       json.set(specifier, parseJSON(text));
@@ -923,9 +942,10 @@ async function check(test, helpers) {
     }
     const failure = test.computedKeys && test.failedReaction ? "catch-then-done" : test.failedReaction;
     const completed = test.order ? orderMonitor(ctx, test.path, test.rejectedOrder) : test.asynchronous
-      ? completionMonitor(ctx, test.path, failure, comparisons, test.namespace, test.metaConversion || test.argument || test.sourcePhase || test.overlap || Boolean(test.resource) || Boolean(test.load || test.reuse || test.once || test.stream),
-          test.sourcePhase || test.overlap ? 1 : test.resource ? 0 : undefined) : null;
+      ? completionMonitor(ctx, test.path, failure, comparisons, test.namespace, test.metaConversion || test.argument || test.sourcePhase || test.overlap || Boolean(test.client) || Boolean(test.resource) || Boolean(test.load || test.reuse || test.once || test.stream),
+          test.sourcePhase || test.overlap ? 1 : test.client || test.resource ? 0 : undefined) : null;
     const record = test.load ? optionAssertions(ctx, test) : null;
+    const verifyClient = test.client ? clientAssertions(ctx,test) : null;
     const verifyObject = test.objectCase ? objectAssertions(ctx,test) : null;
     const verifyResource = test.resource ? resourceAssertions(ctx, test) : null;
     const verifyOverlap = test.overlap ? overlapAssertions(ctx, test.path) : null;
@@ -959,6 +979,7 @@ async function check(test, helpers) {
     if (completed) await completed();
     if (settled) await settled();
     if (test.reuse?.fresh || test.once?.intrinsic) await setImmediate();
+    if (verifyClient) await verifyClient();
     const namespace = verifyRequests();
     verifyObject?.();
     verifyResource?.();

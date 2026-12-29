@@ -58,6 +58,12 @@ import Test262AtomicImmediate
 import Test262AtomicNotify
 import Test262AtomicViews
 import Test262AtomicStoreViews
+import Test262AtomicLockFree
+import Test262AtomicPause
+import Test262AtomicAgent
+import Test262AsyncAtomicAgent
+import Test262AsyncAtomicFast
+import Test262AsyncAtomicExpiry
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -804,6 +810,78 @@ private def atomicStoreViewsCandidate (body : String) : Bool :=
     | some p => AtomicStoreViews.check p
     | none => false
 
+private def atomicLockFreeCandidate (body : String) : Bool :=
+  match AtomicLockFree.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AtomicLockFree.parse ts with
+    | some p => AtomicLockFree.checkAs .corners p
+    | none => false
+
+private def atomicLockFreeStableCandidate (body : String) : Bool :=
+  match AtomicLockFree.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AtomicLockFree.parse ts with
+    | some p => AtomicLockFree.checkAs .stable p
+    | none => false
+
+private def atomicLockFreeBigCandidate (body : String) : Bool :=
+  match AtomicLockFree.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AtomicLockFree.parse ts with
+    | some p => AtomicLockFree.checkAs .big p
+    | none => false
+
+private def atomicPauseCandidate (body : String) : Bool :=
+  match AtomicPause.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AtomicPause.parse ts with
+    | some p => AtomicPause.checkAs .call p
+    | none => false
+
+private def atomicPauseConstructorCandidate (body : String) : Bool :=
+  match AtomicPause.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AtomicPause.parse ts with
+    | some p => AtomicPause.checkAs .constructor p
+    | none => false
+
+private def atomicAgentCandidate (body : String) : Bool :=
+  match AtomicAgent.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AtomicAgent.parse ts with
+    | some p => AtomicAgent.check p
+    | none => false
+
+private def asyncAtomicAgentCandidate (body : String) : Bool :=
+  match AsyncAtomicAgent.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AsyncAtomicAgent.parse ts with
+    | some p => AsyncAtomicAgent.check p
+    | none => false
+
+private def asyncAtomicFastCandidate (body : String) : Bool :=
+  match AsyncAtomicFast.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AsyncAtomicFast.parse ts with
+    | some p => AsyncAtomicFast.check p
+    | none => false
+
+private def asyncAtomicExpiryCandidate (body : String) : Bool :=
+  match AsyncAtomicExpiry.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AsyncAtomicExpiry.parse ts with
+    | some p => AsyncAtomicExpiry.check p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["callMember"] => do
@@ -1169,6 +1247,42 @@ private def choose (kind header body : String) : Option String :=
   | ["atomicStoreViews"] => do
     guard (headerOK header)
     guard (atomicStoreViewsCandidate body)
+    return kind
+  | ["atomicLockFreeBig"] => do
+    guard (headerOK header)
+    guard (atomicLockFreeBigCandidate body)
+    return kind
+  | ["atomicLockFree"] => do
+    guard (headerOK header)
+    guard (atomicLockFreeCandidate body)
+    return kind
+  | ["atomicLockFreeStable"] => do
+    guard (headerOK header)
+    guard (atomicLockFreeStableCandidate body)
+    return kind
+  | ["atomicPauseConstructor"] => do
+    guard (headerOK header)
+    guard (atomicPauseConstructorCandidate body)
+    return kind
+  | ["atomicPause"] => do
+    guard (headerOK header)
+    guard (atomicPauseCandidate body)
+    return kind
+  | ["atomicAgent"] => do
+    guard (headerOK header)
+    guard (atomicAgentCandidate body)
+    return kind
+  | ["asyncAtomicAgent"] => do
+    guard (headerOK header)
+    guard (asyncAtomicAgentCandidate body)
+    return kind
+  | ["asyncAtomicFast"] => do
+    guard (headerOK header)
+    guard (asyncAtomicFastCandidate body)
+    return kind
+  | ["asyncAtomicExpiry"] => do
+    guard (headerOK header)
+    guard (asyncAtomicExpiryCandidate body)
     return kind
   | _ => none
 

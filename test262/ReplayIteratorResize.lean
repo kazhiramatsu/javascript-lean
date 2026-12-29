@@ -1,4 +1,13 @@
 import ReplayBasis
+import Test262TypedRABExhausted
+import Test262TypedRABPrototype
+import Test262TypedRABRestored
+import Test262TypedRABBackward
+import Test262TypedRABFloat
+import Test262TypedRABProbe
+import Test262TypedRABProbeSingle
+import Test262TypedRABLength
+import Test262TypedRABWindowStage
 import Test262TypedRABAt
 import Test262TypedRABResultStage
 import Test262TypedRABViewsStage
@@ -843,3 +852,129 @@ elab "typedRABAtSnapshot%" filename:str : term => do
   let tested ← prove (mkApp (mkConst ``TypedRABAt.verify) program) (toExpr true)
   return mkApp5 (mkConst ``TypedRABAt.Staged.Certificate.mk)
     (toExpr source) root program parsed tested
+
+open Lean Meta TypedRABWindow TypedRABWindow.Staged IteratorReplayFragments in
+elab "typedRABWindowSnapshot%" filename:str : term => do
+  let source ← IO.FS.readFile filename.getString
+  let mut pending : List String := []
+  let mut parts : Array (String × Piece) := #[]
+  for line in source.splitOn "\n" do
+    pending := line :: pending
+    let edge := line.trimAsciiEnd
+    unless edge.endsWith ";" || edge.endsWith "}" do continue
+    let raw := String.intercalate "\n" pending.reverse
+    let some item := TypedRABWindow.read raw | continue
+    if let .close := item then continue
+    parts := parts.push (raw,item)
+    pending := []
+  let last := String.intercalate "\n" pending.reverse
+  let some .close := TypedRABWindow.read last |
+    throwError "incomplete typedRABWindow command after {parts.size} slices"
+  parts := parts.push (last,.close)
+  let some p := grouped (parts.toList.map Prod.snd) | throwError "unsupported typedRABWindow layout"
+  let ty := mkConst ``Piece
+  let reader := mkConst ``TypedRABWindow.read
+  let root ← tree source ty reader parts
+  let items := mkApp5 (mkConst ``IteratorFragments.Chunk.items) ty reader
+    (toExpr true) (toExpr source) root
+  let program := toExpr p
+  let target := mkApp2 (mkConst ``Option.some [.zero]) (mkConst ``TypedRABWindow.Script) program
+  let parse ← prove (mkApp (mkConst ``TypedRABWindow.grouped) items) target
+  let init ← prove (mkApp (mkConst ``TypedRABWindow.ready) program) (toExpr true)
+  let ctx := toExpr p.setup.views
+  let mut state := mkApp (mkConst ``IteratorStable.empty) (toExpr p.setup.initial)
+  let mut steps : Array (Expr × Expr × Expr × Expr) := #[]
+  for action in p.actions do
+    let token := toExpr action
+    let (next,valid) ← match action with
+      | .mutate m => do
+        let valid ← prove (mkApp3 (mkConst ``Staged.step) ctx state token) (toExpr true)
+        pure (mkApp2 (mkConst ``IteratorStable.Mutation.apply) state (toExpr m),valid)
+      | .observe q => do
+        let query := toExpr q
+        let test := mkApp2 (mkConst ``Query.accept) ctx state
+        let num ← prove (mkApp2 test (toExpr false) query) (toExpr true)
+        let big ← prove (mkApp2 test (toExpr true) query) (toExpr true)
+        pure (state,mkApp5 (mkConst ``Staged.observe) ctx state query num big)
+    steps := steps.push (state,next,token,valid)
+    state := next
+  let mut complete := mkApp2 (mkConst ``Staged.stop) ctx state
+  let mut tail := toExpr ([] : List (IteratorStable.Action Query))
+  let actionTy := mkApp (mkConst ``IteratorStable.Action) (mkConst ``TypedRABWindow.Query)
+  for (s,t,a,ok) in steps.reverse do
+    complete := mkAppN (mkConst ``Staged.more) #[ctx,s,t,a,tail,ok,← mkEqRefl t,complete]
+    tail := mkApp3 (mkConst ``List.cons [.zero]) actionTy a tail
+  let ran := mkApp3 (mkConst ``Staged.checked) program init complete
+  return mkApp5 (mkConst ``Staged.Certificate.mk) (toExpr source) root program parse ran
+
+elab "typedRABLengthSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TypedRABLength.lexAll body | throwError "unsupported typedRABLength token"
+  let some p := TypedRABLength.parse ts | throwError "unsupported typedRABLength script"
+  return Lean.ShareCommon.shareCommon (Lean.toExpr (ts,p))
+
+open Lean Meta IteratorReplayFragments in
+elab "typedRABProbeSnapshot%" filename:str : term => do
+  let source ← IO.FS.readFile filename.getString
+  let mut parts : Array (String × IteratorSearch.Case) := #[]
+  let mut pending : List String := []
+  for line in source.splitOn "\n" do
+    if line.trimAsciiStart.startsWith "for" && !pending.isEmpty then
+      let text := String.intercalate "\n" pending.reverse
+      if let some c := TypedRABProbe.read text then
+        parts := parts.push (text,c)
+        pending := []
+    pending := line :: pending
+  let text := String.intercalate "\n" pending.reverse
+  let some c := TypedRABProbe.read text | throwError "unsupported typedRABProbe loop {parts.size}"
+  parts := parts.push (text,c)
+  let ty := mkConst ``IteratorSearch.Case
+  let reader := mkConst ``TypedRABProbe.read
+  let root ← tree source ty reader parts
+  let items := mkApp5 (mkConst ``IteratorFragments.Chunk.items) ty reader
+    (toExpr true) (toExpr source) root
+  let mut tail := toExpr ([] : List IteratorSearch.Case)
+  let mut all := mkConst ``IteratorSearch.Staged.empty
+  for (_,x) in parts.reverse do
+    let loop := toExpr x
+    let ok ← prove (mkApp (mkConst ``IteratorSearch.Case.check) loop) (toExpr true)
+    all := mkApp4 (mkConst ``IteratorSearch.Staged.cons) loop tail ok all
+    tail := mkApp3 (mkConst ``List.cons [.zero]) ty loop tail
+  return mkApp5 (mkConst ``TypedRABProbe.Staged.Certificate.mk)
+    (toExpr source) root tail (← prove items tail) all
+
+elab "typedRABProbeSingleSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TypedRABProbe.lexAll body | throwError "unsupported typedRABProbeSingle token"
+  let some p := TypedRABProbe.Single.parse ts | throwError "unsupported typedRABProbeSingle script"
+  return Lean.ShareCommon.shareCommon (Lean.toExpr (ts,p))
+
+elab "typedRABFloatSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TypedRABFloat.lexAll body | throwError "unsupported typedRABFloat token"
+  let some p := TypedRABFloat.parse ts | throwError "unsupported typedRABFloat script"
+  return Lean.ShareCommon.shareCommon (Lean.toExpr (ts,p))
+
+elab "typedRABBackwardSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TypedRABBackward.lexAll body | throwError "unsupported typedRABBackward token"
+  let some p := TypedRABBackward.parse ts | throwError "unsupported typedRABBackward script"
+  return Lean.ShareCommon.shareCommon (Lean.toExpr (ts,p))
+
+elab "typedRABRestoredSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TypedRABRestored.lexAll body | throwError "unsupported typedRABRestored token"
+  let some p := TypedRABRestored.parse ts | throwError "unsupported typedRABRestored script"
+  return Lean.ShareCommon.shareCommon (Lean.toExpr (ts,p))
+
+elab "typedRABPrototypeSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TypedRABPrototype.lexAll body | throwError "unsupported typedRABPrototype token"
+  let some p := TypedRABPrototype.parse ts | throwError "unsupported typedRABPrototype script"
+  return Lean.ShareCommon.shareCommon (Lean.toExpr (ts,p))
+
+elab "typedRABExhaustedSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TypedRABExhausted.lexAll body | throwError "unsupported typedRABExhausted token"
+  let some p := TypedRABExhausted.parse ts | throwError "unsupported typedRABExhausted script"
+  return Lean.ShareCommon.shareCommon (Lean.toExpr (ts,p))

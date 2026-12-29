@@ -79,6 +79,9 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
       // Resource callbacks likewise retain queue and closure snapshots.
       const limit = profile === "withScopeTail" || profile === "iteratorStreamArray" ||
         profile === "arrayPrimitive" || profile === "arrayFlatTyped" || profile === "arrayRatings" ||
+        profile === "typedRABTracking" ||
+        profile === "typedRABRestored" ||
+        profile === "typedFromDetach" || profile === "typedFromShrink" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;

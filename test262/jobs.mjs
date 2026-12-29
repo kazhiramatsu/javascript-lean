@@ -6,6 +6,8 @@ import { relationBrandMetadata, monitorRelationBrand } from "./async-relation-br
 import { literalSuperMetadata, monitorLiteralSuper } from "./async-literal-super.mjs";
 import { privateCallMetadata, monitorPrivateCall } from "./async-private-call.mjs";
 import assert from "node:assert/strict";
+import { asyncAtomicDeadlineMetadata, monitorAsyncAtomicDeadline } from "./async-atomic-deadline.mjs";
+import { asyncAtomicNotifyMetadata, monitorAsyncAtomicNotify, drainAtomicWait } from "./async-atomic-notify.mjs";
 import { asyncAtomicImmediateMetadata, monitorAsyncAtomicImmediate } from "./async-atomic-immediate.mjs";
 import { resourceEffectMetadata, monitorResourceEffects } from "./resource-effects.mjs";
 import { chainAwaitMetadata, monitorChainAwait } from "./chain-await.mjs";
@@ -101,6 +103,8 @@ export function observeAsync(cases, harness) {
     if (forbidden) forbiddenMetadata(row);
     if (directEval) evalMetadata(row, profile);
     return { path: row.path, modes: row.modes, extras: row.includes, source, fromAsync, resourceEffect,
+      atomicDeadline: asyncAtomicDeadlineMetadata(row,profile,source,harness),
+      atomicNotify: asyncAtomicNotifyMetadata(row,profile,source,harness),
       atomicImmediate: asyncAtomicImmediateMetadata(row,profile,source,harness),
       relationBrand: relationBrandMetadata(row,profile,source),
       literalSuper: literalSuperMetadata(row,profile,source),
@@ -155,7 +159,7 @@ const monitor = new Script(`
 // Modules use the host microtask queue so that evaluation can resume.
 // Scripts keep their per-context checkpoint. Both require the harness
 // report and the actual callback, once, after the final microtask.
-export function completionMonitor(ctx, label, expectedFailure = false, expectedComparisons, allAssertions = false, exactDone = false, doneArity) {
+export function completionMonitor(ctx, label, expectedFailure = false, expectedComparisons, allAssertions = false, exactDone = false, doneArity, checkpoint) {
   let comparisons = 0;
   const events = [], printed = [], errors = [], arities = [];
   const ErrorClass = expectedFailure ? ctx.Test262Error : null;
@@ -171,6 +175,7 @@ export function completionMonitor(ctx, label, expectedFailure = false, expectedC
           (allAssertions && (key === "assert" || key === "throws"))) comparisons++;
     });
   return async () => {
+    if (checkpoint) await checkpoint(ctx,() => events.length !== 0);
     await setImmediate();
     if (expectedComparisons !== undefined) assert.equal(comparisons, expectedComparisons, label);
     if (expectedFailure) {
@@ -220,6 +225,8 @@ async function drain(test, mode, init, inspect = false) {
   const check = test.fromAsync
     ? completionMonitor(ctx,label,false,undefined,false,true,test.doneArity)
     : test.relationBrand ? completionMonitor(ctx,label,false,test.relationBrand.probes,false,true,1)
+    : test.atomicDeadline ? completionMonitor(ctx,label,false,test.atomicDeadline.probes,true,true,0,drainAtomicWait)
+    : test.atomicNotify ? completionMonitor(ctx,label,false,test.atomicNotify.probes,false,true,1,drainAtomicWait)
     : test.atomicImmediate ? completionMonitor(ctx,label,false,test.atomicImmediate.probes,false,true,1)
     : test.literalSuper ? completionMonitor(ctx,label,false,test.literalSuper.probes,false,true,1)
     : test.privateCall ? completionMonitor(ctx,label,false,test.privateCall.probes,false,true,1)
@@ -255,6 +262,10 @@ async function drain(test, mode, init, inspect = false) {
   const verifyBrand = test.relationBrand ? monitorRelationBrand(ctx,test.path) : null;
   const verifySuper = test.literalSuper ? monitorLiteralSuper(ctx,test.path) : null;
   const verifyPrivateCall = test.privateCall ? monitorPrivateCall(ctx,test.path,test.privateCall) : null;
+  const verifyDeadline = inspect && test.atomicDeadline ?
+    monitorAsyncAtomicDeadline(ctx,test.path,test.atomicDeadline) : null;
+  const verifyNotify = inspect && test.atomicNotify ?
+    monitorAsyncAtomicNotify(ctx,test.path,test.atomicNotify) : null;
   const verifyImmediate = inspect && test.atomicImmediate ?
     monitorAsyncAtomicImmediate(ctx,test.path,test.atomicImmediate) : null;
   const verifyIterator = inspect && test.fromAsync ? monitorFromAsync(ctx,test.path) : null;
@@ -264,6 +275,8 @@ async function drain(test, mode, init, inspect = false) {
   verifyBrand?.(result);
   verifySuper?.(result);
   verifyPrivateCall?.(result);
+  verifyDeadline?.(result);
+  verifyNotify?.(result);
   verifyImmediate?.(result);
   verifyIterator?.(result);
   verifyEffects?.();
@@ -298,7 +311,7 @@ if (process.argv[1] === entry) {
     try {
       await drain(test, mode, init);
       pass = "inspection";
-      if (test.fromAsync || test.resourceEffect || test.atomicImmediate) await drain(test, mode, init, true);
+      if (test.fromAsync || test.resourceEffect || test.atomicImmediate || test.atomicNotify || test.atomicDeadline) await drain(test, mode, init, true);
     } catch (error) {
       console.error("Failed async Script",test.path,mode,pass);
       throw error;

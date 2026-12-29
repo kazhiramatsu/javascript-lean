@@ -1,0 +1,34 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { validateHTMLDDA } from "./html-dda-plan.mjs";
+
+function request(packet) {
+  const calls = validateHTMLDDA(packet);
+  const child = fileURLToPath(new URL("./html-dda-child.mjs", import.meta.url));
+  const result = spawnSync(process.execPath, ["--disallow-code-generation-from-strings", child], {
+    encoding: "utf8", input: JSON.stringify(packet), timeout: 6500, maxBuffer: 1024 * 1024,
+    env: { NODE_OPTIONS: "", LANG: "C" }, killSignal: "SIGKILL",
+  });
+  if (result.error) throw result.error;
+  assert.equal(result.status, 0, result.stderr || result.signal || "IsHTMLDDA subprocess failed");
+  const observation = JSON.parse(result.stdout);
+  assert.equal(observation.action, packet.action);
+  assert.equal(observation.verified, true);
+  if (calls) {
+    assert.equal(observation.mode, packet.mode);
+    assert.equal(observation.path, packet.row.path);
+    assert.deepEqual(observation.calls, calls);
+  }
+  return observation;
+}
+
+export function observeHTMLDDA() {
+  return request({ action: "probe" });
+}
+
+// One fresh process for one approved mode of one pinned Script.
+export function runHTMLDDA({ row, source }, harness, mode) {
+  const files = row.harness.map(name => [name, harness.get(name)]);
+  return request({ action: "run", row, source, files, mode });
+}
