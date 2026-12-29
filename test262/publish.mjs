@@ -21,6 +21,8 @@ import { publicationPath, publishedKey } from "./eval-publication.mjs";
 import { evalSpreadPath } from "./call-eval-spread.mjs";
 import { annexNestedPath } from "./annex-local-alias.mjs";
 import { exportedResource } from "./module-resource.mjs";
+import { typedImmutableUint8Profile } from "./typed-immutable-uint8.mjs";
+import { uint8LimitDifference, uint8LimitPaths } from "./uint8-limit-difference.mjs";
 import { emptySharedPath } from "./buffer-slice-difference.mjs";
 import { atomicLockFreePath } from "./atomic-lock-free-difference.mjs";
 import { atomicCapturedProfile, atomicCapturedPaths } from "./atomic-captured.mjs";
@@ -547,6 +549,27 @@ export function differences(summary, rows) {
     for (const r of providers) lines.push("| [" + r.path.split("/").at(-1) +
       "](" + link + r.path + ") | true | false |");
   }
+  const immutableWrites = normal.filter(r => typedImmutableUint8Profile(r.path));
+  if (immutableWrites.length) {
+    lines.push("", "## Decoding into an immutable buffer", "",
+      "Under the [immutable ArrayBuffer proposal](https://tc39.es/proposal-immutable-arraybuffer/#sec-validateuint8array), " +
+      "validation for a write throws TypeError before decoding or reading options. " +
+      "Node.js 26.15.1 with `--js-immutable-arraybuffer` returns normally from the first decoder call. " +
+      "The original assertion then throws Test262Error in both modes. A separate realm checks the return value, " +
+      "the bytes and the order of option reads. In a control on the same immutable view, `fill` throws TypeError.", "",
+      "| Upstream script | Expected bytes | Observed bytes |", "| --- | --- | --- |");
+    for (const r of immutableWrites) lines.push("| [" + r.path.split("/").at(-2) + "](" + link + r.path +
+      ") | 1, 2, 3, 4 | 102, 111, 111, 4 |");
+  }
+  if (normal.some(r => uint8LimitDifference(r.path))) {
+    lines.push("", "## Base64 decoding into a full array", "",
+      "The [trailing input script](" + link + uint8LimitPaths[0] +
+      ") decodes `aaaa#` into three bytes. [FromBase64](https://tc39.es/ecma262/multipage/indexed-collections.html#sec-frombase64) " +
+      "stops once the first quartet fills the destination. Lean proves that every suffix is ignored at this capacity. " +
+      "In both modes Node.js 25.2.1 writes the three bytes and throws SyntaxError in the first full-buffer case. " +
+      "A second realm checks the completed prefix, the options and the bytes after the exception. " +
+      "This file earns no matched coverage.");
+  }
   if (normal.some(r => r.path === emptySharedPath)) {
     lines.push("", "## Slicing an empty SharedArrayBuffer", "",
       "Lean proves that [the empty shared buffer script](" + link + emptySharedPath +
@@ -702,7 +725,7 @@ export function differences(summary, rows) {
       "Lean proves normal completion. Node.js rejects the source during parsing.", "",
     "| Upstream source | Modes | Expected and proved | Node.js |", "| --- | --- | --- | --- |");
   for (const r of normal) {
-    if (r.path === emptySharedPath || r.path === atomicLockFreePath || r.path === annexNestedPath || exportedResource(r.path) || atomicCapturedProfile(r.path) || atomicRevalidateDifference(r.path) || withResizeDifference(r.path) || deferredCallPath(r.path) || r.path === bindingPath || r.path === typedPath ||
+    if (typedImmutableUint8Profile(r.path) || uint8LimitDifference(r.path) || r.path === emptySharedPath || r.path === atomicLockFreePath || r.path === annexNestedPath || exportedResource(r.path) || atomicCapturedProfile(r.path) || atomicRevalidateDifference(r.path) || withResizeDifference(r.path) || deferredCallPath(r.path) || r.path === bindingPath || r.path === typedPath ||
         r.path === concatStepPath || r.path === uninitializedDelete || datePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
         r.path === concatLimit || environmentChange(r.path) || keyProfile(r.path) || changedProperty(r.path) ||
         publicationPath(r.path) || callTailPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
@@ -773,6 +796,10 @@ export function differences(summary, rows) {
           ? "Exact powers pass. The preceding binary64 value of 2^971 changes the product and fails the comparison"
         : r.path === "test/staging/sm/Iterator/prototype/map/call-next-on-iterator-while-iterating.js"
           ? "Two mapped values alternate with direct reads of the same iterator. Passing requires exact squares of 1 and 3"
+        : r.reason === "Implementation-defined approximation" && (r.path.includes("/isFinite/") || r.path.includes("/isNaN/"))
+          ? "Both calls to Math.pow(2, 53) return finite values. The numeric predicate is checked for every finite output."
+        : r.reason === "Implementation-defined approximation" && r.path.includes("/concat/Array.prototype.concat_")
+          ? "The typed view concatenation proof assumes that every computed remainder is an integer representable by the corresponding unsigned element type. The engine checks each observed divisor separately."
         : r.reason === "Implementation-defined approximation"
           ? "Four Math.sin calls checked against the script's 1/65536 threshold in each mode"
         : r.reason === "Proposal difference" && r.path.includes("/TypedArrayConstructors/internals/Set/")
@@ -854,6 +881,16 @@ export function differences(summary, rows) {
           ? "A comparison resizes the store during Array.prototype.sort. Growth assumes numeric order. Shrinkage admits any permutation."
         : r.reason === "Host assumption" && /\/Array\/prototype\/toLocaleString\/(?:resizable-buffer|user-provided-tolocalestring-(?:grow|shrink))\.js$/.test(r.path)
           ? "Borrowed locale conversion observes each live element, assuming ASCII digits for the numeric strings."
+        : r.reason === "Host assumption" && /\/Array\/prototype\/toLocaleString\/S15\.4\.4\.3_A[13]_T1\.js$/.test(r.path)
+          ? "The host separator allows the locale result to fit in an ECMAScript string after all element calls."
+        : r.reason === "Host assumption" && /\/Array\/prototype\/toLocaleString\/primitive_this_value(?:_getter)?\.js$/.test(r.path)
+          ? "The host separator fits the result of both strict boolean receiver tests."
+        : r.reason === "Host assumption" && /\/Array\/prototype\/(?:map|slice|splice|toReversed|toSorted|toSpliced|with)\/(?:create-.*-invalid-len|length-exceeding-array-length-limit)\.js$/.test(r.path)
+          ? "Powers of two in the source are exact. The proof distinguishes excessive array lengths from the safe integer limit."
+        : r.reason === "Host assumption" && /\/Array\/prototype\/(?:pop|push|splice|unshift)\/(?:clamps-(?:length-)?to-integer-limit|length-near-integer-limit|throws-if-integer-limit-exceeded)\.js$/.test(r.path)
+          ? "Exponentiation gives exactly 2^53. The proof follows the length write and any preceding sparse property changes."
+        : r.reason === "Host assumption" && /\/Array\/prototype\/(?:slice|splice|toSpliced)\/(?:length-(?:and-deleteCount-)?exceeding-integer-limit(?:-proxied-array|-shrink-array)?|length-near-integer-limit-grow-array|length-clamped-to-2pow53minus1)\.js$/.test(r.path)
+          ? "Exponentiation gives exactly 2^53. The proof checks the copied list and the exact sparse keys read, moved or deleted."
         : r.reason === "Host assumption" ? "Successful with bounded monotone readings that advance beyond 100 ms"
         : r.path === "test/language/statements/async-function/evaluation-body.js"
           ? "Missing Promise executor leaves a TypeError rejection after the assertion passes"

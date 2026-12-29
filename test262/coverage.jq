@@ -40,7 +40,7 @@ def summaryAndTools:
   and ((.modules | length) as $moduleCount | all(.moduleBuilds[]; . > 0 and . <= $moduleCount))
   and .workers >= 1 and (.workerMs | length) == .workers
   and .jobs >= 1 and .jobs <= 4 and .jobs == ((env.TEST262_EXPECT_JOBS // (.jobs | tostring)) | tonumber)
-  and .summary.divergences.files == 519 and .summary.divergences.variants == 800
+  and .summary.divergences.files == 522 and .summary.divergences.variants == 806
   and ([.differences.proofs[] | select(.profile == "syncEvalParams")] | length) == 56
   and .profiles.syncEvalParams.files >= 40 and .profiles.syncEvalParams.files == .profiles.syncEvalParams.variants
   and .profiles.symbolRealm.files >= 13 and .profiles.symbolRealm.variants == 2 * .profiles.symbolRealm.files
@@ -740,6 +740,8 @@ def regularExpressionsAndScopes:
   and .profiles.regExpFlagRows.files >= 1 and .profiles.regExpFlagRows.variants == 2 * .profiles.regExpFlagRows.files
   and .profiles.regExpOverride.files >= 3 and .profiles.regExpOverride.variants == 2 * .profiles.regExpOverride.files
   and .profiles.withEval.files >= 12 and .profiles.withEval.variants == .profiles.withEval.files
+  and .profiles.temporalAlias.files >= 26 and .profiles.temporalAlias.variants == 2 * .profiles.temporalAlias.files
+  and .profiles.temporalFault.files >= 16 and .profiles.temporalFault.variants == 2 * .profiles.temporalFault.files
   and .profiles.temporalMerge.files >= 60 and .profiles.temporalMerge.variants == 2 * .profiles.temporalMerge.files
   and .profiles.temporalDay.files >= 84 and .profiles.temporalDay.variants == 2 * .profiles.temporalDay.files
   and .profiles.temporalEnd.files >= 18 and .profiles.temporalEnd.variants == 2 * .profiles.temporalEnd.files
@@ -1095,6 +1097,24 @@ def callbacksAndDescriptors:
   and .profiles.descriptorSymbol.files == 4 and .profiles.descriptorSymbol.variants == 6
   and .profiles.descriptorCapture.files >= 3 and .profiles.descriptorCapture.variants == 2 * .profiles.descriptorCapture.files
   and .profiles.descriptorCaptureHelper.files >= 2 and .profiles.descriptorCaptureHelper.variants == 2 * .profiles.descriptorCaptureHelper.files
+  and .profiles.descriptorBagArguments.files >= 2 and .profiles.descriptorBagArguments.variants == 2 * .profiles.descriptorBagArguments.files
+  and .profiles.descriptorBagArgumentsHelper.files >= 1 and .profiles.descriptorBagArgumentsHelper.variants == 2 * .profiles.descriptorBagArgumentsHelper.files
+  and .profiles.descriptorIntrinsicSlot.files >= 4 and .profiles.descriptorIntrinsicSlot.variants == 2 * .profiles.descriptorIntrinsicSlot.files
+  and .profiles.descriptorIntrinsicSlotHelper.files >= 2 and .profiles.descriptorIntrinsicSlotHelper.variants == 2 * .profiles.descriptorIntrinsicSlotHelper.files
+  and .profiles.descriptorGlobalSlot.files >= 1 and .profiles.descriptorGlobalSlot.variants == 2 * .profiles.descriptorGlobalSlot.files
+  and .profiles.descriptorGlobalSlotHelper.files >= 2 and .profiles.descriptorGlobalSlotHelper.variants == 2 * .profiles.descriptorGlobalSlotHelper.files
+  and .profiles.prototypeImmutable.files >= 4 and .profiles.prototypeImmutable.variants == 2 * .profiles.prototypeImmutable.files
+  and .profiles.enumerateOwn.files >= 3 and .profiles.enumerateOwn.variants == 2 * .profiles.enumerateOwn.files
+  and .profiles.enumerateIntrinsic.files >= 2 and .profiles.enumerateIntrinsic.variants == 2 * .profiles.enumerateIntrinsic.files
+  and .profiles.enumerateArguments.files >= 2 and .profiles.enumerateArguments.variants == 2 * .profiles.enumerateArguments.files
+  and .profiles.enumerateOrderMap.files >= 1 and .profiles.enumerateOrderMap.variants == 2 * .profiles.enumerateOrderMap.files
+  and .profiles.enumerateValuesRecord.files >= 1 and .profiles.enumerateValuesRecord.variants == 2 * .profiles.enumerateValuesRecord.files
+  and .profiles.enumerateTrapMap.files >= 1 and .profiles.enumerateTrapMap.variants == 2 * .profiles.enumerateTrapMap.files
+  and .profiles.enumerateTrapMissing.files >= 1 and .profiles.enumerateTrapMissing.variants == 2 * .profiles.enumerateTrapMissing.files
+  and .profiles.enumerateTrapKeys.files >= 1 and .profiles.enumerateTrapKeys.variants == 2 * .profiles.enumerateTrapKeys.files
+  and .profiles.proxyLineage.files >= 1 and .profiles.proxyLineage.variants == 2 * .profiles.proxyLineage.files
+  and .profiles.typedFreeze.files >= 1 and .profiles.typedFreeze.variants == 2 * .profiles.typedFreeze.files
+  and .profiles.typedDefineResize.files >= 2 and .profiles.typedDefineResize.variants == 2 * .profiles.typedDefineResize.files
   and .profiles.descriptorFlow.files >= 18 and .profiles.descriptorFlow.variants == 2 * .profiles.descriptorFlow.files
   and .profiles.descriptorFlowHelper.files >= 14 and .profiles.descriptorFlowHelper.variants == 2 * .profiles.descriptorFlowHelper.files
   and .profiles.statementPair.files >= 32 and .profiles.statementPair.variants == 2 * .profiles.statementPair.files
@@ -1291,6 +1311,14 @@ def typedArraysAndOperators:
   and .profiles.typedInternal.files >= 4 and .profiles.typedInternal.variants == 2 * .profiles.typedInternal.files
   and .profiles.typedJoinDetach.files >= 2 and .profiles.typedJoinDetach.variants == 2 * .profiles.typedJoinDetach.files
   and .profiles.descriptorCallbacks.files >= 9 and .profiles.descriptorCallbacks.variants == 2 * .profiles.descriptorCallbacks.files
+  and .profiles.numericGlobals.files >= 15 and .profiles.numericGlobals.variants == 2 * .profiles.numericGlobals.files
+  and .profiles.numericBindingProperty.files >= 4 and .profiles.numericBindingProperty.variants == 2 * .profiles.numericBindingProperty.files
+  and .profiles.numericBinding.files >= 9 and .profiles.numericBinding.variants == 2 * .profiles.numericBinding.files
+  and .profiles.numericInputNaN.files >= 1 and .profiles.numericInputNaN.variants == 2 * .profiles.numericInputNaN.files
+  and .profiles.numericInput.files >= 3 and .profiles.numericInput.variants == 2 * .profiles.numericInput.files
+  and .profiles.numericPrefix.files >= 51 and .profiles.numericPrefix.variants == 2 * .profiles.numericPrefix.files
+  and .profiles.numericGuards.files >= 20 and .profiles.numericGuards.variants == 2 * .profiles.numericGuards.files
+  and .profiles.numericWrappers.files >= 11 and .profiles.numericWrappers.variants == 2 * .profiles.numericWrappers.files
   and .profiles.accessorCatalogue.files >= 9 and .profiles.accessorCatalogue.variants == 2 * .profiles.accessorCatalogue.files
   and .profiles.typedJoinGrowth.files >= 2 and .profiles.typedJoinGrowth.variants == 2 * .profiles.typedJoinGrowth.files
   and .profiles.typedJoinOnce.files >= 1 and .profiles.typedJoinOnce.variants == 2 * .profiles.typedJoinOnce.files
@@ -1470,6 +1498,12 @@ def typedArraysAndOperators:
   and .profiles.uint8Encode.files >= 4 and .profiles.uint8Encode.variants == 2 * .profiles.uint8Encode.files
   and .profiles.uint8Decode.files >= 2 and .profiles.uint8Decode.variants == 2 * .profiles.uint8Decode.files
   and .profiles.uint8DecodeArray.files >= 12 and .profiles.uint8DecodeArray.variants == 2 * .profiles.uint8DecodeArray.files
+  and .profiles.uint8Options.files >= 2 and .profiles.uint8Options.variants == 2 * .profiles.uint8Options.files
+  and .profiles.uint8Factory.files >= 2 and .profiles.uint8Factory.variants == 2 * .profiles.uint8Factory.files
+  and ([.differences.proofs[] | select(.profile == "uint8Limit")] as $full
+    | ($full | length) == 1 and $full[0].path == "test/built-ins/Uint8Array/prototype/setFromBase64/trailing-garbage.js"
+      and $full[0].sha256 == "a71b45ce1744bcc73f624aee88c8a5ca4b2948cb0dabc71c1286b0ab5bbf219e")
+  and .profiles.uint8Limit.files >= 1 and .profiles.uint8Limit.variants == 2 * .profiles.uint8Limit.files
   and .profiles.bufferMeta.files >= 1 and .profiles.bufferMeta.variants == 2 * .profiles.bufferMeta.files
   and .profiles.bufferMetaProperties.files >= 2 and .profiles.bufferMetaProperties.variants == 2 * .profiles.bufferMetaProperties.files
   and .profiles.atomicWaitGate.files >= 35 and .profiles.atomicWaitGate.variants == 2 * .profiles.atomicWaitGate.files
@@ -1581,6 +1615,10 @@ def typedArraysAndOperators:
   and .profiles.typedImmutableBufferCopy.files >= 2 and .profiles.typedImmutableBufferCopy.variants == 2 * .profiles.typedImmutableBufferCopy.files
   and .profiles.typedImmutableBufferSlice.files >= 2 and .profiles.typedImmutableBufferSlice.variants == 2 * .profiles.typedImmutableBufferSlice.files
   and .profiles.typedImmutableBufferSliceDetach.files >= 4 and .profiles.typedImmutableBufferSliceDetach.variants == 2 * .profiles.typedImmutableBufferSliceDetach.files
+  and ([.differences.proofs[] | select(.profile == "typedImmutableUint8") | [.path, .sha256]] | sort) == [
+    ["test/built-ins/Uint8Array/prototype/setFromBase64/throws-when-target-is-backed-by-immutable-arraybuffer.js","fee923a3c18559334074de13d909df5121a3231fbc5590a73295679a21924b4c"],
+    ["test/built-ins/Uint8Array/prototype/setFromHex/throws-when-target-is-backed-by-immutable-arraybuffer.js","073d49425690beff81d18ed6e2048453fe5242bd0eed3f76d8672a9fbec9d756"]
+  ]
   and .profiles.typedImmutableBufferConversions.files >= 2 and .profiles.typedImmutableBufferConversions.variants == 2 * .profiles.typedImmutableBufferConversions.files
   and .profiles.typedImmutableAtomic.files >= 9 and .profiles.typedImmutableAtomic.variants == 2 * .profiles.typedImmutableAtomic.files
   and .profiles.typedSetSameResize.files >= 1 and .profiles.typedSetSameResize.variants == 2 * .profiles.typedSetSameResize.files
@@ -1649,7 +1687,13 @@ def typedArraysAndOperators:
   and .profiles.jsonReplacerArguments.files >= 1 and .profiles.jsonReplacerArguments.variants == 2 * .profiles.jsonReplacerArguments.files
   and .profiles.jsonRawRoundTrip.files >= 1 and .profiles.jsonRawRoundTrip.variants == 2 * .profiles.jsonRawRoundTrip.files
   and .profiles.arraySortResize.files >= 2 and .profiles.arraySortResize.variants == 2 * .profiles.arraySortResize.files
+  and .profiles.arrayLocaleArgs.files >= 1 and .profiles.arrayLocaleArgs.variants == 2 * .profiles.arrayLocaleArgs.files
   and .profiles.arrayJoinGrowth.files >= 2 and .profiles.arrayJoinGrowth.variants == 2 * .profiles.arrayJoinGrowth.files
+  and .profiles.arrayCoercion.files >= 8 and .profiles.arrayCoercion.variants == 2 * .profiles.arrayCoercion.files
+  and .profiles.arraySigned.files >= 3 and .profiles.arraySigned.variants == 2 * .profiles.arraySigned.files
+  and .profiles.arrayBoundary.files >= 2 and .profiles.arrayBoundary.variants == 2 * .profiles.arrayBoundary.files
+  and .profiles.arrayIntrinsic.files >= 1 and .profiles.arrayIntrinsic.variants == 2 * .profiles.arrayIntrinsic.files
+  and .profiles.arrayShorten.files >= 2 and .profiles.arrayShorten.variants == 2 * .profiles.arrayShorten.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -2015,8 +2059,8 @@ def arraysAndModules:
 def diagnosticModes:
   all(.diagnostics.proofs[];
     .modes == (if .profile == "moduleOrderEdition" then ["module"]
-      elif .profile == "classPrivateClosedStrict" or .profile == "typedImmutableSetStrict"
-        then ["strict"]
+      elif .profile == "classPrivateClosedStrict" or .profile == "typedImmutableSetStrict" or
+          .profile == "arrayLocaleStrict" then ["strict"]
       elif .profile == "annexDuplicate" or .profile == "annexScriptCompletion" or
           .profile == "annexGlobalCompletion" or .profile == "dynamicDiagnosticSloppy" or
           .profile == "typedImmutableSetSloppy" then ["sloppy"]
@@ -2089,7 +2133,7 @@ def modesAndDiagnostics:
   and ([.diagnostics.proofs[] | select(.profile == "blockSwitchResult")] | length) == 2
   and .summary.pending["Enumeration order"] == 1
   and ([.diagnostics.proofs[] | select(.profile == "forInResize")] | length) == 1
-  and .summary.pending["Implementation-defined approximation"] == 7
+  and .summary.pending["Implementation-defined approximation"] == 11
   and ([.diagnostics.proofs[] | select(.profile == "powerBoundary")] | length) == 3
   and ([.diagnostics.proofs[] | select(.profile == "iteratorProposalProperties")] as $cases
     | ($cases | length) == 9 and all($cases[]; .modes == ["sloppy","strict"]
@@ -2170,7 +2214,7 @@ def modesAndDiagnostics:
     | ($exp | length) == 2 and all($exp[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "sineAccuracyDiagnostic")] | length) == 1
-  and .summary.pending["Host assumption"] == 73
+  and .summary.pending["Host assumption"] == 102
   and ([.diagnostics.proofs[] | select(.profile == "asyncAtomicPair")] as $pairs
     | ($pairs | length) == 4 and all($pairs[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
@@ -2224,6 +2268,27 @@ def modesAndDiagnostics:
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "arrayLocaleResize")] as $cases
     | ($cases | length) == 3 and all($cases[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "arrayLocaleElements")] as $cases
+    | ($cases | length) == 2 and all($cases[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "arrayLocaleStrict")] as $cases
+    | ($cases | length) == 2 and all($cases[]; .modes == ["strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "arrayReserve")] as $cases
+    | ($cases | length) == 10 and all($cases[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "arrayHigh")] as $cases
+    | ($cases | length) == 9 and all($cases[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "arrayHighList")] as $cases
+    | ($cases | length) == 6 and all($cases[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "numericPower")] as $cases
+    | ($cases | length) == 2 and all($cases[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "arrayViewConcat")] as $cases
+    | ($cases | length) == 2 and all($cases[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "typedSetSameGrow")] as $cases
     | ($cases | length) == 1 and all($cases[]; .modes == ["sloppy","strict"]
@@ -2321,7 +2386,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 11983 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 12121 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1
@@ -2361,7 +2426,7 @@ def comparisonsAndAudits:
     (if (.profile == "evalPreflight" or .profile == "editionMetadata" or .profile == "methodConstructors" or .profile == "intlGetter" or .profile == "intlBrand" or .profile == "regExpSetFold" or .profile == "classElements" or .profile == "arrayConcat" or .profile == "unicodeDeclarations" or
          .profile == "iteratorResume" or .profile == "iteratorConcatSteps" or .profile == "dateMutation" or .profile == "deleteReference" or .profile == "compoundAccess" or .profile == "updateAccess" or .profile == "propertyEscapes" or
          .profile == "dynamicDeferredDormant" or .profile == "dynamicDeferredClosure" or .profile == "dynamicDeferredLeaf" or .profile == "asyncDeferredAbrupt" or
-         .profile == "throwType" or .profile == "throwTypeHelper" or .profile == "typedSpeciesRegionArgs" or .profile == "typedWithResize" or .profile == "atomicRevalidate" or .profile == "bufferSlice" or .profile == "atomicLockFree" or .profile == "atomicCaptured" or .profile == "atomicCapturedDetach" or .profile == "evalSpread") then
+         .profile == "throwType" or .profile == "throwTypeHelper" or .profile == "typedSpeciesRegionArgs" or .profile == "typedWithResize" or .profile == "atomicRevalidate" or .profile == "typedImmutableUint8" or .profile == "uint8Limit" or .profile == "bufferSlice" or .profile == "atomicLockFree" or .profile == "atomicCaptured" or .profile == "atomicCapturedDetach" or .profile == "evalSpread") then
        .modes == ["sloppy","strict"] and (.audit | length) == 1 and
          (.audit | keys[0] | test("^Case[0-9]+[.]proved$"))
      elif .profile == "callTailStrict" then

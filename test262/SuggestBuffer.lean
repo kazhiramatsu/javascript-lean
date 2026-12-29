@@ -10,6 +10,9 @@ import Test262Uint8Guard
 import Test262Uint8Brand
 import Test262Uint8Encode
 import Test262Uint8Decode
+import Test262Uint8Options
+import Test262Uint8Factory
+import Test262Uint8Limit
 import Test262BufferMeta
 import Test262BufferSlots
 import Test262BufferBoundary
@@ -118,6 +121,24 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := Uint8Decode.lex body | none
     let p ← Uint8Decode.parse ts
     guard (Uint8Decode.approved (kind == "uint8DecodeArray") p)
+    return kind
+  | ["uint8Options"] => do
+    guard (headerOK header)
+    let .ok ts := Uint8Options.lex body | none
+    let p ← Uint8Options.parse ts
+    guard (Uint8Options.approved p)
+    return kind
+  | ["uint8Factory"] => do
+    guard (headerOK header)
+    let .ok ts := Uint8Factory.lex body | none
+    let p ← Uint8Factory.parse ts
+    guard (Uint8Factory.approved p)
+    return kind
+  | ["uint8Limit"] => do
+    guard (headerOK header)
+    let .ok ts := Uint8Limit.lex body | none
+    let p ← Uint8Limit.parse ts
+    guard (Uint8Limit.approved p)
     return kind
   | ["bufferMeta"] | ["bufferMetaProperties"] => do
     guard (headerOK header)

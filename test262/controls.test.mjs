@@ -20,8 +20,24 @@ import { datePaths, validateDate, checkDateTrace } from "./date-reentry.mjs";
 import { reentryPaths, reentryMessage, validateReentry, checkReentryTrace } from "./iterator-reentry.mjs";
 import { arrayPrintHost, arrayPrintPath } from "./array-print.mjs";
 import { throwTypeDiagnostics, throwTypeProfile } from "./throw-type.mjs";
+import { typedIntegrityMetadata, typedIntegrityPlan } from "./typed-integrity.mjs";
 import { graph, outcomeGraph } from "./graph.mjs";
 import { differences, explorer, historyTable, moduleTable, sourcePages } from "./publish.mjs";
+
+test("resizable view checks pin the digest, mode, feature and subclass helper", () => {
+  const path = "test/built-ins/Object/freeze/typedarray-backed-by-resizable-buffer.js";
+  const profile = "typedFreeze", includes = ["resizableArrayBufferUtils.js"];
+  const row = { path, sha256:"f14dd66d0ce75e72910f9c8b0539bea247bac283ed7c78f0109222c593fbf3e9",
+    phase:"positive", type:null, modes:["sloppy","strict"], flags:[], features:["resizable-arraybuffer"],
+    includes, harness:["assert.js","sta.js",...includes] };
+  route(row,profile);
+  for (const patch of [
+    { path:path+"x" }, { sha256:sha256("") }, { features:[] }, { flags:["onlyStrict"] },
+    { modes:["strict"] }, { includes:[] }, { harness:row.harness.slice(0,2) },
+  ]) assert.throws(() => typedIntegrityMetadata({...row,...patch},profile));
+  assert.throws(() => typedIntegrityMetadata(row,"typedDefineSeries"));
+  assert.throws(() => typedIntegrityPlan(row,"void 0",new Map(),profile),{code:"ERR_ASSERTION"});
+});
 
 test("with resolves a var initializer against an object after reserving its global", () => {
   const ctx = scriptContext();
@@ -236,6 +252,43 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
       return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],features:["resizable-arraybuffer"],
         includes,harness:[...row.harness,...includes]}];
     }
+    if (f.profile === "arrayLocaleElements") {
+      const includes=[], features=[];
+      return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],modes:["sloppy","strict"],
+        features,includes,harness:[...row.harness,...includes]}];
+    }
+    if (f.profile === "arrayLocaleStrict") {
+      const includes=[], features=[];
+      return [f.path,{...row,path:f.path,sha256:f.sha256,flags:["onlyStrict"],modes:["strict"],
+        features,includes,harness:[...row.harness,...includes]}];
+    }
+    if (f.profile === "arrayReserve") {
+      const includes=[], features=f.path.includes("length-exceeding-array-length-limit")
+        ? ["change-array-by-copy","exponentiation"] : /(?:proxied|species-undef)/.test(f.path) ? ["Proxy"] : [];
+      return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],modes:["sloppy","strict"],
+        features,includes,harness:[...row.harness,...includes]}];
+    }
+    if (f.profile === "arrayHigh") {
+      const includes=[], features=["exponentiation"];
+      return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],modes:["sloppy","strict"],
+        features,includes,harness:[...row.harness,...includes]}];
+    }
+    if (f.profile === "arrayHighList") {
+      const includes=["compareArray.js"], features=f.path.includes("/toSpliced/")
+        ? ["change-array-by-copy","exponentiation"] : ["exponentiation"];
+      return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],modes:["sloppy","strict"],
+        features,includes,harness:[...row.harness,...includes]}];
+    }
+    if (f.profile === "numericPower") {
+      const includes=[], features=[];
+      return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],modes:["sloppy","strict"],
+        features,includes,harness:[...row.harness,...includes]}];
+    }
+    if (f.profile === "arrayViewConcat") {
+      const features=["Symbol.isConcatSpreadable"], includes=["compareArray.js"];
+      return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],modes:["sloppy","strict"],
+        features,includes,harness:[...row.harness,...includes]}];
+    }
     if (f.profile === "typedSetSameGrow") {
       const includes=["testTypedArray.js","compareArray.js"];
       return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],
@@ -382,11 +435,11 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.divergences.files, 0);
   assert.equal(summary.moduleOutcomes.positive.diagnostics,1);
   assert.equal(summary.moduleOutcomes.positive.matched,0);
-  assert.deepEqual(summary.findings, { files: 411, variants: 777 });
+  assert.deepEqual(summary.findings, { files: 444, variants: 841 });
   assert.equal(summary.pending["Proposal difference"], 132);
   assert.equal(summary.pending["Implementation-defined rendering"], 28);
-  assert.equal(summary.pending["Implementation-defined approximation"], 7);
-  assert.equal(summary.pending["Host assumption"], 73);
+  assert.equal(summary.pending["Implementation-defined approximation"], 11);
+  assert.equal(summary.pending["Host assumption"], 102);
   assert.equal(summary.pending["Enumeration order"], 1);
   assert.equal(summary.pending["Global binding"], 2);
   assert.equal(summary.pending["Declaration completion"], 32);
@@ -503,6 +556,58 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
     const base=files.get(item.path);
     assert.throws(()=>route(base,"typedSortGate"),/diagnostic cannot receive coverage/);
     for (const patch of [{features:[]},{includes:[]},{sha256:""},{modes:["strict"]},{flags:["onlyStrict"]},{harness:[]}]) {
+      const changed=new Map(files);
+      changed.set(item.path,{...base,...patch});
+      assert.throws(()=>coverage({...corpus,files:changed},[],[],[],reports));
+    }
+  }
+  assert.equal(notes.split("The host separator allows the locale result to fit in an ECMAScript string after all element calls.").length-1,2);
+  assert.equal(notes.split("The host separator fits the result of both strict boolean receiver tests.").length-1,2);
+  for (const item of reports.filter(f=>f.profile === "arrayLocaleElements" || f.profile === "arrayLocaleStrict")) {
+    const base=files.get(item.path);
+    assert.throws(()=>route(base,"arrayJoinGrowth"),/diagnostic cannot receive coverage/);
+    for (const patch of [{features:["Temporal"]},{includes:["not-a-helper.js"]},{sha256:""},{modes:["sloppy"]},{flags:["generated"]},{harness:[]}]) {
+      const changed=new Map(files);
+      changed.set(item.path,{...base,...patch});
+      assert.throws(()=>coverage({...corpus,files:changed},[],[],[],reports));
+    }
+  }
+  assert.equal(notes.split("Powers of two in the source are exact. The proof distinguishes excessive array lengths from the safe integer limit.").length-1,10);
+  for (const item of reports.filter(f=>f.profile === "arrayReserve")) {
+    const base=files.get(item.path);
+    assert.throws(()=>route(base,"arrayJoinGrowth"),/diagnostic cannot receive coverage/);
+    for (const patch of [{features:["Temporal"]},{includes:["not-a-helper.js"]},{sha256:""},{modes:["sloppy"]},{flags:["generated"]},{harness:[]}]) {
+      const changed=new Map(files);
+      changed.set(item.path,{...base,...patch});
+      assert.throws(()=>coverage({...corpus,files:changed},[],[],[],reports));
+    }
+  }
+  assert.equal(notes.split("Exponentiation gives exactly 2^53. The proof follows the length write and any preceding sparse property changes.").length-1,9);
+  assert.equal(notes.split("Exponentiation gives exactly 2^53. The proof checks the copied list and the exact sparse keys read, moved or deleted.").length-1,6);
+  for (const item of reports.filter(f=>f.profile === "arrayHigh" || f.profile === "arrayHighList")) {
+    const base=files.get(item.path);
+    assert.throws(()=>route(base,"arrayJoinGrowth"),/diagnostic cannot receive coverage/);
+    for (const patch of [{features:["Temporal"]},{includes:["not-a-helper.js"]},{sha256:""},{modes:["sloppy"]},{flags:["generated"]},{harness:[]}]) {
+      const changed=new Map(files);
+      changed.set(item.path,{...base,...patch});
+      assert.throws(()=>coverage({...corpus,files:changed},[],[],[],reports));
+    }
+  }
+  assert.equal(notes.split("Both calls to Math.pow(2, 53) return finite values. The numeric predicate is checked for every finite output.").length-1,2);
+  for (const item of reports.filter(f=>f.profile === "numericPower")) {
+    const base=files.get(item.path);
+    assert.throws(()=>route(base,"arrayJoinGrowth"),/diagnostic cannot receive coverage/);
+    for (const patch of [{features:["Temporal"]},{includes:["not-a-helper.js"]},{sha256:""},{modes:["sloppy"]},{flags:["generated"]},{harness:[]}]) {
+      const changed=new Map(files);
+      changed.set(item.path,{...base,...patch});
+      assert.throws(()=>coverage({...corpus,files:changed},[],[],[],reports));
+    }
+  }
+  assert.equal(notes.split("The typed view concatenation proof assumes that every computed remainder is an integer representable by the corresponding unsigned element type. The engine checks each observed divisor separately.").length-1,2);
+  for (const item of reports.filter(f=>f.profile === "arrayViewConcat")) {
+    const base=files.get(item.path);
+    assert.throws(()=>route(base,"arrayJoinGrowth"),/diagnostic cannot receive coverage/);
+    for (const patch of [{features:["Temporal"]},{includes:["not-a-helper.js"]},{sha256:""},{modes:["sloppy"]},{flags:["generated"]},{harness:[]}]) {
       const changed=new Map(files);
       changed.set(item.path,{...base,...patch});
       assert.throws(()=>coverage({...corpus,files:changed},[],[],[],reports));

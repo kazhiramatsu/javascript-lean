@@ -21,6 +21,7 @@ import { keyProfile, validateKeyDifference } from "./key-conversion.mjs";
 import { publicationPath, publicationProfile, validatePublication } from "./eval-publication.mjs";
 import { evalSpreadPath, validateEvalSpread } from "./call-eval-spread.mjs";
 import { annexNestedPath, validateAnnexNested } from "./annex-local-alias.mjs";
+import { uint8LimitDifference, validateUint8LimitDifference } from "./uint8-limit-difference.mjs";
 import { emptySharedPath, validateEmptyShared } from "./buffer-slice-difference.mjs";
 import { atomicLockFreePath, validateAtomicLockFree } from "./atomic-lock-free-difference.mjs";
 import { atomicCapturedProfile, validateAtomicCaptured } from "./atomic-captured.mjs";
@@ -137,6 +138,10 @@ export function differenceMetadata(row,profile) {
     validateEvalSpread(row,profile);
   } else if (profile === "annexNested") {
     validateAnnexNested(row,profile);
+  } else if (profile === "typedImmutableUint8") {
+    typedImmutableMetadata(row,profile);
+  } else if (profile === "uint8Limit") {
+    validateUint8LimitDifference(row,profile);
   } else if (profile === "bufferSlice") {
     validateEmptyShared(row,profile);
   } else if (profile === "atomicLockFree") {
@@ -239,6 +244,8 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
   for (const path of byPath.keys()) {
     assert.notEqual(path,annexNestedPath,"unexpected nested declaration credit");
     assert.ok(!exportedResource(path),"unexpected resource export credit for " + path);
+    assert.notEqual(typedImmutableProfile(path),"typedImmutableUint8","unexpected immutable byte write credit");
+    assert.ok(!uint8LimitDifference(path),"unexpected Base64 capacity credit");
     assert.notEqual(path,emptySharedPath,"unexpected empty shared slice credit");
     assert.notEqual(path,atomicLockFreePath,"unexpected fractional atomic size credit");
     assert.ok(!atomicCapturedProfile(path),"unexpected atomic length credit for " + path);

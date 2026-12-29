@@ -2,6 +2,21 @@ import Test262DescriptorDiagnostic
 import Test262DescriptorSetter
 import Test262DescriptorSymbol
 import Test262DescriptorCapture
+import Test262DescriptorBagArguments
+import Test262DescriptorIntrinsicSlot
+import Test262DescriptorGlobalSlot
+import Test262PrototypeImmutable
+import Test262EnumerateOwn
+import Test262EnumerateIntrinsic
+import Test262EnumerateArguments
+import Test262EnumerateOrderMap
+import Test262EnumerateValuesRecord
+import Test262EnumerateTrapMap
+import Test262EnumerateTrapMissing
+import Test262EnumerateTrapKeys
+import Test262ProxyLineage
+import Test262TypedFreeze
+import Test262TypedDefineResize
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -39,6 +54,96 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := DescriptorCapture.lexAll body | none
     let p ← DescriptorCapture.parse ts
     guard (DescriptorCapture.check (kind == "descriptorCaptureHelper") p)
+    return kind
+  | ["descriptorBagArguments"] | ["descriptorBagArgumentsHelper"] => do
+    guard (headerOK header)
+    let .ok ts := DescriptorBagArguments.lexAll body | none
+    let p ← DescriptorBagArguments.parse ts
+    guard (DescriptorBagArguments.check (kind == "descriptorBagArgumentsHelper") p)
+    return kind
+  | ["descriptorIntrinsicSlot"] | ["descriptorIntrinsicSlotHelper"] => do
+    guard (headerOK header)
+    let .ok ts := DescriptorIntrinsicSlot.lexAll body | none
+    let p ← DescriptorIntrinsicSlot.parse ts
+    guard (DescriptorIntrinsicSlot.check (kind == "descriptorIntrinsicSlotHelper") p)
+    return kind
+  | ["descriptorGlobalSlot"] | ["descriptorGlobalSlotHelper"] => do
+    guard (headerOK header)
+    let .ok ts := DescriptorGlobalSlot.lexAll body | none
+    let p ← DescriptorGlobalSlot.parse ts
+    guard (DescriptorGlobalSlot.check (kind == "descriptorGlobalSlotHelper") p)
+    return kind
+  | ["prototypeImmutable"] => do
+    guard (headerOK header)
+    let .ok ts := PrototypeImmutable.lexAll body | none
+    let p ← PrototypeImmutable.parse ts
+    guard (PrototypeImmutable.check p)
+    return kind
+  | ["enumerateOwn"] => do
+    guard (headerOK header)
+    let .ok ts := EnumerateOwn.lexAll body | none
+    let p ← EnumerateOwn.parse ts
+    guard (EnumerateOwn.check p)
+    return kind
+  | ["enumerateIntrinsic"] => do
+    guard (headerOK header)
+    let .ok ts := EnumerateIntrinsic.lexAll body | none
+    let p ← EnumerateIntrinsic.parse ts
+    guard (EnumerateIntrinsic.check p)
+    return kind
+  | ["enumerateArguments"] => do
+    guard (headerOK header)
+    let .ok ts := EnumerateArguments.lexAll body | none
+    let p ← EnumerateArguments.parse ts
+    guard (EnumerateArguments.check p)
+    return kind
+  | ["enumerateOrderMap"] => do
+    guard (headerOK header)
+    let .ok ts := EnumerateOrderMap.lexAll body | none
+    let p ← EnumerateOrderMap.parse ts
+    guard (EnumerateOrderMap.check p)
+    return kind
+  | ["enumerateValuesRecord"] => do
+    guard (headerOK header)
+    let .ok ts := EnumerateValuesRecord.lexAll body | none
+    let p ← EnumerateValuesRecord.parse ts
+    guard (EnumerateValuesRecord.check p)
+    return kind
+  | ["enumerateTrapMap"] => do
+    guard (headerOK header)
+    let .ok ts := EnumerateTrapMap.lexAll body | none
+    let p ← EnumerateTrapMap.parse ts
+    guard (EnumerateTrapMap.check p)
+    return kind
+  | ["enumerateTrapMissing"] => do
+    guard (headerOK header)
+    let .ok ts := EnumerateTrapMissing.lexAll body | none
+    let p ← EnumerateTrapMissing.parse ts
+    guard (EnumerateTrapMissing.check p)
+    return kind
+  | ["enumerateTrapKeys"] => do
+    guard (headerOK header)
+    let .ok ts := EnumerateTrapKeys.lexAll body | none
+    let p ← EnumerateTrapKeys.parse ts
+    guard (EnumerateTrapKeys.check p)
+    return kind
+  | ["proxyLineage"] => do
+    guard (headerOK header)
+    let .ok ts := ProxyLineage.lexAll body | none
+    let p ← ProxyLineage.parse ts
+    guard (ProxyLineage.check p)
+    return kind
+  | ["typedFreeze"] => do
+    guard (headerOK header)
+    let .ok ts := TypedFreeze.lexAll body | none
+    let p ← TypedFreeze.parse ts
+    guard (TypedFreeze.check p)
+    return kind
+  | ["typedDefineResize"] => do
+    guard (headerOK header)
+    let .ok ts := TypedDefineResize.lexAll body | none
+    let p ← TypedDefineResize.parse ts
+    guard (TypedDefineResize.check p)
     return kind
   | _ => none
 

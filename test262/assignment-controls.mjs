@@ -6,6 +6,7 @@ import { compareResizeJoin } from "./typed-join-controls.mjs";
 import { comparePrimitiveSet } from "./typed-set-controls.mjs";
 import { closeControl, compareEntryClose } from "./entry-close-controls.mjs";
 import { arrayPrintHost } from "./array-print.mjs";
+import { constructors, verifyResizeHelpers } from "./for-of-resize.mjs";
 import { factoryHost, scriptContext } from "./realm.mjs";
 import { regExpSetFoldControls, observeRegExpSetFoldControl } from "./regexp-set-fold.mjs";
 
@@ -578,7 +579,7 @@ export function compareAssignments(harness) {
   }
   // These adapters fix the helper set and prove both source modes.
   // Replay positive examples and deliberate assertion failures in fresh realms.
-  for (const [group, pass, fail, helper = "false", positiveWithHelper = 0] of [
+  for (const [group, pass, fail, helper = "false", positiveWithHelper = 0, wrong = helper] of [
     ["JSONReplacerArguments",2,2,"true"],
     ["JSONReplacerHolder",2,3,"properties"],
     ["JSONReplacerAppend",3,2],
@@ -592,10 +593,25 @@ export function compareAssignments(harness) {
     ["DescriptorSetter",2,2,"properties"],
     ["DescriptorSymbol",2,2,"properties"],
     ["DescriptorCapture",3,3,"false",1],
+    ["DescriptorBagArguments",2,2,"false",1],
+    ["DescriptorIntrinsicSlot",2,2,"false",1],
+    ["DescriptorGlobalSlot",1,1,"false",1,"properties"],
+    ["PrototypeImmutable",2,2,"false"],
+    ["EnumerateOwn",3,3,"false"],
+    ["EnumerateIntrinsic",2,2,"false"],
+    ["EnumerateArguments",3,2,"false"],
+    ["EnumerateOrderMap",3,3,"true"],
+    ["EnumerateValuesRecord",3,3,"true"],
+    ["EnumerateTrapMap",2,2,"traps"],
+    ["EnumerateTrapMissing",2,2,"traps"],
+    ["EnumerateTrapKeys",2,2,"false"],
+    ["ProxyLineage",3,2,"traps"],
+    ["TypedFreeze",3,1,"view"],
+    ["TypedDefineResize",2,2,"viewArray"],
     ["DescriptorDiagnostic",2,2,"properties"],
   ]) {
     for (const [suffix, total, valid, include = helper] of [
-      ["Ordinary", pass, "true"], ["Wrong", fail, "false"], ["Helper", positiveWithHelper, "true", "properties"],
+      ["Ordinary", pass, "true"], ["Wrong", fail, "false", wrong], ["Helper", positiveWithHelper, "true", "properties"],
     ]) {
       if (!total) continue;
       const file = "Test262" + group + suffix;
@@ -613,8 +629,15 @@ export function compareAssignments(harness) {
     for (const strict of mode === "both" ? [false, true] : [mode === "strict"]) {
       const reports = [], prints = [];
       const asyncCall = compare === "notify";
+      const resize = compare === "view" || compare === "viewArray";
+      const helpers = ["assert.js", "sta.js"];
+      if (compare === "viewArray") helpers.push("compareArray.js");
+      if (resize) {
+        helpers.push("resizableArrayBufferUtils.js");
+        verifyResizeHelpers({path:id, harness:helpers}, harness, compare === "viewArray");
+      }
       const codeGeneration = {
-        strings: ["eval","evalProperties","statementEval","emptyFunction"].includes(compare), wasm: false,
+        strings: resize || ["eval","evalProperties","statementEval","emptyFunction"].includes(compare), wasm: false,
       };
       const ctx = asyncCall ? createContext({
         print: value => prints.push(value),
@@ -622,15 +645,16 @@ export function compareAssignments(harness) {
       }, { codeGeneration, microtaskMode: "afterEvaluate" }) : scriptContext({ codeGeneration });
       const checkPrint = compare === "storePrint" ? arrayPrintHost(ctx) : undefined;
       const checkRealms = compare === "realm" ? factoryHost(ctx, 1) : undefined;
-      const helpers = ["assert.js", "sta.js"];
       if (compare === "async" || asyncCall) helpers.push("doneprintHandle.js");
       if (compare === "true" || compare === "emptyFunction") helpers.push("compareArray.js");
       if (compare === "iterator") helpers.push("compareArray.js", "compareIterator.js", "regExpUtils.js");
       if (compare === "properties" || compare === "evalProperties") helpers.push("propertyHelper.js");
+      if (compare === "traps") helpers.push("proxyTrapsHelper.js");
       if (compare === "constructor") helpers.push("isConstructor.js");
       for (const name of helpers) {
         new Script(harness.get(name), { filename: name }).runInContext(ctx, { timeout: 1000 });
       }
+      if (resize) constructors(ctx,id);
       if (asyncCall) {
         new Script("$DONE = (done => value => { record(value); return done(value); })($DONE);")
           .runInContext(ctx, { timeout: 1000 });
