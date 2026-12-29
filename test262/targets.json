@@ -50081,6 +50081,7 @@
     "test/built-ins/Date/S15.9.3.1_A3_T6.2.js"
   ],
   "mathSum": [],
+  "mathSumIterator": [],
   "generatorResource": [
     "test/language/statements/using/initializer-disposed-at-end-of-generatorbody.js"
   ],

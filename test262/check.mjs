@@ -4952,8 +4952,11 @@ const modules = [
   "Test262MathSumRead", "Test262MathSum",
   "Test262DateJSONTrackState", "Test262DateJSONTrackRun", "Test262DateJSONTrackRead",
   "Test262DateJSONTrack",
+  "Test262MathSumIteratorGenerator", "Test262MathSumIteratorAcquire", "Test262MathSumIteratorNext",
+  "Test262MathSumIteratorRun", "Test262MathSumIteratorRead", "Test262MathSumIterator",
 ];
 const checks = [
+  "Test262MathSumIteratorTests",
   "Test262DateJSONTrackAudit", "Test262DateJSONTrackBoundary", "Test262DateJSONTrackOrdinary",
   "Test262DateJSONTrackWrong",
   "Test262MathSumTests",
@@ -7344,6 +7347,7 @@ const profiles = {
   iteratorZipOpen: { phase: "positive", template: "IteratorZipOpen" },
   asiFlow: { phase: "positive", template: "AsiFlow" },
   mathSum: { phase: "positive", template: "MathSum" },
+  mathSumIterator: { phase: "positive", template: "MathSumIterator" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -11126,6 +11130,7 @@ export function disagreements(inventory, cases, manifest) {
   return groups.flatMap(({ profile, phase, expected, observed, message, files }) => {
     const supported = {
       mathSum: ["positive", null, "TypeError"],
+      mathSumIterator: ["positive", null, "TypeError"],
       asyncDisposeReturn: ["positive", null, "Test262Error"],
       asyncEvalParams: ["positive", null, "double $DONE"],
       generatorEvalParams: ["positive", null, "Test262Error"],
@@ -12137,6 +12142,7 @@ export function selectorFor(kind) {
   if (kind === "numberBoxed") return "test262/SuggestScalar.lean";
   if (kind === "asiFlow") return "test262/SuggestAsi.lean";
   if (kind === "mathSum") return "test262/SuggestScalar.lean";
+  if (kind === "mathSumIterator") return "test262/SuggestScalar.lean";
   if (kind === "mathGather") return "test262/SuggestScalar.lean";
   if (kind === "mathNaN") return "test262/SuggestScalar.lean";
   if (kind === "mathAngle") return "test262/SuggestScalar.lean";
@@ -12343,6 +12349,11 @@ export function suggestionInputs(inventory) {
     if (mathSumProfile(row.path) === "mathSum") {
       route(row,"mathSum");
       candidates.push(JSON.stringify([row.path,"mathSum",...split(inventory.read(row))]));
+      continue;
+    }
+    if (mathSumProfile(row.path) === "mathSumIterator") {
+      route(row,"mathSumIterator");
+      candidates.push(JSON.stringify([row.path,"mathSumIterator",...split(inventory.read(row))]));
       continue;
     }
     if (asiPath(row.path)) {
