@@ -20,8 +20,24 @@ import { datePaths, validateDate, checkDateTrace } from "./date-reentry.mjs";
 import { reentryPaths, reentryMessage, validateReentry, checkReentryTrace } from "./iterator-reentry.mjs";
 import { arrayPrintHost, arrayPrintPath } from "./array-print.mjs";
 import { throwTypeDiagnostics, throwTypeProfile } from "./throw-type.mjs";
+import { typedIntegrityMetadata, typedIntegrityPlan } from "./typed-integrity.mjs";
 import { graph, outcomeGraph } from "./graph.mjs";
 import { differences, explorer, historyTable, moduleTable, sourcePages } from "./publish.mjs";
+
+test("resizable view checks pin the digest, mode, feature and subclass helper", () => {
+  const path = "test/built-ins/Object/freeze/typedarray-backed-by-resizable-buffer.js";
+  const profile = "typedFreeze", includes = ["resizableArrayBufferUtils.js"];
+  const row = { path, sha256:"f14dd66d0ce75e72910f9c8b0539bea247bac283ed7c78f0109222c593fbf3e9",
+    phase:"positive", type:null, modes:["sloppy","strict"], flags:[], features:["resizable-arraybuffer"],
+    includes, harness:["assert.js","sta.js",...includes] };
+  route(row,profile);
+  for (const patch of [
+    { path:path+"x" }, { sha256:sha256("") }, { features:[] }, { flags:["onlyStrict"] },
+    { modes:["strict"] }, { includes:[] }, { harness:row.harness.slice(0,2) },
+  ]) assert.throws(() => typedIntegrityMetadata({...row,...patch},profile));
+  assert.throws(() => typedIntegrityMetadata(row,"typedDefineSeries"));
+  assert.throws(() => typedIntegrityPlan(row,"void 0",new Map(),profile),{code:"ERR_ASSERTION"});
+});
 
 test("with resolves a var initializer against an object after reserving its global", () => {
   const ctx = scriptContext();

@@ -49444,5 +49444,8 @@
     "test/built-ins/parseFloat/S15.1.2.3_A5_T2.js",
     "test/built-ins/parseFloat/S15.1.2.3_A5_T3.js",
     "test/built-ins/parseFloat/S15.1.2.3_A5_T4.js"
+  ],
+  "typedFreeze": [
+    "test/built-ins/Object/freeze/typedarray-backed-by-resizable-buffer.js"
   ]
 }

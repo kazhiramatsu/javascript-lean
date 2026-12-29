@@ -128,6 +128,7 @@ import { typedStaticProfile, typedStaticMetadata, typedStaticPlan } from "./type
 import { typedCtorProfile, typedCtorMetadata, typedCtorPlan } from "./typed-ctor.mjs";
 import { typedAttemptMethod, attemptMethod, attemptMetadata, attemptPlan } from "./resize-attempt.mjs";
 import { applyProfile, applyMetadata, applyPlan } from "./apply-effects.mjs";
+import { typedIntegrityMetadata, typedIntegrityPlan, typedIntegrityProfiles } from "./typed-integrity.mjs";
 import { typedRABLengthMetadata, typedRABLengthPlan, typedRABLengthProfile } from "./typed-rab-length.mjs";
 import { typedRABProbeMetadata, typedRABProbePlan, typedRABProbeProfile } from "./typed-rab-probe.mjs";
 import { typedRABRestoredMetadata, typedRABRestoredPlan, typedRABRestoredProfile } from "./typed-rab-restored.mjs";
@@ -4640,8 +4641,12 @@ const modules = [
   "Test262ProxyLineageWalk", "Test262ProxyLineageRun", "Test262ProxyLineageRead",
   "Test262ProxyLineage",
   "Test262NumericGuardsRun", "Test262NumericGuards",
+  "ObjectTypedIntegrity", "Test262TypedViewPlan", "Test262TypedViewPlanRead",
+  "Test262TypedFreezeRun", "Test262TypedFreezeRead", "Test262TypedFreeze",
 ];
 const checks = [
+  "Test262TypedFreezeAudit", "Test262TypedFreezeBoundary", "Test262TypedFreezeOrdinary",
+  "Test262TypedFreezeWrong",
   "Test262NumericGuardsTests",
   "Test262ProxyLineageAudit", "Test262ProxyLineageBoundary", "Test262ProxyLineageOrdinary",
   "Test262ProxyLineageWrong",
@@ -8091,6 +8096,7 @@ const profiles = {
   enumerateTrapMissing: { phase: "positive", template: "EnumerateTrapMissing", includes: ["proxyTrapsHelper.js"] },
   enumerateTrapKeys: { phase: "positive", template: "EnumerateTrapKeys" },
   proxyLineage: { phase: "positive", template: "ProxyLineage", includes: ["proxyTrapsHelper.js"] },
+  typedFreeze: { phase: "positive", template: "TypedFreeze", includes: ["resizableArrayBufferUtils.js"] },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -8962,6 +8968,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/Object/freeze/typedarray-backed-by-resizable-buffer.js","typedFreeze"],
   ["test/built-ins/Object/prototype/isPrototypeOf/arg-is-proxy.js","proxyLineage"],
   ["test/built-ins/Object/keys/proxy-keys.js","enumerateTrapKeys"],
   ["test/built-ins/Object/getOwnPropertyDescriptors/proxy-undefined-descriptor.js","enumerateTrapMissing"],
@@ -9049,6 +9056,7 @@ export function route(row, profile) {
   }
   if (integrityProfiles.has(profile)) {
     assert.equal(integrityTargets.get(row.path),profile,row.path);
+    if (typedIntegrityProfiles.has(profile)) typedIntegrityMetadata(row,profile);
     if (profile === "descriptorSymbol") {
       const suffix = row.path.split("/").at(-1);
       const flags = suffix === "symbol-data-property-default-non-strict.js" ? ["noStrict"] :
@@ -10009,7 +10017,8 @@ export function observe({ row, source, profile }, harness) {
     : profile === "iteratorAttempt" || profile === "typedAttempt" ? attemptPlan(row,source,harness,profile) : null;
   // The pinned resize helper creates three subclasses via new Function.
   // Verify its digest before enabling strings in either observation realm.
-  const rab = ["typedRABExhausted"].includes(profile) ? typedRABExhaustedPlan(row,source,harness,profile) :
+  const rab = typedIntegrityProfiles.has(profile) ? typedIntegrityPlan(row,source,harness,profile) :
+    ["typedRABExhausted"].includes(profile) ? typedRABExhaustedPlan(row,source,harness,profile) :
     ["typedRABRestored","typedRABPrototype"].includes(profile) ? typedRABRestoredPlan(row,source,harness,profile) :
     ["typedRABFloat","typedRABBackward","typedRABProbe","typedRABProbeDirect","typedRABProbeHelpers"].includes(profile) ? typedRABProbePlan(row,source,harness,profile) :
     ["typedRABLength","typedRABTracking"].includes(profile) ? typedRABLengthPlan(row,source,harness,profile) :
