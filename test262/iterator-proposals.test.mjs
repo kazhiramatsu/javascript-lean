@@ -25,10 +25,10 @@ test("a missing property and a non-constructible function can both throw on new"
 test("proposal diagnostics bind the harness and feature list to the exact method",()=>{
   const row={path:"test/built-ins/Iterator/prototype/windows/non-constructible.js",
     phase:"positive",type:null,flags:[],modes:["sloppy","strict"],includes:[],
-    features:["iterator-chunking","generators","class"],harness:["assert.js","sta.js"]};
+    features:["iterator-chunking","generators"],harness:["assert.js","sta.js"]};
   const profile="iteratorProposalConstruct";
   assert.equal(validateIteratorProposal(row,profile).method,"windows");
-  for (const patch of [{features:["iterator-chunking"]},{modes:["strict"]},
+  for (const patch of [{features:["iterator-chunking"]},{features:["iterator-chunking","generators","class"]},{modes:["strict"]},
       {includes:["propertyHelper.js"]},{path:row.path.replace("windows","includes")}])
     assert.throws(()=>validateIteratorProposal({...row,...patch},profile));
   assert.throws(()=>validateIteratorProposal(row,"iteratorProposalSurface"));

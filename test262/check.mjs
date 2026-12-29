@@ -51,6 +51,7 @@ import { typedSortGateProfile, typedSortGateMetadata, typedSortGatePlan } from "
 import { typedChangeInvalidProfile, typedChangeInvalidMetadata, typedChangeInvalidPlan } from "./typed-change-invalid.mjs";
 import { typedSetOffsetProfile, typedSetOffsetMetadata, typedSetOffsetPlan } from "./typed-set-offset.mjs";
 import { typedFillCoerceProfile, typedFillCoerceMetadata, typedFillCoercePlan } from "./typed-fill-coerce.mjs";
+import { typedSetCoerceProfile, typedSetCoerceMetadata, typedSetCoercePlan } from "./typed-set-coerce.mjs";
 import { typedStaticEditProfile, typedStaticEditMetadata, typedStaticEditPlan } from "./typed-static-edit.mjs";
 import { typedCtorNewProfile, typedCtorNewMetadata, typedCtorNewPlan } from "./typed-ctor-new.mjs";
 import { typedSearchProfile, typedSearchMetadata, typedSearchPlan } from "./typed-search.mjs";
@@ -4058,8 +4059,11 @@ const modules = [
   "Test262IteratorProposalSurface",
   "Test262IteratorProposalConstructRun", "Test262IteratorProposalConstructRead",
   "Test262IteratorProposalConstruct",
+  "Test262TypedSetCoerceRead", "Test262TypedSetCoerceRealm", "Test262TypedSetCoerceRun",
+  "Test262TypedSetCoerce",
 ];
 const checks = [
+  "Test262TypedSetCoerceTests",
   "Test262IteratorProposalConstructAudit", "Test262IteratorProposalConstructBoundary",
   "Test262IteratorProposalConstructOrdinary", "Test262IteratorProposalConstructWrong",
   "Test262IteratorProposalSurfaceAudit", "Test262IteratorProposalSurfaceBoundary",
@@ -7627,6 +7631,7 @@ const profiles = {
   typedChangeBorrow: { phase: "positive", template: "TypedChangeBorrow", includes: ["testTypedArray.js"] },
   typedSetOffset: { phase: "positive", template: "TypedSetOffset", includes: ["testTypedArray.js","compareArray.js"] },
   typedFillCoerce: { phase: "positive", template: "TypedFillCoerce", includes: ["testTypedArray.js"] },
+  typedSetCoerce: { phase: "positive", template: "TypedSetCoerce", includes: ["testTypedArray.js","compareArray.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -8049,6 +8054,7 @@ export function route(row, profile) {
   if (["typedChangeBorrow","typedChangeInvalid"].includes(profile)) return typedChangeInvalidMetadata(row,profile);
   if (["typedSetOffset"].includes(profile)) return typedSetOffsetMetadata(row,profile);
   if (["typedFillCoerce"].includes(profile)) return typedFillCoerceMetadata(row,profile);
+  if (["typedSetCoerce"].includes(profile)) return typedSetCoerceMetadata(row,profile);
   if (["typedFromDetach","typedFromShrink","typedOfEdit","typedFromTruncate"].includes(profile)) return typedStaticEditMetadata(row,profile);
   if (profile === "typedCtorNew") return typedCtorNewMetadata(row,profile);
   if (profile === "typedSearch" || profile === "typedSearchNaN" || profile === "typedSearchDetach") return typedSearchMetadata(row,profile);
@@ -8845,6 +8851,7 @@ export function observe({ row, source, profile }, harness) {
     : ["typedChangeBorrow","typedChangeInvalid"].includes(profile) ? typedChangeInvalidPlan(row,source,harness,profile)
     : ["typedSetOffset"].includes(profile) ? typedSetOffsetPlan(row,source,harness,profile)
     : ["typedFillCoerce"].includes(profile) ? typedFillCoercePlan(row,source,harness,profile)
+    : ["typedSetCoerce"].includes(profile) ? typedSetCoercePlan(row,source,harness,profile)
     : ["typedFromDetach","typedFromShrink","typedOfEdit","typedFromTruncate"].includes(profile) ? typedStaticEditPlan(row,source,harness,profile)
     : profile === "typedCtorNew" ? typedCtorNewPlan(row,source,harness,profile)
     : profile === "typedCtorProto" || profile === "typedCtorRealm"
@@ -9769,6 +9776,7 @@ export function selectorFor(kind) {
   if (["typedChangeBorrow","typedChangeInvalid"].includes(kind)) return "test262/SuggestTypedStatic.lean";
   if (["typedSetOffset"].includes(kind)) return "test262/SuggestTypedStatic.lean";
   if (["typedFillCoerce"].includes(kind)) return "test262/SuggestTypedStatic.lean";
+  if (["typedSetCoerce"].includes(kind)) return "test262/SuggestTypedStatic.lean";
   if (["typedFromDetach","typedFromShrink","typedOfEdit","typedFromTruncate"].includes(kind)) return "test262/SuggestTypedStatic.lean";
   if (["typedCtorNew"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedCtorBuffer","typedCtorDetach"].includes(kind)) return "test262/SuggestConstruction.lean";
@@ -11387,6 +11395,10 @@ export function suggestionInputs(inventory) {
     }
     if (typedFillCoerceProfile(row.path)) {
       candidates.push(JSON.stringify([row.path,typedFillCoerceProfile(row.path),...split(inventory.read(row))]));
+      continue;
+    }
+    if (typedSetCoerceProfile(row.path)) {
+      candidates.push(JSON.stringify([row.path,typedSetCoerceProfile(row.path),...split(inventory.read(row))]));
       continue;
     }
     if (typedStaticEditProfile(row.path)) {

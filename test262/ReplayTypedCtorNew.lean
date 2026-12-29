@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262TypedSetCoerce
 import Test262TypedFillCoerce
 import Test262TypedChangeInvalid
 import Test262TypedSortGate
@@ -81,4 +82,10 @@ elab "typedFillCoerceSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := TypedFillCoerce.lexAll body | throwError "unsupported typedFillCoerce token"
   let some p := TypedFillCoerce.parse ts | throwError "unsupported typedFillCoerce script"
+  return Lean.ShareCommon.shareCommon (Lean.toExpr (ts,p))
+
+elab "typedSetCoerceSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TypedSetCoerce.lexAll body | throwError "unsupported typedSetCoerce token"
+  let some p := TypedSetCoerce.parse ts | throwError "unsupported typedSetCoerce script"
   return Lean.ShareCommon.shareCommon (Lean.toExpr (ts,p))
