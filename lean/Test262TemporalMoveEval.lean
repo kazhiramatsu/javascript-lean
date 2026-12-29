@@ -114,10 +114,6 @@ def update (c : Context) (st : Store) : Statement → Option Store
   | .date k x => do
     let v ← make c st x
     return st.insert k (.date v)
-  | .inspect src e => do
-    let v ← left c st src
-    guard (e.ok c.p v)
-    return {st with tested := true}
   | .normal call e => do
     let .normal v ← compute c st call | none
     guard (e.ok c.p v)

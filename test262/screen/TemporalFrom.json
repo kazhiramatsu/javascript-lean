@@ -1,1 +1,0 @@
-{"prefixes":["test/intl402/Temporal/PlainDate/from/","test/intl402/Temporal/PlainDateTime/from/","test/intl402/Temporal/ZonedDateTime/from/","test/intl402/Temporal/PlainYearMonth/from/"],"flags":[],"includes":["temporalHelpers.js"]}

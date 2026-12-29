@@ -46,7 +46,6 @@ inductive Statement where
   | options
   | duration (k : Key) (d : Amount)
   | date (k : Key) (x : Start)
-  | inspect (value : Operand Start) (e : Expected)
   | normal (call : Call) (e : Expected)
   | rejected (call : Call)
   | roundTrip (m : Mode) (source first second : Key) (e : Expected)

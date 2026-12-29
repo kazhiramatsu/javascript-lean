@@ -48855,5 +48855,15 @@
   "typedImmutableBufferConstructor": [
     "test/built-ins/ArrayBuffer/prototype/sliceToImmutable/not-a-constructor.js",
     "test/built-ins/ArrayBuffer/prototype/transferToImmutable/not-a-constructor.js"
+  ],
+  "jsonCallback": [
+    "test/built-ins/JSON/stringify/replacer-function-array-circular.js",
+    "test/built-ins/JSON/stringify/replacer-function-object-circular.js",
+    "test/built-ins/JSON/stringify/replacer-function-object-deleted-property.js",
+    "test/built-ins/JSON/stringify/value-array-circular.js",
+    "test/built-ins/JSON/stringify/value-object-abrupt.js",
+    "test/built-ins/JSON/stringify/value-object-circular.js",
+    "test/built-ins/JSON/stringify/value-tojson-array-circular.js",
+    "test/built-ins/JSON/stringify/value-tojson-object-circular.js"
   ]
 }
