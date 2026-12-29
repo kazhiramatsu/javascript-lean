@@ -3,7 +3,11 @@ import assert from "node:assert/strict";
 const root = "test/built-ins/TypedArray/prototype/";
 const copyGrow = root+"copyWithin/coerced-target-start-grow.js";
 const copyShrink = root+"copyWithin/coerced-target-start-end-shrink.js";
+const fillSlots = root+"fill/coerced-value-start-end-resize.js";
+const fillOne = root+"fill/absent-indices-computed-from-initial-length.js";
 export function rangeProfile(path) {
+  if (path === fillSlots) return "typedRABFill";
+  if (path === fillOne) return "typedRABFillOne";
   if (path === copyGrow || path === copyShrink) return "typedRABCopy";
 }
 
@@ -206,5 +210,174 @@ export function observeCopy(ctx,path,roster) {
     assert.equal(completion,undefined,path);
     finished();
     assert.equal(index,roster.length*(grow ? 1 : 5),path);
+  };
+}
+
+// The local helper calls BigInt on its first argument in the BigInt
+// families. A value hook can therefore invalidate the view before fill
+// receives it. No other hook is allowed to run at that earlier point.
+export function observeFill(ctx,path,roster) {
+  const proto = Object.getPrototypeOf(ctx.Int8Array.prototype);
+  const blocks = new WeakSet();
+  let index = 0, s;
+  ctx.CreateResizableArrayBuffer = new Proxy(ctx.CreateResizableArrayBuffer,{
+    apply(fn,self,args) {
+      if (s) assert.equal(s.phase,"done",path);
+      const slot = Math.floor(index / roster.length);
+      assert.ok(slot < 3,path);
+      const C = roster[index++ % roster.length], width = C.BYTES_PER_ELEMENT;
+      assert.deepEqual(Array.from(args),[4*width,8*width],path);
+      const buffer = Reflect.apply(fn,self,args);
+      assert.equal(buffer.byteLength,4*width,path);
+      assert.equal(buffer.maxByteLength,8*width,path);
+      assert.ok(!blocks.has(buffer) && buffer.resizable,path);
+      blocks.add(buffer);
+      const big = C.name.includes("Big");
+      s = {C,width,buffer,slot,big,early:big && slot===0,phase:"ready"};
+      return buffer;
+    }
+  });
+  ctx.ArrayBuffer.prototype.resize = new Proxy(ctx.ArrayBuffer.prototype.resize,{
+    apply(fn,self,args) {
+      assert.equal(self,s.buffer,path);
+      assert.equal(s.phase,"coercing",path);
+      assert.deepEqual(Array.from(args),[2*s.width],path);
+      assert.equal(self.byteLength,4*s.width,path);
+      if (!s.early) assert.equal(s.receiver.length,4,path);
+      const result = Reflect.apply(fn,self,args);
+      assert.equal(self.byteLength,2*s.width,path);
+      if (!s.early) assert.equal(s.receiver.length,0,path);
+      assert.deepEqual(Array.from(new ctx.Uint8Array(self)),Array(2*s.width).fill(0),path);
+      s.phase = "resized";
+      return result;
+    }
+  });
+  const watched = (obj,run) => relay(obj,path,() => {
+    assert.equal(s.phase,s.early ? "inside" : "fill",path);
+    s.phase = "coercing";
+  },value => {
+    assert.equal(s.phase,"resized",path);
+    assert.equal(value,[3,1,2][s.slot],path);
+    s.phase = "converted";
+  },run);
+  ctx.BigInt = new Proxy(ctx.BigInt,{
+    apply(fn,self,args) {
+      assert.ok(s.big,path);
+      assert.equal(s.phase,"inside",path);
+      assert.equal(args.length,1,path);
+      const call = () => Reflect.apply(fn,self,args);
+      if (!s.early) assert.equal(args[0],3,path);
+      const result = s.early ? watched(args[0],call) : call();
+      assert.equal(s.phase,s.early ? "converted" : "inside",path);
+      assert.equal(result,3n,path);
+      s.phase = "wrapped";
+      return result;
+    }
+  });
+  proto.fill = new Proxy(proto.fill,{
+    apply(fn,self,args) {
+      assert.equal(s.phase,s.big ? "wrapped" : "inside",path);
+      s.receiver = self;
+      assert.equal(self.constructor,s.C,path);
+      assert.equal(self.buffer,s.buffer,path);
+      assert.equal(self.byteOffset,0,path);
+      assert.equal(self.length,s.early ? 0 : 4,path);
+      assert.equal(args.length,3,path);
+      for (let i=0;i<args.length;i++) {
+        if (i!==s.slot || s.early) assert.equal(args[i],[s.big ? 3n : 3,1,2][i],path);
+      }
+      s.phase = "fill";
+      const call = () => Reflect.apply(fn,self,args);
+      try {
+        if (s.early) call();
+        else watched(args[s.slot],call);
+      } catch (error) {
+        assert.equal(s.phase,s.early ? "fill" : "converted",path);
+        assert.equal(Object.getPrototypeOf(error),ctx.TypeError.prototype,path);
+        assert.equal(self.length,0,path);
+        assert.deepEqual(Array.from(new ctx.Uint8Array(s.buffer)),Array(2*s.width).fill(0),path);
+        s.phase = "caught";
+        throw error;
+      }
+      assert.fail(path);
+    }
+  });
+  ctx.assert.throws = new Proxy(ctx.assert.throws,{
+    apply(fn,self,args) {
+      assert.equal(s.phase,"ready",path);
+      assert.equal(args.length,2,path);
+      assert.equal(args[0],ctx.TypeError,path);
+      s.phase = "inside";
+      const result = Reflect.apply(fn,self,args);
+      assert.equal(s.phase,"caught",path);
+      s.phase = "done";
+      return result;
+    }
+  });
+  return completion => {
+    assert.equal(completion,undefined,path);
+    assert.equal(s.phase,"done",path);
+    assert.equal(index,3*roster.length,path);
+  };
+}
+
+// The initial lengths and both sides of each SameValue comparison
+// are observed independently of fill's return value.
+export function observeFillOne(ctx,path) {
+  const proto = Object.getPrototypeOf(ctx.Int8Array.prototype);
+  const expects = [1,0,4,123,0,0,0];
+  let checks=0,phase="before",view;
+  ctx.assert.sameValue = new Proxy(ctx.assert.sameValue,{
+    apply(fn,self,args) {
+      assert.equal(phase,checks<2 ? "before" : "after",path);
+      assert.ok(checks<expects.length,path);
+      const x = expects[checks++];
+      assert.deepEqual(Array.from(args),[x,x],path);
+      return Reflect.apply(fn,self,args);
+    }
+  });
+  ctx.ArrayBuffer.prototype.resize = new Proxy(ctx.ArrayBuffer.prototype.resize,{
+    apply(fn,self,args) {
+      assert.equal(phase,"coercing",path);
+      assert.equal(self,view.buffer,path);
+      assert.equal(self.byteLength,1,path);
+      assert.deepEqual(Array.from(args),[4],path);
+      const result = Reflect.apply(fn,self,args);
+      assert.equal(self.byteLength,4,path);
+      assert.equal(view.length,4,path);
+      assert.deepEqual(Array.from(view),[0,0,0,0],path);
+      phase = "resized";
+      return result;
+    }
+  });
+  proto.fill = new Proxy(proto.fill,{
+    apply(fn,self,args) {
+      assert.equal(phase,"before",path);
+      assert.equal(checks,2,path);
+      assert.equal(args.length,1,path);
+      assert.equal(self.constructor,ctx.Int8Array,path);
+      assert.equal(self.byteOffset,0,path);
+      assert.equal(self.buffer.maxByteLength,4,path);
+      assert.deepEqual(Array.from(self),[0],path);
+      view = self;
+      const result = relay(args[0],path,() => {
+        assert.equal(phase,"before",path);
+        phase = "coercing";
+      },value => {
+        assert.equal(phase,"resized",path);
+        assert.equal(value,123,path);
+        phase = "converted";
+      },() => Reflect.apply(fn,self,args));
+      assert.equal(phase,"converted",path);
+      assert.equal(result,self,path);
+      assert.deepEqual(Array.from(result),[123,0,0,0],path);
+      phase = "after";
+      return result;
+    }
+  });
+  return completion => {
+    assert.equal(completion,undefined,path);
+    assert.equal(phase,"after",path);
+    assert.equal(checks,expects.length,path);
   };
 }

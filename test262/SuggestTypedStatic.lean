@@ -30,6 +30,9 @@ import Test262TypedNaNOrigin
 import Test262TypedNaNCompare
 import Test262TypedRABMapSpecies
 import Test262TypedRABCopy
+import Test262TypedRABFill
+import Test262TypedRABFillOne
+import Test262TypedRABBound
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -301,6 +304,30 @@ private def typedRABCopyCandidate (body : String) : Bool :=
     | some p => TypedRABCopy.verify p
     | none => false
 
+private def typedRABFillCandidate (body : String) : Bool :=
+  match TypedRABFill.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedRABFill.parse ts with
+    | some p => TypedRABFill.verify p
+    | none => false
+
+private def typedRABFillOneCandidate (body : String) : Bool :=
+  match TypedRABFillOne.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedRABFillOne.parse ts with
+    | some p => TypedRABFillOne.verify p
+    | none => false
+
+private def typedRABBoundCandidate (body : String) : Bool :=
+  match TypedRABBound.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedRABBound.parse ts with
+    | some p => TypedRABBound.verify p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedFromDetach"] => do
@@ -438,6 +465,18 @@ private def choose (kind header body : String) : Option String :=
   | ["typedRABCopy"] => do
     guard (headerOK header)
     guard (typedRABCopyCandidate body)
+    return kind
+  | ["typedRABFill"] => do
+    guard (headerOK header)
+    guard (typedRABFillCandidate body)
+    return kind
+  | ["typedRABFillOne"] => do
+    guard (headerOK header)
+    guard (typedRABFillOneCandidate body)
+    return kind
+  | ["typedRABBound"] => do
+    guard (headerOK header)
+    guard (typedRABBoundCandidate body)
     return kind
   | _ => none
 

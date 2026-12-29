@@ -2,6 +2,7 @@ import Test262JSONDirect
 import Test262JSONControlLoop
 import Test262JSONMember
 import Test262JSONCoercion
+import Test262JSONReviver
 import Test262MathExact
 import Test262IntrinsicPresence
 import Lean.Data.Json
@@ -35,6 +36,12 @@ private def jsonCoercionCandidate (body : String) : Option String := do
   guard (JSONCoercion.check p)
   return "jsonCoercion"
 
+private def reviverCandidate (body : String) (ordered : Bool) : Option String := do
+  let .ok ts := JSONReviver.lexAll body | none
+  let p ← JSONReviver.parse ts
+  guard (p.ordered == ordered && JSONReviver.check p)
+  return if ordered then "jsonReviverOrder" else "jsonReviver"
+
 private def choose (kind header body : String) : Option String := do
   guard (headerOK header)
   match kind with
@@ -48,11 +55,13 @@ private def choose (kind header body : String) : Option String := do
     let p ← IntrinsicPresence.parse ts
     guard (IntrinsicPresence.check p)
     return kind
-  | "jsonDirect" | "jsonControlLoop" | "jsonMember" | "jsonCoercion" =>
+  | "jsonDirect" | "jsonControlLoop" | "jsonMember" | "jsonCoercion" | "jsonReviver" =>
     jsonDirectCandidate body <|>
       jsonControlLoopCandidate body <|>
       jsonMemberCandidate body <|>
-      jsonCoercionCandidate body
+      jsonCoercionCandidate body <|>
+      reviverCandidate body false
+  | "jsonReviverOrder" => reviverCandidate body true
   | _ => none
 
 def main : IO Unit := do
