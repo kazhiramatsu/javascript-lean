@@ -5040,8 +5040,22 @@ const modules = [
   "ObjectDateArgumentValue", "ObjectDateArgument", "Test262DateArgumentSelect",
   "Test262DateArgumentState", "Test262DateArgumentResults", "Test262DateCoercionRun",
   "Test262DateCoercionRead", "Test262DateCoercion",
+  "Test262ProxyDelegateSyntax", "Test262ProxyDelegateCall", "Test262ProxyDelegateConstruct",
+  "Test262ProxyDelegateGenerator", "Test262ProxyDelegateCheck", "Test262ProxyDelegateRead",
+  "Test262ProxyDelegateScript", "Test262ProxyDelegate",
+  "Test262DateArgumentGetter", "Test262DateArgumentThrowRun", "Test262DateArgumentThrowRead",
+  "Test262DateArgumentThrow",
+  "Test262DateArgumentLogRun", "Test262DateArgumentLogRead", "Test262DateArgumentLog",
+  "Test262EvalBuiltinRealm", "Test262EvalBuiltinFault", "Test262EvalBuiltinChecks",
+  "Test262EvalBuiltinRun", "Test262EvalBuiltinRead", "Test262EvalBuiltin",
 ];
 const checks = [
+  "Test262EvalBuiltinTests",
+  "Test262DateArgumentLogAudit", "Test262DateArgumentLogBoundary", "Test262DateArgumentLogOrdinary",
+  "Test262DateArgumentLogWrong",
+  "Test262DateArgumentThrowAudit", "Test262DateArgumentThrowBoundary",
+  "Test262DateArgumentThrowOrdinary", "Test262DateArgumentThrowWrong",
+  "Test262ProxyDelegateTests",
   "Test262DateCoercionAudit", "Test262DateCoercionBoundary", "Test262DateCoercionOrdinary",
   "Test262DateCoercionWrong",
   "Test262GlobalIdentityTests",
@@ -7506,6 +7520,9 @@ const profiles = {
   globalPrimitiveEval: { phase: "positive", template: "GlobalPrimitiveEval" },
   globalIdentity: { phase: "positive", template: "GlobalIdentity" },
   globalIdentityStrict: { phase: "positive", template: "GlobalIdentityStrict" },
+  evalBuiltin: { phase: "positive", template: "EvalBuiltin" },
+  evalBuiltinProperty: { phase: "positive", template: "EvalBuiltinProperty", includes: ["propertyHelper.js"] },
+  evalBuiltinPrivate: { phase: "positive", template: "EvalBuiltinPrivate" },
   mathSqrt: { phase: "positive", template: "MathSqrt" },
   scalarConstructor: { phase: "positive", template: "ScalarConstructor" },
   scalarConstructorProbe: { phase: "positive", template: "ScalarConstructorProbe", includes: ["propertyHelper.js"] },
@@ -8855,6 +8872,10 @@ const profiles = {
   dateReduced: { phase: "positive", template: "DateReduced" },
   proxyForward: { phase: "positive", template: "ProxyForward" },
   dateCoercion: { phase: "positive", template: "DateCoercion" },
+  proxyDelegate: { phase: "positive", template: "ProxyDelegate" },
+  proxyDelegateArray: { phase: "positive", template: "ProxyDelegateArray", includes: ["compareArray.js"] },
+  dateArgumentThrow: { phase: "positive", template: "DateArgumentThrow" },
+  dateArgumentLog: { phase: "positive", template: "DateArgumentLog" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -9751,6 +9772,17 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/Date/value-symbol-to-prim-invocation.js","dateArgumentLog"],
+  ["test/built-ins/Date/value-to-primitive-call.js","dateArgumentLog"],
+  ["test/built-ins/Date/value-get-symbol-to-prim-err.js","dateArgumentThrow"],
+  ["test/built-ins/Date/value-symbol-to-prim-err.js","dateArgumentThrow"],
+  ["test/built-ins/Date/value-to-primitive-call-err.js","dateArgumentThrow"],
+  ["test/built-ins/Proxy/apply/trap-is-undefined-target-is-proxy.js","proxyDelegateArray"],
+  ["test/built-ins/Proxy/construct/trap-is-missing-target-is-proxy.js","proxyDelegateArray"],
+  ["test/built-ins/Proxy/apply/trap-is-missing-target-is-proxy.js","proxyDelegate"],
+  ["test/built-ins/Proxy/apply/trap-is-null-target-is-proxy.js","proxyDelegate"],
+  ["test/built-ins/Proxy/construct/trap-is-null-target-is-proxy.js","proxyDelegate"],
+  ["test/built-ins/Proxy/construct/trap-is-undefined-target-is-proxy.js","proxyDelegate"],
   ["test/built-ins/Date/value-symbol-to-prim-return-prim.js","dateCoercion"],
   ["test/built-ins/Date/value-to-primitive-result-non-string-prim.js","dateCoercion"],
   ["test/built-ins/Date/value-to-primitive-result-string.js","dateCoercion"],
@@ -10104,7 +10136,13 @@ export function route(row, profile) {
     assert.equal(integrityTargets.get(row.path),profile,row.path);
     if (profile === "proxyForward") assert.deepEqual(row.features,
       row.path.includes("/construct/trap-") ? ["Proxy","Reflect","Reflect.construct"] : ["Proxy"],row.path);
-    if (profile === "dateCoercion") assert.deepEqual(row.features,["Symbol.toPrimitive"],row.path);
+    if (["dateCoercion","dateArgumentLog","dateArgumentThrow"].includes(profile))
+      assert.deepEqual(row.features,["Symbol.toPrimitive"],row.path);
+    if (profile === "proxyDelegate") assert.deepEqual(row.features,
+      row.path.includes("/construct/") ? ["class","Proxy","Reflect","Reflect.construct"] :
+        row.path.includes("/trap-is-missing-") ? ["Proxy","Reflect"] : ["Proxy"],row.path);
+    if (profile === "proxyDelegateArray") assert.deepEqual(row.features,
+      row.path.includes("/construct/") ? ["class","Proxy","Reflect","Reflect.construct"] : ["generators","Proxy","Reflect"],row.path);
     if (profile === "dateJSONBox") assert.deepEqual(row.features,
       row.path.endsWith("/to-object.js") ? ["Symbol"] : [],row.path);
     if (profile === "dateJSONTrack") assert.deepEqual(row.features,
@@ -12370,6 +12408,7 @@ export function selectorFor(kind) {
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";
+  if (["evalBuiltin","evalBuiltinProperty","evalBuiltinPrivate"].includes(kind)) return "test262/SuggestScalar.lean";
   if (kind === "mathSqrt") return "test262/SuggestScalar.lean";
   if (kind.startsWith("scalarConstructor")) return "test262/SuggestScalar.lean";
   if (kind === "yieldRelation") return "test262/SuggestYieldSteps.lean";

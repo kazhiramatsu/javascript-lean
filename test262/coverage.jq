@@ -1263,6 +1263,10 @@ def callbacksAndDescriptors:
   and .profiles.dateReduced.files >= 2 and .profiles.dateReduced.variants == 2 * .profiles.dateReduced.files
   and .profiles.proxyForward.files >= 8 and .profiles.proxyForward.variants == 2 * .profiles.proxyForward.files
   and .profiles.dateCoercion.files >= 3 and .profiles.dateCoercion.variants == 2 * .profiles.dateCoercion.files
+  and .profiles.proxyDelegate.files >= 4 and .profiles.proxyDelegate.variants == 2 * .profiles.proxyDelegate.files
+  and .profiles.proxyDelegateArray.files >= 2 and .profiles.proxyDelegateArray.variants == 2 * .profiles.proxyDelegateArray.files
+  and .profiles.dateArgumentThrow.files >= 3 and .profiles.dateArgumentThrow.variants == 2 * .profiles.dateArgumentThrow.files
+  and .profiles.dateArgumentLog.files >= 2 and .profiles.dateArgumentLog.variants == 2 * .profiles.dateArgumentLog.files
   and .profiles.descriptorFlow.files >= 18 and .profiles.descriptorFlow.variants == 2 * .profiles.descriptorFlow.files
   and .profiles.descriptorFlowHelper.files >= 14 and .profiles.descriptorFlowHelper.variants == 2 * .profiles.descriptorFlowHelper.files
   and .profiles.statementPair.files >= 32 and .profiles.statementPair.variants == 2 * .profiles.statementPair.files
@@ -1886,6 +1890,9 @@ def typedArraysAndOperators:
   and .profiles.globalPrimitiveEval.files >= 1 and .profiles.globalPrimitiveEval.variants == 2 * .profiles.globalPrimitiveEval.files
   and .profiles.globalIdentity.files >= 6 and .profiles.globalIdentity.variants == 2 * .profiles.globalIdentity.files
   and .profiles.globalIdentityStrict.files >= 2 and .profiles.globalIdentityStrict.variants == .profiles.globalIdentityStrict.files
+  and .profiles.evalBuiltin.files >= 5 and .profiles.evalBuiltin.variants == 2 * .profiles.evalBuiltin.files
+  and .profiles.evalBuiltinProperty.files >= 1 and .profiles.evalBuiltinProperty.variants == 2 * .profiles.evalBuiltinProperty.files
+  and .profiles.evalBuiltinPrivate.files >= 1 and .profiles.evalBuiltinPrivate.variants == 2 * .profiles.evalBuiltinPrivate.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -2619,7 +2626,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 12649 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 12667 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1

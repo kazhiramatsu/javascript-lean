@@ -75,6 +75,9 @@ import Test262DateParseLimit
 import Test262DateReduced
 import Test262ProxyForward
 import Test262DateCoercion
+import Test262ProxyDelegate
+import Test262DateArgumentThrow
+import Test262DateArgumentLog
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -550,6 +553,30 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := DateCoercion.lexAll body | none
     let p ← DateCoercion.parse ts
     guard (DateCoercion.check p)
+    return kind
+  | ["proxyDelegate"] => do
+    guard (headerOK header)
+    let .ok ts := ProxyDelegate.lexAll body | none
+    let xs ← ProxyDelegate.parse ts
+    guard (ProxyDelegate.verify false xs)
+    return kind
+  | ["proxyDelegateArray"] => do
+    guard (headerOK header)
+    let .ok ts := ProxyDelegate.lexAll body | none
+    let xs ← ProxyDelegate.parse ts
+    guard (ProxyDelegate.verify true xs)
+    return kind
+  | ["dateArgumentThrow"] => do
+    guard (headerOK header)
+    let .ok ts := DateArgumentThrow.lexAll body | none
+    let p ← DateArgumentThrow.parse ts
+    guard (DateArgumentThrow.check p)
+    return kind
+  | ["dateArgumentLog"] => do
+    guard (headerOK header)
+    let .ok ts := DateArgumentLog.lexAll body | none
+    let p ← DateArgumentLog.parse ts
+    guard (DateArgumentLog.check p)
     return kind
   | _ => none
 
