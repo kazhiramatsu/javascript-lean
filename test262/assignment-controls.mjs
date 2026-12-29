@@ -63,6 +63,12 @@ export function compareAssignments(harness) {
     ["Test262PrototypeGlobalsOrdinary",6], ["Test262PrototypeGlobalsWrong",7],
     ["Test262ThrowerRealmOrdinary",4], ["Test262ThrowerRealmWrong",3],
     ["Test262AccessorSurfaceOrdinary",6], ["Test262AccessorSurfaceWrong",6],
+    ["Test262WrapperInheritanceOrdinary",6], ["Test262WrapperInheritanceWrong",3],
+    ["Test262WrapperBindingsOrdinary",3], ["Test262WrapperBindingsWrong",3],
+    ["Test262WrapperTagOrdinary",5], ["Test262WrapperTagWrong",5],
+    ["Test262PreventAbruptOrdinary",3], ["Test262PreventAbruptWrong",3],
+    ["Test262ProxyKeyOrderOrdinary",6], ["Test262ProxyKeyOrderWrong",5],
+    ["Test262IntegrityPatchOrdinary",3], ["Test262IntegrityPatchWrong",4],
     ["Test262ArrayShadowOrdinary",8], ["Test262ArrayShadowWrong",6],
     ["Test262LengthOperandOrdinary",7], ["Test262LengthOperandWrong",6],
     ["Test262FreshSealOrdinary",4], ["Test262FreshSealDynamic",2],
@@ -378,7 +384,7 @@ export function compareAssignments(harness) {
         getterOrder.push({ id, source, valid });
         continue;
       }
-      const compare = (file === "Test262DateOrderTests" || file.startsWith("Test262Concat") || file.startsWith("Test262Sort") ||
+      const compare = (file.startsWith("Test262ProxyKeyOrder") || file === "Test262DateOrderTests" || file.startsWith("Test262Concat") || file.startsWith("Test262Sort") ||
         file.startsWith("Test262StringCallbackLog") || file.startsWith("Test262RegExpTextCollect") ||
         file.startsWith("Test262RegExpTextSeparator") || file.startsWith("Test262RegExpSubclassCallback") ||
         file.startsWith("Test262StringNullSplit")) &&
@@ -502,6 +508,8 @@ export function compareAssignments(harness) {
     ["Test262PrototypeGuardsOrdinary",1], ["Test262PrototypeGuardsHelper",4], ["Test262PrototypeGuardsWrong",5],
     ["Test262ThrowerIntrinsicOrdinary",4], ["Test262ThrowerIntrinsicHelper",1], ["Test262ThrowerIntrinsicWrong",5],
     ["Test262GlobalConstructorOrdinary",4], ["Test262GlobalConstructorWrong",3],
+    ["Test262NumberSurfaceOrdinary",4], ["Test262NumberSurfaceHelperExamples",7], ["Test262NumberSurfaceWrong",7],
+    ["Test262NumberRangeOrdinary",2], ["Test262NumberRangeHelper",1], ["Test262NumberRangeWrong",5],
     ["Test262DescriptorFlowOrdinary",4], ["Test262DescriptorFlowHelper",1], ["Test262DescriptorFlowWrong",4],
     ["Test262DescriptorControls9",22], ["Test262DescriptorControls10",22],
     ["Test262DescriptorControls8",22],

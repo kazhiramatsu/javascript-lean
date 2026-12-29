@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262TypedJoinResize
 import Test262TypedJoinGrowth
 
 set_option backward.match.sparseCases false

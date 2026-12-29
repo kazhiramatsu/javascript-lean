@@ -7,7 +7,7 @@ import { prepare, prove, verify, suggest } from "./check.mjs";
 import { receive } from "./parts.mjs";
 import { coverage, history } from "./coverage.mjs";
 import { options } from "./options.mjs";
-import { publish } from "./publish.mjs";
+import { checkDifferenceLinks, publish } from "./publish.mjs";
 import { latest, render } from "../scripts/proof-trends.mjs";
 import { performanceGraph, progressGraph, timingStats, writeReplayGraph } from "./replay-graph.mjs";
 
@@ -27,6 +27,7 @@ if (discover) {
   console.log(JSON.stringify({ candidates, divergences: differences.groups, kernelOnly: differences.noDiagnostic }, null, 2));
 } else {
   const work = prepare(corpus, json("targets"), differences, count);
+  if (!worker || Number(item) === 0) checkDifferenceLinks(work);
   if (worker) {
     const result = await prove(work, Number(item), ({ stage, completed, batches }) => {
       console.error("Test262", completed + "/" + batches, stage);

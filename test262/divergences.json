@@ -139,6 +139,120 @@
       ]
     },
     {
+      "profile": "moduleDeferred",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "message": "It triggers evaluation",
+      "files": [
+        "test/language/import/import-defer/evaluation-triggers/trigger-exported-string-super-property-set-exported.js",
+        "test/language/import/import-defer/evaluation-triggers/trigger-not-exported-string-super-property-set-exported.js"
+      ]
+    },
+    {
+      "profile": "dynamicDeferredDormant",
+      "phase": "positive",
+      "expected": null,
+      "observed": "parse SyntaxError",
+      "message": "Unexpected identifier 'defer'",
+      "files": [
+        "test/language/expressions/dynamic-import/syntax/valid/nested-arrow-assignment-expression-import-defer-empty-str-is-valid-assign-expr.js",
+        "test/language/expressions/dynamic-import/syntax/valid/nested-arrow-assignment-expression-import-defer-script-code-valid.js",
+        "test/language/expressions/dynamic-import/syntax/valid/nested-arrow-import-defer-empty-str-is-valid-assign-expr.js",
+        "test/language/expressions/dynamic-import/syntax/valid/nested-arrow-import-defer-script-code-valid.js",
+        "test/language/expressions/dynamic-import/syntax/valid/nested-async-function-await-import-defer-empty-str-is-valid-assign-expr.js",
+        "test/language/expressions/dynamic-import/syntax/valid/nested-async-function-await-import-defer-script-code-valid.js",
+        "test/language/expressions/dynamic-import/syntax/valid/nested-async-function-import-defer-empty-str-is-valid-assign-expr.js",
+        "test/language/expressions/dynamic-import/syntax/valid/nested-async-function-import-defer-script-code-valid.js",
+        "test/language/expressions/dynamic-import/syntax/valid/nested-async-function-return-await-import-defer-empty-str-is-valid-assign-expr.js",
+        "test/language/expressions/dynamic-import/syntax/valid/nested-async-function-return-await-import-defer-script-code-valid.js",
+        "test/language/expressions/dynamic-import/syntax/valid/nested-async-gen-await-import-defer-empty-str-is-valid-assign-expr.js",
+        "test/language/expressions/dynamic-import/syntax/valid/nested-async-gen-await-import-defer-script-code-valid.js",
+        "test/language/expressions/dynamic-import/syntax/valid/nested-function-import-defer-empty-str-is-valid-assign-expr.js",
+        "test/language/expressions/dynamic-import/syntax/valid/nested-function-import-defer-script-code-valid.js",
+        "test/language/expressions/dynamic-import/syntax/valid/nested-function-return-import-defer-empty-str-is-valid-assign-expr.js",
+        "test/language/expressions/dynamic-import/syntax/valid/nested-function-return-import-defer-script-code-valid.js"
+      ]
+    },
+    {
+      "profile": "dynamicDeferredClosure",
+      "phase": "positive",
+      "expected": null,
+      "observed": "parse SyntaxError",
+      "message": "Unexpected identifier 'defer'",
+      "files": [
+        "test/language/expressions/dynamic-import/syntax/valid/nested-async-arrow-function-await-import-defer-empty-str-is-valid-assign-expr.js",
+        "test/language/expressions/dynamic-import/syntax/valid/nested-async-arrow-function-await-import-defer-script-code-valid.js",
+        "test/language/expressions/dynamic-import/syntax/valid/nested-async-arrow-function-return-await-import-defer-empty-str-is-valid-assign-expr.js",
+        "test/language/expressions/dynamic-import/syntax/valid/nested-async-arrow-function-return-await-import-defer-script-code-valid.js"
+      ]
+    },
+    {
+      "profile": "dynamicDeferredLeaf",
+      "phase": "positive",
+      "expected": null,
+      "observed": "parse SyntaxError",
+      "message": "Unexpected identifier 'defer'",
+      "files": [
+        "test/language/expressions/dynamic-import/syntax/valid/nested-block-import-defer-empty-str-is-valid-assign-expr.js",
+        "test/language/expressions/dynamic-import/syntax/valid/nested-block-import-defer-script-code-valid.js",
+        "test/language/expressions/dynamic-import/syntax/valid/nested-block-labeled-import-defer-empty-str-is-valid-assign-expr.js",
+        "test/language/expressions/dynamic-import/syntax/valid/nested-block-labeled-import-defer-script-code-valid.js",
+        "test/language/expressions/dynamic-import/syntax/valid/nested-do-while-import-defer-empty-str-is-valid-assign-expr.js",
+        "test/language/expressions/dynamic-import/syntax/valid/nested-do-while-import-defer-script-code-valid.js",
+        "test/language/expressions/dynamic-import/syntax/valid/nested-else-braceless-import-defer-empty-str-is-valid-assign-expr.js",
+        "test/language/expressions/dynamic-import/syntax/valid/nested-else-braceless-import-defer-script-code-valid.js",
+        "test/language/expressions/dynamic-import/syntax/valid/nested-else-import-defer-empty-str-is-valid-assign-expr.js",
+        "test/language/expressions/dynamic-import/syntax/valid/nested-else-import-defer-script-code-valid.js",
+        "test/language/expressions/dynamic-import/syntax/valid/nested-if-braceless-import-defer-empty-str-is-valid-assign-expr.js",
+        "test/language/expressions/dynamic-import/syntax/valid/nested-if-braceless-import-defer-script-code-valid.js",
+        "test/language/expressions/dynamic-import/syntax/valid/nested-if-import-defer-empty-str-is-valid-assign-expr.js",
+        "test/language/expressions/dynamic-import/syntax/valid/nested-if-import-defer-script-code-valid.js",
+        "test/language/expressions/dynamic-import/syntax/valid/nested-while-import-defer-empty-str-is-valid-assign-expr.js",
+        "test/language/expressions/dynamic-import/syntax/valid/nested-while-import-defer-script-code-valid.js",
+        "test/language/expressions/dynamic-import/syntax/valid/top-level-import-defer-empty-str-is-valid-assign-expr.js",
+        "test/language/expressions/dynamic-import/syntax/valid/top-level-import-defer-script-code-valid.js"
+      ]
+    },
+    {
+      "profile": "dynamicDeferredLeafSloppy",
+      "phase": "positive",
+      "expected": null,
+      "observed": "parse SyntaxError",
+      "message": "Unexpected identifier 'defer'",
+      "files": [
+        "test/language/expressions/dynamic-import/syntax/valid/nested-with-expression-import-defer-empty-str-is-valid-assign-expr.js",
+        "test/language/expressions/dynamic-import/syntax/valid/nested-with-expression-import-defer-script-code-valid.js",
+        "test/language/expressions/dynamic-import/syntax/valid/nested-with-import-defer-empty-str-is-valid-assign-expr.js",
+        "test/language/expressions/dynamic-import/syntax/valid/nested-with-import-defer-script-code-valid.js"
+      ]
+    },
+    {
+      "profile": "asyncDeferredAbrupt",
+      "phase": "positive",
+      "expected": null,
+      "observed": "parse SyntaxError",
+      "message": "Unexpected identifier 'defer'",
+      "files": [
+        "test/language/expressions/dynamic-import/catch/nested-arrow-import-catch-import-defer-specifier-tostring-abrupt-rejects.js",
+        "test/language/expressions/dynamic-import/catch/nested-async-arrow-function-await-import-defer-specifier-tostring-abrupt-rejects.js",
+        "test/language/expressions/dynamic-import/catch/nested-async-arrow-function-return-await-import-defer-specifier-tostring-abrupt-rejects.js",
+        "test/language/expressions/dynamic-import/catch/nested-async-function-await-import-defer-specifier-tostring-abrupt-rejects.js",
+        "test/language/expressions/dynamic-import/catch/nested-async-function-import-defer-specifier-tostring-abrupt-rejects.js",
+        "test/language/expressions/dynamic-import/catch/nested-async-function-return-await-import-defer-specifier-tostring-abrupt-rejects.js",
+        "test/language/expressions/dynamic-import/catch/nested-async-gen-await-import-defer-specifier-tostring-abrupt-rejects.js",
+        "test/language/expressions/dynamic-import/catch/nested-async-gen-return-await-import-defer-specifier-tostring-abrupt-rejects.js",
+        "test/language/expressions/dynamic-import/catch/nested-block-import-catch-import-defer-specifier-tostring-abrupt-rejects.js",
+        "test/language/expressions/dynamic-import/catch/nested-block-labeled-import-defer-specifier-tostring-abrupt-rejects.js",
+        "test/language/expressions/dynamic-import/catch/nested-do-while-import-defer-specifier-tostring-abrupt-rejects.js",
+        "test/language/expressions/dynamic-import/catch/nested-else-import-catch-import-defer-specifier-tostring-abrupt-rejects.js",
+        "test/language/expressions/dynamic-import/catch/nested-function-import-catch-import-defer-specifier-tostring-abrupt-rejects.js",
+        "test/language/expressions/dynamic-import/catch/nested-if-import-catch-import-defer-specifier-tostring-abrupt-rejects.js",
+        "test/language/expressions/dynamic-import/catch/nested-while-import-catch-import-defer-specifier-tostring-abrupt-rejects.js",
+        "test/language/expressions/dynamic-import/catch/top-level-import-catch-import-defer-specifier-tostring-abrupt-rejects.js"
+      ]
+    },
+    {
       "profile": "moduleSourceExport",
       "phase": "positive",
       "expected": null,

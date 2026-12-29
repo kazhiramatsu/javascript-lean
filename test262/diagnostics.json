@@ -658,5 +658,20 @@
     "path": "test/language/expressions/compound-assignment/left-hand-side-private-reference-data-property-exp.js",
     "profile": "privateExponent",
     "sha256": "2858206f3a686dde14d056a41eb8d4b9319c3eb7fb370682b41438409fdc6550"
+  },
+  {
+    "path": "test/language/types/number/S8.5_A13_T2.js",
+    "profile": "powerBoundary",
+    "sha256": "8e1c21263fb1351e600227d2ce51df88af4c0f42a55d395532c7dfc89562f0b6"
+  },
+  {
+    "path": "test/language/types/number/S8.5_A14_T1.js",
+    "profile": "powerBoundary",
+    "sha256": "183ea2d67b1fa3079a5b89f8df79582a38c3636e2a3b82b4c0e40f4bf6201c5a"
+  },
+  {
+    "path": "test/language/types/number/S8.5_A14_T2.js",
+    "profile": "powerBoundary",
+    "sha256": "7bc58583b2f9ccf301d7fd07eacad83c0f9b2bf9a8e8a4a1cb221e453b553549"
   }
 ]

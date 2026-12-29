@@ -44999,5 +44999,285 @@
     "test/built-ins/SharedArrayBuffer/prototype/maxByteLength/length.js",
     "test/built-ins/SharedArrayBuffer/prototype/maxByteLength/name.js",
     "test/built-ins/SharedArrayBuffer/prototype/maxByteLength/prop-desc.js"
+  ],
+  "typedIterCore": [
+    "test/built-ins/TypedArray/prototype/entries/BigInt/iter-prototype.js",
+    "test/built-ins/TypedArray/prototype/entries/iter-prototype.js",
+    "test/built-ins/TypedArray/prototype/keys/BigInt/iter-prototype.js",
+    "test/built-ins/TypedArray/prototype/keys/BigInt/return-itor.js",
+    "test/built-ins/TypedArray/prototype/keys/iter-prototype.js",
+    "test/built-ins/TypedArray/prototype/keys/return-itor.js",
+    "test/built-ins/TypedArray/prototype/values/BigInt/iter-prototype.js",
+    "test/built-ins/TypedArray/prototype/values/BigInt/return-itor.js",
+    "test/built-ins/TypedArray/prototype/values/iter-prototype.js",
+    "test/built-ins/TypedArray/prototype/values/return-itor.js"
+  ],
+  "typedIterPair": [
+    "test/built-ins/TypedArray/prototype/entries/BigInt/return-itor.js",
+    "test/built-ins/TypedArray/prototype/entries/return-itor.js"
+  ],
+  "equalityHook": [
+    "test/language/expressions/equals/coerce-symbol-to-prim-err.js",
+    "test/language/expressions/equals/coerce-symbol-to-prim-invocation.js",
+    "test/language/expressions/equals/coerce-symbol-to-prim-return-obj.js",
+    "test/language/expressions/equals/coerce-symbol-to-prim-return-prim.js",
+    "test/language/expressions/equals/get-symbol-to-prim-err.js",
+    "test/language/expressions/equals/to-prim-hint.js"
+  ],
+  "numberSurface": [
+    "test/built-ins/Number/15.7.3-1.js",
+    "test/built-ins/Number/MAX_VALUE/S15.7.3.2_A4.js",
+    "test/built-ins/Number/MIN_VALUE/S15.7.3.3_A4.js",
+    "test/built-ins/Number/NEGATIVE_INFINITY/S15.7.3.5_A1.js",
+    "test/built-ins/Number/POSITIVE_INFINITY/S15.7.3.6_A1.js",
+    "test/built-ins/Number/S15.7.3_A1.js",
+    "test/built-ins/Number/S15.7.3_A2.js",
+    "test/built-ins/Number/S15.7.3_A3.js",
+    "test/built-ins/Number/S15.7.3_A4.js",
+    "test/built-ins/Number/S15.7.3_A5.js",
+    "test/built-ins/Number/S15.7.3_A6.js",
+    "test/built-ins/Number/S15.7.3_A7.js",
+    "test/built-ins/Number/S15.7.3_A8.js"
+  ],
+  "numberSurfaceHelper": [
+    "test/built-ins/Math/SQRT1_2/prop-desc.js",
+    "test/built-ins/Number/MAX_SAFE_INTEGER.js",
+    "test/built-ins/Number/MAX_VALUE/S15.7.3.2_A2.js",
+    "test/built-ins/Number/MAX_VALUE/S15.7.3.2_A3.js",
+    "test/built-ins/Number/MIN_SAFE_INTEGER.js",
+    "test/built-ins/Number/MIN_VALUE/S15.7.3.3_A2.js",
+    "test/built-ins/Number/MIN_VALUE/S15.7.3.3_A3.js",
+    "test/built-ins/Number/NEGATIVE_INFINITY/S15.7.3.5_A2.js",
+    "test/built-ins/Number/NEGATIVE_INFINITY/prop-desc.js",
+    "test/built-ins/Number/NaN.js",
+    "test/built-ins/Number/POSITIVE_INFINITY/S15.7.3.6_A2.js",
+    "test/built-ins/Number/POSITIVE_INFINITY/prop-desc.js",
+    "test/built-ins/Number/parseFloat.js",
+    "test/built-ins/Number/parseInt.js"
+  ],
+  "typedGetter": [
+    "test/built-ins/TypedArray/prototype/Symbol.toStringTag/BigInt/return-typedarrayname.js",
+    "test/built-ins/TypedArray/prototype/Symbol.toStringTag/return-typedarrayname.js",
+    "test/built-ins/TypedArray/prototype/buffer/BigInt/return-buffer.js",
+    "test/built-ins/TypedArray/prototype/buffer/return-buffer.js",
+    "test/built-ins/TypedArray/prototype/buffer/this-has-no-typedarrayname-internal.js",
+    "test/built-ins/TypedArray/prototype/buffer/this-inherits-typedarray.js",
+    "test/built-ins/TypedArray/prototype/byteLength/BigInt/return-bytelength.js",
+    "test/built-ins/TypedArray/prototype/byteLength/return-bytelength.js",
+    "test/built-ins/TypedArray/prototype/byteLength/this-has-no-typedarrayname-internal.js",
+    "test/built-ins/TypedArray/prototype/byteOffset/BigInt/return-byteoffset.js",
+    "test/built-ins/TypedArray/prototype/byteOffset/return-byteoffset.js",
+    "test/built-ins/TypedArray/prototype/byteOffset/this-has-no-typedarrayname-internal.js",
+    "test/built-ins/TypedArray/prototype/length/BigInt/return-length.js",
+    "test/built-ins/TypedArray/prototype/length/return-length.js",
+    "test/built-ins/TypedArray/prototype/length/this-has-no-typedarrayname-internal.js"
+  ],
+  "numberRange": [
+    "test/built-ins/Number/MIN_VALUE/value.js"
+  ],
+  "numberRangeHelper": [
+    "test/built-ins/Number/EPSILON.js"
+  ],
+  "wrapperInheritance": [
+    "test/built-ins/Boolean/S15.6.3_A1.js",
+    "test/built-ins/Boolean/S15.6.3_A2.js",
+    "test/built-ins/Boolean/S15.6.3_A3.js",
+    "test/built-ins/Boolean/prototype/S15.6.4_A2.js",
+    "test/built-ins/Number/S15.7.5_A1_T01.js",
+    "test/built-ins/Number/S15.7.5_A1_T02.js",
+    "test/built-ins/Number/S15.7.5_A1_T03.js",
+    "test/built-ins/Number/S15.7.5_A1_T04.js",
+    "test/built-ins/Number/S15.7.5_A1_T05.js",
+    "test/built-ins/Number/S15.7.5_A1_T06.js",
+    "test/built-ins/Number/S15.7.5_A1_T07.js",
+    "test/built-ins/Number/prototype/15.7.3.1-2.js",
+    "test/built-ins/Number/prototype/S15.7.4_A2.js",
+    "test/built-ins/Number/prototype/S15.7.4_A3.1.js",
+    "test/built-ins/Number/prototype/S15.7.4_A3.2.js",
+    "test/built-ins/Number/prototype/S15.7.4_A3.3.js",
+    "test/built-ins/Number/prototype/S15.7.4_A3.4.js",
+    "test/built-ins/Number/prototype/S15.7.4_A3.5.js",
+    "test/built-ins/Number/prototype/S15.7.4_A3.6.js",
+    "test/built-ins/Number/prototype/S15.7.4_A3.7.js"
+  ],
+  "equalityIdentity": [
+    "test/language/expressions/does-not-equals/S11.9.2_A7.1.js",
+    "test/language/expressions/equals/S11.9.1_A7.1.js",
+    "test/language/expressions/equals/symbol-abstract-equality-comparison.js",
+    "test/language/expressions/equals/symbol-strict-equality-comparison.js",
+    "test/language/expressions/strict-does-not-equals/S11.9.5_A7.js",
+    "test/language/expressions/strict-equals/S11.9.4_A7.js"
+  ],
+  "moduleDeferred": [
+    "test/language/import/import-defer/evaluation-triggers/ignore-exported-then-defineOwnProperty.js",
+    "test/language/import/import-defer/evaluation-triggers/ignore-exported-then-delete.js",
+    "test/language/import/import-defer/evaluation-triggers/ignore-exported-then-get-in-prototype.js",
+    "test/language/import/import-defer/evaluation-triggers/ignore-exported-then-get.js",
+    "test/language/import/import-defer/evaluation-triggers/ignore-exported-then-getOwnProperty.js",
+    "test/language/import/import-defer/evaluation-triggers/ignore-exported-then-hasProperty-in-prototype.js",
+    "test/language/import/import-defer/evaluation-triggers/ignore-exported-then-hasProperty.js",
+    "test/language/import/import-defer/evaluation-triggers/ignore-exported-then-super-get.js",
+    "test/language/import/import-defer/evaluation-triggers/ignore-exported-then-super-property-define.js",
+    "test/language/import/import-defer/evaluation-triggers/ignore-exported-then-super-property-set-exported.js",
+    "test/language/import/import-defer/evaluation-triggers/ignore-getPrototypeOf.js",
+    "test/language/import/import-defer/evaluation-triggers/ignore-isExtensible.js",
+    "test/language/import/import-defer/evaluation-triggers/ignore-not-exported-then-defineOwnProperty.js",
+    "test/language/import/import-defer/evaluation-triggers/ignore-not-exported-then-delete.js",
+    "test/language/import/import-defer/evaluation-triggers/ignore-not-exported-then-get-in-prototype.js",
+    "test/language/import/import-defer/evaluation-triggers/ignore-not-exported-then-get.js",
+    "test/language/import/import-defer/evaluation-triggers/ignore-not-exported-then-getOwnProperty.js",
+    "test/language/import/import-defer/evaluation-triggers/ignore-not-exported-then-hasProperty-in-prototype.js",
+    "test/language/import/import-defer/evaluation-triggers/ignore-not-exported-then-hasProperty.js",
+    "test/language/import/import-defer/evaluation-triggers/ignore-not-exported-then-super-get.js",
+    "test/language/import/import-defer/evaluation-triggers/ignore-not-exported-then-super-property-define.js",
+    "test/language/import/import-defer/evaluation-triggers/ignore-not-exported-then-super-property-set-exported.js",
+    "test/language/import/import-defer/evaluation-triggers/ignore-preventExtensions.js",
+    "test/language/import/import-defer/evaluation-triggers/ignore-set-string-exported.js",
+    "test/language/import/import-defer/evaluation-triggers/ignore-set-string-not-exported.js",
+    "test/language/import/import-defer/evaluation-triggers/ignore-setPrototypeOf.js",
+    "test/language/import/import-defer/evaluation-triggers/ignore-symbol-other-defineOwnProperty.js",
+    "test/language/import/import-defer/evaluation-triggers/ignore-symbol-other-delete.js",
+    "test/language/import/import-defer/evaluation-triggers/ignore-symbol-other-get-in-prototype.js",
+    "test/language/import/import-defer/evaluation-triggers/ignore-symbol-other-get.js",
+    "test/language/import/import-defer/evaluation-triggers/ignore-symbol-other-getOwnProperty.js",
+    "test/language/import/import-defer/evaluation-triggers/ignore-symbol-other-hasProperty-in-prototype.js",
+    "test/language/import/import-defer/evaluation-triggers/ignore-symbol-other-hasProperty.js",
+    "test/language/import/import-defer/evaluation-triggers/ignore-symbol-other-super-get.js",
+    "test/language/import/import-defer/evaluation-triggers/ignore-symbol-other-super-property-define.js",
+    "test/language/import/import-defer/evaluation-triggers/ignore-symbol-other-super-property-set-exported.js",
+    "test/language/import/import-defer/evaluation-triggers/ignore-symbol-toStringTag-defineOwnProperty.js",
+    "test/language/import/import-defer/evaluation-triggers/ignore-symbol-toStringTag-delete.js",
+    "test/language/import/import-defer/evaluation-triggers/ignore-symbol-toStringTag-get-in-prototype.js",
+    "test/language/import/import-defer/evaluation-triggers/ignore-symbol-toStringTag-get.js",
+    "test/language/import/import-defer/evaluation-triggers/ignore-symbol-toStringTag-getOwnProperty.js",
+    "test/language/import/import-defer/evaluation-triggers/ignore-symbol-toStringTag-hasProperty-in-prototype.js",
+    "test/language/import/import-defer/evaluation-triggers/ignore-symbol-toStringTag-hasProperty.js",
+    "test/language/import/import-defer/evaluation-triggers/ignore-symbol-toStringTag-super-get.js",
+    "test/language/import/import-defer/evaluation-triggers/ignore-symbol-toStringTag-super-property-define.js",
+    "test/language/import/import-defer/evaluation-triggers/ignore-symbol-toStringTag-super-property-set-exported.js",
+    "test/language/import/import-defer/evaluation-triggers/trigger-exported-string-defineOwnProperty.js",
+    "test/language/import/import-defer/evaluation-triggers/trigger-exported-string-delete.js",
+    "test/language/import/import-defer/evaluation-triggers/trigger-exported-string-get-in-prototype.js",
+    "test/language/import/import-defer/evaluation-triggers/trigger-exported-string-get.js",
+    "test/language/import/import-defer/evaluation-triggers/trigger-exported-string-getOwnProperty.js",
+    "test/language/import/import-defer/evaluation-triggers/trigger-exported-string-hasProperty-in-prototype.js",
+    "test/language/import/import-defer/evaluation-triggers/trigger-exported-string-hasProperty.js",
+    "test/language/import/import-defer/evaluation-triggers/trigger-exported-string-super-get.js",
+    "test/language/import/import-defer/evaluation-triggers/trigger-exported-string-super-property-define.js",
+    "test/language/import/import-defer/evaluation-triggers/trigger-not-exported-string-defineOwnProperty.js",
+    "test/language/import/import-defer/evaluation-triggers/trigger-not-exported-string-delete.js",
+    "test/language/import/import-defer/evaluation-triggers/trigger-not-exported-string-get-in-prototype.js",
+    "test/language/import/import-defer/evaluation-triggers/trigger-not-exported-string-get.js",
+    "test/language/import/import-defer/evaluation-triggers/trigger-not-exported-string-getOwnProperty.js",
+    "test/language/import/import-defer/evaluation-triggers/trigger-not-exported-string-hasProperty-in-prototype.js",
+    "test/language/import/import-defer/evaluation-triggers/trigger-not-exported-string-hasProperty.js",
+    "test/language/import/import-defer/evaluation-triggers/trigger-not-exported-string-super-get.js",
+    "test/language/import/import-defer/evaluation-triggers/trigger-not-exported-string-super-property-define.js",
+    "test/language/import/import-defer/evaluation-triggers/trigger-ownPropertyKey-names.js",
+    "test/language/import/import-defer/evaluation-triggers/trigger-ownPropertyKeys-symbols.js",
+    "test/language/import/import-defer/evaluation-triggers/trigger-ownPropertyKeys.js"
+  ],
+  "moduleDeferredPrivate": [
+    "test/language/import/import-defer/evaluation-triggers/ignore-private-name-access.js"
+  ],
+  "typedOwnKeys": [
+    "test/built-ins/TypedArrayConstructors/internals/OwnPropertyKeys/BigInt/integer-indexes-and-string-and-symbol-keys-.js",
+    "test/built-ins/TypedArrayConstructors/internals/OwnPropertyKeys/BigInt/integer-indexes-and-string-keys.js",
+    "test/built-ins/TypedArrayConstructors/internals/OwnPropertyKeys/BigInt/integer-indexes.js",
+    "test/built-ins/TypedArrayConstructors/internals/OwnPropertyKeys/BigInt/not-enumerable-keys.js",
+    "test/built-ins/TypedArrayConstructors/internals/OwnPropertyKeys/integer-indexes-and-string-and-symbol-keys-.js",
+    "test/built-ins/TypedArrayConstructors/internals/OwnPropertyKeys/integer-indexes-and-string-keys.js",
+    "test/built-ins/TypedArrayConstructors/internals/OwnPropertyKeys/integer-indexes.js",
+    "test/built-ins/TypedArrayConstructors/internals/OwnPropertyKeys/not-enumerable-keys.js"
+  ],
+  "typedOwnResize": [
+    "test/built-ins/TypedArrayConstructors/internals/HasProperty/resizable-array-buffer-auto.js",
+    "test/built-ins/TypedArrayConstructors/internals/HasProperty/resizable-array-buffer-fixed.js",
+    "test/built-ins/TypedArrayConstructors/internals/OwnPropertyKeys/integer-indexes-resizable-array-buffer-auto.js",
+    "test/built-ins/TypedArrayConstructors/internals/OwnPropertyKeys/integer-indexes-resizable-array-buffer-fixed.js"
+  ],
+  "wrapperBindings": [
+    "test/built-ins/Boolean/S15.6.2.1_A2.js",
+    "test/built-ins/Boolean/S15.6.2.1_A3.js",
+    "test/built-ins/Number/S15.7.2.1_A2.js",
+    "test/built-ins/Number/S15.7.2.1_A3.js"
+  ],
+  "wrapperTag": [
+    "test/built-ins/Boolean/S15.6.2.1_A4.js",
+    "test/built-ins/Boolean/prototype/S15.6.3.1_A1.js",
+    "test/built-ins/Number/15.7.4-1.js",
+    "test/built-ins/Number/S15.7.2.1_A4.js",
+    "test/built-ins/Number/prototype/S15.7.3.1_A2_T1.js",
+    "test/built-ins/Number/prototype/S15.7.3.1_A2_T2.js",
+    "test/built-ins/Number/prototype/S15.7.3.1_A3.js",
+    "test/built-ins/Number/prototype/S15.7.4_A1.js"
+  ],
+  "equalityThrow": [
+    "test/language/expressions/strict-does-not-equals/S11.9.5_A2.4_T2.js",
+    "test/language/expressions/strict-does-not-equals/S11.9.5_A8_T5.js",
+    "test/language/expressions/strict-equals/S11.9.4_A2.4_T2.js",
+    "test/language/expressions/strict-equals/S11.9.4_A8_T5.js"
+  ],
+  "equalityEval": [
+    "test/language/expressions/does-not-equals/S11.9.2_A6.1.js",
+    "test/language/expressions/equals/S11.9.1_A6.1.js",
+    "test/language/expressions/strict-does-not-equals/S11.9.5_A6.1.js",
+    "test/language/expressions/strict-equals/S11.9.4_A6.1.js"
+  ],
+  "listActuals": [
+    "test/language/types/list/S8.8_A2_T1.js",
+    "test/language/types/list/S8.8_A2_T2.js",
+    "test/language/types/list/S8.8_A2_T3.js"
+  ],
+  "preventAbrupt": [
+    "test/built-ins/Object/freeze/abrupt-completion.js",
+    "test/built-ins/Object/freeze/throws-when-false.js",
+    "test/built-ins/Object/preventExtensions/abrupt-completion.js",
+    "test/built-ins/Object/preventExtensions/throws-when-false.js",
+    "test/built-ins/Object/seal/abrupt-completion.js",
+    "test/built-ins/Object/seal/throws-when-false.js"
+  ],
+  "dynamicDeferredDormant": [],
+  "dynamicDeferredClosure": [],
+  "dynamicDeferredLeaf": [],
+  "dynamicDeferredLeafSloppy": [],
+  "asyncDeferredAbrupt": [],
+  "proxyKeyOrder": [
+    "test/built-ins/Object/defineProperties/proxy-no-ownkeys-returned-keys-order.js",
+    "test/built-ins/Object/freeze/proxy-no-ownkeys-returned-keys-order.js",
+    "test/built-ins/Object/getOwnPropertyDescriptors/proxy-no-ownkeys-returned-keys-order.js",
+    "test/built-ins/Object/isFrozen/proxy-no-ownkeys-returned-keys-order.js",
+    "test/built-ins/Object/isSealed/proxy-no-ownkeys-returned-keys-order.js",
+    "test/built-ins/Object/seal/proxy-no-ownkeys-returned-keys-order.js"
+  ],
+  "numberGlobals": [
+    "test/language/types/number/S8.5_A10_T1.js",
+    "test/language/types/number/S8.5_A4_T1.js"
+  ],
+  "numberGlobalsSloppy": [
+    "test/language/types/number/S8.5_A10_T2.js",
+    "test/language/types/number/S8.5_A4_T2.js",
+    "test/language/types/number/S8.5_A9.js"
+  ],
+  "typedHas": [
+    "test/built-ins/TypedArrayConstructors/internals/HasProperty/BigInt/abrupt-from-ordinary-has-parent-hasproperty.js",
+    "test/built-ins/TypedArrayConstructors/internals/HasProperty/BigInt/inherited-property.js",
+    "test/built-ins/TypedArrayConstructors/internals/HasProperty/abrupt-from-ordinary-has-parent-hasproperty.js",
+    "test/built-ins/TypedArrayConstructors/internals/HasProperty/inherited-property.js"
+  ],
+  "typedOwnDetach": [
+    "test/built-ins/TypedArrayConstructors/internals/GetOwnProperty/BigInt/enumerate-detached-buffer.js",
+    "test/built-ins/TypedArrayConstructors/internals/GetOwnProperty/enumerate-detached-buffer.js"
+  ],
+  "typedOwnInfinity": [
+    "test/built-ins/TypedArrayConstructors/internals/HasProperty/BigInt/infinity-with-detached-buffer.js",
+    "test/built-ins/TypedArrayConstructors/internals/HasProperty/infinity-with-detached-buffer.js"
+  ],
+  "gradualUnderflow": [
+    "test/language/types/number/8.5.1.js"
+  ],
+  "integrityPatch": [
+    "test/built-ins/Object/freeze/proxy-with-defineProperty-handler.js",
+    "test/built-ins/Object/seal/proxy-with-defineProperty-handler.js"
   ]
 }

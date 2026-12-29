@@ -46,6 +46,14 @@ import Test262TypedLocale
 import Test262TypedLocaleFormat
 import Test262TypedLocaleTag
 import Test262TypedLocaleCapture
+import Test262TypedIterCore
+import Test262TypedIterPair
+import Test262TypedGetter
+import Test262TypedOwnKeys
+import Test262TypedOwnResize
+import Test262TypedHas
+import Test262TypedOwnDetach
+import Test262TypedOwnInfinity
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -453,6 +461,70 @@ private def typedLocaleCaptureCandidate (body : String) : Bool :=
     | some p => TypedLocaleCapture.verify p
     | none => false
 
+private def typedIterCoreCandidate (body : String) : Bool :=
+  match TypedIterCore.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedIterCore.parse ts with
+    | some p => TypedIterCore.verify p
+    | none => false
+
+private def typedIterPairCandidate (body : String) : Bool :=
+  match TypedIterPair.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedIterPair.parse ts with
+    | some p => TypedIterPair.verify p
+    | none => false
+
+private def typedGetterCandidate (body : String) : Bool :=
+  match TypedGetter.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedGetter.parse ts with
+    | some p => TypedGetter.verify p
+    | none => false
+
+private def typedOwnKeysCandidate (body : String) : Bool :=
+  match TypedOwnKeys.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedOwnKeys.parse ts with
+    | some p => TypedOwnKeys.verify p
+    | none => false
+
+private def typedOwnResizeCandidate (body : String) : Bool :=
+  match TypedOwnResize.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedOwnResize.parse ts with
+    | some p => TypedOwnResize.verify p
+    | none => false
+
+private def typedHasCandidate (body : String) : Bool :=
+  match TypedHas.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedHas.parse ts with
+    | some p => TypedHas.verify p
+    | none => false
+
+private def typedOwnDetachCandidate (body : String) : Bool :=
+  match TypedOwnDetach.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedOwnDetach.parse ts with
+    | some p => TypedOwnDetach.verify p
+    | none => false
+
+private def typedOwnInfinityCandidate (body : String) : Bool :=
+  match TypedOwnInfinity.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedOwnInfinity.parse ts with
+    | some p => TypedOwnInfinity.verify p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedCtorProto"] => do
@@ -654,6 +726,38 @@ private def choose (kind header body : String) : Option String :=
   | ["typedLocaleCapture"] => do
     guard (headerOK header)
     guard (typedLocaleCaptureCandidate body)
+    return kind
+  | ["typedIterCore"] => do
+    guard (headerOK header)
+    guard (typedIterCoreCandidate body)
+    return kind
+  | ["typedIterPair"] => do
+    guard (headerOK header)
+    guard (typedIterPairCandidate body)
+    return kind
+  | ["typedGetter"] => do
+    guard (headerOK header)
+    guard (typedGetterCandidate body)
+    return kind
+  | ["typedOwnKeys"] => do
+    guard (headerOK header)
+    guard (typedOwnKeysCandidate body)
+    return kind
+  | ["typedOwnResize"] => do
+    guard (headerOK header)
+    guard (typedOwnResizeCandidate body)
+    return kind
+  | ["typedHas"] => do
+    guard (headerOK header)
+    guard (typedHasCandidate body)
+    return kind
+  | ["typedOwnDetach"] => do
+    guard (headerOK header)
+    guard (typedOwnDetachCandidate body)
+    return kind
+  | ["typedOwnInfinity"] => do
+    guard (headerOK header)
+    guard (typedOwnInfinityCandidate body)
     return kind
   | _ => none
 

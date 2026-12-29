@@ -26,6 +26,13 @@ import Test262StringUnits
 import Test262StringLegacy
 import Test262StringLineEval
 import Test262StringPair
+import Test262EqualityHook
+import Test262EqualityIdentity
+import Test262EqualityThrow
+import Test262EqualityEval
+import Test262ListActuals
+import Test262NumberGlobals
+import Test262GradualUnderflow
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -332,6 +339,70 @@ private def stringPairCandidate (body : String) : Bool :=
     | some p => StringPair.check p
     | none => false
 
+private def equalityHookCandidate (body : String) : Bool :=
+  match EqualityHook.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match EqualityHook.parse ts with
+    | some p => EqualityHook.check p
+    | none => false
+
+private def equalityIdentityCandidate (body : String) : Bool :=
+  match EqualityIdentity.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match EqualityIdentity.parse ts with
+    | some p => EqualityIdentity.check p
+    | none => false
+
+private def equalityThrowCandidate (body : String) : Bool :=
+  match EqualityThrow.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match EqualityThrow.parse ts with
+    | some p => EqualityThrow.check p
+    | none => false
+
+private def equalityEvalCandidate (body : String) : Bool :=
+  match EqualityEval.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match EqualityEval.parse ts with
+    | some p => EqualityEval.check p
+    | none => false
+
+private def listActualsCandidate (body : String) : Bool :=
+  match ListActuals.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ListActuals.parse ts with
+    | some p => ListActuals.check p
+    | none => false
+
+private def numberGlobalsCandidate (body : String) : Bool :=
+  match NumberGlobals.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match NumberGlobals.parse ts with
+    | some p => NumberGlobals.check p
+    | none => false
+
+private def numberGlobalsSloppyCandidate (body : String) : Bool :=
+  match NumberGlobals.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match NumberGlobals.parse ts with
+    | some p => NumberGlobals.single p
+    | none => false
+
+private def gradualUnderflowCandidate (body : String) : Bool :=
+  match GradualUnderflow.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match GradualUnderflow.parse ts with
+    | some p => GradualUnderflow.check p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["callMember"] => do
@@ -485,6 +556,38 @@ private def choose (kind header body : String) : Option String :=
   | ["stringPair"] => do
     guard (headerOK header)
     guard (stringPairCandidate body)
+    return kind
+  | ["equalityHook"] => do
+    guard (headerOK header)
+    guard (equalityHookCandidate body)
+    return kind
+  | ["equalityIdentity"] => do
+    guard (headerOK header)
+    guard (equalityIdentityCandidate body)
+    return kind
+  | ["equalityThrow"] => do
+    guard (headerOK header)
+    guard (equalityThrowCandidate body)
+    return kind
+  | ["equalityEval"] => do
+    guard (headerOK header)
+    guard (equalityEvalCandidate body)
+    return kind
+  | ["listActuals"] => do
+    guard (headerOK header)
+    guard (listActualsCandidate body)
+    return kind
+  | ["numberGlobals"] => do
+    guard (headerOK header)
+    guard (numberGlobalsCandidate body)
+    return kind
+  | ["numberGlobalsSloppy"] => do
+    guard (headerOK header)
+    guard (numberGlobalsSloppyCandidate body)
+    return kind
+  | ["gradualUnderflow"] => do
+    guard (headerOK header)
+    guard (gradualUnderflowCandidate body)
     return kind
   | _ => none
 

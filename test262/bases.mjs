@@ -229,10 +229,11 @@ const groups = {
     "DynamicOptionAbrupt",
     "AsyncDynamicArgumentSloppy",
     "AsyncDynamicArgument",
+    "DynamicDeferredLeaf", "DynamicDeferredLeafSloppy",
     "DynamicSourceObject", "DynamicSourceObjectSloppy",
     "DynamicDormant", "DynamicLeaf", "DynamicLeafSloppy", "DynamicDiagnostic", "DynamicDiagnosticSloppy",
   ],
-  ReplayDynamicSource: ["DynamicSource"],
+  ReplayDynamicSource: ["DynamicSource", "DynamicDeferredDormant"],
   ReplayTryLoop: ["TryLoop"],
   ReplayTryFunction: ["TryFunction"],
   ReplayTemplateValues: ["TemplateValues"],
@@ -250,6 +251,7 @@ const groups = {
   ReplayLiteralSpace: ["LiteralSpace"],
   ReplayComputedAsync: ["ComputedAsync"],
   ReplayComputedPower: ["ComputedPower"],
+  ReplayPowerBoundary: ["PowerBoundary"],
   ReplayPrivateExponent: ["PrivateExponent"],
   ReplayAccessorCapture: ["AccessorCapture"],
   ReplayComputedOrder: ["ComputedOrder"],
@@ -381,6 +383,27 @@ const groups = {
   ],
   ReplayStringPair: [
     "StringPair",
+  ],
+  ReplayEqualityHook: [
+    "EqualityHook",
+  ],
+  ReplayEqualityIdentity: [
+    "EqualityIdentity",
+  ],
+  ReplayEqualityThrow: [
+    "EqualityThrow",
+  ],
+  ReplayEqualityEval: [
+    "EqualityEval",
+  ],
+  ReplayListActuals: [
+    "ListActuals",
+  ],
+  ReplayNumberGlobals: [
+    "NumberGlobals", "NumberGlobalsSloppy",
+  ],
+  ReplayGradualUnderflow: [
+    "GradualUnderflow",
   ],
   ReplayEval: [
     "ArrowEnvironmentSloppy", "ArrowEnvironment", "ArrowEnvironmentStrict",
@@ -869,12 +892,13 @@ const groups = {
   ReplayModules: [
     "AsyncSourceIndirect",
     "AsyncSourceRefusal",
+    "ModuleDeferred", "ModuleDeferredPrivate",
     "AsyncSourceAwait", "ModuleSourceExport", "ModuleSourceRealm", "ModuleSourceRealmHelper",
     "ModuleOrder", "ModuleOrderEdition",
     "ModuleJSON", "ModuleJSONProperty", "ModuleAsyncJSON",
     "ModuleBindings", "ModuleHashbang",
     "Module", "ModuleAwait", "ModuleAsync", "ModuleJobs", "ModuleTree",
-    "ModuleDynamic", "AsyncDynamic", "AsyncSourceReject", "AsyncMissing", "ModuleThen", "AsyncThen", "AsyncThenGlobal",
+    "ModuleDynamic", "AsyncDynamic", "AsyncSourceReject", "AsyncDeferredAbrupt", "AsyncMissing", "ModuleThen", "AsyncThen", "AsyncThenGlobal",
     "ModuleGlobal", "ModuleLocal",
   ],
   ReplayParents: [
@@ -1096,6 +1120,14 @@ const groups = {
   ReplayTypedLocaleFormat: ["TypedLocaleFormat"],
   ReplayTypedLocaleTag: ["TypedLocaleTag"],
   ReplayTypedLocaleCapture: ["TypedLocaleCapture"],
+  ReplayTypedIterCore: ["TypedIterCore"],
+  ReplayTypedIterPair: ["TypedIterPair"],
+  ReplayTypedGetter: ["TypedGetter"],
+  ReplayTypedOwnKeys: ["TypedOwnKeys"],
+  ReplayTypedOwnResize: ["TypedOwnResize"],
+  ReplayTypedHas: ["TypedHas"],
+  ReplayTypedOwnDetach: ["TypedOwnDetach"],
+  ReplayTypedOwnInfinity: ["TypedOwnInfinity"],
   ReplayDescriptorView: ["DescriptorView"],
   ReplayDescriptorLine: ["DescriptorLine"],
   ReplayDescriptorFactory: ["DescriptorFactory"],
@@ -1132,6 +1164,14 @@ const groups = {
   ReplayThrowerRealm: ["ThrowerRealm"],
   ReplayGlobalConstructor: ["GlobalConstructor"],
   ReplayAccessorSurface: ["AccessorSurface"],
+  ReplayNumberSurface: ["NumberSurface"],
+  ReplayNumberRange: ["NumberRange"],
+  ReplayWrapperInheritance: ["WrapperInheritance"],
+  ReplayWrapperBindings: ["WrapperBindings"],
+  ReplayWrapperTag: ["WrapperTag"],
+  ReplayPreventAbrupt: ["PreventAbrupt"],
+  ReplayProxyKeyOrder: ["ProxyKeyOrder"],
+  ReplayIntegrityPatch: ["IntegrityPatch"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

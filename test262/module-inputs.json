@@ -127,6 +127,7 @@
     "./script-code_FIXTURE.js"
   ],
   "test/language/expressions/dynamic-import/catch/nested-arrow-import-catch-file-does-not-exist.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-arrow-import-catch-import-defer-specifier-tostring-abrupt-rejects.js": [],
   "test/language/expressions/dynamic-import/catch/nested-arrow-import-catch-import-source-source-text-module.js": [
     "./empty_FIXTURE.js"
   ],
@@ -155,6 +156,7 @@
     "./script-code_FIXTURE.js"
   ],
   "test/language/expressions/dynamic-import/catch/nested-async-arrow-function-await-file-does-not-exist.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-async-arrow-function-await-import-defer-specifier-tostring-abrupt-rejects.js": [],
   "test/language/expressions/dynamic-import/catch/nested-async-arrow-function-await-import-source-source-text-module.js": [
     "./empty_FIXTURE.js"
   ],
@@ -183,6 +185,7 @@
     "./script-code_FIXTURE.js"
   ],
   "test/language/expressions/dynamic-import/catch/nested-async-arrow-function-return-await-file-does-not-exist.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-async-arrow-function-return-await-import-defer-specifier-tostring-abrupt-rejects.js": [],
   "test/language/expressions/dynamic-import/catch/nested-async-arrow-function-return-await-import-source-source-text-module.js": [
     "./empty_FIXTURE.js"
   ],
@@ -211,6 +214,7 @@
     "./script-code_FIXTURE.js"
   ],
   "test/language/expressions/dynamic-import/catch/nested-async-function-await-file-does-not-exist.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-async-function-await-import-defer-specifier-tostring-abrupt-rejects.js": [],
   "test/language/expressions/dynamic-import/catch/nested-async-function-await-import-source-source-text-module.js": [
     "./empty_FIXTURE.js"
   ],
@@ -239,6 +243,7 @@
     "./script-code_FIXTURE.js"
   ],
   "test/language/expressions/dynamic-import/catch/nested-async-function-file-does-not-exist.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-async-function-import-defer-specifier-tostring-abrupt-rejects.js": [],
   "test/language/expressions/dynamic-import/catch/nested-async-function-import-source-source-text-module.js": [
     "./empty_FIXTURE.js"
   ],
@@ -266,6 +271,7 @@
     "./script-code_FIXTURE.js"
   ],
   "test/language/expressions/dynamic-import/catch/nested-async-function-return-await-file-does-not-exist.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-async-function-return-await-import-defer-specifier-tostring-abrupt-rejects.js": [],
   "test/language/expressions/dynamic-import/catch/nested-async-function-return-await-import-source-source-text-module.js": [
     "./empty_FIXTURE.js"
   ],
@@ -295,6 +301,7 @@
     "./script-code_FIXTURE.js"
   ],
   "test/language/expressions/dynamic-import/catch/nested-async-gen-await-file-does-not-exist.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-async-gen-await-import-defer-specifier-tostring-abrupt-rejects.js": [],
   "test/language/expressions/dynamic-import/catch/nested-async-gen-await-import-source-source-text-module.js": [
     "./empty_FIXTURE.js"
   ],
@@ -323,6 +330,7 @@
     "./script-code_FIXTURE.js"
   ],
   "test/language/expressions/dynamic-import/catch/nested-async-gen-return-await-file-does-not-exist.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-async-gen-return-await-import-defer-specifier-tostring-abrupt-rejects.js": [],
   "test/language/expressions/dynamic-import/catch/nested-async-gen-return-await-import-source-source-text-module.js": [
     "./empty_FIXTURE.js"
   ],
@@ -351,6 +359,7 @@
     "./script-code_FIXTURE.js"
   ],
   "test/language/expressions/dynamic-import/catch/nested-block-import-catch-file-does-not-exist.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-block-import-catch-import-defer-specifier-tostring-abrupt-rejects.js": [],
   "test/language/expressions/dynamic-import/catch/nested-block-import-catch-import-source-source-text-module.js": [
     "./empty_FIXTURE.js"
   ],
@@ -379,6 +388,7 @@
     "./script-code_FIXTURE.js"
   ],
   "test/language/expressions/dynamic-import/catch/nested-block-labeled-file-does-not-exist.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-block-labeled-import-defer-specifier-tostring-abrupt-rejects.js": [],
   "test/language/expressions/dynamic-import/catch/nested-block-labeled-import-source-source-text-module.js": [
     "./empty_FIXTURE.js"
   ],
@@ -407,6 +417,7 @@
     "./script-code_FIXTURE.js"
   ],
   "test/language/expressions/dynamic-import/catch/nested-do-while-file-does-not-exist.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-do-while-import-defer-specifier-tostring-abrupt-rejects.js": [],
   "test/language/expressions/dynamic-import/catch/nested-do-while-import-source-source-text-module.js": [
     "./empty_FIXTURE.js"
   ],
@@ -435,6 +446,7 @@
     "./script-code_FIXTURE.js"
   ],
   "test/language/expressions/dynamic-import/catch/nested-else-import-catch-file-does-not-exist.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-else-import-catch-import-defer-specifier-tostring-abrupt-rejects.js": [],
   "test/language/expressions/dynamic-import/catch/nested-else-import-catch-import-source-source-text-module.js": [
     "./empty_FIXTURE.js"
   ],
@@ -463,6 +475,7 @@
     "./script-code_FIXTURE.js"
   ],
   "test/language/expressions/dynamic-import/catch/nested-function-import-catch-file-does-not-exist.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-function-import-catch-import-defer-specifier-tostring-abrupt-rejects.js": [],
   "test/language/expressions/dynamic-import/catch/nested-function-import-catch-import-source-source-text-module.js": [
     "./empty_FIXTURE.js"
   ],
@@ -491,6 +504,7 @@
     "./script-code_FIXTURE.js"
   ],
   "test/language/expressions/dynamic-import/catch/nested-if-import-catch-file-does-not-exist.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-if-import-catch-import-defer-specifier-tostring-abrupt-rejects.js": [],
   "test/language/expressions/dynamic-import/catch/nested-if-import-catch-import-source-source-text-module.js": [
     "./empty_FIXTURE.js"
   ],
@@ -519,6 +533,7 @@
     "./script-code_FIXTURE.js"
   ],
   "test/language/expressions/dynamic-import/catch/nested-while-import-catch-file-does-not-exist.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-while-import-catch-import-defer-specifier-tostring-abrupt-rejects.js": [],
   "test/language/expressions/dynamic-import/catch/nested-while-import-catch-import-source-source-text-module.js": [
     "./empty_FIXTURE.js"
   ],
@@ -547,6 +562,7 @@
     "./script-code_FIXTURE.js"
   ],
   "test/language/expressions/dynamic-import/catch/top-level-import-catch-file-does-not-exist.js": [],
+  "test/language/expressions/dynamic-import/catch/top-level-import-catch-import-defer-specifier-tostring-abrupt-rejects.js": [],
   "test/language/expressions/dynamic-import/catch/top-level-import-catch-import-source-source-text-module.js": [
     "./empty_FIXTURE.js"
   ],
@@ -880,6 +896,12 @@
   "test/language/expressions/dynamic-import/syntax/valid/nested-block-import-attributes-trailing-comma-second.js": [
     "./empty_FIXTURE.js"
   ],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-block-import-defer-empty-str-is-valid-assign-expr.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-block-import-defer-script-code-valid.js": [
+    "./empty_FIXTURE.js"
+  ],
   "test/language/expressions/dynamic-import/syntax/valid/nested-block-import-source-empty-str-is-valid-assign-expr.js": [],
   "test/language/expressions/dynamic-import/syntax/valid/nested-block-import-source-script-code-valid.js": [],
   "test/language/expressions/dynamic-import/syntax/valid/nested-block-labeled-empty-str-is-valid-assign-expr.js": [],
@@ -887,6 +909,12 @@
     "./empty_FIXTURE.js"
   ],
   "test/language/expressions/dynamic-import/syntax/valid/nested-block-labeled-import-attributes-trailing-comma-second.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-block-labeled-import-defer-empty-str-is-valid-assign-expr.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-block-labeled-import-defer-script-code-valid.js": [
     "./empty_FIXTURE.js"
   ],
   "test/language/expressions/dynamic-import/syntax/valid/nested-block-labeled-import-source-empty-str-is-valid-assign-expr.js": [],
@@ -910,6 +938,12 @@
   "test/language/expressions/dynamic-import/syntax/valid/nested-do-while-import-attributes-trailing-comma-second.js": [
     "./empty_FIXTURE.js"
   ],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-do-while-import-defer-empty-str-is-valid-assign-expr.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-do-while-import-defer-script-code-valid.js": [
+    "./empty_FIXTURE.js"
+  ],
   "test/language/expressions/dynamic-import/syntax/valid/nested-do-while-import-source-empty-str-is-valid-assign-expr.js": [],
   "test/language/expressions/dynamic-import/syntax/valid/nested-do-while-import-source-script-code-valid.js": [],
   "test/language/expressions/dynamic-import/syntax/valid/nested-do-while-nested-imports.js": [
@@ -923,6 +957,12 @@
     "./empty_FIXTURE.js"
   ],
   "test/language/expressions/dynamic-import/syntax/valid/nested-else-braceless-import-attributes-trailing-comma-second.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-else-braceless-import-defer-empty-str-is-valid-assign-expr.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-else-braceless-import-defer-script-code-valid.js": [
     "./empty_FIXTURE.js"
   ],
   "test/language/expressions/dynamic-import/syntax/valid/nested-else-braceless-import-source-empty-str-is-valid-assign-expr.js": [],
@@ -940,6 +980,12 @@
   "test/language/expressions/dynamic-import/syntax/valid/nested-else-import-attributes-trailing-comma-second.js": [
     "./empty_FIXTURE.js"
   ],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-else-import-defer-empty-str-is-valid-assign-expr.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-else-import-defer-script-code-valid.js": [
+    "./empty_FIXTURE.js"
+  ],
   "test/language/expressions/dynamic-import/syntax/valid/nested-else-import-source-empty-str-is-valid-assign-expr.js": [],
   "test/language/expressions/dynamic-import/syntax/valid/nested-else-import-source-script-code-valid.js": [],
   "test/language/expressions/dynamic-import/syntax/valid/nested-else-nested-imports.js": [
@@ -953,6 +999,12 @@
     "./empty_FIXTURE.js"
   ],
   "test/language/expressions/dynamic-import/syntax/valid/nested-if-braceless-import-attributes-trailing-comma-second.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-if-braceless-import-defer-empty-str-is-valid-assign-expr.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-if-braceless-import-defer-script-code-valid.js": [
     "./empty_FIXTURE.js"
   ],
   "test/language/expressions/dynamic-import/syntax/valid/nested-if-braceless-import-source-empty-str-is-valid-assign-expr.js": [],
@@ -970,6 +1022,12 @@
   "test/language/expressions/dynamic-import/syntax/valid/nested-if-import-attributes-trailing-comma-second.js": [
     "./empty_FIXTURE.js"
   ],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-if-import-defer-empty-str-is-valid-assign-expr.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-if-import-defer-script-code-valid.js": [
+    "./empty_FIXTURE.js"
+  ],
   "test/language/expressions/dynamic-import/syntax/valid/nested-if-import-source-empty-str-is-valid-assign-expr.js": [],
   "test/language/expressions/dynamic-import/syntax/valid/nested-if-import-source-script-code-valid.js": [],
   "test/language/expressions/dynamic-import/syntax/valid/nested-if-nested-imports.js": [
@@ -983,6 +1041,12 @@
     "./empty_FIXTURE.js"
   ],
   "test/language/expressions/dynamic-import/syntax/valid/nested-while-import-attributes-trailing-comma-second.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-while-import-defer-empty-str-is-valid-assign-expr.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-while-import-defer-script-code-valid.js": [
     "./empty_FIXTURE.js"
   ],
   "test/language/expressions/dynamic-import/syntax/valid/nested-while-import-source-empty-str-is-valid-assign-expr.js": [],
@@ -1001,6 +1065,12 @@
   "test/language/expressions/dynamic-import/syntax/valid/nested-with-expression-import-attributes-trailing-comma-second.js": [
     "./empty_FIXTURE.js"
   ],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-with-expression-import-defer-empty-str-is-valid-assign-expr.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-with-expression-import-defer-script-code-valid.js": [
+    "./empty_FIXTURE.js"
+  ],
   "test/language/expressions/dynamic-import/syntax/valid/nested-with-expression-import-source-empty-str-is-valid-assign-expr.js": [],
   "test/language/expressions/dynamic-import/syntax/valid/nested-with-expression-import-source-script-code-valid.js": [],
   "test/language/expressions/dynamic-import/syntax/valid/nested-with-expression-nested-imports.js": [
@@ -1013,6 +1083,12 @@
     "./empty_FIXTURE.js"
   ],
   "test/language/expressions/dynamic-import/syntax/valid/nested-with-import-attributes-trailing-comma-second.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-with-import-defer-empty-str-is-valid-assign-expr.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-with-import-defer-script-code-valid.js": [
     "./empty_FIXTURE.js"
   ],
   "test/language/expressions/dynamic-import/syntax/valid/nested-with-import-source-empty-str-is-valid-assign-expr.js": [],
@@ -1029,6 +1105,12 @@
     "./empty_FIXTURE.js"
   ],
   "test/language/expressions/dynamic-import/syntax/valid/top-level-import-attributes-trailing-comma-second.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/syntax/valid/top-level-import-defer-empty-str-is-valid-assign-expr.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/syntax/valid/top-level-import-defer-script-code-valid.js": [
     "./empty_FIXTURE.js"
   ],
   "test/language/expressions/dynamic-import/syntax/valid/top-level-import-source-empty-str-is-valid-assign-expr.js": [],
@@ -1418,6 +1500,286 @@
   ],
   "test/language/import/import-defer/errors/syntax-error/import-defer-of-syntax-error-fails.js": [
     "./syntax-error_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/evaluation-triggers/ignore-exported-then-defineOwnProperty.js": [
+    "./dep-then_FIXTURE.js",
+    "./setup_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/evaluation-triggers/ignore-exported-then-delete.js": [
+    "./dep-then_FIXTURE.js",
+    "./setup_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/evaluation-triggers/ignore-exported-then-get-in-prototype.js": [
+    "./dep-then_FIXTURE.js",
+    "./setup_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/evaluation-triggers/ignore-exported-then-get.js": [
+    "./dep-then_FIXTURE.js",
+    "./setup_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/evaluation-triggers/ignore-exported-then-getOwnProperty.js": [
+    "./dep-then_FIXTURE.js",
+    "./setup_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/evaluation-triggers/ignore-exported-then-hasProperty-in-prototype.js": [
+    "./dep-then_FIXTURE.js",
+    "./setup_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/evaluation-triggers/ignore-exported-then-hasProperty.js": [
+    "./dep-then_FIXTURE.js",
+    "./setup_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/evaluation-triggers/ignore-exported-then-super-get.js": [
+    "./dep-then_FIXTURE.js",
+    "./setup_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/evaluation-triggers/ignore-exported-then-super-property-define.js": [
+    "./dep-then_FIXTURE.js",
+    "./setup_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/evaluation-triggers/ignore-exported-then-super-property-set-exported.js": [
+    "./dep-then_FIXTURE.js",
+    "./setup_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/evaluation-triggers/ignore-getPrototypeOf.js": [
+    "./dep_FIXTURE.js",
+    "./setup_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/evaluation-triggers/ignore-isExtensible.js": [
+    "./dep_FIXTURE.js",
+    "./setup_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/evaluation-triggers/ignore-not-exported-then-defineOwnProperty.js": [
+    "./dep_FIXTURE.js",
+    "./setup_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/evaluation-triggers/ignore-not-exported-then-delete.js": [
+    "./dep_FIXTURE.js",
+    "./setup_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/evaluation-triggers/ignore-not-exported-then-get-in-prototype.js": [
+    "./dep_FIXTURE.js",
+    "./setup_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/evaluation-triggers/ignore-not-exported-then-get.js": [
+    "./dep_FIXTURE.js",
+    "./setup_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/evaluation-triggers/ignore-not-exported-then-getOwnProperty.js": [
+    "./dep_FIXTURE.js",
+    "./setup_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/evaluation-triggers/ignore-not-exported-then-hasProperty-in-prototype.js": [
+    "./dep_FIXTURE.js",
+    "./setup_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/evaluation-triggers/ignore-not-exported-then-hasProperty.js": [
+    "./dep_FIXTURE.js",
+    "./setup_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/evaluation-triggers/ignore-not-exported-then-super-get.js": [
+    "./dep_FIXTURE.js",
+    "./setup_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/evaluation-triggers/ignore-not-exported-then-super-property-define.js": [
+    "./dep_FIXTURE.js",
+    "./setup_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/evaluation-triggers/ignore-not-exported-then-super-property-set-exported.js": [
+    "./dep_FIXTURE.js",
+    "./setup_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/evaluation-triggers/ignore-preventExtensions.js": [
+    "./dep_FIXTURE.js",
+    "./setup_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/evaluation-triggers/ignore-private-name-access.js": [
+    "./dep_FIXTURE.js",
+    "./setup_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/evaluation-triggers/ignore-set-string-exported.js": [
+    "./dep_FIXTURE.js",
+    "./setup_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/evaluation-triggers/ignore-set-string-not-exported.js": [
+    "./dep_FIXTURE.js",
+    "./setup_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/evaluation-triggers/ignore-setPrototypeOf.js": [
+    "./dep_FIXTURE.js",
+    "./setup_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/evaluation-triggers/ignore-symbol-other-defineOwnProperty.js": [
+    "./dep_FIXTURE.js",
+    "./setup_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/evaluation-triggers/ignore-symbol-other-delete.js": [
+    "./dep_FIXTURE.js",
+    "./setup_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/evaluation-triggers/ignore-symbol-other-get-in-prototype.js": [
+    "./dep_FIXTURE.js",
+    "./setup_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/evaluation-triggers/ignore-symbol-other-get.js": [
+    "./dep_FIXTURE.js",
+    "./setup_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/evaluation-triggers/ignore-symbol-other-getOwnProperty.js": [
+    "./dep_FIXTURE.js",
+    "./setup_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/evaluation-triggers/ignore-symbol-other-hasProperty-in-prototype.js": [
+    "./dep_FIXTURE.js",
+    "./setup_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/evaluation-triggers/ignore-symbol-other-hasProperty.js": [
+    "./dep_FIXTURE.js",
+    "./setup_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/evaluation-triggers/ignore-symbol-other-super-get.js": [
+    "./dep_FIXTURE.js",
+    "./setup_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/evaluation-triggers/ignore-symbol-other-super-property-define.js": [
+    "./dep_FIXTURE.js",
+    "./setup_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/evaluation-triggers/ignore-symbol-other-super-property-set-exported.js": [
+    "./dep_FIXTURE.js",
+    "./setup_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/evaluation-triggers/ignore-symbol-toStringTag-defineOwnProperty.js": [
+    "./dep_FIXTURE.js",
+    "./setup_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/evaluation-triggers/ignore-symbol-toStringTag-delete.js": [
+    "./dep_FIXTURE.js",
+    "./setup_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/evaluation-triggers/ignore-symbol-toStringTag-get-in-prototype.js": [
+    "./dep_FIXTURE.js",
+    "./setup_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/evaluation-triggers/ignore-symbol-toStringTag-get.js": [
+    "./dep_FIXTURE.js",
+    "./setup_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/evaluation-triggers/ignore-symbol-toStringTag-getOwnProperty.js": [
+    "./dep_FIXTURE.js",
+    "./setup_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/evaluation-triggers/ignore-symbol-toStringTag-hasProperty-in-prototype.js": [
+    "./dep_FIXTURE.js",
+    "./setup_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/evaluation-triggers/ignore-symbol-toStringTag-hasProperty.js": [
+    "./dep_FIXTURE.js",
+    "./setup_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/evaluation-triggers/ignore-symbol-toStringTag-super-get.js": [
+    "./dep_FIXTURE.js",
+    "./setup_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/evaluation-triggers/ignore-symbol-toStringTag-super-property-define.js": [
+    "./dep_FIXTURE.js",
+    "./setup_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/evaluation-triggers/ignore-symbol-toStringTag-super-property-set-exported.js": [
+    "./dep_FIXTURE.js",
+    "./setup_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/evaluation-triggers/trigger-exported-string-defineOwnProperty.js": [
+    "./dep_FIXTURE.js",
+    "./setup_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/evaluation-triggers/trigger-exported-string-delete.js": [
+    "./dep_FIXTURE.js",
+    "./setup_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/evaluation-triggers/trigger-exported-string-get-in-prototype.js": [
+    "./dep_FIXTURE.js",
+    "./setup_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/evaluation-triggers/trigger-exported-string-get.js": [
+    "./dep_FIXTURE.js",
+    "./setup_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/evaluation-triggers/trigger-exported-string-getOwnProperty.js": [
+    "./dep_FIXTURE.js",
+    "./setup_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/evaluation-triggers/trigger-exported-string-hasProperty-in-prototype.js": [
+    "./dep_FIXTURE.js",
+    "./setup_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/evaluation-triggers/trigger-exported-string-hasProperty.js": [
+    "./dep_FIXTURE.js",
+    "./setup_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/evaluation-triggers/trigger-exported-string-super-get.js": [
+    "./dep_FIXTURE.js",
+    "./setup_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/evaluation-triggers/trigger-exported-string-super-property-define.js": [
+    "./dep_FIXTURE.js",
+    "./setup_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/evaluation-triggers/trigger-exported-string-super-property-set-exported.js": [
+    "./dep_FIXTURE.js",
+    "./setup_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/evaluation-triggers/trigger-not-exported-string-defineOwnProperty.js": [
+    "./dep_FIXTURE.js",
+    "./setup_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/evaluation-triggers/trigger-not-exported-string-delete.js": [
+    "./dep_FIXTURE.js",
+    "./setup_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/evaluation-triggers/trigger-not-exported-string-get-in-prototype.js": [
+    "./dep_FIXTURE.js",
+    "./setup_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/evaluation-triggers/trigger-not-exported-string-get.js": [
+    "./dep_FIXTURE.js",
+    "./setup_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/evaluation-triggers/trigger-not-exported-string-getOwnProperty.js": [
+    "./dep_FIXTURE.js",
+    "./setup_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/evaluation-triggers/trigger-not-exported-string-hasProperty-in-prototype.js": [
+    "./dep_FIXTURE.js",
+    "./setup_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/evaluation-triggers/trigger-not-exported-string-hasProperty.js": [
+    "./dep_FIXTURE.js",
+    "./setup_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/evaluation-triggers/trigger-not-exported-string-super-get.js": [
+    "./dep_FIXTURE.js",
+    "./setup_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/evaluation-triggers/trigger-not-exported-string-super-property-define.js": [
+    "./dep_FIXTURE.js",
+    "./setup_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/evaluation-triggers/trigger-not-exported-string-super-property-set-exported.js": [
+    "./dep_FIXTURE.js",
+    "./setup_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/evaluation-triggers/trigger-ownPropertyKey-names.js": [
+    "./dep_FIXTURE.js",
+    "./setup_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/evaluation-triggers/trigger-ownPropertyKeys-symbols.js": [
+    "./dep_FIXTURE.js",
+    "./setup_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/evaluation-triggers/trigger-ownPropertyKeys.js": [
+    "./dep_FIXTURE.js",
+    "./setup_FIXTURE.js"
   ],
   "test/language/import/import-defer/syntax/valid-default-binding-named-defer.js": [
     "./dep_FIXTURE.js"

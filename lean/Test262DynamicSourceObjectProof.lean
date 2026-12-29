@@ -42,7 +42,7 @@ theorem accepted {source p strict} (read : decode source = some p)
     (h : p.allowed strict = true) : Obtained strict source p := by
   have done := step p strict h
   have allowed := h
-  simp only [Program.allowed,Bool.and_eq_true_iff] at h
+  simp only [DynamicLiteral.Program.allowed,DynamicLiteral.Phase.admits,Bool.and_eq_true_iff] at h
   obtain ⟨⟨entered,correct⟩,name⟩ := h
   exact ⟨decoded strict read,(DynamicActive.enabled_iff _ _).mp entered,done,rfl,
     of_decide_eq_true name,rfl,rfl,DynamicActive.with_pass _ correct,rfl,
@@ -65,9 +65,9 @@ theorem both {files} (h : check true files = true) : ∀ strict, Pass strict fil
     split at h
     next => contradiction
     next p read =>
-      simp only [Program.allowed,Bool.and_eq_true_iff] at h
+      simp only [DynamicLiteral.Program.allowed,DynamicLiteral.Phase.admits,Bool.and_eq_true_iff] at h
       refine ⟨root,p,rfl,accepted read ?_⟩
-      simp only [Program.allowed,Bool.and_eq_true_iff]
+      simp only [DynamicLiteral.Program.allowed,DynamicLiteral.Phase.admits,Bool.and_eq_true_iff]
       exact ⟨⟨DynamicActive.sloppy_allowed h.1.1 strict,h.1.2⟩,h.2⟩
   next => contradiction
 

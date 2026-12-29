@@ -240,6 +240,8 @@ async function screen(input, path, jobs) {
     }
     const { prepare, probe, engineReview, scriptReview } = await import("./check.mjs");
     const work = prepare(inventory(), json("targets"), json("divergences"));
+    const { checkDifferenceLinks } = await import("./publish.mjs");
+    checkDifferenceLinks(work);
     const closure = (roots, groups) => screenBuilds(roots, groups, read, sourceFor);
     const report = names.length === 2 && names[0] === "Engines" && names[1] === "Scripts" ? await scriptReview(work)
       : names[0] === "Engines" ? engineReview(work,names.slice(1))
