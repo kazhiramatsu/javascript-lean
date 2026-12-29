@@ -51070,5 +51070,17 @@
   ],
   "dateRoundTrip": [
     "test/built-ins/Date/parse/zero.js"
+  ],
+  "proxyRevoke": [
+    "test/built-ins/Proxy/revocable/tco-fn-realm.js"
+  ],
+  "errorCause": [
+    "test/built-ins/AggregateError/cause-property.js",
+    "test/built-ins/Error/cause_property.js",
+    "test/built-ins/Error/message_property.js"
+  ],
+  "errorCauseNative": [
+    "test/built-ins/NativeErrors/cause_property_native_error.js",
+    "test/built-ins/NativeErrors/message_property_native_error.js"
   ]
 }

@@ -1290,6 +1290,7 @@ def callbacksAndDescriptors:
   and .profiles.proxyNames.files >= 1 and .profiles.proxyNames.variants == 2 * .profiles.proxyNames.files
   and .profiles.proxyNamesArray.files >= 3 and .profiles.proxyNamesArray.variants == 2 * .profiles.proxyNamesArray.files
   and .profiles.dateRoundTrip.files >= 1 and .profiles.dateRoundTrip.variants == 2 * .profiles.dateRoundTrip.files
+  and .profiles.proxyRevoke.files >= 1 and .profiles.proxyRevoke.variants == .profiles.proxyRevoke.files
   and .profiles.descriptorFlow.files >= 18 and .profiles.descriptorFlow.variants == 2 * .profiles.descriptorFlow.files
   and .profiles.descriptorFlowHelper.files >= 14 and .profiles.descriptorFlowHelper.variants == 2 * .profiles.descriptorFlowHelper.files
   and .profiles.statementPair.files >= 32 and .profiles.statementPair.variants == 2 * .profiles.statementPair.files
@@ -1924,6 +1925,8 @@ def typedArraysAndOperators:
   and .profiles.errorIdentityConstructor.files >= 1 and .profiles.errorIdentityConstructor.variants == 2 * .profiles.errorIdentityConstructor.files
   and .profiles.errorIdentityCross.files >= 1 and .profiles.errorIdentityCross.variants == 2 * .profiles.errorIdentityCross.files
   and .profiles.errorIdentityDynamic.files >= 1 and .profiles.errorIdentityDynamic.variants == 2 * .profiles.errorIdentityDynamic.files
+  and .profiles.errorCause.files >= 3 and .profiles.errorCause.variants == 2 * .profiles.errorCause.files
+  and .profiles.errorCauseNative.files >= 2 and .profiles.errorCauseNative.variants == 2 * .profiles.errorCauseNative.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files

@@ -274,6 +274,10 @@ The [callback proof](../lean/Test262TypedCallback.lean) quantifies over the muta
 - [Proxy key enumeration](../lean/Test262ProxyNames.lean) follows the
   trap order for numeric keys, ordinary names and symbols. A duplicate
   key or a missing non-configurable key cannot pass validation.
+- [Revoked callable proxies](../lean/Test262ProxyRevoke.lean) preserve
+  the realm of the resulting TypeError. The strict driver evaluates a
+  separate non-strict Script in a fresh realm. Its invocation is outside
+  strict tail position and does not establish tail-call optimization.
 - [Proxy prototype checks](../lean/Test262ProxyLineage.lean) follow the chain starting from a proxy argument and distinguish a matching prototype from a null terminator.
 - [Proxy key lists](../lean/ObjectProxyKeyList.lean) validate each key as soon as it is read. The descriptor map skips a key when the descriptor trap reports `undefined`.
 - [Proxy descriptor traces](../lean/ObjectOwnDescriptorEffects.lean) record the key snapshot before the per-key lookups. Each proxy trap sees the state left by earlier calls.
@@ -314,6 +318,10 @@ The [callback proof](../lean/Test262TypedCallback.lean) quantifies over the muta
   error brand across realms. Copying properties, tags or a prototype
   cannot create the brand. Only the pinned empty function constructor
   example permits dynamic strings in its isolated secondary realm.
+- [Error cause and message properties](../lean/Test262ErrorCause.lean)
+  cover Error, AggregateError and the native error families. Replaying
+  each property probe includes checking its descriptor and the
+  observable changes left by the helper.
 - [Global function bindings](../lean/Test262NumericBinding.lean) check the name, length and descriptors of numeric built-ins. The model follows deletion and restoration, checks enumeration and proves why invoking these functions with `new` throws.
 - [Typed views in concat](../lean/Test262ArrayViewConcat.lean) check indexed copies, retained holes, unsigned conversions and exact floating-point storage. Both scripts use `Math.pow` for their divisors. Their proofs explicitly require a representable remainder, so the two results remain diagnostics.
 - [Sorting after an exception](../lean/Test262ArraySortAbort.lean) checks the first thrown value, the inherited getter and the absence of later writes. The comparison tests require enough calls to reach the throw. A getter that throws during collection needs no such assumption.
