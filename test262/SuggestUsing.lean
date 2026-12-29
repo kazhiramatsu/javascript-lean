@@ -5,6 +5,8 @@ import Test262UsingOrder
 import Test262UsingAccess
 import Test262UsingThrow
 import Test262UsingAborted
+import Test262UsingLoop
+import Test262UsingSuspend
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -97,6 +99,24 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := UsingAborted.lexAll body | none
     let xs ← UsingAborted.parse ts
     guard (UsingAborted.verify true xs)
+    return kind
+  | ["usingLoop"] => do
+    guard (headerOK header)
+    let .ok ts := UsingLoop.lexAll body | none
+    let xs ← UsingLoop.parse ts
+    guard (UsingLoop.verify false xs)
+    return kind
+  | ["usingLoopAsync"] => do
+    guard (headerOK header)
+    let .ok ts := UsingLoop.lexAll body | none
+    let xs ← UsingLoop.parse ts
+    guard (UsingLoop.verify true xs)
+    return kind
+  | ["usingSuspend"] => do
+    guard (headerOK header)
+    let .ok ts := UsingSuspend.lexAll body | none
+    let xs ← UsingSuspend.parse ts
+    guard (UsingSuspend.verify xs)
     return kind
   | _ => none
 

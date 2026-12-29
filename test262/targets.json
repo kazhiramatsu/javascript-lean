@@ -51311,5 +51311,29 @@
     "test/built-ins/Temporal/ZonedDateTime/prototype/equals/calendar-temporal-object.js",
     "test/built-ins/Temporal/ZonedDateTime/prototype/since/calendar-temporal-object.js",
     "test/built-ins/Temporal/ZonedDateTime/prototype/until/calendar-temporal-object.js"
+  ],
+  "usingLoop": [
+    "test/language/statements/using/initializer-disposed-at-end-of-each-iteration-of-forofstatementjs",
+    "test/language/statements/using/initializer-disposed-at-end-of-forstatement.js"
+  ],
+  "usingLoopAsync": [
+    "test/language/statements/await-using/initializer-Symbol.asyncDispose-called-at-end-of-each-iteration-of-forofstatement.js",
+    "test/language/statements/await-using/initializer-Symbol.asyncDispose-called-at-end-of-forstatement.js",
+    "test/language/statements/await-using/initializer-Symbol.dispose-called-at-end-of-each-iteration-of-forofstatement.js",
+    "test/language/statements/await-using/initializer-Symbol.dispose-called-at-end-of-forstatement.js"
+  ],
+  "usingSuspend": [
+    "test/language/statements/await-using/initializer-Symbol.asyncDispose-called-at-end-of-asyncfunctionbody.js",
+    "test/language/statements/await-using/initializer-Symbol.dispose-called-at-end-of-asyncfunctionbody.js",
+    "test/language/statements/using/initializer-disposed-at-end-of-asyncfunctionbody.js"
+  ],
+  "stringPatternBorrow": [
+    "test/built-ins/String/prototype/match/S15.5.4.10_A2_T17.js",
+    "test/built-ins/String/prototype/match/S15.5.4.10_A2_T18.js",
+    "test/built-ins/String/prototype/match/this-val-bool.js",
+    "test/built-ins/String/prototype/match/this-val-obj.js",
+    "test/built-ins/String/prototype/replace/S15.5.4.11_A1_T1.js",
+    "test/built-ins/String/prototype/search/S15.5.4.12_A1_T1.js",
+    "test/built-ins/String/prototype/search/S15.5.4.12_A1_T2.js"
   ]
 }
