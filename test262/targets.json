@@ -49036,5 +49036,9 @@
     "test/built-ins/JSON/15.12-0-2.js",
     "test/built-ins/JSON/15.12-0-3.js",
     "test/built-ins/JSON/15.12-0-4.js"
+  ],
+  "jsonGetterOrder": [
+    "test/built-ins/JSON/stringify/property-order.js",
+    "test/built-ins/JSON/stringify/replacer-array-duplicates.js"
   ]
 }

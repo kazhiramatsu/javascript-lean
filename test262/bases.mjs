@@ -1050,6 +1050,7 @@ const groups = {
   ReplayJSONRawShape: ["JSONRawShape"],
   ReplayJSONRawWrite: ["JSONRawWrite"],
   ReplayJSONNamespace: ["JSONNamespace"],
+  ReplayJSONGetterOrder: ["JSONGetterOrder"],
   ReplayJSONRawRoundTrip: ["JSONRawRoundTrip"],
   ReplayModuleKeys: ["ModuleAsyncKeys"],
   ReplayImportSpace: ["ModuleSpace", "AsyncSpace", "AsyncSpaceStrict", "AsyncSpaceSloppy"],
