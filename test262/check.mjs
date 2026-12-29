@@ -8084,6 +8084,7 @@ const profiles = {
   temporalDurationString: { phase: "positive", template: "TemporalDurationString" },
   temporalUnitOrder: { phase: "positive", template: "TemporalUnitOrder" },
   temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
+  temporalPrecisionCompare: { phase: "positive", template: "TemporalPrecisionCompare", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
   temporalDurationOperandHelper: { phase: "positive", template: "TemporalDurationOperandHelper", includes: ["temporalHelpers.js"] },
   temporalDurationOperand: { phase: "positive", template: "TemporalDurationOperand" },
@@ -12323,7 +12324,7 @@ export function selectorFor(kind) {
   if (kind === "numberHooks") return "test262/SuggestScalar.lean";
   if (kind === "numberBoxed") return "test262/SuggestScalar.lean";
   if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
-  if (kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
+  if (kind === "temporalPrecisionCompare" || kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
   if (kind === "mathSum") return "test262/SuggestScalar.lean";
   if (kind === "mathSumIterator") return "test262/SuggestScalar.lean";

@@ -78,6 +78,7 @@ const profiles = {
   temporalUnitOrder: [],
   temporalPrecision: [],
   temporalPrecisionHelper: ["temporalHelpers.js"],
+  temporalPrecisionCompare: ["compareArray.js","temporalHelpers.js"],
   temporalDurationOperandHelper: ["temporalHelpers.js"],
   temporalDurationOperand: [],
   temporalFraction: [],
@@ -171,7 +172,7 @@ export function temporalMetadata(row,profile) {
     const site = unitOrderSite(path);
     assert.equal(site?.profile,profile,path);
     assert.deepEqual(row.features,site.features,path);
-  } else if (precisionSite(path) || profile === "temporalPrecision" || profile === "temporalPrecisionHelper") {
+  } else if (precisionSite(path) || profile === "temporalPrecisionCompare" || profile === "temporalPrecision" || profile === "temporalPrecisionHelper") {
     const site = precisionSite(path);
     assert.equal(site?.profile,profile,path);
     assert.deepEqual(row.features,site.features,path);
@@ -465,7 +466,7 @@ if (process.argv[1] === entry) {
           if (item.profile === "temporalDurationString" || item.profile === "temporalDurationStringHelper")
             observeDurationString(row,script,ctx,initialized(row));
           if (item.profile === "temporalUnitOrder") observeUnitOrder(row,script,initialized(row));
-          if (item.profile === "temporalPrecision" || item.profile === "temporalPrecisionHelper")
+          if (["temporalPrecision","temporalPrecisionHelper","temporalPrecisionCompare"].includes(item.profile))
             observePrecision(row,script,initialized(row));
           if (item.profile === "temporalDurationOperand" || item.profile === "temporalDurationOperandHelper")
             observeDurationOperand(row,script,ctx,initialized(row));

@@ -28,14 +28,21 @@ open Precision (Fields Settings)
 inductive Source where
   | constructor (input : Input)
   | fromTime (raw : Text)
+  | fromDate (raw : Text)
   deriving Repr, Lean.ToExpr
 
 def Source.family : Source → Family
   | .constructor x => x.family
   | .fromTime _ => .time
+  | .fromDate _ => .date
 
 def Source.point : Source → Option Point
   | .constructor x => TemporalRound.prepare x
+  | .fromDate raw => do
+    let (d,[]) ← ISO.date raw | none
+    let p := Payload.date d
+    guard p.valid
+    return ⟨p,0⟩
   | .fromTime raw => do
     let ⟨none,some t,.absent⟩ ← ISO.timeOnly raw | none
     let p := Payload.time t
@@ -44,6 +51,8 @@ def Source.point : Source → Option Point
 
 inductive Built : Source → Point → Prop where
   | constructor : TemporalRound.Converted x p → Built (.constructor x) p
+  | fromDate : ISO.date raw = some (d,[]) →
+      (Payload.date d).valid = true → Built (.fromDate raw) ⟨.date d,0⟩
   | fromTime : ISO.timeOnly raw = some ⟨none,some t,.absent⟩ →
       (Payload.time t).valid = true → Built (.fromTime raw) ⟨.time t,0⟩
 
@@ -53,6 +62,15 @@ theorem built {source : Source} {p} (ok : source.point = some p) :
   | constructor x =>
     have h := TemporalRound.converted (x := x) ok
     exact ⟨.constructor h,h.family,h.valid⟩
+  | fromDate raw =>
+    rw [Source.point] at ok
+    obtain ⟨⟨d,tail⟩,read,ok⟩ := Exact.next ok
+    cases tail with
+    | cons => cases ok
+    | nil =>
+      obtain ⟨_,good,rest⟩ := Exact.next ok
+      cases rest
+      exact ⟨.fromDate read (GeneratorMeta.guarded good),rfl,GeneratorMeta.guarded good⟩
   | fromTime raw =>
     rw [Source.point] at ok
     obtain ⟨a,e,ok⟩ := Exact.next ok

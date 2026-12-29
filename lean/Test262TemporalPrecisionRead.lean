@@ -100,6 +100,9 @@ def options (ts : Tokens) : Option (Bag × Tokens) := do
 
 def source (ts : Tokens) : Option (Source × Tokens) := do
   if let some (x,t) := TemporalConstruct.construct ts then return (.constructor x,t)
+  if let some t := take [.word "Temporal",.dot,.word "PlainDate",.dot,.word "from",.lp] ts then
+    let (raw,t) ← string t
+    return (.fromDate raw,← take [.rp] t)
   let t ← take [.word "Temporal",.dot,.word "PlainTime",.dot,.word "from",.lp] ts
   let (raw,t) ← string t
   return (.fromTime raw,← take [.rp] t)
@@ -109,31 +112,36 @@ def method : String → Option Bool
   | "until" => some false
   | _ => none
 
-def instanceName (s : String) := ["earlier","later","later1","later2","instance"].contains s
+def instanceName (s : String) := ["earlier","later","later1","later2","instance",
+  "d1","d2","i1","i2","plainDate1","plainDate2","plainDate3","plainDate4","plainDate5","plainDate6",
+  "dt1","dt2","datetime","time",
+  "one","two","three"].contains s
 
 def resultName (s : String) := ["explicit","implicit","lambda","result","result1","result2",
+  "result3","result4","result5","result6",
   "explicit1","implicit1","explicit2","implicit2","explicit3","implicit3"].contains s
 
 structure Args where
+  inlineReceiver : Option Source
   inlineSource : Option Source
   receiver : String
   operand : String
   since : Bool
   bag : Bag
 
+def operand (tmp : String) (ts : Tokens) : Option (Option Source × String × Tokens) := do
+  if let some (x,t) := word ts then
+    if instanceName x then return (none,x,t)
+  let (v,t) ← source ts
+  return (some v,tmp,t)
+
 def operation (t : Tokens) : Option (Args × Tokens) := do
-  let (x,t) ← word t
-  guard (instanceName x)
+  let (recv,x,t) ← operand "#receiver" t
   let (op,t) ← word (← take [.dot] t)
   let back ← method op
-  let t ← take [.lp] t
-  if let some (y,u) := word t then
-    if instanceName y then
-      let (b,t) ← options u
-      return (⟨none,x,y,back,b⟩,t)
-  let (src,t) ← source t
+  let (other,y,t) ← operand "#operand" (← take [.lp] t)
   let (b,t) ← options t
-  return (⟨some src,x,"#inline",back,b⟩,t)
+  return (⟨recv,other,x,y,back,b⟩,t)
 
 end Read
 

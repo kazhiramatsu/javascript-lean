@@ -14,6 +14,51 @@ def accept (helper : Bool) (s : String) := Id.run do
   let some p := parse ts | return false
   return check helper p
 
+theorem case_blank_date : accept true
+    "const d1=new Temporal.PlainDate(2024,2,28);const d2=new Temporal.PlainDate(2024,2,28);const result=d1.since(d2);TemporalHelpers.assertDuration(result,0,0,0,0,0,0,0,0,0,0,'fields');" = true := by kernel_rfl
+
+theorem case_blank_zoned : accept true
+    "const d1=new Temporal.ZonedDateTime(981n,\"UTC\");const d2=new Temporal.ZonedDateTime(981n,\"UTC\");const result=d1.until(d2);TemporalHelpers.assertDuration(result,0,0,0,0,0,0,0,0,0,0,'fields');" = true := by kernel_rfl
+
+theorem case_blank_year_month : accept true
+    "const d1=new Temporal.PlainYearMonth(2027,2);const d2=new Temporal.PlainYearMonth(2027,2);const result=d1.since(d2);TemporalHelpers.assertDuration(result,0,0,0,0,0,0,0,0,0,0,'fields');" = true := by kernel_rfl
+
+theorem case_blank_nanoseconds : accept true
+    "const d1=new Temporal.Instant(77n);const d2=new Temporal.Instant(77n);const result=d1.since(d2);TemporalHelpers.assertDuration(result,0,0,0,0,0,0,0,0,0,0,'fields');" = true := by kernel_rfl
+
+theorem case_blank_time : accept true
+    "const d1=new Temporal.PlainTime(7,2);const d2=new Temporal.PlainTime(7,2);const result=d1.since(d2);TemporalHelpers.assertDuration(result,0,0,0,0,0,0,0,0,0,0,'fields');" = true := by kernel_rfl
+
+theorem case_blank_time_date : accept true
+    "const d1=new Temporal.PlainDateTime(2002,1,1,7,2);const d2=new Temporal.PlainDateTime(2002,1,1,7,2);const result=d1.since(d2);TemporalHelpers.assertDuration(result,0,0,0,0,0,0,0,0,0,0,'fields');" = true := by kernel_rfl
+
+theorem case_blank_wrong : accept true
+    "const d1=new Temporal.PlainTime(1,2);const d2=new Temporal.PlainTime(1,2);const result=d1.since(d2);TemporalHelpers.assertDuration(result,0,0,0,0,0,1,0,0,0,0,'fields');" = false := by kernel_rfl
+
+theorem case_days : accept true
+    "const earlier = Temporal.PlainDate.from('2024-02-01');const later=Temporal.PlainDate.from('2024-03-01');TemporalHelpers.assertDuration(later.since(earlier),0,0,0,29,0,0,0,0,0,0,'fields');" = true := by kernel_rfl
+
+theorem case_bad_date : accept true
+    "const earlier = Temporal.PlainDate.from('2023-02-29');const later=Temporal.PlainDate.from('2023-03-01');TemporalHelpers.assertDuration(later.since(earlier),0,0,0,1,0,0,0,0,0,0,'fields');" = false := by kernel_rfl
+
+theorem case_reject_suffix : accept true
+    "const earlier = Temporal.PlainDate.from('2023-02-27X');const later=Temporal.PlainDate.from('2023-03-01');TemporalHelpers.assertDuration(later.since(earlier),0,0,0,2,0,0,0,0,0,0,'fields');" = false := by kernel_rfl
+
+theorem case_inline_both : accept true
+    "TemporalHelpers.assertDuration(new Temporal.PlainTime(4,15).since(new Temporal.PlainTime(5,30)),0,0,0,0,-1,-15,0,0,0,0,'fields');" = true := by kernel_rfl
+
+theorem case_unchanged : accept true
+    "TemporalHelpers.assertDuration(new Temporal.PlainTime(4,15).until(new Temporal.PlainTime(5,30)),0,0,0,0,-1,-15,0,0,0,0,'fields');" = false := by kernel_rfl
+
+theorem case_steps : accept true
+    "const earlier = new Temporal.PlainTime(1);const later=new Temporal.PlainTime(3,39);TemporalHelpers.assertDuration(later.since(earlier, {smallestUnit:\"minutes\",roundingIncrement:15}),0,0,0,0,2,30,0,0,0,0,'fields');" = true := by kernel_rfl
+
+theorem case_tiny : accept true
+    "const earlier = new Temporal.PlainTime(1,2,3,4,5,6);const later=new Temporal.PlainTime(1,2,3,4,5,99);TemporalHelpers.assertDuration(later.since(earlier, {smallestUnit:\"nanoseconds\",roundingIncrement:25}),0,0,0,0,0,0,0,0,0,75,'fields');" = true := by kernel_rfl
+
+theorem case_boundary : accept true
+    "const earlier = new Temporal.PlainDateTime(2014,6,1,9);const later=new Temporal.PlainDateTime(2015,6,1,10);TemporalHelpers.assertDuration(later.since(earlier, {smallestUnit:\"years\", roundingMode:\"halfExpand\"}),1,0,0,0,0,0,0,0,0,0,'fields');" = true := by kernel_rfl
+
 theorem case_omitted : accept true
     "const earlier = new Temporal.Instant(0n);const later=new Temporal.Instant(27n);TemporalHelpers.assertDuration(later.since(earlier),0,0,0,0,0,0,0,0,0,27,'fields');" = true := by kernel_rfl
 
@@ -106,6 +151,21 @@ theorem case_wrong_utc : accept true
 
 end JsProof.Test262.TemporalPrecision.Tests
 
+#print axioms JsProof.Test262.TemporalPrecision.Tests.case_blank_date
+#print axioms JsProof.Test262.TemporalPrecision.Tests.case_blank_zoned
+#print axioms JsProof.Test262.TemporalPrecision.Tests.case_blank_year_month
+#print axioms JsProof.Test262.TemporalPrecision.Tests.case_blank_nanoseconds
+#print axioms JsProof.Test262.TemporalPrecision.Tests.case_blank_time
+#print axioms JsProof.Test262.TemporalPrecision.Tests.case_blank_time_date
+#print axioms JsProof.Test262.TemporalPrecision.Tests.case_blank_wrong
+#print axioms JsProof.Test262.TemporalPrecision.Tests.case_days
+#print axioms JsProof.Test262.TemporalPrecision.Tests.case_bad_date
+#print axioms JsProof.Test262.TemporalPrecision.Tests.case_reject_suffix
+#print axioms JsProof.Test262.TemporalPrecision.Tests.case_inline_both
+#print axioms JsProof.Test262.TemporalPrecision.Tests.case_unchanged
+#print axioms JsProof.Test262.TemporalPrecision.Tests.case_steps
+#print axioms JsProof.Test262.TemporalPrecision.Tests.case_tiny
+#print axioms JsProof.Test262.TemporalPrecision.Tests.case_boundary
 #print axioms JsProof.Test262.TemporalPrecision.Tests.case_omitted
 #print axioms JsProof.Test262.TemporalPrecision.Tests.case_explicit
 #print axioms JsProof.Test262.TemporalPrecision.Tests.case_missing
