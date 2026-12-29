@@ -813,6 +813,8 @@ export function differences(summary, rows) {
           ? "The waiter must enroll before the notification, resume before the time limit and report the expected status"
         : r.path.includes("/Atomics/notify/notify-in-order") || r.path.endsWith("/waiterlist-order-of-operations-is-fifo.js")
           ? "FIFO applies to the wait list. Each worker can announce readiness before it joins that list"
+        : r.reason === "Host assumption" && /\/(?:notify-renotify-noop|was-woken-before-timeout|undefined-index-defaults-to-zero)\.js$/.test(r.path)
+          ? "The signal can arrive before the worker starts waiting. Timed checks also depend on elapsed time after the notification"
         : r.reason === "Host assumption" && /\/Atomics\/(notify|wait)\//.test(r.path)
           ? "The readiness counter can advance before wait-list registration. A single notification may wake fewer agents than expected"
         : r.reason === "Host assumption" ? "Successful with bounded monotone readings that advance beyond 100 ms"

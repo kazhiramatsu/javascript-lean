@@ -34,7 +34,6 @@ import Test262ModuleTraversal
 import Test262ModuleSchedule
 import Test262ModulePayload
 import Test262ModuleDelivery
-import Test262ModuleComponent
 import Test262ModuleCoordination
 import Test262ModuleIdentity
 import Test262ModuleMirror

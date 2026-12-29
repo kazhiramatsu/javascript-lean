@@ -17,25 +17,25 @@ structure Root where
   first : String
   second : String
   expected : List Datum
-  deriving Repr
+  deriving Repr, Lean.ToExpr
 
 structure Suspend where
   shared : String
   dep : String
   before : Datum
   after : Datum
-  deriving Repr
+  deriving Repr, Lean.ToExpr
 
 structure Append where
   dep : String
   event : Datum
-  deriving Repr
+  deriving Repr, Lean.ToExpr
 
 structure Join where
   left : String
   right : String
   event : Datum
-  deriving Repr
+  deriving Repr, Lean.ToExpr
 
 structure Consumer where
   dep : String
@@ -43,7 +43,7 @@ structure Consumer where
   key : String
   before : Datum
   after : Datum
-  deriving Repr
+  deriving Repr, Lean.ToExpr
 
 structure Source (α : Type) where
   name : String

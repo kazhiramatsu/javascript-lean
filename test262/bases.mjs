@@ -501,6 +501,7 @@ const groups = {
   ReplayAsyncAtomicWoken: ["AsyncAtomicWoken"],
   ReplayAtomicBatch: ["AtomicBatch"],
   ReplayAtomicFifo: ["AtomicFifo"],
+  ReplayAtomicSignal: ["AtomicSignal"],
   ReplayAtomicStoreViews: [
     "AtomicStoreViews",
   ],
@@ -994,6 +995,7 @@ const groups = {
   ReplayLive: ["ModuleLive"],
   ReplayModuleKeys: ["ModuleAsyncKeys"],
   ReplayImportSpace: ["ModuleSpace", "AsyncSpace", "AsyncSpaceStrict", "AsyncSpaceSloppy"],
+  ReplayModuleComponent: ["ModuleDeferredComponent"],
   ReplayModules: [
     "AsyncSourceIndirect",
     "AsyncSourceRefusal",
@@ -1001,7 +1003,6 @@ const groups = {
     "ModuleDeferredJSON", "ModuleDeferredExotic", "ModuleDeferredTag",
     "ModuleDeferredIdentity",
     "ModuleDeferredCoordination",
-    "ModuleDeferredComponent",
     "ModuleDeferredDelivery",
     "ModuleText", "ModuleBytes",
     "ModuleSchedule", "ModuleScheduleCycle",

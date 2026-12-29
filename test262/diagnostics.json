@@ -1703,5 +1703,25 @@
     "path": "test/built-ins/Iterator/prototype/windows/windowSize-out-of-range.js",
     "profile": "iteratorProposalExponent",
     "sha256": "9abf53709fc2f33c4a52dc7d6efc36bd80deb5a54868b1c334baa6d9aa58de35"
+  },
+  {
+    "path": "test/built-ins/Atomics/notify/notify-renotify-noop.js",
+    "profile": "atomicSignal",
+    "sha256": "e69b68f7240ff876c28b5ed4130a54830eaf6e02e665db6c87e0b7c1a1cbafdb"
+  },
+  {
+    "path": "test/built-ins/Atomics/wait/bigint/was-woken-before-timeout.js",
+    "profile": "atomicSignal",
+    "sha256": "f7af53430000b4c57d0e50314cf9f1a5c68f3f9f40f9d0da26fdeb40651cd11e"
+  },
+  {
+    "path": "test/built-ins/Atomics/wait/undefined-index-defaults-to-zero.js",
+    "profile": "atomicSignal",
+    "sha256": "c0b85d26b9e50ee0c309d55d90f4a30a06ebd7139a57197e55b7c0ecec9a95fb"
+  },
+  {
+    "path": "test/built-ins/Atomics/wait/was-woken-before-timeout.js",
+    "profile": "atomicSignal",
+    "sha256": "d97f474e3fe55e36d6475ef88653ce4e4b203e638d2f28f5547f9c2b30784d2a"
   }
 ]
