@@ -242,6 +242,12 @@
       "proved": 43323,
       "provedVariants": 83095,
       "digest": "db54bd287b7ce4d030205a4b2cdef21ff8f231efae5be9f5020c8734f206038b"
+    },
+    {
+      "label": "43517 files with smaller parser",
+      "proved": 43517,
+      "provedVariants": 83474,
+      "digest": "9523d57e303aa28a45da0bb10584e9482838c5d3a7e84a9e3e245420d231b6c1"
     }
   ]
 }

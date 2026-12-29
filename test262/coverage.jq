@@ -23,7 +23,7 @@ def summaryAndTools:
   and .upsert.observations == ([.proofs[] | select(.path | test("^test/built-ins/(Weak)?Map/prototype/getOrInsert(Computed)?/")) | .modes | length] | add)
   and .temporal.node == "v26.15.1"
   and .temporal.files == ([.proofs[] | select(.path | startswith("test/built-ins/Temporal/") or startswith("test/intl402/Temporal/"))] | length)
-  and .temporal.files == (.profiles.temporalProperty.files + .profiles.temporalConstructor.files + .profiles.temporalRegion.files + .profiles.temporalSubclass.files + .profiles.temporalOverride.files + .profiles.temporalZoneWrong.files + .profiles.temporalZone.files + .profiles.temporalNow.files + .profiles.temporalGetter.files + .profiles.temporalBuiltin.files + .profiles.temporalBrand.files + .profiles.temporalInvalid.files + .profiles.temporalText.files + .profiles.temporalTextHelper.files + .profiles.temporalOffset.files + .profiles.temporalOffsetHelper.files + .profiles.temporalLimits.files + .profiles.temporalWall.files + .profiles.temporalOptions.files + .profiles.temporalIncrement.files + .profiles.temporalObserved.files + .profiles.temporalFieldOrder.files + .profiles.temporalDefault.files + .profiles.temporalDefaultHelper.files + .profiles.temporalAccessor.files + .profiles.temporalStringOption.files + .profiles.temporalFactoryOption.files + .profiles.temporalOverflow.files + .profiles.temporalTypes.files + .profiles.temporalInfinity.files + .profiles.temporalMerge.files + .profiles.temporalMonth.files + .profiles.temporalYear.files + .profiles.temporalEra.files + .profiles.temporalCalendar.files + .profiles.temporalNumeric.files + .profiles.temporalWrong.files + .profiles.temporalRecord.files + .profiles.temporalRecordHelper.files + .profiles.temporalRound.files + .profiles.temporalRoundHelper.files + .profiles.temporalDelta.files + .profiles.temporalSurface.files)
+  and .temporal.files == (.profiles.temporalProperty.files + .profiles.temporalConstructor.files + .profiles.temporalRegion.files + .profiles.temporalSubclass.files + .profiles.temporalOverride.files + .profiles.temporalZoneWrong.files + .profiles.temporalZone.files + .profiles.temporalNow.files + .profiles.temporalGetter.files + .profiles.temporalBuiltin.files + .profiles.temporalBrand.files + .profiles.temporalInvalid.files + .profiles.temporalText.files + .profiles.temporalTextHelper.files + .profiles.temporalOffset.files + .profiles.temporalOffsetHelper.files + .profiles.temporalLimits.files + .profiles.temporalWall.files + .profiles.temporalOptions.files + .profiles.temporalIncrement.files + .profiles.temporalObserved.files + .profiles.temporalFieldOrder.files + .profiles.temporalDefault.files + .profiles.temporalDefaultHelper.files + .profiles.temporalAccessor.files + .profiles.temporalStringOption.files + .profiles.temporalFactoryOption.files + .profiles.temporalOverflow.files + .profiles.temporalTypes.files + .profiles.temporalInfinity.files + .profiles.temporalDay.files + .profiles.temporalEnd.files + .profiles.temporalSeries.files + .profiles.temporalMerge.files + .profiles.temporalMonth.files + .profiles.temporalYear.files + .profiles.temporalEra.files + .profiles.temporalCalendar.files + .profiles.temporalNumeric.files + .profiles.temporalWrong.files + .profiles.temporalRecord.files + .profiles.temporalRecordHelper.files + .profiles.temporalRound.files + .profiles.temporalRoundHelper.files + .profiles.temporalDelta.files + .profiles.temporalSurface.files)
   and .temporal.observations == 2 * .temporal.files
   and .summary.totals.provedVariants == .observations
   and .summary.totals.provedVariants == ([.proofs[].modes | length] | add)
@@ -734,6 +734,9 @@ def regularExpressionsAndScopes:
   and .profiles.regExpOverride.files >= 3 and .profiles.regExpOverride.variants == 2 * .profiles.regExpOverride.files
   and .profiles.withEval.files >= 12 and .profiles.withEval.variants == .profiles.withEval.files
   and .profiles.temporalMerge.files >= 60 and .profiles.temporalMerge.variants == 2 * .profiles.temporalMerge.files
+  and .profiles.temporalDay.files >= 84 and .profiles.temporalDay.variants == 2 * .profiles.temporalDay.files
+  and .profiles.temporalEnd.files >= 18 and .profiles.temporalEnd.variants == 2 * .profiles.temporalEnd.files
+  and .profiles.temporalSeries.files >= 6 and .profiles.temporalSeries.variants == 2 * .profiles.temporalSeries.files
   and .profiles.temporalMonth.files >= 44 and .profiles.temporalMonth.variants == 2 * .profiles.temporalMonth.files
   and .profiles.iteratorLocate.files >= 4 and .profiles.iteratorLocate.variants == 2 * .profiles.iteratorLocate.files
   and .profiles.withCapture.files >= 14 and .profiles.withCapture.variants == .profiles.withCapture.files
@@ -1469,6 +1472,21 @@ def typedArraysAndOperators:
   and .profiles.htmlDDADefaults.files >= 5 and .profiles.htmlDDADefaults.variants == 2 * .profiles.htmlDDADefaults.files
   and .profiles.typedOfEdit.files >= 1 and .profiles.typedOfEdit.variants == 2 * .profiles.typedOfEdit.files
   and .profiles.asyncAtomicExpiry.files >= 2 and .profiles.asyncAtomicExpiry.variants == 2 * .profiles.asyncAtomicExpiry.files
+  and .profiles.htmlDDAFrom.files >= 1 and .profiles.htmlDDAFrom.variants == 2 * .profiles.htmlDDAFrom.files
+  and .profiles.htmlDDATypedFrom.files >= 1 and .profiles.htmlDDATypedFrom.variants == 2 * .profiles.htmlDDATypedFrom.files
+  and .profiles.typedFromTruncate.files >= 1 and .profiles.typedFromTruncate.variants == 2 * .profiles.typedFromTruncate.files
+  and .profiles.htmlDDAAsync.files >= 1 and .profiles.htmlDDAAsync.variants == 2 * .profiles.htmlDDAAsync.files
+  and .profiles.htmlDDADelegate.files >= 4 and .profiles.htmlDDADelegate.variants == 2 * .profiles.htmlDDADelegate.files
+  and .profiles.asyncAtomicBoundary.files >= 2 and .profiles.asyncAtomicBoundary.variants == 2 * .profiles.asyncAtomicBoundary.files
+  and .profiles.typedCtorObject.files >= 5 and .profiles.typedCtorObject.variants == 2 * .profiles.typedCtorObject.files
+  and .profiles.htmlDDAHeritage.files >= 2 and .profiles.htmlDDAHeritage.variants == 2 * .profiles.htmlDDAHeritage.files
+  and .profiles.typedCtorPop.files >= 1 and .profiles.typedCtorPop.variants == 2 * .profiles.typedCtorPop.files
+  and .profiles.typedRABSpan.files >= 2 and .profiles.typedRABSpan.variants == 2 * .profiles.typedRABSpan.files
+  and .profiles.typedRABOffset.files >= 1 and .profiles.typedRABOffset.variants == 2 * .profiles.typedRABOffset.files
+  and .profiles.htmlDDAReflect.files >= 1 and .profiles.htmlDDAReflect.variants == 2 * .profiles.htmlDDAReflect.files
+  and .profiles.typedRABSlice.files >= 2 and .profiles.typedRABSlice.variants == 2 * .profiles.typedRABSlice.files
+  and .profiles.typedRABSpecies.files >= 1 and .profiles.typedRABSpecies.variants == 2 * .profiles.typedRABSpecies.files
+  and .profiles.htmlDDANullish.files >= 1 and .profiles.htmlDDANullish.variants == 2 * .profiles.htmlDDANullish.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1902,7 +1920,13 @@ def modesAndDiagnostics:
     | ($exp | length) == 2 and all($exp[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "sineAccuracyDiagnostic")] | length) == 1
-  and .summary.pending["Host assumption"] == 2
+  and .summary.pending["Host assumption"] == 8
+  and ([.diagnostics.proofs[] | select(.profile == "asyncAtomicPair")] as $pairs
+    | ($pairs | length) == 4 and all($pairs[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "asyncAtomicRace")] as $races
+    | ($races | length) == 2 and all($races[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "temporalClock")] | length) == 1
   and ([.diagnostics.proofs[] | select(.profile == "asyncDynamicClock")] | length) == 1
   and ([.diagnostics.proofs[] | select(.profile == "iteratorDraftEffects")] | length) == 2

@@ -784,6 +784,10 @@ export function differences(summary, rows) {
         : r.reason === "Enumeration order" ? "TypedArray indices visited as 012, another permitted order 021 fails the assertion"
         : r.path === "test/built-ins/Temporal/Now/instant/return-value-value.js"
           ? "Clock enclosure checked per sample. Rewinding or rounding before 1970 can invalidate it"
+        : r.path.endsWith("/nan-for-timeout-agent.js") && r.path.includes("/Atomics/waitAsync/")
+          ? "A notification before registration wakes no waiter. The same script succeeds if registration happens first"
+        : /\/Atomics\/waitAsync\/(bigint\/)?undefined-(for-timeout|index-defaults-to-zero)-agent\.js$/.test(r.path)
+          ? "Both waiters must register before notify. A ready counter of two can still leave one waiter behind"
         : r.reason === "Host assumption" ? "Successful with bounded monotone readings that advance beyond 100 ms"
         : r.path === "test/language/statements/async-function/evaluation-body.js"
           ? "Missing Promise executor leaves a TypeError rejection after the assertion passes"

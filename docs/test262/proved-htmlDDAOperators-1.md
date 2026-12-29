@@ -1,0 +1,22 @@
+# htmlDDAOperators · 1–16 of 16
+
+[Test262 proof coverage](coverage.md#proved-files) · [Proof profiles](../../test262/README.md#what-lean-proves)
+
+| Source | Expected outcome | Modes |
+| --- | --- | --- |
+| [<code>annexB/built-ins/Object/is/emulates-undefined.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/built-ins/Object/is/emulates-undefined.js) | Normal completion | sloppy, strict |
+| [<code>annexB/language/expressions/coalesce/emulates-undefined.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/language/expressions/coalesce/emulates-undefined.js) | Normal completion | sloppy, strict |
+| [<code>annexB/language/expressions/conditional/emulates-undefined.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/language/expressions/conditional/emulates-undefined.js) | Normal completion | sloppy, strict |
+| [<code>annexB/language/expressions/does-not-equals/emulates-undefined.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/language/expressions/does-not-equals/emulates-undefined.js) | Normal completion | sloppy, strict |
+| [<code>annexB/language/expressions/equals/emulates-undefined.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/language/expressions/equals/emulates-undefined.js) | Normal completion | sloppy, strict |
+| [<code>annexB/language/expressions/logical-and/emulates-undefined.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/language/expressions/logical-and/emulates-undefined.js) | Normal completion | sloppy, strict |
+| [<code>annexB/language/expressions/logical-assignment/emulates-undefined-and.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/language/expressions/logical-assignment/emulates-undefined-and.js) | Normal completion | sloppy, strict |
+| [<code>annexB/language/expressions/logical-assignment/emulates-undefined-coalesce.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/language/expressions/logical-assignment/emulates-undefined-coalesce.js) | Normal completion | sloppy, strict |
+| [<code>annexB/language/expressions/logical-assignment/emulates-undefined-or.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/language/expressions/logical-assignment/emulates-undefined-or.js) | Normal completion | sloppy, strict |
+| [<code>annexB/language/expressions/logical-not/emulates-undefined.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/language/expressions/logical-not/emulates-undefined.js) | Normal completion | sloppy, strict |
+| [<code>annexB/language/expressions/logical-or/emulates-undefined.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/language/expressions/logical-or/emulates-undefined.js) | Normal completion | sloppy, strict |
+| [<code>annexB/language/expressions/strict-does-not-equals/emulates-undefined.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/language/expressions/strict-does-not-equals/emulates-undefined.js) | Normal completion | sloppy, strict |
+| [<code>annexB/language/expressions/strict-equals/emulates-undefined.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/language/expressions/strict-equals/emulates-undefined.js) | Normal completion | sloppy, strict |
+| [<code>annexB/language/expressions/typeof/emulates-undefined.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/language/expressions/typeof/emulates-undefined.js) | Normal completion | sloppy, strict |
+| [<code>annexB/language/statements/if/emulated-undefined.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/language/statements/if/emulated-undefined.js) | Normal completion | sloppy, strict |
+| [<code>annexB/language/statements/switch/emulates-undefined.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/language/statements/switch/emulates-undefined.js) | Normal completion | sloppy, strict |

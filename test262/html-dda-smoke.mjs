@@ -18,8 +18,14 @@ denied({ path: "test/other.js" }, "sloppy", /unregistered IsHTMLDDA path/);
 denied({}, "strict", /IsHTMLDDA source changed/);
 denied({}, "other", assert.AssertionError);
 denied({ features: [] }, "strict", assert.AssertionError);
+denied({ flags: ["async"], harness: [...row.harness, "doneprintHandle.js"] }, "strict", assert.AssertionError);
+denied({ includes: ["testTypedArray.js"], harness: [...row.harness, "testTypedArray.js"] }, "sloppy", assert.AssertionError);
 denied({ phase: "parse" }, "strict", assert.AssertionError);
 
+// Valid metadata for the one direct-eval path does not authorize another
+// body. This denial occurs before a child can be started.
+const [evalPath, evalPlan] = Object.entries(plans).find(([,item]) => item.profile === "htmlDDANullish");
+denied({ path:evalPath, sha256:evalPlan.sha256 }, "strict", /IsHTMLDDA source changed/);
 const observed = observeHTMLDDA();
 assert.deepEqual(observed, {
   action: "probe", verified: true, constructible: false, rejectedOther: true,

@@ -21,16 +21,16 @@ def Trial.args (bagId opt : ObjectId) : Trial → List Objects.Value
   | .normal .. => [.object bagId,.object opt]
   | .throws _ => [.object bagId]
 
-def Trial.check (p : Program) (v : DateValue) (x : Trial) : Bool :=
+def Trial.check (p : Params) (v : DateValue) (x : Trial) : Bool :=
   match x,Civil.change v p.system p.kind x.extra with
   | .throws _, some .typeError => true
   | .normal _ e, some (.normal out) => e.ok p out
   | _,_ => false
 
-variable {S : Type} {w t : World S} {r : Realm} {p : Program} {v : DateValue}
+variable {S : Type} {w t : World S} {r : Realm} {p : Params} {v : DateValue}
   {store : Calendars} {id opt : ObjectId} {x : Trial}
 
-structure Ready (r : Realm) (p : Program) (v : DateValue) (id opt : ObjectId)
+structure Ready (r : Realm) (p : Params) (v : DateValue) (id opt : ObjectId)
     (w : World S) (store : Calendars) : Prop where
   live : Live r p w
   receiver : At r p v w store id
@@ -39,7 +39,7 @@ structure Ready (r : Realm) (p : Program) (v : DateValue) (id opt : ObjectId)
 theorem Ready.keep (h : Ready r p v id opt w store) (ex : w.extendsHeap t) :
     Ready r p v id opt t store := ⟨h.live.keep ex,h.receiver.keep ex,h.options.keep ex⟩
 
-inductive Result (r : Realm) (p : Program) (v : DateValue) (id opt : ObjectId)
+inductive Result (r : Realm) (p : Params) (v : DateValue) (id opt : ObjectId)
     (w : World S) (store : Calendars) : Trial → World S → Calendars → Prop where
   | normal {input out expected j t}
       (options : OptionAt r.base w opt)
@@ -55,7 +55,7 @@ inductive Result (r : Realm) (p : Program) (v : DateValue) (id opt : ObjectId)
       (caught : TemporalTypes.Caught r.base r.typeError w t .type) :
       Result r p v id opt w store (.throws input) t store
 
-structure Step (r : Realm) (p : Program) (v : DateValue) (id opt : ObjectId)
+structure Step (r : Realm) (p : Params) (v : DateValue) (id opt : ObjectId)
     (w : World S) (store : Calendars) (x : Trial) (t : World S) (later : Calendars) : Prop where
   receiver : At r p v w store id
   lookup : ∀ call, Get call w.heap id (GeneratorMeta.key "with") (.object id) 2

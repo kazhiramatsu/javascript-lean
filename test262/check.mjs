@@ -28,6 +28,8 @@ import { upsertProfile, upsertPath, upsertMetadata } from "./upsert.mjs";
 import { bindingPath, typedPath, bindingMessage, typedMessage, observeBinding } from "./binding-resolution.mjs";
 import { compareFolding } from "./fold-versions.mjs";
 import { observeShield } from "./regexp-shield.mjs";
+import { isMonthEnd } from "./temporal-end.mjs";
+import { isDay, isSeries } from "./temporal-day.mjs";
 import { isMerge } from "./temporal-merge.mjs";
 import { isMonthLoop } from "./temporal-month.mjs";
 import { isCalendarLoop } from "./temporal-year.mjs";
@@ -42,6 +44,7 @@ import { observeTemporal, observeUpsert, observeConcat, observeConcatStep, tempo
 import { viewLengthProfile, viewLengthMetadata, viewLengthPlan } from "./typed-view-length.mjs";
 import { typedCtorBufferProfile, typedCtorBufferMetadata, typedCtorBufferPlan } from "./typed-ctor-buffer.mjs";
 import { typedCtorCopyProfile, typedCtorCopyMetadata, typedCtorCopyPlan } from "./typed-ctor-copy.mjs";
+import { typedCtorObjectProfile, typedCtorObjectMetadata, typedCtorObjectPlan } from "./typed-ctor-object.mjs";
 import { typedStaticEditProfile, typedStaticEditMetadata, typedStaticEditPlan } from "./typed-static-edit.mjs";
 import { typedCtorNewProfile, typedCtorNewMetadata, typedCtorNewPlan } from "./typed-ctor-new.mjs";
 import { typedSearchProfile, typedSearchMetadata, typedSearchPlan } from "./typed-search.mjs";
@@ -103,6 +106,7 @@ import { typedRABLengthMetadata, typedRABLengthPlan, typedRABLengthProfile } fro
 import { typedRABProbeMetadata, typedRABProbePlan, typedRABProbeProfile } from "./typed-rab-probe.mjs";
 import { typedRABRestoredMetadata, typedRABRestoredPlan, typedRABRestoredProfile } from "./typed-rab-restored.mjs";
 import { typedRABExhaustedMetadata, typedRABExhaustedPlan, typedRABExhaustedProfile } from "./typed-rab-exhausted.mjs";
+import { typedRABSpanProfile, typedRABSpanMetadata, typedRABSpanPlan } from "./typed-rab-span.mjs";
 import { typedRABStableMetadata, typedRABStablePlan, typedRABStableProfile } from "./typed-rab-stable.mjs";
 import { rabProfile, rabMetadata, typedRABPlan } from "./typed-rab.mjs";
 import { speciesMetadata, speciesProfile, typedSpeciesPlan, typedSpeciesRegionPlan } from "./typed-species.mjs";
@@ -2307,7 +2311,7 @@ const modules = [
   "ObjectRegExpAnchoredDot", "ObjectRegExpDotSearch", "ObjectArrayIteratorBody",
   "Test262RegExpDotTest", "Test262RegExpDotArray", "Test262RegExpDotRun", "Test262RegExpDotRead",
   "Test262RegExpDot",
-  "Test262IteratorFragments", "Test262IteratorRegrowStage",
+  "Test262IteratorFragments", "Test262ReplayFragments", "Test262IteratorRegrowStage",
   "Test262LexicalCaptureCell", "Test262LexicalCaptureObject", "Test262LexicalCaptureCheck",
   "Test262LexicalCapture",
   "Test262RegExpGlyph", "Test262RegExpGlyphExec", "Test262RegExpControlLoop",
@@ -2373,6 +2377,14 @@ const modules = [
   "Test262TemporalMergeSyntax", "Test262TemporalMergeRead", "Test262TemporalMergeObserve",
   "Test262TemporalMergeBag", "Test262TemporalMergeRealm", "Test262TemporalMergeStep",
   "Test262TemporalMergeRun", "Test262TemporalMerge",
+  "ObjectTemporalCivilLimit", "ObjectTemporalCivilBound", "Test262TemporalDaySyntax",
+  "Test262TemporalDayStep", "Test262TemporalDayScope", "Test262TemporalDayState",
+  "Test262TemporalDayRun", "Test262TemporalDay", "Test262TemporalDayFragments",
+  "Test262TemporalEndSyntax", "Test262TemporalEndRealm", "Test262TemporalEndRead",
+  "Test262TemporalEndBody", "Test262TemporalEnd",
+  "Test262TemporalSeriesSyntax", "Test262TemporalSeriesRead", "Test262TemporalSeriesCall",
+  "Test262TemporalSeriesBody", "Test262TemporalSeriesTable", "Test262TemporalSeriesLoop",
+  "Test262TemporalSeriesRun", "Test262TemporalSeries", "Test262TemporalSeriesFragments",
   "Test262IteratorLocateSyntax", "Test262IteratorLocateScalars", "Test262IteratorLocateResolve",
   "Test262IteratorLocateProbe", "Test262IteratorLocateSearch", "Test262IteratorLocateJoin",
   "Test262IteratorLocate", "Test262IteratorLocateStage",
@@ -3947,8 +3959,78 @@ const modules = [
   "Test262AsyncAtomicExpiryRound", "Test262AsyncAtomicExpiryChain", "Test262AsyncAtomicExpiryWorker",
   "Test262AsyncAtomicExpiryRun", "Test262AsyncAtomicExpiryObservation",
   "Test262AsyncAtomicExpiryRead", "Test262AsyncAtomicExpiry",
+  "Test262HTMLDDAIterator", "Test262HTMLDDAFromRun", "Test262HTMLDDAFromRead", "Test262HTMLDDAFrom",
+  "Test262TypedFromTruncateRead", "Test262TypedFromTruncateRealm", "Test262TypedFromTruncateRun",
+  "Test262TypedFromTruncate",
+  "Test262HTMLDDAAsyncAcquire", "Test262HTMLDDAAsyncError", "Test262HTMLDDAAsyncRun",
+  "Test262HTMLDDAAsyncRead", "Test262HTMLDDAAsync",
+  "Test262HTMLDDADelegateHeap", "Test262HTMLDDADelegateYield", "Test262HTMLDDADelegateRun",
+  "Test262HTMLDDADelegateTerms", "Test262HTMLDDADelegateRead", "Test262HTMLDDADelegate",
+  "Test262AsyncAtomicBoundaryIndex", "Test262AsyncAtomicBoundaryMemory",
+  "Test262AsyncAtomicBoundaryWorker", "Test262AsyncAtomicBoundaryParent",
+  "Test262AsyncAtomicBoundaryDone", "Test262AsyncAtomicBoundaryRun",
+  "Test262AsyncAtomicBoundaryObservation", "Test262AsyncAtomicBoundaryLex",
+  "Test262AsyncAtomicBoundaryWorkerRead", "Test262AsyncAtomicBoundaryRead",
+  "Test262AsyncAtomicBoundary",
+  "Test262TypedCtorObjectSyntax", "Test262TypedCtorObjectRead", "Test262TypedCtorObjectRealm",
+  "Test262TypedCtorObjectCall", "Test262TypedCtorObjectRun", "Test262TypedCtorObjectObserve",
+  "Test262TypedCtorObjectStorage", "Test262TypedCtorObject",
+  "Test262HTMLDDAHeritageGate", "Test262HTMLDDAHeritageBuild", "Test262HTMLDDAHeritageRun",
+  "Test262HTMLDDAHeritageRead", "Test262HTMLDDAHeritage",
+  "Test262TypedCtorPopRead", "Test262TypedCtorPopArray", "Test262TypedCtorPopRealm",
+  "Test262TypedCtorPopRun", "Test262TypedCtorPop",
+  "Test262AsyncAtomicRaceCut", "Test262AsyncAtomicRaceWorker", "Test262AsyncAtomicRaceTrace",
+  "Test262AsyncAtomicRaceMemory", "Test262AsyncAtomicRaceParent", "Test262AsyncAtomicRaceFair",
+  "Test262AsyncAtomicRaceRun", "Test262AsyncAtomicRaceService", "Test262AsyncAtomicRaceRecovery",
+  "Test262AsyncAtomicRaceRead", "Test262AsyncAtomicRace",
+  "Test262TypedRABSpanCoercion", "Test262TypedRABSpanRead", "Test262TypedRABSpanEffect",
+  "Test262TypedRABSpanObserve", "Test262TypedRABSpanRun", "Test262TypedRABSpan",
+  "Test262TypedRABOffsetRead", "Test262TypedRABOffsetCapture", "Test262TypedRABOffsetResult",
+  "Test262TypedRABOffset",
+  "Test262HTMLDDAReflectBase", "Test262HTMLDDAReflectDefine", "Test262HTMLDDAReflectData",
+  "Test262HTMLDDAReflectIntegrity", "Test262HTMLDDAReflectProxy", "Test262HTMLDDAReflectEffects",
+  "Test262HTMLDDAReflectInvariants", "Test262HTMLDDAReflectOrder", "Test262HTMLDDAReflectRun",
+  "Test262HTMLDDAReflectScan", "Test262HTMLDDAReflectTerms", "Test262HTMLDDAReflectReadData",
+  "Test262HTMLDDAReflectReadRestrict", "Test262HTMLDDAReflectReadTraps", "Test262HTMLDDAReflectRead",
+  "Test262HTMLDDAReflect",
+  "ObjectTypedWindowClip", "Test262TypedRABSliceBytes", "Test262TypedRABSliceSpecies",
+  "Test262TypedRABSliceObserve", "Test262TypedRABSliceRead", "Test262TypedRABSliceRun",
+  "Test262TypedRABSlice",
+  "Test262AsyncAtomicPairOrder", "Test262AsyncAtomicPairMemory", "Test262AsyncAtomicPairStart",
+  "Test262AsyncAtomicPairAdopt", "Test262AsyncAtomicPairFinish", "Test262AsyncAtomicPairReject",
+  "Test262AsyncAtomicPairDelivery", "Test262AsyncAtomicPairSchedule", "Test262AsyncAtomicPairHost",
+  "Test262AsyncAtomicPairRun", "Test262AsyncAtomicPairRead", "Test262AsyncAtomicPair",
+  "Test262TypedRABSpeciesRead", "Test262TypedRABSpeciesSyntax", "Test262TypedRABSpeciesMachine",
+  "Test262TypedRABSpeciesOrder", "Test262TypedRABSpeciesRun", "Test262TypedRABSpeciesBytes",
+  "Test262TypedRABSpeciesSplit", "Test262TypedRABSpeciesCross", "Test262TypedRABSpecies",
+  "Test262HTMLDDANullishOps", "Test262HTMLDDANullishGrammar", "Test262HTMLDDANullishEval",
+  "Test262HTMLDDANullishBasic", "Test262HTMLDDANullishEffects", "Test262HTMLDDANullishOptional",
+  "Test262HTMLDDANullishRun", "Test262HTMLDDANullishScan", "Test262HTMLDDANullishTerms",
+  "Test262HTMLDDANullishCases", "Test262HTMLDDANullishRead", "Test262HTMLDDANullish",
 ];
 const checks = [
+  "Test262HTMLDDANullishAudit", "Test262HTMLDDANullishOrdinary", "Test262HTMLDDANullishWrong",
+  "Test262HTMLDDANullishBoundary",
+  "Test262TypedRABSpeciesTests",
+  "Test262AsyncAtomicPairTests",
+  "Test262TypedRABSliceTests",
+  "Test262HTMLDDAReflectAudit", "Test262HTMLDDAReflectOrdinary", "Test262HTMLDDAReflectWrong",
+  "Test262HTMLDDAReflectBoundary",
+  "Test262TypedRABOffsetTests",
+  "Test262TypedRABSpanTests",
+  "Test262AsyncAtomicRaceTests",
+  "Test262TypedCtorPopTests",
+  "Test262HTMLDDAHeritageAudit", "Test262HTMLDDAHeritageOrdinary", "Test262HTMLDDAHeritageWrong",
+  "Test262HTMLDDAHeritageBoundary",
+  "Test262TypedCtorObjectTests",
+  "Test262AsyncAtomicBoundaryTests",
+  "Test262HTMLDDADelegateAudit", "Test262HTMLDDADelegateOrdinary", "Test262HTMLDDADelegateWrong",
+  "Test262HTMLDDADelegateBoundary",
+  "Test262HTMLDDAAsyncAudit", "Test262HTMLDDAAsyncOrdinary", "Test262HTMLDDAAsyncWrong",
+  "Test262HTMLDDAAsyncBoundary",
+  "Test262TypedFromTruncateTests",
+  "Test262HTMLDDAFromAudit", "Test262HTMLDDAFromOrdinary", "Test262HTMLDDAFromWrong",
+  "Test262HTMLDDAFromBoundary",
   "Test262AsyncAtomicExpiryTests",
   "Test262TypedOfEditTests",
   "Test262HTMLDDADefaultsAudit", "Test262HTMLDDADefaultsOrdinary", "Test262HTMLDDADefaultsWrong",
@@ -4738,7 +4820,8 @@ const checks = [
   "Test262RegExpIndexViewBad", "Test262RegExpIndexViewBoundary",
   "Test262WithCaptureTests",
   "Test262IteratorLocateTests",
-  "Test262TemporalMonthTests", "Test262TemporalMergeTests",
+  "Test262TemporalMonthTests", "Test262TemporalMergeTests", "Test262TemporalDayTests", "Test262TemporalEndTests",
+  "Test262TemporalSeriesTests",
   "Test262WithEvalTests",
   "Test262RegExpOverrideAudit", "Test262RegExpOverrideConstruct", "Test262RegExpOverrideApply",
   "Test262RegExpOverrideBad", "Test262RegExpOverrideBoundary",
@@ -6373,6 +6456,9 @@ const profiles = {
   temporalIncrement: { phase: "positive", template: "TemporalIncrement" },
   temporalOptions: { phase: "positive", template: "TemporalOptions" },
   temporalTypes: { phase: "positive", template: "TemporalTypes" },
+  temporalDay: { phase: "positive", template: "TemporalDay", includes: ["temporalHelpers.js"] },
+  temporalEnd: { phase: "positive", template: "TemporalEnd" },
+  temporalSeries: { phase: "positive", template: "TemporalSeries", includes: ["temporalHelpers.js"] },
   temporalMerge: { phase: "positive", template: "TemporalMerge", includes: ["temporalHelpers.js"] },
   temporalMonth: { phase: "positive", template: "TemporalMonth" },
   temporalYear: { phase: "positive", template: "TemporalYear" },
@@ -7443,6 +7529,21 @@ const profiles = {
   htmlDDADefaults: { phase: "positive", template: "HTMLDDADefaults" },
   typedOfEdit: { phase: "positive", template: "TypedOfEdit", includes: [] },
   asyncAtomicExpiry: { phase: "positive", template: "AsyncAtomicExpiry", includes: ["atomicsHelper.js"] },
+  htmlDDAFrom: { phase: "positive", template: "HTMLDDAFrom" },
+  htmlDDATypedFrom: { phase: "positive", template: "HTMLDDATypedFrom", includes: ["testTypedArray.js"] },
+  typedFromTruncate: { phase: "positive", template: "TypedFromTruncate", includes: [] },
+  htmlDDAAsync: { phase: "positive", template: "HTMLDDAAsync" },
+  htmlDDADelegate: { phase: "positive", template: "HTMLDDADelegate" },
+  asyncAtomicBoundary: { phase: "positive", template: "AsyncAtomicBoundary", includes: ["atomicsHelper.js","asyncHelpers.js"] },
+  typedCtorObject: { phase: "positive", template: "TypedCtorObject", includes: ["testTypedArray.js"] },
+  htmlDDAHeritage: { phase: "positive", template: "HTMLDDAHeritage" },
+  typedCtorPop: { phase: "positive", template: "TypedCtorPop", includes: ["testTypedArray.js"] },
+  typedRABSpan: { phase: "positive", template: "TypedRABSpan", includes: ["compareArray.js","resizableArrayBufferUtils.js"] },
+  typedRABOffset: { phase: "positive", template: "TypedRABOffset", includes: [] },
+  htmlDDAReflect: { phase: "positive", template: "HTMLDDAReflect", includes: ["sm/assertThrowsValue.js", "sm/non262-Reflect-shell.js", "deepEqual.js"] },
+  typedRABSlice: { phase: "positive", template: "TypedRABSlice", includes: ["compareArray.js","resizableArrayBufferUtils.js"] },
+  typedRABSpecies: { phase: "positive", template: "TypedRABSpecies", includes: ["compareArray.js","resizableArrayBufferUtils.js"] },
+  htmlDDANullish: { phase: "positive", template: "HTMLDDANullish" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -7859,7 +7960,8 @@ export function route(row, profile) {
     return forOfUsingDraftMetadata(row,profile);
   if (profile === "typedCtorBuffer" || profile === "typedCtorDetach") return typedCtorBufferMetadata(row,profile);
   if (profile === "typedCtorCopy") return typedCtorCopyMetadata(row,profile);
-  if (["typedFromDetach","typedFromShrink","typedOfEdit"].includes(profile)) return typedStaticEditMetadata(row,profile);
+  if (["typedCtorObject","typedCtorPop"].includes(profile)) return typedCtorObjectMetadata(row,profile);
+  if (["typedFromDetach","typedFromShrink","typedOfEdit","typedFromTruncate"].includes(profile)) return typedStaticEditMetadata(row,profile);
   if (profile === "typedCtorNew") return typedCtorNewMetadata(row,profile);
   if (profile === "typedSearch" || profile === "typedSearchNaN" || profile === "typedSearchDetach") return typedSearchMetadata(row,profile);
   if (profile === "typedCtorIndex") return typedCtorIndexMetadata(row,profile);
@@ -8094,6 +8196,7 @@ export function route(row, profile) {
   if (["typedRABFloat","typedRABBackward","typedRABProbe","typedRABProbeDirect","typedRABProbeHelpers"].includes(profile)) return typedRABProbeMetadata(row,profile);
   if (["typedRABRestored","typedRABPrototype"].includes(profile)) return typedRABRestoredMetadata(row,profile);
   if (["typedRABExhausted"].includes(profile)) return typedRABExhaustedMetadata(row,profile);
+  if (["typedRABSpan","typedRABOffset","typedRABSlice","typedRABSpecies"].includes(profile)) return typedRABSpanMetadata(row,profile);
   if (["typedRABStable","typedRABStableArray","typedRABLocate","typedRABViews","typedRABResult","typedRABAt","typedRABWindow"].includes(profile)) return typedRABStableMetadata(row,profile);
   if (profile.startsWith("typedRAB")) rabMetadata(row,profile);
   if (profile.startsWith("typedSpecies")) speciesMetadata(row,profile);
@@ -8606,11 +8709,12 @@ export function observe({ row, source, profile }, harness) {
     ["typedRABRestored","typedRABPrototype"].includes(profile) ? typedRABRestoredPlan(row,source,harness,profile) :
     ["typedRABFloat","typedRABBackward","typedRABProbe","typedRABProbeDirect","typedRABProbeHelpers"].includes(profile) ? typedRABProbePlan(row,source,harness,profile) :
     ["typedRABLength","typedRABTracking"].includes(profile) ? typedRABLengthPlan(row,source,harness,profile) :
+    ["typedRABSpan","typedRABOffset","typedRABSlice","typedRABSpecies"].includes(profile) ? typedRABSpanPlan(row,source,harness,profile) :
     ["typedRABStable","typedRABStableArray","typedRABLocate","typedRABViews","typedRABResult","typedRABAt","typedRABWindow"].includes(profile) ? typedRABStablePlan(row,source,harness,profile) :
     profile.startsWith("typedRAB") ? typedRABPlan(row,source,harness,profile) : null;
   const joinResize = profile === "typedJoinGrowth" || profile === "typedJoinOnce"
     ? joinResizePlan(row,source,harness,profile) : null;
-  const stringsForResize = !!rab || profile === "typedJoinGrowth";
+  const stringsForResize = (!!rab && profile !== "typedRABOffset") || profile === "typedJoinGrowth";
   const typed = joinResize ?? (typedJoinProfiles.has(profile) ? typedJoinPlan(row,source,harness,profile)
     : typedWindowProfiles.has(profile) ? typedWindowPlan(row,source,harness,profile)
     : inputBigProfiles.has(profile) ? inputBigPlan(row,source,harness,profile)
@@ -8647,7 +8751,8 @@ export function observe({ row, source, profile }, harness) {
     : profile === "typedCtorBuffer" || profile === "typedCtorDetach"
     ? typedCtorBufferPlan(row,source,harness,profile)
     : profile === "typedCtorCopy" ? typedCtorCopyPlan(row,source,harness,profile)
-    : ["typedFromDetach","typedFromShrink","typedOfEdit"].includes(profile) ? typedStaticEditPlan(row,source,harness,profile)
+    : ["typedCtorObject","typedCtorPop"].includes(profile) ? typedCtorObjectPlan(row,source,harness,profile)
+    : ["typedFromDetach","typedFromShrink","typedOfEdit","typedFromTruncate"].includes(profile) ? typedStaticEditPlan(row,source,harness,profile)
     : profile === "typedCtorNew" ? typedCtorNewPlan(row,source,harness,profile)
     : profile === "typedCtorProto" || profile === "typedCtorRealm"
     ? typedCtorPlan(row,source,harness,profile)
@@ -9221,7 +9326,12 @@ function compareCases(work, diagnose = false) {
   const failures = [];
   const pending = work.cases.filter(c => c.row.flags.includes("async") && !c.row.flags.includes("module") && !usesCache(c));
   const reused = observeReuse(work.cases.filter(c => usesCache(c) && !c.row.flags.includes("module")), work.inventory.harness);
-  const asyncObservations = reused.async + observeAsync(pending.filter(c => !asyncAtomicAgentProfile(c.profile) && !importScripts.has(c.profile) && !noRequest(c.profile)), work.inventory.harness)
+  const asyncObservations = reused.async + observeAsync(pending.filter(c => !usesHTMLDDA(c.row,c.profile) && !asyncAtomicAgentProfile(c.profile) && !importScripts.has(c.profile) && !noRequest(c.profile)), work.inventory.harness)
+    + pending.filter(c => usesHTMLDDA(c.row,c.profile)).reduce((count, c) => {
+      htmlDDAMetadata(c.row, c.profile);
+      for (const mode of c.row.modes) runHTMLDDA(c, work.inventory.harness, mode);
+      return count + c.row.modes.length;
+    }, 0)
     + observeAsyncAtomicAgent(pending.filter(c => asyncAtomicAgentProfile(c.profile)), work.inventory.harness)
     + observeOptions(pending.filter(c => noRequest(c.profile)), work.inventory.harness)
     + observeImportScripts(pending.filter(c => importScripts.has(c.profile)), work.inventory.harness);
@@ -9511,6 +9621,12 @@ export function selectorFor(kind) {
   if (kind === "htmlDDAOperators") return "test262/SuggestHTMLDDAOperators.lean";
   if (kind === "htmlDDAProtocol") return "test262/SuggestHTMLDDAProtocol.lean";
   if (kind === "htmlDDADefaults") return "test262/SuggestHTMLDDADefaults.lean";
+  if (kind === "htmlDDAFrom" || kind === "htmlDDATypedFrom") return "test262/SuggestHTMLDDAFrom.lean";
+  if (kind === "htmlDDAAsync") return "test262/SuggestHTMLDDAAsync.lean";
+  if (kind === "htmlDDADelegate") return "test262/SuggestHTMLDDADelegate.lean";
+  if (kind === "htmlDDAHeritage") return "test262/SuggestHTMLDDAHeritage.lean";
+  if (kind === "htmlDDAReflect") return "test262/SuggestHTMLDDAReflect.lean";
+  if (kind === "htmlDDANullish") return "test262/SuggestHTMLDDANullish.lean";
   if (kind === "iteratorHTMLDDA") return "test262/SuggestIteratorHTMLDDA.lean";
   if (kind === "iteratorHTMLDDAFilter") return "test262/SuggestIteratorHTMLDDAFilter.lean";
   if (kind === "boundInvocation") return "test262/SuggestBoundInvocation.lean";
@@ -9551,7 +9667,8 @@ export function selectorFor(kind) {
   if (["typedViewLength"].includes(kind)) return "test262/SuggestResizable.lean";
   if (["typedCtorProto","typedCtorRealm"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedCtorCopy"].includes(kind)) return "test262/SuggestConstruction.lean";
-  if (["typedFromDetach","typedFromShrink","typedOfEdit"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedCtorObject","typedCtorPop"].includes(kind)) return "test262/SuggestTypedStatic.lean";
+  if (["typedFromDetach","typedFromShrink","typedOfEdit","typedFromTruncate"].includes(kind)) return "test262/SuggestTypedStatic.lean";
   if (["typedCtorNew"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedCtorBuffer","typedCtorDetach"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedCtorIndex"].includes(kind)) return "test262/SuggestConstruction.lean";
@@ -9620,6 +9737,7 @@ export function selectorFor(kind) {
   if (["typedRABFloat","typedRABBackward","typedRABProbe","typedRABProbeDirect","typedRABProbeHelpers"].includes(kind)) return "test262/SuggestResizable.lean";
   if (["typedRABRestored","typedRABPrototype"].includes(kind)) return "test262/SuggestResizable.lean";
   if (["typedRABExhausted"].includes(kind)) return "test262/SuggestResizable.lean";
+  if (["typedRABSpan","typedRABOffset","typedRABSlice","typedRABSpecies"].includes(kind)) return "test262/SuggestTypedStatic.lean";
   if (["typedRABStable","typedRABStableArray","typedRABLocate","typedRABViews","typedRABResult","typedRABAt","typedRABWindow"].includes(kind)) return "test262/SuggestResizable.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
@@ -9732,10 +9850,9 @@ export function selectorFor(kind) {
   if (["atomicCapturedDetach","atomicCaptured"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicImmediate"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicNotify","atomicNotifyNaN"].includes(kind)) return "test262/SuggestCall.lean";
-  if (kind === "asyncAtomicFast") return "test262/SuggestCall.lean";
-  if (kind === "asyncAtomicExpiry") return "test262/SuggestCall.lean";
   if (atomicAgentProfile(kind)) return "test262/SuggestCall.lean";
-  if (asyncAtomicAgentProfile(kind)) return "test262/SuggestCall.lean";
+  if (asyncAtomicAgentProfile(kind)) return "test262/SuggestAgentJobs.lean";
+  if (kind === "temporalSeries" || kind === "temporalEnd" || kind === "temporalDay" || kind === "temporalMerge") return "test262/SuggestCivil.lean";
   if (["atomicViews"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicStoreViews"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicLockFreeBig","atomicLockFree","atomicLockFreeStable"].includes(kind)) return "test262/SuggestCall.lean";
@@ -10373,6 +10490,12 @@ export function suggestionInputs(inventory) {
     if (typedRABExhausted) {
       typedRABExhaustedMetadata(row,typedRABExhausted);
       candidates.push(JSON.stringify([row.path,typedRABExhausted,...split(inventory.read(row))]));
+      continue;
+    }
+    const typedRABSpan = typedRABSpanProfile(row.path);
+    if (typedRABSpan) {
+      typedRABSpanMetadata(row,typedRABSpan);
+      candidates.push(JSON.stringify([row.path,typedRABSpan,...split(inventory.read(row))]));
       continue;
     }
     const typedRABStable = typedRABStableProfile(row.path);
@@ -11126,6 +11249,10 @@ export function suggestionInputs(inventory) {
       candidates.push(JSON.stringify([row.path,"typedCtorCopy",...split(inventory.read(row))]));
       continue;
     }
+    if (typedCtorObjectProfile(row.path)) {
+      candidates.push(JSON.stringify([row.path,typedCtorObjectProfile(row.path),...split(inventory.read(row))]));
+      continue;
+    }
     if (typedStaticEditProfile(row.path)) {
       candidates.push(JSON.stringify([row.path,typedStaticEditProfile(row.path),...split(inventory.read(row))]));
       continue;
@@ -11540,6 +11667,21 @@ export function suggestionInputs(inventory) {
     if (row.path.startsWith("test/built-ins/Temporal/") && row.path.endsWith("/options-wrong-type.js") &&
         row.phase === "positive" && !row.flags.length && !row.includes.length) {
       candidates.push(JSON.stringify([row.path,"temporalTypes",...split(inventory.read(row))]));
+      continue;
+    }
+    if (isDay(row.path)) {
+      route(row,"temporalDay");
+      candidates.push(JSON.stringify([row.path,"temporalDay",...split(inventory.read(row))]));
+      continue;
+    }
+    if (isMonthEnd(row.path)) {
+      route(row,"temporalEnd");
+      candidates.push(JSON.stringify([row.path,"temporalEnd",...split(inventory.read(row))]));
+      continue;
+    }
+    if (isSeries(row.path)) {
+      route(row,"temporalSeries");
+      candidates.push(JSON.stringify([row.path,"temporalSeries",...split(inventory.read(row))]));
       continue;
     }
     if (isMerge(row.path)) {
