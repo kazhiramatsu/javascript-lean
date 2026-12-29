@@ -48066,5 +48066,15 @@
   "jsonInherited": [
     "test/built-ins/JSON/parse/reviver-array-get-prop-from-prototype.js",
     "test/built-ins/JSON/parse/reviver-object-get-prop-from-prototype.js"
+  ],
+  "jsonGetter": [
+    "test/built-ins/JSON/parse/reviver-get-name-err.js"
+  ],
+  "atomicPermit": [
+    "test/built-ins/Atomics/wait/bigint/cannot-suspend-throws.js",
+    "test/built-ins/Atomics/wait/cannot-suspend-throws.js"
+  ],
+  "typedSubDetach": [
+    "test/built-ins/TypedArray/prototype/subarray/byteoffset-with-detached-buffer.js"
   ]
 }

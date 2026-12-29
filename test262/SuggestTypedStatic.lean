@@ -34,6 +34,7 @@ import Test262TypedRABFill
 import Test262TypedRABFillOne
 import Test262TypedRABBound
 import Test262TypedRABZero
+import Test262TypedSubDetach
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -337,6 +338,14 @@ private def typedRABZeroCandidate (body : String) : Bool :=
     | some p => TypedRABZero.verify p
     | none => false
 
+private def typedSubDetachCandidate (body : String) : Bool :=
+  match TypedSubDetach.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedSubDetach.parse ts with
+    | some p => TypedSubDetach.verify p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedFromDetach"] => do
@@ -490,6 +499,10 @@ private def choose (kind header body : String) : Option String :=
   | ["typedRABZero"] => do
     guard (headerOK header)
     guard (typedRABZeroCandidate body)
+    return kind
+  | ["typedSubDetach"] => do
+    guard (headerOK header)
+    guard (typedSubDetachCandidate body)
     return kind
   | _ => none
 

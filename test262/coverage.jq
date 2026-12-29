@@ -1420,6 +1420,7 @@ def typedArraysAndOperators:
   and .profiles.typedReverseProps.files >= 2 and .profiles.typedReverseProps.variants == 2 * .profiles.typedReverseProps.files
   and .profiles.typedSortPrimitive.files >= 2 and .profiles.typedSortPrimitive.variants == 2 * .profiles.typedSortPrimitive.files
   and .profiles.iteratorArrayResult.files >= 2 and .profiles.iteratorArrayResult.variants == 2 * .profiles.iteratorArrayResult.files
+  and .profiles.atomicPermit.files >= 2 and .profiles.atomicPermit.variants == 2 * .profiles.atomicPermit.files
   and .profiles.atomicWaitGate.files >= 35 and .profiles.atomicWaitGate.variants == 2 * .profiles.atomicWaitGate.files
   and .profiles.iteratorCrossBrand.files >= 2 and .profiles.iteratorCrossBrand.variants == 2 * .profiles.iteratorCrossBrand.files
   and .profiles.iteratorMethodView.files >= 1 and .profiles.iteratorMethodView.variants == 2 * .profiles.iteratorMethodView.files
@@ -1541,6 +1542,8 @@ def typedArraysAndOperators:
   and .profiles.typedRABZero.files >= 1 and .profiles.typedRABZero.variants == 2 * .profiles.typedRABZero.files
   and .profiles.jsonLocked.files >= 4 and .profiles.jsonLocked.variants == 2 * .profiles.jsonLocked.files
   and .profiles.jsonInherited.files >= 2 and .profiles.jsonInherited.variants == 2 * .profiles.jsonInherited.files
+  and .profiles.jsonGetter.files >= 1 and .profiles.jsonGetter.variants == 2 * .profiles.jsonGetter.files
+  and .profiles.typedSubDetach.files >= 1 and .profiles.typedSubDetach.variants == 2 * .profiles.typedSubDetach.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
