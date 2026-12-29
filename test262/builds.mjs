@@ -48,6 +48,7 @@ const calendarBytes = new Map([
   ["temporalRows",320], ["temporalDistance",320],
   ["temporalCycle",256],
   ["temporalSpan",256],
+  ["temporalYearTable",256],
   ["temporalFrom",256], ["temporalMoveDate",256], ["temporalMoveTime",256],
   ["temporalMoveZoned",256], ["temporalMoveMonth",256],
 ]);

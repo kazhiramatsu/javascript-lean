@@ -5,7 +5,7 @@ import { Script } from "node:vm";
 
 const pathPattern = /^test\/intl402\/Temporal\/(PlainDate|PlainDateTime|PlainYearMonth|ZonedDateTime)\/prototype\/daysInMonth\/basic-(buddhist|coptic|ethioaa|ethiopic|gregory|indian|islamic-civil|islamic-tbla|japanese|persian|roc)\.js$/;
 export const isMonthLoop = path => pathPattern.test(path);
-const spanPattern = /^test\/intl402\/Temporal\/(PlainDate|PlainDateTime|PlainYearMonth|ZonedDateTime)\/prototype\/daysInMonth\/basic-(chinese|dangi|islamic-umalqura)\.js$/;
+const spanPattern = /^test\/intl402\/Temporal\/(PlainDate|PlainDateTime|PlainYearMonth|ZonedDateTime)\/prototype\/daysInMonth\/basic-(chinese|dangi|hebrew|islamic-umalqura)\.js$/;
 export const spanProfile = path => spanPattern.test(path) ? "temporalSpan" : undefined;
 
 const globals = new Script(`(() => {
@@ -47,9 +47,9 @@ const watch = new Script(`(C => {
 function inspect(glob,calendar,limit,path) {
   const {table,entries,days} = glob;
   assert.equal(glob.calendar,calendar,path);
-  assert.equal(table.length,2,path);
-  const [a,b] = table;
-  assert.ok(+a[0] < +b[0],path);
+  assert.equal(table.length,calendar === "hebrew" ? 6 : 2,path);
+  const b = table.at(-1);
+  for (let i=1;i<table.length;i++) assert.ok(+table[i-1][0] < +table[i][0],path);
   const computed = !entries && b[1] !== null;
   assert.equal(glob.ownDays,entries,path);
   assert.equal(glob.ownYear,!computed,path);
@@ -70,7 +70,9 @@ export function observeMonths(row,source,script,original,ctx) {
   const head = source.match(/\bfor\s*\(\s*var\s+month\s*=\s*1\s*;\s*month\s*<\s*(\d+|daysInMonth\.length)\s*;\s*month\+\+\s*\)/);
   assert.ok(head,path);
   const limit = head[1] === "daysInMonth.length" ? null : Number(head[1]);
-  inspect(globals.runInContext(original,{timeout:1000}),calendar,limit,path);
+  const before = globals.runInContext(original,{timeout:1000});
+  if (span) assert.equal(before.entries,true,path);
+  inspect(before,calendar,limit,path);
 
   // The unmodified Script has already completed. In a second realm
   // record receiver identity and assertion order without recomputing

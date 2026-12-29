@@ -55,7 +55,7 @@ theorem entries (h : Live r p w) (bounds : Bounds p)
   obtain ⟨y,v,second,py,g⟩ := new_pair r u (yearText p.b.year) (.object b)
   obtain ⟨j,t,both,pj,l⟩ := new_pair r v (.object x) (.object y)
   have ok := layout r a b bounds
-  obtain ⟨o,hit,field⟩ := h.entries
+  obtain ⟨o,hit,field⟩ := h.tools.entries
   refine ⟨j,x,y,t,fun _ => ⟨_,.own hit field,.data⟩,?_,(px.keep g).keep l,py.keep l,pj,
     World.append e (World.append g l)⟩
   intro call

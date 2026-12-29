@@ -49008,15 +49008,19 @@
   "temporalSpan": [
     "test/intl402/Temporal/PlainDate/prototype/daysInMonth/basic-chinese.js",
     "test/intl402/Temporal/PlainDate/prototype/daysInMonth/basic-dangi.js",
+    "test/intl402/Temporal/PlainDate/prototype/daysInMonth/basic-hebrew.js",
     "test/intl402/Temporal/PlainDate/prototype/daysInMonth/basic-islamic-umalqura.js",
     "test/intl402/Temporal/PlainDateTime/prototype/daysInMonth/basic-chinese.js",
     "test/intl402/Temporal/PlainDateTime/prototype/daysInMonth/basic-dangi.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/daysInMonth/basic-hebrew.js",
     "test/intl402/Temporal/PlainDateTime/prototype/daysInMonth/basic-islamic-umalqura.js",
     "test/intl402/Temporal/PlainYearMonth/prototype/daysInMonth/basic-chinese.js",
     "test/intl402/Temporal/PlainYearMonth/prototype/daysInMonth/basic-dangi.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/daysInMonth/basic-hebrew.js",
     "test/intl402/Temporal/PlainYearMonth/prototype/daysInMonth/basic-islamic-umalqura.js",
     "test/intl402/Temporal/ZonedDateTime/prototype/daysInMonth/basic-chinese.js",
     "test/intl402/Temporal/ZonedDateTime/prototype/daysInMonth/basic-dangi.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/daysInMonth/basic-hebrew.js",
     "test/intl402/Temporal/ZonedDateTime/prototype/daysInMonth/basic-islamic-umalqura.js"
   ],
   "typedSortStable": [
@@ -49027,5 +49031,153 @@
   ],
   "jsonRawRoundTrip": [
     "test/built-ins/JSON/rawJSON/bigint-raw-json-can-be-stringified.js"
+  ],
+  "typedImmutableBufferConversions": [
+    "test/built-ins/ArrayBuffer/prototype/sliceToImmutable/argument-coercion.js",
+    "test/built-ins/ArrayBuffer/prototype/transferToImmutable/new-length-coercion.js"
+  ],
+  "jsonNamespace": [
+    "test/built-ins/JSON/15.12-0-2.js",
+    "test/built-ins/JSON/15.12-0-3.js",
+    "test/built-ins/JSON/15.12-0-4.js"
+  ],
+  "jsonGetterOrder": [
+    "test/built-ins/JSON/stringify/property-order.js",
+    "test/built-ins/JSON/stringify/replacer-array-duplicates.js"
+  ],
+  "jsonReplacerHolder": [
+    "test/built-ins/JSON/stringify/replacer-function-wrapper.js"
+  ],
+  "uint8Hex": [
+    "test/built-ins/Uint8Array/fromHex/illegal-characters.js",
+    "test/built-ins/Uint8Array/fromHex/odd-length-input.js",
+    "test/built-ins/Uint8Array/prototype/setFromHex/illegal-characters.js",
+    "test/built-ins/Uint8Array/prototype/setFromHex/throws-when-string-length-is-odd.js",
+    "test/built-ins/Uint8Array/prototype/toHex/results.js"
+  ],
+  "uint8HexArray": [
+    "test/built-ins/Uint8Array/fromHex/results.js",
+    "test/built-ins/Uint8Array/prototype/setFromHex/results.js",
+    "test/built-ins/Uint8Array/prototype/setFromHex/subarray.js",
+    "test/built-ins/Uint8Array/prototype/setFromHex/target-size.js",
+    "test/built-ins/Uint8Array/prototype/setFromHex/writes-up-to-error.js"
+  ],
+  "arraySortResize": [
+    "test/built-ins/Array/prototype/sort/comparefn-resizable-buffer.js",
+    "test/built-ins/Array/prototype/sort/resizable-buffer-default-comparator.js"
+  ],
+  "jsonArrayExit": [
+    "test/built-ins/JSON/stringify/replacer-array-abrupt.js",
+    "test/built-ins/JSON/stringify/value-array-abrupt.js"
+  ],
+  "jsonNonHook": [
+    "test/built-ins/JSON/stringify/value-tojson-not-function.js"
+  ],
+  "jsonIgnoredKeys": [
+    "test/built-ins/JSON/stringify/replacer-array-wrong-type.js"
+  ],
+  "uint8Guard": [
+    "test/built-ins/Uint8Array/fromBase64/string-coercion.js",
+    "test/built-ins/Uint8Array/fromHex/string-coercion.js",
+    "test/built-ins/Uint8Array/prototype/setFromBase64/string-coercion.js",
+    "test/built-ins/Uint8Array/prototype/setFromHex/string-coercion.js"
+  ],
+  "uint8GuardConstructor": [
+    "test/built-ins/Uint8Array/fromBase64/nonconstructor.js",
+    "test/built-ins/Uint8Array/fromHex/nonconstructor.js",
+    "test/built-ins/Uint8Array/prototype/setFromBase64/nonconstructor.js",
+    "test/built-ins/Uint8Array/prototype/setFromHex/nonconstructor.js",
+    "test/built-ins/Uint8Array/prototype/toBase64/nonconstructor.js",
+    "test/built-ins/Uint8Array/prototype/toHex/nonconstructor.js"
+  ],
+  "uint8GuardDetach": [
+    "test/built-ins/Uint8Array/prototype/setFromBase64/detached-buffer.js",
+    "test/built-ins/Uint8Array/prototype/setFromHex/detached-buffer.js",
+    "test/built-ins/Uint8Array/prototype/toBase64/detached-buffer.js",
+    "test/built-ins/Uint8Array/prototype/toHex/detached-buffer.js"
+  ],
+  "jsonHookArguments": [
+    "test/built-ins/JSON/stringify/value-tojson-arguments.js"
+  ],
+  "arrayJoinGrowth": [
+    "test/built-ins/Array/prototype/join/coerced-separator-grow.js",
+    "test/built-ins/Array/prototype/join/coerced-separator-shrink.js"
+  ],
+  "temporalYearTable": [
+    "test/intl402/Temporal/PlainDate/prototype/daysInYear/basic-chinese.js",
+    "test/intl402/Temporal/PlainDate/prototype/daysInYear/basic-dangi.js",
+    "test/intl402/Temporal/PlainDate/prototype/daysInYear/basic-hebrew.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/daysInYear/basic-chinese.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/daysInYear/basic-dangi.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/daysInYear/basic-hebrew.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/daysInYear/basic-chinese.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/daysInYear/basic-dangi.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/daysInYear/basic-hebrew.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/daysInYear/basic-chinese.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/daysInYear/basic-dangi.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/daysInYear/basic-hebrew.js"
+  ],
+  "jsonReplacerSwitch": [
+    "test/built-ins/JSON/stringify/replacer-function-result.js"
+  ],
+  "uint8Brand": [
+    "test/built-ins/Uint8Array/prototype/toBase64/receiver-not-uint8array.js",
+    "test/built-ins/Uint8Array/prototype/toHex/receiver-not-uint8array.js"
+  ],
+  "jsonReplacerAppend": [
+    "test/built-ins/JSON/stringify/replacer-function-tojson.js"
+  ],
+  "jsonReplacerArguments": [
+    "test/built-ins/JSON/stringify/replacer-function-arguments.js"
+  ],
+  "uint8Encode": [
+    "test/built-ins/Uint8Array/prototype/toBase64/alphabet.js",
+    "test/built-ins/Uint8Array/prototype/toBase64/omit-padding.js",
+    "test/built-ins/Uint8Array/prototype/toBase64/option-coercion.js",
+    "test/built-ins/Uint8Array/prototype/toBase64/results.js"
+  ],
+  "descriptorDiagnostic": [
+    "test/built-ins/Object/seal/configurable-attribute-all-own-properties-set-from-true-to-false-property-are-unaltered.js",
+    "test/built-ins/Object/seal/configurable-attribute-own-accessor-property-set-from-true-to-false-property-are-unaltered.js",
+    "test/built-ins/Object/seal/object-seal-all-own-properties-of-o-are-already-non-configurable.js",
+    "test/built-ins/Object/seal/object-seal-configurable-attribute-of-own-data-property-of-o-is-set-from-true-to-false-and-other-attributes-of-the-property-are-unaltered.js"
+  ],
+  "descriptorSetter": [
+    "test/built-ins/Object/freeze/15.2.3.9-2-c-2.js",
+    "test/built-ins/Object/freeze/15.2.3.9-2-c-3.js",
+    "test/built-ins/Object/freeze/15.2.3.9-2-c-4.js"
+  ],
+  "descriptorSymbol": [
+    "test/built-ins/Object/defineProperty/symbol-data-property-configurable.js",
+    "test/built-ins/Object/defineProperty/symbol-data-property-default-non-strict.js",
+    "test/built-ins/Object/defineProperty/symbol-data-property-default-strict.js",
+    "test/built-ins/Object/defineProperty/symbol-data-property-writable.js"
+  ],
+  "descriptorCapture": [
+    "test/built-ins/Object/defineProperties/15.2.3.7-5-b-107.js",
+    "test/built-ins/Object/defineProperties/15.2.3.7-5-b-186.js",
+    "test/built-ins/Object/defineProperties/15.2.3.7-6-a-22.js"
+  ],
+  "descriptorCaptureHelper": [
+    "test/built-ins/Object/preventExtensions/15.2.3.10-3-11.js",
+    "test/built-ins/Object/preventExtensions/15.2.3.10-3-21.js"
+  ],
+  "uint8Decode": [
+    "test/built-ins/Uint8Array/fromBase64/illegal-characters.js",
+    "test/built-ins/Uint8Array/prototype/setFromBase64/illegal-characters.js"
+  ],
+  "uint8DecodeArray": [
+    "test/built-ins/Uint8Array/fromBase64/alphabet.js",
+    "test/built-ins/Uint8Array/fromBase64/last-chunk-handling.js",
+    "test/built-ins/Uint8Array/fromBase64/last-chunk-invalid.js",
+    "test/built-ins/Uint8Array/fromBase64/results.js",
+    "test/built-ins/Uint8Array/fromBase64/whitespace.js",
+    "test/built-ins/Uint8Array/prototype/setFromBase64/alphabet.js",
+    "test/built-ins/Uint8Array/prototype/setFromBase64/last-chunk-handling.js",
+    "test/built-ins/Uint8Array/prototype/setFromBase64/results.js",
+    "test/built-ins/Uint8Array/prototype/setFromBase64/subarray.js",
+    "test/built-ins/Uint8Array/prototype/setFromBase64/target-size.js",
+    "test/built-ins/Uint8Array/prototype/setFromBase64/whitespace.js",
+    "test/built-ins/Uint8Array/prototype/setFromBase64/writes-up-to-error.js"
   ]
 }

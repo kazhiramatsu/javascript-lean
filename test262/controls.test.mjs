@@ -212,6 +212,30 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
       return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],features,includes,
         harness:[...row.harness,...includes]}];
     }
+    if (f.profile === "typedSortDetach") {
+      const includes=["testTypedArray.js","detachArrayBuffer.js"];
+      return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],features:["TypedArray"],includes,
+        harness:[...row.harness,...includes]}];
+    }
+    if (f.profile === "typedSortAdjust") {
+      const includes=["compareArray.js","resizableArrayBufferUtils.js"];
+      const features=["resizable-arraybuffer"];
+      if (f.path.endsWith("/comparefn-shrink.js")) features.push("Array.prototype.includes");
+      return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],features,includes,
+        harness:[...row.harness,...includes]}];
+    }
+    if (f.profile === "arraySortAdjust") {
+      const includes=["compareArray.js","resizableArrayBufferUtils.js"];
+      const features=["resizable-arraybuffer"];
+      if (f.path.endsWith("/comparefn-shrink.js")) features.push("Array.prototype.includes");
+      return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],features,includes,
+        harness:[...row.harness,...includes]}];
+    }
+    if (f.profile === "arrayLocaleResize") {
+      const includes=["resizableArrayBufferUtils.js"];
+      return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],features:["resizable-arraybuffer"],
+        includes,harness:[...row.harness,...includes]}];
+    }
     if (f.profile === "typedSetSameGrow") {
       const includes=["testTypedArray.js","compareArray.js"];
       return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],
@@ -358,11 +382,11 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.divergences.files, 0);
   assert.equal(summary.moduleOutcomes.positive.diagnostics,1);
   assert.equal(summary.moduleOutcomes.positive.matched,0);
-  assert.deepEqual(summary.findings, { files: 403, variants: 761 });
+  assert.deepEqual(summary.findings, { files: 411, variants: 777 });
   assert.equal(summary.pending["Proposal difference"], 132);
   assert.equal(summary.pending["Implementation-defined rendering"], 28);
   assert.equal(summary.pending["Implementation-defined approximation"], 7);
-  assert.equal(summary.pending["Host assumption"], 65);
+  assert.equal(summary.pending["Host assumption"], 73);
   assert.equal(summary.pending["Enumeration order"], 1);
   assert.equal(summary.pending["Global binding"], 2);
   assert.equal(summary.pending["Declaration completion"], 32);
@@ -436,6 +460,46 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   }
   assert.equal(notes.split("A sort comparison occurs. If the test logs calls, the log fits in an array.").length-1,4);
   for (const item of reports.filter(f=>f.profile==="typedSortCalls")) {
+    const base=files.get(item.path);
+    assert.throws(()=>route(base,"typedSortGate"),/diagnostic cannot receive coverage/);
+    for (const patch of [{features:[]},{includes:[]},{sha256:""},{modes:["strict"]},{flags:["onlyStrict"]},{harness:[]}]) {
+      const changed=new Map(files);
+      changed.set(item.path,{...base,...patch});
+      assert.throws(()=>coverage({...corpus,files:changed},[],[],[],reports));
+    }
+  }
+  assert.equal(notes.split("At least one sort comparison occurs. The argument covers every permitted output permutation after detachment.").length-1,1);
+  for (const item of reports.filter(f=>f.profile==="typedSortDetach")) {
+    const base=files.get(item.path);
+    assert.throws(()=>route(base,"typedSortGate"),/diagnostic cannot receive coverage/);
+    for (const patch of [{features:[]},{includes:[]},{sha256:""},{modes:["strict"]},{flags:["onlyStrict"]},{harness:[]}]) {
+      const changed=new Map(files);
+      changed.set(item.path,{...base,...patch});
+      assert.throws(()=>coverage({...corpus,files:changed},[],[],[],reports));
+    }
+  }
+  assert.equal(notes.split("A comparison resizes the backing store. Growth assumes numeric order. Shrinkage admits any permutation.").length-1,2);
+  for (const item of reports.filter(f=>f.profile==="typedSortAdjust")) {
+    const base=files.get(item.path);
+    assert.throws(()=>route(base,"typedSortGate"),/diagnostic cannot receive coverage/);
+    for (const patch of [{features:[]},{includes:[]},{sha256:""},{modes:["strict"]},{flags:["onlyStrict"]},{harness:[]}]) {
+      const changed=new Map(files);
+      changed.set(item.path,{...base,...patch});
+      assert.throws(()=>coverage({...corpus,files:changed},[],[],[],reports));
+    }
+  }
+  assert.equal(notes.split("A comparison resizes the store during Array.prototype.sort. Growth assumes numeric order. Shrinkage admits any permutation.").length-1,2);
+  for (const item of reports.filter(f=>f.profile==="arraySortAdjust")) {
+    const base=files.get(item.path);
+    assert.throws(()=>route(base,"typedSortGate"),/diagnostic cannot receive coverage/);
+    for (const patch of [{features:[]},{includes:[]},{sha256:""},{modes:["strict"]},{flags:["onlyStrict"]},{harness:[]}]) {
+      const changed=new Map(files);
+      changed.set(item.path,{...base,...patch});
+      assert.throws(()=>coverage({...corpus,files:changed},[],[],[],reports));
+    }
+  }
+  assert.equal(notes.split("Borrowed locale conversion observes each live element, assuming ASCII digits for the numeric strings.").length-1,3);
+  for (const item of reports.filter(f=>f.profile==="arrayLocaleResize")) {
     const base=files.get(item.path);
     assert.throws(()=>route(base,"typedSortGate"),/diagnostic cannot receive coverage/);
     for (const patch of [{features:[]},{includes:[]},{sha256:""},{modes:["strict"]},{flags:["onlyStrict"]},{harness:[]}]) {
@@ -1907,10 +1971,16 @@ test("mode-sensitive assignment certificates require the complete flag-derived m
 test("milestones are reproducible and a new pin cannot change the denominator in place", () => {
   const { summary } = coverage(corpus, [proof]);
   const h = { revision: pin.revision, files: 1, variants: 2, points: [] };
-  const base = history(h, coverage(corpus, []).summary, "Before Test262");
+  const base = history(h, coverage(corpus, []).summary, "Before Test262", Date.parse("2026-12-27T14:59:59Z"));
   assert.throws(() => history(base, summary));
   assert.throws(() => history(base, summary, "Invalid,name"), /invalid milestone/);
-  const current = history(base, summary, "Sample");
+  const current = history(base, summary, "Sample", Date.parse("2026-12-27T15:00:00Z"));
+  assert.deepEqual(current.points.map(p => p.date), ["2026-12-27","2026-12-28"]);
+  assert.deepEqual(history(current, summary, undefined, Date.parse("2027-03-21T12:00:00Z")), current);
+  for (const date of ["2026-02-29", "2026-12-26", "2026-13-01", "12/28", undefined]) {
+    const points = [base.points[0], { ...current.points[1], date }];
+    assert.throws(() => history({ ...current, points }, summary), /date/);
+  }
   assert.deepEqual(history(current, summary), current);
   assert.throws(() => history({ ...current, revision: "changed" }, summary));
   assert.throws(() => history({ ...current, files: 2 }, summary));
@@ -1918,7 +1988,7 @@ test("milestones are reproducible and a new pin cannot change the denominator in
   assert.match(graph(summary, current), /100\.0000%/);
   const page = historyTable(current).join("\n");
   assert.match(page, /every milestone from the \[empty baseline\]/);
-  assert.match(page, /\| 0 \| Before Test262 \| 0 \| 0 \|\n\| 1 \| Sample \| 1 \| 2 \|/);
+  assert.ok(page.includes("| 0 | 2026-12-27 | Before Test262 | 0 | 0 |\n| 1 | 2026-12-28 | Sample | 1 | 2 |"));
 });
 
 test("source lists partition the exact proof set into bounded pages", () => {

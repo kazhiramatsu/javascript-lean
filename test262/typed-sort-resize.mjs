@@ -27,14 +27,41 @@ export function typedSortResizePlan(row,source,harness,profile) {
   return ctx => observe(ctx,row.path,custom,constructors(ctx,row.path));
 }
 
-function order(custom,a,b) {
+const borrowedFile = /^test\/built-ins\/Array\/prototype\/sort\/(comparefn-resizable-buffer|resizable-buffer-default-comparator)\.js$/;
+
+export function arraySortResizeProfile(path) {
+  if (borrowedFile.test(path)) return "arraySortResize";
+}
+
+export function arraySortResizeMetadata(row,profile) {
+  const {path} = row;
+  assert.ok(profile && profile === arraySortResizeProfile(path),path);
+  const includes = ["compareArray.js","resizableArrayBufferUtils.js"];
+  assert.deepEqual([row.phase,row.type,row.modes,row.flags,row.features,row.includes,row.harness],
+    ["positive",null,["sloppy","strict"],[],["resizable-arraybuffer"],includes,
+      ["assert.js","sta.js",...includes]],path);
+}
+
+export function arraySortResizePlan(row,source,harness,profile) {
+  arraySortResizeMetadata(row,profile);
+  assert.equal(sha256(source),row.sha256,row.path);
+  verifyResizeHelpers(row,harness);
+  const custom = borrowedFile.exec(row.path)[1] === "comparefn-resizable-buffer";
+  return ctx => observe(ctx,row.path,custom,constructors(ctx,row.path),true);
+}
+
+function order(custom,a,b,borrowed=false) {
+  if (borrowed && !custom) {
+    const x = String(a), y = String(b);
+    return x < y ? -1 : x > y ? 1 : 0;
+  }
   const x = Number(a), y = Number(b);
   return Math.sign(custom && x % 2 !== y % 2 ? y % 2 - x % 2 : x - y);
 }
 
 // Precompute every effect except the engine's permitted sequence of
 // pure comparison calls. Validate each such call inside the sort hook.
-function schedule(C,custom) {
+function schedule(C,custom,borrowed) {
   const width = C.BYTES_PER_ELEMENT;
   const scalar = C.name.includes("Big") ? BigInt : Number;
   const events = [];
@@ -52,11 +79,14 @@ function schedule(C,custom) {
       push("resize",{after});
       values = after;
     }
-    const kinds = custom && size < 2 ? [0,1,3,2] : [0,1,2,3];
+    const kinds = (custom || borrowed) && size < 2 ? [0,1,3,2] : [0,1,2,3];
     for (const kind of kinds) {
       const start = 2*(kind % 2);
       const bad = size < (kind < 2 ? 4 : start);
-      if (!custom || !bad || kind === 0) {
+      const write = borrowed
+        ? size >= 4 || kind === 0 || (kind === 3 && size === 3) || (custom && kind === 2)
+        : !custom || !bad || kind === 0;
+      if (write) {
         for (let i = 0; i < size; ++i) {
           const n = 10 - (custom ? i : 2*i);
           push("convert",{n,x:scalar(n)});
@@ -64,14 +94,17 @@ function schedule(C,custom) {
           values[i] = scalar(n);
         }
       }
-      if (bad) push("catch");
+      if (bad && !borrowed) push("catch");
       const length = bad ? 0 : (kind < 2 ? 4 : size)-start;
       const slice = values.slice(start,start+length);
       const after = values.slice();
-      after.splice(start,length,...slice.slice().sort((a,b) => order(custom,a,b)));
+      after.splice(start,length,...slice.slice().sort((a,b) => order(custom,a,b,borrowed)));
       push("call",{kind,bad,start,length,slice,after});
       values = after;
-      if (!bad || custom && size !== 0) {
+      const read = borrowed
+        ? !custom || size !== 0 || kind === 2
+        : !bad || custom && size !== 0;
+      if (read) {
         const data = values.map(Number);
         push("numbers",{id:4,data});
         push("assert",{data});
@@ -83,10 +116,10 @@ function schedule(C,custom) {
 
 // The first run uses unmodified harness and constructors. This second
 // realm preserves targets and receivers and checks live bytes throughout.
-function observe(ctx,path,custom,roster) {
+function observe(ctx,path,custom,roster,borrowed=false) {
   const entries = new Script("ctors",{filename:"typed-sort-resize.js"})
     .runInContext(ctx,{timeout:1000});
-  const programs = roster.map(C => schedule(C,custom));
+  const programs = roster.map(C => schedule(C,custom,borrowed));
   const seen = new Set();
   let index = -1, pc = 0, caught = 0, active = false, s;
   const image = values => checkImage(path,s.C,s.buffer,values);
@@ -181,13 +214,13 @@ function observe(ctx,path,custom,roster) {
     assert.equal(caught,prior+1,path);
     return result;
   });
-  wrap(Object.getPrototypeOf(ctx.Int8Array.prototype),"sort",(fn,self,args) => {
+  wrap(borrowed ? ctx.Array.prototype : Object.getPrototypeOf(ctx.Int8Array.prototype),"sort",(fn,self,args) => {
     const event = next("call");
     assert.equal(self,s.views[event.kind],path);
     assert.equal(self.buffer,s.buffer,path);
     assert.equal(self.length,event.length,path);
     assert.equal(self.byteOffset,event.bad ? 0 : event.start*s.width,path);
-    assert.equal(active,event.bad,path);
+    assert.equal(active,!borrowed && event.bad,path);
     assert.equal(args.length,Number(custom),path);
     let entered = true;
     if (custom) {
@@ -209,7 +242,7 @@ function observe(ctx,path,custom,roster) {
     try {
       result = Reflect.apply(fn,self,args);
     } catch (err) {
-      assert.ok(event.bad,path);
+      assert.ok(!borrowed && event.bad,path);
       assert.equal(Object.getPrototypeOf(err),ctx.TypeError.prototype,path);
       ++caught;
       image(event.after);
@@ -217,7 +250,7 @@ function observe(ctx,path,custom,roster) {
     } finally {
       entered = false;
     }
-    assert.ok(!event.bad,path);
+    assert.ok(borrowed || !event.bad,path);
     assert.equal(result,self,path);
     image(event.after);
     return result;
@@ -227,7 +260,7 @@ function observe(ctx,path,custom,roster) {
     assert.equal(active,false,path);
     assert.equal(index+1,roster.length,path);
     assert.equal(pc,programs[index].length,path);
-    assert.equal(caught,8*roster.length,path);
+    assert.equal(caught,borrowed ? 0 : 8*roster.length,path);
     assert.equal(s.read,undefined,path);
   };
 }

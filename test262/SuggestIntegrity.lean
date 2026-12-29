@@ -1,0 +1,53 @@
+import Test262DescriptorDiagnostic
+import Test262DescriptorSetter
+import Test262DescriptorSymbol
+import Test262DescriptorCapture
+import Lean.Data.Json
+
+set_option Elab.async false
+set_option maxHeartbeats 6000000
+set_option maxRecDepth 18000
+open JsProof.Test262 JsProof.Values
+
+private def choose (kind header body : String) : Option String :=
+  match kind.splitOn "/" with
+  | ["descriptorDiagnostic"] => do
+    guard (headerOK header)
+    let .ok ts := DescriptorDiagnostic.lexAll body | none
+    let p ← DescriptorDiagnostic.parse ts
+    guard (DescriptorDiagnostic.check p)
+    return kind
+  | ["descriptorSetter"] => do
+    guard (headerOK header)
+    let .ok ts := DescriptorSetter.lexAll body | none
+    let p ← DescriptorSetter.parse ts
+    guard (DescriptorSetter.check p)
+    return kind
+  | ["descriptorSymbol",mode] => do
+    let m ← match mode with
+      | "both" => some Destructuring.Write.Modes.both
+      | "strict" => some Destructuring.Write.Modes.strict
+      | "sloppy" => some Destructuring.Write.Modes.sloppy
+      | _ => none
+    guard (headerOK header)
+    let .ok ts := DescriptorSymbol.lexAll body | none
+    let p ← DescriptorSymbol.parse ts
+    guard (DescriptorSymbol.check m p)
+    return "descriptorSymbol"
+  | ["descriptorCapture"] | ["descriptorCaptureHelper"] => do
+    guard (headerOK header)
+    let .ok ts := DescriptorCapture.lexAll body | none
+    let p ← DescriptorCapture.parse ts
+    guard (DescriptorCapture.check (kind == "descriptorCaptureHelper") p)
+    return kind
+  | _ => none
+
+def main : IO Unit := do
+  let stdin ← IO.getStdin
+  repeat
+    let line ← stdin.getLine
+    if line.isEmpty then break
+    let .ok (.arr #[.str id, .str kind, .str header, .str body]) := Lean.Json.parse line
+      | throw (IO.userError "invalid input")
+    if let some profile := choose kind header body then
+      IO.println (Lean.Json.arr #[.str profile, .str id]).compress

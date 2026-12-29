@@ -21,7 +21,7 @@ def Destructure (r : Realm) (w : World S) (i : ObjectId) (x y : Objects.Value)
     (∀ hooks : Closing.Hooks S, Closing.Closed hooks t.heap j (.normal ()) (.normal (),t.heap)) ∧
     w.extendsHeap t
 
-theorem missing_return (live : Live r p w) (node : w.heap.node j = some (iter r))
+theorem missing_return (live : EntryTools r w) (node : w.heap.node j = some (iter r))
     (enough : 4 ≤ w.heap.nodes.length) (hooks : Closing.Hooks S) :
     Closing.Closed hooks w.heap j (.normal ()) (.normal (),w.heap) := by
   obtain ⟨a,b,c,n,m,k,ab,bc,last,_,a0,b0,c0,_⟩ := live.cursor
@@ -29,7 +29,7 @@ theorem missing_return (live : Live r p w) (node : w.heap.node j = some (iter r)
     (.parent n a0 ab (.parent m b0 bc (.missing k c0 last)))
   exact ⟨_,⟨_,absent.mono enough,.absent⟩,rfl⟩
 
-theorem destructure (h : Live r p w) (atPair : Pair r w i x y) :
+theorem destructure (h : EntryTools r w) (atPair : Pair r w i x y) :
     ∃ t, Destructure r w i x y t := by
   let a := w.push (iter r) none
   let b := pushResult r a x false

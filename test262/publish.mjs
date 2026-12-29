@@ -124,9 +124,9 @@ export function historyTable(series) {
   return [
     "## History", "",
     "The graph shows every milestone from the [empty baseline](https://github.com/kazhiramatsu/javascript-lean/tree/d968d78f258a9185299d39c8c2e409f7fe196a61) through the latest result. " +
-      "The [first Test262 proofs](https://github.com/kazhiramatsu/javascript-lean/commit/91e0993d95abdcd6e54548f98126c94c911d80c8) landed on December 27, 2026 (JST). Each step represents a distinct set of checked paths and modes.", "",
-    "| # | Milestone | Proved files | Proved variants |", "| ---: | --- | ---: | ---: |",
-    ...series.points.map((p, i) => `| ${i} | ${p.label} | ${format(p.proved)} | ${format(p.provedVariants)} |`), "",
+      "The [first Test262 proofs](https://github.com/kazhiramatsu/javascript-lean/commit/91e0993d95abdcd6e54548f98126c94c911d80c8) landed on December 27, 2026 (JST). Each step represents a distinct set of checked paths and modes. Dates use Japan Standard Time. Earlier dates come from the first main-branch commit that included each milestone. New milestones use the date of the reviewed report.", "",
+    "| # | Date (JST) | Milestone | Proved files | Proved variants |", "| ---: | --- | --- | ---: | ---: |",
+    ...series.points.map((p, i) => `| ${i} | ${p.date} | ${p.label} | ${format(p.proved)} | ${format(p.provedVariants)} |`), "",
   ];
 }
 
@@ -846,6 +846,14 @@ export function differences(summary, rows) {
           ? "Power evaluation produces the indicated exact number. Single-byte views also assume the host refuses the oversized allocation."
         : r.reason === "Host assumption" && /\/TypedArray\/prototype\/sort\/(?:BigInt\/)?comparefn-call(?:s|-throws)\.js$/.test(r.path)
           ? "A sort comparison occurs. If the test logs calls, the log fits in an array."
+        : r.reason === "Host assumption" && r.path.endsWith("/TypedArray/prototype/sort/sort-tonumber.js")
+          ? "At least one sort comparison occurs. The argument covers every permitted output permutation after detachment."
+        : r.reason === "Host assumption" && /\/TypedArray\/prototype\/sort\/comparefn-(?:grow|shrink)\.js$/.test(r.path)
+          ? "A comparison resizes the backing store. Growth assumes numeric order. Shrinkage admits any permutation."
+        : r.reason === "Host assumption" && /\/Array\/prototype\/sort\/comparefn-(?:grow|shrink)\.js$/.test(r.path)
+          ? "A comparison resizes the store during Array.prototype.sort. Growth assumes numeric order. Shrinkage admits any permutation."
+        : r.reason === "Host assumption" && /\/Array\/prototype\/toLocaleString\/(?:resizable-buffer|user-provided-tolocalestring-(?:grow|shrink))\.js$/.test(r.path)
+          ? "Borrowed locale conversion observes each live element, assuming ASCII digits for the numeric strings."
         : r.reason === "Host assumption" ? "Successful with bounded monotone readings that advance beyond 100 ms"
         : r.path === "test/language/statements/async-function/evaluation-body.js"
           ? "Missing Promise executor leaves a TypeError rejection after the assertion passes"

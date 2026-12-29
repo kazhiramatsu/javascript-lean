@@ -23,13 +23,14 @@ export const style = `<style>
 export function graph(summary, history) {
   const { totals: t, revision } = summary;
   const sections = Object.entries(summary.sections).sort((a, b) => b[1].files - a[1].files);
-  const right = 816, height = 412 + sections.length * 34;
   const points = history.points;
+  const shift = points[0].date ? 30 : 0;
+  const right = 816, height = 412 + shift + sections.length * 34;
   const title = "Test262 proof coverage";
   const svg = [
     `<svg xmlns="http://www.w3.org/2000/svg" width="848" height="${height}" viewBox="0 0 848 ${height}" role="img" aria-labelledby="title desc">`,
     `<title id="title">${title}</title>`,
-    `<desc id="desc">Lean proofs cover ${t.proved} of ${t.files} files and ${t.provedVariants} of ${t.variants} required variants. The line includes every milestone from the initial baseline through #${points.length - 1}. Section bars share a count scale.</desc>`,
+    `<desc id="desc">Lean proofs cover ${t.proved} of ${t.files} files and ${t.provedVariants} of ${t.variants} required variants. The line includes every milestone from the initial baseline through #${points.length - 1}.${shift ? ` Dates run from ${xml(points[0].date)} to ${xml(points.at(-1).date)} JST.` : ""} Section bars share a count scale.</desc>`,
     style,
     '<rect width="100%" height="100%" fill="var(--bg)"/>',
   ];
@@ -57,6 +58,27 @@ export function graph(summary, history) {
     text(64, y(tick) + 5, format(tick), "label", "end");
     line(78, right, y(tick));
   }
+  // Place boundaries halfway between the last point of a day and the
+  // first point of the next. Keep both end dates. Every date also
+  // appears in the point titles and the complete table below the graph.
+  if (shift) {
+    const starts = points.flatMap((p, i) => i && p.date === points[i-1].date ? [] : [i]);
+    const left = i => i ? (x(i-1) + x(i))/2 : x(0);
+    const center = n => {
+      const end = n+1 < starts.length ? left(starts[n+1]) : x(last);
+      return Math.max(x(0)+39, Math.min(right-45, (left(starts[n])+end)/2));
+    };
+    const lastDay = starts.length-1;
+    let previous = -Infinity;
+    text(64, 374, "JST", "label", "end");
+    for (const [n, i] of starts.entries()) {
+      const mid = center(n);
+      if (n && n !== lastDay && (mid-previous < 96 || center(lastDay)-mid < 96)) continue;
+      if (n) svg.push(`<path class="grid" stroke-dasharray="3 4" d="M${left(i)} 190 V320"/>`);
+      text(mid, 374, points[i].date, "label", "middle");
+      previous = mid;
+    }
+  }
   const coords = points.map((p, i) => x(i) + "," + y(p.proved)).join(" ");
   svg.push(`<polyline fill="none" stroke="var(--green)" stroke-width="2.5" points="${coords}"/>`);
   const scale = 10 ** Math.floor(Math.log10(Math.max(1, last / 12)));
@@ -64,7 +86,7 @@ export function graph(summary, history) {
   for (const [i, p] of points.entries()) {
     const radius = i === last || i === 0 ? 4 : Math.min(3.5, Math.max(1, 200 / last));
     const label = i === 0 ? "Start" : "#" + i;
-    const caption = label + " · " + p.label + " · " + format(p.proved) + " files";
+    const caption = label + (p.date ? " · " + p.date + " JST" : "") + " · " + p.label + " · " + format(p.proved) + " files";
     svg.push(`<circle class="green" cx="${x(i)}" cy="${y(p.proved)}" r="${radius}"><title>${xml(caption)}</title></circle>`);
     if (i === last || i === 0 || (i % stride === 0 && x(last) - x(i) >= 56)) {
       text(x(i), 345, label, "label", "middle");
@@ -73,6 +95,7 @@ export function graph(summary, history) {
       text(x(i), y(p.proved) - 11, format(p.proved), "green", "middle");
     }
   }
+  if (shift) svg.push(`<g transform="translate(0 ${shift})">`);
   const max = Math.max(1, ...sections.map(([, a]) => a.proved));
   text(30, 385, "Section", "label");
   text(154, 385, "Proved files (0–" + format(max) + ")", "label");
@@ -89,6 +112,7 @@ export function graph(summary, history) {
     text(682, baseline, format(a.files), "", "end");
     text(right, baseline, percent(a.proved, a.files), "", "end");
   }
+  if (shift) svg.push("</g>");
   return svg.join("\n") + "\n</svg>\n";
 }
 

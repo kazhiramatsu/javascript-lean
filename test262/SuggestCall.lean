@@ -53,17 +53,6 @@ import Test262AtomicReject
 import Test262AtomicRevalidate
 import Test262AtomicPermit
 import Test262AtomicWaitGate
-import Test262BufferMove
-import Test262BufferSpecies
-import Test262BufferSlice
-import Test262BufferView
-import Test262BufferBuild
-import Test262BufferTarget
-import Test262BufferIndex
-import Test262BufferMeta
-import Test262BufferSlots
-import Test262BufferBoundary
-import Test262BufferAttempt
 import Test262AtomicWaitReceiver
 import Test262AtomicCaptured
 import Test262AtomicImmediate
@@ -756,30 +745,6 @@ private def atomicWaitGateCandidate (body : String) : Bool :=
     | some p => AtomicWaitGate.check p
     | none => false
 
-private def bufferSlotsCandidate (detached : Bool) (body : String) : Bool :=
-  match BufferSlots.lex body with
-  | .error _ => false
-  | .ok ts =>
-    match BufferSlots.parse ts with
-    | some p => BufferSlots.approved detached p
-    | none => false
-
-private def bufferBoundaryCandidate (unresolved : Bool) (body : String) : Bool :=
-  match BufferBoundary.lex body with
-  | .error _ => false
-  | .ok ts =>
-    match BufferBoundary.parse ts with
-    | some p => BufferBoundary.approved unresolved p
-    | none => false
-
-private def bufferAttemptCandidate (detached : Bool) (body : String) : Bool :=
-  match BufferAttempt.lex body with
-  | .error _ => false
-  | .ok ts =>
-    match BufferAttempt.parse ts with
-    | some p => BufferAttempt.approved detached p
-    | none => false
-
 private def atomicWaitReceiverCandidate (body : String) : Bool :=
   match AtomicWaitReceiver.lex body with
   | .error _ => false
@@ -1241,66 +1206,6 @@ private def choose (kind header body : String) : Option String :=
   | ["atomicWaitGate"] => do
     guard (headerOK header)
     guard (atomicWaitGateCandidate body)
-    return kind
-  | ["bufferMove"] => do
-    guard (headerOK header)
-    let .ok ts := BufferMove.lex body | none
-    let p ← BufferMove.parse ts
-    guard (BufferMove.check p)
-    return kind
-  | ["bufferSpecies"] => do
-    guard (headerOK header)
-    let .ok ts := BufferSpecies.lex body | none
-    let p ← BufferSpecies.parse ts
-    guard (BufferSpecies.check p)
-    return kind
-  | ["bufferSlice"] => do
-    guard (headerOK header)
-    let .ok ts := BufferSlice.lex body | none
-    let p ← BufferSlice.parse ts
-    guard (BufferSlice.check p)
-    return kind
-  | ["bufferView"] | ["bufferViewTyped"] => do
-    guard (headerOK header)
-    let .ok ts := BufferView.lex body | none
-    let p ← BufferView.parse ts
-    guard (BufferView.approved (kind == "bufferViewTyped") p)
-    return kind
-  | ["bufferBuild"] => do
-    guard (headerOK header)
-    let .ok ts := BufferBuild.lex body | none
-    let p ← BufferBuild.parse ts
-    guard (BufferBuild.check p)
-    return kind
-  | ["bufferTarget"] | ["bufferTargetEmpty"] => do
-    guard (headerOK header)
-    let .ok ts := BufferTarget.lex body | none
-    let p ← BufferTarget.parse ts
-    guard (BufferTarget.approved (kind == "bufferTargetEmpty") p)
-    return kind
-  | ["bufferIndex"] => do
-    guard (headerOK header)
-    let .ok ts := BufferIndex.lex body | none
-    let p ← BufferIndex.parse ts
-    guard (BufferIndex.check p)
-    return kind
-  | ["bufferMeta"] | ["bufferMetaProperties"] => do
-    guard (headerOK header)
-    let .ok ts := BufferMeta.lex body | none
-    let p ← BufferMeta.parse ts
-    guard (BufferMeta.approved (kind == "bufferMetaProperties") p)
-    return kind
-  | ["bufferSlots"] | ["bufferSlotsDetach"] => do
-    guard (headerOK header)
-    guard (bufferSlotsCandidate (kind == "bufferSlotsDetach") body)
-    return kind
-  | ["bufferResize"] | ["bufferUnbound"] => do
-    guard (headerOK header)
-    guard (bufferBoundaryCandidate (kind == "bufferUnbound") body)
-    return kind
-  | ["bufferAttempt"] | ["bufferAttemptDetach"] => do
-    guard (headerOK header)
-    guard (bufferAttemptCandidate (kind == "bufferAttemptDetach") body)
     return kind
   | ["atomicWaitReceiver"] => do
     guard (headerOK header)

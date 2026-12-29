@@ -24,6 +24,16 @@ import Test262JSONRaw
 import Test262JSONRawBrand
 import Test262JSONRawShape
 import Test262JSONRawWrite
+import Test262JSONNamespace
+import Test262JSONGetterOrder
+import Test262JSONReplacerHolder
+import Test262JSONArrayExit
+import Test262JSONNonHook
+import Test262JSONIgnoredKeys
+import Test262JSONHookArguments
+import Test262JSONReplacerSwitch
+import Test262JSONReplacerAppend
+import Test262JSONReplacerArguments
 import Test262JSONRawRoundTrip
 import Test262JSONStringMethods
 import Test262JSONStringify
@@ -196,6 +206,56 @@ private def choose (kind header body : String) : Option String := do
     let .ok ts := JSONRawWrite.lexAll body | none
     let p ← JSONRawWrite.parse ts
     guard (JSONRawWrite.check p)
+    return kind
+  | "jsonNamespace" =>
+    let .ok ts := JSONNamespace.lexAll body | none
+    let p ← JSONNamespace.parse ts
+    guard (JSONNamespace.check p)
+    return kind
+  | "jsonGetterOrder" =>
+    let .ok ts := JSONGetterOrder.lexAll body | none
+    let p ← JSONGetterOrder.parse ts
+    guard (JSONGetterOrder.check p)
+    return kind
+  | "jsonReplacerHolder" =>
+    let .ok ts := JSONReplacerHolder.lexAll body | none
+    let p ← JSONReplacerHolder.parse ts
+    guard (JSONReplacerHolder.check p)
+    return kind
+  | "jsonArrayExit" =>
+    let .ok ts := JSONArrayExit.lexAll body | none
+    let p ← JSONArrayExit.parse ts
+    guard (JSONArrayExit.check p)
+    return kind
+  | "jsonNonHook" =>
+    let .ok ts := JSONNonHook.lexAll body | none
+    let p ← JSONNonHook.parse ts
+    guard (JSONNonHook.check p)
+    return kind
+  | "jsonIgnoredKeys" =>
+    let .ok ts := JSONIgnoredKeys.lexAll body | none
+    let p ← JSONIgnoredKeys.parse ts
+    guard (JSONIgnoredKeys.check p)
+    return kind
+  | "jsonHookArguments" =>
+    let .ok ts := JSONHookArguments.lexAll body | none
+    let p ← JSONHookArguments.parse ts
+    guard (JSONHookArguments.check p)
+    return kind
+  | "jsonReplacerSwitch" =>
+    let .ok ts := JSONReplacerSwitch.lexAll body | none
+    let p ← JSONReplacerSwitch.parse ts
+    guard (JSONReplacerSwitch.check p)
+    return kind
+  | "jsonReplacerAppend" =>
+    let .ok ts := JSONReplacerAppend.lexAll body | none
+    let p ← JSONReplacerAppend.parse ts
+    guard (JSONReplacerAppend.check p)
+    return kind
+  | "jsonReplacerArguments" =>
+    let .ok ts := JSONReplacerArguments.lexAll body | none
+    let p ← JSONReplacerArguments.parse ts
+    guard (JSONReplacerArguments.check p)
     return kind
   | "jsonRawRoundTrip" =>
     let .ok ts := JSONRawRoundTrip.lexAll body | none

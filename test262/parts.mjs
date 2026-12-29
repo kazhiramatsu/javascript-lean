@@ -168,6 +168,34 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "jsonRawWrite" ||
         profile === "typedSortCalls" ||
         profile === "jsonRawRoundTrip" ||
+        profile === "typedImmutableBufferConversions" ||
+        profile === "typedSortDetach" ||
+        profile === "jsonNamespace" ||
+        profile === "jsonGetterOrder" ||
+        profile === "typedSortAdjust" ||
+        profile === "jsonReplacerHolder" ||
+        profile === "arraySortAdjust" ||
+        profile === "uint8Hex" || profile === "uint8HexArray" ||
+        profile === "arraySortResize" ||
+        profile === "jsonArrayExit" ||
+        profile === "jsonNonHook" ||
+        profile === "jsonIgnoredKeys" ||
+        profile === "uint8Guard" || profile === "uint8GuardConstructor" || profile === "uint8GuardDetach" ||
+        profile === "jsonHookArguments" ||
+        profile === "arrayJoinGrowth" ||
+        profile === "temporalYearTable" ||
+        profile === "jsonReplacerSwitch" ||
+        profile === "uint8Brand" ||
+        profile === "jsonReplacerAppend" ||
+        profile === "arrayLocaleResize" ||
+        profile === "jsonReplacerArguments" ||
+        profile === "uint8Encode" ||
+        profile === "descriptorDiagnostic" ||
+        profile === "descriptorSetter" ||
+        profile === "descriptorSymbol" ||
+        profile === "descriptorCapture" ||
+        profile === "descriptorCaptureHelper" ||
+        profile === "uint8Decode" || profile === "uint8DecodeArray" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;

@@ -2013,5 +2013,45 @@
     "path": "test/built-ins/TypedArray/prototype/sort/comparefn-calls.js",
     "profile": "typedSortCalls",
     "sha256": "1e0143bde64a659b70ce6acc1513c8aea491653ba87a1ba6303a1e738c242c50"
+  },
+  {
+    "path": "test/built-ins/TypedArray/prototype/sort/sort-tonumber.js",
+    "profile": "typedSortDetach",
+    "sha256": "06b2afea445d7d8fbd24918427fd38ea76e9a94aa9f87304de48b1f974364cfa"
+  },
+  {
+    "path": "test/built-ins/TypedArray/prototype/sort/comparefn-grow.js",
+    "profile": "typedSortAdjust",
+    "sha256": "e0bf17b4e7628a707bbd384e1c895f2db4a573b383a1ab067ca96138fba099ba"
+  },
+  {
+    "path": "test/built-ins/TypedArray/prototype/sort/comparefn-shrink.js",
+    "profile": "typedSortAdjust",
+    "sha256": "3983dfd1bc19bbc4c93a7096471ac66f0d1497192cb44c75590c120717768bec"
+  },
+  {
+    "path": "test/built-ins/Array/prototype/sort/comparefn-grow.js",
+    "profile": "arraySortAdjust",
+    "sha256": "06183c9ca90dd8665596a161621dd0cc65e03d0b17b246aa63d6221a9c31ac41"
+  },
+  {
+    "path": "test/built-ins/Array/prototype/sort/comparefn-shrink.js",
+    "profile": "arraySortAdjust",
+    "sha256": "55d3efbcbe0c5a6c3e419086d77d49177f85ca0d50cfc1e103d93c46f9b422a6"
+  },
+  {
+    "path": "test/built-ins/Array/prototype/toLocaleString/resizable-buffer.js",
+    "profile": "arrayLocaleResize",
+    "sha256": "0ab2ab5dd1a500fd11254e72ea77b14c2bd8971a52fd1bcb25730530c1cd12d3"
+  },
+  {
+    "path": "test/built-ins/Array/prototype/toLocaleString/user-provided-tolocalestring-grow.js",
+    "profile": "arrayLocaleResize",
+    "sha256": "f1e230eab2c1268e58e880c513c262b5b245c3266eac6ccaebc2c8a3000022c5"
+  },
+  {
+    "path": "test/built-ins/Array/prototype/toLocaleString/user-provided-tolocalestring-shrink.js",
+    "profile": "arrayLocaleResize",
+    "sha256": "796db74e847333ca59642f720d0dbf58e8a9d937665762ee506b644a641afc8f"
   }
 ]
