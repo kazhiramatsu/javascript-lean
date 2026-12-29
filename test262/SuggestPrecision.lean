@@ -1,3 +1,4 @@
+import Test262TemporalUnitOrder
 import Test262TemporalPrecision
 import Lean.Data.Json
 
@@ -8,6 +9,12 @@ open JsProof.Test262 JsProof.Values
 
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
+  | ["temporalUnitOrder"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalUnitOrder.lexAll body | none
+    let p ← TemporalUnitOrder.parse ts
+    guard (TemporalUnitOrder.check p)
+    return kind
   | ["temporalPrecision"] => do
     guard (headerOK header)
     let .ok ts := TemporalPrecision.lexAll body | none
