@@ -47230,5 +47230,10 @@
     "test/built-ins/TypedArray/prototype/reverse/immutable-buffer.js",
     "test/built-ins/TypedArray/prototype/set/immutable-buffer.js",
     "test/built-ins/TypedArray/prototype/sort/immutable-buffer.js"
+  ],
+  "typedImmutableSpecies": [
+    "test/built-ins/TypedArray/prototype/filter/speciesctor-destination-backed-by-immutable-buffer.js",
+    "test/built-ins/TypedArray/prototype/map/speciesctor-destination-backed-by-immutable-buffer.js",
+    "test/built-ins/TypedArray/prototype/slice/speciesctor-destination-backed-by-immutable-buffer.js"
   ]
 }

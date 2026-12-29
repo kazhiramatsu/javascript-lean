@@ -17,6 +17,7 @@ import Test262TypedSetResize
 import Test262TypedSetCastResize
 import Test262TypedSetRetry
 import Test262TypedImmutableGate
+import Test262TypedImmutableSpecies
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -184,6 +185,14 @@ private def typedImmutableGateCandidate (body : String) : Bool :=
     | some p => TypedImmutableGate.verify p
     | none => false
 
+private def typedImmutableSpeciesCandidate (body : String) : Bool :=
+  match TypedImmutableSpecies.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedImmutableSpecies.parse ts with
+    | some p => TypedImmutableSpecies.verify p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedFromDetach"] => do
@@ -269,6 +278,10 @@ private def choose (kind header body : String) : Option String :=
   | ["typedImmutableGate"] => do
     guard (headerOK header)
     guard (typedImmutableGateCandidate body)
+    return kind
+  | ["typedImmutableSpecies"] => do
+    guard (headerOK header)
+    guard (typedImmutableSpeciesCandidate body)
     return kind
   | _ => none
 

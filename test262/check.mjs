@@ -4106,8 +4106,14 @@ const modules = [
   "ObjectTypedImmutable", "ObjectTypedImmutableBytes", "Test262TypedImmutableGateSyntax",
   "Test262TypedImmutableGateRead", "Test262TypedImmutableGateConvert",
   "Test262TypedImmutableGatePrepare", "Test262TypedImmutableGateRun", "Test262TypedImmutableGate",
+  "ObjectTypedImmutableCreate", "Test262TypedImmutableSpeciesSyntax",
+  "Test262TypedImmutableSpeciesRead", "Test262TypedImmutableSpeciesInput",
+  "Test262TypedImmutableSpeciesRealm", "Test262TypedImmutableSpeciesFilter",
+  "Test262TypedImmutableSpeciesSlice", "Test262TypedImmutableSpeciesRun",
+  "Test262TypedImmutableSpeciesContrast", "Test262TypedImmutableSpecies",
 ];
 const checks = [
+  "Test262TypedImmutableSpeciesTests",
   "Test262TypedImmutableGateTests",
   "Test262IteratorProposalArraysAudit", "Test262IteratorProposalArraysBoundary",
   "Test262IteratorProposalArraysOrdinary", "Test262IteratorProposalArraysWrong",
@@ -7701,6 +7707,7 @@ const profiles = {
   typedSetCastResize: { phase: "positive", template: "TypedSetCastResize", includes: ["compareArray.js"] },
   typedSetRetry: { phase: "positive", template: "TypedSetRetry", includes: ["testTypedArray.js"] },
   typedImmutableGate: { phase: "positive", template: "TypedImmutableGate", includes: ["testTypedArray.js","compareArray.js"] },
+  typedImmutableSpecies: { phase: "positive", template: "TypedImmutableSpecies", includes: ["testTypedArray.js","compareArray.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
