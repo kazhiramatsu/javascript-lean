@@ -32,6 +32,10 @@ const cases = new Map([
   ["test/built-ins/Error/prototype/stack/getter-cross-realm.js",{"sha256":"b2241461c9df86beacaa9a831f2d9a6977901d5e440d0fa66879696049250636","kind":"get","probes":7,"profile":"stackAccessForeign","features":["error-stack-accessor","cross-realm"],"harness":["assert.js","sta.js"]}],
   ["test/built-ins/Error/prototype/stack/getter-no-error-data.js",{"sha256":"2121fae24c46b62f2c4a344216541b617a632d445d3e868b61952bf389c92fb8","kind":"get","probes":18,"profile":"stackAccessPlain","features":["error-stack-accessor"],"harness":["assert.js","sta.js"]}],
   ["test/built-ins/Error/prototype/stack/getter-receiver-is-proxy.js",{"sha256":"7c123da652d10d42aad01c61a169f7fadedd265583a95dfe5ea1cc2ea1dd4fc0","kind":"get","probes":4,"profile":"stackAccessProxy","features":["error-stack-accessor","Proxy","Reflect"],"harness":["assert.js","sta.js","proxyTrapsHelper.js"]}],
+  ["test/built-ins/Error/prototype/stack/setter-no-argument.js",{"sha256":"1f3c62ab5dd7f76f0ccb6927e9a907670ecc5d0fe2ca9bedf5d33d37794f6b39","kind":"set","probes":7,"profile":"stackAccessGuard","features":["error-stack-accessor"],"harness":["assert.js","sta.js","nativeErrors.js"]}],
+  ["test/built-ins/Error/prototype/stack/setter-non-extensible-receiver.js",{"sha256":"6a1a2dcce3594f930ff6fd464c91e3ea4882dac4e193e1d50fc5247dea81cec0","kind":"set","probes":66,"profile":"stackAccessGuard","features":["error-stack-accessor"],"harness":["assert.js","sta.js","nativeErrors.js"]}],
+  ["test/built-ins/Error/prototype/stack/setter-non-string-value.js",{"sha256":"5c936dc4f732c6075f3daf34f3ddd5829871c6e70182228689d3d3624ed0ce49","kind":"set","probes":77,"profile":"stackAccessGuard","features":["error-stack-accessor"],"harness":["assert.js","sta.js","nativeErrors.js"]}],
+  ["test/built-ins/Error/prototype/stack/setter-own-accessor.js",{"sha256":"457a08187469475f7555d476d7ccf032e87e20eaf6b99789267ec4a50e392e61","kind":"set","probes":14,"profile":"stackAccessGuard","features":["error-stack-accessor"],"harness":["assert.js","sta.js","nativeErrors.js"]}],
 ]);
 
 export const stackAccessProfile = path => cases.get(path)?.profile;

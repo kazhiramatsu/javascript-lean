@@ -50093,6 +50093,7 @@
   "stackAccessForeign": [],
   "stackAccessPlain": [],
   "stackAccessProxy": [],
+  "stackAccessGuard": [],
   "mathSumClose": [],
   "generatorResource": [
     "test/language/statements/using/initializer-disposed-at-end-of-generatorbody.js"
@@ -51400,5 +51401,41 @@
     "test/built-ins/String/prototype/replace/S15.5.4.11_A1_T11.js",
     "test/built-ins/String/prototype/replace/S15.5.4.11_A1_T12.js",
     "test/built-ins/String/prototype/replace/S15.5.4.11_A1_T13.js"
+  ],
+  "temporalLeap": [
+    "test/built-ins/Temporal/Instant/compare/leap-second.js",
+    "test/built-ins/Temporal/Instant/from/leap-second.js",
+    "test/built-ins/Temporal/Instant/prototype/equals/leap-second.js",
+    "test/built-ins/Temporal/PlainDate/compare/leap-second.js",
+    "test/built-ins/Temporal/PlainDate/prototype/toZonedDateTime/leap-second.js",
+    "test/built-ins/Temporal/PlainDateTime/compare/leap-second.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/equals/leap-second.js",
+    "test/built-ins/Temporal/PlainMonthDay/prototype/equals/leap-second.js",
+    "test/built-ins/Temporal/PlainTime/compare/leap-second.js",
+    "test/built-ins/Temporal/PlainTime/prototype/equals/leap-second.js",
+    "test/built-ins/Temporal/PlainYearMonth/compare/leap-second.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/equals/leap-second.js",
+    "test/built-ins/Temporal/ZonedDateTime/compare/leap-second.js",
+    "test/built-ins/Temporal/ZonedDateTime/from/leap-second.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/equals/leap-second.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/withPlainTime/leap-second.js"
+  ],
+  "temporalLeapHelper": [
+    "test/built-ins/Temporal/Instant/prototype/since/leap-second.js",
+    "test/built-ins/Temporal/Instant/prototype/until/leap-second.js",
+    "test/built-ins/Temporal/PlainDate/prototype/toPlainDateTime/leap-second.js",
+    "test/built-ins/Temporal/PlainDateTime/from/leap-second.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/since/leap-second.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/until/leap-second.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/withPlainTime/leap-second.js",
+    "test/built-ins/Temporal/PlainMonthDay/from/leap-second.js",
+    "test/built-ins/Temporal/PlainTime/from/leap-second.js",
+    "test/built-ins/Temporal/PlainTime/prototype/since/leap-second.js",
+    "test/built-ins/Temporal/PlainTime/prototype/until/leap-second.js",
+    "test/built-ins/Temporal/PlainYearMonth/from/leap-second.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/since/leap-second.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/until/leap-second.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/since/leap-second.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/until/leap-second.js"
   ]
 }
