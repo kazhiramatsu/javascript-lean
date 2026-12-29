@@ -199,6 +199,9 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
       return [f.path, { ...row, path:f.path, sha256:f.sha256, features:["iterator-helpers"],
         includes, harness:[...row.harness,...includes] }];
     }
+    if (f.profile === "dateClockPair") return [f.path, {
+      ...row,path:f.path,sha256:f.sha256,features:[],
+    }];
     if (f.profile === "proxyEnumerate") return [f.path, {
       ...row,path:f.path,sha256:f.sha256,features:["Proxy","Symbol","Symbol.iterator"],
       includes:["compareArray.js"],harness:[...row.harness,"compareArray.js"],
@@ -514,11 +517,11 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.divergences.files, 0);
   assert.equal(summary.moduleOutcomes.positive.diagnostics,1);
   assert.equal(summary.moduleOutcomes.positive.matched,0);
-  assert.deepEqual(summary.findings, { files: 471, variants: 895 });
+  assert.deepEqual(summary.findings, { files: 472, variants: 897 });
   assert.equal(summary.pending["Proposal difference"], 132);
   assert.equal(summary.pending["Implementation-defined rendering"], 28);
   assert.equal(summary.pending["Implementation-defined approximation"], 24);
-  assert.equal(summary.pending["Host assumption"], 115);
+  assert.equal(summary.pending["Host assumption"], 116);
   assert.equal(summary.pending["Enumeration order"], 2);
   assert.equal(summary.pending["Global binding"], 2);
   assert.equal(summary.pending["Declaration completion"], 32);
@@ -934,6 +937,14 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
     }
   }
   assert.match(notes,/Proxy keys visited as 012/);
+  assert.match(notes,/A two-second gap fails the first assertion/);
+  const clockPair = reports.find(f => f.profile === "dateClockPair");
+  for (const patch of [{ includes:["compareArray.js"] },{ flags:["onlyStrict"] },{ modes:["strict"] },
+    { harness:[] },{ features:["Temporal"] },{ sha256:"" }]) {
+    const changed = new Map(files);
+    changed.set(clockPair.path,{...files.get(clockPair.path),...patch});
+    assert.throws(() => coverage({...corpus,files:changed},[],[],[],reports));
+  }
   const proxyKeys = reports.find(f => f.profile === "proxyEnumerate");
   for (const patch of [{ includes:[] },{ flags:["noStrict"] },{ modes:["strict"] },
     { harness:row.harness },{ features:["Proxy"] },{ sha256:"" }]) {

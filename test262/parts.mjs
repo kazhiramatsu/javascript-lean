@@ -430,6 +430,8 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "proxyRevoke" ||
         profile === "errorCause" || profile === "errorCauseNative" ||
         profile === "temporalCarry" ||
+        profile === "dateClockPair" ||
+        profile === "errorSequence" || profile === "errorSequenceArray" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;

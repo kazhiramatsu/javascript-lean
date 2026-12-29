@@ -322,6 +322,9 @@ The [callback proof](../lean/Test262TypedCallback.lean) quantifies over the muta
   cover Error, AggregateError and the native error families. Replaying
   each property probe includes checking its descriptor and the
   observable changes left by the helper.
+- [Error initialization order](../lean/Test262ErrorSequence.lean)
+  verifies the order of message conversion and cause lookup. A throwing
+  trap or getter propagates its original exception before later effects.
 - [Global function bindings](../lean/Test262NumericBinding.lean) check the name, length and descriptors of numeric built-ins. The model follows deletion and restoration, checks enumeration and proves why invoking these functions with `new` throws.
 - [Typed views in concat](../lean/Test262ArrayViewConcat.lean) check indexed copies, retained holes, unsigned conversions and exact floating-point storage. Both scripts use `Math.pow` for their divisors. Their proofs explicitly require a representable remainder, so the two results remain diagnostics.
 - [Sorting after an exception](../lean/Test262ArraySortAbort.lean) checks the first thrown value, the inherited getter and the absence of later writes. The comparison tests require enough calls to reach the throw. A getter that throws during collection needs no such assumption.
@@ -1226,6 +1229,11 @@ The [diagnostic inventory](diagnostics.json) pins the digest of each source. The
   the order of keys in `for-in`. Swapping the first two keys breaks the
   assertion. The `for-of` and manual iterator checks are independent of
   this choice. The diagnostic is excluded from conformance coverage.
+- [Paired Date clock readings](../lean/Test262DateClockPair.lean)
+  compare fourteen direct calls with fourteen zero-argument constructions.
+  Assuming UTC and native parsing of the displayed strings, readings
+  within one second pass. A two-second separation refutes the first
+  assertion. The observer checks the original and three controlled gaps.
 - [TypedArray enumeration](../lean/Test262ForInResize.lean) checks a fixed-length view over a resizable buffer. The [ES2025 ordering rule](https://tc39.es/ecma262/2025/multipage/ecmascript-language-statements-and-declarations.html#sec-enumerate-object-properties) exempts TypedArrays from the ordinary iterator order. The proof gives both a successful `012` trace and a permitted `021` counterexample. The [observer](for-in-resize.mjs) runs each mode in pristine and instrumented realms.
 - [Native function rendering](../lean/Test262AsyncRendering.lean) examines twelve sources involving bound functions, proxies and symbol names. A permitted spelling can fall outside the pinned matcher. The [observer](async-rendering.mjs) checks the grammar witnesses and the actual rendering separately.
 - [Iterator limit validation](../lean/ObjectIteratorLimit.lean) distinguishes the [ES2025 rule](https://tc39.es/ecma262/2025/multipage/control-abstraction-objects.html#sec-iterator.prototype.drop) from the draft rules for [drop](https://tc39.es/ecma262/multipage/control-abstraction-objects.html#sec-iterator.prototype.drop) and [take](https://tc39.es/ecma262/multipage/control-abstraction-objects.html#sec-iterator.prototype.take). The draft rejects finite values above `Number.MAX_SAFE_INTEGER` before getting `next`. Infinity still passes. [Six diagnostic receipts](../lean/Test262IteratorGuard.lean) require every assertion to pass under the draft and locate the first failed assertion under ES2025. The [native observer](iterator-edition.mjs) checks the exact failure in a fresh realm, then records the calls in a second realm. [The boundary probe](https://github.com/kazhiramatsu/javascript-lean/actions/runs/52201005546) covers both pinned engines. These diagnostics stay outside proof coverage.

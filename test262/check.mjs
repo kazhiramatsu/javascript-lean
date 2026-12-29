@@ -5109,8 +5109,16 @@ const modules = [
   "ObjectTemporalCarrySettings", "ObjectTemporalCarryMonth", "ObjectTemporalCarryClock",
   "ObjectTemporalCarryCompute", "Test262TemporalCarryCall", "Test262TemporalCarryProgram",
   "Test262TemporalCarry",
+  "Test262AsiChunk", "Test262DateClockDifference", "Test262DateClockPairRun",
+  "Test262DateClockDiagnostic", "Test262DateClockPairRead", "Test262DateClockPair",
+  "Test262ErrorSequencePhases", "Test262ErrorSequenceRealm", "Test262ErrorSequenceAccess",
+  "Test262ErrorSequenceOrder", "Test262ErrorSequenceConvert", "Test262ErrorSequenceOptions",
+  "Test262ErrorSequenceRead", "Test262ErrorSequence",
 ];
 const checks = [
+  "Test262ErrorSequenceTests",
+  "Test262DateClockPairAudit", "Test262DateClockPairBoundary", "Test262DateClockPairOrdinary",
+  "Test262DateClockPairWrong",
   "Test262TemporalCarryTests",
   "Test262ErrorCauseTests",
   "Test262ProxyRevokeTests",
@@ -7626,6 +7634,8 @@ const profiles = {
   errorIdentityDynamic: { phase: "positive", template: "ErrorIdentityDynamic" },
   errorCause: { phase: "positive", template: "ErrorCause", includes: ["propertyHelper.js"] },
   errorCauseNative: { phase: "positive", template: "ErrorCauseNative", includes: ["propertyHelper.js","nativeErrors.js"] },
+  errorSequence: { phase: "positive", template: "ErrorSequence" },
+  errorSequenceArray: { phase: "positive", template: "ErrorSequenceArray", includes: ["compareArray.js"] },
   mathSqrt: { phase: "positive", template: "MathSqrt" },
   scalarConstructor: { phase: "positive", template: "ScalarConstructor" },
   scalarConstructorProbe: { phase: "positive", template: "ScalarConstructorProbe", includes: ["propertyHelper.js"] },
@@ -12668,6 +12678,7 @@ export function selectorFor(kind) {
   if (["errorPrototype","errorPrototypeProperty"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["errorIdentity","errorIdentityConstructor","errorIdentityCross","errorIdentityDynamic"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["errorCause","errorCauseNative"].includes(kind)) return "test262/SuggestScalar.lean";
+  if (["errorSequence","errorSequenceArray"].includes(kind)) return "test262/SuggestScalar.lean";
   if (kind === "mathSqrt") return "test262/SuggestScalar.lean";
   if (kind.startsWith("scalarConstructor")) return "test262/SuggestScalar.lean";
   if (kind === "yieldRelation") return "test262/SuggestYieldSteps.lean";
