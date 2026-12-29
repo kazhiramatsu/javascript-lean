@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 
+const html = /^String\/prototype\/(?:anchor|big|blink|bold|fixed|fontcolor|fontsize|italics|link|small|strike|sub|sup)\/(?:B\.2\.3\.(?:[2-9]|1[0-4])|this-val-tostring-err|attr-tostring-err)\.js$/;
 const prefix = "test/annexB/built-ins/";
 const string = /^String\/prototype\/(?:anchor|big|blink|bold|fixed|fontcolor|fontsize|italics|link|small|strike|sub|sup)\/(?:length|name|prop-desc|not-a-constructor)\.js$/;
 const trim = /^String\/prototype\/trim(?:Left|Right)\/(?:length|name|prop-desc)\.js$/;
@@ -11,6 +12,7 @@ const global = /^(?:un)?escape\/(?:length|name)\.js$/;
 export function annexMethod(path) {
   if (!path.startsWith(prefix)) return;
   const site = path.slice(prefix.length);
+  if (html.test(site)) return "annexHtml";
   if (string.test(site) || trim.test(site) || date.test(site) || global.test(site))
     return site.endsWith("/not-a-constructor.js") ? "annexConstructors" : "annexMethods";
 }
@@ -26,5 +28,9 @@ export function validateAnnexMethod(row,profile) {
       features.push(row.path.includes("/trimLeft/") ? "String.prototype.trimStart" : "String.prototype.trimEnd");
   }
   assert.deepEqual(row.features,features,row.path);
+  if (profile === "annexHtml") {
+    assert.deepEqual(row.includes,[],row.path);
+    return;
+  }
   assert.deepEqual(row.includes,[profile === "annexConstructors" ? "isConstructor.js" : "propertyHelper.js"],row.path);
 }

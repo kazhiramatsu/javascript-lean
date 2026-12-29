@@ -169,6 +169,7 @@ const groups = {
   ReplayTemporalRejectLoop: ["TemporalRejectLoop"],
   ReplayTemporalDurationReject: ["TemporalDurationReject"],
   ReplayTemporalFraction: ["TemporalFraction"],
+  ReplayAnnexHtml: ["AnnexHtml"],
   ReplayAnnexMethods: ["AnnexMethods","AnnexConstructors"],
   ReplayTemporalAlias: ["TemporalAlias"],
   ReplayTemporalFault: ["TemporalFault"],
@@ -1614,6 +1615,7 @@ const groups = {
   ReplayArrayConfigGuard: ["ArrayConfigGuard"],
   ReplayArrayHiddenIndex: ["ArrayHiddenIndex"],
   ReplayArrayPrototypeIndex: ["ArrayPrototypeIndex"],
+  ReplayArrayWritableProbe: ["ArrayWritableProbe"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

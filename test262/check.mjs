@@ -4754,8 +4754,15 @@ const modules = [
   "Test262ArrayPrototypeIndex",
   "Test262ArraySparseSpliceRead", "Test262ArraySparseSpliceRealm", "Test262ArraySparseSpliceTraps",
   "Test262ArraySparseSpliceCut", "Test262ArraySparseSplice", "Test262ArraySparseSpliceStage",
+  "Test262AnnexHtmlText", "Test262AnnexHtmlRun", "Test262AnnexHtmlProgram", "Test262AnnexHtmlRead",
+  "Test262AnnexHtml",
+  "Test262ArrayWritableProbeCalls", "Test262ArrayWritableProbeRun", "Test262ArrayWritableProbeRead",
+  "Test262ArrayWritableProbe",
 ];
 const checks = [
+  "Test262ArrayWritableProbeAudit", "Test262ArrayWritableProbeBoundary",
+  "Test262ArrayWritableProbeOrdinary", "Test262ArrayWritableProbeWrong",
+  "Test262AnnexHtmlTests",
   "Test262ArraySparseSpliceTests",
   "Test262ArrayPrototypeIndexAudit", "Test262ArrayPrototypeIndexBoundary",
   "Test262ArrayPrototypeIndexOrdinary", "Test262ArrayPrototypeIndexWrong",
@@ -7011,6 +7018,7 @@ const moduleGraphs = new Set([
 const profiles = {
   positive: { phase: "positive", template: "Positive" },
   classes: { phase: "positive", template: "Class" },
+  annexHtml: { phase: "positive", template: "AnnexHtml" },
   annexMethods: { phase: "positive", template: "AnnexMethods", includes: ["propertyHelper.js"] },
   annexConstructors: { phase: "positive", template: "AnnexConstructors", includes: ["isConstructor.js"] },
   properties: { phase: "positive", template: "Properties", includes: ["propertyHelper.js"] },
@@ -8296,6 +8304,7 @@ const profiles = {
   arrayConfigGuard: { phase: "positive", template: "ArrayConfigGuard" },
   arrayHiddenIndex: { phase: "positive", template: "ArrayHiddenIndex" },
   arrayPrototypeIndex: { phase: "positive", template: "ArrayPrototypeIndex" },
+  arrayWritableProbe: { phase: "positive", template: "ArrayWritableProbe", includes: ["propertyHelper.js"] },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -9188,6 +9197,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/Object/defineProperty/15.2.3.6-4-195.js","arrayWritableProbe"],
   ["test/built-ins/Object/defineProperty/15.2.3.6-4-191.js","arrayPrototypeIndex"],
   ["test/built-ins/Object/defineProperties/15.2.3.7-6-a-203.js","arrayHiddenIndex"],
   ["test/built-ins/Object/defineProperty/redefine-length-with-various-values-and-configurable-true.js","arrayConfigGuard"],
@@ -9297,6 +9307,7 @@ export function route(row, profile) {
   assert.ok(!isDiagnostic(row.path), "diagnostic cannot receive coverage " + row.path);
   assert.ok(Object.hasOwn(profiles, profile), "unknown proof profile " + profile);
   assert.equal(row.phase, profiles[profile].phase, row.path);
+  if (profile === "annexHtml") validateAnnexMethod(row,profile);
   if (profile === "annexMethods" || profile === "annexConstructors") validateAnnexMethod(row,profile);
   if (arrayEffectsProfiles.has(profile)) {
     assert.equal(arrayEffectsTargets.get(row.path),profile,row.path);
@@ -11536,6 +11547,7 @@ export function selectorFor(kind) {
   if (atomicRetryProfile(kind)) return "test262/SuggestCall.lean";
   if (atomicAgentProfile(kind)) return "test262/SuggestCall.lean";
   if (asyncAtomicAgentProfile(kind)) return "test262/SuggestAgentJobs.lean";
+  if (kind === "annexHtml") return "test262/SuggestAnnexMethods.lean";
   if (kind === "annexMethods" || kind === "annexConstructors") return "test262/SuggestAnnexMethods.lean";
   if (kind === "temporalFraction" || kind === "temporalDurationReject" || kind === "temporalRejectLoop" || kind === "temporalFuture" || kind === "temporalAlias" || kind === "temporalFault" || kind === "temporalYearTable" || kind === "temporalSpan" || kind === "temporalCycle" || kind === "temporalOrdinal") return "test262/SuggestCivil.lean";
   if (distanceProfiles.has(kind) || moveProfiles.has(kind) || kind === "temporalBoundary" || kind === "temporalChain" || kind === "temporalSeries" || kind === "temporalEnd" || kind === "temporalDay" || kind === "temporalMerge") return "test262/SuggestCivil.lean";

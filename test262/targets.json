@@ -49923,5 +49923,40 @@
   ],
   "arrayPrototypeIndex": [
     "test/built-ins/Object/defineProperty/15.2.3.6-4-191.js"
+  ],
+  "annexHtml": [
+    "test/annexB/built-ins/String/prototype/anchor/B.2.3.2.js",
+    "test/annexB/built-ins/String/prototype/anchor/attr-tostring-err.js",
+    "test/annexB/built-ins/String/prototype/anchor/this-val-tostring-err.js",
+    "test/annexB/built-ins/String/prototype/big/B.2.3.3.js",
+    "test/annexB/built-ins/String/prototype/big/this-val-tostring-err.js",
+    "test/annexB/built-ins/String/prototype/blink/B.2.3.4.js",
+    "test/annexB/built-ins/String/prototype/blink/this-val-tostring-err.js",
+    "test/annexB/built-ins/String/prototype/bold/B.2.3.5.js",
+    "test/annexB/built-ins/String/prototype/bold/this-val-tostring-err.js",
+    "test/annexB/built-ins/String/prototype/fixed/B.2.3.6.js",
+    "test/annexB/built-ins/String/prototype/fixed/this-val-tostring-err.js",
+    "test/annexB/built-ins/String/prototype/fontcolor/B.2.3.7.js",
+    "test/annexB/built-ins/String/prototype/fontcolor/attr-tostring-err.js",
+    "test/annexB/built-ins/String/prototype/fontcolor/this-val-tostring-err.js",
+    "test/annexB/built-ins/String/prototype/fontsize/B.2.3.8.js",
+    "test/annexB/built-ins/String/prototype/fontsize/attr-tostring-err.js",
+    "test/annexB/built-ins/String/prototype/fontsize/this-val-tostring-err.js",
+    "test/annexB/built-ins/String/prototype/italics/B.2.3.9.js",
+    "test/annexB/built-ins/String/prototype/italics/this-val-tostring-err.js",
+    "test/annexB/built-ins/String/prototype/link/B.2.3.10.js",
+    "test/annexB/built-ins/String/prototype/link/attr-tostring-err.js",
+    "test/annexB/built-ins/String/prototype/link/this-val-tostring-err.js",
+    "test/annexB/built-ins/String/prototype/small/B.2.3.11.js",
+    "test/annexB/built-ins/String/prototype/small/this-val-tostring-err.js",
+    "test/annexB/built-ins/String/prototype/strike/B.2.3.12.js",
+    "test/annexB/built-ins/String/prototype/strike/this-val-tostring-err.js",
+    "test/annexB/built-ins/String/prototype/sub/B.2.3.13.js",
+    "test/annexB/built-ins/String/prototype/sub/this-val-tostring-err.js",
+    "test/annexB/built-ins/String/prototype/sup/B.2.3.14.js",
+    "test/annexB/built-ins/String/prototype/sup/this-val-tostring-err.js"
+  ],
+  "arrayWritableProbe": [
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-195.js"
   ]
 }
