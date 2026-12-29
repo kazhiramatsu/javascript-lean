@@ -5013,8 +5013,23 @@ const modules = [
   "Test262GlobalVisibilityRun", "Test262GlobalVisibilityRead", "Test262GlobalVisibility",
   "ObjectTemporalUnitOrderPairs", "Test262TemporalUnitOrderExecute",
   "Test262TemporalUnitOrderProgram", "Test262TemporalUnitOrderRead", "Test262TemporalUnitOrder",
+  "ObjectStringFieldPrefix", "ObjectDateDisplayYear", "Test262DateDisplayYearField",
+  "Test262DateDisplayYearPolicy", "Test262DateDisplayYearRun", "Test262DateDisplayYearRead",
+  "Test262DateDisplayYear",
+  "Test262DateDisplayYearZone",
+  "Test262DateCalendarReads", "Test262DateParseLimitRun", "Test262DateParseLimitRead",
+  "Test262DateParseLimit",
+  "ObjectDateReduced", "Test262DateReducedRun", "Test262DateReducedRead", "Test262DateReduced",
 ];
 const checks = [
+  "Test262DateReducedAudit", "Test262DateReducedBoundary", "Test262DateReducedOrdinary",
+  "Test262DateReducedWrong",
+  "Test262DateParseLimitAudit", "Test262DateParseLimitBoundary", "Test262DateParseLimitOrdinary",
+  "Test262DateParseLimitWrong",
+  "Test262DateDisplayYearZoneAudit", "Test262DateDisplayYearZoneBoundary",
+  "Test262DateDisplayYearZoneOrdinary", "Test262DateDisplayYearZoneWrong",
+  "Test262DateDisplayYearAudit", "Test262DateDisplayYearBoundary", "Test262DateDisplayYearOrdinary",
+  "Test262DateDisplayYearWrong",
   "Test262TemporalUnitOrderTests",
   "Test262GlobalVisibilityTests",
   "Test262MathApproxTests",
@@ -8800,6 +8815,10 @@ const profiles = {
   dateJSONResult: { phase: "positive", template: "DateJSONResult" },
   dateDisplayInvalid: { phase: "positive", template: "DateDisplayInvalid" },
   dateEnglish: { phase: "positive", template: "DateEnglish" },
+  dateDisplayYear: { phase: "positive", template: "DateDisplayYear" },
+  dateDisplayYearZone: { phase: "positive", template: "DateDisplayYearZone" },
+  dateParseLimit: { phase: "positive", template: "DateParseLimit" },
+  dateReduced: { phase: "positive", template: "DateReduced" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -9696,6 +9715,12 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/Date/15.9.1.15-1.js","dateReduced"],
+  ["test/built-ins/Date/parse/without-utc-offset.js","dateReduced"],
+  ["test/built-ins/Date/parse/time-value-maximum-range.js","dateParseLimit"],
+  ["test/built-ins/Date/prototype/toString/negative-year.js","dateDisplayYearZone"],
+  ["test/built-ins/Date/prototype/toDateString/negative-year.js","dateDisplayYear"],
+  ["test/built-ins/Date/prototype/toUTCString/negative-year.js","dateDisplayYear"],
   ["test/built-ins/Date/prototype/toUTCString/day-names.js","dateEnglish"],
   ["test/built-ins/Date/prototype/toUTCString/month-names.js","dateEnglish"],
   ["test/built-ins/Date/prototype/toDateString/invalid-date.js","dateDisplayInvalid"],
@@ -10978,7 +11003,7 @@ export function observe({ row, source, profile }, harness) {
   }
   if (profile === "dateConstantUse") dateConstants(harness);
   if (profile === "dateRelative") relativeDate(harness);
-  if (["dateLocalISO", "dateISO", "dateSetGrid", "dateFieldLog", "datePrecision", "dateRelative", "dateConstantUse", "dateAppearance", "dateObjectIdentity", "dateGetter", "dateMutation", "dateSetter", "dateClip", "dateFailure", "dateValue", "dateOrder", "dateOrderArray"].includes(profile)) {
+  if (["dateDisplayYear", "dateDisplayYearZone", "dateReduced", "dateLocalISO", "dateISO", "dateSetGrid", "dateFieldLog", "datePrecision", "dateRelative", "dateConstantUse", "dateAppearance", "dateObjectIdentity", "dateGetter", "dateMutation", "dateSetter", "dateClip", "dateFailure", "dateValue", "dateOrder", "dateOrderArray"].includes(profile)) {
     assert.equal(Intl.DateTimeFormat("en").resolvedOptions().timeZone, "UTC", "Date proofs require TZ=UTC");
   }
   if (profile === "regExpGlobalPrint" || row.path === arrayPrintPath) {

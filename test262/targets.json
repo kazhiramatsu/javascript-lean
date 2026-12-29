@@ -50739,5 +50739,19 @@
     "test/built-ins/Temporal/PlainYearMonth/prototype/until/largestunit-smallestunit-mismatch.js",
     "test/built-ins/Temporal/ZonedDateTime/prototype/since/largestunit-smallestunit-mismatch.js",
     "test/built-ins/Temporal/ZonedDateTime/prototype/until/largestunit-smallestunit-mismatch.js"
+  ],
+  "dateDisplayYear": [
+    "test/built-ins/Date/prototype/toDateString/negative-year.js",
+    "test/built-ins/Date/prototype/toUTCString/negative-year.js"
+  ],
+  "dateDisplayYearZone": [
+    "test/built-ins/Date/prototype/toString/negative-year.js"
+  ],
+  "dateParseLimit": [
+    "test/built-ins/Date/parse/time-value-maximum-range.js"
+  ],
+  "dateReduced": [
+    "test/built-ins/Date/15.9.1.15-1.js",
+    "test/built-ins/Date/parse/without-utc-offset.js"
   ]
 }
