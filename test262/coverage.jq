@@ -1251,6 +1251,7 @@ def classesAndIterators:
   and .profiles.objectAttributesSloppy.files >= 2 and .profiles.objectAttributesSloppy.variants == .profiles.objectAttributesSloppy.files
   and .profiles.objectAttributes.files >= 2 and .profiles.objectAttributes.variants == 2 * .profiles.objectAttributes.files
   and .profiles.typedInput.files >= 10 and .profiles.typedInput.variants == 2 * .profiles.typedInput.files
+  and .profiles.typedInputCells.files >= 6 and .profiles.typedInputCells.variants == 2 * .profiles.typedInputCells.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files

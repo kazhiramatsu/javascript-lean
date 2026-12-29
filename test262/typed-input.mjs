@@ -10,6 +10,9 @@ const helpers = new Map([
 
 const prefix = /^test\/built-ins\/TypedArrayConstructors\/ctors(-bigint)?\/object-arg\/([^/]+)\.js$/;
 const actions = new Map([
+  ["throws-from-property","cellRead"],
+  ["throws-setting-property","cellConvert"],
+  ["throws-setting-symbol-property","cellSymbol"],
   ["iterating-throws","iterator"],
   ["iterator-not-callable-throws","invalid"],
   ["iterator-throws","getter"],
@@ -20,7 +23,8 @@ const actions = new Map([
 function schedule(path) {
   const [,group,stem] = prefix.exec(path) ?? [];
   const kind = actions.get(stem);
-  if (kind) return {path,kind,big:!!group,profile:"typedInput"};
+  if (kind) return {path,kind,big:!!group,
+    profile:kind.startsWith("cell") ? "typedInputCells" : "typedInput"};
 }
 
 export const typedInputProfile = path => schedule(path)?.profile;
@@ -32,7 +36,7 @@ export function typedInputMetadata(row,profile) {
   const features = [...(big ? ["BigInt"] : []),
     ...(kind === "iterator" && !big ? ["generators"] : []),
     ...(["getter","invalid"].includes(kind) ? ["Symbol.iterator"] : []),
-    ...(kind === "symbol" ? ["Symbol"] : []),"TypedArray"];
+    ...(["symbol","cellSymbol"].includes(kind) ? ["Symbol"] : []),"TypedArray"];
   const includes = ["testTypedArray.js"];
   assert.deepEqual([row.phase,row.type,row.flags,row.modes,row.features,row.includes,row.harness],
     ["positive",null,[],["sloppy","strict"],features,includes,["assert.js","sta.js",...includes]],path);
@@ -52,9 +56,11 @@ export function typedInputPlan(row,source,harness,profile) {
 function observe(ctx,{path,kind,big}) {
   const name = big ? "testWithBigIntTypedArrayConstructors" : "testWithTypedArrayConstructors";
   const visits = factoryRoster(ctx,big,true);
-  const expected = ["invalid","symbol"].includes(kind) ? ctx.TypeError : ctx.Test262Error;
+  const cells = kind.startsWith("cell");
+  const expected = ["invalid","symbol","cellSymbol"].includes(kind) ? ctx.TypeError : ctx.Test262Error;
   const count = kind === "invalid" ? 3 : 1;
-  const site = kind === "getter" ? ctx.Symbol.iterator : kind === "size" ? "length" : undefined;
+  const site = kind === "getter" ? ctx.Symbol.iterator : kind === "size" ? "length" :
+    kind === "cellRead" ? "2" : undefined;
   const fresh = new Set();
   let active, calls = 0, cursor = 0, defines = 0;
 
@@ -113,6 +119,38 @@ function observe(ctx,{path,kind,big}) {
     }
   }
 
+  function cellPlan(obj) {
+    const prepared = big && kind !== "cellSymbol";
+    assert.equal(obj.length,4,path);
+    for (const key of ["0","1"]) {
+      assert.equal(Object.hasOwn(obj,key),prepared,path);
+      assert.equal(obj[key],prepared ? 0n : undefined,path);
+    }
+    const d = Object.getOwnPropertyDescriptor(obj,"2");
+    if (kind === "cellRead") assert.equal(typeof d.get,"function",path);
+    if (kind === "cellSymbol") {
+      assert.equal(typeof d.value,"symbol",path);
+      assert.equal(d.value.description,"1",path);
+    }
+    if (kind === "cellConvert" && !fresh.has(d.value)) {
+      fresh.add(d.value);
+      d.value.valueOf = new Proxy(d.value.valueOf,{
+        apply(fn,self,args) {
+          assert.equal(self,d.value,path);
+          assert.equal(args.length,0,path);
+          active.events.push("valueOf");
+          return invoke(fn,self,args);
+        }
+      });
+    }
+    return new Proxy(obj,{
+      get(target,key) {
+        active.events.push(key === ctx.Symbol.iterator ? "iterator" : key);
+        return Reflect.get(target,key,target);
+      }
+    });
+  }
+
   function input(obj) {
     if (kind === "iterator") return generator(obj);
     assert.equal(obj,ctx.obj,path);
@@ -137,6 +175,7 @@ function observe(ctx,{path,kind,big}) {
         assert.ok(active.checking && active.calls === active.checks,path);
         assert.equal(args.length,1,path);
         input(args[0]);
+        if (cells) args[0] = cellPlan(args[0]);
         active.calls++;
         try {
           Reflect.construct(target,args,target);
@@ -179,7 +218,13 @@ function observe(ctx,{path,kind,big}) {
           assert.equal(pair[1].name,row.name,path);
           active = {events:[],calls:0,checks:0,checking:false};
           const result = Reflect.apply(method,receiver,[instrument(row.ctor),pair[1]]);
-          const events = kind === "iterator" ? ["open","next","next"] : site === undefined ? [] : ["get"];
+          let events = kind === "iterator" ? ["open","next","next"] : site === undefined ? [] : ["get"];
+          if (cells) {
+            events = ["iterator","length","0"];
+            if (!big || kind !== "cellSymbol") events.push("1","2");
+            if (kind === "cellRead") events.push("get");
+            if (kind === "cellConvert") events.push("valueOf");
+          }
           assert.deepEqual(active.events,events,path);
           assert.deepEqual([active.calls,active.checks,active.checking],[count,count,false],path);
           active = undefined;
