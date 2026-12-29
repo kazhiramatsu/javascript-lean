@@ -1423,5 +1423,25 @@
     "path": "test/built-ins/Iterator/prototype/includes/iterator-already-exhausted.js",
     "profile": "iteratorProposalResult",
     "sha256": "baa926636a0c39891c921d05f20dec759b4da538f8e1f5b975a3998371bca54c"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/underlying-iterator-advanced-in-parallel.js",
+    "profile": "iteratorProposalInterleave",
+    "sha256": "6568af42b1c930d8cbf158e8cfc22bd5b981586e0fa04ee93084575b8150b61f"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/underlying-iterator-advanced-in-parallel.js",
+    "profile": "iteratorProposalInterleave",
+    "sha256": "5f7e444d0bb2f99387bf3ad7a741c4a6ae49427658a12455feda6b3289eed2b9"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/underlying-iterator-closed-in-parallel.js",
+    "profile": "iteratorProposalInterleave",
+    "sha256": "7c191d22208473b4405b3beddcdfef3ecf79e6ff2ed036c5b1ccfa0a2b30a3ed"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/underlying-iterator-closed-in-parallel.js",
+    "profile": "iteratorProposalInterleave",
+    "sha256": "0edf91c3aec2499046b8a0fc059e93a76a26e722b60004042f913be8811d1da8"
   }
 ]

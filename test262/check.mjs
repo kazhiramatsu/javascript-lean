@@ -4140,8 +4140,13 @@ const modules = [
   "Test262TemporalBoundaryList", "Test262TemporalBoundaryNames", "Test262TemporalBoundaryCheck",
   "Test262TemporalBoundaryNested", "Test262TemporalBoundaryReadback", "Test262TemporalBoundaryInput",
   "Test262TemporalBoundary", "Test262TemporalBoundaryFragments",
+  "Test262IteratorProposalInterleaveState", "Test262IteratorProposalInterleaveFields",
+  "Test262IteratorProposalInterleaveSteps", "Test262IteratorProposalInterleaveTerms",
+  "Test262IteratorProposalInterleaveRead", "Test262IteratorProposalInterleave",
 ];
 const checks = [
+  "Test262IteratorProposalInterleaveAudit", "Test262IteratorProposalInterleaveBoundary",
+  "Test262IteratorProposalInterleaveOrdinary", "Test262IteratorProposalInterleaveWrong",
   "Test262IteratorProposalResultAudit", "Test262IteratorProposalResultBoundary",
   "Test262IteratorProposalResultOrdinary", "Test262IteratorProposalResultWrong",
   "Test262TypedImmutableCreateTests",
