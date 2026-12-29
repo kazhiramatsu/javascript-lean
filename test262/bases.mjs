@@ -361,6 +361,9 @@ const groups = {
   ReplayAccessorCatalogue: [
     "AccessorCatalogue",
   ],
+  ReplayObjectAttributes: [
+    "ObjectAttributesSloppy", "ObjectAttributes",
+  ],
   ReplayEval: [
     "ArrowEnvironmentSloppy", "ArrowEnvironment", "ArrowEnvironmentStrict",
     "ArrowSuper",
@@ -1063,6 +1066,7 @@ const groups = {
   ReplayTypedJoinDetach: ["TypedJoinDetach"],
   ReplayTypedJoinGrowth: ["TypedJoinGrowth"],
   ReplayTypedJoinOnce: ["TypedJoinOnce"],
+  ReplayTypedInput: ["TypedInput"],
   ReplayDescriptorView: ["DescriptorView"],
   ReplayDescriptorLine: ["DescriptorLine"],
   ReplayDescriptorFactory: ["DescriptorFactory"],
@@ -1092,6 +1096,7 @@ const groups = {
   ReplayDescriptorSnapshot: ["DescriptorSnapshot"],
   ReplayDescriptorCallbacks: ["DescriptorCallbacks"],
   ReplayBoundIntrinsic: ["BoundIntrinsic"],
+  ReplayBoundDispatch: ["BoundDispatch"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

@@ -46,6 +46,7 @@ import { typedCtorIndexProfile, typedCtorIndexMetadata, typedCtorIndexPlan } fro
 import { joinResizeProfile, joinResizeMetadata, joinResizePlan } from "./typed-join-resize.mjs";
 import { typedJoinProfile, typedJoinMetadata, typedJoinPlan } from "./typed-join.mjs";
 import { typedWindowProfile, typedWindowMetadata, typedWindowPlan } from "./typed-window.mjs";
+import { typedInputProfile, typedInputMetadata, typedInputPlan } from "./typed-input.mjs";
 import { typedRangeProfile, typedRangeMetadata, typedRangePlan } from "./typed-range.mjs";
 import { typedSetProfile, typedSetMetadata, typedSetPlan } from "./typed-set.mjs";
 import { typedStaticProfile, typedStaticMetadata, typedStaticPlan } from "./typed-static.mjs";
@@ -3457,8 +3458,18 @@ const modules = [
   "Test262TypedJoinResize", "Test262TypedJoinOnce",
   "Test262BoundIntrinsicCall", "Test262BoundIntrinsicInstall", "Test262BoundIntrinsicObserve",
   "Test262BoundIntrinsicRun", "Test262BoundIntrinsicRead", "Test262BoundIntrinsic",
+  "Test262BoundDispatchCore", "Test262BoundDispatchShadow", "Test262BoundDispatchRun",
+  "Test262BoundDispatchRead", "Test262BoundDispatch",
+  "Test262ObjectAttributesLocked", "Test262ObjectAttributesLoop", "Test262ObjectAttributesCreation",
+  "Test262ObjectAttributesOutcome", "Test262ObjectAttributesRead", "Test262ObjectAttributes",
+  "ObjectTypedInput", "ObjectTypedInputRun", "Test262TypedInputRead", "Test262TypedInputRealm",
+  "Test262TypedInput",
 ];
 const checks = [
+  "Test262TypedInputTests",
+  "Test262ObjectAttributesTests",
+  "Test262BoundDispatchAudit", "Test262BoundDispatchOrdinary", "Test262BoundDispatchWrong",
+  "Test262BoundDispatchBoundary",
   "Test262BoundIntrinsicAudit", "Test262BoundIntrinsicOrdinary", "Test262BoundIntrinsicWrong",
   "Test262BoundIntrinsicBoundary",
 
@@ -6474,6 +6485,10 @@ const profiles = {
   typedJoinGrowth: { phase: "positive", template: "TypedJoinGrowth", includes: ["resizableArrayBufferUtils.js"] },
   typedJoinOnce: { phase: "positive", template: "TypedJoinOnce", includes: [] },
   boundIntrinsic: { phase: "positive", template: "BoundIntrinsic" },
+  boundDispatch: { phase: "positive", template: "BoundDispatch" },
+  objectAttributesSloppy: { phase: "positive", template: "ObjectAttributesSloppy" },
+  objectAttributes: { phase: "positive", template: "ObjectAttributes" },
+  typedInput: { phase: "positive", template: "TypedInput", includes: ["testTypedArray.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6585,6 +6600,9 @@ const typedWindowProfiles = new Set([
   "typedWindowSizes",
   "typedWindowGate",
   "typedWindow",
+]);
+const typedInputProfiles = new Set([
+  "typedInput",
 ]);
 const typedRangeProfiles = new Set([
   "typedRangeReturn",
@@ -6754,6 +6772,7 @@ export function route(row, profile) {
   if (profile === "typedJoinGrowth" || profile === "typedJoinOnce") return joinResizeMetadata(row,profile);
   if (typedJoinProfiles.has(profile)) return typedJoinMetadata(row,profile);
   if (typedWindowProfiles.has(profile)) return typedWindowMetadata(row,profile);
+  if (typedInputProfiles.has(profile)) return typedInputMetadata(row,profile);
   if (typedRangeProfiles.has(profile)) return typedRangeMetadata(row,profile);
   if (typedSetProfiles.has(profile)) return typedSetMetadata(row,profile);
   if (typedStaticProfiles.has(profile)) return typedStaticMetadata(row,profile);
@@ -6951,7 +6970,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,sloppy ? ["noStrict"] : [],row.path);
     assert.deepEqual(row.modes,sloppy ? ["sloppy"] : ["sloppy","strict"],row.path);
   }
-  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper","descriptorFactory","descriptorFactoryHelper","descriptorBag","descriptorMirror","descriptorReceiver","descriptorReceiverHelper","prototypeObservation","prototypeObservationHelper","prototypeChain","prototypeChainHelper","descriptorRecoveryHelper","descriptorHidden","entryFailure","entryArray","entryArrayHelper","entryArrayCompare","entrySequence","entrySequenceCompare","prototypeChange","prototypeAccessor","prototypeBoundary","prototypeBoundaryLegacy","prototypeAttributes","boundNewTarget","boundMetadata","boundMetadataHelper","reflectAbrupt","reflectData","reflectDataHelper","reflectDataCompare","reflectSetter","reflectExtensible","reflectConstruct","objectIdentity","descriptorSnapshotHelper","descriptorCallbacks","boundIntrinsic","descriptorLine"].includes(profile)) {
+  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper","descriptorFactory","descriptorFactoryHelper","descriptorBag","descriptorMirror","descriptorReceiver","descriptorReceiverHelper","prototypeObservation","prototypeObservationHelper","prototypeChain","prototypeChainHelper","descriptorRecoveryHelper","descriptorHidden","entryFailure","entryArray","entryArrayHelper","entryArrayCompare","entrySequence","entrySequenceCompare","prototypeChange","prototypeAccessor","prototypeBoundary","prototypeBoundaryLegacy","prototypeAttributes","boundNewTarget","boundMetadata","boundMetadataHelper","reflectAbrupt","reflectData","reflectDataHelper","reflectDataCompare","reflectSetter","reflectExtensible","reflectConstruct","objectIdentity","descriptorSnapshotHelper","descriptorCallbacks","boundIntrinsic","boundDispatch","descriptorLine"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.deepEqual(row.modes, ["sloppy","strict"], row.path);
   }
@@ -7429,6 +7448,7 @@ export function observe({ row, source, profile }, harness) {
   const stringsForResize = !!rab || profile === "typedJoinGrowth";
   const typed = joinResize ?? (typedJoinProfiles.has(profile) ? typedJoinPlan(row,source,harness,profile)
     : typedWindowProfiles.has(profile) ? typedWindowPlan(row,source,harness,profile)
+    : typedInputProfiles.has(profile) ? typedInputPlan(row,source,harness,profile)
     : typedRangeProfiles.has(profile) ? typedRangePlan(row,source,harness,profile)
     : typedSetProfiles.has(profile) ? typedSetPlan(row,source,harness,profile)
     : typedStaticProfiles.has(profile) ? typedStaticPlan(row,source,harness,profile)
@@ -8182,6 +8202,7 @@ export function selectorFor(kind) {
   if (["asyncSourceReject","dynamicSourceDormant","dynamicSourceObject","dynamicSourceObjectSloppy"].includes(kind)) return "test262/SuggestDynamicSource.lean";
   if (kind === "reflectAbrupt") return "test262/SuggestReflectAbrupt.lean";
   if (kind === "boundIntrinsic") return "test262/SuggestBoundIntrinsic.lean";
+  if (kind === "boundDispatch") return "test262/SuggestBoundDispatch.lean";
   if (kind === "boundInvocation") return "test262/SuggestBoundInvocation.lean";
   if (kind === "boundSurface") return "test262/SuggestBoundSurface.lean";
   if (["prototypeChange","prototypeAccessor","prototypeAttributes"].includes(kind)) return "test262/SuggestPrototype.lean";
@@ -8250,6 +8271,7 @@ export function selectorFor(kind) {
   if (["typedWindowDiff"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedInternal","typedJoinDetach"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedJoinGrowth","typedJoinOnce"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedInput"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
@@ -8324,6 +8346,7 @@ export function selectorFor(kind) {
   if (["referenceAliases"].includes(kind)) return "test262/SuggestCall.lean";
   if (["accessorBuiltin"].includes(kind)) return "test262/SuggestCall.lean";
   if (["accessorCatalogue"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["objectAttributesSloppy","objectAttributes"].includes(kind)) return "test262/SuggestCall.lean";
   if (kind.startsWith("eval") && forOfProfile(kind)) return "test262/SuggestEval.lean";
   if ((kind.startsWith("function") || kind.startsWith("ordinary")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";
@@ -8468,6 +8491,11 @@ export function suggestionInputs(inventory) {
     if (/^test\/built-ins\/Reflect\/(?:(?:defineProperty|deleteProperty|get|getOwnPropertyDescriptor|getPrototypeOf|has|isExtensible|preventExtensions|set)\/return-abrupt-from-|defineProperty\/target-is-symbol-|(?:deleteProperty|get|getOwnPropertyDescriptor|has|isExtensible|preventExtensions|set)\/target-is-)/.test(row.path) && row.phase === "positive" &&
         !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
       candidates.push(JSON.stringify([row.path,"reflectAbrupt",...split(inventory.read(row))]));
+      continue;
+    }
+    if (/^test\/built-ins\/Function\/prototype\/bind\/(?:15\.3\.4\.5-2-16|S15\.3\.4\.5_A[124])\.js$/.test(row.path) && row.phase === "positive" &&
+        !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
+      candidates.push(JSON.stringify([row.path,"boundDispatch",...split(inventory.read(row))]));
       continue;
     }
     if (/^test\/built-ins\/Function\/prototype\/bind\/15\.3\.4\.5-2-[345689]\.js$/.test(row.path) && row.phase === "positive" &&
@@ -9398,6 +9426,11 @@ export function suggestionInputs(inventory) {
     const windowProfile = typedWindowProfile(row.path);
     if (windowProfile) {
       candidates.push(JSON.stringify([row.path,windowProfile,...split(inventory.read(row))]));
+      continue;
+    }
+    const inputProfile = typedInputProfile(row.path);
+    if (inputProfile) {
+      candidates.push(JSON.stringify([row.path,inputProfile,...split(inventory.read(row))]));
       continue;
     }
     const rangeProfile = typedRangeProfile(row.path);

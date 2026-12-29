@@ -44711,5 +44711,31 @@
     "test/built-ins/Function/prototype/bind/15.3.4.5-2-6.js",
     "test/built-ins/Function/prototype/bind/15.3.4.5-2-8.js",
     "test/built-ins/Function/prototype/bind/15.3.4.5-2-9.js"
+  ],
+  "boundDispatch": [
+    "test/built-ins/Function/prototype/bind/15.3.4.5-2-16.js",
+    "test/built-ins/Function/prototype/bind/S15.3.4.5_A1.js",
+    "test/built-ins/Function/prototype/bind/S15.3.4.5_A2.js",
+    "test/built-ins/Function/prototype/bind/S15.3.4.5_A4.js"
+  ],
+  "objectAttributesSloppy": [
+    "test/language/types/object/S8.6.1_A1.js",
+    "test/language/types/object/S8.6.1_A3.js"
+  ],
+  "objectAttributes": [
+    "test/language/types/object/S8.6.1_A2.js",
+    "test/language/types/object/S8.6_A4_T1.js"
+  ],
+  "typedInput": [
+    "test/built-ins/TypedArrayConstructors/ctors-bigint/object-arg/iterating-throws.js",
+    "test/built-ins/TypedArrayConstructors/ctors-bigint/object-arg/iterator-not-callable-throws.js",
+    "test/built-ins/TypedArrayConstructors/ctors-bigint/object-arg/iterator-throws.js",
+    "test/built-ins/TypedArrayConstructors/ctors-bigint/object-arg/length-is-symbol-throws.js",
+    "test/built-ins/TypedArrayConstructors/ctors-bigint/object-arg/length-throws.js",
+    "test/built-ins/TypedArrayConstructors/ctors/object-arg/iterating-throws.js",
+    "test/built-ins/TypedArrayConstructors/ctors/object-arg/iterator-not-callable-throws.js",
+    "test/built-ins/TypedArrayConstructors/ctors/object-arg/iterator-throws.js",
+    "test/built-ins/TypedArrayConstructors/ctors/object-arg/length-is-symbol-throws.js",
+    "test/built-ins/TypedArrayConstructors/ctors/object-arg/length-throws.js"
   ]
 }
