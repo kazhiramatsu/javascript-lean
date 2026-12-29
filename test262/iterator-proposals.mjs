@@ -35,6 +35,8 @@ const absentValidation = new Map([
 const profileFor = new Map([
   ...["skipped-elements-no-coercion","skipped-elements-not-a-number","skipped-elements-too-large-rangeerror"]
     .map(x=>[x,"iteratorProposalSkipped"]),
+  ["get-next-method-only-once","iteratorProposalForward"],
+  ["exhaustion-does-not-call-return","iteratorProposalForward"],
   ["this-plain-iterator","iteratorProposalPlainArray"],
   ["throws-typeerror-when-generator-is-running","iteratorProposalReenter"],
   ["argument-effect-order","iteratorProposalOrder"],
@@ -82,6 +84,11 @@ export function validateIteratorProposal(row,profile) {
   const includes=profile==="iteratorProposalProperties"?[property]:[];
   const features=method==="includes"?["iterator-includes"]:["iterator-chunking"];
   if (profile==="iteratorProposalPlainArray") includes.push(compare);
+  if (profile==="iteratorProposalForward") {
+    assert.notEqual(method,"includes",path);
+    features.push("generators");
+    if (method==="windows") features.push("class");
+  }
   if (profile==="iteratorProposalReenter") assert.notEqual(method,"includes",path);
   if (profile==="iteratorProposalOrder") includes.push(compare);
   if (generator) features.push("generators");
