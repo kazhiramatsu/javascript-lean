@@ -38,6 +38,11 @@ import Test262TypedSubDetach
 import Test262TypedCtorBacked
 import Test262TypedCtorSubclass
 import Test262TypedCopyOffset
+import Test262TypedRABOriginStage
+import Test262TypedRABSetSourceStage
+import Test262TypedRABSetTargetStage
+import Test262TypedMixedSetStage
+import Test262TypedRABBatchStage
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -542,6 +547,36 @@ private def choose (kind header body : String) : Option String :=
   | ["typedCopyOffset"] => do
     guard (headerOK header)
     guard (typedCopyOffsetCandidate body)
+    return kind
+  | ["typedRABOrigin"] => do
+    guard (headerOK header)
+    let .ok ts := TypedRABOrigin.lexAll body | none
+    let xs ← TypedRABOrigin.parse ts
+    guard (TypedRABOrigin.verify xs)
+    return kind
+  | ["typedRABSetSource"] => do
+    guard (headerOK header)
+    let .ok ts := TypedRABSetSource.lexAll body | none
+    let xs ← TypedRABSetSource.parse ts
+    guard (TypedRABSetSource.verify xs)
+    return kind
+  | ["typedRABSetTarget"] => do
+    guard (headerOK header)
+    let .ok ts := TypedRABSetTarget.lexAll body | none
+    let xs ← TypedRABSetTarget.parse ts
+    guard (TypedRABSetTarget.verify xs)
+    return kind
+  | ["typedMixedSet"] => do
+    guard (headerOK header)
+    let .ok ts := TypedMixedSet.lexAll body | none
+    let xs ← TypedMixedSet.parse ts
+    guard (TypedMixedSet.verify xs)
+    return kind
+  | ["typedRABBatch"] => do
+    guard (headerOK header)
+    let .ok ts := TypedRABBatch.lexAll body | none
+    let xs ← TypedRABBatch.parse ts
+    guard (TypedRABBatch.verify xs)
     return kind
   | _ => none
 

@@ -1,4 +1,5 @@
 import test from "node:test";
+import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { temporalMetadata, observeTemporal } from "./temporal.mjs";
@@ -143,6 +144,23 @@ test("module outcomes partition roots without granting credit for an unchecked f
   assert.deepEqual(moduleTable(scriptsOnly),[]);
 });
 
+// Exercise the same global rule as the final collector before a full run.
+// Evaluate every mode list in one jq process, including the wrong variants.
+function checkDiagnosticModes(reports) {
+  const script=readFileSync(new URL("./coverage.jq",import.meta.url),"utf8");
+  const rule=script.match(/^def diagnosticModes:[^]*?;\s*$(?=\n\ndef modesAndDiagnostics:)/m)?.[0];
+  assert.ok(rule);
+  const alternatives=[[],["module"],["strict"],["sloppy"],["sloppy","strict"],["strict","sloppy"]];
+  const rows=reports.flatMap(({profile})=>alternatives.map(modes=>({profile,modes})));
+  const accepted=JSON.parse(execFileSync("jq",["-c",rule+
+    "\nmap({diagnostics:{proofs:[.]}} | diagnosticModes)"],{input:JSON.stringify(rows)}));
+  assert.equal(accepted.length,rows.length);
+  for (const [i,item] of reports.entries()) {
+    const index=i*alternatives.length;
+    assert.deepEqual(alternatives.filter((_,j)=>accepted[index+j]),[item.modes],item.path);
+  }
+}
+
 test("diagnostics have fixed sources, never count as conformance or engine disagreements", () => {
   const files = new Map(findings.map(f => {
     if (f.profile.startsWith("iteratorDraft")) {
@@ -165,6 +183,17 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
     if (f.profile === "annexScriptCompletion") return [f.path, {
       ...row, path:f.path, sha256:f.sha256, flags:["generated","noStrict"], modes:["sloppy"],
     }];
+    if (f.profile === "bufferLimit") {
+      const features = [];
+      if (f.path.includes("/SharedArrayBuffer/")) features.push("SharedArrayBuffer");
+      if (f.path.includes("options-maxbytelength")) features.push("resizable-arraybuffer");
+      return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],features}];
+    }
+    if (f.profile === "typedJoinFormat") {
+      const includes=["testTypedArray.js"];
+      return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],features:["TypedArray"],
+        includes,harness:[...row.harness,...includes]}];
+    }
     if (f.profile === "typedSetSameGrow") {
       const includes=["testTypedArray.js","compareArray.js"];
       return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],
@@ -304,17 +333,18 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   const inventory = { ...corpus, files };
   const reports = findings.map((f,i) => ({ ...f, modes: files.get(f.path).modes,
     ...(f.profile === "asyncChainRejected" ? {audit:{["Case"+i+".diagnostic"]:[],["Case"+i+".reactions"]:[]}} : {}) }));
+  checkDiagnosticModes(reports);
   const { summary, rows } = coverage(inventory, [], [], [], reports);
   assert.equal(summary.totals.proved, 0);
   assert.equal(summary.kernel.files, 0);
   assert.equal(summary.divergences.files, 0);
   assert.equal(summary.moduleOutcomes.positive.diagnostics,1);
   assert.equal(summary.moduleOutcomes.positive.matched,0);
-  assert.deepEqual(summary.findings, { files: 386, variants: 727 });
+  assert.deepEqual(summary.findings, { files: 392, variants: 739 });
   assert.equal(summary.pending["Proposal difference"], 132);
   assert.equal(summary.pending["Implementation-defined rendering"], 28);
   assert.equal(summary.pending["Implementation-defined approximation"], 7);
-  assert.equal(summary.pending["Host assumption"], 48);
+  assert.equal(summary.pending["Host assumption"], 54);
   assert.equal(summary.pending["Enumeration order"], 1);
   assert.equal(summary.pending["Global binding"], 2);
   assert.equal(summary.pending["Declaration completion"], 32);
@@ -346,6 +376,26 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(notes.match(/The readiness counter can advance/g).length,6);
   assert.equal(notes.match(/FIFO applies to the wait list/g).length,4);
   assert.equal(notes.match(/A refused grow leaves BigInt/g).length,1);
+  assert.equal(notes.split("Both sizes pass ToIndex. The assertions require the host to refuse the 7 PiB and 2^53 - 1 byte requests").length-1,4);
+  for (const item of reports.filter(f=>f.profile==="bufferLimit")) {
+    const base=files.get(item.path);
+    assert.throws(()=>route(base,"bufferBuild"),/diagnostic cannot receive coverage/);
+    for (const patch of [{includes:["propertyHelper.js"]},{features:["other"]},{sha256:""},{modes:["strict"]},{flags:["onlyStrict"]},{harness:[]}]) {
+      const changed=new Map(files);
+      changed.set(item.path,{...base,...patch});
+      assert.throws(()=>coverage({...corpus,files:changed},[],[],[],reports));
+    }
+  }
+  assert.equal(notes.split("Both joins agree if Number formatting stays consistent across calls, including the value 2^53").length-1,2);
+  for (const item of reports.filter(f=>f.profile==="typedJoinFormat")) {
+    const base=files.get(item.path);
+    assert.throws(()=>route(base,"typedJoin"),/diagnostic cannot receive coverage/);
+    for (const patch of [{includes:[]},{features:[]},{sha256:""},{modes:["strict"]},{flags:["onlyStrict"]},{harness:[]}]) {
+      const changed=new Map(files);
+      changed.set(item.path,{...base,...patch});
+      assert.throws(()=>coverage({...corpus,files:changed},[],[],[],reports));
+    }
+  }
   for (const item of reports.filter(f=>f.profile==="typedSetSameGrow")) {
     const base=files.get(item.path);
     assert.throws(()=>route(base,"typedSetSameResize"),/diagnostic cannot receive coverage/);

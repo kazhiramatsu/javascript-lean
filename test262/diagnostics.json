@@ -1928,5 +1928,35 @@
     "path": "test/built-ins/Atomics/notify/notify-all-on-loc.js",
     "profile": "atomicWatch2023",
     "sha256": "f2f60a1f70c6f6c47d28ad602418889b81586b4d4c1f06e8c09e063c4e510844"
+  },
+  {
+    "path": "test/built-ins/ArrayBuffer/allocation-limit.js",
+    "profile": "bufferLimit",
+    "sha256": "17b423355c741aadcda75c9bfcc1888f239b7abf8a7d0198c46ca9b1f65eca6c"
+  },
+  {
+    "path": "test/built-ins/ArrayBuffer/options-maxbytelength-allocation-limit.js",
+    "profile": "bufferLimit",
+    "sha256": "f5481eb6ce999ffe34f8625953291755cdc0807f55cf7a0e378eaec3cd7b33e4"
+  },
+  {
+    "path": "test/built-ins/SharedArrayBuffer/allocation-limit.js",
+    "profile": "bufferLimit",
+    "sha256": "631dc455063b76484a78de3761cb708b105fc9d9f76c160534fddb62679620bb"
+  },
+  {
+    "path": "test/built-ins/SharedArrayBuffer/options-maxbytelength-allocation-limit.js",
+    "profile": "bufferLimit",
+    "sha256": "c11e9092d48d4f9fe2f64aa8bea87f2b65bfa47c8bbc6fd02529d058ea3f3781"
+  },
+  {
+    "path": "test/built-ins/TypedArray/prototype/join/custom-separator-result-from-tostring-on-each-value.js",
+    "profile": "typedJoinFormat",
+    "sha256": "2311588dce7c741cff7246cd5f05f2dc5a721c8785b02a37ba594a88de9d9574"
+  },
+  {
+    "path": "test/built-ins/TypedArray/prototype/join/result-from-tostring-on-each-value.js",
+    "profile": "typedJoinFormat",
+    "sha256": "fb06226c06665d0b4621c15055160de80a3a632c6dd37ce725e7d903932005b3"
   }
 ]

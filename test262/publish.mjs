@@ -21,6 +21,7 @@ import { publicationPath, publishedKey } from "./eval-publication.mjs";
 import { evalSpreadPath } from "./call-eval-spread.mjs";
 import { annexNestedPath } from "./annex-local-alias.mjs";
 import { exportedResource } from "./module-resource.mjs";
+import { emptySharedPath } from "./buffer-slice-difference.mjs";
 import { atomicLockFreePath } from "./atomic-lock-free-difference.mjs";
 import { atomicCapturedProfile, atomicCapturedPaths } from "./atomic-captured.mjs";
 import { atomicRevalidateDifference } from "./atomic-revalidate.mjs";
@@ -546,6 +547,14 @@ export function differences(summary, rows) {
     for (const r of providers) lines.push("| [" + r.path.split("/").at(-1) +
       "](" + link + r.path + ") | true | false |");
   }
+  if (normal.some(r => r.path === emptySharedPath)) {
+    lines.push("", "## Slicing an empty SharedArrayBuffer", "",
+      "Lean proves that [the empty shared buffer script](" + link + emptySharedPath +
+      ") creates a fresh result. The specification allocates a [new shared data block](https://tc39.es/ecma262/multipage/ecmascript-data-types-and-values.html#sec-createsharedbytedatablock) even for zero bytes. " +
+      "The [slice algorithm](https://tc39.es/ecma262/multipage/structured-data.html#sec-sharedarraybuffer.prototype.slice) checks block identity. " +
+      "Node.js 25.2.1 throws TypeError on the first call in both modes. " +
+      "An independent realm verifies the receiver, the empty argument list and the exact exception. This file earns no matched coverage.");
+  }
   if (normal.some(r => r.path === atomicLockFreePath)) {
     lines.push("", "## Fractional atomic sizes", "",
       "The [size conversion](https://tc39.es/ecma262/multipage/structured-data.html#sec-atomics.islockfree) " +
@@ -693,7 +702,7 @@ export function differences(summary, rows) {
       "Lean proves normal completion. Node.js rejects the source during parsing.", "",
     "| Upstream source | Modes | Expected and proved | Node.js |", "| --- | --- | --- | --- |");
   for (const r of normal) {
-    if (r.path === atomicLockFreePath || r.path === annexNestedPath || exportedResource(r.path) || atomicCapturedProfile(r.path) || atomicRevalidateDifference(r.path) || withResizeDifference(r.path) || deferredCallPath(r.path) || r.path === bindingPath || r.path === typedPath ||
+    if (r.path === emptySharedPath || r.path === atomicLockFreePath || r.path === annexNestedPath || exportedResource(r.path) || atomicCapturedProfile(r.path) || atomicRevalidateDifference(r.path) || withResizeDifference(r.path) || deferredCallPath(r.path) || r.path === bindingPath || r.path === typedPath ||
         r.path === concatStepPath || r.path === uninitializedDelete || datePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
         r.path === concatLimit || environmentChange(r.path) || keyProfile(r.path) || changedProperty(r.path) ||
         publicationPath(r.path) || callTailPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
@@ -827,6 +836,10 @@ export function differences(summary, rows) {
           ? "The readiness counter can advance before wait-list registration. A single notification may wake fewer agents than expected"
         : r.path === "test/built-ins/TypedArray/prototype/set/BigInt/typedarray-arg-set-values-same-buffer-same-type-resized.js"
           ? "A refused grow leaves BigInt elements in the view. The fallback expects Number values, so the first comparison fails"
+        : r.reason === "Host assumption" && r.path.endsWith("allocation-limit.js")
+          ? "Both sizes pass ToIndex. The assertions require the host to refuse the 7 PiB and 2^53 - 1 byte requests"
+        : r.reason === "Host assumption" && r.path.endsWith("result-from-tostring-on-each-value.js") && r.path.includes("/TypedArray/prototype/join/")
+          ? "Both joins agree if Number formatting stays consistent across calls, including the value 2^53"
         : r.reason === "Host assumption" ? "Successful with bounded monotone readings that advance beyond 100 ms"
         : r.path === "test/language/statements/async-function/evaluation-body.js"
           ? "Missing Promise executor leaves a TypeError rejection after the assertion passes"

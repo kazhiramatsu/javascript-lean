@@ -103,3 +103,5 @@ export function observeEdit(ctx,path,roster) {
     assert.equal(views.size,4*roster.length,path);
   };
 }
+
+export { checkImage, parameters, edit };

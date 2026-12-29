@@ -27,7 +27,7 @@ def summaryAndTools:
   and .upsert.observations == ([.proofs[] | select(.path | test("^test/built-ins/(Weak)?Map/prototype/getOrInsert(Computed)?/")) | .modes | length] | add)
   and .temporal.node == "v26.15.1"
   and .temporal.files == ([.proofs[] | select(.path | startswith("test/built-ins/Temporal/") or startswith("test/intl402/Temporal/"))] | length)
-  and .temporal.files == (.profiles.temporalProperty.files + .profiles.temporalConstructor.files + .profiles.temporalRegion.files + .profiles.temporalSubclass.files + .profiles.temporalOverride.files + .profiles.temporalZoneWrong.files + .profiles.temporalZone.files + .profiles.temporalNow.files + .profiles.temporalGetter.files + .profiles.temporalBuiltin.files + .profiles.temporalBrand.files + .profiles.temporalInvalid.files + .profiles.temporalText.files + .profiles.temporalTextHelper.files + .profiles.temporalOffset.files + .profiles.temporalOffsetHelper.files + .profiles.temporalLimits.files + .profiles.temporalWall.files + .profiles.temporalOptions.files + .profiles.temporalIncrement.files + .profiles.temporalObserved.files + .profiles.temporalFieldOrder.files + .profiles.temporalDefault.files + .profiles.temporalDefaultHelper.files + .profiles.temporalAccessor.files + .profiles.temporalStringOption.files + .profiles.temporalFactoryOption.files + .profiles.temporalOverflow.files + .profiles.temporalTypes.files + .profiles.temporalInfinity.files + .profiles.temporalDay.files + .profiles.temporalEnd.files + .profiles.temporalSeries.files + .profiles.temporalDistance.files + .profiles.temporalRows.files + .profiles.temporalOrdinal.files + .profiles.temporalMoveDate.files + .profiles.temporalMoveTime.files + .profiles.temporalMoveZoned.files + .profiles.temporalMoveMonth.files + .profiles.temporalBoundary.files + .profiles.temporalChain.files + .profiles.temporalMerge.files + .profiles.temporalMonth.files + .profiles.temporalYear.files + .profiles.temporalEra.files + .profiles.temporalCalendar.files + .profiles.temporalNumeric.files + .profiles.temporalWrong.files + .profiles.temporalRecord.files + .profiles.temporalRecordHelper.files + .profiles.temporalRound.files + .profiles.temporalRoundHelper.files + .profiles.temporalDelta.files + .profiles.temporalSurface.files)
+  and .temporal.files == (.profiles.temporalProperty.files + .profiles.temporalConstructor.files + .profiles.temporalRegion.files + .profiles.temporalSubclass.files + .profiles.temporalOverride.files + .profiles.temporalZoneWrong.files + .profiles.temporalZone.files + .profiles.temporalNow.files + .profiles.temporalGetter.files + .profiles.temporalBuiltin.files + .profiles.temporalBrand.files + .profiles.temporalInvalid.files + .profiles.temporalText.files + .profiles.temporalTextHelper.files + .profiles.temporalOffset.files + .profiles.temporalOffsetHelper.files + .profiles.temporalLimits.files + .profiles.temporalWall.files + .profiles.temporalOptions.files + .profiles.temporalIncrement.files + .profiles.temporalObserved.files + .profiles.temporalFieldOrder.files + .profiles.temporalDefault.files + .profiles.temporalDefaultHelper.files + .profiles.temporalAccessor.files + .profiles.temporalStringOption.files + .profiles.temporalFactoryOption.files + .profiles.temporalOverflow.files + .profiles.temporalTypes.files + .profiles.temporalInfinity.files + .profiles.temporalDay.files + .profiles.temporalEnd.files + .profiles.temporalSeries.files + .profiles.temporalMatrixDate.files + .profiles.temporalMatrixTime.files + .profiles.temporalMatrixZoned.files + .profiles.temporalMatrixMonth.files + .profiles.temporalDistance.files + .profiles.temporalRows.files + .profiles.temporalOrdinal.files + .profiles.temporalMoveDate.files + .profiles.temporalMoveTime.files + .profiles.temporalMoveZoned.files + .profiles.temporalMoveMonth.files + .profiles.temporalBoundary.files + .profiles.temporalChain.files + .profiles.temporalMerge.files + .profiles.temporalMonth.files + .profiles.temporalYear.files + .profiles.temporalEra.files + .profiles.temporalCalendar.files + .profiles.temporalNumeric.files + .profiles.temporalWrong.files + .profiles.temporalRecord.files + .profiles.temporalRecordHelper.files + .profiles.temporalRound.files + .profiles.temporalRoundHelper.files + .profiles.temporalDelta.files + .profiles.temporalSurface.files)
   and .temporal.observations == 2 * .temporal.files
   and .summary.totals.provedVariants == .observations
   and .summary.totals.provedVariants == ([.proofs[].modes | length] | add)
@@ -37,7 +37,7 @@ def summaryAndTools:
   and ((.modules | length) as $moduleCount | all(.moduleBuilds[]; . > 0 and . <= $moduleCount))
   and .workers >= 1 and (.workerMs | length) == .workers
   and .jobs >= 1 and .jobs <= 4 and .jobs == ((env.TEST262_EXPECT_JOBS // (.jobs | tostring)) | tonumber)
-  and .summary.divergences.files == 517 and .summary.divergences.variants == 796
+  and .summary.divergences.files == 518 and .summary.divergences.variants == 798
   and ([.differences.proofs[] | select(.profile == "syncEvalParams")] | length) == 56
   and .profiles.syncEvalParams.files >= 40 and .profiles.syncEvalParams.files == .profiles.syncEvalParams.variants
   and .profiles.symbolRealm.files >= 13 and .profiles.symbolRealm.variants == 2 * .profiles.symbolRealm.files
@@ -750,6 +750,11 @@ def regularExpressionsAndScopes:
   and .profiles.temporalOrdinal.files >= 24 and .profiles.temporalOrdinal.variants == 2 * .profiles.temporalOrdinal.files
   and .profiles.temporalRows.files >= 12 and .profiles.temporalRows.variants == 2 * .profiles.temporalRows.files
   and .profiles.temporalDistance.files >= 24 and .profiles.temporalDistance.variants == 2 * .profiles.temporalDistance.files
+  and .profiles.temporalWrap.files >= 90 and .profiles.temporalWrap.variants == 2 * .profiles.temporalWrap.files
+  and .profiles.temporalMatrixDate.files >= 46 and .profiles.temporalMatrixDate.variants == 2 * .profiles.temporalMatrixDate.files
+  and .profiles.temporalMatrixTime.files >= 46 and .profiles.temporalMatrixTime.variants == 2 * .profiles.temporalMatrixTime.files
+  and .profiles.temporalMatrixZoned.files >= 46 and .profiles.temporalMatrixZoned.variants == 2 * .profiles.temporalMatrixZoned.files
+  and .profiles.temporalMatrixMonth.files >= 36 and .profiles.temporalMatrixMonth.variants == 2 * .profiles.temporalMatrixMonth.files
   and .profiles.temporalMonth.files >= 44 and .profiles.temporalMonth.variants == 2 * .profiles.temporalMonth.files
   and .profiles.iteratorLocate.files >= 4 and .profiles.iteratorLocate.variants == 2 * .profiles.iteratorLocate.files
   and .profiles.withCapture.files >= 14 and .profiles.withCapture.variants == .profiles.withCapture.files
@@ -1425,6 +1430,23 @@ def typedArraysAndOperators:
   and .profiles.bufferSlots.files >= 44 and .profiles.bufferSlots.variants == 2 * .profiles.bufferSlots.files
   and .profiles.bufferSlotsDetach.files >= 5 and .profiles.bufferSlotsDetach.variants == 2 * .profiles.bufferSlotsDetach.files
   and .profiles.bufferMove.files >= 24 and .profiles.bufferMove.variants == 2 * .profiles.bufferMove.files
+  and .profiles.bufferAttempt.files >= 28 and .profiles.bufferAttempt.variants == 2 * .profiles.bufferAttempt.files
+  and .profiles.bufferAttemptDetach.files >= 4 and .profiles.bufferAttemptDetach.variants == 2 * .profiles.bufferAttemptDetach.files
+  and .profiles.bufferResize.files >= 7 and .profiles.bufferResize.variants == 2 * .profiles.bufferResize.files
+  and .profiles.bufferUnbound.files >= 3 and .profiles.bufferUnbound.variants == 2 * .profiles.bufferUnbound.files
+  and .profiles.bufferSpecies.files >= 22 and .profiles.bufferSpecies.variants == 2 * .profiles.bufferSpecies.files
+  and ([.differences.proofs[] | select(.profile == "bufferSlice")] as $empty
+    | ($empty | length) == 1 and $empty[0].path == "test/built-ins/SharedArrayBuffer/prototype/slice/zero-length-buffer.js"
+      and $empty[0].sha256 == "cfbb8c1766ee7b87a53e5b9d072d540d591d874fe7d5e614409519f3169c4dbc")
+  and .profiles.bufferSlice.files >= 33 and .profiles.bufferSlice.variants == 2 * .profiles.bufferSlice.files
+  and .profiles.bufferView.files >= 8 and .profiles.bufferView.variants == 2 * .profiles.bufferView.files
+  and .profiles.bufferViewTyped.files >= 5 and .profiles.bufferViewTyped.variants == 2 * .profiles.bufferViewTyped.files
+  and .profiles.bufferBuild.files >= 30 and .profiles.bufferBuild.variants == 2 * .profiles.bufferBuild.files
+  and .profiles.bufferTarget.files >= 8 and .profiles.bufferTarget.variants == 2 * .profiles.bufferTarget.files
+  and .profiles.bufferTargetEmpty.files >= 2 and .profiles.bufferTargetEmpty.variants == 2 * .profiles.bufferTargetEmpty.files
+  and .profiles.bufferIndex.files >= 2 and .profiles.bufferIndex.variants == 2 * .profiles.bufferIndex.files
+  and .profiles.bufferMeta.files >= 1 and .profiles.bufferMeta.variants == 2 * .profiles.bufferMeta.files
+  and .profiles.bufferMetaProperties.files >= 2 and .profiles.bufferMetaProperties.variants == 2 * .profiles.bufferMetaProperties.files
   and .profiles.atomicWaitGate.files >= 35 and .profiles.atomicWaitGate.variants == 2 * .profiles.atomicWaitGate.files
   and .profiles.iteratorCrossBrand.files >= 2 and .profiles.iteratorCrossBrand.variants == 2 * .profiles.iteratorCrossBrand.files
   and .profiles.iteratorMethodView.files >= 1 and .profiles.iteratorMethodView.variants == 2 * .profiles.iteratorMethodView.files
@@ -1556,6 +1578,18 @@ def typedArraysAndOperators:
   and .profiles.jsonSourceScalar.files >= 1 and .profiles.jsonSourceScalar.variants == 2 * .profiles.jsonSourceScalar.files
   and .profiles.typedCopyOffset.files >= 1 and .profiles.typedCopyOffset.variants == 2 * .profiles.typedCopyOffset.files
   and .profiles.jsonSourceContainer.files >= 2 and .profiles.jsonSourceContainer.variants == 2 * .profiles.jsonSourceContainer.files
+  and .profiles.typedRABBatch.files >= 3 and .profiles.typedRABBatch.variants == 2 * .profiles.typedRABBatch.files
+  and .profiles.jsonForwardAppend.files >= 1 and .profiles.jsonForwardAppend.variants == 2 * .profiles.jsonForwardAppend.files
+  and .profiles.typedRABOrigin.files >= 1 and .profiles.typedRABOrigin.variants == 2 * .profiles.typedRABOrigin.files
+  and .profiles.jsonForwardReplace.files >= 1 and .profiles.jsonForwardReplace.variants == 2 * .profiles.jsonForwardReplace.files
+  and .profiles.typedRABSetSource.files >= 1 and .profiles.typedRABSetSource.variants == 2 * .profiles.typedRABSetSource.files
+  and .profiles.jsonStringify.files >= 18 and .profiles.jsonStringify.variants == 2 * .profiles.jsonStringify.files
+  and .profiles.typedRABSetTarget.files >= 1 and .profiles.typedRABSetTarget.variants == 2 * .profiles.typedRABSetTarget.files
+  and .profiles.jsonStringMethods.files >= 12 and .profiles.jsonStringMethods.variants == 2 * .profiles.jsonStringMethods.files
+  and .profiles.typedMixedSet.files >= 1 and .profiles.typedMixedSet.variants == 2 * .profiles.typedMixedSet.files
+  and .profiles.jsonStringNumber.files >= 1 and .profiles.jsonStringNumber.variants == 2 * .profiles.jsonStringNumber.files
+  and .profiles.jsonStringEscapes.files >= 1 and .profiles.jsonStringEscapes.variants == 2 * .profiles.jsonStringEscapes.files
+  and .profiles.jsonStringProxy.files >= 6 and .profiles.jsonStringProxy.variants == 2 * .profiles.jsonStringProxy.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1916,6 +1950,18 @@ def arraysAndModules:
   and .profiles.asyncSpaceSloppy.files >= 8 and .profiles.asyncSpaceSloppy.files == .profiles.asyncSpaceSloppy.variants
   and .profiles.asyncSpaceStrict.files >= 8 and .profiles.asyncSpaceStrict.files == .profiles.asyncSpaceStrict.variants;
 
+# Keep the mode check executable on the small set of fixture reports.
+# These are the exact alternatives permitted by the pinned source flags.
+def diagnosticModes:
+  all(.diagnostics.proofs[];
+    .modes == (if .profile == "moduleOrderEdition" then ["module"]
+      elif .profile == "classPrivateClosedStrict" or .profile == "typedImmutableSetStrict"
+        then ["strict"]
+      elif .profile == "annexDuplicate" or .profile == "annexScriptCompletion" or
+          .profile == "annexGlobalCompletion" or .profile == "dynamicDiagnosticSloppy" or
+          .profile == "typedImmutableSetSloppy" then ["sloppy"]
+      else ["sloppy","strict"] end));
+
 def modesAndDiagnostics:
   all(.proofs[];
     if .profile == "withMaskSloppy" or .profile == "asyncWithMaskSloppy" or
@@ -2064,7 +2110,7 @@ def modesAndDiagnostics:
     | ($exp | length) == 2 and all($exp[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "sineAccuracyDiagnostic")] | length) == 1
-  and .summary.pending["Host assumption"] == 48
+  and .summary.pending["Host assumption"] == 54
   and ([.diagnostics.proofs[] | select(.profile == "asyncAtomicPair")] as $pairs
     | ($pairs | length) == 4 and all($pairs[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
@@ -2091,6 +2137,12 @@ def modesAndDiagnostics:
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "atomicFifo")] as $cases
     | ($cases | length) == 4 and all($cases[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "bufferLimit")] as $cases
+    | ($cases | length) == 4 and all($cases[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "typedJoinFormat")] as $cases
+    | ($cases | length) == 2 and all($cases[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "typedSetSameGrow")] as $cases
     | ($cases | length) == 1 and all($cases[]; .modes == ["sloppy","strict"]
@@ -2142,27 +2194,22 @@ def modesAndDiagnostics:
   and (.diagnostics.proofs | length) == .summary.findings.files
   and ([.diagnostics.proofs[] | select(.profile == "moduleOrderEdition")] | length) == 1
   and all(.diagnostics.proofs[];
-    (if .profile == "moduleOrderEdition" then .modes == ["module"] and (.dependencies | length) == 5
+    (if .profile == "moduleOrderEdition" then (.dependencies | length) == 5
       and all(.dependencies[]; (.sha256 | test("^[a-f0-9]{64}$")))
-     elif .profile == "annexDuplicate" or .profile == "annexScriptCompletion" or .profile == "annexGlobalCompletion" then .modes == ["sloppy"] and .dependencies == null
-     elif .profile == "classPrivateClosedStrict" or .profile == "typedImmutableSetStrict" then
-       .modes == ["strict"] and .dependencies == null
-     elif .profile == "typedImmutableSetSloppy" then .modes == ["sloppy"] and .dependencies == null
      elif .profile == "asyncDynamicClock" then
-       (.path | endswith("/await-import-evaluation.js")) and .modes == ["sloppy","strict"]
+       (.path | endswith("/await-import-evaluation.js"))
        and (.dependencies | length) == 1 and .dependencies[0].specifier == "./await-import-evaluation_FIXTURE.js"
        and (.dependencies[0].sha256 | test("^[a-f0-9]{64}$"))
      elif .profile == "dynamicCoveredRejected" then
-       (.path | endswith("/new-covered-expression-is-valid.js")) and .modes == ["sloppy","strict"] and .dependencies == []
+       (.path | endswith("/new-covered-expression-is-valid.js")) and .dependencies == []
      elif .profile == "dynamicUnaryRejected" then
-       (.path | endswith("/assignment-expression/unary-expr.js")) and .modes == ["sloppy","strict"] and .dependencies == []
+       (.path | endswith("/assignment-expression/unary-expr.js")) and .dependencies == []
      elif (.profile | startswith("dynamicDiagnostic")) then
-      (.modes == (if .profile == "dynamicDiagnosticSloppy" then ["sloppy"] else ["sloppy","strict"] end))
-      and (.dependencies | type) == "array"
+      (.dependencies | type) == "array"
       and (if (.path | endswith("-nested-imports.js")) then (.dependencies | length) == 1
         and .dependencies[0].specifier == "./empty_FIXTURE.js" and (.dependencies[0].sha256 | test("^[a-f0-9]{64}$"))
        else (.path | endswith("-empty-str-is-valid-assign-expr.js")) and .dependencies == [] end)
-     else .modes == ["sloppy","strict"] and .dependencies == null end)
+     else .dependencies == null end)
     and (if .profile == "asyncChainRejected" then
            (.audit | keys | length) == 2 and (.audit | keys[1] | endswith(".reactions"))
          else (.audit | keys | length) == 1 end)
@@ -2231,7 +2278,7 @@ def comparisonsAndAudits:
     (if (.profile == "evalPreflight" or .profile == "editionMetadata" or .profile == "intlGetter" or .profile == "intlBrand" or .profile == "regExpSetFold" or .profile == "classElements" or .profile == "arrayConcat" or .profile == "unicodeDeclarations" or
          .profile == "iteratorResume" or .profile == "iteratorConcatSteps" or .profile == "dateMutation" or .profile == "deleteReference" or .profile == "compoundAccess" or .profile == "updateAccess" or .profile == "propertyEscapes" or
          .profile == "dynamicDeferredDormant" or .profile == "dynamicDeferredClosure" or .profile == "dynamicDeferredLeaf" or .profile == "asyncDeferredAbrupt" or
-         .profile == "throwType" or .profile == "throwTypeHelper" or .profile == "typedSpeciesRegionArgs" or .profile == "typedWithResize" or .profile == "atomicRevalidate" or .profile == "atomicLockFree" or .profile == "atomicCaptured" or .profile == "atomicCapturedDetach" or .profile == "evalSpread") then
+         .profile == "throwType" or .profile == "throwTypeHelper" or .profile == "typedSpeciesRegionArgs" or .profile == "typedWithResize" or .profile == "atomicRevalidate" or .profile == "bufferSlice" or .profile == "atomicLockFree" or .profile == "atomicCaptured" or .profile == "atomicCapturedDetach" or .profile == "evalSpread") then
        .modes == ["sloppy","strict"] and (.audit | length) == 1 and
          (.audit | keys[0] | test("^Case[0-9]+[.]proved$"))
      elif .profile == "callTailStrict" then
@@ -2267,5 +2314,6 @@ and (callbacksAndDescriptors or error("Test262 coverage gate failed in callbacks
 and (typedArraysAndOperators or error("Test262 coverage gate failed in typedArraysAndOperators"))
 and (textAndBuiltins or error("Test262 coverage gate failed in textAndBuiltins"))
 and (arraysAndModules or error("Test262 coverage gate failed in arraysAndModules"))
+and (diagnosticModes or error("Test262 coverage gate failed in diagnosticModes"))
 and (modesAndDiagnostics or error("Test262 coverage gate failed in modesAndDiagnostics"))
 and (comparisonsAndAudits or error("Test262 coverage gate failed in comparisonsAndAudits"))

@@ -11,6 +11,13 @@ import Test262JSONVisibility
 import Test262JSONWrapper
 import Test262JSONSourceScalar
 import Test262JSONSourceContainer
+import Test262JSONForwardReplace
+import Test262JSONForwardAppend
+import Test262JSONStringNumber
+import Test262JSONStringEscapes
+import Test262JSONStringProxy
+import Test262JSONStringMethods
+import Test262JSONStringify
 import Test262MathExact
 import Test262IntrinsicPresence
 import Lean.Data.Json
@@ -86,6 +93,48 @@ private def sourceContainerCandidate (body : String) : Option String := do
   guard (JSONSourceContainer.check p)
   return "jsonSourceContainer"
 
+private def jsonStringifyCandidate (body : String) : Option String := do
+  let .ok ts := JSONStringify.lexAll body | none
+  let p ← JSONStringify.parse ts
+  guard (JSONStringify.check p)
+  return "jsonStringify"
+
+private def jsonStringNumberCandidate (body : String) : Option String := do
+  let .ok ts := JSONStringNumber.lexAll body | none
+  let p ← JSONStringNumber.parse ts
+  guard (JSONStringNumber.check p)
+  return "jsonStringNumber"
+
+private def jsonStringEscapesCandidate (body : String) : Option String := do
+  let .ok ts := JSONStringEscapes.lexAll body | none
+  let p ← JSONStringEscapes.parse ts
+  guard (JSONStringEscapes.check p)
+  return "jsonStringEscapes"
+
+private def jsonStringProxyCandidate (body : String) : Option String := do
+  let .ok ts := JSONStringProxy.lexAll body | none
+  let p ← JSONStringProxy.parse ts
+  guard (JSONStringProxy.check p)
+  return "jsonStringProxy"
+
+private def jsonStringMethodsCandidate (body : String) : Option String := do
+  let .ok ts := JSONStringMethods.lexAll body | none
+  let p ← JSONStringMethods.parse ts
+  guard (JSONStringMethods.check p)
+  return "jsonStringMethods"
+
+private def jsonForwardReplaceCandidate (body : String) : Option String := do
+  let .ok ts := JSONForwardReplace.lexAll body | none
+  let p ← JSONForwardReplace.parse ts
+  guard (JSONForwardReplace.check p)
+  return "jsonForwardReplace"
+
+private def jsonForwardAppendCandidate (body : String) : Option String := do
+  let .ok ts := JSONForwardAppend.lexAll body | none
+  let p ← JSONForwardAppend.parse ts
+  guard (JSONForwardAppend.check p)
+  return "jsonForwardAppend"
+
 private def reviverCandidate (body : String) (ordered : Bool) : Option String := do
   let .ok ts := JSONReviver.lexAll body | none
   let p ← JSONReviver.parse ts
@@ -95,6 +144,10 @@ private def reviverCandidate (body : String) (ordered : Bool) : Option String :=
 private def choose (kind header body : String) : Option String := do
   guard (headerOK header)
   match kind with
+  | "jsonStringify" | "jsonStringEscapes" | "jsonStringProxy" | "jsonStringMethods" | "jsonStringNumber" =>
+    jsonStringifyCandidate body <|>
+      jsonStringEscapesCandidate body <|>
+      jsonStringProxyCandidate body <|> jsonStringMethodsCandidate body <|> jsonStringNumberCandidate body
   | "mathExact" =>
     let .ok ts := MathExact.lexAll body | none
     let p ← MathExact.parse ts
@@ -127,7 +180,8 @@ private def choose (kind header body : String) : Option String := do
     let p ← JSONWrapper.parse ts
     guard (JSONWrapper.check p)
     return "jsonWrapper"
-  | "jsonReviverOrder" => reviverCandidate body true
+  | "jsonReviverOrder" | "jsonForwardAppend" | "jsonForwardReplace" =>
+    reviverCandidate body true <|> jsonForwardAppendCandidate body <|> jsonForwardReplaceCandidate body
   | _ => none
 
 def main : IO Unit := do

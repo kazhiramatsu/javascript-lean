@@ -11,8 +11,18 @@ open PrototypeGlobals (finish)
 
 abbrev lexAll := JSONDirect.lexAll
 
+-- A word token may represent punctuation or an internal marker.
+-- Dot access and unquoted keys require an IdentifierName. Keywords
+-- remain admissible here, and quoted keys use a separate branch.
+def propertyName (name : String) : Bool :=
+  match bytes name with
+  | [] => false
+  | c :: cs => idStart c && cs.all idPart
+
 def field : Reader Key
-  | .dot:: .word name::ts => some (GeneratorMeta.key name,ts)
+  | .dot :: .word name :: ts => do
+    guard (propertyName name)
+    return (GeneratorMeta.key name,ts)
   | .lb :: .str name :: .rb :: ts => some (.string name,ts)
   | .lb :: .number n :: .rb :: ts => some (Assign.indexKey n,ts)
   | _ => none
