@@ -7,6 +7,15 @@ import Test262TypedRABSpan
 import Test262TypedRABOffset
 import Test262TypedRABSlice
 import Test262TypedRABSpecies
+import Test262TypedSliceAlias
+import Test262TypedSortGate
+import Test262TypedChangeInvalid
+import Test262TypedSetOffset
+import Test262TypedFillCoerce
+import Test262TypedSetCoerce
+import Test262TypedSetResize
+import Test262TypedSetCastResize
+import Test262TypedSetRetry
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -86,6 +95,86 @@ private def typedRABSpeciesCandidate (body : String) : Bool :=
     | some p => TypedRABSpecies.verify p
     | none => false
 
+private def typedSliceAliasCandidate (body : String) : Bool :=
+  match TypedSliceAlias.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedSliceAlias.parse ts with
+    | some p => TypedSliceAlias.verify p
+    | none => false
+
+private def typedSortGateCandidate (body : String) : Bool :=
+  match TypedSortGate.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedSortGate.parse ts with
+    | some p => TypedSortGate.verify p
+    | none => false
+
+private def typedChangeInvalidCandidate (body : String) : Bool :=
+  match TypedChangeInvalid.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedChangeInvalid.parse ts with
+    | some p => TypedChangeInvalid.verify true p
+    | none => false
+
+private def typedChangeBorrowCandidate (body : String) : Bool :=
+  match TypedChangeInvalid.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedChangeInvalid.parse ts with
+    | some p => TypedChangeInvalid.verify false p
+    | none => false
+
+private def typedSetOffsetCandidate (body : String) : Bool :=
+  match TypedSetOffset.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedSetOffset.parse ts with
+    | some p => TypedSetOffset.verify p
+    | none => false
+
+private def typedFillCoerceCandidate (body : String) : Bool :=
+  match TypedFillCoerce.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedFillCoerce.parse ts with
+    | some p => TypedFillCoerce.verify p
+    | none => false
+
+private def typedSetCoerceCandidate (body : String) : Bool :=
+  match TypedSetCoerce.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedSetCoerce.parse ts with
+    | some p => TypedSetCoerce.verify p
+    | none => false
+
+private def typedSetResizeCandidate (body : String) : Bool :=
+  match TypedSetResize.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedSetResize.parse ts with
+    | some p => TypedSetResize.verify p
+    | none => false
+
+private def typedSetCastResizeCandidate (body : String) : Bool :=
+  match TypedSetCastResize.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedSetCastResize.parse ts with
+    | some p => TypedSetCastResize.verify p
+    | none => false
+
+private def typedSetRetryCandidate (body : String) : Bool :=
+  match TypedSetRetry.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedSetRetry.parse ts with
+    | some p => TypedSetRetry.verify p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedFromDetach"] => do
@@ -127,6 +216,46 @@ private def choose (kind header body : String) : Option String :=
   | ["typedRABSpecies"] => do
     guard (headerOK header)
     guard (typedRABSpeciesCandidate body)
+    return kind
+  | ["typedSliceAlias"] => do
+    guard (headerOK header)
+    guard (typedSliceAliasCandidate body)
+    return kind
+  | ["typedSortGate"] => do
+    guard (headerOK header)
+    guard (typedSortGateCandidate body)
+    return kind
+  | ["typedChangeInvalid"] => do
+    guard (headerOK header)
+    guard (typedChangeInvalidCandidate body)
+    return kind
+  | ["typedChangeBorrow"] => do
+    guard (headerOK header)
+    guard (typedChangeBorrowCandidate body)
+    return kind
+  | ["typedSetOffset"] => do
+    guard (headerOK header)
+    guard (typedSetOffsetCandidate body)
+    return kind
+  | ["typedFillCoerce"] => do
+    guard (headerOK header)
+    guard (typedFillCoerceCandidate body)
+    return kind
+  | ["typedSetCoerce"] => do
+    guard (headerOK header)
+    guard (typedSetCoerceCandidate body)
+    return kind
+  | ["typedSetResize"] => do
+    guard (headerOK header)
+    guard (typedSetResizeCandidate body)
+    return kind
+  | ["typedSetCastResize"] => do
+    guard (headerOK header)
+    guard (typedSetCastResizeCandidate body)
+    return kind
+  | ["typedSetRetry"] => do
+    guard (headerOK header)
+    guard (typedSetRetryCandidate body)
     return kind
   | _ => none
 

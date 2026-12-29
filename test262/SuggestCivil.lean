@@ -1,6 +1,7 @@
 import Test262TemporalDay
 import Test262TemporalEnd
 import Test262TemporalSeriesFragments
+import Test262TemporalChain
 import Test262TemporalMerge
 import Lean.Data.Json
 
@@ -27,6 +28,12 @@ private def choose (kind header body : String) : Option String :=
     guard (headerOK header)
     let (_,p) ← TemporalSeries.Fragments.propose body
     guard (TemporalSeries.check p)
+    return kind
+  | ["temporalChain"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalChain.lexAll body | none
+    let p ← TemporalChain.parse ts
+    guard (TemporalChain.ready p)
     return kind
   | ["temporalMerge"] => do
     guard (headerOK header)

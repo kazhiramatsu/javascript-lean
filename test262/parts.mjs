@@ -89,6 +89,16 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "typedRABSlice" ||
         profile === "temporalSeries" ||
         profile === "typedRABSpecies" ||
+        profile === "typedSliceAlias" ||
+        profile === "temporalChain" ||
+        profile === "typedSortGate" ||
+        profile === "typedChangeBorrow" || profile === "typedChangeInvalid" ||
+        profile === "typedSetOffset" ||
+        profile === "typedFillCoerce" ||
+        profile === "typedSetCoerce" ||
+        profile === "typedSetResize" ||
+        profile === "typedSetCastResize" ||
+        profile === "typedSetRetry" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;

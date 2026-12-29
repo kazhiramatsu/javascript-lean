@@ -48,7 +48,7 @@ function tishrei(y) {
 
 export function civilYear(calendar,y) {
   assert.ok(Number.isInteger(y) && y >= -5000 && y <= 10000);
-  if (calendar === "islamic-umalqura" && y < 1300) return civilYear("islamic-civil",y);
+  if (calendar === "islamic-umalqura" && (y < 1300 || y > 1600)) return civilYear("islamic-civil",y);
   if (["dangi","chinese","islamic-umalqura"].includes(calendar)) {
     const plan = tables().get(calendar)[y-(calendar === "islamic-umalqura" ? 1300 : 1900)];
     assert.ok(plan,"unavailable calendar year "+calendar+"/"+y);
@@ -60,7 +60,7 @@ export function civilYear(calendar,y) {
     return { start, after:leap ? 5 : 0, widths:[30,days%10 === 5 ? 30 : 29,days%10 === 3 ? 29 : 30,
       29,30,...(leap ? [30] : []),29,30,29,30,29,30,29] };
   }
-  if (calendar === "persian") assert.ok(y >= 1300 && y < 1500);
+  if (calendar === "persian") assert.ok(y < 1502);
   const start = firstDay(calendar,y), days = firstDay(calendar,y+1)-start;
   if (western.includes(calendar))
     return {start,widths:[31,days-337,31,30,31,30,31,31,30,31,30,31]};
@@ -106,6 +106,8 @@ export function validateYear(calendar,year) {
 
 export function checkCivilTables(full = false) {
   if (full) {
+    for (const year of [1299,1601]) validateYear("islamic-umalqura",year);
+    for (const year of [-621,-1,0,1,1501]) validateYear("persian",year);
     for (const [calendar,rows] of tables()) {
       const start = calendar === "islamic-umalqura" ? 1300 : 1900;
       for (let i=0;i<rows.length;i++) validateYear(calendar,start+i);
