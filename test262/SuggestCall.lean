@@ -43,6 +43,7 @@ import Test262ThisForward
 import Test262ThisNest
 import Test262ThisAccessor
 import Test262ThisCreated
+import Test262ThisDynamic
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -565,6 +566,30 @@ private def thisCreatedStrictCandidate (body : String) : Bool :=
     | some p => ThisCreated.succeeds true p
     | none => false
 
+private def thisDynamicCandidate (body : String) : Bool :=
+  match ThisDynamic.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ThisDynamic.parse ts with
+    | some p => ThisDynamic.check p
+    | none => false
+
+private def thisDynamicSloppyCandidate (body : String) : Bool :=
+  match ThisDynamic.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ThisDynamic.parse ts with
+    | some p => ThisDynamic.succeeds false p
+    | none => false
+
+private def thisDynamicStrictCandidate (body : String) : Bool :=
+  match ThisDynamic.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ThisDynamic.parse ts with
+    | some p => ThisDynamic.succeeds true p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["callMember"] => do
@@ -818,6 +843,18 @@ private def choose (kind header body : String) : Option String :=
   | ["thisCreated"] => do
     guard (headerOK header)
     guard (thisCreatedCandidate body)
+    return kind
+  | ["thisDynamicStrict"] => do
+    guard (headerOK header)
+    guard (thisDynamicStrictCandidate body)
+    return kind
+  | ["thisDynamicSloppy"] => do
+    guard (headerOK header)
+    guard (thisDynamicSloppyCandidate body)
+    return kind
+  | ["thisDynamic"] => do
+    guard (headerOK header)
+    guard (thisDynamicCandidate body)
     return kind
   | _ => none
 

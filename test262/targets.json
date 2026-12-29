@@ -46036,5 +46036,62 @@
     "test/staging/sm/Iterator/prototype/map/throw-when-iterator-returns-non-object.js",
     "test/staging/sm/Iterator/prototype/reduce/iterator-next-return-non-object-throws.js"
   ],
-  "moduleDeferredIdentity": []
+  "moduleDeferredIdentity": [],
+  "typedAnswer": [
+    "test/built-ins/TypedArray/prototype/find/BigInt/return-found-value-predicate-result-is-true.js",
+    "test/built-ins/TypedArray/prototype/find/BigInt/return-undefined-if-predicate-returns-false-value.js",
+    "test/built-ins/TypedArray/prototype/find/return-found-value-predicate-result-is-true.js",
+    "test/built-ins/TypedArray/prototype/find/return-undefined-if-predicate-returns-false-value.js",
+    "test/built-ins/TypedArray/prototype/findIndex/BigInt/return-index-predicate-result-is-true.js",
+    "test/built-ins/TypedArray/prototype/findIndex/BigInt/return-negative-one-if-predicate-returns-false-value.js",
+    "test/built-ins/TypedArray/prototype/findIndex/return-index-predicate-result-is-true.js",
+    "test/built-ins/TypedArray/prototype/findIndex/return-negative-one-if-predicate-returns-false-value.js",
+    "test/built-ins/TypedArray/prototype/findLast/BigInt/return-found-value-predicate-result-is-true.js",
+    "test/built-ins/TypedArray/prototype/findLast/BigInt/return-undefined-if-predicate-returns-false-value.js",
+    "test/built-ins/TypedArray/prototype/findLast/return-found-value-predicate-result-is-true.js",
+    "test/built-ins/TypedArray/prototype/findLast/return-undefined-if-predicate-returns-false-value.js",
+    "test/built-ins/TypedArray/prototype/findLastIndex/BigInt/return-index-predicate-result-is-true.js",
+    "test/built-ins/TypedArray/prototype/findLastIndex/BigInt/return-negative-one-if-predicate-returns-false-value.js",
+    "test/built-ins/TypedArray/prototype/findLastIndex/return-index-predicate-result-is-true.js",
+    "test/built-ins/TypedArray/prototype/findLastIndex/return-negative-one-if-predicate-returns-false-value.js",
+    "test/built-ins/TypedArray/prototype/forEach/BigInt/returns-undefined.js",
+    "test/built-ins/TypedArray/prototype/forEach/returns-undefined.js",
+    "test/built-ins/TypedArray/prototype/reduce/BigInt/result-is-last-callbackfn-return.js",
+    "test/built-ins/TypedArray/prototype/reduce/result-is-last-callbackfn-return.js",
+    "test/built-ins/TypedArray/prototype/reduceRight/BigInt/result-is-last-callbackfn-return.js",
+    "test/built-ins/TypedArray/prototype/reduceRight/result-is-last-callbackfn-return.js"
+  ],
+  "thisDynamicStrict": [
+    "test/language/function-code/10.4.3-1-13-s.js",
+    "test/language/function-code/10.4.3-1-13gs.js",
+    "test/language/function-code/10.4.3-1-15-s.js",
+    "test/language/function-code/10.4.3-1-15gs.js",
+    "test/language/function-code/10.4.3-1-17-s.js",
+    "test/language/function-code/10.4.3-1-17gs.js",
+    "test/language/function-code/10.4.3-1-19-s.js",
+    "test/language/function-code/10.4.3-1-19gs.js"
+  ],
+  "thisDynamicSloppy": [
+    "test/language/function-code/10.4.3-1-14-s.js",
+    "test/language/function-code/10.4.3-1-14gs.js",
+    "test/language/function-code/10.4.3-1-16-s.js",
+    "test/language/function-code/10.4.3-1-16gs.js",
+    "test/language/function-code/10.4.3-1-18gs.js",
+    "test/language/function-code/10.4.3-1-20-s.js",
+    "test/language/function-code/10.4.3-1-20gs.js",
+    "test/language/function-code/10.4.3-1-82-s.js",
+    "test/language/function-code/10.4.3-1-82gs.js",
+    "test/language/function-code/10.4.3-1-83-s.js",
+    "test/language/function-code/10.4.3-1-83gs.js",
+    "test/language/function-code/10.4.3-1-84-s.js",
+    "test/language/function-code/10.4.3-1-84gs.js"
+  ],
+  "thisDynamic": [
+    "test/language/function-code/10.4.3-1-63-s.js",
+    "test/language/function-code/10.4.3-1-63gs.js",
+    "test/language/function-code/10.4.3-1-64-s.js",
+    "test/language/function-code/10.4.3-1-64gs.js",
+    "test/language/function-code/10.4.3-1-65-s.js",
+    "test/language/function-code/10.4.3-1-65gs.js"
+  ]
 }
