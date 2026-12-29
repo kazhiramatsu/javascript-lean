@@ -171,6 +171,7 @@ const groups = {
   ReplayTemporalFraction: ["TemporalFraction"],
   ReplayAnnexHtml: ["AnnexHtml"],
   ReplayYieldRelation: ["YieldRelation"],
+  ReplayYieldOperand: ["YieldOperand","YieldWith"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarConstructor: ["ScalarConstructor","ScalarConstructorProbe","ScalarConstructorStrict"],
@@ -1638,6 +1639,8 @@ const groups = {
   ReplayDocumentFormHook: ["DocumentFormHook"],
   ReplayDateAppearance: ["DateAppearance"],
   ReplayDateConstantUse: ["DateConstantUse"],
+  ReplayDatePoison: ["DatePoison"],
+  ReplayDateForward: ["DateForward"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

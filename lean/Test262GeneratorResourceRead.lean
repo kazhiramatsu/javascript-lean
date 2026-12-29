@@ -31,6 +31,12 @@ def boolean : Reader Bool := fun t => do
   let (.flag b,t) ← datum t | none
   return (b,t)
 
+/-- The well-known symbol and the method of AsyncDisposableStack
+have different names. The latter is Resources.Kind.dispose. -/
+def symbolName : Resources.Kind → String
+  | .sync => "dispose"
+  | .async => "asyncDispose"
+
 def resource : Reader (Resources.Kind × Bool × Bool) := fun t => do
   let t ← take [.word "var",.word "resource",.eq,.lc,.word "disposed",.colon] t
   let (start,t) ← boolean t
@@ -38,7 +44,7 @@ def resource : Reader (Resources.Kind × Bool × Bool) := fun t => do
   let (k,t) ← match take [.word "async"] t with
     | none => some (Resources.Kind.sync,t)
     | some t => do pure (.async,← tight t)
-  let t ← take [.lb,.word "Symbol",.dot,.word k.dispose,.rb,.lp,.rp,.lc,
+  let t ← take [.lb,.word "Symbol",.dot,.word (symbolName k),.rb,.lp,.rp,.lc,
     .word "this",.dot,.word "disposed",.eq] t
   let (v,t) ← boolean t
   return ((k,start,v),← take [.semi,.rc,.rc,.semi] t)

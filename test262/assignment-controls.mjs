@@ -638,6 +638,8 @@ export function compareAssignments(harness) {
     ["DocumentFormHook",2,1,"false"],
     ["DateAppearance",3,3,"false"],
     ["DateConstantUse",2,1,"dateConstants"],
+    ["DatePoison",3,1,"false"],
+    ["DateForward",3,1,"false"],
     ["DescriptorDiagnostic",2,2,"properties"],
   ]) {
     for (const [suffix, total, valid, include = helper] of [

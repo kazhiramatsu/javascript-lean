@@ -42,6 +42,8 @@ import Test262ErrorCreateCopy
 import Test262DocumentFormHook
 import Test262DateAppearance
 import Test262DateConstantUse
+import Test262DatePoison
+import Test262DateForward
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -319,6 +321,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := DateConstantUse.lexAll body | none
     let p ← DateConstantUse.parse ts
     guard (DateConstantUse.check p)
+    return kind
+  | ["datePoison"] => do
+    guard (headerOK header)
+    let .ok ts := DatePoison.lexAll body | none
+    let p ← DatePoison.parse ts
+    guard (DatePoison.check p)
+    return kind
+  | ["dateForward"] => do
+    guard (headerOK header)
+    let .ok ts := DateForward.lexAll body | none
+    let p ← DateForward.parse ts
+    guard (DateForward.check p)
     return kind
   | _ => none
 
