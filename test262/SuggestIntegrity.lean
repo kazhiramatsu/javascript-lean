@@ -63,6 +63,7 @@ import Test262DateJSONAbrupt
 import Test262DateJSONTrack
 import Test262DateJSONBox
 import Test262DateISO
+import Test262DateNoSlot
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -466,6 +467,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := DateISO.lexAll body | none
     let p ← DateISO.parse ts
     guard (DateISO.check p)
+    return kind
+  | ["dateNoSlot"] => do
+    guard (headerOK header)
+    let .ok ts := DateNoSlot.lexAll body | none
+    let p ← DateNoSlot.parse ts
+    guard (DateNoSlot.check p)
     return kind
   | _ => none
 

@@ -50583,5 +50583,14 @@
     "test/built-ins/Date/prototype/toISOString/15.9.5.43-0-5.js",
     "test/built-ins/Date/prototype/toISOString/15.9.5.43-0-8.js",
     "test/built-ins/Date/prototype/toISOString/15.9.5.43-0-9.js"
-  ]
+  ],
+  "dateNoSlot": [
+    "test/built-ins/Date/prototype/no-date-value.js",
+    "test/built-ins/Date/prototype/setFullYear/15.9.5.40_1.js",
+    "test/built-ins/Date/prototype/toISOString/15.9.5.43-0-16.js",
+    "test/built-ins/Date/prototype/toISOString/15.9.5.43-0-6.js",
+    "test/built-ins/Date/prototype/toISOString/15.9.5.43-0-7.js",
+    "test/built-ins/Date/prototype/toString/non-date-receiver.js"
+  ],
+  "iteratorZipProxy": []
 }
