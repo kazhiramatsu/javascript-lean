@@ -358,5 +358,14 @@
       0,
       0
     ]
+  },
+  "test/staging/sm/Reflect/defineProperty.js": {
+    "profile": "htmlDDAReflect",
+    "sha256": "bbf37b6adcdd49fd59d2b5e0666eab409e625c2cd742eb6906a651cbf0742ee1",
+    "calls": [
+      0,
+      0,
+      0
+    ]
   }
 }

@@ -1480,6 +1480,9 @@ def typedArraysAndOperators:
   and .profiles.typedCtorObject.files >= 5 and .profiles.typedCtorObject.variants == 2 * .profiles.typedCtorObject.files
   and .profiles.htmlDDAHeritage.files >= 2 and .profiles.htmlDDAHeritage.variants == 2 * .profiles.htmlDDAHeritage.files
   and .profiles.typedCtorPop.files >= 1 and .profiles.typedCtorPop.variants == 2 * .profiles.typedCtorPop.files
+  and .profiles.typedRABSpan.files >= 2 and .profiles.typedRABSpan.variants == 2 * .profiles.typedRABSpan.files
+  and .profiles.typedRABOffset.files >= 1 and .profiles.typedRABOffset.variants == 2 * .profiles.typedRABOffset.files
+  and .profiles.htmlDDAReflect.files >= 1 and .profiles.htmlDDAReflect.variants == 2 * .profiles.htmlDDAReflect.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { constants, createContext, Script } from "node:vm";
-import { htmlDDAAsync, htmlDDATyped, validateHTMLDDA } from "./html-dda-plan.mjs";
+import { htmlDDAAsync, htmlDDATyped, htmlDDAReflect, validateHTMLDDA } from "./html-dda-plan.mjs";
 
 assert.deepEqual(process.execArgv, ["--disallow-code-generation-from-strings"]);
 assert.equal(process.env.NODE_OPTIONS, "");
@@ -129,6 +129,10 @@ async function execute() {
   assert.deepEqual(calls(), [0, 0, 0]);
   assert.deepEqual(printed, []);
   run((mode === "strict" ? '"use strict";\n' : "") + source, row.path);
+  if (htmlDDAReflect(row)) {
+    assert.equal(run("SOME_PRIMITIVE_VALUES.length === 22 && falseValues.length === 8 && " +
+      "falseValues[7] === $262.IsHTMLDDA && value === falseValues[7]"), true, row.path);
+  }
   // The realm drains its Promise jobs after evaluation. Include the host
   // rejection notifications before accepting the unique completion.
   if (asyncScript) {

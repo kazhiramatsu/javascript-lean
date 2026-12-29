@@ -1183,6 +1183,7 @@ const groups = {
   ReplayTypedCtorProto: ["TypedCtorProto"],
   ReplayTypedCtorRealm: ["TypedCtorRealm"],
   ReplayTypedCtorCopy: ["TypedCtorCopy"],
+  ReplayTypedRABSpan: ["TypedRABOffset", "TypedRABSpan"],
   ReplayTypedCtorNew: ["TypedCtorPop", "TypedCtorObject", "TypedFromTruncate", "TypedOfEdit", "TypedFromEdit", "TypedCtorNew"],
   ReplayTypedCtorBuffer: ["TypedCtorBuffer"],
   ReplayTypedCtorDetach: ["TypedCtorDetach"],
@@ -1366,6 +1367,7 @@ const groups = {
   ReplayHTMLDDAAsync: ["HTMLDDAAsync"],
   ReplayHTMLDDADelegate: ["HTMLDDADelegate"],
   ReplayHTMLDDAHeritage: ["HTMLDDAHeritage"],
+  ReplayHTMLDDAReflect: ["HTMLDDAReflect"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

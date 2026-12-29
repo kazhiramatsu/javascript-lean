@@ -47086,5 +47086,15 @@
     "test/intl402/Temporal/ZonedDateTime/prototype/with/wrapping-at-end-of-month-ethiopic.js",
     "test/intl402/Temporal/ZonedDateTime/prototype/with/wrapping-at-end-of-month-gregory.js",
     "test/intl402/Temporal/ZonedDateTime/prototype/with/wrapping-at-end-of-month-japanese.js"
+  ],
+  "typedRABSpan": [
+    "test/built-ins/TypedArray/prototype/subarray/coerced-begin-end-grow.js",
+    "test/built-ins/TypedArray/prototype/subarray/coerced-begin-end-shrink.js"
+  ],
+  "typedRABOffset": [
+    "test/built-ins/TypedArray/prototype/subarray/result-byteOffset-from-out-of-bounds.js"
+  ],
+  "htmlDDAReflect": [
+    "test/staging/sm/Reflect/defineProperty.js"
   ]
 }
