@@ -51022,5 +51022,36 @@
   ],
   "proxyInspectArray": [
     "test/built-ins/Proxy/defineProperty/trap-is-undefined-target-is-proxy.js"
+  ],
+  "dateYearZero": [
+    "test/built-ins/Date/parse/year-zero.js",
+    "test/built-ins/Date/year-zero.js"
+  ],
+  "proxyNames": [
+    "test/built-ins/Proxy/ownKeys/trap-is-undefined.js"
+  ],
+  "proxyNamesArray": [
+    "test/built-ins/Proxy/ownKeys/trap-is-missing-target-is-proxy.js",
+    "test/built-ins/Proxy/ownKeys/trap-is-null-target-is-proxy.js",
+    "test/built-ins/Proxy/ownKeys/trap-is-undefined-target-is-proxy.js"
+  ],
+  "errorIdentity": [
+    "test/built-ins/Error/isError/bigints.js",
+    "test/built-ins/Error/isError/error-subclass.js",
+    "test/built-ins/Error/isError/errors.js",
+    "test/built-ins/Error/isError/fake-errors.js",
+    "test/built-ins/Error/isError/name.js",
+    "test/built-ins/Error/isError/non-error-objects.js",
+    "test/built-ins/Error/isError/primitives.js",
+    "test/built-ins/Error/isError/symbols.js"
+  ],
+  "errorIdentityConstructor": [
+    "test/built-ins/Error/isError/is-a-constructor.js"
+  ],
+  "errorIdentityCross": [
+    "test/built-ins/Error/isError/errors-other-realm.js"
+  ],
+  "errorIdentityDynamic": [
+    "test/built-ins/Error/isError/non-error-objects-other-realm.js"
   ]
 }

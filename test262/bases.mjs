@@ -208,6 +208,7 @@ const groups = {
   ReplayErrorRender: ["ErrorRender"],
   ReplayErrorAbrupt: ["ErrorAbrupt"],
   ReplayErrorPrototype: ["ErrorPrototype","ErrorPrototypeProperty"],
+  ReplayErrorIdentity: ["ErrorIdentity","ErrorIdentityConstructor","ErrorIdentityCross","ErrorIdentityDynamic"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],
@@ -1735,6 +1736,8 @@ const groups = {
   ReplayProxyRemove: ["ProxyRemove","ProxyRemoveSloppy","ProxyRemoveStrict"],
   ReplayDatePatternZone: ["DatePatternZone"],
   ReplayProxyInspect: ["ProxyInspect","ProxyInspectHelper","ProxyInspectArray"],
+  ReplayDateYearZero: ["DateYearZero"],
+  ReplayProxyNames: ["ProxyNames","ProxyNamesArray"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

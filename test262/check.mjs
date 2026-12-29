@@ -5084,8 +5084,19 @@ const modules = [
   "ObjectProxyMutationProof", "Test262ProxyInspectRealm", "Test262ProxyInspectProbe",
   "Test262ProxyInspectVerify", "Test262ProxyInspectCheck", "Test262ProxyInspectRead",
   "Test262ProxyInspectDefine", "Test262ProxyInspectScript", "Test262ProxyInspect",
+  "ObjectDateForbiddenYear", "Test262DateNumberCoercion", "Test262DateYearZeroRun",
+  "Test262DateYearZeroRead", "Test262DateYearZero",
+  "ObjectProxyNames", "Test262ProxyNamesRealm", "Test262ProxyNamesCheck", "Test262ProxyNamesRead",
+  "Test262ProxyNames",
+  "Test262ErrorIdentitySlot", "Test262ErrorIdentityRealm", "Test262ErrorIdentityCreate",
+  "Test262ErrorIdentitySpoof", "Test262ErrorIdentityCases", "Test262ErrorIdentityLex",
+  "Test262ErrorIdentityRead", "Test262ErrorIdentity",
 ];
 const checks = [
+  "Test262ErrorIdentityTests",
+  "Test262ProxyNamesTests",
+  "Test262DateYearZeroAudit", "Test262DateYearZeroBoundary", "Test262DateYearZeroOrdinary",
+  "Test262DateYearZeroWrong",
   "Test262ProxyInspectTests",
   "Test262DatePatternZoneAudit", "Test262DatePatternZoneBoundary", "Test262DatePatternZoneOrdinary",
   "Test262DatePatternZoneWrong",
@@ -7584,6 +7595,10 @@ const profiles = {
   errorAbrupt: { phase: "positive", template: "ErrorAbrupt" },
   errorPrototype: { phase: "positive", template: "ErrorPrototype" },
   errorPrototypeProperty: { phase: "positive", template: "ErrorPrototypeProperty", includes: ["propertyHelper.js"] },
+  errorIdentity: { phase: "positive", template: "ErrorIdentity" },
+  errorIdentityConstructor: { phase: "positive", template: "ErrorIdentityConstructor", includes: ["isConstructor.js"] },
+  errorIdentityCross: { phase: "positive", template: "ErrorIdentityCross" },
+  errorIdentityDynamic: { phase: "positive", template: "ErrorIdentityDynamic" },
   mathSqrt: { phase: "positive", template: "MathSqrt" },
   scalarConstructor: { phase: "positive", template: "ScalarConstructor" },
   scalarConstructorProbe: { phase: "positive", template: "ScalarConstructorProbe", includes: ["propertyHelper.js"] },
@@ -8955,6 +8970,9 @@ const profiles = {
   proxyInspect: { phase: "positive", template: "ProxyInspect" },
   proxyInspectHelper: { phase: "positive", template: "ProxyInspectHelper", includes: ["propertyHelper.js"] },
   proxyInspectArray: { phase: "positive", template: "ProxyInspectArray", includes: ["compareArray.js"] },
+  dateYearZero: { phase: "positive", template: "DateYearZero" },
+  proxyNames: { phase: "positive", template: "ProxyNames" },
+  proxyNamesArray: { phase: "positive", template: "ProxyNamesArray", includes: ["compareArray.js"] },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -9851,6 +9869,12 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/Proxy/ownKeys/trap-is-missing-target-is-proxy.js","proxyNamesArray"],
+  ["test/built-ins/Proxy/ownKeys/trap-is-null-target-is-proxy.js","proxyNamesArray"],
+  ["test/built-ins/Proxy/ownKeys/trap-is-undefined-target-is-proxy.js","proxyNamesArray"],
+  ["test/built-ins/Proxy/ownKeys/trap-is-undefined.js","proxyNames"],
+  ["test/built-ins/Date/parse/year-zero.js","dateYearZero"],
+  ["test/built-ins/Date/year-zero.js","dateYearZero"],
   ["test/built-ins/Proxy/defineProperty/trap-is-undefined-target-is-proxy.js","proxyInspectArray"],
   ["test/built-ins/Proxy/defineProperty/return-boolean-and-define-target.js","proxyInspectHelper"],
   ["test/built-ins/Proxy/defineProperty/trap-is-null-target-is-proxy.js","proxyInspectHelper"],
@@ -10287,6 +10311,10 @@ export function route(row, profile) {
       row.path.includes("/defineProperty/") && !row.path.endsWith("/trap-is-undefined.js") ? ["Proxy","Reflect"] : ["Proxy"],row.path);
     if (profile === "proxyInspectArray") assert.deepEqual(row.features,
       ["Proxy","Reflect"],row.path);
+    if (profile === "proxyNames") assert.deepEqual(row.features,
+      ["Proxy"],row.path);
+    if (profile === "proxyNamesArray") assert.deepEqual(row.features,
+      row.path.endsWith("/trap-is-null-target-is-proxy.js") ? ["Proxy"] : ["Symbol","Proxy","Reflect"],row.path);
     if (profile === "dateJSONBox") assert.deepEqual(row.features,
       row.path.endsWith("/to-object.js") ? ["Symbol"] : [],row.path);
     if (profile === "dateJSONTrack") assert.deepEqual(row.features,
@@ -12589,6 +12617,7 @@ export function selectorFor(kind) {
   if (["errorRender"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["errorAbrupt"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["errorPrototype","errorPrototypeProperty"].includes(kind)) return "test262/SuggestScalar.lean";
+  if (["errorIdentity","errorIdentityConstructor","errorIdentityCross","errorIdentityDynamic"].includes(kind)) return "test262/SuggestScalar.lean";
   if (kind === "mathSqrt") return "test262/SuggestScalar.lean";
   if (kind.startsWith("scalarConstructor")) return "test262/SuggestScalar.lean";
   if (kind === "yieldRelation") return "test262/SuggestYieldSteps.lean";

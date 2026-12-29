@@ -420,6 +420,10 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "proxyInspect" ||
         profile === "proxyInspectHelper" ||
         profile === "proxyInspectArray" ||
+        profile === "dateYearZero" ||
+        profile === "proxyNames" ||
+        profile === "proxyNamesArray" ||
+        profile === "errorIdentity" || profile === "errorIdentityConstructor" || profile === "errorIdentityCross" || profile === "errorIdentityDynamic" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;

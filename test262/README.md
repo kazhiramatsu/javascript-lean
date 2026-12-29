@@ -240,6 +240,9 @@ The [callback proof](../lean/Test262TypedCallback.lean) quantifies over the muta
   and contain no line terminator. The theorem allows different names at
   different instants and includes counterexamples for the excluded cases.
   The engine check verifies each prefix and suffix in a fresh realm.
+- [Expanded negative zero years](../lean/Test262DateYearZero.lean)
+  must fail both ISO parsing and construction. This proof covers
+  otherwise conforming strings with the forbidden `-000000` year.
 - [Date constants](../lean/Test262DateConstants.lean) check the ten dateConstants.js declarations against the year boundaries and the TimeClip limits. The harness text is bound to the source proof, with shadowed names rejected.
 - [Date construction](../lean/Test262DateAppearance.lean) follows argument evaluation and allocation in the UTC host, then checks the object tag, prototype, constructor and type observations for each row.
 - [Nonenumerable indices](../lean/Test262ArrayHiddenIndex.lean) follow array getter definitions through the length update and subsequent enumeration, with an enumerable control.
@@ -263,6 +266,9 @@ The [callback proof](../lean/Test262TypedCallback.lean) quantifies over the muta
 - [Proxy descriptor checks](../lean/Test262ProxyInspect.lean) follow the
   target's actual descriptor across the trap, the helper's write and
   restoration, and a subsequent read after deletion.
+- [Proxy key enumeration](../lean/Test262ProxyNames.lean) follows the
+  trap order for numeric keys, ordinary names and symbols. A duplicate
+  key or a missing non-configurable key cannot pass validation.
 - [Proxy prototype checks](../lean/Test262ProxyLineage.lean) follow the chain starting from a proxy argument and distinguish a matching prototype from a null terminator.
 - [Proxy key lists](../lean/ObjectProxyKeyList.lean) validate each key as soon as it is read. The descriptor map skips a key when the descriptor trap reports `undefined`.
 - [Proxy descriptor traces](../lean/ObjectOwnDescriptorEffects.lean) record the key snapshot before the per-key lookups. Each proxy trap sees the state left by earlier calls.
@@ -299,6 +305,10 @@ The [callback proof](../lean/Test262TypedCallback.lean) quantifies over the muta
   a throw remain visible after the exception is caught.
 - [Error prototype observations](../lean/Test262ErrorPrototype.lean)
   track inherited and own properties and the property helper's checks.
+- [Error.isError](../lean/Test262ErrorIdentity.lean) checks the internal
+  error brand across realms. Copying properties, tags or a prototype
+  cannot create the brand. Only the pinned empty function constructor
+  example permits dynamic strings in its isolated secondary realm.
 - [Global function bindings](../lean/Test262NumericBinding.lean) check the name, length and descriptors of numeric built-ins. The model follows deletion and restoration, checks enumeration and proves why invoking these functions with `new` throws.
 - [Typed views in concat](../lean/Test262ArrayViewConcat.lean) check indexed copies, retained holes, unsigned conversions and exact floating-point storage. Both scripts use `Math.pow` for their divisors. Their proofs explicitly require a representable remainder, so the two results remain diagnostics.
 - [Sorting after an exception](../lean/Test262ArraySortAbort.lean) checks the first thrown value, the inherited getter and the absence of later writes. The comparison tests require enough calls to reach the throw. A getter that throws during collection needs no such assumption.

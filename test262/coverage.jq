@@ -1285,6 +1285,9 @@ def callbacksAndDescriptors:
   and .profiles.proxyInspect.files >= 1 and .profiles.proxyInspect.variants == 2 * .profiles.proxyInspect.files
   and .profiles.proxyInspectHelper.files >= 7 and .profiles.proxyInspectHelper.variants == 2 * .profiles.proxyInspectHelper.files
   and .profiles.proxyInspectArray.files >= 1 and .profiles.proxyInspectArray.variants == 2 * .profiles.proxyInspectArray.files
+  and .profiles.dateYearZero.files >= 2 and .profiles.dateYearZero.variants == 2 * .profiles.dateYearZero.files
+  and .profiles.proxyNames.files >= 1 and .profiles.proxyNames.variants == 2 * .profiles.proxyNames.files
+  and .profiles.proxyNamesArray.files >= 3 and .profiles.proxyNamesArray.variants == 2 * .profiles.proxyNamesArray.files
   and .profiles.descriptorFlow.files >= 18 and .profiles.descriptorFlow.variants == 2 * .profiles.descriptorFlow.files
   and .profiles.descriptorFlowHelper.files >= 14 and .profiles.descriptorFlowHelper.variants == 2 * .profiles.descriptorFlowHelper.files
   and .profiles.statementPair.files >= 32 and .profiles.statementPair.variants == 2 * .profiles.statementPair.files
@@ -1915,6 +1918,10 @@ def typedArraysAndOperators:
   and .profiles.errorAbrupt.files >= 9 and .profiles.errorAbrupt.variants == 2 * .profiles.errorAbrupt.files
   and .profiles.errorPrototype.files >= 6 and .profiles.errorPrototype.variants == 2 * .profiles.errorPrototype.files
   and .profiles.errorPrototypeProperty.files >= 2 and .profiles.errorPrototypeProperty.variants == 2 * .profiles.errorPrototypeProperty.files
+  and .profiles.errorIdentity.files >= 8 and .profiles.errorIdentity.variants == 2 * .profiles.errorIdentity.files
+  and .profiles.errorIdentityConstructor.files >= 1 and .profiles.errorIdentityConstructor.variants == 2 * .profiles.errorIdentityConstructor.files
+  and .profiles.errorIdentityCross.files >= 1 and .profiles.errorIdentityCross.variants == 2 * .profiles.errorIdentityCross.files
+  and .profiles.errorIdentityDynamic.files >= 1 and .profiles.errorIdentityDynamic.variants == 2 * .profiles.errorIdentityDynamic.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -2648,7 +2655,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 12719 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 12727 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1
