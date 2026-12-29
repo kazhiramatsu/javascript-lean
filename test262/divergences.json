@@ -1075,6 +1075,15 @@
         "test/language/statements/await-using/initializer-Symbol.dispose-disposed-at-end-of-imported-module.js",
         "test/language/statements/using/initializer-disposed-at-end-of-imported-module.js"
       ]
+    },
+    {
+      "profile": "atomicLockFree",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "files": [
+        "test/built-ins/Atomics/isLockFree/corner-cases.js"
+      ]
     }
   ],
   "noDiagnostic": [

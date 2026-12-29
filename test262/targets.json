@@ -46547,6 +46547,7 @@
   "asyncAtomicImmediate": [
     "test/built-ins/Atomics/waitAsync/bigint/false-for-timeout.js",
     "test/built-ins/Atomics/waitAsync/bigint/negative-timeout.js",
+    "test/built-ins/Atomics/waitAsync/bigint/object-for-timeout.js",
     "test/built-ins/Atomics/waitAsync/bigint/value-not-equal.js",
     "test/built-ins/Atomics/waitAsync/false-for-timeout.js",
     "test/built-ins/Atomics/waitAsync/negative-timeout.js",
@@ -46663,5 +46664,285 @@
   "atomicStoreViews": [
     "test/built-ins/Atomics/store/bigint/good-views.js",
     "test/built-ins/Atomics/store/good-views.js"
+  ],
+  "atomicLockFree": [],
+  "atomicLockFreeBig": [
+    "test/built-ins/Atomics/isLockFree/bigint/expected-return-value.js"
+  ],
+  "atomicLockFreeStable": [
+    "test/built-ins/Atomics/isLockFree/expected-return-value.js"
+  ],
+  "iteratorForeignWrapper": [
+    "test/staging/sm/Iterator/from/wrap-functions-on-other-global.js"
+  ],
+  "atomicPauseConstructor": [
+    "test/built-ins/Atomics/pause/not-a-constructor.js"
+  ],
+  "atomicPause": [
+    "test/built-ins/Atomics/pause/returns-undefined.js"
+  ],
+  "typedRABWindow": [
+    "test/built-ins/TypedArray/prototype/slice/resizable-buffer.js",
+    "test/built-ins/TypedArray/prototype/subarray/resizable-buffer.js"
+  ],
+  "moduleShadow": [
+    "test/built-ins/ShadowRealm/prototype/importValue/import-value.js",
+    "test/built-ins/ShadowRealm/prototype/importValue/throws-if-import-value-does-not-exist.js",
+    "test/built-ins/ShadowRealm/prototype/importValue/throws-typeerror-import-syntax-error.js",
+    "test/built-ins/ShadowRealm/prototype/importValue/throws-typeerror-import-throws.js"
+  ],
+  "iteratorGuestLazy": [
+    "test/staging/sm/Iterator/prototype/lazy-methods-from-other-global.js"
+  ],
+  "iteratorGuestHelper": [
+    "test/staging/sm/Iterator/prototype/iterator-helpers-from-other-global.js"
+  ],
+  "typedCtorCopy": [
+    "test/built-ins/TypedArrayConstructors/ctors-bigint/typedarray-arg/other-ctor-buffer-ctor-species-null.js",
+    "test/built-ins/TypedArrayConstructors/ctors-bigint/typedarray-arg/other-ctor-buffer-ctor-species-undefined.js",
+    "test/built-ins/TypedArrayConstructors/ctors-bigint/typedarray-arg/other-ctor-returns-new-typedarray.js",
+    "test/built-ins/TypedArrayConstructors/ctors-bigint/typedarray-arg/same-ctor-buffer-ctor-species-null.js",
+    "test/built-ins/TypedArrayConstructors/ctors-bigint/typedarray-arg/same-ctor-buffer-ctor-species-undefined.js",
+    "test/built-ins/TypedArrayConstructors/ctors-bigint/typedarray-arg/same-ctor-returns-new-cloned-typedarray.js",
+    "test/built-ins/TypedArrayConstructors/ctors-bigint/typedarray-arg/src-typedarray-not-big-throws.js",
+    "test/built-ins/TypedArrayConstructors/ctors/typedarray-arg/other-ctor-returns-new-typedarray.js",
+    "test/built-ins/TypedArrayConstructors/ctors/typedarray-arg/returns-new-instance.js",
+    "test/built-ins/TypedArrayConstructors/ctors/typedarray-arg/same-ctor-buffer-ctor-species-null.js",
+    "test/built-ins/TypedArrayConstructors/ctors/typedarray-arg/same-ctor-buffer-ctor-species-undefined.js",
+    "test/built-ins/TypedArrayConstructors/ctors/typedarray-arg/same-ctor-returns-new-cloned-typedarray.js",
+    "test/built-ins/TypedArrayConstructors/ctors/typedarray-arg/src-typedarray-big-throws.js"
+  ],
+  "asyncAtomicNotify": [
+    "test/built-ins/Atomics/waitAsync/bigint/undefined-for-timeout.js",
+    "test/built-ins/Atomics/waitAsync/implicit-infinity-for-timeout.js",
+    "test/built-ins/Atomics/waitAsync/undefined-for-timeout.js"
+  ],
+  "moduleHelper": [
+    "test/harness/asyncHelpers-asyncTest-module.js"
+  ],
+  "moduleNoDone": [
+    "test/harness/asyncHelpers-asyncTest-without-async-flag-module.js"
+  ],
+  "moduleDeclaration": [
+    "test/staging/sm/async-functions/async-function-declaration-in-modules.js"
+  ],
+  "moduleCatch": [
+    "test/language/module-code/top-level-await/syntax/catch-parameter.js"
+  ],
+  "moduleChain": [
+    "test/staging/sm/expressions/optional-chain-first-expression-module.js"
+  ],
+  "iteratorResultCopy": [
+    "test/staging/sm/Iterator/prototype/lazy-methods-handle-empty-iterators.js",
+    "test/staging/sm/Iterator/prototype/lazy-methods-return-new-iterator-result.js"
+  ],
+  "asyncAtomicDeadline": [
+    "test/built-ins/Atomics/waitAsync/returns-result-object-value-is-promise-resolves-to-ok.js"
+  ],
+  "iteratorMethodChain": [
+    "test/staging/sm/Iterator/prototype/lazy-methods-pass-value-through-chain.js"
+  ],
+  "typedRABLength": [
+    "test/built-ins/TypedArray/prototype/byteLength/resizable-buffer-assorted.js",
+    "test/built-ins/TypedArray/prototype/byteLength/resized-out-of-bounds-1.js",
+    "test/built-ins/TypedArray/prototype/byteLength/resized-out-of-bounds-2.js",
+    "test/built-ins/TypedArray/prototype/byteOffset/resized-out-of-bounds.js",
+    "test/built-ins/TypedArray/prototype/length/resizable-buffer-assorted.js",
+    "test/built-ins/TypedArray/prototype/length/resized-out-of-bounds-1.js",
+    "test/built-ins/TypedArray/prototype/length/resized-out-of-bounds-2.js"
+  ],
+  "typedRABTracking": [
+    "test/built-ins/TypedArray/prototype/resizable-and-fixed-have-same-prototype.js",
+    "test/built-ins/TypedArray/resizable-buffer-length-tracking-1.js",
+    "test/built-ins/TypedArray/resizable-buffer-length-tracking-2.js"
+  ],
+  "iteratorMethodPair": [
+    "test/staging/sm/Iterator/prototype/lazy-methods-interleaved.js"
+  ],
+  "typedRABProbe": [
+    "test/built-ins/TypedArray/prototype/includes/coerced-searchelement-fromindex-resize.js",
+    "test/built-ins/TypedArray/prototype/indexOf/coerced-searchelement-fromindex-grow.js",
+    "test/built-ins/TypedArray/prototype/indexOf/coerced-searchelement-fromindex-shrink.js",
+    "test/built-ins/TypedArray/prototype/lastIndexOf/coerced-position-grow.js",
+    "test/built-ins/TypedArray/prototype/lastIndexOf/coerced-position-shrink.js"
+  ],
+  "typedRABProbeDirect": [
+    "test/built-ins/TypedArray/prototype/includes/index-compared-against-initial-length-out-of-bounds.js",
+    "test/built-ins/TypedArray/prototype/includes/index-compared-against-initial-length.js"
+  ],
+  "typedRABProbeHelpers": [
+    "test/built-ins/TypedArray/prototype/includes/search-undefined-after-shrinking-buffer-index-is-oob.js",
+    "test/built-ins/TypedArray/prototype/includes/search-undefined-after-shrinking-buffer.js"
+  ],
+  "typedRABFloat": [
+    "test/built-ins/TypedArray/prototype/includes/resizable-buffer-special-float-values.js",
+    "test/built-ins/TypedArray/prototype/indexOf/resizable-buffer-special-float-values.js",
+    "test/built-ins/TypedArray/prototype/lastIndexOf/resizable-buffer-special-float-values.js"
+  ],
+  "atomicAgent": [
+    "test/built-ins/Atomics/notify/notify-with-no-agents-waiting.js",
+    "test/built-ins/Atomics/wait/bigint/value-not-equal.js",
+    "test/built-ins/Atomics/wait/poisoned-object-for-timeout-throws-agent.js",
+    "test/built-ins/Atomics/wait/symbol-for-index-throws-agent.js",
+    "test/built-ins/Atomics/wait/symbol-for-timeout-throws-agent.js",
+    "test/built-ins/Atomics/wait/symbol-for-value-throws-agent.js",
+    "test/built-ins/Atomics/wait/value-not-equal.js",
+    "test/built-ins/Atomics/wait/wait-index-value-not-equal.js"
+  ],
+  "typedRABBackward": [
+    "test/built-ins/TypedArray/prototype/lastIndexOf/negative-index-and-resize-to-smaller.js"
+  ],
+  "iteratorHTMLDDA": [
+    "test/staging/sm/Iterator/prototype/every/coerce-result-to-boolean.js",
+    "test/staging/sm/Iterator/prototype/find/coerce-result-to-boolean.js",
+    "test/staging/sm/Iterator/prototype/some/coerce-result-to-boolean.js"
+  ],
+  "typedRABRestored": [
+    "test/built-ins/TypedArray/out-of-bounds-get-and-set.js",
+    "test/built-ins/TypedArray/out-of-bounds-has.js"
+  ],
+  "iteratorHTMLDDAFilter": [
+    "test/staging/sm/Iterator/prototype/filter/coerce-result-to-boolean.js"
+  ],
+  "typedRABPrototype": [
+    "test/built-ins/TypedArray/out-of-bounds-behaves-like-detached.js"
+  ],
+  "temporalMerge": [
+    "test/intl402/Temporal/PlainDate/prototype/with/mutually-exclusive-fields-buddhist.js",
+    "test/intl402/Temporal/PlainDate/prototype/with/mutually-exclusive-fields-chinese.js",
+    "test/intl402/Temporal/PlainDate/prototype/with/mutually-exclusive-fields-coptic.js",
+    "test/intl402/Temporal/PlainDate/prototype/with/mutually-exclusive-fields-dangi.js",
+    "test/intl402/Temporal/PlainDate/prototype/with/mutually-exclusive-fields-ethioaa.js",
+    "test/intl402/Temporal/PlainDate/prototype/with/mutually-exclusive-fields-ethiopic.js",
+    "test/intl402/Temporal/PlainDate/prototype/with/mutually-exclusive-fields-gregory.js",
+    "test/intl402/Temporal/PlainDate/prototype/with/mutually-exclusive-fields-hebrew.js",
+    "test/intl402/Temporal/PlainDate/prototype/with/mutually-exclusive-fields-indian.js",
+    "test/intl402/Temporal/PlainDate/prototype/with/mutually-exclusive-fields-islamic-civil.js",
+    "test/intl402/Temporal/PlainDate/prototype/with/mutually-exclusive-fields-islamic-tbla.js",
+    "test/intl402/Temporal/PlainDate/prototype/with/mutually-exclusive-fields-islamic-umalqura.js",
+    "test/intl402/Temporal/PlainDate/prototype/with/mutually-exclusive-fields-japanese.js",
+    "test/intl402/Temporal/PlainDate/prototype/with/mutually-exclusive-fields-persian.js",
+    "test/intl402/Temporal/PlainDate/prototype/with/mutually-exclusive-fields-roc.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/mutually-exclusive-fields-buddhist.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/mutually-exclusive-fields-chinese.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/mutually-exclusive-fields-coptic.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/mutually-exclusive-fields-dangi.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/mutually-exclusive-fields-ethioaa.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/mutually-exclusive-fields-ethiopic.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/mutually-exclusive-fields-gregory.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/mutually-exclusive-fields-hebrew.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/mutually-exclusive-fields-indian.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/mutually-exclusive-fields-islamic-civil.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/mutually-exclusive-fields-islamic-tbla.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/mutually-exclusive-fields-islamic-umalqura.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/mutually-exclusive-fields-japanese.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/mutually-exclusive-fields-persian.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/mutually-exclusive-fields-roc.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/with/mutually-exclusive-fields-buddhist.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/with/mutually-exclusive-fields-chinese.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/with/mutually-exclusive-fields-coptic.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/with/mutually-exclusive-fields-dangi.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/with/mutually-exclusive-fields-ethioaa.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/with/mutually-exclusive-fields-ethiopic.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/with/mutually-exclusive-fields-gregory.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/with/mutually-exclusive-fields-hebrew.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/with/mutually-exclusive-fields-indian.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/with/mutually-exclusive-fields-islamic-civil.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/with/mutually-exclusive-fields-islamic-tbla.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/with/mutually-exclusive-fields-islamic-umalqura.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/with/mutually-exclusive-fields-japanese.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/with/mutually-exclusive-fields-persian.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/with/mutually-exclusive-fields-roc.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/mutually-exclusive-fields-buddhist.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/mutually-exclusive-fields-chinese.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/mutually-exclusive-fields-coptic.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/mutually-exclusive-fields-dangi.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/mutually-exclusive-fields-ethioaa.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/mutually-exclusive-fields-ethiopic.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/mutually-exclusive-fields-gregory.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/mutually-exclusive-fields-hebrew.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/mutually-exclusive-fields-indian.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/mutually-exclusive-fields-islamic-civil.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/mutually-exclusive-fields-islamic-tbla.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/mutually-exclusive-fields-islamic-umalqura.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/mutually-exclusive-fields-japanese.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/mutually-exclusive-fields-persian.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/mutually-exclusive-fields-roc.js"
+  ],
+  "asyncAtomicAgent": [
+    "test/built-ins/Atomics/waitAsync/bigint/poisoned-object-for-timeout-throws-agent.js",
+    "test/built-ins/Atomics/waitAsync/bigint/symbol-for-index-throws-agent.js",
+    "test/built-ins/Atomics/waitAsync/bigint/symbol-for-timeout-throws-agent.js",
+    "test/built-ins/Atomics/waitAsync/bigint/symbol-for-value-throws-agent.js",
+    "test/built-ins/Atomics/waitAsync/bigint/value-not-equal-agent.js",
+    "test/built-ins/Atomics/waitAsync/poisoned-object-for-timeout-throws-agent.js",
+    "test/built-ins/Atomics/waitAsync/symbol-for-index-throws-agent.js",
+    "test/built-ins/Atomics/waitAsync/symbol-for-timeout-throws-agent.js",
+    "test/built-ins/Atomics/waitAsync/symbol-for-value-throws-agent.js",
+    "test/built-ins/Atomics/waitAsync/value-not-equal-agent.js"
+  ],
+  "typedRABExhausted": [
+    "test/built-ins/TypedArray/prototype/values/make-in-bounds-after-exhausted.js",
+    "test/built-ins/TypedArray/prototype/values/make-out-of-bounds-after-exhausted.js"
+  ],
+  "htmlDDAOperators": [
+    "test/annexB/built-ins/Object/is/emulates-undefined.js",
+    "test/annexB/language/expressions/coalesce/emulates-undefined.js",
+    "test/annexB/language/expressions/conditional/emulates-undefined.js",
+    "test/annexB/language/expressions/does-not-equals/emulates-undefined.js",
+    "test/annexB/language/expressions/equals/emulates-undefined.js",
+    "test/annexB/language/expressions/logical-and/emulates-undefined.js",
+    "test/annexB/language/expressions/logical-assignment/emulates-undefined-and.js",
+    "test/annexB/language/expressions/logical-assignment/emulates-undefined-coalesce.js",
+    "test/annexB/language/expressions/logical-assignment/emulates-undefined-or.js",
+    "test/annexB/language/expressions/logical-not/emulates-undefined.js",
+    "test/annexB/language/expressions/logical-or/emulates-undefined.js",
+    "test/annexB/language/expressions/strict-does-not-equals/emulates-undefined.js",
+    "test/annexB/language/expressions/strict-equals/emulates-undefined.js",
+    "test/annexB/language/expressions/typeof/emulates-undefined.js",
+    "test/annexB/language/statements/if/emulated-undefined.js",
+    "test/annexB/language/statements/switch/emulates-undefined.js"
+  ],
+  "htmlDDAProtocol": [
+    "test/annexB/built-ins/String/prototype/match/custom-matcher-emulates-undefined.js",
+    "test/annexB/built-ins/String/prototype/matchAll/custom-matcher-emulates-undefined.js",
+    "test/annexB/built-ins/String/prototype/replace/custom-replacer-emulates-undefined.js",
+    "test/annexB/built-ins/String/prototype/replaceAll/custom-replacer-emulates-undefined.js",
+    "test/annexB/built-ins/String/prototype/search/custom-searcher-emulates-undefined.js",
+    "test/annexB/built-ins/String/prototype/split/custom-splitter-emulates-undefined.js"
+  ],
+  "asyncAtomicFast": [
+    "test/built-ins/Atomics/waitAsync/bigint/false-for-timeout-agent.js",
+    "test/built-ins/Atomics/waitAsync/bigint/negative-timeout-agent.js",
+    "test/built-ins/Atomics/waitAsync/bigint/null-for-timeout-agent.js",
+    "test/built-ins/Atomics/waitAsync/bigint/object-for-timeout-agent.js",
+    "test/built-ins/Atomics/waitAsync/false-for-timeout-agent.js",
+    "test/built-ins/Atomics/waitAsync/negative-timeout-agent.js",
+    "test/built-ins/Atomics/waitAsync/null-for-timeout-agent.js",
+    "test/built-ins/Atomics/waitAsync/object-for-timeout-agent.js"
+  ],
+  "typedFromDetach": [
+    "test/built-ins/TypedArray/from/from-array-mapper-detaches-result.js",
+    "test/built-ins/TypedArray/from/from-typedarray-into-itself-mapper-detaches-result.js",
+    "test/built-ins/TypedArray/from/from-typedarray-mapper-detaches-result.js"
+  ],
+  "typedFromShrink": [
+    "test/built-ins/TypedArray/from/from-array-mapper-makes-result-out-of-bounds.js",
+    "test/built-ins/TypedArray/from/from-typedarray-into-itself-mapper-makes-result-out-of-bounds.js",
+    "test/built-ins/TypedArray/from/from-typedarray-mapper-makes-result-out-of-bounds.js"
+  ],
+  "htmlDDADefaults": [
+    "test/annexB/language/expressions/assignment/dstr/array-pattern-emulates-undefined.js",
+    "test/annexB/language/expressions/assignment/dstr/object-pattern-emulates-undefined.js",
+    "test/annexB/language/statements/const/dstr/array-pattern-emulates-undefined.js",
+    "test/annexB/language/statements/const/dstr/object-pattern-emulates-undefined.js",
+    "test/annexB/language/statements/function/default-parameters-emulates-undefined.js"
+  ],
+  "typedOfEdit": [
+    "test/built-ins/TypedArray/of/resized-with-out-of-bounds-and-in-bounds-indices.js"
+  ],
+  "asyncAtomicExpiry": [
+    "test/built-ins/Atomics/waitAsync/bigint/true-for-timeout-agent.js",
+    "test/built-ins/Atomics/waitAsync/true-for-timeout-agent.js"
   ]
 }

@@ -538,6 +538,43 @@ The [call algorithm](https://tc39.es/ecma262/2025/multipage/ecmascript-language-
 
 In [the nested block](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/language/function-code/block-decl-nested-blocks-with-fun-decl.js) the outer declaration supplies the function returning 1. Replacing the inner declaration with a var conflicts with the outer lexical name. Node.js 25.2.1 instead exposes the inner function returning 2, so the original SameValue assertion fails.
 
+## Exported resource bindings
+
+The [binding initializer](https://tc39.es/ecma262/multipage/ecmascript-language-statements-and-declarations.html#sec-let-and-const-declarations-runtime-semantics-evaluation) registers a resource with the module environment. The module must [dispose it](https://tc39.es/ecma262/multipage/ecmascript-language-scripts-and-modules.html#sec-source-text-module-record-execute-module) before the importing module reads the live flag. Lean checks the local binding, the call and its asynchronous continuations, and the subsequent read. On Node.js 25.2.1 and 26.15.1 the provider finishes with the exported flag still false. The client assertion throws Test262Error before the completion callback.
+
+| Upstream source | Proved flag | Both runtimes |
+| --- | --- | --- |
+| [initializer-Symbol.asyncDispose-disposed-at-end-of-imported-module.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/await-using/initializer-Symbol.asyncDispose-disposed-at-end-of-imported-module.js) | true | false |
+| [initializer-Symbol.dispose-disposed-at-end-of-imported-module.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/await-using/initializer-Symbol.dispose-disposed-at-end-of-imported-module.js) | true | false |
+| [initializer-disposed-at-end-of-imported-module.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/using/initializer-disposed-at-end-of-imported-module.js) | true | false |
+
+## Atomic wait and notify during index conversion
+
+[ValidateAtomicAccess](https://tc39.es/ecma262/multipage/structured-data.html#sec-validateatomicaccess) captures the length before converting the index. After growth from zero, the original index is out of bounds. Node.js 25.2.1 proceeds to a throwing count or value conversion. After detachment or a shrink to zero, the original index was valid and notify on a non-shared buffer should return zero. Node.js throws RangeError.
+
+| Upstream source | Proved result | Node.js |
+| --- | --- | --- |
+| [notify/retrieve-length-before-index-coercion-non-shared-detached.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Atomics/notify/retrieve-length-before-index-coercion-non-shared-detached.js) | 0 | RangeError |
+| [notify/retrieve-length-before-index-coercion-non-shared-resize-to-zero.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Atomics/notify/retrieve-length-before-index-coercion-non-shared-resize-to-zero.js) | 0 | RangeError |
+| [notify/retrieve-length-before-index-coercion-non-shared.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Atomics/notify/retrieve-length-before-index-coercion-non-shared.js) | RangeError before further conversion | Test262Error |
+| [notify/retrieve-length-before-index-coercion.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Atomics/notify/retrieve-length-before-index-coercion.js) | RangeError before further conversion | Test262Error |
+| [wait/retrieve-length-before-index-coercion.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Atomics/wait/retrieve-length-before-index-coercion.js) | RangeError before further conversion | Test262Error |
+| [waitAsync/retrieve-length-before-index-coercion.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Atomics/waitAsync/retrieve-length-before-index-coercion.js) | RangeError before further conversion | Test262Error |
+
+## Atomic access after shrinking an array buffer
+
+A conversion leaves seven bytes for a length-tracking Int32Array. The second element needs bytes four through seven. The [current draft](https://tc39.es/ecma262/multipage/structured-data.html#sec-revalidateatomicaccess) checks the last byte and requires RangeError. The [2026 edition](https://tc39.es/ecma262/2026/multipage/structured-data.html#sec-revalidateatomicaccess) checks the starting byte. The proof follows the draft. In both modes Node.js 25.2.1 throws TypeError on the first constructor and the original harness raises Test262Error.
+
+- [Atomics.add](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Atomics/add/revalidate-range.js)
+- [Atomics.and](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Atomics/and/revalidate-range.js)
+- [Atomics.compareExchange](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Atomics/compareExchange/revalidate-range.js)
+- [Atomics.exchange](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Atomics/exchange/revalidate-range.js)
+- [Atomics.load](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Atomics/load/revalidate-range.js)
+- [Atomics.or](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Atomics/or/revalidate-range.js)
+- [Atomics.store](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Atomics/store/revalidate-range.js)
+- [Atomics.sub](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Atomics/sub/revalidate-range.js)
+- [Atomics.xor](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Atomics/xor/revalidate-range.js)
+
 ## TypedArray.with and a changing length
 
 [ECMA-262](https://tc39.es/ecma262/multipage/indexed-collections.html#sec-%typedarray%.prototype.with) computes the absolute index from the initial length. After value conversion it validates this index against the new length. [Node.js 25.2.1](https://github.com/nodejs/node/blob/v25.2.1/deps/v8/src/builtins/typed-array-with.tq#L18-L45) uses the new length for both steps. In each mode the original assertion fails on the first constructor. A separate realm captures its result or exception.

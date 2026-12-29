@@ -47,6 +47,8 @@ import Test262AsyncBinding
 import Test262AsyncClose
 import Test262AsyncRelationBrand
 import Test262AsyncAtomicImmediate
+import Test262AsyncAtomicDeadline
+import Test262AsyncAtomicNotify
 import Test262AsyncLiteralSuper
 import Test262AsyncPrivateCall
 import Lean.Data.Json
@@ -329,6 +331,22 @@ private def asyncRelationBrandCandidate (body : String) : Bool :=
     | some p => AsyncRelationBrand.check p
     | none => false
 
+private def asyncAtomicNotifyCandidate (body : String) : Bool :=
+  match AsyncAtomicNotify.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AsyncAtomicNotify.parse ts with
+    | some p => AsyncAtomicNotify.check p
+    | none => false
+
+private def asyncAtomicDeadlineCandidate (body : String) : Bool :=
+  match AsyncAtomicDeadline.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AsyncAtomicDeadline.parse ts with
+    | some p => AsyncAtomicDeadline.check p
+    | none => false
+
 private def asyncAtomicImmediateCandidate (body : String) : Bool :=
   match AsyncAtomicImmediate.lex body with
   | .error _ => false
@@ -364,6 +382,8 @@ private def chooseAsync (kind mode header body : String) : Option String := do
     if mode == "both" && asyncReturned body then return "asyncReturned"
     if mode == "both" && asyncParams body then return "asyncParams"
     if mode == "both" && asyncRelationBrandCandidate body then return "asyncRelationBrand"
+    if mode == "both" && asyncAtomicNotifyCandidate body then return "asyncAtomicNotify"
+    if mode == "both" && asyncAtomicDeadlineCandidate body then return "asyncAtomicDeadline"
     if mode == "both" && asyncAtomicImmediateCandidate body then return "asyncAtomicImmediate"
     if mode == "both" && asyncLiteralSuperCandidate body then return "asyncLiteralSuper"
     if mode == "both" && asyncPrivateCallCandidate body then return "asyncPrivateCall"

@@ -1,4 +1,6 @@
 import ReplayBasis
+import Test262TypedOfEdit
+import Test262TypedFromEdit
 import Test262TypedCtorNew
 
 set_option backward.match.sparseCases false
@@ -12,4 +14,16 @@ elab "typedCtorNewSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := TypedCtorNew.lexAll body | throwError "unsupported typedCtorNew token"
   let some p := TypedCtorNew.parse ts | throwError "unsupported typedCtorNew script"
+  return Lean.ShareCommon.shareCommon (Lean.toExpr (ts,p))
+
+elab "typedFromEditSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TypedFromEdit.lexAll body | throwError "unsupported typedFromEdit token"
+  let some p := TypedFromEdit.parse ts | throwError "unsupported typedFromEdit script"
+  return Lean.ShareCommon.shareCommon (Lean.toExpr (ts,p))
+
+elab "typedOfEditSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TypedOfEdit.lexAll body | throwError "unsupported typedOfEdit token"
+  let some p := TypedOfEdit.parse ts | throwError "unsupported typedOfEdit script"
   return Lean.ShareCommon.shareCommon (Lean.toExpr (ts,p))

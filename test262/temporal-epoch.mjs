@@ -1,6 +1,8 @@
 // Only the initial date is needed. The next date in the trace must
 // follow by exactly the observed width, including across a leap month.
-const midnight = (year,day=1) => Date.UTC(year,0,day)/86400000;
+// Date.UTC interprets years 0 to 99 as 1900 to 1999. Era arithmetic
+// requires proleptic Gregorian dates on both sides of year zero.
+const midnight = (year,day=1) => new Date(0).setUTCFullYear(year,0,day)/86400000;
 export function firstDay(calendar,y) {
   switch (calendar) {
     case "gregory": case "japanese": return midnight(y);
