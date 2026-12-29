@@ -8673,7 +8673,8 @@ export function route(row, profile) {
       profile === "mathExact" ? specialMath : profile === "intrinsicPresence" ?
       datePresent : stringifyProfiles.has(profile) ? stringifyScript : directJSONScript;
     assert.ok(accepted.test(row.path),row.path);
-    if (exactJSONProfiles.has(profile)) assert.deepEqual(row.features,
+    if (profile === "jsonNamespace") assert.deepEqual(row.features,[],row.path);
+    else if (exactJSONProfiles.has(profile)) assert.deepEqual(row.features,
       row.path.endsWith("/bigint-raw-json-can-be-stringified.js")?
         ["BigInt","json-parse-with-source"]:["json-parse-with-source"],row.path);
     assert.deepEqual(row.flags,[],row.path);
