@@ -4979,8 +4979,12 @@ const modules = [
   "Test262IteratorZipProxySyntax", "Test262IteratorZipProxyDispatch", "Test262IteratorZipProxyCalls",
   "Test262IteratorZipProxyRun", "Test262IteratorZipProxyLaws", "Test262IteratorZipProxyRead",
   "Test262IteratorZipProxyScript", "Test262IteratorZipProxy",
+  "Test262MathSqrtCut", "Test262MathSqrtAdjacent", "Test262MathSqrtSearch", "Test262MathSqrtExact",
+  "Test262MathSqrtLiteral", "Test262MathSqrtRows", "Test262MathSqrtLoop", "Test262MathSqrtRead",
+  "Test262MathSqrt",
 ];
 const checks = [
+  "Test262MathSqrtTests",
   "Test262IteratorZipProxyTests",
   "Test262DateNoSlotAudit", "Test262DateNoSlotBoundary", "Test262DateNoSlotOrdinary",
   "Test262DateNoSlotWrong",
@@ -7404,6 +7408,7 @@ const profiles = {
   mathScalar: { phase: "positive", template: "MathScalar" },
   mathRandom: { phase: "positive", template: "MathRandom" },
   mathHalf: { phase: "positive", template: "MathHalf", includes: ["byteConversionValues.js"] },
+  mathSqrt: { phase: "positive", template: "MathSqrt" },
   scalarConstructor: { phase: "positive", template: "ScalarConstructor" },
   scalarConstructorProbe: { phase: "positive", template: "ScalarConstructorProbe", includes: ["propertyHelper.js"] },
   scalarConstructorStrict: { phase: "positive", template: "ScalarConstructorStrict", includes: ["propertyHelper.js"] },
@@ -12216,6 +12221,7 @@ export function selectorFor(kind) {
   if (kind === "mathScalar") return "test262/SuggestScalar.lean";
   if (kind === "mathRandom") return "test262/SuggestScalar.lean";
   if (kind === "mathHalf") return "test262/SuggestScalar.lean";
+  if (kind === "mathSqrt") return "test262/SuggestScalar.lean";
   if (kind.startsWith("scalarConstructor")) return "test262/SuggestScalar.lean";
   if (kind === "yieldRelation") return "test262/SuggestYieldSteps.lean";
   if (kind === "yieldWith" || kind === "yieldOperand") return "test262/SuggestYieldSteps.lean";
