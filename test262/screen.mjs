@@ -218,6 +218,19 @@ async function screen(input, path, jobs) {
       const report = capabilities();
       const { dateCapabilities } = await import("./date-reentry.mjs");
       const inv = inventory();
+      const {deferredProfile,measureDeferred} = await import("./deferred-native.mjs");
+      const {default:deferredManifest} = await import("./deferred-graphs.json",{with:{type:"json"}});
+      report.defer = Object.entries(deferredManifest.roots).map(([path,approved])=>{
+        const row = inv.files.get(path);
+        const dependencies=[approved.dependency,"./setup_FIXTURE.js"].map(specifier=>{
+          const name=path.slice(0,path.lastIndexOf("/")+1)+specifier.slice(2);
+          const r=inv.auxiliary.get(name);
+          return {specifier,path:name,sha256:r.sha256,source:inv.read(r)};
+        });
+        const test={row,profile:deferredProfile(path),source:inv.read(row),dependencies};
+        const value=measureDeferred(test,inv.harness);
+        return {name:path.split("/").pop(),...value};
+      });
       report.reentry = await reentryCapabilities(inv);
       report.dateSetters = dateCapabilities(inv);
       const { tailPath, classifyTemplateTail, templateTailProfile } = await import("./template-tail.mjs");
