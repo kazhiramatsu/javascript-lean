@@ -51,7 +51,22 @@ theorem wrongUnit : gap 2024 2025 1 1 2 2 .hour =
     none := by kernel_rfl
 theorem yearFuel : gap 1850 1978 1 3 1 3 .year =
     none := by kernel_rfl
-theorem monthFuel : gap 2000 2016 4 3 4 3 .month =
+theorem sixteenYears : gap 2000 2016 4 3 4 3 .month =
+    some {months:=192} := by kernel_rfl
+theorem sixtyThreeYears : gap 1926 1989 1 8 1 8 .month =
+    some {months:=756} := by kernel_rfl
+theorem reverseLong : gap 1989 1926 1 8 1 8 .month =
+    some {months:= -756} := by kernel_rfl
+
+def bounded (n : Nat) : Option Int := do
+  let a ← date greg 1999 12 31
+  let b ← date greg 2000 1 31
+  let x ← seed greg a 0
+  scan greg a b n 0 x
+
+theorem monthFuel : bounded 1 = none := by kernel_rfl
+theorem firstExcluded : bounded 2 = some 1 := by kernel_rfl
+theorem missingMonth : gap 9 11 1 1 1 1 .month false .chinese =
     none := by kernel_rfl
 theorem unknownYear : gap 9 11 1 1 1 1 .year false .chinese =
     none := by kernel_rfl
@@ -73,7 +88,19 @@ end JsProof.Objects.Temporal.Civil.Difference.Control
 #print axioms JsProof.Objects.Temporal.Civil.Difference.Control.days
 #print axioms JsProof.Objects.Temporal.Civil.Difference.Control.wrongUnit
 #print axioms JsProof.Objects.Temporal.Civil.Difference.Control.yearFuel
+#print axioms JsProof.Objects.Temporal.Civil.Difference.Control.sixteenYears
+#print axioms JsProof.Objects.Temporal.Civil.Difference.Control.sixtyThreeYears
+#print axioms JsProof.Objects.Temporal.Civil.Difference.Control.reverseLong
 #print axioms JsProof.Objects.Temporal.Civil.Difference.Control.monthFuel
+#print axioms JsProof.Objects.Temporal.Civil.Difference.Control.firstExcluded
+#print axioms JsProof.Objects.Temporal.Civil.Difference.Control.missingMonth
+#print axioms JsProof.Objects.Temporal.Civil.Difference.earlier
+#print axioms JsProof.Objects.Temporal.Civil.Difference.later
+#print axioms JsProof.Objects.Temporal.Civil.Difference.Future.advance
+#print axioms JsProof.Objects.Temporal.Civil.Difference.crossed
+#print axioms JsProof.Objects.Temporal.Civil.Difference.initial
+#print axioms JsProof.Objects.Temporal.Civil.Difference.progress
+#print axioms JsProof.Objects.Temporal.Civil.Difference.scanned
 #print axioms JsProof.Objects.Temporal.Civil.Difference.Control.unknownYear
 #print axioms JsProof.Objects.Temporal.Civil.Difference.compared
 #print axioms JsProof.Objects.Temporal.Civil.Difference.searched
