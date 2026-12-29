@@ -46308,5 +46308,37 @@
     "test/language/import/import-bytes/bytes-from-json.js",
     "test/language/import/import-bytes/bytes-from-png.js",
     "test/language/import/import-bytes/bytes-from-txt.js"
+  ],
+  "atomicCellTyped": [
+    "test/built-ins/Atomics/add/bigint/non-shared-bufferdata.js",
+    "test/built-ins/Atomics/add/non-shared-bufferdata.js",
+    "test/built-ins/Atomics/and/bigint/non-shared-bufferdata.js",
+    "test/built-ins/Atomics/and/non-shared-bufferdata.js",
+    "test/built-ins/Atomics/compareExchange/bigint/non-shared-bufferdata.js",
+    "test/built-ins/Atomics/compareExchange/non-shared-bufferdata.js",
+    "test/built-ins/Atomics/exchange/bigint/non-shared-bufferdata.js",
+    "test/built-ins/Atomics/exchange/non-shared-bufferdata.js",
+    "test/built-ins/Atomics/load/bigint/non-shared-bufferdata.js",
+    "test/built-ins/Atomics/load/non-shared-bufferdata.js",
+    "test/built-ins/Atomics/or/bigint/non-shared-bufferdata.js",
+    "test/built-ins/Atomics/or/non-shared-bufferdata.js",
+    "test/built-ins/Atomics/store/bigint/non-shared-bufferdata.js",
+    "test/built-ins/Atomics/store/non-shared-bufferdata.js",
+    "test/built-ins/Atomics/sub/bigint/non-shared-bufferdata.js",
+    "test/built-ins/Atomics/sub/non-shared-bufferdata.js",
+    "test/built-ins/Atomics/xor/bigint/non-shared-bufferdata.js",
+    "test/built-ins/Atomics/xor/non-shared-bufferdata.js"
+  ],
+  "atomicCell": [
+    "test/built-ins/Atomics/add/expected-return-value.js",
+    "test/built-ins/Atomics/and/expected-return-value.js",
+    "test/built-ins/Atomics/compareExchange/expected-return-value.js",
+    "test/built-ins/Atomics/exchange/expected-return-value.js",
+    "test/built-ins/Atomics/load/expected-return-value.js",
+    "test/built-ins/Atomics/or/expected-return-value.js",
+    "test/built-ins/Atomics/store/expected-return-value-negative-zero.js",
+    "test/built-ins/Atomics/store/expected-return-value.js",
+    "test/built-ins/Atomics/sub/expected-return-value.js",
+    "test/built-ins/Atomics/xor/expected-return-value.js"
   ]
 }

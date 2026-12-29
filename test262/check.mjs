@@ -3724,8 +3724,13 @@ const modules = [
   "Test262TypedColumnSuffix", "Test262TypedFilterCutLoop", "Test262TypedFilterCutResult",
   "Test262TypedFilterCutDetach", "Test262TypedFilterCutShrink", "Test262TypedFilterCutRead",
   "Test262TypedFilterCut",
+  "Test262AtomicCellBytes", "Test262AtomicCellScalar", "Test262AtomicCellWord",
+  "Test262AtomicCellTrace", "Test262AtomicCellMemory", "Test262AtomicCellView",
+  "Test262AtomicCellRun", "Test262AtomicCellLaws", "Test262AtomicCellSyntax",
+  "Test262AtomicCellRead", "Test262AtomicCell",
 ];
 const checks = [
+  "Test262AtomicCellTests",
   "Test262TypedFilterCutTests",
   "Test262IteratorProxyCounterAudit", "Test262IteratorProxyCounterOrdinary",
   "Test262IteratorProxyCounterWrong", "Test262IteratorProxyCounterBoundary",
@@ -7030,6 +7035,8 @@ const profiles = {
   typedFilterDetach: { phase: "positive", template: "TypedFilterDetach", includes: ["detachArrayBuffer.js","testTypedArray.js","compareArray.js"] },
   typedFilterDraftDetach: { phase: "positive", template: "TypedFilterDraftDetach", includes: ["detachArrayBuffer.js","testTypedArray.js"] },
   typedFilterDraftShrink: { phase: "positive", template: "TypedFilterDraftShrink", includes: ["testTypedArray.js"] },
+  atomicCellTyped: { phase: "positive", template: "AtomicCellTyped", includes: ["testTypedArray.js"] },
+  atomicCell: { phase: "positive", template: "AtomicCell" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -9151,6 +9158,7 @@ export function selectorFor(kind) {
   if (["callActivationSloppy","callActivation","callActivationStrict"].includes(kind)) return "test262/SuggestCall.lean";
   if (["activationScopeStrict","activationScopeSloppy"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicAccessBoth","atomicAccessHelpers","atomicAccessTyped","atomicAccess"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["atomicCellTyped","atomicCell"].includes(kind)) return "test262/SuggestCall.lean";
   if (kind.startsWith("eval") && forOfProfile(kind)) return "test262/SuggestEval.lean";
   if ((kind.startsWith("function") || kind.startsWith("ordinary")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";
