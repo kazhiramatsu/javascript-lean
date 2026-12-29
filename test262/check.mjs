@@ -83,6 +83,7 @@ import { typedInPlaceLengthProfile, typedInPlaceLengthMetadata, typedInPlaceLeng
 import { typedInPlaceSurfaceProfile, typedInPlaceSurfaceMetadata, typedInPlaceSurfacePlan } from "./typed-in-place-surface.mjs";
 import { typedOtherSetProfile, typedOtherSetMetadata, typedOtherSetPlan } from "./typed-other-set.mjs";
 import { typedSliceDetachProfile, typedSliceDetachMetadata, typedSliceDetachPlan } from "./typed-slice-detach.mjs";
+import { typedWindowAliasProfile, typedWindowAliasMetadata, typedWindowAliasPlan } from "./typed-window-alias.mjs";
 import { typedInputProfile, typedInputMetadata, typedInputPlan } from "./typed-input.mjs";
 import { typedRangeProfile, typedRangeMetadata, typedRangePlan } from "./typed-range.mjs";
 import { typedSetProfile, typedSetMetadata, typedSetPlan } from "./typed-set.mjs";
@@ -3803,8 +3804,16 @@ const modules = [
   "ObjectDescriptorDynamic", "Test262IteratorProxyFieldReadOps", "Test262IteratorProxyFieldReport",
   "Test262IteratorProxyFieldWrite", "Test262IteratorProxyFieldCalls", "Test262IteratorProxyFieldRun",
   "Test262IteratorProxyFieldReplay", "Test262IteratorProxyFieldRead", "Test262IteratorProxyField",
+  "Test262AsyncAtomicImmediateElements", "Test262AsyncAtomicImmediateQueue",
+  "Test262AsyncAtomicImmediateDrain", "Test262AsyncAtomicImmediateReport",
+  "Test262AsyncAtomicImmediateRun", "Test262AsyncAtomicImmediateRead", "Test262AsyncAtomicImmediate",
+  "Test262TypedWindowAliasStore", "Test262TypedWindowAliasUpdate", "Test262TypedWindowAliasRealm",
+  "Test262TypedWindowAliasSyntax", "Test262TypedWindowAliasFrame", "Test262TypedWindowAliasAnswers",
+  "Test262TypedWindowAliasRead", "Test262TypedWindowAlias",
 ];
 const checks = [
+  "Test262TypedWindowAliasTests",
+  "Test262AsyncAtomicImmediateTests",
   "Test262IteratorProxyFieldAudit", "Test262IteratorProxyFieldOrdinary",
   "Test262IteratorProxyFieldWrong", "Test262IteratorProxyFieldBoundary",
   "Test262TypedSliceDetachTests",
@@ -7177,6 +7186,9 @@ const profiles = {
   atomicImmediate: { phase: "positive", template: "AtomicImmediate" },
   typedSliceDetach: { phase: "positive", template: "TypedSliceDetach", includes: ["testTypedArray.js","detachArrayBuffer.js"] },
   iteratorProxyField: { phase: "positive", template: "IteratorProxyField" },
+  asyncAtomicImmediate: { phase: "positive", template: "AsyncAtomicImmediate" },
+  typedWindowAlias: { phase: "positive", template: "TypedWindowAlias", includes: ["testTypedArray.js"] },
+  typedWindowAliasValues: { phase: "positive", template: "TypedWindowAliasValues", includes: ["testTypedArray.js","compareArray.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -7403,6 +7415,9 @@ const typedOtherSetProfiles = new Set([
 const typedSliceDetachProfiles = new Set([
   "typedSliceDetach",
 ]);
+const typedWindowAliasProfiles = new Set([
+  "typedWindowAlias", "typedWindowAliasValues",
+]);
 const typedInputProfiles = new Set([
   "typedInputHooks",
   "typedInputCells",
@@ -7605,6 +7620,7 @@ export function route(row, profile) {
   if (typedInPlaceSurfaceProfiles.has(profile)) return typedInPlaceSurfaceMetadata(row,profile);
   if (typedOtherSetProfiles.has(profile)) return typedOtherSetMetadata(row,profile);
   if (typedSliceDetachProfiles.has(profile)) return typedSliceDetachMetadata(row,profile);
+  if (typedWindowAliasProfiles.has(profile)) return typedWindowAliasMetadata(row,profile);
   if (typedInputProfiles.has(profile)) return typedInputMetadata(row,profile);
   if (typedRangeProfiles.has(profile)) return typedRangeMetadata(row,profile);
   if (typedSetProfiles.has(profile)) return typedSetMetadata(row,profile);
@@ -7647,6 +7663,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags, ["generated"], row.path);
   }
   if (profile === "asyncRelationBrand") assert.deepEqual(row.flags,["async"],row.path);
+  if (profile === "asyncAtomicImmediate") assert.deepEqual(row.flags,["async"],row.path);
   if (profile === "asyncLiteralSuper") assert.deepEqual(row.flags,["async"],row.path);
   if (profile === "asyncReturned" || profile === "asyncYieldStar" || profile === "asyncSpread" || profile === "asyncSpreadCompare" ||
       profile === "asyncDelegate" || profile === "asyncReject" || profile === "asyncParams" ||
@@ -7962,7 +7979,7 @@ export function route(row, profile) {
   if (["Async", "AsyncGen", "AsyncClose", "AsyncBinding", "AsyncForBinding", "AsyncForWrite",
     "AsyncGeneratorGetter", "AsyncGeneratorBrand", "AsyncGeneratorRequests", "AsyncGeneratorAwaitRequests",
     "AsyncForYield", "AsyncTicks", "AsyncGeneratorQueue", "AsyncReturned", "AsyncYieldStar", "AsyncSpread", "AsyncSpreadCompare", "AsyncDelegate", "AsyncReject", "AsyncParams", "AsyncElements",
-    "AsyncClassAll", "AsyncClassBare", "AsyncPrivateCall", "AsyncLiteralSuper", "AsyncRelationBrand", "AsyncArgumentCalls", "AsyncHead", "AsyncNull",
+    "AsyncClassAll", "AsyncClassBare", "AsyncPrivateCall", "AsyncAtomicImmediate", "AsyncLiteralSuper", "AsyncRelationBrand", "AsyncArgumentCalls", "AsyncHead", "AsyncNull",
     "ResourceEffectAsync", "ResourceEffectMoveAsync", "ResourceEffectOrder", "ResourceReject", "ResourceTurn", "PromiseMethod",
     "AsyncPromiseIter", "AsyncPromiseInvoke", "AsyncPromiseDispatch", "AsyncThenable",
     "AsyncThenableHelper", "AsyncPromiseOrder", "AsyncPromiseOrderCompare", "AsyncPromiseResolve",
@@ -8326,6 +8343,7 @@ export function observe({ row, source, profile }, harness) {
     : typedInPlaceSurfaceProfiles.has(profile) ? typedInPlaceSurfacePlan(row,source,harness,profile)
     : typedOtherSetProfiles.has(profile) ? typedOtherSetPlan(row,source,harness,profile)
     : typedSliceDetachProfiles.has(profile) ? typedSliceDetachPlan(row,source,harness,profile)
+    : typedWindowAliasProfiles.has(profile) ? typedWindowAliasPlan(row,source,harness,profile)
     : typedInputProfiles.has(profile) ? typedInputPlan(row,source,harness,profile)
     : typedRangeProfiles.has(profile) ? typedRangePlan(row,source,harness,profile)
     : typedSetProfiles.has(profile) ? typedSetPlan(row,source,harness,profile)
@@ -9269,6 +9287,7 @@ export function selectorFor(kind) {
   if (["typedReverseProps","typedSortPrimitive"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedOtherSet"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedSliceDetach"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedWindowAlias","typedWindowAliasValues"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
@@ -10802,6 +10821,11 @@ export function suggestionInputs(inventory) {
     const typedSliceDetachMatch = typedSliceDetachProfile(row.path);
     if (typedSliceDetachMatch) {
       candidates.push(JSON.stringify([row.path,typedSliceDetachMatch,...split(inventory.read(row))]));
+      continue;
+    }
+    const typedWindowAliasMatch = typedWindowAliasProfile(row.path);
+    if (typedWindowAliasMatch) {
+      candidates.push(JSON.stringify([row.path,typedWindowAliasMatch,...split(inventory.read(row))]));
       continue;
     }
     const inputProfile = typedInputProfile(row.path);

@@ -1414,6 +1414,9 @@ def typedArraysAndOperators:
   and .profiles.atomicImmediate.files >= 4 and .profiles.atomicImmediate.variants == 2 * .profiles.atomicImmediate.files
   and .profiles.typedSliceDetach.files >= 12 and .profiles.typedSliceDetach.variants == 2 * .profiles.typedSliceDetach.files
   and .profiles.iteratorProxyField.files >= 1 and .profiles.iteratorProxyField.variants == 2 * .profiles.iteratorProxyField.files
+  and .profiles.asyncAtomicImmediate.files >= 7 and .profiles.asyncAtomicImmediate.variants == 2 * .profiles.asyncAtomicImmediate.files
+  and .profiles.typedWindowAlias.files >= 4 and .profiles.typedWindowAlias.variants == 2 * .profiles.typedWindowAlias.files
+  and .profiles.typedWindowAliasValues.files >= 4 and .profiles.typedWindowAliasValues.variants == 2 * .profiles.typedWindowAliasValues.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files

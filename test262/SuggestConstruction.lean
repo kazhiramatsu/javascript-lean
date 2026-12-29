@@ -74,6 +74,7 @@ import Test262TypedInPlaceLength
 import Test262TypedInPlaceSurface
 import Test262TypedOtherSet
 import Test262TypedSliceDetach
+import Test262TypedWindowAlias
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -814,6 +815,22 @@ private def typedSliceDetachCandidate (body : String) : Bool :=
     | some p => TypedSliceDetach.verify p
     | none => false
 
+private def typedWindowAliasCandidate (body : String) : Bool :=
+  match TypedWindowAlias.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedWindowAlias.parse .own ts with
+    | some p => TypedWindowAlias.verify .own p
+    | none => false
+
+private def typedWindowAliasValuesCandidate (body : String) : Bool :=
+  match TypedWindowAlias.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedWindowAlias.parse .values ts with
+    | some p => TypedWindowAlias.verify .values p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedCtorProto"] => do
@@ -1183,6 +1200,14 @@ private def choose (kind header body : String) : Option String :=
   | ["typedSliceDetach"] => do
     guard (headerOK header)
     guard (typedSliceDetachCandidate body)
+    return kind
+  | ["typedWindowAlias"] => do
+    guard (headerOK header)
+    guard (typedWindowAliasCandidate body)
+    return kind
+  | ["typedWindowAliasValues"] => do
+    guard (headerOK header)
+    guard (typedWindowAliasValuesCandidate body)
     return kind
   | _ => none
 

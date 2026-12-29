@@ -46543,5 +46543,26 @@
   ],
   "iteratorProxyField": [
     "test/staging/sm/Iterator/prototype/map/proxy-accesses.js"
+  ],
+  "asyncAtomicImmediate": [
+    "test/built-ins/Atomics/waitAsync/bigint/false-for-timeout.js",
+    "test/built-ins/Atomics/waitAsync/bigint/negative-timeout.js",
+    "test/built-ins/Atomics/waitAsync/bigint/value-not-equal.js",
+    "test/built-ins/Atomics/waitAsync/false-for-timeout.js",
+    "test/built-ins/Atomics/waitAsync/negative-timeout.js",
+    "test/built-ins/Atomics/waitAsync/object-for-timeout.js",
+    "test/built-ins/Atomics/waitAsync/value-not-equal.js"
+  ],
+  "typedWindowAlias": [
+    "test/built-ins/TypedArray/prototype/slice/BigInt/result-does-not-copy-ordinary-properties.js",
+    "test/built-ins/TypedArray/prototype/slice/result-does-not-copy-ordinary-properties.js",
+    "test/built-ins/TypedArray/prototype/subarray/BigInt/result-does-not-copy-ordinary-properties.js",
+    "test/built-ins/TypedArray/prototype/subarray/result-does-not-copy-ordinary-properties.js"
+  ],
+  "typedWindowAliasValues": [
+    "test/built-ins/TypedArray/prototype/subarray/BigInt/result-is-new-instance-from-same-ctor.js",
+    "test/built-ins/TypedArray/prototype/subarray/BigInt/result-is-new-instance-with-shared-buffer.js",
+    "test/built-ins/TypedArray/prototype/subarray/result-is-new-instance-from-same-ctor.js",
+    "test/built-ins/TypedArray/prototype/subarray/result-is-new-instance-with-shared-buffer.js"
   ]
 }
