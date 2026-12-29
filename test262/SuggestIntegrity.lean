@@ -21,6 +21,7 @@ import Test262TypedDefineSeries
 import Test262PropertyNaN
 import Test262ErrorIntegrity
 import Test262EnumerateOwnFlag
+import Test262PrototypeInstance
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -172,6 +173,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := EnumerateOwnFlag.lexAll body | none
     let p ← EnumerateOwnFlag.parse ts
     guard (EnumerateOwnFlag.check p)
+    return kind
+  | ["prototypeInstance"] => do
+    guard (headerOK header)
+    let .ok ts := PrototypeInstance.lexAll body | none
+    let p ← PrototypeInstance.parse ts
+    guard (PrototypeInstance.check p)
     return kind
   | _ => none
 
