@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
 import { sha256 } from "./inventory.mjs";
+import { observeFormat } from "./typed-locale-format.mjs";
 import { factoryRoster } from "./typed-callback.mjs";
 
 const helpers = new Map([
   ["assert.js","206e274ca325eb8a652e3911c3fbd090e2480d11ed7579dc17a5d17a2360ed48"],
   ["sta.js","1930c54af79455c484799f43e9a28e2b2f15c40d0917c9941ca54e26db243f35"],
   ["testTypedArray.js","5123918585ff2c0865126a811d92952fcf75c352fb9f94de2d16477f95c2b0d0"],
+  ["compareArray.js","3330423fe116cd96db70077d194471319ae9767ba1c8e2f73d7c133c5204509d"],
 ]);
 
 const directory = /^test\/built-ins\/TypedArray\/prototype\/toLocaleString\/(BigInt\/)?([^/]+)\.js$/;
@@ -15,6 +17,11 @@ function scenario(path) {
   const [,family,stem] = directory.exec(path) ?? [];
   const big = !!family, profile = "typedLocale";
   if (stem === "empty-instance-returns-empty-string") return {big,path,profile,count:0};
+  if (stem === "get-length-uses-internal-arraylength" || stem === "return-result")
+    return {big,path,profile:"typedLocaleFormat",length:stem !== "return-result"};
+  const hook = /^calls-(tolocalestring|tostring|valueof)-from-each-value$/.exec(stem);
+  if (hook) return {big,path,site:hook[1],
+    profile:hook[1] === "tolocalestring" ? "typedLocaleCapture" : "typedLocaleTag"};
   const hit = failure.exec(stem);
   if (hit) return {big,path,profile,count:hit[1] === "first" ? 1 : 2,site:hit[2]};
 }
@@ -25,7 +32,7 @@ export function typedLocaleMetadata(row,profile) {
   const info = scenario(row.path);
   assert.ok(info && info.profile === profile,row.path);
   const features = [...(info.big ? ["BigInt"] : []),"TypedArray"];
-  const includes = ["testTypedArray.js"];
+  const includes = profile === "typedLocaleCapture" ? ["testTypedArray.js","compareArray.js"] : ["testTypedArray.js"];
   assert.deepEqual([row.phase,row.type,row.flags,row.modes,row.features,row.includes,row.harness],
     ["positive",null,[],["sloppy","strict"],features,includes,["assert.js","sta.js",...includes]],row.path);
 }
@@ -36,7 +43,7 @@ export function typedLocalePlan(row,source,harness,profile) {
   assert.equal(sha256(source),row.sha256,path);
   for (const name of row.harness) assert.equal(sha256(harness.get(name)),helpers.get(name),name);
   const info = scenario(path);
-  return ctx => observe(ctx,info);
+  return (ctx,mode) => profile === "typedLocale" ? observe(ctx,info) : observeFormat(ctx,info,mode);
 }
 
 // A second realm monitors the hooks installed by the test body. Retain

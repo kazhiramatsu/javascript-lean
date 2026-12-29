@@ -43,6 +43,9 @@ import Test262TypedInputHooks
 import Test262TypedInputBig
 import Test262TypedInputWidth
 import Test262TypedLocale
+import Test262TypedLocaleFormat
+import Test262TypedLocaleTag
+import Test262TypedLocaleCapture
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -426,6 +429,30 @@ private def typedLocaleCandidate (body : String) : Bool :=
     | some p => TypedLocale.verify p
     | none => false
 
+private def typedLocaleFormatCandidate (body : String) : Bool :=
+  match TypedLocaleFormat.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedLocaleFormat.parse ts with
+    | some p => TypedLocaleFormat.verify p
+    | none => false
+
+private def typedLocaleTagCandidate (body : String) : Bool :=
+  match TypedLocaleTag.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedLocaleTag.parse ts with
+    | some p => TypedLocaleTag.verify p
+    | none => false
+
+private def typedLocaleCaptureCandidate (body : String) : Bool :=
+  match TypedLocaleCapture.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedLocaleCapture.parse ts with
+    | some p => TypedLocaleCapture.verify p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedCtorProto"] => do
@@ -615,6 +642,18 @@ private def choose (kind header body : String) : Option String :=
   | ["typedLocale"] => do
     guard (headerOK header)
     guard (typedLocaleCandidate body)
+    return kind
+  | ["typedLocaleFormat"] => do
+    guard (headerOK header)
+    guard (typedLocaleFormatCandidate body)
+    return kind
+  | ["typedLocaleTag"] => do
+    guard (headerOK header)
+    guard (typedLocaleTagCandidate body)
+    return kind
+  | ["typedLocaleCapture"] => do
+    guard (headerOK header)
+    guard (typedLocaleCaptureCandidate body)
     return kind
   | _ => none
 

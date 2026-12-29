@@ -500,6 +500,7 @@ export function compareAssignments(harness) {
     ["Test262BoundIntrinsicOrdinary",6], ["Test262BoundIntrinsicWrong",5],
     ["Test262PrototypeGuardsOrdinary",1], ["Test262PrototypeGuardsHelper",4], ["Test262PrototypeGuardsWrong",5],
     ["Test262ThrowerIntrinsicOrdinary",4], ["Test262ThrowerIntrinsicHelper",1], ["Test262ThrowerIntrinsicWrong",5],
+    ["Test262GlobalConstructorOrdinary",4], ["Test262GlobalConstructorWrong",3],
     ["Test262DescriptorFlowOrdinary",4], ["Test262DescriptorFlowHelper",1], ["Test262DescriptorFlowWrong",4],
     ["Test262DescriptorControls9",22], ["Test262DescriptorControls10",22],
     ["Test262DescriptorControls8",22],
@@ -519,7 +520,7 @@ export function compareAssignments(harness) {
       }
       const directEval = ["Test262StrictCallerDynamic", "Test262ArgumentContextControls", "Test262EvalErrorsControls", "Test262ScopeEvalTests"]
         .includes(file) && helpers === "false";
-      const kind = directEval ? "eval" : helpers === "true" ? "properties" : "false";
+      const kind = file.startsWith("Test262GlobalConstructor") ? "constructor" : directEval ? "eval" : helpers === "true" ? "properties" : "false";
       cases.push([null, id, kind, source, valid, mode]);
     }
   }

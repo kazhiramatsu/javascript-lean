@@ -44913,5 +44913,43 @@
     "test/language/types/string/S8.4_A7.2.js",
     "test/language/types/string/S8.4_A7.3.js",
     "test/language/types/string/S8.4_A7.4.js"
+  ],
+  "globalConstructor": [
+    "test/built-ins/AggregateError/is-a-constructor.js",
+    "test/built-ins/ArrayBuffer/is-a-constructor.js",
+    "test/built-ins/Boolean/is-a-constructor.js",
+    "test/built-ins/Date/is-a-constructor.js",
+    "test/built-ins/Number/is-a-constructor.js",
+    "test/built-ins/Object/is-a-constructor.js",
+    "test/built-ins/RegExp/is-a-constructor.js",
+    "test/built-ins/SharedArrayBuffer/is-a-constructor.js",
+    "test/built-ins/decodeURI/not-a-constructor.js",
+    "test/built-ins/decodeURIComponent/not-a-constructor.js",
+    "test/built-ins/encodeURI/not-a-constructor.js",
+    "test/built-ins/encodeURIComponent/not-a-constructor.js",
+    "test/built-ins/eval/not-a-constructor.js",
+    "test/built-ins/isFinite/not-a-constructor.js",
+    "test/built-ins/isNaN/not-a-constructor.js",
+    "test/built-ins/parseFloat/not-a-constructor.js",
+    "test/built-ins/parseInt/not-a-constructor.js"
+  ],
+  "globalDynamicConstructor": [
+    "test/built-ins/Function/is-a-constructor.js"
+  ],
+  "typedLocaleFormat": [
+    "test/built-ins/TypedArray/prototype/toLocaleString/BigInt/get-length-uses-internal-arraylength.js",
+    "test/built-ins/TypedArray/prototype/toLocaleString/BigInt/return-result.js",
+    "test/built-ins/TypedArray/prototype/toLocaleString/get-length-uses-internal-arraylength.js",
+    "test/built-ins/TypedArray/prototype/toLocaleString/return-result.js"
+  ],
+  "typedLocaleTag": [
+    "test/built-ins/TypedArray/prototype/toLocaleString/BigInt/calls-tostring-from-each-value.js",
+    "test/built-ins/TypedArray/prototype/toLocaleString/BigInt/calls-valueof-from-each-value.js",
+    "test/built-ins/TypedArray/prototype/toLocaleString/calls-tostring-from-each-value.js",
+    "test/built-ins/TypedArray/prototype/toLocaleString/calls-valueof-from-each-value.js"
+  ],
+  "typedLocaleCapture": [
+    "test/built-ins/TypedArray/prototype/toLocaleString/BigInt/calls-tolocalestring-from-each-value.js",
+    "test/built-ins/TypedArray/prototype/toLocaleString/calls-tolocalestring-from-each-value.js"
   ]
 }
