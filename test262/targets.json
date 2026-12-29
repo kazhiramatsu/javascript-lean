@@ -51200,5 +51200,15 @@
     "test/built-ins/String/prototype/match/S15.5.4.10_A2_T5.js",
     "test/built-ins/String/prototype/match/S15.5.4.10_A2_T6.js",
     "test/built-ins/String/prototype/match/S15.5.4.10_A2_T7.js"
+  ],
+  "temporalAligned": [
+    "test/built-ins/Temporal/PlainDate/prototype/since/exact-multiple-of-larger-unit.js",
+    "test/built-ins/Temporal/PlainDate/prototype/until/exact-multiple-of-larger-unit.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/since/exact-multiple-of-larger-unit.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/until/exact-multiple-of-larger-unit.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/since/exact-multiple-of-larger-unit.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/until/exact-multiple-of-larger-unit.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/since/exact-multiple-of-larger-unit.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/until/exact-multiple-of-larger-unit.js"
   ]
 }

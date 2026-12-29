@@ -3,6 +3,7 @@ import Test262TemporalResolution
 import Test262TemporalWide
 import Test262TemporalCoercion
 import Test262TemporalCarry
+import Test262TemporalAligned
 import Test262TemporalPrecision
 import Lean.Data.Json
 
@@ -42,6 +43,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TemporalCarry.lexAll body | none
     let p ← TemporalCarry.parse ts
     guard (TemporalCarry.check p)
+    return kind
+  | ["temporalAligned"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalAligned.lexAll body | none
+    let p ← TemporalAligned.parse ts
+    guard (TemporalAligned.check p)
     return kind
   | ["temporalPrecision"] => do
     guard (headerOK header)
