@@ -1,0 +1,77 @@
+[
+  {
+    "line": 84,
+    "helper": "shouldThrowSyntaxError",
+    "source": "0 || 1 ?? 2"
+  },
+  {
+    "line": 85,
+    "helper": "shouldThrowSyntaxError",
+    "source": "0 && 1 ?? 2"
+  },
+  {
+    "line": 86,
+    "helper": "shouldThrowSyntaxError",
+    "source": "0 ?? 1 || 2"
+  },
+  {
+    "line": 87,
+    "helper": "shouldThrowSyntaxError",
+    "source": "0 ?? 1 && 2"
+  },
+  {
+    "line": 88,
+    "helper": "shouldNotThrow",
+    "source": "(0 || 1) ?? 2"
+  },
+  {
+    "line": 89,
+    "helper": "shouldNotThrow",
+    "source": "0 || (1 ?? 2)"
+  },
+  {
+    "line": 90,
+    "helper": "shouldNotThrow",
+    "source": "(0 && 1) ?? 2"
+  },
+  {
+    "line": 91,
+    "helper": "shouldNotThrow",
+    "source": "0 && (1 ?? 2)"
+  },
+  {
+    "line": 92,
+    "helper": "shouldNotThrow",
+    "source": "(0 ?? 1) || 2"
+  },
+  {
+    "line": 93,
+    "helper": "shouldNotThrow",
+    "source": "0 ?? (1 || 2)"
+  },
+  {
+    "line": 94,
+    "helper": "shouldNotThrow",
+    "source": "(0 ?? 1) && 2"
+  },
+  {
+    "line": 95,
+    "helper": "shouldNotThrow",
+    "source": "0 ?? (1 && 2)"
+  },
+  {
+    "line": 97,
+    "helper": "shouldNotThrow",
+    "source": "0 || 1 && 2 | 3 ^ 4 & 5 == 6 != 7 === 8 !== 9 < 0 > 1 <= 2 >= 3 << 4 >> 5 >>> 6 + 7 - 8 * 9 / 0 % 1 ** 2"
+  },
+  {
+    "line": 98,
+    "helper": "shouldThrowSyntaxError",
+    "source": "0 || 1 && 2 | 3 ^ 4 & 5 == 6 != 7 === 8 !== 9 < 0 > 1 <= 2 >= 3 << 4 >> 5 >>> 6 + 7 - 8 * 9 / 0 % 1 ** 2 ?? 3"
+  },
+  {
+    "line": 99,
+    "helper": "shouldThrowSyntaxError",
+    "source": "3 ?? 2 ** 1 % 0 / 9 * 8 - 7 + 6 >>> 5 >> 4 << 3 >= 2 <= 1 > 0 < 9 !== 8 === 7 != 6 == 5 & 4 ^ 3 | 2 && 1 || 0"
+  }
+]

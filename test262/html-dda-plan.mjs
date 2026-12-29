@@ -7,6 +7,27 @@ const base = ["assert.js", "sta.js"];
 
 const profiles = new Set(Object.values(plans).map(plan => plan.profile));
 
+const nullishSource = "test/staging/sm/expressions/nullish-coalescing.js";
+const direct = JSON.parse(readFileSync(new URL("./html-dda-nullish-eval.json", import.meta.url), "utf8"));
+
+export const needsDirectEval = packet =>
+  packet.action === "run" && packet.row.path === nullishSource;
+
+// The one reviewed direct-eval client contains unescaped ASCII expression
+// literals. Do not turn this into a generic source evaluation switch.
+function checkDirectEval(source) {
+  const declarations = source.split("\n");
+  const entries = [];
+  for (const [i,line] of declarations.entries()) {
+    const call = /^(shouldThrowSyntaxError|shouldNotThrow)\('([0-9 ()&|^?+*/%!<>=-]+)'\);$/.exec(line);
+    if (call) entries.push({line:i+1,helper:call[1],source:call[2]});
+  }
+  assert.deepEqual(entries,direct);
+  assert.equal(entries.length,15);
+  assert.equal(entries.filter(x => x.helper === "shouldThrowSyntaxError").length,6);
+  assert.equal(source.match(/\beval\(script\);/g)?.length,2);
+}
+
 const reflectSource = "test/staging/sm/Reflect/defineProperty.js";
 export const htmlDDAReflect = row => row.path === reflectSource;
 const typedSource = "test/annexB/built-ins/TypedArrayConstructors/from/iterator-method-emulates-undefined.js";
@@ -59,6 +80,10 @@ export function validateHTMLDDA(packet) {
   assert.equal(typeof source, "string");
   assert.equal(row.sha256, sha256);
   assert.equal(createHash("sha256").update(source, "utf8").digest("hex"), sha256, "IsHTMLDDA source changed");
+  if (needsDirectEval(packet)) {
+    assert.equal(plans[row.path].profile,"htmlDDANullish");
+    checkDirectEval(source);
+  }
   const { helpers } = JSON.parse(readFileSync(new URL("./source-scripts.json", import.meta.url), "utf8"));
   helpers["testTypedArray.js"] = "5123918585ff2c0865126a811d92952fcf75c352fb9f94de2d16477f95c2b0d0";
   if (htmlDDAReflect(row)) {

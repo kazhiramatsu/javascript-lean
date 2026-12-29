@@ -2,18 +2,19 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { constants, createContext, Script } from "node:vm";
-import { htmlDDAAsync, htmlDDATyped, htmlDDAReflect, validateHTMLDDA } from "./html-dda-plan.mjs";
+import { htmlDDAAsync, htmlDDATyped, htmlDDAReflect, needsDirectEval, validateHTMLDDA } from "./html-dda-plan.mjs";
 
-assert.deepEqual(process.execArgv, ["--disallow-code-generation-from-strings"]);
 assert.equal(process.env.NODE_OPTIONS, "");
 const packet = JSON.parse(readFileSync(0, "utf8"));
 const expected = validateHTMLDDA(packet);
+const direct = needsDirectEval(packet);
+assert.deepEqual(process.execArgv, direct ? [] : ["--disallow-code-generation-from-strings"]);
 const { create } = createRequire(import.meta.url)(`../target/test262-html-dda/${process.version}/host.node`);
 
-function fresh() {
+function fresh(strings = false) {
   assert.ok(constants.DONT_CONTEXTIFY);
   const ctx = createContext(constants.DONT_CONTEXTIFY, {
-    codeGeneration: { strings: false, wasm: false }, microtaskMode: "afterEvaluate",
+    codeGeneration: { strings, wasm: false }, microtaskMode: "afterEvaluate",
   });
   const run = (source, filename = "host-probe") =>
     new Script(source, { filename }).runInContext(ctx, { timeout: 1000 });
@@ -113,7 +114,7 @@ function expectedTypedCalls(run) {
 
 async function execute() {
   const { mode, row, source } = packet;
-  const { run, calls, constructible } = fresh();
+  const { run, calls, constructible } = fresh(direct);
   const asyncScript = htmlDDAAsync(row);
   const printed = [];
   const rejected = [];
@@ -129,6 +130,9 @@ async function execute() {
   assert.deepEqual(calls(), [0, 0, 0]);
   assert.deepEqual(printed, []);
   run((mode === "strict" ? '"use strict";\n' : "") + source, row.path);
+  if (direct) {
+    assert.equal(run("obj.count === 2 && typeof require === 'undefined' && typeof process === 'undefined'"),true,row.path);
+  }
   if (htmlDDAReflect(row)) {
     assert.equal(run("SOME_PRIMITIVE_VALUES.length === 22 && falseValues.length === 8 && " +
       "falseValues[7] === $262.IsHTMLDDA && value === falseValues[7]"), true, row.path);
