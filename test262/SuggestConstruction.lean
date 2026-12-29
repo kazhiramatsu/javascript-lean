@@ -57,6 +57,7 @@ import Test262TypedOwnInfinity
 import Test262TypedDefine
 import Test262TypedRelative
 import Test262TypedWith
+import Test262TypedWithEdit
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -576,6 +577,14 @@ private def typedWithCallsCandidate (body : String) : Bool :=
     | some p => TypedWith.verify .calls p
     | none => false
 
+private def typedWithEditCandidate (body : String) : Bool :=
+  match TypedWithEdit.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedWithEdit.parse ts with
+    | some p => TypedWithEdit.verify p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedCtorProto"] => do
@@ -833,6 +842,10 @@ private def choose (kind header body : String) : Option String :=
   | ["typedWithCalls"] => do
     guard (headerOK header)
     guard (typedWithCallsCandidate body)
+    return kind
+  | ["typedWithEdit"] => do
+    guard (headerOK header)
+    guard (typedWithEditCandidate body)
     return kind
   | _ => none
 
