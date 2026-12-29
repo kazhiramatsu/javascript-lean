@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { proposalProfile, proposalMetadata, isProposalProfile } from "./iterator-unavailable.mjs";
+import { asiPath, asiMetadata, asiReport, observeAsi } from "./asi.mjs";
 import { compareScripts } from "./script-workers.mjs";
 import { chainAwaitMetadata } from "./chain-await.mjs";
 import { optionalAwaitMetadata } from "./optional-await.mjs";
@@ -4935,8 +4936,20 @@ const modules = [
   "Test262IteratorZipOpenSyntax", "Test262IteratorZipOpenBuild", "Test262IteratorZipOpenSite",
   "Test262IteratorZipOpenCalls", "Test262IteratorZipOpenRun", "Test262IteratorZipOpenRead",
   "Test262IteratorZipOpenBad", "Test262IteratorZipOpenPadding", "Test262IteratorZipOpen",
+  "Test262AsiLex",
+  "Test262AsiBoundary",
+  "Test262AsiExpr",
+  "Test262AsiReadExpr",
+  "Test262AsiStatement",
+  "Test262AsiRead",
+  "Test262AsiFlow",
+  "Test262AsiLoop",
+  "Test262AsiEval",
+  "Test262Asi",
+  "Test262AsiReport",
 ];
 const checks = [
+  "Test262AsiTests",
   "Test262IteratorZipOpenTests",
   "Test262DateJSONAbruptAudit", "Test262DateJSONAbruptBoundary", "Test262DateJSONAbruptOrdinary",
   "Test262DateJSONAbruptWrong",
@@ -7321,6 +7334,7 @@ const profiles = {
   iteratorZipGate: { phase: "positive", template: "IteratorZipGate" },
   iteratorZipIntrinsic: { phase: "positive", template: "IteratorZipIntrinsic" },
   iteratorZipOpen: { phase: "positive", template: "IteratorZipOpen" },
+  asiFlow: { phase: "positive", template: "AsiFlow" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -9842,6 +9856,7 @@ export function route(row, profile) {
   assert.ok(!isDiagnostic(row.path), "diagnostic cannot receive coverage " + row.path);
   assert.ok(Object.hasOwn(profiles, profile), "unknown proof profile " + profile);
   assert.equal(row.phase, profiles[profile].phase, row.path);
+  if (profile === "asiFlow" || asiPath(row.path)) return asiMetadata(row,profile);
   if (proposalProfile(row.path) || isProposalProfile(profile)) return proposalMetadata(row,profile);
   if (["generatorResource","asyncGeneratorResource"].includes(profile) || generatorResourceSite(row.path))
     return generatorResourceMetadata(row,profile);
@@ -10645,6 +10660,7 @@ async function batch({ dir, child, src }, cases, offset, prelude) {
         : row.path === uninitializedDelete ? deleteReplay(template,row)
         : change ? environmentReplay(template,row,profile) : template;
       statements.push(code.replaceAll("Case0", id)
+        .replaceAll("EXPECT_ASI_REPORT",profile === "asiFlow" ? asiReport(row.path) : "")
         .replaceAll("EXPECT_SEARCH_POWERS", searchPowers(row.path))
         .replaceAll("EXPECT_POWER", profile === "stringExoticPower" ? "[(2,32)]" : "[]")
         .replaceAll("EXPECT_HELPER", String(profile === "stringExoticProperties"))
@@ -11017,6 +11033,7 @@ export function observe({ row, source, profile }, harness) {
           script.runInContext(traced, { timeout: 1000 });
           finish();
         }
+        if (profile === "asiFlow") observeAsi(row,ctx,result,mode);
         if (statementEval) observeStatementEval(ctx,source,result,row.path,mode === "strict");
         if (profile === "regExpStatement") observeRegExpStatement(ctx,source,result,row.path);
         if (profile === "intlBrand") traceIntlBrand(realm(row,harness),script,row.path);
@@ -12096,6 +12113,7 @@ export function selectorFor(kind) {
   if (kind === "numberSpelling") return "test262/SuggestScalar.lean";
   if (kind === "numberHooks") return "test262/SuggestScalar.lean";
   if (kind === "numberBoxed") return "test262/SuggestScalar.lean";
+  if (kind === "asiFlow") return "test262/SuggestAsi.lean";
   if (kind === "mathGather") return "test262/SuggestScalar.lean";
   if (kind === "mathNaN") return "test262/SuggestScalar.lean";
   if (kind === "mathAngle") return "test262/SuggestScalar.lean";
@@ -12297,6 +12315,11 @@ export function suggestionInputs(inventory) {
     if (uint8LimitDifference(row.path)) {
       route(row,"uint8Limit");
       candidates.push(JSON.stringify([row.path,"uint8Limit",...split(inventory.read(row))]));
+      continue;
+    }
+    if (asiPath(row.path)) {
+      route(row,"asiFlow");
+      candidates.push(JSON.stringify([row.path,"asiFlow",...split(inventory.read(row))]));
       continue;
     }
     const generatorUsing = generatorResourceSite(row.path);
