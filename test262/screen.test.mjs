@@ -1,9 +1,23 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { scanCandidates, selectorFor, selectorPasses } from "./check.mjs";
+import { annexMethod } from "./annex-methods.mjs";
+import { generalScriptProfile, scanCandidates, selectorFor, selectorPasses } from "./check.mjs";
 import { readFileSync } from "node:fs";
 import { memoryLimit } from "../tests/lean.mjs";
 import { selectorCosts, selectWithImports, selection, compareSuggestions, probeNames, screenName, screenRows, screenImports, screenBuilds, screenOutput } from "./screen.mjs";
+
+test("site-specific Annex B profiles leave ordinary descriptor and constructor discovery intact", () => {
+  assert.equal(generalScriptProfile([]), "positive");
+  for (const [helper,profile,leaf,web] of [
+    ["propertyHelper.js","properties","length.js","annexMethods"],
+    ["isConstructor.js","constructors","not-a-constructor.js","annexConstructors"],
+  ]) {
+    assert.equal(generalScriptProfile([helper]),profile);
+    assert.equal(annexMethod("test/annexB/built-ins/String/prototype/link/"+leaf),web);
+    assert.equal(annexMethod("test/built-ins/Object/defineProperty/"+leaf),undefined);
+    assert.equal(generalScriptProfile([helper,"unknown.js"]),undefined);
+  }
+});
 
 test("selector estimates count each source once and share imports across drivers", () => {
   const drivers = { one:"import Test262One\n", two:"import Test262Two\n" };

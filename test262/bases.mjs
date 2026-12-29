@@ -170,6 +170,8 @@ const groups = {
   ReplayTemporalDurationReject: ["TemporalDurationReject"],
   ReplayTemporalFraction: ["TemporalFraction"],
   ReplayAnnexHtml: ["AnnexHtml"],
+  ReplayKeyedResume: ["KeyedResume"],
+  ReplayKeyedResumeMetadata: ["KeyedResumeMetadata"],
   ReplayAnnexMethods: ["AnnexMethods","AnnexConstructors"],
   ReplayTemporalAlias: ["TemporalAlias"],
   ReplayTemporalFault: ["TemporalFault"],
@@ -1623,6 +1625,7 @@ const groups = {
   ReplayGlobalLockedShadow: ["GlobalLockedShadow"],
   ReplayDateObjectIdentity: ["DateObjectIdentity"],
   ReplayArgumentBagTag: ["ArgumentBagTag"],
+  ReplayGlobalBagFailure: ["GlobalBagFailure"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

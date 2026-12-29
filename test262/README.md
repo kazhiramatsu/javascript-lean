@@ -160,6 +160,7 @@ The [callback proof](../lean/Test262TypedCallback.lean) quantifies over the muta
 - [Composition across statements](../lean/Test262ArgumentSequence.lean) adds a proof for every cut in each argument-map Script. Both halves agree on a unique intermediate frame, including the heap and surviving aliases. See the [contract rules](../docs/design/javascript-lean/composition.md).
 - [Descriptor bags](../lean/Test262ArgumentBagTag.lean) separate the constructed object from the returned arguments object and track the getter receiver and the well-known symbol used for the tag.
 - [Mapped arguments](../lean/Test262ArgumentDetach.lean) prove that once an alias to a formal parameter disappears, deleting and recreating a property cannot reestablish that link.
+- [Map and Set iterator resumption](../lean/Test262KeyedResumeLaws.lean) checks receiver brands, live appends before exhaustion and permanently completed iterators. The proof relates the generator resume rules to the existing keyed table model.
 - [Additional web methods](../lean/Test262AnnexMethods.lean) use a separate Annex B realm for legacy String and Date descriptors, constructor rejection, and the global escape and unescape functions. Aliases keep the original function name.
 - [Nonconfigurable length](../lean/Test262ArrayConfigGuard.lean) follows repeated descriptor rejections and checks preservation of every pre-existing heap node.
 - [Writable array indices](../lean/Test262ArrayWritableProbe.lean) replay the helper’s write, its read through a different key, restoration, enumeration and final cleanup.
@@ -167,6 +168,7 @@ The [callback proof](../lean/Test262TypedCallback.lean) quantifies over the muta
 - [Inherited Date fields](../lean/Test262DateInheritedProperty.lean) verify descriptor lookup and restoration for every internal time value, independently of local time zones.
 - [Global var shadowing](../lean/Test262GlobalLockedShadow.lean) resolves a fresh own global before a nonwritable property of the same name on Object.prototype.
 - [Date object identity](../lean/Test262DateObjectIdentity.lean) checks the unchanged object and epoch under new Object(date). The calendar observation uses the UTC host configuration shared by date getters.
+- [Global descriptor collection](../lean/Test262GlobalBagFailure.lean) follows the first invalid descriptor and proves the abrupt exit precedes any target mutation, including with additional keys before or after it.
 - [Nonenumerable indices](../lean/Test262ArrayHiddenIndex.lean) follow array getter definitions through the length update and subsequent enumeration, with an enumerable control.
 - [Prototype indices](../lean/Test262ArrayPrototypeIndex.lean) distinguish a fresh own undefined from an inherited element and verify that cleanup deletes the prototype key without shortening its length.
 - [Array length restoration](../lean/Test262ArrayLengthRestore.lean) follows failed reductions through a nonconfigurable index. It checks the resulting length, deleted higher elements and descriptor attributes in the same heap for direct and collected definitions.
