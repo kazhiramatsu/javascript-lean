@@ -165,6 +165,13 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
     if (f.profile === "annexScriptCompletion") return [f.path, {
       ...row, path:f.path, sha256:f.sha256, flags:["generated","noStrict"], modes:["sloppy"],
     }];
+    if (f.profile.startsWith("iteratorProposal")) {
+      const features=f.path.includes("/includes/")?["iterator-includes"]:["iterator-chunking"];
+      if (features[0]==="iterator-chunking" && f.profile==="iteratorProposalConstruct")
+        features.push("generators","class");
+      const includes=f.profile==="iteratorProposalProperties"?["propertyHelper.js"]:[];
+      return [f.path,{...row,path:f.path,sha256:f.sha256,features,includes,harness:[...row.harness,...includes]}];
+    }
     if (f.profile === "iteratorPower") return [f.path, {
       ...row, path:f.path, sha256:f.sha256, features:["iterator-helpers"],
     }];
@@ -245,8 +252,8 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.divergences.files, 0);
   assert.equal(summary.moduleOutcomes.positive.diagnostics,1);
   assert.equal(summary.moduleOutcomes.positive.matched,0);
-  assert.deepEqual(summary.findings, { files: 196, variants: 351 });
-  assert.equal(summary.pending["Proposal difference"], 2);
+  assert.deepEqual(summary.findings, { files: 214, variants: 387 });
+  assert.equal(summary.pending["Proposal difference"], 20);
   assert.equal(summary.pending["Implementation-defined rendering"], 28);
   assert.equal(summary.pending["Implementation-defined approximation"], 7);
   assert.equal(summary.pending["Host assumption"], 28);
@@ -261,6 +268,7 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.match(notes, /Separate diagnostics/);
   assert.equal(notes.match(/Both waiters must register/g).length,4);
   assert.equal(notes.match(/Each waiter must register/g).length,2);
+  assert.equal(notes.match(/Proposal method/g).length,18);
   assert.equal(notes.match(/Two mapped values/g).length,1);
   assert.equal(notes.match(/The measured interval must reach/g).length,18);
   assert.equal(notes.match(/A notification before registration/g).length,2);

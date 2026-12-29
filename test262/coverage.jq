@@ -1906,7 +1906,7 @@ def modesAndDiagnostics:
   and (([.diagnostics.proofs[] | {path,profile,sha256}] | sort_by(.path)) == ($findings[0] | sort_by(.path)))
   and ([.diagnostics.proofs[] | select(.profile == "dynamicDiagnostic")] | length) == 18
   and ([.diagnostics.proofs[] | select(.profile == "dynamicDiagnosticSloppy")] | length) == 4
-  and .summary.pending["Proposal difference"] == 2
+  and .summary.pending["Proposal difference"] == 20
   and ([.diagnostics.proofs[] | select(.profile == "classPrivateClosedStrict")] | length) == 2
   and .summary.pending["Implementation-defined rendering"] == 28
   and ([.diagnostics.proofs[] | select(.profile == "regExpLiteralRendering")] | length) == 6
@@ -1926,6 +1926,15 @@ def modesAndDiagnostics:
   and ([.diagnostics.proofs[] | select(.profile == "forInResize")] | length) == 1
   and .summary.pending["Implementation-defined approximation"] == 7
   and ([.diagnostics.proofs[] | select(.profile == "powerBoundary")] | length) == 3
+  and ([.diagnostics.proofs[] | select(.profile == "iteratorProposalProperties")] as $cases
+    | ($cases | length) == 9 and all($cases[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "iteratorProposalSurface")] as $cases
+    | ($cases | length) == 6 and all($cases[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "iteratorProposalConstruct")] as $cases
+    | ($cases | length) == 3 and all($cases[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "iteratorPower")] as $cases
     | ($cases | length) == 1 and all($cases[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))

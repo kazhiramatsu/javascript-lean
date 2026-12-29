@@ -978,5 +978,95 @@
     "path": "test/staging/sm/Iterator/prototype/map/call-next-on-iterator-while-iterating.js",
     "profile": "iteratorPower",
     "sha256": "be1c8fe530c654c9789c7cbbcc57166c4822323e9d00ed5ae5b161c7af20278e"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/name.js",
+    "profile": "iteratorProposalProperties",
+    "sha256": "ebee7a6f54873ec3bd21bd22e66787b3fee59c56f1b27b8c9592e5c42067c0c3"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/name.js",
+    "profile": "iteratorProposalProperties",
+    "sha256": "1119dd1a570eeb21ec1c7e58c47705d281f9498c12bf0c6b986b8011f9621ef0"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/name.js",
+    "profile": "iteratorProposalProperties",
+    "sha256": "a08fbbaf3fbf1552838681968f342bcc13c4585af6663a2e1ac55ec7b8bed8b2"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/length.js",
+    "profile": "iteratorProposalProperties",
+    "sha256": "ed3de77a1d2f91770e2fd01ffd939a6689efe23f7d33bbfa8298dc03f0028f3f"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/length.js",
+    "profile": "iteratorProposalProperties",
+    "sha256": "fa320f74191dad83dc43db2ea5736cfafd36383780038edc0c041583d7c48a39"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/length.js",
+    "profile": "iteratorProposalProperties",
+    "sha256": "d5cf98da07e2c5797c7266039b4e7dafb59d84bc2903f51e69c22b5eb0f3ec63"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/prop-desc.js",
+    "profile": "iteratorProposalProperties",
+    "sha256": "c15f160ef39f056305cd5912a452a5e88126eb81c784340f53d1f30cefe5a914"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/prop-desc.js",
+    "profile": "iteratorProposalProperties",
+    "sha256": "b293f47b0db18c0e0bf0fb21e0ec0304b0c36277d10aabcb50b16d72302c0af2"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/prop-desc.js",
+    "profile": "iteratorProposalProperties",
+    "sha256": "4be2898980d9c4ada70c141c51576848179446e57ebc58f63805beba1fe078ef"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/is-function.js",
+    "profile": "iteratorProposalSurface",
+    "sha256": "5ef824a00e039464b87623c4d7c09172650fe5e5a71c1ca850a865580cac6b3a"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/is-function.js",
+    "profile": "iteratorProposalSurface",
+    "sha256": "73447f117b02d41a7fbed72380d77fbc591a3587db226b76b839d771084d2bb7"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/is-function.js",
+    "profile": "iteratorProposalSurface",
+    "sha256": "3ec658afc50dc31eeb81ac6a71ea47c31a63750ade8e1f5261026978cdca589a"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/proto.js",
+    "profile": "iteratorProposalSurface",
+    "sha256": "9033502e45188cc798d8c74e49f5307e7a71b82fd2bd965aa6cb015bd2ec06ad"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/proto.js",
+    "profile": "iteratorProposalSurface",
+    "sha256": "378010bb74bb1005d155800068b75559007b4ff40bfde1a65addae11b94cab68"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/proto.js",
+    "profile": "iteratorProposalSurface",
+    "sha256": "378299d90139c0f4b688e124238e00c10370dc503e93aff03d024c99c38750d2"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/non-constructible.js",
+    "profile": "iteratorProposalConstruct",
+    "sha256": "2cbe176aca786dc8e1e3e49743e5f019537ec9279ebfd001e1b89dc6ad48adff"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/non-constructible.js",
+    "profile": "iteratorProposalConstruct",
+    "sha256": "92438163ed8de4374bbf16e04ac7dbfcfc68377716380b4c78e708abd3fa0851"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/non-constructible.js",
+    "profile": "iteratorProposalConstruct",
+    "sha256": "f698381912a542da2e1b82f598b9a357508c9df0b69015eda3a38ab71dc864d0"
   }
 ]
