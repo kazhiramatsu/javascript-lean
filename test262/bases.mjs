@@ -159,6 +159,7 @@ const groups = {
   ReplayTemporalOrdinal: ["TemporalOrdinal"],
   ReplayTemporalRows: ["TemporalRows"],
   ReplayTemporalDistance: ["TemporalDistance"],
+  ReplayTemporalWrap: ["TemporalWrap"],
   ReplayTemporalMatrix: ["TemporalMatrix"],
   ReplayTemporalMove: ["TemporalMove"],
   ReplayTemporalBoundary: ["TemporalBoundary"],
@@ -482,6 +483,7 @@ const groups = {
   ReplayBufferBoundary: ["BufferResize","BufferUnbound"],
   ReplayBufferAttempt: ["BufferAttempt","BufferAttemptDetach"],
   ReplayBufferSpecies: ["BufferSpecies"],
+  ReplayBufferSlice: ["BufferSlice"],
   ReplayAtomicWaitReceiver: [
     "AtomicWaitReceiver", "AtomicWaitReceiverDetach",
   ],
@@ -1256,6 +1258,7 @@ const groups = {
   ReplayTypedCtorSubclass: ["TypedCtorSubclass"],
   ReplayTypedCopyOffset: ["TypedCopyOffset"],
   ReplayTypedRABOrigin: ["TypedRABOrigin"],
+  ReplayTypedRABSetSource: ["TypedRABSetSource"],
   ReplayTypedRABBatch: ["TypedRABBatch"],
   ReplayTypedCtorNew: ["TypedSetRetry", "TypedSetCastResize", "TypedSetCoerce", "TypedFillCoerce", "TypedChangeInvalid", "TypedChangeBorrow", "TypedSortGate", "TypedSliceAlias", "TypedCtorPop", "TypedCtorObject", "TypedFromTruncate", "TypedOfEdit", "TypedFromEdit", "TypedCtorNew"],
   ReplayTypedCtorBuffer: ["TypedCtorBuffer"],

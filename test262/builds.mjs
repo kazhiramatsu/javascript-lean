@@ -38,6 +38,7 @@ for (const [rate,profiles] of [
 // One average module cost about as much as 249–261 source bytes.
 const calendarBytes = new Map([
   ["temporalDay",272], ["temporalBoundary",272], ["temporalSeries",272],
+  ["temporalWrap",320],
   ["temporalMatrixDate",224],
   ["temporalMatrixTime",224],
   ["temporalMatrixZoned",224],

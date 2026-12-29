@@ -55,6 +55,7 @@ import Test262AtomicPermit
 import Test262AtomicWaitGate
 import Test262BufferMove
 import Test262BufferSpecies
+import Test262BufferSlice
 import Test262BufferSlots
 import Test262BufferBoundary
 import Test262BufferAttempt
@@ -1247,6 +1248,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := BufferSpecies.lex body | none
     let p ← BufferSpecies.parse ts
     guard (BufferSpecies.check p)
+    return kind
+  | ["bufferSlice"] => do
+    guard (headerOK header)
+    let .ok ts := BufferSlice.lex body | none
+    let p ← BufferSlice.parse ts
+    guard (BufferSlice.check p)
     return kind
   | ["bufferSlots"] | ["bufferSlotsDetach"] => do
     guard (headerOK header)
