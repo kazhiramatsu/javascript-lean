@@ -982,6 +982,16 @@
       "files": [
         "test/annexB/language/function-code/block-decl-nested-blocks-with-fun-decl.js"
       ]
+    },
+    {
+      "profile": "moduleDeferredIdentity",
+      "phase": "positive",
+      "expected": null,
+      "observed": "parse SyntaxError",
+      "message": "Unexpected token '*'",
+      "files": [
+        "test/language/import/import-defer/deferred-namespace-object/identity.js"
+      ]
     }
   ],
   "noDiagnostic": [

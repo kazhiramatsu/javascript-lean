@@ -27,6 +27,9 @@ const hashes = new Map([...scripts,
 
 const cycle = p => p === "moduleDeferredCycle" || p === "moduleDeferredCycleAsync";
 const helpersByKind = new Map([
+  ["moduleDeferredIdentity",[]],
+  ["moduleDeferredCoordination",[asyncHelpers]],
+  ["moduleDeferredComponent",[]],
   ["moduleDeferredExotic",[property,compare]],
   ["moduleDeferredJSON",[property]],
   ["moduleDeferredTag",[property]],
@@ -34,11 +37,23 @@ const helpersByKind = new Map([
   ["moduleDeferredThrow",[deep]],
   ["moduleDeferredMissing",[asyncHelpers]],
 ]);
-const tla = p => p === "moduleDeferredAsync" || p === "moduleDeferredCycleAsync";
+const tla = p => p === "moduleDeferredAsync" || p === "moduleDeferredCycleAsync" ||
+  p === "moduleDeferredCoordination" || p === "moduleDeferredComponent";
 const waits = p => tla(p) || p === "moduleDeferredReject" || p === "moduleDeferredMissing";
 export const deferredOrder = p =>
   helpersByKind.has(p) || cycle(p) || p === "moduleDeferredSyntax" || p === "moduleDeferredOrder" || p === "moduleDeferredAsync";
 export const orderProfile = path => graphs[path]?.profile;
+
+const identity = "moduleDeferredIdentity";
+export const orderConflicts = Object.freeze({
+  moduleDeferredIdentity: {
+    path: "test/language/import/import-defer/deferred-namespace-object/identity.js", message: "Unexpected token '*'",
+  },
+});
+export function orderDifference(path) {
+  const profile = orderProfile(path);
+  return Object.hasOwn(orderConflicts,profile) ? orderConflicts[profile] : null;
+}
 
 export function orderMetadata(row,profile,names) {
   const { path } = row, root = "./" + basename(path);
@@ -47,13 +62,14 @@ export function orderMetadata(row,profile,names) {
     (cycle(profile) || profile === "moduleDeferredSyntax" ? [] : [compare]);
   const features = ["import-defer"];
   if (tla(profile)) features.push("top-level-await");
+  if (profile === "moduleDeferredComponent") features.push("dynamic-import","promise-with-resolvers");
   if (profile === "moduleDeferredJSON") features.push("import-attributes","json-modules");
   assert.ok(deferredOrder(profile),path);
   assert.equal(orderProfile(path),profile,path);
   const {files,views,slots} = graphs[path];
-  assert.equal(slots !== undefined,cycle(profile) || profile === "moduleDeferredMissing",path);
+  assert.equal(slots !== undefined,cycle(profile) || profile === "moduleDeferredMissing" || profile === "moduleDeferredCoordination",path);
   assert.equal(row.sha256,files[root].sha256,path);
-  assert.equal(views.length > 0,!helpersByKind.has(profile) && !!includes.length,path);
+  assert.equal(views.length > 0,profile === "moduleDeferredComponent" || (!helpersByKind.has(profile) && !!includes.length),path);
   assert.deepEqual([row.phase,row.type,row.modes],["positive",null,["module"]],path);
   assert.deepEqual(row.flags,profile === "moduleDeferredMissing" ? ["async","module"] : async ? ["module","async"] : ["module"],path);
   assert.deepEqual(row.features,features,path);
@@ -81,6 +97,7 @@ export function measureOrder(test,harness,trace) {
   const helpers = Object.fromEntries(test.row.harness.map(k => [k,harness.get(k)]));
   const input = {...test,helpers,trace};
   validate(input);
+  assert.notEqual(test.profile,identity);
   const exe = process.env.TEST262_TEMPORAL_NODE;
   assert.ok(exe && isAbsolute(exe),"expected pinned Node "+runtime);
   return JSON.parse(execFileSync(exe,[flag,"--unhandled-rejections=strict",entry],{
@@ -89,7 +106,29 @@ export function measureOrder(test,harness,trace) {
   }));
 }
 
+// The experimental evaluator is never entered for dynamic import.defer.
+// Construct a SourceTextModule in an unflagged parser process without
+// linking or evaluating it. Observe the host's first rejected token.
+function parseIdentity(test,harness) {
+  const helpers = Object.fromEntries(test.row.harness.map(k => [k,harness.get(k)]));
+  validate({...test,helpers});
+  const result = execFileSync(process.execPath,["--experimental-vm-modules","--input-type=module","-e",
+    "import { SourceTextModule } from 'node:vm';import { readFileSync } from 'node:fs';" +
+    "const s=readFileSync(0,'utf8');try {new SourceTextModule(s)} catch(e) {" +
+    "if(e.constructor!==SyntaxError)throw e;console.log(JSON.stringify(e.message));}"
+  ],{input:test.source,stdio:"pipe",encoding:"utf8",timeout:10000,env:{...process.env,NODE_OPTIONS:""}});
+  assert.equal(JSON.parse(result),orderConflicts[identity].message,test.row.path);
+  return 1;
+}
+
+export function observeOrderDifference(test,harness) {
+  assert.equal(orderDifference(test.row.path)?.path,test.row.path);
+  if (test.profile === identity) return parseIdentity(test,harness);
+  assert.fail("unregistered order difference");
+}
+
 export function observeOrder(test,harness) {
+  assert.equal(orderDifference(test.row.path),null,test.row.path);
   const {path} = test.row, {views,slots = {}} = graphs[path];
   const printed = waits(test.profile) ? ["Test262:AsyncTestComplete"] : [];
   for (const trace of views.length ? [false,true] : [false]) {
@@ -136,6 +175,7 @@ function install({row,source,dependencies},root) {
 
 async function check(test) {
   const root = validate(test), {row,helpers} = test;
+  assert.notEqual(test.profile,identity);
   assert.equal(process.version,runtime);
   assert.ok(process.execArgv.includes(flag));
   const printed = [], arrays = [];
@@ -178,7 +218,7 @@ async function check(test) {
   const slots = Object.fromEntries(observed.map(name => {
     assert.ok(Object.hasOwn(globalThis,name),name);
     const value = globalThis[name];
-    if (typeof value === "boolean") return [name,value];
+    if (typeof value === "boolean" || Number.isSafeInteger(value)) return [name,value];
     assert.equal(Object.getPrototypeOf(value),TypeError.prototype,name);
     return [name,"TypeError"];
   }));

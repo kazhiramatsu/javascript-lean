@@ -31,6 +31,7 @@ import { unicodeGap } from "./identifiers.mjs";
 import { proxyWithDiagnostics } from "./proxy-with.mjs";
 import { throwTypeDiagnostics } from "./throw-type.mjs";
 import { deferredCallPath, deferredSyntaxError } from "./deferred-call.mjs";
+import { orderDifference, orderConflicts } from "./deferred-order.mjs";
 import { deferredDifference } from "./deferred-native.mjs";
 import { exportConflict, exportMessage } from "./source-native.mjs";
 import { linkDiagnostics, superPath, superMessage } from "./modules.mjs";
@@ -260,7 +261,16 @@ export function differences(summary, rows) {
         ") | One evaluation | `" + message + "` |");
     }
   }
-  const modules = normal.filter(r => r.modes.includes("module") && r.path !== superPath && !deferredDifference(r.path));
+  const identity = orderConflicts.moduleDeferredIdentity;
+  if (normal.some(r => r.path === identity.path)) {
+    lines.push("", "## Deferred namespace identity", "",
+      "The [identity test](" + link + identity.path + ") compares the same namespace through two declarations, " +
+      "a re-export and an awaited dynamic request. Lean also proves it is distinct from the eager namespace. " +
+      "The baseline Node.js module parser stops at the first static deferred import with `" + identity.message +
+      "`. No linking or dynamic call is attempted.");
+  }
+  const modules = normal.filter(r => r.modes.includes("module") && r.path !== superPath &&
+    !deferredDifference(r.path) && !orderDifference(r.path));
   if (modules.length) {
     lines.push("", "## Re-exported bindings", "",
       "Lean resolves these imports to a single binding. Node.js throws a SyntaxError while linking. " +

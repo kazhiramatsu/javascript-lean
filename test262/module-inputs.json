@@ -1501,6 +1501,10 @@
   "test/language/import/import-defer/deferred-namespace-object/exotic-object-behavior.js": [
     "./dep_FIXTURE.js"
   ],
+  "test/language/import/import-defer/deferred-namespace-object/identity.js": [
+    "./dep-defer-ns_FIXTURE.js",
+    "./dep_FIXTURE.js"
+  ],
   "test/language/import/import-defer/deferred-namespace-object/json-module.js": [
     "./json-module_FIXTURE.json"
   ],

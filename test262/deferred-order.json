@@ -600,5 +600,31 @@
       }
     },
     "views": []
+  },
+  "test/language/import/import-defer/deferred-namespace-object/identity.js": {
+    "profile": "moduleDeferredIdentity",
+    "files": {
+      "./identity.js": {
+        "sha256": "c904dcd033c704a97a26af20458f08926c41b626d2e79124dc529eadabbcba12",
+        "links": [
+          "./dep_FIXTURE.js",
+          "./dep_FIXTURE.js",
+          "./dep_FIXTURE.js",
+          "./dep-defer-ns_FIXTURE.js",
+          "./dep_FIXTURE.js"
+        ]
+      },
+      "./dep_FIXTURE.js": {
+        "sha256": "5393a6011de12ff42d19933b9190a56c55b8d5a0ccd7bd3ecb1242d3e5053cb9",
+        "links": []
+      },
+      "./dep-defer-ns_FIXTURE.js": {
+        "sha256": "2c16836007e76db801c4f19293c937f199dd895058893d05077367ecbca5aa9c",
+        "links": [
+          "./dep_FIXTURE.js"
+        ]
+      }
+    },
+    "views": []
   }
 }
