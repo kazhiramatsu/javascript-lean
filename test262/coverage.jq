@@ -1508,6 +1508,7 @@ def typedArraysAndOperators:
   and .profiles.typedImmutableGate.files >= 5 and .profiles.typedImmutableGate.variants == 2 * .profiles.typedImmutableGate.files
   and .profiles.typedImmutableSpecies.files >= 3 and .profiles.typedImmutableSpecies.variants == 2 * .profiles.typedImmutableSpecies.files
   and .profiles.atomicRetry.files >= 4 and .profiles.atomicRetry.variants == 2 * .profiles.atomicRetry.files
+  and .profiles.typedImmutableCreate.files >= 2 and .profiles.typedImmutableCreate.variants == 2 * .profiles.typedImmutableCreate.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1917,7 +1918,7 @@ def modesAndDiagnostics:
   and (([.diagnostics.proofs[] | {path,profile,sha256}] | sort_by(.path)) == ($findings[0] | sort_by(.path)))
   and ([.diagnostics.proofs[] | select(.profile == "dynamicDiagnostic")] | length) == 18
   and ([.diagnostics.proofs[] | select(.profile == "dynamicDiagnosticSloppy")] | length) == 4
-  and .summary.pending["Proposal difference"] == 79
+  and .summary.pending["Proposal difference"] == 86
   and ([.diagnostics.proofs[] | select(.profile == "classPrivateClosedStrict")] | length) == 2
   and .summary.pending["Implementation-defined rendering"] == 28
   and ([.diagnostics.proofs[] | select(.profile == "regExpLiteralRendering")] | length) == 6
@@ -1966,6 +1967,9 @@ def modesAndDiagnostics:
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "iteratorProposalGroups")] as $cases
     | ($cases | length) == 13 and all($cases[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "iteratorProposalResult")] as $cases
+    | ($cases | length) == 7 and all($cases[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "iteratorPower")] as $cases
     | ($cases | length) == 1 and all($cases[]; .modes == ["sloppy","strict"]
