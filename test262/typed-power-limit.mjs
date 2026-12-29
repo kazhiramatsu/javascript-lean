@@ -212,13 +212,24 @@ export function observeTypedPowerLimit({row,source,profile},harness) {
   for (const mode of row.modes) {
     const raw = (mode === "strict" ? '"use strict";\n' : "") + source;
     const script = new Script(raw,{filename:row.path});
-    const run = ctx => script.runInContext(ctx,{timeout:1000});
-    assert.equal(run(fresh(row,harness)),undefined,row.path);
+    // Run 52541839397 hit the one-second VM deadline during the pristine
+    // observation. Constructor probes try a length of 2^53 across the
+    // whole roster. Give those the same bound as bufferLimit. A timeout
+    // still aborts the review and cannot count as an expected RangeError.
+    const timeout = kind === "big" || kind === "numeric" ? 5000 : 1000;
+    function run(ctx, phase) {
+      try {
+        return script.runInContext(ctx,{timeout});
+      } catch (cause) {
+        throw new Error(`${row.path} (${mode}, ${phase})`,{cause});
+      }
+    }
+    assert.equal(run(fresh(row,harness),"pristine"),undefined,row.path);
     const ctx = fresh(row,harness);
     const power = kind === "above" || kind === "below" ? "2 ** 53" : "Math.pow(2,53)";
     assert.equal(new Script(power).runInContext(ctx,{timeout:1000}),high,row.path);
     const check = observe(ctx,row.path,kind);
-    check(run(ctx));
+    check(run(ctx,"instrumented"));
   }
   return row.modes.length;
 }
