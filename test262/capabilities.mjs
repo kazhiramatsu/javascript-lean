@@ -402,6 +402,41 @@ const source = `
   })().catch(error => { console.error(error); process.exitCode = 1; });
 `;
 
+// Run a fixed expression only. A context that prohibits dynamic strings
+// can have a different result from an ordinary Script context.
+function shadowCapabilities(flags, executable) {
+  const variants = [[], ...flags.filter(f => /^--(?:harmony|js)-shadow-realm$/.test(f)).map(f => [f])];
+  const script = `
+    const { Script, createContext, constants } = require("node:vm");
+    const read = new Script(\`(() => {
+      const result = { type:typeof ShadowRealm };
+      if (result.type === 'function') {
+        result.importValue = typeof ShadowRealm.prototype.importValue;
+        try {
+          const r = new ShadowRealm();
+          result.value = r.evaluate("42");
+          const wrapped = r.evaluate("(x) => x + 1");
+          result.wrapped = wrapped(5);
+        } catch (err) {
+          result.error = { name:err.name, message:String(err.message).slice(0,160) };
+        }
+      }
+      return result;
+    })()\`);
+    const vm = [false, true].map(strings => {
+      const context = createContext(constants.DONT_CONTEXTIFY, { codeGeneration:{strings, wasm:false} });
+      return { strings, ...read.runInContext(context, {timeout:1000}) };
+    });
+    console.log(JSON.stringify({ host:typeof ShadowRealm, vm }));
+  `;
+  return variants.map(args => {
+    const child = spawnSync(executable, [...args, "-e", script], {encoding:"utf8",timeout:5000});
+    if (child.error) throw child.error;
+    if (child.status !== 0) return {args,error:child.stderr.slice(0,160),signal:child.signal};
+    return {args,...JSON.parse(child.stdout)};
+  });
+}
+
 function probe(flags, executable = process.execPath) {
   const child = spawnSync(executable, [...flags, "--experimental-vm-modules", "-e", source],
     { encoding: "utf8", timeout: 10_000 });
@@ -411,10 +446,11 @@ function probe(flags, executable = process.execPath) {
   if (options.error) throw options.error;
   if (options.status !== 0) throw new Error("Could not list V8 options");
   const featureFlags = options.stdout.split("\n")
-    .filter(line => /^\s*--(?:harmony|js)-.*(?:error|stack|promise|keyed)/i.test(line))
+    .filter(line => /^\s*--(?:harmony|js)-.*(?:error|stack|promise|keyed|shadow-realm)/i.test(line))
     .map(line => line.trim().split(/\s+/)[0]);
   const errorFlags = featureFlags.filter(flag => /error|stack/i.test(flag));
-  return { flags, errorFlags, featureFlags, ...JSON.parse(child.stdout) };
+  const shadowRealms = shadowCapabilities(featureFlags, executable);
+  return { flags, errorFlags, featureFlags, shadowRealms, ...JSON.parse(child.stdout) };
 }
 
 export function capabilities() {
