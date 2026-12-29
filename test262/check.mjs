@@ -5152,8 +5152,11 @@ const modules = [
   "Test262StringPatternBuild", "Test262StringPatternMethods", "Test262StringPatternObjectInput",
   "Test262StringPatternObjectCall", "Test262StringPatternObjectRun",
   "Test262StringPatternObjectSyntax", "Test262StringPatternObjectRead", "Test262StringPatternObject",
+  "Test262UsingAbortedLex", "Test262UsingAbortedCall", "Test262UsingAbortedInput",
+  "Test262UsingAbortedRead", "Test262UsingAbortedRun", "Test262UsingAborted",
 ];
 const checks = [
+  "Test262UsingAbortedTests",
   "Test262StringPatternObjectAudit", "Test262StringPatternObjectBoundary",
   "Test262StringPatternObjectOrdinary", "Test262StringPatternObjectWrong",
   "Test262UsingThrowTests",
@@ -7667,6 +7670,8 @@ const profiles = {
   usingAccessOrder: { phase: "positive", template: "UsingAccessOrder", includes: ["asyncHelpers.js","deepEqual.js"] },
   usingThrow: { phase: "positive", template: "UsingThrow" },
   usingThrowAsync: { phase: "positive", template: "UsingThrowAsync", includes: ["asyncHelpers.js"] },
+  usingAborted: { phase: "positive", template: "UsingAborted" },
+  usingAbortedAsync: { phase: "positive", template: "UsingAbortedAsync", includes: ["asyncHelpers.js"] },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
