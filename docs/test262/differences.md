@@ -434,6 +434,10 @@ The [ES2025 declaration checks](https://tc39.es/ecma262/2025/multipage/global-ob
 | [`indirect/non-definable-function-with-function.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/eval-code/indirect/non-definable-function-with-function.js) | sloppy, strict | No new binding | Own property `shouldNotBeDefined1` |
 | [`indirect/non-definable-function-with-variable.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/eval-code/indirect/non-definable-function-with-variable.js) | sloppy, strict | No new binding | Own property `shouldNotBeDefined1` |
 
+## Direct eval with a final spread
+
+The [call algorithm](https://tc39.es/ecma262/2025/multipage/ecmascript-language-expressions.html#sec-function-calls-runtime-semantics-evaluation) evaluates the argument list before passing its first string to direct eval. In [`eval-spread.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/call/eval-spread.js) the [Lean proof](../../lean/Test262EvalArguments.lean) updates the local binding to 1 and preserves the outer string. In both modes Node.js 25.2.1 leaves the local string intact and updates the global binding to 1. Both evaluations advance the iterator three times. The observer pins the failing assertion, the exception identity, both bindings and the final iterator counter.
+
 ## TypedArray subarray constructor arguments
 
 For an omitted end and a length-tracking view, [ECMA-262](https://tc39.es/ecma262/2025/multipage/indexed-collections.html#sec-%typedarray%.prototype.subarray) passes two arguments to the species constructor. The [Lean derivation](../../lean/Test262TypedSpeciesRegionArgs.lean) also checks the fixed-length case. Node.js 25.2.1 supplies an extra undefined for the length-tracking case. A custom constructor can observe the difference through its arguments object.

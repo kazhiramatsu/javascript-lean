@@ -44777,5 +44777,42 @@
     "test/built-ins/Object/prototype/S15.2.4_A2.js",
     "test/built-ins/Object/prototype/S15.2.4_A3.js",
     "test/built-ins/Object/prototype/extensibility.js"
+  ],
+  "prototypeGuards": [
+    "test/built-ins/Function/prototype/S15.3.3.1_A2.js",
+    "test/built-ins/Object/prototype/S15.2.3.1_A2.js"
+  ],
+  "prototypeGuardsHelper": [
+    "test/built-ins/Function/prototype/S15.3.3.1_A1.js",
+    "test/built-ins/Function/prototype/S15.3.3.1_A3.js",
+    "test/built-ins/Function/prototype/length.js",
+    "test/built-ins/Function/prototype/name.js",
+    "test/built-ins/Object/prototype/S15.2.3.1_A1.js",
+    "test/built-ins/Object/prototype/S15.2.3.1_A3.js"
+  ],
+  "typedInputHooks": [
+    "test/built-ins/TypedArrayConstructors/ctors-bigint/object-arg/throws-setting-obj-to-primitive-typeerror.js",
+    "test/built-ins/TypedArrayConstructors/ctors-bigint/object-arg/throws-setting-obj-to-primitive.js",
+    "test/built-ins/TypedArrayConstructors/ctors-bigint/object-arg/throws-setting-obj-tostring.js",
+    "test/built-ins/TypedArrayConstructors/ctors-bigint/object-arg/throws-setting-obj-valueof-typeerror.js",
+    "test/built-ins/TypedArrayConstructors/ctors-bigint/object-arg/throws-setting-obj-valueof.js",
+    "test/built-ins/TypedArrayConstructors/ctors/object-arg/throws-setting-obj-to-primitive-typeerror.js",
+    "test/built-ins/TypedArrayConstructors/ctors/object-arg/throws-setting-obj-to-primitive.js",
+    "test/built-ins/TypedArrayConstructors/ctors/object-arg/throws-setting-obj-tostring.js",
+    "test/built-ins/TypedArrayConstructors/ctors/object-arg/throws-setting-obj-valueof-typeerror.js",
+    "test/built-ins/TypedArrayConstructors/ctors/object-arg/throws-setting-obj-valueof.js"
+  ],
+  "operatorTypeof": [
+    "test/language/expressions/typeof/bigint.js",
+    "test/language/expressions/typeof/built-in-exotic-objects-no-call.js",
+    "test/language/expressions/typeof/built-in-functions.js",
+    "test/language/expressions/typeof/built-in-ordinary-objects-no-call.js",
+    "test/language/expressions/typeof/null.js",
+    "test/language/expressions/typeof/number.js",
+    "test/language/expressions/typeof/proxy.js",
+    "test/language/expressions/typeof/string.js"
+  ],
+  "operatorTypeofFunction": [
+    "test/language/expressions/typeof/native-call.js"
   ]
 }

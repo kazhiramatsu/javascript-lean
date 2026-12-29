@@ -20,6 +20,7 @@ import Test262ReferenceAliases
 import Test262AccessorBuiltin
 import Test262AccessorCatalogue
 import Test262ObjectAttributes
+import Test262OperatorTypeof
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -275,6 +276,22 @@ private def objectAttributesSloppyCandidate (body : String) : Bool :=
     | some p => ObjectAttributes.single p
     | none => false
 
+private def operatorTypeofCandidate (body : String) : Bool :=
+  match OperatorTypeof.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match OperatorTypeof.parse ts with
+    | some p => OperatorTypeof.check false p
+    | none => false
+
+private def operatorTypeofFunctionCandidate (body : String) : Bool :=
+  match OperatorTypeof.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match OperatorTypeof.parse ts with
+    | some p => OperatorTypeof.check true p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["callMember"] => do
@@ -400,6 +417,14 @@ private def choose (kind header body : String) : Option String :=
   | ["objectAttributes"] => do
     guard (headerOK header)
     guard (objectAttributesCandidate body)
+    return kind
+  | ["operatorTypeof"] => do
+    guard (headerOK header)
+    guard (operatorTypeofCandidate body)
+    return kind
+  | ["operatorTypeofFunction"] => do
+    guard (headerOK header)
+    guard (operatorTypeofFunctionCandidate body)
     return kind
   | _ => none
 

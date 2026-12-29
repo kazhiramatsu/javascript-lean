@@ -39,6 +39,7 @@ import Test262TypedJoinGrowth
 import Test262TypedJoinOnce
 import Test262TypedInput
 import Test262TypedInputCells
+import Test262TypedInputHooks
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -390,6 +391,14 @@ private def typedInputCellsCandidate (body : String) : Bool :=
     | some p => TypedInputCells.verify p
     | none => false
 
+private def typedInputHooksCandidate (body : String) : Bool :=
+  match TypedInputHooks.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedInputHooks.parse ts with
+    | some p => TypedInputHooks.verify p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedCtorProto"] => do
@@ -563,6 +572,10 @@ private def choose (kind header body : String) : Option String :=
   | ["typedInputCells"] => do
     guard (headerOK header)
     guard (typedInputCellsCandidate body)
+    return kind
+  | ["typedInputHooks"] => do
+    guard (headerOK header)
+    guard (typedInputHooksCandidate body)
     return kind
   | _ => none
 

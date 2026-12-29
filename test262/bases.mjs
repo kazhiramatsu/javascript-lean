@@ -364,6 +364,9 @@ const groups = {
   ReplayObjectAttributes: [
     "ObjectAttributesSloppy", "ObjectAttributes",
   ],
+  ReplayOperatorTypeof: [
+    "OperatorTypeof", "OperatorTypeofFunction",
+  ],
   ReplayEval: [
     "ArrowEnvironmentSloppy", "ArrowEnvironment", "ArrowEnvironmentStrict",
     "ArrowSuper",
@@ -1069,6 +1072,7 @@ const groups = {
   ReplayTypedJoinOnce: ["TypedJoinOnce"],
   ReplayTypedInput: ["TypedInput"],
   ReplayTypedInputCells: ["TypedInputCells"],
+  ReplayTypedInputHooks: ["TypedInputHooks"],
   ReplayDescriptorView: ["DescriptorView"],
   ReplayDescriptorLine: ["DescriptorLine"],
   ReplayDescriptorFactory: ["DescriptorFactory"],
@@ -1100,6 +1104,7 @@ const groups = {
   ReplayBoundIntrinsic: ["BoundIntrinsic"],
   ReplayBoundDispatch: ["BoundDispatch"],
   ReplayPrototypeGlobals: ["PrototypeGlobals"],
+  ReplayPrototypeGuards: ["PrototypeGuards"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

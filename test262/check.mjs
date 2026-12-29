@@ -3471,8 +3471,18 @@ const modules = [
   "Test262PrototypeGlobalsRealm", "Test262PrototypeGlobalsValues", "Test262PrototypeGlobalsEval",
   "Test262PrototypeGlobalsRun", "Test262PrototypeGlobalsTerms", "Test262PrototypeGlobalsRead",
   "Test262PrototypeGlobals",
+  "Test262PrototypeGuardsFacts", "Test262PrototypeGuardsTrial", "Test262PrototypeGuardsRun",
+  "Test262PrototypeGuardsTerms", "Test262PrototypeGuardsRead", "Test262PrototypeGuards",
+  "Test262TypedInputHooksRead", "Test262TypedInputHooksMachine", "Test262TypedInputHooksEffects",
+  "Test262TypedInputHooks",
+  "Test262OperatorTypeofProxy", "Test262OperatorTypeofRealm", "Test262OperatorTypeofExpression",
+  "Test262OperatorTypeofSeries", "Test262OperatorTypeofRead", "Test262OperatorTypeof",
 ];
 const checks = [
+  "Test262OperatorTypeofTests",
+  "Test262TypedInputHooksTests",
+  "Test262PrototypeGuardsAudit", "Test262PrototypeGuardsOrdinary", "Test262PrototypeGuardsHelper",
+  "Test262PrototypeGuardsWrong", "Test262PrototypeGuardsBoundary",
   "Test262PrototypeGlobalsAudit", "Test262PrototypeGlobalsOrdinary", "Test262PrototypeGlobalsWrong",
   "Test262PrototypeGlobalsBoundary",
   "Test262TypedInputCellsTests",
@@ -6503,6 +6513,11 @@ const profiles = {
   typedInput: { phase: "positive", template: "TypedInput", includes: ["testTypedArray.js"] },
   typedInputCells: { phase: "positive", template: "TypedInputCells", includes: ["testTypedArray.js"] },
   prototypeGlobals: { phase: "positive", template: "PrototypeGlobals" },
+  prototypeGuards: { phase: "positive", template: "PrototypeGuards" },
+  prototypeGuardsHelper: { phase: "positive", template: "PrototypeGuards", includes: ["propertyHelper.js"] },
+  typedInputHooks: { phase: "positive", template: "TypedInputHooks", includes: ["testTypedArray.js"] },
+  operatorTypeof: { phase: "positive", template: "OperatorTypeof" },
+  operatorTypeofFunction: { phase: "positive", template: "OperatorTypeofFunction" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6618,6 +6633,7 @@ const typedWindowProfiles = new Set([
   "typedWindow",
 ]);
 const typedInputProfiles = new Set([
+  "typedInputHooks",
   "typedInputCells",
   "typedInput",
 ]);
@@ -6988,7 +7004,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,sloppy ? ["noStrict"] : [],row.path);
     assert.deepEqual(row.modes,sloppy ? ["sloppy"] : ["sloppy","strict"],row.path);
   }
-  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper","descriptorFactory","descriptorFactoryHelper","descriptorBag","descriptorMirror","descriptorReceiver","descriptorReceiverHelper","prototypeObservation","prototypeObservationHelper","prototypeChain","prototypeChainHelper","descriptorRecoveryHelper","descriptorHidden","entryFailure","entryArray","entryArrayHelper","entryArrayCompare","entrySequence","entrySequenceCompare","prototypeChange","prototypeAccessor","prototypeBoundary","prototypeBoundaryLegacy","prototypeAttributes","boundNewTarget","boundMetadata","boundMetadataHelper","reflectAbrupt","reflectData","reflectDataHelper","reflectDataCompare","reflectSetter","reflectExtensible","reflectConstruct","objectIdentity","descriptorSnapshotHelper","descriptorCallbacks","boundIntrinsic","boundDispatch","prototypeGlobals","descriptorLine"].includes(profile)) {
+  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper","descriptorFactory","descriptorFactoryHelper","descriptorBag","descriptorMirror","descriptorReceiver","descriptorReceiverHelper","prototypeObservation","prototypeObservationHelper","prototypeChain","prototypeChainHelper","descriptorRecoveryHelper","descriptorHidden","entryFailure","entryArray","entryArrayHelper","entryArrayCompare","entrySequence","entrySequenceCompare","prototypeChange","prototypeAccessor","prototypeBoundary","prototypeBoundaryLegacy","prototypeAttributes","boundNewTarget","boundMetadata","boundMetadataHelper","reflectAbrupt","reflectData","reflectDataHelper","reflectDataCompare","reflectSetter","reflectExtensible","reflectConstruct","objectIdentity","descriptorSnapshotHelper","descriptorCallbacks","boundIntrinsic","boundDispatch","prototypeGlobals","prototypeGuards","prototypeGuardsHelper","descriptorLine"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.deepEqual(row.modes, ["sloppy","strict"], row.path);
   }
@@ -8221,7 +8237,7 @@ export function selectorFor(kind) {
   if (kind === "reflectAbrupt") return "test262/SuggestReflectAbrupt.lean";
   if (kind === "boundIntrinsic") return "test262/SuggestBoundIntrinsic.lean";
   if (kind === "boundDispatch") return "test262/SuggestBoundDispatch.lean";
-  if (kind === "prototypeGlobals") return "test262/SuggestPrototypeGlobals.lean";
+  if (["prototypeGlobals","prototypeGuards","prototypeGuardsHelper"].includes(kind)) return "test262/SuggestPrototypeGlobals.lean";
   if (kind === "boundInvocation") return "test262/SuggestBoundInvocation.lean";
   if (kind === "boundSurface") return "test262/SuggestBoundSurface.lean";
   if (["prototypeChange","prototypeAccessor","prototypeAttributes"].includes(kind)) return "test262/SuggestPrototype.lean";
@@ -8292,6 +8308,7 @@ export function selectorFor(kind) {
   if (["typedJoinGrowth","typedJoinOnce"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedInput"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedInputCells"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedInputHooks"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
@@ -8367,6 +8384,7 @@ export function selectorFor(kind) {
   if (["accessorBuiltin"].includes(kind)) return "test262/SuggestCall.lean";
   if (["accessorCatalogue"].includes(kind)) return "test262/SuggestCall.lean";
   if (["objectAttributesSloppy","objectAttributes"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["operatorTypeof","operatorTypeofFunction"].includes(kind)) return "test262/SuggestCall.lean";
   if (kind.startsWith("eval") && forOfProfile(kind)) return "test262/SuggestEval.lean";
   if ((kind.startsWith("function") || kind.startsWith("ordinary")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";
@@ -8496,6 +8514,13 @@ export function suggestionInputs(inventory) {
   for (const row of inventory.files.values()) {
     if (row.path === evalSpreadPath || noDiagnostic.includes(row.path) || isDiagnostic(row.path) || publicationPath(row.path) || callTailPath(row.path) || tailPath(row.path) || regionPath(row.path) || sumPath(row.path) || variantPath(row.path) || regExpSetFoldPath(row.path) || unicodeGap.includes(row.path) || keyProfile(row.path) || environmentChange(row.path)) continue;
     if (row.path === bindingPath || row.path === typedPath) continue;
+    if (/^test\/built-ins\/(?:Function\/prototype\/(?:S15\.3\.3\.1_A[123]|name|length)|Object\/prototype\/S15\.2\.3\.1_A[123])\.js$/.test(row.path) &&
+        row.phase === "positive" && !row.flags.length && row.modes.join(",") === "sloppy,strict" &&
+        (!row.includes.length || row.includes.join(",") === "propertyHelper.js")) {
+      const kind = row.includes.length ? "prototypeGuardsHelper" : "prototypeGuards";
+      candidates.push(JSON.stringify([row.path,kind,...split(inventory.read(row))]));
+      continue;
+    }
     if (/^test\/built-ins\/Function\/prototype\/bind\/instance-construct-newtarget-/.test(row.path) && row.phase === "positive" &&
         !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
       candidates.push(JSON.stringify([row.path,"boundNewTarget",...split(inventory.read(row))]));
