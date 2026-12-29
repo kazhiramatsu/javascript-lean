@@ -4324,8 +4324,12 @@ const modules = [
   "Test262TypedCopyOffsetRealm", "Test262TypedCopyOffsetObserve", "Test262TypedCopyOffset",
   "ObjectBufferMove", "ObjectBufferMoveViews", "Test262BufferMoveRead", "Test262BufferMoveHeap",
   "Test262BufferMoveRun", "Test262BufferMoveLaws", "Test262BufferMove",
+  "Test262JSONOrigin", "Test262JSONOriginRules", "Test262JSONOriginLinks", "Test262JSONSourceClaim",
+  "Test262JSONSourceContainerRun", "Test262JSONSourceContainerRead", "Test262JSONSourceContainer",
 ];
 const checks = [
+  "Test262JSONSourceContainerAudit", "Test262JSONSourceContainerBoundary",
+  "Test262JSONSourceContainerOrdinary", "Test262JSONSourceContainerWrong",
   "Test262TypedCopyOffsetTests",
   "Test262JSONSourceScalarAudit", "Test262JSONSourceScalarBoundary",
   "Test262JSONSourceScalarOrdinary", "Test262JSONSourceScalarWrong",
@@ -8062,6 +8066,7 @@ const profiles = {
   jsonWrapper: { phase: "positive", template: "JSONWrapper", includes: ["propertyHelper.js"] },
   jsonSourceScalar: { phase: "positive", template: "JSONSourceScalar", includes: ["compareArray.js","propertyHelper.js"] },
   typedCopyOffset: { phase: "positive", template: "TypedCopyOffset", includes: ["testTypedArray.js","compareArray.js"] },
+  jsonSourceContainer: { phase: "positive", template: "JSONSourceContainer", includes: ["compareArray.js","propertyHelper.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -8338,7 +8343,7 @@ const specialMath = /^test\/built-ins\/Math\/(?!sumPrecise\/|pow\/)[a-z0-9]+\/(?
 const standardProfiles = new Set([
   "mathExact", "intrinsicPresence", "jsonDirect", "jsonControlLoop", "jsonMember",
   "jsonCoercion", "jsonReviver", "jsonReviverOrder",
-  "jsonGetter", "jsonTrap", "jsonVisibility", "jsonWrapper", "jsonSourceScalar", "jsonLocked", "jsonInherited",
+  "jsonGetter", "jsonTrap", "jsonVisibility", "jsonWrapper", "jsonSourceScalar", "jsonSourceContainer", "jsonLocked", "jsonInherited",
 ]);
 const directJSONScript = /^test\/built-ins\/JSON\/parse\/(?!(?:name|length|not-a-constructor|prop-desc|builtin)\.js$)[^/]+\.js$/;
 const datePresent = /^test\/built-ins\/Date\/prototype\/S15\.9\.5_A(?:0[1-9]|[123][0-9]|4[0-2])_T1\.js$/;
@@ -10592,14 +10597,14 @@ export function suggestionInputs(inventory) {
   for (const row of inventory.files.values()) {
     if (row.path === evalSpreadPath || noDiagnostic.includes(row.path) || isDiagnostic(row.path) || publicationPath(row.path) || callTailPath(row.path) || tailPath(row.path) || regionPath(row.path) || sumPath(row.path) || variantPath(row.path) || regExpSetFoldPath(row.path) || unicodeGap.includes(row.path) || keyProfile(row.path) || environmentChange(row.path)) continue;
     if (row.path === bindingPath || row.path === typedPath) continue;
-    const jsonSourceScalar = directJSONScript.test(row.path) && row.includes.join(",") === "compareArray.js,propertyHelper.js";
+    const jsonContext = directJSONScript.test(row.path) && row.includes.join(",") === "compareArray.js,propertyHelper.js";
     const jsonWrapper = directJSONScript.test(row.path) && row.includes.join(",") === "propertyHelper.js";
     const jsonOrder = directJSONScript.test(row.path) && row.includes.join(",") === "compareArray.js";
     if ((specialMath.test(row.path) || datePresent.test(row.path) || directJSONScript.test(row.path)) &&
-        row.phase === "positive" && (!row.includes.length || jsonOrder || jsonWrapper || jsonSourceScalar) && !row.flags.length &&
+        row.phase === "positive" && (!row.includes.length || jsonOrder || jsonWrapper || jsonContext) && !row.flags.length &&
         !row.features.includes("cross-realm") && row.modes.join(",")==="sloppy,strict") {
       const profile=specialMath.test(row.path) ? "mathExact" : datePresent.test(row.path) ?
-        "intrinsicPresence" : jsonSourceScalar ? "jsonSourceScalar" : jsonWrapper ? "jsonWrapper" : jsonOrder ? "jsonReviverOrder" : "jsonDirect";
+        "intrinsicPresence" : jsonContext ? "jsonSourceScalar" : jsonWrapper ? "jsonWrapper" : jsonOrder ? "jsonReviverOrder" : "jsonDirect";
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;
     }

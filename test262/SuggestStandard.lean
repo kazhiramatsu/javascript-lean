@@ -10,6 +10,7 @@ import Test262JSONTrap
 import Test262JSONVisibility
 import Test262JSONWrapper
 import Test262JSONSourceScalar
+import Test262JSONSourceContainer
 import Test262MathExact
 import Test262IntrinsicPresence
 import Lean.Data.Json
@@ -73,6 +74,18 @@ private def jsonVisibilityCandidate (body : String) : Option String := do
   guard (JSONVisibility.check p)
   return "jsonVisibility"
 
+private def sourceScalarCandidate (body : String) : Option String := do
+  let .ok ts := JSONSourceScalar.lexAll body | none
+  let p ← JSONSourceScalar.parse ts
+  guard (JSONSourceScalar.check p)
+  return "jsonSourceScalar"
+
+private def sourceContainerCandidate (body : String) : Option String := do
+  let .ok ts := JSONSourceContainer.lexAll body | none
+  let p ← JSONSourceContainer.parse ts
+  guard (JSONSourceContainer.check p)
+  return "jsonSourceContainer"
+
 private def reviverCandidate (body : String) (ordered : Bool) : Option String := do
   let .ok ts := JSONReviver.lexAll body | none
   let p ← JSONReviver.parse ts
@@ -107,11 +120,8 @@ private def choose (kind header body : String) : Option String := do
       jsonTrapCandidate body <|>
       jsonVisibilityCandidate body <|>
       reviverCandidate body false
-  | "jsonSourceScalar" => do
-    let .ok ts := JSONSourceScalar.lexAll body | none
-    let p ← JSONSourceScalar.parse ts
-    guard (JSONSourceScalar.check p)
-    return "jsonSourceScalar"
+  | "jsonSourceScalar" | "jsonSourceContainer" =>
+    sourceScalarCandidate body <|> sourceContainerCandidate body
   | "jsonWrapper" => do
     let .ok ts := JSONWrapper.lexAll body | none
     let p ← JSONWrapper.parse ts
