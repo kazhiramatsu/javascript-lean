@@ -49179,5 +49179,23 @@
     "test/built-ins/Uint8Array/prototype/setFromBase64/target-size.js",
     "test/built-ins/Uint8Array/prototype/setFromBase64/whitespace.js",
     "test/built-ins/Uint8Array/prototype/setFromBase64/writes-up-to-error.js"
+  ],
+  "temporalFault": [
+    "test/intl402/Temporal/PlainDate/from/calendarresolvefields-error-ordering-chinese.js",
+    "test/intl402/Temporal/PlainDate/from/calendarresolvefields-error-ordering-gregory.js",
+    "test/intl402/Temporal/PlainDate/from/calendarresolvefields-error-ordering-japanese.js",
+    "test/intl402/Temporal/PlainDate/prototype/with/calendarresolvefields-error-ordering-gregory.js",
+    "test/intl402/Temporal/PlainDate/prototype/with/calendarresolvefields-error-ordering-japanese.js",
+    "test/intl402/Temporal/PlainDateTime/from/calendarresolvefields-error-ordering-chinese.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/calendarresolvefields-error-ordering-gregory.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/calendarresolvefields-error-ordering-japanese.js",
+    "test/intl402/Temporal/PlainYearMonth/from/calendarresolvefields-error-ordering-chinese.js",
+    "test/intl402/Temporal/PlainYearMonth/from/calendarresolvefields-error-ordering-gregory.js",
+    "test/intl402/Temporal/PlainYearMonth/from/calendarresolvefields-error-ordering-japanese.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/with/calendarresolvefields-error-ordering-gregory.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/with/calendarresolvefields-error-ordering-japanese.js",
+    "test/intl402/Temporal/ZonedDateTime/from/calendarresolvefields-error-ordering-chinese.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/calendarresolvefields-error-ordering-gregory.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/calendarresolvefields-error-ordering-japanese.js"
   ]
 }

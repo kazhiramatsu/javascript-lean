@@ -21,7 +21,7 @@ test("selector estimates count each source once and share imports across drivers
 
 test("focused calendar, agent and typed array selection uses the narrower drivers", () => {
   for (const [name, profiles] of Object.entries({
-    Civil: ["temporalMerge", "temporalDay", "temporalEnd", "temporalSeries", "temporalChain", "temporalBoundary",
+    Civil: ["temporalFault", "temporalMerge", "temporalDay", "temporalEnd", "temporalSeries", "temporalChain", "temporalBoundary",
       "temporalCycle", "temporalSpan", "temporalYearTable", "temporalFrom", "temporalMoveDate", "temporalMoveTime", "temporalMoveZoned", "temporalMoveMonth", "temporalOrdinal", "temporalRows",
       "temporalDistance",
       "temporalPairDate", "temporalPairTime", "temporalPairMonth", "temporalPairZoned",

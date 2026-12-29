@@ -740,6 +740,7 @@ def regularExpressionsAndScopes:
   and .profiles.regExpFlagRows.files >= 1 and .profiles.regExpFlagRows.variants == 2 * .profiles.regExpFlagRows.files
   and .profiles.regExpOverride.files >= 3 and .profiles.regExpOverride.variants == 2 * .profiles.regExpOverride.files
   and .profiles.withEval.files >= 12 and .profiles.withEval.variants == .profiles.withEval.files
+  and .profiles.temporalFault.files >= 16 and .profiles.temporalFault.variants == 2 * .profiles.temporalFault.files
   and .profiles.temporalMerge.files >= 60 and .profiles.temporalMerge.variants == 2 * .profiles.temporalMerge.files
   and .profiles.temporalDay.files >= 84 and .profiles.temporalDay.variants == 2 * .profiles.temporalDay.files
   and .profiles.temporalEnd.files >= 18 and .profiles.temporalEnd.variants == 2 * .profiles.temporalEnd.files

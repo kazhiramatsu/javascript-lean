@@ -37,6 +37,7 @@ import { isBoundary } from "./temporal-boundary.mjs";
 import { isChain } from "./temporal-chain.mjs";
 import { isMonthEnd } from "./temporal-end.mjs";
 import { isDay, isSeries } from "./temporal-day.mjs";
+import { isFault } from "./temporal-fault.mjs";
 import { isMerge } from "./temporal-merge.mjs";
 import { isMonthLoop, spanProfile as temporalSpanProfile } from "./temporal-month.mjs";
 import { cycleProfile as temporalCycleProfile, yearTableProfile } from "./temporal-cycle.mjs";
@@ -4555,8 +4556,12 @@ const modules = [
   "ObjectUint8DecodeRound", "ObjectUint8DecodePrefix", "Test262Uint8DecodeEntry",
   "Test262Uint8DecodeRun", "Test262Uint8DecodeDirect", "Test262Uint8DecodeTables",
   "Test262Uint8DecodeRead", "Test262Uint8Decode",
+  "ObjectTemporalCivilFault", "Test262TemporalFaultSyntax", "Test262TemporalFaultRead",
+  "Test262TemporalFaultBag", "Test262TemporalFaultCheck", "Test262TemporalFaultInitial",
+  "Test262TemporalFaultStep", "Test262TemporalFault",
 ];
 const checks = [
+  "Test262TemporalFaultTests",
   "Test262Uint8DecodeTests",
   "Test262DescriptorCaptureAudit", "Test262DescriptorCaptureBoundary",
   "Test262DescriptorCaptureOrdinary", "Test262DescriptorCaptureWrong",
@@ -7270,6 +7275,7 @@ const profiles = {
   temporalMoveMonth: { phase: "positive", template: "TemporalMove", includes: ["temporalHelpers.js"] },
   temporalBoundary: { phase: "positive", template: "TemporalBoundary", includes: ["temporalHelpers.js"] },
   temporalChain: { phase: "positive", template: "TemporalChain", includes: ["temporalHelpers.js"] },
+  temporalFault: { phase: "positive", template: "TemporalFault" },
   temporalMerge: { phase: "positive", template: "TemporalMerge", includes: ["temporalHelpers.js"] },
   temporalMonth: { phase: "positive", template: "TemporalMonth" },
   temporalYearTable: { phase: "positive", template: "TemporalTableYear" },
@@ -11011,7 +11017,7 @@ export function selectorFor(kind) {
   if (atomicRetryProfile(kind)) return "test262/SuggestCall.lean";
   if (atomicAgentProfile(kind)) return "test262/SuggestCall.lean";
   if (asyncAtomicAgentProfile(kind)) return "test262/SuggestAgentJobs.lean";
-  if (kind === "temporalYearTable" || kind === "temporalSpan" || kind === "temporalCycle" || kind === "temporalOrdinal") return "test262/SuggestCivil.lean";
+  if (kind === "temporalFault" || kind === "temporalYearTable" || kind === "temporalSpan" || kind === "temporalCycle" || kind === "temporalOrdinal") return "test262/SuggestCivil.lean";
   if (distanceProfiles.has(kind) || moveProfiles.has(kind) || kind === "temporalBoundary" || kind === "temporalChain" || kind === "temporalSeries" || kind === "temporalEnd" || kind === "temporalDay" || kind === "temporalMerge") return "test262/SuggestCivil.lean";
   if (["atomicViews"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicStoreViews"].includes(kind)) return "test262/SuggestCall.lean";
@@ -13032,6 +13038,11 @@ export function suggestionInputs(inventory) {
     if (isChain(row.path)) {
       route(row,"temporalChain");
       candidates.push(JSON.stringify([row.path,"temporalChain",...split(inventory.read(row))]));
+      continue;
+    }
+    if (isFault(row.path)) {
+      route(row,"temporalFault");
+      candidates.push(JSON.stringify([row.path,"temporalFault",...split(inventory.read(row))]));
       continue;
     }
     if (isMerge(row.path)) {
