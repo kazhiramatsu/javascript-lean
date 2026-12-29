@@ -56,6 +56,7 @@ import Test262TypedOwnDetach
 import Test262TypedOwnInfinity
 import Test262TypedDefine
 import Test262TypedRelative
+import Test262TypedWith
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -559,6 +560,22 @@ private def typedRelativeCandidate (body : String) : Bool :=
     | some p => TypedRelative.verify p
     | none => false
 
+private def typedWithValuesCandidate (body : String) : Bool :=
+  match TypedWith.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedWith.parse .values ts with
+    | some p => TypedWith.verify .values p
+    | none => false
+
+private def typedWithCallsCandidate (body : String) : Bool :=
+  match TypedWith.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedWith.parse .calls ts with
+    | some p => TypedWith.verify .calls p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedCtorProto"] => do
@@ -808,6 +825,14 @@ private def choose (kind header body : String) : Option String :=
   | ["typedRelative"] => do
     guard (headerOK header)
     guard (typedRelativeCandidate body)
+    return kind
+  | ["typedWithValues"] => do
+    guard (headerOK header)
+    guard (typedWithValuesCandidate body)
+    return kind
+  | ["typedWithCalls"] => do
+    guard (headerOK header)
+    guard (typedWithCallsCandidate body)
     return kind
   | _ => none
 

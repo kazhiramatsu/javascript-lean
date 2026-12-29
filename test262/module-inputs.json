@@ -1503,6 +1503,21 @@
     "./dep2_FIXTURE.js",
     "./setup_FIXTURE.js"
   ],
+  "test/language/import/import-defer/errors/get-other-while-dep-evaluating/main.js": [
+    "./dep-1_FIXTURE.js",
+    "./dep-2_FIXTURE.js",
+    "./dep-3_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/errors/get-other-while-evaluating/main.js": [
+    "./dep_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/errors/get-self-while-defer-evaluating/main.js": [
+    "./dep_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/errors/get-self-while-evaluating-async/main.js": [
+    "./dep_FIXTURE.js"
+  ],
+  "test/language/import/import-defer/errors/get-self-while-evaluating.js": [],
   "test/language/import/import-defer/errors/syntax-error/import-defer-of-syntax-error-fails.js": [
     "./syntax-error_FIXTURE.js"
   ],

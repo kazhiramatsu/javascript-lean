@@ -1324,6 +1324,10 @@ def typedArraysAndOperators:
   and .profiles.annexParameter.files >= 40 and .profiles.annexParameter.variants == .profiles.annexParameter.files
   and .profiles.enumerationIntrinsic.files >= 6 and .profiles.enumerationIntrinsic.variants == 2 * .profiles.enumerationIntrinsic.files
   and .profiles.enumerationIntrinsicDynamic.files >= 2 and .profiles.enumerationIntrinsicDynamic.variants == 2 * .profiles.enumerationIntrinsicDynamic.files
+  and .profiles.iteratorSurface.files >= 39 and .profiles.iteratorSurface.variants == 2 * .profiles.iteratorSurface.files
+  and .profiles.annexCapture.files >= 16 and .profiles.annexCapture.variants == .profiles.annexCapture.files
+  and .profiles.typedWithValues.files >= 3 and .profiles.typedWithValues.variants == 2 * .profiles.typedWithValues.files
+  and .profiles.typedWithCalls.files >= 3 and .profiles.typedWithCalls.variants == 2 * .profiles.typedWithCalls.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1519,6 +1523,7 @@ def arraysAndModules:
         or .profile == "dynamicFresh" or .profile == "moduleAsyncReuse" or .profile == "asyncDynamicReuse"
         or .profile == "dynamicDeferredLeaf" or .profile == "dynamicDeferredLeafSloppy" or .profile == "asyncDeferredAbrupt"
         or .profile == "moduleDeferred" or .profile == "moduleDeferredPrivate"
+        or .profile == "moduleDeferredCycle" or .profile == "moduleDeferredCycleAsync"
         or .profile == "moduleDeferredAsync" or .profile == "moduleDeferredOrder" or .profile == "moduleDeferredSyntax"
         or .profile == "asyncSourceRefusal"
         or .profile == "asyncSourceIndirect"
@@ -1540,6 +1545,10 @@ def arraysAndModules:
   and ([.differences.proofs[] | select(.profile == "dynamicDeferredLeaf" and (.dependencies | length) == 1 and .dependencies[0].specifier == "./empty_FIXTURE.js")] | length) == 18
   and ([.differences.proofs[] | select(.profile == "dynamicDeferredLeafSloppy" and (.dependencies | length) == 1 and .dependencies[0].specifier == "./empty_FIXTURE.js")] | length) == 4
   and ([.differences.proofs[] | select(.profile == "asyncDeferredAbrupt" and .dependencies == [])] | length) == 16
+  and .profiles.moduleDeferredCycle.files >= 4 and .profiles.moduleDeferredCycle.variants == .profiles.moduleDeferredCycle.files
+  and .profiles.moduleDeferredCycleAsync.files >= 1 and .profiles.moduleDeferredCycleAsync.variants == .profiles.moduleDeferredCycleAsync.files
+  and ([.proofs[] | select(.profile == "moduleDeferredCycle") | .dependencies | length] | sort) == [0,1,1,3]
+  and all(.proofs[]; if .profile == "moduleDeferredCycleAsync" then (.dependencies|length) == 1 else true end)
   and .profiles.moduleDeferredAsync.files >= 4 and .profiles.moduleDeferredAsync.variants == .profiles.moduleDeferredAsync.files
   and .profiles.moduleDeferredOrder.files >= 3 and .profiles.moduleDeferredOrder.variants == .profiles.moduleDeferredOrder.files
   and .profiles.moduleDeferredSyntax.files >= 2 and .profiles.moduleDeferredSyntax.variants == .profiles.moduleDeferredSyntax.files
@@ -1738,7 +1747,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 11257 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 11277 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1

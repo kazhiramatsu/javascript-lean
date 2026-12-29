@@ -414,6 +414,9 @@ const groups = {
   ReplayAnnexParameter: [
     "AnnexParameter",
   ],
+  ReplayAnnexCapture: [
+    "AnnexCapture",
+  ],
   ReplayEval: [
     "ArrowEnvironmentSloppy", "ArrowEnvironment", "ArrowEnvironmentStrict",
     "ArrowSuper",
@@ -901,7 +904,7 @@ const groups = {
   ReplayModules: [
     "AsyncSourceIndirect",
     "AsyncSourceRefusal",
-    "ModuleDeferred", "ModuleDeferredPrivate",
+    "ModuleDeferred", "ModuleDeferredPrivate", "ModuleDeferredCycle", "ModuleDeferredCycleAsync",
     "ModuleDeferredAsync", "ModuleDeferredOrder", "ModuleDeferredSyntax",
     "AsyncSourceAwait", "ModuleSourceExport", "ModuleSourceRealm", "ModuleSourceRealmHelper",
     "ModuleOrder", "ModuleOrderEdition",
@@ -1142,6 +1145,8 @@ const groups = {
   ReplayTypedDefineNumeric: ["TypedDefineNumeric"],
   ReplayTypedDefineClosed: ["TypedDefineClosed"],
   ReplayTypedRelative: ["TypedRelative"],
+  ReplayTypedWithValues: ["TypedWithValues"],
+  ReplayTypedWithCalls: ["TypedWithCalls"],
   ReplayDescriptorView: ["DescriptorView"],
   ReplayDescriptorLine: ["DescriptorLine"],
   ReplayDescriptorFactory: ["DescriptorFactory"],
@@ -1190,6 +1195,7 @@ const groups = {
   ReplayDynamicLookup: ["DynamicLookup"],
   ReplayDynamicConstruction: ["DynamicConstruction"],
   ReplayEnumerationIntrinsic: ["EnumerationIntrinsic"],
+  ReplayIteratorSurface: ["IteratorSurface"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
