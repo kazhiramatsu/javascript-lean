@@ -70,6 +70,7 @@ import { typedStaticEditProfile, typedStaticEditMetadata, typedStaticEditPlan } 
 import { typedCtorNewProfile, typedCtorNewMetadata, typedCtorNewPlan } from "./typed-ctor-new.mjs";
 import { typedSearchProfile, typedSearchMetadata, typedSearchPlan } from "./typed-search.mjs";
 import { typedCtorIndexProfile, typedCtorIndexMetadata, typedCtorIndexPlan } from "./typed-ctor-index.mjs";
+import { arrayLocaleArgsProfile, validateArrayLocale, arrayLocaleArgsPlan } from "./array-locale-elements.mjs";
 import { joinResizeProfile, joinResizeMetadata, joinResizePlan } from "./typed-join-resize.mjs";
 import { typedJoinProfile, typedJoinMetadata, typedJoinPlan } from "./typed-join.mjs";
 import { typedWindowProfile, typedWindowMetadata, typedWindowPlan } from "./typed-window.mjs";
@@ -4572,8 +4573,24 @@ const modules = [
   "Test262DescriptorIntrinsicSlotRead", "Test262DescriptorIntrinsicSlot",
   "Test262DescriptorGlobalSlotRecord", "Test262DescriptorGlobalSlotRun",
   "Test262DescriptorGlobalSlotRead", "Test262DescriptorGlobalSlot",
+  "ObjectArrayLocaleBounds", "ObjectArrayLiteralIterator", "Test262ArrayLocaleLex",
+  "Test262ArrayLocaleElementsRead", "Test262ArrayLocaleElementsLayout",
+  "Test262ArrayLocaleElementsCalls", "Test262ArrayLocaleElements",
+  "Test262ArrayLocaleElementsStrictRead", "Test262ArrayLocaleElementsStrictWorld",
+  "Test262ArrayLocaleElementsStrict", "Test262ArrayLocaleElementsArgsRead",
+  "Test262ArrayLocaleElementsArgsModel", "Test262ArrayLocaleElementsArgsTable",
+  "Test262ArrayLocaleElementsArgs",
+  "ObjectArrayReserve", "Test262ArrayReserveSyntax", "Test262ArrayReserveRead",
+  "Test262ArrayReserveRealm", "Test262ArrayReserveMachine", "Test262ArrayReserveSizes",
+  "Test262ArrayReserveStep", "Test262ArrayReserve",
+  "ObjectArraySparseLimit", "Test262ArrayHighSyntax", "Test262ArrayHighRead",
+  "Test262ArrayHighSetup", "Test262ArrayHighOps", "Test262ArrayHighCheck", "Test262ArrayHighRun",
+  "Test262ArrayHigh",
 ];
 const checks = [
+  "Test262ArrayHighTests",
+  "Test262ArrayReserveTests",
+  "Test262ArrayLocaleElementsTests",
   "Test262Uint8LimitBoundaryTests",
   "Test262DescriptorGlobalSlotAudit", "Test262DescriptorGlobalSlotBoundary",
   "Test262DescriptorGlobalSlotOrdinary", "Test262DescriptorGlobalSlotWrong",
@@ -8529,6 +8546,7 @@ const profiles = {
   jsonReplacerArguments: { phase: "positive", template: "JSONReplacerArguments", includes: ["compareArray.js"] },
   jsonRawRoundTrip: { phase: "positive", template: "JSONRawRoundTrip" },
   arraySortResize: { phase: "positive", template: "ArraySortResize", includes: ["compareArray.js","resizableArrayBufferUtils.js"] },
+  arrayLocaleArgs: { phase: "positive", template: "ArrayLocaleArgs", includes: ["compareArray.js"] },
   arrayJoinGrowth: { phase: "positive", template: "ArrayJoinGrowth", includes: ["resizableArrayBufferUtils.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
@@ -9075,6 +9093,7 @@ export function route(row, profile) {
   if (profile === "typedCtorNew") return typedCtorNewMetadata(row,profile);
   if (profile === "typedSearch" || profile === "typedSearchNaN" || profile === "typedSearchDetach") return typedSearchMetadata(row,profile);
   if (profile === "typedCtorIndex") return typedCtorIndexMetadata(row,profile);
+  if (profile === "arrayLocaleArgs") return validateArrayLocale(row,profile);
   if (profile === "arrayJoinGrowth" || profile === "typedJoinGrowth" || profile === "typedJoinOnce") return joinResizeMetadata(row,profile);
   if (typedJoinProfiles.has(profile)) return typedJoinMetadata(row,profile);
   if (typedWindowProfiles.has(profile)) return typedWindowMetadata(row,profile);
@@ -9859,7 +9878,7 @@ export function observe({ row, source, profile }, harness) {
     ? joinResizePlan(row,source,harness,profile) : null;
   const stringsForResize = (!!rab && !["typedRABOffset","typedRABFillOne","typedRABZero","typedSubDetach","typedCtorBacked","typedCtorSubclass","typedCopyOffset","typedMixedSet"].includes(profile)) || profile === "arrayJoinGrowth" || profile === "typedJoinGrowth" ||
     profile === "typedSetResize";
-  const typed = joinResize ?? (typedJoinProfiles.has(profile) ? typedJoinPlan(row,source,harness,profile)
+  const typed = profile === "arrayLocaleArgs" ? arrayLocaleArgsPlan(row,source,harness,profile) : joinResize ?? (typedJoinProfiles.has(profile) ? typedJoinPlan(row,source,harness,profile)
     : typedWindowProfiles.has(profile) ? typedWindowPlan(row,source,harness,profile)
     : inputBigProfiles.has(profile) ? inputBigPlan(row,source,harness,profile)
     : typedLocaleProfiles.has(profile) ? typedLocalePlan(row,source,harness,profile)
@@ -10891,7 +10910,7 @@ export function selectorFor(kind) {
   if (["typedJoin"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedWindowDiff"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedInternal","typedJoinDetach"].includes(kind)) return "test262/SuggestConstruction.lean";
-  if (["arrayJoinGrowth","typedJoinGrowth","typedJoinOnce"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["arrayLocaleArgs","arrayJoinGrowth","typedJoinGrowth","typedJoinOnce"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedInput"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedInputCells"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedInputHooks"].includes(kind)) return "test262/SuggestConstruction.lean";
@@ -12663,7 +12682,7 @@ export function suggestionInputs(inventory) {
       candidates.push(JSON.stringify([row.path,"typedCtorIndex",...split(inventory.read(row))]));
       continue;
     }
-    const joinProfile = joinResizeProfile(row.path) ?? typedJoinProfile(row.path);
+    const joinProfile = arrayLocaleArgsProfile(row.path) ?? joinResizeProfile(row.path) ?? typedJoinProfile(row.path);
     if (joinProfile) {
       candidates.push(JSON.stringify([row.path,joinProfile,...split(inventory.read(row))]));
       continue;
