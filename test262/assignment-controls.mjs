@@ -578,7 +578,7 @@ export function compareAssignments(harness) {
   }
   // These adapters fix the helper set and prove both source modes.
   // Replay positive examples and deliberate assertion failures in fresh realms.
-  for (const [group, pass, fail, helper = "false", positiveWithHelper = 0] of [
+  for (const [group, pass, fail, helper = "false", positiveWithHelper = 0, wrong = helper] of [
     ["JSONReplacerArguments",2,2,"true"],
     ["JSONReplacerHolder",2,3,"properties"],
     ["JSONReplacerAppend",3,2],
@@ -592,10 +592,13 @@ export function compareAssignments(harness) {
     ["DescriptorSetter",2,2,"properties"],
     ["DescriptorSymbol",2,2,"properties"],
     ["DescriptorCapture",3,3,"false",1],
+    ["DescriptorBagArguments",2,2,"false",1],
+    ["DescriptorIntrinsicSlot",2,2,"false",1],
+    ["DescriptorGlobalSlot",1,1,"false",1,"properties"],
     ["DescriptorDiagnostic",2,2,"properties"],
   ]) {
     for (const [suffix, total, valid, include = helper] of [
-      ["Ordinary", pass, "true"], ["Wrong", fail, "false"], ["Helper", positiveWithHelper, "true", "properties"],
+      ["Ordinary", pass, "true"], ["Wrong", fail, "false", wrong], ["Helper", positiveWithHelper, "true", "properties"],
     ]) {
       if (!total) continue;
       const file = "Test262" + group + suffix;

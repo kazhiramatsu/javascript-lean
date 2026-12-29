@@ -49197,5 +49197,41 @@
     "test/intl402/Temporal/ZonedDateTime/from/calendarresolvefields-error-ordering-chinese.js",
     "test/intl402/Temporal/ZonedDateTime/prototype/with/calendarresolvefields-error-ordering-gregory.js",
     "test/intl402/Temporal/ZonedDateTime/prototype/with/calendarresolvefields-error-ordering-japanese.js"
+  ],
+  "uint8Options": [
+    "test/built-ins/Uint8Array/fromBase64/option-coercion.js",
+    "test/built-ins/Uint8Array/prototype/setFromBase64/option-coercion.js"
+  ],
+  "uint8Factory": [
+    "test/built-ins/Uint8Array/fromBase64/ignores-receiver.js",
+    "test/built-ins/Uint8Array/fromHex/ignores-receiver.js"
+  ],
+  "uint8Limit": [
+    "test/built-ins/Uint8Array/prototype/setFromBase64/trailing-garbage-empty.js",
+    "test/built-ins/Uint8Array/prototype/setFromBase64/trailing-garbage.js"
+  ],
+  "descriptorBagArguments": [
+    "test/built-ins/Object/defineProperties/15.2.3.7-5-b-135.js",
+    "test/built-ins/Object/defineProperties/15.2.3.7-5-b-214.js"
+  ],
+  "descriptorBagArgumentsHelper": [
+    "test/built-ins/Object/defineProperties/15.2.3.7-5-b-161.js"
+  ],
+  "descriptorIntrinsicSlot": [
+    "test/built-ins/Object/defineProperties/15.2.3.7-6-a-17.js",
+    "test/built-ins/Object/defineProperties/15.2.3.7-6-a-20.js",
+    "test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-183.js",
+    "test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-184.js"
+  ],
+  "descriptorIntrinsicSlotHelper": [
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-38.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-41.js"
+  ],
+  "descriptorGlobalSlot": [
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-399.js"
+  ],
+  "descriptorGlobalSlotHelper": [
+    "test/built-ins/Object/defineProperties/15.2.3.7-6-a-24.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-45.js"
   ]
 }
