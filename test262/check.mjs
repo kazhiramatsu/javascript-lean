@@ -4663,8 +4663,12 @@ const modules = [
   "Test262TemporalFutureCalendars", "Test262TemporalFutureSyntax", "Test262TemporalFutureRead",
   "Test262TemporalFutureRealm", "Test262TemporalFutureArgument", "Test262TemporalFutureCall",
   "Test262TemporalFutureLoop", "Test262TemporalFuture",
+  "Test262PropertyNaNStore", "Test262PropertyNaNRun", "Test262PropertyNaNScan",
+  "Test262PropertyNaNRead", "Test262PropertyNaN",
 ];
 const checks = [
+  "Test262PropertyNaNAudit", "Test262PropertyNaNBoundary", "Test262PropertyNaNOrdinary",
+  "Test262PropertyNaNWrong",
   "Test262TemporalFutureTests",
   "Test262ArrayBareTests",
   "Test262NumericHooksTests",
@@ -8129,6 +8133,7 @@ const profiles = {
   typedFreeze: { phase: "positive", template: "TypedFreeze", includes: ["resizableArrayBufferUtils.js"] },
   typedDefineResize: { phase: "positive", template: "TypedDefineResize", includes: ["compareArray.js","resizableArrayBufferUtils.js"] },
   typedDefineSeries: { phase: "positive", template: "TypedDefineSeries", includes: ["compareArray.js","resizableArrayBufferUtils.js"] },
+  propertyNaN: { phase: "positive", template: "PropertyNaN", includes: ["nans.js"] },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -9004,6 +9009,8 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/Object/internals/DefineOwnProperty/nan-equivalence-define-own-property-reassign.js","propertyNaN"],
+  ["test/built-ins/Object/internals/DefineOwnProperty/nan-equivalence-define-own-property-reconfigure.js","propertyNaN"],
   ["test/built-ins/Object/defineProperties/typedarray-backed-by-resizable-buffer.js","typedDefineSeries"],
   ["test/built-ins/Object/defineProperty/typedarray-backed-by-resizable-buffer.js","typedDefineSeries"],
   ["test/built-ins/Object/defineProperty/coerced-P-grow.js","typedDefineResize"],

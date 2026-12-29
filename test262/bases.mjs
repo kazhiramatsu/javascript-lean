@@ -1576,6 +1576,7 @@ const groups = {
   ReplayTypedFreeze: ["TypedFreeze"],
   ReplayTypedDefineResize: ["TypedDefineResize"],
   ReplayTypedDefineSeries: ["TypedDefineSeries"],
+  ReplayPropertyNaN: ["PropertyNaN"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
