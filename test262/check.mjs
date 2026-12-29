@@ -41,6 +41,8 @@ import { isChain } from "./temporal-chain.mjs";
 import { isMonthEnd } from "./temporal-end.mjs";
 import { isDay, isSeries } from "./temporal-day.mjs";
 import { futureSite } from "./temporal-future.mjs";
+import { usingScopeMetadata, usingScopeSite, monitorUsingScope } from "./using-scope.mjs";
+import { usingCheckpointMetadata, usingCheckpointSite } from "./using-checkpoint.mjs";
 import { generatorResourceMetadata, generatorResourceSite } from "./generator-resource.mjs";
 import { asyncDisposeMetadata, disposeSite, disposeDifference, disposeFailure, observeDisposeDifference } from "./async-dispose.mjs";
 import { resumeMetadata, resumeSite } from "./keyed-resume.mjs";
@@ -5114,8 +5116,13 @@ const modules = [
   "Test262ErrorSequencePhases", "Test262ErrorSequenceRealm", "Test262ErrorSequenceAccess",
   "Test262ErrorSequenceOrder", "Test262ErrorSequenceConvert", "Test262ErrorSequenceOptions",
   "Test262ErrorSequenceRead", "Test262ErrorSequence",
+  "Test262UsingScopeCell", "Test262UsingScopeJobs", "Test262UsingScopeRead", "Test262UsingScope",
+  "Test262UsingCheckpointBoundary", "Test262UsingCheckpointRun", "Test262UsingCheckpointRead",
+  "Test262UsingCheckpoint",
 ];
 const checks = [
+  "Test262UsingCheckpointTests",
+  "Test262UsingScopeTests",
   "Test262ErrorSequenceTests",
   "Test262DateClockPairAudit", "Test262DateClockPairBoundary", "Test262DateClockPairOrdinary",
   "Test262DateClockPairWrong",
@@ -7599,6 +7606,9 @@ const profiles = {
   iteratorZipProxy: { phase: "positive", template: "IteratorZipProxy" },
   iteratorZipPadding: { phase: "positive", template: "IteratorZipPadding" },
   iteratorZipBasic: { phase: "positive", template: "IteratorZipBasic" },
+  usingScope: { phase: "positive", template: "UsingScope" },
+  usingScopeAsync: { phase: "positive", template: "UsingScopeAsync", includes: ["asyncHelpers.js"] },
+  usingCheckpoint: { phase: "positive", template: "UsingCheckpoint", includes: ["asyncHelpers.js"] },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -10302,6 +10312,10 @@ export function route(row, profile) {
   if (mathSumProfile(row.path) || profile.startsWith("mathSum")) return validateMathSum(row,profile);
   if (profile === "asiFlow" || profile === "asiCall" || asiProfile(row.path)) return asiMetadata(row,profile);
   if (proposalProfile(row.path) || isProposalProfile(profile)) return proposalMetadata(row,profile);
+  if (profile === "usingScope" || profile === "usingScopeAsync" || usingScopeSite(row.path))
+    return usingScopeMetadata(row,profile);
+  if (profile === "usingCheckpoint" || usingCheckpointSite(row.path))
+    return usingCheckpointMetadata(row,profile);
   if (["generatorResource","asyncGeneratorResource"].includes(profile) || generatorResourceSite(row.path))
     return generatorResourceMetadata(row,profile);
   if (profile.startsWith("asyncDispose") || disposeSite(row.path)) return asyncDisposeMetadata(row,profile);
@@ -11558,6 +11572,11 @@ export function observe({ row, source, profile }, harness) {
         const verifyFactory = profile.startsWith("generatorAsyncFactory") ? monitorAsyncFactory(ctx,row,profile) : null;
         const verifyMeta = profile.startsWith("generatorAsyncMeta") ? monitorAsyncMeta(ctx,row,profile) : null;
         const result = script.runInContext(ctx, { timeout: loop?.timeout ?? 1000 });
+        if (profile === "usingScope") {
+          const traced = realm(row,harness);
+          const finish = monitorUsingScope(traced,row.path,profile);
+          finish(script.runInContext(traced,{timeout:1000}));
+        }
         if (resourceEffectMetadata(row,profile)) {
           const traced = realm(row,harness);
           const finish = monitorResourceEffects(traced,row.path);
@@ -12714,6 +12733,7 @@ export function selectorFor(kind) {
   if (atomicRetryProfile(kind)) return "test262/SuggestCall.lean";
   if (atomicAgentProfile(kind)) return "test262/SuggestCall.lean";
   if (asyncAtomicAgentProfile(kind)) return "test262/SuggestAgentJobs.lean";
+  if (kind === "usingScope" || kind === "usingScopeAsync" || kind === "usingCheckpoint") return "test262/SuggestUsing.lean";
   if (kind === "generatorResource" || kind === "asyncGeneratorResource") return "test262/SuggestGeneratorResource.lean";
   if (kind.startsWith("asyncDispose")) return "test262/SuggestAsyncDispose.lean";
   if (kind === "keyedResume" || kind === "keyedResumeMetadata") return "test262/SuggestKeyedResume.lean";
@@ -12896,7 +12916,7 @@ export function suggestionInputs(inventory) {
       candidates.push(JSON.stringify([row.path,asi,...split(inventory.read(row))]));
       continue;
     }
-    const generatorUsing = generatorResourceSite(row.path);
+    const generatorUsing = usingScopeSite(row.path) ?? usingCheckpointSite(row.path) ?? generatorResourceSite(row.path);
     if (generatorUsing) {
       route(row,generatorUsing);
       candidates.push(JSON.stringify([row.path,generatorUsing,...split(inventory.read(row))]));

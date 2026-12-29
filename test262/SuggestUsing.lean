@@ -1,0 +1,40 @@
+import Test262UsingScope
+import Test262UsingCheckpoint
+import Lean.Data.Json
+
+set_option Elab.async false
+set_option maxHeartbeats 6000000
+set_option maxRecDepth 24000
+open JsProof.Test262 JsProof.Values
+
+private def choose (kind header body : String) : Option String :=
+  match kind.splitOn "/" with
+  | ["usingScope"] => do
+    guard (headerOK header)
+    let .ok ts := UsingScope.lexAll body | none
+    let xs ← UsingScope.parse ts
+    guard (UsingScope.verify false xs)
+    return kind
+  | ["usingScopeAsync"] => do
+    guard (headerOK header)
+    let .ok ts := UsingScope.lexAll body | none
+    let xs ← UsingScope.parse ts
+    guard (UsingScope.verify true xs)
+    return kind
+  | ["usingCheckpoint"] => do
+    guard (headerOK header)
+    let .ok ts := UsingCheckpoint.lexAll body | none
+    let xs ← UsingCheckpoint.parse ts
+    guard (UsingCheckpoint.verify xs)
+    return kind
+  | _ => none
+
+def main : IO Unit := do
+  let stdin ← IO.getStdin
+  repeat
+    let line ← stdin.getLine
+    if line.isEmpty then break
+    let .ok (.arr #[.str id, .str kind, .str header, .str body]) := Lean.Json.parse line
+      | throw (IO.userError "invalid input")
+    if let some profile := choose kind header body then
+      IO.println (Lean.Json.arr #[.str profile, .str id]).compress
