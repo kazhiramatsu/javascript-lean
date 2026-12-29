@@ -10,7 +10,11 @@ import { typedImmutableBufferBrandProfile, typedImmutableBufferBrandMetadata,
 import { typedImmutableBufferSurfaceProfile, typedImmutableBufferSurfaceMetadata,
   observeTypedImmutableBufferSurface } from "./typed-immutable-buffer-surface.mjs";
 
+import { typedImmutableBufferProtectProfile, typedImmutableBufferProtectMetadata,
+  observeTypedImmutableBufferProtect } from "./typed-immutable-buffer-protect.mjs";
+
 const runtimes = [
+  [typedImmutableBufferProtectProfile, typedImmutableBufferProtectMetadata, observeTypedImmutableBufferProtect],
   [typedImmutableBufferSurfaceProfile, typedImmutableBufferSurfaceMetadata, observeTypedImmutableBufferSurface],
   [typedImmutableBufferBrandProfile, typedImmutableBufferBrandMetadata, observeTypedImmutableBufferBrand],
   [atomProfile, atomMetadata, observeTypedImmutableAtomic],

@@ -57,6 +57,7 @@ const profiles = {
   temporalOrdinal: [],
   ...Object.fromEntries([...distanceProfiles].map(profile=>[profile,["temporalHelpers.js"]])),
   temporalRows: ["temporalHelpers.js"],
+  temporalFrom: ["temporalHelpers.js"],
   temporalMoveDate: ["temporalHelpers.js"],
   temporalMoveTime: ["temporalHelpers.js"],
   temporalMoveZoned: ["temporalHelpers.js"],

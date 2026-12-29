@@ -47,7 +47,7 @@ function tishrei(y) {
 }
 
 export function civilYear(calendar,y) {
-  assert.ok(Number.isInteger(y) && y >= -5000 && y <= 10000);
+  assert.ok(Number.isInteger(y) && y >= -10000 && y <= 10000);
   if (calendar === "islamic-umalqura" && (y < 1300 || y > 1600)) return civilYear("islamic-civil",y);
   if (["dangi","chinese","islamic-umalqura"].includes(calendar)) {
     const plan = tables().get(calendar)[y-(calendar === "islamic-umalqura" ? 1300 : 1900)];

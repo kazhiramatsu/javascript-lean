@@ -48865,5 +48865,50 @@
     "test/built-ins/JSON/stringify/value-object-circular.js",
     "test/built-ins/JSON/stringify/value-tojson-array-circular.js",
     "test/built-ins/JSON/stringify/value-tojson-object-circular.js"
+  ],
+  "typedImmutableBufferProtect": [
+    "test/built-ins/ArrayBuffer/prototype/resize/this-is-immutable-arraybuffer-object.js",
+    "test/built-ins/ArrayBuffer/prototype/transfer/this-is-immutable-arraybuffer.js",
+    "test/built-ins/ArrayBuffer/prototype/transferToFixedLength/this-is-immutable-arraybuffer.js"
+  ],
+  "typedImmutableBufferDetach": [
+    "test/built-ins/ArrayBuffer/prototype/immutable/return-immutable.js"
+  ],
+  "typedImmutableBufferReentry": [
+    "test/built-ins/ArrayBuffer/prototype/transferToImmutable/this-is-not-detachable.js"
+  ],
+  "temporalFrom": [
+    "test/intl402/Temporal/PlainDate/from/era-boundary-ethiopic.js",
+    "test/intl402/Temporal/PlainDate/from/era-boundary-gregory.js",
+    "test/intl402/Temporal/PlainDate/from/era-boundary-islamic-civil.js",
+    "test/intl402/Temporal/PlainDate/from/era-boundary-islamic-tbla.js",
+    "test/intl402/Temporal/PlainDate/from/era-boundary-islamic-umalqura.js",
+    "test/intl402/Temporal/PlainDate/from/era-boundary-japanese.js",
+    "test/intl402/Temporal/PlainDate/from/era-boundary-roc.js",
+    "test/intl402/Temporal/PlainDate/from/leap-months-hebrew.js",
+    "test/intl402/Temporal/PlainDateTime/from/era-boundary-ethiopic.js",
+    "test/intl402/Temporal/PlainDateTime/from/era-boundary-gregory.js",
+    "test/intl402/Temporal/PlainDateTime/from/era-boundary-islamic-civil.js",
+    "test/intl402/Temporal/PlainDateTime/from/era-boundary-islamic-tbla.js",
+    "test/intl402/Temporal/PlainDateTime/from/era-boundary-islamic-umalqura.js",
+    "test/intl402/Temporal/PlainDateTime/from/era-boundary-japanese.js",
+    "test/intl402/Temporal/PlainDateTime/from/era-boundary-roc.js",
+    "test/intl402/Temporal/PlainDateTime/from/leap-months-hebrew.js",
+    "test/intl402/Temporal/PlainYearMonth/from/era-boundary-ethiopic.js",
+    "test/intl402/Temporal/PlainYearMonth/from/era-boundary-gregory.js",
+    "test/intl402/Temporal/PlainYearMonth/from/era-boundary-islamic-civil.js",
+    "test/intl402/Temporal/PlainYearMonth/from/era-boundary-islamic-tbla.js",
+    "test/intl402/Temporal/PlainYearMonth/from/era-boundary-islamic-umalqura.js",
+    "test/intl402/Temporal/PlainYearMonth/from/era-boundary-japanese.js",
+    "test/intl402/Temporal/PlainYearMonth/from/era-boundary-roc.js",
+    "test/intl402/Temporal/PlainYearMonth/from/leap-months-hebrew.js",
+    "test/intl402/Temporal/ZonedDateTime/from/era-boundary-ethiopic.js",
+    "test/intl402/Temporal/ZonedDateTime/from/era-boundary-gregory.js",
+    "test/intl402/Temporal/ZonedDateTime/from/era-boundary-islamic-civil.js",
+    "test/intl402/Temporal/ZonedDateTime/from/era-boundary-islamic-tbla.js",
+    "test/intl402/Temporal/ZonedDateTime/from/era-boundary-islamic-umalqura.js",
+    "test/intl402/Temporal/ZonedDateTime/from/era-boundary-japanese.js",
+    "test/intl402/Temporal/ZonedDateTime/from/era-boundary-roc.js",
+    "test/intl402/Temporal/ZonedDateTime/from/leap-months-hebrew.js"
   ]
 }

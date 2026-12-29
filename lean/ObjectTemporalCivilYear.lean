@@ -105,7 +105,8 @@ def table (rows : List CalendarData.Row) (first y : Int) : Option Year :=
   if y < first then none else rowAt rows (y-first).toNat
 
 def System.plan (s : System) (y : Int) : Option Year := do
-  guard (-5000 ≤ y ∧ y ≤ 10000)
+  -- AA 0 and AA -1 map to extended Ethiopic years -5500 and -5501.
+  guard (-10000 ≤ y ∧ y ≤ 10000)
   match s with
   | .fixed c =>
     -- ICU4X uses the 33-year rule through AP 1501, including negative
