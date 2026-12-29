@@ -493,6 +493,7 @@ const groups = {
   ReplayUint8Hex: ["Uint8Hex","Uint8HexArray"],
   ReplayUint8Guard: ["Uint8Guard","Uint8GuardConstructor","Uint8GuardDetach"],
   ReplayUint8Brand: ["Uint8Brand"],
+  ReplayUint8Encode: ["Uint8Encode"],
   ReplayBufferMeta: ["BufferMeta","BufferMetaProperties"],
   ReplayBufferLimit: ["BufferLimit"],
   ReplayAtomicWaitReceiver: [
@@ -1528,6 +1529,7 @@ const groups = {
   ReplayIteratorSymbolWrite: ["IteratorSymbolWrite"],
   ReplayIteratorInvalidInner: ["IteratorInvalidInner"],
   ReplayIteratorFlatDelegate: ["IteratorFlatDelegate"],
+  ReplayDescriptorDiagnostic: ["DescriptorDiagnostic"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
