@@ -46517,5 +46517,31 @@
   ],
   "moduleDfs": [
     "test/language/module-code/verify-dfs.js"
+  ],
+  "atomicImmediate": [
+    "test/built-ins/Atomics/waitAsync/bigint/null-for-timeout.js",
+    "test/built-ins/Atomics/waitAsync/null-for-timeout.js",
+    "test/built-ins/Atomics/waitAsync/returns-result-object-value-is-string-not-equal.js",
+    "test/built-ins/Atomics/waitAsync/returns-result-object-value-is-string-timed-out.js"
+  ],
+  "typedSliceDetach": [
+    "test/built-ins/TypedArray/prototype/slice/BigInt/detached-buffer-custom-ctor-other-targettype.js",
+    "test/built-ins/TypedArray/prototype/slice/BigInt/detached-buffer-custom-ctor-same-targettype.js",
+    "test/built-ins/TypedArray/prototype/slice/BigInt/detached-buffer-get-ctor.js",
+    "test/built-ins/TypedArray/prototype/slice/BigInt/detached-buffer-speciesctor-get-species-custom-ctor-throws.js",
+    "test/built-ins/TypedArray/prototype/slice/BigInt/detached-buffer-zero-count-custom-ctor-other-targettype.js",
+    "test/built-ins/TypedArray/prototype/slice/BigInt/detached-buffer-zero-count-custom-ctor-same-targettype.js",
+    "test/built-ins/TypedArray/prototype/slice/detached-buffer-custom-ctor-other-targettype.js",
+    "test/built-ins/TypedArray/prototype/slice/detached-buffer-custom-ctor-same-targettype.js",
+    "test/built-ins/TypedArray/prototype/slice/detached-buffer-get-ctor.js",
+    "test/built-ins/TypedArray/prototype/slice/detached-buffer-speciesctor-get-species-custom-ctor-throws.js",
+    "test/built-ins/TypedArray/prototype/slice/detached-buffer-zero-count-custom-ctor-other-targettype.js",
+    "test/built-ins/TypedArray/prototype/slice/detached-buffer-zero-count-custom-ctor-same-targettype.js"
+  ],
+  "moduleOverlap": [
+    "test/language/module-code/top-level-await/unobservable-global-async-evaluation-count-reset.js"
+  ],
+  "iteratorProxyField": [
+    "test/staging/sm/Iterator/prototype/map/proxy-accesses.js"
   ]
 }

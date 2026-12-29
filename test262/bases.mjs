@@ -468,6 +468,9 @@ const groups = {
   ReplayAtomicCaptured: [
     "AtomicCapturedDetach", "AtomicCaptured",
   ],
+  ReplayAtomicImmediate: [
+    "AtomicImmediate",
+  ],
   ReplayEval: [
     "ArrowEnvironmentSloppy", "ArrowEnvironment", "ArrowEnvironmentStrict",
     "ArrowSuper",
@@ -966,6 +969,7 @@ const groups = {
     "ModuleCache",
     "ModuleAwaitExports", "ModuleThenExports", "ModuleImportFailure", "ModuleImportCatch",
     "ModuleDfs",
+    "ModuleOverlap",
     "ModuleDeferred", "ModuleDeferredPrivate", "ModuleDeferredCycle", "ModuleDeferredCycleAsync",
     "ModuleDeferredAsync", "ModuleDeferredOrder", "ModuleDeferredSyntax",
     "AsyncSourceAwait", "ModuleSourceExport", "ModuleSourceRealm", "ModuleSourceRealmHelper",
@@ -1236,6 +1240,7 @@ const groups = {
   ReplayTypedReverseProps: ["TypedReverseProps"],
   ReplayTypedSortPrimitive: ["TypedSortPrimitive"],
   ReplayTypedOtherSet: ["TypedOtherSet"],
+  ReplayTypedSliceDetach: ["TypedSliceDetach"],
   ReplayDescriptorView: ["DescriptorView"],
   ReplayDescriptorLine: ["DescriptorLine"],
   ReplayDescriptorFactory: ["DescriptorFactory"],
@@ -1307,6 +1312,7 @@ const groups = {
   ReplayIteratorCrossBrand: ["IteratorCrossBrand"],
   ReplayIteratorMethodView: ["IteratorMethodView"],
   ReplayIteratorProxyMap: ["IteratorProxyMap"],
+  ReplayIteratorProxyField: ["IteratorProxyField"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
