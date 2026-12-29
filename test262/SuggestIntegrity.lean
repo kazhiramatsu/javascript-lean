@@ -65,6 +65,10 @@ import Test262DateJSONBox
 import Test262DateISO
 import Test262DateNoSlot
 import Test262DateTimeClipValue
+import Test262DateLocalISO
+import Test262DateJSONResult
+import Test262DateDisplayInvalid
+import Test262DateEnglish
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -480,6 +484,30 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := DateTimeClipValue.lexAll body | none
     let p ← DateTimeClipValue.parse ts
     guard (DateTimeClipValue.check p)
+    return kind
+  | ["dateLocalISO"] => do
+    guard (headerOK header)
+    let .ok ts := DateLocalISO.lexAll body | none
+    let p ← DateLocalISO.parse ts
+    guard (DateLocalISO.check p)
+    return kind
+  | ["dateJSONResult"] => do
+    guard (headerOK header)
+    let .ok ts := DateJSONResult.lexAll body | none
+    let p ← DateJSONResult.parse ts
+    guard (DateJSONResult.check p)
+    return kind
+  | ["dateDisplayInvalid"] => do
+    guard (headerOK header)
+    let .ok ts := DateDisplayInvalid.lexAll body | none
+    let p ← DateDisplayInvalid.parse ts
+    guard (DateDisplayInvalid.check p)
+    return kind
+  | ["dateEnglish"] => do
+    guard (headerOK header)
+    let .ok ts := DateEnglish.lexAll body | none
+    let p ← DateEnglish.parse ts
+    guard (DateEnglish.check p)
     return kind
   | _ => none
 

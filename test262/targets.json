@@ -50685,5 +50685,21 @@
     "test/built-ins/Temporal/ZonedDateTime/prototype/until/roundingincrement-undefined.js",
     "test/built-ins/Temporal/ZonedDateTime/prototype/until/roundingmode-undefined.js",
     "test/built-ins/Temporal/ZonedDateTime/prototype/until/smallestunit-undefined.js"
+  ],
+  "dateLocalISO": [
+    "test/built-ins/Date/prototype/toISOString/15.9.5.43-0-4.js"
+  ],
+  "dateJSONResult": [
+    "test/built-ins/Date/prototype/toJSON/invoke-result.js"
+  ],
+  "dateDisplayInvalid": [
+    "test/built-ins/Date/prototype/toDateString/invalid-date.js",
+    "test/built-ins/Date/prototype/toString/invalid-date.js",
+    "test/built-ins/Date/prototype/toTimeString/invalid-date.js",
+    "test/built-ins/Date/prototype/toUTCString/invalid-date.js"
+  ],
+  "dateEnglish": [
+    "test/built-ins/Date/prototype/toUTCString/day-names.js",
+    "test/built-ins/Date/prototype/toUTCString/month-names.js"
   ]
 }

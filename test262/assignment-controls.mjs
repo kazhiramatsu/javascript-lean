@@ -657,6 +657,10 @@ export function compareAssignments(harness) {
     ["DateISO",5,4,"false"],
     ["DateNoSlot",3,2,"false"],
     ["DateTimeClipValue",3,4,"false"],
+    ["DateLocalISO",2,2,"false"],
+    ["DateJSONResult",2,2,"false"],
+    ["DateDisplayInvalid",4,2,"false"],
+    ["DateEnglish",2,3,"false"],
     ["DescriptorDiagnostic",2,2,"properties"],
   ]) {
     for (const [suffix, total, valid, include = helper] of [
