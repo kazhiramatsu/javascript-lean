@@ -40,7 +40,9 @@ def summaryAndTools:
   and ((.modules | length) as $moduleCount | all(.moduleBuilds[]; . > 0 and . <= $moduleCount))
   and .workers >= 1 and (.workerMs | length) == .workers
   and .jobs >= 1 and .jobs <= 4 and .jobs == ((env.TEST262_EXPECT_JOBS // (.jobs | tostring)) | tonumber)
-  and .summary.divergences.files == 538 and .summary.divergences.variants == 838
+  and .summary.divergences.files == 544 and .summary.divergences.variants == 850
+  and ([.differences.proofs[] | select(.profile == "stackAccessNative") | .path] | sort) ==
+    ["test/built-ins/Error/prototype/stack/getter-data-property-shadows.js","test/built-ins/Error/prototype/stack/getter-error-as-prototype.js","test/built-ins/Error/prototype/stack/getter-error-instance.js","test/built-ins/Error/prototype/stack/getter-error-prototype.js","test/built-ins/Error/prototype/stack/getter-foreign-new-target.js","test/built-ins/Error/prototype/stack/getter-subclass.js"]
   and ([.differences.proofs[] | select(.profile == "stackAccessOwn") | .path] | sort) ==
     ["test/built-ins/Error/prototype/stack/instance-no-own-stack.js"]
   and ([.differences.proofs[] | select(.profile == "stackAccessNames") | .path] | sort) ==
@@ -854,6 +856,8 @@ def regularExpressionsAndScopes:
   and .profiles.usingLoop.files >= 2 and .profiles.usingLoop.variants == 2 * .profiles.usingLoop.files
   and .profiles.usingLoopAsync.files >= 4 and .profiles.usingLoopAsync.variants == 2 * .profiles.usingLoopAsync.files
   and .profiles.usingSuspend.files >= 3 and .profiles.usingSuspend.variants == 2 * .profiles.usingSuspend.files
+  and .profiles.usingName.files >= 5 and .profiles.usingName.variants == 2 * .profiles.usingName.files
+  and .profiles.usingNameAsync.files >= 5 and .profiles.usingNameAsync.variants == 2 * .profiles.usingNameAsync.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -2764,6 +2768,7 @@ def comparisonsAndAudits:
          .profile == "stackAccessOwn" or
          .profile == "stackAccessNames" or
          .profile == "stackAccessProperty" or
+         .profile == "stackAccessNative" or
          .profile == "mathSumClose" or
          .profile == "throwType" or .profile == "throwTypeHelper" or .profile == "typedSpeciesRegionArgs" or .profile == "typedWithResize" or .profile == "atomicRevalidate" or .profile == "asyncDisposeReturn" or .profile == "typedImmutableUint8" or .profile == "uint8Limit" or .profile == "bufferSlice" or .profile == "atomicLockFree" or .profile == "atomicCaptured" or .profile == "atomicCapturedDetach" or .profile == "evalSpread") then
        .modes == ["sloppy","strict"] and (.audit | length) == 1 and

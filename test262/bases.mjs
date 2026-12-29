@@ -229,6 +229,8 @@ const groups = {
   ReplayStackProbe: ["StackProbeOwn","StackProbeNames","StackProbeProperty"],
   ReplayUsingLoop: ["UsingLoop","UsingLoopAsync"],
   ReplayUsingSuspend: ["UsingSuspend"],
+  ReplayStackNative: ["StackNative"],
+  ReplayUsingName: ["UsingName","UsingNameAsync"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],

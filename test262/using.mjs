@@ -8,8 +8,10 @@ import { usingThrowSite, usingThrowMetadata, monitorUsingThrow } from "./using-t
 import { usingAbortedSite, usingAbortedMetadata, monitorUsingAborted } from "./using-aborted.mjs";
 import { usingLoopSite, usingLoopMetadata, monitorUsingLoop } from "./using-loop.mjs";
 import { usingSuspendSite, usingSuspendMetadata, monitorUsingSuspend } from "./using-suspend.mjs";
+import { usingNameSite, usingNameMetadata, monitorUsingName } from "./using-name.mjs";
 
 const handlers = [
+  [["usingName","usingNameAsync"],usingNameSite,usingNameMetadata,monitorUsingName],
   [["usingSuspend"],usingSuspendSite,usingSuspendMetadata,monitorUsingSuspend],
   [["usingLoop","usingLoopAsync"],usingLoopSite,usingLoopMetadata,monitorUsingLoop],
   [["usingAborted","usingAbortedAsync"],usingAbortedSite,usingAbortedMetadata,monitorUsingAborted],

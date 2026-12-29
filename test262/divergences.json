@@ -1247,6 +1247,21 @@
       "files": [
         "test/built-ins/Error/prototype/stack/prop-desc.js"
       ]
+    },
+    {
+      "profile": "stackAccessNative",
+      "phase": "positive",
+      "expected": null,
+      "observed": "TypeError",
+      "message": "Cannot read properties of undefined (reading 'get')",
+      "files": [
+        "test/built-ins/Error/prototype/stack/getter-data-property-shadows.js",
+        "test/built-ins/Error/prototype/stack/getter-error-as-prototype.js",
+        "test/built-ins/Error/prototype/stack/getter-error-instance.js",
+        "test/built-ins/Error/prototype/stack/getter-error-prototype.js",
+        "test/built-ins/Error/prototype/stack/getter-foreign-new-target.js",
+        "test/built-ins/Error/prototype/stack/getter-subclass.js"
+      ]
     }
   ],
   "noDiagnostic": [

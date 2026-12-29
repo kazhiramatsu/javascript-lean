@@ -50089,6 +50089,7 @@
   "stackAccessOwn": [],
   "stackAccessNames": [],
   "stackAccessProperty": [],
+  "stackAccessNative": [],
   "mathSumClose": [],
   "generatorResource": [
     "test/language/statements/using/initializer-disposed-at-end-of-generatorbody.js"
@@ -51358,5 +51359,19 @@
     "test/built-ins/String/prototype/replace/S15.5.4.11_A3_T1.js",
     "test/built-ins/String/prototype/replace/S15.5.4.11_A3_T2.js",
     "test/built-ins/String/prototype/replace/S15.5.4.11_A3_T3.js"
+  ],
+  "usingName": [
+    "test/language/statements/using/fn-name-arrow.js",
+    "test/language/statements/using/fn-name-class.js",
+    "test/language/statements/using/fn-name-cover.js",
+    "test/language/statements/using/fn-name-fn.js",
+    "test/language/statements/using/fn-name-gen.js"
+  ],
+  "usingNameAsync": [
+    "test/language/statements/await-using/fn-name-arrow.js",
+    "test/language/statements/await-using/fn-name-class.js",
+    "test/language/statements/await-using/fn-name-cover.js",
+    "test/language/statements/await-using/fn-name-fn.js",
+    "test/language/statements/await-using/fn-name-gen.js"
   ]
 }
