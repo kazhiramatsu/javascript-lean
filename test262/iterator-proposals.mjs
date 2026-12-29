@@ -31,6 +31,9 @@ const absentValidation = new Map([
   ["windows/argument-validation-failure-close-throws","return getter is still consulted Expected SameValue(«0», «1») to be true"]
 ]);
 const profileFor = new Map([
+  ...["completed-after-abrupt-completion","get-return-method-throws","iterator-return-method-throws",
+      "return-is-forwarded-to-underlying-iterator","return-is-not-forwarded-after-exhaustion"]
+    .map(x=>[x,"iteratorProposalClosing"]),
   ["underlying-iterator-advanced-in-parallel","iteratorProposalInterleave"],
   ["underlying-iterator-closed-in-parallel","iteratorProposalInterleave"],
   ["callable","iteratorProposalResult"],["result-is-iterator","iteratorProposalResult"],
@@ -66,6 +69,10 @@ export function validateIteratorProposal(row,profile) {
     if (method!=="includes") features.push("generators");
     if (check==="result-is-boolean") assert.equal(method,"includes",path);
     if (check==="result-is-iterator") assert.notEqual(method,"includes",path);
+  }
+  if (profile==="iteratorProposalClosing") {
+    assert.notEqual(method,"includes",path);
+    features.push("class");
   }
   if (profile==="iteratorProposalInterleave") {
     assert.notEqual(method,"includes",path);

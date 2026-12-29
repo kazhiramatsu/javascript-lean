@@ -1443,5 +1443,55 @@
     "path": "test/built-ins/Iterator/prototype/windows/underlying-iterator-closed-in-parallel.js",
     "profile": "iteratorProposalInterleave",
     "sha256": "0edf91c3aec2499046b8a0fc059e93a76a26e722b60004042f913be8811d1da8"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/completed-after-abrupt-completion.js",
+    "profile": "iteratorProposalClosing",
+    "sha256": "1a2c8d6ba05963005ef885be9f5e82ee69fb9b2c316195399ee5dc0c561420da"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/completed-after-abrupt-completion.js",
+    "profile": "iteratorProposalClosing",
+    "sha256": "dfe1f5b227d0195a3a27a124aa1f72cee8266aa5d79954ebef2a4a1703758963"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/get-return-method-throws.js",
+    "profile": "iteratorProposalClosing",
+    "sha256": "eff380cb70d563597c3ab786c6a61ce592cb3cfffb4da23c1e08846758fb8e0b"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/get-return-method-throws.js",
+    "profile": "iteratorProposalClosing",
+    "sha256": "678c9e400085f26d47c5f99b7a47681cbabcd20d6c6982f6521c8ca6ae72ad48"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/iterator-return-method-throws.js",
+    "profile": "iteratorProposalClosing",
+    "sha256": "3040eb01c130ca928e65e981adff225a87826aaa19c8e309fe827551146ca200"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/iterator-return-method-throws.js",
+    "profile": "iteratorProposalClosing",
+    "sha256": "dcad3c295d24855c6e409b8aa5b1408f39d6aab0542c13da5baf5d70cc96f511"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/return-is-forwarded-to-underlying-iterator.js",
+    "profile": "iteratorProposalClosing",
+    "sha256": "37343bf718a09cd0035e9f05986d62a11398baa999d13c7d28abec707c784453"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/return-is-forwarded-to-underlying-iterator.js",
+    "profile": "iteratorProposalClosing",
+    "sha256": "f6ff70c090a059cf5ab21c0bea38167c01d57606c55068a2bc91b87d004f9992"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/return-is-not-forwarded-after-exhaustion.js",
+    "profile": "iteratorProposalClosing",
+    "sha256": "4333a63b4fd5a7bff990db77e848fe5647c62999d5971810b201ca68936ce7ac"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/return-is-not-forwarded-after-exhaustion.js",
+    "profile": "iteratorProposalClosing",
+    "sha256": "33159e91617e2c8595d4f7b324f3d8977c1d9a3546131a3c50b83066fad80481"
   }
 ]

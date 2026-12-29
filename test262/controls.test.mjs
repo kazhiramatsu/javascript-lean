@@ -168,7 +168,8 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
     if (f.profile.startsWith("iteratorProposal")) {
       const features=f.path.includes("/includes/")?["iterator-includes"]:["iterator-chunking"];
       if (f.profile==="iteratorProposalNoCoerce") features.push("generators");
-      if (features[0]==="iterator-chunking" && f.profile==="iteratorProposalSteps") features.push("class");
+      if (features[0]==="iterator-chunking" &&
+          ["iteratorProposalSteps","iteratorProposalClosing"].includes(f.profile)) features.push("class");
       if (features[0]==="iterator-chunking" && f.profile==="iteratorProposalConstruct") {
         features.push("generators");
         if (f.path.includes("/chunks/")) features.push("class");
@@ -270,8 +271,8 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.divergences.files, 0);
   assert.equal(summary.moduleOutcomes.positive.diagnostics,1);
   assert.equal(summary.moduleOutcomes.positive.matched,0);
-  assert.deepEqual(summary.findings, { files: 289, variants: 537 });
-  assert.equal(summary.pending["Proposal difference"], 90);
+  assert.deepEqual(summary.findings, { files: 299, variants: 557 });
+  assert.equal(summary.pending["Proposal difference"], 100);
   assert.equal(summary.pending["Implementation-defined rendering"], 28);
   assert.equal(summary.pending["Implementation-defined approximation"], 7);
   assert.equal(summary.pending["Host assumption"], 33);
@@ -286,7 +287,7 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.match(notes, /Separate diagnostics/);
   assert.equal(notes.match(/Both waiters must register/g).length,4);
   assert.equal(notes.match(/Each waiter must register/g).length,2);
-  assert.equal(notes.match(/Proposal method/g).length,88);
+  assert.equal(notes.match(/Proposal method/g).length,98);
   assert.equal(notes.match(/Two mapped values/g).length,1);
   assert.equal(notes.match(/The measured interval must reach/g).length,18);
   assert.equal(notes.match(/The polling loop checks/g).length,3);
