@@ -191,6 +191,16 @@
       ]
     },
     {
+      "profile": "throwType",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "message": "arguments.get Expected SameValue(«function () { [native code] }», «function get arguments() { [native code] }») to be true",
+      "files": [
+        "test/built-ins/ThrowTypeError/unique-per-realm-function-proto.js"
+      ]
+    },
+    {
       "profile": "moduleNamespace",
       "phase": "positive",
       "expected": null,

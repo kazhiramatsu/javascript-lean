@@ -12,6 +12,7 @@ import Test262ModuleDynamic
 import Test262DynamicSource
 import Test262ModuleThen
 import Test262ModuleBindings
+import Test262ModuleSourceAwait
 import Test262ModuleSourceExport
 import Test262ModuleSourceRealmProof
 import Test262ModuleJSON

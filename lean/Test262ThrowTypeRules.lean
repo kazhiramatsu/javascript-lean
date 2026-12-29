@@ -31,6 +31,8 @@ inductive Step (s : State) : Command → Action → Prop where
   | verify : s.helper = true → ThrowType.verify s.heap k e c restore = some h →
       Step s (.verify k e c restore) (.verified k restore,{s with heap := h})
   | same : Compared s a b e → Step s (.same a b) (e,s)
+  | unmapped : calleeGetter thrower = some i → s.bind x (.intrinsic (.object i)) = some t →
+      Step s (.unmapped x) (.collected (.object i),t)
   | collect : s.helper = true → s.bind x (.intrinsic s.registry) = some t →
       Step s (.collect x param) (.collected s.registry,t)
   | whenReady : s.ready x = some true → Compared s a b e →
@@ -60,6 +62,12 @@ theorem step_iff {s c out} : step s c = some out ↔ Step s c out := by
       obtain ⟨e,compared,ok⟩ := unpack ok
       cases ok
       exact .same (compared_iff.mp compared)
+    | unmapped =>
+      rw [step] at ok
+      obtain ⟨i,getter,ok⟩ := unpack ok
+      obtain ⟨t,bound,ok⟩ := unpack ok
+      cases ok
+      exact .unmapped getter bound
     | collect =>
       rw [step] at ok
       obtain ⟨_,helper,ok⟩ := unpack ok
@@ -82,7 +90,7 @@ theorem step_iff {s c out} : step s c = some out ↔ Step s c out := by
       exact .access (attempt_iff.mp raised)
   · intro tr
     cases tr with
-    | capture a b => rw [step]; refine repack a ?_; exact repack b rfl
+    | capture a b | unmapped a b => rw [step]; refine repack a ?_; exact repack b rfl
     | verify enabled ran | collect enabled ran =>
       rw [step]; refine repack (trust enabled) ?_; exact repack ran rfl
     | same compared => rw [step]; exact repack (compared_iff.mpr compared) rfl

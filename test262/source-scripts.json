@@ -1,0 +1,15 @@
+{
+  "helpers": {
+    "assert.js": "206e274ca325eb8a652e3911c3fbd090e2480d11ed7579dc17a5d17a2360ed48",
+    "sta.js": "1930c54af79455c484799f43e9a28e2b2f15c40d0917c9941ca54e26db243f35",
+    "doneprintHandle.js": "01282de15feb05d865dfc2cdfc68f59d8e760eb7d81a14ade3bc08cbc8520add",
+    "asyncHelpers.js": "9132aa08e6814bc5b2a573b0ea49f1e20621be1c3ed95e447a2a2407c983ddd5"
+  },
+  "scripts": {
+    "test/staging/source-phase-imports/module-source-prototype-chain.js": {
+      "profile": "asyncSourceAwait",
+      "sha256": "375d0c13e9180be9f45e18129ab49a7541a2b776528472773fdae65858361f38",
+      "inputs": {}
+    }
+  }
+}

@@ -46,9 +46,11 @@ import { typedCtorIndexProfile, typedCtorIndexMetadata, typedCtorIndexPlan } fro
 import { joinResizeProfile, joinResizeMetadata, joinResizePlan } from "./typed-join-resize.mjs";
 import { typedJoinProfile, typedJoinMetadata, typedJoinPlan } from "./typed-join.mjs";
 import { typedWindowProfile, typedWindowMetadata, typedWindowPlan } from "./typed-window.mjs";
+import { nativeScript, nativeScriptProfile, validateNativeScript } from "./source-script.mjs";
 import { nativeProfile, validateExport, exportConflict, exportMessage, observeSourceGraph } from "./source-native.mjs";
 import { sourceRealm, sourceRealmProfile, validateSourceRealm } from "./module-source-realm.mjs";
 import { inputBigProfile, inputBigMetadata, inputBigPlan } from "./typed-input-big.mjs";
+import { typedLocaleProfile, typedLocaleMetadata, typedLocalePlan } from "./typed-locale.mjs";
 import { typedInputProfile, typedInputMetadata, typedInputPlan } from "./typed-input.mjs";
 import { typedRangeProfile, typedRangeMetadata, typedRangePlan } from "./typed-range.mjs";
 import { typedSetProfile, typedSetMetadata, typedSetPlan } from "./typed-set.mjs";
@@ -3465,6 +3467,7 @@ const modules = [
   "Test262BoundDispatchRead", "Test262BoundDispatch",
   "Test262ModuleSourceRealm", "Test262ModuleSourceSlots", "Test262ModuleSourceRealmRead", "Test262ModuleSourceRealmProof",
   "Test262ModuleSourceBinding", "Test262ModuleSourceBindingRead", "Test262ModuleSourceExport",
+  "Test262ModuleSourceAwait",
   "Test262ObjectAttributesLocked", "Test262ObjectAttributesLoop", "Test262ObjectAttributesCreation",
   "Test262ObjectAttributesOutcome", "Test262ObjectAttributesRead", "Test262ObjectAttributes",
   "ObjectTypedInput", "ObjectTypedInputRun", "Test262TypedInputRead", "Test262TypedInputRealm",
@@ -3489,8 +3492,11 @@ const modules = [
   "Test262ThrowerIntrinsicTerms", "Test262ThrowerIntrinsicRead", "Test262ThrowerIntrinsic",
   "Test262StringUnitsCall", "Test262StringUnitsTable", "Test262StringUnitsLoop",
   "Test262StringUnitsRead", "Test262StringUnits",
+  "ObjectTypedLocale", "Test262TypedLocaleRead", "Test262TypedLocaleRealm",
+  "Test262TypedLocaleFailure", "Test262TypedLocale",
 ];
 const checks = [
+  "Test262TypedLocaleTests",
   "Test262StringUnitsTests",
   "Test262ThrowerIntrinsicAudit", "Test262ThrowerIntrinsicOrdinary", "Test262ThrowerIntrinsicHelper",
   "Test262ThrowerIntrinsicWrong", "Test262ThrowerIntrinsicBoundary",
@@ -3505,6 +3511,7 @@ const checks = [
   "Test262PrototypeGlobalsBoundary",
   "Test262TypedInputCellsTests",
   "Test262TypedInputTests",
+  "Test262ModuleSourceAwaitTests",
   "Test262ModuleSourceExportTests", "Test262ModuleSourceRealmTests",
   "Test262ObjectAttributesTests",
   "Test262BoundDispatchAudit", "Test262BoundDispatchOrdinary", "Test262BoundDispatchWrong",
@@ -5102,7 +5109,7 @@ const checks = [
   "ObjectAssignAudit", "Test262AssignAudit", "Test262AssignControls",
   "ObjectProxyAudit", "ObjectPrototypeAudit", "Test262AssignProxyAudit", "ObjectProxyControls",
   "ObjectArrayAudit", "Test262AssignArrayAudit", "Test262AssignArrayBoundary", "Test262AssignArrayControls"];
-const importScripts = new Set([...streamProfiles, ...optionScripts, ...argumentScripts, ...namespaceScripts, "asyncSourceReject", "asyncDynamic", "asyncMissing", "asyncThen", "asyncThenGlobal"]);
+const importScripts = new Set(["asyncSourceAwait", ...streamProfiles, ...optionScripts, ...argumentScripts, ...namespaceScripts, "asyncSourceReject", "asyncDynamic", "asyncMissing", "asyncThen", "asyncThenGlobal"]);
 const moduleGraphs = new Set([
   "moduleSourceExport", "moduleSourceRealm", "moduleSourceRealmHelper",
   cycleProfile, metaProfile, "dynamicUnaryRejected", "dynamicCoveredRejected",
@@ -6542,6 +6549,7 @@ const profiles = {
   throwerIntrinsic: { phase: "positive", template: "ThrowerIntrinsic" },
   throwerIntrinsicHelper: { phase: "positive", template: "ThrowerIntrinsic", includes: ["propertyHelper.js"] },
   stringUnits: { phase: "positive", template: "StringUnits" },
+  typedLocale: { phase: "positive", template: "TypedLocale", includes: ["testTypedArray.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6572,6 +6580,7 @@ const profiles = {
   moduleLocal: { phase: "positive", template: "ModuleLocal" },
   moduleAsync: { phase: "positive", template: "ModuleAsync", asyncModule: true },
   moduleAsyncDynamic: { phase: "positive", template: "ModuleDynamic", asyncModule: true },
+  asyncSourceAwait: { phase: "positive", template: "AsyncSourceAwait", includes: ["asyncHelpers.js"] },
   asyncSourceReject: { phase: "positive", template: "AsyncSourceReject" },
   asyncDynamic: { phase: "positive", template: "AsyncDynamic" },
   asyncMissing: { phase: "positive", template: "AsyncMissing" },
@@ -6659,6 +6668,9 @@ const typedWindowProfiles = new Set([
 ]);
 const inputBigProfiles = new Set([
   "typedInputBig", "typedInputWidth",
+]);
+const typedLocaleProfiles = new Set([
+  "typedLocale",
 ]);
 const typedInputProfiles = new Set([
   "typedInputHooks",
@@ -6834,6 +6846,7 @@ export function route(row, profile) {
   if (typedJoinProfiles.has(profile)) return typedJoinMetadata(row,profile);
   if (typedWindowProfiles.has(profile)) return typedWindowMetadata(row,profile);
   if (inputBigProfiles.has(profile)) return inputBigMetadata(row,profile);
+  if (typedLocaleProfiles.has(profile)) return typedLocaleMetadata(row,profile);
   if (typedInputProfiles.has(profile)) return typedInputMetadata(row,profile);
   if (typedRangeProfiles.has(profile)) return typedRangeMetadata(row,profile);
   if (typedSetProfiles.has(profile)) return typedSetMetadata(row,profile);
@@ -6913,6 +6926,7 @@ export function route(row, profile) {
   if (isOnce(profile)) return validateOnce(row,profile);
   if (isReuse(profile)) return validateReuse(row, profile);
   if (activeImport(profile)) return validateActive(row, profile);
+  if (nativeScript(profile)) return validateNativeScript(row,profile);
   if (profile === "moduleSourceExport") return validateExport(row,profile);
   if (sourceRealm(profile)) return validateSourceRealm(row,profile);
   if (profile === "asyncSourceReject") return validateSourceReject(row);
@@ -7514,6 +7528,7 @@ export function observe({ row, source, profile }, harness) {
   const typed = joinResize ?? (typedJoinProfiles.has(profile) ? typedJoinPlan(row,source,harness,profile)
     : typedWindowProfiles.has(profile) ? typedWindowPlan(row,source,harness,profile)
     : inputBigProfiles.has(profile) ? inputBigPlan(row,source,harness,profile)
+    : typedLocaleProfiles.has(profile) ? typedLocalePlan(row,source,harness,profile)
     : typedInputProfiles.has(profile) ? typedInputPlan(row,source,harness,profile)
     : typedRangeProfiles.has(profile) ? typedRangePlan(row,source,harness,profile)
     : typedSetProfiles.has(profile) ? typedSetPlan(row,source,harness,profile)
@@ -8270,7 +8285,7 @@ export function selectorFor(kind) {
   if (kind === "boundNewTarget") return "test262/SuggestBoundNewTarget.lean";
   if (kind === "boundMetadata" || kind === "boundMetadataHelper") return "test262/SuggestBoundMetadata.lean";
   if (["reflectRead","reflectReadProperty","reflectReadCompare","objectIdentity"].includes(kind)) return "test262/SuggestReflectData.lean";
-  if (kind === "moduleSourceExport" || sourceRealm(kind) || ["asyncSourceReject","dynamicSourceDormant","dynamicSourceObject","dynamicSourceObjectSloppy"].includes(kind)) return "test262/SuggestDynamicSource.lean";
+  if (nativeScript(kind) || kind === "moduleSourceExport" || sourceRealm(kind) || ["asyncSourceReject","dynamicSourceDormant","dynamicSourceObject","dynamicSourceObjectSloppy"].includes(kind)) return "test262/SuggestDynamicSource.lean";
   if (kind === "reflectAbrupt") return "test262/SuggestReflectAbrupt.lean";
   if (kind === "boundIntrinsic") return "test262/SuggestBoundIntrinsic.lean";
   if (kind === "boundDispatch") return "test262/SuggestBoundDispatch.lean";
@@ -8348,6 +8363,7 @@ export function selectorFor(kind) {
   if (["typedInputCells"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedInputHooks"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedInputBig","typedInputWidth"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedLocale"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
@@ -9531,6 +9547,11 @@ export function suggestionInputs(inventory) {
       candidates.push(JSON.stringify([row.path,bigProfile,...split(inventory.read(row))]));
       continue;
     }
+    const localeProfile = typedLocaleProfile(row.path);
+    if (localeProfile) {
+      candidates.push(JSON.stringify([row.path,localeProfile,...split(inventory.read(row))]));
+      continue;
+    }
     const inputProfile = typedInputProfile(row.path);
     if (inputProfile) {
       candidates.push(JSON.stringify([row.path,inputProfile,...split(inventory.read(row))]));
@@ -9995,7 +10016,7 @@ export function suggestionInputs(inventory) {
     }
     if (Object.hasOwn(graphInputs, row.path)) {
       const source = inventory.read(row);
-      const profile = row.path === metaPath ? metaProfile : nativeProfile(row.path) ?? sourceRealmProfile(row.path) ?? streamProfile(row.path) ?? onceProfile(row.path) ?? reuseProfile(row.path) ?? (row.phase === "positive"
+      const profile = row.path === metaPath ? metaProfile : nativeScriptProfile(row.path) ?? nativeProfile(row.path) ?? sourceRealmProfile(row.path) ?? streamProfile(row.path) ?? onceProfile(row.path) ?? reuseProfile(row.path) ?? (row.phase === "positive"
         ? (!row.flags.includes("module") ? (!row.flags.includes("async") ?
           (row.flags.length === 0 && row.features.includes("import-attributes") ? "dynamicOptionOrder" : activeProfile(row))
           : row.features.includes("source-phase-imports") ? "asyncSourceReject"
