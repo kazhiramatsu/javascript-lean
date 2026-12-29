@@ -46,6 +46,8 @@ import Test262TypedLocale
 import Test262TypedLocaleFormat
 import Test262TypedLocaleTag
 import Test262TypedLocaleCapture
+import Test262TypedIterCore
+import Test262TypedIterPair
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -453,6 +455,22 @@ private def typedLocaleCaptureCandidate (body : String) : Bool :=
     | some p => TypedLocaleCapture.verify p
     | none => false
 
+private def typedIterCoreCandidate (body : String) : Bool :=
+  match TypedIterCore.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedIterCore.parse ts with
+    | some p => TypedIterCore.verify p
+    | none => false
+
+private def typedIterPairCandidate (body : String) : Bool :=
+  match TypedIterPair.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedIterPair.parse ts with
+    | some p => TypedIterPair.verify p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedCtorProto"] => do
@@ -654,6 +672,14 @@ private def choose (kind header body : String) : Option String :=
   | ["typedLocaleCapture"] => do
     guard (headerOK header)
     guard (typedLocaleCaptureCandidate body)
+    return kind
+  | ["typedIterCore"] => do
+    guard (headerOK header)
+    guard (typedIterCoreCandidate body)
+    return kind
+  | ["typedIterPair"] => do
+    guard (headerOK header)
+    guard (typedIterPairCandidate body)
     return kind
   | _ => none
 
