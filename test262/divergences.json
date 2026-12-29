@@ -1358,6 +1358,16 @@
       "files": [
         "test/built-ins/Error/prototype/stack/setter-via-assignment.js"
       ]
+    },
+    {
+      "profile": "usingConstantAsync",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "message": "Expected a TypeError to be thrown asynchronously but no exception was thrown at all",
+      "files": [
+        "test/language/statements/await-using/syntax/await-using-invalid-assignment-statement-body-for-of.js"
+      ]
     }
   ],
   "noDiagnostic": [

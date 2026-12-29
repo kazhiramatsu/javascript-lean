@@ -39,6 +39,7 @@ import { regExpSetFoldPath, validateRegExpSetFold } from "./regexp-set-fold.mjs"
 import { unicodeGap, validateUnicode } from "./identifiers.mjs";
 import { diagnosticReason, isDiagnostic, validateDiagnostic } from "./diagnostics.mjs";
 import { proxyWithDiagnostics, proxyWithProfile } from "./proxy-with.mjs";
+import { usingConstantDifference, validateUsingConstantDifference } from "./using-constant-difference.mjs";
 import { asyncDisposeMetadata, disposeDifference } from "./async-dispose.mjs";
 import { evalDifferences, evalMetadata, evalPaths, evalProfile } from "./eval-arguments.mjs";
 import { throwTypeProfile } from "./throw-type.mjs";
@@ -100,6 +101,8 @@ export function differenceMetadata(row,profile) {
     validateExport(row,profile);
   } else if (deferredCall(profile)) {
     validateDeferredCall(row,profile);
+  } else if (profile === "usingConstantAsync") {
+    validateUsingConstantDifference(row,profile);
   } else if (profile === "asyncDisposeReturn") {
     assert.equal(row.path,disposeDifference);
     asyncDisposeMetadata(row,profile);
@@ -276,6 +279,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     assert.ok(!callTailPath(path) && path !== evalSpreadPath && path !== bindingPath && path !== typedPath, "unexpected credit for " + path);
     assert.ok(path !== concatStepPath && !reentryPaths.includes(path) && !datePaths.includes(path) && path !== uninitializedDelete && !environmentChange(path) && !changedProperty(path) && !keyProfile(path) && !publicationPath(path) && !tailPath(path) && !regionPath(path) && !sumPath(path) && !variantPath(path) && !regExpSetFoldPath(path) && !unicodeGap.includes(path), "unexpected credit for " + path);
   }
+  assert.ok(!byPath.has(usingConstantDifference), "unexpected credit for " + usingConstantDifference);
   assert.ok(!byPath.has(disposeDifference), "unexpected credit for " + disposeDifference);
   for (const path of evalPaths) assert.ok(!byPath.has(path), "unexpected credit for " + path);
   const totals = empty(), sections = {}, phases = {}, pending = {}, modes = {};
