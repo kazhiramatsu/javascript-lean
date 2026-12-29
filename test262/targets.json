@@ -46738,5 +46738,22 @@
   ],
   "asyncAtomicDeadline": [
     "test/built-ins/Atomics/waitAsync/returns-result-object-value-is-promise-resolves-to-ok.js"
+  ],
+  "iteratorMethodChain": [
+    "test/staging/sm/Iterator/prototype/lazy-methods-pass-value-through-chain.js"
+  ],
+  "typedRABLength": [
+    "test/built-ins/TypedArray/prototype/byteLength/resizable-buffer-assorted.js",
+    "test/built-ins/TypedArray/prototype/byteLength/resized-out-of-bounds-1.js",
+    "test/built-ins/TypedArray/prototype/byteLength/resized-out-of-bounds-2.js",
+    "test/built-ins/TypedArray/prototype/byteOffset/resized-out-of-bounds.js",
+    "test/built-ins/TypedArray/prototype/length/resizable-buffer-assorted.js",
+    "test/built-ins/TypedArray/prototype/length/resized-out-of-bounds-1.js",
+    "test/built-ins/TypedArray/prototype/length/resized-out-of-bounds-2.js"
+  ],
+  "typedRABTracking": [
+    "test/built-ins/TypedArray/prototype/resizable-and-fixed-have-same-prototype.js",
+    "test/built-ins/TypedArray/resizable-buffer-length-tracking-1.js",
+    "test/built-ins/TypedArray/resizable-buffer-length-tracking-2.js"
   ]
 }

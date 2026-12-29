@@ -20,7 +20,7 @@ import { reentryPaths, reentryMessage, validateReentry, checkReentryTrace } from
 import { arrayPrintHost, arrayPrintPath } from "./array-print.mjs";
 import { throwTypeDiagnostics, throwTypeProfile } from "./throw-type.mjs";
 import { graph, outcomeGraph } from "./graph.mjs";
-import { differences, explorer, sourcePages } from "./publish.mjs";
+import { differences, explorer, moduleTable, sourcePages } from "./publish.mjs";
 
 test("with resolves a var initializer against an object after reserving its global", () => {
   const ctx = scriptContext();
@@ -130,6 +130,19 @@ test("async totals follow each proved execution's flags, including Modules", () 
   assert.equal(summary.totals.provedVariants,6);
 });
 
+test("module outcomes partition roots without granting credit for an unchecked file", () => {
+  const flags = ["module"], names = ["root","unchecked"].map(x => "test/language/"+x+".js");
+  const files = new Map(names.map(path => [path,{...row,path,flags,modes:modes(flags)}]));
+  const {summary} = coverage({...corpus,files},[{...proof,path:names[0],modes:modes(flags)}]);
+  const counts = {matched:1,disagreements:0,unobserved:0,diagnostics:0,unchecked:1};
+  assert.deepEqual(summary.moduleOutcomes,{positive:counts});
+  assert.ok(moduleTable(summary).includes("| All 2 modules | 1 | 0 | 0 | 0 | 1 |"));
+  summary.moduleOutcomes.positive.unchecked = 0;
+  assert.throws(() => moduleTable(summary));
+  const scriptsOnly = coverage(corpus,[proof]).summary;
+  assert.deepEqual(moduleTable(scriptsOnly),[]);
+});
+
 test("diagnostics have fixed sources, never count as conformance or engine disagreements", () => {
   const files = new Map(findings.map(f => {
     if (f.profile.startsWith("iteratorDraft")) {
@@ -221,6 +234,8 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.totals.proved, 0);
   assert.equal(summary.kernel.files, 0);
   assert.equal(summary.divergences.files, 0);
+  assert.equal(summary.moduleOutcomes.positive.diagnostics,1);
+  assert.equal(summary.moduleOutcomes.positive.matched,0);
   assert.deepEqual(summary.findings, { files: 169, variants: 297 });
   assert.equal(summary.pending["Proposal difference"], 2);
   assert.equal(summary.pending["Implementation-defined rendering"], 28);

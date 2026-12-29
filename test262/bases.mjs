@@ -46,7 +46,7 @@ const groups = {
     "DateBrand",
   ],
   // Keep the large resizable buffer token streams independent of the helper imports.
-  ReplayIteratorResize: ["TypedRABWindow", "TypedRABAt", "TypedRABResult", "TypedRABViews", "TypedRABLocate", "TypedRABStable", "TypedRABStableArray", "IteratorFillResize", "IteratorResizeEdit", "IteratorSavedSlice", "IteratorResizeSlice", "IteratorAt", "IteratorFloat", "IteratorSearch", "IteratorLocate", "IteratorStable", "IteratorStableArray", "IteratorAttempt", "TypedRABAttempt", "IteratorResizeCallback", "IteratorRegrow", "IteratorResize"],
+  ReplayIteratorResize: ["TypedRABLength", "TypedRABWindow", "TypedRABAt", "TypedRABResult", "TypedRABViews", "TypedRABLocate", "TypedRABStable", "TypedRABStableArray", "IteratorFillResize", "IteratorResizeEdit", "IteratorSavedSlice", "IteratorResizeSlice", "IteratorAt", "IteratorFloat", "IteratorSearch", "IteratorLocate", "IteratorStable", "IteratorStableArray", "IteratorAttempt", "TypedRABAttempt", "IteratorResizeCallback", "IteratorRegrow", "IteratorResize"],
   ReplayAsyncIteratorThis: ["AsyncIteratorThis","AsyncIteratorThisSloppy","AsyncIteratorThisStrict"],
   ReplayAsyncIteratorObserve: ["AsyncIteratorObserve", "AsyncIteratorNames"],
   ReplayAsyncIterator: ["AsyncIteratorProxy", "AsyncIteratorTwin", "AsyncIteratorIsolation", "AsyncIteratorConstruct", "AsyncIteratorConstructValues", "AsyncIteratorMap", "AsyncIteratorMapCounter", "AsyncIteratorMapValues", "AsyncIteratorThenable", "AsyncIteratorThenableValues", "AsyncIteratorFinally", "AsyncIteratorWait", "AsyncIteratorClose", "AsyncIteratorReject", "AsyncIteratorCopy", "AsyncIteratorCopyValues"],
@@ -1346,6 +1346,7 @@ const groups = {
   ReplayIteratorGuestLazy: ["IteratorGuestLazy"],
   ReplayIteratorGuestHelper: ["IteratorGuestHelper"],
   ReplayIteratorResultCopy: ["IteratorResultCopy"],
+  ReplayIteratorMethodChain: ["IteratorMethodChain"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

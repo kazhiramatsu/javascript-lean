@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262TypedRABLength
 import Test262TypedRABWindowStage
 import Test262TypedRABAt
 import Test262TypedRABResultStage
@@ -898,3 +899,9 @@ elab "typedRABWindowSnapshot%" filename:str : term => do
     tail := mkApp3 (mkConst ``List.cons [.zero]) actionTy a tail
   let ran := mkApp3 (mkConst ``Staged.checked) program init complete
   return mkApp5 (mkConst ``Staged.Certificate.mk) (toExpr source) root program parse ran
+
+elab "typedRABLengthSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TypedRABLength.lexAll body | throwError "unsupported typedRABLength token"
+  let some p := TypedRABLength.parse ts | throwError "unsupported typedRABLength script"
+  return Lean.ShareCommon.shareCommon (Lean.toExpr (ts,p))

@@ -247,6 +247,9 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
   // A synchronous Script can examine an async function's source or properties.
   // Count the requested executions independently of the proof profile's name.
   const asyncVariants = { scripts: 0, modules: 0 };
+  // Classify each root by its verified receipt, independently of profile
+  // naming. Fixtures can appear in several graphs and add no roots.
+  const moduleOutcomes = {};
   const iteratorConcat = { node:temporalNode, files:0, observations:0 };
   const upsert = { node:temporalNode, files:0, observations:0 };
   const temporal = { node:temporalNode, files:0, observations:0 };
@@ -275,6 +278,16 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
       const entry = modes[mode] ??= { required: 0, proved: 0 };
       entry.required++;
       if (proof) entry.proved++;
+      if (mode === "module") {
+        const result = moduleOutcomes[row.phase] ??= {
+          matched:0, disagreements:0, unobserved:0, diagnostics:0, unchecked:0,
+        };
+        if (proof) result.matched++;
+        else if (divergent.has(row.path)) result.disagreements++;
+        else if (missing.has(row.path)) result.unobserved++;
+        else if (deferred.has(row.path)) result.diagnostics++;
+        else result.unchecked++;
+      }
       if (proof && row.flags.includes("async")) {
         if (mode === "module") asyncVariants.modules++;
         else asyncVariants.scripts++;
@@ -290,7 +303,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     [path, sha256, profile, modes, ...(dependencies ?? [])]).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)));
   const summary = { revision: pin.revision, digest, fixtures: inventory.fixtures,
     queue: queueCoverage(proofs,diagnostics),
-    helpers: inventory.helpers, totals, sections, phases, modes, asyncVariants, temporal, upsert, iteratorConcat, pending, divergences, unobserved, findings, kernel };
+    helpers: inventory.helpers, totals, sections, phases, modes, moduleOutcomes, asyncVariants, temporal, upsert, iteratorConcat, pending, divergences, unobserved, findings, kernel };
   return { summary, rows };
 }
 

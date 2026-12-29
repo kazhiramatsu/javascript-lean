@@ -75,6 +75,12 @@ For a body that can no longer resume, the [machine](../lean/Test262AsyncGenerato
 
 ## What Lean proves
 
+### Atomic waits and size queries
+
+The [waiter proof](../lean/Test262AsyncAtomicNotify.lean) follows a single agent from atomic validation and enrollment through notification and Promise jobs. The [finite timeout case](../lean/Test262AsyncAtomicDeadline.lean) allows a timeout job to arrive after the originating job has removed the waiter. These proofs assume that the host accepts valid scheduling requests and eventually services the queued jobs. They give no elapsed-time bound. In the harness, the [extra checkpoints](async-atomic-notify.mjs) stop only after a real completion callback. Exceeding the watchdog limit fails the observation.
+
+The [size-query proof](../lean/Test262AtomicLockFree.lean) evaluates comparisons for every allowed choice of the agent's hardware fields. The [fractional-size disagreement](atomic-lock-free-difference.mjs) records the original assertion failure on the pinned runtime. A separate instrumented realm checks argument conversions without granting credit for later probes.
+
 ### Typed arrays, callbacks and result construction
 
 The [callback proof](../lean/Test262TypedCallback.lean) quantifies over the mutable argument factories supported by the pinned helper and both byte orders. Each execution fixes a constructor roster. The [observer](typed-callback.mjs) runs the original Script before replaying it in a second realm with instrumentation. It checks the order of the constructors, callback receivers, visited indices and accumulator values. Profiles with an explicit immutable exclusion verify the exclusion in the source. Unrestricted profiles require a realm without an immutable factory.
@@ -659,6 +665,12 @@ node test262/normalize-ucd.mjs UnicodeData.txt DerivedNormalizationProps.txt LIC
 ## Module graphs
 
 The [`module` flag](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/INTERPRETING.md#L323) selects the Module goal even on a `.js` source. The [local evaluator](../lean/Test262ModuleLocal.lean) checks an independent module with no imports, literal and binding expressions, `var`, `let`, `const`, assignments, local export lists and same-value assertions. The [reader](../lean/Test262ModuleLocalRead.lean) requires explicit semicolons. The proof consumes the exact header and body. It uses the Module goal directly, without a strict directive.
+
+The [module evidence table](../docs/test262/coverage.md#module-evidence) counts every pinned root with the Module goal. A dependency contributes to its importer's proof and never adds a second root. The totals separate matching results, engine disagreements, unavailable observations, diagnostic proofs and files with no receipt. For example, the [rejection order proof](../lean/Test262ModuleOrder.lean) derives opposite orders under the ES2025 and ES2026 rules. Its edition diagnostic earns no conformance credit.
+
+The [ShadowRealm import model](../lean/Test262ModuleShadow.lean) covers a closed two-file graph under the [proposal's import algorithm](https://tc39.es/proposal-shadowrealm/#sec-shadowrealmimportvalue). It distinguishes a numeric export, an absent export, an invalid module and an explicit throw. The [transfer rules](../lean/Test262ModuleShadowTransfer.lean) check the caller's TypeError prototype and both orders of subscription and settlement. The [observer](module-shadow.mjs) runs the hash-checked pair in a fresh working directory on Node.js 25.2.1 with `--harmony-shadow-realm`. It checks the native error text separately so an unrelated load failure cannot satisfy a rejection case.
+
+The [optional-call model](../lean/Test262ModuleChain.lean) follows property lookup and call dispatch on the default `import.meta` object and on import promises. The calls can throw synchronously while the promises still fulfill. For a shared empty dependency the [delivery theorem](../lean/Test262ModuleChainJobs.lean) admits every order covering the requested identities, including repeated notifications. Separate [module clients](../lean/Test262ModuleClient.lean) exercise the async function prototype chain, skipped catch initializers and the helper's early check for `$DONE`.
 
 The [environment rules](../lean/ObjectGlobalBindingRules.lean) distinguish a global Script variable from a module binding. In a fresh ordinary realm, `var __proto__ = 2` shadows an inherited accessor in either goal. Only a Script creates a global property. A module keeps the global intact at every [execution step](../lean/Test262ModuleLocalExec.lean). Top-level `this` is undefined there. The [paired controls](../tests/Test262ModuleLocalControls.lean) test these rules against Node.js separately from coverage. [Synchronous realms](realm.mjs) use [`DONT_CONTEXTIFY`](https://nodejs.org/download/release/v25.2.1/docs/api/vm.html#vmconstantsdont_contextify) so that ordinary global property reads follow the installed descriptors.
 

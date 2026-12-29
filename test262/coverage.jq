@@ -1444,6 +1444,9 @@ def typedArraysAndOperators:
   and .profiles.asyncAtomicNotify.files >= 3 and .profiles.asyncAtomicNotify.variants == 2 * .profiles.asyncAtomicNotify.files
   and .profiles.iteratorResultCopy.files >= 2 and .profiles.iteratorResultCopy.variants == 2 * .profiles.iteratorResultCopy.files
   and .profiles.asyncAtomicDeadline.files >= 1 and .profiles.asyncAtomicDeadline.variants == 2 * .profiles.asyncAtomicDeadline.files
+  and .profiles.iteratorMethodChain.files >= 1 and .profiles.iteratorMethodChain.variants == 2 * .profiles.iteratorMethodChain.files
+  and .profiles.typedRABLength.files >= 7 and .profiles.typedRABLength.variants == 2 * .profiles.typedRABLength.files
+  and .profiles.typedRABTracking.files >= 3 and .profiles.typedRABTracking.variants == 2 * .profiles.typedRABTracking.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1835,6 +1838,16 @@ def modesAndDiagnostics:
   and .profiles.moduleAwait.files >= 204 and .profiles.moduleAwait.variants >= 204
   and all(.proofs[]; if .profile == "moduleLocal" or (.profile | startswith("moduleAsync")) or .profile == "moduleAwait" or .profile == "moduleJSON" or .profile == "moduleJSONProperty" or .profile == "moduleBindings" or .profile == "moduleHashbang" or .profile == "moduleLive" or .profile == "moduleGlobal" or .profile == "moduleNamespace" or .profile == "moduleMeta" or .profile == "moduleNames" then .modes == ["module"] else true end)
   and .profiles.moduleErrors.files == 205 and .moduleObservations == .summary.modes.module.proved
+  and .summary.modes.module.required == 847
+  and .summary.modes.module.proved >= 827
+  and (.summary.moduleOutcomes | (map(.unchecked) | add) == 0 and (map(.unobserved) | add) == 0)
+  and (.summary.moduleOutcomes | map(.matched) | add) == .moduleObservations
+  and (.summary.moduleOutcomes | map(.disagreements) | add) ==
+    ([.differences.proofs[] | select(.modes == ["module"])] | length)
+  and (.summary.moduleOutcomes | map(.diagnostics) | add) ==
+    ([.diagnostics.proofs[] | select(.modes == ["module"])] | length)
+  and (.summary.moduleOutcomes | map(.matched + .disagreements + .diagnostics) | add) ==
+    .summary.modes.module.required
   and .globals == (.realmNames | length) and .globals == 125
   and .timing.batches == ([.timingsMs | keys[] | select(test("^[0-9]+/batch-[0-9]+$"))] | length)
   and .timing.sum == (.replayMs + .differences.replayMs + .kernelOnly.replayMs + .diagnostics.replayMs)
@@ -1940,7 +1953,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 11765 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 11777 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1

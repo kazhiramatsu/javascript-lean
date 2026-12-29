@@ -23,7 +23,7 @@ The graph shows every milestone since the [first Test262 run](https://github.com
 
 [![Lean proofs and matching engine results for each outcome](docs/test262/outcomes.svg)](docs/test262/coverage.md#expected-outcomes)
 
-[Coverage by expected outcome](docs/test262/coverage.md#expected-outcomes) · [Breakdown and proved sources](docs/test262/coverage.md) · [Run the harness and explore all files](test262/README.md) · [Machine-readable counts](docs/test262/summary.json)
+[Coverage by expected outcome](docs/test262/coverage.md#expected-outcomes) · [Module evidence](docs/test262/coverage.md#module-evidence) · [Breakdown and proved sources](docs/test262/coverage.md) · [Run the harness and explore all files](test262/README.md) · [Machine-readable counts](docs/test262/summary.json)
 
 [Argument list proofs](test262/README.md#observable-argument-lists) track getter effects and the first exception before a call. [Typed array proofs](test262/README.md#typed-arrays-callbacks-and-result-construction) track reads and writes across callbacks, resizing and buffer detachment. [Temporal proofs](test262/README.md#temporal-option-access-order) distinguish the first invalid option from failures that occur only after the full option list has been read.
 
