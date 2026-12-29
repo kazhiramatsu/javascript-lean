@@ -33,6 +33,7 @@ import Test262JSONIgnoredKeys
 import Test262JSONHookArguments
 import Test262JSONReplacerSwitch
 import Test262JSONReplacerAppend
+import Test262JSONReplacerArguments
 import Test262JSONRawRoundTrip
 import Test262JSONStringMethods
 import Test262JSONStringify
@@ -250,6 +251,11 @@ private def choose (kind header body : String) : Option String := do
     let .ok ts := JSONReplacerAppend.lexAll body | none
     let p ← JSONReplacerAppend.parse ts
     guard (JSONReplacerAppend.check p)
+    return kind
+  | "jsonReplacerArguments" =>
+    let .ok ts := JSONReplacerArguments.lexAll body | none
+    let p ← JSONReplacerArguments.parse ts
+    guard (JSONReplacerArguments.check p)
     return kind
   | "jsonRawRoundTrip" =>
     let .ok ts := JSONRawRoundTrip.lexAll body | none
