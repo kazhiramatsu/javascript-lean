@@ -28,6 +28,7 @@ import { upsertProfile, upsertPath, upsertMetadata } from "./upsert.mjs";
 import { bindingPath, typedPath, bindingMessage, typedMessage, observeBinding } from "./binding-resolution.mjs";
 import { compareFolding } from "./fold-versions.mjs";
 import { observeShield } from "./regexp-shield.mjs";
+import { isDay } from "./temporal-day.mjs";
 import { isMerge } from "./temporal-merge.mjs";
 import { isMonthLoop } from "./temporal-month.mjs";
 import { isCalendarLoop } from "./temporal-year.mjs";
@@ -2373,6 +2374,9 @@ const modules = [
   "Test262TemporalMergeSyntax", "Test262TemporalMergeRead", "Test262TemporalMergeObserve",
   "Test262TemporalMergeBag", "Test262TemporalMergeRealm", "Test262TemporalMergeStep",
   "Test262TemporalMergeRun", "Test262TemporalMerge",
+  "ObjectTemporalCivilLimit", "ObjectTemporalCivilBound", "Test262TemporalDaySyntax",
+  "Test262TemporalDayStep", "Test262TemporalDayScope", "Test262TemporalDayState",
+  "Test262TemporalDayRun", "Test262TemporalDay",
   "Test262IteratorLocateSyntax", "Test262IteratorLocateScalars", "Test262IteratorLocateResolve",
   "Test262IteratorLocateProbe", "Test262IteratorLocateSearch", "Test262IteratorLocateJoin",
   "Test262IteratorLocate", "Test262IteratorLocateStage",
@@ -3952,8 +3956,19 @@ const modules = [
   "Test262TypedFromTruncate",
   "Test262HTMLDDAAsyncAcquire", "Test262HTMLDDAAsyncError", "Test262HTMLDDAAsyncRun",
   "Test262HTMLDDAAsyncRead", "Test262HTMLDDAAsync",
+  "Test262HTMLDDADelegateHeap", "Test262HTMLDDADelegateYield", "Test262HTMLDDADelegateRun",
+  "Test262HTMLDDADelegateTerms", "Test262HTMLDDADelegateRead", "Test262HTMLDDADelegate",
+  "Test262AsyncAtomicBoundaryIndex", "Test262AsyncAtomicBoundaryMemory",
+  "Test262AsyncAtomicBoundaryWorker", "Test262AsyncAtomicBoundaryParent",
+  "Test262AsyncAtomicBoundaryDone", "Test262AsyncAtomicBoundaryRun",
+  "Test262AsyncAtomicBoundaryObservation", "Test262AsyncAtomicBoundaryLex",
+  "Test262AsyncAtomicBoundaryWorkerRead", "Test262AsyncAtomicBoundaryRead",
+  "Test262AsyncAtomicBoundary",
 ];
 const checks = [
+  "Test262AsyncAtomicBoundaryTests",
+  "Test262HTMLDDADelegateAudit", "Test262HTMLDDADelegateOrdinary", "Test262HTMLDDADelegateWrong",
+  "Test262HTMLDDADelegateBoundary",
   "Test262HTMLDDAAsyncAudit", "Test262HTMLDDAAsyncOrdinary", "Test262HTMLDDAAsyncWrong",
   "Test262HTMLDDAAsyncBoundary",
   "Test262TypedFromTruncateTests",
@@ -4748,7 +4763,7 @@ const checks = [
   "Test262RegExpIndexViewBad", "Test262RegExpIndexViewBoundary",
   "Test262WithCaptureTests",
   "Test262IteratorLocateTests",
-  "Test262TemporalMonthTests", "Test262TemporalMergeTests",
+  "Test262TemporalMonthTests", "Test262TemporalMergeTests", "Test262TemporalDayTests",
   "Test262WithEvalTests",
   "Test262RegExpOverrideAudit", "Test262RegExpOverrideConstruct", "Test262RegExpOverrideApply",
   "Test262RegExpOverrideBad", "Test262RegExpOverrideBoundary",
@@ -6383,6 +6398,7 @@ const profiles = {
   temporalIncrement: { phase: "positive", template: "TemporalIncrement" },
   temporalOptions: { phase: "positive", template: "TemporalOptions" },
   temporalTypes: { phase: "positive", template: "TemporalTypes" },
+  temporalDay: { phase: "positive", template: "TemporalDay", includes: ["temporalHelpers.js"] },
   temporalMerge: { phase: "positive", template: "TemporalMerge", includes: ["temporalHelpers.js"] },
   temporalMonth: { phase: "positive", template: "TemporalMonth" },
   temporalYear: { phase: "positive", template: "TemporalYear" },
@@ -7457,6 +7473,8 @@ const profiles = {
   htmlDDATypedFrom: { phase: "positive", template: "HTMLDDATypedFrom", includes: ["testTypedArray.js"] },
   typedFromTruncate: { phase: "positive", template: "TypedFromTruncate", includes: [] },
   htmlDDAAsync: { phase: "positive", template: "HTMLDDAAsync" },
+  htmlDDADelegate: { phase: "positive", template: "HTMLDDADelegate" },
+  asyncAtomicBoundary: { phase: "positive", template: "AsyncAtomicBoundary", includes: ["atomicsHelper.js","asyncHelpers.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -9532,6 +9550,7 @@ export function selectorFor(kind) {
   if (kind === "htmlDDADefaults") return "test262/SuggestHTMLDDADefaults.lean";
   if (kind === "htmlDDAFrom" || kind === "htmlDDATypedFrom") return "test262/SuggestHTMLDDAFrom.lean";
   if (kind === "htmlDDAAsync") return "test262/SuggestHTMLDDAAsync.lean";
+  if (kind === "htmlDDADelegate") return "test262/SuggestHTMLDDADelegate.lean";
   if (kind === "iteratorHTMLDDA") return "test262/SuggestIteratorHTMLDDA.lean";
   if (kind === "iteratorHTMLDDAFilter") return "test262/SuggestIteratorHTMLDDAFilter.lean";
   if (kind === "boundInvocation") return "test262/SuggestBoundInvocation.lean";
@@ -9755,6 +9774,7 @@ export function selectorFor(kind) {
   if (["atomicNotify","atomicNotifyNaN"].includes(kind)) return "test262/SuggestCall.lean";
   if (kind === "asyncAtomicFast") return "test262/SuggestCall.lean";
   if (kind === "asyncAtomicExpiry") return "test262/SuggestCall.lean";
+  if (kind === "asyncAtomicBoundary") return "test262/SuggestCall.lean";
   if (atomicAgentProfile(kind)) return "test262/SuggestCall.lean";
   if (asyncAtomicAgentProfile(kind)) return "test262/SuggestCall.lean";
   if (["atomicViews"].includes(kind)) return "test262/SuggestCall.lean";
@@ -11561,6 +11581,11 @@ export function suggestionInputs(inventory) {
     if (row.path.startsWith("test/built-ins/Temporal/") && row.path.endsWith("/options-wrong-type.js") &&
         row.phase === "positive" && !row.flags.length && !row.includes.length) {
       candidates.push(JSON.stringify([row.path,"temporalTypes",...split(inventory.read(row))]));
+      continue;
+    }
+    if (isDay(row.path)) {
+      route(row,"temporalDay");
+      candidates.push(JSON.stringify([row.path,"temporalDay",...split(inventory.read(row))]));
       continue;
     }
     if (isMerge(row.path)) {

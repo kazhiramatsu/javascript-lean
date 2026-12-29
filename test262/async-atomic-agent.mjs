@@ -7,6 +7,7 @@ import { createContext, Script } from "node:vm";
 import { completionMonitor } from "./jobs.mjs";
 import { literalProbes } from "./literal-probes.mjs";
 import { withAgent } from "./atomic-agent-channel.mjs";
+import { asyncAtomicBoundaryFor, validateAsyncAtomicBoundary, observeAsyncAtomicBoundary } from "./async-atomic-boundary.mjs";
 import * as paired from "./async-atomic-agent-meta.mjs";
 import * as fast from "./async-atomic-fast-meta.mjs";
 
@@ -15,16 +16,17 @@ const family=path=>fast.asyncAtomicFastFor(path) ? fast : paired;
 const authenticate=(test,harness)=>family(test.row.path).authenticate(test,harness);
 
 export const asyncAtomicAgentFor = path =>
-  paired.asyncAtomicAgentFor(path) ?? fast.asyncAtomicFastFor(path);
+  paired.asyncAtomicAgentFor(path) ?? fast.asyncAtomicFastFor(path) ?? asyncAtomicBoundaryFor(path);
 
 export function validateAsyncAtomicAgent(row,profile) {
+  if (asyncAtomicBoundaryFor(row.path)) return validateAsyncAtomicBoundary(row,profile);
   return fast.asyncAtomicFastFor(row.path)
     ? fast.validateAsyncAtomicFast(row,profile)
     : paired.validateAsyncAtomicAgent(row,profile);
 }
 
 export function asyncAtomicAgentProfile(profile) {
-  return profile==="asyncAtomicAgent" || profile==="asyncAtomicFast" || profile==="asyncAtomicExpiry";
+  return profile==="asyncAtomicBoundary" || profile==="asyncAtomicAgent" || profile==="asyncAtomicFast" || profile==="asyncAtomicExpiry";
 }
 
 const entry=fileURLToPath(import.meta.url);
@@ -234,6 +236,12 @@ async function observe(test,harness,mode,inspect) {
 }
 
 export function observeAsyncAtomicAgent(cases,harness) {
+  const boundary=cases.filter(c=>c.profile==="asyncAtomicBoundary");
+  const ordinary=cases.filter(c=>c.profile!=="asyncAtomicBoundary");
+  return observeAsyncAtomicBoundary(boundary,harness)+observeOrdinaryAtomicAgent(ordinary,harness);
+}
+
+function observeOrdinaryAtomicAgent(cases,harness) {
   if (!cases.length) return 0;
   const tests=cases.map(({row,profile,source})=>{
     const test={row,profile,source};
