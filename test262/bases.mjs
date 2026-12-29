@@ -432,6 +432,9 @@ const groups = {
   ReplayThisAccessor: [
     "ThisAccessor", "ThisAccessorStrict", "ThisAccessorSloppy",
   ],
+  ReplayThisCreated: [
+    "ThisCreatedSloppy", "ThisCreatedStrict", "ThisCreated",
+  ],
   ReplayEval: [
     "ArrowEnvironmentSloppy", "ArrowEnvironment", "ArrowEnvironmentStrict",
     "ArrowSuper",
@@ -1172,6 +1175,9 @@ const groups = {
   ReplayTypedChange: ["TypedChange"],
   ReplayTypedChangeKind: ["TypedChangeKind"],
   ReplayTypedChangeLength: ["TypedChangeLength"],
+  ReplayTypedSort: ["TypedSort"],
+  ReplayTypedSortExplicit: ["TypedSortExplicit"],
+  ReplayTypedSortValues: ["TypedSortValues"],
   ReplayDescriptorView: ["DescriptorView"],
   ReplayDescriptorLine: ["DescriptorLine"],
   ReplayDescriptorFactory: ["DescriptorFactory"],

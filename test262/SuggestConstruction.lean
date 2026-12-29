@@ -62,6 +62,7 @@ import Test262TypedWithResize
 import Test262TypedChange
 import Test262TypedChangeKind
 import Test262TypedChangeLength
+import Test262TypedSort
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -645,6 +646,30 @@ private def typedChangeLengthCandidate (body : String) : Bool :=
     | some p => TypedChangeLength.verify p
     | none => false
 
+private def typedSortCandidate (body : String) : Bool :=
+  match TypedSort.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedSort.parse .identity ts with
+    | some p => TypedSort.verify .identity p
+    | none => false
+
+private def typedSortExplicitCandidate (body : String) : Bool :=
+  match TypedSort.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedSort.parse .explicit ts with
+    | some p => TypedSort.verify .explicit p
+    | none => false
+
+private def typedSortValuesCandidate (body : String) : Bool :=
+  match TypedSort.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedSort.parse .values ts with
+    | some p => TypedSort.verify .values p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedCtorProto"] => do
@@ -934,6 +959,18 @@ private def choose (kind header body : String) : Option String :=
   | ["typedChangeLength"] => do
     guard (headerOK header)
     guard (typedChangeLengthCandidate body)
+    return kind
+  | ["typedSort"] => do
+    guard (headerOK header)
+    guard (typedSortCandidate body)
+    return kind
+  | ["typedSortExplicit"] => do
+    guard (headerOK header)
+    guard (typedSortExplicitCandidate body)
+    return kind
+  | ["typedSortValues"] => do
+    guard (headerOK header)
+    guard (typedSortValuesCandidate body)
     return kind
   | _ => none
 

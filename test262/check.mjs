@@ -68,6 +68,7 @@ import { annexNestedPath, validateAnnexNested, observeAnnexNested } from "./anne
 import { withResizePaths, withResizeDifference, validateWithResizeDifference, observeWithResizeDifference, checkWithResizeControls } from "./typed-with-resize.mjs";
 import { typedWithResizeProfile, typedWithResizeMetadata, typedWithResizePlan } from "./typed-with-resize.mjs";
 import { typedChangeProfile, typedChangeMetadata, typedChangePlan } from "./typed-change.mjs";
+import { typedSortProfile, typedSortMetadata, typedSortPlan } from "./typed-sort.mjs";
 import { typedInputProfile, typedInputMetadata, typedInputPlan } from "./typed-input.mjs";
 import { typedRangeProfile, typedRangeMetadata, typedRangePlan } from "./typed-range.mjs";
 import { typedSetProfile, typedSetMetadata, typedSetPlan } from "./typed-set.mjs";
@@ -3666,8 +3667,14 @@ const modules = [
   "Test262ThisAccessorSetup", "Test262ThisAccessorCalls", "Test262ThisAccessorInherited",
   "Test262ThisAccessorNumbers", "Test262ThisAccessorRun", "Test262ThisAccessorRead",
   "Test262ThisAccessor",
+  "Test262TypedSortMutation", "Test262TypedSortPlan", "Test262TypedSortBatch",
+  "Test262TypedSortRead", "Test262TypedSort", "Test262TypedSortPieces",
+  "Test262ThisCreatedCalls", "Test262ThisCreatedConstructor", "Test262ThisCreatedRun",
+  "Test262ThisCreatedRead", "Test262ThisCreated",
 ];
 const checks = [
+  "Test262ThisCreatedTests",
+  "Test262TypedSortTests",
   "Test262ThisAccessorTests",
   "Test262IteratorPassAudit", "Test262IteratorPassOrdinary", "Test262IteratorPassWrong",
   "Test262IteratorPassBoundary",
@@ -6899,6 +6906,12 @@ const profiles = {
   thisAccessor: { phase: "positive", template: "ThisAccessor" },
   thisAccessorStrict: { phase: "positive", template: "ThisAccessorStrict" },
   thisAccessorSloppy: { phase: "positive", template: "ThisAccessorSloppy" },
+  typedSort: { phase: "positive", template: "TypedSort", includes: ["testTypedArray.js"] },
+  typedSortExplicit: { phase: "positive", template: "TypedSortExplicit", includes: ["compareArray.js","testTypedArray.js"] },
+  typedSortValues: { phase: "positive", template: "TypedSortValues", includes: ["testTypedArray.js","compareArray.js"] },
+  thisCreatedSloppy: { phase: "positive", template: "ThisCreatedSloppy" },
+  thisCreatedStrict: { phase: "positive", template: "ThisCreatedStrict" },
+  thisCreated: { phase: "positive", template: "ThisCreated" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -7079,6 +7092,9 @@ const typedChangeProfiles = new Set([
   "typedChangeLength",
   "typedChangeKind",
   "typedChange",
+]);
+const typedSortProfiles = new Set([
+  "typedSort", "typedSortExplicit", "typedSortValues",
 ]);
 const typedInputProfiles = new Set([
   "typedInputHooks",
@@ -7269,6 +7285,7 @@ export function route(row, profile) {
   if (typedWithEditProfiles.has(profile)) return typedWithEditMetadata(row,profile);
   if (typedWithResizeProfiles.has(profile)) return typedWithResizeMetadata(row,profile);
   if (typedChangeProfiles.has(profile)) return typedChangeMetadata(row,profile);
+  if (typedSortProfiles.has(profile)) return typedSortMetadata(row,profile);
   if (typedInputProfiles.has(profile)) return typedInputMetadata(row,profile);
   if (typedRangeProfiles.has(profile)) return typedRangeMetadata(row,profile);
   if (typedSetProfiles.has(profile)) return typedSetMetadata(row,profile);
@@ -7970,6 +7987,7 @@ export function observe({ row, source, profile }, harness) {
     : typedWithEditProfiles.has(profile) ? typedWithEditPlan(row,source,harness,profile)
     : typedWithResizeProfiles.has(profile) ? typedWithResizePlan(row,source,harness,profile)
     : typedChangeProfiles.has(profile) ? typedChangePlan(row,source,harness,profile)
+    : typedSortProfiles.has(profile) ? typedSortPlan(row,source,harness,profile)
     : typedInputProfiles.has(profile) ? typedInputPlan(row,source,harness,profile)
     : typedRangeProfiles.has(profile) ? typedRangePlan(row,source,harness,profile)
     : typedSetProfiles.has(profile) ? typedSetPlan(row,source,harness,profile)
@@ -8864,6 +8882,7 @@ export function selectorFor(kind) {
   if (["typedChange"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedChangeKind"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedChangeLength"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedSort","typedSortExplicit","typedSortValues"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
@@ -8961,6 +8980,7 @@ export function selectorFor(kind) {
   if (["thisForward","thisForwardSloppy"].includes(kind)) return "test262/SuggestCall.lean";
   if (["thisNestSloppy","thisNestStrict"].includes(kind)) return "test262/SuggestCall.lean";
   if (["thisAccessor","thisAccessorStrict","thisAccessorSloppy"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["thisCreatedSloppy","thisCreatedStrict","thisCreated"].includes(kind)) return "test262/SuggestCall.lean";
   if (kind.startsWith("eval") && forOfProfile(kind)) return "test262/SuggestEval.lean";
   if ((kind.startsWith("function") || kind.startsWith("ordinary")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";
@@ -10254,6 +10274,11 @@ export function suggestionInputs(inventory) {
     const typedChangeMatch = typedChangeProfile(row.path);
     if (typedChangeMatch) {
       candidates.push(JSON.stringify([row.path,typedChangeMatch,...split(inventory.read(row))]));
+      continue;
+    }
+    const typedSortMatch = typedSortProfile(row.path);
+    if (typedSortMatch) {
+      candidates.push(JSON.stringify([row.path,typedSortMatch,...split(inventory.read(row))]));
       continue;
     }
     const inputProfile = typedInputProfile(row.path);
