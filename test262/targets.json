@@ -44895,5 +44895,13 @@
     "test/built-ins/TypedArray/prototype/toLocaleString/return-abrupt-from-nextelement-tolocalestring.js",
     "test/built-ins/TypedArray/prototype/toLocaleString/return-abrupt-from-nextelement-tostring.js",
     "test/built-ins/TypedArray/prototype/toLocaleString/return-abrupt-from-nextelement-valueof.js"
+  ],
+  "throwerRealm": [
+    "test/built-ins/ThrowTypeError/distinct-cross-realm.js"
+  ],
+  "stringLegacySloppy": [
+    "test/language/literals/string/legacy-non-octal-escape-sequence-8-non-strict.js",
+    "test/language/literals/string/legacy-non-octal-escape-sequence-9-non-strict.js",
+    "test/language/literals/string/legacy-octal-escape-sequence.js"
   ]
 }
