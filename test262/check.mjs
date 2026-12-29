@@ -69,6 +69,7 @@ import { withResizePaths, withResizeDifference, validateWithResizeDifference, ob
 import { typedWithResizeProfile, typedWithResizeMetadata, typedWithResizePlan } from "./typed-with-resize.mjs";
 import { typedChangeProfile, typedChangeMetadata, typedChangePlan } from "./typed-change.mjs";
 import { typedSortProfile, typedSortMetadata, typedSortPlan } from "./typed-sort.mjs";
+import { typedAnswerProfile, typedAnswerMetadata, typedAnswerPlan } from "./typed-answer.mjs";
 import { typedInputProfile, typedInputMetadata, typedInputPlan } from "./typed-input.mjs";
 import { typedRangeProfile, typedRangeMetadata, typedRangePlan } from "./typed-range.mjs";
 import { typedSetProfile, typedSetMetadata, typedSetPlan } from "./typed-set.mjs";
@@ -3674,8 +3675,14 @@ const modules = [
   "Test262ThisCreatedRead", "Test262ThisCreated",
   "Test262IteratorConsumerHelper", "Test262IteratorConsumerSource", "Test262IteratorConsumerRun",
   "Test262IteratorConsumerRead", "Test262IteratorConsumer",
+  "ObjectTypedRapid", "Test262TypedAnswerMachine", "Test262TypedAnswerTrace",
+  "Test262TypedAnswerBatch", "Test262TypedAnswerRead", "Test262TypedAnswer",
+  "Test262ThisDynamicCode", "Test262ThisDynamicFrames", "Test262ThisDynamicRun",
+  "Test262ThisDynamicEval", "Test262ThisDynamicRead", "Test262ThisDynamic",
 ];
 const checks = [
+  "Test262ThisDynamicTests",
+  "Test262TypedAnswerTests",
   "Test262IteratorConsumerAudit", "Test262IteratorConsumerOrdinary", "Test262IteratorConsumerWrong",
   "Test262IteratorConsumerBoundary",
   "Test262ThisCreatedTests",
@@ -6920,6 +6927,10 @@ const profiles = {
   thisCreatedStrict: { phase: "positive", template: "ThisCreatedStrict" },
   thisCreated: { phase: "positive", template: "ThisCreated" },
   iteratorConsumer: { phase: "positive", template: "IteratorConsumer" },
+  typedAnswer: { phase: "positive", template: "TypedAnswer", includes: ["testTypedArray.js"] },
+  thisDynamicStrict: { phase: "positive", template: "ThisDynamicStrict" },
+  thisDynamicSloppy: { phase: "positive", template: "ThisDynamicSloppy" },
+  thisDynamic: { phase: "positive", template: "ThisDynamic" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -7104,6 +7115,9 @@ const typedChangeProfiles = new Set([
 ]);
 const typedSortProfiles = new Set([
   "typedSort", "typedSortExplicit", "typedSortValues",
+]);
+const typedAnswerProfiles = new Set([
+  "typedAnswer",
 ]);
 const typedInputProfiles = new Set([
   "typedInputHooks",
@@ -7295,6 +7309,7 @@ export function route(row, profile) {
   if (typedWithResizeProfiles.has(profile)) return typedWithResizeMetadata(row,profile);
   if (typedChangeProfiles.has(profile)) return typedChangeMetadata(row,profile);
   if (typedSortProfiles.has(profile)) return typedSortMetadata(row,profile);
+  if (typedAnswerProfiles.has(profile)) return typedAnswerMetadata(row,profile);
   if (typedInputProfiles.has(profile)) return typedInputMetadata(row,profile);
   if (typedRangeProfiles.has(profile)) return typedRangeMetadata(row,profile);
   if (typedSetProfiles.has(profile)) return typedSetMetadata(row,profile);
@@ -7998,6 +8013,7 @@ export function observe({ row, source, profile }, harness) {
     : typedWithResizeProfiles.has(profile) ? typedWithResizePlan(row,source,harness,profile)
     : typedChangeProfiles.has(profile) ? typedChangePlan(row,source,harness,profile)
     : typedSortProfiles.has(profile) ? typedSortPlan(row,source,harness,profile)
+    : typedAnswerProfiles.has(profile) ? typedAnswerPlan(row,source,harness,profile)
     : typedInputProfiles.has(profile) ? typedInputPlan(row,source,harness,profile)
     : typedRangeProfiles.has(profile) ? typedRangePlan(row,source,harness,profile)
     : typedSetProfiles.has(profile) ? typedSetPlan(row,source,harness,profile)
@@ -8899,6 +8915,7 @@ export function selectorFor(kind) {
   if (["typedChangeKind"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedChangeLength"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedSort","typedSortExplicit","typedSortValues"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedAnswer"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
@@ -8997,6 +9014,7 @@ export function selectorFor(kind) {
   if (["thisNestSloppy","thisNestStrict"].includes(kind)) return "test262/SuggestCall.lean";
   if (["thisAccessor","thisAccessorStrict","thisAccessorSloppy"].includes(kind)) return "test262/SuggestCall.lean";
   if (["thisCreatedSloppy","thisCreatedStrict","thisCreated"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["thisDynamicStrict","thisDynamicSloppy","thisDynamic"].includes(kind)) return "test262/SuggestCall.lean";
   if (kind.startsWith("eval") && forOfProfile(kind)) return "test262/SuggestEval.lean";
   if ((kind.startsWith("function") || kind.startsWith("ordinary")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";
@@ -10300,6 +10318,11 @@ export function suggestionInputs(inventory) {
     const typedSortMatch = typedSortProfile(row.path);
     if (typedSortMatch) {
       candidates.push(JSON.stringify([row.path,typedSortMatch,...split(inventory.read(row))]));
+      continue;
+    }
+    const typedAnswerMatch = typedAnswerProfile(row.path);
+    if (typedAnswerMatch) {
+      candidates.push(JSON.stringify([row.path,typedAnswerMatch,...split(inventory.read(row))]));
       continue;
     }
     const inputProfile = typedInputProfile(row.path);

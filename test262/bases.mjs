@@ -435,6 +435,9 @@ const groups = {
   ReplayThisCreated: [
     "ThisCreatedSloppy", "ThisCreatedStrict", "ThisCreated",
   ],
+  ReplayThisDynamic: [
+    "ThisDynamicStrict", "ThisDynamicSloppy", "ThisDynamic",
+  ],
   ReplayEval: [
     "ArrowEnvironmentSloppy", "ArrowEnvironment", "ArrowEnvironmentStrict",
     "ArrowSuper",
@@ -1179,6 +1182,7 @@ const groups = {
   ReplayTypedSort: ["TypedSort"],
   ReplayTypedSortExplicit: ["TypedSortExplicit"],
   ReplayTypedSortValues: ["TypedSortValues"],
+  ReplayTypedAnswer: ["TypedAnswer"],
   ReplayDescriptorView: ["DescriptorView"],
   ReplayDescriptorLine: ["DescriptorLine"],
   ReplayDescriptorFactory: ["DescriptorFactory"],
