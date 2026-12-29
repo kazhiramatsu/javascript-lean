@@ -4783,8 +4783,16 @@ const modules = [
   "Test262KeyedResumeInvoke", "Test262KeyedResumeLaws", "Test262KeyedResumeRead",
   "Test262KeyedResumeDispatch", "Test262KeyedResumeStep", "Test262KeyedResume",
   "Test262KeyedResumeMetadata",
+  "Test262UriOctetsValue", "Test262UriOctetsPrefix", "Test262UriOctetsIndex", "Test262UriOctetsPair",
+  "Test262UriOctetsDecode", "Test262UriOctetsLoop", "Test262UriOctetsCount", "Test262UriOctetsRead",
+  "Test262UriOctets",
+  "Test262ErrorReceiverBagRealm", "Test262ErrorReceiverBagRun", "Test262ErrorReceiverBagRead",
+  "Test262ErrorReceiverBag",
 ];
 const checks = [
+  "Test262ErrorReceiverBagAudit", "Test262ErrorReceiverBagBoundary",
+  "Test262ErrorReceiverBagOrdinary", "Test262ErrorReceiverBagWrong",
+  "Test262UriOctetsTests",
   "Test262KeyedResumeTests",
   "Test262GlobalBagFailureAudit", "Test262GlobalBagFailureBoundary",
   "Test262GlobalBagFailureOrdinary", "Test262GlobalBagFailureWrong",
@@ -8357,6 +8365,7 @@ const profiles = {
   dateObjectIdentity: { phase: "positive", template: "DateObjectIdentity" },
   argumentBagTag: { phase: "positive", template: "ArgumentBagTag" },
   globalBagFailure: { phase: "positive", template: "GlobalBagFailure" },
+  errorReceiverBag: { phase: "positive", template: "ErrorReceiverBag" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -8568,6 +8577,7 @@ const profiles = {
   uriUnits: { phase: "positive", template: "UriUnits" },
   uriHooks: { phase: "positive", template: "UriHooks" },
   uriAscii: { phase: "positive", template: "UriAscii", includes: ["decimalToHexString.js"] },
+  uriOctets: { phase: "positive", template: "UriOctets", includes: ["decimalToHexString.js"] },
   accessorCatalogue: { phase: "positive", template: "AccessorCatalogue" },
   typedJoinGrowth: { phase: "positive", template: "TypedJoinGrowth", includes: ["resizableArrayBufferUtils.js"] },
   typedJoinOnce: { phase: "positive", template: "TypedJoinOnce", includes: [] },
@@ -9250,6 +9260,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/Object/defineProperties/15.2.3.7-2-15.js","errorReceiverBag"],
   ["test/built-ins/Object/defineProperties/15.2.3.7-2-18.js","globalBagFailure"],
   ["test/built-ins/Object/defineProperties/15.2.3.7-2-16.js","argumentBagTag"],
   ["test/built-ins/Object/S15.2.2.1_A2_T5.js","dateObjectIdentity"],
@@ -11546,6 +11557,7 @@ export function selectorFor(kind) {
   if (["uriUnits","uriUnitsRaw"].includes(kind)) return "test262/SuggestURI.lean";
   if (["uriHooks"].includes(kind)) return "test262/SuggestURI.lean";
   if (["uriAscii"].includes(kind)) return "test262/SuggestURI.lean";
+  if (["uriOctets"].includes(kind)) return "test262/SuggestURI.lean";
   if (["numericGuards"].includes(kind)) return "test262/SuggestNumeric.lean";
   if (["numericWrappers"].includes(kind)) return "test262/SuggestNumeric.lean";
   if (["accessorCatalogue"].includes(kind)) return "test262/SuggestCall.lean";

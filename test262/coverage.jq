@@ -1148,6 +1148,7 @@ def callbacksAndDescriptors:
   and .profiles.dateObjectIdentity.files >= 1 and .profiles.dateObjectIdentity.variants == 2 * .profiles.dateObjectIdentity.files
   and .profiles.argumentBagTag.files >= 1 and .profiles.argumentBagTag.variants == 2 * .profiles.argumentBagTag.files
   and .profiles.globalBagFailure.files >= 1 and .profiles.globalBagFailure.variants == 2 * .profiles.globalBagFailure.files
+  and .profiles.errorReceiverBag.files >= 1 and .profiles.errorReceiverBag.variants == 2 * .profiles.errorReceiverBag.files
   and .profiles.descriptorFlow.files >= 18 and .profiles.descriptorFlow.variants == 2 * .profiles.descriptorFlow.files
   and .profiles.descriptorFlowHelper.files >= 14 and .profiles.descriptorFlowHelper.variants == 2 * .profiles.descriptorFlowHelper.files
   and .profiles.statementPair.files >= 32 and .profiles.statementPair.variants == 2 * .profiles.statementPair.files
@@ -1365,6 +1366,7 @@ def typedArraysAndOperators:
   and .profiles.uriUnits.files >= 8 and .profiles.uriUnits.variants == 2 * .profiles.uriUnits.files
   and .profiles.uriHooks.files >= 4 and .profiles.uriHooks.variants == 2 * .profiles.uriHooks.files
   and .profiles.uriAscii.files >= 4 and .profiles.uriAscii.variants == 2 * .profiles.uriAscii.files
+  and .profiles.uriOctets.files >= 6 and .profiles.uriOctets.variants == 2 * .profiles.uriOctets.files
   and .profiles.accessorCatalogue.files >= 9 and .profiles.accessorCatalogue.variants == 2 * .profiles.accessorCatalogue.files
   and .profiles.typedJoinGrowth.files >= 2 and .profiles.typedJoinGrowth.variants == 2 * .profiles.typedJoinGrowth.files
   and .profiles.typedJoinOnce.files >= 1 and .profiles.typedJoinOnce.variants == 2 * .profiles.typedJoinOnce.files
@@ -2472,7 +2474,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 12319 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 12323 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1

@@ -169,6 +169,7 @@ The [callback proof](../lean/Test262TypedCallback.lean) quantifies over the muta
 - [Global var shadowing](../lean/Test262GlobalLockedShadow.lean) resolves a fresh own global before a nonwritable property of the same name on Object.prototype.
 - [Date object identity](../lean/Test262DateObjectIdentity.lean) checks the unchanged object and epoch under new Object(date). The calendar observation uses the UTC host configuration shared by date getters.
 - [Global descriptor collection](../lean/Test262GlobalBagFailure.lean) follows the first invalid descriptor and proves the abrupt exit precedes any target mutation, including with additional keys before or after it.
+- [Error descriptor bags](../lean/Test262ErrorReceiverBag.lean) keep the original receiver for an inherited getter, check its `instanceof` result, and account for nonenumerable properties during collection.
 - [Nonenumerable indices](../lean/Test262ArrayHiddenIndex.lean) follow array getter definitions through the length update and subsequent enumeration, with an enumerable control.
 - [Prototype indices](../lean/Test262ArrayPrototypeIndex.lean) distinguish a fresh own undefined from an inherited element and verify that cleanup deletes the prototype key without shortening its length.
 - [Array length restoration](../lean/Test262ArrayLengthRestore.lean) follows failed reductions through a nonconfigurable index. It checks the resulting length, deleted higher elements and descriptor attributes in the same heap for direct and collected definitions.
@@ -221,6 +222,7 @@ The [callback proof](../lean/Test262TypedCallback.lean) quantifies over the muta
 - [Unpaired surrogates](../lean/Test262UriSurrogates.lean) check the nested numeric loops, both arguments to fromCharCode and each URIError, including the indices skipped by continue.
 - [URI argument hooks](../lean/Test262UriHooks.lean) distinguish ordinary object conversion, exception propagation and TypeError after two nonprimitive results. Short-circuit checks keep the unevaluated argument separate.
 - [URI bit operations](../lean/Test262UriBits.lean) relate masks and signed shifts to Number evaluation and establish exact arithmetic for the supported nonnegative integer bounds.
+- [UTF-8 byte loops](../lean/Test262UriOctets.lean) prove each retained prefix and continuation, including the scalar-to-surrogate calculation. The four-byte tests skip U+10000 through U+1FFFF. A separate theorem proves these scalars without crediting them to the test loop.
 - [ASCII URI loops](../lean/Test262UriAscii.lean) check the character tables, skipped indices and conversion order of the two URI encoders and decoders.
 - [URI string calls](../lean/Test262UriLiteral.lean) relate a literal argument to the actual encoded or decoded UTF-16 result or the thrown URIError, including caught errors, comparison short-circuiting and constructor checks.
 - [URI built-in bindings](../lean/Test262UriBinding.lean) distinguish an own function length from the inherited zero after deletion, and follow failed writes, enumeration and construction errors.

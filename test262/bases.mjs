@@ -407,6 +407,7 @@ const groups = {
   ReplayUriUnits: ["UriUnits","UriUnitsRaw"],
   ReplayUriHooks: ["UriHooks"],
   ReplayUriAscii: ["UriAscii"],
+  ReplayUriOctets: ["UriOctets"],
   ReplayAccessorCatalogue: [
     "AccessorCatalogue",
   ],
@@ -1626,6 +1627,7 @@ const groups = {
   ReplayDateObjectIdentity: ["DateObjectIdentity"],
   ReplayArgumentBagTag: ["ArgumentBagTag"],
   ReplayGlobalBagFailure: ["GlobalBagFailure"],
+  ReplayErrorReceiverBag: ["ErrorReceiverBag"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
