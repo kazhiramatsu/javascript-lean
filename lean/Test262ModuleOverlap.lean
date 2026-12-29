@@ -14,13 +14,17 @@ open Values
 open Modules (File)
 open ModuleAncestors (State sequence Gathers)
 
-def check (files : List File) : Bool := Id.run do
-  let some p := Read.decode files | return false
+def validate (p : Program) : Bool := Id.run do
   let some l := layout p | return false
   let some s := build p | return false
   let some t := release p l s | return false
-  return ModuleSourceBinding.unique files && valid p l && entered p l s &&
+  return valid p l && entered p l s &&
     ready p l s t && decide (p.root.expected = [.text l.first,.text l.second])
+
+def check (files : List File) : Bool :=
+  match Read.decode files with
+  | none => false
+  | some p => ModuleSourceBinding.unique files && validate p
 
 structure Verified (files : List File) (p : Program) (l : Layout) (s : Stages) (t : State) : Prop where
   parsed : Read.Reads files p
@@ -33,31 +37,37 @@ structure Verified (files : List File) (p : Program) (l : Layout) (s : Stages) (
 
 def Pass (files : List File) := ∃ p l s t, Verified files p l s t
 
+theorem replay {files p} (parsed : Read.Reads files p)
+    (distinct : ModuleSourceBinding.unique files = true) (ok : validate p = true) : Pass files := by
+  unfold validate at ok
+  cases found : layout p with
+  | none => rw [found] at ok; contradiction
+  | some l =>
+    simp only [found] at ok
+    cases plan : build p with
+    | none => rw [plan] at ok; contradiction
+    | some s =>
+      simp only [plan] at ok
+      cases turns : release p l s with
+      | none => rw [turns] at ok; contradiction
+      | some t =>
+        rw [turns] at ok
+        change (_ && _ && ready p l s t &&
+          decide (p.root.expected = [.text l.first,.text l.second])) = true at ok
+        simp only [Bool.and_eq_true,decide_eq_true_eq,ready] at ok
+        obtain ⟨⟨⟨graph,phase⟩,counts⟩,expected⟩ := ok
+        exact ⟨p,l,s,t,parsed,distinct,linked graph,
+          ⟨progressed (built plan) phase,ModuleAncestors.gathered turns,counts⟩,
+          expected,Queue.protocol⟩
+
 theorem sound {files} (ok : check files = true) : Pass files := by
   unfold check at ok
   cases read : Read.decode files with
   | none => rw [read] at ok; contradiction
   | some p =>
     simp only [read] at ok
-    cases found : layout p with
-    | none => rw [found] at ok; contradiction
-    | some l =>
-      simp only [found] at ok
-      cases plan : build p with
-      | none => rw [plan] at ok; contradiction
-      | some s =>
-        simp only [plan] at ok
-        cases turns : release p l s with
-        | none => rw [turns] at ok; contradiction
-        | some t =>
-          rw [turns] at ok
-          change (_ && _ && _ && ready p l s t &&
-            decide (p.root.expected = [.text l.first,.text l.second])) = true at ok
-          simp only [Bool.and_eq_true,decide_eq_true_eq,ready] at ok
-          obtain ⟨⟨⟨⟨names,graph⟩,phase⟩,counts⟩,expected⟩ := ok
-          exact ⟨p,l,s,t,Read.decoded read,names,linked graph,
-            ⟨progressed (built plan) phase,ModuleAncestors.gathered turns,counts⟩,
-            expected,Queue.protocol⟩
+    obtain ⟨distinct,ok⟩ := Bool.and_eq_true_iff.mp ok
+    exact replay (Read.decoded read) distinct ok
 
 theorem Verified.all_logs {files p l s t} (v : Verified files p l s t) {r u}
     (walk : Traversals p r)

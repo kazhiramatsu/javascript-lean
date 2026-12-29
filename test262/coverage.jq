@@ -1417,6 +1417,9 @@ def typedArraysAndOperators:
   and .profiles.asyncAtomicImmediate.files >= 7 and .profiles.asyncAtomicImmediate.variants == 2 * .profiles.asyncAtomicImmediate.files
   and .profiles.typedWindowAlias.files >= 4 and .profiles.typedWindowAlias.variants == 2 * .profiles.typedWindowAlias.files
   and .profiles.typedWindowAliasValues.files >= 4 and .profiles.typedWindowAliasValues.variants == 2 * .profiles.typedWindowAliasValues.files
+  and .profiles.iteratorProxyBatch.files >= 1 and .profiles.iteratorProxyBatch.variants == 2 * .profiles.iteratorProxyBatch.files
+  and .profiles.atomicNotify.files >= 1 and .profiles.atomicNotify.variants == 2 * .profiles.atomicNotify.files
+  and .profiles.atomicNotifyNaN.files >= 1 and .profiles.atomicNotifyNaN.variants == 2 * .profiles.atomicNotifyNaN.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1890,7 +1893,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 11637 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 11647 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1

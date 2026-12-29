@@ -22,7 +22,7 @@ structure Root where
   middle : String
   right : String
   expected : List Datum
-  deriving Repr
+  deriving Repr, Lean.ToExpr
 
 inductive Body where
   | setup
@@ -30,13 +30,13 @@ inductive Body where
   | block (provider : String)
   | pause (v : Datum)
   | signal (provider : String)
-  deriving Repr, DecidableEq
+  deriving Repr, DecidableEq, Lean.ToExpr
 
 structure Program where
   name : String
   root : Root
   children : List (String × Body)
-  deriving Repr
+  deriving Repr, Lean.ToExpr
 
 def keys := ["pB","pB_start","pE_start"]
 

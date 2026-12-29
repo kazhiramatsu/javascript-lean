@@ -23,3 +23,29 @@ export function liveReplay(template, id, count) {
     .replace("UNITS", ids.map(i => "tree" + i).join(", "))
     .replace("STEPS", steps);
 }
+
+// Independently bind the entry and the six dependencies of the
+// overlapping graphs. No pathname or source text becomes Lean syntax.
+export function overlapReplay(template, id, count) {
+  assert.ok(typeof id === "string" && /^Case[0-9]+$/.test(id));
+  assert.equal(count, 7);
+  const ids = Array.from({ length: count }, (_, i) => i);
+  const readers = ids.map(i => {
+    const name = '"' + id + "." + i + '.name"';
+    const raw = '"' + id + (i ? "." + i : "") + '.raw"';
+    const kind = i ? "Body" : "Root";
+    const read = i ? "body" : "root";
+    return [
+      "def input" + i + " : Modules.File := ⟨include_str " + name + ", include_str " + raw + "⟩",
+      "def tree" + i + " : ModuleOverlap." + kind + " := overlap" + kind + "% " + raw,
+      "theorem read" + i + " : ModuleSourceBinding.Read.parse ModuleOverlap.Read." + read +
+        " input" + i + " = some tree" + i + " := by kernel_rfl",
+    ].join("\n");
+  });
+  const steps = ids.slice(1).map(i => "(.cons (ModuleSourceBinding.Read.parsed read" + i + ") ").join("") +
+    ".nil" + ")".repeat(count - 1);
+  return template.replace("READERS", readers.join("\n"))
+    .replace("FILES", ids.map(i => "input" + i).join(", "))
+    .replace("ENTRIES", ids.slice(1).map(i => "(input" + i + ".name,tree" + i + ")").join(", "))
+    .replace("STEPS", steps);
+}

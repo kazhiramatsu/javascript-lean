@@ -472,6 +472,9 @@ const groups = {
   ReplayAtomicImmediate: [
     "AtomicImmediate",
   ],
+  ReplayAtomicNotify: [
+    "AtomicNotify", "AtomicNotifyNaN",
+  ],
   ReplayEval: [
     "ArrowEnvironmentSloppy", "ArrowEnvironment", "ArrowEnvironmentStrict",
     "ArrowSuper",
@@ -1316,6 +1319,7 @@ const groups = {
   ReplayIteratorMethodView: ["IteratorMethodView"],
   ReplayIteratorProxyMap: ["IteratorProxyMap"],
   ReplayIteratorProxyField: ["IteratorProxyField"],
+  ReplayIteratorProxyBatch: ["IteratorProxyBatch"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

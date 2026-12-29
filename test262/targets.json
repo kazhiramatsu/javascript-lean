@@ -46564,5 +46564,14 @@
     "test/built-ins/TypedArray/prototype/subarray/BigInt/result-is-new-instance-with-shared-buffer.js",
     "test/built-ins/TypedArray/prototype/subarray/result-is-new-instance-from-same-ctor.js",
     "test/built-ins/TypedArray/prototype/subarray/result-is-new-instance-with-shared-buffer.js"
+  ],
+  "iteratorProxyBatch": [
+    "test/staging/sm/Iterator/prototype/lazy-methods-proxy-accesses.js"
+  ],
+  "atomicNotify": [
+    "test/built-ins/Atomics/notify/count-boundary-cases.js"
+  ],
+  "atomicNotifyNaN": [
+    "test/built-ins/Atomics/notify/count-from-nans.js"
   ]
 }
