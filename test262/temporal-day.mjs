@@ -8,6 +8,65 @@ export function isDay(path) {
   return !!m && !(m[2] === "constrain-day" && ["indian","islamic-umalqura"].includes(m[3]));
 }
 
+export function isSeries(path) {
+  const m = path.match(pattern);
+  return !!m && m[1] !== "PlainYearMonth" && m[2] === "constrain-day" &&
+    ["indian","islamic-umalqura"].includes(m[3]);
+}
+
+// Independently expand the two literal table forms. Compare the actual
+// object and the arguments of every call before inspecting its result.
+// Loop-local constants disappear at the end of each for-of iteration.
+function sequence(path,source,calendar,ctx,original,initials,calls,results,errors) {
+  const text = source.split("---*/").at(-1).replace(/\/\/[^\n]*/g,"");
+  const values = [...initials.keys()];
+  let outer = text;
+  let made = 0, position = 0;
+  const expect = (receiver,field,value,count,fail) => {
+    const call = calls[position++];
+    assert.ok(call,path);
+    assert.equal(call.receiver,receiver,path);
+    assert.deepEqual([call.field,call.value,call.count,call.fail],[field,value,count,fail],path);
+  };
+  if (calendar === "indian") {
+    const groups = [...text.matchAll(/\[\s*((?:\[\s*\d+\s*,\s*"M\d\d"\s*\]\s*,\s*)+)\]\.forEach\([^{]+\{([\s\S]*?)\n\}\);/g)];
+    assert.equal(groups.length,4,path);
+    for (const [,entries,body] of groups) {
+      const operations = [...body.matchAll(/(\w+)\.with\(\s*\{\s*monthCode\s*\}\s*(,\s*options)?\s*\)/g)];
+      assert.ok(operations.length === 1 || operations.length === 2,path);
+      for (const [,month,code] of entries.matchAll(/\[\s*(\d+)\s*,\s*"(M\d\d)"\s*\]/g)) {
+        assert.equal(Number(month),Number(code.slice(1)),path);
+        for (const [index,[,name,opt]] of operations.entries()) {
+          expect(read(ctx,name),"monthCode",code,opt ? 2 : 1,index === 1);
+        }
+      }
+    }
+    assert.deepEqual([values.length,position,calls.length,results.length,errors.size],[2,35,35,22,13],path);
+  } else {
+    const blocks = [...text.matchAll(/for\s*\(const monthCode of \[([^\]]+)\]\)\s*\{([\s\S]*?)\n\}/g)];
+    assert.equal(blocks.length,3,path);
+    for (const [block,input,body] of blocks) {
+      const name = body.match(/const (\w+)\s*=\s*Temporal\./)[1];
+      const from = Number(body.match(/\.from\(\s*\{\s*year:\s*(\d+)/)[1]);
+      const to = Number(body.match(/\.with\(\s*\{\s*year:\s*(\d+)/)[1]);
+      for (const code of JSON.parse("["+input+"]")) {
+        const self = values[made++];
+        assert.deepEqual([self.year,self.monthCode,self.day],[from,code,30],path);
+        expect(self,"year",to,1,false);
+        expect(self,"year",to,2,true);
+      }
+      for (const realm of [original,ctx]) {
+        assert.equal(read(realm,"typeof "+name),"undefined",path);
+        assert.equal(read(realm,"typeof monthCode"),"undefined",path);
+      }
+      outer = outer.replace(block,"");
+    }
+    assert.deepEqual([made,position,values.length,results.length,errors.size],[11,22,15,24,24],path);
+    assert.equal(position + outer.match(/\.with\s*\(/g).length,calls.length,path);
+  }
+  return { made,outer };
+}
+
 // Resolve the calendar code against the requested year before computing
 // the day limit. Both error paths are observable in the unmodified file.
 function resolve(calendar, fields, ym, path) {
@@ -49,7 +108,7 @@ export function observeDay(row, source, script, original, ctx) {
   const argsSeen = new Set(), errors = new Set();
   const helpers = read(ctx, "TemporalHelpers");
   const view = zoned ? "PlainDateTime" : family;
-  const options = [], argsCount = [];
+  const options = [], calls = [];
   const record = (value,expected) => {
     assert.equal(Object.getPrototypeOf(value),P,path);
     assert.ok(!all.has(value),path);
@@ -92,7 +151,7 @@ export function observeDay(row, source, script, original, ctx) {
       assert.ok(["year","monthCode","day"].includes(keys[0]),path);
       const expected = resolve(calendar,{year:self.year,monthCode:self.monthCode,day:self.day,...bag},ym,path);
       const throws = expected.overflow && args.length === 2;
-      argsCount.push(args.length);
+      calls.push({receiver:self,field:keys[0],value:bag[keys[0]],count:args.length,fail:throws});
       let value;
       try {
         value = Reflect.apply(fn,self,args);
@@ -133,18 +192,23 @@ export function observeDay(row, source, script, original, ctx) {
   assert.ok(errors.size > 0 && results.length > 0,path);
   assert.equal(checked.length,results.length,path);
   assert.equal(projected.length,zoned ? results.length : 0,path);
+  const argsCount = calls.map(call => call.count);
   assert.equal(argsCount.length,errors.size+results.length,path);
-  assert.equal(argsCount.length,source.match(/\.with\s*\(/g).length,path);
   assert.ok(argsCount.includes(1) && argsCount.includes(2),path);
   assert.equal(read(ctx,"calendar"),calendar,path);
   assert.equal(read(original,"calendar"),calendar,path);
   const policy = read(ctx,"options");
   for (const obj of options) assert.equal(obj,policy,path);
-  const names = [...source.matchAll(/\bconst\s+([a-zA-Z_$][\w$]*)\s*=\s*Temporal\./g)].map(m => m[1]);
-  assert.equal(names.length,initials.size,path);
+  const series = isSeries(path);
+  const {made,outer} = series ? sequence(path,source,calendar,ctx,original,initials,calls,results,errors)
+    : {made:0,outer:source};
+  if (!series) assert.equal(argsCount.length,source.match(/\.with\s*\(/g).length,path);
+  const names = [...outer.matchAll(/\bconst\s+([a-zA-Z_$][\w$]*)\s*=\s*Temporal\./g)].map(m => m[1]);
+  assert.equal(names.length+made,initials.size,path);
   for (const [i,[value,text]] of [...initials].entries()) {
     assert.equal(String(value),text,path);
-    assert.equal(read(ctx,names[i]),value,path);
-    assert.equal(String(read(original,names[i])),text,path);
+    if (i < made) continue;
+    assert.equal(read(ctx,names[i-made]),value,path);
+    assert.equal(String(read(original,names[i-made])),text,path);
   }
 }
