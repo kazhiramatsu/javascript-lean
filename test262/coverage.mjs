@@ -23,6 +23,7 @@ import { publicationPath, publicationProfile, validatePublication } from "./eval
 import { evalSpreadPath, validateEvalSpread } from "./call-eval-spread.mjs";
 import { annexNestedPath, validateAnnexNested } from "./annex-local-alias.mjs";
 import { uint8LimitDifference, validateUint8LimitDifference } from "./uint8-limit-difference.mjs";
+import { stackAccessProfile, validateStackAccess } from "./stack-access.mjs";
 import { emptySharedPath, validateEmptyShared } from "./buffer-slice-difference.mjs";
 import { atomicLockFreePath, validateAtomicLockFree } from "./atomic-lock-free-difference.mjs";
 import { atomicCapturedProfile, validateAtomicCaptured } from "./atomic-captured.mjs";
@@ -38,6 +39,7 @@ import { regExpSetFoldPath, validateRegExpSetFold } from "./regexp-set-fold.mjs"
 import { unicodeGap, validateUnicode } from "./identifiers.mjs";
 import { diagnosticReason, isDiagnostic, validateDiagnostic } from "./diagnostics.mjs";
 import { proxyWithDiagnostics, proxyWithProfile } from "./proxy-with.mjs";
+import { usingConstantDifference, validateUsingConstantDifference } from "./using-constant-difference.mjs";
 import { asyncDisposeMetadata, disposeDifference } from "./async-dispose.mjs";
 import { evalDifferences, evalMetadata, evalPaths, evalProfile } from "./eval-arguments.mjs";
 import { throwTypeProfile } from "./throw-type.mjs";
@@ -81,7 +83,9 @@ function add(group, row, proved) {
 // Check the same routing policy on source rows before launching proofs
 // and independently on the submitted receipts during collection.
 export function differenceMetadata(row,profile) {
-  if (mathSumProfile(row.path) || profile.startsWith("mathSum")) {
+  if (stackAccessProfile(row.path) || profile.startsWith("stackAccess")) {
+    validateStackAccess(row,profile);
+  } else if (mathSumProfile(row.path) || profile.startsWith("mathSum")) {
     validateMathSum(row,profile);
   } else if (Object.hasOwn(orderConflicts,profile)) {
     orderMetadata(row,profile);
@@ -97,6 +101,8 @@ export function differenceMetadata(row,profile) {
     validateExport(row,profile);
   } else if (deferredCall(profile)) {
     validateDeferredCall(row,profile);
+  } else if (profile === "usingConstantAsync") {
+    validateUsingConstantDifference(row,profile);
   } else if (profile === "asyncDisposeReturn") {
     assert.equal(row.path,disposeDifference);
     asyncDisposeMetadata(row,profile);
@@ -263,6 +269,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     assert.ok(!uint8LimitDifference(path),"unexpected Base64 capacity credit");
     assert.notEqual(path,emptySharedPath,"unexpected empty shared slice credit");
     assert.notEqual(path,atomicLockFreePath,"unexpected fractional atomic size credit");
+    assert.ok(!stackAccessProfile(path),"unexpected stack accessor credit " + path);
     assert.ok(!mathSumProfile(path),"unexpected precise sum credit for " + path);
     assert.ok(!atomicCapturedProfile(path),"unexpected atomic length credit for " + path);
     assert.ok(!atomicRevalidateDifference(path),"unexpected atomics credit for " + path);
@@ -272,6 +279,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     assert.ok(!callTailPath(path) && path !== evalSpreadPath && path !== bindingPath && path !== typedPath, "unexpected credit for " + path);
     assert.ok(path !== concatStepPath && !reentryPaths.includes(path) && !datePaths.includes(path) && path !== uninitializedDelete && !environmentChange(path) && !changedProperty(path) && !keyProfile(path) && !publicationPath(path) && !tailPath(path) && !regionPath(path) && !sumPath(path) && !variantPath(path) && !regExpSetFoldPath(path) && !unicodeGap.includes(path), "unexpected credit for " + path);
   }
+  assert.ok(!byPath.has(usingConstantDifference), "unexpected credit for " + usingConstantDifference);
   assert.ok(!byPath.has(disposeDifference), "unexpected credit for " + disposeDifference);
   for (const path of evalPaths) assert.ok(!byPath.has(path), "unexpected credit for " + path);
   const totals = empty(), sections = {}, phases = {}, pending = {}, modes = {};

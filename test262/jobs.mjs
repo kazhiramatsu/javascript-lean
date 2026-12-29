@@ -30,6 +30,8 @@ import { withMaskProfile, withMaskMetadata, monitorWithMask } from "./with-mask.
 import { namedScopeProfile, namedScopeMetadata, monitorNamedScope } from "./named-scope.mjs";
 import { constructMetadata, monitorConstruct } from "./async-construct.mjs";
 import { reentryMetadata, monitorReentry } from "./reentry.mjs";
+import { usingEvalStrings } from "./using-eval.mjs";
+import { usingMetadata, monitorUsing } from "./using.mjs";
 import { generatorResourceMetadata, monitorGeneratorResource } from "./generator-resource.mjs";
 import { asyncDisposeMetadata, monitorAsyncDispose } from "./async-dispose.mjs";
 import { fromHelpersMetadata, monitorFromHelpers } from "./from-helpers.mjs";
@@ -73,7 +75,8 @@ export function observeAsync(cases, harness) {
       assert.deepEqual(row.includes, ["isConstructor.js"], row.path);
     }
     const resourceEffect = resourceEffectMetadata(row,profile);
-    assert.ok(resourceEffect || constructorProbe || tryArgs || fromAsync || row.includes.length === 0 ||
+    const using = usingMetadata(row,profile) ? profile : null;
+    assert.ok(resourceEffect || using || constructorProbe || tryArgs || fromAsync || row.includes.length === 0 ||
       (row.includes.length === 1 && extras.includes(row.includes[0])) ||
       compareAndSequence(row.includes), row.path);
     assert.deepEqual(row.harness, [...helpers, ...row.includes], row.path);
@@ -119,7 +122,7 @@ export function observeAsync(cases, harness) {
       defaults: evalDefaultProfile(profile) ? evalDefaultMetadata(row,profile) : null,
       yieldMethod: profile === "asyncYieldMethod" ? yieldMethodMetadata(row) : null,
       yieldIdentifier, yieldFlow, yieldTicks: profile === "asyncYieldTicks",
-      directEval, construct, forbidden, fromSync, resources, dispose, fromHelpers, resourceLoop, interleaved, optionalAwait, chainAwait, reentry };
+      directEval, construct, forbidden, fromSync, resources, using, dispose, fromHelpers, resourceLoop, interleaved, optionalAwait, chainAwait, reentry };
   });
   // Let late unhandled rejections fail this child before reading the
   // count. No process-wide exception handler is added to the driver.
@@ -233,7 +236,10 @@ function captureCompletion(ctx,label,checkpoint,allAssertions,track,failures) {
       return;
     }
     assert.equal(errors.length, 0, "suppressed assertion in " + label);
-    if (doneArity !== undefined) assert.deepEqual(arities,[doneArity],label);
+    if (doneArity !== undefined) {
+      const detail = printed.filter(x => typeof x === "string").join(" ").slice(0,512);
+      assert.deepEqual(arities,[doneArity],detail ? label + " " + detail : label);
+    }
     if (exactDone) assert.deepEqual(events, [undefined], label);
     else assert.deepEqual(events.map(Boolean), [false], label);
     assert.deepEqual(printed, ["Test262:AsyncTestComplete"], label);
@@ -250,7 +256,8 @@ async function drain(test, mode, init, inspect = false) {
   const ctx = createContext({ report: unexpected, assertionFailure: unexpected }, {
     microtaskMode: "afterEvaluate",
     codeGeneration: {
-      strings: evalDefaultStrings(test.path,test.source,test.defaults) ||
+      strings: usingEvalStrings(test.path,test.source,test.using) ||
+        evalDefaultStrings(test.path,test.source,test.defaults) ||
         test.directEval === true || test.construct === true || test.named?.strings === true,
       wasm: false,
     },
@@ -258,7 +265,7 @@ async function drain(test, mode, init, inspect = false) {
   if (test.directEval) assert.equal("arguments" in ctx, false, test.path);
   for (const script of init) script.runInContext(ctx, { timeout: 1000 });
   const label = test.path + " (" + mode + ")";
-  const check = test.fromAsync || test.dispose || test.resources
+  const check = test.fromAsync || test.dispose || test.resources || test.using
     ? completionMonitor(ctx,label,false,undefined,false,true,test.doneArity)
     : test.relationBrand ? completionMonitor(ctx,label,false,test.relationBrand.probes,false,true,1)
     : test.atomicDeadline ? completionMonitor(ctx,label,false,test.atomicDeadline.probes,true,true,0,drainAtomicWait)
@@ -292,6 +299,7 @@ async function drain(test, mode, init, inspect = false) {
   const verifyOptionalAwait = test.optionalAwait ? monitorOptionalAwait(ctx,test.path) : null;
   const verifyInterleaved = test.interleaved ? monitorInterleaved(ctx,test.path) : null;
   const verifyResourceLoop = test.resourceLoop ? monitorForOfUsing(ctx,test.path) : null;
+  const verifyUsing = inspect && test.using ? monitorUsing(ctx,test.path,test.using,mode) : null;
   const verifyResources = inspect && test.resources ? monitorGeneratorResource(ctx,test.path,test.resources) : null;
   const verifyDispose = inspect && test.dispose ? monitorAsyncDispose(ctx,test.path,test.dispose) : null;
   const verifyFromHelpers = test.fromHelpers ? monitorFromHelpers(ctx,test.path) : null;
@@ -332,6 +340,7 @@ async function drain(test, mode, init, inspect = false) {
   verifyInterleaved?.(result);
   verifyOptionalAwait?.(result);
   verifyChainAwait?.(result);
+  verifyUsing?.(result);
   verifyResources?.(result);
   verifyDispose?.(result);
   verifyFromHelpers?.(result);
@@ -351,7 +360,7 @@ if (process.argv[1] === entry) {
     try {
       await drain(test, mode, init);
       pass = "inspection";
-      if (test.resources || test.dispose || test.fromAsync || test.resourceEffect || test.atomicImmediate || test.atomicNotify || test.atomicDeadline) await drain(test, mode, init, true);
+      if (test.using || test.resources || test.dispose || test.fromAsync || test.resourceEffect || test.atomicImmediate || test.atomicNotify || test.atomicDeadline) await drain(test, mode, init, true);
     } catch (error) {
       console.error("Failed async Script",test.path,mode,pass);
       throw error;

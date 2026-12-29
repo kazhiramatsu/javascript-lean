@@ -1,6 +1,13 @@
 import Test262TemporalUnitOrder
 import Test262TemporalResolution
 import Test262TemporalWide
+import Test262TemporalCoercion
+import Test262TemporalCarry
+import Test262TemporalAligned
+import Test262TemporalSlot
+import Test262TemporalLeap
+import Test262TemporalFast
+import Test262TemporalEpoch
 import Test262TemporalPrecision
 import Lean.Data.Json
 
@@ -28,6 +35,60 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TemporalWide.lexAll body | none
     let p ← TemporalWide.parse ts
     guard (TemporalWide.check p)
+    return kind
+  | ["temporalCoercion"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalCoercion.lexAll body | none
+    let p ← TemporalCoercion.parse ts
+    guard (TemporalCoercion.check p)
+    return kind
+  | ["temporalCarry"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalCarry.lexAll body | none
+    let p ← TemporalCarry.parse ts
+    guard (TemporalCarry.check p)
+    return kind
+  | ["temporalAligned"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalAligned.lexAll body | none
+    let p ← TemporalAligned.parse ts
+    guard (TemporalAligned.check p)
+    return kind
+  | ["temporalSlot"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalSlot.lexAll body | none
+    let p ← TemporalSlot.parse ts
+    guard (TemporalSlot.check p)
+    return kind
+  | ["temporalLeapHelper"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalLeap.lexAll body | none
+    let p ← TemporalLeap.parse ts
+    guard (TemporalLeap.check true p)
+    return kind
+  | ["temporalLeap"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalLeap.lexAll body | none
+    let p ← TemporalLeap.parse ts
+    guard (TemporalLeap.check false p)
+    return kind
+  | ["temporalFast"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalFast.lexAll body | none
+    let p ← TemporalFast.parse ts
+    guard (TemporalFast.check p)
+    return kind
+  | ["temporalEpochHelper"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalEpoch.lexAll body | none
+    let p ← TemporalEpoch.parse ts
+    guard (TemporalEpoch.check true p)
+    return kind
+  | ["temporalEpoch"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalEpoch.lexAll body | none
+    let p ← TemporalEpoch.parse ts
+    guard (TemporalEpoch.check false p)
     return kind
   | ["temporalPrecision"] => do
     guard (headerOK header)

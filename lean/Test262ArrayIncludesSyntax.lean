@@ -1,3 +1,4 @@
+import Test262IteratorStreamOperands
 import ObjectArrayIncludes
 import ObjectProxyDispatch
 import ObjectDefineProperty

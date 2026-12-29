@@ -1,3 +1,4 @@
+import Test262DescriptorRules
 import Test262ArraySizeRealm
 import ObjectArrayBlockedLength
 import ObjectCollectDescriptors

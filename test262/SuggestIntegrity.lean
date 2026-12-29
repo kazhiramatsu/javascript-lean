@@ -86,6 +86,27 @@ import Test262DateSubclass
 import Test262ProxyUpdate
 import Test262DatePattern
 import Test262ProxyRemove
+import Test262DatePatternZone
+import Test262ProxyInspect
+import Test262DateYearZero
+import Test262ProxyNames
+import Test262DateRoundTrip
+import Test262ProxyRevoke
+import Test262StringPatternSearch
+import Test262StringPatternMatch
+import Test262StringPatternCursor
+import Test262StringPatternObject
+import Test262StringPatternBorrow
+import Test262StringPatternTemplate
+import Test262StringPatternCallback
+import Test262StringPatternOrder
+import Test262StringCodes
+import Test262StringCodeUnits
+import Test262StringCodeAlias
+import Test262StringCodeGetter
+import Test262StringCodeZero
+import Test262StringCodeHooks
+import Test262StringRaw
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -657,6 +678,150 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := ProxyRemove.lexAll body | none
     let xs ← ProxyRemove.parse ts
     guard (ProxyRemove.verify true xs)
+    return kind
+  | ["datePatternZone"] => do
+    guard (headerOK header)
+    let .ok ts := DatePatternZone.lexAll body | none
+    let p ← DatePatternZone.parse ts
+    guard (DatePatternZone.check p)
+    return kind
+  | ["proxyInspect"] => do
+    guard (headerOK header)
+    let .ok ts := ProxyInspect.lexAll body | none
+    let xs ← ProxyInspect.parse ts
+    guard (ProxyInspect.verify .bare xs)
+    return kind
+  | ["proxyInspectHelper"] => do
+    guard (headerOK header)
+    let .ok ts := ProxyInspect.lexAll body | none
+    let xs ← ProxyInspect.parse ts
+    guard (ProxyInspect.verify .helpers xs)
+    return kind
+  | ["proxyInspectArray"] => do
+    guard (headerOK header)
+    let .ok ts := ProxyInspect.lexAll body | none
+    let xs ← ProxyInspect.parse ts
+    guard (ProxyInspect.verify .compare xs)
+    return kind
+  | ["dateYearZero"] => do
+    guard (headerOK header)
+    let .ok ts := DateYearZero.lexAll body | none
+    let p ← DateYearZero.parse ts
+    guard (DateYearZero.check p)
+    return kind
+  | ["proxyNames"] => do
+    guard (headerOK header)
+    let .ok ts := ProxyNames.lexAll body | none
+    let xs ← ProxyNames.parse ts
+    guard (ProxyNames.verify false xs)
+    return kind
+  | ["proxyNamesArray"] => do
+    guard (headerOK header)
+    let .ok ts := ProxyNames.lexAll body | none
+    let xs ← ProxyNames.parse ts
+    guard (ProxyNames.verify true xs)
+    return kind
+  | ["dateRoundTrip"] => do
+    guard (headerOK header)
+    let .ok ts := DateRoundTrip.lexAll body | none
+    let p ← DateRoundTrip.parse ts
+    guard (DateRoundTrip.check p)
+    return kind
+  | ["proxyRevoke"] => do
+    guard (headerOK header)
+    let .ok ts := ProxyRevoke.lexAll body | none
+    let xs ← ProxyRevoke.parse ts
+    guard (ProxyRevoke.verify xs)
+    return kind
+  | ["stringPatternSearch"] => do
+    guard (headerOK header)
+    let .ok ts := StringPatternSearch.lexAll body | none
+    let p ← StringPatternSearch.parse ts
+    guard (StringPatternSearch.check p)
+    return kind
+  | ["stringPatternMatch"] => do
+    guard (headerOK header)
+    let .ok ts := StringPatternMatch.lexAll body | none
+    let p ← StringPatternMatch.parse ts
+    guard (StringPatternMatch.check p)
+    return kind
+  | ["stringPatternCursor"] => do
+    guard (headerOK header)
+    let .ok ts := StringPatternCursor.lexAll body | none
+    let p ← StringPatternCursor.parse ts
+    guard (StringPatternCursor.check p)
+    return kind
+  | ["stringPatternObject"] => do
+    guard (headerOK header)
+    let .ok ts := StringPatternObject.lexAll body | none
+    let p ← StringPatternObject.parse ts
+    guard (StringPatternObject.check p)
+    return kind
+  | ["stringPatternBorrow"] => do
+    guard (headerOK header)
+    let .ok ts := StringPatternBorrow.lexAll body | none
+    let p ← StringPatternBorrow.parse ts
+    guard (StringPatternBorrow.check p)
+    return kind
+  | ["stringPatternTemplate"] => do
+    guard (headerOK header)
+    let .ok ts := StringPatternTemplate.lexAll body | none
+    let p ← StringPatternTemplate.parse ts
+    guard (StringPatternTemplate.check p)
+    return kind
+  | ["stringPatternCallback"] => do
+    guard (headerOK header)
+    let .ok ts := StringPatternCallback.lexAll body | none
+    let p ← StringPatternCallback.parse ts
+    guard (StringPatternCallback.check p)
+    return kind
+  | ["stringPatternOrder"] => do
+    guard (headerOK header)
+    let .ok ts := StringPatternOrder.lexAll body | none
+    let p ← StringPatternOrder.parse ts
+    guard (StringPatternOrder.check p)
+    return kind
+  | ["stringCodes"] => do
+    guard (headerOK header)
+    let .ok ts := StringCodes.lexAll body | none
+    let p ← StringCodes.parse ts
+    guard (StringCodes.check p)
+    return kind
+  | ["stringCodeUnits"] => do
+    guard (headerOK header)
+    let .ok ts := StringCodeUnits.lexAll body | none
+    let p ← StringCodeUnits.parse ts
+    guard (StringCodeUnits.check p)
+    return kind
+  | ["stringCodeAlias"] => do
+    guard (headerOK header)
+    let .ok ts := StringCodeAlias.lexAll body | none
+    let p ← StringCodeAlias.parse ts
+    guard (StringCodeAlias.check p)
+    return kind
+  | ["stringCodeGetter"] => do
+    guard (headerOK header)
+    let .ok ts := StringCodeGetter.lexAll body | none
+    let p ← StringCodeGetter.parse ts
+    guard (StringCodeGetter.check p)
+    return kind
+  | ["stringCodeZero"] => do
+    guard (headerOK header)
+    let .ok ts := StringCodeZero.lexAll body | none
+    let p ← StringCodeZero.parse ts
+    guard (StringCodeZero.check p)
+    return kind
+  | ["stringCodeHooks"] => do
+    guard (headerOK header)
+    let .ok ts := StringCodeHooks.lexAll body | none
+    let p ← StringCodeHooks.parse ts
+    guard (StringCodeHooks.check p)
+    return kind
+  | ["stringRaw"] => do
+    guard (headerOK header)
+    let .ok ts := StringRaw.lexAll body | none
+    let p ← StringRaw.parse ts
+    guard (StringRaw.check p)
     return kind
   | _ => none
 

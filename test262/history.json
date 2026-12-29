@@ -352,6 +352,13 @@
       "provedVariants": 89384,
       "digest": "2ec18790f1d580c5f77c6dd13b4be5c58c689c6ecfc7e6032bd9aabf4e7b48a7",
       "date": "2026-12-30"
+    },
+    {
+      "label": "46797 files and temporal rounding",
+      "proved": 46797,
+      "provedVariants": 90006,
+      "digest": "d4a850aa77860509b2dd304a2b69b37e8025ae2edac14376f1f13e2761720a7d",
+      "date": "2026-12-30"
     }
   ]
 }

@@ -1,6 +1,6 @@
 {
   "revision": "3bdf15a6e251c469fea90cc613486b84272785a7",
-  "digest": "2ec18790f1d580c5f77c6dd13b4be5c58c689c6ecfc7e6032bd9aabf4e7b48a7",
+  "digest": "d4a850aa77860509b2dd304a2b69b37e8025ae2edac14376f1f13e2761720a7d",
   "fixtures": 314,
   "queue": {
     "native": {
@@ -23,10 +23,10 @@
   "helpers": 44,
   "totals": {
     "files": 54112,
-    "proved": 46480,
-    "remaining": 7632,
+    "proved": 46797,
+    "remaining": 7315,
     "variants": 103972,
-    "provedVariants": 89384
+    "provedVariants": 90006
   },
   "sections": {
     "annexB": {
@@ -38,10 +38,10 @@
     },
     "built-ins": {
       "files": 24008,
-      "proved": 20513,
-      "remaining": 3495,
+      "proved": 20830,
+      "remaining": 3178,
       "variants": 47703,
-      "provedVariants": 40811
+      "provedVariants": 41433
     },
     "harness": {
       "files": 119,
@@ -75,10 +75,10 @@
   "phases": {
     "positive": {
       "files": 49225,
-      "proved": 41654,
-      "remaining": 7571,
+      "proved": 41971,
+      "remaining": 7254,
       "variants": 94907,
-      "provedVariants": 80427
+      "provedVariants": 81049
     },
     "runtime": {
       "files": 40,
@@ -105,11 +105,11 @@
   "modes": {
     "sloppy": {
       "required": 52552,
-      "proved": 45014
+      "proved": 45327
     },
     "strict": {
       "required": 50543,
-      "proved": 43518
+      "proved": 43827
     },
     "raw": {
       "required": 30,
@@ -156,8 +156,8 @@
   },
   "temporal": {
     "node": "v26.15.1",
-    "files": 4058,
-    "observations": 8116
+    "files": 4220,
+    "observations": 8440
   },
   "upsert": {
     "node": "v26.15.1",
@@ -176,13 +176,13 @@
     "observations": 78
   },
   "pending": {
-    "Synchronous script": 4249,
-    "Additional harness": 2099,
+    "Synchronous script": 4073,
+    "Additional harness": 1943,
     "Engine disagreement": 530,
     "Global binding": 2,
     "Declaration completion": 32,
-    "No engine result": 95,
-    "Implementation-defined approximation": 20,
+    "No engine result": 106,
+    "Implementation-defined approximation": 24,
     "Host assumption": 115,
     "Edition difference": 83,
     "Implementation-defined rendering": 28,
@@ -198,20 +198,20 @@
     "variants": 822
   },
   "unobserved": {
-    "files": 95,
-    "variants": 190
+    "files": 106,
+    "variants": 212
   },
   "findings": {
-    "files": 466,
-    "variants": 885
+    "files": 470,
+    "variants": 893
   },
   "kernel": {
-    "files": 47105,
-    "variants": 90396,
+    "files": 47433,
+    "variants": 91040,
     "phases": {
       "positive": {
-        "files": 42218,
-        "variants": 81331
+        "files": 42546,
+        "variants": 81975
       },
       "parse": {
         "files": 4813,

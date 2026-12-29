@@ -40,7 +40,51 @@ def summaryAndTools:
   and ((.modules | length) as $moduleCount | all(.moduleBuilds[]; . > 0 and . <= $moduleCount))
   and .workers >= 1 and (.workerMs | length) == .workers
   and .jobs >= 1 and .jobs <= 4 and .jobs == ((env.TEST262_EXPECT_JOBS // (.jobs | tostring)) | tonumber)
-  and .summary.divergences.files == 530 and .summary.divergences.variants == 822
+  and .summary.divergences.files == 566 and .summary.divergences.variants == 894
+  and ([.differences.proofs[] | select(.profile == "stackAccessFailure") | .path] | sort) ==
+    ["test/built-ins/Error/prototype/stack/setter-proxy-trap-rejects.js","test/built-ins/Error/prototype/stack/setter-proxy-trap-throws.js"]
+  and ([.differences.proofs[] | select(.profile == "stackAccessAround") | .path] | sort) ==
+    ["test/built-ins/Error/prototype/stack/setter-proxy-wrapping-prototype.js"]
+  and ([.differences.proofs[] | select(.profile == "stackAccessPair") | .path] | sort) ==
+    ["test/built-ins/Error/prototype/stack/setter-receiver-is-proxy.js"]
+  and ([.differences.proofs[] | select(.profile == "stackAccessTable") | .path] | sort) ==
+    ["test/built-ins/Error/prototype/stack/setter-creates-own-property.js","test/built-ins/Error/prototype/stack/setter-receiver-is-other-prototype.js"]
+  and ([.differences.proofs[] | select(.profile == "usingConstantAsync") | [.path,.sha256]] ==
+    [["test/language/statements/await-using/syntax/await-using-invalid-assignment-statement-body-for-of.js","5a9e595a0efaf3836c193e72fd81c3b7ac254b3b91a58d794870b37d0461b8cf"]])
+  and ([.differences.proofs[] | select(.profile == "stackAccessBorrow") | .path] | sort) ==
+    ["test/built-ins/Error/prototype/stack/setter-cross-realm.js"]
+  and ([.differences.proofs[] | select(.profile == "stackAccessDelete") | .path] | sort) ==
+    ["test/built-ins/Error/prototype/stack/setter-delete-round-trip.js"]
+  and ([.differences.proofs[] | select(.profile == "stackAccessAssign") | .path] | sort) ==
+    ["test/built-ins/Error/prototype/stack/setter-via-assignment.js"]
+  and ([.differences.proofs[] | select(.profile == "stackAccessData") | .path] | sort) ==
+    ["test/built-ins/Error/prototype/stack/setter-empty-string.js","test/built-ins/Error/prototype/stack/setter-existing-own-property.js","test/built-ins/Error/prototype/stack/setter-non-writable-stack.js"]
+  and ([.differences.proofs[] | select(.profile == "stackAccessOther") | .path] | sort) ==
+    ["test/built-ins/Error/prototype/stack/setter-non-error-receiver.js","test/built-ins/Error/prototype/stack/setter-receiver-is-null-proto.js"]
+  and ([.differences.proofs[] | select(.profile == "stackAccessGuard") | .path] | sort) ==
+    ["test/built-ins/Error/prototype/stack/setter-no-argument.js","test/built-ins/Error/prototype/stack/setter-non-extensible-receiver.js","test/built-ins/Error/prototype/stack/setter-non-string-value.js","test/built-ins/Error/prototype/stack/setter-own-accessor.js"]
+  and ([.differences.proofs[] | select(.profile == "stackAccessForeign") | .path] | sort) ==
+    ["test/built-ins/Error/prototype/stack/getter-cross-realm.js"]
+  and ([.differences.proofs[] | select(.profile == "stackAccessPlain") | .path] | sort) ==
+    ["test/built-ins/Error/prototype/stack/getter-no-error-data.js"]
+  and ([.differences.proofs[] | select(.profile == "stackAccessProxy") | .path] | sort) ==
+    ["test/built-ins/Error/prototype/stack/getter-receiver-is-proxy.js"]
+  and ([.differences.proofs[] | select(.profile == "stackAccessNative") | .path] | sort) ==
+    ["test/built-ins/Error/prototype/stack/getter-data-property-shadows.js","test/built-ins/Error/prototype/stack/getter-error-as-prototype.js","test/built-ins/Error/prototype/stack/getter-error-instance.js","test/built-ins/Error/prototype/stack/getter-error-prototype.js","test/built-ins/Error/prototype/stack/getter-foreign-new-target.js","test/built-ins/Error/prototype/stack/getter-subclass.js"]
+  and ([.differences.proofs[] | select(.profile == "stackAccessOwn") | .path] | sort) ==
+    ["test/built-ins/Error/prototype/stack/instance-no-own-stack.js"]
+  and ([.differences.proofs[] | select(.profile == "stackAccessNames") | .path] | sort) ==
+    ["test/built-ins/Error/prototype/stack/instance-not-enumerable.js"]
+  and ([.differences.proofs[] | select(.profile == "stackAccessProperty") | .path] | sort) ==
+    ["test/built-ins/Error/prototype/stack/prop-desc.js"]
+  and ([.differences.proofs[] | select(.profile == "stackAccessGet") | .path] | sort) ==
+    ["test/built-ins/Error/prototype/stack/getter-this-not-object.js"]
+  and ([.differences.proofs[] | select(.profile == "stackAccessGetCtor") | .path] | sort) ==
+    ["test/built-ins/Error/prototype/stack/getter-not-a-constructor.js"]
+  and ([.differences.proofs[] | select(.profile == "stackAccessSet") | .path] | sort) ==
+    ["test/built-ins/Error/prototype/stack/setter-receiver-is-prototype.js","test/built-ins/Error/prototype/stack/setter-this-not-object.js"]
+  and ([.differences.proofs[] | select(.profile == "stackAccessSetCtor") | .path] | sort) ==
+    ["test/built-ins/Error/prototype/stack/setter-not-a-constructor.js"]
   and ([.differences.proofs[] | select(.profile == "mathSumClose") | .path] | sort) ==
     ["test/built-ins/Math/sumPrecise/throws-on-non-number.js"]
   and ([.differences.proofs[] | select(.profile == "mathSumIterator") | .path] | sort) ==
@@ -71,7 +115,19 @@ def summaryAndTools:
     if (.profile | startswith("proxyWith")) then .modes == ["sloppy"] else true end)
   and ([.differences.proofs[] | select(.profile == "throwType")] | length) == 2
   and ([.differences.proofs[] | select(.profile == "throwTypeHelper")] | length) == 2
-  and .summary.unobserved.files == 106 and .summary.unobserved.variants == 212
+  and .summary.unobserved.files == 126 and .summary.unobserved.variants == 252
+  and ([.kernelOnly.proofs[] | select(.profile == "promiseDictionaryGate" and (.audit | length) == 1
+    and .modes == ["sloppy","strict"]) | .path] | sort) ==
+    ["test/built-ins/Promise/allKeyed/capability-executor-not-callable.js","test/built-ins/Promise/allKeyed/ctx-ctor-constructed.js","test/built-ins/Promise/allKeyed/ctx-ctor-throws.js","test/built-ins/Promise/allKeyed/ctx-non-ctor.js","test/built-ins/Promise/allSettledKeyed/capability-executor-not-callable.js","test/built-ins/Promise/allSettledKeyed/ctx-ctor-constructed.js","test/built-ins/Promise/allSettledKeyed/ctx-ctor-throws.js","test/built-ins/Promise/allSettledKeyed/ctx-non-ctor.js"]
+  and ([.kernelOnly.proofs[] | select(.profile == "promiseDictionarySurface" and (.audit | length) == 1
+    and .modes == ["sloppy","strict"]) | .path] | sort) ==
+    ["test/built-ins/Promise/allKeyed/extensible.js","test/built-ins/Promise/allKeyed/proto.js","test/built-ins/Promise/allSettledKeyed/extensible.js","test/built-ins/Promise/allSettledKeyed/proto.js"]
+  and ([.kernelOnly.proofs[] | select(.profile == "promiseDictionarySurfaceProperty" and (.audit | length) == 1
+    and .modes == ["sloppy","strict"]) | .path] | sort) ==
+    ["test/built-ins/Promise/allKeyed/length.js","test/built-ins/Promise/allKeyed/name.js","test/built-ins/Promise/allKeyed/prop-desc.js","test/built-ins/Promise/allSettledKeyed/length.js","test/built-ins/Promise/allSettledKeyed/name.js","test/built-ins/Promise/allSettledKeyed/prop-desc.js"]
+  and ([.kernelOnly.proofs[] | select(.profile == "promiseDictionarySurfaceConstruct" and (.audit | length) == 1
+    and .modes == ["sloppy","strict"]) | .path] | sort) ==
+    ["test/built-ins/Promise/allKeyed/not-a-constructor.js","test/built-ins/Promise/allSettledKeyed/not-a-constructor.js"]
   and ([.kernelOnly.proofs[] | select(.profile == "iteratorZipBasic" and (.audit | length) == 1
     and .modes == ["sloppy","strict"])] | length) == 6
   and ([.kernelOnly.proofs[] | select(.profile == "iteratorZipPadding" and (.audit | length) == 1
@@ -168,6 +224,7 @@ def syntaxAndObjects:
     .bytes == 20501 and .audit["JsProof.Test262.ByteConversionValues.verified"] == ["propext"])
   and .profiles.dataViewConversion.files >= 10 and .profiles.dataViewConversion.variants >= 20
   and .profiles.typedArrayConversion.files >= 8 and .profiles.typedArrayConversion.variants >= 16
+  and .profiles.promiseDictionarySurfaceTry.files >= 1 and .profiles.promiseDictionarySurfaceTry.variants == 2 * .profiles.promiseDictionarySurfaceTry.files
   and .profiles.promiseStatic.files >= 37 and .profiles.promiseStatic.variants >= 74
   and .profiles.promiseExecutor.files >= 18 and .profiles.promiseExecutor.variants >= 36
   and .profiles.promiseBarrier.files >= 19 and .profiles.promiseBarrier.variants >= 38
@@ -630,6 +687,15 @@ def classesAndIterators:
   and .profiles.temporalUnitOrder.files >= 12 and .profiles.temporalUnitOrder.variants == 2 * .profiles.temporalUnitOrder.files
   and .profiles.temporalResolution.files >= 24 and .profiles.temporalResolution.variants == 2 * .profiles.temporalResolution.files
   and .profiles.temporalWide.files >= 6 and .profiles.temporalWide.variants == 2 * .profiles.temporalWide.files
+  and .profiles.temporalCoercion.files >= 12 and .profiles.temporalCoercion.variants == 2 * .profiles.temporalCoercion.files
+  and .profiles.temporalCarry.files >= 12 and .profiles.temporalCarry.variants == 2 * .profiles.temporalCarry.files
+  and .profiles.temporalAligned.files >= 8 and .profiles.temporalAligned.variants == 2 * .profiles.temporalAligned.files
+  and .profiles.temporalSlot.files >= 25 and .profiles.temporalSlot.variants == 2 * .profiles.temporalSlot.files
+  and .profiles.temporalLeap.files >= 16 and .profiles.temporalLeap.variants == 2 * .profiles.temporalLeap.files
+  and .profiles.temporalLeapHelper.files >= 16 and .profiles.temporalLeapHelper.variants == 2 * .profiles.temporalLeapHelper.files
+  and .profiles.temporalFast.files >= 16 and .profiles.temporalFast.variants == 2 * .profiles.temporalFast.files
+  and .profiles.temporalEpoch.files >= 10 and .profiles.temporalEpoch.variants == 2 * .profiles.temporalEpoch.files
+  and .profiles.temporalEpochHelper.files >= 16 and .profiles.temporalEpochHelper.variants == 2 * .profiles.temporalEpochHelper.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
   and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
   and .profiles.temporalPrecisionHelper.files >= 111 and .profiles.temporalPrecisionHelper.variants == 2 * .profiles.temporalPrecisionHelper.files
@@ -819,6 +885,36 @@ def regularExpressionsAndScopes:
   and .profiles.generatorGoalIntrinsic.files >= 1 and .profiles.generatorGoalIntrinsic.variants == 2 * .profiles.generatorGoalIntrinsic.files
   and .profiles.asiCall.files >= 11 and .profiles.asiCall.variants == 2 * .profiles.asiCall.files
   and .profiles.asiFlow.files >= 56 and .profiles.asiFlow.variants == 2 * .profiles.asiFlow.files
+  and .profiles.usingScope.files >= 9 and .profiles.usingScope.variants == 2 * .profiles.usingScope.files
+  and .profiles.usingScopeAsync.files >= 12 and .profiles.usingScopeAsync.variants == 2 * .profiles.usingScopeAsync.files
+  and .profiles.usingCheckpoint.files >= 2 and .profiles.usingCheckpoint.variants == 2 * .profiles.usingCheckpoint.files
+  and .profiles.usingInvalid.files >= 5 and .profiles.usingInvalid.variants == 2 * .profiles.usingInvalid.files
+  and .profiles.usingInvalidAsync.files >= 8 and .profiles.usingInvalidAsync.variants == 2 * .profiles.usingInvalidAsync.files
+  and .profiles.usingOrder.files >= 3 and .profiles.usingOrder.variants == 2 * .profiles.usingOrder.files
+  and .profiles.usingOrderAsync.files >= 3 and .profiles.usingOrderAsync.variants == 2 * .profiles.usingOrderAsync.files
+  and .profiles.usingAccess.files >= 5 and .profiles.usingAccess.variants == 2 * .profiles.usingAccess.files
+  and .profiles.usingAccessAsync.files >= 10 and .profiles.usingAccessAsync.variants == 2 * .profiles.usingAccessAsync.files
+  and .profiles.usingAccessOrder.files >= 3 and .profiles.usingAccessOrder.variants == 2 * .profiles.usingAccessOrder.files
+  and .profiles.usingThrow.files >= 2 and .profiles.usingThrow.variants == 2 * .profiles.usingThrow.files
+  and .profiles.usingThrowAsync.files >= 2 and .profiles.usingThrowAsync.variants == 2 * .profiles.usingThrowAsync.files
+  and .profiles.usingAborted.files >= 2 and .profiles.usingAborted.variants == 2 * .profiles.usingAborted.files
+  and .profiles.usingAbortedAsync.files >= 4 and .profiles.usingAbortedAsync.variants == 2 * .profiles.usingAbortedAsync.files
+  and .profiles.usingLoop.files >= 2 and .profiles.usingLoop.variants == 2 * .profiles.usingLoop.files
+  and .profiles.usingLoopAsync.files >= 4 and .profiles.usingLoopAsync.variants == 2 * .profiles.usingLoopAsync.files
+  and .profiles.usingSuspend.files >= 3 and .profiles.usingSuspend.variants == 2 * .profiles.usingSuspend.files
+  and .profiles.usingName.files >= 5 and .profiles.usingName.variants == 2 * .profiles.usingName.files
+  and .profiles.usingNameAsync.files >= 5 and .profiles.usingNameAsync.variants == 2 * .profiles.usingNameAsync.files
+  and .profiles.usingSyntax.files >= 1 and .profiles.usingSyntax.variants == 2 * .profiles.usingSyntax.files
+  and .profiles.usingSyntaxAsync.files >= 1 and .profiles.usingSyntaxAsync.variants == 2 * .profiles.usingSyntaxAsync.files
+  and .profiles.usingSyntaxSloppy.files >= 1 and .profiles.usingSyntaxSloppy.variants == .profiles.usingSyntaxSloppy.files
+  and .profiles.usingSyntaxSloppyAsync.files >= 1 and .profiles.usingSyntaxSloppyAsync.variants == .profiles.usingSyntaxSloppyAsync.files
+  and .profiles.usingConstant.files >= 2 and .profiles.usingConstant.variants == 2 * .profiles.usingConstant.files
+  and .profiles.usingConstantAsync.files >= 1 and .profiles.usingConstantAsync.variants == 2 * .profiles.usingConstantAsync.files
+  and .profiles.usingEval.files >= 1 and .profiles.usingEval.variants == 2 * .profiles.usingEval.files
+  and .profiles.usingEvalAsync.files >= 1 and .profiles.usingEvalAsync.variants == 2 * .profiles.usingEvalAsync.files
+  and .profiles.usingShadow.files >= 1 and .profiles.usingShadow.variants == 2 * .profiles.usingShadow.files
+  and .profiles.usingShadowAsync.files >= 1 and .profiles.usingShadowAsync.variants == 2 * .profiles.usingShadowAsync.files
+  and .profiles.usingThen.files >= 1 and .profiles.usingThen.variants == 2 * .profiles.usingThen.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -1281,6 +1377,30 @@ def callbacksAndDescriptors:
   and .profiles.proxyRemove.files >= 3 and .profiles.proxyRemove.variants == 2 * .profiles.proxyRemove.files
   and .profiles.proxyRemoveSloppy.files >= 1 and .profiles.proxyRemoveSloppy.variants == .profiles.proxyRemoveSloppy.files
   and .profiles.proxyRemoveStrict.files >= 1 and .profiles.proxyRemoveStrict.variants == .profiles.proxyRemoveStrict.files
+  and .profiles.datePatternZone.files >= 2 and .profiles.datePatternZone.variants == 2 * .profiles.datePatternZone.files
+  and .profiles.proxyInspect.files >= 1 and .profiles.proxyInspect.variants == 2 * .profiles.proxyInspect.files
+  and .profiles.proxyInspectHelper.files >= 7 and .profiles.proxyInspectHelper.variants == 2 * .profiles.proxyInspectHelper.files
+  and .profiles.proxyInspectArray.files >= 1 and .profiles.proxyInspectArray.variants == 2 * .profiles.proxyInspectArray.files
+  and .profiles.dateYearZero.files >= 2 and .profiles.dateYearZero.variants == 2 * .profiles.dateYearZero.files
+  and .profiles.proxyNames.files >= 1 and .profiles.proxyNames.variants == 2 * .profiles.proxyNames.files
+  and .profiles.proxyNamesArray.files >= 3 and .profiles.proxyNamesArray.variants == 2 * .profiles.proxyNamesArray.files
+  and .profiles.dateRoundTrip.files >= 1 and .profiles.dateRoundTrip.variants == 2 * .profiles.dateRoundTrip.files
+  and .profiles.proxyRevoke.files >= 1 and .profiles.proxyRevoke.variants == .profiles.proxyRevoke.files
+  and .profiles.stringPatternSearch.files >= 11 and .profiles.stringPatternSearch.variants == 2 * .profiles.stringPatternSearch.files
+  and .profiles.stringPatternMatch.files >= 7 and .profiles.stringPatternMatch.variants == 2 * .profiles.stringPatternMatch.files
+  and .profiles.stringPatternCursor.files >= 9 and .profiles.stringPatternCursor.variants == 2 * .profiles.stringPatternCursor.files
+  and .profiles.stringPatternObject.files >= 10 and .profiles.stringPatternObject.variants == 2 * .profiles.stringPatternObject.files
+  and .profiles.stringPatternBorrow.files >= 7 and .profiles.stringPatternBorrow.variants == 2 * .profiles.stringPatternBorrow.files
+  and .profiles.stringPatternTemplate.files >= 14 and .profiles.stringPatternTemplate.variants == 2 * .profiles.stringPatternTemplate.files
+  and .profiles.stringPatternCallback.files >= 4 and .profiles.stringPatternCallback.variants == 2 * .profiles.stringPatternCallback.files
+  and .profiles.stringPatternOrder.files >= 4 and .profiles.stringPatternOrder.variants == 2 * .profiles.stringPatternOrder.files
+  and .profiles.stringCodes.files >= 10 and .profiles.stringCodes.variants == 2 * .profiles.stringCodes.files
+  and .profiles.stringCodeUnits.files >= 6 and .profiles.stringCodeUnits.variants == 2 * .profiles.stringCodeUnits.files
+  and .profiles.stringCodeAlias.files >= 3 and .profiles.stringCodeAlias.variants == 2 * .profiles.stringCodeAlias.files
+  and .profiles.stringCodeGetter.files >= 1 and .profiles.stringCodeGetter.variants == 2 * .profiles.stringCodeGetter.files
+  and .profiles.stringCodeZero.files >= 1 and .profiles.stringCodeZero.variants == 2 * .profiles.stringCodeZero.files
+  and .profiles.stringCodeHooks.files >= 1 and .profiles.stringCodeHooks.variants == 2 * .profiles.stringCodeHooks.files
+  and .profiles.stringRaw.files >= 19 and .profiles.stringRaw.variants == 2 * .profiles.stringRaw.files
   and .profiles.descriptorFlow.files >= 18 and .profiles.descriptorFlow.variants == 2 * .profiles.descriptorFlow.files
   and .profiles.descriptorFlowHelper.files >= 14 and .profiles.descriptorFlowHelper.variants == 2 * .profiles.descriptorFlowHelper.files
   and .profiles.statementPair.files >= 32 and .profiles.statementPair.variants == 2 * .profiles.statementPair.files
@@ -1911,6 +2031,21 @@ def typedArraysAndOperators:
   and .profiles.errorAbrupt.files >= 9 and .profiles.errorAbrupt.variants == 2 * .profiles.errorAbrupt.files
   and .profiles.errorPrototype.files >= 6 and .profiles.errorPrototype.variants == 2 * .profiles.errorPrototype.files
   and .profiles.errorPrototypeProperty.files >= 2 and .profiles.errorPrototypeProperty.variants == 2 * .profiles.errorPrototypeProperty.files
+  and .profiles.errorIdentity.files >= 8 and .profiles.errorIdentity.variants == 2 * .profiles.errorIdentity.files
+  and .profiles.errorIdentityConstructor.files >= 1 and .profiles.errorIdentityConstructor.variants == 2 * .profiles.errorIdentityConstructor.files
+  and .profiles.errorIdentityCross.files >= 1 and .profiles.errorIdentityCross.variants == 2 * .profiles.errorIdentityCross.files
+  and .profiles.errorIdentityDynamic.files >= 1 and .profiles.errorIdentityDynamic.variants == 2 * .profiles.errorIdentityDynamic.files
+  and .profiles.errorCause.files >= 3 and .profiles.errorCause.variants == 2 * .profiles.errorCause.files
+  and .profiles.errorCauseNative.files >= 2 and .profiles.errorCauseNative.variants == 2 * .profiles.errorCauseNative.files
+  and .profiles.errorSequence.files >= 3 and .profiles.errorSequence.variants == 2 * .profiles.errorSequence.files
+  and .profiles.errorSequenceArray.files >= 1 and .profiles.errorSequenceArray.variants == 2 * .profiles.errorSequenceArray.files
+  and .profiles.aggregateFields.files >= 2 and .profiles.aggregateFields.variants == 2 * .profiles.aggregateFields.files
+  and .profiles.aggregateFieldsProperty.files >= 4 and .profiles.aggregateFieldsProperty.variants == 2 * .profiles.aggregateFieldsProperty.files
+  and .profiles.aggregateTarget.files >= 3 and .profiles.aggregateTarget.variants == 2 * .profiles.aggregateTarget.files
+  and .profiles.aggregateTargetEval.files >= 1 and .profiles.aggregateTargetEval.variants == 2 * .profiles.aggregateTargetEval.files
+  and .profiles.aggregateIter.files >= 1 and .profiles.aggregateIter.variants == 2 * .profiles.aggregateIter.files
+  and .profiles.aggregateIterArray.files >= 1 and .profiles.aggregateIterArray.variants == 2 * .profiles.aggregateIterArray.files
+  and .profiles.aggregateIterOrder.files >= 1 and .profiles.aggregateIterOrder.variants == 2 * .profiles.aggregateIterOrder.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -2350,7 +2485,10 @@ def modesAndDiagnostics:
   and ([.diagnostics.proofs[] | select(.profile == "annexGlobalCompletion")] | length) == 8
   and ([.diagnostics.proofs[] | select(.profile == "annexScriptCompletion")] | length) == 24
   and ([.diagnostics.proofs[] | select(.profile == "blockSwitchResult")] | length) == 2
-  and .summary.pending["Enumeration order"] == 1
+  and .summary.pending["Enumeration order"] == 2
+  and ([.diagnostics.proofs[] | select(.profile == "proxyEnumerate")] as $cases
+    | ($cases | length) == 1 and ($cases | all(.modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$")))))
   and ([.diagnostics.proofs[] | select(.profile == "forInResize")] | length) == 1
   and .summary.pending["Implementation-defined approximation"] == 24
   and ([.diagnostics.proofs[] | select(.profile == "mathApprox")] as $cases
@@ -2436,7 +2574,10 @@ def modesAndDiagnostics:
     | ($exp | length) == 2 and all($exp[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "sineAccuracyDiagnostic")] | length) == 1
-  and .summary.pending["Host assumption"] == 115
+  and .summary.pending["Host assumption"] == 116
+  and ([.diagnostics.proofs[] | select(.profile == "dateClockPair")] as $cases
+    | ($cases | length) == 1 and all($cases[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "asyncAtomicPair")] as $pairs
     | ($pairs | length) == 4 and all($pairs[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
@@ -2644,7 +2785,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 12709 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 12985 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1
@@ -2686,8 +2827,29 @@ def comparisonsAndAudits:
          .profile == "dynamicDeferredDormant" or .profile == "dynamicDeferredClosure" or .profile == "dynamicDeferredLeaf" or .profile == "asyncDeferredAbrupt" or
          .profile == "mathSum" or
          .profile == "mathSumIterator" or
+         .profile == "stackAccessGet" or
+         .profile == "stackAccessGetCtor" or
+         .profile == "stackAccessSet" or
+         .profile == "stackAccessSetCtor" or
+         .profile == "stackAccessOwn" or
+         .profile == "stackAccessNames" or
+         .profile == "stackAccessProperty" or
+         .profile == "stackAccessNative" or
+         .profile == "stackAccessForeign" or
+         .profile == "stackAccessPlain" or
+         .profile == "stackAccessProxy" or
+         .profile == "stackAccessGuard" or
+         .profile == "stackAccessData" or
+         .profile == "stackAccessOther" or
+         .profile == "stackAccessBorrow" or
+         .profile == "stackAccessDelete" or
+         .profile == "stackAccessAssign" or
+         .profile == "stackAccessTable" or
+         .profile == "stackAccessFailure" or
+         .profile == "stackAccessAround" or
+         .profile == "stackAccessPair" or
          .profile == "mathSumClose" or
-         .profile == "throwType" or .profile == "throwTypeHelper" or .profile == "typedSpeciesRegionArgs" or .profile == "typedWithResize" or .profile == "atomicRevalidate" or .profile == "asyncDisposeReturn" or .profile == "typedImmutableUint8" or .profile == "uint8Limit" or .profile == "bufferSlice" or .profile == "atomicLockFree" or .profile == "atomicCaptured" or .profile == "atomicCapturedDetach" or .profile == "evalSpread") then
+         .profile == "throwType" or .profile == "throwTypeHelper" or .profile == "typedSpeciesRegionArgs" or .profile == "typedWithResize" or .profile == "atomicRevalidate" or .profile == "usingConstantAsync" or .profile == "asyncDisposeReturn" or .profile == "typedImmutableUint8" or .profile == "uint8Limit" or .profile == "bufferSlice" or .profile == "atomicLockFree" or .profile == "atomicCaptured" or .profile == "atomicCapturedDetach" or .profile == "evalSpread") then
        .modes == ["sloppy","strict"] and (.audit | length) == 1 and
          (.audit | keys[0] | test("^Case[0-9]+[.]proved$"))
      elif .profile == "callTailStrict" then

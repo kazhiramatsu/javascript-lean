@@ -5,8 +5,88 @@ import { regExpPairCapabilities } from "./regexp-pair-edition.mjs";
 import { regExpSetFoldCapabilities as foldedSets } from "./regexp-set-fold.mjs";
 import { spawnSync } from "node:child_process";
 
+function usingConstantCapabilities() {
+  const results = [];
+  for (const mode of ["sloppy","strict"]) {
+    for (const head of ["const","using","await using"]) {
+      for (const instrument of [false,true]) {
+        const ctx = createContext({},{
+          microtaskMode:"afterEvaluate",codeGeneration:{strings:false,wasm:false}
+        });
+        const script = new Script(`
+          ${mode === "strict" ? '"use strict";' : ''}
+          const log = [];
+          const result = {log};
+          ${instrument ? `
+          const iter = Object.getPrototypeOf([][Symbol.iterator]());
+          Object.defineProperty(iter,"return",{ configurable:true,get() {
+            log.push("close");
+            return undefined;
+          }});
+          ` : ""}
+          (async function(){
+            for (${head} item of [null]) {
+              Promise.resolve().then(()=>log.push("checkpoint"));
+              const replacement = {[Symbol.dispose](){log.push("replacement.disposed")}};
+              log.push("enter");
+              try {
+                item = replacement;
+                log.push(item === replacement ? "written" : "ignored");
+              } catch (e) {
+                log.push("write:" + e.constructor.name);
+                throw e;
+              }
+            }
+            log.push("finished");
+          })().then(
+            x => { result.fulfilled = x === undefined; log.push("fulfilled") },
+            e => { result.rejected = {name:e.constructor.name,message:e.message}; log.push("rejected") }
+          );
+          log.push("returned");
+          result;
+        `,{filename:"immutable-resource-probe.js"});
+        const observed = script.runInContext(ctx,{timeout:1000});
+        results.push({mode,head,instrument,...JSON.parse(JSON.stringify(observed))});
+      }
+    }
+  }
+  for (const mode of ["sloppy","strict"]) {
+    for (const head of ["const","using","await using"]) {
+      const ctx = createContext({},{
+        microtaskMode:"afterEvaluate",codeGeneration:{strings:false,wasm:false}
+      });
+      const probe = new Script(`
+        ${mode === "strict" ? '"use strict";' : ''}
+        const log = [];
+        const result = {log,iterations:0};
+        (async function() {
+          for (${head} item = null; item === null;
+              item = {[Symbol.dispose]() { log.push("replacement.disposed") }}) {
+            // Re-enter only to witness a no-op update. Never reach the update twice.
+            if (++result.iterations > 1) {
+              log.push("ignored");
+              break;
+            }
+            Promise.resolve().then(()=>log.push("checkpoint"));
+            log.push("enter");
+          }
+          log.push("finished");
+        })().then(
+          x => { result.fulfilled = x === undefined; log.push("fulfilled") },
+          e => { result.rejected = {name:e.constructor.name,message:e.message}; log.push("rejected") }
+        );
+        log.push("returned");
+        result;
+      `,{filename:"immutable-update-probe.js"});
+      const observed = probe.runInContext(ctx,{timeout:1000});
+      results.push({mode,head,update:true,...JSON.parse(JSON.stringify(observed))});
+    }
+  }
+  return results;
+}
 const source = `
   const { Script, SourceTextModule, constants, createContext } = require("node:vm");
+  const usingWrites = (${usingConstantCapabilities.toString()})();
   const context = createContext(constants.DONT_CONTEXTIFY);
   function parses(source) {
     try { new SourceTextModule(source, { context }); return true; }
@@ -301,6 +381,11 @@ const source = `
   (async () => {
     const calls = { source:await importCalls("source"), defer:await importCalls("defer"), wasm:await sourceObject(), abstract:abstractSource(), graph:await sourceGraph() };
     console.log(JSON.stringify({
+    usingWrites,
+    keyedPromises:new Script(\`["allKeyed","allSettledKeyed","try","withResolvers"].map(name => {
+      const value = Promise[name];
+      return { name, type:typeof value, length:value && value.length };
+    })\`).runInContext(context),
     sumPrecise: new Script('typeof Math.sumPrecise === "function" ? {name: Math.sumPrecise.name, length: Math.sumPrecise.length, exact: Math.sumPrecise([1e20,1,-1e20]) === 1} : null').runInContext(context),
     errors: new Script(\`(() => {
       const d = Object.getOwnPropertyDescriptor(Error.prototype,"stack");
@@ -317,6 +402,41 @@ const source = `
   })().catch(error => { console.error(error); process.exitCode = 1; });
 `;
 
+// Run a fixed expression only. A context that prohibits dynamic strings
+// can have a different result from an ordinary Script context.
+function shadowCapabilities(flags, executable) {
+  const variants = [[], ...flags.filter(f => /^--(?:harmony|js)-shadow-realm$/.test(f)).map(f => [f])];
+  const script = `
+    const { Script, createContext, constants } = require("node:vm");
+    const read = new Script(\`(() => {
+      const result = { type:typeof ShadowRealm };
+      if (result.type === 'function') {
+        result.importValue = typeof ShadowRealm.prototype.importValue;
+        try {
+          const r = new ShadowRealm();
+          result.value = r.evaluate("42");
+          const wrapped = r.evaluate("(x) => x + 1");
+          result.wrapped = wrapped(5);
+        } catch (err) {
+          result.error = { name:err.name, message:String(err.message).slice(0,160) };
+        }
+      }
+      return result;
+    })()\`);
+    const vm = [false, true].map(strings => {
+      const context = createContext(constants.DONT_CONTEXTIFY, { codeGeneration:{strings, wasm:false} });
+      return { strings, ...read.runInContext(context, {timeout:1000}) };
+    });
+    console.log(JSON.stringify({ host:typeof ShadowRealm, vm }));
+  `;
+  return variants.map(args => {
+    const child = spawnSync(executable, [...args, "-e", script], {encoding:"utf8",timeout:5000});
+    if (child.error) throw child.error;
+    if (child.status !== 0) return {args,error:child.stderr.slice(0,160),signal:child.signal};
+    return {args,...JSON.parse(child.stdout)};
+  });
+}
+
 function probe(flags, executable = process.execPath) {
   const child = spawnSync(executable, [...flags, "--experimental-vm-modules", "-e", source],
     { encoding: "utf8", timeout: 10_000 });
@@ -325,10 +445,12 @@ function probe(flags, executable = process.execPath) {
   const options = spawnSync(executable,["--v8-options"],{ encoding:"utf8", timeout:10_000 });
   if (options.error) throw options.error;
   if (options.status !== 0) throw new Error("Could not list V8 options");
-  const errorFlags = options.stdout.split("\n")
-    .filter(line => /^\s*--(?:harmony|js)-.*(?:error|stack)/i.test(line))
+  const featureFlags = options.stdout.split("\n")
+    .filter(line => /^\s*--(?:harmony|js)-.*(?:error|stack|promise|keyed|shadow-realm)/i.test(line))
     .map(line => line.trim().split(/\s+/)[0]);
-  return { flags, errorFlags, ...JSON.parse(child.stdout) };
+  const errorFlags = featureFlags.filter(flag => /error|stack/i.test(flag));
+  const shadowRealms = shadowCapabilities(featureFlags, executable);
+  return { flags, errorFlags, featureFlags, shadowRealms, ...JSON.parse(child.stdout) };
 }
 
 export function capabilities() {
