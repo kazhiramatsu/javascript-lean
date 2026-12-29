@@ -17,6 +17,7 @@ import Test262ModuleSourceIndirect
 import Test262ModuleSourceRefusal
 import Test262ModuleSourceAwait
 import Test262ModuleDeferredProof
+import Test262ModuleDeferredOrder
 import Test262ModuleSourceExport
 import Test262ModuleSourceRealmProof
 import Test262ModuleJSON

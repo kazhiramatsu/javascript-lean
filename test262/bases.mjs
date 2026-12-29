@@ -896,6 +896,7 @@ const groups = {
     "AsyncSourceIndirect",
     "AsyncSourceRefusal",
     "ModuleDeferred", "ModuleDeferredPrivate",
+    "ModuleDeferredAsync", "ModuleDeferredOrder", "ModuleDeferredSyntax",
     "AsyncSourceAwait", "ModuleSourceExport", "ModuleSourceRealm", "ModuleSourceRealmHelper",
     "ModuleOrder", "ModuleOrderEdition",
     "ModuleJSON", "ModuleJSONProperty", "ModuleAsyncJSON",
@@ -1134,6 +1135,7 @@ const groups = {
   ReplayTypedDefineOrdinary: ["TypedDefineOrdinary"],
   ReplayTypedDefineNumeric: ["TypedDefineNumeric"],
   ReplayTypedDefineClosed: ["TypedDefineClosed"],
+  ReplayTypedRelative: ["TypedRelative"],
   ReplayDescriptorView: ["DescriptorView"],
   ReplayDescriptorLine: ["DescriptorLine"],
   ReplayDescriptorFactory: ["DescriptorFactory"],
@@ -1180,6 +1182,7 @@ const groups = {
   ReplayIntegrityPatch: ["IntegrityPatch"],
   ReplayDynamicMetadata: ["DynamicMetadata"],
   ReplayDynamicLookup: ["DynamicLookup"],
+  ReplayDynamicConstruction: ["DynamicConstruction"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

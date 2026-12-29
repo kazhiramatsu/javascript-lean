@@ -139,6 +139,10 @@ const scripts = new Map([
   ["test/built-ins/Function/S15.3_A3_T4.js",["dynamicLookup","da24cf59d6ca4e437a40b779ce6bed12f6c87978d79c16abfde25598e8b80290"]],
   ["test/built-ins/Function/S15.3_A3_T5.js",["dynamicLookup","48cae28618de54d1fa0361c1d279159c1d4b3c4207d37a27d32f00403ebfd62a"]],
   ["test/built-ins/Function/S15.3_A3_T6.js",["dynamicLookup","1e77057c5b1ea5fd98172ccf07fcfd2a1c8b196f6eeacf111ec41fbdb3b17093"]],
+  ["test/built-ins/Function/S15.3.5_A2_T1.js",["dynamicConstruction","bbde674ccb03a49667ff60792ffaf377f53c4c37d8c39057b9fa2ce64a20bb3a"]],
+  ["test/built-ins/Function/S15.3.5_A2_T2.js",["dynamicConstruction","bd7cce182b27ffa4d065b6d054b5154653c571ec4f961c800b5d084461e2a255"]],
+  ["test/built-ins/Function/S15.3.5_A3_T1.js",["dynamicConstruction","83ea06e2e0e9afa8e2d37ec35b9fbd512c2d339a0d8ed6cc962ab8c93868cbce"]],
+  ["test/built-ins/Function/S15.3.5_A3_T2.js",["dynamicConstruction","16418cef71a4f948dbf42310f85e7359df139eb880ed659f86cd245144be96a5"]],
 ]);
 
 const allowed = new Set(Array.from(scripts.values(), ([profile]) => profile));

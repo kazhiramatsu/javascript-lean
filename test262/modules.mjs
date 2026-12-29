@@ -20,6 +20,7 @@ import { isReuse, reuseAssertions, validateReuse } from "./import-reuse.mjs";
 import { activeTests, checkActive } from "./dynamic-script.mjs";
 import { nativeScript, observeNativeScript, validateNativeScript } from "./source-script.mjs";
 import { deferredCall, validateDeferredCall } from "./deferred-call.mjs";
+import { deferredOrder, observeOrder, orderMetadata } from "./deferred-order.mjs";
 import { deferred, observeDeferred, validateDeferred } from "./deferred-native.mjs";
 import { observeSourceGraph, validateExport } from "./source-native.mjs";
 import { installSourceRealm, sourceRealm, validateSourceRealm } from "./module-source-realm.mjs";
@@ -94,6 +95,7 @@ export const absentRequest = "./THIS_FILE_DOES_NOT_EXIST.js";
 export function dependenciesFor(inventory, row, names, profile) {
   if (nativeScript(profile)) validateNativeScript(row,profile,names);
   if (deferredCall(profile)) validateDeferredCall(row,profile,names);
+  if (deferredOrder(profile)) orderMetadata(row,profile,names);
   if (deferred(profile)) validateDeferred(row,profile,names);
   if (profile === "moduleSourceExport") validateExport(row,profile,names);
   if (sourceRealm(profile)) validateSourceRealm(row,profile,names);
@@ -161,9 +163,11 @@ export const superMessage = "Expected a ReferenceError but got a TypeError";
 export function observeModules(cases, harness) {
   const native = cases.filter(c => c.profile === "moduleSourceExport");
   const lazy = cases.filter(c => deferred(c.profile));
-  const ordinary = cases.filter(c => c.profile !== "moduleSourceExport" && !deferred(c.profile));
+  const order = cases.filter(c => deferredOrder(c.profile));
+  const ordinary = cases.filter(c => c.profile !== "moduleSourceExport" && !deferred(c.profile) && !deferredOrder(c.profile));
   return runModules(ordinary, harness, false) + native.reduce((n,c) => n + observeSourceGraph(c,harness),0) +
-    lazy.reduce((n,c) => n + observeDeferred(c,harness),0);
+    lazy.reduce((n,c) => n + observeDeferred(c,harness),0) +
+    order.reduce((n,c) => n + observeOrder(c,harness),0);
 }
 
 const sourceDormant = profile => ["dynamicSourceDormant","dynamicSourceClosure"].includes(profile);
