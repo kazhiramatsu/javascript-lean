@@ -1956,10 +1956,16 @@ test("mode-sensitive assignment certificates require the complete flag-derived m
 test("milestones are reproducible and a new pin cannot change the denominator in place", () => {
   const { summary } = coverage(corpus, [proof]);
   const h = { revision: pin.revision, files: 1, variants: 2, points: [] };
-  const base = history(h, coverage(corpus, []).summary, "Before Test262");
+  const base = history(h, coverage(corpus, []).summary, "Before Test262", Date.parse("2026-12-27T14:59:59Z"));
   assert.throws(() => history(base, summary));
   assert.throws(() => history(base, summary, "Invalid,name"), /invalid milestone/);
-  const current = history(base, summary, "Sample");
+  const current = history(base, summary, "Sample", Date.parse("2026-12-27T15:00:00Z"));
+  assert.deepEqual(current.points.map(p => p.date), ["2026-12-27","2026-12-28"]);
+  assert.deepEqual(history(current, summary, undefined, Date.parse("2027-03-21T12:00:00Z")), current);
+  for (const date of ["2026-02-29", "2026-12-26", "2026-13-01", "12/28", undefined]) {
+    const points = [base.points[0], { ...current.points[1], date }];
+    assert.throws(() => history({ ...current, points }, summary), /date/);
+  }
   assert.deepEqual(history(current, summary), current);
   assert.throws(() => history({ ...current, revision: "changed" }, summary));
   assert.throws(() => history({ ...current, files: 2 }, summary));
@@ -1967,7 +1973,7 @@ test("milestones are reproducible and a new pin cannot change the denominator in
   assert.match(graph(summary, current), /100\.0000%/);
   const page = historyTable(current).join("\n");
   assert.match(page, /every milestone from the \[empty baseline\]/);
-  assert.match(page, /\| 0 \| Before Test262 \| 0 \| 0 \|\n\| 1 \| Sample \| 1 \| 2 \|/);
+  assert.ok(page.includes("| 0 | 2026-12-27 | Before Test262 | 0 | 0 |\n| 1 | 2026-12-28 | Sample | 1 | 2 |"));
 });
 
 test("source lists partition the exact proof set into bounded pages", () => {
