@@ -5007,8 +5007,12 @@ const modules = [
   "ObjectDateCanonical", "Test262DateEnglishRun", "Test262DateEnglishRead", "Test262DateEnglish",
   "Test262MathApproxIdeal", "Test262MathApproxChoice", "Test262MathApproxRun",
   "Test262MathApproxRead", "Test262MathApprox",
+  "Test262GlobalVisibilityShape", "Test262GlobalVisibilityTransfer",
+  "Test262GlobalVisibilityBinding", "Test262GlobalVisibilitySites", "Test262GlobalVisibilityStart",
+  "Test262GlobalVisibilityRun", "Test262GlobalVisibilityRead", "Test262GlobalVisibility",
 ];
 const checks = [
+  "Test262GlobalVisibilityTests",
   "Test262MathApproxTests",
   "ObjectDateCanonicalTests",
   "Test262DateEnglishAudit", "Test262DateEnglishBoundary", "Test262DateEnglishOrdinary",
@@ -7448,6 +7452,8 @@ const profiles = {
   mathScalar: { phase: "positive", template: "MathScalar" },
   mathRandom: { phase: "positive", template: "MathRandom" },
   mathHalf: { phase: "positive", template: "MathHalf", includes: ["byteConversionValues.js"] },
+  globalVisibility: { phase: "positive", template: "GlobalVisibility" },
+  globalVisibilityEval: { phase: "positive", template: "GlobalVisibilityEval" },
   mathSqrt: { phase: "positive", template: "MathSqrt" },
   scalarConstructor: { phase: "positive", template: "ScalarConstructor" },
   scalarConstructorProbe: { phase: "positive", template: "ScalarConstructorProbe", includes: ["propertyHelper.js"] },
@@ -12280,6 +12286,7 @@ export function selectorFor(kind) {
   if (kind === "mathScalar") return "test262/SuggestScalar.lean";
   if (kind === "mathRandom") return "test262/SuggestScalar.lean";
   if (kind === "mathHalf") return "test262/SuggestScalar.lean";
+  if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (kind === "mathSqrt") return "test262/SuggestScalar.lean";
   if (kind.startsWith("scalarConstructor")) return "test262/SuggestScalar.lean";
   if (kind === "yieldRelation") return "test262/SuggestYieldSteps.lean";
