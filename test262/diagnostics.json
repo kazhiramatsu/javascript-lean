@@ -1563,5 +1563,25 @@
     "path": "test/built-ins/Iterator/prototype/includes/skipped-elements-too-large-rangeerror.js",
     "profile": "iteratorProposalSkipped",
     "sha256": "e89f692ffc14f4286aee0851a6c7ef0c3bfe97f80de38831800fb332338088b2"
+  },
+  {
+    "path": "test/built-ins/TypedArrayConstructors/internals/Set/immutable-buffer-key-is-canonical-prototype-chain-strict.js",
+    "profile": "typedImmutableSetStrict",
+    "sha256": "8cbf492612a04f6cdec150bb5a842617b3302d1c560388abc2947ca0f862ffe6"
+  },
+  {
+    "path": "test/built-ins/TypedArrayConstructors/internals/Set/immutable-buffer-key-is-canonical-strict.js",
+    "profile": "typedImmutableSetStrict",
+    "sha256": "dc8a7c46e36bd785429bcafc8eb8c39d01684ba09365df28b3af0cbca7c6d571"
+  },
+  {
+    "path": "test/built-ins/TypedArrayConstructors/internals/Set/immutable-buffer-key-is-canonical-non-strict.js",
+    "profile": "typedImmutableSetSloppy",
+    "sha256": "d07a5e9742f79c271fccf1f342f60b308c33b617a6e138ed9db566068f8c42d3"
+  },
+  {
+    "path": "test/built-ins/TypedArrayConstructors/internals/Set/immutable-buffer-key-is-canonical-prototype-chain-non-strict.js",
+    "profile": "typedImmutableSetSloppy",
+    "sha256": "a99b383edf0539b7f5ea6a6498d2f2aca69f8a477d7fa81b746920cb2094a5af"
   }
 ]

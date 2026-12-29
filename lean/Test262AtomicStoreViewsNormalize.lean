@@ -1,4 +1,5 @@
 import Test262AtomicStoreViewsInput
+import Test262AtomicNumber
 
 /-!
 The store conversion, the expected result and the ordinary control assignment are evaluated independently. Unsupported numeric conversions stop the proof.
@@ -20,12 +21,6 @@ open AtomicCell (Scalar Step Reply Record Transfer Serial lane)
 
 open Values (Datum)
 open AtomicViews (Instruction Accessed History Visits span comparison)
-
-def toNumber : Datum → Option Number
-  | .number x => some x
-  | .text s => NumericText.toNumber s
-  | .undef => some .nan
-  | _ => none
 
 def toBigInt : Datum → Option Int
   | .big z => some z

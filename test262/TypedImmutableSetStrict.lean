@@ -8,9 +8,9 @@ def proposal : TypedImmutableSet.Staged.Certificate body :=
 
 theorem bind : raw = header ++ body := by kernel_rfl
 theorem comment : headerOK header = true := by kernel_rfl
-theorem proved : TypedImmutableSet.Staged.Pass true (script true raw) :=
-  TypedImmutableSet.Staged.passOne proposal true (by kernel_rfl) bind comment
+theorem diagnostic : TypedImmutableSetFirst.Difference true (script true raw) :=
+  TypedImmutableSetFirst.diagnostic proposal true (by kernel_rfl) bind comment (by kernel_rfl)
 
 end Case0
-#print axioms Case0.proved
+#print axioms Case0.diagnostic
 #eval echo Case0.raw

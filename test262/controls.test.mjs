@@ -165,6 +165,13 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
     if (f.profile === "annexScriptCompletion") return [f.path, {
       ...row, path:f.path, sha256:f.sha256, flags:["generated","noStrict"], modes:["sloppy"],
     }];
+    if (f.profile.startsWith("typedImmutableSet")) {
+      const strict=f.profile==="typedImmutableSetStrict";
+      const includes=["testTypedArray.js","compareArray.js"];
+      return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[strict?"onlyStrict":"noStrict"],
+        modes:[strict?"strict":"sloppy"],features:["TypedArray","immutable-arraybuffer"],includes,
+        harness:[...row.harness,...includes]}];
+    }
     if (f.profile.startsWith("iteratorProposal")) {
       const features=f.path.includes("/includes/")?["iterator-includes"]:["iterator-chunking"];
       if (f.profile==="iteratorProposalNoCoerce") features.push("generators");
@@ -277,8 +284,8 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.divergences.files, 0);
   assert.equal(summary.moduleOutcomes.positive.diagnostics,1);
   assert.equal(summary.moduleOutcomes.positive.matched,0);
-  assert.deepEqual(summary.findings, { files: 313, variants: 585 });
-  assert.equal(summary.pending["Proposal difference"], 108);
+  assert.deepEqual(summary.findings, { files: 317, variants: 589 });
+  assert.equal(summary.pending["Proposal difference"], 112);
   assert.equal(summary.pending["Implementation-defined rendering"], 28);
   assert.equal(summary.pending["Implementation-defined approximation"], 7);
   assert.equal(summary.pending["Host assumption"], 39);
@@ -293,6 +300,18 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.match(notes, /Separate diagnostics/);
   assert.equal(notes.match(/Both waiters must register/g).length,4);
   assert.equal(notes.match(/Each waiter must register/g).length,2);
+  assert.equal(notes.match(/The immutable buffer rejects/g).length,4);
+  for (const item of reports.filter(f=>f.profile.startsWith("typedImmutableSet"))) {
+    const base=files.get(item.path);
+    assert.throws(()=>route(base,item.profile),/diagnostic cannot receive coverage/);
+    assert.throws(()=>coverage(inventory,[item]),/diagnostic cannot enter proof coverage/);
+    for (const patch of [{flags:[]},{modes:["sloppy","strict"]},{features:[]},
+      {includes:[]},{harness:[]},{sha256:""}]) {
+      const changed=new Map(files);
+      changed.set(item.path,{...base,...patch});
+      assert.throws(()=>coverage({...inventory,files:changed},[],[],[],reports));
+    }
+  }
   assert.equal(notes.match(/Proposal method/g).length,106);
   assert.equal(notes.match(/Two mapped values/g).length,1);
   assert.equal(notes.match(/The measured interval must reach/g).length,18);

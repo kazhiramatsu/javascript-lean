@@ -1510,8 +1510,6 @@ def typedArraysAndOperators:
   and .profiles.typedImmutableSpecies.files >= 3 and .profiles.typedImmutableSpecies.variants == 2 * .profiles.typedImmutableSpecies.files
   and .profiles.atomicRetry.files >= 4 and .profiles.atomicRetry.variants == 2 * .profiles.atomicRetry.files
   and .profiles.typedImmutableCreate.files >= 2 and .profiles.typedImmutableCreate.variants == 2 * .profiles.typedImmutableCreate.files
-  and .profiles.typedImmutableSetStrict.files >= 2 and .profiles.typedImmutableSetStrict.variants == .profiles.typedImmutableSetStrict.files
-  and .profiles.typedImmutableSetSloppy.files >= 2 and .profiles.typedImmutableSetSloppy.variants == .profiles.typedImmutableSetSloppy.files
   and .profiles.typedImmutableDescriptor.files >= 1 and .profiles.typedImmutableDescriptor.variants == 2 * .profiles.typedImmutableDescriptor.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
@@ -1922,7 +1920,7 @@ def modesAndDiagnostics:
   and (([.diagnostics.proofs[] | {path,profile,sha256}] | sort_by(.path)) == ($findings[0] | sort_by(.path)))
   and ([.diagnostics.proofs[] | select(.profile == "dynamicDiagnostic")] | length) == 18
   and ([.diagnostics.proofs[] | select(.profile == "dynamicDiagnosticSloppy")] | length) == 4
-  and .summary.pending["Proposal difference"] == 108
+  and .summary.pending["Proposal difference"] == 112
   and ([.diagnostics.proofs[] | select(.profile == "classPrivateClosedStrict")] | length) == 2
   and .summary.pending["Implementation-defined rendering"] == 28
   and ([.diagnostics.proofs[] | select(.profile == "regExpLiteralRendering")] | length) == 6
@@ -2012,6 +2010,12 @@ def modesAndDiagnostics:
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "asyncAtomicWoken")] as $cases
     | ($cases | length) == 2 and all($cases[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "typedImmutableSetStrict")] as $cases
+    | ($cases | length) == 2 and all($cases[]; .modes == ["strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "typedImmutableSetSloppy")] as $cases
+    | ($cases | length) == 2 and all($cases[]; .modes == ["sloppy"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "atomicBatch")] as $cases
     | ($cases | length) == 6 and all($cases[]; .modes == ["sloppy","strict"]

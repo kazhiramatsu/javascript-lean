@@ -760,6 +760,8 @@ export function differences(summary, rows) {
           ? "Two mapped values alternate with direct reads of the same iterator. Passing requires exact squares of 1 and 3"
         : r.reason === "Implementation-defined approximation"
           ? "Four Math.sin calls checked against the script's 1/65536 threshold in each mode"
+        : r.reason === "Proposal difference" && r.path.includes("/TypedArrayConstructors/internals/Set/")
+          ? "The immutable buffer rejects canonical numeric keys. Node returns true for the out-of-bounds key 10"
         : r.reason === "Proposal difference" && r.path.includes("/Iterator/prototype/")
           ? (r.path.endsWith("/non-constructible.js")
             ? "Proposal method checked separately. A missing method also throws TypeError when called with new"

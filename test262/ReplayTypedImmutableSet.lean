@@ -1,6 +1,6 @@
 import ReplayBasis
 import Test262ReplayFragments
-import Test262TypedImmutableSet
+import Test262TypedImmutableSetFirst
 set_option Elab.async false
 set_option backward.match.sparseCases false
 set_option maxHeartbeats 6000000
