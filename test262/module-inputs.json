@@ -8,6 +8,18 @@
   "test/built-ins/AbstractModuleSource/prototype/proto.js": [],
   "test/built-ins/AbstractModuleSource/throw-from-constructor.js": [],
   "test/built-ins/Proxy/preventExtensions/trap-is-undefined-target-is-proxy.js": [],
+  "test/built-ins/ShadowRealm/prototype/importValue/import-value.js": [
+    "./import-value_FIXTURE.js"
+  ],
+  "test/built-ins/ShadowRealm/prototype/importValue/throws-if-import-value-does-not-exist.js": [
+    "./import-value_FIXTURE.js"
+  ],
+  "test/built-ins/ShadowRealm/prototype/importValue/throws-typeerror-import-syntax-error.js": [
+    "./import-value_syntax_error_FIXTURE.js"
+  ],
+  "test/built-ins/ShadowRealm/prototype/importValue/throws-typeerror-import-throws.js": [
+    "./import-value_throws_FIXTURE.js"
+  ],
   "test/language/comments/hashbang/module.js": [],
   "test/language/eval-code/direct/export.js": [],
   "test/language/eval-code/direct/import.js": [],

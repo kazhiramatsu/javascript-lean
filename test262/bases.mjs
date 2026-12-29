@@ -988,6 +988,7 @@ const groups = {
     "ModuleOverlap",
     "ModuleResourceScope", "ModuleResourceHook",
     "ModuleObject",
+    "ModuleShadow",
     "ModuleDeferred", "ModuleDeferredPrivate", "ModuleDeferredCycle", "ModuleDeferredCycleAsync",
     "ModuleDeferredAsync", "ModuleDeferredOrder", "ModuleDeferredSyntax",
     "AsyncSourceAwait", "ModuleSourceExport", "ModuleSourceRealm", "ModuleSourceRealmHelper",
@@ -1338,6 +1339,7 @@ const groups = {
   ReplayIteratorNestedResume: ["IteratorNestedResume"],
   ReplayIteratorMapped: ["IteratorMapped"],
   ReplayIteratorForeignWrapper: ["IteratorForeignWrapper"],
+  ReplayIteratorGuestLazy: ["IteratorGuestLazy"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

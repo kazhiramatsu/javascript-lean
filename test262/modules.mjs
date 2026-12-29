@@ -21,6 +21,7 @@ import { activeTests, checkActive } from "./dynamic-script.mjs";
 import { nativeScript, observeNativeScript, validateNativeScript } from "./source-script.mjs";
 import { deferredCall, validateDeferredCall } from "./deferred-call.mjs";
 import { importValue, importValueMetadata, importValueResults } from "./module-import-values.mjs";
+import { shadowMetadata, observeShadow } from "./module-shadow.mjs";
 import { objectAssertions, objectMetadata, objectResults } from "./module-object.mjs";
 import { resourceMetadata, resourceAssertions, resourceResults, exportedResource, verifyExportFailure } from "./module-resource.mjs";
 import { cacheMetadata, beforeImport, cacheResults, dfsResults, overlapAssertions, overlapResults } from "./module-cache.mjs";
@@ -99,6 +100,7 @@ const dependencyName = /^\.\/[A-Za-z_$][\w$.-]*\.(?:js|mjs|json)$/;
 export const absentRequest = "./THIS_FILE_DOES_NOT_EXIST.js";
 
 export function dependenciesFor(inventory, row, names, profile) {
+  if (profile === "moduleShadow") shadowMetadata(row,profile,names);
   if (payload(profile)) return payloadInputs(inventory,row,names,profile);
   if (nativeScript(profile)) validateNativeScript(row,profile,names);
   if (deferredCall(profile)) validateDeferredCall(row,profile,names);
@@ -176,9 +178,11 @@ export function observeModules(cases, harness) {
   const lazy = cases.filter(c => deferred(c.profile));
   const order = cases.filter(c => deferredOrder(c.profile));
   const values = cases.filter(c => payload(c.profile));
-  const ordinary = cases.filter(c => c.profile !== "moduleSourceExport" && !deferred(c.profile) &&
+  const shadows = cases.filter(c => c.profile === "moduleShadow");
+  const ordinary = cases.filter(c => c.profile !== "moduleShadow" && c.profile !== "moduleSourceExport" && !deferred(c.profile) &&
     !deferredOrder(c.profile) && !payload(c.profile));
   return runModules(ordinary, harness, false) + native.reduce((n,c) => n + observeSourceGraph(c,harness),0) +
+    shadows.reduce((n,c) => n + observeShadow(c,harness),0) +
     lazy.reduce((n,c) => n + observeDeferred(c,harness),0) +
     order.reduce((n,c) => n + observeOrder(c,harness),0) +
     values.reduce((n,c) => n + observePayload(c,harness),0);
