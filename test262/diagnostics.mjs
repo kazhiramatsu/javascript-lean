@@ -34,6 +34,7 @@ import { validateAsyncAtomicPoll, observeAsyncAtomicPoll } from "./async-atomic-
 import { validateAsyncAtomicWoken, observeAsyncAtomicWoken } from "./async-atomic-woken.mjs";
 import { observeImmutableSetDifference, validateImmutableSetDifference } from "./typed-immutable.mjs";
 import { validateAtomicBatch, observeAtomicBatch } from "./atomic-batch.mjs";
+import { validateAtomicFifo, observeAtomicFifo } from "./atomic-fifo.mjs";
 import { renderingProfile, validateRendering, observeRendering } from "./async-rendering.mjs";
 import { clockProfile, validateClock } from "./import-clock.mjs";
 import { observeTemporal, temporalMetadata } from "./temporal.mjs";
@@ -52,6 +53,7 @@ const byPath = new Map(records.map(r => [r.path, r]));
 assert.equal(records.length, byPath.size);
 const immutableSet = p => p === "typedImmutableSetStrict" || p === "typedImmutableSetSloppy";
 export const diagnosticTemplates = Object.freeze({
+  atomicFifo: "AtomicFifo",
   typedImmutableSetStrict: "TypedImmutableSetStrict",
   typedImmutableSetSloppy: "TypedImmutableSetSloppy",
   atomicBatch: "AtomicBatch",
@@ -134,7 +136,7 @@ export function diagnosticReason(profile) {
     templateDisplayProfile, arrowTemplateProfile, regExpStatementRenderingProfile].includes(profile)) {
     return "Implementation-defined rendering";
   }
-  if (profile === "asyncAtomicRace" || profile === "asyncAtomicPair" || profile === "asyncAtomicLocation" || profile === "asyncAtomicWake" || profile === "asyncAtomicPoll" || profile === "asyncAtomicWoken" || profile === "atomicBatch" || profile === clockProfile || profile === "temporalClock") return "Host assumption";
+  if (profile === "asyncAtomicRace" || profile === "asyncAtomicPair" || profile === "asyncAtomicLocation" || profile === "asyncAtomicWake" || profile === "asyncAtomicPoll" || profile === "asyncAtomicWoken" || profile === "atomicBatch" || profile === "atomicFifo" || profile === clockProfile || profile === "temporalClock") return "Host assumption";
   return (importRefusal(profile) || profile.endsWith("Rejected")) ? "Unhandled rejection" : "Edition difference";
 }
 
@@ -153,6 +155,7 @@ export function validateDiagnostic(row, profile) {
   if (profile === "asyncAtomicWoken") return validateAsyncAtomicWoken(row,profile);
   if (immutableSet(profile)) return validateImmutableSetDifference(row,profile);
   if (profile === "atomicBatch") return validateAtomicBatch(row,profile);
+  if (profile === "atomicFifo") return validateAtomicFifo(row,profile);
   if (profile === powerBoundaryProfile) return validatePowerBoundary(row,profile);
   if (iteratorProposalProfiles.has(profile)) return validateIteratorProposal(row,profile);
   if (profile === iteratorPowerProfile) return validateIteratorPower(row,profile);
@@ -200,6 +203,7 @@ export function diagnosticCases(inventory) {
 }
 
 const promiseOrEdition = c =>
+  c.profile !== "atomicFifo" &&
   !immutableSet(c.profile) &&
   c.profile !== "atomicBatch" &&
   c.profile !== "asyncAtomicWoken" &&
@@ -244,6 +248,7 @@ export function observeDiagnosticSelection(all,harness) {
     + observeAsyncAtomicPoll(all.filter(c => c.profile === "asyncAtomicPoll"),harness)
     + observeAsyncAtomicWoken(all.filter(c => c.profile === "asyncAtomicWoken"),harness)
     + observeAtomicBatch(all.filter(c => c.profile === "atomicBatch"),harness)
+    + observeAtomicFifo(all.filter(c => c.profile === "atomicFifo"),harness)
     + observePrivateExponent(all.filter(c => c.profile === privateExponentProfile),harness)
     + (observeTemporal(all.filter(c => c.profile === "temporalClock"),harness)?.observations ?? 0)
     + observeImportScripts(all.filter(c => c.profile === clockProfile),harness)

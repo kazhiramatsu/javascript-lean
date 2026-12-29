@@ -805,6 +805,8 @@ export function differences(summary, rows) {
           ? "The polling loop checks elapsed time before results. A late callback reports Test timed out even with settled waits"
         : r.path.includes("/Atomics/waitAsync/") && r.path.endsWith("/was-woken-before-timeout.js")
           ? "The waiter must enroll before the notification, resume before the time limit and report the expected status"
+        : r.path.includes("/Atomics/notify/notify-in-order") || r.path.endsWith("/waiterlist-order-of-operations-is-fifo.js")
+          ? "FIFO applies to the wait list. Each worker can announce readiness before it joins that list"
         : r.reason === "Host assumption" && /\/Atomics\/(notify|wait)\//.test(r.path)
           ? "The readiness counter can advance before wait-list registration. A single notification may wake fewer agents than expected"
         : r.reason === "Host assumption" ? "Successful with bounded monotone readings that advance beyond 100 ms"

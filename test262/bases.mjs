@@ -499,6 +499,7 @@ const groups = {
   ReplayAsyncAtomicPoll: ["AsyncAtomicPoll"],
   ReplayAsyncAtomicWoken: ["AsyncAtomicWoken"],
   ReplayAtomicBatch: ["AtomicBatch"],
+  ReplayAtomicFifo: ["AtomicFifo"],
   ReplayAtomicStoreViews: [
     "AtomicStoreViews",
   ],

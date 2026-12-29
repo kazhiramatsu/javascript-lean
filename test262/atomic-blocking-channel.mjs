@@ -14,6 +14,8 @@ export async function withBlockingAgents(path,mode,agents,url,identify,invoke,ba
   const log={reported:[],slept:[],misses:0,producers:[],buffer:null,
     completed:[],finished:[],releases:[]};
   let broadcasted=false,interrupted=null;
+  const fifo=batch==="fifo";
+  if (fifo) log.parked=[];
   if (batch) Object.assign(log,{entered:[],unread:[],stopped:[],exitCodes:[]});
   function watchdog(where) {
     if (performance.now()>end) throw new Error(path+" blocking agent watchdog at "+where);
@@ -39,6 +41,11 @@ export async function withBlockingAgents(path,mode,agents,url,identify,invoke,ba
       return;
     }
     if (batch) assert.ok(log.entered[slot.id],path);
+    if (fifo && event.op==="park") {
+      assert.ok(!log.parked[slot.id],path);
+      log.parked[slot.id]=event.data;
+      return;
+    }
     assert.equal(event.op,"report",path);
     assert.equal(typeof event.text,"string",path);
     assert.ok(Number.isSafeInteger(event.ticket),path);
@@ -122,7 +129,7 @@ export async function withBlockingAgents(path,mode,agents,url,identify,invoke,ba
       Atomics.store(slot.gate,0,1);
     }
   };
-  // Only the authenticated batch client can select this exit path. A
+  // Only the authenticated batch or FIFO client can select this exit path. A
   // watchdog or an unrelated exception must never imply a missed wake.
   if (batch) host.interrupted=n=>{
     assert.equal(interrupted,null,path);
@@ -131,9 +138,13 @@ export async function withBlockingAgents(path,mode,agents,url,identify,invoke,ba
     interrupted=n;
   };
   function harvest(n) {
-    assert.equal(log.reported.length,0,path);
-    assert.equal(log.misses,0,path);
-    while (log.finished.length<n || workers.some(slot=>!log.entered[slot.id])) {
+    if (!fifo) {
+      assert.equal(log.reported.length,0,path);
+      assert.equal(log.misses,0,path);
+    }
+    const pending=()=>log.finished.length<n ||
+      workers.some(slot=>!log.entered[slot.id] || (fifo && !log.parked[slot.id]));
+    while (pending()) {
       watchdog("unread reports (inconclusive)");
       for (const slot of workers) {
         while (!slot.done) {
@@ -143,19 +154,22 @@ export async function withBlockingAgents(path,mode,agents,url,identify,invoke,ba
           else collect(slot,event);
         }
       }
-      if (log.finished.length<n || workers.some(slot=>!log.entered[slot.id])) {
+      if (pending()) {
         Atomics.wait(delay,0,0,1);
       }
     }
     assert.equal(log.finished.length,n,path);
-    assert.equal(packets.size,n,path);
-    assert.equal(Atomics.load(tickets,0),n,path);
-    for (let ticket=0;ticket<n;ticket++) {
+    // In FIFO clients every successful pulse is followed by a full
+    // report group before the failed comparison can actually run.
+    const unread=fifo?0:n;
+    assert.equal(packets.size,unread,path);
+    assert.equal(Atomics.load(tickets,0),unread+log.reported.length,path);
+    for (let ticket=0;ticket<unread;ticket++) {
       const mail=packets.get(ticket);
       assert.ok(mail && workers[mail.id].done,path);
       log.unread.push(mail);
     }
-    assert.deepEqual(log.unread.map(x=>x.id).sort(),[...log.finished].sort(),path);
+    if (!fifo) assert.deepEqual(log.unread.map(x=>x.id).sort(),[...log.finished].sort(),path);
     for (const slot of workers) if (!slot.done) {
       log.stopped.push(slot.id);
       slot.stop=slot.worker.terminate();
