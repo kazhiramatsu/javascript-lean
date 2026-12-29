@@ -156,6 +156,7 @@ const groups = {
   ReplayTemporalDay: ["TemporalDay"],
   ReplayTemporalEnd: ["TemporalEnd"],
   ReplayTemporalSeries: ["TemporalSeries"],
+  ReplayTemporalBoundary: ["TemporalBoundary"],
   ReplayTemporalChain: ["TemporalChain"],
   ReplayTemporalMerge: ["TemporalMerge"],
   ReplayTemporalYear: ["TemporalYear","TemporalMonth"],

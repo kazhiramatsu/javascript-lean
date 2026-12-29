@@ -30,6 +30,7 @@ import { upsertProfile, upsertPath, upsertMetadata } from "./upsert.mjs";
 import { bindingPath, typedPath, bindingMessage, typedMessage, observeBinding } from "./binding-resolution.mjs";
 import { compareFolding } from "./fold-versions.mjs";
 import { observeShield } from "./regexp-shield.mjs";
+import { isBoundary } from "./temporal-boundary.mjs";
 import { isChain } from "./temporal-chain.mjs";
 import { isMonthEnd } from "./temporal-end.mjs";
 import { isDay, isSeries } from "./temporal-day.mjs";
@@ -4130,6 +4131,15 @@ const modules = [
   "Test262IteratorProposalFinite", "Test262IteratorProposalResultRun",
   "Test262IteratorProposalResultSteps", "Test262IteratorProposalResultRead",
   "Test262IteratorProposalResult",
+  "Test262TemporalBoundarySyntax", "Test262TemporalBoundaryRead", "Test262TemporalBoundaryLoop",
+  "Test262TemporalBoundaryPair", "Test262TemporalBoundaryRealm", "Test262TemporalBoundaryDuration",
+  "Test262TemporalBoundaryArgument", "Test262TemporalBoundaryGetter",
+  "Test262TemporalBoundaryProgress", "Test262TemporalBoundaryJourney",
+  "Test262TemporalBoundaryBlock", "Test262TemporalBoundaryCycle", "Test262TemporalBoundaryArray",
+  "Test262TemporalBoundaryNext", "Test262TemporalBoundaryFor", "Test262TemporalBoundaryCreate",
+  "Test262TemporalBoundaryList", "Test262TemporalBoundaryNames", "Test262TemporalBoundaryCheck",
+  "Test262TemporalBoundaryNested", "Test262TemporalBoundaryReadback", "Test262TemporalBoundaryInput",
+  "Test262TemporalBoundary", "Test262TemporalBoundaryFragments",
 ];
 const checks = [
   "Test262IteratorProposalResultAudit", "Test262IteratorProposalResultBoundary",
@@ -4995,6 +5005,7 @@ const checks = [
   "Test262IteratorLocateTests",
   "Test262TemporalMonthTests", "Test262TemporalMergeTests", "Test262TemporalDayTests", "Test262TemporalEndTests",
   "Test262TemporalChainTests",
+  "Test262TemporalBoundaryTests",
   "Test262TemporalSeriesTests",
   "Test262WithEvalTests",
   "Test262RegExpOverrideAudit", "Test262RegExpOverrideConstruct", "Test262RegExpOverrideApply",
@@ -6633,6 +6644,7 @@ const profiles = {
   temporalDay: { phase: "positive", template: "TemporalDay", includes: ["temporalHelpers.js"] },
   temporalEnd: { phase: "positive", template: "TemporalEnd" },
   temporalSeries: { phase: "positive", template: "TemporalSeries", includes: ["temporalHelpers.js"] },
+  temporalBoundary: { phase: "positive", template: "TemporalBoundary", includes: ["temporalHelpers.js"] },
   temporalChain: { phase: "positive", template: "TemporalChain", includes: ["temporalHelpers.js"] },
   temporalMerge: { phase: "positive", template: "TemporalMerge", includes: ["temporalHelpers.js"] },
   temporalMonth: { phase: "positive", template: "TemporalMonth" },
@@ -10083,7 +10095,7 @@ export function selectorFor(kind) {
   if (atomicRetryProfile(kind)) return "test262/SuggestCall.lean";
   if (atomicAgentProfile(kind)) return "test262/SuggestCall.lean";
   if (asyncAtomicAgentProfile(kind)) return "test262/SuggestAgentJobs.lean";
-  if (kind === "temporalChain" || kind === "temporalSeries" || kind === "temporalEnd" || kind === "temporalDay" || kind === "temporalMerge") return "test262/SuggestCivil.lean";
+  if (kind === "temporalBoundary" || kind === "temporalChain" || kind === "temporalSeries" || kind === "temporalEnd" || kind === "temporalDay" || kind === "temporalMerge") return "test262/SuggestCivil.lean";
   if (["atomicViews"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicStoreViews"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicLockFreeBig","atomicLockFree","atomicLockFreeStable"].includes(kind)) return "test262/SuggestCall.lean";
@@ -11968,6 +11980,11 @@ export function suggestionInputs(inventory) {
     if (isSeries(row.path)) {
       route(row,"temporalSeries");
       candidates.push(JSON.stringify([row.path,"temporalSeries",...split(inventory.read(row))]));
+      continue;
+    }
+    if (isBoundary(row.path)) {
+      route(row,"temporalBoundary");
+      candidates.push(JSON.stringify([row.path,"temporalBoundary",...split(inventory.read(row))]));
       continue;
     }
     if (isChain(row.path)) {
