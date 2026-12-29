@@ -2475,6 +2475,10 @@
     "./rejection-order_setup_FIXTURE.js"
   ],
   "test/language/module-code/top-level-await/syntax/await-expr-dyn-import.js": [],
+  "test/language/module-code/verify-dfs.js": [
+    "./verify-dfs-a_FIXTURE.js",
+    "./verify-dfs-b_FIXTURE.js"
+  ],
   "test/language/statements/class/cpn-class-decl-accessors-computed-property-name-from-await-expression.js": [],
   "test/language/statements/class/cpn-class-decl-computed-property-name-from-await-expression.js": [],
   "test/language/statements/class/cpn-class-decl-fields-computed-property-name-from-await-expression.js": [],

@@ -28,6 +28,17 @@ def probe (s : String) := match fragment s with
   | some ts => (parse ts).any verify
   | _ => false
 
+def scans (s : String) := (fragment s).isSome
+
+theorem helper_boundary : scans "testWithTypedArrayConstructors(function(TA,makeCtorArg){function coerceValue(value){return new TA(makeCtorArg([value]))[0];}" = true := by kernel_rfl
+theorem other_callback_head : scans "testWithBigIntTypedArrayConstructors(function(TA,makeCtorArg){function coerceValue(value){return new TA(makeCtorArg([value]))[0];}" = false := by kernel_rfl
+theorem wrong_helper_element : scans "testWithTypedArrayConstructors(function(TA,makeCtorArg){function coerceValue(value){return new TA(makeCtorArg([value]))[2];}" = false := by kernel_rfl
+theorem helper_line_terminator : scans "testWithTypedArrayConstructors(function(TA,makeCtorArg){function coerceValue(value){return\nnew TA(makeCtorArg([value]))[0];}" = false := by kernel_rfl
+theorem other_brace : scans "function f(){}" = false := by kernel_rfl
+
+#print axioms JsProof.Test262.TypedOtherSet.helper_boundary
+#print axioms JsProof.Test262.TypedOtherSet.helper_line_terminator
+
 theorem chain : probe "var valueOfCalls=0;var value={valueOf:function(){++valueOfCalls;return 2.3;},};\n\ntestWithTypedArrayConstructors(function(TA,makeCtorArg){var target,receiver;\n\nObject.defineProperty(TA.prototype,0,{get:function(){throw new Test262Error(\"read\");},set:function(_v){throw new Test262Error(\"write\");},configurable:true,});\n\ntarget=new TA(makeCtorArg([0]));receiver=Object.preventExtensions(Object.create(target));assert.throws(TypeError,function(){\"use strict\";receiver[0]=value;});assert.sameValue(target[0],0);assert(!receiver.hasOwnProperty(0));\n\nassert(delete TA.prototype[0]);\n\n},null,[\"passthrough\"]);assert.sameValue(valueOfCalls,0);" = true := by kernel_rfl
 theorem converted_same : probe "var valueOfCalls=0;var value={valueOf:function(){++valueOfCalls;return 2.3;},};\n\ntestWithTypedArrayConstructors(function(TA,makeCtorArg){function coerceValue(value){return new TA(makeCtorArg([value]))[0];}var target,receiver;\n\nObject.defineProperty(TA.prototype,0,{get:function(){throw new Test262Error(\"read\");},set:function(_v){throw new Test262Error(\"write\");},configurable:true,});\n\ntarget=new TA(makeCtorArg([0]));receiver=new TA(makeCtorArg([1]));assert(Reflect.set(target,0,new Number(2.3),receiver));assert.sameValue(target[0],0);assert.sameValue(receiver[0],coerceValue(new Number(2.3)));\n\nassert(delete TA.prototype[0]);\n\n},null,[\"passthrough\"]);assert.sameValue(valueOfCalls,0);" = true := by kernel_rfl
 theorem proxy_count : probe "var valueOfCalls=0;var value={valueOf:function(){++valueOfCalls;return 2n;},};\n\ntestWithBigIntTypedArrayConstructors(function(TA,makeCtorArg){var target,receiver;\n\nObject.defineProperty(TA.prototype,0,{get:function(){throw new Test262Error(\"read\");},set:function(_v){throw new Test262Error(\"write\");},configurable:true,});\n\nvar proxyTrapCalls=0;target=new TA(makeCtorArg([0n]));receiver=new Proxy(Object.create(target),{defineProperty(_target,key,desc){++proxyTrapCalls;Object.defineProperty(_target,key,desc);return true;},});receiver[0]=value;assert.sameValue(target[0],0n);assert.sameValue(receiver[0],value);assert.sameValue(proxyTrapCalls,1);\n\nassert(delete TA.prototype[0]);\n\n},null,[\"passthrough\"]);assert.sameValue(valueOfCalls,0);" = true := by kernel_rfl

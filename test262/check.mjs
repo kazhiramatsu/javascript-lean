@@ -49,7 +49,7 @@ import { typedWindowProfile, typedWindowMetadata, typedWindowPlan } from "./type
 import { nativeScript, nativeScriptProfile, validateNativeScript } from "./source-script.mjs";
 import { deferredCall, deferredCalls, deferredCallPath, deferredSyntaxError, observeDeferredCall, validateDeferredCall } from "./deferred-call.mjs";
 import { importValue, importValueProfile, importValueMetadata } from "./module-import-values.mjs";
-import { cacheProfile, cacheMetadata } from "./module-cache.mjs";
+import { cacheProfile, cacheMetadata, dfsMetadata } from "./module-cache.mjs";
 import { schedule, scheduleProfile, scheduleMetadata } from "./module-schedule.mjs";
 import { payload, payloadProfile, payloadMetadata } from "./module-payload.mjs";
 import { deferredOrder, orderProfile, orderMetadata, orderDifference, orderConflicts, conflictPaths, observeOrderDifference } from "./deferred-order.mjs";
@@ -3529,6 +3529,7 @@ const modules = [
   "Test262ModuleImportReaction", "Test262ModuleImportValuesSyntax", "Test262ModuleImportValuesEvaluate", "Test262ModuleImportValues",
   "Test262ModuleImportFailureError", "Test262ModuleImportFailureSyntax", "Test262ModuleImportFailureRun", "Test262ModuleImportFailure",
   "Test262ModuleImportCatch",
+  "Test262ModuleDfsSyntax", "Test262ModuleDfsRun", "Test262ModuleDfs",
   "Test262ModuleIdentityPool", "Test262ModuleIdentitySyntax", "Test262ModuleIdentityRun", "Test262ModuleIdentity",
   "Test262ObjectAttributesLocked", "Test262ObjectAttributesLoop", "Test262ObjectAttributesCreation",
   "Test262ObjectAttributesOutcome", "Test262ObjectAttributesRead", "Test262ObjectAttributes",
@@ -3956,6 +3957,7 @@ const checks = [
   "Test262ModuleTraversalTests", "Test262ModuleScheduleTests",
   "Test262ModuleCacheTests",
   "Test262ModuleImportValuesTests", "Test262ModuleImportFailureTests", "Test262ModuleImportCatchTests",
+  "Test262ModuleDfsTests",
   "Test262ModuleSyncTests", "Test262ModuleDeferredGraphTests",
   "Test262ModuleDeferredTests", "Test262DynamicDeferredTests",
   "Test262ModuleSourceRefusalTests",
@@ -5571,6 +5573,7 @@ const moduleGraphs = new Set([
   "moduleSchedule", "moduleScheduleCycle",
   "moduleCache",
   "moduleAwaitExports", "moduleThenExports", "moduleImportFailure", "moduleImportCatch",
+  "moduleDfs",
   "moduleDeferredCycle", "moduleDeferredCycleAsync",
   "dynamicDeferredLeaf", "dynamicDeferredLeafSloppy",
   "moduleSourceExport", "moduleSourceRealm", "moduleSourceRealmHelper",
@@ -7227,6 +7230,7 @@ const profiles = {
   moduleThenExports: { phase: "positive", template: "ModuleThenExports", asyncModule: true },
   moduleImportFailure: { phase: "positive", template: "ModuleImportFailure", asyncModule: true },
   moduleImportCatch: { phase: "positive", template: "ModuleImportCatch" },
+  moduleDfs: { phase: "positive", template: "ModuleDfs", asyncModule: true },
   moduleDeferredCycle: { phase: "positive", template: "ModuleDeferredCycle" },
   moduleDeferredCycleAsync: { phase: "positive", template: "ModuleDeferredCycleAsync", asyncModule: true },
   moduleDeferredAsync: { phase: "positive", template: "ModuleDeferredAsync", asyncModule: true, includes: ["compareArray.js"] },
@@ -7657,6 +7661,7 @@ export function route(row, profile) {
   if (deferredCall(profile)) return validateDeferredCall(row,profile);
   if (deferred(profile)) return validateDeferred(row,profile);
   if (importValue(profile)) return importValueMetadata(row,profile);
+  if (profile === "moduleDfs") return dfsMetadata(row);
   if (profile === "moduleCache") return cacheMetadata(row);
   if (schedule(profile)) return scheduleMetadata(row,profile);
   if (payload(profile)) return payloadMetadata(row,profile);
@@ -9090,7 +9095,7 @@ export function selectorFor(kind) {
   if (kind === "boundNewTarget") return "test262/SuggestBoundNewTarget.lean";
   if (kind === "boundMetadata" || kind === "boundMetadataHelper") return "test262/SuggestBoundMetadata.lean";
   if (["reflectRead","reflectReadProperty","reflectReadCompare","objectIdentity"].includes(kind)) return "test262/SuggestReflectData.lean";
-  if (deferredCall(kind) || deferred(kind) || deferredOrder(kind) || payload(kind) || schedule(kind) || importValue(kind) || kind === "moduleCache" || nativeScript(kind) || kind === "moduleSourceExport" || sourceRealm(kind) || ["asyncSourceReject","dynamicSourceDormant","dynamicSourceObject","dynamicSourceObjectSloppy"].includes(kind)) return "test262/SuggestDynamicSource.lean";
+  if (deferredCall(kind) || deferred(kind) || deferredOrder(kind) || payload(kind) || schedule(kind) || importValue(kind) || kind === "moduleCache" || kind === "moduleDfs" || nativeScript(kind) || kind === "moduleSourceExport" || sourceRealm(kind) || ["asyncSourceReject","dynamicSourceDormant","dynamicSourceObject","dynamicSourceObjectSloppy"].includes(kind)) return "test262/SuggestDynamicSource.lean";
   if (kind === "reflectAbrupt") return "test262/SuggestReflectAbrupt.lean";
   if (kind === "boundIntrinsic") return "test262/SuggestBoundIntrinsic.lean";
   if (kind === "boundDispatch") return "test262/SuggestBoundDispatch.lean";

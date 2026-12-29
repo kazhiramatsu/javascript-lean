@@ -15,7 +15,43 @@ const requests = new Map(Object.entries({
   }
 }));
 
-export const cacheProfile = path => requests.has(path) ? "moduleCache" : undefined;
+const dfsPath = "test/language/module-code/verify-dfs.js";
+export const cacheProfile = path => path === dfsPath ? "moduleDfs" :
+  requests.has(path) ? "moduleCache" : undefined;
+
+export function dfsMetadata(row) {
+  const {path} = row;
+  assert.equal(path,dfsPath);
+  assert.equal(row.phase,"positive",path);
+  assert.equal(row.type,null,path);
+  assert.deepEqual(row.flags,["module","async"],path);
+  assert.deepEqual(row.features,["dynamic-import"],path);
+  assert.deepEqual(row.modes,["module"],path);
+  assert.deepEqual(row.includes,[],path);
+  assert.deepEqual(row.harness,["assert.js","sta.js","doneprintHandle.js"],path);
+}
+
+export function dfsResults(test,entry,requests,modules,opened,replies) {
+  const {path} = test;
+  const [first,second] = test.dependencies.map(d => d.specifier);
+  assert.equal(test.dependencies.length,2,path);
+  assert.deepEqual(entry.moduleRequests.map(r => r.specifier),[first,second],path);
+  assert.deepEqual(requests,[second],path);
+  assert.deepEqual([...opened],[first,second],path);
+  assert.equal(modules.size,3,path);
+  for (const dep of [first,second]) {
+    const m = modules.get(dep);
+    assert.equal(m.status,"evaluated",path);
+    assert.deepEqual(m.moduleRequests.map(r => r.specifier),[entry.identifier],path);
+  }
+  assert.equal(replies.length,1,path);
+  assert.equal(replies[0].from,modules.get(first),path);
+  assert.equal(replies[0].child,modules.get(second),path);
+  assert.ok(!("then" in replies[0].child.namespace),path);
+  assert.ok(Object.hasOwn(entry.namespace.evaluated,"order"),path);
+  assert.ok(Array.isArray(entry.namespace.evaluated.order),path);
+  assert.equal(entry.namespace.evaluated.order.length,2,path);
+}
 
 export function cacheMetadata(row) {
   const {path} = row;

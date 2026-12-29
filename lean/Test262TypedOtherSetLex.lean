@@ -1,8 +1,10 @@
 import Test262TypedOtherSetContract
 
 /-!
-Each fragment is a complete run of statements ending at a semicolon
-(or only whitespace). The exact separator is two line feeds. Forbid
+Fragments end with a semicolon or contain only whitespace. One extra
+boundary is the complete numeric callback head and its local helper
+declaration. Its closing brace ends a declaration, and the grammar
+requires the subsequent var declaration. The exact separator is two line feeds. Forbid
 comments, regular expressions and escapes so no delimiter inside a
 message or continuation can cross a fragment. In particular, a decoded
 escape cannot synthesize a Use Strict Directive. Message spelling is
@@ -41,11 +43,29 @@ def pack (t : Lex.Token) : Lex.Token :=
     then ⟨t.kind,0,t.line⟩ else ⟨.text [0],0,t.line⟩
   | _ => ⟨t.kind,0,t.line⟩
 
+namespace Read
+
+def ctor : Parts := [.word "new",.word "TA",.lp,.word "makeCtorArg",.lp,.lb]
+
+def coerce : Parts :=
+  [.word "function",.word "coerceValue",.lp,.word "value",.rp,.lc,.word "return"] ++
+    ctor ++ [.word "value",.rb,.rp,.rp,.lb,.decimal 0,.rb,.semi,.rc]
+
+def helperHead (t : Tokens) : Bool := Id.run do
+  let some (.numeric,rest) := TypedCallback.Read.family t | return false
+  let some [] := take coerce rest | return false
+  return true
+
+end Read
+
 def fragment (s : String) : Option Tokens := do
   guard ((bytes s).all fun c => c != '/' && c != '\\')
   let .ok ts := KeyedScan.lexAll s | none
   match ts.getLast? with
   | some ⟨.semi,_,_⟩ | none => return ts.map pack
+  | some ⟨.rc,_,_⟩ =>
+    guard (Read.helperHead ts)
+    return ts.map pack
   | _ => none
 
 inductive Scanned : String → Tokens → Prop where

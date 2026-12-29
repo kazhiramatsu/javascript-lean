@@ -1616,6 +1616,7 @@ def arraysAndModules:
         or .profile == "moduleSchedule" or .profile == "moduleScheduleCycle"
         or .profile == "moduleCache"
         or .profile == "moduleAwaitExports" or .profile == "moduleThenExports" or .profile == "moduleImportFailure" or .profile == "moduleImportCatch"
+        or .profile == "moduleDfs"
         or .profile == "moduleDeferredCycle" or .profile == "moduleDeferredCycleAsync"
         or .profile == "moduleDeferredAsync" or .profile == "moduleDeferredOrder" or .profile == "moduleDeferredSyntax"
         or .profile == "asyncSourceRefusal"
@@ -1673,6 +1674,8 @@ def arraysAndModules:
   and ([.proofs[] | select(.profile == "moduleImportFailure") | .dependencies | length] | sort) == [1]
   and .profiles.moduleImportCatch.files >= 1 and .profiles.moduleImportCatch.variants == .profiles.moduleImportCatch.files
   and ([.proofs[] | select(.profile == "moduleImportCatch") | .dependencies | length] | sort) == [0]
+  and .profiles.moduleDfs.files >= 1 and .profiles.moduleDfs.variants == .profiles.moduleDfs.files
+  and ([.proofs[] | select(.profile == "moduleDfs") | .dependencies | length] | sort) == [2]
   and .profiles.moduleDeferredCycle.files >= 4 and .profiles.moduleDeferredCycle.variants == .profiles.moduleDeferredCycle.files
   and .profiles.moduleDeferredCycleAsync.files >= 1 and .profiles.moduleDeferredCycleAsync.variants == .profiles.moduleDeferredCycleAsync.files
   and ([.proofs[] | select(.profile == "moduleDeferredCycle") | .dependencies | length] | sort) == [0,1,1,3]
