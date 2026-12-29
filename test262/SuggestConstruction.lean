@@ -69,6 +69,8 @@ import Test262TypedAnswerBool
 import Test262TypedTransform
 import Test262TypedFilterOrder
 import Test262TypedFilterCut
+import Test262TypedReverse
+import Test262TypedInPlaceLength
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -748,6 +750,38 @@ private def typedFilterDraftShrinkCandidate (body : String) : Bool :=
     | some p => TypedFilterCut.verify .draftShrink p
     | none => false
 
+private def typedReverseCandidate (body : String) : Bool :=
+  match TypedReverse.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedReverse.parse .identity ts with
+    | some p => TypedReverse.verify .identity p
+    | none => false
+
+private def typedReverseViewsCandidate (body : String) : Bool :=
+  match TypedReverse.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedReverse.parse .views ts with
+    | some p => TypedReverse.verify .views p
+    | none => false
+
+private def typedReverseLengthCandidate (body : String) : Bool :=
+  match TypedInPlaceLength.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedInPlaceLength.parse .reverse ts with
+    | some p => TypedInPlaceLength.verify .reverse p
+    | none => false
+
+private def typedSortLengthCandidate (body : String) : Bool :=
+  match TypedInPlaceLength.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedInPlaceLength.parse .sort ts with
+    | some p => TypedInPlaceLength.verify .sort p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedCtorProto"] => do
@@ -1085,6 +1119,22 @@ private def choose (kind header body : String) : Option String :=
   | ["typedFilterDraftShrink"] => do
     guard (headerOK header)
     guard (typedFilterDraftShrinkCandidate body)
+    return kind
+  | ["typedReverse"] => do
+    guard (headerOK header)
+    guard (typedReverseCandidate body)
+    return kind
+  | ["typedReverseViews"] => do
+    guard (headerOK header)
+    guard (typedReverseViewsCandidate body)
+    return kind
+  | ["typedReverseLength"] => do
+    guard (headerOK header)
+    guard (typedReverseLengthCandidate body)
+    return kind
+  | ["typedSortLength"] => do
+    guard (headerOK header)
+    guard (typedSortLengthCandidate body)
     return kind
   | _ => none
 

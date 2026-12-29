@@ -456,6 +456,9 @@ const groups = {
   ReplayAtomicReject: [
     "AtomicReject",
   ],
+  ReplayAtomicRevalidate: [
+    "AtomicRevalidate",
+  ],
   ReplayEval: [
     "ArrowEnvironmentSloppy", "ArrowEnvironment", "ArrowEnvironmentStrict",
     "ArrowSuper",
@@ -1213,6 +1216,10 @@ const groups = {
   ReplayTypedFilterDetach: ["TypedFilterDetach"],
   ReplayTypedFilterDraftDetach: ["TypedFilterDraftDetach"],
   ReplayTypedFilterDraftShrink: ["TypedFilterDraftShrink"],
+  ReplayTypedReverse: ["TypedReverse"],
+  ReplayTypedReverseViews: ["TypedReverseViews"],
+  ReplayTypedReverseLength: ["TypedReverseLength"],
+  ReplayTypedSortLength: ["TypedSortLength"],
   ReplayDescriptorView: ["DescriptorView"],
   ReplayDescriptorLine: ["DescriptorLine"],
   ReplayDescriptorFactory: ["DescriptorFactory"],
@@ -1278,6 +1285,7 @@ const groups = {
   ReplayIteratorProxyCounter: ["IteratorProxyCounter"],
   ReplayIteratorRelay: ["IteratorRelay","IteratorRelayNested"],
   ReplayIteratorInnerThrow: ["IteratorInnerThrow"],
+  ReplayIteratorRealmError: ["IteratorRealmError"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
