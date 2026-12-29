@@ -413,7 +413,8 @@ function probe(flags, executable = process.execPath) {
   const featureFlags = options.stdout.split("\n")
     .filter(line => /^\s*--(?:harmony|js)-.*(?:error|stack|promise|keyed)/i.test(line))
     .map(line => line.trim().split(/\s+/)[0]);
-  return { flags, featureFlags, ...JSON.parse(child.stdout) };
+  const errorFlags = featureFlags.filter(flag => /error|stack/i.test(flag));
+  return { flags, errorFlags, featureFlags, ...JSON.parse(child.stdout) };
 }
 
 export function capabilities() {

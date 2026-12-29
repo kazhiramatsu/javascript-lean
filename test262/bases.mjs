@@ -1790,6 +1790,7 @@ const groups = {
   ReplayStringCodeGetter: ["StringCodeGetter"],
   ReplayStringCodeZero: ["StringCodeZero"],
   ReplayStringCodeHooks: ["StringCodeHooks"],
+  ReplayStringRaw: ["StringRaw"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
