@@ -20,6 +20,7 @@ import { keyProfile } from "./key-conversion.mjs";
 import { publicationPath, publishedKey } from "./eval-publication.mjs";
 import { evalSpreadPath } from "./call-eval-spread.mjs";
 import { annexNestedPath } from "./annex-local-alias.mjs";
+import { atomicCapturedProfile, atomicCapturedPaths } from "./atomic-captured.mjs";
 import { atomicRevalidateDifference } from "./atomic-revalidate.mjs";
 import { withResizeDifference } from "./typed-with-resize.mjs";
 import { regionPath } from "./species-region.mjs";
@@ -490,6 +491,20 @@ export function differences(summary, rows) {
       "Replacing the inner declaration with a var conflicts with the outer lexical name. " +
       "Node.js 25.2.1 instead exposes the inner function returning 2, so the original SameValue assertion fails.");
   }
+  const captured = normal.filter(r => atomicCapturedProfile(r.path));
+  if (captured.length) {
+    lines.push("", "## Atomic wait and notify during index conversion", "",
+      "[ValidateAtomicAccess](https://tc39.es/ecma262/multipage/structured-data.html#sec-validateatomicaccess) " +
+      "captures the length before converting the index. After growth from zero, the original index is out of bounds. " +
+      "Node.js 25.2.1 proceeds to a throwing count or value conversion. After detachment or a shrink to zero, " +
+      "the original index was valid and notify on a non-shared buffer should return zero. Node.js throws RangeError.", "",
+      "| Upstream source | Proved result | Node.js |", "| --- | --- | --- |");
+    for (const r of captured) {
+      const shrinks = atomicCapturedPaths(atomicCapturedProfile(r.path),"RangeError").includes(r.path);
+      lines.push("| [" + r.path.split("/").slice(-2).join("/") + "](" + link + r.path + ") | " +
+        (shrinks ? "0 | RangeError" : "RangeError before further conversion | Test262Error") + " |");
+    }
+  }
   const atomicRange = normal.filter(r => atomicRevalidateDifference(r.path));
   if (atomicRange.length) {
     lines.push("", "## Atomic access after shrinking an array buffer", "",
@@ -614,7 +629,7 @@ export function differences(summary, rows) {
       "Lean proves normal completion. Node.js rejects the source during parsing.", "",
     "| Upstream source | Modes | Expected and proved | Node.js |", "| --- | --- | --- | --- |");
   for (const r of normal) {
-    if (r.path === annexNestedPath || atomicRevalidateDifference(r.path) || withResizeDifference(r.path) || deferredCallPath(r.path) || r.path === bindingPath || r.path === typedPath ||
+    if (r.path === annexNestedPath || atomicCapturedProfile(r.path) || atomicRevalidateDifference(r.path) || withResizeDifference(r.path) || deferredCallPath(r.path) || r.path === bindingPath || r.path === typedPath ||
         r.path === concatStepPath || r.path === uninitializedDelete || datePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
         r.path === concatLimit || environmentChange(r.path) || keyProfile(r.path) || changedProperty(r.path) ||
         publicationPath(r.path) || callTailPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||

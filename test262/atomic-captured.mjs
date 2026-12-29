@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
-import { makeObserver, noFailure } from "./try-flow.mjs";
-import { literalProbes } from "./literal-probes.mjs";
-import { detachHost } from "./realm.mjs";
-import { pinned, select, scripts } from "./function-checked.mjs";
+import { Script } from "node:vm";
+import { scriptContext, detachHost } from "./realm.mjs";
+import { sha256 } from "./inventory.mjs";
+import { scripts } from "./function-checked.mjs";
 
 const cases = new Map([
   ["test/built-ins/Atomics/notify/retrieve-length-before-index-coercion-non-shared-detached.js",{"sha256":"5c664229a0af296773d92c149da6df7b13167a565438cbd8ac2a1f852f1338d0","profile":"atomicCapturedDetach","kind":"detach","probes":2,"method":"notify"}],
@@ -12,27 +12,6 @@ const cases = new Map([
   ["test/built-ins/Atomics/wait/retrieve-length-before-index-coercion.js",{"sha256":"1e89e84cf4e77a35bf97a6d68c7220715b087ba623a661f96c733eb86b231db0","profile":"atomicCaptured","kind":"grow","probes":2,"method":"wait"}],
   ["test/built-ins/Atomics/waitAsync/retrieve-length-before-index-coercion.js",{"sha256":"306833f0b99d297f71ddb98233893898c4d2c2091a5d8c0f5e94f427510b67cf","profile":"atomicCaptured","kind":"grow","probes":2,"method":"waitAsync"}],
 ]);
-const core = "atomicCaptured", detached = core+"Detach";
-const guards = new Map([core,detached].map(profile => {
-  const helpers = new Map(scripts), includes=[];
-  if (profile === detached) {
-    includes.push("detachArrayBuffer.js");
-    helpers.set("detachArrayBuffer.js","d487a9c3c7d51b7e9d66c5fce89929ab3d09a6341d21a833e38f9caba6bf2e0e");
-  }
-  const rows = select(cases,profile);
-  const profiles = new Map([[profile,{includes,modes:["sloppy","strict"],flags:[]}]]);
-  return [profile,pinned(rows,profiles,helpers)];
-}));
-
-export function verifyEval(row,profile,harness) {
-  return guards.get(profile)?.verifyEval(row,profile,harness) ?? false;
-}
-
-export function permitsEval(row,profile) {
-  return guards.get(profile)?.permitsEval(row,profile) ?? false;
-}
-
-
 function shape(spec) {
   const transfer=spec.kind === "detach", shared=spec.kind === "grow";
   const expands=shared || spec.kind === "resize";
@@ -66,12 +45,109 @@ function verify(ctx,path,shape,now,after) {
   }
 }
 
-function extra(ctx,path,spec) {
-  const plan=shape(spec);
-  const {shared,transfer,expands,initial,last,hooks,name}=plan;
-  const log=[], clean=noFailure(ctx,path);
-  const count=transfer ? detachHost(ctx) : undefined;
-  const ops=ctx.Atomics, Range=ctx.RangeError;
+const helpers = new Map([...scripts,["detachArrayBuffer.js",
+  "d487a9c3c7d51b7e9d66c5fce89929ab3d09a6341d21a833e38f9caba6bf2e0e"]]);
+const mismatch = "Expected a RangeError but got a Test262Error";
+const badIndex = "Invalid atomic access index";
+
+export const atomicCapturedProfile = path => cases.get(path)?.profile;
+
+export function atomicCapturedPaths(profile,observed) {
+  return [...cases.keys()].filter(path => {
+    const spec=cases.get(path);
+    return profile === spec.profile &&
+      observed === (shape(spec).expands ? "Test262Error" : "RangeError");
+  }).sort();
+}
+
+export function validateAtomicCaptured(row,profile) {
+  const {path}=row, spec=cases.get(path);
+  assert.ok(spec,path);
+  assert.equal(spec.profile,profile,path);
+  assert.equal(spec.sha256,row.sha256,path);
+  const features=["Atomics","TypedArray"];
+  if (spec.method === "waitAsync") features.unshift("Atomics.waitAsync");
+  const includes=shape(spec).transfer ? ["detachArrayBuffer.js"] : [];
+  if (!shape(spec).transfer) features.push("resizable-arraybuffer");
+  assert.deepEqual([row.phase,row.type,row.flags,row.modes,row.features,row.includes,row.harness],
+    ["positive",null,[],["sloppy","strict"],features,includes,[...scripts.keys(),...includes]],path);
+}
+
+function capture(fn,ctor,message,path) {
+  try { fn(); }
+  catch (e) {
+    assert.ok(e instanceof ctor,path);
+    assert.equal(e.constructor,ctor,path);
+    assert.equal(Object.getPrototypeOf(e),ctor.prototype,path);
+    assert.equal(e.message,message,path);
+    return e;
+  }
+  assert.fail("Recheck the captured-length disagreement for "+path);
+}
+
+function realm(harness,row,transfer) {
+  const ctx=scriptContext({codeGeneration:{strings:false,wasm:false}});
+  for (const name of row.harness) {
+    const source=harness.get(name);
+    assert.equal(typeof source,"string",name);
+    assert.equal(sha256(source),helpers.get(name),name);
+    new Script(source,{filename:"harness/"+name}).runInContext(ctx,{timeout:1000});
+  }
+  const check=transfer ? detachHost(ctx) : undefined;
+  return {ctx,check};
+}
+
+export function observeAtomicCaptured({row,source,profile},harness) {
+  validateAtomicCaptured(row,profile);
+  const {path}=row, spec=cases.get(path), plan=shape(spec);
+  assert.equal(sha256(source),row.sha256,path);
+  for (const mode of row.modes) {
+    const text=(mode === "strict" ? '"use strict";\n' : "")+source;
+    function run({ctx,check}) {
+      const script=new Script(text,{filename:path});
+      const caught=capture(()=>script.runInContext(ctx,{timeout:1000}),
+        plan.expands ? ctx.Test262Error : ctx.RangeError,plan.expands ? mismatch : badIndex,path);
+      if (plan.transfer) check(1);
+      verify(ctx,path,plan,plan.last,true);
+      return caught;
+    }
+    // No probes in this first realm. The second observes precisely where
+    // the same original body exits and which of its later hooks were skipped.
+    const raw=realm(harness,row,plan.transfer);
+    const original=run(raw);
+    const diag=realm(harness,row,plan.transfer);
+    assert.notEqual(raw.ctx.RangeError,diag.ctx.RangeError,path);
+    assert.notEqual(raw.ctx.Test262Error,diag.ctx.Test262Error,path);
+    const finish=install(diag.ctx,path,spec,plan);
+    const observed=run(diag);
+    assert.equal(observed.message,original.message,path);
+    finish(observed);
+  }
+  return row.modes.length;
+}
+
+function install(ctx,path,spec,plan) {
+  const {transfer,shared,expands,initial,last,hooks,name}=plan;
+  const {Atomics:ops, RangeError:Range, Test262Error:Test}=ctx;
+  const log=[];
+  let poison,observed,outer;
+  ctx.assert.sameValue=new Proxy(ctx.assert.sameValue,{
+    apply() { assert.fail("Unexpected sameValue in "+path); }
+  });
+  ctx.assert.throws=new Proxy(ctx.assert.throws,{
+    apply(fn,self,args) {
+      log.push("throws");
+      assert.ok(expands,path);
+      assert.equal(self,ctx.assert,path);
+      assert.equal(args.length,2,path);
+      assert.equal(args[0],Range,path);
+      assert.equal(typeof args[1],"function",path);
+      outer=capture(()=>Reflect.apply(fn,self,args),Test,mismatch,path);
+      assert.notEqual(outer,observed,path);
+      log.push("mismatch");
+      throw outer;
+    }
+  });
   const target=transfer ? ctx : shared ? ctx.SharedArrayBuffer.prototype : ctx.ArrayBuffer.prototype;
   const action=transfer ? "$DETACHBUFFER" : shared ? "grow" : "resize";
   let buffer,view;
@@ -108,7 +184,13 @@ function extra(ctx,path,spec) {
         x.valueOf=new Proxy(x.valueOf,{
           apply(old,receiver,argv) {
             log.push(hooks[i]);
-            return Reflect.apply(old,receiver,argv);
+            assert.equal(receiver,x,path);
+            assert.equal(argv.length,0,path);
+            verify(ctx,path,plan,last,true);
+            poison=capture(()=>Reflect.apply(old,receiver,argv),Test,
+              "Unexpected "+hooks[i]+" coercion",path);
+            log.push("poison");
+            throw poison;
           }
         });
       }
@@ -126,53 +208,21 @@ function extra(ctx,path,spec) {
           return n;
         }
       });
-      let value,abrupt;
-      try { value=Reflect.apply(fn,self,args); }
-      catch (error) { abrupt=error; }
+      observed=capture(()=>Reflect.apply(fn,self,args),
+        expands ? Test : Range,expands ? "Unexpected "+hooks[0]+" coercion" : badIndex,path);
       verify(ctx,path,plan,last,true);
-      if (expands) {
-        assert.ok(abrupt,path);
-        assert.equal(Object.getPrototypeOf(abrupt),Range.prototype,path);
-        assert.equal(abrupt.constructor,Range,path);
-        log.push("range");
-        throw abrupt;
-      }
-      assert.equal(abrupt,undefined,path);
-      assert.equal(value,0,path);
-      log.push("return");
-      return value;
+      if (expands) assert.equal(observed,poison,path);
+      log.push(expands ? "propagate" : "range");
+      throw observed;
     }
   });
-  return result => {
-    clean();
-    if (transfer) count(1);
-    assert.equal(result,undefined,path);
+  return error => {
+    const body=["enter","index","mutate","changed","zero"];
+    assert.deepEqual(log,expands ?
+      ["throws",...body,hooks[0],"poison","propagate","mismatch"] : [...body,"range"],path);
+    assert.equal(error,expands ? outer : observed,path);
     assert.equal(ctx.ta,view,path);
     assert.equal(ctx[name],buffer,path);
-    assert.deepEqual(log,["enter","index","mutate","changed","zero",expands ? "range" : "return"],path);
     verify(ctx,path,plan,last,true);
   };
 }
-
-function monitor(ctx,row,mode,spec,source) {
-  const {path}=row;
-  const guard=guards.get(spec.profile);
-  guard.requireSource(row,spec,source);
-  const plan=shape(spec);
-  const checks=literalProbes(ctx,path);
-  const clean=noFailure(ctx,path);
-  const Range=ctx.RangeError;
-  return result => {
-    clean();
-    assert.equal(result,undefined,path);
-    if (plan.expands) checks.throws(Range);
-    else checks.same(0);
-    checks.same(plan.last);
-    checks.finish(spec.probes);
-    verify(ctx,path,plan,plan.last,true);
-    guard.trace(row,mode,spec,source,fresh => extra(fresh,path,spec));
-  };
-}
-
-export const atomicCaptured = makeObserver(select(cases,core),monitor);
-export const atomicCapturedDetach = makeObserver(select(cases,detached),monitor);

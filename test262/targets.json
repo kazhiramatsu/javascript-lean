@@ -46486,16 +46486,8 @@
     "test/built-ins/Atomics/waitAsync/bigint/null-bufferdata-throws.js",
     "test/built-ins/Atomics/waitAsync/null-bufferdata-throws.js"
   ],
-  "atomicCapturedDetach": [
-    "test/built-ins/Atomics/notify/retrieve-length-before-index-coercion-non-shared-detached.js"
-  ],
-  "atomicCaptured": [
-    "test/built-ins/Atomics/notify/retrieve-length-before-index-coercion-non-shared-resize-to-zero.js",
-    "test/built-ins/Atomics/notify/retrieve-length-before-index-coercion-non-shared.js",
-    "test/built-ins/Atomics/notify/retrieve-length-before-index-coercion.js",
-    "test/built-ins/Atomics/wait/retrieve-length-before-index-coercion.js",
-    "test/built-ins/Atomics/waitAsync/retrieve-length-before-index-coercion.js"
-  ],
+  "atomicCapturedDetach": [],
+  "atomicCaptured": [],
   "iteratorProxyMap": [
     "test/staging/sm/Iterator/prototype/map/proxy-abrupt-completion-in-iteratorValue.js",
     "test/staging/sm/Iterator/prototype/map/proxy-abrupt-completion-in-yield.js",
