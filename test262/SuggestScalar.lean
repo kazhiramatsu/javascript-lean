@@ -1,5 +1,6 @@
 import Test262ScalarConstructor
 import Test262ScalarArgument
+import Test262NumberSpelling
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -14,6 +15,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := ScalarArgument.lex body | none
     let p ← ScalarArgument.parse ts
     guard (ScalarArgument.approved p)
+    return kind
+  | ["numberSpelling"] => do
+    guard (headerOK header)
+    let .ok ts := NumberSpelling.lex body | none
+    let p ← NumberSpelling.parse ts
+    guard (NumberSpelling.approved p)
     return kind
   | ["scalarConstructor"] => do
     guard (headerOK header)

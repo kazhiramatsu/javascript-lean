@@ -50186,5 +50186,22 @@
   "yieldLiteral": [
     "test/language/expressions/yield/rhs-regexp.js",
     "test/language/expressions/yield/rhs-template-middle.js"
+  ],
+  "dateRelative": [
+    "test/built-ins/Date/S15.9.3.1_A5_T1.js",
+    "test/built-ins/Date/S15.9.3.1_A5_T2.js",
+    "test/built-ins/Date/S15.9.3.1_A5_T3.js",
+    "test/built-ins/Date/S15.9.3.1_A5_T4.js",
+    "test/built-ins/Date/S15.9.3.1_A5_T5.js",
+    "test/built-ins/Date/S15.9.3.1_A5_T6.js"
+  ],
+  "numberSpelling": [
+    "test/built-ins/Number/S9.3.1_A2_U180E.js",
+    "test/built-ins/Number/S9.3.1_A3_T2.js",
+    "test/built-ins/Number/S9.3.1_A3_T2_U180E.js",
+    "test/built-ins/Number/S9.3.1_A4_T2.js",
+    "test/built-ins/Number/S9.3.1_A5_T3.js",
+    "test/built-ins/Number/S9.3.1_A6_T1.js",
+    "test/built-ins/Number/S9.3.1_A6_T2.js"
   ]
 }

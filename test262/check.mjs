@@ -234,7 +234,7 @@ import { traceIntlBrand } from "./intl-brand.mjs";
 import { searchPowers, requirePower } from "./search-power.mjs";
 import { publicationProfile, publicationPaths, publicationPath, validatePublication, observePublication } from "./eval-publication.mjs";
 import { callTailProfile, callTailPath, callTailPaths, validateCallTail, observeCallTailDifference } from "./call-tail.mjs";
-import { dateConstants, stageDateConstants } from "./date-constants.mjs";
+import { dateConstants, stageDateConstants, relativeDate, stageRelativeDate } from "./date-constants.mjs";
 import { templateTailProfile, tailPaths, tailPath, validateTemplateTail, stageTailHelper, observeTailDifference } from "./template-tail.mjs";
 import { validateSum, sumPaths, sumConstructor, sumPath, observeSum } from "./sum-precise.mjs";
 import { variantPaths, variantBrandPath, variantPath, validateVariant, observeVariant } from "./intl-variants.mjs";
@@ -4834,8 +4834,15 @@ const modules = [
   "Test262YieldLiteralValue", "Test262YieldLiteralRealm", "Test262YieldLiteralFlow",
   "Test262YieldLiteralRun", "Test262YieldLiteralScan", "Test262YieldLiteralRead",
   "Test262YieldLiteral",
+  "Test262DateRelativeClock", "Test262DateRelativeRun", "Test262DateRelativeRead",
+  "Test262DateRelative",
+  "Test262NumberSpellingExponent", "Test262NumberSpellingText", "Test262NumberSpellingChecks",
+  "Test262NumberSpellingRead", "Test262NumberSpelling",
 ];
 const checks = [
+  "Test262NumberSpellingTests",
+  "Test262DateRelativeAudit", "Test262DateRelativeBoundary", "Test262DateRelativeOrdinary",
+  "Test262DateRelativeWrong",
   "Test262YieldLiteralTests",
   "Test262DateAppearanceCutsAudit",
   "Test262TemporalDurationInfinityTests",
@@ -7147,6 +7154,7 @@ const profiles = {
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
+  numberSpelling: { phase: "positive", template: "NumberSpelling" },
   scalarConstructor: { phase: "positive", template: "ScalarConstructor" },
   scalarConstructorProbe: { phase: "positive", template: "ScalarConstructorProbe", includes: ["propertyHelper.js"] },
   scalarConstructorStrict: { phase: "positive", template: "ScalarConstructorStrict", includes: ["propertyHelper.js"] },
@@ -8455,6 +8463,7 @@ const profiles = {
   dateConstantUse: { phase: "positive", template: "DateConstantUse", includes: ["dateConstants.js"] },
   datePoison: { phase: "positive", template: "DatePoison" },
   dateForward: { phase: "positive", template: "DateForward" },
+  dateRelative: { phase: "positive", template: "DateRelative", includes: ["assertRelativeDateMs.js"] },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -9351,6 +9360,12 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/Date/S15.9.3.1_A5_T1.js","dateRelative"],
+  ["test/built-ins/Date/S15.9.3.1_A5_T2.js","dateRelative"],
+  ["test/built-ins/Date/S15.9.3.1_A5_T3.js","dateRelative"],
+  ["test/built-ins/Date/S15.9.3.1_A5_T4.js","dateRelative"],
+  ["test/built-ins/Date/S15.9.3.1_A5_T5.js","dateRelative"],
+  ["test/built-ins/Date/S15.9.3.1_A5_T6.js","dateRelative"],
   ["test/language/expressions/yield/rhs-regexp.js","yieldLiteral"],
   ["test/language/expressions/yield/rhs-template-middle.js","yieldLiteral"],
   ["test/language/expressions/yield/from-with.js","yieldWith"],
@@ -10472,7 +10487,8 @@ export function observe({ row, source, profile }, harness) {
     return row.modes.length;
   }
   if (profile === "dateConstantUse") dateConstants(harness);
-  if (["dateConstantUse", "dateAppearance", "dateObjectIdentity", "dateGetter", "dateMutation", "dateSetter", "dateClip", "dateFailure", "dateValue", "dateOrder", "dateOrderArray"].includes(profile)) {
+  if (profile === "dateRelative") relativeDate(harness);
+  if (["dateRelative", "dateConstantUse", "dateAppearance", "dateObjectIdentity", "dateGetter", "dateMutation", "dateSetter", "dateClip", "dateFailure", "dateValue", "dateOrder", "dateOrderArray"].includes(profile)) {
     assert.equal(Intl.DateTimeFormat("en").resolvedOptions().timeZone, "UTC", "Date proofs require TZ=UTC");
   }
   if (profile === "regExpGlobalPrint" || row.path === arrayPrintPath) {
@@ -11122,6 +11138,7 @@ export async function prove(work, worker = 0, onProgress = () => {}, jobs = 1) {
     collectFailures: process.env.TEST262_REVIEW === "1" };
   const result = await checkScheduled(config, jobs, async tools => {
     if (assigned.some(task => task.profile === "dateConstantUse")) stageDateConstants(tools.dir,work.inventory.harness);
+    if (assigned.some(task => task.profile === "dateRelative")) stageRelativeDate(tools.dir,work.inventory.harness);
     if (assigned.some(task => task.profile === templateTailProfile || callTailProfile(task.profile))) stageTailHelper({...tools,harness:work.inventory.harness});
     const harnessProofs = needsConversions(assigned)
       ? proveConversions({ ...tools, harness: work.inventory.harness }) : undefined;
@@ -11308,6 +11325,7 @@ export async function probe(work, names, closure, jobs, isolate = false) {
   console.error("Focused replay:", cases.length, "files,", separate.length, "disagreements,", tasks.length, "batches,", modules.length, "modules,", checks.length, "audits");
   await checkScheduled({ modules, checks, collectFailures: true }, jobs, async tools => {
     if (tasks.some(task => task.profile === "dateConstantUse")) stageDateConstants(tools.dir,work.inventory.harness);
+    if (tasks.some(task => task.profile === "dateRelative")) stageRelativeDate(tools.dir,work.inventory.harness);
     if (tasks.some(task => task.profile === templateTailProfile || callTailProfile(task.profile))) stageTailHelper({...tools,harness:work.inventory.harness});
     if (needsConversions(tasks)) proveConversions({ ...tools, harness: work.inventory.harness });
     const prelude = compilePrelude(tools);
@@ -11753,6 +11771,7 @@ export function selectorFor(kind) {
   if (["atomicWaitGate","atomicPermit"].includes(kind)) return "test262/SuggestCall.lean";
   if (["typedDefineResize","typedDefineSeries","typedFreeze"].includes(kind)) return "test262/SuggestDefineView.lean";
   if (kind === "scalarArgument") return "test262/SuggestScalar.lean";
+  if (kind === "numberSpelling") return "test262/SuggestScalar.lean";
   if (kind.startsWith("scalarConstructor")) return "test262/SuggestScalar.lean";
   if (kind === "yieldRelation") return "test262/SuggestYieldSteps.lean";
   if (kind === "yieldWith" || kind === "yieldOperand") return "test262/SuggestYieldSteps.lean";
