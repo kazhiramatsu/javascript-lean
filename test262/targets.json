@@ -51448,8 +51448,7 @@
     "test/language/statements/using/syntax/using-invalid-assignment-statement-body-for-of.js"
   ],
   "usingConstantAsync": [
-    "test/language/statements/await-using/syntax/await-using-invalid-assignment-next-expression-for.js",
-    "test/language/statements/await-using/syntax/await-using-invalid-assignment-statement-body-for-of.js"
+    "test/language/statements/await-using/syntax/await-using-invalid-assignment-next-expression-for.js"
   ],
   "stringCodes": [
     "test/built-ins/String/fromCharCode/S15.5.3.2_A2.js",

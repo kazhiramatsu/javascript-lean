@@ -44,6 +44,7 @@ import { futureSite } from "./temporal-future.mjs";
 import { usingEvalStrings } from "./using-eval.mjs";
 import { monitorUsing, usingMetadata, usingProfile, usingSite } from "./using.mjs";
 import { generatorResourceMetadata, generatorResourceSite } from "./generator-resource.mjs";
+import { usingConstantDifference, usingConstantFailure, observeUsingConstantDifference } from "./using-constant-difference.mjs";
 import { asyncDisposeMetadata, disposeSite, disposeDifference, disposeFailure, observeDisposeDifference } from "./async-dispose.mjs";
 import { resumeMetadata, resumeSite } from "./keyed-resume.mjs";
 import { annexMethod, validateAnnexMethod } from "./annex-methods.mjs";
@@ -11341,6 +11342,7 @@ function inputs(inventory, targets) {
       assert.ok(!exportedResource(path),"reserved resource export disagreement " + path);
       assert.notEqual(path,exportConflict,"reserved source export disagreement");
       assert.notEqual(path,wideDuration,"reserved large duration disagreement");
+      assert.notEqual(path,usingConstantDifference,"reserved await using assignment disagreement");
       assert.notEqual(path,disposeDifference,"reserved async iterator disposal disagreement");
       assert.ok(!evalPaths.has(path), "reserved eval disagreement " + path);
       assert.ok(!proxyWithDiagnostics.has(path), "reserved Proxy disagreement " + path);
@@ -11970,6 +11972,7 @@ export function disagreements(inventory, cases, manifest) {
       stackAccessDelete: ["positive", null, "TypeError"],
       stackAccessAssign: ["positive", null, "TypeError"],
       mathSumClose: ["positive", null, "Test262Error"],
+      usingConstantAsync: ["positive", null, "Test262Error"],
       asyncDisposeReturn: ["positive", null, "Test262Error"],
       asyncEvalParams: ["positive", null, "double $DONE"],
       generatorEvalParams: ["positive", null, "Test262Error"],
@@ -12038,6 +12041,9 @@ export function disagreements(inventory, cases, manifest) {
     } else if (profile.startsWith("mathSum")) {
       assert.deepEqual(files,mathSumPaths(profile));
       assert.deepEqual([observed,message],mathSumDiagnostic(profile));
+    } else if (profile === "usingConstantAsync") {
+      assert.deepEqual(files,[usingConstantDifference]);
+      assert.equal(message,usingConstantFailure);
     } else if (profile === "asyncDisposeReturn") {
       assert.deepEqual(files,[disposeDifference]);
       assert.equal(message,disposeFailure);
@@ -12200,6 +12206,7 @@ export function observeDisagreement({ row, source, profile, dependencies }, harn
   if (profile === "uint8Limit") return observeUint8LimitDifference({row,source,profile},harness);
   if (stackAccessProfile(row.path)) return observeStackAccessAbsent({row,source,profile},harness);
   if (mathSumProfile(row.path)) return observeMathSumAbsent({row,source,profile},harness);
+  if (profile === "usingConstantAsync") return observeUsingConstantDifference({row,source,profile},harness);
   if (profile === "asyncDisposeReturn") return observeDisposeDifference({row,source,profile},harness);
   if (profile === "bufferSlice") return observeEmptyShared({row,source,profile},harness);
   if (profile === "atomicLockFree") return observeAtomicLockFree({row,source,profile},harness);
