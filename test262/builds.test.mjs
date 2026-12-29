@@ -102,6 +102,7 @@ test("calendar tables are charged by original bytes and keep a single batch over
     profile,cases:sources.map(source=>({source})),
   });
   for (const profile of ["temporalDay","temporalBoundary","temporalSeries","temporalRows",
+      "temporalPairDate", "temporalPairTime", "temporalPairMonth", "temporalPairZoned",
       "temporalWrap", "temporalMatrixDate", "temporalMatrixTime", "temporalMatrixZoned", "temporalMatrixMonth",
       "temporalDistance","temporalMoveDate","temporalMoveTime","temporalMoveZoned","temporalMoveMonth"]) {
     const body = "x".repeat(10240);
