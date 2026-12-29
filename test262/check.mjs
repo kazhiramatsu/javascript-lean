@@ -49,6 +49,7 @@ import { durationRejectionSite } from "./temporal-duration-reject.mjs";
 import { durationInfinitySite } from "./temporal-duration-infinity.mjs";
 import { durationLimitSite, wideDuration, wideFailure, validateWideDuration } from "./temporal-duration-limit.mjs";
 import { durationStringSite } from "./temporal-duration-string.mjs";
+import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
 import { fractionSite } from "./temporal-fractions.mjs";
@@ -4986,8 +4987,20 @@ const modules = [
   "Test262DateTimeClipValueRun", "Test262DateTimeClipValueRead", "Test262DateTimeClipValue",
   "Test262IteratorZipPaddingRun", "Test262IteratorZipPaddingSchedule",
   "Test262IteratorZipPaddingRead", "Test262IteratorZipPaddingScript", "Test262IteratorZipPadding",
+  "ObjectTemporalPrecisionStep",
+  "ObjectTemporalPrecisionDelta",
+  "Test262TemporalPrecisionBag",
+  "Test262TemporalPrecisionOptions",
+  "Test262TemporalPrecisionObserve",
+  "Test262TemporalPrecisionCall",
+  "Test262TemporalPrecisionEnv",
+  "Test262TemporalPrecisionProgram",
+  "Test262TemporalPrecisionRead",
+  "Test262TemporalPrecisionParse",
+  "Test262TemporalPrecision",
 ];
 const checks = [
+  "Test262TemporalPrecisionTests",
   "Test262IteratorZipPaddingTests",
   "Test262DateTimeClipValueAudit", "Test262DateTimeClipValueBoundary",
   "Test262DateTimeClipValueOrdinary", "Test262DateTimeClipValueWrong",
@@ -8006,6 +8019,8 @@ const profiles = {
   temporalDurationLimit: { phase: "positive", template: "TemporalDurationLimit" },
   temporalDurationStringHelper: { phase: "positive", template: "TemporalDurationStringHelper", includes: ["temporalHelpers.js"] },
   temporalDurationString: { phase: "positive", template: "TemporalDurationString" },
+  temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
+  temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
   temporalDurationOperandHelper: { phase: "positive", template: "TemporalDurationOperandHelper", includes: ["temporalHelpers.js"] },
   temporalDurationOperand: { phase: "positive", template: "TemporalDurationOperand" },
   temporalFraction: { phase: "positive", template: "TemporalFraction" },
@@ -12221,6 +12236,7 @@ export function selectorFor(kind) {
   if (kind === "numberSpelling") return "test262/SuggestScalar.lean";
   if (kind === "numberHooks") return "test262/SuggestScalar.lean";
   if (kind === "numberBoxed") return "test262/SuggestScalar.lean";
+  if (kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
   if (kind === "mathSum") return "test262/SuggestScalar.lean";
   if (kind === "mathSumIterator") return "test262/SuggestScalar.lean";
@@ -14387,6 +14403,12 @@ export function suggestionInputs(inventory) {
       const {profile} = durationStringSite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    const precision = precisionSite(row.path);
+    if (precision) {
+      route(row,precision.profile);
+      candidates.push(JSON.stringify([row.path,precision.profile,...split(inventory.read(row))]));
       continue;
     }
     if (durationOperandSite(row.path)) {
