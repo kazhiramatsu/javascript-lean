@@ -171,6 +171,7 @@ const groups = {
   ReplayIntlRelative: ["IntlRelative"],
   ReplayIntlRelativeMatch: ["IntlRelativeMatch"],
   ReplayIntlCanonical: ["IntlCanonical","IntlCanonicalArray"],
+  ReplayIntlCanonicalEffects: ["IntlCanonicalEffects","IntlCanonicalEffectsArray"],
   ReplayIntl: ["IntlBound", "IntlBuiltinHelper", "IntlParent", "IntlBuiltin", "IntlBrand", "IntlGetter", "IntlSurface", "IntlProperty"],
   ReplayTemporalNow: ["TemporalClock", "TemporalRegion", "TemporalOverride", "TemporalZoneWrong", "TemporalZone", "TemporalNow"],
   ReplayTemporalDay: ["TemporalDay"],
@@ -321,6 +322,7 @@ const groups = {
   ReplayIdentifierRead: ["IdentifierRead"],
   ReplayCallTarget: ["CallTarget"],
   ReplayTargetLines: ["TargetLines"],
+  ReplayTargetSuper: ["TargetSuper"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],
@@ -1902,6 +1904,7 @@ const groups = {
   ReplayRegExpMeasured: ["RegExpMeasured"],
   ReplayRegExpReferences: ["RegExpReferences"],
   ReplayRegExpPairKeys: ["RegExpPairKeys"],
+  ReplayRegExpResultProbe: ["RegExpResultProbe"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

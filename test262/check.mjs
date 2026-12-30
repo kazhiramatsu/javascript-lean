@@ -5589,8 +5589,24 @@ const modules = [
   "Test262IntlCanonicalSyntax", "Test262IntlCanonicalRead", "Test262IntlCanonicalData",
   "Test262IntlCanonicalRun", "Test262IntlCanonical",
   "Test262TargetLinesSteps", "Test262TargetLines",
+  "Test262RegExpResultProbeVerify", "Test262RegExpResultProbeRealm",
+  "Test262RegExpResultProbeAccess", "Test262RegExpResultProbeDefine",
+  "Test262RegExpResultProbeTarget", "Test262RegExpResultProbeInvoke", "Test262RegExpResultProbeRun",
+  "Test262RegExpResultProbeLiteral", "Test262RegExpResultProbeTerms", "Test262RegExpResultProbeRead",
+  "Test262RegExpResultProbe",
+  "Test262TargetSuperStep", "Test262TargetSuperClass", "Test262TargetSuperParents",
+  "Test262TargetSuperGetter", "Test262TargetSuper",
+  "ObjectIntlCanonicalEffect", "ObjectIntlCanonicalGetter", "ObjectIntlCanonicalProxy",
+  "ObjectIntlCanonicalChange", "ObjectIntlCanonicalChanged", "ObjectIntlCanonicalBox",
+  "Test262IntlCanonicalEffectsSyntax", "Test262IntlCanonicalEffectsRead",
+  "Test262IntlCanonicalEffectsReject", "Test262IntlCanonicalEffectsRun",
+  "Test262IntlCanonicalEffects",
 ];
 const checks = [
+  "Test262IntlCanonicalEffectsTests",
+  "Test262TargetSuperTests",
+  "Test262RegExpResultProbeAudit", "Test262RegExpResultProbeBoundary",
+  "Test262RegExpResultProbeOrdinary", "Test262RegExpResultProbeWrong",
   "Test262TargetLinesTests",
   "Test262IntlCanonicalTests",
   "Test262CallTargetTests",
@@ -8397,6 +8413,7 @@ const profiles = {
   identifierRead: { phase: "positive", template: "IdentifierRead" },
   callTarget: { phase: "positive", template: "CallTarget" },
   targetLines: { phase: "positive", template: "TargetLines" },
+  targetSuper: { phase: "positive", template: "TargetSuper" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -9544,6 +9561,8 @@ const profiles = {
   intlRelativeMatch: { phase: "positive", template: "IntlRelativeMatch" },
   intlCanonical: { phase: "positive", template: "IntlCanonical" },
   intlCanonicalArray: { phase: "positive", template: "IntlCanonicalArray", includes: ["compareArray.js"] },
+  intlCanonicalEffects: { phase: "positive", template: "IntlCanonicalEffects" },
+  intlCanonicalEffectsArray: { phase: "positive", template: "IntlCanonicalEffectsArray", includes: ["compareArray.js"] },
   intlProperty: { phase: "positive", template: "IntlProperty", includes: ["propertyHelper.js"] },
   arrayPrepare: { phase: "positive", template: "ArrayPrepare" },
   regExpWide: { phase: "positive", template: "RegExpWide" },
@@ -9920,6 +9939,7 @@ const profiles = {
   regExpMeasured: { phase: "positive", template: "RegExpMeasured", includes: ["compareArray.js"] },
   regExpReferences: { phase: "positive", template: "RegExpReferences", includes: ["compareArray.js"] },
   regExpPairKeys: { phase: "positive", template: "RegExpPairKeys", includes: ["compareArray.js"] },
+  regExpResultProbe: { phase: "positive", template: "RegExpResultProbe", includes: ["propertyHelper.js"] },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -10649,6 +10669,11 @@ function methodEdition(path) {
 }
 
 const intlFeaturePaths = new Map([
+  ["test/intl402/Intl/getCanonicalLocales/error-cases.js","intlCanonicalEffects"],
+  ["test/intl402/Intl/getCanonicalLocales/get-locale.js","intlCanonicalEffects"],
+  ["test/intl402/Intl/getCanonicalLocales/has-property.js","intlCanonicalEffects"],
+  ["test/intl402/Intl/getCanonicalLocales/locales-is-not-a-string.js","intlCanonicalEffectsArray"],
+  ["test/intl402/Intl/getCanonicalLocales/to-string.js","intlCanonicalEffectsArray"],
   ["test/intl402/Intl/getCanonicalLocales/elements-not-reordered.js","intlCanonical"],
   ["test/intl402/Intl/getCanonicalLocales/duplicates.js","intlCanonicalArray"],
   ["test/intl402/Intl/getCanonicalLocales/main.js","intlCanonicalArray"],
@@ -10833,7 +10858,7 @@ const intlFeaturePaths = new Map([
   ["test/intl402/PluralRules/undefined-newtarget-throws.js","intlConstructionHelper"],
 ]);
 const intlFeatureProfiles = new Set(intlFeaturePaths.values());
-const intlProfiles = new Set(["intlCanonical","intlCanonicalArray","intlRelativeMatch","intlRelative","intlSupportedEmpty","intlSupportedEmptyArray","intlLocaleRange","intlLocaleRangeWeek","intlLocaleRangeVariants","intlLanguageTags","intlLanguageTagsTable","intlLocaleErrors","intlDisplayErrors","intlResolved","intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
+const intlProfiles = new Set(["intlCanonicalEffects","intlCanonicalEffectsArray","intlCanonical","intlCanonicalArray","intlRelativeMatch","intlRelative","intlSupportedEmpty","intlSupportedEmptyArray","intlLocaleRange","intlLocaleRangeWeek","intlLocaleRangeVariants","intlLanguageTags","intlLanguageTagsTable","intlLocaleErrors","intlDisplayErrors","intlResolved","intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
 
 function validateIntl(row,profile) {
   if (intlFeaturePaths.has(row.path) || intlFeatureProfiles.has(profile))
@@ -10859,6 +10884,13 @@ function validateIntl(row,profile) {
       (profile === "intlDisplayErrors" && row.path.endsWith("/options-languagedisplay-invalid-throws.js")) ||
       (profile === "intlResolved" && row.path.endsWith("/option-languagedisplay.js"))) {
     assert.deepEqual(row.features,["Intl.DisplayNames-v2"],row.path);
+    assert.deepEqual(row.flags,[],row.path);
+    return;
+  }
+  if (profile === "intlCanonicalEffects" || profile === "intlCanonicalEffectsArray") {
+    const features = row.path.endsWith("/has-property.js") ? ["Proxy"] :
+      /\/(?:error-cases|locales-is-not-a-string)\.js$/.test(row.path) ? ["Symbol"] : [];
+    assert.deepEqual(row.features,features,row.path);
     assert.deepEqual(row.flags,[],row.path);
     return;
   }
@@ -11078,6 +11110,8 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/RegExp/match-indices/indices-groups-object-undefined.js","regExpResultProbe"],
+  ["test/built-ins/RegExp/match-indices/indices-property.js","regExpResultProbe"],
   ["test/built-ins/RegExp/match-indices/indices-array-unicode-property-names.js","regExpPairKeys"],
   ["test/built-ins/RegExp/match-indices/indices-groups-object-unmatched.js","regExpPairKeys"],
   ["test/built-ins/RegExp/named-groups/duplicate-names-group-property-enumeration-order.js","regExpPairKeys"],
@@ -11639,6 +11673,7 @@ const integrityTargets = new Map([
 ]);
 const integrityProfiles = new Set(integrityTargets.values());
 const patternFeatures = new Map([
+  ["regExpResultProbe",["regexp-match-indices"]],
   ["regExpPairKeys",["regexp-named-groups","regexp-match-indices"]],
   ["regExpReferences",["regexp-named-groups"]],
   ["regExpMeasured",["regexp-duplicate-named-groups"]],
@@ -11758,7 +11793,9 @@ export function route(row, profile) {
       assert.deepEqual(row.modes,modes(flags),row.path);
     } else if (patternFeatures.has(profile)) {
       assert.deepEqual(row.flags,profile === "regExpCharacterClasses" ? ["generated"] : [],row.path);
-      const features = profile === "regExpPairKeys" && row.path.endsWith("/duplicate-names-match-indices.js")
+      const features = profile === "regExpResultProbe" && row.path.endsWith("/indices-groups-object-undefined.js")
+        ? ["regexp-named-groups","regexp-match-indices"]
+        : profile === "regExpPairKeys" && row.path.endsWith("/duplicate-names-match-indices.js")
         ? ["regexp-duplicate-named-groups","regexp-match-indices"]
         : profile === "regExpPairKeys" && row.path.endsWith("/duplicate-names-group-property-enumeration-order.js")
         ? ["regexp-duplicate-named-groups"] : patternFeatures.get(profile);
@@ -14225,6 +14262,7 @@ export function selectorFor(kind) {
   if (kind === "identifierRead") return "test262/SuggestScalar.lean";
   if (kind === "callTarget") return "test262/SuggestScalar.lean";
   if (kind === "targetLines") return "test262/SuggestScalar.lean";
+  if (kind === "targetSuper") return "test262/SuggestScalar.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";

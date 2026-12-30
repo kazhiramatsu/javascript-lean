@@ -45,6 +45,7 @@ import Test262RegExpDirectionalVar
 import Test262RegExpMeasured
 import Test262RegExpReferences
 import Test262RegExpPairKeys
+import Test262RegExpResultProbe
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -335,6 +336,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := RegExpPairKeys.lexAll body | none
     let p ← RegExpPairKeys.parse ts
     guard (RegExpPairKeys.check p)
+    return kind
+  | ["regExpResultProbe"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpResultProbe.lexAll body | none
+    let p ← RegExpResultProbe.parse ts
+    guard (RegExpResultProbe.check p)
     return kind
   | _ => none
 
