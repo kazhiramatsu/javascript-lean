@@ -76,7 +76,7 @@ const helpers = new Map([
   ["sta.js","1930c54af79455c484799f43e9a28e2b2f15c40d0917c9941ca54e26db243f35"],
 ]);
 
-export function valiintlMissing(row,profile) {
+export function validateIntlMissing(row,profile) {
   assert.equal(profile,"intlMissing");
   assert.equal(row.path,path);
   assert.equal(row.sha256,digest,path);
@@ -93,7 +93,7 @@ function realm(harness) {
 }
 
 export function observeIntlMissing({row,source,profile},harness) {
-  valiintlMissing(row,profile);
+  validateIntlMissing(row,profile);
   assert.equal(sha256(source),digest,path);
   for (const [name,hash] of helpers) assert.equal(sha256(harness.get(name)),hash,name);
   for (const mode of row.modes) {
