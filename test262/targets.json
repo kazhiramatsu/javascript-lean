@@ -52544,5 +52544,9 @@
     "test/intl402/RelativeTimeFormat/prototype/formatToParts/unit-invalid.js",
     "test/intl402/RelativeTimeFormat/prototype/formatToParts/value-non-finite.js",
     "test/intl402/RelativeTimeFormat/prototype/formatToParts/value-symbol.js"
+  ],
+  "regExpMeasured": [
+    "test/built-ins/RegExp/named-groups/duplicate-names-exec.js",
+    "test/built-ins/RegExp/named-groups/duplicate-names-match.js"
   ]
 }
