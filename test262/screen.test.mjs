@@ -209,6 +209,29 @@ test("async helpers and Script modes select only their own driver", () => {
     assert.equal(selectorFor(tag),"test262/Suggest.lean",tag);
 });
 
+test("the property driver covers only complete metadata paths", () => {
+  const driver = "test262/SuggestProperties.lean";
+  const tags = ["properties","intrinsicVerify/properties","primitiveDescriptor/intrinsicVerify/properties",
+    "symbolDescriptor/intrinsicVerify/properties","symbolDescriptor/primitiveDescriptor/intrinsicVerify/properties"];
+  const source = readFileSync(new URL("../lean/Test262SelectProperties.lean",import.meta.url),"utf8");
+  assert.deepEqual([...source.matchAll(/^    [|] "([^"]+)" => some [(]/gm)].map(m=>m[1]),tags);
+  for (const kind of tags) {
+    assert.equal(selectorFor(kind),driver,kind);
+    assert.notEqual(selectorFor(kind+"/unknown"),driver,kind);
+  }
+  for (const kind of ["properties/descriptor/both","symbolDescriptor/properties",
+      "intrinsicVerify/positive","primitiveDescriptor/symbolDescriptor/intrinsicVerify/properties"])
+    assert.notEqual(selectorFor(kind),driver,kind);
+  const inputs = tags.map((tag,i)=>JSON.stringify(["file"+i,tag,"header","body"]));
+  const calls = [];
+  assert.deepEqual(scanCandidates(inputs,(_,args,stdin) => {
+    calls.push(args);
+    assert.equal(stdin,inputs.join("\n")+"\n");
+    return '["properties","file0"]\n["intrinsicVerify","file4"]';
+  }),[["properties","file0"],["intrinsicVerify","file4"]]);
+  assert.deepEqual(calls,[["--run",driver]]);
+});
+
 test("short drivers own only complete grammar and metadata chains", () => {
   for (const tag of ["positive","argumentCalls","classComputed","valueScripts/positive",
     "binary/positive", "binary/classComputed", "binarySloppy/positive", "binarySloppy/classComputed",

@@ -31,6 +31,7 @@ import Test262IntlRoundInput
 import Test262IntlRoundMatrix
 import Test262IntlPlainNumber
 import Test262IntlPlainSpecial
+import Test262IntlSpeed
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -329,6 +330,24 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlPlainSpecial.lexAll body | none
     let xs ← IntlPlainSpecial.parse ts
     guard (IntlPlainSpecial.verify xs)
+    return kind
+  | ["intlSpeed"] => do
+    guard (headerOK header)
+    let .ok ts := IntlSpeed.lexAll body | none
+    let xs ← IntlSpeed.parse ts
+    guard (IntlSpeed.verify .string xs)
+    return kind
+  | ["intlSpeedParts"] => do
+    guard (headerOK header)
+    let .ok ts := IntlSpeed.lexAll body | none
+    let xs ← IntlSpeed.parse ts
+    guard (IntlSpeed.verify .parts xs)
+    return kind
+  | ["intlSpeedMeter"] => do
+    guard (headerOK header)
+    let .ok ts := IntlSpeed.lexAll body | none
+    let xs ← IntlSpeed.parse ts
+    guard (IntlSpeed.verify .meter xs)
     return kind
   | ["intlLocaleLegacy"] => do
     guard (headerOK header)
