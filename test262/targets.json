@@ -56269,5 +56269,18 @@
     "test/built-ins/Temporal/PlainDateTime/from/month-code-wrong-type.js",
     "test/built-ins/Temporal/PlainYearMonth/from/month-code-wrong-type.js",
     "test/built-ins/Temporal/ZonedDateTime/from/month-code-wrong-type.js"
+  ],
+  "dateOffsetGrid": [
+    "test/staging/sm/Date/dst-offset-caching-1-of-8.js",
+    "test/staging/sm/Date/dst-offset-caching-2-of-8.js",
+    "test/staging/sm/Date/dst-offset-caching-3-of-8.js",
+    "test/staging/sm/Date/dst-offset-caching-4-of-8.js",
+    "test/staging/sm/Date/dst-offset-caching-5-of-8.js",
+    "test/staging/sm/Date/dst-offset-caching-6-of-8.js",
+    "test/staging/sm/Date/dst-offset-caching-7-of-8.js",
+    "test/staging/sm/Date/dst-offset-caching-8-of-8.js"
+  ],
+  "smClassStrict": [
+    "test/staging/sm/class/strictExecution.js"
   ]
 }

@@ -732,6 +732,8 @@ const groups = {
   ReplaySmClassInstalled: ["SmClassInstalled"],
   ReplayFunctionEarlyEval: ["FunctionEarlyEval","FunctionEarlyEvalSloppy"],
   ReplaySmClassProperty: ["SmClassProperty"],
+  ReplayDateOffsetGrid: ["DateOffsetGrid"],
+  ReplaySmClassStrict: ["SmClassStrict"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],

@@ -1633,6 +1633,8 @@ def regularExpressionsAndScopes:
   and .profiles.functionEarlyEval.files >= 3 and .profiles.functionEarlyEval.variants == 2 * .profiles.functionEarlyEval.files
   and .profiles.functionEarlyEvalSloppy.files >= 2 and .profiles.functionEarlyEvalSloppy.variants == .profiles.functionEarlyEvalSloppy.files
   and .profiles.smClassProperty.files >= 2 and .profiles.smClassProperty.variants == 2 * .profiles.smClassProperty.files
+  and .profiles.dateOffsetGrid.files >= 8 and .profiles.dateOffsetGrid.variants == 2 * .profiles.dateOffsetGrid.files
+  and .profiles.smClassStrict.files >= 1 and .profiles.smClassStrict.variants == 2 * .profiles.smClassStrict.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
