@@ -52,7 +52,10 @@ def summaryAndTools:
   and ((.modules | length) as $moduleCount | all(.moduleBuilds[]; . > 0 and . <= $moduleCount))
   and .workers >= 1 and (.workerMs | length) == .workers
   and .jobs >= 1 and .jobs <= 4 and .jobs == ((env.TEST262_EXPECT_JOBS // (.jobs | tostring)) | tonumber)
-  and .summary.divergences.files == 589 and .summary.divergences.variants == 940
+  and .summary.divergences.files == 590 and .summary.divergences.variants == 942
+  and ([.differences.proofs[] | select(.profile == "temporalRejectText") |
+    select(.modes == ["sloppy","strict"] and (.audit | length) == 1) | [.path,.sha256]]) ==
+    [["test/built-ins/Temporal/Duration/from/argument-string-invalid.js","cb4615d0d4a46eb34526d3e6941123a7e61c0812710cc5ec0e8b0c4ac79c97ac"]]
   and ([.differences.proofs[] | select(.profile == "temporalRejectStrings") |
     select(.modes == ["sloppy","strict"] and (.audit | length) == 1) | [.path,.sha256]] | sort) ==
     [["test/built-ins/Temporal/Instant/from/argument-string-invalid.js","f818454794add2da727515d9d4ea01b2716f369c558d0d7afc7d169802999eaf"],
@@ -797,7 +800,7 @@ def classesAndIterators:
   and .profiles.temporalLocaleFormat.files >= 29 and .profiles.temporalLocaleFormat.variants == 2 * .profiles.temporalLocaleFormat.files
   and .profiles.temporalPrimitiveOptions.files >= 17 and .profiles.temporalPrimitiveOptions.variants == 2 * .profiles.temporalPrimitiveOptions.files
   and .profiles.temporalRejectStrings.files >= 9 and .profiles.temporalRejectStrings.variants == 2 * .profiles.temporalRejectStrings.files
-  and .profiles.temporalRejectText.files >= 10 and .profiles.temporalRejectText.variants == 2 * .profiles.temporalRejectText.files
+  and .profiles.temporalRejectText.files >= 9 and .profiles.temporalRejectText.variants == 2 * .profiles.temporalRejectText.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
   and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
   and .profiles.temporalPrecisionHelper.files >= 111 and .profiles.temporalPrecisionHelper.variants == 2 * .profiles.temporalPrecisionHelper.files
@@ -1073,6 +1076,7 @@ def regularExpressionsAndScopes:
   and .profiles.awaitName.files >= 6 and .profiles.awaitName.variants == 2 * .profiles.awaitName.files
   and .profiles.asyncAwaitReaction.files >= 7 and .profiles.asyncAwaitReaction.variants == 2 * .profiles.asyncAwaitReaction.files
   and .profiles.asyncAwaitOrder.files >= 3 and .profiles.asyncAwaitOrder.variants == 2 * .profiles.asyncAwaitOrder.files
+  and .profiles.derivedThis.files >= 3 and .profiles.derivedThis.variants == 2 * .profiles.derivedThis.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -1640,6 +1644,8 @@ def callbacksAndDescriptors:
   and .profiles.regExpNamedIterator.files >= 1 and .profiles.regExpNamedIterator.variants == 2 * .profiles.regExpNamedIterator.files
   and .profiles.emojiSets.files >= 8 and .profiles.emojiSets.variants == 2 * .profiles.emojiSets.files
   and .profiles.emojiSetsNew.files >= 5 and .profiles.emojiSetsNew.variants == 2 * .profiles.emojiSetsNew.files
+  and .profiles.speciesMeta.files >= 2 and .profiles.speciesMeta.variants == 2 * .profiles.speciesMeta.files
+  and .profiles.speciesIdentity.files >= 3 and .profiles.speciesIdentity.variants == 2 * .profiles.speciesIdentity.files
   and .profiles.descriptorFlow.files >= 18 and .profiles.descriptorFlow.variants == 2 * .profiles.descriptorFlow.files
   and .profiles.descriptorFlowHelper.files >= 14 and .profiles.descriptorFlowHelper.variants == 2 * .profiles.descriptorFlowHelper.files
   and .profiles.statementPair.files >= 32 and .profiles.statementPair.variants == 2 * .profiles.statementPair.files
@@ -3028,7 +3034,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 13593 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 13619 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1
@@ -3066,7 +3072,7 @@ def comparisonsAndAudits:
   and ([.differences.proofs[] | select(.profile == "arrayConcat")] | length) == 1
   and all(.differences.proofs[];
     (if (.profile == "evalPreflight" or .profile == "editionMetadata" or .profile == "methodConstructors" or .profile == "intlGetter" or .profile == "intlBrand" or .profile == "regExpSetFold" or .profile == "classElements" or .profile == "arrayConcat" or .profile == "unicodeDeclarations" or
-         .profile == "globalBridge" or .profile == "iteratorResume" or .profile == "iteratorConcatSteps" or .profile == "temporalTimeDesignatorHelper" or .profile == "temporalRejectStrings" or .profile == "temporalRejectHelper" or .profile == "temporalDurationLimit" or .profile == "dateMutation" or .profile == "deleteReference" or .profile == "compoundAccess" or .profile == "updateAccess" or .profile == "propertyEscapes" or
+         .profile == "globalBridge" or .profile == "iteratorResume" or .profile == "iteratorConcatSteps" or .profile == "temporalTimeDesignatorHelper" or .profile == "temporalRejectText" or .profile == "temporalRejectStrings" or .profile == "temporalRejectHelper" or .profile == "temporalDurationLimit" or .profile == "dateMutation" or .profile == "deleteReference" or .profile == "compoundAccess" or .profile == "updateAccess" or .profile == "propertyEscapes" or
          .profile == "dynamicDeferredDormant" or .profile == "dynamicDeferredClosure" or .profile == "dynamicDeferredLeaf" or .profile == "asyncDeferredAbrupt" or
          .profile == "mathSum" or
          .profile == "mathSumIterator" or

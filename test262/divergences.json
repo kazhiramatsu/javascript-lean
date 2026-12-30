@@ -56,6 +56,15 @@
       ]
     },
     {
+      "profile": "temporalRejectText",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "files": [
+        "test/built-ins/Temporal/Duration/from/argument-string-invalid.js"
+      ]
+    },
+    {
       "profile": "temporalRejectStrings",
       "phase": "positive",
       "expected": null,

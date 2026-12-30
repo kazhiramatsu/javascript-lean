@@ -731,6 +731,8 @@ export function compareAssignments(harness) {
     ["RegExpNamedSeparator",5,3,"true"],
     ["RegExpNamedIterator",4,4,"iteratorPair"],
     ["EmojiSets",4,4,"regexp"],
+    ["SpeciesMeta",3,4,"properties"],
+    ["SpeciesIdentity",3,3,false],
     ["DescriptorDiagnostic",2,2,"properties"],
   ]) {
     for (const [suffix, total, valid, include = helper] of [

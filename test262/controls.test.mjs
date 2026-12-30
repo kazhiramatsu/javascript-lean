@@ -3,6 +3,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { emojiProfile } from "./emoji-sets.mjs";
+import { repeatedMonth, validateRepeatedMonth } from "./temporal-repeated-month.mjs";
 import { validateZoneConflict, zoneConflict, zoneConflictFiles } from "./temporal-zone-conflict.mjs";
 import { timeConflict, validateTimeConflict } from "./temporal-time-designator.mjs";
 import { wideDuration, wideFailure } from "./temporal-duration-limit.mjs";
@@ -1983,6 +1984,26 @@ test("emoji property coverage pins the edition, harness and Script modes", () =>
     assert.deepEqual(coverage(inventory,[receipt]).summary.emoji17,
       {node:"v26.15.1",files:n,observations:2*n});
   }
+});
+
+test("a repeated month has a dedicated disagreement receipt", () => {
+  const profile = "temporalRejectText";
+  const item = {...row,path:repeatedMonth,sha256:"cb4615d0d4a46eb34526d3e6941123a7e61c0812710cc5ec0e8b0c4ac79c97ac",
+    phase:"positive",type:null,flags:[],section:"built-ins",features:["Temporal"],
+    modes:["sloppy","strict"],includes:[],harness:["assert.js","sta.js"]};
+  const inventory = {...corpus,files:new Map([[item.path,item]]),read:()=>""};
+  route(item,profile);
+  validateRepeatedMonth(item,profile);
+  for (const change of [{features:[]},{modes:["strict"]},{includes:["temporalHelpers.js"]},
+    {harness:[]},{sha256:"0".repeat(64)}]) assert.throws(()=>route({...item,...change},profile));
+  assert.throws(()=>validateRepeatedMonth(item,"temporalRejectStrings"));
+  assert.throws(()=>observeTemporal([{row:item,profile,source:""}],new Map()));
+  const receipt = {...proof,path:item.path,sha256:item.sha256,modes:item.modes,profile};
+  assert.throws(()=>coverage(inventory,[receipt]),/unexpected repeated month credit/);
+  const {summary,rows} = coverage(inventory,[],[receipt]);
+  assert.deepEqual(summary.divergences,{files:1,variants:2});
+  assert.equal(summary.totals.proved + summary.temporal.files,0);
+  assert.equal(differences(summary,rows).split(item.path).length,2);
 });
 
 test("numeric-leading time-zone components cannot earn ordinary Temporal credit", () => {
