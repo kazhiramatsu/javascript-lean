@@ -54619,5 +54619,24 @@
     "test/intl402/Collator/prototype/compare/compare-function-property-order.js",
     "test/intl402/DateTimeFormat/prototype/format/format-function-property-order.js",
     "test/intl402/NumberFormat/prototype/format/format-function-property-order.js"
+  ],
+  "smGenerated": [
+    "test/staging/sm/async-functions/async-property-name-error.js",
+    "test/staging/sm/async-functions/no-expression-closure.js"
+  ],
+  "smGeneratedSloppy": [
+    "test/staging/sm/AsyncGenerators/for-await-bad-syntax.js"
+  ],
+  "intlTestString": [
+    "test/intl402/Collator/test-option-localeMatcher.js",
+    "test/intl402/Collator/test-option-sensitivity.js",
+    "test/intl402/Collator/test-option-usage.js",
+    "test/intl402/DateTimeFormat/test-option-formatMatcher.js",
+    "test/intl402/DateTimeFormat/test-option-localeMatcher.js",
+    "test/intl402/DurationFormat/constructor-options-localeMatcher-valid.js",
+    "test/intl402/NumberFormat/test-option-currencyDisplay.js",
+    "test/intl402/NumberFormat/test-option-localeMatcher.js",
+    "test/intl402/NumberFormat/test-option-roundingPriority.js",
+    "test/intl402/NumberFormat/test-option-style.js"
   ]
 }

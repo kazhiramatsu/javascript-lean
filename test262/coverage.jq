@@ -1272,6 +1272,8 @@ def regularExpressionsAndScopes:
   and .profiles.harnessNative.files >= 1 and .profiles.harnessNative.variants == 2 * .profiles.harnessNative.files
   and .profiles.smCompile.files >= 4 and .profiles.smCompile.variants == 2 * .profiles.smCompile.files
   and .profiles.smEvalSyntax.files >= 3 and .profiles.smEvalSyntax.variants == 2 * .profiles.smEvalSyntax.files
+  and .profiles.smGenerated.files >= 2 and .profiles.smGenerated.variants == 2 * .profiles.smGenerated.files
+  and .profiles.smGeneratedSloppy.files >= 1 and .profiles.smGeneratedSloppy.variants == .profiles.smGeneratedSloppy.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -1538,6 +1540,7 @@ def functionsAndEnvironments:
   and .profiles.intlBoundFields.files >= 7 and .profiles.intlBoundFields.variants == 2 * .profiles.intlBoundFields.files
   and .profiles.intlBoundFieldsProperty.files >= 6 and .profiles.intlBoundFieldsProperty.variants == 2 * .profiles.intlBoundFieldsProperty.files
   and .profiles.intlBoundFieldsArray.files >= 3 and .profiles.intlBoundFieldsArray.variants == 2 * .profiles.intlBoundFieldsArray.files
+  and .profiles.intlTestString.files >= 10 and .profiles.intlTestString.variants == 2 * .profiles.intlTestString.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files
