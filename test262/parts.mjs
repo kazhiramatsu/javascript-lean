@@ -1002,6 +1002,10 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "intlDateFraction" ||
         profile === "smSuperOrder" ||
         profile === "smSuperProxy" ||
+        profile === "smSuperSyntax" ||
+        profile === "smSuperOnce" ||
+        profile === "intlDateCollapse" ||
+        profile === "intlDateUpdate" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;

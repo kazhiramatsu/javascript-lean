@@ -5,6 +5,7 @@ import { deferredCall, deferredCallPath, validateDeferredCall } from "./deferred
 import { exportedResource, resourceMetadata as moduleResourceMetadata } from "./module-resource.mjs";
 import { exportConflict, validateExport } from "./source-native.mjs";
 import { queueCoverage } from "./queue-proofs.mjs";
+import { superOrderPath, validateSuperOrder } from "./sm-super-order.mjs";
 import { classLabelDifferences, validateClassLabelDifference } from "./class-labels.mjs";
 import { globalBridgeDifferencePaths, validateGlobalBridgeDifference } from "./global-bridge-difference.mjs";
 import { intlSignPartsSite, intlSignPartsMetadata } from "./intl-sign-parts.mjs";
@@ -36,6 +37,8 @@ import { intlDatePlainProfile, intlDatePlainMetadata } from "./intl-date-plain.m
 import { intlDateEdgeSite, intlDateEdgeMetadata } from "./intl-date-edge.mjs";
 import { intlDateStringSite, intlDateStringMetadata } from "./intl-date-string.mjs";
 import { intlDateFractionSite, intlDateFractionMetadata } from "./intl-date-fraction.mjs";
+import { intlDateCollapseSite, intlDateCollapseMetadata } from "./intl-date-collapse.mjs";
+import { intlDateUpdateSite, intlDateUpdateMetadata } from "./intl-date-update.mjs";
 import { intlDurationDigitalSite, intlDurationDigitalMetadata } from "./intl-duration-digital.mjs";
 import { numeralSite, numeralMetadata } from "./intl-numeral.mjs";
 import { catalogNumbers } from "./intl-catalog-numbers.mjs";
@@ -213,6 +216,8 @@ export function differenceMetadata(row,profile) {
     assert.equal(row.path, concatLimit);
     assert.deepEqual([row.phase, row.type, row.includes, row.modes],
       ["positive", null, [], ["sloppy", "strict"]]);
+  } else if (profile === "smSuperOrder") {
+    validateSuperOrder(row,profile);
   } else if (profile === "classLabels") {
     validateClassLabelDifference(row,profile);
   } else if (profile === "globalBridge") {
@@ -360,6 +365,8 @@ const measuredProfiles = [
   [intlDateEdgeSite, ["intlDateEdge"], intlDateEdgeMetadata, "dateEdge"],
   [intlDateStringSite, ["intlDateString"], intlDateStringMetadata, "dateString"],
   [intlDateFractionSite, ["intlDateFraction"], intlDateFractionMetadata, "dateFraction"],
+  [intlDateCollapseSite, ["intlDateCollapse"], intlDateCollapseMetadata, "dateCollapse"],
+  [intlDateUpdateSite, ["intlDateUpdate"], intlDateUpdateMetadata, "dateUpdate"],
   [intlDurationDigitalSite, ["intlDurationDigital"], intlDurationDigitalMetadata, "durationDigital"],
   [numeralSite, ["intlNumeral"], numeralMetadata, "numeralData"],
   [catalogDisplaySite, ["intlCatalogDisplayHelper"], catalogDisplayMetadata, "catalogData"],
@@ -532,6 +539,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     divergences.variants += row.modes.length;
   }
   for (const path of byPath.keys()) {
+    assert.notEqual(path,superOrderPath,"unexpected super call credit");
     assert.ok(!classLabelDifferences.includes(path),"unexpected class label credit");
     assert.ok(!globalBridgeDifferencePaths.includes(path),"unexpected global declaration credit");
     assert.notEqual(path,fallbackRealm,"unexpected fallback symbol credit");

@@ -30,6 +30,7 @@ import { regionPaths, regionProfile, validateRegionArgs } from "./species-region
 import { tailPositionPaths, validateTailPosition } from "./tail-position.mjs";
 import { callTailPaths, validateCallTail } from "./call-tail.mjs";
 import { tailPaths, templateTailProfile, validateTemplateTail, stageTailHelper } from "./template-tail.mjs";
+import { superOrderPath, smSuperOrder, validateSuperOrder, superOrderMessage, observeSuperOrder } from "./sm-super-order.mjs";
 import { datePaths, legacyDatePaths, validateDate, checkDateTrace } from "./date-reentry.mjs";
 import { reentryPaths, reentryMessage, validateReentry, checkReentryTrace } from "./iterator-reentry.mjs";
 import { arrayPrintHost, arrayPrintPath } from "./array-print.mjs";
@@ -2599,6 +2600,29 @@ test("Date changes on conversion stay outside the coverage total", () => {
   assert.match(report,/0001-01-01 01:02:03\.004/);
   assert.match(report,/0001-01-02 12:00:00\.000/);
   for (const path of datePaths) assert.equal(report.split(path).length,2);
+});
+
+test("the super call ordering failure is reserved for the exact original and error", () => {
+  const profile = "smSuperOrder", path = superOrderPath;
+  const input = file("new beforeSwizzle();");
+  const row = {...input.row,path,sha256:smSuperOrder.get(path).sha256};
+  const inventory = {...corpus,files:new Map([[path,row]]),read:() => input.source};
+  const group = {profile,phase:"positive",expected:null,observed:"TypeError",message:superOrderMessage,files:[path]};
+  const manifest = {revision:pin.revision,node:process.version,groups:[group]};
+  validateSuperOrder(row,profile);
+  const sourceProof = {...proof,path,profile,sha256:row.sha256};
+  assert.throws(() => observeSuperOrder(row,input.source,new Map(),"strict"));
+  for (const change of [{flags:["onlyStrict"]},{modes:["strict"]},{sha256:"other"},{features:["Temporal"]}])
+    assert.throws(() => validateSuperOrder({...row,...change},profile));
+  for (const change of [{observed:"SyntaxError"},{message:"wrong"},{files:[]}])
+    assert.throws(() => disagreements(inventory,[],{...manifest,groups:[{...group,...change}]}));
+  assert.throws(() => coverage(inventory,[sourceProof]),/unexpected super call credit/);
+  const {summary,rows} = coverage(inventory,[],[sourceProof]);
+  assert.equal(summary.totals.proved,0);
+  assert.deepEqual(summary.divergences,{files:1,variants:2});
+  const report = differences(summary,rows);
+  assert.match(report,/Super constructor lookup/);
+  assert.equal(report.split(path).length,2);
 });
 
 test("a setYear clock disagreement cannot be credited or moved to a full-year profile", () => {

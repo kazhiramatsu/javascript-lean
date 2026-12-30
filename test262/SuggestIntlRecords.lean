@@ -41,6 +41,8 @@ import Test262IntlDatePlain
 import Test262IntlDateEdge
 import Test262IntlDateString
 import Test262IntlDateFraction
+import Test262IntlDateCollapse
+import Test262IntlDateUpdate
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -353,6 +355,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlDateFraction.lexAll body | none
     let xs ← IntlDateFraction.parse ts
     guard (IntlDateFraction.verify xs)
+    return kind
+  | ["intlDateCollapse"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDateCollapse.lexAll body | none
+    let xs ← IntlDateCollapse.parse ts
+    guard (IntlDateCollapse.verify xs)
+    return kind
+  | ["intlDateUpdate"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDateUpdate.lexAll body | none
+    let xs ← IntlDateUpdate.parse ts
+    guard (IntlDateUpdate.verify xs)
     return kind
   | ["intlIgnored"] => do
     guard (headerOK header)

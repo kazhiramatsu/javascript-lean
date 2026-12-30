@@ -55573,10 +55573,22 @@
     "test/intl402/DateTimeFormat/prototype/formatRangeToParts/argument-to-integer.js",
     "test/intl402/DateTimeFormat/prototype/formatToParts/time-clip-to-integer.js"
   ],
-  "smSuperOrder": [
-    "test/staging/sm/class/superCallOrder.js"
-  ],
+  "smSuperOrder": [],
   "smSuperProxy": [
     "test/staging/sm/class/superCallBadNewTargetPrototype.js"
+  ],
+  "smSuperSyntax": [
+    "test/staging/sm/class/superCallIllegal.js"
+  ],
+  "smSuperOnce": [
+    "test/staging/sm/class/superCallThisInit.js"
+  ],
+  "intlDateCollapse": [
+    "test/intl402/DateTimeFormat/prototype/formatRange/date-same-returns-single-date.js",
+    "test/intl402/DateTimeFormat/prototype/formatRangeToParts/date-same-returns-single-date.js"
+  ],
+  "intlDateUpdate": [
+    "test/intl402/DateTimeFormat/prototype/formatRange/date-x-greater-than-y-not-throws.js",
+    "test/intl402/DateTimeFormat/prototype/formatRangeToParts/date-x-greater-than-y-not-throws.js"
   ]
 }

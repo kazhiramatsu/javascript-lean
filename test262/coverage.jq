@@ -97,6 +97,10 @@ def summaryAndTools:
   and .summary.dateString == (.profiles.intlDateString | {files,variants})
   and .summary.dateFraction == {files:4,variants:8}
   and .summary.dateFraction == (.profiles.intlDateFraction | {files,variants})
+  and .summary.dateCollapse == {files:2,variants:4}
+  and .summary.dateCollapse == (.profiles.intlDateCollapse | {files,variants})
+  and .summary.dateUpdate == {files:2,variants:4}
+  and .summary.dateUpdate == (.profiles.intlDateUpdate | {files,variants})
   and .summary.durationDigital == {files:4,variants:8}
   and .summary.durationDigital == (.profiles.intlDurationDigital | {files,variants})
   and .summary.numeralData == {files:6,variants:12}
@@ -176,7 +180,7 @@ def summaryAndTools:
   and ((.modules | length) as $moduleCount | all(.moduleBuilds[]; . > 0 and . <= $moduleCount))
   and .workers >= 1 and (.workerMs | length) == .workers
   and .jobs >= 1 and .jobs <= 4 and .jobs == ((env.TEST262_EXPECT_JOBS // (.jobs | tostring)) | tonumber)
-  and .summary.divergences.files == 667 and .summary.divergences.variants == 1070
+  and .summary.divergences.files == 668 and .summary.divergences.variants == 1072
   and (([.differences.proofs[] | select(.profile == "classLabels") |
     select(.modes == ["sloppy","strict"] and (.audit | length) == 1) | [.path,.sha256]] | sort) ==
     [["test/language/statements/class/elements/arrow-body-arguments-label.js","653485e28d375223d109ed09b382f289d07ee4b55ae8176dcc3edaf4d0e831d4"],["test/language/statements/class/static-init-arguments-label.js","d91ea102c6a3f3b53bb13a5b3a2c4ad8d802a3dbb3ad160cd6481a635f3530ee"]])
@@ -1430,8 +1434,12 @@ def regularExpressionsAndScopes:
   and .profiles.smClassArrow.files >= 3 and .profiles.smClassArrow.variants == 2 * .profiles.smClassArrow.files
   and .profiles.smClassStash.files >= 1 and .profiles.smClassStash.variants == 2 * .profiles.smClassStash.files
   and .profiles.smSuperDispatch.files >= 3 and .profiles.smSuperDispatch.variants == 2 * .profiles.smSuperDispatch.files
-  and .profiles.smSuperOrder.files >= 1 and .profiles.smSuperOrder.variants == 2 * .profiles.smSuperOrder.files
+  and ([.differences.proofs[] | select(.profile == "smSuperOrder") |
+    select(.modes == ["sloppy","strict"] and (.audit | length) == 1) | [.path,.sha256]]) ==
+    [["test/staging/sm/class/superCallOrder.js","8988c3fb8a30d15fe593dc2889d5c1e6271e279d74838f11add6e43f436334db"]]
   and .profiles.smSuperProxy.files >= 1 and .profiles.smSuperProxy.variants == 2 * .profiles.smSuperProxy.files
+  and .profiles.smSuperSyntax.files >= 1 and .profiles.smSuperSyntax.variants == 2 * .profiles.smSuperSyntax.files
+  and .profiles.smSuperOnce.files >= 1 and .profiles.smSuperOnce.variants == 2 * .profiles.smSuperOnce.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -1748,6 +1756,8 @@ def functionsAndEnvironments:
   and .profiles.intlDateEdge.files >= 4 and .profiles.intlDateEdge.variants == 2 * .profiles.intlDateEdge.files
   and .profiles.intlDateString.files >= 4 and .profiles.intlDateString.variants == 2 * .profiles.intlDateString.files
   and .profiles.intlDateFraction.files >= 4 and .profiles.intlDateFraction.variants == 2 * .profiles.intlDateFraction.files
+  and .profiles.intlDateCollapse.files >= 2 and .profiles.intlDateCollapse.variants == 2 * .profiles.intlDateCollapse.files
+  and .profiles.intlDateUpdate.files >= 2 and .profiles.intlDateUpdate.variants == 2 * .profiles.intlDateUpdate.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files
@@ -3702,7 +3712,7 @@ def comparisonsAndAudits:
   and all(.differences.proofs[];
     (if (.profile == "decoratorGroup" or .profile == "decoratorElement" or .profile == "decoratorPrivate" or .profile == "decoratorAccessor" or
          .profile == "evalPreflight" or .profile == "editionMetadata" or .profile == "methodConstructors" or .profile == "intlGetter" or .profile == "intlBrand" or .profile == "intlRegion" or .profile == "intlCatalogDisplay" or .profile == "intlCatalogDisplayCollation" or .profile == "intlCatalogDisplayZone" or .profile == "intlKeywordDifference" or .profile == "intlTagAliasYes" or .profile == "intlDurationMixed" or .profile == "intlDurationSplit" or .profile == "intlDurationPrecision" or .profile == "intlDurationSeparator" or .profile == "intlDateOffsetDifference" or .profile == "intlUnicodeKeysDifference" or .profile == "intlFirstDay" or .profile == "regExpSetFold" or .profile == "classElements" or .profile == "arrayConcat" or .profile == "unicodeDeclarations" or
-         .profile == "classLabels" or .profile == "globalBridge" or .profile == "iteratorResume" or .profile == "iteratorConcatSteps" or .profile == "temporalTimeDesignatorHelper" or .profile == "intlFallbackRealm" or .profile == "temporalRejectText" or .profile == "temporalRejectStrings" or .profile == "temporalRejectHelper" or .profile == "temporalCalendarFallback" or .profile == "temporalEraValidation" or .profile == "temporalDurationLimit" or .profile == "dateMutation" or .profile == "annexDateHook" or .profile == "deleteReference" or .profile == "compoundAccess" or .profile == "updateAccess" or .profile == "propertyEscapes" or
+         .profile == "smSuperOrder" or .profile == "classLabels" or .profile == "globalBridge" or .profile == "iteratorResume" or .profile == "iteratorConcatSteps" or .profile == "temporalTimeDesignatorHelper" or .profile == "intlFallbackRealm" or .profile == "temporalRejectText" or .profile == "temporalRejectStrings" or .profile == "temporalRejectHelper" or .profile == "temporalCalendarFallback" or .profile == "temporalEraValidation" or .profile == "temporalDurationLimit" or .profile == "dateMutation" or .profile == "annexDateHook" or .profile == "deleteReference" or .profile == "compoundAccess" or .profile == "updateAccess" or .profile == "propertyEscapes" or
          .profile == "dynamicDeferredDormant" or .profile == "dynamicDeferredClosure" or .profile == "dynamicDeferredLeaf" or .profile == "asyncDeferredAbrupt" or
          .profile == "mathSum" or
          .profile == "mathSumIterator" or

@@ -38,6 +38,16 @@
       ]
     },
     {
+      "profile": "smSuperOrder",
+      "phase": "positive",
+      "expected": null,
+      "observed": "TypeError",
+      "message": "Super constructor null of beforeSwizzle is not a constructor",
+      "files": [
+        "test/staging/sm/class/superCallOrder.js"
+      ]
+    },
+    {
       "profile": "classLabels",
       "phase": "positive",
       "expected": null,
