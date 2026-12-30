@@ -262,6 +262,8 @@ const groups = {
   ReplayShadowCall: ["ShadowCall"],
   ReplayShadowEffects: ["ShadowEffects"],
   ReplayPromiseDictionaryRecords: ["PromiseDictionaryRecords","PromiseDictionaryRecordsArray"],
+  ReplayPromiseDictionaryProperties: ["PromiseDictionaryProperties"],
+  ReplayShadowRoute: ["ShadowRoute"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],

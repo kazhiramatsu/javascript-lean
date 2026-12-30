@@ -121,7 +121,10 @@ def summaryAndTools:
     if (.profile | startswith("proxyWith")) then .modes == ["sloppy"] else true end)
   and ([.differences.proofs[] | select(.profile == "throwType")] | length) == 2
   and ([.differences.proofs[] | select(.profile == "throwTypeHelper")] | length) == 2
-  and .summary.unobserved.files == 193 and .summary.unobserved.variants == 386
+  and .summary.unobserved.files == 195 and .summary.unobserved.variants == 390
+  and ([.kernelOnly.proofs[] | select(.profile == "promiseDictionaryProperties" and (.audit | length) == 1
+    and .modes == ["sloppy","strict"]) | .path] | sort) ==
+    ["test/built-ins/Promise/allKeyed/result-property-descriptors.js","test/built-ins/Promise/allSettledKeyed/result-property-descriptors.js"]
   and ([.kernelOnly.proofs[] | select(.profile == "promiseDictionaryRecords" and (.audit | length) == 1
     and .modes == ["sloppy","strict"]) | .path] | sort) ==
     ["test/built-ins/Promise/allKeyed/arg-is-function.js","test/built-ins/Promise/allKeyed/getownproperty-not-enumerable.js","test/built-ins/Promise/allKeyed/getownproperty-returns-undefined.js","test/built-ins/Promise/allKeyed/non-enumerable-properties-only.js","test/built-ins/Promise/allKeyed/symbol-keys.js","test/built-ins/Promise/allSettledKeyed/arg-is-function.js","test/built-ins/Promise/allSettledKeyed/getownproperty-not-enumerable.js","test/built-ins/Promise/allSettledKeyed/getownproperty-returns-undefined.js","test/built-ins/Promise/allSettledKeyed/non-enumerable-properties-only.js","test/built-ins/Promise/allSettledKeyed/symbol-keys.js"]
@@ -963,6 +966,7 @@ def regularExpressionsAndScopes:
   and .profiles.shadowWrapProperty.files >= 2 and .profiles.shadowWrapProperty.variants == 2 * .profiles.shadowWrapProperty.files
   and .profiles.shadowCall.files >= 8 and .profiles.shadowCall.variants == 2 * .profiles.shadowCall.files
   and .profiles.shadowEffects.files >= 5 and .profiles.shadowEffects.variants == 2 * .profiles.shadowEffects.files
+  and .profiles.shadowRoute.files >= 3 and .profiles.shadowRoute.variants == 2 * .profiles.shadowRoute.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
