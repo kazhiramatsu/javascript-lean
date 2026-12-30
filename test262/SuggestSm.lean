@@ -1,3 +1,4 @@
+import Test262StringReplaceMatrix
 import Test262SmCompile
 import Test262SmEvalSyntax
 import Test262SmGenerated
@@ -49,6 +50,7 @@ import Test262SmStrictEval
 import Test262SmStrictOrigin
 import Test262SmStrictGlobal
 import Test262SmClassLoop
+import Test262SmClassCatch
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -388,6 +390,11 @@ private def choose (kind header body : String) : Option String :=
     let p ← SmStrictOrigin.parse ts
     guard (SmStrictOrigin.approved false p && SmStrictOrigin.approved true p)
     return kind
+  | ["stringReplaceMatrix"] => do
+    guard (headerOK header)
+    let lines ← StringReplaceMatrix.chunks body
+    guard (StringReplaceMatrix.check (lines.toList.map Prod.snd))
+    return kind
   | ["smStrictGlobal"] => do
     guard (headerOK header)
     let .ok ts := SmStrictGlobal.lex body | none
@@ -399,6 +406,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := SmClassLoop.lex body | none
     let p ← SmClassLoop.parse ts
     guard (SmClassLoop.approved p)
+    return kind
+  | ["smClassCatch"] => do
+    guard (headerOK header)
+    let .ok ts := SmClassCatch.lex body | none
+    let p ← SmClassCatch.parse ts
+    guard (SmClassCatch.approved p)
     return kind
   | _ => none
 

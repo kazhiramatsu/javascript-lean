@@ -1403,8 +1403,10 @@ def regularExpressionsAndScopes:
   and .profiles.smStrictRebind.files >= 1 and .profiles.smStrictRebind.variants == 2 * .profiles.smStrictRebind.files
   and .profiles.smStrictEval.files >= 1 and .profiles.smStrictEval.variants == 2 * .profiles.smStrictEval.files
   and .profiles.smStrictOrigin.files >= 1 and .profiles.smStrictOrigin.variants == 2 * .profiles.smStrictOrigin.files
+  and .profiles.stringReplaceMatrix.files >= 1 and .profiles.stringReplaceMatrix.variants == 2 * .profiles.stringReplaceMatrix.files
   and .profiles.smStrictGlobal.files >= 1 and .profiles.smStrictGlobal.variants == 2 * .profiles.smStrictGlobal.files
   and .profiles.smClassLoop.files >= 6 and .profiles.smClassLoop.variants == 2 * .profiles.smClassLoop.files
+  and .profiles.smClassCatch.files >= 2 and .profiles.smClassCatch.variants == 2 * .profiles.smClassCatch.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
