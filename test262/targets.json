@@ -54752,5 +54752,14 @@
   ],
   "stringFrameCalls": [
     "test/staging/sm/String/at.js"
+  ],
+  "smDispatch": [
+    "test/staging/sm/generators/delegating-yield-2.js"
+  ],
+  "intlDisplayVariants": [
+    "test/intl402/DisplayNames/prototype/of/type-language-valid.js"
+  ],
+  "stringRawAssign": [
+    "test/staging/sm/String/raw.js"
   ]
 }
