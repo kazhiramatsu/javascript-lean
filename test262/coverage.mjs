@@ -42,6 +42,7 @@ import { publicationPath, publicationProfile, validatePublication } from "./eval
 import { evalSpreadPath, validateEvalSpread } from "./call-eval-spread.mjs";
 import { annexNestedPath, validateAnnexNested } from "./annex-local-alias.mjs";
 import { uint8LimitDifference, validateUint8LimitDifference } from "./uint8-limit-difference.mjs";
+import { decoratorProfile, validateDecorator } from "./decorator-groups.mjs";
 import { stackAccessProfile, validateStackAccess } from "./stack-access.mjs";
 import { emptySharedPath, validateEmptyShared } from "./buffer-slice-difference.mjs";
 import { atomicLockFreePath, validateAtomicLockFree } from "./atomic-lock-free-difference.mjs";
@@ -105,6 +106,10 @@ function add(group, row, proved) {
 // Check the same routing policy on source rows before launching proofs
 // and independently on the submitted receipts during collection.
 export function differenceMetadata(row,profile) {
+  if (decoratorProfile(row.path) || profile.startsWith("decorator")) {
+    assert.notEqual(profile,"decoratorYield",row.path);
+    return validateDecorator(row,profile);
+  }
   if (stackAccessProfile(row.path) || profile.startsWith("stackAccess")) {
     validateStackAccess(row,profile);
   } else if (mathSumProfile(row.path) || profile.startsWith("mathSum")) {
@@ -269,6 +274,10 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     assert.ok(!byPath.has(proof.path), "duplicate proof " + proof.path);
     const row = inventory.files.get(proof.path);
     assert.ok(row, "foreign proof " + proof.path);
+    if (decoratorProfile(row.path) || proof.profile.startsWith("decorator")) {
+      assert.ok(separate.includes(proof),"reserved decorator disagreement " + row.path);
+      validateDecorator(row,proof.profile);
+    }
     if (regionInfoSite(row.path) || proof.profile === "intlRegion") {
       intlRegionMetadata(row,proof.profile);
       if (regionInfoDifference(row.path)) {

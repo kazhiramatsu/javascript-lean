@@ -1672,6 +1672,27 @@ In a [standalone control](iterator-thenable.test.mjs), Node.js 25.2.1 and 26.15.
 
 [Mapped inputs](../lean/Test262AsyncIteratorMap.lean) distinguish awaiting an array-like element from reading the `value` property of an already awaited async iterator result. In the latter case a promise in the property keeps its identity. The [host observations](iterator-mapping.mjs) record reads and step requests, the actual arguments and answers of both kinds of mapping callback, and the final data properties. They use a second realm after the unmodified test runs.
 
+### Decorator proposal
+
+The [decorator model](../lean/Test262DecoratorGroups.lean) follows the
+[Stage 2.7 proposal](https://github.com/tc39/proposal-decorators/blob/24882c7bb1340078fc69751a5891aa4db57643e2/README.md)
+and its [pinned draft grammar](https://github.com/pzuraq/ecma262/blob/59003ed603d09485b957a0f579b46697f49a96a6/spec.html#L24536-L24602).
+For 16 programs it derives class definition and callback order, including
+nested classes with private names and the getter and setter created for an
+automatic accessor. The [parser observer](decorator-groups.mjs) records the
+exact failure at `@` or at the identifier after `accessor` in each Script mode.
+These are proposal implementation differences and earn no matched coverage.
+
+Six other generated programs use `yield` as a reference in a decorator.
+The surrounding Script is sloppy. The draft puts the decorator list inside
+the class production, so the [class strictness rule](https://github.com/pzuraq/ecma262/blob/59003ed603d09485b957a0f579b46697f49a96a6/spec.html#L16405)
+and [IdentifierReference restriction](https://github.com/pzuraq/ecma262/blob/59003ed603d09485b957a0f579b46697f49a96a6/spec.html#L18279-L18289)
+apply. The parser stops before reaching this reference. Each diagnostic
+proves the early error and checks the alternative interpretation that allows
+a sloppy outer decorator list. Names after a dot and ordinary method names
+follow different productions. The model accepts only the covered bodies,
+bindings, identifiers and callbacks.
+
 ## Engine disagreements
 
 ### Plain time disambiguation

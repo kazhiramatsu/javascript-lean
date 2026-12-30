@@ -82,7 +82,7 @@ def summaryAndTools:
   and ((.modules | length) as $moduleCount | all(.moduleBuilds[]; . > 0 and . <= $moduleCount))
   and .workers >= 1 and (.workerMs | length) == .workers
   and .jobs >= 1 and .jobs <= 4 and .jobs == ((env.TEST262_EXPECT_JOBS // (.jobs | tostring)) | tonumber)
-  and .summary.divergences.files == 624 and .summary.divergences.variants == 984
+  and .summary.divergences.files == 640 and .summary.divergences.variants == 1016
   and (([.differences.proofs[] | select(.profile == "classLabels") |
     select(.modes == ["sloppy","strict"] and (.audit | length) == 1) | [.path,.sha256]] | sort) ==
     [["test/language/statements/class/elements/arrow-body-arguments-label.js","653485e28d375223d109ed09b382f289d07ee4b55ae8176dcc3edaf4d0e831d4"],["test/language/statements/class/static-init-arguments-label.js","d91ea102c6a3f3b53bb13a5b3a2c4ad8d802a3dbb3ad160cd6481a635f3530ee"]])
@@ -2820,7 +2820,7 @@ def arraysAndModules:
   and .profiles.asyncSpaceStrict.files >= 8 and .profiles.asyncSpaceStrict.files == .profiles.asyncSpaceStrict.variants;
 
 def diagnosticTotals:
-  .summary.pending["Proposal difference"] == 132
+  .summary.pending["Proposal difference"] == 138
   and .summary.pending["Implementation-defined rendering"] == 28
   and .summary.pending["Switch completion"] == 2
   and .summary.pending["Global binding"] == 2
@@ -2839,7 +2839,7 @@ def diagnosticModes:
     .modes == (if .profile == "moduleOrderEdition" then ["module"]
       elif .profile == "classPrivateClosedStrict" or .profile == "typedImmutableSetStrict" or
           .profile == "arrayLocaleStrict" then ["strict"]
-      elif .profile == "annexDuplicate" or .profile == "annexScriptCompletion" or
+      elif .profile == "decoratorYield" or .profile == "annexDuplicate" or .profile == "annexScriptCompletion" or
           .profile == "annexGlobalCompletion" or .profile == "dynamicDiagnosticSloppy" or
           .profile == "typedImmutableSetSloppy" then ["sloppy"]
       else ["sloppy","strict"] end));
@@ -3066,6 +3066,9 @@ def modesAndDiagnostics:
   and ([.diagnostics.proofs[] | select(.profile == "arrayHighList")] as $cases
     | ($cases | length) == 6 and all($cases[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "decoratorYield")] as $cases
+    | ($cases | length) == 6 and all($cases[]; .modes == ["sloppy"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "intlRelativePhrases")] as $cases
     | ($cases | length) == 12 and all($cases[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
@@ -3245,11 +3248,16 @@ def comparisonsAndAudits:
   and ([.differences.proofs[] | select(.profile == "intlBrand")] | length) == 1
   and ([.differences.proofs[] | select(.profile == "intlGetter")] | length) == 2
   and ([.differences.proofs[] | select(.profile == "regExpSetFold")] | length) == 4
+  and ([.differences.proofs[] | select(.profile == "decoratorGroup")] | length) == 8
+  and ([.differences.proofs[] | select(.profile == "decoratorElement")] | length) == 4
+  and ([.differences.proofs[] | select(.profile == "decoratorPrivate")] | length) == 2
+  and ([.differences.proofs[] | select(.profile == "decoratorAccessor")] | length) == 2
   and ([.differences.proofs[] | select(.profile == "unicodeDeclarations")] | length) == 8
   and ([.differences.proofs[] | select(.profile == "classElements")] | length) == 20
   and ([.differences.proofs[] | select(.profile == "arrayConcat")] | length) == 1
   and all(.differences.proofs[];
-    (if (.profile == "evalPreflight" or .profile == "editionMetadata" or .profile == "methodConstructors" or .profile == "intlGetter" or .profile == "intlBrand" or .profile == "intlRegion" or .profile == "intlFirstDay" or .profile == "regExpSetFold" or .profile == "classElements" or .profile == "arrayConcat" or .profile == "unicodeDeclarations" or
+    (if (.profile == "decoratorGroup" or .profile == "decoratorElement" or .profile == "decoratorPrivate" or .profile == "decoratorAccessor" or
+         .profile == "evalPreflight" or .profile == "editionMetadata" or .profile == "methodConstructors" or .profile == "intlGetter" or .profile == "intlBrand" or .profile == "intlRegion" or .profile == "intlFirstDay" or .profile == "regExpSetFold" or .profile == "classElements" or .profile == "arrayConcat" or .profile == "unicodeDeclarations" or
          .profile == "classLabels" or .profile == "globalBridge" or .profile == "iteratorResume" or .profile == "iteratorConcatSteps" or .profile == "temporalTimeDesignatorHelper" or .profile == "intlFallbackRealm" or .profile == "temporalRejectText" or .profile == "temporalRejectStrings" or .profile == "temporalRejectHelper" or .profile == "temporalDurationLimit" or .profile == "dateMutation" or .profile == "deleteReference" or .profile == "compoundAccess" or .profile == "updateAccess" or .profile == "propertyEscapes" or
          .profile == "dynamicDeferredDormant" or .profile == "dynamicDeferredClosure" or .profile == "dynamicDeferredLeaf" or .profile == "asyncDeferredAbrupt" or
          .profile == "mathSum" or

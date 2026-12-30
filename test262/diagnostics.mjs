@@ -24,6 +24,7 @@ import { powerBoundaryProfile, validatePowerBoundary, observePowerBoundary } fro
 import { diagnoseSine } from "./sine-accuracy.mjs";
 import { runActivationFault, checkActivationFault } from "./activation-fault.mjs";
 import { iteratorEdition, observeIteratorEdition, validateIteratorEdition } from "./iterator-edition.mjs";
+import { observeDecorator, validateDecorator } from "./decorator-groups.mjs";
 import { relativePhrasesMetadata, observeRelativePhrases } from "./intl-relative-phrases.mjs";
 import { validateIntlMissing, observeIntlMissing } from "./intl-missing.mjs";
 import { validateClockPair, observeClockPair } from "./date-clock-pair.mjs";
@@ -109,6 +110,7 @@ export const diagnosticTemplates = Object.freeze({
   arrayReserve: "ArrayReserve",
   arrayHigh: "ArrayHigh",
   arrayHighList: "ArrayHighList",
+  decoratorYield: "DecoratorYield",
   intlRelativePhrases: "IntlRelativePhrases",
   intlCanonicalPower: "IntlCanonicalPower",
   numericPower: "NumericInputPower",
@@ -223,6 +225,7 @@ export function diagnosticReason(profile) {
     templateDisplayProfile, arrowTemplateProfile, regExpStatementRenderingProfile].includes(profile)) {
     return "Implementation-defined rendering";
   }
+  if (profile === "decoratorYield") return "Proposal difference";
   if (profile === "intlRelativePhrases") return "Relative time sign";
   if (profile === "intlMissing") return "Host assumption";
   if (profile === "dateClockPair") return "Host assumption";
@@ -322,6 +325,7 @@ export function validateDiagnostic(row, profile) {
   if (profile === "annexScriptCompletion") return validateAnnexScriptCompletion(row);
   if (profile === "blockSwitchResult") return validateSwitch(row);
   if (iteratorEdition(profile)) return validateIteratorEdition(row,profile);
+  if (profile === "decoratorYield") return validateDecorator(row,profile);
   if (profile === "intlRelativePhrases") return relativePhrasesMetadata(row,profile);
   if (profile === "intlMissing") return validateIntlMissing(row,profile);
   if (profile === "dateClockPair") return validateClockPair(row,profile);
@@ -373,6 +377,7 @@ const promiseOrEdition = c =>
   c.profile !== "arrayLocaleElements" && c.profile !== "arrayLocaleStrict" &&
   c.profile !== "arrayReserve" &&
   c.profile !== "arrayHigh" && c.profile !== "arrayHighList" &&
+  c.profile !== "decoratorYield" &&
   c.profile !== "intlRelativePhrases" &&
   c.profile !== "intlCanonicalPower" &&
   c.profile !== "numericPower" &&
@@ -453,6 +458,7 @@ export function observeDiagnosticSelection(all,harness) {
     + all.filter(c=>c.profile === "arrayLocaleElements" || c.profile === "arrayLocaleStrict").reduce((n,c)=>n+observeArrayLocale(c,harness),0)
     + all.filter(c=>c.profile === "arrayReserve").reduce((n,c)=>n+observeArrayReserve(c,harness),0)
     + all.filter(c=>c.profile === "arrayHigh" || c.profile === "arrayHighList").reduce((n,c)=>n+observeArrayHigh(c,harness),0)
+    + all.filter(c=>c.profile === "decoratorYield").reduce((n,c)=>n+observeDecorator(c,harness),0)
     + all.filter(c=>c.profile === "intlRelativePhrases").reduce((n,c)=>
         n + c.row.modes.reduce((m,mode)=>m+observeRelativePhrases(c.row,c.source,harness,mode),0),0)
     + all.filter(c=>c.profile === "intlCanonicalPower").reduce((n,c)=>n+observeIntlCanonicalPower(c,harness),0)

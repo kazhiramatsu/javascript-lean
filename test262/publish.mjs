@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { decoratorProfile } from "./decorator-groups.mjs";
 import { diagnosticProfile, diagnosticReason } from "./diagnostics.mjs";
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -918,6 +919,27 @@ export function differences(summary, rows) {
         r.modes.join(", ") + " | Normal completion | " + regExpSetFoldMessage(r.path) + " |");
     }
   }
+  const decorators = normal.filter(r => decoratorProfile(r.path));
+  if (decorators.length) {
+    lines.push("", "## Decorators and automatic accessors", "",
+      "The [draft semantics](../../test262/README.md#decorator-proposal) admit the following programs. " +
+      "The pinned parser rejects them before evaluation. The observer checks the first offending token, " +
+      "source line and position in each mode.", "",
+      "| Upstream source | Modes | Draft behavior | Rejected token |", "| --- | --- | --- | --- |");
+    const claims = {
+      decoratorGroup: "Class definition and ordered decorator calls",
+      decoratorElement: "Method or field decoration",
+      decoratorPrivate: "Private name lookup and nested class",
+      decoratorAccessor: "Prototype getter and setter",
+    };
+    for (const r of decorators) {
+      const profile = decoratorProfile(r.path);
+      assert.ok(Object.hasOwn(claims,profile),r.path);
+      const token = profile === "decoratorAccessor" ? "$" : "@";
+      lines.push("| [`" + r.path.slice(14) + "`](" + link + r.path + ") | " +
+        r.modes.join(", ") + " | " + claims[profile] + " | `" + token + "` |");
+    }
+  }
   const unicode = normal.filter(r => unicodeGap.includes(r.path));
   if (unicode.length) {
     lines.push("", "## Unicode versions", "",
@@ -938,7 +960,7 @@ export function differences(summary, rows) {
     if (stackAccessProfile(r.path) || typedImmutableUint8Profile(r.path) || uint8LimitDifference(r.path) || r.path === emptySharedPath || r.path === atomicLockFreePath || r.path === annexNestedPath || exportedResource(r.path) || atomicCapturedProfile(r.path) || atomicRevalidateDifference(r.path) || withResizeDifference(r.path) || deferredCallPath(r.path) || r.path === bindingPath || r.path === typedPath ||
         r.path === shadowOrdinaryPath || r.path === shadowExportPath || r.path === usingConstantDifference || r.path === disposeDifference || r.path === wideDuration || classLabelDifferences.includes(r.path) || globalBridgeDifferencePaths.includes(r.path) || timeConflict(r.path) || r.path === fallbackRealm || r.path === repeatedMonth || zoneConflict(r.path) || r.path === concatStepPath || r.path === uninitializedDelete || datePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
         r.path === concatLimit || environmentChange(r.path) || keyProfile(r.path) || changedProperty(r.path) ||
-        publicationPath(r.path) || tailPositionPath(r.path) || callTailPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || mathSumProfile(r.path) || regionInfoDifference(r.path) || firstDayDifference(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
+        publicationPath(r.path) || tailPositionPath(r.path) || callTailPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || mathSumProfile(r.path) || regionInfoDifference(r.path) || firstDayDifference(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || decoratorProfile(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
         proxyWithDiagnostics.has(r.path)) continue;
     const name = r.path.split("/").slice(2).join("/");
     assert.match(name, /^(expressions|statements)\/class\/elements\/escaped-(get|set)-field-asi-before-[a-z-]+\.js$/);
@@ -1019,6 +1041,8 @@ export function differences(summary, rows) {
           ? "Exact powers pass. The preceding binary64 value of 2^971 changes the product and fails the comparison"
         : r.path === "test/staging/sm/Iterator/prototype/map/call-next-on-iterator-while-iterating.js"
           ? "Two mapped values alternate with direct reads of the same iterator. Passing requires exact squares of 1 and 3"
+        : group === "decoratorYield"
+          ? "Node.js rejects @ before yield. The draft forbids yield in strict class code. The modeled alternative permitting the reference completes."
         : group === "intlRelativePhrases" ? "Call 7 formats −1 second. The source and Node.js use the magnitude. Passing the signed number to the default formatter adds a minus sign" + (r.path.includes("/formatToParts/") ? " and one part." : ".")
         : group === "intlCanonicalPower" ? "The negative length built from Math.pow(2, 32) must convert to length zero. A positive length would visit the throwing getter at index 0."
         : r.reason === "Implementation-defined approximation" && (r.path.includes("/isFinite/") || r.path.includes("/isNaN/"))

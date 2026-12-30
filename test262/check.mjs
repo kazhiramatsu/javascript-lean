@@ -180,6 +180,7 @@ import { typedWithEditProfile, typedWithEditMetadata, typedWithEditPlan } from "
 import { annexNestedPath, validateAnnexNested, observeAnnexNested } from "./annex-local-alias.mjs";
 import { typedImmutableUint8Profile, observeTypedImmutableUint8 } from "./typed-immutable-uint8.mjs";
 import { uint8LimitPaths, uint8LimitDifference, uint8LimitMessage, observeUint8LimitDifference, validateUint8LimitDifference } from "./uint8-limit-difference.mjs";
+import { decoratorPaths, decoratorProfile, observeDecorator, validateDecorator } from "./decorator-groups.mjs";
 import { stackAccessProfile, stackAccessPaths, stackAccessDiagnostic, validateStackAccess, observeStackAccessAbsent } from "./stack-access.mjs";
 import { emptySharedPath, emptySharedMessage, validateEmptyShared, observeEmptyShared } from "./buffer-slice-difference.mjs";
 import { atomicLockFreePath, validateAtomicLockFree, observeAtomicLockFree } from "./atomic-lock-free-difference.mjs";
@@ -6089,8 +6090,14 @@ const modules = [
   "ObjectIntlCatalogKeyword", "ObjectIntlCatalogZoneForm", "ObjectIntlCatalogShape",
   "Test262IntlCatalogShapeLex", "Test262IntlCatalogShapeParse", "Test262IntlCatalogShapeRun",
   "Test262IntlCatalogShape",
+  "Test262DecoratorGroupsLex", "Test262DecoratorGroupsSyntax", "Test262DecoratorGroupsRead",
+  "Test262DecoratorGroupsStore", "Test262DecoratorGroupsPrivate", "Test262DecoratorGroupsAccess",
+  "Test262DecoratorGroupsResolve", "Test262DecoratorGroupsApply", "Test262DecoratorGroupsSteps",
+  "Test262DecoratorGroupsPlan", "Test262DecoratorGroupsTrace", "Test262DecoratorGroupsRun",
+  "Test262DecoratorGroups",
 ];
 const checks = [
+  "Test262DecoratorGroupsTests",
   "Test262IntlCatalogShapeTests",
   "Test262IntlCatalogEntryTests",
   "Test262IntlNumeralTests",
@@ -8966,6 +8973,10 @@ const profiles = {
   iteratorZipRows: { phase: "positive", template: "IteratorZipRows" },
   iteratorZipRowsArray: { phase: "positive", template: "IteratorZipRowsArray" },
   iteratorZipRowsProperties: { phase: "positive", template: "IteratorZipRowsProperties" },
+  decoratorGroup: { phase: "positive", template: "DecoratorGroup" },
+  decoratorElement: { phase: "positive", template: "DecoratorElement" },
+  decoratorPrivate: { phase: "positive", template: "DecoratorPrivate" },
+  decoratorAccessor: { phase: "positive", template: "DecoratorAccessor" },
   stackAccessGet: { phase: "positive", template: "StackAccessGet" },
   stackAccessGetCtor: { phase: "positive", template: "StackAccessGetCtor", includes: ["isConstructor.js"] },
   stackAccessSet: { phase: "positive", template: "StackAccessSet" },
@@ -13038,6 +13049,7 @@ export function route(row, profile) {
   assert.ok(Object.hasOwn(profiles, profile), "unknown proof profile " + profile);
   assert.equal(row.phase, profiles[profile].phase, row.path);
   if (profile === "hashbangScript" || hashbangScriptPaths.includes(row.path)) return validateHashbangScript(row,profile);
+  if (decoratorProfile(row.path) || profile.startsWith("decorator")) return validateDecorator(row,profile);
   if (stackAccessProfile(row.path) || profile.startsWith("stackAccess")) return validateStackAccess(row,profile);
   if (mathSumProfile(row.path) || profile.startsWith("mathSum")) return validateMathSum(row,profile);
   if (profile === "asiFlow" || profile === "asiCall" || asiProfile(row.path)) return asiMetadata(row,profile);
@@ -13865,6 +13877,7 @@ function inputs(inventory, targets) {
       assert.ok(!tailPositionPath(path), "reserved strict tail position " + path);
       assert.ok(!callTailPath(path), "reserved tail call disagreement " + path);
       assert.ok(!tailPath(path), "reserved strict tail call disagreement " + path);
+      assert.ok(!decoratorProfile(path),"reserved decorator case " + path);
       assert.ok(!stackAccessProfile(path),"reserved stack accessor disagreement " + path);
       assert.ok(!mathSumProfile(path), "reserved Math.sumPrecise call disagreement " + path);
       assert.ok(!sumPath(path), "reserved Math.sumPrecise disagreement " + path);
@@ -14588,6 +14601,10 @@ export function disagreements(inventory, cases, manifest) {
     const supported = {
       mathSum: ["positive", null, "TypeError"],
       mathSumIterator: ["positive", null, "TypeError"],
+      decoratorGroup: ["positive", null, "parse SyntaxError"],
+      decoratorElement: ["positive", null, "parse SyntaxError"],
+      decoratorPrivate: ["positive", null, "parse SyntaxError"],
+      decoratorAccessor: ["positive", null, "parse SyntaxError"],
       stackAccessGet: ["positive", null, "TypeError"],
       stackAccessGetCtor: ["positive", null, "TypeError"],
       stackAccessSet: ["positive", null, "TypeError"],
@@ -14685,7 +14702,10 @@ export function disagreements(inventory, cases, manifest) {
     };
     assert.ok(Object.hasOwn(supported, profile));
     assert.deepEqual([phase, expected, observed], supported[profile]);
-    if (profile.startsWith("stackAccess")) {
+    if (profile.startsWith("decorator")) {
+      assert.equal(message,undefined);
+      assert.deepEqual(files,decoratorPaths(profile));
+    } else if (profile.startsWith("stackAccess")) {
       assert.deepEqual(files,stackAccessPaths(profile));
       assert.deepEqual([observed,message],stackAccessDiagnostic(profile));
     } else if (profile.startsWith("mathSum")) {
@@ -14907,6 +14927,7 @@ export function observeDisagreement({ row, source, profile, dependencies }, harn
   if (profile === "evalSpread") return observeEvalSpread({row,source,profile},harness);
   if (profile === "typedImmutableUint8") return observeTypedImmutableUint8({row,source,profile},harness);
   if (profile === "uint8Limit") return observeUint8LimitDifference({row,source,profile},harness);
+  if (decoratorProfile(row.path)) return observeDecorator({row,source,profile},harness);
   if (stackAccessProfile(row.path)) return observeStackAccessAbsent({row,source,profile},harness);
   if (mathSumProfile(row.path)) return observeMathSumAbsent({row,source,profile},harness);
   if (profile === "shadowGlobalsOrdinary") return observeShadowOrdinary({row,source,profile},harness);
@@ -15770,6 +15791,7 @@ export function selectorFor(kind) {
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
   if (kind === "mathSum") return "test262/SuggestScalar.lean";
   if (kind === "mathSumIterator") return "test262/SuggestScalar.lean";
+  if (["decoratorGroup","decoratorElement","decoratorPrivate","decoratorAccessor"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["stackAccessGet","stackAccessGetCtor","stackAccessSet","stackAccessSetCtor"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["stackAccessOwn","stackAccessNames","stackAccessProperty"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["stackAccessNative"].includes(kind)) return "test262/SuggestScalar.lean";
@@ -16126,6 +16148,14 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     if (uint8LimitDifference(row.path)) {
       route(row,"uint8Limit");
       candidates.push(JSON.stringify([row.path,"uint8Limit",...split(inventory.read(row))]));
+      continue;
+    }
+    if (decoratorProfile(row.path)) {
+      const profile = decoratorProfile(row.path);
+      if (profile !== "decoratorYield") {
+        route(row,profile);
+        candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      }
       continue;
     }
     if (stackAccessProfile(row.path)) {

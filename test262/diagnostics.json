@@ -2428,5 +2428,35 @@
     "path": "test/intl402/RelativeTimeFormat/prototype/formatToParts/pl-pl-style-short.js",
     "profile": "intlRelativePhrases",
     "sha256": "030b65eedd81208f61ca119e9b45e00a897fbf213b6e5b9be83a506bf23b8339"
+  },
+  {
+    "path": "test/language/expressions/class/decorator/syntax/valid/decorator-call-expr-identifier-reference-yield.js",
+    "profile": "decoratorYield",
+    "sha256": "2b6d11d988633a4c186510313ca7a66ea88d6a365ead3743926766e2025c5ffd"
+  },
+  {
+    "path": "test/language/expressions/class/decorator/syntax/valid/decorator-member-expr-identifier-reference-yield.js",
+    "profile": "decoratorYield",
+    "sha256": "ed3d1d6d52bd9adf50a16a67f1e6522c15bff5f48f285180e42196506c19614f"
+  },
+  {
+    "path": "test/language/expressions/class/decorator/syntax/valid/decorator-parenthesized-expr-identifier-reference-yield.js",
+    "profile": "decoratorYield",
+    "sha256": "6faf9241d5f932b4bd3e3d1c8d8a60e3e7b97f4a142eff8c4e5ba00b8a5bbe8c"
+  },
+  {
+    "path": "test/language/statements/class/decorator/syntax/valid/decorator-call-expr-identifier-reference-yield.js",
+    "profile": "decoratorYield",
+    "sha256": "4f90e853d182bf3ac134a82be4ab73d742c49d7ca2ba7d3426be1ef6e8db6ec9"
+  },
+  {
+    "path": "test/language/statements/class/decorator/syntax/valid/decorator-member-expr-identifier-reference-yield.js",
+    "profile": "decoratorYield",
+    "sha256": "a22aec810baac0558de53e9906b8658e5332f138ffa293f34649f33ab2ae8db5"
+  },
+  {
+    "path": "test/language/statements/class/decorator/syntax/valid/decorator-parenthesized-expr-identifier-reference-yield.js",
+    "profile": "decoratorYield",
+    "sha256": "6ed3b486ea1d857758745097732316fa4d387f4df6fe23a4bcfa438e22a8b84f"
   }
 ]
