@@ -75,6 +75,7 @@ import Test262HarnessConstruct
 import Test262HarnessGlobal
 import Test262HarnessNative
 import Test262SmCompile
+import Test262SmEvalSyntax
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -815,6 +816,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := SmCompile.lex body | none
     let p ← SmCompile.parse ts
     guard (SmCompile.approved p)
+    return kind
+  | ["smEvalSyntax"] => do
+    guard (headerOK header)
+    let .ok ts := SmEvalSyntax.lex body | none
+    let p ← SmEvalSyntax.parse ts
+    guard (SmEvalSyntax.approved p)
     return kind
   | _ => none
 

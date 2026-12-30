@@ -69,6 +69,7 @@ import Test262RegExpRangeEval
 import Test262RegExpRawUnits
 import Test262RegExpUnitEscape
 import Test262RegExpPointReference
+import Test262RegExpUGrammar
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -502,6 +503,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := RegExpPointReference.lexAll body | none
     let p ← RegExpPointReference.parse ts
     guard (RegExpPointReference.check p)
+    return kind
+  | ["regExpUGrammar"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpUGrammar.lexAll body | none
+    let p ← RegExpUGrammar.parse ts
+    guard (RegExpUGrammar.check p)
     return kind
   | _ => none
 

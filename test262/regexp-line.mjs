@@ -50,7 +50,11 @@ for (const [file,sha256,constructs,arrays,nulls] of [
 ]) raw.set("test/staging/sm/RegExp/"+file,
   {profile:"regExpUnitEscape",dynamic:true,helper:true,sha256,constructs,arrays,nulls,errors:12});
 
-const unitProfiles = new Map(["regExpRawUnits","regExpUnitEscape"].map(p=>[p,{
+raw.set("test/staging/sm/RegExp/unicode-disallow-extended.js",{
+  profile:"regExpUGrammar",dynamic:true,helper:true,constructs:0,arrays:23,nulls:0,errors:61,
+  sha256:"c289ea5d7d85531c70344f28e12036dd6fad91bca692fe4813458a8d59c2c993",
+});
+const unitProfiles = new Map(["regExpRawUnits","regExpUnitEscape","regExpUGrammar"].map(p=>[p,{
   flags:[],modes:["sloppy","strict"],includes:["compareArray.js"]
 }]));
 const units = pinned(raw,unitProfiles,new Map([...scripts,["compareArray.js","3330423fe116cd96db70077d194471319ae9767ba1c8e2f73d7c133c5204509d"]]));
