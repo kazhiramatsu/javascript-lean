@@ -96,6 +96,7 @@ import { displayTableSite } from "./temporal-display-table.mjs";
 import { bagEventsSite } from "./temporal-bag-events.mjs";
 import { displayEventsSite } from "./temporal-display-events.mjs";
 import { fieldEventsSite } from "./temporal-field-events.mjs";
+import { durationEventsSite } from "./temporal-duration-events.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -317,6 +318,8 @@ import { preflightIntlResultOrder, traceIntlResultOrder } from "./intl-result-or
 import { traceIntlRangeErrors } from "./intl-range-errors.mjs";
 import { traceIntlReceiverCalls } from "./intl-receiver-calls.mjs";
 import { traceIntlInvalidOptions } from "./intl-invalid-options.mjs";
+import { traceIntlUnboundMethods } from "./intl-unbound-methods.mjs";
+import { traceIntlDateErrors } from "./intl-date-errors.mjs";
 import { traceIntlBrand } from "./intl-brand.mjs";
 import { splitPowers, requireSplitPowers } from "./string-split-power.mjs";
 import { searchPowers, requirePower } from "./search-power.mjs";
@@ -5841,8 +5844,25 @@ const modules = [
   "Test262RegExpGlobalUpdateSite", "Test262RegExpGlobalUpdateVisit", "Test262RegExpGlobalUpdateRun",
   "Test262RegExpGlobalUpdateRead", "Test262RegExpGlobalUpdate",
   "Test262ImmediateCallsRead", "Test262ImmediateCallsRun", "Test262ImmediateCalls",
+  "Test262IntlUnboundMethodsExtract", "Test262IntlUnboundMethodsDate",
+  "Test262IntlUnboundMethodsRead", "Test262IntlUnboundMethods",
+  "Test262TemporalDurationEventsRead", "Test262TemporalDurationEvents",
+  "Test262RegExpReplaceCounterIncrement", "Test262RegExpReplaceCounterBody",
+  "Test262RegExpReplaceCounterTrace", "Test262RegExpReplaceCounterProtocol",
+  "Test262RegExpReplaceCounterRun", "Test262RegExpReplaceCounterRead", "Test262RegExpReplaceCounter",
+  "Test262ScriptReceiverFrame", "Test262ScriptReceiverLayout", "Test262ScriptReceiverDynamic",
+  "Test262ScriptReceiverRead", "Test262ScriptReceiver",
+  "ObjectIntlDateInput", "Test262IntlDateErrorsConversion", "Test262IntlDateErrorsParts",
+  "Test262IntlDateErrorsBound", "Test262IntlDateErrorsRead", "Test262IntlDateErrorsRun",
+  "Test262IntlDateErrors",
 ];
 const checks = [
+  "Test262IntlDateErrorsTests",
+  "Test262ScriptReceiverTests",
+  "Test262RegExpReplaceCounterAudit", "Test262RegExpReplaceCounterBoundary",
+  "Test262RegExpReplaceCounterOrdinary", "Test262RegExpReplaceCounterWrong",
+  "Test262TemporalDurationEventsTests",
+  "Test262IntlUnboundMethodsTests",
   "Test262ImmediateCallsTests",
   "Test262RegExpGlobalUpdateAudit", "Test262RegExpGlobalUpdateBoundary",
   "Test262RegExpGlobalUpdateOrdinary", "Test262RegExpGlobalUpdateWrong",
@@ -8773,6 +8793,9 @@ const profiles = {
   simpleFormal: { phase: "positive", template: "SimpleFormal" },
   simpleFormalEval: { phase: "positive", template: "SimpleFormalEval" },
   immediateCalls: { phase: "positive", template: "ImmediateCalls" },
+  scriptReceiver: { phase: "positive", template: "ScriptReceiver" },
+  scriptReceiverSloppy: { phase: "positive", template: "ScriptReceiverSloppy" },
+  scriptReceiverDynamic: { phase: "positive", template: "ScriptReceiverDynamic" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -9449,6 +9472,7 @@ const profiles = {
   temporalBagEvents: { phase: "positive", template: "TemporalBagEvents", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalDisplayEvents: { phase: "positive", template: "TemporalDisplayEvents", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalFieldEvents: { phase: "positive", template: "TemporalFieldEvents", includes: ["compareArray.js","temporalHelpers.js"] },
+  temporalDurationEvents: { phase: "positive", template: "TemporalDurationEvents", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
   temporalPrecisionCompare: { phase: "positive", template: "TemporalPrecisionCompare", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
@@ -9962,6 +9986,8 @@ const profiles = {
   intlRangeErrors: { phase: "positive", template: "IntlRangeErrors" },
   intlReceiverCalls: { phase: "positive", template: "IntlReceiverCalls" },
   intlInvalidOptions: { phase: "positive", template: "IntlInvalidOptions" },
+  intlUnboundMethods: { phase: "positive", template: "IntlUnboundMethods" },
+  intlDateErrors: { phase: "positive", template: "IntlDateErrors" },
   intlProperty: { phase: "positive", template: "IntlProperty", includes: ["propertyHelper.js"] },
   arrayPrepare: { phase: "positive", template: "ArrayPrepare" },
   regExpWide: { phase: "positive", template: "RegExpWide" },
@@ -10361,6 +10387,7 @@ const profiles = {
   regExpCaseTable: { phase: "positive", template: "RegExpCaseTable" },
   regExpStrictReset: { phase: "positive", template: "RegExpStrictReset" },
   regExpGlobalUpdate: { phase: "positive", template: "RegExpGlobalUpdate" },
+  regExpReplaceCounter: { phase: "positive", template: "RegExpReplaceCounter" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -11090,6 +11117,18 @@ function methodEdition(path) {
 }
 
 const intlFeaturePaths = new Map([
+  ["test/intl402/DateTimeFormat/prototype/format/throws-value-non-finite.js","intlDateErrors"],
+  ["test/intl402/DateTimeFormat/prototype/formatToParts/date-is-infinity-throws.js","intlDateErrors"],
+  ["test/intl402/DateTimeFormat/prototype/formatToParts/date-is-nan-throws.js","intlDateErrors"],
+  ["test/intl402/DateTimeFormat/prototype/formatToParts/return-abrupt-tonumber-date.js","intlDateErrors"],
+  ["test/intl402/DateTimeFormat/prototype/formatRange/this-bad-object.js","intlUnboundMethods"],
+  ["test/intl402/DateTimeFormat/prototype/formatRangeToParts/this-bad-object.js","intlUnboundMethods"],
+  ["test/intl402/DurationFormat/prototype/format/throw-invoked-as-func.js","intlUnboundMethods"],
+  ["test/intl402/DurationFormat/prototype/formatToParts/throw-invoked-as-func.js","intlUnboundMethods"],
+  ["test/intl402/DurationFormat/prototype/resolvedOptions/throw-invoked-as-func.js","intlUnboundMethods"],
+  ["test/intl402/NumberFormat/prototype/formatRange/invoked-as-func.js","intlUnboundMethods"],
+  ["test/intl402/NumberFormat/prototype/formatRangeToParts/invoked-as-func.js","intlUnboundMethods"],
+  ["test/intl402/PluralRules/prototype/selectRange/invoked-as-func.js","intlUnboundMethods"],
   ["test/intl402/DateTimeFormat/constructor-options-calendar-invalid.js","intlInvalidOptions"],
   ["test/intl402/DateTimeFormat/constructor-options-dateStyle-invalid.js","intlInvalidOptions"],
   ["test/intl402/DateTimeFormat/constructor-options-dayPeriod-invalid.js","intlInvalidOptions"],
@@ -11393,7 +11432,7 @@ const intlFeaturePaths = new Map([
   ["test/intl402/PluralRules/undefined-newtarget-throws.js","intlConstructionHelper"],
 ]);
 const intlFeatureProfiles = new Set(intlFeaturePaths.values());
-const intlProfiles = new Set(["intlInvalidOptions","intlReceiverCalls","intlRangeErrors","intlResultOrder","intlResultOrderExtensions","intlResultOrderMatched","intlResultOrderNotation","intlLocaleLength","intlLocaleLengthArray","intlInstance","intlPoisonTarget","intlSegmentIndex","intlSegments","intlSegmentsProperty","intlFallback","intlFallbackProperty","intlFallbackRealm","intlLegacy","intlIterable","intlIterableArray","intlTaintedIndex","intlSupportedOptions","intlSupportedDefault","intlSupportedLists","intlCanonicalReturn","intlCanonicalReturnArray","intlCanonicalReturnProperty","intlCanonicalEffects","intlCanonicalEffectsArray","intlCanonical","intlCanonicalArray","intlRelativeMatch","intlRelative","intlSupportedEmpty","intlSupportedEmptyArray","intlLocaleRange","intlLocaleRangeWeek","intlLocaleRangeVariants","intlLanguageTags","intlLanguageTagsTable","intlLocaleErrors","intlDisplayErrors","intlResolved","intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
+const intlProfiles = new Set(["intlDateErrors","intlUnboundMethods","intlInvalidOptions","intlReceiverCalls","intlRangeErrors","intlResultOrder","intlResultOrderExtensions","intlResultOrderMatched","intlResultOrderNotation","intlLocaleLength","intlLocaleLengthArray","intlInstance","intlPoisonTarget","intlSegmentIndex","intlSegments","intlSegmentsProperty","intlFallback","intlFallbackProperty","intlFallbackRealm","intlLegacy","intlIterable","intlIterableArray","intlTaintedIndex","intlSupportedOptions","intlSupportedDefault","intlSupportedLists","intlCanonicalReturn","intlCanonicalReturnArray","intlCanonicalReturnProperty","intlCanonicalEffects","intlCanonicalEffectsArray","intlCanonical","intlCanonicalArray","intlRelativeMatch","intlRelative","intlSupportedEmpty","intlSupportedEmptyArray","intlLocaleRange","intlLocaleRangeWeek","intlLocaleRangeVariants","intlLanguageTags","intlLanguageTagsTable","intlLocaleErrors","intlDisplayErrors","intlResolved","intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
 
 function validateIntl(row,profile) {
   if (intlFeaturePaths.has(row.path) || intlFeatureProfiles.has(profile))
@@ -11495,6 +11534,18 @@ function validateIntl(row,profile) {
       file.endsWith("-timeZoneName-invalid.js") ? "Intl.DateTimeFormat-extend-timezonename" : undefined;
     assert.deepEqual(row.features,feature ? [feature] : [],file);
     assert.deepEqual(row.flags,[],file);
+    return;
+  }
+  if (profile === "intlUnboundMethods") {
+    const feature = row.path.startsWith("test/intl402/DateTimeFormat/") ? "Intl.DateTimeFormat-formatRange" :
+      row.path.startsWith("test/intl402/DurationFormat/") ? "Intl.DurationFormat" : "Intl.NumberFormat-v3";
+    assert.deepEqual(row.features,[feature],row.path);
+    assert.deepEqual(row.flags,[],row.path);
+    return;
+  }
+  if (profile === "intlDateErrors") {
+    assert.deepEqual(row.features,row.path.endsWith("/return-abrupt-tonumber-date.js") ? ["Symbol"] : [],row.path);
+    assert.deepEqual(row.flags,[],row.path);
     return;
   }
   if (profile === "intlInstance") {
@@ -11719,6 +11770,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/staging/sm/String/replace-updates-global-lastIndex.js","regExpReplaceCounter"],
   ["test/staging/sm/String/match-updates-global-lastIndex.js","regExpGlobalUpdate"],
   ["test/staging/sm/String/match-throws-nonwritable-lastIndex-global.js","regExpStrictReset"],
   ["test/staging/sm/String/replace-throws-nonwritable-lastIndex-global.js","regExpStrictReset"],
@@ -12324,6 +12376,7 @@ const integrityTargets = new Map([
 ]);
 const integrityProfiles = new Set(integrityTargets.values());
 const patternFeatures = new Map([
+  ["regExpReplaceCounter",[]],
   ["regExpGlobalUpdate",[]],
   ["regExpStrictReset",[]],
   ["regExpCaseTable",[]],
@@ -13783,6 +13836,8 @@ export function observe({ row, source, profile }, harness) {
         if (profile === "intlRangeErrors") traceIntlRangeErrors(realm(row,harness),script,row.path);
         if (profile === "intlReceiverCalls") traceIntlReceiverCalls(realm(row,harness),script,row.path);
         if (profile === "intlInvalidOptions") traceIntlInvalidOptions(realm(row,harness),script,row.path);
+        if (profile === "intlUnboundMethods") traceIntlUnboundMethods(realm(row,harness),script,row.path);
+        if (profile === "intlDateErrors") traceIntlDateErrors(realm(row,harness),script,row.path);
         if (profile === "intlBrand") traceIntlBrand(realm(row,harness),script,row.path);
         verifyFlow?.(result);
         verifyLoop?.(result);
@@ -14996,6 +15051,7 @@ export function selectorFor(kind) {
   if (kind === "temporalBagEvents") return "test262/SuggestPrecision.lean";
   if (kind === "temporalDisplayEvents") return "test262/SuggestPrecision.lean";
   if (kind === "temporalFieldEvents") return "test262/SuggestPrecision.lean";
+  if (kind === "temporalDurationEvents") return "test262/SuggestPrecision.lean";
   if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPrecisionCompare" || kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
@@ -15061,6 +15117,7 @@ export function selectorFor(kind) {
   if (["simpleFormal"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["simpleFormalEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (kind === "immediateCalls") return "test262/SuggestScalar.lean";
+  if (["scriptReceiver","scriptReceiverSloppy","scriptReceiverDynamic"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";
@@ -17506,6 +17563,12 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     }
     if (fieldEventsSite(row.path)) {
       const {profile} = fieldEventsSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (durationEventsSite(row.path)) {
+      const {profile} = durationEventsSite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;

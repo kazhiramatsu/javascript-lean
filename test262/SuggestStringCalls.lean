@@ -66,6 +66,7 @@ import Test262RegExpCaseProbe
 import Test262RegExpCaseTable
 import Test262RegExpStrictReset
 import Test262RegExpGlobalUpdate
+import Test262RegExpReplaceCounter
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -493,6 +494,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := RegExpGlobalUpdate.lexAll body | none
     let p ← RegExpGlobalUpdate.parse ts
     guard (RegExpGlobalUpdate.check p)
+    return kind
+  | ["regExpReplaceCounter"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpReplaceCounter.lexAll body | none
+    let p ← RegExpReplaceCounter.parse ts
+    guard (RegExpReplaceCounter.check p)
     return kind
   | _ => none
 

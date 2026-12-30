@@ -82,6 +82,7 @@ import Test262ClassForwardArgs
 import Test262SimpleFormal
 import Test262SimpleFormalEval
 import Test262ImmediateCalls
+import Test262ScriptReceiver
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -858,6 +859,24 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := ImmediateCalls.lex body | none
     let p ← ImmediateCalls.parse ts
     guard (ImmediateCalls.approved p)
+    return kind
+  | ["scriptReceiver"] => do
+    guard (headerOK header)
+    let .ok ts := ScriptReceiver.lex body | none
+    let p ← ScriptReceiver.parse ts
+    guard (ScriptReceiver.approved .plain p)
+    return kind
+  | ["scriptReceiverSloppy"] => do
+    guard (headerOK header)
+    let .ok ts := ScriptReceiver.lex body | none
+    let p ← ScriptReceiver.parse ts
+    guard (ScriptReceiver.approved .sloppy p)
+    return kind
+  | ["scriptReceiverDynamic"] => do
+    guard (headerOK header)
+    let .ok ts := ScriptReceiver.lex body | none
+    let p ← ScriptReceiver.parse ts
+    guard (ScriptReceiver.approved .dynamic p)
     return kind
   | _ => none
 

@@ -43,6 +43,8 @@ import Test262IntlResultOrder
 import Test262IntlRangeErrors
 import Test262IntlReceiverCalls
 import Test262IntlInvalidOptions
+import Test262IntlUnboundMethods
+import Test262IntlDateErrors
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -407,6 +409,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlInvalidOptions.lexAll body | none
     let xs ← IntlInvalidOptions.parse ts
     guard (IntlInvalidOptions.verify xs)
+    return kind
+  | ["intlUnboundMethods"] => do
+    guard (headerOK header)
+    let .ok ts := IntlUnboundMethods.lexAll body | none
+    let xs ← IntlUnboundMethods.parse ts
+    guard (IntlUnboundMethods.verify xs)
+    return kind
+  | ["intlDateErrors"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDateErrors.lexAll body | none
+    let xs ← IntlDateErrors.parse ts
+    guard (IntlDateErrors.verify xs)
     return kind
   | ["intlSurface"] => do
     guard (headerOK header)
