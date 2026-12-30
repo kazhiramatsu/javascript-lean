@@ -54575,5 +54575,19 @@
   ],
   "regExpPointReference": [
     "test/staging/sm/RegExp/unicode-back-reference.js"
+  ],
+  "intlOptionsProjected": [
+    "test/intl402/NumberFormat/constructor-compactDisplay-compact.js",
+    "test/intl402/NumberFormat/constructor-compactDisplay-no-compact.js",
+    "test/intl402/NumberFormat/constructor-notation.js",
+    "test/intl402/NumberFormat/constructor-signDisplay.js",
+    "test/intl402/NumberFormat/constructor-unitDisplay.js",
+    "test/intl402/NumberFormat/currencyDisplay-unit.js",
+    "test/intl402/NumberFormat/prototype/resolvedOptions/compactDisplay.js",
+    "test/intl402/NumberFormat/prototype/resolvedOptions/roundingMode.js",
+    "test/intl402/NumberFormat/style-unit.js"
+  ],
+  "intlOptionsProjectedProperty": [
+    "test/intl402/NumberFormat/constructor-signDisplay-negative.js"
   ]
 }
