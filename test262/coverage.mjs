@@ -429,6 +429,10 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     assert.ok(!byPath.has(proof.path), "duplicate proof " + proof.path);
     const row = inventory.files.get(proof.path);
     assert.ok(row, "foreign proof " + proof.path);
+    if (legacyRegExpProfile(row.path) || legacyRegExpProfiles.includes(proof.profile)) {
+      validateLegacyRegExp(row,proof.profile);
+      assert.equal(separate.includes(proof),legacyRegExpDifferences.includes(row.path),row.path);
+    }
     if (decoratorProfile(row.path) || proof.profile.startsWith("decorator")) {
       assert.ok(separate.includes(proof),"reserved decorator disagreement " + row.path);
       validateDecorator(row,proof.profile);
