@@ -214,6 +214,7 @@ const groups = {
   ReplayTemporalOptional: ["TemporalOptional","TemporalOptionalHelper"],
   ReplayTemporalTarget: ["TemporalTarget","TemporalTargetHelper"],
   ReplayTemporalTimeRetry: ["TemporalTimeRetry","TemporalTimeRetryHelper"],
+  ReplayTemporalTransfer: ["TemporalTransfer"],
   ReplayTemporalPrecision: ["TemporalPrecision","TemporalPrecisionHelper","TemporalPrecisionCompare"],
   ReplayGlobalVisibility: ["GlobalVisibility","GlobalVisibilityEval"],
   ReplayIteratorZipBasic: ["IteratorZipBasic"],
@@ -1836,6 +1837,7 @@ const groups = {
   ReplayStringSplitFault: ["StringSplitFault"],
   ReplayStringSplitTagged: ["StringSplitTagged"],
   ReplayStringSplitConstruct: ["StringSplitConstruct"],
+  ReplayStringNestedSpan: ["StringNestedSpan"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
