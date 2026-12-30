@@ -80,6 +80,7 @@ import { intlSystemChoiceSite, intlSystemChoiceMetadata } from "./intl-system-ch
 import { intlSystemDigitsSite, intlSystemDigitsMetadata } from "./intl-system-digits.mjs";
 import { intlRoundInputSite, intlRoundInputMetadata } from "./intl-round-input.mjs";
 import { intlRoundMatrixSite, intlRoundMatrixMetadata } from "./intl-round-matrix.mjs";
+import { intlPlainNumberSite, intlPlainNumberMetadata } from "./intl-plain-number.mjs";
 import { intlDurationDigitalSite, intlDurationDigitalMetadata } from "./intl-duration-digital.mjs";
 import { numeralSite, numeralMetadata } from "./intl-numeral.mjs";
 import { catalogNumbers } from "./intl-catalog-numbers.mjs";
@@ -489,6 +490,7 @@ const measuredProfiles = [
   [intlSystemDigitsSite, ["intlSystemDigits"], intlSystemDigitsMetadata, "systemDigits"],
   [intlRoundInputSite, ["intlRoundInput"], intlRoundInputMetadata, "roundInput"],
   [intlRoundMatrixSite, ["intlRoundMatrix"], intlRoundMatrixMetadata, "roundMatrix"],
+  [intlPlainNumberSite, ["intlPlainNumber"], intlPlainNumberMetadata, "plainNumberFormatting"],
   [intlDurationDigitalSite, ["intlDurationDigital"], intlDurationDigitalMetadata, "durationDigital"],
   [numeralSite, ["intlNumeral"], numeralMetadata, "numeralData"],
   [catalogDisplaySite, ["intlCatalogDisplayHelper"], catalogDisplayMetadata, "catalogData"],

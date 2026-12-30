@@ -56469,5 +56469,19 @@
     "test/built-ins/Temporal/ZonedDateTime/prototype/inLeapYear/basic.js",
     "test/built-ins/Temporal/ZonedDateTime/prototype/weekOfYear/basic.js",
     "test/built-ins/Temporal/ZonedDateTime/prototype/yearOfWeek/basic.js"
+  ],
+  "intlPlainNumber": [
+    "test/intl402/NumberFormat/prototype/format/format-negative-numbers.js",
+    "test/intl402/NumberFormat/prototype/format/percent-formatter.js",
+    "test/intl402/NumberFormat/prototype/format/value-decimal-string.js"
+  ],
+  "temporalMonthGrid": [
+    "test/built-ins/Temporal/PlainDate/prototype/daysInMonth/basic.js",
+    "test/built-ins/Temporal/PlainDate/prototype/daysInWeek/basic.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/daysInMonth/basic.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/daysInWeek/basic.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/daysInMonth/basic.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/daysInMonth/basic.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/daysInWeek/basic.js"
   ]
 }

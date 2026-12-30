@@ -14,6 +14,7 @@ import { regExpCaseRenderingProfile, validateRegExpCaseRendering, observeRegExpC
 import { regExpFactoryRenderingProfile, validateRegExpFactoryRendering, observeRegExpFactoryRendering } from "./regexp-factory-rendering.mjs";
 import { regExpLiteralRenderingProfile, validateRegExpLiteralRendering, observeRegExpLiteralRendering } from "./regexp-literal-rendering.mjs";
 import { smClassCallbackProfile, validateSmClassCallback, observeSmClassCallback } from "./sm-class-callback.mjs";
+import { smClassNamesProfile, validateSmClassNames, observeSmClassNames } from "./sm-class-names.mjs";
 import { arrowTemplateProfile, validateArrowTemplate, observeArrowTemplate } from "./arrow-template.mjs";
 import { sortShortProfile, validateSortShort, observeSortShort } from "./array-sort-short.mjs";
 import { validateAnnexDuplicate, observeAnnexDuplicate } from "./annex-local-alias.mjs";
@@ -160,6 +161,7 @@ export const diagnosticTemplates = Object.freeze({
   [regExpFactoryRenderingProfile]: "RegExpFactoryRendering",
   [regExpLiteralRenderingProfile]: "RegExpLiteralRendering",
   [smClassCallbackProfile]: "SmClassCallback",
+  [smClassNamesProfile]: "SmClassNames",
   [arrowTemplateProfile]: "ArrowTemplate",
   [sortShortProfile]: "ArraySortShort",
   annexDuplicate: "AnnexDuplicate",
@@ -266,6 +268,7 @@ export function diagnosticReason(profile) {
   if (profile === "arraySortAbort" || profile === "arraySortAbortLog") return "Host assumption";
   if (profile === "numericUnitsRadix") return "Implementation-defined approximation";
   if (profile === smClassCallbackProfile) return "Host assumption";
+  if (profile === smClassNamesProfile) return "Implementation-defined rendering";
   if (profile === "arraySortPairCalls") return "Host assumption";
   if (profile === "arraySortDelete") return "Host assumption";
   if (profile === "arrayWithLimits") return "Host assumption";
@@ -348,6 +351,7 @@ export function validateDiagnostic(row, profile) {
   if (profile === regExpFactoryRenderingProfile) return validateRegExpFactoryRendering(row,profile);
   if (profile === regExpLiteralRenderingProfile) return validateRegExpLiteralRendering(row,profile);
   if (profile === smClassCallbackProfile) return validateSmClassCallback(row,profile);
+  if (profile === smClassNamesProfile) return validateSmClassNames(row,profile);
   if (profile === arrowTemplateProfile) return validateArrowTemplate(row,profile);
   if (profile === sortShortProfile) return validateSortShort(row,profile);
   if (profile === "annexDuplicate") return validateAnnexDuplicate(row);
@@ -420,6 +424,7 @@ const promiseOrEdition = c =>
   c.profile !== "arraySortAbort" && c.profile !== "arraySortAbortLog" &&
   c.profile !== "numericUnitsRadix" &&
   c.profile !== smClassCallbackProfile &&
+  c.profile !== smClassNamesProfile &&
   c.profile !== "arraySortPairCalls" &&
   c.profile !== "arraySortDelete" &&
   c.profile !== "arrayWithLimits" &&
@@ -548,6 +553,7 @@ export function observeDiagnosticSelection(all,harness) {
     + observeRegExpLiteralRendering(all.filter(c => c.profile === regExpLiteralRenderingProfile),harness)
     + observePowerBoundary(all.filter(c => c.profile === powerBoundaryProfile),harness)
     + observeSmClassCallback(all.filter(c => c.profile === smClassCallbackProfile),harness)
+    + observeSmClassNames(all.filter(c => c.profile === smClassNamesProfile),harness)
     + observeArrowTemplate(all.filter(c => c.profile === arrowTemplateProfile),harness)
     + observeSortShort(all.filter(c => c.profile === sortShortProfile),harness,"draft")
     + observeAnnexDuplicate(all.filter(c => c.profile === "annexDuplicate"),harness)

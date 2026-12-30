@@ -472,6 +472,10 @@ export function markdown(summary, series, pages) {
       "**" + format(summary.roundMatrix.files) + " file** (" + format(summary.roundMatrix.variants) +
       " variants) checks all 42 combinations of rounding priority and digit options.", "",
     ] : []),
+    ...(summary.plainNumberFormatting?.files ? [
+      "**" + format(summary.plainNumberFormatting.files) + " files** (" + format(summary.plainNumberFormatting.variants) +
+      " variants) exercise decimal strings, signed zero and percent scaling with English locale data.", "",
+    ] : []),
     ...(summary.durationDigital?.files ? [
       "**" + format(summary.durationDigital.files) + " files** (" + format(summary.durationDigital.variants) +
       " variants) assume en with Latin digits, unpadded hours, a colon separator, short day labels and the two-element unit pattern.", "",
@@ -1653,6 +1657,7 @@ export function differences(summary, rows) {
         : group === "regExpCaseRendering" ? "Borrowed casing observes different text for two equivalent regular expression sources"
         : group === "regExpFactoryRendering" ? "Intrinsic RegExp construction exposes alternate equivalent source spellings before any subsequent flag checks"
         : group === "smClassCallback" ? "The class comparator throws on the first call. The second assertion requires at least one comparison."
+        : group === "smClassNames" ? "The final computed setter depends on the spelling of /x/. The equivalent /[x]/ sends the assignment to a different setter."
         : group === "regExpLiteralRendering"
           ? "Equivalent RegExp source spelling changes the literal comparison"
         : r.reason === "Implementation-defined rendering" && r.path.includes("/statementList/eval-")
