@@ -162,6 +162,12 @@ export function markdown(summary, series, pages) {
     "The [pinned suite](" + root + ") includes staging and Intl402. " +
       format(fixtures) + " fixtures are dependencies. Node observations do not earn proof credit. " +
       "See the [proof boundary and reproduction steps](../../test262/README.md) for the supported semantics.", "",
+    ...(summary.decimalRounding?.files ? [
+      "The total includes **" + format(summary.decimalRounding.files) + " files** (" +
+      format(summary.decimalRounding.variants) + " variants) on [decimal rounding](../../test262/README.md#decimal-rounding). " +
+      "Lean checks every decimal row. Digits, sign affixes and separators depend on measured locale data. " +
+      "Each of the four numbering systems must be exercised.", "",
+    ] : []),
     ...(summary.localeAvailability?.files ? [
       "Within these totals, **" + format(summary.localeAvailability.files) + " files** (" +
       format(summary.localeAvailability.variants) + " variants) on `supportedLocalesOf` require " +

@@ -331,6 +331,7 @@ import { preflightIntlSupportedShape, traceIntlSupportedShape } from "./intl-sup
 import { traceIntlDigitOptions } from "./intl-digit-options.mjs";
 import { traceIntlDigitReads } from "./intl-digit-reads.mjs";
 import { traceIntlDigitCoercion } from "./intl-digit-coercion.mjs";
+import { decimalRoundMetadata, preflightIntlDecimalRound, traceIntlDecimalRound } from "./intl-decimal-round.mjs";
 import { traceIntlBrand } from "./intl-brand.mjs";
 import { splitPowers, requireSplitPowers } from "./string-split-power.mjs";
 import { searchPowers, requirePower } from "./search-power.mjs";
@@ -5958,8 +5959,15 @@ const modules = [
   "Test262OperatorHooksStore", "Test262OperatorHooksLaws", "Test262OperatorHooksRun",
   "Test262OperatorHooksEffects", "Test262OperatorHooksProgram", "Test262OperatorHooksLex",
   "Test262OperatorHooksRead", "Test262OperatorHooks",
+  "ObjectIntlRoundGrid", "ObjectIntlRoundChoice", "ObjectIntlRoundDecimal", "ObjectIntlRoundLayout",
+  "ObjectIntlRoundPrecision", "ObjectIntlRoundRaw", "ObjectIntlRoundCompose",
+  "ObjectIntlRoundGlyphs", "ObjectIntlRoundPattern", "ObjectIntlRoundExpected",
+  "ObjectIntlRoundFormat", "ObjectIntlRoundSetup", "Test262IntlDecimalRoundInputs",
+  "Test262IntlDecimalRoundSyntax", "Test262IntlDecimalRoundRead", "Test262IntlDecimalRoundVenue",
+  "Test262IntlDecimalRoundRun", "Test262IntlDecimalRound",
 ];
 const checks = [
+  "Test262IntlDecimalRoundTests",
   "Test262OperatorHooksTests",
   "Test262RegExpStickyChainAudit", "Test262RegExpStickyChainBoundary",
   "Test262RegExpStickyChainOrdinary", "Test262RegExpStickyChainWrong",
@@ -10150,6 +10158,7 @@ const profiles = {
   intlDigitOptions: { phase: "positive", template: "IntlDigitOptions" },
   intlDigitReads: { phase: "positive", template: "IntlDigitReads" },
   intlDigitCoercion: { phase: "positive", template: "IntlDigitCoercion", includes: ["compareArray.js"] },
+  intlDecimalRound: { phase: "positive", template: "IntlDecimalRound", includes: ["testIntl.js"] },
   intlProperty: { phase: "positive", template: "IntlProperty", includes: ["propertyHelper.js"] },
   arrayPrepare: { phase: "positive", template: "ArrayPrepare" },
   regExpWide: { phase: "positive", template: "RegExpWide" },
@@ -11289,6 +11298,36 @@ function methodEdition(path) {
 }
 
 const intlFeaturePaths = new Map([
+  ["test/intl402/NumberFormat/prototype/format/format-fraction-digits-precision.js","intlDecimalRound"],
+  ["test/intl402/NumberFormat/prototype/format/format-rounding-increment-1.js","intlDecimalRound"],
+  ["test/intl402/NumberFormat/prototype/format/format-rounding-increment-10.js","intlDecimalRound"],
+  ["test/intl402/NumberFormat/prototype/format/format-rounding-increment-100.js","intlDecimalRound"],
+  ["test/intl402/NumberFormat/prototype/format/format-rounding-increment-1000.js","intlDecimalRound"],
+  ["test/intl402/NumberFormat/prototype/format/format-rounding-increment-2.js","intlDecimalRound"],
+  ["test/intl402/NumberFormat/prototype/format/format-rounding-increment-20.js","intlDecimalRound"],
+  ["test/intl402/NumberFormat/prototype/format/format-rounding-increment-200.js","intlDecimalRound"],
+  ["test/intl402/NumberFormat/prototype/format/format-rounding-increment-2000.js","intlDecimalRound"],
+  ["test/intl402/NumberFormat/prototype/format/format-rounding-increment-25.js","intlDecimalRound"],
+  ["test/intl402/NumberFormat/prototype/format/format-rounding-increment-250.js","intlDecimalRound"],
+  ["test/intl402/NumberFormat/prototype/format/format-rounding-increment-2500.js","intlDecimalRound"],
+  ["test/intl402/NumberFormat/prototype/format/format-rounding-increment-5.js","intlDecimalRound"],
+  ["test/intl402/NumberFormat/prototype/format/format-rounding-increment-50.js","intlDecimalRound"],
+  ["test/intl402/NumberFormat/prototype/format/format-rounding-increment-500.js","intlDecimalRound"],
+  ["test/intl402/NumberFormat/prototype/format/format-rounding-increment-5000.js","intlDecimalRound"],
+  ["test/intl402/NumberFormat/prototype/format/format-rounding-mode-ceil.js","intlDecimalRound"],
+  ["test/intl402/NumberFormat/prototype/format/format-rounding-mode-expand.js","intlDecimalRound"],
+  ["test/intl402/NumberFormat/prototype/format/format-rounding-mode-floor.js","intlDecimalRound"],
+  ["test/intl402/NumberFormat/prototype/format/format-rounding-mode-half-ceil.js","intlDecimalRound"],
+  ["test/intl402/NumberFormat/prototype/format/format-rounding-mode-half-even.js","intlDecimalRound"],
+  ["test/intl402/NumberFormat/prototype/format/format-rounding-mode-half-expand.js","intlDecimalRound"],
+  ["test/intl402/NumberFormat/prototype/format/format-rounding-mode-half-floor.js","intlDecimalRound"],
+  ["test/intl402/NumberFormat/prototype/format/format-rounding-mode-half-trunc.js","intlDecimalRound"],
+  ["test/intl402/NumberFormat/prototype/format/format-rounding-mode-trunc.js","intlDecimalRound"],
+  ["test/intl402/NumberFormat/prototype/format/format-rounding-priority-auto.js","intlDecimalRound"],
+  ["test/intl402/NumberFormat/prototype/format/format-rounding-priority-less-precision.js","intlDecimalRound"],
+  ["test/intl402/NumberFormat/prototype/format/format-rounding-priority-more-precision.js","intlDecimalRound"],
+  ["test/intl402/NumberFormat/prototype/format/format-significant-digits-precision.js","intlDecimalRound"],
+  ["test/intl402/NumberFormat/prototype/format/format-significant-digits.js","intlDecimalRound"],
   ["test/intl402/NumberFormat/constructor-roundingIncrement.js","intlDigitCoercion"],
   ["test/intl402/NumberFormat/constructor-trailingZeroDisplay.js","intlDigitCoercion"],
   ["test/intl402/NumberFormat/default-minimum-singificant-digits.js","intlDigitReads"],
@@ -11630,7 +11669,7 @@ const intlFeaturePaths = new Map([
   ["test/intl402/PluralRules/undefined-newtarget-throws.js","intlConstructionHelper"],
 ]);
 const intlFeatureProfiles = new Set(intlFeaturePaths.values());
-const intlProfiles = new Set(["intlDigitCoercion","intlDigitReads","intlDigitOptions","intlSupportedShape","intlSupportedSpecific","intlAvailable","intlAvailableHelper","intlDateErrors","intlUnboundMethods","intlInvalidOptions","intlReceiverCalls","intlRangeErrors","intlResultOrder","intlResultOrderExtensions","intlResultOrderMatched","intlResultOrderNotation","intlLocaleLength","intlLocaleLengthArray","intlInstance","intlPoisonTarget","intlSegmentIndex","intlSegments","intlSegmentsProperty","intlFallback","intlFallbackProperty","intlFallbackRealm","intlLegacy","intlIterable","intlIterableArray","intlTaintedIndex","intlSupportedOptions","intlSupportedDefault","intlSupportedLists","intlCanonicalReturn","intlCanonicalReturnArray","intlCanonicalReturnProperty","intlCanonicalEffects","intlCanonicalEffectsArray","intlCanonical","intlCanonicalArray","intlRelativeMatch","intlRelative","intlSupportedEmpty","intlSupportedEmptyArray","intlLocaleRange","intlLocaleRangeWeek","intlLocaleRangeVariants","intlLanguageTags","intlLanguageTagsTable","intlLocaleErrors","intlDisplayErrors","intlResolved","intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
+const intlProfiles = new Set(["intlDecimalRound","intlDigitCoercion","intlDigitReads","intlDigitOptions","intlSupportedShape","intlSupportedSpecific","intlAvailable","intlAvailableHelper","intlDateErrors","intlUnboundMethods","intlInvalidOptions","intlReceiverCalls","intlRangeErrors","intlResultOrder","intlResultOrderExtensions","intlResultOrderMatched","intlResultOrderNotation","intlLocaleLength","intlLocaleLengthArray","intlInstance","intlPoisonTarget","intlSegmentIndex","intlSegments","intlSegmentsProperty","intlFallback","intlFallbackProperty","intlFallbackRealm","intlLegacy","intlIterable","intlIterableArray","intlTaintedIndex","intlSupportedOptions","intlSupportedDefault","intlSupportedLists","intlCanonicalReturn","intlCanonicalReturnArray","intlCanonicalReturnProperty","intlCanonicalEffects","intlCanonicalEffectsArray","intlCanonical","intlCanonicalArray","intlRelativeMatch","intlRelative","intlSupportedEmpty","intlSupportedEmptyArray","intlLocaleRange","intlLocaleRangeWeek","intlLocaleRangeVariants","intlLanguageTags","intlLanguageTagsTable","intlLocaleErrors","intlDisplayErrors","intlResolved","intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
 
 function validateIntl(row,profile) {
   if (intlFeaturePaths.has(row.path) || intlFeatureProfiles.has(profile))
@@ -11749,6 +11788,7 @@ function validateIntl(row,profile) {
   if (["intlAvailable","intlAvailableHelper","intlSupportedShape","intlSupportedSpecific"].includes(profile)) {
     return availabilityMetadata(row,profile);
   }
+  if (profile === "intlDecimalRound") return decimalRoundMetadata(row,profile);
   if (profile === "intlDigitCoercion") {
     assert.deepEqual(row.features,["Intl.NumberFormat-v3"],row.path);
     assert.deepEqual(row.flags,[],row.path);
@@ -13994,6 +14034,7 @@ export function observe({ row, source, profile }, harness) {
         const inspect = profile === "unicodeDeclarations"
           ? inspectDeclarations(ctx, row, split(source)[1], mode)
           : profile === "unicodeBindings" ? inspectBindings(ctx, row, split(source)[1], mode) : undefined;
+        const roundData = profile === "intlDecimalRound" ? preflightIntlDecimalRound(ctx,row.path) : null;
         const availability = profile === "intlAvailable" || profile === "intlAvailableHelper"
           ? preflightIntlAvailable(ctx,row.path) : null;
         const supportedShape = profile === "intlSupportedShape" || profile === "intlSupportedSpecific"
@@ -14096,6 +14137,10 @@ export function observe({ row, source, profile }, harness) {
         if (profile === "intlDigitOptions") traceIntlDigitOptions(realm(row,harness),script,row.path);
         if (profile === "intlDigitReads") traceIntlDigitReads(realm(row,harness),script,row.path);
         if (profile === "intlDigitCoercion") traceIntlDigitCoercion(realm(row,harness),script,row.path);
+        if (roundData) {
+          const trace = traceIntlDecimalRound(realm(row,harness),script,row.path);
+          assert.deepEqual(trace.preflight,roundData,row.path);
+        }
         if (profile === "intlBrand") traceIntlBrand(realm(row,harness),script,row.path);
         verifyFlow?.(result);
         verifyLoop?.(result);

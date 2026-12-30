@@ -197,6 +197,7 @@ const groups = {
   ReplayIntlDigitOptions: ["IntlDigitOptions"],
   ReplayIntlDigitReads: ["IntlDigitReads"],
   ReplayIntlDigitCoercion: ["IntlDigitCoercion"],
+  ReplayIntlDecimalRound: ["IntlDecimalRound"],
   ReplayIntl: ["IntlBound", "IntlBuiltinHelper", "IntlParent", "IntlBuiltin", "IntlBrand", "IntlGetter", "IntlSurface", "IntlProperty"],
   ReplayTemporalNow: ["TemporalClock", "TemporalRegion", "TemporalOverride", "TemporalZoneWrong", "TemporalZone", "TemporalNow"],
   ReplayTemporalDay: ["TemporalDay"],
