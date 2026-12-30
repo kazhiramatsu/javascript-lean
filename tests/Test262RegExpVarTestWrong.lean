@@ -14,9 +14,9 @@ private def checked (s : String) : Option Bool := do
   return RegExpVarTest.check c
 
 theorem consumes : checked r#"var check;check=/(?=)/g;assert.sameValue(check.test(""),false);"# = some false := by kernel_rfl
-theorem matches : checked r#"var check;check=/(?!)/g;assert.sameValue(check.test("A"),true);"# = some false := by kernel_rfl
+theorem negativeAssertion : checked r#"var check;check=/(?!)/g;assert.sameValue(check.test("A"),true);"# = some false := by kernel_rfl
 
 #print axioms JsProof.Test262.RegExpVarTest.Wrong.consumes
-#print axioms JsProof.Test262.RegExpVarTest.Wrong.matches
+#print axioms JsProof.Test262.RegExpVarTest.Wrong.negativeAssertion
 
 end JsProof.Test262.RegExpVarTest.Wrong
