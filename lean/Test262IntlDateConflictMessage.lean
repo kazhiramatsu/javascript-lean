@@ -23,7 +23,7 @@ def showValue : Input → Text
 
 def label (computed : Bool) (x : Row) := if computed then
     ascii "new Intl.DateTimeFormat(\"en\", { " ++ ascii x.key.name ++ ascii ": \"" ++
-    showValue x.value ++ ascii "\", " ++ ascii x.style.name ++ ascii ": \"short\" }) throws TypeError"
+    showValue x.value ++ ascii "\",  " ++ ascii x.style.name ++ ascii ": \"short\" }) throws TypeError"
   else ascii (x.style.name ++ "-" ++ x.key.name) ++ ascii ":"
 
 def renderable : Input → Bool

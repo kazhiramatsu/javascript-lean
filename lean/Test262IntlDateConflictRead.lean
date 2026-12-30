@@ -62,7 +62,7 @@ def memberRow : Reader (Field × Input) := fun ts => do
   return ((k,v),← take [.rb] t)
 
 def message (s : Style) := template
-  ("new Intl.DateTimeFormat(\"en\", { ${option}: \"${value}\", " ++ s.name ++
+  ("new Intl.DateTimeFormat(\"en\", { ${option}: \"${value}\",  " ++ s.name ++
     ": \"short\" }) throws TypeError")
 
 def attempt (s : Style) : Words :=

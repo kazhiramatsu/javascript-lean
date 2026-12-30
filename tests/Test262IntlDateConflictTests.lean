@@ -21,6 +21,13 @@ example : verify ⟨false,[]⟩ = false := by kernel_rfl
 example : valid ⟨.month,.string (ascii "narrow"),.date,ascii "full"⟩ = true := by kernel_rfl
 example : valid ⟨.year,.string (ascii "narrow"),.date,ascii "full"⟩ = false := by kernel_rfl
 
+example : label true ⟨.digits,.number 3,.time,ascii "short"⟩ =
+    ascii "new Intl.DateTimeFormat(\"en\", { fractionalSecondDigits: \"3\",  timeStyle: \"short\" }) throws TypeError" :=
+  by kernel_rfl
+example : Read.message .date = IntlNumeral.Read.template
+    "new Intl.DateTimeFormat(\"en\", { ${option}: \"${value}\",  dateStyle: \"short\" }) throws TypeError" :=
+  by kernel_rfl
+
 def single (s : String) : Bool :=
   match lexAll s with
   | .ok ts => (Read.entry ts).any fun p => p.2.isEmpty && valid p.1
