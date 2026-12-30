@@ -15,6 +15,7 @@ import { catalogShapeSite, catalogShapeMetadata } from "./intl-catalog-shape.mjs
 import { intlUnicodeKeysSite, unicodeAliasDifference, intlUnicodeKeysMetadata } from "./intl-unicode-keys.mjs";
 import { intlKeywordDifferenceSite, intlKeywordDifferenceMetadata } from "./intl-keyword-difference.mjs";
 import { intlKeywordSite, intlKeywordMetadata } from "./intl-keyword.mjs";
+import { intlPreferenceSite, intlPreferenceMetadata } from "./intl-preference.mjs";
 import { intlConstructorLocalesSite, intlConstructorLocalesMetadata } from "./intl-constructor-locales.mjs";
 import { subclassMethodSite, intlSubclassMethodMetadata } from "./intl-subclass-method.mjs";
 import { intlSubclassSite, subclassData, intlSubclassMetadata } from "./intl-subclass.mjs";
@@ -277,6 +278,7 @@ const measuredProfiles = [
   [catalogDisplaySite, ["intlCatalogDisplayHelper"], catalogDisplayMetadata, "catalogData"],
   [catalogEntrySite, ["intlCatalogEntry","intlCatalogEntryHelper"], catalogEntryMetadata, "catalogData"],
   [catalogShapeSite, ["intlCatalogShape","intlCatalogShapeHelper"], catalogShapeMetadata, "catalogData"],
+  [intlPreferenceSite, ["intlPreference","intlPreferenceFeature"], intlPreferenceMetadata, "preferenceSupport", "intlPreferenceFeature"],
   [intlConstructorLocalesSite, ["intlConstructorLocales"], intlConstructorLocalesMetadata, "constructorLocaleData"],
   [subclassMethodSite, ["intlSubclassMethod"], intlSubclassMethodMetadata, "subclassData"],
   [intlSubclassSite, ["intlSubclass","intlSubclassCompare"], intlSubclassMetadata, "subclassData", subclassData],

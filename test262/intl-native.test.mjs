@@ -99,6 +99,25 @@ test("derived sort compares the same locale settings in both modes", () => {
   assert.throws(()=>route({...row,includes:[]},profile));
 });
 
+test("the hour cycle does not require either optional preference", () => {
+  for (const [name,feature,sha256] of [
+    ["hourcycle",false,"ab8ee2541c2e2cba74b8c38be7eea57f90cdbd58be1e3ac8c50a6f04851f19b0"],
+    ["casefirst",true,"abb926d4d19763f5a4bf6169b2d156714c8300aac95b73b185026a259eac4449"],
+    ["numeric",true,"1b2f6279e7c2187178a129266f020cece44c1a4e0099c27ddeec46ed8cfb90e0"]
+  ]) {
+    const profile = feature?"intlPreferenceFeature":"intlPreference";
+    const path = "test/intl402/Locale/constructor-options-"+name+"-valid.js";
+    const row = {path,sha256,flags:[],features:["Intl.Locale"],includes:[],harness:["assert.js","sta.js"],
+      phase:"positive",type:null,modes:["sloppy","strict"]};
+    route(row,profile);
+    const inventory = {files:new Map([[path,row]]),read:()=>"/*---*/0;"};
+    const proof = {path,profile,sha256,modes:row.modes};
+    assert.equal(coverage(inventory,[proof]).summary.preferenceSupport.files,Number(feature));
+    assert.throws(()=>coverage(inventory,[{...proof,profile:"positive"}]));
+    assert.throws(()=>route(row,feature?"intlPreference":"intlPreferenceFeature"));
+  }
+});
+
 test("constructor locale data count binds the service, profile and features", () => {
   const profile = "intlConstructorLocales";
   const path = "test/intl402/Segmenter/constructor/constructor/locales-valid.js";

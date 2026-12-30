@@ -219,6 +219,7 @@ const groups = {
   ReplayIntlConstructorLocales: ["IntlConstructorLocales"],
   ReplayIntlKeyword: ["IntlKeyword","IntlKeywordDifference"],
   ReplayIntlUnicodeKeys: ["IntlUnicodeKeys","IntlUnicodeKeysDifference"],
+  ReplayIntlPreference: ["IntlPreference","IntlPreferenceFeature"],
   ReplayIntl: ["IntlBound", "IntlBuiltinHelper", "IntlParent", "IntlBuiltin", "IntlBrand", "IntlGetter", "IntlSurface", "IntlProperty"],
   ReplayTemporalNow: ["TemporalClock", "TemporalRegion", "TemporalOverride", "TemporalZoneWrong", "TemporalZone", "TemporalNow"],
   ReplayTemporalDay: ["TemporalDay"],
@@ -452,6 +453,7 @@ const groups = {
   ReplayErmExceptions: ["ErmExceptions"],
   ReplayHarnessVerify: ["HarnessVerify"],
   ReplayErmUse: ["ErmUse"],
+  ReplayHarnessMatrix: ["HarnessMatrix"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],
@@ -2097,6 +2099,7 @@ const groups = {
   ReplayStringNormalArgument: ["StringNormalArgument"],
   ReplayRegExpSearchTrace: ["RegExpSearchTrace"],
   ReplayStringIntrinsicCall: ["StringIntrinsicCall"],
+  ReplayStringProtocolOverride: ["StringProtocolOverride"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

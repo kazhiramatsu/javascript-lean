@@ -54195,5 +54195,24 @@
   "ermUse": [
     "test/staging/explicit-resource-management/disposable-stack-use-and-dispose.js"
   ],
-  "intlUnicodeKeysDifference": []
+  "intlUnicodeKeysDifference": [],
+  "harnessMatrix": [
+    "test/harness/verifyProperty-string-prop.js",
+    "test/harness/verifyProperty-symbol-prop.js",
+    "test/harness/verifyProperty-value.js"
+  ],
+  "intlPreference": [
+    "test/intl402/Locale/constructor-options-hourcycle-valid.js"
+  ],
+  "intlPreferenceFeature": [
+    "test/intl402/Locale/constructor-options-casefirst-valid.js",
+    "test/intl402/Locale/constructor-options-numeric-undefined.js",
+    "test/intl402/Locale/constructor-options-numeric-valid.js"
+  ],
+  "stringProtocolOverride": [
+    "test/staging/sm/String/match.js",
+    "test/staging/sm/String/replace.js",
+    "test/staging/sm/String/search.js",
+    "test/staging/sm/String/split.js"
+  ]
 }
