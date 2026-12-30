@@ -60,6 +60,13 @@ test("focused calendar, agent and typed array selection uses the narrower driver
       "temporalWrap", "temporalMatrixDate", "temporalMatrixTime", "temporalMatrixZoned", "temporalMatrixMonth"],
     Standard: ["mathExact", "intrinsicPresence", "jsonDirect", "jsonControlLoop", "jsonMember", "jsonCoercion", "jsonReviver", "jsonReviverOrder",
       "jsonGetter", "jsonTrap", "jsonVisibility", "jsonWrapper", "jsonSourceScalar", "jsonSourceContainer", "jsonForwardAppend", "jsonForwardReplace", "jsonStringify", "jsonStringMethods", "jsonStringNumber", "jsonStringEscapes", "jsonStringProxy", "jsonStringProxyRealm", "jsonCallback", "jsonBigInt", "jsonBigIntRealm", "jsonRaw", "jsonRawBrand", "jsonRawShape", "jsonRawWrite", "jsonNamespace", "jsonGetterOrder", "jsonReplacerHolder", "jsonArrayExit", "jsonNonHook", "jsonIgnoredKeys", "jsonHookArguments", "jsonReplacerSwitch", "jsonReplacerAppend", "jsonReplacerArguments", "jsonRawRoundTrip", "jsonLocked", "jsonInherited"],
+    RegExpCaptures: ["regExpDirectional","regExpDirectionalVar","regExpMeasured","regExpReferences",
+         "regExpPairKeys","regExpResultProbe","regExpOwnGroups","regExpGroupOrder",
+         "regExpMatchSlots","regExpMatchDepth","regExpNamedSeparator","regExpNamedIterator",
+         "regExpNameBehind"],
+    RegExpUnicode: ["regExpCharacterClasses","regExpUnicodeRows","regExpCaptureReset","regExpFoldClass",
+         "regExpFoldEdge","regExpFoldMatrix","regExpFoldIntervals","regExpCaseProbe",
+         "regExpCaseTable"],
     AgentJobs: ["asyncAtomicAgent", "asyncAtomicFast", "asyncAtomicExpiry", "asyncAtomicBoundary"],
     TypedStatic: ["typedFromDetach", "typedFromShrink", "typedOfEdit", "typedFromTruncate",
       "typedCtorObject", "typedCtorPop"],
@@ -72,6 +79,7 @@ test("only the stand-alone selector can use the larger memory allowance", () => 
   assert.equal(memoryLimit(["--run","test262/Suggest.lean"]),"-M4096");
   for (const args of [["test262/Suggest.lean"],["--run","tests/Suggest.lean"],["--run","test262/SuggestDirect.lean"],
       ["--run","test262/SuggestControl.lean"],["--run","test262/SuggestAsync.lean"],["--run","test262/SuggestRegExp.lean"],
+      ["--run","test262/SuggestRegExpCaptures.lean"],["--run","test262/SuggestRegExpUnicode.lean"],
       ["--run","test262/Suggest.lean","input"],["--run","test262/ReplayBasis.lean"],
       ["tests/Check.lean"],["--root=lean","-o","app.olean","lean/App.lean"]]) {
     assert.equal(memoryLimit(args),"-M1300");

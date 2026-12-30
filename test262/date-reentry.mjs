@@ -13,8 +13,15 @@ export const datePaths = Object.freeze(["setFullYear","setUTCFullYear"].flatMap(
   ["invalid","valid"].map(state => "test/built-ins/Date/prototype/" + method +
     "/date-value-read-before-tonumber-time-part-correct-when-set-to-" + state + ".js")).sort());
 
-export function validateDate(row) {
-  assert.ok(datePaths.includes(row.path),row.path);
+export const legacyDatePaths = Object.freeze(["invalid","valid"].map(state =>
+  "test/annexB/built-ins/Date/prototype/setYear/date-value-read-before-tonumber-time-part-correct-when-set-to-" +
+    state + ".js"));
+export const allDatePaths = Object.freeze([...legacyDatePaths,...datePaths]);
+
+export function validateDate(row,profile) {
+  const paths = profile === undefined ? allDatePaths : profile === "dateMutation" ? datePaths :
+    profile === "annexDateHook" ? legacyDatePaths : [];
+  assert.ok(paths.includes(row.path),row.path);
   assert.deepEqual([row.phase,row.type,row.flags,row.modes,row.features,row.includes,row.harness],
     ["positive",null,[],["sloppy","strict"],[],[],["assert.js","sta.js"]],row.path);
 }
@@ -24,7 +31,7 @@ const inspect = new Script(`(() => {
   const read = Function.call.bind(Date.prototype.getTime);
   const { apply } = Reflect;
   const encode = x => Number.isNaN(x) ? "NaN" : Object.is(x,-0) ? "-0" : x;
-  for (const name of ["setHours","setUTCHours","setTime","setUTCFullYear","setFullYear"]) {
+  for (const name of ["setHours","setUTCHours","setTime","setUTCFullYear","setFullYear","setYear"]) {
     Date.prototype[name] = new Proxy(Date.prototype[name], {
       apply(fn,self,args) {
         events.push([name,"enter",self === dt,encode(read(self)),valueOfCalled ?? null,
@@ -75,17 +82,20 @@ function trials({row,source},harness) {
 // Both pinned runtimes read back the inner setTime. A future change in either
 // must trigger review even when the first failing Test262 assertion is unchanged.
 export function checkDateTrace(path,trace) {
-  assert.ok(datePaths.includes(path),path);
+  assert.ok(allDatePaths.includes(path),path);
+  const legacy = legacyDatePaths.includes(path);
   const utc = path.includes("/setUTCFullYear/");
   const hours = utc ? "setUTCHours" : "setHours";
-  const year = utc ? "setUTCFullYear" : "setFullYear";
+  const year = legacy ? "setYear" : utc ? "setUTCFullYear" : "setFullYear";
   const invalid = path.endsWith("-invalid.js");
   const replacement = invalid ? "NaN" : 129600000;
-  const final = invalid ? -62135596800000 : -62135467200000;
+  // setYear maps 1 to 1901. The full-year setters keep it as year 1.
+  const final = legacy ? (invalid ? -2177452800000 : -2177323200000)
+    : (invalid ? -62135596800000 : -62135467200000);
   const hour = invalid ? 0 : 12;
   assert.equal(trace.outcome,
     "hours value still intact Expected SameValue(«" + hour + "», «1») to be true",path);
-  assert.deepEqual(trace.state,[1,final,final,1,0,invalid ? 1 : 2,hour,0,0,0],path);
+  assert.deepEqual(trace.state,[1,final,final,legacy ? 1901 : 1,0,invalid ? 1 : 2,hour,0,0,0],path);
   assert.deepEqual(trace.events,[
     [hours,"enter",true,0,null,[1,2,3,4]],
     [hours,"exit",3723004,3723004,null],
@@ -117,9 +127,14 @@ function measure(cases,harness,executable) {
 }
 
 export function compareDates(separate,harness) {
-  const cases = separate.filter(c => c.profile === "dateMutation");
+  const cases = [];
+  for (const [profile,paths] of [["dateMutation",datePaths],["annexDateHook",legacyDatePaths]]) {
+    const batch = separate.filter(c => c.profile === profile);
+    if (!batch.length) continue;
+    assert.deepEqual(batch.map(c => c.row.path).sort(),paths);
+    cases.push(...batch);
+  }
   if (!cases.length) return null;
-  assert.deepEqual(cases.map(c => c.row.path).sort(),datePaths);
   const other = measure(cases,harness,process.env.TEST262_TEMPORAL_NODE);
   assert.equal("v"+other.node,temporalNode);
   let observations = 0;
@@ -131,7 +146,7 @@ export function compareDates(separate,harness) {
 }
 
 export function dateCapabilities(inv) {
-  const cases = datePaths.map(path => {
+  const cases = allDatePaths.map(path => {
     const row = inv.files.get(path);
     return {row,source:inv.read(row)};
   });

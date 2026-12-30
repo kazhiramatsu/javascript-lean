@@ -86,6 +86,42 @@ function usingConstantCapabilities() {
 }
 // Unicode 17 added members to all three properties. Use an anchored
 // single match so a ZWJ sequence cannot pass as separate emoji.
+function bufferBoundaries() {
+  const observations = [];
+  for (const mode of ["u","v"]) {
+    for (const [pattern,input] of [["\\Aq\\Z","q\n"],["q\\z","q"],["\\Aq","q"],["q\\Z","q"],["q\\z","q\n"]]) {
+      try {
+        const re = new RegExp(pattern,mode);
+        observations.push({mode,pattern,input,value:re.test(input)});
+      } catch (error) {
+        observations.push({mode,pattern,input,error:error.name,message:error.message});
+      }
+    }
+  }
+  return observations;
+}
+
+function temporalGregorian() {
+  if (typeof Temporal === "undefined") return null;
+  const results = [];
+  for (const [name,args] of [
+    ["PlainDate",[2001,1,1,"gregory"]],
+    ["PlainYearMonth",[0,3,"gregory",1]],
+    ["ZonedDateTime",[0n,"UTC","gregory"]],
+    ["ZonedDateTime",[0n,"Europe/Madrid","gregory"]],
+    ["ZonedDateTime",[0n,"America/Los_Angeles"]]
+  ]) {
+    try {
+      const obj = new Temporal[name](...args);
+      const {calendarId,era,eraYear,timeZoneId,offset,offsetNanoseconds} = obj;
+      results.push({name,calendarId,era,eraYear,timeZoneId,offset,offsetNanoseconds});
+    } catch (error) {
+      results.push({name,error:error.name,message:error.message});
+    }
+  }
+  return results;
+}
+
 function emojiProperties() {
   const basic = String.fromCodePoint(0x1FAEA);
   const modifier = String.fromCodePoint(0x1F46F,0x1F3FB);
@@ -439,6 +475,28 @@ const source = `
     const calls = { source:await importCalls("source"), defer:await importCalls("defer"), wasm:await sourceObject(), abstract:abstractSource(), graph:await sourceGraph() };
     console.log(JSON.stringify({
     usingWrites,
+    bufferBoundaries:(${bufferBoundaries.toString()})(),
+    temporalGregorian:(${temporalGregorian.toString()})(),
+    pluralMath:new Script(\`(() => {
+      const plain = new Intl.PluralRules("en");
+      const ceil = new Intl.PluralRules("en",{roundingMode:"ceil",maximumFractionDigits:0});
+      function observe(fn) {
+        try { return {value:fn()}; }
+        catch (error) { return {error:error.name,message:error.message}; }
+      }
+      return {
+        bigint:observe(() => plain.select(1n)),
+        range:observe(() => plain.selectRange(1n,2n)),
+        decimal:observe(() => ceil.select("1.0000000000000001")),
+        number:observe(() => ceil.select(1.0000000000000001)),
+        decimalRange:observe(() => ceil.selectRange("0.9999999999999999","1.0000000000000001")),
+        resolved:ceil.resolvedOptions()
+      };
+    })()\`).runInContext(context),
+    legacySetterText:new Script(\`["$1","lastMatch","lastParen","leftContext","rightContext"].map(key => {
+      const desc = Object.getOwnPropertyDescriptor(RegExp,key);
+      return {key, source:desc && typeof desc.set === "function" ? String(desc.set) : null};
+    })\`).runInContext(context),
     intlOptionGetters:new Script(\`[
       ["Locale","variants"],["PluralRules","notation"],["PluralRules","compactDisplay"]
     ].map(([family,key]) => {
@@ -519,6 +577,25 @@ function shadowCapabilities(flags, executable) {
   });
 }
 
+// Run the fixed-source Annex B probes under each engine itself. The
+// observations describe its features and are separate from Script results.
+function legacyAccess(flags, executable) {
+  const module = new URL("./regexp-legacy-access.mjs", import.meta.url).href;
+  const run = `
+    import { observeRegExpLegacyAccess, regExpLegacyAccessPaths,
+      regExpLegacyAccessStatus } from ${JSON.stringify(module)};
+    const report = observeRegExpLegacyAccess();
+    const status = Object.fromEntries(regExpLegacyAccessPaths.map(path =>
+      [path,regExpLegacyAccessStatus(report,path)]));
+    process.stdout.write(JSON.stringify({...report,status}));
+  `;
+  const child = spawnSync(executable, [...flags,"--input-type=module","-e",run],
+    { encoding:"utf8", timeout:15_000 });
+  if (child.error) throw child.error;
+  if (child.status !== 0) throw new Error("RegExp probe failed " + child.stderr.trim().slice(0,500));
+  return JSON.parse(child.stdout);
+}
+
 function probe(flags, executable = process.execPath) {
   const child = spawnSync(executable, [...flags, "--experimental-vm-modules", "-e", source],
     { encoding: "utf8", timeout: 10_000 });
@@ -532,7 +609,8 @@ function probe(flags, executable = process.execPath) {
     .map(line => line.trim().split(/\s+/)[0]);
   const errorFlags = featureFlags.filter(flag => /error|stack/i.test(flag));
   const shadowRealms = shadowCapabilities(featureFlags, executable);
-  return { flags, errorFlags, featureFlags, shadowRealms, ...JSON.parse(child.stdout) };
+  const regExpLegacyAccess = legacyAccess(flags, executable);
+  return { flags, errorFlags, featureFlags, shadowRealms, regExpLegacyAccess, ...JSON.parse(child.stdout) };
 }
 
 export function capabilities() {

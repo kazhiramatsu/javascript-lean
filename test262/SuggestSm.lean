@@ -1,3 +1,4 @@
+import Test262StringReplaceMatrix
 import Test262SmCompile
 import Test262SmEvalSyntax
 import Test262SmGenerated
@@ -42,6 +43,39 @@ import Test262SmStrictSlots
 import Test262SmStrictPut
 import Test262SmStrictGet
 import Test262SmStrictMethod
+import Test262SmStrictBindings
+import Test262SmStrictLength
+import Test262SmStrictRebind
+import Test262SmStrictEval
+import Test262SmStrictOrigin
+import Test262SmStrictGlobal
+import Test262SmClassLoop
+import Test262SmClassCatch
+import Test262SmClassEval
+import Test262SmClassArrow
+import Test262SmClassStash
+import Test262SmSuperDispatch
+import Test262SmSuperOrder
+import Test262SmSuperProxy
+import Test262SmSuperSyntax
+import Test262SmSuperOnce
+import Test262SmSuperSpread
+import Test262SmClassReject
+import Test262SmSuperRoute
+import Test262SmFieldBinding
+import Test262SmClassEnvironments
+import Test262SmTargetCall
+import Test262SmTargetLexical
+import Test262SmTargetArgs
+import Test262SmTargetMethods
+import Test262SmTargetDefaults
+import Test262SmTargetRealm
+import Test262SmArrayTarget
+import Test262SmArraySubclass
+import Test262SmClassDirect
+import Test262SmSuperAccess
+import Test262SmSuperDelete
+import Test262SmSuperAbsent
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -344,6 +378,227 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := SmStrictMethod.lex body | none
     let p ← SmStrictMethod.parse ts
     guard (SmStrictMethod.approved false p && SmStrictMethod.approved true p)
+    return kind
+  | ["smStrictBindings"] => do
+    guard (headerOK header)
+    let .ok ts := SmStrictBindings.lex body | none
+    let p ← SmStrictBindings.parse ts
+    guard (SmStrictBindings.approved false p && SmStrictBindings.approved true p)
+    return kind
+  | ["smStrictBindingsSloppy"] => do
+    guard (headerOK header)
+    let .ok ts := SmStrictBindings.lex body | none
+    let p ← SmStrictBindings.parse ts
+    guard (SmStrictBindings.approved false p)
+    return kind
+  | ["smStrictLength"] => do
+    guard (headerOK header)
+    let .ok ts := SmStrictLength.lex body | none
+    let p ← SmStrictLength.parse ts
+    guard (SmStrictLength.approved false p && SmStrictLength.approved true p)
+    return kind
+  | ["smStrictRebind"] => do
+    guard (headerOK header)
+    let .ok ts := SmStrictRebind.lex body | none
+    let p ← SmStrictRebind.parse ts
+    guard (SmStrictRebind.approved p)
+    return kind
+  | ["smStrictEval"] => do
+    guard (headerOK header)
+    let .ok ts := SmStrictEval.lex body | none
+    let p ← SmStrictEval.parse ts
+    guard (SmStrictEval.approved p)
+    return kind
+  | ["smStrictOrigin"] => do
+    guard (headerOK header)
+    let .ok ts := SmStrictOrigin.lex body | none
+    let p ← SmStrictOrigin.parse ts
+    guard (SmStrictOrigin.approved false p && SmStrictOrigin.approved true p)
+    return kind
+  | ["stringReplaceMatrix"] => do
+    guard (headerOK header)
+    let lines ← StringReplaceMatrix.chunks body
+    guard (StringReplaceMatrix.check (lines.toList.map Prod.snd))
+    return kind
+  | ["smStrictGlobal"] => do
+    guard (headerOK header)
+    let .ok ts := SmStrictGlobal.lex body | none
+    let p ← SmStrictGlobal.parse ts
+    guard (SmStrictGlobal.approved p)
+    return kind
+  | ["smClassLoop"] => do
+    guard (headerOK header)
+    let .ok ts := SmClassLoop.lex body | none
+    let p ← SmClassLoop.parse ts
+    guard (SmClassLoop.approved p)
+    return kind
+  | ["smClassCatch"] => do
+    guard (headerOK header)
+    let .ok ts := SmClassCatch.lex body | none
+    let p ← SmClassCatch.parse ts
+    guard (SmClassCatch.approved p)
+    return kind
+  | ["smClassEval"] => do
+    guard (headerOK header)
+    let .ok ts := SmClassEval.lex body | none
+    let p ← SmClassEval.parse ts
+    guard (SmClassEval.approved p)
+    return kind
+  | ["smClassArrow"] => do
+    guard (headerOK header)
+    let .ok ts := SmClassArrow.lex body | none
+    let p ← SmClassArrow.parse ts
+    guard (SmClassArrow.approved p)
+    return kind
+  | ["smClassStash"] => do
+    guard (headerOK header)
+    let .ok ts := SmClassStash.lex body | none
+    let p ← SmClassStash.parse ts
+    guard (SmClassStash.approved p)
+    return kind
+  | ["smSuperDispatch"] => do
+    guard (headerOK header)
+    let .ok ts := SmSuperDispatch.lex body | none
+    let p ← SmSuperDispatch.parse ts
+    guard (SmSuperDispatch.approved p)
+    return kind
+  | ["smSuperOrder"] => do
+    guard (headerOK header)
+    let .ok ts := SmSuperOrder.lex body | none
+    let p ← SmSuperOrder.parse ts
+    guard (SmSuperOrder.approved p)
+    return kind
+  | ["smSuperProxy"] => do
+    guard (headerOK header)
+    let .ok ts := SmSuperProxy.lex body | none
+    let p ← SmSuperProxy.parse ts
+    guard (SmSuperProxy.approved p)
+    return kind
+  | ["smSuperSyntax"] => do
+    guard (headerOK header)
+    let .ok ts := SmSuperSyntax.lex body | none
+    let p ← SmSuperSyntax.parse ts
+    guard (SmSuperSyntax.approved false p && SmSuperSyntax.approved true p)
+    return kind
+  | ["smSuperOnce"] => do
+    guard (headerOK header)
+    let .ok ts := SmSuperOnce.lex body | none
+    let p ← SmSuperOnce.parse ts
+    guard (SmSuperOnce.approved p)
+    return kind
+  | ["smSuperSpread"] => do
+    guard (headerOK header)
+    let .ok ts := SmSuperSpread.lex body | none
+    let p ← SmSuperSpread.parse ts
+    guard (SmSuperSpread.approved p)
+    return kind
+  | ["smClassReject"] => do
+    guard (headerOK header)
+    let .ok ts := SmClassReject.lex body | none
+    let p ← SmClassReject.parse ts
+    guard (SmClassReject.approved p)
+    return kind
+  | ["smSuperRoute"] => do
+    guard (headerOK header)
+    let .ok ts := SmSuperRoute.lex body | none
+    let p ← SmSuperRoute.parse ts
+    guard (SmSuperRoute.approved p)
+    return kind
+  | ["smFieldBinding"] => do
+    guard (headerOK header)
+    let .ok ts := SmFieldBinding.lex body | none
+    let p ← SmFieldBinding.parse ts
+    guard (SmFieldBinding.approved false p)
+    return kind
+  | ["smFieldBindingEval"] => do
+    guard (headerOK header)
+    let .ok ts := SmFieldBinding.lex body | none
+    let p ← SmFieldBinding.parse ts
+    guard (SmFieldBinding.approved true p)
+    return kind
+  | ["smClassEnvironments"] => do
+    guard (headerOK header)
+    let .ok ts := SmClassEnvironments.lex body | none
+    let p ← SmClassEnvironments.parse ts
+    guard (SmClassEnvironments.approved p)
+    return kind
+  | ["smTargetCall"] => do
+    guard (headerOK header)
+    let .ok ts := SmTargetCall.lex body | none
+    let p ← SmTargetCall.parse ts
+    guard (SmTargetCall.approved false p)
+    return kind
+  | ["smTargetCallDynamic"] => do
+    guard (headerOK header)
+    let .ok ts := SmTargetCall.lex body | none
+    let p ← SmTargetCall.parse ts
+    guard (SmTargetCall.approved true p)
+    return kind
+  | ["smTargetLexical"] => do
+    guard (headerOK header)
+    let .ok ts := SmTargetLexical.lex body | none
+    let p ← SmTargetLexical.parse ts
+    guard (SmTargetLexical.approved p)
+    return kind
+  | ["smTargetArgs"] => do
+    guard (headerOK header)
+    let .ok ts := SmTargetArgs.lex body | none
+    let p ← SmTargetArgs.parse ts
+    guard (SmTargetArgs.approved p)
+    return kind
+  | ["smTargetMethods"] => do
+    guard (headerOK header)
+    let .ok ts := SmTargetMethods.lex body | none
+    let p ← SmTargetMethods.parse ts
+    guard (SmTargetMethods.approved p)
+    return kind
+  | ["smTargetDefaults"] => do
+    guard (headerOK header)
+    let .ok ts := SmTargetDefaults.lex body | none
+    let p ← SmTargetDefaults.parse ts
+    guard (SmTargetDefaults.approved p)
+    return kind
+  | ["smTargetRealm"] => do
+    guard (headerOK header)
+    let .ok ts := SmTargetRealm.lex body | none
+    let p ← SmTargetRealm.parse ts
+    guard (SmTargetRealm.approved p)
+    return kind
+  | ["smArrayTarget"] => do
+    guard (headerOK header)
+    let .ok ts := SmArrayTarget.lex body | none
+    let p ← SmArrayTarget.parse ts
+    guard (SmArrayTarget.approved p)
+    return kind
+  | ["smArraySubclass"] => do
+    guard (headerOK header)
+    let .ok ts := SmArraySubclass.lex body | none
+    let p ← SmArraySubclass.parse ts
+    guard (SmArraySubclass.approved p)
+    return kind
+  | ["smClassDirect"] => do
+    guard (headerOK header)
+    let .ok ts := SmClassDirect.lex body | none
+    let p ← SmClassDirect.parse ts
+    guard (SmClassDirect.approved p)
+    return kind
+  | ["smSuperAccess"] => do
+    guard (headerOK header)
+    let .ok ts := SmSuperAccess.lex body | none
+    let p ← SmSuperAccess.parse ts
+    guard (SmSuperAccess.approved false p && SmSuperAccess.approved true p)
+    return kind
+  | ["smSuperDelete"] => do
+    guard (headerOK header)
+    let .ok ts := SmSuperDelete.lex body | none
+    let p ← SmSuperDelete.parse ts
+    guard (SmSuperDelete.approved false p && SmSuperDelete.approved true p)
+    return kind
+  | ["smSuperAbsent"] => do
+    guard (headerOK header)
+    let .ok ts := SmSuperAbsent.lex body | none
+    let p ← SmSuperAbsent.parse ts
+    guard (SmSuperAbsent.approved false p && SmSuperAbsent.approved true p)
     return kind
   | _ => none
 

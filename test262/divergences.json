@@ -38,6 +38,16 @@
       ]
     },
     {
+      "profile": "smSuperOrder",
+      "phase": "positive",
+      "expected": null,
+      "observed": "TypeError",
+      "message": "Super constructor null of beforeSwizzle is not a constructor",
+      "files": [
+        "test/staging/sm/class/superCallOrder.js"
+      ]
+    },
+    {
       "profile": "classLabels",
       "phase": "positive",
       "expected": null,
@@ -1004,6 +1014,16 @@
       ]
     },
     {
+      "profile": "annexDateHook",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "files": [
+        "test/annexB/built-ins/Date/prototype/setYear/date-value-read-before-tonumber-time-part-correct-when-set-to-invalid.js",
+        "test/annexB/built-ins/Date/prototype/setYear/date-value-read-before-tonumber-time-part-correct-when-set-to-valid.js"
+      ]
+    },
+    {
       "profile": "dateMutation",
       "phase": "positive",
       "expected": null,
@@ -1747,6 +1767,98 @@
       "observed": "Test262Error",
       "files": [
         "test/intl402/Locale/constructor-unicode-extension-uvalue-yes.js"
+      ]
+    },
+    {
+      "profile": "regExpLegacyForeign",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "files": [
+        "test/annexB/built-ins/RegExp/legacy-accessors/index/this-cross-realm-constructor.js",
+        "test/annexB/built-ins/RegExp/legacy-accessors/input/this-cross-realm-constructor.js",
+        "test/annexB/built-ins/RegExp/legacy-accessors/lastMatch/this-cross-realm-constructor.js",
+        "test/annexB/built-ins/RegExp/legacy-accessors/lastParen/this-cross-realm-constructor.js",
+        "test/annexB/built-ins/RegExp/legacy-accessors/leftContext/this-cross-realm-constructor.js",
+        "test/annexB/built-ins/RegExp/legacy-accessors/rightContext/this-cross-realm-constructor.js"
+      ]
+    },
+    {
+      "profile": "regExpLegacyDerived",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "files": [
+        "test/annexB/built-ins/RegExp/legacy-accessors/index/this-subclass-constructor.js",
+        "test/annexB/built-ins/RegExp/legacy-accessors/input/this-subclass-constructor.js",
+        "test/annexB/built-ins/RegExp/legacy-accessors/lastMatch/this-subclass-constructor.js",
+        "test/annexB/built-ins/RegExp/legacy-accessors/lastParen/this-subclass-constructor.js",
+        "test/annexB/built-ins/RegExp/legacy-accessors/leftContext/this-subclass-constructor.js",
+        "test/annexB/built-ins/RegExp/legacy-accessors/rightContext/this-subclass-constructor.js"
+      ]
+    },
+    {
+      "profile": "regExpLegacyDescriptor",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "files": [
+        "test/annexB/built-ins/RegExp/legacy-accessors/index/prop-desc.js",
+        "test/annexB/built-ins/RegExp/legacy-accessors/lastMatch/prop-desc.js",
+        "test/annexB/built-ins/RegExp/legacy-accessors/lastParen/prop-desc.js",
+        "test/annexB/built-ins/RegExp/legacy-accessors/leftContext/prop-desc.js",
+        "test/annexB/built-ins/RegExp/legacy-accessors/rightContext/prop-desc.js"
+      ]
+    },
+    {
+      "profile": "regExpLegacyDirect",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "files": [
+        "test/annexB/built-ins/RegExp/legacy-accessors/index/this-not-regexp-constructor.js",
+        "test/annexB/built-ins/RegExp/legacy-accessors/input/this-not-regexp-constructor.js",
+        "test/annexB/built-ins/RegExp/legacy-accessors/lastMatch/this-not-regexp-constructor.js",
+        "test/annexB/built-ins/RegExp/legacy-accessors/lastParen/this-not-regexp-constructor.js",
+        "test/annexB/built-ins/RegExp/legacy-accessors/leftContext/this-not-regexp-constructor.js",
+        "test/annexB/built-ins/RegExp/legacy-accessors/rightContext/this-not-regexp-constructor.js"
+      ]
+    },
+    {
+      "profile": "regExpLegacyCompileForeign",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "files": [
+        "test/annexB/built-ins/RegExp/prototype/compile/this-cross-realm-instance.js"
+      ]
+    },
+    {
+      "profile": "regExpLegacyCompileDerived",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "files": [
+        "test/annexB/built-ins/RegExp/prototype/compile/this-subclass-instance.js"
+      ]
+    },
+    {
+      "profile": "intlPluralBigIntDifference",
+      "phase": "positive",
+      "expected": null,
+      "observed": "TypeError",
+      "files": [
+        "test/intl402/PluralRules/prototype/select/bigint.js",
+        "test/intl402/PluralRules/prototype/selectRange/bigint.js"
+      ]
+    },
+    {
+      "profile": "intlPluralDecimalDifference",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "files": [
+        "test/intl402/PluralRules/prototype/select/string-rounding-mode.js"
       ]
     }
   ],
