@@ -61,6 +61,8 @@ import Test262IntlPluralDecimal
 import Test262IntlPluralMembers
 import Test262IntlPluralOrder
 import Test262IntlPluralNotation
+import Test262IntlPluralTaint
+import Test262IntlPluralProperties
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -517,6 +519,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlPluralNotation.lexAll body | none
     let xs ← IntlPluralNotation.parse ts
     guard (IntlPluralNotation.verify xs)
+    return kind
+  | ["intlPluralTaint"] => do
+    guard (headerOK header)
+    let .ok ts := IntlPluralTaint.lexAll body | none
+    let xs ← IntlPluralTaint.parse ts
+    guard (IntlPluralTaint.verify xs)
+    return kind
+  | ["intlPluralProperties"] => do
+    guard (headerOK header)
+    let .ok ts := IntlPluralProperties.lexAll body | none
+    let xs ← IntlPluralProperties.parse ts
+    guard (IntlPluralProperties.verify xs)
     return kind
   | ["intlIgnored"] => do
     guard (headerOK header)

@@ -76,6 +76,9 @@ import Test262SmClassDirect
 import Test262SmSuperAccess
 import Test262SmSuperDelete
 import Test262SmSuperAbsent
+import Test262SmSuperRefusal
+import Test262SmSuperIteration
+import Test262SmSuperUpdate
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -599,6 +602,30 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := SmSuperAbsent.lex body | none
     let p ← SmSuperAbsent.parse ts
     guard (SmSuperAbsent.approved false p && SmSuperAbsent.approved true p)
+    return kind
+  | ["smSuperRefusal"] => do
+    guard (headerOK header)
+    let .ok ts := SmSuperRefusal.lex body | none
+    let p ← SmSuperRefusal.parse ts
+    guard (SmSuperRefusal.approved false p && SmSuperRefusal.approved true p)
+    return kind
+  | ["smSuperRefusalSloppy"] => do
+    guard (headerOK header)
+    let .ok ts := SmSuperRefusal.lex body | none
+    let p ← SmSuperRefusal.parse ts
+    guard (SmSuperRefusal.approved false p)
+    return kind
+  | ["smSuperIteration"] => do
+    guard (headerOK header)
+    let .ok ts := SmSuperIteration.lex body | none
+    let p ← SmSuperIteration.parse ts
+    guard (SmSuperIteration.approved p)
+    return kind
+  | ["smSuperUpdate"] => do
+    guard (headerOK header)
+    let .ok ts := SmSuperUpdate.lex body | none
+    let p ← SmSuperUpdate.parse ts
+    guard (SmSuperUpdate.approved false p && SmSuperUpdate.approved true p)
     return kind
   | _ => none
 

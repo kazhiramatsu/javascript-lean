@@ -1067,6 +1067,11 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "intlPluralOrder" ||
         profile === "intlPluralNotation" ||
         profile === "regExpBufferForms" || profile === "regExpBufferStart" || profile === "regExpBufferEnd" || profile === "regExpBufferFinal" ||
+        profile === "smSuperRefusal" || profile === "smSuperRefusalSloppy" ||
+        profile === "smSuperIteration" ||
+        profile === "smSuperUpdate" ||
+        profile === "intlPluralTaint" ||
+        profile === "intlPluralProperties" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;
