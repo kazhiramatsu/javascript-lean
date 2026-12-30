@@ -306,6 +306,7 @@ import { fallbackRealm, observeFallbackDifference, intlFallbackMetadata, intlFal
 import { traceIntlSegments } from "./intl-segments.mjs";
 import { traceIntlSegmentIndex } from "./intl-segment-index.mjs";
 import { intlPoisonTargetMetadata, intlPoisonTargetStrings, traceIntlPoisonTarget } from "./intl-poison-target.mjs";
+import { traceIntlInstance } from "./intl-instance.mjs";
 import { traceIntlBrand } from "./intl-brand.mjs";
 import { splitPowers, requireSplitPowers } from "./string-split-power.mjs";
 import { searchPowers, requirePower } from "./search-power.mjs";
@@ -5750,8 +5751,17 @@ const modules = [
   "Test262StringGetMethodParser", "Test262StringGetMethodRead", "Test262StringGetMethod",
   "ObjectIntlPrototype", "Test262IntlPoisonTargetRealm", "Test262IntlPoisonTargetRun",
   "Test262IntlPoisonTargetRead", "Test262IntlPoisonTarget",
+  "Test262IntlInstanceRead", "Test262IntlInstanceRun", "Test262IntlInstance",
+  "Test262ClassEntryStrict", "Test262ClassEntryDefine", "Test262ClassEntryWrite",
+  "Test262ClassEntryRead", "Test262ClassEntry",
+  "Test262RegExpUnicodeRowsEntry", "Test262RegExpUnicodeRowsGroups", "Test262RegExpUnicodeRowsRead",
+  "Test262RegExpUnicodeRowsTicket", "Test262RegExpUnicodeRows",
 ];
 const checks = [
+  "Test262RegExpUnicodeRowsAudit", "Test262RegExpUnicodeRowsBoundary",
+  "Test262RegExpUnicodeRowsOrdinary", "Test262RegExpUnicodeRowsWrong",
+  "Test262ClassEntryTests",
+  "Test262IntlInstanceTests",
   "Test262IntlPoisonTargetTests",
   "Test262StringGetMethodAudit", "Test262StringGetMethodBoundary", "Test262StringGetMethodOrdinary",
   "Test262StringGetMethodWrong", "Test262StringGetMethodHelperTests",
@@ -8630,6 +8640,7 @@ const profiles = {
   asyncClassSuper: { phase: "positive", template: "AsyncClassSuper" },
   classPromise: { phase: "positive", template: "AsyncClassSuperPromise" },
   classInnerName: { phase: "positive", template: "ClassInnerName" },
+  classEntry: { phase: "positive", template: "ClassEntry" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -9805,6 +9816,7 @@ const profiles = {
   intlSegmentsProperty: { phase: "positive", template: "IntlSegmentsProperty", includes: ["propertyHelper.js"] },
   intlSegmentIndex: { phase: "positive", template: "IntlSegmentIndex" },
   intlPoisonTarget: { phase: "positive", template: "IntlPoisonTarget" },
+  intlInstance: { phase: "positive", template: "IntlInstance" },
   intlProperty: { phase: "positive", template: "IntlProperty", includes: ["propertyHelper.js"] },
   arrayPrepare: { phase: "positive", template: "ArrayPrepare" },
   regExpWide: { phase: "positive", template: "RegExpWide" },
@@ -10194,6 +10206,7 @@ const profiles = {
   stringGetMethod: { phase: "positive", template: "StringGetMethod" },
   stringGetMethodCompare: { phase: "positive", template: "StringGetMethodCompare", includes: ["compareArray.js"] },
   stringGetMethodDeep: { phase: "positive", template: "StringGetMethodDeep", includes: ["deepEqual.js"] },
+  regExpUnicodeRows: { phase: "positive", template: "RegExpUnicodeRows", includes: ["compareArray.js"] },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -10923,6 +10936,11 @@ function methodEdition(path) {
 }
 
 const intlFeaturePaths = new Map([
+  ["test/intl402/Collator/instance-proto-and-extensible.js","intlInstance"],
+  ["test/intl402/DateTimeFormat/instance-proto-and-extensible.js","intlInstance"],
+  ["test/intl402/DisplayNames/instance-extensible.js","intlInstance"],
+  ["test/intl402/DisplayNames/proto.js","intlInstance"],
+  ["test/intl402/NumberFormat/instance-proto-and-extensible.js","intlInstance"],
   ["test/intl402/DisplayNames/ctor-custom-get-prototype-poison-throws.js","intlPoisonTarget"],
   ["test/intl402/Segmenter/ctor-custom-get-prototype-poison-throws.js","intlPoisonTarget"],
   ["test/intl402/Segmenter/prototype/segment/containing/index-throws.js","intlSegmentIndex"],
@@ -11165,7 +11183,7 @@ const intlFeaturePaths = new Map([
   ["test/intl402/PluralRules/undefined-newtarget-throws.js","intlConstructionHelper"],
 ]);
 const intlFeatureProfiles = new Set(intlFeaturePaths.values());
-const intlProfiles = new Set(["intlPoisonTarget","intlSegmentIndex","intlSegments","intlSegmentsProperty","intlFallback","intlFallbackProperty","intlFallbackRealm","intlLegacy","intlIterable","intlIterableArray","intlTaintedIndex","intlSupportedOptions","intlSupportedDefault","intlSupportedLists","intlCanonicalReturn","intlCanonicalReturnArray","intlCanonicalReturnProperty","intlCanonicalEffects","intlCanonicalEffectsArray","intlCanonical","intlCanonicalArray","intlRelativeMatch","intlRelative","intlSupportedEmpty","intlSupportedEmptyArray","intlLocaleRange","intlLocaleRangeWeek","intlLocaleRangeVariants","intlLanguageTags","intlLanguageTagsTable","intlLocaleErrors","intlDisplayErrors","intlResolved","intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
+const intlProfiles = new Set(["intlInstance","intlPoisonTarget","intlSegmentIndex","intlSegments","intlSegmentsProperty","intlFallback","intlFallbackProperty","intlFallbackRealm","intlLegacy","intlIterable","intlIterableArray","intlTaintedIndex","intlSupportedOptions","intlSupportedDefault","intlSupportedLists","intlCanonicalReturn","intlCanonicalReturnArray","intlCanonicalReturnProperty","intlCanonicalEffects","intlCanonicalEffectsArray","intlCanonical","intlCanonicalArray","intlRelativeMatch","intlRelative","intlSupportedEmpty","intlSupportedEmptyArray","intlLocaleRange","intlLocaleRangeWeek","intlLocaleRangeVariants","intlLanguageTags","intlLanguageTagsTable","intlLocaleErrors","intlDisplayErrors","intlResolved","intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
 
 function validateIntl(row,profile) {
   if (intlFeaturePaths.has(row.path) || intlFeatureProfiles.has(profile))
@@ -11210,6 +11228,11 @@ function validateIntl(row,profile) {
   }
   if (profile === "intlRelativeMatch" || profile === "intlRelative" || profile === "intlSupportedEmpty" || profile === "intlSupportedEmptyArray") {
     assert.deepEqual(row.features,["Intl." + row.path.split("/")[2]],row.path);
+    assert.deepEqual(row.flags,[],row.path);
+    return;
+  }
+  if (profile === "intlInstance") {
+    assert.deepEqual(row.features,row.path.startsWith("test/intl402/DisplayNames/") ? ["Intl.DisplayNames"] : [],row.path);
     assert.deepEqual(row.flags,[],row.path);
     return;
   }
@@ -11430,6 +11453,10 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/staging/sm/RegExp/unicode-character-class-escape.js","regExpUnicodeRows"],
+  ["test/staging/sm/RegExp/unicode-class-empty.js","regExpUnicodeRows"],
+  ["test/staging/sm/RegExp/unicode-class-negated.js","regExpUnicodeRows"],
+  ["test/staging/sm/RegExp/unicode-everything.js","regExpUnicodeRows"],
   ["test/staging/sm/String/replace-GetMethod.js","stringGetMethod"],
   ["test/staging/sm/String/search-GetMethod.js","stringGetMethod"],
   ["test/staging/sm/String/split-GetMethod.js","stringGetMethodCompare"],
@@ -12016,6 +12043,7 @@ const integrityTargets = new Map([
 ]);
 const integrityProfiles = new Set(integrityTargets.values());
 const patternFeatures = new Map([
+  ["regExpUnicodeRows",[]],
   ["stringGetMethod",[]],
   ["stringGetMethodCompare",[]],
   ["stringGetMethodDeep",[]],
@@ -13454,6 +13482,7 @@ export function observe({ row, source, profile }, harness) {
           const traced = scriptContext({codeGeneration:{strings:compileConstructor,wasm:false}});
           traceIntlPoisonTarget(realm(row,harness,traced),script,row,source);
         }
+        if (profile === "intlInstance") traceIntlInstance(realm(row,harness),script,row.path);
         if (profile === "intlBrand") traceIntlBrand(realm(row,harness),script,row.path);
         verifyFlow?.(result);
         verifyLoop?.(result);
@@ -14711,6 +14740,7 @@ export function selectorFor(kind) {
   if (kind === "derivedReturn") return "test262/SuggestScalar.lean";
   if (kind === "classPromise") return "test262/SuggestScalar.lean";
   if (kind === "classInnerName") return "test262/SuggestScalar.lean";
+  if (kind === "classEntry") return "test262/SuggestScalar.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";

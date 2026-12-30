@@ -53087,5 +53087,23 @@
   "intlPoisonTarget": [
     "test/intl402/DisplayNames/ctor-custom-get-prototype-poison-throws.js",
     "test/intl402/Segmenter/ctor-custom-get-prototype-poison-throws.js"
+  ],
+  "intlInstance": [
+    "test/intl402/Collator/instance-proto-and-extensible.js",
+    "test/intl402/DateTimeFormat/instance-proto-and-extensible.js",
+    "test/intl402/DisplayNames/instance-extensible.js",
+    "test/intl402/DisplayNames/proto.js",
+    "test/intl402/NumberFormat/instance-proto-and-extensible.js"
+  ],
+  "classEntry": [
+    "test/language/statements/class/definition/constructor-strict-by-default.js",
+    "test/language/statements/class/definition/side-effects-in-property-define.js",
+    "test/language/statements/class/syntax/class-body-method-definition-super-property.js"
+  ],
+  "regExpUnicodeRows": [
+    "test/staging/sm/RegExp/unicode-character-class-escape.js",
+    "test/staging/sm/RegExp/unicode-class-empty.js",
+    "test/staging/sm/RegExp/unicode-class-negated.js",
+    "test/staging/sm/RegExp/unicode-everything.js"
   ]
 }
