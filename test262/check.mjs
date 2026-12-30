@@ -92,6 +92,7 @@ import { rejectHelperSite } from "./temporal-reject-helper.mjs";
 import { rejectTextSite } from "./temporal-reject-text.mjs";
 import { fractionalDigitsSite } from "./temporal-fractional-digits.mjs";
 import { displayTableSite } from "./temporal-display-table.mjs";
+import { bagEventsSite } from "./temporal-bag-events.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -5785,8 +5786,19 @@ const modules = [
   "Test262IntlResultOrderRun", "Test262IntlResultOrder",
   "Test262ClassPoisonHeap", "Test262ClassPoisonSequence", "Test262ClassPoisonHeritage",
   "Test262ClassPoisonRead", "Test262ClassPoison",
+  "Test262TemporalBagEventsProxy", "Test262TemporalBagEventsConvert",
+  "Test262TemporalBagEventsSequence", "Test262TemporalBagEventsRead",
+  "Test262TemporalBagEventsSyntax", "Test262TemporalBagEventsDuration",
+  "Test262TemporalBagEventsCheck", "Test262TemporalBagEventsCall",
+  "Test262TemporalBagEventsExecute", "Test262TemporalBagEvents",
+  "ObjectRegExpRunPlus", "ObjectRegExpFoldPlus", "ObjectRegExpFoldSpan", "ObjectRegExpFoldArray",
+  "Test262RegExpFoldMatrixCall", "Test262RegExpFoldMatrixCheck", "Test262RegExpFoldMatrixSource",
+  "Test262RegExpFoldMatrixPieces", "Test262RegExpFoldMatrixRead", "Test262RegExpFoldMatrix",
 ];
 const checks = [
+  "Test262RegExpFoldMatrixAudit", "Test262RegExpFoldMatrixBoundary",
+  "Test262RegExpFoldMatrixOrdinary", "Test262RegExpFoldMatrixWrong",
+  "Test262TemporalBagEventsTests",
   "Test262ClassPoisonTests",
   "Test262IntlResultOrderTests",
   "Test262RegExpFoldEdgeAudit", "Test262RegExpFoldEdgeBoundary", "Test262RegExpFoldEdgeOrdinary",
@@ -9360,6 +9372,7 @@ const profiles = {
   temporalRejectText: { phase: "positive", template: "TemporalRejectText" },
   temporalFractionalDigits: { phase: "positive", template: "TemporalFractionalDigits" },
   temporalDisplayTable: { phase: "positive", template: "TemporalDisplayTable" },
+  temporalBagEvents: { phase: "positive", template: "TemporalBagEvents", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
   temporalPrecisionCompare: { phase: "positive", template: "TemporalPrecisionCompare", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
@@ -10263,6 +10276,7 @@ const profiles = {
   regExpCaptureReset: { phase: "positive", template: "RegExpCaptureReset", includes: ["compareArray.js"] },
   regExpFoldClass: { phase: "positive", template: "RegExpFoldClass", includes: ["compareArray.js"] },
   regExpFoldEdge: { phase: "positive", template: "RegExpFoldEdge" },
+  regExpFoldMatrix: { phase: "positive", template: "RegExpFoldMatrix", includes: ["compareArray.js"] },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -11547,6 +11561,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/staging/sm/RegExp/unicode-ignoreCase.js","regExpFoldMatrix"],
   ["test/staging/sm/RegExp/unicode-ignoreCase-word-boundary.js","regExpFoldEdge"],
   ["test/staging/sm/RegExp/unicode-ignoreCase-ascii.js","regExpFoldClass"],
   ["test/staging/sm/RegExp/unicode-ignoreCase-escape.js","regExpFoldClass"],
@@ -12145,6 +12160,7 @@ const integrityTargets = new Map([
 ]);
 const integrityProfiles = new Set(integrityTargets.values());
 const patternFeatures = new Map([
+  ["regExpFoldMatrix",[]],
   ["regExpFoldEdge",[]],
   ["regExpFoldClass",[]],
   ["regExpCaptureReset",[]],
@@ -14794,6 +14810,7 @@ export function selectorFor(kind) {
   if (kind === "temporalRejectText") return "test262/SuggestPrecision.lean";
   if (kind === "temporalFractionalDigits") return "test262/SuggestPrecision.lean";
   if (kind === "temporalDisplayTable") return "test262/SuggestPrecision.lean";
+  if (kind === "temporalBagEvents") return "test262/SuggestPrecision.lean";
   if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPrecisionCompare" || kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
@@ -17278,6 +17295,12 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     }
     if (displayTableSite(row.path)) {
       const {profile} = displayTableSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (bagEventsSite(row.path)) {
+      const {profile} = bagEventsSite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;
