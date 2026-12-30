@@ -44,12 +44,20 @@ const raw = new Map([
   ["unicode-raw.js","711c1413713492c40ae099f23ce855b585c2e32100f00b1a60790360565a13e8",14,24,16],
 ].map(([file,sha256,constructs,arrays,nulls])=>["test/staging/sm/RegExp/"+file,
   {profile:"regExpRawUnits",dynamic:true,sha256,constructs,arrays,nulls}]));
-const units = pinned(raw,new Map([["regExpRawUnits",{
+for (const [file,sha256,constructs,arrays,nulls] of [
+  ["unicode-class-lead-trail.js","bb87c4f3b94cd8723939dcb0ff2a5ccdf4a6f15ba9af937eed391e7264a789f9",6,37,8],
+  ["unicode-lead-trail.js","cdce0caecbc1120dfcf0e1e9a5b306ded69d3d780c55d8ea05be943e4e105984",8,58,11],
+]) raw.set("test/staging/sm/RegExp/"+file,
+  {profile:"regExpUnitEscape",dynamic:true,helper:true,sha256,constructs,arrays,nulls,errors:12});
+
+const unitProfiles = new Map(["regExpRawUnits","regExpUnitEscape"].map(p=>[p,{
   flags:[],modes:["sloppy","strict"],includes:["compareArray.js"]
-}]]), new Map([...scripts,["compareArray.js","3330423fe116cd96db70077d194471319ae9767ba1c8e2f73d7c133c5204509d"]]));
+}]));
+const units = pinned(raw,unitProfiles,new Map([...scripts,["compareArray.js","3330423fe116cd96db70077d194471319ae9767ba1c8e2f73d7c133c5204509d"]]));
 
 function observeUnits(ctx,spec,path) {
   const intrinsic = ctx.eval, C = ctx.RegExp, seen = new Set();
+  const finishErrors = spec.errors ? observe(ctx,spec,path) : null;
   let constructs = 0, arrays = 0, nulls = 0, last;
   ctx.RegExp = new Proxy(C,{construct(target,args) {
     constructs++;
@@ -82,6 +90,7 @@ function observeUnits(ctx,spec,path) {
   }
   return () => {
     assert.equal(ctx.eval,intrinsic,path);
+    finishErrors?.();
     assert.equal(last,undefined,path);
     assert.deepEqual([constructs,arrays,nulls,seen.size],
       [spec.constructs,spec.arrays,spec.nulls,spec.arrays+spec.nulls],path);
@@ -120,7 +129,7 @@ function observe(ctx,spec,path) {
 }
 
 export function linePlan(row,profile,source,harness) {
-  const matching = profile === "regExpRawUnits";
+  const matching = unitProfiles.has(profile);
   const {verifyEval,requireSource,trace} = matching ? units : lines;
   assert.equal(verifyEval(row,profile,harness),true,row.path);
   const spec = (matching ? raw : cases).get(row.path);

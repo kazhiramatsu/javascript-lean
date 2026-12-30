@@ -329,6 +329,7 @@ const groups = {
   ReplayTemporalLunarUpdate: ["TemporalLunarUpdate"],
   ReplayTemporalLunarReverse: ["TemporalLunarReverse"],
   ReplayTemporalLunarPair: ["TemporalLunarPair"],
+  ReplayTemporalMonthBound: ["TemporalMonthBound"],
   ReplayTemporalPrecision: ["TemporalPrecision","TemporalPrecisionHelper","TemporalPrecisionCompare"],
   ReplayGlobalVisibility: ["GlobalVisibility","GlobalVisibilityEval"],
   ReplayIteratorZipBasic: ["IteratorZipBasic"],
@@ -2148,6 +2149,7 @@ const groups = {
   ReplayRegExpNewTarget: ["RegExpNewTarget"],
   ReplayRegExpRangeEval: ["RegExpRangeEval"],
   ReplayRegExpRawUnits: ["RegExpRawUnits"],
+  ReplayRegExpUnitEscape: ["RegExpUnitEscape"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
