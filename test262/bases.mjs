@@ -274,6 +274,7 @@ const groups = {
   ReplayShadowCatalogue: ["ShadowCatalogue"],
   ReplayShadowSymbol: ["ShadowSymbol"],
   ReplayShadowGlobals: ["ShadowGlobalsAvailable","ShadowGlobalsConfig","ShadowGlobalsOrdinary"],
+  ReplayWhiteScript: ["WhiteScript","WhiteScriptEval"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],

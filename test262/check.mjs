@@ -5380,8 +5380,11 @@ const modules = [
   "Test262StringSplitConstructRealm", "Test262StringSplitConstructCapture",
   "Test262StringSplitConstructCall", "Test262StringSplitConstructRun",
   "Test262StringSplitConstructRead", "Test262StringSplitConstruct",
+  "Test262WhiteLex", "Test262WhiteLexContexts", "Test262WhiteScriptExec",
+  "Test262WhiteScriptProgram", "Test262WhiteScriptRead", "Test262WhiteScript",
 ];
 const checks = [
+  "Test262WhiteScriptTests",
   "Test262StringSplitConstructAudit", "Test262StringSplitConstructBoundary",
   "Test262StringSplitConstructOrdinary", "Test262StringSplitConstructWrong",
   "Test262StringSplitTaggedAudit", "Test262StringSplitTaggedBoundary",
@@ -8070,6 +8073,8 @@ const profiles = {
   shadowGlobalsAvailable: { phase: "positive", template: "ShadowGlobalsAvailable" },
   shadowGlobalsConfig: { phase: "positive", template: "ShadowGlobalsConfig" },
   shadowGlobalsOrdinary: { phase: "positive", template: "ShadowGlobalsOrdinary" },
+  whiteScript: { phase: "positive", template: "WhiteScript" },
+  whiteScriptEval: { phase: "positive", template: "WhiteScriptEval" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -13501,6 +13506,7 @@ export function selectorFor(kind) {
   if (kind === "mathScalar") return "test262/SuggestScalar.lean";
   if (kind === "mathRandom") return "test262/SuggestScalar.lean";
   if (kind === "mathHalf") return "test262/SuggestScalar.lean";
+  if (["whiteScript","whiteScriptEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";
