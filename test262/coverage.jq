@@ -39,6 +39,8 @@ def summaryAndTools:
   and .summary.exponentData == (.profiles.intlExponent | {files,variants})
   and .summary.compactData == {files:10,variants:20}
   and .summary.compactData == (.profiles.intlCompact | {files,variants})
+  and .summary.groupingData == {files:6,variants:12}
+  and .summary.groupingData == (.profiles.intlGrouping | {files,variants})
   and .summary.numeralData == {files:6,variants:12}
   and .summary.numeralData.files == .profiles.intlNumeral.files
   and .summary.numeralData.variants == .profiles.intlNumeral.variants
@@ -902,6 +904,7 @@ def classesAndIterators:
   and .profiles.temporalLunarDelta.files >= 16 and .profiles.temporalLunarDelta.variants == 2 * .profiles.temporalLunarDelta.files
   and .profiles.temporalLunarUpdate.files >= 8 and .profiles.temporalLunarUpdate.variants == 2 * .profiles.temporalLunarUpdate.files
   and .profiles.temporalLunarReverse.files >= 2 and .profiles.temporalLunarReverse.variants == 2 * .profiles.temporalLunarReverse.files
+  and .profiles.temporalLunarPair.files >= 8 and .profiles.temporalLunarPair.variants == 2 * .profiles.temporalLunarPair.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
   and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
   and .profiles.temporalPrecisionHelper.files >= 111 and .profiles.temporalPrecisionHelper.variants == 2 * .profiles.temporalPrecisionHelper.files
@@ -1522,6 +1525,7 @@ def functionsAndEnvironments:
   and .profiles.intlSignParts.files >= 20 and .profiles.intlSignParts.variants == 2 * .profiles.intlSignParts.files
   and .profiles.intlExponent.files >= 10 and .profiles.intlExponent.variants == 2 * .profiles.intlExponent.files
   and .profiles.intlCompact.files >= 10 and .profiles.intlCompact.variants == 2 * .profiles.intlCompact.files
+  and .profiles.intlGrouping.files >= 6 and .profiles.intlGrouping.variants == 2 * .profiles.intlGrouping.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files

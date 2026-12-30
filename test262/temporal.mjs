@@ -83,6 +83,7 @@ import { calendarFallbackSite, observeCalendarFallback, fallbackConflict,
 import { lunarDeltaSite, observeLunarDelta } from "./temporal-lunar-delta.mjs";
 import { lunarUpdateSite, observeLunarUpdate } from "./temporal-lunar-update.mjs";
 import { lunarReverseSite, observeLunarReverse } from "./temporal-lunar-reverse.mjs";
+import { lunarPairSite, observeLunarPair } from "./temporal-lunar-pair.mjs";
 import { precisionSite, observePrecision } from "./temporal-precision.mjs";
 import { durationOperandSite, observeDurationOperand } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite, observeFractionalFields } from "./temporal-fractional-fields.mjs";
@@ -193,6 +194,7 @@ const profiles = {
   temporalLunarDelta: ["temporalHelpers.js"],
   temporalLunarUpdate: ["temporalHelpers.js"],
   temporalLunarReverse: ["temporalHelpers.js"],
+  temporalLunarPair: ["temporalHelpers.js"],
   temporalPrecision: [],
   temporalPrecisionHelper: ["temporalHelpers.js"],
   temporalPrecisionCompare: ["compareArray.js","temporalHelpers.js"],
@@ -489,6 +491,10 @@ export function temporalMetadata(row,profile) {
     const site = lunarReverseSite(path);
     assert.equal(site?.profile,profile,path);
     assert.deepEqual(row.features,site.features,path);
+  } else if (lunarPairSite(path) || profile === "temporalLunarPair") {
+    const site = lunarPairSite(path);
+    assert.equal(site?.profile,profile,path);
+    assert.deepEqual(row.features,site.features,path);
   } else if (precisionSite(path) || profile === "temporalPrecisionCompare" || profile === "temporalPrecision" || profile === "temporalPrecisionHelper") {
     const site = precisionSite(path);
     assert.equal(site?.profile,profile,path);
@@ -728,7 +734,7 @@ if (process.argv[1] === entry) {
   }
   if (cases.some(c => c.profile === "temporalRegion"))
     checkRegions(id => new Temporal.ZonedDateTime(0n,id).timeZoneId);
-  if (cases.some(c => c.profile === "temporalLunarReverse" || c.profile === "temporalLunarUpdate" || c.profile === "temporalLunarDelta" || c.profile === "temporalFault" || c.profile === "temporalYearTable" || c.profile === "temporalSpan" || c.profile === "temporalCycle" || distanceProfiles.has(c.profile) || c.profile === "temporalMerge" || c.profile === "temporalDay" || c.profile === "temporalSeries" || c.profile === "temporalChain" || c.profile === "temporalBoundary" || moveProfiles.has(c.profile) || c.profile === "temporalOrdinal")) checkCivilTables();
+  if (cases.some(c => c.profile === "temporalLunarPair" || c.profile === "temporalLunarReverse" || c.profile === "temporalLunarUpdate" || c.profile === "temporalLunarDelta" || c.profile === "temporalFault" || c.profile === "temporalYearTable" || c.profile === "temporalSpan" || c.profile === "temporalCycle" || distanceProfiles.has(c.profile) || c.profile === "temporalMerge" || c.profile === "temporalDay" || c.profile === "temporalSeries" || c.profile === "temporalChain" || c.profile === "temporalBoundary" || moveProfiles.has(c.profile) || c.profile === "temporalOrdinal")) checkCivilTables();
   if (cases.some(c => c.profile === "temporalEra"))
     assert.ok(Intl.supportedValuesOf("calendar").includes("gregory"),"missing Gregorian calendar");
   const scripts = new Map(helpers.map(([name,source]) =>
@@ -904,6 +910,7 @@ if (process.argv[1] === entry) {
           if (item.profile === "temporalLunarDelta") observeLunarDelta(row,script,initialized(row));
           if (item.profile === "temporalLunarUpdate") observeLunarUpdate(row,script,initialized(row));
           if (item.profile === "temporalLunarReverse") observeLunarReverse(row,script,initialized(row));
+          if (item.profile === "temporalLunarPair") observeLunarPair(row,script,initialized(row));
           if (item.profile === "temporalUnitOrder") observeUnitOrder(row,script,initialized(row));
           if (["temporalPrecision","temporalPrecisionHelper","temporalPrecisionCompare"].includes(item.profile))
             observePrecision(row,script,initialized(row));
