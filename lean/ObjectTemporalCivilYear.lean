@@ -1,5 +1,6 @@
 import ObjectTemporalMonth
 import ObjectTemporalCalendarData
+import ObjectTemporalCivilQing
 
 /-!
 A bounded Intl calendar provider for civil date fields. Signed extended
@@ -104,6 +105,10 @@ def rowAt : List CalendarData.Row → Nat → Option Year
 def table (rows : List CalendarData.Row) (first y : Int) : Option Year :=
   if y < first then none else rowAt rows (y-first).toNat
 
+/-- Last year of the simplified rule. The proof below checks every
+month and the join with both 1900 tables. -/
+def prior : Year := expand (-25892,2733,0)
+
 def System.plan (s : System) (y : Int) : Option Year := do
   -- AA 0 and AA -1 map to extended Ethiopic years -5500 and -5501.
   guard (-10000 ≤ y ∧ y ≤ 10000)
@@ -118,12 +123,21 @@ def System.plan (s : System) (y : Int) : Option Year := do
     let z := hebrewYear y
     guard (tishrei (y+1) - z.start = (z.widths.sum : Int))
     return z
-  | .chinese => table CalendarData.chinese 1900 y
-  | .dangi => table CalendarData.dangi 1900 y
+  | .chinese => if y = 1899 then some prior else table CalendarData.chinese 1900 y
+  | .dangi => if y = 1899 then some prior else table CalendarData.dangi 1900 y
   | .umalqura =>
     -- The pinned Umm al-Qura provider uses the tabular Friday epoch
     -- on both sides of its inclusive AH 1300 through 1600 table.
     if y < 1300 ∨ y > 1600 then return arithmetic .civil y
     table CalendarData.umm 1300 y
+
+theorem prior_derived :
+    Qing.compute 1899 = some (prior.start, ⟨prior.widths,prior.leapAfter,
+      prior.start + (prior.widths.sum : Int)⟩) := by rfl
+
+theorem prior_boundary (s : System) (lunar : s = .chinese ∨ s = .dangi) :
+    s.plan 1899 = some prior ∧
+    (s.plan 1900).map Year.start = some (prior.start + (prior.widths.sum : Int)) := by
+  rcases lunar with rfl | rfl <;> exact ⟨rfl,rfl⟩
 
 end JsProof.Objects.Temporal.Civil

@@ -795,6 +795,7 @@ export function compareAssignments(harness) {
     ["RegExpGroupArgument",4,3,false],
     ["RegExpDollarSuffix",4,3,false],
     ["StringSplitInputs",4,3,"true"],
+    ["StringSplitLog",4,3,false],
     ["DescriptorDiagnostic",2,2,"properties"],
   ]) {
     for (const [suffix, total, valid, include = helper] of [

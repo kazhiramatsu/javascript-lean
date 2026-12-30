@@ -74,6 +74,18 @@ test("array assertion clients require compareArray.js and the exact feature set"
   assert.throws(()=>observe({row,source:"assert.compareArray([],[]);",profile},new Map()));
 });
 
+test("structural self-tests bind the specific helper, feature and source", () => {
+  const profile = "harnessDeep", path = "test/harness/deepEqual-primitives-bigint.js";
+  const row = {path,sha256:"a4b8440bb5b7b3cffac654d12b648684e3bbf48e86929602b8e8b435bcaff43f",
+    features:["BigInt"],flags:[],includes:["deepEqual.js"],harness:["assert.js","sta.js","deepEqual.js"],
+    modes:["sloppy","strict"],phase:"positive",type:null};
+  route(row,profile);
+  for (const change of [{sha256:""},{modes:["strict"]},{features:[]},{flags:["async"]},
+    {harness:["sta.js","assert.js","deepEqual.js"]},{includes:["compareArray.js"]}])
+    assert.throws(()=>route({...row,...change},profile));
+  assert.throws(()=>observe({row,source:"assert.deepEqual(0,0);",profile},new Map()));
+});
+
 test("harness self-tests bind both helpers, the original and the required modes", () => {
   const profile = "harnessSelf", path = "test/harness/assert-notsamevalue-tostring.js";
   const row = {path,sha256:"f5da07853bf0f1f38858ad905a1d355d033c18985bb19af321626a24972aefa4",

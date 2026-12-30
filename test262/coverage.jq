@@ -44,6 +44,8 @@ def summaryAndTools:
     + .profiles.intlCatalogDisplayHelper.variants)
   and .summary.aliasData == {files:3,variants:6}
   and .summary.aliasData.files == (.profiles.intlTagAliasRegion.files + .profiles.intlTagAliasZone.files)
+  and .summary.transformGrammar == {files:2,variants:4}
+  and .summary.transformGrammar == (.profiles.intlTransformRFC | {files,variants})
   and .summary.languageData == {files:5,variants:10}
   and .summary.languageData.files == .profiles.intlTagBase.files
   and .summary.preferenceSupport == {files:3,variants:6}
@@ -1236,6 +1238,7 @@ def regularExpressionsAndScopes:
   and .profiles.asyncHarnessThrow.files >= 12 and .profiles.asyncHarnessThrow.variants == 2 * .profiles.asyncHarnessThrow.files
   and .profiles.asyncHarnessThrowRealm.files >= 1 and .profiles.asyncHarnessThrowRealm.variants == 2 * .profiles.asyncHarnessThrowRealm.files
   and .profiles.asyncHarnessThrowWait.files >= 1 and .profiles.asyncHarnessThrowWait.variants == 2 * .profiles.asyncHarnessThrowWait.files
+  and .profiles.harnessDeep.files >= 7 and .profiles.harnessDeep.variants == 2 * .profiles.harnessDeep.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -1377,7 +1380,7 @@ def functionsAndEnvironments:
   and .profiles.intlProperty.files >= 150 and .profiles.intlProperty.variants == 2 * .profiles.intlProperty.files
   and .profiles.arrayPrepare.files >= 14 and .profiles.arrayPrepare.variants == 2 * .profiles.arrayPrepare.files
   and .profiles.regExpWide.files >= 1 and .profiles.regExpWide.variants == 2 * .profiles.regExpWide.files
-  and .profiles.intlSurface.files >= 33 and .profiles.intlSurface.variants == 2 * .profiles.intlSurface.files
+  and .profiles.intlSurface.files >= 34 and .profiles.intlSurface.variants == 2 * .profiles.intlSurface.files
   and .profiles.ordinaryWithSloppy.files >= 12 and .profiles.ordinaryWithSloppy.variants == .profiles.ordinaryWithSloppy.files
   and .profiles.arrayEffects.files >= 21 and .profiles.arrayEffects.variants == 2 * .profiles.arrayEffects.files
   and .profiles.regExpBehind.files >= 2 and .profiles.regExpBehind.variants == 2 * .profiles.regExpBehind.files
@@ -1486,6 +1489,10 @@ def functionsAndEnvironments:
   and .profiles.intlTagAliasRegion.files >= 2 and .profiles.intlTagAliasRegion.variants == 2 * .profiles.intlTagAliasRegion.files
   and .profiles.intlTagAliasZone.files >= 1 and .profiles.intlTagAliasZone.variants == 2 * .profiles.intlTagAliasZone.files
   and .profiles.intlTagBase.files >= 5 and .profiles.intlTagBase.variants == 2 * .profiles.intlTagBase.files
+  and .profiles.intlTransform.files >= 1 and .profiles.intlTransform.variants == 2 * .profiles.intlTransform.files
+  and .profiles.intlTransformRFC.files >= 2 and .profiles.intlTransformRFC.variants == 2 * .profiles.intlTransformRFC.files
+  and .profiles.intlLocaleSlot.files >= 4 and .profiles.intlLocaleSlot.variants == 2 * .profiles.intlLocaleSlot.files
+  and .profiles.intlLocaleSlotArray.files >= 1 and .profiles.intlLocaleSlotArray.variants == 2 * .profiles.intlLocaleSlotArray.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files
@@ -1928,6 +1935,7 @@ def callbacksAndDescriptors:
   and .profiles.regExpGroupArgument.files >= 1 and .profiles.regExpGroupArgument.variants == 2 * .profiles.regExpGroupArgument.files
   and .profiles.regExpDollarSuffix.files >= 1 and .profiles.regExpDollarSuffix.variants == 2 * .profiles.regExpDollarSuffix.files
   and .profiles.stringSplitInputs.files >= 1 and .profiles.stringSplitInputs.variants == 2 * .profiles.stringSplitInputs.files
+  and .profiles.stringSplitLog.files >= 1 and .profiles.stringSplitLog.variants == 2 * .profiles.stringSplitLog.files
   and .profiles.descriptorFlow.files >= 18 and .profiles.descriptorFlow.variants == 2 * .profiles.descriptorFlow.files
   and .profiles.descriptorFlowHelper.files >= 14 and .profiles.descriptorFlowHelper.variants == 2 * .profiles.descriptorFlowHelper.files
   and .profiles.statementPair.files >= 32 and .profiles.statementPair.variants == 2 * .profiles.statementPair.files
@@ -3329,7 +3337,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 14335 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 14349 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1

@@ -6,6 +6,25 @@ import { noDiagnostic } from "./inventory.mjs";
 import { intlEmptyPluralPath, intlResultOrderPath, intlVariantsPath, kernelLocale, intlLocalePath, intlPluralPath, intlPluralOrderPath, intlOptionRoute } from "./intl-native.mjs";
 import targets from "./targets.json" with { type:"json" };
 
+test("only RFC-dependent transformed extensions contribute to the grammar counter", () => {
+  const rows = [
+    ["invalid","intlTransform","e29c14da46efd8fd4b2ee7f465212aafaef05fa17a2f883cc50e1a8dd94385e6"],
+    ["valid","intlTransformRFC","415b510ac2f90e73b0ca0d0c40a5de1c2fda9c10359b67204aac0ae162e2d9f6"],
+    ["canonical","intlTransformRFC","3d2bfcd7317fa52fdaec3a25d7cbd4bc94440a2adfa97c43cc60576828875242"]
+  ].map(([kind,profile,sha256]) => {
+    const path = "test/intl402/Intl/getCanonicalLocales/transformed-ext-"+kind+".js";
+    const row = {path,sha256,phase:"positive",type:null,flags:[],features:[],includes:["testIntl.js"],
+      harness:["assert.js","sta.js","testIntl.js"],modes:["sloppy","strict"]};
+    route(row,profile);
+    return [path,row,{path,profile,sha256,modes:row.modes}];
+  });
+  const inventory = {files:new Map(rows),read:()=>"/*---*/0;"};
+  const proofs = rows.map(([, ,p]) => p);
+  assert.deepEqual(coverage(inventory,proofs).summary.transformGrammar,{files:2,variants:4});
+  assert.throws(() => coverage(inventory,[{...proofs[1],profile:"intlTransform"}]));
+  assert.throws(() => coverage(inventory,[{...proofs[0],profile:"intlTransformRFC"}]));
+});
+
 test("the sixth yes-to-true locale result stays a separate receipt", () => {
   const profile = "intlTagAliasYes";
   const path = "test/intl402/Intl/getCanonicalLocales/unicode-ext-canonicalize-yes-to-true.js";

@@ -40054,6 +40054,7 @@
     "test/intl402/ListFormat/prototype/constructor/prop-desc.js",
     "test/intl402/ListFormat/prototype/prop-desc.js",
     "test/intl402/ListFormat/prototype/toStringTag/toStringTag.js",
+    "test/intl402/Locale/prop-desc.js",
     "test/intl402/Locale/prototype/constructor/prop-desc.js",
     "test/intl402/Locale/prototype/prop-desc.js",
     "test/intl402/Locale/prototype/toStringTag/toStringTag.js",
@@ -54328,5 +54329,33 @@
   ],
   "stringSplitInputs": [
     "test/staging/sm/String/split-undefined-separator.js"
+  ],
+  "intlTransform": [
+    "test/intl402/Intl/getCanonicalLocales/transformed-ext-invalid.js"
+  ],
+  "intlTransformRFC": [
+    "test/intl402/Intl/getCanonicalLocales/transformed-ext-canonical.js",
+    "test/intl402/Intl/getCanonicalLocales/transformed-ext-valid.js"
+  ],
+  "stringSplitLog": [
+    "test/staging/sm/String/split-order.js"
+  ],
+  "intlLocaleSlot": [
+    "test/intl402/Locale/canonicalize-locale-list-take-locale.js",
+    "test/intl402/Locale/constructor-locale-object.js",
+    "test/intl402/Locale/instance-extensibility.js",
+    "test/intl402/Locale/instance.js"
+  ],
+  "intlLocaleSlotArray": [
+    "test/intl402/Intl/getCanonicalLocales/Locale-object.js"
+  ],
+  "harnessDeep": [
+    "test/harness/deepEqual-array.js",
+    "test/harness/deepEqual-circular.js",
+    "test/harness/deepEqual-deep.js",
+    "test/harness/deepEqual-mapset.js",
+    "test/harness/deepEqual-object.js",
+    "test/harness/deepEqual-primitives-bigint.js",
+    "test/harness/deepEqual-primitives.js"
   ]
 }
