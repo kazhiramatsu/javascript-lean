@@ -58,6 +58,7 @@ import Test262TemporalInlineOptions
 import Test262TemporalOverflowReadScript
 import Test262TemporalConstructorInfinity
 import Test262TemporalShiftError
+import Test262TemporalDisplayPlural
 import Test262TemporalPrecision
 import Lean.Data.Json
 
@@ -484,6 +485,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TemporalShiftError.lexAll body | none
     let p ← TemporalShiftError.parse ts
     guard (TemporalShiftError.check p)
+    return kind
+  | ["temporalDisplayPlural"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalDisplayPlural.lexAll body | none
+    let p ← TemporalDisplayPlural.parse ts
+    guard (TemporalDisplayPlural.check p)
     return kind
   | ["temporalPrecision"] => do
     guard (headerOK header)

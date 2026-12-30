@@ -54962,5 +54962,21 @@
   ],
   "intlArrayNumberTyped": [
     "test/intl402/TypedArray/prototype/toLocaleString/calls-toLocaleString-number-elements.js"
+  ],
+  "smGeneratorRuntime": [
+    "test/staging/sm/generators/runtime.js"
+  ],
+  "temporalDisplayPlural": [
+    "test/built-ins/Temporal/Duration/prototype/toString/smallestunit-plurals-accepted.js",
+    "test/built-ins/Temporal/Instant/prototype/toString/smallestunit-plurals-accepted.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/toString/smallestunit-plurals-accepted.js",
+    "test/built-ins/Temporal/PlainTime/prototype/toString/smallestunit-plurals-accepted.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/toString/smallestunit-plurals-accepted.js"
+  ],
+  "intlDurationReject": [
+    "test/intl402/DurationFormat/prototype/format/invalid-arguments-throws.js",
+    "test/intl402/DurationFormat/prototype/format/invalid-negative-duration-throws.js",
+    "test/intl402/DurationFormat/prototype/formatToParts/invalid-arguments-throws.js",
+    "test/intl402/DurationFormat/prototype/formatToParts/invalid-negative-duration-throws.js"
   ]
 }
