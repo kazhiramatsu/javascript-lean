@@ -176,6 +176,11 @@ export function markdown(summary, series, pages) {
       " variants) need distinct reference data for the region search. " +
       "The [region checks](../../test262/intl-region.mjs) inspect those references separately.", "",
     ] : []),
+    ...(summary.signPatterns?.files ? [
+      "**" + format(summary.signPatterns.files) + " files** (" + format(summary.signPatterns.variants) +
+      " variants) assume [locale symbols and sign patterns](../../lean/ObjectIntlSignLocale.lean) " +
+      "for de-DE, en-US, ja-JP, ko-KR and zh-TW. The host checks the patterns with independent numbers.", "",
+    ] : []),
     ...(summary.numeralData?.files ? [
       "**" + format(summary.numeralData.files) + " files** (" + format(summary.numeralData.variants) +
       " variants) assume [English numbering data](../../test262/README.md#english-numbering-data). " +

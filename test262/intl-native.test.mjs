@@ -6,6 +6,21 @@ import { noDiagnostic } from "./inventory.mjs";
 import { intlEmptyPluralPath, intlResultOrderPath, intlVariantsPath, kernelLocale, intlLocalePath, intlPluralPath, intlPluralOrderPath, intlOptionRoute } from "./intl-native.mjs";
 import targets from "./targets.json" with { type:"json" };
 
+test("sign display binds the locale data, exact feature and both modes", () => {
+  const path = "test/intl402/NumberFormat/prototype/format/signDisplay-currency-de-DE.js";
+  const sha256 = "a1a261933dce831e9a8d872718858647e85e61d59141535af0cb34c65b55525a";
+  const profile = "intlSign";
+  const row = {path,sha256,phase:"positive",type:null,flags:[],features:["Intl.NumberFormat-unified"],
+    includes:[],harness:["assert.js","sta.js"],modes:["sloppy","strict"]};
+  route(row,profile);
+  const inventory = {files:new Map([[path,row]]),read:()=>"/*---*/0;"};
+  const proof = {path,profile,sha256,modes:row.modes};
+  assert.deepEqual(coverage(inventory,[proof]).summary.signPatterns,{files:1,variants:2});
+  for (const change of [{sha256:""},{features:["Intl.NumberFormat-v3"]},{modes:["strict"]}])
+    assert.throws(()=>route({...row,...change},profile));
+  assert.throws(()=>coverage(inventory,[{...proof,profile:"intlNumeral"}]));
+});
+
 test("only RFC-dependent transformed extensions contribute to the grammar counter", () => {
   const rows = [
     ["invalid","intlTransform","e29c14da46efd8fd4b2ee7f465212aafaef05fa17a2f883cc50e1a8dd94385e6"],
