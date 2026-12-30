@@ -51,9 +51,12 @@ def wrapper (owner : String) : Tokens → Option (String × RoundMV.Literal × T
 
 def returned : Tokens → Option Tokens
   | .word "function"::.lp::.word a::.comma::.word b::.comma::.word c::.rp::.lc::
-      .word "return"::.word ref::.sign false::.text _::.semi::.rc::t => do
+      .word "return"::.word ref::.sign false::.text _::t => do
     guard (distinct [a,b,c] && ref == b)
-    let u ← endMember t
+    -- ASI permits an omitted semicolon immediately before the body closes.
+    let u ← match t with
+      | .semi::.rc::rest | .rc::rest => endMember rest
+      | _ => none
     return match u with
     | .semi::rest => rest
     | xs => xs

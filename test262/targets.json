@@ -51836,5 +51836,40 @@
   ],
   "intlConstructionHelper": [
     "test/intl402/PluralRules/undefined-newtarget-throws.js"
+  ],
+  "temporalTimeRetry": [
+    "test/built-ins/Temporal/PlainDate/prototype/toZonedDateTime/plaintime-propertybag-no-time-units.js",
+    "test/built-ins/Temporal/PlainTime/compare/plaintime-propertybag-no-time-units.js",
+    "test/built-ins/Temporal/PlainTime/prototype/equals/plaintime-propertybag-no-time-units.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/withPlainTime/plaintime-propertybag-no-time-units.js"
+  ],
+  "temporalTimeRetryHelper": [
+    "test/built-ins/Temporal/PlainDate/prototype/toPlainDateTime/plaintime-propertybag-no-time-units.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/withPlainTime/plaintime-propertybag-no-time-units.js",
+    "test/built-ins/Temporal/PlainTime/from/plaintime-propertybag-no-time-units.js",
+    "test/built-ins/Temporal/PlainTime/prototype/since/plaintime-propertybag-no-time-units.js",
+    "test/built-ins/Temporal/PlainTime/prototype/until/plaintime-propertybag-no-time-units.js"
+  ],
+  "intlTag": [
+    "test/intl402/Collator/prototype/toStringTag/toString-changed-tag.js",
+    "test/intl402/Collator/prototype/toStringTag/toString-removed-tag.js",
+    "test/intl402/Collator/prototype/toStringTag/toString.js",
+    "test/intl402/DateTimeFormat/prototype/toStringTag/toString-changed-tag.js",
+    "test/intl402/DateTimeFormat/prototype/toStringTag/toString-removed-tag.js",
+    "test/intl402/DateTimeFormat/prototype/toStringTag/toString.js",
+    "test/intl402/DurationFormat/prototype/toStringTag/toString.js",
+    "test/intl402/Intl/toStringTag/toString.js",
+    "test/intl402/ListFormat/prototype/toStringTag/toString.js",
+    "test/intl402/Locale/prototype/toStringTag/toString-removed-tag.js",
+    "test/intl402/Locale/prototype/toStringTag/toString.js",
+    "test/intl402/NumberFormat/prototype/toStringTag/configurable.js",
+    "test/intl402/PluralRules/prototype/toStringTag/toString-changed-tag.js",
+    "test/intl402/PluralRules/prototype/toStringTag/toString-removed-tag.js",
+    "test/intl402/PluralRules/prototype/toStringTag/toString.js",
+    "test/intl402/RelativeTimeFormat/prototype/toStringTag/toString.js",
+    "test/intl402/Segmenter/prototype/toStringTag/toString.js"
+  ],
+  "intlPrototypeData": [
+    "test/intl402/DurationFormat/prototype/prototype_attributes.js"
   ]
 }
