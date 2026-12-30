@@ -6,6 +6,24 @@ import { readFileSync } from "node:fs";
 import { memoryLimit } from "../tests/lean.mjs";
 import { selectorCosts, selectWithImports, selection, compareSuggestions, probeNames, screenName, screenRows, screenImports, screenBuilds, screenOutput } from "./screen.mjs";
 
+test("discovery routes scalar and binding programs to their own Lean selectors", () => {
+  const seen = new Set();
+  for (const name of ["Scalar","ScriptBindings"]) {
+    const file = "test262/Suggest" + name + ".lean";
+    const text = readFileSync(new URL("../"+file,import.meta.url),"utf8");
+    const arms = [...text.matchAll(/^  \| \["(\w+)"\] => do$/gm)];
+    assert.ok(arms.length > 0,file);
+    for (const [,kind] of arms) {
+      assert.ok(!seen.has(kind),kind);
+      seen.add(kind);
+      assert.equal(selectorFor(kind),file,kind);
+    }
+  }
+  for (const sentinel of ["operatorHooks","operatorEval","whiteScript","tailPositionStrict"]) {
+    assert.ok(seen.has(sentinel),sentinel);
+  }
+});
+
 test("site-specific Annex B profiles leave ordinary descriptor and constructor discovery intact", () => {
   assert.equal(generalScriptProfile([]), "positive");
   for (const [helper,profile,leaf,web] of [
@@ -184,6 +202,7 @@ test("async helpers and Script modes select only their own driver", () => {
 
 test("short drivers own only complete grammar and metadata chains", () => {
   for (const tag of ["positive","argumentCalls","classComputed","valueScripts/positive",
+    "binary/positive", "binary/classComputed", "binarySloppy/positive", "binarySloppy/classComputed",
     "classComputed/generatorMeta/positive","generatorSyncPromise/classComputed/generatorMeta/positive"]) {
     assert.equal(selectorFor(tag),"test262/SuggestValues.lean");
     assert.equal(selectorFor(tag+"/other"),"test262/Suggest.lean");
@@ -192,13 +211,13 @@ test("short drivers own only complete grammar and metadata chains", () => {
     assert.equal(selectorFor(tag),"test262/SuggestErrors.lean");
     assert.equal(selectorFor(tag+"/both"),"test262/Suggest.lean");
   }
-  for (const tag of ["binary/positive","classComputed/descriptor/other","valueScripts/argumentCalls",
+  for (const tag of ["binary/arrayScript","binarySloppy/strict","classComputed/descriptor/other","valueScripts/argumentCalls",
     "generatorSyncPromise/classComputed/generatorMeta/properties","generatorSyncPromise/positive"])
     assert.equal(selectorFor(tag),"test262/Suggest.lean");
 });
 
 test("mixed discovery preserves order and rejects cross-selector and duplicate input", () => {
-  const input = ["temporalGetter","positive","forOfResize","binary/positive","iteratorBrand","jumpCatch","regExpCursor"]
+  const input = ["temporalGetter","positive","forOfResize","binary/positive","binary/arrayScript","iteratorBrand","jumpCatch","regExpCursor"]
     .map((kind,i) => JSON.stringify(["s"+i,kind,"",""]));
   const calls = [];
   const hits = scanCandidates(input,(name,args,lines) => {
@@ -207,9 +226,9 @@ test("mixed discovery preserves order and rejects cross-selector and duplicate i
     return rows.reverse().filter(([id]) => id !== "s1").map(([id,k]) => JSON.stringify([k,id])).join("\n");
   });
   assert.deepEqual(calls,[["candidates-0","test262/SuggestDirect.lean",3],
-    ["candidates-3","test262/SuggestValues.lean",1],["candidates-4","test262/SuggestControl.lean",1],
-    ["candidates-5","test262/SuggestRegExp.lean",1],["candidates-6","test262/Suggest.lean",1]]);
-  assert.deepEqual(hits.map(h => h[1]),["s0","s2","s3","s4","s5","s6"]);
+    ["candidates-3","test262/SuggestValues.lean",2],["candidates-5","test262/SuggestControl.lean",1],
+    ["candidates-6","test262/SuggestRegExp.lean",1],["candidates-7","test262/Suggest.lean",1]]);
+  assert.deepEqual(hits.map(h => h[1]),["s0","s2","s3","s4","s5","s6","s7"]);
   assert.throws(() => scanCandidates(input,() => '["positive","s1"]'));
   assert.throws(() => scanCandidates([...input,JSON.stringify(["s0","positive","",""])],() => ""));
 });
@@ -241,7 +260,7 @@ test("only unresolved descriptors reach general discovery with unchanged inputs"
 
 test("descriptor matches precede overlapping key and seal probes with one ordered retry", () => {
   const tags = ["intrinsicType/objectLineage","keyOperand","keyOperand","freshSeal",
-    "objectCreateHelper/properties/descriptor/both","freshSeal","binary/positive"];
+    "objectCreateHelper/properties/descriptor/both","freshSeal","binary/arrayScript"];
   const inputs = tags.map((tag,i) => JSON.stringify(["p"+i,tag,"header","body "+i]));
   const calls = [];
   const hits = scanCandidates(inputs,(_,args,lines) => {

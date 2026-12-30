@@ -13,9 +13,20 @@ namespace JsProof.Objects.Temporal.Add
 open Rounding (Civil orient utc Shift)
 open Constrain (Returned finish count)
 
+/-- ISODateWithinLimits uses NoonTimeRecord. Date additions shift
+only whole days after the month step, so this time is retained even
+on the first representable calendar day. A date-time carries its own
+clock, where the first midnight is excluded. -/
+def anchor : Payload → Option Civil
+  | .date d => some ⟨d,{hour := 12}⟩
+  | v => Rounding.civil v
+
+theorem anchored (d : Date) :
+    (anchor (.date d)).any (fun a => a.date.dateTime a.time) = d.date := rfl
+
 def compute (v : Payload) (sub : Bool) (d : Duration) : Option Payload := do
   guard (v.valid && d.valid && usable v.family d)
-  let a ← Rounding.civil v
+  let a ← anchor v
   guard (a.date.dateTime a.time)
   let t ← advance v.family sub d a
   finish v.family t
@@ -24,7 +35,7 @@ structure Added (v : Payload) (sub : Bool) (d : Duration) (result : Payload) : P
   start : v.valid = true
   operand : d.valid = true
   units : usable v.family d = true
-  witness : ∃ a b t : Civil, Rounding.civil v = some a ∧ a.date.dateTime a.time = true ∧
+  witness : ∃ a b t : Civil, anchor v = some a ∧ a.date.dateTime a.time = true ∧
     Record v.family a sub d b t ∧ Returned v.family t result
 
 variable {v result : Payload} {d : Duration} {sub : Bool}

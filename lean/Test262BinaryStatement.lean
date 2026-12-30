@@ -4,7 +4,9 @@ import Test262BinaryExpr
 Read the whole assertion or throw statement, including messages. A
 successful 'if (p) throw ...; else { if (q) throw ...; }' has exactly
 the same two tests, in order, as the two consecutive guards. There are
-no declarations or other statements in those arms.
+no declarations or other statements in those arms. The same reduction
+holds when the else arm is a single braced, rejecting if. A following
+else would bind to the inner if, outside this restricted syntax.
 -/
 set_option backward.match.sparseCases false
 set_option maxRecDepth 14000
@@ -41,7 +43,11 @@ def conditional (s : Bool) (ts : Tokens) : Option (Program × Tokens) := do
   if let some t := take [.word "else",.lc] tail then
     let (second,t) ← rejection s t
     return ([first,second],← take [.rc] t)
-  return ([first],tail)
+  if let some t := take [.word "else"] tail then
+    let (second,t) ← rejection s t
+    if let ⟨.word "else",_⟩ :: _ := t then none
+    else some ([first,second],t)
+  else some ([first],tail)
 
 def endAssertion : Tokens → Option Tokens
   | ⟨.comma,_⟩ :: ⟨.str _,_⟩ :: rest => take [.rp,.semi] rest

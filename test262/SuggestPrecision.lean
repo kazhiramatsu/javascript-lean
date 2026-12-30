@@ -35,6 +35,12 @@ import Test262TemporalDurationEvents
 import Test262TemporalDifferenceEvents
 import Test262TemporalComposeEvents
 import Test262TemporalZonedEvents
+import Test262TemporalConstructorEvents
+import Test262TemporalDurationTables
+import Test262TemporalRoundUnits
+import Test262TemporalShorthand
+import Test262TemporalStepRound
+import Test262TemporalCalendarMismatch
 import Test262TemporalPrecision
 import Lean.Data.Json
 
@@ -308,6 +314,52 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TemporalZonedEvents.lexAll body | none
     let p ← TemporalZonedEvents.parse ts
     guard (TemporalZonedEvents.check p)
+    return kind
+  | ["temporalConstructorEvents"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalConstructorEvents.lexAll body | none
+    let p ← TemporalConstructorEvents.parse ts
+    guard (TemporalConstructorEvents.check p)
+    return kind
+  | ["temporalDurationTablesHelper"] => do
+    guard (headerOK header)
+    let p ← TemporalDurationTables.parse body
+    guard (TemporalDurationTables.check true p)
+    return kind
+  | ["temporalDurationTables"] => do
+    guard (headerOK header)
+    let p ← TemporalDurationTables.parse body
+    guard (TemporalDurationTables.check false p)
+    return kind
+  | ["temporalRoundUnits"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalRoundUnits.lexAll body | none
+    let p ← TemporalRoundUnits.parse ts
+    guard (TemporalRoundUnits.check p)
+    return kind
+  | ["temporalShorthand"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalShorthand.lexAll body | none
+    let p ← TemporalShorthand.parse ts
+    guard (TemporalShorthand.check p)
+    return kind
+  | ["temporalStepRoundHelper"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalStepRound.lexAll body | none
+    let p ← TemporalStepRound.parse ts
+    guard (TemporalStepRound.check true p)
+    return kind
+  | ["temporalStepRound"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalStepRound.lexAll body | none
+    let p ← TemporalStepRound.parse ts
+    guard (TemporalStepRound.check false p)
+    return kind
+  | ["temporalCalendarMismatch"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalCalendarMismatch.lexAll body | none
+    let p ← TemporalCalendarMismatch.parse ts
+    guard (TemporalCalendarMismatch.check p)
     return kind
   | ["temporalPrecision"] => do
     guard (headerOK header)

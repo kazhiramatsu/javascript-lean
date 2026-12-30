@@ -6,6 +6,109 @@ import { noDiagnostic } from "./inventory.mjs";
 import { intlResultOrderPath, intlVariantsPath, kernelLocale, intlLocalePath, intlPluralPath, intlPluralOrderPath, intlOptionRoute } from "./intl-native.mjs";
 import targets from "./targets.json" with { type:"json" };
 
+test("record observations separate locale data from properties of every permitted result", () => {
+  const files = new Map(), receipts = [];
+  for (const [leaf,features,profile,sha256] of [
+    ["Locale/prototype/getTextInfo/output-object-keys.js",["Intl.Locale","Intl.Locale-info"],"intlProbeRecordData",
+      "fee905ebab041ad9d97184b44011515c65debe9675255a74969658060572a916"],
+    ["PluralRules/prototype/resolvedOptions/pluralCategories.js",["Array.prototype.includes"],"intlProbeRecord",
+      "720b41793e3b251667ce19107134e16fb41c7637805b3668d325d3802aadf94d"],
+  ]) {
+    const path = "test/intl402/" + leaf;
+    const includes = ["propertyHelper.js","compareArray.js"];
+    const row = {path,sha256,flags:[],features,includes,harness:["assert.js","sta.js",...includes],
+      phase:"positive",type:null,modes:["sloppy","strict"]};
+    route(row,profile);
+    assert.throws(()=>route({...row,includes:includes.toReversed()},profile));
+    files.set(path,row);
+    receipts.push({path,profile,sha256,modes:row.modes});
+  }
+  const inventory = {files,read:()=>"/*---*/0;"}, [data,independent] = receipts;
+  assert.deepEqual(coverage(inventory,receipts).summary.recordData,{files:1,variants:2});
+  assert.deepEqual(coverage(inventory,[independent]).summary.recordData,{files:0,variants:0});
+  assert.throws(()=>coverage(inventory,[{...data,profile:"intlProbeRecord"}]));
+  assert.throws(()=>coverage(inventory,[{...independent,profile:"intlProbeRecordData"}]));
+});
+
+test("locale ordering can be proved independently of a nonempty result", () => {
+  const files = new Map(), receipts = [];
+  for (const [leaf,profile,sha256] of [
+    ["output-array","intlLocaleInfoData","86873684eed707e05dea5090fcfc661d1edc77a79d120b96370383682377755f"],
+    ["output-array-sorted","intlLocaleInfoCompare","9da185ea867c9b003be4a2186151186e07d1a60a68d200a5640a3eeca3176616"],
+  ]) {
+    const path = "test/intl402/Locale/prototype/getTimeZones/" + leaf + ".js";
+    const includes = profile.endsWith("Compare") ? ["compareArray.js"] : [];
+    const row = {path,sha256,flags:[],features:["Intl.Locale","Intl.Locale-info"],includes,
+      harness:["assert.js","sta.js",...includes],phase:"positive",type:null,modes:["sloppy","strict"]};
+    route(row,profile);
+    assert.throws(()=>route({...row,features:["Intl.Locale"]},profile));
+    files.set(path,row);
+    receipts.push({path,profile,sha256,modes:row.modes});
+  }
+  const inventory = {files, read:()=>"/*---*/0;"};
+  const [data,ordered] = receipts;
+  assert.deepEqual(coverage(inventory,receipts).summary.localeNonempty,{files:1,variants:2});
+  assert.deepEqual(coverage(inventory,[ordered]).summary.localeNonempty,{files:0,variants:0});
+  assert.throws(()=>coverage(inventory,[{...data,profile:"intlLocaleInfo"}]));
+  assert.throws(()=>coverage(inventory,[{...ordered,profile:data.profile}]));
+  assert.throws(()=>coverage(inventory,[],[],[data]));
+});
+
+test("list separators belong to the exact locale profiles and observed modes", () => {
+  const files = new Map(), receipts = [];
+  const profile = "intlListRender";
+  for (const [kind,sha256] of [
+    ["format/en-us-default","a4dfd9decab63e995c389e7a4377478bcffcf7b4e2507c8a147910c549019892"],
+    ["formatToParts/es-es-long","4ca76daf619bfd36fa031de5f078034104a48b693b6da2e026f26a95d2e035c2"],
+  ]) {
+    const path = "test/intl402/ListFormat/prototype/" + kind + ".js";
+    const row = {path,sha256,flags:[],features:["Intl.ListFormat"],includes:[],harness:["assert.js","sta.js"],
+      phase:"positive",type:null,modes:["sloppy","strict"]};
+    route(row,profile);
+    assert.throws(()=>route({...row,features:[]},profile));
+    files.set(path,row);
+    receipts.push({path,profile,sha256,modes:row.modes});
+  }
+  const inventory = {files, read:()=>"/*---*/0;"};
+  const both = coverage(inventory,receipts).summary;
+  assert.deepEqual(both.listPatterns,{files:2,variants:4});
+  assert.deepEqual(both.decimalRounding,{files:0,variants:0});
+  assert.deepEqual(both.localeAvailability,{files:0,variants:0});
+  const [one] = receipts;
+  assert.throws(()=>coverage(inventory,[{...one,profile:"intlDecimalRound"}]));
+  assert.throws(()=>coverage(inventory,[{...one,modes:["sloppy"]}]));
+  assert.throws(()=>coverage(inventory,[],[one]));
+  assert.throws(()=>coverage(inventory,[],[],[one]));
+});
+
+test("decimal rounding premises require complete observations in both modes", () => {
+  const files = new Map(), receipts = [];
+  const profile = "intlDecimalRound";
+  for (const [label,features,sha256] of [
+    ["rounding-increment-1",["Intl.NumberFormat-v3"],"611c5889fe7b3d9fab70e3a3571456c541f9208e68238725d979e2ebb8c6eac5"],
+    ["significant-digits",[],"61807ceb4c036f32456673d77ff46d76682668dc07078be1110383302efc42f3"],
+  ]) {
+    const path = "test/intl402/NumberFormat/prototype/format/format-" + label + ".js";
+    const row = {path,sha256,flags:[],features,includes:["testIntl.js"],harness:["assert.js","sta.js","testIntl.js"],
+      phase:"positive",type:null,modes:["sloppy","strict"]};
+    route(row,profile);
+    assert.throws(()=>route({...row,features:features.length ? [] : ["Intl.NumberFormat-v3"]},profile));
+    assert.throws(()=>route({...row,harness:["assert.js","sta.js"]},profile));
+    files.set(path,row);
+    receipts.push({path,profile,sha256,modes:row.modes});
+  }
+  const inventory = {files, read:()=>"/*---*/0;"};
+  const both = coverage(inventory,receipts).summary;
+  assert.deepEqual(both.decimalRounding,{files:2,variants:4});
+  assert.deepEqual(both.localeAvailability,{files:0,variants:0});
+  assert.deepEqual(coverage(inventory,receipts.slice(1)).summary.decimalRounding,{files:1,variants:2});
+  const [one] = receipts;
+  assert.throws(()=>coverage(inventory,[{...one,profile:"intlDigitCoercion"}]));
+  assert.throws(()=>coverage(inventory,[{...one,modes:["strict"]}]));
+  assert.throws(()=>coverage(inventory,[],[one]));
+  assert.throws(()=>coverage(inventory,[],[],[one]));
+});
+
 test("locale support premises are counted only for complete paired observations", () => {
   const files = new Map(), receipts = [];
   for (const [path,profile,sha256] of [
