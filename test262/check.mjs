@@ -6538,8 +6538,12 @@ const modules = [
   "ObjectIntlPrototypeTaintInstall", "ObjectIntlPrototypeTaintAccess",
   "ObjectIntlPrototypeTaintLanguage", "ObjectIntlPrototypeTaintResolve",
   "Test262IntlPrototypeTaintRead", "Test262IntlPrototypeTaintRun", "Test262IntlPrototypeTaint",
+  "Test262SmDelegateLink", "Test262SmDelegateSeries", "Test262SmDelegateObserve",
+  "Test262SmDelegateRun", "Test262SmDelegateRead", "Test262SmDelegateChain",
+  "Test262SmDelegateParse", "Test262SmDelegate",
 ];
 const checks = [
+  "Test262SmDelegateTests",
   "Test262IntlPrototypeTaintTests",
   "Test262SmAsyncStringTests",
   "Test262TemporalMonthExclusionTests",
@@ -9815,6 +9819,7 @@ const profiles = {
   smAsyncProperty: { phase: "positive", template: "SmAsyncProperty" },
   smAsyncEscape: { phase: "positive", template: "SmAsyncEscape" },
   smAsyncString: { phase: "positive", template: "SmAsyncString" },
+  smDelegate: { phase: "positive", template: "SmDelegate", includes: ["deepEqual.js"] },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -17351,6 +17356,7 @@ export function selectorFor(kind) {
   if (kind === "smAsyncProperty") return "test262/SuggestSm.lean";
   if (kind === "smAsyncEscape") return "test262/SuggestSm.lean";
   if (kind === "smAsyncString") return "test262/SuggestSm.lean";
+  if (kind === "smDelegate") return "test262/SuggestSm.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";

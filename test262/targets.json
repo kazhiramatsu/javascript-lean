@@ -54721,5 +54721,14 @@
     "test/intl402/constructors-taint-Object-prototype-2.js",
     "test/intl402/constructors-taint-Object-prototype.js",
     "test/intl402/default-locale-is-canonicalized.js"
+  ],
+  "smDelegate": [
+    "test/staging/sm/generators/delegating-yield-1.js",
+    "test/staging/sm/generators/delegating-yield-11.js",
+    "test/staging/sm/generators/delegating-yield-5.js",
+    "test/staging/sm/generators/delegating-yield-6.js",
+    "test/staging/sm/generators/delegating-yield-7.js",
+    "test/staging/sm/generators/delegating-yield-8.js",
+    "test/staging/sm/generators/delegating-yield-9.js"
   ]
 }
