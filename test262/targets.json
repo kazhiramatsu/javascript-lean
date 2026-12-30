@@ -56447,5 +56447,8 @@
     "test/intl402/NumberFormat/prototype/format/format-fraction-digits.js",
     "test/intl402/NumberFormat/prototype/format/format-max-min-fraction-significant-digits.js",
     "test/intl402/NumberFormat/prototype/format/format-significant-digits-rounding-magnitude.js"
+  ],
+  "dateHintMutable": [
+    "test/staging/sm/Date/toPrimitive.js"
   ]
 }

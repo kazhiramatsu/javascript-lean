@@ -7634,8 +7634,15 @@ const modules = [
   "Test262SmClassBuiltinsCalls", "Test262SmClassBuiltinsTyped", "Test262SmClassBuiltins",
   "Test262IntlRoundInputNumber", "Test262IntlRoundInputLex", "Test262IntlRoundInputRead",
   "Test262IntlRoundInputRun", "Test262IntlRoundInput",
+  "Test262DateHintMutableRealm", "Test262DateHintMutableBodies", "Test262DateHintMutableLiteral",
+  "Test262DateHintMutableHints", "Test262DateHintMutableApply", "Test262DateHintMutableWrites",
+  "ObjectLooseNumber", "Test262DateHintMutableEquality", "Test262DateHintMutableDescriptor",
+  "Test262DateHintMutableProgram", "Test262DateHintMutableScan", "Test262DateHintMutableRead",
+  "Test262DateHintMutable",
 ];
 const checks = [
+  "Test262DateHintMutableAudit", "Test262DateHintMutableOrdinary", "Test262DateHintMutableWrong",
+  "Test262DateHintMutableBoundary", "Test262DateHintMutableSequences",
   "Test262IntlRoundInputTests",
   "Test262SmClassBuiltinsTests",
   "Test262TemporalShiftEdgeTests",
@@ -13186,6 +13193,7 @@ const profiles = {
   dateCarryOverflow: { phase: "positive", template: "DateCarryOverflow" },
   dateBoolean: { phase: "positive", template: "DateBoolean" },
   dateISOEdge: { phase: "positive", template: "DateISOEdge" },
+  dateHintMutable: { phase: "positive", template: "DateHintMutable" },
   dateCopy: { phase: "positive", template: "DateCopy" },
   dateFieldStop: { phase: "positive", template: "DateFieldStop" },
   dateFieldLog: { phase: "positive", template: "DateFieldLog" },
@@ -15566,6 +15574,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/staging/sm/Date/toPrimitive.js","dateHintMutable"],
   ["test/staging/sm/Date/toISOString-01.js","dateISOEdge"],
   ["test/staging/sm/Date/equality-to-boolean.js","dateBoolean"],
   ["test/staging/sm/Date/makeday-year-month-is-infinity.js","dateCarryOverflow"],
@@ -16513,6 +16522,7 @@ export function route(row, profile) {
     if (profile === "dateCarryOverflow") assert.deepEqual(row.features,[],row.path);
     if (profile === "dateBoolean") assert.deepEqual(row.features,[],row.path);
     if (profile === "dateISOEdge") assert.deepEqual(row.features,[],row.path);
+    if (profile === "dateHintMutable") assert.deepEqual(row.features,[],row.path);
     if (profile === "proxyForward") assert.deepEqual(row.features,
       row.path.includes("/construct/trap-") ? ["Proxy","Reflect","Reflect.construct"] : ["Proxy"],row.path);
     if (["dateCoercion","dateArgumentLog","dateArgumentThrow","dateArgumentObject","dateArgumentBypass"].includes(profile))
