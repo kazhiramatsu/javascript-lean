@@ -55084,5 +55084,11 @@
   ],
   "intlDurationStylesKeys": [
     "test/intl402/DurationFormat/prototype/resolvedOptions/return-keys-order-default.js"
+  ],
+  "stringPointBulk": [
+    "test/staging/sm/String/fromCodePoint.js"
+  ],
+  "smStrictProperties": [
+    "test/staging/sm/strict/11.1.5.js"
   ]
 }

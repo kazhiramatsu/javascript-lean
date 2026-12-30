@@ -153,6 +153,7 @@ import { isMonthLoop, spanProfile as temporalSpanProfile } from "./temporal-mont
 import { cycleProfile as temporalCycleProfile, yearTableProfile } from "./temporal-cycle.mjs";
 import { isCalendarLoop } from "./temporal-year.mjs";
 import { hashbangScriptPaths, validateHashbangScript, observeHashbangScript } from "./hashbang-script.mjs";
+import { pointBulkMetadata, requirePointPower, tracePointBulk } from "./string-point-bulk.mjs";
 import { negativeIndexMetadata, requireIndexPowers, traceNegativeIndex } from "./regexp-negative-index.mjs";
 import { traceInstanceStorage } from "./regexp-instance-storage.mjs";
 import { compileProfile, constructorScript, monitorBoundGlobal } from "./constructor-scripts.mjs";
@@ -6820,8 +6821,16 @@ const modules = [
   "Test262IntlDurationStylesMutable", "Test262IntlDurationStylesConflict",
   "Test262IntlDurationStylesCompletion", "Test262IntlDurationStylesQueries",
   "Test262IntlDurationStylesRun", "Test262IntlDurationStyles",
+  "Test262StringPointBulkRealm", "Test262StringPointBulkArray", "Test262StringPointBulkCounter",
+  "Test262StringPointBulkList", "Test262StringPointBulkText", "Test262StringPointBulkApply",
+  "Test262StringPointBulkCall", "Test262StringPointBulkScript", "Test262StringPointBulkSyntax",
+  "Test262StringPointBulkRead", "Test262StringPointBulk",
+  "Test262SmStrictPropertiesKeys", "Test262SmStrictPropertiesRead", "Test262SmStrictProperties",
 ];
 const checks = [
+  "Test262SmStrictPropertiesTests",
+  "Test262StringPointBulkAudit", "Test262StringPointBulkBoundary", "Test262StringPointBulkOrdinary",
+  "Test262StringPointBulkWrong",
   "Test262IntlDurationStylesTests",
   "Test262TemporalLargeShiftTests",
   "Test262SmStrictStatementTests",
@@ -10213,6 +10222,7 @@ const profiles = {
   smStrictPrologue: { phase: "positive", template: "SmStrictPrologue" },
   smStrictPrologueSloppy: { phase: "positive", template: "SmStrictPrologueSloppy" },
   smStrictStatement: { phase: "positive", template: "SmStrictStatement", includes: ["sm/non262-strict-shell.js"] },
+  smStrictProperties: { phase: "positive", template: "SmStrictProperties", includes: ["sm/non262-strict-shell.js"] },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -12010,6 +12020,7 @@ const profiles = {
   regExpDuckSearch: { phase: "positive", template: "RegExpDuckSearch" },
   regExpDuckApply: { phase: "positive", template: "RegExpDuckApply" },
   regExpExecOrder: { phase: "positive", template: "RegExpExecOrder" },
+  stringPointBulk: { phase: "positive", template: "StringPointBulk" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   tailPositionStrict: { phase: "positive", template: "TailPositionStrict", includes: ["tcoHelper.js"] },
@@ -13876,6 +13887,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/staging/sm/String/fromCodePoint.js","stringPointBulk"],
   ["test/staging/sm/RegExp/exec.js","regExpExecOrder"],
   ["test/staging/sm/RegExp/lastIndex-match-or-replace.js","regExpDuckApply"],
   ["test/staging/sm/RegExp/lastIndex-search.js","regExpDuckSearch"],
@@ -14566,6 +14578,7 @@ const integrityTargets = new Map([
 ]);
 const integrityProfiles = new Set(integrityTargets.values());
 const patternFeatures = new Map([
+  ["stringPointBulk",[]],
   ["regExpExecOrder",[]],
   ["regExpDuckApply",[]],
   ["regExpDuckSearch",[]],
@@ -14729,6 +14742,7 @@ export function route(row, profile) {
   }
   if (integrityProfiles.has(profile)) {
     assert.equal(integrityTargets.get(row.path),profile,row.path);
+    if (profile === "stringPointBulk") pointBulkMetadata(row,profile);
     if (profile === "regExpNegativeIndex") negativeIndexMetadata(row,profile);
     if (profile === "proxyForward") assert.deepEqual(row.features,
       row.path.includes("/construct/trap-") ? ["Proxy","Reflect","Reflect.construct"] : ["Proxy"],row.path);
@@ -16174,6 +16188,7 @@ export function observe({ row, source, profile }, harness) {
         if (profile === "intlResultOrder" || profile === "intlResultOrderExtensions" ||
             profile === "intlResultOrderMatched") preflightIntlResultOrder(ctx,row.path);
         if (profile === "stringSplitPower") requireSplitPowers(ctx,row.path);
+        if (profile === "stringPointBulk") requirePointPower(ctx);
         if (profile === "regExpNegativeIndex") requireIndexPowers(ctx);
         if (profile === "stringExoticPower" || profile === "stringNumberSplitPower" ||
             (profile === "arraySearch" && searchPowers(row.path) !== "[]")) {
@@ -16205,6 +16220,10 @@ export function observe({ row, source, profile }, harness) {
         const result = script.runInContext(ctx, { timeout: loop?.timeout ?? 1000 });
         if (record) assert.equal(result,row.path.includes("/PluralRules/") ? true : undefined,row.path);
         boundGlobal?.();
+        if (profile === "stringPointBulk") {
+          assert.equal(result,undefined,row.path);
+          tracePointBulk(realm(row,harness),script);
+        }
         if (profile === "regExpNegativeIndex") {
           assert.equal(result,undefined,row.path);
           traceNegativeIndex(realm(row,harness),script);
@@ -18123,6 +18142,7 @@ export function selectorFor(kind) {
   if (kind === "smStrictLegacy") return "test262/SuggestSm.lean";
   if (["smStrictPrologue","smStrictPrologueSloppy"].includes(kind)) return "test262/SuggestSm.lean";
   if (kind === "smStrictStatement") return "test262/SuggestSm.lean";
+  if (kind === "smStrictProperties") return "test262/SuggestSm.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";
@@ -18159,6 +18179,7 @@ export function selectorFor(kind) {
       "stringLookahead","stringSearchUnits","stringSpaceTrim","stringAdvanceIndex","stringFrameCalls",
       "stringRawAssign","stringIteratorForeign","stringPointApply"
     ].includes(kind)) return "test262/SuggestStringMethods.lean";
+    if (kind === "stringPointBulk") return "test262/SuggestStringBulk.lean";
     if (kind.startsWith("string") || patternFeatures.has(kind)) return "test262/SuggestStringCalls.lean";
     if (kind.startsWith("date") || kind.startsWith("temporalDate")) return "test262/SuggestDateCases.lean";
     if (kind.startsWith("proxy")) return "test262/SuggestProxyCases.lean";

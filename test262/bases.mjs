@@ -568,6 +568,7 @@ const groups = {
   ReplaySmStrictLegacy: ["SmStrictLegacy"],
   ReplaySmStrictPrologue: ["SmStrictPrologue","SmStrictPrologueSloppy"],
   ReplaySmStrictStatement: ["SmStrictStatement"],
+  ReplaySmStrictProperties: ["SmStrictProperties"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],
@@ -2246,6 +2247,7 @@ const groups = {
   ReplayRegExpDuckSearch: ["RegExpDuckSearch"],
   ReplayRegExpDuckApply: ["RegExpDuckApply"],
   ReplayRegExpExecOrder: ["RegExpExecOrder"],
+  ReplayStringPointBulk: ["StringPointBulk"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
