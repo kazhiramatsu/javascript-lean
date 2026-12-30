@@ -396,6 +396,7 @@ const groups = {
   ReplayRelationalEffects: ["RelationalEffects"],
   ReplayAdditionPrimitive: ["AdditionPrimitive"],
   ReplayOperatorHooks: ["OperatorHooks"],
+  ReplayOperatorEval: ["OperatorEval"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],

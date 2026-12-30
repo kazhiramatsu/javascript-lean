@@ -53651,5 +53651,10 @@
     "test/intl402/NumberFormat/prototype/format/format-rounding-priority-more-precision.js",
     "test/intl402/NumberFormat/prototype/format/format-significant-digits-precision.js",
     "test/intl402/NumberFormat/prototype/format/format-significant-digits.js"
+  ],
+  "operatorEval": [
+    "test/language/expressions/concatenation/S9.8_A1_T2.js",
+    "test/language/expressions/logical-not/S9.2_A1_T2.js",
+    "test/language/expressions/unary-plus/S9.3_A1_T2.js"
   ]
 }
