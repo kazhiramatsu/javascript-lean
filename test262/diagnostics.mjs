@@ -117,6 +117,7 @@ export const diagnosticTemplates = Object.freeze({
   intlRelativePhrases: "IntlRelativePhrases",
   intlCatalogEra: "IntlCatalogEra",
   intlDurationPower: "IntlDurationPower",
+  stringReplaceMath: "StringReplaceMath",
   smInnerCaller: "SmInnerCaller",
   intlCanonicalPower: "IntlCanonicalPower",
   numericPower: "NumericInputPower",
@@ -249,6 +250,7 @@ export function diagnosticReason(profile) {
   if (profile === "arrayReserve") return "Host assumption";
   if (profile === "arrayHigh" || profile === "arrayHighList") return "Host assumption";
   if (profile === "mathApprox") return "Implementation-defined approximation";
+  if (profile === "stringReplaceMath") return "Swallowed assertion";
   if (profile === "smInnerCaller") return "Unhandled rejection";
   if (profile === "intlDurationPower") return "Implementation-defined approximation";
   if (profile === "numericPower" || profile === "intlCanonicalPower") return "Implementation-defined approximation";
@@ -298,6 +300,13 @@ export function validateDiagnostic(row, profile) {
   if (profile === "arrayReserve") return validateArrayReserve(row,profile);
   if (profile === "arrayHigh" || profile === "arrayHighList") return validateArrayHigh(row,profile);
   if (profile === "intlDurationPower") return validateIntlDurationPower(row,profile);
+  if (profile === "stringReplaceMath") {
+    assert.equal(row.path,"test/staging/sm/String/replace-math.js");
+    assert.equal(row.sha256,"ce5bbdc257ea82270607f81e2edf3ff5d703f911e87aba06a8827aa69d952229");
+    assert.deepEqual([row.phase,row.type,row.flags,row.features,row.includes,row.harness,row.modes],
+      ["positive",null,[],[],[],["assert.js","sta.js"],["sloppy","strict"]],row.path);
+    return;
+  }
   if (profile === "smInnerCaller") return validateSmInnerCaller(row,profile);
   if (profile === "intlCanonicalPower") return validateIntlCanonicalPower(row,profile);
   if (profile === "numericPower") return validateNumericPower(row,profile);
@@ -437,9 +446,18 @@ export function observeDiagnostics(all, harness) {
   return observeDiagnosticSelection(all,harness);
 }
 
+// The captured string would be inserted 32,768 times. A real
+// allocation could terminate the process before the catch is entered.
+// Count the two checked modes as proofs, never as engine observations.
+const proofOnly = item => item.profile === "stringReplaceMath";
+export function unobservedDiagnosticModes(cases) {
+  return cases.filter(proofOnly).reduce((n,c)=>n+(c.row??c).modes.length,0);
+}
+
 export function observeDiagnosticSelection(all,harness) {
   const profiles = new Set(all.map(c => c.profile));
   assert.deepEqual(all.map(c => c.row.path), records.filter(r => profiles.has(r.profile)).map(r => r.path));
+  all = all.filter(c => !proofOnly(c));
   const modules = all.filter(c => c.profile === "moduleOrderEdition");
   const sine = all.filter(c => c.profile === "sineAccuracyDiagnostic")
     .flatMap(({row,source}) => diagnoseSine(row,source,harness));

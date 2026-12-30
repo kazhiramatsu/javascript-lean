@@ -19,6 +19,7 @@ import { coverage, history, queue } from "./coverage.mjs";
 import { arrayInitializer, disagreements, observe, observeDisagreement, receipts, route, scanCandidates } from "./check.mjs";
 import { Script } from "node:vm";
 import { relativePhrasesDelta } from "./intl-relative-phrases.mjs";
+import { unobservedDiagnosticModes, observeDiagnosticSelection } from "./diagnostics.mjs";
 import findings from "./diagnostics.json" with { type: "json" };
 import { realmInventory, compareRealmNames, intrinsicInventory, compareIntrinsicNames, scriptContext, detachHost, foreignArrayHost } from "./realm.mjs";
 import { proxyWithDiagnostics, proxyWithProfile } from "./proxy-with.mjs";
@@ -505,7 +506,7 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
       return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],modes:["sloppy","strict"],
         features,includes,harness:[...row.harness,...includes]}];
     }
-    if (f.profile === "smInnerCaller") {
+    if (f.profile === "smInnerCaller" || f.profile === "stringReplaceMath") {
       const includes=[], features=[];
       return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],modes:["sloppy","strict"],
         features,includes,harness:[...row.harness,...includes]}];
@@ -731,7 +732,16 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.divergences.files, 0);
   assert.equal(summary.moduleOutcomes.positive.diagnostics,1);
   assert.equal(summary.moduleOutcomes.positive.matched,0);
-  assert.deepEqual(summary.findings, { files: 495, variants: 937 });
+  assert.deepEqual(summary.findings, { files: 496, variants: 939 });
+  assert.equal(summary.pending["Swallowed assertion"],1);
+  const omitted=reports.filter(f=>f.profile==="stringReplaceMath");
+  assert.equal(omitted.length,1);
+  assert.equal(unobservedDiagnosticModes(reports),2);
+  const isolated=omitted.map(({profile,path})=>({
+    row:files.get(path), profile, get source(){throw new Error("unexpected engine attempt");}
+  }));
+  assert.equal(unobservedDiagnosticModes(isolated),2);
+  assert.equal(observeDiagnosticSelection(isolated,new Map()),0);
   checkDiagnosticTotals(summary.pending);
   assert.equal(summary.pending["Proposal difference"], 139);
   assert.equal(summary.pending["Implementation-defined rendering"], 28);
@@ -906,7 +916,8 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(notes.split("The negative length built from Math.pow(2, 32) must convert to length zero. A positive length would visit the throwing getter at index 0.").length-1,1);
   assert.equal(notes.split("The test assumes that raising 2 to the 32nd power returns 4294967296. At the preceding binary64 value, subtracting one produces a noninteger that fails duration validation.").length-1,1);
   assert.equal(notes.split("Legacy caller access reveals the first async function in sloppy mode. Its failed assertion rejects the first promise. Strict Script evaluation produces two unhandled TypeErrors.").length-1,1);
-  for (const item of reports.filter(f=>f.profile === "smInnerCaller" || f.profile === "intlDurationPower" || f.profile === "numericPower" || f.profile === "intlCanonicalPower")) {
+  assert.equal(notes.split("The replacement would contain 2^35 UTF-16 units. With exact Math.pow the test expects 2^36 and catches its own failed assertion. These two modes have Lean diagnostics only. No engine allocation is attempted.").length-1,1);
+  for (const item of reports.filter(f=>f.profile === "stringReplaceMath" || f.profile === "smInnerCaller" || f.profile === "intlDurationPower" || f.profile === "numericPower" || f.profile === "intlCanonicalPower")) {
     const base=files.get(item.path);
     assert.throws(()=>route(base,"arrayJoinGrowth"),/diagnostic cannot receive coverage/);
     for (const patch of [{features:["Temporal"]},{includes:["not-a-helper.js"]},{sha256:""},{modes:["sloppy"]},{flags:["generated"]},{harness:[]}]) {
