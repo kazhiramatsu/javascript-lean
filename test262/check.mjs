@@ -7566,12 +7566,6 @@ const modules = [
   "ObjectDateClipWrite", "Test262DateInvalidISORealm", "Test262DateInvalidISOUpdates",
   "Test262DateInvalidISOHistory", "Test262DateInvalidISORead", "Test262DateInvalidISORun",
   "Test262DateInvalidISO",
-  "ObjectDateClipWrite", "Test262DateInvalidISORealm", "Test262DateInvalidISOUpdates",
-  "Test262DateInvalidISOHistory", "Test262DateInvalidISORead", "Test262DateInvalidISORun",
-  "Test262DateInvalidISO",
-  "ObjectDateClipWrite", "Test262DateInvalidISORealm", "Test262DateInvalidISOUpdates",
-  "Test262DateInvalidISOHistory", "Test262DateInvalidISORead", "Test262DateInvalidISORun",
-  "Test262DateInvalidISO",
   "ObjectIntlFormatRequest", "ObjectIntlFormatSettings", "ObjectIntlFormatRealm",
   "ObjectIntlFormatWorld", "ObjectIntlFormatCapture", "ObjectIntlFormatInvoke",
   "ObjectIntlFormatSeries", "ObjectIntlFormatMap", "Test262IntlFormatLex", "Test262IntlFormatRead",
@@ -7580,10 +7574,6 @@ const modules = [
 ];
 const checks = [
   "Test262IntlFormatTests",
-  "Test262DateInvalidISOAudit", "Test262DateInvalidISOOrdinary", "Test262DateInvalidISOWrong",
-  "Test262DateInvalidISOBoundary",
-  "Test262DateInvalidISOAudit", "Test262DateInvalidISOOrdinary", "Test262DateInvalidISOWrong",
-  "Test262DateInvalidISOBoundary",
   "Test262DateInvalidISOAudit", "Test262DateInvalidISOOrdinary", "Test262DateInvalidISOWrong",
   "Test262DateInvalidISOBoundary",
   "Test262TemporalMonthOverflowTests",
