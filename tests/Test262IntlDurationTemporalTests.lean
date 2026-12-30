@@ -51,6 +51,28 @@ example : read (sample ++ "assert.sameValue(actual,expected,`\"${object}\"`);}")
     by kernel_rfl
 example : read (sample ++ label ++ "fail();") = none := by kernel_rfl
 
+def helperLoop := "function assertSameParts(actual,expected){" ++
+  "assert.sameValue(actual.length,expected.length);for(var i=0;i<actual.length;++i){" ++
+  "assert.sameValue(actual[i].type,expected[i].type);" ++
+  "assert.sameValue(actual[i].value,expected[i].value);" ++
+  "assert.sameValue(actual[i].unit,expected[i].unit);}}"
+def compareEnd := "assertSameParts(actual,expected);}"
+example : (read (helperLoop ++ sample ++ compareEnd)).map (verify true) = some true := by kernel_rfl
+example : (read (helperLoop ++ sample ++ compareEnd)).map callsParts = some false := by kernel_rfl
+def rewritten := "var durations=[{string:'PT3M',durationLike:{minutes:3},},];" ++
+  "var formatter=new Intl.DurationFormat();" ++
+  "for(var {string,durationLike} of durations){" ++
+  "var expected=formatter.formatToParts(durationLike);var actual=formatter.formatToParts(string);"
+example : read (helperLoop ++ rewritten ++ compareEnd) = none :=
+    by kernel_rfl
+example : callsParts ⟨true,.rewrite [21]⟩ = true := by kernel_rfl
+example : callsParts ⟨false,.rewrite [21]⟩ = false := by kernel_rfl
+example : [65] ≠ [66] ∧ Characters.Compared [65] [66] := Characters.blind
+example : ¬ Characters.Compared [42] [42,66] := fun h => absurd h.equalLength (by decide)
+example : ¬ Characters.Compared [0xd83d,0xde00] [65] := fun h => absurd h.equalLength (by decide)
+
+#print axioms JsProof.Objects.Intl.Duration.Render.Characters.compared_iff
+#print axioms JsProof.Objects.Intl.Duration.Render.Characters.blind
 #print axioms JsProof.Test262.IntlDurationTemporal.passBoth
 #print axioms JsProof.Test262.IntlDurationTemporal.interleaved
 #print axioms JsProof.Test262.IntlDurationTemporal.previousEdition

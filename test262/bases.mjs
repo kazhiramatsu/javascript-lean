@@ -589,6 +589,7 @@ const groups = {
   ReplaySmStrictSlots: ["SmStrictSlots"],
   ReplaySmStrictPut: ["SmStrictPut","SmStrictPutSloppy"],
   ReplaySmStrictGet: ["SmStrictGet"],
+  ReplaySmStrictMethod: ["SmStrictMethod"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],

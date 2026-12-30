@@ -81,7 +81,7 @@ theorem obtained (ok : x.compute = some d) (good : d.valid = true)
 
 structure Equivalent (parts text : Bool) (row : Row) (d : Record) : Prop where
   kind : row.operand.text = text
-  bag : Invoked parts row.fields
+  bag : Invoked false row.fields
   input : row.operand.compute = some d
   good : d.valid = true
   operand : Obtained parts row.operand d
@@ -98,7 +98,7 @@ theorem equivalent {row} (ok : matchesInput parts text row = true) :
   | some d =>
     rw [eq] at rest
     rw [Bool.and_eq_true,Bool.and_eq_true,decide_eq_true_eq] at rest
-    refine ⟨d,of_decide_eq_true kind,invoked bag parts,eq,rest.1.1,
+    refine ⟨d,of_decide_eq_true kind,invoked bag false,eq,rest.1.1,
       obtained eq rest.1.1 rest.1.2,rest.2,?_⟩
     intro r w
     rw [← rest.2]
