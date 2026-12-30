@@ -935,6 +935,9 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "smStrictControl" ||
         profile === "intlDurationSplit" ||
         profile === "smStrictFormals" ||
+        profile === "regExpExecOrder" ||
+        profile === "smStrictLegacy" ||
+        profile === "temporalNudgeLimit" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;
