@@ -305,6 +305,7 @@ const groups = {
   ReplayIntlSegmentEdge: ["IntlSegmentEdge"],
   ReplayIntlSegmentOffset: ["IntlSegmentOffset","IntlSegmentOffsetOne"],
   ReplayIntlSegmentOptions: ["IntlSegmentOptions"],
+  ReplayIntlSegmentString: ["IntlSegmentString"],
   ReplayIntl: ["IntlBound", "IntlBuiltinHelper", "IntlParent", "IntlBuiltin", "IntlBrand", "IntlGetter", "IntlSurface", "IntlProperty"],
   ReplayTemporalNow: ["TemporalClock", "TemporalRegion", "TemporalOverride", "TemporalZoneWrong", "TemporalZone", "TemporalNow"],
   ReplayTemporalDay: ["TemporalDay"],

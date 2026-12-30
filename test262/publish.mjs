@@ -330,6 +330,10 @@ export function markdown(summary, series, pages) {
       "**" + format(summary.segmentOffsetData.files) + " file** (" + format(summary.segmentOffsetData.variants) +
       " variants) depends on the segmentation of `a c` in the default locale. Preflight checks the span lengths for all four calls.", "",
     ] : []),
+    ...(summary.segmentStringData?.files ? [
+      "**" + format(summary.segmentStringData.files) + " files** (" + format(summary.segmentStringData.variants) +
+      " variants) depends on the first word boundary of the converted strings for English. Preflight checks those widths.", "",
+    ] : []),
     ...(summary.durationDigital?.files ? [
       "**" + format(summary.durationDigital.files) + " files** (" + format(summary.durationDigital.variants) +
       " variants) assume en with Latin digits, unpadded hours, a colon separator, short day labels and the two-element unit pattern.", "",

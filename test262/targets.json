@@ -55870,5 +55870,8 @@
   ],
   "intlSegmentOptions": [
     "test/intl402/Segmenter/constructor/constructor/options-valid-combinations.js"
+  ],
+  "intlSegmentString": [
+    "test/intl402/Segmenter/prototype/segment/segment-tostring.js"
   ]
 }
