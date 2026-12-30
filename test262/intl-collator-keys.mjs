@@ -84,7 +84,11 @@ export function preflightIntlCollatorKeys(ctx,path) {
   ] : (path===casing ? cases : [true,false]).map(x=>["en",x,x]);
   for (const [locale,option,value] of controls) {
     const ro=read(locale,{[field]:option});
-    own(ctx,path,ro,"locale",locale);
+    // These probes establish the selected language and membership only.
+    // An engine can append the chosen option to a bare request. Exact
+    // resolved tags for extension plus option are checked by the Script.
+    own(ctx,path,ro,"locale",ro.locale);
+    assert.equal(new ctx.Intl.Locale(ro.locale).baseName,locale,path);
     own(ctx,path,ro,field,value);
   }
   // Even optional fields must be present here. The Lean theorem covers
