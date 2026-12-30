@@ -130,6 +130,7 @@ import { partialSite, observePartial } from "./temporal-partial.mjs";
 import { partialAccessSite, observePartialAccess } from "./temporal-partial-access.mjs";
 import { calendarChangeSite, observeCalendarChange } from "./temporal-calendar-change.mjs";
 import { calendarObjectSite, observeCalendarObject } from "./temporal-calendar-object.mjs";
+import { zonePrototypeSite, observeZonePrototype } from "./temporal-zone-prototype.mjs";
 import { precisionSite, observePrecision } from "./temporal-precision.mjs";
 import { durationOperandSite, observeDurationOperand } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite, observeFractionalFields } from "./temporal-fractional-fields.mjs";
@@ -285,6 +286,7 @@ const profiles = {
   temporalCalendarChange: [],
   temporalCalendarChangeHelper: ["temporalHelpers.js"],
   temporalCalendarObject: ["compareArray.js"],
+  temporalZonePrototype: ["compareArray.js"],
   temporalPrecision: [],
   temporalPrecisionHelper: ["temporalHelpers.js"],
   temporalPrecisionCompare: ["compareArray.js","temporalHelpers.js"],
@@ -729,6 +731,10 @@ export function temporalMetadata(row,profile) {
     assert.deepEqual(row.features,site.features,path);
   } else if (calendarObjectSite(path) || profile === "temporalCalendarObject") {
     const site = calendarObjectSite(path);
+    assert.equal(site?.profile,profile,path);
+    assert.deepEqual(row.features,site.features,path);
+  } else if (zonePrototypeSite(path) || profile === "temporalZonePrototype") {
+    const site = zonePrototypeSite(path);
     assert.equal(site?.profile,profile,path);
     assert.deepEqual(row.features,site.features,path);
   } else if (precisionSite(path) || profile === "temporalPrecisionCompare" || profile === "temporalPrecision" || profile === "temporalPrecisionHelper") {
@@ -1235,6 +1241,7 @@ if (process.argv[1] === entry) {
           if (item.profile === "temporalPartialAccess") observePartialAccess(row,script,initialized(row));
           if (item.profile === "temporalCalendarChange" || item.profile === "temporalCalendarChangeHelper") observeCalendarChange(row,script,initialized(row));
           if (item.profile === "temporalCalendarObject") observeCalendarObject(row,script,initialized(row));
+          if (item.profile === "temporalZonePrototype") observeZonePrototype(row,script,initialized(row));
           if (item.profile === "temporalUnitOrder") observeUnitOrder(row,script,initialized(row));
           if (["temporalPrecision","temporalPrecisionHelper","temporalPrecisionCompare"].includes(item.profile))
             observePrecision(row,script,initialized(row));

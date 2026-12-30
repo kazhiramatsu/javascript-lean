@@ -80,6 +80,7 @@ import Test262TemporalPartial
 import Test262TemporalPartialAccess
 import Test262TemporalCalendarChange
 import Test262TemporalCalendarObject
+import Test262TemporalZonePrototype
 import Test262TemporalPrecision
 import Lean.Data.Json
 
@@ -646,6 +647,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TemporalCalendarObject.lexAll body | none
     let p ← TemporalCalendarObject.parse ts
     guard (TemporalCalendarObject.check p)
+    return kind
+  | ["temporalZonePrototype"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalZonePrototype.lexAll body | none
+    let p ← TemporalZonePrototype.parse ts
+    guard (TemporalZonePrototype.check p)
     return kind
   | ["temporalPrecision"] => do
     guard (headerOK header)

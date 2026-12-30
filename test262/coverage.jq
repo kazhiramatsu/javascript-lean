@@ -136,6 +136,8 @@ def summaryAndTools:
   and .summary.localeDirection == (.profiles.intlLocaleDirection | {files,variants})
   and .summary.localeLookup == {files:5,variants:10}
   and .summary.localeLookup == (.profiles.intlLocaleLookup | {files,variants})
+  and .summary.localeLikely == {files:3,variants:6}
+  and .summary.localeLikely == (.profiles.intlLocaleLikely | {files,variants})
   and .summary.durationDigital == {files:4,variants:8}
   and .summary.durationDigital == (.profiles.intlDurationDigital | {files,variants})
   and .summary.numeralData == {files:6,variants:12}
@@ -1068,6 +1070,7 @@ def classesAndIterators:
   and .profiles.temporalCalendarChange.files >= 3 and .profiles.temporalCalendarChange.variants == 2 * .profiles.temporalCalendarChange.files
   and .profiles.temporalCalendarChangeHelper.files >= 2 and .profiles.temporalCalendarChangeHelper.variants == 2 * .profiles.temporalCalendarChangeHelper.files
   and .profiles.temporalCalendarObject.files >= 3 and .profiles.temporalCalendarObject.variants == 2 * .profiles.temporalCalendarObject.files
+  and .profiles.temporalZonePrototype.files >= 6 and .profiles.temporalZonePrototype.variants == 2 * .profiles.temporalZonePrototype.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
   and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
   and .profiles.temporalPrecisionHelper.files >= 111 and .profiles.temporalPrecisionHelper.variants == 2 * .profiles.temporalPrecisionHelper.files
@@ -1907,6 +1910,7 @@ def functionsAndEnvironments:
   and .profiles.intlLocaleDirection.files >= 2 and .profiles.intlLocaleDirection.variants == 2 * .profiles.intlLocaleDirection.files
   and .profiles.intlLocaleLookup.files >= 5 and .profiles.intlLocaleLookup.variants == 2 * .profiles.intlLocaleLookup.files
   and .profiles.intlLocaleLookupOrder.files >= 1 and .profiles.intlLocaleLookupOrder.variants == 2 * .profiles.intlLocaleLookupOrder.files
+  and .profiles.intlLocaleLikely.files >= 3 and .profiles.intlLocaleLikely.variants == 2 * .profiles.intlLocaleLikely.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files
