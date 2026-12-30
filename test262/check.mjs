@@ -90,7 +90,7 @@ import { overflowPath } from "./temporal-overflow.mjs";
 import { defaultProfile } from "./temporal-default.mjs";
 import { fieldOrderPath, observedPath } from "./temporal-observed.mjs";
 import { incrementPath } from "./temporal-increment.mjs";
-import { observeTemporal, observeUpsert, observeConcat, observeConcatStep, observeWideDifference, temporalProfile, temporalMetadata } from "./temporal.mjs";
+import { observeIntlPlural, observeTemporal, observeUpsert, observeConcat, observeConcatStep, observeWideDifference, temporalProfile, temporalMetadata } from "./temporal.mjs";
 import { viewLengthProfile, viewLengthMetadata, viewLengthPlan } from "./typed-view-length.mjs";
 import { typedCtorBufferProfile, typedCtorBufferMetadata, typedCtorBufferPlan } from "./typed-ctor-buffer.mjs";
 import { typedCtorCopyProfile, typedCtorCopyMetadata, typedCtorCopyPlan } from "./typed-ctor-copy.mjs";
@@ -264,6 +264,8 @@ import { quotationPlan, quotationProfile } from "./regexp-quote.mjs";
 import { detached } from "./regexp-detached.mjs";
 import { traceIntlConstruction } from "./intl-construction.mjs";
 import { traceIntlTarget } from "./intl-target.mjs";
+import { intlOptionRoute, intlOptionMetadata, intlLocalePath } from "./intl-native.mjs";
+import { traceIntlOptions } from "./intl-options.mjs";
 import { traceIntlBrand } from "./intl-brand.mjs";
 import { searchPowers, requirePower } from "./search-power.mjs";
 import { publicationProfile, publicationPaths, publicationPath, validatePublication, observePublication } from "./eval-publication.mjs";
@@ -5392,8 +5394,14 @@ const modules = [
   "Test262StringNestedSpanRead", "Test262StringNestedSpan",
   "Test262StringSpanCallsInvoke", "Test262StringSpanCallsNested", "Test262StringSpanCallsRun",
   "Test262StringSpanCallsSyntax", "Test262StringSpanCallsRead", "Test262StringSpanCalls",
+  "ObjectIntlOptions", "ObjectIntlGetter", "ObjectIntlGetterFrame", "ObjectIntlGetterAttempt",
+  "ObjectIntlGetterLoop", "ObjectIntlGetterArray", "Test262IntlOptionsSyntax",
+  "Test262IntlOptionsRead", "Test262IntlOptionsRun", "Test262IntlOptions",
+  "Test262DirectivePrologue", "Test262DirectiveCall", "Test262DirectiveRead", "Test262Directive",
 ];
 const checks = [
+  "Test262DirectiveTests",
+  "Test262IntlOptionsTests",
   "Test262StringSpanCallsAudit", "Test262StringSpanCallsBoundary", "Test262StringSpanCallsOrdinary",
   "Test262StringSpanCallsWrong",
   "Test262StringNestedSpanAudit", "Test262StringNestedSpanBoundary",
@@ -8090,6 +8098,7 @@ const profiles = {
   shadowGlobalsOrdinary: { phase: "positive", template: "ShadowGlobalsOrdinary" },
   whiteScript: { phase: "positive", template: "WhiteScript" },
   whiteScriptEval: { phase: "positive", template: "WhiteScriptEval" },
+  directive: { phase: "positive", template: "Directive" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -9205,6 +9214,9 @@ const profiles = {
   intlPrototypeData: { phase: "positive", template: "IntlPrototypeData", includes: ["propertyHelper.js"] },
   intlTarget: { phase: "positive", template: "IntlTarget", hosts: 0 },
   intlTargetRealm: { phase: "positive", template: "IntlTargetRealm", hosts: 1 },
+  intlOptions: { phase: "positive", template: "IntlOptions" },
+  intlOptionsPlural: { phase: "positive", template: "IntlOptionsPlural" },
+  intlOptionsLocale: { phase: "positive", template: "IntlOptionsLocale" },
   intlProperty: { phase: "positive", template: "IntlProperty", includes: ["propertyHelper.js"] },
   arrayPrepare: { phase: "positive", template: "ArrayPrepare" },
   regExpWide: { phase: "positive", template: "RegExpWide" },
@@ -10293,6 +10305,20 @@ function methodEdition(path) {
 }
 
 const intlFeaturePaths = new Map([
+  ["test/intl402/Collator/constructor-options-throwing-getters.js","intlOptions"],
+  ["test/intl402/DateTimeFormat/constructor-options-throwing-getters.js","intlOptions"],
+  ["test/intl402/DisplayNames/options-fallback-abrupt-throws.js","intlOptions"],
+  ["test/intl402/DisplayNames/options-languagedisplay-abrupt-throws.js","intlOptions"],
+  ["test/intl402/DisplayNames/options-localeMatcher-abrupt-throws.js","intlOptions"],
+  ["test/intl402/DisplayNames/options-style-abrupt-throws.js","intlOptions"],
+  ["test/intl402/DisplayNames/options-type-abrupt-throws.js","intlOptions"],
+  ["test/intl402/ListFormat/constructor/constructor/options-throwing-getters.js","intlOptions"],
+  ["test/intl402/NumberFormat/constructor-options-throwing-getters.js","intlOptions"],
+  ["test/intl402/Segmenter/constructor/constructor/options-granularity-abrupt-throws.js","intlOptions"],
+  ["test/intl402/Segmenter/constructor/constructor/options-localeMatcher-abrupt-throws.js","intlOptions"],
+  ["test/intl402/Segmenter/constructor/constructor/options-throwing-getters.js","intlOptions"],
+  ["test/intl402/PluralRules/constructor-options-throwing-getters.js","intlOptionsPlural"],
+  ["test/intl402/Locale/constructor-options-throwing-getters.js","intlOptionsLocale"],
   ["test/intl402/DisplayNames/ctor-custom-prototype.js","intlTarget"],
   ["test/intl402/Segmenter/ctor-custom-prototype.js","intlTarget"],
   ["test/intl402/Collator/proto-from-ctor-realm.js","intlTargetRealm"],
@@ -10346,11 +10372,22 @@ const intlFeaturePaths = new Map([
   ["test/intl402/PluralRules/undefined-newtarget-throws.js","intlConstructionHelper"],
 ]);
 const intlFeatureProfiles = new Set(intlFeaturePaths.values());
-const intlProfiles = new Set(["intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
+const intlProfiles = new Set(["intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
 
 function validateIntl(row,profile) {
   if (intlFeaturePaths.has(row.path) || intlFeatureProfiles.has(profile))
     assert.equal(intlFeaturePaths.get(row.path),profile,row.path);
+  if (profile === "intlOptions" && row.path.includes("/DateTimeFormat/")) {
+    assert.deepEqual(row.flags,[],row.path);
+    assert.deepEqual(row.features,["Intl.DateTimeFormat-datetimestyle","Intl.DateTimeFormat-dayPeriod",
+      "Intl.DateTimeFormat-fractionalSecondDigits"],row.path);
+    return;
+  }
+  if (profile === "intlOptions" && row.path.endsWith("/options-languagedisplay-abrupt-throws.js")) {
+    assert.deepEqual(row.flags,[],row.path);
+    assert.deepEqual(row.features,["Intl.DisplayNames-v2"],row.path);
+    return;
+  }
   if (profile === "intlTarget" || profile === "intlTargetRealm") {
     const foreign = profile === "intlTargetRealm";
     const family = row.path.split("/")[2];
@@ -11191,6 +11228,7 @@ export function route(row, profile) {
   if (asyncAtomicAgentProfile(profile) || asyncAtomicAgentFor(row.path)) return validateAsyncAtomicAgent(row,profile);
   if (temporalProfile(profile) || row.path.startsWith("test/built-ins/Temporal/") ||
       row.path.startsWith("test/built-ins/Date/prototype/toTemporalInstant/")) return temporalMetadata(row,profile);
+  if (intlOptionRoute(row.path) || ["intlOptionsPlural","intlOptionsLocale"].includes(profile)) return intlOptionMetadata(row,profile);
   if (intlProfiles.has(profile)) validateIntl(row,profile);
   if (profile === "resourceMetadata") {
     assert.ok(/^test\/built-ins\/(?:(?:(?:Async)?DisposableStack|SuppressedError)\/(?:name|length|prop-desc)|(?:Async)?DisposableStack\/prototype\/(?:adopt|defer|dispose|disposeAsync|move|use)\/(?:length|name|prop-desc))\.js$/.test(row.path),row.path);
@@ -12103,6 +12141,8 @@ export function observe({ row, source, profile }, harness) {
   assert.ok(!shadowFeature(profile) && !shadowRealmProfile(row.path), "ShadowRealm requires its isolated child");
   assert.ok(!immutableFeature(profile) && !typedImmutableProfile(row.path), "immutable buffers need their native runtime");
   assert.ok(!upsertProfile(profile) && !upsertPath(row.path), "upsert needs the separate native runtime");
+  assert.ok(!intlOptionRoute(row.path) && !["intlOptionsPlural","intlOptionsLocale"].includes(profile),
+    "special Intl option reads require a separate route");
   assert.ok(!temporalProfile(profile), "Temporal needs its own native runtime");
   assert.ok(!noDiagnostic.includes(row.path), row.path);
   assert.ok(!row.flags.includes("async") && !row.flags.includes("module"), row.path);
@@ -12362,6 +12402,7 @@ export function observe({ row, source, profile }, harness) {
         if (profile === "regExpStatement") observeRegExpStatement(ctx,source,result,row.path);
         if (profile === "intlConstruction" || profile === "intlConstructionHelper") traceIntlConstruction(realm(row,harness),script,row.path);
         if (profile === "intlTarget" || profile === "intlTargetRealm") traceIntlTarget(realm(row,harness),script,row.path);
+        if (profile === "intlOptions") traceIntlOptions(realm(row,harness),script,row.path);
         if (profile === "intlBrand") traceIntlBrand(realm(row,harness),script,row.path);
         verifyFlow?.(result);
         verifyLoop?.(result);
@@ -12819,7 +12860,7 @@ export function prepare(inventory, targets, manifest, workers = 1) {
   const kernelOnly = noDiagnostic.map(path => {
     const row = inventory.files.get(path);
     const profile = path === cyclePath ? cycleProfile
-      : path === rejectedClosePath ? "asyncIteratorClose" : shadowConfigProfile(path) ?? proposalProfile(path) ?? "resourceErrors";
+      : path === rejectedClosePath ? "asyncIteratorClose" : shadowConfigProfile(path) ?? intlOptionRoute(path) ?? proposalProfile(path) ?? "resourceErrors";
     route(row, profile);
     assert.deepEqual(row.modes, ["sloppy", "strict"]);
     return { row, profile, source: inventory.read(row) };
@@ -12892,7 +12933,8 @@ export async function prove(work, worker = 0, onProgress = () => {}, jobs = 1) {
 const usesCache = c => isReuse(c.profile) || isOnce(c.profile);
 
 export function ordinaryScript(c) {
-  return c.profile !== "shadowGlobalsConfig" && c.row.path !== shadowConfigPath &&
+  return !intlOptionRoute(c.row.path) && !["intlOptionsPlural","intlOptionsLocale"].includes(c.profile) &&
+    c.profile !== "shadowGlobalsConfig" && c.row.path !== shadowConfigPath &&
     c.profile !== "shadowGlobalsOrdinary" && c.row.path !== shadowOrdinaryPath &&
     c.profile !== "shadowExport" && c.row.path !== shadowExportPath &&
     !shadowFeature(c.profile) && !shadowRealmProfile(c.row.path) &&
@@ -12933,10 +12975,11 @@ function compareCases(work, diagnose = false) {
   const iteratorConcat = observeConcat(work.cases.filter(c => concatProfile(c.profile)), work.inventory.harness);
   const shadowRealm = observeShadow(work.cases.filter(c => shadowFeature(c.profile)),work.inventory.harness);
   const immutable = observeImmutable(work.cases.filter(c => immutableFeature(c.profile)),work.inventory.harness);
+  const intlPlural = observeIntlPlural(work.cases.filter(c => c.profile === "intlOptionsPlural"),work.inventory.harness);
   const upsert = observeUpsert(work.cases.filter(c => upsertProfile(c.profile)), work.inventory.harness);
   const temporal = observeTemporal(work.cases.filter(c => temporalProfile(c.profile)), work.inventory.harness);
   let observations = asyncObservations + moduleObservations + dormantObservations +
-    activeObservations + optionObservations + (temporal?.observations ?? 0) + (upsert?.observations ?? 0) +
+    activeObservations + optionObservations + (temporal?.observations ?? 0) + (intlPlural?.observations ?? 0) + (upsert?.observations ?? 0) +
     (iteratorConcat?.observations ?? 0) + (immutable?.observations ?? 0) + (shadowRealm?.observations ?? 0);
   observations += observeAtomicRetry(work.cases.filter(c => atomicRetryProfile(c.profile)),work.inventory.harness);
   const agents = work.cases.filter(c => atomicAgentProfile(c.profile));
@@ -12952,7 +12995,7 @@ function compareCases(work, diagnose = false) {
     }
   }
   if (failures.length) throw new AggregateError(failures, "Script comparisons failed");
-  return { observations, temporal, upsert, immutable, shadowRealm, iteratorConcat, dormantObservations, activeObservations, optionObservations,
+  return { observations, temporal, intlPlural, upsert, immutable, shadowRealm, iteratorConcat, dormantObservations, activeObservations, optionObservations,
     asyncObservations, moduleObservations, asyncModuleObservations };
 }
 
@@ -13530,6 +13573,7 @@ export function selectorFor(kind) {
   if (kind === "mathRandom") return "test262/SuggestScalar.lean";
   if (kind === "mathHalf") return "test262/SuggestScalar.lean";
   if (["whiteScript","whiteScriptEval"].includes(kind)) return "test262/SuggestScalar.lean";
+  if (kind === "directive") return "test262/SuggestScalar.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";
@@ -13742,7 +13786,7 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     // The manual selector may validate a reviewed Lean-only source.
     // Regular discovery still excludes the entire noDiagnostic manifest.
     const dictionary = proofOnly && proposalProfile(row.path);
-    if (!proofOnly && [shadowConfigPath,shadowOrdinaryPath,shadowExportPath].includes(row.path)) continue;
+    if (!proofOnly && [intlLocalePath,shadowConfigPath,shadowOrdinaryPath,shadowExportPath].includes(row.path)) continue;
     const exact = shadowConfigProfile(row.path) || shadowOrdinaryProfile(row.path) || shadowExportProfile(row.path) || shadowRealmProfile(row.path) ||
       (row.path === "test/built-ins/Promise/try/prop-desc.js" ? "promiseDictionarySurfaceTry" : null) ||
       (dictionary && dictionary.startsWith("promiseDictionary") && dictionary);

@@ -9,6 +9,8 @@ import { fileURLToPath } from "node:url";
 import { Script } from "node:vm";
 import { concatMetadata, concatIntrinsics, concatStepPath, concatStepMessage, validateConcatStep,
   concatStepCapabilities, checkConcatStepCases } from "./iterator-concat.mjs";
+import { intlOptionMetadata } from "./intl-native.mjs";
+import { traceIntlOptions } from "./intl-options.mjs";
 import { upsertMetadata } from "./upsert.mjs";
 import { isOrdinal, observeOrdinal } from "./temporal-ordinal.mjs";
 import { distanceProfile, distanceProfiles, observeDistance } from "./temporal-distance.mjs";
@@ -390,6 +392,10 @@ function checked({ row, source, profile }, family) {
     validateWideDuration(row,profile);
     temporalMetadata(row,profile);
   } else if (family === "Iterator.concat step") validateConcatStep(row,profile);
+  else if (family === "Intl.PluralRules") {
+    assert.equal(profile,"intlOptionsPlural");
+    intlOptionMetadata(row,profile);
+  }
   else if (family === "upsert") upsertMetadata(row,profile);
   else if (family === "Iterator.concat") {
     assert.notEqual(row.path,concatStepPath,"reserved Iterator.concat disagreement");
@@ -409,6 +415,7 @@ export const observeWideDifference = (item,harness) =>
 export const observeConcatStep = (item,harness) =>
   observeNative("Iterator.concat step",[item],harness).observations;
 export const observeConcat = (cases,harness) => observeNative("Iterator.concat",cases,harness);
+export const observeIntlPlural = (cases,harness) => observeNative("Intl.PluralRules",cases,harness);
 export const observeUpsert = (cases,harness) => observeNative("upsert",cases,harness);
 
 function observeNative(family,cases,harness) {
@@ -445,7 +452,8 @@ if (process.argv[1] === entry) {
   const { family, cases, helpers } = JSON.parse(readFileSync(0,"utf8"));
   const wide = family === "Temporal large duration";
   const concatStep = family === "Iterator.concat step";
-  assert.ok(wide || family === "Temporal" || family === "upsert" || family === "Iterator.concat" || concatStep);
+  const plural = family === "Intl.PluralRules";
+  assert.ok(plural || wide || family === "Temporal" || family === "upsert" || family === "Iterator.concat" || concatStep);
   if (cases.some(c => ["temporalCalendar","temporalRecord","temporalRecordHelper","temporalFuture"].includes(c.profile)))
     checkCalendars(Intl.supportedValuesOf("calendar"));
   if (cases.some(c => c.profile === "temporalAlias")) {
@@ -461,7 +469,7 @@ if (process.argv[1] === entry) {
     [name,new Script(source,{ filename:"harness/"+name })]));
   // First access must occur in the Script's own realm. A host read of
   // ctx.Temporal can initialize lazy intrinsics under the host context.
-  const init = new Script(concatStep || family === "Iterator.concat" ? concatIntrinsics : family === "upsert" ? `(() => {
+  const init = new Script(plural ? "[Intl.PluralRules,Intl.PluralRules.prototype]" : concatStep || family === "Iterator.concat" ? concatIntrinsics : family === "upsert" ? `(() => {
     const result = [];
     for (const ctor of [Map, WeakMap]) {
       result.push(ctor, ctor.prototype);
@@ -525,6 +533,7 @@ if (process.argv[1] === entry) {
           observeClock(row,script,ctx,initialized(row));
         } else {
           script.runInContext(ctx,{ timeout:1000 });
+          if (plural) traceIntlOptions(initialized(row),script,row.path);
           if (item.profile === "temporalDateInstant" || item.profile === "temporalDateInstantBrand")
             observeInstantDate(row,script,initialized(row));
           if (item.profile === "temporalAccessor") observeAccessor(row,script,initialized(row));

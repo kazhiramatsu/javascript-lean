@@ -1,6 +1,7 @@
 // The inventory never evaluates test code. Include every non-fixture file,
 // regardless of extension or the current proof profiles.
 import assert from "node:assert/strict";
+import { intlLocalePath } from "./intl-native.mjs";
 import { proposalPaths } from "./iterator-unavailable.mjs";
 import { isUtf8 } from "node:buffer";
 import { execFileSync } from "node:child_process";
@@ -28,7 +29,7 @@ export const shadowConfigPath = "test/built-ins/ShadowRealm/prototype/evaluate/g
 // proposal methods, independently of the editable target lists.
 export const noDiagnostic = Object.freeze(["await-using", "using"].flatMap(kind =>
   ["array", "object"].map(pattern => "test/language/statements/" + kind + "/syntax/" +
-    kind + "-invalid-" + pattern + "bindingpattern-after-bindingidentifier.js")).concat(cyclePath,rejectedClosePath,proposalPaths,shadowConfigPath));
+    kind + "-invalid-" + pattern + "bindingpattern-after-bindingidentifier.js")).concat(cyclePath,rejectedClosePath,proposalPaths,shadowConfigPath,intlLocalePath));
 
 function fetchArchive(url, path) {
   execFileSync("curl", ["-q", "--proto", "=https", "--fail", "--location",

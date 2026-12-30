@@ -26,6 +26,9 @@ def summaryAndTools:
   and .immutable.flag == "--js-immutable-arraybuffer"
   and .immutable.files == ([.proofs[] | select(.profile | startswith("typedImmutable"))] | length)
   and .immutable.observations == ([.proofs[] | select(.profile | startswith("typedImmutable")) | .modes | length] | add)
+  and .intlPlural == .summary.intlPlural and .intlPlural == {node:"v26.15.1",files:1,observations:2}
+  and ([.proofs[] | select(.profile == "intlOptionsPlural" and .modes == ["sloppy","strict"]) | [.path,.sha256]] ==
+    [["test/intl402/PluralRules/constructor-options-throwing-getters.js","a9c11b9c637581868c2cf4ac978c323942f15ad1ef3f8248f1bdd7273bd18644"]])
   and .upsert.node == "v26.15.1" and .upsert == .summary.upsert
   and .upsert.files == ([.proofs[] | select(.path | test("^test/built-ins/(Weak)?Map/prototype/getOrInsert(Computed)?/"))] | length)
   and .upsert.observations == ([.proofs[] | select(.path | test("^test/built-ins/(Weak)?Map/prototype/getOrInsert(Computed)?/")) | .modes | length] | add)
@@ -123,7 +126,9 @@ def summaryAndTools:
     if (.profile | startswith("proxyWith")) then .modes == ["sloppy"] else true end)
   and ([.differences.proofs[] | select(.profile == "throwType")] | length) == 2
   and ([.differences.proofs[] | select(.profile == "throwTypeHelper")] | length) == 2
-  and .summary.unobserved.files == 196 and .summary.unobserved.variants == 392
+  and .summary.unobserved.files == 197 and .summary.unobserved.variants == 394
+  and ([.kernelOnly.proofs[] | select(.profile == "intlOptionsLocale" and (.audit | length) == 1 and .modes == ["sloppy","strict"]) | [.path,.sha256]] ==
+    [["test/intl402/Locale/constructor-options-throwing-getters.js","c2b93ea685d76e9d43a1dc4339b298323d1cf8809e1ddf66e2b9e20d07eab882"]])
   and ([.kernelOnly.proofs[] | select(.profile == "shadowGlobalsConfig" and (.audit | length) == 1 and .modes == ["sloppy","strict"]) | [.path,.sha256]] ==
     [["test/built-ins/ShadowRealm/prototype/evaluate/globalthis-config-only-properties.js","5f4f5c48f98d7d21d33d19de64f450f5eacda6fd43c9b896aa8671c2e0c16051"]])
   and ([.kernelOnly.proofs[] | select(.profile == "promiseDictionaryProperties" and (.audit | length) == 1
@@ -982,6 +987,7 @@ def regularExpressionsAndScopes:
   and .profiles.shadowGlobalsAvailable.files >= 1 and .profiles.shadowGlobalsAvailable.variants == 2 * .profiles.shadowGlobalsAvailable.files
   and .profiles.whiteScript.files >= 20 and .profiles.whiteScript.variants == 2 * .profiles.whiteScript.files
   and .profiles.whiteScriptEval.files >= 16 and .profiles.whiteScriptEval.variants == 2 * .profiles.whiteScriptEval.files
+  and .profiles.directive.files >= 24 and .profiles.directive.variants == .profiles.directive.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -1136,6 +1142,8 @@ def functionsAndEnvironments:
   and .profiles.intlPrototypeData.files >= 1 and .profiles.intlPrototypeData.variants == 2 * .profiles.intlPrototypeData.files
   and .profiles.intlTarget.files >= 2 and .profiles.intlTarget.variants == 2 * .profiles.intlTarget.files
   and .profiles.intlTargetRealm.files >= 10 and .profiles.intlTargetRealm.variants == 2 * .profiles.intlTargetRealm.files
+  and .profiles.intlOptions.files >= 12 and .profiles.intlOptions.variants == 2 * .profiles.intlOptions.files
+  and .profiles.intlOptionsPlural.files >= 1 and .profiles.intlOptionsPlural.variants == 2 * .profiles.intlOptionsPlural.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files

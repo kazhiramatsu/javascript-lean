@@ -1,0 +1,28 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { ordinaryScript, observe, route } from "./check.mjs";
+import { noDiagnostic } from "./inventory.mjs";
+import { intlLocalePath, intlPluralPath, intlOptionRoute } from "./intl-native.mjs";
+import targets from "./targets.json" with { type:"json" };
+
+test("Intl option reads are tied to the selected runtime and source", () => {
+  for (const [path,features,sha256] of [
+    [intlLocalePath,["Intl.Locale","Intl.Locale-info"],"c2b93ea685d76e9d43a1dc4339b298323d1cf8809e1ddf66e2b9e20d07eab882"],
+    [intlPluralPath,[],"a9c11b9c637581868c2cf4ac978c323942f15ad1ef3f8248f1bdd7273bd18644"],
+  ]) {
+    const profile = intlOptionRoute(path);
+    const row = {path,sha256,flags:[],modes:["sloppy","strict"],features,includes:[],
+      phase:"positive",type:null,harness:["assert.js","sta.js"]};
+    route(row,profile);
+    assert.equal(noDiagnostic.includes(path),path === intlLocalePath);
+    assert.deepEqual(targets[profile],path === intlLocalePath ? [] : [path]);
+    for (const edit of [{sha256:""}, {flags:["noStrict"]}, {modes:["strict"]}, {harness:[]}, {features:["Reflect"]}])
+      assert.throws(()=>route({...row,...edit},profile));
+    assert.throws(()=>route(row,"intlOptions"));
+    for (const kind of [profile,"positive"]) {
+      const c = {row,profile:kind,source:""};
+      assert.equal(ordinaryScript(c),false);
+      assert.throws(()=>observe(c,new Map()),{name:"AssertionError"});
+    }
+  }
+});
