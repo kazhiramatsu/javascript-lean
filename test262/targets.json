@@ -55159,5 +55159,11 @@
     "test/staging/sm/strict/15.4.4.6.js",
     "test/staging/sm/strict/15.4.4.8.js",
     "test/staging/sm/strict/15.4.4.9.js"
+  ],
+  "smStrictShrink": [
+    "test/staging/sm/strict/15.4.5.1.js"
+  ],
+  "stringBraced": [
+    "test/staging/sm/String/unicode-braced.js"
   ]
 }

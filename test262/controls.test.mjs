@@ -116,6 +116,22 @@ test("harness self-tests bind both helpers, the original and the required modes"
   assert.throws(()=>observe({row,source:"assert(true);",profile},new Map()));
 });
 
+test("braced escape eval checks the complete source before parsing individual expressions", () => {
+  const profile="stringBraced", path="test/staging/sm/String/unicode-braced.js";
+  const source='eval("x.split()");';
+  const row={path,sha256:"8c53e10a53448a4026e721b49cb35775c399f010e32d2a53b35deac116124722",
+    phase:"positive",type:null,flags:[],features:[],includes:[],harness:["assert.js","sta.js"],modes:["sloppy","strict"]};
+  assert.equal(compileProfile(profile),true);
+  route(row,profile);
+  for (const change of [{path:path+"x"},{sha256:sha256(source)},{flags:["noStrict"]},{features:["regexp"]},
+    {harness:["assert.js"]},{modes:["strict"]}]) {
+    assert.throws(()=>route({...row,...change},profile));
+    assert.throws(()=>constructorScript({...row,...change},profile,source));
+  }
+  assert.throws(()=>constructorScript(row,profile,source));
+  assert.equal(constructorScript(row,"stringPointBulk",source),false);
+});
+
 test("split eval checks the complete source before parsing individual expressions", () => {
   const profile="stringSplitEval", path="test/staging/sm/String/split-xregexp.js";
   const source='eval("x.split()");';
