@@ -791,6 +791,7 @@ export function compareAssignments(harness) {
     ["StringIntrinsicCall",4,3,false],
     ["StringProtocolOverride",4,4,false],
     ["RegExpMatchEvents",4,3,false],
+    ["RegExpArrayWatcher",4,3,false],
     ["DescriptorDiagnostic",2,2,"properties"],
   ]) {
     for (const [suffix, total, valid, include = helper] of [
@@ -799,7 +800,7 @@ export function compareAssignments(harness) {
       if (!total) continue;
       const file = "Test262" + group + suffix;
       const src = readFileSync(new URL("../tests/" + file + ".lean", import.meta.url), "utf8");
-      const examples = group === "RegExpSearchTrace" || group === "RegExpMatchEvents"
+      const examples = ["RegExpSearchTrace","RegExpMatchEvents","RegExpArrayWatcher"].includes(group)
         ? stagedControls(src,total,file)
         : [...src.matchAll(/theorem (\w+) : checked r#"((?:(?!"#)[\s\S])*)"# = some (true|false) := by kernel_rfl/g)];
       assert.equal(examples.length, total, file);

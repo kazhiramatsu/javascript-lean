@@ -459,6 +459,7 @@ const groups = {
   ReplayHarnessMatrix: ["HarnessMatrix"],
   ReplayErmCombined: ["ErmCombined"],
   ReplayAsyncSelf: ["AsyncSelf"],
+  ReplayAsyncSelfDone: ["AsyncSelfDone","AsyncSelfDoneArray"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],
@@ -2106,6 +2107,7 @@ const groups = {
   ReplayStringIntrinsicCall: ["StringIntrinsicCall"],
   ReplayStringProtocolOverride: ["StringProtocolOverride"],
   ReplayRegExpMatchEvents: ["RegExpMatchEvents"],
+  ReplayRegExpArrayWatcher: ["RegExpArrayWatcher"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

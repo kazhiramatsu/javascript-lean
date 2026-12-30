@@ -61,6 +61,7 @@ import Test262RegExpCartesian
 import Test262RegExpLineTable
 import Test262RegExpSearchTrace
 import Test262RegExpMatchEvents
+import Test262RegExpArrayWatcher
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -446,6 +447,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := RegExpMatchEvents.lexAll body | none
     let p ← RegExpMatchEvents.parse ts
     guard (RegExpMatchEvents.check p)
+    return kind
+  | ["regExpArrayWatcher"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpArrayWatcher.lexAll body | none
+    let p ← RegExpArrayWatcher.parse ts
+    guard (RegExpArrayWatcher.check p)
     return kind
   | _ => none
 
