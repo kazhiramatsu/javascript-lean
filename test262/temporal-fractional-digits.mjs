@@ -44,7 +44,7 @@ export function fractionalDigitsSite(path) {
 // First execute the unmodified Script. In the observation realm check
 // every property read, the identity of each receiver, all returned
 // strings and the abrupt completion at the offending fractional width.
-export function traceDigitCalls({path},script,ctx,{family,calls,receivers,bags,errors}) {
+export function traceDigitCalls({path},script,ctx,{family,calls,receivers,bags,errors,details,invalidUnit}) {
   const proto = ctx.Temporal[family].prototype;
   const objects = new Set(), options = new Set(), thrown = new Set();
   const order = displayOrder[family];
@@ -64,12 +64,13 @@ export function traceDigitCalls({path},script,ctx,{family,calls,receivers,bags,e
     assert.equal(Object.getPrototypeOf(self),proto,path);
     assert.equal(pending,undefined,path);
     assert.ok(args.length <= 1,path);
+    details?.push({self,args});
     objects.add(self);
     count++;
     const [bag] = args, reads = [];
     let forwarded = args, desc;
     if (bag !== undefined) {
-      assert.equal(Object.getPrototypeOf(bag),ctx.Object.prototype,path);
+      assert.equal(Object.getPrototypeOf(bag),typeof bag === "function" ? ctx.Function.prototype : ctx.Object.prototype,path);
       assert.ok(!options.has(bag),path);
       options.add(bag);
       desc = Object.getOwnPropertyDescriptors(bag);
@@ -89,8 +90,14 @@ export function traceDigitCalls({path},script,ctx,{family,calls,receivers,bags,e
       assert.ok(!thrown.has(error),path);
       const n = desc?.fractionalSecondDigits?.value;
       assert.equal(typeof n,"number",path);
-      assert.ok(!(0 <= Math.floor(n) && Math.floor(n) <= 9),path);
-      assert.deepEqual(reads,order.slice(0,order.indexOf("fractionalSecondDigits")+1),path);
+      if (invalidUnit !== undefined) {
+        assert.equal(desc.smallestUnit?.value,invalidUnit,path);
+        assert.ok(0 <= Math.floor(n) && Math.floor(n) <= 9,path);
+        assert.deepEqual(reads,order,path);
+      } else {
+        assert.ok(!(0 <= Math.floor(n) && Math.floor(n) <= 9),path);
+        assert.deepEqual(reads,order.slice(0,order.indexOf("fractionalSecondDigits")+1),path);
+      }
       thrown.add(error);
       throw error;
     } finally {

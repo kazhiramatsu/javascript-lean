@@ -38,6 +38,7 @@ import Test262IntlSegments
 import Test262IntlSegmentIndex
 import Test262IntlPoisonTarget
 import Test262IntlInstance
+import Test262IntlLocaleLength
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -348,6 +349,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlInstance.lexAll body | none
     let xs ← IntlInstance.parse ts
     guard (IntlInstance.verify xs)
+    return kind
+  | ["intlLocaleLength"] => do
+    guard (headerOK header)
+    let .ok ts := IntlLocaleLength.lexAll body | none
+    let xs ← IntlLocaleLength.parse ts
+    guard (IntlLocaleLength.verify false xs)
+    return kind
+  | ["intlLocaleLengthArray"] => do
+    guard (headerOK header)
+    let .ok ts := IntlLocaleLength.lexAll body | none
+    let xs ← IntlLocaleLength.parse ts
+    guard (IntlLocaleLength.verify true xs)
     return kind
   | ["intlSurface"] => do
     guard (headerOK header)

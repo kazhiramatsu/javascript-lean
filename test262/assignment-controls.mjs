@@ -736,6 +736,7 @@ export function compareAssignments(harness) {
     ["RegExpReceiver",4,2,false],
     ["StringGetMethod",2,2,false],
     ["RegExpUnicodeRows",4,2,"true"],
+    ["RegExpCaptureReset",4,2,"true"],
     ["DescriptorDiagnostic",2,2,"properties"],
   ]) {
     for (const [suffix, total, valid, include = helper] of [

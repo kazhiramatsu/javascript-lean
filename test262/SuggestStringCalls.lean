@@ -57,6 +57,7 @@ import Test262SpeciesIdentity
 import Test262RegExpReceiver
 import Test262StringGetMethod
 import Test262RegExpUnicodeRows
+import Test262RegExpCaptureReset
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -431,6 +432,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := RegExpUnicodeRows.lexAll body | none
     let p ← RegExpUnicodeRows.parse ts
     guard (RegExpUnicodeRows.check p)
+    return kind
+  | ["regExpCaptureReset"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpCaptureReset.lexAll body | none
+    let p ← RegExpCaptureReset.parse ts
+    guard (RegExpCaptureReset.check p)
     return kind
   | _ => none
 

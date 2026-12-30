@@ -27,6 +27,7 @@ import Test262TemporalRejectStrings
 import Test262TemporalRejectHelper
 import Test262TemporalRejectText
 import Test262TemporalFractionalDigits
+import Test262TemporalDisplayTable
 import Test262TemporalPrecision
 import Lean.Data.Json
 
@@ -252,6 +253,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TemporalFractionalDigits.lexAll body | none
     let p ← TemporalFractionalDigits.parse ts
     guard (TemporalFractionalDigits.check p)
+    return kind
+  | ["temporalDisplayTable"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalDisplayTable.lexAll body | none
+    let p ← TemporalDisplayTable.parse ts
+    guard (TemporalDisplayTable.check p)
     return kind
   | ["temporalPrecision"] => do
     guard (headerOK header)

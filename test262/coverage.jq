@@ -805,6 +805,7 @@ def classesAndIterators:
   and .profiles.temporalRejectStrings.files >= 9 and .profiles.temporalRejectStrings.variants == 2 * .profiles.temporalRejectStrings.files
   and .profiles.temporalRejectText.files >= 9 and .profiles.temporalRejectText.variants == 2 * .profiles.temporalRejectText.files
   and .profiles.temporalFractionalDigits.files >= 29 and .profiles.temporalFractionalDigits.variants == 2 * .profiles.temporalFractionalDigits.files
+  and .profiles.temporalDisplayTable.files >= 16 and .profiles.temporalDisplayTable.variants == 2 * .profiles.temporalDisplayTable.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
   and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
   and .profiles.temporalPrecisionHelper.files >= 111 and .profiles.temporalPrecisionHelper.variants == 2 * .profiles.temporalPrecisionHelper.files
@@ -1281,6 +1282,8 @@ def functionsAndEnvironments:
   and .profiles.intlSegmentIndex.files >= 2 and .profiles.intlSegmentIndex.variants == 2 * .profiles.intlSegmentIndex.files
   and .profiles.intlPoisonTarget.files >= 2 and .profiles.intlPoisonTarget.variants == 2 * .profiles.intlPoisonTarget.files
   and .profiles.intlInstance.files >= 5 and .profiles.intlInstance.variants == 2 * .profiles.intlInstance.files
+  and .profiles.intlLocaleLength.files >= 2 and .profiles.intlLocaleLength.variants == 2 * .profiles.intlLocaleLength.files
+  and .profiles.intlLocaleLengthArray.files >= 1 and .profiles.intlLocaleLengthArray.variants == 2 * .profiles.intlLocaleLengthArray.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files
@@ -1667,6 +1670,7 @@ def callbacksAndDescriptors:
   and .profiles.stringGetMethodCompare.files >= 1 and .profiles.stringGetMethodCompare.variants == 2 * .profiles.stringGetMethodCompare.files
   and .profiles.stringGetMethodDeep.files >= 1 and .profiles.stringGetMethodDeep.variants == 2 * .profiles.stringGetMethodDeep.files
   and .profiles.regExpUnicodeRows.files >= 4 and .profiles.regExpUnicodeRows.variants == 2 * .profiles.regExpUnicodeRows.files
+  and .profiles.regExpCaptureReset.files >= 4 and .profiles.regExpCaptureReset.variants == 2 * .profiles.regExpCaptureReset.files
   and .profiles.descriptorFlow.files >= 18 and .profiles.descriptorFlow.variants == 2 * .profiles.descriptorFlow.files
   and .profiles.descriptorFlowHelper.files >= 14 and .profiles.descriptorFlowHelper.variants == 2 * .profiles.descriptorFlowHelper.files
   and .profiles.statementPair.files >= 32 and .profiles.statementPair.variants == 2 * .profiles.statementPair.files
@@ -3055,7 +3059,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 13651 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 13663 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1
