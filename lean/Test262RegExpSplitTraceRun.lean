@@ -33,14 +33,14 @@ def agrees (cmd : Command) : Event → Prop
   | .setter i actual => actual = expected cmd.writes i
   | .run subject => subject = cmd.data.target
   | .create p flags => p = original ∧ flags = cmd.expectedFlags
-  | .result _ (.symbol _) => False
+  | .callback _ | .result _ (.symbol _) => False
   | _ => True
 
 def eventOK (cmd : Command) : Event → Bool
   | .setter i actual => decide (actual = expected cmd.writes i)
   | .run subject => decide (subject = cmd.data.target)
   | .create p flags => decide (p = original ∧ flags = cmd.expectedFlags)
-  | .result _ (.symbol _) => false
+  | .callback _ | .result _ (.symbol _) => false
   | _ => true
 
 def eventsOK (cmd : Command) : List Event → Bool
@@ -59,6 +59,7 @@ theorem callbacks {cmd : Command} {es : List Event} (ok : eventsOK cmd es = true
     | head =>
       cases e with
       | setter | create | run => unfold agrees; exact of_decide_eq_true head
+      | callback => cases head
       | result _ k => cases k with
         | string => trivial
         | symbol => cases head
