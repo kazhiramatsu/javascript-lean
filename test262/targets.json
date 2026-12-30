@@ -54937,5 +54937,30 @@
     "test/built-ins/Temporal/PlainTime/negative-infinity-throws-rangeerror.js",
     "test/built-ins/Temporal/PlainYearMonth/infinity-throws-rangeerror.js",
     "test/built-ins/Temporal/PlainYearMonth/negative-infinity-throws-rangeerror.js"
+  ],
+  "smGeneratorSyntax": [
+    "test/staging/sm/generators/syntax.js"
+  ],
+  "stringPaddingLoop": [
+    "test/staging/sm/String/string-pad-start-end.js"
+  ],
+  "intlArrayInvoke": [
+    "test/intl402/Array/prototype/toLocaleString/invoke-element-tolocalestring.js"
+  ],
+  "temporalShiftError": [
+    "test/built-ins/Temporal/PlainDate/prototype/add/options-read-before-algorithmic-validation.js",
+    "test/built-ins/Temporal/PlainDate/prototype/subtract/options-read-before-algorithmic-validation.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/add/options-read-before-algorithmic-validation.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/subtract/options-read-before-algorithmic-validation.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/add/options-read-before-algorithmic-validation.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/subtract/options-read-before-algorithmic-validation.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/add/options-read-before-algorithmic-validation.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/subtract/options-read-before-algorithmic-validation.js"
+  ],
+  "intlArrayNumber": [
+    "test/intl402/Array/prototype/toLocaleString/calls-toLocaleString-number-elements.js"
+  ],
+  "intlArrayNumberTyped": [
+    "test/intl402/TypedArray/prototype/toLocaleString/calls-toLocaleString-number-elements.js"
   ]
 }

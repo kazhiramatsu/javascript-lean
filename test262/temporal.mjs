@@ -92,6 +92,7 @@ import { eraValidationSite, observeEraValidation, emptyEraConflict, validateEmpt
 import { inlineOptionsSite, observeInlineOptions } from "./temporal-inline-options.mjs";
 import { overflowReadSite, observeOverflowRead } from "./temporal-overflow-read.mjs";
 import { constructorInfinitySite, observeConstructorInfinity } from "./temporal-constructor-infinity.mjs";
+import { shiftErrorSite, observeShiftError } from "./temporal-shift-error.mjs";
 import { precisionSite, observePrecision } from "./temporal-precision.mjs";
 import { durationOperandSite, observeDurationOperand } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite, observeFractionalFields } from "./temporal-fractional-fields.mjs";
@@ -212,6 +213,7 @@ const profiles = {
   temporalInlineOptions: [],
   temporalOverflowRead: ["compareArray.js","temporalHelpers.js"],
   temporalConstructorInfinity: ["compareArray.js","temporalHelpers.js"],
+  temporalShiftError: ["compareArray.js","temporalHelpers.js"],
   temporalPrecision: [],
   temporalPrecisionHelper: ["temporalHelpers.js"],
   temporalPrecisionCompare: ["compareArray.js","temporalHelpers.js"],
@@ -543,6 +545,10 @@ export function temporalMetadata(row,profile) {
     assert.deepEqual(row.features,site.features,path);
   } else if (constructorInfinitySite(path) || profile === "temporalConstructorInfinity") {
     const site = constructorInfinitySite(path);
+    assert.equal(site?.profile,profile,path);
+    assert.deepEqual(row.features,site.features,path);
+  } else if (shiftErrorSite(path) || profile === "temporalShiftError") {
+    const site = shiftErrorSite(path);
     assert.equal(site?.profile,profile,path);
     assert.deepEqual(row.features,site.features,path);
   } else if (precisionSite(path) || profile === "temporalPrecisionCompare" || profile === "temporalPrecision" || profile === "temporalPrecisionHelper") {
@@ -978,6 +984,7 @@ if (process.argv[1] === entry) {
           if (item.profile === "temporalInlineOptions" || item.profile === "temporalInlineOptionsHelper") observeInlineOptions(row,script,initialized(row));
           if (item.profile === "temporalOverflowRead") observeOverflowRead(row,script,initialized(row));
           if (item.profile === "temporalConstructorInfinity") observeConstructorInfinity(row,script,initialized(row));
+          if (item.profile === "temporalShiftError") observeShiftError(row,script,initialized(row));
           if (item.profile === "temporalUnitOrder") observeUnitOrder(row,script,initialized(row));
           if (["temporalPrecision","temporalPrecisionHelper","temporalPrecisionCompare"].includes(item.profile))
             observePrecision(row,script,initialized(row));
