@@ -56,6 +56,7 @@ import { targetSite, observeTarget } from "./temporal-target.mjs";
 import { timeRetrySite, observeTimeRetry } from "./temporal-time-retry.mjs";
 import { transferSite, observeTransfer } from "./temporal-transfer.mjs";
 import { zoneBagSite, observeZoneBag } from "./temporal-zone-bag.mjs";
+import { intlCollatorKeysMetadata, preflightIntlCollatorKeys, traceIntlCollatorKeys } from "./intl-collator-keys.mjs";
 import { localeMinimizePath, intlLocaleLikelyMetadata, preflightIntlLocaleLikely, traceIntlLocaleLikely } from "./intl-locale-likely.mjs";
 import { casePlaneMetadata, observeCasePlane } from "./string-case-plane.mjs";
 import { emojiMetadata, observeEmojiSets } from "./emoji-sets.mjs";
@@ -870,7 +871,10 @@ export function checkRegions(lookup) {
 }
 
 function checked({ row, source, profile }, family) {
-  if (family === "Locale minimization") {
+  if (family === "Collator resolution") {
+    assert.equal(profile,"intlCollatorKeysCo",row.path);
+    intlCollatorKeysMetadata(row,profile);
+  } else if (family === "Locale minimization") {
     assert.equal(row.path,localeMinimizePath);
     intlLocaleLikelyMetadata(row,profile);
   } else if (family === "Unicode 17 casing") {
@@ -936,6 +940,7 @@ export const observeWideDifference = (item,harness) =>
 export const observeConcatStep = (item,harness) =>
   observeNative("Iterator.concat step",[item],harness).observations;
 export const observeConcat = (cases,harness) => observeNative("Iterator.concat",cases,harness);
+export const observeCollatorResolution = (cases,harness) => observeNative("Collator resolution",cases,harness);
 export const observeLocaleMinimize = (cases,harness) => observeNative("Locale minimization",cases,harness);
 export const observeCasePlane17 = (cases,harness) => observeNative("Unicode 17 casing",cases,harness);
 export const observeEmoji17 = (cases,harness) => observeNative("Unicode 17 emoji",cases,harness);
@@ -986,12 +991,13 @@ if (process.argv[1] === entry) {
   const wide = family === "Temporal large duration";
   const concatStep = family === "Iterator.concat step";
   const emoji = family === "Unicode 17 emoji";
+  const collator = family === "Collator resolution";
   const minimize = family === "Locale minimization";
   const casing = family === "Unicode 17 casing";
   if (casing || emoji) assert.equal(process.versions.unicode,"17.0");
   const plural = family === "Intl.PluralRules";
   const catalog = family === "Numbering system catalogs";
-  assert.ok(minimize || casing || emoji || catalog || plural || repeated || zoneSyntax || ambiguity || emptyEra || fallback || wide || family === "Temporal" || family === "upsert" || family === "Iterator.concat" || concatStep);
+  assert.ok(collator || minimize || casing || emoji || catalog || plural || repeated || zoneSyntax || ambiguity || emptyEra || fallback || wide || family === "Temporal" || family === "upsert" || family === "Iterator.concat" || concatStep);
   if (cases.some(c => ["temporalCalendar","temporalCalendarInput","temporalCalendarClock","temporalCalendarRender","temporalCalendarMismatch","temporalWeekFields","temporalLocaleFormat","temporalStyleCheck","temporalRejectStrings","temporalRejectHelper","temporalRecord","temporalRecordHelper","temporalFuture"].includes(c.profile)))
     checkCalendars(Intl.supportedValuesOf("calendar"));
   if (cases.some(c => c.profile === "temporalAlias")) {
@@ -1067,7 +1073,11 @@ if (process.argv[1] === entry) {
         if (item.profile === "temporalCalendarMismatch") requireMismatchCalendars(row,ctx);
         const text = (mode === "strict" ? '"use strict";\n' : "") + source;
         const script = new Script(text,{ filename:row.path });
-        if (minimize) {
+        if (collator) {
+          assert.equal(preflightIntlCollatorKeys(ctx,row.path),8,row.path);
+          assert.equal(script.runInContext(ctx,{timeout:3000}),undefined,row.path);
+          assert.equal(traceIntlCollatorKeys(initialized(row),script,row.path),8,row.path);
+        } else if (minimize) {
           assert.equal(preflightIntlLocaleLikely(ctx,row.path),22,row.path);
           assert.equal(script.runInContext(ctx,{timeout:3000}),undefined,row.path);
           assert.equal(traceIntlLocaleLikely(initialized(row),script,row.path),22,row.path);
