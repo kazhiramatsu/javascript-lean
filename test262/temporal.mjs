@@ -22,6 +22,7 @@ import { traceIntlOrderObserver } from "./intl-order-observer.mjs";
 import { checkPreviousResolution, numberCatalogMetadata, observeNumberCatalog } from "./intl-catalog-numbers.mjs";
 import { preflightIntlEmptyOptions, traceIntlEmptyOptions, emptyOptionsCompletion } from "./intl-empty-options.mjs";
 import { preflightIntlPluralNotation, traceIntlPluralNotation, intlPluralNotationCount } from "./intl-plural-notation.mjs";
+import { preflightIntlPluralProperties, traceIntlPluralProperties } from "./intl-plural-properties.mjs";
 import { intlPluralProfile, intlOptionMetadata } from "./intl-native.mjs";
 import { traceIntlOptions } from "./intl-options.mjs";
 import { upsertMetadata } from "./upsert.mjs";
@@ -1027,6 +1028,10 @@ if (process.argv[1] === entry) {
           assert.equal(n,intlPluralNotationCount(row.path),row.path);
           assert.equal(script.runInContext(ctx,{timeout:3000}),undefined,row.path);
           assert.equal(traceIntlPluralNotation(initialized(row),script,row.path),n,row.path);
+        } else if (plural && item.profile === "intlPluralProperties") {
+          const locale = preflightIntlPluralProperties(ctx,row.path);
+          assert.equal(script.runInContext(ctx,{timeout:3000}),true,row.path);
+          assert.equal(traceIntlPluralProperties(initialized(row),script,row.path,locale),10,row.path);
         } else if (plural && item.profile === "intlEmptyOptionsPlural") {
           const n = preflightIntlEmptyOptions(ctx,row.path);
           emptyOptionsCompletion(ctx,row.path,script.runInContext(ctx,{timeout:1000}));

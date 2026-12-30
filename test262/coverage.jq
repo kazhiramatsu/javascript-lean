@@ -174,9 +174,11 @@ def summaryAndTools:
     .profiles.intlSupportedShape.variants + .profiles.intlSupportedSpecific.variants)
   and .numberingSystems == .summary.numberingSystems
   and .numberingSystems == {node:"v26.15.1",files:10,observations:20}
-  and .intlPlural == .summary.intlPlural and .intlPlural == {node:"v26.15.1",files:6,observations:12}
+  and .intlPlural == .summary.intlPlural and .intlPlural == {node:"v26.15.1",files:7,observations:14}
   and ([.proofs[] | select(.profile == "intlPluralNotation" and .modes == ["sloppy","strict"]) | .path] | sort) ==
     ["test/intl402/PluralRules/compactDisplay-undefined-unless-notation-compact.js","test/intl402/PluralRules/notation.js"]
+  and ([.proofs[] | select(.profile == "intlPluralProperties" and .modes == ["sloppy","strict"]) | .path] | sort) ==
+    ["test/intl402/PluralRules/prototype/resolvedOptions/properties.js"]
   and ([.proofs[] | select(.profile == "intlEmptyOptionsPlural" and .modes == ["sloppy","strict"]) | [.path,.sha256]] ==
     [["test/intl402/PluralRules/default-options-object-prototype.js","0d8dbc7f575afcee750281c78dac24a78c82042667e80a883c5fdede3b60737d"]])
   and ([.proofs[] | select(.profile == "intlResultOrderNotation" and .modes == ["sloppy","strict"]) | [.path,.sha256]] ==
@@ -1507,6 +1509,10 @@ def regularExpressionsAndScopes:
   and .profiles.smSuperAccess.files >= 3 and .profiles.smSuperAccess.variants == 2 * .profiles.smSuperAccess.files
   and .profiles.smSuperDelete.files >= 2 and .profiles.smSuperDelete.variants == 2 * .profiles.smSuperDelete.files
   and .profiles.smSuperAbsent.files >= 3 and .profiles.smSuperAbsent.variants == 2 * .profiles.smSuperAbsent.files
+  and .profiles.smSuperRefusal.files >= 1 and .profiles.smSuperRefusal.variants == 2 * .profiles.smSuperRefusal.files
+  and .profiles.smSuperRefusalSloppy.files >= 1 and .profiles.smSuperRefusalSloppy.variants == .profiles.smSuperRefusalSloppy.files
+  and .profiles.smSuperIteration.files >= 1 and .profiles.smSuperIteration.variants == 2 * .profiles.smSuperIteration.files
+  and .profiles.smSuperUpdate.files >= 1 and .profiles.smSuperUpdate.variants == 2 * .profiles.smSuperUpdate.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -1856,6 +1862,8 @@ def functionsAndEnvironments:
   and .profiles.intlPluralMembers.files >= 4 and .profiles.intlPluralMembers.variants == 2 * .profiles.intlPluralMembers.files
   and .profiles.intlPluralOrder.files >= 2 and .profiles.intlPluralOrder.variants == 2 * .profiles.intlPluralOrder.files
   and .profiles.intlPluralNotation.files >= 2 and .profiles.intlPluralNotation.variants == 2 * .profiles.intlPluralNotation.files
+  and .profiles.intlPluralTaint.files >= 1 and .profiles.intlPluralTaint.variants == 2 * .profiles.intlPluralTaint.files
+  and .profiles.intlPluralProperties.files >= 1 and .profiles.intlPluralProperties.variants == 2 * .profiles.intlPluralProperties.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files

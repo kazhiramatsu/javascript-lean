@@ -55980,5 +55980,23 @@
   "intlPluralNotation": [
     "test/intl402/PluralRules/compactDisplay-undefined-unless-notation-compact.js",
     "test/intl402/PluralRules/notation.js"
+  ],
+  "smSuperRefusal": [
+    "test/staging/sm/class/superPropNoOverwriting.js"
+  ],
+  "smSuperRefusalSloppy": [
+    "test/staging/sm/class/superPropStrictAssign.js"
+  ],
+  "smSuperIteration": [
+    "test/staging/sm/class/superPropFor.js"
+  ],
+  "smSuperUpdate": [
+    "test/staging/sm/class/superPropIncDecElem.js"
+  ],
+  "intlPluralTaint": [
+    "test/intl402/PluralRules/prototype/select/tainting.js"
+  ],
+  "intlPluralProperties": [
+    "test/intl402/PluralRules/prototype/resolvedOptions/properties.js"
   ]
 }
