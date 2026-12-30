@@ -282,6 +282,10 @@ export function markdown(summary, series, pages) {
       "**" + format(summary.dateZoned.files) + " files** (" + format(summary.dateZoned.variants) +
       " variants) check direct ZonedDateTime rejection and toLocaleString under the pinned default locale.", "",
     ] : []),
+    ...(summary.dateCalendar?.files ? [
+      "**" + format(summary.dateCalendar.files) + " files** (" + format(summary.dateCalendar.variants) +
+      " variants) cover Temporal range type and calendar errors. The two calendar cases assume Japanese calendar support and a Gregorian default.", "",
+    ] : []),
     ...(summary.datePlain?.files ? [
       "**" + format(summary.datePlain.files) + " files** (" + format(summary.datePlain.variants) +
       " variants) check six time zone name styles on Plain values under observed en-US, UTC and numeric pattern conditions.", "",

@@ -2,7 +2,7 @@
 # Every group runs against the same receipt and must succeed.
 def summaryAndTools:
   def temporalGroup:
-    startswith("temporal") or . == "intlDurationTemporal" or . == "intlDateKind" or . == "intlDateZoned" or . == "intlDatePlainParts" or . == "intlDatePlainText" or . == "intlDurationTemporalParts";
+    startswith("temporal") or . == "intlDurationTemporal" or . == "intlDateKind" or . == "intlDateZoned" or . == "intlDateCalendar" or . == "intlDatePlainParts" or . == "intlDatePlainText" or . == "intlDurationTemporalParts";
   def temporalProgram:
     startswith("test/built-ins/Temporal/") or startswith("test/intl402/Temporal/") or startswith("test/built-ins/Date/prototype/toTemporalInstant/") or
     test("^test/intl402/DateTimeFormat/prototype/(formatRange|formatRangeToParts)/(fails-on-distinct-temporal-types|to-datetime-formattable-with-different-arg-kinds)[.]js$") or
@@ -89,6 +89,8 @@ def summaryAndTools:
   and .summary.dateKind.files == .profiles.intlDateKind.files
   and .summary.dateZoned == {files:4,variants:8}
   and .summary.dateZoned.files == .profiles.intlDateZoned.files
+  and .summary.dateCalendar == {files:3,variants:6}
+  and .summary.dateCalendar == (.profiles.intlDateCalendar | {files,variants})
   and .summary.datePlain == {files:20,variants:40}
   and .summary.datePlain.files == (.profiles.intlDatePlainParts.files + .profiles.intlDatePlainText.files)
   and .summary.dateEdge == {files:4,variants:8}
@@ -1445,6 +1447,7 @@ def regularExpressionsAndScopes:
   and .profiles.smSuperProxy.files >= 1 and .profiles.smSuperProxy.variants == 2 * .profiles.smSuperProxy.files
   and .profiles.smSuperSyntax.files >= 1 and .profiles.smSuperSyntax.variants == 2 * .profiles.smSuperSyntax.files
   and .profiles.smSuperOnce.files >= 1 and .profiles.smSuperOnce.variants == 2 * .profiles.smSuperOnce.files
+  and .profiles.smSuperSpread.files >= 2 and .profiles.smSuperSpread.variants == 2 * .profiles.smSuperSpread.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -1763,6 +1766,7 @@ def functionsAndEnvironments:
   and .profiles.intlDateFraction.files >= 4 and .profiles.intlDateFraction.variants == 2 * .profiles.intlDateFraction.files
   and .profiles.intlDateCollapse.files >= 2 and .profiles.intlDateCollapse.variants == 2 * .profiles.intlDateCollapse.files
   and .profiles.intlDateUpdate.files >= 2 and .profiles.intlDateUpdate.variants == 2 * .profiles.intlDateUpdate.files
+  and .profiles.intlDateCalendar.files >= 3 and .profiles.intlDateCalendar.variants == 2 * .profiles.intlDateCalendar.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files

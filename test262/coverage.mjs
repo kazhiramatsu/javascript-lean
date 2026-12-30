@@ -33,6 +33,7 @@ import { intlDurationTemporalSite, intlDurationTemporalMetadata } from "./intl-d
 import { intlDurationComponentsSite, intlDurationComponentsMetadata } from "./intl-duration-components.mjs";
 import { intlDateKindSite, intlDateKindMetadata } from "./intl-date-kind.mjs";
 import { intlDateZonedSite, intlDateZonedMetadata } from "./intl-date-zoned.mjs";
+import { intlDateCalendarSite, intlDateCalendarMetadata } from "./intl-date-calendar.mjs";
 import { intlDatePlainProfile, intlDatePlainMetadata } from "./intl-date-plain.mjs";
 import { intlDateEdgeSite, intlDateEdgeMetadata } from "./intl-date-edge.mjs";
 import { intlDateStringSite, intlDateStringMetadata } from "./intl-date-string.mjs";
@@ -361,6 +362,7 @@ const measuredProfiles = [
   [intlDurationComponentsSite, ["intlDurationComponents"], intlDurationComponentsMetadata, "durationComponents"],
   [intlDateKindSite, ["intlDateKind"], intlDateKindMetadata, "dateKind"],
   [intlDateZonedSite, ["intlDateZoned"], intlDateZonedMetadata, "dateZoned"],
+  [intlDateCalendarSite, ["intlDateCalendar"], intlDateCalendarMetadata, "dateCalendar"],
   [intlDatePlainProfile, ["intlDatePlainParts","intlDatePlainText"], intlDatePlainMetadata, "datePlain"],
   [intlDateEdgeSite, ["intlDateEdge"], intlDateEdgeMetadata, "dateEdge"],
   [intlDateStringSite, ["intlDateString"], intlDateStringMetadata, "dateString"],
