@@ -5,10 +5,13 @@ def summaryAndTools:
     startswith("temporal") or . == "intlDurationTemporal" or . == "intlDateKind" or . == "intlDateZoned" or . == "intlDateCalendar" or . == "intlDatePlainParts" or . == "intlDatePlainText" or . == "intlDurationTemporalParts";
   def temporalProgram:
     startswith("test/built-ins/Temporal/") or startswith("test/intl402/Temporal/") or startswith("test/built-ins/Date/prototype/toTemporalInstant/") or
+    (startswith("test/intl402/") and (
     test("^test/intl402/DateTimeFormat/prototype/(formatRange|formatRangeToParts)/(fails-on-distinct-temporal-types|to-datetime-formattable-with-different-arg-kinds)[.]js$") or
+    test("^test/intl402/DateTimeFormat/prototype/(formatRange|formatRangeToParts)/temporal-objects-throws-with-different-calendars[.]js$") or
+    test("^test/intl402/DateTimeFormat/prototype/formatRangeToParts/temporal-objects-throws-typeerror-with-dissimilar-types[.]js$") or
     test("^test/intl402/DateTimeFormat/prototype/(format|formatToParts|formatRange|formatRangeToParts)/temporal-zoneddatetime-not-supported[.]js$") or
     test("^test/intl402/DateTimeFormat/prototype/(format|formatToParts|formatRange|formatRangeToParts)/temporal-plain(date|datetime|time|monthday|yearmonth)-formatting-timezonename[.]js$") or
-    test("^test/intl402/DurationFormat/prototype/(format|formatToParts)/(taint-temporal-duration-prototype|temporal-duration-(object|string)-arg)[.]js$");
+    test("^test/intl402/DurationFormat/prototype/(format|formatToParts)/(taint-temporal-duration-prototype|temporal-duration-(object|string)-arg)[.]js$")));
   .schema == "js-lean.test262/1" and .ok and .threads == 1
   and .lean == "4.37.1" and .node == "v25.2.1"
   and .summary.totals.files == 54112 and .summary.totals.variants == 103972

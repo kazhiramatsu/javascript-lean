@@ -18633,22 +18633,7 @@ function compareCases(work, diagnose = false) {
     }
   }
   if (failures.length) throw new AggregateError(failures, "Script comparisons failed");
-  const localeCases = work.cases.filter(c => localeCaseProfile(c.profile));
-  const localeASCII = localeCases.length ? {
-    files:localeCases.length, variants:localeCases.reduce((n,c) => n + c.row.modes.length,0),
-    locale:"en-US", unicode:process.versions.unicode, lower:15, upper:15,
-  } : null;
-  const literals = work.cases.filter(c => c.profile === "stringLocaleUnicode");
-  const localeUnicode = literals.length ? {
-    files:literals.length, variants:0, locale:"en-US", unicode:process.versions.unicode, lower:0, upper:0,
-  } : null;
-  for (const {row} of literals) {
-    const {lower,upper} = localeUnicodeCounts(row.path);
-    localeUnicode.variants += row.modes.length;
-    localeUnicode.lower += lower * row.modes.length;
-    localeUnicode.upper += upper * row.modes.length;
-  }
-  return { observations, localeASCII, localeUnicode, temporal, emoji17, intlPlural, numberingSystems, upsert, immutable, shadowRealm, iteratorConcat, dormantObservations, activeObservations, optionObservations,
+  return { observations, temporal, emoji17, intlPlural, numberingSystems, upsert, immutable, shadowRealm, iteratorConcat, dormantObservations, activeObservations, optionObservations,
     asyncObservations, moduleObservations, asyncModuleObservations };
 }
 
@@ -18757,7 +18742,7 @@ export async function probe(work, names, closure, jobs, isolate = false) {
     tools.review.requireSuccess();
     return {};
   });
-  const summary = compareCases({ cases, inventory: work.inventory }, true);
+  const summary = summarizeComparisons(cases,compareCases({ cases, inventory: work.inventory }, true));
   assert.equal(summary.observations, cases.reduce((n,c) => n + c.row.modes.length, 0));
   let disagreements = 0;
   const failures = [];
@@ -18778,12 +18763,38 @@ export async function probe(work, names, closure, jobs, isolate = false) {
     files: cases.length, batches: tasks.length, modules: modules.length, checks: checks.length, ...summary };
 }
 
+// Worker threads return receipts for ordinary Scripts, while the controller
+// handles the specialized cases. Summarize locale checks once, after both
+// sets of observations have been verified against their assignments.
+export function summarizeComparisons(cases, summary, scriptTiming) {
+  const observations = summary.observations + (scriptTiming?.observations ?? 0);
+  assert.equal(observations,cases.reduce((n,c) => n + c.row.modes.length,0),
+    "incomplete Script observations");
+  const localeCases = cases.filter(c => localeCaseProfile(c.profile));
+  const localeASCII = localeCases.length ? {
+    files:localeCases.length, variants:localeCases.reduce((n,c) => n + c.row.modes.length,0),
+    locale:"en-US", unicode:process.versions.unicode, lower:15, upper:15,
+  } : null;
+  const literals = cases.filter(c => c.profile === "stringLocaleUnicode");
+  const localeUnicode = literals.length ? {
+    files:literals.length, variants:0, locale:"en-US", unicode:process.versions.unicode, lower:0, upper:0,
+  } : null;
+  for (const {row} of literals) {
+    const {lower,upper} = localeUnicodeCounts(row.path);
+    localeUnicode.variants += row.modes.length;
+    localeUnicode.lower += lower * row.modes.length;
+    localeUnicode.upper += upper * row.modes.length;
+  }
+  return { ...summary, observations, localeASCII, localeUnicode,
+    ...(scriptTiming ? {scriptTiming} : {}) };
+}
+
 export async function verify(work, parts) {
   // No engine code is started before collect has verified all kernel receipts.
   const result = collect(work.schedule, work.environment, parts);
   const start = performance.now();
   if (work.schedule.workers === 1) {
-    const summary = compareRemaining(work,result);
+    const summary = summarizeComparisons(work.cases,compareRemaining(work,result));
     return { ...summary, engineMs: Math.round(performance.now() - start) };
   }
   const scripts = [], special = [];
@@ -18792,8 +18803,8 @@ export async function verify(work, parts) {
     compareScripts(scripts,work.inventory.harness),
     Promise.resolve().then(() => compareRemaining({ ...work, cases: special },result,work.cases))
   ]);
-  return { ...summary, observations: summary.observations + scriptTiming.observations,
-    scriptTiming, engineMs: Math.round(performance.now() - start) };
+  return { ...summarizeComparisons(work.cases,summary,scriptTiming),
+    engineMs: Math.round(performance.now() - start) };
 }
 
 function compareRemaining(work, result, allCases = work.cases) {
