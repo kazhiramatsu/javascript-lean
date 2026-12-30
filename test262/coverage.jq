@@ -1386,6 +1386,8 @@ def regularExpressionsAndScopes:
   and .profiles.smStrictPutSloppy.files >= 1 and .profiles.smStrictPutSloppy.variants == .profiles.smStrictPutSloppy.files
   and .profiles.smStrictGet.files >= 1 and .profiles.smStrictGet.variants == 2 * .profiles.smStrictGet.files
   and .profiles.smStrictMethod.files >= 1 and .profiles.smStrictMethod.variants == 2 * .profiles.smStrictMethod.files
+  and .profiles.smStrictBindings.files >= 2 and .profiles.smStrictBindings.variants == 2 * .profiles.smStrictBindings.files
+  and .profiles.smStrictBindingsSloppy.files >= 1 and .profiles.smStrictBindingsSloppy.variants == .profiles.smStrictBindingsSloppy.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files

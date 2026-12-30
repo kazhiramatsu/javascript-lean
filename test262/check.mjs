@@ -6935,8 +6935,11 @@ const modules = [
   "Test262TemporalHalfPointDefault", "Test262TemporalHalfPointMeasure",
   "Test262TemporalHalfPointRun", "Test262TemporalHalfPointProgram",
   "Test262TemporalHalfPointRead", "Test262TemporalHalfPointVerified", "Test262TemporalHalfPoint",
+  "Test262SmStrictBindingsRead", "Test262SmStrictBindingsCells", "Test262SmStrictBindingsFunction",
+  "Test262SmStrictBindingsCallee", "Test262SmStrictBindings",
 ];
 const checks = [
+  "Test262SmStrictBindingsTests",
   "Test262TemporalHalfPointTests",
   "Test262SmStrictMethodTests",
   "Test262SmStrictGetTests",
@@ -10377,6 +10380,8 @@ const profiles = {
   smStrictPutSloppy: { phase: "positive", template: "SmStrictPutSloppy" },
   smStrictGet: { phase: "positive", template: "SmStrictGet" },
   smStrictMethod: { phase: "positive", template: "SmStrictMethod" },
+  smStrictBindings: { phase: "positive", template: "SmStrictBindings" },
+  smStrictBindingsSloppy: { phase: "positive", template: "SmStrictBindingsSloppy" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -18478,6 +18483,7 @@ export function selectorFor(kind) {
   if (kind === "smStrictPut" || kind === "smStrictPutSloppy") return "test262/SuggestSm.lean";
   if (kind === "smStrictGet") return "test262/SuggestSm.lean";
   if (kind === "smStrictMethod") return "test262/SuggestSm.lean";
+  if (kind === "smStrictBindings" || kind === "smStrictBindingsSloppy") return "test262/SuggestSm.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";
