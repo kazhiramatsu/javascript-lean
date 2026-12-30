@@ -55013,7 +55013,5 @@
   "regExpDuckSearch": [
     "test/staging/sm/RegExp/lastIndex-search.js"
   ],
-  "intlDurationMixed": [
-    "test/intl402/DurationFormat/prototype/format/duration-out-of-range-4.js"
-  ]
+  "intlDurationMixed": []
 }

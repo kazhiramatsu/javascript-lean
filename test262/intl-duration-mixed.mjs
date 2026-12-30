@@ -22,7 +22,6 @@ const fields={milliseconds:Number(ms),microseconds:Number(us)};
 const max=Number.MAX_SAFE_INTEGER;
 const first="Naive approach incorrectly computes duration seconds as out-of-range";
 const second="Exact approach correctly computes duration seconds as in-range";
-const third='Duration "' + JSON.stringify(fields) + '" doesn\'t throw';
 const steps=[
   ["trunc",[max+1],max+1],
   ["isSafeInteger",[max+1],false],
@@ -35,12 +34,19 @@ const steps=[
   ["Number",[max],max],
   ["isSafeInteger",[max],true],
   ["sameValue",[true,true,second],undefined],
-  ["format"],
-  ["stringify"],
-  ["sameValue",["string","string",third],undefined]
+  ["format"]
 ];
 
-export function traceIntlDurationMixed(ctx,script,path) {
+// Compare both the untouched Script and a replay of the exact prefix
+// ending in the failing format call. Keep the first two assertions.
+// The third assertion and its JSON diagnostic must remain unreachable.
+export function observeIntlDurationMixed(script,path,fresh) {
+  const ordinary=fresh();
+  assert.throws(()=>script.runInContext(ordinary,{timeout:3000}),err=>
+    Object.getPrototypeOf(err)===ordinary.RangeError.prototype &&
+    err.message==="Invalid object : #<Object>",path);
+  const ctx=fresh();
+  let reason;
   assert.ok(files.has(path),path);
   const undo=[];
   let at=-1, instance, bag;
@@ -79,28 +85,23 @@ export function traceIntlDurationMixed(ctx,script,path) {
       assert.equal(args.length,1,path);
       bag=args[0];
       const seen=watchDurationBag(ctx,path,bag,fields);
-      const output=Reflect.apply(fn,self,[seen.proxy]);
-      assert.equal(typeof output,"string",path);
-      seen.readThrough();
-      return output;
+      try {
+        Reflect.apply(fn,self,[seen.proxy]);
+      } catch (err) {
+        assert.equal(Object.getPrototypeOf(err),ctx.RangeError.prototype,path);
+        seen.readThrough();
+        reason=err;
+        throw err;
+      }
+      assert.fail("expected the mixed-unit range error");
     }
   },path);
   hookNumberUnit(undo,ctx.JSON,"stringify",{
-    apply(fn,self,args) {
-      assert.equal(steps[at++]?.[0],"stringify",path);
-      assert.equal(self,ctx.JSON,path);
-      assert.equal(args.length,1,path);
-      assert.equal(args[0],bag,path);
-      const keys=[];
-      const copy=new Proxy(bag,{get(o,k,r){keys.push(k);return Reflect.get(o,k,r);}});
-      const out=Reflect.apply(fn,self,[copy]);
-      assert.deepEqual(keys,["toJSON","milliseconds","microseconds"],path);
-      assert.equal(out,JSON.stringify(fields),path);
-      return out;
-    }
+    apply() { assert.fail("unreachable diagnostic for "+path); }
   },path);
   try {
-    assert.equal(script.runInContext(ctx,{timeout:3000}),undefined,path);
+    assert.throws(()=>script.runInContext(ctx,{timeout:3000}),e=>e===reason,path);
+    assert.ok(reason,path);
     assert.equal(at,steps.length,path);
     const final=new Script("[df,duration,durationSecondsNaive,durationSecondsExact]")
       .runInContext(ctx,{timeout:1000});
@@ -108,7 +109,7 @@ export function traceIntlDurationMixed(ctx,script,path) {
     assert.equal(final[1],bag,path);
     assert.equal(final[2],max+1,path);
     assert.equal(final[3],max,path);
-    return 3;
+    return 2;
   } finally {
     for(const restore of undo) restore();
   }

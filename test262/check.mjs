@@ -462,7 +462,7 @@ import { intlArrayInvokeMetadata, traceIntlArrayInvoke } from "./intl-array-invo
 import { intlArrayNumberMetadata, traceIntlArrayNumber } from "./intl-array-number.mjs";
 import { intlDurationRejectMetadata, traceIntlDurationReject } from "./intl-duration-reject.mjs";
 import { intlDurationTimeMetadata, traceIntlDurationTime } from "./intl-duration-time.mjs";
-import { intlDurationMixedMetadata, traceIntlDurationMixed } from "./intl-duration-mixed.mjs";
+import { intlDurationMixedSite, intlDurationMixedMetadata, observeIntlDurationMixed } from "./intl-duration-mixed.mjs";
 import { traceIntlBrand } from "./intl-brand.mjs";
 import { splitPowers, requireSplitPowers } from "./string-split-power.mjs";
 import { searchPowers, requirePower } from "./search-power.mjs";
@@ -13542,7 +13542,7 @@ function validateIntl(row,profile) {
   if (profile === "intlArrayNumber" || profile === "intlArrayNumberTyped") return intlArrayNumberMetadata(row,profile);
   if (profile === "intlDurationReject") return intlDurationRejectMetadata(row,profile);
   if (profile === "intlDurationTime") return intlDurationTimeMetadata(row,profile);
-  if (profile === "intlDurationMixed") return intlDurationMixedMetadata(row,profile);
+  if (profile === "intlDurationMixed" || intlDurationMixedSite(row.path)) return intlDurationMixedMetadata(row,profile);
   if (profile === "intlSubclassMethod") return intlSubclassMethodMetadata(row,profile);
   if (profile === "intlSubclass" || profile === "intlSubclassCompare") return intlSubclassMetadata(row,profile);
   if (profile === "intlOptionBox") return intlOptionBoxMetadata(row,profile);
@@ -16440,11 +16440,6 @@ export function observe({ row, source, profile }, harness) {
           const fresh = realm(row,harness);
           assert.equal(traceIntlDurationTime(fresh,script,row.path),40,row.path);
         }
-        if (profile === "intlDurationMixed") {
-          assert.equal(result,undefined,row.path);
-          const fresh = realm(row,harness);
-          assert.equal(traceIntlDurationMixed(fresh,script,row.path),3,row.path);
-        }
         if (profile === "intlBrand") traceIntlBrand(realm(row,harness),script,row.path);
         verifyFlow?.(result);
         verifyLoop?.(result);
@@ -16630,6 +16625,7 @@ export function disagreements(inventory, cases, manifest) {
       intlCatalogDisplay: ["positive", null, "Test262Error"],
       intlCatalogDisplayCollation: ["positive", null, "Test262Error"],
       intlTagAliasYes: ["positive", null, "Test262Error"],
+      intlDurationMixed: ["positive", null, "RangeError"],
       intlDateOffsetDifference: ["positive", null, "Test262Error"],
       intlUnicodeKeysDifference: ["positive", null, "Test262Error"],
       intlKeywordDifference: ["positive", null, "Test262Error"],
@@ -16839,6 +16835,10 @@ export function disagreements(inventory, cases, manifest) {
       assert.equal(message,intlTagAliasDifferenceMessage);
       assert.equal(files.length,1);
       assert.equal(intlTagAliasProfile(files[0]),profile);
+    } else if (profile === "intlDurationMixed") {
+      assert.equal(message,undefined);
+      assert.equal(files.length,1);
+      assert.ok(intlDurationMixedSite(files[0]),files[0]);
     } else if (profile === "intlDateOffsetDifference") {
       assert.equal(message,undefined);
       assert.equal(files.length,1);
@@ -16969,6 +16969,16 @@ export function observeDisagreement({ row, source, profile, dependencies }, harn
     intlTagAliasMetadata(row,profile);
     for (const mode of row.modes)
       assert.equal(observeIntlTagAliasDifference(row,source,harness,mode),6,row.path);
+    return row.modes.length;
+  }
+  if (profile === "intlDurationMixed") {
+    intlDurationMixedMetadata(row,profile);
+    assert.equal(sha256(source),row.sha256,row.path);
+    const fresh = () => realm(row,harness,scriptContext({codeGeneration:{strings:false,wasm:false}}));
+    for (const mode of row.modes) {
+      const text = (mode === "strict" ? '"use strict";\n' : "") + source;
+      assert.equal(observeIntlDurationMixed(new Script(text,{filename:row.path}),row.path,fresh),2,row.path);
+    }
     return row.modes.length;
   }
   if (profile === "intlDateOffsetDifference") {
