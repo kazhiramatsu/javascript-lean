@@ -79,6 +79,7 @@ import Test262IntlLocaleSlot
 import Test262IntlLocaleOriginal
 import Test262IntlSign
 import Test262IntlSignParts
+import Test262IntlExponent
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -785,6 +786,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlSignParts.lexAll body | none
     let xs ← IntlSignParts.parse ts
     guard (IntlSignParts.verify xs)
+    return kind
+  | ["intlExponent"] => do
+    guard (headerOK header)
+    let .ok ts := IntlExponent.lexAll body | none
+    let xs ← IntlExponent.parse ts
+    guard (IntlExponent.verify xs)
     return kind
   | ["intlSurface"] => do
     guard (headerOK header)

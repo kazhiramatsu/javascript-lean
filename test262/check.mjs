@@ -271,6 +271,7 @@ import { traceHarnessRoster } from "./harness-roster.mjs";
 import { traceHarnessColumns } from "./harness-columns.mjs";
 import { traceHarnessFacts } from "./harness-facts.mjs";
 import { traceHarnessDates } from "./harness-dates.mjs";
+import { traceHarnessRelative } from "./harness-relative.mjs";
 import { traceHarnessDeep } from "./harness-deep.mjs";
 import { traceHarnessSelf } from "./harness-self.mjs";
 import { loopProfileFor, forOfProfile, forOfMetadata, forOfPlan } from "./for-of.mjs";
@@ -406,6 +407,7 @@ import { intlLocaleSlotMetadata, traceIntlLocaleSlot } from "./intl-locale-slot.
 import { intlLocaleOriginalMetadata, traceIntlLocaleOriginal } from "./intl-locale-original.mjs";
 import { intlSignMetadata, preflightIntlSign, traceIntlSign } from "./intl-sign.mjs";
 import { intlSignPartsMetadata, preflightIntlSignParts, traceIntlSignParts } from "./intl-sign-parts.mjs";
+import { intlExponentMetadata, preflightIntlExponent, traceIntlExponent } from "./intl-exponent.mjs";
 import { traceIntlBrand } from "./intl-brand.mjs";
 import { splitPowers, requireSplitPowers } from "./string-split-power.mjs";
 import { searchPowers, requirePower } from "./search-power.mjs";
@@ -6412,8 +6414,17 @@ const modules = [
   "Test262HarnessFactsHex", "Test262HarnessFactsLocale", "Test262HarnessFactsRun",
   "Test262HarnessFactsRead", "Test262HarnessFacts",
   "Test262HarnessDates",
+  "Test262HarnessRelativeError", "Test262HarnessRelativeClock", "Test262HarnessRelativeRun",
+  "Test262HarnessRelativeRead", "Test262HarnessRelative",
+  "ObjectIntlExponentGrid", "ObjectIntlExponentCompute", "ObjectIntlExponentInput",
+  "ObjectIntlExponentNotation", "ObjectIntlExponentBound", "Test262IntlExponentAnswer",
+  "Test262IntlExponentLex", "Test262IntlExponentRows", "Test262IntlExponentRead",
+  "Test262IntlExponentOutput", "Test262IntlExponentNumber", "Test262IntlExponentRun",
+  "Test262IntlExponent",
 ];
 const checks = [
+  "Test262IntlExponentTests",
+  "Test262HarnessRelativeTests",
   "Test262HarnessDatesTests",
   "Test262HarnessFactsTests",
   "Test262RegExpNewTargetAudit", "Test262RegExpNewTargetBoundary", "Test262RegExpNewTargetOrdinary",
@@ -9632,6 +9643,7 @@ const profiles = {
   harnessFactsLimit: { phase: "positive", template: "HarnessFactsLimit", includes: ["tcoHelper.js"] },
   harnessFactsLocale: { phase: "positive", template: "HarnessFactsLocale", includes: ["testIntl.js"] },
   harnessDates: { phase: "positive", template: "HarnessDates", includes: ["dateConstants.js"] },
+  harnessRelative: { phase: "positive", template: "HarnessRelative", includes: ["assertRelativeDateMs.js"] },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -10899,6 +10911,7 @@ const profiles = {
   intlLocaleOriginal: { phase: "positive", template: "IntlLocaleOriginal" },
   intlSign: { phase: "positive", template: "IntlSign" },
   intlSignParts: { phase: "positive", template: "IntlSignParts" },
+  intlExponent: { phase: "positive", template: "IntlExponent" },
   intlProperty: { phase: "positive", template: "IntlProperty", includes: ["propertyHelper.js"] },
   arrayPrepare: { phase: "positive", template: "ArrayPrepare" },
   regExpWide: { phase: "positive", template: "RegExpWide" },
@@ -12081,6 +12094,16 @@ function methodEdition(path) {
 }
 
 const intlFeaturePaths = new Map([
+  ["test/intl402/NumberFormat/prototype/format/engineering-scientific-de-DE.js","intlExponent"],
+  ["test/intl402/NumberFormat/prototype/format/engineering-scientific-en-US.js","intlExponent"],
+  ["test/intl402/NumberFormat/prototype/format/engineering-scientific-ja-JP.js","intlExponent"],
+  ["test/intl402/NumberFormat/prototype/format/engineering-scientific-ko-KR.js","intlExponent"],
+  ["test/intl402/NumberFormat/prototype/format/engineering-scientific-zh-TW.js","intlExponent"],
+  ["test/intl402/NumberFormat/prototype/formatToParts/engineering-scientific-de-DE.js","intlExponent"],
+  ["test/intl402/NumberFormat/prototype/formatToParts/engineering-scientific-en-US.js","intlExponent"],
+  ["test/intl402/NumberFormat/prototype/formatToParts/engineering-scientific-ja-JP.js","intlExponent"],
+  ["test/intl402/NumberFormat/prototype/formatToParts/engineering-scientific-ko-KR.js","intlExponent"],
+  ["test/intl402/NumberFormat/prototype/formatToParts/engineering-scientific-zh-TW.js","intlExponent"],
   ["test/intl402/NumberFormat/prototype/formatToParts/signDisplay-currency-de-DE.js","intlSignParts"],
   ["test/intl402/NumberFormat/prototype/formatToParts/signDisplay-currency-en-US.js","intlSignParts"],
   ["test/intl402/NumberFormat/prototype/formatToParts/signDisplay-currency-ja-JP.js","intlSignParts"],
@@ -12656,7 +12679,7 @@ const intlFeaturePaths = new Map([
   ["test/intl402/PluralRules/undefined-newtarget-throws.js","intlConstructionHelper"],
 ]);
 const intlFeatureProfiles = new Set(intlFeaturePaths.values());
-const intlProfiles = new Set(["intlSignParts","intlSign","intlLocaleOriginal","intlLocaleSlot","intlLocaleSlotArray","intlTransform","intlTransformRFC","intlTagBase","intlTagAlias","intlTagAliasRegion","intlTagAliasZone","intlTagAliasYes","intlTagOrder","intlLanguageId","intlPreference","intlPreferenceFeature","intlUnicodeKeysDifference","intlUnicodeKeys","intlKeywordDifference","intlKeyword","intlConstructorLocales","intlSubclassMethod","intlSubclass","intlSubclassCompare","intlOptionBox","intlEmptyOptions","intlEmptyOptionsPlural","intlEmptyOptionsYear","intlSnapshot","intlSnapshotProperty","intlCatalogDisplay","intlCatalogDisplayHelper","intlCatalogDisplayCollation","intlCatalogDisplayZone","intlCatalogKeys","intlCatalogKeysCompare","intlCatalogShape","intlCatalogShapeHelper","intlCatalogEntry","intlCatalogEntryHelper","intlNumeral","intlRegion","intlProbeRecord","intlProbeRecordData","intlFirstDay","intlLocaleInfo","intlLocaleInfoCompare","intlLocaleInfoData","intlListRender","intlDecimalRound","intlDigitCoercion","intlDigitReads","intlDigitOptions","intlSupportedShape","intlSupportedSpecific","intlAvailable","intlAvailableHelper","intlDateErrors","intlUnboundMethods","intlInvalidOptions","intlReceiverCalls","intlRangeErrors","intlResultOrder","intlResultOrderExtensions","intlResultOrderMatched","intlResultOrderNotation","intlLocaleLength","intlLocaleLengthArray","intlInstance","intlPoisonTarget","intlSegmentIndex","intlSegments","intlSegmentsProperty","intlFallback","intlFallbackProperty","intlFallbackRealm","intlLegacy","intlIterable","intlIterableArray","intlTaintedIndex","intlSupportedOptions","intlSupportedDefault","intlSupportedLists","intlCanonicalReturn","intlCanonicalReturnArray","intlCanonicalReturnProperty","intlCanonicalEffects","intlCanonicalEffectsArray","intlCanonical","intlCanonicalArray","intlRelativeMatch","intlRelative","intlSupportedEmpty","intlSupportedEmptyArray","intlLocaleRange","intlLocaleRangeWeek","intlLocaleRangeVariants","intlLanguageTags","intlLanguageTagsTable","intlLocaleErrors","intlDisplayErrors","intlResolved","intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
+const intlProfiles = new Set(["intlExponent","intlSignParts","intlSign","intlLocaleOriginal","intlLocaleSlot","intlLocaleSlotArray","intlTransform","intlTransformRFC","intlTagBase","intlTagAlias","intlTagAliasRegion","intlTagAliasZone","intlTagAliasYes","intlTagOrder","intlLanguageId","intlPreference","intlPreferenceFeature","intlUnicodeKeysDifference","intlUnicodeKeys","intlKeywordDifference","intlKeyword","intlConstructorLocales","intlSubclassMethod","intlSubclass","intlSubclassCompare","intlOptionBox","intlEmptyOptions","intlEmptyOptionsPlural","intlEmptyOptionsYear","intlSnapshot","intlSnapshotProperty","intlCatalogDisplay","intlCatalogDisplayHelper","intlCatalogDisplayCollation","intlCatalogDisplayZone","intlCatalogKeys","intlCatalogKeysCompare","intlCatalogShape","intlCatalogShapeHelper","intlCatalogEntry","intlCatalogEntryHelper","intlNumeral","intlRegion","intlProbeRecord","intlProbeRecordData","intlFirstDay","intlLocaleInfo","intlLocaleInfoCompare","intlLocaleInfoData","intlListRender","intlDecimalRound","intlDigitCoercion","intlDigitReads","intlDigitOptions","intlSupportedShape","intlSupportedSpecific","intlAvailable","intlAvailableHelper","intlDateErrors","intlUnboundMethods","intlInvalidOptions","intlReceiverCalls","intlRangeErrors","intlResultOrder","intlResultOrderExtensions","intlResultOrderMatched","intlResultOrderNotation","intlLocaleLength","intlLocaleLengthArray","intlInstance","intlPoisonTarget","intlSegmentIndex","intlSegments","intlSegmentsProperty","intlFallback","intlFallbackProperty","intlFallbackRealm","intlLegacy","intlIterable","intlIterableArray","intlTaintedIndex","intlSupportedOptions","intlSupportedDefault","intlSupportedLists","intlCanonicalReturn","intlCanonicalReturnArray","intlCanonicalReturnProperty","intlCanonicalEffects","intlCanonicalEffectsArray","intlCanonical","intlCanonicalArray","intlRelativeMatch","intlRelative","intlSupportedEmpty","intlSupportedEmptyArray","intlLocaleRange","intlLocaleRangeWeek","intlLocaleRangeVariants","intlLanguageTags","intlLanguageTagsTable","intlLocaleErrors","intlDisplayErrors","intlResolved","intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
 
 function validateIntl(row,profile) {
   if (intlFeaturePaths.has(row.path) || intlFeatureProfiles.has(profile))
@@ -12800,6 +12823,7 @@ function validateIntl(row,profile) {
   if (profile === "intlLocaleOriginal") return intlLocaleOriginalMetadata(row,profile);
   if (profile === "intlSign") return intlSignMetadata(row,profile);
   if (profile === "intlSignParts") return intlSignPartsMetadata(row,profile);
+  if (profile === "intlExponent") return intlExponentMetadata(row,profile);
   if (profile === "intlSubclassMethod") return intlSubclassMethodMetadata(row,profile);
   if (profile === "intlSubclass" || profile === "intlSubclassCompare") return intlSubclassMetadata(row,profile);
   if (profile === "intlOptionBox") return intlOptionBoxMetadata(row,profile);
@@ -15484,6 +15508,12 @@ export function observe({ row, source, profile }, harness) {
           assert.equal(result,undefined,row.path);
           traceIntlSignParts(realm(row,harness),script,row.path);
         }
+        if (profile === "intlExponent") {
+          assert.equal(result,undefined,row.path);
+          const fresh = realm(row,harness);
+          preflightIntlExponent(fresh,row.path);
+          assert.equal(traceIntlExponent(fresh,script,row.path),22,row.path);
+        }
         if (profile === "intlBrand") traceIntlBrand(realm(row,harness),script,row.path);
         verifyFlow?.(result);
         verifyLoop?.(result);
@@ -15501,6 +15531,7 @@ export function observe({ row, source, profile }, harness) {
         if (profile === "harnessColumns") traceHarnessColumns(realm(row,harness),script,row.path);
         if (profile.startsWith("harnessFacts")) traceHarnessFacts(realm(row,harness),script,row.path);
         if (profile === "harnessDates") traceHarnessDates(realm(row,harness),script,row.path);
+        if (profile === "harnessRelative") traceHarnessRelative(realm(row,harness),script,row.path);
         if (profile === "harnessDeep") traceHarnessDeep(realm(row,harness),script,row.path);
         if (profile === "harnessSelf") traceHarnessSelf(realm(row,harness),script,row.path);
         verifyRegExpEval?.();
@@ -16125,7 +16156,7 @@ export async function prove(work, worker = 0, onProgress = () => {}, jobs = 1) {
     collectFailures: process.env.TEST262_REVIEW === "1" };
   const result = await checkScheduled(config, jobs, async tools => {
     if (assigned.some(task => ["dateConstantUse","harnessDates"].includes(task.profile))) stageDateConstants(tools.dir,work.inventory.harness);
-    if (assigned.some(task => task.profile === "dateRelative")) stageRelativeDate(tools.dir,work.inventory.harness);
+    if (assigned.some(task => ["dateRelative","harnessRelative"].includes(task.profile))) stageRelativeDate(tools.dir,work.inventory.harness);
     if (assigned.some(task => task.profile === templateTailProfile || callTailProfile(task.profile) || tailPositionProfile(task.profile))) stageTailHelper({...tools,harness:work.inventory.harness});
     const harnessProofs = needsConversions(assigned)
       ? proveConversions({ ...tools, harness: work.inventory.harness }) : undefined;
@@ -16322,7 +16353,7 @@ export async function probe(work, names, closure, jobs, isolate = false) {
   console.error("Focused replay:", cases.length, "files,", separate.length, "disagreements,", tasks.length, "batches,", modules.length, "modules,", checks.length, "audits");
   await checkScheduled({ modules, checks, collectFailures: true }, jobs, async tools => {
     if (tasks.some(task => ["dateConstantUse","harnessDates"].includes(task.profile))) stageDateConstants(tools.dir,work.inventory.harness);
-    if (tasks.some(task => task.profile === "dateRelative")) stageRelativeDate(tools.dir,work.inventory.harness);
+    if (tasks.some(task => ["dateRelative","harnessRelative"].includes(task.profile))) stageRelativeDate(tools.dir,work.inventory.harness);
     if (tasks.some(task => task.profile === templateTailProfile || callTailProfile(task.profile) || tailPositionProfile(task.profile))) stageTailHelper({...tools,harness:work.inventory.harness});
     if (needsConversions(tasks)) proveConversions({ ...tools, harness: work.inventory.harness });
     const prelude = compilePrelude(tools);
@@ -16946,6 +16977,7 @@ export function selectorFor(kind) {
   if (kind === "harnessColumns") return "test262/SuggestScalar.lean";
   if (["harnessFactsHex","harnessFactsNaN","harnessFactsLimit","harnessFactsLocale"].includes(kind)) return "test262/SuggestScalar.lean";
   if (kind === "harnessDates") return "test262/SuggestScalar.lean";
+  if (kind === "harnessRelative") return "test262/SuggestScalar.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";

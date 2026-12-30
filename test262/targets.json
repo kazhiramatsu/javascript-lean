@@ -54478,5 +54478,20 @@
   ],
   "harnessDates": [
     "test/harness/dateConstants.js"
+  ],
+  "harnessRelative": [
+    "test/harness/assertRelativeDateMs.js"
+  ],
+  "intlExponent": [
+    "test/intl402/NumberFormat/prototype/format/engineering-scientific-de-DE.js",
+    "test/intl402/NumberFormat/prototype/format/engineering-scientific-en-US.js",
+    "test/intl402/NumberFormat/prototype/format/engineering-scientific-ja-JP.js",
+    "test/intl402/NumberFormat/prototype/format/engineering-scientific-ko-KR.js",
+    "test/intl402/NumberFormat/prototype/format/engineering-scientific-zh-TW.js",
+    "test/intl402/NumberFormat/prototype/formatToParts/engineering-scientific-de-DE.js",
+    "test/intl402/NumberFormat/prototype/formatToParts/engineering-scientific-en-US.js",
+    "test/intl402/NumberFormat/prototype/formatToParts/engineering-scientific-ja-JP.js",
+    "test/intl402/NumberFormat/prototype/formatToParts/engineering-scientific-ko-KR.js",
+    "test/intl402/NumberFormat/prototype/formatToParts/engineering-scientific-zh-TW.js"
   ]
 }
