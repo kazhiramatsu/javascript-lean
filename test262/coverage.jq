@@ -1339,6 +1339,7 @@ def regularExpressionsAndScopes:
   and .profiles.smIterationGc.files >= 1 and .profiles.smIterationGc.variants == .profiles.smIterationGc.files
   and .profiles.smStrictSyntax.files >= 9 and .profiles.smStrictSyntax.variants == 2 * .profiles.smStrictSyntax.files
   and .profiles.smStrictControl.files >= 2 and .profiles.smStrictControl.variants == 2 * .profiles.smStrictControl.files
+  and .profiles.smStrictFormals.files >= 2 and .profiles.smStrictFormals.variants == 2 * .profiles.smStrictFormals.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -1487,7 +1488,7 @@ def functionsAndEnvironments:
   and .profiles.ordinaryDynamicStrict.files >= 2 and .profiles.ordinaryDynamicStrict.variants == .profiles.ordinaryDynamicStrict.files
   and .profiles.ordinaryDynamicSloppy.files >= 5 and .profiles.ordinaryDynamicSloppy.variants == .profiles.ordinaryDynamicSloppy.files
   and .profiles.ordinaryDynamic.files >= 1 and .profiles.ordinaryDynamic.variants == 2 * .profiles.ordinaryDynamic.files
-  and .profiles.intlConstruction.files >= 20 and .profiles.intlConstruction.variants == 2 * .profiles.intlConstruction.files
+  and .profiles.intlConstruction.files >= 21 and .profiles.intlConstruction.variants == 2 * .profiles.intlConstruction.files
   and .profiles.intlConstructionHelper.files >= 1 and .profiles.intlConstructionHelper.variants == 2 * .profiles.intlConstructionHelper.files
   and .profiles.intlTag.files >= 17 and .profiles.intlTag.variants == 2 * .profiles.intlTag.files
   and .profiles.intlPrototypeData.files >= 1 and .profiles.intlPrototypeData.variants == 2 * .profiles.intlPrototypeData.files
