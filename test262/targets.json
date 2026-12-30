@@ -41605,6 +41605,7 @@
   ],
   "typedSpeciesRegionArgs": [],
   "templateTailStrict": [],
+  "tailPositionStrict": [],
   "callTailStrict": [],
   "callTailSloppy": [],
   "templateTagsStrict": [

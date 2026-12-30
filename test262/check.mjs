@@ -13376,7 +13376,12 @@ export function route(row, profile) {
 
 function inputs(inventory, targets) {
   const cases = [], visited = new Set();
-  assert.deepEqual(Object.keys(targets).sort(), Object.keys(profiles).sort());
+  for (const name of Object.keys(profiles)) {
+    assert.ok(Object.hasOwn(targets,name), "missing targets entry for " + name);
+  }
+  for (const name of Object.keys(targets)) {
+    assert.ok(Object.hasOwn(profiles,name), "unknown profile in targets " + name);
+  }
   for (const profile of Object.keys(profiles)) basisFor(templateFor(profile));
   for (const [profile, paths] of Object.entries(targets)) {
     assert.deepEqual(paths, paths.toSorted(), "sort " + profile + " targets");
