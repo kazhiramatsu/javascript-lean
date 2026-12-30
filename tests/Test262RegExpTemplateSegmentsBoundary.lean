@@ -34,3 +34,7 @@ example : ¬ Seen true 0 ⟨"",1,0,[]⟩ := fun h => Nat.noConfusion h.pos
 example : ¬ Seen false 3 ⟨"",3,1,[]⟩ := fun h => Nat.noConfusion h.size
 
 end JsProof.Test262.RegExpTemplateSegments.Boundary
+#print axioms JsProof.Test262.RegExpTemplateSegments.append_permitted
+#print axioms JsProof.Test262.RegExpTemplateSegments.append_kinds
+#print axioms JsProof.Test262.RegExpTemplateSegments.scanned
+#print axioms JsProof.Test262.RegExpTemplateSegments.tokens
