@@ -54301,5 +54301,31 @@
   ],
   "regExpDollarSuffix": [
     "test/staging/sm/String/replace-bad-dollar-single-quote.js"
+  ],
+  "intlTagAlias": [
+    "test/intl402/Intl/getCanonicalLocales/unicode-ext-canonicalize-calendar.js",
+    "test/intl402/Intl/getCanonicalLocales/unicode-ext-canonicalize-col-strength.js",
+    "test/intl402/Intl/getCanonicalLocales/unicode-ext-canonicalize-measurement-system.js",
+    "test/intl402/Intl/getCanonicalLocales/unicode-ext-key-with-digit.js"
+  ],
+  "intlTagAliasRegion": [
+    "test/intl402/Intl/getCanonicalLocales/unicode-ext-canonicalize-region.js",
+    "test/intl402/Intl/getCanonicalLocales/unicode-ext-canonicalize-subdivision.js"
+  ],
+  "intlTagAliasZone": [
+    "test/intl402/Intl/getCanonicalLocales/unicode-ext-canonicalize-timezone.js"
+  ],
+  "intlTagBase": [
+    "test/intl402/Intl/getCanonicalLocales/canonicalized-tags.js",
+    "test/intl402/Intl/getCanonicalLocales/complex-language-subtag-replacement.js",
+    "test/intl402/Intl/getCanonicalLocales/complex-region-subtag-replacement.js",
+    "test/intl402/Intl/getCanonicalLocales/preferred-grandfathered.js",
+    "test/intl402/Intl/getCanonicalLocales/preferred-variant.js"
+  ],
+  "asyncHarnessThrowWait": [
+    "test/harness/asyncHelpers-throwsAsync-func-never-settles.js"
+  ],
+  "stringSplitInputs": [
+    "test/staging/sm/String/split-undefined-separator.js"
   ]
 }

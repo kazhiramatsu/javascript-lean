@@ -46,6 +46,7 @@ import Test262StringNormalMethod
 import Test262StringNormalArgument
 import Test262StringIntrinsicCall
 import Test262StringProtocolOverride
+import Test262StringSplitInputs
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -354,6 +355,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := StringProtocolOverride.lexAll body | none
     let p ← StringProtocolOverride.parse ts
     guard (StringProtocolOverride.check p)
+    return kind
+  | ["stringSplitInputs"] => do
+    guard (headerOK header)
+    let .ok ts := StringSplitInputs.lexAll body | none
+    let p ← StringSplitInputs.parse ts
+    guard (StringSplitInputs.check p)
     return kind
   | _ => none
 

@@ -72,6 +72,8 @@ import Test262IntlUnicodeKeys
 import Test262IntlPreference
 import Test262IntlLanguageId
 import Test262IntlTagOrder
+import Test262IntlTagAlias
+import Test262IntlTagBase
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -706,6 +708,36 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlTagOrder.lexAll body | none
     let xs ← IntlTagOrder.parse ts
     guard (IntlTagOrder.verify xs)
+    return kind
+  | ["intlTagAlias"] => do
+    guard (headerOK header)
+    let .ok ts := IntlTagAlias.lexAll body | none
+    let xs ← IntlTagAlias.parse ts
+    guard (IntlTagAlias.verify .common xs)
+    return kind
+  | ["intlTagAliasRegion"] => do
+    guard (headerOK header)
+    let .ok ts := IntlTagAlias.lexAll body | none
+    let xs ← IntlTagAlias.parse ts
+    guard (IntlTagAlias.verify .region xs)
+    return kind
+  | ["intlTagAliasZone"] => do
+    guard (headerOK header)
+    let .ok ts := IntlTagAlias.lexAll body | none
+    let xs ← IntlTagAlias.parse ts
+    guard (IntlTagAlias.verify .zone xs)
+    return kind
+  | ["intlTagAliasYes"] => do
+    guard (headerOK header)
+    let .ok ts := IntlTagAlias.lexAll body | none
+    let xs ← IntlTagAlias.parse ts
+    guard (IntlTagAlias.verify .yes xs)
+    return kind
+  | ["intlTagBase"] => do
+    guard (headerOK header)
+    let .ok ts := IntlTagBase.lexAll body | none
+    let xs ← IntlTagBase.parse ts
+    guard (IntlTagBase.verify xs)
     return kind
   | ["intlSurface"] => do
     guard (headerOK header)
