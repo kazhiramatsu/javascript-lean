@@ -945,6 +945,7 @@ def classesAndIterators:
   and .profiles.temporalDisplayRound.files >= 10 and .profiles.temporalDisplayRound.variants == 2 * .profiles.temporalDisplayRound.files
   and .profiles.temporalDisplayCoercion.files >= 5 and .profiles.temporalDisplayCoercion.variants == 2 * .profiles.temporalDisplayCoercion.files
   and .profiles.temporalNudgeLimit.files >= 6 and .profiles.temporalNudgeLimit.variants == 2 * .profiles.temporalNudgeLimit.files
+  and .profiles.temporalLargeShift.files >= 6 and .profiles.temporalLargeShift.variants == 2 * .profiles.temporalLargeShift.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
   and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
   and .profiles.temporalPrecisionHelper.files >= 111 and .profiles.temporalPrecisionHelper.variants == 2 * .profiles.temporalPrecisionHelper.files
@@ -1342,6 +1343,9 @@ def regularExpressionsAndScopes:
   and .profiles.smStrictControl.files >= 2 and .profiles.smStrictControl.variants == 2 * .profiles.smStrictControl.files
   and .profiles.smStrictFormals.files >= 2 and .profiles.smStrictFormals.variants == 2 * .profiles.smStrictFormals.files
   and .profiles.smStrictLegacy.files >= 2 and .profiles.smStrictLegacy.variants == 2 * .profiles.smStrictLegacy.files
+  and .profiles.smStrictPrologue.files >= 1 and .profiles.smStrictPrologue.variants == 2 * .profiles.smStrictPrologue.files
+  and .profiles.smStrictPrologueSloppy.files >= 1 and .profiles.smStrictPrologueSloppy.variants == .profiles.smStrictPrologueSloppy.files
+  and .profiles.smStrictStatement.files >= 1 and .profiles.smStrictStatement.variants == 2 * .profiles.smStrictStatement.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -1634,6 +1638,8 @@ def functionsAndEnvironments:
   and .profiles.intlArrayNumberTyped.files >= 1 and .profiles.intlArrayNumberTyped.variants == 2 * .profiles.intlArrayNumberTyped.files
   and .profiles.intlDurationReject.files >= 4 and .profiles.intlDurationReject.variants == 2 * .profiles.intlDurationReject.files
   and .profiles.intlDurationTime.files >= 1 and .profiles.intlDurationTime.variants == 2 * .profiles.intlDurationTime.files
+  and .profiles.intlDurationStyles.files >= 3 and .profiles.intlDurationStyles.variants == 2 * .profiles.intlDurationStyles.files
+  and .profiles.intlDurationStylesKeys.files >= 1 and .profiles.intlDurationStylesKeys.variants == 2 * .profiles.intlDurationStylesKeys.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files

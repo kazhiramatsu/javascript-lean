@@ -55059,5 +55059,30 @@
     "test/built-ins/Temporal/PlainDateTime/prototype/until/throws-if-rounded-date-outside-valid-iso-range.js",
     "test/built-ins/Temporal/PlainYearMonth/prototype/since/throws-if-rounded-date-outside-valid-iso-range.js",
     "test/built-ins/Temporal/PlainYearMonth/prototype/until/throws-if-rounded-date-outside-valid-iso-range.js"
+  ],
+  "smStrictPrologue": [
+    "test/staging/sm/strict/deprecated-octal-noctal-tokens.js"
+  ],
+  "smStrictPrologueSloppy": [
+    "test/staging/sm/strict/directive-prologue-01.js"
+  ],
+  "smStrictStatement": [
+    "test/staging/sm/strict/strict-function-statements.js"
+  ],
+  "temporalLargeShift": [
+    "test/built-ins/Temporal/PlainDate/prototype/add/makedate-float-arithmetic.js",
+    "test/built-ins/Temporal/PlainDate/prototype/subtract/makedate-float-arithmetic.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/add/makedate-float-arithmetic.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/subtract/makedate-float-arithmetic.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/add/makedate-float-arithmetic.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/subtract/makedate-float-arithmetic.js"
+  ],
+  "intlDurationStyles": [
+    "test/intl402/DurationFormat/constructor-options-fractionalDigits-valid.js",
+    "test/intl402/DurationFormat/constructor-options-style-conflict.js",
+    "test/intl402/DurationFormat/constructor-unit-style-defaults.js"
+  ],
+  "intlDurationStylesKeys": [
+    "test/intl402/DurationFormat/prototype/resolvedOptions/return-keys-order-default.js"
   ]
 }
