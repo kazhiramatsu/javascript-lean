@@ -7518,8 +7518,17 @@ const modules = [
   "Test262TemporalMonthTypeData", "Test262TemporalMonthTypeSample",
   "Test262TemporalMonthTypeConvert", "Test262TemporalMonthTypeCall",
   "Test262TemporalMonthTypeRun", "Test262TemporalMonthTypeRead", "Test262TemporalMonthType",
+  "ObjectDateOffsetQuery", "ObjectDateVisitLoop", "Test262DateOffsetGridSamples",
+  "Test262DateOffsetGridAt", "Test262DateOffsetGridPurge", "Test262DateOffsetGridQuad",
+  "Test262DateOffsetGridTotals", "Test262DateOffsetGridRead", "Test262DateOffsetGridRun",
+  "Test262DateOffsetGrid",
+  "Test262SmClassStrictRead", "Test262SmClassStrictPrevent", "Test262SmClassStrictRun",
+  "Test262SmClassStrict",
 ];
 const checks = [
+  "Test262SmClassStrictTests",
+  "Test262DateOffsetGridAudit", "Test262DateOffsetGridOrdinary", "Test262DateOffsetGridWrong",
+  "Test262DateOffsetGridBoundary",
   "Test262TemporalMonthTypeTests",
   "Test262SmClassPropertyTests",
   "Test262IntlCollatorResolvedTests",
@@ -11256,6 +11265,8 @@ const profiles = {
   smClassPrototype: { phase: "positive", template: "SmClassPrototype", includes: ["deepEqual.js"] },
   smClassInstalled: { phase: "positive", template: "SmClassInstalled", includes: ["deepEqual.js"] },
   smClassProperty: { phase: "positive", template: "SmClassProperty" },
+  dateOffsetGrid: { phase: "positive", template: "DateOffsetGrid", includes: ["sm/non262-Date-shell.js"] },
+  smClassStrict: { phase: "positive", template: "SmClassStrict" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -17480,7 +17491,7 @@ export function observe({ row, source, profile }, harness) {
   if (profile === "dateConstantUse" || profile === "intlDateEdge") dateConstants(harness);
   if (profile === "dateRelative") relativeDate(harness);
   if ((profile === "datePattern" && row.path.includes("/toDateString/")) ||
-      ["annexDateObject", "annexDateYear", "annexDateHook", "dateRoundTrip", "datePatternZone", "dateDisplayYear", "dateDisplayYearZone", "dateReduced", "dateLocalISO", "dateISO", "dateSetGrid", "dateFieldLog", "datePrecision", "dateRelative", "dateConstantUse", "dateAppearance", "dateObjectIdentity", "dateGetter", "dateMutation", "dateSetter", "dateClip", "dateFailure", "dateValue", "dateOrder", "dateOrderArray"].includes(profile)) {
+      ["dateOffsetGrid", "annexDateObject", "annexDateYear", "annexDateHook", "dateRoundTrip", "datePatternZone", "dateDisplayYear", "dateDisplayYearZone", "dateReduced", "dateLocalISO", "dateISO", "dateSetGrid", "dateFieldLog", "datePrecision", "dateRelative", "dateConstantUse", "dateAppearance", "dateObjectIdentity", "dateGetter", "dateMutation", "dateSetter", "dateClip", "dateFailure", "dateValue", "dateOrder", "dateOrderArray"].includes(profile)) {
     assert.equal(Intl.DateTimeFormat("en").resolvedOptions().timeZone, "UTC", "Date proofs require TZ=UTC");
   }
   if (profile === "datePatternZone") requireDateZonePattern(row.path);
@@ -20152,6 +20163,7 @@ export function selectorFor(kind) {
   if (kind === "harnessRoster") return "test262/SuggestScalar.lean";
   if (kind === "harnessColumns") return "test262/SuggestScalar.lean";
   if (["harnessFactsHex","harnessFactsNaN","harnessFactsLimit","harnessFactsLocale"].includes(kind)) return "test262/SuggestScalar.lean";
+  if (kind === "dateOffsetGrid") return "test262/SuggestDateCases.lean";
   if (kind === "harnessDates") return "test262/SuggestScalar.lean";
   if (kind === "harnessRelative") return "test262/SuggestScalar.lean";
   if (kind === "harnessConstruct") return "test262/SuggestScalar.lean";
@@ -20245,6 +20257,7 @@ export function selectorFor(kind) {
   if (kind === "smClassPrototype") return "test262/SuggestSm.lean";
   if (kind === "smClassInstalled") return "test262/SuggestSm.lean";
   if (kind === "smClassProperty") return "test262/SuggestSm.lean";
+  if (kind === "smClassStrict") return "test262/SuggestSm.lean";
   if (kind === "smClassEval") return "test262/SuggestSm.lean";
   if (kind === "smClassArrow") return "test262/SuggestSm.lean";
   if (kind === "smClassStash") return "test262/SuggestSm.lean";

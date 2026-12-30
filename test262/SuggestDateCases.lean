@@ -1,3 +1,4 @@
+import Test262DateOffsetGrid
 import Test262DateInheritedProperty
 import Test262DateObjectIdentity
 import Test262DateAppearance
@@ -328,6 +329,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := DateRoundTrip.lexAll body | none
     let p ← DateRoundTrip.parse ts
     guard (DateRoundTrip.check p)
+    return kind
+  | ["dateOffsetGrid"] => do
+    guard (headerOK header)
+    let .ok ts := DateOffsetGrid.lexAll body | none
+    let p ← DateOffsetGrid.parse ts
+    guard (DateOffsetGrid.check p)
     return kind
   | _ => none
 
