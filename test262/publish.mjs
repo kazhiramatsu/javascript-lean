@@ -314,6 +314,14 @@ export function markdown(summary, series, pages) {
       "**" + format(summary.intrinsicOptions.files) + " files** (" + format(summary.intrinsicOptions.variants) +
       " variants) check null-prototype locale options under explicit locale and collation conditions.", "",
     ] : []),
+    ...(summary.compareData?.files ? [
+      "**" + format(summary.compareData.files) + " files** (" + format(summary.compareData.variants) +
+      " variants) require stable default collation on the tested strings, verified on fresh collators.", "",
+    ] : []),
+    ...(summary.segmentWalkData?.files ? [
+      "**" + format(summary.segmentWalkData.files) + " files** (" + format(summary.segmentWalkData.variants) +
+      " variants) check independent Segmenter iterators on one-unit ASCII boundaries.", "",
+    ] : []),
     ...(summary.durationDigital?.files ? [
       "**" + format(summary.durationDigital.files) + " files** (" + format(summary.durationDigital.variants) +
       " variants) assume en with Latin digits, unpadded hours, a colon separator, short day labels and the two-element unit pattern.", "",
