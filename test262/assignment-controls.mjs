@@ -675,6 +675,7 @@ export function compareAssignments(harness) {
     ["DateWrappedText",3,2,"false"],
     ["DateTextBrand",1,2,"false"],
     ["DateInvalidISO",2,3,"false"],
+    ["DateInvalidLimit",2,3,"false"],
     ["AnnexAlias",3,3],
     ["AnnexDateYear",7,4],
     ["AnnexDateHook",4,3],

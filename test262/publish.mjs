@@ -444,6 +444,10 @@ export function markdown(summary, series, pages) {
       "**" + format(summary.numberFormatAgreement.files) + " files** (" + format(summary.numberFormatAgreement.variants) +
       " variants) compare formatting across primitive methods, bound functions and array callbacks for 42 settings per mode.", "",
     ] : []),
+    ...(summary.bigDecimalAgreement?.files ? [
+      "**" + format(summary.bigDecimalAgreement.files) + " files** (" + format(summary.bigDecimalAgreement.variants) +
+      " variants) check exact BigInt formatting with the English and German symbols and grouping.", "",
+    ] : []),
     ...(summary.durationDigital?.files ? [
       "**" + format(summary.durationDigital.files) + " files** (" + format(summary.durationDigital.variants) +
       " variants) assume en with Latin digits, unpadded hours, a colon separator, short day labels and the two-element unit pattern.", "",

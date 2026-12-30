@@ -56355,5 +56355,15 @@
   ],
   "intlFormatBound": [
     "test/intl402/NumberFormat/prototype/format/bound-to-numberformat-instance.js"
+  ],
+  "smMethodLiteral": [
+    "test/staging/sm/class/methDefn.js"
+  ],
+  "dateInvalidLimit": [
+    "test/staging/sm/Date/timeclip.js"
+  ],
+  "intlBigDecimal": [
+    "test/intl402/BigInt/prototype/toLocaleString/de-DE.js",
+    "test/intl402/BigInt/prototype/toLocaleString/en-US.js"
   ]
 }
