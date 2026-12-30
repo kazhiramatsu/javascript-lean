@@ -54741,5 +54741,10 @@
     "test/intl402/DisplayNames/prototype/of/type-datetimefield-valid.js",
     "test/intl402/DisplayNames/prototype/of/type-language-invalid.js",
     "test/intl402/DisplayNames/prototype/of/type-region-invalid.js"
+  ],
+  "smShell": [
+    "test/staging/sm/generators/delegating-yield-12.js",
+    "test/staging/sm/generators/delegating-yield-3.js",
+    "test/staging/sm/generators/delegating-yield-4.js"
   ]
 }
