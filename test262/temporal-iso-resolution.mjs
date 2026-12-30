@@ -17,7 +17,8 @@ export function observeISOResolution(row,script,ctx) {
   return observeFromThrows(row,script,ctx,isoResolutionSite(row.path));
 }
 
-export function observeFromThrows({path},script,ctx,{family,count},inspect,disputed = []) {
+export function observeFromThrows({path},script,ctx,{family,count,allowMinute},inspect,disputed = []) {
+  const field = k => names.has(k) || (allowMinute && k === "minute");
   const {T,H,O,TypeError,RangeError} = globals.runInContext(ctx,{timeout:1000});
   const ctor = T[family], pending = new Set(), thrown = new Set(), inputs = new Map();
   const snapshot = record => Reflect.ownKeys(record).map(k => [k,Object.getOwnPropertyDescriptor(record,k)]);
@@ -27,7 +28,7 @@ export function observeFromThrows({path},script,ctx,{family,count},inspect,dispu
     const data = snapshot(obj);
     for (const [key,d] of data) {
       assert.deepEqual(d,{value:d.value,writable:true,configurable:true,enumerable:true},path);
-      assert.ok(names.has(key) || key === "overflow",path);
+      assert.ok(field(key) || key === "overflow",path);
     }
     inputs.set(obj,data);
   };
@@ -38,7 +39,7 @@ export function observeFromThrows({path},script,ctx,{family,count},inspect,dispu
     assert.ok(args.length === 1 || args.length === 2,path);
     remember(args[0]);
     inspect?.(args[0],expected,args.length);
-    for (const k of Reflect.ownKeys(args[0])) assert.ok(names.has(k),path);
+    for (const k of Reflect.ownKeys(args[0])) assert.ok(field(k),path);
     if (family === "ZonedDateTime") assert.equal(args[0].timeZone,"UTC",path);
     if (args.length === 2) {
       remember(args[1]);

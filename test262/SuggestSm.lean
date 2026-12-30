@@ -97,6 +97,7 @@ import Test262FunctionProxyThrow
 import Test262SmClassPrototype
 import Test262SmClassInstalled
 import Test262FunctionEarlyEval
+import Test262SmClassProperty
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -757,6 +758,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := SmClassInstalled.lex body | none
     let p ← SmClassInstalled.parse ts
     guard (SmClassInstalled.approved p)
+    return kind
+  | ["smClassProperty"] => do
+    guard (headerOK header)
+    let .ok ts := SmClassProperty.lex body | none
+    let p ← SmClassProperty.parse ts
+    guard (SmClassProperty.approved p)
     return kind
   | _ => none
 

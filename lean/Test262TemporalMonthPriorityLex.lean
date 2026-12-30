@@ -40,6 +40,8 @@ def lex : Nat → Bool → List Char → Option Tokens
     let (scope,t) ← label 0 cs
     return ⟨.js (.word (TemporalInvalid.tag scope)),line⟩ :: (← lex fuel false t)
   | fuel+1,line,c::cs => do
+    if let some (n,t) := TemporalInvalid.big c cs then
+      return ⟨.big n,line⟩ :: (← lex fuel false t)
     if c == '<' || c == '>' || c == '?' then
       return ⟨.js (.word ("#" ++ String.singleton c)),line⟩ :: (← lex fuel false cs)
     let (p,t) ← Runtime.Lex.read false line c cs

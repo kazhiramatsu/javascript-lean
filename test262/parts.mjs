@@ -1129,6 +1129,9 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "smClassInstalled" ||
         profile === "functionEarlyEval" || profile === "functionEarlyEvalSloppy" ||
         profile === "intlCollatorIgnored" ||
+        profile === "intlCollatorResolved" ||
+        profile === "smClassProperty" ||
+        profile === "temporalMonthType" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;
