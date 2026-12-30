@@ -49,7 +49,21 @@ def summaryAndTools:
   and ((.modules | length) as $moduleCount | all(.moduleBuilds[]; . > 0 and . <= $moduleCount))
   and .workers >= 1 and (.workerMs | length) == .workers
   and .jobs >= 1 and .jobs <= 4 and .jobs == ((env.TEST262_EXPECT_JOBS // (.jobs | tostring)) | tonumber)
-  and .summary.divergences.files == 579 and .summary.divergences.variants == 920
+  and .summary.divergences.files == 589 and .summary.divergences.variants == 940
+  and ([.differences.proofs[] | select(.profile == "temporalRejectStrings") |
+    select(.modes == ["sloppy","strict"] and (.audit | length) == 1) | [.path,.sha256]] | sort) ==
+    [["test/built-ins/Temporal/Instant/from/argument-string-invalid.js","f818454794add2da727515d9d4ea01b2716f369c558d0d7afc7d169802999eaf"],
+     ["test/built-ins/Temporal/PlainDate/from/argument-string-invalid.js","b07bbc950cd54aee11f8604e79fde9f70aa40301f74bef3404fdcdb2b1b3352d"],
+     ["test/built-ins/Temporal/PlainDateTime/from/argument-string-invalid.js","c3d45df1e97615d325fc051a9684d973f5244f572968b71336cd8bfcfbda361e"],
+     ["test/built-ins/Temporal/PlainTime/from/argument-string-invalid.js","67a765d0ab201d7b7a62d2a5b21d6c9bf7b59ca8dcccd7a22e32eca0373b611d"]]
+  and ([.differences.proofs[] | select(.profile == "temporalRejectHelper") |
+    select(.modes == ["sloppy","strict"] and (.audit | length) == 1) | [.path,.sha256]] | sort) ==
+    [["test/built-ins/Temporal/PlainMonthDay/prototype/equals/argument-string-invalid.js","6ccb5e8ea72d431ecaf4cc6cc55205e56c204ab312b7792619623cf60ba23d7a"],
+     ["test/built-ins/Temporal/PlainYearMonth/compare/argument-string-invalid.js","76e53975c64a0e3e25adfc8c42d26fc9081e0a07424a9a475ec2a1953e0f67a4"],
+     ["test/built-ins/Temporal/PlainYearMonth/from/argument-string-invalid.js","853980a6d15baeee60789ad94d53ff3454a1bc37332e3e745bcecf0e1a49bb23"],
+     ["test/built-ins/Temporal/PlainYearMonth/prototype/equals/argument-string-invalid.js","dd4b552c0d78bbcd6fb135aa9c83afc85f2ff214ab37279665a7c3b416c30133"],
+     ["test/built-ins/Temporal/PlainYearMonth/prototype/since/argument-string-invalid.js","9a19639d618a43d48ccc6a3248a8cd8923d5174e31027e82e7566e49e4ba0de1"],
+     ["test/built-ins/Temporal/PlainYearMonth/prototype/until/argument-string-invalid.js","879074353189472e0b6e8f44449c45ef9c4ce24b3dc86234f4e04cc52c80d86b"]]
   and (([.differences.proofs[] | select(.profile == "globalBridge") |
     select(.modes == ["sloppy","strict"] and (.audit | length) == 1) | [.path,.sha256]] | sort) ==
     [["test/language/global-code/script-decl-func-err-non-configurable.js","205b0ad0f244c474a6804570e3e5dae00899bb5f2352ce3e7e162341e89cc8be"],["test/language/global-code/script-decl-var-collision.js","7d4c31f6fb7f804323bae8a2f5fce25e1193a5bd1c5a7c815fea322cec1f2e8a"]])
@@ -779,8 +793,7 @@ def classesAndIterators:
   and .profiles.temporalCalendarRender.files >= 30 and .profiles.temporalCalendarRender.variants == 2 * .profiles.temporalCalendarRender.files
   and .profiles.temporalLocaleFormat.files >= 29 and .profiles.temporalLocaleFormat.variants == 2 * .profiles.temporalLocaleFormat.files
   and .profiles.temporalPrimitiveOptions.files >= 17 and .profiles.temporalPrimitiveOptions.variants == 2 * .profiles.temporalPrimitiveOptions.files
-  and .profiles.temporalRejectStrings.files >= 13 and .profiles.temporalRejectStrings.variants == 2 * .profiles.temporalRejectStrings.files
-  and .profiles.temporalRejectHelper.files >= 6 and .profiles.temporalRejectHelper.variants == 2 * .profiles.temporalRejectHelper.files
+  and .profiles.temporalRejectStrings.files >= 9 and .profiles.temporalRejectStrings.variants == 2 * .profiles.temporalRejectStrings.files
   and .profiles.temporalRejectText.files >= 10 and .profiles.temporalRejectText.variants == 2 * .profiles.temporalRejectText.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
   and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
@@ -1056,6 +1069,7 @@ def regularExpressionsAndScopes:
   and .profiles.formalPatterns.files >= 16 and .profiles.formalPatterns.variants == 2 * .profiles.formalPatterns.files
   and .profiles.awaitName.files >= 6 and .profiles.awaitName.variants == 2 * .profiles.awaitName.files
   and .profiles.asyncAwaitReaction.files >= 7 and .profiles.asyncAwaitReaction.variants == 2 * .profiles.asyncAwaitReaction.files
+  and .profiles.asyncAwaitOrder.files >= 3 and .profiles.asyncAwaitOrder.variants == 2 * .profiles.asyncAwaitOrder.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -3046,7 +3060,7 @@ def comparisonsAndAudits:
   and ([.differences.proofs[] | select(.profile == "arrayConcat")] | length) == 1
   and all(.differences.proofs[];
     (if (.profile == "evalPreflight" or .profile == "editionMetadata" or .profile == "methodConstructors" or .profile == "intlGetter" or .profile == "intlBrand" or .profile == "regExpSetFold" or .profile == "classElements" or .profile == "arrayConcat" or .profile == "unicodeDeclarations" or
-         .profile == "globalBridge" or .profile == "iteratorResume" or .profile == "iteratorConcatSteps" or .profile == "temporalTimeDesignatorHelper" or .profile == "temporalDurationLimit" or .profile == "dateMutation" or .profile == "deleteReference" or .profile == "compoundAccess" or .profile == "updateAccess" or .profile == "propertyEscapes" or
+         .profile == "globalBridge" or .profile == "iteratorResume" or .profile == "iteratorConcatSteps" or .profile == "temporalTimeDesignatorHelper" or .profile == "temporalRejectStrings" or .profile == "temporalRejectHelper" or .profile == "temporalDurationLimit" or .profile == "dateMutation" or .profile == "deleteReference" or .profile == "compoundAccess" or .profile == "updateAccess" or .profile == "propertyEscapes" or
          .profile == "dynamicDeferredDormant" or .profile == "dynamicDeferredClosure" or .profile == "dynamicDeferredLeaf" or .profile == "asyncDeferredAbrupt" or
          .profile == "mathSum" or
          .profile == "mathSumIterator" or

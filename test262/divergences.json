@@ -56,6 +56,32 @@
       ]
     },
     {
+      "profile": "temporalRejectStrings",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "files": [
+        "test/built-ins/Temporal/Instant/from/argument-string-invalid.js",
+        "test/built-ins/Temporal/PlainDate/from/argument-string-invalid.js",
+        "test/built-ins/Temporal/PlainDateTime/from/argument-string-invalid.js",
+        "test/built-ins/Temporal/PlainTime/from/argument-string-invalid.js"
+      ]
+    },
+    {
+      "profile": "temporalRejectHelper",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "files": [
+        "test/built-ins/Temporal/PlainMonthDay/prototype/equals/argument-string-invalid.js",
+        "test/built-ins/Temporal/PlainYearMonth/compare/argument-string-invalid.js",
+        "test/built-ins/Temporal/PlainYearMonth/from/argument-string-invalid.js",
+        "test/built-ins/Temporal/PlainYearMonth/prototype/equals/argument-string-invalid.js",
+        "test/built-ins/Temporal/PlainYearMonth/prototype/since/argument-string-invalid.js",
+        "test/built-ins/Temporal/PlainYearMonth/prototype/until/argument-string-invalid.js"
+      ]
+    },
+    {
       "profile": "temporalTimeDesignatorHelper",
       "phase": "positive",
       "expected": null,

@@ -2,6 +2,7 @@ import test from "node:test";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
+import { validateZoneConflict, zoneConflict, zoneConflictFiles } from "./temporal-zone-conflict.mjs";
 import { timeConflict, validateTimeConflict } from "./temporal-time-designator.mjs";
 import { wideDuration, wideFailure } from "./temporal-duration-limit.mjs";
 import { temporalMetadata, observeTemporal } from "./temporal.mjs";
@@ -1962,6 +1963,29 @@ test("a subarray species can distinguish an absent argument from undefined", () 
   assert.deepEqual(summary.divergences,{files:2,variants:4});
   assert.equal(summary.totals.proved,0);
   assert.equal(differences(summary,rows).match(/buffer, offset, undefined/g).length,2);
+});
+
+test("numeric-leading time-zone components cannot earn ordinary Temporal credit", () => {
+  const profile = "temporalRejectStrings";
+  const item = {...row,path:"test/built-ins/Temporal/Instant/from/argument-string-invalid.js",sha256:"f818454794add2da727515d9d4ea01b2716f369c558d0d7afc7d169802999eaf",
+    phase:"positive",type:null,flags:[],section:"built-ins",features:["Temporal","arrow-function"],
+    modes:["sloppy","strict"],includes:[],harness:["assert.js","sta.js"]};
+  const inventory = {...corpus,files:new Map([[item.path,item]]),read:()=>""};
+  assert.equal(zoneConflict(item.path),true);
+  assert.equal(zoneConflictFiles(profile).length,4);
+  assert.equal(zoneConflictFiles("temporalRejectHelper").length,6);
+  route(item,profile);
+  validateZoneConflict(item,profile);
+  for (const change of [{features:["Temporal"]},{modes:["sloppy"]},{includes:["temporalHelpers.js"]},
+    {harness:[]},{sha256:"0".repeat(64)}]) assert.throws(()=>route({...item,...change},profile));
+  assert.throws(()=>validateZoneConflict(item,"temporalRejectHelper"));
+  assert.throws(()=>observeTemporal([{row:item,profile,source:""}],new Map()));
+  const receipt = {...proof,path:item.path,sha256:item.sha256,modes:item.modes,profile};
+  assert.throws(()=>coverage(inventory,[receipt]),/unexpected zone syntax credit/);
+  const {summary,rows} = coverage(inventory,[],[receipt]);
+  assert.deepEqual(summary.divergences,{files:1,variants:2});
+  assert.equal(summary.totals.proved + summary.temporal.files,0);
+  assert.equal(differences(summary,rows).split(item.path).length,2);
 });
 
 test("time disambiguation proofs cannot enter ordinary Temporal credit", () => {

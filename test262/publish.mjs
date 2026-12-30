@@ -9,6 +9,7 @@ import { usingConstantDifference } from "./using-constant-difference.mjs";
 import { disposeDifference } from "./async-dispose.mjs";
 import { evalPaths, evalDifferences } from "./eval-arguments.mjs";
 import { globalBridgeDifferencePaths } from "./global-bridge-difference.mjs";
+import { zoneConflict } from "./temporal-zone-conflict.mjs";
 import { timeConflict } from "./temporal-time-designator.mjs";
 import { wideDuration } from "./temporal-duration-limit.mjs";
 import { concatStepPath } from "./iterator-concat.mjs";
@@ -472,6 +473,17 @@ export function differences(summary, rows) {
       "The observer checks the new property descriptor, the exception and the remaining bindings in a second realm.", "");
     for (const r of declarations) lines.push("- [" + r.path.split("/").at(-1) + "](" + link + r.path + ") in " + r.modes.join(" and ") + " mode");
   }
+  const zones = normal.filter(r=>zoneConflict(r.path));
+  if (zones.length) {
+    lines.push("", "## Temporal time-zone components", "",
+      "The [Temporal grammar](https://tc39.es/proposal-temporal/#prod-TimeZoneIANANameComponent) requires a leading letter, period or underscore in every component. " +
+      "The final component of `[Bad/IANA/00]` starts with a digit. Lean proves a RangeError even when the operation ignores the annotation. " +
+      "Node.js 26.15.1 returns normally for that input. The original Test262 assertion fails in each Script mode. " +
+      "A separate realm checks the returned value and all remaining iterations.", "",
+      "| Upstream source | Modes |", "| --- | --- |");
+    for (const r of zones) lines.push("| [" + r.path.split("/").slice(3,-1).join(".") + "](" +
+      link + r.path + ") | " + r.modes.join(", ") + " |");
+  }
   const times = normal.filter(r => timeConflict(r.path));
   if (times.length) {
     lines.push("", "## Plain time disambiguation", "",
@@ -814,7 +826,7 @@ export function differences(summary, rows) {
     "| Upstream source | Modes | Expected and proved | Node.js |", "| --- | --- | --- | --- |");
   for (const r of normal) {
     if (stackAccessProfile(r.path) || typedImmutableUint8Profile(r.path) || uint8LimitDifference(r.path) || r.path === emptySharedPath || r.path === atomicLockFreePath || r.path === annexNestedPath || exportedResource(r.path) || atomicCapturedProfile(r.path) || atomicRevalidateDifference(r.path) || withResizeDifference(r.path) || deferredCallPath(r.path) || r.path === bindingPath || r.path === typedPath ||
-        r.path === shadowOrdinaryPath || r.path === shadowExportPath || r.path === usingConstantDifference || r.path === disposeDifference || r.path === wideDuration || globalBridgeDifferencePaths.includes(r.path) || timeConflict(r.path) || r.path === concatStepPath || r.path === uninitializedDelete || datePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
+        r.path === shadowOrdinaryPath || r.path === shadowExportPath || r.path === usingConstantDifference || r.path === disposeDifference || r.path === wideDuration || globalBridgeDifferencePaths.includes(r.path) || timeConflict(r.path) || zoneConflict(r.path) || r.path === concatStepPath || r.path === uninitializedDelete || datePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
         r.path === concatLimit || environmentChange(r.path) || keyProfile(r.path) || changedProperty(r.path) ||
         publicationPath(r.path) || callTailPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || mathSumProfile(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
         proxyWithDiagnostics.has(r.path)) continue;

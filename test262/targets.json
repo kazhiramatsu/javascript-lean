@@ -52888,17 +52888,13 @@
   ],
   "temporalRejectStrings": [
     "test/built-ins/Temporal/Instant/compare/argument-string-invalid.js",
-    "test/built-ins/Temporal/Instant/from/argument-string-invalid.js",
     "test/built-ins/Temporal/Instant/prototype/equals/argument-string-invalid.js",
     "test/built-ins/Temporal/Instant/prototype/since/argument-string-invalid.js",
     "test/built-ins/Temporal/Instant/prototype/until/argument-string-invalid.js",
     "test/built-ins/Temporal/PlainDate/compare/argument-string-invalid.js",
-    "test/built-ins/Temporal/PlainDate/from/argument-string-invalid.js",
     "test/built-ins/Temporal/PlainDate/prototype/equals/argument-string-invalid.js",
     "test/built-ins/Temporal/PlainDate/prototype/since/argument-string-invalid.js",
     "test/built-ins/Temporal/PlainDate/prototype/until/argument-string-invalid.js",
-    "test/built-ins/Temporal/PlainDateTime/from/argument-string-invalid.js",
-    "test/built-ins/Temporal/PlainTime/from/argument-string-invalid.js",
     "test/built-ins/Temporal/ZonedDateTime/from/argument-string-invalid.js"
   ],
   "awaitName": [
@@ -52918,14 +52914,7 @@
   "regExpNamedIterator": [
     "test/built-ins/RegExp/named-groups/duplicate-names-matchall.js"
   ],
-  "temporalRejectHelper": [
-    "test/built-ins/Temporal/PlainMonthDay/prototype/equals/argument-string-invalid.js",
-    "test/built-ins/Temporal/PlainYearMonth/compare/argument-string-invalid.js",
-    "test/built-ins/Temporal/PlainYearMonth/from/argument-string-invalid.js",
-    "test/built-ins/Temporal/PlainYearMonth/prototype/equals/argument-string-invalid.js",
-    "test/built-ins/Temporal/PlainYearMonth/prototype/since/argument-string-invalid.js",
-    "test/built-ins/Temporal/PlainYearMonth/prototype/until/argument-string-invalid.js"
-  ],
+  "temporalRejectHelper": [],
   "asyncAwaitReaction": [
     "test/language/expressions/await/await-awaits-thenable-not-callable.js",
     "test/language/expressions/await/await-awaits-thenables-that-throw.js",
@@ -52964,5 +52953,10 @@
   ],
   "intlIterableArray": [
     "test/intl402/ListFormat/prototype/formatToParts/iterable-undefined.js"
+  ],
+  "asyncAwaitOrder": [
+    "test/language/expressions/await/await-monkey-patched-promise.js",
+    "test/language/expressions/await/await-non-promise-thenable.js",
+    "test/language/expressions/await/await-non-promise.js"
   ]
 }
