@@ -54761,5 +54761,8 @@
   ],
   "stringRawAssign": [
     "test/staging/sm/String/raw.js"
+  ],
+  "intlDisplayExtra": [
+    "test/intl402/DisplayNames/options-random-properties-unchecked.js"
   ]
 }

@@ -28,7 +28,8 @@ def parseArgs (ts : Tokens) : Option Program := do
   let (v,ts) ← numberToken (← need [.rp,.word "throw",.word "Error",.semi,
     .word "return",.lc,.word "value",.colon] ts)
   let ts ← setNext (← take [.comma,.word "done",.colon,.word "true",.rc,.rc] ts)
-  let ts ← delegate (← need [.word "function",.lp,.rp,.lc,.word "return",.word "this",.semi,.rc,.semi,.rc] ts)
+  let ts ← need [.word "function",.lp,.rp,.lc,.word "return",.word "this",.semi,.rc] ts
+  let ts ← delegate (← take [.rc] (← finish ts))
   let ts ← need [.word "var",.word "iter",.eq,.word "delegate",.lp,.word "new",.word "Iter",
     .lp,.rp,.rp,.semi] ts
   let (expected,ts) ← record (← take [.word "iter",.dot,.word "next",.lp,.rp,.comma] (← deep ts))

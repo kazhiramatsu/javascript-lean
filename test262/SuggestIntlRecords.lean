@@ -8,6 +8,7 @@ import Test262IntlIgnored
 import Test262IntlPrototypeTaint
 import Test262IntlDisplayCode
 import Test262IntlDisplayVariants
+import Test262IntlDisplayExtra
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -90,6 +91,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlDisplayVariants.lexAll body | none
     let xs ← IntlDisplayVariants.parse ts
     guard (IntlDisplayVariants.verify xs)
+    return kind
+  | ["intlDisplayExtra"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDisplayExtra.lexAll body | none
+    let xs ← IntlDisplayExtra.parse ts
+    guard (IntlDisplayExtra.verify xs)
     return kind
   | ["intlIgnored"] => do
     guard (headerOK header)

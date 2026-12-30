@@ -1565,6 +1565,7 @@ def functionsAndEnvironments:
   and .profiles.intlPrototypeTaint.files >= 9 and .profiles.intlPrototypeTaint.variants == 2 * .profiles.intlPrototypeTaint.files
   and .profiles.intlDisplayCode.files >= 6 and .profiles.intlDisplayCode.variants == 2 * .profiles.intlDisplayCode.files
   and .profiles.intlDisplayVariants.files >= 1 and .profiles.intlDisplayVariants.variants == 2 * .profiles.intlDisplayVariants.files
+  and .profiles.intlDisplayExtra.files >= 1 and .profiles.intlDisplayExtra.variants == 2 * .profiles.intlDisplayExtra.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files
