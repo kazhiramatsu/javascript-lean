@@ -53892,5 +53892,28 @@
   "decoratorGroup": [],
   "decoratorElement": [],
   "decoratorPrivate": [],
-  "decoratorAccessor": []
+  "decoratorAccessor": [],
+  "operatorReference": [
+    "test/language/expressions/logical-not/symbol-logical-not-evaluation.js",
+    "test/language/expressions/member-expression/computed-reference-null-or-undefined.js"
+  ],
+  "ermStack": [
+    "test/staging/explicit-resource-management/async-disposable-stack-constructor-and-prototype.js",
+    "test/staging/explicit-resource-management/disposable-stack-constructor-and-prototype.js"
+  ],
+  "regExpFlagViews": [
+    "test/staging/sm/RegExp/flags.js"
+  ],
+  "regExpFlagEntries": [
+    "test/staging/sm/RegExp/flag-accessors.js"
+  ],
+  "regExpFlagArgument": [
+    "test/staging/sm/RegExp/flags-param-handling.js"
+  ],
+  "intlCatalogKeys": [
+    "test/intl402/Intl/supportedValuesOf/invalid-key.js"
+  ],
+  "intlCatalogKeysCompare": [
+    "test/intl402/Intl/supportedValuesOf/coerced-to-string.js"
+  ]
 }

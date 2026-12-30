@@ -740,6 +740,12 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "intlCatalogEntry" || profile === "intlCatalogEntryHelper" ||
         profile === "intlCatalogShape" || profile === "intlCatalogShapeHelper" ||
         profile === "decoratorGroup" || profile === "decoratorElement" || profile === "decoratorPrivate" || profile === "decoratorAccessor" || profile === "decoratorYield" ||
+        profile === "operatorReference" ||
+        profile === "ermStack" ||
+        profile === "regExpFlagViews" ||
+        profile === "regExpFlagEntries" ||
+        profile === "regExpFlagArgument" ||
+        profile === "intlCatalogKeys" || profile === "intlCatalogKeysCompare" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;

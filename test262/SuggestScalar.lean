@@ -47,6 +47,8 @@ import Test262OperatorBoxesDynamic
 import Test262OperatorClock
 import Test262GroupedRef
 import Test262AsyncLines
+import Test262OperatorReference
+import Test262ErmStack
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -565,6 +567,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := AsyncLines.lex body | none
     let p ← AsyncLines.parse ts
     guard (AsyncLines.approved true p)
+    return kind
+  | ["operatorReference"] => do
+    guard (headerOK header)
+    let .ok ts := OperatorReference.lex body | none
+    let p ← OperatorReference.parse ts
+    guard (OperatorReference.approved p)
+    return kind
+  | ["ermStack"] => do
+    guard (headerOK header)
+    let .ok ts := ErmStack.lex body | none
+    let p ← ErmStack.parse ts
+    guard (ErmStack.approved p)
     return kind
   | _ => none
 

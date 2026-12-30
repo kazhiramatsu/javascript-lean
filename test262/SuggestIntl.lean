@@ -59,6 +59,7 @@ import Test262IntlRegion
 import Test262IntlNumeral
 import Test262IntlCatalogEntry
 import Test262IntlCatalogShape
+import Test262IntlCatalogKeys
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -561,6 +562,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlCatalogShape.lexAll body | none
     let xs ← IntlCatalogShape.parse ts
     guard (IntlCatalogShape.verify true xs)
+    return kind
+  | ["intlCatalogKeys"] => do
+    guard (headerOK header)
+    let .ok ts := IntlCatalogKeys.lexAll body | none
+    let xs ← IntlCatalogKeys.parse ts
+    guard (IntlCatalogKeys.verify false xs)
+    return kind
+  | ["intlCatalogKeysCompare"] => do
+    guard (headerOK header)
+    let .ok ts := IntlCatalogKeys.lexAll body | none
+    let xs ← IntlCatalogKeys.parse ts
+    guard (IntlCatalogKeys.verify true xs)
     return kind
   | ["intlSurface"] => do
     guard (headerOK header)
