@@ -56034,5 +56034,12 @@
   ],
   "smSuperPrimitive": [
     "test/staging/sm/class/superThisStrictNoBoxing.js"
+  ],
+  "stringCasePlane": [
+    "test/staging/sm/String/string-upper-lower-mapping.js"
+  ],
+  "smSuperSelect": [
+    "test/staging/sm/class/superPropBasicNew.js",
+    "test/staging/sm/class/superPropProtoChanges.js"
   ]
 }

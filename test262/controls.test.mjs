@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { linePlan } from "./regexp-line.mjs";
 import { requireAssertionHelpers } from "./harness-self.mjs";
+import { casePlanePath } from "./string-case-plane.mjs";
 import { emojiProfile } from "./emoji-sets.mjs";
 import { fallbackRealm, intlFallbackMetadata } from "./intl-fallback.mjs";
 import { repeatedMonth, validateRepeatedMonth } from "./temporal-repeated-month.mjs";
@@ -16,7 +17,7 @@ import { temporalMetadata, observeTemporal } from "./temporal.mjs";
 import { cyclePath, cycleProfile, cycleTargets } from "./import-cycle.mjs";
 import { concatLimit, metadata, modes, noDiagnostic, pin, sha256 } from "./inventory.mjs";
 import { coverage, history, queue } from "./coverage.mjs";
-import { arrayInitializer, disagreements, observe, observeDisagreement, receipts, route, scanCandidates } from "./check.mjs";
+import { arrayInitializer, disagreements, observe, observeDisagreement, ordinaryScript, receipts, route, scanCandidates } from "./check.mjs";
 import { Script } from "node:vm";
 import { relativePhrasesDelta } from "./intl-relative-phrases.mjs";
 import { unobservedDiagnosticModes, observeDiagnosticSelection } from "./diagnostics.mjs";
@@ -2230,6 +2231,27 @@ test("a subarray species can distinguish an absent argument from undefined", () 
   assert.deepEqual(summary.divergences,{files:2,variants:4});
   assert.equal(summary.totals.proved,0);
   assert.equal(differences(summary,rows).match(/buffer, offset, undefined/g).length,2);
+});
+
+test("the complete case plane requires a source echo and the Unicode 17 runtime", () => {
+  const profile = "stringCasePlane";
+  const item = {...row,path:casePlanePath,phase:"positive",type:null,section:"staging",flags:[],
+    modes:["sloppy","strict"],features:[],includes:[],harness:["assert.js","sta.js"],
+    sha256:"9a4ddd91a0916bb7b02d96ae8368bf51047b835b8eb04a192f3714b598945ede"};
+  const inventory = {...corpus,files:new Map([[item.path,item]]),read:()=>""};
+  route(item,profile);
+  assert.equal(ordinaryScript({row:item,profile}),false);
+  for (const patch of [{path:item.path+"x"},{modes:["strict"]},{sha256:"1".repeat(64)},{includes:["testIntl.js"]}])
+    assert.throws(()=>route({...item,...patch},profile));
+  const receipt = {...proof,path:item.path,sha256:item.sha256,modes:item.modes,profile};
+  assert.deepEqual(coverage(inventory,[receipt]).summary.casePlane,
+    {node:"v26.15.1",files:1,observations:2});
+  assert.throws(()=>coverage(inventory,[{...receipt,profile:"stringCasePoint"}]));
+  const sent = "x".repeat(4 * 1024 * 1024) + "a";
+  const accept = body => receipts([{row:item,source:sent,profile}],[["Case0.proved"]],
+    ["'Case0.proved' depends on axioms: [propext]","source " + JSON.stringify(body)]);
+  assert.equal(accept(sent).length,1);
+  assert.throws(()=>accept(sent.slice(0,-1)+"b"),/Lean source mismatch/);
 });
 
 test("emoji property coverage pins the edition, harness and Script modes", () => {

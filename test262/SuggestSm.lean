@@ -82,6 +82,7 @@ import Test262SmSuperUpdate
 import Test262SmSuperPattern
 import Test262SmSuperHome
 import Test262SmSuperPrimitive
+import Test262SmSuperSelect
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -647,6 +648,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := SmSuperPrimitive.lex body | none
     let p ← SmSuperPrimitive.parse ts
     guard (SmSuperPrimitive.approved p)
+    return kind
+  | ["smSuperSelect"] => do
+    guard (headerOK header)
+    let .ok ts := SmSuperSelect.lex body | none
+    let p ← SmSuperSelect.parse ts
+    guard (SmSuperSelect.approved p)
     return kind
   | _ => none
 
