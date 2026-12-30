@@ -16207,6 +16207,7 @@ const valueSelectors = new Set([
 const errorSelectors = new Set(["strict","sloppy","rawErrors","moduleErrors"]);
 
 export function selectorFor(kind) {
+  if (kind.startsWith("stringSearch/")) return builtinSelector;
   if (kind === "emojiSets" || kind === "emojiSetsNew") return "test262/SuggestEmoji.lean";
   if (standardProfiles.has(kind)) return "test262/SuggestStandard.lean";
   if (descriptorRetry.has(kind) || descriptorTags.has(kind) || descriptorComposite.test(kind)) return descriptorSelector;

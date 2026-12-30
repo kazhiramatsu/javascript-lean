@@ -54312,6 +54312,7 @@
     "test/intl402/Intl/getCanonicalLocales/unicode-ext-canonicalize-region.js",
     "test/intl402/Intl/getCanonicalLocales/unicode-ext-canonicalize-subdivision.js"
   ],
+  "intlTagAliasYes": [],
   "intlTagAliasZone": [
     "test/intl402/Intl/getCanonicalLocales/unicode-ext-canonicalize-timezone.js"
   ],

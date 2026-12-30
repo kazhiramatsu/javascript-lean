@@ -6,7 +6,7 @@ import { scriptContext } from "./realm.mjs";
 import { requireAsyncReport } from "./harness-done.mjs";
 
 const cases = new Map([
-  ["test/harness/asyncHelpers-throwsAsync-custom-typeerror.js",{"sha256":"2123c046c436367f805c3b396928194d5334a5ec194dddf0dd85631a04931bf4","kind":"shadow","probes":5,"profile":"asyncHarnessThrow"}],
+  ["test/harness/asyncHelpers-throwsAsync-custom-typeerror.js",{"sha256":"2123c046c436367f805c3b396928194d5334a5ec194dddf0dd85631a04931bf4","kind":"shadow","probes":7,"profile":"asyncHarnessThrow"}],
   ["test/harness/asyncHelpers-throwsAsync-custom.js",{"sha256":"d3f4d78bb9e44469374469a26bed925ce1fd4c03485b21d35e57efc2ee3d0756","kind":"custom","probes":1,"profile":"asyncHarnessThrow"}],
   ["test/harness/asyncHelpers-throwsAsync-func-throws-sync.js",{"sha256":"5ee038995ca1bfce484684e157fbe904dca6c2032ccdb99ff2e850b802ba91f8","kind":"sync","probes":12,"profile":"asyncHarnessThrow"}],
   ["test/harness/asyncHelpers-throwsAsync-incorrect-ctor.js",{"sha256":"aaee56039cea8cd9fcb3773f40999ea289c593165b73ed39f3951c1154218aa9","kind":"wrong","probes":3,"profile":"asyncHarnessThrow"}],

@@ -281,6 +281,20 @@ test("descriptor matches precede overlapping key and seal probes with one ordere
   assert.deepEqual(hits.map(([,id]) => id),["p0","p1","p2","p4","p5"]);
 });
 
+test("string searches try the builtin reader first and retry misses with the general reader", () => {
+  const input = ["stringSearch/arrayScript","stringGuard/stringSearch/positive",
+    "stringSearch/positive"].map((kind,i) => JSON.stringify(["q"+i,kind,"","body"+i]));
+  const calls = [];
+  const hits = scanCandidates(input,(_,args,lines) => {
+    calls.push([args[1],lines]);
+    return args[1] === "test262/SuggestBuiltins.lean"
+      ? '["stringSearch","q0"]\n["stringSearch","q1"]\n' : '["stringRegExp","q2"]\n';
+  });
+  assert.deepEqual(calls,[["test262/SuggestBuiltins.lean",input.join("\n")+"\n"],
+    ["test262/Suggest.lean",input[2]+"\n"]]);
+  assert.deepEqual(hits,[["stringSearch","q0"],["stringSearch","q1"],["stringRegExp","q2"]]);
+});
+
 test("only unresolved compound tags continue to the general selector", () => {
   const input = ["keyedBrand/positive","keyedEachStrict","stringGuard/positive",
     "keyedBrand/primitiveProto/positive","positive","stringExotic/positive"]
