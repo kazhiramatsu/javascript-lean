@@ -397,6 +397,10 @@ export function markdown(summary, series, pages) {
       "**" + format(summary.legacyMatchReads.files) + " files** (" + format(summary.legacyMatchReads.variants) +
       " variants) trace 20 legacy RegExp properties after each of five Intl constructions and require the absence of $*.", "",
     ] : []),
+    ...(summary.collatorSorts?.files ? [
+      "**" + format(summary.collatorSorts.files) + " files** (" + format(summary.collatorSorts.variants) +
+      " variants) compare the stable sort order obtained from bound, direct and localeCompare calls. The cross-instance proof requires compatible signs for the 5,202 pairs used by the controls.", "",
+    ] : []),
     ...(summary.durationDigital?.files ? [
       "**" + format(summary.durationDigital.files) + " files** (" + format(summary.durationDigital.variants) +
       " variants) assume en with Latin digits, unpadded hours, a colon separator, short day labels and the two-element unit pattern.", "",

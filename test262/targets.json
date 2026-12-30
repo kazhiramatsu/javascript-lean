@@ -56175,5 +56175,11 @@
     "test/built-ins/Temporal/Duration/prototype/with/all-negative.js",
     "test/built-ins/Temporal/Duration/prototype/with/all-positive.js",
     "test/built-ins/Temporal/Duration/prototype/with/partial-positive.js"
+  ],
+  "intlCollatorSort": [
+    "test/intl402/Collator/prototype/compare/bound-to-collator-instance.js"
+  ],
+  "intlCollatorSortLocale": [
+    "test/intl402/String/prototype/localeCompare/returns-same-results-as-Collator.js"
   ]
 }
