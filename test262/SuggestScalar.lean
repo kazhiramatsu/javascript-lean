@@ -53,6 +53,7 @@ import Test262HashbangFunction
 import Test262CommentUnits
 import Test262GlobalTop
 import Test262GlobalLayer
+import Test262GlobalBridge
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -613,6 +614,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := GlobalLayer.lex body | none
     let p ← GlobalLayer.parse ts
     guard (GlobalLayer.approved (some false) p)
+    return kind
+  | ["globalBridge"] => do
+    guard (headerOK header)
+    let .ok ts := GlobalBridge.lex body | none
+    let p ← GlobalBridge.parse ts
+    guard (GlobalBridge.approved p)
     return kind
   | _ => none
 

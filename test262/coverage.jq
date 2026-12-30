@@ -1027,6 +1027,7 @@ def regularExpressionsAndScopes:
   and .profiles.globalTopStrict.files >= 3 and .profiles.globalTopStrict.variants == .profiles.globalTopStrict.files
   and .profiles.globalLayer.files >= 3 and .profiles.globalLayer.variants == 2 * .profiles.globalLayer.files
   and .profiles.globalLayerSloppy.files >= 2 and .profiles.globalLayerSloppy.variants == .profiles.globalLayerSloppy.files
+  and .profiles.globalBridge.files >= 7 and .profiles.globalBridge.variants == 2 * .profiles.globalBridge.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files

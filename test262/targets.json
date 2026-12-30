@@ -52486,5 +52486,14 @@
     "test/built-ins/RegExp/lookBehind/start-of-line.js",
     "test/built-ins/RegExp/lookBehind/variable-length.js",
     "test/built-ins/RegExp/lookBehind/word-boundary.js"
+  ],
+  "globalBridge": [
+    "test/language/global-code/script-decl-func-err-non-configurable.js",
+    "test/language/global-code/script-decl-func-err-non-extensible.js",
+    "test/language/global-code/script-decl-lex-lex.js",
+    "test/language/global-code/script-decl-lex-restricted-global.js",
+    "test/language/global-code/script-decl-lex-var.js",
+    "test/language/global-code/script-decl-var-collision.js",
+    "test/language/global-code/script-decl-var-err.js"
   ]
 }

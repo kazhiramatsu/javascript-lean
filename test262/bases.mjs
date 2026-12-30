@@ -307,6 +307,7 @@ const groups = {
   ReplayCommentUnits: ["CommentUnits"],
   ReplayGlobalTop: ["GlobalTop","GlobalTopSloppy","GlobalTopStrict"],
   ReplayGlobalLayer: ["GlobalLayer","GlobalLayerSloppy"],
+  ReplayGlobalBridge: ["GlobalBridge"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],
