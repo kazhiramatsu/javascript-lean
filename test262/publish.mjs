@@ -427,6 +427,10 @@ export function markdown(summary, series, pages) {
       "**" + format(summary.collatorIgnored.files) + " file** (" + format(summary.collatorIgnored.variants) +
       " variants) check repeated sorts and ignored keys under 6,525 measured comparison signs per mode.", "",
     ] : []),
+    ...(summary.collatorResolved?.files ? [
+      "**" + format(summary.collatorResolved.files) + " file** (" + format(summary.collatorResolved.variants) +
+      " variants) check the descriptors on the resolved settings of an Intl.Collator instance, including restoration and deletion in the property helper.", "",
+    ] : []),
     ...(summary.durationDigital?.files ? [
       "**" + format(summary.durationDigital.files) + " files** (" + format(summary.durationDigital.variants) +
       " variants) assume en with Latin digits, unpadded hours, a colon separator, short day labels and the two-element unit pattern.", "",

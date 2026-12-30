@@ -174,6 +174,8 @@ def summaryAndTools:
   and .summary.collatorRequested == ([.profiles.intlCollatorRequested,.profiles.intlCollatorRequestedOptions] | {files:map(.files)|add,variants:map(.variants)|add})
   and .summary.collatorIgnored == {files:1,variants:2}
   and .summary.collatorIgnored == (.profiles.intlCollatorIgnored | {files,variants})
+  and .summary.collatorResolved == {files:1,variants:2}
+  and .summary.collatorResolved == (.profiles.intlCollatorResolved | {files,variants})
   and .summary.durationDigital == {files:4,variants:8}
   and .summary.durationDigital == (.profiles.intlDurationDigital | {files,variants})
   and .summary.numeralData == {files:6,variants:12}
@@ -1130,6 +1132,7 @@ def classesAndIterators:
   and .profiles.temporalDurationReuse.files >= 3 and .profiles.temporalDurationReuse.variants == 2 * .profiles.temporalDurationReuse.files
   and .profiles.temporalISOResolution.files == 2 and .profiles.temporalISOResolution.variants == 2 * .profiles.temporalISOResolution.files
   and .profiles.temporalMonthPriority.files >= 5 and .profiles.temporalMonthPriority.variants == 2 * .profiles.temporalMonthPriority.files
+  and .profiles.temporalMonthType.files >= 4 and .profiles.temporalMonthType.variants == 2 * .profiles.temporalMonthType.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
   and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
   and .profiles.temporalPrecisionHelper.files >= 111 and .profiles.temporalPrecisionHelper.variants == 2 * .profiles.temporalPrecisionHelper.files
@@ -1629,6 +1632,7 @@ def regularExpressionsAndScopes:
   and .profiles.smClassInstalled.files >= 1 and .profiles.smClassInstalled.variants == 2 * .profiles.smClassInstalled.files
   and .profiles.functionEarlyEval.files >= 3 and .profiles.functionEarlyEval.variants == 2 * .profiles.functionEarlyEval.files
   and .profiles.functionEarlyEvalSloppy.files >= 2 and .profiles.functionEarlyEvalSloppy.variants == .profiles.functionEarlyEvalSloppy.files
+  and .profiles.smClassProperty.files >= 2 and .profiles.smClassProperty.variants == 2 * .profiles.smClassProperty.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -2007,6 +2011,7 @@ def functionsAndEnvironments:
   and .profiles.intlCollatorRequested.files >= 1 and .profiles.intlCollatorRequested.variants == 2 * .profiles.intlCollatorRequested.files
   and .profiles.intlCollatorRequestedOptions.files >= 1 and .profiles.intlCollatorRequestedOptions.variants == 2 * .profiles.intlCollatorRequestedOptions.files
   and .profiles.intlCollatorIgnored.files >= 1 and .profiles.intlCollatorIgnored.variants == 2 * .profiles.intlCollatorIgnored.files
+  and .profiles.intlCollatorResolved.files >= 1 and .profiles.intlCollatorResolved.variants == 2 * .profiles.intlCollatorResolved.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files

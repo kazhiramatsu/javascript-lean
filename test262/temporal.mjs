@@ -137,6 +137,7 @@ import { fieldCopySite, observeFieldCopy } from "./temporal-field-copy.mjs";
 import { durationReuseSite, observeDurationReuse } from "./temporal-duration-reuse.mjs";
 import { isoResolutionSite, observeISOResolution, isoConflict, validateISOConflict, observeISOConflict } from "./temporal-iso-resolution.mjs";
 import { monthPrioritySite, observeMonthPriority } from "./temporal-month-priority.mjs";
+import { monthTypeSite, observeMonthType } from "./temporal-month-type.mjs";
 import { precisionSite, observePrecision } from "./temporal-precision.mjs";
 import { durationOperandSite, observeDurationOperand } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite, observeFractionalFields } from "./temporal-fractional-fields.mjs";
@@ -298,6 +299,7 @@ const profiles = {
   temporalDurationReuse: ["temporalHelpers.js"],
   temporalISOResolution: [],
   temporalMonthPriority: [],
+  temporalMonthType: [],
   temporalPrecision: [],
   temporalPrecisionHelper: ["temporalHelpers.js"],
   temporalPrecisionCompare: ["compareArray.js","temporalHelpers.js"],
@@ -763,6 +765,10 @@ export function temporalMetadata(row,profile) {
     assert.deepEqual(row.features,site.features,path);
   } else if (monthPrioritySite(path) || profile === "temporalMonthPriority") {
     const site = monthPrioritySite(path);
+    assert.equal(site?.profile,profile,path);
+    assert.deepEqual(row.features,site.features,path);
+  } else if (monthTypeSite(path) || profile === "temporalMonthType") {
+    const site = monthTypeSite(path);
     assert.equal(site?.profile,profile,path);
     assert.deepEqual(row.features,site.features,path);
   } else if (precisionSite(path) || profile === "temporalPrecisionCompare" || profile === "temporalPrecision" || profile === "temporalPrecisionHelper") {
@@ -1303,6 +1309,7 @@ if (process.argv[1] === entry) {
           if (item.profile === "temporalDurationReuse") observeDurationReuse(row,script,initialized(row));
           if (item.profile === "temporalISOResolution") observeISOResolution(row,script,initialized(row));
           if (item.profile === "temporalMonthPriority") observeMonthPriority(row,script,initialized(row));
+          if (item.profile === "temporalMonthType") observeMonthType(row,script,initialized(row));
           if (item.profile === "temporalUnitOrder") observeUnitOrder(row,script,initialized(row));
           if (["temporalPrecision","temporalPrecisionHelper","temporalPrecisionCompare"].includes(item.profile))
             observePrecision(row,script,initialized(row));

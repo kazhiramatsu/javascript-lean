@@ -56256,5 +56256,18 @@
   ],
   "intlCollatorIgnored": [
     "test/intl402/Collator/ignore-invalid-unicode-ext-values.js"
+  ],
+  "intlCollatorResolved": [
+    "test/intl402/Collator/prototype/resolvedOptions/basic.js"
+  ],
+  "smClassProperty": [
+    "test/staging/sm/class/compPropDestr.js",
+    "test/staging/sm/class/staticMethods.js"
+  ],
+  "temporalMonthType": [
+    "test/built-ins/Temporal/PlainDate/from/month-code-wrong-type.js",
+    "test/built-ins/Temporal/PlainDateTime/from/month-code-wrong-type.js",
+    "test/built-ins/Temporal/PlainYearMonth/from/month-code-wrong-type.js",
+    "test/built-ins/Temporal/ZonedDateTime/from/month-code-wrong-type.js"
   ]
 }
