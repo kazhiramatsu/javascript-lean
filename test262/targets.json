@@ -56206,8 +56206,7 @@
   ],
   "functionClassThrowRealm": [
     "test/built-ins/Function/internals/Call/class-ctor-realm.js",
-    "test/built-ins/Function/internals/Construct/derived-return-val-realm.js",
-    "test/built-ins/Function/internals/Construct/derived-this-uninitialized-realm.js"
+    "test/built-ins/Function/internals/Construct/derived-return-val-realm.js"
   ],
   "intlCollatorData": [
     "test/intl402/Collator/prototype/compare/non-normative-basic.js"
@@ -56236,5 +56235,23 @@
     "test/built-ins/Temporal/PlainMonthDay/from/monthcode-invalid.js",
     "test/built-ins/Temporal/PlainYearMonth/from/monthcode-invalid.js",
     "test/built-ins/Temporal/ZonedDateTime/from/monthcode-invalid.js"
+  ],
+  "intlCollatorRequested": [
+    "test/intl402/Collator/missing-unicode-ext-value-defaults-to-true.js"
+  ],
+  "intlCollatorRequestedOptions": [
+    "test/intl402/Collator/numeric-and-caseFirst.js"
+  ],
+  "smClassInstalled": [
+    "test/staging/sm/class/methodInstallation.js"
+  ],
+  "functionEarlyEval": [
+    "test/staging/sm/Function/line-terminator-before-arrow.js",
+    "test/staging/sm/Function/method-has-duplicated.js",
+    "test/staging/sm/Function/parameter-redeclaration.js"
+  ],
+  "functionEarlyEvalSloppy": [
+    "test/staging/sm/Function/arrow-has-duplicated.js",
+    "test/staging/sm/Function/rest-has-duplicated.js"
   ]
 }

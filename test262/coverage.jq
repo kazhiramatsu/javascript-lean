@@ -170,6 +170,8 @@ def summaryAndTools:
   and .summary.collatorData == ([.profiles.intlCollatorData,.profiles.intlCollatorDataPhone,.profiles.intlCollatorDataUsage] | {files:map(.files)|add,variants:map(.variants)|add})
   and .summary.collatorFilter == {files:1,variants:2}
   and .summary.collatorFilter == (.profiles.intlCollatorFilter | {files,variants})
+  and .summary.collatorRequested == {files:2,variants:4}
+  and .summary.collatorRequested == ([.profiles.intlCollatorRequested,.profiles.intlCollatorRequestedOptions] | {files:map(.files)|add,variants:map(.variants)|add})
   and .summary.durationDigital == {files:4,variants:8}
   and .summary.durationDigital == (.profiles.intlDurationDigital | {files,variants})
   and .summary.numeralData == {files:6,variants:12}
@@ -255,7 +257,7 @@ def summaryAndTools:
   and ((.modules | length) as $moduleCount | all(.moduleBuilds[]; . > 0 and . <= $moduleCount))
   and .workers >= 1 and (.workerMs | length) == .workers
   and .jobs >= 1 and .jobs <= 4 and .jobs == ((env.TEST262_EXPECT_JOBS // (.jobs | tostring)) | tonumber)
-  and .summary.divergences.files == 715 and .summary.divergences.variants == 1166
+  and .summary.divergences.files == 716 and .summary.divergences.variants == 1168
   and (([.differences.proofs[] | select(.profile == "classLabels") |
     select(.modes == ["sloppy","strict"] and (.audit | length) == 1) | [.path,.sha256]] | sort) ==
     [["test/language/statements/class/elements/arrow-body-arguments-label.js","653485e28d375223d109ed09b382f289d07ee4b55ae8176dcc3edaf4d0e831d4"],["test/language/statements/class/static-init-arguments-label.js","d91ea102c6a3f3b53bb13a5b3a2c4ad8d802a3dbb3ad160cd6481a635f3530ee"]])
@@ -267,6 +269,9 @@ def summaryAndTools:
     [["test/built-ins/Temporal/PlainDateTime/from/calendarresolvefields-error-ordering.js","151eb34e1ea5e305ab7d4517fd79a6dc5bf0175d20afa6fb3bd011c4690008b8"],
      ["test/built-ins/Temporal/PlainYearMonth/from/calendarresolvefields-error-ordering.js","cf84201ad0f88da4488d0294e13acf8d720cd6c7b7595c69de87ba34db9cf2e6"],
      ["test/built-ins/Temporal/ZonedDateTime/from/calendarresolvefields-error-ordering.js","961acea90953f254226c4c7cff23e4ab57b29ccd6d2abbd8f4a1400ba7bd5589"]]
+  and ([.differences.proofs[] | select(.profile == "functionClassThrowRealm") |
+    select(.modes == ["sloppy","strict"] and (.audit | length) == 1) | [.path,.sha256]] | sort) ==
+    [["test/built-ins/Function/internals/Construct/derived-this-uninitialized-realm.js","297dc701fdcb604fba0f218863528f7ea7ecbf04fbbf7e90cf9ed8d5d52de1d8"]]
   and ([.differences.proofs[] | select(.profile == "temporalEraValidation") |
     select(.modes == ["sloppy","strict"] and (.audit | length) == 1) | [.path,.sha256]] | sort) ==
     [["test/intl402/Temporal/PlainDate/from/calendar-invalid-era-empty-string.js","24b0b9333ec7f543cd013bc1faf52dea5851d0a4dd4491a9f8d5c790c57ca85b"],
@@ -1615,10 +1620,13 @@ def regularExpressionsAndScopes:
   and .profiles.smClassOverwrite.files >= 1 and .profiles.smClassOverwrite.variants == 2 * .profiles.smClassOverwrite.files
   and .profiles.smClassLabels.files >= 1 and .profiles.smClassLabels.variants == 2 * .profiles.smClassLabels.files
   and .profiles.functionClassThrow.files >= 1 and .profiles.functionClassThrow.variants == 2 * .profiles.functionClassThrow.files
-  and .profiles.functionClassThrowRealm.files >= 3 and .profiles.functionClassThrowRealm.variants == 2 * .profiles.functionClassThrowRealm.files
+  and .profiles.functionClassThrowRealm.files == 2 and .profiles.functionClassThrowRealm.variants == 2 * .profiles.functionClassThrowRealm.files
   and .profiles.functionProxyThrow.files >= 1 and .profiles.functionProxyThrow.variants == 2 * .profiles.functionProxyThrow.files
   and .profiles.functionProxyThrowRealm.files >= 1 and .profiles.functionProxyThrowRealm.variants == 2 * .profiles.functionProxyThrowRealm.files
   and .profiles.smClassPrototype.files >= 1 and .profiles.smClassPrototype.variants == 2 * .profiles.smClassPrototype.files
+  and .profiles.smClassInstalled.files >= 1 and .profiles.smClassInstalled.variants == 2 * .profiles.smClassInstalled.files
+  and .profiles.functionEarlyEval.files >= 3 and .profiles.functionEarlyEval.variants == 2 * .profiles.functionEarlyEval.files
+  and .profiles.functionEarlyEvalSloppy.files >= 2 and .profiles.functionEarlyEvalSloppy.variants == .profiles.functionEarlyEvalSloppy.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -1994,6 +2002,8 @@ def functionsAndEnvironments:
   and .profiles.intlCollatorDataPhone.files >= 1 and .profiles.intlCollatorDataPhone.variants == 2 * .profiles.intlCollatorDataPhone.files
   and .profiles.intlCollatorDataUsage.files >= 1 and .profiles.intlCollatorDataUsage.variants == 2 * .profiles.intlCollatorDataUsage.files
   and .profiles.intlCollatorFilter.files >= 1 and .profiles.intlCollatorFilter.variants == 2 * .profiles.intlCollatorFilter.files
+  and .profiles.intlCollatorRequested.files >= 1 and .profiles.intlCollatorRequested.variants == 2 * .profiles.intlCollatorRequested.files
+  and .profiles.intlCollatorRequestedOptions.files >= 1 and .profiles.intlCollatorRequestedOptions.variants == 2 * .profiles.intlCollatorRequestedOptions.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files
@@ -3887,7 +3897,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 15015 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 14 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 15026 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 14 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1
@@ -3962,7 +3972,7 @@ def comparisonsAndAudits:
   and all(.differences.proofs[];
     (if (.profile == "decoratorGroup" or .profile == "decoratorElement" or .profile == "decoratorPrivate" or .profile == "decoratorAccessor" or
          .profile == "evalPreflight" or .profile == "editionMetadata" or .profile == "methodConstructors" or .profile == "intlGetter" or .profile == "intlBrand" or .profile == "intlRegion" or .profile == "intlCatalogDisplay" or .profile == "intlCatalogDisplayCollation" or .profile == "intlCatalogDisplayZone" or .profile == "intlKeywordDifference" or .profile == "intlTagAliasYes" or .profile == "intlDurationMixed" or .profile == "intlDurationSplit" or .profile == "intlDurationPrecision" or .profile == "intlDurationSeparator" or .profile == "intlDateOffsetDifference" or .profile == "intlUnicodeKeysDifference" or .profile == "intlFirstDay" or .profile == "regExpSetFold" or .profile == "classElements" or .profile == "arrayConcat" or .profile == "unicodeDeclarations" or
-         .profile == "smSuperOrder" or .profile == "smSuperSequence" or .profile == "classLabels" or .profile == "globalBridge" or .profile == "iteratorResume" or .profile == "iteratorConcatSteps" or .profile == "temporalTimeDesignatorHelper" or .profile == "intlFallbackRealm" or .profile == "temporalRejectText" or .profile == "temporalRejectStrings" or .profile == "temporalRejectHelper" or .profile == "temporalCalendarFallback" or .profile == "temporalISOResolution" or .profile == "temporalEraValidation" or .profile == "temporalDurationLimit" or .profile == "dateMutation" or .profile == "annexDateHook" or .profile == "deleteReference" or .profile == "compoundAccess" or .profile == "updateAccess" or .profile == "propertyEscapes" or
+         .profile == "smSuperOrder" or .profile == "smSuperSequence" or .profile == "classLabels" or .profile == "globalBridge" or .profile == "iteratorResume" or .profile == "iteratorConcatSteps" or .profile == "temporalTimeDesignatorHelper" or .profile == "intlFallbackRealm" or .profile == "temporalRejectText" or .profile == "temporalRejectStrings" or .profile == "temporalRejectHelper" or .profile == "temporalCalendarFallback" or .profile == "temporalISOResolution" or .profile == "functionClassThrowRealm" or .profile == "temporalEraValidation" or .profile == "temporalDurationLimit" or .profile == "dateMutation" or .profile == "annexDateHook" or .profile == "deleteReference" or .profile == "compoundAccess" or .profile == "updateAccess" or .profile == "propertyEscapes" or
          .profile == "dynamicDeferredDormant" or .profile == "dynamicDeferredClosure" or .profile == "dynamicDeferredLeaf" or .profile == "asyncDeferredAbrupt" or
          .profile == "mathSum" or
          .profile == "regExpBufferForms" or

@@ -103,7 +103,20 @@ const observeProfile = profile => makeObserver(
           }
         }
       });
-      const out = Reflect.apply(fn,self,[expected,exercise]);
+      let out;
+      try {
+        out = Reflect.apply(fn,self,[expected,exercise]);
+      } catch (failure) {
+        if (spec.kind === "uninitialized") {
+          assert.equal(failure.constructor,ctx.Test262Error,label);
+          assert.equal(failure.message,derivedFailure,label);
+          assert.equal(caught.constructor,foreign.ReferenceError,label);
+          assert.equal(Object.getPrototypeOf(caught),foreign.ReferenceError.prototype,label);
+          assert.notEqual(caught.constructor,ctx.ReferenceError,label);
+          assert.equal(Object.hasOwn(caught,"constructor"),false,label);
+        }
+        throw failure;
+      }
       assert.equal(typeof caught,"object",label);
       assert.equal(Object.getPrototypeOf(caught),expected.prototype,label);
       assert.equal(Object.hasOwn(caught,"constructor"),false,label);
@@ -114,7 +127,10 @@ const observeProfile = profile => makeObserver(
   });
   return result => {
     ctx.assert.throws = original;
-    assert.equal(result,undefined,label);
+    if (spec.kind === "uninitialized") {
+      assert.equal(result.constructor,ctx.Test262Error,label);
+      assert.equal(result.message,derivedFailure,label);
+    } else assert.equal(result,undefined,label);
     assert.equal(attempts,spec.probes,label);
     assert.equal(entered,1,label);
     assert.equal(created,Number(remote),label);
@@ -126,3 +142,55 @@ const observeProfile = profile => makeObserver(
 
 export const functionClassThrow = observeProfile(local);
 export const functionClassThrowRealm = observeProfile(cross);
+
+// GetThisBinding follows restoration of the caller in [[Construct]].
+// Both pinned engines instead create this ReferenceError in the other realm.
+export const derivedFiles = [...cases].filter(([,spec])=>spec.kind==="uninitialized").map(([path])=>path);
+export const derivedConflict = path => derivedFiles.includes(path);
+export const derivedFailure = "Expected a ReferenceError but got a different error constructor with the same name";
+
+export function validateDerivedConflict(row,profile) {
+  assert.equal(profile,cross,row.path);
+  assert.ok(derivedConflict(row.path),row.path);
+  assert.equal(row.sha256,cases.get(row.path).sha256,row.path);
+  assert.deepEqual([row.phase,row.type,row.features,row.flags,row.includes,row.harness,row.modes],
+    ["positive",null,["cross-realm","class"],[],[],["assert.js","sta.js"],["sloppy","strict"]],row.path);
+}
+
+export function observeDerivedConflict(row,profile,source,harness) {
+  const {path} = row, spec = cases.get(path);
+  validateDerivedConflict(row,profile);
+  assert.equal(preflight(row,profile,harness),true,path);
+  gate.requireSource(row,spec,source);
+  const init = () => {
+    const ctx = scriptContext({codeGeneration:{strings:false,wasm:false}});
+    for (const name of row.harness) {
+      new Script(harness.get(name),{filename:name}).runInContext(ctx,{timeout:1000});
+    }
+    return ctx;
+  };
+  for (const mode of row.modes) {
+    const script = new Script((mode==="strict" ? '"use strict";\n' : "")+source,{filename:path});
+    const fails = ctx => {
+      let thrown;
+      assert.throws(()=>script.runInContext(ctx,{timeout:1000}),err=>{
+        thrown = err;
+        return err.constructor===ctx.Test262Error && err.message===derivedFailure;
+      },path);
+      return thrown;
+    };
+    const first = init();
+    let created = 0;
+    const host = Object.freeze({createRealm() {
+      assert.equal(++created,1,path);
+      const global = scriptContext({codeGeneration:{strings:true,wasm:false}});
+      return Object.freeze({global});
+    }});
+    Object.defineProperty(first,"$262",{value:host});
+    fails(first);
+    assert.equal(created,1,path);
+    const ctx = init(), finish = functionClassThrowRealm.monitor(ctx,row,mode,spec,source);
+    finish(fails(ctx));
+  }
+  return row.modes.length;
+}

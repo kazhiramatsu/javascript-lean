@@ -67,6 +67,7 @@ import { intlCollatorEqualSite, intlCollatorEqualMetadata } from "./intl-collato
 import { intlCollatorPunctSite, intlCollatorPunctMetadata } from "./intl-collator-punct.mjs";
 import { intlCollatorDataSite, intlCollatorDataMetadata } from "./intl-collator-data.mjs";
 import { intlCollatorFilterSite, intlCollatorFilterMetadata } from "./intl-collator-filter.mjs";
+import { intlCollatorRequestedSite, intlCollatorRequestedMetadata } from "./intl-collator-requested.mjs";
 import { intlDurationDigitalSite, intlDurationDigitalMetadata } from "./intl-duration-digital.mjs";
 import { numeralSite, numeralMetadata } from "./intl-numeral.mjs";
 import { catalogNumbers } from "./intl-catalog-numbers.mjs";
@@ -107,6 +108,7 @@ import { fallbackRealm, intlFallbackMetadata } from "./intl-fallback.mjs";
 import { repeatedMonth, validateRepeatedMonth } from "./temporal-repeated-month.mjs";
 import { zoneConflict, validateZoneConflict } from "./temporal-zone-conflict.mjs";
 import { timeConflict, validateTimeConflict } from "./temporal-time-designator.mjs";
+import { derivedConflict, validateDerivedConflict } from "./function-class-throw.mjs";
 import { isoConflict, validateISOConflict } from "./temporal-iso-resolution.mjs";
 import { emptyEraConflict, validateEmptyEra } from "./temporal-era-validation.mjs";
 import { calendarFallbackSite, fallbackConflict, validateCalendarFallback } from "./temporal-calendar-fallback.mjs";
@@ -279,6 +281,8 @@ export function differenceMetadata(row,profile) {
     validateZoneConflict(row,profile);
   } else if (profile === "temporalTimeDesignatorHelper") {
     validateTimeConflict(row,profile);
+  } else if (profile === "functionClassThrowRealm") {
+    validateDerivedConflict(row,profile);
   } else if (profile === "temporalISOResolution") {
     validateISOConflict(row,profile);
   } else if (profile === "temporalEraValidation") {
@@ -456,6 +460,7 @@ const measuredProfiles = [
   [intlCollatorPunctSite, ["intlCollatorPunct","intlCollatorPunctDefaults","intlCollatorPunctScale"], intlCollatorPunctMetadata, "collatorPunct"],
   [intlCollatorDataSite, ["intlCollatorData","intlCollatorDataPhone","intlCollatorDataUsage"], intlCollatorDataMetadata, "collatorData"],
   [intlCollatorFilterSite, ["intlCollatorFilter"], intlCollatorFilterMetadata, "collatorFilter"],
+  [intlCollatorRequestedSite, ["intlCollatorRequested","intlCollatorRequestedOptions"], intlCollatorRequestedMetadata, "collatorRequested"],
   [intlDurationDigitalSite, ["intlDurationDigital"], intlDurationDigitalMetadata, "durationDigital"],
   [numeralSite, ["intlNumeral"], numeralMetadata, "numeralData"],
   [catalogDisplaySite, ["intlCatalogDisplayHelper"], catalogDisplayMetadata, "catalogData"],
@@ -674,6 +679,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     assert.notEqual(path,repeatedMonth,"unexpected repeated month credit");
     assert.ok(!zoneConflict(path),"unexpected zone syntax credit");
     assert.ok(!timeConflict(path),"unexpected ambiguous time credit");
+    assert.ok(!derivedConflict(path),"unexpected derived class credit");
     assert.ok(!isoConflict(path),"unexpected field order credit");
     assert.ok(!emptyEraConflict(path),"unexpected empty era credit");
     assert.ok(!fallbackConflict(path),"unexpected calendar fallback credit");
