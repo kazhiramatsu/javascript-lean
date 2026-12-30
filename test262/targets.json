@@ -55744,5 +55744,14 @@
     "test/intl402/BigInt/prototype/toLocaleString/this-value-invalid.js",
     "test/intl402/Number/prototype/toLocaleString/this-number-value.js",
     "test/intl402/String/prototype/localeCompare/return-abrupt-this-value.js"
+  ],
+  "regExpNameBehind": [
+    "test/built-ins/RegExp/named-groups/lookbehind.js"
+  ],
+  "smTargetCall": [
+    "test/staging/sm/class/newTargetBound.js"
+  ],
+  "smTargetCallDynamic": [
+    "test/staging/sm/class/newTargetDirectInvoke.js"
   ]
 }

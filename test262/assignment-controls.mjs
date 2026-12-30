@@ -653,6 +653,7 @@ export function compareAssignments(harness) {
     ["RegExpForeignStatic",3,4,"realm"],
     ["StringRepeatLoop",4,4,"false"],
     ["StringLocaleEquivalence",4,2,"false"],
+    ["RegExpNameBehind",7,5,"true"],
     ["AnnexAlias",3,3],
     ["AnnexDateYear",7,4],
     ["AnnexDateHook",4,3],
