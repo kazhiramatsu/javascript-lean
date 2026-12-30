@@ -233,6 +233,7 @@ const groups = {
   ReplayIntlCompact: ["IntlCompact"],
   ReplayIntlGrouping: ["IntlGrouping"],
   ReplayIntlGroupingOptions: ["IntlGroupingOptions"],
+  ReplayIntlOptionsProjected: ["IntlOptionsProjected","IntlOptionsProjectedProperty"],
   ReplayIntl: ["IntlBound", "IntlBuiltinHelper", "IntlParent", "IntlBuiltin", "IntlBrand", "IntlGetter", "IntlSurface", "IntlProperty"],
   ReplayTemporalNow: ["TemporalClock", "TemporalRegion", "TemporalOverride", "TemporalZoneWrong", "TemporalZone", "TemporalNow"],
   ReplayTemporalDay: ["TemporalDay"],
