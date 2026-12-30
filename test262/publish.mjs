@@ -302,6 +302,10 @@ export function markdown(summary, series, pages) {
       "**" + format(summary.dateUpdate.files) + " files** (" + format(summary.dateUpdate.variants) +
       " variants) assume a UTC clock with room for a date update. Both endpoint orders use the mutated Date value.", "",
     ] : []),
+    ...(summary.mathRange?.files ? [
+      "**" + format(summary.mathRange.files) + " files** (" + format(summary.mathRange.variants) +
+      " variants) check both endpoint conversions and the result type independently of localized output.", "",
+    ] : []),
     ...(summary.durationDigital?.files ? [
       "**" + format(summary.durationDigital.files) + " files** (" + format(summary.durationDigital.variants) +
       " variants) assume en with Latin digits, unpadded hours, a colon separator, short day labels and the two-element unit pattern.", "",

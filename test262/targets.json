@@ -55624,5 +55624,65 @@
     "test/annexB/language/expressions/assignmenttargettype/callexpression-in-prefix-update.js",
     "test/annexB/language/expressions/assignmenttargettype/callexpression.js",
     "test/annexB/language/expressions/assignmenttargettype/cover-callexpression-and-asyncarrowhead.js"
+  ],
+  "temporalStringSeries": [
+    "test/built-ins/Temporal/Instant/compare/instant-string-multiple-offsets.js",
+    "test/built-ins/Temporal/Instant/compare/instant-string-sub-minute-offset.js",
+    "test/built-ins/Temporal/Instant/compare/instant-string.js",
+    "test/built-ins/Temporal/Instant/from/instant-string-multiple-offsets.js",
+    "test/built-ins/Temporal/Instant/from/instant-string-sub-minute-offset.js",
+    "test/built-ins/Temporal/Instant/from/instant-string.js",
+    "test/built-ins/Temporal/Instant/prototype/equals/instant-string-multiple-offsets.js",
+    "test/built-ins/Temporal/Instant/prototype/equals/instant-string-sub-minute-offset.js",
+    "test/built-ins/Temporal/Instant/prototype/equals/instant-string.js",
+    "test/built-ins/Temporal/ZonedDateTime/compare/argument-string-sub-minute-offset.js",
+    "test/built-ins/Temporal/ZonedDateTime/compare/zoneddatetime-string-multiple-offsets.js",
+    "test/built-ins/Temporal/ZonedDateTime/compare/zoneddatetime-string.js",
+    "test/built-ins/Temporal/ZonedDateTime/from/argument-string-sub-minute-offset.js",
+    "test/built-ins/Temporal/ZonedDateTime/from/zoneddatetime-string-multiple-offsets.js",
+    "test/built-ins/Temporal/ZonedDateTime/from/zoneddatetime-string.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/equals/argument-string-sub-minute-offset.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/equals/zoneddatetime-string-multiple-offsets.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/equals/zoneddatetime-string.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/since/argument-string-sub-minute-offset.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/until/argument-string-sub-minute-offset.js"
+  ],
+  "temporalStringSeriesHelper": [
+    "test/built-ins/Temporal/Instant/prototype/since/instant-string-multiple-offsets.js",
+    "test/built-ins/Temporal/Instant/prototype/since/instant-string-sub-minute-offset.js",
+    "test/built-ins/Temporal/Instant/prototype/since/instant-string.js",
+    "test/built-ins/Temporal/Instant/prototype/until/instant-string-multiple-offsets.js",
+    "test/built-ins/Temporal/Instant/prototype/until/instant-string-sub-minute-offset.js",
+    "test/built-ins/Temporal/Instant/prototype/until/instant-string.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/since/zoneddatetime-string-multiple-offsets.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/since/zoneddatetime-string.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/until/zoneddatetime-string-multiple-offsets.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/until/zoneddatetime-string.js"
+  ],
+  "intlMathRange": [
+    "test/intl402/NumberFormat/prototype/formatRange/x-greater-than-y-not-throws.js",
+    "test/intl402/NumberFormat/prototype/formatRangeToParts/x-greater-than-y-not-throws.js",
+    "test/intl402/PluralRules/prototype/selectRange/x-greater-than-y-not-throws.js"
+  ],
+  "smClassReject": [
+    "test/staging/sm/class/defaultConstructorNotCallable.js",
+    "test/staging/sm/class/newTargetDVG.js",
+    "test/staging/sm/class/newTargetNonFunction.js"
+  ],
+  "smSuperRoute": [
+    "test/staging/sm/class/superCallBaseInvoked.js"
+  ],
+  "methodTraitProbe": [
+    "test/built-ins/RegExp/prototype/toString/S15.10.6.4_A6.js",
+    "test/built-ins/RegExp/prototype/toString/S15.10.6.4_A7.js"
+  ],
+  "regExpLocked": [
+    "test/built-ins/RegExp/lastIndex.js",
+    "test/built-ins/RegExp/prototype/S15.10.5.1_A3.js",
+    "test/built-ins/RegExp/prototype/S15.10.5.1_A4.js"
+  ],
+  "regExpForeignStatic": [
+    "test/built-ins/RegExp/escape/cross-realm.js",
+    "test/built-ins/RegExp/prototype/source/cross-realm.js"
   ]
 }

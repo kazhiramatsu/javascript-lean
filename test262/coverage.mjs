@@ -40,6 +40,7 @@ import { intlDateStringSite, intlDateStringMetadata } from "./intl-date-string.m
 import { intlDateFractionSite, intlDateFractionMetadata } from "./intl-date-fraction.mjs";
 import { intlDateCollapseSite, intlDateCollapseMetadata } from "./intl-date-collapse.mjs";
 import { intlDateUpdateSite, intlDateUpdateMetadata } from "./intl-date-update.mjs";
+import { intlMathRangeSite, intlMathRangeMetadata } from "./intl-math-range.mjs";
 import { intlDurationDigitalSite, intlDurationDigitalMetadata } from "./intl-duration-digital.mjs";
 import { numeralSite, numeralMetadata } from "./intl-numeral.mjs";
 import { catalogNumbers } from "./intl-catalog-numbers.mjs";
@@ -369,6 +370,7 @@ const measuredProfiles = [
   [intlDateFractionSite, ["intlDateFraction"], intlDateFractionMetadata, "dateFraction"],
   [intlDateCollapseSite, ["intlDateCollapse"], intlDateCollapseMetadata, "dateCollapse"],
   [intlDateUpdateSite, ["intlDateUpdate"], intlDateUpdateMetadata, "dateUpdate"],
+  [intlMathRangeSite, ["intlMathRange"], intlMathRangeMetadata, "mathRange"],
   [intlDurationDigitalSite, ["intlDurationDigital"], intlDurationDigitalMetadata, "durationDigital"],
   [numeralSite, ["intlNumeral"], numeralMetadata, "numeralData"],
   [catalogDisplaySite, ["intlCatalogDisplayHelper"], catalogDisplayMetadata, "catalogData"],
