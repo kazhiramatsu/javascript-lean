@@ -727,6 +727,7 @@ export function compareAssignments(harness) {
     ["RegExpOwnGroups",4,3,"properties"],
     ["RegExpGroupOrder",4,4,"properties"],
     ["RegExpMatchSlots",4,4,"properties"],
+    ["RegExpMatchDepth",5,5,"matchDeep"],
     ["DescriptorDiagnostic",2,2,"properties"],
   ]) {
     for (const [suffix, total, valid, include = helper] of [

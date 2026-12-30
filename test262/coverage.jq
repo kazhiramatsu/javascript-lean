@@ -1229,6 +1229,7 @@ def functionsAndEnvironments:
   and .profiles.intlCanonicalReturn.files >= 1 and .profiles.intlCanonicalReturn.variants == 2 * .profiles.intlCanonicalReturn.files
   and .profiles.intlCanonicalReturnArray.files >= 1 and .profiles.intlCanonicalReturnArray.variants == 2 * .profiles.intlCanonicalReturnArray.files
   and .profiles.intlCanonicalReturnProperty.files >= 1 and .profiles.intlCanonicalReturnProperty.variants == 2 * .profiles.intlCanonicalReturnProperty.files
+  and .profiles.intlSupportedLists.files >= 4 and .profiles.intlSupportedLists.variants == 2 * .profiles.intlSupportedLists.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files
@@ -1603,6 +1604,7 @@ def callbacksAndDescriptors:
   and .profiles.regExpOwnGroups.files >= 2 and .profiles.regExpOwnGroups.variants == 2 * .profiles.regExpOwnGroups.files
   and .profiles.regExpGroupOrder.files >= 2 and .profiles.regExpGroupOrder.variants == 2 * .profiles.regExpGroupOrder.files
   and .profiles.regExpMatchSlots.files >= 2 and .profiles.regExpMatchSlots.variants == 2 * .profiles.regExpMatchSlots.files
+  and .profiles.regExpMatchDepth.files >= 2 and .profiles.regExpMatchDepth.variants == 2 * .profiles.regExpMatchDepth.files
   and .profiles.descriptorFlow.files >= 18 and .profiles.descriptorFlow.variants == 2 * .profiles.descriptorFlow.files
   and .profiles.descriptorFlowHelper.files >= 14 and .profiles.descriptorFlowHelper.variants == 2 * .profiles.descriptorFlowHelper.files
   and .profiles.statementPair.files >= 32 and .profiles.statementPair.variants == 2 * .profiles.statementPair.files
@@ -2991,7 +2993,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 13525 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 13545 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1

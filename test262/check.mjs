@@ -288,6 +288,7 @@ import { traceIntlDisplayErrors } from "./intl-display-errors.mjs";
 import { traceIntlLocaleErrors } from "./intl-locale-errors.mjs";
 import { traceIntlLanguageTags } from "./intl-language-tags.mjs";
 import { traceIntlLocaleWeek } from "./intl-locale-week.mjs";
+import { traceIntlSupportedLists } from "./intl-supported-lists.mjs";
 import { traceIntlBrand } from "./intl-brand.mjs";
 import { splitPowers, requireSplitPowers } from "./string-split-power.mjs";
 import { searchPowers, requirePower } from "./search-power.mjs";
@@ -5635,8 +5636,19 @@ const modules = [
   "Test262IntlCanonicalPowerNumber", "Test262IntlCanonicalPowerProof",
   "Test262IntlCanonicalPowerAccessor", "Test262IntlCanonicalPowerCount",
   "Test262IntlCanonicalPowerRun", "Test262IntlCanonicalPower",
+  "ObjectIntlFilterResult", "ObjectIntlFilterInputs", "Test262IntlSupportedListsSyntax",
+  "Test262IntlSupportedListsRead", "Test262IntlSupportedListsHelper",
+  "Test262IntlSupportedListsRows", "Test262IntlSupportedLists",
+  "ObjectRegExpOptionalAlphabet", "ObjectRegExpOptionalClass", "Test262RegExpMatchDepthPattern",
+  "Test262RegExpMatchDepthExpected", "Test262RegExpMatchDepthDeep", "Test262RegExpMatchDepthArray",
+  "Test262RegExpMatchDepthSize", "Test262RegExpMatchDepthPair", "Test262RegExpMatchDepthGroup",
+  "Test262RegExpMatchDepthRun", "Test262RegExpMatchDepthTerms", "Test262RegExpMatchDepthQueries",
+  "Test262RegExpMatchDepthRead", "Test262RegExpMatchDepth",
 ];
 const checks = [
+  "Test262RegExpMatchDepthAudit", "Test262RegExpMatchDepthBoundary",
+  "Test262RegExpMatchDepthOrdinary", "Test262RegExpMatchDepthWrong",
+  "Test262IntlSupportedListsTests",
   "Test262IntlCanonicalPowerTests",
   "Test262RestCaptureTests",
   "Test262TemporalLocaleFormatTests",
@@ -9618,6 +9630,7 @@ const profiles = {
   intlCanonicalReturn: { phase: "positive", template: "IntlCanonicalReturn" },
   intlCanonicalReturnArray: { phase: "positive", template: "IntlCanonicalReturnArray", includes: ["compareArray.js"] },
   intlCanonicalReturnProperty: { phase: "positive", template: "IntlCanonicalReturnProperty", includes: ["propertyHelper.js"] },
+  intlSupportedLists: { phase: "positive", template: "IntlSupportedLists", includes: ["testIntl.js"] },
   intlProperty: { phase: "positive", template: "IntlProperty", includes: ["propertyHelper.js"] },
   arrayPrepare: { phase: "positive", template: "ArrayPrepare" },
   regExpWide: { phase: "positive", template: "RegExpWide" },
@@ -9998,6 +10011,7 @@ const profiles = {
   regExpOwnGroups: { phase: "positive", template: "RegExpOwnGroups", includes: ["propertyHelper.js"] },
   regExpGroupOrder: { phase: "positive", template: "RegExpGroupOrder", includes: ["compareArray.js","propertyHelper.js"] },
   regExpMatchSlots: { phase: "positive", template: "RegExpMatchSlots", includes: ["propertyHelper.js"] },
+  regExpMatchDepth: { phase: "positive", template: "RegExpMatchDepth", includes: ["compareArray.js","propertyHelper.js","deepEqual.js"] },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -10727,6 +10741,10 @@ function methodEdition(path) {
 }
 
 const intlFeaturePaths = new Map([
+  ["test/intl402/supportedLocalesOf-empty-and-undefined.js","intlSupportedLists"],
+  ["test/intl402/supportedLocalesOf-locales-arg-coered-to-object.js","intlSupportedLists"],
+  ["test/intl402/supportedLocalesOf-locales-arg-empty-array.js","intlSupportedLists"],
+  ["test/intl402/supportedLocalesOf-throws-if-element-not-string-or-object.js","intlSupportedLists"],
   ["test/intl402/Intl/getCanonicalLocales/returned-object-is-an-array.js","intlCanonicalReturn"],
   ["test/intl402/Intl/getCanonicalLocales/overriden-push.js","intlCanonicalReturnArray"],
   ["test/intl402/Intl/getCanonicalLocales/returned-object-is-mutable.js","intlCanonicalReturnProperty"],
@@ -10919,7 +10937,7 @@ const intlFeaturePaths = new Map([
   ["test/intl402/PluralRules/undefined-newtarget-throws.js","intlConstructionHelper"],
 ]);
 const intlFeatureProfiles = new Set(intlFeaturePaths.values());
-const intlProfiles = new Set(["intlCanonicalReturn","intlCanonicalReturnArray","intlCanonicalReturnProperty","intlCanonicalEffects","intlCanonicalEffectsArray","intlCanonical","intlCanonicalArray","intlRelativeMatch","intlRelative","intlSupportedEmpty","intlSupportedEmptyArray","intlLocaleRange","intlLocaleRangeWeek","intlLocaleRangeVariants","intlLanguageTags","intlLanguageTagsTable","intlLocaleErrors","intlDisplayErrors","intlResolved","intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
+const intlProfiles = new Set(["intlSupportedLists","intlCanonicalReturn","intlCanonicalReturnArray","intlCanonicalReturnProperty","intlCanonicalEffects","intlCanonicalEffectsArray","intlCanonical","intlCanonicalArray","intlRelativeMatch","intlRelative","intlSupportedEmpty","intlSupportedEmptyArray","intlLocaleRange","intlLocaleRangeWeek","intlLocaleRangeVariants","intlLanguageTags","intlLanguageTagsTable","intlLocaleErrors","intlDisplayErrors","intlResolved","intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
 
 function validateIntl(row,profile) {
   if (intlFeaturePaths.has(row.path) || intlFeatureProfiles.has(profile))
@@ -10956,7 +10974,7 @@ function validateIntl(row,profile) {
     return;
   }
   if (profile === "intlCanonical" || profile === "intlCanonicalArray" ||
-      ["intlCanonicalReturn","intlCanonicalReturnArray","intlCanonicalReturnProperty"].includes(profile)) {
+      ["intlCanonicalReturn","intlCanonicalReturnArray","intlCanonicalReturnProperty","intlSupportedLists"].includes(profile)) {
     assert.deepEqual(row.features,[],row.path);
     assert.deepEqual(row.flags,[],row.path);
     return;
@@ -11172,6 +11190,8 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/RegExp/match-indices/indices-array-non-unicode-match.js","regExpMatchDepth"],
+  ["test/built-ins/RegExp/match-indices/indices-array-unicode-match.js","regExpMatchDepth"],
   ["test/built-ins/RegExp/match-indices/indices-array-matched.js","regExpMatchSlots"],
   ["test/built-ins/RegExp/match-indices/indices-array-properties.js","regExpMatchSlots"],
   ["test/built-ins/RegExp/match-indices/indices-groups-properties.js","regExpGroupOrder"],
@@ -11741,6 +11761,7 @@ const integrityTargets = new Map([
 ]);
 const integrityProfiles = new Set(integrityTargets.values());
 const patternFeatures = new Map([
+  ["regExpMatchDepth",["regexp-named-groups","regexp-match-indices"]],
   ["regExpMatchSlots",["regexp-match-indices"]],
   ["regExpGroupOrder",["regexp-named-groups"]],
   ["regExpOwnGroups",["regexp-named-groups"]],
@@ -13129,6 +13150,7 @@ export function observe({ row, source, profile }, harness) {
         if (profile === "intlLocaleErrors") traceIntlLocaleErrors(realm(row,harness),script,row.path);
         if (profile === "intlLanguageTagsTable") traceIntlLanguageTags(realm(row,harness),script,row.path);
         if (profile === "intlLocaleRangeWeek") traceIntlLocaleWeek(realm(row,harness),script,row.path);
+        if (profile === "intlSupportedLists") traceIntlSupportedLists(realm(row,harness),script,row.path);
         if (profile === "intlBrand") traceIntlBrand(realm(row,harness),script,row.path);
         verifyFlow?.(result);
         verifyLoop?.(result);
