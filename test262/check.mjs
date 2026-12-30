@@ -145,6 +145,7 @@ import { largeShiftSite } from "./temporal-large-shift.mjs";
 import { shiftSeriesSite } from "./temporal-shift-series.mjs";
 import { spanSeriesSite } from "./temporal-span-series.mjs";
 import { relativeRoundSite } from "./temporal-relative-round.mjs";
+import { halfPointSite } from "./temporal-half-point.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -6929,8 +6930,14 @@ const modules = [
   "Test262SmStrictGet",
   "Test262SmStrictMethodRead", "Test262SmStrictMethodLookup", "Test262SmStrictMethodArray",
   "Test262SmStrictMethodRun", "Test262SmStrictMethod",
+  "ObjectTemporalHalfPointRatio", "Test262TemporalHalfPointTotal",
+  "Test262TemporalHalfPointTrial", "Test262TemporalHalfPointRealm",
+  "Test262TemporalHalfPointDefault", "Test262TemporalHalfPointMeasure",
+  "Test262TemporalHalfPointRun", "Test262TemporalHalfPointProgram",
+  "Test262TemporalHalfPointRead", "Test262TemporalHalfPointVerified", "Test262TemporalHalfPoint",
 ];
 const checks = [
+  "Test262TemporalHalfPointTests",
   "Test262SmStrictMethodTests",
   "Test262SmStrictGetTests",
   "Test262RegExpReplaceTraceAudit", "Test262RegExpReplaceTraceBoundary",
@@ -11085,6 +11092,7 @@ const profiles = {
   temporalShiftSeries: { phase: "positive", template: "TemporalShiftSeries", includes: ["temporalHelpers.js"] },
   temporalSpanSeries: { phase: "positive", template: "TemporalSpanSeries", includes: ["temporalHelpers.js"] },
   temporalRelativeRound: { phase: "positive", template: "TemporalRelativeRound", includes: ["temporalHelpers.js"] },
+  temporalHalfPoint: { phase: "positive", template: "TemporalHalfPoint", includes: ["temporalHelpers.js"] },
   temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
   temporalPrecisionCompare: { phase: "positive", template: "TemporalPrecisionCompare", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
@@ -18318,6 +18326,7 @@ export function selectorFor(kind) {
   if (kind === "temporalShiftSeries") return "test262/SuggestPrecision.lean";
   if (kind === "temporalSpanSeries") return "test262/SuggestPrecision.lean";
   if (kind === "temporalRelativeRound") return "test262/SuggestPrecision.lean";
+  if (kind === "temporalHalfPoint") return "test262/SuggestPrecision.lean";
   if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPrecisionCompare" || kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
@@ -21262,6 +21271,12 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     }
     if (relativeRoundSite(row.path)) {
       const {profile} = relativeRoundSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (halfPointSite(row.path)) {
+      const {profile} = halfPointSite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;
