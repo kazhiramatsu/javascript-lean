@@ -55998,5 +55998,26 @@
   ],
   "intlPluralProperties": [
     "test/intl402/PluralRules/prototype/resolvedOptions/properties.js"
+  ],
+  "temporalPartialAccess": [
+    "test/built-ins/Temporal/PlainDateTime/prototype/with/calendar-temporal-object-throws.js"
+  ],
+  "intlPluralData": [
+    "test/intl402/PluralRules/prototype/resolvedOptions/plural-categories-order.js"
+  ],
+  "intlPluralDataRange": [
+    "test/intl402/PluralRules/prototype/selectRange/default-en-us.js"
+  ],
+  "intlPluralFrench": [
+    "test/intl402/PluralRules/prototype/select/notation.js"
+  ],
+  "stringCasePoint": [
+    "test/staging/sm/String/string-code-point-upper-lower-mapping.js"
+  ],
+  "smSuperPattern": [
+    "test/staging/sm/class/superPropDestructuring.js"
+  ],
+  "intlLocaleConvert": [
+    "test/intl402/Locale/constructor-tag-tostring.js"
   ]
 }

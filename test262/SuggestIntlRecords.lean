@@ -63,6 +63,9 @@ import Test262IntlPluralOrder
 import Test262IntlPluralNotation
 import Test262IntlPluralTaint
 import Test262IntlPluralProperties
+import Test262IntlPluralData
+import Test262IntlPluralFrench
+import Test262IntlLocaleConvert
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -531,6 +534,30 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlPluralProperties.lexAll body | none
     let xs ← IntlPluralProperties.parse ts
     guard (IntlPluralProperties.verify xs)
+    return kind
+  | ["intlPluralData"] => do
+    guard (headerOK header)
+    let .ok ts := IntlPluralData.lexAll body | none
+    let xs ← IntlPluralData.parse ts
+    guard (IntlPluralData.verify false xs)
+    return kind
+  | ["intlPluralDataRange"] => do
+    guard (headerOK header)
+    let .ok ts := IntlPluralData.lexAll body | none
+    let xs ← IntlPluralData.parse ts
+    guard (IntlPluralData.verify true xs)
+    return kind
+  | ["intlPluralFrench"] => do
+    guard (headerOK header)
+    let .ok ts := IntlPluralFrench.lexAll body | none
+    let xs ← IntlPluralFrench.parse ts
+    guard (IntlPluralFrench.verify xs)
+    return kind
+  | ["intlLocaleConvert"] => do
+    guard (headerOK header)
+    let .ok ts := IntlLocaleConvert.lexAll body | none
+    let xs ← IntlLocaleConvert.parse ts
+    guard (IntlLocaleConvert.verify xs)
     return kind
   | ["intlIgnored"] => do
     guard (headerOK header)

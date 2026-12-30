@@ -62,12 +62,17 @@ def slot : Family → Nat
 
 def realm (f : Family) : Realm :=
   ⟨⟨0,1,2,3+slot f,fun g => 9+slot g,21+slot f,
-    fun i => (3 ≤ i && i < 9) || (15 ≤ i && i < 27) || i == 28 || i == 30⟩,27,28⟩
+    fun i => (3 ≤ i && i < 9) || (15 ≤ i && i < 27) || i == 28 || i == 30 || (32 ≤ i && i < 35)⟩,27,28⟩
 
 def err : TypeErrorInfo := ⟨29,30⟩
 
 def root : Object :=
-  kinds.foldl (fun o g => o.put (key g.name) (.data (.object (3+slot g)) true false true)) {}
+  kinds.foldl (fun o g => o.put (key g.name) (.data (.object (3+slot g)) true false true)) (box "Now" 31)
+
+def clock : Object :=
+  let iso := box "plainDateISO" 32
+  let time := iso.put (key "plainTimeISO") (.data (.object 33) true false true)
+  time.put (key "plainDateTimeISO") (.data (.object 34) true false true)
 
 def ctor (g : Family) :=
   (TemporalBuiltin.Example.owner (9+slot g)).put (key "from")
@@ -76,7 +81,7 @@ def ctor (g : Family) :=
 def world : World Unit :=
   let methods := kinds.map (fun g => box "with" (21+slot g))
   let objects := [root,{}, {prototype := some 1}] ++ kinds.map ctor ++ methods ++
-    List.replicate 12 ({} : Object) ++ [box "constructor" 28,{},box "constructor" 30,{}]
+    List.replicate 12 ({} : Object) ++ [box "constructor" 28,{},box "constructor" 30,{},clock,{},{},{}]
   ⟨⟨objects,()⟩,fun _ => none,0⟩
 
 theorem registered (f g : Family) (ok : excluded g = true) : Namespace (realm f) world g := by

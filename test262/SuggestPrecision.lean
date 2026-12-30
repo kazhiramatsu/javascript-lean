@@ -77,6 +77,7 @@ import Test262TemporalNewRequired
 import Test262TemporalParameters
 import Test262TemporalGregorian
 import Test262TemporalPartial
+import Test262TemporalPartialAccess
 import Test262TemporalPrecision
 import Lean.Data.Json
 
@@ -617,6 +618,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TemporalPartial.lexAll body | none
     let p ← TemporalPartial.parse ts
     guard (TemporalPartial.check p)
+    return kind
+  | ["temporalPartialAccess"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalPartialAccess.lexAll body | none
+    let p ← TemporalPartialAccess.parse ts
+    guard (TemporalPartialAccess.check p)
     return kind
   | ["temporalPrecision"] => do
     guard (headerOK header)

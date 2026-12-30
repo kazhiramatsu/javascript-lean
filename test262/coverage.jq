@@ -122,6 +122,9 @@ def summaryAndTools:
   and .summary.segmentOffsetData == (.profiles.intlSegmentOffsetOne | {files,variants})
   and .summary.segmentStringData == {files:1,variants:2}
   and .summary.segmentStringData == (.profiles.intlSegmentString | {files,variants})
+  and .summary.pluralData == {files:2,variants:4}
+  and .summary.pluralData == {files:(.profiles.intlPluralData.files + .profiles.intlPluralDataRange.files),
+    variants:(.profiles.intlPluralData.variants + .profiles.intlPluralDataRange.variants)}
   and .summary.durationDigital == {files:4,variants:8}
   and .summary.durationDigital == (.profiles.intlDurationDigital | {files,variants})
   and .summary.numeralData == {files:6,variants:12}
@@ -174,11 +177,13 @@ def summaryAndTools:
     .profiles.intlSupportedShape.variants + .profiles.intlSupportedSpecific.variants)
   and .numberingSystems == .summary.numberingSystems
   and .numberingSystems == {node:"v26.15.1",files:10,observations:20}
-  and .intlPlural == .summary.intlPlural and .intlPlural == {node:"v26.15.1",files:7,observations:14}
+  and .intlPlural == .summary.intlPlural and .intlPlural == {node:"v26.15.1",files:8,observations:16}
   and ([.proofs[] | select(.profile == "intlPluralNotation" and .modes == ["sloppy","strict"]) | .path] | sort) ==
     ["test/intl402/PluralRules/compactDisplay-undefined-unless-notation-compact.js","test/intl402/PluralRules/notation.js"]
   and ([.proofs[] | select(.profile == "intlPluralProperties" and .modes == ["sloppy","strict"]) | .path] | sort) ==
     ["test/intl402/PluralRules/prototype/resolvedOptions/properties.js"]
+  and ([.proofs[] | select(.profile == "intlPluralFrench" and .modes == ["sloppy","strict"]) | .path] | sort) ==
+    ["test/intl402/PluralRules/prototype/select/notation.js"]
   and ([.proofs[] | select(.profile == "intlEmptyOptionsPlural" and .modes == ["sloppy","strict"]) | [.path,.sha256]] ==
     [["test/intl402/PluralRules/default-options-object-prototype.js","0d8dbc7f575afcee750281c78dac24a78c82042667e80a883c5fdede3b60737d"]])
   and ([.proofs[] | select(.profile == "intlResultOrderNotation" and .modes == ["sloppy","strict"]) | [.path,.sha256]] ==
@@ -1046,6 +1051,7 @@ def classesAndIterators:
   and .profiles.temporalParameters.files >= 31 and .profiles.temporalParameters.variants == 2 * .profiles.temporalParameters.files
   and .profiles.temporalGregorian.files >= 14 and .profiles.temporalGregorian.variants == 2 * .profiles.temporalGregorian.files
   and .profiles.temporalPartial.files >= 18 and .profiles.temporalPartial.variants == 2 * .profiles.temporalPartial.files
+  and .profiles.temporalPartialAccess.files >= 1 and .profiles.temporalPartialAccess.variants == 2 * .profiles.temporalPartialAccess.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
   and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
   and .profiles.temporalPrecisionHelper.files >= 111 and .profiles.temporalPrecisionHelper.variants == 2 * .profiles.temporalPrecisionHelper.files
@@ -1228,6 +1234,7 @@ def regularExpressionsAndScopes:
   and .profiles.regExpExecColumns.files >= 1 and .profiles.regExpExecColumns.variants == 2 * .profiles.regExpExecColumns.files
   and .profiles.regExpShadowDescriptor.files >= 1 and .profiles.regExpShadowDescriptor.variants == 2 * .profiles.regExpShadowDescriptor.files
   and .profiles.regExpBufferQuantifier.files >= 2 and .profiles.regExpBufferQuantifier.variants == 2 * .profiles.regExpBufferQuantifier.files
+  and .profiles.stringCasePoint.files >= 1 and .profiles.stringCasePoint.variants == 2 * .profiles.stringCasePoint.files
   and .profiles.annexHtml.files >= 30 and .profiles.annexHtml.variants == 2 * .profiles.annexHtml.files
   and .profiles.yieldRelation.files >= 2 and .profiles.yieldRelation.variants == 2 * .profiles.yieldRelation.files
   and .profiles.yieldWith.files >= 1 and .profiles.yieldWith.variants == .profiles.yieldWith.files
@@ -1513,6 +1520,7 @@ def regularExpressionsAndScopes:
   and .profiles.smSuperRefusalSloppy.files >= 1 and .profiles.smSuperRefusalSloppy.variants == .profiles.smSuperRefusalSloppy.files
   and .profiles.smSuperIteration.files >= 1 and .profiles.smSuperIteration.variants == 2 * .profiles.smSuperIteration.files
   and .profiles.smSuperUpdate.files >= 1 and .profiles.smSuperUpdate.variants == 2 * .profiles.smSuperUpdate.files
+  and .profiles.smSuperPattern.files >= 1 and .profiles.smSuperPattern.variants == 2 * .profiles.smSuperPattern.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -1864,6 +1872,10 @@ def functionsAndEnvironments:
   and .profiles.intlPluralNotation.files >= 2 and .profiles.intlPluralNotation.variants == 2 * .profiles.intlPluralNotation.files
   and .profiles.intlPluralTaint.files >= 1 and .profiles.intlPluralTaint.variants == 2 * .profiles.intlPluralTaint.files
   and .profiles.intlPluralProperties.files >= 1 and .profiles.intlPluralProperties.variants == 2 * .profiles.intlPluralProperties.files
+  and .profiles.intlPluralData.files >= 1 and .profiles.intlPluralData.variants == 2 * .profiles.intlPluralData.files
+  and .profiles.intlPluralDataRange.files >= 1 and .profiles.intlPluralDataRange.variants == 2 * .profiles.intlPluralDataRange.files
+  and .profiles.intlPluralFrench.files >= 1 and .profiles.intlPluralFrench.variants == 2 * .profiles.intlPluralFrench.files
+  and .profiles.intlLocaleConvert.files >= 1 and .profiles.intlLocaleConvert.variants == 2 * .profiles.intlLocaleConvert.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files
@@ -3754,7 +3766,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 14859 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 14 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 14875 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 14 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1

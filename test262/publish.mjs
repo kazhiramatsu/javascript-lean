@@ -339,6 +339,10 @@ export function markdown(summary, series, pages) {
       "**" + format(summary.segmentStringData.files) + " files** (" + format(summary.segmentStringData.variants) +
       " variants) depends on the first word boundary of the converted strings for English. Preflight checks those widths.", "",
     ] : []),
+    ...(summary.pluralData?.files ? [
+      "**" + format(summary.pluralData.files) + " files** (" + format(summary.pluralData.variants) +
+      " variants) derive the order of cardinal plural categories in seven languages and two English range results under CLDR 48 rules. Both modes probe the required categories and English range entry.", "",
+    ] : []),
     ...(summary.durationDigital?.files ? [
       "**" + format(summary.durationDigital.files) + " files** (" + format(summary.durationDigital.variants) +
       " variants) assume en with Latin digits, unpadded hours, a colon separator, short day labels and the two-element unit pattern.", "",
