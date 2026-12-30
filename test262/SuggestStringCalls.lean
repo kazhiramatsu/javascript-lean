@@ -27,6 +27,7 @@ import Test262StringSplitFault
 import Test262StringSplitTagged
 import Test262StringSplitConstruct
 import Test262StringSplitSequence
+import Test262StringThisFailure
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -209,6 +210,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := StringSplitSequence.lexAll body | none
     let p ← StringSplitSequence.parse ts
     guard (StringSplitSequence.check p)
+    return kind
+  | ["stringThisFailure"] => do
+    guard (headerOK header)
+    let .ok ts := StringThisFailureScan.lexAll body | none
+    let p ← StringThisFailure.parse ts
+    guard (StringThisFailure.check p)
     return kind
   | _ => none
 

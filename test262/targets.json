@@ -54898,5 +54898,11 @@
   ],
   "smYieldIdentifier": [
     "test/staging/sm/generators/yield-non-regexp.js"
+  ],
+  "stringThisFailure": [
+    "test/staging/sm/String/thisv-error.js"
+  ],
+  "smCapturedGc": [
+    "test/staging/sm/generators/gen-with-call-obj.js"
   ]
 }

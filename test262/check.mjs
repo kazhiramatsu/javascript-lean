@@ -284,8 +284,10 @@ import { traceHarnessConstruct } from "./harness-construct.mjs";
 import { traceHarnessNative } from "./harness-native.mjs";
 import { traceHarnessDeep } from "./harness-deep.mjs";
 import { traceHarnessSelf } from "./harness-self.mjs";
+import { requireStringSurface, traceStringSurface } from "./string-this-failure.mjs";
 import { requireRegExpSurface, traceRegExpSurface } from "./regexp-prototype-surface.mjs";
 import { smGeneratorJobProfile, validateSmGeneratorJob, observeSmGeneratorJob } from "./sm-generator-job.mjs";
+import { smGeneratorGcProfile, validateSmGeneratorGc, observeSmGeneratorGc } from "./sm-generator-gc.mjs";
 import { smPromiseProfile, validateSmPromise, observeSmPromise } from "./sm-promise.mjs";
 import { loopProfileFor, forOfProfile, forOfMetadata, forOfPlan } from "./for-of.mjs";
 import { resourceLoopFor, forOfUsingDraftMetadata } from "./for-of-using-draft.mjs";
@@ -6667,8 +6669,16 @@ const modules = [
   "Test262IntlDateConflictRead", "Test262IntlDateConflictMessage", "Test262IntlDateConflictRun",
   "Test262IntlDateConflict",
   "Test262SmYieldIdentifierRead", "Test262SmYieldIdentifierRun", "Test262SmYieldIdentifier",
+  "Test262StringThisFailureScan", "Test262StringThisFailureTable", "Test262StringThisFailureRealm",
+  "Test262StringThisFailureCall", "Test262StringThisFailureRead", "Test262StringThisFailureRun",
+  "Test262StringThisFailure",
+  "Test262SmCapturedGcFlow", "Test262SmCapturedGcLoop", "Test262SmCapturedGcClosure",
+  "Test262SmCapturedGcRead", "Test262SmCapturedGc",
 ];
 const checks = [
+  "Test262SmCapturedGcTests",
+  "Test262StringThisFailureAudit", "Test262StringThisFailureBoundary",
+  "Test262StringThisFailureOrdinary", "Test262StringThisFailureWrong",
   "Test262SmYieldIdentifierTests",
   "Test262IntlDateConflictTests",
   "Test262SmGeneratorObjectsTests",
@@ -10002,6 +10012,7 @@ const profiles = {
   smFinally: { phase: "positive", template: "SmFinally" },
   smGeneratorObjects: { phase: "positive", template: "SmGeneratorObjects", includes: ["compareArray.js"] },
   smYieldIdentifier: { phase: "positive", template: "SmYieldIdentifier" },
+  smCapturedGc: { phase: "positive", template: "SmCapturedGc" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -11771,6 +11782,7 @@ const profiles = {
   regExpPrototypeForeign: { phase: "positive", hosts: 1, template: "RegExpPrototypeForeign" },
   regExpPrototypeSurface: { phase: "positive", template: "RegExpPrototypeSurface", includes: ["compareArray.js"] },
   stringSplitSequence: { phase: "positive", template: "StringSplitSequence", includes: ["compareArray.js"] },
+  stringThisFailure: { phase: "positive", template: "StringThisFailure" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   tailPositionStrict: { phase: "positive", template: "TailPositionStrict", includes: ["tcoHelper.js"] },
@@ -13605,6 +13617,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/staging/sm/String/thisv-error.js","stringThisFailure"],
   ["test/staging/sm/String/split-01.js","stringSplitSequence"],
   ["test/staging/sm/RegExp/prototype.js","regExpPrototypeSurface"],
   ["test/staging/sm/RegExp/prototype-different-global.js","regExpPrototypeForeign"],
@@ -14287,6 +14300,7 @@ const integrityTargets = new Map([
 ]);
 const integrityProfiles = new Set(integrityTargets.values());
 const patternFeatures = new Map([
+  ["stringThisFailure",[]],
   ["stringSplitSequence",[]],
   ["regExpPrototypeSurface",[]],
   ["regExpPrototypeForeign",[]],
@@ -14755,6 +14769,7 @@ export function route(row, profile) {
   if (globalBridgeDifferencePaths.includes(row.path)) return void validateGlobalBridgeDifference(row,profile);
   if (profile === "smPromiseReaction" || profile === "smPromiseGetV") return validateSmPromise(row,profile);
   if (profile === "smGeneratorJob") return validateSmGeneratorJob(row,profile);
+  if (profile === "smCapturedGc") return validateSmGeneratorGc(row,profile);
   if (forOfProfile(profile)) return forOfMetadata(row,profile);
   if (profile === "usingLookaheadDraft") return usingLookaheadDraftMetadata(row);
   if (profile === "completionUsingDraft") return usingDraftMetadata(row);
@@ -15630,6 +15645,7 @@ export function observe({ row, source, profile }, harness) {
   }
   if (profile === "smPromiseReaction" || profile === "smPromiseGetV") return observeSmPromise({row,source,profile},harness);
   if (profile === "smGeneratorJob") return observeSmGeneratorJob({row,source,profile},harness);
+  if (profile === "smCapturedGc") return observeSmGeneratorGc({row,source,profile},harness);
   if (profile === "dateConstantUse") dateConstants(harness);
   if (profile === "dateRelative") relativeDate(harness);
   if ((profile === "datePattern" && row.path.includes("/toDateString/")) ||
@@ -15802,6 +15818,7 @@ export function observe({ row, source, profile }, harness) {
       singleDetach ? 1 : undefined;
     const arrays = visits?.(ctx);
     realm(row, harness, ctx);
+    if (profile === "stringThisFailure") requireStringSurface(ctx,row.path);
     if (profile === "regExpPrototypeSurface") requireRegExpSurface(ctx,row.path);
     arrays?.observe();
     let checkRealms;
@@ -16220,6 +16237,10 @@ export function observe({ row, source, profile }, harness) {
         if (profile === "harnessNative") traceHarnessNative(realm(row,harness),script,row.path);
         if (profile === "harnessDeep") traceHarnessDeep(realm(row,harness),script,row.path);
         if (profile === "harnessSelf") traceHarnessSelf(realm(row,harness),script,row.path);
+        if (profile === "stringThisFailure") {
+          assert.equal(result,undefined,row.path);
+          traceStringSurface(realm(row,harness),script,row.path);
+        }
         if (profile === "regExpPrototypeSurface") {
           assert.equal(result,undefined,row.path);
           traceRegExpSurface(realm(row,harness),script,row.path);
@@ -17728,6 +17749,7 @@ export function selectorFor(kind) {
   if (kind === "smClose") return "test262/SuggestSm.lean";
   if (kind === "smPromiseReaction" || kind === "smPromiseGetV") return "test262/SuggestSm.lean";
   if (kind === "smGeneratorJob") return "test262/SuggestSm.lean";
+  if (kind === "smCapturedGc") return "test262/SuggestSm.lean";
   if (kind === "smPromiseMeta") return "test262/SuggestSm.lean";
   if (kind === "smFinally") return "test262/SuggestSm.lean";
   if (kind === "smGeneratorObjects") return "test262/SuggestSm.lean";
@@ -20579,7 +20601,7 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
       ?? yieldFlowFor(row.path) ?? yieldIdentifierFor(row.path) ?? yieldTicksFor(row.path)
       ?? yieldMethodFor(row.path) ?? evalDefaultFor(row.path) ?? activationFor(row.path) ?? generatorEnterFor(row.path)
       ?? flatCompletionFor(row.path) ?? flowFor(row.path) ?? usingDraftFor(row.path) ?? usingLookaheadFor(row.path)
-      ?? smPromiseProfile(row.path) ?? smGeneratorJobProfile(row.path) ?? resourceLoopFor(row.path) ?? loopProfileFor(row.path);
+      ?? smPromiseProfile(row.path) ?? smGeneratorJobProfile(row.path) ?? smGeneratorGcProfile(row.path) ?? resourceLoopFor(row.path) ?? loopProfileFor(row.path);
     if (scope) {
       route(row,scope);
       candidates.push(JSON.stringify([row.path,scope,...split(inventory.read(row))]));
