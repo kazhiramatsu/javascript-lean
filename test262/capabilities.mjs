@@ -84,6 +84,20 @@ function usingConstantCapabilities() {
   }
   return results;
 }
+// Unicode 17 added members to all three properties. Use an anchored
+// single match so a ZWJ sequence cannot pass as separate emoji.
+function emojiProperties() {
+  const basic = String.fromCodePoint(0x1FAEA);
+  const modifier = String.fromCodePoint(0x1F46F,0x1F3FB);
+  const zwj = String.fromCodePoint(0x1F468,0x1F3FB,0x200D,0x1F430,0x200D,0x1F468,0x1F3FC);
+  return {
+    basic:/^\p{Basic_Emoji}$/v.test(basic),
+    modifier:/^\p{RGI_Emoji_Modifier_Sequence}$/v.test(modifier),
+    zwj:/^\p{RGI_Emoji_ZWJ_Sequence}$/v.test(zwj),
+    combined:[basic,modifier,zwj].map(s=>/^\p{RGI_Emoji}$/v.test(s)),
+  };
+}
+
 const source = `
   const { Script, SourceTextModule, constants, createContext } = require("node:vm");
   const usingWrites = (${usingConstantCapabilities.toString()})();
@@ -407,6 +421,7 @@ const source = `
       return { isError:typeof Error.isError, suppressed:typeof SuppressedError,
         stack:shape(d), ownStack:shape(own) };
     })()\`).runInContext(context),
+    unicode:process.versions.unicode, emoji17:(${emojiProperties.toString()})(),
     calls, temporalIsolation, overlappingSlice, iterator, substitutions, regExpPairs, regExpSets, argumentIterators, localeProperties, calendars, node: process.versions.node, v8: process.versions.v8, temporal, module: parses("export {};"),
     deferred: parses('import defer * as ns from "./dep.js";'),
     source: parses('import source value from "./dep.js";')

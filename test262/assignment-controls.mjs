@@ -706,6 +706,51 @@ export function compareAssignments(harness) {
     ["StringSplitConstruct",3,2,"true"],
     ["StringNestedSpan",3,3,"false"],
     ["StringSpanCalls",3,3,"false"],
+    ["StringMethodArity",3,3,"false"],
+    ["StringMethodProbe",2,3,"properties"],
+    ["StringArrayIndex",3,3,"false"],
+    ["StringIndexHooks",6,4,"false"],
+    ["StringContextReplace",3,3,"false"],
+    ["StringAtPrimitive",4,3,"false"],
+    ["StringSplitPower",5,5,"false"],
+    ["StringNumberSplitPower",4,4,"false"],
+    ["StringFunctionSpan",4,3,"eval"],
+    ["StringBoundMatch",3,2,"eval"],
+    ["StringBoundSplit",3,3,"eval"],
+    ["RegExpCharacterClasses",6,4,"regexp"],
+    ["RegExpDirectional",10,5,"true"],
+    ["RegExpDirectionalVar",5,3,"true"],
+    ["RegExpMeasured",10,4,"true"],
+    ["RegExpReferences",10,5,"true"],
+    ["RegExpPairKeys",8,4,"true"],
+    ["RegExpResultProbe",6,3,"properties"],
+    ["RegExpOwnGroups",4,3,"properties"],
+    ["RegExpGroupOrder",4,4,"properties"],
+    ["RegExpMatchSlots",4,4,"properties"],
+    ["RegExpMatchDepth",5,5,"matchDeep"],
+    ["RegExpNamedSeparator",5,3,"true"],
+    ["RegExpNamedIterator",4,4,"iteratorPair"],
+    ["EmojiSets",4,4,"regexp"],
+    ["SpeciesMeta",3,4,"properties"],
+    ["SpeciesIdentity",3,3,false],
+    ["RegExpReceiver",4,2,false],
+    ["StringGetMethod",2,2,false],
+    ["RegExpUnicodeRows",4,2,"true"],
+    ["RegExpCaptureReset",4,2,"true"],
+    ["RegExpFoldClass",4,2,"true"],
+    ["RegExpFoldEdge",3,2,false],
+    ["RegExpFoldMatrix",2,2,"true"],
+    ["RegExpFoldIntervals",3,2,"true"],
+    ["RegExpCaseProbe",3,2,false],
+    ["RegExpCaseTable",3,2,false],
+    ["RegExpStrictReset",4,2,false],
+    ["RegExpGlobalUpdate",3,3,false],
+    ["RegExpReplaceCounter",3,3,false],
+    ["RegExpCallableResult",2,2,false],
+    ["RegExpExecFallback",3,2,false],
+    ["RegExpExecIdentity",3,2,false],
+    ["RegExpFrozen",4,3,false],
+    ["RegExpIndexCounter",4,3,false],
     ["DescriptorDiagnostic",2,2,"properties"],
   ]) {
     for (const [suffix, total, valid, include = helper] of [
@@ -745,7 +790,10 @@ export function compareAssignments(harness) {
       const checkRealms = compare === "realm" ? factoryHost(ctx, 1) : undefined;
       if (compare === "async" || asyncCall) helpers.push("doneprintHandle.js");
       if (compare === "true" || compare === "emptyFunction") helpers.push("compareArray.js");
+      if (compare === "regexp") helpers.push("regExpUtils.js");
+      if (compare === "iteratorPair") helpers.push("compareArray.js", "compareIterator.js");
       if (compare === "iterator") helpers.push("compareArray.js", "compareIterator.js", "regExpUtils.js");
+      if (compare === "matchDeep") helpers.push("compareArray.js", "propertyHelper.js", "deepEqual.js");
       if (compare === "properties" || compare === "evalProperties") helpers.push("propertyHelper.js");
       if (compare === "relativeDate") {
         assert.equal(Intl.DateTimeFormat("en").resolvedOptions().timeZone, "UTC", "relative Date controls require TZ=UTC");

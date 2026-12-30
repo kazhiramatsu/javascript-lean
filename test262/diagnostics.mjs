@@ -24,6 +24,7 @@ import { powerBoundaryProfile, validatePowerBoundary, observePowerBoundary } fro
 import { diagnoseSine } from "./sine-accuracy.mjs";
 import { runActivationFault, checkActivationFault } from "./activation-fault.mjs";
 import { iteratorEdition, observeIteratorEdition, validateIteratorEdition } from "./iterator-edition.mjs";
+import { validateIntlMissing, observeIntlMissing } from "./intl-missing.mjs";
 import { validateClockPair, observeClockPair } from "./date-clock-pair.mjs";
 import { proxyOrderProfile, validateProxyOrder, observeProxyOrder } from "./proxy-enumerate.mjs";
 import { resizeOrderProfile, validateResizeOrder, observeResizeOrder } from "./for-in-resize.mjs";
@@ -48,6 +49,7 @@ import { observeArraySortAdjust, validateArraySortAdjust } from "./typed-sort-ad
 import { observeArrayLocale, validateArrayLocale } from "./array-locale-elements.mjs";
 import { observeArrayReserve, validateArrayReserve } from "./array-reserve.mjs";
 import { observeArrayHigh, validateArrayHigh } from "./array-high.mjs";
+import { observeIntlCanonicalPower, validateIntlCanonicalPower } from "./intl-canonical-power.mjs";
 import { observeNumericPower, validateNumericPower } from "./numeric-power.mjs";
 import { observeArrayViewConcat, validateArrayViewConcat } from "./array-view-concat.mjs";
 import { observeNumericRadix, validateNumericRadix } from "./numeric-radix.mjs";
@@ -106,6 +108,7 @@ export const diagnosticTemplates = Object.freeze({
   arrayReserve: "ArrayReserve",
   arrayHigh: "ArrayHigh",
   arrayHighList: "ArrayHighList",
+  intlCanonicalPower: "IntlCanonicalPower",
   numericPower: "NumericInputPower",
   arrayViewConcat: "ArrayViewConcat",
   numericRadix: "NumericRadix",
@@ -149,6 +152,7 @@ export const diagnosticTemplates = Object.freeze({
   iteratorDraftEffects: "IteratorDraftEffects",
   iteratorDraftGetter: "IteratorDraftGetter",
   iteratorDraftLimit: "IteratorDraftLimit",
+  intlMissing: "IntlMissing",
   dateClockPair: "DateClockPair",
   [proxyOrderProfile]: "ProxyEnumerate",
   [resizeOrderProfile]: "ForInResize",
@@ -217,6 +221,7 @@ export function diagnosticReason(profile) {
     templateDisplayProfile, arrowTemplateProfile, regExpStatementRenderingProfile].includes(profile)) {
     return "Implementation-defined rendering";
   }
+  if (profile === "intlMissing") return "Host assumption";
   if (profile === "dateClockPair") return "Host assumption";
   if (profile === "bufferLimit") return "Host assumption";
   if (profile === "typedJoinFormat") return "Host assumption";
@@ -231,7 +236,7 @@ export function diagnosticReason(profile) {
   if (profile === "arrayReserve") return "Host assumption";
   if (profile === "arrayHigh" || profile === "arrayHighList") return "Host assumption";
   if (profile === "mathApprox") return "Implementation-defined approximation";
-  if (profile === "numericPower") return "Implementation-defined approximation";
+  if (profile === "numericPower" || profile === "intlCanonicalPower") return "Implementation-defined approximation";
   if (profile === "arrayViewConcat") return "Implementation-defined approximation";
   if (profile === "numericRadix") return "Implementation-defined approximation";
   if (profile === "numericMixed") return "Implementation-defined approximation";
@@ -277,6 +282,7 @@ export function validateDiagnostic(row, profile) {
   if (profile === "arrayLocaleElements" || profile === "arrayLocaleStrict") return validateArrayLocale(row,profile);
   if (profile === "arrayReserve") return validateArrayReserve(row,profile);
   if (profile === "arrayHigh" || profile === "arrayHighList") return validateArrayHigh(row,profile);
+  if (profile === "intlCanonicalPower") return validateIntlCanonicalPower(row,profile);
   if (profile === "numericPower") return validateNumericPower(row,profile);
   if (profile === "arrayViewConcat") return validateArrayViewConcat(row,profile);
   if (profile === "numericRadix") return validateNumericRadix(row,profile);
@@ -313,6 +319,7 @@ export function validateDiagnostic(row, profile) {
   if (profile === "annexScriptCompletion") return validateAnnexScriptCompletion(row);
   if (profile === "blockSwitchResult") return validateSwitch(row);
   if (iteratorEdition(profile)) return validateIteratorEdition(row,profile);
+  if (profile === "intlMissing") return validateIntlMissing(row,profile);
   if (profile === "dateClockPair") return validateClockPair(row,profile);
   if (profile === proxyOrderProfile) return validateProxyOrder(row,profile);
   if (profile === resizeOrderProfile) return validateResizeOrder(row,profile);
@@ -362,6 +369,7 @@ const promiseOrEdition = c =>
   c.profile !== "arrayLocaleElements" && c.profile !== "arrayLocaleStrict" &&
   c.profile !== "arrayReserve" &&
   c.profile !== "arrayHigh" && c.profile !== "arrayHighList" &&
+  c.profile !== "intlCanonicalPower" &&
   c.profile !== "numericPower" &&
   c.profile !== "arrayViewConcat" &&
   c.profile !== "numericRadix" &&
@@ -374,6 +382,7 @@ const promiseOrEdition = c =>
   c.profile !== "arraySparseExit" &&
   c.profile !== "arraySparseProxy" &&
   c.profile !== "arraySparseSplice" &&
+  c.profile !== "intlMissing" &&
   c.profile !== "dateClockPair" &&
   c.profile !== "mathApprox" &&
   c.profile !== "arrayJoinNumbers" &&
@@ -439,6 +448,7 @@ export function observeDiagnosticSelection(all,harness) {
     + all.filter(c=>c.profile === "arrayLocaleElements" || c.profile === "arrayLocaleStrict").reduce((n,c)=>n+observeArrayLocale(c,harness),0)
     + all.filter(c=>c.profile === "arrayReserve").reduce((n,c)=>n+observeArrayReserve(c,harness),0)
     + all.filter(c=>c.profile === "arrayHigh" || c.profile === "arrayHighList").reduce((n,c)=>n+observeArrayHigh(c,harness),0)
+    + all.filter(c=>c.profile === "intlCanonicalPower").reduce((n,c)=>n+observeIntlCanonicalPower(c,harness),0)
     + all.filter(c=>c.profile === "numericPower").reduce((n,c)=>n+observeNumericPower(c,harness),0)
     + all.filter(c=>c.profile === "arrayViewConcat").reduce((n,c)=>n+observeArrayViewConcat(c,harness),0)
     + all.filter(c=>c.profile === "numericRadix").reduce((n,c)=>n+observeNumericRadix(c,harness),0)
@@ -465,6 +475,7 @@ export function observeDiagnosticSelection(all,harness) {
     + observeImportScripts(all.filter(c => c.profile === clockProfile),harness)
     + observeActive(all.filter(c => importRefusal(c.profile)),harness,true)
     + observeIteratorEdition(all.filter(c => iteratorEdition(c.profile)),harness)
+    + all.filter(c=>c.profile === "intlMissing").reduce((n,c)=>n+observeIntlMissing(c,harness),0)
     + all.filter(c=>c.profile === "dateClockPair").reduce((n,c)=>n+observeClockPair(c,harness),0)
     + observeProxyOrder(all.filter(c => c.profile === proxyOrderProfile),harness)
     + observeResizeOrder(all.filter(c => c.profile === resizeOrderProfile),harness)

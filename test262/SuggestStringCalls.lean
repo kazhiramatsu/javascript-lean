@@ -28,6 +28,50 @@ import Test262StringSplitTagged
 import Test262StringSplitConstruct
 import Test262StringNestedSpan
 import Test262StringSpanCalls
+import Test262StringMethodArity
+import Test262StringMethodProbe
+import Test262StringArrayIndex
+import Test262StringIndexHooks
+import Test262StringContextReplace
+import Test262StringAtPrimitive
+import Test262StringSplitPower
+import Test262StringNumberSplitPower
+import Test262StringFunctionSpan
+import Test262StringBoundMatch
+import Test262StringBoundSplit
+import Test262RegExpCharacterClasses
+import Test262RegExpDirectional
+import Test262RegExpDirectionalVar
+import Test262RegExpMeasured
+import Test262RegExpReferences
+import Test262RegExpPairKeys
+import Test262RegExpResultProbe
+import Test262RegExpOwnGroups
+import Test262RegExpGroupOrder
+import Test262RegExpMatchSlots
+import Test262RegExpMatchDepth
+import Test262RegExpNamedSeparator
+import Test262RegExpNamedIterator
+import Test262SpeciesMeta
+import Test262SpeciesIdentity
+import Test262RegExpReceiver
+import Test262StringGetMethod
+import Test262RegExpUnicodeRows
+import Test262RegExpCaptureReset
+import Test262RegExpFoldClassCertified
+import Test262RegExpFoldEdge
+import Test262RegExpFoldMatrix
+import Test262RegExpFoldIntervals
+import Test262RegExpCaseProbe
+import Test262RegExpCaseTable
+import Test262RegExpStrictReset
+import Test262RegExpGlobalUpdate
+import Test262RegExpReplaceCounter
+import Test262RegExpCallableResult
+import Test262RegExpExecFallback
+import Test262RegExpExecIdentity
+import Test262RegExpFrozen
+import Test262RegExpIndexCounter
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -216,6 +260,281 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := StringSpanCalls.lexAll body | none
     let p ← StringSpanCalls.parse ts
     guard (StringSpanCalls.check p)
+    return kind
+  | ["stringMethodArity"] => do
+    guard (headerOK header)
+    let .ok ts := StringMethodArity.lexAll body | none
+    let p ← StringMethodArity.parse ts
+    guard (StringMethodArity.check p)
+    return kind
+  | ["stringMethodProbe"] => do
+    guard (headerOK header)
+    let .ok ts := StringMethodProbe.lexAll body | none
+    let p ← StringMethodProbe.parse ts
+    guard (StringMethodProbe.check p)
+    return kind
+  | ["stringArrayIndex"] => do
+    guard (headerOK header)
+    let .ok ts := StringArrayIndex.lexAll body | none
+    let p ← StringArrayIndex.parse ts
+    guard (StringArrayIndex.check p)
+    return kind
+  | ["stringIndexHooks"] => do
+    guard (headerOK header)
+    let .ok ts := StringIndexHooks.lexAll body | none
+    let p ← StringIndexHooks.parse ts
+    guard (StringIndexHooks.check p)
+    return kind
+  | ["stringContextReplace"] => do
+    guard (headerOK header)
+    let .ok ts := StringContextReplace.lexAll body | none
+    let p ← StringContextReplace.parse ts
+    guard (StringContextReplace.check p)
+    return kind
+  | ["stringAtPrimitive"] => do
+    guard (headerOK header)
+    let .ok ts := StringAtPrimitive.lexAll body | none
+    let p ← StringAtPrimitive.parse ts
+    guard (StringAtPrimitive.check p)
+    return kind
+  | ["stringSplitPower"] => do
+    guard (headerOK header)
+    let .ok ts := StringSplitPower.lexAll body | none
+    let p ← StringSplitPower.parse ts
+    guard (StringSplitPower.check p)
+    return kind
+  | ["stringNumberSplitPower"] => do
+    guard (headerOK header)
+    let .ok ts := StringNumberSplitPower.lexAll body | none
+    let p ← StringNumberSplitPower.parse ts
+    guard (StringNumberSplitPower.check p)
+    return kind
+  | ["stringFunctionSpan"] => do
+    guard (headerOK header)
+    let .ok ts := StringFunctionSpan.lexAll body | none
+    let p ← StringFunctionSpan.parse ts
+    guard (StringFunctionSpan.check p)
+    return kind
+  | ["stringBoundMatch"] => do
+    guard (headerOK header)
+    let .ok ts := StringBoundMatch.lexAll body | none
+    let p ← StringBoundMatch.parse ts
+    guard (StringBoundMatch.check p)
+    return kind
+  | ["stringBoundSplit"] => do
+    guard (headerOK header)
+    let .ok ts := StringBoundSplit.lexAll body | none
+    let p ← StringBoundSplit.parse ts
+    guard (StringBoundSplit.check p)
+    return kind
+  | ["regExpCharacterClasses"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpCharacterClasses.lexAll body | none
+    let p ← RegExpCharacterClasses.parse ts
+    guard (RegExpCharacterClasses.check p)
+    return kind
+  | ["regExpDirectional"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpDirectional.lexAll body | none
+    let p ← RegExpDirectional.parse ts
+    guard (RegExpDirectional.check p)
+    return kind
+  | ["regExpDirectionalVar"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpDirectionalVar.lexAll body | none
+    let p ← RegExpDirectionalVar.parse ts
+    guard (RegExpDirectionalVar.check p)
+    return kind
+  | ["regExpMeasured"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpMeasured.lexAll body | none
+    let p ← RegExpMeasured.parse ts
+    guard (RegExpMeasured.check p)
+    return kind
+  | ["regExpReferences"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpReferences.lexAll body | none
+    let p ← RegExpReferences.parse ts
+    guard (RegExpReferences.check p)
+    return kind
+  | ["regExpPairKeys"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpPairKeys.lexAll body | none
+    let p ← RegExpPairKeys.parse ts
+    guard (RegExpPairKeys.check p)
+    return kind
+  | ["regExpResultProbe"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpResultProbe.lexAll body | none
+    let p ← RegExpResultProbe.parse ts
+    guard (RegExpResultProbe.check p)
+    return kind
+  | ["regExpOwnGroups"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpOwnGroups.lexAll body | none
+    let p ← RegExpOwnGroups.parse ts
+    guard (RegExpOwnGroups.check p)
+    return kind
+  | ["regExpGroupOrder"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpGroupOrder.lexAll body | none
+    let p ← RegExpGroupOrder.parse ts
+    guard (RegExpGroupOrder.check p)
+    return kind
+  | ["regExpMatchSlots"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpMatchSlots.lexAll body | none
+    let p ← RegExpMatchSlots.parse ts
+    guard (RegExpMatchSlots.check p)
+    return kind
+  | ["regExpMatchDepth"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpMatchDepth.lexAll body | none
+    let p ← RegExpMatchDepth.parse ts
+    guard (RegExpMatchDepth.check p)
+    return kind
+  | ["regExpNamedSeparator"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpNamedSeparator.lexAll body | none
+    let p ← RegExpNamedSeparator.parse ts
+    guard (RegExpNamedSeparator.check p)
+    return kind
+  | ["regExpNamedIterator"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpNamedIterator.lexAll body | none
+    let p ← RegExpNamedIterator.parse ts
+    guard (RegExpNamedIterator.check p)
+    return kind
+  | ["speciesMeta"] => do
+    guard (headerOK header)
+    let .ok ts := SpeciesMeta.lexAll body | none
+    let p ← SpeciesMeta.parse ts
+    guard (SpeciesMeta.check p)
+    return kind
+  | ["speciesIdentity"] => do
+    guard (headerOK header)
+    let .ok ts := SpeciesIdentity.lexAll body | none
+    let p ← SpeciesIdentity.parse ts
+    guard (SpeciesIdentity.check p)
+    return kind
+  | ["regExpReceiver"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpReceiver.lexAll body | none
+    let p ← RegExpReceiver.parse ts
+    guard (RegExpReceiver.check p)
+    return kind
+  | ["stringGetMethod"] => do
+    guard (headerOK header)
+    let .ok ts := StringGetMethod.lexAll body | none
+    let p ← StringGetMethod.parse ts
+    guard (StringGetMethod.check .same p)
+    return kind
+  | ["stringGetMethodCompare"] => do
+    guard (headerOK header)
+    let .ok ts := StringGetMethod.lexAll body | none
+    let p ← StringGetMethod.parse ts
+    guard (StringGetMethod.check .compareArray p)
+    return kind
+  | ["stringGetMethodDeep"] => do
+    guard (headerOK header)
+    let .ok ts := StringGetMethod.lexAll body | none
+    let p ← StringGetMethod.parse ts
+    guard (StringGetMethod.check .deepEqual p)
+    return kind
+  | ["regExpUnicodeRows"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpUnicodeRows.lexAll body | none
+    let p ← RegExpUnicodeRows.parse ts
+    guard (RegExpUnicodeRows.check p)
+    return kind
+  | ["regExpCaptureReset"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpCaptureReset.lexAll body | none
+    let p ← RegExpCaptureReset.parse ts
+    guard (RegExpCaptureReset.check p)
+    return kind
+  | ["regExpFoldClass"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpFoldClass.lexAll body | none
+    let p ← RegExpFoldClass.parse ts
+    guard (RegExpFoldClass.check p)
+    return kind
+  | ["regExpFoldEdge"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpFoldEdge.lexAll body | none
+    let p ← RegExpFoldEdge.parse ts
+    guard (RegExpFoldEdge.check p)
+    return kind
+  | ["regExpFoldMatrix"] => do
+    guard (headerOK header)
+    let ok ← RegExpFoldMatrix.candidate body
+    guard ok
+    return kind
+  | ["regExpFoldIntervals"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpFoldIntervals.lexAll body | none
+    let p ← RegExpFoldIntervals.parse ts
+    guard (RegExpFoldIntervals.check p)
+    return kind
+  | ["regExpCaseProbe"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpCaseProbe.lexAll body | none
+    let p ← RegExpCaseProbe.parse ts
+    guard (RegExpCaseProbe.check p)
+    return kind
+  | ["regExpCaseTable"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpCaseTable.lexAll body | none
+    let p ← RegExpCaseTable.parse ts
+    guard (RegExpCaseTable.check p)
+    return kind
+  | ["regExpStrictReset"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpStrictReset.lexAll body | none
+    let p ← RegExpStrictReset.parse ts
+    guard (RegExpStrictReset.check p)
+    return kind
+  | ["regExpGlobalUpdate"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpGlobalUpdate.lexAll body | none
+    let p ← RegExpGlobalUpdate.parse ts
+    guard (RegExpGlobalUpdate.check p)
+    return kind
+  | ["regExpReplaceCounter"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpReplaceCounter.lexAll body | none
+    let p ← RegExpReplaceCounter.parse ts
+    guard (RegExpReplaceCounter.check p)
+    return kind
+  | ["regExpCallableResult"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpCallableResult.lexAll body | none
+    let p ← RegExpCallableResult.parse ts
+    guard (RegExpCallableResult.check p)
+    return kind
+  | ["regExpExecFallback"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpExecFallback.lexAll body | none
+    let p ← RegExpExecFallback.parse ts
+    guard (RegExpExecFallback.check p)
+    return kind
+  | ["regExpExecIdentity"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpExecIdentity.lexAll body | none
+    let p ← RegExpExecIdentity.parse ts
+    guard (RegExpExecIdentity.check p)
+    return kind
+  | ["regExpFrozen"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpFrozen.lexAll body | none
+    let p ← RegExpFrozen.parse ts
+    guard (RegExpFrozen.check p)
+    return kind
+  | ["regExpIndexCounter"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpIndexCounter.lexAll body | none
+    let p ← RegExpIndexCounter.parse ts
+    guard (RegExpIndexCounter.check p)
     return kind
   | _ => none
 

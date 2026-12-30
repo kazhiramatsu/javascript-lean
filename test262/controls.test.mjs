@@ -2,6 +2,11 @@ import test from "node:test";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
+import { emojiProfile } from "./emoji-sets.mjs";
+import { fallbackRealm, intlFallbackMetadata } from "./intl-fallback.mjs";
+import { repeatedMonth, validateRepeatedMonth } from "./temporal-repeated-month.mjs";
+import { validateZoneConflict, zoneConflict, zoneConflictFiles } from "./temporal-zone-conflict.mjs";
+import { timeConflict, validateTimeConflict } from "./temporal-time-designator.mjs";
 import { wideDuration, wideFailure } from "./temporal-duration-limit.mjs";
 import { temporalMetadata, observeTemporal } from "./temporal.mjs";
 import { cyclePath, cycleProfile, cycleTargets } from "./import-cycle.mjs";
@@ -175,6 +180,19 @@ test("module outcomes partition roots without granting credit for an unchecked f
   assert.deepEqual(moduleTable(scriptsOnly),[]);
 });
 
+// Apply the collector's exact diagnostic counts to the isolated inventory.
+function checkDiagnosticTotals(pending) {
+  const script = readFileSync(new URL("./coverage.jq", import.meta.url), "utf8");
+  const rule = script.match(/^def diagnosticTotals:[^]*?;$/m)?.[0];
+  assert.ok(rule);
+  const reasons = Object.keys(pending);
+  const cases = [pending, ...reasons.map(k => ({...pending, [k]: pending[k] + 1}))];
+  const accepted = JSON.parse(execFileSync("jq", ["-c", rule +
+    "\nmap({summary:{pending:.}} | diagnosticTotals)"], {input:JSON.stringify(cases)}));
+  assert.equal(accepted[0], true, JSON.stringify(pending));
+  for (const [i,k] of reasons.entries()) assert.equal(accepted[i+1], false, k);
+}
+
 // Exercise the same global rule as the final collector before a full run.
 // Evaluate every mode list in one jq process, including the wrong variants.
 function checkDiagnosticModes(reports) {
@@ -199,6 +217,7 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
       return [f.path, { ...row, path:f.path, sha256:f.sha256, features:["iterator-helpers"],
         includes, harness:[...row.harness,...includes] }];
     }
+    if (f.profile === "intlMissing") return [f.path, { ...row, path:f.path, sha256:f.sha256, features:["Intl.Segmenter","BigInt"] }];
     if (f.profile === "dateClockPair") return [f.path, {
       ...row,path:f.path,sha256:f.sha256,features:[],
     }];
@@ -298,6 +317,11 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
     if (f.profile === "arrayHighList") {
       const includes=["compareArray.js"], features=f.path.includes("/toSpliced/")
         ? ["change-array-by-copy","exponentiation"] : ["exponentiation"];
+      return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],modes:["sloppy","strict"],
+        features,includes,harness:[...row.harness,...includes]}];
+    }
+    if (f.profile === "intlCanonicalPower") {
+      const features=["Symbol"], includes=["compareArray.js"];
       return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],modes:["sloppy","strict"],
         features,includes,harness:[...row.harness,...includes]}];
     }
@@ -517,11 +541,12 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.divergences.files, 0);
   assert.equal(summary.moduleOutcomes.positive.diagnostics,1);
   assert.equal(summary.moduleOutcomes.positive.matched,0);
-  assert.deepEqual(summary.findings, { files: 472, variants: 897 });
+  assert.deepEqual(summary.findings, { files: 474, variants: 901 });
+  checkDiagnosticTotals(summary.pending);
   assert.equal(summary.pending["Proposal difference"], 132);
   assert.equal(summary.pending["Implementation-defined rendering"], 28);
-  assert.equal(summary.pending["Implementation-defined approximation"], 24);
-  assert.equal(summary.pending["Host assumption"], 116);
+  assert.equal(summary.pending["Implementation-defined approximation"], 25);
+  assert.equal(summary.pending["Host assumption"], 117);
   assert.equal(summary.pending["Enumeration order"], 2);
   assert.equal(summary.pending["Global binding"], 2);
   assert.equal(summary.pending["Declaration completion"], 32);
@@ -676,7 +701,8 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
     }
   }
   assert.equal(notes.split("Both calls to Math.pow(2, 53) return finite values. The numeric predicate is checked for every finite output.").length-1,2);
-  for (const item of reports.filter(f=>f.profile === "numericPower")) {
+  assert.equal(notes.split("The negative length built from Math.pow(2, 32) must convert to length zero. A positive length would visit the throwing getter at index 0.").length-1,1);
+  for (const item of reports.filter(f=>f.profile === "numericPower" || f.profile === "intlCanonicalPower")) {
     const base=files.get(item.path);
     assert.throws(()=>route(base,"arrayJoinGrowth"),/diagnostic cannot receive coverage/);
     for (const patch of [{features:["Temporal"]},{includes:["not-a-helper.js"]},{sha256:""},{modes:["sloppy"]},{flags:["generated"]},{harness:[]}]) {
@@ -936,6 +962,7 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
       assert.throws(() => coverage({...corpus,files:changed},[],[],[],reports));
     }
   }
+  assert.match(notes,/The source spells Intl\.Segment\./);
   assert.match(notes,/Proxy keys visited as 012/);
   assert.match(notes,/A two-second gap fails the first assertion/);
   const clockPair = reports.find(f => f.profile === "dateClockPair");
@@ -1953,6 +1980,107 @@ test("a subarray species can distinguish an absent argument from undefined", () 
   assert.deepEqual(summary.divergences,{files:2,variants:4});
   assert.equal(summary.totals.proved,0);
   assert.equal(differences(summary,rows).match(/buffer, offset, undefined/g).length,2);
+});
+
+test("emoji property coverage pins the edition, harness and Script modes", () => {
+  for (const [version,profile,other] of [["17.0","emojiSetsNew","emojiSets"],["16.0","emojiSets","emojiSetsNew"]]) {
+    const item = {...row,path:"test/built-ins/RegExp/unicodeSets/generated/rgi-emoji-"+version+".js",
+      phase:"positive",type:null,flags:[],section:"built-ins",features:["regexp-unicode-property-escapes","regexp-v-flag"],
+      modes:["sloppy","strict"],includes:["regExpUtils.js"],harness:["assert.js","sta.js","regExpUtils.js"]};
+    const inventory = {...corpus,files:new Map([[item.path,item]]),read:()=>""};
+    assert.equal(emojiProfile(item.path),profile);
+    route(item,profile);
+    assert.throws(()=>route(item,other));
+    for (const change of [{features:[]},{modes:["sloppy"]},{includes:[]},{harness:[]}])
+      assert.throws(()=>route({...item,...change},profile));
+    const receipt = {...proof,path:item.path,sha256:item.sha256,modes:item.modes,profile};
+    assert.throws(()=>coverage(inventory,[{...receipt,profile:other}]));
+    const n = version === "17.0" ? 1 : 0;
+    assert.deepEqual(coverage(inventory,[receipt]).summary.emoji17,
+      {node:"v26.15.1",files:n,observations:2*n});
+  }
+});
+
+test("the fallback symbol must differ between realms for ordinary coverage", () => {
+  const profile = "intlFallbackRealm";
+  const item = {...row,path:fallbackRealm,sha256:"2d62190c82c9daf3b6b13de507afad0d661e23cbf044f25bedac38eaf9e505da",
+    phase:"positive",type:null,flags:[],section:"intl402",features:["intl-normative-optional"],
+    modes:["sloppy","strict"],includes:[],harness:["assert.js","sta.js"]};
+  const inventory = {...corpus,files:new Map([[item.path,item]]),read:()=>""};
+  route(item,profile);
+  for (const change of [{features:[]},{modes:["strict"]},{includes:["propertyHelper.js"]},
+    {harness:[]},{sha256:"0".repeat(64)}]) assert.throws(()=>route({...item,...change},profile));
+  assert.throws(()=>intlFallbackMetadata(item,"intlFallback"));
+  const receipt = {...proof,path:item.path,sha256:item.sha256,modes:item.modes,profile};
+  assert.throws(()=>coverage(inventory,[receipt]),/unexpected fallback symbol credit/);
+  const {summary,rows} = coverage(inventory,[],[receipt]);
+  assert.deepEqual(summary.divergences,{files:1,variants:2});
+  assert.equal(summary.totals.proved,0);
+  assert.equal(differences(summary,rows).split(item.path).length,2);
+});
+
+test("a repeated month has a dedicated disagreement receipt", () => {
+  const profile = "temporalRejectText";
+  const item = {...row,path:repeatedMonth,sha256:"cb4615d0d4a46eb34526d3e6941123a7e61c0812710cc5ec0e8b0c4ac79c97ac",
+    phase:"positive",type:null,flags:[],section:"built-ins",features:["Temporal"],
+    modes:["sloppy","strict"],includes:[],harness:["assert.js","sta.js"]};
+  const inventory = {...corpus,files:new Map([[item.path,item]]),read:()=>""};
+  route(item,profile);
+  validateRepeatedMonth(item,profile);
+  for (const change of [{features:[]},{modes:["strict"]},{includes:["temporalHelpers.js"]},
+    {harness:[]},{sha256:"0".repeat(64)}]) assert.throws(()=>route({...item,...change},profile));
+  assert.throws(()=>validateRepeatedMonth(item,"temporalRejectStrings"));
+  assert.throws(()=>observeTemporal([{row:item,profile,source:""}],new Map()));
+  const receipt = {...proof,path:item.path,sha256:item.sha256,modes:item.modes,profile};
+  assert.throws(()=>coverage(inventory,[receipt]),/unexpected repeated month credit/);
+  const {summary,rows} = coverage(inventory,[],[receipt]);
+  assert.deepEqual(summary.divergences,{files:1,variants:2});
+  assert.equal(summary.totals.proved + summary.temporal.files,0);
+  assert.equal(differences(summary,rows).split(item.path).length,2);
+});
+
+test("numeric-leading time-zone components cannot earn ordinary Temporal credit", () => {
+  const profile = "temporalRejectStrings";
+  const item = {...row,path:"test/built-ins/Temporal/Instant/from/argument-string-invalid.js",sha256:"f818454794add2da727515d9d4ea01b2716f369c558d0d7afc7d169802999eaf",
+    phase:"positive",type:null,flags:[],section:"built-ins",features:["Temporal","arrow-function"],
+    modes:["sloppy","strict"],includes:[],harness:["assert.js","sta.js"]};
+  const inventory = {...corpus,files:new Map([[item.path,item]]),read:()=>""};
+  assert.equal(zoneConflict(item.path),true);
+  assert.equal(zoneConflictFiles(profile).length,4);
+  assert.equal(zoneConflictFiles("temporalRejectHelper").length,6);
+  route(item,profile);
+  validateZoneConflict(item,profile);
+  for (const change of [{features:["Temporal"]},{modes:["sloppy"]},{includes:["temporalHelpers.js"]},
+    {harness:[]},{sha256:"0".repeat(64)}]) assert.throws(()=>route({...item,...change},profile));
+  assert.throws(()=>validateZoneConflict(item,"temporalRejectHelper"));
+  assert.throws(()=>observeTemporal([{row:item,profile,source:""}],new Map()));
+  const receipt = {...proof,path:item.path,sha256:item.sha256,modes:item.modes,profile};
+  assert.throws(()=>coverage(inventory,[receipt]),/unexpected zone syntax credit/);
+  const {summary,rows} = coverage(inventory,[],[receipt]);
+  assert.deepEqual(summary.divergences,{files:1,variants:2});
+  assert.equal(summary.totals.proved + summary.temporal.files,0);
+  assert.equal(differences(summary,rows).split(item.path).length,2);
+});
+
+test("time disambiguation proofs cannot enter ordinary Temporal credit", () => {
+  const profile = "temporalTimeDesignatorHelper";
+  const item = {...row,path:"test/built-ins/Temporal/PlainDate/prototype/toPlainDateTime/argument-string-time-designator-required-for-disambiguation.js",
+    sha256:"5834fbf6a90d858617ee7c64c30aef43936a6afb4377df465d2efcaea9ff5d21",phase:"positive",type:null,flags:[],section:"built-ins",
+    features:["Temporal","arrow-function"],modes:["sloppy","strict"],includes:["temporalHelpers.js"],
+    harness:["assert.js","sta.js","temporalHelpers.js"]};
+  const inventory = {...corpus,files:new Map([[item.path,item]]),read:()=>""};
+  assert.equal(timeConflict(item.path),true);
+  route(item,profile);
+  validateTimeConflict(item,profile);
+  for (const change of [{features:[]},{modes:["sloppy"]},{includes:[]},{harness:[]},{sha256:"0".repeat(64)}])
+    assert.throws(()=>route({...item,...change},profile));
+  assert.throws(()=>observeTemporal([{row:item,profile,source:""}],new Map()));
+  const receipt = {...proof,path:item.path,sha256:item.sha256,modes:item.modes,profile};
+  assert.throws(()=>coverage(inventory,[receipt]),/unexpected ambiguous time credit/);
+  const {summary,rows} = coverage(inventory,[],[receipt]);
+  assert.deepEqual(summary.divergences,{files:1,variants:2});
+  assert.equal(summary.totals.proved + summary.temporal.files,0);
+  assert.equal(differences(summary,rows).split(item.path).length,2);
 });
 
 test("a wide Temporal day count needs the pinned failure and stays outside credit", () => {

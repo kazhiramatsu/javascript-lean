@@ -9,6 +9,45 @@ import Test262IntlConstruction
 import Test262IntlTag
 import Test262IntlPrototypeData
 import Test262IntlTarget
+import Test262IntlOptions
+import Test262IntlConversion
+import Test262IntlReject
+import Test262IntlOrder
+import Test262IntlOrderObserver
+import Test262IntlChoice
+import Test262IntlDisplay
+import Test262IntlResolved
+import Test262IntlDisplayErrors
+import Test262IntlLocaleErrors
+import Test262IntlLanguageTags
+import Test262IntlLocaleRange
+import Test262IntlSupportedEmpty
+import Test262IntlRelative
+import Test262IntlRelativeMatch
+import Test262IntlCanonical
+import Test262IntlCanonicalEffects
+import Test262IntlCanonicalReturn
+import Test262IntlSupportedLists
+import Test262IntlSupportedDefault
+import Test262IntlSupportedOptions
+import Test262IntlTaintedIndex
+import Test262IntlIterable
+import Test262IntlLegacy
+import Test262IntlFallback
+import Test262IntlSegments
+import Test262IntlSegmentIndex
+import Test262IntlPoisonTarget
+import Test262IntlInstance
+import Test262IntlLocaleLength
+import Test262IntlResultOrder
+import Test262IntlRangeErrors
+import Test262IntlReceiverCalls
+import Test262IntlInvalidOptions
+import Test262IntlUnboundMethods
+import Test262IntlDateErrors
+import Test262IntlAvailable
+import Test262IntlSupportedShape
+import Test262IntlDigitOptions
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -55,6 +94,366 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlTarget.lexAll body | none
     let xs ← IntlTarget.parse ts
     guard (IntlTarget.verify true xs)
+    return kind
+  | ["intlOptions"] => do
+    guard (headerOK header)
+    let .ok ts := IntlOptions.lexAll body | none
+    let xs ← IntlOptions.parse ts
+    guard (IntlOptions.verify .main xs)
+    return kind
+  | ["intlOptionsPlural"] => do
+    guard (headerOK header)
+    let .ok ts := IntlOptions.lexAll body | none
+    let xs ← IntlOptions.parse ts
+    guard (IntlOptions.verify .plural xs)
+    return kind
+  | ["intlOptionsLocale"] => do
+    guard (headerOK header)
+    let .ok ts := IntlOptions.lexAll body | none
+    let xs ← IntlOptions.parse ts
+    guard (IntlOptions.verify .locale xs)
+    return kind
+  | ["intlConversion"] => do
+    guard (headerOK header)
+    let .ok ts := IntlConversion.lexAll body | none
+    let xs ← IntlConversion.parse ts
+    guard (IntlConversion.verify xs)
+    return kind
+  | ["intlReject"] => do
+    guard (headerOK header)
+    let .ok ts := IntlReject.lexAll body | none
+    let xs ← IntlReject.parse ts
+    guard (IntlReject.verify xs)
+    return kind
+  | ["intlOrder"] => do
+    guard (headerOK header)
+    let .ok ts := IntlOrder.lexAll body | none
+    let xs ← IntlOrder.parse ts
+    guard (IntlOrder.verify xs)
+    return kind
+  | ["intlOrderObserver"] => do
+    guard (headerOK header)
+    let .ok ts := IntlOrderObserver.lexAll body | none
+    let xs ← IntlOrderObserver.parse ts
+    guard (IntlOrderObserver.verify false xs)
+    return kind
+  | ["intlOrderObserverPlural"] => do
+    guard (headerOK header)
+    let .ok ts := IntlOrderObserver.lexAll body | none
+    let xs ← IntlOrderObserver.parse ts
+    guard (IntlOrderObserver.verify true xs)
+    return kind
+  | ["intlChoice"] => do
+    guard (headerOK header)
+    let .ok ts := IntlChoice.lexAll body | none
+    let xs ← IntlChoice.parse ts
+    guard (IntlChoice.verify xs)
+    return kind
+  | ["intlDisplay"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDisplay.lexAll body | none
+    let xs ← IntlDisplay.parse ts
+    guard (IntlDisplay.verify xs)
+    return kind
+  | ["intlResolved"] => do
+    guard (headerOK header)
+    let .ok ts := IntlResolved.lexAll body | none
+    let xs ← IntlResolved.parse ts
+    guard (IntlResolved.verify xs)
+    return kind
+  | ["intlDisplayErrors"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDisplayErrors.lexAll body | none
+    let xs ← IntlDisplayErrors.parse ts
+    guard (IntlDisplayErrors.verify xs)
+    return kind
+  | ["intlLocaleErrors"] => do
+    guard (headerOK header)
+    let .ok ts := IntlLocaleErrors.lexAll body | none
+    let xs ← IntlLocaleErrors.parse ts
+    guard (IntlLocaleErrors.verify xs)
+    return kind
+  | ["intlLanguageTags"] => do
+    guard (headerOK header)
+    let .ok ts := IntlLanguageTags.lexAll body | none
+    let xs ← IntlLanguageTags.parse ts
+    guard (IntlLanguageTags.verify false xs)
+    return kind
+  | ["intlLanguageTagsTable"] => do
+    guard (headerOK header)
+    let .ok ts := IntlLanguageTags.lexAll body | none
+    let xs ← IntlLanguageTags.parse ts
+    guard (IntlLanguageTags.verify true xs)
+    return kind
+  | ["intlLocaleRange"] => do
+    guard (headerOK header)
+    let .ok ts := IntlLocaleRange.lexAll body | none
+    let xs ← IntlLocaleRange.parse ts
+    guard (IntlLocaleRange.verify .ordinary xs)
+    return kind
+  | ["intlLocaleRangeWeek"] => do
+    guard (headerOK header)
+    let .ok ts := IntlLocaleRange.lexAll body | none
+    let xs ← IntlLocaleRange.parse ts
+    guard (IntlLocaleRange.verify .weekday xs)
+    return kind
+  | ["intlLocaleRangeVariants"] => do
+    guard (headerOK header)
+    let .ok ts := IntlLocaleRange.lexAll body | none
+    let xs ← IntlLocaleRange.parse ts
+    guard (IntlLocaleRange.verify .variants xs)
+    return kind
+  | ["intlSupportedEmpty"] => do
+    guard (headerOK header)
+    let .ok ts := IntlSupportedEmpty.lexAll body | none
+    let xs ← IntlSupportedEmpty.parse ts
+    guard (IntlSupportedEmpty.verify false xs)
+    return kind
+  | ["intlSupportedEmptyArray"] => do
+    guard (headerOK header)
+    let .ok ts := IntlSupportedEmpty.lexAll body | none
+    let xs ← IntlSupportedEmpty.parse ts
+    guard (IntlSupportedEmpty.verify true xs)
+    return kind
+  | ["intlRelative"] => do
+    guard (headerOK header)
+    let .ok ts := IntlRelative.lexAll body | none
+    let xs ← IntlRelative.parse ts
+    guard (IntlRelative.verify xs)
+    return kind
+  | ["intlRelativeMatch"] => do
+    guard (headerOK header)
+    let .ok ts := IntlRelativeMatch.lexAll body | none
+    let xs ← IntlRelativeMatch.parse ts
+    guard (IntlRelativeMatch.verify xs)
+    return kind
+  | ["intlCanonical"] => do
+    guard (headerOK header)
+    let .ok ts := IntlCanonical.lexAll body | none
+    let xs ← IntlCanonical.parse ts
+    guard (IntlCanonical.verify false xs)
+    return kind
+  | ["intlCanonicalArray"] => do
+    guard (headerOK header)
+    let .ok ts := IntlCanonical.lexAll body | none
+    let xs ← IntlCanonical.parse ts
+    guard (IntlCanonical.verify true xs)
+    return kind
+  | ["intlCanonicalEffects"] => do
+    guard (headerOK header)
+    let .ok ts := IntlCanonicalEffects.lexAll body | none
+    let xs ← IntlCanonicalEffects.parse ts
+    guard (IntlCanonicalEffects.verify false xs)
+    return kind
+  | ["intlCanonicalEffectsArray"] => do
+    guard (headerOK header)
+    let .ok ts := IntlCanonicalEffects.lexAll body | none
+    let xs ← IntlCanonicalEffects.parse ts
+    guard (IntlCanonicalEffects.verify true xs)
+    return kind
+  | ["intlCanonicalReturn"] => do
+    guard (headerOK header)
+    let .ok ts := IntlCanonicalReturn.lexAll body | none
+    let xs ← IntlCanonicalReturn.parse ts
+    guard (IntlCanonicalReturn.verify .plain xs)
+    return kind
+  | ["intlCanonicalReturnArray"] => do
+    guard (headerOK header)
+    let .ok ts := IntlCanonicalReturn.lexAll body | none
+    let xs ← IntlCanonicalReturn.parse ts
+    guard (IntlCanonicalReturn.verify .array xs)
+    return kind
+  | ["intlCanonicalReturnProperty"] => do
+    guard (headerOK header)
+    let .ok ts := IntlCanonicalReturn.lexAll body | none
+    let xs ← IntlCanonicalReturn.parse ts
+    guard (IntlCanonicalReturn.verify .property xs)
+    return kind
+  | ["intlSupportedLists"] => do
+    guard (headerOK header)
+    let .ok ts := IntlSupportedLists.lexAll body | none
+    let xs ← IntlSupportedLists.parse ts
+    guard (IntlSupportedLists.verify xs)
+    return kind
+  | ["intlSupportedDefault"] => do
+    guard (headerOK header)
+    let .ok ts := IntlSupportedDefault.lexAll body | none
+    let xs ← IntlSupportedDefault.parse ts
+    guard (IntlSupportedDefault.verify xs)
+    return kind
+  | ["intlSupportedOptions"] => do
+    guard (headerOK header)
+    let .ok ts := IntlSupportedOptions.lexAll body | none
+    let xs ← IntlSupportedOptions.parse ts
+    guard (IntlSupportedOptions.verify xs)
+    return kind
+  | ["intlTaintedIndex"] => do
+    guard (headerOK header)
+    let .ok ts := IntlTaintedIndex.lexAll body | none
+    let xs ← IntlTaintedIndex.parse ts
+    guard (IntlTaintedIndex.verify xs)
+    return kind
+  | ["intlIterable"] => do
+    guard (headerOK header)
+    let .ok ts := IntlIterable.lexAll body | none
+    let xs ← IntlIterable.parse ts
+    guard (IntlIterable.verify false xs)
+    return kind
+  | ["intlIterableArray"] => do
+    guard (headerOK header)
+    let .ok ts := IntlIterable.lexAll body | none
+    let xs ← IntlIterable.parse ts
+    guard (IntlIterable.verify true xs)
+    return kind
+  | ["intlLegacy"] => do
+    guard (headerOK header)
+    let .ok ts := IntlLegacy.lexAll body | none
+    let xs ← IntlLegacy.parse ts
+    guard (IntlLegacy.verify xs)
+    return kind
+  | ["intlFallback"] => do
+    guard (headerOK header)
+    let .ok ts := IntlFallback.lexAll body | none
+    let xs ← IntlFallback.parse ts
+    guard (IntlFallback.verify .base xs)
+    return kind
+  | ["intlFallbackProperty"] => do
+    guard (headerOK header)
+    let .ok ts := IntlFallback.lexAll body | none
+    let xs ← IntlFallback.parse ts
+    guard (IntlFallback.verify .property xs)
+    return kind
+  | ["intlFallbackRealm"] => do
+    guard (headerOK header)
+    let .ok ts := IntlFallback.lexAll body | none
+    let xs ← IntlFallback.parse ts
+    guard (IntlFallback.verify .realm xs)
+    return kind
+  | ["intlSegments"] => do
+    guard (headerOK header)
+    let .ok ts := IntlSegments.lexAll body | none
+    let xs ← IntlSegments.parse ts
+    guard (IntlSegments.verify false xs)
+    return kind
+  | ["intlSegmentsProperty"] => do
+    guard (headerOK header)
+    let .ok ts := IntlSegments.lexAll body | none
+    let xs ← IntlSegments.parse ts
+    guard (IntlSegments.verify true xs)
+    return kind
+  | ["intlSegmentIndex"] => do
+    guard (headerOK header)
+    let .ok ts := IntlSegmentIndex.lexAll body | none
+    let xs ← IntlSegmentIndex.parse ts
+    guard (IntlSegmentIndex.verify xs)
+    return kind
+  | ["intlPoisonTarget"] => do
+    guard (headerOK header)
+    let .ok ts := IntlPoisonTarget.lexAll body | none
+    let xs ← IntlPoisonTarget.parse ts
+    guard (IntlPoisonTarget.verify xs)
+    return kind
+  | ["intlInstance"] => do
+    guard (headerOK header)
+    let .ok ts := IntlInstance.lexAll body | none
+    let xs ← IntlInstance.parse ts
+    guard (IntlInstance.verify xs)
+    return kind
+  | ["intlLocaleLength"] => do
+    guard (headerOK header)
+    let .ok ts := IntlLocaleLength.lexAll body | none
+    let xs ← IntlLocaleLength.parse ts
+    guard (IntlLocaleLength.verify false xs)
+    return kind
+  | ["intlLocaleLengthArray"] => do
+    guard (headerOK header)
+    let .ok ts := IntlLocaleLength.lexAll body | none
+    let xs ← IntlLocaleLength.parse ts
+    guard (IntlLocaleLength.verify true xs)
+    return kind
+  | ["intlResultOrder"] => do
+    guard (headerOK header)
+    let .ok ts := IntlResultOrder.lexAll body | none
+    let xs ← IntlResultOrder.parse ts
+    guard (IntlResultOrder.verify .direct xs)
+    return kind
+  | ["intlResultOrderExtensions"] => do
+    guard (headerOK header)
+    let .ok ts := IntlResultOrder.lexAll body | none
+    let xs ← IntlResultOrder.parse ts
+    guard (IntlResultOrder.verify .extensions xs)
+    return kind
+  | ["intlResultOrderMatched"] => do
+    guard (headerOK header)
+    let .ok ts := IntlResultOrder.lexAll body | none
+    let xs ← IntlResultOrder.parse ts
+    guard (IntlResultOrder.verify .matched xs)
+    return kind
+  | ["intlResultOrderNotation"] => do
+    guard (headerOK header)
+    let .ok ts := IntlResultOrder.lexAll body | none
+    let xs ← IntlResultOrder.parse ts
+    guard (IntlResultOrder.verify .notation xs)
+    return kind
+  | ["intlRangeErrors"] => do
+    guard (headerOK header)
+    let .ok ts := IntlRangeErrors.lexAll body | none
+    let xs ← IntlRangeErrors.parse ts
+    guard (IntlRangeErrors.verify xs)
+    return kind
+  | ["intlReceiverCalls"] => do
+    guard (headerOK header)
+    let .ok ts := IntlReceiverCalls.lexAll body | none
+    let xs ← IntlReceiverCalls.parse ts
+    guard (IntlReceiverCalls.verify xs)
+    return kind
+  | ["intlInvalidOptions"] => do
+    guard (headerOK header)
+    let .ok ts := IntlInvalidOptions.lexAll body | none
+    let xs ← IntlInvalidOptions.parse ts
+    guard (IntlInvalidOptions.verify xs)
+    return kind
+  | ["intlUnboundMethods"] => do
+    guard (headerOK header)
+    let .ok ts := IntlUnboundMethods.lexAll body | none
+    let xs ← IntlUnboundMethods.parse ts
+    guard (IntlUnboundMethods.verify xs)
+    return kind
+  | ["intlDateErrors"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDateErrors.lexAll body | none
+    let xs ← IntlDateErrors.parse ts
+    guard (IntlDateErrors.verify xs)
+    return kind
+  | ["intlAvailable"] => do
+    guard (headerOK header)
+    let .ok ts := IntlAvailable.lexAll body | none
+    let xs ← IntlAvailable.parse ts
+    guard (IntlAvailable.verify false xs)
+    return kind
+  | ["intlAvailableHelper"] => do
+    guard (headerOK header)
+    let .ok ts := IntlAvailable.lexAll body | none
+    let xs ← IntlAvailable.parse ts
+    guard (IntlAvailable.verify true xs)
+    return kind
+  | ["intlSupportedShape"] => do
+    guard (headerOK header)
+    let .ok ts := IntlSupportedShape.lexAll body | none
+    let xs ← IntlSupportedShape.parse ts
+    guard (IntlSupportedShape.verify false xs)
+    return kind
+  | ["intlSupportedSpecific"] => do
+    guard (headerOK header)
+    let .ok ts := IntlSupportedShape.lexAll body | none
+    let xs ← IntlSupportedShape.parse ts
+    guard (IntlSupportedShape.verify true xs)
+    return kind
+  | ["intlDigitOptions"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDigitOptions.lexAll body | none
+    let xs ← IntlDigitOptions.parse ts
+    guard (IntlDigitOptions.verify xs)
     return kind
   | ["intlSurface"] => do
     guard (headerOK header)

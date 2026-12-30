@@ -1,0 +1,76 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { ordinaryScript, observe, route, suggestionInputs } from "./check.mjs";
+import { coverage } from "./coverage.mjs";
+import { noDiagnostic } from "./inventory.mjs";
+import { intlResultOrderPath, intlVariantsPath, kernelLocale, intlLocalePath, intlPluralPath, intlPluralOrderPath, intlOptionRoute } from "./intl-native.mjs";
+import targets from "./targets.json" with { type:"json" };
+
+test("locale support premises are counted only for complete paired observations", () => {
+  const files = new Map(), receipts = [];
+  for (const [path,profile,sha256] of [
+    ["test/intl402/PluralRules/supportedLocalesOf/main.js","intlAvailable",
+      "ddd5e1ff0d02c637da4af67cf47dabf32824f8f58582506d5cd40a0f148b2036"],
+    ["test/intl402/default-locale-is-supported.js","intlAvailableHelper",
+      "e75270b02d25cba9a8eaa0d7949a1634772f301712ac572dbdbee1f99f53b94a"],
+  ]) {
+    const includes = profile === "intlAvailableHelper" ? ["testIntl.js"] : [];
+    const row = {path,sha256,flags:[],features:[],includes,harness:["assert.js","sta.js",...includes],
+      phase:"positive",type:null,modes:["sloppy","strict"]};
+    route(row,profile);
+    files.set(path,row);
+    receipts.push({path,profile,sha256,modes:row.modes});
+  }
+  const inventory = {files, read:()=>"/*---*/0;"};
+  assert.deepEqual(coverage(inventory,receipts).summary.localeAvailability,{files:2,variants:4});
+  assert.deepEqual(coverage(inventory,receipts.slice(1)).summary.localeAvailability,{files:1,variants:2});
+  const [one] = receipts;
+  assert.throws(()=>coverage(inventory,[{...one,profile:"intlAvailableHelper"}]));
+  assert.throws(()=>coverage(inventory,[{...one,profile:"intlSupportedDefault"}]));
+  assert.throws(()=>coverage(inventory,[{...one,modes:["strict"]}]));
+  assert.throws(()=>coverage(inventory,[],[one]));
+  assert.throws(()=>coverage(inventory,[],[],[one]));
+});
+
+test("Intl option reads are tied to the selected runtime and source", () => {
+  for (const [path,features,sha256] of [
+    [intlResultOrderPath,["Intl.NumberFormat-unified"],"4a1fdc7882dc039108fdf5c45ed8bed9ab0b78cf5ac58c56b91dd4b29ac1ca58"],
+    [intlVariantsPath,["Intl.Locale"],"b2c1b4589959a1c94ab97ab3049489289a649ef9324e021541250063654a991f"],
+    [intlLocalePath,["Intl.Locale","Intl.Locale-info"],"c2b93ea685d76e9d43a1dc4339b298323d1cf8809e1ddf66e2b9e20d07eab882"],
+    [intlPluralOrderPath,["Intl.NumberFormat-v3"],"6f1c95fa4c37270f9033b0ecd55b6ebdf7b051f137143a75b4b62b31e53e5721"],
+    [intlPluralPath,[],"a9c11b9c637581868c2cf4ac978c323942f15ad1ef3f8248f1bdd7273bd18644"],
+  ]) {
+    const profile = intlOptionRoute(path);
+    const includes = path === intlPluralOrderPath ? ["compareArray.js","temporalHelpers.js"] : [];
+    const row = {path,sha256,flags:[],modes:["sloppy","strict"],features,includes,
+      phase:"positive",type:null,harness:["assert.js","sta.js",...includes]};
+    route(row,profile);
+    const inventory = { files:new Map([[path,row]]), read:()=>"/*---*/0;" };
+    const evidence = {path,profile,sha256,modes:row.modes};
+    const kernel = kernelLocale(profile);
+    const {summary,rows} = coverage(inventory,kernel ? [] : [evidence],[],kernel ? [evidence] : []);
+    assert.equal(summary.kernel.files,1);
+    assert.equal(summary.kernel.variants,2);
+    assert.equal(summary.unobserved.files,kernel ? 1 : 0);
+    assert.equal(summary.totals.proved,kernel ? 0 : 1);
+    assert.equal(rows[0].reason,kernel ? "No engine result" : profile);
+    assert.deepEqual(summary.intlPlural,
+      {node:"v26.15.1",files:kernel ? 0 : 1,observations:kernel ? 0 : 2});
+    assert.throws(()=>coverage(inventory,kernel ? [evidence] : [],[],kernel ? [] : [evidence]));
+    assert.throws(()=>coverage(inventory,[],[evidence]));
+    assert.throws(()=>coverage(inventory,[],[],[{...evidence,profile:"intlOptions"}]));
+    const wanted = [JSON.stringify([path,profile,"/*---*/","0;"])];
+    assert.deepEqual(suggestionInputs(inventory,{proofOnly:true}),wanted);
+    assert.deepEqual(suggestionInputs(inventory),kernelLocale(profile) ? [] : wanted);
+    assert.equal(noDiagnostic.includes(path),kernelLocale(profile));
+    assert.deepEqual(targets[profile],kernelLocale(profile) ? [] : [path]);
+    for (const edit of [{sha256:""}, {flags:["noStrict"]}, {modes:["strict"]}, {harness:[]}, {features:["Reflect"]}])
+      assert.throws(()=>route({...row,...edit},profile));
+    assert.throws(()=>route(row,"intlOptions"));
+    for (const kind of [profile,"positive"]) {
+      const c = {row,profile:kind,source:""};
+      assert.equal(ordinaryScript(c),false);
+      assert.throws(()=>observe(c,new Map()),{name:"AssertionError"});
+    }
+  }
+});

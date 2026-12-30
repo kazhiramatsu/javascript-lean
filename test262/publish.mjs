@@ -2,11 +2,18 @@ import assert from "node:assert/strict";
 import { diagnosticProfile, diagnosticReason } from "./diagnostics.mjs";
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { intlLocalePath, intlVariantsPath } from "./intl-native.mjs";
 import { shadowOrdinaryPath, shadowConfigPath } from "./shadow-ordinary.mjs";
 import { shadowExportPath } from "./shadow-export.mjs";
 import { usingConstantDifference } from "./using-constant-difference.mjs";
 import { disposeDifference } from "./async-dispose.mjs";
 import { evalPaths, evalDifferences } from "./eval-arguments.mjs";
+import { classLabelDifferences } from "./class-labels.mjs";
+import { globalBridgeDifferencePaths } from "./global-bridge-difference.mjs";
+import { fallbackRealm } from "./intl-fallback.mjs";
+import { repeatedMonth } from "./temporal-repeated-month.mjs";
+import { zoneConflict } from "./temporal-zone-conflict.mjs";
+import { timeConflict } from "./temporal-time-designator.mjs";
 import { wideDuration } from "./temporal-duration-limit.mjs";
 import { concatStepPath } from "./iterator-concat.mjs";
 import { datePaths } from "./date-reentry.mjs";
@@ -154,11 +161,19 @@ export function markdown(summary, series, pages) {
     "The [pinned suite](" + root + ") includes staging and Intl402. " +
       format(fixtures) + " fixtures are dependencies. Node observations do not earn proof credit. " +
       "See the [proof boundary and reproduction steps](../../test262/README.md) for the supported semantics.", "",
-    ...([summary.temporal,summary.upsert,summary.iteratorConcat,summary.immutable,summary.shadowRealm].some(s => s?.files) ? [
+    ...(summary.localeAvailability?.files ? [
+      "Within these totals, **" + format(summary.localeAvailability.files) + " files** (" +
+      format(summary.localeAvailability.variants) + " variants) on `supportedLocalesOf` require " +
+      "[measured locale availability](../../test262/README.md#locale-availability). " +
+      "The proofs derive filtering from the support of individual tags. The host supplies the locale data.", "",
+    ] : []),
+    ...([summary.temporal,summary.emoji17,summary.intlPlural,summary.upsert,summary.iteratorConcat,summary.immutable,summary.shadowRealm].some(s => s?.files) ? [
       "The totals combine several specification editions. The following profiles use a separate " +
       "native runtime. Other credited files use Node.js v25.2.1.", "",
       "| Native feature | Node.js | Files | Executions |", "| --- | --- | ---: | ---: |",
       ...[["Temporal",summary.temporal],["Map and WeakMap insertion",summary.upsert],
+          ["Unicode 17 emoji strings",summary.emoji17],
+          ["Intl.PluralRules option reads and result order",summary.intlPlural],
           ["Iterator.concat",summary.iteratorConcat],
           ["ShadowRealm proposal (`--harmony-shadow-realm`)",summary.shadowRealm],
           ["Immutable ArrayBuffer proposal (`--js-immutable-arraybuffer`)",summary.immutable]].filter(([,s]) => s?.files)
@@ -458,6 +473,61 @@ export function differences(summary, rows) {
       const result = r.path.endsWith("-invalid.js") ? "0001-01-01 00:00:00.000" : "0001-01-02 12:00:00.000";
       lines.push("| [`" + r.path.split("/").slice(-2).join("/") + "`](" + link + r.path +
         ") | " + r.modes.join(", ") + " | 0001-01-01 01:02:03.004 | " + result + " | " + result + " |");
+    }
+  }
+  const labels = normal.filter(r => classLabelDifferences.includes(r.path));
+  if (labels.length) {
+    lines.push("", "## Class labels named arguments", "",
+      "The [ContainsArguments rule](https://tc39.es/ecma262/2025/multipage/ecmascript-language-functions-and-classes.html#sec-static-semantics-containsarguments) " +
+      "tests identifier references. Both scripts use arguments as a label. Node.js 25.2.1 rejects the first labelled loop at parse time. " +
+      "A control with the label renamed executes the loops and assertions. Only the unmodified sources supply proof receipts.", "");
+    for (const r of labels) lines.push("- [" + r.path.split("/").at(-1) + "](" + link + r.path + ") in " + r.modes.join(" and ") + " mode");
+  }
+  const declarations = normal.filter(r => globalBridgeDifferencePaths.includes(r.path));
+  if (declarations.length) {
+    lines.push("", "## Failed global declarations", "",
+      "The model checks every declaration before installing bindings. Node.js 25.2.1 creates x before rejecting the next declaration. " +
+      "For the non-configurable property it also raises SyntaxError where the specification requires TypeError. " +
+      "The observer checks the new property descriptor, the exception and the remaining bindings in a second realm.", "");
+    for (const r of declarations) lines.push("- [" + r.path.split("/").at(-1) + "](" + link + r.path + ") in " + r.modes.join(" and ") + " mode");
+  }
+  const fallback = normal.find(r=>r.path === fallbackRealm);
+  if (fallback) {
+    lines.push("", "## Intl fallback symbol identity", "",
+      "[ECMA-402](https://tc39.es/ecma402/#sec-intl-object) gives each realm its own fallback symbol. " +
+      "Lean proves distinct identities when legacy chaining is enabled. Node.js 25.2.1 vm contexts share the symbol " +
+      "even though their constructors differ. The final assertion in the [original Script](" + link + fallback.path +
+      ") fails in " + fallback.modes.join(" and ") + " mode. A separate run verifies both receivers and the symbol returned from the other realm.");
+  }
+  const repeated = normal.find(r=>r.path === repeatedMonth);
+  if (repeated) {
+    lines.push("", "## Repeated month designator", "",
+      "The [duration grammar](https://tc39.es/proposal-temporal/#prod-DurationDate) permits at most one month field. " +
+      "Lean proves a RangeError for `P1M2M`. Node.js 26.15.1 returns `P2M` instead. " +
+      "The [original Script](" + link + repeated.path + ") fails in " + repeated.modes.join(" and ") + " mode. " +
+      "A separate realm checks all 41 prior RangeErrors and the two-month result.");
+  }
+  const zones = normal.filter(r=>zoneConflict(r.path));
+  if (zones.length) {
+    lines.push("", "## Temporal time-zone components", "",
+      "The [Temporal grammar](https://tc39.es/proposal-temporal/#prod-TimeZoneIANANameComponent) requires a leading letter, period or underscore in every component. " +
+      "The final component of `[Bad/IANA/00]` starts with a digit. Lean proves a RangeError even when the operation ignores the annotation. " +
+      "Node.js 26.15.1 returns normally for that input. The original Test262 assertion fails in each Script mode. " +
+      "A separate realm checks the returned value and all remaining iterations.", "",
+      "| Upstream source | Modes |", "| --- | --- |");
+    for (const r of zones) lines.push("| [" + r.path.split("/").slice(3,-1).join(".") + "](" +
+      link + r.path + ") | " + r.modes.join(", ") + " |");
+  }
+  const times = normal.filter(r => timeConflict(r.path));
+  if (times.length) {
+    lines.push("", "## Plain time disambiguation", "",
+      "The complete string must be a valid month-day or year-month to require a time designator. " +
+      "In both modes Node.js 26.15.1 throws a RangeError on `120000`. " +
+      "A fresh realm checks the prefix of the trace and also isolates `1200` and `2020-0101`.", "",
+      "| Upstream source | Modes | Expected and proved | Node.js |", "| --- | --- | --- | --- |");
+    for (const r of times) {
+      lines.push("| [" + r.path.slice("test/built-ins/Temporal/".length,-3) + "](" + link + r.path +
+        ") | " + r.modes.join(", ") + " | All helper inputs checked | RangeError |");
     }
   }
   const wide = normal.filter(r => r.path === wideDuration);
@@ -790,7 +860,7 @@ export function differences(summary, rows) {
     "| Upstream source | Modes | Expected and proved | Node.js |", "| --- | --- | --- | --- |");
   for (const r of normal) {
     if (stackAccessProfile(r.path) || typedImmutableUint8Profile(r.path) || uint8LimitDifference(r.path) || r.path === emptySharedPath || r.path === atomicLockFreePath || r.path === annexNestedPath || exportedResource(r.path) || atomicCapturedProfile(r.path) || atomicRevalidateDifference(r.path) || withResizeDifference(r.path) || deferredCallPath(r.path) || r.path === bindingPath || r.path === typedPath ||
-        r.path === shadowOrdinaryPath || r.path === shadowExportPath || r.path === usingConstantDifference || r.path === disposeDifference || r.path === wideDuration || r.path === concatStepPath || r.path === uninitializedDelete || datePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
+        r.path === shadowOrdinaryPath || r.path === shadowExportPath || r.path === usingConstantDifference || r.path === disposeDifference || r.path === wideDuration || classLabelDifferences.includes(r.path) || globalBridgeDifferencePaths.includes(r.path) || timeConflict(r.path) || r.path === fallbackRealm || r.path === repeatedMonth || zoneConflict(r.path) || r.path === concatStepPath || r.path === uninitializedDelete || datePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
         r.path === concatLimit || environmentChange(r.path) || keyProfile(r.path) || changedProperty(r.path) ||
         publicationPath(r.path) || callTailPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || mathSumProfile(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
         proxyWithDiagnostics.has(r.path)) continue;
@@ -835,9 +905,11 @@ export function differences(summary, rows) {
     const cycle = r.path === cyclePath, closing = r.path === rejectedClosePath;
     const proposal = proposalProfile(r.path);
     const config = r.path === shadowConfigPath;
-    assert.equal(r.phase, cycle || closing || config || proposal ? "positive" : "parse");
+    assert.equal(r.phase, cycle || closing || config || r.path === intlLocalePath || r.path === intlVariantsPath || proposal ? "positive" : "parse");
     const expected = cycle ? "Both imports reject with the same Error"
       : closing ? "The original mapper error survives the close rejection"
+      : r.path === intlVariantsPath ? "Invalid variants produce RangeError. [The pinned engines skip the variants option](https://github.com/kazhiramatsu/javascript-lean/actions/runs/52649354523)."
+      : r.path === intlLocalePath ? "Abrupt Locale option access including variants. [Both engines omit that read](https://github.com/kazhiramatsu/javascript-lean/actions/runs/52649354523)."
       : config ? "Deletion on an ordinary global with configurable extensions. [Node.js 25.2.1 aborted during enumeration](https://github.com/kazhiramatsu/javascript-lean/actions/runs/52648915607)."
       : proposal ? "Normal completion with proposal semantics" : "SyntaxError";
     const label = proposal ? r.path.slice("test/built-ins/".length) : r.path.split("/").at(-1);
@@ -867,6 +939,7 @@ export function differences(summary, rows) {
           ? "Exact powers pass. The preceding binary64 value of 2^971 changes the product and fails the comparison"
         : r.path === "test/staging/sm/Iterator/prototype/map/call-next-on-iterator-while-iterating.js"
           ? "Two mapped values alternate with direct reads of the same iterator. Passing requires exact squares of 1 and 3"
+        : group === "intlCanonicalPower" ? "The negative length built from Math.pow(2, 32) must convert to length zero. A positive length would visit the throwing getter at index 0."
         : r.reason === "Implementation-defined approximation" && (r.path.includes("/isFinite/") || r.path.includes("/isNaN/"))
           ? "Both calls to Math.pow(2, 53) return finite values. The numeric predicate is checked for every finite output."
         : r.reason === "Implementation-defined approximation" && r.path.includes("/concat/Array.prototype.concat_")
@@ -914,6 +987,7 @@ export function differences(summary, rows) {
         : r.reason === "Declaration completion"
           ? "All assertions pass. The final statement completes with the newly published global function in sloppy mode"
         : r.reason === "Switch completion" ? "Sloppy completion equals the published function. Strict completion is undefined."
+        : group === "intlMissing" ? "The source spells Intl.Segment. When that member is absent, all seven calls throw TypeError before entering a constructor. The script does not exercise Intl.Segmenter."
         : group === "dateClockPair" ? "Paired Date clock reads agree within one displayed second. A two-second gap fails the first assertion."
         : group === "proxyEnumerate" ? "Proxy keys visited as 012. Swapping the first two breaks the for-in check while the iterator still returns the same values."
         : r.reason === "Enumeration order" ? "TypedArray indices visited as 012, another permitted order 021 fails the assertion"

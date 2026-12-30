@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkScheduled } from "../tests/lean.mjs";
 import { importNames, imports, modelImport, schedule, slots } from "../tests/lean-schedule.mjs";
+import { intlLocalePath, intlVariantsPath } from "./intl-native.mjs";
 import { proposalPaths, proposalProfile } from "./iterator-unavailable.mjs";
 import { inventory, pin, project, shadowConfigPath, sha256 } from "./inventory.mjs";
 
@@ -92,6 +93,8 @@ export function selection(files, targets, profiles, differences = []) {
     assert.ok(Object.hasOwn(targets,name),"unknown profile " + name);
     // Check approved paths without moving them into observed targets.
     const paths = targets[name].length ? targets[name] :
+      name === "intlLocaleRangeVariants" ? [intlVariantsPath] :
+      name === "intlOptionsLocale" ? [intlLocalePath] :
       name === "shadowGlobalsConfig" ? [shadowConfigPath] :
       name.startsWith("promiseDictionary") ? proposalPaths.filter(p => proposalProfile(p) === name) :
       differences.filter(g => g.profile === name).flatMap(g => g.files);
@@ -223,6 +226,8 @@ async function screen(input, path, jobs) {
       const { capabilities } = await import("./capabilities.mjs");
       const { reentryCapabilities } = await import("./iterator-reentry.mjs");
       const report = capabilities();
+      const { callerCapabilities } = await import("./caller-probe.mjs");
+      report.caller = callerCapabilities();
       const { dateCapabilities } = await import("./date-reentry.mjs");
       const inv = inventory();
       report.reentry = await reentryCapabilities(inv);

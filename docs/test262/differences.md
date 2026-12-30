@@ -315,6 +315,61 @@ The year setter saves the time before calling `valueOf`. The callback writes NaN
 | [`setUTCFullYear/date-value-read-before-tonumber-time-part-correct-when-set-to-invalid.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Date/prototype/setUTCFullYear/date-value-read-before-tonumber-time-part-correct-when-set-to-invalid.js) | sloppy, strict | 0001-01-01 01:02:03.004 | 0001-01-01 00:00:00.000 | 0001-01-01 00:00:00.000 |
 | [`setUTCFullYear/date-value-read-before-tonumber-time-part-correct-when-set-to-valid.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Date/prototype/setUTCFullYear/date-value-read-before-tonumber-time-part-correct-when-set-to-valid.js) | sloppy, strict | 0001-01-01 01:02:03.004 | 0001-01-02 12:00:00.000 | 0001-01-02 12:00:00.000 |
 
+## Class labels named arguments
+
+The [ContainsArguments rule](https://tc39.es/ecma262/2025/multipage/ecmascript-language-functions-and-classes.html#sec-static-semantics-containsarguments) tests identifier references. Both scripts use arguments as a label. Node.js 25.2.1 rejects the first labelled loop at parse time. A control with the label renamed executes the loops and assertions. Only the unmodified sources supply proof receipts.
+
+- [arrow-body-arguments-label.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/class/elements/arrow-body-arguments-label.js) in sloppy and strict mode
+- [static-init-arguments-label.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/class/static-init-arguments-label.js) in sloppy and strict mode
+
+## Failed global declarations
+
+The model checks every declaration before installing bindings. Node.js 25.2.1 creates x before rejecting the next declaration. For the non-configurable property it also raises SyntaxError where the specification requires TypeError. The observer checks the new property descriptor, the exception and the remaining bindings in a second realm.
+
+- [script-decl-func-err-non-configurable.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/global-code/script-decl-func-err-non-configurable.js) in sloppy and strict mode
+- [script-decl-var-collision.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/global-code/script-decl-var-collision.js) in sloppy and strict mode
+
+## Intl fallback symbol identity
+
+[ECMA-402](https://tc39.es/ecma402/#sec-intl-object) gives each realm its own fallback symbol. Lean proves distinct identities when legacy chaining is enabled. Node.js 25.2.1 vm contexts share the symbol even though their constructors differ. The final assertion in the [original Script](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/FallbackSymbol/per-realm.js) fails in sloppy and strict mode. A separate run verifies both receivers and the symbol returned from the other realm.
+
+## Repeated month designator
+
+The [duration grammar](https://tc39.es/proposal-temporal/#prod-DurationDate) permits at most one month field. Lean proves a RangeError for `P1M2M`. Node.js 26.15.1 returns `P2M` instead. The [original Script](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Temporal/Duration/from/argument-string-invalid.js) fails in sloppy and strict mode. A separate realm checks all 41 prior RangeErrors and the two-month result.
+
+## Temporal time-zone components
+
+The [Temporal grammar](https://tc39.es/proposal-temporal/#prod-TimeZoneIANANameComponent) requires a leading letter, period or underscore in every component. The final component of `[Bad/IANA/00]` starts with a digit. Lean proves a RangeError even when the operation ignores the annotation. Node.js 26.15.1 returns normally for that input. The original Test262 assertion fails in each Script mode. A separate realm checks the returned value and all remaining iterations.
+
+| Upstream source | Modes |
+| --- | --- |
+| [Instant.from](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Temporal/Instant/from/argument-string-invalid.js) | sloppy, strict |
+| [PlainDate.from](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Temporal/PlainDate/from/argument-string-invalid.js) | sloppy, strict |
+| [PlainDateTime.from](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Temporal/PlainDateTime/from/argument-string-invalid.js) | sloppy, strict |
+| [PlainMonthDay.prototype.equals](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Temporal/PlainMonthDay/prototype/equals/argument-string-invalid.js) | sloppy, strict |
+| [PlainTime.from](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Temporal/PlainTime/from/argument-string-invalid.js) | sloppy, strict |
+| [PlainYearMonth.compare](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Temporal/PlainYearMonth/compare/argument-string-invalid.js) | sloppy, strict |
+| [PlainYearMonth.from](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Temporal/PlainYearMonth/from/argument-string-invalid.js) | sloppy, strict |
+| [PlainYearMonth.prototype.equals](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Temporal/PlainYearMonth/prototype/equals/argument-string-invalid.js) | sloppy, strict |
+| [PlainYearMonth.prototype.since](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Temporal/PlainYearMonth/prototype/since/argument-string-invalid.js) | sloppy, strict |
+| [PlainYearMonth.prototype.until](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Temporal/PlainYearMonth/prototype/until/argument-string-invalid.js) | sloppy, strict |
+
+## Plain time disambiguation
+
+The complete string must be a valid month-day or year-month to require a time designator. In both modes Node.js 26.15.1 throws a RangeError on `120000`. A fresh realm checks the prefix of the trace and also isolates `1200` and `2020-0101`.
+
+| Upstream source | Modes | Expected and proved | Node.js |
+| --- | --- | --- | --- |
+| [PlainDate/prototype/toPlainDateTime/argument-string-time-designator-required-for-disambiguation](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Temporal/PlainDate/prototype/toPlainDateTime/argument-string-time-designator-required-for-disambiguation.js) | sloppy, strict | All helper inputs checked | RangeError |
+| [PlainDate/prototype/toZonedDateTime/argument-string-time-designator-required-for-disambiguation](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Temporal/PlainDate/prototype/toZonedDateTime/argument-string-time-designator-required-for-disambiguation.js) | sloppy, strict | All helper inputs checked | RangeError |
+| [PlainDateTime/prototype/withPlainTime/argument-string-time-designator-required-for-disambiguation](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Temporal/PlainDateTime/prototype/withPlainTime/argument-string-time-designator-required-for-disambiguation.js) | sloppy, strict | All helper inputs checked | RangeError |
+| [PlainTime/compare/argument-string-time-designator-required-for-disambiguation](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Temporal/PlainTime/compare/argument-string-time-designator-required-for-disambiguation.js) | sloppy, strict | All helper inputs checked | RangeError |
+| [PlainTime/from/argument-string-time-designator-required-for-disambiguation](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Temporal/PlainTime/from/argument-string-time-designator-required-for-disambiguation.js) | sloppy, strict | All helper inputs checked | RangeError |
+| [PlainTime/prototype/equals/argument-string-time-designator-required-for-disambiguation](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Temporal/PlainTime/prototype/equals/argument-string-time-designator-required-for-disambiguation.js) | sloppy, strict | All helper inputs checked | RangeError |
+| [PlainTime/prototype/since/argument-string-time-designator-required-for-disambiguation](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Temporal/PlainTime/prototype/since/argument-string-time-designator-required-for-disambiguation.js) | sloppy, strict | All helper inputs checked | RangeError |
+| [PlainTime/prototype/until/argument-string-time-designator-required-for-disambiguation](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Temporal/PlainTime/prototype/until/argument-string-time-designator-required-for-disambiguation.js) | sloppy, strict | All helper inputs checked | RangeError |
+| [ZonedDateTime/prototype/withPlainTime/argument-string-time-designator-required-for-disambiguation](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Temporal/ZonedDateTime/prototype/withPlainTime/argument-string-time-designator-required-for-disambiguation.js) | sloppy, strict | All helper inputs checked | RangeError |
+
 ## Temporal.Duration.from with a large day count
 
 Lean checks all 48 rows of [this Script](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Temporal/Duration/from/argument-duration-out-of-range.js). The day count in `P18446744073709551615D` exceeds the duration range. Node.js 26.15.1 returns a Duration, so the original RangeError assertion fails in both modes. A second realm checks that return value and a smaller out-of-range input.
@@ -1038,6 +1093,8 @@ The engine returned no usable result for four syntax checks, an asynchronous mod
 | [`Promise/allSettledKeyed/result-property-descriptors.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/allSettledKeyed/result-property-descriptors.js) | Normal completion with proposal semantics | sloppy, strict |
 | [`Promise/allSettledKeyed/symbol-keys.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/allSettledKeyed/symbol-keys.js) | Normal completion with proposal semantics | sloppy, strict |
 | [`globalthis-config-only-properties.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/ShadowRealm/prototype/evaluate/globalthis-config-only-properties.js) | Deletion on an ordinary global with configurable extensions. [Node.js 25.2.1 aborted during enumeration](https://github.com/kazhiramatsu/javascript-lean/actions/runs/52648915607). | sloppy, strict |
+| [`constructor-options-throwing-getters.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Locale/constructor-options-throwing-getters.js) | Abrupt Locale option access including variants. [Both engines omit that read](https://github.com/kazhiramatsu/javascript-lean/actions/runs/52649354523). | sloppy, strict |
+| [`constructor-options-variants-invalid.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Locale/constructor-options-variants-invalid.js) | Invalid variants produce RangeError. [The pinned engines skip the variants option](https://github.com/kazhiramatsu/javascript-lean/actions/runs/52649354523). | sloppy, strict |
 | [`import-fulfilled-member-of-errored-cycle.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/dynamic-import/import-fulfilled-member-of-errored-cycle.js) | Both imports reject with the same Error | sloppy, strict |
 | [`await-using-invalid-arraybindingpattern-after-bindingidentifier.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/await-using/syntax/await-using-invalid-arraybindingpattern-after-bindingidentifier.js) | SyntaxError | sloppy, strict |
 | [`await-using-invalid-objectbindingpattern-after-bindingidentifier.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/await-using/syntax/await-using-invalid-objectbindingpattern-after-bindingidentifier.js) | SyntaxError | sloppy, strict |
@@ -1468,6 +1525,8 @@ These proofs explain an observation outside the set of conformance claims. They 
 | [`parseInt/S15.1.2.2_A7.2_T1.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/parseInt/S15.1.2.2_A7.2_T1.js) | Implementation-defined approximation | These mixed-case parseInt tests require exact results at implementation-approximated radices. |
 | [`parseInt/S15.1.2.2_A7.3_T1.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/parseInt/S15.1.2.2_A7.3_T1.js) | Implementation-defined approximation | These mixed-case parseInt tests require exact results at implementation-approximated radices. |
 | [`parseInt/S15.1.2.2_A8.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/parseInt/S15.1.2.2_A8.js) | Implementation-defined approximation | This base-36 suffix loop requires parseInt to convert the prefix 1Z to exactly 71. |
+| [`intl402/Intl/getCanonicalLocales/overriden-arg-length.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Intl/getCanonicalLocales/overriden-arg-length.js) | Implementation-defined approximation | The negative length built from Math.pow(2, 32) must convert to length zero. A positive length would visit the throwing getter at index 0. |
+| [`intl402/Segmenter/constructor/constructor/options-getoptionsobject.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Segmenter/constructor/constructor/options-getoptionsobject.js) | Host assumption | The source spells Intl.Segment. When that member is absent, all seven calls throw TypeError before entering a constructor. The script does not exercise Intl.Segmenter. |
 | [`language/block-scope/syntax/function-declarations/in-statement-position-case-expression-statement-list.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/block-scope/syntax/function-declarations/in-statement-position-case-expression-statement-list.js) | Switch completion | Sloppy completion equals the published function. Strict completion is undefined. |
 | [`language/block-scope/syntax/function-declarations/in-statement-position-default-statement-list.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/block-scope/syntax/function-declarations/in-statement-position-default-statement-list.js) | Switch completion | Sloppy completion equals the published function. Strict completion is undefined. |
 | [`language/expressions/arrow-function/dflt-params-template-literal-division.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/arrow-function/dflt-params-template-literal-division.js) | Implementation-defined rendering | Four arithmetic checks pass. Equivalent RegExp source text can fail the fifth or sixth comparison |

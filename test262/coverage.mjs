@@ -5,8 +5,17 @@ import { deferredCall, deferredCallPath, validateDeferredCall } from "./deferred
 import { exportedResource, resourceMetadata as moduleResourceMetadata } from "./module-resource.mjs";
 import { exportConflict, validateExport } from "./source-native.mjs";
 import { queueCoverage } from "./queue-proofs.mjs";
+import { classLabelDifferences, validateClassLabelDifference } from "./class-labels.mjs";
+import { globalBridgeDifferencePaths, validateGlobalBridgeDifference } from "./global-bridge-difference.mjs";
+import { availabilityMetadata, availabilityProfile } from "./intl-available.mjs";
+import { emojiMetadata, emojiProfile } from "./emoji-sets.mjs";
+import { fallbackRealm, intlFallbackMetadata } from "./intl-fallback.mjs";
+import { repeatedMonth, validateRepeatedMonth } from "./temporal-repeated-month.mjs";
+import { zoneConflict, validateZoneConflict } from "./temporal-zone-conflict.mjs";
+import { timeConflict, validateTimeConflict } from "./temporal-time-designator.mjs";
 import { wideDuration, validateWideDuration } from "./temporal-duration-limit.mjs";
 import { concatProfile, concatPath, concatMetadata, concatStepPath, validateConcatStep } from "./iterator-concat.mjs";
+import { intlOptionRoute, intlOptionMetadata, intlLocalePath, intlVariantsPath, kernelLocale, intlPluralProfile } from "./intl-native.mjs";
 import { shadowConfigPath, validateShadowConfig, shadowOrdinaryPath, validateShadowOrdinary } from "./shadow-ordinary.mjs";
 import { shadowExportPath, validateShadowExport } from "./shadow-export.mjs";
 import { shadowFeature, shadowRealmProfile, shadowRealmMetadata, shadowNode, shadowFlag } from "./shadow-runtime.mjs";
@@ -137,6 +146,18 @@ export function differenceMetadata(row,profile) {
     assert.equal(row.path, concatLimit);
     assert.deepEqual([row.phase, row.type, row.includes, row.modes],
       ["positive", null, [], ["sloppy", "strict"]]);
+  } else if (profile === "classLabels") {
+    validateClassLabelDifference(row,profile);
+  } else if (profile === "globalBridge") {
+    validateGlobalBridgeDifference(row,profile);
+  } else if (profile === "intlFallbackRealm") {
+    intlFallbackMetadata(row,profile);
+  } else if (profile === "temporalRejectText") {
+    validateRepeatedMonth(row,profile);
+  } else if (profile === "temporalRejectStrings" || profile === "temporalRejectHelper") {
+    validateZoneConflict(row,profile);
+  } else if (profile === "temporalTimeDesignatorHelper") {
+    validateTimeConflict(row,profile);
   } else if (profile === "temporalDurationLimit") {
     validateWideDuration(row,profile);
   } else if (profile === "iteratorConcatSteps") {
@@ -213,9 +234,21 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     assert.ok(!byPath.has(proof.path), "duplicate proof " + proof.path);
     const row = inventory.files.get(proof.path);
     assert.ok(row, "foreign proof " + proof.path);
+    if (availabilityProfile(row.path) || ["intlAvailable","intlAvailableHelper","intlSupportedShape","intlSupportedSpecific"].includes(proof.profile)) {
+      availabilityMetadata(row,proof.profile);
+      assert.ok(proofs.includes(proof),"locale support requires both engine observations " + row.path);
+    }
+    if (emojiProfile(row.path) || ["emojiSets","emojiSetsNew"].includes(proof.profile)) emojiMetadata(row,proof.profile);
     if (concatProfile(proof.profile) || concatPath(row.path)) concatMetadata(row,proof.profile);
     if (shadowFeature(proof.profile) || shadowRealmProfile(row.path)) shadowRealmMetadata(row,proof.profile);
     if (immutableFeature(proof.profile) || typedImmutableProfile(row.path)) typedImmutableMetadata(row,proof.profile);
+    if (intlOptionRoute(row.path) || intlPluralProfile(proof.profile) || kernelLocale(proof.profile)) {
+      intlOptionMetadata(row,proof.profile);
+      // Locale inputs have only a kernel receipt. PluralRules inputs
+      // also need the native observation with the separately pinned Node.
+      if (kernelLocale(proof.profile)) assert.ok(kernelOnly.includes(proof),row.path);
+      else assert.ok(intlPluralProfile(proof.profile) && proofs.includes(proof),row.path);
+    }
     if (upsertProfile(proof.profile) || upsertPath(row.path)) upsertMetadata(row,proof.profile);
     if (temporalProfile(proof.profile) || row.path.startsWith("test/built-ins/Temporal/") ||
       row.path.startsWith("test/built-ins/Date/prototype/toTemporalInstant/")) temporalMetadata(row,proof.profile);
@@ -250,6 +283,8 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
       validateCycle(row,proof.dependencies);
     } else if (row.path === rejectedClosePath) {
       rejectMetadata(row,proof.profile);
+    } else if (row.path === intlLocalePath || row.path === intlVariantsPath) {
+      intlOptionMetadata(row,proof.profile);
     } else if (row.path === shadowConfigPath) {
       validateShadowConfig(row,proof.profile);
     } else if (proposalProfile(row.path)) {
@@ -272,6 +307,12 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     divergences.variants += row.modes.length;
   }
   for (const path of byPath.keys()) {
+    assert.ok(!classLabelDifferences.includes(path),"unexpected class label credit");
+    assert.ok(!globalBridgeDifferencePaths.includes(path),"unexpected global declaration credit");
+    assert.notEqual(path,fallbackRealm,"unexpected fallback symbol credit");
+    assert.notEqual(path,repeatedMonth,"unexpected repeated month credit");
+    assert.ok(!zoneConflict(path),"unexpected zone syntax credit");
+    assert.ok(!timeConflict(path),"unexpected ambiguous time credit");
     assert.notEqual(path,wideDuration,"unexpected large duration credit");
     assert.notEqual(path,annexNestedPath,"unexpected nested declaration credit");
     assert.ok(!exportedResource(path),"unexpected resource export credit for " + path);
@@ -304,6 +345,9 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
   const iteratorConcat = { node:temporalNode, files:0, observations:0 };
   const shadowRealm = { node:shadowNode, flag:shadowFlag, files:0, observations:0 };
   const immutable = { node:immutableNode, flag:immutableFlag, files:0, observations:0 };
+  const emoji17 = { node:temporalNode, files:0, observations:0 };
+  const localeAvailability = {files:0,variants:0};
+  const intlPlural = { node:temporalNode, files:0, observations:0 };
   const upsert = { node:temporalNode, files:0, observations:0 };
   const temporal = { node:temporalNode, files:0, observations:0 };
   for (const row of inventory.files.values()) {
@@ -322,6 +366,18 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     if (proof && immutableFeature(proof.profile)) {
       immutable.files++;
       immutable.observations += row.modes.length;
+    }
+    if (proof?.profile === "emojiSetsNew") {
+      emoji17.files++;
+      emoji17.observations += row.modes.length;
+    }
+    if (proof && availabilityProfile(row.path)) {
+      localeAvailability.files++;
+      localeAvailability.variants += row.modes.length;
+    }
+    if (proof && intlPluralProfile(proof.profile)) {
+      intlPlural.files++;
+      intlPlural.observations += row.modes.length;
     }
     if (proof && upsertProfile(proof.profile)) {
       upsert.files++;
@@ -364,7 +420,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     [path, sha256, profile, modes, ...(dependencies ?? [])]).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)));
   const summary = { revision: pin.revision, digest, fixtures: inventory.fixtures,
     queue: queueCoverage(proofs,diagnostics),
-    helpers: inventory.helpers, totals, sections, phases, modes, moduleOutcomes, asyncVariants, temporal, upsert, immutable, shadowRealm, iteratorConcat, pending, divergences, unobserved, findings, kernel };
+    helpers: inventory.helpers, totals, sections, phases, modes, moduleOutcomes, asyncVariants, temporal, emoji17, intlPlural, localeAvailability, upsert, immutable, shadowRealm, iteratorConcat, pending, divergences, unobserved, findings, kernel };
   return { summary, rows };
 }
 

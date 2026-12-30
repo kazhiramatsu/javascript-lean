@@ -430,7 +430,7 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "proxyRevoke" ||
         profile === "errorCause" || profile === "errorCauseNative" ||
         profile === "temporalCarry" ||
-        profile === "dateClockPair" ||
+        profile === "intlMissing" || profile === "dateClockPair" ||
         profile === "errorSequence" || profile === "errorSequenceArray" ||
         profile === "usingScope" || profile === "usingScopeAsync" ||
         profile === "usingCheckpoint" ||
@@ -532,6 +532,163 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "temporalTransfer" ||
         profile === "stringNestedSpan" ||
         profile === "stringSpanCalls" ||
+        profile === "intlOptions" || profile === "intlOptionsPlural" || profile === "intlOptionsLocale" ||
+        profile === "directive" ||
+        profile === "stringMethodArity" ||
+        profile === "stringMethodProbe" ||
+        profile === "directiveWrite" ||
+        profile === "intlConversion" ||
+        profile === "intlReject" ||
+        profile === "stringArrayIndex" ||
+        profile === "directiveEval" ||
+        profile === "stringIndexHooks" ||
+        profile === "intlOrder" ||
+        profile === "stringContextReplace" ||
+        profile === "languageWords" || profile === "languageWordsSloppy" ||
+        profile === "temporalZoneBag" ||
+        profile === "wordTable" ||
+        profile === "intlOrderObserver" || profile === "intlOrderObserverPlural" ||
+        profile === "stringAtPrimitive" ||
+        profile === "stringSplitPower" ||
+        profile === "intlChoice" ||
+        profile === "identifierProps" ||
+        profile === "lineBreaks" ||
+        profile === "stringNumberSplitPower" ||
+        profile === "intlDisplay" ||
+        profile === "temporalTimeDesignator" ||
+        profile === "temporalTimeDesignatorHelper" ||
+        profile === "commentBinding" ||
+        profile === "stringFunctionSpan" ||
+        profile === "intlResolved" ||
+        profile === "lineEval" ||
+        profile === "stringBoundMatch" ||
+        profile === "intlDisplayErrors" ||
+        profile === "hashbangScript" ||
+        profile === "hashbangEval" ||
+        profile === "stringBoundSplit" ||
+        profile === "temporalCalendarInput" ||
+        profile === "hashbangFunction" ||
+        profile === "intlLocaleErrors" ||
+        profile === "commentUnits" || profile === "commentUnitsHex" ||
+        profile === "temporalCalendarClock" ||
+        profile === "intlLanguageTags" || profile === "intlLanguageTagsTable" ||
+        profile === "regExpCharacterClasses" ||
+        profile === "globalTop" || profile === "globalTopSloppy" || profile === "globalTopStrict" ||
+        profile === "intlLocaleRange" || profile === "intlLocaleRangeWeek" || profile === "intlLocaleRangeVariants" ||
+        profile === "globalLayer" || profile === "globalLayerSloppy" ||
+        profile === "regExpDirectional" ||
+        profile === "globalBridge" ||
+        profile === "regExpDirectionalVar" ||
+        profile === "intlSupportedEmpty" || profile === "intlSupportedEmptyArray" ||
+        profile === "globalSelected" || profile === "globalSelectedEval" ||
+        profile === "temporalValueOf" ||
+        profile === "globalHelper" ||
+        profile === "intlRelative" ||
+        profile === "regExpMeasured" ||
+        profile === "temporalJsonRender" ||
+        profile === "identifierWalk" || profile === "identifierWalkSloppy" ||
+        profile === "regExpReferences" ||
+        profile === "intlRelativeMatch" ||
+        profile === "identifierRead" ||
+        profile === "regExpPairKeys" ||
+        profile === "temporalStringPrecision" ||
+        profile === "callTarget" ||
+        profile === "intlCanonical" || profile === "intlCanonicalArray" ||
+        profile === "targetLines" ||
+        profile === "regExpResultProbe" ||
+        profile === "targetSuper" ||
+        profile === "intlCanonicalEffects" || profile === "intlCanonicalEffectsArray" ||
+        profile === "regExpOwnGroups" ||
+        profile === "temporalCalendarRender" ||
+        profile === "asyncTargetUnary" ||
+        profile === "regExpGroupOrder" ||
+        profile === "intlCanonicalReturn" || profile === "intlCanonicalReturnArray" || profile === "intlCanonicalReturnProperty" ||
+        profile === "restArguments" ||
+        profile === "regExpMatchSlots" ||
+        profile === "temporalLocaleFormat" ||
+        profile === "restCapture" ||
+        profile === "intlCanonicalPower" ||
+        profile === "intlSupportedLists" ||
+        profile === "regExpMatchDepth" ||
+        profile === "restSubclass" ||
+        profile === "temporalPrimitiveOptions" ||
+        profile === "regExpNamedSeparator" ||
+        profile === "intlSupportedDefault" ||
+        profile === "formalPatterns" ||
+        profile === "intlSupportedOptions" ||
+        profile === "temporalRejectStrings" ||
+        profile === "awaitName" ||
+        profile === "intlTaintedIndex" ||
+        profile === "regExpNamedIterator" ||
+        profile === "temporalRejectHelper" ||
+        profile === "asyncAwaitReaction" ||
+        profile === "temporalRejectText" ||
+        profile === "intlIterable" || profile === "intlIterableArray" ||
+        profile === "asyncAwaitOrder" ||
+        profile === "intlLegacy" ||
+        profile === "emojiSets" || profile === "emojiSetsNew" ||
+        profile === "speciesMeta" ||
+        profile === "speciesIdentity" ||
+        profile === "derivedThis" ||
+        profile === "intlFallback" || profile === "intlFallbackProperty" || profile === "intlFallbackRealm" ||
+        profile === "derivedReturn" ||
+        profile === "intlSegments" || profile === "intlSegmentsProperty" ||
+        profile === "regExpReceiver" ||
+        profile === "asyncClassSuper" || profile === "classPromise" ||
+        profile === "temporalFractionalDigits" ||
+        profile === "intlSegmentIndex" ||
+        profile === "classInnerName" ||
+        profile === "stringGetMethod" || profile === "stringGetMethodCompare" || profile === "stringGetMethodDeep" ||
+        profile === "intlPoisonTarget" ||
+        profile === "intlInstance" ||
+        profile === "classEntry" ||
+        profile === "regExpUnicodeRows" ||
+        profile === "regExpCaptureReset" ||
+        profile === "temporalDisplayTable" ||
+        profile === "intlLocaleLength" || profile === "intlLocaleLengthArray" ||
+        profile === "regExpFoldClass" ||
+        profile === "callerPolicyStrict" || profile === "callerPolicy" || profile === "callerPolicyDynamic" || profile === "callerLegacy" || profile === "callerLegacyDynamic" ||
+        profile === "regExpFoldEdge" ||
+        profile === "intlResultOrder" || profile === "intlResultOrderExtensions" || profile === "intlResultOrderMatched" || profile === "intlResultOrderNotation" ||
+        profile === "classPoison" ||
+        profile === "temporalBagEvents" ||
+        profile === "regExpFoldMatrix" ||
+        profile === "temporalDisplayEvents" ||
+        profile === "regExpFoldIntervals" ||
+        profile === "classLabels" ||
+        profile === "intlRangeErrors" ||
+        profile === "regExpCaseProbe" ||
+        profile === "classCaptureArgs" ||
+        profile === "regExpCaseTable" ||
+        profile === "classForwardArgs" ||
+        profile === "intlReceiverCalls" ||
+        profile === "simpleFormal" ||
+        profile === "regExpStrictReset" ||
+        profile === "simpleFormalEval" ||
+        profile === "intlInvalidOptions" ||
+        profile === "temporalFieldEvents" ||
+        profile === "regExpGlobalUpdate" ||
+        profile === "immediateCalls" ||
+        profile === "intlUnboundMethods" ||
+        profile === "temporalDurationEvents" ||
+        profile === "regExpReplaceCounter" ||
+        profile === "scriptReceiver" || profile === "scriptReceiverSloppy" || profile === "scriptReceiverDynamic" ||
+        profile === "intlDateErrors" ||
+        profile === "regExpCallableResult" ||
+        profile === "temporalDifferenceEvents" ||
+        profile === "regExpExecFallback" ||
+        profile === "annexEscape" ||
+        profile === "temporalComposeEvents" ||
+        profile === "intlAvailable" || profile === "intlAvailableHelper" ||
+        profile === "regExpExecIdentity" ||
+        profile === "annexEscapeScalar" ||
+        profile === "annexEscapeSurface" || profile === "annexEscapeSurfaceProperty" ||
+        profile === "intlSupportedShape" || profile === "intlSupportedSpecific" ||
+        profile === "temporalZonedEvents" ||
+        profile === "regExpFrozen" ||
+        profile === "intlDigitOptions" ||
+        profile === "annexEscapeHooks" ||
+        profile === "regExpIndexCounter" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;
