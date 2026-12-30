@@ -585,7 +585,7 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
       return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],modes:["sloppy","strict"],
         features,includes,harness:[...row.harness,...includes]}];
     }
-    if (f.profile === "arraySortPairCalls") {
+    if (f.profile === "smClassCallback" || f.profile === "arraySortPairCalls") {
       const features=[], includes=[];
       return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],modes:["sloppy","strict"],
         features,includes,harness:[...row.harness,...includes]}];
@@ -766,7 +766,7 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.divergences.files, 0);
   assert.equal(summary.moduleOutcomes.positive.diagnostics,1);
   assert.equal(summary.moduleOutcomes.positive.matched,0);
-  assert.deepEqual(summary.findings, { files: 506, variants: 959 });
+  assert.deepEqual(summary.findings, { files: 507, variants: 961 });
   assert.equal(summary.pending["Swallowed assertion"],1);
   const omitted=reports.filter(f=>f.profile==="stringReplaceMath");
   assert.equal(omitted.length,1);
@@ -781,7 +781,7 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.pending["Implementation-defined rendering"], 38);
   assert.equal(summary.pending["Implementation-defined approximation"], 26);
   assert.equal(summary.pending["Relative time sign"], 12);
-  assert.equal(summary.pending["Host assumption"], 117);
+  assert.equal(summary.pending["Host assumption"], 118);
   assert.equal(summary.pending["Enumeration order"], 2);
   assert.equal(summary.pending["Global binding"], 2);
   assert.equal(summary.pending["Declaration completion"], 32);
@@ -1012,7 +1012,8 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
     }
   }
   assert.equal(notes.split("Counting both object conversions depends on at least one default comparison.").length-1,1);
-  for (const item of reports.filter(f=>f.profile === "arraySortPairCalls")) {
+  assert.equal(notes.split("The class comparator throws on the first call. The second assertion requires at least one comparison.").length-1,1);
+  for (const item of reports.filter(f=>f.profile === "smClassCallback" || f.profile === "arraySortPairCalls")) {
     const base=files.get(item.path);
     assert.throws(()=>route(base,"arrayJoinGrowth"),/diagnostic cannot receive coverage/);
     for (const patch of [{features:["Temporal"]},{includes:["not-a-helper.js"]},{sha256:""},{modes:["sloppy"]},{flags:["generated"]},{harness:[]}]) {

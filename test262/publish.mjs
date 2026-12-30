@@ -468,6 +468,10 @@ export function markdown(summary, series, pages) {
       "**" + format(summary.roundInput.files) + " files** (" + format(summary.roundInput.variants) +
       " variants) check fraction and significant-digit rounding on strings and converted numbers.", "",
     ] : []),
+    ...(summary.roundMatrix?.files ? [
+      "**" + format(summary.roundMatrix.files) + " file** (" + format(summary.roundMatrix.variants) +
+      " variants) checks all 42 combinations of rounding priority and digit options.", "",
+    ] : []),
     ...(summary.durationDigital?.files ? [
       "**" + format(summary.durationDigital.files) + " files** (" + format(summary.durationDigital.variants) +
       " variants) assume en with Latin digits, unpadded hours, a colon separator, short day labels and the two-element unit pattern.", "",
@@ -1648,6 +1652,7 @@ export function differences(summary, rows) {
           ? "RegExp spelling affects the replacement string or the search string after @@replace is hidden"
         : group === "regExpCaseRendering" ? "Borrowed casing observes different text for two equivalent regular expression sources"
         : group === "regExpFactoryRendering" ? "Intrinsic RegExp construction exposes alternate equivalent source spellings before any subsequent flag checks"
+        : group === "smClassCallback" ? "The class comparator throws on the first call. The second assertion requires at least one comparison."
         : group === "regExpLiteralRendering"
           ? "Equivalent RegExp source spelling changes the literal comparison"
         : r.reason === "Implementation-defined rendering" && r.path.includes("/statementList/eval-")

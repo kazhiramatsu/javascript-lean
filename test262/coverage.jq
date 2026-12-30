@@ -195,6 +195,8 @@ def summaryAndTools:
   and .summary.systemDigits == (.profiles.intlSystemDigits | {files,variants})
   and .summary.roundInput == {files:3,variants:6}
   and .summary.roundInput == (.profiles.intlRoundInput | {files,variants})
+  and .summary.roundMatrix == {files:1,variants:2}
+  and .summary.roundMatrix == (.profiles.intlRoundMatrix | {files,variants})
   and .summary.durationDigital == {files:4,variants:8}
   and .summary.durationDigital == (.profiles.intlDurationDigital | {files,variants})
   and .summary.numeralData == {files:6,variants:12}
@@ -2072,6 +2074,7 @@ def functionsAndEnvironments:
   and .profiles.intlSystemChoiceIncludes.files >= 1 and .profiles.intlSystemChoiceIncludes.variants == 2 * .profiles.intlSystemChoiceIncludes.files
   and .profiles.intlSystemDigits.files >= 1 and .profiles.intlSystemDigits.variants == 2 * .profiles.intlSystemDigits.files
   and .profiles.intlRoundInput.files >= 3 and .profiles.intlRoundInput.variants == 2 * .profiles.intlRoundInput.files
+  and .profiles.intlRoundMatrix.files >= 1 and .profiles.intlRoundMatrix.variants == 2 * .profiles.intlRoundMatrix.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files
@@ -3564,7 +3567,7 @@ def diagnosticTotals:
   and .summary.pending["Implementation-defined approximation"] == 26
   and .summary.pending["Relative time sign"] == 12
   and .summary.pending["Swallowed assertion"] == 1
-  and .summary.pending["Host assumption"] == 117
+  and .summary.pending["Host assumption"] == 118
   and .summary.pending["Edition difference"] == 83
   and .summary.pending["Unhandled rejection"] == 52;
 
@@ -3841,6 +3844,9 @@ def modesAndDiagnostics:
     | ($cases | length) == 1 and all($cases[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "numericUnitsRadix")] as $cases
+    | ($cases | length) == 1 and all($cases[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "smClassCallback")] as $cases
     | ($cases | length) == 1 and all($cases[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "arraySortPairCalls")] as $cases

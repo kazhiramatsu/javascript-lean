@@ -56450,5 +56450,8 @@
   ],
   "dateHintMutable": [
     "test/staging/sm/Date/toPrimitive.js"
+  ],
+  "intlRoundMatrix": [
+    "test/intl402/NumberFormat/test-option-roundingPriority-mixed-options.js"
   ]
 }
