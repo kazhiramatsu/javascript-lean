@@ -7206,8 +7206,11 @@ const modules = [
   "Test262IntlSegmentOptionsRead", "Test262IntlSegmentOptions",
   "Test262IntlSegmentStringRealm", "Test262IntlSegmentStringRead", "Test262IntlSegmentStringConvert",
   "Test262IntlSegmentStringBoundary", "Test262IntlSegmentString",
+  "ObjectRegExpLegacyAccess", "ObjectRegExpLegacyAccessCall", "ObjectRegExpLegacyAccessGet",
+  "ObjectRegExpLegacyAccessCompile",
 ];
 const checks = [
+  "ObjectRegExpLegacyAccessAudit", "ObjectRegExpLegacyAccessTests",
   "Test262IntlSegmentStringTests",
   "Test262IntlSegmentOptionsTests",
   "Test262SmTargetRealmTests",
