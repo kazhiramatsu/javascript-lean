@@ -52,8 +52,8 @@ example : startOK "const numbers = Intl.supportedValuesOf('numberingSystem');" =
 example : startOK "const numberingSystems = Intl.supportedValuesOf('NumberingSystem');" =
     false := by kernel_rfl
 
-#print axioms JsProof.Test262.IntlCatalogEntry.Checks.first
-#print axioms JsProof.Test262.IntlCatalogEntry.Checks.second
-#print axioms JsProof.Test262.IntlCatalogEntry.Checks.primary
+#print axioms JsProof.Objects.Intl.Catalogue.first
+#print axioms JsProof.Objects.Intl.Catalogue.second
+#print axioms JsProof.Objects.Intl.Catalogue.primary
 #print axioms JsProof.Test262.IntlCatalogEntry.passBoth
 end JsProof.Test262.IntlCatalogEntry.Checks
