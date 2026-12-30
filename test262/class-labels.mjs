@@ -1,3 +1,5 @@
+import { sha256 } from "./inventory.mjs";
+import { scriptContext } from "./realm.mjs";
 import assert from "node:assert/strict";
 import { Script } from "node:vm";
 import { bindings, counters, instrument, makeObserver, sameChecks } from "./try-flow.mjs";
@@ -87,3 +89,40 @@ function monitor(ctx,row,mode,spec,source) {
 }
 
 export const classLabels = makeObserver(cases,monitor);
+
+// The pinned runtime rejects LabelIdentifier arguments in these class
+// contexts. Check the original parse failure in both modes. A renamed
+// label is a diagnostic control only, never passed to Lean or credited.
+export const classLabelDifferences = Object.freeze([...cases.keys()].filter(path =>
+  cases.get(path).kind !== "sequence").sort());
+
+export function validateClassLabelDifference(row,profile) {
+  const spec = cases.get(row.path);
+  assert.ok(classLabelDifferences.includes(row.path),row.path);
+  assert.equal(profile,spec.profile,row.path);
+  assert.equal(row.sha256,spec.sha256,row.path);
+  const features = spec.kind === "arrow" ? ["class-fields-public","arrow-function"] : ["class-static-block"];
+  assert.deepEqual([row.phase,row.type,row.flags,row.features,row.includes,row.harness,row.modes],
+    ["positive",null,[],features,[],["assert.js","sta.js"],["sloppy","strict"]],row.path);
+}
+
+export function observeClassLabelDifference(row,source,harness,mode) {
+  const {path} = row;
+  assert.equal(sha256(source),row.sha256,path);
+  assert.ok(row.modes.includes(mode),path);
+  const prefix = mode === "strict" ? '"use strict";\n' : "";
+  assert.throws(() => new Script(prefix + source,{filename:path}),error =>
+    error instanceof SyntaxError &&
+    error.message === "'arguments' is not allowed in class field initializer or static initialization block" &&
+    error.stack.includes("arguments: for (;;)"),path);
+  const begin = source.indexOf("---*/") + 5;
+  const body = source.slice(begin);
+  assert.equal(body.match(/\barguments\b/g)?.length,5,path);
+  const control = prefix + source.slice(0,begin) + body.replaceAll(/\barguments\b/g,"loopTarget");
+  const ctx = scriptContext({codeGeneration:{strings:false,wasm:false}});
+  for (const name of row.harness)
+    new Script(harness.get(name),{filename:name}).runInContext(ctx,{timeout:1000});
+  new Script(control,{filename:"class-label-control"}).runInContext(ctx,{timeout:1000});
+  assert.deepEqual(variables.map(name => ctx[name]),[1,2,"evaluated"],path);
+  return 1;
+}

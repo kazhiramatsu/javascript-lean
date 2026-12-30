@@ -1964,6 +1964,7 @@ const groups = {
   ReplayRegExpFoldEdge: ["RegExpFoldEdge"],
   ReplayRegExpFoldMatrix: ["RegExpFoldMatrix"],
   ReplayRegExpFoldIntervals: ["RegExpFoldIntervals"],
+  ReplayRegExpCaseProbe: ["RegExpCaseProbe"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

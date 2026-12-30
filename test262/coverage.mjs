@@ -5,6 +5,7 @@ import { deferredCall, deferredCallPath, validateDeferredCall } from "./deferred
 import { exportedResource, resourceMetadata as moduleResourceMetadata } from "./module-resource.mjs";
 import { exportConflict, validateExport } from "./source-native.mjs";
 import { queueCoverage } from "./queue-proofs.mjs";
+import { classLabelDifferences, validateClassLabelDifference } from "./class-labels.mjs";
 import { globalBridgeDifferencePaths, validateGlobalBridgeDifference } from "./global-bridge-difference.mjs";
 import { emojiMetadata, emojiProfile } from "./emoji-sets.mjs";
 import { fallbackRealm, intlFallbackMetadata } from "./intl-fallback.mjs";
@@ -144,6 +145,8 @@ export function differenceMetadata(row,profile) {
     assert.equal(row.path, concatLimit);
     assert.deepEqual([row.phase, row.type, row.includes, row.modes],
       ["positive", null, [], ["sloppy", "strict"]]);
+  } else if (profile === "classLabels") {
+    validateClassLabelDifference(row,profile);
   } else if (profile === "globalBridge") {
     validateGlobalBridgeDifference(row,profile);
   } else if (profile === "intlFallbackRealm") {
@@ -299,6 +302,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     divergences.variants += row.modes.length;
   }
   for (const path of byPath.keys()) {
+    assert.ok(!classLabelDifferences.includes(path),"unexpected class label credit");
     assert.ok(!globalBridgeDifferencePaths.includes(path),"unexpected global declaration credit");
     assert.notEqual(path,fallbackRealm,"unexpected fallback symbol credit");
     assert.notEqual(path,repeatedMonth,"unexpected repeated month credit");

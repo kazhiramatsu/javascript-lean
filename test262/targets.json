@@ -53287,8 +53287,6 @@
     "test/staging/sm/RegExp/unicode-class-ignoreCase.js"
   ],
   "classLabels": [
-    "test/language/statements/class/elements/arrow-body-arguments-label.js",
-    "test/language/statements/class/static-init-arguments-label.js",
     "test/language/statements/class/static-init-sequence.js"
   ],
   "intlRangeErrors": [
@@ -53309,5 +53307,8 @@
     "test/intl402/PluralRules/prototype/selectRange/argument-tonumber-throws.js",
     "test/intl402/PluralRules/prototype/selectRange/nan-arguments-throws.js",
     "test/intl402/PluralRules/prototype/selectRange/undefined-arguments-throws.js"
+  ],
+  "regExpCaseProbe": [
+    "test/staging/sm/RegExp/ignoreCase-non-latin1-to-latin1.js"
   ]
 }

@@ -75,6 +75,7 @@ import { targetSite } from "./temporal-target.mjs";
 import { timeRetrySite } from "./temporal-time-retry.mjs";
 import { transferSite } from "./temporal-transfer.mjs";
 import { zoneBagSite } from "./temporal-zone-bag.mjs";
+import { classLabelDifferences, validateClassLabelDifference, observeClassLabelDifference } from "./class-labels.mjs";
 import { globalBridgeDifferencePaths, validateGlobalBridgeDifference, observeGlobalBridgeDifference } from "./global-bridge-difference.mjs";
 import { repeatedMonth, validateRepeatedMonth } from "./temporal-repeated-month.mjs";
 import { zoneConflict, zoneConflictFiles, validateZoneConflict } from "./temporal-zone-conflict.mjs";
@@ -5807,8 +5808,12 @@ const modules = [
   "Test262IntlRangeErrorsSetup", "Test262IntlRangeErrorsArguments", "Test262IntlRangeErrorsCheck",
   "Test262IntlRangeErrorsSyntax", "Test262IntlRangeErrorsRead", "Test262IntlRangeErrorsRun",
   "Test262IntlRangeErrors",
+  "ObjectRegExpLegacyCase", "Test262RegExpCaseProbeSite", "Test262RegExpCaseProbeRead",
+  "Test262RegExpCaseProbeScript", "Test262RegExpCaseProbeTicket", "Test262RegExpCaseProbe",
 ];
 const checks = [
+  "Test262RegExpCaseProbeAudit", "Test262RegExpCaseProbeBoundary", "Test262RegExpCaseProbeOrdinary",
+  "Test262RegExpCaseProbeWrong",
   "Test262IntlRangeErrorsTests",
   "Test262ClassLabelsTests",
   "Test262RegExpFoldIntervalsAudit", "Test262RegExpFoldIntervalsBoundary",
@@ -10299,6 +10304,7 @@ const profiles = {
   regExpFoldEdge: { phase: "positive", template: "RegExpFoldEdge" },
   regExpFoldMatrix: { phase: "positive", template: "RegExpFoldMatrix", includes: ["compareArray.js"] },
   regExpFoldIntervals: { phase: "positive", template: "RegExpFoldIntervals", includes: ["compareArray.js"] },
+  regExpCaseProbe: { phase: "positive", template: "RegExpCaseProbe" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -11608,6 +11614,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/staging/sm/RegExp/ignoreCase-non-latin1-to-latin1.js","regExpCaseProbe"],
   ["test/staging/sm/RegExp/unicode-class-ignoreCase.js","regExpFoldIntervals"],
   ["test/staging/sm/RegExp/unicode-ignoreCase.js","regExpFoldMatrix"],
   ["test/staging/sm/RegExp/unicode-ignoreCase-word-boundary.js","regExpFoldEdge"],
@@ -12208,6 +12215,7 @@ const integrityTargets = new Map([
 ]);
 const integrityProfiles = new Set(integrityTargets.values());
 const patternFeatures = new Map([
+  ["regExpCaseProbe",[]],
   ["regExpFoldIntervals",[]],
   ["regExpFoldMatrix",[]],
   ["regExpFoldEdge",[]],
@@ -12600,6 +12608,7 @@ export function route(row, profile) {
   if (profile === "typedViewLength") return viewLengthMetadata(row,profile);
   if (profile === "iteratorAttempt" || profile === "typedAttempt") return attemptMetadata(row,profile);
   if (resizeObserver(profile)) return resizeMetadata(row,profile);
+  if (classLabelDifferences.includes(row.path)) return void validateClassLabelDifference(row,profile);
   if (globalBridgeDifferencePaths.includes(row.path)) return void validateGlobalBridgeDifference(row,profile);
   if (forOfProfile(profile)) return forOfMetadata(row,profile);
   if (profile === "usingLookaheadDraft") return usingLookaheadDraftMetadata(row);
@@ -13050,6 +13059,7 @@ function inputs(inventory, targets) {
       assert.equal(deferredDifference(path),null,"reserved deferred module disagreement");
       assert.ok(!exportedResource(path),"reserved resource export disagreement " + path);
       assert.notEqual(path,exportConflict,"reserved source export disagreement");
+      assert.ok(!classLabelDifferences.includes(path),"reserved class label disagreement");
       assert.ok(!globalBridgeDifferencePaths.includes(path),"reserved global declaration disagreement");
       assert.notEqual(path,fallbackRealm,"reserved fallback symbol disagreement");
       assert.notEqual(path,repeatedMonth,"reserved repeated month disagreement");
@@ -13359,6 +13369,7 @@ export function observe({ row, source, profile }, harness) {
   assert.ok(!intlOptionRoute(row.path) && !intlPluralProfile(profile) && !kernelLocale(profile),
     "special Intl option reads require a separate route");
   assert.notEqual(row.path,fallbackRealm,"fallback symbol disagreement requires isolated observation");
+  assert.ok(!classLabelDifferences.includes(row.path), "class label disagreement requires isolated observation");
   assert.ok(!globalBridgeDifferencePaths.includes(row.path), "global declaration disagreement requires isolated observation");
   assert.ok(!temporalProfile(profile), "Temporal needs its own native runtime");
   assert.ok(!noDiagnostic.includes(row.path), row.path);
@@ -13803,6 +13814,7 @@ export function disagreements(inventory, cases, manifest) {
       throwTypeHelper: ["positive", null, "Test262Error"],
       classElements: ["positive", null, "parse SyntaxError"],
       unicodeDeclarations: ["positive", null, "parse SyntaxError"],
+      classLabels: ["positive", null, "SyntaxError"],
       globalBridge: ["positive", null, "Test262Error"],
       intlFallbackRealm: ["positive", null, "Test262Error"],
       temporalRejectText: ["positive", null, "Test262Error"],
@@ -13878,6 +13890,9 @@ export function disagreements(inventory, cases, manifest) {
     } else if (profile === "moduleLive") {
       assert.equal(message, undefined);
       assert.deepEqual(files, [...linkDiagnostics.keys()].sort());
+    } else if (profile === "classLabels") {
+      assert.deepEqual(files,classLabelDifferences);
+      assert.equal(message,undefined);
     } else if (profile === "globalBridge") {
       assert.deepEqual(files,globalBridgeDifferencePaths);
       assert.equal(message,undefined);
@@ -14012,6 +14027,10 @@ export function disagreements(inventory, cases, manifest) {
 export function observeDisagreement({ row, source, profile, dependencies }, harness) {
   route(row, profile);
   assert.ok(!noDiagnostic.includes(row.path), row.path);
+  if (profile === "classLabels") {
+    validateClassLabelDifference(row,profile);
+    return row.modes.reduce((n,mode) => n + observeClassLabelDifference(row,source,harness,mode),0);
+  }
   if (profile === "globalBridge") {
     validateGlobalBridgeDifference(row,profile);
     return row.modes.reduce((n,mode) => n + observeGlobalBridgeDifference(row,source,harness,mode),0);
@@ -15177,7 +15196,9 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     const dictionary = proofOnly && proposalProfile(row.path);
     if (!proofOnly && [intlLocalePath,intlVariantsPath,shadowConfigPath,shadowOrdinaryPath,shadowExportPath].includes(row.path)) continue;
     if (!proofOnly && globalBridgeDifferencePaths.includes(row.path)) continue;
-    const exact = (proofOnly && globalBridgeDifferencePaths.includes(row.path) && "globalBridge") ||
+    if (!proofOnly && classLabelDifferences.includes(row.path)) continue;
+    const exact = (proofOnly && classLabelDifferences.includes(row.path) && "classLabels") ||
+      (proofOnly && globalBridgeDifferencePaths.includes(row.path) && "globalBridge") ||
       (proofOnly && intlOptionRoute(row.path)) ||
       shadowConfigProfile(row.path) || shadowOrdinaryProfile(row.path) || shadowExportProfile(row.path) || shadowRealmProfile(row.path) ||
       (row.path === "test/built-ins/Promise/try/prop-desc.js" ? "promiseDictionarySurfaceTry" : null) ||
