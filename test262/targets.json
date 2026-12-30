@@ -54539,5 +54539,12 @@
   "regExpRawUnits": [
     "test/staging/sm/RegExp/unicode-class-raw.js",
     "test/staging/sm/RegExp/unicode-raw.js"
+  ],
+  "harnessNative": [
+    "test/harness/nativeFunctionMatcher.js"
+  ],
+  "intlGroupingOptions": [
+    "test/intl402/NumberFormat/test-option-useGrouping-extended.js",
+    "test/intl402/NumberFormat/test-option-useGrouping.js"
   ]
 }
