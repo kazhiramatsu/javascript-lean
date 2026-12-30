@@ -452,6 +452,10 @@ export function markdown(summary, series, pages) {
       "**" + format(summary.numberStyleDigits.files) + " files** (" + format(summary.numberStyleDigits.variants) +
       " variants) check the two fraction-digit options across currency and notation settings.", "",
     ] : []),
+    ...(summary.roundingModeErrors?.files ? [
+      "**" + format(summary.roundingModeErrors.files) + " file** (" + format(summary.roundingModeErrors.variants) +
+      " variants) checks each failure stage and the original exception identity for NumberFormat rounding options.", "",
+    ] : []),
     ...(summary.durationDigital?.files ? [
       "**" + format(summary.durationDigital.files) + " files** (" + format(summary.durationDigital.variants) +
       " variants) assume en with Latin digits, unpadded hours, a colon separator, short day labels and the two-element unit pattern.", "",

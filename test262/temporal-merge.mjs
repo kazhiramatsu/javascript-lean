@@ -6,7 +6,7 @@ import { firstDay } from "./temporal-epoch.mjs";
 const pattern = /^test\/intl402\/Temporal\/(PlainDate|PlainDateTime|PlainYearMonth|ZonedDateTime)\/prototype\/with\/mutually-exclusive-fields-(buddhist|chinese|coptic|dangi|ethioaa|ethiopic|gregory|hebrew|indian|islamic-civil|islamic-tbla|islamic-umalqura|japanese|persian|roc)\.js$/;
 export const isMerge = path => pattern.test(path);
 const epoch = (y,m,d) => new Date(0).setUTCFullYear(y,m-1,d)/86400000;
-const western = ["gregory","japanese","buddhist","roc"];
+const western = ["iso8601","gregory","japanese","buddhist","roc"];
 
 // Decode the same ICU4X data rows as the kernel. Reject a dropped or
 // repeated year at the first discontinuity.
@@ -127,6 +127,7 @@ export function verifyDate(value,family,calendar,path,midnight=false) {
   const [hour,minute]=midnight?[0,0]:[12,34];
   const ym = family === "PlainYearMonth", zoned = family === "ZonedDateTime";
   assert.equal(value.calendarId,calendar,path);
+  if (calendar === "iso8601") assert.deepEqual([value.era,value.eraYear],[undefined,undefined],path);
   const plan = validateYear(calendar,value.year), {month,monthCode:code} = value;
   assert.equal(code,monthCode(plan,month),path);
   const day = ym ? 1 : value.day;

@@ -52,6 +52,10 @@ theorem plan (h : s.plan y = some z) : Shape s z := by
   unfold System.plan at h
   have hit := guarded h
   cases s with
+  | iso =>
+    change some (arithmetic .gregory y) = some z at hit
+    cases hit
+    exact arithmetic_shape .gregory y
   | fixed c =>
     change (if c = .persian then
         (guard (f:=Option) (y < 1502) >>= fun _ => some (arithmetic c y))

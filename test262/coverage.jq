@@ -186,6 +186,8 @@ def summaryAndTools:
   and .summary.bigDecimalAgreement == (.profiles.intlBigDecimal | {files,variants})
   and .summary.numberStyleDigits == {files:2,variants:4}
   and .summary.numberStyleDigits == (.profiles.intlStyleDigits | {files,variants})
+  and .summary.roundingModeErrors == {files:1,variants:2}
+  and .summary.roundingModeErrors == (.profiles.intlModeAbrupt | {files,variants})
   and .summary.durationDigital == {files:4,variants:8}
   and .summary.durationDigital == (.profiles.intlDurationDigital | {files,variants})
   and .summary.numeralData == {files:6,variants:12}
@@ -1346,6 +1348,8 @@ def regularExpressionsAndScopes:
   and .profiles.dateMidnight.files >= 1 and .profiles.dateMidnight.variants == 2 * .profiles.dateMidnight.files
   and .profiles.dateFractionWrite.files >= 1 and .profiles.dateFractionWrite.variants == 2 * .profiles.dateFractionWrite.files
   and .profiles.dateCarryOverflow.files >= 1 and .profiles.dateCarryOverflow.variants == 2 * .profiles.dateCarryOverflow.files
+  and .profiles.dateBoolean.files >= 1 and .profiles.dateBoolean.variants == 2 * .profiles.dateBoolean.files
+  and .profiles.dateISOEdge.files >= 1 and .profiles.dateISOEdge.variants == 2 * .profiles.dateISOEdge.files
   and .profiles.annexHtml.files >= 30 and .profiles.annexHtml.variants == 2 * .profiles.annexHtml.files
   and .profiles.yieldRelation.files >= 2 and .profiles.yieldRelation.variants == 2 * .profiles.yieldRelation.files
   and .profiles.yieldWith.files >= 1 and .profiles.yieldWith.variants == .profiles.yieldWith.files
@@ -1697,7 +1701,7 @@ def regularExpressionsAndScopes:
   and .profiles.temporalEnd.files >= 18 and .profiles.temporalEnd.variants == 2 * .profiles.temporalEnd.files
   and .profiles.temporalSeries.files >= 6 and .profiles.temporalSeries.variants == 2 * .profiles.temporalSeries.files
   and .profiles.temporalChain.files >= 52 and .profiles.temporalChain.variants == 2 * .profiles.temporalChain.files
-  and .profiles.temporalBoundary.files >= 90 and .profiles.temporalBoundary.variants == 2 * .profiles.temporalBoundary.files
+  and .profiles.temporalBoundary.files >= 96 and .profiles.temporalBoundary.variants == 2 * .profiles.temporalBoundary.files
   and .profiles.temporalCycle.files >= 52 and .profiles.temporalCycle.variants == 2 * .profiles.temporalCycle.files
   and .profiles.temporalSpan.files >= 16 and .profiles.temporalSpan.variants == 2 * .profiles.temporalSpan.files
   and .profiles.temporalYearTable.files >= 12 and .profiles.temporalYearTable.variants == 2 * .profiles.temporalYearTable.files
@@ -2050,6 +2054,7 @@ def functionsAndEnvironments:
   and .profiles.intlFormatBound.files >= 1 and .profiles.intlFormatBound.variants == 2 * .profiles.intlFormatBound.files
   and .profiles.intlBigDecimal.files >= 2 and .profiles.intlBigDecimal.variants == 2 * .profiles.intlBigDecimal.files
   and .profiles.intlStyleDigits.files >= 2 and .profiles.intlStyleDigits.variants == 2 * .profiles.intlStyleDigits.files
+  and .profiles.intlModeAbrupt.files >= 1 and .profiles.intlModeAbrupt.variants == 2 * .profiles.intlModeAbrupt.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files
@@ -3943,7 +3948,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 15092 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 14 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 15112 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 14 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1

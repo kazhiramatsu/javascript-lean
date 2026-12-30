@@ -24,6 +24,7 @@ import Test262IntlCaseDotted
 import Test262IntlFormat
 import Test262IntlBigDecimal
 import Test262IntlStyleDigits
+import Test262IntlModeAbrupt
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -274,6 +275,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlStyleDigits.lexAll body | none
     let xs ← IntlStyleDigits.parse ts
     guard (IntlStyleDigits.verify xs)
+    return kind
+  | ["intlModeAbrupt"] => do
+    guard (headerOK header)
+    let .ok ts := IntlModeAbrupt.lexAll body | none
+    let xs ← IntlModeAbrupt.parse ts
+    guard (IntlModeAbrupt.verify xs)
     return kind
   | ["intlLocaleLegacy"] => do
     guard (headerOK header)

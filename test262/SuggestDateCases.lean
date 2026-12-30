@@ -19,6 +19,8 @@ import Test262DateInvalidLimit
 import Test262DateMidnight
 import Test262DateFractionWrite
 import Test262DateCarryOverflow
+import Test262DateBoolean
+import Test262DateISOEdge
 import Test262DateCopy
 import Test262DateFieldStop
 import Test262DateFieldLog
@@ -171,6 +173,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := DateCarryOverflow.lexAll body | none
     let p ← DateCarryOverflow.parse ts
     guard (DateCarryOverflow.check p)
+    return kind
+  | ["dateBoolean"] => do
+    guard (headerOK header)
+    let .ok ts := DateBoolean.lexAll body | none
+    let p ← DateBoolean.parse ts
+    guard (DateBoolean.check p)
+    return kind
+  | ["dateISOEdge"] => do
+    guard (headerOK header)
+    let .ok ts := DateISOEdge.lexAll body | none
+    let p ← DateISOEdge.parse ts
+    guard (DateISOEdge.check p)
     return kind
   | ["dateCopy"] => do
     guard (headerOK header)
