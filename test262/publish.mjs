@@ -185,7 +185,8 @@ export function markdown(summary, series, pages) {
     ...(summary.subclassData?.files ? [
       "**" + format(summary.subclassData.files) + " files** (" + format(summary.subclassData.variants) +
       " variants) compare [Intl subclasses](../../lean/Test262IntlSubclass.lean) with their parent services. " +
-      "Formatting and segment boundaries are assumed stable for identical inputs.", "",
+      "The [callback comparisons](../../lean/Test262IntlSubclassMethod.lean) also use derived receivers. " +
+      "Formatting, order, plural selection and segment boundaries are assumed stable for identical inputs.", "",
     ] : []),
     ...(summary.boxStability?.files ? [
       "**" + format(summary.boxStability.files) + " files** (" + format(summary.boxStability.variants) +

@@ -54080,5 +54080,39 @@
   ],
   "regExpCursorStore": [
     "test/staging/sm/RegExp/15.10.7.5-01.js"
+  ],
+  "asyncErmLoop": [
+    "test/staging/explicit-resource-management/await-using-in-for-in-statement.js",
+    "test/staging/explicit-resource-management/await-using-in-for-of-statement.js",
+    "test/staging/explicit-resource-management/await-using-in-for-statement.js"
+  ],
+  "regExpCartesian": [
+    "test/staging/sm/RegExp/replace-twoBytes.js"
+  ],
+  "asyncErmYield": [
+    "test/staging/explicit-resource-management/await-using-in-async-generator-body.js"
+  ],
+  "intlSubclassMethod": [
+    "test/intl402/Collator/subclassing.js",
+    "test/intl402/DateTimeFormat/subclassing.js",
+    "test/intl402/NumberFormat/subclassing.js",
+    "test/intl402/PluralRules/can-be-subclassed.js"
+  ],
+  "harnessArray": [
+    "test/harness/compare-array-arguments.js",
+    "test/harness/compare-array-arraylike.js",
+    "test/harness/compare-array-different-elements.js",
+    "test/harness/compare-array-different-length.js",
+    "test/harness/compare-array-empty.js",
+    "test/harness/compare-array-falsy-arguments.js",
+    "test/harness/compare-array-message.js",
+    "test/harness/compare-array-same-elements-different-order.js",
+    "test/harness/compare-array-same-elements-same-order.js",
+    "test/harness/compare-array-samevalue.js",
+    "test/harness/compare-array-sparse.js",
+    "test/harness/compare-array-symbol.js"
+  ],
+  "regExpLineTable": [
+    "test/staging/sm/RegExp/7.8.5-01.js"
   ]
 }

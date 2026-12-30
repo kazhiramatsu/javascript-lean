@@ -771,6 +771,12 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "asyncErmFlow" ||
         profile === "intlSubclass" || profile === "intlSubclassCompare" ||
         profile === "regExpCursorStore" ||
+        profile === "asyncErmLoop" ||
+        profile === "regExpCartesian" ||
+        profile === "asyncErmYield" ||
+        profile === "intlSubclassMethod" ||
+        profile === "harnessArray" ||
+        profile === "regExpLineTable" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;

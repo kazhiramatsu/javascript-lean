@@ -42,8 +42,8 @@ def summaryAndTools:
   and .summary.catalogData.variants == (.profiles.intlCatalogEntry.variants + .profiles.intlCatalogEntryHelper.variants
     + .profiles.intlCatalogShape.variants + .profiles.intlCatalogShapeHelper.variants
     + .profiles.intlCatalogDisplayHelper.variants)
-  and .summary.subclassData == {files:3,variants:6}
-  and ([.proofs[] | select((.profile == "intlSubclass" or .profile == "intlSubclassCompare")
+  and .summary.subclassData == {files:7,variants:14}
+  and ([.proofs[] | select((.profile == "intlSubclass" or .profile == "intlSubclassCompare" or .profile == "intlSubclassMethod")
     and .path != "test/intl402/Locale/subclassing.js")] | length) == .summary.subclassData.files
   and .summary.boxStability == {files:2,variants:4}
   and ([.proofs[] | select(.profile == "intlOptionBox" and (.path | endswith("/constructor-options-toobject.js")))] | length) == .summary.boxStability.files
@@ -1199,6 +1199,9 @@ def regularExpressionsAndScopes:
   and .profiles.asyncErmSuppressed.files >= 5 and .profiles.asyncErmSuppressed.variants == 2 * .profiles.asyncErmSuppressed.files
   and .profiles.harnessSelf.files >= 22 and .profiles.harnessSelf.variants == 2 * .profiles.harnessSelf.files
   and .profiles.asyncErmFlow.files >= 5 and .profiles.asyncErmFlow.variants == 2 * .profiles.asyncErmFlow.files
+  and .profiles.asyncErmLoop.files >= 3 and .profiles.asyncErmLoop.variants == 2 * .profiles.asyncErmLoop.files
+  and .profiles.asyncErmYield.files >= 1 and .profiles.asyncErmYield.variants == 2 * .profiles.asyncErmYield.files
+  and .profiles.harnessArray.files >= 12 and .profiles.harnessArray.variants == 2 * .profiles.harnessArray.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -1437,6 +1440,7 @@ def functionsAndEnvironments:
   and .profiles.intlOptionBox.files >= 4 and .profiles.intlOptionBox.variants == 2 * .profiles.intlOptionBox.files
   and .profiles.intlSubclass.files >= 3 and .profiles.intlSubclass.variants == 2 * .profiles.intlSubclass.files
   and .profiles.intlSubclassCompare.files >= 1 and .profiles.intlSubclassCompare.variants == 2 * .profiles.intlSubclassCompare.files
+  and .profiles.intlSubclassMethod.files >= 4 and .profiles.intlSubclassMethod.variants == 2 * .profiles.intlSubclassMethod.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files
@@ -1867,6 +1871,8 @@ def callbacksAndDescriptors:
   and .profiles.regExpSymbolCall.files >= 3 and .profiles.regExpSymbolCall.variants == 2 * .profiles.regExpSymbolCall.files
   and .profiles.regExpSymbolSplit.files >= 1 and .profiles.regExpSymbolSplit.variants == 2 * .profiles.regExpSymbolSplit.files
   and .profiles.regExpCursorStore.files >= 1 and .profiles.regExpCursorStore.variants == 2 * .profiles.regExpCursorStore.files
+  and .profiles.regExpCartesian.files >= 1 and .profiles.regExpCartesian.variants == 2 * .profiles.regExpCartesian.files
+  and .profiles.regExpLineTable.files >= 1 and .profiles.regExpLineTable.variants == 2 * .profiles.regExpLineTable.files
   and .profiles.descriptorFlow.files >= 18 and .profiles.descriptorFlow.variants == 2 * .profiles.descriptorFlow.files
   and .profiles.descriptorFlowHelper.files >= 14 and .profiles.descriptorFlowHelper.variants == 2 * .profiles.descriptorFlowHelper.files
   and .profiles.statementPair.files >= 32 and .profiles.statementPair.variants == 2 * .profiles.statementPair.files
@@ -3268,7 +3274,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 14161 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 14191 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1
