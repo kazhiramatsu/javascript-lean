@@ -710,6 +710,7 @@ const groups = {
   ReplaySmSuperProxyChain: ["SmSuperProxyChain"],
   ReplaySmClassMembers: ["SmClassMembers"],
   ReplaySmClassConstruct: ["SmClassConstruct"],
+  ReplaySmClassOverwrite: ["SmClassOverwrite"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],

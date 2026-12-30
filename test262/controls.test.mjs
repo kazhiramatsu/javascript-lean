@@ -775,7 +775,7 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(observeDiagnosticSelection(isolated,new Map()),0);
   checkDiagnosticTotals(summary.pending);
   assert.equal(summary.pending["Proposal difference"], 139);
-  assert.equal(summary.pending["Implementation-defined rendering"], 28);
+  assert.equal(summary.pending["Implementation-defined rendering"], 30);
   assert.equal(summary.pending["Implementation-defined approximation"], 26);
   assert.equal(summary.pending["Relative time sign"], 12);
   assert.equal(summary.pending["Host assumption"], 117);
