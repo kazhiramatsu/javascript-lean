@@ -14,6 +14,8 @@ import { evalSpreadPath, validateEvalSpread, observeEvalSpread } from "./call-ev
 import { evalDifferences, evalMetadata, evalMissingThrow, evalPaths, evalProfile, observeEvalDifference } from "./eval-arguments.mjs";
 import { arrayPrintHost, arrayPrintPath, printMetadata } from "./array-print.mjs";
 import { concatLimit, modes, noDiagnostic, rejectedClosePath, pin, sha256 } from "./inventory.mjs";
+import { legacyRegExpProfile, legacyRegExpProfiles, legacyRegExpDifferences, legacyRegExpMatchPath,
+  validateLegacyRegExp, observeLegacyRegExp, compareLegacyRegExps } from "./regexp-legacy-review.mjs";
 import { datePaths, legacyDatePaths, allDatePaths, validateDate, observeDate, compareDates } from "./date-reentry.mjs";
 import { reentryPaths, reentryMessage, validateReentry, observeReentry, compareReentry } from "./iterator-reentry.mjs";
 import { uninitializedDelete, deleteMessage, deleteReplay, observeDeleteDifference } from "./delete-reference.mjs";
@@ -156,6 +158,13 @@ import { relativeZoneSite } from "./temporal-relative-zone.mjs";
 import { zoneTypesSite } from "./temporal-zone-types.mjs";
 import { offsetTypesSite } from "./temporal-offset-types.mjs";
 import { offsetMismatchSite } from "./temporal-offset-mismatch.mjs";
+import { stringSeriesSite } from "./temporal-string-series.mjs";
+import { roundGuardSite } from "./temporal-round-guard.mjs";
+import { relationsSite } from "./temporal-relations.mjs";
+import { newRequiredSite } from "./temporal-new-required.mjs";
+import { parametersSite } from "./temporal-parameters.mjs";
+import { gregorianSite } from "./temporal-gregorian.mjs";
+import { partialSite } from "./temporal-partial.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -482,6 +491,9 @@ import { intlArrayInvokeMetadata, traceIntlArrayInvoke } from "./intl-array-invo
 import { intlArrayNumberMetadata, traceIntlArrayNumber } from "./intl-array-number.mjs";
 import { intlDurationRejectMetadata, traceIntlDurationReject } from "./intl-duration-reject.mjs";
 import { intlDurationTimeMetadata, traceIntlDurationTime } from "./intl-duration-time.mjs";
+import { intlPluralSpecialSite, intlPluralSpecialMetadata, traceIntlPluralSpecial,
+  intlPluralBigIntDifferenceSite, intlPluralBigIntDifferenceMetadata, observeIntlPluralBigIntDifference } from "./intl-plural-exact.mjs";
+import { intlPluralDecimalDifferenceSite, intlPluralDecimalDifferenceMetadata, observeIntlPluralDecimalDifference } from "./intl-plural-decimal-difference.mjs";
 import { intlDurationSplitSite, intlDurationSplitMetadata, observeIntlDurationSplit } from "./intl-duration-split.mjs";
 import { intlDurationPrecisionSite, intlDurationPrecisionMetadata, observeIntlDurationPrecision } from "./intl-duration-clock.mjs";
 import { intlDurationSeparatorSite, intlDurationSeparatorMetadata, observeIntlDurationSeparator } from "./intl-duration-digital.mjs";
@@ -498,7 +510,21 @@ import { preflightIntlDateString, intlDateStringMetadata, traceIntlDateString } 
 import { preflightIntlDateFraction, intlDateFractionMetadata, traceIntlDateFraction } from "./intl-date-fraction.mjs";
 import { preflightIntlDateCollapse, intlDateCollapseMetadata, traceIntlDateCollapse } from "./intl-date-collapse.mjs";
 import { preflightIntlDateUpdate, intlDateUpdateMetadata, traceIntlDateUpdate } from "./intl-date-update.mjs";
+import { preflightIntlMathRange, intlMathRangeMetadata, intlMathRangeCount, traceIntlMathRange } from "./intl-math-range.mjs";
+import { preflightIntlMathSingle, intlMathSingleMetadata, intlMathSingleCount, traceIntlMathSingle } from "./intl-math-single.mjs";
+import { preflightIntlIntrinsic, intlIntrinsicMetadata, intlIntrinsicCount, checkIntlIntrinsicCompletion, traceIntlIntrinsic } from "./intl-intrinsic.mjs";
+import { preflightIntlUnbox, intlUnboxMetadata, intlUnboxCount, traceIntlUnbox } from "./intl-unbox.mjs";
+import { preflightIntlCompare, intlCompareMetadata, intlCompareCount, traceIntlCompare } from "./intl-compare.mjs";
+import { preflightIntlSegmentWalk, intlSegmentWalkMetadata, intlSegmentWalkCount, traceIntlSegmentWalk } from "./intl-segment-walk.mjs";
+import { preflightIntlSegmentEdge, intlSegmentEdgeMetadata, intlSegmentEdgeCount, traceIntlSegmentEdge } from "./intl-segment-edge.mjs";
+import { preflightIntlSegmentOffset, intlSegmentOffsetMetadata, intlSegmentOffsetCount, traceIntlSegmentOffset } from "./intl-segment-offset.mjs";
+import { preflightIntlSegmentString, intlSegmentStringMetadata, intlSegmentStringCount, traceIntlSegmentString } from "./intl-segment-string.mjs";
 import { preflightIntlDurationDigital, intlDurationDigitalCount, intlDurationDigitalMetadata, traceIntlDurationDigital } from "./intl-duration-digital.mjs";
+import { traceIntlSegmentFields, intlSegmentFieldsMetadata, intlSegmentFieldsCount } from "./intl-segment-fields.mjs";
+import { traceIntlSegmentOptions, intlSegmentOptionsMetadata, intlSegmentOptionsCount } from "./intl-segment-options.mjs";
+import { traceIntlPluralText, intlPluralTextMetadata, intlPluralTextCount } from "./intl-plural-text.mjs";
+import { traceIntlPluralMembers, intlPluralMembersMetadata, intlPluralMembersCount } from "./intl-plural-members.mjs";
+import { traceIntlPluralOrder, intlPluralOrderMetadata, intlPluralOrderCount } from "./intl-plural-order.mjs";
 import { traceIntlBrand } from "./intl-brand.mjs";
 import { splitPowers, requireSplitPowers } from "./string-split-power.mjs";
 import { searchPowers, requirePower } from "./search-power.mjs";
@@ -6643,6 +6669,7 @@ const modules = [
   "Test262TemporalEraValidationSpelling", "Test262TemporalEraValidationRecords",
   "Test262TemporalEraValidationSyntax", "Test262TemporalEraValidationRead",
   "Test262TemporalEraValidationComputation", "Test262TemporalEraValidationConsequence",
+  "Test262TemporalInstance",
   "Test262TemporalEraValidationInstance", "Test262TemporalEraValidationRealm",
   "Test262TemporalEraValidationSession", "Test262TemporalEraValidationEntries",
   "Test262TemporalEraValidationTable", "Test262TemporalEraValidationArrays",
@@ -7088,8 +7115,239 @@ const modules = [
   "Test262SmSuperSpreadExplicit", "Test262SmSuperSpreadDefault", "Test262SmSuperSpread",
   "ObjectWebCallTarget", "ObjectWebCallHead", "Test262AnnexCallTargetExecute",
   "Test262AnnexCallTargetWatch", "Test262AnnexCallTargetRead", "Test262AnnexCallTarget",
+  "ObjectTemporalStringSeriesPoint", "ObjectTemporalStringSeriesParse",
+  "Test262TemporalStringSeriesData", "Test262TemporalStringSeriesResult",
+  "Test262TemporalStringSeriesRealm", "Test262TemporalStringSeriesMemory",
+  "Test262TemporalStringSeriesBindings", "Test262TemporalStringSeriesEnter",
+  "Test262TemporalStringSeriesAccess", "Test262TemporalStringSeriesAnswer",
+  "Test262TemporalStringSeriesCall", "Test262TemporalStringSeriesRows",
+  "Test262TemporalStringSeriesLoop", "Test262TemporalStringSeriesRun",
+  "Test262TemporalStringSeriesReadCall", "Test262TemporalStringSeriesReadTests",
+  "Test262TemporalStringSeriesRead", "Test262TemporalStringSeries",
+  "ObjectIntlMathValue", "ObjectIntlMathRange", "ObjectIntlMathRangeResult",
+  "Test262IntlMathRangeRead", "Test262IntlMathRangeCheck", "Test262IntlMathRangeRun",
+  "Test262IntlMathRange",
+  "Test262SmClassRejectRead", "Test262SmClassRejectCall", "Test262SmClassRejectNew",
+  "Test262SmClassReject",
+  "Test262SmSuperRouteRead", "Test262SmSuperRouteBase", "Test262SmSuperRouteProxy",
+  "Test262SmSuperRouteDispatch", "Test262SmSuperRouteHeritage", "Test262SmSuperRouteTrial",
+  "Test262SmSuperRouteWorld", "Test262SmSuperRoute",
+  "Test262MethodTraitProbeRead", "Test262MethodTraitProbe",
+  "Test262LockedData", "Test262RegExpLockedModel", "Test262RegExpLockedRead", "Test262RegExpLocked",
+  "Test262RegExpForeignStaticDescriptor", "Test262RegExpForeignStaticEscape",
+  "Test262RegExpForeignStaticRead", "Test262RegExpForeignStatic",
+  "ObjectTemporalRoundGuardLimit", "ObjectTemporalRoundGuardDecision",
+  "ObjectTemporalRoundGuardGrid", "ObjectTemporalRoundGuardValue",
+  "ObjectTemporalRoundGuardCalculate", "Test262TemporalRoundGuardData",
+  "Test262TemporalRoundGuardRealm", "Test262TemporalRoundGuardArguments",
+  "Test262TemporalRoundGuardExecute", "Test262TemporalRoundGuardRun",
+  "Test262TemporalRoundGuardReadCall", "Test262TemporalRoundGuardRead",
+  "Test262TemporalRoundGuard",
+  "Test262StringRepeatLoopSteps", "Test262StringRepeatLoopRepeat", "Test262StringRepeatLoopClaims",
+  "Test262StringRepeatLoopRead", "Test262StringRepeatLoop",
+  "ObjectStringCollation", "Test262StringLocaleEquivalenceRealm",
+  "Test262StringLocaleEquivalenceSequence", "Test262StringLocaleEquivalenceRead",
+  "Test262StringLocaleEquivalence",
+  "Test262SmFieldBindingRead", "Test262SmFieldBindingScope", "Test262SmFieldBindingEval",
+  "Test262SmFieldBindingProperty", "Test262SmFieldBindingSlot", "Test262SmFieldBindingSteps",
+  "Test262SmFieldBindingCases", "Test262SmFieldBinding",
+  "Test262SmClassEnvironmentsLex", "Test262SmClassEnvironmentsRead",
+  "Test262SmClassEnvironmentsMethod", "Test262SmClassEnvironmentsLoop",
+  "Test262SmClassEnvironmentsEarly", "Test262SmClassEnvironmentsLookup",
+  "Test262SmClassEnvironmentsStatic", "Test262SmClassEnvironments",
+  "ObjectIntlMathSingle", "ObjectIntlMathSingleTable", "Test262IntlMathSingleRead",
+  "Test262IntlMathSingleEffect", "Test262IntlMathSingleParts", "Test262IntlMathSingleRun",
+  "Test262IntlMathSingle",
+  "ObjectIntlIntrinsicTarget", "ObjectIntlIntrinsicDecimal", "Test262IntlIntrinsicRealm",
+  "Test262IntlIntrinsicCreate", "Test262IntlIntrinsicDate", "Test262IntlIntrinsicDispatch",
+  "Test262IntlIntrinsicFinish", "Test262IntlIntrinsicRead", "Test262IntlIntrinsic",
+  "Test262IntlUnboxValues", "Test262IntlUnboxMessages", "Test262IntlUnboxBrand",
+  "Test262IntlUnboxRows", "Test262IntlUnboxRead", "Test262IntlUnbox",
+  "ObjectRegExpDirectionNames", "ObjectRegExpDirectionNamesRun",
+  "Test262RegExpNameBehindPattern", "Test262RegExpNameBehindRealm", "Test262RegExpNameBehindCall",
+  "Test262RegExpNameBehindNames", "Test262RegExpNameBehindObserve", "Test262RegExpNameBehindRun",
+  "Test262RegExpNameBehindRead", "Test262RegExpNameBehind",
+  "Test262SmTargetCallRead", "Test262SmTargetCallRealm", "Test262SmTargetCallArguments",
+  "Test262SmTargetCallRounds", "Test262SmTargetCallActivation", "Test262SmTargetCallRepeat",
+  "Test262SmTargetCall",
+  "ObjectTemporalRelationsOrder", "ObjectTemporalRelationsFields",
+  "ObjectTemporalRelationsCompare", "Test262TemporalRelationsData",
+  "Test262TemporalRelationsOrigin", "Test262TemporalRelationsRealm",
+  "Test262TemporalRelationsMemory", "Test262TemporalRelationsScope",
+  "Test262TemporalRelationsBindings", "Test262TemporalRelationsOperand",
+  "Test262TemporalRelationsInvoke", "Test262TemporalRelationsAssert",
+  "Test262TemporalRelationsProgram", "Test262TemporalRelationsReadValue",
+  "Test262TemporalRelationsRead", "Test262TemporalRelations",
+  "ObjectIntlCompare", "Test262IntlCompareSetup", "Test262IntlCompareData", "Test262IntlCompareCell",
+  "Test262IntlCompareLoop", "Test262IntlCompareMissing", "Test262IntlCompareRead",
+  "Test262IntlCompare",
+  "ObjectIntlSegmentWalk", "Test262IntlSegmentWalkRead", "Test262IntlSegmentWalkLoops",
+  "Test262IntlSegmentWalkRealm", "Test262IntlSegmentWalk",
+  "Test262SmTargetLexicalRead", "Test262SmTargetLexicalDecode", "Test262SmTargetLexicalEval",
+  "Test262SmTargetLexicalOutside", "Test262SmTargetLexicalBody", "Test262SmTargetLexicalEscape",
+  "Test262SmTargetLexicalRounds", "Test262SmTargetLexical",
+  "Test262RegExpExecSliceCompile", "Test262RegExpExecSliceEntry", "Test262RegExpExecSliceExec",
+  "Test262RegExpExecSliceExtract", "Test262RegExpExecSliceRun", "Test262RegExpExecSliceRead",
+  "Test262RegExpExecColumnsCode", "Test262RegExpExecColumnsRun", "Test262RegExpExecColumnsRows",
+  "Test262RegExpExecColumnsRead", "Test262RegExpExecColumns",
+  "ObjectTemporalNewRequiredGate", "Test262TemporalNewRequiredRun", "Test262TemporalNewRequired",
+  "Test262SmTargetArgsRead", "Test262SmTargetArgsWrite", "Test262SmTargetArgsCompare",
+  "Test262SmTargetArgsTrace", "Test262SmTargetArgs",
+  "ObjectIntlSegmentRecord", "Test262IntlSegmentFieldsLex", "Test262IntlSegmentFieldsRead",
+  "Test262IntlSegmentFieldsRun", "Test262IntlSegmentFields",
+  "Test262SmTargetMethodsRead", "Test262SmTargetMethodsInstall", "Test262SmTargetMethodsRealm",
+  "Test262SmTargetMethodsCalls", "Test262SmTargetMethodsCycles", "Test262SmTargetMethods",
+  "ObjectIntlSegmentEndpoints", "Test262IntlSegmentEdgeRead", "Test262IntlSegmentEdge",
+  "Test262IntlSegmentOffsetArgs", "Test262IntlSegmentOffsetValues", "Test262IntlSegmentOffsetRead",
+  "Test262IntlSegmentOffsetCoercion", "Test262IntlSegmentOffsetCheck",
+  "Test262IntlSegmentOffsetZero", "Test262IntlSegmentOffsetOne", "Test262IntlSegmentOffsetLayout",
+  "Test262IntlSegmentOffset",
+  "Test262SmTargetDefaultsRead", "Test262SmTargetDefaultsSlices", "Test262SmTargetDefaultsRealm",
+  "Test262SmTargetDefaultsInit", "Test262SmTargetDefaultsCopy", "Test262SmTargetDefaultsScope",
+  "Test262SmTargetDefaults",
+  "Test262TemporalParametersData", "Test262TemporalParametersSpread",
+  "Test262TemporalParametersInit", "Test262TemporalParametersDecode",
+  "Test262TemporalParametersExecute", "Test262TemporalParametersFields",
+  "Test262TemporalParametersRows", "Test262TemporalParametersProof",
+  "Test262TemporalParametersReadTerms", "Test262TemporalParametersRead",
+  "Test262TemporalParameters",
+  "Test262SmTargetRealmRead", "Test262SmTargetRealmEval", "Test262SmTargetRealmStore",
+  "Test262SmTargetRealmRounds", "Test262SmTargetRealm",
+  "Test262IntlSegmentOptionsRead", "Test262IntlSegmentOptions",
+  "Test262IntlSegmentStringRealm", "Test262IntlSegmentStringRead", "Test262IntlSegmentStringConvert",
+  "Test262IntlSegmentStringBoundary", "Test262IntlSegmentString",
+  "ObjectRegExpLegacyAccess", "ObjectRegExpLegacyAccessCall", "ObjectRegExpLegacyAccessGet",
+  "ObjectRegExpLegacyAccessCompile",
+  "Test262RegExpLegacyRealm", "Test262RegExpLegacyKeys", "Test262RegExpLegacyReceiverModel",
+  "Test262RegExpLegacyReceiverRead", "Test262RegExpLegacyReceiver",
+  "Test262RegExpLegacyBag", "Test262RegExpLegacyDescriptorModel",
+  "Test262RegExpLegacyDescriptorRead", "Test262RegExpLegacyDescriptor",
+  "Test262RegExpLegacyDirectEffects", "Test262RegExpLegacyDirectAccess",
+  "Test262RegExpLegacyDirectModel", "Test262RegExpLegacyDirectRead", "Test262RegExpLegacyDirect",
+  "Test262SmArrayTargetCreate", "Test262SmArrayTargetProxy", "Test262SmArrayTargetInvoke",
+  "Test262SmArrayTarget",
+  "Test262RegExpLegacyCompileWorld", "Test262RegExpLegacyCompileRun",
+  "Test262RegExpLegacyCompileRead", "Test262RegExpLegacyCompile",
+  "ObjectIntlPluralExact", "ObjectIntlPluralPrior", "Test262IntlPluralExactRead",
+  "Test262IntlPluralExactCheck", "Test262IntlPluralExact",
+  "Test262RegExpShadowDescriptorModel", "Test262RegExpShadowDescriptorRead",
+  "Test262RegExpShadowDescriptor",
+  "Test262SmArraySubclassPrefix", "Test262SmArraySubclassClass", "Test262SmArraySubclassRoster",
+  "Test262SmArraySubclassPush", "Test262SmArraySubclassMutation", "Test262SmArraySubclassPull",
+  "Test262SmArraySubclassWalk", "Test262SmArraySubclassRead", "Test262SmArraySubclass",
+  "Test262IntlPluralTextGrid", "Test262IntlPluralTextRadix", "Test262IntlPluralTextSpace",
+  "Test262IntlPluralTextValue", "Test262IntlPluralTextRead", "Test262IntlPluralTextCheck",
+  "Test262IntlPluralText",
+  "ObjectTemporalGregorianFields", "Test262TemporalGregorianInput",
+  "Test262TemporalGregorianState", "Test262TemporalGregorianRun", "Test262TemporalGregorian",
+  "Test262SmClassDirectRead", "Test262SmClassDirectDenied", "Test262SmClassDirectReturn",
+  "Test262SmClassDirectStatic", "Test262SmClassDirect",
+  "Test262TemplateLegacyStringRead", "Test262TemplateLegacyStringModel",
+  "Test262TemplateLegacyString",
+  "ObjectRegExpBuffer", "ObjectRegExpBufferSyntax",
+  "Test262DenseLoop", "Test262RegExpBufferQuantifierModel", "Test262RegExpBufferQuantifierRead",
+  "Test262RegExpBufferQuantifier",
+  "Test262SmSuperAccessRead", "Test262SmSuperAccessRealm", "Test262SmSuperAccessEval",
+  "Test262SmSuperAccess",
+  "ObjectIntlPluralDecimal", "Test262IntlPluralDecimalRead", "Test262IntlPluralDecimalRun",
+  "Test262IntlPluralDecimal",
+  "Test262IntlPluralMembersRead", "Test262IntlPluralMembersRealm", "Test262IntlPluralMembersCalls",
+  "Test262IntlPluralMembers",
+  "ObjectTemporalPartialGate", "Test262TemporalPartialFields", "Test262TemporalPartialRealm",
+  "Test262TemporalPartialSource", "Test262TemporalPartialArgument", "Test262TemporalPartialRows",
+  "Test262TemporalPartialBuild", "Test262TemporalPartialCall", "Test262TemporalPartialTraversal",
+  "Test262TemporalPartialProgram", "Test262TemporalPartialRead", "Test262TemporalPartial",
+  "Test262SmSuperDeleteRead", "Test262SmSuperDeleteReference", "Test262SmSuperDeleteRealm",
+  "Test262SmSuperDeleteElem", "Test262SmSuperDeleteNamed", "Test262SmSuperDeleteTrap",
+  "Test262SmSuperDelete",
+  "Test262SmSuperAbsentRead", "Test262SmSuperAbsentLookup", "Test262SmSuperAbsentCatch",
+  "Test262SmSuperAbsentCalls", "Test262SmSuperAbsentGetter", "Test262SmSuperAbsent",
+  "ObjectIntlResultFilter", "ObjectIntlPluralOrderInput", "ObjectIntlPluralOrder",
+  "Test262IntlPluralOrderRead", "Test262IntlPluralOrderRealm", "Test262IntlPluralOrder",
+  "ObjectRegExpBufferMatch", "ObjectRegExpBufferSearch", "ObjectRegExpBufferRun",
+  "ObjectRegExpBufferCompile",
+  "Test262RegExpBufferFormsModel", "Test262RegExpBufferFormsRead", "Test262RegExpBufferForms",
+  "Test262RegExpBufferCreate", "Test262RegExpBufferInvoke", "Test262RegExpBufferView",
+  "ObjectRegExpBufferEntry", "Test262RegExpBufferMethods",
+  "ObjectIntlPluralNotation", "Test262IntlPluralNotationInput", "Test262IntlPluralNotationBox",
+  "Test262IntlPluralNotationGate", "Test262IntlPluralNotationRead", "Test262IntlPluralNotation",
 ];
 const checks = [
+  "Test262IntlPluralNotationTests",
+  "Test262RegExpBufferFormsAudit", "Test262RegExpBufferFormsOrdinary",
+  "Test262RegExpBufferFormsWrong", "Test262RegExpBufferFormsBoundary",
+  "Test262RegExpBufferCallAudit", "Test262RegExpBufferCallTests",
+  "ObjectRegExpBufferSearchAudit", "ObjectRegExpBufferSearchTests",
+  "Test262IntlPluralOrderTests",
+  "Test262SmSuperAbsentTests",
+  "Test262SmSuperDeleteTests",
+  "Test262TemporalPartialTests",
+  "Test262IntlPluralMembersTests",
+  "Test262IntlPluralDecimalTests",
+  "Test262SmSuperAccessTests",
+  "Test262RegExpBufferQuantifierAudit", "Test262RegExpBufferQuantifierOrdinary",
+  "Test262RegExpBufferQuantifierWrong", "Test262RegExpBufferQuantifierBoundary",
+  "ObjectRegExpBufferAudit", "ObjectRegExpBufferTests",
+  "Test262TemplateLegacyStringAudit", "Test262TemplateLegacyStringBoundary",
+  "Test262TemplateLegacyStringOrdinary", "Test262TemplateLegacyStringWrong",
+  "Test262SmClassDirectTests",
+  "Test262TemporalGregorianTests",
+  "Test262IntlPluralTextTests",
+  "Test262SmArraySubclassTests",
+  "Test262RegExpShadowDescriptorAudit", "Test262RegExpShadowDescriptorOrdinary",
+  "Test262RegExpShadowDescriptorWrong", "Test262RegExpShadowDescriptorBoundary",
+  "Test262IntlPluralExactTests",
+  "Test262RegExpLegacyCompileAudit", "Test262RegExpLegacyCompileOrdinary",
+  "Test262RegExpLegacyCompileWrong", "Test262RegExpLegacyCompileBoundary",
+  "Test262SmArrayTargetTests",
+  "Test262RegExpLegacyDirectAudit", "Test262RegExpLegacyDirectOrdinary",
+  "Test262RegExpLegacyDirectWrong", "Test262RegExpLegacyDirectBoundary",
+  "Test262RegExpLegacyDescriptorAudit", "Test262RegExpLegacyDescriptorOrdinary",
+  "Test262RegExpLegacyDescriptorWrong", "Test262RegExpLegacyDescriptorBoundary",
+  "Test262RegExpLegacyReceiverAudit", "Test262RegExpLegacyReceiverOrdinary",
+  "Test262RegExpLegacyReceiverWrong", "Test262RegExpLegacyReceiverBoundary",
+  "ObjectRegExpLegacyAccessAudit", "ObjectRegExpLegacyAccessTests",
+  "Test262IntlSegmentStringTests",
+  "Test262IntlSegmentOptionsTests",
+  "Test262SmTargetRealmTests",
+  "Test262TemporalParametersTests",
+  "Test262SmTargetDefaultsTests",
+  "Test262IntlSegmentOffsetTests",
+  "Test262IntlSegmentEdgeTests",
+  "Test262SmTargetMethodsTests",
+  "Test262IntlSegmentFieldsTests",
+  "Test262SmTargetArgsTests",
+  "Test262TemporalNewRequiredTests",
+  "Test262RegExpExecColumnsAudit", "Test262RegExpExecColumnsOrdinary",
+  "Test262RegExpExecColumnsWrong", "Test262RegExpExecColumnsBoundary",
+  "Test262SmTargetLexicalTests",
+  "Test262IntlSegmentWalkTests",
+  "Test262IntlCompareTests",
+  "Test262TemporalRelationsTests",
+  "Test262SmTargetCallTests",
+  "Test262RegExpNameBehindAudit", "Test262RegExpNameBehindOrdinary", "Test262RegExpNameBehindWrong",
+  "Test262RegExpNameBehindBoundary",
+  "ObjectRegExpDirectionNamesAudit", "ObjectRegExpDirectionNamesTests",
+  "Test262IntlUnboxTests",
+  "Test262IntlIntrinsicTests",
+  "Test262IntlMathSingleTests",
+  "Test262SmClassEnvironmentsTests",
+  "Test262SmFieldBindingTests",
+  "Test262StringLocaleEquivalenceAudit", "Test262StringLocaleEquivalenceOrdinary",
+  "Test262StringLocaleEquivalenceWrong", "Test262StringLocaleEquivalenceBoundary",
+  "Test262StringRepeatLoopAudit", "Test262StringRepeatLoopOrdinary", "Test262StringRepeatLoopWrong",
+  "Test262StringRepeatLoopBoundary",
+  "Test262TemporalRoundGuardTests",
+  "Test262RegExpForeignStaticAudit", "Test262RegExpForeignStaticOrdinary",
+  "Test262RegExpForeignStaticWrong", "Test262RegExpForeignStaticBoundary",
+  "Test262RegExpLockedAudit", "Test262RegExpLockedOrdinary", "Test262RegExpLockedWrong",
+  "Test262RegExpLockedBoundary",
+  "Test262MethodTraitProbeAudit", "Test262MethodTraitProbeOrdinary", "Test262MethodTraitProbeWrong",
+  "Test262MethodTraitProbeBoundary",
+  "Test262SmSuperRouteTests",
+  "Test262SmClassRejectTests",
+  "Test262IntlMathRangeTests",
+  "Test262TemporalStringSeriesTests",
   "Test262AnnexCallTargetAudit", "Test262AnnexCallTargetOrdinary", "Test262AnnexCallTargetWrong",
   "Test262AnnexCallTargetBoundary",
   "Test262SmSuperSpreadTests",
@@ -10615,6 +10873,24 @@ const profiles = {
   smSuperSyntax: { phase: "positive", template: "SmSuperSyntax" },
   smSuperOnce: { phase: "positive", template: "SmSuperOnce" },
   smSuperSpread: { phase: "positive", template: "SmSuperSpread" },
+  smClassReject: { phase: "positive", template: "SmClassReject" },
+  smSuperRoute: { phase: "positive", template: "SmSuperRoute" },
+  smFieldBinding: { phase: "positive", template: "SmFieldBinding" },
+  smFieldBindingEval: { phase: "positive", template: "SmFieldBindingEval" },
+  smClassEnvironments: { phase: "positive", template: "SmClassEnvironments" },
+  smTargetCall: { phase: "positive", template: "SmTargetCall" },
+  smTargetCallDynamic: { phase: "positive", template: "SmTargetCallDynamic" },
+  smTargetLexical: { phase: "positive", template: "SmTargetLexical" },
+  smTargetArgs: { phase: "positive", template: "SmTargetArgs" },
+  smTargetMethods: { phase: "positive", template: "SmTargetMethods" },
+  smTargetDefaults: { phase: "positive", template: "SmTargetDefaults" },
+  smTargetRealm: { phase: "positive", template: "SmTargetRealm" },
+  smArrayTarget: { phase: "positive", template: "SmArrayTarget" },
+  smArraySubclass: { phase: "positive", template: "SmArraySubclass" },
+  smClassDirect: { phase: "positive", template: "SmClassDirect" },
+  smSuperAccess: { phase: "positive", template: "SmSuperAccess" },
+  smSuperDelete: { phase: "positive", template: "SmSuperDelete" },
+  smSuperAbsent: { phase: "positive", template: "SmSuperAbsent" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -11347,6 +11623,14 @@ const profiles = {
   temporalZoneTypes: { phase: "positive", template: "TemporalZoneTypes" },
   temporalOffsetTypes: { phase: "positive", template: "TemporalOffsetTypes" },
   temporalOffsetMismatch: { phase: "positive", template: "TemporalOffsetMismatch" },
+  temporalStringSeriesHelper: { phase: "positive", template: "TemporalStringSeriesHelper", includes: ["temporalHelpers.js"] },
+  temporalStringSeries: { phase: "positive", template: "TemporalStringSeries" },
+  temporalRoundGuard: { phase: "positive", template: "TemporalRoundGuard" },
+  temporalRelations: { phase: "positive", template: "TemporalRelations" },
+  temporalNewRequired: { phase: "positive", template: "TemporalNewRequired" },
+  temporalParameters: { phase: "positive", template: "TemporalParameters", includes: ["temporalHelpers.js"] },
+  temporalGregorian: { phase: "positive", template: "TemporalGregorian" },
+  temporalPartial: { phase: "positive", template: "TemporalPartial" },
   temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
   temporalPrecisionCompare: { phase: "positive", template: "TemporalPrecisionCompare", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
@@ -11980,6 +12264,27 @@ const profiles = {
   intlDateCollapse: { phase: "positive", template: "IntlDateCollapse" },
   intlDateUpdate: { phase: "positive", template: "IntlDateUpdate" },
   intlDateCalendar: { phase: "positive", template: "IntlDateCalendar" },
+  intlMathRange: { phase: "positive", template: "IntlMathRange" },
+  intlMathSingle: { phase: "positive", template: "IntlMathSingle" },
+  intlMathSingleNaN: { phase: "positive", template: "IntlMathSingleNaN" },
+  intlIntrinsic: { phase: "positive", template: "IntlIntrinsic", includes: ["testIntl.js"] },
+  intlIntrinsicPrototype: { phase: "positive", template: "IntlIntrinsicPrototype" },
+  intlUnbox: { phase: "positive", template: "IntlUnbox" },
+  intlCompare: { phase: "positive", template: "IntlCompare" },
+  intlSegmentWalk: { phase: "positive", template: "IntlSegmentWalk" },
+  intlSegmentFields: { phase: "positive", template: "IntlSegmentFields", includes: ["compareArray.js"] },
+  intlSegmentEdge: { phase: "positive", template: "IntlSegmentEdge" },
+  intlSegmentOffset: { phase: "positive", template: "IntlSegmentOffset" },
+  intlSegmentOffsetOne: { phase: "positive", template: "IntlSegmentOffsetOne" },
+  intlSegmentOptions: { phase: "positive", template: "IntlSegmentOptions" },
+  intlSegmentString: { phase: "positive", template: "IntlSegmentString" },
+  intlPluralSpecial: { phase: "positive", template: "IntlPluralSpecial" },
+  intlPluralBigIntDifference: { phase: "positive", template: "IntlPluralBigIntDifference" },
+  intlPluralText: { phase: "positive", template: "IntlPluralText" },
+  intlPluralDecimalDifference: { phase: "positive", template: "IntlPluralDecimalDifference" },
+  intlPluralMembers: { phase: "positive", template: "IntlPluralMembers" },
+  intlPluralOrder: { phase: "positive", template: "IntlPluralOrder", includes: ["compareArray.js"] },
+  intlPluralNotation: { phase: "positive", template: "IntlPluralNotation" },
   intlProperty: { phase: "positive", template: "IntlProperty", includes: ["propertyHelper.js"] },
   arrayPrepare: { phase: "positive", template: "ArrayPrepare" },
   regExpWide: { phase: "positive", template: "RegExpWide" },
@@ -12161,6 +12466,7 @@ const profiles = {
   regExpNumberSplit: { phase: "positive", template: "RegExpNumberSplit" },
   arraySortHooks: { phase: "positive", template: "ArraySortHooks" },
   regExpSeparatorObject: { phase: "positive", template: "RegExpSeparatorObject" },
+  templateLegacyString: { phase: "positive", template: "TemplateLegacyString" },
   templateValues: { phase: "positive", template: "TemplateValues" },
   arrayConcatItems: { phase: "positive", template: "ArrayConcatItems" },
   arrayConcatItemsCompare: { phase: "positive", template: "ArrayConcatItemsCompare", includes: ["compareArray.js"] },
@@ -12442,6 +12748,21 @@ const profiles = {
   stringRawAssign: { phase: "positive", template: "StringRawAssign" },
   stringIteratorForeign: { phase: "positive", hosts: 1, template: "StringIteratorForeign", includes: ["deepEqual.js"] },
   stringPointApply: { phase: "positive", template: "StringPointApply" },
+  methodTraitProbe: { phase: "positive", template: "MethodTraitProbe", includes: ["isConstructor.js"] },
+  regExpLocked: { phase: "positive", template: "RegExpLocked", includes: ["propertyHelper.js"] },
+  regExpForeignStatic: { phase: "positive", template: "RegExpForeignStatic", hosts: 1 },
+  stringRepeatLoop: { phase: "positive", template: "StringRepeatLoop" },
+  stringLocaleEquivalence: { phase: "positive", template: "StringLocaleEquivalence" },
+  regExpNameBehind: { phase: "positive", template: "RegExpNameBehind", includes: ["compareArray.js"] },
+  regExpExecColumns: { phase: "positive", template: "RegExpExecColumns", includes: ["compareArray.js"] },
+  regExpLegacyForeign: { phase: "positive", template: "RegExpLegacyForeign", hosts: 1 },
+  regExpLegacyDerived: { phase: "positive", template: "RegExpLegacyDerived" },
+  regExpLegacyDescriptor: { phase: "positive", template: "RegExpLegacyDescriptor", includes: ["propertyHelper.js"] },
+  regExpLegacyDirect: { phase: "positive", template: "RegExpLegacyDirect" },
+  regExpLegacyCompileForeign: { phase: "positive", template: "RegExpLegacyCompileForeign", hosts: 1 },
+  regExpLegacyCompileDerived: { phase: "positive", template: "RegExpLegacyCompileDerived" },
+  regExpShadowDescriptor: { phase: "positive", template: "RegExpShadowDescriptor", includes: ["propertyHelper.js"] },
+  regExpBufferQuantifier: { phase: "positive", template: "RegExpBufferQuantifier" },
   regExpPrototypeForeign: { phase: "positive", hosts: 1, template: "RegExpPrototypeForeign" },
   regExpPrototypeSurface: { phase: "positive", template: "RegExpPrototypeSurface", includes: ["compareArray.js"] },
   stringSplitSequence: { phase: "positive", template: "StringSplitSequence", includes: ["compareArray.js"] },
@@ -13189,6 +13510,55 @@ function methodEdition(path) {
 }
 
 const intlFeaturePaths = new Map([
+  ["test/intl402/PluralRules/compactDisplay-undefined-unless-notation-compact.js","intlPluralNotation"],
+  ["test/intl402/PluralRules/notation.js","intlPluralNotation"],
+  ["test/intl402/NumberFormat/prototype/resolvedOptions/return-keys-order-default.js","intlPluralOrder"],
+  ["test/intl402/PluralRules/prototype/resolvedOptions/return-keys-order-default.js","intlPluralOrder"],
+  ["test/intl402/PluralRules/internals.js","intlPluralMembers"],
+  ["test/intl402/PluralRules/prototype/bind.js","intlPluralMembers"],
+  ["test/intl402/PluralRules/prototype/builtins.js","intlPluralMembers"],
+  ["test/intl402/PluralRules/prototype/prototype.js","intlPluralMembers"],
+  ["test/intl402/PluralRules/prototype/select/string-rounding-mode.js","intlPluralDecimalDifference"],
+  ["test/intl402/PluralRules/prototype/select/string.js","intlPluralText"],
+  ["test/intl402/PluralRules/prototype/selectRange/string.js","intlPluralText"],
+  ["test/intl402/PluralRules/prototype/select/non-finite.js","intlPluralSpecial"],
+  ["test/intl402/PluralRules/prototype/select/bigint.js","intlPluralBigIntDifference"],
+  ["test/intl402/PluralRules/prototype/selectRange/bigint.js","intlPluralBigIntDifference"],
+  ["test/intl402/Segmenter/prototype/segment/segment-tostring.js","intlSegmentString"],
+  ["test/intl402/Segmenter/constructor/constructor/options-valid-combinations.js","intlSegmentOptions"],
+  ["test/intl402/Segmenter/prototype/segment/containing/zero-index.js","intlSegmentOffset"],
+  ["test/intl402/Segmenter/prototype/segment/containing/one-index.js","intlSegmentOffsetOne"],
+  ["test/intl402/Segmenter/prototype/segment/containing/breakable-input.js","intlSegmentEdge"],
+  ["test/intl402/Segmenter/prototype/segment/containing/unbreakable-input.js","intlSegmentEdge"],
+  ["test/intl402/Segmenter/prototype/segment/containing/iswordlike.js","intlSegmentFields"],
+  ["test/intl402/Segmenter/prototype/segment/containing/word-iswordlike.js","intlSegmentFields"],
+  ["test/intl402/Segmenter/prototype/segment/segment-grapheme-iterable.js","intlSegmentFields"],
+  ["test/intl402/Segmenter/prototype/segment/segment-sentence-iterable.js","intlSegmentFields"],
+  ["test/intl402/Segmenter/prototype/segment/segment-word-iterable.js","intlSegmentFields"],
+  ["test/intl402/Segmenter/prototype/segment/nested-next.js","intlSegmentWalk"],
+  ["test/intl402/Segmenter/prototype/segment/next-inside-next.js","intlSegmentWalk"],
+  ["test/intl402/Segmenter/prototype/segment/next-mix-with-containing.js","intlSegmentWalk"],
+  ["test/intl402/String/prototype/localeCompare/missing-arguments-coerced-to-undefined.js","intlCompare"],
+  ["test/intl402/String/prototype/localeCompare/that-arg-coerced-to-string.js","intlCompare"],
+  ["test/intl402/String/prototype/localeCompare/this-value-coerced-to-string.js","intlCompare"],
+  ["test/intl402/BigInt/prototype/toLocaleString/this-value-invalid.js","intlUnbox"],
+  ["test/intl402/Number/prototype/toLocaleString/this-number-value.js","intlUnbox"],
+  ["test/intl402/String/prototype/localeCompare/return-abrupt-this-value.js","intlUnbox"],
+  ["test/intl402/BigInt/prototype/toLocaleString/taint-Intl-NumberFormat.js","intlIntrinsic"],
+  ["test/intl402/Date/prototype/taint-Intl-DateTimeFormat.js","intlIntrinsic"],
+  ["test/intl402/Number/prototype/toLocaleString/taint-Intl-NumberFormat.js","intlIntrinsic"],
+  ["test/intl402/String/prototype/localeCompare/taint-Intl-Collator.js","intlIntrinsic"],
+  ["test/intl402/BigInt/prototype/toLocaleString/default-options-object-prototype.js","intlIntrinsicPrototype"],
+  ["test/intl402/Date/prototype/toLocaleString/default-options-object-prototype.js","intlIntrinsicPrototype"],
+  ["test/intl402/Number/prototype/toLocaleString/default-options-object-prototype.js","intlIntrinsicPrototype"],
+  ["test/intl402/String/prototype/localeCompare/default-options-object-prototype.js","intlIntrinsicPrototype"],
+  ["test/intl402/NumberFormat/prototype/format/default-value.js","intlMathSingle"],
+  ["test/intl402/NumberFormat/prototype/format/value-tonumber.js","intlMathSingle"],
+  ["test/intl402/NumberFormat/prototype/formatToParts/value-tonumber.js","intlMathSingle"],
+  ["test/intl402/NumberFormat/prototype/formatToParts/default-parameter.js","intlMathSingleNaN"],
+  ["test/intl402/NumberFormat/prototype/formatRange/x-greater-than-y-not-throws.js","intlMathRange"],
+  ["test/intl402/NumberFormat/prototype/formatRangeToParts/x-greater-than-y-not-throws.js","intlMathRange"],
+  ["test/intl402/PluralRules/prototype/selectRange/x-greater-than-y-not-throws.js","intlMathRange"],
   ["test/intl402/DateTimeFormat/prototype/formatRange/temporal-objects-throws-with-different-calendars.js","intlDateCalendar"],
   ["test/intl402/DateTimeFormat/prototype/formatRangeToParts/temporal-objects-throws-typeerror-with-dissimilar-types.js","intlDateCalendar"],
   ["test/intl402/DateTimeFormat/prototype/formatRangeToParts/temporal-objects-throws-with-different-calendars.js","intlDateCalendar"],
@@ -13997,7 +14367,7 @@ const intlFeaturePaths = new Map([
   ["test/intl402/PluralRules/undefined-newtarget-throws.js","intlConstructionHelper"],
 ]);
 const intlFeatureProfiles = new Set(intlFeaturePaths.values());
-const intlProfiles = new Set(["intlDateCalendar","intlDateUpdate","intlDateCollapse","intlDateFraction","intlDateString","intlDateEdge","intlDatePlainParts","intlDatePlainText","intlDateZoned","intlDateKind","intlDurationComponents","intlDurationTemporal","intlDurationTemporalParts","intlDurationSeparator","intlDurationDigital","intlDurationZero","intlDurationPrecision","intlDurationClock","intlDurationPatternParts","intlDurationPattern","intlDurationOpts","intlDurationStyles","intlDurationStylesKeys","intlDurationSplit","intlDurationMixed","intlDurationTime","intlDurationReject","intlArrayNumber","intlArrayNumberTyped","intlArrayInvoke","intlDateStyle","intlDateStylePattern","intlDateZone","intlDateOffsetDifference","intlDateConflict","intlDateOffset","intlDateMirror","intlDateReceiver","intlNumericAbrupt","intlCurrencyBase","intlSanctionedFormat","intlSanctioned","intlNumberUnit","intlDisplayExtra","intlDisplayVariants","intlDisplayCode","intlPrototypeTaint","intlIgnored","intlLocaleTraps","intlLocaleShapes","intlTestOptions","intlTestString","intlBoundFields","intlBoundFieldsProperty","intlBoundFieldsArray","intlOptionsProjected","intlOptionsProjectedProperty","intlGroupingOptions","intlGrouping","intlCompact","intlExponent","intlSignParts","intlSign","intlLocaleOriginal","intlLocaleSlot","intlLocaleSlotArray","intlTransform","intlTransformRFC","intlTagBase","intlTagAlias","intlTagAliasRegion","intlTagAliasZone","intlTagAliasYes","intlTagOrder","intlLanguageId","intlPreference","intlPreferenceFeature","intlUnicodeKeysDifference","intlUnicodeKeys","intlKeywordDifference","intlKeyword","intlConstructorLocales","intlSubclassMethod","intlSubclass","intlSubclassCompare","intlOptionBox","intlEmptyOptions","intlEmptyOptionsPlural","intlEmptyOptionsYear","intlSnapshot","intlSnapshotProperty","intlCatalogDisplay","intlCatalogDisplayHelper","intlCatalogDisplayCollation","intlCatalogDisplayZone","intlCatalogKeys","intlCatalogKeysCompare","intlCatalogShape","intlCatalogShapeHelper","intlCatalogEntry","intlCatalogEntryHelper","intlNumeral","intlRegion","intlProbeRecord","intlProbeRecordData","intlFirstDay","intlLocaleInfo","intlLocaleInfoCompare","intlLocaleInfoData","intlListRender","intlDecimalRound","intlDigitCoercion","intlDigitReads","intlDigitOptions","intlSupportedShape","intlSupportedSpecific","intlAvailable","intlAvailableHelper","intlDateErrors","intlUnboundMethods","intlInvalidOptions","intlReceiverCalls","intlRangeErrors","intlResultOrder","intlResultOrderExtensions","intlResultOrderMatched","intlResultOrderNotation","intlLocaleLength","intlLocaleLengthArray","intlInstance","intlPoisonTarget","intlSegmentIndex","intlSegments","intlSegmentsProperty","intlFallback","intlFallbackProperty","intlFallbackRealm","intlLegacy","intlIterable","intlIterableArray","intlTaintedIndex","intlSupportedOptions","intlSupportedDefault","intlSupportedLists","intlCanonicalReturn","intlCanonicalReturnArray","intlCanonicalReturnProperty","intlCanonicalEffects","intlCanonicalEffectsArray","intlCanonical","intlCanonicalArray","intlRelativeMatch","intlRelative","intlSupportedEmpty","intlSupportedEmptyArray","intlLocaleRange","intlLocaleRangeWeek","intlLocaleRangeVariants","intlLanguageTags","intlLanguageTagsTable","intlLocaleErrors","intlDisplayErrors","intlResolved","intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
+const intlProfiles = new Set(["intlPluralNotation","intlPluralOrder","intlPluralMembers","intlPluralDecimalDifference","intlPluralText","intlPluralSpecial","intlPluralBigIntDifference","intlSegmentString","intlSegmentOptions","intlSegmentOffset","intlSegmentOffsetOne","intlSegmentEdge","intlSegmentFields","intlSegmentWalk","intlCompare","intlUnbox","intlIntrinsic","intlIntrinsicPrototype","intlMathSingle","intlMathSingleNaN","intlMathRange","intlDateCalendar","intlDateUpdate","intlDateCollapse","intlDateFraction","intlDateString","intlDateEdge","intlDatePlainParts","intlDatePlainText","intlDateZoned","intlDateKind","intlDurationComponents","intlDurationTemporal","intlDurationTemporalParts","intlDurationSeparator","intlDurationDigital","intlDurationZero","intlDurationPrecision","intlDurationClock","intlDurationPatternParts","intlDurationPattern","intlDurationOpts","intlDurationStyles","intlDurationStylesKeys","intlDurationSplit","intlDurationMixed","intlDurationTime","intlDurationReject","intlArrayNumber","intlArrayNumberTyped","intlArrayInvoke","intlDateStyle","intlDateStylePattern","intlDateZone","intlDateOffsetDifference","intlDateConflict","intlDateOffset","intlDateMirror","intlDateReceiver","intlNumericAbrupt","intlCurrencyBase","intlSanctionedFormat","intlSanctioned","intlNumberUnit","intlDisplayExtra","intlDisplayVariants","intlDisplayCode","intlPrototypeTaint","intlIgnored","intlLocaleTraps","intlLocaleShapes","intlTestOptions","intlTestString","intlBoundFields","intlBoundFieldsProperty","intlBoundFieldsArray","intlOptionsProjected","intlOptionsProjectedProperty","intlGroupingOptions","intlGrouping","intlCompact","intlExponent","intlSignParts","intlSign","intlLocaleOriginal","intlLocaleSlot","intlLocaleSlotArray","intlTransform","intlTransformRFC","intlTagBase","intlTagAlias","intlTagAliasRegion","intlTagAliasZone","intlTagAliasYes","intlTagOrder","intlLanguageId","intlPreference","intlPreferenceFeature","intlUnicodeKeysDifference","intlUnicodeKeys","intlKeywordDifference","intlKeyword","intlConstructorLocales","intlSubclassMethod","intlSubclass","intlSubclassCompare","intlOptionBox","intlEmptyOptions","intlEmptyOptionsPlural","intlEmptyOptionsYear","intlSnapshot","intlSnapshotProperty","intlCatalogDisplay","intlCatalogDisplayHelper","intlCatalogDisplayCollation","intlCatalogDisplayZone","intlCatalogKeys","intlCatalogKeysCompare","intlCatalogShape","intlCatalogShapeHelper","intlCatalogEntry","intlCatalogEntryHelper","intlNumeral","intlRegion","intlProbeRecord","intlProbeRecordData","intlFirstDay","intlLocaleInfo","intlLocaleInfoCompare","intlLocaleInfoData","intlListRender","intlDecimalRound","intlDigitCoercion","intlDigitReads","intlDigitOptions","intlSupportedShape","intlSupportedSpecific","intlAvailable","intlAvailableHelper","intlDateErrors","intlUnboundMethods","intlInvalidOptions","intlReceiverCalls","intlRangeErrors","intlResultOrder","intlResultOrderExtensions","intlResultOrderMatched","intlResultOrderNotation","intlLocaleLength","intlLocaleLengthArray","intlInstance","intlPoisonTarget","intlSegmentIndex","intlSegments","intlSegmentsProperty","intlFallback","intlFallbackProperty","intlFallbackRealm","intlLegacy","intlIterable","intlIterableArray","intlTaintedIndex","intlSupportedOptions","intlSupportedDefault","intlSupportedLists","intlCanonicalReturn","intlCanonicalReturnArray","intlCanonicalReturnProperty","intlCanonicalEffects","intlCanonicalEffectsArray","intlCanonical","intlCanonicalArray","intlRelativeMatch","intlRelative","intlSupportedEmpty","intlSupportedEmptyArray","intlLocaleRange","intlLocaleRangeWeek","intlLocaleRangeVariants","intlLanguageTags","intlLanguageTagsTable","intlLocaleErrors","intlDisplayErrors","intlResolved","intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
 
 function validateIntl(row,profile) {
   if (intlFeaturePaths.has(row.path) || intlFeatureProfiles.has(profile))
@@ -14172,6 +14542,9 @@ function validateIntl(row,profile) {
   if (profile === "intlArrayNumber" || profile === "intlArrayNumberTyped") return intlArrayNumberMetadata(row,profile);
   if (profile === "intlDurationReject") return intlDurationRejectMetadata(row,profile);
   if (profile === "intlDurationTime") return intlDurationTimeMetadata(row,profile);
+  if (profile === "intlPluralSpecial" || intlPluralSpecialSite(row.path)) return intlPluralSpecialMetadata(row,profile);
+  if (profile === "intlPluralBigIntDifference" || intlPluralBigIntDifferenceSite(row.path)) return intlPluralBigIntDifferenceMetadata(row,profile);
+  if (profile === "intlPluralDecimalDifference" || intlPluralDecimalDifferenceSite(row.path)) return intlPluralDecimalDifferenceMetadata(row,profile);
   if (profile === "intlDurationSplit" || intlDurationSplitSite(row.path)) return intlDurationSplitMetadata(row,profile);
   if (profile === "intlDurationPrecision" || intlDurationPrecisionSite(row.path)) return intlDurationPrecisionMetadata(row,profile);
   if (profile === "intlDurationSeparator" || intlDurationSeparatorSite(row.path)) return intlDurationSeparatorMetadata(row,profile);
@@ -14189,6 +14562,20 @@ function validateIntl(row,profile) {
   if (profile === "intlDateFraction") return intlDateFractionMetadata(row,profile);
   if (profile === "intlDateCollapse") return intlDateCollapseMetadata(row,profile);
   if (profile === "intlDateUpdate") return intlDateUpdateMetadata(row,profile);
+  if (profile === "intlMathRange") return intlMathRangeMetadata(row,profile);
+  if (profile === "intlMathSingle" || profile === "intlMathSingleNaN") return intlMathSingleMetadata(row,profile);
+  if (profile === "intlIntrinsic" || profile === "intlIntrinsicPrototype") return intlIntrinsicMetadata(row,profile);
+  if (profile === "intlUnbox") return intlUnboxMetadata(row,profile);
+  if (profile === "intlCompare") return intlCompareMetadata(row,profile);
+  if (profile === "intlSegmentWalk") return intlSegmentWalkMetadata(row,profile);
+  if (profile === "intlSegmentFields") return intlSegmentFieldsMetadata(row,profile);
+  if (profile === "intlSegmentEdge") return intlSegmentEdgeMetadata(row,profile);
+  if (profile === "intlSegmentOffset" || profile === "intlSegmentOffsetOne") return intlSegmentOffsetMetadata(row,profile);
+  if (profile === "intlSegmentOptions") return intlSegmentOptionsMetadata(row,profile);
+  if (profile === "intlSegmentString") return intlSegmentStringMetadata(row,profile);
+  if (profile === "intlPluralText") return intlPluralTextMetadata(row,profile);
+  if (profile === "intlPluralMembers") return intlPluralMembersMetadata(row,profile);
+  if (profile === "intlPluralOrder") return intlPluralOrderMetadata(row,profile);
   if (profile === "intlDurationDigital") return intlDurationDigitalMetadata(row,profile);
   if (profile === "intlSubclassMethod") return intlSubclassMethodMetadata(row,profile);
   if (profile === "intlSubclass" || profile === "intlSubclassCompare") return intlSubclassMetadata(row,profile);
@@ -14437,6 +14824,21 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/RegExp/buffer-boundaries/syntax/quantifier-u-mode.js","regExpBufferQuantifier"],
+  ["test/built-ins/RegExp/buffer-boundaries/syntax/quantifier-v-mode.js","regExpBufferQuantifier"],
+  ["test/built-ins/RegExp/named-groups/groups-object-undefined.js","regExpShadowDescriptor"],
+  ["test/built-ins/RegExp/prototype/exec/regexp-builtin-exec-v-u-flag.js","regExpExecColumns"],
+  ["test/built-ins/RegExp/named-groups/lookbehind.js","regExpNameBehind"],
+  ["test/built-ins/String/prototype/localeCompare/15.5.4.9_CE.js","stringLocaleEquivalence"],
+  ["test/built-ins/String/prototype/localeCompare/S15.5.4.9_A1_T1.js","stringLocaleEquivalence"],
+  ["test/built-ins/String/prototype/repeat/repeat-string-n-times.js","stringRepeatLoop"],
+  ["test/built-ins/RegExp/escape/cross-realm.js","regExpForeignStatic"],
+  ["test/built-ins/RegExp/prototype/source/cross-realm.js","regExpForeignStatic"],
+  ["test/built-ins/RegExp/lastIndex.js","regExpLocked"],
+  ["test/built-ins/RegExp/prototype/S15.10.5.1_A3.js","regExpLocked"],
+  ["test/built-ins/RegExp/prototype/S15.10.5.1_A4.js","regExpLocked"],
+  ["test/built-ins/RegExp/prototype/toString/S15.10.6.4_A6.js","methodTraitProbe"],
+  ["test/built-ins/RegExp/prototype/toString/S15.10.6.4_A7.js","methodTraitProbe"],
   ["test/staging/sm/RegExp/replace-trace.js","regExpReplaceTrace"],
   ["test/staging/sm/RegExp/split-trace.js","regExpSplitTrace"],
   ["test/staging/sm/RegExp/unicode-braced.js","regExpBraced"],
@@ -14585,6 +14987,7 @@ const integrityTargets = new Map([
   ["test/built-ins/RegExp/named-groups/duplicate-names-match.js","regExpMeasured"],
   ["test/built-ins/RegExp/lookBehind/captures.js","regExpDirectionalVar"],
   ["test/built-ins/RegExp/lookBehind/sticky.js","regExpDirectionalVar"],
+  ["test/built-ins/RegExp/lookahead-quantifier-match-groups.js","regExpDirectional"],
   ["test/built-ins/RegExp/lookBehind/alternations.js","regExpDirectional"],
   ["test/built-ins/RegExp/lookBehind/back-references-to-captures.js","regExpDirectional"],
   ["test/built-ins/RegExp/lookBehind/back-references.js","regExpDirectional"],
@@ -15134,6 +15537,15 @@ const integrityTargets = new Map([
 ]);
 const integrityProfiles = new Set(integrityTargets.values());
 const patternFeatures = new Map([
+  ["regExpBufferQuantifier",["regexp-buffer-boundaries"]],
+  ["regExpShadowDescriptor",["regexp-named-groups"]],
+  ["regExpExecColumns",["regexp-v-flag","regexp-unicode-property-escapes"]],
+  ["regExpNameBehind",["regexp-named-groups","regexp-lookbehind"]],
+  ["stringLocaleEquivalence",[]],
+  ["stringRepeatLoop",[]],
+  ["regExpForeignStatic",["cross-realm"]],
+  ["regExpLocked",[]],
+  ["methodTraitProbe",["Reflect.construct"]],
   ["regExpReplaceTrace",[]],
   ["regExpSplitTrace",[]],
   ["regExpBraced",[]],
@@ -15275,6 +15687,7 @@ export function route(row, profile) {
   assert.ok(!isDiagnostic(row.path), "diagnostic cannot receive coverage " + row.path);
   assert.ok(Object.hasOwn(profiles, profile), "unknown proof profile " + profile);
   assert.equal(row.phase, profiles[profile].phase, row.path);
+  if (legacyRegExpProfiles.includes(profile) || legacyRegExpProfile(row.path)) return validateLegacyRegExp(row,profile);
   if (profile === "hashbangScript" || hashbangScriptPaths.includes(row.path)) return validateHashbangScript(row,profile);
   if (decoratorProfile(row.path) || profile.startsWith("decorator")) return validateDecorator(row,profile);
   if (stackAccessProfile(row.path) || profile.startsWith("stackAccess")) return validateStackAccess(row,profile);
@@ -15373,8 +15786,10 @@ export function route(row, profile) {
         ? ["regexp-duplicate-named-groups","regexp-match-indices"]
         : profile === "regExpPairKeys" && row.path.endsWith("/duplicate-names-group-property-enumeration-order.js")
         ? ["regexp-duplicate-named-groups"]
+        : profile === "regExpDirectional" && row.path === "test/built-ins/RegExp/lookahead-quantifier-match-groups.js"
+        ? []
         : profile === "speciesIdentity" && row.path === "test/staging/sm/RegExp/getter-name.js"
-        ? [] : patternFeatures.get(profile);
+        ? [] : profile === "regExpForeignStatic" && row.path.includes("/escape/") ? ["RegExp.escape","cross-realm"] : patternFeatures.get(profile);
       assert.deepEqual(row.features,features,row.path);
       assert.deepEqual(row.modes,["sloppy","strict"],row.path);
     } else if (profile === "stringReplaceThis" || profile === "yieldWith") {
@@ -15662,6 +16077,12 @@ export function route(row, profile) {
   if (profile === "asyncAtomicNotify") assert.deepEqual(row.flags,["async"],row.path);
   if (profile === "asyncAtomicDeadline") assert.deepEqual(row.flags,["async"],row.path);
   if (profile === "asyncAtomicImmediate") assert.deepEqual(row.flags,["async"],row.path);
+  if (profile === "templateLegacyString" || row.path === "test/annexB/language/expressions/template-literal/legacy-octal-escape-sequence-non-strict.js") {
+    assert.equal(profile,"templateLegacyString",row.path);
+    assert.equal(row.path,"test/annexB/language/expressions/template-literal/legacy-octal-escape-sequence-non-strict.js");
+    assert.equal(row.sha256,"14ee968e886c92936df8299f6f4dcf60e63c9abbcc0482ad0c3d97695fe9f153",row.path);
+    assert.deepEqual([row.flags,row.modes,row.features,row.includes],[["noStrict"],["sloppy"],[],[]],row.path);
+  }
   if (profile === "asyncErmClosed" || ermClosedSite(row.path)) {
     assert.equal(profile,"asyncErmClosed",row.path);
     assert.ok(ermClosedSite(row.path),row.path);
@@ -16207,6 +16628,9 @@ function inputs(inventory, targets) {
       assert.ok(!catalogZoneDifference(path),"reserved non-continental time zones " + path);
       assert.ok(!firstDayDifference(path), "reserved first day disagreement " + path);
       assert.ok(!variantPath(path), "reserved Locale descriptor disagreement " + path);
+      assert.ok(!intlPluralBigIntDifferenceSite(path),"reserved PluralRules edition difference " + path);
+      assert.ok(!intlPluralDecimalDifferenceSite(path),"reserved intlPluralDecimalDifference " + path);
+      assert.ok(!legacyRegExpDifferences.includes(path),"reserved legacy RegExp proposal difference " + path);
       assert.ok(!regExpSetFoldPath(path), "reserved set folding disagreement " + path);
       assert.ok(!unicodeGap.includes(path), "reserved Unicode disagreement " + path);
       assert.ok(!visited.has(path), "duplicate target " + path);
@@ -16471,6 +16895,11 @@ function requireCallerFeature() {
 }
 
 export function observe({ row, source, profile }, harness) {
+  if (legacyRegExpProfiles.includes(profile) || legacyRegExpProfile(row.path)) {
+    validateLegacyRegExp(row,profile);
+    assert.equal(row.path,legacyRegExpMatchPath);
+    return observeLegacyRegExp(row,source,harness);
+  }
   if (profile === "hashbangScript" || hashbangScriptPaths.includes(row.path))
     return observeHashbangScript({row,source,profile});
   assert.ok(!concatProfile(profile) && !concatPath(row.path), "Iterator.concat needs the separate native runtime");
@@ -16671,7 +17100,7 @@ export function observe({ row, source, profile }, harness) {
     const execution = control ?? draft ?? declarations ?? (lookahead ? { strings:false } : null);
     const ctx = scriptContext(localeCase ? { codeGeneration:{ strings:localeEval, wasm:false } }
       : (usingStrings || resize || stringsForResize || regExpEval || statementEval || compileConstructor) ? { codeGeneration: { strings:true, wasm:false } }
-      : (profile === "stringIteratorForeign" || profile === "regExpPrototypeForeign") ? { codeGeneration: { strings:false, wasm:false } }
+      : (profile === "regExpForeignStatic" || profile === "stringIteratorForeign" || profile === "regExpPrototypeForeign") ? { codeGeneration: { strings:false, wasm:false } }
       : loop ? { codeGeneration: { strings: loop.strings, wasm: false } }
       : execution ? { codeGeneration: { strings: execution.strings, wasm: false } }
       : defaults ? { codeGeneration: { strings: evalDefaultStrings(row.path,source,defaults), wasm: false } }
@@ -16787,6 +17216,15 @@ export function observe({ row, source, profile }, harness) {
         const dateFractionCount = profile === "intlDateFraction" ? preflightIntlDateFraction(ctx,row.path) : null;
         const dateCollapseCount = profile === "intlDateCollapse" ? preflightIntlDateCollapse(ctx,row.path) : null;
         const dateUpdateCount = profile === "intlDateUpdate" ? preflightIntlDateUpdate(ctx,row.path) : null;
+        const mathRangeCount = profile === "intlMathRange" ? preflightIntlMathRange(ctx,row.path) : null;
+        const mathNaNCount = (profile === "intlMathSingle" || profile === "intlMathSingleNaN") ? preflightIntlMathSingle(ctx,row.path) : null;
+        const intrinsicOptionsCount = (profile === "intlIntrinsic" || profile === "intlIntrinsicPrototype") ? preflightIntlIntrinsic(ctx,row.path) : null;
+        const unboxCount = profile === "intlUnbox" ? preflightIntlUnbox(ctx,row.path) : null;
+        const compareDataCount = profile === "intlCompare" ? preflightIntlCompare(ctx,row.path) : null;
+        const segmentWalkDataCount = profile === "intlSegmentWalk" ? preflightIntlSegmentWalk(ctx,row.path) : null;
+        const segmentEdgeDataCount = profile === "intlSegmentEdge" ? preflightIntlSegmentEdge(ctx,row.path) : null;
+        const segmentOffsetDataCount = (profile === "intlSegmentOffset" || profile === "intlSegmentOffsetOne") ? preflightIntlSegmentOffset(ctx,row.path) : null;
+        const segmentStringDataCount = profile === "intlSegmentString" ? preflightIntlSegmentString(ctx,row.path) : null;
         if (profile === "intlDurationDigital") assert.equal(preflightIntlDurationDigital(ctx,row.path),true,row.path);
         if (profile === "stringSplitPower") requireSplitPowers(ctx,row.path);
         if (bracedProfile(profile)) requireBracedPower(ctx,row.path);
@@ -16819,7 +17257,7 @@ export function observe({ row, source, profile }, harness) {
         const verifyFactory = profile.startsWith("generatorAsyncFactory") ? monitorAsyncFactory(ctx,row,profile) : null;
         const verifyMeta = profile.startsWith("generatorAsyncMeta") ? monitorAsyncMeta(ctx,row,profile) : null;
         const boundGlobal = monitorBoundGlobal(ctx,profile,row.path,mode);
-        const result = script.runInContext(ctx, { timeout: loop?.timeout ?? 1000 });
+        const result = script.runInContext(ctx, { timeout: loop?.timeout ?? (profile === "intlPluralText" ? 4200 : 1000) });
         if (record) assert.equal(result,row.path.includes("/PluralRules/") ? true : undefined,row.path);
         boundGlobal?.();
         if (profile === "annexDynamicComment") {
@@ -17230,10 +17668,79 @@ export function observe({ row, source, profile }, harness) {
           assert.equal(result,undefined,row.path);
           assert.equal(traceIntlDateUpdate(realm(row,harness),script,row.path),dateUpdateCount,row.path);
         }
+        if (profile === "intlMathRange") {
+          assert.equal(mathRangeCount,intlMathRangeCount(row.path),row.path);
+          assert.equal(result,undefined,row.path);
+          assert.equal(traceIntlMathRange(realm(row,harness),script,row.path),mathRangeCount,row.path);
+        }
+        if (profile === "intlMathSingle" || profile === "intlMathSingleNaN") {
+          assert.equal(mathNaNCount,intlMathSingleCount(row.path),row.path);
+          assert.equal(result,undefined,row.path);
+          assert.equal(traceIntlMathSingle(realm(row,harness),script,row.path),mathNaNCount,row.path);
+        }
+        if (profile === "intlIntrinsic" || profile === "intlIntrinsicPrototype") {
+          assert.equal(intrinsicOptionsCount,intlIntrinsicCount(row.path),row.path);
+          checkIntlIntrinsicCompletion(row.path,result);
+          assert.equal(traceIntlIntrinsic(realm(row,harness),script,row.path),intrinsicOptionsCount,row.path);
+        }
+        if (profile === "intlUnbox") {
+          assert.equal(unboxCount,intlUnboxCount(row.path),row.path);
+          assert.equal(result,undefined,row.path);
+          assert.equal(traceIntlUnbox(realm(row,harness),script,row.path),unboxCount,row.path);
+        }
+        if (profile === "intlCompare") {
+          assert.equal(compareDataCount,intlCompareCount(row.path),row.path);
+          assert.equal(result,undefined,row.path);
+          assert.equal(traceIntlCompare(realm(row,harness),script,row.path),compareDataCount,row.path);
+        }
+        if (profile === "intlSegmentWalk") {
+          assert.equal(segmentWalkDataCount,intlSegmentWalkCount(row.path),row.path);
+          assert.equal(result,undefined,row.path);
+          assert.equal(traceIntlSegmentWalk(realm(row,harness),script,row.path),segmentWalkDataCount,row.path);
+        }
+        if (profile === "intlSegmentEdge") {
+          assert.equal(segmentEdgeDataCount,intlSegmentEdgeCount(row.path),row.path);
+          assert.equal(result,undefined,row.path);
+          assert.equal(traceIntlSegmentEdge(realm(row,harness),script,row.path),segmentEdgeDataCount,row.path);
+        }
+        if (profile === "intlSegmentOffset" || profile === "intlSegmentOffsetOne") {
+          assert.equal(segmentOffsetDataCount,intlSegmentOffsetCount(row.path),row.path);
+          assert.equal(result,undefined,row.path);
+          assert.equal(traceIntlSegmentOffset(realm(row,harness),script,row.path),segmentOffsetDataCount,row.path);
+        }
+        if (profile === "intlPluralSpecial") {
+          assert.equal(result,undefined,row.path);
+          assert.equal(traceIntlPluralSpecial(realm(row,harness),script,row.path),3,row.path);
+        }
+        if (profile === "intlSegmentString") {
+          assert.equal(segmentStringDataCount,intlSegmentStringCount(row.path),row.path);
+          assert.equal(result,undefined,row.path);
+          assert.equal(traceIntlSegmentString(realm(row,harness),script,row.path),segmentStringDataCount,row.path);
+        }
         if (profile === "intlDurationDigital") {
           assert.equal(result,undefined,row.path);
           const fresh = realm(row,harness);
           assert.equal(traceIntlDurationDigital(fresh,script,row.path),intlDurationDigitalCount(row.path),row.path);
+        }
+        if (profile === "intlSegmentFields") {
+          assert.equal(result,undefined,row.path);
+          assert.equal(traceIntlSegmentFields(realm(row,harness),script,row.path),intlSegmentFieldsCount(row.path),row.path);
+        }
+        if (profile === "intlSegmentOptions") {
+          assert.equal(result,undefined,row.path);
+          assert.equal(traceIntlSegmentOptions(realm(row,harness),script,row.path),intlSegmentOptionsCount(row.path),row.path);
+        }
+        if (profile === "intlPluralText") {
+          assert.equal(result,undefined,row.path);
+          assert.equal(traceIntlPluralText(realm(row,harness),script,row.path),intlPluralTextCount(row.path),row.path);
+        }
+        if (profile === "intlPluralMembers") {
+          assert.equal(result,undefined,row.path);
+          assert.equal(traceIntlPluralMembers(realm(row,harness),script,row.path),intlPluralMembersCount(row.path),row.path);
+        }
+        if (profile === "intlPluralOrder") {
+          assert.equal(result,undefined,row.path);
+          assert.equal(traceIntlPluralOrder(realm(row,harness),script,row.path),intlPluralOrderCount(row.path),row.path);
         }
         if (profile === "intlBrand") traceIntlBrand(realm(row,harness),script,row.path);
         verifyFlow?.(result);
@@ -17421,6 +17928,8 @@ export function disagreements(inventory, cases, manifest) {
       intlCatalogDisplayCollation: ["positive", null, "Test262Error"],
       intlTagAliasYes: ["positive", null, "Test262Error"],
       intlDurationMixed: ["positive", null, "RangeError"],
+      intlPluralBigIntDifference: ["positive", null, "TypeError"],
+      intlPluralDecimalDifference: ["positive", null, "Test262Error"],
       intlDurationSplit: ["positive", null, "RangeError"],
       intlDurationPrecision: ["positive", null, "Test262Error"],
       intlDurationSeparator: ["positive", null, "Test262Error"],
@@ -17431,6 +17940,7 @@ export function disagreements(inventory, cases, manifest) {
       intlFirstDay: ["positive", null, "Test262Error"],
       intlBrand: ["positive", null, "missing getter"],
       intlGetter: ["positive", null, "TypeError"],
+      ...Object.fromEntries(legacyRegExpProfiles.map(p => [p,["positive", null, "Test262Error"]])),
       regExpSetFold: ["positive", null, "Test262Error"],
       arrayConcat: ["positive", null, "Test262Error"],
       proxyWith: ["positive", null, "Test262Error"],
@@ -17642,6 +18152,12 @@ export function disagreements(inventory, cases, manifest) {
       assert.equal(message,undefined);
       assert.equal(files.length,1);
       assert.ok(intlDurationMixedSite(files[0]),files[0]);
+    } else if (profile === "intlPluralBigIntDifference") {
+      assert.equal(message,undefined);
+      assert.deepEqual(files,["test/intl402/PluralRules/prototype/select/bigint.js","test/intl402/PluralRules/prototype/selectRange/bigint.js"]);
+    } else if (profile === "intlPluralDecimalDifference") {
+      assert.equal(message,undefined);
+      assert.deepEqual(files,["test/intl402/PluralRules/prototype/select/string-rounding-mode.js"]);
     } else if (profile === "intlDurationSplit") {
       assert.equal(message,undefined);
       assert.equal(files.length,1);
@@ -17678,6 +18194,9 @@ export function disagreements(inventory, cases, manifest) {
     } else if (profile === "intlGetter" || profile === "intlBrand") {
       assert.equal(message,undefined);
       assert.deepEqual(files,profile === "intlBrand" ? [variantBrandPath] : variantPaths);
+    } else if (legacyRegExpProfiles.includes(profile)) {
+      assert.equal(message,undefined);
+      assert.deepEqual(files,legacyRegExpDifferences.filter(path => legacyRegExpProfile(path) === profile));
     } else if (profile === "regExpSetFold") {
       assert.equal(message,undefined);
       assert.deepEqual(files,regExpSetFoldPaths);
@@ -17800,6 +18319,22 @@ export function observeDisagreement({ row, source, profile, dependencies }, harn
     }
     return row.modes.length;
   }
+  if (profile === "intlPluralBigIntDifference") {
+    intlPluralBigIntDifferenceMetadata(row,profile);
+    for (const mode of row.modes) {
+      const calls = observeIntlPluralBigIntDifference(row,source,harness,mode);
+      assert.equal(calls,row.path.includes("/selectRange/") ? 2 : 1,row.path);
+    }
+    return row.modes.length;
+  }
+  if (profile === "intlPluralDecimalDifference") {
+    intlPluralDecimalDifferenceMetadata(row,profile);
+    for (const mode of row.modes) {
+      const calls = observeIntlPluralDecimalDifference(row,source,harness,mode);
+      assert.equal(calls,1,row.path);
+    }
+    return row.modes.length;
+  }
   if (profile === "intlDurationSplit") {
     intlDurationSplitMetadata(row,profile);
     assert.equal(sha256(source),row.sha256,row.path);
@@ -17857,6 +18392,10 @@ export function observeDisagreement({ row, source, profile, dependencies }, harn
   if (profile === "intlGetter" || profile === "intlBrand")
     return observeVariant(row,source,() => realm(row,harness),profile);
   if (profile === "regExpSetFold") return observeRegExpSetFold(row,source,() => realm(row,harness));
+  if (legacyRegExpProfiles.includes(profile)) {
+    assert.ok(legacyRegExpDifferences.includes(row.path),row.path);
+    return observeLegacyRegExp(row,source,harness);
+  }
   if (profile === "iteratorResume") return observeReentry(row,source,harness);
   if (profile === "withCapture" || profile === "withTyped") return observeBinding(row,source,harness);
   if (profile === "deleteReference") return observeDeleteDifference(row,source,() => realm(row,harness));
@@ -18094,22 +18633,7 @@ function compareCases(work, diagnose = false) {
     }
   }
   if (failures.length) throw new AggregateError(failures, "Script comparisons failed");
-  const localeCases = work.cases.filter(c => localeCaseProfile(c.profile));
-  const localeASCII = localeCases.length ? {
-    files:localeCases.length, variants:localeCases.reduce((n,c) => n + c.row.modes.length,0),
-    locale:"en-US", unicode:process.versions.unicode, lower:15, upper:15,
-  } : null;
-  const literals = work.cases.filter(c => c.profile === "stringLocaleUnicode");
-  const localeUnicode = literals.length ? {
-    files:literals.length, variants:0, locale:"en-US", unicode:process.versions.unicode, lower:0, upper:0,
-  } : null;
-  for (const {row} of literals) {
-    const {lower,upper} = localeUnicodeCounts(row.path);
-    localeUnicode.variants += row.modes.length;
-    localeUnicode.lower += lower * row.modes.length;
-    localeUnicode.upper += upper * row.modes.length;
-  }
-  return { observations, localeASCII, localeUnicode, temporal, emoji17, intlPlural, numberingSystems, upsert, immutable, shadowRealm, iteratorConcat, dormantObservations, activeObservations, optionObservations,
+  return { observations, temporal, emoji17, intlPlural, numberingSystems, upsert, immutable, shadowRealm, iteratorConcat, dormantObservations, activeObservations, optionObservations,
     asyncObservations, moduleObservations, asyncModuleObservations };
 }
 
@@ -18155,6 +18679,8 @@ export function engineReview(work, names) {
     assert.equal(n,c.row.modes.length,c.row.path);
     disagreements += n;
   });
+  for (const name of legacyRegExpProfiles) review(name,() => compareLegacyRegExps(
+    [...(groups.get(name) ?? []),...work.separate.filter(c => c.profile === name)],work.inventory.harness));
   for (const name of ["dateMutation","annexDateHook"])
     review(name,() => compareDates(work.separate.filter(c => c.profile === name),work.inventory.harness));
   review("iteratorResume",() => compareReentry(work.separate,work.inventory.harness));
@@ -18216,7 +18742,7 @@ export async function probe(work, names, closure, jobs, isolate = false) {
     tools.review.requireSuccess();
     return {};
   });
-  const summary = compareCases({ cases, inventory: work.inventory }, true);
+  const summary = summarizeComparisons(cases,compareCases({ cases, inventory: work.inventory }, true));
   assert.equal(summary.observations, cases.reduce((n,c) => n + c.row.modes.length, 0));
   let disagreements = 0;
   const failures = [];
@@ -18237,25 +18763,51 @@ export async function probe(work, names, closure, jobs, isolate = false) {
     files: cases.length, batches: tasks.length, modules: modules.length, checks: checks.length, ...summary };
 }
 
+// Worker threads return receipts for ordinary Scripts, while the controller
+// handles the specialized cases. Summarize locale checks once, after both
+// sets of observations have been verified against their assignments.
+export function summarizeComparisons(cases, summary, scriptTiming) {
+  const observations = summary.observations + (scriptTiming?.observations ?? 0);
+  assert.equal(observations,cases.reduce((n,c) => n + c.row.modes.length,0),
+    "incomplete Script observations");
+  const localeCases = cases.filter(c => localeCaseProfile(c.profile));
+  const localeASCII = localeCases.length ? {
+    files:localeCases.length, variants:localeCases.reduce((n,c) => n + c.row.modes.length,0),
+    locale:"en-US", unicode:process.versions.unicode, lower:15, upper:15,
+  } : null;
+  const literals = cases.filter(c => c.profile === "stringLocaleUnicode");
+  const localeUnicode = literals.length ? {
+    files:literals.length, variants:0, locale:"en-US", unicode:process.versions.unicode, lower:0, upper:0,
+  } : null;
+  for (const {row} of literals) {
+    const {lower,upper} = localeUnicodeCounts(row.path);
+    localeUnicode.variants += row.modes.length;
+    localeUnicode.lower += lower * row.modes.length;
+    localeUnicode.upper += upper * row.modes.length;
+  }
+  return { ...summary, observations, localeASCII, localeUnicode,
+    ...(scriptTiming ? {scriptTiming} : {}) };
+}
+
 export async function verify(work, parts) {
   // No engine code is started before collect has verified all kernel receipts.
   const result = collect(work.schedule, work.environment, parts);
   const start = performance.now();
   if (work.schedule.workers === 1) {
-    const summary = compareRemaining(work,result);
+    const summary = summarizeComparisons(work.cases,compareRemaining(work,result));
     return { ...summary, engineMs: Math.round(performance.now() - start) };
   }
   const scripts = [], special = [];
   for (const c of work.cases) (ordinaryScript(c) ? scripts : special).push(c);
   const [scriptTiming,summary] = await Promise.all([
     compareScripts(scripts,work.inventory.harness),
-    Promise.resolve().then(() => compareRemaining({ ...work, cases: special },result))
+    Promise.resolve().then(() => compareRemaining({ ...work, cases: special },result,work.cases))
   ]);
-  return { ...summary, observations: summary.observations + scriptTiming.observations,
-    scriptTiming, engineMs: Math.round(performance.now() - start) };
+  return { ...summarizeComparisons(work.cases,summary,scriptTiming),
+    engineMs: Math.round(performance.now() - start) };
 }
 
-function compareRemaining(work, result) {
+function compareRemaining(work, result, allCases = work.cases) {
   result.diagnostics.unobserved = unobservedDiagnosticModes(work.diagnostics);
   result.diagnostics.observations = observeDiagnostics(work.diagnostics, work.inventory.harness);
   const globals = compareRealmNames(work.inventory.harness, result.realmNames);
@@ -18264,9 +18816,11 @@ function compareRemaining(work, result) {
   const { assignmentChecks, flagOrderChecks, indexedGroupChecks, entryCloseChecks, primitiveSetChecks, resizeJoinChecks, dateClockChecks } = compareAssignments(work.inventory.harness);
   const observations = compareCases(work);
   for (const c of work.separate) result.differences.observations += observeDisagreement(c, work.inventory.harness);
+  const legacyRegExp = compareLegacyRegExps(
+    [...allCases.filter(c => c.row.path === legacyRegExpMatchPath),...work.separate],work.inventory.harness);
   const dateReentry = compareDates(work.separate,work.inventory.harness);
   const iteratorReentry = compareReentry(work.separate,work.inventory.harness);
-  return { ...result, globals, ...observations, withResizeChecks: checkWithResizeControls(), deferredKeys: compareDeferredKeys(), foldVersions: compareFolding(), dateReentry, iteratorReentry, assignmentChecks, flagOrderChecks, indexedGroupChecks, entryCloseChecks, primitiveSetChecks, resizeJoinChecks, dateClockChecks, proxyChecks,
+  return { ...result, globals, ...observations, withResizeChecks: checkWithResizeControls(), deferredKeys: compareDeferredKeys(), foldVersions: compareFolding(), legacyRegExp, dateReentry, iteratorReentry, assignmentChecks, flagOrderChecks, indexedGroupChecks, entryCloseChecks, primitiveSetChecks, resizeJoinChecks, dateClockChecks, proxyChecks,
     moduleChecks };
 }
 
@@ -18560,7 +19114,7 @@ export function selectorFor(kind) {
   if (["arrowCapture","arrowCaptureSloppy"].includes(kind)) return "test262/SuggestEval.lean";
   if (["arrowSuper"].includes(kind)) return "test262/SuggestEval.lean";
   if (["arrowEnvironmentSloppy","arrowEnvironment","arrowEnvironmentStrict"].includes(kind)) return "test262/SuggestEval.lean";
-  if (["templateValues"].includes(kind)) return "test262/SuggestEval.lean";
+  if (["templateLegacyString","templateValues"].includes(kind)) return "test262/SuggestEval.lean";
   if (["templateExpressions"].includes(kind)) return "test262/SuggestEval.lean";
   if (["templateSteps"].includes(kind)) return "test262/SuggestEval.lean";
   if (["templateCache","templateCacheCompile"].includes(kind)) return "test262/SuggestEval.lean";
@@ -18746,6 +19300,13 @@ export function selectorFor(kind) {
   if (kind === "temporalZoneTypes") return "test262/SuggestPrecision.lean";
   if (kind === "temporalOffsetTypes") return "test262/SuggestPrecision.lean";
   if (kind === "temporalOffsetMismatch") return "test262/SuggestPrecision.lean";
+  if (kind === "temporalStringSeries" || kind === "temporalStringSeriesHelper") return "test262/SuggestTemporalRelations.lean";
+  if (kind === "temporalRoundGuard") return "test262/SuggestTemporalRelations.lean";
+  if (kind === "temporalRelations") return "test262/SuggestTemporalRelations.lean";
+  if (kind === "temporalNewRequired") return "test262/SuggestPrecision.lean";
+  if (kind === "temporalParameters") return "test262/SuggestPrecision.lean";
+  if (kind === "temporalGregorian") return "test262/SuggestPrecision.lean";
+  if (kind === "temporalPartial") return "test262/SuggestPrecision.lean";
   if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPrecisionCompare" || kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
@@ -18906,6 +19467,20 @@ export function selectorFor(kind) {
   if (kind === "smStrictGlobal") return "test262/SuggestSm.lean";
   if (kind === "smClassLoop") return "test262/SuggestSm.lean";
   if (kind === "smClassCatch") return "test262/SuggestSm.lean";
+  if (kind === "smFieldBinding" || kind === "smFieldBindingEval") return "test262/SuggestSm.lean";
+  if (kind === "smClassEnvironments") return "test262/SuggestSm.lean";
+  if (kind === "smTargetCall" || kind === "smTargetCallDynamic") return "test262/SuggestSm.lean";
+  if (kind === "smTargetLexical") return "test262/SuggestSm.lean";
+  if (kind === "smTargetArgs") return "test262/SuggestSm.lean";
+  if (kind === "smTargetMethods") return "test262/SuggestSm.lean";
+  if (kind === "smTargetDefaults") return "test262/SuggestSm.lean";
+  if (kind === "smTargetRealm") return "test262/SuggestSm.lean";
+  if (kind === "smArrayTarget") return "test262/SuggestSm.lean";
+  if (kind === "smArraySubclass") return "test262/SuggestSm.lean";
+  if (kind === "smClassDirect") return "test262/SuggestSm.lean";
+  if (kind === "smSuperAccess") return "test262/SuggestSm.lean";
+  if (kind === "smSuperDelete") return "test262/SuggestSm.lean";
+  if (kind === "smSuperAbsent") return "test262/SuggestSm.lean";
   if (kind === "smClassEval") return "test262/SuggestSm.lean";
   if (kind === "smClassArrow") return "test262/SuggestSm.lean";
   if (kind === "smClassStash") return "test262/SuggestSm.lean";
@@ -18915,6 +19490,8 @@ export function selectorFor(kind) {
   if (kind === "smSuperSyntax") return "test262/SuggestSm.lean";
   if (kind === "smSuperOnce") return "test262/SuggestSm.lean";
   if (kind === "smSuperSpread") return "test262/SuggestSm.lean";
+  if (kind === "smClassReject") return "test262/SuggestSm.lean";
+  if (kind === "smSuperRoute") return "test262/SuggestSm.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";
@@ -18938,9 +19515,20 @@ export function selectorFor(kind) {
   if (kind === "generatorFormal") return "test262/SuggestYieldSteps.lean";
   if (["generatorAwait","generatorYieldGlobal"].includes(kind)) return "test262/SuggestYieldSteps.lean";
   if (["generatorGoal","generatorGoalIntrinsic"].includes(kind)) return "test262/SuggestYieldSteps.lean";
+  if (legacyRegExpProfiles.includes(kind)) return "test262/SuggestRegExpLegacy.lean";
   if (integrityProfiles.has(kind) || kind.startsWith("descriptorSymbol/")) {
     if (["regExpReplaceTrace","regExpSplitTrace","regExpBraced","regExpDuckSearch","regExpDuckApply","regExpExecOrder"].includes(kind))
       return "test262/SuggestRegExpCalls.lean";
+    if (["regExpDirectional","regExpDirectionalVar","regExpMeasured","regExpReferences",
+         "regExpPairKeys","regExpResultProbe","regExpOwnGroups","regExpGroupOrder",
+         "regExpMatchSlots","regExpMatchDepth","regExpNamedSeparator","regExpNamedIterator",
+         "regExpNameBehind"].includes(kind))
+      return "test262/SuggestRegExpCaptures.lean";
+    if (["regExpCharacterClasses","regExpUnicodeRows","regExpCaptureReset","regExpFoldClass",
+         "regExpFoldEdge","regExpFoldMatrix","regExpFoldIntervals","regExpCaseProbe",
+         "regExpCaseTable"].includes(kind))
+      return "test262/SuggestRegExpUnicode.lean";
+    if (kind === "methodTraitProbe") return "test262/SuggestRegExp.lean";
     if (patternFeatures.has(kind) && kind.startsWith("regExp")) return "test262/SuggestRegExp.lean";
     if ([
       "stringNestedSpan","stringSpanCalls","stringMethodArity","stringMethodProbe","stringArrayIndex",
@@ -19043,6 +19631,23 @@ export function selectorFor(kind) {
   if (["intlDateCollapse"].includes(kind)) return "test262/SuggestIntlRecords.lean";
   if (["intlDateUpdate"].includes(kind)) return "test262/SuggestIntlRecords.lean";
   if (["intlDateCalendar"].includes(kind)) return "test262/SuggestIntlRecords.lean";
+  if (["intlMathRange"].includes(kind)) return "test262/SuggestIntlRecords.lean";
+  if (["intlMathSingle","intlMathSingleNaN"].includes(kind)) return "test262/SuggestIntlRecords.lean";
+  if (["intlIntrinsic","intlIntrinsicPrototype"].includes(kind)) return "test262/SuggestIntlRecords.lean";
+  if (["intlUnbox"].includes(kind)) return "test262/SuggestIntlRecords.lean";
+  if (["intlCompare"].includes(kind)) return "test262/SuggestIntlRecords.lean";
+  if (["intlSegmentWalk"].includes(kind)) return "test262/SuggestIntlRecords.lean";
+  if (["intlSegmentFields"].includes(kind)) return "test262/SuggestIntlRecords.lean";
+  if (["intlSegmentEdge"].includes(kind)) return "test262/SuggestIntlRecords.lean";
+  if (["intlSegmentOffset","intlSegmentOffsetOne"].includes(kind)) return "test262/SuggestIntlRecords.lean";
+  if (["intlSegmentOptions"].includes(kind)) return "test262/SuggestIntlRecords.lean";
+  if (["intlSegmentString"].includes(kind)) return "test262/SuggestIntlRecords.lean";
+  if (["intlPluralSpecial","intlPluralBigIntDifference"].includes(kind)) return "test262/SuggestIntlRecords.lean";
+  if (["intlPluralText"].includes(kind)) return "test262/SuggestIntlRecords.lean";
+  if (["intlPluralDecimalDifference"].includes(kind)) return "test262/SuggestIntlRecords.lean";
+  if (["intlPluralMembers"].includes(kind)) return "test262/SuggestIntlRecords.lean";
+  if (["intlPluralOrder"].includes(kind)) return "test262/SuggestIntlRecords.lean";
+  if (["intlPluralNotation"].includes(kind)) return "test262/SuggestIntlRecords.lean";
   if (intlProfiles.has(kind)) return "test262/SuggestIntl.lean";
   if (["arrayOf","arrayOfHelper","arrayLocked","arrayLockedSloppy","arrayLockedStrict","arraySize","arraySizeRealm","arraySizeOrder","arraySizeOrderHints","arrayPrimitive","arraySequence","arraySequenceConstructor","arrayThis","arrayThisSloppy","arrayPrepare","arrayEffects","arrayInherited","arrayZero","arraySparse","arrayOrder","arrayBarrierSloppy","arrayDelete","arrayHolder","arrayFormals","arrayCreated","resourceMetadata","arrayLive","editionMetadata","atomicsMetadata","arrayBrands","arrayEdge","arrayEdgeCompare","arrayHost","arrayNeedle","arrayOffset","arrayProbesSloppy","resourceStack","resourceBrand","arrayHas","resourceConstruct","resourceIsConstructor","resourceInspect","arrayIncludes","arrayIncludesCompare","resourceTurn","resourceReject","arrayAt","resourceNewTarget","resourceTargetRealmCase","arrayCopy","arrayCopyCompare","arrayCopyOrder","arrayBorrow","arrayBorrowCompare","arrayHook","resourceEffect","resourceEffectAsync","resourceEffectMove","resourceEffectMoveAsync","resourceEffectOrder","arrayRangeAbrupt","resourceSymbols","resourceSymbolsRealm","resourceSymbolsProperties","arrayCut","arrayFlat","arrayFlatCompare","arrayFlatStrict","arrayFlatSpecies","arrayFlatSpeciesCompare","arrayFlatSpeciesProperties","suppression","suppressionProperties","suppressionConstructor","suppressionRealmCase","arrayFlatProxy","arrayFlatLike","arrayFlatLikeCompare","arrayFlatTyped","arrayAlphabet","arrayRatings","arraySortInvalid","arraySortHooks","arrayConcatItems","arrayConcatItemsCompare","arrayConcatItemsSloppy","arrayConcatProxy","arrayConcatCreate","arrayConcatCreateProperty","arrayConcatClass","arrayConcatAccess","arrayConcatProto","arrayConcatSparse","methodBuiltin","methodBuiltin26","methodConstructors"].includes(kind)) return "test262/SuggestMethods.lean";
   if (["keyedShapeProperties","keyedShapeConstructors","keyedAdderArray",
@@ -19204,6 +19809,18 @@ export function generalScriptProfile(helpers) {
 export function suggestionInputs(inventory, {proofOnly = false} = {}) {
   const candidates = [];
   for (const row of inventory.files.values()) {
+    const legacyPattern = legacyRegExpProfile(row.path);
+    if (legacyPattern) {
+      if (!proofOnly && row.path !== legacyRegExpMatchPath) continue;
+      route(row,legacyPattern);
+      candidates.push(JSON.stringify([row.path,legacyPattern,...split(inventory.read(row))]));
+      continue;
+    }
+    if (row.path === "test/annexB/language/expressions/template-literal/legacy-octal-escape-sequence-non-strict.js") {
+      route(row,"templateLegacyString");
+      candidates.push(JSON.stringify([row.path,"templateLegacyString",...split(inventory.read(row))]));
+      continue;
+    }
     if (ermClosedSite(row.path)) {
       route(row,"asyncErmClosed");
       candidates.push(JSON.stringify([row.path,"asyncErmClosed",...split(inventory.read(row))]));
@@ -21186,6 +21803,8 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
       continue;
     }
     if (!proofOnly && row.path === fallbackRealm) continue;
+    if (!proofOnly && intlPluralBigIntDifferenceSite(row.path)) continue;
+    if (!proofOnly && intlPluralDecimalDifferenceSite(row.path)) continue;
     if (intlFeaturePaths.has(row.path)) {
       const kind = intlFeaturePaths.get(row.path);
       route(row,kind);
@@ -21766,6 +22385,48 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     }
     if (offsetMismatchSite(row.path)) {
       const {profile} = offsetMismatchSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (stringSeriesSite(row.path)) {
+      const {profile} = stringSeriesSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (roundGuardSite(row.path)) {
+      const {profile} = roundGuardSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (relationsSite(row.path)) {
+      const {profile} = relationsSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (newRequiredSite(row.path)) {
+      const {profile} = newRequiredSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (parametersSite(row.path)) {
+      const {profile} = parametersSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (gregorianSite(row.path)) {
+      const {profile} = gregorianSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (partialSite(row.path)) {
+      const {profile} = partialSite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;

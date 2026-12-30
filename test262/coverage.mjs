@@ -40,6 +40,14 @@ import { intlDateStringSite, intlDateStringMetadata } from "./intl-date-string.m
 import { intlDateFractionSite, intlDateFractionMetadata } from "./intl-date-fraction.mjs";
 import { intlDateCollapseSite, intlDateCollapseMetadata } from "./intl-date-collapse.mjs";
 import { intlDateUpdateSite, intlDateUpdateMetadata } from "./intl-date-update.mjs";
+import { intlMathRangeSite, intlMathRangeMetadata } from "./intl-math-range.mjs";
+import { intlMathSingleSite, intlMathSingleMetadata } from "./intl-math-single.mjs";
+import { intlIntrinsicSite, intlIntrinsicMetadata } from "./intl-intrinsic.mjs";
+import { intlCompareSite, intlCompareMetadata } from "./intl-compare.mjs";
+import { intlSegmentWalkSite, intlSegmentWalkMetadata } from "./intl-segment-walk.mjs";
+import { intlSegmentEdgeSite, intlSegmentEdgeMetadata } from "./intl-segment-edge.mjs";
+import { intlSegmentOffsetSite, intlSegmentOffsetMetadata } from "./intl-segment-offset.mjs";
+import { intlSegmentStringSite, intlSegmentStringMetadata } from "./intl-segment-string.mjs";
 import { intlDurationDigitalSite, intlDurationDigitalMetadata } from "./intl-duration-digital.mjs";
 import { numeralSite, numeralMetadata } from "./intl-numeral.mjs";
 import { catalogNumbers } from "./intl-catalog-numbers.mjs";
@@ -51,6 +59,8 @@ import { intlTransformSite, intlTransformMetadata } from "./intl-transform.mjs";
 import { intlTagBaseSite, intlTagBaseMetadata } from "./intl-tag-base.mjs";
 import { intlUnicodeKeysSite, unicodeAliasDifference, intlUnicodeKeysMetadata } from "./intl-unicode-keys.mjs";
 import { intlDurationMixedSite, intlDurationMixedMetadata } from "./intl-duration-mixed.mjs";
+import { intlPluralBigIntDifferenceSite, intlPluralBigIntDifferenceMetadata, intlPluralSpecialSite, intlPluralSpecialMetadata } from "./intl-plural-exact.mjs";
+import { intlPluralDecimalDifferenceSite, intlPluralDecimalDifferenceMetadata } from "./intl-plural-decimal-difference.mjs";
 import { intlDurationSplitSite, intlDurationSplitMetadata } from "./intl-duration-split.mjs";
 import { intlDurationPrecisionSite, intlDurationPrecisionMetadata } from "./intl-duration-clock.mjs";
 import { intlDurationSeparatorSite, intlDurationSeparatorMetadata } from "./intl-duration-digital.mjs";
@@ -87,6 +97,7 @@ import { immutableFeature, immutableFlag, immutableNode,
 import { upsertProfile, upsertPath, upsertMetadata } from "./upsert.mjs";
 import { temporalNode, temporalProfile, temporalMetadata } from "./temporal.mjs";
 import { cyclePath, cycleProfile, validateCycle } from "./import-cycle.mjs";
+import { legacyRegExpDifferences, legacyRegExpProfile, legacyRegExpProfiles, validateLegacyRegExp } from "./regexp-legacy-review.mjs";
 import { allDatePaths, validateDate } from "./date-reentry.mjs";
 import { reentryPaths, validateReentry } from "./iterator-reentry.mjs";
 import { bindingPath, typedPath, validateBinding } from "./binding-resolution.mjs";
@@ -162,6 +173,11 @@ function add(group, row, proved) {
 // Check the same routing policy on source rows before launching proofs
 // and independently on the submitted receipts during collection.
 export function differenceMetadata(row,profile) {
+  if (legacyRegExpProfile(row.path) || legacyRegExpProfiles.includes(profile)) {
+    validateLegacyRegExp(row,profile);
+    assert.ok(legacyRegExpDifferences.includes(row.path),row.path);
+    return;
+  }
   if (decoratorProfile(row.path) || profile.startsWith("decorator")) {
     assert.notEqual(profile,"decoratorYield",row.path);
     return validateDecorator(row,profile);
@@ -291,6 +307,10 @@ export function differenceMetadata(row,profile) {
     intlTagAliasMetadata(row,profile);
   } else if (profile === "intlDurationMixed") {
     intlDurationMixedMetadata(row,profile);
+  } else if (profile === "intlPluralBigIntDifference") {
+    intlPluralBigIntDifferenceMetadata(row,profile);
+  } else if (profile === "intlPluralDecimalDifference") {
+    intlPluralDecimalDifferenceMetadata(row,profile);
   } else if (profile === "intlDurationSplit") {
     intlDurationSplitMetadata(row,profile);
   } else if (profile === "intlDurationPrecision") {
@@ -369,6 +389,14 @@ const measuredProfiles = [
   [intlDateFractionSite, ["intlDateFraction"], intlDateFractionMetadata, "dateFraction"],
   [intlDateCollapseSite, ["intlDateCollapse"], intlDateCollapseMetadata, "dateCollapse"],
   [intlDateUpdateSite, ["intlDateUpdate"], intlDateUpdateMetadata, "dateUpdate"],
+  [intlMathRangeSite, ["intlMathRange"], intlMathRangeMetadata, "mathRange"],
+  [intlMathSingleSite, ["intlMathSingle","intlMathSingleNaN"], intlMathSingleMetadata, "mathNaN", "intlMathSingleNaN"],
+  [intlIntrinsicSite, ["intlIntrinsic","intlIntrinsicPrototype"], intlIntrinsicMetadata, "intrinsicOptions", "intlIntrinsicPrototype"],
+  [intlCompareSite, ["intlCompare"], intlCompareMetadata, "compareData"],
+  [intlSegmentWalkSite, ["intlSegmentWalk"], intlSegmentWalkMetadata, "segmentWalkData"],
+  [intlSegmentEdgeSite, ["intlSegmentEdge"], intlSegmentEdgeMetadata, "segmentEdgeData"],
+  [intlSegmentOffsetSite, ["intlSegmentOffset","intlSegmentOffsetOne"], intlSegmentOffsetMetadata, "segmentOffsetData", "intlSegmentOffsetOne"],
+  [intlSegmentStringSite, ["intlSegmentString"], intlSegmentStringMetadata, "segmentStringData"],
   [intlDurationDigitalSite, ["intlDurationDigital"], intlDurationDigitalMetadata, "durationDigital"],
   [numeralSite, ["intlNumeral"], numeralMetadata, "numeralData"],
   [catalogDisplaySite, ["intlCatalogDisplayHelper"], catalogDisplayMetadata, "catalogData"],
@@ -407,6 +435,10 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     assert.ok(!byPath.has(proof.path), "duplicate proof " + proof.path);
     const row = inventory.files.get(proof.path);
     assert.ok(row, "foreign proof " + proof.path);
+    if (legacyRegExpProfile(row.path) || legacyRegExpProfiles.includes(proof.profile)) {
+      validateLegacyRegExp(row,proof.profile);
+      assert.equal(separate.includes(proof),legacyRegExpDifferences.includes(row.path),row.path);
+    }
     if (decoratorProfile(row.path) || proof.profile.startsWith("decorator")) {
       assert.ok(separate.includes(proof),"reserved decorator disagreement " + row.path);
       validateDecorator(row,proof.profile);
@@ -422,6 +454,18 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     if (intlDurationMixedSite(row.path) || proof.profile === "intlDurationMixed") {
       intlDurationMixedMetadata(row,proof.profile);
       assert.ok(separate.includes(proof),"mixed duration disagreement " + row.path);
+    }
+    if (intlPluralBigIntDifferenceSite(row.path) || proof.profile === "intlPluralBigIntDifference") {
+      intlPluralBigIntDifferenceMetadata(row,proof.profile);
+      assert.ok(separate.includes(proof),"PluralRules edition disagreement " + row.path);
+    }
+    if (intlPluralSpecialSite(row.path) || proof.profile === "intlPluralSpecial") {
+      intlPluralSpecialMetadata(row,proof.profile);
+      assert.ok(proofs.includes(proof),row.path);
+    }
+    if (intlPluralDecimalDifferenceSite(row.path) || proof.profile === "intlPluralDecimalDifference") {
+      intlPluralDecimalDifferenceMetadata(row,proof.profile);
+      assert.ok(separate.includes(proof),"intlPluralDecimalDifference disagreement " + row.path);
     }
     if (intlDurationSplitSite(row.path) || proof.profile === "intlDurationSplit") {
       intlDurationSplitMetadata(row,proof.profile);
@@ -541,6 +585,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     divergences.variants += row.modes.length;
   }
   for (const path of byPath.keys()) {
+    assert.ok(!legacyRegExpDifferences.includes(path),"unexpected legacy RegExp credit " + path);
     assert.notEqual(path,superOrderPath,"unexpected super call credit");
     assert.ok(!classLabelDifferences.includes(path),"unexpected class label credit");
     assert.ok(!globalBridgeDifferencePaths.includes(path),"unexpected global declaration credit");

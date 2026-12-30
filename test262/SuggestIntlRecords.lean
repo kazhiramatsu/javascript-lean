@@ -44,6 +44,23 @@ import Test262IntlDateFraction
 import Test262IntlDateCollapse
 import Test262IntlDateUpdate
 import Test262IntlDateCalendar
+import Test262IntlMathRange
+import Test262IntlMathSingle
+import Test262IntlIntrinsic
+import Test262IntlUnbox
+import Test262IntlCompare
+import Test262IntlSegmentWalk
+import Test262IntlSegmentFields
+import Test262IntlSegmentEdge
+import Test262IntlSegmentOffset
+import Test262IntlSegmentOptions
+import Test262IntlSegmentString
+import Test262IntlPluralExact
+import Test262IntlPluralText
+import Test262IntlPluralDecimal
+import Test262IntlPluralMembers
+import Test262IntlPluralOrder
+import Test262IntlPluralNotation
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -374,6 +391,132 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlDateCalendar.lexAll body | none
     let xs ← IntlDateCalendar.parse ts
     guard (IntlDateCalendar.verify xs)
+    return kind
+  | ["intlMathRange"] => do
+    guard (headerOK header)
+    let .ok ts := IntlMathRange.lexAll body | none
+    let xs ← IntlMathRange.parse ts
+    guard (IntlMathRange.verify xs)
+    return kind
+  | ["intlMathSingle"] => do
+    guard (headerOK header)
+    let .ok ts := IntlMathSingle.lexAll body | none
+    let xs ← IntlMathSingle.parse ts
+    guard (IntlMathSingle.verify false xs)
+    return kind
+  | ["intlMathSingleNaN"] => do
+    guard (headerOK header)
+    let .ok ts := IntlMathSingle.lexAll body | none
+    let xs ← IntlMathSingle.parse ts
+    guard (IntlMathSingle.verify true xs)
+    return kind
+  | ["intlIntrinsic"] => do
+    guard (headerOK header)
+    let .ok ts := IntlIntrinsic.lexAll body | none
+    let xs ← IntlIntrinsic.parse ts
+    guard (IntlIntrinsic.verify false xs)
+    return kind
+  | ["intlIntrinsicPrototype"] => do
+    guard (headerOK header)
+    let .ok ts := IntlIntrinsic.lexAll body | none
+    let xs ← IntlIntrinsic.parse ts
+    guard (IntlIntrinsic.verify true xs)
+    return kind
+  | ["intlUnbox"] => do
+    guard (headerOK header)
+    let .ok ts := IntlUnbox.lexAll body | none
+    let xs ← IntlUnbox.parse ts
+    guard (IntlUnbox.verify xs)
+    return kind
+  | ["intlCompare"] => do
+    guard (headerOK header)
+    let .ok ts := IntlCompare.lexAll body | none
+    let xs ← IntlCompare.parse ts
+    guard (IntlCompare.verify xs)
+    return kind
+  | ["intlSegmentWalk"] => do
+    guard (headerOK header)
+    let .ok ts := IntlSegmentWalk.lexAll body | none
+    let xs ← IntlSegmentWalk.parse ts
+    guard (IntlSegmentWalk.verify xs)
+    return kind
+  | ["intlSegmentFields"] => do
+    guard (headerOK header)
+    let .ok ts := IntlSegmentFields.lexAll body | none
+    let xs ← IntlSegmentFields.parse ts
+    guard (IntlSegmentFields.verify xs)
+    return kind
+  | ["intlSegmentEdge"] => do
+    guard (headerOK header)
+    let .ok ts := IntlSegmentEdge.lexAll body | none
+    let xs ← IntlSegmentEdge.parse ts
+    guard (IntlSegmentEdge.verify xs)
+    return kind
+  | ["intlSegmentOffset"] => do
+    guard (headerOK header)
+    let .ok ts := IntlSegmentOffset.lexAll body | none
+    let xs ← IntlSegmentOffset.parse ts
+    guard (IntlSegmentOffset.verify false xs)
+    return kind
+  | ["intlSegmentOffsetOne"] => do
+    guard (headerOK header)
+    let .ok ts := IntlSegmentOffset.lexAll body | none
+    let xs ← IntlSegmentOffset.parse ts
+    guard (IntlSegmentOffset.verify true xs)
+    return kind
+  | ["intlSegmentOptions"] => do
+    guard (headerOK header)
+    let .ok ts := IntlSegmentOptions.lexAll body | none
+    let xs ← IntlSegmentOptions.parse ts
+    guard (IntlSegmentOptions.verify xs)
+    return kind
+  | ["intlSegmentString"] => do
+    guard (headerOK header)
+    let .ok ts := IntlSegmentString.lexAll body | none
+    let xs ← IntlSegmentString.parse ts
+    guard (IntlSegmentString.verify xs)
+    return kind
+  | ["intlPluralSpecial"] => do
+    guard (headerOK header)
+    let .ok ts := IntlPluralExact.lexAll body | none
+    let xs ← IntlPluralExact.parse ts
+    guard (IntlPluralExact.certify false xs)
+    return kind
+  | ["intlPluralBigIntDifference"] => do
+    guard (headerOK header)
+    let .ok ts := IntlPluralExact.lexAll body | none
+    let xs ← IntlPluralExact.parse ts
+    guard (IntlPluralExact.certify true xs)
+    return kind
+  | ["intlPluralText"] => do
+    guard (headerOK header)
+    let .ok ts := IntlPluralText.lexAll body | none
+    let xs ← IntlPluralText.parse ts
+    guard (IntlPluralText.verify xs)
+    return kind
+  | ["intlPluralDecimalDifference"] => do
+    guard (headerOK header)
+    let .ok ts := IntlPluralDecimal.lexAll body | none
+    let xs ← IntlPluralDecimal.parse ts
+    guard (IntlPluralDecimal.verify xs)
+    return kind
+  | ["intlPluralMembers"] => do
+    guard (headerOK header)
+    let .ok ts := IntlPluralMembers.lexAll body | none
+    let xs ← IntlPluralMembers.parse ts
+    guard (IntlPluralMembers.verify xs)
+    return kind
+  | ["intlPluralOrder"] => do
+    guard (headerOK header)
+    let .ok ts := IntlPluralOrder.lexAll body | none
+    let xs ← IntlPluralOrder.parse ts
+    guard (IntlPluralOrder.verify xs)
+    return kind
+  | ["intlPluralNotation"] => do
+    guard (headerOK header)
+    let .ok ts := IntlPluralNotation.lexAll body | none
+    let xs ← IntlPluralNotation.parse ts
+    guard (IntlPluralNotation.verify xs)
     return kind
   | ["intlIgnored"] => do
     guard (headerOK header)

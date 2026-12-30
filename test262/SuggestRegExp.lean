@@ -1,25 +1,4 @@
-import Test262RegExpCharacterClasses
-import Test262RegExpDirectional
-import Test262RegExpDirectionalVar
-import Test262RegExpMeasured
-import Test262RegExpReferences
-import Test262RegExpPairKeys
-import Test262RegExpResultProbe
-import Test262RegExpOwnGroups
-import Test262RegExpGroupOrder
-import Test262RegExpMatchSlots
-import Test262RegExpMatchDepth
-import Test262RegExpNamedSeparator
-import Test262RegExpNamedIterator
 import Test262RegExpReceiver
-import Test262RegExpUnicodeRows
-import Test262RegExpCaptureReset
-import Test262RegExpFoldClassCertified
-import Test262RegExpFoldEdge
-import Test262RegExpFoldMatrix
-import Test262RegExpFoldIntervals
-import Test262RegExpCaseProbe
-import Test262RegExpCaseTable
 import Test262RegExpStrictReset
 import Test262RegExpGlobalUpdate
 import Test262RegExpReplaceCounter
@@ -70,6 +49,12 @@ import Test262RegExpRawUnits
 import Test262RegExpUnitEscape
 import Test262RegExpPointReference
 import Test262RegExpUGrammar
+import Test262MethodTraitProbe
+import Test262RegExpLocked
+import Test262RegExpForeignStatic
+import Test262RegExpExecColumns
+import Test262RegExpShadowDescriptor
+import Test262RegExpBufferQuantifier
 import Test262RegExpPrototypeForeign
 import Test262RegExpPrototypeSurface
 import Test262RegExpInstanceStorage
@@ -83,136 +68,11 @@ open JsProof.Test262 JsProof.Values
 
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
-  | ["regExpCharacterClasses"] => do
-    guard (headerOK header)
-    let .ok ts := RegExpCharacterClasses.lexAll body | none
-    let p ← RegExpCharacterClasses.parse ts
-    guard (RegExpCharacterClasses.check p)
-    return kind
-  | ["regExpDirectional"] => do
-    guard (headerOK header)
-    let .ok ts := RegExpDirectional.lexAll body | none
-    let p ← RegExpDirectional.parse ts
-    guard (RegExpDirectional.check p)
-    return kind
-  | ["regExpDirectionalVar"] => do
-    guard (headerOK header)
-    let .ok ts := RegExpDirectionalVar.lexAll body | none
-    let p ← RegExpDirectionalVar.parse ts
-    guard (RegExpDirectionalVar.check p)
-    return kind
-  | ["regExpMeasured"] => do
-    guard (headerOK header)
-    let .ok ts := RegExpMeasured.lexAll body | none
-    let p ← RegExpMeasured.parse ts
-    guard (RegExpMeasured.check p)
-    return kind
-  | ["regExpReferences"] => do
-    guard (headerOK header)
-    let .ok ts := RegExpReferences.lexAll body | none
-    let p ← RegExpReferences.parse ts
-    guard (RegExpReferences.check p)
-    return kind
-  | ["regExpPairKeys"] => do
-    guard (headerOK header)
-    let .ok ts := RegExpPairKeys.lexAll body | none
-    let p ← RegExpPairKeys.parse ts
-    guard (RegExpPairKeys.check p)
-    return kind
-  | ["regExpResultProbe"] => do
-    guard (headerOK header)
-    let .ok ts := RegExpResultProbe.lexAll body | none
-    let p ← RegExpResultProbe.parse ts
-    guard (RegExpResultProbe.check p)
-    return kind
-  | ["regExpOwnGroups"] => do
-    guard (headerOK header)
-    let .ok ts := RegExpOwnGroups.lexAll body | none
-    let p ← RegExpOwnGroups.parse ts
-    guard (RegExpOwnGroups.check p)
-    return kind
-  | ["regExpGroupOrder"] => do
-    guard (headerOK header)
-    let .ok ts := RegExpGroupOrder.lexAll body | none
-    let p ← RegExpGroupOrder.parse ts
-    guard (RegExpGroupOrder.check p)
-    return kind
-  | ["regExpMatchSlots"] => do
-    guard (headerOK header)
-    let .ok ts := RegExpMatchSlots.lexAll body | none
-    let p ← RegExpMatchSlots.parse ts
-    guard (RegExpMatchSlots.check p)
-    return kind
-  | ["regExpMatchDepth"] => do
-    guard (headerOK header)
-    let .ok ts := RegExpMatchDepth.lexAll body | none
-    let p ← RegExpMatchDepth.parse ts
-    guard (RegExpMatchDepth.check p)
-    return kind
-  | ["regExpNamedSeparator"] => do
-    guard (headerOK header)
-    let .ok ts := RegExpNamedSeparator.lexAll body | none
-    let p ← RegExpNamedSeparator.parse ts
-    guard (RegExpNamedSeparator.check p)
-    return kind
-  | ["regExpNamedIterator"] => do
-    guard (headerOK header)
-    let .ok ts := RegExpNamedIterator.lexAll body | none
-    let p ← RegExpNamedIterator.parse ts
-    guard (RegExpNamedIterator.check p)
-    return kind
   | ["regExpReceiver"] => do
     guard (headerOK header)
     let .ok ts := RegExpReceiver.lexAll body | none
     let p ← RegExpReceiver.parse ts
     guard (RegExpReceiver.check p)
-    return kind
-  | ["regExpUnicodeRows"] => do
-    guard (headerOK header)
-    let .ok ts := RegExpUnicodeRows.lexAll body | none
-    let p ← RegExpUnicodeRows.parse ts
-    guard (RegExpUnicodeRows.check p)
-    return kind
-  | ["regExpCaptureReset"] => do
-    guard (headerOK header)
-    let .ok ts := RegExpCaptureReset.lexAll body | none
-    let p ← RegExpCaptureReset.parse ts
-    guard (RegExpCaptureReset.check p)
-    return kind
-  | ["regExpFoldClass"] => do
-    guard (headerOK header)
-    let .ok ts := RegExpFoldClass.lexAll body | none
-    let p ← RegExpFoldClass.parse ts
-    guard (RegExpFoldClass.check p)
-    return kind
-  | ["regExpFoldEdge"] => do
-    guard (headerOK header)
-    let .ok ts := RegExpFoldEdge.lexAll body | none
-    let p ← RegExpFoldEdge.parse ts
-    guard (RegExpFoldEdge.check p)
-    return kind
-  | ["regExpFoldMatrix"] => do
-    guard (headerOK header)
-    let ok ← RegExpFoldMatrix.candidate body
-    guard ok
-    return kind
-  | ["regExpFoldIntervals"] => do
-    guard (headerOK header)
-    let .ok ts := RegExpFoldIntervals.lexAll body | none
-    let p ← RegExpFoldIntervals.parse ts
-    guard (RegExpFoldIntervals.check p)
-    return kind
-  | ["regExpCaseProbe"] => do
-    guard (headerOK header)
-    let .ok ts := RegExpCaseProbe.lexAll body | none
-    let p ← RegExpCaseProbe.parse ts
-    guard (RegExpCaseProbe.check p)
-    return kind
-  | ["regExpCaseTable"] => do
-    guard (headerOK header)
-    let .ok ts := RegExpCaseTable.lexAll body | none
-    let p ← RegExpCaseTable.parse ts
-    guard (RegExpCaseTable.check p)
     return kind
   | ["regExpStrictReset"] => do
     guard (headerOK header)
@@ -513,6 +373,42 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := RegExpUGrammar.lexAll body | none
     let p ← RegExpUGrammar.parse ts
     guard (RegExpUGrammar.check p)
+    return kind
+  | ["methodTraitProbe"] => do
+    guard (headerOK header)
+    let .ok ts := MethodTraitProbe.lexAll body | none
+    let p ← MethodTraitProbe.parse ts
+    guard (MethodTraitProbe.check p)
+    return kind
+  | ["regExpLocked"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpLocked.lexAll body | none
+    let p ← RegExpLocked.parse ts
+    guard (RegExpLocked.check p)
+    return kind
+  | ["regExpForeignStatic"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpForeignStatic.lexAll body | none
+    let p ← RegExpForeignStatic.parse ts
+    guard (RegExpForeignStatic.check p)
+    return kind
+  | ["regExpExecColumns"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpExecColumns.lexAll body | none
+    let p ← RegExpExecColumns.parse ts
+    guard (RegExpExecColumns.check p)
+    return kind
+  | ["regExpShadowDescriptor"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpShadowDescriptor.lexAll body | none
+    let p ← RegExpShadowDescriptor.parse ts
+    guard (RegExpShadowDescriptor.check p)
+    return kind
+  | ["regExpBufferQuantifier"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpBufferQuantifier.lexAll body | none
+    let p ← RegExpBufferQuantifier.parse ts
+    guard (RegExpBufferQuantifier.check p)
     return kind
   | ["regExpPrototypeForeign"] => do
     guard (headerOK header)

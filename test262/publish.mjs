@@ -20,6 +20,8 @@ import { emptyEraConflict } from "./temporal-era-validation.mjs";
 import { fallbackConflict } from "./temporal-calendar-fallback.mjs";
 import { wideDuration } from "./temporal-duration-limit.mjs";
 import { concatStepPath } from "./iterator-concat.mjs";
+import { legacyRegExpDifferences } from "./regexp-legacy-review.mjs";
+import { regExpLegacyAccessRevision } from "./regexp-legacy-access.mjs";
 import { allDatePaths, legacyDatePaths } from "./date-reentry.mjs";
 import { reentryPaths, reentryMessage } from "./iterator-reentry.mjs";
 import { bindingPath, typedPath } from "./binding-resolution.mjs";
@@ -57,6 +59,8 @@ import { regionInfoDifference, intlRegionMessage } from "./intl-region.mjs";
 import { serviceDifference, serviceMessage, catalogZoneDifference } from "./intl-catalog-display.mjs";
 import { intlTagAliasProfile, intlTagAliasDifferenceMessage } from "./intl-tag-alias.mjs";
 import { intlDurationMixedSite } from "./intl-duration-mixed.mjs";
+import { intlPluralBigIntDifferenceSite } from "./intl-plural-exact.mjs";
+import { intlPluralDecimalDifferenceSite } from "./intl-plural-decimal-difference.mjs";
 import { intlDurationSplitSite } from "./intl-duration-split.mjs";
 import { intlDurationPrecisionSite } from "./intl-duration-clock.mjs";
 import { intlDurationSeparatorSite } from "./intl-duration-digital.mjs";
@@ -301,6 +305,38 @@ export function markdown(summary, series, pages) {
     ...(summary.dateUpdate?.files ? [
       "**" + format(summary.dateUpdate.files) + " files** (" + format(summary.dateUpdate.variants) +
       " variants) assume a UTC clock with room for a date update. Both endpoint orders use the mutated Date value.", "",
+    ] : []),
+    ...(summary.mathRange?.files ? [
+      "**" + format(summary.mathRange.files) + " files** (" + format(summary.mathRange.variants) +
+      " variants) check both endpoint conversions and the result type independently of localized output.", "",
+    ] : []),
+    ...(summary.mathNaN?.files ? [
+      "**" + format(summary.mathNaN.files) + " file** (" + format(summary.mathNaN.variants) +
+      " variants) requires the observed locale to supply the checked NaN parts.", "",
+    ] : []),
+    ...(summary.intrinsicOptions?.files ? [
+      "**" + format(summary.intrinsicOptions.files) + " files** (" + format(summary.intrinsicOptions.variants) +
+      " variants) check null-prototype locale options under explicit locale and collation conditions.", "",
+    ] : []),
+    ...(summary.compareData?.files ? [
+      "**" + format(summary.compareData.files) + " files** (" + format(summary.compareData.variants) +
+      " variants) require stable default collation on the tested strings, verified on fresh collators.", "",
+    ] : []),
+    ...(summary.segmentWalkData?.files ? [
+      "**" + format(summary.segmentWalkData.files) + " files** (" + format(summary.segmentWalkData.variants) +
+      " variants) check independent Segmenter iterators on one-unit ASCII boundaries.", "",
+    ] : []),
+    ...(summary.segmentEdgeData?.files ? [
+      "**" + format(summary.segmentEdgeData.files) + " files** (" + format(summary.segmentEdgeData.variants) +
+      " variants) depend on the number of spans at the requested segment granularities. Preflight checks these conditions for the default locale.", "",
+    ] : []),
+    ...(summary.segmentOffsetData?.files ? [
+      "**" + format(summary.segmentOffsetData.files) + " file** (" + format(summary.segmentOffsetData.variants) +
+      " variants) depends on the segmentation of `a c` in the default locale. Preflight checks the span lengths for all four calls.", "",
+    ] : []),
+    ...(summary.segmentStringData?.files ? [
+      "**" + format(summary.segmentStringData.files) + " files** (" + format(summary.segmentStringData.variants) +
+      " variants) depends on the first word boundary of the converted strings for English. Preflight checks those widths.", "",
     ] : []),
     ...(summary.durationDigital?.files ? [
       "**" + format(summary.durationDigital.files) + " files** (" + format(summary.durationDigital.variants) +
@@ -1142,6 +1178,21 @@ export function differences(summary, rows) {
       "and throws RangeError at the format call before the third assertion. Both modes repeat the failure " +
       "in fresh realms and check the reads of the duration record.");
   }
+  const pluralBigInts = normal.filter(r => intlPluralBigIntDifferenceSite(r.path));
+  if (pluralBigInts.length) {
+    lines.push("", "## PluralRules BigInt arguments", "",
+      "The 2026 edition converts BigInts to exact mathematical values. The 2025 edition uses ToNumber and throws TypeError. " +
+      "Node.js 25.2.1 follows the earlier conversion at the first BigInt argument in each Script mode.", "");
+    for (const r of pluralBigInts)
+      lines.push("- [" + r.path.split("/").slice(-2).join("/") + "](" + link + r.path + ")");
+  }
+  const intlPluralDecimalDifference = normal.filter(r => intlPluralDecimalDifferenceSite(r.path));
+  if (intlPluralDecimalDifference.length) {
+    lines.push("", "## PluralRules and exact decimal strings", "",
+      "With `ceil` and zero fraction digits, the string `1.0000000000000001` rounds to 2 in the 2026 edition. Its Number literal rounds to 1 before plural selection. Node.js 25.2.1 returns `one` for both inputs, following the earlier conversion. The second comparison fails in both Script modes.", "");
+    for (const r of intlPluralDecimalDifference)
+      lines.push("- [" + r.path.split("/").slice(-2).join("/") + "](" + link + r.path + ")");
+  }
   for (const r of normal.filter(r => intlDurationSplitSite(r.path))) {
     lines.push("", "## Split duration fields at the last valid nanosecond", "",
       "The [split-field test](" + link + r.path + ") checks both signs and 21 ways of decomposing the limit. " +
@@ -1201,6 +1252,24 @@ export function differences(summary, rows) {
         r.modes.join(", ") + " | " + firstDayMessage(r.path) + " |");
     }
   }
+  const legacyRegexps = normal.filter(r => legacyRegExpDifferences.includes(r.path));
+  if (legacyRegexps.length) {
+    lines.push("", "## Legacy RegExp proposal", "",
+      "Lean checks the [pinned proposal](https://github.com/tc39/proposal-regexp-legacy-features/blob/" +
+      regExpLegacyAccessRevision + "/README.md) for these legacy APIs. " +
+      "Node.js 25.2.1 and 26.15.1 both stop at the same assertion in each Script mode. " +
+      "The table records the first failure. Separate probes continue across all keys and receiver forms.", "",
+      "| Upstream source | Modes | Proposal | Both Node.js runtimes |",
+      "| --- | --- | --- | --- |");
+    for (const r of legacyRegexps) {
+      const descriptor = r.path.endsWith("/prop-desc.js");
+      const compile = r.path.includes("/compile/");
+      const name = r.path.split("/").slice(-2).join("/");
+      lines.push("| [" + name + "](" + link + r.path + ") | " + r.modes.join(", ") +
+        " | " + (descriptor ? "No setter" : "TypeError from the calling realm") +
+        " | " + (descriptor ? "Setter is present" : compile ? "Returns the receiver" : "Getter returns a string") + " |");
+    }
+  }
   const folded = normal.filter(r => regExpSetFoldPath(r.path));
   if (folded.length) {
     lines.push("", "## Case folding with Unicode sets", "",
@@ -1253,8 +1322,8 @@ export function differences(summary, rows) {
   for (const r of normal) {
     if (stackAccessProfile(r.path) || typedImmutableUint8Profile(r.path) || uint8LimitDifference(r.path) || r.path === emptySharedPath || r.path === atomicLockFreePath || r.path === annexNestedPath || exportedResource(r.path) || atomicCapturedProfile(r.path) || atomicRevalidateDifference(r.path) || withResizeDifference(r.path) || deferredCallPath(r.path) || r.path === bindingPath || r.path === typedPath ||
         r.path === shadowOrdinaryPath || r.path === shadowExportPath || r.path === usingConstantDifference || r.path === disposeDifference || emptyEraConflict(r.path) || fallbackConflict(r.path) || r.path === wideDuration || r.path === superOrderPath || classLabelDifferences.includes(r.path) || globalBridgeDifferencePaths.includes(r.path) || timeConflict(r.path) || r.path === fallbackRealm || r.path === repeatedMonth || zoneConflict(r.path) || r.path === concatStepPath || r.path === uninitializedDelete || allDatePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
-        r.path === concatLimit || environmentChange(r.path) || keyProfile(r.path) || changedProperty(r.path) ||
-        publicationPath(r.path) || tailPositionPath(r.path) || callTailPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || mathSumProfile(r.path) || regionInfoDifference(r.path) || serviceDifference(r.path) || catalogZoneDifference(r.path) || intlDurationMixedSite(r.path) || intlDurationSplitSite(r.path) || intlDurationPrecisionSite(r.path) || intlDurationSeparatorSite(r.path) || intlDateOffsetDifferenceSite(r.path) || intlKeywordDifferenceSite(r.path) || intlTagAliasProfile(r.path) === "intlTagAliasYes" || unicodeAliasDifference(r.path) || firstDayDifference(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || decoratorProfile(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
+        legacyRegExpDifferences.includes(r.path) || r.path === concatLimit || environmentChange(r.path) || keyProfile(r.path) || changedProperty(r.path) ||
+        publicationPath(r.path) || tailPositionPath(r.path) || callTailPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || mathSumProfile(r.path) || regionInfoDifference(r.path) || serviceDifference(r.path) || catalogZoneDifference(r.path) || intlDurationMixedSite(r.path) || intlPluralBigIntDifferenceSite(r.path) || intlPluralDecimalDifferenceSite(r.path) || intlDurationSplitSite(r.path) || intlDurationPrecisionSite(r.path) || intlDurationSeparatorSite(r.path) || intlDateOffsetDifferenceSite(r.path) || intlKeywordDifferenceSite(r.path) || intlTagAliasProfile(r.path) === "intlTagAliasYes" || unicodeAliasDifference(r.path) || firstDayDifference(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || decoratorProfile(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
         proxyWithDiagnostics.has(r.path)) continue;
     const name = r.path.split("/").slice(2).join("/");
     assert.match(name, /^(expressions|statements)\/class\/elements\/escaped-(get|set)-field-asi-before-[a-z-]+\.js$/);

@@ -21,6 +21,7 @@ import { preflightIntlResultOrder, traceIntlResultOrder } from "./intl-result-or
 import { traceIntlOrderObserver } from "./intl-order-observer.mjs";
 import { checkPreviousResolution, numberCatalogMetadata, observeNumberCatalog } from "./intl-catalog-numbers.mjs";
 import { preflightIntlEmptyOptions, traceIntlEmptyOptions, emptyOptionsCompletion } from "./intl-empty-options.mjs";
+import { preflightIntlPluralNotation, traceIntlPluralNotation, intlPluralNotationCount } from "./intl-plural-notation.mjs";
 import { intlPluralProfile, intlOptionMetadata } from "./intl-native.mjs";
 import { traceIntlOptions } from "./intl-options.mjs";
 import { upsertMetadata } from "./upsert.mjs";
@@ -116,6 +117,13 @@ import { relativeZoneSite, observeRelativeZone } from "./temporal-relative-zone.
 import { zoneTypesSite, observeZoneTypes } from "./temporal-zone-types.mjs";
 import { offsetTypesSite, observeOffsetTypes } from "./temporal-offset-types.mjs";
 import { offsetMismatchSite, observeOffsetMismatch } from "./temporal-offset-mismatch.mjs";
+import { stringSeriesSite, observeStringSeries } from "./temporal-string-series.mjs";
+import { roundGuardSite, observeRoundGuard } from "./temporal-round-guard.mjs";
+import { relationsSite, observeRelations } from "./temporal-relations.mjs";
+import { newRequiredSite, observeNewRequired } from "./temporal-new-required.mjs";
+import { parametersSite, observeParameters } from "./temporal-parameters.mjs";
+import { gregorianSite, observeGregorian } from "./temporal-gregorian.mjs";
+import { partialSite, observePartial } from "./temporal-partial.mjs";
 import { precisionSite, observePrecision } from "./temporal-precision.mjs";
 import { durationOperandSite, observeDurationOperand } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite, observeFractionalFields } from "./temporal-fractional-fields.mjs";
@@ -259,6 +267,14 @@ const profiles = {
   temporalZoneTypes: [],
   temporalOffsetTypes: [],
   temporalOffsetMismatch: [],
+  temporalStringSeries: [],
+  temporalStringSeriesHelper: ["temporalHelpers.js"],
+  temporalRoundGuard: [],
+  temporalRelations: [],
+  temporalNewRequired: [],
+  temporalParameters: ["temporalHelpers.js"],
+  temporalGregorian: [],
+  temporalPartial: [],
   temporalPrecision: [],
   temporalPrecisionHelper: ["temporalHelpers.js"],
   temporalPrecisionCompare: ["compareArray.js","temporalHelpers.js"],
@@ -665,6 +681,34 @@ export function temporalMetadata(row,profile) {
     const site = offsetMismatchSite(path);
     assert.equal(site?.profile,profile,path);
     assert.deepEqual(row.features,site.features,path);
+  } else if (stringSeriesSite(path) || profile === "temporalStringSeries" || profile === "temporalStringSeriesHelper") {
+    const site = stringSeriesSite(path);
+    assert.equal(site?.profile,profile,path);
+    assert.deepEqual(row.features,site.features,path);
+  } else if (roundGuardSite(path) || profile === "temporalRoundGuard") {
+    const site = roundGuardSite(path);
+    assert.equal(site?.profile,profile,path);
+    assert.deepEqual(row.features,site.features,path);
+  } else if (relationsSite(path) || profile === "temporalRelations") {
+    const site = relationsSite(path);
+    assert.equal(site?.profile,profile,path);
+    assert.deepEqual(row.features,site.features,path);
+  } else if (newRequiredSite(path) || profile === "temporalNewRequired") {
+    const site = newRequiredSite(path);
+    assert.equal(site?.profile,profile,path);
+    assert.deepEqual(row.features,site.features,path);
+  } else if (parametersSite(path) || profile === "temporalParameters") {
+    const site = parametersSite(path);
+    assert.equal(site?.profile,profile,path);
+    assert.deepEqual(row.features,site.features,path);
+  } else if (gregorianSite(path) || profile === "temporalGregorian") {
+    const site = gregorianSite(path);
+    assert.equal(site?.profile,profile,path);
+    assert.deepEqual(row.features,site.features,path);
+  } else if (partialSite(path) || profile === "temporalPartial") {
+    const site = partialSite(path);
+    assert.equal(site?.profile,profile,path);
+    assert.deepEqual(row.features,site.features,path);
   } else if (precisionSite(path) || profile === "temporalPrecisionCompare" || profile === "temporalPrecision" || profile === "temporalPrecisionHelper") {
     const site = precisionSite(path);
     assert.equal(site?.profile,profile,path);
@@ -758,7 +802,7 @@ export function temporalMetadata(row,profile) {
     (["temporalSpanSeries","temporalPrecision","temporalClock","temporalDefault","temporalAccessor","temporalJsonRender","temporalLocaleFormat","temporalStyleCheck","temporalFractionalDigits","temporalDisplayTable"].includes(profile) && feature === "BigInt") ||
     (["temporalTypes","temporalPrimitiveOptions","temporalCalendar","temporalCalendarInput","temporalWrong","temporalZoneWrong","temporalZoneTypes"].includes(profile) && (feature === "Symbol" || feature === "BigInt")) ||
     (profile === "temporalIntlCalendar" && feature === "Intl.Locale") ||
-    ((profile === "temporalEraValidation" || profile === "temporalMonthExclusion" || profile === "temporalMonthCap" || profile === "temporalMonthBound" || profile === "temporalCalendarFallback" || profile === "temporalWeekFields" || profile === "temporalFuture" || profile === "temporalAlias" || profile === "temporalFault" || profile === "temporalYearTable" || profile === "temporalSpan" || profile === "temporalCycle" || distanceProfiles.has(profile) || moveProfiles.has(profile) || profile === "temporalBoundary" || profile === "temporalChain" || profile === "temporalSeries" || profile === "temporalEnd" || profile === "temporalDay" || profile === "temporalMerge" || profile === "temporalYear" || profile === "temporalMonth") && feature === "Intl.Era-monthcode") ||
+    ((profile === "temporalGregorian" || profile === "temporalEraValidation" || profile === "temporalMonthExclusion" || profile === "temporalMonthCap" || profile === "temporalMonthBound" || profile === "temporalCalendarFallback" || profile === "temporalWeekFields" || profile === "temporalFuture" || profile === "temporalAlias" || profile === "temporalFault" || profile === "temporalYearTable" || profile === "temporalSpan" || profile === "temporalCycle" || distanceProfiles.has(profile) || moveProfiles.has(profile) || profile === "temporalBoundary" || profile === "temporalChain" || profile === "temporalSeries" || profile === "temporalEnd" || profile === "temporalDay" || profile === "temporalMerge" || profile === "temporalYear" || profile === "temporalMonth") && feature === "Intl.Era-monthcode") ||
     (["temporalBrand","temporalDurationReject"].includes(profile) && feature === "Symbol") ||
     ["Temporal","Reflect.construct","arrow-function","Symbol.toStringTag"].includes(feature)),path);
 }
@@ -978,6 +1022,11 @@ if (process.argv[1] === entry) {
         const script = new Script(text,{ filename:row.path });
         if (catalog) {
           observeNumberCatalog(row,script,ctx,()=>initialized(row));
+        } else if (plural && item.profile === "intlPluralNotation") {
+          const n = preflightIntlPluralNotation(ctx,row.path);
+          assert.equal(n,intlPluralNotationCount(row.path),row.path);
+          assert.equal(script.runInContext(ctx,{timeout:3000}),undefined,row.path);
+          assert.equal(traceIntlPluralNotation(initialized(row),script,row.path),n,row.path);
         } else if (plural && item.profile === "intlEmptyOptionsPlural") {
           const n = preflightIntlEmptyOptions(ctx,row.path);
           emptyOptionsCompletion(ctx,row.path,script.runInContext(ctx,{timeout:1000}));
@@ -1138,6 +1187,14 @@ if (process.argv[1] === entry) {
           if (item.profile === "temporalZoneTypes") observeZoneTypes(row,script,initialized(row));
           if (item.profile === "temporalOffsetTypes") observeOffsetTypes(row,script,initialized(row));
           if (item.profile === "temporalOffsetMismatch") observeOffsetMismatch(row,script,initialized(row));
+          if (item.profile === "temporalStringSeries" || item.profile === "temporalStringSeriesHelper")
+            observeStringSeries(row,script,initialized(row));
+          if (item.profile === "temporalRoundGuard") observeRoundGuard(row,script,initialized(row));
+          if (item.profile === "temporalRelations") observeRelations(row,script,initialized(row));
+          if (item.profile === "temporalNewRequired") observeNewRequired(row,script,initialized(row));
+          if (item.profile === "temporalParameters") observeParameters(row,script,initialized(row));
+          if (item.profile === "temporalGregorian") observeGregorian(row,script,initialized(row));
+          if (item.profile === "temporalPartial") observePartial(row,script,initialized(row));
           if (item.profile === "temporalUnitOrder") observeUnitOrder(row,script,initialized(row));
           if (["temporalPrecision","temporalPrecisionHelper","temporalPrecisionCompare"].includes(item.profile))
             observePrecision(row,script,initialized(row));

@@ -1011,6 +1011,61 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "intlDateCalendar" ||
         profile === "smSuperSpread" ||
         profile === "annexCallTarget" ||
+        profile === "temporalStringSeries" ||
+        profile === "temporalStringSeriesHelper" ||
+        profile === "intlMathRange" ||
+        profile === "smClassReject" ||
+        profile === "smSuperRoute" ||
+        profile === "methodTraitProbe" ||
+        profile === "regExpLocked" ||
+        profile === "regExpForeignStatic" ||
+        profile === "temporalRoundGuard" ||
+        profile === "stringRepeatLoop" ||
+        profile === "stringLocaleEquivalence" ||
+        profile === "smFieldBinding" || profile === "smFieldBindingEval" ||
+        profile === "smClassEnvironments" ||
+        profile === "intlMathSingle" || profile === "intlMathSingleNaN" ||
+        profile === "intlIntrinsic" || profile === "intlIntrinsicPrototype" ||
+        profile === "intlUnbox" ||
+        profile === "regExpNameBehind" ||
+        profile === "smTargetCall" || profile === "smTargetCallDynamic" ||
+        profile === "temporalRelations" ||
+        profile === "intlCompare" ||
+        profile === "intlSegmentWalk" ||
+        profile === "smTargetLexical" ||
+        profile === "regExpExecColumns" ||
+        profile === "temporalNewRequired" ||
+        profile === "smTargetArgs" ||
+        profile === "intlSegmentFields" ||
+        profile === "smTargetMethods" ||
+        profile === "intlSegmentEdge" ||
+        profile === "intlSegmentOffset" || profile === "intlSegmentOffsetOne" ||
+        profile === "smTargetDefaults" ||
+        profile === "temporalParameters" ||
+        profile === "smTargetRealm" ||
+        profile === "intlSegmentOptions" ||
+        profile === "intlSegmentString" ||
+        profile === "regExpLegacyForeign" || profile === "regExpLegacyDerived" ||
+        profile === "regExpLegacyDescriptor" ||
+        profile === "regExpLegacyDirect" ||
+        profile === "smArrayTarget" ||
+        profile === "regExpLegacyCompileForeign" || profile === "regExpLegacyCompileDerived" ||
+        profile === "intlPluralSpecial" || profile === "intlPluralBigIntDifference" ||
+        profile === "regExpShadowDescriptor" ||
+        profile === "smArraySubclass" ||
+        profile === "intlPluralText" ||
+        profile === "temporalGregorian" ||
+        profile === "smClassDirect" ||
+        profile === "templateLegacyString" ||
+        profile === "regExpBufferQuantifier" ||
+        profile === "smSuperAccess" ||
+        profile === "intlPluralDecimalDifference" ||
+        profile === "intlPluralMembers" ||
+        profile === "temporalPartial" ||
+        profile === "smSuperDelete" ||
+        profile === "smSuperAbsent" ||
+        profile === "intlPluralOrder" ||
+        profile === "intlPluralNotation" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;

@@ -31,6 +31,7 @@ import Test262ArrowShape
 import Test262ArrowCapture
 import Test262ArrowSuper
 import Test262ArrowEnvironment
+import Test262TemplateLegacyString
 import Test262TemplateValues
 import Test262TemplateExpressions
 import Test262TemplateSteps
@@ -798,6 +799,11 @@ private def choose (kind header body : String) : Option String :=
   | ["arrowEnvironmentStrict"] => do
     guard (headerOK header)
     guard (arrowEnvironmentStrictCandidate body)
+    return kind
+  | ["templateLegacyString"] => do
+    guard (headerOK header)
+    let p ← TemplateLegacyString.read body
+    guard (TemplateLegacyString.check p)
     return kind
   | ["templateValues"] => do
     guard (headerOK header)
