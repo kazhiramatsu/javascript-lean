@@ -131,6 +131,10 @@ export function inventory(dir = checkout()) {
     assert.ok(isUtf8(bytes), path);
     harness.set(path.slice("harness/".length), bytes.toString("utf8"));
   });
+  // The Intl call proof follows the ordered roster in testWithIntlConstructors.
+  assert.equal(sha256(harness.get("testIntl.js")),
+    "59e38bb88aef3e5135055e3abe85c136d01254e002bb21ad320791b2fb2b0009",
+    "review the Intl constructor roster before changing the inventory pin");
   // The dense zip proof depends on the exact enumeration of 156 input
   // combinations and the result-descriptor checks of this helper.
   assert.equal(sha256(harness.get("iteratorZipUtils.js")),

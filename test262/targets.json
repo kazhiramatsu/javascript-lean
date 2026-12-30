@@ -40053,7 +40053,9 @@
     "test/intl402/Locale/prototype/toStringTag/toStringTag.js",
     "test/intl402/NumberFormat/prototype/constructor/prop-desc.js",
     "test/intl402/NumberFormat/prototype/prop-desc.js",
+    "test/intl402/NumberFormat/prototype/toStringTag/prop-desc.js",
     "test/intl402/PluralRules/prototype/constructor/prop-desc.js",
+    "test/intl402/PluralRules/prototype/properties.js",
     "test/intl402/PluralRules/prototype/toStringTag/toStringTag.js",
     "test/intl402/RelativeTimeFormat/constructor/prop-desc.js",
     "test/intl402/RelativeTimeFormat/prototype/constructor/prop-desc.js",
@@ -51798,5 +51800,41 @@
   "stringReplaceCoerce": [
     "test/built-ins/String/prototype/replace/S15.5.4.11_A1_T15.js",
     "test/built-ins/String/prototype/replace/S15.5.4.11_A1_T16.js"
+  ],
+  "shadowCatalogue": [
+    "test/built-ins/ShadowRealm/prototype/evaluate/wrapped-function-from-return-values-share-no-identity.js",
+    "test/built-ins/ShadowRealm/prototype/evaluate/wrapped-functions-share-no-properties-extended.js"
+  ],
+  "shadowSymbol": [
+    "test/built-ins/ShadowRealm/prototype/evaluate/returns-symbol-values.js"
+  ],
+  "stringMatchGroups": [
+    "test/built-ins/String/prototype/match/duplicate-named-groups-properties.js",
+    "test/built-ins/String/prototype/match/duplicate-named-indices-groups-properties.js"
+  ],
+  "intlConstruction": [
+    "test/intl402/DisplayNames/ctor-default-prototype.js",
+    "test/intl402/DisplayNames/undefined-newtarget-throws.js",
+    "test/intl402/DurationFormat/newtarget-undefined.js",
+    "test/intl402/DurationFormat/prototype.js",
+    "test/intl402/ListFormat/constructor/constructor/newtarget-undefined.js",
+    "test/intl402/ListFormat/constructor/prototype.js",
+    "test/intl402/ListFormat/instance/extensibility.js",
+    "test/intl402/ListFormat/instance/prototype.js",
+    "test/intl402/Locale/constructor-newtarget-undefined.js",
+    "test/intl402/Locale/function-prototype.js",
+    "test/intl402/PluralRules/prototype/constructor/main.js",
+    "test/intl402/RelativeTimeFormat/constructor/constructor/newtarget-undefined.js",
+    "test/intl402/RelativeTimeFormat/constructor/prototype.js",
+    "test/intl402/RelativeTimeFormat/instance/extensibility.js",
+    "test/intl402/RelativeTimeFormat/instance/prototype.js",
+    "test/intl402/Segmenter/constructor/constructor/newtarget-undefined.js",
+    "test/intl402/Segmenter/constructor/prototype.js",
+    "test/intl402/Segmenter/ctor-default-prototype.js",
+    "test/intl402/Segmenter/instance/extensibility.js",
+    "test/intl402/Segmenter/instance/prototype.js"
+  ],
+  "intlConstructionHelper": [
+    "test/intl402/PluralRules/undefined-newtarget-throws.js"
   ]
 }
