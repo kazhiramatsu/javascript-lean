@@ -171,7 +171,9 @@ def summaryAndTools:
     .profiles.intlSupportedShape.variants + .profiles.intlSupportedSpecific.variants)
   and .numberingSystems == .summary.numberingSystems
   and .numberingSystems == {node:"v26.15.1",files:10,observations:20}
-  and .intlPlural == .summary.intlPlural and .intlPlural == {node:"v26.15.1",files:4,observations:8}
+  and .intlPlural == .summary.intlPlural and .intlPlural == {node:"v26.15.1",files:6,observations:12}
+  and ([.proofs[] | select(.profile == "intlPluralNotation" and .modes == ["sloppy","strict"]) | .path] | sort) ==
+    ["test/intl402/PluralRules/compactDisplay-undefined-unless-notation-compact.js","test/intl402/PluralRules/notation.js"]
   and ([.proofs[] | select(.profile == "intlEmptyOptionsPlural" and .modes == ["sloppy","strict"]) | [.path,.sha256]] ==
     [["test/intl402/PluralRules/default-options-object-prototype.js","0d8dbc7f575afcee750281c78dac24a78c82042667e80a883c5fdede3b60737d"]])
   and ([.proofs[] | select(.profile == "intlResultOrderNotation" and .modes == ["sloppy","strict"]) | [.path,.sha256]] ==
@@ -1845,6 +1847,7 @@ def functionsAndEnvironments:
   and .profiles.intlPluralText.files >= 2 and .profiles.intlPluralText.variants == 2 * .profiles.intlPluralText.files
   and .profiles.intlPluralMembers.files >= 4 and .profiles.intlPluralMembers.variants == 2 * .profiles.intlPluralMembers.files
   and .profiles.intlPluralOrder.files >= 2 and .profiles.intlPluralOrder.variants == 2 * .profiles.intlPluralOrder.files
+  and .profiles.intlPluralNotation.files >= 2 and .profiles.intlPluralNotation.variants == 2 * .profiles.intlPluralNotation.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files

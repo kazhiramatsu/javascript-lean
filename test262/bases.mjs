@@ -311,6 +311,7 @@ const groups = {
   ReplayIntlPluralDecimal: ["IntlPluralDecimalDifference"],
   ReplayIntlPluralMembers: ["IntlPluralMembers"],
   ReplayIntlPluralOrder: ["IntlPluralOrder"],
+  ReplayIntlPluralNotation: ["IntlPluralNotation"],
   ReplayIntl: ["IntlBound", "IntlBuiltinHelper", "IntlParent", "IntlBuiltin", "IntlBrand", "IntlGetter", "IntlSurface", "IntlProperty"],
   ReplayTemporalNow: ["TemporalClock", "TemporalRegion", "TemporalOverride", "TemporalZoneWrong", "TemporalZone", "TemporalNow"],
   ReplayTemporalDay: ["TemporalDay"],

@@ -55972,5 +55972,9 @@
   "intlPluralOrder": [
     "test/intl402/NumberFormat/prototype/resolvedOptions/return-keys-order-default.js",
     "test/intl402/PluralRules/prototype/resolvedOptions/return-keys-order-default.js"
+  ],
+  "intlPluralNotation": [
+    "test/intl402/PluralRules/compactDisplay-undefined-unless-notation-compact.js",
+    "test/intl402/PluralRules/notation.js"
   ]
 }
