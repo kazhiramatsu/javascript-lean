@@ -2363,5 +2363,10 @@
     "path": "test/intl402/Segmenter/constructor/constructor/options-getoptionsobject.js",
     "profile": "intlMissing",
     "sha256": "e78942de25bbb4278f64c58d0e25a03b51b032216836976b6dccb54f54d7004e"
+  },
+  {
+    "path": "test/intl402/Intl/getCanonicalLocales/overriden-arg-length.js",
+    "profile": "intlCanonicalPower",
+    "sha256": "f3e35046b2acb6886ec8e93b5c302235395f7e930f0cf4bbf76de70884ae512f"
   }
 ]

@@ -173,6 +173,7 @@ const groups = {
   ReplayIntlCanonical: ["IntlCanonical","IntlCanonicalArray"],
   ReplayIntlCanonicalEffects: ["IntlCanonicalEffects","IntlCanonicalEffectsArray"],
   ReplayIntlCanonicalReturn: ["IntlCanonicalReturn","IntlCanonicalReturnArray","IntlCanonicalReturnProperty"],
+  ReplayIntlCanonicalPower: ["IntlCanonicalPower"],
   ReplayIntl: ["IntlBound", "IntlBuiltinHelper", "IntlParent", "IntlBuiltin", "IntlBrand", "IntlGetter", "IntlSurface", "IntlProperty"],
   ReplayTemporalNow: ["TemporalClock", "TemporalRegion", "TemporalOverride", "TemporalZoneWrong", "TemporalZone", "TemporalNow"],
   ReplayTemporalDay: ["TemporalDay"],

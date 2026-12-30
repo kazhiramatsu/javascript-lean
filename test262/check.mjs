@@ -5631,8 +5631,13 @@ const modules = [
   "Test262TemporalLocaleFormatRead", "Test262TemporalLocaleFormat",
   "Test262RestCaptureReadList", "Test262RestCaptureWrite", "Test262RestCaptureExec",
   "Test262RestCapture",
+  "Test262IntlCanonicalPowerSyntax", "Test262IntlCanonicalPowerRead",
+  "Test262IntlCanonicalPowerNumber", "Test262IntlCanonicalPowerProof",
+  "Test262IntlCanonicalPowerAccessor", "Test262IntlCanonicalPowerCount",
+  "Test262IntlCanonicalPowerRun", "Test262IntlCanonicalPower",
 ];
 const checks = [
+  "Test262IntlCanonicalPowerTests",
   "Test262RestCaptureTests",
   "Test262TemporalLocaleFormatTests",
   "Test262RegExpMatchSlotsAudit", "Test262RegExpMatchSlotsBoundary",
