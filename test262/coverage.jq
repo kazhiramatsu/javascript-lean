@@ -164,6 +164,8 @@ def summaryAndTools:
   and .summary.collatorSorts == ([.profiles.intlCollatorSort,.profiles.intlCollatorSortLocale] | {files:map(.files)|add,variants:map(.variants)|add})
   and .summary.collatorEqual == {files:1,variants:2}
   and .summary.collatorEqual == (.profiles.intlCollatorEqual | {files,variants})
+  and .summary.collatorPunct == {files:3,variants:6}
+  and .summary.collatorPunct == ([.profiles.intlCollatorPunct,.profiles.intlCollatorPunctDefaults,.profiles.intlCollatorPunctScale] | {files:map(.files)|add,variants:map(.variants)|add})
   and .summary.durationDigital == {files:4,variants:8}
   and .summary.durationDigital == (.profiles.intlDurationDigital | {files,variants})
   and .summary.numeralData == {files:6,variants:12}
@@ -1110,6 +1112,7 @@ def classesAndIterators:
   and .profiles.temporalFieldCopy.files >= 1 and .profiles.temporalFieldCopy.variants == 2 * .profiles.temporalFieldCopy.files
   and .profiles.temporalFieldCopyHelper.files >= 11 and .profiles.temporalFieldCopyHelper.variants == 2 * .profiles.temporalFieldCopyHelper.files
   and .profiles.temporalDurationReuse.files >= 3 and .profiles.temporalDurationReuse.variants == 2 * .profiles.temporalDurationReuse.files
+  and .profiles.temporalISOResolution.files >= 5 and .profiles.temporalISOResolution.variants == 2 * .profiles.temporalISOResolution.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
   and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
   and .profiles.temporalPrecisionHelper.files >= 111 and .profiles.temporalPrecisionHelper.variants == 2 * .profiles.temporalPrecisionHelper.files
@@ -1968,6 +1971,9 @@ def functionsAndEnvironments:
   and .profiles.intlCollatorSort.files >= 1 and .profiles.intlCollatorSort.variants == 2 * .profiles.intlCollatorSort.files
   and .profiles.intlCollatorSortLocale.files >= 1 and .profiles.intlCollatorSortLocale.variants == 2 * .profiles.intlCollatorSortLocale.files
   and .profiles.intlCollatorEqual.files >= 1 and .profiles.intlCollatorEqual.variants == 2 * .profiles.intlCollatorEqual.files
+  and .profiles.intlCollatorPunct.files >= 1 and .profiles.intlCollatorPunct.variants == 2 * .profiles.intlCollatorPunct.files
+  and .profiles.intlCollatorPunctDefaults.files >= 1 and .profiles.intlCollatorPunctDefaults.variants == 2 * .profiles.intlCollatorPunctDefaults.files
+  and .profiles.intlCollatorPunctScale.files >= 1 and .profiles.intlCollatorPunctScale.variants == 2 * .profiles.intlCollatorPunctScale.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files
