@@ -7,6 +7,10 @@ import { exportConflict, validateExport } from "./source-native.mjs";
 import { queueCoverage } from "./queue-proofs.mjs";
 import { classLabelDifferences, validateClassLabelDifference } from "./class-labels.mjs";
 import { globalBridgeDifferencePaths, validateGlobalBridgeDifference } from "./global-bridge-difference.mjs";
+import { probeRecordSite, probeRecordMetadata } from "./intl-probe-record.mjs";
+import { localeInfoSite, localeInfoMetadata } from "./intl-locale-info.mjs";
+import { listRenderSite, listRenderMetadata } from "./intl-list-render.mjs";
+import { decimalRoundSite, decimalRoundMetadata } from "./intl-decimal-round.mjs";
 import { availabilityMetadata, availabilityProfile } from "./intl-available.mjs";
 import { emojiMetadata, emojiProfile } from "./emoji-sets.mjs";
 import { fallbackRealm, intlFallbackMetadata } from "./intl-fallback.mjs";
@@ -42,10 +46,12 @@ import { atomicCapturedProfile, validateAtomicCaptured } from "./atomic-captured
 import { atomicRevalidateDifference, validateAtomicRevalidate } from "./atomic-revalidate.mjs";
 import { withResizeDifference, validateWithResizeDifference } from "./typed-with-resize.mjs";
 import { regionPath, regionProfile, validateRegionArgs } from "./species-region.mjs";
+import { tailPositionPath, tailPositionProfile, validateTailPosition } from "./tail-position.mjs";
 import { callTailPath, callTailProfile, validateCallTail } from "./call-tail.mjs";
 import { tailPath, templateTailProfile, validateTemplateTail } from "./template-tail.mjs";
 import { mathSumProfile, validateMathSum } from "./math-sum.mjs";
 import { sumPath, validateSum } from "./sum-precise.mjs";
+import { firstDayDifference, firstDayDifferenceMetadata } from "./intl-firstday-difference.mjs";
 import { variantPath, validateVariant } from "./intl-variants.mjs";
 import { regExpSetFoldPath, validateRegExpSetFold } from "./regexp-set-fold.mjs";
 import { unicodeGap, validateUnicode } from "./identifiers.mjs";
@@ -199,12 +205,16 @@ export function differenceMetadata(row,profile) {
     validateWithResizeDifference(row,profile);
   } else if (profile === regionProfile) {
     validateRegionArgs(row,profile);
+  } else if (tailPositionProfile(profile) || tailPositionPath(row.path)) {
+    validateTailPosition(row,profile);
   } else if (callTailProfile(profile) || callTailPath(row.path)) {
     validateCallTail(row,profile);
   } else if (profile === templateTailProfile) {
     validateTemplateTail(row,profile);
   } else if (profile === "editionMetadata" || profile === "methodConstructors") {
     validateSum(row,profile);
+  } else if (profile === "intlFirstDay") {
+    firstDayDifferenceMetadata(row,profile);
   } else if (profile === "intlGetter" || profile === "intlBrand") {
     validateVariant(row,profile);
   } else if (profile === "regExpSetFold") {
@@ -223,7 +233,21 @@ export function differenceMetadata(row,profile) {
   }
 }
 
+// Check both directions before counting a premise. A different profile for
+// a known path, or a foreign path using one of these profiles, is invalid.
+const measuredProfiles = [
+  [listRenderSite, ["intlListRender"], listRenderMetadata, "listPatterns"],
+  [decimalRoundSite, ["intlDecimalRound"], decimalRoundMetadata, "decimalRounding"],
+  [availabilityProfile, ["intlAvailable","intlAvailableHelper","intlSupportedShape","intlSupportedSpecific"],
+    availabilityMetadata, "localeAvailability"],
+  [probeRecordSite, ["intlProbeRecord","intlProbeRecordData"], probeRecordMetadata,
+    "recordData", "intlProbeRecordData"],
+  [localeInfoSite, ["intlLocaleInfo","intlLocaleInfoCompare","intlLocaleInfoData"], localeInfoMetadata,
+    "localeNonempty", "intlLocaleInfoData"],
+];
+
 export function coverage(inventory, proofs, separate = [], kernelOnly = [], diagnostics = []) {
+  const measurements = Object.fromEntries(measuredProfiles.map(([, , ,name]) => [name,{files:0,variants:0}]));
   const rows = [], byPath = new Map(), divergent = new Map();
   const kernel = { files: 0, variants: 0, phases: {} };
   for (const proof of proofs) {
@@ -234,9 +258,14 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     assert.ok(!byPath.has(proof.path), "duplicate proof " + proof.path);
     const row = inventory.files.get(proof.path);
     assert.ok(row, "foreign proof " + proof.path);
-    if (availabilityProfile(row.path) || ["intlAvailable","intlAvailableHelper","intlSupportedShape","intlSupportedSpecific"].includes(proof.profile)) {
-      availabilityMetadata(row,proof.profile);
-      assert.ok(proofs.includes(proof),"locale support requires both engine observations " + row.path);
+    for (const [site,profiles,metadata,name,conditional] of measuredProfiles) {
+      if (!site(row.path) && !profiles.includes(proof.profile)) continue;
+      metadata(row,proof.profile);
+      assert.ok(proofs.includes(proof),"locale profiles require both engine observations " + row.path);
+      if (!conditional || conditional === proof.profile) {
+        measurements[name].files++;
+        measurements[name].variants += row.modes.length;
+      }
     }
     if (emojiProfile(row.path) || ["emojiSets","emojiSetsNew"].includes(proof.profile)) emojiMetadata(row,proof.profile);
     if (concatProfile(proof.profile) || concatPath(row.path)) concatMetadata(row,proof.profile);
@@ -327,8 +356,8 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     assert.ok(!withResizeDifference(path),"unexpected resize credit for " + path);
     assert.ok(path !== exportConflict && !orderDifference(path) && !deferredDifference(path) && !deferredCallPath(path),
       "unexpected import credit for " + path);
-    assert.ok(!callTailPath(path) && path !== evalSpreadPath && path !== bindingPath && path !== typedPath, "unexpected credit for " + path);
-    assert.ok(path !== concatStepPath && !reentryPaths.includes(path) && !datePaths.includes(path) && path !== uninitializedDelete && !environmentChange(path) && !changedProperty(path) && !keyProfile(path) && !publicationPath(path) && !tailPath(path) && !regionPath(path) && !sumPath(path) && !variantPath(path) && !regExpSetFoldPath(path) && !unicodeGap.includes(path), "unexpected credit for " + path);
+    assert.ok(!tailPositionPath(path) && !callTailPath(path) && path !== evalSpreadPath && path !== bindingPath && path !== typedPath, "unexpected credit for " + path);
+    assert.ok(path !== concatStepPath && !reentryPaths.includes(path) && !datePaths.includes(path) && path !== uninitializedDelete && !environmentChange(path) && !changedProperty(path) && !keyProfile(path) && !publicationPath(path) && !tailPath(path) && !regionPath(path) && !sumPath(path) && !firstDayDifference(path) && !variantPath(path) && !regExpSetFoldPath(path) && !unicodeGap.includes(path), "unexpected credit for " + path);
   }
   assert.ok(!byPath.has(shadowOrdinaryPath), "unexpected credit for " + shadowOrdinaryPath);
   assert.ok(!byPath.has(shadowExportPath), "unexpected credit for " + shadowExportPath);
@@ -346,7 +375,6 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
   const shadowRealm = { node:shadowNode, flag:shadowFlag, files:0, observations:0 };
   const immutable = { node:immutableNode, flag:immutableFlag, files:0, observations:0 };
   const emoji17 = { node:temporalNode, files:0, observations:0 };
-  const localeAvailability = {files:0,variants:0};
   const intlPlural = { node:temporalNode, files:0, observations:0 };
   const upsert = { node:temporalNode, files:0, observations:0 };
   const temporal = { node:temporalNode, files:0, observations:0 };
@@ -370,10 +398,6 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     if (proof?.profile === "emojiSetsNew") {
       emoji17.files++;
       emoji17.observations += row.modes.length;
-    }
-    if (proof && availabilityProfile(row.path)) {
-      localeAvailability.files++;
-      localeAvailability.variants += row.modes.length;
     }
     if (proof && intlPluralProfile(proof.profile)) {
       intlPlural.files++;
@@ -420,7 +444,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     [path, sha256, profile, modes, ...(dependencies ?? [])]).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)));
   const summary = { revision: pin.revision, digest, fixtures: inventory.fixtures,
     queue: queueCoverage(proofs,diagnostics),
-    helpers: inventory.helpers, totals, sections, phases, modes, moduleOutcomes, asyncVariants, temporal, emoji17, intlPlural, localeAvailability, upsert, immutable, shadowRealm, iteratorConcat, pending, divergences, unobserved, findings, kernel };
+    helpers: inventory.helpers, totals, sections, phases, modes, moduleOutcomes, asyncVariants, temporal, emoji17, intlPlural, ...measurements, upsert, immutable, shadowRealm, iteratorConcat, pending, divergences, unobserved, findings, kernel };
   return { summary, rows };
 }
 

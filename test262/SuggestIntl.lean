@@ -48,6 +48,13 @@ import Test262IntlDateErrors
 import Test262IntlAvailable
 import Test262IntlSupportedShape
 import Test262IntlDigitOptions
+import Test262IntlDigitReads
+import Test262IntlDigitCoercion
+import Test262IntlDecimalRound
+import Test262IntlListRender
+import Test262IntlLocaleInfo
+import Test262IntlFirstDay
+import Test262IntlProbeRecord
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -454,6 +461,66 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlDigitOptions.lexAll body | none
     let xs ← IntlDigitOptions.parse ts
     guard (IntlDigitOptions.verify xs)
+    return kind
+  | ["intlDigitReads"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDigitReads.lexAll body | none
+    let xs ← IntlDigitReads.parse ts
+    guard (IntlDigitReads.verify xs)
+    return kind
+  | ["intlDigitCoercion"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDigitCoercion.lexAll body | none
+    let xs ← IntlDigitCoercion.parse ts
+    guard (IntlDigitCoercion.verify xs)
+    return kind
+  | ["intlDecimalRound"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDecimalRound.lexAll body | none
+    let xs ← IntlDecimalRound.parse ts
+    guard (IntlDecimalRound.verify xs)
+    return kind
+  | ["intlListRender"] => do
+    guard (headerOK header)
+    let .ok ts := IntlListRender.lexAll body | none
+    let xs ← IntlListRender.parse ts
+    guard (IntlListRender.verify xs)
+    return kind
+  | ["intlLocaleInfo"] => do
+    guard (headerOK header)
+    let .ok ts := IntlLocaleInfo.lexAll body | none
+    let xs ← IntlLocaleInfo.parse ts
+    guard (IntlLocaleInfo.verify .shape xs)
+    return kind
+  | ["intlLocaleInfoCompare"] => do
+    guard (headerOK header)
+    let .ok ts := IntlLocaleInfo.lexAll body | none
+    let xs ← IntlLocaleInfo.parse ts
+    guard (IntlLocaleInfo.verify .compare xs)
+    return kind
+  | ["intlLocaleInfoData"] => do
+    guard (headerOK header)
+    let .ok ts := IntlLocaleInfo.lexAll body | none
+    let xs ← IntlLocaleInfo.parse ts
+    guard (IntlLocaleInfo.verify .nonempty xs)
+    return kind
+  | ["intlFirstDay"] => do
+    guard (headerOK header)
+    let .ok ts := IntlFirstDay.lexAll body | none
+    let xs ← IntlFirstDay.parse ts
+    guard (IntlFirstDay.verify xs)
+    return kind
+  | ["intlProbeRecord"] => do
+    guard (headerOK header)
+    let .ok ts := IntlProbeRecord.lexAll body | none
+    let xs ← IntlProbeRecord.parse ts
+    guard (IntlProbeRecord.verify false xs)
+    return kind
+  | ["intlProbeRecordData"] => do
+    guard (headerOK header)
+    let .ok ts := IntlProbeRecord.lexAll body | none
+    let xs ← IntlProbeRecord.parse ts
+    guard (IntlProbeRecord.verify true xs)
     return kind
   | ["intlSurface"] => do
     guard (headerOK header)

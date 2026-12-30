@@ -17,6 +17,9 @@ namespace Read
 open ProtoRealm.Read (take)
 
 def delivery (strict : Bool) : Reader Delivery
+  | ⟨.minus,_⟩ :: ⟨.word token,_⟩ :: t => do
+    let .literal (.primitive (.number n)) ← word strict token | none
+    return (.value (.primitive (.number n.negate)),t)
   | ⟨.lc,_⟩ :: ⟨.rc,_⟩ :: t => some (.emptyObject,t)
   | ⟨.str s,_⟩ :: t => some (.value (.primitive (.text s)),t)
   | ⟨.word "this",_⟩ :: t => some (.receiver,t)
@@ -121,6 +124,10 @@ def immediate (strict : Bool) (ts : Tokens) : Option (Expr × Tokens) := do
 def referenceTail (name : String) (ts : Tokens) : Option (Expr × Tokens) := do
   guard (Realm.scriptIdentifier name)
   match ts with
+  -- Leave the assignment token in the stream. A subsequent call still
+  -- belongs to atom, which applies the method to the actual receiver.
+  | ⟨.dot,_⟩ :: ⟨.word "toString",_⟩ :: ⟨.eq,line⟩ :: t =>
+    return (.property name "toString",⟨.eq,line⟩ :: t)
   | ⟨.dot,_⟩ :: ⟨.word "prop",_⟩ :: t => return (.property name "prop",t)
   | ⟨.dot,_⟩ :: ⟨.word "valueOf",_⟩ :: t => return (.property name "valueOf",t)
   | ⟨.lp,_⟩ :: ⟨.rp,_⟩ :: t => return (.call name,t)

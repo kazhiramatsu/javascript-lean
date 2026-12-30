@@ -732,6 +732,39 @@ For an omitted end and a length-tracking view, [ECMA-262](https://tc39.es/ecma26
 | [`BigInt/speciesctor-get-species-custom-ctor-invocation.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/TypedArray/prototype/subarray/BigInt/speciesctor-get-species-custom-ctor-invocation.js) | sloppy and strict | `[buffer, offset]` | `[buffer, offset, undefined]` |
 | [`speciesctor-get-species-custom-ctor-invocation.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/TypedArray/prototype/subarray/speciesctor-get-species-custom-ctor-invocation.js) | sloppy and strict | `[buffer, offset]` | `[buffer, offset, undefined]` |
 
+## Strict return expressions and statements
+
+The [Lean trace](../../lean/Test262TailPositionTrace.lean) shows how each recursive transfer replaces the current frame. With the pinned bound of 100,000 the base case increments the counter once. Node.js throws its own RangeError before that write, with the counter still zero and no final assertion observed.
+
+| Upstream source | Mode | Expected and proved | Node.js observation |
+| --- | --- | --- | --- |
+| [expressions/coalesce/tco-pos-null.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/coalesce/tco-pos-null.js) | strict | `callCount` is 1 | `RangeError` with message `Maximum call stack size exceeded` |
+| [expressions/coalesce/tco-pos-undefined.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/coalesce/tco-pos-undefined.js) | strict | `callCount` is 1 | `RangeError` with message `Maximum call stack size exceeded` |
+| [expressions/comma/tco-final.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/comma/tco-final.js) | strict | `callCount` is 1 | `RangeError` with message `Maximum call stack size exceeded` |
+| [expressions/conditional/tco-cond.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/conditional/tco-cond.js) | strict | `callCount` is 1 | `RangeError` with message `Maximum call stack size exceeded` |
+| [expressions/conditional/tco-pos.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/conditional/tco-pos.js) | strict | `callCount` is 1 | `RangeError` with message `Maximum call stack size exceeded` |
+| [expressions/logical-and/tco-right.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/logical-and/tco-right.js) | strict | `callCount` is 1 | `RangeError` with message `Maximum call stack size exceeded` |
+| [expressions/logical-or/tco-right.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/logical-or/tco-right.js) | strict | `callCount` is 1 | `RangeError` with message `Maximum call stack size exceeded` |
+| [expressions/tco-pos.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/tco-pos.js) | strict | `callCount` is 1 | `RangeError` with message `Maximum call stack size exceeded` |
+| [statements/block/tco-stmt-list.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/block/tco-stmt-list.js) | strict | `callCount` is 1 | `RangeError` with message `Maximum call stack size exceeded` |
+| [statements/block/tco-stmt.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/block/tco-stmt.js) | strict | `callCount` is 1 | `RangeError` with message `Maximum call stack size exceeded` |
+| [statements/do-while/tco-body.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/do-while/tco-body.js) | strict | `callCount` is 1 | `RangeError` with message `Maximum call stack size exceeded` |
+| [statements/for/tco-const-body.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/for/tco-const-body.js) | strict | `callCount` is 1 | `RangeError` with message `Maximum call stack size exceeded` |
+| [statements/for/tco-let-body.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/for/tco-let-body.js) | strict | `callCount` is 1 | `RangeError` with message `Maximum call stack size exceeded` |
+| [statements/for/tco-lhs-body.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/for/tco-lhs-body.js) | strict | `callCount` is 1 | `RangeError` with message `Maximum call stack size exceeded` |
+| [statements/for/tco-var-body.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/for/tco-var-body.js) | strict | `callCount` is 1 | `RangeError` with message `Maximum call stack size exceeded` |
+| [statements/if/tco-else-body.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/if/tco-else-body.js) | strict | `callCount` is 1 | `RangeError` with message `Maximum call stack size exceeded` |
+| [statements/if/tco-if-body.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/if/tco-if-body.js) | strict | `callCount` is 1 | `RangeError` with message `Maximum call stack size exceeded` |
+| [statements/labeled/tco.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/labeled/tco.js) | strict | `callCount` is 1 | `RangeError` with message `Maximum call stack size exceeded` |
+| [statements/return/tco.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/return/tco.js) | strict | `callCount` is 1 | `RangeError` with message `Maximum call stack size exceeded` |
+| [statements/switch/tco-case-body-dflt.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/switch/tco-case-body-dflt.js) | strict | `callCount` is 1 | `RangeError` with message `Maximum call stack size exceeded` |
+| [statements/switch/tco-case-body.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/switch/tco-case-body.js) | strict | `callCount` is 1 | `RangeError` with message `Maximum call stack size exceeded` |
+| [statements/switch/tco-dftl-body.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/switch/tco-dftl-body.js) | strict | `callCount` is 1 | `RangeError` with message `Maximum call stack size exceeded` |
+| [statements/try/tco-catch-finally.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/try/tco-catch-finally.js) | strict | `callCount` is 1 | `RangeError` with message `Maximum call stack size exceeded` |
+| [statements/try/tco-catch.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/try/tco-catch.js) | strict | `callCount` is 1 | `RangeError` with message `Maximum call stack size exceeded` |
+| [statements/try/tco-finally.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/try/tco-finally.js) | strict | `callCount` is 1 | `RangeError` with message `Maximum call stack size exceeded` |
+| [statements/while/tco-body.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/while/tco-body.js) | strict | `callCount` is 1 | `RangeError` with message `Maximum call stack size exceeded` |
+
 ## Ordinary tail calls
 
 The [Lean proof](../../lean/Test262CallTail.lean) binds the original Script and the pinned 100,000-step helper. The recursive function is strict in both Script modes. A local or global alias named `eval` calls the same ordinary function. A `with` binding also supplies the receiver. Only the base case increments `callCount`. The Node.js process reaches its stack limit with `callCount` still zero, before the assertion runs.
@@ -780,6 +813,16 @@ The [ECMA-402 accessor](https://tc39.es/ecma402/2026/#sec-Intl.Locale.prototype.
 | [`branding.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Locale/prototype/variants/branding.js) | sloppy, strict | Eight rejected receivers | Eight failures reading `get` of undefined |
 | [`name.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Locale/prototype/variants/name.js) | sloppy, strict | Normal completion | TypeError reading `get` of undefined |
 | [`prop-desc.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Locale/prototype/variants/prop-desc.js) | sloppy, strict | Normal completion | TypeError reading `set` of undefined |
+
+## First day of the week in Intl.Locale
+
+The certificates check the full table of options and Unicode extension values. Each observation also isolates the first failing comparison in a fresh realm.
+
+| Upstream source | Modes | First Node.js assertion failure |
+| --- | --- | --- |
+| [`constructor-options-firstDayOfWeek-valid.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Locale/constructor-options-firstDayOfWeek-valid.js) | sloppy, strict | new Intl.Locale("en", { firstDayOfWeek: yes }).toString() returns "en-u-fw-yes" Expected SameValue(«"en-u-fw"», «"en-u-fw-yes"») to be true |
+| [`valid-id.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Locale/prototype/firstDayOfWeek/valid-id.js) | sloppy, strict | new Intl.Locale("en-u-fw").firstDayOfWeek returns "" Expected SameValue(«"true"», «""») to be true |
+| [`valid-options.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Locale/prototype/firstDayOfWeek/valid-options.js) | sloppy, strict | new Intl.Locale("en", { firstDayOfWeek: NaN }).firstDayOfWeek returns "nan" Expected SameValue(«"NaN"», «"nan"») to be true |
 
 ## Case folding with Unicode sets
 

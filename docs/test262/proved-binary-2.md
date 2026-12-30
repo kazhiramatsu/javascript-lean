@@ -1,9 +1,10 @@
-# binary · 401–636 of 636
+# binary · 401–638 of 638
 
 [Test262 proof coverage](coverage.md#proved-files) · [Proof profiles](../../test262/README.md#what-lean-proves)
 
 | Source | Expected outcome | Modes |
 | --- | --- | --- |
+| [<code>language/expressions/less-than/S11.8.1_A3.1_T2.5.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/less-than/S11.8.1_A3.1_T2.5.js) | Normal completion | sloppy, strict |
 | [<code>language/expressions/less-than/S11.8.1_A3.1_T2.6.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/less-than/S11.8.1_A3.1_T2.6.js) | Normal completion | sloppy, strict |
 | [<code>language/expressions/less-than/S11.8.1_A3.1_T2.7.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/less-than/S11.8.1_A3.1_T2.7.js) | Normal completion | sloppy, strict |
 | [<code>language/expressions/less-than/S11.8.1_A3.1_T2.8.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/less-than/S11.8.1_A3.1_T2.8.js) | Normal completion | sloppy, strict |
@@ -231,6 +232,7 @@
 | [<code>language/expressions/unsigned-right-shift/S11.7.3_A3_T2.8.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/unsigned-right-shift/S11.7.3_A3_T2.8.js) | Normal completion | sloppy, strict |
 | [<code>language/expressions/unsigned-right-shift/S11.7.3_A3_T2.9.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/unsigned-right-shift/S11.7.3_A3_T2.9.js) | Normal completion | sloppy, strict |
 | [<code>language/expressions/unsigned-right-shift/S11.7.3_A5.1_T1.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/unsigned-right-shift/S11.7.3_A5.1_T1.js) | Normal completion | sloppy, strict |
+| [<code>language/expressions/unsigned-right-shift/S9.6_A1.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/unsigned-right-shift/S9.6_A1.js) | Normal completion | sloppy, strict |
 | [<code>language/expressions/unsigned-right-shift/S9.6_A2.1.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/unsigned-right-shift/S9.6_A2.1.js) | Normal completion | sloppy, strict |
 | [<code>language/expressions/unsigned-right-shift/S9.6_A2.2.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/unsigned-right-shift/S9.6_A2.2.js) | Normal completion | sloppy, strict |
 | [<code>language/expressions/unsigned-right-shift/S9.6_A3.1_T1.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/unsigned-right-shift/S9.6_A3.1_T1.js) | Normal completion | sloppy, strict |

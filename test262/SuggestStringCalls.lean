@@ -72,6 +72,19 @@ import Test262RegExpExecFallback
 import Test262RegExpExecIdentity
 import Test262RegExpFrozen
 import Test262RegExpIndexCounter
+import Test262RegExpCompileCommit
+import Test262RegExpLiveCursor
+import Test262RegExpFlagHook
+import Test262RegExpStickyChain
+import Test262RegExpExecMatrix
+import Test262RegExpReplaceCompile
+import Test262RegExpReplaceGetter
+import Test262RegExpFlagSwap
+import Test262RegExpSplitSwap
+import Test262RegExpSplitDeleted
+import Test262RegExpSplitIsRegExp
+import Test262RegExpSplitBorrowed
+import Test262RegExpSplitOvershoot
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -535,6 +548,84 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := RegExpIndexCounter.lexAll body | none
     let p ← RegExpIndexCounter.parse ts
     guard (RegExpIndexCounter.check p)
+    return kind
+  | ["regExpCompileCommit"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpCompileCommit.lexAll body | none
+    let p ← RegExpCompileCommit.parse ts
+    guard (RegExpCompileCommit.check p)
+    return kind
+  | ["regExpLiveCursor"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpLiveCursor.lexAll body | none
+    let p ← RegExpLiveCursor.parse ts
+    guard (RegExpLiveCursor.check p)
+    return kind
+  | ["regExpFlagHook"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpFlagHook.lexAll body | none
+    let p ← RegExpFlagHook.parse ts
+    guard (RegExpFlagHook.check p)
+    return kind
+  | ["regExpStickyChain"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpStickyChain.lexAll body | none
+    let p ← RegExpStickyChain.parse ts
+    guard (RegExpStickyChain.check p)
+    return kind
+  | ["regExpExecMatrix"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpExecMatrix.lexAll body | none
+    let p ← RegExpExecMatrix.parse ts
+    guard (RegExpExecMatrix.check p)
+    return kind
+  | ["regExpReplaceCompile"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpReplaceCompile.lexAll body | none
+    let p ← RegExpReplaceCompile.parse ts
+    guard (RegExpReplaceCompile.check p)
+    return kind
+  | ["regExpReplaceGetter"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpReplaceGetter.lexAll body | none
+    let p ← RegExpReplaceGetter.parse ts
+    guard (RegExpReplaceGetter.check p)
+    return kind
+  | ["regExpFlagSwap"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpFlagSwap.lexAll body | none
+    let p ← RegExpFlagSwap.parse ts
+    guard (RegExpFlagSwap.check p)
+    return kind
+  | ["regExpSplitSwap"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpSplitSwap.lexAll body | none
+    let p ← RegExpSplitSwap.parse ts
+    guard (RegExpSplitSwap.check p)
+    return kind
+  | ["regExpSplitDeleted"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpSplitDeleted.lexAll body | none
+    let p ← RegExpSplitDeleted.parse ts
+    guard (RegExpSplitDeleted.check p)
+    return kind
+  | ["regExpSplitIsRegExp"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpSplitIsRegExp.lexAll body | none
+    let p ← RegExpSplitIsRegExp.parse ts
+    guard (RegExpSplitIsRegExp.check p)
+    return kind
+  | ["regExpSplitBorrowed"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpSplitBorrowed.lexAll body | none
+    let p ← RegExpSplitBorrowed.parse ts
+    guard (RegExpSplitBorrowed.check p)
+    return kind
+  | ["regExpSplitOvershoot"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpSplitOvershoot.lexAll body | none
+    let p ← RegExpSplitOvershoot.parse ts
+    guard (RegExpSplitOvershoot.check p)
     return kind
   | _ => none
 

@@ -1,9 +1,10 @@
-# binaryEffects · 1–18 of 18
+# binaryEffects · 1–19 of 19
 
 [Test262 proof coverage](coverage.md#proved-files) · [Proof profiles](../../test262/README.md#what-lean-proves)
 
 | Source | Expected outcome | Modes |
 | --- | --- | --- |
+| [<code>language/expressions/addition/S11.6.1_A2.2_T3.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/addition/S11.6.1_A2.2_T3.js) | Normal completion | sloppy, strict |
 | [<code>language/expressions/addition/order-of-evaluation.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/addition/order-of-evaluation.js) | Normal completion | sloppy, strict |
 | [<code>language/expressions/bitwise-and/bigint-non-primitive.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/bitwise-and/bigint-non-primitive.js) | Normal completion | sloppy, strict |
 | [<code>language/expressions/bitwise-and/order-of-evaluation.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/bitwise-and/order-of-evaluation.js) | Normal completion | sloppy, strict |

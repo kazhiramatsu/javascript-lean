@@ -689,6 +689,44 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "intlDigitOptions" ||
         profile === "annexEscapeHooks" ||
         profile === "regExpIndexCounter" ||
+        profile === "intlDigitReads" ||
+        profile === "temporalConstructorEvents" ||
+        profile === "regExpCompileCommit" ||
+        profile === "tailPositionStrict" ||
+        profile === "relationalEffects" ||
+        profile === "temporalDurationTables" ||
+        profile === "temporalDurationTablesHelper" ||
+        profile === "intlDigitCoercion" ||
+        profile === "regExpLiveCursor" ||
+        profile === "additionPrimitive" ||
+        profile === "regExpFlagHook" ||
+        profile === "temporalRoundUnits" ||
+        profile === "regExpStickyChain" ||
+        profile === "operatorHooks" ||
+        profile === "intlDecimalRound" ||
+        profile === "operatorEval" ||
+        profile === "regExpExecMatrix" ||
+        profile === "intlListRender" ||
+        profile === "regExpReplaceCompile" ||
+        profile === "temporalShorthand" ||
+        profile === "regExpReplaceGetter" ||
+        profile === "intlLocaleInfo" || profile === "intlLocaleInfoCompare" || profile === "intlLocaleInfoData" ||
+        profile === "operatorBoxes" ||
+        profile === "regExpFlagSwap" ||
+        profile === "temporalStepRound" ||
+        profile === "temporalStepRoundHelper" ||
+        profile === "regExpSplitSwap" ||
+        profile === "operatorBoxesDynamic" ||
+        profile === "intlFirstDay" ||
+        profile === "temporalCalendarMismatch" ||
+        profile === "regExpSplitDeleted" ||
+        profile === "operatorClock" ||
+        profile === "regExpSplitIsRegExp" ||
+        profile === "regExpSplitBorrowed" ||
+        profile === "groupedRef" || profile === "groupedRefSloppy" ||
+        profile === "intlProbeRecord" || profile === "intlProbeRecordData" ||
+        profile === "lineKeyword" || profile === "lineKeywordIntrinsic" ||
+        profile === "regExpSplitOvershoot" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;

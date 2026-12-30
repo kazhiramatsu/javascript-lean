@@ -1,4 +1,4 @@
-# binary · 1–400 of 636
+# binary · 1–400 of 638
 
 [Test262 proof coverage](coverage.md#proved-files) · [Proof profiles](../../test262/README.md#what-lean-proves)
 
@@ -336,6 +336,7 @@
 | [<code>language/expressions/left-shift/S11.7.1_A3_T2.8.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/left-shift/S11.7.1_A3_T2.8.js) | Normal completion | sloppy, strict |
 | [<code>language/expressions/left-shift/S11.7.1_A3_T2.9.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/left-shift/S11.7.1_A3_T2.9.js) | Normal completion | sloppy, strict |
 | [<code>language/expressions/left-shift/S11.7.1_A5.1_T1.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/left-shift/S11.7.1_A5.1_T1.js) | Normal completion | sloppy, strict |
+| [<code>language/expressions/left-shift/S9.5_A1_T1.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/left-shift/S9.5_A1_T1.js) | Normal completion | sloppy, strict |
 | [<code>language/expressions/left-shift/S9.5_A2.1_T1.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/left-shift/S9.5_A2.1_T1.js) | Normal completion | sloppy, strict |
 | [<code>language/expressions/left-shift/S9.5_A2.2_T1.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/left-shift/S9.5_A2.2_T1.js) | Normal completion | sloppy, strict |
 | [<code>language/expressions/left-shift/S9.5_A2.3_T1.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/left-shift/S9.5_A2.3_T1.js) | Normal completion | sloppy, strict |
@@ -403,4 +404,3 @@
 | [<code>language/expressions/less-than/S11.8.1_A3.1_T2.2.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/less-than/S11.8.1_A3.1_T2.2.js) | Normal completion | sloppy, strict |
 | [<code>language/expressions/less-than/S11.8.1_A3.1_T2.3.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/less-than/S11.8.1_A3.1_T2.3.js) | Normal completion | sloppy, strict |
 | [<code>language/expressions/less-than/S11.8.1_A3.1_T2.4.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/less-than/S11.8.1_A3.1_T2.4.js) | Normal completion | sloppy, strict |
-| [<code>language/expressions/less-than/S11.8.1_A3.1_T2.5.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/less-than/S11.8.1_A3.1_T2.5.js) | Normal completion | sloppy, strict |

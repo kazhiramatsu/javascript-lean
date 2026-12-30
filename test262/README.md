@@ -337,6 +337,19 @@ undefined
 - [RegExpExec identity](../lean/Test262RegExpExecIdentity.lean) follows the original callable, preserves returned objects and null, and checks the TypeError on other primitives.
 - [Frozen RegExp state](../lean/Test262RegExpFrozen.lean) preserves the frozen heap and follows `test` and `exec` through a throwing write to `lastIndex` for successful and unsuccessful searches.
 - [Reading lastIndex](../lean/Test262RegExpIndexCounter.lean) converts an object through the number-preferred hooks before a non-global, non-sticky expression resets its local search position. The final count includes conversion effects.
+- [RegExp compile and read-only lastIndex](../lean/Test262RegExpCompileCommit.lean) retains the replacement matcher and flags when the final write to lastIndex throws, in realms with the Annex B method.
+- [RegExp changes during ToLength](../lean/Test262RegExpLiveCursor.lean) uses the recompiled matcher and flags after lastIndex coercion while preserving the choice of a non-global outer match or replace.
+- [RegExp replacement flag hooks](../lean/Test262RegExpFlagHook.lean) connects the global reset to positive zero and observable calls during lastIndex conversion. The callback tests the actual flag string with includes.
+- [Sticky replacement chains](../lean/Test262RegExpStickyChain.lean) thread `lastIndex` through tests, direct writes, object coercion and non-global replacements on the same receiver.
+- [RegExp exec and cursor redefinition](../lean/Test262RegExpExecMatrix.lean) checks the 21 cases on each of three passes. Converting a cursor can make `lastIndex` read-only before the builtin attempts its write.
+- [Recompilation during replacement](../lean/Test262RegExpReplaceCompile.lean) uses Annex B `compile` inside a replacement callback. It retains the captured match sequence while committing writes to the live RegExp.
+- [Getter-triggered recompilation](../lean/Test262RegExpReplaceGetter.lean) tracks the property key and receiver for matched text as well as the effect of Annex B `compile` on subsequent reads.
+- [Replacing `exec` while reading flags](../lean/Test262RegExpFlagSwap.lean) commits a getter's update to the inherited method before the replacement algorithm resolves its executor.
+- [Changing `exec` during limit conversion](../lean/Test262RegExpSplitSwap.lean) follows the RegExp clone through a prototype update and checks the `ToUint32` limit used by split.
+- [Split after deleting flags](../lean/Test262RegExpSplitDeleted.lean) tests a missing inherited accessor, string conversion of `undefined` and the resulting SyntaxError in the original realm.
+- [Species and @@match during splitting](../lean/Test262RegExpSplitIsRegExp.lean) follows the effects of the @@match getter through construction, the split and the final global read.
+- [Borrowed RegExp split](../lean/Test262RegExpSplitBorrowed.lean) checks ordinary receiver conversion, construction and every element of the result array.
+- [Split with an oversized lastIndex](../lean/Test262RegExpSplitOvershoot.lean) tracks species construction, a custom matcher and the read of the final accessor before the split endpoint is clamped.
 - [RegExp lookbehind](../lean/ObjectRegExpDirectional.lean) preserves the original input and position while changing direction at nested assertions. Captures, backreferences and subsequent forward matching use offsets in that same UTF-16 input.
 - [RegExp character class escapes](../lean/Test262RegExpCharacterClassesRun.lean) use closed intervals for digit, word and whitespace membership. Both positive and negated classes cover ordinary, `u` and `v` patterns, including the separate UTF-16 units of non-BMP characters in ordinary mode.
 - [Date constants](../lean/Test262DateConstants.lean) check the ten dateConstants.js declarations against the year boundaries and the TimeClip limits. The harness text is bound to the source proof, with shadowed names rejected.
@@ -491,6 +504,15 @@ undefined
 - [Primitive escape arguments](../lean/Test262AnnexEscapeScalar.lean) check conversion of missing arguments, signed zeros, infinities and BigInts before encoding or decoding.
 - [Escape function properties](../lean/Test262AnnexEscapeSurface.lean) check constructibility and the ordinary property descriptors of the two Annex B globals.
 - [Annex B coercion hooks](../lean/Test262AnnexEscapeHooks.lean) follow receiver identity, string-hint conversion, the ordinary fallback, and exceptions before either global transforms the text.
+- [Relational conversion order](../lean/Test262RelationalEffects.lean) reads both operands, converts the left operand first and only then applies the reversed comparison for > and <=. The numeric result theorem covers signed zeros and unordered NaN comparisons.
+- [Addition and Symbol.toPrimitive](../lean/Test262AdditionPrimitive.lean) derives the receiver, hint and effect of each primitive conversion. A failing lookup or call retains its original exception and skips the remaining work.
+- [Coercion during unary operators and shifts](../lean/Test262OperatorHooks.lean) tracks inherited `valueOf`, own `toString`, fallback and exceptions, with an independent call trace in a second realm.
+- [Direct eval in operator operands](../lean/Test262OperatorEval.lean) follows the `isNaN` lookup, fresh `var` binding and undefined completion. The global binding only survives in sloppy mode.
+- [Boxed operands](../lean/Test262OperatorBoxes.lean) model the receivers of `valueOf`, `toString` and `join` and distinguish boolean comparisons passed to `isNaN` from checks on the resulting Number.
+- [Truthiness of constructed objects](../lean/Test262OperatorBoxesDynamic.lean) includes empty function construction on a host that permits dynamic code and Date construction for any valid clock samples. The observer checks the original source digest before enabling code generation.
+- [Date addition](../lean/Test262OperatorClock.lean) assumes concatenable strings and stable formatting for the same date during each trial. The proof permits a different rendering between trials and demonstrates why a change within one trial matters. The [observer](operator-clock.mjs) checks repeat calls and operand order.
+- [Grouped references](../lean/Test262GroupedRef.lean) preserve binding identity through nested parentheses for `typeof` and `delete`, with early errors for strict name deletion.
+- [Async functions and line terminators](../lean/Test262AsyncLines.lean) distinguish identifier references from async syntax and check the prototype of a successfully created function. Only the intrinsic helper case needs string compilation.
 - [Global function bindings](../lean/Test262NumericBinding.lean) check the name, length and descriptors of numeric built-ins. The model follows deletion and restoration, checks enumeration and proves why invoking these functions with `new` throws.
 - [Typed views in concat](../lean/Test262ArrayViewConcat.lean) check indexed copies, retained holes, unsigned conversions and exact floating-point storage. Both scripts use `Math.pow` for their divisors. Their proofs explicitly require a representable remainder, so the two results remain diagnostics.
 - [Sorting after an exception](../lean/Test262ArraySortAbort.lean) checks the first thrown value, the inherited getter and the absence of later writes. The comparison tests require enough calls to reach the throw. A getter that throws during collection needs no such assumption.
@@ -748,6 +770,18 @@ The [display order proofs](../lean/Test262TemporalDisplayEvents.lean) use each t
 
 - [Temporal zoned events](../lean/Test262TemporalZonedEvents.lean) prove ordered reads on complete UTC bags, equality, comparison, rounding and the absence of offset transitions. The arithmetic keeps the wall-time window even for negative instants.
 
+- [Temporal constructor events](../lean/Test262TemporalConstructorEvents.lean) check nine map callbacks, spread iteration through the final done step, the valueOf log and all ten observed PlainDateTime fields.
+
+- [Temporal duration boundaries](../lean/Test262TemporalDurationTables.lean) bind both arrays, every string or bag, the add or subtract method and the result assertions to the complete Script. The time calculation ignores date units after checking duration validity. The other projections use ISO or UTC.
+
+- [Temporal rounding aliases](../lean/Test262TemporalRoundUnits.lean) compare singular and plural unit names in both string and options syntax. Shorthand creates a null-prototype options object. Equality of the returned payloads is checked separately from freshness of both objects.
+
+The [string overloads of round and total](../lean/Test262TemporalShorthand.lean) install throwing getters on the relevant keys of `Object.prototype` and allocate a fresh null-prototype options object. Both loops read the same array. A successful call retains the getters until `finally` deletes them. The [observer](temporal-shorthand.mjs) checks their identity and descriptors, tests their closures after cleanup, and compares the result with an explicit null-prototype bag.
+
+The [rounding step proofs](../lean/Test262TemporalStepRound.lean) check decimal conversion and truncation, the unit-specific divisor, mode selection, midnight carries and fresh results on a shared receiver. `Instant` uses a full-day divisor. Local times retain the higher fields. Fixed durations keep a day or hour as the largest unit. A [second realm](temporal-step-round.mjs) checks every option read and the object or BigInt passed to each assertion.
+
+For [different calendars](../lean/Test262TemporalCalendarMismatch.lean), `since` and `until` first copy an already branded argument, then reject before resolving the difference options. The proof assumes support for the two canonical names. [Runtime checks](temporal-calendar-mismatch.mjs) confirm support and inspect both constructor slots, equal coordinates and the thrown RangeError in the calling realm.
+
 The [precision option proofs](../lean/Test262TemporalPrecisionCall.lean) cover `since` and `until` for six ISO or UTC families. They distinguish omitted and undefined options from literals and arrow functions. [Increment validation](../lean/ObjectTemporalPrecisionStep.lean) truncates the binary64 value before checking divisibility. Calendar units with an increment of one use the calendar difference model. Larger increments use an exact scale or a short sequence of whole months. Each comparison runs on the heap returned by the preceding one. In a separate realm, [the observer](temporal-precision.mjs) records fresh duration identities, option shapes and the asserted fields.
 
 The [default options proofs](../lean/Test262TemporalDefault.lean) distinguish omitted options from explicit values. [Field order](../lean/Test262TemporalFieldOrder.lean) covers observable property reads. [Invalid overflow](../lean/Test262TemporalOverflow.lean) requires every earlier conversion to succeed before an invalid option can explain a RangeError. An invalid receiver cannot serve as evidence that the option was checked.
@@ -956,6 +990,34 @@ The executable model follows [the proposal's polyfill](https://github.com/tc39/p
 - [Default-locale availability](../lean/Test262IntlAvailable.lean) is conditional on locale data. For each service and matcher the resolved default must be canonical and supported. Where requested, `zxx` must be a distinct canonical tag and unsupported. Singleton probes check these premises before the original Script and again in the observation realm. The [filtering proof](../lean/ObjectIntlAvailability.lean) shows why those individual choices are necessary and sufficient for the selected list. It does not derive a locale database or a best-fit matcher.
 - [Supported locale arrays](../lean/Test262IntlSupportedShape.lean) require stable support for the individual canonical tags. They derive the full list, its order and the property checks, including the mutations that `verifyProperty` performs. Both realms check the same singleton premises.
 - [NumberFormat digit options](../lean/Test262IntlDigitOptions.lean) validate fraction bounds and rounding increments, including the last option read before each error. Explicit currency maxima hold for every default currency digit count.
+- [NumberFormat getter order](../lean/Test262IntlDigitReads.lean) tracks each access to significant and fraction digit options. Calling the constructor as a method of Intl gives the same fresh result with either legacy-constructor policy.
+- [NumberFormat numeric conversion](../lean/Test262IntlDigitCoercion.lean) separates the order of option access from the later valueOf calls. The certified observer records conversions, their return values and any intervening reads.
+<a id="decimal-rounding"></a>
+
+For these [rounding tests](../lean/ObjectIntlRoundFormat.lean), `testIntl.js` supplies the digit tables for `arab`, `latn`, `thai` and `hanidec`. The argument to `format` is the original decimal string. The proof checks every row, including those for locale combinations that the host may skip. Locale names, the availability of the requested digits, a nonempty decimal separator and stable sign-specific affixes are assumptions about the host. [Independent probes](intl-decimal-round.mjs) test both signs in five locales before replay. In a second realm, the observer checks all selected and skipped pairs, calibration calls, input order and output text. At least one locale must exercise each numbering system.
+
+- [NumberFormat decimal rounding](../lean/Test262IntlDecimalRound.lean) derives both nearest candidates from exact decimal strings, then resolves ties, precision conflicts, carry and signed zero. See [the locale data conditions](#decimal-rounding).
+<a id="list-patterns"></a>
+
+List formatting depends on locale data in addition to traversal and part construction. The [observer](intl-list-render.mjs) checks separators for pairs and for the start, middle and end of longer lists. It probes neutral names and checks every actual input for five US English configurations and three Spanish configurations. The constructor call determines the locale even when file metadata names a different language. The examples do not establish a rule for unrelated words, such as Spanish conjunctions before an initial i sound.
+
+- [ListFormat iterators](../lean/Test262IntlListRender.lean) check each read of the old index, its increment and the resulting element, down to the final `done` record. See the [English and Spanish separators](#list-patterns).
+
+<a id="locale-data-for-intl-records"></a>
+
+The two [Intl record probes](intl-probe-record.mjs) that depend on locale data require
+`DisplayNames` to resolve en-US to en-US and `getTextInfo` to return a defined direction for English,
+respectively. Either direction is allowed. The harness records the value before the Script and
+checks it again in a fresh realm. The weekend and plural category cases have no locale data premise.
+
+<a id="nonempty-locale-lists"></a>
+
+The `getTimeZones` length assertion for `en-US` requires at least one zone. One `getCollations` test needs a nonempty result for each of eight languages. The [observer](intl-locale-info.mjs) checks these requirements before execution and verifies the corresponding arrays in a separate realm. Shape and order proofs allow empty lists where the specification permits them.
+
+- [Locale information](../lean/Test262IntlLocaleInfo.lean) checks fresh arrays, sorted copies and record fields. Two scripts further require [nonempty locale lists](#nonempty-locale-lists).
+- [First day of the week](../lean/Test262IntlFirstDay.lean) has [three observed differences](intl-firstday-difference.mjs). Each case compares the unmodified source failure to the first mismatched constructor or getter result and a minimal probe. The differences are excluded from the matched count.
+- [First day of the week](../lean/Test262IntlFirstDay.lean) checks Unicode extension and explicit option precedence. A supplied first day leaves the original weekend unchanged for every region.
+- [Intl result descriptors](../lean/Test262IntlProbeRecord.lean) model the property helper's writes, reads, restoration and deletion on fresh results. Weekend entries and plural categories are proved for all admitted sequences. The text direction and DisplayNames checks expose their locale data requirements.
 - [Intl accessor results](../lean/Test262IntlBound.lean) distinguish the getter read from a descriptor from the function returned through an instance. [The cache](../lean/ObjectIntlBound.lean) preserves both the captured receiver and the returned function's identity on later accesses. The [realm](../lean/Test262IntlBoundRealm.lean) assumes successful default initialization and models the observable slots for [Collator](https://tc39.es/ecma402/2026/#sec-intl.collator.prototype.compare), [DateTimeFormat](https://tc39.es/ecma402/2026/#sec-intl.datetimeformat.prototype.format) and [NumberFormat](https://tc39.es/ecma402/2026/#sec-intl.numberformat.prototype.format). The tests inspect these functions without comparing or formatting locale data.
 - [Intl built-in functions](../lean/Test262IntlBuiltin.lean) resolve each reference from the global object or the Intl namespace. The [constructor check](../lean/Test262IntlBuiltinData.lean) connects the helper's `Reflect.construct` probe to a direct construction attempt on the same method. [Prototype and namespace tests](../lean/Test262IntlParent.lean) use Script `this`, the Object constructor and the original global binding.
 - [Intl receiver checks](../lean/Test262IntlBrand.lean) require evidence that the specified algorithm starts by checking the original receiver. This excludes legacy unwrapping. The [entry rule](../lean/ObjectIntl.lean) proves a TypeError for every continuation when the slot is absent. The [loop](../lean/Test262IntlBrandLoop.lean) consumes the final iterator result. A [second realm](intl-brand.mjs) records the actual receiver and exception for each call. The optional `numeric` and `caseFirst` checks also cover the missing-property branch.
@@ -1579,6 +1641,10 @@ The [plain time model](../lean/ObjectTemporalTimeDesignatorGrammar.lean) checks 
 ### Temporal.Duration.from and a very large day count
 
 [The duration table](../lean/Test262TemporalDurationLimit.lean) follows all 48 inputs through validation. The [Temporal range check](https://tc39.es/proposal-temporal/#sec-temporal-isvalidduration) excludes a normalized length of 2⁵³ seconds or more in absolute value. In the pinned Node.js 26.15.1 build, `Temporal.Duration.from("P18446744073709551615D")` returns a Duration instead of throwing a RangeError. The [observer](temporal-duration-limit.mjs) requires the exact failed assertion in each mode and reproduces the unexpected return in an independent realm. The file remains outside the matched total.
+
+### Tail position in strict returns
+
+The [source certificate](../lean/Test262TailPosition.lean) checks the helper bound and the syntax of the return path, including logical and conditional expressions, loops, catch and finally clauses. For the supported functions, the [trace](../lean/Test262TailPositionTrace.lean) proves that a natural input n through 2^53 takes n recursive transfers and exactly one base-case write with at most one active function frame above the caller. The Node.js disagreement check requires the original Script to exhaust the stack before that write. An unrelated exception, a changed helper or an executed assertion invalidates that classification.
 
 ### Tail calls through an eval binding
 

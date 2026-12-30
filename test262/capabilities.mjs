@@ -276,6 +276,23 @@ const source = `
         enumerable:d.enumerable, configurable:d.configurable, brandError};
     })
   \`).runInContext(context);
+  const localeInfo = new Script(\`
+    ["getCalendars","getHourCycles","getWeekInfo","getTextInfo","getCollations","getNumberingSystems","getTimeZones"].map(name => {
+      const d = Object.getOwnPropertyDescriptor(Intl.Locale.prototype,name);
+      if (!d || typeof d.value !== "function") return {name,present:false};
+      let brandError = false;
+      try { Reflect.apply(d.value,{},[]); } catch (e) { brandError = e instanceof TypeError; }
+      const examples = ["en","en-US","en-GB","en-US-u-rg-gbzzzz","en-US-u-sd-gbeng","en-u-sd-gbeng",
+        "en-u-rg-uszzzz-sd-gbeng","ja-JP","ar-EG"].map(tag => {
+        try {
+          const value = Reflect.apply(d.value,new Intl.Locale(tag),[]);
+          return value === undefined ? {tag,missing:true} : {tag,value};
+        } catch (e) { return {tag,error:e.name}; }
+      });
+      return {name,present:true,arity:d.value.length,writable:d.writable,enumerable:d.enumerable,
+        configurable:d.configurable,brandError,examples};
+    })
+  \`).runInContext(context);
   const calendars = new Script('typeof Intl === "object" && typeof Intl.supportedValuesOf === "function" ? Intl.supportedValuesOf("calendar") : null')
     .runInContext(context);
   function abstractSource() {
@@ -422,7 +439,7 @@ const source = `
         stack:shape(d), ownStack:shape(own) };
     })()\`).runInContext(context),
     unicode:process.versions.unicode, emoji17:(${emojiProperties.toString()})(),
-    calls, temporalIsolation, overlappingSlice, iterator, substitutions, regExpPairs, regExpSets, argumentIterators, localeProperties, calendars, node: process.versions.node, v8: process.versions.v8, temporal, module: parses("export {};"),
+    calls, temporalIsolation, overlappingSlice, iterator, substitutions, regExpPairs, regExpSets, argumentIterators, localeProperties, localeInfo, calendars, node: process.versions.node, v8: process.versions.v8, temporal, module: parses("export {};"),
     deferred: parses('import defer * as ns from "./dep.js";'),
     source: parses('import source value from "./dep.js";')
     }));

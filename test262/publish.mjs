@@ -43,11 +43,13 @@ import { atomicCapturedProfile, atomicCapturedPaths } from "./atomic-captured.mj
 import { atomicRevalidateDifference } from "./atomic-revalidate.mjs";
 import { withResizeDifference } from "./typed-with-resize.mjs";
 import { regionPath } from "./species-region.mjs";
+import { tailPositionPath } from "./tail-position.mjs";
 import { callTailPath } from "./call-tail.mjs";
 import { tailPath } from "./template-tail.mjs";
 import { mathSumProfile, mathSumObservation } from "./math-sum.mjs";
 import { sumPath, sumObservation } from "./sum-precise.mjs";
 import { variantPath, variantField, variantBrandPath } from "./intl-variants.mjs";
+import { firstDayDifference, firstDayMessage } from "./intl-firstday-difference.mjs";
 import { regExpSetFoldPath, regExpSetFoldMessage } from "./regexp-set-fold.mjs";
 import { unicodeGap } from "./identifiers.mjs";
 import { proxyWithDiagnostics } from "./proxy-with.mjs";
@@ -161,6 +163,27 @@ export function markdown(summary, series, pages) {
     "The [pinned suite](" + root + ") includes staging and Intl402. " +
       format(fixtures) + " fixtures are dependencies. Node observations do not earn proof credit. " +
       "See the [proof boundary and reproduction steps](../../test262/README.md) for the supported semantics.", "",
+    ...(summary.recordData?.files ? [
+      "**" + format(summary.recordData.files) + " files** (" + format(summary.recordData.variants) +
+      " variants) use [locale data for Intl records](../../test262/README.md#locale-data-for-intl-records). " +
+      "The checks require an en-US DisplayNames result or a defined text direction for en.", "",
+    ] : []),
+    ...(summary.localeNonempty?.files ? [
+      "The [nonempty locale list](../../test262/README.md#nonempty-locale-lists) premise applies to **" +
+      format(summary.localeNonempty.files) + " files** (" + format(summary.localeNonempty.variants) +
+      " variants) on time zones and collations.", "",
+    ] : []),
+    ...(summary.listPatterns?.files ? [
+      "For **" + format(summary.listPatterns.files) + " files** (" +
+      format(summary.listPatterns.variants) + " variants) on [ListFormat](../../test262/README.md#list-patterns), " +
+      "the proofs assume the measured separators for the English and Spanish input lists.", "",
+    ] : []),
+    ...(summary.decimalRounding?.files ? [
+      "The total includes **" + format(summary.decimalRounding.files) + " files** (" +
+      format(summary.decimalRounding.variants) + " variants) on [decimal rounding](../../test262/README.md#decimal-rounding). " +
+      "Lean checks every decimal row. Digits, sign affixes and separators depend on measured locale data. " +
+      "Each of the four numbering systems must be exercised.", "",
+    ] : []),
     ...(summary.localeAvailability?.files ? [
       "Within these totals, **" + format(summary.localeAvailability.files) + " files** (" +
       format(summary.localeAvailability.variants) + " variants) on `supportedLocalesOf` require " +
@@ -777,6 +800,19 @@ export function differences(summary, rows) {
         ") | sloppy and strict | `[buffer, offset]` | `[buffer, offset, undefined]` |");
     }
   }
+  const positions = normal.filter(r => tailPositionPath(r.path));
+  if (positions.length) {
+    lines.push("", "## Strict return expressions and statements", "",
+      "The [Lean trace](../../lean/Test262TailPositionTrace.lean) shows how each recursive transfer " +
+      "replaces the current frame. With the pinned bound of 100,000 the base case increments " +
+      "the counter once. Node.js throws its own RangeError before that write, with the counter " +
+      "still zero and no final assertion observed.", "",
+      "| Upstream source | Mode | Expected and proved | Node.js observation |", "| --- | --- | --- | --- |");
+    for (const r of positions) {
+      lines.push("| [" + r.path.slice("test/language/".length) + "](" + link + r.path +
+        ") | " + r.modes[0] + " | `callCount` is 1 | `RangeError` with message `Maximum call stack size exceeded` |");
+    }
+  }
   const calls = normal.filter(r => callTailPath(r.path));
   if (calls.length) {
     lines.push("", "## Ordinary tail calls", "",
@@ -830,6 +866,18 @@ export function differences(summary, rows) {
         r.modes.join(", ") + " | " + comparison + " |");
     }
   }
+  const firstDays = normal.filter(r => firstDayDifference(r.path));
+  if (firstDays.length) {
+    lines.push("", "## First day of the week in Intl.Locale", "",
+      "The certificates check the full table of options and Unicode extension values. " +
+      "Each observation also isolates the first failing comparison in a fresh realm.", "",
+      "| Upstream source | Modes | First Node.js assertion failure |",
+      "| --- | --- | --- |");
+    for (const r of firstDays) {
+      lines.push("| [`" + r.path.split("/").at(-1) + "`](" + link + r.path + ") | " +
+        r.modes.join(", ") + " | " + firstDayMessage(r.path) + " |");
+    }
+  }
   const folded = normal.filter(r => regExpSetFoldPath(r.path));
   if (folded.length) {
     lines.push("", "## Case folding with Unicode sets", "",
@@ -862,7 +910,7 @@ export function differences(summary, rows) {
     if (stackAccessProfile(r.path) || typedImmutableUint8Profile(r.path) || uint8LimitDifference(r.path) || r.path === emptySharedPath || r.path === atomicLockFreePath || r.path === annexNestedPath || exportedResource(r.path) || atomicCapturedProfile(r.path) || atomicRevalidateDifference(r.path) || withResizeDifference(r.path) || deferredCallPath(r.path) || r.path === bindingPath || r.path === typedPath ||
         r.path === shadowOrdinaryPath || r.path === shadowExportPath || r.path === usingConstantDifference || r.path === disposeDifference || r.path === wideDuration || classLabelDifferences.includes(r.path) || globalBridgeDifferencePaths.includes(r.path) || timeConflict(r.path) || r.path === fallbackRealm || r.path === repeatedMonth || zoneConflict(r.path) || r.path === concatStepPath || r.path === uninitializedDelete || datePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
         r.path === concatLimit || environmentChange(r.path) || keyProfile(r.path) || changedProperty(r.path) ||
-        publicationPath(r.path) || callTailPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || mathSumProfile(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
+        publicationPath(r.path) || tailPositionPath(r.path) || callTailPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || mathSumProfile(r.path) || firstDayDifference(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
         proxyWithDiagnostics.has(r.path)) continue;
     const name = r.path.split("/").slice(2).join("/");
     assert.match(name, /^(expressions|statements)\/class\/elements\/escaped-(get|set)-field-asi-before-[a-z-]+\.js$/);
