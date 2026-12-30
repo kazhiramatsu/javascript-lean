@@ -1,5 +1,5 @@
 import ReplayBasis
-import Test262IntlLegacyMatch
+import Test262IntlLegacySetter
 
 set_option backward.match.sparseCases false
 set_option Elab.async false

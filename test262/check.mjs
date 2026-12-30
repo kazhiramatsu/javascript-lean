@@ -7447,8 +7447,10 @@ const modules = [
   "ObjectIntlCollatorSortOrder", "ObjectIntlCollatorSortRank", "ObjectIntlCollatorSortCall",
   "ObjectIntlCollatorSortDense", "ObjectIntlCollatorSortPair", "Test262IntlCollatorSortRead",
   "Test262IntlCollatorSortRun", "Test262IntlCollatorSort",
+  "ObjectIntlLegacySetter", "Test262IntlLegacySetter",
 ];
 const checks = [
+  "Test262IntlLegacySetterTests",
   "Test262IntlCollatorSortTests",
   "Test262RegExpCaseRenderingAudit", "Test262RegExpCaseRenderingOrdinary",
   "Test262RegExpCaseRenderingWrong", "Test262RegExpCaseRenderingBoundary",
