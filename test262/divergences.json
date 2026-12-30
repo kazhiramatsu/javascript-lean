@@ -1714,6 +1714,15 @@
       ]
     },
     {
+      "profile": "intlDurationPrecision",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "files": [
+        "test/intl402/DurationFormat/prototype/format/precision-exact-mathematical-values.js"
+      ]
+    },
+    {
       "profile": "intlDateOffsetDifference",
       "phase": "positive",
       "expected": null,
