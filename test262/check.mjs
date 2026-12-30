@@ -168,6 +168,7 @@ import { parametersSite } from "./temporal-parameters.mjs";
 import { gregorianSite } from "./temporal-gregorian.mjs";
 import { partialSite } from "./temporal-partial.mjs";
 import { partialAccessSite } from "./temporal-partial-access.mjs";
+import { calendarChangeSite } from "./temporal-calendar-change.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -7312,8 +7313,17 @@ const modules = [
   "Test262SmSuperHomeRead", "Test262SmSuperHomeMethod", "Test262SmSuperHomeRealm",
   "Test262SmSuperHomeReceivers", "Test262SmSuperHomeLoop", "Test262SmSuperHomeTrace",
   "Test262SmSuperHome",
+  "ObjectTemporalCalendarChangeArgument", "Test262TemporalCalendarChangeRealm",
+  "Test262TemporalCalendarChangeCall", "Test262TemporalCalendarChangeResult",
+  "Test262TemporalCalendarChangeProgram", "Test262TemporalCalendarChangeRead",
+  "Test262TemporalCalendarChange",
+  "Test262SmSuperPrimitiveRead", "Test262SmSuperPrimitiveGet", "Test262SmSuperPrimitiveStrict",
+  "Test262SmSuperPrimitive",
 ];
 const checks = [
+  "Test262SmSuperPrimitiveTests",
+  "Test262IntlDirectionRecordTests",
+  "Test262TemporalCalendarChangeTests",
   "Test262SmSuperHomeTests",
   "Test262IntlLocaleConvertTests",
   "Test262SmSuperPatternTests",
@@ -10960,6 +10970,7 @@ const profiles = {
   smSuperUpdate: { phase: "positive", template: "SmSuperUpdate" },
   smSuperPattern: { phase: "positive", template: "SmSuperPattern", includes: ["compareArray.js"] },
   smSuperHome: { phase: "positive", template: "SmSuperHome", includes: ["compareArray.js"] },
+  smSuperPrimitive: { phase: "positive", template: "SmSuperPrimitive" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -11701,6 +11712,8 @@ const profiles = {
   temporalGregorian: { phase: "positive", template: "TemporalGregorian" },
   temporalPartial: { phase: "positive", template: "TemporalPartial" },
   temporalPartialAccess: { phase: "positive", template: "TemporalPartialAccess" },
+  temporalCalendarChangeHelper: { phase: "positive", template: "TemporalCalendarChangeHelper", includes: ["temporalHelpers.js"] },
+  temporalCalendarChange: { phase: "positive", template: "TemporalCalendarChange" },
   temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
   temporalPrecisionCompare: { phase: "positive", template: "TemporalPrecisionCompare", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
@@ -19426,6 +19439,7 @@ export function selectorFor(kind) {
   if (kind === "temporalGregorian") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPartial") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPartialAccess") return "test262/SuggestPrecision.lean";
+  if (kind === "temporalCalendarChange" || kind === "temporalCalendarChangeHelper") return "test262/SuggestPrecision.lean";
   if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPrecisionCompare" || kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
@@ -19605,6 +19619,7 @@ export function selectorFor(kind) {
   if (kind === "smSuperUpdate") return "test262/SuggestSm.lean";
   if (kind === "smSuperPattern") return "test262/SuggestSm.lean";
   if (kind === "smSuperHome") return "test262/SuggestSm.lean";
+  if (kind === "smSuperPrimitive") return "test262/SuggestSm.lean";
   if (kind === "smClassEval") return "test262/SuggestSm.lean";
   if (kind === "smClassArrow") return "test262/SuggestSm.lean";
   if (kind === "smClassStash") return "test262/SuggestSm.lean";
@@ -22571,6 +22586,12 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     }
     if (partialAccessSite(row.path)) {
       const {profile} = partialAccessSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (calendarChangeSite(row.path)) {
+      const {profile} = calendarChangeSite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;

@@ -36,8 +36,12 @@ export function preflightIntlPluralFrench(ctx,path) {
     assert.equal(ro.roundingMode,"halfExpand",path);
     assert.equal(ro.roundingPriority,i?"morePrecision":"auto",path);
     assert.equal(ro.minimumIntegerDigits,1,path);
-    assert.equal(ro.minimumFractionDigits,0,path);
-    assert.equal(ro.maximumFractionDigits,i?0:3,path);
+    // The pinned runtime omits both fraction fields for compact notation.
+    // The Script observes select(), whose six results are checked below.
+    for (const [key,n] of [["minimumFractionDigits",0],["maximumFractionDigits",3]]) {
+      assert.equal(Object.hasOwn(ro,key),!i,path);
+      assert.equal(ro[key],i ? undefined : n,path);
+    }
     assert.equal(ro.minimumSignificantDigits,i?1:undefined,path);
     assert.equal(ro.maximumSignificantDigits,i?2:undefined,path);
     for(const cell of probes) assert.equal(pr.select(cell[0]),cell[i+1],path+" "+notation+" "+cell[0]);

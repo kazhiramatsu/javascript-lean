@@ -339,6 +339,9 @@ export function markdown(summary, series, pages) {
       "**" + format(summary.segmentStringData.files) + " files** (" + format(summary.segmentStringData.variants) +
       " variants) depends on the first word boundary of the converted strings for English. Preflight checks those widths.", "",
     ] : []),
+    ...(summary.profiles?.intlPluralFrench?.files ? [
+      "The French plural selection proof assumes the CLDR 48 category rule for six rounded values. In a separate probe, Node.js v26.15.1 omits both fraction fields from compact `resolvedOptions()`. The Script checks the selected categories.", "",
+    ] : []),
     ...(summary.pluralData?.files ? [
       "**" + format(summary.pluralData.files) + " files** (" + format(summary.pluralData.variants) +
       " variants) derive the order of cardinal plural categories in seven languages and two English range results under CLDR 48 rules. Both modes probe the required categories and English range entry.", "",
