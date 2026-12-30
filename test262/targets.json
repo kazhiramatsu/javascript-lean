@@ -56203,5 +56203,22 @@
   ],
   "smClassLabels": [
     "test/staging/sm/class/className.js"
+  ],
+  "functionClassThrow": [
+    "test/built-ins/Function/internals/Call/class-ctor.js"
+  ],
+  "functionClassThrowRealm": [
+    "test/built-ins/Function/internals/Call/class-ctor-realm.js",
+    "test/built-ins/Function/internals/Construct/derived-return-val-realm.js",
+    "test/built-ins/Function/internals/Construct/derived-this-uninitialized-realm.js"
+  ],
+  "intlCollatorData": [
+    "test/intl402/Collator/prototype/compare/non-normative-basic.js"
+  ],
+  "intlCollatorDataPhone": [
+    "test/intl402/Collator/prototype/compare/non-normative-phonebook.js"
+  ],
+  "intlCollatorDataUsage": [
+    "test/intl402/Collator/usage-de.js"
   ]
 }

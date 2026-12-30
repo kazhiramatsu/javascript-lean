@@ -13,6 +13,7 @@ import Test262IntlLegacyMatchRead
 import Test262IntlCollatorSort
 import Test262IntlCollatorEqual
 import Test262IntlCollatorPunct
+import Test262IntlCollatorData
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -167,6 +168,24 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlCollatorPunct.lexAll body | none
     let xs ← IntlCollatorPunct.parse ts
     guard (IntlCollatorPunct.verify .compare xs)
+    return kind
+  | ["intlCollatorData"] => do
+    guard (headerOK header)
+    let .ok ts := IntlCollatorData.lexAll body | none
+    let xs ← IntlCollatorData.parse ts
+    guard (IntlCollatorData.verify .latin xs)
+    return kind
+  | ["intlCollatorDataPhone"] => do
+    guard (headerOK header)
+    let .ok ts := IntlCollatorData.lexAll body | none
+    let xs ← IntlCollatorData.parse ts
+    guard (IntlCollatorData.verify .phone xs)
+    return kind
+  | ["intlCollatorDataUsage"] => do
+    guard (headerOK header)
+    let .ok ts := IntlCollatorData.lexAll body | none
+    let xs ← IntlCollatorData.parse ts
+    guard (IntlCollatorData.verify .usage xs)
     return kind
   | ["intlLocaleLegacy"] => do
     guard (headerOK header)

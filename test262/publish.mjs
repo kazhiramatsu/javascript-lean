@@ -409,6 +409,10 @@ export function markdown(summary, series, pages) {
       "**" + format(summary.collatorPunct.files) + " files** (" + format(summary.collatorPunct.variants) +
       " variants) check explicit punctuation options, three locale defaults and 18 comparisons under measured weights and result magnitudes.", "",
     ] : []),
+    ...(summary.collatorData?.files ? [
+      "**" + format(summary.collatorData.files) + " files** (" + format(summary.collatorData.variants) +
+      " variants) compare 1,877 ordered pairs per mode for alphabet, phonebook and search profiles.", "",
+    ] : []),
     ...(summary.durationDigital?.files ? [
       "**" + format(summary.durationDigital.files) + " files** (" + format(summary.durationDigital.variants) +
       " variants) assume en with Latin digits, unpadded hours, a colon separator, short day labels and the two-element unit pattern.", "",
