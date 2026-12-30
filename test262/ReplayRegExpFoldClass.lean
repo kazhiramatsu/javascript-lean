@@ -1,5 +1,5 @@
 import ReplayBasis
-import Test262RegExpFoldClass
+import Test262RegExpFoldClassCertified
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

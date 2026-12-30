@@ -58,7 +58,8 @@ import Test262RegExpReceiver
 import Test262StringGetMethod
 import Test262RegExpUnicodeRows
 import Test262RegExpCaptureReset
-import Test262RegExpFoldClass
+import Test262RegExpFoldClassCertified
+import Test262RegExpFoldEdge
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -445,6 +446,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := RegExpFoldClass.lexAll body | none
     let p ← RegExpFoldClass.parse ts
     guard (RegExpFoldClass.check p)
+    return kind
+  | ["regExpFoldEdge"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpFoldEdge.lexAll body | none
+    let p ← RegExpFoldEdge.parse ts
+    guard (RegExpFoldEdge.check p)
     return kind
   | _ => none
 

@@ -1,4 +1,4 @@
-import Test262RegExpFoldClass
+import Test262RegExpFoldClassCertified
 
 
 namespace JsProof.Objects.RegExpSimple

@@ -1,4 +1,4 @@
-import Test262RegExpFoldClass
+import Test262RegExpFoldClassCertified
 import Test262Reflexivity
 
 set_option Elab.async false
