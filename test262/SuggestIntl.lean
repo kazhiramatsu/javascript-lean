@@ -41,6 +41,7 @@ import Test262IntlInstance
 import Test262IntlLocaleLength
 import Test262IntlResultOrder
 import Test262IntlRangeErrors
+import Test262IntlReceiverCalls
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -393,6 +394,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlRangeErrors.lexAll body | none
     let xs ← IntlRangeErrors.parse ts
     guard (IntlRangeErrors.verify xs)
+    return kind
+  | ["intlReceiverCalls"] => do
+    guard (headerOK header)
+    let .ok ts := IntlReceiverCalls.lexAll body | none
+    let xs ← IntlReceiverCalls.parse ts
+    guard (IntlReceiverCalls.verify xs)
     return kind
   | ["intlSurface"] => do
     guard (headerOK header)

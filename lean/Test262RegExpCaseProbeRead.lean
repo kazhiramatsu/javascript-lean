@@ -24,12 +24,12 @@ abbrev lexAll := RegExpUnicodeScan.lexAll
 
 def single : Text → Option Nat
   | [c] => if RegExpCharacter.ordinary false c && c != 92 then some c else none
-  | body => do
-    match body with
-    | [92,120,_,_] | [92,117,_,_,_,_] =>
-      let (n,[]) ← RegExpCharacter.read false body | none
-      return n
-    | _ => none
+  | [92,120,a,b] => do
+    return 16 * (← RegExpIdentifier.digit a) + (← RegExpIdentifier.digit b)
+  | [92,117,a,b,c,d] => do
+    let (n,[]) ← RegExpIdentifier.fixed [a,b,c,d] | none
+    return n
+  | _ => none
 
 def site (source : String) (c : Nat) (expected : Bool) : Option Site := do
   let lit ← RegExpModifier.spelling source

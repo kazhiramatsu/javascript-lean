@@ -63,6 +63,7 @@ import Test262RegExpFoldEdge
 import Test262RegExpFoldMatrix
 import Test262RegExpFoldIntervals
 import Test262RegExpCaseProbe
+import Test262RegExpCaseTable
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -472,6 +473,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := RegExpCaseProbe.lexAll body | none
     let p ← RegExpCaseProbe.parse ts
     guard (RegExpCaseProbe.check p)
+    return kind
+  | ["regExpCaseTable"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpCaseTable.lexAll body | none
+    let p ← RegExpCaseTable.parse ts
+    guard (RegExpCaseTable.check p)
     return kind
   | _ => none
 
