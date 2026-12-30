@@ -907,6 +907,10 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "stringThisFailure" ||
         profile === "smCapturedGc" ||
         profile === "intlDateZone" ||
+        profile === "smGeneratorRows" ||
+        profile === "stringDefaultHint" ||
+        profile === "intlDateStyle" || profile === "intlDateStylePattern" ||
+        profile === "temporalConstructorInfinity" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;

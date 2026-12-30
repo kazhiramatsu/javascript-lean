@@ -220,6 +220,10 @@ export function markdown(summary, series, pages) {
       "**" + format(summary.dateMirrorData.files) + " file** (" + format(summary.dateMirrorData.variants) +
       " variants) requires finite current times and a time zone registry with no identifier or alias named `invalid`. Both conditions are checked on the pinned host.", "",
     ] : []),
+    ...(summary.dateStylePatternData?.files ? [
+      "**" + format(summary.dateStylePatternData.files) + " files** (" + format(summary.dateStylePatternData.variants) +
+      " variants) depend on best fit retaining the requested day period, fractional second precision or time zone name. Fresh formatters check that condition in each realm.", "",
+    ] : []),
     ...(summary.numeralData?.files ? [
       "**" + format(summary.numeralData.files) + " files** (" + format(summary.numeralData.variants) +
       " variants) assume [English numbering data](../../test262/README.md#english-numbering-data). " +
