@@ -1,11 +1,11 @@
 # Compile each group separately to stay below jq’s per-function bytecode limit.
 # Every group runs against the same receipt and must succeed.
-def temporalGroup:
-  startswith("temporal") or . == "intlDurationTemporal" or . == "intlDurationTemporalParts";
-def temporalProgram:
-  startswith("test/built-ins/Temporal/") or startswith("test/intl402/Temporal/") or startswith("test/built-ins/Date/prototype/toTemporalInstant/") or
-  test("^test/intl402/DurationFormat/prototype/(format|formatToParts)/(taint-temporal-duration-prototype|temporal-duration-(object|string)-arg)[.]js$");
 def summaryAndTools:
+  def temporalGroup:
+    startswith("temporal") or . == "intlDurationTemporal" or . == "intlDurationTemporalParts";
+  def temporalProgram:
+    startswith("test/built-ins/Temporal/") or startswith("test/intl402/Temporal/") or startswith("test/built-ins/Date/prototype/toTemporalInstant/") or
+    test("^test/intl402/DurationFormat/prototype/(format|formatToParts)/(taint-temporal-duration-prototype|temporal-duration-(object|string)-arg)[.]js$");
   .schema == "js-lean.test262/1" and .ok and .threads == 1
   and .lean == "4.37.1" and .node == "v25.2.1"
   and .summary.totals.files == 54112 and .summary.totals.variants == 103972
