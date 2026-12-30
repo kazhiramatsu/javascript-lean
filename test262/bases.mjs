@@ -330,6 +330,7 @@ const groups = {
   ReplayIntlCollatorKeys: ["IntlCollatorKeys","IntlCollatorKeysCo","IntlCollatorKeysTag","IntlCollatorKeysUsage"],
   ReplayIntlLegacyMatch: ["IntlLegacyMatch"],
   ReplayIntlCollatorSort: ["IntlCollatorSort","IntlCollatorSortLocale"],
+  ReplayIntlCollatorEqual: ["IntlCollatorEqual"],
   ReplayIntl: ["IntlBound", "IntlBuiltinHelper", "IntlParent", "IntlBuiltin", "IntlBrand", "IntlGetter", "IntlSurface", "IntlProperty"],
   ReplayTemporalNow: ["TemporalClock", "TemporalRegion", "TemporalOverride", "TemporalZoneWrong", "TemporalZone", "TemporalNow"],
   ReplayTemporalDay: ["TemporalDay"],

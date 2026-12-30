@@ -56181,5 +56181,8 @@
   ],
   "intlCollatorSortLocale": [
     "test/intl402/String/prototype/localeCompare/returns-same-results-as-Collator.js"
+  ],
+  "intlCollatorEqual": [
+    "test/intl402/Collator/prototype/compare/canonically-equivalent-strings.js"
   ]
 }

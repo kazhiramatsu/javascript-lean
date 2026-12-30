@@ -162,6 +162,8 @@ def summaryAndTools:
   and .summary.legacyMatchReads == (.profiles.intlLegacyMatch | {files,variants})
   and .summary.collatorSorts == {files:2,variants:4}
   and .summary.collatorSorts == ([.profiles.intlCollatorSort,.profiles.intlCollatorSortLocale] | {files:map(.files)|add,variants:map(.variants)|add})
+  and .summary.collatorEqual == {files:1,variants:2}
+  and .summary.collatorEqual == (.profiles.intlCollatorEqual | {files,variants})
   and .summary.durationDigital == {files:4,variants:8}
   and .summary.durationDigital == (.profiles.intlDurationDigital | {files,variants})
   and .summary.numeralData == {files:6,variants:12}
@@ -1965,6 +1967,7 @@ def functionsAndEnvironments:
   and .profiles.intlLegacyMatch.files >= 3 and .profiles.intlLegacyMatch.variants == 2 * .profiles.intlLegacyMatch.files
   and .profiles.intlCollatorSort.files >= 1 and .profiles.intlCollatorSort.variants == 2 * .profiles.intlCollatorSort.files
   and .profiles.intlCollatorSortLocale.files >= 1 and .profiles.intlCollatorSortLocale.variants == 2 * .profiles.intlCollatorSortLocale.files
+  and .profiles.intlCollatorEqual.files >= 1 and .profiles.intlCollatorEqual.variants == 2 * .profiles.intlCollatorEqual.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files
