@@ -32,6 +32,8 @@ def summaryAndTools:
   and .summary.regionData == {files:11,variants:22}
   and .summary.regionData.files == .profiles.intlRegion.files
   and .summary.regionData.variants == .profiles.intlRegion.variants
+  and .summary.signPatterns == {files:21,variants:42}
+  and .summary.signPatterns == (.profiles.intlSign | {files,variants})
   and .summary.numeralData == {files:6,variants:12}
   and .summary.numeralData.files == .profiles.intlNumeral.files
   and .summary.numeralData.variants == .profiles.intlNumeral.variants
@@ -1248,6 +1250,7 @@ def regularExpressionsAndScopes:
   and .profiles.harnessProxy.files >= 2 and .profiles.harnessProxy.variants == 2 * .profiles.harnessProxy.files
   and .profiles.harnessTyped.files >= 1 and .profiles.harnessTyped.variants == 2 * .profiles.harnessTyped.files
   and .profiles.harnessRoster.files >= 1 and .profiles.harnessRoster.variants == 2 * .profiles.harnessRoster.files
+  and .profiles.harnessColumns.files >= 1 and .profiles.harnessColumns.variants == 2 * .profiles.harnessColumns.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -1503,6 +1506,7 @@ def functionsAndEnvironments:
   and .profiles.intlLocaleSlot.files >= 4 and .profiles.intlLocaleSlot.variants == 2 * .profiles.intlLocaleSlot.files
   and .profiles.intlLocaleSlotArray.files >= 1 and .profiles.intlLocaleSlotArray.variants == 2 * .profiles.intlLocaleSlotArray.files
   and .profiles.intlLocaleOriginal.files >= 5 and .profiles.intlLocaleOriginal.variants == 2 * .profiles.intlLocaleOriginal.files
+  and .profiles.intlSign.files >= 21 and .profiles.intlSign.variants == 2 * .profiles.intlSign.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files

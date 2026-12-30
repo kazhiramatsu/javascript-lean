@@ -268,6 +268,7 @@ import { traceHarnessCatch } from "./harness-catch.mjs";
 import { traceHarnessProxy } from "./harness-proxy.mjs";
 import { traceHarnessTyped } from "./harness-typed.mjs";
 import { traceHarnessRoster } from "./harness-roster.mjs";
+import { traceHarnessColumns } from "./harness-columns.mjs";
 import { traceHarnessDeep } from "./harness-deep.mjs";
 import { traceHarnessSelf } from "./harness-self.mjs";
 import { loopProfileFor, forOfProfile, forOfMetadata, forOfPlan } from "./for-of.mjs";
@@ -401,6 +402,7 @@ import { intlTagBaseMetadata, preflightIntlTagBase, traceIntlTagBase } from "./i
 import { intlTransformMetadata, preflightIntlTransform, traceIntlTransform } from "./intl-transform.mjs";
 import { intlLocaleSlotMetadata, traceIntlLocaleSlot } from "./intl-locale-slot.mjs";
 import { intlLocaleOriginalMetadata, traceIntlLocaleOriginal } from "./intl-locale-original.mjs";
+import { intlSignMetadata, preflightIntlSign, traceIntlSign } from "./intl-sign.mjs";
 import { traceIntlBrand } from "./intl-brand.mjs";
 import { splitPowers, requireSplitPowers } from "./string-split-power.mjs";
 import { searchPowers, requirePower } from "./search-power.mjs";
@@ -6393,8 +6395,14 @@ const modules = [
   "Test262TemporalLunarReverseRun", "Test262TemporalLunarReverse",
   "Test262HarnessTypedFill", "Test262HarnessTypedRead", "Test262HarnessTyped",
   "Test262HarnessRosterCalls", "Test262HarnessRosterRead", "Test262HarnessRoster",
+  "Test262HarnessColumns",
+  "ObjectIntlSignInput", "ObjectIntlSignSettings", "ObjectIntlSignPattern", "ObjectIntlSignLocale",
+  "Test262IntlSignNumber", "Test262IntlSignProgram", "Test262IntlSignLex", "Test262IntlSignSyntax",
+  "Test262IntlSignRead", "Test262IntlSignRun", "Test262IntlSign",
 ];
 const checks = [
+  "Test262IntlSignTests",
+  "Test262HarnessColumnsTests",
   "Test262HarnessRosterTests",
   "Test262HarnessTypedTests",
   "Test262TemporalLunarReverseTests",
@@ -9600,6 +9608,7 @@ const profiles = {
   harnessProxy: { phase: "positive", template: "HarnessProxy", includes: ["proxyTrapsHelper.js"] },
   harnessTyped: { phase: "positive", template: "HarnessTyped", includes: ["testTypedArray.js"] },
   harnessRoster: { phase: "positive", template: "HarnessRoster", includes: ["compareArray.js","testTypedArray.js"] },
+  harnessColumns: { phase: "positive", template: "HarnessColumns", includes: ["byteConversionValues.js"] },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -10865,6 +10874,7 @@ const profiles = {
   intlLocaleSlot: { phase: "positive", template: "IntlLocaleSlot" },
   intlLocaleSlotArray: { phase: "positive", template: "IntlLocaleSlotArray", includes: ["compareArray.js"] },
   intlLocaleOriginal: { phase: "positive", template: "IntlLocaleOriginal" },
+  intlSign: { phase: "positive", template: "IntlSign" },
   intlProperty: { phase: "positive", template: "IntlProperty", includes: ["propertyHelper.js"] },
   arrayPrepare: { phase: "positive", template: "ArrayPrepare" },
   regExpWide: { phase: "positive", template: "RegExpWide" },
@@ -12046,6 +12056,27 @@ function methodEdition(path) {
 }
 
 const intlFeaturePaths = new Map([
+  ["test/intl402/NumberFormat/prototype/format/signDisplay-currency-de-DE.js","intlSign"],
+  ["test/intl402/NumberFormat/prototype/format/signDisplay-currency-en-US.js","intlSign"],
+  ["test/intl402/NumberFormat/prototype/format/signDisplay-currency-ja-JP.js","intlSign"],
+  ["test/intl402/NumberFormat/prototype/format/signDisplay-currency-ko-KR.js","intlSign"],
+  ["test/intl402/NumberFormat/prototype/format/signDisplay-currency-zh-TW.js","intlSign"],
+  ["test/intl402/NumberFormat/prototype/format/signDisplay-de-DE.js","intlSign"],
+  ["test/intl402/NumberFormat/prototype/format/signDisplay-en-US.js","intlSign"],
+  ["test/intl402/NumberFormat/prototype/format/signDisplay-ja-JP.js","intlSign"],
+  ["test/intl402/NumberFormat/prototype/format/signDisplay-ko-KR.js","intlSign"],
+  ["test/intl402/NumberFormat/prototype/format/signDisplay-negative-currency-de-DE.js","intlSign"],
+  ["test/intl402/NumberFormat/prototype/format/signDisplay-negative-currency-en-US.js","intlSign"],
+  ["test/intl402/NumberFormat/prototype/format/signDisplay-negative-currency-ja-JP.js","intlSign"],
+  ["test/intl402/NumberFormat/prototype/format/signDisplay-negative-currency-ko-KR.js","intlSign"],
+  ["test/intl402/NumberFormat/prototype/format/signDisplay-negative-currency-zh-TW.js","intlSign"],
+  ["test/intl402/NumberFormat/prototype/format/signDisplay-negative-de-DE.js","intlSign"],
+  ["test/intl402/NumberFormat/prototype/format/signDisplay-negative-en-US.js","intlSign"],
+  ["test/intl402/NumberFormat/prototype/format/signDisplay-negative-ja-JP.js","intlSign"],
+  ["test/intl402/NumberFormat/prototype/format/signDisplay-negative-ko-KR.js","intlSign"],
+  ["test/intl402/NumberFormat/prototype/format/signDisplay-negative-zh-TW.js","intlSign"],
+  ["test/intl402/NumberFormat/prototype/format/signDisplay-rounding.js","intlSign"],
+  ["test/intl402/NumberFormat/prototype/format/signDisplay-zh-TW.js","intlSign"],
   ["test/intl402/Locale/constructor-parse-twice.js","intlLocaleOriginal"],
   ["test/intl402/Locale/extensions-grandfathered.js","intlLocaleOriginal"],
   ["test/intl402/Locale/extensions-private.js","intlLocaleOriginal"],
@@ -12580,7 +12611,7 @@ const intlFeaturePaths = new Map([
   ["test/intl402/PluralRules/undefined-newtarget-throws.js","intlConstructionHelper"],
 ]);
 const intlFeatureProfiles = new Set(intlFeaturePaths.values());
-const intlProfiles = new Set(["intlLocaleOriginal","intlLocaleSlot","intlLocaleSlotArray","intlTransform","intlTransformRFC","intlTagBase","intlTagAlias","intlTagAliasRegion","intlTagAliasZone","intlTagAliasYes","intlTagOrder","intlLanguageId","intlPreference","intlPreferenceFeature","intlUnicodeKeysDifference","intlUnicodeKeys","intlKeywordDifference","intlKeyword","intlConstructorLocales","intlSubclassMethod","intlSubclass","intlSubclassCompare","intlOptionBox","intlEmptyOptions","intlEmptyOptionsPlural","intlEmptyOptionsYear","intlSnapshot","intlSnapshotProperty","intlCatalogDisplay","intlCatalogDisplayHelper","intlCatalogDisplayCollation","intlCatalogDisplayZone","intlCatalogKeys","intlCatalogKeysCompare","intlCatalogShape","intlCatalogShapeHelper","intlCatalogEntry","intlCatalogEntryHelper","intlNumeral","intlRegion","intlProbeRecord","intlProbeRecordData","intlFirstDay","intlLocaleInfo","intlLocaleInfoCompare","intlLocaleInfoData","intlListRender","intlDecimalRound","intlDigitCoercion","intlDigitReads","intlDigitOptions","intlSupportedShape","intlSupportedSpecific","intlAvailable","intlAvailableHelper","intlDateErrors","intlUnboundMethods","intlInvalidOptions","intlReceiverCalls","intlRangeErrors","intlResultOrder","intlResultOrderExtensions","intlResultOrderMatched","intlResultOrderNotation","intlLocaleLength","intlLocaleLengthArray","intlInstance","intlPoisonTarget","intlSegmentIndex","intlSegments","intlSegmentsProperty","intlFallback","intlFallbackProperty","intlFallbackRealm","intlLegacy","intlIterable","intlIterableArray","intlTaintedIndex","intlSupportedOptions","intlSupportedDefault","intlSupportedLists","intlCanonicalReturn","intlCanonicalReturnArray","intlCanonicalReturnProperty","intlCanonicalEffects","intlCanonicalEffectsArray","intlCanonical","intlCanonicalArray","intlRelativeMatch","intlRelative","intlSupportedEmpty","intlSupportedEmptyArray","intlLocaleRange","intlLocaleRangeWeek","intlLocaleRangeVariants","intlLanguageTags","intlLanguageTagsTable","intlLocaleErrors","intlDisplayErrors","intlResolved","intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
+const intlProfiles = new Set(["intlSign","intlLocaleOriginal","intlLocaleSlot","intlLocaleSlotArray","intlTransform","intlTransformRFC","intlTagBase","intlTagAlias","intlTagAliasRegion","intlTagAliasZone","intlTagAliasYes","intlTagOrder","intlLanguageId","intlPreference","intlPreferenceFeature","intlUnicodeKeysDifference","intlUnicodeKeys","intlKeywordDifference","intlKeyword","intlConstructorLocales","intlSubclassMethod","intlSubclass","intlSubclassCompare","intlOptionBox","intlEmptyOptions","intlEmptyOptionsPlural","intlEmptyOptionsYear","intlSnapshot","intlSnapshotProperty","intlCatalogDisplay","intlCatalogDisplayHelper","intlCatalogDisplayCollation","intlCatalogDisplayZone","intlCatalogKeys","intlCatalogKeysCompare","intlCatalogShape","intlCatalogShapeHelper","intlCatalogEntry","intlCatalogEntryHelper","intlNumeral","intlRegion","intlProbeRecord","intlProbeRecordData","intlFirstDay","intlLocaleInfo","intlLocaleInfoCompare","intlLocaleInfoData","intlListRender","intlDecimalRound","intlDigitCoercion","intlDigitReads","intlDigitOptions","intlSupportedShape","intlSupportedSpecific","intlAvailable","intlAvailableHelper","intlDateErrors","intlUnboundMethods","intlInvalidOptions","intlReceiverCalls","intlRangeErrors","intlResultOrder","intlResultOrderExtensions","intlResultOrderMatched","intlResultOrderNotation","intlLocaleLength","intlLocaleLengthArray","intlInstance","intlPoisonTarget","intlSegmentIndex","intlSegments","intlSegmentsProperty","intlFallback","intlFallbackProperty","intlFallbackRealm","intlLegacy","intlIterable","intlIterableArray","intlTaintedIndex","intlSupportedOptions","intlSupportedDefault","intlSupportedLists","intlCanonicalReturn","intlCanonicalReturnArray","intlCanonicalReturnProperty","intlCanonicalEffects","intlCanonicalEffectsArray","intlCanonical","intlCanonicalArray","intlRelativeMatch","intlRelative","intlSupportedEmpty","intlSupportedEmptyArray","intlLocaleRange","intlLocaleRangeWeek","intlLocaleRangeVariants","intlLanguageTags","intlLanguageTagsTable","intlLocaleErrors","intlDisplayErrors","intlResolved","intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
 
 function validateIntl(row,profile) {
   if (intlFeaturePaths.has(row.path) || intlFeatureProfiles.has(profile))
@@ -12722,6 +12753,7 @@ function validateIntl(row,profile) {
   if (profile === "intlTransform" || profile === "intlTransformRFC") return intlTransformMetadata(row,profile);
   if (profile === "intlLocaleSlot" || profile === "intlLocaleSlotArray") return intlLocaleSlotMetadata(row,profile);
   if (profile === "intlLocaleOriginal") return intlLocaleOriginalMetadata(row,profile);
+  if (profile === "intlSign") return intlSignMetadata(row,profile);
   if (profile === "intlSubclassMethod") return intlSubclassMethodMetadata(row,profile);
   if (profile === "intlSubclass" || profile === "intlSubclassCompare") return intlSubclassMetadata(row,profile);
   if (profile === "intlOptionBox") return intlOptionBoxMetadata(row,profile);
@@ -15180,6 +15212,7 @@ export function observe({ row, source, profile }, harness) {
         const aliasCount = profile === "intlTagAlias" || profile === "intlTagAliasRegion" || profile === "intlTagAliasZone"
           ? preflightIntlTagAlias(ctx,row.path) : null;
         const transformCount = profile === "intlTransform" || profile === "intlTransformRFC" ? preflightIntlTransform(ctx,row.path) : null;
+        if (profile === "intlSign") preflightIntlSign(ctx,row.path);
         const methodCount = profile === "intlSubclassMethod" ? preflightIntlSubclassMethod(ctx,row.path) : null;
         const subclassCount = profile === "intlSubclass" || profile === "intlSubclassCompare"
           ? preflightIntlSubclass(ctx,row.path) : null;
@@ -15394,6 +15427,10 @@ export function observe({ row, source, profile }, harness) {
         }
         if (profile === "intlLocaleSlot" || profile === "intlLocaleSlotArray") traceIntlLocaleSlot(realm(row,harness),script,row.path);
         if (profile === "intlLocaleOriginal") traceIntlLocaleOriginal(realm(row,harness),script,row.path);
+        if (profile === "intlSign") {
+          assert.equal(result,undefined,row.path);
+          traceIntlSign(realm(row,harness),script,row.path);
+        }
         if (profile === "intlBrand") traceIntlBrand(realm(row,harness),script,row.path);
         verifyFlow?.(result);
         verifyLoop?.(result);
@@ -15408,6 +15445,7 @@ export function observe({ row, source, profile }, harness) {
         if (profile === "harnessProxy") traceHarnessProxy(realm(row,harness),script,row.path);
         if (profile === "harnessTyped") traceHarnessTyped(realm(row,harness),script,row.path);
         if (profile === "harnessRoster") traceHarnessRoster(realm(row,harness),script,row.path);
+        if (profile === "harnessColumns") traceHarnessColumns(realm(row,harness),script,row.path);
         if (profile === "harnessDeep") traceHarnessDeep(realm(row,harness),script,row.path);
         if (profile === "harnessSelf") traceHarnessSelf(realm(row,harness),script,row.path);
         verifyRegExpEval?.();
@@ -16850,6 +16888,7 @@ export function selectorFor(kind) {
   if (kind === "harnessProxy") return "test262/SuggestScalar.lean";
   if (kind === "harnessTyped") return "test262/SuggestScalar.lean";
   if (kind === "harnessRoster") return "test262/SuggestScalar.lean";
+  if (kind === "harnessColumns") return "test262/SuggestScalar.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";

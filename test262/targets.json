@@ -54412,5 +54412,31 @@
   ],
   "harnessRoster": [
     "test/harness/testTypedArray.js"
+  ],
+  "harnessColumns": [
+    "test/harness/byteConversionValues.js"
+  ],
+  "intlSign": [
+    "test/intl402/NumberFormat/prototype/format/signDisplay-currency-de-DE.js",
+    "test/intl402/NumberFormat/prototype/format/signDisplay-currency-en-US.js",
+    "test/intl402/NumberFormat/prototype/format/signDisplay-currency-ja-JP.js",
+    "test/intl402/NumberFormat/prototype/format/signDisplay-currency-ko-KR.js",
+    "test/intl402/NumberFormat/prototype/format/signDisplay-currency-zh-TW.js",
+    "test/intl402/NumberFormat/prototype/format/signDisplay-de-DE.js",
+    "test/intl402/NumberFormat/prototype/format/signDisplay-en-US.js",
+    "test/intl402/NumberFormat/prototype/format/signDisplay-ja-JP.js",
+    "test/intl402/NumberFormat/prototype/format/signDisplay-ko-KR.js",
+    "test/intl402/NumberFormat/prototype/format/signDisplay-negative-currency-de-DE.js",
+    "test/intl402/NumberFormat/prototype/format/signDisplay-negative-currency-en-US.js",
+    "test/intl402/NumberFormat/prototype/format/signDisplay-negative-currency-ja-JP.js",
+    "test/intl402/NumberFormat/prototype/format/signDisplay-negative-currency-ko-KR.js",
+    "test/intl402/NumberFormat/prototype/format/signDisplay-negative-currency-zh-TW.js",
+    "test/intl402/NumberFormat/prototype/format/signDisplay-negative-de-DE.js",
+    "test/intl402/NumberFormat/prototype/format/signDisplay-negative-en-US.js",
+    "test/intl402/NumberFormat/prototype/format/signDisplay-negative-ja-JP.js",
+    "test/intl402/NumberFormat/prototype/format/signDisplay-negative-ko-KR.js",
+    "test/intl402/NumberFormat/prototype/format/signDisplay-negative-zh-TW.js",
+    "test/intl402/NumberFormat/prototype/format/signDisplay-rounding.js",
+    "test/intl402/NumberFormat/prototype/format/signDisplay-zh-TW.js"
   ]
 }
