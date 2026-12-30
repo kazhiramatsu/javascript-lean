@@ -7,6 +7,7 @@ import { exportConflict, validateExport } from "./source-native.mjs";
 import { queueCoverage } from "./queue-proofs.mjs";
 import { classLabelDifferences, validateClassLabelDifference } from "./class-labels.mjs";
 import { globalBridgeDifferencePaths, validateGlobalBridgeDifference } from "./global-bridge-difference.mjs";
+import { localeInfoSite, localeInfoMetadata } from "./intl-locale-info.mjs";
 import { listRenderSite, listRenderMetadata } from "./intl-list-render.mjs";
 import { decimalRoundSite, decimalRoundMetadata } from "./intl-decimal-round.mjs";
 import { availabilityMetadata, availabilityProfile } from "./intl-available.mjs";
@@ -228,7 +229,19 @@ export function differenceMetadata(row,profile) {
   }
 }
 
+// Check both directions before counting a premise. A different profile for
+// a known path, or a foreign path using one of these profiles, is invalid.
+const measuredProfiles = [
+  [listRenderSite, ["intlListRender"], listRenderMetadata, "listPatterns"],
+  [decimalRoundSite, ["intlDecimalRound"], decimalRoundMetadata, "decimalRounding"],
+  [availabilityProfile, ["intlAvailable","intlAvailableHelper","intlSupportedShape","intlSupportedSpecific"],
+    availabilityMetadata, "localeAvailability"],
+  [localeInfoSite, ["intlLocaleInfo","intlLocaleInfoCompare","intlLocaleInfoData"], localeInfoMetadata,
+    "localeNonempty", "intlLocaleInfoData"],
+];
+
 export function coverage(inventory, proofs, separate = [], kernelOnly = [], diagnostics = []) {
+  const measurements = Object.fromEntries(measuredProfiles.map(([, , ,name]) => [name,{files:0,variants:0}]));
   const rows = [], byPath = new Map(), divergent = new Map();
   const kernel = { files: 0, variants: 0, phases: {} };
   for (const proof of proofs) {
@@ -239,17 +252,14 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     assert.ok(!byPath.has(proof.path), "duplicate proof " + proof.path);
     const row = inventory.files.get(proof.path);
     assert.ok(row, "foreign proof " + proof.path);
-    if (listRenderSite(row.path) || proof.profile === "intlListRender") {
-      listRenderMetadata(row,proof.profile);
-      assert.ok(proofs.includes(proof),"list formatting requires observed separators " + row.path);
-    }
-    if (decimalRoundSite(row.path) || proof.profile === "intlDecimalRound") {
-      decimalRoundMetadata(row,proof.profile);
-      assert.ok(proofs.includes(proof),"decimal rounding requires observed digit and affix data " + row.path);
-    }
-    if (availabilityProfile(row.path) || ["intlAvailable","intlAvailableHelper","intlSupportedShape","intlSupportedSpecific"].includes(proof.profile)) {
-      availabilityMetadata(row,proof.profile);
-      assert.ok(proofs.includes(proof),"locale support requires both engine observations " + row.path);
+    for (const [site,profiles,metadata,name,conditional] of measuredProfiles) {
+      if (!site(row.path) && !profiles.includes(proof.profile)) continue;
+      metadata(row,proof.profile);
+      assert.ok(proofs.includes(proof),"locale profiles require both engine observations " + row.path);
+      if (!conditional || conditional === proof.profile) {
+        measurements[name].files++;
+        measurements[name].variants += row.modes.length;
+      }
     }
     if (emojiProfile(row.path) || ["emojiSets","emojiSetsNew"].includes(proof.profile)) emojiMetadata(row,proof.profile);
     if (concatProfile(proof.profile) || concatPath(row.path)) concatMetadata(row,proof.profile);
@@ -359,9 +369,6 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
   const shadowRealm = { node:shadowNode, flag:shadowFlag, files:0, observations:0 };
   const immutable = { node:immutableNode, flag:immutableFlag, files:0, observations:0 };
   const emoji17 = { node:temporalNode, files:0, observations:0 };
-  const listPatterns = {files:0,variants:0};
-  const decimalRounding = {files:0,variants:0};
-  const localeAvailability = {files:0,variants:0};
   const intlPlural = { node:temporalNode, files:0, observations:0 };
   const upsert = { node:temporalNode, files:0, observations:0 };
   const temporal = { node:temporalNode, files:0, observations:0 };
@@ -385,18 +392,6 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     if (proof?.profile === "emojiSetsNew") {
       emoji17.files++;
       emoji17.observations += row.modes.length;
-    }
-    if (proof && listRenderSite(row.path)) {
-      listPatterns.files++;
-      listPatterns.variants += row.modes.length;
-    }
-    if (proof && decimalRoundSite(row.path)) {
-      decimalRounding.files++;
-      decimalRounding.variants += row.modes.length;
-    }
-    if (proof && availabilityProfile(row.path)) {
-      localeAvailability.files++;
-      localeAvailability.variants += row.modes.length;
     }
     if (proof && intlPluralProfile(proof.profile)) {
       intlPlural.files++;
@@ -443,7 +438,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     [path, sha256, profile, modes, ...(dependencies ?? [])]).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)));
   const summary = { revision: pin.revision, digest, fixtures: inventory.fixtures,
     queue: queueCoverage(proofs,diagnostics),
-    helpers: inventory.helpers, totals, sections, phases, modes, moduleOutcomes, asyncVariants, temporal, emoji17, intlPlural, localeAvailability, decimalRounding, listPatterns, upsert, immutable, shadowRealm, iteratorConcat, pending, divergences, unobserved, findings, kernel };
+    helpers: inventory.helpers, totals, sections, phases, modes, moduleOutcomes, asyncVariants, temporal, emoji17, intlPlural, ...measurements, upsert, immutable, shadowRealm, iteratorConcat, pending, divergences, unobserved, findings, kernel };
   return { summary, rows };
 }
 
