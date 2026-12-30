@@ -49,6 +49,7 @@ import { tailPath } from "./template-tail.mjs";
 import { mathSumProfile, mathSumObservation } from "./math-sum.mjs";
 import { sumPath, sumObservation } from "./sum-precise.mjs";
 import { variantPath, variantField, variantBrandPath } from "./intl-variants.mjs";
+import { firstDayDifference, firstDayMessage } from "./intl-firstday-difference.mjs";
 import { regExpSetFoldPath, regExpSetFoldMessage } from "./regexp-set-fold.mjs";
 import { unicodeGap } from "./identifiers.mjs";
 import { proxyWithDiagnostics } from "./proxy-with.mjs";
@@ -860,6 +861,18 @@ export function differences(summary, rows) {
         r.modes.join(", ") + " | " + comparison + " |");
     }
   }
+  const firstDays = normal.filter(r => firstDayDifference(r.path));
+  if (firstDays.length) {
+    lines.push("", "## First day of the week in Intl.Locale", "",
+      "The certificates check the full table of options and Unicode extension values. " +
+      "Each observation also isolates the first failing comparison in a fresh realm.", "",
+      "| Upstream source | Modes | First Node.js assertion failure |",
+      "| --- | --- | --- |");
+    for (const r of firstDays) {
+      lines.push("| [`" + r.path.split("/").at(-1) + "`](" + link + r.path + ") | " +
+        r.modes.join(", ") + " | " + firstDayMessage(r.path) + " |");
+    }
+  }
   const folded = normal.filter(r => regExpSetFoldPath(r.path));
   if (folded.length) {
     lines.push("", "## Case folding with Unicode sets", "",
@@ -892,7 +905,7 @@ export function differences(summary, rows) {
     if (stackAccessProfile(r.path) || typedImmutableUint8Profile(r.path) || uint8LimitDifference(r.path) || r.path === emptySharedPath || r.path === atomicLockFreePath || r.path === annexNestedPath || exportedResource(r.path) || atomicCapturedProfile(r.path) || atomicRevalidateDifference(r.path) || withResizeDifference(r.path) || deferredCallPath(r.path) || r.path === bindingPath || r.path === typedPath ||
         r.path === shadowOrdinaryPath || r.path === shadowExportPath || r.path === usingConstantDifference || r.path === disposeDifference || r.path === wideDuration || classLabelDifferences.includes(r.path) || globalBridgeDifferencePaths.includes(r.path) || timeConflict(r.path) || r.path === fallbackRealm || r.path === repeatedMonth || zoneConflict(r.path) || r.path === concatStepPath || r.path === uninitializedDelete || datePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
         r.path === concatLimit || environmentChange(r.path) || keyProfile(r.path) || changedProperty(r.path) ||
-        publicationPath(r.path) || tailPositionPath(r.path) || callTailPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || mathSumProfile(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
+        publicationPath(r.path) || tailPositionPath(r.path) || callTailPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || mathSumProfile(r.path) || firstDayDifference(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
         proxyWithDiagnostics.has(r.path)) continue;
     const name = r.path.split("/").slice(2).join("/");
     assert.match(name, /^(expressions|statements)\/class\/elements\/escaped-(get|set)-field-asi-before-[a-z-]+\.js$/);

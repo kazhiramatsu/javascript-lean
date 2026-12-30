@@ -406,6 +406,7 @@ const groups = {
   ReplayOperatorBoxes: ["OperatorBoxes"],
   ReplayOperatorBoxesDynamic: ["OperatorBoxesDynamic"],
   ReplayOperatorClock: ["OperatorClock"],
+  ReplayGroupedRef: ["GroupedRef","GroupedRefSloppy"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],
@@ -2026,6 +2027,8 @@ const groups = {
   ReplayRegExpFlagSwap: ["RegExpFlagSwap"],
   ReplayRegExpSplitSwap: ["RegExpSplitSwap"],
   ReplayRegExpSplitDeleted: ["RegExpSplitDeleted"],
+  ReplayRegExpSplitIsRegExp: ["RegExpSplitIsRegExp"],
+  ReplayRegExpSplitBorrowed: ["RegExpSplitBorrowed"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

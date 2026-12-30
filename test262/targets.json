@@ -30664,7 +30664,6 @@
     "test/language/expressions/addition/S11.6.1_A2.1_T2.js",
     "test/language/expressions/addition/S11.6.1_A2.1_T3.js",
     "test/language/expressions/addition/S11.6.1_A2.2_T1.js",
-    "test/language/expressions/addition/S11.6.1_A2.2_T3.js",
     "test/language/expressions/addition/S11.6.1_A2.3_T1.js",
     "test/language/expressions/addition/S11.6.1_A2.4_T1.js",
     "test/language/expressions/addition/S11.6.1_A2.4_T2.js",
@@ -31591,6 +31590,7 @@
     "test/built-ins/String/prototype/toLowerCase/this-value-tostring-throws-toprimitive.js"
   ],
   "binaryEffects": [
+    "test/language/expressions/addition/S11.6.1_A2.2_T3.js",
     "test/language/expressions/addition/order-of-evaluation.js",
     "test/language/expressions/bitwise-and/bigint-non-primitive.js",
     "test/language/expressions/bitwise-and/order-of-evaluation.js",
@@ -53758,9 +53758,6 @@
     "test/language/expressions/logical-not/S9.2_A6_T2.js"
   ],
   "intlFirstDay": [
-    "test/intl402/Locale/constructor-options-firstDayOfWeek-valid.js",
-    "test/intl402/Locale/prototype/firstDayOfWeek/valid-id.js",
-    "test/intl402/Locale/prototype/firstDayOfWeek/valid-options.js",
     "test/intl402/Locale/prototype/getWeekInfo/firstDay-by-id.js",
     "test/intl402/Locale/prototype/getWeekInfo/firstDay-by-option.js"
   ],
@@ -53777,5 +53774,18 @@
   ],
   "operatorClock": [
     "test/language/expressions/addition/S11.6.1_A2.2_T2.js"
+  ],
+  "regExpSplitIsRegExp": [
+    "test/staging/sm/RegExp/split-prop-access.js"
+  ],
+  "regExpSplitBorrowed": [
+    "test/staging/sm/RegExp/split-obj.js"
+  ],
+  "groupedRef": [
+    "test/language/expressions/grouping/S11.1.6_A2_T1.js"
+  ],
+  "groupedRefSloppy": [
+    "test/language/expressions/grouping/S11.1.6_A2_T2.js",
+    "test/language/expressions/grouping/S11.1.6_A3_T6.js"
   ]
 }

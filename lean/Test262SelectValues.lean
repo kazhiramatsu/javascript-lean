@@ -18,6 +18,7 @@ import Test262Defaults
 import Test262GeneratorMeta
 import Test262Binary
 import Test262LongLiteral
+import Test262OperatorTables
 
 /-! Candidate discovery only. These parsers are shared by the small
 driver and the fallback for composite tags. No proof depends on a hit. -/
@@ -203,6 +204,23 @@ def selectBase (kind header body : String) : Option String :=
   | "argumentCalls" => if headerOK header && argumentCalls body then some kind else none
   | _ => none
 
+def selectOperator (tag header body : String) : Option String := do
+  guard (headerOK header)
+  guard (tag == "binary" || tag == "binarySloppy")
+  let .ok ts := BinaryScript.lexAll body | none
+  if tag == "binary" then
+    if let some table := OperatorTable.parse ts then
+      guard (OperatorTable.check table)
+      return "operatorTables"
+  let p ← BinaryScript.parse false ts
+  guard (BinaryScript.check false p)
+  if tag == "binary" then
+    let q ← BinaryScript.parse true ts
+    guard (BinaryScript.check true q)
+    if p.any (fun st => st matches .hoisted ..) then
+      return if body.utf8ByteSize > 5000 then "operatorSequence" else "binaryEffects"
+  return tag
+
 def selectBinary (tag header body : String) : Option String := do
   guard (headerOK header)
   let .ok ts := BinaryScript.lexAll body | none
@@ -230,6 +248,8 @@ def selectMeta (kind profile header body : String) : Option String :=
 
 def values (kind header body : String) : Option String :=
   match kind.splitOn "/" with
+  | ["binary",k] => selectBase k header body <|> selectOperator "binary" header body
+  | ["binarySloppy",k] => selectBase k header body <|> selectOperator "binarySloppy" header body
   | ["valueScripts",k] => selectBase k header body <|> selectBinary "valueScripts" header body
   | [k,"generatorMeta",profile] => selectMeta k profile header body
   | ["generatorSyncPromise",k,"generatorMeta",profile] =>

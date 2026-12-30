@@ -50,6 +50,7 @@ import { callTailPath, callTailProfile, validateCallTail } from "./call-tail.mjs
 import { tailPath, templateTailProfile, validateTemplateTail } from "./template-tail.mjs";
 import { mathSumProfile, validateMathSum } from "./math-sum.mjs";
 import { sumPath, validateSum } from "./sum-precise.mjs";
+import { firstDayDifference, firstDayDifferenceMetadata } from "./intl-firstday-difference.mjs";
 import { variantPath, validateVariant } from "./intl-variants.mjs";
 import { regExpSetFoldPath, validateRegExpSetFold } from "./regexp-set-fold.mjs";
 import { unicodeGap, validateUnicode } from "./identifiers.mjs";
@@ -211,6 +212,8 @@ export function differenceMetadata(row,profile) {
     validateTemplateTail(row,profile);
   } else if (profile === "editionMetadata" || profile === "methodConstructors") {
     validateSum(row,profile);
+  } else if (profile === "intlFirstDay") {
+    firstDayDifferenceMetadata(row,profile);
   } else if (profile === "intlGetter" || profile === "intlBrand") {
     validateVariant(row,profile);
   } else if (profile === "regExpSetFold") {
@@ -351,7 +354,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     assert.ok(path !== exportConflict && !orderDifference(path) && !deferredDifference(path) && !deferredCallPath(path),
       "unexpected import credit for " + path);
     assert.ok(!tailPositionPath(path) && !callTailPath(path) && path !== evalSpreadPath && path !== bindingPath && path !== typedPath, "unexpected credit for " + path);
-    assert.ok(path !== concatStepPath && !reentryPaths.includes(path) && !datePaths.includes(path) && path !== uninitializedDelete && !environmentChange(path) && !changedProperty(path) && !keyProfile(path) && !publicationPath(path) && !tailPath(path) && !regionPath(path) && !sumPath(path) && !variantPath(path) && !regExpSetFoldPath(path) && !unicodeGap.includes(path), "unexpected credit for " + path);
+    assert.ok(path !== concatStepPath && !reentryPaths.includes(path) && !datePaths.includes(path) && path !== uninitializedDelete && !environmentChange(path) && !changedProperty(path) && !keyProfile(path) && !publicationPath(path) && !tailPath(path) && !regionPath(path) && !sumPath(path) && !firstDayDifference(path) && !variantPath(path) && !regExpSetFoldPath(path) && !unicodeGap.includes(path), "unexpected credit for " + path);
   }
   assert.ok(!byPath.has(shadowOrdinaryPath), "unexpected credit for " + shadowOrdinaryPath);
   assert.ok(!byPath.has(shadowExportPath), "unexpected credit for " + shadowExportPath);
