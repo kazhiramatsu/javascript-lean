@@ -80,9 +80,10 @@ def message (a : Part) := TemporalInfinity.mark ("${name} (after setting " ++ a.
 
 def action (k : CalendarYear.Kind) (src : String) (part : Part) (ts : Tokens) :
     Option (Action × Tokens) := do
-  let decl := if k == .yearMonth then "var" else "const"
-  let (n,t) ← unsigned (← take [.word decl,.word part.target,.eq,.word src,.dot,.word "with",
-    .lp,.lc,.word part.name,.colon] ts)
+  let (decl,rest) ← word ts
+  guard (decl = "var" ∨ decl = "const")
+  let (n,t) ← unsigned (← take [.word part.target,.eq,.word src,.dot,.word "with",
+    .lp,.lc,.word part.name,.colon] rest)
   let t ← take [.rc,.rp,.semi,.word "TemporalHelpers",.dot,.word (helper k),.lp,.word part.target] t
   let t ← if k == .zoned then take [.dot,.word "toPlainDateTime",.lp,.rp] t else some t
   let (y,t) ← yearArg (← take [.comma] t)
@@ -91,7 +92,7 @@ def action (k : CalendarYear.Kind) (src : String) (part : Part) (ts : Tokens) :
   let t ← take [.word (message part)] t
   let t ← if k == .yearMonth then
     take [.comma,.word "undefined",.comma,.word "undefined",.comma,.word "null"] t else some t
-  return (⟨part,n,y,m,d⟩,← take [.rp,.semi] t)
+  return (⟨decl == "var",part,n,y,m,d⟩,← take [.rp,.semi] t)
 
 def sequence (k : CalendarYear.Kind) (t : Tokens) : Option (List Action × String × Tokens) := do
   if k == .yearMonth then return ([],"inCal",t)

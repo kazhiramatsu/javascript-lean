@@ -270,6 +270,7 @@ import { traceHarnessTyped } from "./harness-typed.mjs";
 import { traceHarnessRoster } from "./harness-roster.mjs";
 import { traceHarnessColumns } from "./harness-columns.mjs";
 import { traceHarnessFacts } from "./harness-facts.mjs";
+import { traceHarnessDates } from "./harness-dates.mjs";
 import { traceHarnessDeep } from "./harness-deep.mjs";
 import { traceHarnessSelf } from "./harness-self.mjs";
 import { loopProfileFor, forOfProfile, forOfMetadata, forOfPlan } from "./for-of.mjs";
@@ -6410,8 +6411,10 @@ const modules = [
   "Test262RegExpNewTargetRead", "Test262RegExpNewTarget",
   "Test262HarnessFactsHex", "Test262HarnessFactsLocale", "Test262HarnessFactsRun",
   "Test262HarnessFactsRead", "Test262HarnessFacts",
+  "Test262HarnessDates",
 ];
 const checks = [
+  "Test262HarnessDatesTests",
   "Test262HarnessFactsTests",
   "Test262RegExpNewTargetAudit", "Test262RegExpNewTargetBoundary", "Test262RegExpNewTargetOrdinary",
   "Test262RegExpNewTargetWrong",
@@ -9628,6 +9631,7 @@ const profiles = {
   harnessFactsNaN: { phase: "positive", template: "HarnessFactsNaN", includes: ["nans.js"] },
   harnessFactsLimit: { phase: "positive", template: "HarnessFactsLimit", includes: ["tcoHelper.js"] },
   harnessFactsLocale: { phase: "positive", template: "HarnessFactsLocale", includes: ["testIntl.js"] },
+  harnessDates: { phase: "positive", template: "HarnessDates", includes: ["dateConstants.js"] },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -15496,6 +15500,7 @@ export function observe({ row, source, profile }, harness) {
         if (profile === "harnessRoster") traceHarnessRoster(realm(row,harness),script,row.path);
         if (profile === "harnessColumns") traceHarnessColumns(realm(row,harness),script,row.path);
         if (profile.startsWith("harnessFacts")) traceHarnessFacts(realm(row,harness),script,row.path);
+        if (profile === "harnessDates") traceHarnessDates(realm(row,harness),script,row.path);
         if (profile === "harnessDeep") traceHarnessDeep(realm(row,harness),script,row.path);
         if (profile === "harnessSelf") traceHarnessSelf(realm(row,harness),script,row.path);
         verifyRegExpEval?.();
@@ -16119,7 +16124,7 @@ export async function prove(work, worker = 0, onProgress = () => {}, jobs = 1) {
   const config = { modules: share.modules, checks: share.checks, onReady: progress.preparing, measure: true,
     collectFailures: process.env.TEST262_REVIEW === "1" };
   const result = await checkScheduled(config, jobs, async tools => {
-    if (assigned.some(task => task.profile === "dateConstantUse")) stageDateConstants(tools.dir,work.inventory.harness);
+    if (assigned.some(task => ["dateConstantUse","harnessDates"].includes(task.profile))) stageDateConstants(tools.dir,work.inventory.harness);
     if (assigned.some(task => task.profile === "dateRelative")) stageRelativeDate(tools.dir,work.inventory.harness);
     if (assigned.some(task => task.profile === templateTailProfile || callTailProfile(task.profile) || tailPositionProfile(task.profile))) stageTailHelper({...tools,harness:work.inventory.harness});
     const harnessProofs = needsConversions(assigned)
@@ -16316,7 +16321,7 @@ export async function probe(work, names, closure, jobs, isolate = false) {
   const { modules, checks } = closure([...roots], work.environment.groups);
   console.error("Focused replay:", cases.length, "files,", separate.length, "disagreements,", tasks.length, "batches,", modules.length, "modules,", checks.length, "audits");
   await checkScheduled({ modules, checks, collectFailures: true }, jobs, async tools => {
-    if (tasks.some(task => task.profile === "dateConstantUse")) stageDateConstants(tools.dir,work.inventory.harness);
+    if (tasks.some(task => ["dateConstantUse","harnessDates"].includes(task.profile))) stageDateConstants(tools.dir,work.inventory.harness);
     if (tasks.some(task => task.profile === "dateRelative")) stageRelativeDate(tools.dir,work.inventory.harness);
     if (tasks.some(task => task.profile === templateTailProfile || callTailProfile(task.profile) || tailPositionProfile(task.profile))) stageTailHelper({...tools,harness:work.inventory.harness});
     if (needsConversions(tasks)) proveConversions({ ...tools, harness: work.inventory.harness });
@@ -16940,6 +16945,7 @@ export function selectorFor(kind) {
   if (kind === "harnessRoster") return "test262/SuggestScalar.lean";
   if (kind === "harnessColumns") return "test262/SuggestScalar.lean";
   if (["harnessFactsHex","harnessFactsNaN","harnessFactsLimit","harnessFactsLocale"].includes(kind)) return "test262/SuggestScalar.lean";
+  if (kind === "harnessDates") return "test262/SuggestScalar.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";

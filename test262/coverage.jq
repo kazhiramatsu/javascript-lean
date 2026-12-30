@@ -1256,6 +1256,7 @@ def regularExpressionsAndScopes:
   and .profiles.harnessFactsNaN.files >= 1 and .profiles.harnessFactsNaN.variants == 2 * .profiles.harnessFactsNaN.files
   and .profiles.harnessFactsLimit.files >= 1 and .profiles.harnessFactsLimit.variants == 2 * .profiles.harnessFactsLimit.files
   and .profiles.harnessFactsLocale.files >= 1 and .profiles.harnessFactsLocale.variants == 2 * .profiles.harnessFactsLocale.files
+  and .profiles.harnessDates.files >= 1 and .profiles.harnessDates.variants == 2 * .profiles.harnessDates.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files

@@ -69,6 +69,7 @@ import Test262HarnessTyped
 import Test262HarnessRoster
 import Test262HarnessColumns
 import Test262HarnessFacts
+import Test262HarnessDates
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -767,6 +768,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := HarnessFacts.lex body | none
     let p ← HarnessFacts.parse ts
     guard (HarnessFacts.approved .locale p)
+    return kind
+  | ["harnessDates"] => do
+    guard (headerOK header)
+    let .ok ts := HarnessDates.lex body | none
+    let p ← HarnessDates.parse ts
+    guard (HarnessDates.approved p)
     return kind
   | _ => none
 

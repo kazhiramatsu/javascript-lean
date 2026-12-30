@@ -1,4 +1,5 @@
 import Test262TemporalLunarDelta
+import ObjectGlobalBindingRules
 
 /-!
 Object.entries supplies the original bag. Each update uses the result of
@@ -58,12 +59,39 @@ def Part.update (part : Part) (n : Nat) : Civil.Fields :=
   | .year => { year := some n }
 
 structure Action where
+  scriptVar : Bool
   part : Part
   value : Nat
   year : Option Int
   month : Option (Nat × String)
   day : Option Nat
   deriving Lean.ToExpr
+
+def Action.binding (a : Action) := GeneratorMeta.key a.part.target
+
+open TopLevel
+
+/-- A var slot already exists when the loop executes, even on the
+first iteration (old = undefined). A block constant is initialized in
+the fresh lexical environment of the current iteration. -/
+def Bound (a : Action) (j : ObjectId) :=
+  ∀ (strict : Bool) (env : Env), find a.binding env.locals = none →
+    if a.scriptVar then
+      ∀ old, ∃ out, (globalWrite env a.binding old).assign (.script strict) a.binding (.object j) =
+        some out ∧ out.read (.script strict) a.binding = some (.object j) ∧
+        out.target.own a.binding = some (varProperty (.object j))
+    else
+      ∃ out, (env.push a.binding Kind.constant.initial).initialize a.binding (.object j) = some out ∧
+        out.read (.script strict) a.binding = some (.object j) ∧ out.target = env.target
+
+theorem bound (a : Action) (j : ObjectId) : Bound a j := by
+  intro strict env missing
+  split
+  · intro old
+    refine ⟨_,assign_script missing strict old (.object j),?_,?_⟩
+    · exact read_script (env:=globalWrite env a.binding old) missing strict _
+    · exact Object.own_put ..
+  · exact ⟨_,initialize_head env a.binding (.object j) false,read_head ..,rfl⟩
 
 def Action.extra (a : Action) := a.part.update a.value
 
