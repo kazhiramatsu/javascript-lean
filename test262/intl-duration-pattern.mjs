@@ -228,6 +228,7 @@ export function traceDurationPattern(ctx,script,path,parts,compare) {
         const output=Reflect.apply(fn,self,args);
         fresh(output,ctx.Array.prototype);
         assert.ok(output.length>0,path);
+        if(parts) assert.ok(output.length<=65536,path);
         if(row.continuation) groups.at(-1).push({type:"literal",value:":"});
         else groups.push([]);
         for(const {type,value} of output) {

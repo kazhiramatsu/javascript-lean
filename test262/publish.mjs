@@ -251,6 +251,10 @@ export function markdown(summary, series, pages) {
       "**" + format(summary.durationFormatPatterns.files) + " files** (" + format(summary.durationFormatPatterns.variants) +
       " variants) assume consistent number and list formatting in en, the colon for numeric times and exact 10 to the ninth power when fractional composition requires it.", "",
     ] : []),
+    ...(summary.durationPatternParts?.files ? [
+      "**" + format(summary.durationPatternParts.files) + " files** (" + format(summary.durationPatternParts.variants) +
+      " variants) assume consistent number and list formatting in en, at most 65,536 parts per number, the colon for numeric times and exact 10 to the ninth power when fractional composition requires it.", "",
+    ] : []),
     ...(summary.numeralData?.files ? [
       "**" + format(summary.numeralData.files) + " files** (" + format(summary.numeralData.variants) +
       " variants) assume [English numbering data](../../test262/README.md#english-numbering-data). " +

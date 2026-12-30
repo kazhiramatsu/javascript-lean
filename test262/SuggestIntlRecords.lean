@@ -29,6 +29,7 @@ import Test262IntlDurationSplit
 import Test262IntlDurationStyles
 import Test262IntlDurationOpts
 import Test262IntlDurationPattern
+import Test262IntlDurationPatternParts
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -255,6 +256,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlDurationPattern.lexAll body | none
     let xs ← IntlDurationPattern.parse ts
     guard (IntlDurationPattern.verify xs)
+    return kind
+  | ["intlDurationPatternParts"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDurationPatternParts.lexAll body | none
+    let xs ← IntlDurationPatternParts.parse ts
+    guard (IntlDurationPatternParts.verify xs)
     return kind
   | ["intlIgnored"] => do
     guard (headerOK header)
