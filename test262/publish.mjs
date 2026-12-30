@@ -423,6 +423,10 @@ export function markdown(summary, series, pages) {
       "**" + format(summary.collatorRequested.files) + " files** (" + format(summary.collatorRequested.variants) +
       " variants) check numeric and case-first preferences, with and without explicit options.", "",
     ] : []),
+    ...(summary.collatorIgnored?.files ? [
+      "**" + format(summary.collatorIgnored.files) + " file** (" + format(summary.collatorIgnored.variants) +
+      " variants) check repeated sorts and ignored keys under 6,525 measured comparison signs per mode.", "",
+    ] : []),
     ...(summary.durationDigital?.files ? [
       "**" + format(summary.durationDigital.files) + " files** (" + format(summary.durationDigital.variants) +
       " variants) assume en with Latin digits, unpadded hours, a colon separator, short day labels and the two-element unit pattern.", "",
@@ -898,13 +902,13 @@ export function differences(summary, rows) {
         ") | " + r.modes.join(", ") + " | All helper inputs checked | RangeError |");
     }
   }
-  const uninitialized = normal.filter(r => derivedConflict(r.path));
-  if (uninitialized.length) {
+  const derivedErrors = normal.filter(r => derivedConflict(r.path));
+  if (derivedErrors.length) {
     lines.push("", "## Derived class without an initialized receiver", "",
       "The model restores the caller before GetThisBinding raises ReferenceError. " +
       "The observed exception instead uses the constructor realm’s ReferenceError prototype. " +
       "The original assertion compares the actual constructors, which have the same name.", "",
-      ...uninitialized.map(r => "- ["+r.path.split("/").at(-1)+"]("+link+r.path+")"));
+      ...derivedErrors.map(r => "- ["+r.path.split("/").at(-1)+"]("+link+r.path+")"));
   }
   const fieldOrder = normal.filter(r => isoConflict(r.path));
   if (fieldOrder.length) {

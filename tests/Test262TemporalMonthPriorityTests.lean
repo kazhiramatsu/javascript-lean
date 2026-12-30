@@ -37,11 +37,11 @@ end JsProof.Test262.TemporalMonthPriority.Examples
 #print axioms JsProof.Test262.TemporalMonthPriority.year_is_last
 #print axioms JsProof.Test262.TemporalMonthPriority.year_not_before
 #print axioms JsProof.Test262.TemporalMonthPriority.earlier
-#print axioms JsProof.Test262.TemporalMonthPriority.owns
-#print axioms JsProof.Test262.TemporalMonthPriority.parent
-#print axioms JsProof.Test262.TemporalMonthPriority.Held.read
-#print axioms JsProof.Test262.TemporalMonthPriority.Held.access
-#print axioms JsProof.Test262.TemporalMonthPriority.Held.last
+#print axioms JsProof.Test262.TemporalFieldValue.owns
+#print axioms JsProof.Test262.TemporalFieldValue.parent
+#print axioms JsProof.Test262.TemporalFieldValue.Held.read
+#print axioms JsProof.Test262.TemporalFieldValue.Held.access
+#print axioms JsProof.Test262.TemporalFieldValue.Held.last
 #print axioms JsProof.Test262.TemporalMonthPriority.stopped
 #print axioms JsProof.Test262.TemporalMonthPriority.cut
 #print axioms JsProof.Test262.TemporalMonthPriority.nonpositive
