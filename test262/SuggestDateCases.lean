@@ -12,6 +12,9 @@ import Test262DateStatics
 import Test262DateUtc
 import Test262DatePrecision
 import Test262DateWrappedText
+import Test262DatePrototypeRoot
+import Test262DateTextBrand
+import Test262DateInvalidISO
 import Test262DateCopy
 import Test262DateFieldStop
 import Test262DateFieldLog
@@ -122,6 +125,24 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := DateWrappedText.lexAll body | none
     let p ← DateWrappedText.parse ts
     guard (DateWrappedText.check p)
+    return kind
+  | ["datePrototypeRoot"] => do
+    guard (headerOK header)
+    let .ok ts := DatePrototypeRoot.lexAll body | none
+    let p ← DatePrototypeRoot.parse ts
+    guard (DatePrototypeRoot.check p)
+    return kind
+  | ["dateTextBrand"] => do
+    guard (headerOK header)
+    let .ok ts := DateTextBrand.lexAll body | none
+    let p ← DateTextBrand.parse ts
+    guard (DateTextBrand.check p)
+    return kind
+  | ["dateInvalidISO"] => do
+    guard (headerOK header)
+    let .ok ts := DateInvalidISO.lexAll body | none
+    let p ← DateInvalidISO.parse ts
+    guard (DateInvalidISO.check p)
     return kind
   | ["dateCopy"] => do
     guard (headerOK header)

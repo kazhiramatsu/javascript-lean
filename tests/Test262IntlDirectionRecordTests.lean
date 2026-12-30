@@ -5,6 +5,9 @@ set_option backward.match.sparseCases false
 
 namespace JsProof.Objects.Intl.Info.RecordTests
 
+example (p : ObjectId) (direction : Option Bool) :
+    (textObject p direction).ownKeys = [Options.field "direction"] := rfl
+
 example (p : ObjectId) : (textObject p none).own (Options.field "direction") =
     some (.data .undef true true true) := (text_result (⟨[],()⟩ : Heap Unit) p none).field
 
