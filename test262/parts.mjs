@@ -735,6 +735,10 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "intlRelativePhrases" ||
         profile === "regExpTestTrailing" ||
         profile === "regExpInventory" ||
+        profile === "temporalIntlCalendar" ||
+        profile === "intlNumeral" ||
+        profile === "intlCatalogEntry" || profile === "intlCatalogEntryHelper" ||
+        profile === "intlCatalogShape" || profile === "intlCatalogShapeHelper" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;

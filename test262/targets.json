@@ -53844,5 +53844,49 @@
   ],
   "regExpInventory": [
     "test/staging/sm/RegExp/descriptor.js"
+  ],
+  "temporalIntlCalendar": [
+    "test/intl402/Temporal/Duration/compare/calendar-intl-objects.js",
+    "test/intl402/Temporal/Duration/prototype/round/calendar-intl-objects.js",
+    "test/intl402/Temporal/Duration/prototype/total/calendar-intl-objects.js",
+    "test/intl402/Temporal/PlainDate/from/calendar-intl-objects.js",
+    "test/intl402/Temporal/PlainDate/prototype/withCalendar/calendar-intl-objects.js",
+    "test/intl402/Temporal/PlainDateTime/from/calendar-intl-objects.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/withCalendar/calendar-intl-objects.js",
+    "test/intl402/Temporal/PlainMonthDay/from/calendar-intl-objects.js",
+    "test/intl402/Temporal/PlainYearMonth/from/calendar-intl-objects.js",
+    "test/intl402/Temporal/ZonedDateTime/from/calendar-intl-objects.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/withCalendar/calendar-intl-objects.js"
+  ],
+  "intlNumeral": [
+    "test/intl402/DateTimeFormat/prototype/resolvedOptions/resolved-numbering-system-unicode-extensions-and-options.js",
+    "test/intl402/DurationFormat/prototype/resolvedOptions/resolved-numbering-system-unicode-extensions-and-options.js",
+    "test/intl402/NumberFormat/prototype/resolvedOptions/resolved-numbering-system-unicode-extensions-and-options.js",
+    "test/intl402/RelativeTimeFormat/constructor/constructor/options-numberingSystem-valid.js",
+    "test/intl402/RelativeTimeFormat/prototype/format/en-us-numbering-systems.js",
+    "test/intl402/RelativeTimeFormat/prototype/resolvedOptions/resolved-numbering-system-unicode-extensions-and-options.js"
+  ],
+  "intlCatalogEntry": [
+    "test/intl402/DurationFormat/constructor-options-numberingSystem-valid.js",
+    "test/intl402/Intl/supportedValuesOf/currencies-accepted-by-NumberFormat.js",
+    "test/intl402/Intl/supportedValuesOf/timeZones-accepted-by-DateTimeFormat.js"
+  ],
+  "intlCatalogEntryHelper": [
+    "test/intl402/Intl/supportedValuesOf/calendars-accepted-by-DateTimeFormat.js",
+    "test/intl402/Intl/supportedValuesOf/numberingSystems-accepted-by-DateTimeFormat.js",
+    "test/intl402/Intl/supportedValuesOf/numberingSystems-accepted-by-NumberFormat.js",
+    "test/intl402/Intl/supportedValuesOf/numberingSystems-accepted-by-RelativeTimeFormat.js",
+    "test/intl402/Intl/supportedValuesOf/numberingSystems-with-simple-digit-mappings.js",
+    "test/intl402/Intl/supportedValuesOf/units-accepted-by-NumberFormat.js"
+  ],
+  "intlCatalogShape": [
+    "test/intl402/Intl/supportedValuesOf/calendars.js",
+    "test/intl402/Intl/supportedValuesOf/collations.js",
+    "test/intl402/Intl/supportedValuesOf/currencies.js",
+    "test/intl402/Intl/supportedValuesOf/numberingSystems.js"
+  ],
+  "intlCatalogShapeHelper": [
+    "test/intl402/Intl/supportedValuesOf/timeZones.js",
+    "test/intl402/Intl/supportedValuesOf/units.js"
   ]
 }

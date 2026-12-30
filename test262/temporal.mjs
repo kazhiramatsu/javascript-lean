@@ -74,6 +74,7 @@ import { shorthandSite, observeShorthand } from "./temporal-shorthand.mjs";
 import { stepRoundSite, observeStepRound } from "./temporal-step-round.mjs";
 import { calendarMismatchSite, observeCalendarMismatch, requireMismatchCalendars } from "./temporal-calendar-mismatch.mjs";
 import { weekFieldsSite, observeWeekFields, requireWeekCalendars } from "./temporal-week-fields.mjs";
+import { intlCalendarSite, observeIntlCalendar } from "./temporal-intl-calendar.mjs";
 import { precisionSite, observePrecision } from "./temporal-precision.mjs";
 import { durationOperandSite, observeDurationOperand } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite, observeFractionalFields } from "./temporal-fractional-fields.mjs";
@@ -178,6 +179,7 @@ const profiles = {
   temporalStepRoundHelper: ["temporalHelpers.js"],
   temporalCalendarMismatch: [],
   temporalWeekFields: [],
+  temporalIntlCalendar: [],
   temporalPrecision: [],
   temporalPrecisionHelper: ["temporalHelpers.js"],
   temporalPrecisionCompare: ["compareArray.js","temporalHelpers.js"],
@@ -449,6 +451,10 @@ export function temporalMetadata(row,profile) {
     const site = weekFieldsSite(path);
     assert.equal(site?.profile,profile,path);
     assert.deepEqual(row.features,site.features,path);
+  } else if (intlCalendarSite(path) || profile === "temporalIntlCalendar") {
+    const site = intlCalendarSite(path);
+    assert.equal(site?.profile,profile,path);
+    assert.deepEqual(row.features,site.features,path);
   } else if (precisionSite(path) || profile === "temporalPrecisionCompare" || profile === "temporalPrecision" || profile === "temporalPrecisionHelper") {
     const site = precisionSite(path);
     assert.equal(site?.profile,profile,path);
@@ -541,6 +547,7 @@ export function temporalMetadata(row,profile) {
     (profile.startsWith("temporalDateInstant") && (feature === "BigInt" || feature === "Symbol")) ||
     (["temporalPrecision","temporalClock","temporalDefault","temporalAccessor","temporalJsonRender","temporalLocaleFormat","temporalFractionalDigits","temporalDisplayTable"].includes(profile) && feature === "BigInt") ||
     (["temporalTypes","temporalPrimitiveOptions","temporalCalendar","temporalCalendarInput","temporalWrong","temporalZoneWrong"].includes(profile) && (feature === "Symbol" || feature === "BigInt")) ||
+    (profile === "temporalIntlCalendar" && feature === "Intl.Locale") ||
     ((profile === "temporalWeekFields" || profile === "temporalFuture" || profile === "temporalAlias" || profile === "temporalFault" || profile === "temporalYearTable" || profile === "temporalSpan" || profile === "temporalCycle" || distanceProfiles.has(profile) || moveProfiles.has(profile) || profile === "temporalBoundary" || profile === "temporalChain" || profile === "temporalSeries" || profile === "temporalEnd" || profile === "temporalDay" || profile === "temporalMerge" || profile === "temporalYear" || profile === "temporalMonth") && feature === "Intl.Era-monthcode") ||
     (["temporalBrand","temporalDurationReject"].includes(profile) && feature === "Symbol") ||
     ["Temporal","Reflect.construct","arrow-function","Symbol.toStringTag"].includes(feature)),path);
@@ -834,6 +841,7 @@ if (process.argv[1] === entry) {
           if (item.profile === "temporalStepRound" || item.profile === "temporalStepRoundHelper") observeStepRound(row,script,initialized(row));
           if (item.profile === "temporalCalendarMismatch") observeCalendarMismatch(row,script,initialized(row));
           if (item.profile === "temporalWeekFields") observeWeekFields(row,script,initialized(row));
+          if (item.profile === "temporalIntlCalendar") observeIntlCalendar(row,script,initialized(row));
           if (item.profile === "temporalUnitOrder") observeUnitOrder(row,script,initialized(row));
           if (["temporalPrecision","temporalPrecisionHelper","temporalPrecisionCompare"].includes(item.profile))
             observePrecision(row,script,initialized(row));

@@ -6,6 +6,37 @@ import { noDiagnostic } from "./inventory.mjs";
 import { intlResultOrderPath, intlVariantsPath, kernelLocale, intlLocalePath, intlPluralPath, intlPluralOrderPath, intlOptionRoute } from "./intl-native.mjs";
 import targets from "./targets.json" with { type:"json" };
 
+test("the advertised catalogs and English resolution require pinned data in both modes", () => {
+  const files = new Map(), receipts = [];
+  for (const [leaf,features,includes,profile,sha256] of [
+    ["NumberFormat/prototype/resolvedOptions/resolved-numbering-system-unicode-extensions-and-options.js",[],[],
+      "intlNumeral","76404d83cf394d06b0f675c51d381842daf9f95296f33dc9cc42a4c4f265b843"],
+    ["Intl/supportedValuesOf/calendars-accepted-by-DateTimeFormat.js",
+      ["Intl-enumeration","Array.prototype.includes"],["testIntl.js"],
+      "intlCatalogEntryHelper","75dc87ea2909cd52e969b085f3030a6006596521b9f9b9f36c78e85865396081"],
+    ["Intl/supportedValuesOf/calendars.js",
+      ["Intl-enumeration","Intl.Locale","Array.prototype.includes"],["compareArray.js"],
+      "intlCatalogShape","f80a61a232d4ab01b3127894c06976a7d5bf679371d51abd3b3449f85c03ecf0"],
+  ]) {
+    const path = "test/intl402/" + leaf;
+    const row = {path,sha256,flags:[],features,includes,harness:["assert.js","sta.js",...includes],
+      phase:"positive",type:null,modes:["sloppy","strict"]};
+    route(row,profile);
+    for (const mutation of [{sha256:"0".repeat(64)},{harness:["assert.js"]},{modes:["strict"]}])
+      assert.throws(()=>route({...row,...mutation},profile));
+    files.set(path,row);
+    receipts.push({path,sha256,profile,modes:row.modes});
+  }
+  const inventory = {files,read:()=>"/*---*/0;"};
+  const {summary} = coverage(inventory,receipts);
+  assert.deepEqual(summary.numeralData,{files:1,variants:2});
+  assert.deepEqual(summary.catalogData,{files:2,variants:4});
+  for (const receipt of receipts) {
+    assert.throws(()=>coverage(inventory,[{...receipt,profile:"intlLocaleInfo"}]));
+    assert.throws(()=>coverage(inventory,[{...receipt,modes:["strict"]}]));
+  }
+});
+
 test("region search evidence cannot promote the two hour cycle disagreements", () => {
   const files = new Map(), receipts = [];
   for (const [name,sha256] of [
