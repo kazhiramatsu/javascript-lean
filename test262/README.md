@@ -1094,6 +1094,8 @@ The [Math pattern proof](../lean/Test262RegExpEvalMath.lean) converts `Math` to 
 
 The [RegExp rendering model](../lean/ObjectRegExpRenderingChoice.lean) also handles a final one-digit legacy octal escape and an identity escape without captures. Two Annex B scripts compare concrete source spellings. The two permitted spellings can give different assertion outcomes, so these cases remain diagnostics.
 
+[Borrowed string case conversion](../lean/Test262RegExpCaseRendering.lean) distinguishes two equivalent renderings of a RegExp. A noncapturing group changes the string comparison. The failing branch repeats conversion before constructing the error. The locale-sensitive cases require a separate check on the two relevant inputs.
+
 The [legacy Date year model](../lean/ObjectDateLegacyYear.lean) captures the time slot before argument conversion. A successful setYear overwrites a nested setTime. Abrupt conversion preserves its effects. The [year](../lean/Test262AnnexDateYear.lean) and [reentrant setter](../lean/Test262AnnexDateHook.lean) scripts require UTC. The [throwing conversions](../lean/Test262AnnexDateThrow.lean) are independent of the local time zone.
 
 The [legacy Date receiver checks](../lean/Test262AnnexDateBrand.lean) require an internal DateValue slot before any getYear or setYear operation. Each failed call produces a fresh TypeError and leaves the installed methods in place.
@@ -1127,6 +1129,8 @@ The [object calendar conversion proof](../lean/Test262TemporalCalendarObject.lea
 The [ZonedDateTime prototype proofs](../lean/Test262TemporalZonePrototype.lean) follow eleven accessor definitions. Reading the public keys would dispatch to the new getters, while PlainDate conversion and exact UTC duration balancing use the stored epoch. The final comparison reads two distinct empty arrays. The independent observation checks the descriptors, both comparison orders and the method results.
 
 The [Temporal field update model](../lean/Test262TemporalFieldCopy.lean) follows repeated `.with()` calls on one receiver across seven families. It reads fields in family order, preserves defined zeroes, skips `undefined`, applies matching month codes and constrains date and clock fields. Each result is fresh. The proof covers lexical initialization, helper checks and nine branded UTC ZonedDateTime getter calls. The observer checks each result independently and confirms the source remains unchanged.
+
+The [shared field record proofs](../lean/Test262TemporalDurationReuse.lean) preserve the identity of each `Duration.with` argument across differently initialized receivers. The original object, each returned duration and the lexical bindings survive subsequent calls. This includes exact positive decimal exponents and partial replacement across the ten duration fields.
 
 The [precision option proofs](../lean/Test262TemporalPrecisionCall.lean) cover `since` and `until` for six ISO or UTC families. They distinguish omitted and undefined options from literals and arrow functions. [Increment validation](../lean/ObjectTemporalPrecisionStep.lean) truncates the binary64 value before checking divisibility. Calendar units with an increment of one use the calendar difference model. Larger increments use an exact scale or a short sequence of whole months. Each comparison runs on the heap returned by the preceding one. In a separate realm, [the observer](temporal-precision.mjs) records fresh duration identities, option shapes and the asserted fields.
 

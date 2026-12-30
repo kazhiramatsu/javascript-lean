@@ -736,7 +736,7 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
       features: ["top-level-await", "promise-with-resolvers"], includes: ["compareArray.js"],
       harness: [...row.harness,"doneprintHandle.js","compareArray.js"],
     }];
-    if (["regExpLiteralRendering","regExpReplacementRendering"].includes(f.profile)) return [f.path, {
+    if (["regExpLiteralRendering","regExpReplacementRendering","regExpCaseRendering"].includes(f.profile)) return [f.path, {
       ...row, path:f.path, sha256:f.sha256, flags:[], features:f.path.includes("/replaceAll/")
         ? ["String.prototype.replaceAll","Symbol.replace"] : f.path.includes("/mongolian-vowel-") ? ["u180e"] : [],
     }];
@@ -763,7 +763,7 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.divergences.files, 0);
   assert.equal(summary.moduleOutcomes.positive.diagnostics,1);
   assert.equal(summary.moduleOutcomes.positive.matched,0);
-  assert.deepEqual(summary.findings, { files: 498, variants: 943 });
+  assert.deepEqual(summary.findings, { files: 502, variants: 951 });
   assert.equal(summary.pending["Swallowed assertion"],1);
   const omitted=reports.filter(f=>f.profile==="stringReplaceMath");
   assert.equal(omitted.length,1);
@@ -775,7 +775,7 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(observeDiagnosticSelection(isolated,new Map()),0);
   checkDiagnosticTotals(summary.pending);
   assert.equal(summary.pending["Proposal difference"], 139);
-  assert.equal(summary.pending["Implementation-defined rendering"], 30);
+  assert.equal(summary.pending["Implementation-defined rendering"], 34);
   assert.equal(summary.pending["Implementation-defined approximation"], 26);
   assert.equal(summary.pending["Relative time sign"], 12);
   assert.equal(summary.pending["Host assumption"], 117);
@@ -1143,9 +1143,10 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
       assert.throws(() => coverage({...corpus,files:changed},[],[],[],reports));
     }
   }
+  assert.equal(notes.match(/Borrowed casing observes different/g).length,4);
   assert.equal(notes.match(/RegExp spelling affects/g).length,2);
   assert.equal(notes.match(/Equivalent RegExp source spelling changes/g).length,8);
-  for (const item of reports.filter(f => ["regExpLiteralRendering","regExpReplacementRendering"].includes(f.profile))) {
+  for (const item of reports.filter(f => ["regExpLiteralRendering","regExpReplacementRendering","regExpCaseRendering"].includes(f.profile))) {
     const base = files.get(item.path);
     assert.throws(() => route(base,"regExpStatementEval"),/diagnostic cannot receive coverage/);
     for (const patch of [{flags:["async"]},{modes:["strict"]},{features:base.features.length ? [] : ["u180e"]},
