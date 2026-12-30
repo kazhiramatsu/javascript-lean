@@ -42,6 +42,7 @@ import { fallbackRealm, intlFallbackMetadata } from "./intl-fallback.mjs";
 import { repeatedMonth, validateRepeatedMonth } from "./temporal-repeated-month.mjs";
 import { zoneConflict, validateZoneConflict } from "./temporal-zone-conflict.mjs";
 import { timeConflict, validateTimeConflict } from "./temporal-time-designator.mjs";
+import { emptyEraConflict, validateEmptyEra } from "./temporal-era-validation.mjs";
 import { calendarFallbackSite, fallbackConflict, validateCalendarFallback } from "./temporal-calendar-fallback.mjs";
 import { wideDuration, validateWideDuration } from "./temporal-duration-limit.mjs";
 import { concatProfile, concatPath, concatMetadata, concatStepPath, validateConcatStep } from "./iterator-concat.mjs";
@@ -196,6 +197,8 @@ export function differenceMetadata(row,profile) {
     validateZoneConflict(row,profile);
   } else if (profile === "temporalTimeDesignatorHelper") {
     validateTimeConflict(row,profile);
+  } else if (profile === "temporalEraValidation") {
+    validateEmptyEra(row,profile);
   } else if (profile === "temporalCalendarFallback") {
     validateCalendarFallback(row,profile);
   } else if (profile === "temporalDurationLimit") {
@@ -454,6 +457,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     assert.notEqual(path,repeatedMonth,"unexpected repeated month credit");
     assert.ok(!zoneConflict(path),"unexpected zone syntax credit");
     assert.ok(!timeConflict(path),"unexpected ambiguous time credit");
+    assert.ok(!emptyEraConflict(path),"unexpected empty era credit");
     assert.ok(!fallbackConflict(path),"unexpected calendar fallback credit");
     assert.notEqual(path,wideDuration,"unexpected large duration credit");
     assert.notEqual(path,annexNestedPath,"unexpected nested declaration credit");

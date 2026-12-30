@@ -55,6 +55,7 @@ import Test262StringSpaceTrim
 import Test262StringAdvanceIndex
 import Test262StringFrameCalls
 import Test262StringRawAssign
+import Test262StringIteratorForeign
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -417,6 +418,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := StringRawAssign.lexAll body | none
     let p ← StringRawAssign.parse ts
     guard (StringRawAssign.check p)
+    return kind
+  | ["stringIteratorForeign"] => do
+    guard (headerOK header)
+    let .ok ts := StringIteratorForeign.lexAll body | none
+    let p ← StringIteratorForeign.parse ts
+    guard (StringIteratorForeign.check p)
     return kind
   | _ => none
 

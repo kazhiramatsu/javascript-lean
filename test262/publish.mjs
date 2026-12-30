@@ -15,6 +15,7 @@ import { fallbackRealm } from "./intl-fallback.mjs";
 import { repeatedMonth } from "./temporal-repeated-month.mjs";
 import { zoneConflict } from "./temporal-zone-conflict.mjs";
 import { timeConflict } from "./temporal-time-designator.mjs";
+import { emptyEraConflict } from "./temporal-era-validation.mjs";
 import { fallbackConflict } from "./temporal-calendar-fallback.mjs";
 import { wideDuration } from "./temporal-duration-limit.mjs";
 import { concatStepPath } from "./iterator-concat.mjs";
@@ -650,6 +651,15 @@ export function differences(summary, rows) {
         ") | " + r.modes.join(", ") + " | All helper inputs checked | RangeError |");
     }
   }
+  const emptyEras = normal.filter(r => emptyEraConflict(r.path));
+  if (emptyEras.length) {
+    lines.push("", "## Empty era without an era year", "",
+      "Lean treats an empty string as a supplied era. With no era year the pair is incomplete, " +
+      "and the model derives TypeError. Node.js 26.15.1 returns a Buddhist calendar object on " +
+      "the first conversion. The original Script fails its first assertion. A second realm " +
+      "checks the fields, prototype and date of that returned object.", "",
+      ...emptyEras.map(r => "- ["+r.path.split("/")[3]+"]("+link+r.path+")"));
+  }
   const calendarFallback = normal.filter(r => fallbackConflict(r.path));
   if (calendarFallback.length) {
     lines.push("", "## Temporal calendar annotations", "",
@@ -1095,7 +1105,7 @@ export function differences(summary, rows) {
     "| Upstream source | Modes | Expected and proved | Node.js |", "| --- | --- | --- | --- |");
   for (const r of normal) {
     if (stackAccessProfile(r.path) || typedImmutableUint8Profile(r.path) || uint8LimitDifference(r.path) || r.path === emptySharedPath || r.path === atomicLockFreePath || r.path === annexNestedPath || exportedResource(r.path) || atomicCapturedProfile(r.path) || atomicRevalidateDifference(r.path) || withResizeDifference(r.path) || deferredCallPath(r.path) || r.path === bindingPath || r.path === typedPath ||
-        r.path === shadowOrdinaryPath || r.path === shadowExportPath || r.path === usingConstantDifference || r.path === disposeDifference || fallbackConflict(r.path) || r.path === wideDuration || classLabelDifferences.includes(r.path) || globalBridgeDifferencePaths.includes(r.path) || timeConflict(r.path) || r.path === fallbackRealm || r.path === repeatedMonth || zoneConflict(r.path) || r.path === concatStepPath || r.path === uninitializedDelete || datePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
+        r.path === shadowOrdinaryPath || r.path === shadowExportPath || r.path === usingConstantDifference || r.path === disposeDifference || emptyEraConflict(r.path) || fallbackConflict(r.path) || r.path === wideDuration || classLabelDifferences.includes(r.path) || globalBridgeDifferencePaths.includes(r.path) || timeConflict(r.path) || r.path === fallbackRealm || r.path === repeatedMonth || zoneConflict(r.path) || r.path === concatStepPath || r.path === uninitializedDelete || datePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
         r.path === concatLimit || environmentChange(r.path) || keyProfile(r.path) || changedProperty(r.path) ||
         publicationPath(r.path) || tailPositionPath(r.path) || callTailPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || mathSumProfile(r.path) || regionInfoDifference(r.path) || serviceDifference(r.path) || catalogZoneDifference(r.path) || intlKeywordDifferenceSite(r.path) || intlTagAliasProfile(r.path) === "intlTagAliasYes" || unicodeAliasDifference(r.path) || firstDayDifference(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || decoratorProfile(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
         proxyWithDiagnostics.has(r.path)) continue;

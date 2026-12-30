@@ -159,3 +159,74 @@ export function observeEraValidation(row,script,ctx) {
     for (const restore of undo.reverse()) restore();
   }
 }
+
+const emptySources = new Map([
+  ["test/intl402/Temporal/PlainDate/from/calendar-invalid-era-empty-string.js","24b0b9333ec7f543cd013bc1faf52dea5851d0a4dd4491a9f8d5c790c57ca85b"],
+  ["test/intl402/Temporal/PlainDateTime/from/calendar-invalid-era-empty-string.js","98397eac65d3540f9526686e8a96779e6aefd319504e4b6dca788fb0dca8647c"],
+  ["test/intl402/Temporal/PlainMonthDay/from/calendar-invalid-era-empty-string.js","a9fec2c952208e6ded6cbc69992af4a66d8cc7682beaf0d249f365afecc1f74e"],
+  ["test/intl402/Temporal/PlainYearMonth/from/calendar-invalid-era-empty-string.js","0d98d54e48894d98b86969e8e31980b8dfe7162724f18a68566d5190fb52f9ec"],
+  ["test/intl402/Temporal/ZonedDateTime/from/calendar-invalid-era-empty-string.js","b7e669024d085d6f236f79254fa396a3944cbd3429c3223f3eb8bf98ea490f07"],
+]);
+export const emptyEraFiles = [...emptySources.keys()];
+export const emptyEraConflict = path => emptySources.has(path);
+export const emptyEraFailure = "missing eraYear with era present in calendar buddhist Expected a TypeError to be thrown but no exception was thrown at all";
+
+export function validateEmptyEra(row,profile) {
+  const site = eraValidationSite(row.path);
+  assert.ok(site?.empty && emptyEraConflict(row.path),row.path);
+  assert.equal(profile,site.profile,row.path);
+  assert.equal(row.sha256,emptySources.get(row.path),row.path);
+  assert.deepEqual([row.phase,row.type,row.flags,row.modes,row.features,row.includes,row.harness],
+    ["positive",null,[],["sloppy","strict"],site.features,[],["assert.js","sta.js"]],row.path);
+}
+
+// The pinned runtime completes the first conversion normally. In a separate
+// realm identify the call and result behind the failed harness assertion.
+export function observeEmptyEraConflict(row,script,original,ctx) {
+  const {path} = row, {family} = eraValidationSite(path);
+  const type = new Script("Test262Error.prototype");
+  const failure = realm => {
+    const proto = type.runInContext(realm,{timeout:1000});
+    assert.throws(()=>script.runInContext(realm,{timeout:1500}),error=>
+      Object.getPrototypeOf(error)===proto && error.message===emptyEraFailure,path);
+  };
+  failure(original);
+  const C = ctx.Temporal[family], calendar = "buddhist";
+  let phase = "start";
+  ctx.assert.throws = new Proxy(ctx.assert.throws,{apply(fn,self,args) {
+    assert.equal(phase,"start",path);
+    assert.equal(self,ctx.assert,path);
+    assert.equal(args.length,3,path);
+    assert.equal(args[0],ctx.TypeError,path);
+    assert.equal(args[2],"missing eraYear with era present in calendar buddhist",path);
+    phase = "expecting";
+    return Reflect.apply(fn,self,args);
+  }});
+  C.from = new Proxy(C.from,{apply(fn,self,args) {
+    assert.equal(phase,"expecting",path);
+    assert.equal(self,C,path);
+    assert.equal(args.length,1,path);
+    const [bag] = args;
+    const wanted = {year:2000,month:1,...(family==="PlainYearMonth"?{}:{day:1}),
+      era:"",...(family==="ZonedDateTime"?{timeZone:"UTC"}:{}),calendar};
+    assert.equal(Object.getPrototypeOf(bag),ctx.Object.prototype,path);
+    assert.deepEqual(Reflect.ownKeys(bag),Object.keys(wanted),path);
+    assert.deepEqual({...bag},wanted,path);
+    assert.ok(!("eraYear" in bag),path);
+    const value = Reflect.apply(fn,self,args);
+    assert.equal(Object.getPrototypeOf(value),C.prototype,path);
+    assert.deepEqual([value.calendarId,value.monthCode],[calendar,"M01"],path);
+    if (family!=="PlainYearMonth") assert.equal(value.day,1,path);
+    if (family==="PlainMonthDay") {
+      assert.equal(value.toString({calendarName:"always"}).slice(0,10),
+        monthCatalogue(calendar).reference("M01",1),path);
+    } else {
+      assert.equal(value.year,2000,path);
+      verifyDate(value,family,calendar,path,true);
+    }
+    phase = "returned";
+    return value;
+  }});
+  failure(ctx);
+  assert.equal(phase,"returned",path);
+}

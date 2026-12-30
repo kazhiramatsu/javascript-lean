@@ -9,6 +9,7 @@ import { fallbackRealm, intlFallbackMetadata } from "./intl-fallback.mjs";
 import { repeatedMonth, validateRepeatedMonth } from "./temporal-repeated-month.mjs";
 import { validateZoneConflict, zoneConflict, zoneConflictFiles } from "./temporal-zone-conflict.mjs";
 import { timeConflict, validateTimeConflict } from "./temporal-time-designator.mjs";
+import { emptyEraFailure, emptyEraFiles } from "./temporal-era-validation.mjs";
 import { fallbackFailure, fallbackFiles } from "./temporal-calendar-fallback.mjs";
 import { wideDuration, wideFailure } from "./temporal-duration-limit.mjs";
 import { temporalMetadata, observeTemporal } from "./temporal.mjs";
@@ -2207,6 +2208,41 @@ test("time disambiguation proofs cannot enter ordinary Temporal credit", () => {
   assert.deepEqual(summary.divergences,{files:1,variants:2});
   assert.equal(summary.totals.proved + summary.temporal.files,0);
   assert.equal(differences(summary,rows).split(item.path).length,2);
+});
+
+test("the missing era year remains a disagreement under both Script modes", () => {
+  const profile = "temporalEraValidation";
+  const digests = new Map([
+    ["test/intl402/Temporal/PlainDate/from/calendar-invalid-era-empty-string.js","24b0b9333ec7f543cd013bc1faf52dea5851d0a4dd4491a9f8d5c790c57ca85b"],
+    ["test/intl402/Temporal/PlainDateTime/from/calendar-invalid-era-empty-string.js","98397eac65d3540f9526686e8a96779e6aefd319504e4b6dca788fb0dca8647c"],
+    ["test/intl402/Temporal/PlainMonthDay/from/calendar-invalid-era-empty-string.js","a9fec2c952208e6ded6cbc69992af4a66d8cc7682beaf0d249f365afecc1f74e"],
+    ["test/intl402/Temporal/PlainYearMonth/from/calendar-invalid-era-empty-string.js","0d98d54e48894d98b86969e8e31980b8dfe7162724f18a68566d5190fb52f9ec"],
+    ["test/intl402/Temporal/ZonedDateTime/from/calendar-invalid-era-empty-string.js","b7e669024d085d6f236f79254fa396a3944cbd3429c3223f3eb8bf98ea490f07"],
+  ]);
+  const files = new Map([...digests].map(([path,sha256])=>[path,{...row,path,sha256,section:"intl402",
+    phase:"positive",type:null,flags:[],features:["Temporal","Intl.Era-monthcode"],
+    modes:["sloppy","strict"],includes:[],harness:["assert.js","sta.js"]}]));
+  const inventory = {...corpus,files,read:()=>""};
+  const group = {profile,phase:"positive",expected:null,observed:"Test262Error",
+    message:emptyEraFailure,files:[...files.keys()]};
+  assert.deepEqual(emptyEraFiles,group.files);
+  const manifest = {revision:pin.revision,node:process.version,groups:[group]};
+  const disputed = disagreements(inventory,[],manifest);
+  assert.equal(disputed.length,5);
+  const {row:item} = disputed[0];
+  for (const change of [{features:["Temporal"]},{modes:["strict"]},{sha256:"a".repeat(64)}])
+    assert.throws(()=>route({...item,...change},profile));
+  for (const change of [{files:emptyEraFiles.slice(1)},{message:"failure"},{observed:"TypeError"}])
+    assert.throws(()=>disagreements(inventory,[],{...manifest,groups:[{...group,...change}]}));
+  assert.throws(()=>disagreements(inventory,disputed,manifest));
+  assert.throws(()=>observeTemporal(disputed,new Map()));
+  const receipts = disputed.map(({row:r})=>({...proof,path:r.path,sha256:r.sha256,modes:r.modes,profile}));
+  assert.throws(()=>coverage(inventory,receipts),/unexpected empty era credit/);
+  const {summary,rows} = coverage(inventory,[],receipts);
+  assert.deepEqual(summary.divergences,{files:5,variants:10});
+  assert.equal(summary.totals.proved + summary.temporal.files,0);
+  const report = differences(summary,rows);
+  for (const path of emptyEraFiles) assert.equal(report.split(path).length,2);
 });
 
 test("a successful calendar annotation cannot receive credit for the rejecting bag", () => {
