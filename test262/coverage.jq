@@ -1037,6 +1037,7 @@ def classesAndIterators:
   and .profiles.temporalNewRequired.files >= 8 and .profiles.temporalNewRequired.variants == 2 * .profiles.temporalNewRequired.files
   and .profiles.temporalParameters.files >= 31 and .profiles.temporalParameters.variants == 2 * .profiles.temporalParameters.files
   and .profiles.temporalGregorian.files >= 14 and .profiles.temporalGregorian.variants == 2 * .profiles.temporalGregorian.files
+  and .profiles.temporalPartial.files >= 18 and .profiles.temporalPartial.variants == 2 * .profiles.temporalPartial.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
   and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
   and .profiles.temporalPrecisionHelper.files >= 111 and .profiles.temporalPrecisionHelper.variants == 2 * .profiles.temporalPrecisionHelper.files
@@ -1498,6 +1499,8 @@ def regularExpressionsAndScopes:
   and .profiles.smArraySubclass.files >= 1 and .profiles.smArraySubclass.variants == 2 * .profiles.smArraySubclass.files
   and .profiles.smClassDirect.files >= 4 and .profiles.smClassDirect.variants == 2 * .profiles.smClassDirect.files
   and .profiles.smSuperAccess.files >= 3 and .profiles.smSuperAccess.variants == 2 * .profiles.smSuperAccess.files
+  and .profiles.smSuperDelete.files >= 2 and .profiles.smSuperDelete.variants == 2 * .profiles.smSuperDelete.files
+  and .profiles.smSuperAbsent.files >= 3 and .profiles.smSuperAbsent.variants == 2 * .profiles.smSuperAbsent.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -1841,6 +1844,7 @@ def functionsAndEnvironments:
   and .profiles.intlPluralSpecial.files >= 1 and .profiles.intlPluralSpecial.variants == 2 * .profiles.intlPluralSpecial.files
   and .profiles.intlPluralText.files >= 2 and .profiles.intlPluralText.variants == 2 * .profiles.intlPluralText.files
   and .profiles.intlPluralMembers.files >= 4 and .profiles.intlPluralMembers.variants == 2 * .profiles.intlPluralMembers.files
+  and .profiles.intlPluralOrder.files >= 2 and .profiles.intlPluralOrder.variants == 2 * .profiles.intlPluralOrder.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files
