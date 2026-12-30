@@ -755,6 +755,7 @@ def classesAndIterators:
   and .profiles.temporalZoneBag.files >= 30 and .profiles.temporalZoneBag.variants == 2 * .profiles.temporalZoneBag.files
   and .profiles.temporalTimeDesignator.files >= 13 and .profiles.temporalTimeDesignator.variants == 2 * .profiles.temporalTimeDesignator.files
   and .profiles.temporalTimeDesignatorHelper.files >= 14 and .profiles.temporalTimeDesignatorHelper.variants == 2 * .profiles.temporalTimeDesignatorHelper.files
+  and .profiles.temporalCalendarInput.files >= 43 and .profiles.temporalCalendarInput.variants == 2 * .profiles.temporalCalendarInput.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
   and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
   and .profiles.temporalPrecisionHelper.files >= 111 and .profiles.temporalPrecisionHelper.variants == 2 * .profiles.temporalPrecisionHelper.files
@@ -1004,6 +1005,7 @@ def regularExpressionsAndScopes:
   and .profiles.lineEval.files >= 9 and .profiles.lineEval.variants == 2 * .profiles.lineEval.files
   and .profiles.hashbangScript.files >= 5 and .profiles.hashbangScript.variants == .profiles.hashbangScript.files
   and .profiles.hashbangEval.files >= 3 and .profiles.hashbangEval.variants == 2 * .profiles.hashbangEval.files
+  and .profiles.hashbangFunction.files >= 1 and .profiles.hashbangFunction.variants == 2 * .profiles.hashbangFunction.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
