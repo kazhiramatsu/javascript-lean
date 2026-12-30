@@ -682,6 +682,7 @@ export function compareAssignments(harness) {
     ["DateBoolean",2,2,"false"],
     ["DateISOEdge",3,3,"false"],
     ["DateHintMutable",2,2,"false"],
+    ["DateSetterEffects",3,3,"false"],
     ["AnnexAlias",3,3],
     ["AnnexDateYear",7,4],
     ["AnnexDateHook",4,3],
@@ -863,7 +864,7 @@ export function compareAssignments(harness) {
       ["Ordinary", pass, "true"], ["Wrong", fail, "false", wrong], ["Helper", positiveWithHelper, "true", "properties"],
     ]) {
       if (!total) continue;
-      if (["DateMidnight", "DateFractionWrite"].includes(group)) {
+      if (["DateMidnight", "DateFractionWrite", "DateSetterEffects"].includes(group)) {
         assert.equal(Intl.DateTimeFormat("en").resolvedOptions().timeZone, "UTC", group + " controls require TZ=UTC");
       }
       const file = "Test262" + group + suffix;

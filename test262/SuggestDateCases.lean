@@ -22,6 +22,7 @@ import Test262DateCarryOverflow
 import Test262DateBoolean
 import Test262DateISOEdge
 import Test262DateHintMutable
+import Test262DateSetterEffects
 import Test262DateCopy
 import Test262DateFieldStop
 import Test262DateFieldLog
@@ -192,6 +193,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := DateHintMutable.lexAll body | none
     let p ← DateHintMutable.parse ts
     guard (DateHintMutable.check p)
+    return kind
+  | ["dateSetterEffects"] => do
+    guard (headerOK header)
+    let .ok ts := DateSetterEffects.lexAll body | none
+    let p ← DateSetterEffects.parse ts
+    guard (DateSetterEffects.check p)
     return kind
   | ["dateCopy"] => do
     guard (headerOK header)

@@ -186,6 +186,7 @@ import { monthOverflowSite } from "./temporal-month-overflow.mjs";
 import { dayEdgeSite } from "./temporal-day-edge.mjs";
 import { dateInstantEdgeSite } from "./temporal-date-instant-edge.mjs";
 import { shiftEdgeSite } from "./temporal-shift-edge.mjs";
+import { weekGridSite } from "./temporal-week-grid.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -7645,8 +7646,19 @@ const modules = [
   "Test262IntlRoundMatrixSyntax", "Test262IntlRoundMatrixParts", "Test262IntlRoundMatrixSpread",
   "Test262IntlRoundMatrixEntries", "Test262IntlRoundMatrixRead", "Test262IntlRoundMatrixKeys",
   "Test262IntlRoundMatrixRun", "Test262IntlRoundMatrix",
+  "Test262DateSetterEffectsCore", "Test262DateSetterEffectsLayout", "Test262DateSetterEffectsScope",
+  "Test262DateSetterEffectsConvert", "Test262DateSetterEffectsCalls", "Test262DateSetterEffectsEdit",
+  "Test262DateSetterEffectsApply", "Test262DateSetterEffectsPost", "Test262DateSetterEffectsHistory",
+  "Test262DateSetterEffectsRead", "Test262DateSetterEffectsRun", "Test262DateSetterEffects",
+  "Test262TemporalWeekGridSyntax", "Test262TemporalWeekGridLoop", "Test262TemporalWeekGridRead",
+  "Test262TemporalWeekGridValue", "Test262TemporalWeekGridCheck", "Test262TemporalWeekGridRealm",
+  "Test262TemporalWeekGridConvert", "Test262TemporalWeekGridStep",
+  "Test262TemporalWeekGridCounter", "Test262TemporalWeekGridRun", "Test262TemporalWeekGrid",
 ];
 const checks = [
+  "Test262TemporalWeekGridTests",
+  "Test262DateSetterEffectsAudit", "Test262DateSetterEffectsOrdinary",
+  "Test262DateSetterEffectsWrong", "Test262DateSetterEffectsBoundary",
   "Test262IntlRoundMatrixTests",
   "Test262SmClassCallbackTests",
   "Test262DateHintMutableAudit", "Test262DateHintMutableOrdinary", "Test262DateHintMutableWrong",
@@ -12210,6 +12222,7 @@ const profiles = {
   temporalDayEdge: { phase: "positive", template: "TemporalDayEdge" },
   temporalDateInstantEdge: { phase: "positive", template: "DateInstantEdge" },
   temporalShiftEdge: { phase: "positive", template: "TemporalShiftEdge" },
+  temporalWeekGrid: { phase: "positive", template: "TemporalWeekGrid" },
   temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
   temporalPrecisionCompare: { phase: "positive", template: "TemporalPrecisionCompare", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
@@ -13203,6 +13216,7 @@ const profiles = {
   dateBoolean: { phase: "positive", template: "DateBoolean" },
   dateISOEdge: { phase: "positive", template: "DateISOEdge" },
   dateHintMutable: { phase: "positive", template: "DateHintMutable" },
+  dateSetterEffects: { phase: "positive", template: "DateSetterEffects" },
   dateCopy: { phase: "positive", template: "DateCopy" },
   dateFieldStop: { phase: "positive", template: "DateFieldStop" },
   dateFieldLog: { phase: "positive", template: "DateFieldLog" },
@@ -15585,6 +15599,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/staging/sm/Date/setTime-argument-shortcircuiting.js","dateSetterEffects"],
   ["test/staging/sm/Date/toPrimitive.js","dateHintMutable"],
   ["test/staging/sm/Date/toISOString-01.js","dateISOEdge"],
   ["test/staging/sm/Date/equality-to-boolean.js","dateBoolean"],
@@ -16534,6 +16549,7 @@ export function route(row, profile) {
     if (profile === "dateBoolean") assert.deepEqual(row.features,[],row.path);
     if (profile === "dateISOEdge") assert.deepEqual(row.features,[],row.path);
     if (profile === "dateHintMutable") assert.deepEqual(row.features,[],row.path);
+    if (profile === "dateSetterEffects") assert.deepEqual(row.features,[],row.path);
     if (profile === "proxyForward") assert.deepEqual(row.features,
       row.path.includes("/construct/trap-") ? ["Proxy","Reflect","Reflect.construct"] : ["Proxy"],row.path);
     if (["dateCoercion","dateArgumentLog","dateArgumentThrow","dateArgumentObject","dateArgumentBypass"].includes(profile))
@@ -17765,7 +17781,7 @@ export function observe({ row, source, profile }, harness) {
   if (profile === "dateConstantUse" || profile === "intlDateEdge") dateConstants(harness);
   if (profile === "dateRelative") relativeDate(harness);
   if ((profile === "datePattern" && row.path.includes("/toDateString/")) ||
-      ["dateOffsetGrid", "dateMidnight", "dateFractionWrite", "annexDateObject", "annexDateYear", "annexDateHook", "dateRoundTrip", "datePatternZone", "dateDisplayYear", "dateDisplayYearZone", "dateReduced", "dateLocalISO", "dateISO", "dateSetGrid", "dateFieldLog", "datePrecision", "dateRelative", "dateConstantUse", "dateAppearance", "dateObjectIdentity", "dateGetter", "dateMutation", "dateSetter", "dateClip", "dateFailure", "dateValue", "dateOrder", "dateOrderArray"].includes(profile)) {
+      ["dateOffsetGrid", "dateMidnight", "dateFractionWrite", "dateSetterEffects", "annexDateObject", "annexDateYear", "annexDateHook", "dateRoundTrip", "datePatternZone", "dateDisplayYear", "dateDisplayYearZone", "dateReduced", "dateLocalISO", "dateISO", "dateSetGrid", "dateFieldLog", "datePrecision", "dateRelative", "dateConstantUse", "dateAppearance", "dateObjectIdentity", "dateGetter", "dateMutation", "dateSetter", "dateClip", "dateFailure", "dateValue", "dateOrder", "dateOrderArray"].includes(profile)) {
     assert.equal(Intl.DateTimeFormat("en").resolvedOptions().timeZone, "UTC", "Date proofs require TZ=UTC");
   }
   if (profile === "datePatternZone") requireDateZonePattern(row.path);
@@ -20404,6 +20420,7 @@ export function selectorFor(kind) {
   if (kind === "temporalDayEdge") return "test262/SuggestPrecision.lean";
   if (kind === "temporalDateInstantEdge") return "test262/SuggestPrecision.lean";
   if (kind === "temporalShiftEdge") return "test262/SuggestPrecision.lean";
+  if (kind === "temporalWeekGrid") return "test262/SuggestPrecision.lean";
   if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPrecisionCompare" || kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
@@ -23701,6 +23718,12 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     }
     if (shiftEdgeSite(row.path)) {
       const {profile} = shiftEdgeSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (weekGridSite(row.path)) {
+      const {profile} = weekGridSite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;

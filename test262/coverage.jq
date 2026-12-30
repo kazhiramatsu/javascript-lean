@@ -1160,6 +1160,7 @@ def classesAndIterators:
   and .profiles.temporalDayEdge.files >= 7 and .profiles.temporalDayEdge.variants == 2 * .profiles.temporalDayEdge.files
   and .profiles.temporalDateInstantEdge.files >= 1 and .profiles.temporalDateInstantEdge.variants == 2 * .profiles.temporalDateInstantEdge.files
   and .profiles.temporalShiftEdge.files >= 8 and .profiles.temporalShiftEdge.variants == 2 * .profiles.temporalShiftEdge.files
+  and .profiles.temporalWeekGrid.files >= 11 and .profiles.temporalWeekGrid.variants == 2 * .profiles.temporalWeekGrid.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
   and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
   and .profiles.temporalPrecisionHelper.files >= 111 and .profiles.temporalPrecisionHelper.variants == 2 * .profiles.temporalPrecisionHelper.files
@@ -1362,6 +1363,7 @@ def regularExpressionsAndScopes:
   and .profiles.dateBoolean.files >= 1 and .profiles.dateBoolean.variants == 2 * .profiles.dateBoolean.files
   and .profiles.dateISOEdge.files >= 1 and .profiles.dateISOEdge.variants == 2 * .profiles.dateISOEdge.files
   and .profiles.dateHintMutable.files >= 1 and .profiles.dateHintMutable.variants == 2 * .profiles.dateHintMutable.files
+  and .profiles.dateSetterEffects.files >= 1 and .profiles.dateSetterEffects.variants == 2 * .profiles.dateSetterEffects.files
   and .profiles.annexHtml.files >= 30 and .profiles.annexHtml.variants == 2 * .profiles.annexHtml.files
   and .profiles.yieldRelation.files >= 2 and .profiles.yieldRelation.variants == 2 * .profiles.yieldRelation.files
   and .profiles.yieldWith.files >= 1 and .profiles.yieldWith.variants == .profiles.yieldWith.files
@@ -3971,7 +3973,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 15120 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 14 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 15132 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 14 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1
