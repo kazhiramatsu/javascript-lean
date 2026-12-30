@@ -9,6 +9,7 @@ import Test262IntlLocaleLikely
 import Test262IntlLocaleLegacy
 import Test262IntlLocaleVariants
 import Test262IntlCollatorKeys
+import Test262IntlLegacyMatchRead
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -121,6 +122,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlCollatorKeys.lexAll body | none
     let xs ← IntlCollatorKeys.parse ts
     guard (IntlCollatorKeys.verify .usage xs)
+    return kind
+  | ["intlLegacyMatch"] => do
+    guard (headerOK header)
+    let .ok ts := IntlLegacyMatch.lexAll body | none
+    let xs ← IntlLegacyMatch.parse ts
+    guard (IntlLegacyMatch.verify xs)
     return kind
   | ["intlLocaleLegacy"] => do
     guard (headerOK header)

@@ -391,7 +391,11 @@ export function markdown(summary, series, pages) {
     ] : []),
     ...(summary.collatorKeys?.files ? [
       "**" + format(summary.collatorKeys.files) + " files** (" + format(summary.collatorKeys.variants) +
-      " variants) check Collator keyword resolution with a separate trace of all 59 assertions per mode. Node.js 26 handles the unsupported collation option.", "",
+      " variants) check Collator keyword resolution with a separate trace of all 59 assertions per mode. Node.js 26 handles caseFirst, numeric and collation overrides.", "",
+    ] : []),
+    ...(summary.legacyMatchReads?.files ? [
+      "**" + format(summary.legacyMatchReads.files) + " files** (" + format(summary.legacyMatchReads.variants) +
+      " variants) trace 20 legacy RegExp properties after each of five Intl constructions and require the absence of $*.", "",
     ] : []),
     ...(summary.durationDigital?.files ? [
       "**" + format(summary.durationDigital.files) + " files** (" + format(summary.durationDigital.variants) +
@@ -1547,7 +1551,7 @@ export function differences(summary, rows) {
           ? "Four arithmetic checks pass. Equivalent RegExp source text can fail the fifth or sixth comparison"
         : r.reason === "Implementation-defined rendering" && r.path.includes("/String/prototype/replace")
           ? "RegExp spelling affects the replacement string or the search string after @@replace is hidden"
-        : r.reason === "Implementation-defined rendering" && r.path.includes("/literals/regexp/")
+        : group === "regExpLiteralRendering"
           ? "Equivalent RegExp source spelling changes the literal comparison"
         : r.reason === "Implementation-defined rendering" && r.path.includes("/statementList/eval-")
           ? "Direct eval returns a RegExp. Equivalent source spelling changes the final toString comparison"

@@ -60,7 +60,8 @@ import { intlLocaleDirectionSite, intlLocaleDirectionMetadata } from "./intl-loc
 import { intlLocaleLookupProfile, intlLocaleLookupMetadata } from "./intl-locale-lookup.mjs";
 import { localeMinimizePath, intlLocaleLikelySite, intlLocaleLikelyMetadata } from "./intl-locale-likely.mjs";
 import { intlLocaleLegacySite, intlLocaleLegacyMetadata } from "./intl-locale-legacy.mjs";
-import { collatorResolutionPath, intlCollatorKeysSite, intlCollatorKeysMetadata } from "./intl-collator-keys.mjs";
+import { collatorResolutionSite, collatorResolutionProfile, intlCollatorKeysSite, intlCollatorKeysMetadata } from "./intl-collator-keys.mjs";
+import { intlLegacyMatchSite, intlLegacyMatchMetadata } from "./intl-legacy-match.mjs";
 import { intlDurationDigitalSite, intlDurationDigitalMetadata } from "./intl-duration-digital.mjs";
 import { numeralSite, numeralMetadata } from "./intl-numeral.mjs";
 import { catalogNumbers } from "./intl-catalog-numbers.mjs";
@@ -441,6 +442,7 @@ const measuredProfiles = [
   [intlLocaleLikelySite, ["intlLocaleLikely"], intlLocaleLikelyMetadata, "localeLikely"],
   [intlLocaleLegacySite, ["intlLocaleLegacy"], intlLocaleLegacyMetadata, "localeLegacy"],
   [intlCollatorKeysSite, ["intlCollatorKeys","intlCollatorKeysCo","intlCollatorKeysTag","intlCollatorKeysUsage"], intlCollatorKeysMetadata, "collatorKeys"],
+  [intlLegacyMatchSite, ["intlLegacyMatch"], intlLegacyMatchMetadata, "legacyMatchReads"],
   [intlDurationDigitalSite, ["intlDurationDigital"], intlDurationDigitalMetadata, "durationDigital"],
   [numeralSite, ["intlNumeral"], numeralMetadata, "numeralData"],
   [catalogDisplaySite, ["intlCatalogDisplayHelper"], catalogDisplayMetadata, "catalogData"],
@@ -718,7 +720,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
       immutable.files++;
       immutable.observations += row.modes.length;
     }
-    if (proof?.profile === "intlCollatorKeysCo" && row.path === collatorResolutionPath) {
+    if (collatorResolutionProfile(proof?.profile) && collatorResolutionSite(row.path)) {
       collatorResolution.files++;
       collatorResolution.observations += row.modes.length;
     }

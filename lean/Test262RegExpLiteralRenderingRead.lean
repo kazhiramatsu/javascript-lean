@@ -1,7 +1,7 @@
 import Test262RegExpLiteralRenderingRun
 import Test262RegExpLiteralRenderingScan
 
-/-! A nonempty sequence of literal comparisons, or one assertion.
+/-! A nonempty sequence of literal comparisons or direct assertions.
 The only eval accepts a single delimited literal as its entire text.
 The original text is retained for the independent evaluation check. -/
 set_option backward.match.sparseCases false
@@ -33,16 +33,22 @@ def argument : Text → Option Text
     return rev.reverse
   | _ => none
 
+def assertions : Tokens → Option (List Row)
+  | [] => some []
+  | .basic (.word "assert") :: .basic .dot :: .basic (.word "sameValue") :: .basic .lp ::
+    .literal s [] :: .basic .dot :: .basic (.word "source") :: .basic .comma ::
+    .basic (.text x) :: .basic .rp :: .basic .semi :: ts => do
+      return ⟨none,s,x,.assertion⟩ :: (← assertions ts)
+  | _ => none
+
 def parse : Tokens → Option Program
-  | [.basic (.word "assert"),.basic .dot,.basic (.word "sameValue"),.basic .lp,
-     .literal s [],.basic .dot,.basic (.word "source"),.basic .comma,.basic (.text x),
-     .basic .rp,.basic .semi] => some ⟨⟨none,s,x,.assertion⟩,[]⟩
   | [.basic (.word "assert"),.basic .dot,.basic (.word "sameValue"),.basic .lp,
      .basic (.word "eval"),.basic .lp,.basic (.text t),.basic .rp,
      .basic .dot,.basic (.word "source"),.basic .comma,.basic (.text x),
      .basic .rp,.basic .semi] => do
        return ⟨⟨some t,← argument t,x,.assertion⟩,[]⟩
   | ts => do
+    if let some (first :: rest) := assertions ts then return ⟨first,rest⟩
     let (first,xs) ← guarded ts
     return ⟨first,← more 9 xs⟩
 

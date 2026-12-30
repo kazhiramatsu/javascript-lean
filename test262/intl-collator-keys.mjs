@@ -11,7 +11,12 @@ const entries=[
 ];
 const paths=new Map(entries);
 const [casing,co,numeric,privateUse,attr,usage]=entries.map(([path])=>path);
+// Newer V8 drops overridden Unicode keys from the resolved language tag.
 export const collatorResolutionPath = co;
+export const collatorResolutionSite = path => path === co || path === casing || path === numeric;
+export const collatorResolutionProfile = profile => profile === "intlCollatorKeysCo" || profile === "intlCollatorKeys";
+const sizes = new Map([[casing,18],[co,8],[numeric,12],[privateUse,1],[attr,2],[usage,18]]);
+export const collatorAssertions = path => sizes.get(path);
 const tagFiles=new Set([privateUse,attr]);
 
 export function intlCollatorKeysProfile(path) {

@@ -38,9 +38,9 @@ def summaryAndTools:
   and .immutable.files == ([.proofs[] | select(.profile | startswith("typedImmutable"))] | length)
   and .immutable.observations == ([.proofs[] | select(.profile | startswith("typedImmutable")) | .modes | length] | add)
   and .collatorResolution == .summary.collatorResolution
-  and .collatorResolution == {node:"v26.15.1",files:1,observations:2}
-  and .collatorResolution.files == .profiles.intlCollatorKeysCo.files
-  and .collatorResolution.observations == .profiles.intlCollatorKeysCo.variants
+  and .collatorResolution == {node:"v26.15.1",files:3,observations:6}
+  and .collatorResolution.files == (.profiles.intlCollatorKeysCo.files + .profiles.intlCollatorKeys.files)
+  and .collatorResolution.observations == (.profiles.intlCollatorKeysCo.variants + .profiles.intlCollatorKeys.variants)
   and .localeMinimize == .summary.localeMinimize
   and .localeMinimize == {node:"v26.15.1",files:1,observations:2}
   and ([.proofs[] | select(.profile == "intlLocaleLikely" and .modes == ["sloppy","strict"] and
@@ -158,6 +158,8 @@ def summaryAndTools:
   and .summary.localeLegacy == (.profiles.intlLocaleLegacy | {files,variants})
   and .summary.collatorKeys == {files:6,variants:12}
   and .summary.collatorKeys == ([.profiles.intlCollatorKeys,.profiles.intlCollatorKeysCo,.profiles.intlCollatorKeysTag,.profiles.intlCollatorKeysUsage] | {files:map(.files)|add,variants:map(.variants)|add})
+  and .summary.legacyMatchReads == {files:3,variants:6}
+  and .summary.legacyMatchReads == (.profiles.intlLegacyMatch | {files,variants})
   and .summary.durationDigital == {files:4,variants:8}
   and .summary.durationDigital == (.profiles.intlDurationDigital | {files,variants})
   and .summary.numeralData == {files:6,variants:12}
@@ -1956,6 +1958,7 @@ def functionsAndEnvironments:
   and .profiles.intlCollatorKeysCo.files >= 1 and .profiles.intlCollatorKeysCo.variants == 2 * .profiles.intlCollatorKeysCo.files
   and .profiles.intlCollatorKeysTag.files >= 2 and .profiles.intlCollatorKeysTag.variants == 2 * .profiles.intlCollatorKeysTag.files
   and .profiles.intlCollatorKeysUsage.files >= 1 and .profiles.intlCollatorKeysUsage.variants == 2 * .profiles.intlCollatorKeysUsage.files
+  and .profiles.intlLegacyMatch.files >= 3 and .profiles.intlLegacyMatch.variants == 2 * .profiles.intlLegacyMatch.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files
@@ -3516,7 +3519,7 @@ def modesAndDiagnostics:
   and ([.diagnostics.proofs[] | select(.profile == "dynamicDiagnostic")] | length) == 18
   and ([.diagnostics.proofs[] | select(.profile == "dynamicDiagnosticSloppy")] | length) == 4
   and ([.diagnostics.proofs[] | select(.profile == "classPrivateClosedStrict")] | length) == 2
-  and ([.diagnostics.proofs[] | select(.profile == "regExpLiteralRendering")] | length) == 6
+  and ([.diagnostics.proofs[] | select(.profile == "regExpLiteralRendering")] | length) == 8
   and ([.diagnostics.proofs[] | select(.profile == "regExpReplacementRendering")] | length) == 2
   and ([.diagnostics.proofs[] | select(.profile == "templateDisplay")] | length) == 1
   and ([.diagnostics.proofs[] | select(.profile == "regExpStatementRendering")] | length) == 6

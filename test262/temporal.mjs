@@ -56,7 +56,7 @@ import { targetSite, observeTarget } from "./temporal-target.mjs";
 import { timeRetrySite, observeTimeRetry } from "./temporal-time-retry.mjs";
 import { transferSite, observeTransfer } from "./temporal-transfer.mjs";
 import { zoneBagSite, observeZoneBag } from "./temporal-zone-bag.mjs";
-import { intlCollatorKeysMetadata, preflightIntlCollatorKeys, traceIntlCollatorKeys } from "./intl-collator-keys.mjs";
+import { collatorAssertions, collatorResolutionProfile, intlCollatorKeysMetadata, preflightIntlCollatorKeys, traceIntlCollatorKeys } from "./intl-collator-keys.mjs";
 import { localeMinimizePath, intlLocaleLikelyMetadata, preflightIntlLocaleLikely, traceIntlLocaleLikely } from "./intl-locale-likely.mjs";
 import { casePlaneMetadata, observeCasePlane } from "./string-case-plane.mjs";
 import { emojiMetadata, observeEmojiSets } from "./emoji-sets.mjs";
@@ -872,7 +872,7 @@ export function checkRegions(lookup) {
 
 function checked({ row, source, profile }, family) {
   if (family === "Collator resolution") {
-    assert.equal(profile,"intlCollatorKeysCo",row.path);
+    assert.ok(collatorResolutionProfile(profile),row.path);
     intlCollatorKeysMetadata(row,profile);
   } else if (family === "Locale minimization") {
     assert.equal(row.path,localeMinimizePath);
@@ -1074,9 +1074,10 @@ if (process.argv[1] === entry) {
         const text = (mode === "strict" ? '"use strict";\n' : "") + source;
         const script = new Script(text,{ filename:row.path });
         if (collator) {
-          assert.equal(preflightIntlCollatorKeys(ctx,row.path),8,row.path);
+          const count = collatorAssertions(row.path);
+          assert.equal(preflightIntlCollatorKeys(ctx,row.path),count,row.path);
           assert.equal(script.runInContext(ctx,{timeout:3000}),undefined,row.path);
-          assert.equal(traceIntlCollatorKeys(initialized(row),script,row.path),8,row.path);
+          assert.equal(traceIntlCollatorKeys(initialized(row),script,row.path),count,row.path);
         } else if (minimize) {
           assert.equal(preflightIntlLocaleLikely(ctx,row.path),22,row.path);
           assert.equal(script.runInContext(ctx,{timeout:3000}),undefined,row.path);

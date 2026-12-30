@@ -56162,5 +56162,10 @@
   "smClassConstruct": [
     "test/staging/sm/class/constructorCalled.js",
     "test/staging/sm/class/defaultConstructorBase.js"
+  ],
+  "intlLegacyMatch": [
+    "test/intl402/Collator/legacy-regexp-statics-not-modified.js",
+    "test/intl402/DateTimeFormat/legacy-regexp-statics-not-modified.js",
+    "test/intl402/NumberFormat/legacy-regexp-statics-not-modified.js"
   ]
 }
