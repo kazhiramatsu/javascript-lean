@@ -91,6 +91,7 @@ import Test262SmSuperProxyChain
 import Test262SmClassMembers
 import Test262SmClassConstruct
 import Test262SmClassOverwrite
+import Test262SmClassLabels
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -710,6 +711,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := SmClassOverwrite.lex body | none
     let p ← SmClassOverwrite.parse ts
     guard (SmClassOverwrite.approved p)
+    return kind
+  | ["smClassLabels"] => do
+    guard (headerOK header)
+    let .ok ts := SmClassLabels.lex body | none
+    let p ← SmClassLabels.parse ts
+    guard (SmClassLabels.approved p)
     return kind
   | _ => none
 

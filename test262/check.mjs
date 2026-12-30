@@ -7462,8 +7462,13 @@ const modules = [
   "Test262TemporalISOResolutionData", "Test262TemporalISOResolutionFields",
   "Test262TemporalISOResolutionOptions", "Test262TemporalISOResolutionRun",
   "Test262TemporalISOResolutionRead", "Test262TemporalISOResolution",
+  "Test262SmClassLabelsHelper", "Test262SmClassLabelsSyntax", "Test262SmClassLabelsRead",
+  "Test262SmClassLabelsState", "Test262SmClassLabelsDeclare", "Test262SmClassLabelsQueries",
+  "Test262SmClassLabelsCheck", "Test262SmClassLabelsDelete", "Test262SmClassLabels",
+  "Test262SmClassLabelsSplit",
 ];
 const checks = [
+  "Test262SmClassLabelsTests",
   "Test262TemporalISOResolutionTests",
   "Test262IntlCollatorPunctTests",
   "Test262IntlCollatorEqualTests",
@@ -11173,6 +11178,7 @@ const profiles = {
   smClassMembers: { phase: "positive", template: "SmClassMembers" },
   smClassConstruct: { phase: "positive", template: "SmClassConstruct" },
   smClassOverwrite: { phase: "positive", template: "SmClassOverwrite" },
+  smClassLabels: { phase: "positive", template: "SmClassLabels" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -20086,6 +20092,7 @@ export function selectorFor(kind) {
   if (kind === "smClassMembers") return "test262/SuggestSm.lean";
   if (kind === "smClassConstruct") return "test262/SuggestSm.lean";
   if (kind === "smClassOverwrite") return "test262/SuggestSm.lean";
+  if (kind === "smClassLabels") return "test262/SuggestSm.lean";
   if (kind === "smClassEval") return "test262/SuggestSm.lean";
   if (kind === "smClassArrow") return "test262/SuggestSm.lean";
   if (kind === "smClassStash") return "test262/SuggestSm.lean";

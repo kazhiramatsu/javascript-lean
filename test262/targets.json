@@ -56200,5 +56200,8 @@
     "test/built-ins/Temporal/PlainMonthDay/from/calendarresolvefields-error-ordering.js",
     "test/built-ins/Temporal/PlainYearMonth/from/calendarresolvefields-error-ordering.js",
     "test/built-ins/Temporal/ZonedDateTime/from/calendarresolvefields-error-ordering.js"
+  ],
+  "smClassLabels": [
+    "test/staging/sm/class/className.js"
   ]
 }
