@@ -55188,5 +55188,18 @@
     "test/staging/sm/strict/15.5.5.2.js",
     "test/staging/sm/strict/8.12.5.js",
     "test/staging/sm/strict/8.12.7.js"
+  ],
+  "regExpBraced": [
+    "test/staging/sm/RegExp/unicode-braced.js",
+    "test/staging/sm/RegExp/unicode-class-braced.js"
+  ],
+  "intlDurationClock": [
+    "test/intl402/DurationFormat/prototype/format/numeric-hour-with-zero-minutes-and-non-zero-seconds-with-auto-display-and-zero-fractional.js",
+    "test/intl402/DurationFormat/prototype/format/numeric-hour-with-zero-minutes-and-non-zero-seconds-with-auto-display.js",
+    "test/intl402/DurationFormat/prototype/format/numeric-hour-with-zero-minutes-and-non-zero-seconds.js",
+    "test/intl402/DurationFormat/prototype/format/precision-exact-mathematical-values.js"
+  ],
+  "smStrictLast": [
+    "test/staging/sm/strict/15.10.7.js"
   ]
 }

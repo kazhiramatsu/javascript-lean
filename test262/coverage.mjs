@@ -26,6 +26,7 @@ import { negativeIndexSite, negativeIndexMetadata } from "./regexp-negative-inde
 import { intlDurationOptsSite, intlDurationOptsMetadata } from "./intl-duration-opts.mjs";
 import { intlDurationPatternSite, intlDurationPatternMetadata } from "./intl-duration-pattern.mjs";
 import { intlDurationPatternPartsSite, intlDurationPatternPartsMetadata } from "./intl-duration-pattern-parts.mjs";
+import { intlDurationClockSite, intlDurationClockMetadata } from "./intl-duration-clock.mjs";
 import { numeralSite, numeralMetadata } from "./intl-numeral.mjs";
 import { catalogNumbers } from "./intl-catalog-numbers.mjs";
 import { serviceProfile, serviceDifference, catalogDisplayMetadata, catalogDisplaySite, catalogZoneDifference } from "./intl-catalog-display.mjs";
@@ -327,12 +328,13 @@ const measuredProfiles = [
   [intlDateMirrorSite, ["intlDateMirror"], intlDateMirrorMetadata, "dateMirrorData"],
   [intlDateStyleSite, ["intlDateStyle","intlDateStylePattern"], intlDateStyleMetadata, "dateStylePatternData","intlDateStylePattern"],
   [intlArrayNumberSite, ["intlArrayNumber","intlArrayNumberTyped"], intlArrayNumberMetadata, "arrayNumberStability"],
-  [bracedSite, ["stringBraced"], bracedMetadata, "bracedPower"],
+  [bracedSite, ["stringBraced","regExpBraced"], bracedMetadata, "bracedPower"],
   [pointBulkSite, ["stringPointBulk"], pointBulkMetadata, "pointBulkCapacity"],
   [negativeIndexSite, ["regExpNegativeIndex"], negativeIndexMetadata, "negativeIndexPowers"],
   [intlDurationOptsSite, ["intlDurationOpts"], intlDurationOptsMetadata, "durationHourWidth"],
   [intlDurationPatternSite, ["intlDurationPattern"], intlDurationPatternMetadata, "durationFormatPatterns"],
   [intlDurationPatternPartsSite, ["intlDurationPatternParts"], intlDurationPatternPartsMetadata, "durationPatternParts"],
+  [intlDurationClockSite, ["intlDurationClock"], intlDurationClockMetadata, "durationClock"],
   [numeralSite, ["intlNumeral"], numeralMetadata, "numeralData"],
   [catalogDisplaySite, ["intlCatalogDisplayHelper"], catalogDisplayMetadata, "catalogData"],
   [catalogEntrySite, ["intlCatalogEntry","intlCatalogEntryHelper"], catalogEntryMetadata, "catalogData"],

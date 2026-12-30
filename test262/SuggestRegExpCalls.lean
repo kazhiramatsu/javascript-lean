@@ -1,6 +1,7 @@
 import Test262RegExpDuckSearch
 import Test262RegExpDuckApply
 import Test262RegExpExecOrder
+import Test262RegExpBraced
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -27,6 +28,12 @@ private def choose (kind header body : String) : Option String :=
     let parts ← RegExpExecOrder.chunks body
     let p := parts.toList.map Prod.snd
     guard (RegExpExecOrder.check p)
+    return kind
+  | ["regExpBraced"] => do
+    guard (headerOK header)
+    let parts ← RegExpBraced.chunks body
+    let p := parts.toList.map Prod.snd
+    guard (RegExpBraced.check p)
     return kind
   | _ => none
 

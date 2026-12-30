@@ -231,8 +231,8 @@ export function markdown(summary, series, pages) {
       " variants) compare array and direct numeric rendering under a stable response for identical requests.", "",
     ] : []),
     ...(summary.bracedPower?.files ? [
-      "**" + format(summary.bracedPower.files) + " file** (" + format(summary.bracedPower.variants) +
-      " variants) requires exact Math.pow(2, 24) and room for braced Unicode escapes with 16,777,216 leading zeroes.", "",
+      "**" + format(summary.bracedPower.files) + " files** (" + format(summary.bracedPower.variants) +
+      " variants) require exact Math.pow(2, 24) and room for braced Unicode escapes with 16,777,216 leading zeroes.", "",
     ] : []),
     ...(summary.pointBulkCapacity?.files ? [
       "**" + format(summary.pointBulkCapacity.files) + " file** (" + format(summary.pointBulkCapacity.variants) +
@@ -254,6 +254,10 @@ export function markdown(summary, series, pages) {
     ...(summary.durationPatternParts?.files ? [
       "**" + format(summary.durationPatternParts.files) + " files** (" + format(summary.durationPatternParts.variants) +
       " variants) assume consistent number and list formatting in en, at most 65,536 parts per number, the colon for numeric times and exact 10 to the ninth power when fractional composition requires it.", "",
+    ] : []),
+    ...(summary.durationClock?.files ? [
+      "**" + format(summary.durationClock.files) + " files** (" + format(summary.durationClock.variants) +
+      " variants) assume consistent number and list formatting in en, the colon for numeric times and exact 10 to the ninth power.", "",
     ] : []),
     ...(summary.numeralData?.files ? [
       "**" + format(summary.numeralData.files) + " files** (" + format(summary.numeralData.variants) +

@@ -116,6 +116,28 @@ test("harness self-tests bind both helpers, the original and the required modes"
   assert.throws(()=>observe({row,source:"assert(true);",profile},new Map()));
 });
 
+test("braced regexp eval requires the correct file and array harness", () => {
+  const profile="regExpBraced";
+  const files=[
+    ["test/staging/sm/RegExp/unicode-braced.js","2b147b9784c0818c30aebf65af02898dd5adb330a87d0097deb09564a53e8d75"],
+    ["test/staging/sm/RegExp/unicode-class-braced.js","5499704c0db7568909ce1d55e2d8f2d18b9e18fdf6f4d6eff7be271116d3a8c8"],
+  ];
+  for(const [path,digest] of files) {
+    const row={path,sha256:digest,phase:"positive",type:null,flags:[],features:[],
+      includes:["compareArray.js"],harness:["assert.js","sta.js","compareArray.js"],modes:["sloppy","strict"]};
+    assert.equal(compileProfile(profile),true);
+    route(row,profile);
+    const source="new RegExp('a')";
+    for(const change of [{path:files.find(([k])=>k!==path)[0]},{includes:[]},
+        {sha256:sha256(source)},{harness:["assert.js","sta.js"]},{modes:["sloppy"]}]) {
+      assert.throws(()=>route({...row,...change},profile));
+      assert.throws(()=>constructorScript({...row,...change},profile,source));
+    }
+    assert.throws(()=>constructorScript(row,profile,source));
+    assert.throws(()=>route(row,"stringBraced"));
+  }
+});
+
 test("braced escape eval checks the complete source before parsing individual expressions", () => {
   const profile="stringBraced", path="test/staging/sm/String/unicode-braced.js";
   const source='eval("x.split()");';

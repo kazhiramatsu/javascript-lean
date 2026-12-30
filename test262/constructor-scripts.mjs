@@ -8,6 +8,8 @@ import { splitEvalInputs } from "./string-split-eval.mjs";
 import { sha256 } from "./inventory.mjs";
 
 const scripts = new Map([
+  ["test/staging/sm/RegExp/unicode-braced.js",["regExpBraced","2b147b9784c0818c30aebf65af02898dd5adb330a87d0097deb09564a53e8d75"]],
+  ["test/staging/sm/RegExp/unicode-class-braced.js",["regExpBraced","5499704c0db7568909ce1d55e2d8f2d18b9e18fdf6f4d6eff7be271116d3a8c8"]],
   ["test/staging/sm/String/unicode-braced.js",["stringBraced","8c53e10a53448a4026e721b49cb35775c399f010e32d2a53b35deac116124722"]],
   ["test/staging/sm/String/split-xregexp.js",["stringSplitEval","ed619de2714425b88ce69a9fdab0d0dcb3b0e89e5d28d6411eb6058543215f56"]],
   ["test/staging/sm/RegExp/instance-property-storage-introspection.js",["regExpInstanceStorage","526ebc379874ba84dd085fc24e4621ed3f866955f981df72e76b797260316b5c"]],
@@ -180,7 +182,7 @@ const goalHarness = new Map([
 
 function verifyGoalHarness(row,profile,harness) {
   const names = [...goalHarness.keys()].slice(0,profile === "generatorGoalIntrinsic" ? 4 : 2);
-  assert.deepEqual(row.harness,names,row.path);
+  assert.deepEqual(row.harness,profile==="regExpBraced"?[...names,"compareArray.js"]:names,row.path);
   for (const name of names) assert.equal(sha256(harness.get(name)),goalHarness.get(name),name);
 }
 

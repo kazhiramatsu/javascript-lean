@@ -57,8 +57,8 @@ def summaryAndTools:
   and .summary.dateStylePatternData == (.profiles.intlDateStylePattern | {files,variants})
   and .summary.arrayNumberStability == {files:2,variants:4}
   and .summary.arrayNumberStability == ([.profiles.intlArrayNumber,.profiles.intlArrayNumberTyped] | {files:map(.files)|add,variants:map(.variants)|add})
-  and .summary.bracedPower == {files:1,variants:2}
-  and .summary.bracedPower == (.profiles.stringBraced | {files,variants})
+  and .summary.bracedPower == {files:3,variants:6}
+  and .summary.bracedPower == ([.profiles.stringBraced,.profiles.regExpBraced] | {files:map(.files)|add,variants:map(.variants)|add})
   and .summary.pointBulkCapacity == {files:1,variants:2}
   and .summary.pointBulkCapacity == (.profiles.stringPointBulk | {files,variants})
   and .summary.negativeIndexPowers == {files:1,variants:2}
@@ -69,6 +69,8 @@ def summaryAndTools:
   and .summary.durationFormatPatterns == (.profiles.intlDurationPattern | {files,variants})
   and .summary.durationPatternParts == {files:15,variants:30}
   and .summary.durationPatternParts == (.profiles.intlDurationPatternParts | {files,variants})
+  and .summary.durationClock == {files:4,variants:8}
+  and .summary.durationClock == (.profiles.intlDurationClock | {files,variants})
   and .summary.numeralData == {files:6,variants:12}
   and .summary.numeralData.files == .profiles.intlNumeral.files
   and .summary.numeralData.variants == .profiles.intlNumeral.variants
@@ -1361,6 +1363,7 @@ def regularExpressionsAndScopes:
   and .profiles.smStrictArray.files >= 6 and .profiles.smStrictArray.variants == 2 * .profiles.smStrictArray.files
   and .profiles.smStrictShrink.files >= 1 and .profiles.smStrictShrink.variants == .profiles.smStrictShrink.files
   and .profiles.smStrictWrites.files >= 4 and .profiles.smStrictWrites.variants == 2 * .profiles.smStrictWrites.files
+  and .profiles.smStrictLast.files >= 1 and .profiles.smStrictLast.variants == 2 * .profiles.smStrictLast.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -1658,6 +1661,7 @@ def functionsAndEnvironments:
   and .profiles.intlDurationOpts.files >= 1 and .profiles.intlDurationOpts.variants == 2 * .profiles.intlDurationOpts.files
   and .profiles.intlDurationPattern.files >= 15 and .profiles.intlDurationPattern.variants == 2 * .profiles.intlDurationPattern.files
   and .profiles.intlDurationPatternParts.files >= 15 and .profiles.intlDurationPatternParts.variants == 2 * .profiles.intlDurationPatternParts.files
+  and .profiles.intlDurationClock.files >= 4 and .profiles.intlDurationClock.variants == 2 * .profiles.intlDurationClock.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files
@@ -2130,6 +2134,7 @@ def callbacksAndDescriptors:
   and .profiles.stringPointBulk.files >= 1 and .profiles.stringPointBulk.variants == 2 * .profiles.stringPointBulk.files
   and .profiles.stringSplitEval.files >= 1 and .profiles.stringSplitEval.variants == 2 * .profiles.stringSplitEval.files
   and .profiles.stringBraced.files >= 1 and .profiles.stringBraced.variants == 2 * .profiles.stringBraced.files
+  and .profiles.regExpBraced.files >= 2 and .profiles.regExpBraced.variants == 2 * .profiles.regExpBraced.files
   and .profiles.descriptorFlow.files >= 18 and .profiles.descriptorFlow.variants == 2 * .profiles.descriptorFlow.files
   and .profiles.descriptorFlowHelper.files >= 14 and .profiles.descriptorFlowHelper.variants == 2 * .profiles.descriptorFlowHelper.files
   and .profiles.statementPair.files >= 32 and .profiles.statementPair.variants == 2 * .profiles.statementPair.files
