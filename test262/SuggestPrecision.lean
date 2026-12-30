@@ -51,6 +51,7 @@ import Test262TemporalLunarReverse
 import Test262TemporalLunarPair
 import Test262TemporalMonthBound
 import Test262TemporalMonthReference
+import Test262TemporalMonthCap
 import Test262TemporalPrecision
 import Lean.Data.Json
 
@@ -430,6 +431,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TemporalMonthReference.lexAll body | none
     let p ← TemporalMonthReference.parse ts
     guard (TemporalMonthReference.check p)
+    return kind
+  | ["temporalMonthCap"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalMonthCap.lexAll body | none
+    let p ← TemporalMonthCap.parse ts
+    guard (TemporalMonthCap.check p)
     return kind
   | ["temporalPrecision"] => do
     guard (headerOK header)

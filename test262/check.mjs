@@ -129,6 +129,7 @@ import { lunarReverseSite } from "./temporal-lunar-reverse.mjs";
 import { lunarPairSite } from "./temporal-lunar-pair.mjs";
 import { monthBoundSite } from "./temporal-month-bound.mjs";
 import { monthReferenceSite } from "./temporal-month-reference.mjs";
+import { monthCapSite } from "./temporal-month-cap.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -6512,8 +6513,17 @@ const modules = [
   "ObjectIntlLocaleTrapsRealm", "ObjectIntlLocaleTrapsRow", "ObjectIntlLocaleTrapsWalk",
   "ObjectIntlLocaleTrapsGet", "ObjectIntlLocaleTrapsHas", "ObjectIntlLocaleTrapsAppend",
   "Test262IntlLocaleTrapsRead", "Test262IntlLocaleTrapsRun", "Test262IntlLocaleTraps",
+  "ObjectTemporalMonthCapSpread", "ObjectTemporalMonthCapProvider", "ObjectTemporalMonthCapWidth",
+  "ObjectTemporalMonthCapResolve", "Test262TemporalMonthCapStage", "Test262TemporalMonthCapTypes",
+  "Test262TemporalMonthCapTables", "Test262TemporalMonthCapRead",
+  "Test262TemporalMonthCapPackets", "Test262TemporalMonthCapCalendar",
+  "Test262TemporalMonthCapLex", "Test262TemporalMonthCapObserve", "Test262TemporalMonthCapWorld",
+  "Test262TemporalMonthCapBody", "Test262TemporalMonthCapArray", "Test262TemporalMonthCapFields",
+  "Test262TemporalMonthCapTable", "Test262TemporalMonthCapStream", "Test262TemporalMonthCapLoop",
+  "Test262TemporalMonthCapRun", "Test262TemporalMonthCap",
 ];
 const checks = [
+  "Test262TemporalMonthCapTests",
   "Test262IntlLocaleTrapsTests",
   "Test262SmAsyncPropertyTests",
   "Test262RegExpUGrammarSamplesAudit",
@@ -10479,6 +10489,7 @@ const profiles = {
   temporalLunarPair: { phase: "positive", template: "TemporalLunarPair", includes: ["temporalHelpers.js"] },
   temporalMonthBound: { phase: "positive", template: "TemporalMonthBound" },
   temporalMonthReference: { phase: "positive", template: "TemporalMonthReference", includes: ["temporalHelpers.js"] },
+  temporalMonthCap: { phase: "positive", template: "TemporalMonthCap", includes: ["temporalHelpers.js"] },
   temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
   temporalPrecisionCompare: { phase: "positive", template: "TemporalPrecisionCompare", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
@@ -17171,6 +17182,7 @@ export function selectorFor(kind) {
   if (kind === "temporalLunarPair") return "test262/SuggestPrecision.lean";
   if (kind === "temporalMonthBound") return "test262/SuggestPrecision.lean";
   if (kind === "temporalMonthReference") return "test262/SuggestPrecision.lean";
+  if (kind === "temporalMonthCap") return "test262/SuggestPrecision.lean";
   if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPrecisionCompare" || kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
@@ -19938,6 +19950,12 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     }
     if (monthReferenceSite(row.path)) {
       const {profile} = monthReferenceSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (monthCapSite(row.path)) {
+      const {profile} = monthCapSite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;
