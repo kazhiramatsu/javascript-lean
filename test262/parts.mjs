@@ -828,6 +828,9 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "harnessRoster" ||
         profile === "harnessColumns" ||
         profile === "intlSign" ||
+        profile === "intlSignParts" ||
+        profile === "regExpNewTarget" ||
+        profile === "harnessFactsHex" || profile === "harnessFactsNaN" || profile === "harnessFactsLimit" || profile === "harnessFactsLocale" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;
