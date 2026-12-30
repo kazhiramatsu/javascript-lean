@@ -204,6 +204,13 @@ function sourceFor(name) {
 async function screen(input, path, jobs) {
   if (input.startsWith("probe/")) {
     const names = probeNames(input);
+    if (input === "probe/Engines,temporalFields") {
+      const { fieldReview } = await import("./temporal-field-review.mjs");
+      const result = fieldReview(inventory());
+      for (const r of result.rows) console.log("Field trace",JSON.stringify(r));
+      writeFileSync(path,JSON.stringify({...result,revision:pin.revision},null,2)+"\n");
+      return;
+    }
     if (names[0] === "Plan") {
       const { selectorFor, suggestionInputs } = await import("./check.mjs");
       const corpus = inventory();
