@@ -261,6 +261,7 @@ const groups = {
   ReplayPromiseDictionaryPending: ["PromiseDictionaryPending","PromiseDictionaryPendingArray"],
   ReplayShadowCall: ["ShadowCall"],
   ReplayShadowEffects: ["ShadowEffects"],
+  ReplayPromiseDictionaryRecords: ["PromiseDictionaryRecords","PromiseDictionaryRecordsArray"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],
@@ -1816,6 +1817,7 @@ const groups = {
   ReplayStringReplacePlain: ["StringReplacePlain"],
   ReplayStringReplaceConstruct: ["StringReplaceConstruct"],
   ReplayStringReplaceGlobal: ["StringReplaceGlobal"],
+  ReplayStringReplaceThis: ["StringReplaceThis"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

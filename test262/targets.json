@@ -50115,6 +50115,8 @@
   "promiseDictionaryResolver": [],
   "promiseDictionaryPending": [],
   "promiseDictionaryPendingArray": [],
+  "promiseDictionaryRecords": [],
+  "promiseDictionaryRecordsArray": [],
   "mathSumClose": [],
   "generatorResource": [
     "test/language/statements/using/initializer-disposed-at-end-of-generatorbody.js"
@@ -51758,5 +51760,9 @@
     "test/built-ins/ShadowRealm/prototype/evaluate/wrapped-function-observing-their-scopes.js",
     "test/built-ins/ShadowRealm/prototype/evaluate/wrapped-function-proxied-observes-boundary.js",
     "test/built-ins/ShadowRealm/prototype/evaluate/wrapped-functions-can-resolve-callable-returns.js"
+  ],
+  "stringReplaceThis": [
+    "test/built-ins/String/prototype/replace/15.5.4.11-1.js",
+    "test/built-ins/String/prototype/replace/S15.5.4.11_A12.js"
   ]
 }

@@ -5328,8 +5328,17 @@ const modules = [
   "Test262ShadowEffectsArithmetic", "Test262ShadowEffectsRun", "Test262ShadowEffectsProof",
   "Test262ShadowEffectsTrap", "Test262ShadowEffectsCheck", "Test262ShadowEffectsRead",
   "Test262ShadowEffects",
+  "Test262StringReplaceThisFrame", "Test262StringReplaceThisBody", "Test262StringReplaceThisCall",
+  "Test262StringReplaceThisRun", "Test262StringReplaceThisSyntax", "Test262StringReplaceThisRead",
+  "Test262StringReplaceThis",
+  "Test262PromiseDictionaryRecordsSyntax", "Test262PromiseDictionaryRecordsRead",
+  "Test262PromiseDictionaryRecordsInput", "Test262PromiseDictionaryRecordsProjection",
+  "Test262PromiseDictionaryRecordsRun", "Test262PromiseDictionaryRecords",
 ];
 const checks = [
+  "Test262PromiseDictionaryRecordsTests",
+  "Test262StringReplaceThisAudit", "Test262StringReplaceThisBoundary",
+  "Test262StringReplaceThisOrdinary", "Test262StringReplaceThisWrong",
   "Test262ShadowEffectsTests",
   "Test262ShadowCallTests",
   "Test262PromiseDictionaryPendingTests",
@@ -7983,6 +7992,8 @@ const profiles = {
   promiseDictionaryPendingArray: { phase: "positive", template: "PromiseDictionaryPendingArray", includes: ["asyncHelpers.js","compareArray.js"] },
   shadowCall: { phase: "positive", template: "ShadowCall" },
   shadowEffects: { phase: "positive", template: "ShadowEffects" },
+  promiseDictionaryRecords: { phase: "positive", template: "PromiseDictionaryRecords", includes: ["asyncHelpers.js"] },
+  promiseDictionaryRecordsArray: { phase: "positive", template: "PromiseDictionaryRecordsArray", includes: ["asyncHelpers.js","compareArray.js"] },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -9438,6 +9449,7 @@ const profiles = {
   stringReplacePlain: { phase: "positive", template: "StringReplacePlain" },
   stringReplaceConstruct: { phase: "positive", template: "StringReplaceConstruct" },
   stringReplaceGlobal: { phase: "positive", template: "StringReplaceGlobal" },
+  stringReplaceThis: { phase: "positive", template: "StringReplaceThis" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -10334,6 +10346,8 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/String/prototype/replace/15.5.4.11-1.js","stringReplaceThis"],
+  ["test/built-ins/String/prototype/replace/S15.5.4.11_A12.js","stringReplaceThis"],
   ["test/built-ins/String/prototype/replace/S15.5.4.11_A1_T17.js","stringReplaceGlobal"],
   ["test/built-ins/String/prototype/replace/S15.5.4.11_A1_T8.js","stringReplaceGlobal"],
   ["test/built-ins/String/prototype/replace/S15.5.4.11_A1_T5.js","stringReplaceConstruct"],
@@ -10934,7 +10948,7 @@ export function route(row, profile) {
       const flags = ["generatorFrozenStrict"].includes(profile) ? ["onlyStrict"] : ["noStrict"];
       assert.deepEqual(row.flags,flags,row.path);
       assert.deepEqual(row.modes,modes(flags),row.path);
-    } else if (profile === "yieldWith") {
+    } else if (profile === "stringReplaceThis" || profile === "yieldWith") {
       assert.deepEqual(row.flags,["noStrict"],row.path);
       assert.deepEqual(row.modes,["sloppy"],row.path);
     } else if (profile === "descriptorSymbol") {

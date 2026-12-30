@@ -121,7 +121,13 @@ def summaryAndTools:
     if (.profile | startswith("proxyWith")) then .modes == ["sloppy"] else true end)
   and ([.differences.proofs[] | select(.profile == "throwType")] | length) == 2
   and ([.differences.proofs[] | select(.profile == "throwTypeHelper")] | length) == 2
-  and .summary.unobserved.files == 172 and .summary.unobserved.variants == 344
+  and .summary.unobserved.files == 193 and .summary.unobserved.variants == 386
+  and ([.kernelOnly.proofs[] | select(.profile == "promiseDictionaryRecords" and (.audit | length) == 1
+    and .modes == ["sloppy","strict"]) | .path] | sort) ==
+    ["test/built-ins/Promise/allKeyed/arg-is-function.js","test/built-ins/Promise/allKeyed/getownproperty-not-enumerable.js","test/built-ins/Promise/allKeyed/getownproperty-returns-undefined.js","test/built-ins/Promise/allKeyed/non-enumerable-properties-only.js","test/built-ins/Promise/allKeyed/symbol-keys.js","test/built-ins/Promise/allSettledKeyed/arg-is-function.js","test/built-ins/Promise/allSettledKeyed/getownproperty-not-enumerable.js","test/built-ins/Promise/allSettledKeyed/getownproperty-returns-undefined.js","test/built-ins/Promise/allSettledKeyed/non-enumerable-properties-only.js","test/built-ins/Promise/allSettledKeyed/symbol-keys.js"]
+  and ([.kernelOnly.proofs[] | select(.profile == "promiseDictionaryRecordsArray" and (.audit | length) == 1
+    and .modes == ["sloppy","strict"]) | .path] | sort) ==
+    ["test/built-ins/Promise/allKeyed/get-value-not-called-for-non-enumerable.js","test/built-ins/Promise/allKeyed/non-enumerable-properties-ignored.js","test/built-ins/Promise/allKeyed/prototype-keys-ignored.js","test/built-ins/Promise/allKeyed/resolves-empty-object.js","test/built-ins/Promise/allSettledKeyed/get-value-not-called-for-non-enumerable.js","test/built-ins/Promise/allSettledKeyed/non-enumerable-properties-ignored.js","test/built-ins/Promise/allSettledKeyed/prototype-keys-ignored.js","test/built-ins/Promise/allSettledKeyed/resolved-all-fulfilled.js","test/built-ins/Promise/allSettledKeyed/resolved-all-mixed.js","test/built-ins/Promise/allSettledKeyed/resolved-all-rejected.js","test/built-ins/Promise/allSettledKeyed/resolves-empty-object.js"]
   and ([.kernelOnly.proofs[] | select(.profile == "promiseDictionaryPending" and (.audit | length) == 1
     and .modes == ["sloppy","strict"]) | .path] | sort) ==
     ["test/built-ins/Promise/allKeyed/reject-deferred.js","test/built-ins/Promise/allKeyed/reject-first.js","test/built-ins/Promise/allKeyed/reject-immed.js","test/built-ins/Promise/allKeyed/reject-last.js","test/built-ins/Promise/allKeyed/reject-second.js"]
@@ -1450,6 +1456,7 @@ def callbacksAndDescriptors:
   and .profiles.stringReplacePlain.files >= 4 and .profiles.stringReplacePlain.variants == 2 * .profiles.stringReplacePlain.files
   and .profiles.stringReplaceConstruct.files >= 2 and .profiles.stringReplaceConstruct.variants == 2 * .profiles.stringReplaceConstruct.files
   and .profiles.stringReplaceGlobal.files >= 2 and .profiles.stringReplaceGlobal.variants == 2 * .profiles.stringReplaceGlobal.files
+  and .profiles.stringReplaceThis.files >= 2 and .profiles.stringReplaceThis.variants == .profiles.stringReplaceThis.files
   and .profiles.descriptorFlow.files >= 18 and .profiles.descriptorFlow.variants == 2 * .profiles.descriptorFlow.files
   and .profiles.descriptorFlowHelper.files >= 14 and .profiles.descriptorFlowHelper.variants == 2 * .profiles.descriptorFlowHelper.files
   and .profiles.statementPair.files >= 32 and .profiles.statementPair.variants == 2 * .profiles.statementPair.files
@@ -2834,7 +2841,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 13075 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 13081 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1
