@@ -49,8 +49,8 @@ def summaryAndTools:
   and .summary.sanctionedFormatData == (.profiles.intlSanctionedFormat | {files,variants})
   and .summary.currencyBaseData == {files:2,variants:4}
   and .summary.currencyBaseData == (.profiles.intlCurrencyBase | {files,variants})
-  and .summary.generatorGc == {files:1,variants:2}
-  and .summary.generatorGc == (.profiles.smCapturedGc | {files,variants})
+  and .summary.generatorGc == {files:2,variants:3}
+  and .summary.generatorGc == ([.profiles.smCapturedGc,.profiles.smIterationGc] | {files:map(.files)|add,variants:map(.variants)|add})
   and .summary.dateMirrorData == {files:1,variants:2}
   and .summary.dateMirrorData == (.profiles.intlDateMirror | {files,variants})
   and .summary.dateStylePatternData == {files:3,variants:6}
@@ -1334,6 +1334,7 @@ def regularExpressionsAndScopes:
   and .profiles.smGeneratorRows.files >= 1 and .profiles.smGeneratorRows.variants == 2 * .profiles.smGeneratorRows.files
   and .profiles.smGeneratorSyntax.files >= 1 and .profiles.smGeneratorSyntax.variants == .profiles.smGeneratorSyntax.files
   and .profiles.smGeneratorRuntime.files >= 1 and .profiles.smGeneratorRuntime.variants == 2 * .profiles.smGeneratorRuntime.files
+  and .profiles.smIterationGc.files >= 1 and .profiles.smIterationGc.variants == .profiles.smIterationGc.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -1625,6 +1626,7 @@ def functionsAndEnvironments:
   and .profiles.intlArrayNumber.files >= 1 and .profiles.intlArrayNumber.variants == 2 * .profiles.intlArrayNumber.files
   and .profiles.intlArrayNumberTyped.files >= 1 and .profiles.intlArrayNumberTyped.variants == 2 * .profiles.intlArrayNumberTyped.files
   and .profiles.intlDurationReject.files >= 4 and .profiles.intlDurationReject.variants == 2 * .profiles.intlDurationReject.files
+  and .profiles.intlDurationTime.files >= 1 and .profiles.intlDurationTime.variants == 2 * .profiles.intlDurationTime.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files

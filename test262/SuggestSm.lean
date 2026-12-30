@@ -24,6 +24,7 @@ import Test262SmCapturedGc
 import Test262SmGeneratorRows
 import Test262SmGeneratorSyntax
 import Test262SmGeneratorRuntime
+import Test262SmIterationGc
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -200,6 +201,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := SmGeneratorRuntime.lex body | none
     let p ← SmGeneratorRuntime.parse ts
     guard (SmGeneratorRuntime.approved p)
+    return kind
+  | ["smIterationGc"] => do
+    guard (headerOK header)
+    let .ok ts := SmIterationGc.lex body | none
+    let p ← SmIterationGc.parse ts
+    guard (SmIterationGc.approved p)
     return kind
   | _ => none
 
