@@ -4,7 +4,7 @@ import { wrapUnitMethod as wrap } from "./temporal-unit-order.mjs";
 const pathRE = /^test\/built-ins\/Temporal\/(Duration|Instant|PlainDate|PlainDateTime|PlainMonthDay|PlainTime|PlainYearMonth|ZonedDateTime)\/prototype\/toString\/(options-object|roundingmode-(?:ceil|floor|expand|trunc|halfEven|halfCeil|halfFloor|halfExpand|halfTrunc|undefined)|calendarname-(?:always|auto|critical|never|undefined)|smallestunit-undefined)\.js$/;
 const clock = ["fractionalSecondDigits","roundingMode","smallestUnit"];
 const calendar = ["calendarName"];
-const order = {
+export const displayOrder = {
   Duration:clock, Instant:[...clock,"timeZone"], PlainDate:calendar, PlainDateTime:[...calendar,...clock],
   PlainMonthDay:calendar, PlainTime:clock, PlainYearMonth:calendar,
   ZonedDateTime:["calendarName","fractionalSecondDigits","offset","roundingMode","smallestUnit","timeZoneName"],
@@ -14,8 +14,8 @@ export function stringPrecisionSite(path) {
   const hit = pathRE.exec(path);
   if (!hit) return;
   const [,family,key] = hit;
-  if (key.startsWith("calendarname-") && !order[family].includes("calendarName")) return;
-  if (key !== "options-object" && !key.startsWith("calendarname-") && !order[family].includes("smallestUnit")) return;
+  if (key.startsWith("calendarname-") && !displayOrder[family].includes("calendarName")) return;
+  if (key !== "options-object" && !key.startsWith("calendarname-") && !displayOrder[family].includes("smallestUnit")) return;
   if (family === "Duration" && key.startsWith("roundingmode-") &&
       !/^roundingmode-(ceil|floor|trunc|halfExpand|undefined)$/.test(key)) return;
   const count = key === "options-object" ? 2 : key.startsWith("calendarname-") ? 1 :
@@ -53,7 +53,7 @@ export function observeStringPrecision({path},script,ctx) {
     });
     pending = Reflect.apply(fn,self,[tracked]);
     assert.equal(typeof pending,"string",path);
-    assert.deepEqual(reads,order[family],path);
+    assert.deepEqual(reads,displayOrder[family],path);
     assert.deepEqual(Object.getOwnPropertyDescriptors(bag),before,path);
     return pending;
   });
