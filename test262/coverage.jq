@@ -1032,6 +1032,7 @@ def classesAndIterators:
   and .profiles.temporalRoundGuard.files >= 14 and .profiles.temporalRoundGuard.variants == 2 * .profiles.temporalRoundGuard.files
   and .profiles.temporalRelations.files >= 22 and .profiles.temporalRelations.variants == 2 * .profiles.temporalRelations.files
   and .profiles.temporalNewRequired.files >= 8 and .profiles.temporalNewRequired.variants == 2 * .profiles.temporalNewRequired.files
+  and .profiles.temporalParameters.files >= 31 and .profiles.temporalParameters.variants == 2 * .profiles.temporalParameters.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
   and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
   and .profiles.temporalPrecisionHelper.files >= 111 and .profiles.temporalPrecisionHelper.variants == 2 * .profiles.temporalPrecisionHelper.files
@@ -1486,6 +1487,7 @@ def regularExpressionsAndScopes:
   and .profiles.smTargetArgs.files >= 1 and .profiles.smTargetArgs.variants == 2 * .profiles.smTargetArgs.files
   and .profiles.smTargetMethods.files >= 1 and .profiles.smTargetMethods.variants == 2 * .profiles.smTargetMethods.files
   and .profiles.smTargetDefaults.files >= 1 and .profiles.smTargetDefaults.variants == 2 * .profiles.smTargetDefaults.files
+  and .profiles.smTargetRealm.files >= 1 and .profiles.smTargetRealm.variants == 2 * .profiles.smTargetRealm.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -1817,6 +1819,7 @@ def functionsAndEnvironments:
   and .profiles.intlSegmentEdge.files >= 2 and .profiles.intlSegmentEdge.variants == 2 * .profiles.intlSegmentEdge.files
   and .profiles.intlSegmentOffset.files >= 1 and .profiles.intlSegmentOffset.variants == 2 * .profiles.intlSegmentOffset.files
   and .profiles.intlSegmentOffsetOne.files >= 1 and .profiles.intlSegmentOffsetOne.variants == 2 * .profiles.intlSegmentOffsetOne.files
+  and .profiles.intlSegmentOptions.files >= 1 and .profiles.intlSegmentOptions.variants == 2 * .profiles.intlSegmentOptions.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files

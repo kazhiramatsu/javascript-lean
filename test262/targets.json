@@ -55831,5 +55831,44 @@
   ],
   "smTargetDefaults": [
     "test/staging/sm/class/newTargetDefaults.js"
+  ],
+  "temporalParameters": [
+    "test/built-ins/Temporal/Duration/basic.js",
+    "test/built-ins/Temporal/Duration/days-undefined.js",
+    "test/built-ins/Temporal/Duration/hours-undefined.js",
+    "test/built-ins/Temporal/Duration/lower-limit.js",
+    "test/built-ins/Temporal/Duration/microseconds-undefined.js",
+    "test/built-ins/Temporal/Duration/milliseconds-undefined.js",
+    "test/built-ins/Temporal/Duration/minutes-undefined.js",
+    "test/built-ins/Temporal/Duration/months-undefined.js",
+    "test/built-ins/Temporal/Duration/nanoseconds-undefined.js",
+    "test/built-ins/Temporal/Duration/seconds-undefined.js",
+    "test/built-ins/Temporal/Duration/weeks-undefined.js",
+    "test/built-ins/Temporal/Duration/years-undefined.js",
+    "test/built-ins/Temporal/PlainDate/basic.js",
+    "test/built-ins/Temporal/PlainDateTime/basic.js",
+    "test/built-ins/Temporal/PlainDateTime/constructor-full.js",
+    "test/built-ins/Temporal/PlainDateTime/hour-undefined.js",
+    "test/built-ins/Temporal/PlainDateTime/microsecond-undefined.js",
+    "test/built-ins/Temporal/PlainDateTime/millisecond-undefined.js",
+    "test/built-ins/Temporal/PlainDateTime/minute-undefined.js",
+    "test/built-ins/Temporal/PlainDateTime/nanosecond-undefined.js",
+    "test/built-ins/Temporal/PlainDateTime/second-undefined.js",
+    "test/built-ins/Temporal/PlainMonthDay/basic.js",
+    "test/built-ins/Temporal/PlainTime/basic.js",
+    "test/built-ins/Temporal/PlainTime/hour-undefined.js",
+    "test/built-ins/Temporal/PlainTime/microsecond-undefined.js",
+    "test/built-ins/Temporal/PlainTime/millisecond-undefined.js",
+    "test/built-ins/Temporal/PlainTime/minute-undefined.js",
+    "test/built-ins/Temporal/PlainTime/nanosecond-undefined.js",
+    "test/built-ins/Temporal/PlainTime/negative-zero.js",
+    "test/built-ins/Temporal/PlainTime/second-undefined.js",
+    "test/built-ins/Temporal/PlainYearMonth/basic.js"
+  ],
+  "smTargetRealm": [
+    "test/staging/sm/class/newTargetCCW.js"
+  ],
+  "intlSegmentOptions": [
+    "test/intl402/Segmenter/constructor/constructor/options-valid-combinations.js"
   ]
 }
