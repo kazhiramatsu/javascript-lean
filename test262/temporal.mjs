@@ -106,6 +106,7 @@ import { spanSeriesSite, observeSpanSeries } from "./temporal-span-series.mjs";
 import { relativeRoundSite, observeRelativeRound } from "./temporal-relative-round.mjs";
 import { halfPointSite, observeHalfPoint } from "./temporal-half-point.mjs";
 import { relativeRejectSite, observeRelativeReject } from "./temporal-relative-reject.mjs";
+import { relativeZoneSite, observeRelativeZone } from "./temporal-relative-zone.mjs";
 import { precisionSite, observePrecision } from "./temporal-precision.mjs";
 import { durationOperandSite, observeDurationOperand } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite, observeFractionalFields } from "./temporal-fractional-fields.mjs";
@@ -240,6 +241,7 @@ const profiles = {
   temporalRelativeRound: ["temporalHelpers.js"],
   temporalHalfPoint: ["temporalHelpers.js"],
   temporalRelativeReject: [],
+  temporalRelativeZone: [],
   temporalPrecision: [],
   temporalPrecisionHelper: ["temporalHelpers.js"],
   temporalPrecisionCompare: ["compareArray.js","temporalHelpers.js"],
@@ -621,6 +623,10 @@ export function temporalMetadata(row,profile) {
     assert.deepEqual(row.features,site.features,path);
   } else if (relativeRejectSite(path) || profile === "temporalRelativeReject") {
     const site = relativeRejectSite(path);
+    assert.equal(site?.profile,profile,path);
+    assert.deepEqual(row.features,site.features,path);
+  } else if (relativeZoneSite(path) || profile === "temporalRelativeZone") {
+    const site = relativeZoneSite(path);
     assert.equal(site?.profile,profile,path);
     assert.deepEqual(row.features,site.features,path);
   } else if (precisionSite(path) || profile === "temporalPrecisionCompare" || profile === "temporalPrecision" || profile === "temporalPrecisionHelper") {
@@ -1072,6 +1078,7 @@ if (process.argv[1] === entry) {
           if (item.profile === "temporalRelativeRound") observeRelativeRound(row,script,initialized(row));
           if (item.profile === "temporalHalfPoint") observeHalfPoint(row,script,initialized(row));
           if (item.profile === "temporalRelativeReject") observeRelativeReject(row,script,initialized(row));
+          if (item.profile === "temporalRelativeZone") observeRelativeZone(row,script,initialized(row));
           if (item.profile === "temporalUnitOrder") observeUnitOrder(row,script,initialized(row));
           if (["temporalPrecision","temporalPrecisionHelper","temporalPrecisionCompare"].includes(item.profile))
             observePrecision(row,script,initialized(row));

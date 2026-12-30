@@ -69,6 +69,7 @@ import Test262TemporalSpanSeries
 import Test262TemporalRelativeRound
 import Test262TemporalHalfPoint
 import Test262TemporalRelativeReject
+import Test262TemporalRelativeZone
 import Test262TemporalPrecision
 import Lean.Data.Json
 
@@ -561,6 +562,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TemporalRelativeReject.lexAll body | none
     let p ← TemporalRelativeReject.parse ts
     guard (TemporalRelativeReject.check p)
+    return kind
+  | ["temporalRelativeZone"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalRelativeZone.lexAll body | none
+    let p ← TemporalRelativeZone.parse ts
+    guard (TemporalRelativeZone.check p)
     return kind
   | ["temporalPrecision"] => do
     guard (headerOK header)

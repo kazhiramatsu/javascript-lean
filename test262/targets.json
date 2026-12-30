@@ -55362,5 +55362,22 @@
   ],
   "smStrictRebind": [
     "test/staging/sm/strict/rebind-eval-should-fail-in-strict-mode.js"
+  ],
+  "smStrictEval": [
+    "test/staging/sm/strict/eval-variable-environment.js"
+  ],
+  "temporalRelativeZone": [
+    "test/built-ins/Temporal/Duration/compare/relativeto-propertybag-timezone-string-datetime.js",
+    "test/built-ins/Temporal/Duration/compare/relativeto-propertybag-timezone-string-leap-second.js",
+    "test/built-ins/Temporal/Duration/compare/relativeto-propertybag-timezone-string-year-zero.js",
+    "test/built-ins/Temporal/Duration/compare/relativeto-propertybag-timezone-string.js",
+    "test/built-ins/Temporal/Duration/prototype/round/relativeto-propertybag-timezone-string-datetime.js",
+    "test/built-ins/Temporal/Duration/prototype/round/relativeto-propertybag-timezone-string-leap-second.js",
+    "test/built-ins/Temporal/Duration/prototype/round/relativeto-propertybag-timezone-string-year-zero.js",
+    "test/built-ins/Temporal/Duration/prototype/round/relativeto-propertybag-timezone-string.js",
+    "test/built-ins/Temporal/Duration/prototype/total/relativeto-propertybag-timezone-string-datetime.js",
+    "test/built-ins/Temporal/Duration/prototype/total/relativeto-propertybag-timezone-string-leap-second.js",
+    "test/built-ins/Temporal/Duration/prototype/total/relativeto-propertybag-timezone-string-year-zero.js",
+    "test/built-ins/Temporal/Duration/prototype/total/relativeto-propertybag-timezone-string.js"
   ]
 }
