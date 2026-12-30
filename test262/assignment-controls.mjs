@@ -757,6 +757,7 @@ export function compareAssignments(harness) {
     ["RegExpStickyChain",3,2,false],
     ["RegExpExecMatrix",3,3,false],
     ["RegExpReplaceCompile",3,3,false],
+    ["RegExpReplaceGetter",3,3,false],
     ["DescriptorDiagnostic",2,2,"properties"],
   ]) {
     for (const [suffix, total, valid, include = helper] of [

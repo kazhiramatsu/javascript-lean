@@ -53693,5 +53693,8 @@
     "test/built-ins/Temporal/PlainDateTime/prototype/round/string-shorthand-no-object-prototype-pollution.js",
     "test/built-ins/Temporal/PlainTime/prototype/round/string-shorthand-no-object-prototype-pollution.js",
     "test/built-ins/Temporal/ZonedDateTime/prototype/round/string-shorthand-no-object-prototype-pollution.js"
+  ],
+  "regExpReplaceGetter": [
+    "test/staging/sm/RegExp/replace-compile-elembase.js"
   ]
 }
