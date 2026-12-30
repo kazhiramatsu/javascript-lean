@@ -54855,5 +54855,15 @@
     "test/intl402/BigInt/prototype/toLocaleString/throws-same-exceptions-as-NumberFormat.js",
     "test/intl402/Number/prototype/toLocaleString/throws-same-exceptions-as-NumberFormat.js",
     "test/intl402/String/prototype/localeCompare/throws-same-exceptions-as-Collator.js"
+  ],
+  "smGeneratorJob": [
+    "test/staging/sm/AsyncGenerators/async-generator-declaration-in-modules.js"
+  ],
+  "intlDateReceiver": [
+    "test/intl402/Date/prototype/this-value-invalid-date.js",
+    "test/intl402/Date/prototype/this-value-non-date.js"
+  ],
+  "smFinally": [
+    "test/staging/sm/generators/return-finally.js"
   ]
 }

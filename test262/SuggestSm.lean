@@ -16,6 +16,8 @@ import Test262SmBreak
 import Test262SmClose
 import Test262SmPromiseMeta
 import Test262SmPromiseReaction
+import Test262SmGeneratorJob
+import Test262SmFinally
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -144,6 +146,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := SmPromiseReaction.lex body | none
     let p ← SmPromiseReaction.parse ts
     guard (SmPromiseReaction.onlyStrict p && SmPromiseReaction.approved true p)
+    return kind
+  | ["smGeneratorJob"] => do
+    guard (headerOK header)
+    let .ok ts := SmGeneratorJob.lex body | none
+    let p ← SmGeneratorJob.parse ts
+    guard (SmGeneratorJob.approved p)
+    return kind
+  | ["smFinally"] => do
+    guard (headerOK header)
+    let .ok ts := SmFinally.lex body | none
+    let p ← SmFinally.parse ts
+    guard (SmFinally.approved p)
     return kind
   | _ => none
 
