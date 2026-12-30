@@ -750,6 +750,7 @@ def classesAndIterators:
   and .profiles.temporalTimeRetry.files >= 4 and .profiles.temporalTimeRetry.variants == 2 * .profiles.temporalTimeRetry.files
   and .profiles.temporalTimeRetryHelper.files >= 5 and .profiles.temporalTimeRetryHelper.variants == 2 * .profiles.temporalTimeRetryHelper.files
   and .profiles.temporalTransfer.files >= 37 and .profiles.temporalTransfer.variants == 2 * .profiles.temporalTransfer.files
+  and .profiles.temporalZoneBag.files >= 30 and .profiles.temporalZoneBag.variants == 2 * .profiles.temporalZoneBag.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
   and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
   and .profiles.temporalPrecisionHelper.files >= 111 and .profiles.temporalPrecisionHelper.variants == 2 * .profiles.temporalPrecisionHelper.files
@@ -990,6 +991,8 @@ def regularExpressionsAndScopes:
   and .profiles.directive.files >= 24 and .profiles.directive.variants == .profiles.directive.files
   and .profiles.directiveWrite.files >= 17 and .profiles.directiveWrite.variants == .profiles.directiveWrite.files
   and .profiles.directiveEval.files >= 8 and .profiles.directiveEval.variants == .profiles.directiveEval.files
+  and .profiles.languageWords.files >= 23 and .profiles.languageWords.variants == 2 * .profiles.languageWords.files
+  and .profiles.languageWordsSloppy.files >= 7 and .profiles.languageWordsSloppy.variants == .profiles.languageWordsSloppy.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files

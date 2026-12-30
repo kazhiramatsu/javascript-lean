@@ -41,6 +41,7 @@ import Test262WhiteScript
 import Test262Directive
 import Test262DirectiveWrite
 import Test262DirectiveEval
+import Test262LanguageWords
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -499,6 +500,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := DirectiveEval.lex body | none
     let p ← DirectiveEval.parse ts
     guard (DirectiveEval.approved p)
+    return kind
+  | ["languageWords"] => do
+    guard (headerOK header)
+    let .ok ts := LanguageWords.lex body | none
+    let p ← LanguageWords.parse ts
+    guard (LanguageWords.approved false p)
+    return kind
+  | ["languageWordsSloppy"] => do
+    guard (headerOK header)
+    let .ok ts := LanguageWords.lex body | none
+    let p ← LanguageWords.parse ts
+    guard (LanguageWords.approved true p)
     return kind
   | _ => none
 
