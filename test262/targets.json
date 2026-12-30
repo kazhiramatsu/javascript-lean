@@ -56060,9 +56060,7 @@
     "test/built-ins/Temporal/PlainDateTime/prototype/withCalendar/calendar-temporal-object.js",
     "test/built-ins/Temporal/ZonedDateTime/prototype/withCalendar/calendar-temporal-object.js"
   ],
-  "smSuperSequence": [
-    "test/staging/sm/class/superPropOrdering.js"
-  ],
+  "smSuperSequence": [],
   "smSuperBypass": [
     "test/staging/sm/class/superPropBasicCalls.js",
     "test/staging/sm/class/superPropSkips.js",

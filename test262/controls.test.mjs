@@ -32,6 +32,7 @@ import { regionPaths, regionProfile, validateRegionArgs } from "./species-region
 import { tailPositionPaths, validateTailPosition } from "./tail-position.mjs";
 import { callTailPaths, validateCallTail } from "./call-tail.mjs";
 import { tailPaths, templateTailProfile, validateTemplateTail, stageTailHelper } from "./template-tail.mjs";
+import { superSequencePath, superSequenceDigest, validateSuperSequence, superSequenceMessage, observeSuperSequence } from "./sm-super-sequence.mjs";
 import { superOrderPath, smSuperOrder, validateSuperOrder, superOrderMessage, observeSuperOrder } from "./sm-super-order.mjs";
 import { datePaths, legacyDatePaths, validateDate, checkDateTrace } from "./date-reentry.mjs";
 import { reentryPaths, reentryMessage, validateReentry, checkReentryTrace } from "./iterator-reentry.mjs";
@@ -2648,6 +2649,29 @@ test("Date changes on conversion stay outside the coverage total", () => {
   assert.match(report,/0001-01-01 01:02:03\.004/);
   assert.match(report,/0001-01-02 12:00:00\.000/);
   for (const path of datePaths) assert.equal(report.split(path).length,2);
+});
+
+test("the super assignment ordering failure is reserved for the exact original and error", () => {
+  const profile = "smSuperSequence", path = superSequencePath;
+  const input = file("class X extends Object { setX() { super.prop = 1; } }");
+  const row = {...input.row,path,sha256:superSequenceDigest};
+  const inventory = {...corpus,files:new Map([[path,row]]),read:() => input.source};
+  const group = {profile,phase:"positive",expected:null,observed:"TypeError",message:superSequenceMessage,files:[path]};
+  const manifest = {revision:pin.revision,node:process.version,groups:[group]};
+  validateSuperSequence(row,profile);
+  const sourceProof = {...proof,path,profile,sha256:row.sha256};
+  assert.throws(() => observeSuperSequence(row,input.source,new Map(),"strict"));
+  for (const change of [{flags:["onlyStrict"]},{modes:["strict"]},{sha256:"other"},{features:["Temporal"]}])
+    assert.throws(() => validateSuperSequence({...row,...change},profile));
+  for (const change of [{observed:"SyntaxError"},{message:"wrong"},{files:[]}])
+    assert.throws(() => disagreements(inventory,[],{...manifest,groups:[{...group,...change}]}));
+  assert.throws(() => coverage(inventory,[sourceProof]),/unexpected super assignment credit/);
+  const {summary,rows} = coverage(inventory,[],[sourceProof]);
+  assert.equal(summary.totals.proved,0);
+  assert.deepEqual(summary.divergences,{files:1,variants:2});
+  const report = differences(summary,rows);
+  assert.match(report,/Super property assignment/);
+  assert.equal(report.split(path).length,2);
 });
 
 test("the super call ordering failure is reserved for the exact original and error", () => {

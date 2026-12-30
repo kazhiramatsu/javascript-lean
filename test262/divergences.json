@@ -1922,6 +1922,16 @@
       "files": [
         "test/intl402/Locale/prototype/getNumberingSystems/selected-outputs.js"
       ]
+    },
+    {
+      "profile": "smSuperSequence",
+      "phase": "positive",
+      "expected": null,
+      "observed": "TypeError",
+      "message": "Cannot set properties of null (setting 'prop')",
+      "files": [
+        "test/staging/sm/class/superPropOrdering.js"
+      ]
     }
   ],
   "noDiagnostic": [
