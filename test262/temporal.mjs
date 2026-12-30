@@ -98,6 +98,7 @@ import { displayUnitsSite, observeDisplayUnits } from "./temporal-display-units.
 import { displayRoundSite, observeDisplayRound } from "./temporal-display-round.mjs";
 import { displayCoercionSite, observeDisplayCoercion } from "./temporal-display-coercion.mjs";
 import { nudgeLimitSite, observeNudgeLimit } from "./temporal-nudge-limit.mjs";
+import { largeShiftSite, observeLargeShift } from "./temporal-large-shift.mjs";
 import { precisionSite, observePrecision } from "./temporal-precision.mjs";
 import { durationOperandSite, observeDurationOperand } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite, observeFractionalFields } from "./temporal-fractional-fields.mjs";
@@ -224,6 +225,7 @@ const profiles = {
   temporalDisplayRound: [],
   temporalDisplayCoercion: ["compareArray.js","temporalHelpers.js"],
   temporalNudgeLimit: [],
+  temporalLargeShift: [],
   temporalPrecision: [],
   temporalPrecisionHelper: ["temporalHelpers.js"],
   temporalPrecisionCompare: ["compareArray.js","temporalHelpers.js"],
@@ -579,6 +581,10 @@ export function temporalMetadata(row,profile) {
     assert.deepEqual(row.features,site.features,path);
   } else if (nudgeLimitSite(path) || profile === "temporalNudgeLimit") {
     const site = nudgeLimitSite(path);
+    assert.equal(site?.profile,profile,path);
+    assert.deepEqual(row.features,site.features,path);
+  } else if (largeShiftSite(path) || profile === "temporalLargeShift") {
+    const site = largeShiftSite(path);
     assert.equal(site?.profile,profile,path);
     assert.deepEqual(row.features,site.features,path);
   } else if (precisionSite(path) || profile === "temporalPrecisionCompare" || profile === "temporalPrecision" || profile === "temporalPrecisionHelper") {
@@ -1020,6 +1026,7 @@ if (process.argv[1] === entry) {
           if (item.profile === "temporalDisplayRound") observeDisplayRound(row,script,initialized(row));
           if (item.profile === "temporalDisplayCoercion") observeDisplayCoercion(row,script,initialized(row));
           if (item.profile === "temporalNudgeLimit") observeNudgeLimit(row,script,initialized(row));
+          if (item.profile === "temporalLargeShift") observeLargeShift(row,script,initialized(row));
           if (item.profile === "temporalUnitOrder") observeUnitOrder(row,script,initialized(row));
           if (["temporalPrecision","temporalPrecisionHelper","temporalPrecisionCompare"].includes(item.profile))
             observePrecision(row,script,initialized(row));

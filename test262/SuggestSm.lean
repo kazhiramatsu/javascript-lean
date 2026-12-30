@@ -29,6 +29,8 @@ import Test262SmStrictSyntax
 import Test262SmStrictControl
 import Test262SmStrictFormals
 import Test262SmStrictLegacy
+import Test262SmStrictPrologue
+import Test262SmStrictStatement
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -235,6 +237,24 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := SmStrictLegacy.lex body | none
     let p ← SmStrictLegacy.parse ts
     guard (SmStrictLegacy.approved p)
+    return kind
+  | ["smStrictPrologue"] => do
+    guard (headerOK header)
+    let .ok ts := SmStrictPrologue.lex body | none
+    let p ← SmStrictPrologue.parse ts
+    guard (SmStrictPrologue.approved false p)
+    return kind
+  | ["smStrictPrologueSloppy"] => do
+    guard (headerOK header)
+    let .ok ts := SmStrictPrologue.lex body | none
+    let p ← SmStrictPrologue.parse ts
+    guard (SmStrictPrologue.approved true p)
+    return kind
+  | ["smStrictStatement"] => do
+    guard (headerOK header)
+    let .ok ts := SmStrictStatement.lex body | none
+    let p ← SmStrictStatement.parse ts
+    guard (SmStrictStatement.approved p)
     return kind
   | _ => none
 
