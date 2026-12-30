@@ -688,6 +688,7 @@ The first error in the new-target script is a call to a missing Reflect.consruct
 [Method and accessor calls](../lean/Test262SmTargetMethods.lean) use nine distinct function objects. The getter and setter parts share a descriptor. Calls through a prototype carry the instance as receiver. The constructor sees its own new target and the ordinary calls see `undefined`. A second realm checks all 2,401 comparisons, the descriptors and 1,349 calls following the first comparison.
 [Default parameter expressions](../lean/Test262SmTargetDefaults.lean) cover six fresh function objects and twelve comparisons of `new.target`. The replay assumes host source text availability. It slices each declaration from the original input and reparses its parenthesized form. String compilation is limited to the pinned source.
 [Cross-realm construction](../lean/Test262SmTargetRealm.lean) follows the foreign constructor's new target and the instance prototype. The harness exposes a single fresh realm with string compilation for the pinned foreign source. The caller retains its default restriction.
+[Array construction through a proxy](../lean/Test262SmArrayTarget.lean) forwards both the receiver and new target when the handler has no traps. A second case with a different constructor distinguishes the prototype read from the target of the call.
 - [Global function bindings](../lean/Test262NumericBinding.lean) check the name, length and descriptors of numeric built-ins. The model follows deletion and restoration, checks enumeration and proves why invoking these functions with `new` throws.
 - [Typed views in concat](../lean/Test262ArrayViewConcat.lean) check indexed copies, retained holes, unsigned conversions and exact floating-point storage. Both scripts use `Math.pow` for their divisors. Their proofs explicitly require a representable remainder, so the two results remain diagnostics.
 - [Sorting after an exception](../lean/Test262ArraySortAbort.lean) checks the first thrown value, the inherited getter and the absence of later writes. The comparison tests require enough calls to reach the throw. A getter that throws during collection needs no such assumption.
@@ -2079,6 +2080,12 @@ follow different productions. The model accepts only the covered bodies,
 bindings, identifiers and callbacks.
 
 ## Engine disagreements
+
+### Legacy RegExp accessors and compilation
+
+The [optional proposal](https://github.com/tc39/proposal-regexp-legacy-features/blob/e4257f8e83c4d4b648ef1b6150c01ba5938def37/README.md) gives 19 own keys access to 14 named slots. The [accessor proofs](../lean/ObjectRegExpLegacyAccessCall.lean) distinguish aliases, receiver checks and the two input setters. An invalid receiver stops the setter before coercion. The [compile guard](../lean/ObjectRegExpLegacyAccessCompile.lean) checks the brand, realm and legacy feature flag before entering the Annex B operation. These additional constraints are specific to that proposal.
+
+The [host review](regexp-legacy-review.mjs) authenticates each Script and harness, runs both modes and compares the complete failure messages. The two pinned Node.js builds agree with the input descriptor Script. The remaining 25 files stay in the disagreements list. Independent [operation probes](regexp-legacy-access.mjs) cover all receiver forms and property keys, including operations beyond the first failed assertion. Each runtime has 52 original executions and 788 operation observations. The latter include 588 deviations from the proposal and carry no file credit.
 
 ### Plain time disambiguation
 

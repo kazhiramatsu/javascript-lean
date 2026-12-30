@@ -901,6 +901,7 @@ def classesAndIterators:
   and .profiles.classicForEmpty.files >= 2 and .profiles.classicForEmpty.variants == 2 * .profiles.classicForEmpty.files
   and .profiles.classicForEval.files >= 2 and .profiles.classicForEval.variants == 2 * .profiles.classicForEval.files
   and ([.differences.proofs[] | select(.profile == "iteratorResume")] | length) == 12
+  and .legacyRegExp == {"node":"v26.15.1","files":26,"observations":52,"records":788,"differences":588}
   and .dateReentry == {"node":"v26.15.1","files":6,"observations":12}
   and .iteratorReentry == {"node":"v26.15.1","files":12,"observations":24}
   and .profiles.iteratorResume.files >= 17 and .profiles.iteratorResume.variants == 2 * .profiles.iteratorResume.files
@@ -1490,6 +1491,7 @@ def regularExpressionsAndScopes:
   and .profiles.smTargetMethods.files >= 1 and .profiles.smTargetMethods.variants == 2 * .profiles.smTargetMethods.files
   and .profiles.smTargetDefaults.files >= 1 and .profiles.smTargetDefaults.variants == 2 * .profiles.smTargetDefaults.files
   and .profiles.smTargetRealm.files >= 1 and .profiles.smTargetRealm.variants == 2 * .profiles.smTargetRealm.files
+  and .profiles.smArrayTarget.files >= 1 and .profiles.smArrayTarget.variants == 2 * .profiles.smArrayTarget.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -1501,6 +1503,18 @@ def regularExpressionsAndScopes:
   and .profiles.annexDateBrand.files >= 2 and .profiles.annexDateBrand.variants == 2 * .profiles.annexDateBrand.files
   and .profiles.annexDateYear.files >= 6 and .profiles.annexDateYear.variants == 2 * .profiles.annexDateYear.files
   and ([.differences.proofs[] | select(.profile == "annexDateHook")] | length) == 2
+  and ([.differences.proofs[] | select(.profile == "regExpLegacyForeign")] | length) == 6
+  and .profiles.regExpLegacyForeign.files == 6 and .profiles.regExpLegacyForeign.variants == 12
+  and ([.differences.proofs[] | select(.profile == "regExpLegacyDerived")] | length) == 6
+  and .profiles.regExpLegacyDerived.files == 6 and .profiles.regExpLegacyDerived.variants == 12
+  and ([.differences.proofs[] | select(.profile == "regExpLegacyDescriptor")] | length) == 5
+  and .profiles.regExpLegacyDescriptor.files == 6 and .profiles.regExpLegacyDescriptor.variants == 12
+  and ([.differences.proofs[] | select(.profile == "regExpLegacyDirect")] | length) == 6
+  and .profiles.regExpLegacyDirect.files == 6 and .profiles.regExpLegacyDirect.variants == 12
+  and ([.differences.proofs[] | select(.profile == "regExpLegacyCompileForeign")] | length) == 1
+  and .profiles.regExpLegacyCompileForeign.files == 1 and .profiles.regExpLegacyCompileForeign.variants == 2
+  and ([.differences.proofs[] | select(.profile == "regExpLegacyCompileDerived")] | length) == 1
+  and .profiles.regExpLegacyCompileDerived.files == 1 and .profiles.regExpLegacyCompileDerived.variants == 2
   and .profiles.annexDateHook.files >= 2 and .profiles.annexDateHook.variants == 2 * .profiles.annexDateHook.files
   and .profiles.annexDateThrow.files >= 1 and .profiles.annexDateThrow.variants == 2 * .profiles.annexDateThrow.files
   and .profiles.annexMethods.files >= 56 and .profiles.annexMethods.variants == 2 * .profiles.annexMethods.files

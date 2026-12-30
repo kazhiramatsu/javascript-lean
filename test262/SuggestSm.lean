@@ -70,6 +70,7 @@ import Test262SmTargetArgs
 import Test262SmTargetMethods
 import Test262SmTargetDefaults
 import Test262SmTargetRealm
+import Test262SmArrayTarget
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -557,6 +558,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := SmTargetRealm.lex body | none
     let p ← SmTargetRealm.parse ts
     guard (SmTargetRealm.approved p)
+    return kind
+  | ["smArrayTarget"] => do
+    guard (headerOK header)
+    let .ok ts := SmArrayTarget.lex body | none
+    let p ← SmArrayTarget.parse ts
+    guard (SmArrayTarget.approved p)
     return kind
   | _ => none
 

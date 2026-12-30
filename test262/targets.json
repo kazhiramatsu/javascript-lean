@@ -55873,5 +55873,11 @@
   ],
   "intlSegmentString": [
     "test/intl402/Segmenter/prototype/segment/segment-tostring.js"
+  ],
+  "regExpLegacyDescriptor": [
+    "test/annexB/built-ins/RegExp/legacy-accessors/input/prop-desc.js"
+  ],
+  "smArrayTarget": [
+    "test/staging/sm/class/newTargetProxyNative.js"
   ]
 }
