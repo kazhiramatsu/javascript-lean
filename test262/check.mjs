@@ -56,6 +56,7 @@ import { ermOrderSite } from "./erm-order.mjs";
 import { ermStateSite } from "./erm-state.mjs";
 import { ermFailureSite } from "./erm-failure.mjs";
 import { ermAbruptSite } from "./erm-abrupt.mjs";
+import { ermSuppressedSite } from "./erm-suppressed.mjs";
 import { asyncDisposeMetadata, disposeSite, disposeDifference, disposeFailure, observeDisposeDifference } from "./async-dispose.mjs";
 import { resumeMetadata, resumeSite } from "./keyed-resume.mjs";
 import { annexMethod, validateAnnexMethod } from "./annex-methods.mjs";
@@ -6172,8 +6173,16 @@ const modules = [
   "ObjectIntlOptionBoxInputs", "ObjectIntlOptionBoxKeys", "ObjectIntlOptionBoxMatching",
   "ObjectIntlOptionBoxInherited", "Test262IntlOptionBoxText", "Test262IntlOptionBoxRead",
   "Test262IntlOptionBox",
+  "Test262ErmSuppressedCapture", "Test262ErmSuppressedCatch", "Test262ErmSuppressedRun",
+  "Test262ErmSuppressedRead", "Test262ErmSuppressed",
+  "Test262RegExpSymbolSplitScan", "Test262RegExpSymbolSplitClone", "Test262RegExpSymbolSplitJSON",
+  "Test262RegExpSymbolSplitRun", "Test262RegExpSymbolSplitCuts", "Test262RegExpSymbolSplitRead",
+  "Test262RegExpSymbolSplit",
 ];
 const checks = [
+  "Test262RegExpSymbolSplitAudit", "Test262RegExpSymbolSplitBoundary",
+  "Test262RegExpSymbolSplitOrdinary", "Test262RegExpSymbolSplitWrong",
+  "Test262ErmSuppressedTests",
   "Test262IntlOptionBoxTests",
   "Test262ErmAbruptTests",
   "Test262RegExpSymbolCallAudit", "Test262RegExpSymbolCallBoundary",
@@ -9266,6 +9275,7 @@ const profiles = {
   asyncErmState: { phase: "positive", template: "ErmState", includes: ["asyncHelpers.js"] },
   asyncErmFailure: { phase: "positive", template: "ErmFailure", includes: ["asyncHelpers.js"] },
   asyncErmAbrupt: { phase: "positive", template: "ErmAbrupt", includes: ["asyncHelpers.js"] },
+  asyncErmSuppressed: { phase: "positive", template: "ErmSuppressed", includes: ["asyncHelpers.js"] },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -10937,6 +10947,7 @@ const profiles = {
   regExpSpaceProbe: { phase: "positive", template: "RegExpSpaceProbe" },
   regExpStickyTable: { phase: "positive", template: "RegExpStickyTable" },
   regExpSymbolCall: { phase: "positive", template: "RegExpSymbolCall" },
+  regExpSymbolSplit: { phase: "positive", template: "RegExpSymbolSplit" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   tailPositionStrict: { phase: "positive", template: "TailPositionStrict", includes: ["tcoHelper.js"] },
@@ -12507,6 +12518,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/staging/sm/RegExp/split.js","regExpSymbolSplit"],
   ["test/staging/sm/RegExp/match.js","regExpSymbolCall"],
   ["test/staging/sm/RegExp/replace.js","regExpSymbolCall"],
   ["test/staging/sm/RegExp/search.js","regExpSymbolCall"],
@@ -13149,6 +13161,7 @@ const integrityTargets = new Map([
 ]);
 const integrityProfiles = new Set(integrityTargets.values());
 const patternFeatures = new Map([
+  ["regExpSymbolSplit",[]],
   ["regExpSymbolCall",[]],
   ["regExpStickyTable",[]],
   ["regExpSpaceProbe",[]],
@@ -13649,6 +13662,12 @@ export function route(row, profile) {
     assert.deepEqual(row.features,["explicit-resource-management"],row.path);
     assert.deepEqual(row.flags,["async"],row.path);
   }
+  if (profile === "asyncErmSuppressed" || ermSuppressedSite(row.path)) {
+    assert.equal(profile,"asyncErmSuppressed",row.path);
+    assert.ok(ermSuppressedSite(row.path),row.path);
+    assert.deepEqual(row.features,["explicit-resource-management"],row.path);
+    assert.deepEqual(row.flags,["async"],row.path);
+  }
   if (profile === "asyncSum" || row.path === asyncSumPath) {
     assert.equal(profile,"asyncSum",row.path);
     assert.equal(row.path,asyncSumPath,row.path);
@@ -14013,7 +14032,7 @@ export function route(row, profile) {
   if (["Async", "AsyncGen", "AsyncClose", "AsyncBinding", "AsyncForBinding", "AsyncForWrite",
     "AsyncGeneratorGetter", "AsyncGeneratorBrand", "AsyncGeneratorRequests", "AsyncGeneratorAwaitRequests",
     "AsyncForYield", "AsyncTicks", "AsyncGeneratorQueue", "AsyncReturned", "AsyncYieldStar", "AsyncSpread", "AsyncSpreadCompare", "AsyncDelegate", "AsyncReject", "AsyncParams", "AsyncElements",
-    "AsyncClassAll", "AsyncClassBare", "ErmClosed", "ErmOrder", "ErmState", "ErmFailure", "ErmAbrupt", "AsyncSum", "AwaitReaction", "AwaitOrder", "AsyncClassSuper", "AsyncTargetUnary", "AsyncPrivateCall", "AsyncAtomicNotify", "AsyncAtomicDeadline", "AsyncAtomicImmediate", "AsyncLiteralSuper", "AsyncRelationBrand", "AsyncArgumentCalls", "AsyncHead", "AsyncNull",
+    "AsyncClassAll", "AsyncClassBare", "ErmClosed", "ErmOrder", "ErmState", "ErmFailure", "ErmAbrupt", "ErmSuppressed", "AsyncSum", "AwaitReaction", "AwaitOrder", "AsyncClassSuper", "AsyncTargetUnary", "AsyncPrivateCall", "AsyncAtomicNotify", "AsyncAtomicDeadline", "AsyncAtomicImmediate", "AsyncLiteralSuper", "AsyncRelationBrand", "AsyncArgumentCalls", "AsyncHead", "AsyncNull",
     "ResourceEffectAsync", "ResourceEffectMoveAsync", "ResourceEffectOrder", "ResourceReject", "ResourceTurn", "PromiseMethod",
     "AsyncPromiseIter", "AsyncPromiseInvoke", "AsyncPromiseDispatch", "AsyncThenable",
     "AsyncThenableHelper", "AsyncPromiseOrder", "AsyncPromiseOrderCompare", "AsyncPromiseResolve",
@@ -15891,6 +15910,7 @@ export function selectorFor(kind) {
   if (kind === "asyncErmState") return "test262/SuggestScriptBindings.lean";
   if (kind === "asyncErmFailure") return "test262/SuggestScriptBindings.lean";
   if (kind === "asyncErmAbrupt") return "test262/SuggestScriptBindings.lean";
+  if (kind === "asyncErmSuppressed") return "test262/SuggestScriptBindings.lean";
   if (kind === "asyncSum") return "test262/SuggestScriptBindings.lean";
   if (kind === "asyncAwaitReaction") return "test262/SuggestScriptBindings.lean";
   if (kind === "asyncAwaitOrder") return "test262/SuggestScriptBindings.lean";
@@ -16411,6 +16431,11 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     if (ermAbruptSite(row.path)) {
       route(row,"asyncErmAbrupt");
       candidates.push(JSON.stringify([row.path,"asyncErmAbrupt",...split(inventory.read(row))]));
+      continue;
+    }
+    if (ermSuppressedSite(row.path)) {
+      route(row,"asyncErmSuppressed");
+      candidates.push(JSON.stringify([row.path,"asyncErmSuppressed",...split(inventory.read(row))]));
       continue;
     }
     if (row.path === asyncSumPath) {

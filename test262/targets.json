@@ -54028,5 +54028,15 @@
     "test/intl402/NumberFormat/constructor-options-toobject.js",
     "test/intl402/RelativeTimeFormat/constructor/constructor/options-toobject-prototype.js",
     "test/intl402/RelativeTimeFormat/constructor/constructor/options-toobject.js"
+  ],
+  "asyncErmSuppressed": [
+    "test/staging/explicit-resource-management/await-using-mixed-throws-suppressed-error-from-sync-and-async-disposals.js",
+    "test/staging/explicit-resource-management/await-using-mixed-throws-suppressed-error.js",
+    "test/staging/explicit-resource-management/await-using-throws-suppressed-error-from-disposals.js",
+    "test/staging/explicit-resource-management/await-using-throws-suppressed-error-from-try-and-disposal.js",
+    "test/staging/explicit-resource-management/await-using-throws-suppressed-error-of-undefined.js"
+  ],
+  "regExpSymbolSplit": [
+    "test/staging/sm/RegExp/split.js"
   ]
 }

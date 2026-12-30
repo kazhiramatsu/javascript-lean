@@ -15,6 +15,7 @@ import { ermOrderMetadata, monitorErmOrder } from "./erm-order.mjs";
 import { ermStateMetadata, monitorErmState } from "./erm-state.mjs";
 import { ermFailureMetadata, monitorErmFailure } from "./erm-failure.mjs";
 import { ermAbruptMetadata, monitorErmAbrupt } from "./erm-abrupt.mjs";
+import { ermSuppressedMetadata, monitorErmSuppressed } from "./erm-suppressed.mjs";
 import { asyncSumMetadata, monitorAsyncSum } from "./async-sum.mjs";
 import { asyncAtomicDeadlineMetadata, monitorAsyncAtomicDeadline } from "./async-atomic-deadline.mjs";
 import { asyncAtomicNotifyMetadata, monitorAsyncAtomicNotify, drainAtomicWait } from "./async-atomic-notify.mjs";
@@ -132,6 +133,7 @@ export function observeAsync(cases, harness) {
       ermState: ermStateMetadata(row,profile,source),
       ermFailure: ermFailureMetadata(row,profile,source),
       ermAbrupt: ermAbruptMetadata(row,profile,source),
+      ermSuppressed: ermSuppressedMetadata(row,profile,source),
       sum: asyncSumMetadata(row,profile,source),
       awaitReaction: asyncAwaitReactionMetadata(row,profile,source),
       awaitOrder: asyncAwaitOrderMetadata(row,profile,source),
@@ -298,6 +300,7 @@ async function drain(test, mode, init, inspect = false) {
     : test.ermState ? completionMonitor(ctx,label,false,test.ermState.probes,true,true,0)
     : test.ermFailure ? completionMonitor(ctx,label,false,test.ermFailure.probes,true,true,0)
     : test.ermAbrupt ? completionMonitor(ctx,label,false,test.ermAbrupt.probes,true,true,0)
+    : test.ermSuppressed ? completionMonitor(ctx,label,false,test.ermSuppressed.probes,true,true,0)
     : test.sum ? completionMonitor(ctx,label,false,test.sum.probes,true,true,0)
     : test.awaitReaction ? completionMonitor(ctx,label,false,test.awaitReaction.probes,true,true,0)
     : test.awaitOrder ? completionMonitor(ctx,label,false,test.awaitOrder.probes,false,true,1)
@@ -343,6 +346,7 @@ async function drain(test, mode, init, inspect = false) {
   const verifyErmState = inspect && test.ermState ? monitorErmState(ctx,test.path) : null;
   const verifyErmFailure = inspect && test.ermFailure ? monitorErmFailure(ctx,test.path) : null;
   const verifyErmAbrupt = inspect && test.ermAbrupt ? monitorErmAbrupt(ctx,test.path) : null;
+  const verifyErmSuppressed = inspect && test.ermSuppressed ? monitorErmSuppressed(ctx,test.path) : null;
   const verifySum = inspect && test.sum ? monitorAsyncSum(ctx,test.path) : null;
   const verifyAwaitReaction = inspect && test.awaitReaction ? monitorAsyncAwaitReaction(ctx,test.path) : null;
   const verifyAwaitOrder = inspect && test.awaitOrder ? monitorAsyncAwaitOrder(ctx,test.path) : null;
@@ -366,6 +370,7 @@ async function drain(test, mode, init, inspect = false) {
   verifyErmState?.(result);
   verifyErmFailure?.(result);
   verifyErmAbrupt?.(result);
+  verifyErmSuppressed?.(result);
   verifySum?.(result);
   verifyAwaitReaction?.(result);
   verifyAwaitOrder?.(result);
@@ -411,7 +416,7 @@ if (process.argv[1] === entry) {
     try {
       await drain(test, mode, init);
       pass = "inspection";
-      if (test.classSuper || test.awaitOrder || test.awaitReaction || test.ermClosed || test.ermOrder || test.ermState || test.ermFailure || test.ermAbrupt || test.sum || test.targetUnary || test.using || test.resources || test.dispose || test.fromAsync || test.resourceEffect || test.atomicImmediate || test.atomicNotify || test.atomicDeadline) await drain(test, mode, init, true);
+      if (test.classSuper || test.awaitOrder || test.awaitReaction || test.ermClosed || test.ermOrder || test.ermState || test.ermFailure || test.ermAbrupt || test.ermSuppressed || test.sum || test.targetUnary || test.using || test.resources || test.dispose || test.fromAsync || test.resourceEffect || test.atomicImmediate || test.atomicNotify || test.atomicDeadline) await drain(test, mode, init, true);
     } catch (error) {
       console.error("Failed async Script",test.path,mode,pass);
       throw error;

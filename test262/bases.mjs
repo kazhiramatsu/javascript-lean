@@ -433,6 +433,7 @@ const groups = {
   ReplayErmState: ["ErmState"],
   ReplayErmFailure: ["ErmFailure"],
   ReplayErmAbrupt: ["ErmAbrupt"],
+  ReplayErmSuppressed: ["ErmSuppressed"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],
@@ -2070,6 +2071,7 @@ const groups = {
   ReplayRegExpSpaceProbe: ["RegExpSpaceProbe"],
   ReplayRegExpStickyTable: ["RegExpStickyTable"],
   ReplayRegExpSymbolCall: ["RegExpSymbolCall"],
+  ReplayRegExpSymbolSplit: ["RegExpSymbolSplit"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
