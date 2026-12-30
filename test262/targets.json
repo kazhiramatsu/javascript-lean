@@ -55288,5 +55288,14 @@
     "test/staging/sm/strict/10.6.js",
     "test/staging/sm/strict/15.3.5.1.js",
     "test/staging/sm/strict/15.3.5.2.js"
+  ],
+  "regExpSplitTrace": [
+    "test/staging/sm/RegExp/split-trace.js"
+  ],
+  "smStrictPut": [
+    "test/staging/sm/strict/unbrand-this.js"
+  ],
+  "smStrictPutSloppy": [
+    "test/staging/sm/strict/primitive-assignment.js"
   ]
 }

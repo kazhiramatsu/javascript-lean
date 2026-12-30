@@ -63,10 +63,22 @@ def returned (ts : Tokens) : Option (Factory × Tokens) := do
   let t ← finish (← take [.rp,.lc,.rc] t)
   pure (.returned n,← take [.rc] t)
 
+-- The builder concatenates one or more cooked literals on either
+-- side of expr. Consume the entire suffix, including line breaks
+-- between plus signs, before accepting the surrounding parenthesis.
+def literalTail : Nat → Tokens → Option (Text × Tokens)
+  | 0,_ => none
+  | n+1,t => do
+    let (v,t) ← textToken t
+    if let some rest := take [.plus] t then
+      let (w,t) ← literalTail n rest
+      return (v ++ w,t)
+    pure (v,t)
+
 def argumentParts : Nat → Tokens → Option (Factory × Tokens)
   | 0,_ => none
-  | _+1,⟨.word "expr",_⟩::t => do
-    let (tail,t) ← textToken (← take [.plus] t)
+  | n+1,⟨.word "expr",_⟩::t => do
+    let (tail,t) ← literalTail n (← take [.plus] t)
     pure (.argument [] tail,t)
   | n+1,t => do
     let (head,t) ← textToken t

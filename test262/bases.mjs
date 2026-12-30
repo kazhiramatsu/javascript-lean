@@ -586,6 +586,7 @@ const groups = {
   ReplaySmStrictFrozen: ["SmStrictFrozen"],
   ReplaySmStrictReceiver: ["SmStrictReceiver","SmStrictReceiverSloppy"],
   ReplaySmStrictSlots: ["SmStrictSlots"],
+  ReplaySmStrictPut: ["SmStrictPut","SmStrictPutSloppy"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],
@@ -2268,6 +2269,7 @@ const groups = {
   ReplayStringSplitEval: ["StringSplitEval"],
   ReplayStringBraced: ["StringBraced"],
   ReplayRegExpBraced: ["RegExpBraced"],
+  ReplayRegExpSplitTrace: ["RegExpSplitTrace"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
