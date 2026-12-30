@@ -52202,5 +52202,31 @@
   ],
   "stringAtPrimitive": [
     "test/built-ins/String/prototype/at/index-non-numeric-argument-tointeger.js"
+  ],
+  "stringSplitPower": [
+    "test/built-ins/String/prototype/split/separator-undef-limit-custom.js",
+    "test/built-ins/String/prototype/split/separator-undef-limit-zero.js"
+  ],
+  "intlChoice": [
+    "test/intl402/DurationFormat/constructor-options-style-valid.js",
+    "test/intl402/ListFormat/constructor/constructor/options-style-valid.js",
+    "test/intl402/ListFormat/constructor/constructor/options-type-valid.js",
+    "test/intl402/RelativeTimeFormat/constructor/constructor/options-numeric-valid.js",
+    "test/intl402/RelativeTimeFormat/constructor/constructor/options-style-valid.js",
+    "test/intl402/Segmenter/constructor/constructor/options-granularity-valid.js"
+  ],
+  "identifierProps": [
+    "test/language/reserved-words/ident-name-global-property-accessor.js",
+    "test/language/reserved-words/ident-name-global-property-memberexpr-str.js",
+    "test/language/reserved-words/ident-name-global-property-memberexpr.js",
+    "test/language/reserved-words/ident-name-global-property-prop-name.js",
+    "test/language/reserved-words/ident-name-keyword-accessor.js",
+    "test/language/reserved-words/ident-name-keyword-memberexpr-str.js",
+    "test/language/reserved-words/ident-name-keyword-memberexpr.js",
+    "test/language/reserved-words/ident-name-keyword-prop-name.js",
+    "test/language/reserved-words/ident-name-reserved-word-literal-accessor.js",
+    "test/language/reserved-words/ident-name-reserved-word-literal-memberexpr-str.js",
+    "test/language/reserved-words/ident-name-reserved-word-literal-memberexpr.js",
+    "test/language/reserved-words/ident-name-reserved-word-literal-prop-name.js"
   ]
 }

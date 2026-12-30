@@ -160,6 +160,7 @@ const groups = {
   ReplayIntlReject: ["IntlReject"],
   ReplayIntlOrder: ["IntlOrder"],
   ReplayIntlOrderObserver: ["IntlOrderObserver","IntlOrderObserverPlural"],
+  ReplayIntlChoice: ["IntlChoice"],
   ReplayIntl: ["IntlBound", "IntlBuiltinHelper", "IntlParent", "IntlBuiltin", "IntlBrand", "IntlGetter", "IntlSurface", "IntlProperty"],
   ReplayTemporalNow: ["TemporalClock", "TemporalRegion", "TemporalOverride", "TemporalZoneWrong", "TemporalZone", "TemporalNow"],
   ReplayTemporalDay: ["TemporalDay"],
@@ -287,6 +288,7 @@ const groups = {
   ReplayDirectiveEval: ["DirectiveEval"],
   ReplayLanguageWords: ["LanguageWords","LanguageWordsSloppy"],
   ReplayWordTable: ["WordTable"],
+  ReplayIdentifierProps: ["IdentifierProps"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],
@@ -1857,6 +1859,7 @@ const groups = {
   ReplayStringIndexHooks: ["StringIndexHooks"],
   ReplayStringContextReplace: ["StringContextReplace"],
   ReplayStringAtPrimitive: ["StringAtPrimitive"],
+  ReplayStringSplitPower: ["StringSplitPower"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
