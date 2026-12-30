@@ -1139,6 +1139,8 @@ The [Date formatting boundary proof](../lean/Test262DateISOEdge.lean) checks sig
 
 The [mutable Date conversion proof](../lean/Test262DateHintMutable.lean) follows replacements of `toString` and `valueOf`, the first primitive returned by those methods, and observable effects of `Symbol.toPrimitive`. It permits an arbitrary initial clock value.
 
+The [Date setter conversion proof](../lean/Test262DateSetterEffects.lean) tracks callback order, short-circuiting and the receiver after every call, for both valid dates and invalid dates, including Annex B `setYear` under UTC.
+
 The [legacy Date year model](../lean/ObjectDateLegacyYear.lean) captures the time slot before argument conversion. A successful setYear overwrites a nested setTime. Abrupt conversion preserves its effects. The [year](../lean/Test262AnnexDateYear.lean) and [reentrant setter](../lean/Test262AnnexDateHook.lean) scripts require UTC. The [throwing conversions](../lean/Test262AnnexDateThrow.lean) are independent of the local time zone.
 
 The [legacy Date receiver checks](../lean/Test262AnnexDateBrand.lean) require an internal DateValue slot before any getYear or setYear operation. Each failed call produces a fresh TypeError and leaves the installed methods in place.
@@ -1192,6 +1194,8 @@ The [fixed-zone day boundary proofs](../lean/Test262TemporalDayEdge.lean) distin
 The [Date to Instant boundary proof](../lean/Test262DateInstantEdge.lean) follows invalid and valid Date values, duration conversion, nanosecond arithmetic and UTC rendering at both limits. It checks all five thrown RangeErrors and the fourteen equality assertions in both modes.
 
 The [ZonedDateTime shift proofs](../lean/Test262TemporalShiftEdge.lean) cover ISO arithmetic in UTC and fixed offsets. Rejection of the original day precedes the week and day adjustment. Date bounds and the bounds after restoring the local clock are checked separately. The second assertion reuses the original duration and negates it before the add or subtract operation.
+
+The [ISO week and ordinal grid](../lean/Test262TemporalWeekGrid.lean) checks direct and inherited calendar getter results on PlainDate, PlainDateTime and UTC ZonedDateTime. It proves the inclusive loop guard, lexical increment and exit, accounts for source conversion and tests the properties of all 187 receivers in each mode. Interpolated dates must support ISO rendering.
 
 The [precision option proofs](../lean/Test262TemporalPrecisionCall.lean) cover `since` and `until` for six ISO or UTC families. They distinguish omitted and undefined options from literals and arrow functions. [Increment validation](../lean/ObjectTemporalPrecisionStep.lean) truncates the binary64 value before checking divisibility. Calendar units with an increment of one use the calendar difference model. Larger increments use an exact scale or a short sequence of whole months. Each comparison runs on the heap returned by the preceding one. In a separate realm, [the observer](temporal-precision.mjs) records fresh duration identities, option shapes and the asserted fields.
 

@@ -56453,5 +56453,21 @@
   ],
   "intlRoundMatrix": [
     "test/intl402/NumberFormat/test-option-roundingPriority-mixed-options.js"
+  ],
+  "dateSetterEffects": [
+    "test/staging/sm/Date/setTime-argument-shortcircuiting.js"
+  ],
+  "temporalWeekGrid": [
+    "test/built-ins/Temporal/PlainDate/prototype/dayOfWeek/basic.js",
+    "test/built-ins/Temporal/PlainDate/prototype/dayOfYear/basic.js",
+    "test/built-ins/Temporal/PlainDate/prototype/weekOfYear/basic.js",
+    "test/built-ins/Temporal/PlainDate/prototype/yearOfWeek/basic.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/weekOfYear/basic.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/yearOfWeek/basic.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/dayOfYear/basic.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/daysInYear/basic.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/inLeapYear/basic.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/weekOfYear/basic.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/yearOfWeek/basic.js"
   ]
 }
