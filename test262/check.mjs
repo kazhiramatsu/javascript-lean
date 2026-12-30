@@ -5278,8 +5278,11 @@ const modules = [
   "Test262StringPatternPairInput", "Test262StringPatternPairMatch", "Test262StringPatternPairExec",
   "Test262StringPatternPairFields", "Test262StringPatternPairRun", "Test262StringPatternPairTerms",
   "Test262StringPatternPairRead", "Test262StringPatternPair",
+  "Test262ShadowEvalBoundary", "Test262ShadowEvalInner", "Test262ShadowEvalRun",
+  "Test262ShadowEvalRead", "Test262ShadowEval",
 ];
 const checks = [
+  "Test262ShadowEvalTests",
   "Test262StringPatternPairAudit", "Test262StringPatternPairBoundary",
   "Test262StringPatternPairOrdinary", "Test262StringPatternPairWrong",
   "Test262TemporalDisplayTests",
@@ -7902,6 +7905,8 @@ const profiles = {
   shadowGate: { phase: "positive", template: "ShadowGate" },
   shadowGateCtor: { phase: "positive", template: "ShadowGateCtor", includes: ["isConstructor.js"] },
   promiseDictionaryTypes: { phase: "positive", template: "PromiseDictionaryTypes", includes: ["asyncHelpers.js"] },
+  shadowEval: { phase: "positive", template: "ShadowEval" },
+  shadowEvalOther: { phase: "positive", template: "ShadowEvalOther" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },

@@ -417,6 +417,18 @@ function shadowCapabilities(flags, executable) {
           result.value = r.evaluate("42");
           const wrapped = r.evaluate("(x) => x + 1");
           result.wrapped = wrapped(5);
+          const marker = {};
+          const order = [];
+          const specifier = { toString() { order.push("specifier"); return ""; } };
+          const name = { toString() { order.push("name"); throw marker; } };
+          try {
+            const unexpected = r.importValue(specifier, name);
+            if (unexpected instanceof Promise) unexpected.catch(() => {});
+            result.nameCheck = { order, outcome:"returned" };
+          } catch (e) {
+            result.nameCheck = { order, outcome:e === marker ? "marker" :
+              e.constructor === TypeError ? "TypeError" : "other" };
+          }
         } catch (err) {
           result.error = { name:err.name, message:String(err.message).slice(0,160) };
         }
