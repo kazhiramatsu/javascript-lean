@@ -76,6 +76,7 @@ import Test262RegExpInstanceStorage
 import Test262RegExpNegativeIndex
 import Test262RegExpDuckSearch
 import Test262RegExpDuckApply
+import Test262RegExpExecOrder
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -550,6 +551,12 @@ private def choose (kind header body : String) : Option String :=
     let parts ← RegExpDuckApply.chunks body
     let p ← RegExpDuckApply.produced (parts.toList.map Prod.snd)
     guard (RegExpDuckApply.check p)
+    return kind
+  | ["regExpExecOrder"] => do
+    guard (headerOK header)
+    let parts ← RegExpExecOrder.chunks body
+    let p := parts.toList.map Prod.snd
+    guard (RegExpExecOrder.check p)
     return kind
   | _ => none
 

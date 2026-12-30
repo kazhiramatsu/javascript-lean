@@ -9,7 +9,8 @@ def proposal : IntlDurationSplit.Tokens × IntlDurationSplit.Program :=
 
 theorem bind : raw = header ++ body := by kernel_rfl
 theorem comment : headerOK header = true := by kernel_rfl
-theorem lex : IntlDurationSplit.lexAll body = .ok proposal.1 := by kernel_rfl
+theorem lex : IntlDurationSplit.lexAll body = .ok proposal.1 :=
+  intlDurationSplitLex% "Case0.body"
 theorem parse : IntlDurationSplit.parse proposal.1 = some proposal.2 := by kernel_rfl
 theorem evaluated : IntlDurationSplit.verify proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, IntlDurationSplit.Pass strict (script strict raw) :=

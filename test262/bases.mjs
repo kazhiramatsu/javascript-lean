@@ -372,6 +372,7 @@ const groups = {
   ReplayTemporalDisplayUnits: ["TemporalDisplayUnits"],
   ReplayTemporalDisplayRound: ["TemporalDisplayRound"],
   ReplayTemporalDisplayCoercion: ["TemporalDisplayCoercion"],
+  ReplayTemporalNudgeLimit: ["TemporalNudgeLimit"],
   ReplayTemporalPrecision: ["TemporalPrecision","TemporalPrecisionHelper","TemporalPrecisionCompare"],
   ReplayGlobalVisibility: ["GlobalVisibility","GlobalVisibilityEval"],
   ReplayIteratorZipBasic: ["IteratorZipBasic"],
@@ -562,6 +563,7 @@ const groups = {
   ReplaySmStrictSyntax: ["SmStrictSyntax"],
   ReplaySmStrictControl: ["SmStrictControl"],
   ReplaySmStrictFormals: ["SmStrictFormals"],
+  ReplaySmStrictLegacy: ["SmStrictLegacy"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],
@@ -2239,6 +2241,7 @@ const groups = {
   ReplayRegExpNegativeIndex: ["RegExpNegativeIndex"],
   ReplayRegExpDuckSearch: ["RegExpDuckSearch"],
   ReplayRegExpDuckApply: ["RegExpDuckApply"],
+  ReplayRegExpExecOrder: ["RegExpExecOrder"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
