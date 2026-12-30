@@ -6,7 +6,8 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkScheduled } from "../tests/lean.mjs";
 import { importNames, imports, modelImport, schedule, slots } from "../tests/lean-schedule.mjs";
-import { inventory, pin, project, sha256 } from "./inventory.mjs";
+import { proposalPaths, proposalProfile } from "./iterator-unavailable.mjs";
+import { inventory, pin, project, shadowConfigPath, sha256 } from "./inventory.mjs";
 
 const read = name => readFileSync(join(project, name), "utf8");
 const json = name => JSON.parse(read("test262/" + name + ".json"));
@@ -89,9 +90,10 @@ export function selection(files, targets, profiles, differences = []) {
   const expected = new Map(), rows = new Map();
   for (const name of profiles) {
     assert.ok(Object.hasOwn(targets,name),"unknown profile " + name);
-    // A registered profile may consist solely of observed disagreements.
-    // Exercise the discovery driver without moving them into targets.
+    // Check approved paths without moving them into observed targets.
     const paths = targets[name].length ? targets[name] :
+      name === "shadowGlobalsConfig" ? [shadowConfigPath] :
+      name.startsWith("promiseDictionary") ? proposalPaths.filter(p => proposalProfile(p) === name) :
       differences.filter(g => g.profile === name).flatMap(g => g.files);
     assert.ok(paths.length,"empty profile " + name);
     for (const path of paths) {
@@ -169,7 +171,7 @@ async function probeSuggestions(profiles,jobs) {
   const { selectorPasses, suggestionInputs, route } = await import("./check.mjs");
   const corpus = inventory();
   const { expected, rows } = selection(corpus.files,json("targets"),profiles,json("divergences").groups);
-  const candidates = suggestionInputs({ ...corpus, files:rows });
+  const candidates = suggestionInputs({ ...corpus, files:rows }, {proofOnly:true});
   assert.ok(candidates.length,"no selectable inputs");
   const result = await checkScheduled({ modules:[] }, jobs, ({ lean, child, dir }) =>
     selectWithImports(selectorPasses(candidates),jobs,{

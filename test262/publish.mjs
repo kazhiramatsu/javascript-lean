@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { diagnosticProfile, diagnosticReason } from "./diagnostics.mjs";
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { shadowOrdinaryPath, shadowConfigPath } from "./shadow-ordinary.mjs";
+import { shadowExportPath } from "./shadow-export.mjs";
 import { usingConstantDifference } from "./using-constant-difference.mjs";
 import { disposeDifference } from "./async-dispose.mjs";
 import { evalPaths, evalDifferences } from "./eval-arguments.mjs";
@@ -152,12 +154,13 @@ export function markdown(summary, series, pages) {
     "The [pinned suite](" + root + ") includes staging and Intl402. " +
       format(fixtures) + " fixtures are dependencies. Node observations do not earn proof credit. " +
       "See the [proof boundary and reproduction steps](../../test262/README.md) for the supported semantics.", "",
-    ...([summary.temporal,summary.upsert,summary.iteratorConcat,summary.immutable].some(s => s?.files) ? [
+    ...([summary.temporal,summary.upsert,summary.iteratorConcat,summary.immutable,summary.shadowRealm].some(s => s?.files) ? [
       "The totals combine several specification editions. The following profiles use a separate " +
       "native runtime. Other credited files use Node.js v25.2.1.", "",
       "| Native feature | Node.js | Files | Executions |", "| --- | --- | ---: | ---: |",
       ...[["Temporal",summary.temporal],["Map and WeakMap insertion",summary.upsert],
           ["Iterator.concat",summary.iteratorConcat],
+          ["ShadowRealm proposal (`--harmony-shadow-realm`)",summary.shadowRealm],
           ["Immutable ArrayBuffer proposal (`--js-immutable-arraybuffer`)",summary.immutable]].filter(([,s]) => s?.files)
         .map(([name,s]) => "| " + name + " | " + s.node + " | " + format(s.files) +
           " | " + format(s.observations) + " |"),
@@ -394,6 +397,22 @@ export function differences(summary, rows) {
       "| Upstream source | Modes | Expected and proved | Node.js |", "| --- | --- | --- | --- |",
       "| [`arg-length-near-integer-limit.js`](" + link + concatLimit + ") | " + limit[0].modes.join(", ") +
       " | Normal completion after catching the getter exception | Test262Error from assert.throws |");
+  }
+  if (normal.some(r => r.path === shadowOrdinaryPath)) {
+    lines.push("", "## ShadowRealm global-this binding", "",
+      "The [global object test](" + link + shadowOrdinaryPath + ") assumes that the prototype of " +
+      "`globalThis` is the realm's Object.prototype. With `--harmony-shadow-realm`, Node.js 25.2.1 " +
+      "returns false on the first comparison in both modes. This is a disagreement with Test262. " +
+      "[SetRealmGlobalObject](https://tc39.es/ecma262/#sec-setrealmglobalobject) allows a host to " +
+      "supply a distinct global-this value. The observation alone does not identify the global object's prototype.");
+  }
+  if (normal.some(r => r.path === shadowExportPath)) {
+    lines.push("", "## ShadowRealm export names", "",
+      "The [importValue test](" + link + shadowExportPath + ") expects a TypeError for an object export name. " +
+      "The [proposal](https://tc39.es/proposal-shadowrealm/#sec-shadowrealm.prototype.importvalue) " +
+      "checks its type after converting the specifier. Node.js 25.2.1 with `--harmony-shadow-realm` " +
+      "calls the name's toString method and propagates its exception. The observer checks the two " +
+      "distinct exceptions and the conversion order in both Script modes.");
   }
   if (normal.some(r => r.path === usingConstantDifference)) {
     lines.push("", "## Assignment to an await using loop variable", "",
@@ -771,7 +790,7 @@ export function differences(summary, rows) {
     "| Upstream source | Modes | Expected and proved | Node.js |", "| --- | --- | --- | --- |");
   for (const r of normal) {
     if (stackAccessProfile(r.path) || typedImmutableUint8Profile(r.path) || uint8LimitDifference(r.path) || r.path === emptySharedPath || r.path === atomicLockFreePath || r.path === annexNestedPath || exportedResource(r.path) || atomicCapturedProfile(r.path) || atomicRevalidateDifference(r.path) || withResizeDifference(r.path) || deferredCallPath(r.path) || r.path === bindingPath || r.path === typedPath ||
-        r.path === usingConstantDifference || r.path === disposeDifference || r.path === wideDuration || r.path === concatStepPath || r.path === uninitializedDelete || datePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
+        r.path === shadowOrdinaryPath || r.path === shadowExportPath || r.path === usingConstantDifference || r.path === disposeDifference || r.path === wideDuration || r.path === concatStepPath || r.path === uninitializedDelete || datePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
         r.path === concatLimit || environmentChange(r.path) || keyProfile(r.path) || changedProperty(r.path) ||
         publicationPath(r.path) || callTailPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || mathSumProfile(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
         proxyWithDiagnostics.has(r.path)) continue;
@@ -815,9 +834,11 @@ export function differences(summary, rows) {
   for (const r of unavailable) {
     const cycle = r.path === cyclePath, closing = r.path === rejectedClosePath;
     const proposal = proposalProfile(r.path);
-    assert.equal(r.phase, cycle || closing || proposal ? "positive" : "parse");
+    const config = r.path === shadowConfigPath;
+    assert.equal(r.phase, cycle || closing || config || proposal ? "positive" : "parse");
     const expected = cycle ? "Both imports reject with the same Error"
       : closing ? "The original mapper error survives the close rejection"
+      : config ? "Deletion on an ordinary global with configurable extensions. [Node.js 25.2.1 aborted during enumeration](https://github.com/kazhiramatsu/javascript-lean/actions/runs/52648915607)."
       : proposal ? "Normal completion with proposal semantics" : "SyntaxError";
     const label = proposal ? r.path.slice("test/built-ins/".length) : r.path.split("/").at(-1);
     lines.push("| [`" + label + "`](" + link + r.path + ") | " + expected + " | " +

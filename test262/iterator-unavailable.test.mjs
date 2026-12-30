@@ -68,3 +68,16 @@ test("a dictionary method proof requires the exact Script, features and helper",
   assert.throws(() => route(row,"promiseDictionarySurfaceTry"));
   assert.throws(() => route({...row,path:"test/built-ins/Promise/try/prop-desc.js"},profile));
 });
+
+test("a proof-only async Script requires the completion handler before helpers", () => {
+  const profile = "promiseDictionaryAbrupt";
+  const row = { path:"test/built-ins/Promise/allKeyed/capability-resolve-throws-reject.js", phase:"positive", type:null,
+    modes:["sloppy","strict"], flags:["async"], features:["await-dictionary"], includes:["asyncHelpers.js"],
+    harness:["assert.js","sta.js","doneprintHandle.js","asyncHelpers.js"],
+    sha256:"843c574ead38ea6f4853a33ef6dfd1ea68c920f7fbef086dfd18931f0bdf60bc" };
+  route(row,profile);
+  for (const harness of [["assert.js","sta.js","asyncHelpers.js"],
+    ["assert.js","sta.js","asyncHelpers.js","doneprintHandle.js"]])
+    assert.throws(() => route({...row,harness},profile));
+  assert.throws(() => route({...row,flags:[]},profile));
+});

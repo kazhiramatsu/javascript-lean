@@ -382,6 +382,18 @@ const source = `
     const calls = { source:await importCalls("source"), defer:await importCalls("defer"), wasm:await sourceObject(), abstract:abstractSource(), graph:await sourceGraph() };
     console.log(JSON.stringify({
     usingWrites,
+    intlOptionGetters:new Script(\`[
+      ["Locale","variants"],["PluralRules","notation"],["PluralRules","compactDisplay"]
+    ].map(([family,key]) => {
+      const marker = {};
+      let calls = 0;
+      try {
+        new Intl[family]("en",{get [key](){ calls++; throw marker; }});
+        return {family,key,calls,completion:"normal"};
+      } catch (error) {
+        return {family,key,calls,completion:error === marker ? "marker" : "other"};
+      }
+    })\`).runInContext(context),
     keyedPromises:new Script(\`["allKeyed","allSettledKeyed","try","withResolvers"].map(name => {
       const value = Promise[name];
       return { name, type:typeof value, length:value && value.length };
@@ -417,6 +429,18 @@ function shadowCapabilities(flags, executable) {
           result.value = r.evaluate("42");
           const wrapped = r.evaluate("(x) => x + 1");
           result.wrapped = wrapped(5);
+          const marker = {};
+          const order = [];
+          const specifier = { toString() { order.push("specifier"); return ""; } };
+          const name = { toString() { order.push("name"); throw marker; } };
+          try {
+            const unexpected = r.importValue(specifier, name);
+            if (unexpected instanceof Promise) unexpected.catch(() => {});
+            result.nameCheck = { order, outcome:"returned" };
+          } catch (e) {
+            result.nameCheck = { order, outcome:e === marker ? "marker" :
+              e.constructor === TypeError ? "TypeError" : "other" };
+          }
         } catch (err) {
           result.error = { name:err.name, message:String(err.message).slice(0,160) };
         }

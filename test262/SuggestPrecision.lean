@@ -8,6 +8,11 @@ import Test262TemporalSlot
 import Test262TemporalLeap
 import Test262TemporalFast
 import Test262TemporalEpoch
+import Test262TemporalDisplay
+import Test262TemporalOptional
+import Test262TemporalTarget
+import Test262TemporalTimeRetry
+import Test262TemporalTransfer
 import Test262TemporalPrecision
 import Lean.Data.Json
 
@@ -89,6 +94,60 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TemporalEpoch.lexAll body | none
     let p ← TemporalEpoch.parse ts
     guard (TemporalEpoch.check false p)
+    return kind
+  | ["temporalDisplayHelper"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalDisplay.lexAll body | none
+    let p ← TemporalDisplay.parse ts
+    guard (TemporalDisplay.check true p)
+    return kind
+  | ["temporalDisplay"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalDisplay.lexAll body | none
+    let p ← TemporalDisplay.parse ts
+    guard (TemporalDisplay.check false p)
+    return kind
+  | ["temporalOptionalHelper"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalOptional.lexAll body | none
+    let p ← TemporalOptional.parse ts
+    guard (TemporalOptional.check true p)
+    return kind
+  | ["temporalOptional"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalOptional.lexAll body | none
+    let p ← TemporalOptional.parse ts
+    guard (TemporalOptional.check false p)
+    return kind
+  | ["temporalTargetHelper"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalTarget.lexAll body | none
+    let p ← TemporalTarget.parse ts
+    guard (TemporalTarget.check true p)
+    return kind
+  | ["temporalTarget"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalTarget.lexAll body | none
+    let p ← TemporalTarget.parse ts
+    guard (TemporalTarget.check false p)
+    return kind
+  | ["temporalTimeRetryHelper"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalTimeRetry.lexAll body | none
+    let p ← TemporalTimeRetry.parse ts
+    guard (TemporalTimeRetry.check true p)
+    return kind
+  | ["temporalTimeRetry"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalTimeRetry.lexAll body | none
+    let p ← TemporalTimeRetry.parse ts
+    guard (TemporalTimeRetry.check false p)
+    return kind
+  | ["temporalTransfer"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalTransfer.lexAll body | none
+    let p ← TemporalTransfer.parse ts
+    guard (TemporalTransfer.check p)
     return kind
   | ["temporalPrecision"] => do
     guard (headerOK header)

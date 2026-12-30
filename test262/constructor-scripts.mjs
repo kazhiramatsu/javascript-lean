@@ -153,6 +153,8 @@ const scripts = new Map([
   ["test/built-ins/Function/S15.3.5_A3_T2.js",["dynamicConstruction","16418cef71a4f948dbf42310f85e7359df139eb880ed659f86cd245144be96a5"]],
   ["test/built-ins/Object/entries/tamper-with-global-object.js",["enumerationIntrinsicDynamic","4f0a9bd02c8733a08a30d313aff90d98a20c78a52c19976b22b0b86892ffdd31"]],
   ["test/built-ins/Object/values/tamper-with-global-object.js",["enumerationIntrinsicDynamic","f6ba4fe0aa65d7e7eccd05aa36bbe029e85dc6331387d9dbcf1da425dd146d03"]],
+  ["test/built-ins/String/prototype/replace/S15.5.4.11_A1_T5.js",["stringReplaceConstruct","798477ee8ee0dbcb281feb018260e6c8f94eb8f196274cb9e30037f2c44b541d"]],
+  ["test/built-ins/String/prototype/replace/S15.5.4.11_A1_T6.js",["stringReplaceConstruct","da753c2f4b7fc41b1cda322cfea889ae3f8d0d6301e485d853337282a7b3adf1"]],
 ]);
 
 const allowed = new Set(Array.from(scripts.values(), ([profile]) => profile));
@@ -166,7 +168,7 @@ const goalHarness = new Map([
 ]);
 
 function verifyGoalHarness(row,profile,harness) {
-  const names = [...goalHarness.keys()].slice(0,profile === "generatorGoal" ? 2 : 4);
+  const names = [...goalHarness.keys()].slice(0,profile === "generatorGoalIntrinsic" ? 4 : 2);
   assert.deepEqual(row.harness,names,row.path);
   for (const name of names) assert.equal(sha256(harness.get(name)),goalHarness.get(name),name);
 }
@@ -176,7 +178,7 @@ export function constructorScript(row,profile,source,harness) {
   const { path } = row;
   assert.deepEqual(scripts.get(path),[profile,row.sha256],path);
   assert.equal(sha256(source),row.sha256,path);
-  if (profile === "generatorGoal" || profile === "generatorGoalIntrinsic")
+  if (profile === "stringReplaceConstruct" || profile === "generatorGoal" || profile === "generatorGoalIntrinsic")
     verifyGoalHarness(row,profile,harness);
   return true;
 }

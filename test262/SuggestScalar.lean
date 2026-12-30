@@ -37,6 +37,7 @@ import Test262StackBorrow
 import Test262StackTable
 import Test262StackProxy
 import Test262MathSqrt
+import Test262WhiteScript
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -465,6 +466,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := ScalarConstructor.lex body | none
     let p ← ScalarConstructor.parse ts
     guard (ScalarConstructor.approved .strictHelper p)
+    return kind
+  | ["whiteScript"] => do
+    guard (headerOK header)
+    let .ok ts := WhiteScript.lex body | none
+    let p ← WhiteScript.parse ts
+    guard (WhiteScript.approved false p)
+    return kind
+  | ["whiteScriptEval"] => do
+    guard (headerOK header)
+    let .ok ts := WhiteScript.lex body | none
+    let p ← WhiteScript.parse ts
+    guard (WhiteScript.approved true p)
     return kind
   | _ => none
 
