@@ -92,6 +92,7 @@ import Test262SmClassMembers
 import Test262SmClassConstruct
 import Test262SmClassOverwrite
 import Test262SmClassLabels
+import Test262FunctionClassThrow
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -687,6 +688,14 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := SmSuperDepth.lex body | none
     let p ← SmSuperDepth.parse ts
     guard (SmSuperDepth.approved p)
+    return kind
+  | ["functionClassThrow"] | ["functionClassThrowRealm"] => do
+    guard (headerOK header)
+    let .ok ts := FunctionClassThrow.lexAll body | none
+    let p ← FunctionClassThrow.parse ts
+    guard (FunctionClassThrow.check p)
+    let remote := match p.route with | .declaration => false | .eval .. => true
+    guard (remote == (kind == "functionClassThrowRealm"))
     return kind
   | ["smSuperProxyChain"] => do
     guard (headerOK header)
