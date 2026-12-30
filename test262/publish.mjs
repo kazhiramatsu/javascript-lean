@@ -181,6 +181,10 @@ export function markdown(summary, series, pages) {
       " variants) assume [locale symbols and sign patterns](../../lean/ObjectIntlSignLocale.lean) " +
       "for de-DE, en-US, ja-JP, ko-KR and zh-TW. The host checks the patterns with independent numbers.", "",
     ] : []),
+    ...(summary.exponentData?.files ? [
+      "**" + format(summary.exponentData.files) + " files** (" + format(summary.exponentData.variants) +
+      " variants) use the [scientific and engineering notation data](../../lean/ObjectIntlExponentNotation.lean) for decimal and exponent separators and exponent signs.", "",
+    ] : []),
     ...(summary.numeralData?.files ? [
       "**" + format(summary.numeralData.files) + " files** (" + format(summary.numeralData.variants) +
       " variants) assume [English numbering data](../../test262/README.md#english-numbering-data). " +

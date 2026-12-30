@@ -9,6 +9,7 @@ import { classLabelDifferences, validateClassLabelDifference } from "./class-lab
 import { globalBridgeDifferencePaths, validateGlobalBridgeDifference } from "./global-bridge-difference.mjs";
 import { intlSignPartsSite, intlSignPartsMetadata } from "./intl-sign-parts.mjs";
 import { intlSignSite, intlSignMetadata } from "./intl-sign.mjs";
+import { intlExponentSite, intlExponentMetadata } from "./intl-exponent.mjs";
 import { numeralSite, numeralMetadata } from "./intl-numeral.mjs";
 import { catalogNumbers } from "./intl-catalog-numbers.mjs";
 import { serviceProfile, serviceDifference, catalogDisplayMetadata, catalogDisplaySite, catalogZoneDifference } from "./intl-catalog-display.mjs";
@@ -287,6 +288,7 @@ const measuredProfiles = [
   [path => intlSignSite(path) || intlSignPartsSite(path), ["intlSign","intlSignParts"],
     (row,profile) => (intlSignSite(row.path) ? intlSignMetadata : intlSignPartsMetadata)(row,profile),
     "signPatterns"],
+  [intlExponentSite, ["intlExponent"], intlExponentMetadata, "exponentData"],
   [numeralSite, ["intlNumeral"], numeralMetadata, "numeralData"],
   [catalogDisplaySite, ["intlCatalogDisplayHelper"], catalogDisplayMetadata, "catalogData"],
   [catalogEntrySite, ["intlCatalogEntry","intlCatalogEntryHelper"], catalogEntryMetadata, "catalogData"],
