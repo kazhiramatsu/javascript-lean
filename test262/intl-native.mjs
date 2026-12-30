@@ -3,13 +3,15 @@ import assert from "node:assert/strict";
 // Keep edition-dependent reads separate from the ordinary Intl Scripts.
 // A missing getter invocation cannot be treated as evidence of propagation.
 export const intlPluralOrderPath = "test/intl402/PluralRules/constructor-option-read-order.js";
-export const intlPluralProfile = p => p === "intlOptionsPlural" || p === "intlOrderObserverPlural";
+export const intlResultOrderPath = "test/intl402/PluralRules/prototype/resolvedOptions/order.js";
+export const intlPluralProfile = p => p === "intlResultOrderNotation" || p === "intlOptionsPlural" || p === "intlOrderObserverPlural";
 export const intlPluralPath = "test/intl402/PluralRules/constructor-options-throwing-getters.js";
 export const intlVariantsPath = "test/intl402/Locale/constructor-options-variants-invalid.js";
 export const kernelLocale = p => p === "intlOptionsLocale" || p === "intlLocaleRangeVariants";
 export const intlLocalePath = "test/intl402/Locale/constructor-options-throwing-getters.js";
 
 export function intlOptionRoute(path) {
+  if (path === intlResultOrderPath) return "intlResultOrderNotation";
   if (path === intlPluralOrderPath) return "intlOrderObserverPlural";
   if (path === intlPluralPath) return "intlOptionsPlural";
   if (path === intlVariantsPath) return "intlLocaleRangeVariants";
@@ -20,6 +22,12 @@ export function intlOptionMetadata(row,profile) {
   const route = intlOptionRoute(row.path);
   assert.ok(route,row.path);
   assert.equal(profile,route,row.path);
+  if (row.path === intlResultOrderPath) {
+    assert.equal(row.sha256,"4a1fdc7882dc039108fdf5c45ed8bed9ab0b78cf5ac58c56b91dd4b29ac1ca58",row.path);
+    assert.deepEqual([row.phase,row.type,row.modes,row.flags,row.features,row.includes,row.harness],
+      ["positive",null,["sloppy","strict"],[],["Intl.NumberFormat-unified"],[],["assert.js","sta.js"]],row.path);
+    return;
+  }
   if (row.path === intlPluralOrderPath) {
     const helpers = ["compareArray.js","temporalHelpers.js"];
     assert.equal(row.sha256,"6f1c95fa4c37270f9033b0ecd55b6ebdf7b051f137143a75b4b62b31e53e5721",row.path);

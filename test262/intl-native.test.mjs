@@ -3,11 +3,12 @@ import test from "node:test";
 import { ordinaryScript, observe, route, suggestionInputs } from "./check.mjs";
 import { coverage } from "./coverage.mjs";
 import { noDiagnostic } from "./inventory.mjs";
-import { intlVariantsPath, kernelLocale, intlLocalePath, intlPluralPath, intlPluralOrderPath, intlOptionRoute } from "./intl-native.mjs";
+import { intlResultOrderPath, intlVariantsPath, kernelLocale, intlLocalePath, intlPluralPath, intlPluralOrderPath, intlOptionRoute } from "./intl-native.mjs";
 import targets from "./targets.json" with { type:"json" };
 
 test("Intl option reads are tied to the selected runtime and source", () => {
   for (const [path,features,sha256] of [
+    [intlResultOrderPath,["Intl.NumberFormat-unified"],"4a1fdc7882dc039108fdf5c45ed8bed9ab0b78cf5ac58c56b91dd4b29ac1ca58"],
     [intlVariantsPath,["Intl.Locale"],"b2c1b4589959a1c94ab97ab3049489289a649ef9324e021541250063654a991f"],
     [intlLocalePath,["Intl.Locale","Intl.Locale-info"],"c2b93ea685d76e9d43a1dc4339b298323d1cf8809e1ddf66e2b9e20d07eab882"],
     [intlPluralOrderPath,["Intl.NumberFormat-v3"],"6f1c95fa4c37270f9033b0ecd55b6ebdf7b051f137143a75b4b62b31e53e5721"],
