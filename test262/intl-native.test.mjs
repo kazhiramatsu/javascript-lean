@@ -6,6 +6,33 @@ import { noDiagnostic } from "./inventory.mjs";
 import { intlResultOrderPath, intlVariantsPath, kernelLocale, intlLocalePath, intlPluralPath, intlPluralOrderPath, intlOptionRoute } from "./intl-native.mjs";
 import targets from "./targets.json" with { type:"json" };
 
+test("list separators belong to the exact locale profiles and observed modes", () => {
+  const files = new Map(), receipts = [];
+  const profile = "intlListRender";
+  for (const [kind,sha256] of [
+    ["format/en-us-default","a4dfd9decab63e995c389e7a4377478bcffcf7b4e2507c8a147910c549019892"],
+    ["formatToParts/es-es-long","4ca76daf619bfd36fa031de5f078034104a48b693b6da2e026f26a95d2e035c2"],
+  ]) {
+    const path = "test/intl402/ListFormat/prototype/" + kind + ".js";
+    const row = {path,sha256,flags:[],features:["Intl.ListFormat"],includes:[],harness:["assert.js","sta.js"],
+      phase:"positive",type:null,modes:["sloppy","strict"]};
+    route(row,profile);
+    assert.throws(()=>route({...row,features:[]},profile));
+    files.set(path,row);
+    receipts.push({path,profile,sha256,modes:row.modes});
+  }
+  const inventory = {files, read:()=>"/*---*/0;"};
+  const both = coverage(inventory,receipts).summary;
+  assert.deepEqual(both.listPatterns,{files:2,variants:4});
+  assert.deepEqual(both.decimalRounding,{files:0,variants:0});
+  assert.deepEqual(both.localeAvailability,{files:0,variants:0});
+  const [one] = receipts;
+  assert.throws(()=>coverage(inventory,[{...one,profile:"intlDecimalRound"}]));
+  assert.throws(()=>coverage(inventory,[{...one,modes:["sloppy"]}]));
+  assert.throws(()=>coverage(inventory,[],[one]));
+  assert.throws(()=>coverage(inventory,[],[],[one]));
+});
+
 test("decimal rounding premises require complete observations in both modes", () => {
   const files = new Map(), receipts = [];
   const profile = "intlDecimalRound";

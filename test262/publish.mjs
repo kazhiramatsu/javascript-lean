@@ -162,6 +162,11 @@ export function markdown(summary, series, pages) {
     "The [pinned suite](" + root + ") includes staging and Intl402. " +
       format(fixtures) + " fixtures are dependencies. Node observations do not earn proof credit. " +
       "See the [proof boundary and reproduction steps](../../test262/README.md) for the supported semantics.", "",
+    ...(summary.listPatterns?.files ? [
+      "For **" + format(summary.listPatterns.files) + " files** (" +
+      format(summary.listPatterns.variants) + " variants) on [ListFormat](../../test262/README.md#list-patterns), " +
+      "the proofs assume the measured separators for the English and Spanish input lists.", "",
+    ] : []),
     ...(summary.decimalRounding?.files ? [
       "The total includes **" + format(summary.decimalRounding.files) + " files** (" +
       format(summary.decimalRounding.variants) + " variants) on [decimal rounding](../../test262/README.md#decimal-rounding). " +
