@@ -240,6 +240,7 @@ const groups = {
   ReplayIntlLocaleShapes: ["IntlLocaleShapes"],
   ReplayIntlLocaleTraps: ["IntlLocaleTraps"],
   ReplayIntlIgnored: ["IntlIgnored"],
+  ReplayIntlPrototypeTaint: ["IntlPrototypeTaint"],
   ReplayIntl: ["IntlBound", "IntlBuiltinHelper", "IntlParent", "IntlBuiltin", "IntlBrand", "IntlGetter", "IntlSurface", "IntlProperty"],
   ReplayTemporalNow: ["TemporalClock", "TemporalRegion", "TemporalOverride", "TemporalZoneWrong", "TemporalZone", "TemporalNow"],
   ReplayTemporalDay: ["TemporalDay"],
