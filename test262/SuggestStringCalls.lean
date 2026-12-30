@@ -52,6 +52,7 @@ import Test262StringUnusedFlags
 import Test262StringLookahead
 import Test262StringSearchUnits
 import Test262StringSpaceTrim
+import Test262StringAdvanceIndex
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -396,6 +397,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := StringSpaceTrim.lexAll body | none
     let p ← StringSpaceTrim.parse ts
     guard (StringSpaceTrim.check p)
+    return kind
+  | ["stringAdvanceIndex"] => do
+    guard (headerOK header)
+    let .ok ts := StringAdvanceIndex.lexAll body | none
+    let p ← StringAdvanceIndex.parse ts
+    guard (StringAdvanceIndex.check p)
     return kind
   | _ => none
 
