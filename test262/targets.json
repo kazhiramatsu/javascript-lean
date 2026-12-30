@@ -56082,5 +56082,9 @@
   "intlLocaleLookupResolve": [],
   "regExpForcedIndex": [
     "test/built-ins/RegExp/prototype/Symbol.replace/coerce-lastindex.js"
+  ],
+  "smSuperEval": [
+    "test/staging/sm/class/superPropBasicGetter.js",
+    "test/staging/sm/class/superPropDerivedCalls.js"
   ]
 }

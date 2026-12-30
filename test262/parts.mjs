@@ -1095,6 +1095,7 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "stringReplaceStatics" ||
         profile === "intlLocaleLookup" || profile === "intlLocaleLookupOrder" || profile === "intlLocaleLookupResolve" ||
         profile === "regExpForcedIndex" ||
+        profile === "smSuperEval" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;

@@ -7363,8 +7363,13 @@ const modules = [
   "Test262RegExpForcedIndexPower", "Test262RegExpForcedIndexRealm", "Test262RegExpForcedIndexBody",
   "Test262RegExpForcedIndexOps", "Test262RegExpForcedIndexRun", "Test262RegExpForcedIndexRead",
   "Test262RegExpForcedIndex",
+  "Test262SmSuperEvalRead", "Test262SmSuperEvalParse", "Test262SmSuperEvalContext",
+  "Test262SmSuperEvalAccess", "Test262SmSuperEvalAccessTrace", "Test262SmSuperEvalPair",
+  "Test262SmSuperEvalAction", "Test262SmSuperEvalApply", "Test262SmSuperEvalSpread",
+  "Test262SmSuperEvalTrace", "Test262SmSuperEval",
 ];
 const checks = [
+  "Test262SmSuperEvalTests",
   "Test262RegExpForcedIndexAudit", "Test262RegExpForcedIndexOrdinary",
   "Test262RegExpForcedIndexWrong", "Test262RegExpForcedIndexBoundary",
   "Test262IntlLocaleLookupTests",
@@ -11036,6 +11041,7 @@ const profiles = {
   smSuperSelect: { phase: "positive", template: "SmSuperSelect" },
   smSuperSequence: { phase: "positive", template: "SmSuperSequence" },
   smSuperBypass: { phase: "positive", template: "SmSuperBypass" },
+  smSuperEval: { phase: "positive", template: "SmSuperEval" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -19807,6 +19813,7 @@ export function selectorFor(kind) {
   if (kind === "smSuperSelect") return "test262/SuggestSm.lean";
   if (kind === "smSuperSequence") return "test262/SuggestSm.lean";
   if (kind === "smSuperBypass") return "test262/SuggestSm.lean";
+  if (kind === "smSuperEval") return "test262/SuggestSm.lean";
   if (kind === "smClassEval") return "test262/SuggestSm.lean";
   if (kind === "smClassArrow") return "test262/SuggestSm.lean";
   if (kind === "smClassStash") return "test262/SuggestSm.lean";
