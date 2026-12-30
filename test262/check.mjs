@@ -14,7 +14,7 @@ import { evalSpreadPath, validateEvalSpread, observeEvalSpread } from "./call-ev
 import { evalDifferences, evalMetadata, evalMissingThrow, evalPaths, evalProfile, observeEvalDifference } from "./eval-arguments.mjs";
 import { arrayPrintHost, arrayPrintPath, printMetadata } from "./array-print.mjs";
 import { concatLimit, modes, noDiagnostic, rejectedClosePath, pin, sha256 } from "./inventory.mjs";
-import { datePaths, validateDate, observeDate, compareDates } from "./date-reentry.mjs";
+import { datePaths, legacyDatePaths, allDatePaths, validateDate, observeDate, compareDates } from "./date-reentry.mjs";
 import { reentryPaths, reentryMessage, validateReentry, observeReentry, compareReentry } from "./iterator-reentry.mjs";
 import { uninitializedDelete, deleteMessage, deleteReplay, observeDeleteDifference } from "./delete-reference.mjs";
 import { stringReplaceMatrixPath, validateStringReplaceMatrix, observeStringReplaceMatrix } from "./string-replace-matrix.mjs";
@@ -17313,6 +17313,7 @@ export function disagreements(inventory, cases, manifest) {
       temporalCalendarFallback: ["positive", null, "Test262Error"],
       temporalDurationLimit: ["positive", null, "Test262Error"],
       iteratorConcatSteps: ["positive", null, "Test262Error"],
+      annexDateHook: ["positive", null, "Test262Error"],
       dateMutation: ["positive", null, "Test262Error"],
       iteratorResume: ["positive", null, "Test262Error"],
       withCapture: ["positive", null, "Test262Error"],
@@ -17413,9 +17414,9 @@ export function disagreements(inventory, cases, manifest) {
     } else if (profile === "iteratorConcatSteps") {
       assert.equal(message,concatStepMessage);
       assert.deepEqual(files,[concatStepPath]);
-    } else if (profile === "dateMutation") {
+    } else if (profile === "dateMutation" || profile === "annexDateHook") {
       assert.equal(message,undefined);
-      assert.deepEqual(files,datePaths);
+      assert.deepEqual(files,profile === "annexDateHook" ? legacyDatePaths : datePaths);
     } else if (profile === "iteratorResume") {
       assert.equal(message,reentryMessage);
       assert.deepEqual(files,reentryPaths);
@@ -17571,7 +17572,7 @@ export function disagreements(inventory, cases, manifest) {
       if (profile === "temporalCalendarFallback") validateCalendarFallback(row,profile);
       if (profile === "temporalDurationLimit") validateWideDuration(row,profile);
       if (profile === "iteratorConcatSteps") validateConcatStep(row,profile);
-      if (profile === "dateMutation") validateDate(row);
+      if (profile === "dateMutation" || profile === "annexDateHook") validateDate(row,profile);
       assert.equal(row.type, expected);
       return { row, profile, source: inventory.read(row) };
     });
@@ -17598,7 +17599,7 @@ export function observeDisagreement({ row, source, profile, dependencies }, harn
   if (fallbackConflict(row.path)) return observeCalendarFallbackDifference({row,source,profile},harness);
   if (profile === "temporalDurationLimit") return observeWideDifference({row,source,profile},harness);
   if (profile === "iteratorConcatSteps") return observeConcatStep({row,source,profile},harness);
-  if (profile === "dateMutation") return observeDate(row,source,harness);
+  if (profile === "dateMutation" || profile === "annexDateHook") return observeDate(row,source,harness);
   if (publicationProfile(profile)) return observePublication({row,source,profile},harness);
   if (profile === "evalSpread") return observeEvalSpread({row,source,profile},harness);
   if (profile === "typedImmutableUint8") return observeTypedImmutableUint8({row,source,profile},harness);
@@ -17994,7 +17995,8 @@ export function engineReview(work, names) {
     assert.equal(n,c.row.modes.length,c.row.path);
     disagreements += n;
   });
-  review("dateMutation",() => compareDates(work.separate,work.inventory.harness));
+  for (const name of ["dateMutation","annexDateHook"])
+    review(name,() => compareDates(work.separate.filter(c => c.profile === name),work.inventory.harness));
   review("iteratorResume",() => compareReentry(work.separate,work.inventory.harness));
   for (const [profile,cases] of Map.groupBy(work.diagnostics,c => c.profile)) review(profile,() => {
     const n = observeDiagnosticSelection(cases,work.inventory.harness);
@@ -19916,7 +19918,7 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
       candidates.push(JSON.stringify([row.path,"regExpTextSearch",...split(inventory.read(row))]));
       continue;
     }
-    if (row.path === concatStepPath || row.path === uninitializedDelete || reentryPaths.includes(row.path) || datePaths.includes(row.path) || isPropertyScript(row.path)) continue;
+    if (row.path === concatStepPath || row.path === uninitializedDelete || reentryPaths.includes(row.path) || allDatePaths.includes(row.path) || isPropertyScript(row.path)) continue;
     if (/^test\/language\/literals\/regexp\/(?:inequality|u-null-character-escape|named-groups\/invalid-lone-surrogate-groupname|named-groups\/forward-reference|u-surrogate-pairs-atom-escape-decimal|u-astral(?:-char-class-invert)?|y-assertion-start|u-(?:case-mapping|surrogate-pairs(?:-atom-(?:char-class|dot|escape-char-class))?|unicode-esc)|7\.8\.5-(?:1|2gs)|S7\.8\.5_A(?:[12]\.[35]_T[2456]|3\.1_T[1-6]|4\.[12]))\.js$/.test(row.path) && row.phase === "positive" &&
         !row.flags.length && !row.includes.length) {
       candidates.push(JSON.stringify([row.path,"regExpCursor",...split(inventory.read(row))]));
