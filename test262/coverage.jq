@@ -777,6 +777,7 @@ def classesAndIterators:
   and .profiles.temporalJsonRender.files >= 17 and .profiles.temporalJsonRender.variants == 2 * .profiles.temporalJsonRender.files
   and .profiles.temporalStringPrecision.files >= 83 and .profiles.temporalStringPrecision.variants == 2 * .profiles.temporalStringPrecision.files
   and .profiles.temporalCalendarRender.files >= 30 and .profiles.temporalCalendarRender.variants == 2 * .profiles.temporalCalendarRender.files
+  and .profiles.temporalLocaleFormat.files >= 29 and .profiles.temporalLocaleFormat.variants == 2 * .profiles.temporalLocaleFormat.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
   and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
   and .profiles.temporalPrecisionHelper.files >= 111 and .profiles.temporalPrecisionHelper.variants == 2 * .profiles.temporalPrecisionHelper.files
@@ -1046,6 +1047,7 @@ def regularExpressionsAndScopes:
   and .profiles.targetSuper.files >= 2 and .profiles.targetSuper.variants == 2 * .profiles.targetSuper.files
   and .profiles.asyncTargetUnary.files >= 1 and .profiles.asyncTargetUnary.variants == 2 * .profiles.asyncTargetUnary.files
   and .profiles.restArguments.files >= 4 and .profiles.restArguments.variants == 2 * .profiles.restArguments.files
+  and .profiles.restCapture.files >= 2 and .profiles.restCapture.variants == 2 * .profiles.restCapture.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files

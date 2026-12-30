@@ -63,6 +63,7 @@ import Test262TargetLines
 import Test262TargetSuper
 import Test262AsyncTargetUnary
 import Test262RestArguments
+import Test262RestCapture
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -695,6 +696,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := RestArguments.lex body | none
     let p ← RestArguments.parse ts
     guard (RestArguments.approved p)
+    return kind
+  | ["restCapture"] => do
+    guard (headerOK header)
+    let .ok ts := RestCapture.lex body | none
+    let p ← RestCapture.parse ts
+    guard (RestCapture.approved p)
     return kind
   | _ => none
 

@@ -52788,5 +52788,40 @@
   "regExpMatchSlots": [
     "test/built-ins/RegExp/match-indices/indices-array-matched.js",
     "test/built-ins/RegExp/match-indices/indices-array-properties.js"
+  ],
+  "temporalLocaleFormat": [
+    "test/built-ins/Temporal/Duration/prototype/toLocaleString/return-string.js",
+    "test/built-ins/Temporal/Instant/prototype/toLocaleString/return-string.js",
+    "test/built-ins/Temporal/PlainDate/prototype/toLocaleString/return-string.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/toLocaleString/return-string.js",
+    "test/built-ins/Temporal/PlainMonthDay/prototype/toLocaleString/return-string.js",
+    "test/built-ins/Temporal/PlainTime/prototype/toLocaleString/return-string.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/toLocaleString/return-string.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/toLocaleString/return-string.js",
+    "test/intl402/Temporal/Instant/prototype/toLocaleString/dateStyle-timeStyle-undefined.js",
+    "test/intl402/Temporal/Instant/prototype/toLocaleString/locales-undefined.js",
+    "test/intl402/Temporal/Instant/prototype/toLocaleString/options-undefined.js",
+    "test/intl402/Temporal/PlainDate/prototype/toLocaleString/dateStyle-timeStyle-undefined.js",
+    "test/intl402/Temporal/PlainDate/prototype/toLocaleString/locales-undefined.js",
+    "test/intl402/Temporal/PlainDate/prototype/toLocaleString/options-undefined.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/toLocaleString/dateStyle-timeStyle-undefined.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/toLocaleString/locales-undefined.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/toLocaleString/options-undefined.js",
+    "test/intl402/Temporal/PlainMonthDay/prototype/toLocaleString/dateStyle-timeStyle-undefined.js",
+    "test/intl402/Temporal/PlainMonthDay/prototype/toLocaleString/locales-undefined.js",
+    "test/intl402/Temporal/PlainMonthDay/prototype/toLocaleString/options-undefined.js",
+    "test/intl402/Temporal/PlainTime/prototype/toLocaleString/locales-undefined.js",
+    "test/intl402/Temporal/PlainTime/prototype/toLocaleString/options-undefined.js",
+    "test/intl402/Temporal/PlainTime/prototype/toLocaleString/timeStyle-undefined.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/toLocaleString/dateStyle-undefined.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/toLocaleString/locales-undefined.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/toLocaleString/options-undefined.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/toLocaleString/dateStyle-timeStyle-undefined.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/toLocaleString/locales-undefined.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/toLocaleString/options-undefined.js"
+  ],
+  "restCapture": [
+    "test/language/rest-parameters/arrow-function.js",
+    "test/language/rest-parameters/no-alias-arguments.js"
   ]
 }
