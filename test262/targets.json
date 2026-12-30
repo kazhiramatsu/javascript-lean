@@ -56184,5 +56184,21 @@
   ],
   "intlCollatorEqual": [
     "test/intl402/Collator/prototype/compare/canonically-equivalent-strings.js"
+  ],
+  "intlCollatorPunct": [
+    "test/intl402/Collator/prototype/resolvedOptions/ignorePunctuation-not-default.js"
+  ],
+  "intlCollatorPunctDefaults": [
+    "test/intl402/Collator/prototype/resolvedOptions/ignorePunctuation-default.js"
+  ],
+  "intlCollatorPunctScale": [
+    "test/intl402/Collator/prototype/compare/ignorePunctuation.js"
+  ],
+  "temporalISOResolution": [
+    "test/built-ins/Temporal/PlainDate/from/calendarresolvefields-error-ordering.js",
+    "test/built-ins/Temporal/PlainDateTime/from/calendarresolvefields-error-ordering.js",
+    "test/built-ins/Temporal/PlainMonthDay/from/calendarresolvefields-error-ordering.js",
+    "test/built-ins/Temporal/PlainYearMonth/from/calendarresolvefields-error-ordering.js",
+    "test/built-ins/Temporal/ZonedDateTime/from/calendarresolvefields-error-ordering.js"
   ]
 }

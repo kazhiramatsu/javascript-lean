@@ -135,6 +135,7 @@ import { calendarObjectSite, observeCalendarObject } from "./temporal-calendar-o
 import { zonePrototypeSite, observeZonePrototype } from "./temporal-zone-prototype.mjs";
 import { fieldCopySite, observeFieldCopy } from "./temporal-field-copy.mjs";
 import { durationReuseSite, observeDurationReuse } from "./temporal-duration-reuse.mjs";
+import { isoResolutionSite, observeISOResolution } from "./temporal-iso-resolution.mjs";
 import { precisionSite, observePrecision } from "./temporal-precision.mjs";
 import { durationOperandSite, observeDurationOperand } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite, observeFractionalFields } from "./temporal-fractional-fields.mjs";
@@ -294,6 +295,7 @@ const profiles = {
   temporalFieldCopy: [],
   temporalFieldCopyHelper: ["temporalHelpers.js"],
   temporalDurationReuse: ["temporalHelpers.js"],
+  temporalISOResolution: [],
   temporalPrecision: [],
   temporalPrecisionHelper: ["temporalHelpers.js"],
   temporalPrecisionCompare: ["compareArray.js","temporalHelpers.js"],
@@ -750,6 +752,10 @@ export function temporalMetadata(row,profile) {
     assert.deepEqual(row.features,site.features,path);
   } else if (durationReuseSite(path) || profile === "temporalDurationReuse") {
     const site = durationReuseSite(path);
+    assert.equal(site?.profile,profile,path);
+    assert.deepEqual(row.features,site.features,path);
+  } else if (isoResolutionSite(path) || profile === "temporalISOResolution") {
+    const site = isoResolutionSite(path);
     assert.equal(site?.profile,profile,path);
     assert.deepEqual(row.features,site.features,path);
   } else if (precisionSite(path) || profile === "temporalPrecisionCompare" || profile === "temporalPrecision" || profile === "temporalPrecisionHelper") {
@@ -1279,6 +1285,7 @@ if (process.argv[1] === entry) {
           if (item.profile === "temporalZonePrototype") observeZonePrototype(row,script,initialized(row));
           if (item.profile === "temporalFieldCopy" || item.profile === "temporalFieldCopyHelper") observeFieldCopy(row,script,initialized(row));
           if (item.profile === "temporalDurationReuse") observeDurationReuse(row,script,initialized(row));
+          if (item.profile === "temporalISOResolution") observeISOResolution(row,script,initialized(row));
           if (item.profile === "temporalUnitOrder") observeUnitOrder(row,script,initialized(row));
           if (["temporalPrecision","temporalPrecisionHelper","temporalPrecisionCompare"].includes(item.profile))
             observePrecision(row,script,initialized(row));

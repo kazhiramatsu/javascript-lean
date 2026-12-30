@@ -405,6 +405,10 @@ export function markdown(summary, series, pages) {
       "**" + format(summary.collatorEqual.files) + " file** (" + format(summary.collatorEqual.variants) +
       " variants) check positive zero on 27 pairs of distinct, canonically equivalent strings.", "",
     ] : []),
+    ...(summary.collatorPunct?.files ? [
+      "**" + format(summary.collatorPunct.files) + " files** (" + format(summary.collatorPunct.variants) +
+      " variants) check explicit punctuation options, three locale defaults and 18 comparisons under measured weights and result magnitudes.", "",
+    ] : []),
     ...(summary.durationDigital?.files ? [
       "**" + format(summary.durationDigital.files) + " files** (" + format(summary.durationDigital.variants) +
       " variants) assume en with Latin digits, unpadded hours, a colon separator, short day labels and the two-element unit pattern.", "",
