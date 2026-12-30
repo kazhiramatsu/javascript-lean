@@ -2242,6 +2242,8 @@ const groups = {
   ReplayDateTextBrand: ["DateTextBrand"],
   ReplayDateInvalidISO: ["DateInvalidISO"],
   ReplayDateInvalidLimit: ["DateInvalidLimit"],
+  ReplayDateMidnight: ["DateMidnight"],
+  ReplayDateFractionWrite: ["DateFractionWrite"],
   ReplayDateCopy: ["DateCopy"],
   ReplayDateFieldStop: ["DateFieldStop"],
   ReplayDateFieldLog: ["DateFieldLog"],
