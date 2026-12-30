@@ -48,6 +48,8 @@ import Test262IntlMathRange
 import Test262IntlMathSingle
 import Test262IntlIntrinsic
 import Test262IntlUnbox
+import Test262IntlCompare
+import Test262IntlSegmentWalk
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -414,6 +416,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlUnbox.lexAll body | none
     let xs ← IntlUnbox.parse ts
     guard (IntlUnbox.verify xs)
+    return kind
+  | ["intlCompare"] => do
+    guard (headerOK header)
+    let .ok ts := IntlCompare.lexAll body | none
+    let xs ← IntlCompare.parse ts
+    guard (IntlCompare.verify xs)
+    return kind
+  | ["intlSegmentWalk"] => do
+    guard (headerOK header)
+    let .ok ts := IntlSegmentWalk.lexAll body | none
+    let xs ← IntlSegmentWalk.parse ts
+    guard (IntlSegmentWalk.verify xs)
     return kind
   | ["intlIgnored"] => do
     guard (headerOK header)

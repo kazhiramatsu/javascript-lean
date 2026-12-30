@@ -55753,5 +55753,47 @@
   ],
   "smTargetCallDynamic": [
     "test/staging/sm/class/newTargetDirectInvoke.js"
+  ],
+  "temporalRelations": [
+    "test/built-ins/Temporal/Instant/compare/cross-epoch.js",
+    "test/built-ins/Temporal/Instant/compare/exhaustive.js",
+    "test/built-ins/Temporal/Instant/prototype/equals/basic.js",
+    "test/built-ins/Temporal/Instant/prototype/equals/cross-epoch.js",
+    "test/built-ins/Temporal/PlainDate/compare/argument-string.js",
+    "test/built-ins/Temporal/PlainDate/compare/basic.js",
+    "test/built-ins/Temporal/PlainDate/compare/not-same-object.js",
+    "test/built-ins/Temporal/PlainDate/prototype/equals/argument-string.js",
+    "test/built-ins/Temporal/PlainDate/prototype/equals/basic.js",
+    "test/built-ins/Temporal/PlainDateTime/compare/basic.js",
+    "test/built-ins/Temporal/PlainDateTime/compare/exhaustive.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/equals/basic.js",
+    "test/built-ins/Temporal/PlainTime/compare/basic.js",
+    "test/built-ins/Temporal/PlainTime/compare/exhaustive.js",
+    "test/built-ins/Temporal/PlainTime/prototype/equals/basic.js",
+    "test/built-ins/Temporal/PlainYearMonth/compare/basic.js",
+    "test/built-ins/Temporal/PlainYearMonth/compare/compare-reference-day.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/equals/basic.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/equals/compare-reference-day.js",
+    "test/built-ins/Temporal/ZonedDateTime/compare/basic.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/equals/different-instant-not-equal.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/equals/different-time-zone-not-equal.js"
+  ],
+  "intlCompare": [
+    "test/intl402/String/prototype/localeCompare/missing-arguments-coerced-to-undefined.js",
+    "test/intl402/String/prototype/localeCompare/that-arg-coerced-to-string.js",
+    "test/intl402/String/prototype/localeCompare/this-value-coerced-to-string.js"
+  ],
+  "intlSegmentWalk": [
+    "test/intl402/Segmenter/prototype/segment/nested-next.js",
+    "test/intl402/Segmenter/prototype/segment/next-inside-next.js",
+    "test/intl402/Segmenter/prototype/segment/next-mix-with-containing.js"
+  ],
+  "smTargetLexical": [
+    "test/staging/sm/class/newTargetArrow.js",
+    "test/staging/sm/class/newTargetEval.js",
+    "test/staging/sm/class/newTargetGenerators.js"
+  ],
+  "regExpExecColumns": [
+    "test/built-ins/RegExp/prototype/exec/regexp-builtin-exec-v-u-flag.js"
   ]
 }
