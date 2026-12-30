@@ -1838,6 +1838,7 @@ const groups = {
   ReplayStringSplitTagged: ["StringSplitTagged"],
   ReplayStringSplitConstruct: ["StringSplitConstruct"],
   ReplayStringNestedSpan: ["StringNestedSpan"],
+  ReplayStringSpanCalls: ["StringSpanCalls"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

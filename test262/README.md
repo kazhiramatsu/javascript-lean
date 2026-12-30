@@ -293,6 +293,7 @@ The [callback proof](../lean/Test262TypedCallback.lean) quantifies over the muta
 - [Tagged split receivers](../lean/Test262StringSplitTaggedObserve.lean) follow borrowed methods through tag lookup, string conversion and substring extraction on the selected receivers.
 - [An inherited split method](../lean/Test262StringSplitConstructCapture.lean) follows the user constructor, its captured values, the receiver conversion and the compared array.
 - [Nested substring calls](../lean/Test262StringNestedSpanRun.lean) follow method borrowing through a heap write and read, evaluate the inner call and convert the outer receiver and indices in order.
+- [Span and search calls](../lean/Test262StringSpanCallsRun.lean) preserve the receiver and evaluate nested `slice`, `substring` and `lastIndexOf` calls with their supplied or missing arguments.
 - [Date constants](../lean/Test262DateConstants.lean) check the ten dateConstants.js declarations against the year boundaries and the TimeClip limits. The harness text is bound to the source proof, with shadowed names rejected.
 - [Date construction](../lean/Test262DateAppearance.lean) follows argument evaluation and allocation in the UTC host, then checks the object tag, prototype, constructor and type observations for each row.
 - [Nonenumerable indices](../lean/Test262ArrayHiddenIndex.lean) follow array getter definitions through the length update and subsequent enumeration, with an enumerable control.

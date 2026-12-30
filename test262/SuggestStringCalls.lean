@@ -27,6 +27,7 @@ import Test262StringSplitFault
 import Test262StringSplitTagged
 import Test262StringSplitConstruct
 import Test262StringNestedSpan
+import Test262StringSpanCalls
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -209,6 +210,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := StringNestedSpan.lexAll body | none
     let p ← StringNestedSpan.parse ts
     guard (StringNestedSpan.check p)
+    return kind
+  | ["stringSpanCalls"] => do
+    guard (headerOK header)
+    let .ok ts := StringSpanCalls.lexAll body | none
+    let p ← StringSpanCalls.parse ts
+    guard (StringSpanCalls.check p)
     return kind
   | _ => none
 
