@@ -154,6 +154,7 @@ import { isMonthLoop, spanProfile as temporalSpanProfile } from "./temporal-mont
 import { cycleProfile as temporalCycleProfile, yearTableProfile } from "./temporal-cycle.mjs";
 import { isCalendarLoop } from "./temporal-year.mjs";
 import { hashbangScriptPaths, validateHashbangScript, observeHashbangScript } from "./hashbang-script.mjs";
+import { bracedMetadata, bracedProfile, requireBracedPower, traceBraced } from "./unicode-braced.mjs";
 import { splitEvalMetadata, traceSplitEval } from "./string-split-eval.mjs";
 import { pointBulkMetadata, requirePointPower, tracePointBulk } from "./string-point-bulk.mjs";
 import { negativeIndexMetadata, requireIndexPowers, traceNegativeIndex } from "./regexp-negative-index.mjs";
@@ -6852,8 +6853,16 @@ const modules = [
   "Test262SmStrictArrayShell", "Test262SmStrictArraySequence", "Test262SmStrictArraySetup",
   "Test262SmStrictArrayRead", "Test262SmStrictArrayRealm", "Test262SmStrictArrayWrites",
   "Test262SmStrictArrayRun", "Test262SmStrictArrayPost", "Test262SmStrictArray",
+  "Test262SmStrictShrinkRead", "Test262SmStrictShrinkExecute", "Test262SmStrictShrinkObserve",
+  "Test262SmStrictShrink",
+  "Test262StringBracedDigits", "Test262StringBracedPadding", "Test262StringBracedValue",
+  "Test262StringBracedLex", "Test262StringBracedLiteral", "Test262StringBracedScript",
+  "Test262StringBracedRead", "Test262StringBraced",
 ];
 const checks = [
+  "Test262StringBracedAudit", "Test262StringBracedBoundary", "Test262StringBracedOrdinary",
+  "Test262StringBracedWrong",
+  "Test262SmStrictShrinkTests",
   "Test262SmStrictArrayTests",
   "Test262IntlDurationPatternTests",
   "Test262StringSplitEvalAudit", "Test262StringSplitEvalBoundary", "Test262StringSplitEvalOrdinary",
@@ -10256,6 +10265,7 @@ const profiles = {
   smStrictStatement: { phase: "positive", template: "SmStrictStatement", includes: ["sm/non262-strict-shell.js"] },
   smStrictProperties: { phase: "positive", template: "SmStrictProperties", includes: ["sm/non262-strict-shell.js"] },
   smStrictArray: { phase: "positive", template: "SmStrictArray", includes: ["sm/non262-strict-shell.js"] },
+  smStrictShrink: { phase: "positive", template: "SmStrictShrink", includes: ["compareArray.js"] },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -12058,6 +12068,7 @@ const profiles = {
   regExpExecOrder: { phase: "positive", template: "RegExpExecOrder" },
   stringPointBulk: { phase: "positive", template: "StringPointBulk" },
   stringSplitEval: { phase: "positive", template: "StringSplitEval" },
+  stringBraced: { phase: "positive", template: "StringBraced" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   tailPositionStrict: { phase: "positive", template: "TailPositionStrict", includes: ["tcoHelper.js"] },
@@ -13942,6 +13953,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/staging/sm/String/unicode-braced.js","stringBraced"],
   ["test/staging/sm/String/split-xregexp.js","stringSplitEval"],
   ["test/staging/sm/String/fromCodePoint.js","stringPointBulk"],
   ["test/staging/sm/RegExp/exec.js","regExpExecOrder"],
@@ -14634,6 +14646,7 @@ const integrityTargets = new Map([
 ]);
 const integrityProfiles = new Set(integrityTargets.values());
 const patternFeatures = new Map([
+  ["stringBraced",[]],
   ["stringSplitEval",[]],
   ["stringPointBulk",[]],
   ["regExpExecOrder",[]],
@@ -14799,6 +14812,7 @@ export function route(row, profile) {
   }
   if (integrityProfiles.has(profile)) {
     assert.equal(integrityTargets.get(row.path),profile,row.path);
+    if (bracedProfile(profile)) bracedMetadata(row,profile);
     if (profile === "stringSplitEval") splitEvalMetadata(row,profile);
     if (profile === "stringPointBulk") pointBulkMetadata(row,profile);
     if (profile === "regExpNegativeIndex") negativeIndexMetadata(row,profile);
@@ -16248,6 +16262,7 @@ export function observe({ row, source, profile }, harness) {
         if (profile === "intlDurationOpts") assert.equal(preflightIntlDurationOpts(ctx,row.path),"long",row.path);
         if (profile === "intlDurationPattern") assert.equal(preflightIntlDurationPattern(ctx,row.path),true,row.path);
         if (profile === "stringSplitPower") requireSplitPowers(ctx,row.path);
+        if (bracedProfile(profile)) requireBracedPower(ctx,row.path);
         if (profile === "stringPointBulk") requirePointPower(ctx);
         if (profile === "regExpNegativeIndex") requireIndexPowers(ctx);
         if (profile === "stringExoticPower" || profile === "stringNumberSplitPower" ||
@@ -16280,6 +16295,12 @@ export function observe({ row, source, profile }, harness) {
         const result = script.runInContext(ctx, { timeout: loop?.timeout ?? 1000 });
         if (record) assert.equal(result,row.path.includes("/PluralRules/") ? true : undefined,row.path);
         boundGlobal?.();
+        if (bracedProfile(profile)) {
+          assert.equal(compileConstructor,true,row.path);
+          assert.equal(result,undefined,row.path);
+          const traced = scriptContext({codeGeneration:{strings:compileConstructor,wasm:false}});
+          traceBraced(realm(row,harness,traced),script,row,profile);
+        }
         if (profile === "stringSplitEval") {
           assert.equal(compileConstructor,true,row.path);
           assert.equal(result,undefined,row.path);
@@ -18221,6 +18242,7 @@ export function selectorFor(kind) {
   if (kind === "smStrictStatement") return "test262/SuggestSm.lean";
   if (kind === "smStrictProperties") return "test262/SuggestSm.lean";
   if (kind === "smStrictArray") return "test262/SuggestSm.lean";
+  if (kind === "smStrictShrink") return "test262/SuggestSm.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";
@@ -18259,6 +18281,7 @@ export function selectorFor(kind) {
     ].includes(kind)) return "test262/SuggestStringMethods.lean";
     if (kind === "stringPointBulk") return "test262/SuggestStringBulk.lean";
     if (kind === "stringSplitEval") return "test262/SuggestStringBulk.lean";
+    if (kind === "stringBraced") return "test262/SuggestStringBulk.lean";
     if (kind.startsWith("string") || patternFeatures.has(kind)) return "test262/SuggestStringCalls.lean";
     if (kind.startsWith("date") || kind.startsWith("temporalDate")) return "test262/SuggestDateCases.lean";
     if (kind.startsWith("proxy")) return "test262/SuggestProxyCases.lean";

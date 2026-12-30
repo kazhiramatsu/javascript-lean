@@ -230,6 +230,10 @@ export function markdown(summary, series, pages) {
       "**" + format(summary.arrayNumberStability.files) + " files** (" + format(summary.arrayNumberStability.variants) +
       " variants) compare array and direct numeric rendering under a stable response for identical requests.", "",
     ] : []),
+    ...(summary.bracedPower?.files ? [
+      "**" + format(summary.bracedPower.files) + " file** (" + format(summary.bracedPower.variants) +
+      " variants) requires exact Math.pow(2, 24) and room for braced Unicode escapes with 16,777,216 leading zeroes.", "",
+    ] : []),
     ...(summary.pointBulkCapacity?.files ? [
       "**" + format(summary.pointBulkCapacity.files) + " file** (" + format(summary.pointBulkCapacity.variants) +
       " variants) assumes exact Math.pow(2, 15) and capacity for 49,152 arguments and 98,304 UTF-16 units. " +
