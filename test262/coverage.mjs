@@ -26,6 +26,7 @@ import { intlTagAliasProfile, intlTagAliasMetadata } from "./intl-tag-alias.mjs"
 import { intlTransformSite, intlTransformMetadata } from "./intl-transform.mjs";
 import { intlTagBaseSite, intlTagBaseMetadata } from "./intl-tag-base.mjs";
 import { intlUnicodeKeysSite, unicodeAliasDifference, intlUnicodeKeysMetadata } from "./intl-unicode-keys.mjs";
+import { intlDateOffsetDifferenceSite, intlDateOffsetDifferenceMetadata } from "./intl-date-offset-difference.mjs";
 import { intlKeywordDifferenceSite, intlKeywordDifferenceMetadata } from "./intl-keyword-difference.mjs";
 import { intlKeywordSite, intlKeywordMetadata } from "./intl-keyword.mjs";
 import { intlPreferenceSite, intlPreferenceMetadata } from "./intl-preference.mjs";
@@ -258,6 +259,8 @@ export function differenceMetadata(row,profile) {
     catalogDisplayMetadata(row,profile);
   } else if (profile === "intlTagAliasYes") {
     intlTagAliasMetadata(row,profile);
+  } else if (profile === "intlDateOffsetDifference") {
+    intlDateOffsetDifferenceMetadata(row,profile);
   } else if (profile === "intlUnicodeKeysDifference") {
     intlUnicodeKeysMetadata(row,profile);
   } else if (profile === "intlKeywordDifference") {
@@ -354,6 +357,10 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     if (intlUnicodeKeysSite(row.path) || ["intlUnicodeKeys","intlUnicodeKeysDifference"].includes(proof.profile)) {
       intlUnicodeKeysMetadata(row,proof.profile);
       assert.ok((unicodeAliasDifference(row.path) ? separate : proofs).includes(proof),row.path);
+    }
+    if (intlDateOffsetDifferenceSite(row.path) || proof.profile === "intlDateOffsetDifference") {
+      intlDateOffsetDifferenceMetadata(row,proof.profile);
+      assert.ok(separate.includes(proof),"Unicode minus time zone disagreement " + row.path);
     }
     if (intlKeywordDifferenceSite(row.path) || proof.profile === "intlKeywordDifference") {
       assert.ok(separate.includes(proof),"reserved locale keyword disagreement " + row.path);

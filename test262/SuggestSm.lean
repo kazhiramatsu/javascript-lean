@@ -18,6 +18,8 @@ import Test262SmPromiseMeta
 import Test262SmPromiseReaction
 import Test262SmGeneratorJob
 import Test262SmFinally
+import Test262SmGeneratorObjects
+import Test262SmYieldIdentifier
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -158,6 +160,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := SmFinally.lex body | none
     let p ← SmFinally.parse ts
     guard (SmFinally.approved p)
+    return kind
+  | ["smGeneratorObjects"] => do
+    guard (headerOK header)
+    let .ok ts := SmGeneratorObjects.lex body | none
+    let p ← SmGeneratorObjects.parse ts
+    guard (SmGeneratorObjects.approved p)
+    return kind
+  | ["smYieldIdentifier"] => do
+    guard (headerOK header)
+    let .ok ts := SmYieldIdentifier.lex body | none
+    let p ← SmYieldIdentifier.parse ts
+    guard (SmYieldIdentifier.approved p)
     return kind
   | _ => none
 
