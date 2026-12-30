@@ -7,6 +7,7 @@ import { exportConflict, validateExport } from "./source-native.mjs";
 import { queueCoverage } from "./queue-proofs.mjs";
 import { wideDuration, validateWideDuration } from "./temporal-duration-limit.mjs";
 import { concatProfile, concatPath, concatMetadata, concatStepPath, validateConcatStep } from "./iterator-concat.mjs";
+import { shadowExportPath, validateShadowExport } from "./shadow-export.mjs";
 import { shadowFeature, shadowRealmProfile, shadowRealmMetadata, shadowNode, shadowFlag } from "./shadow-runtime.mjs";
 import { immutableFeature, immutableFlag, immutableNode,
   typedImmutableProfile, typedImmutableMetadata } from "./immutable-runtime.mjs";
@@ -102,6 +103,8 @@ export function differenceMetadata(row,profile) {
     validateExport(row,profile);
   } else if (deferredCall(profile)) {
     validateDeferredCall(row,profile);
+  } else if (profile === "shadowExport") {
+    validateShadowExport(row,profile);
   } else if (profile === "usingConstantAsync") {
     validateUsingConstantDifference(row,profile);
   } else if (profile === "asyncDisposeReturn") {
@@ -281,6 +284,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     assert.ok(!callTailPath(path) && path !== evalSpreadPath && path !== bindingPath && path !== typedPath, "unexpected credit for " + path);
     assert.ok(path !== concatStepPath && !reentryPaths.includes(path) && !datePaths.includes(path) && path !== uninitializedDelete && !environmentChange(path) && !changedProperty(path) && !keyProfile(path) && !publicationPath(path) && !tailPath(path) && !regionPath(path) && !sumPath(path) && !variantPath(path) && !regExpSetFoldPath(path) && !unicodeGap.includes(path), "unexpected credit for " + path);
   }
+  assert.ok(!byPath.has(shadowExportPath), "unexpected credit for " + shadowExportPath);
   assert.ok(!byPath.has(usingConstantDifference), "unexpected credit for " + usingConstantDifference);
   assert.ok(!byPath.has(disposeDifference), "unexpected credit for " + disposeDifference);
   for (const path of evalPaths) assert.ok(!byPath.has(path), "unexpected credit for " + path);

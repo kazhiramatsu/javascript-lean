@@ -1,3 +1,4 @@
+import { shadowExportPath } from "./shadow-export.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { ordinaryScript, observe, route } from "./check.mjs";
@@ -31,4 +32,18 @@ test("ShadowRealm labels, source, modes and helpers cannot be exchanged", () => 
     assert.throws(() => route({...row,...change},profile));
   assert.throws(() => route(row,"positive"));
   assert.throws(() => route(row,"shadowBaseCtor"));
+});
+
+test("An export-name disagreement is kept separate from matching ShadowRealm scripts", () => {
+  const profile = "shadowExport";
+  const source = {...row,path:shadowExportPath,sha256:"a5273544caea62281588331df3fed48d9be4102fae386b4f1b24c6eb9b83b92e"};
+  assert.deepEqual(targets[profile],[]);
+  route(source,profile);
+  assert.equal(shadowFeature(profile),false);
+  assert.equal(ordinaryScript({row:source,profile}),false);
+  assert.equal(ordinaryScript({row:source,profile:"positive"}),false);
+  assert.throws(() => route(source,"shadowGate"));
+  assert.throws(() => route(row,profile));
+  assert.throws(() => route({...source,flags:["async"]},profile));
+  assert.throws(() => observe({row:source,profile,source:""},new Map()),{name:"AssertionError"});
 });

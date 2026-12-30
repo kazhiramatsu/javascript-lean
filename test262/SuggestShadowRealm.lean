@@ -28,7 +28,7 @@ private def choose (kind header body : String) : Option String :=
     let p ← ShadowBase.parse ts
     guard (ShadowBase.approved ShadowBase.Mode.ctor p)
     return kind
-  | ["shadowGate"] => do
+  | ["shadowGate"] | ["shadowExport"] => do
     guard (headerOK header)
     let .ok ts := ShadowGate.lex body | none
     let p ← ShadowGate.parse ts

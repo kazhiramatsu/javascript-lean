@@ -44,7 +44,9 @@ def summaryAndTools:
   and ((.modules | length) as $moduleCount | all(.moduleBuilds[]; . > 0 and . <= $moduleCount))
   and .workers >= 1 and (.workerMs | length) == .workers
   and .jobs >= 1 and .jobs <= 4 and .jobs == ((env.TEST262_EXPECT_JOBS // (.jobs | tostring)) | tonumber)
-  and .summary.divergences.files == 566 and .summary.divergences.variants == 894
+  and .summary.divergences.files == 567 and .summary.divergences.variants == 896
+  and ([.differences.proofs[] | select(.profile == "shadowExport" and .modes == ["sloppy","strict"]) | [.path,.sha256]] ==
+    [["test/built-ins/ShadowRealm/prototype/importValue/throws-if-exportname-not-string.js","a5273544caea62281588331df3fed48d9be4102fae386b4f1b24c6eb9b83b92e"]])
   and ([.differences.proofs[] | select(.profile == "stackAccessFailure") | .path] | sort) ==
     ["test/built-ins/Error/prototype/stack/setter-proxy-trap-rejects.js","test/built-ins/Error/prototype/stack/setter-proxy-trap-throws.js"]
   and ([.differences.proofs[] | select(.profile == "stackAccessAround") | .path] | sort) ==
@@ -2875,7 +2877,7 @@ def comparisonsAndAudits:
          .profile == "stackAccessAround" or
          .profile == "stackAccessPair" or
          .profile == "mathSumClose" or
-         .profile == "throwType" or .profile == "throwTypeHelper" or .profile == "typedSpeciesRegionArgs" or .profile == "typedWithResize" or .profile == "atomicRevalidate" or .profile == "usingConstantAsync" or .profile == "asyncDisposeReturn" or .profile == "typedImmutableUint8" or .profile == "uint8Limit" or .profile == "bufferSlice" or .profile == "atomicLockFree" or .profile == "atomicCaptured" or .profile == "atomicCapturedDetach" or .profile == "evalSpread") then
+         .profile == "throwType" or .profile == "throwTypeHelper" or .profile == "typedSpeciesRegionArgs" or .profile == "typedWithResize" or .profile == "atomicRevalidate" or .profile == "shadowExport" or .profile == "usingConstantAsync" or .profile == "asyncDisposeReturn" or .profile == "typedImmutableUint8" or .profile == "uint8Limit" or .profile == "bufferSlice" or .profile == "atomicLockFree" or .profile == "atomicCaptured" or .profile == "atomicCapturedDetach" or .profile == "evalSpread") then
        .modes == ["sloppy","strict"] and (.audit | length) == 1 and
          (.audit | keys[0] | test("^Case[0-9]+[.]proved$"))
      elif .profile == "callTailStrict" then
