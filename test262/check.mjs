@@ -55,6 +55,7 @@ import { ermClosedSite } from "./erm-closed.mjs";
 import { ermOrderSite } from "./erm-order.mjs";
 import { ermStateSite } from "./erm-state.mjs";
 import { ermFailureSite } from "./erm-failure.mjs";
+import { ermAbruptSite } from "./erm-abrupt.mjs";
 import { asyncDisposeMetadata, disposeSite, disposeDifference, disposeFailure, observeDisposeDifference } from "./async-dispose.mjs";
 import { resumeMetadata, resumeSite } from "./keyed-resume.mjs";
 import { annexMethod, validateAnnexMethod } from "./annex-methods.mjs";
@@ -360,6 +361,7 @@ import { serviceProfile, serviceDifference, observeCatalogDifference, catalogDis
   traceIntlCatalogDisplay } from "./intl-catalog-display.mjs";
 import { intlSnapshotMetadata, preflightIntlSnapshot, traceIntlSnapshot } from "./intl-snapshot.mjs";
 import { intlEmptyOptionsMetadata, preflightIntlEmptyOptions, traceIntlEmptyOptions, emptyOptionsCompletion } from "./intl-empty-options.mjs";
+import { intlOptionBoxMetadata, preflightIntlOptionBox, traceIntlOptionBox } from "./intl-option-box.mjs";
 import { traceIntlBrand } from "./intl-brand.mjs";
 import { splitPowers, requireSplitPowers } from "./string-split-power.mjs";
 import { searchPowers, requirePower } from "./search-power.mjs";
@@ -6164,8 +6166,16 @@ const modules = [
   "Test262RegExpSymbolCallRealm", "Test262RegExpSymbolCallHeader", "Test262RegExpSymbolCallMethod",
   "Test262RegExpSymbolCallObservation", "Test262RegExpSymbolCallRows",
   "Test262RegExpSymbolCallArguments", "Test262RegExpSymbolCallRead", "Test262RegExpSymbolCall",
+  "Test262ErmAbruptRecord", "Test262ErmAbruptWave", "Test262ErmAbruptLaws",
+  "Test262ErmAbruptHarness", "Test262ErmAbruptPlan", "Test262ErmAbruptRun", "Test262ErmAbruptRead",
+  "Test262ErmAbrupt",
+  "ObjectIntlOptionBoxInputs", "ObjectIntlOptionBoxKeys", "ObjectIntlOptionBoxMatching",
+  "ObjectIntlOptionBoxInherited", "Test262IntlOptionBoxText", "Test262IntlOptionBoxRead",
+  "Test262IntlOptionBox",
 ];
 const checks = [
+  "Test262IntlOptionBoxTests",
+  "Test262ErmAbruptTests",
   "Test262RegExpSymbolCallAudit", "Test262RegExpSymbolCallBoundary",
   "Test262RegExpSymbolCallOrdinary", "Test262RegExpSymbolCallWrong",
   "Test262IntlEmptyOptionsTests",
@@ -9255,6 +9265,7 @@ const profiles = {
   asyncErmOrder: { phase: "positive", template: "ErmOrder", includes: ["asyncHelpers.js","compareArray.js"] },
   asyncErmState: { phase: "positive", template: "ErmState", includes: ["asyncHelpers.js"] },
   asyncErmFailure: { phase: "positive", template: "ErmFailure", includes: ["asyncHelpers.js"] },
+  asyncErmAbrupt: { phase: "positive", template: "ErmAbrupt", includes: ["asyncHelpers.js"] },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -10493,6 +10504,7 @@ const profiles = {
   intlEmptyOptions: { phase: "positive", template: "IntlEmptyOptions" },
   intlEmptyOptionsPlural: { phase: "positive", template: "IntlEmptyOptionsPlural" },
   intlEmptyOptionsYear: { phase: "positive", template: "IntlEmptyOptionsYear" },
+  intlOptionBox: { phase: "positive", template: "IntlOptionBox" },
   intlProperty: { phase: "positive", template: "IntlProperty", includes: ["propertyHelper.js"] },
   arrayPrepare: { phase: "positive", template: "ArrayPrepare" },
   regExpWide: { phase: "positive", template: "RegExpWide" },
@@ -11655,6 +11667,10 @@ function methodEdition(path) {
 }
 
 const intlFeaturePaths = new Map([
+  ["test/intl402/DateTimeFormat/constructor-options-toobject.js","intlOptionBox"],
+  ["test/intl402/NumberFormat/constructor-options-toobject.js","intlOptionBox"],
+  ["test/intl402/RelativeTimeFormat/constructor/constructor/options-toobject-prototype.js","intlOptionBox"],
+  ["test/intl402/RelativeTimeFormat/constructor/constructor/options-toobject.js","intlOptionBox"],
   ["test/intl402/Collator/default-options-object-prototype.js","intlEmptyOptions"],
   ["test/intl402/ListFormat/constructor/constructor/options-undefined.js","intlEmptyOptions"],
   ["test/intl402/NumberFormat/default-options-object-prototype.js","intlEmptyOptions"],
@@ -12117,7 +12133,7 @@ const intlFeaturePaths = new Map([
   ["test/intl402/PluralRules/undefined-newtarget-throws.js","intlConstructionHelper"],
 ]);
 const intlFeatureProfiles = new Set(intlFeaturePaths.values());
-const intlProfiles = new Set(["intlEmptyOptions","intlEmptyOptionsPlural","intlEmptyOptionsYear","intlSnapshot","intlSnapshotProperty","intlCatalogDisplay","intlCatalogDisplayHelper","intlCatalogDisplayCollation","intlCatalogDisplayZone","intlCatalogKeys","intlCatalogKeysCompare","intlCatalogShape","intlCatalogShapeHelper","intlCatalogEntry","intlCatalogEntryHelper","intlNumeral","intlRegion","intlProbeRecord","intlProbeRecordData","intlFirstDay","intlLocaleInfo","intlLocaleInfoCompare","intlLocaleInfoData","intlListRender","intlDecimalRound","intlDigitCoercion","intlDigitReads","intlDigitOptions","intlSupportedShape","intlSupportedSpecific","intlAvailable","intlAvailableHelper","intlDateErrors","intlUnboundMethods","intlInvalidOptions","intlReceiverCalls","intlRangeErrors","intlResultOrder","intlResultOrderExtensions","intlResultOrderMatched","intlResultOrderNotation","intlLocaleLength","intlLocaleLengthArray","intlInstance","intlPoisonTarget","intlSegmentIndex","intlSegments","intlSegmentsProperty","intlFallback","intlFallbackProperty","intlFallbackRealm","intlLegacy","intlIterable","intlIterableArray","intlTaintedIndex","intlSupportedOptions","intlSupportedDefault","intlSupportedLists","intlCanonicalReturn","intlCanonicalReturnArray","intlCanonicalReturnProperty","intlCanonicalEffects","intlCanonicalEffectsArray","intlCanonical","intlCanonicalArray","intlRelativeMatch","intlRelative","intlSupportedEmpty","intlSupportedEmptyArray","intlLocaleRange","intlLocaleRangeWeek","intlLocaleRangeVariants","intlLanguageTags","intlLanguageTagsTable","intlLocaleErrors","intlDisplayErrors","intlResolved","intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
+const intlProfiles = new Set(["intlOptionBox","intlEmptyOptions","intlEmptyOptionsPlural","intlEmptyOptionsYear","intlSnapshot","intlSnapshotProperty","intlCatalogDisplay","intlCatalogDisplayHelper","intlCatalogDisplayCollation","intlCatalogDisplayZone","intlCatalogKeys","intlCatalogKeysCompare","intlCatalogShape","intlCatalogShapeHelper","intlCatalogEntry","intlCatalogEntryHelper","intlNumeral","intlRegion","intlProbeRecord","intlProbeRecordData","intlFirstDay","intlLocaleInfo","intlLocaleInfoCompare","intlLocaleInfoData","intlListRender","intlDecimalRound","intlDigitCoercion","intlDigitReads","intlDigitOptions","intlSupportedShape","intlSupportedSpecific","intlAvailable","intlAvailableHelper","intlDateErrors","intlUnboundMethods","intlInvalidOptions","intlReceiverCalls","intlRangeErrors","intlResultOrder","intlResultOrderExtensions","intlResultOrderMatched","intlResultOrderNotation","intlLocaleLength","intlLocaleLengthArray","intlInstance","intlPoisonTarget","intlSegmentIndex","intlSegments","intlSegmentsProperty","intlFallback","intlFallbackProperty","intlFallbackRealm","intlLegacy","intlIterable","intlIterableArray","intlTaintedIndex","intlSupportedOptions","intlSupportedDefault","intlSupportedLists","intlCanonicalReturn","intlCanonicalReturnArray","intlCanonicalReturnProperty","intlCanonicalEffects","intlCanonicalEffectsArray","intlCanonical","intlCanonicalArray","intlRelativeMatch","intlRelative","intlSupportedEmpty","intlSupportedEmptyArray","intlLocaleRange","intlLocaleRangeWeek","intlLocaleRangeVariants","intlLanguageTags","intlLanguageTagsTable","intlLocaleErrors","intlDisplayErrors","intlResolved","intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
 
 function validateIntl(row,profile) {
   if (intlFeaturePaths.has(row.path) || intlFeatureProfiles.has(profile))
@@ -12246,6 +12262,7 @@ function validateIntl(row,profile) {
   if (profile === "intlCatalogShape" || profile === "intlCatalogShapeHelper") return catalogShapeMetadata(row,profile);
   if (profile === "intlCatalogKeys" || profile === "intlCatalogKeysCompare") return catalogKeysMetadata(row,profile);
   if (profile.startsWith("intlCatalogDisplay")) return catalogDisplayMetadata(row,profile);
+  if (profile === "intlOptionBox") return intlOptionBoxMetadata(row,profile);
   if (profile.startsWith("intlEmptyOptions")) return intlEmptyOptionsMetadata(row,profile);
   if (profile === "intlSnapshot" || profile === "intlSnapshotProperty") return intlSnapshotMetadata(row,profile);
   if (profile === "intlRegion") return intlRegionMetadata(row,profile);
@@ -13626,6 +13643,12 @@ export function route(row, profile) {
     assert.deepEqual(row.features,["explicit-resource-management"],row.path);
     assert.deepEqual(row.flags,["async"],row.path);
   }
+  if (profile === "asyncErmAbrupt" || ermAbruptSite(row.path)) {
+    assert.equal(profile,"asyncErmAbrupt",row.path);
+    assert.ok(ermAbruptSite(row.path),row.path);
+    assert.deepEqual(row.features,["explicit-resource-management"],row.path);
+    assert.deepEqual(row.flags,["async"],row.path);
+  }
   if (profile === "asyncSum" || row.path === asyncSumPath) {
     assert.equal(profile,"asyncSum",row.path);
     assert.equal(row.path,asyncSumPath,row.path);
@@ -13990,7 +14013,7 @@ export function route(row, profile) {
   if (["Async", "AsyncGen", "AsyncClose", "AsyncBinding", "AsyncForBinding", "AsyncForWrite",
     "AsyncGeneratorGetter", "AsyncGeneratorBrand", "AsyncGeneratorRequests", "AsyncGeneratorAwaitRequests",
     "AsyncForYield", "AsyncTicks", "AsyncGeneratorQueue", "AsyncReturned", "AsyncYieldStar", "AsyncSpread", "AsyncSpreadCompare", "AsyncDelegate", "AsyncReject", "AsyncParams", "AsyncElements",
-    "AsyncClassAll", "AsyncClassBare", "ErmClosed", "ErmOrder", "ErmState", "ErmFailure", "AsyncSum", "AwaitReaction", "AwaitOrder", "AsyncClassSuper", "AsyncTargetUnary", "AsyncPrivateCall", "AsyncAtomicNotify", "AsyncAtomicDeadline", "AsyncAtomicImmediate", "AsyncLiteralSuper", "AsyncRelationBrand", "AsyncArgumentCalls", "AsyncHead", "AsyncNull",
+    "AsyncClassAll", "AsyncClassBare", "ErmClosed", "ErmOrder", "ErmState", "ErmFailure", "ErmAbrupt", "AsyncSum", "AwaitReaction", "AwaitOrder", "AsyncClassSuper", "AsyncTargetUnary", "AsyncPrivateCall", "AsyncAtomicNotify", "AsyncAtomicDeadline", "AsyncAtomicImmediate", "AsyncLiteralSuper", "AsyncRelationBrand", "AsyncArgumentCalls", "AsyncHead", "AsyncNull",
     "ResourceEffectAsync", "ResourceEffectMoveAsync", "ResourceEffectOrder", "ResourceReject", "ResourceTurn", "PromiseMethod",
     "AsyncPromiseIter", "AsyncPromiseInvoke", "AsyncPromiseDispatch", "AsyncThenable",
     "AsyncThenableHelper", "AsyncPromiseOrder", "AsyncPromiseOrderCompare", "AsyncPromiseResolve",
@@ -14593,6 +14616,7 @@ export function observe({ row, source, profile }, harness) {
           ? preflightIntlCatalogEntry(ctx,row.path) : null;
         const catalogShapeCount = profile === "intlCatalogShape" || profile === "intlCatalogShapeHelper"
           ? preflightIntlCatalogShape(ctx,row.path) : null;
+        const boxCount = profile === "intlOptionBox" ? preflightIntlOptionBox(ctx,row.path) : null;
         const emptyCount = profile === "intlEmptyOptions" || profile === "intlEmptyOptionsYear"
           ? preflightIntlEmptyOptions(ctx,row.path) : null;
         const snapshotCount = profile === "intlSnapshot" || profile === "intlSnapshotProperty"
@@ -14752,6 +14776,10 @@ export function observe({ row, source, profile }, harness) {
         if (emptyCount !== null) {
           emptyOptionsCompletion(ctx,row.path,result);
           assert.equal(traceIntlEmptyOptions(realm(row,harness),script,row.path),emptyCount,row.path);
+        }
+        if (boxCount !== null) {
+          assert.equal(result,undefined,row.path);
+          assert.equal(traceIntlOptionBox(realm(row,harness),script,row.path),boxCount,row.path);
         }
         if (profile === "intlBrand") traceIntlBrand(realm(row,harness),script,row.path);
         verifyFlow?.(result);
@@ -15862,6 +15890,7 @@ export function selectorFor(kind) {
   if (kind === "asyncErmOrder") return "test262/SuggestScriptBindings.lean";
   if (kind === "asyncErmState") return "test262/SuggestScriptBindings.lean";
   if (kind === "asyncErmFailure") return "test262/SuggestScriptBindings.lean";
+  if (kind === "asyncErmAbrupt") return "test262/SuggestScriptBindings.lean";
   if (kind === "asyncSum") return "test262/SuggestScriptBindings.lean";
   if (kind === "asyncAwaitReaction") return "test262/SuggestScriptBindings.lean";
   if (kind === "asyncAwaitOrder") return "test262/SuggestScriptBindings.lean";
@@ -16377,6 +16406,11 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     if (ermFailureSite(row.path)) {
       route(row,"asyncErmFailure");
       candidates.push(JSON.stringify([row.path,"asyncErmFailure",...split(inventory.read(row))]));
+      continue;
+    }
+    if (ermAbruptSite(row.path)) {
+      route(row,"asyncErmAbrupt");
+      candidates.push(JSON.stringify([row.path,"asyncErmAbrupt",...split(inventory.read(row))]));
       continue;
     }
     if (row.path === asyncSumPath) {

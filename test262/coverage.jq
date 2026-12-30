@@ -42,6 +42,8 @@ def summaryAndTools:
   and .summary.catalogData.variants == (.profiles.intlCatalogEntry.variants + .profiles.intlCatalogEntryHelper.variants
     + .profiles.intlCatalogShape.variants + .profiles.intlCatalogShapeHelper.variants
     + .profiles.intlCatalogDisplayHelper.variants)
+  and .summary.boxStability == {files:2,variants:4}
+  and ([.proofs[] | select(.profile == "intlOptionBox" and (.path | endswith("/constructor-options-toobject.js")))] | length) == .summary.boxStability.files
   and .summary.yearData == {files:1,variants:2}
   and .summary.yearData.files == .profiles.intlEmptyOptionsYear.files
   and .summary.yearData.variants == .profiles.intlEmptyOptionsYear.variants
@@ -1190,6 +1192,7 @@ def regularExpressionsAndScopes:
   and .profiles.asyncErmOrder.files >= 5 and .profiles.asyncErmOrder.variants == 2 * .profiles.asyncErmOrder.files
   and .profiles.asyncErmState.files >= 2 and .profiles.asyncErmState.variants == 2 * .profiles.asyncErmState.files
   and .profiles.asyncErmFailure.files >= 2 and .profiles.asyncErmFailure.variants == 2 * .profiles.asyncErmFailure.files
+  and .profiles.asyncErmAbrupt.files >= 8 and .profiles.asyncErmAbrupt.variants == 2 * .profiles.asyncErmAbrupt.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -1425,6 +1428,7 @@ def functionsAndEnvironments:
   and .profiles.intlEmptyOptions.files >= 6 and .profiles.intlEmptyOptions.variants == 2 * .profiles.intlEmptyOptions.files
   and .profiles.intlEmptyOptionsPlural.files >= 1 and .profiles.intlEmptyOptionsPlural.variants == 2 * .profiles.intlEmptyOptionsPlural.files
   and .profiles.intlEmptyOptionsYear.files >= 1 and .profiles.intlEmptyOptionsYear.variants == 2 * .profiles.intlEmptyOptionsYear.files
+  and .profiles.intlOptionBox.files >= 4 and .profiles.intlOptionBox.variants == 2 * .profiles.intlOptionBox.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files

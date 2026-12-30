@@ -63,6 +63,7 @@ import Test262IntlCatalogKeys
 import Test262IntlCatalogDisplay
 import Test262IntlSnapshot
 import Test262IntlEmptyOptions
+import Test262IntlOptionBox
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -631,6 +632,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlEmptyOptions.lexAll body | none
     let xs ← IntlEmptyOptions.parse ts
     guard (IntlEmptyOptions.verify .year xs)
+    return kind
+  | ["intlOptionBox"] => do
+    guard (headerOK header)
+    let .ok ts := IntlOptionBox.lexAll body | none
+    let xs ← IntlOptionBox.parse ts
+    guard (IntlOptionBox.verify xs)
     return kind
   | ["intlSurface"] => do
     guard (headerOK header)
