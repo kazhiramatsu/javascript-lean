@@ -55131,5 +55131,8 @@
     "test/built-ins/Temporal/PlainYearMonth/prototype/subtract/argument-duration-object.js",
     "test/built-ins/Temporal/PlainYearMonth/prototype/subtract/argument-string.js",
     "test/built-ins/Temporal/PlainYearMonth/prototype/subtract/subtract-from-last-representable-month.js"
+  ],
+  "stringSplitEval": [
+    "test/staging/sm/String/split-xregexp.js"
   ]
 }

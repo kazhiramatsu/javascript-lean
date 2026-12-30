@@ -2250,6 +2250,7 @@ const groups = {
   ReplayRegExpDuckApply: ["RegExpDuckApply"],
   ReplayRegExpExecOrder: ["RegExpExecOrder"],
   ReplayStringPointBulk: ["StringPointBulk"],
+  ReplayStringSplitEval: ["StringSplitEval"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

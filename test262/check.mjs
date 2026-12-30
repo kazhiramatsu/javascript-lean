@@ -154,6 +154,7 @@ import { isMonthLoop, spanProfile as temporalSpanProfile } from "./temporal-mont
 import { cycleProfile as temporalCycleProfile, yearTableProfile } from "./temporal-cycle.mjs";
 import { isCalendarLoop } from "./temporal-year.mjs";
 import { hashbangScriptPaths, validateHashbangScript, observeHashbangScript } from "./hashbang-script.mjs";
+import { splitEvalMetadata, traceSplitEval } from "./string-split-eval.mjs";
 import { pointBulkMetadata, requirePointPower, tracePointBulk } from "./string-point-bulk.mjs";
 import { negativeIndexMetadata, requireIndexPowers, traceNegativeIndex } from "./regexp-negative-index.mjs";
 import { traceInstanceStorage } from "./regexp-instance-storage.mjs";
@@ -6838,8 +6839,14 @@ const modules = [
   "Test262TemporalShiftSeriesArgument", "Test262TemporalShiftSeriesCheck",
   "Test262TemporalShiftSeriesInvoke", "Test262TemporalShiftSeriesRun",
   "Test262TemporalShiftSeries",
+  "Test262StringSplitEvalLiteral", "Test262StringSplitEvalRealm", "Test262StringSplitEvalCall",
+  "Test262StringSplitEvalObserve", "Test262StringSplitEvalLex", "Test262StringSplitEvalExpression",
+  "Test262StringSplitEvalStatement", "Test262StringSplitEvalRows", "Test262StringSplitEvalRead",
+  "Test262StringSplitEval",
 ];
 const checks = [
+  "Test262StringSplitEvalAudit", "Test262StringSplitEvalBoundary", "Test262StringSplitEvalOrdinary",
+  "Test262StringSplitEvalWrong",
   "Test262TemporalShiftSeriesTests",
   "Test262IntlDurationOptsTests",
   "Test262SmStrictPropertiesTests",
@@ -12037,6 +12044,7 @@ const profiles = {
   regExpDuckApply: { phase: "positive", template: "RegExpDuckApply" },
   regExpExecOrder: { phase: "positive", template: "RegExpExecOrder" },
   stringPointBulk: { phase: "positive", template: "StringPointBulk" },
+  stringSplitEval: { phase: "positive", template: "StringSplitEval" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   tailPositionStrict: { phase: "positive", template: "TailPositionStrict", includes: ["tcoHelper.js"] },
@@ -13905,6 +13913,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/staging/sm/String/split-xregexp.js","stringSplitEval"],
   ["test/staging/sm/String/fromCodePoint.js","stringPointBulk"],
   ["test/staging/sm/RegExp/exec.js","regExpExecOrder"],
   ["test/staging/sm/RegExp/lastIndex-match-or-replace.js","regExpDuckApply"],
@@ -14596,6 +14605,7 @@ const integrityTargets = new Map([
 ]);
 const integrityProfiles = new Set(integrityTargets.values());
 const patternFeatures = new Map([
+  ["stringSplitEval",[]],
   ["stringPointBulk",[]],
   ["regExpExecOrder",[]],
   ["regExpDuckApply",[]],
@@ -14760,6 +14770,7 @@ export function route(row, profile) {
   }
   if (integrityProfiles.has(profile)) {
     assert.equal(integrityTargets.get(row.path),profile,row.path);
+    if (profile === "stringSplitEval") splitEvalMetadata(row,profile);
     if (profile === "stringPointBulk") pointBulkMetadata(row,profile);
     if (profile === "regExpNegativeIndex") negativeIndexMetadata(row,profile);
     if (profile === "proxyForward") assert.deepEqual(row.features,
@@ -16239,6 +16250,12 @@ export function observe({ row, source, profile }, harness) {
         const result = script.runInContext(ctx, { timeout: loop?.timeout ?? 1000 });
         if (record) assert.equal(result,row.path.includes("/PluralRules/") ? true : undefined,row.path);
         boundGlobal?.();
+        if (profile === "stringSplitEval") {
+          assert.equal(compileConstructor,true,row.path);
+          assert.equal(result,undefined,row.path);
+          const traced = scriptContext({codeGeneration:{strings:compileConstructor,wasm:false}});
+          traceSplitEval(realm(row,harness,traced),script,row,source);
+        }
         if (profile === "stringPointBulk") {
           assert.equal(result,undefined,row.path);
           tracePointBulk(realm(row,harness),script);
@@ -18205,6 +18222,7 @@ export function selectorFor(kind) {
       "stringRawAssign","stringIteratorForeign","stringPointApply"
     ].includes(kind)) return "test262/SuggestStringMethods.lean";
     if (kind === "stringPointBulk") return "test262/SuggestStringBulk.lean";
+    if (kind === "stringSplitEval") return "test262/SuggestStringBulk.lean";
     if (kind.startsWith("string") || patternFeatures.has(kind)) return "test262/SuggestStringCalls.lean";
     if (kind.startsWith("date") || kind.startsWith("temporalDate")) return "test262/SuggestDateCases.lean";
     if (kind.startsWith("proxy")) return "test262/SuggestProxyCases.lean";
