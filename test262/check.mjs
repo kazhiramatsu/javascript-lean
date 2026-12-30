@@ -260,6 +260,7 @@ import { linePlan } from "./regexp-line.mjs";
 import { quotationPlan, quotationProfile } from "./regexp-quote.mjs";
 import { detached } from "./regexp-detached.mjs";
 import { traceIntlConstruction } from "./intl-construction.mjs";
+import { traceIntlTarget } from "./intl-target.mjs";
 import { traceIntlBrand } from "./intl-brand.mjs";
 import { searchPowers, requirePower } from "./search-power.mjs";
 import { publicationProfile, publicationPaths, publicationPath, validatePublication, observePublication } from "./eval-publication.mjs";
@@ -5363,8 +5364,21 @@ const modules = [
   "ObjectIntlTag", "Test262IntlTagSyntax", "Test262IntlTagRead", "Test262IntlTagOrigin",
   "Test262IntlTagRun", "Test262IntlTag",
   "Test262IntlPrototypeData",
+  "Test262StringSplitFaultConstruct", "Test262StringSplitFaultMethods",
+  "Test262StringSplitFaultCall", "Test262StringSplitFaultProtocol", "Test262StringSplitFaultSetup",
+  "Test262StringSplitFaultRun", "Test262StringSplitFaultSyntax", "Test262StringSplitFaultRead",
+  "Test262StringSplitFault",
+  "Test262ShadowGlobalsDelete", "Test262ShadowGlobalsAvailable", "Test262ShadowGlobalsInstall",
+  "Test262ShadowGlobalsOrdinary", "Test262ShadowGlobalsResult", "Test262ShadowGlobalsRead",
+  "Test262ShadowGlobals",
+  "Test262IntlTargetSyntax", "Test262IntlTargetRead", "Test262IntlTargetRealm",
+  "Test262IntlTargetReflect", "Test262IntlTargetChoose", "Test262IntlTargetRun", "Test262IntlTarget",
 ];
 const checks = [
+  "Test262IntlTargetTests",
+  "Test262ShadowGlobalsTests",
+  "Test262StringSplitFaultAudit", "Test262StringSplitFaultBoundary",
+  "Test262StringSplitFaultOrdinary", "Test262StringSplitFaultWrong",
   "Test262IntlPrototypeDataTests",
   "Test262IntlTagTests",
   "Test262TemporalTimeRetryTests",
@@ -8042,6 +8056,9 @@ const profiles = {
   shadowOrigin: { phase: "positive", template: "ShadowOrigin" },
   shadowCatalogue: { phase: "positive", template: "ShadowCatalogue" },
   shadowSymbol: { phase: "positive", template: "ShadowSymbol" },
+  shadowGlobalsAvailable: { phase: "positive", template: "ShadowGlobalsAvailable" },
+  shadowGlobalsConfig: { phase: "positive", template: "ShadowGlobalsConfig" },
+  shadowGlobalsOrdinary: { phase: "positive", template: "ShadowGlobalsOrdinary" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -9154,6 +9171,8 @@ const profiles = {
   intlConstructionHelper: { phase: "positive", template: "IntlConstructionHelper", includes: ["testIntl.js"] },
   intlTag: { phase: "positive", template: "IntlTag" },
   intlPrototypeData: { phase: "positive", template: "IntlPrototypeData", includes: ["propertyHelper.js"] },
+  intlTarget: { phase: "positive", template: "IntlTarget", hosts: 0 },
+  intlTargetRealm: { phase: "positive", template: "IntlTargetRealm", hosts: 1 },
   intlProperty: { phase: "positive", template: "IntlProperty", includes: ["propertyHelper.js"] },
   arrayPrepare: { phase: "positive", template: "ArrayPrepare" },
   regExpWide: { phase: "positive", template: "RegExpWide" },
@@ -9508,6 +9527,7 @@ const profiles = {
   stringReplaceThis: { phase: "positive", template: "StringReplaceThis" },
   stringReplaceCoerce: { phase: "positive", template: "StringReplaceCoerce" },
   stringMatchGroups: { phase: "positive", template: "StringMatchGroups", includes: ["compareArray.js"] },
+  stringSplitFault: { phase: "positive", template: "StringSplitFault" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -10237,6 +10257,18 @@ function methodEdition(path) {
 }
 
 const intlFeaturePaths = new Map([
+  ["test/intl402/DisplayNames/ctor-custom-prototype.js","intlTarget"],
+  ["test/intl402/Segmenter/ctor-custom-prototype.js","intlTarget"],
+  ["test/intl402/Collator/proto-from-ctor-realm.js","intlTargetRealm"],
+  ["test/intl402/DateTimeFormat/proto-from-ctor-realm.js","intlTargetRealm"],
+  ["test/intl402/DisplayNames/proto-from-ctor-realm.js","intlTargetRealm"],
+  ["test/intl402/ListFormat/constructor/constructor/proto-from-ctor-realm.js","intlTargetRealm"],
+  ["test/intl402/Locale/proto-from-ctor-realm.js","intlTargetRealm"],
+  ["test/intl402/NumberFormat/proto-from-ctor-realm.js","intlTargetRealm"],
+  ["test/intl402/PluralRules/proto-from-ctor-realm.js","intlTargetRealm"],
+  ["test/intl402/RelativeTimeFormat/constructor/constructor/proto-from-ctor-realm.js","intlTargetRealm"],
+  ["test/intl402/Segmenter/constructor/constructor/proto-from-ctor-realm.js","intlTargetRealm"],
+  ["test/intl402/Segmenter/proto-from-ctor-realm.js","intlTargetRealm"],
   ["test/intl402/DurationFormat/prototype/prototype_attributes.js","intlPrototypeData"],
   ["test/intl402/Collator/prototype/toStringTag/toString-changed-tag.js","intlTag"],
   ["test/intl402/Collator/prototype/toStringTag/toString-removed-tag.js","intlTag"],
@@ -10278,11 +10310,21 @@ const intlFeaturePaths = new Map([
   ["test/intl402/PluralRules/undefined-newtarget-throws.js","intlConstructionHelper"],
 ]);
 const intlFeatureProfiles = new Set(intlFeaturePaths.values());
-const intlProfiles = new Set(["intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
+const intlProfiles = new Set(["intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
 
 function validateIntl(row,profile) {
   if (intlFeaturePaths.has(row.path) || intlFeatureProfiles.has(profile))
     assert.equal(intlFeaturePaths.get(row.path),profile,row.path);
+  if (profile === "intlTarget" || profile === "intlTargetRealm") {
+    const foreign = profile === "intlTargetRealm";
+    const family = row.path.split("/")[2];
+    const tag = ["DisplayNames","ListFormat","Locale","RelativeTimeFormat","Segmenter"].includes(family);
+    const expected = [...(tag ? ["Intl."+family] : []),...(foreign ? ["cross-realm"] : []),"Reflect"];
+    if (foreign && family !== "DisplayNames") expected.push("Symbol");
+    assert.deepEqual([...row.features].sort(),expected.sort(),row.path);
+    assert.deepEqual(row.flags,[],row.path);
+    return;
+  }
   const helper = profile === "intlBuiltinHelper" || profile === "intlBound";
   if (helper) {
     assert.ok(row.features.includes("Reflect.construct"),row.path);
@@ -10448,6 +10490,9 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/String/prototype/split/limit-touint32-error.js","stringSplitFault"],
+  ["test/built-ins/String/prototype/split/separator-tostring-error.js","stringSplitFault"],
+  ["test/built-ins/String/prototype/split/this-value-tostring-error.js","stringSplitFault"],
   ["test/built-ins/String/prototype/match/duplicate-named-groups-properties.js","stringMatchGroups"],
   ["test/built-ins/String/prototype/match/duplicate-named-indices-groups-properties.js","stringMatchGroups"],
   ["test/built-ins/String/prototype/replace/S15.5.4.11_A1_T15.js","stringReplaceCoerce"],
@@ -12268,6 +12313,7 @@ export function observe({ row, source, profile }, harness) {
         if (statementEval) observeStatementEval(ctx,source,result,row.path,mode === "strict");
         if (profile === "regExpStatement") observeRegExpStatement(ctx,source,result,row.path);
         if (profile === "intlConstruction" || profile === "intlConstructionHelper") traceIntlConstruction(realm(row,harness),script,row.path);
+        if (profile === "intlTarget" || profile === "intlTargetRealm") traceIntlTarget(realm(row,harness),script,row.path);
         if (profile === "intlBrand") traceIntlBrand(realm(row,harness),script,row.path);
         verifyFlow?.(result);
         verifyLoop?.(result);

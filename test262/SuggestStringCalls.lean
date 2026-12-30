@@ -23,6 +23,7 @@ import Test262StringReplaceGlobal
 import Test262StringReplaceThis
 import Test262StringReplaceCoerce
 import Test262StringMatchGroups
+import Test262StringSplitFault
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -181,6 +182,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := StringMatchGroups.lexAll body | none
     let p ← StringMatchGroups.parse ts
     guard (StringMatchGroups.check p)
+    return kind
+  | ["stringSplitFault"] => do
+    guard (headerOK header)
+    let .ok ts := StringSplitFault.lexAll body | none
+    let p ← StringSplitFault.parse ts
+    guard (StringSplitFault.check p)
     return kind
   | _ => none
 

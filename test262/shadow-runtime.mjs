@@ -7,6 +7,7 @@ import { scriptContext } from "./realm.mjs";
 import { sha256 } from "./inventory.mjs";
 import { shadowBase } from "./shadow-base.mjs";
 import { shadowGate } from "./shadow-gate.mjs";
+import { shadowGlobals } from "./shadow-globals.mjs";
 import { shadowSymbol } from "./shadow-symbol.mjs";
 import { shadowCatalogue } from "./shadow-catalogue.mjs";
 import { shadowOrigin } from "./shadow-origin.mjs";
@@ -21,7 +22,7 @@ export const shadowFlag = "--harmony-shadow-realm";
 export const shadowNode = "v25.2.1";
 const flags = [shadowFlag,"--unhandled-rejections=strict"];
 const entry = fileURLToPath(import.meta.url);
-const families = [shadowBase,shadowGate,shadowEval,shadowWrap,shadowCall,shadowEffects,shadowRoute,shadowOrigin,shadowCatalogue,shadowSymbol];
+const families = [shadowBase,shadowGate,shadowEval,shadowWrap,shadowCall,shadowEffects,shadowRoute,shadowOrigin,shadowCatalogue,shadowSymbol,shadowGlobals];
 const registry = new Map();
 for (const family of families) {
   for (const [path,record] of family.cases) {
