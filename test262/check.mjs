@@ -19936,9 +19936,13 @@ export function selectorFor(kind) {
          "regExpFoldEdge","regExpFoldMatrix","regExpFoldIntervals","regExpCaseProbe",
          "regExpCaseTable"].includes(kind))
       return "test262/SuggestRegExpUnicode.lean";
+    if (["regExpLocked","regExpForeignStatic","regExpExecColumns","regExpShadowDescriptor",
+         "regExpBufferQuantifier","regExpEvalInvalid","regExpEvalMath","stringReplaceStatics",
+         "regExpForcedIndex","regExpPastEnd","regExpPrototypeForeign","regExpPrototypeSurface",
+         "regExpInstanceStorage","regExpNegativeIndex"].includes(kind))
+      return "test262/SuggestRegExpState.lean";
     if (kind === "methodTraitProbe") return "test262/SuggestRegExp.lean";
     if (kind === "stringCasePoint") return "test262/SuggestEmoji.lean";
-    if (kind === "stringReplaceStatics") return "test262/SuggestRegExp.lean";
     if (patternFeatures.has(kind) && kind.startsWith("regExp")) return "test262/SuggestRegExp.lean";
     if ([
       "stringNestedSpan","stringSpanCalls","stringMethodArity","stringMethodProbe","stringArrayIndex",
@@ -20001,7 +20005,7 @@ export function selectorFor(kind) {
   if ((kind.startsWith("function") || kind.startsWith("ordinary")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";
   if (kind === "regExpPropertyName") return "test262/SuggestRegExpNames.lean";
-  if (["intlOptionsProjected","intlOptionsProjectedProperty","intlBoundFields","intlBoundFieldsProperty","intlBoundFieldsArray","intlTestString","intlTestOptions","intlLocaleShapes","intlLocaleTraps","intlIgnored"].includes(kind)) return "test262/SuggestIntlRecords.lean";
+  if (["intlOptionsProjected","intlOptionsProjectedProperty","intlBoundFields","intlBoundFieldsProperty","intlBoundFieldsArray","intlTestString","intlTestOptions","intlIgnored"].includes(kind)) return "test262/SuggestIntlRecords.lean";
   if (["intlPrototypeTaint"].includes(kind)) return "test262/SuggestIntlRecords.lean";
   if (["intlDisplayCode"].includes(kind)) return "test262/SuggestIntlRecords.lean";
   if (["intlDisplayVariants"].includes(kind)) return "test262/SuggestIntlRecords.lean";
@@ -20062,13 +20066,11 @@ export function selectorFor(kind) {
   if (["intlPluralProperties"].includes(kind)) return "test262/SuggestIntlRecords.lean";
   if (["intlPluralData","intlPluralDataRange"].includes(kind)) return "test262/SuggestIntlRecords.lean";
   if (["intlPluralFrench"].includes(kind)) return "test262/SuggestIntlRecords.lean";
-  if (["intlLocaleConvert"].includes(kind)) return "test262/SuggestIntlRecords.lean";
-  if (["intlLocaleDirection","intlLocaleDirectionDifference"].includes(kind)) return "test262/SuggestIntlRecords.lean";
-  if (["intlLocaleGetterOrder"].includes(kind)) return "test262/SuggestIntlRecords.lean";
-  if (["intlLocaleNumeralsDifference"].includes(kind)) return "test262/SuggestIntlRecords.lean";
-  if (["intlLocaleLookup","intlLocaleLookupOrder","intlLocaleLookupResolve"].includes(kind)) return "test262/SuggestIntlRecords.lean";
-  if (["intlLocaleLikely"].includes(kind)) return "test262/SuggestIntlRecords.lean";
-  if (["intlLocaleLegacy"].includes(kind)) return "test262/SuggestIntlRecords.lean";
+  if (["intlLocaleShapes","intlLocaleTraps","intlLocaleConvert","intlLocaleDirection",
+       "intlLocaleDirectionDifference","intlLocaleGetterOrder","intlLocaleNumeralsDifference",
+       "intlLocaleLookup","intlLocaleLookupOrder","intlLocaleLookupResolve","intlLocaleLikely",
+       "intlLocaleLegacy"].includes(kind))
+    return "test262/SuggestLocale.lean";
   if (intlProfiles.has(kind)) return "test262/SuggestIntl.lean";
   if (["arrayOf","arrayOfHelper","arrayLocked","arrayLockedSloppy","arrayLockedStrict","arraySize","arraySizeRealm","arraySizeOrder","arraySizeOrderHints","arrayPrimitive","arraySequence","arraySequenceConstructor","arrayThis","arrayThisSloppy","arrayPrepare","arrayEffects","arrayInherited","arrayZero","arraySparse","arrayOrder","arrayBarrierSloppy","arrayDelete","arrayHolder","arrayFormals","arrayCreated","resourceMetadata","arrayLive","editionMetadata","atomicsMetadata","arrayBrands","arrayEdge","arrayEdgeCompare","arrayHost","arrayNeedle","arrayOffset","arrayProbesSloppy","resourceStack","resourceBrand","arrayHas","resourceConstruct","resourceIsConstructor","resourceInspect","arrayIncludes","arrayIncludesCompare","resourceTurn","resourceReject","arrayAt","resourceNewTarget","resourceTargetRealmCase","arrayCopy","arrayCopyCompare","arrayCopyOrder","arrayBorrow","arrayBorrowCompare","arrayHook","resourceEffect","resourceEffectAsync","resourceEffectMove","resourceEffectMoveAsync","resourceEffectOrder","arrayRangeAbrupt","resourceSymbols","resourceSymbolsRealm","resourceSymbolsProperties","arrayCut","arrayFlat","arrayFlatCompare","arrayFlatStrict","arrayFlatSpecies","arrayFlatSpeciesCompare","arrayFlatSpeciesProperties","suppression","suppressionProperties","suppressionConstructor","suppressionRealmCase","arrayFlatProxy","arrayFlatLike","arrayFlatLikeCompare","arrayFlatTyped","arrayAlphabet","arrayRatings","arraySortInvalid","arraySortHooks","arrayConcatItems","arrayConcatItemsCompare","arrayConcatItemsSloppy","arrayConcatProxy","arrayConcatCreate","arrayConcatCreateProperty","arrayConcatClass","arrayConcatAccess","arrayConcatProto","arrayConcatSparse","methodBuiltin","methodBuiltin26","methodConstructors"].includes(kind)) return "test262/SuggestMethods.lean";
   if (["keyedShapeProperties","keyedShapeConstructors","keyedAdderArray",
