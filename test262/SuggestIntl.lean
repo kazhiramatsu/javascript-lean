@@ -66,6 +66,7 @@ import Test262IntlEmptyOptions
 import Test262IntlOptionBox
 import Test262IntlSubclass
 import Test262IntlSubclassMethod
+import Test262IntlConstructorLocales
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -658,6 +659,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlSubclassMethod.lexAll body | none
     let xs ← IntlSubclassMethod.parse ts
     guard (IntlSubclassMethod.verify xs)
+    return kind
+  | ["intlConstructorLocales"] => do
+    guard (headerOK header)
+    let .ok ts := IntlConstructorLocales.lexAll body | none
+    let xs ← IntlConstructorLocales.parse ts
+    guard (IntlConstructorLocales.verify xs)
     return kind
   | ["intlSurface"] => do
     guard (headerOK header)

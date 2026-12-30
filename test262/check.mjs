@@ -60,6 +60,7 @@ import { ermSuppressedSite } from "./erm-suppressed.mjs";
 import { ermFlowSite } from "./erm-flow.mjs";
 import { ermLoopSite } from "./erm-loop.mjs";
 import { ermYieldSite } from "./erm-yield.mjs";
+import { ermDiscardSite } from "./erm-discard.mjs";
 import { asyncDisposeMetadata, disposeSite, disposeDifference, disposeFailure, observeDisposeDifference } from "./async-dispose.mjs";
 import { resumeMetadata, resumeSite } from "./keyed-resume.mjs";
 import { annexMethod, validateAnnexMethod } from "./annex-methods.mjs";
@@ -251,6 +252,7 @@ import { atomicRetryFor, atomicRetryProfile, validateAtomicRetry, observeAtomicR
 import { atomicAgentFor, atomicAgentProfile, validateAtomicAgent, observeAtomicAgent } from "./atomic-agent.mjs";
 import { asyncAtomicAgentFor, asyncAtomicAgentProfile, validateAsyncAtomicAgent, observeAsyncAtomicAgent } from "./async-atomic-agent.mjs";
 import { traceHarnessArray } from "./harness-array.mjs";
+import { traceHarnessProbe } from "./harness-probe.mjs";
 import { traceHarnessSelf } from "./harness-self.mjs";
 import { loopProfileFor, forOfProfile, forOfMetadata, forOfPlan } from "./for-of.mjs";
 import { resourceLoopFor, forOfUsingDraftMetadata } from "./for-of-using-draft.mjs";
@@ -370,6 +372,7 @@ import { intlEmptyOptionsMetadata, preflightIntlEmptyOptions, traceIntlEmptyOpti
 import { intlOptionBoxMetadata, preflightIntlOptionBox, traceIntlOptionBox } from "./intl-option-box.mjs";
 import { intlSubclassMetadata, preflightIntlSubclass, traceIntlSubclass } from "./intl-subclass.mjs";
 import { intlSubclassMethodMetadata, preflightIntlSubclassMethod, traceIntlSubclassMethod } from "./intl-subclass-method.mjs";
+import { intlConstructorLocalesMetadata, preflightIntlConstructorLocales, traceIntlConstructorLocales } from "./intl-constructor-locales.mjs";
 import { traceIntlBrand } from "./intl-brand.mjs";
 import { splitPowers, requireSplitPowers } from "./string-split-power.mjs";
 import { searchPowers, requirePower } from "./search-power.mjs";
@@ -6214,8 +6217,34 @@ const modules = [
   "Test262HarnessArrayRead", "Test262HarnessArray",
   "ObjectRegExpTrailingEscape", "ObjectRegExpTrailingEval", "Test262RegExpLineTableBody",
   "Test262RegExpLineTableRun", "Test262RegExpLineTableRead", "Test262RegExpLineTable",
+  "Test262HarnessProbeState", "Test262HarnessProbeExperiment", "Test262HarnessProbeRun",
+  "Test262HarnessProbeAtom", "Test262HarnessProbeRead", "Test262HarnessProbe",
+  "Test262StringNormalMethodRealm", "Test262StringNormalMethodBorrow",
+  "Test262StringNormalMethodInvalid", "Test262StringNormalMethodCount",
+  "Test262StringNormalMethodRun", "Test262StringNormalMethodRead", "Test262StringNormalMethod",
+  "Test262ErmDiscardPrelude", "Test262ErmDiscardWrap", "Test262ErmDiscardStack",
+  "Test262ErmDiscardRun", "Test262ErmDiscardRead", "Test262ErmDiscard",
+  "Test262ErmSyncAbsent", "Test262ErmSyncMove", "Test262ErmSyncRun", "Test262ErmSyncRead",
+  "Test262ErmSync",
+  "ObjectIntlConstructorLocalesInput", "ObjectIntlConstructorLocalesMatch",
+  "ObjectIntlConstructorLocalesCases", "Test262IntlConstructorLocalesRows",
+  "Test262IntlConstructorLocalesRead", "Test262IntlConstructorLocales",
+  "Test262StringNormalArgumentRealm", "Test262StringNormalArgumentSplit",
+  "Test262StringNormalArgumentForm", "Test262StringNormalArgumentRun",
+  "Test262StringNormalArgumentRead", "Test262StringNormalArgument",
+  "Test262ErmAdoptRef", "Test262ErmAdoptReject", "Test262ErmAdoptRun", "Test262ErmAdoptRead",
+  "Test262ErmAdopt",
 ];
 const checks = [
+  "Test262ErmAdoptTests",
+  "Test262StringNormalArgumentAudit", "Test262StringNormalArgumentBoundary",
+  "Test262StringNormalArgumentOrdinary", "Test262StringNormalArgumentWrong",
+  "Test262IntlConstructorLocalesTests",
+  "Test262ErmSyncTests",
+  "Test262ErmDiscardTests",
+  "Test262StringNormalMethodAudit", "Test262StringNormalMethodBoundary",
+  "Test262StringNormalMethodOrdinary", "Test262StringNormalMethodWrong",
+  "Test262HarnessProbeTests",
   "Test262RegExpLineTableAudit", "Test262RegExpLineTableBoundary", "Test262RegExpLineTableOrdinary",
   "Test262RegExpLineTableWrong",
   "Test262HarnessArrayTests",
@@ -9330,6 +9359,10 @@ const profiles = {
   asyncErmLoop: { phase: "positive", template: "ErmLoop", includes: ["asyncHelpers.js","compareArray.js"] },
   asyncErmYield: { phase: "positive", template: "ErmYield", includes: ["asyncHelpers.js","compareArray.js"] },
   harnessArray: { phase: "positive", template: "HarnessArray", includes: ["compareArray.js"] },
+  harnessProbe: { phase: "positive", template: "HarnessProbe", includes: ["propertyHelper.js"] },
+  asyncErmDiscard: { phase: "positive", template: "ErmDiscard", includes: ["asyncHelpers.js","compareArray.js"] },
+  ermSync: { phase: "positive", template: "ErmSync", includes: ["compareArray.js"] },
+  ermAdopt: { phase: "positive", template: "ErmAdopt", includes: ["compareArray.js"] },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -10572,6 +10605,7 @@ const profiles = {
   intlSubclass: { phase: "positive", template: "IntlSubclass" },
   intlSubclassCompare: { phase: "positive", template: "IntlSubclassCompare", includes: ["compareArray.js"] },
   intlSubclassMethod: { phase: "positive", template: "IntlSubclassMethod", includes: ["compareArray.js"] },
+  intlConstructorLocales: { phase: "positive", template: "IntlConstructorLocales" },
   intlProperty: { phase: "positive", template: "IntlProperty", includes: ["propertyHelper.js"] },
   arrayPrepare: { phase: "positive", template: "ArrayPrepare" },
   regExpWide: { phase: "positive", template: "RegExpWide" },
@@ -11008,6 +11042,8 @@ const profiles = {
   regExpCursorStore: { phase: "positive", template: "RegExpCursorStore" },
   regExpCartesian: { phase: "positive", template: "RegExpCartesian" },
   regExpLineTable: { phase: "positive", template: "RegExpLineTable" },
+  stringNormalMethod: { phase: "positive", template: "StringNormalMethod" },
+  stringNormalArgument: { phase: "positive", template: "StringNormalArgument" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   tailPositionStrict: { phase: "positive", template: "TailPositionStrict", includes: ["tcoHelper.js"] },
@@ -11738,6 +11774,10 @@ function methodEdition(path) {
 }
 
 const intlFeaturePaths = new Map([
+  ["test/intl402/DurationFormat/constructor-locales-valid.js","intlConstructorLocales"],
+  ["test/intl402/ListFormat/constructor/constructor/locales-valid.js","intlConstructorLocales"],
+  ["test/intl402/RelativeTimeFormat/constructor/constructor/locales-valid.js","intlConstructorLocales"],
+  ["test/intl402/Segmenter/constructor/constructor/locales-valid.js","intlConstructorLocales"],
   ["test/intl402/Collator/subclassing.js","intlSubclassMethod"],
   ["test/intl402/DateTimeFormat/subclassing.js","intlSubclassMethod"],
   ["test/intl402/NumberFormat/subclassing.js","intlSubclassMethod"],
@@ -12212,7 +12252,7 @@ const intlFeaturePaths = new Map([
   ["test/intl402/PluralRules/undefined-newtarget-throws.js","intlConstructionHelper"],
 ]);
 const intlFeatureProfiles = new Set(intlFeaturePaths.values());
-const intlProfiles = new Set(["intlSubclassMethod","intlSubclass","intlSubclassCompare","intlOptionBox","intlEmptyOptions","intlEmptyOptionsPlural","intlEmptyOptionsYear","intlSnapshot","intlSnapshotProperty","intlCatalogDisplay","intlCatalogDisplayHelper","intlCatalogDisplayCollation","intlCatalogDisplayZone","intlCatalogKeys","intlCatalogKeysCompare","intlCatalogShape","intlCatalogShapeHelper","intlCatalogEntry","intlCatalogEntryHelper","intlNumeral","intlRegion","intlProbeRecord","intlProbeRecordData","intlFirstDay","intlLocaleInfo","intlLocaleInfoCompare","intlLocaleInfoData","intlListRender","intlDecimalRound","intlDigitCoercion","intlDigitReads","intlDigitOptions","intlSupportedShape","intlSupportedSpecific","intlAvailable","intlAvailableHelper","intlDateErrors","intlUnboundMethods","intlInvalidOptions","intlReceiverCalls","intlRangeErrors","intlResultOrder","intlResultOrderExtensions","intlResultOrderMatched","intlResultOrderNotation","intlLocaleLength","intlLocaleLengthArray","intlInstance","intlPoisonTarget","intlSegmentIndex","intlSegments","intlSegmentsProperty","intlFallback","intlFallbackProperty","intlFallbackRealm","intlLegacy","intlIterable","intlIterableArray","intlTaintedIndex","intlSupportedOptions","intlSupportedDefault","intlSupportedLists","intlCanonicalReturn","intlCanonicalReturnArray","intlCanonicalReturnProperty","intlCanonicalEffects","intlCanonicalEffectsArray","intlCanonical","intlCanonicalArray","intlRelativeMatch","intlRelative","intlSupportedEmpty","intlSupportedEmptyArray","intlLocaleRange","intlLocaleRangeWeek","intlLocaleRangeVariants","intlLanguageTags","intlLanguageTagsTable","intlLocaleErrors","intlDisplayErrors","intlResolved","intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
+const intlProfiles = new Set(["intlConstructorLocales","intlSubclassMethod","intlSubclass","intlSubclassCompare","intlOptionBox","intlEmptyOptions","intlEmptyOptionsPlural","intlEmptyOptionsYear","intlSnapshot","intlSnapshotProperty","intlCatalogDisplay","intlCatalogDisplayHelper","intlCatalogDisplayCollation","intlCatalogDisplayZone","intlCatalogKeys","intlCatalogKeysCompare","intlCatalogShape","intlCatalogShapeHelper","intlCatalogEntry","intlCatalogEntryHelper","intlNumeral","intlRegion","intlProbeRecord","intlProbeRecordData","intlFirstDay","intlLocaleInfo","intlLocaleInfoCompare","intlLocaleInfoData","intlListRender","intlDecimalRound","intlDigitCoercion","intlDigitReads","intlDigitOptions","intlSupportedShape","intlSupportedSpecific","intlAvailable","intlAvailableHelper","intlDateErrors","intlUnboundMethods","intlInvalidOptions","intlReceiverCalls","intlRangeErrors","intlResultOrder","intlResultOrderExtensions","intlResultOrderMatched","intlResultOrderNotation","intlLocaleLength","intlLocaleLengthArray","intlInstance","intlPoisonTarget","intlSegmentIndex","intlSegments","intlSegmentsProperty","intlFallback","intlFallbackProperty","intlFallbackRealm","intlLegacy","intlIterable","intlIterableArray","intlTaintedIndex","intlSupportedOptions","intlSupportedDefault","intlSupportedLists","intlCanonicalReturn","intlCanonicalReturnArray","intlCanonicalReturnProperty","intlCanonicalEffects","intlCanonicalEffectsArray","intlCanonical","intlCanonicalArray","intlRelativeMatch","intlRelative","intlSupportedEmpty","intlSupportedEmptyArray","intlLocaleRange","intlLocaleRangeWeek","intlLocaleRangeVariants","intlLanguageTags","intlLanguageTagsTable","intlLocaleErrors","intlDisplayErrors","intlResolved","intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
 
 function validateIntl(row,profile) {
   if (intlFeaturePaths.has(row.path) || intlFeatureProfiles.has(profile))
@@ -12341,6 +12381,7 @@ function validateIntl(row,profile) {
   if (profile === "intlCatalogShape" || profile === "intlCatalogShapeHelper") return catalogShapeMetadata(row,profile);
   if (profile === "intlCatalogKeys" || profile === "intlCatalogKeysCompare") return catalogKeysMetadata(row,profile);
   if (profile.startsWith("intlCatalogDisplay")) return catalogDisplayMetadata(row,profile);
+  if (profile === "intlConstructorLocales") return intlConstructorLocalesMetadata(row,profile);
   if (profile === "intlSubclassMethod") return intlSubclassMethodMetadata(row,profile);
   if (profile === "intlSubclass" || profile === "intlSubclassCompare") return intlSubclassMetadata(row,profile);
   if (profile === "intlOptionBox") return intlOptionBoxMetadata(row,profile);
@@ -12588,6 +12629,10 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/staging/sm/String/normalize-form-non-atom.js","stringNormalArgument"],
+  ["test/staging/sm/String/normalize-generic.js","stringNormalMethod"],
+  ["test/staging/sm/String/normalize-parameter.js","stringNormalMethod"],
+  ["test/staging/sm/String/normalize-rope.js","stringNormalMethod"],
   ["test/staging/sm/RegExp/7.8.5-01.js","regExpLineTable"],
   ["test/staging/sm/RegExp/replace-twoBytes.js","regExpCartesian"],
   ["test/staging/sm/RegExp/15.10.7.5-01.js","regExpCursorStore"],
@@ -13234,6 +13279,8 @@ const integrityTargets = new Map([
 ]);
 const integrityProfiles = new Set(integrityTargets.values());
 const patternFeatures = new Map([
+  ["stringNormalArgument",[]],
+  ["stringNormalMethod",[]],
   ["regExpLineTable",[]],
   ["regExpCartesian",[]],
   ["regExpCursorStore",[]],
@@ -13762,6 +13809,12 @@ export function route(row, profile) {
     assert.deepEqual(row.features,["explicit-resource-management"],row.path);
     assert.deepEqual(row.flags,["async"],row.path);
   }
+  if (profile === "asyncErmDiscard" || ermDiscardSite(row.path)) {
+    assert.equal(profile,"asyncErmDiscard",row.path);
+    assert.ok(ermDiscardSite(row.path),row.path);
+    assert.deepEqual(row.features,["explicit-resource-management"],row.path);
+    assert.deepEqual(row.flags,["async"],row.path);
+  }
   if (profile === "asyncSum" || row.path === asyncSumPath) {
     assert.equal(profile,"asyncSum",row.path);
     assert.equal(row.path,asyncSumPath,row.path);
@@ -14126,7 +14179,7 @@ export function route(row, profile) {
   if (["Async", "AsyncGen", "AsyncClose", "AsyncBinding", "AsyncForBinding", "AsyncForWrite",
     "AsyncGeneratorGetter", "AsyncGeneratorBrand", "AsyncGeneratorRequests", "AsyncGeneratorAwaitRequests",
     "AsyncForYield", "AsyncTicks", "AsyncGeneratorQueue", "AsyncReturned", "AsyncYieldStar", "AsyncSpread", "AsyncSpreadCompare", "AsyncDelegate", "AsyncReject", "AsyncParams", "AsyncElements",
-    "AsyncClassAll", "AsyncClassBare", "ErmClosed", "ErmOrder", "ErmState", "ErmFailure", "ErmAbrupt", "ErmSuppressed", "ErmFlow", "ErmLoop", "ErmYield", "AsyncSum", "AwaitReaction", "AwaitOrder", "AsyncClassSuper", "AsyncTargetUnary", "AsyncPrivateCall", "AsyncAtomicNotify", "AsyncAtomicDeadline", "AsyncAtomicImmediate", "AsyncLiteralSuper", "AsyncRelationBrand", "AsyncArgumentCalls", "AsyncHead", "AsyncNull",
+    "AsyncClassAll", "AsyncClassBare", "ErmClosed", "ErmOrder", "ErmState", "ErmFailure", "ErmAbrupt", "ErmSuppressed", "ErmFlow", "ErmLoop", "ErmYield", "ErmDiscard", "AsyncSum", "AwaitReaction", "AwaitOrder", "AsyncClassSuper", "AsyncTargetUnary", "AsyncPrivateCall", "AsyncAtomicNotify", "AsyncAtomicDeadline", "AsyncAtomicImmediate", "AsyncLiteralSuper", "AsyncRelationBrand", "AsyncArgumentCalls", "AsyncHead", "AsyncNull",
     "ResourceEffectAsync", "ResourceEffectMoveAsync", "ResourceEffectOrder", "ResourceReject", "ResourceTurn", "PromiseMethod",
     "AsyncPromiseIter", "AsyncPromiseInvoke", "AsyncPromiseDispatch", "AsyncThenable",
     "AsyncThenableHelper", "AsyncPromiseOrder", "AsyncPromiseOrderCompare", "AsyncPromiseResolve",
@@ -14729,6 +14782,8 @@ export function observe({ row, source, profile }, harness) {
           ? preflightIntlCatalogEntry(ctx,row.path) : null;
         const catalogShapeCount = profile === "intlCatalogShape" || profile === "intlCatalogShapeHelper"
           ? preflightIntlCatalogShape(ctx,row.path) : null;
+        const constructorLocaleCount = profile === "intlConstructorLocales"
+          ? preflightIntlConstructorLocales(ctx,row.path) : null;
         const methodCount = profile === "intlSubclassMethod" ? preflightIntlSubclassMethod(ctx,row.path) : null;
         const subclassCount = profile === "intlSubclass" || profile === "intlSubclassCompare"
           ? preflightIntlSubclass(ctx,row.path) : null;
@@ -14905,10 +14960,15 @@ export function observe({ row, source, profile }, harness) {
           assert.equal(result,undefined,row.path);
           assert.equal(traceIntlSubclassMethod(realm(row,harness),script,row.path),methodCount,row.path);
         }
+        if (constructorLocaleCount !== null) {
+          assert.equal(result,undefined,row.path);
+          assert.equal(traceIntlConstructorLocales(realm(row,harness),script,row.path),constructorLocaleCount,row.path);
+        }
         if (profile === "intlBrand") traceIntlBrand(realm(row,harness),script,row.path);
         verifyFlow?.(result);
         verifyLoop?.(result);
         if (profile === "harnessArray") traceHarnessArray(realm(row,harness),script,row.path);
+        if (profile === "harnessProbe") traceHarnessProbe(realm(row,harness),script,row.path);
         if (profile === "harnessSelf") traceHarnessSelf(realm(row,harness),script,row.path);
         verifyRegExpEval?.();
         shield?.(result);
@@ -16021,6 +16081,7 @@ export function selectorFor(kind) {
   if (kind === "asyncErmFlow") return "test262/SuggestScriptBindings.lean";
   if (kind === "asyncErmLoop") return "test262/SuggestScriptBindings.lean";
   if (kind === "asyncErmYield") return "test262/SuggestScriptBindings.lean";
+  if (kind === "asyncErmDiscard") return "test262/SuggestScriptBindings.lean";
   if (kind === "asyncSum") return "test262/SuggestScriptBindings.lean";
   if (kind === "asyncAwaitReaction") return "test262/SuggestScriptBindings.lean";
   if (kind === "asyncAwaitOrder") return "test262/SuggestScriptBindings.lean";
@@ -16288,6 +16349,9 @@ export function selectorFor(kind) {
   if (["ermLocal","ermLocalCompare"].includes(kind)) return "test262/SuggestScalar.lean";
   if (kind === "harnessSelf") return "test262/SuggestScalar.lean";
   if (kind === "harnessArray") return "test262/SuggestScalar.lean";
+  if (kind === "harnessProbe") return "test262/SuggestScalar.lean";
+  if (kind === "ermSync") return "test262/SuggestScalar.lean";
+  if (kind === "ermAdopt") return "test262/SuggestScalar.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";
@@ -16563,6 +16627,11 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     if (ermYieldSite(row.path)) {
       route(row,"asyncErmYield");
       candidates.push(JSON.stringify([row.path,"asyncErmYield",...split(inventory.read(row))]));
+      continue;
+    }
+    if (ermDiscardSite(row.path)) {
+      route(row,"asyncErmDiscard");
+      candidates.push(JSON.stringify([row.path,"asyncErmDiscard",...split(inventory.read(row))]));
       continue;
     }
     if (row.path === asyncSumPath) {
@@ -19353,7 +19422,8 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     if (kind === "positive" && row.flags.join(",") === "noStrict" &&
         row.path.startsWith("test/language/expressions/compound-assignment/")) specialized = "compoundEnv/";
     if (!row.flags.length && kind === "positive" && !row.features.includes("cross-realm") &&
-        /^test\/built-ins\/String\/prototype\/(?:startsWith|endsWith|includes|indexOf|lastIndexOf)\//.test(row.path)) specialized = "stringSearch/";
+        (/^test\/built-ins\/String\/prototype\/(?:startsWith|endsWith|includes|indexOf|lastIndexOf)\//.test(row.path) ||
+          row.path === "test/staging/sm/String/15.5.4.7.js")) specialized = "stringSearch/";
     if (!row.flags.length && kind === "positive" && !row.features.includes("cross-realm") &&
         /^test\/built-ins\/String\/prototype\/(?:at|charAt|charCodeAt|codePointAt|slice|substring)\//.test(row.path)) specialized = "stringPosition/";
     if (!row.flags.length && kind === "positive" && !row.features.includes("cross-realm") &&

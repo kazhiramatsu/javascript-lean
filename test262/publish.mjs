@@ -182,6 +182,12 @@ export function markdown(summary, series, pages) {
       " variants) use [catalog data](../../test262/README.md#catalog-data). " +
       "These depend on the advertised identifiers, the services that accept them and the pinned helper data.", "",
     ] : []),
+    ...(summary.constructorLocaleData?.files ? [
+      "**" + format(summary.constructorLocaleData.files) + " files** (" + format(summary.constructorLocaleData.variants) +
+      " variants) check [constructor locale lists](../../lean/Test262IntlConstructorLocales.lean). " +
+      "The proofs assume the observed support for the listed locales and the same choices of the default or " +
+      "first supported locale for the two matchers on these inputs.", "",
+    ] : []),
     ...(summary.subclassData?.files ? [
       "**" + format(summary.subclassData.files) + " files** (" + format(summary.subclassData.variants) +
       " variants) compare [Intl subclasses](../../lean/Test262IntlSubclass.lean) with their parent services. " +
