@@ -185,6 +185,10 @@ export function markdown(summary, series, pages) {
       "**" + format(summary.exponentData.files) + " files** (" + format(summary.exponentData.variants) +
       " variants) use the [scientific and engineering notation data](../../lean/ObjectIntlExponentNotation.lean) for decimal and exponent separators and exponent signs.", "",
     ] : []),
+    ...(summary.compactData?.files ? [
+      "**" + format(summary.compactData.files) + " files** (" + format(summary.compactData.variants) +
+      " variants) use the [compact notation data](../../lean/ObjectIntlCompactProfile.lean) for five locales. The theorem assumes these affixes, exponent thresholds and punctuation. Host replays check the same fixtures and all 26 calls per file.", "",
+    ] : []),
     ...(summary.numeralData?.files ? [
       "**" + format(summary.numeralData.files) + " files** (" + format(summary.numeralData.variants) +
       " variants) assume [English numbering data](../../test262/README.md#english-numbering-data). " +

@@ -37,6 +37,8 @@ def summaryAndTools:
   and .summary.signPatterns.variants == (.profiles.intlSign.variants + .profiles.intlSignParts.variants)
   and .summary.exponentData == {files:10,variants:20}
   and .summary.exponentData == (.profiles.intlExponent | {files,variants})
+  and .summary.compactData == {files:10,variants:20}
+  and .summary.compactData == (.profiles.intlCompact | {files,variants})
   and .summary.numeralData == {files:6,variants:12}
   and .summary.numeralData.files == .profiles.intlNumeral.files
   and .summary.numeralData.variants == .profiles.intlNumeral.variants
@@ -1260,6 +1262,7 @@ def regularExpressionsAndScopes:
   and .profiles.harnessFactsLocale.files >= 1 and .profiles.harnessFactsLocale.variants == 2 * .profiles.harnessFactsLocale.files
   and .profiles.harnessDates.files >= 1 and .profiles.harnessDates.variants == 2 * .profiles.harnessDates.files
   and .profiles.harnessRelative.files >= 1 and .profiles.harnessRelative.variants == 2 * .profiles.harnessRelative.files
+  and .profiles.harnessConstruct.files >= 1 and .profiles.harnessConstruct.variants == 2 * .profiles.harnessConstruct.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -1518,6 +1521,7 @@ def functionsAndEnvironments:
   and .profiles.intlSign.files >= 21 and .profiles.intlSign.variants == 2 * .profiles.intlSign.files
   and .profiles.intlSignParts.files >= 20 and .profiles.intlSignParts.variants == 2 * .profiles.intlSignParts.files
   and .profiles.intlExponent.files >= 10 and .profiles.intlExponent.variants == 2 * .profiles.intlExponent.files
+  and .profiles.intlCompact.files >= 10 and .profiles.intlCompact.variants == 2 * .profiles.intlCompact.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files
@@ -1966,6 +1970,7 @@ def callbacksAndDescriptors:
   and .profiles.stringSearchUnits.files >= 1 and .profiles.stringSearchUnits.variants == 2 * .profiles.stringSearchUnits.files
   and .profiles.stringSpaceTrim.files >= 1 and .profiles.stringSpaceTrim.variants == 2 * .profiles.stringSpaceTrim.files
   and .profiles.regExpNewTarget.files >= 1 and .profiles.regExpNewTarget.variants == 2 * .profiles.regExpNewTarget.files
+  and .profiles.regExpRangeEval.files >= 1 and .profiles.regExpRangeEval.variants == 2 * .profiles.regExpRangeEval.files
   and .profiles.descriptorFlow.files >= 18 and .profiles.descriptorFlow.variants == 2 * .profiles.descriptorFlow.files
   and .profiles.descriptorFlowHelper.files >= 14 and .profiles.descriptorFlowHelper.variants == 2 * .profiles.descriptorFlowHelper.files
   and .profiles.statementPair.files >= 32 and .profiles.statementPair.variants == 2 * .profiles.statementPair.files
@@ -3367,7 +3372,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 14419 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 14433 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1

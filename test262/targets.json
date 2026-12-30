@@ -54493,5 +54493,23 @@
     "test/intl402/NumberFormat/prototype/formatToParts/engineering-scientific-ja-JP.js",
     "test/intl402/NumberFormat/prototype/formatToParts/engineering-scientific-ko-KR.js",
     "test/intl402/NumberFormat/prototype/formatToParts/engineering-scientific-zh-TW.js"
+  ],
+  "regExpRangeEval": [
+    "test/staging/sm/RegExp/unicode-class-range.js"
+  ],
+  "intlCompact": [
+    "test/intl402/NumberFormat/prototype/format/notation-compact-de-DE.js",
+    "test/intl402/NumberFormat/prototype/format/notation-compact-en-US.js",
+    "test/intl402/NumberFormat/prototype/format/notation-compact-ja-JP.js",
+    "test/intl402/NumberFormat/prototype/format/notation-compact-ko-KR.js",
+    "test/intl402/NumberFormat/prototype/format/notation-compact-zh-TW.js",
+    "test/intl402/NumberFormat/prototype/formatToParts/notation-compact-de-DE.js",
+    "test/intl402/NumberFormat/prototype/formatToParts/notation-compact-en-US.js",
+    "test/intl402/NumberFormat/prototype/formatToParts/notation-compact-ja-JP.js",
+    "test/intl402/NumberFormat/prototype/formatToParts/notation-compact-ko-KR.js",
+    "test/intl402/NumberFormat/prototype/formatToParts/notation-compact-zh-TW.js"
+  ],
+  "harnessConstruct": [
+    "test/harness/isConstructor.js"
   ]
 }

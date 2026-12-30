@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { pinned } from "./function-checked.mjs";
 
 const prefix = "test/language/literals/regexp/";
-const profiles = new Map(["regExpLine","regExpNameEval","regExpLineTable"].map(p => [p,{flags:[],modes:["sloppy","strict"]}]));
+const profiles = new Map(["regExpLine","regExpNameEval","regExpLineTable","regExpRangeEval"].map(p => [p,{flags:[],modes:["sloppy","strict"]}]));
 const cases = new Map([
   ["7.8.5-1.js","a6be59e7fd42dc2a0120b6feac8da0e2591f6f8a4b248f41213ecaf607a8b8d9"],
   ["S7.8.5_A1.3_T2.js","dd3b70471bac6f4a9394eb0a40fd6fde9fc26092b9b896dead78e7fd3eca3371"],
@@ -33,6 +33,10 @@ cases.set(prefix+"named-groups/invalid-lone-surrogate-groupname.js",{
 cases.set("test/staging/sm/RegExp/7.8.5-01.js",{
   sha256:"27405204de9ff6ee731c75ffffc913d2c7c9641bf1a5c99dde4a11b97425ff43",
   profile:"regExpLineTable",dynamic:true,helper:true,errors:11
+});
+cases.set("test/staging/sm/RegExp/unicode-class-range.js",{
+  sha256:"2fd91c0d87da6fe41f7157f2380dc412efc3caced8120d26630d6842c788f4bf",
+  profile:"regExpRangeEval",dynamic:true,helper:true,errors:18
 });
 const { verifyEval, requireSource, trace } = pinned(cases,profiles);
 

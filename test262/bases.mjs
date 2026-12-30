@@ -230,6 +230,7 @@ const groups = {
   ReplayIntlSign: ["IntlSign"],
   ReplayIntlSignParts: ["IntlSignParts"],
   ReplayIntlExponent: ["IntlExponent"],
+  ReplayIntlCompact: ["IntlCompact"],
   ReplayIntl: ["IntlBound", "IntlBuiltinHelper", "IntlParent", "IntlBuiltin", "IntlBrand", "IntlGetter", "IntlSurface", "IntlProperty"],
   ReplayTemporalNow: ["TemporalClock", "TemporalRegion", "TemporalOverride", "TemporalZoneWrong", "TemporalZone", "TemporalNow"],
   ReplayTemporalDay: ["TemporalDay"],
@@ -482,6 +483,7 @@ const groups = {
   ReplayHarnessFacts: ["HarnessFactsHex","HarnessFactsNaN","HarnessFactsLimit","HarnessFactsLocale"],
   ReplayHarnessDates: ["HarnessDates"],
   ReplayHarnessRelative: ["HarnessRelative"],
+  ReplayHarnessConstruct: ["HarnessConstruct"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],
@@ -2139,6 +2141,7 @@ const groups = {
   ReplayStringSearchUnits: ["StringSearchUnits"],
   ReplayStringSpaceTrim: ["StringSpaceTrim"],
   ReplayRegExpNewTarget: ["RegExpNewTarget"],
+  ReplayRegExpRangeEval: ["RegExpRangeEval"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
