@@ -3,7 +3,9 @@ import { Script } from "node:vm";
 import { civilYear, verifyDate } from "./temporal-merge.mjs";
 
 const pattern = /^test\/intl402\/Temporal\/(PlainDate|PlainDateTime|ZonedDateTime)\/prototype\/(add|subtract)\/month-boundary-(buddhist|chinese|coptic|dangi|ethioaa|ethiopic|gregory|hebrew|indian|islamic-civil|islamic-tbla|islamic-umalqura|japanese|persian|roc)\.js$/;
-export const isBoundary = path => pattern.test(path);
+const implicit = /^test\/built-ins\/Temporal\/(PlainDate|PlainDateTime|ZonedDateTime)\/prototype\/(add|subtract)\/month-boundary\.js$/;
+export const isISOBoundary = path => implicit.test(path);
+export const isBoundary = path => isISOBoundary(path) || pattern.test(path);
 const lexical = (ctx,id) => new Script(id).runInContext(ctx,{timeout:1000});
 const clock = [12,34,0,0,0,0];
 const isoDay = (calendar,x) => {
@@ -32,7 +34,8 @@ export function shifted(calendar,from,months) {
 // order. Calls inside TemporalHelpers are not top-level assertions.
 export function observeBoundary(row,script,original,ctx) {
   const {path}=row;
-  const [,family,method,calendar]=path.match(pattern);
+  const iso = isISOBoundary(path);
+  const [,family,method,calendar="iso8601"]=path.match(iso ? implicit : pattern);
   const zoned=family==="ZonedDateTime";
   const resultKind=zoned?"PlainDateTime":family;
   const direction=method==="add"?1:-1;
@@ -103,8 +106,9 @@ export function observeBoundary(row,script,original,ctx) {
     }
   });
   script.runInContext(ctx,{timeout:2500});
-  const [actualDurations,actualDates,options,cal]=lexical(ctx,"[durations,dates,options,calendar]");
-  assert.equal(cal,calendar,path);
+  const [actualDurations,actualDates,options]=lexical(ctx,"[durations,dates,options]");
+  if (iso) assert.equal(lexical(ctx,"typeof calendar"),"undefined",path);
+  else assert.equal(lexical(ctx,"calendar"),calendar,path);
   assert.deepEqual({...options},{overflow:"reject"},path);
   assert.equal(actualDurations.length,expected.length,path);
   assert.equal(actualDates.length,initial.length,path);
@@ -115,7 +119,8 @@ export function observeBoundary(row,script,original,ctx) {
     assert.equal(actualDates[i],x,path);
     assert.ok(args.length===1 || args.length===2,path);
     if (args.length===2) assert.equal(args[1],options,path);
-    assert.equal(args[0].calendar,calendar,path);
+    if (iso) assert.equal("calendar" in args[0],false,path);
+    else assert.equal(args[0].calendar,calendar,path);
     assert.equal(args[0].day,1,path);
     assert.deepEqual([x.year,x.monthCode,x.day],[args[0].year,args[0].monthCode,1],path);
     verifyDate(x,family,calendar,path);

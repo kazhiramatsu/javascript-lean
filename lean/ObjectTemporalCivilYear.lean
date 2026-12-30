@@ -19,16 +19,18 @@ namespace JsProof.Objects.Temporal.Civil
 
 inductive System where
   | fixed (c : CalendarYear.Calendar)
-  | hebrew | chinese | dangi | umalqura
+  | hebrew | chinese | dangi | umalqura | iso
   deriving DecidableEq, Repr, Lean.ToExpr
 
 def System.name : System → String
   | .fixed c => c.name
+  | .iso => "iso8601"
   | .hebrew => "hebrew"
   | .chinese => "chinese"
   | .dangi => "dangi"
   | .umalqura => "islamic-umalqura"
 
+/-- Explicit non-ISO names used by the Intl calendar readers. -/
 def ofName : String → Option System
   | "hebrew" => some .hebrew
   | "chinese" => some .chinese
@@ -36,7 +38,12 @@ def ofName : String → Option System
   | "islamic-umalqura" => some .umalqura
   | x => (CalendarYear.ofName x).map .fixed
 
-theorem roundtrip (s : System) : ofName s.name = some s := by
+/-- ISO is also available as the implicit calendar of a bare property bag. -/
+def identify : String → Option System
+  | "iso8601" => some .iso
+  | name => ofName name
+
+theorem roundtrip (s : System) : identify s.name = some s := by
   cases s with
   | fixed c => cases c <;> rfl
   | _ => rfl
@@ -113,6 +120,7 @@ def System.plan (s : System) (y : Int) : Option Year := do
   -- AA 0 and AA -1 map to extended Ethiopic years -5500 and -5501.
   guard (-10000 ≤ y ∧ y ≤ 10000)
   match s with
+  | .iso => return arithmetic .gregory y
   | .fixed c =>
     -- ICU4X uses the 33-year rule through AP 1501, including negative
     -- extended years. Its first irregular correction is at AP 1502.

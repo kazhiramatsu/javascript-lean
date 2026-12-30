@@ -54,10 +54,17 @@ inductive Policy (r : Host) (w : World S) (i opt : ObjectId) : Bool → List V �
       (read : ∀ call, Get call w.heap opt (key "overflow") (.object opt) 1
         (.normal (str "reject"),w.heap)) : Policy r w i opt true [.object i,.object opt]
 
+/-- The implicit ISO calendar is chosen by ToTemporalDate and its
+    siblings on a missing calendar property. The ordinary Get reads
+    undefined and there is no synthetic calendar key on the input. -/
+def source (p : Params) (fields : Fields) : TemporalMerge.Source
+  | .calendar => if p.system = .iso then none else origin p fields .calendar
+  | k => origin p fields k
+
 def fromDate (strict : Bool) (r : Host) (p : Params) (opt : ObjectId) : Factory Start S :=
   fun x w c j t b =>
     TemporalBuiltin.Resolved strict w.heap r.root r.factory p.factory ∧
-    ∃ i u args v, Prepared r.base w (origin p x.fields) i u ∧ Policy r u i opt x.reject args ∧
+    ∃ i u args v, Prepared r.base w (source p x.fields) i u ∧ Policy r u i opt x.reject args ∧
       createDate p.system p.kind x.fields = some v ∧ v.place.day = 1 ∧
       Regulated (x.fields.prepare p.system.eras p.kind) p.system p.kind x.reject (.normal v) ∧
       u.create r.prototype (v.payload p.kind) = some (j,t) ∧
@@ -96,7 +103,7 @@ theorem factory (strict : Bool) (live : Live r p w) (c : Calendars)
     ∃ j t b, fromDate strict r p opt x w c j t b ∧ dateAt r p x t b j ∧ Extension w c t b := by
   obtain ⟨v,made,first,answer⟩ := selected ok
   have built := (Civil.created made).2
-  obtain ⟨i,u,args⟩ := prepare live.fields.live.clean (origin p x.fields)
+  obtain ⟨i,u,args⟩ := prepare live.fields.live.clean (source p x.fields)
   have policy := option.keep args.kept
   obtain ⟨j,t,value,new⟩ := World.created u r.prototype built.projection.valid
   have after := grow new.2.2.2.2.2.2 c p.system new.2.1

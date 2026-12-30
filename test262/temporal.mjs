@@ -31,7 +31,7 @@ import { isOrdinal, observeOrdinal } from "./temporal-ordinal.mjs";
 import { distanceProfile, distanceProfiles, observeDistance } from "./temporal-distance.mjs";
 import { cycleInfo, observeCycle, yearTableProfile, observeYearTable } from "./temporal-cycle.mjs";
 import { moveProfile, moveProfiles, observeMove } from "./temporal-move.mjs";
-import { isBoundary, observeBoundary } from "./temporal-boundary.mjs";
+import { isBoundary, isISOBoundary, observeBoundary } from "./temporal-boundary.mjs";
 import { isChain, observeChain } from "./temporal-chain.mjs";
 import { isMonthEnd, observeEnd } from "./temporal-end.mjs";
 import { isDay, isSeries, observeDay } from "./temporal-day.mjs";
@@ -388,6 +388,8 @@ export function temporalMetadata(row,profile) {
   } else if (moveProfiles.has(profile)) {
     assert.equal(moveProfile(path),profile,path);
     assert.deepEqual(row.features,["Temporal","Intl.Era-monthcode"],path);
+  } else if (profile === "temporalBoundary" && isISOBoundary(path)) {
+    assert.deepEqual(row.features,["Temporal"],path);
   } else if (profile === "temporalBoundary" || profile === "temporalChain" || profile === "temporalMerge" || profile === "temporalDay" || profile === "temporalSeries") {
     assert.ok(profile === "temporalBoundary" ? isBoundary(path) : profile === "temporalChain" ? isChain(path) : profile === "temporalMerge" ? isMerge(path) : profile === "temporalDay" ? isDay(path) : isSeries(path),path);
     assert.deepEqual(row.features,["Temporal","Intl.Era-monthcode"],path);

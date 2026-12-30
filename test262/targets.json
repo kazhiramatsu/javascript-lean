@@ -47259,6 +47259,12 @@
     "test/built-ins/TypedArrayConstructors/of/custom-ctor-returns-immutable-arraybuffer.js"
   ],
   "temporalBoundary": [
+    "test/built-ins/Temporal/PlainDate/prototype/add/month-boundary.js",
+    "test/built-ins/Temporal/PlainDate/prototype/subtract/month-boundary.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/add/month-boundary.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/subtract/month-boundary.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/add/month-boundary.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/subtract/month-boundary.js",
     "test/intl402/Temporal/PlainDate/prototype/add/month-boundary-buddhist.js",
     "test/intl402/Temporal/PlainDate/prototype/add/month-boundary-chinese.js",
     "test/intl402/Temporal/PlainDate/prototype/add/month-boundary-coptic.js",
@@ -56391,5 +56397,14 @@
   "intlStyleDigits": [
     "test/intl402/NumberFormat/currency-digits-nonstandard-notation.js",
     "test/intl402/NumberFormat/currency-digits.js"
+  ],
+  "dateBoolean": [
+    "test/staging/sm/Date/equality-to-boolean.js"
+  ],
+  "dateISOEdge": [
+    "test/staging/sm/Date/toISOString-01.js"
+  ],
+  "intlModeAbrupt": [
+    "test/intl402/NumberFormat/constructor-options-roundingMode-invalid.js"
   ]
 }
