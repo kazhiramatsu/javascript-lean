@@ -2811,6 +2811,7 @@ def diagnosticTotals:
   and .summary.pending["Declaration completion"] == 32
   and .summary.pending["Enumeration order"] == 2
   and .summary.pending["Implementation-defined approximation"] == 25
+  and .summary.pending["Relative time sign"] == 12
   and .summary.pending["Host assumption"] == 117
   and .summary.pending["Edition difference"] == 83
   and .summary.pending["Unhandled rejection"] == 51;
@@ -3048,6 +3049,9 @@ def modesAndDiagnostics:
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "arrayHighList")] as $cases
     | ($cases | length) == 6 and all($cases[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "intlRelativePhrases")] as $cases
+    | ($cases | length) == 12 and all($cases[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "intlCanonicalPower")] as $cases
     | ($cases | length) == 1 and all($cases[]; .modes == ["sloppy","strict"]

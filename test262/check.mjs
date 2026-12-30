@@ -6060,8 +6060,14 @@ const modules = [
   "Test262AsyncSumRead", "Test262AsyncSum",
   "ObjectRegExpContextCommit", "Test262RegExpTestCursorRun", "Test262RegExpTestCursorRead",
   "Test262RegExpTestCursor",
+  "ObjectIntlPhraseInput", "ObjectIntlPhraseForm", "ObjectIntlPhrasePatterns",
+  "ObjectIntlPhraseFormat", "Test262IntlRelativePhrasesLex", "Test262IntlRelativePhrasesSyntax",
+  "Test262IntlRelativePhrasesUnits", "Test262IntlRelativePhrasesAuto",
+  "Test262IntlRelativePhrasesChecks", "Test262IntlRelativePhrasesParse",
+  "Test262IntlRelativePhrasesResult", "Test262IntlRelativePhrasesRun", "Test262IntlRelativePhrases",
 ];
 const checks = [
+  "Test262IntlRelativePhrasesTests",
   "Test262RegExpTestCursorAudit", "Test262RegExpTestCursorBoundary",
   "Test262RegExpTestCursorOrdinary", "Test262RegExpTestCursorWrong",
   "Test262AsyncSumTests",

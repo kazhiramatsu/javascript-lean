@@ -173,6 +173,7 @@ const groups = {
   ReplayIntlCanonical: ["IntlCanonical","IntlCanonicalArray"],
   ReplayIntlCanonicalEffects: ["IntlCanonicalEffects","IntlCanonicalEffectsArray"],
   ReplayIntlCanonicalReturn: ["IntlCanonicalReturn","IntlCanonicalReturnArray","IntlCanonicalReturnProperty"],
+  ReplayIntlRelativePhrases: ["IntlRelativePhrases"],
   ReplayIntlCanonicalPower: ["IntlCanonicalPower"],
   ReplayIntlSupportedLists: ["IntlSupportedLists"],
   ReplayIntlSupportedDefault: ["IntlSupportedDefault"],

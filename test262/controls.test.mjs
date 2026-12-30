@@ -14,6 +14,7 @@ import { concatLimit, metadata, modes, noDiagnostic, pin, sha256 } from "./inven
 import { coverage, history, queue } from "./coverage.mjs";
 import { arrayInitializer, disagreements, observe, observeDisagreement, receipts, route, scanCandidates } from "./check.mjs";
 import { Script } from "node:vm";
+import { relativePhrasesDelta } from "./intl-relative-phrases.mjs";
 import findings from "./diagnostics.json" with { type: "json" };
 import { realmInventory, compareRealmNames, intrinsicInventory, compareIntrinsicNames, scriptContext, detachHost, foreignArrayHost } from "./realm.mjs";
 import { proxyWithDiagnostics, proxyWithProfile } from "./proxy-with.mjs";
@@ -218,6 +219,7 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
       return [f.path, { ...row, path:f.path, sha256:f.sha256, features:["iterator-helpers"],
         includes, harness:[...row.harness,...includes] }];
     }
+    if (f.profile === "intlRelativePhrases") return [f.path,{ ...row,path:f.path,sha256:f.sha256,features:["Intl.RelativeTimeFormat"] }];
     if (f.profile === "intlMissing") return [f.path, { ...row, path:f.path, sha256:f.sha256, features:["Intl.Segmenter","BigInt"] }];
     if (f.profile === "dateClockPair") return [f.path, {
       ...row,path:f.path,sha256:f.sha256,features:[],
@@ -542,11 +544,12 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.divergences.files, 0);
   assert.equal(summary.moduleOutcomes.positive.diagnostics,1);
   assert.equal(summary.moduleOutcomes.positive.matched,0);
-  assert.deepEqual(summary.findings, { files: 474, variants: 901 });
+  assert.deepEqual(summary.findings, { files: 486, variants: 925 });
   checkDiagnosticTotals(summary.pending);
   assert.equal(summary.pending["Proposal difference"], 132);
   assert.equal(summary.pending["Implementation-defined rendering"], 28);
   assert.equal(summary.pending["Implementation-defined approximation"], 25);
+  assert.equal(summary.pending["Relative time sign"], 12);
   assert.equal(summary.pending["Host assumption"], 117);
   assert.equal(summary.pending["Enumeration order"], 2);
   assert.equal(summary.pending["Global binding"], 2);
@@ -557,6 +560,16 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.ok(rows.every(r => r.status === "pending"));
   const notes = differences(summary, rows);
   assert.match(notes, /Separate diagnostics/);
+  assert.equal(notes.split("Call 7 formats −1 second.").length-1,12);
+  for (const {path} of reports.filter(r=>r.profile==="intlRelativePhrases")) {
+    const {call,unit,value,asserted,signed,magnitude} = relativePhrasesDelta(path);
+    assert.deepEqual([call,unit,value],[7,"second",-1]);
+    if (path.includes("/formatToParts/")) assert.deepEqual([asserted,signed,magnitude],["length",3,2]);
+    else {
+      assert.equal(asserted,"value");
+      assert.equal(signed,"-"+magnitude);
+    }
+  }
   assert.equal(notes.match(/Both waiters must register/g).length,4);
   assert.equal(notes.match(/Each waiter must register/g).length,2);
   assert.equal(notes.match(/The immutable buffer rejects/g).length,4);
