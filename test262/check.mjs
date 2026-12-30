@@ -5972,6 +5972,7 @@ const modules = [
   "Test262RegExpExecMatrix",
 ];
 const checks = [
+  "Test262BinaryElseIfTests",
   "Test262RegExpExecMatrixAudit", "Test262RegExpExecMatrixBoundary",
   "Test262RegExpExecMatrixOrdinary", "Test262RegExpExecMatrixWrong",
   "Test262OperatorEvalTests",
