@@ -9,6 +9,7 @@ import { shadowExportPath } from "./shadow-export.mjs";
 import { usingConstantDifference } from "./using-constant-difference.mjs";
 import { disposeDifference } from "./async-dispose.mjs";
 import { evalPaths, evalDifferences } from "./eval-arguments.mjs";
+import { superSequencePath } from "./sm-super-sequence.mjs";
 import { superOrderPath } from "./sm-super-order.mjs";
 import { classLabelDifferences } from "./class-labels.mjs";
 import { globalBridgeDifferencePaths } from "./global-bridge-difference.mjs";
@@ -758,6 +759,15 @@ export function differences(summary, rows) {
         ") | " + r.modes.join(", ") + " | " + year + "-01-01 01:02:03.004 | " + result + " | " + result + " |");
     }
   }
+  const sequence = normal.find(r => r.path === superSequencePath);
+  if (sequence) {
+    lines.push("", "## Super property assignment", "",
+      "In [superPropOrdering.js](" + link + sequence.path + "), the right side of " +
+      "`super[\"prop\"] = ruin()` severs the prototype link. " +
+      "[Assignment evaluation](https://tc39.es/ecma262/2025/multipage/ecmascript-language-expressions.html#sec-assignment-operators-runtime-semantics-evaluation) " +
+      "forms the reference before evaluating the right side, so the captured base still participates " +
+      "in the write. Node.js 25.2.1 instead throws TypeError at this assignment in both modes.");
+  }
   const superOrder = normal.find(r => r.path === superOrderPath);
   if (superOrder) {
     lines.push("", "## Super constructor lookup", "",
@@ -1370,7 +1380,7 @@ export function differences(summary, rows) {
     "| Upstream source | Modes | Expected and proved | Node.js |", "| --- | --- | --- | --- |");
   for (const r of normal) {
     if (stackAccessProfile(r.path) || typedImmutableUint8Profile(r.path) || uint8LimitDifference(r.path) || r.path === emptySharedPath || r.path === atomicLockFreePath || r.path === annexNestedPath || exportedResource(r.path) || atomicCapturedProfile(r.path) || atomicRevalidateDifference(r.path) || withResizeDifference(r.path) || deferredCallPath(r.path) || r.path === bindingPath || r.path === typedPath ||
-        r.path === shadowOrdinaryPath || r.path === shadowExportPath || r.path === usingConstantDifference || r.path === disposeDifference || emptyEraConflict(r.path) || fallbackConflict(r.path) || r.path === wideDuration || r.path === superOrderPath || classLabelDifferences.includes(r.path) || globalBridgeDifferencePaths.includes(r.path) || timeConflict(r.path) || r.path === fallbackRealm || r.path === repeatedMonth || zoneConflict(r.path) || r.path === concatStepPath || r.path === uninitializedDelete || allDatePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
+        r.path === shadowOrdinaryPath || r.path === shadowExportPath || r.path === usingConstantDifference || r.path === disposeDifference || emptyEraConflict(r.path) || fallbackConflict(r.path) || r.path === wideDuration || r.path === superOrderPath || r.path === superSequencePath || classLabelDifferences.includes(r.path) || globalBridgeDifferencePaths.includes(r.path) || timeConflict(r.path) || r.path === fallbackRealm || r.path === repeatedMonth || zoneConflict(r.path) || r.path === concatStepPath || r.path === uninitializedDelete || allDatePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
         regExpBufferDifferences.includes(r.path) || legacyRegExpDifferences.includes(r.path) || r.path === concatLimit || environmentChange(r.path) || keyProfile(r.path) || changedProperty(r.path) ||
         publicationPath(r.path) || tailPositionPath(r.path) || callTailPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || mathSumProfile(r.path) || regionInfoDifference(r.path) || serviceDifference(r.path) || catalogZoneDifference(r.path) || intlDurationMixedSite(r.path) || intlPluralBigIntDifferenceSite(r.path) || intlPluralDecimalDifferenceSite(r.path) || intlLocaleDirectionDifferenceSite(r.path) || intlLocaleNumeralsDifferenceSite(r.path) || intlDurationSplitSite(r.path) || intlDurationPrecisionSite(r.path) || intlDurationSeparatorSite(r.path) || intlDateOffsetDifferenceSite(r.path) || intlKeywordDifferenceSite(r.path) || intlTagAliasProfile(r.path) === "intlTagAliasYes" || unicodeAliasDifference(r.path) || firstDayDifference(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || decoratorProfile(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
         proxyWithDiagnostics.has(r.path)) continue;

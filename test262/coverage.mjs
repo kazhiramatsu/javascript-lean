@@ -5,6 +5,7 @@ import { deferredCall, deferredCallPath, validateDeferredCall } from "./deferred
 import { exportedResource, resourceMetadata as moduleResourceMetadata } from "./module-resource.mjs";
 import { exportConflict, validateExport } from "./source-native.mjs";
 import { queueCoverage } from "./queue-proofs.mjs";
+import { superSequencePath, validateSuperSequence } from "./sm-super-sequence.mjs";
 import { superOrderPath, validateSuperOrder } from "./sm-super-order.mjs";
 import { classLabelDifferences, validateClassLabelDifference } from "./class-labels.mjs";
 import { globalBridgeDifferencePaths, validateGlobalBridgeDifference } from "./global-bridge-difference.mjs";
@@ -246,6 +247,8 @@ export function differenceMetadata(row,profile) {
     assert.equal(row.path, concatLimit);
     assert.deepEqual([row.phase, row.type, row.includes, row.modes],
       ["positive", null, [], ["sloppy", "strict"]]);
+  } else if (profile === "smSuperSequence") {
+    validateSuperSequence(row,profile);
   } else if (profile === "smSuperOrder") {
     validateSuperOrder(row,profile);
   } else if (profile === "classLabels") {
@@ -625,6 +628,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
   for (const path of byPath.keys()) {
     assert.ok(!regExpBufferDifferences.includes(path),"unexpected buffer assertion credit " + path);
     assert.ok(!legacyRegExpDifferences.includes(path),"unexpected legacy RegExp credit " + path);
+    assert.notEqual(path,superSequencePath,"unexpected super assignment credit");
     assert.notEqual(path,superOrderPath,"unexpected super call credit");
     assert.ok(!classLabelDifferences.includes(path),"unexpected class label credit");
     assert.ok(!globalBridgeDifferencePaths.includes(path),"unexpected global declaration credit");

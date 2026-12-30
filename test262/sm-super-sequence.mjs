@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { Script } from "node:vm";
-import { makeObserver } from "./try-flow.mjs";
+import { sha256 } from "./inventory.mjs";
+import { scriptContext } from "./realm.mjs";
 import { observeClassThrows } from "./sm-class-loop.mjs";
 
 const cases = new Map([
@@ -9,7 +10,7 @@ const cases = new Map([
 
 const expected = [1,2,5,0,undefined,true,"Of course, of course!"];
 
-export const smSuperSequence = makeObserver(cases,(ctx,{path},mode,spec) => {
+function monitor(ctx,{path},spec) {
   const events = [], values = [];
   let owner, base, getterReceiver;
   const originalSet = ctx.Object.setPrototypeOf;
@@ -93,11 +94,17 @@ export const smSuperSequence = makeObserver(cases,(ctx,{path},mode,spec) => {
     events.push(k);
     return got;
   }});
-  return result => {
+  return (result,stopped) => {
     ctx.Object.setPrototypeOf = originalSet;
     ctx.Object.defineProperty = originalDefine;
     finishThrows();
     assert.equal(result,undefined,path);
+    if (stopped) {
+      assert.deepEqual(values,[1,2],path);
+      assert.deepEqual(events,["try","sever","reset","sever","same","reset","same","sever"],path);
+      assert.equal(getterReceiver,undefined,path);
+      return;
+    }
     assert.equal(values.length,spec.probes,path);
     assert.deepEqual(values,expected,path);
     assert.deepEqual(events,["try","sever","reset","sever","same","reset","same","sever",
@@ -120,4 +127,82 @@ export const smSuperSequence = makeObserver(cases,(ctx,{path},mode,spec) => {
     }
     assert.equal("prop2" in x,false,path);
   };
-});
+}
+
+export const superSequencePath = "test/staging/sm/class/superPropOrdering.js";
+export const superSequenceDigest = cases.get(superSequencePath).sha256;
+export const superSequenceMessage = "Cannot set properties of null (setting 'prop')";
+
+export function validateSuperSequence(row,profile) {
+  const {path} = row;
+  assert.equal(path,superSequencePath);
+  const record = cases.get(path);
+  assert.equal(profile,record.profile,path);
+  assert.equal(row.sha256,record.sha256,path);
+  assert.deepEqual([row.phase,row.type,row.flags,row.features,row.includes,row.harness,row.modes],
+    ["positive",null,[],[],[],["assert.js","sta.js"],["sloppy","strict"]],path);
+}
+
+function stoppedState(ctx,path) {
+  const read = name => new Script(name).runInContext(ctx,{timeout:1000});
+  const instance = read("instance"), owner = read("derived").prototype, base = read("base").prototype;
+  assert.equal(Object.getPrototypeOf(instance),owner,path);
+  assert.equal(Object.getPrototypeOf(owner),null,path);
+  assert.equal(Object.getPrototypeOf(base),ctx.Object.prototype,path);
+  assert.equal(Object.getPrototypeOf(read("derived")),read("base"),path);
+  assert.equal(Object.hasOwn(base,"method"),true,path);
+  assert.equal(typeof base.method,"function",path);
+  assert.deepEqual(Reflect.ownKeys(instance),["methodCalled"],path);
+  const count = Object.getOwnPropertyDescriptor(instance,"methodCalled");
+  assert.equal(count.value,2,path);
+  assert.ok(count.enumerable && count.configurable && count.writable,path);
+  for (const key of ["prop","prop1","prop2","piggy","horse"]) {
+    assert.equal(key in instance,false,path);
+    assert.equal(key in base,false,path);
+  }
+}
+
+export function observeSuperSequence(row,source,harness,mode) {
+  const {path} = row;
+  validateSuperSequence(row,"smSuperSequence");
+  assert.equal(sha256(source),row.sha256,path);
+  assert.ok(row.modes.includes(mode),path);
+  const spec = cases.get(path);
+  const strict = mode === "strict";
+  const prefix = strict ? '"use strict";\n' : "";
+  const options = {timeout:1000};
+  const init = () => {
+    const ctx = scriptContext({codeGeneration:{strings:false,wasm:false}});
+    for (const name of row.harness)
+      new Script(harness.get(name),{filename:name}).runInContext(ctx,options);
+    return ctx;
+  };
+  // The unchanged original and the monitored copy must stop at the
+  // same assignment and in the same state after the third sever.
+  for (const hooked of [false,true]) {
+    const ctx = init();
+    const finish = hooked ? monitor(ctx,row,spec) : undefined;
+    const original = new Script(prefix + source,{filename:path});
+    const type = ctx.TypeError;
+    const frame = "at derived.testElemAssign (" + path + ":" + (strict ? 34 : 33) + ":38)";
+    const caller = "at " + path + ":" + (strict ? 91 : 90) + ":10";
+    assert.throws(() => original.runInContext(ctx,options),e =>
+      e instanceof type && Object.getPrototypeOf(e) === type.prototype && e.constructor === type &&
+      e.message === superSequenceMessage && e.stack.includes(frame) && e.stack.includes(caller),path);
+    finish?.(undefined,true);
+    stoppedState(ctx,path);
+  }
+
+  // Independent control only. ES2025 MakeSuperPropertyReference records
+  // the current base before ruin(), and PutValue uses that saved base
+  // with the original receiver. A false [[Set]] in strict code also throws.
+  const assignment = 'super["prop"] = ruin();';
+  assert.equal(source.split(assignment).length,2,path);
+  const control = source.replace(assignment,
+    'const saved = Object.getPrototypeOf(derived.prototype);' +
+    'if (!Reflect.set(saved,"prop",ruin(),this)) throw new TypeError();');
+  const ctx = init();
+  const finish = monitor(ctx,row,spec);
+  finish(new Script(prefix + control,{filename:"control/"+path}).runInContext(ctx,options),false);
+  return 1;
+}

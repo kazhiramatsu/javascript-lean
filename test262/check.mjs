@@ -98,6 +98,7 @@ import { targetSite } from "./temporal-target.mjs";
 import { timeRetrySite } from "./temporal-time-retry.mjs";
 import { transferSite } from "./temporal-transfer.mjs";
 import { zoneBagSite } from "./temporal-zone-bag.mjs";
+import { superSequencePath, validateSuperSequence, superSequenceMessage, observeSuperSequence } from "./sm-super-sequence.mjs";
 import { superOrderPath, validateSuperOrder, superOrderMessage, observeSuperOrder } from "./sm-super-order.mjs";
 import { classLabelDifferences, validateClassLabelDifference, observeClassLabelDifference } from "./class-labels.mjs";
 import { globalBridgeDifferencePaths, validateGlobalBridgeDifference, observeGlobalBridgeDifference } from "./global-bridge-difference.mjs";
@@ -15904,6 +15905,7 @@ export function route(row, profile) {
     return generatorResourceMetadata(row,profile);
   if (profile.startsWith("asyncDispose") || disposeSite(row.path)) return asyncDisposeMetadata(row,profile);
   if (profile === "keyedResume" || profile === "keyedResumeMetadata") resumeMetadata(row,profile);
+  if (profile === "smSuperSequence" || row.path === superSequencePath) return validateSuperSequence(row,profile);
   if (profile === "smSuperOrder" || row.path === superOrderPath) return validateSuperOrder(row,profile);
   if (row.path === casePlanePath || profile === "stringCasePlane") return casePlaneMetadata(row,profile);
   if (localeCaseProfile(profile) || profile === "stringLocaleUnicode" || localeCaseSite(row.path)) return localeCaseMetadata(row,profile);
@@ -16789,6 +16791,7 @@ function inputs(inventory, targets) {
       assert.equal(deferredDifference(path),null,"reserved deferred module disagreement");
       assert.ok(!exportedResource(path),"reserved resource export disagreement " + path);
       assert.notEqual(path,exportConflict,"reserved source export disagreement");
+      assert.notEqual(path,superSequencePath,"reserved super assignment disagreement");
       assert.notEqual(path,superOrderPath,"reserved super call disagreement");
       assert.ok(!classLabelDifferences.includes(path),"reserved class label disagreement");
       assert.ok(!globalBridgeDifferencePaths.includes(path),"reserved global declaration disagreement");
@@ -17125,6 +17128,7 @@ export function observe({ row, source, profile }, harness) {
     "special Intl option reads require a separate route");
   assert.notEqual(row.path,fallbackRealm,"fallback symbol disagreement requires isolated observation");
   assert.ok(!tailPositionPath(row.path), "strict tail position needs isolated observation");
+  assert.notEqual(row.path,superSequencePath,"super assignment disagreement requires isolated observation");
   assert.notEqual(row.path,superOrderPath,"super call disagreement requires isolated observation");
   assert.ok(!classLabelDifferences.includes(row.path), "class label disagreement requires isolated observation");
   assert.ok(!globalBridgeDifferencePaths.includes(row.path), "global declaration disagreement requires isolated observation");
@@ -18188,6 +18192,7 @@ export function disagreements(inventory, cases, manifest) {
       throwTypeHelper: ["positive", null, "Test262Error"],
       classElements: ["positive", null, "parse SyntaxError"],
       unicodeDeclarations: ["positive", null, "parse SyntaxError"],
+      smSuperSequence: ["positive", null, "TypeError"],
       smSuperOrder: ["positive", null, "TypeError"],
       classLabels: ["positive", null, "SyntaxError"],
       globalBridge: ["positive", null, "Test262Error"],
@@ -18271,6 +18276,9 @@ export function disagreements(inventory, cases, manifest) {
     } else if (profile === "moduleLive") {
       assert.equal(message, undefined);
       assert.deepEqual(files, [...linkDiagnostics.keys()].sort());
+    } else if (profile === "smSuperSequence") {
+      assert.deepEqual(files,[superSequencePath]);
+      assert.equal(message,superSequenceMessage);
     } else if (profile === "smSuperOrder") {
       assert.deepEqual(files,[superOrderPath]);
       assert.equal(message,superOrderMessage);
@@ -18490,6 +18498,10 @@ export function disagreements(inventory, cases, manifest) {
 export function observeDisagreement({ row, source, profile, dependencies }, harness) {
   route(row, profile);
   assert.ok(!noDiagnostic.includes(row.path), row.path);
+  if (profile === "smSuperSequence") {
+    validateSuperSequence(row,profile);
+    return row.modes.reduce((n,mode) => n + observeSuperSequence(row,source,harness,mode),0);
+  }
   if (profile === "smSuperOrder") {
     validateSuperOrder(row,profile);
     return row.modes.reduce((n,mode) => n + observeSuperOrder(row,source,harness,mode),0);
@@ -20224,10 +20236,12 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     if (!proofOnly && [intlLocalePath,intlVariantsPath,intlGetterOrderPath,shadowConfigPath,shadowOrdinaryPath,shadowExportPath].includes(row.path)) continue;
     if (!proofOnly && intlTagAliasProfile(row.path) === "intlTagAliasYes") continue;
     if (!proofOnly && globalBridgeDifferencePaths.includes(row.path)) continue;
+    if (!proofOnly && row.path === superSequencePath) continue;
     if (!proofOnly && row.path === superOrderPath) continue;
     if (!proofOnly && classLabelDifferences.includes(row.path)) continue;
     if (!proofOnly && tailPositionPath(row.path)) continue;
     const exact = (proofOnly && tailPositionPath(row.path) && "tailPositionStrict") ||
+      (proofOnly && row.path === superSequencePath && "smSuperSequence") ||
       (proofOnly && row.path === superOrderPath && "smSuperOrder") ||
       (proofOnly && classLabelDifferences.includes(row.path) && "classLabels") ||
       (proofOnly && globalBridgeDifferencePaths.includes(row.path) && "globalBridge") ||
