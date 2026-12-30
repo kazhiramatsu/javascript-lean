@@ -55090,5 +55090,8 @@
   ],
   "smStrictProperties": [
     "test/staging/sm/strict/11.1.5.js"
+  ],
+  "intlDurationOpts": [
+    "test/intl402/DurationFormat/constructor-options-defaults.js"
   ]
 }
