@@ -250,7 +250,7 @@ const groups = {
   ReplayPromiseDictionaryGate: ["PromiseDictionaryGate"],
   ReplayShadowBase: ["ShadowBase","ShadowBaseProperty","ShadowBaseCtor"],
   ReplayPromiseDictionaryAbrupt: ["PromiseDictionaryAbrupt"],
-  ReplayShadowGate: ["ShadowGate","ShadowGateCtor"],
+  ReplayShadowGate: ["ShadowGate","ShadowGateCtor","ShadowExport"],
   ReplayPromiseDictionaryTypes: ["PromiseDictionaryTypes"],
   ReplayShadowEval: ["ShadowEval","ShadowEvalOther"],
   ReplayPromiseDictionaryElements: ["PromiseDictionaryElements"],

@@ -22,7 +22,7 @@ for (const family of families) {
     registry.set(path,{family,record});
   }
 }
-export const shadowFeature = profile => typeof profile === "string" && profile.startsWith("shadow");
+export const shadowFeature = profile => typeof profile === "string" && profile.startsWith("shadow") && profile !== "shadowExport";
 export const shadowProfile = path => registry.get(path)?.record.profile;
 export const shadowPaths = profile => [...registry.keys()].filter(p => shadowProfile(p) === profile).sort();
 

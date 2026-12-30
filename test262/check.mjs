@@ -28,6 +28,7 @@ import { keyDiagnostics, keyFiles, keyProfile, observeKeyDifference } from "./ke
 import { validateUnrelated, observeUnrelated } from "./string-edition.mjs";
 import { metaPath, metaProfile, validateMeta } from "./import-meta.mjs";
 import { concatProfile, concatPath, concatMetadata, concatStepPath, concatStepMessage, validateConcatStep } from "./iterator-concat.mjs";
+import { shadowExportPath, shadowExportProfile, validateShadowExport, observeShadowExport, message as shadowExportFailure } from "./shadow-export.mjs";
 import { shadowFeature, shadowRealmProfile, shadowRealmMetadata, observeShadow } from "./shadow-runtime.mjs";
 import { immutableFeature, typedImmutableProfile, typedImmutableMetadata,
   observeImmutable } from "./immutable-runtime.mjs";
@@ -7914,6 +7915,7 @@ const profiles = {
   shadowBaseProperty: { phase: "positive", template: "ShadowBaseProperty", includes: ["propertyHelper.js"] },
   shadowBaseCtor: { phase: "positive", template: "ShadowBaseCtor", includes: ["isConstructor.js"] },
   promiseDictionaryAbrupt: { phase: "positive", template: "PromiseDictionaryAbrupt", includes: ["asyncHelpers.js"] },
+  shadowExport: { phase: "positive", template: "ShadowExport" },
   shadowGate: { phase: "positive", template: "ShadowGate" },
   shadowGateCtor: { phase: "positive", template: "ShadowGateCtor", includes: ["isConstructor.js"] },
   promiseDictionaryTypes: { phase: "positive", template: "PromiseDictionaryTypes", includes: ["asyncHelpers.js"] },
@@ -10894,6 +10896,7 @@ export function route(row, profile) {
   }
   if (profile === "regExpGlobalPrint" || row.path === arrayPrintPath) printMetadata(row,profile);
   if (concatProfile(profile) || concatPath(row.path)) concatMetadata(row,profile);
+  if (profile === "shadowExport" || shadowExportProfile(row.path)) return validateShadowExport(row,profile);
   if (shadowFeature(profile) || shadowRealmProfile(row.path)) return shadowRealmMetadata(row,profile);
   if (immutableFeature(profile) || typedImmutableProfile(row.path)) return typedImmutableMetadata(row,profile);
   if (upsertProfile(profile) || upsertPath(row.path)) upsertMetadata(row,profile);
@@ -11523,6 +11526,7 @@ function inputs(inventory, targets) {
       assert.ok(!exportedResource(path),"reserved resource export disagreement " + path);
       assert.notEqual(path,exportConflict,"reserved source export disagreement");
       assert.notEqual(path,wideDuration,"reserved large duration disagreement");
+      assert.notEqual(path,shadowExportPath,"reserved export-name disagreement");
       assert.notEqual(path,usingConstantDifference,"reserved await using assignment disagreement");
       assert.notEqual(path,disposeDifference,"reserved async iterator disposal disagreement");
       assert.ok(!evalPaths.has(path), "reserved eval disagreement " + path);
@@ -11808,6 +11812,7 @@ function requireCallerFeature() {
 
 export function observe({ row, source, profile }, harness) {
   assert.ok(!concatProfile(profile) && !concatPath(row.path), "Iterator.concat needs the separate native runtime");
+  assert.ok(profile !== "shadowExport" && row.path !== shadowExportPath, "ShadowRealm discrepancy requires its isolated child");
   assert.ok(!shadowFeature(profile) && !shadowRealmProfile(row.path), "ShadowRealm requires its isolated child");
   assert.ok(!immutableFeature(profile) && !typedImmutableProfile(row.path), "immutable buffers need their native runtime");
   assert.ok(!upsertProfile(profile) && !upsertPath(row.path), "upsert needs the separate native runtime");
@@ -12164,6 +12169,7 @@ export function disagreements(inventory, cases, manifest) {
       stackAccessAround: ["positive", null, "TypeError"],
       stackAccessPair: ["positive", null, "TypeError"],
       mathSumClose: ["positive", null, "Test262Error"],
+      shadowExport: ["positive", null, "Test262Error"],
       usingConstantAsync: ["positive", null, "Test262Error"],
       asyncDisposeReturn: ["positive", null, "Test262Error"],
       asyncEvalParams: ["positive", null, "double $DONE"],
@@ -12233,6 +12239,9 @@ export function disagreements(inventory, cases, manifest) {
     } else if (profile.startsWith("mathSum")) {
       assert.deepEqual(files,mathSumPaths(profile));
       assert.deepEqual([observed,message],mathSumDiagnostic(profile));
+    } else if (profile === "shadowExport") {
+      assert.deepEqual(files,[shadowExportPath]);
+      assert.equal(message,shadowExportFailure);
     } else if (profile === "usingConstantAsync") {
       assert.deepEqual(files,[usingConstantDifference]);
       assert.equal(message,usingConstantFailure);
@@ -12398,6 +12407,7 @@ export function observeDisagreement({ row, source, profile, dependencies }, harn
   if (profile === "uint8Limit") return observeUint8LimitDifference({row,source,profile},harness);
   if (stackAccessProfile(row.path)) return observeStackAccessAbsent({row,source,profile},harness);
   if (mathSumProfile(row.path)) return observeMathSumAbsent({row,source,profile},harness);
+  if (profile === "shadowExport") return observeShadowExport({row,source,profile},harness);
   if (profile === "usingConstantAsync") return observeUsingConstantDifference({row,source,profile},harness);
   if (profile === "asyncDisposeReturn") return observeDisposeDifference({row,source,profile},harness);
   if (profile === "bufferSlice") return observeEmptyShared({row,source,profile},harness);
@@ -12588,7 +12598,8 @@ export async function prove(work, worker = 0, onProgress = () => {}, jobs = 1) {
 const usesCache = c => isReuse(c.profile) || isOnce(c.profile);
 
 export function ordinaryScript(c) {
-  return !shadowFeature(c.profile) && !shadowRealmProfile(c.row.path) &&
+  return c.profile !== "shadowExport" && c.row.path !== shadowExportPath &&
+    !shadowFeature(c.profile) && !shadowRealmProfile(c.row.path) &&
     !immutableFeature(c.profile) && !typedImmutableProfile(c.row.path) &&
     !atomicRetryProfile(c.profile) && !atomicAgentProfile(c.profile) && !concatProfile(c.profile) && !upsertProfile(c.profile) && !temporalProfile(c.profile) &&
     !dormant(c.profile) && !usesCache(c) && !activeImport(c.profile) && !synchronousOptions(c.profile) &&
@@ -12966,7 +12977,7 @@ export function selectorFor(kind) {
   if (["typedSetCoerce"].includes(kind)) return "test262/SuggestTypedStatic.lean";
   if (["typedSetResize"].includes(kind)) return "test262/SuggestTypedStatic.lean";
   if (["typedSetCastResize"].includes(kind)) return "test262/SuggestTypedStatic.lean";
-  if (shadowFeature(kind)) return "test262/SuggestShadowRealm.lean";
+  if (shadowFeature(kind) || kind === "shadowExport") return "test262/SuggestShadowRealm.lean";
   if (immutableFeature(kind)) return "test262/SuggestTypedStatic.lean";
   if (["typedChangePreserves","typedSetSameResize","typedSliceCast","typedSetRetry",
       "typedNaNCopy","typedNaNOrigin","typedNaNCompare"].includes(kind)) return "test262/SuggestTypedStatic.lean";
@@ -13425,7 +13436,8 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     // The manual selector may validate a reviewed Lean-only source.
     // Regular discovery still excludes the entire noDiagnostic manifest.
     const dictionary = proofOnly && proposalProfile(row.path);
-    const exact = shadowRealmProfile(row.path) ||
+    if (!proofOnly && row.path === shadowExportPath) continue;
+    const exact = shadowExportProfile(row.path) || shadowRealmProfile(row.path) ||
       (row.path === "test/built-ins/Promise/try/prop-desc.js" ? "promiseDictionarySurfaceTry" : null) ||
       (dictionary && dictionary.startsWith("promiseDictionary") && dictionary);
     if (exact) {

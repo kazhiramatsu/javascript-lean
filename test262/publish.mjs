@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { diagnosticProfile, diagnosticReason } from "./diagnostics.mjs";
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { shadowExportPath } from "./shadow-export.mjs";
 import { usingConstantDifference } from "./using-constant-difference.mjs";
 import { disposeDifference } from "./async-dispose.mjs";
 import { evalPaths, evalDifferences } from "./eval-arguments.mjs";
@@ -396,6 +397,14 @@ export function differences(summary, rows) {
       "| [`arg-length-near-integer-limit.js`](" + link + concatLimit + ") | " + limit[0].modes.join(", ") +
       " | Normal completion after catching the getter exception | Test262Error from assert.throws |");
   }
+  if (normal.some(r => r.path === shadowExportPath)) {
+    lines.push("", "## ShadowRealm export names", "",
+      "The [importValue test](" + link + shadowExportPath + ") expects a TypeError for an object export name. " +
+      "The [proposal](https://tc39.es/proposal-shadowrealm/#sec-shadowrealm.prototype.importvalue) " +
+      "checks its type after converting the specifier. Node.js 25.2.1 with `--harmony-shadow-realm` " +
+      "calls the name's toString method and propagates its exception. The observer checks the two " +
+      "distinct exceptions and the conversion order in both Script modes.");
+  }
   if (normal.some(r => r.path === usingConstantDifference)) {
     lines.push("", "## Assignment to an await using loop variable", "",
       "The [for-of test](" + link + usingConstantDifference + ") assigns to an immutable binding. " +
@@ -772,7 +781,7 @@ export function differences(summary, rows) {
     "| Upstream source | Modes | Expected and proved | Node.js |", "| --- | --- | --- | --- |");
   for (const r of normal) {
     if (stackAccessProfile(r.path) || typedImmutableUint8Profile(r.path) || uint8LimitDifference(r.path) || r.path === emptySharedPath || r.path === atomicLockFreePath || r.path === annexNestedPath || exportedResource(r.path) || atomicCapturedProfile(r.path) || atomicRevalidateDifference(r.path) || withResizeDifference(r.path) || deferredCallPath(r.path) || r.path === bindingPath || r.path === typedPath ||
-        r.path === usingConstantDifference || r.path === disposeDifference || r.path === wideDuration || r.path === concatStepPath || r.path === uninitializedDelete || datePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
+        r.path === shadowExportPath || r.path === usingConstantDifference || r.path === disposeDifference || r.path === wideDuration || r.path === concatStepPath || r.path === uninitializedDelete || datePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
         r.path === concatLimit || environmentChange(r.path) || keyProfile(r.path) || changedProperty(r.path) ||
         publicationPath(r.path) || callTailPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || mathSumProfile(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
         proxyWithDiagnostics.has(r.path)) continue;
