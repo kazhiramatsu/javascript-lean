@@ -5546,8 +5546,15 @@ const modules = [
   "Test262TemporalValueOfSyntax", "Test262TemporalValueOfRealm", "Test262TemporalValueOfFrame",
   "Test262TemporalValueOfBind", "Test262TemporalValueOfCoercion", "Test262TemporalValueOfRun",
   "Test262TemporalValueOfRead", "Test262TemporalValueOf",
+  "Test262GlobalHelperSites", "Test262GlobalHelperProbe", "Test262GlobalHelper",
+  "ObjectIntlRelative", "ObjectIntlRelativeSteps", "ObjectIntlRelativeCoercion",
+  "Test262IntlRelativeCtor", "Test262IntlRelativeInput", "Test262IntlRelativeCoerce",
+  "Test262IntlRelativeCalls", "Test262IntlRelativeRejectRead", "Test262IntlRelativeRejectProof",
+  "Test262IntlRelativeRejectRun", "Test262IntlRelative",
 ];
 const checks = [
+  "Test262IntlRelativeTests",
+  "Test262GlobalHelperTests",
   "Test262TemporalValueOfTests",
   "Test262GlobalSelectedTests",
   "Test262IntlSupportedEmptyTests",
@@ -8332,6 +8339,7 @@ const profiles = {
   globalBridge: { phase: "positive", template: "GlobalBridge" },
   globalSelected: { phase: "positive", template: "GlobalSelected" },
   globalSelectedEval: { phase: "positive", template: "GlobalSelectedEval" },
+  globalHelper: { phase: "positive", template: "GlobalHelper", includes: ["propertyHelper.js"] },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -9473,6 +9481,7 @@ const profiles = {
   intlLocaleRangeVariants: { phase: "positive", template: "IntlLocaleRangeVariants" },
   intlSupportedEmpty: { phase: "positive", template: "IntlSupportedEmpty" },
   intlSupportedEmptyArray: { phase: "positive", template: "IntlSupportedEmptyArray", includes: ["compareArray.js"] },
+  intlRelative: { phase: "positive", template: "IntlRelative" },
   intlProperty: { phase: "positive", template: "IntlProperty", includes: ["propertyHelper.js"] },
   arrayPrepare: { phase: "positive", template: "ArrayPrepare" },
   regExpWide: { phase: "positive", template: "RegExpWide" },
@@ -10575,6 +10584,12 @@ function methodEdition(path) {
 }
 
 const intlFeaturePaths = new Map([
+  ["test/intl402/RelativeTimeFormat/prototype/format/unit-invalid.js","intlRelative"],
+  ["test/intl402/RelativeTimeFormat/prototype/format/value-non-finite.js","intlRelative"],
+  ["test/intl402/RelativeTimeFormat/prototype/format/value-symbol.js","intlRelative"],
+  ["test/intl402/RelativeTimeFormat/prototype/formatToParts/unit-invalid.js","intlRelative"],
+  ["test/intl402/RelativeTimeFormat/prototype/formatToParts/value-non-finite.js","intlRelative"],
+  ["test/intl402/RelativeTimeFormat/prototype/formatToParts/value-symbol.js","intlRelative"],
   ["test/intl402/DurationFormat/supportedLocalesOf/branding.js","intlSupportedEmpty"],
   ["test/intl402/ListFormat/constructor/supportedLocalesOf/branding.js","intlSupportedEmpty"],
   ["test/intl402/ListFormat/constructor/supportedLocalesOf/options-toobject.js","intlSupportedEmpty"],
@@ -10745,7 +10760,7 @@ const intlFeaturePaths = new Map([
   ["test/intl402/PluralRules/undefined-newtarget-throws.js","intlConstructionHelper"],
 ]);
 const intlFeatureProfiles = new Set(intlFeaturePaths.values());
-const intlProfiles = new Set(["intlSupportedEmpty","intlSupportedEmptyArray","intlLocaleRange","intlLocaleRangeWeek","intlLocaleRangeVariants","intlLanguageTags","intlLanguageTagsTable","intlLocaleErrors","intlDisplayErrors","intlResolved","intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
+const intlProfiles = new Set(["intlRelative","intlSupportedEmpty","intlSupportedEmptyArray","intlLocaleRange","intlLocaleRangeWeek","intlLocaleRangeVariants","intlLanguageTags","intlLanguageTagsTable","intlLocaleErrors","intlDisplayErrors","intlResolved","intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
 
 function validateIntl(row,profile) {
   if (intlFeaturePaths.has(row.path) || intlFeatureProfiles.has(profile))
@@ -10774,7 +10789,7 @@ function validateIntl(row,profile) {
     assert.deepEqual(row.flags,[],row.path);
     return;
   }
-  if (profile === "intlSupportedEmpty" || profile === "intlSupportedEmptyArray") {
+  if (profile === "intlRelative" || profile === "intlSupportedEmpty" || profile === "intlSupportedEmptyArray") {
     assert.deepEqual(row.features,["Intl." + row.path.split("/")[2]],row.path);
     assert.deepEqual(row.flags,[],row.path);
     return;
@@ -14107,6 +14122,7 @@ export function selectorFor(kind) {
   if (["globalLayer","globalLayerSloppy"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalBridge"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalSelected","globalSelectedEval"].includes(kind)) return "test262/SuggestScalar.lean";
+  if (["globalHelper"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";

@@ -52530,5 +52530,19 @@
     "test/built-ins/Temporal/PlainTime/prototype/valueOf/basic.js",
     "test/built-ins/Temporal/PlainYearMonth/prototype/valueOf/basic.js",
     "test/built-ins/Temporal/ZonedDateTime/prototype/valueOf/basic.js"
+  ],
+  "globalHelper": [
+    "test/language/global-code/decl-func.js",
+    "test/language/global-code/decl-var.js",
+    "test/language/global-code/script-decl-func.js",
+    "test/language/global-code/script-decl-var.js"
+  ],
+  "intlRelative": [
+    "test/intl402/RelativeTimeFormat/prototype/format/unit-invalid.js",
+    "test/intl402/RelativeTimeFormat/prototype/format/value-non-finite.js",
+    "test/intl402/RelativeTimeFormat/prototype/format/value-symbol.js",
+    "test/intl402/RelativeTimeFormat/prototype/formatToParts/unit-invalid.js",
+    "test/intl402/RelativeTimeFormat/prototype/formatToParts/value-non-finite.js",
+    "test/intl402/RelativeTimeFormat/prototype/formatToParts/value-symbol.js"
   ]
 }
