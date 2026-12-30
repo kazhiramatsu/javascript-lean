@@ -71,6 +71,7 @@ structure Updated (r : Host) (p : Params) (initial : DateValue) (k : ObjectId)
   slot : Held r p b t (put store j p.system) j
   saved : Held r p initial t (put store j p.system) k
   previous : Held r p a t (put store j p.system) i
+  binding : Bound x j
   helper : Observed p b (x.expected p (read p initial))
   kept : w.extendsHeap t
 
@@ -90,7 +91,7 @@ theorem update (live : Live r p w) (orig : Held r p initial w store k)
   exact ⟨t,j,orig,here,here.lookup live,live.before.fields.live.global.site.callable,
     (here.keep ex).accepts _,readAll node ok.1.1,answer,⟨u,made,projection⟩,
     ⟨old,first⟩,(assigned p store made).keep et,(orig.keep more).other first,
-    (here.keep more).other old,passed,more⟩
+    (here.keep more).other old,bound x j,passed,more⟩
 
 def all (p : Params) (initial a : DateValue) : List Action → Bool
   | [] => true

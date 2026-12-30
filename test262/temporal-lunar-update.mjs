@@ -53,7 +53,7 @@ export function observeLunarUpdate(row,script,ctx) {
       assert.equal(bag.timeZone,zoned?"UTC":undefined,path);
       const first = instance(fn,self,args);
       assert.deepEqual(stamp(first),[bag.year,bag.month,bag.monthCode??first.monthCode,...(ym?[]:[bag.day])],path);
-      trace = {bag,first,original:stamp(first),current:first,step:0};
+      trace = {bag,first,original:stamp(first),current:first,step:0,results:[]};
       return first;
     });
     wrap(C.prototype,"with",(fn,self,args)=>{
@@ -91,6 +91,7 @@ export function observeLunarUpdate(row,script,ctx) {
       assert.deepEqual(Array.from(args).slice(1),[...fields,...clock,name+" (after setting "+part+")",
         ...(ym?[undefined,undefined,null]:[])],path);
       const result = Reflect.apply(fn,self,args);
+      trace.results.push(trace.next);
       trace.current = trace.next;
       trace.plain = trace.next = undefined;
       if (++trace.step === updates.length) {
@@ -108,6 +109,13 @@ export function observeLunarUpdate(row,script,ctx) {
     for (const [i,key] of keys.entries()) assert.equal(cases[key],visits[i].bag,path);
     assert.equal(lexical(ctx,"name"),keys.at(-1),path);
     assert.equal(lexical(ctx,"result"),visits.at(-1).bag,path);
+    const scriptVar = calendar === "dangi" && (family === "PlainDate" || ym);
+    for (const [i,field] of updates.entries()) {
+      const id = "afterWith"+field[0].toUpperCase()+field.slice(1);
+      assert.equal(Object.hasOwn(ctx,id),scriptVar,path);
+      if (scriptVar) assert.equal(lexical(ctx,id),visits.at(-1).results[i],path);
+      else assert.equal(lexical(ctx,"typeof "+id),"undefined",path);
+    }
   } finally {
     for (const restore of undo.reverse()) restore();
   }

@@ -479,6 +479,7 @@ const groups = {
   ReplayHarnessRoster: ["HarnessRoster"],
   ReplayHarnessColumns: ["HarnessColumns"],
   ReplayHarnessFacts: ["HarnessFactsHex","HarnessFactsNaN","HarnessFactsLimit","HarnessFactsLocale"],
+  ReplayHarnessDates: ["HarnessDates"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],
