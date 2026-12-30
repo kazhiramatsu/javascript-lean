@@ -53011,5 +53011,27 @@
   "intlFallbackRealm": [],
   "derivedReturn": [
     "test/language/statements/class/definition/this-access-restriction-2.js"
+  ],
+  "intlSegments": [
+    "test/intl402/Segmenter/prototype/segment/containing/branding.js",
+    "test/intl402/Segmenter/prototype/segment/containing/prop-desc.js",
+    "test/intl402/Segmenter/prototype/segment/name_of_symbol_iterator.js"
+  ],
+  "intlSegmentsProperty": [
+    "test/intl402/Segmenter/prototype/segment/containing/length.js",
+    "test/intl402/Segmenter/prototype/segment/containing/name.js"
+  ],
+  "regExpReceiver": [
+    "test/staging/sm/RegExp/match-this.js",
+    "test/staging/sm/RegExp/replace-this.js",
+    "test/staging/sm/RegExp/search-this.js",
+    "test/staging/sm/RegExp/split-this.js"
+  ],
+  "asyncClassSuper": [
+    "test/language/statements/class/definition/methods-async-super-call-body.js",
+    "test/language/statements/class/definition/methods-async-super-call-param.js"
+  ],
+  "classPromise": [
+    "test/language/statements/class/definition/class-method-returns-promise.js"
   ]
 }

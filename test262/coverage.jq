@@ -1081,6 +1081,8 @@ def regularExpressionsAndScopes:
   and .profiles.asyncAwaitOrder.files >= 3 and .profiles.asyncAwaitOrder.variants == 2 * .profiles.asyncAwaitOrder.files
   and .profiles.derivedThis.files >= 3 and .profiles.derivedThis.variants == 2 * .profiles.derivedThis.files
   and .profiles.derivedReturn.files >= 1 and .profiles.derivedReturn.variants == 2 * .profiles.derivedReturn.files
+  and .profiles.asyncClassSuper.files >= 2 and .profiles.asyncClassSuper.variants == 2 * .profiles.asyncClassSuper.files
+  and .profiles.classPromise.files >= 1 and .profiles.classPromise.variants == 2 * .profiles.classPromise.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -1271,6 +1273,8 @@ def functionsAndEnvironments:
   and .profiles.intlLegacy.files >= 6 and .profiles.intlLegacy.variants == 2 * .profiles.intlLegacy.files
   and .profiles.intlFallback.files >= 5 and .profiles.intlFallback.variants == 2 * .profiles.intlFallback.files
   and .profiles.intlFallbackProperty.files >= 2 and .profiles.intlFallbackProperty.variants == 2 * .profiles.intlFallbackProperty.files
+  and .profiles.intlSegments.files >= 3 and .profiles.intlSegments.variants == 2 * .profiles.intlSegments.files
+  and .profiles.intlSegmentsProperty.files >= 2 and .profiles.intlSegmentsProperty.variants == 2 * .profiles.intlSegmentsProperty.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files
@@ -1652,6 +1656,7 @@ def callbacksAndDescriptors:
   and .profiles.emojiSetsNew.files >= 5 and .profiles.emojiSetsNew.variants == 2 * .profiles.emojiSetsNew.files
   and .profiles.speciesMeta.files >= 2 and .profiles.speciesMeta.variants == 2 * .profiles.speciesMeta.files
   and .profiles.speciesIdentity.files >= 3 and .profiles.speciesIdentity.variants == 2 * .profiles.speciesIdentity.files
+  and .profiles.regExpReceiver.files >= 4 and .profiles.regExpReceiver.variants == 2 * .profiles.regExpReceiver.files
   and .profiles.descriptorFlow.files >= 18 and .profiles.descriptorFlow.variants == 2 * .profiles.descriptorFlow.files
   and .profiles.descriptorFlowHelper.files >= 14 and .profiles.descriptorFlowHelper.variants == 2 * .profiles.descriptorFlowHelper.files
   and .profiles.statementPair.files >= 32 and .profiles.statementPair.variants == 2 * .profiles.statementPair.files
@@ -3040,7 +3045,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 13619 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 13631 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1

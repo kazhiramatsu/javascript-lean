@@ -6,6 +6,7 @@ import { relationBrandMetadata, monitorRelationBrand } from "./async-relation-br
 import { literalSuperMetadata, monitorLiteralSuper } from "./async-literal-super.mjs";
 import { asyncAwaitReactionMetadata, monitorAsyncAwaitReaction } from "./async-await-reaction.mjs";
 import { asyncAwaitOrderMetadata, monitorAsyncAwaitOrder } from "./async-await-order.mjs";
+import { asyncClassSuperMetadata, monitorAsyncClassSuper } from "./async-class-super.mjs";
 import { asyncTargetUnaryMetadata, monitorAsyncTargetUnary } from "./async-target-unary.mjs";
 import { privateCallMetadata, monitorPrivateCall } from "./async-private-call.mjs";
 import assert from "node:assert/strict";
@@ -121,6 +122,7 @@ export function observeAsync(cases, harness) {
       literalSuper: literalSuperMetadata(row,profile,source),
       awaitReaction: asyncAwaitReactionMetadata(row,profile,source),
       awaitOrder: asyncAwaitOrderMetadata(row,profile,source),
+      classSuper: asyncClassSuperMetadata(row,profile,source),
       targetUnary: asyncTargetUnaryMetadata(row,profile,source),
       privateCall: privateCallMetadata(row,profile,source),
       doneArity: profile === "asyncIteratorFinally" ? 1 : 0, named, mask,
@@ -280,6 +282,7 @@ async function drain(test, mode, init, inspect = false) {
     : test.literalSuper ? completionMonitor(ctx,label,false,test.literalSuper.probes,false,true,1)
     : test.awaitReaction ? completionMonitor(ctx,label,false,test.awaitReaction.probes,true,true,0)
     : test.awaitOrder ? completionMonitor(ctx,label,false,test.awaitOrder.probes,false,true,1)
+    : test.classSuper ? completionMonitor(ctx,label,false,test.classSuper.probes,false,true,1)
     : test.targetUnary ? completionMonitor(ctx,label,false,test.targetUnary.probes,false,true,0)
     : test.privateCall ? completionMonitor(ctx,label,false,test.privateCall.probes,false,true,1)
     : test.chainAwait ? completionMonitor(ctx,label,false,test.chainAwait.probes,false,true,test.chainAwait.helper ? 0 : 1)
@@ -318,6 +321,7 @@ async function drain(test, mode, init, inspect = false) {
   const verifySuper = test.literalSuper ? monitorLiteralSuper(ctx,test.path) : null;
   const verifyAwaitReaction = inspect && test.awaitReaction ? monitorAsyncAwaitReaction(ctx,test.path) : null;
   const verifyAwaitOrder = inspect && test.awaitOrder ? monitorAsyncAwaitOrder(ctx,test.path) : null;
+  const verifyAsyncClassSuper = inspect && test.classSuper ? monitorAsyncClassSuper(ctx,test.path) : null;
   const verifyUnary = inspect && test.targetUnary ? monitorAsyncTargetUnary(ctx,test.path) : null;
   const verifyPrivateCall = test.privateCall ? monitorPrivateCall(ctx,test.path,test.privateCall) : null;
   const verifyDeadline = inspect && test.atomicDeadline ?
@@ -334,6 +338,7 @@ async function drain(test, mode, init, inspect = false) {
   verifySuper?.(result);
   verifyAwaitReaction?.(result);
   verifyAwaitOrder?.(result);
+  verifyAsyncClassSuper?.(result);
   verifyUnary?.(result);
   verifyPrivateCall?.(result);
   verifyDeadline?.(result);
@@ -375,7 +380,7 @@ if (process.argv[1] === entry) {
     try {
       await drain(test, mode, init);
       pass = "inspection";
-      if (test.awaitOrder || test.awaitReaction || test.targetUnary || test.using || test.resources || test.dispose || test.fromAsync || test.resourceEffect || test.atomicImmediate || test.atomicNotify || test.atomicDeadline) await drain(test, mode, init, true);
+      if (test.classSuper || test.awaitOrder || test.awaitReaction || test.targetUnary || test.using || test.resources || test.dispose || test.fromAsync || test.resourceEffect || test.atomicImmediate || test.atomicNotify || test.atomicDeadline) await drain(test, mode, init, true);
     } catch (error) {
       console.error("Failed async Script",test.path,mode,pass);
       throw error;

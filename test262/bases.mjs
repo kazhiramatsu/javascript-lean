@@ -181,6 +181,7 @@ const groups = {
   ReplayIntlIterable: ["IntlIterable","IntlIterableArray"],
   ReplayIntlLegacy: ["IntlLegacy"],
   ReplayIntlFallback: ["IntlFallback","IntlFallbackProperty","IntlFallbackRealm"],
+  ReplayIntlSegments: ["IntlSegments","IntlSegmentsProperty"],
   ReplayIntl: ["IntlBound", "IntlBuiltinHelper", "IntlParent", "IntlBuiltin", "IntlBrand", "IntlGetter", "IntlSurface", "IntlProperty"],
   ReplayTemporalNow: ["TemporalClock", "TemporalRegion", "TemporalOverride", "TemporalZoneWrong", "TemporalZone", "TemporalNow"],
   ReplayTemporalDay: ["TemporalDay"],
@@ -348,6 +349,7 @@ const groups = {
   ReplayAwaitOrder: ["AwaitOrder"],
   ReplayDerivedThis: ["DerivedThis"],
   ReplayDerivedReturn: ["DerivedReturn"],
+  ReplayAsyncClassSuper: ["AsyncClassSuper","AsyncClassSuperPromise"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],
@@ -1939,6 +1941,7 @@ const groups = {
   ReplayEmojiSets: ["EmojiSets","EmojiSetsNew"],
   ReplaySpeciesMeta: ["SpeciesMeta"],
   ReplaySpeciesIdentity: ["SpeciesIdentity"],
+  ReplayRegExpReceiver: ["RegExpReceiver"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
