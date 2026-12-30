@@ -78,4 +78,7 @@ assert.throws(TypeError,()=>proto.test("az"));
 assert.throws(TypeError,()=>proto.exec("s"));"# = some true :=
   phased _ _ reverse_orderInput (by kernel_rfl) (by kernel_rfl) (by kernel_rfl) (by kernel_rfl)
 
+#print axioms JsProof.Test262.RegExpPrototypeSurface.Ordinary.orientation
+#print axioms JsProof.Test262.RegExpPrototypeSurface.Ordinary.reverse_order
+
 end JsProof.Test262.RegExpPrototypeSurface.Ordinary
