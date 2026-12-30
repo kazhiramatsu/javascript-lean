@@ -251,6 +251,10 @@ export function markdown(summary, series, pages) {
       " variants) assumes exact Math.pow(2, 15) and capacity for 49,152 arguments and 98,304 UTF-16 units. " +
       "Both bulk calls are checked in each mode.", "",
     ] : []),
+    ...(summary.guardedSpelling?.files ? [
+      "**" + format(summary.guardedSpelling.files) + " file** (" + format(summary.guardedSpelling.variants) +
+      " variants) checks the RegExp source used in string addition and traces the assertions inside all five guarded calls.", "",
+    ] : []),
     ...(summary.forcedIndexPowers?.files ? [
       "**" + format(summary.forcedIndexPowers.files) + " file** (" + format(summary.forcedIndexPowers.variants) +
       " variants) checks Math.pow at (2, 54) and (2, 53) before coercing a replacement cursor, applying ToLength and advancing it by one.", "",

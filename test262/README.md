@@ -1083,6 +1083,8 @@ The [Math pattern proof](../lean/Test262RegExpEvalMath.lean) converts `Math` to 
 
 [RegExp cursors past the end](../lean/Test262RegExpPastEnd.lean) follows the same global, sticky and combined regular expressions through successive writes, failed matches and cursor resets. The observer checks the exact value of 2 ** 32 and all 33 calls and 66 assertions in each mode.
 
+[Guarded RegExp repetitions](../lean/Test262RegExpGuarded.lean) handles captures, lower bounds above the remaining input length, and empty catch blocks. One RegExp converted to a string requires the pinned source spelling. Its recompiled pattern immediately fails on a leading slash against empty input. The original script runs before a separate trace checks every attempted assertion, including those inside try blocks.
+
 The [legacy Date year model](../lean/ObjectDateLegacyYear.lean) captures the time slot before argument conversion. A successful setYear overwrites a nested setTime. Abrupt conversion preserves its effects. The [year](../lean/Test262AnnexDateYear.lean) and [reentrant setter](../lean/Test262AnnexDateHook.lean) scripts require UTC. The [throwing conversions](../lean/Test262AnnexDateThrow.lean) are independent of the local time zone.
 
 The [legacy Date receiver checks](../lean/Test262AnnexDateBrand.lean) require an internal DateValue slot before any getYear or setYear operation. Each failed call produces a fresh TypeError and leaves the installed methods in place.

@@ -2396,6 +2396,7 @@ const groups = {
   ReplayStringReplaceStatics: ["StringReplaceStatics"],
   ReplayRegExpForcedIndex: ["RegExpForcedIndex"],
   ReplayRegExpPastEnd: ["RegExpPastEnd"],
+  ReplayRegExpGuarded: ["RegExpGuarded"],
   ReplayRegExpPrototypeForeign: ["RegExpPrototypeForeign"],
   ReplayRegExpPrototypeSurface: ["RegExpPrototypeSurface"],
   ReplayStringSplitSequence: ["StringSplitSequence"],

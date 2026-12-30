@@ -24,6 +24,7 @@ import { intlDateStyleSite, intlDateStyleMetadata } from "./intl-date-style.mjs"
 import { intlArrayNumberSite, intlArrayNumberMetadata } from "./intl-array-number.mjs";
 import { bracedSite, bracedMetadata } from "./unicode-braced.mjs";
 import { pointBulkSite, pointBulkMetadata } from "./string-point-bulk.mjs";
+import { guardedSite, guardedMetadata } from "./regexp-guarded.mjs";
 import { forcedIndexSite, forcedIndexMetadata } from "./regexp-forced-index.mjs";
 import { pastEndSite, pastEndMetadata } from "./regexp-past-end.mjs";
 import { negativeIndexSite, negativeIndexMetadata } from "./regexp-negative-index.mjs";
@@ -399,6 +400,7 @@ const measuredProfiles = [
   [intlArrayNumberSite, ["intlArrayNumber","intlArrayNumberTyped"], intlArrayNumberMetadata, "arrayNumberStability"],
   [bracedSite, ["stringBraced","regExpBraced"], bracedMetadata, "bracedPower"],
   [pointBulkSite, ["stringPointBulk"], pointBulkMetadata, "pointBulkCapacity"],
+  [guardedSite, ["regExpGuarded"], guardedMetadata, "guardedSpelling"],
   [forcedIndexSite, ["regExpForcedIndex"], forcedIndexMetadata, "forcedIndexPowers"],
   [pastEndSite, ["regExpPastEnd"], pastEndMetadata, "pastEndPowers"],
   [negativeIndexSite, ["regExpNegativeIndex"], negativeIndexMetadata, "negativeIndexPowers"],
