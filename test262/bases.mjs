@@ -2005,6 +2005,7 @@ const groups = {
   ReplayRegExpIndexCounter: ["RegExpIndexCounter"],
   ReplayRegExpCompileCommit: ["RegExpCompileCommit"],
   ReplayRegExpLiveCursor: ["RegExpLiveCursor"],
+  ReplayRegExpFlagHook: ["RegExpFlagHook"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

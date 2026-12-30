@@ -10,6 +10,21 @@ set_option exponentiation.threshold 4096
 namespace JsProof.Test262.TemporalDurationTables.Examples
 open Objects.Temporal
 
+def firstDay : Date := ⟨-271821,4,19⟩
+def edge : Date := ⟨-271821,4,20⟩
+
+theorem first_date : Add.compute (.date edge) true {days := 1} =
+    some (.date firstDay) := by kernel_rfl
+theorem date_direction : Add.compute (.date firstDay) false {hours := 25} =
+    some (.date edge) := by kernel_rfl
+theorem before_date : Add.compute (.date firstDay) true {days := 1} =
+    none := by kernel_rfl
+theorem excluded_midnight : Add.compute (.dateTime edge {}) true {days := 1} =
+    none := by kernel_rfl
+theorem following_nanosecond :
+    Add.compute (.dateTime edge {nanosecond := 1}) true {days := 1} =
+      some (.dateTime firstDay {nanosecond := 1}) := by kernel_rfl
+
 def accepts (helper : Bool) (parts : List String) :=
   ((parts.mapM read).bind assemble).any (check helper)
 
@@ -112,6 +127,12 @@ example : accepts false [
 
 end JsProof.Test262.TemporalDurationTables.Examples
 
+#print axioms JsProof.Objects.Temporal.Add.anchored
+#print axioms JsProof.Test262.TemporalDurationTables.Examples.first_date
+#print axioms JsProof.Test262.TemporalDurationTables.Examples.date_direction
+#print axioms JsProof.Test262.TemporalDurationTables.Examples.before_date
+#print axioms JsProof.Test262.TemporalDurationTables.Examples.excluded_midnight
+#print axioms JsProof.Test262.TemporalDurationTables.Examples.following_nanosecond
 #print axioms JsProof.Test262.TemporalDurationTables.converted
 #print axioms JsProof.Test262.TemporalDurationTables.advanced
 #print axioms JsProof.Test262.TemporalDurationTables.Advanced.valid
