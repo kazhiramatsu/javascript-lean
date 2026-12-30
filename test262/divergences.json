@@ -1723,6 +1723,15 @@
       ]
     },
     {
+      "profile": "intlDurationSeparator",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "files": [
+        "test/intl402/DurationFormat/prototype/format/digital-style-with-hours-display-auto-with-zero-hour.js"
+      ]
+    },
+    {
       "profile": "intlDateOffsetDifference",
       "phase": "positive",
       "expected": null,

@@ -41,6 +41,7 @@ import { intlUnicodeKeysSite, unicodeAliasDifference, intlUnicodeKeysMetadata } 
 import { intlDurationMixedSite, intlDurationMixedMetadata } from "./intl-duration-mixed.mjs";
 import { intlDurationSplitSite, intlDurationSplitMetadata } from "./intl-duration-split.mjs";
 import { intlDurationPrecisionSite, intlDurationPrecisionMetadata } from "./intl-duration-clock.mjs";
+import { intlDurationSeparatorSite, intlDurationSeparatorMetadata } from "./intl-duration-digital.mjs";
 import { intlDateOffsetDifferenceSite, intlDateOffsetDifferenceMetadata } from "./intl-date-offset-difference.mjs";
 import { intlKeywordDifferenceSite, intlKeywordDifferenceMetadata } from "./intl-keyword-difference.mjs";
 import { intlKeywordSite, intlKeywordMetadata } from "./intl-keyword.mjs";
@@ -280,6 +281,8 @@ export function differenceMetadata(row,profile) {
     intlDurationSplitMetadata(row,profile);
   } else if (profile === "intlDurationPrecision") {
     intlDurationPrecisionMetadata(row,profile);
+  } else if (profile === "intlDurationSeparator") {
+    intlDurationSeparatorMetadata(row,profile);
   } else if (profile === "intlDateOffsetDifference") {
     intlDateOffsetDifferenceMetadata(row,profile);
   } else if (profile === "intlUnicodeKeysDifference") {
@@ -402,6 +405,10 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     if (intlDurationPrecisionSite(row.path) || proof.profile === "intlDurationPrecision") {
       intlDurationPrecisionMetadata(row,proof.profile);
       assert.ok(separate.includes(proof),"duration precision disagreement " + row.path);
+    }
+    if (intlDurationSeparatorSite(row.path) || proof.profile === "intlDurationSeparator") {
+      intlDurationSeparatorMetadata(row,proof.profile);
+      assert.ok(separate.includes(proof),"digital day separator disagreement " + row.path);
     }
     if (intlDateOffsetDifferenceSite(row.path) || proof.profile === "intlDateOffsetDifference") {
       intlDateOffsetDifferenceMetadata(row,proof.profile);

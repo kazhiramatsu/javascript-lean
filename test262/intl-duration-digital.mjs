@@ -9,12 +9,21 @@ const files=new Map([
   ["test/intl402/DurationFormat/prototype/format/style-digital-large-hms-values.js","369b41cdb62710422d72e46a6c30db32f9b5a5d439698dc155ea94842ca89935"],
   ["test/intl402/DurationFormat/prototype/format/style-digital-largenumber-en.js","1500990b9f6eedafc84815637ae7e9d9bc024d69046af1fccc32df846f3c0644"]
 ]);
-export const intlDurationDigitalSite=path=>files.has(path);
+export const intlDurationSeparatorSite=path=>path==="test/intl402/DurationFormat/prototype/format/digital-style-with-hours-display-auto-with-zero-hour.js";
+export const intlDurationDigitalSite=path=>files.has(path)&&!intlDurationSeparatorSite(path);
+export function intlDurationSeparatorMetadata(row,profile) {
+  assert.ok(intlDurationSeparatorSite(row.path),row.path);
+  checked(row,profile,"intlDurationSeparator");
+}
 export function intlDurationDigitalMetadata(row,profile) {
+  assert.ok(intlDurationDigitalSite(row.path),row.path);
+  checked(row,profile,"intlDurationDigital");
+}
+function checked(row,profile,expected) {
   const {path}=row;
   assert.ok(files.has(path),path);
   assert.equal(row.sha256,files.get(path),path);
-  assert.equal(profile,"intlDurationDigital",path);
+  assert.equal(profile,expected,path);
   assert.deepEqual([row.phase,row.type,row.flags,row.features,row.includes,row.harness,row.modes],
     ["positive",null,[],["Intl.DurationFormat"],[],["assert.js","sta.js"],["sloppy","strict"]],path);
 }
@@ -107,6 +116,23 @@ export function preflightIntlDurationDigital(ctx,path) {
   return true;
 }
 
+const separatorObserved="1 day:01:02";
+function stopsAtSeparator(ctx,script,path) {
+  const [,expected,label]=itinerary(path).rows[2];
+  assert.equal(expected,"1 day, 01:02",path);
+  const message=label+' Expected SameValue(«"'+separatorObserved+'"», «"'+expected+'"») to be true';
+  assert.throws(()=>script.runInContext(ctx,{timeout:3000}),e=>
+    Object.getPrototypeOf(e)===ctx.Test262Error.prototype && e.message===message,path);
+}
+
+export function observeIntlDurationSeparator(script,path,fresh) {
+  assert.ok(intlDurationSeparatorSite(path),path);
+  const original=fresh();
+  preflightIntlDurationDigital(original,path);
+  stopsAtSeparator(original,script,path);
+  return traceIntlDurationDigital(fresh(),script,path);
+}
+
 // The untouched original is run separately. In this second realm every getter, receiver,
 // repeated argument, diagnostic message, assertion position and terminal value is checked.
 export function traceIntlDurationDigital(ctx,script,path) {
@@ -156,7 +182,7 @@ export function traceIntlDurationDigital(ctx,script,path) {
         const observe=watchDurationBag(ctx,path,arg,input);
         actual=Reflect.apply(fn,self,[observe.proxy]);
         observe.readThrough();
-        assert.equal(actual,expected,path);
+        assert.equal(actual,intlDurationSeparatorSite(path)&&next===2?separatorObserved:expected,path);
         phase=json?"json":"assert";
         return actual;
       }
@@ -179,12 +205,19 @@ export function traceIntlDurationDigital(ctx,script,path) {
         assert.equal(self,ctx.assert,path);
         const [,expected,message]=rows[next];
         assert.deepEqual(Array.from(args),[actual,expected,message],path);
+        if(intlDurationSeparatorSite(path)&&next===2) phase="third comparison";
         const ret=Reflect.apply(fn,self,args);
         assert.equal(ret,undefined,path);
         phase=++next===rows.length?"done":"format";
         return ret;
       }
     });
+    if(intlDurationSeparatorSite(path)) {
+      stopsAtSeparator(ctx,script,path);
+      assert.equal(phase,"third comparison",path);
+      assert.equal(next,2,path);
+      return next;
+    }
     assert.equal(script.runInContext(ctx,{timeout:3000}),undefined,path);
     assert.equal(phase,"done",path);
     return next;
