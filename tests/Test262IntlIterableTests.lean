@@ -1,5 +1,6 @@
 import Test262Reflexivity
 import Test262IntlIterable
+import Test262SymbolIdentity
 
 set_option Elab.async false
 set_option backward.match.sparseCases false
@@ -9,7 +10,7 @@ set_option exponentiation.threshold 4096
 namespace JsProof.Test262.IntlIterable.Checks
 open Objects Values
 
-
+example : symbol = Symbols.Constant.iterator.id := rfl
 
 def invalid (asserted : Nat) : Body :=
   .series ⟨some asserted,some (2,.invalid 8),5⟩

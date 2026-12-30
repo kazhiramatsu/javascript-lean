@@ -31,7 +31,8 @@ def closeId := 5
 def errorProto := 6
 def errorCtor := 7
 def arrayProto := 8
-def symbol := 1
+-- The protocol uses Symbol.iterator in every realm.
+def symbol := 4
 def countKey := key "count"
 def closedKey := key "returnIsCalled"
 def source : V := .object iteratorId
