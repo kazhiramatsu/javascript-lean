@@ -53756,5 +53756,26 @@
   ],
   "operatorBoxesDynamic": [
     "test/language/expressions/logical-not/S9.2_A6_T2.js"
+  ],
+  "intlFirstDay": [
+    "test/intl402/Locale/constructor-options-firstDayOfWeek-valid.js",
+    "test/intl402/Locale/prototype/firstDayOfWeek/valid-id.js",
+    "test/intl402/Locale/prototype/firstDayOfWeek/valid-options.js",
+    "test/intl402/Locale/prototype/getWeekInfo/firstDay-by-id.js",
+    "test/intl402/Locale/prototype/getWeekInfo/firstDay-by-option.js"
+  ],
+  "temporalCalendarMismatch": [
+    "test/intl402/Temporal/PlainDate/prototype/since/calendar-mismatch.js",
+    "test/intl402/Temporal/PlainDate/prototype/until/calendar-mismatch.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/since/calendar-mismatch.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/until/calendar-mismatch.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/since/calendar-mismatch.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/until/calendar-mismatch.js"
+  ],
+  "regExpSplitDeleted": [
+    "test/staging/sm/RegExp/split-deleted-flags.js"
+  ],
+  "operatorClock": [
+    "test/language/expressions/addition/S11.6.1_A2.2_T2.js"
   ]
 }

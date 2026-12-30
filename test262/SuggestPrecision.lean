@@ -40,6 +40,7 @@ import Test262TemporalDurationTables
 import Test262TemporalRoundUnits
 import Test262TemporalShorthand
 import Test262TemporalStepRound
+import Test262TemporalCalendarMismatch
 import Test262TemporalPrecision
 import Lean.Data.Json
 
@@ -353,6 +354,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TemporalStepRound.lexAll body | none
     let p ← TemporalStepRound.parse ts
     guard (TemporalStepRound.check false p)
+    return kind
+  | ["temporalCalendarMismatch"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalCalendarMismatch.lexAll body | none
+    let p ← TemporalCalendarMismatch.parse ts
+    guard (TemporalCalendarMismatch.check p)
     return kind
   | ["temporalPrecision"] => do
     guard (headerOK header)
