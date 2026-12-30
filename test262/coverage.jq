@@ -942,6 +942,7 @@ def classesAndIterators:
   and .profiles.temporalShiftError.files >= 8 and .profiles.temporalShiftError.variants == 2 * .profiles.temporalShiftError.files
   and .profiles.temporalDisplayPlural.files >= 5 and .profiles.temporalDisplayPlural.variants == 2 * .profiles.temporalDisplayPlural.files
   and .profiles.temporalDisplayUnits.files >= 5 and .profiles.temporalDisplayUnits.variants == 2 * .profiles.temporalDisplayUnits.files
+  and .profiles.temporalDisplayRound.files >= 10 and .profiles.temporalDisplayRound.variants == 2 * .profiles.temporalDisplayRound.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
   and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
   and .profiles.temporalPrecisionHelper.files >= 111 and .profiles.temporalPrecisionHelper.variants == 2 * .profiles.temporalPrecisionHelper.files
@@ -1627,6 +1628,7 @@ def functionsAndEnvironments:
   and .profiles.intlArrayNumberTyped.files >= 1 and .profiles.intlArrayNumberTyped.variants == 2 * .profiles.intlArrayNumberTyped.files
   and .profiles.intlDurationReject.files >= 4 and .profiles.intlDurationReject.variants == 2 * .profiles.intlDurationReject.files
   and .profiles.intlDurationTime.files >= 1 and .profiles.intlDurationTime.variants == 2 * .profiles.intlDurationTime.files
+  and .profiles.intlDurationMixed.files >= 1 and .profiles.intlDurationMixed.variants == 2 * .profiles.intlDurationMixed.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files
@@ -2093,6 +2095,7 @@ def callbacksAndDescriptors:
   and .profiles.stringPaddingLoop.files >= 1 and .profiles.stringPaddingLoop.variants == 2 * .profiles.stringPaddingLoop.files
   and .profiles.regExpInstanceStorage.files >= 1 and .profiles.regExpInstanceStorage.variants == 2 * .profiles.regExpInstanceStorage.files
   and .profiles.regExpNegativeIndex.files >= 1 and .profiles.regExpNegativeIndex.variants == 2 * .profiles.regExpNegativeIndex.files
+  and .profiles.regExpDuckSearch.files >= 1 and .profiles.regExpDuckSearch.variants == 2 * .profiles.regExpDuckSearch.files
   and .profiles.descriptorFlow.files >= 18 and .profiles.descriptorFlow.variants == 2 * .profiles.descriptorFlow.files
   and .profiles.descriptorFlowHelper.files >= 14 and .profiles.descriptorFlowHelper.variants == 2 * .profiles.descriptorFlowHelper.files
   and .profiles.statementPair.files >= 32 and .profiles.statementPair.variants == 2 * .profiles.statementPair.files
@@ -3109,7 +3112,7 @@ def diagnosticTotals:
   and .summary.pending["Relative time sign"] == 12
   and .summary.pending["Host assumption"] == 117
   and .summary.pending["Edition difference"] == 83
-  and .summary.pending["Unhandled rejection"] == 51;
+  and .summary.pending["Unhandled rejection"] == 52;
 
 # Keep the mode check executable on the small set of fixture reports.
 # These are the exact alternatives permitted by the pinned source flags.
@@ -3355,6 +3358,9 @@ def modesAndDiagnostics:
     | ($cases | length) == 1 and all($cases[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "intlDurationPower")] as $cases
+    | ($cases | length) == 1 and all($cases[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "smInnerCaller")] as $cases
     | ($cases | length) == 1 and all($cases[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "intlCanonicalPower")] as $cases

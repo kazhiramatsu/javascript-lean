@@ -54997,5 +54997,23 @@
   ],
   "intlDurationTime": [
     "test/intl402/DurationFormat/prototype/format/duration-out-of-range-2.js"
+  ],
+  "temporalDisplayRound": [
+    "test/built-ins/Temporal/Instant/prototype/toString/negative-instant-rounding.js",
+    "test/built-ins/Temporal/Instant/prototype/toString/rounding-cross-midnight.js",
+    "test/built-ins/Temporal/Instant/prototype/toString/rounding-direction.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/toString/rounding-cross-midnight.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/toString/rounding-direction.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/toString/rounding-edge-of-range.js",
+    "test/built-ins/Temporal/PlainTime/prototype/toString/rounding-cross-midnight.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/toString/negative-zoneddatetime-rounding.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/toString/rounding-cross-midnight.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/toString/rounding-direction.js"
+  ],
+  "regExpDuckSearch": [
+    "test/staging/sm/RegExp/lastIndex-search.js"
+  ],
+  "intlDurationMixed": [
+    "test/intl402/DurationFormat/prototype/format/duration-out-of-range-4.js"
   ]
 }
