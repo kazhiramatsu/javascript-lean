@@ -1374,6 +1374,8 @@ def regularExpressionsAndScopes:
   and .profiles.smStrictReceiver.files >= 1 and .profiles.smStrictReceiver.variants == 2 * .profiles.smStrictReceiver.files
   and .profiles.smStrictReceiverSloppy.files >= 3 and .profiles.smStrictReceiverSloppy.variants == .profiles.smStrictReceiverSloppy.files
   and .profiles.smStrictSlots.files >= 3 and .profiles.smStrictSlots.variants == 2 * .profiles.smStrictSlots.files
+  and .profiles.smStrictPut.files >= 1 and .profiles.smStrictPut.variants == 2 * .profiles.smStrictPut.files
+  and .profiles.smStrictPutSloppy.files >= 1 and .profiles.smStrictPutSloppy.variants == .profiles.smStrictPutSloppy.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -2147,6 +2149,7 @@ def callbacksAndDescriptors:
   and .profiles.stringSplitEval.files >= 1 and .profiles.stringSplitEval.variants == 2 * .profiles.stringSplitEval.files
   and .profiles.stringBraced.files >= 1 and .profiles.stringBraced.variants == 2 * .profiles.stringBraced.files
   and .profiles.regExpBraced.files >= 2 and .profiles.regExpBraced.variants == 2 * .profiles.regExpBraced.files
+  and .profiles.regExpSplitTrace.files >= 1 and .profiles.regExpSplitTrace.variants == 2 * .profiles.regExpSplitTrace.files
   and .profiles.descriptorFlow.files >= 18 and .profiles.descriptorFlow.variants == 2 * .profiles.descriptorFlow.files
   and .profiles.descriptorFlowHelper.files >= 14 and .profiles.descriptorFlowHelper.variants == 2 * .profiles.descriptorFlowHelper.files
   and .profiles.statementPair.files >= 32 and .profiles.statementPair.variants == 2 * .profiles.statementPair.files

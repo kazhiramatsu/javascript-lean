@@ -964,6 +964,8 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "intlDurationDigital" || profile === "intlDurationSeparator" ||
         profile === "temporalRelativeRound" ||
         profile === "smStrictSlots" ||
+        profile === "regExpSplitTrace" ||
+        profile === "smStrictPut" || profile === "smStrictPutSloppy" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;
