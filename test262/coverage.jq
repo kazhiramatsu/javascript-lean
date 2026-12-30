@@ -987,6 +987,7 @@ def classesAndIterators:
   and .profiles.temporalRelativeReject.files >= 15 and .profiles.temporalRelativeReject.variants == 2 * .profiles.temporalRelativeReject.files
   and .profiles.temporalRelativeZone.files >= 12 and .profiles.temporalRelativeZone.variants == 2 * .profiles.temporalRelativeZone.files
   and .profiles.temporalZoneTypes.files >= 14 and .profiles.temporalZoneTypes.variants == 2 * .profiles.temporalZoneTypes.files
+  and .profiles.temporalOffsetTypes.files >= 8 and .profiles.temporalOffsetTypes.variants == 2 * .profiles.temporalOffsetTypes.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
   and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
   and .profiles.temporalPrecisionHelper.files >= 111 and .profiles.temporalPrecisionHelper.variants == 2 * .profiles.temporalPrecisionHelper.files
@@ -1410,6 +1411,8 @@ def regularExpressionsAndScopes:
   and .profiles.smStrictGlobal.files >= 1 and .profiles.smStrictGlobal.variants == 2 * .profiles.smStrictGlobal.files
   and .profiles.smClassLoop.files >= 6 and .profiles.smClassLoop.variants == 2 * .profiles.smClassLoop.files
   and .profiles.smClassCatch.files >= 2 and .profiles.smClassCatch.variants == 2 * .profiles.smClassCatch.files
+  and .profiles.smClassEval.files >= 4 and .profiles.smClassEval.variants == 2 * .profiles.smClassEval.files
+  and .profiles.smClassArrow.files >= 3 and .profiles.smClassArrow.variants == 2 * .profiles.smClassArrow.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -1417,6 +1420,8 @@ def regularExpressionsAndScopes:
   and .profiles.asyncDisposeReturn.files >= 3 and .profiles.asyncDisposeReturn.variants == 2 * .profiles.asyncDisposeReturn.files
   and .profiles.keyedResume.files >= 16 and .profiles.keyedResume.variants == 2 * .profiles.keyedResume.files
   and .profiles.keyedResumeMetadata.files >= 6 and .profiles.keyedResumeMetadata.variants == 2 * .profiles.keyedResumeMetadata.files
+  and .profiles.annexAlias.files >= 3 and .profiles.annexAlias.variants == 2 * .profiles.annexAlias.files
+  and .profiles.annexDateBrand.files >= 2 and .profiles.annexDateBrand.variants == 2 * .profiles.annexDateBrand.files
   and .profiles.annexMethods.files >= 56 and .profiles.annexMethods.variants == 2 * .profiles.annexMethods.files
   and .profiles.annexConstructors.files >= 16 and .profiles.annexConstructors.variants == 2 * .profiles.annexConstructors.files
   and .profiles.temporalAlias.files >= 26 and .profiles.temporalAlias.variants == 2 * .profiles.temporalAlias.files
