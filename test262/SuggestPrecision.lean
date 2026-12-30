@@ -84,6 +84,7 @@ import Test262TemporalZonePrototype
 import Test262TemporalFieldCopy
 import Test262TemporalDurationReuse
 import Test262TemporalISOResolution
+import Test262TemporalMonthPriority
 import Test262TemporalPrecision
 import Lean.Data.Json
 
@@ -682,6 +683,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TemporalISOResolution.lexAll body | none
     let p ← TemporalISOResolution.parse ts
     guard (TemporalISOResolution.check p)
+    return kind
+  | ["temporalMonthPriority"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalMonthPriority.lexAll body | none
+    let p ← TemporalMonthPriority.parse ts
+    guard (TemporalMonthPriority.check p)
     return kind
   | ["temporalPrecision"] => do
     guard (headerOK header)

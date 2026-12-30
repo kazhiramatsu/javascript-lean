@@ -56220,5 +56220,24 @@
   ],
   "intlCollatorDataUsage": [
     "test/intl402/Collator/usage-de.js"
+  ],
+  "functionProxyThrow": [
+    "test/built-ins/Function/internals/Construct/base-ctor-revoked-proxy.js"
+  ],
+  "functionProxyThrowRealm": [
+    "test/built-ins/Function/internals/Construct/base-ctor-revoked-proxy-realm.js"
+  ],
+  "smClassPrototype": [
+    "test/staging/sm/class/classPrototype.js"
+  ],
+  "intlCollatorFilter": [
+    "test/intl402/Collator/prototype/compare/non-normative-sensitivity.js"
+  ],
+  "temporalMonthPriority": [
+    "test/built-ins/Temporal/PlainDate/from/monthcode-invalid.js",
+    "test/built-ins/Temporal/PlainDateTime/from/monthcode-invalid.js",
+    "test/built-ins/Temporal/PlainMonthDay/from/monthcode-invalid.js",
+    "test/built-ins/Temporal/PlainYearMonth/from/monthcode-invalid.js",
+    "test/built-ins/Temporal/ZonedDateTime/from/monthcode-invalid.js"
   ]
 }
