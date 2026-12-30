@@ -1050,6 +1050,7 @@ def regularExpressionsAndScopes:
   and .profiles.restArguments.files >= 4 and .profiles.restArguments.variants == 2 * .profiles.restArguments.files
   and .profiles.restCapture.files >= 2 and .profiles.restCapture.variants == 2 * .profiles.restCapture.files
   and .profiles.restSubclass.files >= 1 and .profiles.restSubclass.variants == 2 * .profiles.restSubclass.files
+  and .profiles.formalPatterns.files >= 16 and .profiles.formalPatterns.variants == 2 * .profiles.formalPatterns.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -1232,6 +1233,7 @@ def functionsAndEnvironments:
   and .profiles.intlCanonicalReturnArray.files >= 1 and .profiles.intlCanonicalReturnArray.variants == 2 * .profiles.intlCanonicalReturnArray.files
   and .profiles.intlCanonicalReturnProperty.files >= 1 and .profiles.intlCanonicalReturnProperty.variants == 2 * .profiles.intlCanonicalReturnProperty.files
   and .profiles.intlSupportedLists.files >= 4 and .profiles.intlSupportedLists.variants == 2 * .profiles.intlSupportedLists.files
+  and .profiles.intlSupportedDefault.files >= 4 and .profiles.intlSupportedDefault.variants == 2 * .profiles.intlSupportedDefault.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files
