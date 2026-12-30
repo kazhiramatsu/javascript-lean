@@ -16605,7 +16605,7 @@ export function route(row, profile) {
   if (atomicRetryProfile(profile) || atomicRetryFor(row.path)) return validateAtomicRetry(row,profile);
   if (atomicAgentProfile(profile) || atomicAgentFor(row.path)) return validateAtomicAgent(row,profile);
   if (asyncAtomicAgentProfile(profile) || asyncAtomicAgentFor(row.path)) return validateAsyncAtomicAgent(row,profile);
-  if (calendarFallbackSite(row.path) || temporalProfile(profile) || row.path.startsWith("test/built-ins/Temporal/") ||
+  if (dateInstantEdgeSite(row.path) || calendarFallbackSite(row.path) || temporalProfile(profile) || row.path.startsWith("test/built-ins/Temporal/") ||
       row.path.startsWith("test/built-ins/Date/prototype/toTemporalInstant/")) return temporalMetadata(row,profile);
   if (intlOptionRoute(row.path) || intlPluralProfile(profile) || kernelLocale(profile)) return intlOptionMetadata(row,profile);
   if (intlProfiles.has(profile)) validateIntl(row,profile);

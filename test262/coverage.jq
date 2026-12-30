@@ -4,6 +4,7 @@ def summaryAndTools:
   def temporalGroup:
     startswith("temporal") or . == "intlDurationTemporal" or . == "intlDateKind" or . == "intlDateZoned" or . == "intlDateCalendar" or . == "intlDatePlainParts" or . == "intlDatePlainText" or . == "intlDurationTemporalParts";
   def temporalProgram:
+    . == "test/staging/sm/Date/to-temporal-instant.js" or
     startswith("test/built-ins/Temporal/") or startswith("test/intl402/Temporal/") or startswith("test/built-ins/Date/prototype/toTemporalInstant/") or
     (startswith("test/intl402/") and (
     test("^test/intl402/DateTimeFormat/prototype/(formatRange|formatRangeToParts)/(fails-on-distinct-temporal-types|to-datetime-formattable-with-different-arg-kinds)[.]js$") or
