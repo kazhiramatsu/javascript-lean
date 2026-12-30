@@ -243,6 +243,7 @@ const groups = {
   ReplayIntlPrototypeTaint: ["IntlPrototypeTaint"],
   ReplayIntlDisplayCode: ["IntlDisplayCode"],
   ReplayIntlDisplayVariants: ["IntlDisplayVariants"],
+  ReplayIntlDisplayExtra: ["IntlDisplayExtra"],
   ReplayIntl: ["IntlBound", "IntlBuiltinHelper", "IntlParent", "IntlBuiltin", "IntlBrand", "IntlGetter", "IntlSurface", "IntlProperty"],
   ReplayTemporalNow: ["TemporalClock", "TemporalRegion", "TemporalOverride", "TemporalZoneWrong", "TemporalZone", "TemporalNow"],
   ReplayTemporalDay: ["TemporalDay"],
