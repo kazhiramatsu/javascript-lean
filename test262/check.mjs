@@ -6592,8 +6592,12 @@ const modules = [
   "ObjectIntlNumberUnitPer", "ObjectIntlNumberUnitSyntax", "ObjectIntlNumberUnitDecision",
   "ObjectIntlNumberUnitAccess", "ObjectIntlNumberUnitCompletion", "ObjectIntlNumberUnitVisit",
   "Test262IntlNumberUnitRead", "Test262IntlNumberUnitRun", "Test262IntlNumberUnit",
+  "Test262StringPointApplyRealm", "Test262StringPointApplyArgs", "Test262StringPointApplyInvoke",
+  "Test262StringPointApplyRun", "Test262StringPointApplyRead", "Test262StringPointApply",
 ];
 const checks = [
+  "Test262StringPointApplyAudit", "Test262StringPointApplyBoundary",
+  "Test262StringPointApplyOrdinary", "Test262StringPointApplyWrong",
   "Test262IntlNumberUnitTests",
   "Test262SmCloseTests",
   "Test262StringIteratorForeignAudit", "Test262StringIteratorForeignBoundary",
@@ -11649,6 +11653,7 @@ const profiles = {
   stringFrameCalls: { phase: "positive", template: "StringFrameCalls" },
   stringRawAssign: { phase: "positive", template: "StringRawAssign" },
   stringIteratorForeign: { phase: "positive", hosts: 1, template: "StringIteratorForeign", includes: ["deepEqual.js"] },
+  stringPointApply: { phase: "positive", template: "StringPointApply" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   tailPositionStrict: { phase: "positive", template: "TailPositionStrict", includes: ["tcoHelper.js"] },
@@ -13460,6 +13465,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/staging/sm/String/codePointAt.js","stringPointApply"],
   ["test/staging/sm/String/iterator_edge_cases.js","stringIteratorForeign"],
   ["test/staging/sm/String/raw.js","stringRawAssign"],
   ["test/staging/sm/String/at.js","stringFrameCalls"],
@@ -14138,6 +14144,7 @@ const integrityTargets = new Map([
 ]);
 const integrityProfiles = new Set(integrityTargets.values());
 const patternFeatures = new Map([
+  ["stringPointApply",[]],
   ["stringIteratorForeign",[]],
   ["stringRawAssign",[]],
   ["stringFrameCalls",[]],

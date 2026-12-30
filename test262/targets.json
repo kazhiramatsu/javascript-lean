@@ -54796,5 +54796,8 @@
     "test/intl402/NumberFormat/currency-code-invalid.js",
     "test/intl402/NumberFormat/currency-code-well-formed.js",
     "test/intl402/NumberFormat/prototype/format/units-invalid.js"
+  ],
+  "stringPointApply": [
+    "test/staging/sm/String/codePointAt.js"
   ]
 }

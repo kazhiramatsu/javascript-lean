@@ -2188,6 +2188,7 @@ const groups = {
   ReplayStringFrameCalls: ["StringFrameCalls"],
   ReplayStringRawAssign: ["StringRawAssign"],
   ReplayStringIteratorForeign: ["StringIteratorForeign"],
+  ReplayStringPointApply: ["StringPointApply"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
