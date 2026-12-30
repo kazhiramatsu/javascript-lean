@@ -31,30 +31,35 @@ open TemporalInvalid (New MemberLookup Enters)
 def durationReads : Steps :=
   durationKeys.map fun k => (ascii k.name,.number)
 
-def whole : Literal → Int
+def whole : Scalar → Int
   | .integer n => n
   | _ => 0
 
-def component : Literal → Bool
+def component : Scalar → Bool
   | .integer n => decide (n.natAbs ≤ 2^53)
   | .missing => true
   | _ => false
 
-def present : Literal → Bool
+def present : Scalar → Bool
   | .integer _ => true
   | _ => false
 
-def durationRecord (xs : List Literal) : Duration where
-  days := whole ((TemporalConstruct.atIndex xs 0).getD .missing)
-  hours := whole ((TemporalConstruct.atIndex xs 1).getD .missing)
-  microseconds := whole ((TemporalConstruct.atIndex xs 2).getD .missing)
-  milliseconds := whole ((TemporalConstruct.atIndex xs 3).getD .missing)
-  minutes := whole ((TemporalConstruct.atIndex xs 4).getD .missing)
-  months := whole ((TemporalConstruct.atIndex xs 5).getD .missing)
-  nanoseconds := whole ((TemporalConstruct.atIndex xs 6).getD .missing)
-  seconds := whole ((TemporalConstruct.atIndex xs 7).getD .missing)
-  weeks := whole ((TemporalConstruct.atIndex xs 8).getD .missing)
-  years := whole ((TemporalConstruct.atIndex xs 9).getD .missing)
+def atField : List Scalar → Nat → Option Scalar
+  | [],_ => none
+  | x::_,0 => some x
+  | _::xs,n+1 => atField xs n
+
+def durationRecord (xs : List Scalar) : Duration where
+  days := whole ((atField xs 0).getD .missing)
+  hours := whole ((atField xs 1).getD .missing)
+  microseconds := whole ((atField xs 2).getD .missing)
+  milliseconds := whole ((atField xs 3).getD .missing)
+  minutes := whole ((atField xs 4).getD .missing)
+  months := whole ((atField xs 5).getD .missing)
+  nanoseconds := whole ((atField xs 6).getD .missing)
+  seconds := whole ((atField xs 7).getD .missing)
+  weeks := whole ((atField xs 8).getD .missing)
+  years := whole ((atField xs 9).getD .missing)
 
 def operand (b : Bag) := durationRecord (results b durationReads)
 
@@ -78,7 +83,7 @@ structure DurationInput (b : Bag) (sub : Bool) (d : Duration) (log : Events) : P
 
 variable {b : Bag} {sub : Bool} {d : Duration} {log : Events}
 
-private theorem components {xs : List Literal} (h : xs.all component = true) :
+private theorem components {xs : List Scalar} (h : xs.all component = true) :
     ∀ x, x ∈ xs → component x = true ∧ x.Exact := by
   induction xs with
   | nil => intro x m; cases m
@@ -88,8 +93,9 @@ private theorem components {xs : List Literal} (h : xs.all component = true) :
     cases m with
     | tail _ later => exact ih h.2 _ later
     | head =>
-      refine ⟨h.1,Literal.exact_value ?_⟩
-      cases a <;> first | rfl | exact h.1
+      refine ⟨h.1,Scalar.exact_value ?_⟩
+      have good := h.1
+      cases a <;> first | rfl | exact good | cases good
 
 theorem inputChecked (ok : usable b sub = true) :
     DurationInput b sub (operand b) (events b durationReads) := by

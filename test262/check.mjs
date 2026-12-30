@@ -5810,8 +5810,11 @@ const modules = [
   "Test262IntlRangeErrors",
   "ObjectRegExpLegacyCase", "Test262RegExpCaseProbeSite", "Test262RegExpCaseProbeRead",
   "Test262RegExpCaseProbeScript", "Test262RegExpCaseProbeTicket", "Test262RegExpCaseProbe",
+  "Test262ClassCaptureArgsObject", "Test262ClassCaptureArgsTimeline",
+  "Test262ClassCaptureArgsMember", "Test262ClassCaptureArgsRead", "Test262ClassCaptureArgs",
 ];
 const checks = [
+  "Test262ClassCaptureArgsTests",
   "Test262RegExpCaseProbeAudit", "Test262RegExpCaseProbeBoundary", "Test262RegExpCaseProbeOrdinary",
   "Test262RegExpCaseProbeWrong",
   "Test262IntlRangeErrorsTests",
@@ -8723,6 +8726,7 @@ const profiles = {
   callerLegacyDynamic: { phase: "positive", template: "CallerLegacyDynamic" },
   classPoison: { phase: "positive", template: "ClassPoison" },
   classLabels: { phase: "positive", template: "ClassLabels" },
+  classCaptureArgs: { phase: "positive", template: "ClassCaptureArgs", includes: ["compareArray.js"] },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -14941,6 +14945,7 @@ export function selectorFor(kind) {
   if (kind === "classEntry") return "test262/SuggestScalar.lean";
   if (kind === "classPoison") return "test262/SuggestScalar.lean";
   if (kind === "classLabels") return "test262/SuggestScalar.lean";
+  if (kind === "classCaptureArgs") return "test262/SuggestScalar.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";

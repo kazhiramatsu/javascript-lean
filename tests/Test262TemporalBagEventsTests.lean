@@ -30,6 +30,7 @@ example : accepts "const expectedOpsForPrimitiveOptions=[\"get q.days\",\"get q.
 
 end JsProof.Test262.TemporalBagEvents.Examples
 
+#print axioms JsProof.Test262.TemporalBagEvents.Scalar.exact_value
 #print axioms JsProof.Test262.TemporalBagEvents.own
 #print axioms JsProof.Test262.TemporalBagEvents.leaf
 #print axioms JsProof.Test262.TemporalBagEvents.forwards

@@ -51,16 +51,17 @@ def observe (b : Bag) (log : Events) (k : Text) (p : Hint) : Option (V × Events
   let (.normal x,t) ← convert h v p | none
   return (x,t.extra.events)
 
-def compatible (skip : Bool) (hint : Hint) : Literal → Bool
+def compatible (skip : Bool) (hint : Hint) : Scalar → Bool
   | .missing => true
   | .text _ => match hint with | .text => true | .raw => skip | _ => false
   | .integer n => match hint with
     | .number => decide (n.natAbs ≤ 2^53)
     | .raw => skip && decide (n.natAbs ≤ 2^53)
     | _ => false
-  | .big _ => false
+  | .tenth _ _ => match hint with | .number => true | _ => false
+  | .flag _ => false
 
-def labels (p : Text) (skip : Bool) (hint : Hint) : Literal → Events
+def labels (p : Text) (skip : Bool) (hint : Hint) : Scalar → Events
   | .missing => [getLabel p]
   | _ =>
     if skip then [getLabel p] else

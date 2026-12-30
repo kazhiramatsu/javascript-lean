@@ -53310,5 +53310,9 @@
   ],
   "regExpCaseProbe": [
     "test/staging/sm/RegExp/ignoreCase-non-latin1-to-latin1.js"
+  ],
+  "classCaptureArgs": [
+    "test/language/statements/class/static-init-arguments-functions.js",
+    "test/language/statements/class/static-init-arguments-methods.js"
   ]
 }

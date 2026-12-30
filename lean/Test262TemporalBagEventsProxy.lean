@@ -1,3 +1,4 @@
+import Test262Decimal
 import Test262TemporalObservedLog
 import Test262TemporalTypesOrder
 import Test262TemporalConstruct
@@ -23,7 +24,40 @@ open GeneratorMeta (V ascii)
 open TemporalLex (Reader take word string endTest)
 
 abbrev Events := List Text
-abbrev Entries := List (Text × Literal)
+inductive Scalar where
+  | integer (z : Int)
+  | tenth (coefficient : Nat) (number : Number)
+  | flag (v : Bool)
+  | text (s : Text)
+  | missing
+  deriving Repr, Lean.ToExpr
+
+def Scalar.value : Scalar → V
+  | .integer z => .primitive (.number (.ofInt z))
+  | .tenth _ n => .primitive (.number n)
+  | .flag v => .primitive (.flag v)
+  | .text s => .primitive (.text s)
+  | .missing => .undef
+
+def Scalar.safe : Scalar → Bool
+  | .integer z => decide (z.natAbs ≤ 2^53)
+  | .tenth c n => decide (c < 10^20 ∧ Decimal.ofRatio false c 10 = some n)
+  | _ => true
+
+def Scalar.Exact : Scalar → Prop
+  | .integer z => (Literal.integer z).Exact
+  | .tenth c n => c < 10^20 ∧ Decimal.Rounded false c 10 n
+  | _ => True
+
+theorem Scalar.exact_value {x : Scalar} (ok : x.safe = true) : x.Exact := by
+  cases x with
+  | integer z => exact Literal.exact_value (x := .integer z) ok
+  | tenth c n =>
+    rw [Scalar.safe,decide_eq_true_eq] at ok
+    exact ⟨ok.1,(Decimal.ofRatio_iff ..).mp ok.2⟩
+  | _ => trivial
+
+abbrev Entries := List (Text × Scalar)
 
 structure Bag where
   label : Text
@@ -31,7 +65,7 @@ structure Bag where
   direct : List Text
   deriving Repr, Lean.ToExpr
 
-def lookup (k : Text) : Entries → Option Literal
+def lookup (k : Text) : Entries → Option Scalar
   | [] => none
   | (f,x)::xs => if k = f then some x else lookup k xs
 
