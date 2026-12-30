@@ -1615,6 +1615,8 @@
     "test/built-ins/Promise/allSettledKeyed/resolved-all-fulfilled.js",
     "test/built-ins/Promise/allSettledKeyed/resolved-all-mixed.js",
     "test/built-ins/Promise/allSettledKeyed/resolved-all-rejected.js",
-    "test/built-ins/Promise/allSettledKeyed/resolves-empty-object.js"
+    "test/built-ins/Promise/allSettledKeyed/resolves-empty-object.js",
+    "test/built-ins/Promise/allKeyed/result-property-descriptors.js",
+    "test/built-ins/Promise/allSettledKeyed/result-property-descriptors.js"
   ]
 }

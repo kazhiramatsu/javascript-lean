@@ -88,4 +88,6 @@ export const dictionaries = [
   ["allSettledKeyed/resolved-all-mixed.js","promiseDictionaryRecordsArray",["await-dictionary"],["asyncHelpers.js","compareArray.js"],["async"],"d4ca54924b0948cb4b745659cdfa4582336f65879350028a9da75386d1a5bcb4"],
   ["allSettledKeyed/resolved-all-rejected.js","promiseDictionaryRecordsArray",["await-dictionary"],["asyncHelpers.js","compareArray.js"],["async"],"206fe0f462d461450a755cb78fd32aafceb699c2b9461fd07365e14eb58c8d15"],
   ["allSettledKeyed/resolves-empty-object.js","promiseDictionaryRecordsArray",["await-dictionary"],["asyncHelpers.js","compareArray.js"],["async"],"d8491c56477aa386b48a70d6c2b7b6b97613e8fd0a92283f21f320c3660438c5"],
+  ["allKeyed/result-property-descriptors.js","promiseDictionaryProperties",["await-dictionary"],["asyncHelpers.js","propertyHelper.js"],["async"],"06f63b6bbbd9b74094c0d75b45fdc7ebff446d5f93b2dd3130f07a5a2109c238"],
+  ["allSettledKeyed/result-property-descriptors.js","promiseDictionaryProperties",["await-dictionary"],["asyncHelpers.js","propertyHelper.js"],["async"],"8d6f66d3a3cbe3584deefaf8d6281cf92db9da540467e255deb2d173720dc6b9"],
 ];

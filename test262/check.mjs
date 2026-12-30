@@ -5334,8 +5334,14 @@ const modules = [
   "Test262PromiseDictionaryRecordsSyntax", "Test262PromiseDictionaryRecordsRead",
   "Test262PromiseDictionaryRecordsInput", "Test262PromiseDictionaryRecordsProjection",
   "Test262PromiseDictionaryRecordsRun", "Test262PromiseDictionaryRecords",
+  "Test262PromiseDictionaryPropertiesRead", "Test262PromiseDictionaryPropertiesProbe",
+  "Test262PromiseDictionaryPropertiesRun", "Test262PromiseDictionaryProperties",
+  "Test262ShadowRouteBridge", "Test262ShadowRouteCounter", "Test262ShadowRouteDecode",
+  "Test262ShadowRouteCheck", "Test262ShadowRoute",
 ];
 const checks = [
+  "Test262ShadowRouteTests",
+  "Test262PromiseDictionaryPropertiesTests",
   "Test262PromiseDictionaryRecordsTests",
   "Test262StringReplaceThisAudit", "Test262StringReplaceThisBoundary",
   "Test262StringReplaceThisOrdinary", "Test262StringReplaceThisWrong",
@@ -7994,6 +8000,8 @@ const profiles = {
   shadowEffects: { phase: "positive", template: "ShadowEffects" },
   promiseDictionaryRecords: { phase: "positive", template: "PromiseDictionaryRecords", includes: ["asyncHelpers.js"] },
   promiseDictionaryRecordsArray: { phase: "positive", template: "PromiseDictionaryRecordsArray", includes: ["asyncHelpers.js","compareArray.js"] },
+  promiseDictionaryProperties: { phase: "positive", template: "PromiseDictionaryProperties", includes: ["asyncHelpers.js","propertyHelper.js"] },
+  shadowRoute: { phase: "positive", template: "ShadowRoute" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },

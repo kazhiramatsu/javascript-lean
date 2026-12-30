@@ -7,6 +7,7 @@ import Test262PromiseDictionaryCallbacks
 import Test262PromiseDictionaryResolver
 import Test262PromiseDictionaryPending
 import Test262PromiseDictionaryRecords
+import Test262PromiseDictionaryProperties
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -99,6 +100,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := PromiseDictionaryRecords.lexAll body | none
     let xs ← PromiseDictionaryRecords.parse ts
     guard (PromiseDictionaryRecords.verify true xs)
+    return kind
+  | ["promiseDictionaryProperties"] => do
+    guard (headerOK header)
+    let .ok ts := PromiseDictionaryProperties.lexAll body | none
+    let xs ← PromiseDictionaryProperties.parse ts
+    guard (PromiseDictionaryProperties.verify xs)
     return kind
   | _ => none
 
