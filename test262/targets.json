@@ -55891,5 +55891,12 @@
   ],
   "regExpShadowDescriptor": [
     "test/built-ins/RegExp/named-groups/groups-object-undefined.js"
+  ],
+  "smArraySubclass": [
+    "test/staging/sm/class/subclassedArrayUnboxed.js"
+  ],
+  "intlPluralText": [
+    "test/intl402/PluralRules/prototype/select/string.js",
+    "test/intl402/PluralRules/prototype/selectRange/string.js"
   ]
 }

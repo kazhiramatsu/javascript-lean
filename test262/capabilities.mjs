@@ -86,6 +86,42 @@ function usingConstantCapabilities() {
 }
 // Unicode 17 added members to all three properties. Use an anchored
 // single match so a ZWJ sequence cannot pass as separate emoji.
+function bufferBoundaries() {
+  const observations = [];
+  for (const mode of ["u","v"]) {
+    for (const [pattern,input] of [["\\Aq\\Z","q\n"],["q\\z","q"],["\\Aq","q"],["q\\Z","q"],["q\\z","q\n"]]) {
+      try {
+        const re = new RegExp(pattern,mode);
+        observations.push({mode,pattern,input,value:re.test(input)});
+      } catch (error) {
+        observations.push({mode,pattern,input,error:error.name,message:error.message});
+      }
+    }
+  }
+  return observations;
+}
+
+function temporalGregorian() {
+  if (typeof Temporal === "undefined") return null;
+  const results = [];
+  for (const [name,args] of [
+    ["PlainDate",[2001,1,1,"gregory"]],
+    ["PlainYearMonth",[0,3,"gregory",1]],
+    ["ZonedDateTime",[0n,"UTC","gregory"]],
+    ["ZonedDateTime",[0n,"Europe/Madrid","gregory"]],
+    ["ZonedDateTime",[0n,"America/Los_Angeles"]]
+  ]) {
+    try {
+      const obj = new Temporal[name](...args);
+      const {calendarId,era,eraYear,timeZoneId,offset,offsetNanoseconds} = obj;
+      results.push({name,calendarId,era,eraYear,timeZoneId,offset,offsetNanoseconds});
+    } catch (error) {
+      results.push({name,error:error.name,message:error.message});
+    }
+  }
+  return results;
+}
+
 function emojiProperties() {
   const basic = String.fromCodePoint(0x1FAEA);
   const modifier = String.fromCodePoint(0x1F46F,0x1F3FB);
@@ -439,6 +475,8 @@ const source = `
     const calls = { source:await importCalls("source"), defer:await importCalls("defer"), wasm:await sourceObject(), abstract:abstractSource(), graph:await sourceGraph() };
     console.log(JSON.stringify({
     usingWrites,
+    bufferBoundaries:(${bufferBoundaries.toString()})(),
+    temporalGregorian:(${temporalGregorian.toString()})(),
     pluralMath:new Script(\`(() => {
       const plain = new Intl.PluralRules("en");
       const ceil = new Intl.PluralRules("en",{roundingMode:"ceil",maximumFractionDigits:0});
