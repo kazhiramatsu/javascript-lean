@@ -55,6 +55,8 @@ import Test262SmClassEval
 import Test262SmClassArrow
 import Test262SmClassStash
 import Test262SmSuperDispatch
+import Test262SmSuperOrder
+import Test262SmSuperProxy
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -440,6 +442,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := SmSuperDispatch.lex body | none
     let p ← SmSuperDispatch.parse ts
     guard (SmSuperDispatch.approved p)
+    return kind
+  | ["smSuperOrder"] => do
+    guard (headerOK header)
+    let .ok ts := SmSuperOrder.lex body | none
+    let p ← SmSuperOrder.parse ts
+    guard (SmSuperOrder.approved p)
+    return kind
+  | ["smSuperProxy"] => do
+    guard (headerOK header)
+    let .ok ts := SmSuperProxy.lex body | none
+    let p ← SmSuperProxy.parse ts
+    guard (SmSuperProxy.approved p)
     return kind
   | _ => none
 

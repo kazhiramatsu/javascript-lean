@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { observeLocaleASCII } from "./string-locale-case.mjs";
 import { readFileSync } from "node:fs";
 import { createContext, Script } from "node:vm";
 import { observeRegExpStatement, observeStatementEval } from "./regexp-statement.mjs";
@@ -640,6 +641,10 @@ export function compareAssignments(harness) {
     ["ErrorReceiverBag",1,1,"false"],
     ["ErrorCreateCopy",2,2,"false"],
     ["DocumentFormHook",2,1,"false"],
+    ["StringLocaleLegacy",6,4,"false"],
+    ["StringLocaleFields",4,4,"false"],
+    ["StringLocaleFallback",3,3,"false"],
+    ["StringLocaleEval",3,2,"eval"],
     ["AnnexAlias",3,3],
     ["AnnexDateYear",7,4],
     ["AnnexDateHook",4,3],
@@ -856,6 +861,7 @@ export function compareAssignments(harness) {
         print: value => prints.push(value),
         record: result => reports.push(result),
       }, { codeGeneration, microtaskMode: "afterEvaluate" }) : scriptContext({ codeGeneration });
+      if (typeof id === "string" && id.startsWith("StringLocale")) observeLocaleASCII(ctx);
       const checkPrint = compare === "storePrint" ? arrayPrintHost(ctx) : undefined;
       const checkRealms = compare === "realm" ? factoryHost(ctx, 1) : undefined;
       if (compare === "async" || asyncCall) helpers.push("doneprintHandle.js");
