@@ -37,9 +37,11 @@ import { compileProfile, constructorScript } from "./constructor-scripts.mjs";
 import { graph, outcomeGraph } from "./graph.mjs";
 import { differences, explorer, historyTable, moduleTable, sourcePages } from "./publish.mjs";
 
-test("the RegExp escape table cannot run with a changed host or script", () => {
-  const profile = "regExpLineTable", path = "test/staging/sm/RegExp/7.8.5-01.js";
-  const row = {path,sha256:"27405204de9ff6ee731c75ffffc913d2c7c9641bf1a5c99dde4a11b97425ff43",
+for (const [profile,file,digest] of [
+  ["regExpLineTable","7.8.5-01.js","27405204de9ff6ee731c75ffffc913d2c7c9641bf1a5c99dde4a11b97425ff43"],
+  ["regExpRangeEval","unicode-class-range.js","2fd91c0d87da6fe41f7157f2380dc412efc3caced8120d26630d6842c788f4bf"],
+]) test(`${profile} cannot run with a changed host or script`, () => {
+  const row = {path:"test/staging/sm/RegExp/"+file,sha256:digest,
     features:[],flags:[],includes:[],harness:["assert.js","sta.js"],
     modes:["sloppy","strict"],phase:"positive",type:null};
   route(row,profile);

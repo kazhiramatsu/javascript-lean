@@ -65,6 +65,7 @@ import Test262RegExpArrayWatcher
 import Test262RegExpGroupArgument
 import Test262RegExpDollarSuffix
 import Test262RegExpNewTarget
+import Test262RegExpRangeEval
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -474,6 +475,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := RegExpNewTarget.lexAll body | none
     let p ← RegExpNewTarget.parse ts
     guard (RegExpNewTarget.check p)
+    return kind
+  | ["regExpRangeEval"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpRangeEval.lexAll body | none
+    let p ← RegExpRangeEval.parse ts
+    guard (RegExpRangeEval.check p)
     return kind
   | _ => none
 
