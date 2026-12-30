@@ -210,6 +210,10 @@ export function markdown(summary, series, pages) {
       "**" + format(summary.currencyBaseData.files) + " files** (" + format(summary.currencyBaseData.variants) +
       " variants) check currency conversion and missing options with the native default locale restricted to the validated language-tag grammar.", "",
     ] : []),
+    ...(summary.dateMirrorData?.files ? [
+      "**" + format(summary.dateMirrorData.files) + " files** (" + format(summary.dateMirrorData.variants) +
+      " variants) require finite current times and a time zone registry with no identifier or alias named `invalid`. Both conditions are checked on the pinned host.", "",
+    ] : []),
     ...(summary.numeralData?.files ? [
       "**" + format(summary.numeralData.files) + " files** (" + format(summary.numeralData.variants) +
       " variants) assume [English numbering data](../../test262/README.md#english-numbering-data). " +

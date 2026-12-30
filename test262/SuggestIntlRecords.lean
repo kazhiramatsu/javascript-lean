@@ -15,6 +15,8 @@ import Test262IntlSanctionedFormat
 import Test262IntlCurrencyBase
 import Test262IntlNumericAbrupt
 import Test262IntlDateReceiver
+import Test262IntlDateMirror
+import Test262IntlDateOffset
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -139,6 +141,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlDateReceiver.lexAll body | none
     let xs ← IntlDateReceiver.parse ts
     guard (IntlDateReceiver.verify xs)
+    return kind
+  | ["intlDateMirror"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDateMirror.lexAll body | none
+    let xs ← IntlDateMirror.parse ts
+    guard (IntlDateMirror.verify xs)
+    return kind
+  | ["intlDateOffset"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDateOffset.lexAll body | none
+    let xs ← IntlDateOffset.parse ts
+    guard (IntlDateOffset.verify xs)
     return kind
   | ["intlIgnored"] => do
     guard (headerOK header)
