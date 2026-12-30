@@ -826,6 +826,7 @@ def classesAndIterators:
   and .profiles.temporalConstructorEvents.files >= 1 and .profiles.temporalConstructorEvents.variants == 2 * .profiles.temporalConstructorEvents.files
   and .profiles.temporalDurationTables.files >= 4 and .profiles.temporalDurationTables.variants == 2 * .profiles.temporalDurationTables.files
   and .profiles.temporalDurationTablesHelper.files >= 8 and .profiles.temporalDurationTablesHelper.variants == 2 * .profiles.temporalDurationTablesHelper.files
+  and .profiles.temporalRoundUnits.files >= 10 and .profiles.temporalRoundUnits.variants == 2 * .profiles.temporalRoundUnits.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
   and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
   and .profiles.temporalPrecisionHelper.files >= 111 and .profiles.temporalPrecisionHelper.variants == 2 * .profiles.temporalPrecisionHelper.files

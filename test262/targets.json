@@ -53593,5 +53593,17 @@
   ],
   "regExpFlagHook": [
     "test/staging/sm/RegExp/replace-local-tolength-lastindex.js"
+  ],
+  "temporalRoundUnits": [
+    "test/built-ins/Temporal/Instant/prototype/round/accepts-plural-units.js",
+    "test/built-ins/Temporal/Instant/prototype/round/accepts-string-parameter-for-smallestunit.js",
+    "test/built-ins/Temporal/Instant/prototype/round/smallestunit-plurals-accepted.js",
+    "test/built-ins/Temporal/Instant/prototype/round/smallestunit-string-shorthand.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/round/smallestunit-plurals-accepted.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/round/smallestunit-string-shorthand.js",
+    "test/built-ins/Temporal/PlainTime/prototype/round/smallestunit-plurals-accepted.js",
+    "test/built-ins/Temporal/PlainTime/prototype/round/smallestunit-string-shorthand.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/round/smallestunit-plurals-accepted.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/round/smallestunit-string-shorthand.js"
   ]
 }
