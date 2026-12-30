@@ -14,6 +14,7 @@ import Test262TemporalTarget
 import Test262TemporalTimeRetry
 import Test262TemporalTransfer
 import Test262TemporalZoneBag
+import Test262TemporalTimeDesignator
 import Test262TemporalPrecision
 import Lean.Data.Json
 
@@ -155,6 +156,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TemporalZoneBag.lexAll body | none
     let p ← TemporalZoneBag.parse ts
     guard (TemporalZoneBag.check p)
+    return kind
+  | ["temporalTimeDesignatorHelper"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalTimeDesignator.lexAll body | none
+    let p ← TemporalTimeDesignator.parse ts
+    guard (TemporalTimeDesignator.check true p)
+    return kind
+  | ["temporalTimeDesignator"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalTimeDesignator.lexAll body | none
+    let p ← TemporalTimeDesignator.parse ts
+    guard (TemporalTimeDesignator.check false p)
     return kind
   | ["temporalPrecision"] => do
     guard (headerOK header)

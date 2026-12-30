@@ -42,6 +42,7 @@ import { targetSite, observeTarget } from "./temporal-target.mjs";
 import { timeRetrySite, observeTimeRetry } from "./temporal-time-retry.mjs";
 import { transferSite, observeTransfer } from "./temporal-transfer.mjs";
 import { zoneBagSite, observeZoneBag } from "./temporal-zone-bag.mjs";
+import { timeDesignatorSite, observeTimeDesignator } from "./temporal-time-designator.mjs";
 import { precisionSite, observePrecision } from "./temporal-precision.mjs";
 import { durationOperandSite, observeDurationOperand } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite, observeFractionalFields } from "./temporal-fractional-fields.mjs";
@@ -115,6 +116,8 @@ const profiles = {
   temporalTimeRetryHelper: ["temporalHelpers.js"],
   temporalTransfer: [],
   temporalZoneBag: [],
+  temporalTimeDesignator: [],
+  temporalTimeDesignatorHelper: ["temporalHelpers.js"],
   temporalPrecision: [],
   temporalPrecisionHelper: ["temporalHelpers.js"],
   temporalPrecisionCompare: ["compareArray.js","temporalHelpers.js"],
@@ -269,6 +272,10 @@ export function temporalMetadata(row,profile) {
     assert.deepEqual(row.features,site.features,path);
   } else if (zoneBagSite(path) || profile === "temporalZoneBag") {
     const site = zoneBagSite(path);
+    assert.equal(site?.profile,profile,path);
+    assert.deepEqual(row.features,site.features,path);
+  } else if (timeDesignatorSite(path) || profile === "temporalTimeDesignator" || profile === "temporalTimeDesignatorHelper") {
+    const site = timeDesignatorSite(path);
     assert.equal(site?.profile,profile,path);
     assert.deepEqual(row.features,site.features,path);
   } else if (precisionSite(path) || profile === "temporalPrecisionCompare" || profile === "temporalPrecision" || profile === "temporalPrecisionHelper") {
@@ -590,6 +597,7 @@ if (process.argv[1] === entry) {
           if (item.profile === "temporalTimeRetry" || item.profile === "temporalTimeRetryHelper") observeTimeRetry(row,script,initialized(row));
           if (item.profile === "temporalTransfer") observeTransfer(row,script,initialized(row));
           if (item.profile === "temporalZoneBag") observeZoneBag(row,script,initialized(row));
+          if (item.profile === "temporalTimeDesignator" || item.profile === "temporalTimeDesignatorHelper") observeTimeDesignator(row,script,initialized(row));
           if (item.profile === "temporalUnitOrder") observeUnitOrder(row,script,initialized(row));
           if (["temporalPrecision","temporalPrecisionHelper","temporalPrecisionCompare"].includes(item.profile))
             observePrecision(row,script,initialized(row));

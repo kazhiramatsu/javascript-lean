@@ -31,7 +31,7 @@ const leading = ["calendar","day","hour","microsecond","millisecond","minute",
   "month","monthCode","nanosecond","offset","second","timeZone"];
 const allFields = [...leading,"year"];
 
-function durationNS(value,path) {
+export function durationNS(value,path) {
   for (const key of ["years","months","weeks","days"]) assert.equal(value[key],0,path);
   const {hours,minutes,seconds,milliseconds,microseconds,nanoseconds} = value;
   let n = BigInt(hours)*60n + BigInt(minutes);
