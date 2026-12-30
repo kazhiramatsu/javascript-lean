@@ -3,9 +3,11 @@
 import assert from "node:assert/strict";
 import { Script } from "node:vm";
 import { scriptContext } from "./realm.mjs";
+import { splitEvalInputs } from "./string-split-eval.mjs";
 import { sha256 } from "./inventory.mjs";
 
 const scripts = new Map([
+  ["test/staging/sm/String/split-xregexp.js",["stringSplitEval","ed619de2714425b88ce69a9fdab0d0dcb3b0e89e5d28d6411eb6058543215f56"]],
   ["test/staging/sm/RegExp/instance-property-storage-introspection.js",["regExpInstanceStorage","526ebc379874ba84dd085fc24e4621ed3f866955f981df72e76b797260316b5c"]],
   ["test/language/expressions/import.meta/syntax/goal-async-function-params-or-body.js",["generatorGoal","cbe2b1c3d4517a3990bd56a420cb7125195adda746591a544e8b4a82a71e27a0"]],
   ["test/language/expressions/import.meta/syntax/goal-function-params-or-body.js",["generatorGoal","0f0f10d06669f27d6fa67c55415952d892e82cf7037c79f0b74a755289f17bbb"]],
@@ -244,6 +246,10 @@ export function constructorScript(row,profile,source,harness) {
   const { path } = row;
   assert.deepEqual(scripts.get(path),[profile,row.sha256],path);
   assert.equal(sha256(source),row.sha256,path);
+  if (profile === "stringSplitEval") {
+    splitEvalInputs(row,profile,source);
+    verifyGoalHarness(row,profile,harness);
+  }
   if (profile === "regExpInstanceStorage") {
     assert.deepEqual([row.phase,row.type,row.flags,row.features,row.includes,row.modes],
       ["positive",null,[],[],[],["sloppy","strict"]],path);

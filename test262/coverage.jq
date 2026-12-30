@@ -2117,6 +2117,7 @@ def callbacksAndDescriptors:
   and .profiles.regExpDuckApply.files >= 1 and .profiles.regExpDuckApply.variants == 2 * .profiles.regExpDuckApply.files
   and .profiles.regExpExecOrder.files >= 1 and .profiles.regExpExecOrder.variants == 2 * .profiles.regExpExecOrder.files
   and .profiles.stringPointBulk.files >= 1 and .profiles.stringPointBulk.variants == 2 * .profiles.stringPointBulk.files
+  and .profiles.stringSplitEval.files >= 1 and .profiles.stringSplitEval.variants == 2 * .profiles.stringSplitEval.files
   and .profiles.descriptorFlow.files >= 18 and .profiles.descriptorFlow.variants == 2 * .profiles.descriptorFlow.files
   and .profiles.descriptorFlowHelper.files >= 14 and .profiles.descriptorFlowHelper.variants == 2 * .profiles.descriptorFlowHelper.files
   and .profiles.statementPair.files >= 32 and .profiles.statementPair.variants == 2 * .profiles.statementPair.files

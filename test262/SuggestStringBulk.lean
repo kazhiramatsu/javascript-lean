@@ -1,4 +1,5 @@
 import Test262StringPointBulk
+import Test262StringSplitEval
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -13,6 +14,12 @@ private def choose (kind header body : String) : Option String :=
     let parts ← StringPointBulk.chunks body
     let p := parts.toList.map Prod.snd
     guard (StringPointBulk.check p)
+    return kind
+  | ["stringSplitEval"] => do
+    guard (headerOK header)
+    let parts ← StringSplitEval.chunks body
+    let p := parts.toList.map Prod.snd
+    guard (StringSplitEval.check p)
     return kind
   | _ => none
 
