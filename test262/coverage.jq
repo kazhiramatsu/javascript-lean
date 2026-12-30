@@ -188,6 +188,8 @@ def summaryAndTools:
   and .summary.numberStyleDigits == (.profiles.intlStyleDigits | {files,variants})
   and .summary.roundingModeErrors == {files:1,variants:2}
   and .summary.roundingModeErrors == (.profiles.intlModeAbrupt | {files,variants})
+  and .summary.systemChoice == {files:2,variants:4}
+  and .summary.systemChoice == ([.profiles.intlSystemChoice,.profiles.intlSystemChoiceIncludes] | {files:map(.files)|add,variants:map(.variants)|add})
   and .summary.durationDigital == {files:4,variants:8}
   and .summary.durationDigital == (.profiles.intlDurationDigital | {files,variants})
   and .summary.numeralData == {files:6,variants:12}
@@ -1668,6 +1670,7 @@ def regularExpressionsAndScopes:
   and .profiles.smMethodYield.files >= 1 and .profiles.smMethodYield.variants == 2 * .profiles.smMethodYield.files
   and .profiles.smMethodLiteral.files >= 1 and .profiles.smMethodLiteral.variants == 2 * .profiles.smMethodLiteral.files
   and .profiles.smClassHeritage.files >= 1 and .profiles.smClassHeritage.variants == 2 * .profiles.smClassHeritage.files
+  and .profiles.smClassBound.files >= 1 and .profiles.smClassBound.variants == 2 * .profiles.smClassBound.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -1706,6 +1709,7 @@ def regularExpressionsAndScopes:
   and .profiles.temporalSpan.files >= 16 and .profiles.temporalSpan.variants == 2 * .profiles.temporalSpan.files
   and .profiles.temporalYearTable.files >= 12 and .profiles.temporalYearTable.variants == 2 * .profiles.temporalYearTable.files
   and .profiles.temporalFrom.files >= 32 and .profiles.temporalFrom.variants == 2 * .profiles.temporalFrom.files
+  and .profiles.temporalMoveISO.files == 6 and .profiles.temporalMoveISO.variants == 12
   and .profiles.temporalMoveDate.files >= 108 and .profiles.temporalMoveDate.variants == 2 * .profiles.temporalMoveDate.files
   and .profiles.temporalMoveTime.files >= 108 and .profiles.temporalMoveTime.variants == 2 * .profiles.temporalMoveTime.files
   and .profiles.temporalMoveZoned.files >= 108 and .profiles.temporalMoveZoned.variants == 2 * .profiles.temporalMoveZoned.files
@@ -2055,6 +2059,8 @@ def functionsAndEnvironments:
   and .profiles.intlBigDecimal.files >= 2 and .profiles.intlBigDecimal.variants == 2 * .profiles.intlBigDecimal.files
   and .profiles.intlStyleDigits.files >= 2 and .profiles.intlStyleDigits.variants == 2 * .profiles.intlStyleDigits.files
   and .profiles.intlModeAbrupt.files >= 1 and .profiles.intlModeAbrupt.variants == 2 * .profiles.intlModeAbrupt.files
+  and .profiles.intlSystemChoice.files >= 1 and .profiles.intlSystemChoice.variants == 2 * .profiles.intlSystemChoice.files
+  and .profiles.intlSystemChoiceIncludes.files >= 1 and .profiles.intlSystemChoiceIncludes.variants == 2 * .profiles.intlSystemChoiceIncludes.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files

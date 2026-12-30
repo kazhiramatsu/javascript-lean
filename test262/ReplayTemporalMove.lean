@@ -12,7 +12,7 @@ open JsProof.Test262 JsProof.Values
 open Lean Meta ReplayFragments in
 elab "temporalMoveSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
-  let some ctx := TemporalMove.context body | throwError "missing calendar system or factory"
+  let some ctx := TemporalMove.context body true | throwError "missing calendar system or factory"
   let some parts := TemporalMove.chunks ctx body | throwError "invalid date arithmetic source"
   let xs := parts.toList.map Prod.snd
   let ty := mkConst ``TemporalMove.Statement

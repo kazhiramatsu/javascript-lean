@@ -456,6 +456,10 @@ export function markdown(summary, series, pages) {
       "**" + format(summary.roundingModeErrors.files) + " file** (" + format(summary.roundingModeErrors.variants) +
       " variants) checks each failure stage and the original exception identity for NumberFormat rounding options.", "",
     ] : []),
+    ...(summary.systemChoice?.files ? [
+      "**" + format(summary.systemChoice.files) + " files** (" + format(summary.systemChoice.variants) +
+      " variants) check numbering system selection, casing and precedence", "",
+    ] : []),
     ...(summary.durationDigital?.files ? [
       "**" + format(summary.durationDigital.files) + " files** (" + format(summary.durationDigital.variants) +
       " variants) assume en with Latin digits, unpadded hours, a colon separator, short day labels and the two-element unit pattern.", "",

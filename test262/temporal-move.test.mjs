@@ -10,6 +10,18 @@ const row={path,phase:"positive",type:null,flags:[],modes:["sloppy","strict"],
   features:["Temporal","Intl.Era-monthcode"],includes:["temporalHelpers.js"],
   harness:["assert.js","sta.js","temporalHelpers.js"]};
 const profile="temporalMoveDate";
+test("ISO arithmetic uses bare input records and needs no Intl fields",()=>{
+  const file = "test/built-ins/Temporal/PlainDate/prototype/subtract/basic-arithmetic.js";
+  for (const family of ["PlainDate","PlainDateTime","ZonedDateTime"]) {
+    const p = file.replace("PlainDate",family);
+    assert.equal(moveProfile(p),"temporalMoveISO");
+    temporalMetadata({...row,path:p,features:["Temporal"]},"temporalMoveISO");
+    assert.throws(()=>temporalMetadata({...row,path:p},"temporalMoveISO"));
+  }
+  assert.equal(moveProfile(file.replace("PlainDate","PlainYearMonth")),undefined);
+  assert.equal(moveProfile(file.replace("built-ins","intl402")),undefined);
+});
+
 test("calendar shift admission distinguishes families and loop syntax",()=>{
   temporalMetadata(row,profile);
   assert.equal(moveProfile(path),profile);

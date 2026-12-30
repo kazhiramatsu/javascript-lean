@@ -324,6 +324,7 @@ const profiles = {
   ...Object.fromEntries([...distanceProfiles].map(profile=>[profile,["temporalHelpers.js"]])),
   temporalRows: ["temporalHelpers.js"],
   temporalFrom: ["temporalHelpers.js"],
+  temporalMoveISO: ["temporalHelpers.js"],
   temporalMoveDate: ["temporalHelpers.js"],
   temporalMoveTime: ["temporalHelpers.js"],
   temporalMoveZoned: ["temporalHelpers.js"],
@@ -387,7 +388,7 @@ export function temporalMetadata(row,profile) {
     assert.deepEqual(row.features,["Temporal","Intl.Era-monthcode"],path);
   } else if (moveProfiles.has(profile)) {
     assert.equal(moveProfile(path),profile,path);
-    assert.deepEqual(row.features,["Temporal","Intl.Era-monthcode"],path);
+    assert.deepEqual(row.features,profile === "temporalMoveISO" ? ["Temporal"] : ["Temporal","Intl.Era-monthcode"],path);
   } else if (profile === "temporalBoundary" && isISOBoundary(path)) {
     assert.deepEqual(row.features,["Temporal"],path);
   } else if (profile === "temporalBoundary" || profile === "temporalChain" || profile === "temporalMerge" || profile === "temporalDay" || profile === "temporalSeries") {

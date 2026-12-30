@@ -84,8 +84,9 @@ theorem builtFromBag {p : Params} (ok : fromBag p x = some v) :
 structure Made (strict : Bool) (r : Host) (c : Context) (e : Env) (x : Start) (w : World S)
     (a : Calendars) (j : ObjectId) (v : DateValue) (t : World S) (b : Calendars) : Prop where
   method : TemporalBuiltin.Resolved strict w.heap r.root r.factory c.p.factory
-  calendar : e.read (.script strict) cal = some (str c.p.system.name)
-  fields : ∃ i u args, Prepared r.base w (origin c.p x.fields) i u ∧
+  calendar : (c.p.system = .iso ∧ TemporalBoundary.source c.p x.fields .calendar = none) ∨
+    (c.p.system ≠ .iso ∧ e.read (.script strict) cal = some (str c.p.system.name))
+  fields : ∃ i u args, Prepared r.base w (TemporalBoundary.source c.p x.fields) i u ∧
     Arguments strict r e u i x.reject args ∧
     u.create r.prototype (v.payload c.p.kind) = some (j,t) ∧
     World.Created u r.prototype (v.payload c.p.kind) j t
@@ -98,25 +99,33 @@ theorem made (strict : Bool) (s : State r c st e w a) (ok : make c st x = some v
     ∃ j t b, Made strict r c e x w a j v t b ∧ Shift.Valid c.p.system c.p.kind v ∧
       At r.host c.p v t b j ∧ Extension w a t b := by
   unfold make at ok
-  cases hit : seek cal st.refs with
-  | none => rw [hit] at ok;contradiction
-  | some item =>
-    rw [hit] at ok
-    cases item with
-    | calendar =>
-      obtain ⟨y,boundCal,rep⟩ := s.prior hit
-      change y = _ at rep
-      subst y
-      obtain ⟨_,op,hit⟩ := Shift.unpack ok
-      obtain ⟨f,reg,built⟩ := builtFromBag hit
-      obtain ⟨complete,value⟩ := Civil.created built
-      obtain ⟨i,u,bag⟩ := prepare s.live.fields.live.clean (origin c.p x.fields)
-      obtain ⟨args,given⟩ := arguments strict (s.extend (same bag.kept a)) i (Shift.requireTrue op)
-      obtain ⟨j,t,create,new⟩ := World.created u r.prototype value.projection.valid
-      exact ⟨j,t,put a j c.p.system,⟨s.live.fields.live.lookup strict,(boundCal.read _).1,
-        ⟨i,u,args,bag,given,create,new⟩,⟨f,reg,complete,value⟩,rfl⟩,Shift.opening built,
-        TemporalMerge.allocated r.host a value new,
-        (same bag.kept a).trans (grow new.2.2.2.2.2.2 a c.p.system new.2.1)⟩
-    | _ => contradiction
+  obtain ⟨_,calOK,ok⟩ := Shift.unpack ok
+  have resolved : (c.p.system = .iso ∧ TemporalBoundary.source c.p x.fields .calendar = none) ∨
+      (c.p.system ≠ .iso ∧ e.read (.script strict) cal = some (str c.p.system.name)) := by
+    by_cases h : c.p.system = .iso
+    · exact .inl ⟨h,by rw [TemporalBoundary.source,ite_eq_left h]⟩
+    have present := Shift.requireTrue calOK
+    rw [calendarReady,ite_eq_right h] at present
+    cases hit : seek cal st.refs with
+    | none => rw [hit] at present; cases present
+    | some item =>
+      rw [hit] at present
+      cases item with
+      | calendar =>
+        obtain ⟨y,boundCal,rep⟩ := s.prior hit
+        change y = _ at rep
+        subst y
+        exact .inr ⟨h,(boundCal.read _).1⟩
+      | _ => cases present
+  obtain ⟨_,op,hit⟩ := Shift.unpack ok
+  obtain ⟨f,reg,built⟩ := builtFromBag hit
+  obtain ⟨complete,value⟩ := Civil.created built
+  obtain ⟨i,u,bag⟩ := prepare s.live.fields.live.clean (TemporalBoundary.source c.p x.fields)
+  obtain ⟨args,given⟩ := arguments strict (s.extend (same bag.kept a)) i (Shift.requireTrue op)
+  obtain ⟨j,t,create,new⟩ := World.created u r.prototype value.projection.valid
+  exact ⟨j,t,put a j c.p.system,⟨s.live.fields.live.lookup strict,resolved,
+    ⟨i,u,args,bag,given,create,new⟩,⟨f,reg,complete,value⟩,rfl⟩,Shift.opening built,
+    TemporalMerge.allocated r.host a value new,
+    (same bag.kept a).trans (grow new.2.2.2.2.2.2 a c.p.system new.2.1)⟩
 
 end JsProof.Test262.TemporalMove

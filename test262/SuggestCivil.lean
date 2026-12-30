@@ -100,12 +100,13 @@ private def choose (kind header body : String) : Option String :=
     guard (TemporalYear.check p)
     return kind
   | ["temporalFrom"]
+  | ["temporalMoveISO"]
   | ["temporalMoveDate"]
   | ["temporalMoveTime"]
   | ["temporalMoveZoned"]
   | ["temporalMoveMonth"] => do
     guard (headerOK header)
-    let ctx ← TemporalMove.context body
+    let ctx ← TemporalMove.context body true
     let parts ← TemporalMove.chunks ctx body
     guard (TemporalMove.verify ctx (parts.toList.map Prod.snd))
     return kind
