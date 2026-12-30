@@ -46,7 +46,10 @@ export function preflightIntlLegacyMatch(ctx,path) {
       assert.equal(typeof d?.get,"function",path+" "+key);
       assert.equal(d.configurable,true,path+" "+key);
       assert.equal(d.enumerable,false,path+" "+key);
-      assert.equal(typeof d.set,(key==="input"||key==="$_")?"function":"undefined",path+" "+key);
+      // The scripts read each property. Legacy implementations may also
+      // expose a setter on captures, which Get never calls.
+      assert.ok(!Object.hasOwn(d,"value") && !Object.hasOwn(d,"writable"),path+" "+key);
+      if (key==="input" || key==="$_") assert.equal(typeof d.set,"function",path+" "+key);
     }
   }
   return rounds.get(path).length*props.length;

@@ -37,8 +37,11 @@ export function intlCollatorKeysMetadata(row,profile) {
 }
 
 const cases=["lower","upper","false"];
-const caseRequests=cases.flatMap(x=>cases.filter(y=>x!==y).map(y=>[x,y]))
-  .concat(cases.map(x=>[x,x]));
+// The false extension is paired with upper before lower in the source.
+const caseRequests=[
+  ["lower","upper"],["lower","false"],["upper","lower"],["upper","false"],
+  ["false","upper"],["false","lower"],...cases.map(x=>[x,x])
+];
 const numRequests=[["false",true],["true",false],["",false],["true",true],["",true],["false",false]];
 const collationRequests=[
   ["de-u-co-phonebk","pinyin","de-u-co-phonebk","phonebk"],
