@@ -281,6 +281,10 @@ export function markdown(summary, series, pages) {
       "**" + format(summary.dateZoned.files) + " files** (" + format(summary.dateZoned.variants) +
       " variants) check direct ZonedDateTime rejection and toLocaleString under the pinned default locale.", "",
     ] : []),
+    ...(summary.datePlain?.files ? [
+      "**" + format(summary.datePlain.files) + " files** (" + format(summary.datePlain.variants) +
+      " variants) check six time zone name styles on Plain values under observed en-US, UTC and numeric pattern conditions.", "",
+    ] : []),
     ...(summary.durationDigital?.files ? [
       "**" + format(summary.durationDigital.files) + " files** (" + format(summary.durationDigital.variants) +
       " variants) assume en with Latin digits, unpadded hours, a colon separator, short day labels and the two-element unit pattern.", "",

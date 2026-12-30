@@ -15,6 +15,7 @@ import { intlDateKindSite, intlDateKindMetadata, intlDateKindCount,
   preflightIntlDateKind, traceIntlDateKind } from "./intl-date-kind.mjs";
 import { intlDateZonedSite, intlDateZonedMetadata,
   preflightIntlDateZoned, traceIntlDateZoned } from "./intl-date-zoned.mjs";
+import { intlDatePlainProfile, intlDatePlainMetadata, preflightIntlDatePlain, traceIntlDatePlain } from "./intl-date-plain.mjs";
 import { preflightIntlResultOrder, traceIntlResultOrder } from "./intl-result-order.mjs";
 import { traceIntlOrderObserver } from "./intl-order-observer.mjs";
 import { checkPreviousResolution, numberCatalogMetadata, observeNumberCatalog } from "./intl-catalog-numbers.mjs";
@@ -136,6 +137,8 @@ import { scriptContext } from "./realm.mjs";
 const entry = fileURLToPath(import.meta.url);
 export const temporalNode = "v26.15.1";
 const profiles = {
+  intlDatePlainParts: [],
+  intlDatePlainText: [],
   intlDateZoned: [],
   intlDateKind: [],
   intlDurationTemporal: [],
@@ -308,6 +311,8 @@ export const temporalProfile = profile => Object.hasOwn(profiles,profile);
 export function temporalMetadata(row,profile) {
   const { path } = row;
   assert.ok(temporalProfile(profile),path);
+  if (profile === "intlDatePlainParts" || profile === "intlDatePlainText" || intlDatePlainProfile(path))
+    return intlDatePlainMetadata(row,profile);
   if (profile === "intlDateZoned" || intlDateZonedSite(path))
     return intlDateZonedMetadata(row,profile);
   if (profile === "intlDateKind" || intlDateKindSite(path))
@@ -993,6 +998,11 @@ if (process.argv[1] === entry) {
           const traced=initialized(row);
           assert.equal(preflightIntlDateZoned(traced,row.path),true,row.path);
           assert.equal(traceIntlDateZoned(traced,script,row.path),2,row.path);
+        } else if (intlDatePlainProfile(row.path)) {
+          const expected = preflightIntlDatePlain(ctx,row.path);
+          assert.ok(expected > 0,row.path);
+          assert.equal(script.runInContext(ctx,{timeout:3000}),undefined,row.path);
+          assert.equal(traceIntlDatePlain(initialized(row),script,row.path),expected,row.path);
         } else if (item.profile === "temporalClock") {
           observeClock(row,script,ctx,initialized(row));
         } else {
