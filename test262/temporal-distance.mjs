@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { Script } from "node:vm";
+import { intervalProfile, observeInterval } from "./temporal-interval.mjs";
 import { pairProfiles, pairProfile, observePair } from "./temporal-pair.mjs";
 import { destination } from "./temporal-move.mjs";
 import { validateYear, verifyDate } from "./temporal-merge.mjs";
@@ -11,8 +12,9 @@ const families = new Map([
   ["PlainDate","temporalMatrixDate"],["PlainDateTime","temporalMatrixTime"],
   ["ZonedDateTime","temporalMatrixZoned"],["PlainYearMonth","temporalMatrixMonth"],
 ]);
-export const distanceProfiles = new Set(["temporalDistance","temporalWrap",...pairProfiles,...families.values()]);
+export const distanceProfiles = new Set(["temporalInterval","temporalDistance","temporalWrap",...pairProfiles,...families.values()]);
 export function distanceProfile(path) {
+  if (intervalProfile(path)) return "temporalInterval";
   if (paths.test(path)) return "temporalDistance";
   if (monthEnds.test(path)) return "temporalWrap";
   const pair=pairProfile(path);
@@ -71,6 +73,7 @@ function checkMonthEnds(traces,path) {
 export function observeDistance(row,script,original,ctx) {
   const {path}=row;
   assert.ok(distanceProfile(path),path);
+  if (intervalProfile(path)) return observeInterval(row,script,original,ctx);
   if (pairProfile(path)) return observePair(row,script,original,ctx);
   const matrix=matrices.exec(path),wrap=monthEnds.exec(path);
   const [,family,method]=matrix??wrap??paths.exec(path);

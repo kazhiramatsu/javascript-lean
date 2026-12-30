@@ -55,7 +55,10 @@ def Phase.consume : Phase → Lexeme → Option Phase
   | .closeParen,.rp => some .block
   | .block,.lc => some .statement
   | .statement,.lc => some .statement
-  | .statement,.lb => some .subscript
+  -- After an inner array closes, ':' cannot start the next token
+  -- of an outer ArrayLiteral element. The ObjectLiteral property
+  -- production with a computed name requires braces at the outside.
+  | .statement,.lb | .array,.lb => some .subscript
   | .start,.lb => some .array
   | .array,.word "set" | .array,.word "get"
   | .statement,.word "set" | .statement,.word "get" => some .member
