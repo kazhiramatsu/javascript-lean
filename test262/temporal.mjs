@@ -9,7 +9,8 @@ import { fileURLToPath } from "node:url";
 import { Script } from "node:vm";
 import { concatMetadata, concatIntrinsics, concatStepPath, concatStepMessage, validateConcatStep,
   concatStepCapabilities, checkConcatStepCases } from "./iterator-concat.mjs";
-import { intlOptionMetadata } from "./intl-native.mjs";
+import { traceIntlOrderObserver } from "./intl-order-observer.mjs";
+import { intlPluralProfile, intlOptionMetadata } from "./intl-native.mjs";
 import { traceIntlOptions } from "./intl-options.mjs";
 import { upsertMetadata } from "./upsert.mjs";
 import { isOrdinal, observeOrdinal } from "./temporal-ordinal.mjs";
@@ -399,7 +400,7 @@ function checked({ row, source, profile }, family) {
     temporalMetadata(row,profile);
   } else if (family === "Iterator.concat step") validateConcatStep(row,profile);
   else if (family === "Intl.PluralRules") {
-    assert.equal(profile,"intlOptionsPlural");
+    assert.ok(intlPluralProfile(profile),row.path);
     intlOptionMetadata(row,profile);
   }
   else if (family === "upsert") upsertMetadata(row,profile);
@@ -539,7 +540,10 @@ if (process.argv[1] === entry) {
           observeClock(row,script,ctx,initialized(row));
         } else {
           script.runInContext(ctx,{ timeout:1000 });
-          if (plural) traceIntlOptions(initialized(row),script,row.path);
+          if (plural) {
+            const trace = item.profile === "intlOptionsPlural" ? traceIntlOptions : traceIntlOrderObserver;
+            trace(initialized(row),script,row.path);
+          }
           if (item.profile === "temporalDateInstant" || item.profile === "temporalDateInstantBrand")
             observeInstantDate(row,script,initialized(row));
           if (item.profile === "temporalAccessor") observeAccessor(row,script,initialized(row));

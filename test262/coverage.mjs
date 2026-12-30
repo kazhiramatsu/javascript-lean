@@ -7,7 +7,7 @@ import { exportConflict, validateExport } from "./source-native.mjs";
 import { queueCoverage } from "./queue-proofs.mjs";
 import { wideDuration, validateWideDuration } from "./temporal-duration-limit.mjs";
 import { concatProfile, concatPath, concatMetadata, concatStepPath, validateConcatStep } from "./iterator-concat.mjs";
-import { intlOptionRoute, intlOptionMetadata, intlLocalePath } from "./intl-native.mjs";
+import { intlOptionRoute, intlOptionMetadata, intlLocalePath, intlPluralProfile } from "./intl-native.mjs";
 import { shadowConfigPath, validateShadowConfig, shadowOrdinaryPath, validateShadowOrdinary } from "./shadow-ordinary.mjs";
 import { shadowExportPath, validateShadowExport } from "./shadow-export.mjs";
 import { shadowFeature, shadowRealmProfile, shadowRealmMetadata, shadowNode, shadowFlag } from "./shadow-runtime.mjs";
@@ -217,8 +217,8 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     if (concatProfile(proof.profile) || concatPath(row.path)) concatMetadata(row,proof.profile);
     if (shadowFeature(proof.profile) || shadowRealmProfile(row.path)) shadowRealmMetadata(row,proof.profile);
     if (immutableFeature(proof.profile) || typedImmutableProfile(row.path)) typedImmutableMetadata(row,proof.profile);
-    if (intlOptionRoute(row.path) || proof.profile === "intlOptionsPlural" || proof.profile === "intlOptionsLocale") {
-      assert.equal(proof.profile,"intlOptionsPlural",row.path);
+    if (intlOptionRoute(row.path) || intlPluralProfile(proof.profile) || proof.profile === "intlOptionsLocale") {
+      assert.ok(intlPluralProfile(proof.profile),row.path);
       intlOptionMetadata(row,proof.profile);
     }
     if (upsertProfile(proof.profile) || upsertPath(row.path)) upsertMetadata(row,proof.profile);
@@ -331,7 +331,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
       immutable.files++;
       immutable.observations += row.modes.length;
     }
-    if (proof && proof.profile === "intlOptionsPlural") {
+    if (proof && intlPluralProfile(proof.profile)) {
       intlPlural.files++;
       intlPlural.observations += row.modes.length;
     }
