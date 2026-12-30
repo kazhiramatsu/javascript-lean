@@ -55326,5 +55326,12 @@
     "test/built-ins/Temporal/PlainYearMonth/prototype/until/roundingmode-half-boundary.js",
     "test/built-ins/Temporal/ZonedDateTime/prototype/since/roundingmode-half-boundary.js",
     "test/built-ins/Temporal/ZonedDateTime/prototype/until/roundingmode-half-boundary.js"
+  ],
+  "smStrictBindings": [
+    "test/staging/sm/strict/8.7.2-01.js",
+    "test/staging/sm/strict/regress-532041.js"
+  ],
+  "smStrictBindingsSloppy": [
+    "test/staging/sm/strict/assign-to-callee-name.js"
   ]
 }
