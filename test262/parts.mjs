@@ -763,6 +763,8 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "regExpStickyTable" ||
         profile === "intlEmptyOptions" || profile === "intlEmptyOptionsPlural" || profile === "intlEmptyOptionsYear" ||
         profile === "regExpSymbolCall" ||
+        profile === "asyncErmAbrupt" ||
+        profile === "intlOptionBox" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;

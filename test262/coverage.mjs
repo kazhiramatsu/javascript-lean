@@ -12,6 +12,7 @@ import { catalogNumbers } from "./intl-catalog-numbers.mjs";
 import { serviceProfile, serviceDifference, catalogDisplayMetadata, catalogDisplaySite, catalogZoneDifference } from "./intl-catalog-display.mjs";
 import { catalogEntrySite, catalogEntryMetadata } from "./intl-catalog-entry.mjs";
 import { catalogShapeSite, catalogShapeMetadata } from "./intl-catalog-shape.mjs";
+import { optionBoxSite, pairStability, intlOptionBoxMetadata } from "./intl-option-box.mjs";
 import { emptyOptionsSite, intlEmptyOptionsMetadata } from "./intl-empty-options.mjs";
 import { intlSnapshotSite, intlSnapshotMetadata } from "./intl-snapshot.mjs";
 import { probeRecordSite, probeRecordMetadata } from "./intl-probe-record.mjs";
@@ -266,6 +267,7 @@ const measuredProfiles = [
   [catalogDisplaySite, ["intlCatalogDisplayHelper"], catalogDisplayMetadata, "catalogData"],
   [catalogEntrySite, ["intlCatalogEntry","intlCatalogEntryHelper"], catalogEntryMetadata, "catalogData"],
   [catalogShapeSite, ["intlCatalogShape","intlCatalogShapeHelper"], catalogShapeMetadata, "catalogData"],
+  [optionBoxSite, ["intlOptionBox"], intlOptionBoxMetadata, "boxStability", pairStability],
   [emptyOptionsSite, ["intlEmptyOptions","intlEmptyOptionsYear","intlEmptyOptionsPlural"],
     intlEmptyOptionsMetadata, "yearData", "intlEmptyOptionsYear"],
   [intlSnapshotSite, ["intlSnapshot","intlSnapshotProperty"], intlSnapshotMetadata,
@@ -312,7 +314,9 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
       if (!site(row.path) && !profiles.includes(proof.profile)) continue;
       metadata(row,proof.profile);
       assert.ok(proofs.includes(proof),"locale profiles require both engine observations " + row.path);
-      if (!conditional || conditional === proof.profile) {
+      const counted = typeof conditional === "function" ? conditional(row.path)
+        : !conditional || conditional === proof.profile;
+      if (counted) {
         measurements[name].files++;
         measurements[name].variants += row.modes.length;
       }

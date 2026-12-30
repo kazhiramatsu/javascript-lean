@@ -182,6 +182,11 @@ export function markdown(summary, series, pages) {
       " variants) use [catalog data](../../test262/README.md#catalog-data). " +
       "These depend on the advertised identifiers, the services that accept them and the pinned helper data.", "",
     ] : []),
+    ...(summary.boxStability?.files ? [
+      "**" + format(summary.boxStability.files) + " files** (" + format(summary.boxStability.variants) +
+      " variants) compare [boxed and omitted options](../../lean/Test262IntlOptionBox.lean) " +
+      "under stable locale data and, for DateTimeFormat, a stable default time zone.", "",
+    ] : []),
     ...(summary.yearData?.files ? [
       "**" + format(summary.yearData.files) + " file** (" + format(summary.yearData.variants) +
       " variants) checks [omitted DateTimeFormat options](../../lean/Test262IntlEmptyOptions.lean) " +

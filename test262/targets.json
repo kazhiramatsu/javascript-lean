@@ -54012,5 +54012,21 @@
     "test/staging/sm/RegExp/match.js",
     "test/staging/sm/RegExp/replace.js",
     "test/staging/sm/RegExp/search.js"
+  ],
+  "asyncErmAbrupt": [
+    "test/staging/explicit-resource-management/await-using-dispose-method-throws-after-await.js",
+    "test/staging/explicit-resource-management/await-using-dispose-method-throws.js",
+    "test/staging/explicit-resource-management/await-using-mixed-async-throws.js",
+    "test/staging/explicit-resource-management/await-using-mixed-sync-throws.js",
+    "test/staging/explicit-resource-management/await-using-throws-from-symbol-dispose.js",
+    "test/staging/explicit-resource-management/await-using-user-code-throws-after.js",
+    "test/staging/explicit-resource-management/await-using-user-code-throws-before.js",
+    "test/staging/explicit-resource-management/await-using-with-no-async-dispose-method.js"
+  ],
+  "intlOptionBox": [
+    "test/intl402/DateTimeFormat/constructor-options-toobject.js",
+    "test/intl402/NumberFormat/constructor-options-toobject.js",
+    "test/intl402/RelativeTimeFormat/constructor/constructor/options-toobject-prototype.js",
+    "test/intl402/RelativeTimeFormat/constructor/constructor/options-toobject.js"
   ]
 }

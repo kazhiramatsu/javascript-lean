@@ -46,6 +46,25 @@ test("catalog differences stay separate and freshness needs no locale premise", 
   assert.throws(()=>coverage(inventory,[{...specific,profile:fresh.profile}]));
 });
 
+test("paired option comparisons require stable data only for date and number results", () => {
+  for (const [leaf,sha256,stable] of [
+    ["NumberFormat/constructor-options-toobject.js","033f9254291f8d045a0769deb5231059389e1dc255d6fe05bb57df9eb060a2f9",1],
+    ["DateTimeFormat/constructor-options-toobject.js","eaaabc923ff3ca664a3b023aa31edcb7374195e6cc313b07586a251d8fd05b93",1],
+    ["RelativeTimeFormat/constructor/constructor/options-toobject.js","4dd08910a018149e49abf2d4767e5d628dbd22a2dc29890cc47270653f71b04a",0],
+  ]) {
+    const path = "test/intl402/" + leaf, profile = "intlOptionBox";
+    const row = {path,sha256,flags:[],features:stable ? [] : ["Intl.RelativeTimeFormat"],includes:[],
+      harness:["assert.js","sta.js"],phase:"positive",type:null,modes:["sloppy","strict"]};
+    route(row,profile);
+    const inventory = {files:new Map([[path,row]]),read:()=>"/*---*/0;"};
+    const proof = {path,profile,sha256,modes:row.modes};
+    const {summary} = coverage(inventory,[proof]);
+    assert.deepEqual(summary.boxStability,{files:stable,variants:2*stable});
+    assert.throws(()=>coverage(inventory,[{...proof,profile:"positive"}]));
+    assert.throws(()=>route({...row,features:["Reflect"]},profile));
+  }
+});
+
 test("only the default year field uses the date pattern premise", () => {
   const files = new Map(), receipts = [];
   for (const [service,profile,sha256] of [
