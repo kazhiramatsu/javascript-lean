@@ -204,16 +204,21 @@ export function markdown(summary, series, pages) {
       " variants) use a verified short canonical default locale and stable lookup results when the setter probes call Intl constructors.", "",
     ] : []),
     ...(summary.sanctionedFormatData?.files ? [
-      "**" + format(summary.sanctionedFormatData.files) + " files** (" + format(summary.sanctionedFormatData.variants) +
-      " variants) check all sanctioned unit pairs assuming that the default locale keeps the integer part intact and supplies a nonempty unit part. A separate formatToParts pass checks these assumptions.", "",
+      "**" + format(summary.sanctionedFormatData.files) + " file** (" + format(summary.sanctionedFormatData.variants) +
+      " variants) checks all sanctioned unit pairs assuming that the default locale keeps the integer part intact and supplies a nonempty unit part. A separate formatToParts pass checks these assumptions.", "",
     ] : []),
     ...(summary.currencyBaseData?.files ? [
       "**" + format(summary.currencyBaseData.files) + " files** (" + format(summary.currencyBaseData.variants) +
       " variants) check currency conversion and missing options with the native default locale restricted to the validated language-tag grammar.", "",
     ] : []),
+    ...(summary.generatorGc?.files ? [
+      "**" + format(summary.generatorGc.files) + (summary.generatorGc.files === 1 ? " file" : " files") +
+      "** (" + format(summary.generatorGc.variants) + " variants) with explicit garbage collection. " +
+      "The proof assumes collection preserves reachable closures. A dedicated child calls the host collector.", "",
+    ] : []),
     ...(summary.dateMirrorData?.files ? [
-      "**" + format(summary.dateMirrorData.files) + " files** (" + format(summary.dateMirrorData.variants) +
-      " variants) require finite current times and a time zone registry with no identifier or alias named `invalid`. Both conditions are checked on the pinned host.", "",
+      "**" + format(summary.dateMirrorData.files) + " file** (" + format(summary.dateMirrorData.variants) +
+      " variants) requires finite current times and a time zone registry with no identifier or alias named `invalid`. Both conditions are checked on the pinned host.", "",
     ] : []),
     ...(summary.numeralData?.files ? [
       "**" + format(summary.numeralData.files) + " files** (" + format(summary.numeralData.variants) +

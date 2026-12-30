@@ -20,6 +20,7 @@ import Test262SmGeneratorJob
 import Test262SmFinally
 import Test262SmGeneratorObjects
 import Test262SmYieldIdentifier
+import Test262SmCapturedGc
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -172,6 +173,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := SmYieldIdentifier.lex body | none
     let p ← SmYieldIdentifier.parse ts
     guard (SmYieldIdentifier.approved p)
+    return kind
+  | ["smCapturedGc"] => do
+    guard (headerOK header)
+    let .ok ts := SmCapturedGc.lex body | none
+    let p ← SmCapturedGc.parse ts
+    guard (SmCapturedGc.approved p)
     return kind
   | _ => none
 

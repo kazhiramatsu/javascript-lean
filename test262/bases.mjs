@@ -538,6 +538,7 @@ const groups = {
   ReplaySmFinally: ["SmFinally"],
   ReplaySmGeneratorObjects: ["SmGeneratorObjects"],
   ReplaySmYieldIdentifier: ["SmYieldIdentifier"],
+  ReplaySmCapturedGc: ["SmCapturedGc"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],
@@ -2208,6 +2209,7 @@ const groups = {
   ReplayRegExpPrototypeForeign: ["RegExpPrototypeForeign"],
   ReplayRegExpPrototypeSurface: ["RegExpPrototypeSurface"],
   ReplayStringSplitSequence: ["StringSplitSequence"],
+  ReplayStringThisFailure: ["StringThisFailure"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
