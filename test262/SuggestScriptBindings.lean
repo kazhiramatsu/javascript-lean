@@ -55,6 +55,11 @@ import Test262ErmOrder
 import Test262ErmState
 import Test262ErmFailure
 import Test262ErmAbrupt
+import Test262ErmSuppressed
+import Test262ErmFlow
+import Test262ErmLoop
+import Test262ErmYield
+import Test262ErmDiscard
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -501,6 +506,36 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := ErmAbrupt.lex body | none
     let p ← ErmAbrupt.parse ts
     guard (ErmAbrupt.approved p)
+    return kind
+  | ["asyncErmSuppressed"] => do
+    guard (headerOK header)
+    let .ok ts := ErmSuppressed.lex body | none
+    let p ← ErmSuppressed.parse ts
+    guard (ErmSuppressed.approved p)
+    return kind
+  | ["asyncErmFlow"] => do
+    guard (headerOK header)
+    let .ok ts := ErmFlow.lex body | none
+    let p ← ErmFlow.parse ts
+    guard (ErmFlow.approved p)
+    return kind
+  | ["asyncErmLoop"] => do
+    guard (headerOK header)
+    let .ok ts := ErmLoop.lex body | none
+    let p ← ErmLoop.parse ts
+    guard (ErmLoop.approved p)
+    return kind
+  | ["asyncErmYield"] => do
+    guard (headerOK header)
+    let .ok ts := ErmYield.lex body | none
+    let p ← ErmYield.parse ts
+    guard (ErmYield.approved p)
+    return kind
+  | ["asyncErmDiscard"] => do
+    guard (headerOK header)
+    let .ok ts := ErmDiscard.lex body | none
+    let p ← ErmDiscard.parse ts
+    guard (ErmDiscard.approved p)
     return kind
   | _ => none
 

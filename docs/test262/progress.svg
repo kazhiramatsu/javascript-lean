@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="848" height="646" viewBox="0 0 848 646" role="img" aria-labelledby="title desc">
 <title id="title">Test262 proof coverage</title>
-<desc id="desc">Lean proofs cover 48968 of 54112 files and 94181 of 103972 required variants. The line includes every milestone from the initial baseline through #55. Dates run from 2026-12-27 to 2026-12-30 JST. Section bars share a count scale.</desc>
+<desc id="desc">Lean proofs cover 49089 of 54112 files and 94423 of 103972 required variants. The line includes every milestone from the initial baseline through #56. Dates run from 2026-12-27 to 2026-12-30 JST. Section bars share a count scale.</desc>
 <style>
     svg { --bg:#fff; --ink:#172733; --muted:#516470; --line:#dae2e7; --green:#087655; --blue:#205f9e }
     @media(prefers-color-scheme: dark) {
@@ -19,14 +19,14 @@
 <text x="30" y="32" class="heading" text-anchor="start">Test262 proof coverage</text>
 <text x="816" y="32" class="label" text-anchor="end">tc39/test262  ·  3bdf15a6e2</text>
 <text x="30" y="69" class="label" text-anchor="start">Files proved in every required mode</text>
-<text x="30" y="104" class="number" text-anchor="start">48,968 / 54,112</text>
-<text x="400" y="103" class="green" text-anchor="end">90.4938%</text>
+<text x="30" y="104" class="number" text-anchor="start">49,089 / 54,112</text>
+<text x="400" y="103" class="green" text-anchor="end">90.7174%</text>
 <text x="446" y="69" class="label" text-anchor="start">Mode variants proved</text>
-<text x="446" y="104" class="number" text-anchor="start">94,181 / 103,972</text>
-<text x="816" y="103" class="blue" text-anchor="end">90.5830%</text>
+<text x="446" y="104" class="number" text-anchor="start">94,423 / 103,972</text>
+<text x="816" y="103" class="blue" text-anchor="end">90.8158%</text>
 <path class="grid" d="M30 126 H816"/>
 <text x="30" y="156" class="heading" text-anchor="start">Files proved by milestone</text>
-<text x="816" y="156" class="label" text-anchor="end">Latest  ·  48968 files and resource disposal checks</text>
+<text x="816" y="156" class="label" text-anchor="end">Latest  ·  49089 files and property helper checks</text>
 <text x="64" y="325" class="label" text-anchor="end">0</text>
 <path class="grid" d="M78 320 H816"/>
 <text x="64" y="260" class="label" text-anchor="end">27,056</text>
@@ -34,83 +34,84 @@
 <text x="64" y="195" class="label" text-anchor="end">54,112</text>
 <path class="grid" d="M78 190 H816"/>
 <text x="64" y="374" class="label" text-anchor="end">JST</text>
-<text x="167.1375" y="374" class="label" text-anchor="middle">2026-12-27</text>
-<path class="grid" stroke-dasharray="3 4" d="M254.275 190 V320"/>
-<text x="364" y="374" class="label" text-anchor="middle">2026-12-28</text>
-<path class="grid" stroke-dasharray="3 4" d="M473.725 190 V320"/>
-<text x="564.0899999999999" y="374" class="label" text-anchor="middle">2026-12-29</text>
-<path class="grid" stroke-dasharray="3 4" d="M654.4549999999999 190 V320"/>
-<text x="722.2275" y="374" class="label" text-anchor="middle">2026-12-30</text>
-<polyline fill="none" stroke="var(--green)" stroke-width="2.5" points="80,320 92.91,319.87 105.82,319.06 118.73,316.29 131.64,315.38 144.55,309.22 157.45,306.43 170.36,302.73 183.27,287.42 196.18,282.73 209.09,271.35 222,260.59 234.91,257.92 247.82,256.53 260.73,248.85 273.64,247.01 286.55,246.08 299.45,244.42 312.36,242.06 325.27,240.43 338.18,239.3 351.09,238.53 364,238 376.91,237.58 389.82,236.53 402.73,235.39 415.64,234.44 428.55,233.38 441.45,230.2 454.36,228.48 467.27,227.49 480.18,226.51 493.09,226.21 506,225.99 518.91,224.35 531.82,222.98 544.73,221.08 557.64,217.67 570.55,216.44 583.45,215.92 596.36,215.45 609.27,215.13 622.18,214.94 635.09,214.69 648,212.8 660.91,210.91 673.82,210.4 686.73,209.33 699.64,208.83 712.55,208.34 725.45,207.57 738.36,206.63 751.27,205.9 764.18,203.12 777.09,202.67 790,202.36"/>
+<text x="165.57999999999998" y="374" class="label" text-anchor="middle">2026-12-27</text>
+<path class="grid" stroke-dasharray="3 4" d="M251.16 190 V320"/>
+<text x="358.93" y="374" class="label" text-anchor="middle">2026-12-28</text>
+<path class="grid" stroke-dasharray="3 4" d="M466.70000000000005 190 V320"/>
+<text x="555.45" y="374" class="label" text-anchor="middle">2026-12-29</text>
+<path class="grid" stroke-dasharray="3 4" d="M644.2 190 V320"/>
+<text x="717.1" y="374" class="label" text-anchor="middle">2026-12-30</text>
+<polyline fill="none" stroke="var(--green)" stroke-width="2.5" points="80,320 92.68,319.87 105.36,319.06 118.04,316.29 130.71,315.38 143.39,309.22 156.07,306.43 168.75,302.73 181.43,287.42 194.11,282.73 206.79,271.35 219.46,260.59 232.14,257.92 244.82,256.53 257.5,248.85 270.18,247.01 282.86,246.08 295.54,244.42 308.21,242.06 320.89,240.43 333.57,239.3 346.25,238.53 358.93,238 371.61,237.58 384.29,236.53 396.96,235.39 409.64,234.44 422.32,233.38 435,230.2 447.68,228.48 460.36,227.49 473.04,226.51 485.71,226.21 498.39,225.99 511.07,224.35 523.75,222.98 536.43,221.08 549.11,217.67 561.79,216.44 574.46,215.92 587.14,215.45 599.82,215.13 612.5,214.94 625.18,214.69 637.86,212.8 650.54,210.91 663.21,210.4 675.89,209.33 688.57,208.83 701.25,208.34 713.93,207.57 726.61,206.63 739.29,205.9 751.96,203.12 764.64,202.67 777.32,202.36 790,202.07"/>
 <circle class="green" cx="80" cy="320" r="4"><title>Start · 2026-12-27 JST · Before Test262 · 0 files</title></circle>
 <text x="80" y="345" class="label" text-anchor="middle">Start</text>
-<circle class="green" cx="92.91" cy="319.87" r="3.5"><title>#1 · 2026-12-27 JST · Primitives and syntax errors · 53 files</title></circle>
-<circle class="green" cx="105.82" cy="319.06" r="3.5"><title>#2 · 2026-12-27 JST · Assignment targets and decimals · 393 files</title></circle>
-<circle class="green" cx="118.73" cy="316.29" r="3.5"><title>#3 · 2026-12-27 JST · Methods and early errors · 1,544 files</title></circle>
-<circle class="green" cx="131.64" cy="315.38" r="3.5"><title>#4 · 2026-12-27 JST · Constructors and string escapes · 1,925 files</title></circle>
-<circle class="green" cx="144.55" cy="309.22" r="3.5"><title>#5 · 2026-12-27 JST · Classes and early errors · 4,487 files</title></circle>
-<text x="144.55" y="345" class="label" text-anchor="middle">#5</text>
-<circle class="green" cx="157.45" cy="306.43" r="3.5"><title>#6 · 2026-12-27 JST · Promises and object effects · 5,650 files</title></circle>
-<circle class="green" cx="170.36" cy="302.73" r="3.5"><title>#7 · 2026-12-27 JST · Module resolution and async iteration · 7,187 files</title></circle>
-<circle class="green" cx="183.27" cy="287.42" r="3.5"><title>#8 · 2026-12-27 JST · Binding patterns and error coverage · 13,561 files</title></circle>
-<circle class="green" cx="196.18" cy="282.73" r="3.5"><title>#9 · 2026-12-27 JST · Assignment targets and Promise methods · 15,514 files</title></circle>
-<circle class="green" cx="209.09" cy="271.35" r="3.5"><title>#10 · 2026-12-27 JST · Generators and array callbacks · 20,249 files</title></circle>
-<text x="209.09" y="345" class="label" text-anchor="middle">#10</text>
-<circle class="green" cx="222" cy="260.59" r="3.5"><title>#11 · 2026-12-27 JST · Live modules and async control flow · 24,728 files</title></circle>
-<circle class="green" cx="234.91" cy="257.92" r="3.5"><title>#12 · 2026-12-27 JST · Async module graphs and intrinsic properties · 25,840 files</title></circle>
-<circle class="green" cx="247.82" cy="256.53" r="3.5"><title>#13 · 2026-12-27 JST · Dynamic imports and Promise diagnostics · 26,421 files</title></circle>
-<circle class="green" cx="260.73" cy="248.85" r="3.5"><title>#14 · 2026-12-28 JST · Super + RegExp + numeric literals · 29,617 files</title></circle>
-<circle class="green" cx="273.64" cy="247.01" r="3.5"><title>#15 · 2026-12-28 JST · Binary + iterator + class semantics · 30,380 files</title></circle>
-<text x="273.64" y="345" class="label" text-anchor="middle">#15</text>
-<circle class="green" cx="286.55" cy="246.08" r="3.5"><title>#16 · 2026-12-28 JST · Unicode and async functions · 30,770 files</title></circle>
-<circle class="green" cx="299.45" cy="244.42" r="3.5"><title>#17 · 2026-12-28 JST · String calls and deferred evaluation · 31,460 files</title></circle>
-<circle class="green" cx="312.36" cy="242.06" r="3.5"><title>#18 · 2026-12-28 JST · Temporal metadata and statement completions · 32,444 files</title></circle>
-<circle class="green" cx="325.27" cy="240.43" r="3.5"><title>#19 · 2026-12-28 JST · Temporal receivers and collection iteration · 33,122 files</title></circle>
-<circle class="green" cx="338.18" cy="239.3" r="3.5"><title>#20 · 2026-12-28 JST · ISO errors and live Set operations · 33,592 files</title></circle>
-<text x="338.18" y="345" class="label" text-anchor="middle">#20</text>
-<circle class="green" cx="351.09" cy="238.53" r="3.5"><title>#21 · 2026-12-28 JST · ISO strings and asynchronous iteration · 33,910 files</title></circle>
-<circle class="green" cx="364" cy="238" r="3.5"><title>#22 · 2026-12-28 JST · Native Map insertion and regular expressions · 34,131 files</title></circle>
-<circle class="green" cx="376.91" cy="237.58" r="3.5"><title>#23 · 2026-12-28 JST · Temporal argument order and RegExp captures · 34,308 files</title></circle>
-<circle class="green" cx="389.82" cy="236.53" r="3.5"><title>#24 · 2026-12-28 JST · Iterator helpers and calendar identifiers · 34,746 files</title></circle>
-<circle class="green" cx="402.73" cy="235.39" r="3.5"><title>#25 · 2026-12-28 JST · Iterator reentry and calendar fields · 35,217 files</title></circle>
-<text x="402.73" y="345" class="label" text-anchor="middle">#25</text>
-<circle class="green" cx="415.64" cy="234.44" r="3.5"><title>#26 · 2026-12-28 JST · Date arguments and rounded differences · 35,614 files</title></circle>
-<circle class="green" cx="428.55" cy="233.38" r="3.5"><title>#27 · 2026-12-28 JST · Date effects and RegExp context · 36,055 files</title></circle>
-<circle class="green" cx="441.45" cy="230.2" r="3.5"><title>#28 · 2026-12-28 JST · Linked calls and ISO dates · 37,380 files</title></circle>
-<circle class="green" cx="454.36" cy="228.48" r="3.5"><title>#29 · 2026-12-28 JST · Host clocks and prototype properties · 38,095 files</title></circle>
-<circle class="green" cx="467.27" cy="227.49" r="3.5"><title>#30 · 2026-12-28 JST · eval RegExp and array effects 38508 · 38,508 files</title></circle>
-<text x="467.27" y="345" class="label" text-anchor="middle">#30</text>
-<circle class="green" cx="480.18" cy="226.51" r="3.5"><title>#31 · 2026-12-29 JST · 38915 including resource disposal and eval · 38,915 files</title></circle>
-<circle class="green" cx="493.09" cy="226.21" r="3.5"><title>#32 · 2026-12-29 JST · 39038 including Promise queue proofs · 39,038 files</title></circle>
-<circle class="green" cx="506" cy="225.99" r="3.5"><title>#33 · 2026-12-29 JST · 39133 including generator return proofs · 39,133 files</title></circle>
-<circle class="green" cx="518.91" cy="224.35" r="3.5"><title>#34 · 2026-12-29 JST · 39815 including typed callback proofs · 39,815 files</title></circle>
-<circle class="green" cx="531.82" cy="222.98" r="3.5"><title>#35 · 2026-12-29 JST · 40386 plus audited species arity splits · 40,386 files</title></circle>
-<text x="531.82" y="345" class="label" text-anchor="middle">#35</text>
-<circle class="green" cx="544.73" cy="221.08" r="3.5"><title>#36 · 2026-12-29 JST · 41176 and direct eval scope · 41,176 files</title></circle>
-<circle class="green" cx="557.64" cy="217.67" r="3.5"><title>#37 · 2026-12-29 JST · 42596 files and deferred module cycles · 42,596 files</title></circle>
-<circle class="green" cx="570.55" cy="216.44" r="3.5"><title>#38 · 2026-12-29 JST · 43107 files and typed module dependencies · 43,107 files</title></circle>
-<circle class="green" cx="583.45" cy="215.92" r="3.5"><title>#39 · 2026-12-29 JST · 43323 files and module disposal · 43,323 files</title></circle>
-<circle class="green" cx="596.36" cy="215.45" r="3.5"><title>#40 · 2026-12-29 JST · 43517 files with smaller parser · 43,517 files</title></circle>
-<text x="596.36" y="345" class="label" text-anchor="middle">#40</text>
-<circle class="green" cx="609.27" cy="215.13" r="3.5"><title>#41 · 2026-12-29 JST · 43651 files with all IsHTMLDDA cases · 43,651 files</title></circle>
-<circle class="green" cx="622.18" cy="214.94" r="3.5"><title>#42 · 2026-12-29 JST · 43732 files with calendar chaining · 43,732 files</title></circle>
-<circle class="green" cx="635.09" cy="214.69" r="3.5"><title>#43 · 2026-12-29 JST · 43836 files with month boundaries · 43,836 files</title></circle>
-<circle class="green" cx="648" cy="212.8" r="3.5"><title>#44 · 2026-12-29 JST · 44621 files and calendar balancing · 44,621 files</title></circle>
-<circle class="green" cx="660.91" cy="210.91" r="3.5"><title>#45 · 2026-12-30 JST · 45410 files and dated proof history · 45,410 files</title></circle>
-<text x="660.91" y="345" class="label" text-anchor="middle">#45</text>
-<circle class="green" cx="673.82" cy="210.4" r="3.5"><title>#46 · 2026-12-30 JST · 45620 files and immutable byte writes · 45,620 files</title></circle>
-<circle class="green" cx="686.73" cy="209.33" r="3.5"><title>#47 · 2026-12-30 JST · 46065 files and composition across calls · 46,065 files</title></circle>
-<circle class="green" cx="699.64" cy="208.83" r="3.5"><title>#48 · 2026-12-30 JST · 46275 files with duration conversions · 46,275 files</title></circle>
-<circle class="green" cx="712.55" cy="208.34" r="3.5"><title>#49 · 2026-12-30 JST · 46480 files and ASI completion values · 46,480 files</title></circle>
-<circle class="green" cx="725.45" cy="207.57" r="3.5"><title>#50 · 2026-12-30 JST · 46797 files and temporal rounding · 46,797 files</title></circle>
-<text x="725.45" y="345" class="label" text-anchor="middle">#50</text>
-<circle class="green" cx="738.36" cy="206.63" r="3.5"><title>#51 · 2026-12-30 JST · 47189 files and resource disposal · 47,189 files</title></circle>
-<circle class="green" cx="751.27" cy="205.9" r="3.5"><title>#52 · 2026-12-30 JST · 47493 files and fixed-offset conversions · 47,493 files</title></circle>
-<circle class="green" cx="764.18" cy="203.12" r="3.5"><title>#53 · 2026-12-30 JST · 48652 files and pinned diagnostic totals · 48,652 files</title></circle>
-<circle class="green" cx="777.09" cy="202.67" r="3.5"><title>#54 · 2026-12-30 JST · 48839 files and calendar field checks · 48,839 files</title></circle>
-<circle class="green" cx="790" cy="202.36" r="4"><title>#55 · 2026-12-30 JST · 48968 files and resource disposal checks · 48,968 files</title></circle>
-<text x="790" y="345" class="label" text-anchor="middle">#55</text>
-<text x="790" y="191.36" class="green" text-anchor="middle">48,968</text>
+<circle class="green" cx="92.68" cy="319.87" r="3.5"><title>#1 · 2026-12-27 JST · Primitives and syntax errors · 53 files</title></circle>
+<circle class="green" cx="105.36" cy="319.06" r="3.5"><title>#2 · 2026-12-27 JST · Assignment targets and decimals · 393 files</title></circle>
+<circle class="green" cx="118.04" cy="316.29" r="3.5"><title>#3 · 2026-12-27 JST · Methods and early errors · 1,544 files</title></circle>
+<circle class="green" cx="130.71" cy="315.38" r="3.5"><title>#4 · 2026-12-27 JST · Constructors and string escapes · 1,925 files</title></circle>
+<circle class="green" cx="143.39" cy="309.22" r="3.5"><title>#5 · 2026-12-27 JST · Classes and early errors · 4,487 files</title></circle>
+<text x="143.39" y="345" class="label" text-anchor="middle">#5</text>
+<circle class="green" cx="156.07" cy="306.43" r="3.5"><title>#6 · 2026-12-27 JST · Promises and object effects · 5,650 files</title></circle>
+<circle class="green" cx="168.75" cy="302.73" r="3.5"><title>#7 · 2026-12-27 JST · Module resolution and async iteration · 7,187 files</title></circle>
+<circle class="green" cx="181.43" cy="287.42" r="3.5"><title>#8 · 2026-12-27 JST · Binding patterns and error coverage · 13,561 files</title></circle>
+<circle class="green" cx="194.11" cy="282.73" r="3.5"><title>#9 · 2026-12-27 JST · Assignment targets and Promise methods · 15,514 files</title></circle>
+<circle class="green" cx="206.79" cy="271.35" r="3.5"><title>#10 · 2026-12-27 JST · Generators and array callbacks · 20,249 files</title></circle>
+<text x="206.79" y="345" class="label" text-anchor="middle">#10</text>
+<circle class="green" cx="219.46" cy="260.59" r="3.5"><title>#11 · 2026-12-27 JST · Live modules and async control flow · 24,728 files</title></circle>
+<circle class="green" cx="232.14" cy="257.92" r="3.5"><title>#12 · 2026-12-27 JST · Async module graphs and intrinsic properties · 25,840 files</title></circle>
+<circle class="green" cx="244.82" cy="256.53" r="3.5"><title>#13 · 2026-12-27 JST · Dynamic imports and Promise diagnostics · 26,421 files</title></circle>
+<circle class="green" cx="257.5" cy="248.85" r="3.5"><title>#14 · 2026-12-28 JST · Super + RegExp + numeric literals · 29,617 files</title></circle>
+<circle class="green" cx="270.18" cy="247.01" r="3.5"><title>#15 · 2026-12-28 JST · Binary + iterator + class semantics · 30,380 files</title></circle>
+<text x="270.18" y="345" class="label" text-anchor="middle">#15</text>
+<circle class="green" cx="282.86" cy="246.08" r="3.5"><title>#16 · 2026-12-28 JST · Unicode and async functions · 30,770 files</title></circle>
+<circle class="green" cx="295.54" cy="244.42" r="3.5"><title>#17 · 2026-12-28 JST · String calls and deferred evaluation · 31,460 files</title></circle>
+<circle class="green" cx="308.21" cy="242.06" r="3.5"><title>#18 · 2026-12-28 JST · Temporal metadata and statement completions · 32,444 files</title></circle>
+<circle class="green" cx="320.89" cy="240.43" r="3.5"><title>#19 · 2026-12-28 JST · Temporal receivers and collection iteration · 33,122 files</title></circle>
+<circle class="green" cx="333.57" cy="239.3" r="3.5"><title>#20 · 2026-12-28 JST · ISO errors and live Set operations · 33,592 files</title></circle>
+<text x="333.57" y="345" class="label" text-anchor="middle">#20</text>
+<circle class="green" cx="346.25" cy="238.53" r="3.5"><title>#21 · 2026-12-28 JST · ISO strings and asynchronous iteration · 33,910 files</title></circle>
+<circle class="green" cx="358.93" cy="238" r="3.5"><title>#22 · 2026-12-28 JST · Native Map insertion and regular expressions · 34,131 files</title></circle>
+<circle class="green" cx="371.61" cy="237.58" r="3.5"><title>#23 · 2026-12-28 JST · Temporal argument order and RegExp captures · 34,308 files</title></circle>
+<circle class="green" cx="384.29" cy="236.53" r="3.5"><title>#24 · 2026-12-28 JST · Iterator helpers and calendar identifiers · 34,746 files</title></circle>
+<circle class="green" cx="396.96" cy="235.39" r="3.5"><title>#25 · 2026-12-28 JST · Iterator reentry and calendar fields · 35,217 files</title></circle>
+<text x="396.96" y="345" class="label" text-anchor="middle">#25</text>
+<circle class="green" cx="409.64" cy="234.44" r="3.5"><title>#26 · 2026-12-28 JST · Date arguments and rounded differences · 35,614 files</title></circle>
+<circle class="green" cx="422.32" cy="233.38" r="3.5"><title>#27 · 2026-12-28 JST · Date effects and RegExp context · 36,055 files</title></circle>
+<circle class="green" cx="435" cy="230.2" r="3.5"><title>#28 · 2026-12-28 JST · Linked calls and ISO dates · 37,380 files</title></circle>
+<circle class="green" cx="447.68" cy="228.48" r="3.5"><title>#29 · 2026-12-28 JST · Host clocks and prototype properties · 38,095 files</title></circle>
+<circle class="green" cx="460.36" cy="227.49" r="3.5"><title>#30 · 2026-12-28 JST · eval RegExp and array effects 38508 · 38,508 files</title></circle>
+<text x="460.36" y="345" class="label" text-anchor="middle">#30</text>
+<circle class="green" cx="473.04" cy="226.51" r="3.5"><title>#31 · 2026-12-29 JST · 38915 including resource disposal and eval · 38,915 files</title></circle>
+<circle class="green" cx="485.71" cy="226.21" r="3.5"><title>#32 · 2026-12-29 JST · 39038 including Promise queue proofs · 39,038 files</title></circle>
+<circle class="green" cx="498.39" cy="225.99" r="3.5"><title>#33 · 2026-12-29 JST · 39133 including generator return proofs · 39,133 files</title></circle>
+<circle class="green" cx="511.07" cy="224.35" r="3.5"><title>#34 · 2026-12-29 JST · 39815 including typed callback proofs · 39,815 files</title></circle>
+<circle class="green" cx="523.75" cy="222.98" r="3.5"><title>#35 · 2026-12-29 JST · 40386 plus audited species arity splits · 40,386 files</title></circle>
+<text x="523.75" y="345" class="label" text-anchor="middle">#35</text>
+<circle class="green" cx="536.43" cy="221.08" r="3.5"><title>#36 · 2026-12-29 JST · 41176 and direct eval scope · 41,176 files</title></circle>
+<circle class="green" cx="549.11" cy="217.67" r="3.5"><title>#37 · 2026-12-29 JST · 42596 files and deferred module cycles · 42,596 files</title></circle>
+<circle class="green" cx="561.79" cy="216.44" r="3.5"><title>#38 · 2026-12-29 JST · 43107 files and typed module dependencies · 43,107 files</title></circle>
+<circle class="green" cx="574.46" cy="215.92" r="3.5"><title>#39 · 2026-12-29 JST · 43323 files and module disposal · 43,323 files</title></circle>
+<circle class="green" cx="587.14" cy="215.45" r="3.5"><title>#40 · 2026-12-29 JST · 43517 files with smaller parser · 43,517 files</title></circle>
+<text x="587.14" y="345" class="label" text-anchor="middle">#40</text>
+<circle class="green" cx="599.82" cy="215.13" r="3.5"><title>#41 · 2026-12-29 JST · 43651 files with all IsHTMLDDA cases · 43,651 files</title></circle>
+<circle class="green" cx="612.5" cy="214.94" r="3.5"><title>#42 · 2026-12-29 JST · 43732 files with calendar chaining · 43,732 files</title></circle>
+<circle class="green" cx="625.18" cy="214.69" r="3.5"><title>#43 · 2026-12-29 JST · 43836 files with month boundaries · 43,836 files</title></circle>
+<circle class="green" cx="637.86" cy="212.8" r="3.5"><title>#44 · 2026-12-29 JST · 44621 files and calendar balancing · 44,621 files</title></circle>
+<circle class="green" cx="650.54" cy="210.91" r="3.5"><title>#45 · 2026-12-30 JST · 45410 files and dated proof history · 45,410 files</title></circle>
+<text x="650.54" y="345" class="label" text-anchor="middle">#45</text>
+<circle class="green" cx="663.21" cy="210.4" r="3.5"><title>#46 · 2026-12-30 JST · 45620 files and immutable byte writes · 45,620 files</title></circle>
+<circle class="green" cx="675.89" cy="209.33" r="3.5"><title>#47 · 2026-12-30 JST · 46065 files and composition across calls · 46,065 files</title></circle>
+<circle class="green" cx="688.57" cy="208.83" r="3.5"><title>#48 · 2026-12-30 JST · 46275 files with duration conversions · 46,275 files</title></circle>
+<circle class="green" cx="701.25" cy="208.34" r="3.5"><title>#49 · 2026-12-30 JST · 46480 files and ASI completion values · 46,480 files</title></circle>
+<circle class="green" cx="713.93" cy="207.57" r="3.5"><title>#50 · 2026-12-30 JST · 46797 files and temporal rounding · 46,797 files</title></circle>
+<text x="713.93" y="345" class="label" text-anchor="middle">#50</text>
+<circle class="green" cx="726.61" cy="206.63" r="3.5"><title>#51 · 2026-12-30 JST · 47189 files and resource disposal · 47,189 files</title></circle>
+<circle class="green" cx="739.29" cy="205.9" r="3.5"><title>#52 · 2026-12-30 JST · 47493 files and fixed-offset conversions · 47,493 files</title></circle>
+<circle class="green" cx="751.96" cy="203.12" r="3.5"><title>#53 · 2026-12-30 JST · 48652 files and pinned diagnostic totals · 48,652 files</title></circle>
+<circle class="green" cx="764.64" cy="202.67" r="3.5"><title>#54 · 2026-12-30 JST · 48839 files and calendar field checks · 48,839 files</title></circle>
+<circle class="green" cx="777.32" cy="202.36" r="3.5"><title>#55 · 2026-12-30 JST · 48968 files and resource disposal checks · 48,968 files</title></circle>
+<circle class="green" cx="790" cy="202.07" r="4"><title>#56 · 2026-12-30 JST · 49089 files and property helper checks · 49,089 files</title></circle>
+<text x="790" y="345" class="label" text-anchor="middle">#56</text>
+<text x="790" y="191.07" class="green" text-anchor="middle">49,089</text>
 <g transform="translate(0 30)">
 <text x="30" y="385" class="label" text-anchor="start">Section</text>
 <text x="154" y="385" class="label" text-anchor="start">Proved files (0–23,469)</text>
@@ -132,17 +133,17 @@
 <text x="682" y="455" class="" text-anchor="end">23,988</text>
 <text x="816" y="455" class="" text-anchor="end">97.8364%</text>
 <text x="30" y="489" class="" text-anchor="start">intl402</text>
-<rect class="green" x="154" y="478" width="19.33" height="11"/>
-<text x="436" y="489" class="green" text-anchor="end">2,314</text>
-<text x="562" y="489" class="" text-anchor="end">1,122</text>
+<rect class="green" x="154" y="478" width="19.53" height="11"/>
+<text x="436" y="489" class="green" text-anchor="end">2,339</text>
+<text x="562" y="489" class="" text-anchor="end">1,097</text>
 <text x="682" y="489" class="" text-anchor="end">3,436</text>
-<text x="816" y="489" class="" text-anchor="end">67.3458%</text>
+<text x="816" y="489" class="" text-anchor="end">68.0733%</text>
 <text x="30" y="523" class="" text-anchor="start">staging</text>
-<rect class="green" x="154" y="512" width="2.51" height="11"/>
-<text x="436" y="523" class="green" text-anchor="end">300</text>
-<text x="562" y="523" class="" text-anchor="end">1,187</text>
+<rect class="green" x="154" y="512" width="2.81" height="11"/>
+<text x="436" y="523" class="green" text-anchor="end">336</text>
+<text x="562" y="523" class="" text-anchor="end">1,151</text>
 <text x="682" y="523" class="" text-anchor="end">1,487</text>
-<text x="816" y="523" class="" text-anchor="end">20.1748%</text>
+<text x="816" y="523" class="" text-anchor="end">22.5958%</text>
 <text x="30" y="557" class="" text-anchor="start">annexB</text>
 <rect class="green" x="154" y="546" width="8.15" height="11"/>
 <text x="436" y="557" class="green" text-anchor="end">976</text>
@@ -150,10 +151,10 @@
 <text x="682" y="557" class="" text-anchor="end">1,074</text>
 <text x="816" y="557" class="" text-anchor="end">90.8752%</text>
 <text x="30" y="591" class="" text-anchor="start">harness</text>
-<rect class="green" x="154" y="580" width="0.10" height="11"/>
-<text x="436" y="591" class="green" text-anchor="end">12</text>
-<text x="562" y="591" class="" text-anchor="end">107</text>
+<rect class="green" x="154" y="580" width="0.60" height="11"/>
+<text x="436" y="591" class="green" text-anchor="end">72</text>
+<text x="562" y="591" class="" text-anchor="end">47</text>
 <text x="682" y="591" class="" text-anchor="end">119</text>
-<text x="816" y="591" class="" text-anchor="end">10.0840%</text>
+<text x="816" y="591" class="" text-anchor="end">60.5042%</text>
 </g>
 </svg>

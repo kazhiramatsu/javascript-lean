@@ -394,6 +394,13 @@
       "provedVariants": 94181,
       "digest": "aba5f1e40781a301145db189f4bf8fb118bb5e9de0524bc597119e2a4e1f7f25",
       "date": "2026-12-30"
+    },
+    {
+      "label": "49089 files and property helper checks",
+      "proved": 49089,
+      "provedVariants": 94423,
+      "digest": "66ed37b5c6c752aeb2e4e137683df6d81b974fb54415fffa139c8504168c1b7e",
+      "date": "2026-12-30"
     }
   ]
 }

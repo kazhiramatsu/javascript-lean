@@ -52,6 +52,8 @@ import { sumPath, sumObservation } from "./sum-precise.mjs";
 import { variantPath, variantField, variantBrandPath } from "./intl-variants.mjs";
 import { regionInfoDifference, intlRegionMessage } from "./intl-region.mjs";
 import { serviceDifference, serviceMessage, catalogZoneDifference } from "./intl-catalog-display.mjs";
+import { unicodeAliasDifference, aliasMessage } from "./intl-unicode-keys.mjs";
+import { intlKeywordDifferenceSite, intlKeywordDifferenceMessage } from "./intl-keyword-difference.mjs";
 import { catalogZoneMessage } from "./intl-catalog-zone-difference.mjs";
 import { firstDayDifference, firstDayMessage } from "./intl-firstday-difference.mjs";
 import { regExpSetFoldPath, regExpSetFoldMessage } from "./regexp-set-fold.mjs";
@@ -181,6 +183,23 @@ export function markdown(summary, series, pages) {
       "**" + format(summary.catalogData.files) + " files** (" + format(summary.catalogData.variants) +
       " variants) use [catalog data](../../test262/README.md#catalog-data). " +
       "These depend on the advertised identifiers, the services that accept them and the pinned helper data.", "",
+    ] : []),
+    ...(summary.preferenceSupport?.files ? [
+      "**" + format(summary.preferenceSupport.files) + " files** (" + format(summary.preferenceSupport.variants) +
+      " variants) require [optional Intl.Locale preferences](../../lean/Test262IntlPreference.lean). " +
+      "The host checks the case order or numeric getter and preservation of its extension before running each Script.", "",
+    ] : []),
+    ...(summary.constructorLocaleData?.files ? [
+      "**" + format(summary.constructorLocaleData.files) + " files** (" + format(summary.constructorLocaleData.variants) +
+      " variants) check [constructor locale lists](../../lean/Test262IntlConstructorLocales.lean). " +
+      "The proofs assume the observed support for the listed locales and the same choices of the default or " +
+      "first supported locale for the two matchers on these inputs.", "",
+    ] : []),
+    ...(summary.subclassData?.files ? [
+      "**" + format(summary.subclassData.files) + " files** (" + format(summary.subclassData.variants) +
+      " variants) compare [Intl subclasses](../../lean/Test262IntlSubclass.lean) with their parent services. " +
+      "The [callback comparisons](../../lean/Test262IntlSubclassMethod.lean) also use derived receivers. " +
+      "Formatting, order, plural selection and segment boundaries are assumed stable for identical inputs.", "",
     ] : []),
     ...(summary.boxStability?.files ? [
       "**" + format(summary.boxStability.files) + " files** (" + format(summary.boxStability.variants) +
@@ -933,6 +952,27 @@ export function differences(summary, rows) {
       "The runtime omits all 27 from the advertised list of 418 identifiers. " +
       "The first failing assertion in both modes reports `" + catalogZoneMessage(r.path) + "`.");
   }
+  for (const r of normal.filter(r => unicodeAliasDifference(r.path))) {
+    lines.push("", "## Unicode locale key aliases", "",
+      "The [upstream generator](" + link + r.path + ") visits all 936 keys in the Lean proof. " +
+      "The CLDR 48 alias table shortens `yes` to an implicit `true` for five keys. " +
+      "The first key `aa` falls outside that set. Node.js 25.2.1 drops `yes` and closes the generator " +
+      "on the first assertion in both modes.", "",
+      "The observer checks the generator identity and the error after closing. Its message is `" + aliasMessage + "`.");
+  }
+  const keywordGaps = normal.filter(r => intlKeywordDifferenceSite(r.path));
+  if (keywordGaps.length) {
+    lines.push("", "## Intl.Locale keyword values", "",
+      "Lean verifies the complete Scripts. Node.js 25.2.1 preserves the uppercase input `UNKNOWN` " +
+      "for three options and returns the string `true` for two empty extension values. " +
+      "The observer repeats each failure in a fresh realm and checks the earlier successful calls.", "",
+      "| Upstream source | Modes | First Node.js assertion failure |",
+      "| --- | --- | --- |");
+    for (const r of keywordGaps) {
+      lines.push("| [`" + r.path.split("/").slice(-2).join("/") + "`](" + link + r.path + ") | " +
+        r.modes.join(", ") + " | " + intlKeywordDifferenceMessage(r.path) + " |");
+    }
+  }
   const firstDays = normal.filter(r => firstDayDifference(r.path));
   if (firstDays.length) {
     lines.push("", "## First day of the week in Intl.Locale", "",
@@ -998,7 +1038,7 @@ export function differences(summary, rows) {
     if (stackAccessProfile(r.path) || typedImmutableUint8Profile(r.path) || uint8LimitDifference(r.path) || r.path === emptySharedPath || r.path === atomicLockFreePath || r.path === annexNestedPath || exportedResource(r.path) || atomicCapturedProfile(r.path) || atomicRevalidateDifference(r.path) || withResizeDifference(r.path) || deferredCallPath(r.path) || r.path === bindingPath || r.path === typedPath ||
         r.path === shadowOrdinaryPath || r.path === shadowExportPath || r.path === usingConstantDifference || r.path === disposeDifference || r.path === wideDuration || classLabelDifferences.includes(r.path) || globalBridgeDifferencePaths.includes(r.path) || timeConflict(r.path) || r.path === fallbackRealm || r.path === repeatedMonth || zoneConflict(r.path) || r.path === concatStepPath || r.path === uninitializedDelete || datePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
         r.path === concatLimit || environmentChange(r.path) || keyProfile(r.path) || changedProperty(r.path) ||
-        publicationPath(r.path) || tailPositionPath(r.path) || callTailPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || mathSumProfile(r.path) || regionInfoDifference(r.path) || serviceDifference(r.path) || catalogZoneDifference(r.path) || firstDayDifference(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || decoratorProfile(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
+        publicationPath(r.path) || tailPositionPath(r.path) || callTailPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || mathSumProfile(r.path) || regionInfoDifference(r.path) || serviceDifference(r.path) || catalogZoneDifference(r.path) || intlKeywordDifferenceSite(r.path) || unicodeAliasDifference(r.path) || firstDayDifference(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || decoratorProfile(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
         proxyWithDiagnostics.has(r.path)) continue;
     const name = r.path.split("/").slice(2).join("/");
     assert.match(name, /^(expressions|statements)\/class\/elements\/escaped-(get|set)-field-asi-before-[a-z-]+\.js$/);
