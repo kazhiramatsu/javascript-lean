@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { diagnosticProfile, diagnosticReason } from "./diagnostics.mjs";
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { intlLocalePath } from "./intl-native.mjs";
+import { intlLocalePath, intlVariantsPath } from "./intl-native.mjs";
 import { shadowOrdinaryPath, shadowConfigPath } from "./shadow-ordinary.mjs";
 import { shadowExportPath } from "./shadow-export.mjs";
 import { usingConstantDifference } from "./using-constant-difference.mjs";
@@ -850,9 +850,10 @@ export function differences(summary, rows) {
     const cycle = r.path === cyclePath, closing = r.path === rejectedClosePath;
     const proposal = proposalProfile(r.path);
     const config = r.path === shadowConfigPath;
-    assert.equal(r.phase, cycle || closing || config || r.path === intlLocalePath || proposal ? "positive" : "parse");
+    assert.equal(r.phase, cycle || closing || config || r.path === intlLocalePath || r.path === intlVariantsPath || proposal ? "positive" : "parse");
     const expected = cycle ? "Both imports reject with the same Error"
       : closing ? "The original mapper error survives the close rejection"
+      : r.path === intlVariantsPath ? "Invalid variants produce RangeError. [The pinned engines skip the variants option](https://github.com/kazhiramatsu/javascript-lean/actions/runs/52649354523)."
       : r.path === intlLocalePath ? "Abrupt Locale option access including variants. [Both engines omit that read](https://github.com/kazhiramatsu/javascript-lean/actions/runs/52649354523)."
       : config ? "Deletion on an ordinary global with configurable extensions. [Node.js 25.2.1 aborted during enumeration](https://github.com/kazhiramatsu/javascript-lean/actions/runs/52648915607)."
       : proposal ? "Normal completion with proposal semantics" : "SyntaxError";

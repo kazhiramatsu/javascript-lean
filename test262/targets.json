@@ -50121,6 +50121,7 @@
   "promiseDictionaryRecordsArray": [],
   "promiseDictionaryProperties": [],
   "intlOptionsLocale": [],
+  "intlLocaleRangeVariants": [],
   "mathSumClose": [],
   "generatorResource": [
     "test/language/statements/using/initializer-disposed-at-end-of-generatorbody.js"
@@ -52447,5 +52448,28 @@
     "test/language/global-code/block-decl-strict.js",
     "test/language/global-code/switch-case-decl-strict.js",
     "test/language/global-code/switch-dflt-decl-strict.js"
+  ],
+  "intlLocaleRange": [
+    "test/intl402/Locale/constructor-options-calendar-invalid.js",
+    "test/intl402/Locale/constructor-options-casefirst-invalid.js",
+    "test/intl402/Locale/constructor-options-collation-invalid.js",
+    "test/intl402/Locale/constructor-options-hourcycle-invalid.js",
+    "test/intl402/Locale/constructor-options-language-grandfathered.js",
+    "test/intl402/Locale/constructor-options-language-invalid.js",
+    "test/intl402/Locale/constructor-options-numberingsystem-invalid.js",
+    "test/intl402/Locale/constructor-options-region-invalid.js",
+    "test/intl402/Locale/constructor-options-script-invalid.js"
+  ],
+  "intlLocaleRangeWeek": [
+    "test/intl402/Locale/constructor-options-firstDayOfWeek-invalid.js"
+  ],
+  "globalLayer": [
+    "test/language/global-code/decl-lex-configurable-global.js",
+    "test/language/global-code/decl-lex.js",
+    "test/language/global-code/script-decl-lex.js"
+  ],
+  "globalLayerSloppy": [
+    "test/language/global-code/decl-lex-deletion.js",
+    "test/language/global-code/script-decl-lex-deletion.js"
   ]
 }

@@ -8,7 +8,7 @@ import { queueCoverage } from "./queue-proofs.mjs";
 import { timeConflict, validateTimeConflict } from "./temporal-time-designator.mjs";
 import { wideDuration, validateWideDuration } from "./temporal-duration-limit.mjs";
 import { concatProfile, concatPath, concatMetadata, concatStepPath, validateConcatStep } from "./iterator-concat.mjs";
-import { intlOptionRoute, intlOptionMetadata, intlLocalePath, intlPluralProfile } from "./intl-native.mjs";
+import { intlOptionRoute, intlOptionMetadata, intlLocalePath, intlVariantsPath, kernelLocale, intlPluralProfile } from "./intl-native.mjs";
 import { shadowConfigPath, validateShadowConfig, shadowOrdinaryPath, validateShadowOrdinary } from "./shadow-ordinary.mjs";
 import { shadowExportPath, validateShadowExport } from "./shadow-export.mjs";
 import { shadowFeature, shadowRealmProfile, shadowRealmMetadata, shadowNode, shadowFlag } from "./shadow-runtime.mjs";
@@ -220,7 +220,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     if (concatProfile(proof.profile) || concatPath(row.path)) concatMetadata(row,proof.profile);
     if (shadowFeature(proof.profile) || shadowRealmProfile(row.path)) shadowRealmMetadata(row,proof.profile);
     if (immutableFeature(proof.profile) || typedImmutableProfile(row.path)) typedImmutableMetadata(row,proof.profile);
-    if (intlOptionRoute(row.path) || intlPluralProfile(proof.profile) || proof.profile === "intlOptionsLocale") {
+    if (intlOptionRoute(row.path) || intlPluralProfile(proof.profile) || kernelLocale(proof.profile)) {
       assert.ok(intlPluralProfile(proof.profile),row.path);
       intlOptionMetadata(row,proof.profile);
     }
@@ -258,7 +258,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
       validateCycle(row,proof.dependencies);
     } else if (row.path === rejectedClosePath) {
       rejectMetadata(row,proof.profile);
-    } else if (row.path === intlLocalePath) {
+    } else if (row.path === intlLocalePath || row.path === intlVariantsPath) {
       intlOptionMetadata(row,proof.profile);
     } else if (row.path === shadowConfigPath) {
       validateShadowConfig(row,proof.profile);
