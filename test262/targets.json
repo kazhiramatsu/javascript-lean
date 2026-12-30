@@ -55196,10 +55196,13 @@
   "intlDurationClock": [
     "test/intl402/DurationFormat/prototype/format/numeric-hour-with-zero-minutes-and-non-zero-seconds-with-auto-display-and-zero-fractional.js",
     "test/intl402/DurationFormat/prototype/format/numeric-hour-with-zero-minutes-and-non-zero-seconds-with-auto-display.js",
-    "test/intl402/DurationFormat/prototype/format/numeric-hour-with-zero-minutes-and-non-zero-seconds.js",
-    "test/intl402/DurationFormat/prototype/format/precision-exact-mathematical-values.js"
+    "test/intl402/DurationFormat/prototype/format/numeric-hour-with-zero-minutes-and-non-zero-seconds.js"
   ],
+  "intlDurationPrecision": [],
   "smStrictLast": [
     "test/staging/sm/strict/15.10.7.js"
+  ],
+  "intlDurationZero": [
+    "test/intl402/DurationFormat/prototype/format/negative-zero.js"
   ]
 }

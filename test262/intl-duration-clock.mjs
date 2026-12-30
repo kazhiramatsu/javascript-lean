@@ -7,12 +7,21 @@ const files=new Map([
   ["test/intl402/DurationFormat/prototype/format/numeric-hour-with-zero-minutes-and-non-zero-seconds.js","23c92102f2d63ff68ffecede5f96352f7f8db177c0a2111045ca19fd7dae6e1a"],
   ["test/intl402/DurationFormat/prototype/format/precision-exact-mathematical-values.js","f3e3768d7b860cbee4215ec15364206ed0b953855a60be1bdf57747df4006f80"]
 ]);
-export const intlDurationClockSite=path=>files.has(path);
+export const intlDurationPrecisionSite=path=>path==="test/intl402/DurationFormat/prototype/format/precision-exact-mathematical-values.js";
+export const intlDurationClockSite=path=>files.has(path)&&!intlDurationPrecisionSite(path);
+export function intlDurationPrecisionMetadata(row,profile) {
+  assert.ok(intlDurationPrecisionSite(row.path),row.path);
+  return checked(row,profile,"intlDurationPrecision");
+}
 export function intlDurationClockMetadata(row,profile) {
+  assert.ok(intlDurationClockSite(row.path),row.path);
+  return checked(row,profile,"intlDurationClock");
+}
+function checked(row,profile,name) {
   const {path}=row;
   assert.ok(files.has(path),path);
   assert.equal(row.sha256,files.get(path),path);
-  assert.equal(profile,"intlDurationClock",path);
+  assert.equal(profile,name,path);
   assert.deepEqual([row.phase,row.type,row.flags,row.features,row.includes,row.harness,row.modes],
     ["positive",null,[],["Intl.DurationFormat"],["testIntl.js"],
       ["assert.js","sta.js","testIntl.js"],["sloppy","strict"]],path);
@@ -81,4 +90,47 @@ export function traceIntlDurationClock(ctx,script,path) {
   const count=traceDurationCases(ctx,script,path,sequence);
   assert.equal(count,sequence.length,path);
   return count;
+}
+
+// The first observation uses the untouched Script. A second fresh realm
+// binds the native call to the precise values seen by the first assertion.
+export function observeIntlDurationPrecision(script,path,fresh) {
+  assert.ok(intlDurationPrecisionSite(path),path);
+  const actual="0:00:10000000.000000002", expected="0:00:10000000.000000001";
+  const label='Duration is {"seconds":10000000,"nanoseconds":1}';
+  const message=label+' Expected SameValue(«"'+actual+'"», «"'+expected+'"») to be true';
+  function stops(ctx) {
+    assert.throws(()=>script.runInContext(ctx,{timeout:3000}),e=>
+      Object.getPrototypeOf(e)===ctx.Test262Error.prototype && e.message===message,path);
+  }
+  const original=fresh();
+  preflightIntlDurationClock(original,path);
+  stops(original);
+  const ctx=fresh(), df=ctx.Intl.DurationFormat.prototype;
+  const plan=prepare(ctx,path);
+  assert.equal(plan.length,3,path);
+  let phase=0;
+  df.format=new Proxy(df.format,{
+    apply(fn,self,args) {
+      assert.equal(phase++,0,path);
+      assert.equal(Object.getPrototypeOf(self),df,path);
+      assert.equal(args.length,1,path);
+      assert.deepEqual(Reflect.ownKeys(args[0]),["seconds","nanoseconds"],path);
+      assert.deepEqual({...args[0]},plan[0].duration,path);
+      const value=Reflect.apply(fn,self,args);
+      assert.equal(value,actual,path);
+      return value;
+    }
+  });
+  ctx.assert.sameValue=new Proxy(ctx.assert.sameValue,{
+    apply(fn,self,args) {
+      assert.equal(phase++,1,path);
+      assert.equal(self,ctx.assert,path);
+      assert.deepEqual(Array.from(args),[actual,expected,label],path);
+      return Reflect.apply(fn,self,args);
+    }
+  });
+  stops(ctx);
+  assert.equal(phase,2,path);
+  return 1;
 }
