@@ -7448,8 +7448,14 @@ const modules = [
   "ObjectIntlCollatorSortDense", "ObjectIntlCollatorSortPair", "Test262IntlCollatorSortRead",
   "Test262IntlCollatorSortRun", "Test262IntlCollatorSort",
   "ObjectIntlLegacySetter", "Test262IntlLegacySetter",
+  "Test262RegExpFactoryRenderingKinds", "Test262RegExpFactoryRenderingObject",
+  "Test262RegExpFactoryRenderingInit", "Test262RegExpFactoryRenderingDeclare",
+  "Test262RegExpFactoryRenderingObserve", "Test262RegExpFactoryRenderingRun",
+  "Test262RegExpFactoryRenderingRead", "Test262RegExpFactoryRendering",
 ];
 const checks = [
+  "Test262RegExpFactoryRenderingAudit", "Test262RegExpFactoryRenderingOrdinary",
+  "Test262RegExpFactoryRenderingWrong", "Test262RegExpFactoryRenderingBoundary",
   "Test262IntlLegacySetterTests",
   "Test262IntlCollatorSortTests",
   "Test262RegExpCaseRenderingAudit", "Test262RegExpCaseRenderingOrdinary",

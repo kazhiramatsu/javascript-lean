@@ -1096,6 +1096,8 @@ The [RegExp rendering model](../lean/ObjectRegExpRenderingChoice.lean) also hand
 
 [Borrowed string case conversion](../lean/Test262RegExpCaseRendering.lean) distinguishes two equivalent renderings of a RegExp. A noncapturing group changes the string comparison. The failing branch repeats conversion before constructing the error. The locale-sensitive cases require a separate check on the two relevant inputs.
 
+[RegExp construction](../lean/Test262RegExpFactoryRendering.lean) checks calls and constructions on a fresh heap, including object-to-string conversion. The source getter can expose different equivalent patterns. Four files record the first differing assertion as a diagnostic in each mode.
+
 The [legacy Date year model](../lean/ObjectDateLegacyYear.lean) captures the time slot before argument conversion. A successful setYear overwrites a nested setTime. Abrupt conversion preserves its effects. The [year](../lean/Test262AnnexDateYear.lean) and [reentrant setter](../lean/Test262AnnexDateHook.lean) scripts require UTC. The [throwing conversions](../lean/Test262AnnexDateThrow.lean) are independent of the local time zone.
 
 The [legacy Date receiver checks](../lean/Test262AnnexDateBrand.lean) require an internal DateValue slot before any getYear or setYear operation. Each failed call produces a fresh TypeError and leaves the installed methods in place.

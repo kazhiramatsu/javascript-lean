@@ -20,6 +20,7 @@ const groups = {
   ReplayTemplateDisplay: ["TemplateDisplay"],
   ReplayRegExpReplacementRendering: ["RegExpReplacementRendering"],
   ReplayRegExpCaseRendering: ["RegExpCaseRendering"],
+  ReplayRegExpFactoryRendering: ["RegExpFactoryRendering"],
   ReplayRegExpLiteralRendering: ["RegExpLiteralRendering"],
   ReplayArrowTemplate: ["ArrowTemplate"],
   ReplayArraySortShort: ["ArraySortShort"],
