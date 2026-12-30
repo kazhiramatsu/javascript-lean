@@ -56372,5 +56372,24 @@
   ],
   "dateFractionWrite": [
     "test/staging/sm/Date/fractions.js"
+  ],
+  "temporalDayEdge": [
+    "test/built-ins/Temporal/ZonedDateTime/prototype/hoursInDay/get-start-of-day-throws.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/hoursInDay/next-day-out-of-range.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/round/get-start-of-day-throws.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/round/rounded-date-time-outside-valid-limits.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/startOfDay/throws-if-epoch-nanoseconds-outside-valid-limits.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/withPlainTime/get-start-of-day-throws.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/withPlainTime/throws-if-epoch-nanoseconds-outside-valid-limits.js"
+  ],
+  "dateCarryOverflow": [
+    "test/staging/sm/Date/makeday-year-month-is-infinity.js"
+  ],
+  "smClassHeritage": [
+    "test/staging/sm/class/classHeritage.js"
+  ],
+  "intlStyleDigits": [
+    "test/intl402/NumberFormat/currency-digits-nonstandard-notation.js",
+    "test/intl402/NumberFormat/currency-digits.js"
   ]
 }

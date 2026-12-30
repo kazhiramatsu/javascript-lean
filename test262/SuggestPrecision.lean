@@ -89,6 +89,7 @@ import Test262TemporalMonthType
 import Test262TemporalCalendarCoercion
 import Test262TemporalRoundCoercion
 import Test262TemporalMonthOverflow
+import Test262TemporalDayEdge
 import Test262TemporalPrecision
 import Lean.Data.Json
 
@@ -717,6 +718,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TemporalMonthOverflow.lexAll body | none
     let p ← TemporalMonthOverflow.parse ts
     guard (TemporalMonthOverflow.check p)
+    return kind
+  | ["temporalDayEdge"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalDayEdge.lexAll body | none
+    let p ← TemporalDayEdge.parse ts
+    guard (TemporalDayEdge.check p)
     return kind
   | ["temporalPrecision"] => do
     guard (headerOK header)

@@ -678,6 +678,7 @@ export function compareAssignments(harness) {
     ["DateInvalidLimit",2,3,"false"],
     ["DateMidnight",1,3,"false"],
     ["DateFractionWrite",4,3,"false"],
+    ["DateCarryOverflow",1,3,"false"],
     ["AnnexAlias",3,3],
     ["AnnexDateYear",7,4],
     ["AnnexDateHook",4,3],
