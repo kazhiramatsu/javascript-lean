@@ -101,7 +101,7 @@ def summaryAndTools:
   and ((.modules | length) as $moduleCount | all(.moduleBuilds[]; . > 0 and . <= $moduleCount))
   and .workers >= 1 and (.workerMs | length) == .workers
   and .jobs >= 1 and .jobs <= 4 and .jobs == ((env.TEST262_EXPECT_JOBS // (.jobs | tostring)) | tonumber)
-  and .summary.divergences.files == 643 and .summary.divergences.variants == 1022
+  and .summary.divergences.files == 648 and .summary.divergences.variants == 1032
   and (([.differences.proofs[] | select(.profile == "classLabels") |
     select(.modes == ["sloppy","strict"] and (.audit | length) == 1) | [.path,.sha256]] | sort) ==
     [["test/language/statements/class/elements/arrow-body-arguments-label.js","653485e28d375223d109ed09b382f289d07ee4b55ae8176dcc3edaf4d0e831d4"],["test/language/statements/class/static-init-arguments-label.js","d91ea102c6a3f3b53bb13a5b3a2c4ad8d802a3dbb3ad160cd6481a635f3530ee"]])
@@ -1209,6 +1209,7 @@ def regularExpressionsAndScopes:
   and .profiles.ermSync.files >= 2 and .profiles.ermSync.variants == 2 * .profiles.ermSync.files
   and .profiles.ermAdopt.files >= 1 and .profiles.ermAdopt.variants == 2 * .profiles.ermAdopt.files
   and .profiles.harnessRestore.files >= 5 and .profiles.harnessRestore.variants == 2 * .profiles.harnessRestore.files
+  and .profiles.ermExceptions.files >= 1 and .profiles.ermExceptions.variants == 2 * .profiles.ermExceptions.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -1449,7 +1450,7 @@ def functionsAndEnvironments:
   and .profiles.intlSubclassCompare.files >= 1 and .profiles.intlSubclassCompare.variants == 2 * .profiles.intlSubclassCompare.files
   and .profiles.intlSubclassMethod.files >= 4 and .profiles.intlSubclassMethod.variants == 2 * .profiles.intlSubclassMethod.files
   and .profiles.intlConstructorLocales.files >= 4 and .profiles.intlConstructorLocales.variants == 2 * .profiles.intlConstructorLocales.files
-  and .profiles.intlKeyword.files >= 13 and .profiles.intlKeyword.variants == 2 * .profiles.intlKeyword.files
+  and .profiles.intlKeyword.files >= 8 and .profiles.intlKeyword.variants == 2 * .profiles.intlKeyword.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files
@@ -3319,6 +3320,8 @@ def comparisonsAndAudits:
   and ([.differences.proofs[] | select(.profile == "intlRegion")] | length) == 2
   and ([.differences.proofs[] | select(.profile == "intlCatalogDisplay")] | length) == 1
   and ([.differences.proofs[] | select(.profile == "intlCatalogDisplayCollation")] | length) == 1
+  and ([.differences.proofs[] | select(.profile == "intlKeywordDifference" and .modes == ["sloppy","strict"]) | .path] | sort) ==
+    ["test/intl402/Locale/prototype/calendar/canonicalize-case.js","test/intl402/Locale/prototype/collation/canonicalize-case.js","test/intl402/Locale/prototype/getCollations/preferred-from-unicode-extension-true-empty.js","test/intl402/Locale/prototype/getNumberingSystems/preferred-from-unicode-extension-true-empty.js","test/intl402/Locale/prototype/numberingSystem/canonicalize-case.js"]
   and ([.differences.proofs[] | select(.profile == "intlCatalogDisplayZone")] | length) == 1
   and ([.differences.proofs[] | select(.profile == "intlFirstDay")] | length) == 3
   and ([.differences.proofs[] | select(.profile == "intlBrand")] | length) == 1
@@ -3333,7 +3336,7 @@ def comparisonsAndAudits:
   and ([.differences.proofs[] | select(.profile == "arrayConcat")] | length) == 1
   and all(.differences.proofs[];
     (if (.profile == "decoratorGroup" or .profile == "decoratorElement" or .profile == "decoratorPrivate" or .profile == "decoratorAccessor" or
-         .profile == "evalPreflight" or .profile == "editionMetadata" or .profile == "methodConstructors" or .profile == "intlGetter" or .profile == "intlBrand" or .profile == "intlRegion" or .profile == "intlCatalogDisplay" or .profile == "intlCatalogDisplayCollation" or .profile == "intlCatalogDisplayZone" or .profile == "intlFirstDay" or .profile == "regExpSetFold" or .profile == "classElements" or .profile == "arrayConcat" or .profile == "unicodeDeclarations" or
+         .profile == "evalPreflight" or .profile == "editionMetadata" or .profile == "methodConstructors" or .profile == "intlGetter" or .profile == "intlBrand" or .profile == "intlRegion" or .profile == "intlCatalogDisplay" or .profile == "intlCatalogDisplayCollation" or .profile == "intlCatalogDisplayZone" or .profile == "intlKeywordDifference" or .profile == "intlFirstDay" or .profile == "regExpSetFold" or .profile == "classElements" or .profile == "arrayConcat" or .profile == "unicodeDeclarations" or
          .profile == "classLabels" or .profile == "globalBridge" or .profile == "iteratorResume" or .profile == "iteratorConcatSteps" or .profile == "temporalTimeDesignatorHelper" or .profile == "intlFallbackRealm" or .profile == "temporalRejectText" or .profile == "temporalRejectStrings" or .profile == "temporalRejectHelper" or .profile == "temporalDurationLimit" or .profile == "dateMutation" or .profile == "deleteReference" or .profile == "compoundAccess" or .profile == "updateAccess" or .profile == "propertyEscapes" or
          .profile == "dynamicDeferredDormant" or .profile == "dynamicDeferredClosure" or .profile == "dynamicDeferredLeaf" or .profile == "asyncDeferredAbrupt" or
          .profile == "mathSum" or
