@@ -719,6 +719,7 @@ export function compareAssignments(harness) {
     ["StringBoundSplit",3,3,"eval"],
     ["RegExpCharacterClasses",6,4,"regexp"],
     ["RegExpDirectional",10,5,"true"],
+    ["RegExpDirectionalVar",5,3,"true"],
     ["DescriptorDiagnostic",2,2,"properties"],
   ]) {
     for (const [suffix, total, valid, include = helper] of [

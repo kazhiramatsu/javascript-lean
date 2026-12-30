@@ -41,6 +41,7 @@ import Test262StringBoundMatch
 import Test262StringBoundSplit
 import Test262RegExpCharacterClasses
 import Test262RegExpDirectional
+import Test262RegExpDirectionalVar
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -307,6 +308,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := RegExpDirectional.lexAll body | none
     let p ← RegExpDirectional.parse ts
     guard (RegExpDirectional.check p)
+    return kind
+  | ["regExpDirectionalVar"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpDirectionalVar.lexAll body | none
+    let p ← RegExpDirectionalVar.parse ts
+    guard (RegExpDirectionalVar.check p)
     return kind
   | _ => none
 
