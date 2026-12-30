@@ -5,17 +5,24 @@ import { fileURLToPath } from "node:url";
 import { Script } from "node:vm";
 import { scriptContext } from "./realm.mjs";
 import { sha256 } from "./inventory.mjs";
+import { iteration } from "./sm-iteration-gc.mjs";
 
 export const smGeneratorGcNode="v25.2.1";
 export const smGeneratorGcFlag="--expose-gc";
 const flags=[smGeneratorGcFlag,"--unhandled-rejections=strict"];
 const entry=fileURLToPath(import.meta.url);
 const helpers=new Map([
+  ["sm/non262-generators-shell.js","a489ee0e718066080dae7766f4884e1f69ede4e6391b1372f022818e6c90bad6"],
   ["assert.js","206e274ca325eb8a652e3911c3fbd090e2480d11ed7579dc17a5d17a2360ed48"],
   ["sta.js","1930c54af79455c484799f43e9a28e2b2f15c40d0917c9941ca54e26db243f35"],
 ]);
 
 const profiles=new Map([
+  ["test/staging/sm/generators/iteration.js",{
+    sha256:"2a3d004eed93bb19a88c2b33770b0394e46755d29f9eb1227e5abe73d9794696",profile:"smIterationGc",
+    flags:["noStrict"],modes:["sloppy"],includes:["sm/non262-generators-shell.js"],
+    collections:9,strings:true,install:iteration,
+  }],
   ["test/staging/sm/generators/gen-with-call-obj.js",{
     sha256:"eb45f4572be657cd1d8f801dcdaf1525d2975fa3fca0e31ae07c6e7d46df58b5",profile:"smCapturedGc",
     flags:[],modes:["sloppy","strict"],includes:[],collections:3,strings:false,

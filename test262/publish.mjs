@@ -214,7 +214,7 @@ export function markdown(summary, series, pages) {
     ...(summary.generatorGc?.files ? [
       "**" + format(summary.generatorGc.files) + (summary.generatorGc.files === 1 ? " file" : " files") +
       "** (" + format(summary.generatorGc.variants) + " variants) with explicit garbage collection. " +
-      "The proof assumes collection preserves reachable closures. A dedicated child calls the host collector.", "",
+      "The proofs assume collection preserves all reachable state, including closures, arguments and suspended frames. The iteration case also assumes dynamic compilation of the accepted functions. A dedicated child calls the host collector.", "",
     ] : []),
     ...(summary.dateMirrorData?.files ? [
       "**" + format(summary.dateMirrorData.files) + " file** (" + format(summary.dateMirrorData.variants) +

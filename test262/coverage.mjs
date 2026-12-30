@@ -312,7 +312,7 @@ const measuredProfiles = [
   [intlPrototypeTaintSite, ["intlPrototypeTaint"], intlPrototypeTaintMetadata, "prototypeTaintData"],
   [intlSanctionedFormatSite, ["intlSanctionedFormat"], intlSanctionedFormatMetadata, "sanctionedFormatData"],
   [intlCurrencyBaseSite, ["intlCurrencyBase"], intlCurrencyBaseMetadata, "currencyBaseData"],
-  [smGeneratorGcProfile, ["smCapturedGc"], validateSmGeneratorGc, "generatorGc"],
+  [smGeneratorGcProfile, ["smCapturedGc","smIterationGc"], validateSmGeneratorGc, "generatorGc"],
   [intlDateMirrorSite, ["intlDateMirror"], intlDateMirrorMetadata, "dateMirrorData"],
   [intlDateStyleSite, ["intlDateStyle","intlDateStylePattern"], intlDateStyleMetadata, "dateStylePatternData","intlDateStylePattern"],
   [intlArrayNumberSite, ["intlArrayNumber","intlArrayNumberTyped"], intlArrayNumberMetadata, "arrayNumberStability"],

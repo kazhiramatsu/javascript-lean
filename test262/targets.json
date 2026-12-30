@@ -54991,5 +54991,11 @@
   ],
   "regExpNegativeIndex": [
     "test/staging/sm/RegExp/exec-lastIndex-negative.js"
+  ],
+  "smIterationGc": [
+    "test/staging/sm/generators/iteration.js"
+  ],
+  "intlDurationTime": [
+    "test/intl402/DurationFormat/prototype/format/duration-out-of-range-2.js"
   ]
 }
