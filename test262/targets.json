@@ -55013,5 +55013,26 @@
   "regExpDuckSearch": [
     "test/staging/sm/RegExp/lastIndex-search.js"
   ],
-  "intlDurationMixed": []
+  "intlDurationMixed": [],
+  "regExpDuckApply": [
+    "test/staging/sm/RegExp/lastIndex-match-or-replace.js"
+  ],
+  "smStrictSyntax": [
+    "test/staging/sm/strict/11.13.1.js",
+    "test/staging/sm/strict/11.13.2.js",
+    "test/staging/sm/strict/11.3.1.js",
+    "test/staging/sm/strict/11.3.2.js",
+    "test/staging/sm/strict/11.4.4.js",
+    "test/staging/sm/strict/11.4.5.js",
+    "test/staging/sm/strict/12.14.1.js",
+    "test/staging/sm/strict/12.2.1-01.js",
+    "test/staging/sm/strict/12.2.1.js"
+  ],
+  "temporalDisplayCoercion": [
+    "test/built-ins/Temporal/Duration/prototype/toString/fractionalseconddigits-wrong-type.js",
+    "test/built-ins/Temporal/Instant/prototype/toString/fractionalseconddigits-wrong-type.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/toString/fractionalseconddigits-wrong-type.js",
+    "test/built-ins/Temporal/PlainTime/prototype/toString/fractionalseconddigits-wrong-type.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/toString/fractionalseconddigits-wrong-type.js"
+  ]
 }

@@ -139,6 +139,7 @@ import { shiftErrorSite } from "./temporal-shift-error.mjs";
 import { displayPluralSite } from "./temporal-display-plural.mjs";
 import { displayUnitsSite } from "./temporal-display-units.mjs";
 import { displayRoundSite } from "./temporal-display-round.mjs";
+import { displayCoercionSite } from "./temporal-display-coercion.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -6773,8 +6774,19 @@ const modules = [
   "Test262RegExpDuckSearchSyntax", "Test262RegExpDuckSearchRead", "Test262RegExpDuckSearch",
   "Test262IntlDurationMixedRead", "Test262IntlDurationMixedArithmetic",
   "Test262IntlDurationMixedRun", "Test262IntlDurationMixed",
+  "Test262RegExpDuckApplyTarget", "Test262RegExpDuckApplyArguments", "Test262RegExpDuckApplyBranch",
+  "Test262RegExpDuckApplyRun", "Test262RegExpDuckApplyCases", "Test262RegExpDuckApplySyntax",
+  "Test262RegExpDuckApplyRead", "Test262RegExpDuckApply",
+  "Test262SmStrictSyntaxShell", "Test262SmStrictSyntaxTarget", "Test262SmStrictSyntaxObserve",
+  "Test262SmStrictSyntaxCompile", "Test262SmStrictSyntax",
+  "Test262TemporalDisplayCoercionRead", "Test262TemporalDisplayCoercionCheck",
+  "Test262TemporalDisplayCoercionRun", "Test262TemporalDisplayCoercion",
 ];
 const checks = [
+  "Test262TemporalDisplayCoercionTests",
+  "Test262SmStrictSyntaxTests",
+  "Test262RegExpDuckApplyAudit", "Test262RegExpDuckApplyBoundary", "Test262RegExpDuckApplyOrdinary",
+  "Test262RegExpDuckApplyWrong",
   "Test262IntlDurationMixedTests",
   "Test262RegExpDuckSearchAudit", "Test262RegExpDuckSearchBoundary",
   "Test262RegExpDuckSearchOrdinary", "Test262RegExpDuckSearchWrong",
@@ -10144,6 +10156,7 @@ const profiles = {
   smGeneratorSyntax: { phase: "positive", template: "SmGeneratorSyntax", includes: ["sm/non262-generators-shell.js"] },
   smGeneratorRuntime: { phase: "positive", template: "SmGeneratorRuntime", includes: ["compareArray.js"] },
   smIterationGc: { phase: "positive", template: "SmIterationGc", includes: ["sm/non262-generators-shell.js"] },
+  smStrictSyntax: { phase: "positive", template: "SmStrictSyntax", includes: ["sm/non262-strict-shell.js"] },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -10853,6 +10866,7 @@ const profiles = {
   temporalDisplayPlural: { phase: "positive", template: "TemporalDisplayPlural", includes: ["temporalHelpers.js"] },
   temporalDisplayUnits: { phase: "positive", template: "TemporalDisplayUnits" },
   temporalDisplayRound: { phase: "positive", template: "TemporalDisplayRound" },
+  temporalDisplayCoercion: { phase: "positive", template: "TemporalDisplayCoercion", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
   temporalPrecisionCompare: { phase: "positive", template: "TemporalPrecisionCompare", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
@@ -11933,6 +11947,7 @@ const profiles = {
   regExpInstanceStorage: { phase: "positive", template: "RegExpInstanceStorage" },
   regExpNegativeIndex: { phase: "positive", template: "RegExpNegativeIndex" },
   regExpDuckSearch: { phase: "positive", template: "RegExpDuckSearch" },
+  regExpDuckApply: { phase: "positive", template: "RegExpDuckApply" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   tailPositionStrict: { phase: "positive", template: "TailPositionStrict", includes: ["tcoHelper.js"] },
@@ -13790,6 +13805,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/staging/sm/RegExp/lastIndex-match-or-replace.js","regExpDuckApply"],
   ["test/staging/sm/RegExp/lastIndex-search.js","regExpDuckSearch"],
   ["test/staging/sm/RegExp/exec-lastIndex-negative.js","regExpNegativeIndex"],
   ["test/staging/sm/RegExp/instance-property-storage-introspection.js","regExpInstanceStorage"],
@@ -14478,6 +14494,7 @@ const integrityTargets = new Map([
 ]);
 const integrityProfiles = new Set(integrityTargets.values());
 const patternFeatures = new Map([
+  ["regExpDuckApply",[]],
   ["regExpDuckSearch",[]],
   ["regExpNegativeIndex",[]],
   ["regExpInstanceStorage",[]],
@@ -17868,6 +17885,7 @@ export function selectorFor(kind) {
   if (kind === "temporalDisplayPlural") return "test262/SuggestPrecision.lean";
   if (kind === "temporalDisplayUnits") return "test262/SuggestPrecision.lean";
   if (kind === "temporalDisplayRound") return "test262/SuggestPrecision.lean";
+  if (kind === "temporalDisplayCoercion") return "test262/SuggestPrecision.lean";
   if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPrecisionCompare" || kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
@@ -18002,6 +18020,7 @@ export function selectorFor(kind) {
   if (kind === "smGeneratorRows") return "test262/SuggestSm.lean";
   if (kind === "smGeneratorSyntax") return "test262/SuggestSm.lean";
   if (kind === "smGeneratorRuntime") return "test262/SuggestSm.lean";
+  if (kind === "smStrictSyntax") return "test262/SuggestSm.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";
@@ -20745,6 +20764,12 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     }
     if (displayRoundSite(row.path)) {
       const {profile} = displayRoundSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (displayCoercionSite(row.path)) {
+      const {profile} = displayCoercionSite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;
