@@ -89,6 +89,9 @@ import Test262RegExpSplitInherited
 import Test262RegExpTestCursor
 import Test262RegExpTestTrailing
 import Test262RegExpInventory
+import Test262RegExpFlagViews
+import Test262RegExpFlagEntries
+import Test262RegExpFlagArgument
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -654,6 +657,24 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := RegExpInventory.lexAll body | none
     let p ← RegExpInventory.parse ts
     guard (RegExpInventory.check p)
+    return kind
+  | ["regExpFlagViews"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpFlagViews.lexAll body | none
+    let p ← RegExpFlagViews.parse ts
+    guard (RegExpFlagViews.check p)
+    return kind
+  | ["regExpFlagEntries"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpFlagEntries.lexAll body | none
+    let p ← RegExpFlagEntries.parse ts
+    guard (RegExpFlagEntries.check p)
+    return kind
+  | ["regExpFlagArgument"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpFlagArgument.lexAll body | none
+    let p ← RegExpFlagArgument.parse ts
+    guard (RegExpFlagArgument.check p)
     return kind
   | _ => none
 
