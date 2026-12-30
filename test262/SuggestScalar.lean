@@ -42,6 +42,7 @@ import Test262Directive
 import Test262DirectiveWrite
 import Test262DirectiveEval
 import Test262LanguageWords
+import Test262WordTable
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -512,6 +513,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := LanguageWords.lex body | none
     let p ← LanguageWords.parse ts
     guard (LanguageWords.approved true p)
+    return kind
+  | ["wordTable"] => do
+    guard (headerOK header)
+    let .ok ts := WordTable.lex body | none
+    let p ← WordTable.parse ts
+    guard (WordTable.approved p)
     return kind
   | _ => none
 

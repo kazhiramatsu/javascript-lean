@@ -52188,5 +52188,8 @@
     "test/built-ins/Temporal/ZonedDateTime/prototype/until/argument-propertybag-timezone-string-sub-minute-offset.js",
     "test/built-ins/Temporal/ZonedDateTime/prototype/until/argument-propertybag-timezone-string-year-zero.js",
     "test/built-ins/Temporal/ZonedDateTime/prototype/until/argument-propertybag-timezone-string.js"
+  ],
+  "wordTable": [
+    "test/language/reserved-words/unreserved-words.js"
   ]
 }

@@ -993,6 +993,7 @@ def regularExpressionsAndScopes:
   and .profiles.directiveEval.files >= 8 and .profiles.directiveEval.variants == .profiles.directiveEval.files
   and .profiles.languageWords.files >= 23 and .profiles.languageWords.variants == 2 * .profiles.languageWords.files
   and .profiles.languageWordsSloppy.files >= 7 and .profiles.languageWordsSloppy.variants == .profiles.languageWordsSloppy.files
+  and .profiles.wordTable.files >= 1 and .profiles.wordTable.variants == 2 * .profiles.wordTable.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files

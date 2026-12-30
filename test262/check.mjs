@@ -5434,8 +5434,10 @@ const modules = [
   "Test262TemporalZoneBagResult", "Test262TemporalZoneBagOutcome", "Test262TemporalZoneBagInvoke",
   "Test262TemporalZoneBagRun", "Test262TemporalZoneBagParseCall",
   "Test262TemporalZoneBagParseGroup", "Test262TemporalZoneBagRead", "Test262TemporalZoneBag",
+  "Test262WordTableState", "Test262WordTable",
 ];
 const checks = [
+  "Test262WordTableTests",
   "Test262TemporalZoneBagTests",
   "Test262LanguageWordsTests",
   "Test262StringContextReplaceAudit", "Test262StringContextReplaceBoundary",
@@ -8157,6 +8159,7 @@ const profiles = {
   directiveEval: { phase: "positive", template: "DirectiveEval" },
   languageWords: { phase: "positive", template: "LanguageWords" },
   languageWordsSloppy: { phase: "positive", template: "LanguageWordsSloppy" },
+  wordTable: { phase: "positive", template: "WordTable" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -13704,6 +13707,7 @@ export function selectorFor(kind) {
   if (kind === "directiveWrite") return "test262/SuggestScalar.lean";
   if (["directiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["languageWords","languageWordsSloppy"].includes(kind)) return "test262/SuggestScalar.lean";
+  if (kind === "wordTable") return "test262/SuggestScalar.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";
@@ -13917,7 +13921,8 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     // Regular discovery still excludes the entire noDiagnostic manifest.
     const dictionary = proofOnly && proposalProfile(row.path);
     if (!proofOnly && [intlLocalePath,shadowConfigPath,shadowOrdinaryPath,shadowExportPath].includes(row.path)) continue;
-    const exact = shadowConfigProfile(row.path) || shadowOrdinaryProfile(row.path) || shadowExportProfile(row.path) || shadowRealmProfile(row.path) ||
+    const exact = (proofOnly && intlOptionRoute(row.path)) ||
+      shadowConfigProfile(row.path) || shadowOrdinaryProfile(row.path) || shadowExportProfile(row.path) || shadowRealmProfile(row.path) ||
       (row.path === "test/built-ins/Promise/try/prop-desc.js" ? "promiseDictionarySurfaceTry" : null) ||
       (dictionary && dictionary.startsWith("promiseDictionary") && dictionary);
     if (exact) {
