@@ -56170,5 +56170,10 @@
   ],
   "smClassOverwrite": [
     "test/staging/sm/class/methodOverwrites.js"
+  ],
+  "temporalDurationReuse": [
+    "test/built-ins/Temporal/Duration/prototype/with/all-negative.js",
+    "test/built-ins/Temporal/Duration/prototype/with/all-positive.js",
+    "test/built-ins/Temporal/Duration/prototype/with/partial-positive.js"
   ]
 }
