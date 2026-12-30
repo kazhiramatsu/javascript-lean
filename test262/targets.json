@@ -55042,6 +55042,7 @@
     "test/staging/sm/strict/12.10.1.js"
   ],
   "intlPluralBigIntDifference": [],
+  "intlPluralDecimalDifference": [],
   "intlDurationSplit": [],
   "smStrictFormals": [
     "test/staging/sm/strict/13.1.js",
@@ -55932,5 +55933,11 @@
     "test/staging/sm/class/superPropEvalInsideArrow.js",
     "test/staging/sm/class/superPropEvalInsideNested.js",
     "test/staging/sm/class/superPropHeavyweightArrow.js"
+  ],
+  "intlPluralMembers": [
+    "test/intl402/PluralRules/internals.js",
+    "test/intl402/PluralRules/prototype/bind.js",
+    "test/intl402/PluralRules/prototype/builtins.js",
+    "test/intl402/PluralRules/prototype/prototype.js"
   ]
 }

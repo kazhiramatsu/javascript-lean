@@ -57,6 +57,8 @@ import Test262IntlSegmentOptions
 import Test262IntlSegmentString
 import Test262IntlPluralExact
 import Test262IntlPluralText
+import Test262IntlPluralDecimal
+import Test262IntlPluralMembers
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -489,6 +491,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlPluralText.lexAll body | none
     let xs ← IntlPluralText.parse ts
     guard (IntlPluralText.verify xs)
+    return kind
+  | ["intlPluralDecimalDifference"] => do
+    guard (headerOK header)
+    let .ok ts := IntlPluralDecimal.lexAll body | none
+    let xs ← IntlPluralDecimal.parse ts
+    guard (IntlPluralDecimal.verify xs)
+    return kind
+  | ["intlPluralMembers"] => do
+    guard (headerOK header)
+    let .ok ts := IntlPluralMembers.lexAll body | none
+    let xs ← IntlPluralMembers.parse ts
+    guard (IntlPluralMembers.verify xs)
     return kind
   | ["intlIgnored"] => do
     guard (headerOK header)

@@ -1851,6 +1851,15 @@
         "test/intl402/PluralRules/prototype/select/bigint.js",
         "test/intl402/PluralRules/prototype/selectRange/bigint.js"
       ]
+    },
+    {
+      "profile": "intlPluralDecimalDifference",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "files": [
+        "test/intl402/PluralRules/prototype/select/string-rounding-mode.js"
+      ]
     }
   ],
   "noDiagnostic": [
