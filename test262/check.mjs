@@ -6274,8 +6274,13 @@ const modules = [
   "Test262StringProtocolOverrideInherited", "Test262StringProtocolOverrideRun",
   "Test262StringProtocolOverrideTerms", "Test262StringProtocolOverrideRead",
   "Test262StringProtocolOverride",
+  "Test262ErmCombinedIteration", "Test262ErmCombinedWalk", "Test262ErmCombinedScope",
+  "Test262ErmCombinedYield", "Test262ErmCombinedGenerator", "Test262ErmCombinedClass",
+  "Test262ErmCombinedConstruction", "Test262ErmCombinedRun", "Test262ErmCombinedRead",
+  "Test262ErmCombinedSnapshots", "Test262ErmCombined",
 ];
 const checks = [
+  "Test262ErmCombinedTests",
   "Test262StringProtocolOverrideAudit", "Test262StringProtocolOverrideBoundary",
   "Test262StringProtocolOverrideOrdinary", "Test262StringProtocolOverrideWrong",
   "Test262IntlPreferenceTests",
@@ -9422,6 +9427,7 @@ const profiles = {
   harnessVerify: { phase: "positive", template: "HarnessVerify", includes: ["propertyHelper.js"] },
   ermUse: { phase: "positive", template: "ErmUse", includes: ["compareArray.js"] },
   harnessMatrix: { phase: "positive", template: "HarnessMatrix", includes: ["propertyHelper.js"] },
+  ermCombined: { phase: "positive", template: "ErmCombined", includes: ["compareArray.js"] },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -16497,6 +16503,7 @@ export function selectorFor(kind) {
   if (kind === "harnessVerify") return "test262/SuggestScalar.lean";
   if (kind === "ermUse") return "test262/SuggestScalar.lean";
   if (kind === "harnessMatrix") return "test262/SuggestScalar.lean";
+  if (kind === "ermCombined") return "test262/SuggestScalar.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";

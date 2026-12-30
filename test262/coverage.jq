@@ -1215,6 +1215,7 @@ def regularExpressionsAndScopes:
   and .profiles.harnessVerify.files >= 6 and .profiles.harnessVerify.variants == 2 * .profiles.harnessVerify.files
   and .profiles.ermUse.files >= 1 and .profiles.ermUse.variants == 2 * .profiles.ermUse.files
   and .profiles.harnessMatrix.files >= 3 and .profiles.harnessMatrix.variants == 2 * .profiles.harnessMatrix.files
+  and .profiles.ermCombined.files >= 1 and .profiles.ermCombined.variants == 2 * .profiles.ermCombined.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
