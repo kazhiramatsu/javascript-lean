@@ -117,6 +117,8 @@ def summaryAndTools:
   and .summary.segmentEdgeData == (.profiles.intlSegmentEdge | {files,variants})
   and .summary.segmentOffsetData == {files:1,variants:2}
   and .summary.segmentOffsetData == (.profiles.intlSegmentOffsetOne | {files,variants})
+  and .summary.segmentStringData == {files:1,variants:2}
+  and .summary.segmentStringData == (.profiles.intlSegmentString | {files,variants})
   and .summary.durationDigital == {files:4,variants:8}
   and .summary.durationDigital == (.profiles.intlDurationDigital | {files,variants})
   and .summary.numeralData == {files:6,variants:12}
@@ -1820,6 +1822,7 @@ def functionsAndEnvironments:
   and .profiles.intlSegmentOffset.files >= 1 and .profiles.intlSegmentOffset.variants == 2 * .profiles.intlSegmentOffset.files
   and .profiles.intlSegmentOffsetOne.files >= 1 and .profiles.intlSegmentOffsetOne.variants == 2 * .profiles.intlSegmentOffsetOne.files
   and .profiles.intlSegmentOptions.files >= 1 and .profiles.intlSegmentOptions.variants == 2 * .profiles.intlSegmentOptions.files
+  and .profiles.intlSegmentString.files >= 1 and .profiles.intlSegmentString.variants == 2 * .profiles.intlSegmentString.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files

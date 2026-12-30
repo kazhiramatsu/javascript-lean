@@ -47,6 +47,7 @@ import { intlCompareSite, intlCompareMetadata } from "./intl-compare.mjs";
 import { intlSegmentWalkSite, intlSegmentWalkMetadata } from "./intl-segment-walk.mjs";
 import { intlSegmentEdgeSite, intlSegmentEdgeMetadata } from "./intl-segment-edge.mjs";
 import { intlSegmentOffsetSite, intlSegmentOffsetMetadata } from "./intl-segment-offset.mjs";
+import { intlSegmentStringSite, intlSegmentStringMetadata } from "./intl-segment-string.mjs";
 import { intlDurationDigitalSite, intlDurationDigitalMetadata } from "./intl-duration-digital.mjs";
 import { numeralSite, numeralMetadata } from "./intl-numeral.mjs";
 import { catalogNumbers } from "./intl-catalog-numbers.mjs";
@@ -383,6 +384,7 @@ const measuredProfiles = [
   [intlSegmentWalkSite, ["intlSegmentWalk"], intlSegmentWalkMetadata, "segmentWalkData"],
   [intlSegmentEdgeSite, ["intlSegmentEdge"], intlSegmentEdgeMetadata, "segmentEdgeData"],
   [intlSegmentOffsetSite, ["intlSegmentOffset","intlSegmentOffsetOne"], intlSegmentOffsetMetadata, "segmentOffsetData", "intlSegmentOffsetOne"],
+  [intlSegmentStringSite, ["intlSegmentString"], intlSegmentStringMetadata, "segmentStringData"],
   [intlDurationDigitalSite, ["intlDurationDigital"], intlDurationDigitalMetadata, "durationDigital"],
   [numeralSite, ["intlNumeral"], numeralMetadata, "numeralData"],
   [catalogDisplaySite, ["intlCatalogDisplayHelper"], catalogDisplayMetadata, "catalogData"],

@@ -234,6 +234,8 @@ async function screen(input, path, jobs) {
       const inv = inventory();
       report.reentry = await reentryCapabilities(inv);
       report.dateSetters = dateCapabilities(inv);
+      const { legacyRegExpCapabilities } = await import("./regexp-legacy-review.mjs");
+      report.legacyRegExp = legacyRegExpCapabilities(inv);
       const { tailPath, classifyTemplateTail, templateTailProfile } = await import("./template-tail.mjs");
       report.templateTail = [...inv.files.values()].filter(row => tailPath(row.path)).map(row => ({
         path:row.path, outcome:classifyTemplateTail({row,source:inv.read(row),profile:templateTailProfile},inv.harness),
