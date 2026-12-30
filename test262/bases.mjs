@@ -272,6 +272,7 @@ const groups = {
   ReplayIntlDurationZero: ["IntlDurationZero"],
   ReplayIntlDurationDigital: ["IntlDurationDigital"],
   ReplayIntlDurationTemporal: ["IntlDurationTemporal","IntlDurationTemporalParts"],
+  ReplayIntlDurationComponents: ["IntlDurationComponents"],
   ReplayIntl: ["IntlBound", "IntlBuiltinHelper", "IntlParent", "IntlBuiltin", "IntlBrand", "IntlGetter", "IntlSurface", "IntlProperty"],
   ReplayTemporalNow: ["TemporalClock", "TemporalRegion", "TemporalOverride", "TemporalZoneWrong", "TemporalZone", "TemporalNow"],
   ReplayTemporalDay: ["TemporalDay"],

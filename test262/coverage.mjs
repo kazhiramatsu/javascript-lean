@@ -29,6 +29,7 @@ import { intlDurationPatternPartsSite, intlDurationPatternPartsMetadata } from "
 import { intlDurationClockSite, intlDurationClockMetadata } from "./intl-duration-clock.mjs";
 import { intlDurationZeroSite, intlDurationZeroMetadata } from "./intl-duration-zero.mjs";
 import { intlDurationTemporalSite, intlDurationTemporalMetadata } from "./intl-duration-temporal.mjs";
+import { intlDurationComponentsSite, intlDurationComponentsMetadata } from "./intl-duration-components.mjs";
 import { intlDurationDigitalSite, intlDurationDigitalMetadata } from "./intl-duration-digital.mjs";
 import { numeralSite, numeralMetadata } from "./intl-numeral.mjs";
 import { catalogNumbers } from "./intl-catalog-numbers.mjs";
@@ -346,6 +347,7 @@ const measuredProfiles = [
   [intlDurationClockSite, ["intlDurationClock"], intlDurationClockMetadata, "durationClock"],
   [intlDurationZeroSite, ["intlDurationZero"], intlDurationZeroMetadata, "durationZero"],
   [intlDurationTemporalSite, ["intlDurationTemporal","intlDurationTemporalParts"], intlDurationTemporalMetadata, "durationTemporal"],
+  [intlDurationComponentsSite, ["intlDurationComponents"], intlDurationComponentsMetadata, "durationComponents"],
   [intlDurationDigitalSite, ["intlDurationDigital"], intlDurationDigitalMetadata, "durationDigital"],
   [numeralSite, ["intlNumeral"], numeralMetadata, "numeralData"],
   [catalogDisplaySite, ["intlCatalogDisplayHelper"], catalogDisplayMetadata, "catalogData"],
