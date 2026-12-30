@@ -12,6 +12,7 @@ import { intlSignSite, intlSignMetadata } from "./intl-sign.mjs";
 import { intlExponentSite, intlExponentMetadata } from "./intl-exponent.mjs";
 import { intlCompactSite, intlCompactMetadata } from "./intl-compact.mjs";
 import { intlGroupingSite, intlGroupingMetadata } from "./intl-grouping.mjs";
+import { intlTestOptionsSite, intlTestOptionsMetadata } from "./intl-test-options.mjs";
 import { numeralSite, numeralMetadata } from "./intl-numeral.mjs";
 import { catalogNumbers } from "./intl-catalog-numbers.mjs";
 import { serviceProfile, serviceDifference, catalogDisplayMetadata, catalogDisplaySite, catalogZoneDifference } from "./intl-catalog-display.mjs";
@@ -293,6 +294,7 @@ const measuredProfiles = [
   [intlExponentSite, ["intlExponent"], intlExponentMetadata, "exponentData"],
   [intlCompactSite, ["intlCompact"], intlCompactMetadata, "compactData"],
   [intlGroupingSite, ["intlGrouping"], intlGroupingMetadata, "groupingData"],
+  [intlTestOptionsSite, ["intlTestOptions"], intlTestOptionsMetadata, "testOptionsData"],
   [numeralSite, ["intlNumeral"], numeralMetadata, "numeralData"],
   [catalogDisplaySite, ["intlCatalogDisplayHelper"], catalogDisplayMetadata, "catalogData"],
   [catalogEntrySite, ["intlCatalogEntry","intlCatalogEntryHelper"], catalogEntryMetadata, "catalogData"],

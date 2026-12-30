@@ -57,7 +57,18 @@ example : inspect "function n([a,a]){}function n([p]){}" = none := by kernel_rfl
 example : inspect "function probe(x){}n();" = none := by kernel_rfl
 example : inspect "" = none := by kernel_rfl
 
+example : inspect "assert.sameValue(async function(a,...rest){}.length,1);assert.sameValue(async function(a,b=0,c){}.length,1);" = some true := by kernel_rfl
+example : inspect "assert.sameValue(async function(a,...rest){}.length,2);" = some false := by kernel_rfl
+example : inspect "assert.sameValue(async function(a,...rest,){}.length,1);" = none := by kernel_rfl
+example : inspect "assert.sameValue(async function(a,await){}.length,2);" = none := by kernel_rfl
+example : inspect "assert.sameValue(async function(a,a){}.length,2);" = none := by kernel_rfl
+example : inspect "assert.sameValue(async\nfunction(a){}.length,1);" = none := by kernel_rfl
+example : inspect "assert.sameValue(async(a)=>{}.length,1);" = none := by kernel_rfl
+example : inspect "assert.sameValue(async function*(a){}.length,1);" = none := by kernel_rfl
+
 end JsProof.Test262.FormalPatterns.Tests
+
+#print axioms JsProof.Test262.FormalPatterns.lengthSubject
 
 #print axioms JsProof.Test262.FormalPatterns.Head
 #print axioms JsProof.Test262.FormalPatterns.Head.bound

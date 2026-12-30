@@ -41,6 +41,8 @@ def summaryAndTools:
   and .summary.compactData == (.profiles.intlCompact | {files,variants})
   and .summary.groupingData == {files:6,variants:12}
   and .summary.groupingData == (.profiles.intlGrouping | {files,variants})
+  and .summary.testOptionsData == {files:4,variants:8}
+  and .summary.testOptionsData == (.profiles.intlTestOptions | {files,variants})
   and .summary.numeralData == {files:6,variants:12}
   and .summary.numeralData.files == .profiles.intlNumeral.files
   and .summary.numeralData.variants == .profiles.intlNumeral.variants
@@ -1178,7 +1180,7 @@ def regularExpressionsAndScopes:
   and .profiles.restArguments.files >= 4 and .profiles.restArguments.variants == 2 * .profiles.restArguments.files
   and .profiles.restCapture.files >= 2 and .profiles.restCapture.variants == 2 * .profiles.restCapture.files
   and .profiles.restSubclass.files >= 1 and .profiles.restSubclass.variants == 2 * .profiles.restSubclass.files
-  and .profiles.formalPatterns.files >= 16 and .profiles.formalPatterns.variants == 2 * .profiles.formalPatterns.files
+  and .profiles.formalPatterns.files >= 17 and .profiles.formalPatterns.variants == 2 * .profiles.formalPatterns.files
   and .profiles.awaitName.files >= 6 and .profiles.awaitName.variants == 2 * .profiles.awaitName.files
   and .profiles.asyncAwaitReaction.files >= 7 and .profiles.asyncAwaitReaction.variants == 2 * .profiles.asyncAwaitReaction.files
   and .profiles.asyncAwaitOrder.files >= 3 and .profiles.asyncAwaitOrder.variants == 2 * .profiles.asyncAwaitOrder.files
@@ -1276,6 +1278,7 @@ def regularExpressionsAndScopes:
   and .profiles.smGenerated.files >= 2 and .profiles.smGenerated.variants == 2 * .profiles.smGenerated.files
   and .profiles.smGeneratedSloppy.files >= 1 and .profiles.smGeneratedSloppy.variants == .profiles.smGeneratedSloppy.files
   and .profiles.smAwaitParams.files >= 1 and .profiles.smAwaitParams.variants == 2 * .profiles.smAwaitParams.files
+  and .profiles.smAwaitArrow.files >= 1 and .profiles.smAwaitArrow.variants == 2 * .profiles.smAwaitArrow.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -1543,6 +1546,7 @@ def functionsAndEnvironments:
   and .profiles.intlBoundFieldsProperty.files >= 6 and .profiles.intlBoundFieldsProperty.variants == 2 * .profiles.intlBoundFieldsProperty.files
   and .profiles.intlBoundFieldsArray.files >= 3 and .profiles.intlBoundFieldsArray.variants == 2 * .profiles.intlBoundFieldsArray.files
   and .profiles.intlTestString.files >= 10 and .profiles.intlTestString.variants == 2 * .profiles.intlTestString.files
+  and .profiles.intlTestOptions.files >= 4 and .profiles.intlTestOptions.variants == 2 * .profiles.intlTestOptions.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files

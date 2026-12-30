@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { makeObserver, noFailure, sameChecks, bindings } from "./try-flow.mjs";
 
 const cases = new Map([
+  ["test/staging/sm/async-functions/length.js",{"sha256":"f9358660c9556a26706d8566aa66e2c59fc83e8fd307a4115d9cb4221cd664e8","kind":"sm-async-length","probes":4,"profile":"formalPatterns"}],
   ["test/language/destructuring/binding/syntax/array-elements-with-initializer.js",{"sha256":"35d7715ba6ab97ec510c98935b41a307802d6e9be4b7d8abf4e8057178233867","kind":"array-elements-with-initializer","probes":0,"profile":"formalPatterns"}],
   ["test/language/destructuring/binding/syntax/array-elements-with-object-patterns.js",{"sha256":"b004cce100ba09d6644b2e3ee35d347e7dd57344e59a6c52de3b927cbdfe2ce0","kind":"array-elements-with-object-patterns","probes":0,"profile":"formalPatterns"}],
   ["test/language/destructuring/binding/syntax/array-elements-without-initializer.js",{"sha256":"6d989e8a2af51e3cc2fbed8772a22ed51491b29924a2f841c83e732bab321d37","kind":"array-elements-without-initializer","probes":0,"profile":"formalPatterns"}],
@@ -24,6 +25,7 @@ const cases = new Map([
 // Retain all declarations including shadowed names. The winning binding
 // is selected from the right, then installed in surviving source order.
 const declarations = {
+  "sm-async-length": [],
   "array-elements-with-initializer": [["fn1",1],["fn2",1],["fn3",1]],
   "array-elements-with-object-patterns": [["fn1",1],["fn2",1],["fn3",1],["fn4",1]],
   "array-elements-without-initializer": [["fn1",1],["fn2",1],["fn3",1]],
@@ -50,7 +52,9 @@ function monitor(ctx,{path},mode,{kind,probes}) {
     !definitions.slice(i+1).some(([later]) => later === name));
   for (const [name] of unique) assert.equal(name in ctx,false,path);
   const pass = noFailure(ctx,path);
-  const check = sameChecks(ctx,path,Array.from({length:probes},()=>[1,1]));
+  const checks = kind === "sm-async-length" ? [0,1,3,3] : Array(probes).fill(1);
+  assert.equal(checks.length,probes,path);
+  const check = sameChecks(ctx,path,checks.map(n=>[n,n]));
   return result => {
     pass();
     check();
