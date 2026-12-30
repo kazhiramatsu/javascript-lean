@@ -67,7 +67,7 @@ example : checked "[{description:'example',locale:'en-US-u-rg-jpzzzz',region:'en
     false := by kernel_rfl
 example : checked "`${first}-${region}`" (fun _ => true) = false := by kernel_rfl
 
-#print axioms british
-#print axioms reported
+#print axioms JsProof.Test262.IntlRegion.Checks.british
+#print axioms JsProof.Test262.IntlRegion.Checks.reported
 #print axioms JsProof.Test262.IntlRegion.passBoth
 end JsProof.Test262.IntlRegion.Checks
