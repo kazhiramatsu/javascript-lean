@@ -859,7 +859,9 @@ export function compareAssignments(harness) {
       ["Ordinary", pass, "true"], ["Wrong", fail, "false", wrong], ["Helper", positiveWithHelper, "true", "properties"],
     ]) {
       if (!total) continue;
-      if (group === "DateMidnight") assert.equal(Intl.DateTimeFormat("en").resolvedOptions().timeZone, "UTC", "DateMidnight controls require TZ=UTC");
+      if (["DateMidnight", "DateFractionWrite"].includes(group)) {
+        assert.equal(Intl.DateTimeFormat("en").resolvedOptions().timeZone, "UTC", group + " controls require TZ=UTC");
+      }
       const file = "Test262" + group + suffix;
       const src = readFileSync(new URL("../tests/" + file + ".lean", import.meta.url), "utf8");
       const examples = ["RegExpSearchTrace","RegExpMatchEvents","RegExpArrayWatcher"].includes(group)
