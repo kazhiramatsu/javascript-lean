@@ -360,6 +360,7 @@ undefined
 - [Reparse a RegExp with new flags](../lean/Test262RegExpReparse.lean) preserves the original source and matcher, then derives the syntax error when reparsing a non-Unicode identity escape under the Unicode grammar.
 - [RegExp constructor arity](../lean/Test262RegExpArity.lean) derives constructor length and reference identity via the prototype and global properties.
 - [Empty RegExp assertions](../lean/Test262RegExpVarTest.lean) proves the behavior of empty positive and negative lookaheads at every input string and valid starting position.
+- [RegExp class capture](../lean/Test262RegExpClassCapture.lean) checks a Unicode character class containing a NUL, each `exec` result, captures and repeated assignments to the same variable.
 - [RegExp lookbehind](../lean/ObjectRegExpDirectional.lean) preserves the original input and position while changing direction at nested assertions. Captures, backreferences and subsequent forward matching use offsets in that same UTF-16 input.
 - [RegExp character class escapes](../lean/Test262RegExpCharacterClassesRun.lean) use closed intervals for digit, word and whitespace membership. Both positive and negated classes cover ordinary, `u` and `v` patterns, including the separate UTF-16 units of non-BMP characters in ordinary mode.
 - [Date constants](../lean/Test262DateConstants.lean) check the ten dateConstants.js declarations against the year boundaries and the TimeClip limits. The harness text is bound to the source proof, with shadowed names rejected.
@@ -527,6 +528,7 @@ undefined
 - [Symbol negation and computed references](../lean/Test262OperatorReference.lean) proves truthiness independently of the symbol registry and orders key evaluation, the nullish base check and property key conversion. A throwing key expression keeps its own effects.
 - [Resource stack constructors](../lean/Test262ErmStack.lean) checks the initial global and prototype properties of `DisposableStack` and `AsyncDisposableStack` against the intrinsic heap.
 - [Local resource bindings](../lean/Test262ErmLocal.lean) follows the lifetime of block-scoped resources, including evaluation and disposal order.
+- [Operations after async stack disposal](../lean/Test262ErmClosed.lean) verifies the disposal await, subsequent argument evaluation and the error raised by `adopt`, `defer`, `move` or `use`. The traced realm checks final completion and error identity.
 - [Global function bindings](../lean/Test262NumericBinding.lean) check the name, length and descriptors of numeric built-ins. The model follows deletion and restoration, checks enumeration and proves why invoking these functions with `new` throws.
 - [Typed views in concat](../lean/Test262ArrayViewConcat.lean) check indexed copies, retained holes, unsigned conversions and exact floating-point storage. Both scripts use `Math.pow` for their divisors. Their proofs explicitly require a representable remainder, so the two results remain diagnostics.
 - [Sorting after an exception](../lean/Test262ArraySortAbort.lean) checks the first thrown value, the inherited getter and the absence of later writes. The comparison tests require enough calls to reach the throw. A getter that throws during collection needs no such assumption.
@@ -800,6 +802,8 @@ The [week field proofs](../lean/Test262TemporalWeekFields.lean) read the calenda
 
 The [Intl calendar argument proofs](../lean/Test262TemporalIntlCalendar.lean) model successful construction of the English ISO-calendar `Intl.Locale` and `Intl.DateTimeFormat` instances up to prototype and brand. `ToTemporalCalendarIdentifier` rejects both even when a calendar slot is present. The [second realm](temporal-intl-calendar.mjs) checks the order of option reads, rules out ordinary coercion and distinguishes the two freshly thrown `TypeError` objects.
 
+- [Temporal style conflicts](../lean/Test262TemporalStyleCheck.lean) checks the explicit component table, the two levels of array reads, the options objects and the resulting string or caught `TypeError` for each call. The proof distinguishes an own property set to `undefined` from an active style. It works for arbitrary host format parts.
+
 The [precision option proofs](../lean/Test262TemporalPrecisionCall.lean) cover `since` and `until` for six ISO or UTC families. They distinguish omitted and undefined options from literals and arrow functions. [Increment validation](../lean/ObjectTemporalPrecisionStep.lean) truncates the binary64 value before checking divisibility. Calendar units with an increment of one use the calendar difference model. Larger increments use an exact scale or a short sequence of whole months. Each comparison runs on the heap returned by the preceding one. In a separate realm, [the observer](temporal-precision.mjs) records fresh duration identities, option shapes and the asserted fields.
 
 The [default options proofs](../lean/Test262TemporalDefault.lean) distinguish omitted options from explicit values. [Field order](../lean/Test262TemporalFieldOrder.lean) covers observable property reads. [Invalid overflow](../lean/Test262TemporalOverflow.lean) requires every earlier conversion to succeed before an invalid option can explain a RangeError. An invalid receiver cannot serve as evidence that the option was checked.
@@ -1022,6 +1026,12 @@ List formatting depends on locale data in addition to traversal and part constru
 - [ListFormat iterators](../lean/Test262IntlListRender.lean) check each read of the old index, its increment and the resulting element, down to the final `done` record. See the [English and Spanish separators](#list-patterns).
 
 <a id="english-numbering-data"></a>
+
+Four `resolvedOptions` files run on Node.js 26.15.1. When the locale is
+`en-u-nu-arab` and the unsupported option is `invalid`, this runtime preserves the
+extension and the Arabic system. A separate check on Node.js 25.2.1 verifies
+the first assertion failure and independently reads `en` and `latn`. Only the
+full v26 run contributes to the matched modes.
 
 The numbering-system model specializes [ResolveLocale](https://tc39.es/ecma402/2026/#sec-resolvelocale)
 to English and the Unicode `nu` key. It assumes an unchanged base language, a Latin

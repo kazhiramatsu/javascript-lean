@@ -27,6 +27,7 @@ inductive Zone where
 
 inductive Part where
   | year | month | day | hour | minute | second | shortZone
+  | shortWeekday | shortEra | shortPeriod | fractionalThree
   deriving DecidableEq, Lean.ToExpr
 
 inductive Style where
