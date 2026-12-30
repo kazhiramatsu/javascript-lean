@@ -55615,5 +55615,14 @@
   "smSuperSpread": [
     "test/staging/sm/class/defaultConstructorDerivedSpread.js",
     "test/staging/sm/class/superCallSpreadCall.js"
+  ],
+  "annexCallTarget": [
+    "test/annexB/language/expressions/assignmenttargettype/callexpression-as-for-in-lhs.js",
+    "test/annexB/language/expressions/assignmenttargettype/callexpression-as-for-of-lhs.js",
+    "test/annexB/language/expressions/assignmenttargettype/callexpression-in-compound-assignment.js",
+    "test/annexB/language/expressions/assignmenttargettype/callexpression-in-postfix-update.js",
+    "test/annexB/language/expressions/assignmenttargettype/callexpression-in-prefix-update.js",
+    "test/annexB/language/expressions/assignmenttargettype/callexpression.js",
+    "test/annexB/language/expressions/assignmenttargettype/cover-callexpression-and-asyncarrowhead.js"
   ]
 }

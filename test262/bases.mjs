@@ -188,6 +188,7 @@ const groups = {
   ReplayStringLocaleFallback: ["StringLocaleFallback"],
   ReplayStringLocaleEval: ["StringLocaleEval"],
   ReplayAnnexDynamicComment: ["AnnexDynamicComment"],
+  ReplayAnnexCallTarget: ["AnnexCallTarget"],
   ReplayAnnexDateBrand: ["AnnexDateBrand"],
   ReplayStringReplaceMath: ["StringReplaceMath"],
   ReplaySmInnerCaller: ["SmInnerCaller"],

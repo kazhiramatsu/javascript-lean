@@ -647,6 +647,7 @@ export function compareAssignments(harness) {
     ["StringLocaleFallback",3,3,"false"],
     ["StringLocaleEval",3,2,"eval"],
     ["AnnexDynamicComment",5,3,"eval"],
+    ["AnnexCallTarget",6,4,"false"],
     ["AnnexAlias",3,3],
     ["AnnexDateYear",7,4],
     ["AnnexDateHook",4,3],
@@ -838,6 +839,10 @@ export function compareAssignments(harness) {
         assert.equal(result, valid, file + "." + id);
         if (group === "AnnexDateHook" && ["clock","inner_millis","reset_invalid","inner_wins"].includes(id)) {
           legacyClock.push({id,source,valid:result});
+          continue;
+        }
+        if (group === "AnnexCallTarget") {
+          cases.push([null, group + "." + id, include, source, result,"sloppy"]);
           continue;
         }
         cases.push([null, group + "." + id, include, source, result]);

@@ -1019,6 +1019,8 @@ The [Unicode locale scripts](../lean/Test262StringLocaleUnicode.lean) assume agr
 
 The [Function comment checks](../lean/Test262AnnexDynamicComment.lean) assume Annex B Script comments and host permission for the six pinned calls. The model parses the formal parameters separately from the line-feed-wrapped body. Refusal by the host cannot witness SyntaxError. The returned functions are never invoked.
 
+The [non-strict call target proofs](../lean/Test262AnnexCallTarget.lean) assume the Annex B runtime rule. Evaluating the left call can change state. The ReferenceError precedes coercion of the result and evaluation of the right-hand side, including after the first key or value is read in a loop.
+
 The [legacy Date year model](../lean/ObjectDateLegacyYear.lean) captures the time slot before argument conversion. A successful setYear overwrites a nested setTime. Abrupt conversion preserves its effects. The [year](../lean/Test262AnnexDateYear.lean) and [reentrant setter](../lean/Test262AnnexDateHook.lean) scripts require UTC. The [throwing conversions](../lean/Test262AnnexDateThrow.lean) are independent of the local time zone.
 
 The [legacy Date receiver checks](../lean/Test262AnnexDateBrand.lean) require an internal DateValue slot before any getYear or setYear operation. Each failed call produces a fresh TypeError and leaves the installed methods in place.
