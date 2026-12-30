@@ -53073,5 +53073,19 @@
     "test/language/statements/class/name-binding/basic.js",
     "test/language/statements/class/name-binding/const.js",
     "test/language/statements/class/name-binding/expression.js"
+  ],
+  "stringGetMethod": [
+    "test/staging/sm/String/replace-GetMethod.js",
+    "test/staging/sm/String/search-GetMethod.js"
+  ],
+  "stringGetMethodCompare": [
+    "test/staging/sm/String/split-GetMethod.js"
+  ],
+  "stringGetMethodDeep": [
+    "test/staging/sm/String/match-GetMethod.js"
+  ],
+  "intlPoisonTarget": [
+    "test/intl402/DisplayNames/ctor-custom-get-prototype-poison-throws.js",
+    "test/intl402/Segmenter/ctor-custom-get-prototype-poison-throws.js"
   ]
 }

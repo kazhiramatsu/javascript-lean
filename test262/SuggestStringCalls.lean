@@ -55,6 +55,7 @@ import Test262RegExpNamedIterator
 import Test262SpeciesMeta
 import Test262SpeciesIdentity
 import Test262RegExpReceiver
+import Test262StringGetMethod
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -405,6 +406,24 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := RegExpReceiver.lexAll body | none
     let p ← RegExpReceiver.parse ts
     guard (RegExpReceiver.check p)
+    return kind
+  | ["stringGetMethod"] => do
+    guard (headerOK header)
+    let .ok ts := StringGetMethod.lexAll body | none
+    let p ← StringGetMethod.parse ts
+    guard (StringGetMethod.check .same p)
+    return kind
+  | ["stringGetMethodCompare"] => do
+    guard (headerOK header)
+    let .ok ts := StringGetMethod.lexAll body | none
+    let p ← StringGetMethod.parse ts
+    guard (StringGetMethod.check .compareArray p)
+    return kind
+  | ["stringGetMethodDeep"] => do
+    guard (headerOK header)
+    let .ok ts := StringGetMethod.lexAll body | none
+    let p ← StringGetMethod.parse ts
+    guard (StringGetMethod.check .deepEqual p)
     return kind
   | _ => none
 

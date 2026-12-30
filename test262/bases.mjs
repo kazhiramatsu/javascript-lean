@@ -183,6 +183,7 @@ const groups = {
   ReplayIntlFallback: ["IntlFallback","IntlFallbackProperty","IntlFallbackRealm"],
   ReplayIntlSegments: ["IntlSegments","IntlSegmentsProperty"],
   ReplayIntlSegmentIndex: ["IntlSegmentIndex"],
+  ReplayIntlPoisonTarget: ["IntlPoisonTarget"],
   ReplayIntl: ["IntlBound", "IntlBuiltinHelper", "IntlParent", "IntlBuiltin", "IntlBrand", "IntlGetter", "IntlSurface", "IntlProperty"],
   ReplayTemporalNow: ["TemporalClock", "TemporalRegion", "TemporalOverride", "TemporalZoneWrong", "TemporalZone", "TemporalNow"],
   ReplayTemporalDay: ["TemporalDay"],
@@ -1945,6 +1946,7 @@ const groups = {
   ReplaySpeciesMeta: ["SpeciesMeta"],
   ReplaySpeciesIdentity: ["SpeciesIdentity"],
   ReplayRegExpReceiver: ["RegExpReceiver"],
+  ReplayStringGetMethod: ["StringGetMethod","StringGetMethodCompare","StringGetMethodDeep"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
