@@ -1,5 +1,10 @@
 # Compile each group separately to stay below jq’s per-function bytecode limit.
 # Every group runs against the same receipt and must succeed.
+def temporalGroup:
+  startswith("temporal") or . == "intlDurationTemporal" or . == "intlDurationTemporalParts";
+def temporalProgram:
+  startswith("test/built-ins/Temporal/") or startswith("test/intl402/Temporal/") or startswith("test/built-ins/Date/prototype/toTemporalInstant/") or
+  test("^test/intl402/DurationFormat/prototype/(format|formatToParts)/(taint-temporal-duration-prototype|temporal-duration-(object|string)-arg)[.]js$");
 def summaryAndTools:
   .schema == "js-lean.test262/1" and .ok and .threads == 1
   and .lean == "4.37.1" and .node == "v25.2.1"
@@ -73,6 +78,8 @@ def summaryAndTools:
   and .summary.durationClock == (.profiles.intlDurationClock | {files,variants})
   and .summary.durationZero == {files:1,variants:2}
   and .summary.durationZero == (.profiles.intlDurationZero | {files,variants})
+  and .summary.durationTemporal == {files:6,variants:12}
+  and .summary.durationTemporal.files == (.profiles.intlDurationTemporal.files + .profiles.intlDurationTemporalParts.files)
   and .summary.durationDigital == {files:4,variants:8}
   and .summary.durationDigital == (.profiles.intlDurationDigital | {files,variants})
   and .summary.numeralData == {files:6,variants:12}
@@ -138,11 +145,11 @@ def summaryAndTools:
   and .upsert.files == ([.proofs[] | select(.path | test("^test/built-ins/(Weak)?Map/prototype/getOrInsert(Computed)?/"))] | length)
   and .upsert.observations == ([.proofs[] | select(.path | test("^test/built-ins/(Weak)?Map/prototype/getOrInsert(Computed)?/")) | .modes | length] | add)
   and .temporal.node == "v26.15.1"
-  and .temporal.files == ([.proofs[] | select(.path | startswith("test/built-ins/Temporal/") or startswith("test/intl402/Temporal/") or startswith("test/built-ins/Date/prototype/toTemporalInstant/"))] | length)
+  and .temporal.files == ([.proofs[] | select(.path | temporalProgram)] | length)
   and all(.proofs[];
-    (.profile | startswith("temporal")) ==
-    (.path | startswith("test/built-ins/Temporal/") or startswith("test/intl402/Temporal/") or startswith("test/built-ins/Date/prototype/toTemporalInstant/")))
-  and .temporal.files == ([.profiles | to_entries[] | select(.key | startswith("temporal")) | .value.files] | add)
+    (.profile | temporalGroup) ==
+    (.path | temporalProgram))
+  and .temporal.files == ([.profiles | to_entries[] | select(.key | temporalGroup) | .value.files] | add)
   and .temporal.observations == 2 * .temporal.files
   and .summary.totals.provedVariants == .observations
   and .summary.totals.provedVariants == ([.proofs[].modes | length] | add)
@@ -1676,6 +1683,8 @@ def functionsAndEnvironments:
   and .profiles.intlDurationClock.files >= 3 and .profiles.intlDurationClock.variants == 2 * .profiles.intlDurationClock.files
   and .profiles.intlDurationZero.files >= 1 and .profiles.intlDurationZero.variants == 2 * .profiles.intlDurationZero.files
   and .profiles.intlDurationDigital.files >= 4 and .profiles.intlDurationDigital.variants == 2 * .profiles.intlDurationDigital.files
+  and .profiles.intlDurationTemporal.files >= 3 and .profiles.intlDurationTemporal.variants == 2 * .profiles.intlDurationTemporal.files
+  and .profiles.intlDurationTemporalParts.files >= 3 and .profiles.intlDurationTemporalParts.variants == 2 * .profiles.intlDurationTemporalParts.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files

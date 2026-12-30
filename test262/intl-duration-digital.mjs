@@ -189,6 +189,16 @@ export function traceIntlDurationDigital(ctx,script,path) {
     });
     if(json) hook(ctx.JSON,"stringify",{
       apply(fn,self,args) {
+        // The assertion helper quotes both strings when constructing Test262Error.
+        if(phase==="quote actual" || phase==="quote expected") {
+          const x=phase==="quote actual"?separatorObserved:rows[2][1];
+          assert.equal(self,ctx.JSON,path);
+          assert.deepEqual(Array.from(args),[x],path);
+          const quoted=Reflect.apply(fn,self,args);
+          assert.equal(quoted,JSON.stringify(x),path);
+          phase=phase==="quote actual"?"quote expected":"third comparison";
+          return quoted;
+        }
         assert.equal(phase,"json",path);
         assert.equal(self,ctx.JSON,path);
         assert.equal(args.length,1,path);
@@ -205,7 +215,7 @@ export function traceIntlDurationDigital(ctx,script,path) {
         assert.equal(self,ctx.assert,path);
         const [,expected,message]=rows[next];
         assert.deepEqual(Array.from(args),[actual,expected,message],path);
-        if(intlDurationSeparatorSite(path)&&next===2) phase="third comparison";
+        if(intlDurationSeparatorSite(path)&&next===2) phase="quote actual";
         const ret=Reflect.apply(fn,self,args);
         assert.equal(ret,undefined,path);
         phase=++next===rows.length?"done":"format";
