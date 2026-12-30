@@ -1288,6 +1288,7 @@ def regularExpressionsAndScopes:
   and .profiles.smAsyncEscape.files >= 1 and .profiles.smAsyncEscape.variants == 2 * .profiles.smAsyncEscape.files
   and .profiles.smAsyncString.files >= 1 and .profiles.smAsyncString.variants == 2 * .profiles.smAsyncString.files
   and .profiles.smDelegate.files >= 7 and .profiles.smDelegate.variants == 2 * .profiles.smDelegate.files
+  and .profiles.smShell.files >= 3 and .profiles.smShell.variants == 2 * .profiles.smShell.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files

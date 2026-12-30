@@ -8,6 +8,7 @@ import Test262SmAsyncProperty
 import Test262SmAsyncEscape
 import Test262SmAsyncString
 import Test262SmDelegate
+import Test262SmShell
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -82,6 +83,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := SmDelegate.lex body | none
     let p ← SmDelegate.parse ts
     guard (SmDelegate.approved p)
+    return kind
+  | ["smShell"] => do
+    guard (headerOK header)
+    let .ok ts := SmShell.lex body | none
+    let p ← SmShell.parse ts
+    guard (SmShell.approved p)
     return kind
   | _ => none
 
