@@ -55044,5 +55044,20 @@
   "smStrictFormals": [
     "test/staging/sm/strict/13.1.js",
     "test/staging/sm/strict/regress-532254.js"
+  ],
+  "regExpExecOrder": [
+    "test/staging/sm/RegExp/exec.js"
+  ],
+  "smStrictLegacy": [
+    "test/staging/sm/strict/B.1.1.js",
+    "test/staging/sm/strict/B.1.2.js"
+  ],
+  "temporalNudgeLimit": [
+    "test/built-ins/Temporal/PlainDate/prototype/since/throws-if-rounded-date-outside-valid-iso-range.js",
+    "test/built-ins/Temporal/PlainDate/prototype/until/throws-if-rounded-date-outside-valid-iso-range.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/since/throws-if-rounded-date-outside-valid-iso-range.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/until/throws-if-rounded-date-outside-valid-iso-range.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/since/throws-if-rounded-date-outside-valid-iso-range.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/until/throws-if-rounded-date-outside-valid-iso-range.js"
   ]
 }

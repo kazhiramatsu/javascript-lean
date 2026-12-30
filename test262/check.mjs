@@ -140,6 +140,7 @@ import { displayPluralSite } from "./temporal-display-plural.mjs";
 import { displayUnitsSite } from "./temporal-display-units.mjs";
 import { displayRoundSite } from "./temporal-display-round.mjs";
 import { displayCoercionSite } from "./temporal-display-coercion.mjs";
+import { nudgeLimitSite } from "./temporal-nudge-limit.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -6792,8 +6793,22 @@ const modules = [
   "Test262IntlDurationSplitContrast", "Test262IntlDurationSplit",
   "Test262SmStrictFormalsRules", "Test262SmStrictFormalsRead", "Test262SmStrictFormalsDynamic",
   "Test262SmStrictFormals",
+  "Test262RegExpExecOrderRealm", "Test262RegExpExecOrderBrand", "Test262RegExpExecOrderState",
+  "Test262RegExpExecOrderHolder", "Test262RegExpExecOrderConvert", "Test262RegExpExecOrderExecute",
+  "Test262RegExpExecOrderApply", "Test262RegExpExecOrderObserve", "Test262RegExpExecOrderControl",
+  "Test262RegExpExecOrderSteps", "Test262RegExpExecOrderSyntax", "Test262RegExpExecOrderRead",
+  "Test262RegExpExecOrderLayout", "Test262RegExpExecOrder",
+  "Test262SmStrictLegacyLex", "Test262SmStrictLegacyMode", "Test262SmStrictLegacy",
+  "ObjectTemporalNudgeLimitCalendar", "ObjectTemporalNudgeLimitWindow",
+  "Test262TemporalNudgeLimitRead", "Test262TemporalNudgeLimitCheck",
+  "Test262TemporalNudgeLimitBindings", "Test262TemporalNudgeLimitInvoke",
+  "Test262TemporalNudgeLimitRun", "Test262TemporalNudgeLimit",
 ];
 const checks = [
+  "Test262TemporalNudgeLimitTests",
+  "Test262SmStrictLegacyTests",
+  "Test262RegExpExecOrderAudit", "Test262RegExpExecOrderBoundary", "Test262RegExpExecOrderOrdinary",
+  "Test262RegExpExecOrderWrong",
   "Test262SmStrictFormalsTests",
   "Test262IntlDurationSplitTests",
   "Test262SmStrictControlTests",
@@ -10173,6 +10188,7 @@ const profiles = {
   smStrictSyntax: { phase: "positive", template: "SmStrictSyntax", includes: ["sm/non262-strict-shell.js"] },
   smStrictControl: { phase: "positive", template: "SmStrictControl", includes: ["sm/non262-strict-shell.js"] },
   smStrictFormals: { phase: "positive", template: "SmStrictFormals", includes: ["sm/non262-strict-shell.js"] },
+  smStrictLegacy: { phase: "positive", template: "SmStrictLegacy", includes: ["sm/non262-strict-shell.js"] },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -10883,6 +10899,7 @@ const profiles = {
   temporalDisplayUnits: { phase: "positive", template: "TemporalDisplayUnits" },
   temporalDisplayRound: { phase: "positive", template: "TemporalDisplayRound" },
   temporalDisplayCoercion: { phase: "positive", template: "TemporalDisplayCoercion", includes: ["compareArray.js","temporalHelpers.js"] },
+  temporalNudgeLimit: { phase: "positive", template: "TemporalNudgeLimit" },
   temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
   temporalPrecisionCompare: { phase: "positive", template: "TemporalPrecisionCompare", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
@@ -11965,6 +11982,7 @@ const profiles = {
   regExpNegativeIndex: { phase: "positive", template: "RegExpNegativeIndex" },
   regExpDuckSearch: { phase: "positive", template: "RegExpDuckSearch" },
   regExpDuckApply: { phase: "positive", template: "RegExpDuckApply" },
+  regExpExecOrder: { phase: "positive", template: "RegExpExecOrder" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   tailPositionStrict: { phase: "positive", template: "TailPositionStrict", includes: ["tcoHelper.js"] },
@@ -13825,6 +13843,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/staging/sm/RegExp/exec.js","regExpExecOrder"],
   ["test/staging/sm/RegExp/lastIndex-match-or-replace.js","regExpDuckApply"],
   ["test/staging/sm/RegExp/lastIndex-search.js","regExpDuckSearch"],
   ["test/staging/sm/RegExp/exec-lastIndex-negative.js","regExpNegativeIndex"],
@@ -14514,6 +14533,7 @@ const integrityTargets = new Map([
 ]);
 const integrityProfiles = new Set(integrityTargets.values());
 const patternFeatures = new Map([
+  ["regExpExecOrder",[]],
   ["regExpDuckApply",[]],
   ["regExpDuckSearch",[]],
   ["regExpNegativeIndex",[]],
@@ -17921,6 +17941,7 @@ export function selectorFor(kind) {
   if (kind === "temporalDisplayUnits") return "test262/SuggestPrecision.lean";
   if (kind === "temporalDisplayRound") return "test262/SuggestPrecision.lean";
   if (kind === "temporalDisplayCoercion") return "test262/SuggestPrecision.lean";
+  if (kind === "temporalNudgeLimit") return "test262/SuggestPrecision.lean";
   if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPrecisionCompare" || kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
@@ -18058,6 +18079,7 @@ export function selectorFor(kind) {
   if (kind === "smStrictSyntax") return "test262/SuggestSm.lean";
   if (kind === "smStrictControl") return "test262/SuggestSm.lean";
   if (kind === "smStrictFormals") return "test262/SuggestSm.lean";
+  if (kind === "smStrictLegacy") return "test262/SuggestSm.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";
@@ -20808,6 +20830,12 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     }
     if (displayCoercionSite(row.path)) {
       const {profile} = displayCoercionSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (nudgeLimitSite(row.path)) {
+      const {profile} = nudgeLimitSite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;
