@@ -767,6 +767,7 @@ def classesAndIterators:
   and .profiles.temporalTimeDesignator.files >= 13 and .profiles.temporalTimeDesignator.variants == 2 * .profiles.temporalTimeDesignator.files
   and .profiles.temporalTimeDesignatorHelper.files >= 5 and .profiles.temporalTimeDesignatorHelper.variants == 2 * .profiles.temporalTimeDesignatorHelper.files
   and .profiles.temporalCalendarInput.files >= 43 and .profiles.temporalCalendarInput.variants == 2 * .profiles.temporalCalendarInput.files
+  and .profiles.temporalCalendarClock.files >= 3 and .profiles.temporalCalendarClock.variants == 2 * .profiles.temporalCalendarClock.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
   and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
   and .profiles.temporalPrecisionHelper.files >= 111 and .profiles.temporalPrecisionHelper.variants == 2 * .profiles.temporalPrecisionHelper.files
@@ -1019,6 +1020,9 @@ def regularExpressionsAndScopes:
   and .profiles.hashbangFunction.files >= 1 and .profiles.hashbangFunction.variants == 2 * .profiles.hashbangFunction.files
   and .profiles.commentUnits.files >= 1 and .profiles.commentUnits.variants == 2 * .profiles.commentUnits.files
   and .profiles.commentUnitsHex.files >= 1 and .profiles.commentUnitsHex.variants == 2 * .profiles.commentUnitsHex.files
+  and .profiles.globalTop.files >= 2 and .profiles.globalTop.variants == 2 * .profiles.globalTop.files
+  and .profiles.globalTopSloppy.files >= 2 and .profiles.globalTopSloppy.variants == .profiles.globalTopSloppy.files
+  and .profiles.globalTopStrict.files >= 3 and .profiles.globalTopStrict.variants == .profiles.globalTopStrict.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -1185,6 +1189,8 @@ def functionsAndEnvironments:
   and .profiles.intlResolved.files >= 5 and .profiles.intlResolved.variants == 2 * .profiles.intlResolved.files
   and .profiles.intlDisplayErrors.files >= 5 and .profiles.intlDisplayErrors.variants == 2 * .profiles.intlDisplayErrors.files
   and .profiles.intlLocaleErrors.files >= 8 and .profiles.intlLocaleErrors.variants == 2 * .profiles.intlLocaleErrors.files
+  and .profiles.intlLanguageTags.files >= 7 and .profiles.intlLanguageTags.variants == 2 * .profiles.intlLanguageTags.files
+  and .profiles.intlLanguageTagsTable.files >= 4 and .profiles.intlLanguageTagsTable.variants == 2 * .profiles.intlLanguageTagsTable.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files
@@ -1549,6 +1555,7 @@ def callbacksAndDescriptors:
   and .profiles.stringFunctionSpan.files >= 2 and .profiles.stringFunctionSpan.variants == 2 * .profiles.stringFunctionSpan.files
   and .profiles.stringBoundMatch.files >= 1 and .profiles.stringBoundMatch.variants == 2 * .profiles.stringBoundMatch.files
   and .profiles.stringBoundSplit.files >= 1 and .profiles.stringBoundSplit.variants == 2 * .profiles.stringBoundSplit.files
+  and .profiles.regExpCharacterClasses.files >= 12 and .profiles.regExpCharacterClasses.variants == 2 * .profiles.regExpCharacterClasses.files
   and .profiles.descriptorFlow.files >= 18 and .profiles.descriptorFlow.variants == 2 * .profiles.descriptorFlow.files
   and .profiles.descriptorFlowHelper.files >= 14 and .profiles.descriptorFlowHelper.variants == 2 * .profiles.descriptorFlowHelper.files
   and .profiles.statementPair.files >= 32 and .profiles.statementPair.variants == 2 * .profiles.statementPair.files
@@ -2934,7 +2941,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 13313 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 13333 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1

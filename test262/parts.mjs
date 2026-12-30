@@ -570,6 +570,10 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "hashbangFunction" ||
         profile === "intlLocaleErrors" ||
         profile === "commentUnits" || profile === "commentUnitsHex" ||
+        profile === "temporalCalendarClock" ||
+        profile === "intlLanguageTags" || profile === "intlLanguageTagsTable" ||
+        profile === "regExpCharacterClasses" ||
+        profile === "globalTop" || profile === "globalTopSloppy" || profile === "globalTopStrict" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;

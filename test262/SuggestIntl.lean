@@ -19,6 +19,7 @@ import Test262IntlDisplay
 import Test262IntlResolved
 import Test262IntlDisplayErrors
 import Test262IntlLocaleErrors
+import Test262IntlLanguageTags
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -143,6 +144,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlLocaleErrors.lexAll body | none
     let xs ← IntlLocaleErrors.parse ts
     guard (IntlLocaleErrors.verify xs)
+    return kind
+  | ["intlLanguageTags"] => do
+    guard (headerOK header)
+    let .ok ts := IntlLanguageTags.lexAll body | none
+    let xs ← IntlLanguageTags.parse ts
+    guard (IntlLanguageTags.verify false xs)
+    return kind
+  | ["intlLanguageTagsTable"] => do
+    guard (headerOK header)
+    let .ok ts := IntlLanguageTags.lexAll body | none
+    let xs ← IntlLanguageTags.parse ts
+    guard (IntlLanguageTags.verify true xs)
     return kind
   | ["intlSurface"] => do
     guard (headerOK header)

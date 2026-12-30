@@ -35,6 +35,8 @@ example : accepts "const arg=\"ISO8601\";const result=new Temporal.PlainDate(200
 
 end JsProof.Test262.TemporalCalendarInput.Examples
 
+#print axioms JsProof.Objects.Temporal.CalendarInput.basicDate
+#print axioms JsProof.Objects.Temporal.CalendarInput.form
 #print axioms JsProof.Objects.Temporal.CalendarInput.clock_success
 #print axioms JsProof.Objects.Temporal.CalendarInput.iso
 #print axioms JsProof.Objects.Temporal.CalendarInput.denied

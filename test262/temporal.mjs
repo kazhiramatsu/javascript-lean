@@ -44,6 +44,7 @@ import { transferSite, observeTransfer } from "./temporal-transfer.mjs";
 import { zoneBagSite, observeZoneBag } from "./temporal-zone-bag.mjs";
 import { timeDesignatorSite, observeTimeDesignator, timeConflict, validateTimeConflict, observeTimeConflict } from "./temporal-time-designator.mjs";
 import { calendarInputSite, observeCalendarInput } from "./temporal-calendar-input.mjs";
+import { calendarClockSite, observeCalendarClock } from "./temporal-calendar-clock.mjs";
 import { precisionSite, observePrecision } from "./temporal-precision.mjs";
 import { durationOperandSite, observeDurationOperand } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite, observeFractionalFields } from "./temporal-fractional-fields.mjs";
@@ -120,6 +121,7 @@ const profiles = {
   temporalTimeDesignator: [],
   temporalTimeDesignatorHelper: ["temporalHelpers.js"],
   temporalCalendarInput: [],
+  temporalCalendarClock: [],
   temporalPrecision: [],
   temporalPrecisionHelper: ["temporalHelpers.js"],
   temporalPrecisionCompare: ["compareArray.js","temporalHelpers.js"],
@@ -283,6 +285,10 @@ export function temporalMetadata(row,profile) {
     assert.deepEqual(row.features,site.features,path);
   } else if (calendarInputSite(path) || profile === "temporalCalendarInput") {
     const site = calendarInputSite(path);
+    assert.equal(site?.profile,profile,path);
+    assert.deepEqual(row.features,site.features,path);
+  } else if (calendarClockSite(path) || profile === "temporalCalendarClock") {
+    const site = calendarClockSite(path);
     assert.equal(site?.profile,profile,path);
     assert.deepEqual(row.features,site.features,path);
   } else if (precisionSite(path) || profile === "temporalPrecisionCompare" || profile === "temporalPrecision" || profile === "temporalPrecisionHelper") {
@@ -482,7 +488,7 @@ if (process.argv[1] === entry) {
   const concatStep = family === "Iterator.concat step";
   const plural = family === "Intl.PluralRules";
   assert.ok(plural || ambiguity || wide || family === "Temporal" || family === "upsert" || family === "Iterator.concat" || concatStep);
-  if (cases.some(c => ["temporalCalendar","temporalCalendarInput","temporalRecord","temporalRecordHelper","temporalFuture"].includes(c.profile)))
+  if (cases.some(c => ["temporalCalendar","temporalCalendarInput","temporalCalendarClock","temporalRecord","temporalRecordHelper","temporalFuture"].includes(c.profile)))
     checkCalendars(Intl.supportedValuesOf("calendar"));
   if (cases.some(c => c.profile === "temporalAlias")) {
     const calendars = Intl.supportedValuesOf("calendar");
@@ -615,6 +621,7 @@ if (process.argv[1] === entry) {
           if (item.profile === "temporalZoneBag") observeZoneBag(row,script,initialized(row));
           if (item.profile === "temporalTimeDesignator" || item.profile === "temporalTimeDesignatorHelper") observeTimeDesignator(row,script,initialized(row));
           if (item.profile === "temporalCalendarInput") observeCalendarInput(row,script,initialized(row));
+          if (item.profile === "temporalCalendarClock") observeCalendarClock(row,script,initialized(row));
           if (item.profile === "temporalUnitOrder") observeUnitOrder(row,script,initialized(row));
           if (["temporalPrecision","temporalPrecisionHelper","temporalPrecisionCompare"].includes(item.profile))
             observePrecision(row,script,initialized(row));

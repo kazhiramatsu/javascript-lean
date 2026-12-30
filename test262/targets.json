@@ -52400,5 +52400,52 @@
   ],
   "commentUnitsHex": [
     "test/language/comments/S7.4_A6.js"
+  ],
+  "temporalCalendarClock": [
+    "test/built-ins/Temporal/PlainDate/prototype/withCalendar/calendar-time-string.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/withCalendar/calendar-time-string.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/withCalendar/calendar-time-string.js"
+  ],
+  "intlLanguageTags": [
+    "test/intl402/DisplayNames/locales-invalid-throws.js",
+    "test/intl402/Locale/constructor-unicode-ext-invalid.js",
+    "test/intl402/Locale/invalid-tag-throws-boolean.js",
+    "test/intl402/Locale/invalid-tag-throws-null.js",
+    "test/intl402/Locale/invalid-tag-throws-number.js",
+    "test/intl402/Locale/invalid-tag-throws-symbol.js",
+    "test/intl402/Locale/invalid-tag-throws-undefined.js"
+  ],
+  "intlLanguageTagsTable": [
+    "test/intl402/Intl/getCanonicalLocales/invalid-tags.js",
+    "test/intl402/Locale/invalid-tag-throws.js",
+    "test/intl402/language-tags-invalid.js",
+    "test/intl402/language-tags-with-underscore.js"
+  ],
+  "regExpCharacterClasses": [
+    "test/built-ins/RegExp/CharacterClassEscapes/character-class-digit-class-escape-negative-cases.js",
+    "test/built-ins/RegExp/CharacterClassEscapes/character-class-digit-class-escape-positive-cases.js",
+    "test/built-ins/RegExp/CharacterClassEscapes/character-class-non-digit-class-escape-negative-cases.js",
+    "test/built-ins/RegExp/CharacterClassEscapes/character-class-non-digit-class-escape-positive-cases.js",
+    "test/built-ins/RegExp/CharacterClassEscapes/character-class-non-whitespace-class-escape-negative-cases.js",
+    "test/built-ins/RegExp/CharacterClassEscapes/character-class-non-whitespace-class-escape-positive-cases.js",
+    "test/built-ins/RegExp/CharacterClassEscapes/character-class-non-word-class-escape-negative-cases.js",
+    "test/built-ins/RegExp/CharacterClassEscapes/character-class-non-word-class-escape-positive-cases.js",
+    "test/built-ins/RegExp/CharacterClassEscapes/character-class-whitespace-class-escape-negative-cases.js",
+    "test/built-ins/RegExp/CharacterClassEscapes/character-class-whitespace-class-escape-positive-cases.js",
+    "test/built-ins/RegExp/CharacterClassEscapes/character-class-word-class-escape-negative-cases.js",
+    "test/built-ins/RegExp/CharacterClassEscapes/character-class-word-class-escape-positive-cases.js"
+  ],
+  "globalTop": [
+    "test/language/global-code/S10.1.7_A1_T1.js",
+    "test/language/global-code/unscopables-ignored.js"
+  ],
+  "globalTopSloppy": [
+    "test/language/global-code/S10.4.1_A1_T1.js",
+    "test/language/global-code/S10.4.1_A1_T2.js"
+  ],
+  "globalTopStrict": [
+    "test/language/global-code/block-decl-strict.js",
+    "test/language/global-code/switch-case-decl-strict.js",
+    "test/language/global-code/switch-dflt-decl-strict.js"
   ]
 }
