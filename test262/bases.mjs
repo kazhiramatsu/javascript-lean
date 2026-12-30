@@ -262,6 +262,7 @@ const groups = {
   ReplayTemporalRejectText: ["TemporalRejectText"],
   ReplayTemporalFractionalDigits: ["TemporalFractionalDigits"],
   ReplayTemporalDisplayTable: ["TemporalDisplayTable"],
+  ReplayTemporalBagEvents: ["TemporalBagEvents"],
   ReplayTemporalPrecision: ["TemporalPrecision","TemporalPrecisionHelper","TemporalPrecisionCompare"],
   ReplayGlobalVisibility: ["GlobalVisibility","GlobalVisibilityEval"],
   ReplayIteratorZipBasic: ["IteratorZipBasic"],
@@ -1958,6 +1959,7 @@ const groups = {
   ReplayRegExpCaptureReset: ["RegExpCaptureReset"],
   ReplayRegExpFoldClass: ["RegExpFoldClass"],
   ReplayRegExpFoldEdge: ["RegExpFoldEdge"],
+  ReplayRegExpFoldMatrix: ["RegExpFoldMatrix"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

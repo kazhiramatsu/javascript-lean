@@ -53253,5 +53253,24 @@
     "test/language/expressions/class/restricted-properties.js",
     "test/language/statements/class/restricted-properties.js",
     "test/language/statements/class/strict-mode/arguments-callee.js"
+  ],
+  "temporalBagEvents": [
+    "test/built-ins/Temporal/Duration/prototype/add/order-of-operations.js",
+    "test/built-ins/Temporal/Duration/prototype/subtract/order-of-operations.js",
+    "test/built-ins/Temporal/Instant/prototype/add/order-of-operations.js",
+    "test/built-ins/Temporal/Instant/prototype/subtract/order-of-operations.js",
+    "test/built-ins/Temporal/PlainDate/prototype/add/order-of-operations.js",
+    "test/built-ins/Temporal/PlainDate/prototype/subtract/order-of-operations.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/add/order-of-operations.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/subtract/order-of-operations.js",
+    "test/built-ins/Temporal/PlainTime/prototype/add/order-of-operations.js",
+    "test/built-ins/Temporal/PlainTime/prototype/subtract/order-of-operations.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/add/order-of-operations.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/subtract/order-of-operations.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/add/order-of-operations.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/subtract/order-of-operations.js"
+  ],
+  "regExpFoldMatrix": [
+    "test/staging/sm/RegExp/unicode-ignoreCase.js"
   ]
 }
