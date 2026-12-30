@@ -881,6 +881,8 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "smNonObject" ||
         profile === "smBreak" ||
         profile === "stringIteratorForeign" ||
+        profile === "smClose" ||
+        profile === "intlNumberUnit" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;
