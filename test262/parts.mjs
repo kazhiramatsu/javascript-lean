@@ -600,6 +600,55 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "intlCanonicalEffects" || profile === "intlCanonicalEffectsArray" ||
         profile === "regExpOwnGroups" ||
         profile === "temporalCalendarRender" ||
+        profile === "asyncTargetUnary" ||
+        profile === "regExpGroupOrder" ||
+        profile === "intlCanonicalReturn" || profile === "intlCanonicalReturnArray" || profile === "intlCanonicalReturnProperty" ||
+        profile === "restArguments" ||
+        profile === "regExpMatchSlots" ||
+        profile === "temporalLocaleFormat" ||
+        profile === "restCapture" ||
+        profile === "intlCanonicalPower" ||
+        profile === "intlSupportedLists" ||
+        profile === "regExpMatchDepth" ||
+        profile === "restSubclass" ||
+        profile === "temporalPrimitiveOptions" ||
+        profile === "regExpNamedSeparator" ||
+        profile === "intlSupportedDefault" ||
+        profile === "formalPatterns" ||
+        profile === "intlSupportedOptions" ||
+        profile === "temporalRejectStrings" ||
+        profile === "awaitName" ||
+        profile === "intlTaintedIndex" ||
+        profile === "regExpNamedIterator" ||
+        profile === "temporalRejectHelper" ||
+        profile === "asyncAwaitReaction" ||
+        profile === "temporalRejectText" ||
+        profile === "intlIterable" || profile === "intlIterableArray" ||
+        profile === "asyncAwaitOrder" ||
+        profile === "intlLegacy" ||
+        profile === "emojiSets" || profile === "emojiSetsNew" ||
+        profile === "speciesMeta" ||
+        profile === "speciesIdentity" ||
+        profile === "derivedThis" ||
+        profile === "intlFallback" || profile === "intlFallbackProperty" || profile === "intlFallbackRealm" ||
+        profile === "derivedReturn" ||
+        profile === "intlSegments" || profile === "intlSegmentsProperty" ||
+        profile === "regExpReceiver" ||
+        profile === "asyncClassSuper" || profile === "classPromise" ||
+        profile === "temporalFractionalDigits" ||
+        profile === "intlSegmentIndex" ||
+        profile === "classInnerName" ||
+        profile === "stringGetMethod" || profile === "stringGetMethodCompare" || profile === "stringGetMethodDeep" ||
+        profile === "intlPoisonTarget" ||
+        profile === "intlInstance" ||
+        profile === "classEntry" ||
+        profile === "regExpUnicodeRows" ||
+        profile === "regExpCaptureReset" ||
+        profile === "temporalDisplayTable" ||
+        profile === "intlLocaleLength" || profile === "intlLocaleLengthArray" ||
+        profile === "regExpFoldClass" ||
+        profile === "callerPolicyStrict" || profile === "callerPolicy" || profile === "callerPolicyDynamic" || profile === "callerLegacy" || profile === "callerLegacyDynamic" ||
+        profile === "regExpFoldEdge" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;

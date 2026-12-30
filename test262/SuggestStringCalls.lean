@@ -47,6 +47,19 @@ import Test262RegExpReferences
 import Test262RegExpPairKeys
 import Test262RegExpResultProbe
 import Test262RegExpOwnGroups
+import Test262RegExpGroupOrder
+import Test262RegExpMatchSlots
+import Test262RegExpMatchDepth
+import Test262RegExpNamedSeparator
+import Test262RegExpNamedIterator
+import Test262SpeciesMeta
+import Test262SpeciesIdentity
+import Test262RegExpReceiver
+import Test262StringGetMethod
+import Test262RegExpUnicodeRows
+import Test262RegExpCaptureReset
+import Test262RegExpFoldClassCertified
+import Test262RegExpFoldEdge
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -349,6 +362,96 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := RegExpOwnGroups.lexAll body | none
     let p ← RegExpOwnGroups.parse ts
     guard (RegExpOwnGroups.check p)
+    return kind
+  | ["regExpGroupOrder"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpGroupOrder.lexAll body | none
+    let p ← RegExpGroupOrder.parse ts
+    guard (RegExpGroupOrder.check p)
+    return kind
+  | ["regExpMatchSlots"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpMatchSlots.lexAll body | none
+    let p ← RegExpMatchSlots.parse ts
+    guard (RegExpMatchSlots.check p)
+    return kind
+  | ["regExpMatchDepth"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpMatchDepth.lexAll body | none
+    let p ← RegExpMatchDepth.parse ts
+    guard (RegExpMatchDepth.check p)
+    return kind
+  | ["regExpNamedSeparator"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpNamedSeparator.lexAll body | none
+    let p ← RegExpNamedSeparator.parse ts
+    guard (RegExpNamedSeparator.check p)
+    return kind
+  | ["regExpNamedIterator"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpNamedIterator.lexAll body | none
+    let p ← RegExpNamedIterator.parse ts
+    guard (RegExpNamedIterator.check p)
+    return kind
+  | ["speciesMeta"] => do
+    guard (headerOK header)
+    let .ok ts := SpeciesMeta.lexAll body | none
+    let p ← SpeciesMeta.parse ts
+    guard (SpeciesMeta.check p)
+    return kind
+  | ["speciesIdentity"] => do
+    guard (headerOK header)
+    let .ok ts := SpeciesIdentity.lexAll body | none
+    let p ← SpeciesIdentity.parse ts
+    guard (SpeciesIdentity.check p)
+    return kind
+  | ["regExpReceiver"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpReceiver.lexAll body | none
+    let p ← RegExpReceiver.parse ts
+    guard (RegExpReceiver.check p)
+    return kind
+  | ["stringGetMethod"] => do
+    guard (headerOK header)
+    let .ok ts := StringGetMethod.lexAll body | none
+    let p ← StringGetMethod.parse ts
+    guard (StringGetMethod.check .same p)
+    return kind
+  | ["stringGetMethodCompare"] => do
+    guard (headerOK header)
+    let .ok ts := StringGetMethod.lexAll body | none
+    let p ← StringGetMethod.parse ts
+    guard (StringGetMethod.check .compareArray p)
+    return kind
+  | ["stringGetMethodDeep"] => do
+    guard (headerOK header)
+    let .ok ts := StringGetMethod.lexAll body | none
+    let p ← StringGetMethod.parse ts
+    guard (StringGetMethod.check .deepEqual p)
+    return kind
+  | ["regExpUnicodeRows"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpUnicodeRows.lexAll body | none
+    let p ← RegExpUnicodeRows.parse ts
+    guard (RegExpUnicodeRows.check p)
+    return kind
+  | ["regExpCaptureReset"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpCaptureReset.lexAll body | none
+    let p ← RegExpCaptureReset.parse ts
+    guard (RegExpCaptureReset.check p)
+    return kind
+  | ["regExpFoldClass"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpFoldClass.lexAll body | none
+    let p ← RegExpFoldClass.parse ts
+    guard (RegExpFoldClass.check p)
+    return kind
+  | ["regExpFoldEdge"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpFoldEdge.lexAll body | none
+    let p ← RegExpFoldEdge.parse ts
+    guard (RegExpFoldEdge.check p)
     return kind
   | _ => none
 

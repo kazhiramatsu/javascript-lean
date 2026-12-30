@@ -61,6 +61,20 @@ import Test262IdentifierRead
 import Test262CallTarget
 import Test262TargetLines
 import Test262TargetSuper
+import Test262AsyncTargetUnary
+import Test262RestArguments
+import Test262RestCapture
+import Test262RestSubclass
+import Test262FormalPatterns
+import Test262AwaitName
+import Test262AwaitReaction
+import Test262AwaitOrder
+import Test262DerivedThis
+import Test262DerivedReturn
+import Test262AsyncClassSuper
+import Test262ClassInnerName
+import Test262ClassEntry
+import Test262CallerPolicy
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -681,6 +695,120 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TargetSuper.lex body | none
     let p ← TargetSuper.parse ts
     guard (TargetSuper.approved p)
+    return kind
+  | ["asyncTargetUnary"] => do
+    guard (headerOK header)
+    let .ok ts := AsyncTargetUnary.lex body | none
+    let p ← AsyncTargetUnary.parse ts
+    guard (AsyncTargetUnary.approved p)
+    return kind
+  | ["restArguments"] => do
+    guard (headerOK header)
+    let .ok ts := RestArguments.lex body | none
+    let p ← RestArguments.parse ts
+    guard (RestArguments.approved p)
+    return kind
+  | ["restCapture"] => do
+    guard (headerOK header)
+    let .ok ts := RestCapture.lex body | none
+    let p ← RestCapture.parse ts
+    guard (RestCapture.approved p)
+    return kind
+  | ["restSubclass"] => do
+    guard (headerOK header)
+    let .ok ts := RestSubclass.lex body | none
+    let p ← RestSubclass.parse ts
+    guard (RestSubclass.approved p)
+    return kind
+  | ["formalPatterns"] => do
+    guard (headerOK header)
+    let .ok ts := FormalPatterns.lex body | none
+    let p ← FormalPatterns.parse ts
+    guard (FormalPatterns.approved p)
+    return kind
+  | ["awaitName"] => do
+    guard (headerOK header)
+    let .ok ts := AwaitName.lex body | none
+    let p ← AwaitName.parse ts
+    guard (AwaitName.approved p)
+    return kind
+  | ["asyncAwaitReaction"] => do
+    guard (headerOK header)
+    let .ok ts := AwaitReaction.lex body | none
+    let p ← AwaitReaction.parse ts
+    guard (AwaitReaction.approved p)
+    return kind
+  | ["asyncAwaitOrder"] => do
+    guard (headerOK header)
+    let .ok ts := AwaitOrder.lex body | none
+    let p ← AwaitOrder.parse ts
+    guard (AwaitOrder.approved p)
+    return kind
+  | ["derivedThis"] => do
+    guard (headerOK header)
+    let .ok ts := DerivedThis.lex body | none
+    let p ← DerivedThis.parse ts
+    guard (DerivedThis.approved p)
+    return kind
+  | ["derivedReturn"] => do
+    guard (headerOK header)
+    let .ok ts := DerivedReturn.lex body | none
+    let p ← DerivedReturn.parse ts
+    guard (DerivedReturn.approved p)
+    return kind
+  | ["asyncClassSuper"] => do
+    guard (headerOK header)
+    let .ok ts := AsyncClassSuper.lex body | none
+    let p ← AsyncClassSuper.parse ts
+    guard (AsyncClassSuper.approved true p)
+    return kind
+  | ["classPromise"] => do
+    guard (headerOK header)
+    let .ok ts := AsyncClassSuper.lex body | none
+    let p ← AsyncClassSuper.parse ts
+    guard (AsyncClassSuper.approved false p)
+    return kind
+  | ["classInnerName"] => do
+    guard (headerOK header)
+    let .ok ts := ClassInnerName.lex body | none
+    let p ← ClassInnerName.parse ts
+    guard (ClassInnerName.approved p)
+    return kind
+  | ["classEntry"] => do
+    guard (headerOK header)
+    let .ok ts := ClassEntry.lex body | none
+    let p ← ClassEntry.parse ts
+    guard (ClassEntry.approved p)
+    return kind
+  | ["callerPolicyStrict"] => do
+    guard (headerOK header)
+    let .ok ts := CallerPolicy.lex body | none
+    let p ← CallerPolicy.parse ts
+    guard (CallerPolicy.approved .strict p)
+    return kind
+  | ["callerPolicy"] => do
+    guard (headerOK header)
+    let .ok ts := CallerPolicy.lex body | none
+    let p ← CallerPolicy.parse ts
+    guard (CallerPolicy.approved .direct p)
+    return kind
+  | ["callerPolicyDynamic"] => do
+    guard (headerOK header)
+    let .ok ts := CallerPolicy.lex body | none
+    let p ← CallerPolicy.parse ts
+    guard (CallerPolicy.approved .generated p)
+    return kind
+  | ["callerLegacy"] => do
+    guard (headerOK header)
+    let .ok ts := CallerPolicy.lex body | none
+    let p ← CallerPolicy.parse ts
+    guard (CallerPolicy.approved .legacy p)
+    return kind
+  | ["callerLegacyDynamic"] => do
+    guard (headerOK header)
+    let .ok ts := CallerPolicy.lex body | none
+    let p ← CallerPolicy.parse ts
+    guard (CallerPolicy.approved .legacyGenerated p)
     return kind
   | _ => none
 

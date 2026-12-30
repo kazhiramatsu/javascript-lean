@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { ordinaryScript, observe, route, suggestionInputs } from "./check.mjs";
+import { coverage } from "./coverage.mjs";
 import { noDiagnostic } from "./inventory.mjs";
 import { intlVariantsPath, kernelLocale, intlLocalePath, intlPluralPath, intlPluralOrderPath, intlOptionRoute } from "./intl-native.mjs";
 import targets from "./targets.json" with { type:"json" };
@@ -18,6 +19,19 @@ test("Intl option reads are tied to the selected runtime and source", () => {
       phase:"positive",type:null,harness:["assert.js","sta.js",...includes]};
     route(row,profile);
     const inventory = { files:new Map([[path,row]]), read:()=>"/*---*/0;" };
+    const evidence = {path,profile,sha256,modes:row.modes};
+    const kernel = kernelLocale(profile);
+    const {summary,rows} = coverage(inventory,kernel ? [] : [evidence],[],kernel ? [evidence] : []);
+    assert.equal(summary.kernel.files,1);
+    assert.equal(summary.kernel.variants,2);
+    assert.equal(summary.unobserved.files,kernel ? 1 : 0);
+    assert.equal(summary.totals.proved,kernel ? 0 : 1);
+    assert.equal(rows[0].reason,kernel ? "No engine result" : profile);
+    assert.deepEqual(summary.intlPlural,
+      {node:"v26.15.1",files:kernel ? 0 : 1,observations:kernel ? 0 : 2});
+    assert.throws(()=>coverage(inventory,kernel ? [evidence] : [],[],kernel ? [] : [evidence]));
+    assert.throws(()=>coverage(inventory,[],[evidence]));
+    assert.throws(()=>coverage(inventory,[],[],[{...evidence,profile:"intlOptions"}]));
     const wanted = [JSON.stringify([path,profile,"/*---*/","0;"])];
     assert.deepEqual(suggestionInputs(inventory,{proofOnly:true}),wanted);
     assert.deepEqual(suggestionInputs(inventory),kernelLocale(profile) ? [] : wanted);

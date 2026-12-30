@@ -725,6 +725,20 @@ export function compareAssignments(harness) {
     ["RegExpPairKeys",8,4,"true"],
     ["RegExpResultProbe",6,3,"properties"],
     ["RegExpOwnGroups",4,3,"properties"],
+    ["RegExpGroupOrder",4,4,"properties"],
+    ["RegExpMatchSlots",4,4,"properties"],
+    ["RegExpMatchDepth",5,5,"matchDeep"],
+    ["RegExpNamedSeparator",5,3,"true"],
+    ["RegExpNamedIterator",4,4,"iteratorPair"],
+    ["EmojiSets",4,4,"regexp"],
+    ["SpeciesMeta",3,4,"properties"],
+    ["SpeciesIdentity",3,3,false],
+    ["RegExpReceiver",4,2,false],
+    ["StringGetMethod",2,2,false],
+    ["RegExpUnicodeRows",4,2,"true"],
+    ["RegExpCaptureReset",4,2,"true"],
+    ["RegExpFoldClass",4,2,"true"],
+    ["RegExpFoldEdge",3,2,false],
     ["DescriptorDiagnostic",2,2,"properties"],
   ]) {
     for (const [suffix, total, valid, include = helper] of [
@@ -765,7 +779,9 @@ export function compareAssignments(harness) {
       if (compare === "async" || asyncCall) helpers.push("doneprintHandle.js");
       if (compare === "true" || compare === "emptyFunction") helpers.push("compareArray.js");
       if (compare === "regexp") helpers.push("regExpUtils.js");
+      if (compare === "iteratorPair") helpers.push("compareArray.js", "compareIterator.js");
       if (compare === "iterator") helpers.push("compareArray.js", "compareIterator.js", "regExpUtils.js");
+      if (compare === "matchDeep") helpers.push("compareArray.js", "propertyHelper.js", "deepEqual.js");
       if (compare === "properties" || compare === "evalProperties") helpers.push("propertyHelper.js");
       if (compare === "relativeDate") {
         assert.equal(Intl.DateTimeFormat("en").resolvedOptions().timeZone, "UTC", "relative Date controls require TZ=UTC");

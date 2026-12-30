@@ -49,6 +49,7 @@ import { observeArraySortAdjust, validateArraySortAdjust } from "./typed-sort-ad
 import { observeArrayLocale, validateArrayLocale } from "./array-locale-elements.mjs";
 import { observeArrayReserve, validateArrayReserve } from "./array-reserve.mjs";
 import { observeArrayHigh, validateArrayHigh } from "./array-high.mjs";
+import { observeIntlCanonicalPower, validateIntlCanonicalPower } from "./intl-canonical-power.mjs";
 import { observeNumericPower, validateNumericPower } from "./numeric-power.mjs";
 import { observeArrayViewConcat, validateArrayViewConcat } from "./array-view-concat.mjs";
 import { observeNumericRadix, validateNumericRadix } from "./numeric-radix.mjs";
@@ -107,6 +108,7 @@ export const diagnosticTemplates = Object.freeze({
   arrayReserve: "ArrayReserve",
   arrayHigh: "ArrayHigh",
   arrayHighList: "ArrayHighList",
+  intlCanonicalPower: "IntlCanonicalPower",
   numericPower: "NumericInputPower",
   arrayViewConcat: "ArrayViewConcat",
   numericRadix: "NumericRadix",
@@ -234,7 +236,7 @@ export function diagnosticReason(profile) {
   if (profile === "arrayReserve") return "Host assumption";
   if (profile === "arrayHigh" || profile === "arrayHighList") return "Host assumption";
   if (profile === "mathApprox") return "Implementation-defined approximation";
-  if (profile === "numericPower") return "Implementation-defined approximation";
+  if (profile === "numericPower" || profile === "intlCanonicalPower") return "Implementation-defined approximation";
   if (profile === "arrayViewConcat") return "Implementation-defined approximation";
   if (profile === "numericRadix") return "Implementation-defined approximation";
   if (profile === "numericMixed") return "Implementation-defined approximation";
@@ -280,6 +282,7 @@ export function validateDiagnostic(row, profile) {
   if (profile === "arrayLocaleElements" || profile === "arrayLocaleStrict") return validateArrayLocale(row,profile);
   if (profile === "arrayReserve") return validateArrayReserve(row,profile);
   if (profile === "arrayHigh" || profile === "arrayHighList") return validateArrayHigh(row,profile);
+  if (profile === "intlCanonicalPower") return validateIntlCanonicalPower(row,profile);
   if (profile === "numericPower") return validateNumericPower(row,profile);
   if (profile === "arrayViewConcat") return validateArrayViewConcat(row,profile);
   if (profile === "numericRadix") return validateNumericRadix(row,profile);
@@ -366,6 +369,7 @@ const promiseOrEdition = c =>
   c.profile !== "arrayLocaleElements" && c.profile !== "arrayLocaleStrict" &&
   c.profile !== "arrayReserve" &&
   c.profile !== "arrayHigh" && c.profile !== "arrayHighList" &&
+  c.profile !== "intlCanonicalPower" &&
   c.profile !== "numericPower" &&
   c.profile !== "arrayViewConcat" &&
   c.profile !== "numericRadix" &&
@@ -444,6 +448,7 @@ export function observeDiagnosticSelection(all,harness) {
     + all.filter(c=>c.profile === "arrayLocaleElements" || c.profile === "arrayLocaleStrict").reduce((n,c)=>n+observeArrayLocale(c,harness),0)
     + all.filter(c=>c.profile === "arrayReserve").reduce((n,c)=>n+observeArrayReserve(c,harness),0)
     + all.filter(c=>c.profile === "arrayHigh" || c.profile === "arrayHighList").reduce((n,c)=>n+observeArrayHigh(c,harness),0)
+    + all.filter(c=>c.profile === "intlCanonicalPower").reduce((n,c)=>n+observeIntlCanonicalPower(c,harness),0)
     + all.filter(c=>c.profile === "numericPower").reduce((n,c)=>n+observeNumericPower(c,harness),0)
     + all.filter(c=>c.profile === "arrayViewConcat").reduce((n,c)=>n+observeArrayViewConcat(c,harness),0)
     + all.filter(c=>c.profile === "numericRadix").reduce((n,c)=>n+observeNumericRadix(c,harness),0)

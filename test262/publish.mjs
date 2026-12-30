@@ -9,6 +9,9 @@ import { usingConstantDifference } from "./using-constant-difference.mjs";
 import { disposeDifference } from "./async-dispose.mjs";
 import { evalPaths, evalDifferences } from "./eval-arguments.mjs";
 import { globalBridgeDifferencePaths } from "./global-bridge-difference.mjs";
+import { fallbackRealm } from "./intl-fallback.mjs";
+import { repeatedMonth } from "./temporal-repeated-month.mjs";
+import { zoneConflict } from "./temporal-zone-conflict.mjs";
 import { timeConflict } from "./temporal-time-designator.mjs";
 import { wideDuration } from "./temporal-duration-limit.mjs";
 import { concatStepPath } from "./iterator-concat.mjs";
@@ -157,11 +160,12 @@ export function markdown(summary, series, pages) {
     "The [pinned suite](" + root + ") includes staging and Intl402. " +
       format(fixtures) + " fixtures are dependencies. Node observations do not earn proof credit. " +
       "See the [proof boundary and reproduction steps](../../test262/README.md) for the supported semantics.", "",
-    ...([summary.temporal,summary.intlPlural,summary.upsert,summary.iteratorConcat,summary.immutable,summary.shadowRealm].some(s => s?.files) ? [
+    ...([summary.temporal,summary.emoji17,summary.intlPlural,summary.upsert,summary.iteratorConcat,summary.immutable,summary.shadowRealm].some(s => s?.files) ? [
       "The totals combine several specification editions. The following profiles use a separate " +
       "native runtime. Other credited files use Node.js v25.2.1.", "",
       "| Native feature | Node.js | Files | Executions |", "| --- | --- | ---: | ---: |",
       ...[["Temporal",summary.temporal],["Map and WeakMap insertion",summary.upsert],
+          ["Unicode 17 emoji strings",summary.emoji17],
           ["Intl.PluralRules option getters",summary.intlPlural],
           ["Iterator.concat",summary.iteratorConcat],
           ["ShadowRealm proposal (`--harmony-shadow-realm`)",summary.shadowRealm],
@@ -471,6 +475,33 @@ export function differences(summary, rows) {
       "For the non-configurable property it also raises SyntaxError where the specification requires TypeError. " +
       "The observer checks the new property descriptor, the exception and the remaining bindings in a second realm.", "");
     for (const r of declarations) lines.push("- [" + r.path.split("/").at(-1) + "](" + link + r.path + ") in " + r.modes.join(" and ") + " mode");
+  }
+  const fallback = normal.find(r=>r.path === fallbackRealm);
+  if (fallback) {
+    lines.push("", "## Intl fallback symbol identity", "",
+      "[ECMA-402](https://tc39.es/ecma402/#sec-intl-object) gives each realm its own fallback symbol. " +
+      "Lean proves distinct identities when legacy chaining is enabled. Node.js 25.2.1 vm contexts share the symbol " +
+      "even though their constructors differ. The final assertion in the [original Script](" + link + fallback.path +
+      ") fails in " + fallback.modes.join(" and ") + " mode. A separate run verifies both receivers and the symbol returned from the other realm.");
+  }
+  const repeated = normal.find(r=>r.path === repeatedMonth);
+  if (repeated) {
+    lines.push("", "## Repeated month designator", "",
+      "The [duration grammar](https://tc39.es/proposal-temporal/#prod-DurationDate) permits at most one month field. " +
+      "Lean proves a RangeError for `P1M2M`. Node.js 26.15.1 returns `P2M` instead. " +
+      "The [original Script](" + link + repeated.path + ") fails in " + repeated.modes.join(" and ") + " mode. " +
+      "A separate realm checks all 41 prior RangeErrors and the two-month result.");
+  }
+  const zones = normal.filter(r=>zoneConflict(r.path));
+  if (zones.length) {
+    lines.push("", "## Temporal time-zone components", "",
+      "The [Temporal grammar](https://tc39.es/proposal-temporal/#prod-TimeZoneIANANameComponent) requires a leading letter, period or underscore in every component. " +
+      "The final component of `[Bad/IANA/00]` starts with a digit. Lean proves a RangeError even when the operation ignores the annotation. " +
+      "Node.js 26.15.1 returns normally for that input. The original Test262 assertion fails in each Script mode. " +
+      "A separate realm checks the returned value and all remaining iterations.", "",
+      "| Upstream source | Modes |", "| --- | --- |");
+    for (const r of zones) lines.push("| [" + r.path.split("/").slice(3,-1).join(".") + "](" +
+      link + r.path + ") | " + r.modes.join(", ") + " |");
   }
   const times = normal.filter(r => timeConflict(r.path));
   if (times.length) {
@@ -814,7 +845,7 @@ export function differences(summary, rows) {
     "| Upstream source | Modes | Expected and proved | Node.js |", "| --- | --- | --- | --- |");
   for (const r of normal) {
     if (stackAccessProfile(r.path) || typedImmutableUint8Profile(r.path) || uint8LimitDifference(r.path) || r.path === emptySharedPath || r.path === atomicLockFreePath || r.path === annexNestedPath || exportedResource(r.path) || atomicCapturedProfile(r.path) || atomicRevalidateDifference(r.path) || withResizeDifference(r.path) || deferredCallPath(r.path) || r.path === bindingPath || r.path === typedPath ||
-        r.path === shadowOrdinaryPath || r.path === shadowExportPath || r.path === usingConstantDifference || r.path === disposeDifference || r.path === wideDuration || globalBridgeDifferencePaths.includes(r.path) || timeConflict(r.path) || r.path === concatStepPath || r.path === uninitializedDelete || datePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
+        r.path === shadowOrdinaryPath || r.path === shadowExportPath || r.path === usingConstantDifference || r.path === disposeDifference || r.path === wideDuration || globalBridgeDifferencePaths.includes(r.path) || timeConflict(r.path) || r.path === fallbackRealm || r.path === repeatedMonth || zoneConflict(r.path) || r.path === concatStepPath || r.path === uninitializedDelete || datePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
         r.path === concatLimit || environmentChange(r.path) || keyProfile(r.path) || changedProperty(r.path) ||
         publicationPath(r.path) || callTailPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || mathSumProfile(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
         proxyWithDiagnostics.has(r.path)) continue;
@@ -893,6 +924,7 @@ export function differences(summary, rows) {
           ? "Exact powers pass. The preceding binary64 value of 2^971 changes the product and fails the comparison"
         : r.path === "test/staging/sm/Iterator/prototype/map/call-next-on-iterator-while-iterating.js"
           ? "Two mapped values alternate with direct reads of the same iterator. Passing requires exact squares of 1 and 3"
+        : group === "intlCanonicalPower" ? "The negative length built from Math.pow(2, 32) must convert to length zero. A positive length would visit the throwing getter at index 0."
         : r.reason === "Implementation-defined approximation" && (r.path.includes("/isFinite/") || r.path.includes("/isNaN/"))
           ? "Both calls to Math.pow(2, 53) return finite values. The numeric predicate is checked for every finite output."
         : r.reason === "Implementation-defined approximation" && r.path.includes("/concat/Array.prototype.concat_")

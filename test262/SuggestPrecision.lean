@@ -21,6 +21,13 @@ import Test262TemporalValueOf
 import Test262TemporalJsonRender
 import Test262TemporalStringPrecision
 import Test262TemporalCalendarRender
+import Test262TemporalLocaleFormat
+import Test262TemporalPrimitiveOptions
+import Test262TemporalRejectStrings
+import Test262TemporalRejectHelper
+import Test262TemporalRejectText
+import Test262TemporalFractionalDigits
+import Test262TemporalDisplayTable
 import Test262TemporalPrecision
 import Lean.Data.Json
 
@@ -210,6 +217,48 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TemporalCalendarRender.lexAll body | none
     let p ← TemporalCalendarRender.parse ts
     guard (TemporalCalendarRender.check p)
+    return kind
+  | ["temporalLocaleFormat"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalLocaleFormat.lexAll body | none
+    let p ← TemporalLocaleFormat.parse ts
+    guard (TemporalLocaleFormat.check p)
+    return kind
+  | ["temporalPrimitiveOptions"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalPrimitiveOptions.lexAll body | none
+    let p ← TemporalPrimitiveOptions.parse ts
+    guard (TemporalPrimitiveOptions.check p)
+    return kind
+  | ["temporalRejectStrings"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalRejectStrings.lexAll body | none
+    let p ← TemporalRejectStrings.parse ts
+    guard (TemporalRejectStrings.check p)
+    return kind
+  | ["temporalRejectHelper"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalRejectHelper.lexAll body | none
+    let p ← TemporalRejectHelper.parse ts
+    guard (TemporalRejectHelper.check p)
+    return kind
+  | ["temporalRejectText"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalRejectText.lexAll body | none
+    let p ← TemporalRejectText.parse ts
+    guard (TemporalRejectText.check p)
+    return kind
+  | ["temporalFractionalDigits"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalFractionalDigits.lexAll body | none
+    let p ← TemporalFractionalDigits.parse ts
+    guard (TemporalFractionalDigits.check p)
+    return kind
+  | ["temporalDisplayTable"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalDisplayTable.lexAll body | none
+    let p ← TemporalDisplayTable.parse ts
+    guard (TemporalDisplayTable.check p)
     return kind
   | ["temporalPrecision"] => do
     guard (headerOK header)
