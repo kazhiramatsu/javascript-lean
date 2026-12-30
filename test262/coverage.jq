@@ -1338,6 +1338,7 @@ def regularExpressionsAndScopes:
   and .profiles.smGeneratorRuntime.files >= 1 and .profiles.smGeneratorRuntime.variants == 2 * .profiles.smGeneratorRuntime.files
   and .profiles.smIterationGc.files >= 1 and .profiles.smIterationGc.variants == .profiles.smIterationGc.files
   and .profiles.smStrictSyntax.files >= 9 and .profiles.smStrictSyntax.variants == 2 * .profiles.smStrictSyntax.files
+  and .profiles.smStrictControl.files >= 2 and .profiles.smStrictControl.variants == 2 * .profiles.smStrictControl.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
