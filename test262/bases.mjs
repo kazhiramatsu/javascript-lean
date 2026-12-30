@@ -202,6 +202,7 @@ const groups = {
   ReplayIntlLocaleInfo: ["IntlLocaleInfo","IntlLocaleInfoCompare","IntlLocaleInfoData"],
   ReplayIntlFirstDay: ["IntlFirstDay"],
   ReplayIntlProbeRecord: ["IntlProbeRecord","IntlProbeRecordData"],
+  ReplayIntlRegion: ["IntlRegion"],
   ReplayIntl: ["IntlBound", "IntlBuiltinHelper", "IntlParent", "IntlBuiltin", "IntlBrand", "IntlGetter", "IntlSurface", "IntlProperty"],
   ReplayTemporalNow: ["TemporalClock", "TemporalRegion", "TemporalOverride", "TemporalZoneWrong", "TemporalZone", "TemporalNow"],
   ReplayTemporalDay: ["TemporalDay"],
@@ -410,6 +411,7 @@ const groups = {
   ReplayOperatorClock: ["OperatorClock"],
   ReplayGroupedRef: ["GroupedRef","GroupedRefSloppy"],
   ReplayAsyncLines: ["AsyncLines","AsyncLinesIntrinsic"],
+  ReplayAsyncSum: ["AsyncSum"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],
@@ -2034,6 +2036,7 @@ const groups = {
   ReplayRegExpSplitBorrowed: ["RegExpSplitBorrowed"],
   ReplayRegExpSplitOvershoot: ["RegExpSplitOvershoot"],
   ReplayRegExpSplitInherited: ["RegExpSplitInherited"],
+  ReplayRegExpTestCursor: ["RegExpTestCursor"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

@@ -86,6 +86,7 @@ import Test262RegExpSplitIsRegExp
 import Test262RegExpSplitBorrowed
 import Test262RegExpSplitOvershoot
 import Test262RegExpSplitInherited
+import Test262RegExpTestCursor
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -633,6 +634,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := RegExpSplitInherited.lexAll body | none
     let p ← RegExpSplitInherited.parse ts
     guard (RegExpSplitInherited.check p)
+    return kind
+  | ["regExpTestCursor"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpTestCursor.lexAll body | none
+    let p ← RegExpTestCursor.parse ts
+    guard (RegExpTestCursor.check p)
     return kind
   | _ => none
 

@@ -341,6 +341,8 @@ import { localeInfoMetadata, preflightIntlLocaleInfo, traceIntlLocaleInfo } from
 import { firstDayDifference, firstDayDifferenceMetadata, observeFirstDayDifference } from "./intl-firstday-difference.mjs";
 import { firstDayMetadata, traceIntlFirstDay } from "./intl-firstday.mjs";
 import { probeRecordMetadata, preflightIntlProbeRecord, traceIntlProbeRecord } from "./intl-probe-record.mjs";
+import { intlRegionMetadata, preflightIntlRegion, traceIntlRegion,
+  regionInfoDifference, observeIntlRegionDifference } from "./intl-region.mjs";
 import { traceIntlBrand } from "./intl-brand.mjs";
 import { splitPowers, requireSplitPowers } from "./string-split-power.mjs";
 import { searchPowers, requirePower } from "./search-power.mjs";
@@ -6050,8 +6052,20 @@ const modules = [
   "Test262RegExpSplitInheritedClone", "Test262RegExpSplitInheritedInvoke",
   "Test262RegExpSplitInheritedFrame", "Test262RegExpSplitInheritedRun",
   "Test262RegExpSplitInheritedRead", "Test262RegExpSplitInherited",
+  "ObjectIntlRegion", "ObjectIntlRegionQuery", "ObjectIntlRegionScan", "ObjectIntlRegionParse",
+  "ObjectIntlRegionFallback", "Test262IntlRegionLex", "Test262IntlRegionRead",
+  "Test262IntlRegionCandidates", "Test262IntlRegionParse", "Test262IntlRegionRun",
+  "Test262IntlRegion",
+  "Test262AsyncSumRealm", "Test262AsyncSumDriver", "Test262AsyncSumLaws", "Test262AsyncSumProbe",
+  "Test262AsyncSumRead", "Test262AsyncSum",
+  "ObjectRegExpContextCommit", "Test262RegExpTestCursorRun", "Test262RegExpTestCursorRead",
+  "Test262RegExpTestCursor",
 ];
 const checks = [
+  "Test262RegExpTestCursorAudit", "Test262RegExpTestCursorBoundary",
+  "Test262RegExpTestCursorOrdinary", "Test262RegExpTestCursorWrong",
+  "Test262AsyncSumTests",
+  "Test262IntlRegionTests",
   "Test262RegExpSplitInheritedAudit", "Test262RegExpSplitInheritedBoundary",
   "Test262RegExpSplitInheritedOrdinary", "Test262RegExpSplitInheritedWrong",
   "Test262TemporalWeekFieldsTests",
@@ -9081,6 +9095,7 @@ const profiles = {
   groupedRefSloppy: { phase: "positive", template: "GroupedRefSloppy" },
   lineKeyword: { phase: "positive", template: "AsyncLines" },
   lineKeywordIntrinsic: { phase: "positive", template: "AsyncLinesIntrinsic", includes: ["wellKnownIntrinsicObjects.js"] },
+  asyncSum: { phase: "positive", template: "AsyncSum" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -10300,6 +10315,7 @@ const profiles = {
   intlFirstDay: { phase: "positive", template: "IntlFirstDay" },
   intlProbeRecord: { phase: "positive", template: "IntlProbeRecord", includes: ["propertyHelper.js","compareArray.js"] },
   intlProbeRecordData: { phase: "positive", template: "IntlProbeRecordData", includes: ["propertyHelper.js","compareArray.js"] },
+  intlRegion: { phase: "positive", template: "IntlRegion" },
   intlProperty: { phase: "positive", template: "IntlProperty", includes: ["propertyHelper.js"] },
   arrayPrepare: { phase: "positive", template: "ArrayPrepare" },
   regExpWide: { phase: "positive", template: "RegExpWide" },
@@ -10719,6 +10735,7 @@ const profiles = {
   regExpSplitBorrowed: { phase: "positive", template: "RegExpSplitBorrowed", includes: ["compareArray.js"] },
   regExpSplitOvershoot: { phase: "positive", template: "RegExpSplitOvershoot" },
   regExpSplitInherited: { phase: "positive", template: "RegExpSplitInherited", includes: ["compareArray.js"] },
+  regExpTestCursor: { phase: "positive", template: "RegExpTestCursor" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   tailPositionStrict: { phase: "positive", template: "TailPositionStrict", includes: ["tcoHelper.js"] },
@@ -11449,6 +11466,19 @@ function methodEdition(path) {
 }
 
 const intlFeaturePaths = new Map([
+  ["test/intl402/Locale/prototype/getHourCycles/region-priority.js","intlRegion"],
+  ["test/intl402/Locale/prototype/getHourCycles/subdivision-region.js","intlRegion"],
+  ["test/intl402/Locale/prototype/getCalendars/likely-subtags-region.js","intlRegion"],
+  ["test/intl402/Locale/prototype/getCalendars/region-override.js","intlRegion"],
+  ["test/intl402/Locale/prototype/getCalendars/region-priority.js","intlRegion"],
+  ["test/intl402/Locale/prototype/getCalendars/subdivision-region.js","intlRegion"],
+  ["test/intl402/Locale/prototype/getHourCycles/language-priority.js","intlRegion"],
+  ["test/intl402/Locale/prototype/getHourCycles/likely-subtags-region.js","intlRegion"],
+  ["test/intl402/Locale/prototype/getHourCycles/region-override.js","intlRegion"],
+  ["test/intl402/Locale/prototype/getWeekInfo/likely-subtags-region.js","intlRegion"],
+  ["test/intl402/Locale/prototype/getWeekInfo/region-override.js","intlRegion"],
+  ["test/intl402/Locale/prototype/getWeekInfo/region-priority.js","intlRegion"],
+  ["test/intl402/Locale/prototype/getWeekInfo/subdivision-region.js","intlRegion"],
   ["test/intl402/Locale/prototype/getWeekInfo/output-object-keys.js","intlProbeRecord"],
   ["test/intl402/PluralRules/prototype/resolvedOptions/pluralCategories.js","intlProbeRecord"],
   ["test/intl402/DisplayNames/prototype/resolvedOptions/return-object.js","intlProbeRecordData"],
@@ -11857,7 +11887,7 @@ const intlFeaturePaths = new Map([
   ["test/intl402/PluralRules/undefined-newtarget-throws.js","intlConstructionHelper"],
 ]);
 const intlFeatureProfiles = new Set(intlFeaturePaths.values());
-const intlProfiles = new Set(["intlProbeRecord","intlProbeRecordData","intlFirstDay","intlLocaleInfo","intlLocaleInfoCompare","intlLocaleInfoData","intlListRender","intlDecimalRound","intlDigitCoercion","intlDigitReads","intlDigitOptions","intlSupportedShape","intlSupportedSpecific","intlAvailable","intlAvailableHelper","intlDateErrors","intlUnboundMethods","intlInvalidOptions","intlReceiverCalls","intlRangeErrors","intlResultOrder","intlResultOrderExtensions","intlResultOrderMatched","intlResultOrderNotation","intlLocaleLength","intlLocaleLengthArray","intlInstance","intlPoisonTarget","intlSegmentIndex","intlSegments","intlSegmentsProperty","intlFallback","intlFallbackProperty","intlFallbackRealm","intlLegacy","intlIterable","intlIterableArray","intlTaintedIndex","intlSupportedOptions","intlSupportedDefault","intlSupportedLists","intlCanonicalReturn","intlCanonicalReturnArray","intlCanonicalReturnProperty","intlCanonicalEffects","intlCanonicalEffectsArray","intlCanonical","intlCanonicalArray","intlRelativeMatch","intlRelative","intlSupportedEmpty","intlSupportedEmptyArray","intlLocaleRange","intlLocaleRangeWeek","intlLocaleRangeVariants","intlLanguageTags","intlLanguageTagsTable","intlLocaleErrors","intlDisplayErrors","intlResolved","intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
+const intlProfiles = new Set(["intlRegion","intlProbeRecord","intlProbeRecordData","intlFirstDay","intlLocaleInfo","intlLocaleInfoCompare","intlLocaleInfoData","intlListRender","intlDecimalRound","intlDigitCoercion","intlDigitReads","intlDigitOptions","intlSupportedShape","intlSupportedSpecific","intlAvailable","intlAvailableHelper","intlDateErrors","intlUnboundMethods","intlInvalidOptions","intlReceiverCalls","intlRangeErrors","intlResultOrder","intlResultOrderExtensions","intlResultOrderMatched","intlResultOrderNotation","intlLocaleLength","intlLocaleLengthArray","intlInstance","intlPoisonTarget","intlSegmentIndex","intlSegments","intlSegmentsProperty","intlFallback","intlFallbackProperty","intlFallbackRealm","intlLegacy","intlIterable","intlIterableArray","intlTaintedIndex","intlSupportedOptions","intlSupportedDefault","intlSupportedLists","intlCanonicalReturn","intlCanonicalReturnArray","intlCanonicalReturnProperty","intlCanonicalEffects","intlCanonicalEffectsArray","intlCanonical","intlCanonicalArray","intlRelativeMatch","intlRelative","intlSupportedEmpty","intlSupportedEmptyArray","intlLocaleRange","intlLocaleRangeWeek","intlLocaleRangeVariants","intlLanguageTags","intlLanguageTagsTable","intlLocaleErrors","intlDisplayErrors","intlResolved","intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
 
 function validateIntl(row,profile) {
   if (intlFeaturePaths.has(row.path) || intlFeatureProfiles.has(profile))
@@ -11981,6 +12011,7 @@ function validateIntl(row,profile) {
   }
   if (profile === "intlListRender") return listRenderMetadata(row,profile);
   if (profile === "intlDecimalRound") return decimalRoundMetadata(row,profile);
+  if (profile === "intlRegion") return intlRegionMetadata(row,profile);
   if (["intlFirstDay"].includes(profile)) return firstDayMetadata(row,profile);
   if (profile === "intlProbeRecord" || profile === "intlProbeRecordData") {
     return probeRecordMetadata(row,profile);
@@ -12222,6 +12253,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/staging/sm/RegExp/test-emptyMatch.js","regExpTestCursor"],
   ["test/staging/sm/RegExp/split-flags-on-obj.js","regExpSplitInherited"],
   ["test/staging/sm/RegExp/split-invalid-lastIndex.js","regExpSplitOvershoot"],
   ["test/staging/sm/RegExp/split-obj.js","regExpSplitBorrowed"],
@@ -12849,6 +12881,7 @@ const integrityTargets = new Map([
 ]);
 const integrityProfiles = new Set(integrityTargets.values());
 const patternFeatures = new Map([
+  ["regExpTestCursor",[]],
   ["regExpSplitInherited",[]],
   ["regExpSplitOvershoot",[]],
   ["regExpSplitBorrowed",[]],
@@ -13305,6 +13338,12 @@ export function route(row, profile) {
   if (profile === "asyncAtomicNotify") assert.deepEqual(row.flags,["async"],row.path);
   if (profile === "asyncAtomicDeadline") assert.deepEqual(row.flags,["async"],row.path);
   if (profile === "asyncAtomicImmediate") assert.deepEqual(row.flags,["async"],row.path);
+  if (profile === "asyncSum" || row.path === asyncSumPath) {
+    assert.equal(profile,"asyncSum",row.path);
+    assert.equal(row.path,asyncSumPath,row.path);
+    assert.deepEqual(row.features,[],row.path);
+    assert.deepEqual(row.flags,["async"],row.path);
+  }
   if (profile === "asyncAwaitReaction") {
     assert.ok(awaitReactionPaths.has(row.path),row.path);
     assert.deepEqual(row.features,[],row.path);
@@ -13663,7 +13702,7 @@ export function route(row, profile) {
   if (["Async", "AsyncGen", "AsyncClose", "AsyncBinding", "AsyncForBinding", "AsyncForWrite",
     "AsyncGeneratorGetter", "AsyncGeneratorBrand", "AsyncGeneratorRequests", "AsyncGeneratorAwaitRequests",
     "AsyncForYield", "AsyncTicks", "AsyncGeneratorQueue", "AsyncReturned", "AsyncYieldStar", "AsyncSpread", "AsyncSpreadCompare", "AsyncDelegate", "AsyncReject", "AsyncParams", "AsyncElements",
-    "AsyncClassAll", "AsyncClassBare", "AwaitReaction", "AwaitOrder", "AsyncClassSuper", "AsyncTargetUnary", "AsyncPrivateCall", "AsyncAtomicNotify", "AsyncAtomicDeadline", "AsyncAtomicImmediate", "AsyncLiteralSuper", "AsyncRelationBrand", "AsyncArgumentCalls", "AsyncHead", "AsyncNull",
+    "AsyncClassAll", "AsyncClassBare", "AsyncSum", "AwaitReaction", "AwaitOrder", "AsyncClassSuper", "AsyncTargetUnary", "AsyncPrivateCall", "AsyncAtomicNotify", "AsyncAtomicDeadline", "AsyncAtomicImmediate", "AsyncLiteralSuper", "AsyncRelationBrand", "AsyncArgumentCalls", "AsyncHead", "AsyncNull",
     "ResourceEffectAsync", "ResourceEffectMoveAsync", "ResourceEffectOrder", "ResourceReject", "ResourceTurn", "PromiseMethod",
     "AsyncPromiseIter", "AsyncPromiseInvoke", "AsyncPromiseDispatch", "AsyncThenable",
     "AsyncThenableHelper", "AsyncPromiseOrder", "AsyncPromiseOrderCompare", "AsyncPromiseResolve",
@@ -13755,6 +13794,7 @@ function inputs(inventory, targets) {
       assert.ok(!stackAccessProfile(path),"reserved stack accessor disagreement " + path);
       assert.ok(!mathSumProfile(path), "reserved Math.sumPrecise call disagreement " + path);
       assert.ok(!sumPath(path), "reserved Math.sumPrecise disagreement " + path);
+      assert.ok(!regionInfoDifference(path), "reserved locale region disagreement " + path);
       assert.ok(!firstDayDifference(path), "reserved first day disagreement " + path);
       assert.ok(!variantPath(path), "reserved Locale descriptor disagreement " + path);
       assert.ok(!regExpSetFoldPath(path), "reserved set folding disagreement " + path);
@@ -14251,6 +14291,7 @@ export function observe({ row, source, profile }, harness) {
         const inspect = profile === "unicodeDeclarations"
           ? inspectDeclarations(ctx, row, split(source)[1], mode)
           : profile === "unicodeBindings" ? inspectBindings(ctx, row, split(source)[1], mode) : undefined;
+        const regionCalls = profile === "intlRegion" ? preflightIntlRegion(ctx,row.path) : null;
         const record = profile === "intlProbeRecord" || profile === "intlProbeRecordData";
         const recordData = record ? preflightIntlProbeRecord(ctx,row.path) : undefined;
         const localeInfo = ["intlLocaleInfo","intlLocaleInfoCompare","intlLocaleInfoData"].includes(profile)
@@ -14376,6 +14417,10 @@ export function observe({ row, source, profile }, harness) {
         if (record) {
           const replay = traceIntlProbeRecord(realm(row,harness),script,row.path);
           assert.deepEqual(replay,recordData,row.path);
+        }
+        if (profile === "intlRegion") {
+          const calls = traceIntlRegion(realm(row,harness),script,row.path);
+          assert.equal(calls,regionCalls,row.path);
         }
         if (profile === "intlBrand") traceIntlBrand(realm(row,harness),script,row.path);
         verifyFlow?.(result);
@@ -14513,6 +14558,7 @@ export function disagreements(inventory, cases, manifest) {
       [templateTailProfile]: ["positive", null, "stack-limit"],
       methodConstructors: ["positive", null, "missing method"],
       editionMetadata: ["positive", null, "missing method"],
+      intlRegion: ["positive", null, "Test262Error"],
       intlFirstDay: ["positive", null, "Test262Error"],
       intlBrand: ["positive", null, "missing getter"],
       intlGetter: ["positive", null, "TypeError"],
@@ -14695,6 +14741,10 @@ export function disagreements(inventory, cases, manifest) {
     } else if (profile === "editionMetadata") {
       assert.equal(message,undefined);
       assert.deepEqual(files,sumPaths);
+    } else if (profile === "intlRegion") {
+      assert.equal(message,undefined);
+      assert.equal(files.length,2);
+      for (const path of files) assert.ok(regionInfoDifference(path),path);
     } else if (profile === "intlFirstDay") {
       assert.equal(message,undefined);
       assert.equal(files.length,3);
@@ -14785,6 +14835,10 @@ export function observeDisagreement({ row, source, profile, dependencies }, harn
   if (profile === templateTailProfile) return observeTailDifference({row,source,profile},harness);
   if (profile === "editionMetadata" || profile === "methodConstructors")
     return observeSum(row,source,() => realm(row,harness),profile);
+  if (profile === "intlRegion") {
+    assert.ok(regionInfoDifference(row.path),row.path);
+    return row.modes.reduce((n,m) => n + observeIntlRegionDifference(row,source,harness,m),0);
+  }
   if (profile === "intlFirstDay") {
     firstDayDifferenceMetadata(row,profile);
     return row.modes.reduce((n,m) => n + observeFirstDayDifference(row,source,harness,m),0);
@@ -15439,6 +15493,7 @@ export function selectorFor(kind) {
   if (kind === "typedMixedSet") return "test262/SuggestTypedStatic.lean";
   if (spanProfiles.has(kind)) return "test262/SuggestTypedStatic.lean";
   if (["typedRABStable","typedRABStableArray","typedRABLocate","typedRABViews","typedRABResult","typedRABAt","typedRABWindow"].includes(kind)) return "test262/SuggestResizable.lean";
+  if (kind === "asyncSum") return "test262/SuggestScriptBindings.lean";
   if (kind === "asyncAwaitReaction") return "test262/SuggestScriptBindings.lean";
   if (kind === "asyncAwaitOrder") return "test262/SuggestScriptBindings.lean";
   if (kind === "asyncClassSuper") return "test262/SuggestScriptBindings.lean";
@@ -15889,6 +15944,7 @@ function resourceStackCase(path) {
 
 // These helpers describe the harness, not a particular library or realm.
 // Site-specific grammars have already had the opportunity to claim the file.
+const asyncSumPath = "test/language/expressions/async-arrow-function/arrow-returns-promise.js";
 const awaitReactionPaths = new Set([
   "test/language/expressions/await/await-awaits-thenable-not-callable.js",
   "test/language/expressions/await/await-awaits-thenables-that-throw.js",
@@ -15927,6 +15983,11 @@ export function generalScriptProfile(helpers) {
 export function suggestionInputs(inventory, {proofOnly = false} = {}) {
   const candidates = [];
   for (const row of inventory.files.values()) {
+    if (row.path === asyncSumPath) {
+      route(row,"asyncSum");
+      candidates.push(JSON.stringify([row.path,"asyncSum",...split(inventory.read(row))]));
+      continue;
+    }
     if (awaitReactionPaths.has(row.path)) {
       route(row,"asyncAwaitReaction");
       candidates.push(JSON.stringify([row.path,"asyncAwaitReaction",...split(inventory.read(row))]));

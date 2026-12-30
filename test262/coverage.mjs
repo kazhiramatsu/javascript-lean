@@ -51,6 +51,7 @@ import { callTailPath, callTailProfile, validateCallTail } from "./call-tail.mjs
 import { tailPath, templateTailProfile, validateTemplateTail } from "./template-tail.mjs";
 import { mathSumProfile, validateMathSum } from "./math-sum.mjs";
 import { sumPath, validateSum } from "./sum-precise.mjs";
+import { regionInfoDifference, regionInfoSite, intlRegionMetadata } from "./intl-region.mjs";
 import { firstDayDifference, firstDayDifferenceMetadata } from "./intl-firstday-difference.mjs";
 import { variantPath, validateVariant } from "./intl-variants.mjs";
 import { regExpSetFoldPath, validateRegExpSetFold } from "./regexp-set-fold.mjs";
@@ -213,6 +214,9 @@ export function differenceMetadata(row,profile) {
     validateTemplateTail(row,profile);
   } else if (profile === "editionMetadata" || profile === "methodConstructors") {
     validateSum(row,profile);
+  } else if (profile === "intlRegion") {
+    assert.ok(regionInfoDifference(row.path),row.path);
+    intlRegionMetadata(row,profile);
   } else if (profile === "intlFirstDay") {
     firstDayDifferenceMetadata(row,profile);
   } else if (profile === "intlGetter" || profile === "intlBrand") {
@@ -248,6 +252,7 @@ const measuredProfiles = [
 
 export function coverage(inventory, proofs, separate = [], kernelOnly = [], diagnostics = []) {
   const measurements = Object.fromEntries(measuredProfiles.map(([, , ,name]) => [name,{files:0,variants:0}]));
+  measurements.regionData = {files:0,variants:0};
   const rows = [], byPath = new Map(), divergent = new Map();
   const kernel = { files: 0, variants: 0, phases: {} };
   for (const proof of proofs) {
@@ -258,6 +263,16 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     assert.ok(!byPath.has(proof.path), "duplicate proof " + proof.path);
     const row = inventory.files.get(proof.path);
     assert.ok(row, "foreign proof " + proof.path);
+    if (regionInfoSite(row.path) || proof.profile === "intlRegion") {
+      intlRegionMetadata(row,proof.profile);
+      if (regionInfoDifference(row.path)) {
+        assert.ok(separate.includes(proof),"reserved region disagreement " + row.path);
+      } else {
+        assert.ok(proofs.includes(proof),"region data needs observations " + row.path);
+        measurements.regionData.files++;
+        measurements.regionData.variants += row.modes.length;
+      }
+    }
     for (const [site,profiles,metadata,name,conditional] of measuredProfiles) {
       if (!site(row.path) && !profiles.includes(proof.profile)) continue;
       metadata(row,proof.profile);
@@ -357,7 +372,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     assert.ok(path !== exportConflict && !orderDifference(path) && !deferredDifference(path) && !deferredCallPath(path),
       "unexpected import credit for " + path);
     assert.ok(!tailPositionPath(path) && !callTailPath(path) && path !== evalSpreadPath && path !== bindingPath && path !== typedPath, "unexpected credit for " + path);
-    assert.ok(path !== concatStepPath && !reentryPaths.includes(path) && !datePaths.includes(path) && path !== uninitializedDelete && !environmentChange(path) && !changedProperty(path) && !keyProfile(path) && !publicationPath(path) && !tailPath(path) && !regionPath(path) && !sumPath(path) && !firstDayDifference(path) && !variantPath(path) && !regExpSetFoldPath(path) && !unicodeGap.includes(path), "unexpected credit for " + path);
+    assert.ok(path !== concatStepPath && !reentryPaths.includes(path) && !datePaths.includes(path) && path !== uninitializedDelete && !environmentChange(path) && !changedProperty(path) && !keyProfile(path) && !publicationPath(path) && !tailPath(path) && !regionPath(path) && !sumPath(path) && !regionInfoDifference(path) && !firstDayDifference(path) && !variantPath(path) && !regExpSetFoldPath(path) && !unicodeGap.includes(path), "unexpected credit for " + path);
   }
   assert.ok(!byPath.has(shadowOrdinaryPath), "unexpected credit for " + shadowOrdinaryPath);
   assert.ok(!byPath.has(shadowExportPath), "unexpected credit for " + shadowExportPath);

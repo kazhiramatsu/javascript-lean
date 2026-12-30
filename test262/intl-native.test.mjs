@@ -6,6 +6,27 @@ import { noDiagnostic } from "./inventory.mjs";
 import { intlResultOrderPath, intlVariantsPath, kernelLocale, intlLocalePath, intlPluralPath, intlPluralOrderPath, intlOptionRoute } from "./intl-native.mjs";
 import targets from "./targets.json" with { type:"json" };
 
+test("region search evidence cannot promote the two hour cycle disagreements", () => {
+  const files = new Map(), receipts = [];
+  for (const [name,sha256] of [
+    ["getCalendars/region-override","f8fb896aac15ccfaac09c66e224859d84d4a80f5ab8e7c00b9e86e8341784cb5"],
+    ["getHourCycles/subdivision-region","97664a5ba052bc6d39e1fa1a6189c06447e34c5235710ff91d01ba156e20112d"],
+    ["getHourCycles/region-priority","9d49da1acfee4a7fc86ad72a562e583ac9f9bf089bec7ae3e593d73e10afdb45"],
+  ]) {
+    const path = "test/intl402/Locale/prototype/" + name + ".js";
+    const row = {path,sha256,flags:[],features:["Intl.Locale","Intl.Locale-info"],includes:[],
+      harness:["assert.js","sta.js"],phase:"positive",type:null,modes:["sloppy","strict"]};
+    route(row,"intlRegion");
+    assert.throws(()=>route({...row,sha256:"0".repeat(64)},"intlRegion"));
+    files.set(path,row);
+    receipts.push({path,profile:"intlRegion",sha256,modes:row.modes});
+  }
+  const inventory = {files,read:()=>"/*---*/0;"}, [good,...different] = receipts;
+  assert.deepEqual(coverage(inventory,[good]).summary.regionData,{files:1,variants:2});
+  for (const proof of different) assert.throws(()=>coverage(inventory,[proof]));
+  assert.throws(()=>coverage(inventory,[{...good,profile:"intlLocaleInfo"}]));
+});
+
 test("record observations separate locale data from properties of every permitted result", () => {
   const files = new Map(), receipts = [];
   for (const [leaf,features,profile,sha256] of [

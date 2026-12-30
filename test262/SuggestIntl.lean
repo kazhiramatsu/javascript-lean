@@ -55,6 +55,7 @@ import Test262IntlListRender
 import Test262IntlLocaleInfo
 import Test262IntlFirstDay
 import Test262IntlProbeRecord
+import Test262IntlRegion
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -521,6 +522,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlProbeRecord.lexAll body | none
     let xs ← IntlProbeRecord.parse ts
     guard (IntlProbeRecord.verify true xs)
+    return kind
+  | ["intlRegion"] => do
+    guard (headerOK header)
+    let .ok ts := IntlRegion.lexAll body | none
+    let xs ← IntlRegion.parse ts
+    guard (IntlRegion.verify xs)
     return kind
   | ["intlSurface"] => do
     guard (headerOK header)
