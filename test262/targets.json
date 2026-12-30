@@ -53605,5 +53605,19 @@
     "test/built-ins/Temporal/PlainTime/prototype/round/smallestunit-string-shorthand.js",
     "test/built-ins/Temporal/ZonedDateTime/prototype/round/smallestunit-plurals-accepted.js",
     "test/built-ins/Temporal/ZonedDateTime/prototype/round/smallestunit-string-shorthand.js"
+  ],
+  "regExpStickyChain": [
+    "test/staging/sm/RegExp/replace-sticky-lastIndex.js",
+    "test/staging/sm/RegExp/replace-sticky.js"
+  ],
+  "operatorHooks": [
+    "test/language/expressions/bitwise-not/S11.4.8_A2.2_T1.js",
+    "test/language/expressions/bitwise-not/S9.5_A3.1_T4.js",
+    "test/language/expressions/logical-not/S11.4.9_A2.2_T1.js",
+    "test/language/expressions/right-shift/S11.7.2_A2.2_T1.js",
+    "test/language/expressions/unary-minus/S11.4.7_A2.2_T1.js",
+    "test/language/expressions/unary-plus/S11.4.6_A2.2_T1.js",
+    "test/language/expressions/unsigned-right-shift/S11.7.3_A2.2_T1.js",
+    "test/language/expressions/unsigned-right-shift/S9.6_A3.1_T4.js"
   ]
 }

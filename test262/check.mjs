@@ -5953,8 +5953,16 @@ const modules = [
   "Test262TemporalRoundUnitsCall", "Test262TemporalRoundUnitsLoop",
   "Test262TemporalRoundUnitsProgram", "Test262TemporalRoundUnitsRead",
   "Test262TemporalRoundUnits",
+  "Test262RegExpStickyChainRealm", "Test262RegExpStickyChainInvoke", "Test262RegExpStickyChainStep",
+  "Test262RegExpStickyChainRun", "Test262RegExpStickyChainRead", "Test262RegExpStickyChain",
+  "Test262OperatorHooksStore", "Test262OperatorHooksLaws", "Test262OperatorHooksRun",
+  "Test262OperatorHooksEffects", "Test262OperatorHooksProgram", "Test262OperatorHooksLex",
+  "Test262OperatorHooksRead", "Test262OperatorHooks",
 ];
 const checks = [
+  "Test262OperatorHooksTests",
+  "Test262RegExpStickyChainAudit", "Test262RegExpStickyChainBoundary",
+  "Test262RegExpStickyChainOrdinary", "Test262RegExpStickyChainWrong",
   "Test262TemporalRoundUnitsTests",
   "Test262RegExpFlagHookAudit", "Test262RegExpFlagHookBoundary", "Test262RegExpFlagHookOrdinary",
   "Test262RegExpFlagHookWrong",
@@ -8935,6 +8943,7 @@ const profiles = {
   annexEscapeHooks: { phase: "positive", template: "AnnexEscapeHooks" },
   relationalEffects: { phase: "positive", template: "RelationalEffects" },
   additionPrimitive: { phase: "positive", template: "AdditionPrimitive" },
+  operatorHooks: { phase: "positive", template: "OperatorHooks" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -10549,6 +10558,7 @@ const profiles = {
   regExpCompileCommit: { phase: "positive", template: "RegExpCompileCommit" },
   regExpLiveCursor: { phase: "positive", template: "RegExpLiveCursor" },
   regExpFlagHook: { phase: "positive", template: "RegExpFlagHook" },
+  regExpStickyChain: { phase: "positive", template: "RegExpStickyChain" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   tailPositionStrict: { phase: "positive", template: "TailPositionStrict", includes: ["tcoHelper.js"] },
@@ -11976,6 +11986,8 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/staging/sm/RegExp/replace-sticky-lastIndex.js","regExpStickyChain"],
+  ["test/staging/sm/RegExp/replace-sticky.js","regExpStickyChain"],
   ["test/staging/sm/RegExp/replace-local-tolength-lastindex.js","regExpFlagHook"],
   ["test/staging/sm/RegExp/match-local-tolength-recompilation.js","regExpLiveCursor"],
   ["test/staging/sm/RegExp/replace-local-tolength-recompilation.js","regExpLiveCursor"],
@@ -12591,6 +12603,7 @@ const integrityTargets = new Map([
 ]);
 const integrityProfiles = new Set(integrityTargets.values());
 const patternFeatures = new Map([
+  ["regExpStickyChain",[]],
   ["regExpFlagHook",[]],
   ["regExpLiveCursor",[]],
   ["regExpCompileCommit",[]],
@@ -15381,6 +15394,7 @@ export function selectorFor(kind) {
   if (kind === "annexEscapeHooks") return "test262/SuggestScalar.lean";
   if (kind === "relationalEffects") return "test262/SuggestScalar.lean";
   if (kind === "additionPrimitive") return "test262/SuggestScalar.lean";
+  if (kind === "operatorHooks") return "test262/SuggestScalar.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";
