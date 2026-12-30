@@ -284,6 +284,7 @@ const groups = {
   ReplayTemporalConstructorEvents: ["TemporalConstructorEvents"],
   ReplayTemporalDurationTables: ["TemporalDurationTables","TemporalDurationTablesHelper"],
   ReplayTemporalRoundUnits: ["TemporalRoundUnits"],
+  ReplayTemporalShorthand: ["TemporalShorthand"],
   ReplayTemporalPrecision: ["TemporalPrecision","TemporalPrecisionHelper","TemporalPrecisionCompare"],
   ReplayGlobalVisibility: ["GlobalVisibility","GlobalVisibilityEval"],
   ReplayIteratorZipBasic: ["IteratorZipBasic"],

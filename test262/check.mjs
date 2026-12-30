@@ -103,6 +103,7 @@ import { zonedEventsSite } from "./temporal-zoned-events.mjs";
 import { constructorEventsSite } from "./temporal-constructor-events.mjs";
 import { durationTablesSite } from "./temporal-duration-tables.mjs";
 import { roundUnitsSite } from "./temporal-round-units.mjs";
+import { shorthandSite } from "./temporal-shorthand.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -5980,8 +5981,13 @@ const modules = [
   "Test262RegExpReplaceCompileTrace", "Test262RegExpReplaceCompileProtocol",
   "Test262RegExpReplaceCompileRow", "Test262RegExpReplaceCompileRun",
   "Test262RegExpReplaceCompileRead", "Test262RegExpReplaceCompile",
+  "Test262TemporalShorthandPrototype", "Test262TemporalShorthandRestore",
+  "Test262TemporalShorthandLoop", "Test262TemporalShorthandHour",
+  "Test262TemporalShorthandOptions", "Test262TemporalShorthandCall",
+  "Test262TemporalShorthandExecute", "Test262TemporalShorthandRead", "Test262TemporalShorthand",
 ];
 const checks = [
+  "Test262TemporalShorthandTests",
   "Test262RegExpReplaceCompileAudit", "Test262RegExpReplaceCompileBoundary",
   "Test262RegExpReplaceCompileOrdinary", "Test262RegExpReplaceCompileWrong",
   "Test262IntlListRenderTests",
@@ -9659,6 +9665,7 @@ const profiles = {
   temporalDurationTablesHelper: { phase: "positive", template: "TemporalDurationTablesHelper", includes: ["temporalHelpers.js"] },
   temporalDurationTables: { phase: "positive", template: "TemporalDurationTables" },
   temporalRoundUnits: { phase: "positive", template: "TemporalRoundUnits", includes: ["temporalHelpers.js"] },
+  temporalShorthand: { phase: "positive", template: "TemporalShorthand" },
   temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
   temporalPrecisionCompare: { phase: "positive", template: "TemporalPrecisionCompare", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
@@ -15418,6 +15425,7 @@ export function selectorFor(kind) {
   if (kind === "temporalConstructorEvents") return "test262/SuggestPrecision.lean";
   if (kind === "temporalDurationTables" || kind === "temporalDurationTablesHelper") return "test262/SuggestPrecision.lean";
   if (kind === "temporalRoundUnits") return "test262/SuggestPrecision.lean";
+  if (kind === "temporalShorthand") return "test262/SuggestPrecision.lean";
   if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPrecisionCompare" || kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
@@ -17982,6 +17990,12 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     }
     if (roundUnitsSite(row.path)) {
       const {profile} = roundUnitsSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (shorthandSite(row.path)) {
+      const {profile} = shorthandSite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;
