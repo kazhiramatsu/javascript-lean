@@ -1182,6 +1182,10 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "temporalInterval" ||
         profile === "intlSpeed" || profile === "intlSpeedParts" || profile === "intlSpeedMeter" ||
         profile === "smTypedSearch" ||
+        profile === "intlSpeedSpacing" || profile === "intlSpeedSpacingParts" ||
+        profile === "smTypedBuffer" ||
+        profile === "dateDefaultRows" ||
+        profile === "smTypedCoerce" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;

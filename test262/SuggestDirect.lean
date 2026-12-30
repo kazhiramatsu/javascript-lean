@@ -23,7 +23,6 @@ import Test262IteratorBrand
 import Test262ForOfValues
 import Test262ForOfScope
 import Test262ProtocolConstructor
-import Test262ProtocolProperty
 import Test262TemporalInvalid
 import Test262ForOfArray
 import Test262ForOfArguments
@@ -311,12 +310,6 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TemporalBuiltin.lexAll body | none
     let p ← TemporalBuiltin.parse ts
     guard (TemporalBuiltin.check p)
-    return kind
-  | ["protocolProperty"] => do
-    guard (headerOK header)
-    let .ok ts := ProtocolProperty.lexAll body | none
-    let program ← ProtocolProperty.parse ts
-    guard (ProtocolProperty.check program)
     return kind
   | ["protocolConstructor"] => do
     guard (headerOK header)

@@ -203,6 +203,8 @@ def summaryAndTools:
   and .summary.plainSpecialFormatting == (.profiles.intlPlainSpecial | {files,variants})
   and .summary.speedFormatting == {files:7,variants:14}
   and .summary.speedFormatting == ([.profiles.intlSpeed,.profiles.intlSpeedParts,.profiles.intlSpeedMeter] | {files:map(.files)|add,variants:map(.variants)|add})
+  and .summary.speedSpacing == {files:4,variants:8}
+  and .summary.speedSpacing == ([.profiles.intlSpeedSpacing,.profiles.intlSpeedSpacingParts] | {files:map(.files)|add,variants:map(.variants)|add})
   and .summary.durationDigital == {files:4,variants:8}
   and .summary.durationDigital == (.profiles.intlDurationDigital | {files,variants})
   and .summary.numeralData == {files:6,variants:12}
@@ -1694,6 +1696,9 @@ def regularExpressionsAndScopes:
   and .profiles.smClassBuiltins.files >= 1 and .profiles.smClassBuiltins.variants == 2 * .profiles.smClassBuiltins.files
   and .profiles.smTypedDetach.files >= 3 and .profiles.smTypedDetach.variants == 2 * .profiles.smTypedDetach.files
   and .profiles.smTypedSearch.files >= 2 and .profiles.smTypedSearch.variants == 2 * .profiles.smTypedSearch.files
+  and .profiles.smTypedBuffer.files >= 2 and .profiles.smTypedBuffer.variants == 2 * .profiles.smTypedBuffer.files
+  and .profiles.dateDefaultRows.files >= 1 and .profiles.dateDefaultRows.variants == 2 * .profiles.dateDefaultRows.files
+  and .profiles.smTypedCoerce.files >= 1 and .profiles.smTypedCoerce.variants == 2 * .profiles.smTypedCoerce.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -2093,6 +2098,8 @@ def functionsAndEnvironments:
   and .profiles.intlSpeed.files >= 3 and .profiles.intlSpeed.variants == 2 * .profiles.intlSpeed.files
   and .profiles.intlSpeedParts.files >= 3 and .profiles.intlSpeedParts.variants == 2 * .profiles.intlSpeedParts.files
   and .profiles.intlSpeedMeter.files >= 1 and .profiles.intlSpeedMeter.variants == 2 * .profiles.intlSpeedMeter.files
+  and .profiles.intlSpeedSpacing.files >= 2 and .profiles.intlSpeedSpacing.variants == 2 * .profiles.intlSpeedSpacing.files
+  and .profiles.intlSpeedSpacingParts.files >= 2 and .profiles.intlSpeedSpacingParts.variants == 2 * .profiles.intlSpeedSpacingParts.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files

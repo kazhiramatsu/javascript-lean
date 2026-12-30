@@ -20,6 +20,18 @@ example : propertyChain wide "run();" withType = none := by kernel_rfl
 example : propertyChain wide "" (withType ++ "mutate();") = none := by kernel_rfl
 example : propertyChain (wide ++ "/extra") "" withType = none := by kernel_rfl
 
+def accessor := "verifyProperty(Date.prototype,Symbol.toPrimitive,{writable:false,enumerable:false,configurable:true});"
+def protocol := "verifyProperty(String.prototype,Symbol.iterator,{writable:true,enumerable:false,configurable:true});"
+def tagged := "assert.sameValue(typeof String.prototype[Symbol.iterator],'function');" ++ protocol
+def hasTest := "assert.sameValue(typeof Function.prototype[Symbol.hasInstance],'function');verifyProperty(Function.prototype,Symbol.hasInstance,{writable:false,enumerable:false,configurable:false});"
+
+example : propertyChain "accessorSurface" "" accessor = some "accessorSurface" := by kernel_rfl
+example : propertyChain "protocolProperty" "" protocol = some "protocolProperty" := by kernel_rfl
+example : propertyChain "accessorSurface" "" hasTest = some "intrinsicVerify" := by kernel_rfl
+example : propertyChain "protocolProperty" "" tagged = some "intrinsicVerify" := by kernel_rfl
+example : propertyChain "protocolProperty" "call();" tagged = none := by kernel_rfl
+example : propertyChain "accessorSurface" "" (hasTest ++ "call();") = none := by kernel_rfl
+
 end JsProof.Discovery.PropertyExamples
 
 #print axioms JsProof.Discovery.PropertyExamples.primaryFirst

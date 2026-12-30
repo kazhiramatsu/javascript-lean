@@ -1,6 +1,7 @@
 import Test262DateOffsetGrid
 import Test262DateFieldThrow
 import Test262DatePeerCopy
+import Test262DateDefaultRows
 import Test262DateInheritedProperty
 import Test262DateObjectIdentity
 import Test262DateAppearance
@@ -440,6 +441,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := DatePeerCopy.lexAll body | none
     let p ← DatePeerCopy.parse ts
     guard (DatePeerCopy.check p)
+    return kind
+  | ["dateDefaultRows"] => do
+    guard (headerOK header)
+    let .ok ts := DateDefaultRows.lexAll body | none
+    let p ← DateDefaultRows.parse ts
+    guard (DateDefaultRows.check p)
     return kind
   | _ => none
 
