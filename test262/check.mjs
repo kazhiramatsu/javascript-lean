@@ -325,6 +325,7 @@ import { traceIntlUnboundMethods } from "./intl-unbound-methods.mjs";
 import { traceIntlDateErrors } from "./intl-date-errors.mjs";
 import { availabilityMetadata, preflightIntlAvailable, traceIntlAvailable } from "./intl-available.mjs";
 import { preflightIntlSupportedShape, traceIntlSupportedShape } from "./intl-supported-shape.mjs";
+import { traceIntlDigitOptions } from "./intl-digit-options.mjs";
 import { traceIntlBrand } from "./intl-brand.mjs";
 import { splitPowers, requireSplitPowers } from "./string-split-power.mjs";
 import { searchPowers, requirePower } from "./search-power.mjs";
@@ -5893,8 +5894,21 @@ const modules = [
   "Test262TemporalZonedEventsCheck", "Test262TemporalZonedEventsRealm",
   "Test262TemporalZonedEventsCall", "Test262TemporalZonedEventsExecute",
   "Test262TemporalZonedEvents",
+  "ObjectRegExpFrozen", "Test262RegExpFrozenRealm", "Test262RegExpFrozenProbe",
+  "Test262RegExpFrozenThrow", "Test262RegExpFrozenRun", "Test262RegExpFrozenRead",
+  "Test262RegExpFrozen",
+  "ObjectIntlDigits", "ObjectIntlDigitsRules", "ObjectIntlDigitsDefaults", "ObjectIntlDigitsAccess",
+  "ObjectIntlDigitsLiteral", "Test262IntlDigitOptionsFrame", "Test262IntlDigitOptionsValues",
+  "Test262IntlDigitOptionsCalls", "Test262IntlDigitOptionsMoney", "Test262IntlDigitOptionsSyntax",
+  "Test262IntlDigitOptionsRead", "Test262IntlDigitOptionsRun", "Test262IntlDigitOptions",
+  "Test262AnnexEscapeHooksObject", "Test262AnnexEscapeHooksCalls", "Test262AnnexEscapeHooksProgram",
+  "Test262AnnexEscapeHooksRead", "Test262AnnexEscapeHooks",
 ];
 const checks = [
+  "Test262AnnexEscapeHooksTests",
+  "Test262IntlDigitOptionsTests",
+  "Test262RegExpFrozenAudit", "Test262RegExpFrozenBoundary", "Test262RegExpFrozenOrdinary",
+  "Test262RegExpFrozenWrong",
   "Test262TemporalZonedEventsTests",
   "Test262IntlSupportedShapeTests",
   "Test262AnnexEscapeSurfaceTests",
@@ -8852,6 +8866,7 @@ const profiles = {
   annexEscapeScalar: { phase: "positive", template: "AnnexEscapeScalar" },
   annexEscapeSurface: { phase: "positive", template: "AnnexEscapeSurface", includes: ["isConstructor.js"] },
   annexEscapeSurfaceProperty: { phase: "positive", template: "AnnexEscapeSurfaceProperty", includes: ["propertyHelper.js"] },
+  annexEscapeHooks: { phase: "positive", template: "AnnexEscapeHooks" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -10051,6 +10066,7 @@ const profiles = {
   intlAvailableHelper: { phase: "positive", template: "IntlAvailableHelper", includes: ["testIntl.js"] },
   intlSupportedShape: { phase: "positive", template: "IntlSupportedShape", includes: ["propertyHelper.js"] },
   intlSupportedSpecific: { phase: "positive", template: "IntlSupportedSpecific", includes: ["compareArray.js"] },
+  intlDigitOptions: { phase: "positive", template: "IntlDigitOptions" },
   intlProperty: { phase: "positive", template: "IntlProperty", includes: ["propertyHelper.js"] },
   arrayPrepare: { phase: "positive", template: "ArrayPrepare" },
   regExpWide: { phase: "positive", template: "RegExpWide" },
@@ -10454,6 +10470,7 @@ const profiles = {
   regExpCallableResult: { phase: "positive", template: "RegExpCallableResult" },
   regExpExecFallback: { phase: "positive", template: "RegExpExecFallback" },
   regExpExecIdentity: { phase: "positive", template: "RegExpExecIdentity" },
+  regExpFrozen: { phase: "positive", template: "RegExpFrozen" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -11183,6 +11200,12 @@ function methodEdition(path) {
 }
 
 const intlFeaturePaths = new Map([
+  ["test/intl402/NumberFormat/constructor-roundingIncrement-invalid.js","intlDigitOptions"],
+  ["test/intl402/NumberFormat/dft-currency-mnfd-range-check-mxfd.js","intlDigitOptions"],
+  ["test/intl402/NumberFormat/throws-for-maximumFractionDigits-over-limit.js","intlDigitOptions"],
+  ["test/intl402/NumberFormat/throws-for-maximumFractionDigits-under-limit.js","intlDigitOptions"],
+  ["test/intl402/NumberFormat/throws-for-minimumFractionDigits-over-limit.js","intlDigitOptions"],
+  ["test/intl402/NumberFormat/throws-for-minimumFractionDigits-under-limit.js","intlDigitOptions"],
   ["test/intl402/ListFormat/constructor/supportedLocalesOf/result-type.js","intlSupportedShape"],
   ["test/intl402/RelativeTimeFormat/constructor/supportedLocalesOf/result-type.js","intlSupportedShape"],
   ["test/intl402/Segmenter/constructor/supportedLocalesOf/result-type.js","intlSupportedShape"],
@@ -11513,7 +11536,7 @@ const intlFeaturePaths = new Map([
   ["test/intl402/PluralRules/undefined-newtarget-throws.js","intlConstructionHelper"],
 ]);
 const intlFeatureProfiles = new Set(intlFeaturePaths.values());
-const intlProfiles = new Set(["intlSupportedShape","intlSupportedSpecific","intlAvailable","intlAvailableHelper","intlDateErrors","intlUnboundMethods","intlInvalidOptions","intlReceiverCalls","intlRangeErrors","intlResultOrder","intlResultOrderExtensions","intlResultOrderMatched","intlResultOrderNotation","intlLocaleLength","intlLocaleLengthArray","intlInstance","intlPoisonTarget","intlSegmentIndex","intlSegments","intlSegmentsProperty","intlFallback","intlFallbackProperty","intlFallbackRealm","intlLegacy","intlIterable","intlIterableArray","intlTaintedIndex","intlSupportedOptions","intlSupportedDefault","intlSupportedLists","intlCanonicalReturn","intlCanonicalReturnArray","intlCanonicalReturnProperty","intlCanonicalEffects","intlCanonicalEffectsArray","intlCanonical","intlCanonicalArray","intlRelativeMatch","intlRelative","intlSupportedEmpty","intlSupportedEmptyArray","intlLocaleRange","intlLocaleRangeWeek","intlLocaleRangeVariants","intlLanguageTags","intlLanguageTagsTable","intlLocaleErrors","intlDisplayErrors","intlResolved","intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
+const intlProfiles = new Set(["intlDigitOptions","intlSupportedShape","intlSupportedSpecific","intlAvailable","intlAvailableHelper","intlDateErrors","intlUnboundMethods","intlInvalidOptions","intlReceiverCalls","intlRangeErrors","intlResultOrder","intlResultOrderExtensions","intlResultOrderMatched","intlResultOrderNotation","intlLocaleLength","intlLocaleLengthArray","intlInstance","intlPoisonTarget","intlSegmentIndex","intlSegments","intlSegmentsProperty","intlFallback","intlFallbackProperty","intlFallbackRealm","intlLegacy","intlIterable","intlIterableArray","intlTaintedIndex","intlSupportedOptions","intlSupportedDefault","intlSupportedLists","intlCanonicalReturn","intlCanonicalReturnArray","intlCanonicalReturnProperty","intlCanonicalEffects","intlCanonicalEffectsArray","intlCanonical","intlCanonicalArray","intlRelativeMatch","intlRelative","intlSupportedEmpty","intlSupportedEmptyArray","intlLocaleRange","intlLocaleRangeWeek","intlLocaleRangeVariants","intlLanguageTags","intlLanguageTagsTable","intlLocaleErrors","intlDisplayErrors","intlResolved","intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
 
 function validateIntl(row,profile) {
   if (intlFeaturePaths.has(row.path) || intlFeatureProfiles.has(profile))
@@ -11631,6 +11654,11 @@ function validateIntl(row,profile) {
   }
   if (["intlAvailable","intlAvailableHelper","intlSupportedShape","intlSupportedSpecific"].includes(profile)) {
     return availabilityMetadata(row,profile);
+  }
+  if (profile === "intlDigitOptions") {
+    assert.deepEqual(row.features,row.path.endsWith("/constructor-roundingIncrement-invalid.js") ? ["Intl.NumberFormat-v3"] : [],row.path);
+    assert.deepEqual(row.flags,[],row.path);
+    return;
   }
   if (profile === "intlInstance") {
     assert.deepEqual(row.features,row.path.startsWith("test/intl402/DisplayNames/") ? ["Intl.DisplayNames"] : [],row.path);
@@ -11854,6 +11882,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/staging/sm/RegExp/lastIndex-nonwritable.js","regExpFrozen"],
   ["test/staging/sm/RegExp/RegExpExec-return.js","regExpExecIdentity"],
   ["test/staging/sm/RegExp/RegExpExec-exec.js","regExpExecFallback"],
   ["test/staging/sm/RegExp/RegExpExec-exec-type-check.js","regExpCallableResult"],
@@ -12463,6 +12492,7 @@ const integrityTargets = new Map([
 ]);
 const integrityProfiles = new Set(integrityTargets.values());
 const patternFeatures = new Map([
+  ["regExpFrozen",[]],
   ["regExpExecIdentity",[]],
   ["regExpExecFallback",[]],
   ["regExpCallableResult",[]],
@@ -13939,6 +13969,7 @@ export function observe({ row, source, profile }, harness) {
         if (supportedShape) {
           assert.deepEqual(traceIntlSupportedShape(realm(row,harness),script,row.path),supportedShape,row.path);
         }
+        if (profile === "intlDigitOptions") traceIntlDigitOptions(realm(row,harness),script,row.path);
         if (profile === "intlBrand") traceIntlBrand(realm(row,harness),script,row.path);
         verifyFlow?.(result);
         verifyLoop?.(result);
@@ -15225,6 +15256,7 @@ export function selectorFor(kind) {
   if (kind === "annexEscape") return "test262/SuggestScalar.lean";
   if (kind === "annexEscapeScalar") return "test262/SuggestScalar.lean";
   if (["annexEscapeSurface","annexEscapeSurfaceProperty"].includes(kind)) return "test262/SuggestScalar.lean";
+  if (kind === "annexEscapeHooks") return "test262/SuggestScalar.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";

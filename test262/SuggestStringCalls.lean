@@ -70,6 +70,7 @@ import Test262RegExpReplaceCounter
 import Test262RegExpCallableResult
 import Test262RegExpExecFallback
 import Test262RegExpExecIdentity
+import Test262RegExpFrozen
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -521,6 +522,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := RegExpExecIdentity.lexAll body | none
     let p ← RegExpExecIdentity.parse ts
     guard (RegExpExecIdentity.check p)
+    return kind
+  | ["regExpFrozen"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpFrozen.lexAll body | none
+    let p ← RegExpFrozen.parse ts
+    guard (RegExpFrozen.check p)
     return kind
   | _ => none
 
