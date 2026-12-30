@@ -7,6 +7,7 @@ import { exportConflict, validateExport } from "./source-native.mjs";
 import { queueCoverage } from "./queue-proofs.mjs";
 import { classLabelDifferences, validateClassLabelDifference } from "./class-labels.mjs";
 import { globalBridgeDifferencePaths, validateGlobalBridgeDifference } from "./global-bridge-difference.mjs";
+import { intlSignPartsSite, intlSignPartsMetadata } from "./intl-sign-parts.mjs";
 import { intlSignSite, intlSignMetadata } from "./intl-sign.mjs";
 import { numeralSite, numeralMetadata } from "./intl-numeral.mjs";
 import { catalogNumbers } from "./intl-catalog-numbers.mjs";
@@ -283,7 +284,9 @@ const measuredProfiles = [
   [decimalRoundSite, ["intlDecimalRound"], decimalRoundMetadata, "decimalRounding"],
   [availabilityProfile, ["intlAvailable","intlAvailableHelper","intlSupportedShape","intlSupportedSpecific"],
     availabilityMetadata, "localeAvailability"],
-  [intlSignSite, ["intlSign"], intlSignMetadata, "signPatterns"],
+  [path => intlSignSite(path) || intlSignPartsSite(path), ["intlSign","intlSignParts"],
+    (row,profile) => (intlSignSite(row.path) ? intlSignMetadata : intlSignPartsMetadata)(row,profile),
+    "signPatterns"],
   [numeralSite, ["intlNumeral"], numeralMetadata, "numeralData"],
   [catalogDisplaySite, ["intlCatalogDisplayHelper"], catalogDisplayMetadata, "catalogData"],
   [catalogEntrySite, ["intlCatalogEntry","intlCatalogEntryHelper"], catalogEntryMetadata, "catalogData"],

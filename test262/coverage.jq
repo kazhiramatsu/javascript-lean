@@ -32,8 +32,9 @@ def summaryAndTools:
   and .summary.regionData == {files:11,variants:22}
   and .summary.regionData.files == .profiles.intlRegion.files
   and .summary.regionData.variants == .profiles.intlRegion.variants
-  and .summary.signPatterns == {files:21,variants:42}
-  and .summary.signPatterns == (.profiles.intlSign | {files,variants})
+  and .summary.signPatterns == {files:41,variants:82}
+  and .summary.signPatterns.files == (.profiles.intlSign.files + .profiles.intlSignParts.files)
+  and .summary.signPatterns.variants == (.profiles.intlSign.variants + .profiles.intlSignParts.variants)
   and .summary.numeralData == {files:6,variants:12}
   and .summary.numeralData.files == .profiles.intlNumeral.files
   and .summary.numeralData.variants == .profiles.intlNumeral.variants
@@ -1251,6 +1252,10 @@ def regularExpressionsAndScopes:
   and .profiles.harnessTyped.files >= 1 and .profiles.harnessTyped.variants == 2 * .profiles.harnessTyped.files
   and .profiles.harnessRoster.files >= 1 and .profiles.harnessRoster.variants == 2 * .profiles.harnessRoster.files
   and .profiles.harnessColumns.files >= 1 and .profiles.harnessColumns.variants == 2 * .profiles.harnessColumns.files
+  and .profiles.harnessFactsHex.files >= 1 and .profiles.harnessFactsHex.variants == 2 * .profiles.harnessFactsHex.files
+  and .profiles.harnessFactsNaN.files >= 1 and .profiles.harnessFactsNaN.variants == 2 * .profiles.harnessFactsNaN.files
+  and .profiles.harnessFactsLimit.files >= 1 and .profiles.harnessFactsLimit.variants == 2 * .profiles.harnessFactsLimit.files
+  and .profiles.harnessFactsLocale.files >= 1 and .profiles.harnessFactsLocale.variants == 2 * .profiles.harnessFactsLocale.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -1507,6 +1512,7 @@ def functionsAndEnvironments:
   and .profiles.intlLocaleSlotArray.files >= 1 and .profiles.intlLocaleSlotArray.variants == 2 * .profiles.intlLocaleSlotArray.files
   and .profiles.intlLocaleOriginal.files >= 5 and .profiles.intlLocaleOriginal.variants == 2 * .profiles.intlLocaleOriginal.files
   and .profiles.intlSign.files >= 21 and .profiles.intlSign.variants == 2 * .profiles.intlSign.files
+  and .profiles.intlSignParts.files >= 20 and .profiles.intlSignParts.variants == 2 * .profiles.intlSignParts.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files
@@ -1954,6 +1960,7 @@ def callbacksAndDescriptors:
   and .profiles.stringLookahead.files >= 1 and .profiles.stringLookahead.variants == 2 * .profiles.stringLookahead.files
   and .profiles.stringSearchUnits.files >= 1 and .profiles.stringSearchUnits.variants == 2 * .profiles.stringSearchUnits.files
   and .profiles.stringSpaceTrim.files >= 1 and .profiles.stringSpaceTrim.variants == 2 * .profiles.stringSpaceTrim.files
+  and .profiles.regExpNewTarget.files >= 1 and .profiles.regExpNewTarget.variants == 2 * .profiles.regExpNewTarget.files
   and .profiles.descriptorFlow.files >= 18 and .profiles.descriptorFlow.variants == 2 * .profiles.descriptorFlow.files
   and .profiles.descriptorFlowHelper.files >= 14 and .profiles.descriptorFlowHelper.variants == 2 * .profiles.descriptorFlowHelper.files
   and .profiles.statementPair.files >= 32 and .profiles.statementPair.variants == 2 * .profiles.statementPair.files
@@ -3355,7 +3362,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 14405 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 14419 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1

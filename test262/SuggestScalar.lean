@@ -68,6 +68,7 @@ import Test262HarnessProxy
 import Test262HarnessTyped
 import Test262HarnessRoster
 import Test262HarnessColumns
+import Test262HarnessFacts
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -742,6 +743,30 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := HarnessColumns.lex body | none
     let p ← HarnessColumns.parse ts
     guard (HarnessColumns.approved p)
+    return kind
+  | ["harnessFactsHex"] => do
+    guard (headerOK header)
+    let .ok ts := HarnessFacts.lex body | none
+    let p ← HarnessFacts.parse ts
+    guard (HarnessFacts.approved .hex p)
+    return kind
+  | ["harnessFactsNaN"] => do
+    guard (headerOK header)
+    let .ok ts := HarnessFacts.lex body | none
+    let p ← HarnessFacts.parse ts
+    guard (HarnessFacts.approved .nans p)
+    return kind
+  | ["harnessFactsLimit"] => do
+    guard (headerOK header)
+    let .ok ts := HarnessFacts.lex body | none
+    let p ← HarnessFacts.parse ts
+    guard (HarnessFacts.approved .limit p)
+    return kind
+  | ["harnessFactsLocale"] => do
+    guard (headerOK header)
+    let .ok ts := HarnessFacts.lex body | none
+    let p ← HarnessFacts.parse ts
+    guard (HarnessFacts.approved .locale p)
     return kind
   | _ => none
 

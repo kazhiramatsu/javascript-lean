@@ -54438,5 +54438,42 @@
     "test/intl402/NumberFormat/prototype/format/signDisplay-negative-zh-TW.js",
     "test/intl402/NumberFormat/prototype/format/signDisplay-rounding.js",
     "test/intl402/NumberFormat/prototype/format/signDisplay-zh-TW.js"
+  ],
+  "intlSignParts": [
+    "test/intl402/NumberFormat/prototype/formatToParts/signDisplay-currency-de-DE.js",
+    "test/intl402/NumberFormat/prototype/formatToParts/signDisplay-currency-en-US.js",
+    "test/intl402/NumberFormat/prototype/formatToParts/signDisplay-currency-ja-JP.js",
+    "test/intl402/NumberFormat/prototype/formatToParts/signDisplay-currency-ko-KR.js",
+    "test/intl402/NumberFormat/prototype/formatToParts/signDisplay-currency-zh-TW.js",
+    "test/intl402/NumberFormat/prototype/formatToParts/signDisplay-de-DE.js",
+    "test/intl402/NumberFormat/prototype/formatToParts/signDisplay-en-US.js",
+    "test/intl402/NumberFormat/prototype/formatToParts/signDisplay-ja-JP.js",
+    "test/intl402/NumberFormat/prototype/formatToParts/signDisplay-ko-KR.js",
+    "test/intl402/NumberFormat/prototype/formatToParts/signDisplay-negative-currency-de-DE.js",
+    "test/intl402/NumberFormat/prototype/formatToParts/signDisplay-negative-currency-en-US.js",
+    "test/intl402/NumberFormat/prototype/formatToParts/signDisplay-negative-currency-ja-JP.js",
+    "test/intl402/NumberFormat/prototype/formatToParts/signDisplay-negative-currency-ko-KR.js",
+    "test/intl402/NumberFormat/prototype/formatToParts/signDisplay-negative-currency-zh-TW.js",
+    "test/intl402/NumberFormat/prototype/formatToParts/signDisplay-negative-de-DE.js",
+    "test/intl402/NumberFormat/prototype/formatToParts/signDisplay-negative-en-US.js",
+    "test/intl402/NumberFormat/prototype/formatToParts/signDisplay-negative-ja-JP.js",
+    "test/intl402/NumberFormat/prototype/formatToParts/signDisplay-negative-ko-KR.js",
+    "test/intl402/NumberFormat/prototype/formatToParts/signDisplay-negative-zh-TW.js",
+    "test/intl402/NumberFormat/prototype/formatToParts/signDisplay-zh-TW.js"
+  ],
+  "regExpNewTarget": [
+    "test/staging/sm/RegExp/constructor-ordering-2.js"
+  ],
+  "harnessFactsHex": [
+    "test/harness/decimalToHexString.js"
+  ],
+  "harnessFactsNaN": [
+    "test/harness/nans.js"
+  ],
+  "harnessFactsLimit": [
+    "test/harness/tcoHelper.js"
+  ],
+  "harnessFactsLocale": [
+    "test/harness/testIntl-getLocaleBaseName.js"
   ]
 }

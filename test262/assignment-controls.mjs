@@ -800,6 +800,7 @@ export function compareAssignments(harness) {
     ["StringLookahead",4,3,false],
     ["StringSearchUnits",4,3,false],
     ["StringSpaceTrim",4,3,false],
+    ["RegExpNewTarget",4,3,false],
     ["DescriptorDiagnostic",2,2,"properties"],
   ]) {
     for (const [suffix, total, valid, include = helper] of [

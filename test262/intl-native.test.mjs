@@ -1,10 +1,28 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { ordinaryScript, observe, route, suggestionInputs } from "./check.mjs";
+import { preflightIntlSign } from "./intl-sign.mjs";
 import { coverage } from "./coverage.mjs";
 import { noDiagnostic } from "./inventory.mjs";
 import { intlEmptyPluralPath, intlResultOrderPath, intlVariantsPath, kernelLocale, intlLocalePath, intlPluralPath, intlPluralOrderPath, intlOptionRoute } from "./intl-native.mjs";
 import targets from "./targets.json" with { type:"json" };
+
+test("accounting is still required when positive or negative signs are visible", () => {
+  const path = "test/intl402/NumberFormat/prototype/format/signDisplay-currency-en-US.js";
+  function probe(info) {
+    class NumberFormat extends Intl.NumberFormat {
+      resolvedOptions() {
+        const values = super.resolvedOptions();
+        return {...values,currencySign:info(values.signDisplay)};
+      }
+    }
+    preflightIntlSign({Intl:{NumberFormat},Object,Array},path);
+  }
+  probe(()=>"accounting");
+  probe(mode=>mode==="never"?"standard":"accounting");
+  assert.throws(()=>probe(()=>"standard"));
+  assert.throws(()=>probe(mode=>mode==="never"?"unknown":"accounting"));
+});
 
 test("sign display binds the locale data, exact feature and both modes", () => {
   const path = "test/intl402/NumberFormat/prototype/format/signDisplay-currency-de-DE.js";
@@ -19,6 +37,7 @@ test("sign display binds the locale data, exact feature and both modes", () => {
   for (const change of [{sha256:""},{features:["Intl.NumberFormat-v3"]},{modes:["strict"]}])
     assert.throws(()=>route({...row,...change},profile));
   assert.throws(()=>coverage(inventory,[{...proof,profile:"intlNumeral"}]));
+  assert.throws(()=>coverage(inventory,[{...proof,profile:"intlSignParts"}]));
 });
 
 test("only RFC-dependent transformed extensions contribute to the grammar counter", () => {
