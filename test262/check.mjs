@@ -106,6 +106,7 @@ import { roundUnitsSite } from "./temporal-round-units.mjs";
 import { shorthandSite } from "./temporal-shorthand.mjs";
 import { stepRoundSite } from "./temporal-step-round.mjs";
 import { calendarMismatchSite } from "./temporal-calendar-mismatch.mjs";
+import { weekFieldsSite } from "./temporal-week-fields.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -6042,8 +6043,18 @@ const modules = [
   "Test262RegExpSplitOvershootMatcher", "Test262RegExpSplitOvershootBuild",
   "Test262RegExpSplitOvershootSplit", "Test262RegExpSplitOvershootRun",
   "Test262RegExpSplitOvershootRead", "Test262RegExpSplitOvershoot",
+  "Test262TemporalWeekFieldsRecord", "Test262TemporalWeekFieldsGetter",
+  "Test262TemporalWeekFieldsLoop", "Test262TemporalWeekFieldsRead",
+  "Test262TemporalWeekFieldsRun", "Test262TemporalWeekFields",
+  "Test262RegExpSplitInheritedMove", "Test262RegExpSplitInheritedChange",
+  "Test262RegExpSplitInheritedClone", "Test262RegExpSplitInheritedInvoke",
+  "Test262RegExpSplitInheritedFrame", "Test262RegExpSplitInheritedRun",
+  "Test262RegExpSplitInheritedRead", "Test262RegExpSplitInherited",
 ];
 const checks = [
+  "Test262RegExpSplitInheritedAudit", "Test262RegExpSplitInheritedBoundary",
+  "Test262RegExpSplitInheritedOrdinary", "Test262RegExpSplitInheritedWrong",
+  "Test262TemporalWeekFieldsTests",
   "Test262RegExpSplitOvershootAudit", "Test262RegExpSplitOvershootBoundary",
   "Test262RegExpSplitOvershootOrdinary", "Test262RegExpSplitOvershootWrong",
   "Test262AsyncLinesTests",
@@ -9758,6 +9769,7 @@ const profiles = {
   temporalStepRoundHelper: { phase: "positive", template: "TemporalStepRoundHelper", includes: ["temporalHelpers.js"] },
   temporalStepRound: { phase: "positive", template: "TemporalStepRound" },
   temporalCalendarMismatch: { phase: "positive", template: "TemporalCalendarMismatch" },
+  temporalWeekFields: { phase: "positive", template: "TemporalWeekFields" },
   temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
   temporalPrecisionCompare: { phase: "positive", template: "TemporalPrecisionCompare", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
@@ -10706,6 +10718,7 @@ const profiles = {
   regExpSplitIsRegExp: { phase: "positive", template: "RegExpSplitIsRegExp" },
   regExpSplitBorrowed: { phase: "positive", template: "RegExpSplitBorrowed", includes: ["compareArray.js"] },
   regExpSplitOvershoot: { phase: "positive", template: "RegExpSplitOvershoot" },
+  regExpSplitInherited: { phase: "positive", template: "RegExpSplitInherited", includes: ["compareArray.js"] },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   tailPositionStrict: { phase: "positive", template: "TailPositionStrict", includes: ["tcoHelper.js"] },
@@ -12209,6 +12222,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/staging/sm/RegExp/split-flags-on-obj.js","regExpSplitInherited"],
   ["test/staging/sm/RegExp/split-invalid-lastIndex.js","regExpSplitOvershoot"],
   ["test/staging/sm/RegExp/split-obj.js","regExpSplitBorrowed"],
   ["test/staging/sm/RegExp/split-prop-access.js","regExpSplitIsRegExp"],
@@ -12835,6 +12849,7 @@ const integrityTargets = new Map([
 ]);
 const integrityProfiles = new Set(integrityTargets.values());
 const patternFeatures = new Map([
+  ["regExpSplitInherited",[]],
   ["regExpSplitOvershoot",[]],
   ["regExpSplitBorrowed",[]],
   ["regExpSplitIsRegExp",[]],
@@ -15601,6 +15616,7 @@ export function selectorFor(kind) {
   if (kind === "temporalShorthand") return "test262/SuggestPrecision.lean";
   if (kind === "temporalStepRound" || kind === "temporalStepRoundHelper") return "test262/SuggestPrecision.lean";
   if (kind === "temporalCalendarMismatch") return "test262/SuggestPrecision.lean";
+  if (kind === "temporalWeekFields") return "test262/SuggestPrecision.lean";
   if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPrecisionCompare" || kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
@@ -18188,6 +18204,12 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     }
     if (calendarMismatchSite(row.path)) {
       const {profile} = calendarMismatchSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (weekFieldsSite(row.path)) {
+      const {profile} = weekFieldsSite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;

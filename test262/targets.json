@@ -53808,5 +53808,16 @@
   ],
   "regExpSplitOvershoot": [
     "test/staging/sm/RegExp/split-invalid-lastIndex.js"
+  ],
+  "temporalWeekFields": [
+    "test/intl402/Temporal/PlainDate/prototype/weekOfYear/non-iso-week-of-year.js",
+    "test/intl402/Temporal/PlainDate/prototype/yearOfWeek/non-iso-week-of-year.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/weekOfYear/non-iso-week-of-year.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/yearOfWeek/non-iso-week-of-year.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/weekOfYear/non-iso-week-of-year.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/yearOfWeek/non-iso-week-of-year.js"
+  ],
+  "regExpSplitInherited": [
+    "test/staging/sm/RegExp/split-flags-on-obj.js"
   ]
 }
