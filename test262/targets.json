@@ -56113,5 +56113,8 @@
   ],
   "smSuperProxyChain": [
     "test/staging/sm/class/superPropProxies.js"
+  ],
+  "regExpGuarded": [
+    "test/staging/sm/RegExp/regress-yarr-regexp.js"
   ]
 }

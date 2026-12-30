@@ -188,6 +188,7 @@ import { hashbangScriptPaths, validateHashbangScript, observeHashbangScript } fr
 import { bracedMetadata, bracedProfile, requireBracedPower, traceBraced } from "./unicode-braced.mjs";
 import { splitEvalMetadata, traceSplitEval } from "./string-split-eval.mjs";
 import { pointBulkMetadata, requirePointPower, tracePointBulk } from "./string-point-bulk.mjs";
+import { guardedMetadata, requireGuardedSpelling, traceGuarded } from "./regexp-guarded.mjs";
 import { forcedIndexMetadata, requireForcedPowers, traceForcedIndex } from "./regexp-forced-index.mjs";
 import { pastEndMetadata, requirePastPower, tracePastEnd } from "./regexp-past-end.mjs";
 import { negativeIndexMetadata, requireIndexPowers, traceNegativeIndex } from "./regexp-negative-index.mjs";
@@ -7401,8 +7402,15 @@ const modules = [
   "ObjectIntlLocaleVariantsIndependent", "Test262IntlLocaleVariantsCheck",
   "Test262IntlLocaleVariantsRun", "Test262IntlLocaleVariantsGrid", "Test262IntlLocaleVariantsGroup",
   "Test262IntlLocaleVariantsRead", "Test262IntlLocaleVariants",
+  "Test262RegExpGuardedArray", "Test262RegExpGuardedLiterals", "Test262RegExpGuardedStatement",
+  "Test262RegExpGuardedParser", "Test262RegExpGuardedLookup", "Test262RegExpGuardedMethod",
+  "Test262RegExpGuardedRender", "Test262RegExpGuardedCreate", "Test262RegExpGuardedGuard",
+  "Test262RegExpGuardedRun", "Test262RegExpGuardedRead", "Test262RegExpGuardedChain",
+  "Test262RegExpGuarded",
 ];
 const checks = [
+  "Test262RegExpGuardedAudit", "Test262RegExpGuardedOrdinary", "Test262RegExpGuardedWrong",
+  "Test262RegExpGuardedBoundary",
   "Test262IntlLocaleVariantsTests",
   "Test262SmSuperProxyChainTests",
   "Test262IntlLocaleLegacyTests",
@@ -12992,6 +13000,7 @@ const profiles = {
   stringReplaceStatics: { phase: "positive", template: "StringReplaceStatics" },
   regExpForcedIndex: { phase: "positive", template: "RegExpForcedIndex" },
   regExpPastEnd: { phase: "positive", template: "RegExpPastEnd" },
+  regExpGuarded: { phase: "positive", template: "RegExpGuarded", includes: ["compareArray.js"] },
   regExpPrototypeForeign: { phase: "positive", hosts: 1, template: "RegExpPrototypeForeign" },
   regExpPrototypeSurface: { phase: "positive", template: "RegExpPrototypeSurface", includes: ["compareArray.js"] },
   stringSplitSequence: { phase: "positive", template: "StringSplitSequence", includes: ["compareArray.js"] },
@@ -15093,6 +15102,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/staging/sm/RegExp/regress-yarr-regexp.js","regExpGuarded"],
   ["test/built-ins/RegExp/prototype/exec/failure-lastindex-set.js","regExpPastEnd"],
   ["test/built-ins/RegExp/prototype/Symbol.replace/coerce-lastindex.js","regExpForcedIndex"],
   ["test/staging/sm/String/15.5.4.11-01.js","stringReplaceStatics"],
@@ -15813,6 +15823,7 @@ const integrityTargets = new Map([
 ]);
 const integrityProfiles = new Set(integrityTargets.values());
 const patternFeatures = new Map([
+  ["regExpGuarded",[]],
   ["regExpPastEnd",["exponentiation"]],
   ["regExpForcedIndex",["Symbol.replace"]],
   ["stringReplaceStatics",[]],
@@ -16009,6 +16020,7 @@ export function route(row, profile) {
     if (bracedProfile(profile)) bracedMetadata(row,profile);
     if (profile === "stringSplitEval") splitEvalMetadata(row,profile);
     if (profile === "stringPointBulk") pointBulkMetadata(row,profile);
+    if (profile === "regExpGuarded") guardedMetadata(row,profile);
     if (profile === "regExpForcedIndex") forcedIndexMetadata(row,profile);
     if (profile === "regExpPastEnd") pastEndMetadata(row,profile);
     if (profile === "regExpNegativeIndex") negativeIndexMetadata(row,profile);
@@ -17531,6 +17543,7 @@ export function observe({ row, source, profile }, harness) {
         if (profile === "stringSplitPower") requireSplitPowers(ctx,row.path);
         if (bracedProfile(profile)) requireBracedPower(ctx,row.path);
         if (profile === "stringPointBulk") requirePointPower(ctx);
+        if (profile === "regExpGuarded") requireGuardedSpelling(ctx);
         if (profile === "regExpForcedIndex") requireForcedPowers(ctx);
         if (profile === "regExpPastEnd") requirePastPower(ctx);
         if (profile === "regExpNegativeIndex") requireIndexPowers(ctx);
@@ -17589,6 +17602,10 @@ export function observe({ row, source, profile }, harness) {
         if (profile === "stringPointBulk") {
           assert.equal(result,undefined,row.path);
           tracePointBulk(realm(row,harness),script);
+        }
+        if (profile === "regExpGuarded") {
+          assert.equal(result,undefined,row.path);
+          traceGuarded(realm(row,harness),script);
         }
         if (profile === "regExpForcedIndex") {
           assert.equal(result,undefined,row.path);
@@ -19948,7 +19965,8 @@ export function selectorFor(kind) {
          "regExpFoldEdge","regExpFoldMatrix","regExpFoldIntervals","regExpCaseProbe",
          "regExpCaseTable"].includes(kind))
       return "test262/SuggestRegExpUnicode.lean";
-    if (["regExpLocked","regExpForeignStatic","regExpExecColumns","regExpShadowDescriptor",
+    if (["regExpGuarded",
+         "regExpLocked","regExpForeignStatic","regExpExecColumns","regExpShadowDescriptor",
          "regExpBufferQuantifier","regExpEvalInvalid","regExpEvalMath","stringReplaceStatics",
          "regExpForcedIndex","regExpPastEnd","regExpPrototypeForeign","regExpPrototypeSurface",
          "regExpInstanceStorage","regExpNegativeIndex"].includes(kind))
