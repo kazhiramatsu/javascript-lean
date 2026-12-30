@@ -23,6 +23,7 @@ import { checkPreviousResolution, numberCatalogMetadata, observeNumberCatalog } 
 import { preflightIntlEmptyOptions, traceIntlEmptyOptions, emptyOptionsCompletion } from "./intl-empty-options.mjs";
 import { preflightIntlPluralNotation, traceIntlPluralNotation, intlPluralNotationCount } from "./intl-plural-notation.mjs";
 import { preflightIntlPluralProperties, traceIntlPluralProperties } from "./intl-plural-properties.mjs";
+import { preflightIntlPluralFrench, traceIntlPluralFrench } from "./intl-plural-french.mjs";
 import { intlPluralProfile, intlOptionMetadata } from "./intl-native.mjs";
 import { traceIntlOptions } from "./intl-options.mjs";
 import { upsertMetadata } from "./upsert.mjs";
@@ -125,6 +126,7 @@ import { newRequiredSite, observeNewRequired } from "./temporal-new-required.mjs
 import { parametersSite, observeParameters } from "./temporal-parameters.mjs";
 import { gregorianSite, observeGregorian } from "./temporal-gregorian.mjs";
 import { partialSite, observePartial } from "./temporal-partial.mjs";
+import { partialAccessSite, observePartialAccess } from "./temporal-partial-access.mjs";
 import { precisionSite, observePrecision } from "./temporal-precision.mjs";
 import { durationOperandSite, observeDurationOperand } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite, observeFractionalFields } from "./temporal-fractional-fields.mjs";
@@ -276,6 +278,7 @@ const profiles = {
   temporalParameters: ["temporalHelpers.js"],
   temporalGregorian: [],
   temporalPartial: [],
+  temporalPartialAccess: [],
   temporalPrecision: [],
   temporalPrecisionHelper: ["temporalHelpers.js"],
   temporalPrecisionCompare: ["compareArray.js","temporalHelpers.js"],
@@ -710,6 +713,10 @@ export function temporalMetadata(row,profile) {
     const site = partialSite(path);
     assert.equal(site?.profile,profile,path);
     assert.deepEqual(row.features,site.features,path);
+  } else if (partialAccessSite(path) || profile === "temporalPartialAccess") {
+    const site = partialAccessSite(path);
+    assert.equal(site?.profile,profile,path);
+    assert.deepEqual(row.features,site.features,path);
   } else if (precisionSite(path) || profile === "temporalPrecisionCompare" || profile === "temporalPrecision" || profile === "temporalPrecisionHelper") {
     const site = precisionSite(path);
     assert.equal(site?.profile,profile,path);
@@ -1032,6 +1039,10 @@ if (process.argv[1] === entry) {
           const locale = preflightIntlPluralProperties(ctx,row.path);
           assert.equal(script.runInContext(ctx,{timeout:3000}),true,row.path);
           assert.equal(traceIntlPluralProperties(initialized(row),script,row.path,locale),10,row.path);
+        } else if (plural && item.profile === "intlPluralFrench") {
+          assert.equal(preflightIntlPluralFrench(ctx,row.path),6,row.path);
+          assert.equal(script.runInContext(ctx,{timeout:3000}),undefined,row.path);
+          assert.equal(traceIntlPluralFrench(initialized(row),script,row.path),6,row.path);
         } else if (plural && item.profile === "intlEmptyOptionsPlural") {
           const n = preflightIntlEmptyOptions(ctx,row.path);
           emptyOptionsCompletion(ctx,row.path,script.runInContext(ctx,{timeout:1000}));
@@ -1200,6 +1211,7 @@ if (process.argv[1] === entry) {
           if (item.profile === "temporalParameters") observeParameters(row,script,initialized(row));
           if (item.profile === "temporalGregorian") observeGregorian(row,script,initialized(row));
           if (item.profile === "temporalPartial") observePartial(row,script,initialized(row));
+          if (item.profile === "temporalPartialAccess") observePartialAccess(row,script,initialized(row));
           if (item.profile === "temporalUnitOrder") observeUnitOrder(row,script,initialized(row));
           if (["temporalPrecision","temporalPrecisionHelper","temporalPrecisionCompare"].includes(item.profile))
             observePrecision(row,script,initialized(row));
