@@ -51825,6 +51825,7 @@
   "intlConstruction": [
     "test/intl402/DisplayNames/ctor-default-prototype.js",
     "test/intl402/DisplayNames/undefined-newtarget-throws.js",
+    "test/intl402/DurationFormat/extensibility.js",
     "test/intl402/DurationFormat/newtarget-undefined.js",
     "test/intl402/DurationFormat/prototype.js",
     "test/intl402/ListFormat/constructor/constructor/newtarget-undefined.js",
@@ -54855,5 +54856,193 @@
     "test/intl402/BigInt/prototype/toLocaleString/throws-same-exceptions-as-NumberFormat.js",
     "test/intl402/Number/prototype/toLocaleString/throws-same-exceptions-as-NumberFormat.js",
     "test/intl402/String/prototype/localeCompare/throws-same-exceptions-as-Collator.js"
+  ],
+  "smGeneratorJob": [
+    "test/staging/sm/AsyncGenerators/async-generator-declaration-in-modules.js"
+  ],
+  "intlDateReceiver": [
+    "test/intl402/Date/prototype/this-value-invalid-date.js",
+    "test/intl402/Date/prototype/this-value-non-date.js"
+  ],
+  "smFinally": [
+    "test/staging/sm/generators/return-finally.js"
+  ],
+  "temporalOverflowRead": [
+    "test/built-ins/Temporal/PlainDate/from/observable-get-overflow-argument-primitive.js",
+    "test/built-ins/Temporal/PlainDate/from/observable-get-overflow-argument-string-invalid.js",
+    "test/built-ins/Temporal/PlainDateTime/from/observable-get-overflow-argument-primitive.js",
+    "test/built-ins/Temporal/PlainDateTime/from/observable-get-overflow-argument-string-invalid.js",
+    "test/built-ins/Temporal/PlainMonthDay/from/observable-get-overflow-argument-primitive.js",
+    "test/built-ins/Temporal/PlainMonthDay/from/observable-get-overflow-argument-string-invalid.js",
+    "test/built-ins/Temporal/PlainTime/from/observable-get-overflow-argument-string-invalid.js",
+    "test/built-ins/Temporal/PlainYearMonth/from/observable-get-overflow-argument-primitive.js",
+    "test/built-ins/Temporal/PlainYearMonth/from/observable-get-overflow-argument-string-invalid.js",
+    "test/built-ins/Temporal/ZonedDateTime/from/observable-get-overflow-argument-primitive.js",
+    "test/built-ins/Temporal/ZonedDateTime/from/observable-get-overflow-argument-string-invalid.js"
+  ],
+  "stringSplitSequence": [
+    "test/staging/sm/String/split-01.js"
+  ],
+  "intlDateMirror": [
+    "test/intl402/Date/prototype/throws-same-exceptions-as-DateTimeFormat.js"
+  ],
+  "intlDateOffset": [
+    "test/intl402/DateTimeFormat/constructor-invalid-offset-timezone.js"
+  ],
+  "intlDateOffsetDifference": [],
+  "smGeneratorObjects": [
+    "test/staging/sm/generators/objects.js"
+  ],
+  "intlDateConflict": [
+    "test/intl402/DateTimeFormat/constructor-options-invalid-explicit-components.js",
+    "test/intl402/DateTimeFormat/constructor-options-style-conflict.js"
+  ],
+  "smYieldIdentifier": [
+    "test/staging/sm/generators/yield-non-regexp.js"
+  ],
+  "stringThisFailure": [
+    "test/staging/sm/String/thisv-error.js"
+  ],
+  "smCapturedGc": [
+    "test/staging/sm/generators/gen-with-call-obj.js"
+  ],
+  "intlDateZone": [
+    "test/intl402/DateTimeFormat/prototype/resolvedOptions/offset-timezone-basic.js",
+    "test/intl402/DateTimeFormat/prototype/resolvedOptions/offset-timezone-change.js"
+  ],
+  "smGeneratorRows": [
+    "test/staging/sm/generators/regress-366941.js"
+  ],
+  "stringDefaultHint": [
+    "test/staging/sm/String/defaultvalue.js"
+  ],
+  "intlDateStyle": [
+    "test/intl402/DateTimeFormat/constructor-options-dateStyle-valid.js",
+    "test/intl402/DateTimeFormat/constructor-options-timeStyle-valid.js"
+  ],
+  "intlDateStylePattern": [
+    "test/intl402/DateTimeFormat/constructor-options-dayPeriod-valid.js",
+    "test/intl402/DateTimeFormat/constructor-options-fractionalSecondDigits-valid.js",
+    "test/intl402/DateTimeFormat/constructor-options-timeZoneName-valid.js"
+  ],
+  "temporalConstructorInfinity": [
+    "test/built-ins/Temporal/Duration/infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/Duration/negative-infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/PlainDate/infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/PlainDate/negative-infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/PlainDateTime/infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/PlainDateTime/negative-infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/PlainMonthDay/infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/PlainMonthDay/negative-infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/PlainTime/infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/PlainTime/negative-infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/PlainYearMonth/infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/PlainYearMonth/negative-infinity-throws-rangeerror.js"
+  ],
+  "smGeneratorSyntax": [
+    "test/staging/sm/generators/syntax.js"
+  ],
+  "stringPaddingLoop": [
+    "test/staging/sm/String/string-pad-start-end.js"
+  ],
+  "intlArrayInvoke": [
+    "test/intl402/Array/prototype/toLocaleString/invoke-element-tolocalestring.js"
+  ],
+  "temporalShiftError": [
+    "test/built-ins/Temporal/PlainDate/prototype/add/options-read-before-algorithmic-validation.js",
+    "test/built-ins/Temporal/PlainDate/prototype/subtract/options-read-before-algorithmic-validation.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/add/options-read-before-algorithmic-validation.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/subtract/options-read-before-algorithmic-validation.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/add/options-read-before-algorithmic-validation.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/subtract/options-read-before-algorithmic-validation.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/add/options-read-before-algorithmic-validation.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/subtract/options-read-before-algorithmic-validation.js"
+  ],
+  "intlArrayNumber": [
+    "test/intl402/Array/prototype/toLocaleString/calls-toLocaleString-number-elements.js"
+  ],
+  "intlArrayNumberTyped": [
+    "test/intl402/TypedArray/prototype/toLocaleString/calls-toLocaleString-number-elements.js"
+  ],
+  "smGeneratorRuntime": [
+    "test/staging/sm/generators/runtime.js"
+  ],
+  "temporalDisplayPlural": [
+    "test/built-ins/Temporal/Duration/prototype/toString/smallestunit-plurals-accepted.js",
+    "test/built-ins/Temporal/Instant/prototype/toString/smallestunit-plurals-accepted.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/toString/smallestunit-plurals-accepted.js",
+    "test/built-ins/Temporal/PlainTime/prototype/toString/smallestunit-plurals-accepted.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/toString/smallestunit-plurals-accepted.js"
+  ],
+  "intlDurationReject": [
+    "test/intl402/DurationFormat/prototype/format/invalid-arguments-throws.js",
+    "test/intl402/DurationFormat/prototype/format/invalid-negative-duration-throws.js",
+    "test/intl402/DurationFormat/prototype/formatToParts/invalid-arguments-throws.js",
+    "test/intl402/DurationFormat/prototype/formatToParts/invalid-negative-duration-throws.js"
+  ],
+  "regExpInstanceStorage": [
+    "test/staging/sm/RegExp/instance-property-storage-introspection.js"
+  ],
+  "temporalDisplayUnits": [
+    "test/built-ins/Temporal/Duration/prototype/toString/smallestunit-valid-units.js",
+    "test/built-ins/Temporal/Instant/prototype/toString/smallestunit-valid-units.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/toString/smallestunit-valid-units.js",
+    "test/built-ins/Temporal/PlainTime/prototype/toString/smallestunit-valid-units.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/toString/smallestunit-valid-units.js"
+  ],
+  "regExpNegativeIndex": [
+    "test/staging/sm/RegExp/exec-lastIndex-negative.js"
+  ],
+  "smIterationGc": [
+    "test/staging/sm/generators/iteration.js"
+  ],
+  "intlDurationTime": [
+    "test/intl402/DurationFormat/prototype/format/duration-out-of-range-2.js"
+  ],
+  "temporalDisplayRound": [
+    "test/built-ins/Temporal/Instant/prototype/toString/negative-instant-rounding.js",
+    "test/built-ins/Temporal/Instant/prototype/toString/rounding-cross-midnight.js",
+    "test/built-ins/Temporal/Instant/prototype/toString/rounding-direction.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/toString/rounding-cross-midnight.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/toString/rounding-direction.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/toString/rounding-edge-of-range.js",
+    "test/built-ins/Temporal/PlainTime/prototype/toString/rounding-cross-midnight.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/toString/negative-zoneddatetime-rounding.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/toString/rounding-cross-midnight.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/toString/rounding-direction.js"
+  ],
+  "regExpDuckSearch": [
+    "test/staging/sm/RegExp/lastIndex-search.js"
+  ],
+  "intlDurationMixed": [],
+  "regExpDuckApply": [
+    "test/staging/sm/RegExp/lastIndex-match-or-replace.js"
+  ],
+  "smStrictSyntax": [
+    "test/staging/sm/strict/11.13.1.js",
+    "test/staging/sm/strict/11.13.2.js",
+    "test/staging/sm/strict/11.3.1.js",
+    "test/staging/sm/strict/11.3.2.js",
+    "test/staging/sm/strict/11.4.4.js",
+    "test/staging/sm/strict/11.4.5.js",
+    "test/staging/sm/strict/12.14.1.js",
+    "test/staging/sm/strict/12.2.1-01.js",
+    "test/staging/sm/strict/12.2.1.js"
+  ],
+  "temporalDisplayCoercion": [
+    "test/built-ins/Temporal/Duration/prototype/toString/fractionalseconddigits-wrong-type.js",
+    "test/built-ins/Temporal/Instant/prototype/toString/fractionalseconddigits-wrong-type.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/toString/fractionalseconddigits-wrong-type.js",
+    "test/built-ins/Temporal/PlainTime/prototype/toString/fractionalseconddigits-wrong-type.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/toString/fractionalseconddigits-wrong-type.js"
+  ],
+  "smStrictControl": [
+    "test/staging/sm/strict/11.4.1.js",
+    "test/staging/sm/strict/12.10.1.js"
+  ],
+  "intlDurationSplit": [],
+  "smStrictFormals": [
+    "test/staging/sm/strict/13.1.js",
+    "test/staging/sm/strict/regress-532254.js"
   ]
 }

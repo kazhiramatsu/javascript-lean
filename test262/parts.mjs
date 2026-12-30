@@ -894,6 +894,47 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "regExpPrototypeSurface" ||
         profile === "smPromiseReaction" || profile === "smPromiseGetV" ||
         profile === "intlNumericAbrupt" ||
+        profile === "smGeneratorJob" ||
+        profile === "intlDateReceiver" ||
+        profile === "smFinally" ||
+        profile === "temporalOverflowRead" ||
+        profile === "stringSplitSequence" ||
+        profile === "intlDateMirror" ||
+        profile === "intlDateOffset" || profile === "intlDateOffsetDifference" ||
+        profile === "smGeneratorObjects" ||
+        profile === "intlDateConflict" ||
+        profile === "smYieldIdentifier" ||
+        profile === "stringThisFailure" ||
+        profile === "smCapturedGc" ||
+        profile === "intlDateZone" ||
+        profile === "smGeneratorRows" ||
+        profile === "stringDefaultHint" ||
+        profile === "intlDateStyle" || profile === "intlDateStylePattern" ||
+        profile === "temporalConstructorInfinity" ||
+        profile === "smGeneratorSyntax" ||
+        profile === "stringPaddingLoop" ||
+        profile === "intlArrayInvoke" ||
+        profile === "temporalShiftError" ||
+        profile === "intlArrayNumber" || profile === "intlArrayNumberTyped" ||
+        profile === "smGeneratorRuntime" ||
+        profile === "temporalDisplayPlural" ||
+        profile === "intlDurationReject" ||
+        profile === "regExpInstanceStorage" ||
+        profile === "temporalDisplayUnits" ||
+        profile === "intlDurationPower" ||
+        profile === "regExpNegativeIndex" ||
+        profile === "smIterationGc" ||
+        profile === "intlDurationTime" ||
+        profile === "temporalDisplayRound" ||
+        profile === "smInnerCaller" ||
+        profile === "regExpDuckSearch" ||
+        profile === "intlDurationMixed" ||
+        profile === "regExpDuckApply" ||
+        profile === "smStrictSyntax" ||
+        profile === "temporalDisplayCoercion" ||
+        profile === "smStrictControl" ||
+        profile === "intlDurationSplit" ||
+        profile === "smStrictFormals" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;

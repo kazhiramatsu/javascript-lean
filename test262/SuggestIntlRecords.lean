@@ -14,6 +14,18 @@ import Test262IntlSanctioned
 import Test262IntlSanctionedFormat
 import Test262IntlCurrencyBase
 import Test262IntlNumericAbrupt
+import Test262IntlDateReceiver
+import Test262IntlDateMirror
+import Test262IntlDateOffset
+import Test262IntlDateConflict
+import Test262IntlDateZone
+import Test262IntlDateStyle
+import Test262IntlArrayInvoke
+import Test262IntlArrayNumber
+import Test262IntlDurationReject
+import Test262IntlDurationTime
+import Test262IntlDurationMixed
+import Test262IntlDurationSplit
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -132,6 +144,90 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlNumericAbrupt.lexAll body | none
     let xs ← IntlNumericAbrupt.parse ts
     guard (IntlNumericAbrupt.verify xs)
+    return kind
+  | ["intlDateReceiver"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDateReceiver.lexAll body | none
+    let xs ← IntlDateReceiver.parse ts
+    guard (IntlDateReceiver.verify xs)
+    return kind
+  | ["intlDateMirror"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDateMirror.lexAll body | none
+    let xs ← IntlDateMirror.parse ts
+    guard (IntlDateMirror.verify xs)
+    return kind
+  | ["intlDateOffset"] | ["intlDateOffsetDifference"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDateOffset.lexAll body | none
+    let xs ← IntlDateOffset.parse ts
+    guard (IntlDateOffset.verify xs)
+    return kind
+  | ["intlDateConflict"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDateConflict.lexAll body | none
+    let xs ← IntlDateConflict.parse ts
+    guard (IntlDateConflict.verify xs)
+    return kind
+  | ["intlDateZone"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDateZone.lexAll body | none
+    let xs ← IntlDateZone.parse ts
+    guard (IntlDateZone.verify xs)
+    return kind
+  | ["intlDateStyle"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDateStyle.lexAll body | none
+    let xs ← IntlDateStyle.parse ts
+    guard (IntlDateStyle.verify .direct xs)
+    return kind
+  | ["intlDateStylePattern"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDateStyle.lexAll body | none
+    let xs ← IntlDateStyle.parse ts
+    guard (IntlDateStyle.verify .pattern xs)
+    return kind
+  | ["intlArrayInvoke"] => do
+    guard (headerOK header)
+    let .ok ts := IntlArrayInvoke.lexAll body | none
+    let xs ← IntlArrayInvoke.parse ts
+    guard (IntlArrayInvoke.verify xs)
+    return kind
+  | ["intlArrayNumber"] => do
+    guard (headerOK header)
+    let .ok ts := IntlArrayNumber.lexAll body | none
+    let xs ← IntlArrayNumber.parse ts
+    guard (IntlArrayNumber.verify false xs)
+    return kind
+  | ["intlArrayNumberTyped"] => do
+    guard (headerOK header)
+    let .ok ts := IntlArrayNumber.lexAll body | none
+    let xs ← IntlArrayNumber.parse ts
+    guard (IntlArrayNumber.verify true xs)
+    return kind
+  | ["intlDurationReject"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDurationReject.lexAll body | none
+    let xs ← IntlDurationReject.parse ts
+    guard (IntlDurationReject.verify xs)
+    return kind
+  | ["intlDurationTime"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDurationTime.lexAll body | none
+    let xs ← IntlDurationTime.parse ts
+    guard (IntlDurationTime.verify xs)
+    return kind
+  | ["intlDurationMixed"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDurationMixed.lexAll body | none
+    let xs ← IntlDurationMixed.parse ts
+    guard (IntlDurationMixed.verify xs)
+    return kind
+  | ["intlDurationSplit"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDurationSplit.lexAll body | none
+    let xs ← IntlDurationSplit.parse ts
+    guard (IntlDurationSplit.verify xs)
     return kind
   | ["intlIgnored"] => do
     guard (headerOK header)

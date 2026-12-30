@@ -55,6 +55,9 @@ import { variantPath, variantField, variantBrandPath } from "./intl-variants.mjs
 import { regionInfoDifference, intlRegionMessage } from "./intl-region.mjs";
 import { serviceDifference, serviceMessage, catalogZoneDifference } from "./intl-catalog-display.mjs";
 import { intlTagAliasProfile, intlTagAliasDifferenceMessage } from "./intl-tag-alias.mjs";
+import { intlDurationMixedSite } from "./intl-duration-mixed.mjs";
+import { intlDurationSplitSite } from "./intl-duration-split.mjs";
+import { intlDateOffsetDifferenceSite, intlDateOffsetDifferenceMessage } from "./intl-date-offset-difference.mjs";
 import { unicodeAliasDifference, aliasMessage } from "./intl-unicode-keys.mjs";
 import { intlKeywordDifferenceSite, intlKeywordDifferenceMessage } from "./intl-keyword-difference.mjs";
 import { catalogZoneMessage } from "./intl-catalog-zone-difference.mjs";
@@ -203,12 +206,33 @@ export function markdown(summary, series, pages) {
       " variants) use a verified short canonical default locale and stable lookup results when the setter probes call Intl constructors.", "",
     ] : []),
     ...(summary.sanctionedFormatData?.files ? [
-      "**" + format(summary.sanctionedFormatData.files) + " files** (" + format(summary.sanctionedFormatData.variants) +
-      " variants) check all sanctioned unit pairs assuming that the default locale keeps the integer part intact and supplies a nonempty unit part. A separate formatToParts pass checks these assumptions.", "",
+      "**" + format(summary.sanctionedFormatData.files) + " file** (" + format(summary.sanctionedFormatData.variants) +
+      " variants) checks all sanctioned unit pairs assuming that the default locale keeps the integer part intact and supplies a nonempty unit part. A separate formatToParts pass checks these assumptions.", "",
     ] : []),
     ...(summary.currencyBaseData?.files ? [
       "**" + format(summary.currencyBaseData.files) + " files** (" + format(summary.currencyBaseData.variants) +
       " variants) check currency conversion and missing options with the native default locale restricted to the validated language-tag grammar.", "",
+    ] : []),
+    ...(summary.generatorGc?.files ? [
+      "**" + format(summary.generatorGc.files) + (summary.generatorGc.files === 1 ? " file" : " files") +
+      "** (" + format(summary.generatorGc.variants) + " variants) with explicit garbage collection. " +
+      "The proofs assume collection preserves all reachable state, including closures, arguments and suspended frames. The iteration case also assumes dynamic compilation of the accepted functions. A dedicated child calls the host collector.", "",
+    ] : []),
+    ...(summary.dateMirrorData?.files ? [
+      "**" + format(summary.dateMirrorData.files) + " file** (" + format(summary.dateMirrorData.variants) +
+      " variants) requires finite current times and a time zone registry with no identifier or alias named `invalid`. Both conditions are checked on the pinned host.", "",
+    ] : []),
+    ...(summary.dateStylePatternData?.files ? [
+      "**" + format(summary.dateStylePatternData.files) + " files** (" + format(summary.dateStylePatternData.variants) +
+      " variants) depend on best fit retaining the requested day period, fractional second precision or time zone name. Fresh formatters check that condition in each realm.", "",
+    ] : []),
+    ...(summary.arrayNumberStability?.files ? [
+      "**" + format(summary.arrayNumberStability.files) + " files** (" + format(summary.arrayNumberStability.variants) +
+      " variants) compare array and direct numeric rendering under a stable response for identical requests.", "",
+    ] : []),
+    ...(summary.negativeIndexPowers?.files ? [
+      "**" + format(summary.negativeIndexPowers.files) + " file** (" + format(summary.negativeIndexPowers.variants) +
+      " variants) checks negative lastIndex with exact Math.pow at (2, 32) and (2, 40). Both values are checked in the test realm.", "",
     ] : []),
     ...(summary.numeralData?.files ? [
       "**" + format(summary.numeralData.files) + " files** (" + format(summary.numeralData.variants) +
@@ -1029,6 +1053,26 @@ export function differences(summary, rows) {
       "The CLDR 48 alias table leaves the `ka` keyword unchanged. Both modes repeat the exact failure " +
       "in fresh realms before and after instrumentation.", "", "`" + intlTagAliasDifferenceMessage + "`");
   }
+  for (const r of normal.filter(r => intlDurationMixedSite(r.path))) {
+    lines.push("", "## Mixed duration fields near the limit", "",
+      "The [mixed-unit test](" + link + r.path + ") reaches an exact total 24,576,000 nanoseconds " +
+      "below the limit. Lean verifies all three assertions. Node.js 25.2.1 passes the first two " +
+      "and throws RangeError at the format call before the third assertion. Both modes repeat the failure " +
+      "in fresh realms and check the reads of the duration record.");
+  }
+  for (const r of normal.filter(r => intlDurationSplitSite(r.path))) {
+    lines.push("", "## Split duration fields at the last valid nanosecond", "",
+      "The [split-field test](" + link + r.path + ") checks both signs and 21 ways of decomposing the limit. " +
+      "Lean checks all 84 format calls. Node.js 25.2.1 completes 91 assertions and raises RangeError on " +
+      "call 73, at the first positive millisecond and microsecond split just inside the limit.");
+  }
+  for (const r of normal.filter(r => intlDateOffsetDifferenceSite(r.path))) {
+    lines.push("", "## Unicode minus in time zone offsets", "",
+      "The [offset test](" + link + r.path + ") requires RangeError for U+2212 in all three inputs. " +
+      "Node.js 25.2.1 accepts the first input and the untouched Script stops at the first assertion in both modes. " +
+      "A separate probe compares all three inputs with ASCII offsets and checks the zero forms independently.", "",
+      "The observed assertion is `" + intlDateOffsetDifferenceMessage + "`.");
+  }
   for (const r of normal.filter(r => unicodeAliasDifference(r.path))) {
     lines.push("", "## Unicode locale key aliases", "",
       "The [upstream generator](" + link + r.path + ") visits all 936 keys in the Lean proof. " +
@@ -1115,7 +1159,7 @@ export function differences(summary, rows) {
     if (stackAccessProfile(r.path) || typedImmutableUint8Profile(r.path) || uint8LimitDifference(r.path) || r.path === emptySharedPath || r.path === atomicLockFreePath || r.path === annexNestedPath || exportedResource(r.path) || atomicCapturedProfile(r.path) || atomicRevalidateDifference(r.path) || withResizeDifference(r.path) || deferredCallPath(r.path) || r.path === bindingPath || r.path === typedPath ||
         r.path === shadowOrdinaryPath || r.path === shadowExportPath || r.path === usingConstantDifference || r.path === disposeDifference || emptyEraConflict(r.path) || fallbackConflict(r.path) || r.path === wideDuration || classLabelDifferences.includes(r.path) || globalBridgeDifferencePaths.includes(r.path) || timeConflict(r.path) || r.path === fallbackRealm || r.path === repeatedMonth || zoneConflict(r.path) || r.path === concatStepPath || r.path === uninitializedDelete || datePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
         r.path === concatLimit || environmentChange(r.path) || keyProfile(r.path) || changedProperty(r.path) ||
-        publicationPath(r.path) || tailPositionPath(r.path) || callTailPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || mathSumProfile(r.path) || regionInfoDifference(r.path) || serviceDifference(r.path) || catalogZoneDifference(r.path) || intlKeywordDifferenceSite(r.path) || intlTagAliasProfile(r.path) === "intlTagAliasYes" || unicodeAliasDifference(r.path) || firstDayDifference(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || decoratorProfile(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
+        publicationPath(r.path) || tailPositionPath(r.path) || callTailPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || mathSumProfile(r.path) || regionInfoDifference(r.path) || serviceDifference(r.path) || catalogZoneDifference(r.path) || intlDurationMixedSite(r.path) || intlDurationSplitSite(r.path) || intlDateOffsetDifferenceSite(r.path) || intlKeywordDifferenceSite(r.path) || intlTagAliasProfile(r.path) === "intlTagAliasYes" || unicodeAliasDifference(r.path) || firstDayDifference(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || decoratorProfile(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
         proxyWithDiagnostics.has(r.path)) continue;
     const name = r.path.split("/").slice(2).join("/");
     assert.match(name, /^(expressions|statements)\/class\/elements\/escaped-(get|set)-field-asi-before-[a-z-]+\.js$/);
@@ -1200,6 +1244,8 @@ export function differences(summary, rows) {
           ? "Node.js rejects @ before yield. The draft forbids yield in strict class code. The modeled alternative permitting the reference completes."
         : group === "intlRelativePhrases" ? "Call 7 formats −1 second. The source and Node.js use the magnitude. Passing the signed number to the default formatter adds a minus sign" + (r.path.includes("/formatToParts/") ? " and one part." : ".")
         : group === "intlCatalogEra" ? "The proposal yields 16 canonical calendar identifiers. The runtime also returns islamic and islamic-rgsa"
+        : group === "intlDurationPower" ? "The test assumes that raising 2 to the 32nd power returns 4294967296. At the preceding binary64 value, subtracting one produces a noninteger that fails duration validation."
+        : group === "smInnerCaller" ? "Legacy caller access reveals the first async function in sloppy mode. Its failed assertion rejects the first promise. Strict Script evaluation produces two unhandled TypeErrors."
         : group === "intlCanonicalPower" ? "The negative length built from Math.pow(2, 32) must convert to length zero. A positive length would visit the throwing getter at index 0."
         : r.reason === "Implementation-defined approximation" && (r.path.includes("/isFinite/") || r.path.includes("/isNaN/"))
           ? "Both calls to Math.pow(2, 53) return finite values. The numeric predicate is checked for every finite output."

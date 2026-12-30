@@ -26,6 +26,10 @@ import Test262StringMatchGroups
 import Test262StringSplitFault
 import Test262StringSplitTagged
 import Test262StringSplitConstruct
+import Test262StringSplitSequence
+import Test262StringThisFailure
+import Test262StringDefaultHint
+import Test262StringPaddingLoop
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -202,6 +206,26 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := StringSplitConstruct.lexAll body | none
     let p ← StringSplitConstruct.parse ts
     guard (StringSplitConstruct.check p)
+    return kind
+  | ["stringSplitSequence"] => do
+    guard (headerOK header)
+    let .ok ts := StringSplitSequence.lexAll body | none
+    let p ← StringSplitSequence.parse ts
+    guard (StringSplitSequence.check p)
+    return kind
+  | ["stringThisFailure"] => do
+    guard (headerOK header)
+    let .ok ts := StringThisFailureScan.lexAll body | none
+    let p ← StringThisFailure.parse ts
+    guard (StringThisFailure.check p)
+    return kind
+  | ["stringDefaultHint"] => do
+    guard (headerOK header)
+    guard (← StringDefaultHint.candidate body)
+    return kind
+  | ["stringPaddingLoop"] => do
+    guard (headerOK header)
+    guard (← StringPaddingLoop.candidate body)
     return kind
   | _ => none
 

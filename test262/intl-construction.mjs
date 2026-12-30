@@ -44,7 +44,40 @@ function record(home, family, log, restore, path) {
   });
 }
 
+function traceExtensible(ctx,script,path) {
+  const family=path.split("/")[2];
+  const log=[], restore=[];
+  const original=Object.getOwnPropertyDescriptor(ctx.Object,"isExtensible");
+  let checks=0;
+  try {
+    record(ctx.Intl,family,log,restore,path);
+    ctx.Object.isExtensible=new Proxy(original.value,{
+      apply(fn,self,args) {
+        assert.equal(self,ctx.Object,path);
+        assert.equal(log.length,1,path);
+        const [made]=log;
+        assert.equal(made.family,family,path);
+        assert.equal(made.target,made.proxy,path);
+        assert.equal(made.args.length,0,path);
+        assert.equal(args.length,1,path);
+        assert.equal(args[0],made.object,path);
+        assert.equal(Object.getPrototypeOf(made.object),made.proto,path);
+        const result=Reflect.apply(fn,self,args);
+        assert.equal(result,true,path);
+        checks++;
+        return result;
+      },
+    });
+    assert.equal(script.runInContext(ctx,{timeout:1000}),undefined,path);
+    assert.deepEqual([log.length,checks],[1,1],path);
+  } finally {
+    Object.defineProperty(ctx.Object,"isExtensible",original);
+    for (const undo of restore.reverse()) undo();
+  }
+}
+
 export function traceIntlConstruction(ctx, script, path) {
+  if (path.endsWith("/extensibility.js")) return traceExtensible(ctx,script,path);
   if (!/(?:newtarget-undefined|undefined-newtarget-throws)\.js$/.test(path)) return;
   const family = path.split("/")[2];
   const expected = attempts.get(family);

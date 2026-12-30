@@ -55,6 +55,13 @@ import Test262TemporalMonthCap
 import Test262TemporalMonthExclusion
 import Test262TemporalEraValidation
 import Test262TemporalInlineOptions
+import Test262TemporalOverflowReadScript
+import Test262TemporalConstructorInfinity
+import Test262TemporalShiftError
+import Test262TemporalDisplayPlural
+import Test262TemporalDisplayUnits
+import Test262TemporalDisplayRound
+import Test262TemporalDisplayCoercion
 import Test262TemporalPrecision
 import Lean.Data.Json
 
@@ -464,6 +471,47 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TemporalInlineOptions.lexAll body | none
     let p ← TemporalInlineOptions.parse ts
     guard (TemporalInlineOptions.check false p)
+    return kind
+  | ["temporalOverflowRead"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalOverflowRead.lexAll body | none
+    let p ← TemporalOverflowRead.parse ts
+    guard (TemporalOverflowRead.check p)
+    return kind
+  | ["temporalConstructorInfinity"] => do
+    guard (headerOK header)
+    let p ← TemporalConstructorInfinity.parse body
+    guard (TemporalConstructorInfinity.check p)
+    return kind
+  | ["temporalShiftError"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalShiftError.lexAll body | none
+    let p ← TemporalShiftError.parse ts
+    guard (TemporalShiftError.check p)
+    return kind
+  | ["temporalDisplayPlural"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalDisplayPlural.lexAll body | none
+    let p ← TemporalDisplayPlural.parse ts
+    guard (TemporalDisplayPlural.check p)
+    return kind
+  | ["temporalDisplayUnits"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalDisplayUnits.lexAll body | none
+    let p ← TemporalDisplayUnits.parse ts
+    guard (TemporalDisplayUnits.check p)
+    return kind
+  | ["temporalDisplayRound"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalDisplayRound.lexAll body | none
+    let p ← TemporalDisplayRound.parse ts
+    guard (TemporalDisplayRound.check p)
+    return kind
+  | ["temporalDisplayCoercion"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalDisplayCoercion.lexAll body | none
+    let p ← TemporalDisplayCoercion.parse ts
+    guard (TemporalDisplayCoercion.check p)
     return kind
   | ["temporalPrecision"] => do
     guard (headerOK header)

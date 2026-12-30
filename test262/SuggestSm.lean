@@ -16,6 +16,18 @@ import Test262SmBreak
 import Test262SmClose
 import Test262SmPromiseMeta
 import Test262SmPromiseReaction
+import Test262SmGeneratorJob
+import Test262SmFinally
+import Test262SmGeneratorObjects
+import Test262SmYieldIdentifier
+import Test262SmCapturedGc
+import Test262SmGeneratorRows
+import Test262SmGeneratorSyntax
+import Test262SmGeneratorRuntime
+import Test262SmIterationGc
+import Test262SmStrictSyntax
+import Test262SmStrictControl
+import Test262SmStrictFormals
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -144,6 +156,78 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := SmPromiseReaction.lex body | none
     let p ← SmPromiseReaction.parse ts
     guard (SmPromiseReaction.onlyStrict p && SmPromiseReaction.approved true p)
+    return kind
+  | ["smGeneratorJob"] => do
+    guard (headerOK header)
+    let .ok ts := SmGeneratorJob.lex body | none
+    let p ← SmGeneratorJob.parse ts
+    guard (SmGeneratorJob.approved p)
+    return kind
+  | ["smFinally"] => do
+    guard (headerOK header)
+    let .ok ts := SmFinally.lex body | none
+    let p ← SmFinally.parse ts
+    guard (SmFinally.approved p)
+    return kind
+  | ["smGeneratorObjects"] => do
+    guard (headerOK header)
+    let .ok ts := SmGeneratorObjects.lex body | none
+    let p ← SmGeneratorObjects.parse ts
+    guard (SmGeneratorObjects.approved p)
+    return kind
+  | ["smYieldIdentifier"] => do
+    guard (headerOK header)
+    let .ok ts := SmYieldIdentifier.lex body | none
+    let p ← SmYieldIdentifier.parse ts
+    guard (SmYieldIdentifier.approved p)
+    return kind
+  | ["smCapturedGc"] => do
+    guard (headerOK header)
+    let .ok ts := SmCapturedGc.lex body | none
+    let p ← SmCapturedGc.parse ts
+    guard (SmCapturedGc.approved p)
+    return kind
+  | ["smGeneratorRows"] => do
+    guard (headerOK header)
+    let .ok ts := SmGeneratorRows.lex body | none
+    let p ← SmGeneratorRows.parse ts
+    guard (SmGeneratorRows.approved p)
+    return kind
+  | ["smGeneratorSyntax"] => do
+    guard (headerOK header)
+    let .ok ts := SmGeneratorSyntax.lex body | none
+    let p ← SmGeneratorSyntax.parse ts
+    guard (SmGeneratorSyntax.approved p)
+    return kind
+  | ["smGeneratorRuntime"] => do
+    guard (headerOK header)
+    let .ok ts := SmGeneratorRuntime.lex body | none
+    let p ← SmGeneratorRuntime.parse ts
+    guard (SmGeneratorRuntime.approved p)
+    return kind
+  | ["smIterationGc"] => do
+    guard (headerOK header)
+    let .ok ts := SmIterationGc.lex body | none
+    let p ← SmIterationGc.parse ts
+    guard (SmIterationGc.approved p)
+    return kind
+  | ["smStrictSyntax"] => do
+    guard (headerOK header)
+    let .ok ts := SmStrictSyntax.lex body | none
+    let p ← SmStrictSyntax.parse ts
+    guard (SmStrictSyntax.approved p)
+    return kind
+  | ["smStrictControl"] => do
+    guard (headerOK header)
+    let .ok ts := SmStrictControl.lex body | none
+    let p ← SmStrictControl.parse ts
+    guard (SmStrictControl.approved p)
+    return kind
+  | ["smStrictFormals"] => do
+    guard (headerOK header)
+    let .ok ts := SmStrictFormals.lex body | none
+    let p ← SmStrictFormals.parse ts
+    guard (SmStrictFormals.approved p)
     return kind
   | _ => none
 

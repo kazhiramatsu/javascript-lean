@@ -16,6 +16,11 @@ import { intlTestOptionsSite, intlTestOptionsMetadata } from "./intl-test-option
 import { intlPrototypeTaintSite, intlPrototypeTaintMetadata } from "./intl-prototype-taint.mjs";
 import { intlSanctionedFormatSite, intlSanctionedFormatMetadata } from "./intl-sanctioned-format.mjs";
 import { intlCurrencyBaseSite, intlCurrencyBaseMetadata } from "./intl-currency-base.mjs";
+import { smGeneratorGcProfile, validateSmGeneratorGc } from "./sm-generator-gc.mjs";
+import { intlDateMirrorSite, intlDateMirrorMetadata } from "./intl-date-mirror.mjs";
+import { intlDateStyleSite, intlDateStyleMetadata } from "./intl-date-style.mjs";
+import { intlArrayNumberSite, intlArrayNumberMetadata } from "./intl-array-number.mjs";
+import { negativeIndexSite, negativeIndexMetadata } from "./regexp-negative-index.mjs";
 import { numeralSite, numeralMetadata } from "./intl-numeral.mjs";
 import { catalogNumbers } from "./intl-catalog-numbers.mjs";
 import { serviceProfile, serviceDifference, catalogDisplayMetadata, catalogDisplaySite, catalogZoneDifference } from "./intl-catalog-display.mjs";
@@ -25,6 +30,9 @@ import { intlTagAliasProfile, intlTagAliasMetadata } from "./intl-tag-alias.mjs"
 import { intlTransformSite, intlTransformMetadata } from "./intl-transform.mjs";
 import { intlTagBaseSite, intlTagBaseMetadata } from "./intl-tag-base.mjs";
 import { intlUnicodeKeysSite, unicodeAliasDifference, intlUnicodeKeysMetadata } from "./intl-unicode-keys.mjs";
+import { intlDurationMixedSite, intlDurationMixedMetadata } from "./intl-duration-mixed.mjs";
+import { intlDurationSplitSite, intlDurationSplitMetadata } from "./intl-duration-split.mjs";
+import { intlDateOffsetDifferenceSite, intlDateOffsetDifferenceMetadata } from "./intl-date-offset-difference.mjs";
 import { intlKeywordDifferenceSite, intlKeywordDifferenceMetadata } from "./intl-keyword-difference.mjs";
 import { intlKeywordSite, intlKeywordMetadata } from "./intl-keyword.mjs";
 import { intlPreferenceSite, intlPreferenceMetadata } from "./intl-preference.mjs";
@@ -257,6 +265,12 @@ export function differenceMetadata(row,profile) {
     catalogDisplayMetadata(row,profile);
   } else if (profile === "intlTagAliasYes") {
     intlTagAliasMetadata(row,profile);
+  } else if (profile === "intlDurationMixed") {
+    intlDurationMixedMetadata(row,profile);
+  } else if (profile === "intlDurationSplit") {
+    intlDurationSplitMetadata(row,profile);
+  } else if (profile === "intlDateOffsetDifference") {
+    intlDateOffsetDifferenceMetadata(row,profile);
   } else if (profile === "intlUnicodeKeysDifference") {
     intlUnicodeKeysMetadata(row,profile);
   } else if (profile === "intlKeywordDifference") {
@@ -304,6 +318,11 @@ const measuredProfiles = [
   [intlPrototypeTaintSite, ["intlPrototypeTaint"], intlPrototypeTaintMetadata, "prototypeTaintData"],
   [intlSanctionedFormatSite, ["intlSanctionedFormat"], intlSanctionedFormatMetadata, "sanctionedFormatData"],
   [intlCurrencyBaseSite, ["intlCurrencyBase"], intlCurrencyBaseMetadata, "currencyBaseData"],
+  [smGeneratorGcProfile, ["smCapturedGc","smIterationGc"], validateSmGeneratorGc, "generatorGc"],
+  [intlDateMirrorSite, ["intlDateMirror"], intlDateMirrorMetadata, "dateMirrorData"],
+  [intlDateStyleSite, ["intlDateStyle","intlDateStylePattern"], intlDateStyleMetadata, "dateStylePatternData","intlDateStylePattern"],
+  [intlArrayNumberSite, ["intlArrayNumber","intlArrayNumberTyped"], intlArrayNumberMetadata, "arrayNumberStability"],
+  [negativeIndexSite, ["regExpNegativeIndex"], negativeIndexMetadata, "negativeIndexPowers"],
   [numeralSite, ["intlNumeral"], numeralMetadata, "numeralData"],
   [catalogDisplaySite, ["intlCatalogDisplayHelper"], catalogDisplayMetadata, "catalogData"],
   [catalogEntrySite, ["intlCatalogEntry","intlCatalogEntryHelper"], catalogEntryMetadata, "catalogData"],
@@ -352,6 +371,18 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     if (intlUnicodeKeysSite(row.path) || ["intlUnicodeKeys","intlUnicodeKeysDifference"].includes(proof.profile)) {
       intlUnicodeKeysMetadata(row,proof.profile);
       assert.ok((unicodeAliasDifference(row.path) ? separate : proofs).includes(proof),row.path);
+    }
+    if (intlDurationMixedSite(row.path) || proof.profile === "intlDurationMixed") {
+      intlDurationMixedMetadata(row,proof.profile);
+      assert.ok(separate.includes(proof),"mixed duration disagreement " + row.path);
+    }
+    if (intlDurationSplitSite(row.path) || proof.profile === "intlDurationSplit") {
+      intlDurationSplitMetadata(row,proof.profile);
+      assert.ok(separate.includes(proof),"mixed duration disagreement " + row.path);
+    }
+    if (intlDateOffsetDifferenceSite(row.path) || proof.profile === "intlDateOffsetDifference") {
+      intlDateOffsetDifferenceMetadata(row,proof.profile);
+      assert.ok(separate.includes(proof),"Unicode minus time zone disagreement " + row.path);
     }
     if (intlKeywordDifferenceSite(row.path) || proof.profile === "intlKeywordDifference") {
       assert.ok(separate.includes(proof),"reserved locale keyword disagreement " + row.path);

@@ -1696,6 +1696,33 @@
       ]
     },
     {
+      "profile": "intlDurationMixed",
+      "phase": "positive",
+      "expected": null,
+      "observed": "RangeError",
+      "files": [
+        "test/intl402/DurationFormat/prototype/format/duration-out-of-range-4.js"
+      ]
+    },
+    {
+      "profile": "intlDurationSplit",
+      "phase": "positive",
+      "expected": null,
+      "observed": "RangeError",
+      "files": [
+        "test/intl402/DurationFormat/prototype/format/duration-out-of-range-3.js"
+      ]
+    },
+    {
+      "profile": "intlDateOffsetDifference",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "files": [
+        "test/intl402/DateTimeFormat/offset-timezone-no-unicode-minus-sign.js"
+      ]
+    },
+    {
       "profile": "intlUnicodeKeysDifference",
       "phase": "positive",
       "expected": null,
