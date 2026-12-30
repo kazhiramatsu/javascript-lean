@@ -77,6 +77,7 @@ import Test262HarnessNative
 import Test262SmCompile
 import Test262SmEvalSyntax
 import Test262SmGenerated
+import Test262SmAwaitParams
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -835,6 +836,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := SmGenerated.lex body | none
     let p ← SmGenerated.parse ts
     guard (SmGenerated.approved .generator p)
+    return kind
+  | ["smAwaitParams"] => do
+    guard (headerOK header)
+    let .ok ts := SmAwaitParams.lex body | none
+    let p ← SmAwaitParams.parse ts
+    guard (SmAwaitParams.approved p)
     return kind
   | _ => none
 

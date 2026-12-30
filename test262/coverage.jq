@@ -906,6 +906,7 @@ def classesAndIterators:
   and .profiles.temporalLunarReverse.files >= 2 and .profiles.temporalLunarReverse.variants == 2 * .profiles.temporalLunarReverse.files
   and .profiles.temporalLunarPair.files >= 8 and .profiles.temporalLunarPair.variants == 2 * .profiles.temporalLunarPair.files
   and .profiles.temporalMonthBound.files >= 14 and .profiles.temporalMonthBound.variants == 2 * .profiles.temporalMonthBound.files
+  and .profiles.temporalMonthReference.files >= 4 and .profiles.temporalMonthReference.variants == 2 * .profiles.temporalMonthReference.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
   and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
   and .profiles.temporalPrecisionHelper.files >= 111 and .profiles.temporalPrecisionHelper.variants == 2 * .profiles.temporalPrecisionHelper.files
@@ -1274,6 +1275,7 @@ def regularExpressionsAndScopes:
   and .profiles.smEvalSyntax.files >= 3 and .profiles.smEvalSyntax.variants == 2 * .profiles.smEvalSyntax.files
   and .profiles.smGenerated.files >= 2 and .profiles.smGenerated.variants == 2 * .profiles.smGenerated.files
   and .profiles.smGeneratedSloppy.files >= 1 and .profiles.smGeneratedSloppy.variants == .profiles.smGeneratedSloppy.files
+  and .profiles.smAwaitParams.files >= 1 and .profiles.smAwaitParams.variants == 2 * .profiles.smAwaitParams.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
