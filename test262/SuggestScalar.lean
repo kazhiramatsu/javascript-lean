@@ -76,6 +76,7 @@ import Test262ClassInnerName
 import Test262ClassEntry
 import Test262CallerPolicy
 import Test262ClassPoison
+import Test262ClassLabels
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -816,6 +817,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := ClassPoison.lex body | none
     let p ← ClassPoison.parse ts
     guard (ClassPoison.approved p)
+    return kind
+  | ["classLabels"] => do
+    guard (headerOK header)
+    let .ok ts := ClassLabels.lex body | none
+    let p ← ClassLabels.parse ts
+    guard (ClassLabels.approved p)
     return kind
   | _ => none
 

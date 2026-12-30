@@ -53272,5 +53272,42 @@
   ],
   "regExpFoldMatrix": [
     "test/staging/sm/RegExp/unicode-ignoreCase.js"
+  ],
+  "temporalDisplayEvents": [
+    "test/built-ins/Temporal/Duration/prototype/toString/order-of-operations.js",
+    "test/built-ins/Temporal/Instant/prototype/toString/order-of-operations.js",
+    "test/built-ins/Temporal/PlainDate/prototype/toString/order-of-operations.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/toString/order-of-operations.js",
+    "test/built-ins/Temporal/PlainMonthDay/prototype/toString/order-of-operations.js",
+    "test/built-ins/Temporal/PlainTime/prototype/toString/order-of-operations.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/toString/order-of-operations.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/toString/order-of-operations.js"
+  ],
+  "regExpFoldIntervals": [
+    "test/staging/sm/RegExp/unicode-class-ignoreCase.js"
+  ],
+  "classLabels": [
+    "test/language/statements/class/elements/arrow-body-arguments-label.js",
+    "test/language/statements/class/static-init-arguments-label.js",
+    "test/language/statements/class/static-init-sequence.js"
+  ],
+  "intlRangeErrors": [
+    "test/intl402/DateTimeFormat/prototype/formatRange/argument-tonumber-throws.js",
+    "test/intl402/DateTimeFormat/prototype/formatRange/date-is-infinity-throws.js",
+    "test/intl402/DateTimeFormat/prototype/formatRange/date-is-nan-throws.js",
+    "test/intl402/DateTimeFormat/prototype/formatRange/date-undefined-throws.js",
+    "test/intl402/DateTimeFormat/prototype/formatRangeToParts/argument-tonumber-throws.js",
+    "test/intl402/DateTimeFormat/prototype/formatRangeToParts/date-is-infinity-throws.js",
+    "test/intl402/DateTimeFormat/prototype/formatRangeToParts/date-is-nan-throws.js",
+    "test/intl402/DateTimeFormat/prototype/formatRangeToParts/date-undefined-throws.js",
+    "test/intl402/NumberFormat/prototype/formatRange/argument-to-Intlmathematicalvalue-throws.js",
+    "test/intl402/NumberFormat/prototype/formatRange/nan-arguments-throws.js",
+    "test/intl402/NumberFormat/prototype/formatRange/undefined-arguments-throws.js",
+    "test/intl402/NumberFormat/prototype/formatRangeToParts/argument-to-Intlmathematicalvalue-throws.js",
+    "test/intl402/NumberFormat/prototype/formatRangeToParts/nan-arguments-throws.js",
+    "test/intl402/NumberFormat/prototype/formatRangeToParts/undefined-arguments-throws.js",
+    "test/intl402/PluralRules/prototype/selectRange/argument-tonumber-throws.js",
+    "test/intl402/PluralRules/prototype/selectRange/nan-arguments-throws.js",
+    "test/intl402/PluralRules/prototype/selectRange/undefined-arguments-throws.js"
   ]
 }
