@@ -52294,5 +52294,20 @@
     "test/built-ins/Temporal/PlainTime/prototype/until/argument-string-time-designator-required-for-disambiguation.js",
     "test/built-ins/Temporal/PlainTime/prototype/until/argument-string-with-time-designator.js",
     "test/built-ins/Temporal/ZonedDateTime/prototype/withPlainTime/argument-string-time-designator-required-for-disambiguation.js"
+  ],
+  "commentBinding": [
+    "test/language/comments/S7.4_A1_T1.js",
+    "test/language/comments/S7.4_A2_T1.js"
+  ],
+  "stringFunctionSpan": [
+    "test/built-ins/String/prototype/slice/S15.5.4.13_A1_T5.js",
+    "test/built-ins/String/prototype/substring/S15.5.4.15_A1_T5.js"
+  ],
+  "intlResolved": [
+    "test/intl402/DisplayNames/prototype/resolvedOptions/default-option-values.js",
+    "test/intl402/DisplayNames/prototype/resolvedOptions/option-fallback.js",
+    "test/intl402/DisplayNames/prototype/resolvedOptions/option-languagedisplay.js",
+    "test/intl402/DisplayNames/prototype/resolvedOptions/option-style.js",
+    "test/intl402/DisplayNames/prototype/resolvedOptions/option-type.js"
   ]
 }

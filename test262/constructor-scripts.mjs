@@ -155,6 +155,8 @@ const scripts = new Map([
   ["test/built-ins/Object/values/tamper-with-global-object.js",["enumerationIntrinsicDynamic","f6ba4fe0aa65d7e7eccd05aa36bbe029e85dc6331387d9dbcf1da425dd146d03"]],
   ["test/built-ins/String/prototype/replace/S15.5.4.11_A1_T5.js",["stringReplaceConstruct","798477ee8ee0dbcb281feb018260e6c8f94eb8f196274cb9e30037f2c44b541d"]],
   ["test/built-ins/String/prototype/replace/S15.5.4.11_A1_T6.js",["stringReplaceConstruct","da753c2f4b7fc41b1cda322cfea889ae3f8d0d6301e485d853337282a7b3adf1"]],
+  ["test/built-ins/String/prototype/slice/S15.5.4.13_A1_T5.js",["stringFunctionSpan","88c5cd7873892684e25279cdd836e80df26d8239c2bcdafb0bd6f46b97463460"]],
+  ["test/built-ins/String/prototype/substring/S15.5.4.15_A1_T5.js",["stringFunctionSpan","767ea009dd9b382eecc480a2b557a4768054c87e777beb0e6c77614757e27d9f"]],
 ]);
 
 const allowed = new Set(Array.from(scripts.values(), ([profile]) => profile));
@@ -178,7 +180,7 @@ export function constructorScript(row,profile,source,harness) {
   const { path } = row;
   assert.deepEqual(scripts.get(path),[profile,row.sha256],path);
   assert.equal(sha256(source),row.sha256,path);
-  if (profile === "stringReplaceConstruct" || profile === "generatorGoal" || profile === "generatorGoalIntrinsic")
+  if (profile === "stringFunctionSpan" || profile === "stringReplaceConstruct" || profile === "generatorGoal" || profile === "generatorGoalIntrinsic")
     verifyGoalHarness(row,profile,harness);
   return true;
 }
