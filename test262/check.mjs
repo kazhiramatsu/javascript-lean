@@ -6647,7 +6647,7 @@ const modules = [
   "Test262TemporalOverflowReadSplice", "Test262TemporalOverflowReadRegulation",
   "Test262TemporalOverflowReadDispatch", "Test262TemporalOverflowReadSequence",
   "Test262TemporalOverflowReadCalls", "Test262TemporalOverflowReadEarly",
-  "Test262TemporalOverflowReadRun", "Test262TemporalOverflowRead",
+  "Test262TemporalOverflowReadRun", "Test262TemporalOverflowReadScript",
   "Test262StringSplitSequenceState", "Test262StringSplitSequenceInputs",
   "Test262StringSplitSequenceCalls", "Test262StringSplitSequenceGate",
   "Test262StringSplitSequenceInspect", "Test262StringSplitSequenceRead",
