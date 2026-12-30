@@ -42,8 +42,8 @@ example : one "['en-US-u-nu-arab']" = true := by kernel_rfl
 example : one "['en-US-u-nu-arab','en']" = false := by kernel_rfl
 example : one "['en-US']; let a = 1" = false := by kernel_rfl
 
-#print axioms JsProof.Test262.IntlNumeral.Checks.stable
-#print axioms JsProof.Test262.IntlNumeral.Checks.option_iff
-#print axioms JsProof.Test262.IntlNumeral.Checks.includes
+#print axioms JsProof.Objects.Intl.Numeral.stable
+#print axioms JsProof.Objects.Intl.Numeral.option_iff
+#print axioms JsProof.Objects.Intl.Numeral.includes
 #print axioms JsProof.Test262.IntlNumeral.passBoth
 end JsProof.Test262.IntlNumeral.Checks

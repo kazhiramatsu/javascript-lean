@@ -60,10 +60,10 @@ example : readOne "assert.sameValue(rtf.format(-1,unit),`1 ${unit.foo} ago`);" =
 example : readOne "assert.sameValue(rtf.format(-1,unit),`1 ${unit} ago`);x();" =
     false := by kernel_rfl
 
-#print axioms JsProof.Test262.IntlRelativePhrases.Checks.Sample.binary64
-#print axioms JsProof.Test262.IntlRelativePhrases.Checks.Sample.fixed
-#print axioms JsProof.Test262.IntlRelativePhrases.Checks.accepted
-#print axioms JsProof.Test262.IntlRelativePhrases.Checks.allocated
-#print axioms JsProof.Test262.IntlRelativePhrases.Checks.distinct
+#print axioms JsProof.Objects.Intl.Phrase.Sample.binary64
+#print axioms JsProof.Objects.Intl.Phrase.Sample.fixed
+#print axioms JsProof.Objects.Intl.Phrase.accepted
+#print axioms JsProof.Objects.Intl.Phrase.allocated
+#print axioms JsProof.Test262.IntlRelativePhrases.distinct
 #print axioms JsProof.Test262.IntlRelativePhrases.passBoth
 end JsProof.Test262.IntlRelativePhrases.Checks
