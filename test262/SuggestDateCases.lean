@@ -21,6 +21,7 @@ import Test262DateFractionWrite
 import Test262DateCarryOverflow
 import Test262DateBoolean
 import Test262DateISOEdge
+import Test262DateHintMutable
 import Test262DateCopy
 import Test262DateFieldStop
 import Test262DateFieldLog
@@ -185,6 +186,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := DateISOEdge.lexAll body | none
     let p ← DateISOEdge.parse ts
     guard (DateISOEdge.check p)
+    return kind
+  | ["dateHintMutable"] => do
+    guard (headerOK header)
+    let .ok ts := DateHintMutable.lexAll body | none
+    let p ← DateHintMutable.parse ts
+    guard (DateHintMutable.check p)
     return kind
   | ["dateCopy"] => do
     guard (headerOK header)

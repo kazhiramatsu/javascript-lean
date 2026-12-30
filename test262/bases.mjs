@@ -2258,6 +2258,7 @@ const groups = {
   ReplayDateCarryOverflow: ["DateCarryOverflow"],
   ReplayDateBoolean: ["DateBoolean"],
   ReplayDateISOEdge: ["DateISOEdge"],
+  ReplayDateHintMutable: ["DateHintMutable"],
   ReplayDateCopy: ["DateCopy"],
   ReplayDateFieldStop: ["DateFieldStop"],
   ReplayDateFieldLog: ["DateFieldLog"],

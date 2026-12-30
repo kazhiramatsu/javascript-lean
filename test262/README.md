@@ -1136,6 +1136,8 @@ The [Date and Boolean comparison proof](../lean/Test262DateBoolean.lean) follows
 
 The [Date formatting boundary proof](../lean/Test262DateISOEdge.lean) checks signed six-digit years, both inclusive TimeClip endpoints and RangeError immediately outside them.
 
+The [mutable Date conversion proof](../lean/Test262DateHintMutable.lean) follows replacements of `toString` and `valueOf`, the first primitive returned by those methods, and observable effects of `Symbol.toPrimitive`. It permits an arbitrary initial clock value.
+
 The [legacy Date year model](../lean/ObjectDateLegacyYear.lean) captures the time slot before argument conversion. A successful setYear overwrites a nested setTime. Abrupt conversion preserves its effects. The [year](../lean/Test262AnnexDateYear.lean) and [reentrant setter](../lean/Test262AnnexDateHook.lean) scripts require UTC. The [throwing conversions](../lean/Test262AnnexDateThrow.lean) are independent of the local time zone.
 
 The [legacy Date receiver checks](../lean/Test262AnnexDateBrand.lean) require an internal DateValue slot before any getYear or setYear operation. Each failed call produces a fresh TypeError and leaves the installed methods in place.
