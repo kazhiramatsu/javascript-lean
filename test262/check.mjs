@@ -284,6 +284,7 @@ import { traceHarnessNative } from "./harness-native.mjs";
 import { traceHarnessDeep } from "./harness-deep.mjs";
 import { traceHarnessSelf } from "./harness-self.mjs";
 import { requireRegExpSurface, traceRegExpSurface } from "./regexp-prototype-surface.mjs";
+import { smGeneratorJobProfile, validateSmGeneratorJob, observeSmGeneratorJob } from "./sm-generator-job.mjs";
 import { smPromiseProfile, validateSmPromise, observeSmPromise } from "./sm-promise.mjs";
 import { loopProfileFor, forOfProfile, forOfMetadata, forOfPlan } from "./for-of.mjs";
 import { resourceLoopFor, forOfUsingDraftMetadata } from "./for-of-using-draft.mjs";
@@ -440,6 +441,7 @@ import { intlSanctionedMetadata, traceIntlSanctioned } from "./intl-sanctioned.m
 import { intlSanctionedFormatMetadata, preflightIntlSanctionedFormat, traceIntlSanctionedFormat } from "./intl-sanctioned-format.mjs";
 import { intlCurrencyBaseMetadata, preflightIntlCurrencyBase, traceIntlCurrencyBase } from "./intl-currency-base.mjs";
 import { intlNumericAbruptMetadata, traceIntlNumericAbrupt } from "./intl-numeric-abrupt.mjs";
+import { intlDateReceiverMetadata, traceIntlDateReceiver } from "./intl-date-receiver.mjs";
 import { traceIntlBrand } from "./intl-brand.mjs";
 import { splitPowers, requireSplitPowers } from "./string-split-power.mjs";
 import { searchPowers, requirePower } from "./search-power.mjs";
@@ -6632,8 +6634,16 @@ const modules = [
   "ObjectIntlNumericAbruptCapture", "ObjectIntlNumericAbruptLocaleText",
   "ObjectIntlNumericAbruptSerialize", "ObjectIntlNumericAbruptDispatch",
   "Test262IntlNumericAbruptSyntax", "Test262IntlNumericAbruptRun", "Test262IntlNumericAbrupt",
+  "Test262SmGeneratorJobRealm", "Test262SmGeneratorJobStep", "Test262SmGeneratorJob",
+  "ObjectIntlDateReceiverGate", "ObjectIntlDateReceiverMethods", "ObjectIntlDateReceiverRows",
+  "Test262IntlDateReceiverRead", "Test262IntlDateReceiverRun", "Test262IntlDateReceiver",
+  "Test262SmFinallyControl", "Test262SmFinallyLaws", "Test262SmFinallyReply",
+  "Test262SmFinallyDriver", "Test262SmFinallyRead", "Test262SmFinally",
 ];
 const checks = [
+  "Test262SmFinallyTests",
+  "Test262IntlDateReceiverTests",
+  "Test262SmGeneratorJobTests",
   "Test262IntlNumericAbruptTests",
   "Test262SmPromiseReactionTests",
   "Test262RegExpPrototypeSurfaceAudit", "Test262RegExpPrototypeSurfaceBoundary",
@@ -9952,6 +9962,8 @@ const profiles = {
   smPromiseMeta: { phase: "positive", template: "SmPromiseMeta" },
   smPromiseReaction: { phase: "positive", template: "SmPromiseReaction" },
   smPromiseGetV: { phase: "positive", template: "SmPromiseGetV" },
+  smGeneratorJob: { phase: "positive", template: "SmGeneratorJob" },
+  smFinally: { phase: "positive", template: "SmFinally" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -11250,6 +11262,7 @@ const profiles = {
   intlSanctionedFormat: { phase: "positive", template: "IntlSanctionedFormat", includes: ["testIntl.js"] },
   intlCurrencyBase: { phase: "positive", template: "IntlCurrencyBase", includes: ["testIntl.js"] },
   intlNumericAbrupt: { phase: "positive", template: "IntlNumericAbrupt" },
+  intlDateReceiver: { phase: "positive", template: "IntlDateReceiver" },
   intlProperty: { phase: "positive", template: "IntlProperty", includes: ["propertyHelper.js"] },
   arrayPrepare: { phase: "positive", template: "ArrayPrepare" },
   regExpWide: { phase: "positive", template: "RegExpWide" },
@@ -12444,6 +12457,8 @@ function methodEdition(path) {
 }
 
 const intlFeaturePaths = new Map([
+  ["test/intl402/Date/prototype/this-value-invalid-date.js","intlDateReceiver"],
+  ["test/intl402/Date/prototype/this-value-non-date.js","intlDateReceiver"],
   ["test/intl402/BigInt/prototype/toLocaleString/throws-same-exceptions-as-NumberFormat.js","intlNumericAbrupt"],
   ["test/intl402/Number/prototype/toLocaleString/throws-same-exceptions-as-NumberFormat.js","intlNumericAbrupt"],
   ["test/intl402/String/prototype/localeCompare/throws-same-exceptions-as-Collator.js","intlNumericAbrupt"],
@@ -13125,7 +13140,7 @@ const intlFeaturePaths = new Map([
   ["test/intl402/PluralRules/undefined-newtarget-throws.js","intlConstructionHelper"],
 ]);
 const intlFeatureProfiles = new Set(intlFeaturePaths.values());
-const intlProfiles = new Set(["intlNumericAbrupt","intlCurrencyBase","intlSanctionedFormat","intlSanctioned","intlNumberUnit","intlDisplayExtra","intlDisplayVariants","intlDisplayCode","intlPrototypeTaint","intlIgnored","intlLocaleTraps","intlLocaleShapes","intlTestOptions","intlTestString","intlBoundFields","intlBoundFieldsProperty","intlBoundFieldsArray","intlOptionsProjected","intlOptionsProjectedProperty","intlGroupingOptions","intlGrouping","intlCompact","intlExponent","intlSignParts","intlSign","intlLocaleOriginal","intlLocaleSlot","intlLocaleSlotArray","intlTransform","intlTransformRFC","intlTagBase","intlTagAlias","intlTagAliasRegion","intlTagAliasZone","intlTagAliasYes","intlTagOrder","intlLanguageId","intlPreference","intlPreferenceFeature","intlUnicodeKeysDifference","intlUnicodeKeys","intlKeywordDifference","intlKeyword","intlConstructorLocales","intlSubclassMethod","intlSubclass","intlSubclassCompare","intlOptionBox","intlEmptyOptions","intlEmptyOptionsPlural","intlEmptyOptionsYear","intlSnapshot","intlSnapshotProperty","intlCatalogDisplay","intlCatalogDisplayHelper","intlCatalogDisplayCollation","intlCatalogDisplayZone","intlCatalogKeys","intlCatalogKeysCompare","intlCatalogShape","intlCatalogShapeHelper","intlCatalogEntry","intlCatalogEntryHelper","intlNumeral","intlRegion","intlProbeRecord","intlProbeRecordData","intlFirstDay","intlLocaleInfo","intlLocaleInfoCompare","intlLocaleInfoData","intlListRender","intlDecimalRound","intlDigitCoercion","intlDigitReads","intlDigitOptions","intlSupportedShape","intlSupportedSpecific","intlAvailable","intlAvailableHelper","intlDateErrors","intlUnboundMethods","intlInvalidOptions","intlReceiverCalls","intlRangeErrors","intlResultOrder","intlResultOrderExtensions","intlResultOrderMatched","intlResultOrderNotation","intlLocaleLength","intlLocaleLengthArray","intlInstance","intlPoisonTarget","intlSegmentIndex","intlSegments","intlSegmentsProperty","intlFallback","intlFallbackProperty","intlFallbackRealm","intlLegacy","intlIterable","intlIterableArray","intlTaintedIndex","intlSupportedOptions","intlSupportedDefault","intlSupportedLists","intlCanonicalReturn","intlCanonicalReturnArray","intlCanonicalReturnProperty","intlCanonicalEffects","intlCanonicalEffectsArray","intlCanonical","intlCanonicalArray","intlRelativeMatch","intlRelative","intlSupportedEmpty","intlSupportedEmptyArray","intlLocaleRange","intlLocaleRangeWeek","intlLocaleRangeVariants","intlLanguageTags","intlLanguageTagsTable","intlLocaleErrors","intlDisplayErrors","intlResolved","intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
+const intlProfiles = new Set(["intlDateReceiver","intlNumericAbrupt","intlCurrencyBase","intlSanctionedFormat","intlSanctioned","intlNumberUnit","intlDisplayExtra","intlDisplayVariants","intlDisplayCode","intlPrototypeTaint","intlIgnored","intlLocaleTraps","intlLocaleShapes","intlTestOptions","intlTestString","intlBoundFields","intlBoundFieldsProperty","intlBoundFieldsArray","intlOptionsProjected","intlOptionsProjectedProperty","intlGroupingOptions","intlGrouping","intlCompact","intlExponent","intlSignParts","intlSign","intlLocaleOriginal","intlLocaleSlot","intlLocaleSlotArray","intlTransform","intlTransformRFC","intlTagBase","intlTagAlias","intlTagAliasRegion","intlTagAliasZone","intlTagAliasYes","intlTagOrder","intlLanguageId","intlPreference","intlPreferenceFeature","intlUnicodeKeysDifference","intlUnicodeKeys","intlKeywordDifference","intlKeyword","intlConstructorLocales","intlSubclassMethod","intlSubclass","intlSubclassCompare","intlOptionBox","intlEmptyOptions","intlEmptyOptionsPlural","intlEmptyOptionsYear","intlSnapshot","intlSnapshotProperty","intlCatalogDisplay","intlCatalogDisplayHelper","intlCatalogDisplayCollation","intlCatalogDisplayZone","intlCatalogKeys","intlCatalogKeysCompare","intlCatalogShape","intlCatalogShapeHelper","intlCatalogEntry","intlCatalogEntryHelper","intlNumeral","intlRegion","intlProbeRecord","intlProbeRecordData","intlFirstDay","intlLocaleInfo","intlLocaleInfoCompare","intlLocaleInfoData","intlListRender","intlDecimalRound","intlDigitCoercion","intlDigitReads","intlDigitOptions","intlSupportedShape","intlSupportedSpecific","intlAvailable","intlAvailableHelper","intlDateErrors","intlUnboundMethods","intlInvalidOptions","intlReceiverCalls","intlRangeErrors","intlResultOrder","intlResultOrderExtensions","intlResultOrderMatched","intlResultOrderNotation","intlLocaleLength","intlLocaleLengthArray","intlInstance","intlPoisonTarget","intlSegmentIndex","intlSegments","intlSegmentsProperty","intlFallback","intlFallbackProperty","intlFallbackRealm","intlLegacy","intlIterable","intlIterableArray","intlTaintedIndex","intlSupportedOptions","intlSupportedDefault","intlSupportedLists","intlCanonicalReturn","intlCanonicalReturnArray","intlCanonicalReturnProperty","intlCanonicalEffects","intlCanonicalEffectsArray","intlCanonical","intlCanonicalArray","intlRelativeMatch","intlRelative","intlSupportedEmpty","intlSupportedEmptyArray","intlLocaleRange","intlLocaleRangeWeek","intlLocaleRangeVariants","intlLanguageTags","intlLanguageTagsTable","intlLocaleErrors","intlDisplayErrors","intlResolved","intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
 
 function validateIntl(row,profile) {
   if (intlFeaturePaths.has(row.path) || intlFeatureProfiles.has(profile))
@@ -13289,6 +13304,7 @@ function validateIntl(row,profile) {
   if (profile === "intlSanctionedFormat") return intlSanctionedFormatMetadata(row,profile);
   if (profile === "intlCurrencyBase") return intlCurrencyBaseMetadata(row,profile);
   if (profile === "intlNumericAbrupt") return intlNumericAbruptMetadata(row,profile);
+  if (profile === "intlDateReceiver") return intlDateReceiverMetadata(row,profile);
   if (profile === "intlSubclassMethod") return intlSubclassMethodMetadata(row,profile);
   if (profile === "intlSubclass" || profile === "intlSubclassCompare") return intlSubclassMetadata(row,profile);
   if (profile === "intlOptionBox") return intlOptionBoxMetadata(row,profile);
@@ -14683,6 +14699,7 @@ export function route(row, profile) {
   if (classLabelDifferences.includes(row.path)) return void validateClassLabelDifference(row,profile);
   if (globalBridgeDifferencePaths.includes(row.path)) return void validateGlobalBridgeDifference(row,profile);
   if (profile === "smPromiseReaction" || profile === "smPromiseGetV") return validateSmPromise(row,profile);
+  if (profile === "smGeneratorJob") return validateSmGeneratorJob(row,profile);
   if (forOfProfile(profile)) return forOfMetadata(row,profile);
   if (profile === "usingLookaheadDraft") return usingLookaheadDraftMetadata(row);
   if (profile === "completionUsingDraft") return usingDraftMetadata(row);
@@ -15557,6 +15574,7 @@ export function observe({ row, source, profile }, harness) {
     return row.modes.length;
   }
   if (profile === "smPromiseReaction" || profile === "smPromiseGetV") return observeSmPromise({row,source,profile},harness);
+  if (profile === "smGeneratorJob") return observeSmGeneratorJob({row,source,profile},harness);
   if (profile === "dateConstantUse") dateConstants(harness);
   if (profile === "dateRelative") relativeDate(harness);
   if ((profile === "datePattern" && row.path.includes("/toDateString/")) ||
@@ -16106,6 +16124,10 @@ export function observe({ row, source, profile }, harness) {
         if (profile === "intlNumericAbrupt") {
           assert.equal(result,undefined,row.path);
           traceIntlNumericAbrupt(realm(row,harness),script,row.path);
+        }
+        if (profile === "intlDateReceiver") {
+          assert.equal(result,undefined,row.path);
+          traceIntlDateReceiver(realm(row,harness),script,row.path);
         }
         if (profile === "intlBrand") traceIntlBrand(realm(row,harness),script,row.path);
         verifyFlow?.(result);
@@ -17624,7 +17646,9 @@ export function selectorFor(kind) {
   if (kind === "smBreak") return "test262/SuggestSm.lean";
   if (kind === "smClose") return "test262/SuggestSm.lean";
   if (kind === "smPromiseReaction" || kind === "smPromiseGetV") return "test262/SuggestSm.lean";
+  if (kind === "smGeneratorJob") return "test262/SuggestSm.lean";
   if (kind === "smPromiseMeta") return "test262/SuggestSm.lean";
+  if (kind === "smFinally") return "test262/SuggestSm.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";
@@ -17715,6 +17739,7 @@ export function selectorFor(kind) {
   if (["intlSanctionedFormat"].includes(kind)) return "test262/SuggestIntlRecords.lean";
   if (["intlCurrencyBase"].includes(kind)) return "test262/SuggestIntlRecords.lean";
   if (["intlNumericAbrupt"].includes(kind)) return "test262/SuggestIntlRecords.lean";
+  if (["intlDateReceiver"].includes(kind)) return "test262/SuggestIntlRecords.lean";
   if (intlProfiles.has(kind)) return "test262/SuggestIntl.lean";
   if (["arrayOf","arrayOfHelper","arrayLocked","arrayLockedSloppy","arrayLockedStrict","arraySize","arraySizeRealm","arraySizeOrder","arraySizeOrderHints","arrayPrimitive","arraySequence","arraySequenceConstructor","arrayThis","arrayThisSloppy","arrayPrepare","arrayEffects","arrayInherited","arrayZero","arraySparse","arrayOrder","arrayBarrierSloppy","arrayDelete","arrayHolder","arrayFormals","arrayCreated","resourceMetadata","arrayLive","editionMetadata","atomicsMetadata","arrayBrands","arrayEdge","arrayEdgeCompare","arrayHost","arrayNeedle","arrayOffset","arrayProbesSloppy","resourceStack","resourceBrand","arrayHas","resourceConstruct","resourceIsConstructor","resourceInspect","arrayIncludes","arrayIncludesCompare","resourceTurn","resourceReject","arrayAt","resourceNewTarget","resourceTargetRealmCase","arrayCopy","arrayCopyCompare","arrayCopyOrder","arrayBorrow","arrayBorrowCompare","arrayHook","resourceEffect","resourceEffectAsync","resourceEffectMove","resourceEffectMoveAsync","resourceEffectOrder","arrayRangeAbrupt","resourceSymbols","resourceSymbolsRealm","resourceSymbolsProperties","arrayCut","arrayFlat","arrayFlatCompare","arrayFlatStrict","arrayFlatSpecies","arrayFlatSpeciesCompare","arrayFlatSpeciesProperties","suppression","suppressionProperties","suppressionConstructor","suppressionRealmCase","arrayFlatProxy","arrayFlatLike","arrayFlatLikeCompare","arrayFlatTyped","arrayAlphabet","arrayRatings","arraySortInvalid","arraySortHooks","arrayConcatItems","arrayConcatItemsCompare","arrayConcatItemsSloppy","arrayConcatProxy","arrayConcatCreate","arrayConcatCreateProperty","arrayConcatClass","arrayConcatAccess","arrayConcatProto","arrayConcatSparse","methodBuiltin","methodBuiltin26","methodConstructors"].includes(kind)) return "test262/SuggestMethods.lean";
   if (["keyedShapeProperties","keyedShapeConstructors","keyedAdderArray",
@@ -20462,7 +20487,7 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
       ?? yieldFlowFor(row.path) ?? yieldIdentifierFor(row.path) ?? yieldTicksFor(row.path)
       ?? yieldMethodFor(row.path) ?? evalDefaultFor(row.path) ?? activationFor(row.path) ?? generatorEnterFor(row.path)
       ?? flatCompletionFor(row.path) ?? flowFor(row.path) ?? usingDraftFor(row.path) ?? usingLookaheadFor(row.path)
-      ?? smPromiseProfile(row.path) ?? resourceLoopFor(row.path) ?? loopProfileFor(row.path);
+      ?? smPromiseProfile(row.path) ?? smGeneratorJobProfile(row.path) ?? resourceLoopFor(row.path) ?? loopProfileFor(row.path);
     if (scope) {
       route(row,scope);
       candidates.push(JSON.stringify([row.path,scope,...split(inventory.read(row))]));

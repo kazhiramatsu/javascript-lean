@@ -1311,6 +1311,8 @@ def regularExpressionsAndScopes:
   and .profiles.smPromiseMeta.files >= 2 and .profiles.smPromiseMeta.variants == 2 * .profiles.smPromiseMeta.files
   and .profiles.smPromiseReaction.files >= 3 and .profiles.smPromiseReaction.variants == 2 * .profiles.smPromiseReaction.files
   and .profiles.smPromiseGetV.files >= 1 and .profiles.smPromiseGetV.variants == .profiles.smPromiseGetV.files
+  and .profiles.smGeneratorJob.files >= 1 and .profiles.smGeneratorJob.variants == 2 * .profiles.smGeneratorJob.files
+  and .profiles.smFinally.files >= 1 and .profiles.smFinally.variants == 2 * .profiles.smFinally.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -1591,6 +1593,7 @@ def functionsAndEnvironments:
   and .profiles.intlSanctionedFormat.files >= 1 and .profiles.intlSanctionedFormat.variants == 2 * .profiles.intlSanctionedFormat.files
   and .profiles.intlCurrencyBase.files >= 2 and .profiles.intlCurrencyBase.variants == 2 * .profiles.intlCurrencyBase.files
   and .profiles.intlNumericAbrupt.files >= 3 and .profiles.intlNumericAbrupt.variants == 2 * .profiles.intlNumericAbrupt.files
+  and .profiles.intlDateReceiver.files >= 2 and .profiles.intlDateReceiver.variants == 2 * .profiles.intlDateReceiver.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files
