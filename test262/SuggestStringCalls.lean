@@ -28,6 +28,8 @@ import Test262StringSplitTagged
 import Test262StringSplitConstruct
 import Test262StringNestedSpan
 import Test262StringSpanCalls
+import Test262StringMethodArity
+import Test262StringMethodProbe
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -216,6 +218,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := StringSpanCalls.lexAll body | none
     let p ← StringSpanCalls.parse ts
     guard (StringSpanCalls.check p)
+    return kind
+  | ["stringMethodArity"] => do
+    guard (headerOK header)
+    let .ok ts := StringMethodArity.lexAll body | none
+    let p ← StringMethodArity.parse ts
+    guard (StringMethodArity.check p)
+    return kind
+  | ["stringMethodProbe"] => do
+    guard (headerOK header)
+    let .ok ts := StringMethodProbe.lexAll body | none
+    let p ← StringMethodProbe.parse ts
+    guard (StringMethodProbe.check p)
     return kind
   | _ => none
 

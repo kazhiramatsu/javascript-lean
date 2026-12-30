@@ -10,6 +10,7 @@ import Test262IntlTag
 import Test262IntlPrototypeData
 import Test262IntlTarget
 import Test262IntlOptions
+import Test262IntlConversion
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -74,6 +75,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlOptions.lexAll body | none
     let xs ← IntlOptions.parse ts
     guard (IntlOptions.verify .locale xs)
+    return kind
+  | ["intlConversion"] => do
+    guard (headerOK header)
+    let .ok ts := IntlConversion.lexAll body | none
+    let xs ← IntlConversion.parse ts
+    guard (IntlConversion.verify xs)
     return kind
   | ["intlSurface"] => do
     guard (headerOK header)

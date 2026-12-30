@@ -266,6 +266,7 @@ import { traceIntlConstruction } from "./intl-construction.mjs";
 import { traceIntlTarget } from "./intl-target.mjs";
 import { intlOptionRoute, intlOptionMetadata, intlLocalePath } from "./intl-native.mjs";
 import { traceIntlOptions } from "./intl-options.mjs";
+import { traceIntlConversion } from "./intl-conversion.mjs";
 import { traceIntlBrand } from "./intl-brand.mjs";
 import { searchPowers, requirePower } from "./search-power.mjs";
 import { publicationProfile, publicationPaths, publicationPath, validatePublication, observePublication } from "./eval-publication.mjs";
@@ -5398,8 +5399,23 @@ const modules = [
   "ObjectIntlGetterLoop", "ObjectIntlGetterArray", "Test262IntlOptionsSyntax",
   "Test262IntlOptionsRead", "Test262IntlOptionsRun", "Test262IntlOptions",
   "Test262DirectivePrologue", "Test262DirectiveCall", "Test262DirectiveRead", "Test262Directive",
+  "Test262StringMethodArityRealm", "Test262StringMethodArityRun", "Test262StringMethodArityRead",
+  "Test262StringMethodArity",
+  "Test262StringMethodProbeObserve", "Test262StringMethodProbeRun", "Test262StringMethodProbeRead",
+  "Test262StringMethodProbe",
+  "Test262DirectiveWriteMissing", "Test262DirectiveWriteDispatch", "Test262DirectiveWriteTransfer",
+  "Test262DirectiveWriteProgram", "Test262DirectiveWriteRead", "Test262DirectiveWrite",
+  "ObjectIntlOptionData", "ObjectIntlGetString", "ObjectIntlOptionMethods", "ObjectIntlOptionAbort",
+  "ObjectIntlOptionSeries", "Test262IntlConversionSyntax", "Test262IntlConversionRead",
+  "Test262IntlConversionRun", "Test262IntlConversion",
 ];
 const checks = [
+  "Test262IntlConversionTests",
+  "Test262DirectiveWriteTests",
+  "Test262StringMethodProbeAudit", "Test262StringMethodProbeBoundary",
+  "Test262StringMethodProbeOrdinary", "Test262StringMethodProbeWrong",
+  "Test262StringMethodArityAudit", "Test262StringMethodArityBoundary",
+  "Test262StringMethodArityOrdinary", "Test262StringMethodArityWrong",
   "Test262DirectiveTests",
   "Test262IntlOptionsTests",
   "Test262StringSpanCallsAudit", "Test262StringSpanCallsBoundary", "Test262StringSpanCallsOrdinary",
@@ -8099,6 +8115,7 @@ const profiles = {
   whiteScript: { phase: "positive", template: "WhiteScript" },
   whiteScriptEval: { phase: "positive", template: "WhiteScriptEval" },
   directive: { phase: "positive", template: "Directive" },
+  directiveWrite: { phase: "positive", template: "DirectiveWrite" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -9217,6 +9234,7 @@ const profiles = {
   intlOptions: { phase: "positive", template: "IntlOptions" },
   intlOptionsPlural: { phase: "positive", template: "IntlOptionsPlural" },
   intlOptionsLocale: { phase: "positive", template: "IntlOptionsLocale" },
+  intlConversion: { phase: "positive", template: "IntlConversion" },
   intlProperty: { phase: "positive", template: "IntlProperty", includes: ["propertyHelper.js"] },
   arrayPrepare: { phase: "positive", template: "ArrayPrepare" },
   regExpWide: { phase: "positive", template: "RegExpWide" },
@@ -9576,6 +9594,8 @@ const profiles = {
   stringSplitConstruct: { phase: "positive", template: "StringSplitConstruct", includes: ["compareArray.js"] },
   stringNestedSpan: { phase: "positive", template: "StringNestedSpan" },
   stringSpanCalls: { phase: "positive", template: "StringSpanCalls" },
+  stringMethodArity: { phase: "positive", template: "StringMethodArity" },
+  stringMethodProbe: { phase: "positive", template: "StringMethodProbe", includes: ["propertyHelper.js"] },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -10305,6 +10325,13 @@ function methodEdition(path) {
 }
 
 const intlFeaturePaths = new Map([
+  ["test/intl402/DisplayNames/options-fallback-toString-abrupt-throws.js","intlConversion"],
+  ["test/intl402/DisplayNames/options-languagedisplay-toString-abrupt-throws.js","intlConversion"],
+  ["test/intl402/DisplayNames/options-localeMatcher-toString-abrupt-throws.js","intlConversion"],
+  ["test/intl402/DisplayNames/options-style-toString-abrupt-throws.js","intlConversion"],
+  ["test/intl402/DisplayNames/options-type-toString-abrupt-throws.js","intlConversion"],
+  ["test/intl402/Segmenter/constructor/constructor/options-granularity-toString-abrupt-throws.js","intlConversion"],
+  ["test/intl402/Segmenter/constructor/constructor/options-localeMatcher-toString-abrupt-throws.js","intlConversion"],
   ["test/intl402/Collator/constructor-options-throwing-getters.js","intlOptions"],
   ["test/intl402/DateTimeFormat/constructor-options-throwing-getters.js","intlOptions"],
   ["test/intl402/DisplayNames/options-fallback-abrupt-throws.js","intlOptions"],
@@ -10372,11 +10399,18 @@ const intlFeaturePaths = new Map([
   ["test/intl402/PluralRules/undefined-newtarget-throws.js","intlConstructionHelper"],
 ]);
 const intlFeatureProfiles = new Set(intlFeaturePaths.values());
-const intlProfiles = new Set(["intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
+const intlProfiles = new Set(["intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
 
 function validateIntl(row,profile) {
   if (intlFeaturePaths.has(row.path) || intlFeatureProfiles.has(profile))
     assert.equal(intlFeaturePaths.get(row.path),profile,row.path);
+  if (profile === "intlConversion") {
+    const feature = row.path.includes("/Segmenter/") ? "Intl.Segmenter" :
+      row.path.includes("languagedisplay") ? "Intl.DisplayNames-v2" : "Intl.DisplayNames";
+    assert.deepEqual(row.features,[feature,"Symbol"],row.path);
+    assert.deepEqual(row.flags,[],row.path);
+    return;
+  }
   if (profile === "intlOptions" && row.path.includes("/DateTimeFormat/")) {
     assert.deepEqual(row.flags,[],row.path);
     assert.deepEqual(row.features,["Intl.DateTimeFormat-datetimestyle","Intl.DateTimeFormat-dayPeriod",
@@ -10563,6 +10597,8 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/String/prototype/match/length.js","stringMethodProbe"],
+  ["test/built-ins/String/prototype/includes/String.prototype.includes_lengthProp.js","stringMethodArity"],
   ["test/built-ins/String/prototype/lastIndexOf/S15.5.4.8_A1_T4.js","stringSpanCalls"],
   ["test/built-ins/String/prototype/slice/S15.5.4.13_A1_T10.js","stringSpanCalls"],
   ["test/built-ins/String/prototype/substring/S15.5.4.15_A1_T10.js","stringNestedSpan"],
@@ -12403,6 +12439,7 @@ export function observe({ row, source, profile }, harness) {
         if (profile === "intlConstruction" || profile === "intlConstructionHelper") traceIntlConstruction(realm(row,harness),script,row.path);
         if (profile === "intlTarget" || profile === "intlTargetRealm") traceIntlTarget(realm(row,harness),script,row.path);
         if (profile === "intlOptions") traceIntlOptions(realm(row,harness),script,row.path);
+        if (profile === "intlConversion") traceIntlConversion(realm(row,harness),script,row.path);
         if (profile === "intlBrand") traceIntlBrand(realm(row,harness),script,row.path);
         verifyFlow?.(result);
         verifyLoop?.(result);
@@ -13574,6 +13611,7 @@ export function selectorFor(kind) {
   if (kind === "mathHalf") return "test262/SuggestScalar.lean";
   if (["whiteScript","whiteScriptEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (kind === "directive") return "test262/SuggestScalar.lean";
+  if (kind === "directiveWrite") return "test262/SuggestScalar.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";
