@@ -56343,5 +56343,17 @@
     "test/built-ins/Temporal/PlainYearMonth/prototype/add/throws-if-year-outside-valid-iso-range.js",
     "test/built-ins/Temporal/PlainYearMonth/prototype/subtract/overflow-subtracting-months-from-min-year.js",
     "test/built-ins/Temporal/PlainYearMonth/prototype/subtract/throws-if-year-outside-valid-iso-range.js"
+  ],
+  "dateInvalidISO": [
+    "test/staging/sm/Date/toISOString.js"
+  ],
+  "intlFormatBig": [
+    "test/intl402/BigInt/prototype/toLocaleString/returns-same-results-as-NumberFormat.js"
+  ],
+  "intlFormatMap": [
+    "test/intl402/Number/prototype/toLocaleString/returns-same-results-as-NumberFormat.js"
+  ],
+  "intlFormatBound": [
+    "test/intl402/NumberFormat/prototype/format/bound-to-numberformat-instance.js"
   ]
 }

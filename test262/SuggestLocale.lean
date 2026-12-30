@@ -21,6 +21,7 @@ import Test262IntlCollatorResolved
 import Test262IntlCase
 import Test262IntlCaseList
 import Test262IntlCaseDotted
+import Test262IntlFormat
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -241,6 +242,24 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlCaseDotted.lexAll body | none
     let xs ← IntlCaseDotted.parse ts
     guard (IntlCaseDotted.verify xs)
+    return kind
+  | ["intlFormatBig"] => do
+    guard (headerOK header)
+    let .ok ts := IntlFormat.lexAll body | none
+    let xs ← IntlFormat.parse ts
+    guard (IntlFormat.verify .big xs)
+    return kind
+  | ["intlFormatMap"] => do
+    guard (headerOK header)
+    let .ok ts := IntlFormat.lexAll body | none
+    let xs ← IntlFormat.parse ts
+    guard (IntlFormat.verify .map xs)
+    return kind
+  | ["intlFormatBound"] => do
+    guard (headerOK header)
+    let .ok ts := IntlFormat.lexAll body | none
+    let xs ← IntlFormat.parse ts
+    guard (IntlFormat.verify .bound xs)
     return kind
   | ["intlLocaleLegacy"] => do
     guard (headerOK header)
