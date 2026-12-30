@@ -55,6 +55,7 @@ import Test262HarnessArray
 import Test262HarnessProbe
 import Test262ErmSync
 import Test262ErmAdopt
+import Test262HarnessRestore
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -627,6 +628,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := ErmAdopt.lex body | none
     let p ← ErmAdopt.parse ts
     guard (ErmAdopt.approved p)
+    return kind
+  | ["harnessRestore"] => do
+    guard (headerOK header)
+    let .ok ts := HarnessRestore.lex body | none
+    let p ← HarnessRestore.parse ts
+    guard (HarnessRestore.approved p)
     return kind
   | _ => none
 

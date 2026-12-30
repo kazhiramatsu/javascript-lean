@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { types } from "node:util";
 import { Script } from "node:vm";
 import { sha256 } from "./inventory.mjs";
 

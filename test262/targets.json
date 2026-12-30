@@ -54153,5 +54153,27 @@
   ],
   "ermAdopt": [
     "test/staging/explicit-resource-management/disposable-stack-adopt-and-defer.js"
+  ],
+  "harnessRestore": [
+    "test/harness/verifyProperty-configurable-object.js",
+    "test/harness/verifyProperty-restore-accessor-symbol.js",
+    "test/harness/verifyProperty-restore-accessor.js",
+    "test/harness/verifyProperty-restore-symbol.js",
+    "test/harness/verifyProperty-restore.js"
+  ],
+  "intlKeyword": [
+    "test/intl402/Locale/constructor-options-calendar-valid.js",
+    "test/intl402/Locale/constructor-options-canonicalized.js",
+    "test/intl402/Locale/constructor-options-collation-valid.js",
+    "test/intl402/Locale/constructor-options-numberingsystem-valid.js",
+    "test/intl402/Locale/prototype/calendar/canonicalize-case.js",
+    "test/intl402/Locale/prototype/calendar/canonicalize.js",
+    "test/intl402/Locale/prototype/collation/canonicalize-case.js",
+    "test/intl402/Locale/prototype/getCollations/collation-keyword.js",
+    "test/intl402/Locale/prototype/getCollations/preferred-from-unicode-extension-true-empty.js",
+    "test/intl402/Locale/prototype/getCollations/preferred-from-unicode-extension.js",
+    "test/intl402/Locale/prototype/getNumberingSystems/preferred-from-unicode-extension-true-empty.js",
+    "test/intl402/Locale/prototype/getNumberingSystems/preferred-from-unicode-extension.js",
+    "test/intl402/Locale/prototype/numberingSystem/canonicalize-case.js"
   ]
 }
