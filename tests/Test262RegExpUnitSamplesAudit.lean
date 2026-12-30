@@ -2,10 +2,6 @@ import Test262RegExpUnitSamples
 
 
 namespace JsProof.Test262.RegExpTemplateSegments
-#print axioms JsProof.Test262.RegExpTemplateSegments.append_permitted
-#print axioms JsProof.Test262.RegExpTemplateSegments.append_kinds
-#print axioms JsProof.Test262.RegExpTemplateSegments.scanned
-#print axioms JsProof.Test262.RegExpTemplateSegments.tokens
 end JsProof.Test262.RegExpTemplateSegments
 
 
