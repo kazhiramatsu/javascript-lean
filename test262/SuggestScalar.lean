@@ -63,6 +63,8 @@ import Test262HarnessMatrix
 import Test262ErmCombined
 import Test262AsyncSelf
 import Test262HarnessDeep
+import Test262HarnessCatch
+import Test262HarnessProxy
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -689,6 +691,36 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := HarnessDeep.lex body | none
     let p ← HarnessDeep.parse ts
     guard (HarnessDeep.approved p)
+    return kind
+  | ["harnessCatchDetach"] => do
+    guard (headerOK header)
+    let .ok ts := HarnessCatch.lex body | none
+    let p ← HarnessCatch.parse ts
+    guard (HarnessCatch.approved .detach p)
+    return kind
+  | ["harnessCatchMissing"] => do
+    guard (headerOK header)
+    let .ok ts := HarnessCatch.lex body | none
+    let p ← HarnessCatch.parse ts
+    guard (HarnessCatch.approved .missing p)
+    return kind
+  | ["harnessCatchOrder"] => do
+    guard (headerOK header)
+    let .ok ts := HarnessCatch.lex body | none
+    let p ← HarnessCatch.parse ts
+    guard (HarnessCatch.approved .order p)
+    return kind
+  | ["harnessCatchTyped"] => do
+    guard (headerOK header)
+    let .ok ts := HarnessCatch.lex body | none
+    let p ← HarnessCatch.parse ts
+    guard (HarnessCatch.approved .typed p)
+    return kind
+  | ["harnessProxy"] => do
+    guard (headerOK header)
+    let .ok ts := HarnessProxy.lex body | none
+    let p ← HarnessProxy.parse ts
+    guard (HarnessProxy.approved p)
     return kind
   | _ => none
 

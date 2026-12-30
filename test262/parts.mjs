@@ -815,6 +815,14 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "stringSplitLog" ||
         profile === "intlLocaleSlot" || profile === "intlLocaleSlotArray" ||
         profile === "harnessDeep" ||
+        profile === "temporalLunarUpdate" ||
+        profile === "stringUnusedFlags" ||
+        profile === "stringLookahead" ||
+        profile === "stringSearchUnits" ||
+        profile === "harnessCatchDetach" || profile === "harnessCatchMissing" || profile === "harnessCatchOrder" || profile === "harnessCatchTyped" ||
+        profile === "intlLocaleOriginal" ||
+        profile === "harnessProxy" ||
+        profile === "stringSpaceTrim" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;

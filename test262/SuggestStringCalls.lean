@@ -48,6 +48,10 @@ import Test262StringIntrinsicCall
 import Test262StringProtocolOverride
 import Test262StringSplitInputs
 import Test262StringSplitLog
+import Test262StringUnusedFlags
+import Test262StringLookahead
+import Test262StringSearchUnits
+import Test262StringSpaceTrim
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -368,6 +372,30 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := StringSplitLog.lexAll body | none
     let p ← StringSplitLog.parse ts
     guard (StringSplitLog.check p)
+    return kind
+  | ["stringUnusedFlags"] => do
+    guard (headerOK header)
+    let .ok ts := StringUnusedFlags.lexAll body | none
+    let p ← StringUnusedFlags.parse ts
+    guard (StringUnusedFlags.check p)
+    return kind
+  | ["stringLookahead"] => do
+    guard (headerOK header)
+    let .ok ts := StringLookahead.lexAll body | none
+    let p ← StringLookahead.parse ts
+    guard (StringLookahead.check p)
+    return kind
+  | ["stringSearchUnits"] => do
+    guard (headerOK header)
+    let .ok ts := StringSearchUnits.lexAll body | none
+    let p ← StringSearchUnits.parse ts
+    guard (StringSearchUnits.check p)
+    return kind
+  | ["stringSpaceTrim"] => do
+    guard (headerOK header)
+    let .ok ts := StringSpaceTrim.lexAll body | none
+    let p ← StringSpaceTrim.parse ts
+    guard (StringSpaceTrim.check p)
     return kind
   | _ => none
 
