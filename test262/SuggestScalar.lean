@@ -60,6 +60,7 @@ import Test262IdentifierWalk
 import Test262IdentifierRead
 import Test262CallTarget
 import Test262TargetLines
+import Test262TargetSuper
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -674,6 +675,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TargetLines.lex body | none
     let p ← TargetLines.parse ts
     guard (TargetLines.approved p)
+    return kind
+  | ["targetSuper"] => do
+    guard (headerOK header)
+    let .ok ts := TargetSuper.lex body | none
+    let p ← TargetSuper.parse ts
+    guard (TargetSuper.approved p)
     return kind
   | _ => none
 

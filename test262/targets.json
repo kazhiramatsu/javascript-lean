@@ -52709,5 +52709,22 @@
   ],
   "targetLines": [
     "test/language/expressions/new.target/asi.js"
+  ],
+  "regExpResultProbe": [
+    "test/built-ins/RegExp/match-indices/indices-groups-object-undefined.js",
+    "test/built-ins/RegExp/match-indices/indices-property.js"
+  ],
+  "targetSuper": [
+    "test/language/expressions/new.target/value-via-super-call.js",
+    "test/language/expressions/new.target/value-via-super-property.js"
+  ],
+  "intlCanonicalEffects": [
+    "test/intl402/Intl/getCanonicalLocales/error-cases.js",
+    "test/intl402/Intl/getCanonicalLocales/get-locale.js",
+    "test/intl402/Intl/getCanonicalLocales/has-property.js"
+  ],
+  "intlCanonicalEffectsArray": [
+    "test/intl402/Intl/getCanonicalLocales/locales-is-not-a-string.js",
+    "test/intl402/Intl/getCanonicalLocales/to-string.js"
   ]
 }
