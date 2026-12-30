@@ -29,6 +29,9 @@ def summaryAndTools:
   and .emoji17 == .summary.emoji17 and .emoji17 == {node:"v26.15.1",files:5,observations:10}
   and .emoji17.files == .profiles.emojiSetsNew.files
   and .emoji17.observations == .profiles.emojiSetsNew.variants
+  and .summary.recordData == {files:2,variants:4}
+  and .summary.recordData.files == .profiles.intlProbeRecordData.files
+  and .summary.recordData.variants == .profiles.intlProbeRecordData.variants
   and .summary.localeNonempty == {files:2,variants:4}
   and .summary.localeNonempty.files == .profiles.intlLocaleInfoData.files
   and .summary.localeNonempty.variants == .profiles.intlLocaleInfoData.variants
@@ -1150,6 +1153,8 @@ def regularExpressionsAndScopes:
   and .profiles.operatorClock.files >= 1 and .profiles.operatorClock.variants == 2 * .profiles.operatorClock.files
   and .profiles.groupedRef.files >= 1 and .profiles.groupedRef.variants == 2 * .profiles.groupedRef.files
   and .profiles.groupedRefSloppy.files >= 2 and .profiles.groupedRefSloppy.variants == .profiles.groupedRefSloppy.files
+  and .profiles.lineKeyword.files >= 5 and .profiles.lineKeyword.variants == 2 * .profiles.lineKeyword.files
+  and .profiles.lineKeywordIntrinsic.files >= 1 and .profiles.lineKeywordIntrinsic.variants == 2 * .profiles.lineKeywordIntrinsic.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -1369,6 +1374,8 @@ def functionsAndEnvironments:
   and .profiles.intlLocaleInfoCompare.files >= 1 and .profiles.intlLocaleInfoCompare.variants == 2 * .profiles.intlLocaleInfoCompare.files
   and .profiles.intlLocaleInfoData.files >= 2 and .profiles.intlLocaleInfoData.variants == 2 * .profiles.intlLocaleInfoData.files
   and .profiles.intlFirstDay.files >= 2 and .profiles.intlFirstDay.variants == 2 * .profiles.intlFirstDay.files
+  and .profiles.intlProbeRecord.files >= 2 and .profiles.intlProbeRecord.variants == 2 * .profiles.intlProbeRecord.files
+  and .profiles.intlProbeRecordData.files >= 2 and .profiles.intlProbeRecordData.variants == 2 * .profiles.intlProbeRecordData.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files
@@ -1782,6 +1789,7 @@ def callbacksAndDescriptors:
   and .profiles.regExpSplitDeleted.files >= 1 and .profiles.regExpSplitDeleted.variants == 2 * .profiles.regExpSplitDeleted.files
   and .profiles.regExpSplitIsRegExp.files >= 1 and .profiles.regExpSplitIsRegExp.variants == 2 * .profiles.regExpSplitIsRegExp.files
   and .profiles.regExpSplitBorrowed.files >= 1 and .profiles.regExpSplitBorrowed.variants == 2 * .profiles.regExpSplitBorrowed.files
+  and .profiles.regExpSplitOvershoot.files >= 1 and .profiles.regExpSplitOvershoot.variants == 2 * .profiles.regExpSplitOvershoot.files
   and .profiles.descriptorFlow.files >= 18 and .profiles.descriptorFlow.variants == 2 * .profiles.descriptorFlow.files
   and .profiles.descriptorFlowHelper.files >= 14 and .profiles.descriptorFlowHelper.variants == 2 * .profiles.descriptorFlowHelper.files
   and .profiles.statementPair.files >= 32 and .profiles.statementPair.variants == 2 * .profiles.statementPair.files
@@ -3173,7 +3181,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 13963 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 13973 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1

@@ -163,6 +163,11 @@ export function markdown(summary, series, pages) {
     "The [pinned suite](" + root + ") includes staging and Intl402. " +
       format(fixtures) + " fixtures are dependencies. Node observations do not earn proof credit. " +
       "See the [proof boundary and reproduction steps](../../test262/README.md) for the supported semantics.", "",
+    ...(summary.recordData?.files ? [
+      "**" + format(summary.recordData.files) + " files** (" + format(summary.recordData.variants) +
+      " variants) use [locale data for Intl records](../../test262/README.md#locale-data-for-intl-records). " +
+      "The checks require an en-US DisplayNames result or a defined text direction for en.", "",
+    ] : []),
     ...(summary.localeNonempty?.files ? [
       "The [nonempty locale list](../../test262/README.md#nonempty-locale-lists) premise applies to **" +
       format(summary.localeNonempty.files) + " files** (" + format(summary.localeNonempty.variants) +
