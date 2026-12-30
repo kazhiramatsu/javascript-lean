@@ -979,6 +979,8 @@ def regularExpressionsAndScopes:
   and .profiles.shadowCatalogue.files >= 2 and .profiles.shadowCatalogue.variants == 2 * .profiles.shadowCatalogue.files
   and .profiles.shadowSymbol.files >= 1 and .profiles.shadowSymbol.variants == 2 * .profiles.shadowSymbol.files
   and .profiles.shadowGlobalsAvailable.files >= 1 and .profiles.shadowGlobalsAvailable.variants == 2 * .profiles.shadowGlobalsAvailable.files
+  and .profiles.whiteScript.files >= 20 and .profiles.whiteScript.variants == 2 * .profiles.whiteScript.files
+  and .profiles.whiteScriptEval.files >= 16 and .profiles.whiteScriptEval.variants == 2 * .profiles.whiteScriptEval.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files

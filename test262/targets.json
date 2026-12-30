@@ -51904,5 +51904,45 @@
   ],
   "stringSplitConstruct": [
     "test/built-ins/String/prototype/split/transferred-to-custom.js"
+  ],
+  "whiteScript": [
+    "test/language/white-space/S7.2_A2.1_T2.js",
+    "test/language/white-space/S7.2_A2.2_T2.js",
+    "test/language/white-space/S7.2_A2.3_T2.js",
+    "test/language/white-space/S7.2_A2.4_T2.js",
+    "test/language/white-space/S7.2_A2.5_T2.js",
+    "test/language/white-space/S7.2_A3.1_T2.js",
+    "test/language/white-space/S7.2_A3.2_T2.js",
+    "test/language/white-space/S7.2_A3.3_T2.js",
+    "test/language/white-space/S7.2_A3.4_T2.js",
+    "test/language/white-space/S7.2_A3.5_T2.js",
+    "test/language/white-space/S7.2_A4.1_T2.js",
+    "test/language/white-space/S7.2_A4.2_T2.js",
+    "test/language/white-space/S7.2_A4.3_T2.js",
+    "test/language/white-space/S7.2_A4.4_T2.js",
+    "test/language/white-space/S7.2_A4.5_T2.js",
+    "test/language/white-space/between-form-feed.js",
+    "test/language/white-space/between-horizontal-tab.js",
+    "test/language/white-space/between-nbsp.js",
+    "test/language/white-space/between-space.js",
+    "test/language/white-space/between-vertical-tab.js"
+  ],
+  "whiteScriptEval": [
+    "test/language/white-space/comment-multi-form-feed.js",
+    "test/language/white-space/comment-multi-horizontal-tab.js",
+    "test/language/white-space/comment-multi-nbsp.js",
+    "test/language/white-space/comment-multi-space.js",
+    "test/language/white-space/comment-multi-vertical-tab.js",
+    "test/language/white-space/comment-single-form-feed.js",
+    "test/language/white-space/comment-single-horizontal-tab.js",
+    "test/language/white-space/comment-single-nbsp.js",
+    "test/language/white-space/comment-single-space.js",
+    "test/language/white-space/comment-single-vertical-tab.js",
+    "test/language/white-space/mongolian-vowel-separator-eval.js",
+    "test/language/white-space/string-form-feed.js",
+    "test/language/white-space/string-horizontal-tab.js",
+    "test/language/white-space/string-nbsp.js",
+    "test/language/white-space/string-space.js",
+    "test/language/white-space/string-vertical-tab.js"
   ]
 }
