@@ -54,6 +54,7 @@ import { intlPluralFrenchSite, intlPluralFrenchMetadata } from "./intl-plural-fr
 import { intlPluralDataSite, intlPluralDataMetadata } from "./intl-plural-data.mjs";
 import { intlLocaleDirectionSite, intlLocaleDirectionMetadata } from "./intl-locale-direction.mjs";
 import { intlLocaleLookupProfile, intlLocaleLookupMetadata } from "./intl-locale-lookup.mjs";
+import { intlLocaleLikelySite, intlLocaleLikelyMetadata } from "./intl-locale-likely.mjs";
 import { intlDurationDigitalSite, intlDurationDigitalMetadata } from "./intl-duration-digital.mjs";
 import { numeralSite, numeralMetadata } from "./intl-numeral.mjs";
 import { catalogNumbers } from "./intl-catalog-numbers.mjs";
@@ -427,6 +428,7 @@ const measuredProfiles = [
   [intlLocaleDirectionSite, ["intlLocaleDirection"], intlLocaleDirectionMetadata, "localeDirection"],
   [path => ["intlLocaleLookup","intlLocaleLookupOrder"].includes(intlLocaleLookupProfile(path)),
     ["intlLocaleLookup","intlLocaleLookupOrder"], intlLocaleLookupMetadata, "localeLookup", "intlLocaleLookup"],
+  [intlLocaleLikelySite, ["intlLocaleLikely"], intlLocaleLikelyMetadata, "localeLikely"],
   [intlDurationDigitalSite, ["intlDurationDigital"], intlDurationDigitalMetadata, "durationDigital"],
   [numeralSite, ["intlNumeral"], numeralMetadata, "numeralData"],
   [catalogDisplaySite, ["intlCatalogDisplayHelper"], catalogDisplayMetadata, "catalogData"],

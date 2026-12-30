@@ -70,6 +70,7 @@ import Test262IntlLocaleDirection
 import Test262IntlLocaleGetterOrder
 import Test262IntlLocaleNumerals
 import Test262IntlLocaleLookup
+import Test262IntlLocaleLikely
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -604,6 +605,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlLocaleLookup.lexAll body | none
     let xs ← IntlLocaleLookup.parse ts
     guard (IntlLocaleLookup.verify .resolve xs)
+    return kind
+  | ["intlLocaleLikely"] => do
+    guard (headerOK header)
+    let .ok ts := IntlLocaleLikely.lexAll body | none
+    let xs ← IntlLocaleLikely.parse ts
+    guard (IntlLocaleLikely.verify xs)
     return kind
   | ["intlIgnored"] => do
     guard (headerOK header)

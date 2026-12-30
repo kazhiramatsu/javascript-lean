@@ -56086,5 +56086,18 @@
   "smSuperEval": [
     "test/staging/sm/class/superPropBasicGetter.js",
     "test/staging/sm/class/superPropDerivedCalls.js"
+  ],
+  "intlLocaleLikely": [
+    "test/intl402/Locale/constructor-non-iana-canon.js",
+    "test/intl402/Locale/likely-subtags.js",
+    "test/intl402/Locale/prototype/minimize/removing-likely-subtags-first-adds-likely-subtags.js"
+  ],
+  "temporalZonePrototype": [
+    "test/built-ins/Temporal/Duration/prototype/round/relativeto-zoneddatetime-slots.js",
+    "test/built-ins/Temporal/PlainDate/compare/argument-zoneddatetime-slots.js",
+    "test/built-ins/Temporal/PlainDate/from/argument-zoneddatetime-slots.js",
+    "test/built-ins/Temporal/PlainDate/prototype/equals/argument-zoneddatetime-slots.js",
+    "test/built-ins/Temporal/PlainDate/prototype/since/argument-zoneddatetime-slots.js",
+    "test/built-ins/Temporal/PlainDate/prototype/until/argument-zoneddatetime-slots.js"
   ]
 }

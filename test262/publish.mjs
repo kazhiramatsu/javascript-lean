@@ -364,6 +364,10 @@ export function markdown(summary, series, pages) {
       "required prefix or best-fit matches and data rows. Ordering of the collation list is proved for " +
       "arbitrary permitted data and is excluded from this count.", "",
     ] : []),
+    ...(summary.localeLikely?.files ? [
+      "**" + format(summary.localeLikely.files) + " files** (" + format(summary.localeLikely.variants) +
+      " variants) check likely subtags under the CLDR 49 rows used by the proof. The preflight and a separate trace cover 318 assertions in each Script mode.", "",
+    ] : []),
     ...(summary.durationDigital?.files ? [
       "**" + format(summary.durationDigital.files) + " files** (" + format(summary.durationDigital.variants) +
       " variants) assume en with Latin digits, unpadded hours, a colon separator, short day labels and the two-element unit pattern.", "",
