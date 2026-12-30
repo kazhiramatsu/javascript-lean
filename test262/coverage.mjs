@@ -97,6 +97,7 @@ import { immutableFeature, immutableFlag, immutableNode,
 import { upsertProfile, upsertPath, upsertMetadata } from "./upsert.mjs";
 import { temporalNode, temporalProfile, temporalMetadata } from "./temporal.mjs";
 import { cyclePath, cycleProfile, validateCycle } from "./import-cycle.mjs";
+import { regExpBufferProfile, regExpBufferProfiles, regExpBufferDifferences, validateRegExpBuffer } from "./regexp-buffer-review.mjs";
 import { legacyRegExpDifferences, legacyRegExpProfile, legacyRegExpProfiles, validateLegacyRegExp } from "./regexp-legacy-review.mjs";
 import { allDatePaths, validateDate } from "./date-reentry.mjs";
 import { reentryPaths, validateReentry } from "./iterator-reentry.mjs";
@@ -173,6 +174,11 @@ function add(group, row, proved) {
 // Check the same routing policy on source rows before launching proofs
 // and independently on the submitted receipts during collection.
 export function differenceMetadata(row,profile) {
+  if (regExpBufferProfile(row.path) || regExpBufferProfiles.includes(profile)) {
+    validateRegExpBuffer(row,profile);
+    assert.ok(regExpBufferDifferences.includes(row.path),row.path);
+    return;
+  }
   if (legacyRegExpProfile(row.path) || legacyRegExpProfiles.includes(profile)) {
     validateLegacyRegExp(row,profile);
     assert.ok(legacyRegExpDifferences.includes(row.path),row.path);
@@ -435,6 +441,10 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     assert.ok(!byPath.has(proof.path), "duplicate proof " + proof.path);
     const row = inventory.files.get(proof.path);
     assert.ok(row, "foreign proof " + proof.path);
+    if (regExpBufferProfile(row.path) || regExpBufferProfiles.includes(proof.profile)) {
+      validateRegExpBuffer(row,proof.profile);
+      assert.ok(separate.includes(proof),"reserved RegExp buffer disagreement " + row.path);
+    }
     if (legacyRegExpProfile(row.path) || legacyRegExpProfiles.includes(proof.profile)) {
       validateLegacyRegExp(row,proof.profile);
       assert.equal(separate.includes(proof),legacyRegExpDifferences.includes(row.path),row.path);
@@ -585,6 +595,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     divergences.variants += row.modes.length;
   }
   for (const path of byPath.keys()) {
+    assert.ok(!regExpBufferDifferences.includes(path),"unexpected buffer assertion credit " + path);
     assert.ok(!legacyRegExpDifferences.includes(path),"unexpected legacy RegExp credit " + path);
     assert.notEqual(path,superOrderPath,"unexpected super call credit");
     assert.ok(!classLabelDifferences.includes(path),"unexpected class label credit");

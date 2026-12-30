@@ -203,7 +203,7 @@ def summaryAndTools:
   and ((.modules | length) as $moduleCount | all(.moduleBuilds[]; . > 0 and . <= $moduleCount))
   and .workers >= 1 and (.workerMs | length) == .workers
   and .jobs >= 1 and .jobs <= 4 and .jobs == ((env.TEST262_EXPECT_JOBS // (.jobs | tostring)) | tonumber)
-  and .summary.divergences.files == 696 and .summary.divergences.variants == 1128
+  and .summary.divergences.files == 704 and .summary.divergences.variants == 1144
   and (([.differences.proofs[] | select(.profile == "classLabels") |
     select(.modes == ["sloppy","strict"] and (.audit | length) == 1) | [.path,.sha256]] | sort) ==
     [["test/language/statements/class/elements/arrow-body-arguments-label.js","653485e28d375223d109ed09b382f289d07ee4b55ae8176dcc3edaf4d0e831d4"],["test/language/statements/class/static-init-arguments-label.js","d91ea102c6a3f3b53bb13a5b3a2c4ad8d802a3dbb3ad160cd6481a635f3530ee"]])
@@ -906,6 +906,7 @@ def classesAndIterators:
   and .profiles.classicForEmpty.files >= 2 and .profiles.classicForEmpty.variants == 2 * .profiles.classicForEmpty.files
   and .profiles.classicForEval.files >= 2 and .profiles.classicForEval.variants == 2 * .profiles.classicForEval.files
   and ([.differences.proofs[] | select(.profile == "iteratorResume")] | length) == 12
+  and .regExpBuffers == {"node":"v26.15.1","files":8,"observations":16,"probes":40,"unsupported":32}
   and .legacyRegExp == {"node":"v26.15.1","files":26,"observations":52,"records":788,"differences":588}
   and .dateReentry == {"node":"v26.15.1","files":6,"observations":12}
   and .iteratorReentry == {"node":"v26.15.1","files":12,"observations":24}
@@ -1517,6 +1518,10 @@ def regularExpressionsAndScopes:
   and .profiles.annexDateBrand.files >= 2 and .profiles.annexDateBrand.variants == 2 * .profiles.annexDateBrand.files
   and .profiles.annexDateYear.files >= 6 and .profiles.annexDateYear.variants == 2 * .profiles.annexDateYear.files
   and ([.differences.proofs[] | select(.profile == "annexDateHook")] | length) == 2
+  and ([.differences.proofs[] | select(.profile == "regExpBufferForms" and .modes == ["sloppy","strict"])] | length) == 2
+  and ([.differences.proofs[] | select(.profile == "regExpBufferStart" and .modes == ["sloppy","strict"])] | length) == 2
+  and ([.differences.proofs[] | select(.profile == "regExpBufferEnd" and .modes == ["sloppy","strict"])] | length) == 2
+  and ([.differences.proofs[] | select(.profile == "regExpBufferFinal" and .modes == ["sloppy","strict"])] | length) == 2
   and ([.differences.proofs[] | select(.profile == "regExpLegacyForeign")] | length) == 6
   and ([.differences.proofs[] | select(.profile == "regExpLegacyDerived")] | length) == 6
   and ([.differences.proofs[] | select(.profile == "regExpLegacyDescriptor")] | length) == 5
@@ -3813,6 +3818,10 @@ def comparisonsAndAudits:
          .profile == "smSuperOrder" or .profile == "classLabels" or .profile == "globalBridge" or .profile == "iteratorResume" or .profile == "iteratorConcatSteps" or .profile == "temporalTimeDesignatorHelper" or .profile == "intlFallbackRealm" or .profile == "temporalRejectText" or .profile == "temporalRejectStrings" or .profile == "temporalRejectHelper" or .profile == "temporalCalendarFallback" or .profile == "temporalEraValidation" or .profile == "temporalDurationLimit" or .profile == "dateMutation" or .profile == "annexDateHook" or .profile == "deleteReference" or .profile == "compoundAccess" or .profile == "updateAccess" or .profile == "propertyEscapes" or
          .profile == "dynamicDeferredDormant" or .profile == "dynamicDeferredClosure" or .profile == "dynamicDeferredLeaf" or .profile == "asyncDeferredAbrupt" or
          .profile == "mathSum" or
+         .profile == "regExpBufferForms" or
+         .profile == "regExpBufferStart" or
+         .profile == "regExpBufferEnd" or
+         .profile == "regExpBufferFinal" or
          .profile == "regExpLegacyForeign" or
          .profile == "regExpLegacyDerived" or
          .profile == "regExpLegacyDescriptor" or
