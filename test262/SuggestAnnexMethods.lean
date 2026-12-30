@@ -6,6 +6,7 @@ import Test262AnnexDateBrand
 import Test262AnnexHtml
 import Test262AnnexMethods
 import Test262AnnexDynamicComment
+import Test262AnnexCallTarget
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -20,6 +21,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := AnnexDynamicComment.lexAll body | none
     let p ← AnnexDynamicComment.parse ts
     guard (AnnexDynamicComment.check p)
+    return kind
+  | ["annexCallTarget"] => do
+    guard (headerOK header)
+    let .ok ts := AnnexCallTarget.lexAll body | none
+    let p ← AnnexCallTarget.parse ts
+    guard (AnnexCallTarget.check p)
     return kind
   | ["annexHtml"] => do
     guard (headerOK header)

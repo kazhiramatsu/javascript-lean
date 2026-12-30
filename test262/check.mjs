@@ -7086,8 +7086,12 @@ const modules = [
   "Test262IntlDateCalendarRun", "Test262IntlDateCalendar",
   "Test262SmSuperSpreadArray", "Test262SmSuperSpreadRead", "Test262SmSuperSpreadCtor",
   "Test262SmSuperSpreadExplicit", "Test262SmSuperSpreadDefault", "Test262SmSuperSpread",
+  "ObjectWebCallTarget", "ObjectWebCallHead", "Test262AnnexCallTargetExecute",
+  "Test262AnnexCallTargetWatch", "Test262AnnexCallTargetRead", "Test262AnnexCallTarget",
 ];
 const checks = [
+  "Test262AnnexCallTargetAudit", "Test262AnnexCallTargetOrdinary", "Test262AnnexCallTargetWrong",
+  "Test262AnnexCallTargetBoundary",
   "Test262SmSuperSpreadTests",
   "Test262IntlDateCalendarTests",
   "Test262AnnexDynamicCommentAudit", "Test262AnnexDynamicCommentOrdinary",
@@ -10289,6 +10293,7 @@ const profiles = {
   positive: { phase: "positive", template: "Positive" },
   classes: { phase: "positive", template: "Class" },
   annexDynamicComment: { phase: "positive", template: "AnnexDynamicComment" },
+  annexCallTarget: { phase: "positive", template: "AnnexCallTarget" },
   annexHtml: { phase: "positive", template: "AnnexHtml" },
   yieldRelation: { phase: "positive", template: "YieldRelation" },
   yieldWith: { phase: "positive", template: "YieldWith" },
@@ -15285,6 +15290,7 @@ export function route(row, profile) {
   if (profile === "keyedResume" || profile === "keyedResumeMetadata") resumeMetadata(row,profile);
   if (profile === "smSuperOrder" || row.path === superOrderPath) return validateSuperOrder(row,profile);
   if (localeCaseProfile(profile) || profile === "stringLocaleUnicode" || localeCaseSite(row.path)) return localeCaseMetadata(row,profile);
+  if (profile === "annexCallTarget" || annexMethod(row.path) === "annexCallTarget") return validateAnnexMethod(row,profile);
   if (profile === "annexDynamicComment" || profile === "annexHtml" || profile === "annexAlias" ||
       ["annexDateBrand","annexDateYear","annexDateHook","annexDateThrow"].includes(profile)) validateAnnexMethod(row,profile);
   if (profile === "annexMethods" || profile === "annexConstructors") validateAnnexMethod(row,profile);
@@ -18982,6 +18988,7 @@ export function selectorFor(kind) {
   if (kind === "generatorResource" || kind === "asyncGeneratorResource") return "test262/SuggestGeneratorResource.lean";
   if (kind.startsWith("asyncDispose")) return "test262/SuggestAsyncDispose.lean";
   if (kind === "keyedResume" || kind === "keyedResumeMetadata") return "test262/SuggestKeyedResume.lean";
+  if (kind === "annexCallTarget") return "test262/SuggestAnnexMethods.lean";
   if (kind === "annexDynamicComment" || kind === "annexHtml") return "test262/SuggestAnnexMethods.lean";
   if (localeCaseProfile(kind) || kind === "stringLocaleUnicode") return "test262/SuggestStringLocale.lean";
   if (["annexAlias","annexDateBrand","annexDateYear","annexDateHook","annexDateThrow",

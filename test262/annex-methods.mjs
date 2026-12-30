@@ -22,9 +22,20 @@ const legacyDate = new Map([
 ]);
 const legacyProfiles = new Set(legacyDate.values());
 
+const annexCallTargets = new Set([
+  "test/annexB/language/expressions/assignmenttargettype/callexpression-as-for-in-lhs.js",
+  "test/annexB/language/expressions/assignmenttargettype/callexpression-as-for-of-lhs.js",
+  "test/annexB/language/expressions/assignmenttargettype/callexpression-in-compound-assignment.js",
+  "test/annexB/language/expressions/assignmenttargettype/callexpression-in-postfix-update.js",
+  "test/annexB/language/expressions/assignmenttargettype/callexpression-in-prefix-update.js",
+  "test/annexB/language/expressions/assignmenttargettype/callexpression.js",
+  "test/annexB/language/expressions/assignmenttargettype/cover-callexpression-and-asyncarrowhead.js",
+]);
+
 // A file name selects the optional library and harness. The observed object,
 // key, descriptor fields and arguments must all come from the checked source.
 export function annexMethod(path) {
+  if (annexCallTargets.has(path)) return "annexCallTarget";
   if (!path.startsWith(prefix)) return;
   const site = path.slice(prefix.length);
   if (/^Function\/createdynfn-(?:(?:no-line-terminator-)?html-close|html-open)-comment-(?:body|params)\.js$/.test(site))
@@ -42,6 +53,11 @@ export function annexMethod(path) {
 
 export function validateAnnexMethod(row,profile) {
   assert.equal(annexMethod(row.path),profile,row.path);
+  if (profile === "annexCallTarget") {
+    assert.deepEqual([row.type,row.flags,row.features,row.includes,row.harness,row.modes],
+      [null,["noStrict"],[],[],["assert.js","sta.js"],["sloppy"]],row.path);
+    return;
+  }
   assert.deepEqual(row.flags,[],row.path);
   assert.deepEqual(row.modes,["sloppy","strict"],row.path);
   const features = profile === "annexConstructors" ? ["Reflect.construct","arrow-function"] : [];
