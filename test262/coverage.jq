@@ -198,7 +198,7 @@ def summaryAndTools:
   and ((.modules | length) as $moduleCount | all(.moduleBuilds[]; . > 0 and . <= $moduleCount))
   and .workers >= 1 and (.workerMs | length) == .workers
   and .jobs >= 1 and .jobs <= 4 and .jobs == ((env.TEST262_EXPECT_JOBS // (.jobs | tostring)) | tonumber)
-  and .summary.divergences.files == 693 and .summary.divergences.variants == 1122
+  and .summary.divergences.files == 695 and .summary.divergences.variants == 1126
   and (([.differences.proofs[] | select(.profile == "classLabels") |
     select(.modes == ["sloppy","strict"] and (.audit | length) == 1) | [.path,.sha256]] | sort) ==
     [["test/language/statements/class/elements/arrow-body-arguments-label.js","653485e28d375223d109ed09b382f289d07ee4b55ae8176dcc3edaf4d0e831d4"],["test/language/statements/class/static-init-arguments-label.js","d91ea102c6a3f3b53bb13a5b3a2c4ad8d802a3dbb3ad160cd6481a635f3530ee"]])
@@ -1216,6 +1216,7 @@ def regularExpressionsAndScopes:
   and .profiles.stringLocaleEquivalence.files >= 2 and .profiles.stringLocaleEquivalence.variants == 2 * .profiles.stringLocaleEquivalence.files
   and .profiles.regExpNameBehind.files >= 1 and .profiles.regExpNameBehind.variants == 2 * .profiles.regExpNameBehind.files
   and .profiles.regExpExecColumns.files >= 1 and .profiles.regExpExecColumns.variants == 2 * .profiles.regExpExecColumns.files
+  and .profiles.regExpShadowDescriptor.files >= 1 and .profiles.regExpShadowDescriptor.variants == 2 * .profiles.regExpShadowDescriptor.files
   and .profiles.annexHtml.files >= 30 and .profiles.annexHtml.variants == 2 * .profiles.annexHtml.files
   and .profiles.yieldRelation.files >= 2 and .profiles.yieldRelation.variants == 2 * .profiles.yieldRelation.files
   and .profiles.yieldWith.files >= 1 and .profiles.yieldWith.variants == .profiles.yieldWith.files
@@ -1832,6 +1833,7 @@ def functionsAndEnvironments:
   and .profiles.intlSegmentOffsetOne.files >= 1 and .profiles.intlSegmentOffsetOne.variants == 2 * .profiles.intlSegmentOffsetOne.files
   and .profiles.intlSegmentOptions.files >= 1 and .profiles.intlSegmentOptions.variants == 2 * .profiles.intlSegmentOptions.files
   and .profiles.intlSegmentString.files >= 1 and .profiles.intlSegmentString.variants == 2 * .profiles.intlSegmentString.files
+  and .profiles.intlPluralSpecial.files >= 1 and .profiles.intlPluralSpecial.variants == 2 * .profiles.intlPluralSpecial.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files
@@ -3721,7 +3723,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 14839 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 14 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 14851 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 14 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1
@@ -3759,6 +3761,8 @@ def comparisonsAndAudits:
     [["test/intl402/Intl/getCanonicalLocales/unicode-ext-canonicalize-yes-to-true.js","1eb41a2cd01b1a3779c65d946ab2f6efe352abafa4331e585e8c80a07bfbc696"]]
   and ([.differences.proofs[] | select(.profile == "intlDurationMixed" and .modes == ["sloppy","strict"]) | [.path,.sha256]]) ==
     [["test/intl402/DurationFormat/prototype/format/duration-out-of-range-4.js","5788e24e5e270a3dc009d5487e0bb3604ee3cfb62da66630b4cf6bebcad2a5f5"]]
+  and ([.differences.proofs[] | select(.profile == "intlPluralBigIntDifference") | .path] | sort) ==
+    ["test/intl402/PluralRules/prototype/select/bigint.js","test/intl402/PluralRules/prototype/selectRange/bigint.js"]
   and ([.differences.proofs[] | select(.profile == "intlDurationSplit" and .modes == ["sloppy","strict"]) | [.path,.sha256]]) ==
     [["test/intl402/DurationFormat/prototype/format/duration-out-of-range-3.js","f7118abbb3a8718adbf473ef2ce373d04da10542dabdb81668e70e2663657656"]]
   and ([.differences.proofs[] | select(.profile == "intlDurationPrecision" and .modes == ["sloppy","strict"]) | [.path,.sha256]]) ==
@@ -3795,6 +3799,7 @@ def comparisonsAndAudits:
          .profile == "regExpLegacyDirect" or
          .profile == "regExpLegacyCompileForeign" or
          .profile == "regExpLegacyCompileDerived" or
+         .profile == "intlPluralBigIntDifference" or
          .profile == "mathSumIterator" or
          .profile == "stackAccessGet" or
          .profile == "stackAccessGetCtor" or

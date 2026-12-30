@@ -55041,6 +55041,7 @@
     "test/staging/sm/strict/11.4.1.js",
     "test/staging/sm/strict/12.10.1.js"
   ],
+  "intlPluralBigIntDifference": [],
   "intlDurationSplit": [],
   "smStrictFormals": [
     "test/staging/sm/strict/13.1.js",
@@ -55884,5 +55885,11 @@
   ],
   "smArrayTarget": [
     "test/staging/sm/class/newTargetProxyNative.js"
+  ],
+  "intlPluralSpecial": [
+    "test/intl402/PluralRules/prototype/select/non-finite.js"
+  ],
+  "regExpShadowDescriptor": [
+    "test/built-ins/RegExp/named-groups/groups-object-undefined.js"
   ]
 }
