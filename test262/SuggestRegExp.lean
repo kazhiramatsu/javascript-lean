@@ -55,6 +55,7 @@ import Test262RegExpClassCapture
 import Test262RegExpSpaceProbe
 import Test262RegExpStickyTable
 import Test262RegExpSymbolCall
+import Test262RegExpSymbolSplit
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -404,6 +405,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := RegExpSymbolCall.lexAll body | none
     let p ← RegExpSymbolCall.parse ts
     guard (RegExpSymbolCall.check p)
+    return kind
+  | ["regExpSymbolSplit"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpSymbolSplit.lexAll body | none
+    let p ← RegExpSymbolSplit.parse ts
+    guard (RegExpSymbolSplit.check p)
     return kind
   | _ => none
 
