@@ -608,14 +608,14 @@ export function differences(summary, rows) {
         ") | " + r.modes.join(", ") + " | All helper inputs checked | RangeError |");
     }
   }
-  const fallback = normal.filter(r => fallbackConflict(r.path));
-  if (fallback.length) {
+  const calendarFallback = normal.filter(r => fallbackConflict(r.path));
+  if (calendarFallback.length) {
     lines.push("", "## Temporal calendar annotations", "",
       "The Era and MonthCode table omits `islamic`. Lean derives RangeError for the property bag " +
       "and for the date string under that calendar table. In Node.js 26.15.1 the property bag throws, " +
       "then the annotated date produces an object with calendarId `islamic-civil`. " +
       "The two diagnostics are identical. A second realm verifies which call failed the assertion.", "",
-      ...fallback.map(r => "- ["+r.path.split("/")[3]+"]("+link+r.path+")"));
+      ...calendarFallback.map(r => "- ["+r.path.split("/")[3]+"]("+link+r.path+")"));
   }
   const wide = normal.filter(r => r.path === wideDuration);
   if (wide.length) {
