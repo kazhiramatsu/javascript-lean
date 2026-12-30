@@ -2086,6 +2086,7 @@ def callbacksAndDescriptors:
   and .profiles.stringThisFailure.files >= 1 and .profiles.stringThisFailure.variants == 2 * .profiles.stringThisFailure.files
   and .profiles.stringDefaultHint.files >= 1 and .profiles.stringDefaultHint.variants == 2 * .profiles.stringDefaultHint.files
   and .profiles.stringPaddingLoop.files >= 1 and .profiles.stringPaddingLoop.variants == 2 * .profiles.stringPaddingLoop.files
+  and .profiles.regExpInstanceStorage.files >= 1 and .profiles.regExpInstanceStorage.variants == 2 * .profiles.regExpInstanceStorage.files
   and .profiles.descriptorFlow.files >= 18 and .profiles.descriptorFlow.variants == 2 * .profiles.descriptorFlow.files
   and .profiles.descriptorFlowHelper.files >= 14 and .profiles.descriptorFlowHelper.variants == 2 * .profiles.descriptorFlowHelper.files
   and .profiles.statementPair.files >= 32 and .profiles.statementPair.variants == 2 * .profiles.statementPair.files
