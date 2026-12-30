@@ -226,6 +226,8 @@ async function screen(input, path, jobs) {
       const { capabilities } = await import("./capabilities.mjs");
       const { reentryCapabilities } = await import("./iterator-reentry.mjs");
       const report = capabilities();
+      const { callerCapabilities } = await import("./caller-probe.mjs");
+      report.caller = callerCapabilities();
       const { dateCapabilities } = await import("./date-reentry.mjs");
       const inv = inventory();
       report.reentry = await reentryCapabilities(inv);
