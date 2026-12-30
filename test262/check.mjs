@@ -337,7 +337,7 @@ import { isReuse, reuseProfile, validateReuse } from "./import-reuse.mjs";
 import { activeImport, activeProfile, importRefusal, refusalKind, validateActive } from "./dynamic-script.mjs";
 import { validateOrder } from "./module-order.mjs";
 import { closedMessage } from "./private-closed.mjs";
-import { diagnosticCases, diagnosticTemplates, isDiagnostic, observeDiagnostics, observeDiagnosticSelection } from "./diagnostics.mjs";
+import { unobservedDiagnosticModes, diagnosticCases, diagnosticTemplates, isDiagnostic, observeDiagnostics, observeDiagnosticSelection } from "./diagnostics.mjs";
 import { needsConversions, proveConversions } from "./harness-proofs.mjs";
 import { distribute } from "./builds.mjs";
 import { literalReplay } from "./long-literal.mjs";
@@ -6890,8 +6890,12 @@ const modules = [
   "Test262IntlDurationPrecisionRound", "Test262IntlDurationPrecision",
   "Test262SmStrictFrozenRead", "Test262SmStrictFrozenKey", "Test262SmStrictFrozenDelete",
   "Test262SmStrictFrozen",
+  "Test262StringReplaceMathPuff", "Test262StringReplaceMathShift", "Test262StringReplaceMathGreedy",
+  "Test262StringReplaceMathMatch", "Test262StringReplaceMathRender", "Test262StringReplaceMathCatch",
+  "Test262StringReplaceMathRead", "Test262StringReplaceMath",
 ];
 const checks = [
+  "Test262StringReplaceMathAudit", "Test262StringReplaceMathBoundary",
   "Test262SmStrictFrozenTests",
   "Test262IntlDurationPrecisionTests",
   "Test262TemporalSpanSeriesTests",
@@ -17634,7 +17638,7 @@ export function engineReview(work, names) {
   review("iteratorResume",() => compareReentry(work.separate,work.inventory.harness));
   for (const [profile,cases] of Map.groupBy(work.diagnostics,c => c.profile)) review(profile,() => {
     const n = observeDiagnosticSelection(cases,work.inventory.harness);
-    assert.equal(n,cases.reduce((sum,c) => sum + c.row.modes.length,0));
+    assert.equal(n+unobservedDiagnosticModes(cases),cases.reduce((sum,c) => sum + c.row.modes.length,0));
     findings += n;
   });
   console.error("Finished observations",matched,disagreements,findings,"failures",failures.length);
@@ -17706,7 +17710,7 @@ export async function probe(work, names, closure, jobs, isolate = false) {
   compareDates(separate,work.inventory.harness);
   compareReentry(separate,work.inventory.harness);
   const findings = observeDiagnosticSelection(diagnostics,work.inventory.harness);
-  assert.equal(findings,diagnostics.reduce((n,c) => n + c.row.modes.length,0));
+  assert.equal(findings+unobservedDiagnosticModes(diagnostics),diagnostics.reduce((n,c) => n + c.row.modes.length,0));
   return { schema: "js-lean.probe/1", kernelOnly: kernelOnly.length, disagreements, findings, profiles: [...selected].sort(),
     files: cases.length, batches: tasks.length, modules: modules.length, checks: checks.length, ...summary };
 }
@@ -17730,6 +17734,7 @@ export async function verify(work, parts) {
 }
 
 function compareRemaining(work, result) {
+  result.diagnostics.unobserved = unobservedDiagnosticModes(work.diagnostics);
   result.diagnostics.observations = observeDiagnostics(work.diagnostics, work.inventory.harness);
   const globals = compareRealmNames(work.inventory.harness, result.realmNames);
   const proxyChecks = compareProxies();

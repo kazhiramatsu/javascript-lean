@@ -3154,6 +3154,7 @@ def diagnosticTotals:
   and .summary.pending["Enumeration order"] == 2
   and .summary.pending["Implementation-defined approximation"] == 26
   and .summary.pending["Relative time sign"] == 12
+  and .summary.pending["Swallowed assertion"] == 1
   and .summary.pending["Host assumption"] == 117
   and .summary.pending["Edition difference"] == 83
   and .summary.pending["Unhandled rejection"] == 52;
@@ -3497,7 +3498,13 @@ def modesAndDiagnostics:
   and ([.diagnostics.proofs[] | select(.profile == "promiseTailAsyncRejected")] | length) == 2
   and ([.diagnostics.proofs[] | select(.profile == "promiseIdentityRejected")] | length) == 1
   and ([.diagnostics.proofs[] | select(.profile == "promiseFlowRejected")] | length) == 18
-  and .diagnostics.observations == .summary.findings.variants
+  and .diagnostics.unobserved == 2
+  and ([.diagnostics.proofs[] | select(.profile == "stringReplaceMath")] as $cases
+    | ($cases | length) == 1 and all($cases[];
+        .path == "test/staging/sm/String/replace-math.js" and .sha256 == "ce5bbdc257ea82270607f81e2edf3ff5d703f911e87aba06a8827aa69d952229"
+        and .modes == ["sloppy","strict"] and (.audit | keys | length) == 1
+        and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and .diagnostics.observations + .diagnostics.unobserved == .summary.findings.variants
   and (.diagnostics.proofs | length) == .summary.findings.files
   and ([.diagnostics.proofs[] | select(.profile == "moduleOrderEdition")] | length) == 1
   and all(.diagnostics.proofs[];

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { inventory, project } from "./inventory.mjs";
-import { isDiagnostic } from "./diagnostics.mjs";
+import { isDiagnostic, unobservedDiagnosticModes } from "./diagnostics.mjs";
 import { prepare, prove, verify, suggest } from "./check.mjs";
 import { receive } from "./parts.mjs";
 import { coverage, history } from "./coverage.mjs";
@@ -72,7 +72,8 @@ if (discover) {
     assert.equal(result.asyncObservations, summary.asyncVariants.scripts, "async Script execution count");
     assert.equal(result.asyncModuleObservations, summary.asyncVariants.modules, "async Module execution count");
     assert.equal(result.differences.observations, summary.divergences.variants);
-    assert.equal(result.diagnostics.observations, summary.findings.variants);
+    assert.equal(result.diagnostics.unobserved, unobservedDiagnosticModes(result.diagnostics.proofs));
+    assert.equal(result.diagnostics.observations + result.diagnostics.unobserved, summary.findings.variants);
     const series = history(json("history"), summary, label);
     const controllerMs = Math.round(performance.now() - start);
     const report = {

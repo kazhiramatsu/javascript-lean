@@ -1261,7 +1261,7 @@ export function differences(summary, rows) {
     assert.equal(findings.length, summary.findings.files);
     assert.equal(findings.reduce((n,r) => n + r.modes.length, 0), summary.findings.variants);
     lines.push("", "## Separate diagnostics", "",
-      "These proofs explain an observation outside the set of conformance claims. " +
+      "These proofs explain behaviors outside the set of conformance claims. " +
       "They contribute to neither proof coverage nor the count of engine disagreements. " +
       "See [the assumptions and comparison procedure](../../test262/README.md#separate-diagnostics).", "",
       "| Upstream source | Reason | Observed in the declared modes |", "| --- | --- | --- |");
@@ -1282,6 +1282,7 @@ export function differences(summary, rows) {
         : group === "intlRelativePhrases" ? "Call 7 formats −1 second. The source and Node.js use the magnitude. Passing the signed number to the default formatter adds a minus sign" + (r.path.includes("/formatToParts/") ? " and one part." : ".")
         : group === "intlCatalogEra" ? "The proposal yields 16 canonical calendar identifiers. The runtime also returns islamic and islamic-rgsa"
         : group === "intlDurationPower" ? "The test assumes that raising 2 to the 32nd power returns 4294967296. At the preceding binary64 value, subtracting one produces a noninteger that fails duration validation."
+        : group === "stringReplaceMath" ? "The replacement would contain 2^35 UTF-16 units. With exact Math.pow the test expects 2^36 and catches its own failed assertion. These two modes have Lean diagnostics only. No engine allocation is attempted."
         : group === "smInnerCaller" ? "Legacy caller access reveals the first async function in sloppy mode. Its failed assertion rejects the first promise. Strict Script evaluation produces two unhandled TypeErrors."
         : group === "intlCanonicalPower" ? "The negative length built from Math.pow(2, 32) must convert to length zero. A positive length would visit the throwing getter at index 0."
         : r.reason === "Implementation-defined approximation" && (r.path.includes("/isFinite/") || r.path.includes("/isNaN/"))

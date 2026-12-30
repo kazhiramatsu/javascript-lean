@@ -926,6 +926,7 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "smIterationGc" ||
         profile === "intlDurationTime" ||
         profile === "temporalDisplayRound" ||
+        profile === "stringReplaceMath" ||
         profile === "smInnerCaller" ||
         profile === "regExpDuckSearch" ||
         profile === "intlDurationMixed" ||

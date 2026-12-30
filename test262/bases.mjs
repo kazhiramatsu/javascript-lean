@@ -177,6 +177,7 @@ const groups = {
   ReplayIntlRelativePhrases: ["IntlRelativePhrases"],
   ReplayIntlCatalogEra: ["IntlCatalogEra"],
   ReplayIntlDurationPower: ["IntlDurationPower"],
+  ReplayStringReplaceMath: ["StringReplaceMath"],
   ReplaySmInnerCaller: ["SmInnerCaller"],
   ReplayIntlCanonicalPower: ["IntlCanonicalPower"],
   ReplayIntlSupportedLists: ["IntlSupportedLists"],
