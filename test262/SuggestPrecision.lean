@@ -32,6 +32,7 @@ import Test262TemporalBagEvents
 import Test262TemporalDisplayEvents
 import Test262TemporalFieldEvents
 import Test262TemporalDurationEvents
+import Test262TemporalDifferenceEvents
 import Test262TemporalPrecision
 import Lean.Data.Json
 
@@ -287,6 +288,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TemporalDurationEvents.lexAll body | none
     let p ← TemporalDurationEvents.parse ts
     guard (TemporalDurationEvents.check p)
+    return kind
+  | ["temporalDifferenceEvents"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalDifferenceEvents.lexAll body | none
+    let p ← TemporalDifferenceEvents.parse ts
+    guard (TemporalDifferenceEvents.check p)
     return kind
   | ["temporalPrecision"] => do
     guard (headerOK header)

@@ -13,21 +13,30 @@ export function bagEventsSite(path) {
 const capture = new Script("({Temporal,TemporalHelpers,TypeError,Object,assert})");
 const timeout = {timeout:1000};
 
-export function monitorBags(ctx,path) {
+export function monitorBags(ctx,path,{allowStandalone=false} = {}) {
   const {Temporal:T,TemporalHelpers:H,TypeError:Type,Object:Obj,assert:A} = capture.runInContext(ctx,timeout);
-  const bags = [], wrappers = new Set(), events = [], comparisons = [];
+  const bags = [], wrappers = new Set(), events = [], comparisons = [], standalone = [];
   let log, current;
   H.toPrimitiveObserver = new Proxy(H.toPrimitiveObserver,{
     apply(fn,self,args) {
-      assert.ok(current && !current.wrapper,path);
-      const {value,label} = current;
+      let item = current;
+      if (!item) {
+        assert.ok(allowStandalone,path);
+        assert.equal(args.length,3,path);
+        assert.ok(Array.isArray(args[0]),path);
+        log ??= args[0];
+        item = {value:args[1],label:args[2]};
+        standalone.push(item);
+      }
+      assert.ok(!item.wrapper,path);
+      const {value,label} = item;
       assert.equal(args[0],log,path);
       assert.equal(args[1],value,path);
       assert.equal(args[2],label,path);
       const wrapped = Reflect.apply(fn,self,args);
       assert.ok(!wrappers.has(wrapped),path);
       wrappers.add(wrapped);
-      current.wrapper = wrapped;
+      item.wrapper = wrapped;
       for (const name of ["valueOf","toString"]) {
         const desc = Object.getOwnPropertyDescriptor(wrapped,name);
         Object.defineProperty(wrapped,name,{...desc,get() {
@@ -99,7 +108,7 @@ export function monitorBags(ctx,path) {
       return Reflect.apply(fn,self,args);
     },
   });
-  return {T,H,Type,A,bags,events,comparisons,wrappers,get log() { return log; }};
+  return {T,H,Type,A,bags,events,comparisons,wrappers,standalone,get log() { return log; }};
 }
 
 const durationKeys = ["days","hours","microseconds","milliseconds","minutes","months",

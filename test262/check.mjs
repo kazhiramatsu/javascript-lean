@@ -97,6 +97,7 @@ import { bagEventsSite } from "./temporal-bag-events.mjs";
 import { displayEventsSite } from "./temporal-display-events.mjs";
 import { fieldEventsSite } from "./temporal-field-events.mjs";
 import { durationEventsSite } from "./temporal-duration-events.mjs";
+import { differenceEventsSite } from "./temporal-difference-events.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -5855,8 +5856,18 @@ const modules = [
   "ObjectIntlDateInput", "Test262IntlDateErrorsConversion", "Test262IntlDateErrorsParts",
   "Test262IntlDateErrorsBound", "Test262IntlDateErrorsRead", "Test262IntlDateErrorsRun",
   "Test262IntlDateErrors",
+  "ObjectRegExpExecAccept", "Test262RegExpCallableResultRealm", "Test262RegExpCallableResultRun",
+  "Test262RegExpCallableResultRead", "Test262RegExpCallableResult",
+  "Test262TemporalDifferenceEventsAmount", "Test262TemporalDifferenceEventsObserver",
+  "Test262TemporalDifferenceEventsOperand", "Test262TemporalDifferenceEventsOptions",
+  "Test262TemporalDifferenceEventsSyntax", "Test262TemporalDifferenceEventsRead",
+  "Test262TemporalDifferenceEventsCheck", "Test262TemporalDifferenceEventsCall",
+  "Test262TemporalDifferenceEventsExecute", "Test262TemporalDifferenceEvents",
 ];
 const checks = [
+  "Test262TemporalDifferenceEventsTests",
+  "Test262RegExpCallableResultAudit", "Test262RegExpCallableResultBoundary",
+  "Test262RegExpCallableResultOrdinary", "Test262RegExpCallableResultWrong",
   "Test262IntlDateErrorsTests",
   "Test262ScriptReceiverTests",
   "Test262RegExpReplaceCounterAudit", "Test262RegExpReplaceCounterBoundary",
@@ -9473,6 +9484,7 @@ const profiles = {
   temporalDisplayEvents: { phase: "positive", template: "TemporalDisplayEvents", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalFieldEvents: { phase: "positive", template: "TemporalFieldEvents", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalDurationEvents: { phase: "positive", template: "TemporalDurationEvents", includes: ["compareArray.js","temporalHelpers.js"] },
+  temporalDifferenceEvents: { phase: "positive", template: "TemporalDifferenceEvents", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
   temporalPrecisionCompare: { phase: "positive", template: "TemporalPrecisionCompare", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
@@ -10388,6 +10400,7 @@ const profiles = {
   regExpStrictReset: { phase: "positive", template: "RegExpStrictReset" },
   regExpGlobalUpdate: { phase: "positive", template: "RegExpGlobalUpdate" },
   regExpReplaceCounter: { phase: "positive", template: "RegExpReplaceCounter" },
+  regExpCallableResult: { phase: "positive", template: "RegExpCallableResult" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -11770,6 +11783,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/staging/sm/RegExp/RegExpExec-exec-type-check.js","regExpCallableResult"],
   ["test/staging/sm/String/replace-updates-global-lastIndex.js","regExpReplaceCounter"],
   ["test/staging/sm/String/match-updates-global-lastIndex.js","regExpGlobalUpdate"],
   ["test/staging/sm/String/match-throws-nonwritable-lastIndex-global.js","regExpStrictReset"],
@@ -12376,6 +12390,7 @@ const integrityTargets = new Map([
 ]);
 const integrityProfiles = new Set(integrityTargets.values());
 const patternFeatures = new Map([
+  ["regExpCallableResult",[]],
   ["regExpReplaceCounter",[]],
   ["regExpGlobalUpdate",[]],
   ["regExpStrictReset",[]],
@@ -15052,6 +15067,7 @@ export function selectorFor(kind) {
   if (kind === "temporalDisplayEvents") return "test262/SuggestPrecision.lean";
   if (kind === "temporalFieldEvents") return "test262/SuggestPrecision.lean";
   if (kind === "temporalDurationEvents") return "test262/SuggestPrecision.lean";
+  if (kind === "temporalDifferenceEvents") return "test262/SuggestPrecision.lean";
   if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPrecisionCompare" || kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
@@ -17569,6 +17585,12 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     }
     if (durationEventsSite(row.path)) {
       const {profile} = durationEventsSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (differenceEventsSite(row.path)) {
+      const {profile} = differenceEventsSite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;
