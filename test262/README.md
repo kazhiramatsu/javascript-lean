@@ -361,6 +361,7 @@ undefined
 - [RegExp constructor arity](../lean/Test262RegExpArity.lean) derives constructor length and reference identity via the prototype and global properties.
 - [Empty RegExp assertions](../lean/Test262RegExpVarTest.lean) proves the behavior of empty positive and negative lookaheads at every input string and valid starting position.
 - [RegExp class capture](../lean/Test262RegExpClassCapture.lean) checks a Unicode character class containing a NUL, each `exec` result, captures and repeated assignments to the same variable.
+- [Anchored RegExp whitespace classes](../lean/Test262RegExpSpaceProbe.lean) reduces the anchored one-or-more matcher to an all-elements test and proves the `String.fromCodePoint` and `exec` steps in both Unicode and legacy modes.
 - [RegExp lookbehind](../lean/ObjectRegExpDirectional.lean) preserves the original input and position while changing direction at nested assertions. Captures, backreferences and subsequent forward matching use offsets in that same UTF-16 input.
 - [RegExp character class escapes](../lean/Test262RegExpCharacterClassesRun.lean) use closed intervals for digit, word and whitespace membership. Both positive and negated classes cover ordinary, `u` and `v` patterns, including the separate UTF-16 units of non-BMP characters in ordinary mode.
 - [Date constants](../lean/Test262DateConstants.lean) check the ten dateConstants.js declarations against the year boundaries and the TimeClip limits. The harness text is bound to the source proof, with shadowed names rejected.
@@ -529,6 +530,7 @@ undefined
 - [Resource stack constructors](../lean/Test262ErmStack.lean) checks the initial global and prototype properties of `DisposableStack` and `AsyncDisposableStack` against the intrinsic heap.
 - [Local resource bindings](../lean/Test262ErmLocal.lean) follows the lifetime of block-scoped resources, including evaluation and disposal order.
 - [Operations after async stack disposal](../lean/Test262ErmClosed.lean) verifies the disposal await, subsequent argument evaluation and the error raised by `adopt`, `defer`, `move` or `use`. The traced realm checks final completion and error identity.
+- [Async disposal order](../lean/Test262ErmOrder.lean) tracks the distinct promises produced by overlapping and sequential disposals. The observer checks callback return values, comparison order and the completion signal in a fresh realm.
 - [Global function bindings](../lean/Test262NumericBinding.lean) check the name, length and descriptors of numeric built-ins. The model follows deletion and restoration, checks enumeration and proves why invoking these functions with `new` throws.
 - [Typed views in concat](../lean/Test262ArrayViewConcat.lean) check indexed copies, retained holes, unsigned conversions and exact floating-point storage. Both scripts use `Math.pow` for their divisors. Their proofs explicitly require a representable remainder, so the two results remain diagnostics.
 - [Sorting after an exception](../lean/Test262ArraySortAbort.lean) checks the first thrown value, the inherited getter and the absence of later writes. The comparison tests require enough calls to reach the throw. A getter that throws during collection needs no such assumption.
@@ -1049,6 +1051,12 @@ and the pinned helper include `tols`. Node.js 25.2.1 (ICU 77.1) lists 77 of
 the 78 mandatory keys. The six native observations require all 78 keys in
 both Script modes and are counted in the runtime table.
 
+The three display and collation loops also assume the advertised keys
+agree with English display names and the combined collation choices of
+the ten sampled locales. The currency loop observes all 26³ uppercase codes.
+A separate time zone case records the missing fixed offsets and UTC. Its
+proof describes both the required entries and the first observed failure.
+
 The catalog model permits bounded nonempty arrays of canonical identifiers.
 For calendars and numbering systems it assumes English options support the
 advertised entries. This includes an additional alignment assumption for
@@ -1084,6 +1092,9 @@ The `getTimeZones` length assertion for `en-US` requires at least one zone. One 
 - [Supported values and service options](../lean/Test262IntlCatalogEntry.lean) verifies each traversal of advertised entries, including helper membership checks, with [catalog data](#catalog-data) supplied by the implementation.
 - [Catalog shape](../lean/Test262IntlCatalogShape.lean) proves fresh result arrays, stability after sorting, Set cardinality and key-specific checks under [catalog data](#catalog-data) assumptions.
 - [Supported value keys](../lean/Test262IntlCatalogKeys.lean) accounts for key coercion including distinct hints in assertion messages, symbol rejection, method calls and range errors for invalid keys. The positive case relates two copies for any admitted calendar list.
+- [Era and month-code calendar list](../lean/Test262IntlCatalogEra.lean) derives 16 canonical entries from [the proposed table](https://tc39.es/proposal-intl-era-monthcode/#table-calendar-types) after removing two aliases. The runtime includes `islamic` and `islamic-rgsa`. A second witness allows these two identifiers under the broader [2026 calendar requirements](https://tc39.es/ecma402/2026/#sec-availablecalendars). This diagnosis earns no coverage.
+- [Catalog consumers](../lean/Test262IntlCatalogDisplay.lean) proves the 17,576 uppercase currency probes, calendar display names and short-circuit collation searches with [service data](#catalog-data). The non-continental time zone check has a separate engine disagreement.
+- [Fresh resolved options](../lean/Test262IntlSnapshot.lean) proves independent allocation and equal ordered properties for any fixed service payload. Property checks additionally assume en-US resolves to en-US and trace writes, restoration and deletion.
 - [Intl accessor results](../lean/Test262IntlBound.lean) distinguish the getter read from a descriptor from the function returned through an instance. [The cache](../lean/ObjectIntlBound.lean) preserves both the captured receiver and the returned function's identity on later accesses. The [realm](../lean/Test262IntlBoundRealm.lean) assumes successful default initialization and models the observable slots for [Collator](https://tc39.es/ecma402/2026/#sec-intl.collator.prototype.compare), [DateTimeFormat](https://tc39.es/ecma402/2026/#sec-intl.datetimeformat.prototype.format) and [NumberFormat](https://tc39.es/ecma402/2026/#sec-intl.numberformat.prototype.format). The tests inspect these functions without comparing or formatting locale data.
 - [Intl built-in functions](../lean/Test262IntlBuiltin.lean) resolve each reference from the global object or the Intl namespace. The [constructor check](../lean/Test262IntlBuiltinData.lean) connects the helper's `Reflect.construct` probe to a direct construction attempt on the same method. [Prototype and namespace tests](../lean/Test262IntlParent.lean) use Script `this`, the Object constructor and the original global binding.
 - [Intl receiver checks](../lean/Test262IntlBrand.lean) require evidence that the specified algorithm starts by checking the original receiver. This excludes legacy unwrapping. The [entry rule](../lean/ObjectIntl.lean) proves a TypeError for every continuation when the slot is absent. The [loop](../lean/Test262IntlBrandLoop.lean) consumes the final iterator result. A [second realm](intl-brand.mjs) records the actual receiver and exception for each call. The optional `numeric` and `caseFirst` checks also cover the missing-property branch.

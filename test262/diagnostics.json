@@ -2458,5 +2458,10 @@
     "path": "test/language/statements/class/decorator/syntax/valid/decorator-parenthesized-expr-identifier-reference-yield.js",
     "profile": "decoratorYield",
     "sha256": "6ed3b486ea1d857758745097732316fa4d387f4df6fe23a4bcfa438e22a8b84f"
+  },
+  {
+    "path": "test/intl402/Intl/supportedValuesOf/calendars-required-by-intl-era-monthcode.js",
+    "profile": "intlCatalogEra",
+    "sha256": "19a58d17a8953e228a10e28e0da5bc3f80c52ea662151650f71667efa13a9616"
   }
 ]

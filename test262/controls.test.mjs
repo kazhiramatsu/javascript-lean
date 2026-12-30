@@ -249,6 +249,7 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
       features:["class","decorators"],modes:["sloppy"],
     }];
     if (f.profile === "intlRelativePhrases") return [f.path,{ ...row,path:f.path,sha256:f.sha256,features:["Intl.RelativeTimeFormat"] }];
+    if (f.profile === "intlCatalogEra") return [f.path,{ ...row,path:f.path,sha256:f.sha256,features:["Intl-enumeration","Intl.Era-monthcode"] }];
     if (f.profile === "intlMissing") return [f.path, { ...row, path:f.path, sha256:f.sha256, features:["Intl.Segmenter","BigInt"] }];
     if (f.profile === "dateClockPair") return [f.path, {
       ...row,path:f.path,sha256:f.sha256,features:[],
@@ -573,9 +574,9 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.divergences.files, 0);
   assert.equal(summary.moduleOutcomes.positive.diagnostics,1);
   assert.equal(summary.moduleOutcomes.positive.matched,0);
-  assert.deepEqual(summary.findings, { files: 492, variants: 931 });
+  assert.deepEqual(summary.findings, { files: 493, variants: 933 });
   checkDiagnosticTotals(summary.pending);
-  assert.equal(summary.pending["Proposal difference"], 138);
+  assert.equal(summary.pending["Proposal difference"], 139);
   assert.equal(summary.pending["Implementation-defined rendering"], 28);
   assert.equal(summary.pending["Implementation-defined approximation"], 25);
   assert.equal(summary.pending["Relative time sign"], 12);

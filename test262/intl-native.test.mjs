@@ -6,6 +6,36 @@ import { noDiagnostic } from "./inventory.mjs";
 import { intlResultOrderPath, intlVariantsPath, kernelLocale, intlLocalePath, intlPluralPath, intlPluralOrderPath, intlOptionRoute } from "./intl-native.mjs";
 import targets from "./targets.json" with { type:"json" };
 
+test("catalog differences stay separate and freshness needs no locale premise", () => {
+  const files = new Map(), receipts = [];
+  for (const [leaf,features,includes,profile,sha256] of [
+    ["Intl/supportedValuesOf/timeZones-include-non-continental.js",["Intl-enumeration"],[],
+      "intlCatalogDisplayZone","076b7f88f9f86e6fdc0c11684daf0955bd692a87d7e4e476470bf313ee282f31"],
+    ["ListFormat/prototype/resolvedOptions/caching.js",["Intl.ListFormat"],[],
+      "intlSnapshot","095844782432fac610f7e56520803d2e1f2ba35160e7976f173d9ddac895516c"],
+    ["ListFormat/prototype/resolvedOptions/type.js",["Intl.ListFormat"],["propertyHelper.js"],
+      "intlSnapshotProperty","659429abff2ae5c65bef86ccac142833729945efe63e88090ed063aa73b8ca6b"],
+  ]) {
+    const path = "test/intl402/" + leaf;
+    const row = {path,sha256,flags:[],features,includes,harness:["assert.js","sta.js",...includes],
+      phase:"positive",type:null,modes:["sloppy","strict"]};
+    route(row,profile);
+    assert.throws(()=>route({...row,sha256:"0".repeat(64)},profile));
+    files.set(path,row);
+    receipts.push({path,profile,sha256,modes:row.modes});
+  }
+  const inventory = {files,read:()=>"/*---*/0;"};
+  const [zone,fresh,specific] = receipts;
+  const {summary} = coverage(inventory,[fresh,specific],[zone]);
+  assert.deepEqual(summary.snapshotData,{files:1,variants:2});
+  assert.deepEqual(summary.catalogData,{files:0,variants:0});
+  assert.equal(summary.divergences.files,1);
+  assert.equal(coverage(inventory,[fresh]).summary.snapshotData.files,0);
+  assert.throws(()=>coverage(inventory,[zone]));
+  assert.throws(()=>coverage(inventory,[{...fresh,profile:specific.profile}]));
+  assert.throws(()=>coverage(inventory,[{...specific,profile:fresh.profile}]));
+});
+
 test("the numbering system catalog stays on the runtime with all 78 keys", () => {
   const path = "test/intl402/DurationFormat/constructor-options-numberingSystem-valid.js";
   const profile = "intlCatalogEntry";
