@@ -283,6 +283,7 @@ The [callback proof](../lean/Test262TypedCallback.lean) quantifies over the muta
 - [Tagged String.raw calls](../lean/Test262StringRawTagFrame.lean) retain the separate frozen template objects and raw arrays for distinct sites. The comparison checks UTF-16 code units.
 - [Match and exec result pairs](../lean/Test262StringPatternPairFields.lean) read from independently produced result arrays. Strict comparisons, loop exits and argument conversion order are part of the proof.
 - [Direct match and search calls](../lean/Test262StringPatternDirectObserve.lean) check the observed result and immediate receiver for calls with a string pattern.
+- [String replacement](../lean/Test262StringReplacePlainArguments.lean) binds the matched text, offset and original source to callback arguments. The model also covers wrapper receivers and literal replacement text.
 - [Date constants](../lean/Test262DateConstants.lean) check the ten dateConstants.js declarations against the year boundaries and the TimeClip limits. The harness text is bound to the source proof, with shadowed names rejected.
 - [Date construction](../lean/Test262DateAppearance.lean) follows argument evaluation and allocation in the UTC host, then checks the object tag, prototype, constructor and type observations for each row.
 - [Nonenumerable indices](../lean/Test262ArrayHiddenIndex.lean) follow array getter definitions through the length update and subsequent enumeration, with an enumerable control.

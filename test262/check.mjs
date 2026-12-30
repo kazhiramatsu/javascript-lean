@@ -5293,8 +5293,15 @@ const modules = [
   "Test262PromiseDictionaryCallbacksSyntax", "Test262PromiseDictionaryCallbacksRead",
   "Test262PromiseDictionaryCallbacksCalls", "Test262PromiseDictionaryCallbacksRun",
   "Test262PromiseDictionaryCallbacks",
+  "Test262StringReplacePlainReceiver", "Test262StringReplacePlainBody",
+  "Test262StringReplacePlainClosure", "Test262StringReplacePlainArguments",
+  "Test262StringReplacePlainPrepare", "Test262StringReplacePlainDispatch",
+  "Test262StringReplacePlainRun", "Test262StringReplacePlainSyntax", "Test262StringReplacePlainRead",
+  "Test262StringReplacePlain",
 ];
 const checks = [
+  "Test262StringReplacePlainAudit", "Test262StringReplacePlainBoundary",
+  "Test262StringReplacePlainOrdinary", "Test262StringReplacePlainWrong",
   "Test262PromiseDictionaryCallbacksTests",
   "Test262StringPatternDirectAudit", "Test262StringPatternDirectBoundary",
   "Test262StringPatternDirectOrdinary", "Test262StringPatternDirectWrong",
@@ -9378,6 +9385,7 @@ const profiles = {
   stringRawTag: { phase: "positive", template: "StringRawTag" },
   stringPatternPair: { phase: "positive", template: "StringPatternPair" },
   stringPatternDirect: { phase: "positive", template: "StringPatternDirect" },
+  stringReplacePlain: { phase: "positive", template: "StringReplacePlain" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -10274,6 +10282,10 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/String/prototype/replace/S15.5.4.11_A1_T2.js","stringReplacePlain"],
+  ["test/built-ins/String/prototype/replace/S15.5.4.11_A1_T4.js","stringReplacePlain"],
+  ["test/built-ins/String/prototype/replace/S15.5.4.11_A1_T7.js","stringReplacePlain"],
+  ["test/built-ins/String/prototype/replace/S15.5.4.11_A1_T9.js","stringReplacePlain"],
   ["test/built-ins/String/prototype/match/S15.5.4.10_A1_T5.js","stringPatternDirect"],
   ["test/built-ins/String/prototype/search/S15.5.4.12_A1.1_T1.js","stringPatternDirect"],
   ["test/built-ins/String/prototype/search/S15.5.4.12_A1_T4.js","stringPatternDirect"],
