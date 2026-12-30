@@ -79,7 +79,7 @@ export function monitorBags(ctx,path,{allowStandalone=false} = {}) {
           events.push("get " + label);
           try {
             const result = Reflect.get(source,key,source);
-            if (value === undefined || skip.includes(key)) {
+            if (value === undefined || (value !== null && typeof value === "object") || skip.includes(key)) {
               assert.equal(result,value,path);
               assert.equal(current.wrapper,undefined,path);
             } else {
@@ -119,7 +119,8 @@ export function expectedReads(bag,keys,hint) {
   return keys.flatMap(key => {
     const path = name + "." + key;
     const method = typeof hint === "string" ? hint : hint(key);
-    return raw[key] === undefined || skip.includes(key) ? ["get " + path] :
+    const value = raw[key];
+    return value === undefined || (value !== null && typeof value === "object") || skip.includes(key) ? ["get " + path] :
       ["get " + path,"get " + path + "." + method,"call " + path + "." + method];
   });
 }

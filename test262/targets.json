@@ -53437,5 +53437,32 @@
     "test/built-ins/Temporal/PlainYearMonth/prototype/until/order-of-operations.js",
     "test/built-ins/Temporal/ZonedDateTime/prototype/since/order-of-operations.js",
     "test/built-ins/Temporal/ZonedDateTime/prototype/until/order-of-operations.js"
+  ],
+  "regExpExecFallback": [
+    "test/staging/sm/RegExp/RegExpExec-exec.js"
+  ],
+  "annexEscape": [
+    "test/annexB/built-ins/escape/empty-string.js",
+    "test/annexB/built-ins/escape/escape-above-astral.js",
+    "test/annexB/built-ins/escape/escape-above.js",
+    "test/annexB/built-ins/escape/escape-below.js",
+    "test/annexB/built-ins/escape/unmodified.js",
+    "test/annexB/built-ins/unescape/empty-string.js",
+    "test/annexB/built-ins/unescape/four-ignore-bad-u.js",
+    "test/annexB/built-ins/unescape/four-ignore-end-str.js",
+    "test/annexB/built-ins/unescape/four-ignore-non-hex.js",
+    "test/annexB/built-ins/unescape/four.js",
+    "test/annexB/built-ins/unescape/two-ignore-end-str.js",
+    "test/annexB/built-ins/unescape/two-ignore-non-hex.js",
+    "test/annexB/built-ins/unescape/two.js"
+  ],
+  "temporalComposeEvents": [
+    "test/built-ins/Temporal/PlainDate/prototype/toPlainDateTime/order-of-operations.js",
+    "test/built-ins/Temporal/PlainDate/prototype/toZonedDateTime/order-of-operations.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/toZonedDateTime/order-of-operations.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/withPlainTime/order-of-operations.js",
+    "test/built-ins/Temporal/PlainMonthDay/prototype/toPlainDate/order-of-operations.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/toPlainDate/order-of-operations.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/withPlainTime/order-of-operations.js"
   ]
 }

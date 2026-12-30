@@ -59,6 +59,7 @@ def compatible (skip : Bool) (hint : Hint) : Scalar → Bool
     | .raw => skip && decide (n.natAbs ≤ 2^53)
     | _ => false
   | .tenth _ _ => match hint with | .number => true | _ => false
+  | .reference _ => match hint with | .raw => skip | _ => false
   | .flag _ => false
 
 def labels (p : Text) (skip : Bool) (hint : Hint) : Scalar → Events
