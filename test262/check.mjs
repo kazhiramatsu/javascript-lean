@@ -86,6 +86,7 @@ import { localeFormatSite } from "./temporal-locale-format.mjs";
 import { primitiveOptionsSite } from "./temporal-primitive-options.mjs";
 import { rejectStringsSite } from "./temporal-reject-strings.mjs";
 import { rejectHelperSite } from "./temporal-reject-helper.mjs";
+import { rejectTextSite } from "./temporal-reject-text.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -295,6 +296,7 @@ import { traceIntlSupportedLists } from "./intl-supported-lists.mjs";
 import { traceIntlSupportedDefault } from "./intl-supported-default.mjs";
 import { traceIntlSupportedOptions } from "./intl-supported-options.mjs";
 import { traceIntlTaintedIndex } from "./intl-tainted-index.mjs";
+import { traceIntlIterable } from "./intl-iterable.mjs";
 import { traceIntlBrand } from "./intl-brand.mjs";
 import { splitPowers, requireSplitPowers } from "./string-split-power.mjs";
 import { searchPowers, requirePower } from "./search-power.mjs";
@@ -5683,8 +5685,22 @@ const modules = [
   "Test262RegExpNamedIteratorRead", "Test262RegExpNamedIterator",
   "Test262TemporalRejectHelperSource", "Test262TemporalRejectHelperCall",
   "Test262TemporalRejectHelperRun", "Test262TemporalRejectHelper",
+  "Test262AwaitReactionQueue", "Test262AwaitReactionResolve", "Test262AwaitReactionBody",
+  "Test262AwaitReactionJobs", "Test262AwaitReactionRead", "Test262AwaitReaction",
+  "ObjectTemporalRejectTextDuration", "ObjectTemporalRejectTextLong",
+  "Test262TemporalRejectTextSyntax", "Test262TemporalRejectTextCall",
+  "Test262TemporalRejectTextRun", "Test262TemporalRejectTextRead",
+  "Test262TemporalRejectTextRepeat", "Test262TemporalRejectText",
+  "ObjectIntlStringList", "ObjectIntlStringItems", "ObjectIntlListParts", "ObjectIntlPartsArray",
+  "Test262IntlIterableSyntax", "Test262IntlIterableBody", "Test262IntlIterableRead",
+  "Test262IntlIterableCounter", "Test262IntlIterableState", "Test262IntlIterableCalls",
+  "Test262IntlIterableReceiver", "Test262IntlIterableChecks", "Test262IntlIterableFormat",
+  "Test262IntlIterableRun", "Test262IntlIterable",
 ];
 const checks = [
+  "Test262IntlIterableTests",
+  "Test262TemporalRejectTextTests",
+  "Test262AwaitReactionTests",
   "Test262TemporalRejectHelperTests",
   "Test262RegExpNamedIteratorAudit", "Test262RegExpNamedIteratorBoundary",
   "Test262RegExpNamedIteratorOrdinary", "Test262RegExpNamedIteratorWrong",
@@ -8531,6 +8547,7 @@ const profiles = {
   restSubclass: { phase: "positive", template: "RestSubclass", includes: ["compareArray.js"] },
   formalPatterns: { phase: "positive", template: "FormalPatterns" },
   awaitName: { phase: "positive", template: "AwaitName" },
+  asyncAwaitReaction: { phase: "positive", template: "AwaitReaction", includes: ["asyncHelpers.js"] },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -9199,6 +9216,7 @@ const profiles = {
   temporalPrimitiveOptions: { phase: "positive", template: "TemporalPrimitiveOptions" },
   temporalRejectStrings: { phase: "positive", template: "TemporalRejectStrings" },
   temporalRejectHelper: { phase: "positive", template: "TemporalRejectHelper", includes: ["temporalHelpers.js"] },
+  temporalRejectText: { phase: "positive", template: "TemporalRejectText" },
   temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
   temporalPrecisionCompare: { phase: "positive", template: "TemporalPrecisionCompare", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
@@ -9692,6 +9710,8 @@ const profiles = {
   intlSupportedDefault: { phase: "positive", template: "IntlSupportedDefault", includes: ["testIntl.js"] },
   intlSupportedOptions: { phase: "positive", template: "IntlSupportedOptions", includes: ["testIntl.js"] },
   intlTaintedIndex: { phase: "positive", template: "IntlTaintedIndex", includes: ["testIntl.js"] },
+  intlIterable: { phase: "positive", template: "IntlIterable" },
+  intlIterableArray: { phase: "positive", template: "IntlIterableArray", includes: ["compareArray.js"] },
   intlProperty: { phase: "positive", template: "IntlProperty", includes: ["propertyHelper.js"] },
   arrayPrepare: { phase: "positive", template: "ArrayPrepare" },
   regExpWide: { phase: "positive", template: "RegExpWide" },
@@ -10804,6 +10824,20 @@ function methodEdition(path) {
 }
 
 const intlFeaturePaths = new Map([
+  ["test/intl402/ListFormat/prototype/format/iterable-getiterator-throw.js","intlIterable"],
+  ["test/intl402/ListFormat/prototype/format/iterable-invalid.js","intlIterable"],
+  ["test/intl402/ListFormat/prototype/format/iterable-iteratorclose.js","intlIterable"],
+  ["test/intl402/ListFormat/prototype/format/iterable-iteratorstep-throw.js","intlIterable"],
+  ["test/intl402/ListFormat/prototype/format/iterable-iteratorvalue-throw.js","intlIterable"],
+  ["test/intl402/ListFormat/prototype/format/iterable-undefined.js","intlIterable"],
+  ["test/intl402/ListFormat/prototype/format/iterable.js","intlIterable"],
+  ["test/intl402/ListFormat/prototype/formatToParts/iterable-getiterator-throw.js","intlIterable"],
+  ["test/intl402/ListFormat/prototype/formatToParts/iterable-invalid.js","intlIterable"],
+  ["test/intl402/ListFormat/prototype/formatToParts/iterable-iteratorclose.js","intlIterable"],
+  ["test/intl402/ListFormat/prototype/formatToParts/iterable-iteratorstep-throw.js","intlIterable"],
+  ["test/intl402/ListFormat/prototype/formatToParts/iterable-iteratorvalue-throw.js","intlIterable"],
+  ["test/intl402/ListFormat/prototype/formatToParts/iterable.js","intlIterable"],
+  ["test/intl402/ListFormat/prototype/formatToParts/iterable-undefined.js","intlIterableArray"],
   ["test/intl402/Collator/supportedLocalesOf/taint-Object-prototype.js","intlTaintedIndex"],
   ["test/intl402/DateTimeFormat/supportedLocalesOf/taint-Object-prototype.js","intlTaintedIndex"],
   ["test/intl402/NumberFormat/supportedLocalesOf/taint-Object-prototype.js","intlTaintedIndex"],
@@ -11009,7 +11043,7 @@ const intlFeaturePaths = new Map([
   ["test/intl402/PluralRules/undefined-newtarget-throws.js","intlConstructionHelper"],
 ]);
 const intlFeatureProfiles = new Set(intlFeaturePaths.values());
-const intlProfiles = new Set(["intlTaintedIndex","intlSupportedOptions","intlSupportedDefault","intlSupportedLists","intlCanonicalReturn","intlCanonicalReturnArray","intlCanonicalReturnProperty","intlCanonicalEffects","intlCanonicalEffectsArray","intlCanonical","intlCanonicalArray","intlRelativeMatch","intlRelative","intlSupportedEmpty","intlSupportedEmptyArray","intlLocaleRange","intlLocaleRangeWeek","intlLocaleRangeVariants","intlLanguageTags","intlLanguageTagsTable","intlLocaleErrors","intlDisplayErrors","intlResolved","intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
+const intlProfiles = new Set(["intlIterable","intlIterableArray","intlTaintedIndex","intlSupportedOptions","intlSupportedDefault","intlSupportedLists","intlCanonicalReturn","intlCanonicalReturnArray","intlCanonicalReturnProperty","intlCanonicalEffects","intlCanonicalEffectsArray","intlCanonical","intlCanonicalArray","intlRelativeMatch","intlRelative","intlSupportedEmpty","intlSupportedEmptyArray","intlLocaleRange","intlLocaleRangeWeek","intlLocaleRangeVariants","intlLanguageTags","intlLanguageTagsTable","intlLocaleErrors","intlDisplayErrors","intlResolved","intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
 
 function validateIntl(row,profile) {
   if (intlFeaturePaths.has(row.path) || intlFeatureProfiles.has(profile))
@@ -11054,6 +11088,11 @@ function validateIntl(row,profile) {
   if (profile === "intlRelativeMatch" || profile === "intlRelative" || profile === "intlSupportedEmpty" || profile === "intlSupportedEmptyArray") {
     assert.deepEqual(row.features,["Intl." + row.path.split("/")[2]],row.path);
     assert.deepEqual(row.flags,[],row.path);
+    return;
+  }
+  if (profile === "intlIterable" || profile === "intlIterableArray") {
+    assert.deepEqual(row.flags,[],row.path);
+    assert.deepEqual(row.features,["Intl.ListFormat"],row.path);
     return;
   }
   if (profile === "intlLocaleRange" || profile === "intlLocaleRangeWeek") {
@@ -12251,6 +12290,11 @@ export function route(row, profile) {
   if (profile === "asyncAtomicNotify") assert.deepEqual(row.flags,["async"],row.path);
   if (profile === "asyncAtomicDeadline") assert.deepEqual(row.flags,["async"],row.path);
   if (profile === "asyncAtomicImmediate") assert.deepEqual(row.flags,["async"],row.path);
+  if (profile === "asyncAwaitReaction") {
+    assert.ok(awaitReactionPaths.has(row.path),row.path);
+    assert.deepEqual(row.features,[],row.path);
+    assert.deepEqual(row.flags,["async"],row.path);
+  }
   if (profile === "asyncTargetUnary") {
     assert.equal(row.path,"test/language/expressions/new.target/unary-expr.js");
     assert.deepEqual(row.features,["new.target","async-functions"],row.path);
@@ -12593,7 +12637,7 @@ export function route(row, profile) {
   if (["Async", "AsyncGen", "AsyncClose", "AsyncBinding", "AsyncForBinding", "AsyncForWrite",
     "AsyncGeneratorGetter", "AsyncGeneratorBrand", "AsyncGeneratorRequests", "AsyncGeneratorAwaitRequests",
     "AsyncForYield", "AsyncTicks", "AsyncGeneratorQueue", "AsyncReturned", "AsyncYieldStar", "AsyncSpread", "AsyncSpreadCompare", "AsyncDelegate", "AsyncReject", "AsyncParams", "AsyncElements",
-    "AsyncClassAll", "AsyncClassBare", "AsyncTargetUnary", "AsyncPrivateCall", "AsyncAtomicNotify", "AsyncAtomicDeadline", "AsyncAtomicImmediate", "AsyncLiteralSuper", "AsyncRelationBrand", "AsyncArgumentCalls", "AsyncHead", "AsyncNull",
+    "AsyncClassAll", "AsyncClassBare", "AwaitReaction", "AsyncTargetUnary", "AsyncPrivateCall", "AsyncAtomicNotify", "AsyncAtomicDeadline", "AsyncAtomicImmediate", "AsyncLiteralSuper", "AsyncRelationBrand", "AsyncArgumentCalls", "AsyncHead", "AsyncNull",
     "ResourceEffectAsync", "ResourceEffectMoveAsync", "ResourceEffectOrder", "ResourceReject", "ResourceTurn", "PromiseMethod",
     "AsyncPromiseIter", "AsyncPromiseInvoke", "AsyncPromiseDispatch", "AsyncThenable",
     "AsyncThenableHelper", "AsyncPromiseOrder", "AsyncPromiseOrderCompare", "AsyncPromiseResolve",
@@ -13230,6 +13274,7 @@ export function observe({ row, source, profile }, harness) {
         if (profile === "intlSupportedDefault") traceIntlSupportedDefault(realm(row,harness),script,row.path);
         if (profile === "intlSupportedOptions") traceIntlSupportedOptions(realm(row,harness),script,row.path);
         if (profile === "intlTaintedIndex") traceIntlTaintedIndex(realm(row,harness),script,row.path);
+        if (profile === "intlIterable" || profile === "intlIterableArray") traceIntlIterable(realm(row,harness),script,row.path);
         if (profile === "intlBrand") traceIntlBrand(realm(row,harness),script,row.path);
         verifyFlow?.(result);
         verifyLoop?.(result);
@@ -14245,6 +14290,7 @@ export function selectorFor(kind) {
   if (kind === "typedMixedSet") return "test262/SuggestTypedStatic.lean";
   if (spanProfiles.has(kind)) return "test262/SuggestTypedStatic.lean";
   if (["typedRABStable","typedRABStableArray","typedRABLocate","typedRABViews","typedRABResult","typedRABAt","typedRABWindow"].includes(kind)) return "test262/SuggestResizable.lean";
+  if (kind === "asyncAwaitReaction") return "test262/SuggestScalar.lean";
   if (kind === "asyncTargetUnary") return "test262/SuggestScalar.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
@@ -14403,6 +14449,7 @@ export function selectorFor(kind) {
   if (kind === "temporalPrimitiveOptions") return "test262/SuggestPrecision.lean";
   if (kind === "temporalRejectStrings") return "test262/SuggestPrecision.lean";
   if (kind === "temporalRejectHelper") return "test262/SuggestPrecision.lean";
+  if (kind === "temporalRejectText") return "test262/SuggestPrecision.lean";
   if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPrecisionCompare" || kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
@@ -14647,6 +14694,16 @@ function resourceStackCase(path) {
 
 // These helpers describe the harness, not a particular library or realm.
 // Site-specific grammars have already had the opportunity to claim the file.
+const awaitReactionPaths = new Set([
+  "test/language/expressions/await/await-awaits-thenable-not-callable.js",
+  "test/language/expressions/await/await-awaits-thenables-that-throw.js",
+  "test/language/expressions/await/await-awaits-thenables.js",
+  "test/language/expressions/await/await-throws-rejections.js",
+  "test/language/expressions/await/syntax-await-has-UnaryExpression-with-MultiplicativeExpression.js",
+  "test/language/expressions/await/syntax-await-has-UnaryExpression.js",
+  "test/language/expressions/await/syntax-await-in-ConditionalExpression.js"
+]);
+
 export function generalScriptProfile(helpers) {
   if (helpers.length === 0) return "positive";
   if (helpers.length === 1) {
@@ -14664,6 +14721,11 @@ export function generalScriptProfile(helpers) {
 export function suggestionInputs(inventory, {proofOnly = false} = {}) {
   const candidates = [];
   for (const row of inventory.files.values()) {
+    if (awaitReactionPaths.has(row.path)) {
+      route(row,"asyncAwaitReaction");
+      candidates.push(JSON.stringify([row.path,"asyncAwaitReaction",...split(inventory.read(row))]));
+      continue;
+    }
     if (row.path === "test/language/expressions/new.target/unary-expr.js") {
       route(row,"asyncTargetUnary");
       candidates.push(JSON.stringify([row.path,"asyncTargetUnary",...split(inventory.read(row))]));
@@ -16823,6 +16885,12 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     }
     if (rejectHelperSite(row.path)) {
       const {profile} = rejectHelperSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (rejectTextSite(row.path)) {
+      const {profile} = rejectTextSite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;

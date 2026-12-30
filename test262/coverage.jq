@@ -781,6 +781,7 @@ def classesAndIterators:
   and .profiles.temporalPrimitiveOptions.files >= 17 and .profiles.temporalPrimitiveOptions.variants == 2 * .profiles.temporalPrimitiveOptions.files
   and .profiles.temporalRejectStrings.files >= 13 and .profiles.temporalRejectStrings.variants == 2 * .profiles.temporalRejectStrings.files
   and .profiles.temporalRejectHelper.files >= 6 and .profiles.temporalRejectHelper.variants == 2 * .profiles.temporalRejectHelper.files
+  and .profiles.temporalRejectText.files >= 10 and .profiles.temporalRejectText.variants == 2 * .profiles.temporalRejectText.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
   and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
   and .profiles.temporalPrecisionHelper.files >= 111 and .profiles.temporalPrecisionHelper.variants == 2 * .profiles.temporalPrecisionHelper.files
@@ -1054,6 +1055,7 @@ def regularExpressionsAndScopes:
   and .profiles.restSubclass.files >= 1 and .profiles.restSubclass.variants == 2 * .profiles.restSubclass.files
   and .profiles.formalPatterns.files >= 16 and .profiles.formalPatterns.variants == 2 * .profiles.formalPatterns.files
   and .profiles.awaitName.files >= 6 and .profiles.awaitName.variants == 2 * .profiles.awaitName.files
+  and .profiles.asyncAwaitReaction.files >= 7 and .profiles.asyncAwaitReaction.variants == 2 * .profiles.asyncAwaitReaction.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -1239,6 +1241,8 @@ def functionsAndEnvironments:
   and .profiles.intlSupportedDefault.files >= 4 and .profiles.intlSupportedDefault.variants == 2 * .profiles.intlSupportedDefault.files
   and .profiles.intlSupportedOptions.files >= 1 and .profiles.intlSupportedOptions.variants == 2 * .profiles.intlSupportedOptions.files
   and .profiles.intlTaintedIndex.files >= 4 and .profiles.intlTaintedIndex.variants == 2 * .profiles.intlTaintedIndex.files
+  and .profiles.intlIterable.files >= 13 and .profiles.intlIterable.variants == 2 * .profiles.intlIterable.files
+  and .profiles.intlIterableArray.files >= 1 and .profiles.intlIterableArray.variants == 2 * .profiles.intlIterableArray.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files
