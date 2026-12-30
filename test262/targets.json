@@ -51675,5 +51675,11 @@
     "test/built-ins/String/prototype/search/S15.5.4.12_A1_T5.js",
     "test/built-ins/String/prototype/search/S15.5.4.12_A1_T8.js",
     "test/built-ins/String/prototype/search/S15.5.4.12_A1_T9.js"
+  ],
+  "stringReplacePlain": [
+    "test/built-ins/String/prototype/replace/S15.5.4.11_A1_T2.js",
+    "test/built-ins/String/prototype/replace/S15.5.4.11_A1_T4.js",
+    "test/built-ins/String/prototype/replace/S15.5.4.11_A1_T7.js",
+    "test/built-ins/String/prototype/replace/S15.5.4.11_A1_T9.js"
   ]
 }

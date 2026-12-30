@@ -1807,6 +1807,7 @@ const groups = {
   ReplayStringRawTag: ["StringRawTag"],
   ReplayStringPatternPair: ["StringPatternPair"],
   ReplayStringPatternDirect: ["StringPatternDirect"],
+  ReplayStringReplacePlain: ["StringReplacePlain"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
