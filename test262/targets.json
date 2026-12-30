@@ -55795,5 +55795,25 @@
   ],
   "regExpExecColumns": [
     "test/built-ins/RegExp/prototype/exec/regexp-builtin-exec-v-u-flag.js"
+  ],
+  "temporalNewRequired": [
+    "test/built-ins/Temporal/Duration/constructor.js",
+    "test/built-ins/Temporal/Instant/constructor.js",
+    "test/built-ins/Temporal/PlainDate/constructor.js",
+    "test/built-ins/Temporal/PlainDateTime/constructor.js",
+    "test/built-ins/Temporal/PlainMonthDay/constructor.js",
+    "test/built-ins/Temporal/PlainTime/constructor.js",
+    "test/built-ins/Temporal/PlainYearMonth/constructor.js",
+    "test/built-ins/Temporal/ZonedDateTime/constructor.js"
+  ],
+  "smTargetArgs": [
+    "test/staging/sm/class/newTargetArgumentsIntact.js"
+  ],
+  "intlSegmentFields": [
+    "test/intl402/Segmenter/prototype/segment/containing/iswordlike.js",
+    "test/intl402/Segmenter/prototype/segment/containing/word-iswordlike.js",
+    "test/intl402/Segmenter/prototype/segment/segment-grapheme-iterable.js",
+    "test/intl402/Segmenter/prototype/segment/segment-sentence-iterable.js",
+    "test/intl402/Segmenter/prototype/segment/segment-word-iterable.js"
   ]
 }

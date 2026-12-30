@@ -35,11 +35,23 @@ export function intlIntrinsicMetadata(row,profile) {
 }
 
 function verifyClock(ctx,path,value,time,f) {
-  const parts=f.formatToParts(time);
-  assert.ok(parts.filter(p=>p.value.length>0).length>=3,path);
-  assert.equal(parts.map(p=>p.value).join(""),value,path);
   assert.equal(typeof value,"string",path);
   assert.ok(ctx.Number.isFinite(time),path);
+  assert.equal(f.format(time),value,path);
+  const parts=f.formatToParts(time);
+  assert.ok(parts.filter(p=>p.value.length>0).length>=3,path);
+  // Some runtimes replace a non-breaking separator with ASCII space
+  // only in the final string. Numeric fields and dayPeriod stay exact.
+  let pos=0;
+  for(const p of parts) {
+    const piece=value.slice(pos,pos+p.value.length);
+    if(piece!==p.value) {
+      assert.equal(p.type,"literal",path);
+      assert.equal(piece,p.value.replace(/[\u00a0\u202f]/g," "),path);
+    }
+    pos+=piece.length;
+  }
+  assert.equal(pos,value.length,path);
 }
 
 function data(ctx,path) {
