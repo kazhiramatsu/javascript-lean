@@ -55034,5 +55034,9 @@
     "test/built-ins/Temporal/PlainDateTime/prototype/toString/fractionalseconddigits-wrong-type.js",
     "test/built-ins/Temporal/PlainTime/prototype/toString/fractionalseconddigits-wrong-type.js",
     "test/built-ins/Temporal/ZonedDateTime/prototype/toString/fractionalseconddigits-wrong-type.js"
+  ],
+  "smStrictControl": [
+    "test/staging/sm/strict/11.4.1.js",
+    "test/staging/sm/strict/12.10.1.js"
   ]
 }

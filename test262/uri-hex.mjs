@@ -1,3 +1,4 @@
+import { Script } from "node:vm";
 import assert from "node:assert/strict";
 import { makeObserver } from "./try-flow.mjs";
 import { pinned, scripts } from "./function-checked.mjs";
@@ -26,72 +27,84 @@ const helpers = new Map(scripts);
 const gate = pinned(cases,new Map([[profile,{scriptTimeoutMs:5000,includes:[],modes:["sloppy","strict"],flags:[]}]]),helpers);
 export const { verifyEval, permitsEval } = gate;
 
-function track(holder,key,apply) {
-  const d=Object.getOwnPropertyDescriptor(holder,key);
-  assert.equal(typeof d?.value,"function");
-  Object.defineProperty(holder,key,{...d,value:new Proxy(d.value,{apply})});
-}
-
-function errors(ctx,path,fn,self,args,seen) {
-  try {
-    Reflect.apply(fn,self,args);
-  } catch(e) {
-    assert.equal(Object.getPrototypeOf(e),ctx.URIError.prototype,path);
-    assert.ok(e instanceof ctx.URIError,path);
-    assert.ok(!seen.has(e),path);
-    seen.add(e);
-    throw e;
+// The decoder throws 65,514 times per mode. Keep checks, exception
+// identity and rethrow in the disposable observer realm. Crossing into
+// the host twice per code unit made this trace sensitive to runner load.
+// Only this second execution omits V8 stack frames. None of the pinned
+// bodies inspects a stack, and the original Script runs unchanged.
+function traceInRealm(name,double,pre,after,intervals) {
+  "use strict";
+  const seen = new WeakSet(), decoder = globalThis[name], generate = String.fromCharCode;
+  intervals=Array.from(intervals,range=>Array.from(range));
+  const error = URIError, string = String;
+  let generated = 0, checked = 0, i = 0, j = 0, pending, failure;
+  function requireThat(good,message) {
+    if (!good) {
+      failure ??= message;
+      throw new Error(message);
+    }
   }
-  assert.fail(path+": expected an abrupt URIError completion");
+  Error.stackTraceLimit = 0;
+  string.fromCharCode = new Proxy(generate,{
+    apply(fn,self,args) {
+      requireThat(self===string && generated===checked && i<intervals.length,"generation order");
+      requireThat(globalThis.indexI===i && globalThis.indexJ===j && globalThis.result===true,"loop state");
+      requireThat(args.length===(double?2:1) && args[0]===j && (!double || args[1]===j),"code units");
+      const value=Reflect.apply(fn,self,args);
+      requireThat(typeof value==="string" && value.length===args.length &&
+        value.charCodeAt(0)===j && (!double || value.charCodeAt(1)===j),"generated string");
+      pending=pre+value+after;
+      generated++;
+      return value;
+    }
+  });
+  globalThis[name] = new Proxy(decoder,{
+    apply(fn,self,args) {
+      requireThat(generated===checked+1 && args.length===1 && args[0]===pending,"decoder input");
+      try {
+        Reflect.apply(fn,self,args);
+      } catch(e) {
+        requireThat(e instanceof error && Object.getPrototypeOf(e)===error.prototype,"URIError brand");
+        requireThat(!seen.has(e),"reused URIError");
+        seen.add(e);
+        checked++;
+        if (j===intervals[i][1]) {
+          i++;
+          j=i<intervals.length?intervals[i][0]:65536;
+        } else j++;
+        throw e;
+      }
+      requireThat(false,"missing URIError");
+    }
+  });
+  return () => ({generated,checked,i,j,failure});
 }
 
+const install = new Script("("+traceInRealm.toString()+")",{filename:"uri-hex-observer.js"});
 const intervals=[[0,47],[58,64],[71,96],[103,65535]];
 
-function capture(ctx,path,{name,kind,pre,after,probes},instrument) {
-  const double=kind==="continuation";
-  let generated=0,checked=0,i=0,j=0;
-  const seen=new WeakSet();
-  if(instrument) {
-    track(ctx.String,"fromCharCode",(fn,self,args)=>{
-      assert.equal(self,ctx.String,path);
-      assert.equal(generated,checked,path);
-      assert.equal(ctx.indexI,i,path);
-      assert.equal(ctx.indexJ,j,path);
-      assert.equal(ctx.result,true,path);
-      assert.equal(args.length,double?2:1,path);
-      assert.equal(args[0],j,path);
-      if (double) assert.equal(args[1],j,path);
-      const out=Reflect.apply(fn,self,args);
-      assert.equal(out,double?String.fromCharCode(j,j):String.fromCharCode(j),path);
-      generated++;
-      return out;
-    });
-    track(ctx,name,(fn,self,args)=>{
-      assert.equal(generated,checked+1,path);
-      assert.equal(args.length,1,path);
-      const mid=double?String.fromCharCode(j,j):String.fromCharCode(j);
-      assert.equal(args[0],pre+mid+after,path);
-      const next=intervals[i][1]===j;
-      checked++;
-      if (next) {
-        i++;
-        j=i<intervals.length?intervals[i][0]:65536;
-      } else j++;
-      return errors(ctx,path,fn,self,args,seen);
-    });
-  }
+export function installHexTrace(ctx,path,{name,kind,pre,after,probes}) {
+  assert.ok(name==="decodeURI" || name==="decodeURIComponent",path);
+  assert.equal(probes,65514,path);
+  assert.notEqual(ctx.Error,Error,path);
+  const observe=install.runInContext(ctx,{timeout:1000});
+  const read=observe(name,kind==="continuation",pre,after,intervals);
+  return ()=>{
+    const {generated,checked,i,j,failure}=read();
+    assert.equal(failure,undefined,path);
+    assert.deepEqual([generated,checked,i,j],[probes,probes,4,65536],path);
+  };
+}
+
+function capture(ctx,path,spec,instrument) {
+  const verify=instrument ? installHexTrace(ctx,path,spec) : undefined;
   return result=>{
     assert.equal(result,undefined,path);
+    verify?.();
     assert.equal(ctx.result,true,path);
     assert.equal(ctx.indexI,4,path);
     assert.equal(ctx.indexJ,65536,path);
     assert.deepEqual(Array.from(ctx.interval,x=>[...x]),intervals,path);
-    if(instrument) {
-      assert.equal(generated,probes,path);
-      assert.equal(checked,probes,path);
-      assert.equal(i,4,path);
-      assert.equal(j,65536,path);
-    }
   };
 }
 

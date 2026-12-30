@@ -6781,8 +6781,10 @@ const modules = [
   "Test262SmStrictSyntaxCompile", "Test262SmStrictSyntax",
   "Test262TemporalDisplayCoercionRead", "Test262TemporalDisplayCoercionCheck",
   "Test262TemporalDisplayCoercionRun", "Test262TemporalDisplayCoercion",
+  "Test262SmStrictControlRead", "Test262SmStrictControlEval", "Test262SmStrictControl",
 ];
 const checks = [
+  "Test262SmStrictControlTests",
   "Test262TemporalDisplayCoercionTests",
   "Test262SmStrictSyntaxTests",
   "Test262RegExpDuckApplyAudit", "Test262RegExpDuckApplyBoundary", "Test262RegExpDuckApplyOrdinary",
@@ -10157,6 +10159,7 @@ const profiles = {
   smGeneratorRuntime: { phase: "positive", template: "SmGeneratorRuntime", includes: ["compareArray.js"] },
   smIterationGc: { phase: "positive", template: "SmIterationGc", includes: ["sm/non262-generators-shell.js"] },
   smStrictSyntax: { phase: "positive", template: "SmStrictSyntax", includes: ["sm/non262-strict-shell.js"] },
+  smStrictControl: { phase: "positive", template: "SmStrictControl", includes: ["sm/non262-strict-shell.js"] },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -18021,6 +18024,7 @@ export function selectorFor(kind) {
   if (kind === "smGeneratorSyntax") return "test262/SuggestSm.lean";
   if (kind === "smGeneratorRuntime") return "test262/SuggestSm.lean";
   if (kind === "smStrictSyntax") return "test262/SuggestSm.lean";
+  if (kind === "smStrictControl") return "test262/SuggestSm.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";
