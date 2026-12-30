@@ -5390,8 +5390,12 @@ const modules = [
   "Test262StringNestedSpanInvocation", "Test262StringNestedSpanNested",
   "Test262StringNestedSpanMath", "Test262StringNestedSpanRun", "Test262StringNestedSpanSyntax",
   "Test262StringNestedSpanRead", "Test262StringNestedSpan",
+  "Test262StringSpanCallsInvoke", "Test262StringSpanCallsNested", "Test262StringSpanCallsRun",
+  "Test262StringSpanCallsSyntax", "Test262StringSpanCallsRead", "Test262StringSpanCalls",
 ];
 const checks = [
+  "Test262StringSpanCallsAudit", "Test262StringSpanCallsBoundary", "Test262StringSpanCallsOrdinary",
+  "Test262StringSpanCallsWrong",
   "Test262StringNestedSpanAudit", "Test262StringNestedSpanBoundary",
   "Test262StringNestedSpanOrdinary", "Test262StringNestedSpanWrong",
   "Test262TemporalTransferTests",
@@ -9559,6 +9563,7 @@ const profiles = {
   stringSplitTagged: { phase: "positive", template: "StringSplitTagged" },
   stringSplitConstruct: { phase: "positive", template: "StringSplitConstruct", includes: ["compareArray.js"] },
   stringNestedSpan: { phase: "positive", template: "StringNestedSpan" },
+  stringSpanCalls: { phase: "positive", template: "StringSpanCalls" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -10521,6 +10526,8 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/String/prototype/lastIndexOf/S15.5.4.8_A1_T4.js","stringSpanCalls"],
+  ["test/built-ins/String/prototype/slice/S15.5.4.13_A1_T10.js","stringSpanCalls"],
   ["test/built-ins/String/prototype/substring/S15.5.4.15_A1_T10.js","stringNestedSpan"],
   ["test/built-ins/String/prototype/substring/S15.5.4.15_A3_T9.js","stringNestedSpan"],
   ["test/built-ins/String/prototype/split/transferred-to-custom.js","stringSplitConstruct"],

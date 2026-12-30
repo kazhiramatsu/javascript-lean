@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { wrapUnitMethod as wrap } from "./temporal-unit-order.mjs";
 
-const pattern = /^test\/built-ins\/Temporal\/(Instant|PlainDate|PlainDateTime|ZonedDateTime)\/(prototype\/)?(\w+)\/timezone-(case-insensitive|string(?:-(?:datetime|leap-second|multiple-offsets|sub-minute-offset|year-zero))?)\.js$/;
+const pattern = /^test\/built-ins\/Temporal\/(Instant|PlainDate|PlainDateTime|ZonedDateTime)\/(?:(prototype)\/(\w+)\/)?timezone-(case-insensitive|string(?:-(?:datetime|leap-second|multiple-offsets|sub-minute-offset|year-zero))?)\.js$/;
 
 export function transferSite(path) {
   const hit = pattern.exec(path);
   if (!hit) return;
-  const [,family,proto,method,kind] = hit;
+  const [,family,proto,method=family,kind] = hit;
   const construct = !proto, format = method === "toString";
   if (construct) {
     if (family !== "ZonedDateTime" || method !== family ||
