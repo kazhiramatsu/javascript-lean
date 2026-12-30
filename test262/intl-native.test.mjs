@@ -6,6 +6,24 @@ import { noDiagnostic } from "./inventory.mjs";
 import { intlEmptyPluralPath, intlResultOrderPath, intlVariantsPath, kernelLocale, intlLocalePath, intlPluralPath, intlPluralOrderPath, intlOptionRoute } from "./intl-native.mjs";
 import targets from "./targets.json" with { type:"json" };
 
+test("the sixth yes-to-true locale result stays a separate receipt", () => {
+  const profile = "intlTagAliasYes";
+  const path = "test/intl402/Intl/getCanonicalLocales/unicode-ext-canonicalize-yes-to-true.js";
+  const sha256 = "1eb41a2cd01b1a3779c65d946ab2f6efe352abafa4331e585e8c80a07bfbc696";
+  const row = {path,sha256,flags:[],features:[],includes:["testIntl.js"],
+    harness:["assert.js","sta.js","testIntl.js"],phase:"positive",type:null,modes:["sloppy","strict"]};
+  route(row,profile);
+  const inventory = {files:new Map([[path,row]]),read:()=>"/*---*/0;"};
+  const proof = {path,profile,sha256,modes:row.modes};
+  const {summary} = coverage(inventory,[],[proof]);
+  assert.equal(summary.divergences.variants,2);
+  assert.equal(summary.aliasData.files,0);
+  assert.throws(()=>coverage(inventory,[proof]));
+  assert.throws(()=>coverage(inventory,[],[{...proof,profile:"intlTagAlias"}]));
+  assert.throws(()=>route({...row,sha256:"0".repeat(64)},profile));
+  assert.throws(()=>route({...row,includes:[]},profile));
+});
+
 test("explicit true and the CLDR yes aliases use disjoint receipt sets", () => {
   const profile = "intlUnicodeKeysDifference";
   const path = "test/intl402/Locale/constructor-unicode-extension-uvalue-yes.js";

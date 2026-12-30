@@ -62,6 +62,7 @@ import Test262ErmYield
 import Test262ErmDiscard
 import Test262AsyncSelfDone
 import Test262AsyncSelfThrow
+import Test262AsyncSelfWait
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -562,6 +563,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := AsyncSelfThrow.lex body | none
     let p ← AsyncSelfThrow.parse ts
     guard (AsyncSelfThrow.approved true p)
+    return kind
+  | ["asyncHarnessThrowWait"] => do
+    guard (headerOK header)
+    let .ok ts := AsyncSelfWait.lex body | none
+    let p ← AsyncSelfWait.parse ts
+    guard (AsyncSelfWait.approved p)
     return kind
   | _ => none
 

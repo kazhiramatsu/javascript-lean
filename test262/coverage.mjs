@@ -12,6 +12,8 @@ import { catalogNumbers } from "./intl-catalog-numbers.mjs";
 import { serviceProfile, serviceDifference, catalogDisplayMetadata, catalogDisplaySite, catalogZoneDifference } from "./intl-catalog-display.mjs";
 import { catalogEntrySite, catalogEntryMetadata } from "./intl-catalog-entry.mjs";
 import { catalogShapeSite, catalogShapeMetadata } from "./intl-catalog-shape.mjs";
+import { intlTagAliasProfile, intlTagAliasMetadata } from "./intl-tag-alias.mjs";
+import { intlTagBaseSite, intlTagBaseMetadata } from "./intl-tag-base.mjs";
 import { intlUnicodeKeysSite, unicodeAliasDifference, intlUnicodeKeysMetadata } from "./intl-unicode-keys.mjs";
 import { intlKeywordDifferenceSite, intlKeywordDifferenceMetadata } from "./intl-keyword-difference.mjs";
 import { intlKeywordSite, intlKeywordMetadata } from "./intl-keyword.mjs";
@@ -240,6 +242,8 @@ export function differenceMetadata(row,profile) {
   } else if (serviceProfile(profile)) {
     assert.ok(serviceDifference(row.path),row.path);
     catalogDisplayMetadata(row,profile);
+  } else if (profile === "intlTagAliasYes") {
+    intlTagAliasMetadata(row,profile);
   } else if (profile === "intlUnicodeKeysDifference") {
     intlUnicodeKeysMetadata(row,profile);
   } else if (profile === "intlKeywordDifference") {
@@ -281,6 +285,10 @@ const measuredProfiles = [
   [catalogDisplaySite, ["intlCatalogDisplayHelper"], catalogDisplayMetadata, "catalogData"],
   [catalogEntrySite, ["intlCatalogEntry","intlCatalogEntryHelper"], catalogEntryMetadata, "catalogData"],
   [catalogShapeSite, ["intlCatalogShape","intlCatalogShapeHelper"], catalogShapeMetadata, "catalogData"],
+  [path=>["intlTagAlias","intlTagAliasRegion","intlTagAliasZone"].includes(intlTagAliasProfile(path)),
+   ["intlTagAlias","intlTagAliasRegion","intlTagAliasZone"], intlTagAliasMetadata, "aliasData",
+   path=>["intlTagAliasRegion","intlTagAliasZone"].includes(intlTagAliasProfile(path))],
+  [intlTagBaseSite, ["intlTagBase"], intlTagBaseMetadata, "languageData"],
   [intlPreferenceSite, ["intlPreference","intlPreferenceFeature"], intlPreferenceMetadata, "preferenceSupport", "intlPreferenceFeature"],
   [intlConstructorLocalesSite, ["intlConstructorLocales"], intlConstructorLocalesMetadata, "constructorLocaleData"],
   [subclassMethodSite, ["intlSubclassMethod"], intlSubclassMethodMetadata, "subclassData"],
@@ -312,6 +320,10 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     if (decoratorProfile(row.path) || proof.profile.startsWith("decorator")) {
       assert.ok(separate.includes(proof),"reserved decorator disagreement " + row.path);
       validateDecorator(row,proof.profile);
+    }
+    if (intlTagAliasProfile(row.path) === "intlTagAliasYes" || proof.profile === "intlTagAliasYes") {
+      intlTagAliasMetadata(row,proof.profile);
+      assert.ok(separate.includes(proof),"expected CLDR yes disagreement "+row.path);
     }
     if (intlUnicodeKeysSite(row.path) || ["intlUnicodeKeys","intlUnicodeKeysDifference"].includes(proof.profile)) {
       intlUnicodeKeysMetadata(row,proof.profile);
