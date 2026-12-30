@@ -89,6 +89,7 @@ import Test262SmSuperEval
 import Test262SmSuperDepth
 import Test262SmSuperProxyChain
 import Test262SmClassMembers
+import Test262SmClassConstruct
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -696,6 +697,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := SmClassMembers.lex body | none
     let p ← SmClassMembers.parse ts
     guard (SmClassMembers.approved p)
+    return kind
+  | ["smClassConstruct"] => do
+    guard (headerOK header)
+    let .ok ts := SmClassConstruct.lex body | none
+    let p ← SmClassConstruct.parse ts
+    guard (SmClassConstruct.approved p)
     return kind
   | _ => none
 
