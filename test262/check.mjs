@@ -5325,8 +5325,12 @@ const modules = [
   "Test262ShadowCallTransfer", "Test262ShadowCallInvocation", "Test262ShadowCallMachine",
   "Test262ShadowCallPlain", "Test262ShadowCallClient", "Test262ShadowCallChecks",
   "Test262ShadowCallRead", "Test262ShadowCallPrograms", "Test262ShadowCall",
+  "Test262ShadowEffectsArithmetic", "Test262ShadowEffectsRun", "Test262ShadowEffectsProof",
+  "Test262ShadowEffectsTrap", "Test262ShadowEffectsCheck", "Test262ShadowEffectsRead",
+  "Test262ShadowEffects",
 ];
 const checks = [
+  "Test262ShadowEffectsTests",
   "Test262ShadowCallTests",
   "Test262PromiseDictionaryPendingTests",
   "Test262StringReplaceGlobalAudit", "Test262StringReplaceGlobalBoundary",
@@ -7978,6 +7982,7 @@ const profiles = {
   promiseDictionaryPending: { phase: "positive", template: "PromiseDictionaryPending", includes: ["asyncHelpers.js"] },
   promiseDictionaryPendingArray: { phase: "positive", template: "PromiseDictionaryPendingArray", includes: ["asyncHelpers.js","compareArray.js"] },
   shadowCall: { phase: "positive", template: "ShadowCall" },
+  shadowEffects: { phase: "positive", template: "ShadowEffects" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -13322,7 +13327,12 @@ export function selectorFor(kind) {
   if (kind === "generatorFormal") return "test262/SuggestYieldSteps.lean";
   if (["generatorAwait","generatorYieldGlobal"].includes(kind)) return "test262/SuggestYieldSteps.lean";
   if (["generatorGoal","generatorGoalIntrinsic"].includes(kind)) return "test262/SuggestYieldSteps.lean";
-  if (integrityProfiles.has(kind) || kind.startsWith("descriptorSymbol/")) return "test262/SuggestIntegrity.lean";
+  if (integrityProfiles.has(kind) || kind.startsWith("descriptorSymbol/")) {
+    if (kind.startsWith("string")) return "test262/SuggestStringCalls.lean";
+    if (kind.startsWith("date") || kind.startsWith("temporalDate")) return "test262/SuggestDateCases.lean";
+    if (kind.startsWith("proxy")) return "test262/SuggestProxyCases.lean";
+    return "test262/SuggestIntegrity.lean";
+  }
   if (kind === "bufferMove") return "test262/SuggestBuffer.lean";
   if (kind === "bufferSpecies") return "test262/SuggestBuffer.lean";
   if (kind === "bufferSlice") return "test262/SuggestBuffer.lean";

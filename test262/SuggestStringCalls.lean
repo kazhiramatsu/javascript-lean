@@ -1,0 +1,174 @@
+import Test262StringPatternSearch
+import Test262StringPatternMatch
+import Test262StringPatternCursor
+import Test262StringPatternObject
+import Test262StringPatternBorrow
+import Test262StringPatternTemplate
+import Test262StringPatternCallback
+import Test262StringPatternOrder
+import Test262StringCodes
+import Test262StringCodeUnits
+import Test262StringCodeAlias
+import Test262StringCodeGetter
+import Test262StringCodeZero
+import Test262StringCodeHooks
+import Test262StringRaw
+import Test262StringRawGetter
+import Test262StringRawTag
+import Test262StringPatternPair
+import Test262StringPatternDirect
+import Test262StringReplacePlain
+import Test262StringReplaceConstruct
+import Test262StringReplaceGlobal
+import Lean.Data.Json
+
+set_option Elab.async false
+set_option maxHeartbeats 6000000
+set_option maxRecDepth 18000
+open JsProof.Test262 JsProof.Values
+
+private def choose (kind header body : String) : Option String :=
+  match kind.splitOn "/" with
+  | ["stringPatternSearch"] => do
+    guard (headerOK header)
+    let .ok ts := StringPatternSearch.lexAll body | none
+    let p ← StringPatternSearch.parse ts
+    guard (StringPatternSearch.check p)
+    return kind
+  | ["stringPatternMatch"] => do
+    guard (headerOK header)
+    let .ok ts := StringPatternMatch.lexAll body | none
+    let p ← StringPatternMatch.parse ts
+    guard (StringPatternMatch.check p)
+    return kind
+  | ["stringPatternCursor"] => do
+    guard (headerOK header)
+    let .ok ts := StringPatternCursor.lexAll body | none
+    let p ← StringPatternCursor.parse ts
+    guard (StringPatternCursor.check p)
+    return kind
+  | ["stringPatternObject"] => do
+    guard (headerOK header)
+    let .ok ts := StringPatternObject.lexAll body | none
+    let p ← StringPatternObject.parse ts
+    guard (StringPatternObject.check p)
+    return kind
+  | ["stringPatternBorrow"] => do
+    guard (headerOK header)
+    let .ok ts := StringPatternBorrow.lexAll body | none
+    let p ← StringPatternBorrow.parse ts
+    guard (StringPatternBorrow.check p)
+    return kind
+  | ["stringPatternTemplate"] => do
+    guard (headerOK header)
+    let .ok ts := StringPatternTemplate.lexAll body | none
+    let p ← StringPatternTemplate.parse ts
+    guard (StringPatternTemplate.check p)
+    return kind
+  | ["stringPatternCallback"] => do
+    guard (headerOK header)
+    let .ok ts := StringPatternCallback.lexAll body | none
+    let p ← StringPatternCallback.parse ts
+    guard (StringPatternCallback.check p)
+    return kind
+  | ["stringPatternOrder"] => do
+    guard (headerOK header)
+    let .ok ts := StringPatternOrder.lexAll body | none
+    let p ← StringPatternOrder.parse ts
+    guard (StringPatternOrder.check p)
+    return kind
+  | ["stringCodes"] => do
+    guard (headerOK header)
+    let .ok ts := StringCodes.lexAll body | none
+    let p ← StringCodes.parse ts
+    guard (StringCodes.check p)
+    return kind
+  | ["stringCodeUnits"] => do
+    guard (headerOK header)
+    let .ok ts := StringCodeUnits.lexAll body | none
+    let p ← StringCodeUnits.parse ts
+    guard (StringCodeUnits.check p)
+    return kind
+  | ["stringCodeAlias"] => do
+    guard (headerOK header)
+    let .ok ts := StringCodeAlias.lexAll body | none
+    let p ← StringCodeAlias.parse ts
+    guard (StringCodeAlias.check p)
+    return kind
+  | ["stringCodeGetter"] => do
+    guard (headerOK header)
+    let .ok ts := StringCodeGetter.lexAll body | none
+    let p ← StringCodeGetter.parse ts
+    guard (StringCodeGetter.check p)
+    return kind
+  | ["stringCodeZero"] => do
+    guard (headerOK header)
+    let .ok ts := StringCodeZero.lexAll body | none
+    let p ← StringCodeZero.parse ts
+    guard (StringCodeZero.check p)
+    return kind
+  | ["stringCodeHooks"] => do
+    guard (headerOK header)
+    let .ok ts := StringCodeHooks.lexAll body | none
+    let p ← StringCodeHooks.parse ts
+    guard (StringCodeHooks.check p)
+    return kind
+  | ["stringRaw"] => do
+    guard (headerOK header)
+    let .ok ts := StringRaw.lexAll body | none
+    let p ← StringRaw.parse ts
+    guard (StringRaw.check p)
+    return kind
+  | ["stringRawGetter"] => do
+    guard (headerOK header)
+    let .ok ts := StringRawGetter.lexAll body | none
+    let p ← StringRawGetter.parse ts
+    guard (StringRawGetter.check p)
+    return kind
+  | ["stringRawTag"] => do
+    guard (headerOK header)
+    let .ok ts := StringRawTag.lexAll body | none
+    let p ← StringRawTag.parse ts
+    guard (StringRawTag.check p)
+    return kind
+  | ["stringPatternPair"] => do
+    guard (headerOK header)
+    let .ok ts := StringPatternPair.lexAll body | none
+    let p ← StringPatternPair.parse ts
+    guard (StringPatternPair.check p)
+    return kind
+  | ["stringPatternDirect"] => do
+    guard (headerOK header)
+    let .ok ts := StringPatternDirect.lexAll body | none
+    let p ← StringPatternDirect.parse ts
+    guard (StringPatternDirect.check p)
+    return kind
+  | ["stringReplacePlain"] => do
+    guard (headerOK header)
+    let .ok ts := StringReplacePlain.lexAll body | none
+    let p ← StringReplacePlain.parse ts
+    guard (StringReplacePlain.check p)
+    return kind
+  | ["stringReplaceConstruct"] => do
+    guard (headerOK header)
+    let .ok ts := StringReplaceConstruct.lexAll body | none
+    let p ← StringReplaceConstruct.parse ts
+    guard (StringReplaceConstruct.check p)
+    return kind
+  | ["stringReplaceGlobal"] => do
+    guard (headerOK header)
+    let .ok ts := StringReplaceGlobal.lexAll body | none
+    let p ← StringReplaceGlobal.parse ts
+    guard (StringReplaceGlobal.check p)
+    return kind
+  | _ => none
+
+def main : IO Unit := do
+  let stdin ← IO.getStdin
+  repeat
+    let line ← stdin.getLine
+    if line.isEmpty then break
+    let .ok (.arr #[.str id, .str kind, .str header, .str body]) := Lean.Json.parse line
+      | throw (IO.userError "invalid input")
+    if let some profile := choose kind header body then
+      IO.println (Lean.Json.arr #[.str profile, .str id]).compress

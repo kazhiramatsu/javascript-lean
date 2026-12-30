@@ -143,8 +143,10 @@ test("the output has one known decision per input and cannot carry proof receipt
 });
 
 test("closed routes go to exactly one dedicated selector", () => {
+  assert.equal(selectorFor("descriptorSymbol/both"),"test262/SuggestIntegrity.lean");
   const seen = new Set();
-  for (const name of ["Direct","Control","RegExp","FromAsync","Annex","RegExpNames","Functions","Intl","Methods","Resizable","Computed","Species","Eval","Async","Typed"]) {
+  for (const name of ["Direct","Control","RegExp","FromAsync","Annex","RegExpNames","Functions","Intl","Methods","Resizable","Computed","Species","Eval","Async","Typed",
+    "Integrity","DateCases","ProxyCases","StringCalls"]) {
     const file = "test262/Suggest"+name+".lean";
     const text = readFileSync(new URL("../"+file,import.meta.url),"utf8");
     const tags = [...text.matchAll(/\| \["(\w+)"\](?= \|| => do$)/gm)].map(m => m[1]);
