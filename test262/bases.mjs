@@ -1834,6 +1834,7 @@ const groups = {
   ReplayStringMatchGroups: ["StringMatchGroups"],
   ReplayStringSplitFault: ["StringSplitFault"],
   ReplayStringSplitTagged: ["StringSplitTagged"],
+  ReplayStringSplitConstruct: ["StringSplitConstruct"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

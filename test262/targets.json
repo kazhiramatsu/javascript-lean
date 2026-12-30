@@ -51880,12 +51880,8 @@
   "shadowGlobalsAvailable": [
     "test/built-ins/ShadowRealm/prototype/evaluate/globalthis-available-properties.js"
   ],
-  "shadowGlobalsConfig": [
-    "test/built-ins/ShadowRealm/prototype/evaluate/globalthis-config-only-properties.js"
-  ],
-  "shadowGlobalsOrdinary": [
-    "test/built-ins/ShadowRealm/prototype/evaluate/globalthis-ordinary-object.js"
-  ],
+  "shadowGlobalsConfig": [],
+  "shadowGlobalsOrdinary": [],
   "intlTarget": [
     "test/intl402/DisplayNames/ctor-custom-prototype.js",
     "test/intl402/Segmenter/ctor-custom-prototype.js"
@@ -51905,5 +51901,8 @@
   "stringSplitTagged": [
     "test/built-ins/String/prototype/split/instance-is-function.js",
     "test/built-ins/String/prototype/split/instance-is-math.js"
+  ],
+  "stringSplitConstruct": [
+    "test/built-ins/String/prototype/split/transferred-to-custom.js"
   ]
 }

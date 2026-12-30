@@ -1,3 +1,4 @@
+import { shadowConfigPath, shadowOrdinaryPath } from "./shadow-ordinary.mjs";
 import { shadowExportPath } from "./shadow-export.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -46,4 +47,25 @@ test("An export-name disagreement is kept separate from matching ShadowRealm scr
   assert.throws(() => route(row,profile));
   assert.throws(() => route({...source,flags:["async"]},profile));
   assert.throws(() => observe({row:source,profile,source:""},new Map()),{name:"AssertionError"});
+});
+
+test("GlobalThis mismatches and unsupported descriptor enumeration cannot run as ordinary Scripts", () => {
+  for (const [profile,path,sha256,features] of [
+    ["shadowGlobalsOrdinary",shadowOrdinaryPath,"b13c31d0a5784b1fed20118aef744d26e127582e4b30a882fae69a6e0e9cf9a5",["ShadowRealm"]],
+    ["shadowGlobalsConfig",shadowConfigPath,"5f4f5c48f98d7d21d33d19de64f450f5eacda6fd43c9b896aa8671c2e0c16051",["ShadowRealm","Array.prototype.includes"]],
+  ]) {
+    const source = {...row,path,sha256,features};
+    route(source,profile);
+    assert.deepEqual(targets[profile],[]);
+    assert.equal(shadowFeature(profile),false);
+    assert.equal(shadowRealmProfile(path),undefined);
+    assert.throws(() => route({...source,sha256:"0".repeat(64)},profile));
+    assert.throws(() => route({...source,flags:["noStrict"]},profile));
+    assert.throws(() => route(source,"shadowGlobalsAvailable"));
+    for (const kind of [profile,"positive"]) {
+      const c = {row:source,profile:kind,source:""};
+      assert.equal(ordinaryScript(c),false);
+      assert.throws(() => observe(c,new Map()),{name:"AssertionError"});
+    }
+  }
 });

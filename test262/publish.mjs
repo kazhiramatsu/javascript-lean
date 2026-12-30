@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { diagnosticProfile, diagnosticReason } from "./diagnostics.mjs";
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { shadowOrdinaryPath, shadowConfigPath } from "./shadow-ordinary.mjs";
 import { shadowExportPath } from "./shadow-export.mjs";
 import { usingConstantDifference } from "./using-constant-difference.mjs";
 import { disposeDifference } from "./async-dispose.mjs";
@@ -397,6 +398,14 @@ export function differences(summary, rows) {
       "| [`arg-length-near-integer-limit.js`](" + link + concatLimit + ") | " + limit[0].modes.join(", ") +
       " | Normal completion after catching the getter exception | Test262Error from assert.throws |");
   }
+  if (normal.some(r => r.path === shadowOrdinaryPath)) {
+    lines.push("", "## ShadowRealm global-this binding", "",
+      "The [global object test](" + link + shadowOrdinaryPath + ") assumes that the prototype of " +
+      "`globalThis` is the realm's Object.prototype. With `--harmony-shadow-realm`, Node.js 25.2.1 " +
+      "returns false on the first comparison in both modes. This is a disagreement with Test262. " +
+      "[SetRealmGlobalObject](https://tc39.es/ecma262/#sec-setrealmglobalobject) allows a host to " +
+      "supply a distinct global-this value. The observation alone does not identify the global object's prototype.");
+  }
   if (normal.some(r => r.path === shadowExportPath)) {
     lines.push("", "## ShadowRealm export names", "",
       "The [importValue test](" + link + shadowExportPath + ") expects a TypeError for an object export name. " +
@@ -781,7 +790,7 @@ export function differences(summary, rows) {
     "| Upstream source | Modes | Expected and proved | Node.js |", "| --- | --- | --- | --- |");
   for (const r of normal) {
     if (stackAccessProfile(r.path) || typedImmutableUint8Profile(r.path) || uint8LimitDifference(r.path) || r.path === emptySharedPath || r.path === atomicLockFreePath || r.path === annexNestedPath || exportedResource(r.path) || atomicCapturedProfile(r.path) || atomicRevalidateDifference(r.path) || withResizeDifference(r.path) || deferredCallPath(r.path) || r.path === bindingPath || r.path === typedPath ||
-        r.path === shadowExportPath || r.path === usingConstantDifference || r.path === disposeDifference || r.path === wideDuration || r.path === concatStepPath || r.path === uninitializedDelete || datePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
+        r.path === shadowOrdinaryPath || r.path === shadowExportPath || r.path === usingConstantDifference || r.path === disposeDifference || r.path === wideDuration || r.path === concatStepPath || r.path === uninitializedDelete || datePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
         r.path === concatLimit || environmentChange(r.path) || keyProfile(r.path) || changedProperty(r.path) ||
         publicationPath(r.path) || callTailPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || mathSumProfile(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
         proxyWithDiagnostics.has(r.path)) continue;
@@ -819,15 +828,19 @@ export function differences(summary, rows) {
   assert.equal(unavailable.reduce((n,r) => n + r.modes.length, 0), summary.unobserved.variants);
   lines.push("", "## No engine result", "",
     "The engine returned no usable result for four syntax checks, an asynchronous module cycle and an iterator close. " +
+      "The [ShadowRealm descriptor test](" + link + shadowConfigPath + ") is isolated from engine execution after " +
+      "[a native abort in Node.js 25.2.1](https://github.com/kazhiramatsu/javascript-lean/actions/runs/52648915607). " +
       "The pinned engines also lack Iterator.prototype.join, Iterator.zip, Iterator.zipKeyed, Promise.allKeyed and Promise.allSettledKeyed. " +
       "CI checks the Lean proof only. These entries do not count as engine disagreements.", "",
     "| Upstream source | Expected and proved | Modes |", "| --- | --- | --- |");
   for (const r of unavailable) {
     const cycle = r.path === cyclePath, closing = r.path === rejectedClosePath;
     const proposal = proposalProfile(r.path);
-    assert.equal(r.phase, cycle || closing || proposal ? "positive" : "parse");
+    const config = r.path === shadowConfigPath;
+    assert.equal(r.phase, cycle || closing || config || proposal ? "positive" : "parse");
     const expected = cycle ? "Both imports reject with the same Error"
       : closing ? "The original mapper error survives the close rejection"
+      : config ? "Deletion under the ordinary global and configurable extensions assumptions"
       : proposal ? "Normal completion with proposal semantics" : "SyntaxError";
     const label = proposal ? r.path.slice("test/built-ins/".length) : r.path.split("/").at(-1);
     lines.push("| [`" + label + "`](" + link + r.path + ") | " + expected + " | " +
