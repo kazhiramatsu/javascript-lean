@@ -370,6 +370,16 @@ The complete string must be a valid month-day or year-month to require a time de
 | [PlainTime/prototype/until/argument-string-time-designator-required-for-disambiguation](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Temporal/PlainTime/prototype/until/argument-string-time-designator-required-for-disambiguation.js) | sloppy, strict | All helper inputs checked | RangeError |
 | [ZonedDateTime/prototype/withPlainTime/argument-string-time-designator-required-for-disambiguation](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Temporal/ZonedDateTime/prototype/withPlainTime/argument-string-time-designator-required-for-disambiguation.js) | sloppy, strict | All helper inputs checked | RangeError |
 
+## Temporal calendar annotations
+
+The Era and MonthCode table omits `islamic`. Lean derives RangeError for the property bag and for the date string under that calendar table. In Node.js 26.15.1 the property bag throws, then the annotated date produces an object with calendarId `islamic-civil`. The two diagnostics are identical. A second realm verifies which call failed the assertion.
+
+- [PlainDate](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Temporal/PlainDate/from/islamic.js)
+- [PlainDateTime](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Temporal/PlainDateTime/from/islamic.js)
+- [PlainMonthDay](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Temporal/PlainMonthDay/from/islamic.js)
+- [PlainYearMonth](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Temporal/PlainYearMonth/from/islamic.js)
+- [ZonedDateTime](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Temporal/ZonedDateTime/from/islamic.js)
+
 ## Temporal.Duration.from with a large day count
 
 Lean checks all 48 rows of [this Script](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Temporal/Duration/from/argument-duration-out-of-range.js). The day count in `P18446744073709551615D` exceeds the duration range. Node.js 26.15.1 returns a Duration, so the original RangeError assertion fails in both modes. A second realm checks that return value and a smaller out-of-range input.
@@ -833,6 +843,12 @@ The conditional proofs require agreement between each service and its advertised
 ## Non-continental time zone identifiers
 
 The [upstream time zone check](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Intl/supportedValuesOf/timeZones-include-non-continental.js) expects 26 fixed-offset names and UTC. The runtime omits all 27 from the advertised list of 418 identifiers. The first failing assertion in both modes reports `non-continental timezone Etc/GMT+1 is not supported`.
+
+## Unicode extension aliases in Intl.getCanonicalLocales
+
+Lean checks all ten calls in [this Script](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Intl/getCanonicalLocales/unicode-ext-canonicalize-yes-to-true.js). After five matching replacements, the sixth call shortens `und-u-ka-yes` to `und-u-ka` in Node.js. The CLDR 48 alias table leaves the `ka` keyword unchanged. Both modes repeat the exact failure in fresh realms before and after instrumentation.
+
+`Expected SameValue(«"und-u-ka"», «"und-u-ka-yes"») to be true`
 
 ## Unicode locale key aliases
 

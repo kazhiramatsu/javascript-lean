@@ -40054,6 +40054,7 @@
     "test/intl402/ListFormat/prototype/constructor/prop-desc.js",
     "test/intl402/ListFormat/prototype/prop-desc.js",
     "test/intl402/ListFormat/prototype/toStringTag/toStringTag.js",
+    "test/intl402/Locale/prop-desc.js",
     "test/intl402/Locale/prototype/constructor/prop-desc.js",
     "test/intl402/Locale/prototype/prop-desc.js",
     "test/intl402/Locale/prototype/toStringTag/toStringTag.js",
@@ -54217,5 +54218,333 @@
   ],
   "ermCombined": [
     "test/staging/explicit-resource-management/call-dispose-methods.js"
+  ],
+  "temporalCalendarFallback": [
+    "test/intl402/Temporal/PlainDate/from/islamic-rgsa.js",
+    "test/intl402/Temporal/PlainDateTime/from/islamic-rgsa.js",
+    "test/intl402/Temporal/PlainMonthDay/from/islamic-rgsa.js",
+    "test/intl402/Temporal/PlainYearMonth/from/islamic-rgsa.js",
+    "test/intl402/Temporal/ZonedDateTime/from/islamic-rgsa.js"
+  ],
+  "harnessAsyncSelf": [
+    "test/harness/asyncHelpers-asyncTest-func-throws-sync.js",
+    "test/harness/asyncHelpers-asyncTest-without-async-flag.js"
+  ],
+  "harnessAsyncSelfArray": [
+    "test/harness/asyncHelpers-asyncTest-rejects-non-callable.js",
+    "test/harness/asyncHelpers-asyncTest-return-not-thenable.js"
+  ],
+  "intlLanguageId": [
+    "test/intl402/Locale/constructor-apply-options-canonicalizes-twice.js",
+    "test/intl402/Locale/constructor-options-language-valid-undefined.js",
+    "test/intl402/Locale/constructor-options-language-valid.js",
+    "test/intl402/Locale/constructor-options-region-valid.js",
+    "test/intl402/Locale/constructor-options-script-valid-undefined.js",
+    "test/intl402/Locale/constructor-options-script-valid.js"
+  ],
+  "regExpMatchEvents": [
+    "test/staging/sm/RegExp/match-trace.js"
+  ],
+  "intlTagOrder": [
+    "test/intl402/Intl/getCanonicalLocales/canonicalized-unicode-ext-seq.js",
+    "test/intl402/Intl/getCanonicalLocales/grandfathered.js",
+    "test/intl402/Intl/getCanonicalLocales/non-iana-canon.js",
+    "test/intl402/Locale/constructor-tag.js",
+    "test/intl402/Locale/constructor-unicode-ext-valid.js"
+  ],
+  "asyncHarnessDone": [
+    "test/harness/asyncHelpers-asyncTest-returns-undefined.js",
+    "test/harness/asyncHelpers-asyncTest-then-resolves.js"
+  ],
+  "asyncHarnessDoneArray": [
+    "test/harness/asyncHelpers-asyncTest-then-rejects.js"
+  ],
+  "regExpArrayWatcher": [
+    "test/staging/sm/String/match-defines-match-elements.js"
+  ],
+  "temporalLunarDelta": [
+    "test/intl402/Temporal/PlainDate/prototype/since/chinese-calendar-dates.js",
+    "test/intl402/Temporal/PlainDate/prototype/since/dangi-calendar-dates.js",
+    "test/intl402/Temporal/PlainDate/prototype/until/chinese-calendar-dates.js",
+    "test/intl402/Temporal/PlainDate/prototype/until/dangi-calendar-dates.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/since/chinese-calendar-dates.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/since/dangi-calendar-dates.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/until/chinese-calendar-dates.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/until/dangi-calendar-dates.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/since/chinese-calendar-dates.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/since/dangi-calendar-dates.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/until/chinese-calendar-dates.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/until/dangi-calendar-dates.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/since/chinese-calendar-dates.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/since/dangi-calendar-dates.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/until/chinese-calendar-dates.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/until/dangi-calendar-dates.js"
+  ],
+  "asyncHarnessThrow": [
+    "test/harness/asyncHelpers-throwsAsync-custom-typeerror.js",
+    "test/harness/asyncHelpers-throwsAsync-custom.js",
+    "test/harness/asyncHelpers-throwsAsync-func-throws-sync.js",
+    "test/harness/asyncHelpers-throwsAsync-incorrect-ctor.js",
+    "test/harness/asyncHelpers-throwsAsync-invalid-func.js",
+    "test/harness/asyncHelpers-throwsAsync-native.js",
+    "test/harness/asyncHelpers-throwsAsync-no-arg.js",
+    "test/harness/asyncHelpers-throwsAsync-no-error.js",
+    "test/harness/asyncHelpers-throwsAsync-null.js",
+    "test/harness/asyncHelpers-throwsAsync-primitive.js",
+    "test/harness/asyncHelpers-throwsAsync-resolved-error.js",
+    "test/harness/asyncHelpers-throwsAsync-single-arg.js"
+  ],
+  "asyncHarnessThrowRealm": [
+    "test/harness/asyncHelpers-throwsAsync-same-realm.js"
+  ],
+  "regExpGroupArgument": [
+    "test/staging/sm/String/regress-369778.js"
+  ],
+  "regExpDollarSuffix": [
+    "test/staging/sm/String/replace-bad-dollar-single-quote.js"
+  ],
+  "intlTagAlias": [
+    "test/intl402/Intl/getCanonicalLocales/unicode-ext-canonicalize-calendar.js",
+    "test/intl402/Intl/getCanonicalLocales/unicode-ext-canonicalize-col-strength.js",
+    "test/intl402/Intl/getCanonicalLocales/unicode-ext-canonicalize-measurement-system.js",
+    "test/intl402/Intl/getCanonicalLocales/unicode-ext-key-with-digit.js"
+  ],
+  "intlTagAliasRegion": [
+    "test/intl402/Intl/getCanonicalLocales/unicode-ext-canonicalize-region.js",
+    "test/intl402/Intl/getCanonicalLocales/unicode-ext-canonicalize-subdivision.js"
+  ],
+  "intlTagAliasYes": [],
+  "intlTagAliasZone": [
+    "test/intl402/Intl/getCanonicalLocales/unicode-ext-canonicalize-timezone.js"
+  ],
+  "intlTagBase": [
+    "test/intl402/Intl/getCanonicalLocales/canonicalized-tags.js",
+    "test/intl402/Intl/getCanonicalLocales/complex-language-subtag-replacement.js",
+    "test/intl402/Intl/getCanonicalLocales/complex-region-subtag-replacement.js",
+    "test/intl402/Intl/getCanonicalLocales/preferred-grandfathered.js",
+    "test/intl402/Intl/getCanonicalLocales/preferred-variant.js"
+  ],
+  "asyncHarnessThrowWait": [
+    "test/harness/asyncHelpers-throwsAsync-func-never-settles.js"
+  ],
+  "stringSplitInputs": [
+    "test/staging/sm/String/split-undefined-separator.js"
+  ],
+  "intlTransform": [
+    "test/intl402/Intl/getCanonicalLocales/transformed-ext-invalid.js"
+  ],
+  "intlTransformRFC": [
+    "test/intl402/Intl/getCanonicalLocales/transformed-ext-canonical.js",
+    "test/intl402/Intl/getCanonicalLocales/transformed-ext-valid.js"
+  ],
+  "stringSplitLog": [
+    "test/staging/sm/String/split-order.js"
+  ],
+  "intlLocaleSlot": [
+    "test/intl402/Locale/canonicalize-locale-list-take-locale.js",
+    "test/intl402/Locale/constructor-locale-object.js",
+    "test/intl402/Locale/instance-extensibility.js",
+    "test/intl402/Locale/instance.js"
+  ],
+  "intlLocaleSlotArray": [
+    "test/intl402/Intl/getCanonicalLocales/Locale-object.js"
+  ],
+  "harnessDeep": [
+    "test/harness/deepEqual-array.js",
+    "test/harness/deepEqual-circular.js",
+    "test/harness/deepEqual-deep.js",
+    "test/harness/deepEqual-mapset.js",
+    "test/harness/deepEqual-object.js",
+    "test/harness/deepEqual-primitives-bigint.js",
+    "test/harness/deepEqual-primitives.js"
+  ],
+  "temporalLunarUpdate": [
+    "test/intl402/Temporal/PlainDate/prototype/with/chinese-calendar-dates.js",
+    "test/intl402/Temporal/PlainDate/prototype/with/dangi-calendar-dates.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/chinese-calendar-dates.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/dangi-calendar-dates.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/with/chinese-calendar-dates.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/with/dangi-calendar-dates.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/chinese-calendar-dates.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/dangi-calendar-dates.js"
+  ],
+  "stringUnusedFlags": [
+    "test/staging/sm/String/replace-flags.js"
+  ],
+  "stringLookahead": [
+    "test/staging/sm/String/match-forward-lookahead.js"
+  ],
+  "stringSearchUnits": [
+    "test/staging/sm/String/two-length-nonlatin-indexOf.js"
+  ],
+  "harnessCatchDetach": [
+    "test/harness/detachArrayBuffer-host-detachArrayBuffer.js"
+  ],
+  "harnessCatchMissing": [
+    "test/harness/detachArrayBuffer.js"
+  ],
+  "harnessCatchOrder": [
+    "test/harness/promiseHelper.js"
+  ],
+  "harnessCatchTyped": [
+    "test/harness/testTypedArray-conversions-call-error.js"
+  ],
+  "intlLocaleOriginal": [
+    "test/intl402/Locale/constructor-parse-twice.js",
+    "test/intl402/Locale/extensions-grandfathered.js",
+    "test/intl402/Locale/extensions-private.js",
+    "test/intl402/Locale/reject-duplicate-variants-in-tlang.js",
+    "test/intl402/Locale/reject-duplicate-variants.js"
+  ],
+  "harnessProxy": [
+    "test/harness/proxytrapshelper-default.js",
+    "test/harness/proxytrapshelper-overrides.js"
+  ],
+  "stringSpaceTrim": [
+    "test/staging/sm/String/string-space-trim.js"
+  ],
+  "temporalLunarReverse": [
+    "test/intl402/Temporal/PlainDate/prototype/subtract/chinese-calendar-dates.js",
+    "test/intl402/Temporal/PlainDate/prototype/subtract/dangi-calendar-dates.js"
+  ],
+  "harnessTyped": [
+    "test/harness/testTypedArray-conversions.js"
+  ],
+  "harnessRoster": [
+    "test/harness/testTypedArray.js"
+  ],
+  "harnessColumns": [
+    "test/harness/byteConversionValues.js"
+  ],
+  "intlSign": [
+    "test/intl402/NumberFormat/prototype/format/signDisplay-currency-de-DE.js",
+    "test/intl402/NumberFormat/prototype/format/signDisplay-currency-en-US.js",
+    "test/intl402/NumberFormat/prototype/format/signDisplay-currency-ja-JP.js",
+    "test/intl402/NumberFormat/prototype/format/signDisplay-currency-ko-KR.js",
+    "test/intl402/NumberFormat/prototype/format/signDisplay-currency-zh-TW.js",
+    "test/intl402/NumberFormat/prototype/format/signDisplay-de-DE.js",
+    "test/intl402/NumberFormat/prototype/format/signDisplay-en-US.js",
+    "test/intl402/NumberFormat/prototype/format/signDisplay-ja-JP.js",
+    "test/intl402/NumberFormat/prototype/format/signDisplay-ko-KR.js",
+    "test/intl402/NumberFormat/prototype/format/signDisplay-negative-currency-de-DE.js",
+    "test/intl402/NumberFormat/prototype/format/signDisplay-negative-currency-en-US.js",
+    "test/intl402/NumberFormat/prototype/format/signDisplay-negative-currency-ja-JP.js",
+    "test/intl402/NumberFormat/prototype/format/signDisplay-negative-currency-ko-KR.js",
+    "test/intl402/NumberFormat/prototype/format/signDisplay-negative-currency-zh-TW.js",
+    "test/intl402/NumberFormat/prototype/format/signDisplay-negative-de-DE.js",
+    "test/intl402/NumberFormat/prototype/format/signDisplay-negative-en-US.js",
+    "test/intl402/NumberFormat/prototype/format/signDisplay-negative-ja-JP.js",
+    "test/intl402/NumberFormat/prototype/format/signDisplay-negative-ko-KR.js",
+    "test/intl402/NumberFormat/prototype/format/signDisplay-negative-zh-TW.js",
+    "test/intl402/NumberFormat/prototype/format/signDisplay-rounding.js",
+    "test/intl402/NumberFormat/prototype/format/signDisplay-zh-TW.js"
+  ],
+  "intlSignParts": [
+    "test/intl402/NumberFormat/prototype/formatToParts/signDisplay-currency-de-DE.js",
+    "test/intl402/NumberFormat/prototype/formatToParts/signDisplay-currency-en-US.js",
+    "test/intl402/NumberFormat/prototype/formatToParts/signDisplay-currency-ja-JP.js",
+    "test/intl402/NumberFormat/prototype/formatToParts/signDisplay-currency-ko-KR.js",
+    "test/intl402/NumberFormat/prototype/formatToParts/signDisplay-currency-zh-TW.js",
+    "test/intl402/NumberFormat/prototype/formatToParts/signDisplay-de-DE.js",
+    "test/intl402/NumberFormat/prototype/formatToParts/signDisplay-en-US.js",
+    "test/intl402/NumberFormat/prototype/formatToParts/signDisplay-ja-JP.js",
+    "test/intl402/NumberFormat/prototype/formatToParts/signDisplay-ko-KR.js",
+    "test/intl402/NumberFormat/prototype/formatToParts/signDisplay-negative-currency-de-DE.js",
+    "test/intl402/NumberFormat/prototype/formatToParts/signDisplay-negative-currency-en-US.js",
+    "test/intl402/NumberFormat/prototype/formatToParts/signDisplay-negative-currency-ja-JP.js",
+    "test/intl402/NumberFormat/prototype/formatToParts/signDisplay-negative-currency-ko-KR.js",
+    "test/intl402/NumberFormat/prototype/formatToParts/signDisplay-negative-currency-zh-TW.js",
+    "test/intl402/NumberFormat/prototype/formatToParts/signDisplay-negative-de-DE.js",
+    "test/intl402/NumberFormat/prototype/formatToParts/signDisplay-negative-en-US.js",
+    "test/intl402/NumberFormat/prototype/formatToParts/signDisplay-negative-ja-JP.js",
+    "test/intl402/NumberFormat/prototype/formatToParts/signDisplay-negative-ko-KR.js",
+    "test/intl402/NumberFormat/prototype/formatToParts/signDisplay-negative-zh-TW.js",
+    "test/intl402/NumberFormat/prototype/formatToParts/signDisplay-zh-TW.js"
+  ],
+  "regExpNewTarget": [
+    "test/staging/sm/RegExp/constructor-ordering-2.js"
+  ],
+  "harnessFactsHex": [
+    "test/harness/decimalToHexString.js"
+  ],
+  "harnessFactsNaN": [
+    "test/harness/nans.js"
+  ],
+  "harnessFactsLimit": [
+    "test/harness/tcoHelper.js"
+  ],
+  "harnessFactsLocale": [
+    "test/harness/testIntl-getLocaleBaseName.js"
+  ],
+  "harnessDates": [
+    "test/harness/dateConstants.js"
+  ],
+  "harnessRelative": [
+    "test/harness/assertRelativeDateMs.js"
+  ],
+  "intlExponent": [
+    "test/intl402/NumberFormat/prototype/format/engineering-scientific-de-DE.js",
+    "test/intl402/NumberFormat/prototype/format/engineering-scientific-en-US.js",
+    "test/intl402/NumberFormat/prototype/format/engineering-scientific-ja-JP.js",
+    "test/intl402/NumberFormat/prototype/format/engineering-scientific-ko-KR.js",
+    "test/intl402/NumberFormat/prototype/format/engineering-scientific-zh-TW.js",
+    "test/intl402/NumberFormat/prototype/formatToParts/engineering-scientific-de-DE.js",
+    "test/intl402/NumberFormat/prototype/formatToParts/engineering-scientific-en-US.js",
+    "test/intl402/NumberFormat/prototype/formatToParts/engineering-scientific-ja-JP.js",
+    "test/intl402/NumberFormat/prototype/formatToParts/engineering-scientific-ko-KR.js",
+    "test/intl402/NumberFormat/prototype/formatToParts/engineering-scientific-zh-TW.js"
+  ],
+  "regExpRangeEval": [
+    "test/staging/sm/RegExp/unicode-class-range.js"
+  ],
+  "intlCompact": [
+    "test/intl402/NumberFormat/prototype/format/notation-compact-de-DE.js",
+    "test/intl402/NumberFormat/prototype/format/notation-compact-en-US.js",
+    "test/intl402/NumberFormat/prototype/format/notation-compact-ja-JP.js",
+    "test/intl402/NumberFormat/prototype/format/notation-compact-ko-KR.js",
+    "test/intl402/NumberFormat/prototype/format/notation-compact-zh-TW.js",
+    "test/intl402/NumberFormat/prototype/formatToParts/notation-compact-de-DE.js",
+    "test/intl402/NumberFormat/prototype/formatToParts/notation-compact-en-US.js",
+    "test/intl402/NumberFormat/prototype/formatToParts/notation-compact-ja-JP.js",
+    "test/intl402/NumberFormat/prototype/formatToParts/notation-compact-ko-KR.js",
+    "test/intl402/NumberFormat/prototype/formatToParts/notation-compact-zh-TW.js"
+  ],
+  "harnessConstruct": [
+    "test/harness/isConstructor.js"
+  ],
+  "intlGrouping": [
+    "test/intl402/NumberFormat/prototype/format/useGrouping-de-DE.js",
+    "test/intl402/NumberFormat/prototype/format/useGrouping-en-IN.js",
+    "test/intl402/NumberFormat/prototype/format/useGrouping-en-US.js",
+    "test/intl402/NumberFormat/prototype/format/useGrouping-extended-de-DE.js",
+    "test/intl402/NumberFormat/prototype/format/useGrouping-extended-en-IN.js",
+    "test/intl402/NumberFormat/prototype/format/useGrouping-extended-en-US.js"
+  ],
+  "temporalLunarPair": [
+    "test/intl402/Temporal/PlainDate/prototype/monthCode/chinese-calendar-dates.js",
+    "test/intl402/Temporal/PlainDate/prototype/monthCode/dangi-calendar-dates.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/monthCode/chinese-calendar-dates.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/monthCode/dangi-calendar-dates.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/monthCode/chinese-calendar-dates.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/monthCode/dangi-calendar-dates.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/monthCode/chinese-calendar-dates.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/monthCode/dangi-calendar-dates.js"
+  ],
+  "harnessGlobalThis": [
+    "test/harness/fnGlobalObject.js"
+  ],
+  "harnessGlobalIntrinsic": [
+    "test/harness/wellKnownIntrinsicObjects.js"
+  ],
+  "regExpRawUnits": [
+    "test/staging/sm/RegExp/unicode-class-raw.js",
+    "test/staging/sm/RegExp/unicode-raw.js"
+  ],
+  "harnessNative": [
+    "test/harness/nativeFunctionMatcher.js"
+  ],
+  "intlGroupingOptions": [
+    "test/intl402/NumberFormat/test-option-useGrouping-extended.js",
+    "test/intl402/NumberFormat/test-option-useGrouping.js"
   ]
 }

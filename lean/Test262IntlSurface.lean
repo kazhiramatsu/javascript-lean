@@ -31,6 +31,9 @@ def select (ts : Tokens) : Option (Site × Tokens) := do
     let t ← assertionEnd (← take [.comma,.str (ascii "function")] t)
     return (.member x,← take (helper ++ [.comma,.str (ascii x)]) t)
   let t ← take helper ts
+  -- A direct verifyProperty need not have an explicit typeof prelude.
+  -- The descriptor checker still requires the value to name this same member.
+  if let some t := take [.comma,.str (ascii "Locale")] t then return (.member "Locale",t)
   if let some t := take tag t then return (.tag none,t)
   let (x,t) ← word (← take [.dot] t)
   if let some t := take [.comma,.str (ascii "prototype")] t then return (.prototype x,t)

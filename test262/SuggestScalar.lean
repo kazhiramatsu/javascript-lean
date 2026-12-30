@@ -61,6 +61,19 @@ import Test262HarnessVerify
 import Test262ErmUse
 import Test262HarnessMatrix
 import Test262ErmCombined
+import Test262AsyncSelf
+import Test262HarnessDeep
+import Test262HarnessCatch
+import Test262HarnessProxy
+import Test262HarnessTyped
+import Test262HarnessRoster
+import Test262HarnessColumns
+import Test262HarnessFacts
+import Test262HarnessDates
+import Test262HarnessRelative
+import Test262HarnessConstruct
+import Test262HarnessGlobal
+import Test262HarnessNative
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -669,6 +682,132 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := ErmCombined.lex body | none
     let p ← ErmCombined.parse ts
     guard (ErmCombined.approved p)
+    return kind
+  | ["harnessAsyncSelf"] => do
+    guard (headerOK header)
+    let .ok ts := AsyncSelf.lex body | none
+    let p ← AsyncSelf.parse ts
+    guard (AsyncSelf.approved p)
+    return kind
+  | ["harnessAsyncSelfArray"] => do
+    guard (headerOK header)
+    let .ok ts := AsyncSelf.lex body | none
+    let p ← AsyncSelf.parse ts
+    guard (AsyncSelf.approved p)
+    return kind
+  | ["harnessDeep"] => do
+    guard (headerOK header)
+    let .ok ts := HarnessDeep.lex body | none
+    let p ← HarnessDeep.parse ts
+    guard (HarnessDeep.approved p)
+    return kind
+  | ["harnessCatchDetach"] => do
+    guard (headerOK header)
+    let .ok ts := HarnessCatch.lex body | none
+    let p ← HarnessCatch.parse ts
+    guard (HarnessCatch.approved .detach p)
+    return kind
+  | ["harnessCatchMissing"] => do
+    guard (headerOK header)
+    let .ok ts := HarnessCatch.lex body | none
+    let p ← HarnessCatch.parse ts
+    guard (HarnessCatch.approved .missing p)
+    return kind
+  | ["harnessCatchOrder"] => do
+    guard (headerOK header)
+    let .ok ts := HarnessCatch.lex body | none
+    let p ← HarnessCatch.parse ts
+    guard (HarnessCatch.approved .order p)
+    return kind
+  | ["harnessCatchTyped"] => do
+    guard (headerOK header)
+    let .ok ts := HarnessCatch.lex body | none
+    let p ← HarnessCatch.parse ts
+    guard (HarnessCatch.approved .typed p)
+    return kind
+  | ["harnessProxy"] => do
+    guard (headerOK header)
+    let .ok ts := HarnessProxy.lex body | none
+    let p ← HarnessProxy.parse ts
+    guard (HarnessProxy.approved p)
+    return kind
+  | ["harnessTyped"] => do
+    guard (headerOK header)
+    let .ok ts := HarnessTyped.lex body | none
+    let p ← HarnessTyped.parse ts
+    guard (HarnessTyped.approved p)
+    return kind
+  | ["harnessRoster"] => do
+    guard (headerOK header)
+    let .ok ts := HarnessRoster.lex body | none
+    let p ← HarnessRoster.parse ts
+    guard (HarnessRoster.approved p)
+    return kind
+  | ["harnessColumns"] => do
+    guard (headerOK header)
+    let .ok ts := HarnessColumns.lex body | none
+    let p ← HarnessColumns.parse ts
+    guard (HarnessColumns.approved p)
+    return kind
+  | ["harnessFactsHex"] => do
+    guard (headerOK header)
+    let .ok ts := HarnessFacts.lex body | none
+    let p ← HarnessFacts.parse ts
+    guard (HarnessFacts.approved .hex p)
+    return kind
+  | ["harnessFactsNaN"] => do
+    guard (headerOK header)
+    let .ok ts := HarnessFacts.lex body | none
+    let p ← HarnessFacts.parse ts
+    guard (HarnessFacts.approved .nans p)
+    return kind
+  | ["harnessFactsLimit"] => do
+    guard (headerOK header)
+    let .ok ts := HarnessFacts.lex body | none
+    let p ← HarnessFacts.parse ts
+    guard (HarnessFacts.approved .limit p)
+    return kind
+  | ["harnessFactsLocale"] => do
+    guard (headerOK header)
+    let .ok ts := HarnessFacts.lex body | none
+    let p ← HarnessFacts.parse ts
+    guard (HarnessFacts.approved .locale p)
+    return kind
+  | ["harnessDates"] => do
+    guard (headerOK header)
+    let .ok ts := HarnessDates.lex body | none
+    let p ← HarnessDates.parse ts
+    guard (HarnessDates.approved p)
+    return kind
+  | ["harnessRelative"] => do
+    guard (headerOK header)
+    let .ok ts := HarnessRelative.lex body | none
+    let p ← HarnessRelative.parse ts
+    guard (HarnessRelative.approved p)
+    return kind
+  | ["harnessConstruct"] => do
+    guard (headerOK header)
+    let .ok ts := HarnessConstruct.lex body | none
+    let p ← HarnessConstruct.parse ts
+    guard (HarnessConstruct.approved p)
+    return kind
+  | ["harnessGlobalThis"] => do
+    guard (headerOK header)
+    let .ok ts := HarnessGlobal.lex body | none
+    let p ← HarnessGlobal.parse ts
+    guard (HarnessGlobal.approved .thisObject p)
+    return kind
+  | ["harnessGlobalIntrinsic"] => do
+    guard (headerOK header)
+    let .ok ts := HarnessGlobal.lex body | none
+    let p ← HarnessGlobal.parse ts
+    guard (HarnessGlobal.approved .intrinsic p)
+    return kind
+  | ["harnessNative"] => do
+    guard (headerOK header)
+    let .ok ts := HarnessNative.lex body | none
+    let p ← HarnessNative.parse ts
+    guard (HarnessNative.approved p)
     return kind
   | _ => none
 

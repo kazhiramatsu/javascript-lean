@@ -60,6 +60,13 @@ import Test262RegExpCursorStore
 import Test262RegExpCartesian
 import Test262RegExpLineTable
 import Test262RegExpSearchTrace
+import Test262RegExpMatchEvents
+import Test262RegExpArrayWatcher
+import Test262RegExpGroupArgument
+import Test262RegExpDollarSuffix
+import Test262RegExpNewTarget
+import Test262RegExpRangeEval
+import Test262RegExpRawUnits
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -439,6 +446,48 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := RegExpSearchTrace.lexAll body | none
     let p ← RegExpSearchTrace.parse ts
     guard (RegExpSearchTrace.check p)
+    return kind
+  | ["regExpMatchEvents"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpMatchEvents.lexAll body | none
+    let p ← RegExpMatchEvents.parse ts
+    guard (RegExpMatchEvents.check p)
+    return kind
+  | ["regExpArrayWatcher"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpArrayWatcher.lexAll body | none
+    let p ← RegExpArrayWatcher.parse ts
+    guard (RegExpArrayWatcher.check p)
+    return kind
+  | ["regExpGroupArgument"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpGroupArgument.lexAll body | none
+    let p ← RegExpGroupArgument.parse ts
+    guard (RegExpGroupArgument.check p)
+    return kind
+  | ["regExpDollarSuffix"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpDollarSuffix.lexAll body | none
+    let p ← RegExpDollarSuffix.parse ts
+    guard (RegExpDollarSuffix.check p)
+    return kind
+  | ["regExpNewTarget"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpNewTarget.lexAll body | none
+    let p ← RegExpNewTarget.parse ts
+    guard (RegExpNewTarget.check p)
+    return kind
+  | ["regExpRangeEval"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpRangeEval.lexAll body | none
+    let p ← RegExpRangeEval.parse ts
+    guard (RegExpRangeEval.check p)
+    return kind
+  | ["regExpRawUnits"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpRawUnits.lexAll body | none
+    let p ← RegExpRawUnits.parse ts
+    guard (RegExpRawUnits.check p)
     return kind
   | _ => none
 

@@ -70,6 +70,19 @@ import Test262IntlConstructorLocales
 import Test262IntlKeyword
 import Test262IntlUnicodeKeys
 import Test262IntlPreference
+import Test262IntlLanguageId
+import Test262IntlTagOrder
+import Test262IntlTagAlias
+import Test262IntlTagBase
+import Test262IntlTransform
+import Test262IntlLocaleSlot
+import Test262IntlLocaleOriginal
+import Test262IntlSign
+import Test262IntlSignParts
+import Test262IntlExponent
+import Test262IntlCompact
+import Test262IntlGrouping
+import Test262IntlGroupingOptions
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -692,6 +705,114 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlPreference.lexAll body | none
     let xs ← IntlPreference.parse ts
     guard (IntlPreference.verify true xs)
+    return kind
+  | ["intlLanguageId"] => do
+    guard (headerOK header)
+    let .ok ts := IntlLanguageId.lexAll body | none
+    let xs ← IntlLanguageId.parse ts
+    guard (IntlLanguageId.verify xs)
+    return kind
+  | ["intlTagOrder"] => do
+    guard (headerOK header)
+    let .ok ts := IntlTagOrder.lexAll body | none
+    let xs ← IntlTagOrder.parse ts
+    guard (IntlTagOrder.verify xs)
+    return kind
+  | ["intlTagAlias"] => do
+    guard (headerOK header)
+    let .ok ts := IntlTagAlias.lexAll body | none
+    let xs ← IntlTagAlias.parse ts
+    guard (IntlTagAlias.verify .common xs)
+    return kind
+  | ["intlTagAliasRegion"] => do
+    guard (headerOK header)
+    let .ok ts := IntlTagAlias.lexAll body | none
+    let xs ← IntlTagAlias.parse ts
+    guard (IntlTagAlias.verify .region xs)
+    return kind
+  | ["intlTagAliasZone"] => do
+    guard (headerOK header)
+    let .ok ts := IntlTagAlias.lexAll body | none
+    let xs ← IntlTagAlias.parse ts
+    guard (IntlTagAlias.verify .zone xs)
+    return kind
+  | ["intlTagAliasYes"] => do
+    guard (headerOK header)
+    let .ok ts := IntlTagAlias.lexAll body | none
+    let xs ← IntlTagAlias.parse ts
+    guard (IntlTagAlias.verify .yes xs)
+    return kind
+  | ["intlTagBase"] => do
+    guard (headerOK header)
+    let .ok ts := IntlTagBase.lexAll body | none
+    let xs ← IntlTagBase.parse ts
+    guard (IntlTagBase.verify xs)
+    return kind
+  | ["intlTransform"] => do
+    guard (headerOK header)
+    let .ok ts := IntlTransform.lexAll body | none
+    let xs ← IntlTransform.parse ts
+    guard (IntlTransform.verify false xs)
+    return kind
+  | ["intlTransformRFC"] => do
+    guard (headerOK header)
+    let .ok ts := IntlTransform.lexAll body | none
+    let xs ← IntlTransform.parse ts
+    guard (IntlTransform.verify true xs)
+    return kind
+  | ["intlLocaleSlot"] => do
+    guard (headerOK header)
+    let .ok ts := IntlLocaleSlot.lexAll body | none
+    let xs ← IntlLocaleSlot.parse ts
+    guard (IntlLocaleSlot.verify false xs)
+    return kind
+  | ["intlLocaleSlotArray"] => do
+    guard (headerOK header)
+    let .ok ts := IntlLocaleSlot.lexAll body | none
+    let xs ← IntlLocaleSlot.parse ts
+    guard (IntlLocaleSlot.verify true xs)
+    return kind
+  | ["intlLocaleOriginal"] => do
+    guard (headerOK header)
+    let .ok ts := IntlLocaleOriginal.lexAll body | none
+    let xs ← IntlLocaleOriginal.parse ts
+    guard (IntlLocaleOriginal.verify xs)
+    return kind
+  | ["intlSign"] => do
+    guard (headerOK header)
+    let .ok ts := IntlSign.lexAll body | none
+    let xs ← IntlSign.parse ts
+    guard (IntlSign.verify xs)
+    return kind
+  | ["intlSignParts"] => do
+    guard (headerOK header)
+    let .ok ts := IntlSignParts.lexAll body | none
+    let xs ← IntlSignParts.parse ts
+    guard (IntlSignParts.verify xs)
+    return kind
+  | ["intlExponent"] => do
+    guard (headerOK header)
+    let .ok ts := IntlExponent.lexAll body | none
+    let xs ← IntlExponent.parse ts
+    guard (IntlExponent.verify xs)
+    return kind
+  | ["intlCompact"] => do
+    guard (headerOK header)
+    let .ok ts := IntlCompact.lexAll body | none
+    let xs ← IntlCompact.parse ts
+    guard (IntlCompact.verify xs)
+    return kind
+  | ["intlGrouping"] => do
+    guard (headerOK header)
+    let .ok ts := IntlGrouping.lexAll body | none
+    let xs ← IntlGrouping.parse ts
+    guard (IntlGrouping.verify xs)
+    return kind
+  | ["intlGroupingOptions"] => do
+    guard (headerOK header)
+    let .ok ts := IntlGroupingOptions.lexAll body | none
+    let xs ← IntlGroupingOptions.parse ts
+    guard (IntlGroupingOptions.verify xs)
     return kind
   | ["intlSurface"] => do
     guard (headerOK header)

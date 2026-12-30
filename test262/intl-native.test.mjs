@@ -1,10 +1,81 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { ordinaryScript, observe, route, suggestionInputs } from "./check.mjs";
+import { preflightIntlSign } from "./intl-sign.mjs";
 import { coverage } from "./coverage.mjs";
 import { noDiagnostic } from "./inventory.mjs";
 import { intlEmptyPluralPath, intlResultOrderPath, intlVariantsPath, kernelLocale, intlLocalePath, intlPluralPath, intlPluralOrderPath, intlOptionRoute } from "./intl-native.mjs";
 import targets from "./targets.json" with { type:"json" };
+
+test("accounting is still required when positive or negative signs are visible", () => {
+  const path = "test/intl402/NumberFormat/prototype/format/signDisplay-currency-en-US.js";
+  function probe(info) {
+    class NumberFormat extends Intl.NumberFormat {
+      resolvedOptions() {
+        const values = super.resolvedOptions();
+        return {...values,currencySign:info(values.signDisplay)};
+      }
+    }
+    preflightIntlSign({Intl:{NumberFormat},Object,Array},path);
+  }
+  probe(()=>"accounting");
+  probe(mode=>mode==="never"?"standard":"accounting");
+  assert.throws(()=>probe(()=>"standard"));
+  assert.throws(()=>probe(mode=>mode==="never"?"unknown":"accounting"));
+});
+
+test("sign display binds the locale data, exact feature and both modes", () => {
+  const path = "test/intl402/NumberFormat/prototype/format/signDisplay-currency-de-DE.js";
+  const sha256 = "a1a261933dce831e9a8d872718858647e85e61d59141535af0cb34c65b55525a";
+  const profile = "intlSign";
+  const row = {path,sha256,phase:"positive",type:null,flags:[],features:["Intl.NumberFormat-unified"],
+    includes:[],harness:["assert.js","sta.js"],modes:["sloppy","strict"]};
+  route(row,profile);
+  const inventory = {files:new Map([[path,row]]),read:()=>"/*---*/0;"};
+  const proof = {path,profile,sha256,modes:row.modes};
+  assert.deepEqual(coverage(inventory,[proof]).summary.signPatterns,{files:1,variants:2});
+  for (const change of [{sha256:""},{features:["Intl.NumberFormat-v3"]},{modes:["strict"]}])
+    assert.throws(()=>route({...row,...change},profile));
+  assert.throws(()=>coverage(inventory,[{...proof,profile:"intlNumeral"}]));
+  assert.throws(()=>coverage(inventory,[{...proof,profile:"intlSignParts"}]));
+});
+
+test("only RFC-dependent transformed extensions contribute to the grammar counter", () => {
+  const rows = [
+    ["invalid","intlTransform","e29c14da46efd8fd4b2ee7f465212aafaef05fa17a2f883cc50e1a8dd94385e6"],
+    ["valid","intlTransformRFC","415b510ac2f90e73b0ca0d0c40a5de1c2fda9c10359b67204aac0ae162e2d9f6"],
+    ["canonical","intlTransformRFC","3d2bfcd7317fa52fdaec3a25d7cbd4bc94440a2adfa97c43cc60576828875242"]
+  ].map(([kind,profile,sha256]) => {
+    const path = "test/intl402/Intl/getCanonicalLocales/transformed-ext-"+kind+".js";
+    const row = {path,sha256,phase:"positive",type:null,flags:[],features:[],includes:["testIntl.js"],
+      harness:["assert.js","sta.js","testIntl.js"],modes:["sloppy","strict"]};
+    route(row,profile);
+    return [path,row,{path,profile,sha256,modes:row.modes}];
+  });
+  const inventory = {files:new Map(rows),read:()=>"/*---*/0;"};
+  const proofs = rows.map(([, ,p]) => p);
+  assert.deepEqual(coverage(inventory,proofs).summary.transformGrammar,{files:2,variants:4});
+  assert.throws(() => coverage(inventory,[{...proofs[1],profile:"intlTransform"}]));
+  assert.throws(() => coverage(inventory,[{...proofs[0],profile:"intlTransformRFC"}]));
+});
+
+test("the sixth yes-to-true locale result stays a separate receipt", () => {
+  const profile = "intlTagAliasYes";
+  const path = "test/intl402/Intl/getCanonicalLocales/unicode-ext-canonicalize-yes-to-true.js";
+  const sha256 = "1eb41a2cd01b1a3779c65d946ab2f6efe352abafa4331e585e8c80a07bfbc696";
+  const row = {path,sha256,flags:[],features:[],includes:["testIntl.js"],
+    harness:["assert.js","sta.js","testIntl.js"],phase:"positive",type:null,modes:["sloppy","strict"]};
+  route(row,profile);
+  const inventory = {files:new Map([[path,row]]),read:()=>"/*---*/0;"};
+  const proof = {path,profile,sha256,modes:row.modes};
+  const {summary} = coverage(inventory,[],[proof]);
+  assert.equal(summary.divergences.variants,2);
+  assert.equal(summary.aliasData.files,0);
+  assert.throws(()=>coverage(inventory,[proof]));
+  assert.throws(()=>coverage(inventory,[],[{...proof,profile:"intlTagAlias"}]));
+  assert.throws(()=>route({...row,sha256:"0".repeat(64)},profile));
+  assert.throws(()=>route({...row,includes:[]},profile));
+});
 
 test("explicit true and the CLDR yes aliases use disjoint receipt sets", () => {
   const profile = "intlUnicodeKeysDifference";

@@ -1,4 +1,4 @@
-# intlSurface · 1–33 of 33
+# intlSurface · 1–34 of 34
 
 [Test262 proof coverage](coverage.md#proved-files) · [Proof profiles](../../test262/README.md#what-lean-proves)
 
@@ -19,6 +19,7 @@
 | [<code>intl402/ListFormat/prototype/constructor/prop-desc.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/ListFormat/prototype/constructor/prop-desc.js) | Normal completion | sloppy, strict |
 | [<code>intl402/ListFormat/prototype/prop-desc.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/ListFormat/prototype/prop-desc.js) | Normal completion | sloppy, strict |
 | [<code>intl402/ListFormat/prototype/toStringTag/toStringTag.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/ListFormat/prototype/toStringTag/toStringTag.js) | Normal completion | sloppy, strict |
+| [<code>intl402/Locale/prop-desc.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Locale/prop-desc.js) | Normal completion | sloppy, strict |
 | [<code>intl402/Locale/prototype/constructor/prop-desc.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Locale/prototype/constructor/prop-desc.js) | Normal completion | sloppy, strict |
 | [<code>intl402/Locale/prototype/prop-desc.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Locale/prototype/prop-desc.js) | Normal completion | sloppy, strict |
 | [<code>intl402/Locale/prototype/toStringTag/toStringTag.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Locale/prototype/toStringTag/toStringTag.js) | Normal completion | sloppy, strict |

@@ -7,11 +7,19 @@ import { exportConflict, validateExport } from "./source-native.mjs";
 import { queueCoverage } from "./queue-proofs.mjs";
 import { classLabelDifferences, validateClassLabelDifference } from "./class-labels.mjs";
 import { globalBridgeDifferencePaths, validateGlobalBridgeDifference } from "./global-bridge-difference.mjs";
+import { intlSignPartsSite, intlSignPartsMetadata } from "./intl-sign-parts.mjs";
+import { intlSignSite, intlSignMetadata } from "./intl-sign.mjs";
+import { intlExponentSite, intlExponentMetadata } from "./intl-exponent.mjs";
+import { intlCompactSite, intlCompactMetadata } from "./intl-compact.mjs";
+import { intlGroupingSite, intlGroupingMetadata } from "./intl-grouping.mjs";
 import { numeralSite, numeralMetadata } from "./intl-numeral.mjs";
 import { catalogNumbers } from "./intl-catalog-numbers.mjs";
 import { serviceProfile, serviceDifference, catalogDisplayMetadata, catalogDisplaySite, catalogZoneDifference } from "./intl-catalog-display.mjs";
 import { catalogEntrySite, catalogEntryMetadata } from "./intl-catalog-entry.mjs";
 import { catalogShapeSite, catalogShapeMetadata } from "./intl-catalog-shape.mjs";
+import { intlTagAliasProfile, intlTagAliasMetadata } from "./intl-tag-alias.mjs";
+import { intlTransformSite, intlTransformMetadata } from "./intl-transform.mjs";
+import { intlTagBaseSite, intlTagBaseMetadata } from "./intl-tag-base.mjs";
 import { intlUnicodeKeysSite, unicodeAliasDifference, intlUnicodeKeysMetadata } from "./intl-unicode-keys.mjs";
 import { intlKeywordDifferenceSite, intlKeywordDifferenceMetadata } from "./intl-keyword-difference.mjs";
 import { intlKeywordSite, intlKeywordMetadata } from "./intl-keyword.mjs";
@@ -32,6 +40,7 @@ import { fallbackRealm, intlFallbackMetadata } from "./intl-fallback.mjs";
 import { repeatedMonth, validateRepeatedMonth } from "./temporal-repeated-month.mjs";
 import { zoneConflict, validateZoneConflict } from "./temporal-zone-conflict.mjs";
 import { timeConflict, validateTimeConflict } from "./temporal-time-designator.mjs";
+import { calendarFallbackSite, fallbackConflict, validateCalendarFallback } from "./temporal-calendar-fallback.mjs";
 import { wideDuration, validateWideDuration } from "./temporal-duration-limit.mjs";
 import { concatProfile, concatPath, concatMetadata, concatStepPath, validateConcatStep } from "./iterator-concat.mjs";
 import { intlOptionRoute, intlOptionMetadata, intlLocalePath, intlVariantsPath, kernelLocale, intlPluralProfile } from "./intl-native.mjs";
@@ -185,6 +194,8 @@ export function differenceMetadata(row,profile) {
     validateZoneConflict(row,profile);
   } else if (profile === "temporalTimeDesignatorHelper") {
     validateTimeConflict(row,profile);
+  } else if (profile === "temporalCalendarFallback") {
+    validateCalendarFallback(row,profile);
   } else if (profile === "temporalDurationLimit") {
     validateWideDuration(row,profile);
   } else if (profile === "iteratorConcatSteps") {
@@ -237,6 +248,8 @@ export function differenceMetadata(row,profile) {
   } else if (serviceProfile(profile)) {
     assert.ok(serviceDifference(row.path),row.path);
     catalogDisplayMetadata(row,profile);
+  } else if (profile === "intlTagAliasYes") {
+    intlTagAliasMetadata(row,profile);
   } else if (profile === "intlUnicodeKeysDifference") {
     intlUnicodeKeysMetadata(row,profile);
   } else if (profile === "intlKeywordDifference") {
@@ -274,10 +287,21 @@ const measuredProfiles = [
   [decimalRoundSite, ["intlDecimalRound"], decimalRoundMetadata, "decimalRounding"],
   [availabilityProfile, ["intlAvailable","intlAvailableHelper","intlSupportedShape","intlSupportedSpecific"],
     availabilityMetadata, "localeAvailability"],
+  [path => intlSignSite(path) || intlSignPartsSite(path), ["intlSign","intlSignParts"],
+    (row,profile) => (intlSignSite(row.path) ? intlSignMetadata : intlSignPartsMetadata)(row,profile),
+    "signPatterns"],
+  [intlExponentSite, ["intlExponent"], intlExponentMetadata, "exponentData"],
+  [intlCompactSite, ["intlCompact"], intlCompactMetadata, "compactData"],
+  [intlGroupingSite, ["intlGrouping"], intlGroupingMetadata, "groupingData"],
   [numeralSite, ["intlNumeral"], numeralMetadata, "numeralData"],
   [catalogDisplaySite, ["intlCatalogDisplayHelper"], catalogDisplayMetadata, "catalogData"],
   [catalogEntrySite, ["intlCatalogEntry","intlCatalogEntryHelper"], catalogEntryMetadata, "catalogData"],
   [catalogShapeSite, ["intlCatalogShape","intlCatalogShapeHelper"], catalogShapeMetadata, "catalogData"],
+  [path=>["intlTagAlias","intlTagAliasRegion","intlTagAliasZone"].includes(intlTagAliasProfile(path)),
+   ["intlTagAlias","intlTagAliasRegion","intlTagAliasZone"], intlTagAliasMetadata, "aliasData",
+   path=>["intlTagAliasRegion","intlTagAliasZone"].includes(intlTagAliasProfile(path))],
+  [intlTransformSite, ["intlTransform","intlTransformRFC"], intlTransformMetadata, "transformGrammar", "intlTransformRFC"],
+  [intlTagBaseSite, ["intlTagBase"], intlTagBaseMetadata, "languageData"],
   [intlPreferenceSite, ["intlPreference","intlPreferenceFeature"], intlPreferenceMetadata, "preferenceSupport", "intlPreferenceFeature"],
   [intlConstructorLocalesSite, ["intlConstructorLocales"], intlConstructorLocalesMetadata, "constructorLocaleData"],
   [subclassMethodSite, ["intlSubclassMethod"], intlSubclassMethodMetadata, "subclassData"],
@@ -309,6 +333,10 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     if (decoratorProfile(row.path) || proof.profile.startsWith("decorator")) {
       assert.ok(separate.includes(proof),"reserved decorator disagreement " + row.path);
       validateDecorator(row,proof.profile);
+    }
+    if (intlTagAliasProfile(row.path) === "intlTagAliasYes" || proof.profile === "intlTagAliasYes") {
+      intlTagAliasMetadata(row,proof.profile);
+      assert.ok(separate.includes(proof),"expected CLDR yes disagreement "+row.path);
     }
     if (intlUnicodeKeysSite(row.path) || ["intlUnicodeKeys","intlUnicodeKeysDifference"].includes(proof.profile)) {
       intlUnicodeKeysMetadata(row,proof.profile);
@@ -359,7 +387,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
       else assert.ok(intlPluralProfile(proof.profile) && proofs.includes(proof),row.path);
     }
     if (upsertProfile(proof.profile) || upsertPath(row.path)) upsertMetadata(row,proof.profile);
-    if (temporalProfile(proof.profile) || row.path.startsWith("test/built-ins/Temporal/") ||
+    if (calendarFallbackSite(row.path) || temporalProfile(proof.profile) || row.path.startsWith("test/built-ins/Temporal/") ||
       row.path.startsWith("test/built-ins/Date/prototype/toTemporalInstant/")) temporalMetadata(row,proof.profile);
     assert.equal(row.sha256, proof.sha256, row.path);
     assert.deepEqual(row.modes, proof.modes, "partial proof " + row.path);
@@ -422,6 +450,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     assert.notEqual(path,repeatedMonth,"unexpected repeated month credit");
     assert.ok(!zoneConflict(path),"unexpected zone syntax credit");
     assert.ok(!timeConflict(path),"unexpected ambiguous time credit");
+    assert.ok(!fallbackConflict(path),"unexpected calendar fallback credit");
     assert.notEqual(path,wideDuration,"unexpected large duration credit");
     assert.notEqual(path,annexNestedPath,"unexpected nested declaration credit");
     assert.ok(!exportedResource(path),"unexpected resource export credit for " + path);

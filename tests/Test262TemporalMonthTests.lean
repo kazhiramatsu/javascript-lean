@@ -78,7 +78,7 @@ theorem wrongLunarWidth : checked (sample "1971:[29,29,0]" "1972:[29,30,0]" "day
     false := by kernel_rfl
 theorem missingCell : checked (sample "1971:[29,30]" "1972:[29,30]" "4") =
     false := by kernel_rfl
-theorem unavailable : checked (sample "1899:[29,30]" "1972:[29,30]" "2") =
+theorem unavailable : checked (sample "1898:[30,29]" "1972:[29,30]" "2") =
     false := by kernel_rfl
 theorem beforeFinal : checked (sample "1971:[29,30,0]" "1972:[29,30,0]" "4") =
     false := by kernel_rfl

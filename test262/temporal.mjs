@@ -78,6 +78,12 @@ import { calendarMismatchSite, observeCalendarMismatch, requireMismatchCalendars
 import { weekFieldsSite, observeWeekFields, requireWeekCalendars } from "./temporal-week-fields.mjs";
 import { intlCalendarSite, observeIntlCalendar } from "./temporal-intl-calendar.mjs";
 import { styleCheckSite, observeStyleCheck } from "./temporal-style-check.mjs";
+import { calendarFallbackSite, observeCalendarFallback, fallbackConflict,
+  validateCalendarFallback, observeFallbackConflict } from "./temporal-calendar-fallback.mjs";
+import { lunarDeltaSite, observeLunarDelta } from "./temporal-lunar-delta.mjs";
+import { lunarUpdateSite, observeLunarUpdate } from "./temporal-lunar-update.mjs";
+import { lunarReverseSite, observeLunarReverse } from "./temporal-lunar-reverse.mjs";
+import { lunarPairSite, observeLunarPair } from "./temporal-lunar-pair.mjs";
 import { precisionSite, observePrecision } from "./temporal-precision.mjs";
 import { durationOperandSite, observeDurationOperand } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite, observeFractionalFields } from "./temporal-fractional-fields.mjs";
@@ -184,6 +190,11 @@ const profiles = {
   temporalWeekFields: [],
   temporalIntlCalendar: [],
   temporalStyleCheck: [],
+  temporalCalendarFallback: [],
+  temporalLunarDelta: ["temporalHelpers.js"],
+  temporalLunarUpdate: ["temporalHelpers.js"],
+  temporalLunarReverse: ["temporalHelpers.js"],
+  temporalLunarPair: ["temporalHelpers.js"],
   temporalPrecision: [],
   temporalPrecisionHelper: ["temporalHelpers.js"],
   temporalPrecisionCompare: ["compareArray.js","temporalHelpers.js"],
@@ -463,6 +474,27 @@ export function temporalMetadata(row,profile) {
     const site = styleCheckSite(path);
     assert.equal(site?.profile,profile,path);
     assert.deepEqual(row.features,site.features,path);
+  } else if (calendarFallbackSite(path) || profile === "temporalCalendarFallback") {
+    const site = calendarFallbackSite(path);
+    if (fallbackConflict(path)) validateCalendarFallback(row,profile);
+    assert.equal(site?.profile,profile,path);
+    assert.deepEqual(row.features,site.features,path);
+  } else if (lunarDeltaSite(path) || profile === "temporalLunarDelta") {
+    const site = lunarDeltaSite(path);
+    assert.equal(site?.profile,profile,path);
+    assert.deepEqual(row.features,site.features,path);
+  } else if (lunarUpdateSite(path) || profile === "temporalLunarUpdate") {
+    const site = lunarUpdateSite(path);
+    assert.equal(site?.profile,profile,path);
+    assert.deepEqual(row.features,site.features,path);
+  } else if (lunarReverseSite(path) || profile === "temporalLunarReverse") {
+    const site = lunarReverseSite(path);
+    assert.equal(site?.profile,profile,path);
+    assert.deepEqual(row.features,site.features,path);
+  } else if (lunarPairSite(path) || profile === "temporalLunarPair") {
+    const site = lunarPairSite(path);
+    assert.equal(site?.profile,profile,path);
+    assert.deepEqual(row.features,site.features,path);
   } else if (precisionSite(path) || profile === "temporalPrecisionCompare" || profile === "temporalPrecision" || profile === "temporalPrecisionHelper") {
     const site = precisionSite(path);
     assert.equal(site?.profile,profile,path);
@@ -556,7 +588,7 @@ export function temporalMetadata(row,profile) {
     (["temporalPrecision","temporalClock","temporalDefault","temporalAccessor","temporalJsonRender","temporalLocaleFormat","temporalStyleCheck","temporalFractionalDigits","temporalDisplayTable"].includes(profile) && feature === "BigInt") ||
     (["temporalTypes","temporalPrimitiveOptions","temporalCalendar","temporalCalendarInput","temporalWrong","temporalZoneWrong"].includes(profile) && (feature === "Symbol" || feature === "BigInt")) ||
     (profile === "temporalIntlCalendar" && feature === "Intl.Locale") ||
-    ((profile === "temporalWeekFields" || profile === "temporalFuture" || profile === "temporalAlias" || profile === "temporalFault" || profile === "temporalYearTable" || profile === "temporalSpan" || profile === "temporalCycle" || distanceProfiles.has(profile) || moveProfiles.has(profile) || profile === "temporalBoundary" || profile === "temporalChain" || profile === "temporalSeries" || profile === "temporalEnd" || profile === "temporalDay" || profile === "temporalMerge" || profile === "temporalYear" || profile === "temporalMonth") && feature === "Intl.Era-monthcode") ||
+    ((profile === "temporalCalendarFallback" || profile === "temporalWeekFields" || profile === "temporalFuture" || profile === "temporalAlias" || profile === "temporalFault" || profile === "temporalYearTable" || profile === "temporalSpan" || profile === "temporalCycle" || distanceProfiles.has(profile) || moveProfiles.has(profile) || profile === "temporalBoundary" || profile === "temporalChain" || profile === "temporalSeries" || profile === "temporalEnd" || profile === "temporalDay" || profile === "temporalMerge" || profile === "temporalYear" || profile === "temporalMonth") && feature === "Intl.Era-monthcode") ||
     (["temporalBrand","temporalDurationReject"].includes(profile) && feature === "Symbol") ||
     ["Temporal","Reflect.construct","arrow-function","Symbol.toStringTag"].includes(feature)),path);
 }
@@ -600,6 +632,9 @@ function checked({ row, source, profile }, family) {
   } else if (family === "Temporal time ambiguity") {
     validateTimeConflict(row,profile);
     temporalMetadata(row,profile);
+  } else if (family === "Temporal calendar fallback") {
+    validateCalendarFallback(row,profile);
+    temporalMetadata(row,profile);
   } else if (family === "Temporal large duration") {
     validateWideDuration(row,profile);
     temporalMetadata(row,profile);
@@ -617,6 +652,7 @@ function checked({ row, source, profile }, family) {
     assert.notEqual(row.path,repeatedMonth,"reserved repeated month disagreement");
     assert.ok(!zoneConflict(row.path),"reserved zone syntax disagreement");
     assert.ok(!timeConflict(row.path),"reserved time disambiguation disagreement");
+    assert.ok(!fallbackConflict(row.path),"reserved calendar fallback disagreement");
     assert.notEqual(row.path,wideDuration,"reserved large duration disagreement");
     temporalMetadata(row,profile);
   }
@@ -632,6 +668,8 @@ export const observeZoneDifference = (item,harness) =>
   observeNative("Temporal zone syntax",[item],harness).observations;
 export const observeTimeDifference = (item,harness) =>
   observeNative("Temporal time ambiguity",[item],harness).observations;
+export const observeCalendarFallbackDifference = (item,harness) =>
+  observeNative("Temporal calendar fallback",[item],harness).observations;
 export const observeWideDifference = (item,harness) =>
   observeNative("Temporal large duration",[item],harness).observations;
 export const observeConcatStep = (item,harness) =>
@@ -680,13 +718,14 @@ if (process.argv[1] === entry) {
   const repeated = family === "Temporal repeated month";
   const zoneSyntax = family === "Temporal zone syntax";
   const ambiguity = family === "Temporal time ambiguity";
+  const fallback = family === "Temporal calendar fallback";
   const wide = family === "Temporal large duration";
   const concatStep = family === "Iterator.concat step";
   const emoji = family === "Unicode 17 emoji";
   if (emoji) assert.equal(process.versions.unicode,"17.0");
   const plural = family === "Intl.PluralRules";
   const catalog = family === "Numbering system catalogs";
-  assert.ok(emoji || catalog || plural || repeated || zoneSyntax || ambiguity || wide || family === "Temporal" || family === "upsert" || family === "Iterator.concat" || concatStep);
+  assert.ok(emoji || catalog || plural || repeated || zoneSyntax || ambiguity || fallback || wide || family === "Temporal" || family === "upsert" || family === "Iterator.concat" || concatStep);
   if (cases.some(c => ["temporalCalendar","temporalCalendarInput","temporalCalendarClock","temporalCalendarRender","temporalCalendarMismatch","temporalWeekFields","temporalLocaleFormat","temporalStyleCheck","temporalRejectStrings","temporalRejectHelper","temporalRecord","temporalRecordHelper","temporalFuture"].includes(c.profile)))
     checkCalendars(Intl.supportedValuesOf("calendar"));
   if (cases.some(c => c.profile === "temporalAlias")) {
@@ -695,7 +734,7 @@ if (process.argv[1] === entry) {
   }
   if (cases.some(c => c.profile === "temporalRegion"))
     checkRegions(id => new Temporal.ZonedDateTime(0n,id).timeZoneId);
-  if (cases.some(c => c.profile === "temporalFault" || c.profile === "temporalYearTable" || c.profile === "temporalSpan" || c.profile === "temporalCycle" || distanceProfiles.has(c.profile) || c.profile === "temporalMerge" || c.profile === "temporalDay" || c.profile === "temporalSeries" || c.profile === "temporalChain" || c.profile === "temporalBoundary" || moveProfiles.has(c.profile) || c.profile === "temporalOrdinal")) checkCivilTables();
+  if (cases.some(c => c.profile === "temporalLunarPair" || c.profile === "temporalLunarReverse" || c.profile === "temporalLunarUpdate" || c.profile === "temporalLunarDelta" || c.profile === "temporalFault" || c.profile === "temporalYearTable" || c.profile === "temporalSpan" || c.profile === "temporalCycle" || distanceProfiles.has(c.profile) || c.profile === "temporalMerge" || c.profile === "temporalDay" || c.profile === "temporalSeries" || c.profile === "temporalChain" || c.profile === "temporalBoundary" || moveProfiles.has(c.profile) || c.profile === "temporalOrdinal")) checkCivilTables();
   if (cases.some(c => c.profile === "temporalEra"))
     assert.ok(Intl.supportedValuesOf("calendar").includes("gregory"),"missing Gregorian calendar");
   const scripts = new Map(helpers.map(([name,source]) =>
@@ -772,6 +811,8 @@ if (process.argv[1] === entry) {
           observeZoneConflict(row,script,ctx,initialized(row));
         } else if (ambiguity) {
           observeTimeConflict(row,script,ctx,initialized(row));
+        } else if (fallback) {
+          observeFallbackConflict(row,script,ctx,initialized(row));
         } else if (wide) {
           observeWideDuration(row,script,ctx,initialized(row));
         } else if (concatStep) {
@@ -865,6 +906,11 @@ if (process.argv[1] === entry) {
           if (item.profile === "temporalWeekFields") observeWeekFields(row,script,initialized(row));
           if (item.profile === "temporalIntlCalendar") observeIntlCalendar(row,script,initialized(row));
           if (item.profile === "temporalStyleCheck") observeStyleCheck(row,script,initialized(row));
+          if (item.profile === "temporalCalendarFallback") observeCalendarFallback(row,script,initialized(row));
+          if (item.profile === "temporalLunarDelta") observeLunarDelta(row,script,initialized(row));
+          if (item.profile === "temporalLunarUpdate") observeLunarUpdate(row,script,initialized(row));
+          if (item.profile === "temporalLunarReverse") observeLunarReverse(row,script,initialized(row));
+          if (item.profile === "temporalLunarPair") observeLunarPair(row,script,initialized(row));
           if (item.profile === "temporalUnitOrder") observeUnitOrder(row,script,initialized(row));
           if (["temporalPrecision","temporalPrecisionHelper","temporalPrecisionCompare"].includes(item.profile))
             observePrecision(row,script,initialized(row));
