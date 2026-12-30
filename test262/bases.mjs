@@ -157,6 +157,7 @@ const groups = {
   ReplayIntlTarget: ["IntlTarget","IntlTargetRealm"],
   ReplayIntlOptions: ["IntlOptions","IntlOptionsPlural","IntlOptionsLocale"],
   ReplayIntlConversion: ["IntlConversion"],
+  ReplayIntlReject: ["IntlReject"],
   ReplayIntl: ["IntlBound", "IntlBuiltinHelper", "IntlParent", "IntlBuiltin", "IntlBrand", "IntlGetter", "IntlSurface", "IntlProperty"],
   ReplayTemporalNow: ["TemporalClock", "TemporalRegion", "TemporalOverride", "TemporalZoneWrong", "TemporalZone", "TemporalNow"],
   ReplayTemporalDay: ["TemporalDay"],
@@ -1845,6 +1846,7 @@ const groups = {
   ReplayStringSpanCalls: ["StringSpanCalls"],
   ReplayStringMethodArity: ["StringMethodArity"],
   ReplayStringMethodProbe: ["StringMethodProbe"],
+  ReplayStringArrayIndex: ["StringArrayIndex"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
