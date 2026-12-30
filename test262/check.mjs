@@ -80,6 +80,7 @@ import { calendarInputSite } from "./temporal-calendar-input.mjs";
 import { calendarClockSite } from "./temporal-calendar-clock.mjs";
 import { valueOfSite } from "./temporal-value-of.mjs";
 import { jsonRenderSite } from "./temporal-json-render.mjs";
+import { stringPrecisionSite } from "./temporal-string-precision.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -5577,8 +5578,13 @@ const modules = [
   "Test262RegExpPairKeysRepeat", "Test262RegExpPairKeysOwner", "Test262RegExpPairKeysEnumerate",
   "Test262RegExpPairKeysRun", "Test262RegExpPairKeysTerms", "Test262RegExpPairKeysRows",
   "Test262RegExpPairKeysRead", "Test262RegExpPairKeys",
+  "ObjectTemporalStringPrecisionPeriod", "ObjectTemporalStringPrecisionRender",
+  "Test262TemporalStringPrecisionSettings", "Test262TemporalStringPrecisionCall",
+  "Test262TemporalStringPrecisionRun", "Test262TemporalStringPrecisionRead",
+  "Test262TemporalStringPrecision",
 ];
 const checks = [
+  "Test262TemporalStringPrecisionTests",
   "Test262RegExpPairKeysAudit", "Test262RegExpPairKeysBoundary", "Test262RegExpPairKeysOrdinary",
   "Test262RegExpPairKeysWrong",
   "Test262IdentifierReadTests",
@@ -9041,6 +9047,7 @@ const profiles = {
   temporalCalendarClock: { phase: "positive", template: "TemporalCalendarClock" },
   temporalValueOf: { phase: "positive", template: "TemporalValueOf" },
   temporalJsonRender: { phase: "positive", template: "TemporalJsonRender" },
+  temporalStringPrecision: { phase: "positive", template: "TemporalStringPrecision" },
   temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
   temporalPrecisionCompare: { phase: "positive", template: "TemporalPrecisionCompare", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
@@ -14148,6 +14155,7 @@ export function selectorFor(kind) {
   if (kind === "temporalCalendarClock") return "test262/SuggestPrecision.lean";
   if (kind === "temporalValueOf") return "test262/SuggestPrecision.lean";
   if (kind === "temporalJsonRender") return "test262/SuggestPrecision.lean";
+  if (kind === "temporalStringPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPrecisionCompare" || kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
@@ -16519,6 +16527,12 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     }
     if (jsonRenderSite(row.path)) {
       const {profile} = jsonRenderSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (stringPrecisionSite(row.path)) {
+      const {profile} = stringPrecisionSite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;
