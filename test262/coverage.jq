@@ -1125,6 +1125,7 @@ def regularExpressionsAndScopes:
   and .profiles.annexEscapeSurface.files >= 2 and .profiles.annexEscapeSurface.variants == 2 * .profiles.annexEscapeSurface.files
   and .profiles.annexEscapeSurfaceProperty.files >= 2 and .profiles.annexEscapeSurfaceProperty.variants == 2 * .profiles.annexEscapeSurfaceProperty.files
   and .profiles.annexEscapeHooks.files >= 10 and .profiles.annexEscapeHooks.variants == 2 * .profiles.annexEscapeHooks.files
+  and .profiles.relationalEffects.files >= 9 and .profiles.relationalEffects.variants == 2 * .profiles.relationalEffects.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files

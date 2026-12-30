@@ -5922,8 +5922,12 @@ const modules = [
   "Test262TailPositionTerm", "Test262TailPositionRoute", "Test262TailPositionExec",
   "Test262TailPositionTrace", "Test262TailPositionNames", "Test262TailPositionLex",
   "Test262TailPositionRead", "Test262TailPosition",
+  "Test262RelationalEffectsStore", "Test262RelationalEffectsConvert",
+  "Test262RelationalEffectsOrder", "Test262RelationalEffectsProgram", "Test262RelationalEffectsRead",
+  "Test262RelationalEffects",
 ];
 const checks = [
+  "Test262RelationalEffectsTests",
   "Test262TailPositionTests",
   "Test262RegExpCompileCommitAudit", "Test262RegExpCompileCommitBoundary",
   "Test262RegExpCompileCommitOrdinary", "Test262RegExpCompileCommitWrong",
@@ -8893,6 +8897,7 @@ const profiles = {
   annexEscapeSurface: { phase: "positive", template: "AnnexEscapeSurface", includes: ["isConstructor.js"] },
   annexEscapeSurfaceProperty: { phase: "positive", template: "AnnexEscapeSurfaceProperty", includes: ["propertyHelper.js"] },
   annexEscapeHooks: { phase: "positive", template: "AnnexEscapeHooks" },
+  relationalEffects: { phase: "positive", template: "RelationalEffects" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -15316,6 +15321,7 @@ export function selectorFor(kind) {
   if (["annexEscapeSurface","annexEscapeSurfaceProperty"].includes(kind)) return "test262/SuggestScalar.lean";
   if (kind === "tailPositionStrict") return "test262/SuggestScalar.lean";
   if (kind === "annexEscapeHooks") return "test262/SuggestScalar.lean";
+  if (kind === "relationalEffects") return "test262/SuggestScalar.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";
