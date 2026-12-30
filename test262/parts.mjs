@@ -416,6 +416,73 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "proxyRemoveStrict" ||
         profile === "errorPrototype" || profile === "errorPrototypeProperty" ||
         profile === "temporalWide" ||
+        profile === "datePatternZone" ||
+        profile === "proxyInspect" ||
+        profile === "proxyInspectHelper" ||
+        profile === "proxyInspectArray" ||
+        profile === "dateYearZero" ||
+        profile === "proxyNames" ||
+        profile === "proxyNamesArray" ||
+        profile === "errorIdentity" || profile === "errorIdentityConstructor" || profile === "errorIdentityCross" || profile === "errorIdentityDynamic" ||
+        profile === "temporalCoercion" ||
+        profile === "proxyEnumerate" ||
+        profile === "dateRoundTrip" ||
+        profile === "proxyRevoke" ||
+        profile === "errorCause" || profile === "errorCauseNative" ||
+        profile === "temporalCarry" ||
+        profile === "dateClockPair" ||
+        profile === "errorSequence" || profile === "errorSequenceArray" ||
+        profile === "usingScope" || profile === "usingScopeAsync" ||
+        profile === "usingCheckpoint" ||
+        profile === "aggregateFields" || profile === "aggregateFieldsProperty" ||
+        profile === "stringPatternSearch" ||
+        profile === "usingInvalid" || profile === "usingInvalidAsync" ||
+        profile === "aggregateTarget" || profile === "aggregateTargetEval" ||
+        profile === "usingOrder" || profile === "usingOrderAsync" ||
+        profile === "stringPatternMatch" ||
+        profile === "temporalAligned" ||
+        profile === "usingAccess" || profile === "usingAccessAsync" || profile === "usingAccessOrder" ||
+        profile === "aggregateIter" || profile === "aggregateIterArray" || profile === "aggregateIterOrder" ||
+        profile === "stringPatternCursor" ||
+        profile === "usingThrow" || profile === "usingThrowAsync" ||
+        profile === "stringPatternObject" ||
+        profile === "usingAborted" || profile === "usingAbortedAsync" ||
+        profile === "temporalSlot" ||
+        profile === "stackAccessGet" || profile === "stackAccessGetCtor" || profile === "stackAccessSet" || profile === "stackAccessSetCtor" ||
+        profile === "stackAccessOwn" || profile === "stackAccessNames" || profile === "stackAccessProperty" ||
+        profile === "usingLoop" || profile === "usingLoopAsync" ||
+        profile === "usingSuspend" ||
+        profile === "stringPatternBorrow" ||
+        profile === "stringPatternTemplate" ||
+        profile === "stackAccessNative" ||
+        profile === "usingName" || profile === "usingNameAsync" ||
+        profile === "stackAccessForeign" || profile === "stackAccessPlain" || profile === "stackAccessProxy" ||
+        profile === "stringPatternCallback" ||
+        profile === "usingSyntax" || profile === "usingSyntaxAsync" || profile === "usingSyntaxSloppy" || profile === "usingSyntaxSloppyAsync" ||
+        profile === "stringPatternOrder" ||
+        profile === "temporalLeap" ||
+        profile === "temporalLeapHelper" ||
+        profile === "stackAccessGuard" ||
+        profile === "usingConstant" || profile === "usingConstantAsync" ||
+        profile === "stringCodes" ||
+        profile === "usingEval" || profile === "usingEvalAsync" ||
+        profile === "stringCodeUnits" ||
+        profile === "stackAccessData" || profile === "stackAccessOther" ||
+        profile === "stringCodeAlias" ||
+        profile === "stackAccessBorrow" || profile === "stackAccessDelete" || profile === "stackAccessAssign" ||
+        profile === "stackAccessTable" ||
+        profile === "stringCodeGetter" ||
+        profile === "usingShadow" || profile === "usingShadowAsync" ||
+        profile === "temporalFast" ||
+        profile === "stringCodeZero" ||
+        profile === "stringCodeHooks" ||
+        profile === "usingThen" ||
+        profile === "stringRaw" ||
+        profile === "stackAccessFailure" || profile === "stackAccessAround" || profile === "stackAccessPair" ||
+        profile === "temporalEpoch" ||
+        profile === "temporalEpochHelper" ||
+        profile === "promiseDictionarySurface" || profile === "promiseDictionarySurfaceProperty" || profile === "promiseDictionarySurfaceConstruct" || profile === "promiseDictionarySurfaceTry" ||
+        profile === "promiseDictionaryGate" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;

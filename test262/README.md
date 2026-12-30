@@ -170,6 +170,22 @@ The [callback proof](../lean/Test262TypedCallback.lean) quantifies over the muta
 - [ASI in function bodies](../lean/Test262AsiCallRead.lean) separates restricted return operands from continued calls and property access. [Function evaluation](../lean/Test262AsiCallTerm.lean) resolves closures, argument evaluation and object writes on a shared heap. The observer checks primitive results and the types of function-valued bindings. Lean additionally checks call counts and [stability at larger evaluation depths](../lean/Test262AsiCallGrowth.lean).
 - [Yield operands](../lean/Test262YieldOperandObserve.lean) evaluate an accessor before suspension, propagate an unresolvable reference through the catch handler and retain the environment of a sloppy `with` block across resumption. These scripts assume a clean realm with no ambient binding for the unresolved name.
 - [Yield before a membership test](../lean/Test262YieldRelationTrace.lean) tracks the first ignored argument, each subsequent resumption and the arguments forwarded to a delegated iterator. The result is independent of strictness even when the receiver is boxed.
+- [Resource binding scopes](../lean/Test262UsingScopeCell.lean) model a fresh lexical slot shadowing the outer binding. Reads before initialization throw even in sloppy scripts. The empty completion of a declaration preserves an earlier value, including the strict-mode directive. For the async cases, the model follows the rejected promise through the assertion helper and checks completion. Nullish initializers distinguish a skipped cleanup from a required await.
+- [Await-only cleanup](../lean/Test262UsingCheckpointBoundary.lean) compares a break before a declaration with a break after registering a null resource. A second, isolated run adds one reaction at the return of `asyncTest` to check on which side of the checkpoint the assertions run. Both original executions remain unmodified.
+- [Rejected resources](../lean/Test262UsingInvalidReject.lean) connect failed disposal-method lookup to the actual `TypeError` caught by the assertion. The async cases follow up to five assertions in the same heap and observe the existing rejection handlers without queuing extra jobs.
+- [Lexical disposal](../lean/Test262UsingRun.lean) reverses the sequence of registered resources. Each saved method runs with its original receiver and the heap left by its predecessor. The proofs also cover stack traversal following a throw and the distinct await steps for asynchronous cleanup.
+- [Resource accessors](../lean/Test262UsingAccessGet.lean) record the lookup order of the two disposal symbols and the method selected during initialization. The model checks whether fallback is allowed and follows the captured receiver through the later call, even when the accessor changes state.
+- [Multiple disposal failures](../lean/Test262UsingThrowSuppression.lean) follow the pending exception through two failing disposers. Each `SuppressedError` stores the new error and the earlier completion separately. The async cases also track adoption and the assertion's reactions in the job queue.
+- [Interrupted resource initialization](../lean/Test262UsingAbortedRun.lean) disposes only entries that were registered before a later initializer failed. For a `for` initializer the loop condition remains unevaluated. Async cleanup must complete before the original rejection is observed.
+- [Resource lifetime in loops](../lean/Test262UsingLoopGenerator.lean) distinguishes disposal on each `for ... of` iteration from disposal after a classic `for` exits. The same generator is resumed after each cleanup, including when an asynchronous disposer has to settle.
+- [Resources across suspension](../lean/Test262UsingSuspendTurns.lean) track three promises and their resolvers through two awaits, release the resource once on exit and check the order of settlement and `$DONE`.
+- [Resource binding names](../lean/Test262UsingNameCreate.lean) install the disposal method on `Function.prototype`, infer the names of anonymous functions and classes, and check each descriptor through deletion.
+- [The `using` identifier](../lean/Test262UsingSyntaxRead.lean) distinguishes an indexed assignment from a declaration, follows the line break before `let`, and restricts the two scripts containing a `let` identifier to sloppy mode.
+- [Immutable loop bindings](../lean/Test262UsingConstantCell.lean) throw on assignment in both modes. Cleanup precedes iterator closing, and the pending asynchronous exit still waits before rejecting with the original error.
+- [Resource declarations inside direct eval](../lean/Test262UsingEvalInner.lean) parse the decoded source with the Script goal even in an async callback. Early errors stop before declaration instantiation. String compilation is enabled for the two pinned inputs in isolated realms.
+- [The await using loop discrepancy](using-constant-difference.mjs) stays outside matched coverage. The pinned Node.js 25.2.1 ignores a write inside the loop body. A bounded probe on Node.js 26.15.1 rejects the write with a TypeError. Both engines reject the write in the update expression of a classic loop.
+- [Nested resource bindings](../lean/Test262UsingShadowLoop.lean) keep inner and outer references distinct across the update expression and release resources in reverse order within each scope.
+- [Thenable disposal](../lean/Test262UsingThenJobs.lean) follows the `then` lookup, job, `await` resumption and final report. Pending and rejected completions cannot produce the successful trace.
 - [Generator resource lifetime](../lean/Test262GeneratorResourceLaws.lean) keeps the disposal method across suspensions. The generator can yield with the resource still live. Scope exit calls the captured method once and the async path waits for cleanup.
 - [Boolean calls and Number predicates](../lean/Test262ScalarArgument.lean) cover ordinary truthiness, boxed primitives and static checks without coercion. Dynamic compilation requires an exact script and harness match for two cases, direct `eval("var x")` and an empty `Function` constructor. The model assumes an unmodified realm without HTMLDDA.
 - [String to Number](../lean/Test262NumberSpelling.lean) follows source string assembly, whitespace, signs and Infinity. Decimal conversion rounds coefficients below 10²⁰ with ties to even and handles exponents such as 10000 without constructing the full power.
@@ -235,6 +251,34 @@ The [callback proof](../lean/Test262TypedCallback.lean) quantifies over the muta
 - [Date format patterns](../lean/Test262DatePattern.lean) replay both
   matches on the same regular expression, with separate Date objects.
   Only the local date string case needs the UTC assumption.
+- [Time zone patterns](../lean/Test262DatePatternZone.lean) cover UTC
+  with or without a display name. If present, the name must be nonempty
+  and contain no line terminator. The theorem allows different names at
+  different instants and includes counterexamples for the excluded cases.
+  The engine check verifies each prefix and suffix in a fresh realm.
+- [Expanded negative zero years](../lean/Test262DateYearZero.lean)
+  must fail both ISO parsing and construction. This proof covers
+  otherwise conforming strings with the forbidden `-000000` year.
+- [Epoch round trips](../lean/Test262DateRoundTrip.lean) have an ISO
+  proof and a conditional English display proof under UTC. The latter
+  assumes that native Date.parse accepts its own display and agrees
+  with the independent weekday, calendar and clock decoder. The engine
+  probe is specific to the epoch.
+- [String match position](../lean/Test262StringPatternCursorRun.lean) tracks a single RegExp across repeated matches. It checks `lastIndex` after an explicit write and after each run, including the reset for global matching and preservation for an ordinary non-sticky pattern.
+- [Object patterns](../lean/Test262StringPatternObjectCall.lean) track the absence of a custom match or search hook, allocation of the RegExp and the order of string conversion. Abrupt conversion preserves the thrown value and the updated heap.
+- [String matching](../lean/Test262StringPatternMatchRun.lean) checks the returned array and each element, including loops that rerun the match on every access. For non-Unicode patterns the scanner proves when an escaped space can be treated as a literal space.
+- [String search dispatch](../lean/Test262StringPatternSearchRun.lean) follows `Symbol.search` on a RegExp and pattern construction for primitives. The checks include `lastIndex` restoration between two uses of a stored global pattern, a boxed receiver and comparison of the resulting positions.
+- [Borrowed pattern methods](../lean/Test262StringPatternBorrowCall.lean) track the receiver through Boolean wrappers and Number prototype lookups, including rounded integers and a checked conversion back to digits.
+- [Replacement templates](../lean/Test262StringPatternTemplateCall.lean) evaluate string concatenation before `@@replace` and retain the unmatched part of a two-digit capture reference when only its first digit names a capture.
+- [Replacement callbacks](../lean/Test262StringPatternCallbackFunction.lean) create an arguments object at each call and read the indexed capture strings back in the order used by the function.
+- [Replacement coercion](../lean/Test262StringPatternOrderEffects.lean) keeps the heap at the first exception when converting the receiver, search value or replacement. Uninitialized `var` bindings are read in declaration order.
+- [String factories](../lean/Test262StringCodesNumeric.lean) distinguish 16-bit reduction in `fromCharCode` from the exact integer and range checks in `fromCodePoint`. Argument conversion stops at the first exception and retains earlier effects.
+- [UTF-16 round trips](../lean/Test262StringCodeUnitsCore.lean) read the first code unit of `String.fromCharCode(x)` and prove agreement with `ToUint16(x)` for every binary64 input.
+- [Saved String methods](../lean/Test262StringCodeAliasDelete.lean) retain their identity and call behavior after deletion from `String`. The proof also follows the constructor error into the original catch block.
+- [An unrelated throwing getter](../lean/Test262StringCodeGetterSetup.lean) remains installed on its target. The checked factory call throws during argument conversion without dispatching that getter.
+- [Signed zero](../lean/Test262StringCodeZeroRun.lean) checks the character code and the sign of its reciprocal independently. Division here requires a signed zero denominator.
+- [Rebound coercion hooks](../lean/Test262StringCodeHooksShift.lean) prove when an unsigned shift throws during conversion, including the thrown value and the order of the hooks.
+- [String.raw](../lean/ObjectStringRawEffects.lean) snapshots length, performs the indexed reads and conversions in order, and preserves the state at the first throw. A substitution beyond the last gap has no effect after argument evaluation.
 - [Date constants](../lean/Test262DateConstants.lean) check the ten dateConstants.js declarations against the year boundaries and the TimeClip limits. The harness text is bound to the source proof, with shadowed names rejected.
 - [Date construction](../lean/Test262DateAppearance.lean) follows argument evaluation and allocation in the UTC host, then checks the object tag, prototype, constructor and type observations for each row.
 - [Nonenumerable indices](../lean/Test262ArrayHiddenIndex.lean) follow array getter definitions through the length update and subsequent enumeration, with an enumerable control.
@@ -255,6 +299,16 @@ The [callback proof](../lean/Test262TypedCallback.lean) quantifies over the muta
 - [Proxy deletion](../lean/Test262ProxyRemove.lean) separates the Boolean
   returned by the internal method from the strict delete operator's
   TypeError. Reflect exposes the Boolean directly in either mode.
+- [Proxy descriptor checks](../lean/Test262ProxyInspect.lean) follow the
+  target's actual descriptor across the trap, the helper's write and
+  restoration, and a subsequent read after deletion.
+- [Proxy key enumeration](../lean/Test262ProxyNames.lean) follows the
+  trap order for numeric keys, ordinary names and symbols. A duplicate
+  key or a missing non-configurable key cannot pass validation.
+- [Revoked callable proxies](../lean/Test262ProxyRevoke.lean) preserve
+  the realm of the resulting TypeError. The strict driver evaluates a
+  separate non-strict Script in a fresh realm. Its invocation is outside
+  strict tail position and does not establish tail-call optimization.
 - [Proxy prototype checks](../lean/Test262ProxyLineage.lean) follow the chain starting from a proxy argument and distinguish a matching prototype from a null terminator.
 - [Proxy key lists](../lean/ObjectProxyKeyList.lean) validate each key as soon as it is read. The descriptor map skips a key when the descriptor trap reports `undefined`.
 - [Proxy descriptor traces](../lean/ObjectOwnDescriptorEffects.lean) record the key snapshot before the per-key lookups. Each proxy trap sees the state left by earlier calls.
@@ -291,6 +345,29 @@ The [callback proof](../lean/Test262TypedCallback.lean) quantifies over the muta
   a throw remain visible after the exception is caught.
 - [Error prototype observations](../lean/Test262ErrorPrototype.lean)
   track inherited and own properties and the property helper's checks.
+- [Error.isError](../lean/Test262ErrorIdentity.lean) checks the internal
+  error brand across realms. Copying properties, tags or a prototype
+  cannot create the brand. Only the pinned empty function constructor
+  example permits dynamic strings in its isolated secondary realm.
+- [Error cause and message properties](../lean/Test262ErrorCause.lean)
+  cover Error, AggregateError and the native error families. Replaying
+  each property probe includes checking its descriptor and the
+  observable changes left by the helper.
+- [Error initialization order](../lean/Test262ErrorSequence.lean)
+  verifies the order of message conversion and cause lookup. A throwing
+  trap or getter propagates its original exception before later effects.
+- [AggregateError fields](../lean/Test262AggregateFields.lean) distinguish an omitted message from text obtained through conversion. The checks cover the instance descriptors and the inherited `name` and `message` fields, including the absence of `errors` on the prototype.
+- [AggregateError construction](../lean/Test262AggregateTargetBuild.lean) follows prototype lookup on an explicit new target, including a proxy trap and fallback to the constructor’s realm. Only the pinned fallback case can construct a function from source.
+- [AggregateError iteration](../lean/Test262AggregateIterDrain.lean) follows iterator acquisition, repeated steps and reads of each value through publication of a fresh `errors` array. The success proof covers dense arrays of arbitrary permitted length. Failure cases track the last observable step and verify that later operations do not run.
+- [Error stack accessors](../lean/Test262StackAccess.lean) use the [Stage 3 proposal](https://tc39.es/proposal-error-stack-accessor/) of May 21, 2026. The proposal puts a getter and setter on `Error.prototype`. The pinned runtime puts an accessor on the instance. We verify the precise failure in each mode and exclude all such scripts from matched coverage.
+- [Error stack descriptors and enumeration](../lean/Test262StackProbe.lean) follow the prototype chain of native errors, check JSON serialization and `Object.assign`, and track the first failing assertion on engines with an own `stack` accessor.
+- [Native stack receivers](../lean/Test262StackNative.lean) separate an error's internal brand from its property lookup. Subclasses, alternate `newTarget` prototypes, inherited errors and own properties are checked for arbitrary stack strings.
+- [Stack getter receivers](../lean/Test262StackGetter.lean) include a cross-realm error and a proxy. On the pinned engine the descriptor lookup fails before creating the second realm.
+- [Stack setter guards](../lean/Test262StackGuard.lean) check the string requirement before invoking an own setter. The proof follows failed writes to non-extensible objects and retains the heap at the point of an exception.
+- [Stack data descriptors](../lean/Test262StackData.lean) handle new and existing properties on native and ordinary receivers. The property helper checks attributes, tries writes and restores or deletes the property.
+- [Borrowed stack accessors](../lean/Test262StackBorrow.lean) check which realm supplies the `TypeError` constructor, then follow ordinary assignments and deletion through restoration of the original heap.
+- [Stack setter targets](../lean/Test262StackTable.lean) retain the identities of the constructed errors and their distinct prototypes. Each descriptor probe restores the complete heap before the next iteration.
+- [Stack setter proxies](../lean/Test262StackProxySetter.lean) trace a rejected define, a thrown trap value and a second target update. The pinned engine lacks the prototype setter, so all four Scripts are counted as differences.
 - [Global function bindings](../lean/Test262NumericBinding.lean) check the name, length and descriptors of numeric built-ins. The model follows deletion and restoration, checks enumeration and proves why invoking these functions with `new` throws.
 - [Typed views in concat](../lean/Test262ArrayViewConcat.lean) check indexed copies, retained holes, unsigned conversions and exact floating-point storage. Both scripts use `Math.pow` for their divisors. Their proofs explicitly require a representable remainder, so the two results remain diagnostics.
 - [Sorting after an exception](../lean/Test262ArraySortAbort.lean) checks the first thrown value, the inherited getter and the absence of later writes. The comparison tests require enough calls to reach the throw. A getter that throws during collection needs no such assumption.
@@ -466,6 +543,31 @@ formatting, addition and comparison. Both conversions lose precision.
 The exact sum increases by 1,000 ns, yet the new object has the same
 stored components as the original and compares equal with positive zero.
 The independent observer derives both rounds from the operand coordinates.
+
+The [rounding increment helper](../lean/Test262TemporalCoercion.lean)
+runs seven calls on one receiver. The proof distinguishes a failed
+ToNumber from an out-of-range result. The empty object falls back to
+the inherited toString method. The observer's valueOf getter allocates
+a function that returns 2, and both normal results satisfy all ten
+duration assertions. The native trace checks both early exits and the
+ordering of the two observer events relative to the four option reads.
+
+The [cross-unit rounding proofs](../lean/Test262TemporalCarry.lean)
+use the calendar distance between neighboring month boundaries.
+For a time carry the proof reconstructs the resulting UTC endpoint
+before splitting it into years, months, days and time. A carry of
+one nanosecond can change the year. The native trace also checks
+the four option reads and fresh identities for every lexical block.
+
+The [exact calendar windows](../lean/ObjectTemporalAlignedWindow.lean) keep the year, month or week when the next smaller field is zero. This uses the [ECMA-262 Temporal change](https://github.com/tc39/ecma262/commit/1f4e6717ef23fc0401cbc6caca1f0bfbeb7be2ed) identified in [issue 3316](https://github.com/tc39/proposal-temporal/issues/3316#issuecomment-4595396348). A [one-week counterexample](../lean/ObjectTemporalAlignedKernel.lean) shows why checking only the day field would give an extra day when rounding to the nearest day. The start of the interval must include the whole week. The proof handles nonzero, unclipped ISO differences with representable bounds, including day rounding in UTC. [All nine modes](../lean/Test262TemporalAlignedProgram.lean) use the same endpoint proof while evaluating each call and checking all ten fields of the fresh result in order.
+
+The [calendar slot](../lean/Test262TemporalSlotGuard.lean) separates `Get(bag, "calendar")` from access to the resulting object's internal calendar. The helper installs two distinct throwing getters on each of five ISO objects. Either public lookup would call its getter. [Callback execution](../lean/Test262TemporalSlotHelper.lean) instead uses the initialized slot for conversion, including the date nested inside `relativeTo`. The proof projects the helper's private allocations into first-use order because the closed callback cannot access the private array. This covers ISO dates and UTC, including [duration comparison, rounding and whole-second totals](../lean/Test262TemporalSlotRelative.lean). A second engine run intercepts the actual helper and verifies getter descriptors, argument identities, outer calendar reads and returned values.
+
+The [leap-second conversions](../lean/ObjectTemporalLeapKernel.lean) distinguish an ISO clock from a numeric property bag and from a UTC offset annotation. String parsing maps `60` to `59`. A clock field in an object may be constrained or rejected. Plain dates, year-months and month-days skip that key. [Script proofs](../lean/Test262TemporalLeapProgram.lean) follow the same object through successive calls and retain its identity on exceptional exits. The second native run traces the actual property reads and checks the prototype and identity of every returned error.
+
+The [Temporal conversion proofs](../lean/Test262TemporalFastInvoke.lean) cover `ZonedDateTime` to `Instant`, `PlainDateTime` to `PlainDate` or `PlainTime`, and `PlainDate` to midnight. The [accessor installation](../lean/ObjectTemporalFastDefine.lean) gives each observed property its own getter and proves that ordinary access would dispatch it. The conversion selects internal slots even after a competing comparison operand is allocated. In a second native realm the observer wraps every getter as it is defined and requires zero calls.
+
+The [epoch conversion proofs](../lean/ObjectTemporalEpochKernel.lean) recover the local date, subday fields and original nanoseconds at a fixed offset. [Calls](../lean/Test262TemporalEpochProgram.lean) retain the original object through both comparison directions, transfer a local clock to a different date or reconstruct a signed difference. The second realm cross-checks the day boundary using UTC midnight and integer arithmetic.
 
 The [precision option proofs](../lean/Test262TemporalPrecisionCall.lean) cover `since` and `until` for six ISO or UTC families. They distinguish omitted and undefined options from literals and arrow functions. [Increment validation](../lean/ObjectTemporalPrecisionStep.lean) truncates the binary64 value before checking divisibility. Calendar units with an increment of one use the calendar difference model. Larger increments use an exact scale or a short sequence of whole months. Each comparison runs on the heap returned by the preceding one. In a separate realm, [the observer](temporal-precision.mjs) records fresh duration identities, option shapes and the asserted fields.
 
@@ -1176,6 +1278,15 @@ The [diagnostic inventory](diagnostics.json) pins the digest of each source. The
 - [Approximation policies](../lean/Test262MathApprox.lean) separate 19 fixed logarithm cases from nine calls to `hypot`, `log10`, `log2` and `pow` whose assertions depend on the chosen approximation. The proof characterizes exactly which outputs let each script pass. It proves success for a reference policy and identifies the first failure for a policy one representable value higher. The [observer](math-approx.mjs) runs each original script first. A fresh realm traces calls and another applies the perturbation as a control. All four files remain diagnostics.
 - [Finite differences with Math.sin](../lean/Test262SineAccuracy.lean) give a conditional result. The proof characterizes both outcomes over the permitted host approximations, including equality at the threshold. An [independent trace](sine-accuracy.mjs) compares four actual results with the Script's comparison against 1/65536 and records the outcome for each mode.
 - [Clock readings](../lean/Test262TemporalClock.lean) characterize the comparison of two `Date.now()` results with `Temporal.Now.instant().epochNanoseconds / 1000000n`. The [host hook](https://tc39.es/proposal-temporal/#sec-hostsystemutcepochnanoseconds) supplies three inputs. Ordered readings with a nonnegative middle sample suffice. A backward clock can fail either bound. Even three equal readings one nanosecond before 1970 can fail, because milliseconds are rounded down while [BigInt division](https://tc39.es/ecma262/multipage/ecmascript-data-types-and-values.html#sec-numeric-types-bigint-divide) truncates toward zero. The [observer](temporal-clock.mjs) compares each run with the exact values it stored. No clock trace is assumed across executions.
+- [Proxy enumeration](../lean/Test262ProxyEnumerate.lean) depends on
+  the order of keys in `for-in`. Swapping the first two keys breaks the
+  assertion. The `for-of` and manual iterator checks are independent of
+  this choice. The diagnostic is excluded from conformance coverage.
+- [Paired Date clock readings](../lean/Test262DateClockPair.lean)
+  compare fourteen direct calls with fourteen zero-argument constructions.
+  Assuming UTC and native parsing of the displayed strings, readings
+  within one second pass. A two-second separation refutes the first
+  assertion. The observer checks the original and three controlled gaps.
 - [TypedArray enumeration](../lean/Test262ForInResize.lean) checks a fixed-length view over a resizable buffer. The [ES2025 ordering rule](https://tc39.es/ecma262/2025/multipage/ecmascript-language-statements-and-declarations.html#sec-enumerate-object-properties) exempts TypedArrays from the ordinary iterator order. The proof gives both a successful `012` trace and a permitted `021` counterexample. The [observer](for-in-resize.mjs) runs each mode in pristine and instrumented realms.
 - [Native function rendering](../lean/Test262AsyncRendering.lean) examines twelve sources involving bound functions, proxies and symbol names. A permitted spelling can fall outside the pinned matcher. The [observer](async-rendering.mjs) checks the grammar witnesses and the actual rendering separately.
 - [Iterator limit validation](../lean/ObjectIteratorLimit.lean) distinguishes the [ES2025 rule](https://tc39.es/ecma262/2025/multipage/control-abstraction-objects.html#sec-iterator.prototype.drop) from the draft rules for [drop](https://tc39.es/ecma262/multipage/control-abstraction-objects.html#sec-iterator.prototype.drop) and [take](https://tc39.es/ecma262/multipage/control-abstraction-objects.html#sec-iterator.prototype.take). The draft rejects finite values above `Number.MAX_SAFE_INTEGER` before getting `next`. Infinity still passes. [Six diagnostic receipts](../lean/Test262IteratorGuard.lean) require every assertion to pass under the draft and locate the first failed assertion under ES2025. The [native observer](iterator-edition.mjs) checks the exact failure in a fresh realm, then records the calls in a second realm. [The boundary probe](https://github.com/kazhiramatsu/javascript-lean/actions/runs/52201005546) covers both pinned engines. These diagnostics stay outside proof coverage.
@@ -1194,6 +1305,8 @@ The [diagnostic inventory](diagnostics.json) pins the digest of each source. The
 - [DataView](../lean/Test262DataViewEdition.lean) gives a successful resize schedule in which the buffer remains attached but the view is out of bounds. The [2025 byteLength](https://tc39.es/ecma262/2025/multipage/structured-data.html#sec-get-dataview.prototype.bytelength) and [byteOffset](https://tc39.es/ecma262/2025/multipage/structured-data.html#sec-get-dataview.prototype.byteoffset) getters throw TypeError. The [draft getters](https://tc39.es/ecma262/multipage/structured-data.html#sec-get-dataview.prototype.bytelength) and the pinned tests expect +0. The diagnostic checks the live length and attachment independently of the engine's exception message.
 - [Detached DataViews](../lean/Test262DataViewDetachEdition.lean) reproduce the same edition difference for a different reason. A successful transfer detaches the fixed buffer. Each getter throws TypeError in the 2025 edition. The runner checks that exactly one transfer succeeded, the buffer is detached with length zero, the view still references it and the getter throws again.
 - [Promise.try](../lean/Test262PromiseTryBoundary.lean) distinguishes the order in the [2025 algorithm](https://tc39.es/ecma262/2025/multipage/control-abstraction-objects.html#sec-promise.try) from [the draft](https://tc39.es/ecma262/multipage/control-abstraction-objects.html#sec-promise.try). A callback returns an existing native promise with the same constructor. The 2025 algorithm creates a fresh wrapper. The draft calls the callback first and reuses the promise in this case. The proof covers the base constructor and a simple forwarding subclass.
+- [Dictionary method properties](../lean/Test262PromiseDictionarySurfaceRun.lean) cover descriptors, length, names and construction failure. The standard `Promise.try` descriptor is additionally checked in two native realms through the final deletion.
+- [Promise capability construction](../lean/Test262PromiseDictionaryGateBoundary.lean) checks the constructor and the executor before reading `resolve`. The checkpoint trace stops at the first abrupt completion.
 - [Abrupt combinator calls](../lean/Test262PromiseFlowPost.lean) can leave an unobserved rejected result even after the iterator and the reaction queue finish. The observer requires one host event and checks its reason, including the saved error object where available. One Script throws an unbound `err` and must produce a ReferenceError. Another observes a rejection from the aggregate promise, distinct from the four inputs.
 - [Independent Promise reactions](../lean/Test262PromiseTail.lean) may report success from the second handler while the first has already rejected a different child. The diagnostic observes the actual parent and both children with V8 promise hooks, verifies that the first child is unhandled, and checks the callback counters and `$DONE`. A separate cleanup trace follows species construction and the final result of `finally`. Only the cleanup case without residual rejection contributes to matched coverage.
 - [Sorting a singleton](../lean/Test262ArraySortShort.lean) distinguishes [ES2025](https://tc39.es/ecma262/2025/multipage/indexed-collections.html#sec-array.prototype.sort) and [ES2026](https://tc39.es/ecma262/2026/multipage/indexed-collections.html#sec-array.prototype.sort) from the [newer draft](https://tc39.es/ecma262/multipage/indexed-collections.html#sec-array.prototype.sort). The same receiver has a getter and a setter at index zero. The published algorithms read and write it. The draft returns immediately after the length check. The [observer](array-sort-short.mjs) checks the unmodified Script and collects an independent accessor trace in a fresh realm.
@@ -1380,6 +1493,8 @@ The [`Iterator.prototype.join` proof](../lean/Test262IteratorJoin.lean) counts r
 [Collecting zipped rows](../lean/ObjectIteratorZipConsumer.lean) threads the heap through each resumed iterator and the consuming `Array.from`. The [observations](../lean/Test262IteratorZipRowsObserve.lean) distinguish key order, data descriptors and getter effects when a source deletes or changes properties.
 
 [Acquiring inputs for joint iteration](../lean/Test262IteratorZipOpenRun.lean) separates a failed outer step from a failure while obtaining an inner iterator. The proofs retain the original thrown value and the heap after the required closes, including the effects of user-defined return methods.
+
+The pinned Node.js versions also lack `Promise.allKeyed` and `Promise.allSettledKeyed`. Their [separate manifest](promise-unavailable.mjs) binds the exact Script digest, feature list, includes and flags for each proof without a native observation. The [Await Dictionary draft](https://tc39.es/proposal-await-dictionary/) supplies the combinator algorithms.
 
 The pinned Node.js versions lack `Iterator.prototype.join`, `Iterator.zip` and `Iterator.zipKeyed`. The [proposal list](iterator-unavailable.mjs) records the exact paths and harness requirements that may receive a kernel proof without an engine result. Both Script modes must pass. The main coverage figure excludes these files. The [method proofs](../lean/Test262IteratorDraft.lean) use [Iterator Join](https://tc39.es/proposal-iterator-join/) and [Joint Iteration](https://tc39.es/proposal-joint-iteration/) for the built-in descriptors and construction checks.
 

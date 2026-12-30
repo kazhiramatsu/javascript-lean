@@ -24,6 +24,8 @@ import { powerBoundaryProfile, validatePowerBoundary, observePowerBoundary } fro
 import { diagnoseSine } from "./sine-accuracy.mjs";
 import { runActivationFault, checkActivationFault } from "./activation-fault.mjs";
 import { iteratorEdition, observeIteratorEdition, validateIteratorEdition } from "./iterator-edition.mjs";
+import { validateClockPair, observeClockPair } from "./date-clock-pair.mjs";
+import { proxyOrderProfile, validateProxyOrder, observeProxyOrder } from "./proxy-enumerate.mjs";
 import { resizeOrderProfile, validateResizeOrder, observeResizeOrder } from "./for-in-resize.mjs";
 import { closedProfile, validateClosed, observeClosed } from "./private-closed.mjs";
 import { validateAsyncAtomicRace, observeAsyncAtomicRace } from "./async-atomic-race.mjs";
@@ -147,6 +149,8 @@ export const diagnosticTemplates = Object.freeze({
   iteratorDraftEffects: "IteratorDraftEffects",
   iteratorDraftGetter: "IteratorDraftGetter",
   iteratorDraftLimit: "IteratorDraftLimit",
+  dateClockPair: "DateClockPair",
+  [proxyOrderProfile]: "ProxyEnumerate",
   [resizeOrderProfile]: "ForInResize",
   [closedProfile]: "ClassPrivateClosedStrict",
   [renderingProfile]: "AsyncRendering",
@@ -204,7 +208,7 @@ export const diagnosticTemplates = Object.freeze({
 export function diagnosticReason(profile) {
   assert.ok(Object.hasOwn(diagnosticTemplates, profile));
   if (profile === iteratorPowerProfile || profile === privateExponentProfile || profile === powerBoundaryProfile || profile === "sineAccuracyDiagnostic") return "Implementation-defined approximation";
-  if (profile === resizeOrderProfile) return "Enumeration order";
+  if (profile === resizeOrderProfile || profile === proxyOrderProfile) return "Enumeration order";
   if (profile === "annexDuplicate") return "Global binding";
   if (profile === "annexGlobalCompletion" || profile === "annexScriptCompletion") return "Declaration completion";
   if (profile === "blockSwitchResult") return "Switch completion";
@@ -213,6 +217,7 @@ export function diagnosticReason(profile) {
     templateDisplayProfile, arrowTemplateProfile, regExpStatementRenderingProfile].includes(profile)) {
     return "Implementation-defined rendering";
   }
+  if (profile === "dateClockPair") return "Host assumption";
   if (profile === "bufferLimit") return "Host assumption";
   if (profile === "typedJoinFormat") return "Host assumption";
   if (profile === "typedLocaleResize") return "Host assumption";
@@ -308,6 +313,8 @@ export function validateDiagnostic(row, profile) {
   if (profile === "annexScriptCompletion") return validateAnnexScriptCompletion(row);
   if (profile === "blockSwitchResult") return validateSwitch(row);
   if (iteratorEdition(profile)) return validateIteratorEdition(row,profile);
+  if (profile === "dateClockPair") return validateClockPair(row,profile);
+  if (profile === proxyOrderProfile) return validateProxyOrder(row,profile);
   if (profile === resizeOrderProfile) return validateResizeOrder(row,profile);
   if (profile === closedProfile) return validateClosed(row);
   if (profile === renderingProfile) return validateRendering(row,profile);
@@ -367,6 +374,7 @@ const promiseOrEdition = c =>
   c.profile !== "arraySparseExit" &&
   c.profile !== "arraySparseProxy" &&
   c.profile !== "arraySparseSplice" &&
+  c.profile !== "dateClockPair" &&
   c.profile !== "mathApprox" &&
   c.profile !== "arrayJoinNumbers" &&
   c.profile !== "typedSetSameGrow" &&
@@ -387,7 +395,7 @@ const promiseOrEdition = c =>
   c.profile !== regExpLiteralRenderingProfile &&
   c.profile !== regExpStatementRenderingProfile &&
   c.profile !== templateDisplayProfile && c.profile !== arrowTemplateProfile && c.profile !== sortShortProfile && c.profile !== "blockSwitchResult" && c.profile !== "annexScriptCompletion" && c.profile !== "annexGlobalCompletion" && c.profile !== "annexDuplicate" &&
-  !iteratorEdition(c.profile) && c.profile !== resizeOrderProfile && c.profile !== closedProfile && c.profile !== renderingProfile && c.profile !== clockProfile &&
+  !iteratorEdition(c.profile) && c.profile !== proxyOrderProfile && c.profile !== resizeOrderProfile && c.profile !== closedProfile && c.profile !== renderingProfile && c.profile !== clockProfile &&
   c.profile !== iteratorPowerProfile && c.profile !== powerBoundaryProfile && c.profile !== privateExponentProfile && c.profile !== "sineAccuracyDiagnostic" && c.profile !== "temporalClock" && c.profile !== "moduleOrderEdition" && !importRefusal(c.profile) && !stringEdition(c.profile) &&
   !regExpPairEdition(c.profile);
 
@@ -457,6 +465,8 @@ export function observeDiagnosticSelection(all,harness) {
     + observeImportScripts(all.filter(c => c.profile === clockProfile),harness)
     + observeActive(all.filter(c => importRefusal(c.profile)),harness,true)
     + observeIteratorEdition(all.filter(c => iteratorEdition(c.profile)),harness)
+    + all.filter(c=>c.profile === "dateClockPair").reduce((n,c)=>n+observeClockPair(c,harness),0)
+    + observeProxyOrder(all.filter(c => c.profile === proxyOrderProfile),harness)
     + observeResizeOrder(all.filter(c => c.profile === resizeOrderProfile),harness)
     + observeRegExpStatementRendering(all.filter(c => c.profile === regExpStatementRenderingProfile),harness)
     + observeTemplateDisplay(all.filter(c => c.profile === templateDisplayProfile),harness)

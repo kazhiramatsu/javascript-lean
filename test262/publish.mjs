@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { diagnosticProfile, diagnosticReason } from "./diagnostics.mjs";
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { usingConstantDifference } from "./using-constant-difference.mjs";
 import { disposeDifference } from "./async-dispose.mjs";
 import { evalPaths, evalDifferences } from "./eval-arguments.mjs";
 import { wideDuration } from "./temporal-duration-limit.mjs";
@@ -26,6 +27,7 @@ import { annexNestedPath } from "./annex-local-alias.mjs";
 import { exportedResource } from "./module-resource.mjs";
 import { typedImmutableUint8Profile } from "./typed-immutable-uint8.mjs";
 import { uint8LimitDifference, uint8LimitPaths } from "./uint8-limit-difference.mjs";
+import { stackAccessProfile, stackAccessDiagnostic } from "./stack-access.mjs";
 import { emptySharedPath } from "./buffer-slice-difference.mjs";
 import { atomicLockFreePath } from "./atomic-lock-free-difference.mjs";
 import { atomicCapturedProfile, atomicCapturedPaths } from "./atomic-captured.mjs";
@@ -393,6 +395,14 @@ export function differences(summary, rows) {
       "| [`arg-length-near-integer-limit.js`](" + link + concatLimit + ") | " + limit[0].modes.join(", ") +
       " | Normal completion after catching the getter exception | Test262Error from assert.throws |");
   }
+  if (normal.some(r => r.path === usingConstantDifference)) {
+    lines.push("", "## Assignment to an await using loop variable", "",
+      "The [for-of test](" + link + usingConstantDifference + ") assigns to an immutable binding. " +
+      "The proof derives a TypeError, awaits cleanup, and closes the iterator before rejection. " +
+      "Node.js 25.2.1 silently ignores the write and fulfills the callback in both modes. " +
+      "The original assertion reports a Test262Error through $DONE. The observer checks the exact " +
+      "error and the absence of a return lookup. An independent control reads the binding after assignment.");
+  }
   const disposal = normal.filter(r => r.path === disposeDifference);
   if (disposal.length) {
     assert.equal(disposal.length,1);
@@ -600,6 +610,19 @@ export function differences(summary, rows) {
       "Node.js 25.2.1 throws TypeError on the first call in both modes. " +
       "An independent realm verifies the receiver, the empty argument list and the exact exception. This file earns no matched coverage.");
   }
+  const stack = normal.filter(r => stackAccessProfile(r.path));
+  if (stack.length) {
+    lines.push("", "## Error stack accessors", "",
+      stack.length + " scripts exercise the [Stage 3 draft](https://tc39.es/proposal-error-stack-accessor/) " +
+      "which installs an accessor on Error.prototype. The pinned engine installs an own accessor on fresh " +
+      "errors instead. Each observation checks the precise failure in both modes. These scripts are excluded from matched coverage.", "",
+      "| Upstream script | First failure | Diagnostic |", "| --- | --- | --- |");
+    for (const r of stack) {
+      const [type,message] = stackAccessDiagnostic(stackAccessProfile(r.path));
+      lines.push("| [" + r.path.split("/").at(-1) + "](" + link + r.path +
+        ") | " + type + " | `" + message + "` |");
+    }
+  }
   if (normal.some(r => r.path === atomicLockFreePath)) {
     lines.push("", "## Fractional atomic sizes", "",
       "The [size conversion](https://tc39.es/ecma262/multipage/structured-data.html#sec-atomics.islockfree) " +
@@ -747,8 +770,8 @@ export function differences(summary, rows) {
       "Lean proves normal completion. Node.js rejects the source during parsing.", "",
     "| Upstream source | Modes | Expected and proved | Node.js |", "| --- | --- | --- | --- |");
   for (const r of normal) {
-    if (typedImmutableUint8Profile(r.path) || uint8LimitDifference(r.path) || r.path === emptySharedPath || r.path === atomicLockFreePath || r.path === annexNestedPath || exportedResource(r.path) || atomicCapturedProfile(r.path) || atomicRevalidateDifference(r.path) || withResizeDifference(r.path) || deferredCallPath(r.path) || r.path === bindingPath || r.path === typedPath ||
-        r.path === disposeDifference || r.path === wideDuration || r.path === concatStepPath || r.path === uninitializedDelete || datePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
+    if (stackAccessProfile(r.path) || typedImmutableUint8Profile(r.path) || uint8LimitDifference(r.path) || r.path === emptySharedPath || r.path === atomicLockFreePath || r.path === annexNestedPath || exportedResource(r.path) || atomicCapturedProfile(r.path) || atomicRevalidateDifference(r.path) || withResizeDifference(r.path) || deferredCallPath(r.path) || r.path === bindingPath || r.path === typedPath ||
+        r.path === usingConstantDifference || r.path === disposeDifference || r.path === wideDuration || r.path === concatStepPath || r.path === uninitializedDelete || datePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
         r.path === concatLimit || environmentChange(r.path) || keyProfile(r.path) || changedProperty(r.path) ||
         publicationPath(r.path) || callTailPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || mathSumProfile(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
         proxyWithDiagnostics.has(r.path)) continue;
@@ -786,7 +809,7 @@ export function differences(summary, rows) {
   assert.equal(unavailable.reduce((n,r) => n + r.modes.length, 0), summary.unobserved.variants);
   lines.push("", "## No engine result", "",
     "The engine returned no usable result for four syntax checks, an asynchronous module cycle and an iterator close. " +
-      "The pinned engines also lack Iterator.prototype.join, Iterator.zip and Iterator.zipKeyed. " +
+      "The pinned engines also lack Iterator.prototype.join, Iterator.zip, Iterator.zipKeyed, Promise.allKeyed and Promise.allSettledKeyed. " +
       "CI checks the Lean proof only. These entries do not count as engine disagreements.", "",
     "| Upstream source | Expected and proved | Modes |", "| --- | --- | --- |");
   for (const r of unavailable) {
@@ -870,6 +893,8 @@ export function differences(summary, rows) {
         : r.reason === "Declaration completion"
           ? "All assertions pass. The final statement completes with the newly published global function in sloppy mode"
         : r.reason === "Switch completion" ? "Sloppy completion equals the published function. Strict completion is undefined."
+        : group === "dateClockPair" ? "Paired Date clock reads agree within one displayed second. A two-second gap fails the first assertion."
+        : group === "proxyEnumerate" ? "Proxy keys visited as 012. Swapping the first two breaks the for-in check while the iterator still returns the same values."
         : r.reason === "Enumeration order" ? "TypedArray indices visited as 012, another permitted order 021 fails the assertion"
         : r.path === "test/built-ins/Temporal/Now/instant/return-value-value.js"
           ? "Clock enclosure checked per sample. Rewinding or rounding before 1970 can invalidate it"

@@ -21,6 +21,21 @@ import Test262EvalBuiltin
 import Test262ErrorRender
 import Test262ErrorAbrupt
 import Test262ErrorPrototype
+import Test262ErrorIdentity
+import Test262ErrorCause
+import Test262ErrorSequence
+import Test262AggregateFields
+import Test262AggregateTarget
+import Test262AggregateIter
+import Test262StackAccess
+import Test262StackProbe
+import Test262StackNative
+import Test262StackGetter
+import Test262StackGuard
+import Test262StackData
+import Test262StackBorrow
+import Test262StackTable
+import Test262StackProxy
 import Test262MathSqrt
 import Lean.Data.Json
 
@@ -210,6 +225,222 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := ErrorPrototype.lex body | none
     let p ← ErrorPrototype.parse ts
     guard (ErrorPrototype.approved true p)
+    return kind
+  | ["errorIdentity"] => do
+    guard (headerOK header)
+    let .ok ts := ErrorIdentity.lex body | none
+    let p ← ErrorIdentity.parse ts
+    guard (ErrorIdentity.approved .base p)
+    return kind
+  | ["errorIdentityConstructor"] => do
+    guard (headerOK header)
+    let .ok ts := ErrorIdentity.lex body | none
+    let p ← ErrorIdentity.parse ts
+    guard (ErrorIdentity.approved .ctor p)
+    return kind
+  | ["errorIdentityCross"] => do
+    guard (headerOK header)
+    let .ok ts := ErrorIdentity.lex body | none
+    let p ← ErrorIdentity.parse ts
+    guard (ErrorIdentity.approved .cross p)
+    return kind
+  | ["errorIdentityDynamic"] => do
+    guard (headerOK header)
+    let .ok ts := ErrorIdentity.lex body | none
+    let p ← ErrorIdentity.parse ts
+    guard (ErrorIdentity.approved .dynamic p)
+    return kind
+  | ["errorCause"] => do
+    guard (headerOK header)
+    let .ok ts := ErrorCause.lex body | none
+    let p ← ErrorCause.parse ts
+    guard (ErrorCause.approved false p)
+    return kind
+  | ["errorCauseNative"] => do
+    guard (headerOK header)
+    let .ok ts := ErrorCause.lex body | none
+    let p ← ErrorCause.parse ts
+    guard (ErrorCause.approved true p)
+    return kind
+  | ["errorSequence"] => do
+    guard (headerOK header)
+    let .ok ts := ErrorSequence.lex body | none
+    let p ← ErrorSequence.parse ts
+    guard (ErrorSequence.approved false p)
+    return kind
+  | ["errorSequenceArray"] => do
+    guard (headerOK header)
+    let .ok ts := ErrorSequence.lex body | none
+    let p ← ErrorSequence.parse ts
+    guard (ErrorSequence.approved true p)
+    return kind
+  | ["aggregateFields"] => do
+    guard (headerOK header)
+    let .ok ts := AggregateFields.lex body | none
+    let p ← AggregateFields.parse ts
+    guard (AggregateFields.approved false p)
+    return kind
+  | ["aggregateFieldsProperty"] => do
+    guard (headerOK header)
+    let .ok ts := AggregateFields.lex body | none
+    let p ← AggregateFields.parse ts
+    guard (AggregateFields.approved true p)
+    return kind
+  | ["aggregateTarget"] => do
+    guard (headerOK header)
+    let .ok ts := AggregateTarget.lex body | none
+    let p ← AggregateTarget.parse ts
+    guard (AggregateTarget.approved false p)
+    return kind
+  | ["aggregateTargetEval"] => do
+    guard (headerOK header)
+    let .ok ts := AggregateTarget.lex body | none
+    let p ← AggregateTarget.parse ts
+    guard (AggregateTarget.approved true p)
+    return kind
+  | ["aggregateIter"] => do
+    guard (headerOK header)
+    let .ok ts := AggregateIter.lex body | none
+    let p ← AggregateIter.parse ts
+    guard (AggregateIter.approved .failures p)
+    return kind
+  | ["aggregateIterArray"] => do
+    guard (headerOK header)
+    let .ok ts := AggregateIter.lex body | none
+    let p ← AggregateIter.parse ts
+    guard (AggregateIter.approved .array p)
+    return kind
+  | ["aggregateIterOrder"] => do
+    guard (headerOK header)
+    let .ok ts := AggregateIter.lex body | none
+    let p ← AggregateIter.parse ts
+    guard (AggregateIter.approved .order p)
+    return kind
+  | ["stackAccessGet"] => do
+    guard (headerOK header)
+    let .ok ts := StackAccess.lex body | none
+    let p ← StackAccess.parse ts
+    guard (StackAccess.approved StackAccess.Mode.get p)
+    return kind
+  | ["stackAccessGetCtor"] => do
+    guard (headerOK header)
+    let .ok ts := StackAccess.lex body | none
+    let p ← StackAccess.parse ts
+    guard (StackAccess.approved StackAccess.Mode.getCtor p)
+    return kind
+  | ["stackAccessSet"] => do
+    guard (headerOK header)
+    let .ok ts := StackAccess.lex body | none
+    let p ← StackAccess.parse ts
+    guard (StackAccess.approved StackAccess.Mode.set p)
+    return kind
+  | ["stackAccessSetCtor"] => do
+    guard (headerOK header)
+    let .ok ts := StackAccess.lex body | none
+    let p ← StackAccess.parse ts
+    guard (StackAccess.approved StackAccess.Mode.setCtor p)
+    return kind
+  | ["stackAccessOwn"] => do
+    guard (headerOK header)
+    let .ok ts := StackProbe.lex body | none
+    let p ← StackProbe.parse ts
+    guard (StackProbe.approved StackProbe.Mode.own p)
+    return kind
+  | ["stackAccessNames"] => do
+    guard (headerOK header)
+    let .ok ts := StackProbe.lex body | none
+    let p ← StackProbe.parse ts
+    guard (StackProbe.approved StackProbe.Mode.names p)
+    return kind
+  | ["stackAccessProperty"] => do
+    guard (headerOK header)
+    let .ok ts := StackProbe.lex body | none
+    let p ← StackProbe.parse ts
+    guard (StackProbe.approved StackProbe.Mode.property p)
+    return kind
+  | ["stackAccessNative"] => do
+    guard (headerOK header)
+    let .ok ts := StackNative.lex body | none
+    let p ← StackNative.parse ts
+    guard (StackNative.approved true p)
+    return kind
+  | ["stackAccessForeign"] => do
+    guard (headerOK header)
+    let .ok ts := StackGetter.lex body | none
+    let p ← StackGetter.parse ts
+    guard (StackGetter.approved StackGetter.Mode.foreign p)
+    return kind
+  | ["stackAccessPlain"] => do
+    guard (headerOK header)
+    let .ok ts := StackGetter.lex body | none
+    let p ← StackGetter.parse ts
+    guard (StackGetter.approved StackGetter.Mode.plain p)
+    return kind
+  | ["stackAccessProxy"] => do
+    guard (headerOK header)
+    let .ok ts := StackGetter.lex body | none
+    let p ← StackGetter.parse ts
+    guard (StackGetter.approved StackGetter.Mode.proxy p)
+    return kind
+  | ["stackAccessGuard"] => do
+    guard (headerOK header)
+    let .ok ts := StackGuard.lex body | none
+    let p ← StackGuard.parse ts
+    guard (StackGuard.approved true p)
+    return kind
+  | ["stackAccessData"] => do
+    guard (headerOK header)
+    let .ok ts := StackData.lex body | none
+    let p ← StackData.parse ts
+    guard (StackData.approved true p)
+    return kind
+  | ["stackAccessOther"] => do
+    guard (headerOK header)
+    let .ok ts := StackData.lex body | none
+    let p ← StackData.parse ts
+    guard (StackData.approved false p)
+    return kind
+  | ["stackAccessBorrow"] => do
+    guard (headerOK header)
+    let .ok ts := StackBorrow.lex body | none
+    let p ← StackBorrow.parse ts
+    guard (StackBorrow.approved StackBorrow.Mode.cross p)
+    return kind
+  | ["stackAccessDelete"] => do
+    guard (headerOK header)
+    let .ok ts := StackBorrow.lex body | none
+    let p ← StackBorrow.parse ts
+    guard (StackBorrow.approved StackBorrow.Mode.delete p)
+    return kind
+  | ["stackAccessAssign"] => do
+    guard (headerOK header)
+    let .ok ts := StackBorrow.lex body | none
+    let p ← StackBorrow.parse ts
+    guard (StackBorrow.approved StackBorrow.Mode.assign p)
+    return kind
+  | ["stackAccessTable"] => do
+    guard (headerOK header)
+    let .ok ts := StackTable.lex body | none
+    let p ← StackTable.parse ts
+    guard (StackTable.approved true p)
+    return kind
+  | ["stackAccessFailure"] => do
+    guard (headerOK header)
+    let .ok ts := StackProxy.lex body | none
+    let p ← StackProxy.parse ts
+    guard (StackProxy.approved StackProxy.Mode.errors p)
+    return kind
+  | ["stackAccessAround"] => do
+    guard (headerOK header)
+    let .ok ts := StackProxy.lex body | none
+    let p ← StackProxy.parse ts
+    guard (StackProxy.approved StackProxy.Mode.around p)
+    return kind
+  | ["stackAccessPair"] => do
+    guard (headerOK header)
+    let .ok ts := StackProxy.lex body | none
+    let p ← StackProxy.parse ts
+    guard (StackProxy.approved StackProxy.Mode.pair p)
     return kind
   | ["mathSqrt"] => do
     guard (headerOK header)

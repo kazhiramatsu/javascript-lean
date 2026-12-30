@@ -26,6 +26,13 @@ import { durationStringSite, observeDurationString } from "./temporal-duration-s
 import { unitOrderSite, observeUnitOrder } from "./temporal-unit-order.mjs";
 import { resolutionSite, observeResolution } from "./temporal-resolution.mjs";
 import { wideSite, observeWide } from "./temporal-wide.mjs";
+import { coercionSite, observeCoercion } from "./temporal-coercion.mjs";
+import { carrySite, observeCarry } from "./temporal-carry.mjs";
+import { alignedSite, observeAligned } from "./temporal-aligned.mjs";
+import { slotSite, observeSlot } from "./temporal-slot.mjs";
+import { leapSite, observeLeap } from "./temporal-leap.mjs";
+import { fastSite, observeFast } from "./temporal-fast.mjs";
+import { epochSite, observeEpoch } from "./temporal-epoch-conversion.mjs";
 import { precisionSite, observePrecision } from "./temporal-precision.mjs";
 import { durationOperandSite, observeDurationOperand } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite, observeFractionalFields } from "./temporal-fractional-fields.mjs";
@@ -80,6 +87,15 @@ const profiles = {
   temporalUnitOrder: [],
   temporalResolution: ["temporalHelpers.js"],
   temporalWide: [],
+  temporalCoercion: ["temporalHelpers.js","compareArray.js"],
+  temporalCarry: ["temporalHelpers.js"],
+  temporalAligned: ["temporalHelpers.js"],
+  temporalSlot: ["compareArray.js","temporalHelpers.js"],
+  temporalLeap: [],
+  temporalLeapHelper: ["temporalHelpers.js"],
+  temporalFast: ["compareArray.js","temporalHelpers.js"],
+  temporalEpoch: [],
+  temporalEpochHelper: ["temporalHelpers.js"],
   temporalPrecision: [],
   temporalPrecisionHelper: ["temporalHelpers.js"],
   temporalPrecisionCompare: ["compareArray.js","temporalHelpers.js"],
@@ -184,6 +200,34 @@ export function temporalMetadata(row,profile) {
     const site = wideSite(path);
     assert.equal(site?.profile,profile,path);
     assert.deepEqual(row.features,site.features,path);
+  } else if (coercionSite(path) || profile === "temporalCoercion") {
+    const site = coercionSite(path);
+    assert.equal(site?.profile,profile,path);
+    assert.deepEqual(row.features,site.features,path);
+  } else if (carrySite(path) || profile === "temporalCarry") {
+    const site = carrySite(path);
+    assert.equal(site?.profile,profile,path);
+    assert.deepEqual(row.features,site.features,path);
+  } else if (alignedSite(path) || profile === "temporalAligned") {
+    const site = alignedSite(path);
+    assert.equal(site?.profile,profile,path);
+    assert.deepEqual(row.features,site.features,path);
+  } else if (slotSite(path) || profile === "temporalSlot") {
+    const site = slotSite(path);
+    assert.equal(site?.profile,profile,path);
+    assert.deepEqual(row.features,site.features,path);
+  } else if (leapSite(path) || profile === "temporalLeap" || profile === "temporalLeapHelper") {
+    const site = leapSite(path);
+    assert.equal(site?.profile,profile,path);
+    assert.deepEqual(row.features,site.features,path);
+  } else if (fastSite(path) || profile === "temporalFast") {
+    const site = fastSite(path);
+    assert.equal(site?.profile,profile,path);
+    assert.deepEqual(row.features,site.features,path);
+  } else if (epochSite(path) || profile === "temporalEpoch" || profile === "temporalEpochHelper") {
+    const site = epochSite(path);
+    assert.equal(site?.profile,profile,path);
+    assert.deepEqual(row.features,site.features,path);
   } else if (precisionSite(path) || profile === "temporalPrecisionCompare" || profile === "temporalPrecision" || profile === "temporalPrecisionHelper") {
     const site = precisionSite(path);
     assert.equal(site?.profile,profile,path);
@@ -259,7 +303,8 @@ export function temporalMetadata(row,profile) {
     assert.equal(path,"test/built-ins/Temporal/Now/plainTimeISO/toPlainTime-override.js",path);
     assert.deepEqual(row.features,["Temporal"],path);
   }
-  const helpers = profiles[profile];
+  const helpers = profile === "temporalCoercion" && coercionSite(path)?.compareFirst
+    ? ["compareArray.js","temporalHelpers.js"] : profiles[profile];
   if (["temporalRecord","temporalRecordHelper","temporalDelta","temporalRound","temporalRoundHelper"].includes(profile)) assert.deepEqual(row.features,["Temporal"],path);
   if (profile === "temporalCalendar") {
     const features = path.endsWith("/argument-propertybag-calendar-wrong-type.js")
@@ -479,6 +524,13 @@ if (process.argv[1] === entry) {
             observeDurationString(row,script,ctx,initialized(row));
           if (item.profile === "temporalResolution") observeResolution(row,script,initialized(row));
           if (item.profile === "temporalWide") observeWide(row,script,initialized(row));
+          if (item.profile === "temporalCoercion") observeCoercion(row,script,initialized(row));
+          if (item.profile === "temporalCarry") observeCarry(row,script,initialized(row));
+          if (item.profile === "temporalAligned") observeAligned(row,script,initialized(row));
+          if (item.profile === "temporalSlot") observeSlot(row,script,initialized(row));
+          if (item.profile === "temporalLeap" || item.profile === "temporalLeapHelper") observeLeap(row,script,initialized(row));
+          if (item.profile === "temporalFast") observeFast(row,script,initialized(row));
+          if (item.profile === "temporalEpoch" || item.profile === "temporalEpochHelper") observeEpoch(row,script,initialized(row));
           if (item.profile === "temporalUnitOrder") observeUnitOrder(row,script,initialized(row));
           if (["temporalPrecision","temporalPrecisionHelper","temporalPrecisionCompare"].includes(item.profile))
             observePrecision(row,script,initialized(row));

@@ -50082,6 +50082,31 @@
   ],
   "mathSum": [],
   "mathSumIterator": [],
+  "stackAccessGet": [],
+  "stackAccessGetCtor": [],
+  "stackAccessSet": [],
+  "stackAccessSetCtor": [],
+  "stackAccessOwn": [],
+  "stackAccessNames": [],
+  "stackAccessProperty": [],
+  "stackAccessNative": [],
+  "stackAccessForeign": [],
+  "stackAccessPlain": [],
+  "stackAccessProxy": [],
+  "stackAccessGuard": [],
+  "stackAccessData": [],
+  "stackAccessOther": [],
+  "stackAccessBorrow": [],
+  "stackAccessDelete": [],
+  "stackAccessAssign": [],
+  "stackAccessTable": [],
+  "stackAccessFailure": [],
+  "stackAccessAround": [],
+  "stackAccessPair": [],
+  "promiseDictionarySurface": [],
+  "promiseDictionarySurfaceProperty": [],
+  "promiseDictionarySurfaceConstruct": [],
+  "promiseDictionaryGate": [],
   "mathSumClose": [],
   "generatorResource": [
     "test/language/statements/using/initializer-disposed-at-end-of-generatorbody.js"
@@ -51003,5 +51028,555 @@
     "test/built-ins/Temporal/PlainDateTime/prototype/until/float64-representable-integer.js",
     "test/built-ins/Temporal/ZonedDateTime/prototype/since/float64-representable-integer.js",
     "test/built-ins/Temporal/ZonedDateTime/prototype/until/float64-representable-integer.js"
+  ],
+  "datePatternZone": [
+    "test/built-ins/Date/prototype/toString/format.js",
+    "test/built-ins/Date/prototype/toTimeString/format.js"
+  ],
+  "proxyInspect": [
+    "test/built-ins/Proxy/defineProperty/trap-is-missing-target-is-proxy.js"
+  ],
+  "proxyInspectHelper": [
+    "test/built-ins/Proxy/defineProperty/return-boolean-and-define-target.js",
+    "test/built-ins/Proxy/defineProperty/trap-is-null-target-is-proxy.js",
+    "test/built-ins/Proxy/defineProperty/trap-is-undefined.js",
+    "test/built-ins/Proxy/getOwnPropertyDescriptor/trap-is-missing-target-is-proxy.js",
+    "test/built-ins/Proxy/getOwnPropertyDescriptor/trap-is-null-target-is-proxy.js",
+    "test/built-ins/Proxy/getOwnPropertyDescriptor/trap-is-undefined-target-is-proxy.js",
+    "test/built-ins/Proxy/getOwnPropertyDescriptor/trap-is-undefined.js"
+  ],
+  "proxyInspectArray": [
+    "test/built-ins/Proxy/defineProperty/trap-is-undefined-target-is-proxy.js"
+  ],
+  "dateYearZero": [
+    "test/built-ins/Date/parse/year-zero.js",
+    "test/built-ins/Date/year-zero.js"
+  ],
+  "proxyNames": [
+    "test/built-ins/Proxy/ownKeys/trap-is-undefined.js"
+  ],
+  "proxyNamesArray": [
+    "test/built-ins/Proxy/ownKeys/trap-is-missing-target-is-proxy.js",
+    "test/built-ins/Proxy/ownKeys/trap-is-null-target-is-proxy.js",
+    "test/built-ins/Proxy/ownKeys/trap-is-undefined-target-is-proxy.js"
+  ],
+  "errorIdentity": [
+    "test/built-ins/Error/isError/bigints.js",
+    "test/built-ins/Error/isError/error-subclass.js",
+    "test/built-ins/Error/isError/errors.js",
+    "test/built-ins/Error/isError/fake-errors.js",
+    "test/built-ins/Error/isError/name.js",
+    "test/built-ins/Error/isError/non-error-objects.js",
+    "test/built-ins/Error/isError/primitives.js",
+    "test/built-ins/Error/isError/symbols.js"
+  ],
+  "errorIdentityConstructor": [
+    "test/built-ins/Error/isError/is-a-constructor.js"
+  ],
+  "errorIdentityCross": [
+    "test/built-ins/Error/isError/errors-other-realm.js"
+  ],
+  "errorIdentityDynamic": [
+    "test/built-ins/Error/isError/non-error-objects-other-realm.js"
+  ],
+  "temporalCoercion": [
+    "test/built-ins/Temporal/Instant/prototype/since/roundingincrement-wrong-type.js",
+    "test/built-ins/Temporal/Instant/prototype/until/roundingincrement-wrong-type.js",
+    "test/built-ins/Temporal/PlainDate/prototype/since/roundingincrement-wrong-type.js",
+    "test/built-ins/Temporal/PlainDate/prototype/until/roundingincrement-wrong-type.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/since/roundingincrement-wrong-type.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/until/roundingincrement-wrong-type.js",
+    "test/built-ins/Temporal/PlainTime/prototype/since/roundingincrement-wrong-type.js",
+    "test/built-ins/Temporal/PlainTime/prototype/until/roundingincrement-wrong-type.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/since/roundingincrement-wrong-type.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/until/roundingincrement-wrong-type.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/since/roundingincrement-wrong-type.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/until/roundingincrement-wrong-type.js"
+  ],
+  "dateRoundTrip": [
+    "test/built-ins/Date/parse/zero.js"
+  ],
+  "proxyRevoke": [
+    "test/built-ins/Proxy/revocable/tco-fn-realm.js"
+  ],
+  "errorCause": [
+    "test/built-ins/AggregateError/cause-property.js",
+    "test/built-ins/Error/cause_property.js",
+    "test/built-ins/Error/message_property.js"
+  ],
+  "errorCauseNative": [
+    "test/built-ins/NativeErrors/cause_property_native_error.js",
+    "test/built-ins/NativeErrors/message_property_native_error.js"
+  ],
+  "temporalCarry": [
+    "test/built-ins/Temporal/Instant/prototype/since/round-cross-unit-boundary.js",
+    "test/built-ins/Temporal/Instant/prototype/until/round-cross-unit-boundary.js",
+    "test/built-ins/Temporal/PlainDate/prototype/since/round-cross-unit-boundary.js",
+    "test/built-ins/Temporal/PlainDate/prototype/until/round-cross-unit-boundary.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/since/round-cross-unit-boundary.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/until/round-cross-unit-boundary.js",
+    "test/built-ins/Temporal/PlainTime/prototype/since/round-cross-unit-boundary.js",
+    "test/built-ins/Temporal/PlainTime/prototype/until/round-cross-unit-boundary.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/since/round-cross-unit-boundary.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/until/round-cross-unit-boundary.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/since/round-cross-unit-boundary.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/until/round-cross-unit-boundary.js"
+  ],
+  "errorSequence": [
+    "test/built-ins/AggregateError/message-tostring-abrupt-symbol.js",
+    "test/built-ins/AggregateError/message-tostring-abrupt.js",
+    "test/built-ins/Error/cause_abrupt.js"
+  ],
+  "errorSequenceArray": [
+    "test/built-ins/Error/constructor.js"
+  ],
+  "usingScope": [
+    "test/language/statements/using/block-local-closure-get-before-initialization.js",
+    "test/language/statements/using/block-local-use-before-initialization-in-declaration-statement.js",
+    "test/language/statements/using/block-local-use-before-initialization-in-prior-statement.js",
+    "test/language/statements/using/function-local-closure-get-before-initialization.js",
+    "test/language/statements/using/function-local-use-before-initialization-in-declaration-statement.js",
+    "test/language/statements/using/function-local-use-before-initialization-in-prior-statement.js",
+    "test/language/statements/using/global-closure-get-before-initialization.js",
+    "test/language/statements/using/using-allows-null-initializer.js",
+    "test/language/statements/using/using-allows-undefined-initializer.js"
+  ],
+  "usingScopeAsync": [
+    "test/language/statements/await-using/await-using-allows-null-initializer.js",
+    "test/language/statements/await-using/await-using-allows-undefined-initializer.js",
+    "test/language/statements/await-using/block-local-closure-get-before-initialization.js",
+    "test/language/statements/await-using/block-local-use-before-initialization-in-declaration-statement.js",
+    "test/language/statements/await-using/block-local-use-before-initialization-in-prior-statement.js",
+    "test/language/statements/await-using/function-local-closure-get-before-initialization.js",
+    "test/language/statements/await-using/function-local-use-before-initialization-in-declaration-statement.js",
+    "test/language/statements/await-using/function-local-use-before-initialization-in-prior-statement.js",
+    "test/language/statements/await-using/global-closure-get-before-initialization.js",
+    "test/language/statements/await-using/global-use-before-initialization-in-declaration-statement.js",
+    "test/language/statements/await-using/global-use-before-initialization-in-prior-statement.js",
+    "test/language/statements/await-using/syntax/await-using-allows-bindingidentifier.js"
+  ],
+  "usingCheckpoint": [
+    "test/language/statements/await-using/await-using-does-not-imply-await-if-not-evaluated.js",
+    "test/language/statements/await-using/await-using-implies-await-if-evaluated.js"
+  ],
+  "aggregateFields": [
+    "test/built-ins/AggregateError/message-undefined-no-prop.js",
+    "test/built-ins/AggregateError/prototype/errors-absent-on-prototype.js"
+  ],
+  "aggregateFieldsProperty": [
+    "test/built-ins/AggregateError/message-method-prop-cast.js",
+    "test/built-ins/AggregateError/message-method-prop.js",
+    "test/built-ins/AggregateError/prototype/message.js",
+    "test/built-ins/AggregateError/prototype/name.js"
+  ],
+  "stringPatternSearch": [
+    "test/built-ins/String/prototype/search/S15.5.4.12_A1_T6.js",
+    "test/built-ins/String/prototype/search/S15.5.4.12_A1_T7.js",
+    "test/built-ins/String/prototype/search/S15.5.4.12_A2_T1.js",
+    "test/built-ins/String/prototype/search/S15.5.4.12_A2_T2.js",
+    "test/built-ins/String/prototype/search/S15.5.4.12_A2_T3.js",
+    "test/built-ins/String/prototype/search/S15.5.4.12_A2_T4.js",
+    "test/built-ins/String/prototype/search/S15.5.4.12_A2_T5.js",
+    "test/built-ins/String/prototype/search/S15.5.4.12_A2_T6.js",
+    "test/built-ins/String/prototype/search/S15.5.4.12_A2_T7.js",
+    "test/built-ins/String/prototype/search/S15.5.4.12_A3_T1.js",
+    "test/built-ins/String/prototype/search/S15.5.4.12_A3_T2.js"
+  ],
+  "usingInvalid": [
+    "test/language/statements/using/throws-if-initializer-Symbol.dispose-property-is-null.js",
+    "test/language/statements/using/throws-if-initializer-Symbol.dispose-property-is-undefined.js",
+    "test/language/statements/using/throws-if-initializer-Symbol.dispose-property-not-callable.js",
+    "test/language/statements/using/throws-if-initializer-missing-Symbol.dispose.js",
+    "test/language/statements/using/throws-if-initializer-not-object.js"
+  ],
+  "usingInvalidAsync": [
+    "test/language/statements/await-using/throws-if-initializer-Symbol.asyncDispose-property-is-null.js",
+    "test/language/statements/await-using/throws-if-initializer-Symbol.asyncDispose-property-is-undefined.js",
+    "test/language/statements/await-using/throws-if-initializer-Symbol.asyncDispose-property-not-callable.js",
+    "test/language/statements/await-using/throws-if-initializer-Symbol.dispose-property-is-null.js",
+    "test/language/statements/await-using/throws-if-initializer-Symbol.dispose-property-is-undefined.js",
+    "test/language/statements/await-using/throws-if-initializer-Symbol.dispose-property-not-callable.js",
+    "test/language/statements/await-using/throws-if-initializer-missing-both-Symbol.asyncDispose-and-Symbol.dispose.js",
+    "test/language/statements/await-using/throws-if-initializer-not-object.js"
+  ],
+  "aggregateTarget": [
+    "test/built-ins/AggregateError/newtarget-is-undefined.js",
+    "test/built-ins/AggregateError/newtarget-proto-custom.js",
+    "test/built-ins/AggregateError/newtarget-proto.js"
+  ],
+  "aggregateTargetEval": [
+    "test/built-ins/AggregateError/newtarget-proto-fallback.js"
+  ],
+  "usingOrder": [
+    "test/language/statements/using/multiple-resources-disposed-in-reverse-order.js",
+    "test/language/statements/using/puts-initializer-on-top-of-disposableresourcestack-multiple-bindings.js",
+    "test/language/statements/using/puts-initializer-on-top-of-disposableresourcestack-subsequent-usings.js"
+  ],
+  "usingOrderAsync": [
+    "test/language/statements/await-using/multiple-resources-disposed-in-reverse-order.js",
+    "test/language/statements/await-using/puts-initializer-on-top-of-disposableresourcestack-multiple-bindings.js",
+    "test/language/statements/await-using/puts-initializer-on-top-of-disposableresourcestack-subsequent-usings.js"
+  ],
+  "stringPatternMatch": [
+    "test/built-ins/String/prototype/match/S15.5.4.10_A2_T1.js",
+    "test/built-ins/String/prototype/match/S15.5.4.10_A2_T2.js",
+    "test/built-ins/String/prototype/match/S15.5.4.10_A2_T3.js",
+    "test/built-ins/String/prototype/match/S15.5.4.10_A2_T4.js",
+    "test/built-ins/String/prototype/match/S15.5.4.10_A2_T5.js",
+    "test/built-ins/String/prototype/match/S15.5.4.10_A2_T6.js",
+    "test/built-ins/String/prototype/match/S15.5.4.10_A2_T7.js"
+  ],
+  "temporalAligned": [
+    "test/built-ins/Temporal/PlainDate/prototype/since/exact-multiple-of-larger-unit.js",
+    "test/built-ins/Temporal/PlainDate/prototype/until/exact-multiple-of-larger-unit.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/since/exact-multiple-of-larger-unit.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/until/exact-multiple-of-larger-unit.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/since/exact-multiple-of-larger-unit.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/until/exact-multiple-of-larger-unit.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/since/exact-multiple-of-larger-unit.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/until/exact-multiple-of-larger-unit.js"
+  ],
+  "usingAccess": [
+    "test/language/statements/using/Symbol.dispose-getter.js",
+    "test/language/statements/using/Symbol.dispose-method-called-with-correct-this.js",
+    "test/language/statements/using/gets-initializer-Symbol.dispose-property-once.js",
+    "test/language/statements/using/initializer-disposed-at-end-of-block.js",
+    "test/language/statements/using/initializer-disposed-at-end-of-functionbody.js"
+  ],
+  "usingAccessAsync": [
+    "test/language/statements/await-using/Symbol.asyncDispose-getter.js",
+    "test/language/statements/await-using/Symbol.asyncDispose-method-called-with-correct-this.js",
+    "test/language/statements/await-using/Symbol.asyncDispose-method-not-async.js",
+    "test/language/statements/await-using/Symbol.dispose-getter.js",
+    "test/language/statements/await-using/Symbol.dispose-method-called-with-correct-this.js",
+    "test/language/statements/await-using/await-using-Symbol.asyncDispose-allows-non-promise-return-value.js",
+    "test/language/statements/await-using/gets-initializer-Symbol.asyncDispose-property-once.js",
+    "test/language/statements/await-using/gets-initializer-Symbol.dispose-property-once.js",
+    "test/language/statements/await-using/initializer-Symbol.asyncDispose-called-at-end-of-block.js",
+    "test/language/statements/await-using/initializer-Symbol.dispose-called-at-end-of-block.js"
+  ],
+  "usingAccessOrder": [
+    "test/language/statements/await-using/gets-initializer-Symbol.dispose-after-Symbol.asyncDispose-is-null.js",
+    "test/language/statements/await-using/gets-initializer-Symbol.dispose-after-Symbol.asyncDispose-is-undefined.js",
+    "test/language/statements/await-using/gets-initializer-does-not-read-Symbol.dispose-if-Symbol.asyncDispose-exists.js"
+  ],
+  "aggregateIter": [
+    "test/built-ins/AggregateError/errors-iterabletolist-failures.js"
+  ],
+  "aggregateIterArray": [
+    "test/built-ins/AggregateError/errors-iterabletolist.js"
+  ],
+  "aggregateIterOrder": [
+    "test/built-ins/AggregateError/order-of-args-evaluation.js"
+  ],
+  "stringPatternCursor": [
+    "test/built-ins/String/prototype/match/S15.5.4.10_A2_T10.js",
+    "test/built-ins/String/prototype/match/S15.5.4.10_A2_T11.js",
+    "test/built-ins/String/prototype/match/S15.5.4.10_A2_T12.js",
+    "test/built-ins/String/prototype/match/S15.5.4.10_A2_T13.js",
+    "test/built-ins/String/prototype/match/S15.5.4.10_A2_T14.js",
+    "test/built-ins/String/prototype/match/S15.5.4.10_A2_T15.js",
+    "test/built-ins/String/prototype/match/S15.5.4.10_A2_T16.js",
+    "test/built-ins/String/prototype/match/S15.5.4.10_A2_T8.js",
+    "test/built-ins/String/prototype/match/S15.5.4.10_A2_T9.js"
+  ],
+  "usingThrow": [
+    "test/language/statements/using/throws-error-as-is-if-only-one-error-during-disposal.js",
+    "test/language/statements/using/throws-suppressederror-if-multiple-errors-during-disposal.js"
+  ],
+  "usingThrowAsync": [
+    "test/language/statements/await-using/throws-error-as-is-if-only-one-error-during-disposal.js",
+    "test/language/statements/await-using/throws-suppressederror-if-multiple-errors-during-disposal.js"
+  ],
+  "stringPatternObject": [
+    "test/built-ins/String/prototype/match/S15.5.4.10_A1_T10.js",
+    "test/built-ins/String/prototype/match/S15.5.4.10_A1_T11.js",
+    "test/built-ins/String/prototype/match/S15.5.4.10_A1_T12.js",
+    "test/built-ins/String/prototype/match/S15.5.4.10_A1_T13.js",
+    "test/built-ins/String/prototype/match/S15.5.4.10_A1_T14.js",
+    "test/built-ins/String/prototype/search/S15.5.4.12_A1_T10.js",
+    "test/built-ins/String/prototype/search/S15.5.4.12_A1_T11.js",
+    "test/built-ins/String/prototype/search/S15.5.4.12_A1_T12.js",
+    "test/built-ins/String/prototype/search/S15.5.4.12_A1_T13.js",
+    "test/built-ins/String/prototype/search/S15.5.4.12_A1_T14.js"
+  ],
+  "usingAborted": [
+    "test/language/statements/using/initializer-disposed-if-subsequent-initializer-throws-in-forstatement-head.js",
+    "test/language/statements/using/initializer-disposed-if-subsequent-initializer-throws.js"
+  ],
+  "usingAbortedAsync": [
+    "test/language/statements/await-using/initializer-Symbol.asyncDispose-called-if-subsequent-initializer-throws-in-forstatement-head.js",
+    "test/language/statements/await-using/initializer-Symbol.asyncDispose-called-if-subsequent-initializer-throws.js",
+    "test/language/statements/await-using/initializer-Symbol.dispose-called-if-subsequent-initializer-throws-in-forstatement-head.js",
+    "test/language/statements/await-using/initializer-Symbol.dispose-called-if-subsequent-initializer-throws.js"
+  ],
+  "temporalSlot": [
+    "test/built-ins/Temporal/Duration/compare/calendar-temporal-object.js",
+    "test/built-ins/Temporal/Duration/prototype/round/calendar-temporal-object.js",
+    "test/built-ins/Temporal/Duration/prototype/total/calendar-temporal-object.js",
+    "test/built-ins/Temporal/PlainDate/compare/calendar-temporal-object.js",
+    "test/built-ins/Temporal/PlainDate/from/calendar-temporal-object.js",
+    "test/built-ins/Temporal/PlainDate/prototype/equals/calendar-temporal-object.js",
+    "test/built-ins/Temporal/PlainDate/prototype/since/calendar-temporal-object.js",
+    "test/built-ins/Temporal/PlainDate/prototype/until/calendar-temporal-object.js",
+    "test/built-ins/Temporal/PlainDateTime/compare/calendar-temporal-object.js",
+    "test/built-ins/Temporal/PlainDateTime/from/calendar-temporal-object.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/equals/calendar-temporal-object.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/since/calendar-temporal-object.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/until/calendar-temporal-object.js",
+    "test/built-ins/Temporal/PlainMonthDay/from/calendar-temporal-object.js",
+    "test/built-ins/Temporal/PlainMonthDay/prototype/equals/calendar-temporal-object.js",
+    "test/built-ins/Temporal/PlainYearMonth/compare/calendar-temporal-object.js",
+    "test/built-ins/Temporal/PlainYearMonth/from/calendar-temporal-object.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/equals/calendar-temporal-object.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/since/calendar-temporal-object.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/until/calendar-temporal-object.js",
+    "test/built-ins/Temporal/ZonedDateTime/compare/calendar-temporal-object.js",
+    "test/built-ins/Temporal/ZonedDateTime/from/calendar-temporal-object.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/equals/calendar-temporal-object.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/since/calendar-temporal-object.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/until/calendar-temporal-object.js"
+  ],
+  "usingLoop": [
+    "test/language/statements/using/initializer-disposed-at-end-of-each-iteration-of-forofstatementjs",
+    "test/language/statements/using/initializer-disposed-at-end-of-forstatement.js"
+  ],
+  "usingLoopAsync": [
+    "test/language/statements/await-using/initializer-Symbol.asyncDispose-called-at-end-of-each-iteration-of-forofstatement.js",
+    "test/language/statements/await-using/initializer-Symbol.asyncDispose-called-at-end-of-forstatement.js",
+    "test/language/statements/await-using/initializer-Symbol.dispose-called-at-end-of-each-iteration-of-forofstatement.js",
+    "test/language/statements/await-using/initializer-Symbol.dispose-called-at-end-of-forstatement.js"
+  ],
+  "usingSuspend": [
+    "test/language/statements/await-using/initializer-Symbol.asyncDispose-called-at-end-of-asyncfunctionbody.js",
+    "test/language/statements/await-using/initializer-Symbol.dispose-called-at-end-of-asyncfunctionbody.js",
+    "test/language/statements/using/initializer-disposed-at-end-of-asyncfunctionbody.js"
+  ],
+  "stringPatternBorrow": [
+    "test/built-ins/String/prototype/match/S15.5.4.10_A2_T17.js",
+    "test/built-ins/String/prototype/match/S15.5.4.10_A2_T18.js",
+    "test/built-ins/String/prototype/match/this-val-bool.js",
+    "test/built-ins/String/prototype/match/this-val-obj.js",
+    "test/built-ins/String/prototype/replace/S15.5.4.11_A1_T1.js",
+    "test/built-ins/String/prototype/search/S15.5.4.12_A1_T1.js",
+    "test/built-ins/String/prototype/search/S15.5.4.12_A1_T2.js"
+  ],
+  "stringPatternTemplate": [
+    "test/built-ins/String/prototype/replace/S15.5.4.11_A1_T14.js",
+    "test/built-ins/String/prototype/replace/S15.5.4.11_A2_T1.js",
+    "test/built-ins/String/prototype/replace/S15.5.4.11_A2_T10.js",
+    "test/built-ins/String/prototype/replace/S15.5.4.11_A2_T2.js",
+    "test/built-ins/String/prototype/replace/S15.5.4.11_A2_T3.js",
+    "test/built-ins/String/prototype/replace/S15.5.4.11_A2_T4.js",
+    "test/built-ins/String/prototype/replace/S15.5.4.11_A2_T5.js",
+    "test/built-ins/String/prototype/replace/S15.5.4.11_A2_T6.js",
+    "test/built-ins/String/prototype/replace/S15.5.4.11_A2_T7.js",
+    "test/built-ins/String/prototype/replace/S15.5.4.11_A2_T8.js",
+    "test/built-ins/String/prototype/replace/S15.5.4.11_A2_T9.js",
+    "test/built-ins/String/prototype/replace/S15.5.4.11_A3_T1.js",
+    "test/built-ins/String/prototype/replace/S15.5.4.11_A3_T2.js",
+    "test/built-ins/String/prototype/replace/S15.5.4.11_A3_T3.js"
+  ],
+  "usingName": [
+    "test/language/statements/using/fn-name-arrow.js",
+    "test/language/statements/using/fn-name-class.js",
+    "test/language/statements/using/fn-name-cover.js",
+    "test/language/statements/using/fn-name-fn.js",
+    "test/language/statements/using/fn-name-gen.js"
+  ],
+  "usingNameAsync": [
+    "test/language/statements/await-using/fn-name-arrow.js",
+    "test/language/statements/await-using/fn-name-class.js",
+    "test/language/statements/await-using/fn-name-cover.js",
+    "test/language/statements/await-using/fn-name-fn.js",
+    "test/language/statements/await-using/fn-name-gen.js"
+  ],
+  "stringPatternCallback": [
+    "test/built-ins/String/prototype/replace/S15.5.4.11_A4_T1.js",
+    "test/built-ins/String/prototype/replace/S15.5.4.11_A4_T2.js",
+    "test/built-ins/String/prototype/replace/S15.5.4.11_A4_T3.js",
+    "test/built-ins/String/prototype/replace/S15.5.4.11_A4_T4.js"
+  ],
+  "usingSyntax": [
+    "test/language/statements/using/syntax/using-invalid-arraybindingpattern-does-not-break-element-access.js"
+  ],
+  "usingSyntaxAsync": [
+    "test/language/statements/await-using/syntax/await-using-invalid-arraybindingpattern-does-not-break-element-access.js"
+  ],
+  "usingSyntaxSloppy": [
+    "test/language/statements/using/syntax/using-declaring-let-split-across-two-lines.js"
+  ],
+  "usingSyntaxSloppyAsync": [
+    "test/language/statements/await-using/syntax/await-using-declaring-let-split-across-two-lines.js"
+  ],
+  "stringPatternOrder": [
+    "test/built-ins/String/prototype/replace/S15.5.4.11_A1_T10.js",
+    "test/built-ins/String/prototype/replace/S15.5.4.11_A1_T11.js",
+    "test/built-ins/String/prototype/replace/S15.5.4.11_A1_T12.js",
+    "test/built-ins/String/prototype/replace/S15.5.4.11_A1_T13.js"
+  ],
+  "temporalLeap": [
+    "test/built-ins/Temporal/Instant/compare/leap-second.js",
+    "test/built-ins/Temporal/Instant/from/leap-second.js",
+    "test/built-ins/Temporal/Instant/prototype/equals/leap-second.js",
+    "test/built-ins/Temporal/PlainDate/compare/leap-second.js",
+    "test/built-ins/Temporal/PlainDate/prototype/toZonedDateTime/leap-second.js",
+    "test/built-ins/Temporal/PlainDateTime/compare/leap-second.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/equals/leap-second.js",
+    "test/built-ins/Temporal/PlainMonthDay/prototype/equals/leap-second.js",
+    "test/built-ins/Temporal/PlainTime/compare/leap-second.js",
+    "test/built-ins/Temporal/PlainTime/prototype/equals/leap-second.js",
+    "test/built-ins/Temporal/PlainYearMonth/compare/leap-second.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/equals/leap-second.js",
+    "test/built-ins/Temporal/ZonedDateTime/compare/leap-second.js",
+    "test/built-ins/Temporal/ZonedDateTime/from/leap-second.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/equals/leap-second.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/withPlainTime/leap-second.js"
+  ],
+  "temporalLeapHelper": [
+    "test/built-ins/Temporal/Instant/prototype/since/leap-second.js",
+    "test/built-ins/Temporal/Instant/prototype/until/leap-second.js",
+    "test/built-ins/Temporal/PlainDate/prototype/toPlainDateTime/leap-second.js",
+    "test/built-ins/Temporal/PlainDateTime/from/leap-second.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/since/leap-second.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/until/leap-second.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/withPlainTime/leap-second.js",
+    "test/built-ins/Temporal/PlainMonthDay/from/leap-second.js",
+    "test/built-ins/Temporal/PlainTime/from/leap-second.js",
+    "test/built-ins/Temporal/PlainTime/prototype/since/leap-second.js",
+    "test/built-ins/Temporal/PlainTime/prototype/until/leap-second.js",
+    "test/built-ins/Temporal/PlainYearMonth/from/leap-second.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/since/leap-second.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/until/leap-second.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/since/leap-second.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/until/leap-second.js"
+  ],
+  "usingConstant": [
+    "test/language/statements/using/syntax/using-invalid-assignment-next-expression-for.js",
+    "test/language/statements/using/syntax/using-invalid-assignment-statement-body-for-of.js"
+  ],
+  "usingConstantAsync": [
+    "test/language/statements/await-using/syntax/await-using-invalid-assignment-next-expression-for.js"
+  ],
+  "stringCodes": [
+    "test/built-ins/String/fromCharCode/S15.5.3.2_A2.js",
+    "test/built-ins/String/fromCharCode/S15.5.3.2_A3_T1.js",
+    "test/built-ins/String/fromCharCode/touint16-tonumber-throws-bigint.js",
+    "test/built-ins/String/fromCharCode/touint16-tonumber-throws-valueof.js",
+    "test/built-ins/String/fromCodePoint/argument-is-Symbol.js",
+    "test/built-ins/String/fromCodePoint/argument-is-not-integer.js",
+    "test/built-ins/String/fromCodePoint/arguments-is-empty.js",
+    "test/built-ins/String/fromCodePoint/number-is-out-of-range.js",
+    "test/built-ins/String/fromCodePoint/return-string-value.js",
+    "test/built-ins/String/fromCodePoint/to-number-conversions.js"
+  ],
+  "usingEval": [
+    "test/language/statements/using/syntax/using-not-allowed-at-top-level-of-eval.js"
+  ],
+  "usingEvalAsync": [
+    "test/language/statements/await-using/syntax/await-using-not-allowed-at-top-level-of-eval.js"
+  ],
+  "stringCodeUnits": [
+    "test/built-ins/String/fromCharCode/S9.7_A2.1.js",
+    "test/built-ins/String/fromCharCode/S9.7_A2.2.js",
+    "test/built-ins/String/fromCharCode/S9.7_A3.1_T1.js",
+    "test/built-ins/String/fromCharCode/S9.7_A3.1_T2.js",
+    "test/built-ins/String/fromCharCode/S9.7_A3.1_T3.js",
+    "test/built-ins/String/fromCharCode/S9.7_A3.2_T1.js"
+  ],
+  "stringCodeAlias": [
+    "test/built-ins/String/fromCharCode/S15.5.3.2_A1.js",
+    "test/built-ins/String/fromCharCode/S15.5.3.2_A3_T2.js",
+    "test/built-ins/String/fromCharCode/S15.5.3.2_A4.js"
+  ],
+  "stringCodeGetter": [
+    "test/built-ins/String/fromCodePoint/argument-not-coercible.js"
+  ],
+  "usingShadow": [
+    "test/language/statements/using/syntax/using-outer-inner-using-bindings.js"
+  ],
+  "usingShadowAsync": [
+    "test/language/statements/await-using/syntax/await-using-outer-inner-using-bindings.js"
+  ],
+  "temporalFast": [
+    "test/built-ins/Temporal/Instant/compare/argument-zoneddatetime.js",
+    "test/built-ins/Temporal/Instant/from/argument-zoneddatetime.js",
+    "test/built-ins/Temporal/Instant/prototype/equals/argument-zoneddatetime.js",
+    "test/built-ins/Temporal/Instant/prototype/since/argument-zoneddatetime.js",
+    "test/built-ins/Temporal/Instant/prototype/until/argument-zoneddatetime.js",
+    "test/built-ins/Temporal/PlainDate/compare/argument-plaindatetime.js",
+    "test/built-ins/Temporal/PlainDate/from/argument-plaindatetime.js",
+    "test/built-ins/Temporal/PlainDate/prototype/equals/argument-plaindatetime.js",
+    "test/built-ins/Temporal/PlainDate/prototype/since/argument-plaindatetime.js",
+    "test/built-ins/Temporal/PlainDate/prototype/until/argument-plaindatetime.js",
+    "test/built-ins/Temporal/PlainDateTime/compare/argument-plaindate.js",
+    "test/built-ins/Temporal/PlainDateTime/from/argument-plaindate.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/equals/argument-plaindate.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/since/argument-plaindate.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/until/argument-plaindate.js",
+    "test/built-ins/Temporal/PlainTime/from/argument-plaindatetime.js"
+  ],
+  "stringCodeZero": [
+    "test/built-ins/String/fromCharCode/S9.7_A1.js"
+  ],
+  "stringCodeHooks": [
+    "test/built-ins/String/fromCharCode/S9.7_A3.1_T4.js"
+  ],
+  "usingThen": [
+    "test/language/statements/await-using/await-using-Symbol.asyncDispose-allows-promiselike-return-value.js"
+  ],
+  "stringRaw": [
+    "test/built-ins/String/raw/nextkey-is-symbol-throws.js",
+    "test/built-ins/String/raw/return-empty-string-from-empty-array-length.js",
+    "test/built-ins/String/raw/return-empty-string-if-length-is-negative-infinity.js",
+    "test/built-ins/String/raw/return-empty-string-if-length-is-not-defined.js",
+    "test/built-ins/String/raw/return-empty-string-if-length-is-undefined.js",
+    "test/built-ins/String/raw/return-empty-string-if-length-is-zero-NaN.js",
+    "test/built-ins/String/raw/return-empty-string-if-length-is-zero-boolean.js",
+    "test/built-ins/String/raw/return-empty-string-if-length-is-zero-null.js",
+    "test/built-ins/String/raw/return-empty-string-if-length-is-zero-or-less-number.js",
+    "test/built-ins/String/raw/return-empty-string-if-length-is-zero-or-less-string.js",
+    "test/built-ins/String/raw/return-the-string-value.js",
+    "test/built-ins/String/raw/returns-abrupt-from-next-key-toString.js",
+    "test/built-ins/String/raw/returns-abrupt-from-substitution-symbol.js",
+    "test/built-ins/String/raw/returns-abrupt-from-substitution.js",
+    "test/built-ins/String/raw/substitutions-are-appended-on-same-index.js",
+    "test/built-ins/String/raw/substitutions-are-limited-to-template-raw-length.js",
+    "test/built-ins/String/raw/template-length-is-symbol-throws.js",
+    "test/built-ins/String/raw/template-not-object-throws.js",
+    "test/built-ins/String/raw/template-raw-not-object-throws.js"
+  ],
+  "temporalEpoch": [
+    "test/built-ins/Temporal/PlainDate/prototype/toZonedDateTime/argument-zoneddatetime-negative-epochnanoseconds.js",
+    "test/built-ins/Temporal/PlainDate/prototype/toZonedDateTime/plaintime-argument-zoneddatetime-balance-negative-time-units.js",
+    "test/built-ins/Temporal/PlainDateTime/compare/argument-zoneddatetime-negative-epochnanoseconds.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/equals/argument-zoneddatetime-balance-negative-time-units.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/equals/argument-zoneddatetime-negative-epochnanoseconds.js",
+    "test/built-ins/Temporal/PlainTime/compare/argument-zoneddatetime-negative-epochnanoseconds.js",
+    "test/built-ins/Temporal/PlainTime/prototype/equals/argument-zoneddatetime-balance-negative-time-units.js",
+    "test/built-ins/Temporal/PlainTime/prototype/equals/argument-zoneddatetime-negative-epochnanoseconds.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/withPlainTime/argument-zoneddatetime-balance-negative-time-units.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/withPlainTime/argument-zoneddatetime-negative-epochnanoseconds.js"
+  ],
+  "temporalEpochHelper": [
+    "test/built-ins/Temporal/PlainDate/prototype/toPlainDateTime/argument-zoneddatetime-balance-negative-time-units.js",
+    "test/built-ins/Temporal/PlainDate/prototype/toPlainDateTime/argument-zoneddatetime-negative-epochnanoseconds.js",
+    "test/built-ins/Temporal/PlainDateTime/from/argument-zoneddatetime-balance-negative-time-units.js",
+    "test/built-ins/Temporal/PlainDateTime/from/argument-zoneddatetime-negative-epochnanoseconds.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/since/argument-zoneddatetime-balance-negative-time-units.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/since/argument-zoneddatetime-negative-epochnanoseconds.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/until/argument-zoneddatetime-balance-negative-time-units.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/until/argument-zoneddatetime-negative-epochnanoseconds.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/withPlainTime/argument-zoneddatetime-balance-negative-time-units.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/withPlainTime/argument-zoneddatetime-negative-epochnanoseconds.js",
+    "test/built-ins/Temporal/PlainTime/from/argument-zoneddatetime-balance-negative-time-units.js",
+    "test/built-ins/Temporal/PlainTime/from/argument-zoneddatetime-negative-epochnanoseconds.js",
+    "test/built-ins/Temporal/PlainTime/prototype/since/argument-zoneddatetime-balance-negative-time-units.js",
+    "test/built-ins/Temporal/PlainTime/prototype/since/argument-zoneddatetime-negative-epochnanoseconds.js",
+    "test/built-ins/Temporal/PlainTime/prototype/until/argument-zoneddatetime-balance-negative-time-units.js",
+    "test/built-ins/Temporal/PlainTime/prototype/until/argument-zoneddatetime-negative-epochnanoseconds.js"
+  ],
+  "promiseDictionarySurfaceTry": [
+    "test/built-ins/Promise/try/prop-desc.js"
   ]
 }

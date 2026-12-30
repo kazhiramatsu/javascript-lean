@@ -12,4 +12,4 @@ elab "numericHooks%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := NumericHooks.lex body | throwError "unsupported NumericHooks token"
   let some p := NumericHooks.parse ts | throwError "invalid NumericHooks test syntax"
-  return Lean.toExpr (ts,p)
+  return Lean.ShareCommon.shareCommon (Lean.toExpr (ts,p))

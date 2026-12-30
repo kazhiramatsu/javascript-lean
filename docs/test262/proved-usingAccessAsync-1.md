@@ -1,0 +1,16 @@
+# usingAccessAsync · 1–10 of 10
+
+[Test262 proof coverage](coverage.md#proved-files) · [Proof profiles](../../test262/README.md#what-lean-proves)
+
+| Source | Expected outcome | Modes |
+| --- | --- | --- |
+| [<code>language/statements/await-using/Symbol.asyncDispose-getter.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/await-using/Symbol.asyncDispose-getter.js) | Normal completion | sloppy, strict |
+| [<code>language/statements/await-using/Symbol.asyncDispose-method-called-with-correct-this.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/await-using/Symbol.asyncDispose-method-called-with-correct-this.js) | Normal completion | sloppy, strict |
+| [<code>language/statements/await-using/Symbol.asyncDispose-method-not-async.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/await-using/Symbol.asyncDispose-method-not-async.js) | Normal completion | sloppy, strict |
+| [<code>language/statements/await-using/Symbol.dispose-getter.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/await-using/Symbol.dispose-getter.js) | Normal completion | sloppy, strict |
+| [<code>language/statements/await-using/Symbol.dispose-method-called-with-correct-this.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/await-using/Symbol.dispose-method-called-with-correct-this.js) | Normal completion | sloppy, strict |
+| [<code>language/statements/await-using/await-using-Symbol.asyncDispose-allows-non-promise-return-value.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/await-using/await-using-Symbol.asyncDispose-allows-non-promise-return-value.js) | Normal completion | sloppy, strict |
+| [<code>language/statements/await-using/gets-initializer-Symbol.asyncDispose-property-once.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/await-using/gets-initializer-Symbol.asyncDispose-property-once.js) | Normal completion | sloppy, strict |
+| [<code>language/statements/await-using/gets-initializer-Symbol.dispose-property-once.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/await-using/gets-initializer-Symbol.dispose-property-once.js) | Normal completion | sloppy, strict |
+| [<code>language/statements/await-using/initializer-Symbol.asyncDispose-called-at-end-of-block.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/await-using/initializer-Symbol.asyncDispose-called-at-end-of-block.js) | Normal completion | sloppy, strict |
+| [<code>language/statements/await-using/initializer-Symbol.dispose-called-at-end-of-block.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/await-using/initializer-Symbol.dispose-called-at-end-of-block.js) | Normal completion | sloppy, strict |
