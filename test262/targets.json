@@ -52706,5 +52706,8 @@
     "test/intl402/Intl/getCanonicalLocales/duplicates.js",
     "test/intl402/Intl/getCanonicalLocales/main.js",
     "test/intl402/Intl/getCanonicalLocales/weird-cases.js"
+  ],
+  "targetLines": [
+    "test/language/expressions/new.target/asi.js"
   ]
 }

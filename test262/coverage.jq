@@ -1041,6 +1041,7 @@ def regularExpressionsAndScopes:
   and .profiles.identifierWalkSloppy.files >= 5 and .profiles.identifierWalkSloppy.variants == .profiles.identifierWalkSloppy.files
   and .profiles.identifierRead.files >= 2 and .profiles.identifierRead.variants == 2 * .profiles.identifierRead.files
   and .profiles.callTarget.files >= 8 and .profiles.callTarget.variants == 2 * .profiles.callTarget.files
+  and .profiles.targetLines.files >= 1 and .profiles.targetLines.variants == 2 * .profiles.targetLines.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
