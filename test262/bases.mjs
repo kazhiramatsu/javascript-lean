@@ -335,6 +335,7 @@ const groups = {
   ReplayIntlCollatorData: ["IntlCollatorData","IntlCollatorDataPhone","IntlCollatorDataUsage"],
   ReplayIntlCollatorFilter: ["IntlCollatorFilter"],
   ReplayIntlCollatorRequested: ["IntlCollatorRequested","IntlCollatorRequestedOptions"],
+  ReplayIntlCollatorIgnored: ["IntlCollatorIgnored"],
   ReplayIntl: ["IntlBound", "IntlBuiltinHelper", "IntlParent", "IntlBuiltin", "IntlBrand", "IntlGetter", "IntlSurface", "IntlProperty"],
   ReplayTemporalNow: ["TemporalClock", "TemporalRegion", "TemporalOverride", "TemporalZoneWrong", "TemporalZone", "TemporalNow"],
   ReplayTemporalDay: ["TemporalDay"],

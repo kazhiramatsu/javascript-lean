@@ -172,6 +172,8 @@ def summaryAndTools:
   and .summary.collatorFilter == (.profiles.intlCollatorFilter | {files,variants})
   and .summary.collatorRequested == {files:2,variants:4}
   and .summary.collatorRequested == ([.profiles.intlCollatorRequested,.profiles.intlCollatorRequestedOptions] | {files:map(.files)|add,variants:map(.variants)|add})
+  and .summary.collatorIgnored == {files:1,variants:2}
+  and .summary.collatorIgnored == (.profiles.intlCollatorIgnored | {files,variants})
   and .summary.durationDigital == {files:4,variants:8}
   and .summary.durationDigital == (.profiles.intlDurationDigital | {files,variants})
   and .summary.numeralData == {files:6,variants:12}
@@ -2004,6 +2006,7 @@ def functionsAndEnvironments:
   and .profiles.intlCollatorFilter.files >= 1 and .profiles.intlCollatorFilter.variants == 2 * .profiles.intlCollatorFilter.files
   and .profiles.intlCollatorRequested.files >= 1 and .profiles.intlCollatorRequested.variants == 2 * .profiles.intlCollatorRequested.files
   and .profiles.intlCollatorRequestedOptions.files >= 1 and .profiles.intlCollatorRequestedOptions.variants == 2 * .profiles.intlCollatorRequestedOptions.files
+  and .profiles.intlCollatorIgnored.files >= 1 and .profiles.intlCollatorIgnored.variants == 2 * .profiles.intlCollatorIgnored.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files

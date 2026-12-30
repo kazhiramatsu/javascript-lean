@@ -56253,5 +56253,8 @@
   "functionEarlyEvalSloppy": [
     "test/staging/sm/Function/arrow-has-duplicated.js",
     "test/staging/sm/Function/rest-has-duplicated.js"
+  ],
+  "intlCollatorIgnored": [
+    "test/intl402/Collator/ignore-invalid-unicode-ext-values.js"
   ]
 }
