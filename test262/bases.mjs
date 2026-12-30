@@ -163,6 +163,7 @@ const groups = {
   ReplayIntlChoice: ["IntlChoice"],
   ReplayIntlDisplay: ["IntlDisplay"],
   ReplayIntlResolved: ["IntlResolved"],
+  ReplayIntlDisplayErrors: ["IntlDisplayErrors"],
   ReplayIntl: ["IntlBound", "IntlBuiltinHelper", "IntlParent", "IntlBuiltin", "IntlBrand", "IntlGetter", "IntlSurface", "IntlProperty"],
   ReplayTemporalNow: ["TemporalClock", "TemporalRegion", "TemporalOverride", "TemporalZoneWrong", "TemporalZone", "TemporalNow"],
   ReplayTemporalDay: ["TemporalDay"],
@@ -294,6 +295,7 @@ const groups = {
   ReplayIdentifierProps: ["IdentifierProps"],
   ReplayLineBreaks: ["LineBreaks"],
   ReplayCommentBinding: ["CommentBinding"],
+  ReplayLineEval: ["LineEval"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],
@@ -1867,6 +1869,7 @@ const groups = {
   ReplayStringSplitPower: ["StringSplitPower"],
   ReplayStringNumberSplitPower: ["StringNumberSplitPower"],
   ReplayStringFunctionSpan: ["StringFunctionSpan"],
+  ReplayStringBoundMatch: ["StringBoundMatch"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

@@ -52309,5 +52309,26 @@
     "test/intl402/DisplayNames/prototype/resolvedOptions/option-languagedisplay.js",
     "test/intl402/DisplayNames/prototype/resolvedOptions/option-style.js",
     "test/intl402/DisplayNames/prototype/resolvedOptions/option-type.js"
+  ],
+  "lineEval": [
+    "test/language/comments/mongolian-vowel-separator-single-eval.js",
+    "test/language/line-terminators/S7.3_A7_T1.js",
+    "test/language/line-terminators/S7.3_A7_T2.js",
+    "test/language/line-terminators/S7.3_A7_T3.js",
+    "test/language/line-terminators/S7.3_A7_T4.js",
+    "test/language/line-terminators/S7.3_A7_T5.js",
+    "test/language/line-terminators/S7.3_A7_T6.js",
+    "test/language/line-terminators/S7.3_A7_T7.js",
+    "test/language/line-terminators/S7.3_A7_T8.js"
+  ],
+  "stringBoundMatch": [
+    "test/built-ins/String/prototype/match/S15.5.4.10_A1_T3.js"
+  ],
+  "intlDisplayErrors": [
+    "test/intl402/DisplayNames/options-fallback-invalid-throws.js",
+    "test/intl402/DisplayNames/options-languagedisplay-invalid-throws.js",
+    "test/intl402/DisplayNames/options-localeMatcher-invalid-throws.js",
+    "test/intl402/DisplayNames/options-style-invalid-throws.js",
+    "test/intl402/DisplayNames/options-type-invalid-throws.js"
   ]
 }

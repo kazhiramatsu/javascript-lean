@@ -85,7 +85,7 @@ import { isMerge } from "./temporal-merge.mjs";
 import { isMonthLoop, spanProfile as temporalSpanProfile } from "./temporal-month.mjs";
 import { cycleProfile as temporalCycleProfile, yearTableProfile } from "./temporal-cycle.mjs";
 import { isCalendarLoop } from "./temporal-year.mjs";
-import { compileProfile, constructorScript } from "./constructor-scripts.mjs";
+import { compileProfile, constructorScript, monitorBoundGlobal } from "./constructor-scripts.mjs";
 import { accessorPath } from "./temporal-accessor.mjs";
 import { stringOptionPath, factoryOptionPath } from "./temporal-string-option.mjs";
 import { overflowPath } from "./temporal-overflow.mjs";
@@ -275,6 +275,7 @@ import { traceIntlOrderObserver } from "./intl-order-observer.mjs";
 import { traceIntlChoice } from "./intl-choice.mjs";
 import { traceIntlDisplay } from "./intl-display.mjs";
 import { traceIntlResolved } from "./intl-resolved.mjs";
+import { traceIntlDisplayErrors } from "./intl-display-errors.mjs";
 import { traceIntlBrand } from "./intl-brand.mjs";
 import { splitPowers, requireSplitPowers } from "./string-split-power.mjs";
 import { searchPowers, requirePower } from "./search-power.mjs";
@@ -5477,8 +5478,19 @@ const modules = [
   "ObjectIntlResolved", "Test262IntlResolvedSyntax", "Test262IntlResolvedRead",
   "Test262IntlResolvedProbe", "Test262IntlResolvedRealm", "Test262IntlResolvedSingle",
   "Test262IntlResolvedRun", "Test262IntlResolved",
+  "Test262LineEvalLex", "Test262LineEvalOps", "Test262LineEvalRun", "Test262LineEval",
+  "Test262StringBoundGlobalNames", "Test262StringBoundGlobalRealm", "Test262StringBoundGlobalBind",
+  "Test262StringBoundGlobalWrite", "Test262StringBoundGlobalEval", "Test262StringBoundMatchTarget",
+  "Test262StringBoundMatchRun", "Test262StringBoundMatchRead", "Test262StringBoundMatch",
+  "ObjectIntlArrayJoin", "ObjectIntlArrayValue", "ObjectIntlArrayRange", "ObjectIntlArrayCases",
+  "ObjectIntlArraySequence", "ObjectIntlRequired", "Test262IntlDisplayErrorsSyntax",
+  "Test262IntlDisplayErrorsRead", "Test262IntlDisplayErrorsRun", "Test262IntlDisplayErrors",
 ];
 const checks = [
+  "Test262IntlDisplayErrorsTests",
+  "Test262StringBoundMatchAudit", "Test262StringBoundMatchBoundary",
+  "Test262StringBoundMatchOrdinary", "Test262StringBoundMatchWrong",
+  "Test262LineEvalTests",
   "Test262IntlResolvedTests",
   "Test262StringFunctionSpanAudit", "Test262StringFunctionSpanBoundary",
   "Test262StringFunctionSpanOrdinary", "Test262StringFunctionSpanWrong",
@@ -8221,6 +8233,7 @@ const profiles = {
   identifierProps: { phase: "positive", template: "IdentifierProps" },
   lineBreaks: { phase: "positive", template: "LineBreaks" },
   commentBinding: { phase: "positive", template: "CommentBinding" },
+  lineEval: { phase: "positive", template: "LineEval" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -9350,6 +9363,7 @@ const profiles = {
   intlChoice: { phase: "positive", template: "IntlChoice" },
   intlDisplay: { phase: "positive", template: "IntlDisplay" },
   intlResolved: { phase: "positive", template: "IntlResolved", includes: ["propertyHelper.js"] },
+  intlDisplayErrors: { phase: "positive", template: "IntlDisplayErrors" },
   intlProperty: { phase: "positive", template: "IntlProperty", includes: ["propertyHelper.js"] },
   arrayPrepare: { phase: "positive", template: "ArrayPrepare" },
   regExpWide: { phase: "positive", template: "RegExpWide" },
@@ -9718,6 +9732,7 @@ const profiles = {
   stringSplitPower: { phase: "positive", template: "StringSplitPower" },
   stringNumberSplitPower: { phase: "positive", template: "StringNumberSplitPower" },
   stringFunctionSpan: { phase: "positive", template: "StringFunctionSpan" },
+  stringBoundMatch: { phase: "positive", template: "StringBoundMatch" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -10447,6 +10462,11 @@ function methodEdition(path) {
 }
 
 const intlFeaturePaths = new Map([
+  ["test/intl402/DisplayNames/options-fallback-invalid-throws.js","intlDisplayErrors"],
+  ["test/intl402/DisplayNames/options-languagedisplay-invalid-throws.js","intlDisplayErrors"],
+  ["test/intl402/DisplayNames/options-localeMatcher-invalid-throws.js","intlDisplayErrors"],
+  ["test/intl402/DisplayNames/options-style-invalid-throws.js","intlDisplayErrors"],
+  ["test/intl402/DisplayNames/options-type-invalid-throws.js","intlDisplayErrors"],
   ["test/intl402/DisplayNames/prototype/resolvedOptions/default-option-values.js","intlResolved"],
   ["test/intl402/DisplayNames/prototype/resolvedOptions/option-fallback.js","intlResolved"],
   ["test/intl402/DisplayNames/prototype/resolvedOptions/option-languagedisplay.js","intlResolved"],
@@ -10570,7 +10590,7 @@ const intlFeaturePaths = new Map([
   ["test/intl402/PluralRules/undefined-newtarget-throws.js","intlConstructionHelper"],
 ]);
 const intlFeatureProfiles = new Set(intlFeaturePaths.values());
-const intlProfiles = new Set(["intlResolved","intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
+const intlProfiles = new Set(["intlDisplayErrors","intlResolved","intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
 
 function validateIntl(row,profile) {
   if (intlFeaturePaths.has(row.path) || intlFeatureProfiles.has(profile))
@@ -10593,6 +10613,7 @@ function validateIntl(row,profile) {
     return;
   }
   if ((profile === "intlDisplay" && row.path.endsWith("/options-languagedisplay-valid.js")) ||
+      (profile === "intlDisplayErrors" && row.path.endsWith("/options-languagedisplay-invalid-throws.js")) ||
       (profile === "intlResolved" && row.path.endsWith("/option-languagedisplay.js"))) {
     assert.deepEqual(row.features,["Intl.DisplayNames-v2"],row.path);
     assert.deepEqual(row.flags,[],row.path);
@@ -10791,6 +10812,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/String/prototype/match/S15.5.4.10_A1_T3.js","stringBoundMatch"],
   ["test/built-ins/String/prototype/slice/S15.5.4.13_A1_T5.js","stringFunctionSpan"],
   ["test/built-ins/String/prototype/substring/S15.5.4.15_A1_T5.js","stringFunctionSpan"],
   ["test/built-ins/String/prototype/split/call-split-1-math-pow-2-32-1-instance-is-number.js","stringNumberSplitPower"],
@@ -12623,7 +12645,9 @@ export function observe({ row, source, profile }, harness) {
         const verifyNativeError = profile === "asyncNativeError" ? monitorAsyncNativeError(ctx,row) : null;
         const verifyFactory = profile.startsWith("generatorAsyncFactory") ? monitorAsyncFactory(ctx,row,profile) : null;
         const verifyMeta = profile.startsWith("generatorAsyncMeta") ? monitorAsyncMeta(ctx,row,profile) : null;
+        const boundGlobal = monitorBoundGlobal(ctx,profile,row.path);
         const result = script.runInContext(ctx, { timeout: loop?.timeout ?? 1000 });
+        boundGlobal?.();
         if (profile === "promiseDictionarySurfaceTry") {
           assert.equal(result,true,row.path);
           const traced = realm(row,harness);
@@ -12654,6 +12678,7 @@ export function observe({ row, source, profile }, harness) {
         if (profile === "intlChoice") traceIntlChoice(realm(row,harness),script,row.path);
         if (profile === "intlDisplay") traceIntlDisplay(realm(row,harness),script,row.path);
         if (profile === "intlResolved") traceIntlResolved(realm(row,harness),script,row.path);
+        if (profile === "intlDisplayErrors") traceIntlDisplayErrors(realm(row,harness),script,row.path);
         if (profile === "intlBrand") traceIntlBrand(realm(row,harness),script,row.path);
         verifyFlow?.(result);
         verifyLoop?.(result);
@@ -13834,6 +13859,7 @@ export function selectorFor(kind) {
   if (kind === "identifierProps") return "test262/SuggestScalar.lean";
   if (kind === "lineBreaks") return "test262/SuggestScalar.lean";
   if (kind === "commentBinding") return "test262/SuggestScalar.lean";
+  if (["lineEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";
