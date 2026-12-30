@@ -144,6 +144,7 @@ import { nudgeLimitSite } from "./temporal-nudge-limit.mjs";
 import { largeShiftSite } from "./temporal-large-shift.mjs";
 import { shiftSeriesSite } from "./temporal-shift-series.mjs";
 import { spanSeriesSite } from "./temporal-span-series.mjs";
+import { relativeRoundSite } from "./temporal-relative-round.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -6901,8 +6902,17 @@ const modules = [
   "Test262IntlDurationDigitalLex", "Test262IntlDurationDigitalDeclarations",
   "Test262IntlDurationDigitalRead", "Test262IntlDurationDigitalPairs",
   "Test262IntlDurationDigitalRun", "Test262IntlDurationDigital",
+  "ObjectTemporalRelativeRoundWindow", "ObjectTemporalRelativeRoundResult",
+  "Test262TemporalRelativeRoundCase", "Test262TemporalRelativeRoundRealm",
+  "Test262TemporalRelativeRoundOptions", "Test262TemporalRelativeRoundCall",
+  "Test262TemporalRelativeRoundProgram", "Test262TemporalRelativeRoundRun",
+  "Test262TemporalRelativeRound",
+  "Test262SmStrictSlotsRead", "Test262SmStrictSlotsBody", "Test262SmStrictSlotsStore",
+  "Test262SmStrictSlotsExecute", "Test262SmStrictSlots",
 ];
 const checks = [
+  "Test262SmStrictSlotsTests",
+  "Test262TemporalRelativeRoundTests",
   "Test262IntlDurationDigitalTests", "Test262IntlDurationDigitalPrecisionTests",
   "Test262SmStrictReceiverTests",
   "Test262StringReplaceMathAudit", "Test262StringReplaceMathBoundary",
@@ -10327,6 +10337,7 @@ const profiles = {
   smStrictFrozen: { phase: "positive", template: "SmStrictFrozen", includes: ["sm/non262-strict-shell.js"] },
   smStrictReceiver: { phase: "positive", template: "SmStrictReceiver" },
   smStrictReceiverSloppy: { phase: "positive", template: "SmStrictReceiverSloppy" },
+  smStrictSlots: { phase: "positive", template: "SmStrictSlots", includes: ["sm/non262-strict-shell.js"] },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -11041,6 +11052,7 @@ const profiles = {
   temporalLargeShift: { phase: "positive", template: "TemporalLargeShift" },
   temporalShiftSeries: { phase: "positive", template: "TemporalShiftSeries", includes: ["temporalHelpers.js"] },
   temporalSpanSeries: { phase: "positive", template: "TemporalSpanSeries", includes: ["temporalHelpers.js"] },
+  temporalRelativeRound: { phase: "positive", template: "TemporalRelativeRound", includes: ["temporalHelpers.js"] },
   temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
   temporalPrecisionCompare: { phase: "positive", template: "TemporalPrecisionCompare", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
@@ -18242,6 +18254,7 @@ export function selectorFor(kind) {
   if (kind === "temporalLargeShift") return "test262/SuggestPrecision.lean";
   if (kind === "temporalShiftSeries") return "test262/SuggestPrecision.lean";
   if (kind === "temporalSpanSeries") return "test262/SuggestPrecision.lean";
+  if (kind === "temporalRelativeRound") return "test262/SuggestPrecision.lean";
   if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPrecisionCompare" || kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
@@ -18389,6 +18402,7 @@ export function selectorFor(kind) {
   if (kind === "smStrictLast") return "test262/SuggestSm.lean";
   if (kind === "smStrictFrozen") return "test262/SuggestSm.lean";
   if (kind === "smStrictReceiver" || kind === "smStrictReceiverSloppy") return "test262/SuggestSm.lean";
+  if (kind === "smStrictSlots") return "test262/SuggestSm.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";
@@ -21175,6 +21189,12 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     }
     if (spanSeriesSite(row.path)) {
       const {profile} = spanSeriesSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (relativeRoundSite(row.path)) {
+      const {profile} = relativeRoundSite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;

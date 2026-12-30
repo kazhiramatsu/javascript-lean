@@ -964,6 +964,7 @@ def classesAndIterators:
   and .profiles.temporalLargeShift.files >= 6 and .profiles.temporalLargeShift.variants == 2 * .profiles.temporalLargeShift.files
   and .profiles.temporalShiftSeries.files >= 36 and .profiles.temporalShiftSeries.variants == 2 * .profiles.temporalShiftSeries.files
   and .profiles.temporalSpanSeries.files >= 48 and .profiles.temporalSpanSeries.variants == 2 * .profiles.temporalSpanSeries.files
+  and .profiles.temporalRelativeRound.files >= 9 and .profiles.temporalRelativeRound.variants == 2 * .profiles.temporalRelativeRound.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
   and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
   and .profiles.temporalPrecisionHelper.files >= 111 and .profiles.temporalPrecisionHelper.variants == 2 * .profiles.temporalPrecisionHelper.files
@@ -1372,6 +1373,7 @@ def regularExpressionsAndScopes:
   and .profiles.smStrictFrozen.files >= 1 and .profiles.smStrictFrozen.variants == 2 * .profiles.smStrictFrozen.files
   and .profiles.smStrictReceiver.files >= 1 and .profiles.smStrictReceiver.variants == 2 * .profiles.smStrictReceiver.files
   and .profiles.smStrictReceiverSloppy.files >= 3 and .profiles.smStrictReceiverSloppy.variants == .profiles.smStrictReceiverSloppy.files
+  and .profiles.smStrictSlots.files >= 3 and .profiles.smStrictSlots.variants == 2 * .profiles.smStrictSlots.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files

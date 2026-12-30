@@ -101,6 +101,7 @@ import { nudgeLimitSite, observeNudgeLimit } from "./temporal-nudge-limit.mjs";
 import { largeShiftSite, observeLargeShift } from "./temporal-large-shift.mjs";
 import { shiftSeriesSite, observeShiftSeries } from "./temporal-shift-series.mjs";
 import { spanSeriesSite, observeSpanSeries } from "./temporal-span-series.mjs";
+import { relativeRoundSite, observeRelativeRound } from "./temporal-relative-round.mjs";
 import { precisionSite, observePrecision } from "./temporal-precision.mjs";
 import { durationOperandSite, observeDurationOperand } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite, observeFractionalFields } from "./temporal-fractional-fields.mjs";
@@ -230,6 +231,7 @@ const profiles = {
   temporalLargeShift: [],
   temporalShiftSeries: ["temporalHelpers.js"],
   temporalSpanSeries: ["temporalHelpers.js"],
+  temporalRelativeRound: ["temporalHelpers.js"],
   temporalPrecision: [],
   temporalPrecisionHelper: ["temporalHelpers.js"],
   temporalPrecisionCompare: ["compareArray.js","temporalHelpers.js"],
@@ -597,6 +599,10 @@ export function temporalMetadata(row,profile) {
     assert.deepEqual(row.features,site.features,path);
   } else if (spanSeriesSite(path) || profile === "temporalSpanSeries") {
     const site = spanSeriesSite(path);
+    assert.equal(site?.profile,profile,path);
+    assert.deepEqual(row.features,site.features,path);
+  } else if (relativeRoundSite(path) || profile === "temporalRelativeRound") {
+    const site = relativeRoundSite(path);
     assert.equal(site?.profile,profile,path);
     assert.deepEqual(row.features,site.features,path);
   } else if (precisionSite(path) || profile === "temporalPrecisionCompare" || profile === "temporalPrecision" || profile === "temporalPrecisionHelper") {
@@ -1041,6 +1047,7 @@ if (process.argv[1] === entry) {
           if (item.profile === "temporalLargeShift") observeLargeShift(row,script,initialized(row));
           if (item.profile === "temporalShiftSeries") observeShiftSeries(row,script,initialized(row));
           if (item.profile === "temporalSpanSeries") observeSpanSeries(row,script,initialized(row));
+          if (item.profile === "temporalRelativeRound") observeRelativeRound(row,script,initialized(row));
           if (item.profile === "temporalUnitOrder") observeUnitOrder(row,script,initialized(row));
           if (["temporalPrecision","temporalPrecisionHelper","temporalPrecisionCompare"].includes(item.profile))
             observePrecision(row,script,initialized(row));
