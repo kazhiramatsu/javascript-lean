@@ -22,6 +22,7 @@ import Test262IntlDateZone
 import Test262IntlDateStyle
 import Test262IntlArrayInvoke
 import Test262IntlArrayNumber
+import Test262IntlDurationReject
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -200,6 +201,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlArrayNumber.lexAll body | none
     let xs ← IntlArrayNumber.parse ts
     guard (IntlArrayNumber.verify true xs)
+    return kind
+  | ["intlDurationReject"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDurationReject.lexAll body | none
+    let xs ← IntlDurationReject.parse ts
+    guard (IntlDurationReject.verify xs)
     return kind
   | ["intlIgnored"] => do
     guard (headerOK header)
