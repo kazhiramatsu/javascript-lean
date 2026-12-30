@@ -54214,5 +54214,8 @@
     "test/staging/sm/String/replace.js",
     "test/staging/sm/String/search.js",
     "test/staging/sm/String/split.js"
+  ],
+  "ermCombined": [
+    "test/staging/explicit-resource-management/call-dispose-methods.js"
   ]
 }

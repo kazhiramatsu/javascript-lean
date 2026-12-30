@@ -124,7 +124,7 @@ theorem accepted : inspect synthetic = some true := by
   change (ErmUse.parse tokens).map approved = some true
   rw [parsed]
   exact congrArg some evaluated
-#print axioms accepted
+#print axioms JsProof.Test262.ErmUse.Tests.accepted
 
 end JsProof.Test262.ErmUse.Tests
 

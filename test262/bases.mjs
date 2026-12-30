@@ -454,6 +454,7 @@ const groups = {
   ReplayHarnessVerify: ["HarnessVerify"],
   ReplayErmUse: ["ErmUse"],
   ReplayHarnessMatrix: ["HarnessMatrix"],
+  ReplayErmCombined: ["ErmCombined"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],
