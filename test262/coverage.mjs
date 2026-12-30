@@ -48,6 +48,7 @@ import { intlSegmentWalkSite, intlSegmentWalkMetadata } from "./intl-segment-wal
 import { intlSegmentEdgeSite, intlSegmentEdgeMetadata } from "./intl-segment-edge.mjs";
 import { intlSegmentOffsetSite, intlSegmentOffsetMetadata } from "./intl-segment-offset.mjs";
 import { intlSegmentStringSite, intlSegmentStringMetadata } from "./intl-segment-string.mjs";
+import { intlPluralFrenchSite, intlPluralFrenchMetadata } from "./intl-plural-french.mjs";
 import { intlPluralDataSite, intlPluralDataMetadata } from "./intl-plural-data.mjs";
 import { intlDurationDigitalSite, intlDurationDigitalMetadata } from "./intl-duration-digital.mjs";
 import { numeralSite, numeralMetadata } from "./intl-numeral.mjs";
@@ -80,6 +81,7 @@ import { localeInfoSite, localeInfoMetadata } from "./intl-locale-info.mjs";
 import { listRenderSite, listRenderMetadata } from "./intl-list-render.mjs";
 import { decimalRoundSite, decimalRoundMetadata } from "./intl-decimal-round.mjs";
 import { availabilityMetadata, availabilityProfile } from "./intl-available.mjs";
+import { casePlaneMetadata, casePlanePath } from "./string-case-plane.mjs";
 import { emojiMetadata, emojiProfile } from "./emoji-sets.mjs";
 import { fallbackRealm, intlFallbackMetadata } from "./intl-fallback.mjs";
 import { repeatedMonth, validateRepeatedMonth } from "./temporal-repeated-month.mjs";
@@ -404,6 +406,7 @@ const measuredProfiles = [
   [intlSegmentEdgeSite, ["intlSegmentEdge"], intlSegmentEdgeMetadata, "segmentEdgeData"],
   [intlSegmentOffsetSite, ["intlSegmentOffset","intlSegmentOffsetOne"], intlSegmentOffsetMetadata, "segmentOffsetData", "intlSegmentOffsetOne"],
   [intlSegmentStringSite, ["intlSegmentString"], intlSegmentStringMetadata, "segmentStringData"],
+  [intlPluralFrenchSite, ["intlPluralFrench"], intlPluralFrenchMetadata, "pluralFrench"],
   [intlPluralDataSite, ["intlPluralData","intlPluralDataRange"], intlPluralDataMetadata, "pluralData"],
   [intlDurationDigitalSite, ["intlDurationDigital"], intlDurationDigitalMetadata, "durationDigital"],
   [numeralSite, ["intlNumeral"], numeralMetadata, "numeralData"],
@@ -528,6 +531,10 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
         measurements[name].variants += row.modes.length;
       }
     }
+    if (row.path === casePlanePath || proof.profile === "stringCasePlane") {
+      casePlaneMetadata(row,proof.profile);
+      assert.ok(proofs.includes(proof),row.path);
+    }
     if (emojiProfile(row.path) || ["emojiSets","emojiSetsNew"].includes(proof.profile)) emojiMetadata(row,proof.profile);
     if (concatProfile(proof.profile) || concatPath(row.path)) concatMetadata(row,proof.profile);
     if (shadowFeature(proof.profile) || shadowRealmProfile(row.path)) shadowRealmMetadata(row,proof.profile);
@@ -640,6 +647,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
   const iteratorConcat = { node:temporalNode, files:0, observations:0 };
   const shadowRealm = { node:shadowNode, flag:shadowFlag, files:0, observations:0 };
   const immutable = { node:immutableNode, flag:immutableFlag, files:0, observations:0 };
+  const casePlane = { node:temporalNode, files:0, observations:0 };
   const emoji17 = { node:temporalNode, files:0, observations:0 };
   const numberingSystems = { node:temporalNode, files:0, observations:0 };
   const intlPlural = { node:temporalNode, files:0, observations:0 };
@@ -661,6 +669,10 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     if (proof && immutableFeature(proof.profile)) {
       immutable.files++;
       immutable.observations += row.modes.length;
+    }
+    if (proof?.profile === "stringCasePlane") {
+      casePlane.files++;
+      casePlane.observations += row.modes.length;
     }
     if (proof?.profile === "emojiSetsNew") {
       emoji17.files++;
@@ -715,7 +727,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     [path, sha256, profile, modes, ...(dependencies ?? [])]).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)));
   const summary = { revision: pin.revision, digest, fixtures: inventory.fixtures,
     queue: queueCoverage(proofs,diagnostics),
-    helpers: inventory.helpers, totals, sections, phases, modes, moduleOutcomes, asyncVariants, temporal, emoji17, intlPlural, numberingSystems, ...measurements, upsert, immutable, shadowRealm, iteratorConcat, pending, divergences, unobserved, findings, kernel };
+    helpers: inventory.helpers, totals, sections, phases, modes, moduleOutcomes, asyncVariants, temporal, emoji17, casePlane, intlPlural, numberingSystems, ...measurements, upsert, immutable, shadowRealm, iteratorConcat, pending, divergences, unobserved, findings, kernel };
   return { summary, rows };
 }
 

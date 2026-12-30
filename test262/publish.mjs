@@ -339,7 +339,7 @@ export function markdown(summary, series, pages) {
       "**" + format(summary.segmentStringData.files) + " files** (" + format(summary.segmentStringData.variants) +
       " variants) depends on the first word boundary of the converted strings for English. Preflight checks those widths.", "",
     ] : []),
-    ...(summary.profiles?.intlPluralFrench?.files ? [
+    ...(summary.pluralFrench?.files ? [
       "The French plural selection proof assumes the CLDR 48 category rule for six rounded values. In a separate probe, Node.js v26.15.1 omits both fraction fields from compact `resolvedOptions()`. The Script checks the selected categories.", "",
     ] : []),
     ...(summary.pluralData?.files ? [
@@ -435,12 +435,13 @@ export function markdown(summary, series, pages) {
       "[measured locale availability](../../test262/README.md#locale-availability). " +
       "The proofs derive filtering from the support of individual tags. The host supplies the locale data.", "",
     ] : []),
-    ...([summary.temporal,summary.emoji17,summary.intlPlural,summary.numberingSystems,summary.upsert,summary.iteratorConcat,summary.immutable,summary.shadowRealm].some(s => s?.files) ? [
+    ...([summary.temporal,summary.emoji17,summary.casePlane,summary.intlPlural,summary.numberingSystems,summary.upsert,summary.iteratorConcat,summary.immutable,summary.shadowRealm].some(s => s?.files) ? [
       "The totals combine several specification editions. The following profiles use a separate " +
       "native runtime. Other credited files use Node.js v25.2.1.", "",
       "| Native feature | Node.js | Files | Executions |", "| --- | --- | ---: | ---: |",
       ...[["Temporal",summary.temporal],["Map and WeakMap insertion",summary.upsert],
           ["Unicode 17 emoji strings",summary.emoji17],
+          ["Unicode 17 case mappings for all 65,536 UTF-16 code units",summary.casePlane],
           ["Intl numbering system resolution and catalogs including `tols`",summary.numberingSystems],
           ["Intl.PluralRules defaults, option reads and result order",summary.intlPlural],
           ["Iterator.concat",summary.iteratorConcat],

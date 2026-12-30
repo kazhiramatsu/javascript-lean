@@ -37,6 +37,9 @@ def summaryAndTools:
   and .immutable.flag == "--js-immutable-arraybuffer"
   and .immutable.files == ([.proofs[] | select(.profile | startswith("typedImmutable"))] | length)
   and .immutable.observations == ([.proofs[] | select(.profile | startswith("typedImmutable")) | .modes | length] | add)
+  and .casePlane == .summary.casePlane and .casePlane == {node:"v26.15.1",files:1,observations:2}
+  and .casePlane.files == .profiles.stringCasePlane.files
+  and .casePlane.observations == .profiles.stringCasePlane.variants
   and .emoji17 == .summary.emoji17 and .emoji17 == {node:"v26.15.1",files:5,observations:10}
   and .emoji17.files == .profiles.emojiSetsNew.files
   and .emoji17.observations == .profiles.emojiSetsNew.variants
@@ -122,6 +125,8 @@ def summaryAndTools:
   and .summary.segmentOffsetData == (.profiles.intlSegmentOffsetOne | {files,variants})
   and .summary.segmentStringData == {files:1,variants:2}
   and .summary.segmentStringData == (.profiles.intlSegmentString | {files,variants})
+  and .summary.pluralFrench == {files:1,variants:2}
+  and .summary.pluralFrench == (.profiles.intlPluralFrench | {files,variants})
   and .summary.pluralData == {files:2,variants:4}
   and .summary.pluralData == {files:(.profiles.intlPluralData.files + .profiles.intlPluralDataRange.files),
     variants:(.profiles.intlPluralData.variants + .profiles.intlPluralDataRange.variants)}
@@ -1525,6 +1530,7 @@ def regularExpressionsAndScopes:
   and .profiles.smSuperPattern.files >= 1 and .profiles.smSuperPattern.variants == 2 * .profiles.smSuperPattern.files
   and .profiles.smSuperHome.files >= 1 and .profiles.smSuperHome.variants == 2 * .profiles.smSuperHome.files
   and .profiles.smSuperPrimitive.files >= 1 and .profiles.smSuperPrimitive.variants == 2 * .profiles.smSuperPrimitive.files
+  and .profiles.smSuperSelect.files >= 2 and .profiles.smSuperSelect.variants == 2 * .profiles.smSuperSelect.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -2257,6 +2263,7 @@ def callbacksAndDescriptors:
   and .profiles.regExpMatchDepth.files >= 2 and .profiles.regExpMatchDepth.variants == 2 * .profiles.regExpMatchDepth.files
   and .profiles.regExpNamedSeparator.files >= 1 and .profiles.regExpNamedSeparator.variants == 2 * .profiles.regExpNamedSeparator.files
   and .profiles.regExpNamedIterator.files >= 1 and .profiles.regExpNamedIterator.variants == 2 * .profiles.regExpNamedIterator.files
+  and .profiles.stringCasePlane.files >= 1 and .profiles.stringCasePlane.variants == 2 * .profiles.stringCasePlane.files
   and .profiles.emojiSets.files >= 8 and .profiles.emojiSets.variants == 2 * .profiles.emojiSets.files
   and .profiles.emojiSetsNew.files >= 5 and .profiles.emojiSetsNew.variants == 2 * .profiles.emojiSetsNew.files
   and .profiles.speciesMeta.files >= 2 and .profiles.speciesMeta.variants == 2 * .profiles.speciesMeta.files

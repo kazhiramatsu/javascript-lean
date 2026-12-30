@@ -56,6 +56,7 @@ import { targetSite, observeTarget } from "./temporal-target.mjs";
 import { timeRetrySite, observeTimeRetry } from "./temporal-time-retry.mjs";
 import { transferSite, observeTransfer } from "./temporal-transfer.mjs";
 import { zoneBagSite, observeZoneBag } from "./temporal-zone-bag.mjs";
+import { casePlaneMetadata, observeCasePlane } from "./string-case-plane.mjs";
 import { emojiMetadata, observeEmojiSets } from "./emoji-sets.mjs";
 import { repeatedMonth, observeRepeatedMonth, validateRepeatedMonth } from "./temporal-repeated-month.mjs";
 import { zoneConflict, observeZoneConflict, validateZoneConflict } from "./temporal-zone-conflict.mjs";
@@ -849,7 +850,9 @@ export function checkRegions(lookup) {
 }
 
 function checked({ row, source, profile }, family) {
-  if (family === "Unicode 17 emoji") {
+  if (family === "Unicode 17 casing") {
+    casePlaneMetadata(row,profile);
+  } else if (family === "Unicode 17 emoji") {
     assert.equal(profile,"emojiSetsNew",row.path);
     emojiMetadata(row,profile);
   } else if (family === "Temporal repeated month") {
@@ -910,6 +913,7 @@ export const observeWideDifference = (item,harness) =>
 export const observeConcatStep = (item,harness) =>
   observeNative("Iterator.concat step",[item],harness).observations;
 export const observeConcat = (cases,harness) => observeNative("Iterator.concat",cases,harness);
+export const observeCasePlane17 = (cases,harness) => observeNative("Unicode 17 casing",cases,harness);
 export const observeEmoji17 = (cases,harness) => observeNative("Unicode 17 emoji",cases,harness);
 export function observeCatalogNumbers(cases,harness) {
   checkPreviousResolution(cases,harness);
@@ -958,10 +962,11 @@ if (process.argv[1] === entry) {
   const wide = family === "Temporal large duration";
   const concatStep = family === "Iterator.concat step";
   const emoji = family === "Unicode 17 emoji";
-  if (emoji) assert.equal(process.versions.unicode,"17.0");
+  const casing = family === "Unicode 17 casing";
+  if (casing || emoji) assert.equal(process.versions.unicode,"17.0");
   const plural = family === "Intl.PluralRules";
   const catalog = family === "Numbering system catalogs";
-  assert.ok(emoji || catalog || plural || repeated || zoneSyntax || ambiguity || emptyEra || fallback || wide || family === "Temporal" || family === "upsert" || family === "Iterator.concat" || concatStep);
+  assert.ok(casing || emoji || catalog || plural || repeated || zoneSyntax || ambiguity || emptyEra || fallback || wide || family === "Temporal" || family === "upsert" || family === "Iterator.concat" || concatStep);
   if (cases.some(c => ["temporalCalendar","temporalCalendarInput","temporalCalendarClock","temporalCalendarRender","temporalCalendarMismatch","temporalWeekFields","temporalLocaleFormat","temporalStyleCheck","temporalRejectStrings","temporalRejectHelper","temporalRecord","temporalRecordHelper","temporalFuture"].includes(c.profile)))
     checkCalendars(Intl.supportedValuesOf("calendar"));
   if (cases.some(c => c.profile === "temporalAlias")) {
@@ -977,7 +982,8 @@ if (process.argv[1] === entry) {
     [name,new Script(source,{ filename:"harness/"+name })]));
   // First access must occur in the Script's own realm. A host read of
   // ctx.Temporal can initialize lazy intrinsics under the host context.
-  const init = new Script(catalog ?
+  const init = new Script(casing ?
+    "[String,String.prototype,String.fromCharCode,String.prototype.toUpperCase,String.prototype.toLowerCase]" : catalog ?
     "[Intl, Intl.supportedValuesOf, Intl.DurationFormat, Intl.DateTimeFormat, Intl.NumberFormat, Intl.RelativeTimeFormat]" :
     emoji ? "[RegExp,RegExp.prototype,RegExp.prototype.test]" : plural ? "[Intl.PluralRules,Intl.PluralRules.prototype]" : concatStep || family === "Iterator.concat" ? concatIntrinsics : family === "upsert" ? `(() => {
     const result = [];
@@ -1035,7 +1041,9 @@ if (process.argv[1] === entry) {
         if (item.profile === "temporalCalendarMismatch") requireMismatchCalendars(row,ctx);
         const text = (mode === "strict" ? '"use strict";\n' : "") + source;
         const script = new Script(text,{ filename:row.path });
-        if (catalog) {
+        if (casing) {
+          observeCasePlane(row,script,ctx,initialized(row));
+        } else if (catalog) {
           observeNumberCatalog(row,script,ctx,()=>initialized(row));
         } else if (plural && item.profile === "intlPluralNotation") {
           const n = preflightIntlPluralNotation(ctx,row.path);

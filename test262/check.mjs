@@ -22,6 +22,7 @@ import { datePaths, legacyDatePaths, allDatePaths, validateDate, observeDate, co
 import { reentryPaths, reentryMessage, validateReentry, observeReentry, compareReentry } from "./iterator-reentry.mjs";
 import { uninitializedDelete, deleteMessage, deleteReplay, observeDeleteDifference } from "./delete-reference.mjs";
 import { stringReplaceMatrixPath, validateStringReplaceMatrix, observeStringReplaceMatrix } from "./string-replace-matrix.mjs";
+import { casePlaneMetadata, casePlanePath } from "./string-case-plane.mjs";
 import { emojiProfile, emojiMetadata, observeEmojiSets } from "./emoji-sets.mjs";
 import { classSetCase, validateClassSets, observeClassSets } from "./class-sets.mjs";
 import { changedProperty, isPropertyScript, propertyReplay, validateProperty,
@@ -193,7 +194,7 @@ import { defaultProfile } from "./temporal-default.mjs";
 import { fieldOrderPath, observedPath } from "./temporal-observed.mjs";
 import { incrementPath } from "./temporal-increment.mjs";
 import { catalogNumbers } from "./intl-catalog-numbers.mjs";
-import { observeCatalogNumbers, observeEmoji17, observeIntlPlural, observeTemporal, observeEmptyEraDifference, observeCalendarFallbackDifference, observeMonthDifference, observeZoneDifference, observeUpsert, observeConcat, observeConcatStep, observeTimeDifference, observeWideDifference, temporalProfile, temporalMetadata } from "./temporal.mjs";
+import { observeCatalogNumbers, observeCasePlane17, observeEmoji17, observeIntlPlural, observeTemporal, observeEmptyEraDifference, observeCalendarFallbackDifference, observeMonthDifference, observeZoneDifference, observeUpsert, observeConcat, observeConcatStep, observeTimeDifference, observeWideDifference, temporalProfile, temporalMetadata } from "./temporal.mjs";
 import { viewLengthProfile, viewLengthMetadata, viewLengthPlan } from "./typed-view-length.mjs";
 import { typedCtorBufferProfile, typedCtorBufferMetadata, typedCtorBufferPlan } from "./typed-ctor-buffer.mjs";
 import { typedCtorCopyProfile, typedCtorCopyMetadata, typedCtorCopyPlan } from "./typed-ctor-copy.mjs";
@@ -7319,8 +7320,14 @@ const modules = [
   "Test262TemporalCalendarChange",
   "Test262SmSuperPrimitiveRead", "Test262SmSuperPrimitiveGet", "Test262SmSuperPrimitiveStrict",
   "Test262SmSuperPrimitive",
+  "Test262StringCasePlaneBounds", "Test262StringCasePlaneHex", "Test262StringCasePlaneMachine",
+  "Test262StringCasePlaneRun", "Test262StringCasePlaneSource", "Test262StringCasePlane",
+  "Test262SmSuperSelectRead", "Test262SmSuperSelectNew", "Test262SmSuperSelectChange",
+  "Test262SmSuperSelect",
 ];
 const checks = [
+  "Test262SmSuperSelectTests",
+  "Test262StringCasePlaneAudit", "Test262StringCasePlaneBoundary", "Test262StringCasePlaneExact",
   "Test262SmSuperPrimitiveTests",
   "Test262IntlDirectionRecordTests",
   "Test262TemporalCalendarChangeTests",
@@ -10971,6 +10978,7 @@ const profiles = {
   smSuperPattern: { phase: "positive", template: "SmSuperPattern", includes: ["compareArray.js"] },
   smSuperHome: { phase: "positive", template: "SmSuperHome", includes: ["compareArray.js"] },
   smSuperPrimitive: { phase: "positive", template: "SmSuperPrimitive" },
+  smSuperSelect: { phase: "positive", template: "SmSuperSelect" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -12856,6 +12864,7 @@ const profiles = {
   regExpLegacyCompileDerived: { phase: "positive", template: "RegExpLegacyCompileDerived" },
   regExpShadowDescriptor: { phase: "positive", template: "RegExpShadowDescriptor", includes: ["propertyHelper.js"] },
   regExpBufferQuantifier: { phase: "positive", template: "RegExpBufferQuantifier" },
+  stringCasePlane: { phase: "positive", template: "StringCasePlane" },
   stringCasePoint: { phase: "positive", template: "StringCasePoint" },
   regExpPrototypeForeign: { phase: "positive", hosts: 1, template: "RegExpPrototypeForeign" },
   regExpPrototypeSurface: { phase: "positive", template: "RegExpPrototypeSurface", includes: ["compareArray.js"] },
@@ -14927,6 +14936,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  [casePlanePath,"stringCasePlane"],
   ["test/staging/sm/String/string-code-point-upper-lower-mapping.js","stringCasePoint"],
   ["test/built-ins/RegExp/buffer-boundaries/syntax/quantifier-u-mode.js","regExpBufferQuantifier"],
   ["test/built-ins/RegExp/buffer-boundaries/syntax/quantifier-v-mode.js","regExpBufferQuantifier"],
@@ -15641,6 +15651,7 @@ const integrityTargets = new Map([
 ]);
 const integrityProfiles = new Set(integrityTargets.values());
 const patternFeatures = new Map([
+  ["stringCasePlane",[]],
   ["stringCasePoint",[]],
   ["regExpBufferQuantifier",["regexp-buffer-boundaries"]],
   ["regExpShadowDescriptor",["regexp-named-groups"]],
@@ -15808,6 +15819,7 @@ export function route(row, profile) {
   if (profile.startsWith("asyncDispose") || disposeSite(row.path)) return asyncDisposeMetadata(row,profile);
   if (profile === "keyedResume" || profile === "keyedResumeMetadata") resumeMetadata(row,profile);
   if (profile === "smSuperOrder" || row.path === superOrderPath) return validateSuperOrder(row,profile);
+  if (row.path === casePlanePath || profile === "stringCasePlane") return casePlaneMetadata(row,profile);
   if (localeCaseProfile(profile) || profile === "stringLocaleUnicode" || localeCaseSite(row.path)) return localeCaseMetadata(row,profile);
   if (profile === "annexCallTarget" || annexMethod(row.path) === "annexCallTarget") return validateAnnexMethod(row,profile);
   if (profile === "annexDynamicComment" || profile === "annexHtml" || profile === "annexAlias" ||
@@ -17016,6 +17028,7 @@ export function observe({ row, source, profile }, harness) {
   assert.ok(!shadowFeature(profile) && !shadowRealmProfile(row.path), "ShadowRealm requires its isolated child");
   assert.ok(!immutableFeature(profile) && !typedImmutableProfile(row.path), "immutable buffers need their native runtime");
   assert.ok(!upsertProfile(profile) && !upsertPath(row.path), "upsert needs the separate native runtime");
+  assert.ok(profile !== "stringCasePlane" && row.path !== casePlanePath,"requires Unicode 17");
   assert.ok(profile !== "emojiSetsNew" && emojiProfile(row.path) !== "emojiSetsNew","requires Unicode 17");
   assert.ok(!serviceDifference(row.path),"reserved catalog service difference");
   assert.ok(!catalogZoneDifference(row.path),"reserved catalog disagreement");
@@ -18696,7 +18709,8 @@ export async function prove(work, worker = 0, onProgress = () => {}, jobs = 1) {
 const usesCache = c => isReuse(c.profile) || isOnce(c.profile);
 
 export function ordinaryScript(c) {
-  return c.profile !== "emojiSetsNew" && emojiProfile(c.row.path) !== "emojiSetsNew" &&
+  return c.profile !== "stringCasePlane" && c.row.path !== casePlanePath &&
+    c.profile !== "emojiSetsNew" && emojiProfile(c.row.path) !== "emojiSetsNew" &&
     !catalogNumbers(c.row.path) && !intlOptionRoute(c.row.path) && !intlPluralProfile(c.profile) && !kernelLocale(c.profile) &&
     c.profile !== "shadowGlobalsConfig" && c.row.path !== shadowConfigPath &&
     c.profile !== "shadowGlobalsOrdinary" && c.row.path !== shadowOrdinaryPath &&
@@ -18739,13 +18753,14 @@ function compareCases(work, diagnose = false) {
   const iteratorConcat = observeConcat(work.cases.filter(c => concatProfile(c.profile)), work.inventory.harness);
   const shadowRealm = observeShadow(work.cases.filter(c => shadowFeature(c.profile)),work.inventory.harness);
   const immutable = observeImmutable(work.cases.filter(c => immutableFeature(c.profile)),work.inventory.harness);
+  const casePlane = observeCasePlane17(work.cases.filter(c => c.profile === "stringCasePlane"),work.inventory.harness);
   const emoji17 = observeEmoji17(work.cases.filter(c => c.profile === "emojiSetsNew"),work.inventory.harness);
   const numberingSystems = observeCatalogNumbers(work.cases.filter(c => catalogNumbers(c.row.path)),work.inventory.harness);
   const intlPlural = observeIntlPlural(work.cases.filter(c => intlPluralProfile(c.profile)),work.inventory.harness);
   const upsert = observeUpsert(work.cases.filter(c => upsertProfile(c.profile)), work.inventory.harness);
   const temporal = observeTemporal(work.cases.filter(c => temporalProfile(c.profile)), work.inventory.harness);
   let observations = asyncObservations + moduleObservations + dormantObservations +
-    activeObservations + optionObservations + (temporal?.observations ?? 0) + (emoji17?.observations ?? 0) + (intlPlural?.observations ?? 0) + (numberingSystems?.observations ?? 0) + (upsert?.observations ?? 0) +
+    activeObservations + optionObservations + (temporal?.observations ?? 0) + (emoji17?.observations ?? 0) + (casePlane?.observations ?? 0) + (intlPlural?.observations ?? 0) + (numberingSystems?.observations ?? 0) + (upsert?.observations ?? 0) +
     (iteratorConcat?.observations ?? 0) + (immutable?.observations ?? 0) + (shadowRealm?.observations ?? 0);
   observations += observeAtomicRetry(work.cases.filter(c => atomicRetryProfile(c.profile)),work.inventory.harness);
   const agents = work.cases.filter(c => atomicAgentProfile(c.profile));
@@ -18761,7 +18776,7 @@ function compareCases(work, diagnose = false) {
     }
   }
   if (failures.length) throw new AggregateError(failures, "Script comparisons failed");
-  return { observations, temporal, emoji17, intlPlural, numberingSystems, upsert, immutable, shadowRealm, iteratorConcat, dormantObservations, activeObservations, optionObservations,
+  return { observations, temporal, emoji17, casePlane, intlPlural, numberingSystems, upsert, immutable, shadowRealm, iteratorConcat, dormantObservations, activeObservations, optionObservations,
     asyncObservations, moduleObservations, asyncModuleObservations };
 }
 
@@ -18993,7 +19008,7 @@ const errorSelectors = new Set(["strict","sloppy","rawErrors","moduleErrors"]);
 
 export function selectorFor(kind) {
   if (kind.startsWith("stringSearch/")) return builtinSelector;
-  if (kind === "emojiSets" || kind === "emojiSetsNew") return "test262/SuggestEmoji.lean";
+  if (kind === "stringCasePlane" || kind === "emojiSets" || kind === "emojiSetsNew") return "test262/SuggestEmoji.lean";
   if (standardProfiles.has(kind)) return "test262/SuggestStandard.lean";
   if (descriptorRetry.has(kind) || descriptorTags.has(kind) || descriptorComposite.test(kind)) return descriptorSelector;
   if (errorSelectors.has(kind)) return "test262/SuggestErrors.lean";
@@ -19620,6 +19635,7 @@ export function selectorFor(kind) {
   if (kind === "smSuperPattern") return "test262/SuggestSm.lean";
   if (kind === "smSuperHome") return "test262/SuggestSm.lean";
   if (kind === "smSuperPrimitive") return "test262/SuggestSm.lean";
+  if (kind === "smSuperSelect") return "test262/SuggestSm.lean";
   if (kind === "smClassEval") return "test262/SuggestSm.lean";
   if (kind === "smClassArrow") return "test262/SuggestSm.lean";
   if (kind === "smClassStash") return "test262/SuggestSm.lean";
