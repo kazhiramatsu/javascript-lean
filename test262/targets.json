@@ -55388,5 +55388,38 @@
     "test/intl402/DateTimeFormat/prototype/formatRange/to-datetime-formattable-with-different-arg-kinds.js",
     "test/intl402/DateTimeFormat/prototype/formatRangeToParts/fails-on-distinct-temporal-types.js",
     "test/intl402/DateTimeFormat/prototype/formatRangeToParts/to-datetime-formattable-with-different-arg-kinds.js"
+  ],
+  "smStrictGlobal": [
+    "test/staging/sm/strict/8.7.2.js"
+  ],
+  "intlDateZoned": [
+    "test/intl402/DateTimeFormat/prototype/format/temporal-zoneddatetime-not-supported.js",
+    "test/intl402/DateTimeFormat/prototype/formatRange/temporal-zoneddatetime-not-supported.js",
+    "test/intl402/DateTimeFormat/prototype/formatRangeToParts/temporal-zoneddatetime-not-supported.js",
+    "test/intl402/DateTimeFormat/prototype/formatToParts/temporal-zoneddatetime-not-supported.js"
+  ],
+  "temporalZoneTypes": [
+    "test/built-ins/Temporal/Duration/compare/relativeto-propertybag-timezone-wrong-type.js",
+    "test/built-ins/Temporal/Duration/prototype/round/relativeto-propertybag-timezone-wrong-type.js",
+    "test/built-ins/Temporal/Duration/prototype/total/relativeto-propertybag-timezone-wrong-type.js",
+    "test/built-ins/Temporal/Instant/prototype/toString/timezone-wrong-type.js",
+    "test/built-ins/Temporal/Instant/prototype/toZonedDateTimeISO/timezone-wrong-type.js",
+    "test/built-ins/Temporal/PlainDate/prototype/toZonedDateTime/timezone-wrong-type.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/toZonedDateTime/timezone-wrong-type.js",
+    "test/built-ins/Temporal/ZonedDateTime/compare/argument-propertybag-timezone-wrong-type.js",
+    "test/built-ins/Temporal/ZonedDateTime/from/argument-propertybag-timezone-wrong-type.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/equals/argument-propertybag-timezone-wrong-type.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/since/argument-propertybag-timezone-wrong-type.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/until/argument-propertybag-timezone-wrong-type.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/withTimeZone/timezone-wrong-type.js",
+    "test/built-ins/Temporal/ZonedDateTime/timezone-wrong-type.js"
+  ],
+  "smClassLoop": [
+    "test/staging/sm/class/derivedConstructorInlining.js",
+    "test/staging/sm/class/derivedConstructorReturnPrimitive.js",
+    "test/staging/sm/class/derivedConstructorTDZExplicitThis.js",
+    "test/staging/sm/class/derivedConstructorTDZOffEdge.js",
+    "test/staging/sm/class/derivedConstructorTDZReturnObject.js",
+    "test/staging/sm/class/derivedConstructorTDZReturnUndefined.js"
   ]
 }

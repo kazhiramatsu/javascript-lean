@@ -980,6 +980,10 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "temporalRelativeZone" ||
         profile === "smStrictOrigin" ||
         profile === "intlDateKind" ||
+        profile === "smStrictGlobal" ||
+        profile === "intlDateZoned" ||
+        profile === "temporalZoneTypes" ||
+        profile === "smClassLoop" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;
