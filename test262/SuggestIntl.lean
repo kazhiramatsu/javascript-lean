@@ -47,6 +47,7 @@ import Test262IntlUnboundMethods
 import Test262IntlDateErrors
 import Test262IntlAvailable
 import Test262IntlSupportedShape
+import Test262IntlDigitOptions
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -447,6 +448,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlSupportedShape.lexAll body | none
     let xs ← IntlSupportedShape.parse ts
     guard (IntlSupportedShape.verify true xs)
+    return kind
+  | ["intlDigitOptions"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDigitOptions.lexAll body | none
+    let xs ← IntlDigitOptions.parse ts
+    guard (IntlDigitOptions.verify xs)
     return kind
   | ["intlSurface"] => do
     guard (headerOK header)

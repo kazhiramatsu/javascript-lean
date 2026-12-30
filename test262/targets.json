@@ -53510,5 +53510,28 @@
     "test/built-ins/Temporal/ZonedDateTime/prototype/equals/order-of-operations.js",
     "test/built-ins/Temporal/ZonedDateTime/prototype/getTimeZoneTransition/order-of-operations.js",
     "test/built-ins/Temporal/ZonedDateTime/prototype/round/order-of-operations.js"
+  ],
+  "regExpFrozen": [
+    "test/staging/sm/RegExp/lastIndex-nonwritable.js"
+  ],
+  "intlDigitOptions": [
+    "test/intl402/NumberFormat/constructor-roundingIncrement-invalid.js",
+    "test/intl402/NumberFormat/dft-currency-mnfd-range-check-mxfd.js",
+    "test/intl402/NumberFormat/throws-for-maximumFractionDigits-over-limit.js",
+    "test/intl402/NumberFormat/throws-for-maximumFractionDigits-under-limit.js",
+    "test/intl402/NumberFormat/throws-for-minimumFractionDigits-over-limit.js",
+    "test/intl402/NumberFormat/throws-for-minimumFractionDigits-under-limit.js"
+  ],
+  "annexEscapeHooks": [
+    "test/annexB/built-ins/escape/to-primitive-err.js",
+    "test/annexB/built-ins/escape/to-primitive-observe.js",
+    "test/annexB/built-ins/escape/to-string-err-symbol.js",
+    "test/annexB/built-ins/escape/to-string-err.js",
+    "test/annexB/built-ins/escape/to-string-observe.js",
+    "test/annexB/built-ins/unescape/to-primitive-err.js",
+    "test/annexB/built-ins/unescape/to-primitive-observe.js",
+    "test/annexB/built-ins/unescape/to-string-err-symbol.js",
+    "test/annexB/built-ins/unescape/to-string-err.js",
+    "test/annexB/built-ins/unescape/to-string-observe.js"
   ]
 }
