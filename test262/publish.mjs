@@ -828,8 +828,6 @@ export function differences(summary, rows) {
   assert.equal(unavailable.reduce((n,r) => n + r.modes.length, 0), summary.unobserved.variants);
   lines.push("", "## No engine result", "",
     "The engine returned no usable result for four syntax checks, an asynchronous module cycle and an iterator close. " +
-      "The [ShadowRealm descriptor test](" + link + shadowConfigPath + ") is isolated from engine execution after " +
-      "[a native abort in Node.js 25.2.1](https://github.com/kazhiramatsu/javascript-lean/actions/runs/52648915607). " +
       "The pinned engines also lack Iterator.prototype.join, Iterator.zip, Iterator.zipKeyed, Promise.allKeyed and Promise.allSettledKeyed. " +
       "CI checks the Lean proof only. These entries do not count as engine disagreements.", "",
     "| Upstream source | Expected and proved | Modes |", "| --- | --- | --- |");
@@ -840,7 +838,7 @@ export function differences(summary, rows) {
     assert.equal(r.phase, cycle || closing || config || proposal ? "positive" : "parse");
     const expected = cycle ? "Both imports reject with the same Error"
       : closing ? "The original mapper error survives the close rejection"
-      : config ? "Deletion under the ordinary global and configurable extensions assumptions"
+      : config ? "Deletion on an ordinary global with configurable extensions. [Node.js 25.2.1 aborted during enumeration](https://github.com/kazhiramatsu/javascript-lean/actions/runs/52648915607)."
       : proposal ? "Normal completion with proposal semantics" : "SyntaxError";
     const label = proposal ? r.path.slice("test/built-ins/".length) : r.path.split("/").at(-1);
     lines.push("| [`" + label + "`](" + link + r.path + ") | " + expected + " | " +
