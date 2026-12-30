@@ -56,6 +56,7 @@ import Test262HarnessProbe
 import Test262ErmSync
 import Test262ErmAdopt
 import Test262HarnessRestore
+import Test262ErmExceptions
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -634,6 +635,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := HarnessRestore.lex body | none
     let p ← HarnessRestore.parse ts
     guard (HarnessRestore.approved p)
+    return kind
+  | ["ermExceptions"] => do
+    guard (headerOK header)
+    let .ok ts := ErmExceptions.lex body | none
+    let p ← ErmExceptions.parse ts
+    guard (ErmExceptions.approved p)
     return kind
   | _ => none
 

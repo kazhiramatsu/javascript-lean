@@ -374,6 +374,7 @@ import { intlOptionBoxMetadata, preflightIntlOptionBox, traceIntlOptionBox } fro
 import { intlSubclassMetadata, preflightIntlSubclass, traceIntlSubclass } from "./intl-subclass.mjs";
 import { intlSubclassMethodMetadata, preflightIntlSubclassMethod, traceIntlSubclassMethod } from "./intl-subclass-method.mjs";
 import { intlConstructorLocalesMetadata, preflightIntlConstructorLocales, traceIntlConstructorLocales } from "./intl-constructor-locales.mjs";
+import { intlKeywordDifferenceSite, intlKeywordDifferenceMetadata, observeIntlKeywordDifference } from "./intl-keyword-difference.mjs";
 import { intlKeywordMetadata, preflightIntlKeyword, traceIntlKeyword } from "./intl-keyword.mjs";
 import { traceIntlBrand } from "./intl-brand.mjs";
 import { splitPowers, requireSplitPowers } from "./string-split-power.mjs";
@@ -6241,8 +6242,12 @@ const modules = [
   "ObjectIntlKeywordValue", "ObjectIntlKeywordOptions", "ObjectIntlKeywordReadback",
   "ObjectIntlKeywordRun", "Test262IntlKeywordProgram", "Test262IntlKeywordLex",
   "Test262IntlKeywordPreferred", "Test262IntlKeywordRead", "Test262IntlKeyword",
+  "Test262ErmExceptionsCall", "Test262ErmExceptionsSingle", "Test262ErmExceptionsPrepare",
+  "Test262ErmExceptionsRun", "Test262ErmExceptionsBasic", "Test262ErmExceptionsRead",
+  "Test262ErmExceptions",
 ];
 const checks = [
+  "Test262ErmExceptionsTests",
   "Test262IntlKeywordTests",
   "Test262HarnessRestoreTests",
   "Test262ErmAdoptTests",
@@ -9373,6 +9378,7 @@ const profiles = {
   ermSync: { phase: "positive", template: "ErmSync", includes: ["compareArray.js"] },
   ermAdopt: { phase: "positive", template: "ErmAdopt", includes: ["compareArray.js"] },
   harnessRestore: { phase: "positive", template: "HarnessRestore", includes: ["propertyHelper.js"] },
+  ermExceptions: { phase: "positive", template: "ErmExceptions" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -10616,6 +10622,7 @@ const profiles = {
   intlSubclassCompare: { phase: "positive", template: "IntlSubclassCompare", includes: ["compareArray.js"] },
   intlSubclassMethod: { phase: "positive", template: "IntlSubclassMethod", includes: ["compareArray.js"] },
   intlConstructorLocales: { phase: "positive", template: "IntlConstructorLocales" },
+  intlKeywordDifference: { phase: "positive", template: "IntlKeywordDifference" },
   intlKeyword: { phase: "positive", template: "IntlKeyword" },
   intlProperty: { phase: "positive", template: "IntlProperty", includes: ["propertyHelper.js"] },
   arrayPrepare: { phase: "positive", template: "ArrayPrepare" },
@@ -11789,15 +11796,15 @@ const intlFeaturePaths = new Map([
   ["test/intl402/Locale/constructor-options-canonicalized.js","intlKeyword"],
   ["test/intl402/Locale/constructor-options-collation-valid.js","intlKeyword"],
   ["test/intl402/Locale/constructor-options-numberingsystem-valid.js","intlKeyword"],
-  ["test/intl402/Locale/prototype/calendar/canonicalize-case.js","intlKeyword"],
+  ["test/intl402/Locale/prototype/calendar/canonicalize-case.js","intlKeywordDifference"],
   ["test/intl402/Locale/prototype/calendar/canonicalize.js","intlKeyword"],
-  ["test/intl402/Locale/prototype/collation/canonicalize-case.js","intlKeyword"],
+  ["test/intl402/Locale/prototype/collation/canonicalize-case.js","intlKeywordDifference"],
   ["test/intl402/Locale/prototype/getCollations/collation-keyword.js","intlKeyword"],
-  ["test/intl402/Locale/prototype/getCollations/preferred-from-unicode-extension-true-empty.js","intlKeyword"],
+  ["test/intl402/Locale/prototype/getCollations/preferred-from-unicode-extension-true-empty.js","intlKeywordDifference"],
   ["test/intl402/Locale/prototype/getCollations/preferred-from-unicode-extension.js","intlKeyword"],
-  ["test/intl402/Locale/prototype/getNumberingSystems/preferred-from-unicode-extension-true-empty.js","intlKeyword"],
+  ["test/intl402/Locale/prototype/getNumberingSystems/preferred-from-unicode-extension-true-empty.js","intlKeywordDifference"],
   ["test/intl402/Locale/prototype/getNumberingSystems/preferred-from-unicode-extension.js","intlKeyword"],
-  ["test/intl402/Locale/prototype/numberingSystem/canonicalize-case.js","intlKeyword"],
+  ["test/intl402/Locale/prototype/numberingSystem/canonicalize-case.js","intlKeywordDifference"],
   ["test/intl402/DurationFormat/constructor-locales-valid.js","intlConstructorLocales"],
   ["test/intl402/ListFormat/constructor/constructor/locales-valid.js","intlConstructorLocales"],
   ["test/intl402/RelativeTimeFormat/constructor/constructor/locales-valid.js","intlConstructorLocales"],
@@ -12276,7 +12283,7 @@ const intlFeaturePaths = new Map([
   ["test/intl402/PluralRules/undefined-newtarget-throws.js","intlConstructionHelper"],
 ]);
 const intlFeatureProfiles = new Set(intlFeaturePaths.values());
-const intlProfiles = new Set(["intlKeyword","intlConstructorLocales","intlSubclassMethod","intlSubclass","intlSubclassCompare","intlOptionBox","intlEmptyOptions","intlEmptyOptionsPlural","intlEmptyOptionsYear","intlSnapshot","intlSnapshotProperty","intlCatalogDisplay","intlCatalogDisplayHelper","intlCatalogDisplayCollation","intlCatalogDisplayZone","intlCatalogKeys","intlCatalogKeysCompare","intlCatalogShape","intlCatalogShapeHelper","intlCatalogEntry","intlCatalogEntryHelper","intlNumeral","intlRegion","intlProbeRecord","intlProbeRecordData","intlFirstDay","intlLocaleInfo","intlLocaleInfoCompare","intlLocaleInfoData","intlListRender","intlDecimalRound","intlDigitCoercion","intlDigitReads","intlDigitOptions","intlSupportedShape","intlSupportedSpecific","intlAvailable","intlAvailableHelper","intlDateErrors","intlUnboundMethods","intlInvalidOptions","intlReceiverCalls","intlRangeErrors","intlResultOrder","intlResultOrderExtensions","intlResultOrderMatched","intlResultOrderNotation","intlLocaleLength","intlLocaleLengthArray","intlInstance","intlPoisonTarget","intlSegmentIndex","intlSegments","intlSegmentsProperty","intlFallback","intlFallbackProperty","intlFallbackRealm","intlLegacy","intlIterable","intlIterableArray","intlTaintedIndex","intlSupportedOptions","intlSupportedDefault","intlSupportedLists","intlCanonicalReturn","intlCanonicalReturnArray","intlCanonicalReturnProperty","intlCanonicalEffects","intlCanonicalEffectsArray","intlCanonical","intlCanonicalArray","intlRelativeMatch","intlRelative","intlSupportedEmpty","intlSupportedEmptyArray","intlLocaleRange","intlLocaleRangeWeek","intlLocaleRangeVariants","intlLanguageTags","intlLanguageTagsTable","intlLocaleErrors","intlDisplayErrors","intlResolved","intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
+const intlProfiles = new Set(["intlKeywordDifference","intlKeyword","intlConstructorLocales","intlSubclassMethod","intlSubclass","intlSubclassCompare","intlOptionBox","intlEmptyOptions","intlEmptyOptionsPlural","intlEmptyOptionsYear","intlSnapshot","intlSnapshotProperty","intlCatalogDisplay","intlCatalogDisplayHelper","intlCatalogDisplayCollation","intlCatalogDisplayZone","intlCatalogKeys","intlCatalogKeysCompare","intlCatalogShape","intlCatalogShapeHelper","intlCatalogEntry","intlCatalogEntryHelper","intlNumeral","intlRegion","intlProbeRecord","intlProbeRecordData","intlFirstDay","intlLocaleInfo","intlLocaleInfoCompare","intlLocaleInfoData","intlListRender","intlDecimalRound","intlDigitCoercion","intlDigitReads","intlDigitOptions","intlSupportedShape","intlSupportedSpecific","intlAvailable","intlAvailableHelper","intlDateErrors","intlUnboundMethods","intlInvalidOptions","intlReceiverCalls","intlRangeErrors","intlResultOrder","intlResultOrderExtensions","intlResultOrderMatched","intlResultOrderNotation","intlLocaleLength","intlLocaleLengthArray","intlInstance","intlPoisonTarget","intlSegmentIndex","intlSegments","intlSegmentsProperty","intlFallback","intlFallbackProperty","intlFallbackRealm","intlLegacy","intlIterable","intlIterableArray","intlTaintedIndex","intlSupportedOptions","intlSupportedDefault","intlSupportedLists","intlCanonicalReturn","intlCanonicalReturnArray","intlCanonicalReturnProperty","intlCanonicalEffects","intlCanonicalEffectsArray","intlCanonical","intlCanonicalArray","intlRelativeMatch","intlRelative","intlSupportedEmpty","intlSupportedEmptyArray","intlLocaleRange","intlLocaleRangeWeek","intlLocaleRangeVariants","intlLanguageTags","intlLanguageTagsTable","intlLocaleErrors","intlDisplayErrors","intlResolved","intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
 
 function validateIntl(row,profile) {
   if (intlFeaturePaths.has(row.path) || intlFeatureProfiles.has(profile))
@@ -12406,6 +12413,7 @@ function validateIntl(row,profile) {
   if (profile === "intlCatalogKeys" || profile === "intlCatalogKeysCompare") return catalogKeysMetadata(row,profile);
   if (profile.startsWith("intlCatalogDisplay")) return catalogDisplayMetadata(row,profile);
   if (profile === "intlConstructorLocales") return intlConstructorLocalesMetadata(row,profile);
+  if (profile === "intlKeywordDifference") return intlKeywordDifferenceMetadata(row,profile);
   if (profile === "intlKeyword") return intlKeywordMetadata(row,profile);
   if (profile === "intlSubclassMethod") return intlSubclassMethodMetadata(row,profile);
   if (profile === "intlSubclass" || profile === "intlSubclassCompare") return intlSubclassMetadata(row,profile);
@@ -15141,6 +15149,7 @@ export function disagreements(inventory, cases, manifest) {
       intlRegion: ["positive", null, "Test262Error"],
       intlCatalogDisplay: ["positive", null, "Test262Error"],
       intlCatalogDisplayCollation: ["positive", null, "Test262Error"],
+      intlKeywordDifference: ["positive", null, "Test262Error"],
       intlCatalogDisplayZone: ["positive", null, "Test262Error"],
       intlFirstDay: ["positive", null, "Test262Error"],
       intlBrand: ["positive", null, "missing getter"],
@@ -15335,6 +15344,11 @@ export function disagreements(inventory, cases, manifest) {
       assert.equal(message,undefined);
       assert.equal(files.length,1);
       assert.ok(serviceDifference(files[0]),files[0]);
+    } else if (profile === "intlKeywordDifference") {
+      assert.equal(message,undefined);
+      assert.equal(new Set(files).size,5);
+      assert.equal(files.length,5);
+      for (const path of files) assert.ok(intlKeywordDifferenceSite(path),path);
     } else if (profile === "intlCatalogDisplayZone") {
       assert.equal(message,undefined);
       assert.equal(files.length,1);
@@ -15443,6 +15457,13 @@ export function observeDisagreement({ row, source, profile, dependencies }, harn
       n += observeCatalogDifference(row,profile,new Script(text,{filename:row.path}),fresh);
     }
     return n;
+  }
+  if (profile === "intlKeywordDifference") {
+    intlKeywordDifferenceMetadata(row,profile);
+    const constructions = row.path.endsWith("/canonicalize-case.js") ? 2 : 1;
+    for (const mode of row.modes)
+      assert.equal(observeIntlKeywordDifference(row,source,harness,mode),constructions,row.path);
+    return row.modes.length;
   }
   if (profile === "intlCatalogDisplayZone") {
     assert.ok(catalogZoneDifference(row.path),row.path);
@@ -16384,6 +16405,7 @@ export function selectorFor(kind) {
   if (kind === "ermSync") return "test262/SuggestScalar.lean";
   if (kind === "ermAdopt") return "test262/SuggestScalar.lean";
   if (kind === "harnessRestore") return "test262/SuggestScalar.lean";
+  if (kind === "ermExceptions") return "test262/SuggestScalar.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";

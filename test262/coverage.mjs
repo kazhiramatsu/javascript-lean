@@ -12,6 +12,8 @@ import { catalogNumbers } from "./intl-catalog-numbers.mjs";
 import { serviceProfile, serviceDifference, catalogDisplayMetadata, catalogDisplaySite, catalogZoneDifference } from "./intl-catalog-display.mjs";
 import { catalogEntrySite, catalogEntryMetadata } from "./intl-catalog-entry.mjs";
 import { catalogShapeSite, catalogShapeMetadata } from "./intl-catalog-shape.mjs";
+import { intlKeywordDifferenceSite, intlKeywordDifferenceMetadata } from "./intl-keyword-difference.mjs";
+import { intlKeywordSite, intlKeywordMetadata } from "./intl-keyword.mjs";
 import { intlConstructorLocalesSite, intlConstructorLocalesMetadata } from "./intl-constructor-locales.mjs";
 import { subclassMethodSite, intlSubclassMethodMetadata } from "./intl-subclass-method.mjs";
 import { intlSubclassSite, subclassData, intlSubclassMetadata } from "./intl-subclass.mjs";
@@ -233,6 +235,8 @@ export function differenceMetadata(row,profile) {
   } else if (serviceProfile(profile)) {
     assert.ok(serviceDifference(row.path),row.path);
     catalogDisplayMetadata(row,profile);
+  } else if (profile === "intlKeywordDifference") {
+    intlKeywordDifferenceMetadata(row,profile);
   } else if (profile === "intlCatalogDisplayZone") {
     assert.ok(catalogZoneDifference(row.path),row.path);
     catalogDisplayMetadata(row,profile);
@@ -300,6 +304,13 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     if (decoratorProfile(row.path) || proof.profile.startsWith("decorator")) {
       assert.ok(separate.includes(proof),"reserved decorator disagreement " + row.path);
       validateDecorator(row,proof.profile);
+    }
+    if (intlKeywordDifferenceSite(row.path) || proof.profile === "intlKeywordDifference") {
+      assert.ok(separate.includes(proof),"reserved locale keyword disagreement " + row.path);
+      intlKeywordDifferenceMetadata(row,proof.profile);
+    } else if (intlKeywordSite(row.path) || proof.profile === "intlKeyword") {
+      assert.ok(proofs.includes(proof),"locale keywords require observations " + row.path);
+      intlKeywordMetadata(row,proof.profile);
     }
     if (serviceDifference(row.path) || serviceProfile(proof.profile) ||
         catalogZoneDifference(row.path) || proof.profile === "intlCatalogDisplayZone") {

@@ -667,7 +667,7 @@ private def choose (kind header body : String) : Option String :=
     let xs ← IntlConstructorLocales.parse ts
     guard (IntlConstructorLocales.verify xs)
     return kind
-  | ["intlKeyword"] => do
+  | ["intlKeyword"] | ["intlKeywordDifference"] => do
     guard (headerOK header)
     let .ok ts := IntlKeyword.lexAll body | none
     let xs ← IntlKeyword.parse ts

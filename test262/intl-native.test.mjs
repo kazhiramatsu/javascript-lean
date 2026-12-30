@@ -6,6 +6,30 @@ import { noDiagnostic } from "./inventory.mjs";
 import { intlEmptyPluralPath, intlResultOrderPath, intlVariantsPath, kernelLocale, intlLocalePath, intlPluralPath, intlPluralOrderPath, intlOptionRoute } from "./intl-native.mjs";
 import targets from "./targets.json" with { type:"json" };
 
+test("Intl.Locale option case and empty keyword failures require separate receipts", () => {
+  const profile = "intlKeywordDifference";
+  assert.equal(targets.intlKeyword.length,8);
+  assert.deepEqual(targets[profile],[]);
+  for (const [leaf,features,sha256] of [
+    ["calendar/canonicalize-case.js",["Intl.Locale"],
+      "e5685059d997ed885940cfa796c4a12bf5550b4ae0b07ed83690ddbd3f5aa530"],
+    ["getCollations/preferred-from-unicode-extension-true-empty.js",["Intl.Locale","Intl.Locale-info"],
+      "dd26bbd2cbb1cce619bf4f112f9dcebbe3e7b175e2b20f11f0cb5de092e67c10"]
+  ]) {
+    const path = "test/intl402/Locale/prototype/" + leaf;
+    const row = {path,sha256,features,flags:[],includes:[],harness:["assert.js","sta.js"],
+      phase:"positive",type:null,modes:["sloppy","strict"]};
+    route(row,profile);
+    const inventory = {files:new Map([[path,row]]),read:()=>"/*---*/0;"};
+    const proof = {path,profile,sha256,modes:row.modes};
+    assert.equal(coverage(inventory,[],[proof]).summary.divergences.variants,2);
+    assert.throws(()=>coverage(inventory,[proof]));
+    assert.throws(()=>coverage(inventory,[],[{...proof,profile:"intlKeyword"}]));
+    assert.throws(()=>route(row,"intlKeyword"));
+    assert.throws(()=>route({...row,sha256:""},profile));
+  }
+});
+
 test("catalog differences stay separate and freshness needs no locale premise", () => {
   const files = new Map(), receipts = [];
   for (const [leaf,features,includes,profile,sha256] of [

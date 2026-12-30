@@ -785,7 +785,8 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "stringNormalArgument" ||
         profile === "ermAdopt" ||
         profile === "harnessRestore" ||
-        profile === "intlKeyword" ||
+        profile === "intlKeyword" || profile === "intlKeywordDifference" ||
+        profile === "ermExceptions" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;
