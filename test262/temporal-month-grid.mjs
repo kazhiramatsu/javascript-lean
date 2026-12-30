@@ -75,7 +75,8 @@ export function observeMonthGrid({path},script,ctx) {
   });
   if (width === 4) wrap(display,"toZonedDateTime",(fn,self,args)=>{
     assert.ok(!source && !projected,path);
-    assert.deepEqual(Array.from(args),["UTC"],path);
+    assert.equal(args.length,1,path);
+    assert.equal(args[0],"UTC",path);
     assert.equal(Object.getPrototypeOf(self),display,path);
     source = self;
     projected = Reflect.apply(fn,self,args);
@@ -118,7 +119,12 @@ export function observeMonthGrid({path},script,ctx) {
     assert.equal(self,H,path);
     assert.ok(pending && rendered,path);
     const msg = width ? actual+" days in the month of " : "Seven days in the week of ";
-    assert.deepEqual(Array.from(args),[actual,actual,msg+rendered],path);
+    // Read argument positions directly. Iterating this array would
+    // re-enter our own hook in the test realm.
+    assert.equal(args.length,3,path);
+    assert.equal(args[0],actual,path);
+    assert.equal(args[1],actual,path);
+    assert.equal(args[2],msg+rendered,path);
     pending = rendered = source = projected = undefined;
     n++;
     return Reflect.apply(fn,self,args);

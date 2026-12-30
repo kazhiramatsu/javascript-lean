@@ -476,6 +476,10 @@ export function markdown(summary, series, pages) {
       "**" + format(summary.plainNumberFormatting.files) + " files** (" + format(summary.plainNumberFormatting.variants) +
       " variants) exercise decimal strings, signed zero and percent scaling with English locale data.", "",
     ] : []),
+    ...(summary.plainSpecialFormatting?.files ? [
+      "**" + format(summary.plainSpecialFormatting.files) + " files** (" + format(summary.plainSpecialFormatting.variants) +
+      " variants) check non-finite English output, regular expression searches and argument coercion.", "",
+    ] : []),
     ...(summary.durationDigital?.files ? [
       "**" + format(summary.durationDigital.files) + " files** (" + format(summary.durationDigital.variants) +
       " variants) assume en with Latin digits, unpadded hours, a colon separator, short day labels and the two-element unit pattern.", "",
