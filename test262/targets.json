@@ -54904,5 +54904,9 @@
   ],
   "smCapturedGc": [
     "test/staging/sm/generators/gen-with-call-obj.js"
+  ],
+  "intlDateZone": [
+    "test/intl402/DateTimeFormat/prototype/resolvedOptions/offset-timezone-basic.js",
+    "test/intl402/DateTimeFormat/prototype/resolvedOptions/offset-timezone-change.js"
   ]
 }

@@ -253,6 +253,7 @@ const groups = {
   ReplayIntlDateMirror: ["IntlDateMirror"],
   ReplayIntlDateOffset: ["IntlDateOffset","IntlDateOffsetDifference"],
   ReplayIntlDateConflict: ["IntlDateConflict"],
+  ReplayIntlDateZone: ["IntlDateZone"],
   ReplayIntl: ["IntlBound", "IntlBuiltinHelper", "IntlParent", "IntlBuiltin", "IntlBrand", "IntlGetter", "IntlSurface", "IntlProperty"],
   ReplayTemporalNow: ["TemporalClock", "TemporalRegion", "TemporalOverride", "TemporalZoneWrong", "TemporalZone", "TemporalNow"],
   ReplayTemporalDay: ["TemporalDay"],

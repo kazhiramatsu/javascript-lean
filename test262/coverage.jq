@@ -1605,6 +1605,7 @@ def functionsAndEnvironments:
   and .profiles.intlDateMirror.files >= 1 and .profiles.intlDateMirror.variants == 2 * .profiles.intlDateMirror.files
   and .profiles.intlDateOffset.files >= 1 and .profiles.intlDateOffset.variants == 2 * .profiles.intlDateOffset.files
   and .profiles.intlDateConflict.files >= 2 and .profiles.intlDateConflict.variants == 2 * .profiles.intlDateConflict.files
+  and .profiles.intlDateZone.files >= 2 and .profiles.intlDateZone.variants == 2 * .profiles.intlDateZone.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files
