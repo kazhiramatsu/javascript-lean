@@ -31,6 +31,7 @@ import { intlTransformSite, intlTransformMetadata } from "./intl-transform.mjs";
 import { intlTagBaseSite, intlTagBaseMetadata } from "./intl-tag-base.mjs";
 import { intlUnicodeKeysSite, unicodeAliasDifference, intlUnicodeKeysMetadata } from "./intl-unicode-keys.mjs";
 import { intlDurationMixedSite, intlDurationMixedMetadata } from "./intl-duration-mixed.mjs";
+import { intlDurationSplitSite, intlDurationSplitMetadata } from "./intl-duration-split.mjs";
 import { intlDateOffsetDifferenceSite, intlDateOffsetDifferenceMetadata } from "./intl-date-offset-difference.mjs";
 import { intlKeywordDifferenceSite, intlKeywordDifferenceMetadata } from "./intl-keyword-difference.mjs";
 import { intlKeywordSite, intlKeywordMetadata } from "./intl-keyword.mjs";
@@ -266,6 +267,8 @@ export function differenceMetadata(row,profile) {
     intlTagAliasMetadata(row,profile);
   } else if (profile === "intlDurationMixed") {
     intlDurationMixedMetadata(row,profile);
+  } else if (profile === "intlDurationSplit") {
+    intlDurationSplitMetadata(row,profile);
   } else if (profile === "intlDateOffsetDifference") {
     intlDateOffsetDifferenceMetadata(row,profile);
   } else if (profile === "intlUnicodeKeysDifference") {
@@ -371,6 +374,10 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     }
     if (intlDurationMixedSite(row.path) || proof.profile === "intlDurationMixed") {
       intlDurationMixedMetadata(row,proof.profile);
+      assert.ok(separate.includes(proof),"mixed duration disagreement " + row.path);
+    }
+    if (intlDurationSplitSite(row.path) || proof.profile === "intlDurationSplit") {
+      intlDurationSplitMetadata(row,proof.profile);
       assert.ok(separate.includes(proof),"mixed duration disagreement " + row.path);
     }
     if (intlDateOffsetDifferenceSite(row.path) || proof.profile === "intlDateOffsetDifference") {
