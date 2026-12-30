@@ -120,4 +120,9 @@ assert.throws(TypeError,()=>proto.test("az"));
 assert.throws(TypeError,()=>proto.exec("s"));"# = some false :=
   phased _ _ literal_slashesInput (by kernel_rfl) (by kernel_rfl) (by kernel_rfl) (by kernel_rfl)
 
+#print axioms JsProof.Test262.RegExpPrototypeSurface.Wrong.missing_method
+#print axioms JsProof.Test262.RegExpPrototypeSurface.Wrong.duplicate
+#print axioms JsProof.Test262.RegExpPrototypeSurface.Wrong.failed_brand
+#print axioms JsProof.Test262.RegExpPrototypeSurface.Wrong.literal_slashes
+
 end JsProof.Test262.RegExpPrototypeSurface.Wrong
