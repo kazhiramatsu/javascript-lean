@@ -46,6 +46,7 @@ import Test262WordTable
 import Test262IdentifierProps
 import Test262LineBreaks
 import Test262CommentBinding
+import Test262LineEval
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -540,6 +541,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := CommentBinding.lex body | none
     let p ← CommentBinding.parse ts
     guard (CommentBinding.approved p)
+    return kind
+  | ["lineEval"] => do
+    guard (headerOK header)
+    let .ok ts := LineEval.lex body | none
+    let p ← LineEval.parse ts
+    guard (LineEval.approved p)
     return kind
   | _ => none
 
