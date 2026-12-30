@@ -40053,7 +40053,9 @@
     "test/intl402/Locale/prototype/toStringTag/toStringTag.js",
     "test/intl402/NumberFormat/prototype/constructor/prop-desc.js",
     "test/intl402/NumberFormat/prototype/prop-desc.js",
+    "test/intl402/NumberFormat/prototype/toStringTag/prop-desc.js",
     "test/intl402/PluralRules/prototype/constructor/prop-desc.js",
+    "test/intl402/PluralRules/prototype/properties.js",
     "test/intl402/PluralRules/prototype/toStringTag/toStringTag.js",
     "test/intl402/RelativeTimeFormat/constructor/prop-desc.js",
     "test/intl402/RelativeTimeFormat/prototype/constructor/prop-desc.js",
@@ -50107,6 +50109,17 @@
   "promiseDictionarySurfaceProperty": [],
   "promiseDictionarySurfaceConstruct": [],
   "promiseDictionaryGate": [],
+  "promiseDictionaryAbrupt": [],
+  "promiseDictionaryTypes": [],
+  "promiseDictionaryElements": [],
+  "shadowExport": [],
+  "promiseDictionaryCallbacks": [],
+  "promiseDictionaryResolver": [],
+  "promiseDictionaryPending": [],
+  "promiseDictionaryPendingArray": [],
+  "promiseDictionaryRecords": [],
+  "promiseDictionaryRecordsArray": [],
+  "promiseDictionaryProperties": [],
   "mathSumClose": [],
   "generatorResource": [
     "test/language/statements/using/initializer-disposed-at-end-of-generatorbody.js"
@@ -51578,5 +51591,405 @@
   ],
   "promiseDictionarySurfaceTry": [
     "test/built-ins/Promise/try/prop-desc.js"
+  ],
+  "stringRawGetter": [
+    "test/built-ins/String/raw/returns-abrupt-from-next-key.js",
+    "test/built-ins/String/raw/template-length-throws.js",
+    "test/built-ins/String/raw/template-raw-throws.js"
+  ],
+  "shadowBase": [
+    "test/built-ins/ShadowRealm/extensibility.js",
+    "test/built-ins/ShadowRealm/instance.js",
+    "test/built-ins/ShadowRealm/proto.js",
+    "test/built-ins/ShadowRealm/prototype/evaluate/proto.js",
+    "test/built-ins/ShadowRealm/prototype/importValue/proto.js",
+    "test/built-ins/ShadowRealm/prototype/proto.js"
+  ],
+  "shadowBaseProperty": [
+    "test/built-ins/ShadowRealm/descriptor.js",
+    "test/built-ins/ShadowRealm/instance-extensibility.js",
+    "test/built-ins/ShadowRealm/length.js",
+    "test/built-ins/ShadowRealm/name.js",
+    "test/built-ins/ShadowRealm/prototype/Symbol.toStringTag.js",
+    "test/built-ins/ShadowRealm/prototype/evaluate/descriptor.js",
+    "test/built-ins/ShadowRealm/prototype/evaluate/length.js",
+    "test/built-ins/ShadowRealm/prototype/evaluate/name.js",
+    "test/built-ins/ShadowRealm/prototype/importValue/descriptor.js",
+    "test/built-ins/ShadowRealm/prototype/importValue/length.js",
+    "test/built-ins/ShadowRealm/prototype/importValue/name.js"
+  ],
+  "shadowBaseCtor": [
+    "test/built-ins/ShadowRealm/constructor.js"
+  ],
+  "stringRawTag": [
+    "test/built-ins/String/raw/return-the-string-value-from-template.js",
+    "test/built-ins/String/raw/special-characters.js",
+    "test/built-ins/String/raw/template-substitutions-are-appended-on-same-index.js",
+    "test/built-ins/String/raw/zero-literal-segments.js"
+  ],
+  "shadowGate": [
+    "test/built-ins/ShadowRealm/prototype/evaluate/throws-when-argument-is-not-a-string.js",
+    "test/built-ins/ShadowRealm/prototype/evaluate/validates-realm-object.js",
+    "test/built-ins/ShadowRealm/prototype/importValue/specifier-tostring.js",
+    "test/built-ins/ShadowRealm/prototype/importValue/validates-realm-object.js"
+  ],
+  "shadowGateCtor": [
+    "test/built-ins/ShadowRealm/prototype/evaluate/not-constructor.js",
+    "test/built-ins/ShadowRealm/prototype/importValue/not-constructor.js"
+  ],
+  "temporalDisplay": [
+    "test/built-ins/Temporal/Instant/prototype/toJSON/negative-epochnanoseconds.js",
+    "test/built-ins/Temporal/Instant/prototype/toString/negative-epochnanoseconds.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/day/balance-negative-time-units.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/hour/balance-negative-time-units.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/microsecond/balance-negative-time-units.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/microsecond/negative-epochnanoseconds.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/millisecond/balance-negative-time-units.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/millisecond/negative-epochnanoseconds.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/minute/balance-negative-time-units.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/nanosecond/negative-epochnanoseconds.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/second/balance-negative-time-units.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/toJSON/balance-negative-time-units.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/toJSON/negative-epochnanoseconds.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/toString/balance-negative-time-units.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/toString/negative-epochnanoseconds.js"
+  ],
+  "temporalDisplayHelper": [
+    "test/built-ins/Temporal/ZonedDateTime/prototype/toPlainDateTime/balance-negative-time-units.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/toPlainDateTime/negative-epochnanoseconds.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/toPlainTime/balance-negative-time-units.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/toPlainTime/negative-epochnanoseconds.js"
+  ],
+  "stringPatternPair": [
+    "test/built-ins/String/prototype/match/S15.5.4.10_A1_T4.js",
+    "test/built-ins/String/prototype/match/S15.5.4.10_A1_T6.js",
+    "test/built-ins/String/prototype/match/S15.5.4.10_A1_T7.js",
+    "test/built-ins/String/prototype/match/S15.5.4.10_A1_T8.js",
+    "test/built-ins/String/prototype/match/S15.5.4.10_A1_T9.js"
+  ],
+  "shadowEval": [
+    "test/built-ins/ShadowRealm/prototype/evaluate/errors-from-the-other-realm-is-wrapped-into-a-typeerror.js",
+    "test/built-ins/ShadowRealm/prototype/evaluate/returns-primitive-values.js",
+    "test/built-ins/ShadowRealm/prototype/evaluate/throws-syntaxerror-on-bad-syntax.js",
+    "test/built-ins/ShadowRealm/prototype/evaluate/throws-typeerror-if-evaluation-resolves-to-non-primitive.js"
+  ],
+  "shadowEvalOther": [
+    "test/built-ins/ShadowRealm/prototype/evaluate/throws-error-from-ctor-realm.js"
+  ],
+  "stringPatternDirect": [
+    "test/built-ins/String/prototype/match/S15.5.4.10_A1_T5.js",
+    "test/built-ins/String/prototype/search/S15.5.4.12_A1.1_T1.js",
+    "test/built-ins/String/prototype/search/S15.5.4.12_A1_T4.js",
+    "test/built-ins/String/prototype/search/S15.5.4.12_A1_T5.js",
+    "test/built-ins/String/prototype/search/S15.5.4.12_A1_T8.js",
+    "test/built-ins/String/prototype/search/S15.5.4.12_A1_T9.js"
+  ],
+  "stringReplacePlain": [
+    "test/built-ins/String/prototype/replace/S15.5.4.11_A1_T2.js",
+    "test/built-ins/String/prototype/replace/S15.5.4.11_A1_T4.js",
+    "test/built-ins/String/prototype/replace/S15.5.4.11_A1_T7.js",
+    "test/built-ins/String/prototype/replace/S15.5.4.11_A1_T9.js"
+  ],
+  "shadowWrap": [
+    "test/built-ins/ShadowRealm/WrappedFunction/length-throws-typeerror.js",
+    "test/built-ins/ShadowRealm/WrappedFunction/name-throws-typeerror.js",
+    "test/built-ins/ShadowRealm/WrappedFunction/throws-typeerror-on-revoked-proxy.js",
+    "test/built-ins/ShadowRealm/prototype/evaluate/throws-typeerror-wrap-throwing.js"
+  ],
+  "shadowWrapProperty": [
+    "test/built-ins/ShadowRealm/WrappedFunction/length.js",
+    "test/built-ins/ShadowRealm/WrappedFunction/name.js"
+  ],
+  "stringReplaceConstruct": [
+    "test/built-ins/String/prototype/replace/S15.5.4.11_A1_T5.js",
+    "test/built-ins/String/prototype/replace/S15.5.4.11_A1_T6.js"
+  ],
+  "temporalOptional": [
+    "test/built-ins/Temporal/Duration/compare/argument-propertybag-optional-properties.js",
+    "test/built-ins/Temporal/Instant/prototype/add/argument-propertybag-optional-properties.js",
+    "test/built-ins/Temporal/Instant/prototype/subtract/argument-propertybag-optional-properties.js",
+    "test/built-ins/Temporal/PlainDate/prototype/add/argument-propertybag-optional-properties.js",
+    "test/built-ins/Temporal/PlainDate/prototype/subtract/argument-propertybag-optional-properties.js",
+    "test/built-ins/Temporal/PlainDate/prototype/toPlainDateTime/argument-propertybag-optional-properties.js",
+    "test/built-ins/Temporal/PlainDate/prototype/toZonedDateTime/argument-propertybag-optional-properties.js",
+    "test/built-ins/Temporal/PlainDateTime/compare/argument-propertybag-optional-properties.js",
+    "test/built-ins/Temporal/PlainDateTime/from/argument-propertybag-optional-properties.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/add/argument-propertybag-optional-properties.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/equals/argument-propertybag-optional-properties.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/subtract/argument-propertybag-optional-properties.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/withPlainTime/argument-propertybag-optional-properties.js",
+    "test/built-ins/Temporal/PlainTime/compare/argument-propertybag-optional-properties.js",
+    "test/built-ins/Temporal/PlainTime/from/argument-propertybag-optional-properties.js",
+    "test/built-ins/Temporal/PlainTime/prototype/add/argument-propertybag-optional-properties.js",
+    "test/built-ins/Temporal/PlainTime/prototype/equals/argument-propertybag-optional-properties.js",
+    "test/built-ins/Temporal/PlainTime/prototype/subtract/argument-propertybag-optional-properties.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/add/argument-propertybag-optional-properties.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/subtract/argument-propertybag-optional-properties.js",
+    "test/built-ins/Temporal/ZonedDateTime/compare/argument-propertybag-optional-properties.js",
+    "test/built-ins/Temporal/ZonedDateTime/from/argument-propertybag-optional-properties.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/add/argument-propertybag-optional-properties.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/equals/argument-propertybag-optional-properties.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/subtract/argument-propertybag-optional-properties.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/withPlainTime/argument-propertybag-optional-properties.js"
+  ],
+  "temporalOptionalHelper": [
+    "test/built-ins/Temporal/Duration/from/argument-propertybag-optional-properties.js",
+    "test/built-ins/Temporal/Duration/prototype/add/argument-propertybag-optional-properties.js",
+    "test/built-ins/Temporal/Duration/prototype/subtract/argument-propertybag-optional-properties.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/since/argument-propertybag-optional-properties.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/until/argument-propertybag-optional-properties.js",
+    "test/built-ins/Temporal/PlainTime/prototype/since/argument-propertybag-optional-properties.js",
+    "test/built-ins/Temporal/PlainTime/prototype/until/argument-propertybag-optional-properties.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/since/argument-propertybag-optional-properties.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/until/argument-propertybag-optional-properties.js"
+  ],
+  "stringReplaceGlobal": [
+    "test/built-ins/String/prototype/replace/S15.5.4.11_A1_T17.js",
+    "test/built-ins/String/prototype/replace/S15.5.4.11_A1_T8.js"
+  ],
+  "shadowCall": [
+    "test/built-ins/ShadowRealm/prototype/evaluate/no-conditional-strict-mode.js",
+    "test/built-ins/ShadowRealm/prototype/evaluate/returns-proxy-callable-object.js",
+    "test/built-ins/ShadowRealm/prototype/evaluate/wrapped-function-throws-typeerror-on-exceptional-exit.js",
+    "test/built-ins/ShadowRealm/prototype/evaluate/wrapped-function-throws-typeerror-on-non-primitive-arguments.js",
+    "test/built-ins/ShadowRealm/prototype/evaluate/wrapped-function-throws-typeerror-on-non-primitive-returns.js",
+    "test/built-ins/ShadowRealm/prototype/evaluate/wrapped-functions-accepts-callable-objects.js",
+    "test/built-ins/ShadowRealm/prototype/evaluate/wrapped-functions-new-wrapping-on-each-evaluation.js",
+    "test/built-ins/ShadowRealm/prototype/evaluate/wrapped-functions-share-no-properties.js"
+  ],
+  "shadowEffects": [
+    "test/built-ins/ShadowRealm/prototype/evaluate/wrapped-function-arguments-are-wrapped-into-the-inner-realm-extended.js",
+    "test/built-ins/ShadowRealm/prototype/evaluate/wrapped-function-arguments-are-wrapped-into-the-inner-realm.js",
+    "test/built-ins/ShadowRealm/prototype/evaluate/wrapped-function-observing-their-scopes.js",
+    "test/built-ins/ShadowRealm/prototype/evaluate/wrapped-function-proxied-observes-boundary.js",
+    "test/built-ins/ShadowRealm/prototype/evaluate/wrapped-functions-can-resolve-callable-returns.js"
+  ],
+  "stringReplaceThis": [
+    "test/built-ins/String/prototype/replace/15.5.4.11-1.js",
+    "test/built-ins/String/prototype/replace/S15.5.4.11_A12.js"
+  ],
+  "shadowRoute": [
+    "test/built-ins/ShadowRealm/prototype/evaluate/nested-realms.js",
+    "test/built-ins/ShadowRealm/prototype/evaluate/wrapped-function-multiple-different-realms-nested.js",
+    "test/built-ins/ShadowRealm/prototype/evaluate/wrapped-function-multiple-different-realms.js"
+  ],
+  "temporalTarget": [
+    "test/built-ins/Temporal/Duration/get-prototype-from-constructor-throws.js",
+    "test/built-ins/Temporal/Instant/get-prototype-from-constructor-throws.js",
+    "test/built-ins/Temporal/Instant/subclass.js",
+    "test/built-ins/Temporal/PlainDate/get-prototype-from-constructor-throws.js",
+    "test/built-ins/Temporal/PlainDateTime/get-prototype-from-constructor-throws.js",
+    "test/built-ins/Temporal/PlainMonthDay/get-prototype-from-constructor-throws.js",
+    "test/built-ins/Temporal/PlainTime/get-prototype-from-constructor-throws.js",
+    "test/built-ins/Temporal/PlainYearMonth/get-prototype-from-constructor-throws.js",
+    "test/built-ins/Temporal/ZonedDateTime/get-prototype-from-constructor-throws.js",
+    "test/built-ins/Temporal/ZonedDateTime/subclass.js"
+  ],
+  "temporalTargetHelper": [
+    "test/built-ins/Temporal/Duration/subclass.js",
+    "test/built-ins/Temporal/PlainDate/subclass.js",
+    "test/built-ins/Temporal/PlainDateTime/subclass.js",
+    "test/built-ins/Temporal/PlainMonthDay/subclass.js",
+    "test/built-ins/Temporal/PlainTime/subclass.js",
+    "test/built-ins/Temporal/PlainYearMonth/subclass.js"
+  ],
+  "shadowOrigin": [
+    "test/built-ins/ShadowRealm/prototype/evaluate/wrapped-function-proto-from-caller-realm.js",
+    "test/built-ins/ShadowRealm/prototype/evaluate/wrapped-function-throws-typeerror-from-caller-realm.js"
+  ],
+  "stringReplaceCoerce": [
+    "test/built-ins/String/prototype/replace/S15.5.4.11_A1_T15.js",
+    "test/built-ins/String/prototype/replace/S15.5.4.11_A1_T16.js"
+  ],
+  "shadowCatalogue": [
+    "test/built-ins/ShadowRealm/prototype/evaluate/wrapped-function-from-return-values-share-no-identity.js",
+    "test/built-ins/ShadowRealm/prototype/evaluate/wrapped-functions-share-no-properties-extended.js"
+  ],
+  "shadowSymbol": [
+    "test/built-ins/ShadowRealm/prototype/evaluate/returns-symbol-values.js"
+  ],
+  "stringMatchGroups": [
+    "test/built-ins/String/prototype/match/duplicate-named-groups-properties.js",
+    "test/built-ins/String/prototype/match/duplicate-named-indices-groups-properties.js"
+  ],
+  "intlConstruction": [
+    "test/intl402/DisplayNames/ctor-default-prototype.js",
+    "test/intl402/DisplayNames/undefined-newtarget-throws.js",
+    "test/intl402/DurationFormat/newtarget-undefined.js",
+    "test/intl402/DurationFormat/prototype.js",
+    "test/intl402/ListFormat/constructor/constructor/newtarget-undefined.js",
+    "test/intl402/ListFormat/constructor/prototype.js",
+    "test/intl402/ListFormat/instance/extensibility.js",
+    "test/intl402/ListFormat/instance/prototype.js",
+    "test/intl402/Locale/constructor-newtarget-undefined.js",
+    "test/intl402/Locale/function-prototype.js",
+    "test/intl402/PluralRules/prototype/constructor/main.js",
+    "test/intl402/RelativeTimeFormat/constructor/constructor/newtarget-undefined.js",
+    "test/intl402/RelativeTimeFormat/constructor/prototype.js",
+    "test/intl402/RelativeTimeFormat/instance/extensibility.js",
+    "test/intl402/RelativeTimeFormat/instance/prototype.js",
+    "test/intl402/Segmenter/constructor/constructor/newtarget-undefined.js",
+    "test/intl402/Segmenter/constructor/prototype.js",
+    "test/intl402/Segmenter/ctor-default-prototype.js",
+    "test/intl402/Segmenter/instance/extensibility.js",
+    "test/intl402/Segmenter/instance/prototype.js"
+  ],
+  "intlConstructionHelper": [
+    "test/intl402/PluralRules/undefined-newtarget-throws.js"
+  ],
+  "temporalTimeRetry": [
+    "test/built-ins/Temporal/PlainDate/prototype/toZonedDateTime/plaintime-propertybag-no-time-units.js",
+    "test/built-ins/Temporal/PlainTime/compare/plaintime-propertybag-no-time-units.js",
+    "test/built-ins/Temporal/PlainTime/prototype/equals/plaintime-propertybag-no-time-units.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/withPlainTime/plaintime-propertybag-no-time-units.js"
+  ],
+  "temporalTimeRetryHelper": [
+    "test/built-ins/Temporal/PlainDate/prototype/toPlainDateTime/plaintime-propertybag-no-time-units.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/withPlainTime/plaintime-propertybag-no-time-units.js",
+    "test/built-ins/Temporal/PlainTime/from/plaintime-propertybag-no-time-units.js",
+    "test/built-ins/Temporal/PlainTime/prototype/since/plaintime-propertybag-no-time-units.js",
+    "test/built-ins/Temporal/PlainTime/prototype/until/plaintime-propertybag-no-time-units.js"
+  ],
+  "intlTag": [
+    "test/intl402/Collator/prototype/toStringTag/toString-changed-tag.js",
+    "test/intl402/Collator/prototype/toStringTag/toString-removed-tag.js",
+    "test/intl402/Collator/prototype/toStringTag/toString.js",
+    "test/intl402/DateTimeFormat/prototype/toStringTag/toString-changed-tag.js",
+    "test/intl402/DateTimeFormat/prototype/toStringTag/toString-removed-tag.js",
+    "test/intl402/DateTimeFormat/prototype/toStringTag/toString.js",
+    "test/intl402/DurationFormat/prototype/toStringTag/toString.js",
+    "test/intl402/Intl/toStringTag/toString.js",
+    "test/intl402/ListFormat/prototype/toStringTag/toString.js",
+    "test/intl402/Locale/prototype/toStringTag/toString-removed-tag.js",
+    "test/intl402/Locale/prototype/toStringTag/toString.js",
+    "test/intl402/NumberFormat/prototype/toStringTag/configurable.js",
+    "test/intl402/PluralRules/prototype/toStringTag/toString-changed-tag.js",
+    "test/intl402/PluralRules/prototype/toStringTag/toString-removed-tag.js",
+    "test/intl402/PluralRules/prototype/toStringTag/toString.js",
+    "test/intl402/RelativeTimeFormat/prototype/toStringTag/toString.js",
+    "test/intl402/Segmenter/prototype/toStringTag/toString.js"
+  ],
+  "intlPrototypeData": [
+    "test/intl402/DurationFormat/prototype/prototype_attributes.js"
+  ],
+  "stringSplitFault": [
+    "test/built-ins/String/prototype/split/limit-touint32-error.js",
+    "test/built-ins/String/prototype/split/separator-tostring-error.js",
+    "test/built-ins/String/prototype/split/this-value-tostring-error.js"
+  ],
+  "shadowGlobalsAvailable": [
+    "test/built-ins/ShadowRealm/prototype/evaluate/globalthis-available-properties.js"
+  ],
+  "shadowGlobalsConfig": [],
+  "shadowGlobalsOrdinary": [],
+  "intlTarget": [
+    "test/intl402/DisplayNames/ctor-custom-prototype.js",
+    "test/intl402/Segmenter/ctor-custom-prototype.js"
+  ],
+  "intlTargetRealm": [
+    "test/intl402/Collator/proto-from-ctor-realm.js",
+    "test/intl402/DateTimeFormat/proto-from-ctor-realm.js",
+    "test/intl402/DisplayNames/proto-from-ctor-realm.js",
+    "test/intl402/ListFormat/constructor/constructor/proto-from-ctor-realm.js",
+    "test/intl402/Locale/proto-from-ctor-realm.js",
+    "test/intl402/NumberFormat/proto-from-ctor-realm.js",
+    "test/intl402/PluralRules/proto-from-ctor-realm.js",
+    "test/intl402/RelativeTimeFormat/constructor/constructor/proto-from-ctor-realm.js",
+    "test/intl402/Segmenter/constructor/constructor/proto-from-ctor-realm.js",
+    "test/intl402/Segmenter/proto-from-ctor-realm.js"
+  ],
+  "stringSplitTagged": [
+    "test/built-ins/String/prototype/split/instance-is-function.js",
+    "test/built-ins/String/prototype/split/instance-is-math.js"
+  ],
+  "stringSplitConstruct": [
+    "test/built-ins/String/prototype/split/transferred-to-custom.js"
+  ],
+  "whiteScript": [
+    "test/language/white-space/S7.2_A2.1_T2.js",
+    "test/language/white-space/S7.2_A2.2_T2.js",
+    "test/language/white-space/S7.2_A2.3_T2.js",
+    "test/language/white-space/S7.2_A2.4_T2.js",
+    "test/language/white-space/S7.2_A2.5_T2.js",
+    "test/language/white-space/S7.2_A3.1_T2.js",
+    "test/language/white-space/S7.2_A3.2_T2.js",
+    "test/language/white-space/S7.2_A3.3_T2.js",
+    "test/language/white-space/S7.2_A3.4_T2.js",
+    "test/language/white-space/S7.2_A3.5_T2.js",
+    "test/language/white-space/S7.2_A4.1_T2.js",
+    "test/language/white-space/S7.2_A4.2_T2.js",
+    "test/language/white-space/S7.2_A4.3_T2.js",
+    "test/language/white-space/S7.2_A4.4_T2.js",
+    "test/language/white-space/S7.2_A4.5_T2.js",
+    "test/language/white-space/between-form-feed.js",
+    "test/language/white-space/between-horizontal-tab.js",
+    "test/language/white-space/between-nbsp.js",
+    "test/language/white-space/between-space.js",
+    "test/language/white-space/between-vertical-tab.js"
+  ],
+  "whiteScriptEval": [
+    "test/language/white-space/comment-multi-form-feed.js",
+    "test/language/white-space/comment-multi-horizontal-tab.js",
+    "test/language/white-space/comment-multi-nbsp.js",
+    "test/language/white-space/comment-multi-space.js",
+    "test/language/white-space/comment-multi-vertical-tab.js",
+    "test/language/white-space/comment-single-form-feed.js",
+    "test/language/white-space/comment-single-horizontal-tab.js",
+    "test/language/white-space/comment-single-nbsp.js",
+    "test/language/white-space/comment-single-space.js",
+    "test/language/white-space/comment-single-vertical-tab.js",
+    "test/language/white-space/mongolian-vowel-separator-eval.js",
+    "test/language/white-space/string-form-feed.js",
+    "test/language/white-space/string-horizontal-tab.js",
+    "test/language/white-space/string-nbsp.js",
+    "test/language/white-space/string-space.js",
+    "test/language/white-space/string-vertical-tab.js"
+  ],
+  "temporalTransfer": [
+    "test/built-ins/Temporal/Instant/prototype/toString/timezone-string-datetime.js",
+    "test/built-ins/Temporal/Instant/prototype/toString/timezone-string-leap-second.js",
+    "test/built-ins/Temporal/Instant/prototype/toString/timezone-string-multiple-offsets.js",
+    "test/built-ins/Temporal/Instant/prototype/toString/timezone-string-sub-minute-offset.js",
+    "test/built-ins/Temporal/Instant/prototype/toString/timezone-string-year-zero.js",
+    "test/built-ins/Temporal/Instant/prototype/toString/timezone-string.js",
+    "test/built-ins/Temporal/Instant/prototype/toZonedDateTimeISO/timezone-case-insensitive.js",
+    "test/built-ins/Temporal/Instant/prototype/toZonedDateTimeISO/timezone-string-datetime.js",
+    "test/built-ins/Temporal/Instant/prototype/toZonedDateTimeISO/timezone-string-leap-second.js",
+    "test/built-ins/Temporal/Instant/prototype/toZonedDateTimeISO/timezone-string-multiple-offsets.js",
+    "test/built-ins/Temporal/Instant/prototype/toZonedDateTimeISO/timezone-string-sub-minute-offset.js",
+    "test/built-ins/Temporal/Instant/prototype/toZonedDateTimeISO/timezone-string-year-zero.js",
+    "test/built-ins/Temporal/Instant/prototype/toZonedDateTimeISO/timezone-string.js",
+    "test/built-ins/Temporal/PlainDate/prototype/toZonedDateTime/timezone-case-insensitive.js",
+    "test/built-ins/Temporal/PlainDate/prototype/toZonedDateTime/timezone-string-datetime.js",
+    "test/built-ins/Temporal/PlainDate/prototype/toZonedDateTime/timezone-string-leap-second.js",
+    "test/built-ins/Temporal/PlainDate/prototype/toZonedDateTime/timezone-string-multiple-offsets.js",
+    "test/built-ins/Temporal/PlainDate/prototype/toZonedDateTime/timezone-string-sub-minute-offset.js",
+    "test/built-ins/Temporal/PlainDate/prototype/toZonedDateTime/timezone-string-year-zero.js",
+    "test/built-ins/Temporal/PlainDate/prototype/toZonedDateTime/timezone-string.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/toZonedDateTime/timezone-case-insensitive.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/toZonedDateTime/timezone-string-datetime.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/toZonedDateTime/timezone-string-leap-second.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/toZonedDateTime/timezone-string-multiple-offsets.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/toZonedDateTime/timezone-string-sub-minute-offset.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/toZonedDateTime/timezone-string-year-zero.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/toZonedDateTime/timezone-string.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/withTimeZone/timezone-case-insensitive.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/withTimeZone/timezone-string-datetime.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/withTimeZone/timezone-string-leap-second.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/withTimeZone/timezone-string-multiple-offsets.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/withTimeZone/timezone-string-sub-minute-offset.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/withTimeZone/timezone-string-year-zero.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/withTimeZone/timezone-string.js",
+    "test/built-ins/Temporal/ZonedDateTime/timezone-case-insensitive.js",
+    "test/built-ins/Temporal/ZonedDateTime/timezone-string-sub-minute-offset.js",
+    "test/built-ins/Temporal/ZonedDateTime/timezone-string.js"
+  ],
+  "stringNestedSpan": [
+    "test/built-ins/String/prototype/substring/S15.5.4.15_A1_T10.js",
+    "test/built-ins/String/prototype/substring/S15.5.4.15_A3_T9.js"
+  ],
+  "stringSpanCalls": [
+    "test/built-ins/String/prototype/lastIndexOf/S15.5.4.8_A1_T4.js",
+    "test/built-ins/String/prototype/slice/S15.5.4.13_A1_T10.js"
   ]
 }

@@ -483,6 +483,55 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "temporalEpochHelper" ||
         profile === "promiseDictionarySurface" || profile === "promiseDictionarySurfaceProperty" || profile === "promiseDictionarySurfaceConstruct" || profile === "promiseDictionarySurfaceTry" ||
         profile === "promiseDictionaryGate" ||
+        profile === "stringRawGetter" ||
+        profile === "shadowBase" || profile === "shadowBaseProperty" || profile === "shadowBaseCtor" ||
+        profile === "promiseDictionaryAbrupt" ||
+        profile === "stringRawTag" ||
+        profile === "shadowGate" || profile === "shadowGateCtor" ||
+        profile === "promiseDictionaryTypes" ||
+        profile === "temporalDisplay" ||
+        profile === "temporalDisplayHelper" ||
+        profile === "stringPatternPair" ||
+        profile === "shadowEval" || profile === "shadowEvalOther" ||
+        profile === "promiseDictionaryElements" ||
+        profile === "stringPatternDirect" ||
+        profile === "shadowExport" ||
+        profile === "promiseDictionaryCallbacks" ||
+        profile === "stringReplacePlain" ||
+        profile === "shadowWrap" || profile === "shadowWrapProperty" ||
+        profile === "stringReplaceConstruct" ||
+        profile === "promiseDictionaryResolver" ||
+        profile === "temporalOptional" ||
+        profile === "temporalOptionalHelper" ||
+        profile === "stringReplaceGlobal" ||
+        profile === "promiseDictionaryPending" || profile === "promiseDictionaryPendingArray" ||
+        profile === "shadowCall" ||
+        profile === "shadowEffects" ||
+        profile === "stringReplaceThis" ||
+        profile === "promiseDictionaryRecords" || profile === "promiseDictionaryRecordsArray" ||
+        profile === "promiseDictionaryProperties" ||
+        profile === "shadowRoute" ||
+        profile === "temporalTarget" ||
+        profile === "temporalTargetHelper" ||
+        profile === "shadowOrigin" ||
+        profile === "stringReplaceCoerce" ||
+        profile === "shadowCatalogue" ||
+        profile === "shadowSymbol" ||
+        profile === "stringMatchGroups" ||
+        profile === "intlConstruction" || profile === "intlConstructionHelper" ||
+        profile === "temporalTimeRetry" ||
+        profile === "temporalTimeRetryHelper" ||
+        profile === "intlTag" ||
+        profile === "intlPrototypeData" ||
+        profile === "stringSplitFault" ||
+        profile === "shadowGlobalsAvailable" || profile === "shadowGlobalsConfig" || profile === "shadowGlobalsOrdinary" ||
+        profile === "intlTarget" || profile === "intlTargetRealm" ||
+        profile === "stringSplitTagged" ||
+        profile === "stringSplitConstruct" ||
+        profile === "whiteScript" || profile === "whiteScriptEval" ||
+        profile === "temporalTransfer" ||
+        profile === "stringNestedSpan" ||
+        profile === "stringSpanCalls" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;

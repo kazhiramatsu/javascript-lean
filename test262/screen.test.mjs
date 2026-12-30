@@ -143,8 +143,10 @@ test("the output has one known decision per input and cannot carry proof receipt
 });
 
 test("closed routes go to exactly one dedicated selector", () => {
+  assert.equal(selectorFor("descriptorSymbol/both"),"test262/SuggestIntegrity.lean");
   const seen = new Set();
-  for (const name of ["Direct","Control","RegExp","FromAsync","Annex","RegExpNames","Functions","Intl","Methods","Resizable","Computed","Species","Eval","Async","Typed"]) {
+  for (const name of ["Direct","Control","RegExp","FromAsync","Annex","RegExpNames","Functions","Intl","Methods","Resizable","Computed","Species","Eval","Async","Typed",
+    "Integrity","DateCases","ProxyCases","StringCalls"]) {
     const file = "test262/Suggest"+name+".lean";
     const text = readFileSync(new URL("../"+file,import.meta.url),"utf8");
     const tags = [...text.matchAll(/\| \["(\w+)"\](?= \|| => do$)/gm)].map(m => m[1]);
@@ -318,4 +320,18 @@ test("a suggestion probe builds shared imports once and defers the general pass"
     lean() { selected = true; return ""; },
   }),/build stopped/);
   assert.equal(selected,false);
+});
+
+test("dictionary proof selection leaves the observed target list empty", () => {
+  const profile = "promiseDictionarySurface";
+  const targets = {[profile]:[]};
+  const paths = ["allKeyed","allSettledKeyed"].flatMap(name =>
+    ["extensible.js","proto.js"].map(file => "test/built-ins/Promise/"+name+"/"+file));
+  const files = new Map(paths.map(path => [path,{path}]));
+  const {expected} = selection(files,targets,[profile]);
+  assert.deepEqual([...expected.keys()].sort(),[...paths].sort());
+  assert.deepEqual([...expected.values()],paths.map(() => profile));
+  assert.deepEqual(targets[profile],[]);
+  files.delete(paths[0]);
+  assert.throws(() => selection(files,targets,[profile]));
 });

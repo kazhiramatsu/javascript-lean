@@ -5,6 +5,10 @@ import Test262IntlBrand
 import Test262IntlBuiltin
 import Test262IntlParent
 import Test262IntlBound
+import Test262IntlConstruction
+import Test262IntlTag
+import Test262IntlPrototypeData
+import Test262IntlTarget
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -16,6 +20,42 @@ open JsProof.Test262 JsProof.Values
 
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
+  | ["intlConstruction"] => do
+    guard (headerOK header)
+    let .ok ts := IntlConstruction.lexAll body | none
+    let xs ← IntlConstruction.parse ts
+    guard (IntlConstruction.verify false xs)
+    return kind
+  | ["intlConstructionHelper"] => do
+    guard (headerOK header)
+    let .ok ts := IntlConstruction.lexAll body | none
+    let xs ← IntlConstruction.parse ts
+    guard (IntlConstruction.verify true xs)
+    return kind
+  | ["intlTag"] => do
+    guard (headerOK header)
+    let .ok ts := IntlTag.lexAll body | none
+    let xs ← IntlTag.parse ts
+    guard (IntlTag.verify xs)
+    return kind
+  | ["intlPrototypeData"] => do
+    guard (headerOK header)
+    let .ok ts := IntlPrototypeData.lexAll body | none
+    let xs ← IntlPrototypeData.parse ts
+    guard (IntlPrototypeData.verify xs)
+    return kind
+  | ["intlTarget"] => do
+    guard (headerOK header)
+    let .ok ts := IntlTarget.lexAll body | none
+    let xs ← IntlTarget.parse ts
+    guard (IntlTarget.verify false xs)
+    return kind
+  | ["intlTargetRealm"] => do
+    guard (headerOK header)
+    let .ok ts := IntlTarget.lexAll body | none
+    let xs ← IntlTarget.parse ts
+    guard (IntlTarget.verify true xs)
+    return kind
   | ["intlSurface"] => do
     guard (headerOK header)
     let .ok ts := IntlSurface.lexAll body | none

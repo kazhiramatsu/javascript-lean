@@ -366,6 +366,13 @@
       "provedVariants": 90787,
       "digest": "04feed094503c100df157359dfc0b95ad08af2827b5c67d84d39f0c1f256e415",
       "date": "2026-12-30"
+    },
+    {
+      "label": "47493 files and fixed-offset conversions",
+      "proved": 47493,
+      "provedVariants": 91393,
+      "digest": "4d0bbb31467fa304e9ec35af3641e5d592b25d2928d3660125c059c4a5af03fa",
+      "date": "2026-12-30"
     }
   ]
 }
