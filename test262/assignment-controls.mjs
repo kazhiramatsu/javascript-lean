@@ -706,6 +706,8 @@ export function compareAssignments(harness) {
     ["StringSplitConstruct",3,2,"true"],
     ["StringNestedSpan",3,3,"false"],
     ["StringSpanCalls",3,3,"false"],
+    ["StringMethodArity",3,3,"false"],
+    ["StringMethodProbe",2,3,"properties"],
     ["DescriptorDiagnostic",2,2,"properties"],
   ]) {
     for (const [suffix, total, valid, include = helper] of [

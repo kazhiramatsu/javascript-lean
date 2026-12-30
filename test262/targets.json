@@ -52035,5 +52035,39 @@
     "test/language/directive-prologue/14.1-7-s.js",
     "test/language/directive-prologue/14.1-8-s.js",
     "test/language/directive-prologue/14.1-9-s.js"
+  ],
+  "stringMethodArity": [
+    "test/built-ins/String/prototype/includes/String.prototype.includes_lengthProp.js"
+  ],
+  "stringMethodProbe": [
+    "test/built-ins/String/prototype/match/length.js"
+  ],
+  "directiveWrite": [
+    "test/language/directive-prologue/10.1.1-28-s.js",
+    "test/language/directive-prologue/func-decl-final-runtime.js",
+    "test/language/directive-prologue/func-decl-inside-func-decl-runtime.js",
+    "test/language/directive-prologue/func-decl-no-semi-runtime.js",
+    "test/language/directive-prologue/func-decl-not-first-runtime.js",
+    "test/language/directive-prologue/func-decl-runtime.js",
+    "test/language/directive-prologue/func-expr-final-runtime.js",
+    "test/language/directive-prologue/func-expr-inside-func-decl-runtime.js",
+    "test/language/directive-prologue/func-expr-no-semi-runtime.js",
+    "test/language/directive-prologue/func-expr-not-first-runtime.js",
+    "test/language/directive-prologue/func-expr-runtime.js",
+    "test/language/directive-prologue/get-accsr-inside-func-expr-runtime.js",
+    "test/language/directive-prologue/get-accsr-not-first-runtime.js",
+    "test/language/directive-prologue/get-accsr-runtime.js",
+    "test/language/directive-prologue/set-accsr-inside-func-expr-runtime.js",
+    "test/language/directive-prologue/set-accsr-not-first-runtime.js",
+    "test/language/directive-prologue/set-accsr-runtime.js"
+  ],
+  "intlConversion": [
+    "test/intl402/DisplayNames/options-fallback-toString-abrupt-throws.js",
+    "test/intl402/DisplayNames/options-languagedisplay-toString-abrupt-throws.js",
+    "test/intl402/DisplayNames/options-localeMatcher-toString-abrupt-throws.js",
+    "test/intl402/DisplayNames/options-style-toString-abrupt-throws.js",
+    "test/intl402/DisplayNames/options-type-toString-abrupt-throws.js",
+    "test/intl402/Segmenter/constructor/constructor/options-granularity-toString-abrupt-throws.js",
+    "test/intl402/Segmenter/constructor/constructor/options-localeMatcher-toString-abrupt-throws.js"
   ]
 }

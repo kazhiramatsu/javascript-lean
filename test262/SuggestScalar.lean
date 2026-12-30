@@ -39,6 +39,7 @@ import Test262StackProxy
 import Test262MathSqrt
 import Test262WhiteScript
 import Test262Directive
+import Test262DirectiveWrite
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -485,6 +486,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := Directive.lex body | none
     let p ← Directive.parse ts
     guard (Directive.approved p)
+    return kind
+  | ["directiveWrite"] => do
+    guard (headerOK header)
+    let .ok ts := DirectiveWrite.lex body | none
+    let p ← DirectiveWrite.parse ts
+    guard (DirectiveWrite.approved p)
     return kind
   | _ => none
 
