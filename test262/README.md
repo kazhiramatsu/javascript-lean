@@ -304,7 +304,7 @@ The [callback proof](../lean/Test262TypedCallback.lean) quantifies over the muta
 - [Borrowed string spans on generated functions](../lean/Test262StringFunctionSpanRun.lean) allow any empty function source with the checked `function` prefix and opening parenthesis. Only the two pinned sources can request compilation.
 undefined
 - [A bound string match](../lean/Test262StringBoundMatchRun.lean) uses the ordinary Script global as the receiver. Check the inherited `toString`, the successful own write and the single quoted eval argument.
-- [A bound split](../lean/Test262StringBoundSplitRun.lean) follows a literal separator through direct eval and a bound receiver. The host verifies the own `toString` write on the ordinary global.
+- [A bound split](../lean/Test262StringBoundSplitRun.lean) follows a literal separator through direct eval and a bound receiver. The observer checks the split array, the unqualified call's result and the state of the global property. It probes the bare store separately in both modes.
 - [Date constants](../lean/Test262DateConstants.lean) check the ten dateConstants.js declarations against the year boundaries and the TimeClip limits. The harness text is bound to the source proof, with shadowed names rejected.
 - [Date construction](../lean/Test262DateAppearance.lean) follows argument evaluation and allocation in the UTC host, then checks the object tag, prototype, constructor and type observations for each row.
 - [Nonenumerable indices](../lean/Test262ArrayHiddenIndex.lean) follow array getter definitions through the length update and subsequent enumeration, with an enumerable control.
@@ -1427,6 +1427,10 @@ In a [standalone control](iterator-thenable.test.mjs), Node.js 25.2.1 and 26.15.
 [Mapped inputs](../lean/Test262AsyncIteratorMap.lean) distinguish awaiting an array-like element from reading the `value` property of an already awaited async iterator result. In the latter case a promise in the property keeps its identity. The [host observations](iterator-mapping.mjs) record reads and step requests, the actual arguments and answers of both kinds of mapping callback, and the final data properties. They use a second realm after the unmodified test runs.
 
 ## Engine disagreements
+
+### Plain time disambiguation
+
+The [plain time model](../lean/ObjectTemporalTimeDesignatorGrammar.lean) checks whether the entire time and offset can be a valid month-day or year-month. Nine Scripts use the same two helper tables. After the ambiguous inputs have been tested with a time designator and with a leading space, the next table contains unambiguous forms. Node.js 26.15.1 stops on `120000` in both modes. The [observer](temporal-time-designator.mjs) requires the exact RangeError in the original execution and checks every call up to that rejection in a second realm. A separate probe finds the same month-day rejection for `1200` and a year-month rejection for `2020-0101`. Lean evaluates the complete helper tables. All nine Scripts stay outside the agreement count.
 
 ### Temporal.Duration.from and a very large day count
 

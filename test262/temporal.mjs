@@ -42,7 +42,7 @@ import { targetSite, observeTarget } from "./temporal-target.mjs";
 import { timeRetrySite, observeTimeRetry } from "./temporal-time-retry.mjs";
 import { transferSite, observeTransfer } from "./temporal-transfer.mjs";
 import { zoneBagSite, observeZoneBag } from "./temporal-zone-bag.mjs";
-import { timeDesignatorSite, observeTimeDesignator } from "./temporal-time-designator.mjs";
+import { timeDesignatorSite, observeTimeDesignator, timeConflict, validateTimeConflict, observeTimeConflict } from "./temporal-time-designator.mjs";
 import { calendarInputSite, observeCalendarInput } from "./temporal-calendar-input.mjs";
 import { precisionSite, observePrecision } from "./temporal-precision.mjs";
 import { durationOperandSite, observeDurationOperand } from "./temporal-duration-operand.mjs";
@@ -277,6 +277,7 @@ export function temporalMetadata(row,profile) {
     assert.equal(site?.profile,profile,path);
     assert.deepEqual(row.features,site.features,path);
   } else if (timeDesignatorSite(path) || profile === "temporalTimeDesignator" || profile === "temporalTimeDesignatorHelper") {
+    if (timeConflict(path)) validateTimeConflict(row,profile);
     const site = timeDesignatorSite(path);
     assert.equal(site?.profile,profile,path);
     assert.deepEqual(row.features,site.features,path);
@@ -408,7 +409,10 @@ export function checkRegions(lookup) {
 }
 
 function checked({ row, source, profile }, family) {
-  if (family === "Temporal large duration") {
+  if (family === "Temporal time ambiguity") {
+    validateTimeConflict(row,profile);
+    temporalMetadata(row,profile);
+  } else if (family === "Temporal large duration") {
     validateWideDuration(row,profile);
     temporalMetadata(row,profile);
   } else if (family === "Iterator.concat step") validateConcatStep(row,profile);
@@ -421,6 +425,7 @@ function checked({ row, source, profile }, family) {
     assert.notEqual(row.path,concatStepPath,"reserved Iterator.concat disagreement");
     concatMetadata(row,profile);
   } else {
+    assert.ok(!timeConflict(row.path),"reserved time disambiguation disagreement");
     assert.notEqual(row.path,wideDuration,"reserved large duration disagreement");
     temporalMetadata(row,profile);
   }
@@ -430,6 +435,8 @@ function checked({ row, source, profile }, family) {
 // The child returns a receipt for every path, source digest and mode, in
 // order. A failed or missing execution cannot be offset by a duplicate.
 export const observeTemporal = (cases,harness) => observeNative("Temporal",cases,harness);
+export const observeTimeDifference = (item,harness) =>
+  observeNative("Temporal time ambiguity",[item],harness).observations;
 export const observeWideDifference = (item,harness) =>
   observeNative("Temporal large duration",[item],harness).observations;
 export const observeConcatStep = (item,harness) =>
@@ -470,10 +477,11 @@ function observeNative(family,cases,harness) {
 if (process.argv[1] === entry) {
   assert.equal(process.version,temporalNode);
   const { family, cases, helpers } = JSON.parse(readFileSync(0,"utf8"));
+  const ambiguity = family === "Temporal time ambiguity";
   const wide = family === "Temporal large duration";
   const concatStep = family === "Iterator.concat step";
   const plural = family === "Intl.PluralRules";
-  assert.ok(plural || wide || family === "Temporal" || family === "upsert" || family === "Iterator.concat" || concatStep);
+  assert.ok(plural || ambiguity || wide || family === "Temporal" || family === "upsert" || family === "Iterator.concat" || concatStep);
   if (cases.some(c => ["temporalCalendar","temporalCalendarInput","temporalRecord","temporalRecordHelper","temporalFuture"].includes(c.profile)))
     checkCalendars(Intl.supportedValuesOf("calendar"));
   if (cases.some(c => c.profile === "temporalAlias")) {
@@ -542,7 +550,9 @@ if (process.argv[1] === entry) {
         const ctx = initialized(row,strings);
         const text = (mode === "strict" ? '"use strict";\n' : "") + source;
         const script = new Script(text,{ filename:row.path });
-        if (wide) {
+        if (ambiguity) {
+          observeTimeConflict(row,script,ctx,initialized(row));
+        } else if (wide) {
           observeWideDuration(row,script,ctx,initialized(row));
         } else if (concatStep) {
           const proto = new Script("Test262Error.prototype").runInContext(ctx,{ timeout:1000 });

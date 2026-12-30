@@ -74,7 +74,7 @@ import { targetSite } from "./temporal-target.mjs";
 import { timeRetrySite } from "./temporal-time-retry.mjs";
 import { transferSite } from "./temporal-transfer.mjs";
 import { zoneBagSite } from "./temporal-zone-bag.mjs";
-import { timeDesignatorSite } from "./temporal-time-designator.mjs";
+import { timeDesignatorSite, timeConflict, timeConflictFiles, timeConflictMessage, validateTimeConflict } from "./temporal-time-designator.mjs";
 import { calendarInputSite } from "./temporal-calendar-input.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
@@ -94,7 +94,7 @@ import { overflowPath } from "./temporal-overflow.mjs";
 import { defaultProfile } from "./temporal-default.mjs";
 import { fieldOrderPath, observedPath } from "./temporal-observed.mjs";
 import { incrementPath } from "./temporal-increment.mjs";
-import { observeIntlPlural, observeTemporal, observeUpsert, observeConcat, observeConcatStep, observeWideDifference, temporalProfile, temporalMetadata } from "./temporal.mjs";
+import { observeIntlPlural, observeTemporal, observeUpsert, observeConcat, observeConcatStep, observeTimeDifference, observeWideDifference, temporalProfile, temporalMetadata } from "./temporal.mjs";
 import { viewLengthProfile, viewLengthMetadata, viewLengthPlan } from "./typed-view-length.mjs";
 import { typedCtorBufferProfile, typedCtorBufferMetadata, typedCtorBufferPlan } from "./typed-ctor-buffer.mjs";
 import { typedCtorCopyProfile, typedCtorCopyMetadata, typedCtorCopyPlan } from "./typed-ctor-copy.mjs";
@@ -12140,6 +12140,7 @@ function inputs(inventory, targets) {
       assert.equal(deferredDifference(path),null,"reserved deferred module disagreement");
       assert.ok(!exportedResource(path),"reserved resource export disagreement " + path);
       assert.notEqual(path,exportConflict,"reserved source export disagreement");
+      assert.ok(!timeConflict(path),"reserved time disambiguation disagreement");
       assert.notEqual(path,wideDuration,"reserved large duration disagreement");
       assert.notEqual(path,shadowOrdinaryPath,"reserved globalThis disagreement");
       assert.notEqual(path,shadowExportPath,"reserved export-name disagreement");
@@ -12679,7 +12680,7 @@ export function observe({ row, source, profile }, harness) {
         const verifyNativeError = profile === "asyncNativeError" ? monitorAsyncNativeError(ctx,row) : null;
         const verifyFactory = profile.startsWith("generatorAsyncFactory") ? monitorAsyncFactory(ctx,row,profile) : null;
         const verifyMeta = profile.startsWith("generatorAsyncMeta") ? monitorAsyncMeta(ctx,row,profile) : null;
-        const boundGlobal = monitorBoundGlobal(ctx,profile,row.path);
+        const boundGlobal = monitorBoundGlobal(ctx,profile,row.path,mode);
         const result = script.runInContext(ctx, { timeout: loop?.timeout ?? 1000 });
         boundGlobal?.();
         if (profile === "promiseDictionarySurfaceTry") {
@@ -12858,6 +12859,7 @@ export function disagreements(inventory, cases, manifest) {
       throwTypeHelper: ["positive", null, "Test262Error"],
       classElements: ["positive", null, "parse SyntaxError"],
       unicodeDeclarations: ["positive", null, "parse SyntaxError"],
+      temporalTimeDesignatorHelper: ["positive", null, "RangeError"],
       temporalDurationLimit: ["positive", null, "Test262Error"],
       iteratorConcatSteps: ["positive", null, "Test262Error"],
       dateMutation: ["positive", null, "Test262Error"],
@@ -12927,6 +12929,9 @@ export function disagreements(inventory, cases, manifest) {
     } else if (profile === "moduleLive") {
       assert.equal(message, undefined);
       assert.deepEqual(files, [...linkDiagnostics.keys()].sort());
+    } else if (profile === "temporalTimeDesignatorHelper") {
+      assert.deepEqual(files,timeConflictFiles);
+      assert.equal(message,timeConflictMessage);
     } else if (profile === "temporalDurationLimit") {
       assert.deepEqual(files,[wideDuration]);
       assert.equal(message,wideFailure);
@@ -13030,6 +13035,7 @@ export function disagreements(inventory, cases, manifest) {
       if (profile === "intlGetter" || profile === "intlBrand") validateVariant(row,profile);
       if (profile === "regExpSetFold") validateRegExpSetFold(row);
       if (profile === "iteratorResume") validateReentry(row);
+      if (profile === "temporalTimeDesignatorHelper") validateTimeConflict(row,profile);
       if (profile === "temporalDurationLimit") validateWideDuration(row,profile);
       if (profile === "iteratorConcatSteps") validateConcatStep(row,profile);
       if (profile === "dateMutation") validateDate(row);
@@ -13042,6 +13048,7 @@ export function disagreements(inventory, cases, manifest) {
 export function observeDisagreement({ row, source, profile, dependencies }, harness) {
   route(row, profile);
   assert.ok(!noDiagnostic.includes(row.path), row.path);
+  if (profile === "temporalTimeDesignatorHelper") return observeTimeDifference({row,source,profile},harness);
   if (profile === "temporalDurationLimit") return observeWideDifference({row,source,profile},harness);
   if (profile === "iteratorConcatSteps") return observeConcatStep({row,source,profile},harness);
   if (profile === "dateMutation") return observeDate(row,source,harness);
@@ -16196,6 +16203,7 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;
     }
+    if (timeConflict(row.path) && !proofOnly) continue;
     if (timeDesignatorSite(row.path)) {
       const {profile} = timeDesignatorSite(row.path);
       route(row,profile);

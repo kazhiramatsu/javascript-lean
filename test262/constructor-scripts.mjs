@@ -2,6 +2,7 @@
 // Lean checks the presence of the constructor or eval independently.
 import assert from "node:assert/strict";
 import { Script } from "node:vm";
+import { scriptContext } from "./realm.mjs";
 import { sha256 } from "./inventory.mjs";
 
 const scripts = new Map([
@@ -195,10 +196,46 @@ const afterBound = new Script(`
   globalThis.toString === Object.prototype.toString
 `);
 
-export function monitorBoundGlobal(ctx,profile,path) {
+const splitParent = new Script(`
+  Object.getPrototypeOf(Object.getPrototypeOf(globalThis)) === Object.prototype &&
+  !Object.hasOwn(Object.getPrototypeOf(globalThis), "toString")
+`);
+const splitResult = new Script(`
+  globalThis.toString === Object.prototype.toString &&
+  __class__ === "[object Undefined]" && Array.isArray(__split) &&
+  __split.length === 2 && __split[0] === "" && __split[1] === "object Object]"
+`);
+
+// Probe only the bare store in another ordinary realm. Script source and
+// its catch block remain unchanged in the primary observation.
+function checkContextualStore(mode,path) {
+  const fresh = scriptContext({codeGeneration:{strings:false,wasm:false}});
+  const strict = mode === "strict";
+  const probe = new Script((strict ? '"use strict";' : '') + `
+    var caught;
+    try { toString = Object.prototype.toString; }
+    catch (e) { caught = e; }
+    [Object.hasOwn(globalThis,"toString"), caught === undefined,
+     caught === undefined ? null : Object.getPrototypeOf(caught) === ReferenceError.prototype,
+     globalThis.toString === Object.prototype.toString]
+  `);
+  assert.equal(beforeBound.runInContext(fresh,{timeout:1000}),true,path);
+  assert.equal(splitParent.runInContext(fresh,{timeout:1000}),true,path);
+  assert.deepEqual(Array.from(probe.runInContext(fresh,{timeout:1000})),
+    strict ? [false,false,true,true] : [true,true,null,true],path);
+}
+
+export function monitorBoundGlobal(ctx,profile,path,mode) {
   if (!boundGlobal(profile)) return;
   assert.equal(beforeBound.runInContext(ctx,{timeout:1000}),true,path);
-  return () => assert.equal(afterBound.runInContext(ctx,{timeout:1000}),true,path);
+  if (profile === "stringBoundMatch")
+    return () => assert.equal(afterBound.runInContext(ctx,{timeout:1000}),true,path);
+  assert.equal(splitParent.runInContext(ctx,{timeout:1000}),true,path);
+  checkContextualStore(mode,path);
+  return () => {
+    assert.equal(splitResult.runInContext(ctx,{timeout:1000}),true,path);
+    assert.equal(afterBound.runInContext(ctx,{timeout:1000}),mode !== "strict",path);
+  };
 }
 
 export function constructorScript(row,profile,source,harness) {

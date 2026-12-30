@@ -52280,20 +52280,11 @@
     "test/built-ins/Temporal/ZonedDateTime/prototype/withPlainTime/argument-string-with-time-designator.js"
   ],
   "temporalTimeDesignatorHelper": [
-    "test/built-ins/Temporal/PlainDate/prototype/toPlainDateTime/argument-string-time-designator-required-for-disambiguation.js",
     "test/built-ins/Temporal/PlainDate/prototype/toPlainDateTime/argument-string-with-time-designator.js",
-    "test/built-ins/Temporal/PlainDate/prototype/toZonedDateTime/argument-string-time-designator-required-for-disambiguation.js",
-    "test/built-ins/Temporal/PlainDateTime/prototype/withPlainTime/argument-string-time-designator-required-for-disambiguation.js",
     "test/built-ins/Temporal/PlainDateTime/prototype/withPlainTime/argument-string-with-time-designator.js",
-    "test/built-ins/Temporal/PlainTime/compare/argument-string-time-designator-required-for-disambiguation.js",
-    "test/built-ins/Temporal/PlainTime/from/argument-string-time-designator-required-for-disambiguation.js",
     "test/built-ins/Temporal/PlainTime/from/argument-string-with-time-designator.js",
-    "test/built-ins/Temporal/PlainTime/prototype/equals/argument-string-time-designator-required-for-disambiguation.js",
-    "test/built-ins/Temporal/PlainTime/prototype/since/argument-string-time-designator-required-for-disambiguation.js",
     "test/built-ins/Temporal/PlainTime/prototype/since/argument-string-with-time-designator.js",
-    "test/built-ins/Temporal/PlainTime/prototype/until/argument-string-time-designator-required-for-disambiguation.js",
-    "test/built-ins/Temporal/PlainTime/prototype/until/argument-string-with-time-designator.js",
-    "test/built-ins/Temporal/ZonedDateTime/prototype/withPlainTime/argument-string-time-designator-required-for-disambiguation.js"
+    "test/built-ins/Temporal/PlainTime/prototype/until/argument-string-with-time-designator.js"
   ],
   "commentBinding": [
     "test/language/comments/S7.4_A1_T1.js",

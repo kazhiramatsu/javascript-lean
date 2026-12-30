@@ -46,6 +46,24 @@
       ]
     },
     {
+      "profile": "temporalTimeDesignatorHelper",
+      "phase": "positive",
+      "expected": null,
+      "observed": "RangeError",
+      "message": "Temporal error: Time is ambiguous with MonthDay",
+      "files": [
+        "test/built-ins/Temporal/PlainDate/prototype/toPlainDateTime/argument-string-time-designator-required-for-disambiguation.js",
+        "test/built-ins/Temporal/PlainDate/prototype/toZonedDateTime/argument-string-time-designator-required-for-disambiguation.js",
+        "test/built-ins/Temporal/PlainDateTime/prototype/withPlainTime/argument-string-time-designator-required-for-disambiguation.js",
+        "test/built-ins/Temporal/PlainTime/compare/argument-string-time-designator-required-for-disambiguation.js",
+        "test/built-ins/Temporal/PlainTime/from/argument-string-time-designator-required-for-disambiguation.js",
+        "test/built-ins/Temporal/PlainTime/prototype/equals/argument-string-time-designator-required-for-disambiguation.js",
+        "test/built-ins/Temporal/PlainTime/prototype/since/argument-string-time-designator-required-for-disambiguation.js",
+        "test/built-ins/Temporal/PlainTime/prototype/until/argument-string-time-designator-required-for-disambiguation.js",
+        "test/built-ins/Temporal/ZonedDateTime/prototype/withPlainTime/argument-string-time-designator-required-for-disambiguation.js"
+      ]
+    },
+    {
       "profile": "asyncDisposeReturn",
       "phase": "positive",
       "expected": null,
