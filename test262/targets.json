@@ -55939,5 +55939,38 @@
     "test/intl402/PluralRules/prototype/bind.js",
     "test/intl402/PluralRules/prototype/builtins.js",
     "test/intl402/PluralRules/prototype/prototype.js"
+  ],
+  "temporalPartial": [
+    "test/built-ins/Temporal/PlainDate/prototype/with/plaindatelike-invalid.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/with/argument-not-object.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/with/calendar-throws.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/with/string-throws.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/with/timezone-throws.js",
+    "test/built-ins/Temporal/PlainMonthDay/prototype/with/monthdaylike-invalid.js",
+    "test/built-ins/Temporal/PlainTime/prototype/with/argument-not-object.js",
+    "test/built-ins/Temporal/PlainTime/prototype/with/plaintimelike-invalid.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/with/argument-calendar-field.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/with/argument-missing-fields.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/with/argument-timezone-field.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/with/yearmonthlike-invalid.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/with/object-must-contain-at-least-one-property.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/with/throws-if-calendar-name-included.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/with/throws-if-timezone-included.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/with/throws-on-string.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/with/throws-on-temporal-object-with-calendar.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/with/throws-on-temporal-object-with-time-zone.js"
+  ],
+  "smSuperDelete": [
+    "test/staging/sm/class/superElemDelete.js",
+    "test/staging/sm/class/superPropDelete.js"
+  ],
+  "smSuperAbsent": [
+    "test/staging/sm/class/superPropBasicChain.js",
+    "test/staging/sm/class/superPropDVG.js",
+    "test/staging/sm/class/superPropLazyInnerFunction.js"
+  ],
+  "intlPluralOrder": [
+    "test/intl402/NumberFormat/prototype/resolvedOptions/return-keys-order-default.js",
+    "test/intl402/PluralRules/prototype/resolvedOptions/return-keys-order-default.js"
   ]
 }

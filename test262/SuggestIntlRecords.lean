@@ -59,6 +59,7 @@ import Test262IntlPluralExact
 import Test262IntlPluralText
 import Test262IntlPluralDecimal
 import Test262IntlPluralMembers
+import Test262IntlPluralOrder
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -503,6 +504,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlPluralMembers.lexAll body | none
     let xs ← IntlPluralMembers.parse ts
     guard (IntlPluralMembers.verify xs)
+    return kind
+  | ["intlPluralOrder"] => do
+    guard (headerOK header)
+    let .ok ts := IntlPluralOrder.lexAll body | none
+    let xs ← IntlPluralOrder.parse ts
+    guard (IntlPluralOrder.verify xs)
     return kind
   | ["intlIgnored"] => do
     guard (headerOK header)
