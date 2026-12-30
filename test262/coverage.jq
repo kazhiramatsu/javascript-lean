@@ -770,6 +770,7 @@ def classesAndIterators:
   and .profiles.temporalTimeDesignatorHelper.files >= 5 and .profiles.temporalTimeDesignatorHelper.variants == 2 * .profiles.temporalTimeDesignatorHelper.files
   and .profiles.temporalCalendarInput.files >= 43 and .profiles.temporalCalendarInput.variants == 2 * .profiles.temporalCalendarInput.files
   and .profiles.temporalCalendarClock.files >= 3 and .profiles.temporalCalendarClock.variants == 2 * .profiles.temporalCalendarClock.files
+  and .profiles.temporalValueOf.files >= 8 and .profiles.temporalValueOf.variants == 2 * .profiles.temporalValueOf.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
   and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
   and .profiles.temporalPrecisionHelper.files >= 111 and .profiles.temporalPrecisionHelper.variants == 2 * .profiles.temporalPrecisionHelper.files
@@ -1028,6 +1029,8 @@ def regularExpressionsAndScopes:
   and .profiles.globalLayer.files >= 3 and .profiles.globalLayer.variants == 2 * .profiles.globalLayer.files
   and .profiles.globalLayerSloppy.files >= 2 and .profiles.globalLayerSloppy.variants == .profiles.globalLayerSloppy.files
   and .profiles.globalBridge.files >= 7 and .profiles.globalBridge.variants == 2 * .profiles.globalBridge.files
+  and .profiles.globalSelected.files >= 2 and .profiles.globalSelected.variants == 2 * .profiles.globalSelected.files
+  and .profiles.globalSelectedEval.files >= 1 and .profiles.globalSelectedEval.variants == 2 * .profiles.globalSelectedEval.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -1198,6 +1201,8 @@ def functionsAndEnvironments:
   and .profiles.intlLanguageTagsTable.files >= 4 and .profiles.intlLanguageTagsTable.variants == 2 * .profiles.intlLanguageTagsTable.files
   and .profiles.intlLocaleRange.files >= 9 and .profiles.intlLocaleRange.variants == 2 * .profiles.intlLocaleRange.files
   and .profiles.intlLocaleRangeWeek.files >= 1 and .profiles.intlLocaleRangeWeek.variants == 2 * .profiles.intlLocaleRangeWeek.files
+  and .profiles.intlSupportedEmpty.files >= 10 and .profiles.intlSupportedEmpty.variants == 2 * .profiles.intlSupportedEmpty.files
+  and .profiles.intlSupportedEmptyArray.files >= 2 and .profiles.intlSupportedEmptyArray.variants == 2 * .profiles.intlSupportedEmptyArray.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files

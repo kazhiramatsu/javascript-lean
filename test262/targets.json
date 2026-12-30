@@ -52499,5 +52499,38 @@
   "regExpDirectionalVar": [
     "test/built-ins/RegExp/lookBehind/captures.js",
     "test/built-ins/RegExp/lookBehind/sticky.js"
+  ],
+  "intlSupportedEmpty": [
+    "test/intl402/DurationFormat/supportedLocalesOf/branding.js",
+    "test/intl402/ListFormat/constructor/supportedLocalesOf/branding.js",
+    "test/intl402/ListFormat/constructor/supportedLocalesOf/options-toobject.js",
+    "test/intl402/ListFormat/constructor/supportedLocalesOf/options-undefined.js",
+    "test/intl402/RelativeTimeFormat/constructor/supportedLocalesOf/branding.js",
+    "test/intl402/RelativeTimeFormat/constructor/supportedLocalesOf/options-toobject.js",
+    "test/intl402/RelativeTimeFormat/constructor/supportedLocalesOf/options-undefined.js",
+    "test/intl402/Segmenter/constructor/supportedLocalesOf/branding.js",
+    "test/intl402/Segmenter/constructor/supportedLocalesOf/options-toobject.js",
+    "test/intl402/Segmenter/constructor/supportedLocalesOf/options-undefined.js"
+  ],
+  "intlSupportedEmptyArray": [
+    "test/intl402/DurationFormat/supportedLocalesOf/locales-empty.js",
+    "test/intl402/Segmenter/constructor/supportedLocalesOf/locales-empty.js"
+  ],
+  "globalSelected": [
+    "test/language/global-code/decl-func-dup.js",
+    "test/language/global-code/script-decl-func-dups.js"
+  ],
+  "globalSelectedEval": [
+    "test/language/global-code/script-decl-lex-var-declared-via-eval.js"
+  ],
+  "temporalValueOf": [
+    "test/built-ins/Temporal/Duration/prototype/valueOf/basic.js",
+    "test/built-ins/Temporal/Instant/prototype/valueOf/basic.js",
+    "test/built-ins/Temporal/PlainDate/prototype/valueOf/basic.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/valueOf/basic.js",
+    "test/built-ins/Temporal/PlainMonthDay/prototype/valueOf/basic.js",
+    "test/built-ins/Temporal/PlainTime/prototype/valueOf/basic.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/valueOf/basic.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/valueOf/basic.js"
   ]
 }

@@ -45,6 +45,7 @@ import { zoneBagSite, observeZoneBag } from "./temporal-zone-bag.mjs";
 import { timeDesignatorSite, observeTimeDesignator, timeConflict, validateTimeConflict, observeTimeConflict } from "./temporal-time-designator.mjs";
 import { calendarInputSite, observeCalendarInput } from "./temporal-calendar-input.mjs";
 import { calendarClockSite, observeCalendarClock } from "./temporal-calendar-clock.mjs";
+import { valueOfSite, observeValueOf } from "./temporal-value-of.mjs";
 import { precisionSite, observePrecision } from "./temporal-precision.mjs";
 import { durationOperandSite, observeDurationOperand } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite, observeFractionalFields } from "./temporal-fractional-fields.mjs";
@@ -122,6 +123,7 @@ const profiles = {
   temporalTimeDesignatorHelper: ["temporalHelpers.js"],
   temporalCalendarInput: [],
   temporalCalendarClock: [],
+  temporalValueOf: [],
   temporalPrecision: [],
   temporalPrecisionHelper: ["temporalHelpers.js"],
   temporalPrecisionCompare: ["compareArray.js","temporalHelpers.js"],
@@ -289,6 +291,10 @@ export function temporalMetadata(row,profile) {
     assert.deepEqual(row.features,site.features,path);
   } else if (calendarClockSite(path) || profile === "temporalCalendarClock") {
     const site = calendarClockSite(path);
+    assert.equal(site?.profile,profile,path);
+    assert.deepEqual(row.features,site.features,path);
+  } else if (valueOfSite(path) || profile === "temporalValueOf") {
+    const site = valueOfSite(path);
     assert.equal(site?.profile,profile,path);
     assert.deepEqual(row.features,site.features,path);
   } else if (precisionSite(path) || profile === "temporalPrecisionCompare" || profile === "temporalPrecision" || profile === "temporalPrecisionHelper") {
@@ -622,6 +628,7 @@ if (process.argv[1] === entry) {
           if (item.profile === "temporalTimeDesignator" || item.profile === "temporalTimeDesignatorHelper") observeTimeDesignator(row,script,initialized(row));
           if (item.profile === "temporalCalendarInput") observeCalendarInput(row,script,initialized(row));
           if (item.profile === "temporalCalendarClock") observeCalendarClock(row,script,initialized(row));
+          if (item.profile === "temporalValueOf") observeValueOf(row,script,initialized(row));
           if (item.profile === "temporalUnitOrder") observeUnitOrder(row,script,initialized(row));
           if (["temporalPrecision","temporalPrecisionHelper","temporalPrecisionCompare"].includes(item.profile))
             observePrecision(row,script,initialized(row));
