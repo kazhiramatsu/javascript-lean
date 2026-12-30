@@ -62,6 +62,7 @@ import { ermLoopSite } from "./erm-loop.mjs";
 import { ermYieldSite } from "./erm-yield.mjs";
 import { ermDiscardSite } from "./erm-discard.mjs";
 import { harnessDoneProfile } from "./harness-done.mjs";
+import { harnessThrowProfile } from "./harness-throw.mjs";
 import { asyncDisposeMetadata, disposeSite, disposeDifference, disposeFailure, observeDisposeDifference } from "./async-dispose.mjs";
 import { resumeMetadata, resumeSite } from "./keyed-resume.mjs";
 import { annexMethod, validateAnnexMethod } from "./annex-methods.mjs";
@@ -121,6 +122,7 @@ import { weekFieldsSite } from "./temporal-week-fields.mjs";
 import { intlCalendarSite } from "./temporal-intl-calendar.mjs";
 import { styleCheckSite } from "./temporal-style-check.mjs";
 import { calendarFallbackSite, fallbackConflict, fallbackFailure, fallbackFiles, validateCalendarFallback } from "./temporal-calendar-fallback.mjs";
+import { lunarDeltaSite } from "./temporal-lunar-delta.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -6310,8 +6312,30 @@ const modules = [
   "ObjectArrayInstallAccessor", "Test262RegExpArrayWatcherRealm", "Test262RegExpArrayWatcherInstall",
   "Test262RegExpArrayWatcherInvoke", "Test262RegExpArrayWatcherObserve",
   "Test262RegExpArrayWatcherRun", "Test262RegExpArrayWatcherRead", "Test262RegExpArrayWatcher",
+  "Test262TemporalLunarDeltaModel", "Test262TemporalLunarDeltaRead",
+  "Test262TemporalLunarDeltaDate", "Test262TemporalLunarDeltaRealm",
+  "Test262TemporalLunarDeltaCalls", "Test262TemporalLunarDeltaBags",
+  "Test262TemporalLunarDeltaEntries", "Test262TemporalLunarDeltaReadback",
+  "Test262TemporalLunarDeltaRun", "Test262TemporalLunarDelta",
+  "Test262AsyncSelfThrowSyntax", "Test262AsyncSelfThrowPromise", "Test262AsyncSelfThrowInvoke",
+  "Test262AsyncSelfThrowObserve", "Test262AsyncSelfThrowRun", "Test262AsyncSelfThrowArguments",
+  "Test262AsyncSelfThrowRead", "Test262AsyncSelfThrow",
+  "Test262RegExpGroupArgumentPattern", "Test262RegExpGroupArgumentCallback",
+  "Test262RegExpGroupArgumentRender", "Test262RegExpGroupArgumentScan",
+  "Test262RegExpGroupArgumentInvoke", "Test262RegExpGroupArgumentRun",
+  "Test262RegExpGroupArgumentRead", "Test262RegExpGroupArgument",
+  "ObjectRegExpDollarSuffix", "ObjectRegExpDollarRender", "Test262RegExpDollarSuffixCreate",
+  "Test262RegExpDollarSuffixMethod", "Test262RegExpDollarSuffixScan",
+  "Test262RegExpDollarSuffixInvoke", "Test262RegExpDollarSuffixRun", "Test262RegExpDollarSuffixRead",
+  "Test262RegExpDollarSuffix",
 ];
 const checks = [
+  "Test262RegExpDollarSuffixAudit", "Test262RegExpDollarSuffixBoundary",
+  "Test262RegExpDollarSuffixOrdinary", "Test262RegExpDollarSuffixWrong",
+  "Test262RegExpGroupArgumentAudit", "Test262RegExpGroupArgumentBoundary",
+  "Test262RegExpGroupArgumentOrdinary", "Test262RegExpGroupArgumentWrong",
+  "Test262AsyncSelfThrowTests",
+  "Test262TemporalLunarDeltaTests",
   "Test262RegExpArrayWatcherAudit", "Test262RegExpArrayWatcherBoundary",
   "Test262RegExpArrayWatcherOrdinary", "Test262RegExpArrayWatcherWrong",
   "Test262AsyncSelfDoneTests",
@@ -9473,6 +9497,8 @@ const profiles = {
   harnessAsyncSelfArray: { phase: "positive", template: "AsyncSelf", includes: ["asyncHelpers.js","compareArray.js"] },
   asyncHarnessDone: { phase: "positive", template: "AsyncSelfDone", includes: ["asyncHelpers.js"] },
   asyncHarnessDoneArray: { phase: "positive", template: "AsyncSelfDoneArray", includes: ["asyncHelpers.js","compareArray.js"] },
+  asyncHarnessThrow: { phase: "positive", template: "AsyncSelfThrow", includes: ["asyncHelpers.js"] },
+  asyncHarnessThrowRealm: { phase: "positive", template: "AsyncSelfThrowRealm", includes: ["asyncHelpers.js"] },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -10165,6 +10191,7 @@ const profiles = {
   temporalIntlCalendar: { phase: "positive", template: "TemporalIntlCalendar" },
   temporalStyleCheck: { phase: "positive", template: "TemporalStyleCheck" },
   temporalCalendarFallback: { phase: "positive", template: "TemporalCalendarFallback" },
+  temporalLunarDelta: { phase: "positive", template: "TemporalLunarDelta", includes: ["temporalHelpers.js"] },
   temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
   temporalPrecisionCompare: { phase: "positive", template: "TemporalPrecisionCompare", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
@@ -11168,6 +11195,8 @@ const profiles = {
   stringProtocolOverride: { phase: "positive", template: "StringProtocolOverride" },
   regExpMatchEvents: { phase: "positive", template: "RegExpMatchEvents" },
   regExpArrayWatcher: { phase: "positive", template: "RegExpArrayWatcher" },
+  regExpGroupArgument: { phase: "positive", template: "RegExpGroupArgument" },
+  regExpDollarSuffix: { phase: "positive", template: "RegExpDollarSuffix" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   tailPositionStrict: { phase: "positive", template: "TailPositionStrict", includes: ["tcoHelper.js"] },
@@ -12789,6 +12818,8 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/staging/sm/String/replace-bad-dollar-single-quote.js","regExpDollarSuffix"],
+  ["test/staging/sm/String/regress-369778.js","regExpGroupArgument"],
   ["test/staging/sm/String/match-defines-match-elements.js","regExpArrayWatcher"],
   ["test/staging/sm/RegExp/match-trace.js","regExpMatchEvents"],
   ["test/staging/sm/String/match.js","stringProtocolOverride"],
@@ -13447,6 +13478,8 @@ const integrityTargets = new Map([
 ]);
 const integrityProfiles = new Set(integrityTargets.values());
 const patternFeatures = new Map([
+  ["regExpDollarSuffix",[]],
+  ["regExpGroupArgument",[]],
   ["regExpArrayWatcher",[]],
   ["regExpMatchEvents",[]],
   ["stringProtocolOverride",[]],
@@ -13993,6 +14026,11 @@ export function route(row, profile) {
     assert.deepEqual(row.features,[],row.path);
     assert.deepEqual(row.flags,["async"],row.path);
   }
+  if (["asyncHarnessThrow","asyncHarnessThrowRealm"].includes(profile) || harnessThrowProfile(row.path)) {
+    assert.equal(profile,harnessThrowProfile(row.path),row.path);
+    assert.deepEqual(row.features,[],row.path);
+    assert.deepEqual(row.flags,["async"],row.path);
+  }
   if (profile === "asyncSum" || row.path === asyncSumPath) {
     assert.equal(profile,"asyncSum",row.path);
     assert.equal(row.path,asyncSumPath,row.path);
@@ -14357,7 +14395,7 @@ export function route(row, profile) {
   if (["Async", "AsyncGen", "AsyncClose", "AsyncBinding", "AsyncForBinding", "AsyncForWrite",
     "AsyncGeneratorGetter", "AsyncGeneratorBrand", "AsyncGeneratorRequests", "AsyncGeneratorAwaitRequests",
     "AsyncForYield", "AsyncTicks", "AsyncGeneratorQueue", "AsyncReturned", "AsyncYieldStar", "AsyncSpread", "AsyncSpreadCompare", "AsyncDelegate", "AsyncReject", "AsyncParams", "AsyncElements",
-    "AsyncClassAll", "AsyncClassBare", "ErmClosed", "ErmOrder", "ErmState", "ErmFailure", "ErmAbrupt", "ErmSuppressed", "ErmFlow", "ErmLoop", "ErmYield", "ErmDiscard", "AsyncSelfDone", "AsyncSelfDoneArray", "AsyncSum", "AwaitReaction", "AwaitOrder", "AsyncClassSuper", "AsyncTargetUnary", "AsyncPrivateCall", "AsyncAtomicNotify", "AsyncAtomicDeadline", "AsyncAtomicImmediate", "AsyncLiteralSuper", "AsyncRelationBrand", "AsyncArgumentCalls", "AsyncHead", "AsyncNull",
+    "AsyncClassAll", "AsyncClassBare", "ErmClosed", "ErmOrder", "ErmState", "ErmFailure", "ErmAbrupt", "ErmSuppressed", "ErmFlow", "ErmLoop", "ErmYield", "ErmDiscard", "AsyncSelfDone", "AsyncSelfDoneArray", "AsyncSelfThrow", "AsyncSelfThrowRealm", "AsyncSum", "AwaitReaction", "AwaitOrder", "AsyncClassSuper", "AsyncTargetUnary", "AsyncPrivateCall", "AsyncAtomicNotify", "AsyncAtomicDeadline", "AsyncAtomicImmediate", "AsyncLiteralSuper", "AsyncRelationBrand", "AsyncArgumentCalls", "AsyncHead", "AsyncNull",
     "ResourceEffectAsync", "ResourceEffectMoveAsync", "ResourceEffectOrder", "ResourceReject", "ResourceTurn", "PromiseMethod",
     "AsyncPromiseIter", "AsyncPromiseInvoke", "AsyncPromiseDispatch", "AsyncThenable",
     "AsyncThenableHelper", "AsyncPromiseOrder", "AsyncPromiseOrderCompare", "AsyncPromiseResolve",
@@ -16320,6 +16358,7 @@ export function selectorFor(kind) {
   if (kind === "asyncErmYield") return "test262/SuggestScriptBindings.lean";
   if (kind === "asyncErmDiscard") return "test262/SuggestScriptBindings.lean";
   if (["asyncHarnessDone","asyncHarnessDoneArray"].includes(kind)) return "test262/SuggestScriptBindings.lean";
+  if (["asyncHarnessThrow","asyncHarnessThrowRealm"].includes(kind)) return "test262/SuggestScriptBindings.lean";
   if (kind === "asyncSum") return "test262/SuggestScriptBindings.lean";
   if (kind === "asyncAwaitReaction") return "test262/SuggestScriptBindings.lean";
   if (kind === "asyncAwaitOrder") return "test262/SuggestScriptBindings.lean";
@@ -16502,6 +16541,7 @@ export function selectorFor(kind) {
   if (kind === "temporalIntlCalendar") return "test262/SuggestPrecision.lean";
   if (kind === "temporalStyleCheck") return "test262/SuggestPrecision.lean";
   if (kind === "temporalCalendarFallback") return "test262/SuggestPrecision.lean";
+  if (kind === "temporalLunarDelta") return "test262/SuggestPrecision.lean";
   if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPrecisionCompare" || kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
@@ -16882,6 +16922,12 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     }
     if (harnessDoneProfile(row.path)) {
       const profile = harnessDoneProfile(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (harnessThrowProfile(row.path)) {
+      const profile = harnessThrowProfile(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;
@@ -19201,6 +19247,12 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     if (fallbackConflict(row.path) && !proofOnly) continue;
     if (calendarFallbackSite(row.path)) {
       const {profile} = calendarFallbackSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (lunarDeltaSite(row.path)) {
+      const {profile} = lunarDeltaSite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;

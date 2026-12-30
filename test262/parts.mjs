@@ -803,6 +803,10 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "intlTagOrder" ||
         profile === "asyncHarnessDone" || profile === "asyncHarnessDoneArray" ||
         profile === "regExpArrayWatcher" ||
+        profile === "temporalLunarDelta" ||
+        profile === "asyncHarnessThrow" || profile === "asyncHarnessThrowRealm" ||
+        profile === "regExpGroupArgument" ||
+        profile === "regExpDollarSuffix" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;
