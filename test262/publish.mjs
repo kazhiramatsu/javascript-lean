@@ -440,6 +440,10 @@ export function markdown(summary, series, pages) {
       "**" + format(summary.localeCaseDotted.files) + " file** (" + format(summary.localeCaseDotted.variants) +
       " variants) check 141 Lithuanian casing assertions per mode, including the combining marks between each soft-dotted character and a dot above.", "",
     ] : []),
+    ...(summary.numberFormatAgreement?.files ? [
+      "**" + format(summary.numberFormatAgreement.files) + " files** (" + format(summary.numberFormatAgreement.variants) +
+      " variants) compare formatting across primitive methods, bound functions and array callbacks for 42 settings per mode.", "",
+    ] : []),
     ...(summary.durationDigital?.files ? [
       "**" + format(summary.durationDigital.files) + " files** (" + format(summary.durationDigital.variants) +
       " variants) assume en with Latin digits, unpadded hours, a colon separator, short day labels and the two-element unit pattern.", "",

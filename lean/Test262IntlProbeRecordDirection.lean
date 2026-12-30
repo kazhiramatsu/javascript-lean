@@ -3,8 +3,8 @@ import Test262IntlProbeRecordChange
 
 /-!
 LocaleDirection may be unavailable even after likely
-subtag maximization. Keep its presence as the exact additional
-premise when the source demands the direction property.
+subtag maximization. The direction key is always present. A
+known direction is required for the "ltr" or "rtl" assertion.
 -/
 set_option Elab.async false
 set_option backward.match.sparseCases false
@@ -39,7 +39,9 @@ theorem directionChecked (h : Classes.Store) (p : ObjectId) (b : Bool) :
     · exact .inr rfl
     · exact .inl rfl
 
-theorem no_direction (p : ObjectId) : (textObject p none).ownKeys ≠ [field "direction"] :=
-  fun h => nomatch h
+theorem unknown_direction (p : ObjectId) :
+    (textObject p none).ownKeys = [field "direction"] ∧
+    (textObject p none).own (field "direction") = some (.fresh .undef) :=
+  ⟨rfl, (text_result (⟨[],()⟩ : Heap Unit) p none).field⟩
 
 end JsProof.Test262.IntlProbeRecord

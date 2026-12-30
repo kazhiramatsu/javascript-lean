@@ -48,5 +48,6 @@ example : Table27 spread :=
     exact (by decide : 2 ≤ 5)) (.cons (fun _ h => nomatch h) .nil)⟩
 
 #print axioms JsProof.Objects.Intl.Info.sorted_days
+#print axioms JsProof.Test262.IntlProbeRecord.unknown_direction
 #print axioms JsProof.Test262.IntlProbeRecord.passBoth
 end JsProof.Test262.IntlProbeRecord.Checks
