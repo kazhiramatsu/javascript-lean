@@ -89,13 +89,29 @@ def same : Argument → Argument → Bool
   | .script a,.script b => decide (a = b)
   | _,_ => false
 
+/-- The second logical check can report global undefined while testing
+void 0. No diagnostic may introduce different dynamic source text. -/
+def diagnostic : Method → Argument → Argument → Bool
+  | .logical,.discard,.binding => true
+  | _,a,b => same a b
+
+theorem diagnostic_equivalent {m a b} (ok : diagnostic m a b = true)
+    (allow : Permission) (strict : Bool) :
+    evaluate allow strict a initial = evaluate allow strict b initial := by
+  cases m <;> cases a <;> cases b <;> first
+    | rfl
+    | cases ok
+    | have eq := of_decide_eq_true ok
+      cases eq
+      rfl
+
 def row (ts : Tokens) : Option (Argument × Check × Tokens) := do
   let (m,a,t) ← operation (← take [.word "if",.lp] ts)
   let (v,t) ← expected m (← take [.word "!=="] t)
   let t ← start "throw" (← take [.rp,.lc] t)
   let (_,t) ← textToken (← take [.word "new",.word "Test262Error",.lp] t)
   let (b,t) ← expr m (← take [.plus,.lp] t)
-  guard (same a b)
+  guard (diagnostic m a b)
   pure (a,⟨m,v⟩,← take [.rp,.rp,.semi,.rc] t)
 
 end Read

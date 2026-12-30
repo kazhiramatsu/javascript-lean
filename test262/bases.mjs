@@ -2013,6 +2013,7 @@ const groups = {
   ReplayRegExpFlagHook: ["RegExpFlagHook"],
   ReplayRegExpStickyChain: ["RegExpStickyChain"],
   ReplayRegExpExecMatrix: ["RegExpExecMatrix"],
+  ReplayRegExpReplaceCompile: ["RegExpReplaceCompile"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

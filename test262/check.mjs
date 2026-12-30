@@ -5976,8 +5976,14 @@ const modules = [
   "Test262IntlListRenderLex", "Test262IntlListRenderPrelude", "Test262IntlListRenderRead",
   "Test262IntlListRenderCall", "Test262IntlListRenderIteration", "Test262IntlListRenderCompare",
   "Test262IntlListRenderRun", "Test262IntlListRender",
+  "Test262RegExpReplaceCompileEdit", "Test262RegExpReplaceCompileEffects",
+  "Test262RegExpReplaceCompileTrace", "Test262RegExpReplaceCompileProtocol",
+  "Test262RegExpReplaceCompileRow", "Test262RegExpReplaceCompileRun",
+  "Test262RegExpReplaceCompileRead", "Test262RegExpReplaceCompile",
 ];
 const checks = [
+  "Test262RegExpReplaceCompileAudit", "Test262RegExpReplaceCompileBoundary",
+  "Test262RegExpReplaceCompileOrdinary", "Test262RegExpReplaceCompileWrong",
   "Test262IntlListRenderTests",
   "Test262BinaryElseIfTests",
   "Test262RegExpExecMatrixAudit", "Test262RegExpExecMatrixBoundary",
@@ -10587,6 +10593,7 @@ const profiles = {
   regExpFlagHook: { phase: "positive", template: "RegExpFlagHook" },
   regExpStickyChain: { phase: "positive", template: "RegExpStickyChain" },
   regExpExecMatrix: { phase: "positive", template: "RegExpExecMatrix" },
+  regExpReplaceCompile: { phase: "positive", template: "RegExpReplaceCompile" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   tailPositionStrict: { phase: "positive", template: "TailPositionStrict", includes: ["tcoHelper.js"] },
@@ -12062,6 +12069,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/staging/sm/RegExp/replace-compile.js","regExpReplaceCompile"],
   ["test/staging/sm/RegExp/lastIndex-exec.js","regExpExecMatrix"],
   ["test/staging/sm/RegExp/replace-sticky-lastIndex.js","regExpStickyChain"],
   ["test/staging/sm/RegExp/replace-sticky.js","regExpStickyChain"],
@@ -12680,6 +12688,7 @@ const integrityTargets = new Map([
 ]);
 const integrityProfiles = new Set(integrityTargets.values());
 const patternFeatures = new Map([
+  ["regExpReplaceCompile",[]],
   ["regExpExecMatrix",[]],
   ["regExpStickyChain",[]],
   ["regExpFlagHook",[]],
