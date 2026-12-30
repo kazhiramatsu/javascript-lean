@@ -1,5 +1,5 @@
 import ReplayBasis
-import Test262StringBoundSplit
+import Test262StringBoundSplitPair
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

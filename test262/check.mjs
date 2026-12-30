@@ -278,6 +278,7 @@ import { traceIntlChoice } from "./intl-choice.mjs";
 import { traceIntlDisplay } from "./intl-display.mjs";
 import { traceIntlResolved } from "./intl-resolved.mjs";
 import { traceIntlDisplayErrors } from "./intl-display-errors.mjs";
+import { traceIntlLocaleErrors } from "./intl-locale-errors.mjs";
 import { traceIntlBrand } from "./intl-brand.mjs";
 import { splitPowers, requireSplitPowers } from "./string-split-power.mjs";
 import { searchPowers, requirePower } from "./search-power.mjs";
@@ -5501,8 +5502,17 @@ const modules = [
   "Test262TemporalCalendarInputParser", "Test262TemporalCalendarInputRead",
   "Test262TemporalCalendarInput",
   "Test262HashbangFunctionBase", "Test262HashbangFunctionRealm", "Test262HashbangFunction",
+  "ObjectIntlLanguage", "ObjectIntlLocaleLength", "ObjectIntlLocaleAbrupt", "ObjectIntlLocaleList",
+  "ObjectIntlLocaleCases", "Test262IntlLocaleErrorsRows", "Test262IntlLocaleErrorsRead",
+  "Test262IntlLocaleErrorsRun", "Test262IntlLocaleErrors",
+  "Test262CommentUnitsDigits", "Test262CommentUnitsTable", "Test262CommentUnitsEval",
+  "Test262CommentUnitsLoops", "Test262CommentUnits",
+  "Test262StringBoundSplitRoutes", "Test262StringBoundSplitPair",
 ];
 const checks = [
+  "Test262StringBoundSplitPairAudit", "Test262StringBoundSplitPairControls",
+  "Test262CommentUnitsTests",
+  "Test262IntlLocaleErrorsTests",
   "Test262HashbangFunctionTests",
   "Test262TemporalCalendarInputTests",
   "Test262StringBoundSplitAudit", "Test262StringBoundSplitBoundary",
@@ -8259,6 +8269,8 @@ const profiles = {
   hashbangScript: { phase: "positive", template: "HashbangScript" },
   hashbangEval: { phase: "positive", template: "HashbangEval" },
   hashbangFunction: { phase: "positive", template: "HashbangFunction" },
+  commentUnits: { phase: "positive", template: "CommentUnits" },
+  commentUnitsHex: { phase: "positive", template: "CommentUnits", includes: ["decimalToHexString.js"] },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -9390,6 +9402,7 @@ const profiles = {
   intlDisplay: { phase: "positive", template: "IntlDisplay" },
   intlResolved: { phase: "positive", template: "IntlResolved", includes: ["propertyHelper.js"] },
   intlDisplayErrors: { phase: "positive", template: "IntlDisplayErrors" },
+  intlLocaleErrors: { phase: "positive", template: "IntlLocaleErrors", includes: ["testIntl.js"] },
   intlProperty: { phase: "positive", template: "IntlProperty", includes: ["propertyHelper.js"] },
   arrayPrepare: { phase: "positive", template: "ArrayPrepare" },
   regExpWide: { phase: "positive", template: "RegExpWide" },
@@ -10489,6 +10502,14 @@ function methodEdition(path) {
 }
 
 const intlFeaturePaths = new Map([
+  ["test/intl402/DurationFormat/constructor-locales-invalid.js","intlLocaleErrors"],
+  ["test/intl402/DurationFormat/supportedLocalesOf/locales-invalid.js","intlLocaleErrors"],
+  ["test/intl402/ListFormat/constructor/constructor/locales-invalid.js","intlLocaleErrors"],
+  ["test/intl402/ListFormat/constructor/supportedLocalesOf/locales-invalid.js","intlLocaleErrors"],
+  ["test/intl402/RelativeTimeFormat/constructor/constructor/locales-invalid.js","intlLocaleErrors"],
+  ["test/intl402/RelativeTimeFormat/constructor/supportedLocalesOf/locales-invalid.js","intlLocaleErrors"],
+  ["test/intl402/Segmenter/constructor/constructor/locales-invalid.js","intlLocaleErrors"],
+  ["test/intl402/Segmenter/constructor/supportedLocalesOf/locales-invalid.js","intlLocaleErrors"],
   ["test/intl402/DisplayNames/options-fallback-invalid-throws.js","intlDisplayErrors"],
   ["test/intl402/DisplayNames/options-languagedisplay-invalid-throws.js","intlDisplayErrors"],
   ["test/intl402/DisplayNames/options-localeMatcher-invalid-throws.js","intlDisplayErrors"],
@@ -10617,7 +10638,7 @@ const intlFeaturePaths = new Map([
   ["test/intl402/PluralRules/undefined-newtarget-throws.js","intlConstructionHelper"],
 ]);
 const intlFeatureProfiles = new Set(intlFeaturePaths.values());
-const intlProfiles = new Set(["intlDisplayErrors","intlResolved","intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
+const intlProfiles = new Set(["intlLocaleErrors","intlDisplayErrors","intlResolved","intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
 
 function validateIntl(row,profile) {
   if (intlFeaturePaths.has(row.path) || intlFeatureProfiles.has(profile))
@@ -12714,6 +12735,7 @@ export function observe({ row, source, profile }, harness) {
         if (profile === "intlDisplay") traceIntlDisplay(realm(row,harness),script,row.path);
         if (profile === "intlResolved") traceIntlResolved(realm(row,harness),script,row.path);
         if (profile === "intlDisplayErrors") traceIntlDisplayErrors(realm(row,harness),script,row.path);
+        if (profile === "intlLocaleErrors") traceIntlLocaleErrors(realm(row,harness),script,row.path);
         if (profile === "intlBrand") traceIntlBrand(realm(row,harness),script,row.path);
         verifyFlow?.(result);
         verifyLoop?.(result);
@@ -13905,6 +13927,7 @@ export function selectorFor(kind) {
   if (kind === "hashbangScript") return "test262/SuggestScalar.lean";
   if (["hashbangEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["hashbangFunction"].includes(kind)) return "test262/SuggestScalar.lean";
+  if (["commentUnits","commentUnitsHex"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";
