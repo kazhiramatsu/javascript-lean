@@ -230,15 +230,6 @@ async function screen(input, path, jobs) {
       report.caller = callerCapabilities();
       const { dateCapabilities } = await import("./date-reentry.mjs");
       const inv = inventory();
-      const { execFileSync } = await import("node:child_process");
-      function values() {
-        const keys = ["calendar","timeZone","numberingSystem","unit","collation","currency"];
-        const all = Object.fromEntries(keys.map(k => [k,Intl.supportedValuesOf(k)]));
-        return {node:process.versions.node,icu:process.versions.icu,cldr:process.versions.cldr,...all};
-      }
-      report.values = [process.execPath,process.env.TEST262_TEMPORAL_NODE].map(node =>
-        JSON.parse(execFileSync(node,["-e","process.stdout.write(JSON.stringify(("+values.toString()+")()))"],
-          {encoding:"utf8",timeout:15000})));
       report.reentry = await reentryCapabilities(inv);
       report.dateSetters = dateCapabilities(inv);
       const { tailPath, classifyTemplateTail, templateTailProfile } = await import("./template-tail.mjs");

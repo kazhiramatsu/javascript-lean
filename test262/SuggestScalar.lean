@@ -27,6 +27,7 @@ import Test262ErrorSequence
 import Test262AggregateFields
 import Test262AggregateTarget
 import Test262AggregateIter
+import Test262DecoratorGroups
 import Test262StackAccess
 import Test262StackProbe
 import Test262StackNative
@@ -324,6 +325,30 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := AggregateIter.lex body | none
     let p ← AggregateIter.parse ts
     guard (AggregateIter.approved .order p)
+    return kind
+  | ["decoratorGroup"] => do
+    guard (headerOK header)
+    let .ok ts := DecoratorGroups.lex body | none
+    let p ← DecoratorGroups.parse ts
+    guard (DecoratorGroups.approved .group p)
+    return kind
+  | ["decoratorElement"] => do
+    guard (headerOK header)
+    let .ok ts := DecoratorGroups.lex body | none
+    let p ← DecoratorGroups.parse ts
+    guard (DecoratorGroups.approved .element p)
+    return kind
+  | ["decoratorPrivate"] => do
+    guard (headerOK header)
+    let .ok ts := DecoratorGroups.lex body | none
+    let p ← DecoratorGroups.parse ts
+    guard (DecoratorGroups.approved .nested p)
+    return kind
+  | ["decoratorAccessor"] => do
+    guard (headerOK header)
+    let .ok ts := DecoratorGroups.lex body | none
+    let p ← DecoratorGroups.parse ts
+    guard (DecoratorGroups.approved .accessor p)
     return kind
   | ["stackAccessGet"] => do
     guard (headerOK header)
