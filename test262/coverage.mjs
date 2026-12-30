@@ -12,6 +12,7 @@ import { catalogNumbers } from "./intl-catalog-numbers.mjs";
 import { serviceProfile, serviceDifference, catalogDisplayMetadata, catalogDisplaySite, catalogZoneDifference } from "./intl-catalog-display.mjs";
 import { catalogEntrySite, catalogEntryMetadata } from "./intl-catalog-entry.mjs";
 import { catalogShapeSite, catalogShapeMetadata } from "./intl-catalog-shape.mjs";
+import { intlUnicodeKeysSite, unicodeAliasDifference, intlUnicodeKeysMetadata } from "./intl-unicode-keys.mjs";
 import { intlKeywordDifferenceSite, intlKeywordDifferenceMetadata } from "./intl-keyword-difference.mjs";
 import { intlKeywordSite, intlKeywordMetadata } from "./intl-keyword.mjs";
 import { intlConstructorLocalesSite, intlConstructorLocalesMetadata } from "./intl-constructor-locales.mjs";
@@ -235,6 +236,8 @@ export function differenceMetadata(row,profile) {
   } else if (serviceProfile(profile)) {
     assert.ok(serviceDifference(row.path),row.path);
     catalogDisplayMetadata(row,profile);
+  } else if (profile === "intlUnicodeKeysDifference") {
+    intlUnicodeKeysMetadata(row,profile);
   } else if (profile === "intlKeywordDifference") {
     intlKeywordDifferenceMetadata(row,profile);
   } else if (profile === "intlCatalogDisplayZone") {
@@ -304,6 +307,10 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     if (decoratorProfile(row.path) || proof.profile.startsWith("decorator")) {
       assert.ok(separate.includes(proof),"reserved decorator disagreement " + row.path);
       validateDecorator(row,proof.profile);
+    }
+    if (intlUnicodeKeysSite(row.path) || ["intlUnicodeKeys","intlUnicodeKeysDifference"].includes(proof.profile)) {
+      intlUnicodeKeysMetadata(row,proof.profile);
+      assert.ok((unicodeAliasDifference(row.path) ? separate : proofs).includes(proof),row.path);
     }
     if (intlKeywordDifferenceSite(row.path) || proof.profile === "intlKeywordDifference") {
       assert.ok(separate.includes(proof),"reserved locale keyword disagreement " + row.path);

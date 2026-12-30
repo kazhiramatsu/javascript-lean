@@ -54187,13 +54187,13 @@
     "test/harness/verifyProperty-value-error.js"
   ],
   "intlUnicodeKeys": [
-    "test/intl402/Locale/constructor-unicode-extension-uvalue-true.js",
-    "test/intl402/Locale/constructor-unicode-extension-uvalue-yes.js"
+    "test/intl402/Locale/constructor-unicode-extension-uvalue-true.js"
   ],
   "stringIntrinsicCall": [
     "test/staging/sm/String/15.5.4.2.js"
   ],
   "ermUse": [
     "test/staging/explicit-resource-management/disposable-stack-use-and-dispose.js"
-  ]
+  ],
+  "intlUnicodeKeysDifference": []
 }

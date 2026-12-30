@@ -6,6 +6,22 @@ import { noDiagnostic } from "./inventory.mjs";
 import { intlEmptyPluralPath, intlResultOrderPath, intlVariantsPath, kernelLocale, intlLocalePath, intlPluralPath, intlPluralOrderPath, intlOptionRoute } from "./intl-native.mjs";
 import targets from "./targets.json" with { type:"json" };
 
+test("explicit true and the CLDR yes aliases use disjoint receipt sets", () => {
+  const profile = "intlUnicodeKeysDifference";
+  const path = "test/intl402/Locale/constructor-unicode-extension-uvalue-yes.js";
+  const sha256 = "7d92f2c9873132c035cd40350ddb6fecda724cc43bffc8db4cb1a5fb2d172950";
+  const row = {path,sha256,features:["Intl.Locale"],flags:[],includes:[],harness:["assert.js","sta.js"],
+    phase:"positive",type:null,modes:["sloppy","strict"]};
+  route(row,profile);
+  const inventory = {files:new Map([[path,row]]),read:()=>"/*---*/0;"};
+  const proof = {path,profile,sha256,modes:row.modes};
+  assert.equal(coverage(inventory,[],[proof]).summary.divergences.variants,2);
+  assert.throws(()=>coverage(inventory,[proof]));
+  assert.throws(()=>coverage(inventory,[],[{...proof,profile:"intlUnicodeKeys"}]));
+  assert.throws(()=>route(row,"intlUnicodeKeys"));
+  assert.throws(()=>route({...row,path:path.replace("-yes","-true")},profile));
+});
+
 test("Intl.Locale option case and empty keyword failures require separate receipts", () => {
   const profile = "intlKeywordDifference";
   assert.equal(targets.intlKeyword.length,8);
