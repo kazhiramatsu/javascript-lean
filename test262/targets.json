@@ -53105,5 +53105,36 @@
     "test/staging/sm/RegExp/unicode-class-empty.js",
     "test/staging/sm/RegExp/unicode-class-negated.js",
     "test/staging/sm/RegExp/unicode-everything.js"
+  ],
+  "regExpCaptureReset": [
+    "test/staging/sm/RegExp/regress-576828.js",
+    "test/staging/sm/RegExp/regress-613820-1.js",
+    "test/staging/sm/RegExp/regress-613820-2.js",
+    "test/staging/sm/RegExp/regress-613820-3.js"
+  ],
+  "temporalDisplayTable": [
+    "test/built-ins/Temporal/Duration/prototype/toString/fractionalseconddigits-auto.js",
+    "test/built-ins/Temporal/Duration/prototype/toString/fractionalseconddigits-undefined.js",
+    "test/built-ins/Temporal/Duration/prototype/toString/skip-balance.js",
+    "test/built-ins/Temporal/Duration/prototype/toString/smallestunit-fractionalseconddigits.js",
+    "test/built-ins/Temporal/Instant/prototype/toString/fractionalseconddigits-auto.js",
+    "test/built-ins/Temporal/Instant/prototype/toString/fractionalseconddigits-undefined.js",
+    "test/built-ins/Temporal/Instant/prototype/toString/smallestunit-fractionalseconddigits.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/toString/fractionalseconddigits-auto.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/toString/fractionalseconddigits-undefined.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/toString/smallestunit-fractionalseconddigits.js",
+    "test/built-ins/Temporal/PlainTime/prototype/toString/fractionalseconddigits-auto.js",
+    "test/built-ins/Temporal/PlainTime/prototype/toString/fractionalseconddigits-undefined.js",
+    "test/built-ins/Temporal/PlainTime/prototype/toString/smallestunit-fractionalseconddigits.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/toString/fractionalseconddigits-auto.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/toString/fractionalseconddigits-undefined.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/toString/smallestunit-fractionalseconddigits.js"
+  ],
+  "intlLocaleLength": [
+    "test/intl402/DisplayNames/locales-length-poison-throws.js",
+    "test/intl402/DisplayNames/locales-length-tolength-throws.js"
+  ],
+  "intlLocaleLengthArray": [
+    "test/intl402/DisplayNames/locales-symbol-length.js"
   ]
 }

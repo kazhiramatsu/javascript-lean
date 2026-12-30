@@ -58,6 +58,7 @@ import { rejectStringsSite, observeRejectStrings } from "./temporal-reject-strin
 import { rejectHelperSite, observeRejectHelper } from "./temporal-reject-helper.mjs";
 import { rejectTextSite, observeRejectText } from "./temporal-reject-text.mjs";
 import { fractionalDigitsSite, observeFractionalDigits } from "./temporal-fractional-digits.mjs";
+import { displayTableSite, observeDisplayTable } from "./temporal-display-table.mjs";
 import { precisionSite, observePrecision } from "./temporal-precision.mjs";
 import { durationOperandSite, observeDurationOperand } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite, observeFractionalFields } from "./temporal-fractional-fields.mjs";
@@ -145,6 +146,7 @@ const profiles = {
   temporalRejectHelper: ["temporalHelpers.js"],
   temporalRejectText: [],
   temporalFractionalDigits: [],
+  temporalDisplayTable: [],
   temporalPrecision: [],
   temporalPrecisionHelper: ["temporalHelpers.js"],
   temporalPrecisionCompare: ["compareArray.js","temporalHelpers.js"],
@@ -356,6 +358,10 @@ export function temporalMetadata(row,profile) {
     const site = fractionalDigitsSite(path);
     assert.equal(site?.profile,profile,path);
     assert.deepEqual(row.features,site.features,path);
+  } else if (displayTableSite(path) || profile === "temporalDisplayTable") {
+    const site = displayTableSite(path);
+    assert.equal(site?.profile,profile,path);
+    assert.deepEqual(row.features,site.features,path);
   } else if (precisionSite(path) || profile === "temporalPrecisionCompare" || profile === "temporalPrecision" || profile === "temporalPrecisionHelper") {
     const site = precisionSite(path);
     assert.equal(site?.profile,profile,path);
@@ -446,7 +452,7 @@ export function temporalMetadata(row,profile) {
     ["positive",null,[],["sloppy","strict"],helpers,["assert.js","sta.js",...helpers]],path);
   assert.ok(row.features.includes("Temporal") && row.features.every(feature =>
     (profile.startsWith("temporalDateInstant") && (feature === "BigInt" || feature === "Symbol")) ||
-    (["temporalPrecision","temporalClock","temporalDefault","temporalAccessor","temporalJsonRender","temporalLocaleFormat","temporalFractionalDigits"].includes(profile) && feature === "BigInt") ||
+    (["temporalPrecision","temporalClock","temporalDefault","temporalAccessor","temporalJsonRender","temporalLocaleFormat","temporalFractionalDigits","temporalDisplayTable"].includes(profile) && feature === "BigInt") ||
     (["temporalTypes","temporalPrimitiveOptions","temporalCalendar","temporalCalendarInput","temporalWrong","temporalZoneWrong"].includes(profile) && (feature === "Symbol" || feature === "BigInt")) ||
     ((profile === "temporalFuture" || profile === "temporalAlias" || profile === "temporalFault" || profile === "temporalYearTable" || profile === "temporalSpan" || profile === "temporalCycle" || distanceProfiles.has(profile) || moveProfiles.has(profile) || profile === "temporalBoundary" || profile === "temporalChain" || profile === "temporalSeries" || profile === "temporalEnd" || profile === "temporalDay" || profile === "temporalMerge" || profile === "temporalYear" || profile === "temporalMonth") && feature === "Intl.Era-monthcode") ||
     (["temporalBrand","temporalDurationReject"].includes(profile) && feature === "Symbol") ||
@@ -722,6 +728,7 @@ if (process.argv[1] === entry) {
           if (item.profile === "temporalRejectHelper") observeRejectHelper(row,script,initialized(row));
           if (item.profile === "temporalRejectText") observeRejectText(row,script,initialized(row));
           if (item.profile === "temporalFractionalDigits") observeFractionalDigits(row,script,initialized(row));
+          if (item.profile === "temporalDisplayTable") observeDisplayTable(row,script,initialized(row));
           if (item.profile === "temporalUnitOrder") observeUnitOrder(row,script,initialized(row));
           if (["temporalPrecision","temporalPrecisionHelper","temporalPrecisionCompare"].includes(item.profile))
             observePrecision(row,script,initialized(row));
