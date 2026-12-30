@@ -20,6 +20,8 @@ import { emptyEraConflict } from "./temporal-era-validation.mjs";
 import { fallbackConflict } from "./temporal-calendar-fallback.mjs";
 import { wideDuration } from "./temporal-duration-limit.mjs";
 import { concatStepPath } from "./iterator-concat.mjs";
+import { legacyRegExpDifferences } from "./regexp-legacy-review.mjs";
+import { regExpLegacyAccessRevision } from "./regexp-legacy-access.mjs";
 import { allDatePaths, legacyDatePaths } from "./date-reentry.mjs";
 import { reentryPaths, reentryMessage } from "./iterator-reentry.mjs";
 import { bindingPath, typedPath } from "./binding-resolution.mjs";
@@ -1233,6 +1235,24 @@ export function differences(summary, rows) {
         r.modes.join(", ") + " | " + firstDayMessage(r.path) + " |");
     }
   }
+  const legacyRegexps = normal.filter(r => legacyRegExpDifferences.includes(r.path));
+  if (legacyRegexps.length) {
+    lines.push("", "## Legacy RegExp proposal", "",
+      "Lean checks the [pinned proposal](https://github.com/tc39/proposal-regexp-legacy-features/blob/" +
+      regExpLegacyAccessRevision + "/README.md) for these legacy APIs. " +
+      "Node.js 25.2.1 and 26.15.1 both stop at the same assertion in each Script mode. " +
+      "The table records the first failure. Separate probes continue across all keys and receiver forms.", "",
+      "| Upstream source | Modes | Proposal | Both Node.js runtimes |",
+      "| --- | --- | --- | --- |");
+    for (const r of legacyRegexps) {
+      const descriptor = r.path.endsWith("/prop-desc.js");
+      const compile = r.path.includes("/compile/");
+      const name = r.path.split("/").slice(-2).join("/");
+      lines.push("| [" + name + "](" + link + r.path + ") | " + r.modes.join(", ") +
+        " | " + (descriptor ? "No setter" : "TypeError from the calling realm") +
+        " | " + (descriptor ? "Setter is present" : compile ? "Returns the receiver" : "Getter returns a string") + " |");
+    }
+  }
   const folded = normal.filter(r => regExpSetFoldPath(r.path));
   if (folded.length) {
     lines.push("", "## Case folding with Unicode sets", "",
@@ -1285,7 +1305,7 @@ export function differences(summary, rows) {
   for (const r of normal) {
     if (stackAccessProfile(r.path) || typedImmutableUint8Profile(r.path) || uint8LimitDifference(r.path) || r.path === emptySharedPath || r.path === atomicLockFreePath || r.path === annexNestedPath || exportedResource(r.path) || atomicCapturedProfile(r.path) || atomicRevalidateDifference(r.path) || withResizeDifference(r.path) || deferredCallPath(r.path) || r.path === bindingPath || r.path === typedPath ||
         r.path === shadowOrdinaryPath || r.path === shadowExportPath || r.path === usingConstantDifference || r.path === disposeDifference || emptyEraConflict(r.path) || fallbackConflict(r.path) || r.path === wideDuration || r.path === superOrderPath || classLabelDifferences.includes(r.path) || globalBridgeDifferencePaths.includes(r.path) || timeConflict(r.path) || r.path === fallbackRealm || r.path === repeatedMonth || zoneConflict(r.path) || r.path === concatStepPath || r.path === uninitializedDelete || allDatePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
-        r.path === concatLimit || environmentChange(r.path) || keyProfile(r.path) || changedProperty(r.path) ||
+        legacyRegExpDifferences.includes(r.path) || r.path === concatLimit || environmentChange(r.path) || keyProfile(r.path) || changedProperty(r.path) ||
         publicationPath(r.path) || tailPositionPath(r.path) || callTailPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || mathSumProfile(r.path) || regionInfoDifference(r.path) || serviceDifference(r.path) || catalogZoneDifference(r.path) || intlDurationMixedSite(r.path) || intlDurationSplitSite(r.path) || intlDurationPrecisionSite(r.path) || intlDurationSeparatorSite(r.path) || intlDateOffsetDifferenceSite(r.path) || intlKeywordDifferenceSite(r.path) || intlTagAliasProfile(r.path) === "intlTagAliasYes" || unicodeAliasDifference(r.path) || firstDayDifference(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || decoratorProfile(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
         proxyWithDiagnostics.has(r.path)) continue;
     const name = r.path.split("/").slice(2).join("/");

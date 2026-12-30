@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { route, selectorFor } from "./check.mjs";
+import { differenceMetadata } from "./coverage.mjs";
 import {
   legacyRegExpDifferences, legacyRegExpMatchPath, legacyRegExpMessage,
   legacyRegExpProfile, validateLegacyRegExp, validateLegacyProbe,
@@ -32,6 +34,25 @@ const sample = {
 };
 const compile = regExpLegacyAccessPaths.find(path => path.endsWith("this-subclass-instance.js"));
 const mode = "v25.2.1";
+
+test("legacy RegExp differences stay separate from the matching descriptor", () => {
+  const matched = {...sample, path:legacyRegExpMatchPath,
+    features:["legacy-regexp"],includes:["propertyHelper.js"],
+    harness:["assert.js","sta.js","propertyHelper.js"],
+    sha256:"a7cc7420ff4f5411fb91b160b187cc91419f01098c57b6565913a19014f73410"};
+  const name = legacyRegExpProfile(matched.path);
+  route(matched,name);
+  assert.throws(() => differenceMetadata(matched,name));
+  for (const path of regExpLegacyAccessPaths) {
+    assert.equal(selectorFor(legacyRegExpProfile(path)),"test262/SuggestRegExpLegacy.lean");
+  }
+  const profile = legacyRegExpProfile(sample.path);
+  route(sample,profile);
+  differenceMetadata(sample,profile);
+  assert.throws(() => differenceMetadata(sample,name));
+  assert.throws(() => route(sample,"regExpLegacyDerived"));
+  assert.throws(() => route(matched,"regExpLegacyMatch"));
+});
 
 function observation(path,replace) {
   const rows = () => regExpLegacyAccessExpected(path).map(([k,op,v]) => [k,op,replace(k,op,v)]);

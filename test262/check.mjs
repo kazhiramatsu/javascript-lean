@@ -14,6 +14,8 @@ import { evalSpreadPath, validateEvalSpread, observeEvalSpread } from "./call-ev
 import { evalDifferences, evalMetadata, evalMissingThrow, evalPaths, evalProfile, observeEvalDifference } from "./eval-arguments.mjs";
 import { arrayPrintHost, arrayPrintPath, printMetadata } from "./array-print.mjs";
 import { concatLimit, modes, noDiagnostic, rejectedClosePath, pin, sha256 } from "./inventory.mjs";
+import { legacyRegExpProfile, legacyRegExpProfiles, legacyRegExpDifferences, legacyRegExpMatchPath,
+  validateLegacyRegExp, observeLegacyRegExp, compareLegacyRegExps } from "./regexp-legacy-review.mjs";
 import { datePaths, legacyDatePaths, allDatePaths, validateDate, observeDate, compareDates } from "./date-reentry.mjs";
 import { reentryPaths, reentryMessage, validateReentry, observeReentry, compareReentry } from "./iterator-reentry.mjs";
 import { uninitializedDelete, deleteMessage, deleteReplay, observeDeleteDifference } from "./delete-reference.mjs";
@@ -7208,8 +7210,27 @@ const modules = [
   "Test262IntlSegmentStringBoundary", "Test262IntlSegmentString",
   "ObjectRegExpLegacyAccess", "ObjectRegExpLegacyAccessCall", "ObjectRegExpLegacyAccessGet",
   "ObjectRegExpLegacyAccessCompile",
+  "Test262RegExpLegacyRealm", "Test262RegExpLegacyKeys", "Test262RegExpLegacyReceiverModel",
+  "Test262RegExpLegacyReceiverRead", "Test262RegExpLegacyReceiver",
+  "Test262RegExpLegacyBag", "Test262RegExpLegacyDescriptorModel",
+  "Test262RegExpLegacyDescriptorRead", "Test262RegExpLegacyDescriptor",
+  "Test262RegExpLegacyDirectEffects", "Test262RegExpLegacyDirectAccess",
+  "Test262RegExpLegacyDirectModel", "Test262RegExpLegacyDirectRead", "Test262RegExpLegacyDirect",
+  "Test262SmArrayTargetCreate", "Test262SmArrayTargetProxy", "Test262SmArrayTargetInvoke",
+  "Test262SmArrayTarget",
+  "Test262RegExpLegacyCompileWorld", "Test262RegExpLegacyCompileRun",
+  "Test262RegExpLegacyCompileRead", "Test262RegExpLegacyCompile",
 ];
 const checks = [
+  "Test262RegExpLegacyCompileAudit", "Test262RegExpLegacyCompileOrdinary",
+  "Test262RegExpLegacyCompileWrong", "Test262RegExpLegacyCompileBoundary",
+  "Test262SmArrayTargetTests",
+  "Test262RegExpLegacyDirectAudit", "Test262RegExpLegacyDirectOrdinary",
+  "Test262RegExpLegacyDirectWrong", "Test262RegExpLegacyDirectBoundary",
+  "Test262RegExpLegacyDescriptorAudit", "Test262RegExpLegacyDescriptorOrdinary",
+  "Test262RegExpLegacyDescriptorWrong", "Test262RegExpLegacyDescriptorBoundary",
+  "Test262RegExpLegacyReceiverAudit", "Test262RegExpLegacyReceiverOrdinary",
+  "Test262RegExpLegacyReceiverWrong", "Test262RegExpLegacyReceiverBoundary",
   "ObjectRegExpLegacyAccessAudit", "ObjectRegExpLegacyAccessTests",
   "Test262IntlSegmentStringTests",
   "Test262IntlSegmentOptionsTests",
@@ -10789,6 +10810,7 @@ const profiles = {
   smTargetMethods: { phase: "positive", template: "SmTargetMethods" },
   smTargetDefaults: { phase: "positive", template: "SmTargetDefaults" },
   smTargetRealm: { phase: "positive", template: "SmTargetRealm" },
+  smArrayTarget: { phase: "positive", template: "SmArrayTarget" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -12643,6 +12665,12 @@ const profiles = {
   stringLocaleEquivalence: { phase: "positive", template: "StringLocaleEquivalence" },
   regExpNameBehind: { phase: "positive", template: "RegExpNameBehind", includes: ["compareArray.js"] },
   regExpExecColumns: { phase: "positive", template: "RegExpExecColumns", includes: ["compareArray.js"] },
+  regExpLegacyForeign: { phase: "positive", template: "RegExpLegacyForeign", hosts: 1 },
+  regExpLegacyDerived: { phase: "positive", template: "RegExpLegacyDerived" },
+  regExpLegacyDescriptor: { phase: "positive", template: "RegExpLegacyDescriptor", includes: ["propertyHelper.js"] },
+  regExpLegacyDirect: { phase: "positive", template: "RegExpLegacyDirect" },
+  regExpLegacyCompileForeign: { phase: "positive", template: "RegExpLegacyCompileForeign", hosts: 1 },
+  regExpLegacyCompileDerived: { phase: "positive", template: "RegExpLegacyCompileDerived" },
   regExpPrototypeForeign: { phase: "positive", hosts: 1, template: "RegExpPrototypeForeign" },
   regExpPrototypeSurface: { phase: "positive", template: "RegExpPrototypeSurface", includes: ["compareArray.js"] },
   stringSplitSequence: { phase: "positive", template: "StringSplitSequence", includes: ["compareArray.js"] },
@@ -15542,6 +15570,7 @@ export function route(row, profile) {
   assert.ok(!isDiagnostic(row.path), "diagnostic cannot receive coverage " + row.path);
   assert.ok(Object.hasOwn(profiles, profile), "unknown proof profile " + profile);
   assert.equal(row.phase, profiles[profile].phase, row.path);
+  if (legacyRegExpProfiles.includes(profile) || legacyRegExpProfile(row.path)) return validateLegacyRegExp(row,profile);
   if (profile === "hashbangScript" || hashbangScriptPaths.includes(row.path)) return validateHashbangScript(row,profile);
   if (decoratorProfile(row.path) || profile.startsWith("decorator")) return validateDecorator(row,profile);
   if (stackAccessProfile(row.path) || profile.startsWith("stackAccess")) return validateStackAccess(row,profile);
@@ -16476,6 +16505,7 @@ function inputs(inventory, targets) {
       assert.ok(!catalogZoneDifference(path),"reserved non-continental time zones " + path);
       assert.ok(!firstDayDifference(path), "reserved first day disagreement " + path);
       assert.ok(!variantPath(path), "reserved Locale descriptor disagreement " + path);
+      assert.ok(!legacyRegExpDifferences.includes(path),"reserved legacy RegExp proposal difference " + path);
       assert.ok(!regExpSetFoldPath(path), "reserved set folding disagreement " + path);
       assert.ok(!unicodeGap.includes(path), "reserved Unicode disagreement " + path);
       assert.ok(!visited.has(path), "duplicate target " + path);
@@ -16740,6 +16770,11 @@ function requireCallerFeature() {
 }
 
 export function observe({ row, source, profile }, harness) {
+  if (legacyRegExpProfiles.includes(profile) || legacyRegExpProfile(row.path)) {
+    validateLegacyRegExp(row,profile);
+    assert.equal(row.path,legacyRegExpMatchPath);
+    return observeLegacyRegExp(row,source,harness);
+  }
   if (profile === "hashbangScript" || hashbangScriptPaths.includes(row.path))
     return observeHashbangScript({row,source,profile});
   assert.ok(!concatProfile(profile) && !concatPath(row.path), "Iterator.concat needs the separate native runtime");
@@ -17762,6 +17797,7 @@ export function disagreements(inventory, cases, manifest) {
       intlFirstDay: ["positive", null, "Test262Error"],
       intlBrand: ["positive", null, "missing getter"],
       intlGetter: ["positive", null, "TypeError"],
+      ...Object.fromEntries(legacyRegExpProfiles.map(p => [p,["positive", null, "Test262Error"]])),
       regExpSetFold: ["positive", null, "Test262Error"],
       arrayConcat: ["positive", null, "Test262Error"],
       proxyWith: ["positive", null, "Test262Error"],
@@ -18009,6 +18045,9 @@ export function disagreements(inventory, cases, manifest) {
     } else if (profile === "intlGetter" || profile === "intlBrand") {
       assert.equal(message,undefined);
       assert.deepEqual(files,profile === "intlBrand" ? [variantBrandPath] : variantPaths);
+    } else if (legacyRegExpProfiles.includes(profile)) {
+      assert.equal(message,undefined);
+      assert.deepEqual(files,legacyRegExpDifferences.filter(path => legacyRegExpProfile(path) === profile));
     } else if (profile === "regExpSetFold") {
       assert.equal(message,undefined);
       assert.deepEqual(files,regExpSetFoldPaths);
@@ -18188,6 +18227,10 @@ export function observeDisagreement({ row, source, profile, dependencies }, harn
   if (profile === "intlGetter" || profile === "intlBrand")
     return observeVariant(row,source,() => realm(row,harness),profile);
   if (profile === "regExpSetFold") return observeRegExpSetFold(row,source,() => realm(row,harness));
+  if (legacyRegExpProfiles.includes(profile)) {
+    assert.ok(legacyRegExpDifferences.includes(row.path),row.path);
+    return observeLegacyRegExp(row,source,harness);
+  }
   if (profile === "iteratorResume") return observeReentry(row,source,harness);
   if (profile === "withCapture" || profile === "withTyped") return observeBinding(row,source,harness);
   if (profile === "deleteReference") return observeDeleteDifference(row,source,() => realm(row,harness));
@@ -18486,6 +18529,8 @@ export function engineReview(work, names) {
     assert.equal(n,c.row.modes.length,c.row.path);
     disagreements += n;
   });
+  for (const name of legacyRegExpProfiles) review(name,() => compareLegacyRegExps(
+    [...(groups.get(name) ?? []),...work.separate.filter(c => c.profile === name)],work.inventory.harness));
   for (const name of ["dateMutation","annexDateHook"])
     review(name,() => compareDates(work.separate.filter(c => c.profile === name),work.inventory.harness));
   review("iteratorResume",() => compareReentry(work.separate,work.inventory.harness));
@@ -18580,13 +18625,13 @@ export async function verify(work, parts) {
   for (const c of work.cases) (ordinaryScript(c) ? scripts : special).push(c);
   const [scriptTiming,summary] = await Promise.all([
     compareScripts(scripts,work.inventory.harness),
-    Promise.resolve().then(() => compareRemaining({ ...work, cases: special },result))
+    Promise.resolve().then(() => compareRemaining({ ...work, cases: special },result,work.cases))
   ]);
   return { ...summary, observations: summary.observations + scriptTiming.observations,
     scriptTiming, engineMs: Math.round(performance.now() - start) };
 }
 
-function compareRemaining(work, result) {
+function compareRemaining(work, result, allCases = work.cases) {
   result.diagnostics.unobserved = unobservedDiagnosticModes(work.diagnostics);
   result.diagnostics.observations = observeDiagnostics(work.diagnostics, work.inventory.harness);
   const globals = compareRealmNames(work.inventory.harness, result.realmNames);
@@ -18595,9 +18640,11 @@ function compareRemaining(work, result) {
   const { assignmentChecks, flagOrderChecks, indexedGroupChecks, entryCloseChecks, primitiveSetChecks, resizeJoinChecks, dateClockChecks } = compareAssignments(work.inventory.harness);
   const observations = compareCases(work);
   for (const c of work.separate) result.differences.observations += observeDisagreement(c, work.inventory.harness);
+  const legacyRegExp = compareLegacyRegExps(
+    [...allCases.filter(c => c.row.path === legacyRegExpMatchPath),...work.separate],work.inventory.harness);
   const dateReentry = compareDates(work.separate,work.inventory.harness);
   const iteratorReentry = compareReentry(work.separate,work.inventory.harness);
-  return { ...result, globals, ...observations, withResizeChecks: checkWithResizeControls(), deferredKeys: compareDeferredKeys(), foldVersions: compareFolding(), dateReentry, iteratorReentry, assignmentChecks, flagOrderChecks, indexedGroupChecks, entryCloseChecks, primitiveSetChecks, resizeJoinChecks, dateClockChecks, proxyChecks,
+  return { ...result, globals, ...observations, withResizeChecks: checkWithResizeControls(), deferredKeys: compareDeferredKeys(), foldVersions: compareFolding(), legacyRegExp, dateReentry, iteratorReentry, assignmentChecks, flagOrderChecks, indexedGroupChecks, entryCloseChecks, primitiveSetChecks, resizeJoinChecks, dateClockChecks, proxyChecks,
     moduleChecks };
 }
 
@@ -19250,6 +19297,7 @@ export function selectorFor(kind) {
   if (kind === "smTargetMethods") return "test262/SuggestSm.lean";
   if (kind === "smTargetDefaults") return "test262/SuggestSm.lean";
   if (kind === "smTargetRealm") return "test262/SuggestSm.lean";
+  if (kind === "smArrayTarget") return "test262/SuggestSm.lean";
   if (kind === "smClassEval") return "test262/SuggestSm.lean";
   if (kind === "smClassArrow") return "test262/SuggestSm.lean";
   if (kind === "smClassStash") return "test262/SuggestSm.lean";
@@ -19284,6 +19332,7 @@ export function selectorFor(kind) {
   if (kind === "generatorFormal") return "test262/SuggestYieldSteps.lean";
   if (["generatorAwait","generatorYieldGlobal"].includes(kind)) return "test262/SuggestYieldSteps.lean";
   if (["generatorGoal","generatorGoalIntrinsic"].includes(kind)) return "test262/SuggestYieldSteps.lean";
+  if (legacyRegExpProfiles.includes(kind)) return "test262/SuggestRegExpLegacy.lean";
   if (integrityProfiles.has(kind) || kind.startsWith("descriptorSymbol/")) {
     if (["regExpReplaceTrace","regExpSplitTrace","regExpBraced","regExpDuckSearch","regExpDuckApply","regExpExecOrder"].includes(kind))
       return "test262/SuggestRegExpCalls.lean";
@@ -19571,6 +19620,13 @@ export function generalScriptProfile(helpers) {
 export function suggestionInputs(inventory, {proofOnly = false} = {}) {
   const candidates = [];
   for (const row of inventory.files.values()) {
+    const legacyPattern = legacyRegExpProfile(row.path);
+    if (legacyPattern) {
+      if (!proofOnly && row.path !== legacyRegExpMatchPath) continue;
+      route(row,legacyPattern);
+      candidates.push(JSON.stringify([row.path,legacyPattern,...split(inventory.read(row))]));
+      continue;
+    }
     if (ermClosedSite(row.path)) {
       route(row,"asyncErmClosed");
       candidates.push(JSON.stringify([row.path,"asyncErmClosed",...split(inventory.read(row))]));

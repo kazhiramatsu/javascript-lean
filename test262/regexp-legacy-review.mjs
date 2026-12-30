@@ -13,7 +13,7 @@ import {
 } from "./regexp-legacy-access.mjs";
 
 // Proposal rules are pinned in regexp-legacy-access. Engine expectations
-// here come from independent observations on both runtimes in caps302a.
+// here come from independent observations on both pinned runtimes.
 // Every selected source still has to run as an unmodified Script.
 const base = "test/annexB/built-ins/RegExp/";
 const first = "v25.2.1";
@@ -56,6 +56,7 @@ const profiles = new Map([
   ["this-subclass-instance.js","regExpLegacyCompileDerived"],
 ]);
 
+export const legacyRegExpProfiles = Object.freeze([...profiles.values()]);
 export const legacyRegExpMatchPath = base + "legacy-accessors/input/prop-desc.js";
 export const legacyRegExpDifferences = Object.freeze(
   [...paths.keys()].filter(path => path !== legacyRegExpMatchPath));
@@ -203,24 +204,25 @@ export function validateLegacyBatch(cases,result,version) {
   assert.equal(result.node,version);
   const seen = new Set();
   let observations = 0;
-  let differences = 0;
+  let records = 0, differences = 0;
   const expected = cases.map(({row,profile,source}) => {
     validateLegacyRegExp(row,profile);
     assert.equal(sha256(source),row.sha256,row.path);
     assert.ok(!seen.has(row.path),"duplicate legacy Script");
     seen.add(row.path);
     differences += validateLegacyProbe(result.probe,row.path,version);
+    records += regExpLegacyAccessExpected(row.path).length * row.modes.length;
     const message = legacyRegExpMessage(row.path);
     const outcomes = row.modes.map(mode => ({mode,message}));
     observations += outcomes.length;
     return {path:row.path,sha256:row.sha256,outcomes};
   });
   assert.deepEqual(result.rows,expected);
-  return {node:version,files:cases.length,observations,differences};
+  return {node:version,files:cases.length,observations,records,differences};
 }
 
 export function compareLegacyRegExps(separate,harness) {
-  const cases = separate.filter(c => [...profiles.values()].includes(c.profile));
+  const cases = separate.filter(c => legacyRegExpProfiles.includes(c.profile));
   if (!cases.length) return null;
   const other = measure(cases,harness,process.env.TEST262_TEMPORAL_NODE);
   return validateLegacyBatch(cases,other,temporalNode);

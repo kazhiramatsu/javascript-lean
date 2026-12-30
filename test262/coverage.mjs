@@ -95,6 +95,7 @@ import { immutableFeature, immutableFlag, immutableNode,
 import { upsertProfile, upsertPath, upsertMetadata } from "./upsert.mjs";
 import { temporalNode, temporalProfile, temporalMetadata } from "./temporal.mjs";
 import { cyclePath, cycleProfile, validateCycle } from "./import-cycle.mjs";
+import { legacyRegExpDifferences, legacyRegExpProfile, legacyRegExpProfiles, validateLegacyRegExp } from "./regexp-legacy-review.mjs";
 import { allDatePaths, validateDate } from "./date-reentry.mjs";
 import { reentryPaths, validateReentry } from "./iterator-reentry.mjs";
 import { bindingPath, typedPath, validateBinding } from "./binding-resolution.mjs";
@@ -170,6 +171,11 @@ function add(group, row, proved) {
 // Check the same routing policy on source rows before launching proofs
 // and independently on the submitted receipts during collection.
 export function differenceMetadata(row,profile) {
+  if (legacyRegExpProfile(row.path) || legacyRegExpProfiles.includes(profile)) {
+    validateLegacyRegExp(row,profile);
+    assert.ok(legacyRegExpDifferences.includes(row.path),row.path);
+    return;
+  }
   if (decoratorProfile(row.path) || profile.startsWith("decorator")) {
     assert.notEqual(profile,"decoratorYield",row.path);
     return validateDecorator(row,profile);
@@ -557,6 +563,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     divergences.variants += row.modes.length;
   }
   for (const path of byPath.keys()) {
+    assert.ok(!legacyRegExpDifferences.includes(path),"unexpected legacy RegExp credit " + path);
     assert.notEqual(path,superOrderPath,"unexpected super call credit");
     assert.ok(!classLabelDifferences.includes(path),"unexpected class label credit");
     assert.ok(!globalBridgeDifferencePaths.includes(path),"unexpected global declaration credit");
