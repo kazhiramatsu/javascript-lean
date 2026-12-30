@@ -290,6 +290,7 @@ The [callback proof](../lean/Test262TypedCallback.lean) quantifies over the muta
 - [Replacement conversion](../lean/Test262StringReplaceCoerceInvoke.lean) checks the order of `toString` and `valueOf` when a hook returns an object. The caught value must satisfy the TypeError `instanceof` check.
 - [Named captures through String.match](../lean/Test262StringMatchGroupsRun.lean) follow the inherited `@@match`, flags getter and `exec` operations to the same non-global match result, including captures, indices and the ordering of keys.
 - [Abrupt conversions during split](../lean/Test262StringSplitFaultProtocol.lean) preserve the lookup and conversion order, first failure, and the constructor of the thrown object.
+- [Tagged split receivers](../lean/Test262StringSplitTaggedObserve.lean) follow borrowed methods through tag lookup, string conversion and substring extraction on the selected receivers.
 - [Date constants](../lean/Test262DateConstants.lean) check the ten dateConstants.js declarations against the year boundaries and the TimeClip limits. The harness text is bound to the source proof, with shadowed names rejected.
 - [Date construction](../lean/Test262DateAppearance.lean) follows argument evaluation and allocation in the UTC host, then checks the object tag, prototype, constructor and type observations for each row.
 - [Nonenumerable indices](../lean/Test262ArrayHiddenIndex.lean) follow array getter definitions through the length update and subsequent enumeration, with an enumerable control.
