@@ -1093,6 +1093,8 @@ def classesAndIterators:
   and .profiles.temporalCalendarChangeHelper.files >= 2 and .profiles.temporalCalendarChangeHelper.variants == 2 * .profiles.temporalCalendarChangeHelper.files
   and .profiles.temporalCalendarObject.files >= 3 and .profiles.temporalCalendarObject.variants == 2 * .profiles.temporalCalendarObject.files
   and .profiles.temporalZonePrototype.files >= 6 and .profiles.temporalZonePrototype.variants == 2 * .profiles.temporalZonePrototype.files
+  and .profiles.temporalFieldCopy.files >= 1 and .profiles.temporalFieldCopy.variants == 2 * .profiles.temporalFieldCopy.files
+  and .profiles.temporalFieldCopyHelper.files >= 11 and .profiles.temporalFieldCopyHelper.variants == 2 * .profiles.temporalFieldCopyHelper.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
   and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
   and .profiles.temporalPrecisionHelper.files >= 111 and .profiles.temporalPrecisionHelper.variants == 2 * .profiles.temporalPrecisionHelper.files

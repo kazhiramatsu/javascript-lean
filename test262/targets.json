@@ -56124,5 +56124,21 @@
   "annexDateObject": [
     "test/annexB/built-ins/Date/prototype/getYear/nan.js",
     "test/annexB/built-ins/Date/prototype/setYear/this-time-nan.js"
+  ],
+  "temporalFieldCopy": [
+    "test/built-ins/Temporal/ZonedDateTime/prototype/with/copy-properties-not-undefined.js"
+  ],
+  "temporalFieldCopyHelper": [
+    "test/built-ins/Temporal/Duration/prototype/with/copy-properties-not-undefined.js",
+    "test/built-ins/Temporal/PlainDate/prototype/with/copy-properties-not-undefined.js",
+    "test/built-ins/Temporal/PlainDate/prototype/with/plural-units-ignored.js",
+    "test/built-ins/Temporal/PlainDate/prototype/with/time-units-ignored.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/with/basic.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/with/copy-properties-not-undefined.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/with/options-empty.js",
+    "test/built-ins/Temporal/PlainMonthDay/prototype/with/copy-properties-not-undefined.js",
+    "test/built-ins/Temporal/PlainTime/prototype/with/basic.js",
+    "test/built-ins/Temporal/PlainTime/prototype/with/copy-properties-not-undefined.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/with/copy-properties-not-undefined.js"
   ]
 }

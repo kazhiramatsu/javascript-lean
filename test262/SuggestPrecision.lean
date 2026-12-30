@@ -81,6 +81,7 @@ import Test262TemporalPartialAccess
 import Test262TemporalCalendarChange
 import Test262TemporalCalendarObject
 import Test262TemporalZonePrototype
+import Test262TemporalFieldCopy
 import Test262TemporalPrecision
 import Lean.Data.Json
 
@@ -653,6 +654,20 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TemporalZonePrototype.lexAll body | none
     let p ← TemporalZonePrototype.parse ts
     guard (TemporalZonePrototype.check p)
+    return kind
+  | ["temporalFieldCopyHelper"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalFieldCopy.lexAll body | none
+    let p ← TemporalFieldCopy.parse ts
+    guard (p.helper)
+    guard (TemporalFieldCopy.check p)
+    return kind
+  | ["temporalFieldCopy"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalFieldCopy.lexAll body | none
+    let p ← TemporalFieldCopy.parse ts
+    guard (!p.helper)
+    guard (TemporalFieldCopy.check p)
     return kind
   | ["temporalPrecision"] => do
     guard (headerOK header)

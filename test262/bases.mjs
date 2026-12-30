@@ -456,6 +456,7 @@ const groups = {
   ReplayTemporalCalendarChange: ["TemporalCalendarChange","TemporalCalendarChangeHelper"],
   ReplayTemporalCalendarObject: ["TemporalCalendarObject"],
   ReplayTemporalZonePrototype: ["TemporalZonePrototype"],
+  ReplayTemporalFieldCopy: ["TemporalFieldCopy","TemporalFieldCopyHelper"],
   ReplayTemporalPrecision: ["TemporalPrecision","TemporalPrecisionHelper","TemporalPrecisionCompare"],
   ReplayGlobalVisibility: ["GlobalVisibility","GlobalVisibilityEval"],
   ReplayIteratorZipBasic: ["IteratorZipBasic"],
