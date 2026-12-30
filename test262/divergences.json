@@ -91,6 +91,20 @@
       ]
     },
     {
+      "profile": "temporalEraValidation",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "message": "missing eraYear with era present in calendar buddhist Expected a TypeError to be thrown but no exception was thrown at all",
+      "files": [
+        "test/intl402/Temporal/PlainDate/from/calendar-invalid-era-empty-string.js",
+        "test/intl402/Temporal/PlainDateTime/from/calendar-invalid-era-empty-string.js",
+        "test/intl402/Temporal/PlainMonthDay/from/calendar-invalid-era-empty-string.js",
+        "test/intl402/Temporal/PlainYearMonth/from/calendar-invalid-era-empty-string.js",
+        "test/intl402/Temporal/ZonedDateTime/from/calendar-invalid-era-empty-string.js"
+      ]
+    },
+    {
       "profile": "temporalCalendarFallback",
       "phase": "positive",
       "expected": null,

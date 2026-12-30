@@ -88,7 +88,7 @@ import { monthBoundSite, observeMonthBound } from "./temporal-month-bound.mjs";
 import { monthReferenceSite, observeMonthReference } from "./temporal-month-reference.mjs";
 import { monthCapSite, observeMonthCap } from "./temporal-month-cap.mjs";
 import { monthExclusionSite, observeMonthExclusion } from "./temporal-month-exclusion.mjs";
-import { eraValidationSite, observeEraValidation } from "./temporal-era-validation.mjs";
+import { eraValidationSite, observeEraValidation, emptyEraConflict, validateEmptyEra, observeEmptyEraConflict } from "./temporal-era-validation.mjs";
 import { precisionSite, observePrecision } from "./temporal-precision.mjs";
 import { durationOperandSite, observeDurationOperand } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite, observeFractionalFields } from "./temporal-fractional-fields.mjs";
@@ -523,6 +523,7 @@ export function temporalMetadata(row,profile) {
     assert.deepEqual(row.features,site.features,path);
   } else if (eraValidationSite(path) || profile === "temporalEraValidation") {
     const site = eraValidationSite(path);
+    if (emptyEraConflict(path)) validateEmptyEra(row,profile);
     assert.equal(site?.profile,profile,path);
     assert.deepEqual(row.features,site.features,path);
   } else if (precisionSite(path) || profile === "temporalPrecisionCompare" || profile === "temporalPrecision" || profile === "temporalPrecisionHelper") {
@@ -662,6 +663,9 @@ function checked({ row, source, profile }, family) {
   } else if (family === "Temporal time ambiguity") {
     validateTimeConflict(row,profile);
     temporalMetadata(row,profile);
+  } else if (family === "Temporal empty era") {
+    validateEmptyEra(row,profile);
+    temporalMetadata(row,profile);
   } else if (family === "Temporal calendar fallback") {
     validateCalendarFallback(row,profile);
     temporalMetadata(row,profile);
@@ -682,6 +686,7 @@ function checked({ row, source, profile }, family) {
     assert.notEqual(row.path,repeatedMonth,"reserved repeated month disagreement");
     assert.ok(!zoneConflict(row.path),"reserved zone syntax disagreement");
     assert.ok(!timeConflict(row.path),"reserved time disambiguation disagreement");
+    assert.ok(!emptyEraConflict(row.path),"reserved empty era disagreement");
     assert.ok(!fallbackConflict(row.path),"reserved calendar fallback disagreement");
     assert.notEqual(row.path,wideDuration,"reserved large duration disagreement");
     temporalMetadata(row,profile);
@@ -698,6 +703,8 @@ export const observeZoneDifference = (item,harness) =>
   observeNative("Temporal zone syntax",[item],harness).observations;
 export const observeTimeDifference = (item,harness) =>
   observeNative("Temporal time ambiguity",[item],harness).observations;
+export const observeEmptyEraDifference = (item,harness) =>
+  observeNative("Temporal empty era",[item],harness).observations;
 export const observeCalendarFallbackDifference = (item,harness) =>
   observeNative("Temporal calendar fallback",[item],harness).observations;
 export const observeWideDifference = (item,harness) =>
@@ -748,6 +755,7 @@ if (process.argv[1] === entry) {
   const repeated = family === "Temporal repeated month";
   const zoneSyntax = family === "Temporal zone syntax";
   const ambiguity = family === "Temporal time ambiguity";
+  const emptyEra = family === "Temporal empty era";
   const fallback = family === "Temporal calendar fallback";
   const wide = family === "Temporal large duration";
   const concatStep = family === "Iterator.concat step";
@@ -755,7 +763,7 @@ if (process.argv[1] === entry) {
   if (emoji) assert.equal(process.versions.unicode,"17.0");
   const plural = family === "Intl.PluralRules";
   const catalog = family === "Numbering system catalogs";
-  assert.ok(emoji || catalog || plural || repeated || zoneSyntax || ambiguity || fallback || wide || family === "Temporal" || family === "upsert" || family === "Iterator.concat" || concatStep);
+  assert.ok(emoji || catalog || plural || repeated || zoneSyntax || ambiguity || emptyEra || fallback || wide || family === "Temporal" || family === "upsert" || family === "Iterator.concat" || concatStep);
   if (cases.some(c => ["temporalCalendar","temporalCalendarInput","temporalCalendarClock","temporalCalendarRender","temporalCalendarMismatch","temporalWeekFields","temporalLocaleFormat","temporalStyleCheck","temporalRejectStrings","temporalRejectHelper","temporalRecord","temporalRecordHelper","temporalFuture"].includes(c.profile)))
     checkCalendars(Intl.supportedValuesOf("calendar"));
   if (cases.some(c => c.profile === "temporalAlias")) {
@@ -841,6 +849,8 @@ if (process.argv[1] === entry) {
           observeZoneConflict(row,script,ctx,initialized(row));
         } else if (ambiguity) {
           observeTimeConflict(row,script,ctx,initialized(row));
+        } else if (emptyEra) {
+          observeEmptyEraConflict(row,script,ctx,initialized(row));
         } else if (fallback) {
           observeFallbackConflict(row,script,ctx,initialized(row));
         } else if (wide) {

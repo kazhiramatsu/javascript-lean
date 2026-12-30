@@ -54767,19 +54767,14 @@
   ],
   "temporalEraValidation": [
     "test/intl402/Temporal/PlainDate/from/calendar-invalid-era-case-sensitive.js",
-    "test/intl402/Temporal/PlainDate/from/calendar-invalid-era-empty-string.js",
     "test/intl402/Temporal/PlainDate/from/calendar-invalid-era-with-era-year.js",
     "test/intl402/Temporal/PlainDate/from/calendar-invalid-era.js",
     "test/intl402/Temporal/PlainDateTime/from/calendar-invalid-era-case-sensitive.js",
-    "test/intl402/Temporal/PlainDateTime/from/calendar-invalid-era-empty-string.js",
     "test/intl402/Temporal/PlainDateTime/from/calendar-invalid-era-with-era-year.js",
     "test/intl402/Temporal/PlainDateTime/from/calendar-invalid-era.js",
     "test/intl402/Temporal/PlainMonthDay/from/calendar-invalid-era-case-sensitive.js",
-    "test/intl402/Temporal/PlainMonthDay/from/calendar-invalid-era-empty-string.js",
     "test/intl402/Temporal/PlainYearMonth/from/calendar-invalid-era-case-sensitive.js",
-    "test/intl402/Temporal/PlainYearMonth/from/calendar-invalid-era-empty-string.js",
     "test/intl402/Temporal/ZonedDateTime/from/calendar-invalid-era-case-sensitive.js",
-    "test/intl402/Temporal/ZonedDateTime/from/calendar-invalid-era-empty-string.js",
     "test/intl402/Temporal/ZonedDateTime/from/calendar-invalid-era-with-era-year.js",
     "test/intl402/Temporal/ZonedDateTime/from/calendar-invalid-era.js"
   ],
@@ -54789,5 +54784,8 @@
   ],
   "smBreak": [
     "test/staging/sm/generators/yield-iterator-close.js"
+  ],
+  "stringIteratorForeign": [
+    "test/staging/sm/String/iterator_edge_cases.js"
   ]
 }

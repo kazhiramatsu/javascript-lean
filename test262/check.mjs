@@ -131,7 +131,7 @@ import { monthBoundSite } from "./temporal-month-bound.mjs";
 import { monthReferenceSite } from "./temporal-month-reference.mjs";
 import { monthCapSite } from "./temporal-month-cap.mjs";
 import { monthExclusionSite } from "./temporal-month-exclusion.mjs";
-import { eraValidationSite } from "./temporal-era-validation.mjs";
+import { eraValidationSite, emptyEraConflict, emptyEraFailure, emptyEraFiles, validateEmptyEra } from "./temporal-era-validation.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -151,7 +151,7 @@ import { defaultProfile } from "./temporal-default.mjs";
 import { fieldOrderPath, observedPath } from "./temporal-observed.mjs";
 import { incrementPath } from "./temporal-increment.mjs";
 import { catalogNumbers } from "./intl-catalog-numbers.mjs";
-import { observeCatalogNumbers, observeEmoji17, observeIntlPlural, observeTemporal, observeCalendarFallbackDifference, observeMonthDifference, observeZoneDifference, observeUpsert, observeConcat, observeConcatStep, observeTimeDifference, observeWideDifference, temporalProfile, temporalMetadata } from "./temporal.mjs";
+import { observeCatalogNumbers, observeEmoji17, observeIntlPlural, observeTemporal, observeEmptyEraDifference, observeCalendarFallbackDifference, observeMonthDifference, observeZoneDifference, observeUpsert, observeConcat, observeConcatStep, observeTimeDifference, observeWideDifference, temporalProfile, temporalMetadata } from "./temporal.mjs";
 import { viewLengthProfile, viewLengthMetadata, viewLengthPlan } from "./typed-view-length.mjs";
 import { typedCtorBufferProfile, typedCtorBufferMetadata, typedCtorBufferPlan } from "./typed-ctor-buffer.mjs";
 import { typedCtorCopyProfile, typedCtorCopyMetadata, typedCtorCopyPlan } from "./typed-ctor-copy.mjs";
@@ -332,6 +332,7 @@ import { compareAssignments } from "./assignment-controls.mjs";
 import { argumentScript, argumentScripts, validateArgument, absentRequest, assertionCounts, namespaceGraph, namespaceScript, namespaceScripts,
   dormant, validateDormant, validateSourceReject, observeDormant, validateNamespace, compareModules, dependenciesFor, graphSources, linkDiagnostics,
   observeOptions, observeActive, observeReuse, observeImportScripts, observeModules, superMessage, superPath } from "./modules.mjs";
+import { foreignStringHost } from "./string-iterator-foreign.mjs";
 import { compareIntrinsicNames, compareRealmNames, detachHost, factoryHost, foreignArrayHost, localArrayHost, scriptContext } from "./realm.mjs";
 import { fromAsyncKind, fromAsyncProfile, fromAsyncMetadata } from "./iterator-from-async.mjs";
 import { observeRegExpStatement, observeStatementEval, statementMetadata, statementPath } from "./regexp-statement.mjs";
@@ -6582,8 +6583,13 @@ const modules = [
   "Test262SmNonObjectStep", "Test262SmNonObjectUse", "Test262SmNonObjectRead",
   "Test262SmNonObjectParse", "Test262SmNonObject",
   "Test262SmBreakLoop", "Test262SmBreakRun", "Test262SmBreakRead", "Test262SmBreak",
+  "Test262StringIteratorForeignSlots", "Test262StringIteratorForeignRealm",
+  "Test262StringIteratorForeignDeep", "Test262StringIteratorForeignRead",
+  "Test262StringIteratorForeignRun", "Test262StringIteratorForeign",
 ];
 const checks = [
+  "Test262StringIteratorForeignAudit", "Test262StringIteratorForeignBoundary",
+  "Test262StringIteratorForeignOrdinary", "Test262StringIteratorForeignWrong",
   "Test262SmBreakTests",
   "Test262SmNonObjectTests",
   "Test262TemporalEraValidationTests",
@@ -11632,6 +11638,7 @@ const profiles = {
   stringAdvanceIndex: { phase: "positive", template: "StringAdvanceIndex", includes: ["compareArray.js"] },
   stringFrameCalls: { phase: "positive", template: "StringFrameCalls" },
   stringRawAssign: { phase: "positive", template: "StringRawAssign" },
+  stringIteratorForeign: { phase: "positive", hosts: 1, template: "StringIteratorForeign", includes: ["deepEqual.js"] },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   tailPositionStrict: { phase: "positive", template: "TailPositionStrict", includes: ["tcoHelper.js"] },
@@ -13438,6 +13445,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/staging/sm/String/iterator_edge_cases.js","stringIteratorForeign"],
   ["test/staging/sm/String/raw.js","stringRawAssign"],
   ["test/staging/sm/String/at.js","stringFrameCalls"],
   ["test/staging/sm/String/AdvanceStringIndex.js","stringAdvanceIndex"],
@@ -14115,6 +14123,7 @@ const integrityTargets = new Map([
 ]);
 const integrityProfiles = new Set(integrityTargets.values());
 const patternFeatures = new Map([
+  ["stringIteratorForeign",[]],
   ["stringRawAssign",[]],
   ["stringFrameCalls",[]],
   ["stringAdvanceIndex",[]],
@@ -15118,6 +15127,7 @@ function inputs(inventory, targets) {
       assert.ok(!zoneConflict(path),"reserved zone syntax disagreement");
       assert.ok(!timeConflict(path),"reserved time disambiguation disagreement");
       assert.notEqual(intlTagAliasProfile(path),"intlTagAliasYes","reserved CLDR yes alias disagreement");
+      assert.ok(!emptyEraConflict(path),"reserved empty era disagreement");
       assert.ok(!fallbackConflict(path),"reserved calendar fallback disagreement");
       assert.notEqual(path,wideDuration,"reserved large duration disagreement");
       assert.notEqual(path,shadowOrdinaryPath,"reserved globalThis disagreement");
@@ -15605,6 +15615,7 @@ export function observe({ row, source, profile }, harness) {
     const sourceText = profile === "asyncSourceText" || profile === "asyncSourceDynamic";
     const execution = control ?? draft ?? declarations ?? (lookahead ? { strings:false } : null);
     const ctx = scriptContext((usingStrings || resize || stringsForResize || regExpEval || statementEval || compileConstructor) ? { codeGeneration: { strings:true, wasm:false } }
+      : profile === "stringIteratorForeign" ? { codeGeneration: { strings:false, wasm:false } }
       : loop ? { codeGeneration: { strings: loop.strings, wasm: false } }
       : execution ? { codeGeneration: { strings: execution.strings, wasm: false } }
       : defaults ? { codeGeneration: { strings: evalDefaultStrings(row.path,source,defaults), wasm: false } }
@@ -15624,7 +15635,8 @@ export function observe({ row, source, profile }, harness) {
     const hosts = profiles[profile]?.hosts;
     if (hosts !== undefined) {
       route(row, profile);
-      if (profile === "proxyRevoke") checkRealms = proxyRevokeHost(ctx,row,source);
+      if (profile === "stringIteratorForeign") checkRealms = foreignStringHost(ctx,row,source,harness);
+      else if (profile === "proxyRevoke") checkRealms = proxyRevokeHost(ctx,row,source);
       else if (profile === "intlFallback" || profile === "intlFallbackProperty" || profile === "intlFallbackRealm")
         checkRealms = intlFallbackHost(ctx,row,source,profile);
       else if (hosts > 0) checkRealms = factoryHost(ctx, hosts);
@@ -15992,6 +16004,13 @@ export function observe({ row, source, profile }, harness) {
         if (profile === "harnessNative") traceHarnessNative(realm(row,harness),script,row.path);
         if (profile === "harnessDeep") traceHarnessDeep(realm(row,harness),script,row.path);
         if (profile === "harnessSelf") traceHarnessSelf(realm(row,harness),script,row.path);
+        if (profile === "stringIteratorForeign") {
+          assert.equal(result,undefined,row.path);
+          const traced = realm(row,harness,scriptContext({codeGeneration:{strings:false,wasm:false}}));
+          const done = foreignStringHost(traced,row,source,harness,true);
+          assert.equal(script.runInContext(traced,{timeout:1000}),undefined,row.path);
+          done();
+        }
         verifyRegExpEval?.();
         shield?.(result);
         detachedCall?.(script,realm(row,harness));
@@ -16154,6 +16173,7 @@ export function disagreements(inventory, cases, manifest) {
       temporalRejectStrings: ["positive", null, "Test262Error"],
       temporalRejectHelper: ["positive", null, "Test262Error"],
       temporalTimeDesignatorHelper: ["positive", null, "RangeError"],
+      temporalEraValidation: ["positive", null, "Test262Error"],
       temporalCalendarFallback: ["positive", null, "Test262Error"],
       temporalDurationLimit: ["positive", null, "Test262Error"],
       iteratorConcatSteps: ["positive", null, "Test262Error"],
@@ -16245,6 +16265,9 @@ export function disagreements(inventory, cases, manifest) {
     } else if (profile === "temporalTimeDesignatorHelper") {
       assert.deepEqual(files,timeConflictFiles);
       assert.equal(message,timeConflictMessage);
+    } else if (profile === "temporalEraValidation") {
+      assert.deepEqual(files,emptyEraFiles);
+      assert.equal(message,emptyEraFailure);
     } else if (profile === "temporalCalendarFallback") {
       assert.deepEqual(files,fallbackFiles);
       assert.equal(message,fallbackFailure);
@@ -16388,6 +16411,7 @@ export function disagreements(inventory, cases, manifest) {
       if (profile === "temporalRejectText") validateRepeatedMonth(row,profile);
       if (profile === "temporalRejectStrings" || profile === "temporalRejectHelper") validateZoneConflict(row,profile);
       if (profile === "temporalTimeDesignatorHelper") validateTimeConflict(row,profile);
+      if (profile === "temporalEraValidation") validateEmptyEra(row,profile);
       if (profile === "temporalCalendarFallback") validateCalendarFallback(row,profile);
       if (profile === "temporalDurationLimit") validateWideDuration(row,profile);
       if (profile === "iteratorConcatSteps") validateConcatStep(row,profile);
@@ -16414,6 +16438,7 @@ export function observeDisagreement({ row, source, profile, dependencies }, harn
   if (row.path === repeatedMonth) return observeMonthDifference({row,source,profile},harness);
   if (zoneConflict(row.path)) return observeZoneDifference({row,source,profile},harness);
   if (profile === "temporalTimeDesignatorHelper") return observeTimeDifference({row,source,profile},harness);
+  if (emptyEraConflict(row.path)) return observeEmptyEraDifference({row,source,profile},harness);
   if (fallbackConflict(row.path)) return observeCalendarFallbackDifference({row,source,profile},harness);
   if (profile === "temporalDurationLimit") return observeWideDifference({row,source,profile},harness);
   if (profile === "iteratorConcatSteps") return observeConcatStep({row,source,profile},harness);
@@ -20133,6 +20158,7 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;
     }
+    if (emptyEraConflict(row.path) && !proofOnly) continue;
     if (eraValidationSite(row.path)) {
       const {profile} = eraValidationSite(row.path);
       route(row,profile);
