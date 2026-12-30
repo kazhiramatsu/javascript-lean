@@ -128,6 +128,7 @@ import { lunarUpdateSite } from "./temporal-lunar-update.mjs";
 import { lunarReverseSite } from "./temporal-lunar-reverse.mjs";
 import { lunarPairSite } from "./temporal-lunar-pair.mjs";
 import { monthBoundSite } from "./temporal-month-bound.mjs";
+import { monthReferenceSite } from "./temporal-month-reference.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -6479,8 +6480,21 @@ const modules = [
   "ObjectIntlTestStringCases", "ObjectIntlTestStringSelection", "ObjectIntlTestStringHarness",
   "Test262IntlTestStringRead", "Test262IntlTestStringChanges", "Test262IntlTestStringRun",
   "Test262IntlTestString",
+  "Test262SmAwaitParamsGoal", "Test262SmAwaitParamsRead", "Test262SmAwaitParamsRun",
+  "Test262SmAwaitParams",
+  "ObjectTemporalMonthReferenceWindow", "ObjectTemporalMonthReferenceCoverage",
+  "ObjectTemporalMonthReferenceOrdinal", "ObjectTemporalMonthReferenceChoice",
+  "ObjectTemporalMonthReferenceSelection", "ObjectTemporalMonthReferenceFast",
+  "ObjectTemporalMonthReferenceDate", "Test262TemporalMonthReferenceCreate",
+  "Test262TemporalMonthReferenceRows", "Test262TemporalMonthReferenceSyntax",
+  "Test262TemporalMonthReferenceRead", "Test262TemporalMonthReferenceCompute",
+  "Test262TemporalMonthReferenceInterpret", "Test262TemporalMonthReferenceWorld",
+  "Test262TemporalMonthReferenceStep", "Test262TemporalMonthReferenceVisits",
+  "Test262TemporalMonthReferenceRun", "Test262TemporalMonthReference",
 ];
 const checks = [
+  "Test262TemporalMonthReferenceTests",
+  "Test262SmAwaitParamsTests",
   "Test262IntlTestStringTests",
   "Test262SmGeneratedTests",
   "Test262IntlBoundFieldsTests",
@@ -9734,6 +9748,7 @@ const profiles = {
   smEvalSyntax: { phase: "positive", template: "SmEvalSyntax" },
   smGenerated: { phase: "positive", template: "SmGenerated" },
   smGeneratedSloppy: { phase: "positive", template: "SmGeneratedSloppy" },
+  smAwaitParams: { phase: "positive", template: "SmAwaitParams" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -10431,6 +10446,7 @@ const profiles = {
   temporalLunarReverse: { phase: "positive", template: "TemporalLunarReverse", includes: ["temporalHelpers.js"] },
   temporalLunarPair: { phase: "positive", template: "TemporalLunarPair", includes: ["temporalHelpers.js"] },
   temporalMonthBound: { phase: "positive", template: "TemporalMonthBound" },
+  temporalMonthReference: { phase: "positive", template: "TemporalMonthReference", includes: ["temporalHelpers.js"] },
   temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
   temporalPrecisionCompare: { phase: "positive", template: "TemporalPrecisionCompare", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
@@ -17092,6 +17108,7 @@ export function selectorFor(kind) {
   if (kind === "temporalLunarReverse") return "test262/SuggestPrecision.lean";
   if (kind === "temporalLunarPair") return "test262/SuggestPrecision.lean";
   if (kind === "temporalMonthBound") return "test262/SuggestPrecision.lean";
+  if (kind === "temporalMonthReference") return "test262/SuggestPrecision.lean";
   if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPrecisionCompare" || kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
@@ -17203,6 +17220,7 @@ export function selectorFor(kind) {
   if (kind === "smCompile") return "test262/SuggestScalar.lean";
   if (kind === "smEvalSyntax") return "test262/SuggestScalar.lean";
   if (["smGenerated","smGeneratedSloppy"].includes(kind)) return "test262/SuggestScalar.lean";
+  if (kind === "smAwaitParams") return "test262/SuggestScalar.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";
@@ -19849,6 +19867,12 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     }
     if (monthBoundSite(row.path)) {
       const {profile} = monthBoundSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (monthReferenceSite(row.path)) {
+      const {profile} = monthReferenceSite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;

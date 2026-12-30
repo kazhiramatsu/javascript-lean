@@ -54638,5 +54638,14 @@
     "test/intl402/NumberFormat/test-option-localeMatcher.js",
     "test/intl402/NumberFormat/test-option-roundingPriority.js",
     "test/intl402/NumberFormat/test-option-style.js"
+  ],
+  "smAwaitParams": [
+    "test/staging/sm/async-functions/await-in-parameters-of-async-func.js"
+  ],
+  "temporalMonthReference": [
+    "test/intl402/Temporal/PlainMonthDay/from/chinese-calendar-dates.js",
+    "test/intl402/Temporal/PlainMonthDay/from/dangi-calendar-dates.js",
+    "test/intl402/Temporal/PlainMonthDay/prototype/monthCode/chinese-calendar-dates.js",
+    "test/intl402/Temporal/PlainMonthDay/prototype/monthCode/dangi-calendar-dates.js"
   ]
 }
