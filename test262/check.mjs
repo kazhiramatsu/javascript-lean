@@ -142,6 +142,7 @@ import { displayRoundSite } from "./temporal-display-round.mjs";
 import { displayCoercionSite } from "./temporal-display-coercion.mjs";
 import { nudgeLimitSite } from "./temporal-nudge-limit.mjs";
 import { largeShiftSite } from "./temporal-large-shift.mjs";
+import { shiftSeriesSite } from "./temporal-shift-series.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -6830,8 +6831,16 @@ const modules = [
   "Test262IntlDurationOptsInput", "Test262IntlDurationOptsCalls", "Test262IntlDurationOptsSchedule",
   "Test262IntlDurationOptsGate", "Test262IntlDurationOptsRun", "Test262IntlDurationOptsRead",
   "Test262IntlDurationOpts",
+  "Test262TemporalShiftSeriesSyntax", "Test262TemporalShiftSeriesRead",
+  "Test262TemporalShiftSeriesCompute", "Test262TemporalShiftSeriesRealm",
+  "Test262TemporalShiftSeriesWitness", "Test262TemporalShiftSeriesFields",
+  "Test262TemporalShiftSeriesCreate", "Test262TemporalShiftSeriesBindings",
+  "Test262TemporalShiftSeriesArgument", "Test262TemporalShiftSeriesCheck",
+  "Test262TemporalShiftSeriesInvoke", "Test262TemporalShiftSeriesRun",
+  "Test262TemporalShiftSeries",
 ];
 const checks = [
+  "Test262TemporalShiftSeriesTests",
   "Test262IntlDurationOptsTests",
   "Test262SmStrictPropertiesTests",
   "Test262StringPointBulkAudit", "Test262StringPointBulkBoundary", "Test262StringPointBulkOrdinary",
@@ -10940,6 +10949,7 @@ const profiles = {
   temporalDisplayCoercion: { phase: "positive", template: "TemporalDisplayCoercion", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalNudgeLimit: { phase: "positive", template: "TemporalNudgeLimit" },
   temporalLargeShift: { phase: "positive", template: "TemporalLargeShift" },
+  temporalShiftSeries: { phase: "positive", template: "TemporalShiftSeries", includes: ["temporalHelpers.js"] },
   temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
   temporalPrecisionCompare: { phase: "positive", template: "TemporalPrecisionCompare", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
@@ -18016,6 +18026,7 @@ export function selectorFor(kind) {
   if (kind === "temporalDisplayCoercion") return "test262/SuggestPrecision.lean";
   if (kind === "temporalNudgeLimit") return "test262/SuggestPrecision.lean";
   if (kind === "temporalLargeShift") return "test262/SuggestPrecision.lean";
+  if (kind === "temporalShiftSeries") return "test262/SuggestPrecision.lean";
   if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPrecisionCompare" || kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
@@ -20924,6 +20935,12 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     }
     if (largeShiftSite(row.path)) {
       const {profile} = largeShiftSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (shiftSeriesSite(row.path)) {
+      const {profile} = shiftSeriesSite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;

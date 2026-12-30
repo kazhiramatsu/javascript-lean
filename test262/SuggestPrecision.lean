@@ -64,6 +64,7 @@ import Test262TemporalDisplayRound
 import Test262TemporalDisplayCoercion
 import Test262TemporalNudgeLimit
 import Test262TemporalLargeShift
+import Test262TemporalShiftSeries
 import Test262TemporalPrecision
 import Lean.Data.Json
 
@@ -526,6 +527,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TemporalLargeShift.lexAll body | none
     let p ← TemporalLargeShift.parse ts
     guard (TemporalLargeShift.check p)
+    return kind
+  | ["temporalShiftSeries"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalShiftSeries.lexAll body | none
+    let p ← TemporalShiftSeries.parse ts
+    guard (TemporalShiftSeries.check p)
     return kind
   | ["temporalPrecision"] => do
     guard (headerOK header)
