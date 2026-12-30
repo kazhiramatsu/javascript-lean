@@ -84,6 +84,7 @@ import { stringPrecisionSite } from "./temporal-string-precision.mjs";
 import { calendarRenderSite } from "./temporal-calendar-render.mjs";
 import { localeFormatSite } from "./temporal-locale-format.mjs";
 import { primitiveOptionsSite } from "./temporal-primitive-options.mjs";
+import { rejectStringsSite } from "./temporal-reject-strings.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -291,6 +292,7 @@ import { traceIntlLanguageTags } from "./intl-language-tags.mjs";
 import { traceIntlLocaleWeek } from "./intl-locale-week.mjs";
 import { traceIntlSupportedLists } from "./intl-supported-lists.mjs";
 import { traceIntlSupportedDefault } from "./intl-supported-default.mjs";
+import { traceIntlSupportedOptions } from "./intl-supported-options.mjs";
 import { traceIntlBrand } from "./intl-brand.mjs";
 import { splitPowers, requireSplitPowers } from "./string-split-power.mjs";
 import { searchPowers, requirePower } from "./search-power.mjs";
@@ -5662,8 +5664,16 @@ const modules = [
   "Test262IntlSupportedDefaultRun", "Test262IntlSupportedDefault",
   "Test262FormalPatternsParams", "Test262FormalPatternsChoice", "Test262FormalPatternsBind",
   "Test262FormalPatternsGlobal", "Test262FormalPatternsRead", "Test262FormalPatterns",
+  "ObjectIntlMatcher", "ObjectIntlMatcherResult", "Test262IntlSupportedOptionsRead",
+  "Test262IntlSupportedOptionsValues", "Test262IntlSupportedOptionsRun",
+  "Test262IntlSupportedOptions",
+  "ObjectTemporalRejectStringsGrammar", "ObjectTemporalRejectStringsRange",
+  "Test262TemporalRejectStringsSyntax", "Test262TemporalRejectStringsWalk",
+  "Test262TemporalRejectStringsRead", "Test262TemporalRejectStrings",
 ];
 const checks = [
+  "Test262TemporalRejectStringsTests",
+  "Test262IntlSupportedOptionsTests",
   "Test262FormalPatternsTests",
   "Test262IntlSupportedDefaultTests",
   "Test262RegExpNamedSeparatorAudit", "Test262RegExpNamedSeparatorBoundary",
@@ -9168,6 +9178,7 @@ const profiles = {
   temporalCalendarRender: { phase: "positive", template: "TemporalCalendarRender" },
   temporalLocaleFormat: { phase: "positive", template: "TemporalLocaleFormat" },
   temporalPrimitiveOptions: { phase: "positive", template: "TemporalPrimitiveOptions" },
+  temporalRejectStrings: { phase: "positive", template: "TemporalRejectStrings" },
   temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
   temporalPrecisionCompare: { phase: "positive", template: "TemporalPrecisionCompare", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
@@ -9659,6 +9670,7 @@ const profiles = {
   intlCanonicalReturnProperty: { phase: "positive", template: "IntlCanonicalReturnProperty", includes: ["propertyHelper.js"] },
   intlSupportedLists: { phase: "positive", template: "IntlSupportedLists", includes: ["testIntl.js"] },
   intlSupportedDefault: { phase: "positive", template: "IntlSupportedDefault", includes: ["testIntl.js"] },
+  intlSupportedOptions: { phase: "positive", template: "IntlSupportedOptions", includes: ["testIntl.js"] },
   intlProperty: { phase: "positive", template: "IntlProperty", includes: ["propertyHelper.js"] },
   arrayPrepare: { phase: "positive", template: "ArrayPrepare" },
   regExpWide: { phase: "positive", template: "RegExpWide" },
@@ -10770,6 +10782,7 @@ function methodEdition(path) {
 }
 
 const intlFeaturePaths = new Map([
+  ["test/intl402/supportedLocalesOf-test-option-localeMatcher.js","intlSupportedOptions"],
   ["test/intl402/supportedLocalesOf-duplicate-elements-removed.js","intlSupportedDefault"],
   ["test/intl402/supportedLocalesOf-returned-array-elements-are-not-frozen.js","intlSupportedDefault"],
   ["test/intl402/supportedLocalesOf-taint-Array-2.js","intlSupportedDefault"],
@@ -10970,7 +10983,7 @@ const intlFeaturePaths = new Map([
   ["test/intl402/PluralRules/undefined-newtarget-throws.js","intlConstructionHelper"],
 ]);
 const intlFeatureProfiles = new Set(intlFeaturePaths.values());
-const intlProfiles = new Set(["intlSupportedDefault","intlSupportedLists","intlCanonicalReturn","intlCanonicalReturnArray","intlCanonicalReturnProperty","intlCanonicalEffects","intlCanonicalEffectsArray","intlCanonical","intlCanonicalArray","intlRelativeMatch","intlRelative","intlSupportedEmpty","intlSupportedEmptyArray","intlLocaleRange","intlLocaleRangeWeek","intlLocaleRangeVariants","intlLanguageTags","intlLanguageTagsTable","intlLocaleErrors","intlDisplayErrors","intlResolved","intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
+const intlProfiles = new Set(["intlSupportedOptions","intlSupportedDefault","intlSupportedLists","intlCanonicalReturn","intlCanonicalReturnArray","intlCanonicalReturnProperty","intlCanonicalEffects","intlCanonicalEffectsArray","intlCanonical","intlCanonicalArray","intlRelativeMatch","intlRelative","intlSupportedEmpty","intlSupportedEmptyArray","intlLocaleRange","intlLocaleRangeWeek","intlLocaleRangeVariants","intlLanguageTags","intlLanguageTagsTable","intlLocaleErrors","intlDisplayErrors","intlResolved","intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
 
 function validateIntl(row,profile) {
   if (intlFeaturePaths.has(row.path) || intlFeatureProfiles.has(profile))
@@ -11007,7 +11020,7 @@ function validateIntl(row,profile) {
     return;
   }
   if (profile === "intlCanonical" || profile === "intlCanonicalArray" ||
-      ["intlCanonicalReturn","intlCanonicalReturnArray","intlCanonicalReturnProperty","intlSupportedLists","intlSupportedDefault"].includes(profile)) {
+      ["intlCanonicalReturn","intlCanonicalReturnArray","intlCanonicalReturnProperty","intlSupportedLists","intlSupportedDefault","intlSupportedOptions"].includes(profile)) {
     assert.deepEqual(row.features,[],row.path);
     assert.deepEqual(row.flags,[],row.path);
     return;
@@ -13187,6 +13200,7 @@ export function observe({ row, source, profile }, harness) {
         if (profile === "intlLocaleRangeWeek") traceIntlLocaleWeek(realm(row,harness),script,row.path);
         if (profile === "intlSupportedLists") traceIntlSupportedLists(realm(row,harness),script,row.path);
         if (profile === "intlSupportedDefault") traceIntlSupportedDefault(realm(row,harness),script,row.path);
+        if (profile === "intlSupportedOptions") traceIntlSupportedOptions(realm(row,harness),script,row.path);
         if (profile === "intlBrand") traceIntlBrand(realm(row,harness),script,row.path);
         verifyFlow?.(result);
         verifyLoop?.(result);
@@ -14358,6 +14372,7 @@ export function selectorFor(kind) {
   if (kind === "temporalCalendarRender") return "test262/SuggestPrecision.lean";
   if (kind === "temporalLocaleFormat") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPrimitiveOptions") return "test262/SuggestPrecision.lean";
+  if (kind === "temporalRejectStrings") return "test262/SuggestPrecision.lean";
   if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPrecisionCompare" || kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
@@ -16765,6 +16780,12 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     }
     if (primitiveOptionsSite(row.path)) {
       const {profile} = primitiveOptionsSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (rejectStringsSite(row.path)) {
+      const {profile} = rejectStringsSite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;

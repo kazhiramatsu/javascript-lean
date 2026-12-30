@@ -779,6 +779,7 @@ def classesAndIterators:
   and .profiles.temporalCalendarRender.files >= 30 and .profiles.temporalCalendarRender.variants == 2 * .profiles.temporalCalendarRender.files
   and .profiles.temporalLocaleFormat.files >= 29 and .profiles.temporalLocaleFormat.variants == 2 * .profiles.temporalLocaleFormat.files
   and .profiles.temporalPrimitiveOptions.files >= 17 and .profiles.temporalPrimitiveOptions.variants == 2 * .profiles.temporalPrimitiveOptions.files
+  and .profiles.temporalRejectStrings.files >= 13 and .profiles.temporalRejectStrings.variants == 2 * .profiles.temporalRejectStrings.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
   and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
   and .profiles.temporalPrecisionHelper.files >= 111 and .profiles.temporalPrecisionHelper.variants == 2 * .profiles.temporalPrecisionHelper.files
@@ -1234,6 +1235,7 @@ def functionsAndEnvironments:
   and .profiles.intlCanonicalReturnProperty.files >= 1 and .profiles.intlCanonicalReturnProperty.variants == 2 * .profiles.intlCanonicalReturnProperty.files
   and .profiles.intlSupportedLists.files >= 4 and .profiles.intlSupportedLists.variants == 2 * .profiles.intlSupportedLists.files
   and .profiles.intlSupportedDefault.files >= 4 and .profiles.intlSupportedDefault.variants == 2 * .profiles.intlSupportedDefault.files
+  and .profiles.intlSupportedOptions.files >= 1 and .profiles.intlSupportedOptions.variants == 2 * .profiles.intlSupportedOptions.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files
