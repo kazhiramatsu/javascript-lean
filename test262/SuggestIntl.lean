@@ -76,6 +76,7 @@ import Test262IntlTagAlias
 import Test262IntlTagBase
 import Test262IntlTransform
 import Test262IntlLocaleSlot
+import Test262IntlLocaleOriginal
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -764,6 +765,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlLocaleSlot.lexAll body | none
     let xs ← IntlLocaleSlot.parse ts
     guard (IntlLocaleSlot.verify true xs)
+    return kind
+  | ["intlLocaleOriginal"] => do
+    guard (headerOK header)
+    let .ok ts := IntlLocaleOriginal.lexAll body | none
+    let xs ← IntlLocaleOriginal.parse ts
+    guard (IntlLocaleOriginal.verify xs)
     return kind
   | ["intlSurface"] => do
     guard (headerOK header)

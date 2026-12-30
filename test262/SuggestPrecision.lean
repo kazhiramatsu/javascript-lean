@@ -46,6 +46,7 @@ import Test262TemporalIntlCalendar
 import Test262TemporalStyleCheck
 import Test262TemporalCalendarFallback
 import Test262TemporalLunarDelta
+import Test262TemporalLunarUpdate
 import Test262TemporalPrecision
 import Lean.Data.Json
 
@@ -395,6 +396,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TemporalLunarDelta.lexAll body | none
     let p ← TemporalLunarDelta.parse ts
     guard (TemporalLunarDelta.check p)
+    return kind
+  | ["temporalLunarUpdate"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalLunarUpdate.lexAll body | none
+    let p ← TemporalLunarUpdate.parse ts
+    guard (TemporalLunarUpdate.check p)
     return kind
   | ["temporalPrecision"] => do
     guard (headerOK header)

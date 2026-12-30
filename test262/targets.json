@@ -54357,5 +54357,50 @@
     "test/harness/deepEqual-object.js",
     "test/harness/deepEqual-primitives-bigint.js",
     "test/harness/deepEqual-primitives.js"
+  ],
+  "temporalLunarUpdate": [
+    "test/intl402/Temporal/PlainDate/prototype/with/chinese-calendar-dates.js",
+    "test/intl402/Temporal/PlainDate/prototype/with/dangi-calendar-dates.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/chinese-calendar-dates.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/dangi-calendar-dates.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/with/chinese-calendar-dates.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/with/dangi-calendar-dates.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/chinese-calendar-dates.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/dangi-calendar-dates.js"
+  ],
+  "stringUnusedFlags": [
+    "test/staging/sm/String/replace-flags.js"
+  ],
+  "stringLookahead": [
+    "test/staging/sm/String/match-forward-lookahead.js"
+  ],
+  "stringSearchUnits": [
+    "test/staging/sm/String/two-length-nonlatin-indexOf.js"
+  ],
+  "harnessCatchDetach": [
+    "test/harness/detachArrayBuffer-host-detachArrayBuffer.js"
+  ],
+  "harnessCatchMissing": [
+    "test/harness/detachArrayBuffer.js"
+  ],
+  "harnessCatchOrder": [
+    "test/harness/promiseHelper.js"
+  ],
+  "harnessCatchTyped": [
+    "test/harness/testTypedArray-conversions-call-error.js"
+  ],
+  "intlLocaleOriginal": [
+    "test/intl402/Locale/constructor-parse-twice.js",
+    "test/intl402/Locale/extensions-grandfathered.js",
+    "test/intl402/Locale/extensions-private.js",
+    "test/intl402/Locale/reject-duplicate-variants-in-tlang.js",
+    "test/intl402/Locale/reject-duplicate-variants.js"
+  ],
+  "harnessProxy": [
+    "test/harness/proxytrapshelper-default.js",
+    "test/harness/proxytrapshelper-overrides.js"
+  ],
+  "stringSpaceTrim": [
+    "test/staging/sm/String/string-space-trim.js"
   ]
 }
