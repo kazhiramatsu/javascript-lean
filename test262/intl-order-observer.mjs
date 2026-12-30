@@ -34,8 +34,11 @@ export function traceIntlOrderObserver(ctx, script, path) {
         assert.equal(args[2], "options", path);
         const original = Reflect.apply(fn, self, args);
         assert.notEqual(original, raw, path);
-        options = new Proxy(original, {
-          get(obj, key, receiver) {
+        // The proxy invariant check probes the *target* descriptor after
+        // each successful get. Keep those probes on a private ordinary
+        // object. The helper proxy must receive only the original Get.
+        options = new Proxy(Object.create(null), {
+          get(_target, key, receiver) {
             assert.equal(receiver, options, path);
             assert.ok(inside && current === undefined, path);
             assert.equal(typeof key, "string", path);
@@ -45,7 +48,7 @@ export function traceIntlOrderObserver(ctx, script, path) {
             records.push(row);
             events.push("get " + row.label);
             try {
-              const observed = Reflect.get(obj, key, obj);
+              const observed = Reflect.get(original, key, original);
               assert.equal(observed, row.wrapper, path);
               assert.equal(observed === undefined, value === undefined, path);
               return observed;
