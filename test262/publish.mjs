@@ -55,6 +55,7 @@ import { variantPath, variantField, variantBrandPath } from "./intl-variants.mjs
 import { regionInfoDifference, intlRegionMessage } from "./intl-region.mjs";
 import { serviceDifference, serviceMessage, catalogZoneDifference } from "./intl-catalog-display.mjs";
 import { intlTagAliasProfile, intlTagAliasDifferenceMessage } from "./intl-tag-alias.mjs";
+import { intlDateOffsetDifferenceSite, intlDateOffsetDifferenceMessage } from "./intl-date-offset-difference.mjs";
 import { unicodeAliasDifference, aliasMessage } from "./intl-unicode-keys.mjs";
 import { intlKeywordDifferenceSite, intlKeywordDifferenceMessage } from "./intl-keyword-difference.mjs";
 import { catalogZoneMessage } from "./intl-catalog-zone-difference.mjs";
@@ -1033,6 +1034,13 @@ export function differences(summary, rows) {
       "The CLDR 48 alias table leaves the `ka` keyword unchanged. Both modes repeat the exact failure " +
       "in fresh realms before and after instrumentation.", "", "`" + intlTagAliasDifferenceMessage + "`");
   }
+  for (const r of normal.filter(r => intlDateOffsetDifferenceSite(r.path))) {
+    lines.push("", "## Unicode minus in time zone offsets", "",
+      "The [offset test](" + link + r.path + ") requires RangeError for U+2212 in all three inputs. " +
+      "Node.js 25.2.1 accepts the first input and the untouched Script stops at the first assertion in both modes. " +
+      "A separate probe compares all three inputs with ASCII offsets and checks the zero forms independently.", "",
+      "The observed assertion is `" + intlDateOffsetDifferenceMessage + "`.");
+  }
   for (const r of normal.filter(r => unicodeAliasDifference(r.path))) {
     lines.push("", "## Unicode locale key aliases", "",
       "The [upstream generator](" + link + r.path + ") visits all 936 keys in the Lean proof. " +
@@ -1119,7 +1127,7 @@ export function differences(summary, rows) {
     if (stackAccessProfile(r.path) || typedImmutableUint8Profile(r.path) || uint8LimitDifference(r.path) || r.path === emptySharedPath || r.path === atomicLockFreePath || r.path === annexNestedPath || exportedResource(r.path) || atomicCapturedProfile(r.path) || atomicRevalidateDifference(r.path) || withResizeDifference(r.path) || deferredCallPath(r.path) || r.path === bindingPath || r.path === typedPath ||
         r.path === shadowOrdinaryPath || r.path === shadowExportPath || r.path === usingConstantDifference || r.path === disposeDifference || emptyEraConflict(r.path) || fallbackConflict(r.path) || r.path === wideDuration || classLabelDifferences.includes(r.path) || globalBridgeDifferencePaths.includes(r.path) || timeConflict(r.path) || r.path === fallbackRealm || r.path === repeatedMonth || zoneConflict(r.path) || r.path === concatStepPath || r.path === uninitializedDelete || datePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
         r.path === concatLimit || environmentChange(r.path) || keyProfile(r.path) || changedProperty(r.path) ||
-        publicationPath(r.path) || tailPositionPath(r.path) || callTailPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || mathSumProfile(r.path) || regionInfoDifference(r.path) || serviceDifference(r.path) || catalogZoneDifference(r.path) || intlKeywordDifferenceSite(r.path) || intlTagAliasProfile(r.path) === "intlTagAliasYes" || unicodeAliasDifference(r.path) || firstDayDifference(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || decoratorProfile(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
+        publicationPath(r.path) || tailPositionPath(r.path) || callTailPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || mathSumProfile(r.path) || regionInfoDifference(r.path) || serviceDifference(r.path) || catalogZoneDifference(r.path) || intlDateOffsetDifferenceSite(r.path) || intlKeywordDifferenceSite(r.path) || intlTagAliasProfile(r.path) === "intlTagAliasYes" || unicodeAliasDifference(r.path) || firstDayDifference(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || decoratorProfile(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
         proxyWithDiagnostics.has(r.path)) continue;
     const name = r.path.split("/").slice(2).join("/");
     assert.match(name, /^(expressions|statements)\/class\/elements\/escaped-(get|set)-field-asi-before-[a-z-]+\.js$/);

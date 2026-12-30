@@ -1696,6 +1696,15 @@
       ]
     },
     {
+      "profile": "intlDateOffsetDifference",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "files": [
+        "test/intl402/DateTimeFormat/offset-timezone-no-unicode-minus-sign.js"
+      ]
+    },
+    {
       "profile": "intlUnicodeKeysDifference",
       "phase": "positive",
       "expected": null,

@@ -54886,7 +54886,17 @@
     "test/intl402/Date/prototype/throws-same-exceptions-as-DateTimeFormat.js"
   ],
   "intlDateOffset": [
-    "test/intl402/DateTimeFormat/constructor-invalid-offset-timezone.js",
-    "test/intl402/DateTimeFormat/offset-timezone-no-unicode-minus-sign.js"
+    "test/intl402/DateTimeFormat/constructor-invalid-offset-timezone.js"
+  ],
+  "intlDateOffsetDifference": [],
+  "smGeneratorObjects": [
+    "test/staging/sm/generators/objects.js"
+  ],
+  "intlDateConflict": [
+    "test/intl402/DateTimeFormat/constructor-options-invalid-explicit-components.js",
+    "test/intl402/DateTimeFormat/constructor-options-style-conflict.js"
+  ],
+  "smYieldIdentifier": [
+    "test/staging/sm/generators/yield-non-regexp.js"
   ]
 }
