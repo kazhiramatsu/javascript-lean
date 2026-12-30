@@ -1,4 +1,4 @@
-import Test262TemporalOverflowRead
+import Test262TemporalOverflowReadScript
 import Test262Reflexivity
 
 set_option Elab.async false

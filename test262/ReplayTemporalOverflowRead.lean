@@ -1,5 +1,5 @@
 import ReplayBasis
-import Test262TemporalOverflowRead
+import Test262TemporalOverflowReadScript
 
 set_option Elab.async false
 set_option backward.match.sparseCases false
