@@ -101,7 +101,7 @@ import { emptyEraConflict, validateEmptyEra } from "./temporal-era-validation.mj
 import { calendarFallbackSite, fallbackConflict, validateCalendarFallback } from "./temporal-calendar-fallback.mjs";
 import { wideDuration, validateWideDuration } from "./temporal-duration-limit.mjs";
 import { concatProfile, concatPath, concatMetadata, concatStepPath, validateConcatStep } from "./iterator-concat.mjs";
-import { intlOptionRoute, intlOptionMetadata, intlLocalePath, intlVariantsPath, intlGetterOrderPath, kernelLocale, intlPluralProfile } from "./intl-native.mjs";
+import { intlOptionRoute, intlOptionMetadata, kernelLocalePaths, kernelLocale, intlPluralProfile } from "./intl-native.mjs";
 import { shadowConfigPath, validateShadowConfig, shadowOrdinaryPath, validateShadowOrdinary } from "./shadow-ordinary.mjs";
 import { shadowExportPath, validateShadowExport } from "./shadow-export.mjs";
 import { shadowFeature, shadowRealmProfile, shadowRealmMetadata, shadowNode, shadowFlag } from "./shadow-runtime.mjs";
@@ -617,7 +617,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
       validateCycle(row,proof.dependencies);
     } else if (row.path === rejectedClosePath) {
       rejectMetadata(row,proof.profile);
-    } else if (row.path === intlGetterOrderPath || row.path === intlLocalePath || row.path === intlVariantsPath) {
+    } else if (kernelLocalePaths.includes(row.path)) {
       intlOptionMetadata(row,proof.profile);
     } else if (row.path === shadowConfigPath) {
       validateShadowConfig(row,proof.profile);

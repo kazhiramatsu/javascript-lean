@@ -361,7 +361,17 @@ def summaryAndTools:
     if (.profile | startswith("proxyWith")) then .modes == ["sloppy"] else true end)
   and ([.differences.proofs[] | select(.profile == "throwType")] | length) == 2
   and ([.differences.proofs[] | select(.profile == "throwTypeHelper")] | length) == 2
-  and .summary.unobserved.files == 199 and .summary.unobserved.variants == 398
+  and .summary.unobserved.files == 203 and .summary.unobserved.variants == 406
+  and ([.kernelOnly.proofs[] | select(.profile == "intlLocaleVariants" and (.audit | length) == 1 and .modes == ["sloppy","strict"]) | [.path,.sha256]] | sort) ==
+    [
+      ["test/intl402/Locale/constructor-options-variants-valid.js","3f636ca71f4f6a75e8f818b341707ac17ead7ba0e432c3a12877e3dd1cbdaf07"],
+      ["test/intl402/Locale/getters-grandfathered.js","ceeed7dae8982cff3e72b1e7dd4a1418f9d2bcea232db883eaf6364a73b7845a"],
+      ["test/intl402/Locale/getters-missing.js","c2240161788e4a0deffadaff24efc3c43cc031703b4999c9779d5270061ba5e3"]
+    ]
+  and ([.kernelOnly.proofs[] | select(.profile == "intlLocaleVariantsFull" and (.audit | length) == 1 and .modes == ["sloppy","strict"]) | [.path,.sha256]] | sort) ==
+    [
+      ["test/intl402/Locale/getters.js","8e0b947b19c9ba9b376341462d97391acd7d570dd7143c4c9fcb9b2a2646a615"]
+    ]
   and ([.kernelOnly.proofs[] | select(.profile == "intlLocaleGetterOrder" and (.audit | length) == 1 and .modes == ["sloppy","strict"]) | [.path,.sha256]] ==
     [["test/intl402/Locale/constructor-getter-order.js","ee7935bd44614b4c2095766bfc328b02c28264e04ac036bc6d93223db32b8044"]])
   and ([.kernelOnly.proofs[] | select(.profile == "intlLocaleRangeVariants" and (.audit | length) == 1 and .modes == ["sloppy","strict"]) | [.path,.sha256]] ==

@@ -69,5 +69,10 @@ export function localeProbeCapabilities() {
       return {max:String(larger),min:String(input.minimize()),composed:String(larger.minimize())};
     });
   }
-  return {directions,vars,order,all,collections,french,reductions};
+  const collations = {};
+  for (const tag of ["de-u-co-phonebk","de","zh-u-co-pinyin"]) {
+    collations[tag] = [undefined,"pinyin","phonebk","invalid"].map(collation =>
+      attempt(() => new Intl.Collator(tag,{collation}).resolvedOptions()));
+  }
+  return {directions,vars,order,all,collections,french,reductions,collations};
 }

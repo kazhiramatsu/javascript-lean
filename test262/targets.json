@@ -55046,6 +55046,8 @@
   "intlPluralDecimalDifference": [],
   "intlLocaleDirectionDifference": [],
   "intlLocaleNumeralsDifference": [],
+  "intlLocaleVariants": [],
+  "intlLocaleVariantsFull": [],
   "intlDurationSplit": [],
   "smStrictFormals": [
     "test/staging/sm/strict/13.1.js",

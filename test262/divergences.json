@@ -2142,6 +2142,10 @@
     "test/built-ins/ShadowRealm/prototype/evaluate/globalthis-config-only-properties.js",
     "test/intl402/Locale/constructor-options-throwing-getters.js",
     "test/intl402/Locale/constructor-options-variants-invalid.js",
-    "test/intl402/Locale/constructor-getter-order.js"
+    "test/intl402/Locale/constructor-getter-order.js",
+    "test/intl402/Locale/constructor-options-variants-valid.js",
+    "test/intl402/Locale/getters-grandfathered.js",
+    "test/intl402/Locale/getters-missing.js",
+    "test/intl402/Locale/getters.js"
   ]
 }
