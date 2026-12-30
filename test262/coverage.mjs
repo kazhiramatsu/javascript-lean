@@ -12,6 +12,7 @@ import { catalogNumbers } from "./intl-catalog-numbers.mjs";
 import { serviceProfile, serviceDifference, catalogDisplayMetadata, catalogDisplaySite, catalogZoneDifference } from "./intl-catalog-display.mjs";
 import { catalogEntrySite, catalogEntryMetadata } from "./intl-catalog-entry.mjs";
 import { catalogShapeSite, catalogShapeMetadata } from "./intl-catalog-shape.mjs";
+import { emptyOptionsSite, intlEmptyOptionsMetadata } from "./intl-empty-options.mjs";
 import { intlSnapshotSite, intlSnapshotMetadata } from "./intl-snapshot.mjs";
 import { probeRecordSite, probeRecordMetadata } from "./intl-probe-record.mjs";
 import { localeInfoSite, localeInfoMetadata } from "./intl-locale-info.mjs";
@@ -265,6 +266,8 @@ const measuredProfiles = [
   [catalogDisplaySite, ["intlCatalogDisplayHelper"], catalogDisplayMetadata, "catalogData"],
   [catalogEntrySite, ["intlCatalogEntry","intlCatalogEntryHelper"], catalogEntryMetadata, "catalogData"],
   [catalogShapeSite, ["intlCatalogShape","intlCatalogShapeHelper"], catalogShapeMetadata, "catalogData"],
+  [emptyOptionsSite, ["intlEmptyOptions","intlEmptyOptionsYear","intlEmptyOptionsPlural"],
+    intlEmptyOptionsMetadata, "yearData", "intlEmptyOptionsYear"],
   [intlSnapshotSite, ["intlSnapshot","intlSnapshotProperty"], intlSnapshotMetadata,
     "snapshotData", "intlSnapshotProperty"],
   [probeRecordSite, ["intlProbeRecord","intlProbeRecordData"], probeRecordMetadata,

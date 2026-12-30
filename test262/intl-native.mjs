@@ -1,16 +1,20 @@
 import assert from "node:assert/strict";
 
+import { intlEmptyOptionsMetadata } from "./intl-empty-options.mjs";
+
 // Keep edition-dependent reads separate from the ordinary Intl Scripts.
 // A missing getter invocation cannot be treated as evidence of propagation.
 export const intlPluralOrderPath = "test/intl402/PluralRules/constructor-option-read-order.js";
 export const intlResultOrderPath = "test/intl402/PluralRules/prototype/resolvedOptions/order.js";
-export const intlPluralProfile = p => p === "intlResultOrderNotation" || p === "intlOptionsPlural" || p === "intlOrderObserverPlural";
+export const intlEmptyPluralPath = "test/intl402/PluralRules/default-options-object-prototype.js";
+export const intlPluralProfile = p => p === "intlEmptyOptionsPlural" || p === "intlResultOrderNotation" || p === "intlOptionsPlural" || p === "intlOrderObserverPlural";
 export const intlPluralPath = "test/intl402/PluralRules/constructor-options-throwing-getters.js";
 export const intlVariantsPath = "test/intl402/Locale/constructor-options-variants-invalid.js";
 export const kernelLocale = p => p === "intlOptionsLocale" || p === "intlLocaleRangeVariants";
 export const intlLocalePath = "test/intl402/Locale/constructor-options-throwing-getters.js";
 
 export function intlOptionRoute(path) {
+  if (path === intlEmptyPluralPath) return "intlEmptyOptionsPlural";
   if (path === intlResultOrderPath) return "intlResultOrderNotation";
   if (path === intlPluralOrderPath) return "intlOrderObserverPlural";
   if (path === intlPluralPath) return "intlOptionsPlural";
@@ -22,6 +26,7 @@ export function intlOptionMetadata(row,profile) {
   const route = intlOptionRoute(row.path);
   assert.ok(route,row.path);
   assert.equal(profile,route,row.path);
+  if (row.path === intlEmptyPluralPath) return intlEmptyOptionsMetadata(row,profile);
   if (row.path === intlResultOrderPath) {
     assert.equal(row.sha256,"4a1fdc7882dc039108fdf5c45ed8bed9ab0b78cf5ac58c56b91dd4b29ac1ca58",row.path);
     assert.deepEqual([row.phase,row.type,row.modes,row.flags,row.features,row.includes,row.harness],

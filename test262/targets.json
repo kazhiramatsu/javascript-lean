@@ -53993,5 +53993,24 @@
   ],
   "regExpStickyTable": [
     "test/staging/sm/RegExp/sticky.js"
+  ],
+  "intlEmptyOptions": [
+    "test/intl402/Collator/default-options-object-prototype.js",
+    "test/intl402/ListFormat/constructor/constructor/options-undefined.js",
+    "test/intl402/NumberFormat/default-options-object-prototype.js",
+    "test/intl402/RelativeTimeFormat/constructor/constructor/options-proto.js",
+    "test/intl402/RelativeTimeFormat/constructor/constructor/options-undefined.js",
+    "test/intl402/Segmenter/constructor/constructor/options-undefined.js"
+  ],
+  "intlEmptyOptionsPlural": [
+    "test/intl402/PluralRules/default-options-object-prototype.js"
+  ],
+  "intlEmptyOptionsYear": [
+    "test/intl402/DateTimeFormat/default-options-object-prototype.js"
+  ],
+  "regExpSymbolCall": [
+    "test/staging/sm/RegExp/match.js",
+    "test/staging/sm/RegExp/replace.js",
+    "test/staging/sm/RegExp/search.js"
   ]
 }
