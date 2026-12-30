@@ -6504,8 +6504,11 @@ const modules = [
   "Test262SmAsyncConstruct",
   "ObjectIntlLocaleShapesRequests", "ObjectIntlLocaleShapesRecords", "Test262IntlLocaleShapesRead",
   "Test262IntlLocaleShapesRun", "Test262IntlLocaleShapes",
+  "Test262RegExpUGrammarObserved", "Test262RegExpUGrammarSegments", "Test262RegExpUGrammarSamples",
+  "Test262RegExpUGrammarReplay",
 ];
 const checks = [
+  "Test262RegExpUGrammarSamplesAudit",
   "Test262IntlLocaleShapesTests",
   "Test262SmAsyncConstructTests",
   "Test262RegExpUnitSamplesAudit", "Test262RegExpTemplateSegmentsBoundary",
