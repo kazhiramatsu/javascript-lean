@@ -5452,8 +5452,10 @@ const modules = [
   "Test262IdentifierPropsLayout", "Test262IdentifierPropsBuild", "Test262IdentifierPropsAccess",
   "Test262IdentifierPropsLoop", "Test262IdentifierPropsLex", "Test262IdentifierPropsParse",
   "Test262IdentifierPropsParts", "Test262IdentifierProps",
+  "Test262LineBreaksSemantics", "Test262LineBreaks",
 ];
 const checks = [
+  "Test262LineBreaksTests",
   "Test262IdentifierPropsTests",
   "Test262IntlChoiceTests",
   "Test262StringSplitPowerAudit", "Test262StringSplitPowerBoundary",
@@ -8185,6 +8187,7 @@ const profiles = {
   languageWordsSloppy: { phase: "positive", template: "LanguageWordsSloppy" },
   wordTable: { phase: "positive", template: "WordTable" },
   identifierProps: { phase: "positive", template: "IdentifierProps" },
+  lineBreaks: { phase: "positive", template: "LineBreaks" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -13766,6 +13769,7 @@ export function selectorFor(kind) {
   if (["languageWords","languageWordsSloppy"].includes(kind)) return "test262/SuggestScalar.lean";
   if (kind === "wordTable") return "test262/SuggestScalar.lean";
   if (kind === "identifierProps") return "test262/SuggestScalar.lean";
+  if (kind === "lineBreaks") return "test262/SuggestScalar.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";

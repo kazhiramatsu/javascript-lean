@@ -988,8 +988,8 @@ def regularExpressionsAndScopes:
   and .profiles.shadowCatalogue.files >= 2 and .profiles.shadowCatalogue.variants == 2 * .profiles.shadowCatalogue.files
   and .profiles.shadowSymbol.files >= 1 and .profiles.shadowSymbol.variants == 2 * .profiles.shadowSymbol.files
   and .profiles.shadowGlobalsAvailable.files >= 1 and .profiles.shadowGlobalsAvailable.variants == 2 * .profiles.shadowGlobalsAvailable.files
-  and .profiles.whiteScript.files >= 20 and .profiles.whiteScript.variants == 2 * .profiles.whiteScript.files
-  and .profiles.whiteScriptEval.files >= 16 and .profiles.whiteScriptEval.variants == 2 * .profiles.whiteScriptEval.files
+  and .profiles.whiteScript.files >= 25 and .profiles.whiteScript.variants == 2 * .profiles.whiteScript.files
+  and .profiles.whiteScriptEval.files >= 17 and .profiles.whiteScriptEval.variants == 2 * .profiles.whiteScriptEval.files
   and .profiles.directive.files >= 24 and .profiles.directive.variants == .profiles.directive.files
   and .profiles.directiveWrite.files >= 17 and .profiles.directiveWrite.variants == .profiles.directiveWrite.files
   and .profiles.directiveEval.files >= 8 and .profiles.directiveEval.variants == .profiles.directiveEval.files
@@ -997,6 +997,7 @@ def regularExpressionsAndScopes:
   and .profiles.languageWordsSloppy.files >= 7 and .profiles.languageWordsSloppy.variants == .profiles.languageWordsSloppy.files
   and .profiles.wordTable.files >= 1 and .profiles.wordTable.variants == 2 * .profiles.wordTable.files
   and .profiles.identifierProps.files >= 12 and .profiles.identifierProps.variants == 2 * .profiles.identifierProps.files
+  and .profiles.lineBreaks.files >= 15 and .profiles.lineBreaks.variants == 2 * .profiles.lineBreaks.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files

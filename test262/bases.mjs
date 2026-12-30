@@ -289,6 +289,7 @@ const groups = {
   ReplayLanguageWords: ["LanguageWords","LanguageWordsSloppy"],
   ReplayWordTable: ["WordTable"],
   ReplayIdentifierProps: ["IdentifierProps"],
+  ReplayLineBreaks: ["LineBreaks"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],
