@@ -84,6 +84,7 @@ import Test262IntlCompact
 import Test262IntlGrouping
 import Test262IntlGroupingOptions
 import Test262IntlOptionsProjected
+import Test262IntlBoundFields
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -826,6 +827,24 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlOptionsProjected.lexAll body | none
     let xs ← IntlOptionsProjected.parse ts
     guard (IntlOptionsProjected.verify true xs)
+    return kind
+  | ["intlBoundFields"] => do
+    guard (headerOK header)
+    let .ok ts := IntlBoundFields.lexAll body | none
+    let xs ← IntlBoundFields.parse ts
+    guard (IntlBoundFields.verify .plain xs)
+    return kind
+  | ["intlBoundFieldsProperty"] => do
+    guard (headerOK header)
+    let .ok ts := IntlBoundFields.lexAll body | none
+    let xs ← IntlBoundFields.parse ts
+    guard (IntlBoundFields.verify .property xs)
+    return kind
+  | ["intlBoundFieldsArray"] => do
+    guard (headerOK header)
+    let .ok ts := IntlBoundFields.lexAll body | none
+    let xs ← IntlBoundFields.parse ts
+    guard (IntlBoundFields.verify .array xs)
     return kind
   | ["intlSurface"] => do
     guard (headerOK header)
