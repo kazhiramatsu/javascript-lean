@@ -56,4 +56,8 @@ export const dictionaries = [
   ["allSettledKeyed/reject-from-same-thenable.js","promiseDictionaryCallbacks",["await-dictionary"],[],[],"6c3a3cba00c067d9598ebf9cb718f380964b02e63e116c7caba5dd7c181f1730"],
   ["allSettledKeyed/resolve-before-loop-exit.js","promiseDictionaryCallbacks",["await-dictionary","Reflect"],[],[],"6fa034831257ecd0d38dcc12ef76f88bae55070f6e0b91430d9c62bbded3a1a0"],
   ["allSettledKeyed/resolve-from-same-thenable.js","promiseDictionaryCallbacks",["await-dictionary"],[],[],"2c2f04ca77f2754359b887f4ea8c34b98a0ddadf4a081877b7349b5a68b2b93e"],
+  ["allKeyed/invoke-resolve-get-once.js","promiseDictionaryResolver",["await-dictionary"],[],[],"87f50d8432d0c96807013fc5b201e655391f0cd5780b8d896afb5e4fa5976c9b"],
+  ["allKeyed/invoke-resolve-return.js","promiseDictionaryResolver",["await-dictionary"],[],[],"b59785dd142460902c0dfcacb7485e436be8aa88e196661ad4a3685b507e7426"],
+  ["allSettledKeyed/invoke-resolve-get-once.js","promiseDictionaryResolver",["await-dictionary"],[],[],"476b9512bd030baa69783253749b3e9703fc3c3fef23adafc413c7216d0b46a8"],
+  ["allSettledKeyed/invoke-resolve-return.js","promiseDictionaryResolver",["await-dictionary"],[],[],"fc3aff67bd7cf9b44783786dd02a1daa06515744fb44e8b328ef88bfce6d4755"],
 ];

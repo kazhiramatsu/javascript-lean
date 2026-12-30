@@ -112,6 +112,7 @@ import Test262StringRawTag
 import Test262StringPatternPair
 import Test262StringPatternDirect
 import Test262StringReplacePlain
+import Test262StringReplaceConstruct
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -857,6 +858,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := StringReplacePlain.lexAll body | none
     let p ← StringReplacePlain.parse ts
     guard (StringReplacePlain.check p)
+    return kind
+  | ["stringReplaceConstruct"] => do
+    guard (headerOK header)
+    let .ok ts := StringReplaceConstruct.lexAll body | none
+    let p ← StringReplaceConstruct.parse ts
+    guard (StringReplaceConstruct.check p)
     return kind
   | _ => none
 

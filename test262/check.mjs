@@ -5304,8 +5304,19 @@ const modules = [
   "Test262PromiseDictionaryNativeHistory", "Test262PromiseDictionaryNativeQueue",
   "Test262PromiseDictionaryNativePreserve", "Test262PromiseDictionaryNativeSetup",
   "Test262PromiseDictionaryNative",
+  "Test262StringReplaceConstructSource", "Test262StringReplaceConstructRealm",
+  "Test262StringReplaceConstructCreate", "Test262StringReplaceConstructAdd",
+  "Test262StringReplaceConstructBody", "Test262StringReplaceConstructCall",
+  "Test262StringReplaceConstructDispatch", "Test262StringReplaceConstructRun",
+  "Test262StringReplaceConstructRead", "Test262StringReplaceConstruct",
+  "Test262PromiseDictionaryResolverRead", "Test262PromiseDictionaryResolverGetter",
+  "Test262PromiseDictionaryResolverReturned", "Test262PromiseDictionaryResolverRun",
+  "Test262PromiseDictionaryResolver",
 ];
 const checks = [
+  "Test262PromiseDictionaryResolverTests",
+  "Test262StringReplaceConstructAudit", "Test262StringReplaceConstructBoundary",
+  "Test262StringReplaceConstructOrdinary", "Test262StringReplaceConstructWrong",
   "Test262PromiseDictionaryNativeTests",
   "Test262ShadowWrapTests",
   "Test262StringReplacePlainAudit", "Test262StringReplacePlainBoundary",
@@ -7945,6 +7956,7 @@ const profiles = {
   promiseDictionaryCallbacks: { phase: "positive", template: "PromiseDictionaryCallbacks" },
   shadowWrap: { phase: "positive", template: "ShadowWrap" },
   shadowWrapProperty: { phase: "positive", template: "ShadowWrapProperty", includes: ["propertyHelper.js"] },
+  promiseDictionaryResolver: { phase: "positive", template: "PromiseDictionaryResolver" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -9396,6 +9408,7 @@ const profiles = {
   stringPatternPair: { phase: "positive", template: "StringPatternPair" },
   stringPatternDirect: { phase: "positive", template: "StringPatternDirect" },
   stringReplacePlain: { phase: "positive", template: "StringReplacePlain" },
+  stringReplaceConstruct: { phase: "positive", template: "StringReplaceConstruct" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -10292,6 +10305,8 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/String/prototype/replace/S15.5.4.11_A1_T5.js","stringReplaceConstruct"],
+  ["test/built-ins/String/prototype/replace/S15.5.4.11_A1_T6.js","stringReplaceConstruct"],
   ["test/built-ins/String/prototype/replace/S15.5.4.11_A1_T2.js","stringReplacePlain"],
   ["test/built-ins/String/prototype/replace/S15.5.4.11_A1_T4.js","stringReplacePlain"],
   ["test/built-ins/String/prototype/replace/S15.5.4.11_A1_T7.js","stringReplacePlain"],
