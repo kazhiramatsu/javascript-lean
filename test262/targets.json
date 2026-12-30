@@ -54710,5 +54710,16 @@
   ],
   "smAsyncString": [
     "test/staging/sm/async-functions/toString.js"
+  ],
+  "intlPrototypeTaint": [
+    "test/intl402/Collator/taint-Object-prototype.js",
+    "test/intl402/DateTimeFormat/taint-Object-prototype-date-time-components.js",
+    "test/intl402/DateTimeFormat/taint-Object-prototype-dayPeriod.js",
+    "test/intl402/DateTimeFormat/taint-Object-prototype-fractionalSecondDigits.js",
+    "test/intl402/DateTimeFormat/taint-Object-prototype.js",
+    "test/intl402/NumberFormat/taint-Object-prototype.js",
+    "test/intl402/constructors-taint-Object-prototype-2.js",
+    "test/intl402/constructors-taint-Object-prototype.js",
+    "test/intl402/default-locale-is-canonicalized.js"
   ]
 }

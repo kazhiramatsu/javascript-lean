@@ -197,6 +197,10 @@ export function markdown(summary, series, pages) {
       "**" + format(summary.testOptionsData.files) + " files** (" + format(summary.testOptionsData.variants) +
       " variants) require checked collation defaults, optional key support or date and time pattern constraints for testOption.", "",
     ] : []),
+    ...(summary.prototypeTaintData?.files ? [
+      "**" + format(summary.prototypeTaintData.files) + " files** (" + format(summary.prototypeTaintData.variants) +
+      " variants) use a verified short canonical default locale and stable lookup results when the setter probes call Intl constructors.", "",
+    ] : []),
     ...(summary.numeralData?.files ? [
       "**" + format(summary.numeralData.files) + " files** (" + format(summary.numeralData.variants) +
       " variants) assume [English numbering data](../../test262/README.md#english-numbering-data). " +

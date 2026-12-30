@@ -43,6 +43,8 @@ def summaryAndTools:
   and .summary.groupingData == (.profiles.intlGrouping | {files,variants})
   and .summary.testOptionsData == {files:4,variants:8}
   and .summary.testOptionsData == (.profiles.intlTestOptions | {files,variants})
+  and .summary.prototypeTaintData == {files:9,variants:18}
+  and .summary.prototypeTaintData == (.profiles.intlPrototypeTaint | {files,variants})
   and .summary.numeralData == {files:6,variants:12}
   and .summary.numeralData.files == .profiles.intlNumeral.files
   and .summary.numeralData.variants == .profiles.intlNumeral.variants
@@ -1556,6 +1558,7 @@ def functionsAndEnvironments:
   and .profiles.intlLocaleShapes.files >= 5 and .profiles.intlLocaleShapes.variants == 2 * .profiles.intlLocaleShapes.files
   and .profiles.intlLocaleTraps.files >= 2 and .profiles.intlLocaleTraps.variants == 2 * .profiles.intlLocaleTraps.files
   and .profiles.intlIgnored.files >= 3 and .profiles.intlIgnored.variants == 2 * .profiles.intlIgnored.files
+  and .profiles.intlPrototypeTaint.files >= 9 and .profiles.intlPrototypeTaint.variants == 2 * .profiles.intlPrototypeTaint.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files

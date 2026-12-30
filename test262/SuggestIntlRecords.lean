@@ -5,6 +5,7 @@ import Test262IntlTestOptions
 import Test262IntlLocaleShapes
 import Test262IntlLocaleTraps
 import Test262IntlIgnored
+import Test262IntlPrototypeTaint
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -69,6 +70,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlLocaleTraps.lexAll body | none
     let xs ← IntlLocaleTraps.parse ts
     guard (IntlLocaleTraps.verify xs)
+    return kind
+  | ["intlPrototypeTaint"] => do
+    guard (headerOK header)
+    let .ok ts := IntlPrototypeTaint.lexAll body | none
+    let xs ← IntlPrototypeTaint.parse ts
+    guard (IntlPrototypeTaint.verify xs)
     return kind
   | ["intlIgnored"] => do
     guard (headerOK header)
