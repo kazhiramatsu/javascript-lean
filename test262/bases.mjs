@@ -236,6 +236,7 @@ const groups = {
   ReplayTemporalCalendarClock: ["TemporalCalendarClock"],
   ReplayTemporalValueOf: ["TemporalValueOf"],
   ReplayTemporalJsonRender: ["TemporalJsonRender"],
+  ReplayTemporalStringPrecision: ["TemporalStringPrecision"],
   ReplayTemporalPrecision: ["TemporalPrecision","TemporalPrecisionHelper","TemporalPrecisionCompare"],
   ReplayGlobalVisibility: ["GlobalVisibility","GlobalVisibilityEval"],
   ReplayIteratorZipBasic: ["IteratorZipBasic"],
