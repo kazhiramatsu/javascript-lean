@@ -52726,5 +52726,41 @@
   "intlCanonicalEffectsArray": [
     "test/intl402/Intl/getCanonicalLocales/locales-is-not-a-string.js",
     "test/intl402/Intl/getCanonicalLocales/to-string.js"
+  ],
+  "regExpOwnGroups": [
+    "test/built-ins/RegExp/match-indices/indices-groups-object.js",
+    "test/built-ins/RegExp/named-groups/groups-object.js"
+  ],
+  "temporalCalendarRender": [
+    "test/intl402/Temporal/PlainDate/prototype/toJSON/calendarname.js",
+    "test/intl402/Temporal/PlainDate/prototype/toString/calendarname-always.js",
+    "test/intl402/Temporal/PlainDate/prototype/toString/calendarname-auto.js",
+    "test/intl402/Temporal/PlainDate/prototype/toString/calendarname-critical.js",
+    "test/intl402/Temporal/PlainDate/prototype/toString/calendarname-never.js",
+    "test/intl402/Temporal/PlainDate/prototype/toString/calendarname-undefined.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/toJSON/calendarname.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/toString/calendarname-always.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/toString/calendarname-auto.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/toString/calendarname-critical.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/toString/calendarname-never.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/toString/calendarname-undefined.js",
+    "test/intl402/Temporal/PlainMonthDay/prototype/toJSON/calendarname.js",
+    "test/intl402/Temporal/PlainMonthDay/prototype/toString/calendarname-always.js",
+    "test/intl402/Temporal/PlainMonthDay/prototype/toString/calendarname-auto.js",
+    "test/intl402/Temporal/PlainMonthDay/prototype/toString/calendarname-critical.js",
+    "test/intl402/Temporal/PlainMonthDay/prototype/toString/calendarname-never.js",
+    "test/intl402/Temporal/PlainMonthDay/prototype/toString/calendarname-undefined.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/toJSON/calendarname.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/toString/calendarname-always.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/toString/calendarname-auto.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/toString/calendarname-critical.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/toString/calendarname-never.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/toString/calendarname-undefined.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/toJSON/calendarname.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/toString/calendarname-always.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/toString/calendarname-auto.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/toString/calendarname-critical.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/toString/calendarname-never.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/toString/calendarname-undefined.js"
   ]
 }

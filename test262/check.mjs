@@ -81,6 +81,7 @@ import { calendarClockSite } from "./temporal-calendar-clock.mjs";
 import { valueOfSite } from "./temporal-value-of.mjs";
 import { jsonRenderSite } from "./temporal-json-render.mjs";
 import { stringPrecisionSite } from "./temporal-string-precision.mjs";
+import { calendarRenderSite } from "./temporal-calendar-render.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -5601,8 +5602,18 @@ const modules = [
   "Test262IntlCanonicalEffectsSyntax", "Test262IntlCanonicalEffectsRead",
   "Test262IntlCanonicalEffectsReject", "Test262IntlCanonicalEffectsRun",
   "Test262IntlCanonicalEffects",
+  "Test262RegExpOwnGroupsDictionary", "Test262RegExpOwnGroupsValue", "Test262RegExpOwnGroupsRun",
+  "Test262RegExpOwnGroupsCheckpoint", "Test262RegExpOwnGroupsRead", "Test262RegExpOwnGroups",
+  "ObjectTemporalCalendarRenderStyle", "Test262TemporalCalendarRenderSyntax",
+  "Test262TemporalCalendarRenderCreate", "Test262TemporalCalendarRenderOptions",
+  "Test262TemporalCalendarRenderCall", "Test262TemporalCalendarRenderTable",
+  "Test262TemporalCalendarRenderRun", "Test262TemporalCalendarRenderRead",
+  "Test262TemporalCalendarRender",
 ];
 const checks = [
+  "Test262TemporalCalendarRenderTests",
+  "Test262RegExpOwnGroupsAudit", "Test262RegExpOwnGroupsBoundary", "Test262RegExpOwnGroupsOrdinary",
+  "Test262RegExpOwnGroupsWrong",
   "Test262IntlCanonicalEffectsTests",
   "Test262TargetSuperTests",
   "Test262RegExpResultProbeAudit", "Test262RegExpResultProbeBoundary",
@@ -9077,6 +9088,7 @@ const profiles = {
   temporalValueOf: { phase: "positive", template: "TemporalValueOf" },
   temporalJsonRender: { phase: "positive", template: "TemporalJsonRender" },
   temporalStringPrecision: { phase: "positive", template: "TemporalStringPrecision" },
+  temporalCalendarRender: { phase: "positive", template: "TemporalCalendarRender" },
   temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
   temporalPrecisionCompare: { phase: "positive", template: "TemporalPrecisionCompare", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
@@ -9940,6 +9952,7 @@ const profiles = {
   regExpReferences: { phase: "positive", template: "RegExpReferences", includes: ["compareArray.js"] },
   regExpPairKeys: { phase: "positive", template: "RegExpPairKeys", includes: ["compareArray.js"] },
   regExpResultProbe: { phase: "positive", template: "RegExpResultProbe", includes: ["propertyHelper.js"] },
+  regExpOwnGroups: { phase: "positive", template: "RegExpOwnGroups", includes: ["propertyHelper.js"] },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -11110,6 +11123,8 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/RegExp/match-indices/indices-groups-object.js","regExpOwnGroups"],
+  ["test/built-ins/RegExp/named-groups/groups-object.js","regExpOwnGroups"],
   ["test/built-ins/RegExp/match-indices/indices-groups-object-undefined.js","regExpResultProbe"],
   ["test/built-ins/RegExp/match-indices/indices-property.js","regExpResultProbe"],
   ["test/built-ins/RegExp/match-indices/indices-array-unicode-property-names.js","regExpPairKeys"],
@@ -11673,6 +11688,7 @@ const integrityTargets = new Map([
 ]);
 const integrityProfiles = new Set(integrityTargets.values());
 const patternFeatures = new Map([
+  ["regExpOwnGroups",["regexp-named-groups"]],
   ["regExpResultProbe",["regexp-match-indices"]],
   ["regExpPairKeys",["regexp-named-groups","regexp-match-indices"]],
   ["regExpReferences",["regexp-named-groups"]],
@@ -11793,7 +11809,8 @@ export function route(row, profile) {
       assert.deepEqual(row.modes,modes(flags),row.path);
     } else if (patternFeatures.has(profile)) {
       assert.deepEqual(row.flags,profile === "regExpCharacterClasses" ? ["generated"] : [],row.path);
-      const features = profile === "regExpResultProbe" && row.path.endsWith("/indices-groups-object-undefined.js")
+      const features = (profile === "regExpOwnGroups" && row.path.endsWith("/indices-groups-object.js")) ||
+        (profile === "regExpResultProbe" && row.path.endsWith("/indices-groups-object-undefined.js"))
         ? ["regexp-named-groups","regexp-match-indices"]
         : profile === "regExpPairKeys" && row.path.endsWith("/duplicate-names-match-indices.js")
         ? ["regexp-duplicate-named-groups","regexp-match-indices"]
@@ -12448,7 +12465,8 @@ export function route(row, profile) {
     return;
   }
   assert.ok(row.flags.every(f => ["onlyStrict", "noStrict", "generated"].includes(f)), row.path);
-  const helpers = profiles[profile].includes ?? [];
+  const helpers = profile === "regExpOwnGroups" && row.path.endsWith("/indices-groups-object.js")
+    ? ["propertyHelper.js","compareArray.js"] : profiles[profile].includes ?? [];
   assert.deepEqual(row.harness, ["assert.js", "sta.js", ...helpers], row.path);
   assert.deepEqual(row.includes, helpers, row.path);
   assert.deepEqual(row.modes, modes(row.flags), row.path);
@@ -14216,6 +14234,7 @@ export function selectorFor(kind) {
   if (kind === "temporalValueOf") return "test262/SuggestPrecision.lean";
   if (kind === "temporalJsonRender") return "test262/SuggestPrecision.lean";
   if (kind === "temporalStringPrecision") return "test262/SuggestPrecision.lean";
+  if (kind === "temporalCalendarRender") return "test262/SuggestPrecision.lean";
   if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPrecisionCompare" || kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
@@ -16596,6 +16615,12 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     }
     if (stringPrecisionSite(row.path)) {
       const {profile} = stringPrecisionSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (calendarRenderSite(row.path)) {
+      const {profile} = calendarRenderSite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;

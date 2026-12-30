@@ -48,6 +48,7 @@ import { calendarClockSite, observeCalendarClock } from "./temporal-calendar-clo
 import { valueOfSite, observeValueOf } from "./temporal-value-of.mjs";
 import { jsonRenderSite, observeJsonRender } from "./temporal-json-render.mjs";
 import { stringPrecisionSite, observeStringPrecision } from "./temporal-string-precision.mjs";
+import { calendarRenderSite, observeCalendarRender } from "./temporal-calendar-render.mjs";
 import { precisionSite, observePrecision } from "./temporal-precision.mjs";
 import { durationOperandSite, observeDurationOperand } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite, observeFractionalFields } from "./temporal-fractional-fields.mjs";
@@ -128,6 +129,7 @@ const profiles = {
   temporalValueOf: [],
   temporalJsonRender: [],
   temporalStringPrecision: [],
+  temporalCalendarRender: [],
   temporalPrecision: [],
   temporalPrecisionHelper: ["temporalHelpers.js"],
   temporalPrecisionCompare: ["compareArray.js","temporalHelpers.js"],
@@ -307,6 +309,10 @@ export function temporalMetadata(row,profile) {
     assert.deepEqual(row.features,site.features,path);
   } else if (stringPrecisionSite(path) || profile === "temporalStringPrecision") {
     const site = stringPrecisionSite(path);
+    assert.equal(site?.profile,profile,path);
+    assert.deepEqual(row.features,site.features,path);
+  } else if (calendarRenderSite(path) || profile === "temporalCalendarRender") {
+    const site = calendarRenderSite(path);
     assert.equal(site?.profile,profile,path);
     assert.deepEqual(row.features,site.features,path);
   } else if (precisionSite(path) || profile === "temporalPrecisionCompare" || profile === "temporalPrecision" || profile === "temporalPrecisionHelper") {
@@ -643,6 +649,7 @@ if (process.argv[1] === entry) {
           if (item.profile === "temporalValueOf") observeValueOf(row,script,initialized(row));
           if (item.profile === "temporalJsonRender") observeJsonRender(row,script,initialized(row));
           if (item.profile === "temporalStringPrecision") observeStringPrecision(row,script,initialized(row));
+          if (item.profile === "temporalCalendarRender") observeCalendarRender(row,script,initialized(row));
           if (item.profile === "temporalUnitOrder") observeUnitOrder(row,script,initialized(row));
           if (["temporalPrecision","temporalPrecisionHelper","temporalPrecisionCompare"].includes(item.profile))
             observePrecision(row,script,initialized(row));
