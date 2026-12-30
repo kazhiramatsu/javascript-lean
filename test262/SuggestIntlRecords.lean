@@ -2,8 +2,6 @@ import Test262IntlOptionsProjected
 import Test262IntlBoundFields
 import Test262IntlTestString
 import Test262IntlTestOptions
-import Test262IntlLocaleShapes
-import Test262IntlLocaleTraps
 import Test262IntlIgnored
 import Test262IntlPrototypeTaint
 import Test262IntlDisplayCode
@@ -65,13 +63,6 @@ import Test262IntlPluralTaint
 import Test262IntlPluralProperties
 import Test262IntlPluralData
 import Test262IntlPluralFrench
-import Test262IntlLocaleConvert
-import Test262IntlLocaleDirection
-import Test262IntlLocaleGetterOrder
-import Test262IntlLocaleNumerals
-import Test262IntlLocaleLookup
-import Test262IntlLocaleLikely
-import Test262IntlLocaleLegacy
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -124,18 +115,6 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlTestOptions.lexAll body | none
     let xs ← IntlTestOptions.parse ts
     guard (IntlTestOptions.verify xs)
-    return kind
-  | ["intlLocaleShapes"] => do
-    guard (headerOK header)
-    let .ok ts := IntlLocaleShapes.lexAll body | none
-    let xs ← IntlLocaleShapes.parse ts
-    guard (IntlLocaleShapes.verify xs)
-    return kind
-  | ["intlLocaleTraps"] => do
-    guard (headerOK header)
-    let .ok ts := IntlLocaleTraps.lexAll body | none
-    let xs ← IntlLocaleTraps.parse ts
-    guard (IntlLocaleTraps.verify xs)
     return kind
   | ["intlPrototypeTaint"] => do
     guard (headerOK header)
@@ -558,66 +537,6 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlPluralFrench.lexAll body | none
     let xs ← IntlPluralFrench.parse ts
     guard (IntlPluralFrench.verify xs)
-    return kind
-  | ["intlLocaleConvert"] => do
-    guard (headerOK header)
-    let .ok ts := IntlLocaleConvert.lexAll body | none
-    let xs ← IntlLocaleConvert.parse ts
-    guard (IntlLocaleConvert.verify xs)
-    return kind
-  | ["intlLocaleDirection"] => do
-    guard (headerOK header)
-    let .ok ts := IntlLocaleDirection.lexAll body | none
-    let xs ← IntlLocaleDirection.parse ts
-    guard (IntlLocaleDirection.verify false xs)
-    return kind
-  | ["intlLocaleDirectionDifference"] => do
-    guard (headerOK header)
-    let .ok ts := IntlLocaleDirection.lexAll body | none
-    let xs ← IntlLocaleDirection.parse ts
-    guard (IntlLocaleDirection.verify true xs)
-    return kind
-  | ["intlLocaleGetterOrder"] => do
-    guard (headerOK header)
-    let .ok ts := IntlLocaleGetterOrder.lexAll body | none
-    let xs ← IntlLocaleGetterOrder.parse ts
-    guard (IntlLocaleGetterOrder.verify xs)
-    return kind
-  | ["intlLocaleNumeralsDifference"] => do
-    guard (headerOK header)
-    let .ok ts := IntlLocaleNumerals.lexAll body | none
-    let xs ← IntlLocaleNumerals.parse ts
-    guard (IntlLocaleNumerals.verify xs)
-    return kind
-  | ["intlLocaleLookup"] => do
-    guard (headerOK header)
-    let .ok ts := IntlLocaleLookup.lexAll body | none
-    let xs ← IntlLocaleLookup.parse ts
-    guard (IntlLocaleLookup.verify .fallback xs)
-    return kind
-  | ["intlLocaleLookupOrder"] => do
-    guard (headerOK header)
-    let .ok ts := IntlLocaleLookup.lexAll body | none
-    let xs ← IntlLocaleLookup.parse ts
-    guard (IntlLocaleLookup.verify .order xs)
-    return kind
-  | ["intlLocaleLookupResolve"] => do
-    guard (headerOK header)
-    let .ok ts := IntlLocaleLookup.lexAll body | none
-    let xs ← IntlLocaleLookup.parse ts
-    guard (IntlLocaleLookup.verify .resolve xs)
-    return kind
-  | ["intlLocaleLikely"] => do
-    guard (headerOK header)
-    let .ok ts := IntlLocaleLikely.lexAll body | none
-    let xs ← IntlLocaleLikely.parse ts
-    guard (IntlLocaleLikely.verify xs)
-    return kind
-  | ["intlLocaleLegacy"] => do
-    guard (headerOK header)
-    let .ok ts := IntlLocaleLegacy.lexAll body | none
-    let xs ← IntlLocaleLegacy.parse ts
-    guard (IntlLocaleLegacy.verify xs)
     return kind
   | ["intlIgnored"] => do
     guard (headerOK header)
