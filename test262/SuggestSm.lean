@@ -53,6 +53,8 @@ import Test262SmClassLoop
 import Test262SmClassCatch
 import Test262SmClassEval
 import Test262SmClassArrow
+import Test262SmClassStash
+import Test262SmSuperDispatch
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -426,6 +428,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := SmClassArrow.lex body | none
     let p ← SmClassArrow.parse ts
     guard (SmClassArrow.approved p)
+    return kind
+  | ["smClassStash"] => do
+    guard (headerOK header)
+    let .ok ts := SmClassStash.lex body | none
+    let p ← SmClassStash.parse ts
+    guard (SmClassStash.approved p)
+    return kind
+  | ["smSuperDispatch"] => do
+    guard (headerOK header)
+    let .ok ts := SmSuperDispatch.lex body | none
+    let p ← SmSuperDispatch.parse ts
+    guard (SmSuperDispatch.approved p)
     return kind
   | _ => none
 

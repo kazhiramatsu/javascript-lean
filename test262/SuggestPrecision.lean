@@ -72,6 +72,7 @@ import Test262TemporalRelativeReject
 import Test262TemporalRelativeZone
 import Test262TemporalZoneTypes
 import Test262TemporalOffsetTypes
+import Test262TemporalOffsetMismatch
 import Test262TemporalPrecision
 import Lean.Data.Json
 
@@ -582,6 +583,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TemporalOffsetTypes.lexAll body | none
     let p ← TemporalOffsetTypes.parse ts
     guard (TemporalOffsetTypes.approved p)
+    return kind
+  | ["temporalOffsetMismatch"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalOffsetMismatch.lexAll body | none
+    let p ← TemporalOffsetMismatch.parse ts
+    guard (TemporalOffsetMismatch.check p)
     return kind
   | ["temporalPrecision"] => do
     guard (headerOK header)
