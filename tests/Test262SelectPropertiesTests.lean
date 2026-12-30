@@ -12,12 +12,15 @@ def withType := "assert.sameValue(typeof Date.now,'function');verifyProperty(Dat
 def wide := "symbolDescriptor/primitiveDescriptor/intrinsicVerify/properties"
 
 example : propertyChain "properties" "" small = some "properties" := by kernel_rfl
-example : propertyChain wide "" small = some "properties" := by kernel_rfl
+theorem primaryFirst : propertyChain wide "" small = some "properties" := by kernel_rfl
 example : propertyChain "properties" "" withType = none := by kernel_rfl
 example : propertyChain "intrinsicVerify/properties" "" withType = some "intrinsicVerify" := by kernel_rfl
-example : propertyChain wide "" withType = some "intrinsicVerify" := by kernel_rfl
+theorem intrinsicFallback : propertyChain wide "" withType = some "intrinsicVerify" := by kernel_rfl
 example : propertyChain wide "run();" withType = none := by kernel_rfl
 example : propertyChain wide "" (withType ++ "mutate();") = none := by kernel_rfl
 example : propertyChain (wide ++ "/extra") "" withType = none := by kernel_rfl
 
 end JsProof.Discovery.PropertyExamples
+
+#print axioms JsProof.Discovery.PropertyExamples.primaryFirst
+#print axioms JsProof.Discovery.PropertyExamples.intrinsicFallback
