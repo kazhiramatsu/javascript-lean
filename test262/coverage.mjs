@@ -5,6 +5,7 @@ import { deferredCall, deferredCallPath, validateDeferredCall } from "./deferred
 import { exportedResource, resourceMetadata as moduleResourceMetadata } from "./module-resource.mjs";
 import { exportConflict, validateExport } from "./source-native.mjs";
 import { queueCoverage } from "./queue-proofs.mjs";
+import { globalBridgeDifferencePaths, validateGlobalBridgeDifference } from "./global-bridge-difference.mjs";
 import { timeConflict, validateTimeConflict } from "./temporal-time-designator.mjs";
 import { wideDuration, validateWideDuration } from "./temporal-duration-limit.mjs";
 import { concatProfile, concatPath, concatMetadata, concatStepPath, validateConcatStep } from "./iterator-concat.mjs";
@@ -139,6 +140,8 @@ export function differenceMetadata(row,profile) {
     assert.equal(row.path, concatLimit);
     assert.deepEqual([row.phase, row.type, row.includes, row.modes],
       ["positive", null, [], ["sloppy", "strict"]]);
+  } else if (profile === "globalBridge") {
+    validateGlobalBridgeDifference(row,profile);
   } else if (profile === "temporalTimeDesignatorHelper") {
     validateTimeConflict(row,profile);
   } else if (profile === "temporalDurationLimit") {
@@ -282,6 +285,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     divergences.variants += row.modes.length;
   }
   for (const path of byPath.keys()) {
+    assert.ok(!globalBridgeDifferencePaths.includes(path),"unexpected global declaration credit");
     assert.ok(!timeConflict(path),"unexpected ambiguous time credit");
     assert.notEqual(path,wideDuration,"unexpected large duration credit");
     assert.notEqual(path,annexNestedPath,"unexpected nested declaration credit");

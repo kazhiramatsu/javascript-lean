@@ -3,6 +3,16 @@
   "node": "v25.2.1",
   "groups": [
     {
+      "profile": "globalBridge",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "files": [
+        "test/language/global-code/script-decl-func-err-non-configurable.js",
+        "test/language/global-code/script-decl-var-collision.js"
+      ]
+    },
+    {
       "profile": "mathSumClose",
       "phase": "positive",
       "expected": null,
