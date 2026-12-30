@@ -52778,5 +52778,15 @@
   ],
   "intlCanonicalReturnProperty": [
     "test/intl402/Intl/getCanonicalLocales/returned-object-is-mutable.js"
+  ],
+  "restArguments": [
+    "test/language/rest-parameters/rest-index.js",
+    "test/language/rest-parameters/rest-parameters-apply.js",
+    "test/language/rest-parameters/rest-parameters-call.js",
+    "test/language/rest-parameters/rest-parameters-produce-an-array.js"
+  ],
+  "regExpMatchSlots": [
+    "test/built-ins/RegExp/match-indices/indices-array-matched.js",
+    "test/built-ins/RegExp/match-indices/indices-array-properties.js"
   ]
 }

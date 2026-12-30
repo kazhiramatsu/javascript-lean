@@ -326,6 +326,7 @@ const groups = {
   ReplayTargetLines: ["TargetLines"],
   ReplayTargetSuper: ["TargetSuper"],
   ReplayAsyncTargetUnary: ["AsyncTargetUnary"],
+  ReplayRestArguments: ["RestArguments"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],
@@ -1910,6 +1911,7 @@ const groups = {
   ReplayRegExpResultProbe: ["RegExpResultProbe"],
   ReplayRegExpOwnGroups: ["RegExpOwnGroups"],
   ReplayRegExpGroupOrder: ["RegExpGroupOrder"],
+  ReplayRegExpMatchSlots: ["RegExpMatchSlots"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
