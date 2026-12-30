@@ -230,6 +230,30 @@ async function screen(input, path, jobs) {
       report.caller = callerCapabilities();
       const { dateCapabilities } = await import("./date-reentry.mjs");
       const inv = inventory();
+      const { execFileSync } = await import("node:child_process");
+      const files = ["test/language/expressions/class/decorator/syntax/class-valid/decorator-member-expr-private-identifier.js","test/language/expressions/class/decorator/syntax/valid/decorator-call-expr-identifier-reference-yield.js","test/language/expressions/class/decorator/syntax/valid/decorator-call-expr-identifier-reference.js","test/language/expressions/class/decorator/syntax/valid/decorator-member-expr-decorator-member-expr.js","test/language/expressions/class/decorator/syntax/valid/decorator-member-expr-identifier-reference-yield.js","test/language/expressions/class/decorator/syntax/valid/decorator-member-expr-identifier-reference.js","test/language/expressions/class/decorator/syntax/valid/decorator-parenthesized-expr-identifier-reference-yield.js","test/language/expressions/class/decorator/syntax/valid/decorator-parenthesized-expr-identifier-reference.js","test/language/expressions/class/elements/syntax/valid/grammar-field-accessor.js","test/language/statements/class/decorator/syntax/class-valid/decorator-member-expr-private-identifier.js","test/language/statements/class/decorator/syntax/valid/class-element-decorator-call-expr-identifier-reference.js","test/language/statements/class/decorator/syntax/valid/class-element-decorator-member-expr-decorator-member-expr.js","test/language/statements/class/decorator/syntax/valid/class-element-decorator-member-expr-identifier-reference.js","test/language/statements/class/decorator/syntax/valid/class-element-decorator-parenthesized-expr-identifier-reference.js","test/language/statements/class/decorator/syntax/valid/decorator-call-expr-identifier-reference-yield.js","test/language/statements/class/decorator/syntax/valid/decorator-call-expr-identifier-reference.js","test/language/statements/class/decorator/syntax/valid/decorator-member-expr-decorator-member-expr.js","test/language/statements/class/decorator/syntax/valid/decorator-member-expr-identifier-reference-yield.js","test/language/statements/class/decorator/syntax/valid/decorator-member-expr-identifier-reference.js","test/language/statements/class/decorator/syntax/valid/decorator-parenthesized-expr-identifier-reference-yield.js","test/language/statements/class/decorator/syntax/valid/decorator-parenthesized-expr-identifier-reference.js","test/language/statements/class/elements/syntax/valid/grammar-field-accessor.js"].map(path => {
+        const row = inv.files.get(path);
+        return { path, variants:row.modes,
+          source:inv.read(row) };
+      });
+      function inspectDecorators() {
+        const { Script,createContext } = require("node:vm");
+        const evidence = [];
+        for (const {path,variants,source} of JSON.parse(require("node:fs").readFileSync(0,"utf8"))) {
+          for (const mode of variants) {
+            try {
+              new Script((mode==="strict"?'"use strict";\n':"")+source,{filename:path});
+              evidence.push({path,mode,ok:true});
+            } catch (e) {
+              evidence.push({path,mode,ok:false,message:String(e),first:e.stack.split('\n').slice(0,5)});
+            }
+          }
+        }
+        process.stdout.write(JSON.stringify({node:process.versions.node,icu:process.versions.icu,evidence}));
+      }
+      report.decoratorSyntax = [process.execPath,process.env.TEST262_TEMPORAL_NODE].map(node =>
+        JSON.parse(execFileSync(node,["-e","("+inspectDecorators.toString()+")()"],
+          {input:JSON.stringify(files),encoding:"utf8",timeout:45000})));
       report.reentry = await reentryCapabilities(inv);
       report.dateSetters = dateCapabilities(inv);
       const { tailPath, classifyTemplateTail, templateTailProfile } = await import("./template-tail.mjs");
