@@ -53838,5 +53838,11 @@
   ],
   "regExpTestCursor": [
     "test/staging/sm/RegExp/test-emptyMatch.js"
+  ],
+  "regExpTestTrailing": [
+    "test/staging/sm/RegExp/test-trailing.js"
+  ],
+  "regExpInventory": [
+    "test/staging/sm/RegExp/descriptor.js"
   ]
 }

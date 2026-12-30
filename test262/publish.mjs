@@ -872,14 +872,14 @@ export function differences(summary, rows) {
         r.modes.join(", ") + " | " + comparison + " |");
     }
   }
-  const regions = normal.filter(r => regionInfoDifference(r.path));
-  if (regions.length) {
+  const hourCycleRegions = normal.filter(r => regionInfoDifference(r.path));
+  if (hourCycleRegions.length) {
     lines.push("", "## Subdivision region and hour cycles", "",
       "The two Scripts request the English hour cycle for the subdivision gbeng. " +
       "The observed h12 differs from the h23 of the corresponding en-GB reference.", "",
       "| Upstream source | Modes | First Node.js assertion failure |",
       "| --- | --- | --- |");
-    for (const r of regions) {
+    for (const r of hourCycleRegions) {
       lines.push("| [`" + r.path.split("/").at(-1) + "`](" + link + r.path + ") | " +
         r.modes.join(", ") + " | " + intlRegionMessage(r.path) + " |");
     }

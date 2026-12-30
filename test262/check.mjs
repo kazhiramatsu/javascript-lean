@@ -6065,8 +6065,16 @@ const modules = [
   "Test262IntlRelativePhrasesUnits", "Test262IntlRelativePhrasesAuto",
   "Test262IntlRelativePhrasesChecks", "Test262IntlRelativePhrasesParse",
   "Test262IntlRelativePhrasesResult", "Test262IntlRelativePhrasesRun", "Test262IntlRelativePhrases",
+  "ObjectRegExpGreedyTail", "ObjectRegExpGreedyChunk", "Test262RegExpTestTrailingCall",
+  "Test262RegExpTestTrailingRun", "Test262RegExpTestTrailingRead", "Test262RegExpTestTrailing",
+  "Test262RegExpInventoryEntry", "Test262RegExpInventoryRun", "Test262RegExpInventoryRead",
+  "Test262RegExpInventory",
 ];
 const checks = [
+  "Test262RegExpInventoryAudit", "Test262RegExpInventoryBoundary", "Test262RegExpInventoryOrdinary",
+  "Test262RegExpInventoryWrong",
+  "Test262RegExpTestTrailingAudit", "Test262RegExpTestTrailingBoundary",
+  "Test262RegExpTestTrailingOrdinary", "Test262RegExpTestTrailingWrong",
   "Test262IntlRelativePhrasesTests",
   "Test262RegExpTestCursorAudit", "Test262RegExpTestCursorBoundary",
   "Test262RegExpTestCursorOrdinary", "Test262RegExpTestCursorWrong",
@@ -10742,6 +10750,8 @@ const profiles = {
   regExpSplitOvershoot: { phase: "positive", template: "RegExpSplitOvershoot" },
   regExpSplitInherited: { phase: "positive", template: "RegExpSplitInherited", includes: ["compareArray.js"] },
   regExpTestCursor: { phase: "positive", template: "RegExpTestCursor" },
+  regExpTestTrailing: { phase: "positive", template: "RegExpTestTrailing" },
+  regExpInventory: { phase: "positive", template: "RegExpInventory" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   tailPositionStrict: { phase: "positive", template: "TailPositionStrict", includes: ["tcoHelper.js"] },
@@ -12259,6 +12269,8 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/staging/sm/RegExp/descriptor.js","regExpInventory"],
+  ["test/staging/sm/RegExp/test-trailing.js","regExpTestTrailing"],
   ["test/staging/sm/RegExp/test-emptyMatch.js","regExpTestCursor"],
   ["test/staging/sm/RegExp/split-flags-on-obj.js","regExpSplitInherited"],
   ["test/staging/sm/RegExp/split-invalid-lastIndex.js","regExpSplitOvershoot"],
@@ -12887,6 +12899,8 @@ const integrityTargets = new Map([
 ]);
 const integrityProfiles = new Set(integrityTargets.values());
 const patternFeatures = new Map([
+  ["regExpInventory",[]],
+  ["regExpTestTrailing",[]],
   ["regExpTestCursor",[]],
   ["regExpSplitInherited",[]],
   ["regExpSplitOvershoot",[]],

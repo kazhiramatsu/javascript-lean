@@ -352,6 +352,8 @@ undefined
 - [Split with an oversized lastIndex](../lean/Test262RegExpSplitOvershoot.lean) tracks species construction, a custom matcher and the read of the final accessor before the split endpoint is clamped.
 - [Inherited split flags](../lean/Test262RegExpSplitInherited.lean) read a getter on Object.prototype, replace it with a data property and account for both sets of flags and both result arrays.
 - [Repeated RegExp tests](../lean/Test262RegExpTestCursor.lean) check stateful success and failure writes, including zero-length matches, across repeated assignments to the same binding.
+- [Greedy non-line-terminator tails](../lean/Test262RegExpTestTrailing.lean) connect RepeatMatcher to lastIndex writes on repeated strings without expanding every repetition.
+- [RegExp getter inventory](../lean/Test262RegExpInventory.lean) checks the identities of ten getters and the fresh objects returned by descriptor queries.
 - [RegExp lookbehind](../lean/ObjectRegExpDirectional.lean) preserves the original input and position while changing direction at nested assertions. Captures, backreferences and subsequent forward matching use offsets in that same UTF-16 input.
 - [RegExp character class escapes](../lean/Test262RegExpCharacterClassesRun.lean) use closed intervals for digit, word and whitespace membership. Both positive and negated classes cover ordinary, `u` and `v` patterns, including the separate UTF-16 units of non-BMP characters in ordinary mode.
 - [Date constants](../lean/Test262DateConstants.lean) check the ten dateConstants.js declarations against the year boundaries and the TimeClip limits. The harness text is bound to the source proof, with shadowed names rejected.
