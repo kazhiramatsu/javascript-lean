@@ -52833,5 +52833,8 @@
   "regExpMatchDepth": [
     "test/built-ins/RegExp/match-indices/indices-array-non-unicode-match.js",
     "test/built-ins/RegExp/match-indices/indices-array-unicode-match.js"
+  ],
+  "restSubclass": [
+    "test/language/rest-parameters/with-new-target.js"
   ]
 }

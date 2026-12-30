@@ -331,6 +331,7 @@ const groups = {
   ReplayAsyncTargetUnary: ["AsyncTargetUnary"],
   ReplayRestArguments: ["RestArguments"],
   ReplayRestCapture: ["RestCapture"],
+  ReplayRestSubclass: ["RestSubclass"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],

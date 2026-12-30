@@ -1048,6 +1048,7 @@ def regularExpressionsAndScopes:
   and .profiles.asyncTargetUnary.files >= 1 and .profiles.asyncTargetUnary.variants == 2 * .profiles.asyncTargetUnary.files
   and .profiles.restArguments.files >= 4 and .profiles.restArguments.variants == 2 * .profiles.restArguments.files
   and .profiles.restCapture.files >= 2 and .profiles.restCapture.variants == 2 * .profiles.restCapture.files
+  and .profiles.restSubclass.files >= 1 and .profiles.restSubclass.variants == 2 * .profiles.restSubclass.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
