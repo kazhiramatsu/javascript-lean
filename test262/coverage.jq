@@ -1735,6 +1735,7 @@ def callbacksAndDescriptors:
   and .profiles.regExpExecFallback.files >= 1 and .profiles.regExpExecFallback.variants == 2 * .profiles.regExpExecFallback.files
   and .profiles.regExpExecIdentity.files >= 1 and .profiles.regExpExecIdentity.variants == 2 * .profiles.regExpExecIdentity.files
   and .profiles.regExpFrozen.files >= 1 and .profiles.regExpFrozen.variants == 2 * .profiles.regExpFrozen.files
+  and .profiles.regExpIndexCounter.files >= 1 and .profiles.regExpIndexCounter.variants == 2 * .profiles.regExpIndexCounter.files
   and .profiles.descriptorFlow.files >= 18 and .profiles.descriptorFlow.variants == 2 * .profiles.descriptorFlow.files
   and .profiles.descriptorFlowHelper.files >= 14 and .profiles.descriptorFlowHelper.variants == 2 * .profiles.descriptorFlowHelper.files
   and .profiles.statementPair.files >= 32 and .profiles.statementPair.variants == 2 * .profiles.statementPair.files
@@ -2740,6 +2741,18 @@ def arraysAndModules:
   and .profiles.asyncSpaceSloppy.files >= 8 and .profiles.asyncSpaceSloppy.files == .profiles.asyncSpaceSloppy.variants
   and .profiles.asyncSpaceStrict.files >= 8 and .profiles.asyncSpaceStrict.files == .profiles.asyncSpaceStrict.variants;
 
+def diagnosticTotals:
+  .summary.pending["Proposal difference"] == 132
+  and .summary.pending["Implementation-defined rendering"] == 28
+  and .summary.pending["Switch completion"] == 2
+  and .summary.pending["Global binding"] == 2
+  and .summary.pending["Declaration completion"] == 32
+  and .summary.pending["Enumeration order"] == 2
+  and .summary.pending["Implementation-defined approximation"] == 25
+  and .summary.pending["Host assumption"] == 117
+  and .summary.pending["Edition difference"] == 83
+  and .summary.pending["Unhandled rejection"] == 51;
+
 # Keep the mode check executable on the small set of fixture reports.
 # These are the exact alternatives permitted by the pinned source flags.
 def diagnosticModes:
@@ -2803,28 +2816,21 @@ def modesAndDiagnostics:
   and (([.diagnostics.proofs[] | {path,profile,sha256}] | sort_by(.path)) == ($findings[0] | sort_by(.path)))
   and ([.diagnostics.proofs[] | select(.profile == "dynamicDiagnostic")] | length) == 18
   and ([.diagnostics.proofs[] | select(.profile == "dynamicDiagnosticSloppy")] | length) == 4
-  and .summary.pending["Proposal difference"] == 132
   and ([.diagnostics.proofs[] | select(.profile == "classPrivateClosedStrict")] | length) == 2
-  and .summary.pending["Implementation-defined rendering"] == 28
   and ([.diagnostics.proofs[] | select(.profile == "regExpLiteralRendering")] | length) == 6
   and ([.diagnostics.proofs[] | select(.profile == "regExpReplacementRendering")] | length) == 2
   and ([.diagnostics.proofs[] | select(.profile == "templateDisplay")] | length) == 1
   and ([.diagnostics.proofs[] | select(.profile == "regExpStatementRendering")] | length) == 6
   and ([.diagnostics.proofs[] | select(.profile == "arrowTemplate")] | length) == 1
   and ([.diagnostics.proofs[] | select(.profile == "asyncRendering")] | length) == 12
-  and .summary.pending["Switch completion"] == 2
-  and .summary.pending["Global binding"] == 2
   and ([.diagnostics.proofs[] | select(.profile == "annexDuplicate")] | length) == 2
-  and .summary.pending["Declaration completion"] == 32
   and ([.diagnostics.proofs[] | select(.profile == "annexGlobalCompletion")] | length) == 8
   and ([.diagnostics.proofs[] | select(.profile == "annexScriptCompletion")] | length) == 24
   and ([.diagnostics.proofs[] | select(.profile == "blockSwitchResult")] | length) == 2
-  and .summary.pending["Enumeration order"] == 2
   and ([.diagnostics.proofs[] | select(.profile == "proxyEnumerate")] as $cases
     | ($cases | length) == 1 and ($cases | all(.modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$")))))
   and ([.diagnostics.proofs[] | select(.profile == "forInResize")] | length) == 1
-  and .summary.pending["Implementation-defined approximation"] == 25
   and ([.diagnostics.proofs[] | select(.profile == "mathApprox")] as $cases
     | ($cases | length) == 4 and all($cases[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
@@ -2908,7 +2914,6 @@ def modesAndDiagnostics:
     | ($exp | length) == 2 and all($exp[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "sineAccuracyDiagnostic")] | length) == 1
-  and .summary.pending["Host assumption"] == 116
   and ([.diagnostics.proofs[] | select(.profile == "intlMissing")] | length) == 1
   and ([.diagnostics.proofs[] | select(.profile == "dateClockPair")] as $cases
     | ($cases | length) == 1 and all($cases[]; .modes == ["sloppy","strict"]
@@ -3061,7 +3066,6 @@ def modesAndDiagnostics:
   and ([.diagnostics.proofs[] | select(.profile == "iteratorDraftLimit")] | length) == 2
   and ([.diagnostics.proofs[] | select(.profile == "regExpPairEdition")] | length) == 2
   and ([.diagnostics.proofs[] | select(.profile == "regExpPairEditionArray")] | length) == 2
-  and .summary.pending["Edition difference"] == 83 and .summary.pending["Unhandled rejection"] == 51
   and ([.diagnostics.proofs[] | select(.profile == "asyncChainRejected")] | length) == 1
   and ([.diagnostics.proofs[] | select(.profile == "arraySortShort")] | length) == 1
   and ([.diagnostics.proofs[] | select(.profile == "activationRejected")] | length) == 1
@@ -3123,7 +3127,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 13801 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 13815 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1
@@ -3223,6 +3227,7 @@ and (callbacksAndDescriptors or error("Test262 coverage gate failed in callbacks
 and (typedArraysAndOperators or error("Test262 coverage gate failed in typedArraysAndOperators"))
 and (textAndBuiltins or error("Test262 coverage gate failed in textAndBuiltins"))
 and (arraysAndModules or error("Test262 coverage gate failed in arraysAndModules"))
+and (diagnosticTotals or error("Test262 coverage gate failed in diagnosticTotals"))
 and (diagnosticModes or error("Test262 coverage gate failed in diagnosticModes"))
 and (modesAndDiagnostics or error("Test262 coverage gate failed in modesAndDiagnostics"))
 and (comparisonsAndAudits or error("Test262 coverage gate failed in comparisonsAndAudits"))

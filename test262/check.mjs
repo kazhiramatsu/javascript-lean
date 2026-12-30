@@ -5903,8 +5903,13 @@ const modules = [
   "Test262IntlDigitOptionsRead", "Test262IntlDigitOptionsRun", "Test262IntlDigitOptions",
   "Test262AnnexEscapeHooksObject", "Test262AnnexEscapeHooksCalls", "Test262AnnexEscapeHooksProgram",
   "Test262AnnexEscapeHooksRead", "Test262AnnexEscapeHooks",
+  "Test262RegExpIndexCounterUpdate", "Test262RegExpIndexCounterValue",
+  "Test262RegExpIndexCounterRealm", "Test262RegExpIndexCounterStep", "Test262RegExpIndexCounterRun",
+  "Test262RegExpIndexCounterScan", "Test262RegExpIndexCounterRead", "Test262RegExpIndexCounter",
 ];
 const checks = [
+  "Test262RegExpIndexCounterAudit", "Test262RegExpIndexCounterBoundary",
+  "Test262RegExpIndexCounterOrdinary", "Test262RegExpIndexCounterWrong",
   "Test262AnnexEscapeHooksTests",
   "Test262IntlDigitOptionsTests",
   "Test262RegExpFrozenAudit", "Test262RegExpFrozenBoundary", "Test262RegExpFrozenOrdinary",
@@ -10471,6 +10476,7 @@ const profiles = {
   regExpExecFallback: { phase: "positive", template: "RegExpExecFallback" },
   regExpExecIdentity: { phase: "positive", template: "RegExpExecIdentity" },
   regExpFrozen: { phase: "positive", template: "RegExpFrozen" },
+  regExpIndexCounter: { phase: "positive", template: "RegExpIndexCounter" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -11882,6 +11888,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/staging/sm/RegExp/exec-lastIndex-ToInteger.js","regExpIndexCounter"],
   ["test/staging/sm/RegExp/lastIndex-nonwritable.js","regExpFrozen"],
   ["test/staging/sm/RegExp/RegExpExec-return.js","regExpExecIdentity"],
   ["test/staging/sm/RegExp/RegExpExec-exec.js","regExpExecFallback"],
@@ -12492,6 +12499,7 @@ const integrityTargets = new Map([
 ]);
 const integrityProfiles = new Set(integrityTargets.values());
 const patternFeatures = new Map([
+  ["regExpIndexCounter",[]],
   ["regExpFrozen",[]],
   ["regExpExecIdentity",[]],
   ["regExpExecFallback",[]],

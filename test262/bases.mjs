@@ -1995,6 +1995,7 @@ const groups = {
   ReplayRegExpExecFallback: ["RegExpExecFallback"],
   ReplayRegExpExecIdentity: ["RegExpExecIdentity"],
   ReplayRegExpFrozen: ["RegExpFrozen"],
+  ReplayRegExpIndexCounter: ["RegExpIndexCounter"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
