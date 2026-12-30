@@ -54908,5 +54908,34 @@
   "intlDateZone": [
     "test/intl402/DateTimeFormat/prototype/resolvedOptions/offset-timezone-basic.js",
     "test/intl402/DateTimeFormat/prototype/resolvedOptions/offset-timezone-change.js"
+  ],
+  "smGeneratorRows": [
+    "test/staging/sm/generators/regress-366941.js"
+  ],
+  "stringDefaultHint": [
+    "test/staging/sm/String/defaultvalue.js"
+  ],
+  "intlDateStyle": [
+    "test/intl402/DateTimeFormat/constructor-options-dateStyle-valid.js",
+    "test/intl402/DateTimeFormat/constructor-options-timeStyle-valid.js"
+  ],
+  "intlDateStylePattern": [
+    "test/intl402/DateTimeFormat/constructor-options-dayPeriod-valid.js",
+    "test/intl402/DateTimeFormat/constructor-options-fractionalSecondDigits-valid.js",
+    "test/intl402/DateTimeFormat/constructor-options-timeZoneName-valid.js"
+  ],
+  "temporalConstructorInfinity": [
+    "test/built-ins/Temporal/Duration/infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/Duration/negative-infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/PlainDate/infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/PlainDate/negative-infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/PlainDateTime/infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/PlainDateTime/negative-infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/PlainMonthDay/infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/PlainMonthDay/negative-infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/PlainTime/infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/PlainTime/negative-infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/PlainYearMonth/infinity-throws-rangeerror.js",
+    "test/built-ins/Temporal/PlainYearMonth/negative-infinity-throws-rangeerror.js"
   ]
 }
