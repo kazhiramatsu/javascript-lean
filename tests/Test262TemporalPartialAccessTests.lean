@@ -39,6 +39,7 @@ end JsProof.Test262.TemporalPartialAccess.Examples
 #print axioms JsProof.Test262.TemporalPartialAccess.Outside.before
 #print axioms JsProof.Test262.TemporalPartialAccess.Outside.keep
 #print axioms JsProof.Test262.TemporalPartialAccess.replaced
+#print axioms JsProof.Test262.TemporalPartialAccess.configure
 #print axioms JsProof.Test262.TemporalPartialAccess.define
 #print axioms JsProof.Test262.TemporalPartialAccess.Changed.reject
 #print axioms JsProof.Test262.TemporalPartialAccess.Live.more

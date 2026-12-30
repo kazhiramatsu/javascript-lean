@@ -63,6 +63,7 @@ import { intlDurationMixedSite } from "./intl-duration-mixed.mjs";
 import { intlPluralBigIntDifferenceSite } from "./intl-plural-exact.mjs";
 import { intlPluralDecimalDifferenceSite } from "./intl-plural-decimal-difference.mjs";
 import { intlLocaleDirectionDifferenceSite } from "./intl-locale-direction.mjs";
+import { intlLocaleNumeralsDifferenceSite } from "./intl-locale-numerals.mjs";
 import { intlDurationSplitSite } from "./intl-duration-split.mjs";
 import { intlDurationPrecisionSite } from "./intl-duration-clock.mjs";
 import { intlDurationSeparatorSite } from "./intl-duration-digital.mjs";
@@ -1214,6 +1215,13 @@ export function differences(summary, rows) {
     for (const r of intlLocaleDirectionDifference)
       lines.push("- [" + r.path.split("/").slice(-2).join("/") + "](" + link + r.path + ")");
   }
+  const intlLocaleNumeralsDifference = normal.filter(r => intlLocaleNumeralsDifferenceSite(r.path));
+  if (intlLocaleNumeralsDifference.length) {
+    lines.push("", "## Numbering systems in use", "",
+      "The [pinned test](https://github.com/tc39/test262/commit/44cb9212bee64bec2775f53af2c988662818eb66) targets [a draft](https://github.com/tc39/ecma402/pull/1074) that includes additional numbering systems used in a region. Under the modeled data the pinned engine agrees with [ECMA-402 (2026)](https://tc39.es/ecma402/2026/#sec-numberingsystemsoflocale), which returns the first system. Its third assertion therefore fails on Arabic after two successes.", "");
+    for (const r of intlLocaleNumeralsDifference)
+      lines.push("- [" + r.path.split("/").slice(-2).join("/") + "](" + link + r.path + ")");
+  }
   for (const r of normal.filter(r => intlDurationSplitSite(r.path))) {
     lines.push("", "## Split duration fields at the last valid nanosecond", "",
       "The [split-field test](" + link + r.path + ") checks both signs and 21 ways of decomposing the limit. " +
@@ -1358,7 +1366,7 @@ export function differences(summary, rows) {
     if (stackAccessProfile(r.path) || typedImmutableUint8Profile(r.path) || uint8LimitDifference(r.path) || r.path === emptySharedPath || r.path === atomicLockFreePath || r.path === annexNestedPath || exportedResource(r.path) || atomicCapturedProfile(r.path) || atomicRevalidateDifference(r.path) || withResizeDifference(r.path) || deferredCallPath(r.path) || r.path === bindingPath || r.path === typedPath ||
         r.path === shadowOrdinaryPath || r.path === shadowExportPath || r.path === usingConstantDifference || r.path === disposeDifference || emptyEraConflict(r.path) || fallbackConflict(r.path) || r.path === wideDuration || r.path === superOrderPath || classLabelDifferences.includes(r.path) || globalBridgeDifferencePaths.includes(r.path) || timeConflict(r.path) || r.path === fallbackRealm || r.path === repeatedMonth || zoneConflict(r.path) || r.path === concatStepPath || r.path === uninitializedDelete || allDatePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
         regExpBufferDifferences.includes(r.path) || legacyRegExpDifferences.includes(r.path) || r.path === concatLimit || environmentChange(r.path) || keyProfile(r.path) || changedProperty(r.path) ||
-        publicationPath(r.path) || tailPositionPath(r.path) || callTailPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || mathSumProfile(r.path) || regionInfoDifference(r.path) || serviceDifference(r.path) || catalogZoneDifference(r.path) || intlDurationMixedSite(r.path) || intlPluralBigIntDifferenceSite(r.path) || intlPluralDecimalDifferenceSite(r.path) || intlLocaleDirectionDifferenceSite(r.path) || intlDurationSplitSite(r.path) || intlDurationPrecisionSite(r.path) || intlDurationSeparatorSite(r.path) || intlDateOffsetDifferenceSite(r.path) || intlKeywordDifferenceSite(r.path) || intlTagAliasProfile(r.path) === "intlTagAliasYes" || unicodeAliasDifference(r.path) || firstDayDifference(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || decoratorProfile(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
+        publicationPath(r.path) || tailPositionPath(r.path) || callTailPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || mathSumProfile(r.path) || regionInfoDifference(r.path) || serviceDifference(r.path) || catalogZoneDifference(r.path) || intlDurationMixedSite(r.path) || intlPluralBigIntDifferenceSite(r.path) || intlPluralDecimalDifferenceSite(r.path) || intlLocaleDirectionDifferenceSite(r.path) || intlLocaleNumeralsDifferenceSite(r.path) || intlDurationSplitSite(r.path) || intlDurationPrecisionSite(r.path) || intlDurationSeparatorSite(r.path) || intlDateOffsetDifferenceSite(r.path) || intlKeywordDifferenceSite(r.path) || intlTagAliasProfile(r.path) === "intlTagAliasYes" || unicodeAliasDifference(r.path) || firstDayDifference(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || decoratorProfile(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
         proxyWithDiagnostics.has(r.path)) continue;
     const name = r.path.split("/").slice(2).join("/");
     assert.match(name, /^(expressions|statements)\/class\/elements\/escaped-(get|set)-field-asi-before-[a-z-]+\.js$/);

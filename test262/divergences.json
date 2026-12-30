@@ -1913,6 +1913,15 @@
         "test/intl402/Locale/prototype/getTextInfo/script-subtag-missing.js",
         "test/intl402/Locale/prototype/getTextInfo/script-unregistered-or-privateuse.js"
       ]
+    },
+    {
+      "profile": "intlLocaleNumeralsDifference",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "files": [
+        "test/intl402/Locale/prototype/getNumberingSystems/selected-outputs.js"
+      ]
     }
   ],
   "noDiagnostic": [

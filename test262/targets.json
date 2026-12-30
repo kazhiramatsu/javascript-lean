@@ -55045,6 +55045,7 @@
   "intlPluralBigIntDifference": [],
   "intlPluralDecimalDifference": [],
   "intlLocaleDirectionDifference": [],
+  "intlLocaleNumeralsDifference": [],
   "intlDurationSplit": [],
   "smStrictFormals": [
     "test/staging/sm/strict/13.1.js",
@@ -56053,5 +56054,13 @@
   "intlLocaleDirection": [
     "test/intl402/Locale/prototype/getTextInfo/script-subtag-present.js",
     "test/intl402/Locale/prototype/maximize/language-subtag-with-more-than-three-letters.js"
+  ],
+  "temporalCalendarObject": [
+    "test/built-ins/Temporal/PlainDate/prototype/withCalendar/calendar-temporal-object.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/withCalendar/calendar-temporal-object.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/withCalendar/calendar-temporal-object.js"
+  ],
+  "smSuperSequence": [
+    "test/staging/sm/class/superPropOrdering.js"
   ]
 }
