@@ -2,9 +2,10 @@
 # Every group runs against the same receipt and must succeed.
 def summaryAndTools:
   def temporalGroup:
-    startswith("temporal") or . == "intlDurationTemporal" or . == "intlDurationTemporalParts";
+    startswith("temporal") or . == "intlDurationTemporal" or . == "intlDateKind" or . == "intlDurationTemporalParts";
   def temporalProgram:
     startswith("test/built-ins/Temporal/") or startswith("test/intl402/Temporal/") or startswith("test/built-ins/Date/prototype/toTemporalInstant/") or
+    test("^test/intl402/DateTimeFormat/prototype/(formatRange|formatRangeToParts)/(fails-on-distinct-temporal-types|to-datetime-formattable-with-different-arg-kinds)[.]js$") or
     test("^test/intl402/DurationFormat/prototype/(format|formatToParts)/(taint-temporal-duration-prototype|temporal-duration-(object|string)-arg)[.]js$");
   .schema == "js-lean.test262/1" and .ok and .threads == 1
   and .lean == "4.37.1" and .node == "v25.2.1"
@@ -82,6 +83,8 @@ def summaryAndTools:
   and .summary.durationTemporal.files == (.profiles.intlDurationTemporal.files + .profiles.intlDurationTemporalParts.files)
   and .summary.durationComponents == {files:4,variants:8}
   and .summary.durationComponents == (.profiles.intlDurationComponents | {files,variants})
+  and .summary.dateKind == {files:4,variants:8}
+  and .summary.dateKind.files == .profiles.intlDateKind.files
   and .summary.durationDigital == {files:4,variants:8}
   and .summary.durationDigital == (.profiles.intlDurationDigital | {files,variants})
   and .summary.numeralData == {files:6,variants:12}
@@ -1395,6 +1398,7 @@ def regularExpressionsAndScopes:
   and .profiles.smStrictLength.files >= 1 and .profiles.smStrictLength.variants == 2 * .profiles.smStrictLength.files
   and .profiles.smStrictRebind.files >= 1 and .profiles.smStrictRebind.variants == 2 * .profiles.smStrictRebind.files
   and .profiles.smStrictEval.files >= 1 and .profiles.smStrictEval.variants == 2 * .profiles.smStrictEval.files
+  and .profiles.smStrictOrigin.files >= 1 and .profiles.smStrictOrigin.variants == 2 * .profiles.smStrictOrigin.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -1698,6 +1702,7 @@ def functionsAndEnvironments:
   and .profiles.intlDurationTemporal.files >= 3 and .profiles.intlDurationTemporal.variants == 2 * .profiles.intlDurationTemporal.files
   and .profiles.intlDurationTemporalParts.files >= 3 and .profiles.intlDurationTemporalParts.variants == 2 * .profiles.intlDurationTemporalParts.files
   and .profiles.intlDurationComponents.files >= 4 and .profiles.intlDurationComponents.variants == 2 * .profiles.intlDurationComponents.files
+  and .profiles.intlDateKind.files >= 4 and .profiles.intlDateKind.variants == 2 * .profiles.intlDateKind.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files

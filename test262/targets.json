@@ -55379,5 +55379,14 @@
     "test/built-ins/Temporal/Duration/prototype/total/relativeto-propertybag-timezone-string-leap-second.js",
     "test/built-ins/Temporal/Duration/prototype/total/relativeto-propertybag-timezone-string-year-zero.js",
     "test/built-ins/Temporal/Duration/prototype/total/relativeto-propertybag-timezone-string.js"
+  ],
+  "smStrictOrigin": [
+    "test/staging/sm/strict/10.4.2.js"
+  ],
+  "intlDateKind": [
+    "test/intl402/DateTimeFormat/prototype/formatRange/fails-on-distinct-temporal-types.js",
+    "test/intl402/DateTimeFormat/prototype/formatRange/to-datetime-formattable-with-different-arg-kinds.js",
+    "test/intl402/DateTimeFormat/prototype/formatRangeToParts/fails-on-distinct-temporal-types.js",
+    "test/intl402/DateTimeFormat/prototype/formatRangeToParts/to-datetime-formattable-with-different-arg-kinds.js"
   ]
 }
