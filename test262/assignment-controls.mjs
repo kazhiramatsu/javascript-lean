@@ -671,6 +671,7 @@ export function compareAssignments(harness) {
     ["RegExpFactoryRendering",5,3,"false"],
     ["FunctionClassThrow",6,4,"constructorRealm"],
     ["FunctionProxyThrow",4,4,"constructorRealm"],
+    ["FunctionEarlyEval",6,5,"eval"],
     ["AnnexAlias",3,3],
     ["AnnexDateYear",7,4],
     ["AnnexDateHook",4,3],
@@ -864,7 +865,7 @@ export function compareAssignments(harness) {
           legacyClock.push({id,source,valid:result});
           continue;
         }
-        if (group === "AnnexCallTarget") {
+        if (group === "AnnexCallTarget" || group === "FunctionEarlyEval") {
           cases.push([null, group + "." + id, include, source, result,"sloppy"]);
           continue;
         }

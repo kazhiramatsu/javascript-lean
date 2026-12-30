@@ -14,6 +14,7 @@ import { repeatedMonth, validateRepeatedMonth } from "./temporal-repeated-month.
 import { validateZoneConflict, zoneConflict, zoneConflictFiles } from "./temporal-zone-conflict.mjs";
 import { timeConflict, validateTimeConflict } from "./temporal-time-designator.mjs";
 import { isoFailure, isoFiles } from "./temporal-iso-resolution.mjs";
+import { derivedFailure, derivedFiles } from "./function-class-throw.mjs";
 import { emptyEraFailure, emptyEraFiles } from "./temporal-era-validation.mjs";
 import { fallbackFailure, fallbackFiles } from "./temporal-calendar-fallback.mjs";
 import { wideDuration, wideFailure } from "./temporal-duration-limit.mjs";
@@ -2442,6 +2443,36 @@ test("field order disagreements keep the exact realm, sources and both Script mo
   assert.equal(summary.totals.proved + summary.temporal.files,0);
   const report = differences(summary,rows);
   for (const path of isoFiles) assert.equal(report.split(path).length,2);
+});
+
+test("uninitialized derived this retains the observed foreign error constructor", () => {
+  const profile = "functionClassThrowRealm";
+  const digests = new Map([
+    ["test/built-ins/Function/internals/Construct/derived-this-uninitialized-realm.js","297dc701fdcb604fba0f218863528f7ea7ecbf04fbbf7e90cf9ed8d5d52de1d8"],
+  ]);
+  const files = new Map([...digests].map(([path,sha256])=>[path,{...row,path,sha256,section:"built-ins",
+    phase:"positive",type:null,flags:[],features:["cross-realm","class"],
+    modes:["sloppy","strict"],includes:[],harness:["assert.js","sta.js"]}]));
+  const inventory = {...corpus,files,read:()=>""};
+  const group = {profile,phase:"positive",expected:null,observed:"Test262Error",
+    message:derivedFailure,files:[...files.keys()]};
+  assert.deepEqual(derivedFiles,group.files);
+  const manifest = {revision:pin.revision,node:process.version,groups:[group]};
+  const disputed = disagreements(inventory,[],manifest);
+  assert.equal(disputed.length,1);
+  const {row:item} = disputed[0];
+  for (const change of [{features:[]},{modes:["strict"]},{sha256:"a".repeat(64)}])
+    assert.throws(()=>route({...item,...change},profile));
+  for (const change of [{files:derivedFiles.slice(1)},{message:"failure"},{observed:"TypeError"}])
+    assert.throws(()=>disagreements(inventory,[],{...manifest,groups:[{...group,...change}]}));
+  assert.throws(()=>disagreements(inventory,disputed,manifest));
+  const receipts = disputed.map(({row:r})=>({...proof,path:r.path,sha256:r.sha256,modes:r.modes,profile}));
+  assert.throws(()=>coverage(inventory,receipts),/unexpected derived class credit/);
+  const {summary,rows} = coverage(inventory,[],receipts);
+  assert.deepEqual(summary.divergences,{files:1,variants:2});
+  assert.equal(summary.totals.proved + summary.temporal.files,0);
+  const report = differences(summary,rows);
+  for (const path of derivedFiles) assert.equal(report.split(path).length,2);
 });
 
 test("the missing era year remains a disagreement under both Script modes", () => {

@@ -1953,6 +1953,16 @@
         "test/built-ins/Temporal/PlainYearMonth/from/calendarresolvefields-error-ordering.js",
         "test/built-ins/Temporal/ZonedDateTime/from/calendarresolvefields-error-ordering.js"
       ]
+    },
+    {
+      "profile": "functionClassThrowRealm",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "message": "Expected a ReferenceError but got a different error constructor with the same name",
+      "files": [
+        "test/built-ins/Function/internals/Construct/derived-this-uninitialized-realm.js"
+      ]
     }
   ],
   "noDiagnostic": [

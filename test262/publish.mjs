@@ -17,6 +17,7 @@ import { fallbackRealm } from "./intl-fallback.mjs";
 import { repeatedMonth } from "./temporal-repeated-month.mjs";
 import { zoneConflict } from "./temporal-zone-conflict.mjs";
 import { timeConflict } from "./temporal-time-designator.mjs";
+import { derivedConflict } from "./function-class-throw.mjs";
 import { isoConflict } from "./temporal-iso-resolution.mjs";
 import { emptyEraConflict } from "./temporal-era-validation.mjs";
 import { fallbackConflict } from "./temporal-calendar-fallback.mjs";
@@ -417,6 +418,10 @@ export function markdown(summary, series, pages) {
     ...(summary.collatorFilter?.files ? [
       "**" + format(summary.collatorFilter.files) + " file** (" + format(summary.collatorFilter.variants) +
       " variants) check stable filter results across four locales and four search sensitivities.", "",
+    ] : []),
+    ...(summary.collatorRequested?.files ? [
+      "**" + format(summary.collatorRequested.files) + " files** (" + format(summary.collatorRequested.variants) +
+      " variants) check numeric and case-first preferences, with and without explicit options.", "",
     ] : []),
     ...(summary.durationDigital?.files ? [
       "**" + format(summary.durationDigital.files) + " files** (" + format(summary.durationDigital.variants) +
@@ -892,6 +897,14 @@ export function differences(summary, rows) {
       lines.push("| [" + r.path.slice("test/built-ins/Temporal/".length,-3) + "](" + link + r.path +
         ") | " + r.modes.join(", ") + " | All helper inputs checked | RangeError |");
     }
+  }
+  const uninitialized = normal.filter(r => derivedConflict(r.path));
+  if (uninitialized.length) {
+    lines.push("", "## Derived class without an initialized receiver", "",
+      "The model restores the caller before GetThisBinding raises ReferenceError. " +
+      "The observed exception instead uses the constructor realm’s ReferenceError prototype. " +
+      "The original assertion compares the actual constructors, which have the same name.", "",
+      ...uninitialized.map(r => "- ["+r.path.split("/").at(-1)+"]("+link+r.path+")"));
   }
   const fieldOrder = normal.filter(r => isoConflict(r.path));
   if (fieldOrder.length) {
@@ -1457,7 +1470,7 @@ export function differences(summary, rows) {
     "| Upstream source | Modes | Expected and proved | Node.js |", "| --- | --- | --- | --- |");
   for (const r of normal) {
     if (stackAccessProfile(r.path) || typedImmutableUint8Profile(r.path) || uint8LimitDifference(r.path) || r.path === emptySharedPath || r.path === atomicLockFreePath || r.path === annexNestedPath || exportedResource(r.path) || atomicCapturedProfile(r.path) || atomicRevalidateDifference(r.path) || withResizeDifference(r.path) || deferredCallPath(r.path) || r.path === bindingPath || r.path === typedPath ||
-        r.path === shadowOrdinaryPath || r.path === shadowExportPath || r.path === usingConstantDifference || r.path === disposeDifference || isoConflict(r.path) || emptyEraConflict(r.path) || fallbackConflict(r.path) || r.path === wideDuration || r.path === superOrderPath || r.path === superSequencePath || classLabelDifferences.includes(r.path) || globalBridgeDifferencePaths.includes(r.path) || timeConflict(r.path) || r.path === fallbackRealm || r.path === repeatedMonth || zoneConflict(r.path) || r.path === concatStepPath || r.path === uninitializedDelete || allDatePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
+        r.path === shadowOrdinaryPath || r.path === shadowExportPath || r.path === usingConstantDifference || r.path === disposeDifference || derivedConflict(r.path) || isoConflict(r.path) || emptyEraConflict(r.path) || fallbackConflict(r.path) || r.path === wideDuration || r.path === superOrderPath || r.path === superSequencePath || classLabelDifferences.includes(r.path) || globalBridgeDifferencePaths.includes(r.path) || timeConflict(r.path) || r.path === fallbackRealm || r.path === repeatedMonth || zoneConflict(r.path) || r.path === concatStepPath || r.path === uninitializedDelete || allDatePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
         regExpBufferDifferences.includes(r.path) || legacyRegExpDifferences.includes(r.path) || r.path === concatLimit || environmentChange(r.path) || keyProfile(r.path) || changedProperty(r.path) ||
         publicationPath(r.path) || tailPositionPath(r.path) || callTailPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || mathSumProfile(r.path) || regionInfoDifference(r.path) || serviceDifference(r.path) || catalogZoneDifference(r.path) || intlDurationMixedSite(r.path) || intlPluralBigIntDifferenceSite(r.path) || intlPluralDecimalDifferenceSite(r.path) || intlLocaleDirectionDifferenceSite(r.path) || intlLocaleNumeralsDifferenceSite(r.path) || intlLocaleLookupResolveSite(r.path) || intlDurationSplitSite(r.path) || intlDurationPrecisionSite(r.path) || intlDurationSeparatorSite(r.path) || intlDateOffsetDifferenceSite(r.path) || intlKeywordDifferenceSite(r.path) || intlTagAliasProfile(r.path) === "intlTagAliasYes" || unicodeAliasDifference(r.path) || firstDayDifference(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || decoratorProfile(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
         proxyWithDiagnostics.has(r.path)) continue;
