@@ -592,6 +592,7 @@ const groups = {
   ReplaySmStrictGet: ["SmStrictGet"],
   ReplaySmStrictMethod: ["SmStrictMethod"],
   ReplaySmStrictBindings: ["SmStrictBindings","SmStrictBindingsSloppy"],
+  ReplaySmStrictLength: ["SmStrictLength"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],

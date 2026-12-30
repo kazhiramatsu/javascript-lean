@@ -55333,5 +55333,8 @@
   ],
   "smStrictBindingsSloppy": [
     "test/staging/sm/strict/assign-to-callee-name.js"
+  ],
+  "smStrictLength": [
+    "test/staging/sm/strict/regress-599159.js"
   ]
 }
