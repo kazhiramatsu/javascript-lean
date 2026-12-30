@@ -332,6 +332,7 @@ undefined
 - [Global RegExp resets](../lean/Test262RegExpStrictReset.lean) prove a non-writable `lastIndex` rejects the initial write in `match` and `replace`, even when the value is already zero. The failure leaves the heap unchanged and excludes any later execution or template rendering.
 - [Global match updates](../lean/Test262RegExpGlobalUpdate.lean) prove all matches and the final `lastIndex` after visiting every array element in order with `forEach`.
 - [Replacement callback counts](../lean/Test262RegExpReplaceCounter.lean) prove the match scan finishes before replacement callbacks update `lastIndex`. Each post-increment is checked against its saved value.
+- [Callable exec results](../lean/Test262RegExpCallableResult.lean) prove that `test` accepts a function returned by a custom `exec` on an ordinary receiver. The result is an object for every input string.
 - [RegExp lookbehind](../lean/ObjectRegExpDirectional.lean) preserves the original input and position while changing direction at nested assertions. Captures, backreferences and subsequent forward matching use offsets in that same UTF-16 input.
 - [RegExp character class escapes](../lean/Test262RegExpCharacterClassesRun.lean) use closed intervals for digit, word and whitespace membership. Both positive and negated classes cover ordinary, `u` and `v` patterns, including the separate UTF-16 units of non-BMP characters in ordinary mode.
 - [Date constants](../lean/Test262DateConstants.lean) check the ten dateConstants.js declarations against the year boundaries and the TimeClip limits. The harness text is bound to the source proof, with shadowed names rejected.
@@ -732,6 +733,8 @@ The [display order proofs](../lean/Test262TemporalDisplayEvents.lean) use each t
 - [Temporal field observers](../lean/Test262TemporalFieldEvents.lean) prove ordered field and option reads in `from` and `with` for six ISO families. Numeric inputs pass through binary64 truncation. The proof covers cloned objects, string conversions, skipped receiver accessors and the exact prefix before a null-options TypeError.
 
 - [Temporal duration events](../lean/Test262TemporalDurationEvents.lean) connect the observable access order on a complete duration record with the ten fields inspected in constructor order by `assertDuration`.
+
+- [Temporal difference events](../lean/Test262TemporalDifferenceEvents.lean) verify argument conversion, option access, signed arithmetic, and the null retry in `since` and `until`. The identical-input branch rereads the options and returns a zero duration.
 
 The [precision option proofs](../lean/Test262TemporalPrecisionCall.lean) cover `since` and `until` for six ISO or UTC families. They distinguish omitted and undefined options from literals and arrow functions. [Increment validation](../lean/ObjectTemporalPrecisionStep.lean) truncates the binary64 value before checking divisibility. Calendar units with an increment of one use the calendar difference model. Larger increments use an exact scale or a short sequence of whole months. Each comparison runs on the heap returned by the preceding one. In a separate realm, [the observer](temporal-precision.mjs) records fresh duration identities, option shapes and the asserted fields.
 

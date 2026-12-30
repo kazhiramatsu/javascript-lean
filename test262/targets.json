@@ -53420,5 +53420,22 @@
     "test/intl402/DateTimeFormat/prototype/formatToParts/date-is-infinity-throws.js",
     "test/intl402/DateTimeFormat/prototype/formatToParts/date-is-nan-throws.js",
     "test/intl402/DateTimeFormat/prototype/formatToParts/return-abrupt-tonumber-date.js"
+  ],
+  "regExpCallableResult": [
+    "test/staging/sm/RegExp/RegExpExec-exec-type-check.js"
+  ],
+  "temporalDifferenceEvents": [
+    "test/built-ins/Temporal/Instant/prototype/since/order-of-operations.js",
+    "test/built-ins/Temporal/Instant/prototype/until/order-of-operations.js",
+    "test/built-ins/Temporal/PlainDate/prototype/since/order-of-operations.js",
+    "test/built-ins/Temporal/PlainDate/prototype/until/order-of-operations.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/since/order-of-operations.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/until/order-of-operations.js",
+    "test/built-ins/Temporal/PlainTime/prototype/since/order-of-operations.js",
+    "test/built-ins/Temporal/PlainTime/prototype/until/order-of-operations.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/since/order-of-operations.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/until/order-of-operations.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/since/order-of-operations.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/until/order-of-operations.js"
   ]
 }

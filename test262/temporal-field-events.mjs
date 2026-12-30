@@ -12,7 +12,7 @@ export function fieldEventsSite(path) {
 
 const time = ["hour","minute","second","millisecond","microsecond","nanosecond"];
 
-function fields(family,update) {
+export function fieldOrder(family,update) {
   const keys = [];
   if (family !== "PlainTime") {
     keys.push("month","monthCode","year");
@@ -27,7 +27,7 @@ function fields(family,update) {
   return start.concat(keys.sort());
 }
 
-const hint = k => ["monthCode","offset"].includes(k) ? "toString" : "valueOf";
+export const fieldHint = k => ["monthCode","offset"].includes(k) ? "toString" : "valueOf";
 
 export function observeFieldEvents(row,script,ctx) {
   const {path} = row, {family,update} = fieldEventsSite(path);
@@ -80,7 +80,7 @@ export function observeFieldEvents(row,script,ctx) {
       } else assert.equal(self,ctor,path);
 
       const index = calls++;
-      const reads = expectedReads(bags[0],fields(family,update),hint);
+      const reads = expectedReads(bags[0],fieldOrder(family,update),fieldHint);
       const suffix = expectedReads(bags[1],options,"toString");
       if (index === extra.length + 1) {
         assert.equal(args[0],bags[0].proxy,path);
@@ -107,7 +107,7 @@ export function observeFieldEvents(row,script,ctx) {
       assert.ok(!results.has(output),path);
       results.add(output);
       if (!index) {
-        for (const k of fields(family,update)) {
+        for (const k of fieldOrder(family,update)) {
           if (["calendar","timeZone"].includes(k)) continue;
           if (family === "PlainMonthDay" && (k === "month" || k === "year")) continue;
           const v = bags[0].raw[k];

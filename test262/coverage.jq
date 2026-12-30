@@ -815,6 +815,7 @@ def classesAndIterators:
   and .profiles.temporalDisplayEvents.files >= 8 and .profiles.temporalDisplayEvents.variants == 2 * .profiles.temporalDisplayEvents.files
   and .profiles.temporalFieldEvents.files >= 12 and .profiles.temporalFieldEvents.variants == 2 * .profiles.temporalFieldEvents.files
   and .profiles.temporalDurationEvents.files >= 2 and .profiles.temporalDurationEvents.variants == 2 * .profiles.temporalDurationEvents.files
+  and .profiles.temporalDifferenceEvents.files >= 12 and .profiles.temporalDifferenceEvents.variants == 2 * .profiles.temporalDifferenceEvents.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
   and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
   and .profiles.temporalPrecisionHelper.files >= 111 and .profiles.temporalPrecisionHelper.variants == 2 * .profiles.temporalPrecisionHelper.files
@@ -1713,6 +1714,7 @@ def callbacksAndDescriptors:
   and .profiles.regExpStrictReset.files >= 2 and .profiles.regExpStrictReset.variants == 2 * .profiles.regExpStrictReset.files
   and .profiles.regExpGlobalUpdate.files >= 1 and .profiles.regExpGlobalUpdate.variants == 2 * .profiles.regExpGlobalUpdate.files
   and .profiles.regExpReplaceCounter.files >= 1 and .profiles.regExpReplaceCounter.variants == 2 * .profiles.regExpReplaceCounter.files
+  and .profiles.regExpCallableResult.files >= 1 and .profiles.regExpCallableResult.variants == 2 * .profiles.regExpCallableResult.files
   and .profiles.descriptorFlow.files >= 18 and .profiles.descriptorFlow.variants == 2 * .profiles.descriptorFlow.files
   and .profiles.descriptorFlowHelper.files >= 14 and .profiles.descriptorFlowHelper.variants == 2 * .profiles.descriptorFlowHelper.files
   and .profiles.statementPair.files >= 32 and .profiles.statementPair.variants == 2 * .profiles.statementPair.files
@@ -3101,7 +3103,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 13759 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 13767 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1
