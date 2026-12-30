@@ -1,5 +1,6 @@
 // Run a small set of fixed feature probes in disposable processes. These
 // describe the development environment only. They cannot produce a receipt.
+import { localeProbeCapabilities } from "./intl-locale-probe.mjs";
 import { concatStepCapabilities } from "./iterator-concat.mjs";
 import { regExpPairCapabilities } from "./regexp-pair-edition.mjs";
 import { regExpSetFoldCapabilities as foldedSets } from "./regexp-set-fold.mjs";
@@ -475,6 +476,7 @@ const source = `
     const calls = { source:await importCalls("source"), defer:await importCalls("defer"), wasm:await sourceObject(), abstract:abstractSource(), graph:await sourceGraph() };
     console.log(JSON.stringify({
     usingWrites,
+    localeProbe:(${localeProbeCapabilities.toString()})(),
     bufferBoundaries:(${bufferBoundaries.toString()})(),
     temporalGregorian:(${temporalGregorian.toString()})(),
     pluralMath:new Script(\`(() => {

@@ -686,6 +686,7 @@ const groups = {
   ReplaySmSuperIteration: ["SmSuperIteration"],
   ReplaySmSuperUpdate: ["SmSuperUpdate"],
   ReplaySmSuperPattern: ["SmSuperPattern"],
+  ReplaySmSuperHome: ["SmSuperHome"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],

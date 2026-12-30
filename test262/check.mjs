@@ -7309,8 +7309,12 @@ const modules = [
   "Test262SmSuperPattern",
   "ObjectIntlLocaleConvert", "Test262IntlLocaleConvertRealm", "Test262IntlLocaleConvertLoop",
   "Test262IntlLocaleConvertRead", "Test262IntlLocaleConvert",
+  "Test262SmSuperHomeRead", "Test262SmSuperHomeMethod", "Test262SmSuperHomeRealm",
+  "Test262SmSuperHomeReceivers", "Test262SmSuperHomeLoop", "Test262SmSuperHomeTrace",
+  "Test262SmSuperHome",
 ];
 const checks = [
+  "Test262SmSuperHomeTests",
   "Test262IntlLocaleConvertTests",
   "Test262SmSuperPatternTests",
   "Test262StringCasePointAudit", "Test262StringCasePointOrdinary", "Test262StringCasePointWrong",
@@ -10955,6 +10959,7 @@ const profiles = {
   smSuperIteration: { phase: "positive", template: "SmSuperIteration" },
   smSuperUpdate: { phase: "positive", template: "SmSuperUpdate" },
   smSuperPattern: { phase: "positive", template: "SmSuperPattern", includes: ["compareArray.js"] },
+  smSuperHome: { phase: "positive", template: "SmSuperHome", includes: ["compareArray.js"] },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -19599,6 +19604,7 @@ export function selectorFor(kind) {
   if (kind === "smSuperIteration") return "test262/SuggestSm.lean";
   if (kind === "smSuperUpdate") return "test262/SuggestSm.lean";
   if (kind === "smSuperPattern") return "test262/SuggestSm.lean";
+  if (kind === "smSuperHome") return "test262/SuggestSm.lean";
   if (kind === "smClassEval") return "test262/SuggestSm.lean";
   if (kind === "smClassArrow") return "test262/SuggestSm.lean";
   if (kind === "smClassStash") return "test262/SuggestSm.lean";

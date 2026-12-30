@@ -56019,5 +56019,8 @@
   ],
   "intlLocaleConvert": [
     "test/intl402/Locale/constructor-tag-tostring.js"
+  ],
+  "smSuperHome": [
+    "test/staging/sm/class/superPropHomeObject.js"
   ]
 }
