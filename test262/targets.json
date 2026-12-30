@@ -52251,5 +52251,17 @@
     "test/language/line-terminators/7.3-15.js",
     "test/language/line-terminators/7.3-5.js",
     "test/language/line-terminators/7.3-6.js"
+  ],
+  "stringNumberSplitPower": [
+    "test/built-ins/String/prototype/split/call-split-1-math-pow-2-32-1-instance-is-number.js",
+    "test/built-ins/String/prototype/split/separator-number-limit-math-pow-2-32-1-instance-is-number.js"
+  ],
+  "intlDisplay": [
+    "test/intl402/DisplayNames/options-fallback-valid.js",
+    "test/intl402/DisplayNames/options-languagedisplay-valid.js",
+    "test/intl402/DisplayNames/options-localeMatcher-valid.js",
+    "test/intl402/DisplayNames/options-style-valid.js",
+    "test/intl402/DisplayNames/options-type-valid.js",
+    "test/intl402/Segmenter/constructor/constructor/options-localeMatcher-valid.js"
   ]
 }

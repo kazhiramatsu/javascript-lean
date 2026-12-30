@@ -15,6 +15,7 @@ import Test262IntlReject
 import Test262IntlOrder
 import Test262IntlOrderObserver
 import Test262IntlChoice
+import Test262IntlDisplay
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -115,6 +116,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlChoice.lexAll body | none
     let xs ← IntlChoice.parse ts
     guard (IntlChoice.verify xs)
+    return kind
+  | ["intlDisplay"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDisplay.lexAll body | none
+    let xs ← IntlDisplay.parse ts
+    guard (IntlDisplay.verify xs)
     return kind
   | ["intlSurface"] => do
     guard (headerOK header)

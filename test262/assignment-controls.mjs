@@ -713,6 +713,7 @@ export function compareAssignments(harness) {
     ["StringContextReplace",3,3,"false"],
     ["StringAtPrimitive",4,3,"false"],
     ["StringSplitPower",5,5,"false"],
+    ["StringNumberSplitPower",4,4,"false"],
     ["DescriptorDiagnostic",2,2,"properties"],
   ]) {
     for (const [suffix, total, valid, include = helper] of [
