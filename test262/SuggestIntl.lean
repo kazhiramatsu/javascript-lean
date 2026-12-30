@@ -26,6 +26,7 @@ import Test262IntlRelative
 import Test262IntlRelativeMatch
 import Test262IntlCanonical
 import Test262IntlCanonicalEffects
+import Test262IntlCanonicalReturn
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -228,6 +229,24 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlCanonicalEffects.lexAll body | none
     let xs ← IntlCanonicalEffects.parse ts
     guard (IntlCanonicalEffects.verify true xs)
+    return kind
+  | ["intlCanonicalReturn"] => do
+    guard (headerOK header)
+    let .ok ts := IntlCanonicalReturn.lexAll body | none
+    let xs ← IntlCanonicalReturn.parse ts
+    guard (IntlCanonicalReturn.verify .plain xs)
+    return kind
+  | ["intlCanonicalReturnArray"] => do
+    guard (headerOK header)
+    let .ok ts := IntlCanonicalReturn.lexAll body | none
+    let xs ← IntlCanonicalReturn.parse ts
+    guard (IntlCanonicalReturn.verify .array xs)
+    return kind
+  | ["intlCanonicalReturnProperty"] => do
+    guard (headerOK header)
+    let .ok ts := IntlCanonicalReturn.lexAll body | none
+    let xs ← IntlCanonicalReturn.parse ts
+    guard (IntlCanonicalReturn.verify .property xs)
     return kind
   | ["intlSurface"] => do
     guard (headerOK header)
