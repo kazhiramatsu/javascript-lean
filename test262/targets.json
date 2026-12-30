@@ -51751,5 +51751,12 @@
     "test/built-ins/ShadowRealm/prototype/evaluate/wrapped-functions-accepts-callable-objects.js",
     "test/built-ins/ShadowRealm/prototype/evaluate/wrapped-functions-new-wrapping-on-each-evaluation.js",
     "test/built-ins/ShadowRealm/prototype/evaluate/wrapped-functions-share-no-properties.js"
+  ],
+  "shadowEffects": [
+    "test/built-ins/ShadowRealm/prototype/evaluate/wrapped-function-arguments-are-wrapped-into-the-inner-realm-extended.js",
+    "test/built-ins/ShadowRealm/prototype/evaluate/wrapped-function-arguments-are-wrapped-into-the-inner-realm.js",
+    "test/built-ins/ShadowRealm/prototype/evaluate/wrapped-function-observing-their-scopes.js",
+    "test/built-ins/ShadowRealm/prototype/evaluate/wrapped-function-proxied-observes-boundary.js",
+    "test/built-ins/ShadowRealm/prototype/evaluate/wrapped-functions-can-resolve-callable-returns.js"
   ]
 }

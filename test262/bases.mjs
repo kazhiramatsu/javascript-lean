@@ -260,6 +260,7 @@ const groups = {
   ReplayPromiseDictionaryResolver: ["PromiseDictionaryResolver"],
   ReplayPromiseDictionaryPending: ["PromiseDictionaryPending","PromiseDictionaryPendingArray"],
   ReplayShadowCall: ["ShadowCall"],
+  ReplayShadowEffects: ["ShadowEffects"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],
