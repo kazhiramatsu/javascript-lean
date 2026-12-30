@@ -228,6 +228,10 @@ export function markdown(summary, series, pages) {
       "**" + format(summary.arrayNumberStability.files) + " files** (" + format(summary.arrayNumberStability.variants) +
       " variants) compare array and direct numeric rendering under a stable response for identical requests.", "",
     ] : []),
+    ...(summary.negativeIndexPowers?.files ? [
+      "**" + format(summary.negativeIndexPowers.files) + " file** (" + format(summary.negativeIndexPowers.variants) +
+      " variants) checks negative lastIndex with exact Math.pow at (2, 32) and (2, 40). Both values are checked in the test realm.", "",
+    ] : []),
     ...(summary.numeralData?.files ? [
       "**" + format(summary.numeralData.files) + " files** (" + format(summary.numeralData.variants) +
       " variants) assume [English numbering data](../../test262/README.md#english-numbering-data). " +
@@ -1225,6 +1229,7 @@ export function differences(summary, rows) {
           ? "Node.js rejects @ before yield. The draft forbids yield in strict class code. The modeled alternative permitting the reference completes."
         : group === "intlRelativePhrases" ? "Call 7 formats −1 second. The source and Node.js use the magnitude. Passing the signed number to the default formatter adds a minus sign" + (r.path.includes("/formatToParts/") ? " and one part." : ".")
         : group === "intlCatalogEra" ? "The proposal yields 16 canonical calendar identifiers. The runtime also returns islamic and islamic-rgsa"
+        : group === "intlDurationPower" ? "The test assumes that raising 2 to the 32nd power returns 4294967296. At the preceding binary64 value, subtracting one produces a noninteger that fails duration validation."
         : group === "intlCanonicalPower" ? "The negative length built from Math.pow(2, 32) must convert to length zero. A positive length would visit the throwing getter at index 0."
         : r.reason === "Implementation-defined approximation" && (r.path.includes("/isFinite/") || r.path.includes("/isNaN/"))
           ? "Both calls to Math.pow(2, 53) return finite values. The numeric predicate is checked for every finite output."

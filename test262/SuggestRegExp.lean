@@ -73,6 +73,7 @@ import Test262RegExpUGrammar
 import Test262RegExpPrototypeForeign
 import Test262RegExpPrototypeSurface
 import Test262RegExpInstanceStorage
+import Test262RegExpNegativeIndex
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -529,6 +530,12 @@ private def choose (kind header body : String) : Option String :=
     guard (headerOK header)
     let chunks ← RegExpInstanceStorage.chunks body
     guard (RegExpInstanceStorage.check (chunks.toList.map Prod.snd))
+    return kind
+  | ["regExpNegativeIndex"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpNegativeIndex.lexAll body | none
+    let p ← RegExpNegativeIndex.parse ts
+    guard (RegExpNegativeIndex.check p)
     return kind
   | _ => none
 

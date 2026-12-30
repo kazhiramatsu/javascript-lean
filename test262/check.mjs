@@ -137,6 +137,7 @@ import { overflowReadSite } from "./temporal-overflow-read.mjs";
 import { constructorInfinitySite } from "./temporal-constructor-infinity.mjs";
 import { shiftErrorSite } from "./temporal-shift-error.mjs";
 import { displayPluralSite } from "./temporal-display-plural.mjs";
+import { displayUnitsSite } from "./temporal-display-units.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -148,6 +149,7 @@ import { isMonthLoop, spanProfile as temporalSpanProfile } from "./temporal-mont
 import { cycleProfile as temporalCycleProfile, yearTableProfile } from "./temporal-cycle.mjs";
 import { isCalendarLoop } from "./temporal-year.mjs";
 import { hashbangScriptPaths, validateHashbangScript, observeHashbangScript } from "./hashbang-script.mjs";
+import { negativeIndexMetadata, requireIndexPowers, traceNegativeIndex } from "./regexp-negative-index.mjs";
 import { traceInstanceStorage } from "./regexp-instance-storage.mjs";
 import { compileProfile, constructorScript, monitorBoundGlobal } from "./constructor-scripts.mjs";
 import { accessorPath } from "./temporal-accessor.mjs";
@@ -6734,8 +6736,24 @@ const modules = [
   "Test262RegExpInstanceStorageProbe", "Test262RegExpInstanceStorageRead",
   "Test262RegExpInstanceStorageLayout", "Test262RegExpInstanceStorageRun",
   "Test262RegExpInstanceStorage",
+  "Test262TemporalDisplayUnitsSyntax", "Test262TemporalDisplayUnitsRead",
+  "Test262TemporalDisplayUnitsStage", "Test262TemporalDisplayUnitsWalk",
+  "Test262TemporalDisplayUnitsTable", "Test262TemporalDisplayUnitsReject",
+  "Test262TemporalDisplayUnitsCheck", "Test262TemporalDisplayUnitsRun",
+  "Test262TemporalDisplayUnits",
+  "ObjectIntlDurationSingle", "ObjectIntlDurationBounds", "ObjectIntlDurationReturn",
+  "Test262IntlDurationPowerLex", "Test262IntlDurationPowerSyntax", "Test262IntlDurationPowerRead",
+  "Test262IntlDurationPowerNumber", "Test262IntlDurationPowerState", "Test262IntlDurationPowerPlan",
+  "Test262IntlDurationPowerContrast", "Test262IntlDurationPower",
+  "Test262RegExpNegativeIndexScan", "Test262RegExpNegativeIndexPower",
+  "Test262RegExpNegativeIndexRead", "Test262RegExpNegativeIndexMachine",
+  "Test262RegExpNegativeIndexRun", "Test262RegExpNegativeIndex",
 ];
 const checks = [
+  "Test262RegExpNegativeIndexAudit", "Test262RegExpNegativeIndexBoundary",
+  "Test262RegExpNegativeIndexOrdinary", "Test262RegExpNegativeIndexWrong",
+  "Test262IntlDurationPowerTests",
+  "Test262TemporalDisplayUnitsTests",
   "Test262RegExpInstanceStorageAudit", "Test262RegExpInstanceStorageBoundary",
   "Test262RegExpInstanceStorageOrdinary", "Test262RegExpInstanceStorageWrong",
   "Test262IntlDurationRejectTests",
@@ -10800,6 +10818,7 @@ const profiles = {
   temporalConstructorInfinity: { phase: "positive", template: "TemporalConstructorInfinity", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalShiftError: { phase: "positive", template: "TemporalShiftError", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalDisplayPlural: { phase: "positive", template: "TemporalDisplayPlural", includes: ["temporalHelpers.js"] },
+  temporalDisplayUnits: { phase: "positive", template: "TemporalDisplayUnits" },
   temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
   temporalPrecisionCompare: { phase: "positive", template: "TemporalPrecisionCompare", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
@@ -11876,6 +11895,7 @@ const profiles = {
   stringDefaultHint: { phase: "positive", template: "StringDefaultHint" },
   stringPaddingLoop: { phase: "positive", template: "StringPaddingLoop" },
   regExpInstanceStorage: { phase: "positive", template: "RegExpInstanceStorage" },
+  regExpNegativeIndex: { phase: "positive", template: "RegExpNegativeIndex" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   tailPositionStrict: { phase: "positive", template: "TailPositionStrict", includes: ["tcoHelper.js"] },
@@ -13729,6 +13749,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/staging/sm/RegExp/exec-lastIndex-negative.js","regExpNegativeIndex"],
   ["test/staging/sm/RegExp/instance-property-storage-introspection.js","regExpInstanceStorage"],
   ["test/staging/sm/String/string-pad-start-end.js","stringPaddingLoop"],
   ["test/staging/sm/String/defaultvalue.js","stringDefaultHint"],
@@ -14415,6 +14436,7 @@ const integrityTargets = new Map([
 ]);
 const integrityProfiles = new Set(integrityTargets.values());
 const patternFeatures = new Map([
+  ["regExpNegativeIndex",[]],
   ["regExpInstanceStorage",[]],
   ["stringPaddingLoop",[]],
   ["stringDefaultHint",[]],
@@ -14574,6 +14596,7 @@ export function route(row, profile) {
   }
   if (integrityProfiles.has(profile)) {
     assert.equal(integrityTargets.get(row.path),profile,row.path);
+    if (profile === "regExpNegativeIndex") negativeIndexMetadata(row,profile);
     if (profile === "proxyForward") assert.deepEqual(row.features,
       row.path.includes("/construct/trap-") ? ["Proxy","Reflect","Reflect.construct"] : ["Proxy"],row.path);
     if (["dateCoercion","dateArgumentLog","dateArgumentThrow","dateArgumentObject","dateArgumentBypass"].includes(profile))
@@ -16018,6 +16041,7 @@ export function observe({ row, source, profile }, harness) {
         if (profile === "intlResultOrder" || profile === "intlResultOrderExtensions" ||
             profile === "intlResultOrderMatched") preflightIntlResultOrder(ctx,row.path);
         if (profile === "stringSplitPower") requireSplitPowers(ctx,row.path);
+        if (profile === "regExpNegativeIndex") requireIndexPowers(ctx);
         if (profile === "stringExoticPower" || profile === "stringNumberSplitPower" ||
             (profile === "arraySearch" && searchPowers(row.path) !== "[]")) {
           requirePower(ctx,row.path);
@@ -16048,6 +16072,10 @@ export function observe({ row, source, profile }, harness) {
         const result = script.runInContext(ctx, { timeout: loop?.timeout ?? 1000 });
         if (record) assert.equal(result,row.path.includes("/PluralRules/") ? true : undefined,row.path);
         boundGlobal?.();
+        if (profile === "regExpNegativeIndex") {
+          assert.equal(result,undefined,row.path);
+          traceNegativeIndex(realm(row,harness),script);
+        }
         if (profile === "regExpInstanceStorage") {
           assert.equal(compileConstructor,true,row.path);
           assert.equal(result,undefined,row.path);
@@ -17775,6 +17803,7 @@ export function selectorFor(kind) {
   if (kind === "temporalConstructorInfinity") return "test262/SuggestPrecision.lean";
   if (kind === "temporalShiftError") return "test262/SuggestPrecision.lean";
   if (kind === "temporalDisplayPlural") return "test262/SuggestPrecision.lean";
+  if (kind === "temporalDisplayUnits") return "test262/SuggestPrecision.lean";
   if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPrecisionCompare" || kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
@@ -20638,6 +20667,12 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     }
     if (displayPluralSite(row.path)) {
       const {profile} = displayPluralSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (displayUnitsSite(row.path)) {
+      const {profile} = displayUnitsSite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;
