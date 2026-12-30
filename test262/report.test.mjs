@@ -12,6 +12,7 @@ import { evalPaths } from "./eval-arguments.mjs";
 import { bindingPath, typedPath } from "./binding-resolution.mjs";
 import { uninitializedDelete } from "./delete-reference.mjs";
 import { rejectedClosePath } from "./inventory.mjs";
+import { temporalProfile } from "./temporal.mjs";
 import { cyclePath } from "./import-cycle.mjs";
 
 const coverage = new URL("./coverage.jq", import.meta.url);
@@ -25,6 +26,22 @@ test("the entire controller gate compiles and runs every group", () => {
   const calls = [...filter.matchAll(/^(?:and )?\((\w+) or error\(/gm)].map(m => m[1]);
   assert.ok(groups.length > 1);
   assert.deepEqual(calls, groups);
+});
+
+test("the collector agrees with the native Temporal assignment for every target", () => {
+  const script = readFileSync(coverage, "utf8");
+  const rules = script.match(/^  def temporalGroup:[^]*?;\n  def temporalProgram:[^]*?;$/m)?.[0];
+  assert.ok(rules);
+  const targets = JSON.parse(readFileSync(new URL("./targets.json",import.meta.url),"utf8"));
+  const inputs = Object.entries(targets).filter(([,paths]) => paths.length)
+    .map(([profile,paths]) => ({profile,paths,native:temporalProfile(profile)}));
+  const check = rules + "\n" + `
+    [.[] | .native as $expected | .profile as $profile |
+      if ($profile | temporalGroup) != $expected then {profile:$profile}
+      else .paths[] | select(temporalProgram != $expected) | {profile:$profile,path:.}
+      end] | .[:10]`;
+  const errors = JSON.parse(execFileSync("jq",["-c",check],{input:JSON.stringify(inputs)}));
+  assert.deepEqual(errors,[]);
 });
 
 test("the published file gates agree with the manifest before replay starts", () => {
