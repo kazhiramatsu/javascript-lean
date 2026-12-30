@@ -1,4 +1,5 @@
 import Test262TemporalEraValidationConsequence
+import Test262TemporalInstance
 
 /-!
 Use the calling realm's constructor and read its prototype in
@@ -44,42 +45,13 @@ theorem possible (g : Scenario) : ∃ r e, ∃ w : World Unit, Live r e g w := b
   refine ⟨realm,⟨8,9⟩,_,⟨(live s).preserved (World.append pres later),?_,by decide⟩,rfl⟩
   exact ⟨_,(later.2 _ _ node).1,Object.own_put _ _ _⟩
 
-def ordinary (r : Realm) (call : Calls S) : HasInstance.Ops S where
-  callable _ := r.calls
-  target _ _ := none
-  delegate _ _ _ := none
-  prototype h c := Objects.get call h c (key "prototype") (.object c) 1
-  walk := HasInstance.ordinaryWalk
+abbrev ordinary := @TemporalInstance.ordinary S
 
-def Tested (r : Realm) (w : World S) (g : Scenario) (i : ObjectId) :=
-  IntrinsicOwn.Reads w.heap r.root (key g.family.name) (.object r.ctor) ∧
-    ∀ call, HasInstance.ResultOf (ordinary r call) w.heap (.object r.ctor) (.object i)
-      (.normal true,w.heap)
+abbrev Tested (r : Realm) (w : World S) (g : Scenario) (i : ObjectId) :=
+  TemporalInstance.Tested r w g.family i
 
 theorem tested (live : Live r e g w)
-    (node : w.heap.node i = some {prototype := some (r.prototype g.family)}) : Tested r w g i := by
-  have lookup := IntrinsicOwn.HasSlot.read live.1.site.second
-  refine ⟨IntrinsicOwn.HasSlot.read live.1.site.first,?_⟩
-  intro call
-  apply HasInstance.run_iff.mp
-  have route : HasInstance.route (ordinary r call) w.heap (.object r.ctor) (.object i) =
-      .inspect r.ctor i := by
-    simp only [HasInstance.route,ordinary,live.2,ite_true]
-  have proto : (ordinary r call).prototype w.heap r.ctor =
-      some (.normal (.object (r.prototype g.family)),w.heap) := Objects.get_iff.mp (lookup call)
-  rw [HasInstance.run,route]
-  dsimp only
-  rw [proto]
-  change HasInstance.ordinaryWalk w.heap i (r.prototype g.family) = _
-  have link : Lineage.contains w.heap i (r.prototype g.family) = some true := by
-    rw [Lineage.contains,node]
-    have lt := Heap.node_lt node
-    cases size : w.heap.nodes.length with
-    | zero => rw [size] at lt; cases lt
-    | succ m =>
-      change Prototypes.walk _ _ (some _) (m+1) = _
-      rw [Prototypes.walk,ite_eq_left rfl]
-  rw [HasInstance.ordinaryWalk,link]
-  rfl
+    (node : w.heap.node i = some {prototype := some (r.prototype g.family)}) : Tested r w g i :=
+  TemporalInstance.tested live.1.site live.2 node
 
 end JsProof.Test262.TemporalEraValidation

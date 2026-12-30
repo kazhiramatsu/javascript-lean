@@ -651,6 +651,8 @@ export function compareAssignments(harness) {
     ["MethodTraitProbe",4,3,"constructor"],
     ["RegExpLocked",3,5,"properties"],
     ["RegExpForeignStatic",3,4,"realm"],
+    ["StringRepeatLoop",4,4,"false"],
+    ["StringLocaleEquivalence",4,2,"false"],
     ["AnnexAlias",3,3],
     ["AnnexDateYear",7,4],
     ["AnnexDateHook",4,3],

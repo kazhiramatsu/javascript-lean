@@ -52494,7 +52494,8 @@
     "test/built-ins/RegExp/lookBehind/simple-fixed-length.js",
     "test/built-ins/RegExp/lookBehind/start-of-line.js",
     "test/built-ins/RegExp/lookBehind/variable-length.js",
-    "test/built-ins/RegExp/lookBehind/word-boundary.js"
+    "test/built-ins/RegExp/lookBehind/word-boundary.js",
+    "test/built-ins/RegExp/lookahead-quantifier-match-groups.js"
   ],
   "globalBridge": [
     "test/language/global-code/script-decl-func-err-non-extensible.js",
@@ -55684,5 +55685,64 @@
   "regExpForeignStatic": [
     "test/built-ins/RegExp/escape/cross-realm.js",
     "test/built-ins/RegExp/prototype/source/cross-realm.js"
+  ],
+  "temporalRoundGuard": [
+    "test/built-ins/Temporal/Instant/prototype/round/allow-increments-that-divide-evenly-into-solar-days.js",
+    "test/built-ins/Temporal/Instant/prototype/round/throws-on-increments-that-do-not-divide-evenly.js",
+    "test/built-ins/Temporal/Instant/prototype/round/throws-without-smallest-unit.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/round/roundingincrement-does-not-divide.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/round/throws-argument-object-insufficient-data.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/round/throws-argument-object.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/round/throws-no-argument.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/round/throws-undefined.js",
+    "test/built-ins/Temporal/PlainTime/prototype/round/roundingincrement-invalid.js",
+    "test/built-ins/Temporal/PlainTime/prototype/round/smallestunit-missing.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/round/day-rounding-out-of-range.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/round/throws-on-invalid-increments.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/round/throws-without-parameter.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/round/throws-without-smallestunit.js"
+  ],
+  "stringRepeatLoop": [
+    "test/built-ins/String/prototype/repeat/repeat-string-n-times.js"
+  ],
+  "stringLocaleEquivalence": [
+    "test/built-ins/String/prototype/localeCompare/15.5.4.9_CE.js",
+    "test/built-ins/String/prototype/localeCompare/S15.5.4.9_A1_T1.js"
+  ],
+  "smFieldBinding": [
+    "test/staging/sm/class/fields-instance-class-name-binding.js",
+    "test/staging/sm/class/fields-static-class-name-binding.js"
+  ],
+  "smFieldBindingEval": [
+    "test/staging/sm/class/fields-instance-class-name-binding-eval.js",
+    "test/staging/sm/class/fields-static-class-name-binding-eval.js"
+  ],
+  "smClassEnvironments": [
+    "test/staging/sm/class/innerBinding.js"
+  ],
+  "intlMathSingle": [
+    "test/intl402/NumberFormat/prototype/format/default-value.js",
+    "test/intl402/NumberFormat/prototype/format/value-tonumber.js",
+    "test/intl402/NumberFormat/prototype/formatToParts/value-tonumber.js"
+  ],
+  "intlMathSingleNaN": [
+    "test/intl402/NumberFormat/prototype/formatToParts/default-parameter.js"
+  ],
+  "intlIntrinsic": [
+    "test/intl402/BigInt/prototype/toLocaleString/taint-Intl-NumberFormat.js",
+    "test/intl402/Date/prototype/taint-Intl-DateTimeFormat.js",
+    "test/intl402/Number/prototype/toLocaleString/taint-Intl-NumberFormat.js",
+    "test/intl402/String/prototype/localeCompare/taint-Intl-Collator.js"
+  ],
+  "intlIntrinsicPrototype": [
+    "test/intl402/BigInt/prototype/toLocaleString/default-options-object-prototype.js",
+    "test/intl402/Date/prototype/toLocaleString/default-options-object-prototype.js",
+    "test/intl402/Number/prototype/toLocaleString/default-options-object-prototype.js",
+    "test/intl402/String/prototype/localeCompare/default-options-object-prototype.js"
+  ],
+  "intlUnbox": [
+    "test/intl402/BigInt/prototype/toLocaleString/this-value-invalid.js",
+    "test/intl402/Number/prototype/toLocaleString/this-number-value.js",
+    "test/intl402/String/prototype/localeCompare/return-abrupt-this-value.js"
   ]
 }
