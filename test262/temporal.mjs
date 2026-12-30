@@ -141,6 +141,7 @@ import { monthTypeSite, observeMonthType } from "./temporal-month-type.mjs";
 import { calendarCoercionSite, observeCalendarCoercion } from "./temporal-calendar-coercion.mjs";
 import { roundCoercionSite, observeRoundCoercion } from "./temporal-round-coercion.mjs";
 import { monthOverflowSite, observeMonthOverflow } from "./temporal-month-overflow.mjs";
+import { dayEdgeSite, observeDayEdge } from "./temporal-day-edge.mjs";
 import { precisionSite, observePrecision } from "./temporal-precision.mjs";
 import { durationOperandSite, observeDurationOperand } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite, observeFractionalFields } from "./temporal-fractional-fields.mjs";
@@ -306,6 +307,7 @@ const profiles = {
   temporalCalendarCoercion: ["compareArray.js","temporalHelpers.js"],
   temporalRoundCoercion: ["temporalHelpers.js","compareArray.js"],
   temporalMonthOverflow: [],
+  temporalDayEdge: [],
   temporalPrecision: [],
   temporalPrecisionHelper: ["temporalHelpers.js"],
   temporalPrecisionCompare: ["compareArray.js","temporalHelpers.js"],
@@ -787,6 +789,10 @@ export function temporalMetadata(row,profile) {
     assert.deepEqual(row.features,site.features,path);
   } else if (monthOverflowSite(path) || profile === "temporalMonthOverflow") {
     const site = monthOverflowSite(path);
+    assert.equal(site?.profile,profile,path);
+    assert.deepEqual(row.features,site.features,path);
+  } else if (dayEdgeSite(path) || profile === "temporalDayEdge") {
+    const site = dayEdgeSite(path);
     assert.equal(site?.profile,profile,path);
     assert.deepEqual(row.features,site.features,path);
   } else if (precisionSite(path) || profile === "temporalPrecisionCompare" || profile === "temporalPrecision" || profile === "temporalPrecisionHelper") {
@@ -1332,6 +1338,7 @@ if (process.argv[1] === entry) {
           if (item.profile === "temporalCalendarCoercion") observeCalendarCoercion(row,script,initialized(row));
           if (item.profile === "temporalRoundCoercion") observeRoundCoercion(row,script,initialized(row));
           if (item.profile === "temporalMonthOverflow") observeMonthOverflow(row,script,initialized(row));
+          if (item.profile === "temporalDayEdge") observeDayEdge(row,script,initialized(row));
           if (item.profile === "temporalUnitOrder") observeUnitOrder(row,script,initialized(row));
           if (["temporalPrecision","temporalPrecisionHelper","temporalPrecisionCompare"].includes(item.profile))
             observePrecision(row,script,initialized(row));

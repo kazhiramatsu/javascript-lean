@@ -103,6 +103,7 @@ import Test262SmClassAccessorSyntax
 import Test262SmClassText
 import Test262SmMethodYield
 import Test262SmMethodLiteral
+import Test262SmClassHeritage
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -799,6 +800,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := SmMethodLiteral.lex body | none
     let p ← SmMethodLiteral.parse ts
     guard (SmMethodLiteral.approved p)
+    return kind
+  | ["smClassHeritage"] => do
+    guard (headerOK header)
+    let .ok ts := SmClassHeritage.lex body | none
+    let p ← SmClassHeritage.parse ts
+    guard (SmClassHeritage.approved p)
     return kind
   | _ => none
 

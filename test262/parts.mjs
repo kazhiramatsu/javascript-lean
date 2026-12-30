@@ -1155,6 +1155,10 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "intlBigDecimal" ||
         profile === "dateMidnight" ||
         profile === "dateFractionWrite" ||
+        profile === "temporalDayEdge" ||
+        profile === "dateCarryOverflow" ||
+        profile === "smClassHeritage" ||
+        profile === "intlStyleDigits" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;
