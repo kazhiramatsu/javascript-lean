@@ -49,6 +49,7 @@ import Test262RegExpResultProbe
 import Test262RegExpOwnGroups
 import Test262RegExpGroupOrder
 import Test262RegExpMatchSlots
+import Test262RegExpMatchDepth
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -363,6 +364,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := RegExpMatchSlots.lexAll body | none
     let p ← RegExpMatchSlots.parse ts
     guard (RegExpMatchSlots.check p)
+    return kind
+  | ["regExpMatchDepth"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpMatchDepth.lexAll body | none
+    let p ← RegExpMatchDepth.parse ts
+    guard (RegExpMatchDepth.check p)
     return kind
   | _ => none
 

@@ -52823,5 +52823,15 @@
   "restCapture": [
     "test/language/rest-parameters/arrow-function.js",
     "test/language/rest-parameters/no-alias-arguments.js"
+  ],
+  "intlSupportedLists": [
+    "test/intl402/supportedLocalesOf-empty-and-undefined.js",
+    "test/intl402/supportedLocalesOf-locales-arg-coered-to-object.js",
+    "test/intl402/supportedLocalesOf-locales-arg-empty-array.js",
+    "test/intl402/supportedLocalesOf-throws-if-element-not-string-or-object.js"
+  ],
+  "regExpMatchDepth": [
+    "test/built-ins/RegExp/match-indices/indices-array-non-unicode-match.js",
+    "test/built-ins/RegExp/match-indices/indices-array-unicode-match.js"
   ]
 }
