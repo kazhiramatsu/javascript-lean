@@ -11,6 +11,8 @@ import Test262SmDelegate
 import Test262SmShell
 import Test262SmPoison
 import Test262SmDispatch
+import Test262SmNonObject
+import Test262SmBreak
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -103,6 +105,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := SmDispatch.lex body | none
     let p ← SmDispatch.parse ts
     guard (SmDispatch.approved p)
+    return kind
+  | ["smNonObject"] => do
+    guard (headerOK header)
+    let .ok ts := SmNonObject.lex body | none
+    let p ← SmNonObject.parse ts
+    guard (SmNonObject.approved p)
+    return kind
+  | ["smBreak"] => do
+    guard (headerOK header)
+    let .ok ts := SmBreak.lex body | none
+    let p ← SmBreak.parse ts
+    guard (SmBreak.approved p)
     return kind
   | _ => none
 

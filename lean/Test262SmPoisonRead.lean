@@ -21,7 +21,8 @@ def setup (ts : Tokens) : Option Tokens := do
     .word "var",.word "Poison",.eq,.word "new",.word "Error",.semi,
     .word "function",.word "log_calls",.lp,.word "method",.rp,.lc,.word "return",.word "function",
     .lp,.rp,.lc,.word "log",.addEq,.str [120]] ts
-  let ts ← need [.word "return",.word "method",.dot,.word "call",.lp,.word "this",.rp,.semi,.rc,.semi,.rc] (← finish ts)
+  let ts ← need [.word "return",.word "method",.dot,.word "call",.lp,.word "this",.rp,.semi,.rc] (← finish ts)
+  let ts ← take [.rc] (← finish ts)
   need [.word "function",.word "poison",.lp,.word "receiver",.comma,.word "prop",.rp,.lc,
     .word "Object",.dot,.word "defineProperty",.lp,.word "receiver",.comma,.word "prop",.comma,
     .lc,.word "get",.colon,.word "function",.lp,.rp,.lc,.word "throw",.word "Poison",.rc,.rc,.rp,.semi,.rc] ts

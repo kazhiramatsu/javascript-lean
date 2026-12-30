@@ -131,6 +131,7 @@ import { monthBoundSite } from "./temporal-month-bound.mjs";
 import { monthReferenceSite } from "./temporal-month-reference.mjs";
 import { monthCapSite } from "./temporal-month-cap.mjs";
 import { monthExclusionSite } from "./temporal-month-exclusion.mjs";
+import { eraValidationSite } from "./temporal-era-validation.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -6568,8 +6569,24 @@ const modules = [
   "Test262StringRawAssign",
   "ObjectIntlDisplayExtraInstall", "ObjectIntlDisplayExtraRead", "Test262IntlDisplayExtraRead",
   "Test262IntlDisplayExtra",
+  "ObjectTemporalEraValidationRequests", "ObjectTemporalEraValidationResolution",
+  "ObjectTemporalEraValidationProof", "Test262TemporalEraValidationRaw",
+  "Test262TemporalEraValidationSpelling", "Test262TemporalEraValidationRecords",
+  "Test262TemporalEraValidationSyntax", "Test262TemporalEraValidationRead",
+  "Test262TemporalEraValidationComputation", "Test262TemporalEraValidationConsequence",
+  "Test262TemporalEraValidationInstance", "Test262TemporalEraValidationRealm",
+  "Test262TemporalEraValidationSession", "Test262TemporalEraValidationEntries",
+  "Test262TemporalEraValidationTable", "Test262TemporalEraValidationArrays",
+  "Test262TemporalEraValidationWalk", "Test262TemporalEraValidationRun",
+  "Test262TemporalEraValidationSnapshot", "Test262TemporalEraValidation",
+  "Test262SmNonObjectStep", "Test262SmNonObjectUse", "Test262SmNonObjectRead",
+  "Test262SmNonObjectParse", "Test262SmNonObject",
+  "Test262SmBreakLoop", "Test262SmBreakRun", "Test262SmBreakRead", "Test262SmBreak",
 ];
 const checks = [
+  "Test262SmBreakTests",
+  "Test262SmNonObjectTests",
+  "Test262TemporalEraValidationTests",
   "Test262IntlDisplayExtraTests",
   "Test262StringRawAssignAudit", "Test262StringRawAssignBoundary", "Test262StringRawAssignOrdinary",
   "Test262StringRawAssignWrong",
@@ -9862,6 +9879,8 @@ const profiles = {
   smShell: { phase: "positive", template: "SmShell", includes: ["sm/non262-generators-shell.js"] },
   smPoison: { phase: "positive", template: "SmPoison", includes: ["sm/assertThrowsValue.js"] },
   smDispatch: { phase: "positive", template: "SmDispatch", includes: ["sm/assertThrowsValue.js","sm/non262-generators-shell.js"] },
+  smNonObject: { phase: "positive", template: "SmNonObject" },
+  smBreak: { phase: "positive", template: "SmBreak", includes: ["sm/assertThrowsValue.js"] },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -10562,6 +10581,7 @@ const profiles = {
   temporalMonthReference: { phase: "positive", template: "TemporalMonthReference", includes: ["temporalHelpers.js"] },
   temporalMonthCap: { phase: "positive", template: "TemporalMonthCap", includes: ["temporalHelpers.js"] },
   temporalMonthExclusion: { phase: "positive", template: "TemporalMonthExclusion" },
+  temporalEraValidation: { phase: "positive", template: "TemporalEraValidation" },
   temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
   temporalPrecisionCompare: { phase: "positive", template: "TemporalPrecisionCompare", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
@@ -17316,6 +17336,7 @@ export function selectorFor(kind) {
   if (kind === "temporalMonthReference") return "test262/SuggestPrecision.lean";
   if (kind === "temporalMonthCap") return "test262/SuggestPrecision.lean";
   if (kind === "temporalMonthExclusion") return "test262/SuggestPrecision.lean";
+  if (kind === "temporalEraValidation") return "test262/SuggestPrecision.lean";
   if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPrecisionCompare" || kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
@@ -17437,6 +17458,8 @@ export function selectorFor(kind) {
   if (kind === "smShell") return "test262/SuggestSm.lean";
   if (kind === "smPoison") return "test262/SuggestSm.lean";
   if (kind === "smDispatch") return "test262/SuggestSm.lean";
+  if (kind === "smNonObject") return "test262/SuggestSm.lean";
+  if (kind === "smBreak") return "test262/SuggestSm.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";
@@ -20106,6 +20129,12 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     }
     if (monthExclusionSite(row.path)) {
       const {profile} = monthExclusionSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (eraValidationSite(row.path)) {
+      const {profile} = eraValidationSite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;
