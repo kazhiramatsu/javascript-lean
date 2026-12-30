@@ -53685,5 +53685,13 @@
   ],
   "regExpReplaceCompile": [
     "test/staging/sm/RegExp/replace-compile.js"
+  ],
+  "temporalShorthand": [
+    "test/built-ins/Temporal/Duration/prototype/round/string-shorthand-no-object-prototype-pollution.js",
+    "test/built-ins/Temporal/Duration/prototype/total/string-shorthand-no-object-prototype-pollution.js",
+    "test/built-ins/Temporal/Instant/prototype/round/string-shorthand-no-object-prototype-pollution.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/round/string-shorthand-no-object-prototype-pollution.js",
+    "test/built-ins/Temporal/PlainTime/prototype/round/string-shorthand-no-object-prototype-pollution.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/round/string-shorthand-no-object-prototype-pollution.js"
   ]
 }

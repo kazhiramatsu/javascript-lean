@@ -38,6 +38,7 @@ import Test262TemporalZonedEvents
 import Test262TemporalConstructorEvents
 import Test262TemporalDurationTables
 import Test262TemporalRoundUnits
+import Test262TemporalShorthand
 import Test262TemporalPrecision
 import Lean.Data.Json
 
@@ -333,6 +334,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TemporalRoundUnits.lexAll body | none
     let p ← TemporalRoundUnits.parse ts
     guard (TemporalRoundUnits.check p)
+    return kind
+  | ["temporalShorthand"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalShorthand.lexAll body | none
+    let p ← TemporalShorthand.parse ts
+    guard (TemporalShorthand.check p)
     return kind
   | ["temporalPrecision"] => do
     guard (headerOK header)
