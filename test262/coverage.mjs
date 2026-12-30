@@ -234,7 +234,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     assert.ok(!byPath.has(proof.path), "duplicate proof " + proof.path);
     const row = inventory.files.get(proof.path);
     assert.ok(row, "foreign proof " + proof.path);
-    if (availabilityProfile(row.path) || ["intlAvailable","intlAvailableHelper"].includes(proof.profile)) {
+    if (availabilityProfile(row.path) || ["intlAvailable","intlAvailableHelper","intlSupportedShape","intlSupportedSpecific"].includes(proof.profile)) {
       availabilityMetadata(row,proof.profile);
       assert.ok(proofs.includes(proof),"locale support requires both engine observations " + row.path);
     }

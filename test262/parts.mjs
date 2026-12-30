@@ -682,6 +682,9 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "intlAvailable" || profile === "intlAvailableHelper" ||
         profile === "regExpExecIdentity" ||
         profile === "annexEscapeScalar" ||
+        profile === "annexEscapeSurface" || profile === "annexEscapeSurfaceProperty" ||
+        profile === "intlSupportedShape" || profile === "intlSupportedSpecific" ||
+        profile === "temporalZonedEvents" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;
