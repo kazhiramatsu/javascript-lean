@@ -53386,5 +53386,39 @@
   ],
   "immediateCalls": [
     "test/language/expressions/function/S10.1.1_A1_T2.js"
+  ],
+  "intlUnboundMethods": [
+    "test/intl402/DateTimeFormat/prototype/formatRange/this-bad-object.js",
+    "test/intl402/DateTimeFormat/prototype/formatRangeToParts/this-bad-object.js",
+    "test/intl402/DurationFormat/prototype/format/throw-invoked-as-func.js",
+    "test/intl402/DurationFormat/prototype/formatToParts/throw-invoked-as-func.js",
+    "test/intl402/DurationFormat/prototype/resolvedOptions/throw-invoked-as-func.js",
+    "test/intl402/NumberFormat/prototype/formatRange/invoked-as-func.js",
+    "test/intl402/NumberFormat/prototype/formatRangeToParts/invoked-as-func.js",
+    "test/intl402/PluralRules/prototype/selectRange/invoked-as-func.js"
+  ],
+  "temporalDurationEvents": [
+    "test/built-ins/Temporal/Duration/from/order-of-operations.js",
+    "test/built-ins/Temporal/Duration/prototype/with/order-of-operations.js"
+  ],
+  "regExpReplaceCounter": [
+    "test/staging/sm/String/replace-updates-global-lastIndex.js"
+  ],
+  "scriptReceiver": [
+    "test/language/expressions/this/11.1.1-1.js"
+  ],
+  "scriptReceiverSloppy": [
+    "test/language/expressions/this/S11.1.1_A3.1.js"
+  ],
+  "scriptReceiverDynamic": [
+    "test/language/expressions/this/S11.1.1_A3.2.js",
+    "test/language/expressions/this/S11.1.1_A4.1.js",
+    "test/language/expressions/this/S11.1.1_A4.2.js"
+  ],
+  "intlDateErrors": [
+    "test/intl402/DateTimeFormat/prototype/format/throws-value-non-finite.js",
+    "test/intl402/DateTimeFormat/prototype/formatToParts/date-is-infinity-throws.js",
+    "test/intl402/DateTimeFormat/prototype/formatToParts/date-is-nan-throws.js",
+    "test/intl402/DateTimeFormat/prototype/formatToParts/return-abrupt-tonumber-date.js"
   ]
 }
