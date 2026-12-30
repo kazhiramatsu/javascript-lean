@@ -67,6 +67,8 @@ import Test262SmClassEnvironments
 import Test262SmTargetCall
 import Test262SmTargetLexical
 import Test262SmTargetArgs
+import Test262SmTargetMethods
+import Test262SmTargetDefaults
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -536,6 +538,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := SmTargetArgs.lex body | none
     let p ← SmTargetArgs.parse ts
     guard (SmTargetArgs.approved p)
+    return kind
+  | ["smTargetMethods"] => do
+    guard (headerOK header)
+    let .ok ts := SmTargetMethods.lex body | none
+    let p ← SmTargetMethods.parse ts
+    guard (SmTargetMethods.approved p)
+    return kind
+  | ["smTargetDefaults"] => do
+    guard (headerOK header)
+    let .ok ts := SmTargetDefaults.lex body | none
+    let p ← SmTargetDefaults.parse ts
+    guard (SmTargetDefaults.approved p)
     return kind
   | _ => none
 

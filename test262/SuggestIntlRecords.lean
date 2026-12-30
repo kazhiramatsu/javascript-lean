@@ -51,6 +51,8 @@ import Test262IntlUnbox
 import Test262IntlCompare
 import Test262IntlSegmentWalk
 import Test262IntlSegmentFields
+import Test262IntlSegmentEdge
+import Test262IntlSegmentOffset
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -435,6 +437,24 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlSegmentFields.lexAll body | none
     let xs ← IntlSegmentFields.parse ts
     guard (IntlSegmentFields.verify xs)
+    return kind
+  | ["intlSegmentEdge"] => do
+    guard (headerOK header)
+    let .ok ts := IntlSegmentEdge.lexAll body | none
+    let xs ← IntlSegmentEdge.parse ts
+    guard (IntlSegmentEdge.verify xs)
+    return kind
+  | ["intlSegmentOffset"] => do
+    guard (headerOK header)
+    let .ok ts := IntlSegmentOffset.lexAll body | none
+    let xs ← IntlSegmentOffset.parse ts
+    guard (IntlSegmentOffset.verify false xs)
+    return kind
+  | ["intlSegmentOffsetOne"] => do
+    guard (headerOK header)
+    let .ok ts := IntlSegmentOffset.lexAll body | none
+    let xs ← IntlSegmentOffset.parse ts
+    guard (IntlSegmentOffset.verify true xs)
     return kind
   | ["intlIgnored"] => do
     guard (headerOK header)
