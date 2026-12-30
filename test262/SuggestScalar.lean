@@ -27,6 +27,7 @@ import Test262ErrorSequence
 import Test262AggregateFields
 import Test262AggregateTarget
 import Test262AggregateIter
+import Test262DecoratorGroups
 import Test262StackAccess
 import Test262StackProbe
 import Test262StackNative
@@ -46,6 +47,9 @@ import Test262OperatorBoxesDynamic
 import Test262OperatorClock
 import Test262GroupedRef
 import Test262AsyncLines
+import Test262OperatorReference
+import Test262ErmStack
+import Test262ErmLocal
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -325,6 +329,30 @@ private def choose (kind header body : String) : Option String :=
     let p ← AggregateIter.parse ts
     guard (AggregateIter.approved .order p)
     return kind
+  | ["decoratorGroup"] => do
+    guard (headerOK header)
+    let .ok ts := DecoratorGroups.lex body | none
+    let p ← DecoratorGroups.parse ts
+    guard (DecoratorGroups.approved .group p)
+    return kind
+  | ["decoratorElement"] => do
+    guard (headerOK header)
+    let .ok ts := DecoratorGroups.lex body | none
+    let p ← DecoratorGroups.parse ts
+    guard (DecoratorGroups.approved .element p)
+    return kind
+  | ["decoratorPrivate"] => do
+    guard (headerOK header)
+    let .ok ts := DecoratorGroups.lex body | none
+    let p ← DecoratorGroups.parse ts
+    guard (DecoratorGroups.approved .nested p)
+    return kind
+  | ["decoratorAccessor"] => do
+    guard (headerOK header)
+    let .ok ts := DecoratorGroups.lex body | none
+    let p ← DecoratorGroups.parse ts
+    guard (DecoratorGroups.approved .accessor p)
+    return kind
   | ["stackAccessGet"] => do
     guard (headerOK header)
     let .ok ts := StackAccess.lex body | none
@@ -540,6 +568,30 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := AsyncLines.lex body | none
     let p ← AsyncLines.parse ts
     guard (AsyncLines.approved true p)
+    return kind
+  | ["operatorReference"] => do
+    guard (headerOK header)
+    let .ok ts := OperatorReference.lex body | none
+    let p ← OperatorReference.parse ts
+    guard (OperatorReference.approved p)
+    return kind
+  | ["ermStack"] => do
+    guard (headerOK header)
+    let .ok ts := ErmStack.lex body | none
+    let p ← ErmStack.parse ts
+    guard (ErmStack.approved p)
+    return kind
+  | ["ermLocal"] => do
+    guard (headerOK header)
+    let .ok ts := ErmLocal.lex body | none
+    let p ← ErmLocal.parse ts
+    guard (ErmLocal.approved false p)
+    return kind
+  | ["ermLocalCompare"] => do
+    guard (headerOK header)
+    let .ok ts := ErmLocal.lex body | none
+    let p ← ErmLocal.parse ts
+    guard (ErmLocal.approved true p)
     return kind
   | _ => none
 

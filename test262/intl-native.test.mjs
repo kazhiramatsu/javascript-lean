@@ -3,8 +3,159 @@ import test from "node:test";
 import { ordinaryScript, observe, route, suggestionInputs } from "./check.mjs";
 import { coverage } from "./coverage.mjs";
 import { noDiagnostic } from "./inventory.mjs";
-import { intlResultOrderPath, intlVariantsPath, kernelLocale, intlLocalePath, intlPluralPath, intlPluralOrderPath, intlOptionRoute } from "./intl-native.mjs";
+import { intlEmptyPluralPath, intlResultOrderPath, intlVariantsPath, kernelLocale, intlLocalePath, intlPluralPath, intlPluralOrderPath, intlOptionRoute } from "./intl-native.mjs";
 import targets from "./targets.json" with { type:"json" };
+
+test("catalog differences stay separate and freshness needs no locale premise", () => {
+  const files = new Map(), receipts = [];
+  for (const [leaf,features,includes,profile,sha256] of [
+    ["Intl/supportedValuesOf/currencies-accepted-by-DisplayNames.js",
+      ["Intl-enumeration","Intl.DisplayNames","Array.prototype.includes"],[],
+      "intlCatalogDisplay","245daa12b1f421b5aafea721375297eb052dea2d84ebe1ce1d3c55d8f106046f"],
+    ["Intl/supportedValuesOf/collations-accepted-by-Collator.js",
+      ["Intl-enumeration","Array.prototype.includes"],["testIntl.js"],
+      "intlCatalogDisplayCollation","3dfd22c9ec8687820954307961efdf242a6ad9c29c2bca8ee8814ed8109c55e1"],
+    ["Intl/supportedValuesOf/timeZones-include-non-continental.js",["Intl-enumeration"],[],
+      "intlCatalogDisplayZone","076b7f88f9f86e6fdc0c11684daf0955bd692a87d7e4e476470bf313ee282f31"],
+    ["ListFormat/prototype/resolvedOptions/caching.js",["Intl.ListFormat"],[],
+      "intlSnapshot","095844782432fac610f7e56520803d2e1f2ba35160e7976f173d9ddac895516c"],
+    ["ListFormat/prototype/resolvedOptions/type.js",["Intl.ListFormat"],["propertyHelper.js"],
+      "intlSnapshotProperty","659429abff2ae5c65bef86ccac142833729945efe63e88090ed063aa73b8ca6b"],
+  ]) {
+    const path = "test/intl402/" + leaf;
+    const row = {path,sha256,flags:[],features,includes,harness:["assert.js","sta.js",...includes],
+      phase:"positive",type:null,modes:["sloppy","strict"]};
+    route(row,profile);
+    assert.throws(()=>route({...row,sha256:"0".repeat(64)},profile));
+    files.set(path,row);
+    receipts.push({path,profile,sha256,modes:row.modes});
+  }
+  const inventory = {files,read:()=>"/*---*/0;"};
+  const [currency,sort,zone,fresh,specific] = receipts;
+  const {summary} = coverage(inventory,[fresh,specific],[currency,sort,zone]);
+  assert.deepEqual(summary.snapshotData,{files:1,variants:2});
+  assert.deepEqual(summary.catalogData,{files:0,variants:0});
+  assert.equal(summary.divergences.files,3);
+  for (const r of [currency,sort,zone]) {
+    assert.throws(()=>coverage(inventory,[r]),/reserved catalog/);
+    assert.throws(()=>coverage(inventory,[],[{...r,profile:"intlCatalogDisplayHelper"}]));
+    assert.throws(()=>coverage(inventory,[{...r,profile:"positive"}]));
+  }
+  assert.equal(coverage(inventory,[fresh]).summary.snapshotData.files,0);
+  assert.throws(()=>coverage(inventory,[{...fresh,profile:specific.profile}]));
+  assert.throws(()=>coverage(inventory,[{...specific,profile:fresh.profile}]));
+});
+
+test("paired option comparisons require stable data only for date and number results", () => {
+  for (const [leaf,sha256,stable] of [
+    ["NumberFormat/constructor-options-toobject.js","033f9254291f8d045a0769deb5231059389e1dc255d6fe05bb57df9eb060a2f9",1],
+    ["DateTimeFormat/constructor-options-toobject.js","eaaabc923ff3ca664a3b023aa31edcb7374195e6cc313b07586a251d8fd05b93",1],
+    ["RelativeTimeFormat/constructor/constructor/options-toobject.js","4dd08910a018149e49abf2d4767e5d628dbd22a2dc29890cc47270653f71b04a",0],
+  ]) {
+    const path = "test/intl402/" + leaf, profile = "intlOptionBox";
+    const row = {path,sha256,flags:[],features:stable ? [] : ["Intl.RelativeTimeFormat"],includes:[],
+      harness:["assert.js","sta.js"],phase:"positive",type:null,modes:["sloppy","strict"]};
+    route(row,profile);
+    const inventory = {files:new Map([[path,row]]),read:()=>"/*---*/0;"};
+    const proof = {path,profile,sha256,modes:row.modes};
+    const {summary} = coverage(inventory,[proof]);
+    assert.deepEqual(summary.boxStability,{files:stable,variants:2*stable});
+    assert.throws(()=>coverage(inventory,[{...proof,profile:"positive"}]));
+    assert.throws(()=>route({...row,features:["Reflect"]},profile));
+  }
+});
+
+test("only the default year field uses the date pattern premise", () => {
+  const files = new Map(), receipts = [];
+  for (const [service,profile,sha256] of [
+    ["Collator","intlEmptyOptions","758a142c427460dcc9aae55f366e61d140399d85579e4fa778b47accec24f711"],
+    ["DateTimeFormat","intlEmptyOptionsYear","94bc66c7b79995efedc2e8b71b2cc83118402a362c50f3ca88f11e825c57c951"],
+  ]) {
+    const path = "test/intl402/" + service + "/default-options-object-prototype.js";
+    const row = {path,sha256,flags:[],features:[],includes:[],harness:["assert.js","sta.js"],
+      phase:"positive",type:null,modes:["sloppy","strict"]};
+    route(row,profile);
+    assert.throws(()=>route({...row,sha256:""},profile));
+    files.set(path,row);
+    receipts.push({path,profile,sha256,modes:row.modes});
+  }
+  const inventory = {files,read:()=>"/*---*/0;"};
+  assert.deepEqual(coverage(inventory,receipts).summary.yearData,{files:1,variants:2});
+  assert.equal(coverage(inventory,receipts.slice(0,1)).summary.yearData.files,0);
+  assert.throws(()=>coverage(inventory,[{...receipts[1],profile:"intlEmptyOptions"}]));
+});
+
+test("the numbering system catalog stays on the runtime with all 78 keys", () => {
+  const path = "test/intl402/DurationFormat/constructor-options-numberingSystem-valid.js";
+  const profile = "intlCatalogEntry";
+  const sha256 = "678b6b59557a096c7f753c979fe6425bff23e6f049c49a38d7246c2a066abbf5";
+  const row = {path,sha256,flags:[],features:["Intl.DurationFormat"],includes:[],
+    harness:["assert.js","sta.js"],phase:"positive",type:null,modes:["sloppy","strict"]};
+  route(row,profile);
+  for (const tag of [profile,"positive"]) {
+    const item = {row,profile:tag,source:""};
+    assert.equal(ordinaryScript(item),false);
+    assert.throws(()=>observe(item,new Map()),/pinned ICU data/);
+  }
+  const inventory = {files:new Map([[path,row]]),read:()=>"/*---*/0;"};
+  const {summary} = coverage(inventory,[{path,sha256,profile,modes:row.modes}]);
+  assert.deepEqual(summary.numberingSystems,{node:"v26.15.1",files:1,observations:2});
+  assert.deepEqual(summary.catalogData,{files:1,variants:2});
+});
+
+test("the advertised catalogs and English resolution require pinned data in both modes", () => {
+  const files = new Map(), receipts = [];
+  for (const [leaf,features,includes,profile,sha256] of [
+    ["NumberFormat/prototype/resolvedOptions/resolved-numbering-system-unicode-extensions-and-options.js",[],[],
+      "intlNumeral","76404d83cf394d06b0f675c51d381842daf9f95296f33dc9cc42a4c4f265b843"],
+    ["Intl/supportedValuesOf/calendars-accepted-by-DateTimeFormat.js",
+      ["Intl-enumeration","Array.prototype.includes"],["testIntl.js"],
+      "intlCatalogEntryHelper","75dc87ea2909cd52e969b085f3030a6006596521b9f9b9f36c78e85865396081"],
+    ["Intl/supportedValuesOf/calendars.js",
+      ["Intl-enumeration","Intl.Locale","Array.prototype.includes"],["compareArray.js"],
+      "intlCatalogShape","f80a61a232d4ab01b3127894c06976a7d5bf679371d51abd3b3449f85c03ecf0"],
+  ]) {
+    const path = "test/intl402/" + leaf;
+    const row = {path,sha256,flags:[],features,includes,harness:["assert.js","sta.js",...includes],
+      phase:"positive",type:null,modes:["sloppy","strict"]};
+    route(row,profile);
+    for (const mutation of [{sha256:"0".repeat(64)},{harness:["assert.js"]},{modes:["strict"]}])
+      assert.throws(()=>route({...row,...mutation},profile));
+    files.set(path,row);
+    receipts.push({path,sha256,profile,modes:row.modes});
+  }
+  const inventory = {files,read:()=>"/*---*/0;"};
+  const {summary} = coverage(inventory,receipts);
+  assert.deepEqual(summary.numeralData,{files:1,variants:2});
+  assert.deepEqual(summary.numberingSystems,{node:"v26.15.1",files:1,observations:2});
+  assert.equal(ordinaryScript({row:files.get(receipts[0].path),profile:"intlNumeral"}),false);
+  assert.deepEqual(summary.catalogData,{files:2,variants:4});
+  for (const receipt of receipts) {
+    assert.throws(()=>coverage(inventory,[{...receipt,profile:"intlLocaleInfo"}]));
+    assert.throws(()=>coverage(inventory,[{...receipt,modes:["strict"]}]));
+  }
+});
+
+test("region search evidence cannot promote the two hour cycle disagreements", () => {
+  const files = new Map(), receipts = [];
+  for (const [name,sha256] of [
+    ["getCalendars/region-override","f8fb896aac15ccfaac09c66e224859d84d4a80f5ab8e7c00b9e86e8341784cb5"],
+    ["getHourCycles/subdivision-region","97664a5ba052bc6d39e1fa1a6189c06447e34c5235710ff91d01ba156e20112d"],
+    ["getHourCycles/region-priority","9d49da1acfee4a7fc86ad72a562e583ac9f9bf089bec7ae3e593d73e10afdb45"],
+  ]) {
+    const path = "test/intl402/Locale/prototype/" + name + ".js";
+    const row = {path,sha256,flags:[],features:["Intl.Locale","Intl.Locale-info"],includes:[],
+      harness:["assert.js","sta.js"],phase:"positive",type:null,modes:["sloppy","strict"]};
+    route(row,"intlRegion");
+    assert.throws(()=>route({...row,sha256:"0".repeat(64)},"intlRegion"));
+    files.set(path,row);
+    receipts.push({path,profile:"intlRegion",sha256,modes:row.modes});
+  }
+  const inventory = {files,read:()=>"/*---*/0;"}, [good,...different] = receipts;
+  assert.deepEqual(coverage(inventory,[good]).summary.regionData,{files:1,variants:2});
+  for (const proof of different) assert.throws(()=>coverage(inventory,[proof]));
+  assert.throws(()=>coverage(inventory,[{...good,profile:"intlLocaleInfo"}]));
+});
 
 test("record observations separate locale data from properties of every permitted result", () => {
   const files = new Map(), receipts = [];
@@ -137,6 +288,7 @@ test("locale support premises are counted only for complete paired observations"
 
 test("Intl option reads are tied to the selected runtime and source", () => {
   for (const [path,features,sha256] of [
+    [intlEmptyPluralPath,[],"0d8dbc7f575afcee750281c78dac24a78c82042667e80a883c5fdede3b60737d"],
     [intlResultOrderPath,["Intl.NumberFormat-unified"],"4a1fdc7882dc039108fdf5c45ed8bed9ab0b78cf5ac58c56b91dd4b29ac1ca58"],
     [intlVariantsPath,["Intl.Locale"],"b2c1b4589959a1c94ab97ab3049489289a649ef9324e021541250063654a991f"],
     [intlLocalePath,["Intl.Locale","Intl.Locale-info"],"c2b93ea685d76e9d43a1dc4339b298323d1cf8809e1ddf66e2b9e20d07eab882"],

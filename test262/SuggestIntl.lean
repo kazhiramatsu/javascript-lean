@@ -55,6 +55,15 @@ import Test262IntlListRender
 import Test262IntlLocaleInfo
 import Test262IntlFirstDay
 import Test262IntlProbeRecord
+import Test262IntlRegion
+import Test262IntlNumeral
+import Test262IntlCatalogEntry
+import Test262IntlCatalogShape
+import Test262IntlCatalogKeys
+import Test262IntlCatalogDisplay
+import Test262IntlSnapshot
+import Test262IntlEmptyOptions
+import Test262IntlOptionBox
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -521,6 +530,114 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlProbeRecord.lexAll body | none
     let xs ← IntlProbeRecord.parse ts
     guard (IntlProbeRecord.verify true xs)
+    return kind
+  | ["intlRegion"] => do
+    guard (headerOK header)
+    let .ok ts := IntlRegion.lexAll body | none
+    let xs ← IntlRegion.parse ts
+    guard (IntlRegion.verify xs)
+    return kind
+  | ["intlNumeral"] => do
+    guard (headerOK header)
+    let .ok ts := IntlNumeral.lexAll body | none
+    let xs ← IntlNumeral.parse ts
+    guard (IntlNumeral.verify xs)
+    return kind
+  | ["intlCatalogEntry"] => do
+    guard (headerOK header)
+    let .ok ts := IntlCatalogEntry.lexAll body | none
+    let xs ← IntlCatalogEntry.parse ts
+    guard (IntlCatalogEntry.verify false xs)
+    return kind
+  | ["intlCatalogEntryHelper"] => do
+    guard (headerOK header)
+    let .ok ts := IntlCatalogEntry.lexAll body | none
+    let xs ← IntlCatalogEntry.parse ts
+    guard (IntlCatalogEntry.verify true xs)
+    return kind
+  | ["intlCatalogShape"] => do
+    guard (headerOK header)
+    let .ok ts := IntlCatalogShape.lexAll body | none
+    let xs ← IntlCatalogShape.parse ts
+    guard (IntlCatalogShape.verify false xs)
+    return kind
+  | ["intlCatalogShapeHelper"] => do
+    guard (headerOK header)
+    let .ok ts := IntlCatalogShape.lexAll body | none
+    let xs ← IntlCatalogShape.parse ts
+    guard (IntlCatalogShape.verify true xs)
+    return kind
+  | ["intlCatalogKeys"] => do
+    guard (headerOK header)
+    let .ok ts := IntlCatalogKeys.lexAll body | none
+    let xs ← IntlCatalogKeys.parse ts
+    guard (IntlCatalogKeys.verify false xs)
+    return kind
+  | ["intlCatalogKeysCompare"] => do
+    guard (headerOK header)
+    let .ok ts := IntlCatalogKeys.lexAll body | none
+    let xs ← IntlCatalogKeys.parse ts
+    guard (IntlCatalogKeys.verify true xs)
+    return kind
+  | ["intlCatalogDisplay"] => do
+    guard (headerOK header)
+    let .ok ts := IntlCatalogDisplay.lexAll body | none
+    let xs ← IntlCatalogDisplay.parse ts
+    guard (IntlCatalogDisplay.verify .currency xs)
+    return kind
+  | ["intlCatalogDisplayHelper"] => do
+    guard (headerOK header)
+    let .ok ts := IntlCatalogDisplay.lexAll body | none
+    let xs ← IntlCatalogDisplay.parse ts
+    guard (IntlCatalogDisplay.verify .calendar xs)
+    return kind
+  | ["intlCatalogDisplayCollation"] => do
+    guard (headerOK header)
+    let .ok ts := IntlCatalogDisplay.lexAll body | none
+    let xs ← IntlCatalogDisplay.parse ts
+    guard (IntlCatalogDisplay.verify .collation xs)
+    return kind
+  | ["intlCatalogDisplayZone"] => do
+    guard (headerOK header)
+    let .ok ts := IntlCatalogDisplay.lexAll body | none
+    let xs ← IntlCatalogDisplay.parse ts
+    guard (IntlCatalogDisplay.verify .zone xs)
+    return kind
+  | ["intlSnapshot"] => do
+    guard (headerOK header)
+    let .ok ts := IntlSnapshot.lexAll body | none
+    let xs ← IntlSnapshot.parse ts
+    guard (IntlSnapshot.verify false xs)
+    return kind
+  | ["intlSnapshotProperty"] => do
+    guard (headerOK header)
+    let .ok ts := IntlSnapshot.lexAll body | none
+    let xs ← IntlSnapshot.parse ts
+    guard (IntlSnapshot.verify true xs)
+    return kind
+  | ["intlEmptyOptions"] => do
+    guard (headerOK header)
+    let .ok ts := IntlEmptyOptions.lexAll body | none
+    let xs ← IntlEmptyOptions.parse ts
+    guard (IntlEmptyOptions.verify .plain xs)
+    return kind
+  | ["intlEmptyOptionsPlural"] => do
+    guard (headerOK header)
+    let .ok ts := IntlEmptyOptions.lexAll body | none
+    let xs ← IntlEmptyOptions.parse ts
+    guard (IntlEmptyOptions.verify .plural xs)
+    return kind
+  | ["intlEmptyOptionsYear"] => do
+    guard (headerOK header)
+    let .ok ts := IntlEmptyOptions.lexAll body | none
+    let xs ← IntlEmptyOptions.parse ts
+    guard (IntlEmptyOptions.verify .year xs)
+    return kind
+  | ["intlOptionBox"] => do
+    guard (headerOK header)
+    let .ok ts := IntlOptionBox.lexAll body | none
+    let xs ← IntlOptionBox.parse ts
+    guard (IntlOptionBox.verify xs)
     return kind
   | ["intlSurface"] => do
     guard (headerOK header)

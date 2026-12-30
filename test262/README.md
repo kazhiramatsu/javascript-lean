@@ -350,6 +350,20 @@ undefined
 - [Species and @@match during splitting](../lean/Test262RegExpSplitIsRegExp.lean) follows the effects of the @@match getter through construction, the split and the final global read.
 - [Borrowed RegExp split](../lean/Test262RegExpSplitBorrowed.lean) checks ordinary receiver conversion, construction and every element of the result array.
 - [Split with an oversized lastIndex](../lean/Test262RegExpSplitOvershoot.lean) tracks species construction, a custom matcher and the read of the final accessor before the split endpoint is clamped.
+- [Inherited split flags](../lean/Test262RegExpSplitInherited.lean) read a getter on Object.prototype, replace it with a data property and account for both sets of flags and both result arrays.
+- [Repeated RegExp tests](../lean/Test262RegExpTestCursor.lean) check stateful success and failure writes, including zero-length matches, across repeated assignments to the same binding.
+- [Greedy non-line-terminator tails](../lean/Test262RegExpTestTrailing.lean) connect RepeatMatcher to lastIndex writes on repeated strings without expanding every repetition.
+- [RegExp getter inventory](../lean/Test262RegExpInventory.lean) checks the identities of ten getters and the fresh objects returned by descriptor queries.
+- [Generic RegExp flags](../lean/Test262RegExpFlagViews.lean) tracks all eight ordinary or proxied reads in the generic flags getter. A proxy can report both Unicode flags even though compiling that combination fails.
+- [RegExp flag accessors](../lean/Test262RegExpFlagEntries.lean) proves that the individual getters return undefined on the intrinsic prototype and throw on a proxy without probing its properties.
+- [RegExp flag arguments](../lean/Test262RegExpFlagArgument.lean) distinguishes constructor allocation, function-call reuse and in-place `compile`. The derivation follows prototype lookup, flag conversion and initialization in order.
+- [Reparse a RegExp with new flags](../lean/Test262RegExpReparse.lean) preserves the original source and matcher, then derives the syntax error when reparsing a non-Unicode identity escape under the Unicode grammar.
+- [RegExp constructor arity](../lean/Test262RegExpArity.lean) derives constructor length and reference identity via the prototype and global properties.
+- [Empty RegExp assertions](../lean/Test262RegExpVarTest.lean) proves the behavior of empty positive and negative lookaheads at every input string and valid starting position.
+- [RegExp class capture](../lean/Test262RegExpClassCapture.lean) checks a Unicode character class containing a NUL, each `exec` result, captures and repeated assignments to the same variable.
+- [Anchored RegExp whitespace classes](../lean/Test262RegExpSpaceProbe.lean) reduces the anchored one-or-more matcher to an all-elements test and proves the `String.fromCodePoint` and `exec` steps in both Unicode and legacy modes.
+- [Sticky position tables](../lean/Test262RegExpStickyTable.lean) check 64 starting positions in nine calls. Each sweep shares a receiver and checks captures, match index and the committed or reset cursor through the terminal position.
+- [Symbol-named RegExp methods](../lean/Test262RegExpSymbolCall.lean) inspect each intrinsic, its descriptor and the results of direct match, search and replace calls, including array identity and global cursor resets.
 - [RegExp lookbehind](../lean/ObjectRegExpDirectional.lean) preserves the original input and position while changing direction at nested assertions. Captures, backreferences and subsequent forward matching use offsets in that same UTF-16 input.
 - [RegExp character class escapes](../lean/Test262RegExpCharacterClassesRun.lean) use closed intervals for digit, word and whitespace membership. Both positive and negated classes cover ordinary, `u` and `v` patterns, including the separate UTF-16 units of non-BMP characters in ordinary mode.
 - [Date constants](../lean/Test262DateConstants.lean) check the ten dateConstants.js declarations against the year boundaries and the TimeClip limits. The harness text is bound to the source proof, with shadowed names rejected.
@@ -513,6 +527,15 @@ undefined
 - [Date addition](../lean/Test262OperatorClock.lean) assumes concatenable strings and stable formatting for the same date during each trial. The proof permits a different rendering between trials and demonstrates why a change within one trial matters. The [observer](operator-clock.mjs) checks repeat calls and operand order.
 - [Grouped references](../lean/Test262GroupedRef.lean) preserve binding identity through nested parentheses for `typeof` and `delete`, with early errors for strict name deletion.
 - [Async functions and line terminators](../lean/Test262AsyncLines.lean) distinguish identifier references from async syntax and check the prototype of a successfully created function. Only the intrinsic helper case needs string compilation.
+- [Async arrow sum](../lean/Test262AsyncSum.lean) follows two suspensions and the consumer reaction through the FIFO job queue. The harness checks the two assertions and the single completion callback, then measures the three job boundaries in a separate realm.
+- [Symbol negation and computed references](../lean/Test262OperatorReference.lean) proves truthiness independently of the symbol registry and orders key evaluation, the nullish base check and property key conversion. A throwing key expression keeps its own effects.
+- [Resource stack constructors](../lean/Test262ErmStack.lean) checks the initial global and prototype properties of `DisposableStack` and `AsyncDisposableStack` against the intrinsic heap.
+- [Local resource bindings](../lean/Test262ErmLocal.lean) follows the lifetime of block-scoped resources, including evaluation and disposal order.
+- [Operations after async stack disposal](../lean/Test262ErmClosed.lean) verifies the disposal await, subsequent argument evaluation and the error raised by `adopt`, `defer`, `move` or `use`. The traced realm checks final completion and error identity.
+- [Async disposal order](../lean/Test262ErmOrder.lean) tracks the distinct promises produced by overlapping and sequential disposals. The observer checks callback return values, comparison order and the completion signal in a fresh realm.
+- [Async stack state](../lean/Test262ErmState.lean) checks the value delivered by empty disposal and compares the disposed getter before and after a method closes a stack. It distinguishes fulfillment of the stack from an awaited method result.
+- [Disposal exceptions](../lean/Test262ErmFailure.lean) track the identity of the objects thrown by each disposer, ordered suppression and rejection of the disposal promise.
+- [Abrupt await using](../lean/Test262ErmAbrupt.lean) covers throws before and after suspension, fallback to synchronous disposal and failed method lookup. The second realm compares the order of callbacks and individual queue markers.
 - [Global function bindings](../lean/Test262NumericBinding.lean) check the name, length and descriptors of numeric built-ins. The model follows deletion and restoration, checks enumeration and proves why invoking these functions with `new` throws.
 - [Typed views in concat](../lean/Test262ArrayViewConcat.lean) check indexed copies, retained holes, unsigned conversions and exact floating-point storage. Both scripts use `Math.pow` for their divisors. Their proofs explicitly require a representable remainder, so the two results remain diagnostics.
 - [Sorting after an exception](../lean/Test262ArraySortAbort.lean) checks the first thrown value, the inherited getter and the absence of later writes. The comparison tests require enough calls to reach the throw. A getter that throws during collection needs no such assumption.
@@ -782,6 +805,12 @@ The [rounding step proofs](../lean/Test262TemporalStepRound.lean) check decimal 
 
 For [different calendars](../lean/Test262TemporalCalendarMismatch.lean), `since` and `until` first copy an already branded argument, then reject before resolving the difference options. The proof assumes support for the two canonical names. [Runtime checks](temporal-calendar-mismatch.mjs) confirm support and inspect both constructor slots, equal coordinates and the thrown RangeError in the calling realm.
 
+The [week field proofs](../lean/Test262TemporalWeekFields.lean) read the calendar slot from each newly allocated receiver before projecting `weekOfYear` or `yearOfWeek`. They cover `PlainDate`, `PlainDateTime` and UTC `ZonedDateTime`. The [Intl era and monthCode calendar rules](https://tc39.es/proposal-intl-era-monthcode/) give a locale-independent week system only to ISO among these calendars. The host must provide every calendar requested by the Script.
+
+The [Intl calendar argument proofs](../lean/Test262TemporalIntlCalendar.lean) model successful construction of the English ISO-calendar `Intl.Locale` and `Intl.DateTimeFormat` instances up to prototype and brand. `ToTemporalCalendarIdentifier` rejects both even when a calendar slot is present. The [second realm](temporal-intl-calendar.mjs) checks the order of option reads, rules out ordinary coercion and distinguishes the two freshly thrown `TypeError` objects.
+
+- [Temporal style conflicts](../lean/Test262TemporalStyleCheck.lean) checks the explicit component table, the two levels of array reads, the options objects and the resulting string or caught `TypeError` for each call. The proof distinguishes an own property set to `undefined` from an active style. It works for arbitrary host format parts.
+
 The [precision option proofs](../lean/Test262TemporalPrecisionCall.lean) cover `since` and `until` for six ISO or UTC families. They distinguish omitted and undefined options from literals and arrow functions. [Increment validation](../lean/ObjectTemporalPrecisionStep.lean) truncates the binary64 value before checking divisibility. Calendar units with an increment of one use the calendar difference model. Larger increments use an exact scale or a short sequence of whole months. Each comparison runs on the heap returned by the preceding one. In a separate realm, [the observer](temporal-precision.mjs) records fresh duration identities, option shapes and the asserted fields.
 
 The [default options proofs](../lean/Test262TemporalDefault.lean) distinguish omitted options from explicit values. [Field order](../lean/Test262TemporalFieldOrder.lean) covers observable property reads. [Invalid overflow](../lean/Test262TemporalOverflow.lean) requires every earlier conversion to succeed before an invalid option can explain a RangeError. An invalid receiver cannot serve as evidence that the option was checked.
@@ -1003,6 +1032,55 @@ List formatting depends on locale data in addition to traversal and part constru
 
 - [ListFormat iterators](../lean/Test262IntlListRender.lean) check each read of the old index, its increment and the resulting element, down to the final `done` record. See the [English and Spanish separators](#list-patterns).
 
+<a id="english-numbering-data"></a>
+
+Four `resolvedOptions` files run on Node.js 26.15.1. When the locale is
+`en-u-nu-arab` and the unsupported option is `invalid`, this runtime preserves the
+extension and the Arabic system. A separate check on Node.js 25.2.1 verifies
+the first assertion failure and independently reads `en` and `latn`. Only the
+full v26 run contributes to the matched modes.
+
+The numbering-system model specializes [ResolveLocale](https://tc39.es/ecma402/2026/#sec-resolvelocale)
+to English and the Unicode `nu` key. It assumes an unchanged base language, a Latin
+default and the tested support pattern for names with no value-changing aliases.
+The host checks the relevant queries in a clean realm and verifies every source
+iteration in another. The positive seconds example assumes shared number parts
+and one numeric placeholder. The theorem proves the substring relationship for
+arbitrary such parts, including directional marks.
+
+<a id="catalog-data"></a>
+
+Six numbering-system catalog files use Node.js 26.15.1 (ICU 78.3).
+[Table 30](https://tc39.es/ecma402/2026/#sec-availablecanonicalnumberingsystems)
+and the pinned helper include `tols`. Node.js 25.2.1 (ICU 77.1) lists 77 of
+the 78 mandatory keys. The six native observations require all 78 keys in
+both Script modes and are counted in the runtime table.
+
+The three display and collation loops also assume the advertised keys
+agree with English display names and the combined collation choices of
+the ten sampled locales. The currency theorem covers all 26³ uppercase codes
+under that assumption. Node.js 25.2.1 violates it at the 94th code, `ADP`.
+It also advertises `pinyin`, which none of the ten locales selects.
+Both files are recorded as differences. The observers repeat the original
+failures and check the call sequence up to each failing assertion. Lean
+shows that the observations rule out the respective data premises.
+A separate time zone case records the missing fixed offsets and UTC. Its
+proof describes both the required entries and the first observed failure.
+
+The catalog model permits bounded nonempty arrays of canonical identifiers.
+For calendars and numbering systems it assumes English options support the
+advertised entries. This includes an additional alignment assumption for
+`DurationFormat`. Time zone names resolve through unique case-folded keys to
+primary records. The pinned helpers supply canonical names where the scripts
+test membership. An unsupported option leaves the supported default in place.
+The Lean model includes the 45 simple units and 78 mandatory digit mappings from
+[ECMA-402](https://tc39.es/ecma402/2026/#sec-identification-of-locales-time-zones-and-currencies).
+The harness checks the actual arrays for order, duplicates, fresh allocation,
+helper contents and full traversal. The shape proofs take the ordered data and
+key-specific membership rules as premises. They quantify over every permitted
+list and derive array and Set behavior independently of the host ICU version.
+Result records describe the fields read by the scripts.
+
 <a id="locale-data-for-intl-records"></a>
 
 The two [Intl record probes](intl-probe-record.mjs) that depend on locale data require
@@ -1018,6 +1096,17 @@ The `getTimeZones` length assertion for `en-US` requires at least one zone. One 
 - [First day of the week](../lean/Test262IntlFirstDay.lean) has [three observed differences](intl-firstday-difference.mjs). Each case compares the unmodified source failure to the first mismatched constructor or getter result and a minimal probe. The differences are excluded from the matched count.
 - [First day of the week](../lean/Test262IntlFirstDay.lean) checks Unicode extension and explicit option precedence. A supplied first day leaves the original weekend unchanged for every region.
 - [Intl result descriptors](../lean/Test262IntlProbeRecord.lean) model the property helper's writes, reads, restoration and deletion on fresh results. Weekend entries and plural categories are proved for all admitted sequences. The text direction and DisplayNames checks expose their locale data requirements.
+- [Intl region preference](../lean/Test262IntlRegion.lean) checks the choice of region across calendar, hour cycle and week information queries. The [observer](intl-region.mjs) verifies the reference data and candidate search separately from the selected result. Two subdivision cases on Node.js 25 report h12 for en-u-sd-gbeng and h23 for en-GB. Their source failures and fresh probes stay in the engine differences report.
+- [Relative time signs](../lean/Test262IntlRelativePhrases.lean) compare two readings of [PartitionRelativeTimePattern](https://tc39.es/ecma402/2026/#sec-partitionrelativetimepattern) for en-US and pl-PL. Under the measured patterns, the signed-number path differs from the magnitude used by the source on call seven. The 12 diagnostic files remain outside the conformance count.
+- [English numbering systems](../lean/Test262IntlNumeral.lean) proves resolution of the `nu` extension against explicit options and inclusion of independently formatted seconds under the [English numbering data](#english-numbering-data) premises.
+- [Supported values and service options](../lean/Test262IntlCatalogEntry.lean) verifies each traversal of advertised entries, including helper membership checks, with [catalog data](#catalog-data) supplied by the implementation.
+- [Catalog shape](../lean/Test262IntlCatalogShape.lean) proves fresh result arrays, stability after sorting, Set cardinality and key-specific checks under [catalog data](#catalog-data) assumptions.
+- [Supported value keys](../lean/Test262IntlCatalogKeys.lean) accounts for key coercion including distinct hints in assertion messages, symbol rejection, method calls and range errors for invalid keys. The positive case relates two copies for any admitted calendar list.
+- [Era and month-code calendar list](../lean/Test262IntlCatalogEra.lean) derives 16 canonical entries from [the proposed table](https://tc39.es/proposal-intl-era-monthcode/#table-calendar-types) after removing two aliases. The runtime includes `islamic` and `islamic-rgsa`. A second witness allows these two identifiers under the broader [2026 calendar requirements](https://tc39.es/ecma402/2026/#sec-availablecalendars). This diagnosis earns no coverage.
+- [Catalog consumers](../lean/Test262IntlCatalogDisplay.lean) proves the 17,576 uppercase currency probes, calendar display names and short-circuit collation searches with [service data](#catalog-data). The currency, collation and non-continental time zone checks have separate engine disagreements.
+- [Fresh resolved options](../lean/Test262IntlSnapshot.lean) proves independent allocation and equal ordered properties for any fixed service payload. Property checks additionally assume en-US resolves to en-US and trace writes, restoration and deletion.
+- [Omitted Intl options](../lean/Test262IntlEmptyOptions.lean) prove that arbitrary reads from the null-prototype options record ignore inherited values and throwing getters. The proof includes nested constructors in RelativeTimeFormat. PluralRules requires the pinned Node.js 26.15.1 for `notation`. DateTimeFormat assumes a stable own `year` field in the default English date pattern. An absent field can expose the inherited replacement.
+- [Boxed Intl options](../lean/Test262IntlOptionBox.lean) follow prototype access for primitive arguments, including inherited `style` and `numeric`. The DateTimeFormat and NumberFormat comparisons assume stable locale data and, where applicable, the same default time zone across constructors.
 - [Intl accessor results](../lean/Test262IntlBound.lean) distinguish the getter read from a descriptor from the function returned through an instance. [The cache](../lean/ObjectIntlBound.lean) preserves both the captured receiver and the returned function's identity on later accesses. The [realm](../lean/Test262IntlBoundRealm.lean) assumes successful default initialization and models the observable slots for [Collator](https://tc39.es/ecma402/2026/#sec-intl.collator.prototype.compare), [DateTimeFormat](https://tc39.es/ecma402/2026/#sec-intl.datetimeformat.prototype.format) and [NumberFormat](https://tc39.es/ecma402/2026/#sec-intl.numberformat.prototype.format). The tests inspect these functions without comparing or formatting locale data.
 - [Intl built-in functions](../lean/Test262IntlBuiltin.lean) resolve each reference from the global object or the Intl namespace. The [constructor check](../lean/Test262IntlBuiltinData.lean) connects the helper's `Reflect.construct` probe to a direct construction attempt on the same method. [Prototype and namespace tests](../lean/Test262IntlParent.lean) use Script `this`, the Object constructor and the original global binding.
 - [Intl receiver checks](../lean/Test262IntlBrand.lean) require evidence that the specified algorithm starts by checking the original receiver. This excludes legacy unwrapping. The [entry rule](../lean/ObjectIntl.lean) proves a TypeError for every continuation when the slot is absent. The [loop](../lean/Test262IntlBrandLoop.lean) consumes the final iterator result. A [second realm](intl-brand.mjs) records the actual receiver and exception for each call. The optional `numeric` and `caseFirst` checks also cover the missing-property branch.
@@ -1631,6 +1720,27 @@ When a yielded thenable rejects, [AsyncFromSyncIteratorContinuation](https://tc3
 In a [standalone control](iterator-thenable.test.mjs), Node.js 25.2.1 and 26.15.1 each call `return()` twice and execute `finally` once. The original assertion counts only the cleanup. The [generator proof](../lean/Test262AsyncIteratorThenableGenerator.lean) shows that any number of further returns to this completed generator allocate fresh result objects without changing the counter. This explains the matching counter without assuming that the host call trace matches the specification. The standalone control earns no Test262 coverage.
 
 [Mapped inputs](../lean/Test262AsyncIteratorMap.lean) distinguish awaiting an array-like element from reading the `value` property of an already awaited async iterator result. In the latter case a promise in the property keeps its identity. The [host observations](iterator-mapping.mjs) record reads and step requests, the actual arguments and answers of both kinds of mapping callback, and the final data properties. They use a second realm after the unmodified test runs.
+
+### Decorator proposal
+
+The [decorator model](../lean/Test262DecoratorGroups.lean) follows the
+[Stage 2.7 proposal](https://github.com/tc39/proposal-decorators/blob/24882c7bb1340078fc69751a5891aa4db57643e2/README.md)
+and its [pinned draft grammar](https://github.com/pzuraq/ecma262/blob/59003ed603d09485b957a0f579b46697f49a96a6/spec.html#L24536-L24602).
+For 16 programs it derives class definition and callback order, including
+nested classes with private names and the getter and setter created for an
+automatic accessor. The [parser observer](decorator-groups.mjs) records the
+exact failure at `@` or at the identifier after `accessor` in each Script mode.
+These are proposal implementation differences and earn no matched coverage.
+
+Six other generated programs use `yield` as a reference in a decorator.
+The surrounding Script is sloppy. The draft puts the decorator list inside
+the class production, so the [class strictness rule](https://github.com/pzuraq/ecma262/blob/59003ed603d09485b957a0f579b46697f49a96a6/spec.html#L16405)
+and [IdentifierReference restriction](https://github.com/pzuraq/ecma262/blob/59003ed603d09485b957a0f579b46697f49a96a6/spec.html#L18279-L18289)
+apply. The parser stops before reaching this reference. Each diagnostic
+proves the early error and checks the alternative interpretation that allows
+a sloppy outer decorator list. Names after a dot and ordinary method names
+follow different productions. The model accepts only the covered bodies,
+bindings, identifiers and callbacks.
 
 ## Engine disagreements
 

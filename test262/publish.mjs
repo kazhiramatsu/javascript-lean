@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { decoratorProfile } from "./decorator-groups.mjs";
 import { diagnosticProfile, diagnosticReason } from "./diagnostics.mjs";
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -49,6 +50,9 @@ import { tailPath } from "./template-tail.mjs";
 import { mathSumProfile, mathSumObservation } from "./math-sum.mjs";
 import { sumPath, sumObservation } from "./sum-precise.mjs";
 import { variantPath, variantField, variantBrandPath } from "./intl-variants.mjs";
+import { regionInfoDifference, intlRegionMessage } from "./intl-region.mjs";
+import { serviceDifference, serviceMessage, catalogZoneDifference } from "./intl-catalog-display.mjs";
+import { catalogZoneMessage } from "./intl-catalog-zone-difference.mjs";
 import { firstDayDifference, firstDayMessage } from "./intl-firstday-difference.mjs";
 import { regExpSetFoldPath, regExpSetFoldMessage } from "./regexp-set-fold.mjs";
 import { unicodeGap } from "./identifiers.mjs";
@@ -163,6 +167,36 @@ export function markdown(summary, series, pages) {
     "The [pinned suite](" + root + ") includes staging and Intl402. " +
       format(fixtures) + " fixtures are dependencies. Node observations do not earn proof credit. " +
       "See the [proof boundary and reproduction steps](../../test262/README.md) for the supported semantics.", "",
+    ...(summary.regionData?.files ? [
+      "**" + format(summary.regionData.files) + " files** (" + format(summary.regionData.variants) +
+      " variants) need distinct reference data for the region search. " +
+      "The [region checks](../../test262/intl-region.mjs) inspect those references separately.", "",
+    ] : []),
+    ...(summary.numeralData?.files ? [
+      "**" + format(summary.numeralData.files) + " files** (" + format(summary.numeralData.variants) +
+      " variants) assume [English numbering data](../../test262/README.md#english-numbering-data). " +
+      "The harness checks the default system, support and shared formatting results where used.", "",
+    ] : []),
+    ...(summary.catalogData?.files ? [
+      "**" + format(summary.catalogData.files) + " files** (" + format(summary.catalogData.variants) +
+      " variants) use [catalog data](../../test262/README.md#catalog-data). " +
+      "These depend on the advertised identifiers, the services that accept them and the pinned helper data.", "",
+    ] : []),
+    ...(summary.boxStability?.files ? [
+      "**" + format(summary.boxStability.files) + " files** (" + format(summary.boxStability.variants) +
+      " variants) compare [boxed and omitted options](../../lean/Test262IntlOptionBox.lean) " +
+      "under stable locale data and, for DateTimeFormat, a stable default time zone.", "",
+    ] : []),
+    ...(summary.yearData?.files ? [
+      "**" + format(summary.yearData.files) + " file** (" + format(summary.yearData.variants) +
+      " variants) checks [omitted DateTimeFormat options](../../lean/Test262IntlEmptyOptions.lean) " +
+      "assuming the default English pattern returns a stable own year field.", "",
+    ] : []),
+    ...(summary.snapshotData?.files ? [
+      "**" + format(summary.snapshotData.files) + " files** (" + format(summary.snapshotData.variants) +
+      " variants) check [fresh resolved option records](../../lean/Test262IntlSnapshot.lean) " +
+      "with an en-US resolution premise for ListFormat, RelativeTimeFormat and Segmenter.", "",
+    ] : []),
     ...(summary.recordData?.files ? [
       "**" + format(summary.recordData.files) + " files** (" + format(summary.recordData.variants) +
       " variants) use [locale data for Intl records](../../test262/README.md#locale-data-for-intl-records). " +
@@ -190,13 +224,14 @@ export function markdown(summary, series, pages) {
       "[measured locale availability](../../test262/README.md#locale-availability). " +
       "The proofs derive filtering from the support of individual tags. The host supplies the locale data.", "",
     ] : []),
-    ...([summary.temporal,summary.emoji17,summary.intlPlural,summary.upsert,summary.iteratorConcat,summary.immutable,summary.shadowRealm].some(s => s?.files) ? [
+    ...([summary.temporal,summary.emoji17,summary.intlPlural,summary.numberingSystems,summary.upsert,summary.iteratorConcat,summary.immutable,summary.shadowRealm].some(s => s?.files) ? [
       "The totals combine several specification editions. The following profiles use a separate " +
       "native runtime. Other credited files use Node.js v25.2.1.", "",
       "| Native feature | Node.js | Files | Executions |", "| --- | --- | ---: | ---: |",
       ...[["Temporal",summary.temporal],["Map and WeakMap insertion",summary.upsert],
           ["Unicode 17 emoji strings",summary.emoji17],
-          ["Intl.PluralRules option reads and result order",summary.intlPlural],
+          ["Intl numbering system resolution and catalogs including `tols`",summary.numberingSystems],
+          ["Intl.PluralRules defaults, option reads and result order",summary.intlPlural],
           ["Iterator.concat",summary.iteratorConcat],
           ["ShadowRealm proposal (`--harmony-shadow-realm`)",summary.shadowRealm],
           ["Immutable ArrayBuffer proposal (`--js-immutable-arraybuffer`)",summary.immutable]].filter(([,s]) => s?.files)
@@ -866,6 +901,38 @@ export function differences(summary, rows) {
         r.modes.join(", ") + " | " + comparison + " |");
     }
   }
+  const hourCycleRegions = normal.filter(r => regionInfoDifference(r.path));
+  if (hourCycleRegions.length) {
+    lines.push("", "## Subdivision region and hour cycles", "",
+      "The two Scripts request the English hour cycle for the subdivision gbeng. " +
+      "The observed h12 differs from the h23 of the corresponding en-GB reference.", "",
+      "| Upstream source | Modes | First Node.js assertion failure |",
+      "| --- | --- | --- |");
+    for (const r of hourCycleRegions) {
+      lines.push("| [`" + r.path.split("/").at(-1) + "`](" + link + r.path + ") | " +
+        r.modes.join(", ") + " | " + intlRegionMessage(r.path) + " |");
+    }
+  }
+  const serviceGaps = normal.filter(r => serviceDifference(r.path));
+  if (serviceGaps.length) {
+    lines.push("", "## Advertised and usable identifiers", "",
+      "The conditional proofs require agreement between each service and its advertised catalog. " +
+      "The kernel also proves how a missing currency or an exhausted locale search violates that condition.", "");
+    for (const r of serviceGaps) {
+      const detail = r.profile === "intlCatalogDisplay"
+        ? "All 162 listed currencies have names. The 94th uppercase code, ADP, has an English display name but is absent from the list."
+        : "The seventh advertised collation, pinyin, is selected by none of the ten tested locales.";
+      lines.push("- [`" + r.path.split("/").at(-1) + "`](" + link + r.path + ") " + detail +
+        " Both Script modes stop at `" + serviceMessage(r.path) + "`.");
+    }
+  }
+  const nonContinental = normal.filter(r => catalogZoneDifference(r.path));
+  for (const r of nonContinental) {
+    lines.push("", "## Non-continental time zone identifiers", "",
+      "The [upstream time zone check](" + link + r.path + ") expects 26 fixed-offset names and UTC. " +
+      "The runtime omits all 27 from the advertised list of 418 identifiers. " +
+      "The first failing assertion in both modes reports `" + catalogZoneMessage(r.path) + "`.");
+  }
   const firstDays = normal.filter(r => firstDayDifference(r.path));
   if (firstDays.length) {
     lines.push("", "## First day of the week in Intl.Locale", "",
@@ -890,6 +957,27 @@ export function differences(summary, rows) {
         r.modes.join(", ") + " | Normal completion | " + regExpSetFoldMessage(r.path) + " |");
     }
   }
+  const decorators = normal.filter(r => decoratorProfile(r.path));
+  if (decorators.length) {
+    lines.push("", "## Decorators and automatic accessors", "",
+      "The [draft semantics](../../test262/README.md#decorator-proposal) admit the following programs. " +
+      "The pinned parser rejects them before evaluation. The observer checks the first offending token, " +
+      "source line and position in each mode.", "",
+      "| Upstream source | Modes | Draft behavior | Rejected token |", "| --- | --- | --- | --- |");
+    const claims = {
+      decoratorGroup: "Class definition and ordered decorator calls",
+      decoratorElement: "Method or field decoration",
+      decoratorPrivate: "Private name lookup and nested class",
+      decoratorAccessor: "Prototype getter and setter",
+    };
+    for (const r of decorators) {
+      const profile = decoratorProfile(r.path);
+      assert.ok(Object.hasOwn(claims,profile),r.path);
+      const token = profile === "decoratorAccessor" ? "$" : "@";
+      lines.push("| [`" + r.path.slice(14) + "`](" + link + r.path + ") | " +
+        r.modes.join(", ") + " | " + claims[profile] + " | `" + token + "` |");
+    }
+  }
   const unicode = normal.filter(r => unicodeGap.includes(r.path));
   if (unicode.length) {
     lines.push("", "## Unicode versions", "",
@@ -910,7 +998,7 @@ export function differences(summary, rows) {
     if (stackAccessProfile(r.path) || typedImmutableUint8Profile(r.path) || uint8LimitDifference(r.path) || r.path === emptySharedPath || r.path === atomicLockFreePath || r.path === annexNestedPath || exportedResource(r.path) || atomicCapturedProfile(r.path) || atomicRevalidateDifference(r.path) || withResizeDifference(r.path) || deferredCallPath(r.path) || r.path === bindingPath || r.path === typedPath ||
         r.path === shadowOrdinaryPath || r.path === shadowExportPath || r.path === usingConstantDifference || r.path === disposeDifference || r.path === wideDuration || classLabelDifferences.includes(r.path) || globalBridgeDifferencePaths.includes(r.path) || timeConflict(r.path) || r.path === fallbackRealm || r.path === repeatedMonth || zoneConflict(r.path) || r.path === concatStepPath || r.path === uninitializedDelete || datePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
         r.path === concatLimit || environmentChange(r.path) || keyProfile(r.path) || changedProperty(r.path) ||
-        publicationPath(r.path) || tailPositionPath(r.path) || callTailPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || mathSumProfile(r.path) || firstDayDifference(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
+        publicationPath(r.path) || tailPositionPath(r.path) || callTailPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || mathSumProfile(r.path) || regionInfoDifference(r.path) || serviceDifference(r.path) || catalogZoneDifference(r.path) || firstDayDifference(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || decoratorProfile(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
         proxyWithDiagnostics.has(r.path)) continue;
     const name = r.path.split("/").slice(2).join("/");
     assert.match(name, /^(expressions|statements)\/class\/elements\/escaped-(get|set)-field-asi-before-[a-z-]+\.js$/);
@@ -965,9 +1053,13 @@ export function differences(summary, rows) {
       r.modes.join(", ") + " |");
   }
   if (summary.findings?.files) {
-    const findings = rows.filter(r => r.status === "pending" &&
-      ["Edition difference", "Unhandled rejection", "Host assumption", "Enumeration order", "Global binding", "Declaration completion", "Switch completion", "Proposal difference", "Implementation-defined rendering",
-        "Implementation-defined approximation"].includes(r.reason));
+    const findings = rows.filter(r => {
+      if (r.status !== "pending") return false;
+      const group = diagnosticProfile(r.path);
+      if (!group) return false;
+      assert.equal(r.reason, diagnosticReason(group), r.path);
+      return true;
+    });
     assert.equal(findings.length, summary.findings.files);
     assert.equal(findings.reduce((n,r) => n + r.modes.length, 0), summary.findings.variants);
     lines.push("", "## Separate diagnostics", "",
@@ -987,6 +1079,10 @@ export function differences(summary, rows) {
           ? "Exact powers pass. The preceding binary64 value of 2^971 changes the product and fails the comparison"
         : r.path === "test/staging/sm/Iterator/prototype/map/call-next-on-iterator-while-iterating.js"
           ? "Two mapped values alternate with direct reads of the same iterator. Passing requires exact squares of 1 and 3"
+        : group === "decoratorYield"
+          ? "Node.js rejects @ before yield. The draft forbids yield in strict class code. The modeled alternative permitting the reference completes."
+        : group === "intlRelativePhrases" ? "Call 7 formats −1 second. The source and Node.js use the magnitude. Passing the signed number to the default formatter adds a minus sign" + (r.path.includes("/formatToParts/") ? " and one part." : ".")
+        : group === "intlCatalogEra" ? "The proposal yields 16 canonical calendar identifiers. The runtime also returns islamic and islamic-rgsa"
         : group === "intlCanonicalPower" ? "The negative length built from Math.pow(2, 32) must convert to length zero. A positive length would visit the throwing getter at index 0."
         : r.reason === "Implementation-defined approximation" && (r.path.includes("/isFinite/") || r.path.includes("/isNaN/"))
           ? "Both calls to Math.pow(2, 53) return finite values. The numeric predicate is checked for every finite output."

@@ -53808,5 +53808,225 @@
   ],
   "regExpSplitOvershoot": [
     "test/staging/sm/RegExp/split-invalid-lastIndex.js"
+  ],
+  "temporalWeekFields": [
+    "test/intl402/Temporal/PlainDate/prototype/weekOfYear/non-iso-week-of-year.js",
+    "test/intl402/Temporal/PlainDate/prototype/yearOfWeek/non-iso-week-of-year.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/weekOfYear/non-iso-week-of-year.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/yearOfWeek/non-iso-week-of-year.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/weekOfYear/non-iso-week-of-year.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/yearOfWeek/non-iso-week-of-year.js"
+  ],
+  "regExpSplitInherited": [
+    "test/staging/sm/RegExp/split-flags-on-obj.js"
+  ],
+  "intlRegion": [
+    "test/intl402/Locale/prototype/getCalendars/likely-subtags-region.js",
+    "test/intl402/Locale/prototype/getCalendars/region-override.js",
+    "test/intl402/Locale/prototype/getCalendars/region-priority.js",
+    "test/intl402/Locale/prototype/getCalendars/subdivision-region.js",
+    "test/intl402/Locale/prototype/getHourCycles/language-priority.js",
+    "test/intl402/Locale/prototype/getHourCycles/likely-subtags-region.js",
+    "test/intl402/Locale/prototype/getHourCycles/region-override.js",
+    "test/intl402/Locale/prototype/getWeekInfo/likely-subtags-region.js",
+    "test/intl402/Locale/prototype/getWeekInfo/region-override.js",
+    "test/intl402/Locale/prototype/getWeekInfo/region-priority.js",
+    "test/intl402/Locale/prototype/getWeekInfo/subdivision-region.js"
+  ],
+  "asyncSum": [
+    "test/language/expressions/async-arrow-function/arrow-returns-promise.js"
+  ],
+  "regExpTestCursor": [
+    "test/staging/sm/RegExp/test-emptyMatch.js"
+  ],
+  "regExpTestTrailing": [
+    "test/staging/sm/RegExp/test-trailing.js"
+  ],
+  "regExpInventory": [
+    "test/staging/sm/RegExp/descriptor.js"
+  ],
+  "temporalIntlCalendar": [
+    "test/intl402/Temporal/Duration/compare/calendar-intl-objects.js",
+    "test/intl402/Temporal/Duration/prototype/round/calendar-intl-objects.js",
+    "test/intl402/Temporal/Duration/prototype/total/calendar-intl-objects.js",
+    "test/intl402/Temporal/PlainDate/from/calendar-intl-objects.js",
+    "test/intl402/Temporal/PlainDate/prototype/withCalendar/calendar-intl-objects.js",
+    "test/intl402/Temporal/PlainDateTime/from/calendar-intl-objects.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/withCalendar/calendar-intl-objects.js",
+    "test/intl402/Temporal/PlainMonthDay/from/calendar-intl-objects.js",
+    "test/intl402/Temporal/PlainYearMonth/from/calendar-intl-objects.js",
+    "test/intl402/Temporal/ZonedDateTime/from/calendar-intl-objects.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/withCalendar/calendar-intl-objects.js"
+  ],
+  "intlNumeral": [
+    "test/intl402/DateTimeFormat/prototype/resolvedOptions/resolved-numbering-system-unicode-extensions-and-options.js",
+    "test/intl402/DurationFormat/prototype/resolvedOptions/resolved-numbering-system-unicode-extensions-and-options.js",
+    "test/intl402/NumberFormat/prototype/resolvedOptions/resolved-numbering-system-unicode-extensions-and-options.js",
+    "test/intl402/RelativeTimeFormat/constructor/constructor/options-numberingSystem-valid.js",
+    "test/intl402/RelativeTimeFormat/prototype/format/en-us-numbering-systems.js",
+    "test/intl402/RelativeTimeFormat/prototype/resolvedOptions/resolved-numbering-system-unicode-extensions-and-options.js"
+  ],
+  "intlCatalogEntry": [
+    "test/intl402/DurationFormat/constructor-options-numberingSystem-valid.js",
+    "test/intl402/Intl/supportedValuesOf/currencies-accepted-by-NumberFormat.js",
+    "test/intl402/Intl/supportedValuesOf/timeZones-accepted-by-DateTimeFormat.js"
+  ],
+  "intlCatalogEntryHelper": [
+    "test/intl402/Intl/supportedValuesOf/calendars-accepted-by-DateTimeFormat.js",
+    "test/intl402/Intl/supportedValuesOf/numberingSystems-accepted-by-DateTimeFormat.js",
+    "test/intl402/Intl/supportedValuesOf/numberingSystems-accepted-by-NumberFormat.js",
+    "test/intl402/Intl/supportedValuesOf/numberingSystems-accepted-by-RelativeTimeFormat.js",
+    "test/intl402/Intl/supportedValuesOf/numberingSystems-with-simple-digit-mappings.js",
+    "test/intl402/Intl/supportedValuesOf/units-accepted-by-NumberFormat.js"
+  ],
+  "intlCatalogShape": [
+    "test/intl402/Intl/supportedValuesOf/calendars.js",
+    "test/intl402/Intl/supportedValuesOf/collations.js",
+    "test/intl402/Intl/supportedValuesOf/currencies.js",
+    "test/intl402/Intl/supportedValuesOf/numberingSystems.js"
+  ],
+  "intlCatalogShapeHelper": [
+    "test/intl402/Intl/supportedValuesOf/timeZones.js",
+    "test/intl402/Intl/supportedValuesOf/units.js"
+  ],
+  "decoratorGroup": [],
+  "decoratorElement": [],
+  "decoratorPrivate": [],
+  "decoratorAccessor": [],
+  "operatorReference": [
+    "test/language/expressions/logical-not/symbol-logical-not-evaluation.js",
+    "test/language/expressions/member-expression/computed-reference-null-or-undefined.js"
+  ],
+  "ermStack": [
+    "test/staging/explicit-resource-management/async-disposable-stack-constructor-and-prototype.js",
+    "test/staging/explicit-resource-management/disposable-stack-constructor-and-prototype.js"
+  ],
+  "regExpFlagViews": [
+    "test/staging/sm/RegExp/flags.js"
+  ],
+  "regExpFlagEntries": [
+    "test/staging/sm/RegExp/flag-accessors.js"
+  ],
+  "regExpFlagArgument": [
+    "test/staging/sm/RegExp/flags-param-handling.js"
+  ],
+  "intlCatalogKeys": [
+    "test/intl402/Intl/supportedValuesOf/invalid-key.js"
+  ],
+  "intlCatalogKeysCompare": [
+    "test/intl402/Intl/supportedValuesOf/coerced-to-string.js"
+  ],
+  "ermLocal": [
+    "test/staging/explicit-resource-management/async-disposable-stack-adopt-and-defer-not-callable.js",
+    "test/staging/explicit-resource-management/async-disposable-stack-move.js",
+    "test/staging/explicit-resource-management/async-disposable-stack-use.js",
+    "test/staging/explicit-resource-management/disposable-stack-dispose-return-undefined.js",
+    "test/staging/explicit-resource-management/disposable-stack-disposed-getter.js"
+  ],
+  "ermLocalCompare": [
+    "test/staging/explicit-resource-management/disposable-stack-re-entry.js"
+  ],
+  "regExpReparse": [
+    "test/staging/sm/RegExp/constructor-regexp-unicode.js"
+  ],
+  "regExpArity": [
+    "test/staging/sm/RegExp/15.10.5-01.js"
+  ],
+  "regExpVarTest": [
+    "test/staging/sm/RegExp/empty-lookahead.js"
+  ],
+  "temporalStyleCheck": [
+    "test/intl402/Temporal/Instant/prototype/toLocaleString/options-conflict.js",
+    "test/intl402/Temporal/PlainDate/prototype/toLocaleString/datestyle-and-timestyle.js",
+    "test/intl402/Temporal/PlainDate/prototype/toLocaleString/options-conflict.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/toLocaleString/options-conflict.js",
+    "test/intl402/Temporal/PlainMonthDay/prototype/toLocaleString/datestyle-and-timestyle.js",
+    "test/intl402/Temporal/PlainMonthDay/prototype/toLocaleString/options-conflict.js",
+    "test/intl402/Temporal/PlainTime/prototype/toLocaleString/datestyle-and-timestyle.js",
+    "test/intl402/Temporal/PlainTime/prototype/toLocaleString/options-conflict.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/toLocaleString/datestyle-and-timestyle.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/toLocaleString/options-conflict.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/toLocaleString/options-conflict.js"
+  ],
+  "asyncErmClosed": [
+    "test/staging/explicit-resource-management/async-disposable-stack-adopt-on-disposed-stack.js",
+    "test/staging/explicit-resource-management/async-disposable-stack-defer-on-disposed-stack.js",
+    "test/staging/explicit-resource-management/async-disposable-stack-move-on-disposed-stack.js",
+    "test/staging/explicit-resource-management/async-disposable-stack-use-on-disposed-stack.js"
+  ],
+  "regExpClassCapture": [
+    "test/staging/sm/RegExp/class-null.js"
+  ],
+  "intlCatalogDisplay": [],
+  "intlCatalogDisplayHelper": [
+    "test/intl402/Intl/supportedValuesOf/calendars-accepted-by-DisplayNames.js"
+  ],
+  "intlCatalogDisplayCollation": [],
+  "intlCatalogDisplayZone": [],
+  "intlSnapshot": [
+    "test/intl402/ListFormat/prototype/resolvedOptions/caching.js",
+    "test/intl402/RelativeTimeFormat/prototype/resolvedOptions/caching.js",
+    "test/intl402/Segmenter/prototype/resolvedOptions/caching.js"
+  ],
+  "intlSnapshotProperty": [
+    "test/intl402/ListFormat/prototype/resolvedOptions/type.js",
+    "test/intl402/RelativeTimeFormat/prototype/resolvedOptions/type.js",
+    "test/intl402/Segmenter/prototype/resolvedOptions/type-without-lbs.js"
+  ],
+  "regExpSpaceProbe": [
+    "test/staging/sm/RegExp/character-class-escape-s.js"
+  ],
+  "asyncErmOrder": [
+    "test/staging/explicit-resource-management/async-disposable-stack-adopt.js",
+    "test/staging/explicit-resource-management/async-disposable-stack-defer.js",
+    "test/staging/explicit-resource-management/async-disposable-stack-dispose-on-disposed-stack.js",
+    "test/staging/explicit-resource-management/async-disposable-stack-dispose-sync-calls.js",
+    "test/staging/explicit-resource-management/async-disposable-stack-dispose.js"
+  ],
+  "asyncErmState": [
+    "test/staging/explicit-resource-management/async-disposable-stack-dispose-async-resolved-by-undefined.js",
+    "test/staging/explicit-resource-management/async-disposable-stack-disposed-getter.js"
+  ],
+  "asyncErmFailure": [
+    "test/staging/explicit-resource-management/async-disposable-stack-async-dispose-symbol-throws.js",
+    "test/staging/explicit-resource-management/async-disposable-stack-dispose-throws-suppressed-error.js"
+  ],
+  "regExpStickyTable": [
+    "test/staging/sm/RegExp/sticky.js"
+  ],
+  "intlEmptyOptions": [
+    "test/intl402/Collator/default-options-object-prototype.js",
+    "test/intl402/ListFormat/constructor/constructor/options-undefined.js",
+    "test/intl402/NumberFormat/default-options-object-prototype.js",
+    "test/intl402/RelativeTimeFormat/constructor/constructor/options-proto.js",
+    "test/intl402/RelativeTimeFormat/constructor/constructor/options-undefined.js",
+    "test/intl402/Segmenter/constructor/constructor/options-undefined.js"
+  ],
+  "intlEmptyOptionsPlural": [
+    "test/intl402/PluralRules/default-options-object-prototype.js"
+  ],
+  "intlEmptyOptionsYear": [
+    "test/intl402/DateTimeFormat/default-options-object-prototype.js"
+  ],
+  "regExpSymbolCall": [
+    "test/staging/sm/RegExp/match.js",
+    "test/staging/sm/RegExp/replace.js",
+    "test/staging/sm/RegExp/search.js"
+  ],
+  "asyncErmAbrupt": [
+    "test/staging/explicit-resource-management/await-using-dispose-method-throws-after-await.js",
+    "test/staging/explicit-resource-management/await-using-dispose-method-throws.js",
+    "test/staging/explicit-resource-management/await-using-mixed-async-throws.js",
+    "test/staging/explicit-resource-management/await-using-mixed-sync-throws.js",
+    "test/staging/explicit-resource-management/await-using-throws-from-symbol-dispose.js",
+    "test/staging/explicit-resource-management/await-using-user-code-throws-after.js",
+    "test/staging/explicit-resource-management/await-using-user-code-throws-before.js",
+    "test/staging/explicit-resource-management/await-using-with-no-async-dispose-method.js"
+  ],
+  "intlOptionBox": [
+    "test/intl402/DateTimeFormat/constructor-options-toobject.js",
+    "test/intl402/NumberFormat/constructor-options-toobject.js",
+    "test/intl402/RelativeTimeFormat/constructor/constructor/options-toobject-prototype.js",
+    "test/intl402/RelativeTimeFormat/constructor/constructor/options-toobject.js"
   ]
 }

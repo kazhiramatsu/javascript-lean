@@ -727,6 +727,44 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "intlProbeRecord" || profile === "intlProbeRecordData" ||
         profile === "lineKeyword" || profile === "lineKeywordIntrinsic" ||
         profile === "regExpSplitOvershoot" ||
+        profile === "temporalWeekFields" ||
+        profile === "regExpSplitInherited" ||
+        profile === "intlRegion" ||
+        profile === "asyncSum" ||
+        profile === "regExpTestCursor" ||
+        profile === "intlRelativePhrases" ||
+        profile === "regExpTestTrailing" ||
+        profile === "regExpInventory" ||
+        profile === "temporalIntlCalendar" ||
+        profile === "intlNumeral" ||
+        profile === "intlCatalogEntry" || profile === "intlCatalogEntryHelper" ||
+        profile === "intlCatalogShape" || profile === "intlCatalogShapeHelper" ||
+        profile === "decoratorGroup" || profile === "decoratorElement" || profile === "decoratorPrivate" || profile === "decoratorAccessor" || profile === "decoratorYield" ||
+        profile === "operatorReference" ||
+        profile === "ermStack" ||
+        profile === "regExpFlagViews" ||
+        profile === "regExpFlagEntries" ||
+        profile === "regExpFlagArgument" ||
+        profile === "intlCatalogKeys" || profile === "intlCatalogKeysCompare" ||
+        profile === "ermLocal" || profile === "ermLocalCompare" ||
+        profile === "regExpReparse" ||
+        profile === "regExpArity" ||
+        profile === "regExpVarTest" ||
+        profile === "temporalStyleCheck" ||
+        profile === "asyncErmClosed" ||
+        profile === "regExpClassCapture" ||
+        profile === "intlCatalogEra" ||
+        profile === "intlCatalogDisplay" || profile === "intlCatalogDisplayHelper" || profile === "intlCatalogDisplayCollation" || profile === "intlCatalogDisplayZone" ||
+        profile === "intlSnapshot" || profile === "intlSnapshotProperty" ||
+        profile === "regExpSpaceProbe" ||
+        profile === "asyncErmOrder" ||
+        profile === "asyncErmState" ||
+        profile === "asyncErmFailure" ||
+        profile === "regExpStickyTable" ||
+        profile === "intlEmptyOptions" || profile === "intlEmptyOptionsPlural" || profile === "intlEmptyOptionsYear" ||
+        profile === "regExpSymbolCall" ||
+        profile === "asyncErmAbrupt" ||
+        profile === "intlOptionBox" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;

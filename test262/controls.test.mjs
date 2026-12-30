@@ -14,6 +14,7 @@ import { concatLimit, metadata, modes, noDiagnostic, pin, sha256 } from "./inven
 import { coverage, history, queue } from "./coverage.mjs";
 import { arrayInitializer, disagreements, observe, observeDisagreement, receipts, route, scanCandidates } from "./check.mjs";
 import { Script } from "node:vm";
+import { relativePhrasesDelta } from "./intl-relative-phrases.mjs";
 import findings from "./diagnostics.json" with { type: "json" };
 import { realmInventory, compareRealmNames, intrinsicInventory, compareIntrinsicNames, scriptContext, detachHost, foreignArrayHost } from "./realm.mjs";
 import { proxyWithDiagnostics, proxyWithProfile } from "./proxy-with.mjs";
@@ -211,6 +212,31 @@ function checkDiagnosticModes(reports) {
   }
 }
 
+test("draft decorators cannot receive a conformance receipt on parser failure", () => {
+  for (const [name,profile,sha256,features] of [
+    ["decorator/syntax/class-valid/decorator-member-expr-private-identifier.js","decoratorPrivate",
+      "171e072939203aaf69951149bc11d3c61716490462c37b4eedc6c3b01f1b11cd",["class","decorators"]],
+    ["elements/syntax/valid/grammar-field-accessor.js","decoratorAccessor",
+      "fe6d8eb0cfed156e4ca3184dca9632d6f028bd2abe5cefac3e7cc954b5ce5b50",["decorators","class"]],
+  ]) {
+    const path = "test/language/expressions/class/" + name;
+    const original = {...row,path,sha256,features,flags:["generated"]};
+    const proof = {path,profile,sha256,modes:original.modes};
+    const inventory = {...corpus,files:new Map([[path,original]])};
+    route(original,profile);
+    assert.throws(()=>route(original,"positive"));
+    assert.throws(()=>route({...original,features:features.toReversed()},profile));
+    assert.throws(()=>route({...original,modes:["sloppy"]},profile));
+    assert.throws(()=>coverage(inventory,[proof]));
+    assert.throws(()=>coverage(inventory,[],[],[proof]));
+    assert.throws(()=>coverage(inventory,[],[{...proof,profile:"classElements"}]));
+    const {summary,rows} = coverage(inventory,[],[proof]);
+    assert.equal(summary.totals.proved,0);
+    assert.equal(summary.divergences.files,1);
+    assert.match(differences(summary,rows),/Decorators and automatic accessors/);
+  }
+});
+
 test("diagnostics have fixed sources, never count as conformance or engine disagreements", () => {
   const files = new Map(findings.map(f => {
     if (f.profile.startsWith("iteratorDraft")) {
@@ -218,6 +244,12 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
       return [f.path, { ...row, path:f.path, sha256:f.sha256, features:["iterator-helpers"],
         includes, harness:[...row.harness,...includes] }];
     }
+    if (f.profile === "decoratorYield") return [f.path,{
+      ...row,path:f.path,sha256:f.sha256,flags:["generated","noStrict"],
+      features:["class","decorators"],modes:["sloppy"],
+    }];
+    if (f.profile === "intlRelativePhrases") return [f.path,{ ...row,path:f.path,sha256:f.sha256,features:["Intl.RelativeTimeFormat"] }];
+    if (f.profile === "intlCatalogEra") return [f.path,{ ...row,path:f.path,sha256:f.sha256,features:["Intl-enumeration","Intl.Era-monthcode"] }];
     if (f.profile === "intlMissing") return [f.path, { ...row, path:f.path, sha256:f.sha256, features:["Intl.Segmenter","BigInt"] }];
     if (f.profile === "dateClockPair") return [f.path, {
       ...row,path:f.path,sha256:f.sha256,features:[],
@@ -542,11 +574,12 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.divergences.files, 0);
   assert.equal(summary.moduleOutcomes.positive.diagnostics,1);
   assert.equal(summary.moduleOutcomes.positive.matched,0);
-  assert.deepEqual(summary.findings, { files: 474, variants: 901 });
+  assert.deepEqual(summary.findings, { files: 493, variants: 933 });
   checkDiagnosticTotals(summary.pending);
-  assert.equal(summary.pending["Proposal difference"], 132);
+  assert.equal(summary.pending["Proposal difference"], 139);
   assert.equal(summary.pending["Implementation-defined rendering"], 28);
   assert.equal(summary.pending["Implementation-defined approximation"], 25);
+  assert.equal(summary.pending["Relative time sign"], 12);
   assert.equal(summary.pending["Host assumption"], 117);
   assert.equal(summary.pending["Enumeration order"], 2);
   assert.equal(summary.pending["Global binding"], 2);
@@ -557,6 +590,17 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.ok(rows.every(r => r.status === "pending"));
   const notes = differences(summary, rows);
   assert.match(notes, /Separate diagnostics/);
+  assert.equal(notes.split("Node.js rejects @ before yield.").length-1,6);
+  assert.equal(notes.split("Call 7 formats −1 second.").length-1,12);
+  for (const {path} of reports.filter(r=>r.profile==="intlRelativePhrases")) {
+    const {call,unit,value,asserted,signed,magnitude} = relativePhrasesDelta(path);
+    assert.deepEqual([call,unit,value],[7,"second",-1]);
+    if (path.includes("/formatToParts/")) assert.deepEqual([asserted,signed,magnitude],["length",3,2]);
+    else {
+      assert.equal(asserted,"value");
+      assert.equal(signed,"-"+magnitude);
+    }
+  }
   assert.equal(notes.match(/Both waiters must register/g).length,4);
   assert.equal(notes.match(/Each waiter must register/g).length,2);
   assert.equal(notes.match(/The immutable buffer rejects/g).length,4);

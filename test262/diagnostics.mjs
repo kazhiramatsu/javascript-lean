@@ -24,6 +24,9 @@ import { powerBoundaryProfile, validatePowerBoundary, observePowerBoundary } fro
 import { diagnoseSine } from "./sine-accuracy.mjs";
 import { runActivationFault, checkActivationFault } from "./activation-fault.mjs";
 import { iteratorEdition, observeIteratorEdition, validateIteratorEdition } from "./iterator-edition.mjs";
+import { observeDecorator, validateDecorator } from "./decorator-groups.mjs";
+import { catalogEraMetadata, observeCatalogEraDifference } from "./intl-catalog-era.mjs";
+import { relativePhrasesMetadata, observeRelativePhrases } from "./intl-relative-phrases.mjs";
 import { validateIntlMissing, observeIntlMissing } from "./intl-missing.mjs";
 import { validateClockPair, observeClockPair } from "./date-clock-pair.mjs";
 import { proxyOrderProfile, validateProxyOrder, observeProxyOrder } from "./proxy-enumerate.mjs";
@@ -108,6 +111,9 @@ export const diagnosticTemplates = Object.freeze({
   arrayReserve: "ArrayReserve",
   arrayHigh: "ArrayHigh",
   arrayHighList: "ArrayHighList",
+  decoratorYield: "DecoratorYield",
+  intlRelativePhrases: "IntlRelativePhrases",
+  intlCatalogEra: "IntlCatalogEra",
   intlCanonicalPower: "IntlCanonicalPower",
   numericPower: "NumericInputPower",
   arrayViewConcat: "ArrayViewConcat",
@@ -221,6 +227,9 @@ export function diagnosticReason(profile) {
     templateDisplayProfile, arrowTemplateProfile, regExpStatementRenderingProfile].includes(profile)) {
     return "Implementation-defined rendering";
   }
+  if (profile === "decoratorYield") return "Proposal difference";
+  if (profile === "intlRelativePhrases") return "Relative time sign";
+  if (profile === "intlCatalogEra") return "Proposal difference";
   if (profile === "intlMissing") return "Host assumption";
   if (profile === "dateClockPair") return "Host assumption";
   if (profile === "bufferLimit") return "Host assumption";
@@ -319,6 +328,9 @@ export function validateDiagnostic(row, profile) {
   if (profile === "annexScriptCompletion") return validateAnnexScriptCompletion(row);
   if (profile === "blockSwitchResult") return validateSwitch(row);
   if (iteratorEdition(profile)) return validateIteratorEdition(row,profile);
+  if (profile === "decoratorYield") return validateDecorator(row,profile);
+  if (profile === "intlCatalogEra") return catalogEraMetadata(row,profile);
+  if (profile === "intlRelativePhrases") return relativePhrasesMetadata(row,profile);
   if (profile === "intlMissing") return validateIntlMissing(row,profile);
   if (profile === "dateClockPair") return validateClockPair(row,profile);
   if (profile === proxyOrderProfile) return validateProxyOrder(row,profile);
@@ -369,6 +381,9 @@ const promiseOrEdition = c =>
   c.profile !== "arrayLocaleElements" && c.profile !== "arrayLocaleStrict" &&
   c.profile !== "arrayReserve" &&
   c.profile !== "arrayHigh" && c.profile !== "arrayHighList" &&
+  c.profile !== "decoratorYield" &&
+  c.profile !== "intlRelativePhrases" &&
+  c.profile !== "intlCatalogEra" &&
   c.profile !== "intlCanonicalPower" &&
   c.profile !== "numericPower" &&
   c.profile !== "arrayViewConcat" &&
@@ -448,6 +463,11 @@ export function observeDiagnosticSelection(all,harness) {
     + all.filter(c=>c.profile === "arrayLocaleElements" || c.profile === "arrayLocaleStrict").reduce((n,c)=>n+observeArrayLocale(c,harness),0)
     + all.filter(c=>c.profile === "arrayReserve").reduce((n,c)=>n+observeArrayReserve(c,harness),0)
     + all.filter(c=>c.profile === "arrayHigh" || c.profile === "arrayHighList").reduce((n,c)=>n+observeArrayHigh(c,harness),0)
+    + all.filter(c=>c.profile === "decoratorYield").reduce((n,c)=>n+observeDecorator(c,harness),0)
+    + all.filter(c=>c.profile === "intlCatalogEra").reduce((n,c)=>
+        n + c.row.modes.reduce((m,mode)=>m+observeCatalogEraDifference(c.row,c.source,harness,mode),0),0)
+    + all.filter(c=>c.profile === "intlRelativePhrases").reduce((n,c)=>
+        n + c.row.modes.reduce((m,mode)=>m+observeRelativePhrases(c.row,c.source,harness,mode),0),0)
     + all.filter(c=>c.profile === "intlCanonicalPower").reduce((n,c)=>n+observeIntlCanonicalPower(c,harness),0)
     + all.filter(c=>c.profile === "numericPower").reduce((n,c)=>n+observeNumericPower(c,harness),0)
     + all.filter(c=>c.profile === "arrayViewConcat").reduce((n,c)=>n+observeArrayViewConcat(c,harness),0)

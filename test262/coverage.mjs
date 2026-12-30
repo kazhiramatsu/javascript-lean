@@ -7,6 +7,14 @@ import { exportConflict, validateExport } from "./source-native.mjs";
 import { queueCoverage } from "./queue-proofs.mjs";
 import { classLabelDifferences, validateClassLabelDifference } from "./class-labels.mjs";
 import { globalBridgeDifferencePaths, validateGlobalBridgeDifference } from "./global-bridge-difference.mjs";
+import { numeralSite, numeralMetadata } from "./intl-numeral.mjs";
+import { catalogNumbers } from "./intl-catalog-numbers.mjs";
+import { serviceProfile, serviceDifference, catalogDisplayMetadata, catalogDisplaySite, catalogZoneDifference } from "./intl-catalog-display.mjs";
+import { catalogEntrySite, catalogEntryMetadata } from "./intl-catalog-entry.mjs";
+import { catalogShapeSite, catalogShapeMetadata } from "./intl-catalog-shape.mjs";
+import { optionBoxSite, pairStability, intlOptionBoxMetadata } from "./intl-option-box.mjs";
+import { emptyOptionsSite, intlEmptyOptionsMetadata } from "./intl-empty-options.mjs";
+import { intlSnapshotSite, intlSnapshotMetadata } from "./intl-snapshot.mjs";
 import { probeRecordSite, probeRecordMetadata } from "./intl-probe-record.mjs";
 import { localeInfoSite, localeInfoMetadata } from "./intl-locale-info.mjs";
 import { listRenderSite, listRenderMetadata } from "./intl-list-render.mjs";
@@ -39,6 +47,7 @@ import { publicationPath, publicationProfile, validatePublication } from "./eval
 import { evalSpreadPath, validateEvalSpread } from "./call-eval-spread.mjs";
 import { annexNestedPath, validateAnnexNested } from "./annex-local-alias.mjs";
 import { uint8LimitDifference, validateUint8LimitDifference } from "./uint8-limit-difference.mjs";
+import { decoratorProfile, validateDecorator } from "./decorator-groups.mjs";
 import { stackAccessProfile, validateStackAccess } from "./stack-access.mjs";
 import { emptySharedPath, validateEmptyShared } from "./buffer-slice-difference.mjs";
 import { atomicLockFreePath, validateAtomicLockFree } from "./atomic-lock-free-difference.mjs";
@@ -51,6 +60,7 @@ import { callTailPath, callTailProfile, validateCallTail } from "./call-tail.mjs
 import { tailPath, templateTailProfile, validateTemplateTail } from "./template-tail.mjs";
 import { mathSumProfile, validateMathSum } from "./math-sum.mjs";
 import { sumPath, validateSum } from "./sum-precise.mjs";
+import { regionInfoDifference, regionInfoSite, intlRegionMetadata } from "./intl-region.mjs";
 import { firstDayDifference, firstDayDifferenceMetadata } from "./intl-firstday-difference.mjs";
 import { variantPath, validateVariant } from "./intl-variants.mjs";
 import { regExpSetFoldPath, validateRegExpSetFold } from "./regexp-set-fold.mjs";
@@ -101,6 +111,10 @@ function add(group, row, proved) {
 // Check the same routing policy on source rows before launching proofs
 // and independently on the submitted receipts during collection.
 export function differenceMetadata(row,profile) {
+  if (decoratorProfile(row.path) || profile.startsWith("decorator")) {
+    assert.notEqual(profile,"decoratorYield",row.path);
+    return validateDecorator(row,profile);
+  }
   if (stackAccessProfile(row.path) || profile.startsWith("stackAccess")) {
     validateStackAccess(row,profile);
   } else if (mathSumProfile(row.path) || profile.startsWith("mathSum")) {
@@ -213,6 +227,15 @@ export function differenceMetadata(row,profile) {
     validateTemplateTail(row,profile);
   } else if (profile === "editionMetadata" || profile === "methodConstructors") {
     validateSum(row,profile);
+  } else if (serviceProfile(profile)) {
+    assert.ok(serviceDifference(row.path),row.path);
+    catalogDisplayMetadata(row,profile);
+  } else if (profile === "intlCatalogDisplayZone") {
+    assert.ok(catalogZoneDifference(row.path),row.path);
+    catalogDisplayMetadata(row,profile);
+  } else if (profile === "intlRegion") {
+    assert.ok(regionInfoDifference(row.path),row.path);
+    intlRegionMetadata(row,profile);
   } else if (profile === "intlFirstDay") {
     firstDayDifferenceMetadata(row,profile);
   } else if (profile === "intlGetter" || profile === "intlBrand") {
@@ -240,6 +263,15 @@ const measuredProfiles = [
   [decimalRoundSite, ["intlDecimalRound"], decimalRoundMetadata, "decimalRounding"],
   [availabilityProfile, ["intlAvailable","intlAvailableHelper","intlSupportedShape","intlSupportedSpecific"],
     availabilityMetadata, "localeAvailability"],
+  [numeralSite, ["intlNumeral"], numeralMetadata, "numeralData"],
+  [catalogDisplaySite, ["intlCatalogDisplayHelper"], catalogDisplayMetadata, "catalogData"],
+  [catalogEntrySite, ["intlCatalogEntry","intlCatalogEntryHelper"], catalogEntryMetadata, "catalogData"],
+  [catalogShapeSite, ["intlCatalogShape","intlCatalogShapeHelper"], catalogShapeMetadata, "catalogData"],
+  [optionBoxSite, ["intlOptionBox"], intlOptionBoxMetadata, "boxStability", pairStability],
+  [emptyOptionsSite, ["intlEmptyOptions","intlEmptyOptionsYear","intlEmptyOptionsPlural"],
+    intlEmptyOptionsMetadata, "yearData", "intlEmptyOptionsYear"],
+  [intlSnapshotSite, ["intlSnapshot","intlSnapshotProperty"], intlSnapshotMetadata,
+    "snapshotData", "intlSnapshotProperty"],
   [probeRecordSite, ["intlProbeRecord","intlProbeRecordData"], probeRecordMetadata,
     "recordData", "intlProbeRecordData"],
   [localeInfoSite, ["intlLocaleInfo","intlLocaleInfoCompare","intlLocaleInfoData"], localeInfoMetadata,
@@ -248,6 +280,7 @@ const measuredProfiles = [
 
 export function coverage(inventory, proofs, separate = [], kernelOnly = [], diagnostics = []) {
   const measurements = Object.fromEntries(measuredProfiles.map(([, , ,name]) => [name,{files:0,variants:0}]));
+  measurements.regionData = {files:0,variants:0};
   const rows = [], byPath = new Map(), divergent = new Map();
   const kernel = { files: 0, variants: 0, phases: {} };
   for (const proof of proofs) {
@@ -258,11 +291,32 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     assert.ok(!byPath.has(proof.path), "duplicate proof " + proof.path);
     const row = inventory.files.get(proof.path);
     assert.ok(row, "foreign proof " + proof.path);
+    if (decoratorProfile(row.path) || proof.profile.startsWith("decorator")) {
+      assert.ok(separate.includes(proof),"reserved decorator disagreement " + row.path);
+      validateDecorator(row,proof.profile);
+    }
+    if (serviceDifference(row.path) || serviceProfile(proof.profile) ||
+        catalogZoneDifference(row.path) || proof.profile === "intlCatalogDisplayZone") {
+      assert.ok(separate.includes(proof),"reserved catalog disagreement " + row.path);
+      catalogDisplayMetadata(row,proof.profile);
+    }
+    if (regionInfoSite(row.path) || proof.profile === "intlRegion") {
+      intlRegionMetadata(row,proof.profile);
+      if (regionInfoDifference(row.path)) {
+        assert.ok(separate.includes(proof),"reserved region disagreement " + row.path);
+      } else {
+        assert.ok(proofs.includes(proof),"region data needs observations " + row.path);
+        measurements.regionData.files++;
+        measurements.regionData.variants += row.modes.length;
+      }
+    }
     for (const [site,profiles,metadata,name,conditional] of measuredProfiles) {
       if (!site(row.path) && !profiles.includes(proof.profile)) continue;
       metadata(row,proof.profile);
       assert.ok(proofs.includes(proof),"locale profiles require both engine observations " + row.path);
-      if (!conditional || conditional === proof.profile) {
+      const counted = typeof conditional === "function" ? conditional(row.path)
+        : !conditional || conditional === proof.profile;
+      if (counted) {
         measurements[name].files++;
         measurements[name].variants += row.modes.length;
       }
@@ -357,7 +411,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     assert.ok(path !== exportConflict && !orderDifference(path) && !deferredDifference(path) && !deferredCallPath(path),
       "unexpected import credit for " + path);
     assert.ok(!tailPositionPath(path) && !callTailPath(path) && path !== evalSpreadPath && path !== bindingPath && path !== typedPath, "unexpected credit for " + path);
-    assert.ok(path !== concatStepPath && !reentryPaths.includes(path) && !datePaths.includes(path) && path !== uninitializedDelete && !environmentChange(path) && !changedProperty(path) && !keyProfile(path) && !publicationPath(path) && !tailPath(path) && !regionPath(path) && !sumPath(path) && !firstDayDifference(path) && !variantPath(path) && !regExpSetFoldPath(path) && !unicodeGap.includes(path), "unexpected credit for " + path);
+    assert.ok(path !== concatStepPath && !reentryPaths.includes(path) && !datePaths.includes(path) && path !== uninitializedDelete && !environmentChange(path) && !changedProperty(path) && !keyProfile(path) && !publicationPath(path) && !tailPath(path) && !regionPath(path) && !sumPath(path) && !regionInfoDifference(path) && !firstDayDifference(path) && !variantPath(path) && !regExpSetFoldPath(path) && !unicodeGap.includes(path), "unexpected credit for " + path);
   }
   assert.ok(!byPath.has(shadowOrdinaryPath), "unexpected credit for " + shadowOrdinaryPath);
   assert.ok(!byPath.has(shadowExportPath), "unexpected credit for " + shadowExportPath);
@@ -375,6 +429,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
   const shadowRealm = { node:shadowNode, flag:shadowFlag, files:0, observations:0 };
   const immutable = { node:immutableNode, flag:immutableFlag, files:0, observations:0 };
   const emoji17 = { node:temporalNode, files:0, observations:0 };
+  const numberingSystems = { node:temporalNode, files:0, observations:0 };
   const intlPlural = { node:temporalNode, files:0, observations:0 };
   const upsert = { node:temporalNode, files:0, observations:0 };
   const temporal = { node:temporalNode, files:0, observations:0 };
@@ -398,6 +453,10 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     if (proof?.profile === "emojiSetsNew") {
       emoji17.files++;
       emoji17.observations += row.modes.length;
+    }
+    if (proof && catalogNumbers(row.path)) {
+      numberingSystems.files++;
+      numberingSystems.observations += row.modes.length;
     }
     if (proof && intlPluralProfile(proof.profile)) {
       intlPlural.files++;
@@ -444,7 +503,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     [path, sha256, profile, modes, ...(dependencies ?? [])]).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)));
   const summary = { revision: pin.revision, digest, fixtures: inventory.fixtures,
     queue: queueCoverage(proofs,diagnostics),
-    helpers: inventory.helpers, totals, sections, phases, modes, moduleOutcomes, asyncVariants, temporal, emoji17, intlPlural, ...measurements, upsert, immutable, shadowRealm, iteratorConcat, pending, divergences, unobserved, findings, kernel };
+    helpers: inventory.helpers, totals, sections, phases, modes, moduleOutcomes, asyncVariants, temporal, emoji17, intlPlural, numberingSystems, ...measurements, upsert, immutable, shadowRealm, iteratorConcat, pending, divergences, unobserved, findings, kernel };
   return { summary, rows };
 }
 
