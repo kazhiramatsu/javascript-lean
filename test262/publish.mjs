@@ -431,6 +431,10 @@ export function markdown(summary, series, pages) {
       "**" + format(summary.collatorResolved.files) + " file** (" + format(summary.collatorResolved.variants) +
       " variants) check the descriptors on the resolved settings of an Intl.Collator instance, including restoration and deletion in the property helper.", "",
     ] : []),
+    ...(summary.localeCasing?.files ? [
+      "**" + format(summary.localeCasing.files) + " files** (" + format(summary.localeCasing.variants) +
+      " variants) check 56 locale-specific string conversions per mode against the Unicode 17 case tables.", "",
+    ] : []),
     ...(summary.durationDigital?.files ? [
       "**" + format(summary.durationDigital.files) + " files** (" + format(summary.durationDigital.variants) +
       " variants) assume en with Latin digits, unpadded hours, a colon separator, short day labels and the two-element unit pattern.", "",
