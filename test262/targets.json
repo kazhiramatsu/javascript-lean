@@ -54038,5 +54038,47 @@
   ],
   "regExpSymbolSplit": [
     "test/staging/sm/RegExp/split.js"
+  ],
+  "harnessSelf": [
+    "test/harness/assert-false.js",
+    "test/harness/assert-notsamevalue-nan.js",
+    "test/harness/assert-notsamevalue-objects.js",
+    "test/harness/assert-notsamevalue-tostring.js",
+    "test/harness/assert-obj.js",
+    "test/harness/assert-samevalue-objects.js",
+    "test/harness/assert-samevalue-same.js",
+    "test/harness/assert-samevalue-tostring.js",
+    "test/harness/assert-samevalue-zeros.js",
+    "test/harness/assert-throws-custom-typeerror.js",
+    "test/harness/assert-throws-custom.js",
+    "test/harness/assert-throws-incorrect-ctor.js",
+    "test/harness/assert-throws-native.js",
+    "test/harness/assert-throws-no-arg.js",
+    "test/harness/assert-throws-no-error.js",
+    "test/harness/assert-throws-null-fn.js",
+    "test/harness/assert-throws-null.js",
+    "test/harness/assert-throws-primitive.js",
+    "test/harness/assert-throws-same-realm.js",
+    "test/harness/assert-throws-single-arg.js",
+    "test/harness/assert-tostring.js",
+    "test/harness/sta.js"
+  ],
+  "asyncErmFlow": [
+    "test/staging/explicit-resource-management/await-using-in-async-function-call-with-await.js",
+    "test/staging/explicit-resource-management/await-using-in-async-function-call-without-await.js",
+    "test/staging/explicit-resource-management/await-using-in-block.js",
+    "test/staging/explicit-resource-management/await-using-with-sync-dispose-method.js",
+    "test/staging/explicit-resource-management/mixed-call-dispose-methods.js"
+  ],
+  "intlSubclass": [
+    "test/intl402/ListFormat/constructor/constructor/subclassing.js",
+    "test/intl402/Locale/subclassing.js",
+    "test/intl402/RelativeTimeFormat/constructor/constructor/subclassing.js"
+  ],
+  "intlSubclassCompare": [
+    "test/intl402/Segmenter/constructor/constructor/subclassing.js"
+  ],
+  "regExpCursorStore": [
+    "test/staging/sm/RegExp/15.10.7.5-01.js"
   ]
 }

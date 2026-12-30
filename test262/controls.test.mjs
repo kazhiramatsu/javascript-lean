@@ -2,6 +2,7 @@ import test from "node:test";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
+import { requireAssertionHelpers } from "./harness-self.mjs";
 import { emojiProfile } from "./emoji-sets.mjs";
 import { fallbackRealm, intlFallbackMetadata } from "./intl-fallback.mjs";
 import { repeatedMonth, validateRepeatedMonth } from "./temporal-repeated-month.mjs";
@@ -33,6 +34,20 @@ import { typedIntegrityMetadata, typedIntegrityPlan } from "./typed-integrity.mj
 import { compileProfile, constructorScript } from "./constructor-scripts.mjs";
 import { graph, outcomeGraph } from "./graph.mjs";
 import { differences, explorer, historyTable, moduleTable, sourcePages } from "./publish.mjs";
+
+test("harness self-tests bind both helpers, the original and the required modes", () => {
+  const profile = "harnessSelf", path = "test/harness/assert-notsamevalue-tostring.js";
+  const row = {path,sha256:"f5da07853bf0f1f38858ad905a1d355d033c18985bb19af321626a24972aefa4",
+    features:["async-functions"],flags:[],includes:[],harness:["assert.js","sta.js"],
+    modes:["sloppy","strict"],phase:"positive",type:null};
+  route(row,profile);
+  for (const change of [{sha256:""},{modes:["strict"]},{features:[]},{flags:["async"]},
+    {harness:["sta.js","assert.js"]},{includes:["compareArray.js"]},{path:"test/harness/sta.js"}])
+    assert.throws(()=>route({...row,...change},profile));
+  assert.throws(()=>requireAssertionHelpers(new Map([["assert.js",""],["sta.js",""]])),
+    /unexpected assertion helper assert/);
+  assert.throws(()=>observe({row,source:"assert(true);",profile},new Map()));
+});
 
 test("a constructor in a descriptor test needs both the pinned path and original script", () => {
   const profile = "functionDescriptorDynamic";

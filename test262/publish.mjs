@@ -182,6 +182,11 @@ export function markdown(summary, series, pages) {
       " variants) use [catalog data](../../test262/README.md#catalog-data). " +
       "These depend on the advertised identifiers, the services that accept them and the pinned helper data.", "",
     ] : []),
+    ...(summary.subclassData?.files ? [
+      "**" + format(summary.subclassData.files) + " files** (" + format(summary.subclassData.variants) +
+      " variants) compare [Intl subclasses](../../lean/Test262IntlSubclass.lean) with their parent services. " +
+      "Formatting and segment boundaries are assumed stable for identical inputs.", "",
+    ] : []),
     ...(summary.boxStability?.files ? [
       "**" + format(summary.boxStability.files) + " files** (" + format(summary.boxStability.variants) +
       " variants) compare [boxed and omitted options](../../lean/Test262IntlOptionBox.lean) " +
