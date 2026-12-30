@@ -75,6 +75,7 @@ def dates (k : Kind) (ts : Tokens) : Option (List Group) := do
   let (v,t) ← assign "expectedTimeZone" t
   let (b,t) ← point "instance2" (some v) t
   let (w,t) ← named k "instance2" "result3" t
+  let (v,t) := (assign "expectedTimeZone" t).getD (v,t)
   let (c,t) ← point "instance3" (some v) t
   let (u,t) ← named k "instance3" "result4" t
   let (l,t) ← named k "instance3" "result5" t
