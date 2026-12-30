@@ -130,6 +130,7 @@ import { lunarPairSite } from "./temporal-lunar-pair.mjs";
 import { monthBoundSite } from "./temporal-month-bound.mjs";
 import { monthReferenceSite } from "./temporal-month-reference.mjs";
 import { monthCapSite } from "./temporal-month-cap.mjs";
+import { monthExclusionSite } from "./temporal-month-exclusion.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -6527,8 +6528,16 @@ const modules = [
   "Test262SmAsyncEscape",
   "ObjectIntlIgnoredRealm", "ObjectIntlIgnoredComparison", "Test262IntlIgnoredRead",
   "Test262IntlIgnoredRun", "Test262IntlIgnored",
+  "Test262TemporalMonthExclusionDigits", "Test262TemporalMonthExclusionCounter",
+  "Test262TemporalMonthExclusionModel", "Test262TemporalMonthExclusionStart",
+  "Test262TemporalMonthExclusionRead", "Test262TemporalMonthExclusionReject",
+  "Test262TemporalMonthExclusionScope", "Test262TemporalMonthExclusionLoop",
+  "Test262TemporalMonthExclusionRun", "Test262TemporalMonthExclusion",
+  "Test262SmAsyncStringRead", "Test262SmAsyncStringRealm", "Test262SmAsyncString",
 ];
 const checks = [
+  "Test262SmAsyncStringTests",
+  "Test262TemporalMonthExclusionTests",
   "Test262IntlIgnoredTests",
   "Test262SmAsyncEscapeTests",
   "Test262TemporalMonthCapTests",
@@ -9800,6 +9809,7 @@ const profiles = {
   smAsyncConstruct: { phase: "positive", template: "SmAsyncConstruct" },
   smAsyncProperty: { phase: "positive", template: "SmAsyncProperty" },
   smAsyncEscape: { phase: "positive", template: "SmAsyncEscape" },
+  smAsyncString: { phase: "positive", template: "SmAsyncString" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -10499,6 +10509,7 @@ const profiles = {
   temporalMonthBound: { phase: "positive", template: "TemporalMonthBound" },
   temporalMonthReference: { phase: "positive", template: "TemporalMonthReference", includes: ["temporalHelpers.js"] },
   temporalMonthCap: { phase: "positive", template: "TemporalMonthCap", includes: ["temporalHelpers.js"] },
+  temporalMonthExclusion: { phase: "positive", template: "TemporalMonthExclusion" },
   temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
   temporalPrecisionCompare: { phase: "positive", template: "TemporalPrecisionCompare", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
@@ -17201,6 +17212,7 @@ export function selectorFor(kind) {
   if (kind === "temporalMonthBound") return "test262/SuggestPrecision.lean";
   if (kind === "temporalMonthReference") return "test262/SuggestPrecision.lean";
   if (kind === "temporalMonthCap") return "test262/SuggestPrecision.lean";
+  if (kind === "temporalMonthExclusion") return "test262/SuggestPrecision.lean";
   if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPrecisionCompare" || kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
@@ -17317,6 +17329,7 @@ export function selectorFor(kind) {
   if (kind === "smAsyncConstruct") return "test262/SuggestSm.lean";
   if (kind === "smAsyncProperty") return "test262/SuggestSm.lean";
   if (kind === "smAsyncEscape") return "test262/SuggestSm.lean";
+  if (kind === "smAsyncString") return "test262/SuggestSm.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";
@@ -19976,6 +19989,12 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     }
     if (monthCapSite(row.path)) {
       const {profile} = monthCapSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (monthExclusionSite(row.path)) {
+      const {profile} = monthExclusionSite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;

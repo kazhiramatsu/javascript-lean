@@ -910,6 +910,7 @@ def classesAndIterators:
   and .profiles.temporalMonthBound.files >= 14 and .profiles.temporalMonthBound.variants == 2 * .profiles.temporalMonthBound.files
   and .profiles.temporalMonthReference.files >= 4 and .profiles.temporalMonthReference.variants == 2 * .profiles.temporalMonthReference.files
   and .profiles.temporalMonthCap.files >= 16 and .profiles.temporalMonthCap.variants == 2 * .profiles.temporalMonthCap.files
+  and .profiles.temporalMonthExclusion.files >= 5 and .profiles.temporalMonthExclusion.variants == 2 * .profiles.temporalMonthExclusion.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
   and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
   and .profiles.temporalPrecisionHelper.files >= 111 and .profiles.temporalPrecisionHelper.variants == 2 * .profiles.temporalPrecisionHelper.files
@@ -1283,6 +1284,7 @@ def regularExpressionsAndScopes:
   and .profiles.smAsyncConstruct.files >= 1 and .profiles.smAsyncConstruct.variants == 2 * .profiles.smAsyncConstruct.files
   and .profiles.smAsyncProperty.files >= 1 and .profiles.smAsyncProperty.variants == 2 * .profiles.smAsyncProperty.files
   and .profiles.smAsyncEscape.files >= 1 and .profiles.smAsyncEscape.variants == 2 * .profiles.smAsyncEscape.files
+  and .profiles.smAsyncString.files >= 1 and .profiles.smAsyncString.variants == 2 * .profiles.smAsyncString.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
