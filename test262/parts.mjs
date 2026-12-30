@@ -1136,6 +1136,10 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "smClassStrict" ||
         profile === "intlCase" ||
         profile === "smClassAccessorSyntax" ||
+        profile === "dateFieldThrow" ||
+        profile === "smClassText" ||
+        profile === "temporalCalendarCoercion" ||
+        profile === "intlCaseList" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;

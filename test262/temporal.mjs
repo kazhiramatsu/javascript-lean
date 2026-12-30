@@ -138,6 +138,7 @@ import { durationReuseSite, observeDurationReuse } from "./temporal-duration-reu
 import { isoResolutionSite, observeISOResolution, isoConflict, validateISOConflict, observeISOConflict } from "./temporal-iso-resolution.mjs";
 import { monthPrioritySite, observeMonthPriority } from "./temporal-month-priority.mjs";
 import { monthTypeSite, observeMonthType } from "./temporal-month-type.mjs";
+import { calendarCoercionSite, observeCalendarCoercion } from "./temporal-calendar-coercion.mjs";
 import { precisionSite, observePrecision } from "./temporal-precision.mjs";
 import { durationOperandSite, observeDurationOperand } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite, observeFractionalFields } from "./temporal-fractional-fields.mjs";
@@ -300,6 +301,7 @@ const profiles = {
   temporalISOResolution: [],
   temporalMonthPriority: [],
   temporalMonthType: [],
+  temporalCalendarCoercion: ["compareArray.js","temporalHelpers.js"],
   temporalPrecision: [],
   temporalPrecisionHelper: ["temporalHelpers.js"],
   temporalPrecisionCompare: ["compareArray.js","temporalHelpers.js"],
@@ -771,6 +773,10 @@ export function temporalMetadata(row,profile) {
     const site = monthTypeSite(path);
     assert.equal(site?.profile,profile,path);
     assert.deepEqual(row.features,site.features,path);
+  } else if (calendarCoercionSite(path) || profile === "temporalCalendarCoercion") {
+    const site = calendarCoercionSite(path);
+    assert.equal(site?.profile,profile,path);
+    assert.deepEqual(row.features,site.features,path);
   } else if (precisionSite(path) || profile === "temporalPrecisionCompare" || profile === "temporalPrecision" || profile === "temporalPrecisionHelper") {
     const site = precisionSite(path);
     assert.equal(site?.profile,profile,path);
@@ -1030,7 +1036,7 @@ if (process.argv[1] === entry) {
   const plural = family === "Intl.PluralRules";
   const catalog = family === "Numbering system catalogs";
   assert.ok(collator || minimize || casing || emoji || catalog || plural || repeated || zoneSyntax || ambiguity || fieldOrder || emptyEra || fallback || wide || family === "Temporal" || family === "upsert" || family === "Iterator.concat" || concatStep);
-  if (cases.some(c => ["temporalCalendar","temporalCalendarInput","temporalCalendarClock","temporalCalendarRender","temporalCalendarMismatch","temporalWeekFields","temporalLocaleFormat","temporalStyleCheck","temporalRejectStrings","temporalRejectHelper","temporalRecord","temporalRecordHelper","temporalFuture"].includes(c.profile)))
+  if (cases.some(c => ["temporalCalendar","temporalCalendarInput","temporalCalendarClock","temporalCalendarCoercion","temporalCalendarRender","temporalCalendarMismatch","temporalWeekFields","temporalLocaleFormat","temporalStyleCheck","temporalRejectStrings","temporalRejectHelper","temporalRecord","temporalRecordHelper","temporalFuture"].includes(c.profile)))
     checkCalendars(Intl.supportedValuesOf("calendar"));
   if (cases.some(c => c.profile === "temporalAlias")) {
     const calendars = Intl.supportedValuesOf("calendar");
@@ -1310,6 +1316,7 @@ if (process.argv[1] === entry) {
           if (item.profile === "temporalISOResolution") observeISOResolution(row,script,initialized(row));
           if (item.profile === "temporalMonthPriority") observeMonthPriority(row,script,initialized(row));
           if (item.profile === "temporalMonthType") observeMonthType(row,script,initialized(row));
+          if (item.profile === "temporalCalendarCoercion") observeCalendarCoercion(row,script,initialized(row));
           if (item.profile === "temporalUnitOrder") observeUnitOrder(row,script,initialized(row));
           if (["temporalPrecision","temporalPrecisionHelper","temporalPrecisionCompare"].includes(item.profile))
             observePrecision(row,script,initialized(row));

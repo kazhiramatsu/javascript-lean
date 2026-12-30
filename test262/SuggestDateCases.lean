@@ -1,4 +1,5 @@
 import Test262DateOffsetGrid
+import Test262DateFieldThrow
 import Test262DateInheritedProperty
 import Test262DateObjectIdentity
 import Test262DateAppearance
@@ -335,6 +336,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := DateOffsetGrid.lexAll body | none
     let p ← DateOffsetGrid.parse ts
     guard (DateOffsetGrid.check p)
+    return kind
+  | ["dateFieldThrow"] => do
+    guard (headerOK header)
+    let .ok ts := DateFieldThrow.lexAll body | none
+    let p ← DateFieldThrow.parse ts
+    guard (DateFieldThrow.check p)
     return kind
   | _ => none
 

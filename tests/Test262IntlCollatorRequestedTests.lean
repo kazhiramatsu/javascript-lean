@@ -37,6 +37,33 @@ example : (result .german ⟨false,false⟩ sample).locale = ascii "de-u-co-phon
 example : (result .us ⟨true,true⟩ sample).locale = ascii "en-US-u-kn" := rfl
 example : Complete sample .us .casing ⟨true,true⟩ := complete (possible _ _) rfl
 
+def compared (suffix : String) : Bool :=
+  match lexAll ("assert.sameValue(result,value,'setting '+option.property+' with '+"
+      ++ suffix ++ ");") with
+  | .ok ts => match IntlCollatorRequested.compare ts with
+      | some [] => true
+      | _ => false
+  | _ => false
+
+example : compared "option.key+'!'" = true := by kernel_rfl
+example : compared "other.key+'!'" = false := by kernel_rfl
+example : compared "option.key" = false := by kernel_rfl
+example : compared "option.key+mutate()" = false := by kernel_rfl
+
+def checkedDiscovery : Bool :=
+  let update := "opt={};opt[option.property]=value;"
+  let read := "result=collator.resolvedOptions()[option.property];"
+  let cond := "result!==undefined&&supportedValues.indexOf(result)===-1"
+  match lexAll ("option.values.forEach(function(value){" ++ update ++
+      "collator=new Intl.Collator([defaultLocale],opt);" ++ read ++ "if(" ++ cond ++
+      "){supportedValues.push(result);}});") with
+  | .ok ts => match PromiseMethod.take discover ts with
+      | some [] => true
+      | _ => false
+  | _ => false
+
+example : checkedDiscovery = true := by kernel_rfl
+
 end JsProof.Test262.IntlCollatorRequested.Tests
 
 #print axioms JsProof.Test262.IntlCollatorRequested.passBoth

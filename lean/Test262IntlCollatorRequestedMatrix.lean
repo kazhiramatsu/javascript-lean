@@ -49,8 +49,13 @@ def call (key : Option String) (opt : Bool) : Words :=
     [.rp,.semi,.word "result",.eq,.word "collator"] ++ resolved ++ [.lb] ++ prop ++ [.rb,.semi]
 
 def compare (ts : Tokens) : Option Tokens := do
-  let (_,t) ← text (← take (assertSame ++ [.word "result",.comma,.word "value",.comma]) ts)
-  endMessage (← take ([.plus] ++ prop ++ [.plus]) t)
+  let (a,t) ← text (← take (assertSame ++ [.word "result",.comma,.word "value",.comma]) ts)
+  let (b,t) ← text (← take ([.plus] ++ prop ++ [.plus]) t)
+  let (c,t) ← text (← take [.plus,.word "option",.dot,.word "key",.plus] t)
+  -- Both interpolated fields are immutable strings from the validated row.
+  -- Bound all three fragments before dropping a side-effect-free diagnostic.
+  guard (a.length + b.length + c.length ≤ 1024)
+  take [.rp,.semi] t
 
 def discover : Words :=
   [.word "option",.dot,.word "values"] ++ startLoop "value" ++ assign ++ call none true ++

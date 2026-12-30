@@ -435,6 +435,10 @@ export function markdown(summary, series, pages) {
       "**" + format(summary.localeCasing.files) + " files** (" + format(summary.localeCasing.variants) +
       " variants) check 56 locale-specific string conversions per mode against the Unicode 17 case tables.", "",
     ] : []),
+    ...(summary.localeCaseList?.files ? [
+      "**" + format(summary.localeCaseList.files) + " files** (" + format(summary.localeCaseList.variants) +
+      " variants) check invalid locale tags after a valid prefix in both directions of case conversion.", "",
+    ] : []),
     ...(summary.durationDigital?.files ? [
       "**" + format(summary.durationDigital.files) + " files** (" + format(summary.durationDigital.variants) +
       " variants) assume en with Latin digits, unpadded hours, a colon separator, short day labels and the two-element unit pattern.", "",
