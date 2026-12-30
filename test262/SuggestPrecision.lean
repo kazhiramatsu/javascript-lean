@@ -37,6 +37,7 @@ import Test262TemporalComposeEvents
 import Test262TemporalZonedEvents
 import Test262TemporalConstructorEvents
 import Test262TemporalDurationTables
+import Test262TemporalRoundUnits
 import Test262TemporalPrecision
 import Lean.Data.Json
 
@@ -326,6 +327,12 @@ private def choose (kind header body : String) : Option String :=
     guard (headerOK header)
     let p ← TemporalDurationTables.parse body
     guard (TemporalDurationTables.check false p)
+    return kind
+  | ["temporalRoundUnits"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalRoundUnits.lexAll body | none
+    let p ← TemporalRoundUnits.parse ts
+    guard (TemporalRoundUnits.check p)
     return kind
   | ["temporalPrecision"] => do
     guard (headerOK header)
