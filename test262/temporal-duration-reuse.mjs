@@ -19,7 +19,8 @@ export function observeDurationReuse({path},script,ctx) {
   const receivers = new Map(), records = new Map(), results = new Map(), cycle = [];
   const proto = T.Duration.prototype;
   const fields = x => keys.map(k=>x[k]);
-  const snapshot = bag => O.getOwnPropertyNames(bag).map(k=>[k,O.getOwnPropertyDescriptor(bag,k)]);
+  // Build descriptor snapshots in the observer realm for strict comparison.
+  const snapshot = bag => Object.getOwnPropertyNames(bag).map(k=>[k,Object.getOwnPropertyDescriptor(bag,k)]);
   let last, subject, checked = 0;
   proto.with = new Proxy(proto.with,{apply(fn,self,args) {
     assert.equal(checked,results.size,path);
