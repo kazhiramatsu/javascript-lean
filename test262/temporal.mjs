@@ -719,6 +719,18 @@ if (process.argv[1] === entry) {
           if (item.profile === "temporalYear") observeYears(row,source,script,ctx,initialized(row));
         }
       } catch (error) {
+        if (item.profile==="temporalRejectText") {
+          for (const alt of cases.filter(c => c.profile==="temporalRejectText")) {
+            const fresh=initialized(alt.row);
+            try { new Script(alt.source).runInContext(fresh,{timeout:1500}); }
+            catch (e) {
+              console.error("TemporalRejectionFailure",alt.row.path,e?.message);
+              if (alt.row.path.includes("Duration/from/argument-string-invalid")) {
+                console.error("Unexpected duration",new Script('JSON.stringify(tests.flatMap(x=>{try{return [[x,Temporal.Duration.from(x).toString()]]}catch(e){return []}}))').runInContext(fresh,{timeout:1500}));
+              }
+            }
+          }
+        }
         console.error(family+" Script failed",row.path,mode,error?.message);
         throw error;
       }
