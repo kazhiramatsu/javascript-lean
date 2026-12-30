@@ -52,6 +52,8 @@ import Test262RegExpMatchSlots
 import Test262RegExpMatchDepth
 import Test262RegExpNamedSeparator
 import Test262RegExpNamedIterator
+import Test262SpeciesMeta
+import Test262SpeciesIdentity
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -384,6 +386,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := RegExpNamedIterator.lexAll body | none
     let p ← RegExpNamedIterator.parse ts
     guard (RegExpNamedIterator.check p)
+    return kind
+  | ["speciesMeta"] => do
+    guard (headerOK header)
+    let .ok ts := SpeciesMeta.lexAll body | none
+    let p ← SpeciesMeta.parse ts
+    guard (SpeciesMeta.check p)
+    return kind
+  | ["speciesIdentity"] => do
+    guard (headerOK header)
+    let .ok ts := SpeciesIdentity.lexAll body | none
+    let p ← SpeciesIdentity.parse ts
+    guard (SpeciesIdentity.check p)
     return kind
   | _ => none
 

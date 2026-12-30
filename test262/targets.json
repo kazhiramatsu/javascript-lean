@@ -52926,7 +52926,6 @@
   ],
   "temporalRejectText": [
     "test/built-ins/Temporal/Duration/from/argument-string-fractional-with-zero-subparts.js",
-    "test/built-ins/Temporal/Duration/from/argument-string-invalid.js",
     "test/built-ins/Temporal/Duration/from/argument-string-is-infinity.js",
     "test/built-ins/Temporal/PlainDate/from/argument-string-trailing-junk.js",
     "test/built-ins/Temporal/PlainDate/prototype/add/argument-string-invalid.js",
@@ -52983,5 +52982,19 @@
     "test/built-ins/RegExp/property-escapes/generated/strings/RGI_Emoji_Modifier_Sequence.js",
     "test/built-ins/RegExp/property-escapes/generated/strings/RGI_Emoji_ZWJ_Sequence.js",
     "test/built-ins/RegExp/unicodeSets/generated/rgi-emoji-17.0.js"
+  ],
+  "speciesMeta": [
+    "test/built-ins/RegExp/Symbol.species/symbol-species-name.js",
+    "test/built-ins/Symbol/species/basic.js"
+  ],
+  "speciesIdentity": [
+    "test/built-ins/Symbol/species/builtin-getter-name.js",
+    "test/built-ins/Symbol/species/subclassing.js",
+    "test/staging/sm/RegExp/getter-name.js"
+  ],
+  "derivedThis": [
+    "test/language/expressions/class/constructor-this-tdz-during-initializers.js",
+    "test/language/statements/class/definition/this-access-restriction.js",
+    "test/language/statements/class/definition/this-check-ordering.js"
   ]
 }

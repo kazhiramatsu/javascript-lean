@@ -345,6 +345,7 @@ const groups = {
   ReplayAwaitName: ["AwaitName"],
   ReplayAwaitReaction: ["AwaitReaction"],
   ReplayAwaitOrder: ["AwaitOrder"],
+  ReplayDerivedThis: ["DerivedThis"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],
@@ -1934,6 +1935,8 @@ const groups = {
   ReplayRegExpNamedSeparator: ["RegExpNamedSeparator"],
   ReplayRegExpNamedIterator: ["RegExpNamedIterator"],
   ReplayEmojiSets: ["EmojiSets","EmojiSetsNew"],
+  ReplaySpeciesMeta: ["SpeciesMeta"],
+  ReplaySpeciesIdentity: ["SpeciesIdentity"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

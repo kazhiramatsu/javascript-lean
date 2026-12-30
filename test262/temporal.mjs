@@ -43,6 +43,7 @@ import { timeRetrySite, observeTimeRetry } from "./temporal-time-retry.mjs";
 import { transferSite, observeTransfer } from "./temporal-transfer.mjs";
 import { zoneBagSite, observeZoneBag } from "./temporal-zone-bag.mjs";
 import { emojiMetadata, observeEmojiSets } from "./emoji-sets.mjs";
+import { repeatedMonth, observeRepeatedMonth, validateRepeatedMonth } from "./temporal-repeated-month.mjs";
 import { zoneConflict, observeZoneConflict, validateZoneConflict } from "./temporal-zone-conflict.mjs";
 import { timeDesignatorSite, observeTimeDesignator, timeConflict, validateTimeConflict, observeTimeConflict } from "./temporal-time-designator.mjs";
 import { calendarInputSite, observeCalendarInput } from "./temporal-calendar-input.mjs";
@@ -200,6 +201,7 @@ export const temporalProfile = profile => Object.hasOwn(profiles,profile);
 export function temporalMetadata(row,profile) {
   const { path } = row;
   assert.ok(temporalProfile(profile),path);
+  if (path === repeatedMonth) validateRepeatedMonth(row,profile);
   if (zoneConflict(path)) validateZoneConflict(row,profile);
   if (profile.startsWith("temporalDateInstant") || instantDate(path)) {
     checkInstantDate(row,profile);
@@ -475,6 +477,9 @@ function checked({ row, source, profile }, family) {
   if (family === "Unicode 17 emoji") {
     assert.equal(profile,"emojiSetsNew",row.path);
     emojiMetadata(row,profile);
+  } else if (family === "Temporal repeated month") {
+    validateRepeatedMonth(row,profile);
+    temporalMetadata(row,profile);
   } else if (family === "Temporal zone syntax") {
     validateZoneConflict(row,profile);
     temporalMetadata(row,profile);
@@ -494,6 +499,7 @@ function checked({ row, source, profile }, family) {
     assert.notEqual(row.path,concatStepPath,"reserved Iterator.concat disagreement");
     concatMetadata(row,profile);
   } else {
+    assert.notEqual(row.path,repeatedMonth,"reserved repeated month disagreement");
     assert.ok(!zoneConflict(row.path),"reserved zone syntax disagreement");
     assert.ok(!timeConflict(row.path),"reserved time disambiguation disagreement");
     assert.notEqual(row.path,wideDuration,"reserved large duration disagreement");
@@ -505,6 +511,8 @@ function checked({ row, source, profile }, family) {
 // The child returns a receipt for every path, source digest and mode, in
 // order. A failed or missing execution cannot be offset by a duplicate.
 export const observeTemporal = (cases,harness) => observeNative("Temporal",cases,harness);
+export const observeMonthDifference = (item,harness) =>
+  observeNative("Temporal repeated month",[item],harness).observations;
 export const observeZoneDifference = (item,harness) =>
   observeNative("Temporal zone syntax",[item],harness).observations;
 export const observeTimeDifference = (item,harness) =>
@@ -550,6 +558,7 @@ function observeNative(family,cases,harness) {
 if (process.argv[1] === entry) {
   assert.equal(process.version,temporalNode);
   const { family, cases, helpers } = JSON.parse(readFileSync(0,"utf8"));
+  const repeated = family === "Temporal repeated month";
   const zoneSyntax = family === "Temporal zone syntax";
   const ambiguity = family === "Temporal time ambiguity";
   const wide = family === "Temporal large duration";
@@ -557,7 +566,7 @@ if (process.argv[1] === entry) {
   const emoji = family === "Unicode 17 emoji";
   if (emoji) assert.equal(process.versions.unicode,"17.0");
   const plural = family === "Intl.PluralRules";
-  assert.ok(emoji || plural || zoneSyntax || ambiguity || wide || family === "Temporal" || family === "upsert" || family === "Iterator.concat" || concatStep);
+  assert.ok(emoji || plural || repeated || zoneSyntax || ambiguity || wide || family === "Temporal" || family === "upsert" || family === "Iterator.concat" || concatStep);
   if (cases.some(c => ["temporalCalendar","temporalCalendarInput","temporalCalendarClock","temporalCalendarRender","temporalLocaleFormat","temporalRejectStrings","temporalRejectHelper","temporalRecord","temporalRecordHelper","temporalFuture"].includes(c.profile)))
     checkCalendars(Intl.supportedValuesOf("calendar"));
   if (cases.some(c => c.profile === "temporalAlias")) {
@@ -627,7 +636,9 @@ if (process.argv[1] === entry) {
         const ctx = initialized(row,strings);
         const text = (mode === "strict" ? '"use strict";\n' : "") + source;
         const script = new Script(text,{ filename:row.path });
-        if (zoneSyntax) {
+        if (repeated) {
+          observeRepeatedMonth(row,script,ctx,initialized(row));
+        } else if (zoneSyntax) {
           observeZoneConflict(row,script,ctx,initialized(row));
         } else if (ambiguity) {
           observeTimeConflict(row,script,ctx,initialized(row));
@@ -719,18 +730,6 @@ if (process.argv[1] === entry) {
           if (item.profile === "temporalYear") observeYears(row,source,script,ctx,initialized(row));
         }
       } catch (error) {
-        if (item.profile==="temporalRejectText") {
-          for (const alt of cases.filter(c => c.profile==="temporalRejectText")) {
-            const fresh=initialized(alt.row);
-            try { new Script(alt.source).runInContext(fresh,{timeout:1500}); }
-            catch (e) {
-              console.error("TemporalRejectionFailure",alt.row.path,e?.message);
-              if (alt.row.path.includes("Duration/from/argument-string-invalid")) {
-                console.error("Unexpected duration",new Script('JSON.stringify(tests.flatMap(x=>{try{return [[x,Temporal.Duration.from(x).toString()]]}catch(e){return []}}))').runInContext(fresh,{timeout:1500}));
-              }
-            }
-          }
-        }
         console.error(family+" Script failed",row.path,mode,error?.message);
         throw error;
       }

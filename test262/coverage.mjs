@@ -7,6 +7,7 @@ import { exportConflict, validateExport } from "./source-native.mjs";
 import { queueCoverage } from "./queue-proofs.mjs";
 import { globalBridgeDifferencePaths, validateGlobalBridgeDifference } from "./global-bridge-difference.mjs";
 import { emojiMetadata, emojiProfile } from "./emoji-sets.mjs";
+import { repeatedMonth, validateRepeatedMonth } from "./temporal-repeated-month.mjs";
 import { zoneConflict, validateZoneConflict } from "./temporal-zone-conflict.mjs";
 import { timeConflict, validateTimeConflict } from "./temporal-time-designator.mjs";
 import { wideDuration, validateWideDuration } from "./temporal-duration-limit.mjs";
@@ -144,6 +145,8 @@ export function differenceMetadata(row,profile) {
       ["positive", null, [], ["sloppy", "strict"]]);
   } else if (profile === "globalBridge") {
     validateGlobalBridgeDifference(row,profile);
+  } else if (profile === "temporalRejectText") {
+    validateRepeatedMonth(row,profile);
   } else if (profile === "temporalRejectStrings" || profile === "temporalRejectHelper") {
     validateZoneConflict(row,profile);
   } else if (profile === "temporalTimeDesignatorHelper") {
@@ -291,6 +294,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
   }
   for (const path of byPath.keys()) {
     assert.ok(!globalBridgeDifferencePaths.includes(path),"unexpected global declaration credit");
+    assert.notEqual(path,repeatedMonth,"unexpected repeated month credit");
     assert.ok(!zoneConflict(path),"unexpected zone syntax credit");
     assert.ok(!timeConflict(path),"unexpected ambiguous time credit");
     assert.notEqual(path,wideDuration,"unexpected large duration credit");

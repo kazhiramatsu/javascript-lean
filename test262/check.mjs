@@ -76,6 +76,7 @@ import { timeRetrySite } from "./temporal-time-retry.mjs";
 import { transferSite } from "./temporal-transfer.mjs";
 import { zoneBagSite } from "./temporal-zone-bag.mjs";
 import { globalBridgeDifferencePaths, validateGlobalBridgeDifference, observeGlobalBridgeDifference } from "./global-bridge-difference.mjs";
+import { repeatedMonth, validateRepeatedMonth } from "./temporal-repeated-month.mjs";
 import { zoneConflict, zoneConflictFiles, validateZoneConflict } from "./temporal-zone-conflict.mjs";
 import { timeDesignatorSite, timeConflict, timeConflictFiles, timeConflictMessage, validateTimeConflict } from "./temporal-time-designator.mjs";
 import { calendarInputSite } from "./temporal-calendar-input.mjs";
@@ -107,7 +108,7 @@ import { overflowPath } from "./temporal-overflow.mjs";
 import { defaultProfile } from "./temporal-default.mjs";
 import { fieldOrderPath, observedPath } from "./temporal-observed.mjs";
 import { incrementPath } from "./temporal-increment.mjs";
-import { observeEmoji17, observeIntlPlural, observeTemporal, observeZoneDifference, observeUpsert, observeConcat, observeConcatStep, observeTimeDifference, observeWideDifference, temporalProfile, temporalMetadata } from "./temporal.mjs";
+import { observeEmoji17, observeIntlPlural, observeTemporal, observeMonthDifference, observeZoneDifference, observeUpsert, observeConcat, observeConcatStep, observeTimeDifference, observeWideDifference, temporalProfile, temporalMetadata } from "./temporal.mjs";
 import { viewLengthProfile, viewLengthMetadata, viewLengthPlan } from "./typed-view-length.mjs";
 import { typedCtorBufferProfile, typedCtorBufferMetadata, typedCtorBufferPlan } from "./typed-ctor-buffer.mjs";
 import { typedCtorCopyProfile, typedCtorCopyMetadata, typedCtorCopyPlan } from "./typed-ctor-copy.mjs";
@@ -5707,8 +5708,20 @@ const modules = [
   "RegExpEmojiTrie", "RegExpEmojiTable", "RegExpEmojiEntry", "RegExpEmojiMatch", "RegExpEmojiInput",
   "Test262EmojiSetsSource", "Test262EmojiSetsPiece", "Test262EmojiSetsCheck", "Test262EmojiSetsRead",
   "Test262EmojiSets",
+  "Test262SpeciesMetaSites", "Test262SpeciesMetaRealm", "Test262SpeciesMetaLookup",
+  "Test262SpeciesMetaProbe", "Test262SpeciesMetaRun", "Test262SpeciesMetaRead", "Test262SpeciesMeta",
+  "Test262SpeciesIdentitySyntax", "Test262SpeciesIdentityDerived", "Test262SpeciesIdentityCall",
+  "Test262SpeciesIdentityBody", "Test262SpeciesIdentityRun", "Test262SpeciesIdentityRead",
+  "Test262SpeciesIdentity",
+  "Test262DerivedThisInvoke", "Test262DerivedThisProbe", "Test262DerivedThisAccess",
+  "Test262DerivedThisOrder", "Test262DerivedThisRead", "Test262DerivedThis",
 ];
 const checks = [
+  "Test262DerivedThisTests",
+  "Test262SpeciesIdentityAudit", "Test262SpeciesIdentityBoundary", "Test262SpeciesIdentityOrdinary",
+  "Test262SpeciesIdentityWrong",
+  "Test262SpeciesMetaAudit", "Test262SpeciesMetaBoundary", "Test262SpeciesMetaOrdinary",
+  "Test262SpeciesMetaWrong",
   "Test262EmojiSetsNewData",
   "Test262EmojiSetsAudit", "Test262EmojiSetsOrdinary", "Test262EmojiSetsWrong",
   "Test262EmojiSetsBoundary", "Test262EmojiSetsData",
@@ -8565,6 +8578,7 @@ const profiles = {
   awaitName: { phase: "positive", template: "AwaitName" },
   asyncAwaitReaction: { phase: "positive", template: "AwaitReaction", includes: ["asyncHelpers.js"] },
   asyncAwaitOrder: { phase: "positive", template: "AwaitOrder", includes: ["compareArray.js"] },
+  derivedThis: { phase: "positive", template: "DerivedThis" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -10115,6 +10129,8 @@ const profiles = {
   regExpMatchDepth: { phase: "positive", template: "RegExpMatchDepth", includes: ["compareArray.js","propertyHelper.js","deepEqual.js"] },
   regExpNamedSeparator: { phase: "positive", template: "RegExpNamedSeparator", includes: ["compareArray.js"] },
   regExpNamedIterator: { phase: "positive", template: "RegExpNamedIterator", includes: ["compareArray.js","compareIterator.js"] },
+  speciesMeta: { phase: "positive", template: "SpeciesMeta", includes: ["propertyHelper.js"] },
+  speciesIdentity: { phase: "positive", template: "SpeciesIdentity" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -11327,6 +11343,11 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/Symbol/species/builtin-getter-name.js","speciesIdentity"],
+  ["test/built-ins/Symbol/species/subclassing.js","speciesIdentity"],
+  ["test/staging/sm/RegExp/getter-name.js","speciesIdentity"],
+  ["test/built-ins/RegExp/Symbol.species/symbol-species-name.js","speciesMeta"],
+  ["test/built-ins/Symbol/species/basic.js","speciesMeta"],
   ["test/built-ins/RegExp/named-groups/duplicate-names-matchall.js","regExpNamedIterator"],
   ["test/built-ins/RegExp/named-groups/duplicate-names-split.js","regExpNamedSeparator"],
   ["test/built-ins/RegExp/match-indices/indices-array-non-unicode-match.js","regExpMatchDepth"],
@@ -11900,6 +11921,8 @@ const integrityTargets = new Map([
 ]);
 const integrityProfiles = new Set(integrityTargets.values());
 const patternFeatures = new Map([
+  ["speciesIdentity",["Symbol.species"]],
+  ["speciesMeta",["Symbol.species"]],
   ["regExpNamedIterator",["regexp-duplicate-named-groups"]],
   ["regExpNamedSeparator",["regexp-duplicate-named-groups"]],
   ["regExpMatchDepth",["regexp-named-groups","regexp-match-indices"]],
@@ -12033,7 +12056,9 @@ export function route(row, profile) {
         : profile === "regExpPairKeys" && row.path.endsWith("/duplicate-names-match-indices.js")
         ? ["regexp-duplicate-named-groups","regexp-match-indices"]
         : profile === "regExpPairKeys" && row.path.endsWith("/duplicate-names-group-property-enumeration-order.js")
-        ? ["regexp-duplicate-named-groups"] : patternFeatures.get(profile);
+        ? ["regexp-duplicate-named-groups"]
+        : profile === "speciesIdentity" && row.path === "test/staging/sm/RegExp/getter-name.js"
+        ? [] : patternFeatures.get(profile);
       assert.deepEqual(row.features,features,row.path);
       assert.deepEqual(row.modes,["sloppy","strict"],row.path);
     } else if (profile === "stringReplaceThis" || profile === "yieldWith") {
@@ -12724,6 +12749,7 @@ function inputs(inventory, targets) {
       assert.ok(!exportedResource(path),"reserved resource export disagreement " + path);
       assert.notEqual(path,exportConflict,"reserved source export disagreement");
       assert.ok(!globalBridgeDifferencePaths.includes(path),"reserved global declaration disagreement");
+      assert.notEqual(path,repeatedMonth,"reserved repeated month disagreement");
       assert.ok(!zoneConflict(path),"reserved zone syntax disagreement");
       assert.ok(!timeConflict(path),"reserved time disambiguation disagreement");
       assert.notEqual(path,wideDuration,"reserved large duration disagreement");
@@ -13457,6 +13483,7 @@ export function disagreements(inventory, cases, manifest) {
       classElements: ["positive", null, "parse SyntaxError"],
       unicodeDeclarations: ["positive", null, "parse SyntaxError"],
       globalBridge: ["positive", null, "Test262Error"],
+      temporalRejectText: ["positive", null, "Test262Error"],
       temporalRejectStrings: ["positive", null, "Test262Error"],
       temporalRejectHelper: ["positive", null, "Test262Error"],
       temporalTimeDesignatorHelper: ["positive", null, "RangeError"],
@@ -13531,6 +13558,9 @@ export function disagreements(inventory, cases, manifest) {
       assert.deepEqual(files, [...linkDiagnostics.keys()].sort());
     } else if (profile === "globalBridge") {
       assert.deepEqual(files,globalBridgeDifferencePaths);
+      assert.equal(message,undefined);
+    } else if (profile === "temporalRejectText") {
+      assert.deepEqual(files,[repeatedMonth]);
       assert.equal(message,undefined);
     } else if (profile === "temporalRejectStrings" || profile === "temporalRejectHelper") {
       assert.deepEqual(files,zoneConflictFiles(profile));
@@ -13641,6 +13671,7 @@ export function disagreements(inventory, cases, manifest) {
       if (profile === "intlGetter" || profile === "intlBrand") validateVariant(row,profile);
       if (profile === "regExpSetFold") validateRegExpSetFold(row);
       if (profile === "iteratorResume") validateReentry(row);
+      if (profile === "temporalRejectText") validateRepeatedMonth(row,profile);
       if (profile === "temporalRejectStrings" || profile === "temporalRejectHelper") validateZoneConflict(row,profile);
       if (profile === "temporalTimeDesignatorHelper") validateTimeConflict(row,profile);
       if (profile === "temporalDurationLimit") validateWideDuration(row,profile);
@@ -13659,6 +13690,7 @@ export function observeDisagreement({ row, source, profile, dependencies }, harn
     validateGlobalBridgeDifference(row,profile);
     return row.modes.reduce((n,mode) => n + observeGlobalBridgeDifference(row,source,harness,mode),0);
   }
+  if (row.path === repeatedMonth) return observeMonthDifference({row,source,profile},harness);
   if (zoneConflict(row.path)) return observeZoneDifference({row,source,profile},harness);
   if (profile === "temporalTimeDesignatorHelper") return observeTimeDifference({row,source,profile},harness);
   if (profile === "temporalDurationLimit") return observeWideDifference({row,source,profile},harness);
@@ -14549,6 +14581,7 @@ export function selectorFor(kind) {
   if (kind === "restSubclass") return "test262/SuggestScalar.lean";
   if (kind === "formalPatterns") return "test262/SuggestScalar.lean";
   if (kind === "awaitName") return "test262/SuggestScalar.lean";
+  if (kind === "derivedThis") return "test262/SuggestScalar.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";
@@ -16948,6 +16981,7 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;
     }
+    if (row.path === repeatedMonth && !proofOnly) continue;
     if (rejectTextSite(row.path)) {
       const {profile} = rejectTextSite(row.path);
       route(row,profile);
