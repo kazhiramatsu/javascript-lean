@@ -989,6 +989,7 @@ def regularExpressionsAndScopes:
   and .profiles.whiteScriptEval.files >= 16 and .profiles.whiteScriptEval.variants == 2 * .profiles.whiteScriptEval.files
   and .profiles.directive.files >= 24 and .profiles.directive.variants == .profiles.directive.files
   and .profiles.directiveWrite.files >= 17 and .profiles.directiveWrite.variants == .profiles.directiveWrite.files
+  and .profiles.directiveEval.files >= 8 and .profiles.directiveEval.variants == .profiles.directiveEval.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -1503,6 +1504,7 @@ def callbacksAndDescriptors:
   and .profiles.stringMethodArity.files >= 1 and .profiles.stringMethodArity.variants == 2 * .profiles.stringMethodArity.files
   and .profiles.stringMethodProbe.files >= 1 and .profiles.stringMethodProbe.variants == 2 * .profiles.stringMethodProbe.files
   and .profiles.stringArrayIndex.files >= 2 and .profiles.stringArrayIndex.variants == 2 * .profiles.stringArrayIndex.files
+  and .profiles.stringIndexHooks.files >= 2 and .profiles.stringIndexHooks.variants == 2 * .profiles.stringIndexHooks.files
   and .profiles.descriptorFlow.files >= 18 and .profiles.descriptorFlow.variants == 2 * .profiles.descriptorFlow.files
   and .profiles.descriptorFlowHelper.files >= 14 and .profiles.descriptorFlowHelper.variants == 2 * .profiles.descriptorFlowHelper.files
   and .profiles.statementPair.files >= 32 and .profiles.statementPair.variants == 2 * .profiles.statementPair.files
@@ -2677,6 +2679,7 @@ def modesAndDiagnostics:
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "sineAccuracyDiagnostic")] | length) == 1
   and .summary.pending["Host assumption"] == 116
+  and ([.diagnostics.proofs[] | select(.profile == "intlMissing")] | length) == 1
   and ([.diagnostics.proofs[] | select(.profile == "dateClockPair")] as $cases
     | ($cases | length) == 1 and all($cases[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
@@ -2887,7 +2890,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 13195 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 13215 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1

@@ -52099,5 +52099,19 @@
   "stringArrayIndex": [
     "test/built-ins/String/prototype/indexOf/S15.5.4.7_A1_T12.js",
     "test/built-ins/String/prototype/lastIndexOf/S15.5.4.8_A1_T12.js"
+  ],
+  "directiveEval": [
+    "test/language/directive-prologue/10.1.1-11-s.js",
+    "test/language/directive-prologue/10.1.1-12-s.js",
+    "test/language/directive-prologue/10.1.1-13-s.js",
+    "test/language/directive-prologue/10.1.1-29-s.js",
+    "test/language/directive-prologue/10.1.1-30-s.js",
+    "test/language/directive-prologue/10.1.1-31-s.js",
+    "test/language/directive-prologue/10.1.1-32-s.js",
+    "test/language/directive-prologue/10.1.1-8-s.js"
+  ],
+  "stringIndexHooks": [
+    "test/built-ins/String/prototype/indexOf/position-tointeger-toprimitive.js",
+    "test/built-ins/String/prototype/indexOf/searchstring-tostring-toprimitive.js"
   ]
 }

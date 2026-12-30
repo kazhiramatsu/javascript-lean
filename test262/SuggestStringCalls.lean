@@ -31,6 +31,7 @@ import Test262StringSpanCalls
 import Test262StringMethodArity
 import Test262StringMethodProbe
 import Test262StringArrayIndex
+import Test262StringIndexHooks
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -237,6 +238,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := StringArrayIndex.lexAll body | none
     let p ← StringArrayIndex.parse ts
     guard (StringArrayIndex.check p)
+    return kind
+  | ["stringIndexHooks"] => do
+    guard (headerOK header)
+    let .ok ts := StringIndexHooks.lexAll body | none
+    let p ← StringIndexHooks.parse ts
+    guard (StringIndexHooks.check p)
     return kind
   | _ => none
 

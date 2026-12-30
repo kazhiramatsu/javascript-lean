@@ -281,6 +281,7 @@ const groups = {
   ReplayWhiteScript: ["WhiteScript","WhiteScriptEval"],
   ReplayDirective: ["Directive"],
   ReplayDirectiveWrite: ["DirectiveWrite"],
+  ReplayDirectiveEval: ["DirectiveEval"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],
@@ -1813,6 +1814,7 @@ const groups = {
   ReplayProxyEnumerate: ["ProxyEnumerate"],
   ReplayDateRoundTrip: ["DateRoundTrip"],
   ReplayProxyRevoke: ["ProxyRevoke"],
+  ReplayIntlMissing: ["IntlMissing"],
   ReplayDateClockPair: ["DateClockPair"],
   ReplayStringPatternSearch: ["StringPatternSearch"],
   ReplayStringPatternMatch: ["StringPatternMatch"],
@@ -1847,6 +1849,7 @@ const groups = {
   ReplayStringMethodArity: ["StringMethodArity"],
   ReplayStringMethodProbe: ["StringMethodProbe"],
   ReplayStringArrayIndex: ["StringArrayIndex"],
+  ReplayStringIndexHooks: ["StringIndexHooks"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
