@@ -56108,5 +56108,8 @@
   ],
   "intlLocaleLegacy": [
     "test/intl402/Locale/likely-subtags-grandfathered.js"
+  ],
+  "smSuperProxyChain": [
+    "test/staging/sm/class/superPropProxies.js"
   ]
 }
