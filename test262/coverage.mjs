@@ -71,7 +71,6 @@ import { intlCollatorRequestedSite, intlCollatorRequestedMetadata } from "./intl
 import { intlCollatorIgnoredSite, intlCollatorIgnoredMetadata } from "./intl-collator-ignored.mjs";
 import { intlCollatorResolvedSite, intlCollatorResolvedMetadata } from "./intl-collator-resolved.mjs";
 import { intlCaseSite, intlCaseMetadata } from "./intl-case.mjs";
-import { intlCaseListSite, intlCaseListMetadata } from "./intl-case-list.mjs";
 import { intlDurationDigitalSite, intlDurationDigitalMetadata } from "./intl-duration-digital.mjs";
 import { numeralSite, numeralMetadata } from "./intl-numeral.mjs";
 import { catalogNumbers } from "./intl-catalog-numbers.mjs";
@@ -88,6 +87,7 @@ import { intlPluralDecimalDifferenceSite, intlPluralDecimalDifferenceMetadata } 
 import { intlLocaleDirectionDifferenceSite, intlLocaleDirectionDifferenceMetadata } from "./intl-locale-direction.mjs";
 import { intlLocaleNumeralsDifferenceSite, intlLocaleNumeralsDifferenceMetadata } from "./intl-locale-numerals.mjs";
 import { intlLocaleLookupResolveSite, intlLocaleLookupResolveMetadata } from "./intl-locale-lookup-difference.mjs";
+import { intlCaseListSite, intlCaseListMetadata } from "./intl-case-list.mjs";
 import { intlDurationSplitSite, intlDurationSplitMetadata } from "./intl-duration-split.mjs";
 import { intlDurationPrecisionSite, intlDurationPrecisionMetadata } from "./intl-duration-clock.mjs";
 import { intlDurationSeparatorSite, intlDurationSeparatorMetadata } from "./intl-duration-digital.mjs";
@@ -359,6 +359,8 @@ export function differenceMetadata(row,profile) {
     intlLocaleNumeralsDifferenceMetadata(row,profile);
   } else if (profile === "intlLocaleLookupResolve") {
     intlLocaleLookupResolveMetadata(row,profile);
+  } else if (profile === "intlCaseList") {
+    intlCaseListMetadata(row,profile);
   } else if (profile === "intlDurationSplit") {
     intlDurationSplitMetadata(row,profile);
   } else if (profile === "intlDurationPrecision") {
@@ -468,7 +470,6 @@ const measuredProfiles = [
   [intlCollatorIgnoredSite, ["intlCollatorIgnored"], intlCollatorIgnoredMetadata, "collatorIgnored"],
   [intlCollatorResolvedSite, ["intlCollatorResolved"], intlCollatorResolvedMetadata, "collatorResolved"],
   [intlCaseSite, ["intlCase"], intlCaseMetadata, "localeCasing"],
-  [intlCaseListSite, ["intlCaseList"], intlCaseListMetadata, "localeCaseList"],
   [intlDurationDigitalSite, ["intlDurationDigital"], intlDurationDigitalMetadata, "durationDigital"],
   [numeralSite, ["intlNumeral"], numeralMetadata, "numeralData"],
   [catalogDisplaySite, ["intlCatalogDisplayHelper"], catalogDisplayMetadata, "catalogData"],
@@ -554,6 +555,10 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     if (intlLocaleLookupResolveSite(row.path) || proof.profile === "intlLocaleLookupResolve") {
       intlLocaleLookupResolveMetadata(row,proof.profile);
       assert.ok(separate.includes(proof),"intlLocaleLookupResolve disagreement " + row.path);
+    }
+    if (intlCaseListSite(row.path) || proof.profile === "intlCaseList") {
+      intlCaseListMetadata(row,proof.profile);
+      assert.ok(separate.includes(proof),"intlCaseList disagreement " + row.path);
     }
     if (intlDurationSplitSite(row.path) || proof.profile === "intlDurationSplit") {
       intlDurationSplitMetadata(row,proof.profile);

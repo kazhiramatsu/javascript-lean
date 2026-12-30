@@ -1963,6 +1963,16 @@
       "files": [
         "test/built-ins/Function/internals/Construct/derived-this-uninitialized-realm.js"
       ]
+    },
+    {
+      "profile": "intlCaseList",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "files": [
+        "test/intl402/String/prototype/toLocaleLowerCase/validates-all-locale-identifiers.js",
+        "test/intl402/String/prototype/toLocaleUpperCase/validates-all-locale-identifiers.js"
+      ]
     }
   ],
   "noDiagnostic": [

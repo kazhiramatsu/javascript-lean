@@ -1,5 +1,6 @@
 import Test262DateOffsetGrid
 import Test262DateFieldThrow
+import Test262DatePeerCopy
 import Test262DateInheritedProperty
 import Test262DateObjectIdentity
 import Test262DateAppearance
@@ -10,6 +11,7 @@ import Test262DateRelative
 import Test262DateStatics
 import Test262DateUtc
 import Test262DatePrecision
+import Test262DateWrappedText
 import Test262DateCopy
 import Test262DateFieldStop
 import Test262DateFieldLog
@@ -114,6 +116,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := DatePrecision.lexAll body | none
     let p ← DatePrecision.parse ts
     guard (DatePrecision.check p)
+    return kind
+  | ["dateWrappedText"] => do
+    guard (headerOK header)
+    let .ok ts := DateWrappedText.lexAll body | none
+    let p ← DateWrappedText.parse ts
+    guard (DateWrappedText.check p)
     return kind
   | ["dateCopy"] => do
     guard (headerOK header)
@@ -342,6 +350,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := DateFieldThrow.lexAll body | none
     let p ← DateFieldThrow.parse ts
     guard (DateFieldThrow.check p)
+    return kind
+  | ["datePeerCopy"] => do
+    guard (headerOK header)
+    let .ok ts := DatePeerCopy.lexAll body | none
+    let p ← DatePeerCopy.parse ts
+    guard (DatePeerCopy.check p)
     return kind
   | _ => none
 

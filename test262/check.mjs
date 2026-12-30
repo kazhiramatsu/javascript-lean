@@ -518,6 +518,7 @@ import { intlPluralDecimalDifferenceSite, intlPluralDecimalDifferenceMetadata, o
 import { intlLocaleDirectionDifferenceSite, intlLocaleDirectionDifferenceMetadata, observeIntlLocaleDirectionDifference } from "./intl-locale-direction.mjs";
 import { intlLocaleNumeralsDifferenceSite, intlLocaleNumeralsDifferenceMetadata, observeIntlLocaleNumeralsDifference } from "./intl-locale-numerals.mjs";
 import { intlLocaleLookupResolveSite, intlLocaleLookupResolveMetadata, observeIntlLocaleLookupResolve } from "./intl-locale-lookup-difference.mjs";
+import { intlCaseListSite, intlCaseListMetadata, observeIntlCaseList } from "./intl-case-list.mjs";
 import { intlDurationSplitSite, intlDurationSplitMetadata, observeIntlDurationSplit } from "./intl-duration-split.mjs";
 import { intlDurationPrecisionSite, intlDurationPrecisionMetadata, observeIntlDurationPrecision } from "./intl-duration-clock.mjs";
 import { intlDurationSeparatorSite, intlDurationSeparatorMetadata, observeIntlDurationSeparator } from "./intl-duration-digital.mjs";
@@ -559,7 +560,6 @@ import { intlCollatorRequestedSite, preflightIntlCollatorRequested, intlCollator
 import { preflightIntlCollatorIgnored, intlCollatorIgnoredMetadata, traceIntlCollatorIgnored } from "./intl-collator-ignored.mjs";
 import { preflightIntlCollatorResolved, intlCollatorResolvedMetadata, traceIntlCollatorResolved } from "./intl-collator-resolved.mjs";
 import { preflightIntlCase, intlCaseMetadata, traceIntlCase } from "./intl-case.mjs";
-import { preflightIntlCaseList, intlCaseListMetadata, traceIntlCaseList } from "./intl-case-list.mjs";
 import { preflightIntlDurationDigital, intlDurationDigitalCount, intlDurationDigitalMetadata, traceIntlDurationDigital } from "./intl-duration-digital.mjs";
 import { traceIntlSegmentFields, intlSegmentFieldsMetadata, intlSegmentFieldsCount } from "./intl-segment-fields.mjs";
 import { traceIntlSegmentOptions, intlSegmentOptionsMetadata, intlSegmentOptionsCount } from "./intl-segment-options.mjs";
@@ -7537,8 +7537,16 @@ const modules = [
   "Test262TemporalCalendarCoercionRead", "Test262TemporalCalendarCoercionRun",
   "Test262TemporalCalendarCoercion",
   "ObjectIntlCaseList", "Test262IntlCaseList",
+  "ObjectDateFreshCopy", "Test262DatePeerCopyRealm", "Test262DatePeerCopyProgram",
+  "Test262DatePeerCopyRead", "Test262DatePeerCopyRun", "Test262DatePeerCopy",
+  "Test262DateWrappedTextSetup", "Test262DateWrappedTextSteps", "Test262DateWrappedTextRead",
+  "Test262DateWrappedTextRun", "Test262DateWrappedText",
 ];
 const checks = [
+  "Test262DateWrappedTextAudit", "Test262DateWrappedTextOrdinary", "Test262DateWrappedTextWrong",
+  "Test262DateWrappedTextBoundary",
+  "Test262DatePeerCopyAudit", "Test262DatePeerCopyOrdinary", "Test262DatePeerCopyWrong",
+  "Test262DatePeerCopyBoundary",
   "Test262IntlCaseListTests",
   "Test262TemporalCalendarCoercionTests",
   "Test262SmClassTextTests",
@@ -11290,6 +11298,7 @@ const profiles = {
   smClassAccessorSyntax: { phase: "positive", template: "SmClassAccessorSyntax" },
   dateFieldThrow: { phase: "positive", template: "DateFieldThrow" },
   smClassText: { phase: "positive", template: "SmClassText" },
+  datePeerCopy: { phase: "positive", template: "DatePeerCopy" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -13013,6 +13022,7 @@ const profiles = {
   dateStatics: { phase: "positive", template: "DateStatics" },
   dateUtc: { phase: "positive", template: "DateUtc" },
   datePrecision: { phase: "positive", template: "DatePrecision" },
+  dateWrappedText: { phase: "positive", template: "DateWrappedText" },
   dateCopy: { phase: "positive", template: "DateCopy" },
   dateFieldStop: { phase: "positive", template: "DateFieldStop" },
   dateFieldLog: { phase: "positive", template: "DateFieldLog" },
@@ -15072,6 +15082,7 @@ function validateIntl(row,profile) {
   if (profile === "intlLocaleDirectionDifference" || intlLocaleDirectionDifferenceSite(row.path)) return intlLocaleDirectionDifferenceMetadata(row,profile);
   if (profile === "intlLocaleNumeralsDifference" || intlLocaleNumeralsDifferenceSite(row.path)) return intlLocaleNumeralsDifferenceMetadata(row,profile);
   if (profile === "intlLocaleLookupResolve" || intlLocaleLookupResolveSite(row.path)) return intlLocaleLookupResolveMetadata(row,profile);
+  if (profile === "intlCaseList" || intlCaseListSite(row.path)) return intlCaseListMetadata(row,profile);
   if (profile === "intlDurationSplit" || intlDurationSplitSite(row.path)) return intlDurationSplitMetadata(row,profile);
   if (profile === "intlDurationPrecision" || intlDurationPrecisionSite(row.path)) return intlDurationPrecisionMetadata(row,profile);
   if (profile === "intlDurationSeparator" || intlDurationSeparatorSite(row.path)) return intlDurationSeparatorMetadata(row,profile);
@@ -15121,7 +15132,6 @@ function validateIntl(row,profile) {
   if (profile === "intlCollatorIgnored") return intlCollatorIgnoredMetadata(row,profile);
   if (profile === "intlCollatorResolved") return intlCollatorResolvedMetadata(row,profile);
   if (profile === "intlCase") return intlCaseMetadata(row,profile);
-  if (profile === "intlCaseList") return intlCaseListMetadata(row,profile);
   if (profile === "intlDurationDigital") return intlDurationDigitalMetadata(row,profile);
   if (profile === "intlSubclassMethod") return intlSubclassMethodMetadata(row,profile);
   if (profile === "intlSubclass" || profile === "intlSubclassCompare") return intlSubclassMetadata(row,profile);
@@ -15370,6 +15380,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/staging/sm/Date/constructor-one-argument.js","dateWrappedText"],
   ["test/built-ins/String/prototype/localeCompare/15.5.4.9_3.js","stringLocaleUnits"],
   ["test/built-ins/String/prototype/localeCompare/S15.5.4.9_A1_T2.js","stringLocaleUnits"],
   ["test/staging/sm/RegExp/regress-yarr-regexp.js","regExpGuarded"],
@@ -16297,6 +16308,7 @@ export function route(row, profile) {
     if (profile === "regExpForcedIndex") forcedIndexMetadata(row,profile);
     if (profile === "regExpPastEnd") pastEndMetadata(row,profile);
     if (profile === "regExpNegativeIndex") negativeIndexMetadata(row,profile);
+    if (profile === "dateWrappedText") assert.deepEqual(row.features,[],row.path);
     if (profile === "proxyForward") assert.deepEqual(row.features,
       row.path.includes("/construct/trap-") ? ["Proxy","Reflect","Reflect.construct"] : ["Proxy"],row.path);
     if (["dateCoercion","dateArgumentLog","dateArgumentThrow","dateArgumentObject","dateArgumentBypass"].includes(profile))
@@ -17210,6 +17222,7 @@ function inputs(inventory, targets) {
       assert.ok(!intlLocaleDirectionDifferenceSite(path),"reserved intlLocaleDirectionDifference " + path);
       assert.ok(!intlLocaleNumeralsDifferenceSite(path),"reserved intlLocaleNumeralsDifference " + path);
       assert.ok(!intlLocaleLookupResolveSite(path),"reserved intlLocaleLookupResolve " + path);
+      assert.ok(!intlCaseListSite(path),"reserved intlCaseList " + path);
       assert.ok(!legacyRegExpDifferences.includes(path),"reserved legacy RegExp proposal difference " + path);
       assert.ok(!regExpSetFoldPath(path), "reserved set folding disagreement " + path);
       assert.ok(!unicodeGap.includes(path), "reserved Unicode disagreement " + path);
@@ -17826,7 +17839,6 @@ export function observe({ row, source, profile }, harness) {
         const intlCollatorIgnoredCount = profile === "intlCollatorIgnored" ? preflightIntlCollatorIgnored(ctx,row.path) : null;
         const resolvedChecks = profile === "intlCollatorResolved" ? preflightIntlCollatorResolved(ctx,row.path) : null;
         const intlCaseCount = profile === "intlCase" ? preflightIntlCase(ctx,row.path) : null;
-        const intlCaseListCount = profile === "intlCaseList" ? preflightIntlCaseList(ctx,row.path) : null;
         if (profile === "intlDurationDigital") assert.equal(preflightIntlDurationDigital(ctx,row.path),true,row.path);
         if (profile === "stringSplitPower") requireSplitPowers(ctx,row.path);
         if (bracedProfile(profile)) requireBracedPower(ctx,row.path);
@@ -18424,11 +18436,6 @@ export function observe({ row, source, profile }, harness) {
           assert.equal(result,undefined,row.path);
           assert.equal(traceIntlCase(realm(row,harness),script,row.path),intlCaseCount,row.path);
         }
-        if (profile === "intlCaseList") {
-          assert.equal(intlCaseListCount,1,row.path);
-          assert.equal(result,undefined,row.path);
-          assert.equal(traceIntlCaseList(realm(row,harness),script,row.path),intlCaseListCount,row.path);
-        }
         if (profile === "intlDurationDigital") {
           assert.equal(result,undefined,row.path);
           const fresh = realm(row,harness);
@@ -18653,6 +18660,7 @@ export function disagreements(inventory, cases, manifest) {
       intlLocaleDirectionDifference: ["positive", null, "Test262Error"],
       intlLocaleNumeralsDifference: ["positive", null, "Test262Error"],
       intlLocaleLookupResolve: ["positive", null, "Test262Error"],
+      intlCaseList: ["positive", null, "Test262Error"],
       intlDurationSplit: ["positive", null, "RangeError"],
       intlDurationPrecision: ["positive", null, "Test262Error"],
       intlDurationSeparator: ["positive", null, "Test262Error"],
@@ -18903,6 +18911,9 @@ export function disagreements(inventory, cases, manifest) {
     } else if (profile === "intlLocaleLookupResolve") {
       assert.equal(message,undefined);
       assert.deepEqual(files,["test/intl402/Locale/prototype/getCollations/collations-supported-by-collator.js"]);
+    } else if (profile === "intlCaseList") {
+      assert.equal(message,undefined);
+      assert.deepEqual(files,["test/intl402/String/prototype/toLocaleLowerCase/validates-all-locale-identifiers.js","test/intl402/String/prototype/toLocaleUpperCase/validates-all-locale-identifiers.js"]);
     } else if (profile === "intlDurationSplit") {
       assert.equal(message,undefined);
       assert.equal(files.length,1);
@@ -19112,6 +19123,14 @@ export function observeDisagreement({ row, source, profile, dependencies }, harn
     for (const mode of row.modes) {
       const calls = observeIntlLocaleLookupResolve(row,source,harness,mode);
       assert.ok(Number.isSafeInteger(calls) && calls >= 13,row.path);
+    }
+    return row.modes.length;
+  }
+  if (profile === "intlCaseList") {
+    intlCaseListMetadata(row,profile);
+    for (const mode of row.modes) {
+      const calls = observeIntlCaseList(row,source,harness,mode);
+      assert.equal(calls,1,row.path);
     }
     return row.modes.length;
   }
@@ -20214,6 +20233,7 @@ export function selectorFor(kind) {
   if (["harnessFactsHex","harnessFactsNaN","harnessFactsLimit","harnessFactsLocale"].includes(kind)) return "test262/SuggestScalar.lean";
   if (kind === "dateOffsetGrid") return "test262/SuggestDateCases.lean";
   if (kind === "dateFieldThrow") return "test262/SuggestDateCases.lean";
+  if (kind === "datePeerCopy") return "test262/SuggestDateCases.lean";
   if (kind === "harnessDates") return "test262/SuggestScalar.lean";
   if (kind === "harnessRelative") return "test262/SuggestScalar.lean";
   if (kind === "harnessConstruct") return "test262/SuggestScalar.lean";
@@ -22676,6 +22696,7 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     if (!proofOnly && intlLocaleDirectionDifferenceSite(row.path)) continue;
     if (!proofOnly && intlLocaleNumeralsDifferenceSite(row.path)) continue;
     if (!proofOnly && intlLocaleLookupResolveSite(row.path)) continue;
+    if (!proofOnly && intlCaseListSite(row.path)) continue;
     if (intlFeaturePaths.has(row.path)) {
       const kind = intlFeaturePaths.get(row.path);
       route(row,kind);

@@ -178,8 +178,6 @@ def summaryAndTools:
   and .summary.collatorResolved == (.profiles.intlCollatorResolved | {files,variants})
   and .summary.localeCasing == {files:6,variants:12}
   and .summary.localeCasing == (.profiles.intlCase | {files,variants})
-  and .summary.localeCaseList == {files:2,variants:4}
-  and .summary.localeCaseList == (.profiles.intlCaseList | {files,variants})
   and .summary.durationDigital == {files:4,variants:8}
   and .summary.durationDigital == (.profiles.intlDurationDigital | {files,variants})
   and .summary.numeralData == {files:6,variants:12}
@@ -265,7 +263,7 @@ def summaryAndTools:
   and ((.modules | length) as $moduleCount | all(.moduleBuilds[]; . > 0 and . <= $moduleCount))
   and .workers >= 1 and (.workerMs | length) == .workers
   and .jobs >= 1 and .jobs <= 4 and .jobs == ((env.TEST262_EXPECT_JOBS // (.jobs | tostring)) | tonumber)
-  and .summary.divergences.files == 716 and .summary.divergences.variants == 1168
+  and .summary.divergences.files == 718 and .summary.divergences.variants == 1172
   and (([.differences.proofs[] | select(.profile == "classLabels") |
     select(.modes == ["sloppy","strict"] and (.audit | length) == 1) | [.path,.sha256]] | sort) ==
     [["test/language/statements/class/elements/arrow-body-arguments-label.js","653485e28d375223d109ed09b382f289d07ee4b55ae8176dcc3edaf4d0e831d4"],["test/language/statements/class/static-init-arguments-label.js","d91ea102c6a3f3b53bb13a5b3a2c4ad8d802a3dbb3ad160cd6481a635f3530ee"]])
@@ -1329,6 +1327,7 @@ def regularExpressionsAndScopes:
   and .profiles.regExpGuarded.files >= 1 and .profiles.regExpGuarded.variants == 2 * .profiles.regExpGuarded.files
   and .profiles.annexDateObject.files >= 2 and .profiles.annexDateObject.variants == 2 * .profiles.annexDateObject.files
   and .profiles.stringLocaleUnits.files >= 2 and .profiles.stringLocaleUnits.variants == 2 * .profiles.stringLocaleUnits.files
+  and .profiles.dateWrappedText.files >= 1 and .profiles.dateWrappedText.variants == 2 * .profiles.dateWrappedText.files
   and .profiles.annexHtml.files >= 30 and .profiles.annexHtml.variants == 2 * .profiles.annexHtml.files
   and .profiles.yieldRelation.files >= 2 and .profiles.yieldRelation.variants == 2 * .profiles.yieldRelation.files
   and .profiles.yieldWith.files >= 1 and .profiles.yieldWith.variants == .profiles.yieldWith.files
@@ -1643,6 +1642,7 @@ def regularExpressionsAndScopes:
   and .profiles.smClassAccessorSyntax.files >= 1 and .profiles.smClassAccessorSyntax.variants == 2 * .profiles.smClassAccessorSyntax.files
   and .profiles.dateFieldThrow.files >= 2 and .profiles.dateFieldThrow.variants == 2 * .profiles.dateFieldThrow.files
   and .profiles.smClassText.files >= 1 and .profiles.smClassText.variants == 2 * .profiles.smClassText.files
+  and .profiles.datePeerCopy.files >= 1 and .profiles.datePeerCopy.variants == 2 * .profiles.datePeerCopy.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -2023,7 +2023,6 @@ def functionsAndEnvironments:
   and .profiles.intlCollatorIgnored.files >= 1 and .profiles.intlCollatorIgnored.variants == 2 * .profiles.intlCollatorIgnored.files
   and .profiles.intlCollatorResolved.files >= 1 and .profiles.intlCollatorResolved.variants == 2 * .profiles.intlCollatorResolved.files
   and .profiles.intlCase.files >= 6 and .profiles.intlCase.variants == 2 * .profiles.intlCase.files
-  and .profiles.intlCaseList.files >= 2 and .profiles.intlCaseList.variants == 2 * .profiles.intlCaseList.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files
@@ -3917,7 +3916,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 15026 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 14 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 15036 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 14 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1
@@ -3965,6 +3964,8 @@ def comparisonsAndAudits:
     ["test/intl402/Locale/prototype/getNumberingSystems/selected-outputs.js"]
   and ([.differences.proofs[] | select(.profile == "intlLocaleLookupResolve") | .path] | sort) ==
     ["test/intl402/Locale/prototype/getCollations/collations-supported-by-collator.js"]
+  and ([.differences.proofs[] | select(.profile == "intlCaseList") | .path] | sort) ==
+    ["test/intl402/String/prototype/toLocaleLowerCase/validates-all-locale-identifiers.js","test/intl402/String/prototype/toLocaleUpperCase/validates-all-locale-identifiers.js"]
   and ([.differences.proofs[] | select(.profile == "intlDurationSplit" and .modes == ["sloppy","strict"]) | [.path,.sha256]]) ==
     [["test/intl402/DurationFormat/prototype/format/duration-out-of-range-3.js","f7118abbb3a8718adbf473ef2ce373d04da10542dabdb81668e70e2663657656"]]
   and ([.differences.proofs[] | select(.profile == "intlDurationPrecision" and .modes == ["sloppy","strict"]) | [.path,.sha256]]) ==
@@ -4010,6 +4011,7 @@ def comparisonsAndAudits:
          .profile == "intlLocaleDirectionDifference" or
          .profile == "intlLocaleNumeralsDifference" or
          .profile == "intlLocaleLookupResolve" or
+         .profile == "intlCaseList" or
          .profile == "mathSumIterator" or
          .profile == "stackAccessGet" or
          .profile == "stackAccessGetCtor" or
