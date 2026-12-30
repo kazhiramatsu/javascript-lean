@@ -1647,6 +1647,7 @@
     "test/built-ins/Promise/allKeyed/result-property-descriptors.js",
     "test/built-ins/Promise/allSettledKeyed/result-property-descriptors.js",
     "test/built-ins/ShadowRealm/prototype/evaluate/globalthis-config-only-properties.js",
-    "test/intl402/Locale/constructor-options-throwing-getters.js"
+    "test/intl402/Locale/constructor-options-throwing-getters.js",
+    "test/intl402/Locale/constructor-options-variants-invalid.js"
   ]
 }

@@ -139,7 +139,9 @@ def summaryAndTools:
     if (.profile | startswith("proxyWith")) then .modes == ["sloppy"] else true end)
   and ([.differences.proofs[] | select(.profile == "throwType")] | length) == 2
   and ([.differences.proofs[] | select(.profile == "throwTypeHelper")] | length) == 2
-  and .summary.unobserved.files == 197 and .summary.unobserved.variants == 394
+  and .summary.unobserved.files == 198 and .summary.unobserved.variants == 396
+  and ([.kernelOnly.proofs[] | select(.profile == "intlLocaleRangeVariants" and (.audit | length) == 1 and .modes == ["sloppy","strict"]) | [.path,.sha256]] ==
+    [["test/intl402/Locale/constructor-options-variants-invalid.js","b2c1b4589959a1c94ab97ab3049489289a649ef9324e021541250063654a991f"]])
   and ([.kernelOnly.proofs[] | select(.profile == "intlOptionsLocale" and (.audit | length) == 1 and .modes == ["sloppy","strict"]) | [.path,.sha256]] ==
     [["test/intl402/Locale/constructor-options-throwing-getters.js","c2b93ea685d76e9d43a1dc4339b298323d1cf8809e1ddf66e2b9e20d07eab882"]])
   and ([.kernelOnly.proofs[] | select(.profile == "shadowGlobalsConfig" and (.audit | length) == 1 and .modes == ["sloppy","strict"]) | [.path,.sha256]] ==
@@ -1023,6 +1025,8 @@ def regularExpressionsAndScopes:
   and .profiles.globalTop.files >= 2 and .profiles.globalTop.variants == 2 * .profiles.globalTop.files
   and .profiles.globalTopSloppy.files >= 2 and .profiles.globalTopSloppy.variants == .profiles.globalTopSloppy.files
   and .profiles.globalTopStrict.files >= 3 and .profiles.globalTopStrict.variants == .profiles.globalTopStrict.files
+  and .profiles.globalLayer.files >= 3 and .profiles.globalLayer.variants == 2 * .profiles.globalLayer.files
+  and .profiles.globalLayerSloppy.files >= 2 and .profiles.globalLayerSloppy.variants == .profiles.globalLayerSloppy.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -1191,6 +1195,8 @@ def functionsAndEnvironments:
   and .profiles.intlLocaleErrors.files >= 8 and .profiles.intlLocaleErrors.variants == 2 * .profiles.intlLocaleErrors.files
   and .profiles.intlLanguageTags.files >= 7 and .profiles.intlLanguageTags.variants == 2 * .profiles.intlLanguageTags.files
   and .profiles.intlLanguageTagsTable.files >= 4 and .profiles.intlLanguageTagsTable.variants == 2 * .profiles.intlLanguageTagsTable.files
+  and .profiles.intlLocaleRange.files >= 9 and .profiles.intlLocaleRange.variants == 2 * .profiles.intlLocaleRange.files
+  and .profiles.intlLocaleRangeWeek.files >= 1 and .profiles.intlLocaleRangeWeek.variants == 2 * .profiles.intlLocaleRangeWeek.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files

@@ -5,11 +5,14 @@ import assert from "node:assert/strict";
 export const intlPluralOrderPath = "test/intl402/PluralRules/constructor-option-read-order.js";
 export const intlPluralProfile = p => p === "intlOptionsPlural" || p === "intlOrderObserverPlural";
 export const intlPluralPath = "test/intl402/PluralRules/constructor-options-throwing-getters.js";
+export const intlVariantsPath = "test/intl402/Locale/constructor-options-variants-invalid.js";
+export const kernelLocale = p => p === "intlOptionsLocale" || p === "intlLocaleRangeVariants";
 export const intlLocalePath = "test/intl402/Locale/constructor-options-throwing-getters.js";
 
 export function intlOptionRoute(path) {
   if (path === intlPluralOrderPath) return "intlOrderObserverPlural";
   if (path === intlPluralPath) return "intlOptionsPlural";
+  if (path === intlVariantsPath) return "intlLocaleRangeVariants";
   if (path === intlLocalePath) return "intlOptionsLocale";
 }
 
@@ -24,11 +27,12 @@ export function intlOptionMetadata(row,profile) {
       ["positive",null,["sloppy","strict"],[],["Intl.NumberFormat-v3"],helpers,["assert.js","sta.js",...helpers]],row.path);
     return;
   }
+  const variants = row.path === intlVariantsPath;
   const locale = row.path === intlLocalePath;
-  assert.equal(row.sha256,locale
+  assert.equal(row.sha256,variants ? "b2c1b4589959a1c94ab97ab3049489289a649ef9324e021541250063654a991f" : locale
     ? "c2b93ea685d76e9d43a1dc4339b298323d1cf8809e1ddf66e2b9e20d07eab882"
     : "a9c11b9c637581868c2cf4ac978c323942f15ad1ef3f8248f1bdd7273bd18644",row.path);
   assert.deepEqual([row.phase,row.type,row.modes,row.flags,row.features,row.includes,row.harness],
-    ["positive",null,["sloppy","strict"],[],locale ? ["Intl.Locale","Intl.Locale-info"] : [],
+    ["positive",null,["sloppy","strict"],[],variants ? ["Intl.Locale"] : locale ? ["Intl.Locale","Intl.Locale-info"] : [],
       [],["assert.js","sta.js"]],row.path);
 }

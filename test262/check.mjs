@@ -269,7 +269,7 @@ import { quotationPlan, quotationProfile } from "./regexp-quote.mjs";
 import { detached } from "./regexp-detached.mjs";
 import { traceIntlConstruction } from "./intl-construction.mjs";
 import { traceIntlTarget } from "./intl-target.mjs";
-import { intlOptionRoute, intlOptionMetadata, intlLocalePath, intlPluralProfile } from "./intl-native.mjs";
+import { intlOptionRoute, intlOptionMetadata, intlLocalePath, intlVariantsPath, kernelLocale, intlPluralProfile } from "./intl-native.mjs";
 import { traceIntlOptions } from "./intl-options.mjs";
 import { traceIntlConversion } from "./intl-conversion.mjs";
 import { traceIntlReject } from "./intl-reject.mjs";
@@ -281,6 +281,7 @@ import { traceIntlResolved } from "./intl-resolved.mjs";
 import { traceIntlDisplayErrors } from "./intl-display-errors.mjs";
 import { traceIntlLocaleErrors } from "./intl-locale-errors.mjs";
 import { traceIntlLanguageTags } from "./intl-language-tags.mjs";
+import { traceIntlLocaleWeek } from "./intl-locale-week.mjs";
 import { traceIntlBrand } from "./intl-brand.mjs";
 import { splitPowers, requireSplitPowers } from "./string-split-power.mjs";
 import { searchPowers, requirePower } from "./search-power.mjs";
@@ -5521,8 +5522,15 @@ const modules = [
   "Test262RegExpCharacterClassesSyntax", "Test262RegExpCharacterClassesRead",
   "Test262RegExpCharacterClasses",
   "Test262GlobalTopBase", "Test262GlobalTopRun", "Test262GlobalTop",
+  "ObjectIntlLocaleKind", "ObjectIntlLocaleOperand", "ObjectIntlLocaleValue",
+  "Test262IntlLocaleRangeLex", "Test262IntlLocaleRangeNumbers", "Test262IntlLocaleRangeRead",
+  "Test262IntlLocaleRangeRun", "Test262IntlLocaleRange",
+  "Test262GlobalLayerCells", "Test262GlobalLayerFlow", "Test262GlobalLayerArray",
+  "Test262GlobalLayerNested", "Test262GlobalLayer",
 ];
 const checks = [
+  "Test262GlobalLayerTests",
+  "Test262IntlLocaleRangeTests",
   "Test262GlobalTopTests",
   "Test262RegExpCharacterClassesAudit", "Test262RegExpCharacterClassesBoundary",
   "Test262RegExpCharacterClassesOrdinary", "Test262RegExpCharacterClassesWrong",
@@ -8292,6 +8300,8 @@ const profiles = {
   globalTop: { phase: "positive", template: "GlobalTop" },
   globalTopSloppy: { phase: "positive", template: "GlobalTopSloppy" },
   globalTopStrict: { phase: "positive", template: "GlobalTopStrict" },
+  globalLayer: { phase: "positive", template: "GlobalLayer" },
+  globalLayerSloppy: { phase: "positive", template: "GlobalLayerSloppy" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -9427,6 +9437,9 @@ const profiles = {
   intlLocaleErrors: { phase: "positive", template: "IntlLocaleErrors", includes: ["testIntl.js"] },
   intlLanguageTags: { phase: "positive", template: "IntlLanguageTags" },
   intlLanguageTagsTable: { phase: "positive", template: "IntlLanguageTagsTable", includes: ["testIntl.js"] },
+  intlLocaleRange: { phase: "positive", template: "IntlLocaleRange" },
+  intlLocaleRangeWeek: { phase: "positive", template: "IntlLocaleRangeWeek" },
+  intlLocaleRangeVariants: { phase: "positive", template: "IntlLocaleRangeVariants" },
   intlProperty: { phase: "positive", template: "IntlProperty", includes: ["propertyHelper.js"] },
   arrayPrepare: { phase: "positive", template: "ArrayPrepare" },
   regExpWide: { phase: "positive", template: "RegExpWide" },
@@ -10527,6 +10540,17 @@ function methodEdition(path) {
 }
 
 const intlFeaturePaths = new Map([
+  ["test/intl402/Locale/constructor-options-calendar-invalid.js","intlLocaleRange"],
+  ["test/intl402/Locale/constructor-options-casefirst-invalid.js","intlLocaleRange"],
+  ["test/intl402/Locale/constructor-options-collation-invalid.js","intlLocaleRange"],
+  ["test/intl402/Locale/constructor-options-hourcycle-invalid.js","intlLocaleRange"],
+  ["test/intl402/Locale/constructor-options-language-grandfathered.js","intlLocaleRange"],
+  ["test/intl402/Locale/constructor-options-language-invalid.js","intlLocaleRange"],
+  ["test/intl402/Locale/constructor-options-numberingsystem-invalid.js","intlLocaleRange"],
+  ["test/intl402/Locale/constructor-options-region-invalid.js","intlLocaleRange"],
+  ["test/intl402/Locale/constructor-options-script-invalid.js","intlLocaleRange"],
+  ["test/intl402/Locale/constructor-options-firstDayOfWeek-invalid.js","intlLocaleRangeWeek"],
+  ["test/intl402/Locale/constructor-options-variants-invalid.js","intlLocaleRangeVariants"],
   ["test/intl402/DisplayNames/locales-invalid-throws.js","intlLanguageTags"],
   ["test/intl402/Locale/constructor-unicode-ext-invalid.js","intlLanguageTags"],
   ["test/intl402/Locale/invalid-tag-throws-boolean.js","intlLanguageTags"],
@@ -10674,7 +10698,7 @@ const intlFeaturePaths = new Map([
   ["test/intl402/PluralRules/undefined-newtarget-throws.js","intlConstructionHelper"],
 ]);
 const intlFeatureProfiles = new Set(intlFeaturePaths.values());
-const intlProfiles = new Set(["intlLanguageTags","intlLanguageTagsTable","intlLocaleErrors","intlDisplayErrors","intlResolved","intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
+const intlProfiles = new Set(["intlLocaleRange","intlLocaleRangeWeek","intlLocaleRangeVariants","intlLanguageTags","intlLanguageTagsTable","intlLocaleErrors","intlDisplayErrors","intlResolved","intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
 
 function validateIntl(row,profile) {
   if (intlFeaturePaths.has(row.path) || intlFeatureProfiles.has(profile))
@@ -10700,6 +10724,11 @@ function validateIntl(row,profile) {
       (profile === "intlDisplayErrors" && row.path.endsWith("/options-languagedisplay-invalid-throws.js")) ||
       (profile === "intlResolved" && row.path.endsWith("/option-languagedisplay.js"))) {
     assert.deepEqual(row.features,["Intl.DisplayNames-v2"],row.path);
+    assert.deepEqual(row.flags,[],row.path);
+    return;
+  }
+  if (profile === "intlLocaleRange" || profile === "intlLocaleRangeWeek") {
+    assert.deepEqual(row.features,profile === "intlLocaleRange" ? ["Intl.Locale"] : ["Intl.Locale","Intl.Locale-info"],row.path);
     assert.deepEqual(row.flags,[],row.path);
     return;
   }
@@ -11602,7 +11631,7 @@ export function route(row, profile) {
   if (asyncAtomicAgentProfile(profile) || asyncAtomicAgentFor(row.path)) return validateAsyncAtomicAgent(row,profile);
   if (temporalProfile(profile) || row.path.startsWith("test/built-ins/Temporal/") ||
       row.path.startsWith("test/built-ins/Date/prototype/toTemporalInstant/")) return temporalMetadata(row,profile);
-  if (intlOptionRoute(row.path) || intlPluralProfile(profile) || profile === "intlOptionsLocale") return intlOptionMetadata(row,profile);
+  if (intlOptionRoute(row.path) || intlPluralProfile(profile) || kernelLocale(profile)) return intlOptionMetadata(row,profile);
   if (intlProfiles.has(profile)) validateIntl(row,profile);
   if (profile === "resourceMetadata") {
     assert.ok(/^test\/built-ins\/(?:(?:(?:Async)?DisposableStack|SuppressedError)\/(?:name|length|prop-desc)|(?:Async)?DisposableStack\/prototype\/(?:adopt|defer|dispose|disposeAsync|move|use)\/(?:length|name|prop-desc))\.js$/.test(row.path),row.path);
@@ -12522,7 +12551,7 @@ export function observe({ row, source, profile }, harness) {
   assert.ok(!shadowFeature(profile) && !shadowRealmProfile(row.path), "ShadowRealm requires its isolated child");
   assert.ok(!immutableFeature(profile) && !typedImmutableProfile(row.path), "immutable buffers need their native runtime");
   assert.ok(!upsertProfile(profile) && !upsertPath(row.path), "upsert needs the separate native runtime");
-  assert.ok(!intlOptionRoute(row.path) && !intlPluralProfile(profile) && profile !== "intlOptionsLocale",
+  assert.ok(!intlOptionRoute(row.path) && !intlPluralProfile(profile) && !kernelLocale(profile),
     "special Intl option reads require a separate route");
   assert.ok(!temporalProfile(profile), "Temporal needs its own native runtime");
   assert.ok(!noDiagnostic.includes(row.path), row.path);
@@ -12797,6 +12826,7 @@ export function observe({ row, source, profile }, harness) {
         if (profile === "intlDisplayErrors") traceIntlDisplayErrors(realm(row,harness),script,row.path);
         if (profile === "intlLocaleErrors") traceIntlLocaleErrors(realm(row,harness),script,row.path);
         if (profile === "intlLanguageTagsTable") traceIntlLanguageTags(realm(row,harness),script,row.path);
+        if (profile === "intlLocaleRangeWeek") traceIntlLocaleWeek(realm(row,harness),script,row.path);
         if (profile === "intlBrand") traceIntlBrand(realm(row,harness),script,row.path);
         verifyFlow?.(result);
         verifyLoop?.(result);
@@ -13333,7 +13363,7 @@ export async function prove(work, worker = 0, onProgress = () => {}, jobs = 1) {
 const usesCache = c => isReuse(c.profile) || isOnce(c.profile);
 
 export function ordinaryScript(c) {
-  return !intlOptionRoute(c.row.path) && !intlPluralProfile(c.profile) && c.profile !== "intlOptionsLocale" &&
+  return !intlOptionRoute(c.row.path) && !intlPluralProfile(c.profile) && !kernelLocale(c.profile) &&
     c.profile !== "shadowGlobalsConfig" && c.row.path !== shadowConfigPath &&
     c.profile !== "shadowGlobalsOrdinary" && c.row.path !== shadowOrdinaryPath &&
     c.profile !== "shadowExport" && c.row.path !== shadowExportPath &&
@@ -13991,6 +14021,7 @@ export function selectorFor(kind) {
   if (["hashbangFunction"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["commentUnits","commentUnitsHex"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalTop","globalTopSloppy","globalTopStrict"].includes(kind)) return "test262/SuggestScalar.lean";
+  if (["globalLayer","globalLayerSloppy"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";
@@ -14203,7 +14234,7 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     // The manual selector may validate a reviewed Lean-only source.
     // Regular discovery still excludes the entire noDiagnostic manifest.
     const dictionary = proofOnly && proposalProfile(row.path);
-    if (!proofOnly && [intlLocalePath,shadowConfigPath,shadowOrdinaryPath,shadowExportPath].includes(row.path)) continue;
+    if (!proofOnly && [intlLocalePath,intlVariantsPath,shadowConfigPath,shadowOrdinaryPath,shadowExportPath].includes(row.path)) continue;
     const exact = (proofOnly && intlOptionRoute(row.path)) ||
       shadowConfigProfile(row.path) || shadowOrdinaryProfile(row.path) || shadowExportProfile(row.path) || shadowRealmProfile(row.path) ||
       (row.path === "test/built-ins/Promise/try/prop-desc.js" ? "promiseDictionarySurfaceTry" : null) ||
