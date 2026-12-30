@@ -52836,5 +52836,27 @@
   ],
   "restSubclass": [
     "test/language/rest-parameters/with-new-target.js"
+  ],
+  "temporalPrimitiveOptions": [
+    "test/built-ins/Temporal/PlainDateTime/prototype/add/options-invalid.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/since/options-invalid.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/subtract/options-invalid.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/until/options-invalid.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/with/options-invalid.js",
+    "test/built-ins/Temporal/PlainMonthDay/from/options-invalid.js",
+    "test/built-ins/Temporal/PlainMonthDay/prototype/with/options-invalid.js",
+    "test/built-ins/Temporal/PlainTime/from/options-invalid.js",
+    "test/built-ins/Temporal/PlainTime/prototype/since/options-invalid.js",
+    "test/built-ins/Temporal/PlainTime/prototype/toString/options-invalid.js",
+    "test/built-ins/Temporal/PlainTime/prototype/until/options-invalid.js",
+    "test/built-ins/Temporal/PlainTime/prototype/with/options-invalid.js",
+    "test/built-ins/Temporal/PlainYearMonth/from/options-invalid.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/add/options-invalid.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/since/options-invalid.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/subtract/options-invalid.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/until/options-invalid.js"
+  ],
+  "regExpNamedSeparator": [
+    "test/built-ins/RegExp/named-groups/duplicate-names-split.js"
   ]
 }

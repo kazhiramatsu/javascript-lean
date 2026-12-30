@@ -244,6 +244,7 @@ const groups = {
   ReplayTemporalStringPrecision: ["TemporalStringPrecision"],
   ReplayTemporalCalendarRender: ["TemporalCalendarRender"],
   ReplayTemporalLocaleFormat: ["TemporalLocaleFormat"],
+  ReplayTemporalPrimitiveOptions: ["TemporalPrimitiveOptions"],
   ReplayTemporalPrecision: ["TemporalPrecision","TemporalPrecisionHelper","TemporalPrecisionCompare"],
   ReplayGlobalVisibility: ["GlobalVisibility","GlobalVisibilityEval"],
   ReplayIteratorZipBasic: ["IteratorZipBasic"],
@@ -1918,6 +1919,7 @@ const groups = {
   ReplayRegExpGroupOrder: ["RegExpGroupOrder"],
   ReplayRegExpMatchSlots: ["RegExpMatchSlots"],
   ReplayRegExpMatchDepth: ["RegExpMatchDepth"],
+  ReplayRegExpNamedSeparator: ["RegExpNamedSeparator"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
