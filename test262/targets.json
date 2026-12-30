@@ -55421,5 +55421,12 @@
     "test/staging/sm/class/derivedConstructorTDZOffEdge.js",
     "test/staging/sm/class/derivedConstructorTDZReturnObject.js",
     "test/staging/sm/class/derivedConstructorTDZReturnUndefined.js"
+  ],
+  "stringReplaceMatrix": [
+    "test/staging/sm/String/replaceAll.js"
+  ],
+  "smClassCatch": [
+    "test/staging/sm/class/derivedConstructorTDZReturnAliasedTry.js",
+    "test/staging/sm/class/derivedConstructorTDZReturnTry.js"
   ]
 }

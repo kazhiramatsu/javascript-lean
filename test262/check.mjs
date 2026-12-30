@@ -17,6 +17,7 @@ import { concatLimit, modes, noDiagnostic, rejectedClosePath, pin, sha256 } from
 import { datePaths, validateDate, observeDate, compareDates } from "./date-reentry.mjs";
 import { reentryPaths, reentryMessage, validateReentry, observeReentry, compareReentry } from "./iterator-reentry.mjs";
 import { uninitializedDelete, deleteMessage, deleteReplay, observeDeleteDifference } from "./delete-reference.mjs";
+import { stringReplaceMatrixPath, validateStringReplaceMatrix, observeStringReplaceMatrix } from "./string-replace-matrix.mjs";
 import { emojiProfile, emojiMetadata, observeEmojiSets } from "./emoji-sets.mjs";
 import { classSetCase, validateClassSets, observeClassSets } from "./class-sets.mjs";
 import { changedProperty, isPropertyScript, propertyReplay, validateProperty,
@@ -6995,8 +6996,17 @@ const modules = [
   "Test262TemporalZoneTypes",
   "Test262SmClassLoopHarness", "Test262SmClassLoopRead", "Test262SmClassLoopConstructor",
   "Test262SmClassLoopStep", "Test262SmClassLoopRepeat", "Test262SmClassLoop",
+  "Test262StringReplaceMatrixMethod", "Test262StringReplaceMatrixGuards",
+  "Test262StringReplaceMatrixAction", "Test262StringReplaceMatrixChecked",
+  "Test262StringReplaceMatrixSyntax", "Test262StringReplaceMatrixCalls",
+  "Test262StringReplaceMatrixItems", "Test262StringReplaceMatrixTable",
+  "Test262StringReplaceMatrixGroups", "Test262StringReplaceMatrixRead", "Test262StringReplaceMatrix",
+  "Test262SmClassCatchRead", "Test262SmClassCatchTry", "Test262SmClassCatch",
 ];
 const checks = [
+  "Test262SmClassCatchTests",
+  "Test262StringReplaceMatrixAudit", "Test262StringReplaceMatrixOrdinary",
+  "Test262StringReplaceMatrixWrong", "Test262StringReplaceMatrixBoundary",
   "Test262SmClassLoopTests",
   "Test262TemporalZoneTypesTests",
   "Test262IntlDateZonedTests",
@@ -10463,6 +10473,7 @@ const profiles = {
   smStrictOrigin: { phase: "positive", template: "SmStrictOrigin", includes: ["sm/non262-strict-shell.js"] },
   smStrictGlobal: { phase: "positive", template: "SmStrictGlobal", includes: ["sm/non262-strict-shell.js"] },
   smClassLoop: { phase: "positive", template: "SmClassLoop" },
+  smClassCatch: { phase: "positive", template: "SmClassCatch" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -10817,6 +10828,7 @@ const profiles = {
   compound: { phase: "positive", template: "Compound" },
   stringPosition: { phase: "positive", template: "StringPosition" },
   compoundAccess: { phase: "positive", template: "CompoundAccess" },
+  stringReplaceMatrix: { phase: "positive", template: "StringReplaceMatrix" },
   emojiSets: { phase: "positive", template: "EmojiSets", includes: ["regExpUtils.js"] },
   emojiSetsNew: { phase: "positive", template: "EmojiSetsNew", includes: ["regExpUtils.js"] },
   classSets: { phase: "positive", template: "ClassSets", includes: ["regExpUtils.js"] },
@@ -15553,6 +15565,10 @@ export function route(row, profile) {
       "arraySpeciesEditRealm", "arraySpeciesEditProperty", "arraySpeciesProbe", "arraySpeciesCapture"].includes(profile)) {
     assert.equal(row.features.includes("cross-realm"), profile.endsWith("Realm"), row.path);
   }
+  if (row.path === stringReplaceMatrixPath || profile === "stringReplaceMatrix") {
+    assert.equal(profile,"stringReplaceMatrix",row.path);
+    return validateStringReplaceMatrix(row);
+  }
   if (profile === "stringProtocolUnrelated") return validateUnrelated(row);
   if (profile === "assignmentEnv" || environmentProfile(row.path)) return validateEnvironment(row,profile);
   if (emojiProfile(row.path) || profile === "emojiSets" || profile === "emojiSetsNew") return emojiMetadata(row,profile);
@@ -16267,6 +16283,10 @@ export function observe({ row, source, profile }, harness) {
   assert.ok(!temporalProfile(profile), "Temporal needs its own native runtime");
   assert.ok(!noDiagnostic.includes(row.path), row.path);
   assert.ok(!row.flags.includes("async") && !row.flags.includes("module"), row.path);
+  if (row.path === stringReplaceMatrixPath || profile === "stringReplaceMatrix") {
+    route(row,profile);
+    return observeStringReplaceMatrix(row,source,harness);
+  }
   if (usesAtomicPermit(row,profile)) {
     atomicPermitMetadata(row,profile);
     for (const mode of row.modes) runAtomicPermit({row,source,profile},harness,mode);
@@ -18597,8 +18617,10 @@ export function selectorFor(kind) {
   if (kind === "smStrictRebind") return "test262/SuggestSm.lean";
   if (kind === "smStrictEval") return "test262/SuggestSm.lean";
   if (kind === "smStrictOrigin") return "test262/SuggestSm.lean";
+  if (kind === "stringReplaceMatrix") return "test262/SuggestSm.lean";
   if (kind === "smStrictGlobal") return "test262/SuggestSm.lean";
   if (kind === "smClassLoop") return "test262/SuggestSm.lean";
+  if (kind === "smClassCatch") return "test262/SuggestSm.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";
@@ -21564,6 +21586,11 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     if (scope) {
       route(row,scope);
       candidates.push(JSON.stringify([row.path,scope,...split(inventory.read(row))]));
+      continue;
+    }
+    if (row.path === stringReplaceMatrixPath) {
+      route(row,"stringReplaceMatrix");
+      candidates.push(JSON.stringify([row.path,"stringReplaceMatrix",...split(inventory.read(row))]));
       continue;
     }
     const emoji = emojiProfile(row.path);
