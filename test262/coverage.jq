@@ -1535,6 +1535,9 @@ def functionsAndEnvironments:
   and .profiles.intlGroupingOptions.files >= 2 and .profiles.intlGroupingOptions.variants == 2 * .profiles.intlGroupingOptions.files
   and .profiles.intlOptionsProjected.files >= 9 and .profiles.intlOptionsProjected.variants == 2 * .profiles.intlOptionsProjected.files
   and .profiles.intlOptionsProjectedProperty.files >= 1 and .profiles.intlOptionsProjectedProperty.variants == 2 * .profiles.intlOptionsProjectedProperty.files
+  and .profiles.intlBoundFields.files >= 7 and .profiles.intlBoundFields.variants == 2 * .profiles.intlBoundFields.files
+  and .profiles.intlBoundFieldsProperty.files >= 6 and .profiles.intlBoundFieldsProperty.variants == 2 * .profiles.intlBoundFieldsProperty.files
+  and .profiles.intlBoundFieldsArray.files >= 3 and .profiles.intlBoundFieldsArray.variants == 2 * .profiles.intlBoundFieldsArray.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files

@@ -54597,5 +54597,27 @@
     "test/staging/sm/AsyncGenerators/for-await-of-error.js",
     "test/staging/sm/async-functions/await-error.js",
     "test/staging/sm/generators/yield-error.js"
+  ],
+  "intlBoundFields": [
+    "test/intl402/Collator/prototype/compare/bound-compare-stored-in-instance.js",
+    "test/intl402/Collator/prototype/constructor/value.js",
+    "test/intl402/DateTimeFormat/prototype/constructor/value.js",
+    "test/intl402/DateTimeFormat/prototype/format/bound-format-stored-in-instance.js",
+    "test/intl402/DurationFormat/prototype/constructor/value.js",
+    "test/intl402/NumberFormat/prototype/constructor/value.js",
+    "test/intl402/NumberFormat/prototype/format/bound-format-stored-in-instance.js"
+  ],
+  "intlBoundFieldsProperty": [
+    "test/intl402/Collator/prototype/compare/compare-function-length.js",
+    "test/intl402/Collator/prototype/compare/compare-function-name.js",
+    "test/intl402/DateTimeFormat/prototype/format/format-function-length.js",
+    "test/intl402/DateTimeFormat/prototype/format/format-function-name.js",
+    "test/intl402/NumberFormat/prototype/format/format-function-length.js",
+    "test/intl402/NumberFormat/prototype/format/format-function-name.js"
+  ],
+  "intlBoundFieldsArray": [
+    "test/intl402/Collator/prototype/compare/compare-function-property-order.js",
+    "test/intl402/DateTimeFormat/prototype/format/format-function-property-order.js",
+    "test/intl402/NumberFormat/prototype/format/format-function-property-order.js"
   ]
 }
