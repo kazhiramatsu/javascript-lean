@@ -154,6 +154,7 @@ const groups = {
   ReplayIntlConstruction: ["IntlConstruction","IntlConstructionHelper"],
   ReplayIntlTag: ["IntlTag"],
   ReplayIntlPrototypeData: ["IntlPrototypeData"],
+  ReplayIntlTarget: ["IntlTarget","IntlTargetRealm"],
   ReplayIntl: ["IntlBound", "IntlBuiltinHelper", "IntlParent", "IntlBuiltin", "IntlBrand", "IntlGetter", "IntlSurface", "IntlProperty"],
   ReplayTemporalNow: ["TemporalClock", "TemporalRegion", "TemporalOverride", "TemporalZoneWrong", "TemporalZone", "TemporalNow"],
   ReplayTemporalDay: ["TemporalDay"],
@@ -272,6 +273,7 @@ const groups = {
   ReplayShadowOrigin: ["ShadowOrigin"],
   ReplayShadowCatalogue: ["ShadowCatalogue"],
   ReplayShadowSymbol: ["ShadowSymbol"],
+  ReplayShadowGlobals: ["ShadowGlobalsAvailable","ShadowGlobalsConfig","ShadowGlobalsOrdinary"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],
@@ -1830,6 +1832,7 @@ const groups = {
   ReplayStringReplaceThis: ["StringReplaceThis"],
   ReplayStringReplaceCoerce: ["StringReplaceCoerce"],
   ReplayStringMatchGroups: ["StringMatchGroups"],
+  ReplayStringSplitFault: ["StringSplitFault"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

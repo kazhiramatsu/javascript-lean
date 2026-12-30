@@ -523,6 +523,9 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "temporalTimeRetryHelper" ||
         profile === "intlTag" ||
         profile === "intlPrototypeData" ||
+        profile === "stringSplitFault" ||
+        profile === "shadowGlobalsAvailable" || profile === "shadowGlobalsConfig" || profile === "shadowGlobalsOrdinary" ||
+        profile === "intlTarget" || profile === "intlTargetRealm" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;

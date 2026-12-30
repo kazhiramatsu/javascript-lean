@@ -8,6 +8,7 @@ import Test262ShadowRoute
 import Test262ShadowOrigin
 import Test262ShadowCatalogue
 import Test262ShadowSymbol
+import Test262ShadowGlobals
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -106,6 +107,24 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := ShadowSymbol.lex body | none
     let p ← ShadowSymbol.parse ts
     guard (ShadowSymbol.approved true p)
+    return kind
+  | ["shadowGlobalsAvailable"] => do
+    guard (headerOK header)
+    let .ok ts := ShadowGlobals.lex body | none
+    let p ← ShadowGlobals.parse ts
+    guard (ShadowGlobals.approved 0 p)
+    return kind
+  | ["shadowGlobalsConfig"] => do
+    guard (headerOK header)
+    let .ok ts := ShadowGlobals.lex body | none
+    let p ← ShadowGlobals.parse ts
+    guard (ShadowGlobals.approved 1 p)
+    return kind
+  | ["shadowGlobalsOrdinary"] => do
+    guard (headerOK header)
+    let .ok ts := ShadowGlobals.lex body | none
+    let p ← ShadowGlobals.parse ts
+    guard (ShadowGlobals.approved 2 p)
     return kind
   | _ => none
 

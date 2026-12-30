@@ -51871,5 +51871,35 @@
   ],
   "intlPrototypeData": [
     "test/intl402/DurationFormat/prototype/prototype_attributes.js"
+  ],
+  "stringSplitFault": [
+    "test/built-ins/String/prototype/split/limit-touint32-error.js",
+    "test/built-ins/String/prototype/split/separator-tostring-error.js",
+    "test/built-ins/String/prototype/split/this-value-tostring-error.js"
+  ],
+  "shadowGlobalsAvailable": [
+    "test/built-ins/ShadowRealm/prototype/evaluate/globalthis-available-properties.js"
+  ],
+  "shadowGlobalsConfig": [
+    "test/built-ins/ShadowRealm/prototype/evaluate/globalthis-config-only-properties.js"
+  ],
+  "shadowGlobalsOrdinary": [
+    "test/built-ins/ShadowRealm/prototype/evaluate/globalthis-ordinary-object.js"
+  ],
+  "intlTarget": [
+    "test/intl402/DisplayNames/ctor-custom-prototype.js",
+    "test/intl402/Segmenter/ctor-custom-prototype.js"
+  ],
+  "intlTargetRealm": [
+    "test/intl402/Collator/proto-from-ctor-realm.js",
+    "test/intl402/DateTimeFormat/proto-from-ctor-realm.js",
+    "test/intl402/DisplayNames/proto-from-ctor-realm.js",
+    "test/intl402/ListFormat/constructor/constructor/proto-from-ctor-realm.js",
+    "test/intl402/Locale/proto-from-ctor-realm.js",
+    "test/intl402/NumberFormat/proto-from-ctor-realm.js",
+    "test/intl402/PluralRules/proto-from-ctor-realm.js",
+    "test/intl402/RelativeTimeFormat/constructor/constructor/proto-from-ctor-realm.js",
+    "test/intl402/Segmenter/constructor/constructor/proto-from-ctor-realm.js",
+    "test/intl402/Segmenter/proto-from-ctor-realm.js"
   ]
 }
