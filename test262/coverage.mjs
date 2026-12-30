@@ -25,6 +25,7 @@ import { intlArrayNumberSite, intlArrayNumberMetadata } from "./intl-array-numbe
 import { bracedSite, bracedMetadata } from "./unicode-braced.mjs";
 import { pointBulkSite, pointBulkMetadata } from "./string-point-bulk.mjs";
 import { forcedIndexSite, forcedIndexMetadata } from "./regexp-forced-index.mjs";
+import { pastEndSite, pastEndMetadata } from "./regexp-past-end.mjs";
 import { negativeIndexSite, negativeIndexMetadata } from "./regexp-negative-index.mjs";
 import { intlDurationOptsSite, intlDurationOptsMetadata } from "./intl-duration-opts.mjs";
 import { intlDurationPatternSite, intlDurationPatternMetadata } from "./intl-duration-pattern.mjs";
@@ -398,6 +399,7 @@ const measuredProfiles = [
   [bracedSite, ["stringBraced","regExpBraced"], bracedMetadata, "bracedPower"],
   [pointBulkSite, ["stringPointBulk"], pointBulkMetadata, "pointBulkCapacity"],
   [forcedIndexSite, ["regExpForcedIndex"], forcedIndexMetadata, "forcedIndexPowers"],
+  [pastEndSite, ["regExpPastEnd"], pastEndMetadata, "pastEndPowers"],
   [negativeIndexSite, ["regExpNegativeIndex"], negativeIndexMetadata, "negativeIndexPowers"],
   [intlDurationOptsSite, ["intlDurationOpts"], intlDurationOptsMetadata, "durationHourWidth"],
   [intlDurationPatternSite, ["intlDurationPattern"], intlDurationPatternMetadata, "durationFormatPatterns"],

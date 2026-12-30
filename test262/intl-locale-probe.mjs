@@ -61,5 +61,13 @@ export function localeProbeCapabilities() {
       return {options:pr.resolvedOptions(),sample,reads};
     });
   }
-  return {directions,vars,order,all,collections,french};
+  const reductions={};
+  for(const tag of ["und","und-Thai","und-419","und-150","und-AT","aae-Latn-IT",
+    "aae-Thai-CO","und-CW","und-US","zh-Hant","zh-Hani","pap","und-AN","und-001"]) {
+    reductions[tag]=attempt(()=>{
+      const input=locale(tag),larger=input.maximize();
+      return {max:String(larger),min:String(input.minimize()),composed:String(larger.minimize())};
+    });
+  }
+  return {directions,vars,order,all,collections,french,reductions};
 }

@@ -189,6 +189,7 @@ import { bracedMetadata, bracedProfile, requireBracedPower, traceBraced } from "
 import { splitEvalMetadata, traceSplitEval } from "./string-split-eval.mjs";
 import { pointBulkMetadata, requirePointPower, tracePointBulk } from "./string-point-bulk.mjs";
 import { forcedIndexMetadata, requireForcedPowers, traceForcedIndex } from "./regexp-forced-index.mjs";
+import { pastEndMetadata, requirePastPower, tracePastEnd } from "./regexp-past-end.mjs";
 import { negativeIndexMetadata, requireIndexPowers, traceNegativeIndex } from "./regexp-negative-index.mjs";
 import { traceInstanceStorage } from "./regexp-instance-storage.mjs";
 import { compileProfile, constructorScript, monitorBoundGlobal } from "./constructor-scripts.mjs";
@@ -7378,8 +7379,18 @@ const modules = [
   "Test262TemporalZonePrototypeCompute", "Test262TemporalZonePrototypeEnter",
   "Test262TemporalZonePrototypeInvoke", "Test262TemporalZonePrototypeRun",
   "Test262TemporalZonePrototypeRead", "Test262TemporalZonePrototype",
+  "Test262RegExpPastEndStates", "Test262RegExpPastEndEffects", "Test262RegExpPastEndTrace",
+  "Test262RegExpPastEndPower", "Test262RegExpPastEndMessages", "Test262RegExpPastEndArray",
+  "Test262RegExpPastEndLoop", "Test262RegExpPastEndRun", "Test262RegExpPastEndScan",
+  "Test262RegExpPastEndRead", "Test262RegExpPastEnd",
+  "Test262SmSuperDepthRead", "Test262SmSuperDepthBase", "Test262SmSuperDepthShort",
+  "Test262SmSuperDepthTower", "Test262SmSuperDepthDescent", "Test262SmSuperDepthLookup",
+  "Test262SmSuperDepth",
 ];
 const checks = [
+  "Test262SmSuperDepthTests",
+  "Test262RegExpPastEndAudit", "Test262RegExpPastEndOrdinary", "Test262RegExpPastEndWrong",
+  "Test262RegExpPastEndBoundary",
   "Test262TemporalZonePrototypeTests",
   "Test262IntlLocaleLikelyTests",
   "Test262SmSuperEvalTests",
@@ -11055,6 +11066,7 @@ const profiles = {
   smSuperSequence: { phase: "positive", template: "SmSuperSequence" },
   smSuperBypass: { phase: "positive", template: "SmSuperBypass" },
   smSuperEval: { phase: "positive", template: "SmSuperEval" },
+  smSuperDepth: { phase: "positive", template: "SmSuperDepth" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -12956,6 +12968,7 @@ const profiles = {
   regExpEvalMath: { phase: "positive", template: "RegExpEvalMath" },
   stringReplaceStatics: { phase: "positive", template: "StringReplaceStatics" },
   regExpForcedIndex: { phase: "positive", template: "RegExpForcedIndex" },
+  regExpPastEnd: { phase: "positive", template: "RegExpPastEnd" },
   regExpPrototypeForeign: { phase: "positive", hosts: 1, template: "RegExpPrototypeForeign" },
   regExpPrototypeSurface: { phase: "positive", template: "RegExpPrototypeSurface", includes: ["compareArray.js"] },
   stringSplitSequence: { phase: "positive", template: "StringSplitSequence", includes: ["compareArray.js"] },
@@ -15051,6 +15064,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/RegExp/prototype/exec/failure-lastindex-set.js","regExpPastEnd"],
   ["test/built-ins/RegExp/prototype/Symbol.replace/coerce-lastindex.js","regExpForcedIndex"],
   ["test/staging/sm/String/15.5.4.11-01.js","stringReplaceStatics"],
   ["test/built-ins/RegExp/S15.10.4.1_A8_T11.js","regExpEvalMath"],
@@ -15770,6 +15784,7 @@ const integrityTargets = new Map([
 ]);
 const integrityProfiles = new Set(integrityTargets.values());
 const patternFeatures = new Map([
+  ["regExpPastEnd",["exponentiation"]],
   ["regExpForcedIndex",["Symbol.replace"]],
   ["stringReplaceStatics",[]],
   ["regExpEvalMath",[]],
@@ -15966,6 +15981,7 @@ export function route(row, profile) {
     if (profile === "stringSplitEval") splitEvalMetadata(row,profile);
     if (profile === "stringPointBulk") pointBulkMetadata(row,profile);
     if (profile === "regExpForcedIndex") forcedIndexMetadata(row,profile);
+    if (profile === "regExpPastEnd") pastEndMetadata(row,profile);
     if (profile === "regExpNegativeIndex") negativeIndexMetadata(row,profile);
     if (profile === "proxyForward") assert.deepEqual(row.features,
       row.path.includes("/construct/trap-") ? ["Proxy","Reflect","Reflect.construct"] : ["Proxy"],row.path);
@@ -17485,6 +17501,7 @@ export function observe({ row, source, profile }, harness) {
         if (bracedProfile(profile)) requireBracedPower(ctx,row.path);
         if (profile === "stringPointBulk") requirePointPower(ctx);
         if (profile === "regExpForcedIndex") requireForcedPowers(ctx);
+        if (profile === "regExpPastEnd") requirePastPower(ctx);
         if (profile === "regExpNegativeIndex") requireIndexPowers(ctx);
         if (profile === "stringExoticPower" || profile === "stringNumberSplitPower" ||
             (profile === "arraySearch" && searchPowers(row.path) !== "[]")) {
@@ -17545,6 +17562,10 @@ export function observe({ row, source, profile }, harness) {
         if (profile === "regExpForcedIndex") {
           assert.equal(result,undefined,row.path);
           traceForcedIndex(realm(row,harness),script);
+        }
+        if (profile === "regExpPastEnd") {
+          assert.equal(result,undefined,row.path);
+          tracePastEnd(realm(row,harness),script);
         }
         if (profile === "regExpNegativeIndex") {
           assert.equal(result,undefined,row.path);
@@ -19840,6 +19861,7 @@ export function selectorFor(kind) {
   if (kind === "smSuperSequence") return "test262/SuggestSm.lean";
   if (kind === "smSuperBypass") return "test262/SuggestSm.lean";
   if (kind === "smSuperEval") return "test262/SuggestSm.lean";
+  if (kind === "smSuperDepth") return "test262/SuggestSm.lean";
   if (kind === "smClassEval") return "test262/SuggestSm.lean";
   if (kind === "smClassArrow") return "test262/SuggestSm.lean";
   if (kind === "smClassStash") return "test262/SuggestSm.lean";

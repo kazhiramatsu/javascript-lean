@@ -77,6 +77,8 @@ def summaryAndTools:
   and .summary.pointBulkCapacity == (.profiles.stringPointBulk | {files,variants})
   and .summary.forcedIndexPowers == {files:1,variants:2}
   and .summary.forcedIndexPowers == (.profiles.regExpForcedIndex | {files,variants})
+  and .summary.pastEndPowers == {files:1,variants:2}
+  and .summary.pastEndPowers == (.profiles.regExpPastEnd | {files,variants})
   and .summary.negativeIndexPowers == {files:1,variants:2}
   and .summary.negativeIndexPowers == (.profiles.regExpNegativeIndex | {files,variants})
   and .summary.durationHourWidth == {files:1,variants:2}
@@ -1258,6 +1260,7 @@ def regularExpressionsAndScopes:
   and .profiles.regExpEvalMath.files >= 1 and .profiles.regExpEvalMath.variants == 2 * .profiles.regExpEvalMath.files
   and .profiles.stringReplaceStatics.files >= 1 and .profiles.stringReplaceStatics.variants == 2 * .profiles.stringReplaceStatics.files
   and .profiles.regExpForcedIndex.files >= 1 and .profiles.regExpForcedIndex.variants == 2 * .profiles.regExpForcedIndex.files
+  and .profiles.regExpPastEnd.files >= 1 and .profiles.regExpPastEnd.variants == 2 * .profiles.regExpPastEnd.files
   and .profiles.annexHtml.files >= 30 and .profiles.annexHtml.variants == 2 * .profiles.annexHtml.files
   and .profiles.yieldRelation.files >= 2 and .profiles.yieldRelation.variants == 2 * .profiles.yieldRelation.files
   and .profiles.yieldWith.files >= 1 and .profiles.yieldWith.variants == .profiles.yieldWith.files
@@ -1552,6 +1555,7 @@ def regularExpressionsAndScopes:
     [["test/staging/sm/class/superPropOrdering.js","0b5d0010120def624d5eea23b5e169cfd7ae5dbaa60ba1d5f1596d661041a019"]]
   and .profiles.smSuperBypass.files >= 3 and .profiles.smSuperBypass.variants == 2 * .profiles.smSuperBypass.files
   and .profiles.smSuperEval.files >= 2 and .profiles.smSuperEval.variants == 2 * .profiles.smSuperEval.files
+  and .profiles.smSuperDepth.files >= 1 and .profiles.smSuperDepth.variants == 2 * .profiles.smSuperDepth.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -3802,7 +3806,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 14911 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 14 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 14915 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 14 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1

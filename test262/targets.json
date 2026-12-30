@@ -56099,5 +56099,11 @@
     "test/built-ins/Temporal/PlainDate/prototype/equals/argument-zoneddatetime-slots.js",
     "test/built-ins/Temporal/PlainDate/prototype/since/argument-zoneddatetime-slots.js",
     "test/built-ins/Temporal/PlainDate/prototype/until/argument-zoneddatetime-slots.js"
+  ],
+  "regExpPastEnd": [
+    "test/built-ins/RegExp/prototype/exec/failure-lastindex-set.js"
+  ],
+  "smSuperDepth": [
+    "test/staging/sm/class/superPropChains.js"
   ]
 }
