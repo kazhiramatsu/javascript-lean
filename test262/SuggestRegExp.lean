@@ -70,6 +70,9 @@ import Test262RegExpRawUnits
 import Test262RegExpUnitEscape
 import Test262RegExpPointReference
 import Test262RegExpUGrammar
+import Test262MethodTraitProbe
+import Test262RegExpLocked
+import Test262RegExpForeignStatic
 import Test262RegExpPrototypeForeign
 import Test262RegExpPrototypeSurface
 import Test262RegExpInstanceStorage
@@ -513,6 +516,24 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := RegExpUGrammar.lexAll body | none
     let p ← RegExpUGrammar.parse ts
     guard (RegExpUGrammar.check p)
+    return kind
+  | ["methodTraitProbe"] => do
+    guard (headerOK header)
+    let .ok ts := MethodTraitProbe.lexAll body | none
+    let p ← MethodTraitProbe.parse ts
+    guard (MethodTraitProbe.check p)
+    return kind
+  | ["regExpLocked"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpLocked.lexAll body | none
+    let p ← RegExpLocked.parse ts
+    guard (RegExpLocked.check p)
+    return kind
+  | ["regExpForeignStatic"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpForeignStatic.lexAll body | none
+    let p ← RegExpForeignStatic.parse ts
+    guard (RegExpForeignStatic.check p)
     return kind
   | ["regExpPrototypeForeign"] => do
     guard (headerOK header)

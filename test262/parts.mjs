@@ -1011,6 +1011,14 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "intlDateCalendar" ||
         profile === "smSuperSpread" ||
         profile === "annexCallTarget" ||
+        profile === "temporalStringSeries" ||
+        profile === "temporalStringSeriesHelper" ||
+        profile === "intlMathRange" ||
+        profile === "smClassReject" ||
+        profile === "smSuperRoute" ||
+        profile === "methodTraitProbe" ||
+        profile === "regExpLocked" ||
+        profile === "regExpForeignStatic" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;

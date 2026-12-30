@@ -44,6 +44,7 @@ import Test262IntlDateFraction
 import Test262IntlDateCollapse
 import Test262IntlDateUpdate
 import Test262IntlDateCalendar
+import Test262IntlMathRange
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -374,6 +375,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlDateCalendar.lexAll body | none
     let xs ← IntlDateCalendar.parse ts
     guard (IntlDateCalendar.verify xs)
+    return kind
+  | ["intlMathRange"] => do
+    guard (headerOK header)
+    let .ok ts := IntlMathRange.lexAll body | none
+    let xs ← IntlMathRange.parse ts
+    guard (IntlMathRange.verify xs)
     return kind
   | ["intlIgnored"] => do
     guard (headerOK header)

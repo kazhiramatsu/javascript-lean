@@ -116,6 +116,7 @@ import { relativeZoneSite, observeRelativeZone } from "./temporal-relative-zone.
 import { zoneTypesSite, observeZoneTypes } from "./temporal-zone-types.mjs";
 import { offsetTypesSite, observeOffsetTypes } from "./temporal-offset-types.mjs";
 import { offsetMismatchSite, observeOffsetMismatch } from "./temporal-offset-mismatch.mjs";
+import { stringSeriesSite, observeStringSeries } from "./temporal-string-series.mjs";
 import { precisionSite, observePrecision } from "./temporal-precision.mjs";
 import { durationOperandSite, observeDurationOperand } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite, observeFractionalFields } from "./temporal-fractional-fields.mjs";
@@ -259,6 +260,8 @@ const profiles = {
   temporalZoneTypes: [],
   temporalOffsetTypes: [],
   temporalOffsetMismatch: [],
+  temporalStringSeries: [],
+  temporalStringSeriesHelper: ["temporalHelpers.js"],
   temporalPrecision: [],
   temporalPrecisionHelper: ["temporalHelpers.js"],
   temporalPrecisionCompare: ["compareArray.js","temporalHelpers.js"],
@@ -663,6 +666,10 @@ export function temporalMetadata(row,profile) {
     assert.deepEqual(row.features,site.features,path);
   } else if (offsetMismatchSite(path) || profile === "temporalOffsetMismatch") {
     const site = offsetMismatchSite(path);
+    assert.equal(site?.profile,profile,path);
+    assert.deepEqual(row.features,site.features,path);
+  } else if (stringSeriesSite(path) || profile === "temporalStringSeries" || profile === "temporalStringSeriesHelper") {
+    const site = stringSeriesSite(path);
     assert.equal(site?.profile,profile,path);
     assert.deepEqual(row.features,site.features,path);
   } else if (precisionSite(path) || profile === "temporalPrecisionCompare" || profile === "temporalPrecision" || profile === "temporalPrecisionHelper") {
@@ -1138,6 +1145,8 @@ if (process.argv[1] === entry) {
           if (item.profile === "temporalZoneTypes") observeZoneTypes(row,script,initialized(row));
           if (item.profile === "temporalOffsetTypes") observeOffsetTypes(row,script,initialized(row));
           if (item.profile === "temporalOffsetMismatch") observeOffsetMismatch(row,script,initialized(row));
+          if (item.profile === "temporalStringSeries" || item.profile === "temporalStringSeriesHelper")
+            observeStringSeries(row,script,initialized(row));
           if (item.profile === "temporalUnitOrder") observeUnitOrder(row,script,initialized(row));
           if (["temporalPrecision","temporalPrecisionHelper","temporalPrecisionCompare"].includes(item.profile))
             observePrecision(row,script,initialized(row));

@@ -60,6 +60,8 @@ import Test262SmSuperProxy
 import Test262SmSuperSyntax
 import Test262SmSuperOnce
 import Test262SmSuperSpread
+import Test262SmClassReject
+import Test262SmSuperRoute
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -475,6 +477,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := SmSuperSpread.lex body | none
     let p ← SmSuperSpread.parse ts
     guard (SmSuperSpread.approved p)
+    return kind
+  | ["smClassReject"] => do
+    guard (headerOK header)
+    let .ok ts := SmClassReject.lex body | none
+    let p ← SmClassReject.parse ts
+    guard (SmClassReject.approved p)
+    return kind
+  | ["smSuperRoute"] => do
+    guard (headerOK header)
+    let .ok ts := SmSuperRoute.lex body | none
+    let p ← SmSuperRoute.parse ts
+    guard (SmSuperRoute.approved p)
     return kind
   | _ => none
 
