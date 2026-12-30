@@ -20,7 +20,7 @@ open TemporalConstruct (Input Literal)
 open GeneratorMeta (V ascii)
 open TemporalLex (Reader take word string endTest)
 open TemporalInvalid (Realm Site Live Ready New MemberLookup Enters)
-open TemporalBagEvents (Bag Events Hint Steps Reads events verify results)
+open TemporalBagEvents (Bag Scalar Events Hint Steps Reads events verify results)
 open TemporalStringPrecision (Bound bound site)
 open Objects.Temporal.Options (Field Step)
 open Objects.Temporal.Rounding (Mode)
@@ -39,7 +39,7 @@ def preference : Field → Hint
 def reads (xs : List Step) : Steps :=
   (fields xs).map fun k => (ascii k.name,preference k)
 
-def entry (b : Bag) (plan : List Step) (k : Field) : Literal :=
+def entry (b : Bag) (plan : List Step) (k : Field) : Scalar :=
   if (fields plan).any (fun j => decide (j = k)) then b.fetch (ascii k.name) else .missing
 
 def text (b : Bag) (plan : List Step) (k : Field) : Option Text :=

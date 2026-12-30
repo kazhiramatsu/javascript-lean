@@ -365,6 +365,7 @@ const groups = {
   ReplayCallerPolicy: ["CallerPolicyStrict","CallerPolicy","CallerPolicyDynamic","CallerLegacy","CallerLegacyDynamic"],
   ReplayClassPoison: ["ClassPoison"],
   ReplayClassLabels: ["ClassLabels"],
+  ReplayClassCaptureArgs: ["ClassCaptureArgs"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],

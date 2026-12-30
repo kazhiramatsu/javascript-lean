@@ -26,7 +26,7 @@ open TemporalInvalid (New MemberLookup Enters)
 
 def overflow : Steps := [(ascii "overflow",.text)]
 
-def isConstrain : List Literal → Bool
+def isConstrain : List Scalar → Bool
   | [.text x] => decide (x = ascii "constrain")
   | _ => false
 

@@ -40,15 +40,15 @@ def events (b : Bag) : Steps → Events
 def results (b : Bag) (xs : Steps) :=
   xs.map fun ⟨k,_⟩ => b.fetch k
 
-structure Reads (b : Bag) (xs : Steps) (values : List Literal) (out : Events) : Prop where
+structure Reads (b : Bag) (xs : Steps) (values : List Scalar) (out : Events) : Prop where
   valid : verify b xs = true
   literals : values = results b xs
-  actual : ∀ log, run b xs log = some (values.map Literal.value,log ++ out)
+  actual : ∀ log, run b xs log = some (values.map Scalar.value,log ++ out)
 
 variable {b : Bag} {xs : Steps}
 
 theorem replay (ok : verify b xs = true) (log : Events) :
-    run b xs log = some ((results b xs).map Literal.value,log ++ events b xs) := by
+    run b xs log = some ((results b xs).map Scalar.value,log ++ events b xs) := by
   induction xs generalizing log with
   | nil => simp [results,events,run]
   | cons x tail ih =>
@@ -65,7 +65,7 @@ theorem verifiedReads (ok : verify b xs = true) :
 
 theorem unique {log out vs}
     (ok : verify b xs = true) (h : run b xs log = some (vs,out)) :
-    vs = (results b xs).map Literal.value ∧ out = log ++ events b xs := by
+    vs = (results b xs).map Scalar.value ∧ out = log ++ events b xs := by
   rw [replay ok] at h
   cases h
   exact ⟨rfl,rfl⟩

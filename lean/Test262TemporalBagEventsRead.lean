@@ -31,13 +31,27 @@ namespace Read
 
 def binding (label : String) := take [.word "const",.word label,.eq]
 
+def value : Reader Scalar
+  | ⟨.js (.tenths n d),_⟩::ts => do
+    let c := n*10+d
+    return (.tenth c (← Decimal.ofRatio false c 10),ts)
+  | ⟨.js (.word "true"),_⟩::ts => some (.flag true,ts)
+  | ⟨.js (.word "false"),_⟩::ts => some (.flag false,ts)
+  | ts => do
+    let (x,t) ← TemporalConstruct.literal ts
+    match x with
+    | .integer n => return (.integer n,t)
+    | .text s => return (.text s,t)
+    | .missing => return (.missing,t)
+    | .big _ => none
+
 def entries : Nat → Reader Entries
   | 0 => fun _ => none
   | n+1 => fun ts => do
     if let some t := take [.rc] ts then return ([],t)
     let (f,t) ← word ts
     guard (f != "__proto__")
-    let (v,t) ← TemporalConstruct.literal (← take [.colon] t)
+    let (v,t) ← value (← take [.colon] t)
     guard v.safe
     if let some t := take [.rc] t then return ([(ascii f,v)],t)
     let (xs,t) ← entries n (← take [.comma] t)
