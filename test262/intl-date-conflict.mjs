@@ -23,7 +23,7 @@ function schedule(computed) {
       key==="weekday"||key==="era"||key==="dayPeriod"?width:
       key==="timeZoneName"?"short":"numeric";
     const options=computed?{[key]:value,[style]:"short"}:{[style]:"full",[key]:value};
-    const label=computed?'new Intl.DateTimeFormat("en", { '+key+': "'+value+'", '+style+
+    const label=computed?'new Intl.DateTimeFormat("en", { '+key+': "'+value+'",  '+style+
       ': "short" }) throws TypeError':style+"-"+key+":";
     return {options,label};
   }
