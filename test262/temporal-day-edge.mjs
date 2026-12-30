@@ -45,7 +45,7 @@ export function observeDayEdge({path},script,ctx) {
   T.ZonedDateTime = new Proxy(Z,{construct(fn,args,target) {
     assert.equal(target,T.ZonedDateTime,path);
     assert.equal(current,undefined,path);
-    assert.deepEqual(args,rows[count].slice(0,2),path);
+    assert.deepEqual(Array.from(args),rows[count].slice(0,2),path);
     current = Reflect.construct(fn,args,target);
     assert.ok(!receivers.has(current),path);
     receivers.add(current);
@@ -66,7 +66,7 @@ export function observeDayEdge({path},script,ctx) {
         : {smallestUnit:"days"};
       assert.deepEqual({...bag},values,path);
       args = [new Proxy(bag,{get(o,k,r) { reads.push(k); return Reflect.get(o,k,r); }})];
-    } else assert.deepEqual(args,rows[count].slice(2),path);
+    } else assert.deepEqual(Array.from(args),rows[count].slice(2),path);
     try {
       result = Reflect.apply(fn,self,args);
     } catch (err) {
