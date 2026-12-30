@@ -53336,5 +53336,55 @@
     "test/intl402/NumberFormat/prototype/formatToParts/this-value-not-numberformat.js",
     "test/intl402/NumberFormat/prototype/resolvedOptions/this-value-not-numberformat.js",
     "test/intl402/NumberFormat/prototype/this-value-numberformat-prototype.js"
+  ],
+  "simpleFormal": [
+    "test/language/expressions/function/name-arguments-non-strict.js",
+    "test/language/expressions/function/name-eval-non-strict.js",
+    "test/language/expressions/function/param-arguments-non-strict.js",
+    "test/language/expressions/function/param-duplicated-non-strict.js",
+    "test/language/expressions/function/param-duplicated-trailing-comma-non-strict.js",
+    "test/language/expressions/function/param-eval-non-strict-is-correct-value.js",
+    "test/language/expressions/function/param-eval-non-strict.js"
+  ],
+  "regExpStrictReset": [
+    "test/staging/sm/String/match-throws-nonwritable-lastIndex-global.js",
+    "test/staging/sm/String/replace-throws-nonwritable-lastIndex-global.js"
+  ],
+  "simpleFormalEval": [
+    "test/language/expressions/function/name-eval-stricteval.js"
+  ],
+  "intlInvalidOptions": [
+    "test/intl402/DateTimeFormat/constructor-options-calendar-invalid.js",
+    "test/intl402/DateTimeFormat/constructor-options-dateStyle-invalid.js",
+    "test/intl402/DateTimeFormat/constructor-options-dayPeriod-invalid.js",
+    "test/intl402/DateTimeFormat/constructor-options-fractionalSecondDigits-invalid.js",
+    "test/intl402/DateTimeFormat/constructor-options-numberingSystem-invalid.js",
+    "test/intl402/DateTimeFormat/constructor-options-timeStyle-invalid.js",
+    "test/intl402/DateTimeFormat/constructor-options-timeZoneName-invalid.js",
+    "test/intl402/DurationFormat/constructor-options-fractionalDigits-invalid.js",
+    "test/intl402/DurationFormat/constructor-options-numberingSystem-invalid.js",
+    "test/intl402/NumberFormat/constructor-options-numberingSystem-invalid.js",
+    "test/intl402/NumberFormat/constructor-trailingZeroDisplay-invalid.js",
+    "test/intl402/RelativeTimeFormat/constructor/constructor/options-numberingSystem-invalid.js"
+  ],
+  "temporalFieldEvents": [
+    "test/built-ins/Temporal/PlainDate/from/order-of-operations.js",
+    "test/built-ins/Temporal/PlainDate/prototype/with/order-of-operations.js",
+    "test/built-ins/Temporal/PlainDateTime/from/order-of-operations.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/with/order-of-operations.js",
+    "test/built-ins/Temporal/PlainMonthDay/from/order-of-operations.js",
+    "test/built-ins/Temporal/PlainMonthDay/prototype/with/order-of-operations.js",
+    "test/built-ins/Temporal/PlainTime/from/order-of-operations.js",
+    "test/built-ins/Temporal/PlainTime/prototype/with/order-of-operations.js",
+    "test/built-ins/Temporal/PlainYearMonth/from/order-of-operations.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/with/order-of-operations.js",
+    "test/built-ins/Temporal/ZonedDateTime/from/order-of-operations.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/with/order-of-operations.js"
+  ],
+  "regExpGlobalUpdate": [
+    "test/staging/sm/String/match-updates-global-lastIndex.js"
+  ],
+  "immediateCalls": [
+    "test/language/expressions/function/S10.1.1_A1_T2.js"
   ]
 }

@@ -95,6 +95,7 @@ import { fractionalDigitsSite } from "./temporal-fractional-digits.mjs";
 import { displayTableSite } from "./temporal-display-table.mjs";
 import { bagEventsSite } from "./temporal-bag-events.mjs";
 import { displayEventsSite } from "./temporal-display-events.mjs";
+import { fieldEventsSite } from "./temporal-field-events.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -315,6 +316,7 @@ import { traceIntlLocaleLength } from "./intl-locale-length.mjs";
 import { preflightIntlResultOrder, traceIntlResultOrder } from "./intl-result-order.mjs";
 import { traceIntlRangeErrors } from "./intl-range-errors.mjs";
 import { traceIntlReceiverCalls } from "./intl-receiver-calls.mjs";
+import { traceIntlInvalidOptions } from "./intl-invalid-options.mjs";
 import { traceIntlBrand } from "./intl-brand.mjs";
 import { splitPowers, requireSplitPowers } from "./string-split-power.mjs";
 import { searchPowers, requirePower } from "./search-power.mjs";
@@ -5822,8 +5824,34 @@ const modules = [
   "Test262IntlReceiverCallsLoop", "Test262IntlReceiverCallsOuter", "Test262IntlReceiverCallsParse",
   "Test262IntlReceiverCallsLex", "Test262IntlReceiverCallsRead", "Test262IntlReceiverCallsRun",
   "Test262IntlReceiverCalls",
+  "Test262SimpleFormalHead", "Test262SimpleFormalCreate", "Test262SimpleFormalBind",
+  "Test262SimpleFormal",
+  "ObjectRegExpStrictReset", "Test262RegExpStrictResetRealm", "Test262RegExpStrictResetCall",
+  "Test262RegExpStrictResetRun", "Test262RegExpStrictResetRead", "Test262RegExpStrictReset",
+  "Test262SimpleFormalEvalRead", "Test262SimpleFormalEval",
+  "ObjectIntlConstraint", "ObjectIntlConstraintRead", "Test262IntlInvalidOptionsLex",
+  "Test262IntlInvalidOptionsRead", "Test262IntlInvalidOptionsFrame", "Test262IntlInvalidOptionsRun",
+  "Test262IntlInvalidOptions",
+  "Test262TemporalFieldEventsNumber", "Test262TemporalFieldEventsFields",
+  "Test262TemporalFieldEventsOptions", "Test262TemporalFieldEventsExtra",
+  "Test262TemporalFieldEventsSource", "Test262TemporalFieldEventsRead",
+  "Test262TemporalFieldEventsCheck", "Test262TemporalFieldEventsReceiver",
+  "Test262TemporalFieldEventsCall", "Test262TemporalFieldEventsExtras",
+  "Test262TemporalFieldEventsExecute", "Test262TemporalFieldEvents",
+  "Test262RegExpGlobalUpdateSite", "Test262RegExpGlobalUpdateVisit", "Test262RegExpGlobalUpdateRun",
+  "Test262RegExpGlobalUpdateRead", "Test262RegExpGlobalUpdate",
+  "Test262ImmediateCallsRead", "Test262ImmediateCallsRun", "Test262ImmediateCalls",
 ];
 const checks = [
+  "Test262ImmediateCallsTests",
+  "Test262RegExpGlobalUpdateAudit", "Test262RegExpGlobalUpdateBoundary",
+  "Test262RegExpGlobalUpdateOrdinary", "Test262RegExpGlobalUpdateWrong",
+  "Test262TemporalFieldEventsTests",
+  "Test262IntlInvalidOptionsTests",
+  "Test262SimpleFormalEvalTests",
+  "Test262RegExpStrictResetAudit", "Test262RegExpStrictResetBoundary",
+  "Test262RegExpStrictResetOrdinary", "Test262RegExpStrictResetWrong",
+  "Test262SimpleFormalTests",
   "Test262IntlReceiverCallsTests",
   "Test262ClassForwardArgsTests",
   "Test262RegExpCaseTableAudit", "Test262RegExpCaseTableBoundary", "Test262RegExpCaseTableOrdinary",
@@ -8742,6 +8770,9 @@ const profiles = {
   classLabels: { phase: "positive", template: "ClassLabels" },
   classCaptureArgs: { phase: "positive", template: "ClassCaptureArgs", includes: ["compareArray.js"] },
   classForwardArgs: { phase: "positive", template: "ClassForwardArgs" },
+  simpleFormal: { phase: "positive", template: "SimpleFormal" },
+  simpleFormalEval: { phase: "positive", template: "SimpleFormalEval" },
+  immediateCalls: { phase: "positive", template: "ImmediateCalls" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -9417,6 +9448,7 @@ const profiles = {
   temporalDisplayTable: { phase: "positive", template: "TemporalDisplayTable" },
   temporalBagEvents: { phase: "positive", template: "TemporalBagEvents", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalDisplayEvents: { phase: "positive", template: "TemporalDisplayEvents", includes: ["compareArray.js","temporalHelpers.js"] },
+  temporalFieldEvents: { phase: "positive", template: "TemporalFieldEvents", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
   temporalPrecisionCompare: { phase: "positive", template: "TemporalPrecisionCompare", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
@@ -9929,6 +9961,7 @@ const profiles = {
   intlResultOrderNotation: { phase: "positive", template: "IntlResultOrderNotation" },
   intlRangeErrors: { phase: "positive", template: "IntlRangeErrors" },
   intlReceiverCalls: { phase: "positive", template: "IntlReceiverCalls" },
+  intlInvalidOptions: { phase: "positive", template: "IntlInvalidOptions" },
   intlProperty: { phase: "positive", template: "IntlProperty", includes: ["propertyHelper.js"] },
   arrayPrepare: { phase: "positive", template: "ArrayPrepare" },
   regExpWide: { phase: "positive", template: "RegExpWide" },
@@ -10326,6 +10359,8 @@ const profiles = {
   regExpFoldIntervals: { phase: "positive", template: "RegExpFoldIntervals", includes: ["compareArray.js"] },
   regExpCaseProbe: { phase: "positive", template: "RegExpCaseProbe" },
   regExpCaseTable: { phase: "positive", template: "RegExpCaseTable" },
+  regExpStrictReset: { phase: "positive", template: "RegExpStrictReset" },
+  regExpGlobalUpdate: { phase: "positive", template: "RegExpGlobalUpdate" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -11055,6 +11090,18 @@ function methodEdition(path) {
 }
 
 const intlFeaturePaths = new Map([
+  ["test/intl402/DateTimeFormat/constructor-options-calendar-invalid.js","intlInvalidOptions"],
+  ["test/intl402/DateTimeFormat/constructor-options-dateStyle-invalid.js","intlInvalidOptions"],
+  ["test/intl402/DateTimeFormat/constructor-options-dayPeriod-invalid.js","intlInvalidOptions"],
+  ["test/intl402/DateTimeFormat/constructor-options-fractionalSecondDigits-invalid.js","intlInvalidOptions"],
+  ["test/intl402/DateTimeFormat/constructor-options-numberingSystem-invalid.js","intlInvalidOptions"],
+  ["test/intl402/DateTimeFormat/constructor-options-timeStyle-invalid.js","intlInvalidOptions"],
+  ["test/intl402/DateTimeFormat/constructor-options-timeZoneName-invalid.js","intlInvalidOptions"],
+  ["test/intl402/DurationFormat/constructor-options-fractionalDigits-invalid.js","intlInvalidOptions"],
+  ["test/intl402/DurationFormat/constructor-options-numberingSystem-invalid.js","intlInvalidOptions"],
+  ["test/intl402/NumberFormat/constructor-options-numberingSystem-invalid.js","intlInvalidOptions"],
+  ["test/intl402/NumberFormat/constructor-trailingZeroDisplay-invalid.js","intlInvalidOptions"],
+  ["test/intl402/RelativeTimeFormat/constructor/constructor/options-numberingSystem-invalid.js","intlInvalidOptions"],
   ["test/intl402/DateTimeFormat/prototype/formatRange/this-is-not-object-throws.js","intlReceiverCalls"],
   ["test/intl402/DateTimeFormat/prototype/formatRangeToParts/this-is-not-object-throws.js","intlReceiverCalls"],
   ["test/intl402/DateTimeFormat/prototype/formatToParts/this-has-not-internal-throws.js","intlReceiverCalls"],
@@ -11346,7 +11393,7 @@ const intlFeaturePaths = new Map([
   ["test/intl402/PluralRules/undefined-newtarget-throws.js","intlConstructionHelper"],
 ]);
 const intlFeatureProfiles = new Set(intlFeaturePaths.values());
-const intlProfiles = new Set(["intlReceiverCalls","intlRangeErrors","intlResultOrder","intlResultOrderExtensions","intlResultOrderMatched","intlResultOrderNotation","intlLocaleLength","intlLocaleLengthArray","intlInstance","intlPoisonTarget","intlSegmentIndex","intlSegments","intlSegmentsProperty","intlFallback","intlFallbackProperty","intlFallbackRealm","intlLegacy","intlIterable","intlIterableArray","intlTaintedIndex","intlSupportedOptions","intlSupportedDefault","intlSupportedLists","intlCanonicalReturn","intlCanonicalReturnArray","intlCanonicalReturnProperty","intlCanonicalEffects","intlCanonicalEffectsArray","intlCanonical","intlCanonicalArray","intlRelativeMatch","intlRelative","intlSupportedEmpty","intlSupportedEmptyArray","intlLocaleRange","intlLocaleRangeWeek","intlLocaleRangeVariants","intlLanguageTags","intlLanguageTagsTable","intlLocaleErrors","intlDisplayErrors","intlResolved","intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
+const intlProfiles = new Set(["intlInvalidOptions","intlReceiverCalls","intlRangeErrors","intlResultOrder","intlResultOrderExtensions","intlResultOrderMatched","intlResultOrderNotation","intlLocaleLength","intlLocaleLengthArray","intlInstance","intlPoisonTarget","intlSegmentIndex","intlSegments","intlSegmentsProperty","intlFallback","intlFallbackProperty","intlFallbackRealm","intlLegacy","intlIterable","intlIterableArray","intlTaintedIndex","intlSupportedOptions","intlSupportedDefault","intlSupportedLists","intlCanonicalReturn","intlCanonicalReturnArray","intlCanonicalReturnProperty","intlCanonicalEffects","intlCanonicalEffectsArray","intlCanonical","intlCanonicalArray","intlRelativeMatch","intlRelative","intlSupportedEmpty","intlSupportedEmptyArray","intlLocaleRange","intlLocaleRangeWeek","intlLocaleRangeVariants","intlLanguageTags","intlLanguageTagsTable","intlLocaleErrors","intlDisplayErrors","intlResolved","intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
 
 function validateIntl(row,profile) {
   if (intlFeaturePaths.has(row.path) || intlFeatureProfiles.has(profile))
@@ -11435,6 +11482,19 @@ function validateIntl(row,profile) {
     assert.deepEqual(row.features,[...range ? ["Intl.DateTimeFormat-formatRange"] : [],
       ...display ? ["Intl.DisplayNames"] : [],...symbol ? ["Symbol"] : []],row.path);
     assert.deepEqual(row.flags,[],row.path);
+    return;
+  }
+  if (profile === "intlInvalidOptions") {
+    const file = row.path;
+    const feature = file.includes("/DurationFormat/") ? "Intl.DurationFormat" :
+      file.includes("/RelativeTimeFormat/") ? "Intl.RelativeTimeFormat" :
+      file.endsWith("-trailingZeroDisplay-invalid.js") ? "Intl.NumberFormat-v3" :
+      /-(date|time)Style-invalid\.js$/.test(file) ? "Intl.DateTimeFormat-datetimestyle" :
+      file.endsWith("-dayPeriod-invalid.js") ? "Intl.DateTimeFormat-dayPeriod" :
+      file.endsWith("-fractionalSecondDigits-invalid.js") ? "Intl.DateTimeFormat-fractionalSecondDigits" :
+      file.endsWith("-timeZoneName-invalid.js") ? "Intl.DateTimeFormat-extend-timezonename" : undefined;
+    assert.deepEqual(row.features,feature ? [feature] : [],file);
+    assert.deepEqual(row.flags,[],file);
     return;
   }
   if (profile === "intlInstance") {
@@ -11659,6 +11719,9 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/staging/sm/String/match-updates-global-lastIndex.js","regExpGlobalUpdate"],
+  ["test/staging/sm/String/match-throws-nonwritable-lastIndex-global.js","regExpStrictReset"],
+  ["test/staging/sm/String/replace-throws-nonwritable-lastIndex-global.js","regExpStrictReset"],
   ["test/staging/sm/RegExp/ignoreCase-multiple.js","regExpCaseTable"],
   ["test/staging/sm/RegExp/ignoreCase-non-latin1-to-latin1.js","regExpCaseProbe"],
   ["test/staging/sm/RegExp/unicode-class-ignoreCase.js","regExpFoldIntervals"],
@@ -12261,6 +12324,8 @@ const integrityTargets = new Map([
 ]);
 const integrityProfiles = new Set(integrityTargets.values());
 const patternFeatures = new Map([
+  ["regExpGlobalUpdate",[]],
+  ["regExpStrictReset",[]],
   ["regExpCaseTable",[]],
   ["regExpCaseProbe",[]],
   ["regExpFoldIntervals",[]],
@@ -13717,6 +13782,7 @@ export function observe({ row, source, profile }, harness) {
         if (profile === "intlResultOrder" || profile === "intlResultOrderExtensions" || profile === "intlResultOrderMatched") traceIntlResultOrder(realm(row,harness),script,row.path);
         if (profile === "intlRangeErrors") traceIntlRangeErrors(realm(row,harness),script,row.path);
         if (profile === "intlReceiverCalls") traceIntlReceiverCalls(realm(row,harness),script,row.path);
+        if (profile === "intlInvalidOptions") traceIntlInvalidOptions(realm(row,harness),script,row.path);
         if (profile === "intlBrand") traceIntlBrand(realm(row,harness),script,row.path);
         verifyFlow?.(result);
         verifyLoop?.(result);
@@ -14929,6 +14995,7 @@ export function selectorFor(kind) {
   if (kind === "temporalDisplayTable") return "test262/SuggestPrecision.lean";
   if (kind === "temporalBagEvents") return "test262/SuggestPrecision.lean";
   if (kind === "temporalDisplayEvents") return "test262/SuggestPrecision.lean";
+  if (kind === "temporalFieldEvents") return "test262/SuggestPrecision.lean";
   if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPrecisionCompare" || kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
@@ -14991,6 +15058,9 @@ export function selectorFor(kind) {
   if (kind === "classLabels") return "test262/SuggestScalar.lean";
   if (kind === "classCaptureArgs") return "test262/SuggestScalar.lean";
   if (kind === "classForwardArgs") return "test262/SuggestScalar.lean";
+  if (["simpleFormal"].includes(kind)) return "test262/SuggestScalar.lean";
+  if (["simpleFormalEval"].includes(kind)) return "test262/SuggestScalar.lean";
+  if (kind === "immediateCalls") return "test262/SuggestScalar.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";
@@ -17430,6 +17500,12 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     }
     if (displayEventsSite(row.path)) {
       const {profile} = displayEventsSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (fieldEventsSite(row.path)) {
+      const {profile} = fieldEventsSite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;

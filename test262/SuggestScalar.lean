@@ -79,6 +79,9 @@ import Test262ClassPoison
 import Test262ClassLabels
 import Test262ClassCaptureArgs
 import Test262ClassForwardArgs
+import Test262SimpleFormal
+import Test262SimpleFormalEval
+import Test262ImmediateCalls
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -837,6 +840,24 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := ClassForwardArgs.lex body | none
     let p ← ClassForwardArgs.parse ts
     guard (ClassForwardArgs.approved p)
+    return kind
+  | ["simpleFormal"] => do
+    guard (headerOK header)
+    let .ok ts := SimpleFormal.lex body | none
+    let p ← SimpleFormal.parse ts
+    guard (SimpleFormal.approved p)
+    return kind
+  | ["simpleFormalEval"] => do
+    guard (headerOK header)
+    let .ok ts := SimpleFormalEval.lex body | none
+    let p ← SimpleFormalEval.parse ts
+    guard (SimpleFormalEval.approved p)
+    return kind
+  | ["immediateCalls"] => do
+    guard (headerOK header)
+    let .ok ts := ImmediateCalls.lex body | none
+    let p ← ImmediateCalls.parse ts
+    guard (ImmediateCalls.approved p)
     return kind
   | _ => none
 
