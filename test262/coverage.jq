@@ -29,6 +29,9 @@ def summaryAndTools:
   and .emoji17 == .summary.emoji17 and .emoji17 == {node:"v26.15.1",files:5,observations:10}
   and .emoji17.files == .profiles.emojiSetsNew.files
   and .emoji17.observations == .profiles.emojiSetsNew.variants
+  and .summary.localeAvailability == {files:10,variants:20}
+  and .summary.localeAvailability.files == (.profiles.intlAvailable.files + .profiles.intlAvailableHelper.files)
+  and .summary.localeAvailability.variants == (.profiles.intlAvailable.variants + .profiles.intlAvailableHelper.variants)
   and .intlPlural == .summary.intlPlural and .intlPlural == {node:"v26.15.1",files:3,observations:6}
   and ([.proofs[] | select(.profile == "intlResultOrderNotation" and .modes == ["sloppy","strict"]) | [.path,.sha256]] ==
     [["test/intl402/PluralRules/prototype/resolvedOptions/order.js","4a1fdc7882dc039108fdf5c45ed8bed9ab0b78cf5ac58c56b91dd4b29ac1ca58"]])
@@ -1114,6 +1117,7 @@ def regularExpressionsAndScopes:
   and .profiles.scriptReceiverSloppy.files >= 1 and .profiles.scriptReceiverSloppy.variants == .profiles.scriptReceiverSloppy.files
   and .profiles.scriptReceiverDynamic.files >= 3 and .profiles.scriptReceiverDynamic.variants == 2 * .profiles.scriptReceiverDynamic.files
   and .profiles.annexEscape.files >= 13 and .profiles.annexEscape.variants == 2 * .profiles.annexEscape.files
+  and .profiles.annexEscapeScalar.files >= 4 and .profiles.annexEscapeScalar.variants == 2 * .profiles.annexEscapeScalar.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -1320,6 +1324,8 @@ def functionsAndEnvironments:
   and .profiles.intlInvalidOptions.files >= 12 and .profiles.intlInvalidOptions.variants == 2 * .profiles.intlInvalidOptions.files
   and .profiles.intlUnboundMethods.files >= 8 and .profiles.intlUnboundMethods.variants == 2 * .profiles.intlUnboundMethods.files
   and .profiles.intlDateErrors.files >= 4 and .profiles.intlDateErrors.variants == 2 * .profiles.intlDateErrors.files
+  and .profiles.intlAvailable.files >= 8 and .profiles.intlAvailable.variants == 2 * .profiles.intlAvailable.files
+  and .profiles.intlAvailableHelper.files >= 2 and .profiles.intlAvailableHelper.variants == 2 * .profiles.intlAvailableHelper.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files
@@ -1718,6 +1724,7 @@ def callbacksAndDescriptors:
   and .profiles.regExpReplaceCounter.files >= 1 and .profiles.regExpReplaceCounter.variants == 2 * .profiles.regExpReplaceCounter.files
   and .profiles.regExpCallableResult.files >= 1 and .profiles.regExpCallableResult.variants == 2 * .profiles.regExpCallableResult.files
   and .profiles.regExpExecFallback.files >= 1 and .profiles.regExpExecFallback.variants == 2 * .profiles.regExpExecFallback.files
+  and .profiles.regExpExecIdentity.files >= 1 and .profiles.regExpExecIdentity.variants == 2 * .profiles.regExpExecIdentity.files
   and .profiles.descriptorFlow.files >= 18 and .profiles.descriptorFlow.variants == 2 * .profiles.descriptorFlow.files
   and .profiles.descriptorFlowHelper.files >= 14 and .profiles.descriptorFlowHelper.variants == 2 * .profiles.descriptorFlowHelper.files
   and .profiles.statementPair.files >= 32 and .profiles.statementPair.variants == 2 * .profiles.statementPair.files
@@ -3106,7 +3113,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 13777 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 13787 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1

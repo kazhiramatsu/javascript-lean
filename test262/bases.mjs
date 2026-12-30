@@ -192,6 +192,7 @@ const groups = {
   ReplayIntlInvalidOptions: ["IntlInvalidOptions"],
   ReplayIntlUnboundMethods: ["IntlUnboundMethods"],
   ReplayIntlDateErrors: ["IntlDateErrors"],
+  ReplayIntlAvailable: ["IntlAvailable","IntlAvailableHelper"],
   ReplayIntl: ["IntlBound", "IntlBuiltinHelper", "IntlParent", "IntlBuiltin", "IntlBrand", "IntlGetter", "IntlSurface", "IntlProperty"],
   ReplayTemporalNow: ["TemporalClock", "TemporalRegion", "TemporalOverride", "TemporalZoneWrong", "TemporalZone", "TemporalNow"],
   ReplayTemporalDay: ["TemporalDay"],
@@ -380,6 +381,7 @@ const groups = {
   ReplayImmediateCalls: ["ImmediateCalls"],
   ReplayScriptReceiver: ["ScriptReceiver","ScriptReceiverSloppy","ScriptReceiverDynamic"],
   ReplayAnnexEscape: ["AnnexEscape"],
+  ReplayAnnexEscapeScalar: ["AnnexEscapeScalar"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],
@@ -1986,6 +1988,7 @@ const groups = {
   ReplayRegExpReplaceCounter: ["RegExpReplaceCounter"],
   ReplayRegExpCallableResult: ["RegExpCallableResult"],
   ReplayRegExpExecFallback: ["RegExpExecFallback"],
+  ReplayRegExpExecIdentity: ["RegExpExecIdentity"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
