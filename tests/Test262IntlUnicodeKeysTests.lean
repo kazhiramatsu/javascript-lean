@@ -15,6 +15,8 @@ def yesTests : Program := ⟨.yes,aliases⟩
 example : Passed yesTests := verified rfl
 example : Passed ⟨.truth,[]⟩ := verified rfl
 example : key 0 = ascii "aa" := rfl
+example : actual .yes (key 0) = ascii "en-u-aa-yes" := rfl
+example : actual .yes (key 0) ≠ actual .truth (key 0) := by intro bad; cases bad
 example : key 25 = ascii "az" := rfl
 example : key 26 = ascii "ba" := rfl
 example : key 676 = ascii "0a" := rfl

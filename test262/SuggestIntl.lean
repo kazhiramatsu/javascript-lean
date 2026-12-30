@@ -674,7 +674,7 @@ private def choose (kind header body : String) : Option String :=
     let xs ← IntlKeyword.parse ts
     guard (IntlKeyword.verify xs)
     return kind
-  | ["intlUnicodeKeys"] => do
+  | ["intlUnicodeKeys"] | ["intlUnicodeKeysDifference"] => do
     guard (headerOK header)
     let .ok ts := IntlUnicodeKeys.lexAll body | none
     let xs ← IntlUnicodeKeys.parse ts

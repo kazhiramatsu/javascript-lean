@@ -789,7 +789,7 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "ermExceptions" ||
         profile === "regExpSearchTrace" ||
         profile === "harnessVerify" ||
-        profile === "intlUnicodeKeys" ||
+        profile === "intlUnicodeKeys" || profile === "intlUnicodeKeysDifference" ||
         profile === "stringIntrinsicCall" ||
         profile === "ermUse" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
