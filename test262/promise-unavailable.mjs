@@ -47,4 +47,6 @@ export const dictionaries = [
   ["allSettledKeyed/invoke-then-not-callable-reject.js","promiseDictionaryTypes",["await-dictionary"],["asyncHelpers.js"],["async"],"9ac629a988f62e1ec65d2ef67476481907e68ec30ed5a782a2531b7d03ac14f0"],
   ["allSettledKeyed/resolve-missing-reject-with-typeerror.js","promiseDictionaryTypes",["await-dictionary"],["asyncHelpers.js"],["async"],"3e7765a945af2456cd4b50aa35393fa9e8d539fcabf746377937a852e5af24b5"],
   ["allSettledKeyed/resolve-not-callable-reject-with-typeerror.js","promiseDictionaryTypes",["await-dictionary"],["asyncHelpers.js"],["async"],"3dbc25d4c2423141a1118a248cd3585ab111213aa10c1aa0bb7b09846b952f34"],
+  ["allKeyed/resolve-element-function-properties.js","promiseDictionaryElements",["await-dictionary","Reflect.construct"],["propertyHelper.js","isConstructor.js"],[],"5668cd84476836771f1a41242075801adebc8683bf6c3c47063586f41bef7f6a"],
+  ["allSettledKeyed/element-function-properties.js","promiseDictionaryElements",["await-dictionary","Reflect.construct"],["propertyHelper.js","isConstructor.js"],[],"7a22e3152787043b20c6d27324c1b6bf234f63ea48c34507922cb055e260a6b2"],
 ];

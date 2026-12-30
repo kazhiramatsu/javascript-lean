@@ -1564,6 +1564,8 @@
     "test/built-ins/Promise/allSettledKeyed/arg-not-object-reject.js",
     "test/built-ins/Promise/allSettledKeyed/invoke-then-not-callable-reject.js",
     "test/built-ins/Promise/allSettledKeyed/resolve-missing-reject-with-typeerror.js",
-    "test/built-ins/Promise/allSettledKeyed/resolve-not-callable-reject-with-typeerror.js"
+    "test/built-ins/Promise/allSettledKeyed/resolve-not-callable-reject-with-typeerror.js",
+    "test/built-ins/Promise/allKeyed/resolve-element-function-properties.js",
+    "test/built-ins/Promise/allSettledKeyed/element-function-properties.js"
   ]
 }

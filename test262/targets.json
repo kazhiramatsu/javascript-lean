@@ -50109,6 +50109,7 @@
   "promiseDictionaryGate": [],
   "promiseDictionaryAbrupt": [],
   "promiseDictionaryTypes": [],
+  "promiseDictionaryElements": [],
   "mathSumClose": [],
   "generatorResource": [
     "test/language/statements/using/initializer-disposed-at-end-of-generatorbody.js"
@@ -51664,5 +51665,13 @@
   ],
   "shadowEvalOther": [
     "test/built-ins/ShadowRealm/prototype/evaluate/throws-error-from-ctor-realm.js"
+  ],
+  "stringPatternDirect": [
+    "test/built-ins/String/prototype/match/S15.5.4.10_A1_T5.js",
+    "test/built-ins/String/prototype/search/S15.5.4.12_A1.1_T1.js",
+    "test/built-ins/String/prototype/search/S15.5.4.12_A1_T4.js",
+    "test/built-ins/String/prototype/search/S15.5.4.12_A1_T5.js",
+    "test/built-ins/String/prototype/search/S15.5.4.12_A1_T8.js",
+    "test/built-ins/String/prototype/search/S15.5.4.12_A1_T9.js"
   ]
 }
