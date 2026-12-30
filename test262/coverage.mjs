@@ -62,6 +62,7 @@ import { localeMinimizePath, intlLocaleLikelySite, intlLocaleLikelyMetadata } fr
 import { intlLocaleLegacySite, intlLocaleLegacyMetadata } from "./intl-locale-legacy.mjs";
 import { collatorResolutionSite, collatorResolutionProfile, intlCollatorKeysSite, intlCollatorKeysMetadata } from "./intl-collator-keys.mjs";
 import { intlLegacyMatchSite, intlLegacyMatchMetadata } from "./intl-legacy-match.mjs";
+import { intlCollatorSortSite, intlCollatorSortMetadata } from "./intl-collator-sort.mjs";
 import { intlDurationDigitalSite, intlDurationDigitalMetadata } from "./intl-duration-digital.mjs";
 import { numeralSite, numeralMetadata } from "./intl-numeral.mjs";
 import { catalogNumbers } from "./intl-catalog-numbers.mjs";
@@ -443,6 +444,7 @@ const measuredProfiles = [
   [intlLocaleLegacySite, ["intlLocaleLegacy"], intlLocaleLegacyMetadata, "localeLegacy"],
   [intlCollatorKeysSite, ["intlCollatorKeys","intlCollatorKeysCo","intlCollatorKeysTag","intlCollatorKeysUsage"], intlCollatorKeysMetadata, "collatorKeys"],
   [intlLegacyMatchSite, ["intlLegacyMatch"], intlLegacyMatchMetadata, "legacyMatchReads"],
+  [intlCollatorSortSite, ["intlCollatorSort","intlCollatorSortLocale"], intlCollatorSortMetadata, "collatorSorts"],
   [intlDurationDigitalSite, ["intlDurationDigital"], intlDurationDigitalMetadata, "durationDigital"],
   [numeralSite, ["intlNumeral"], numeralMetadata, "numeralData"],
   [catalogDisplaySite, ["intlCatalogDisplayHelper"], catalogDisplayMetadata, "catalogData"],
