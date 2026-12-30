@@ -47,6 +47,8 @@ def summaryAndTools:
   and .summary.prototypeTaintData == (.profiles.intlPrototypeTaint | {files,variants})
   and .summary.sanctionedFormatData == {files:1,variants:2}
   and .summary.sanctionedFormatData == (.profiles.intlSanctionedFormat | {files,variants})
+  and .summary.currencyBaseData == {files:2,variants:4}
+  and .summary.currencyBaseData == (.profiles.intlCurrencyBase | {files,variants})
   and .summary.numeralData == {files:6,variants:12}
   and .summary.numeralData.files == .profiles.intlNumeral.files
   and .summary.numeralData.variants == .profiles.intlNumeral.variants
@@ -1583,6 +1585,7 @@ def functionsAndEnvironments:
   and .profiles.intlNumberUnit.files >= 4 and .profiles.intlNumberUnit.variants == 2 * .profiles.intlNumberUnit.files
   and .profiles.intlSanctioned.files >= 1 and .profiles.intlSanctioned.variants == 2 * .profiles.intlSanctioned.files
   and .profiles.intlSanctionedFormat.files >= 1 and .profiles.intlSanctionedFormat.variants == 2 * .profiles.intlSanctionedFormat.files
+  and .profiles.intlCurrencyBase.files >= 2 and .profiles.intlCurrencyBase.variants == 2 * .profiles.intlCurrencyBase.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files
@@ -2041,6 +2044,7 @@ def callbacksAndDescriptors:
   and .profiles.stringRawAssign.files >= 1 and .profiles.stringRawAssign.variants == 2 * .profiles.stringRawAssign.files
   and .profiles.stringIteratorForeign.files >= 1 and .profiles.stringIteratorForeign.variants == 2 * .profiles.stringIteratorForeign.files
   and .profiles.stringPointApply.files >= 1 and .profiles.stringPointApply.variants == 2 * .profiles.stringPointApply.files
+  and .profiles.regExpPrototypeForeign.files >= 1 and .profiles.regExpPrototypeForeign.variants == 2 * .profiles.regExpPrototypeForeign.files
   and .profiles.descriptorFlow.files >= 18 and .profiles.descriptorFlow.variants == 2 * .profiles.descriptorFlow.files
   and .profiles.descriptorFlowHelper.files >= 14 and .profiles.descriptorFlowHelper.variants == 2 * .profiles.descriptorFlowHelper.files
   and .profiles.statementPair.files >= 32 and .profiles.statementPair.variants == 2 * .profiles.statementPair.files

@@ -70,6 +70,7 @@ import Test262RegExpRawUnits
 import Test262RegExpUnitEscape
 import Test262RegExpPointReference
 import Test262RegExpUGrammar
+import Test262RegExpPrototypeForeign
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -509,6 +510,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := RegExpUGrammar.lexAll body | none
     let p ← RegExpUGrammar.parse ts
     guard (RegExpUGrammar.check p)
+    return kind
+  | ["regExpPrototypeForeign"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpPrototypeForeign.lexAll body | none
+    let p ← RegExpPrototypeForeign.parse ts
+    guard (RegExpPrototypeForeign.check p)
     return kind
   | _ => none
 

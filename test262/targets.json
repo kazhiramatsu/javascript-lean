@@ -54809,5 +54809,12 @@
   ],
   "intlSanctionedFormat": [
     "test/intl402/NumberFormat/prototype/format/units.js"
+  ],
+  "intlCurrencyBase": [
+    "test/intl402/NumberFormat/test-option-currency.js",
+    "test/intl402/NumberFormat/throws-for-currency-style-without-currency-option.js"
+  ],
+  "regExpPrototypeForeign": [
+    "test/staging/sm/RegExp/prototype-different-global.js"
   ]
 }

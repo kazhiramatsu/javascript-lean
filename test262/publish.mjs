@@ -206,6 +206,10 @@ export function markdown(summary, series, pages) {
       "**" + format(summary.sanctionedFormatData.files) + " files** (" + format(summary.sanctionedFormatData.variants) +
       " variants) check all sanctioned unit pairs assuming that the default locale keeps the integer part intact and supplies a nonempty unit part. A separate formatToParts pass checks these assumptions.", "",
     ] : []),
+    ...(summary.currencyBaseData?.files ? [
+      "**" + format(summary.currencyBaseData.files) + " files** (" + format(summary.currencyBaseData.variants) +
+      " variants) check currency conversion and missing options with the native default locale restricted to the validated language-tag grammar.", "",
+    ] : []),
     ...(summary.numeralData?.files ? [
       "**" + format(summary.numeralData.files) + " files** (" + format(summary.numeralData.variants) +
       " variants) assume [English numbering data](../../test262/README.md#english-numbering-data). " +
