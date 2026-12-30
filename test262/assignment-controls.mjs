@@ -180,6 +180,7 @@ export function compareAssignments(harness) {
     ["Test262StringMutationChain", 6], ["Test262StringMutationEdit", 6],
     ["Test262StringSurfaceKeys", 4], ["Test262StringSurfaceValue", 8], ["Test262StringSurfaceHelperFlags", 5], ["Test262StringSurfaceHelperProbe", 5],
     ["Test262StringIntrinsicTest", 4],
+    ["Test262StringReplaceThisOrdinary", 3], ["Test262StringReplaceThisWrong", 3],
     ["Test262StringWithWith", 3], ["Test262StringWithBad", 4],
     ["Test262StringGateCall", 5], ["Test262StringGateConstruct", 5],
     ["Test262StringHintValue", 6], ["Test262StringHintCaught", 4],
@@ -457,7 +458,7 @@ export function compareAssignments(harness) {
         : file.startsWith("Test262RegExpStatement") ? "statement"
         : ["Test262RegExpGlobalPrintSupply","Test262RegExpGlobalPrintBad"].includes(file) ? "storePrint"
         : (file === "Test262FunctionThisForeign" || file === "Test262ForwardFailureRealm" || file.startsWith("Test262IteratorGuestHelper") || file.startsWith("Test262IteratorGuestLazy") || file.startsWith("Test262IteratorForeignWrapper") || file.startsWith("Test262IteratorRealmResult") || file.startsWith("Test262IteratorRealmError") || file.startsWith("Test262ThrowerRealm") || file.startsWith("Test262RegexpFlagRealm") || file.startsWith("Test262RegExpSplitForeign")) ? "realm" : String(compare);
-      const mode = file === "Test262FunctionThisStrict" ? "strict" : file.startsWith("Test262StringWith") ||
+      const mode = file === "Test262FunctionThisStrict" ? "strict" : file.startsWith("Test262StringReplaceThis") || file.startsWith("Test262StringWith") ||
         (file.startsWith("Test262ForwardReceiver") && file.endsWith("Sloppy")) ? "sloppy" : "both";
       cases.push([null, id, helpers, source, valid, mode]);
     }

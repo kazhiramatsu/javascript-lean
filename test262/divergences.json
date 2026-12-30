@@ -1594,6 +1594,27 @@
     "test/built-ins/Promise/allKeyed/reject-last.js",
     "test/built-ins/Promise/allKeyed/reject-second.js",
     "test/built-ins/Promise/allKeyed/key-order-preserved.js",
-    "test/built-ins/Promise/allSettledKeyed/key-order-preserved.js"
+    "test/built-ins/Promise/allSettledKeyed/key-order-preserved.js",
+    "test/built-ins/Promise/allKeyed/arg-is-function.js",
+    "test/built-ins/Promise/allKeyed/getownproperty-not-enumerable.js",
+    "test/built-ins/Promise/allKeyed/getownproperty-returns-undefined.js",
+    "test/built-ins/Promise/allKeyed/non-enumerable-properties-only.js",
+    "test/built-ins/Promise/allKeyed/symbol-keys.js",
+    "test/built-ins/Promise/allSettledKeyed/arg-is-function.js",
+    "test/built-ins/Promise/allSettledKeyed/getownproperty-not-enumerable.js",
+    "test/built-ins/Promise/allSettledKeyed/getownproperty-returns-undefined.js",
+    "test/built-ins/Promise/allSettledKeyed/non-enumerable-properties-only.js",
+    "test/built-ins/Promise/allSettledKeyed/symbol-keys.js",
+    "test/built-ins/Promise/allKeyed/get-value-not-called-for-non-enumerable.js",
+    "test/built-ins/Promise/allKeyed/non-enumerable-properties-ignored.js",
+    "test/built-ins/Promise/allKeyed/prototype-keys-ignored.js",
+    "test/built-ins/Promise/allKeyed/resolves-empty-object.js",
+    "test/built-ins/Promise/allSettledKeyed/get-value-not-called-for-non-enumerable.js",
+    "test/built-ins/Promise/allSettledKeyed/non-enumerable-properties-ignored.js",
+    "test/built-ins/Promise/allSettledKeyed/prototype-keys-ignored.js",
+    "test/built-ins/Promise/allSettledKeyed/resolved-all-fulfilled.js",
+    "test/built-ins/Promise/allSettledKeyed/resolved-all-mixed.js",
+    "test/built-ins/Promise/allSettledKeyed/resolved-all-rejected.js",
+    "test/built-ins/Promise/allSettledKeyed/resolves-empty-object.js"
   ]
 }
