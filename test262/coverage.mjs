@@ -235,8 +235,11 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     if (shadowFeature(proof.profile) || shadowRealmProfile(row.path)) shadowRealmMetadata(row,proof.profile);
     if (immutableFeature(proof.profile) || typedImmutableProfile(row.path)) typedImmutableMetadata(row,proof.profile);
     if (intlOptionRoute(row.path) || intlPluralProfile(proof.profile) || kernelLocale(proof.profile)) {
-      assert.ok(intlPluralProfile(proof.profile),row.path);
       intlOptionMetadata(row,proof.profile);
+      // Locale inputs have only a kernel receipt. PluralRules inputs
+      // also need the native observation with the separately pinned Node.
+      if (kernelLocale(proof.profile)) assert.ok(kernelOnly.includes(proof),row.path);
+      else assert.ok(intlPluralProfile(proof.profile) && proofs.includes(proof),row.path);
     }
     if (upsertProfile(proof.profile) || upsertPath(row.path)) upsertMetadata(row,proof.profile);
     if (temporalProfile(proof.profile) || row.path.startsWith("test/built-ins/Temporal/") ||
