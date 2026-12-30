@@ -381,6 +381,7 @@ const groups = {
   ReplayTemporalNudgeLimit: ["TemporalNudgeLimit"],
   ReplayTemporalLargeShift: ["TemporalLargeShift"],
   ReplayTemporalShiftSeries: ["TemporalShiftSeries"],
+  ReplayTemporalSpanSeries: ["TemporalSpanSeries"],
   ReplayTemporalPrecision: ["TemporalPrecision","TemporalPrecisionHelper","TemporalPrecisionCompare"],
   ReplayGlobalVisibility: ["GlobalVisibility","GlobalVisibilityEval"],
   ReplayIteratorZipBasic: ["IteratorZipBasic"],

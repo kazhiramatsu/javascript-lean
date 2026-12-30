@@ -961,6 +961,7 @@ def classesAndIterators:
   and .profiles.temporalNudgeLimit.files >= 6 and .profiles.temporalNudgeLimit.variants == 2 * .profiles.temporalNudgeLimit.files
   and .profiles.temporalLargeShift.files >= 6 and .profiles.temporalLargeShift.variants == 2 * .profiles.temporalLargeShift.files
   and .profiles.temporalShiftSeries.files >= 36 and .profiles.temporalShiftSeries.variants == 2 * .profiles.temporalShiftSeries.files
+  and .profiles.temporalSpanSeries.files >= 48 and .profiles.temporalSpanSeries.variants == 2 * .profiles.temporalSpanSeries.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
   and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
   and .profiles.temporalPrecisionHelper.files >= 111 and .profiles.temporalPrecisionHelper.variants == 2 * .profiles.temporalPrecisionHelper.files
