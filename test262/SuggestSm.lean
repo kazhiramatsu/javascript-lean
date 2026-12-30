@@ -29,6 +29,19 @@ import Test262SmStrictSyntax
 import Test262SmStrictControl
 import Test262SmStrictFormals
 import Test262SmStrictLegacy
+import Test262SmStrictPrologue
+import Test262SmStrictStatement
+import Test262SmStrictProperties
+import Test262SmStrictArray
+import Test262SmStrictShrink
+import Test262SmStrictWrites
+import Test262SmStrictLast
+import Test262SmStrictFrozen
+import Test262SmStrictReceiver
+import Test262SmStrictSlots
+import Test262SmStrictPut
+import Test262SmStrictGet
+import Test262SmStrictMethod
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -235,6 +248,102 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := SmStrictLegacy.lex body | none
     let p ← SmStrictLegacy.parse ts
     guard (SmStrictLegacy.approved p)
+    return kind
+  | ["smStrictPrologue"] => do
+    guard (headerOK header)
+    let .ok ts := SmStrictPrologue.lex body | none
+    let p ← SmStrictPrologue.parse ts
+    guard (SmStrictPrologue.approved false p)
+    return kind
+  | ["smStrictPrologueSloppy"] => do
+    guard (headerOK header)
+    let .ok ts := SmStrictPrologue.lex body | none
+    let p ← SmStrictPrologue.parse ts
+    guard (SmStrictPrologue.approved true p)
+    return kind
+  | ["smStrictStatement"] => do
+    guard (headerOK header)
+    let .ok ts := SmStrictStatement.lex body | none
+    let p ← SmStrictStatement.parse ts
+    guard (SmStrictStatement.approved p)
+    return kind
+  | ["smStrictProperties"] => do
+    guard (headerOK header)
+    let .ok ts := SmStrictProperties.lex body | none
+    let p ← SmStrictProperties.parse ts
+    guard (SmStrictProperties.approved p)
+    return kind
+  | ["smStrictArray"] => do
+    guard (headerOK header)
+    let .ok ts := SmStrictArray.lex body | none
+    let p ← SmStrictArray.parse ts
+    guard (SmStrictArray.approved p)
+    return kind
+  | ["smStrictShrink"] => do
+    guard (headerOK header)
+    let .ok ts := SmStrictShrink.lex body | none
+    let p ← SmStrictShrink.parse ts
+    guard (SmStrictShrink.approved p)
+    return kind
+  | ["smStrictWrites"] => do
+    guard (headerOK header)
+    let .ok ts := SmStrictWrites.lex body | none
+    let p ← SmStrictWrites.parse ts
+    guard (SmStrictWrites.approved p)
+    return kind
+  | ["smStrictLast"] => do
+    guard (headerOK header)
+    let .ok ts := SmStrictLast.lex body | none
+    let p ← SmStrictLast.parse ts
+    guard (SmStrictLast.approved p)
+    return kind
+  | ["smStrictFrozen"] => do
+    guard (headerOK header)
+    let .ok ts := SmStrictFrozen.lex body | none
+    let p ← SmStrictFrozen.parse ts
+    guard (SmStrictFrozen.approved p)
+    return kind
+  | ["smStrictReceiver"] => do
+    guard (headerOK header)
+    let .ok ts := SmStrictReceiver.lex body | none
+    let p ← SmStrictReceiver.parse ts
+    guard (SmStrictReceiver.approved false p && SmStrictReceiver.approved true p)
+    return kind
+  | ["smStrictReceiverSloppy"] => do
+    guard (headerOK header)
+    let .ok ts := SmStrictReceiver.lex body | none
+    let p ← SmStrictReceiver.parse ts
+    guard (SmStrictReceiver.approved false p)
+    return kind
+  | ["smStrictSlots"] => do
+    guard (headerOK header)
+    let .ok ts := SmStrictSlots.lex body | none
+    let p ← SmStrictSlots.parse ts
+    guard (SmStrictSlots.approved p)
+    return kind
+  | ["smStrictPut"] => do
+    guard (headerOK header)
+    let .ok ts := SmStrictPut.lex body | none
+    let p ← SmStrictPut.parse ts
+    guard (SmStrictPut.approved false p && SmStrictPut.approved true p)
+    return kind
+  | ["smStrictPutSloppy"] => do
+    guard (headerOK header)
+    let .ok ts := SmStrictPut.lex body | none
+    let p ← SmStrictPut.parse ts
+    guard (SmStrictPut.approved false p)
+    return kind
+  | ["smStrictGet"] => do
+    guard (headerOK header)
+    let .ok ts := SmStrictGet.lex body | none
+    let p ← SmStrictGet.parse ts
+    guard (SmStrictGet.approved p)
+    return kind
+  | ["smStrictMethod"] => do
+    guard (headerOK header)
+    let .ok ts := SmStrictMethod.lex body | none
+    let p ← SmStrictMethod.parse ts
+    guard (SmStrictMethod.approved false p && SmStrictMethod.approved true p)
     return kind
   | _ => none
 

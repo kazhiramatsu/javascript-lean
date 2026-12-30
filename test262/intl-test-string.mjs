@@ -68,7 +68,7 @@ function schedule([key,values,fallback,spec]) {
   return list;
 }
 
-function traceInvocation(ctx,path,helper,self,args,Ctor,current,seen) {
+export function traceInvocation(ctx,path,helper,self,args,Ctor,current,seen) {
   const [key,values,fallback,spec] = current;
   assert.equal(args.length,spec ? 6 : 5,path);
   assert.equal(args[0],Ctor,path);

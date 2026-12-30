@@ -26,6 +26,14 @@ import Test262IntlDurationReject
 import Test262IntlDurationTime
 import Test262IntlDurationMixed
 import Test262IntlDurationSplit
+import Test262IntlDurationStyles
+import Test262IntlDurationOpts
+import Test262IntlDurationPattern
+import Test262IntlDurationPatternParts
+import Test262IntlDurationClock
+import Test262IntlDurationZero
+import Test262IntlDurationDigital
+import Test262IntlDurationTemporal
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -228,6 +236,68 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlDurationSplit.lexAll body | none
     let xs ← IntlDurationSplit.parse ts
     guard (IntlDurationSplit.verify xs)
+    return kind
+  | ["intlDurationStyles"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDurationStyles.lexAll body | none
+    let xs ← IntlDurationStyles.parse ts
+    guard (IntlDurationStyles.verify false xs)
+    return kind
+  | ["intlDurationStylesKeys"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDurationStyles.lexAll body | none
+    let xs ← IntlDurationStyles.parse ts
+    guard (IntlDurationStyles.verify true xs)
+    return kind
+  | ["intlDurationOpts"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDurationOpts.lexAll body | none
+    let xs ← IntlDurationOpts.parse ts
+    guard (IntlDurationOpts.verify xs)
+    return kind
+  | ["intlDurationPattern"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDurationPattern.lexAll body | none
+    let xs ← IntlDurationPattern.parse ts
+    guard (IntlDurationPattern.verify xs)
+    return kind
+  | ["intlDurationPatternParts"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDurationPatternParts.lexAll body | none
+    let xs ← IntlDurationPatternParts.parse ts
+    guard (IntlDurationPatternParts.verify xs)
+    return kind
+  | ["intlDurationClock"] | ["intlDurationPrecision"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDurationClock.lexAll body | none
+    let xs ← IntlDurationClock.parse ts
+    let precise := match xs.config with | .precise => true | _ => false
+    guard (precise == (kind == "intlDurationPrecision"))
+    guard (IntlDurationClock.verify xs)
+    return kind
+  | ["intlDurationZero"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDurationZero.lexAll body | none
+    let xs ← IntlDurationZero.parse ts
+    guard (IntlDurationZero.verify xs)
+    return kind
+  | ["intlDurationDigital"] | ["intlDurationSeparator"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDurationDigital.lexAll body | none
+    let xs ← IntlDurationDigital.parse ts
+    guard (IntlDurationDigital.verify xs)
+    return kind
+  | ["intlDurationTemporal"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDurationTemporal.lexAll body | none
+    let xs ← IntlDurationTemporal.parse ts
+    guard (IntlDurationTemporal.verify false xs)
+    return kind
+  | ["intlDurationTemporalParts"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDurationTemporal.lexAll body | none
+    let xs ← IntlDurationTemporal.parse ts
+    guard (IntlDurationTemporal.verify true xs)
     return kind
   | ["intlIgnored"] => do
     guard (headerOK header)

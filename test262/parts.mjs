@@ -926,6 +926,7 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "smIterationGc" ||
         profile === "intlDurationTime" ||
         profile === "temporalDisplayRound" ||
+        profile === "stringReplaceMath" ||
         profile === "smInnerCaller" ||
         profile === "regExpDuckSearch" ||
         profile === "intlDurationMixed" ||
@@ -938,6 +939,38 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "regExpExecOrder" ||
         profile === "smStrictLegacy" ||
         profile === "temporalNudgeLimit" ||
+        profile === "smStrictPrologue" || profile === "smStrictPrologueSloppy" ||
+        profile === "smStrictStatement" ||
+        profile === "temporalLargeShift" ||
+        profile === "intlDurationStyles" || profile === "intlDurationStylesKeys" ||
+        profile === "stringPointBulk" ||
+        profile === "smStrictProperties" ||
+        profile === "intlDurationOpts" ||
+        profile === "temporalShiftSeries" ||
+        profile === "stringSplitEval" ||
+        profile === "intlDurationPattern" ||
+        profile === "smStrictArray" ||
+        profile === "smStrictShrink" ||
+        profile === "stringBraced" ||
+        profile === "intlDurationPatternParts" ||
+        profile === "smStrictWrites" ||
+        profile === "regExpBraced" ||
+        profile === "intlDurationClock" || profile === "intlDurationPrecision" ||
+        profile === "smStrictLast" ||
+        profile === "intlDurationZero" ||
+        profile === "temporalSpanSeries" ||
+        profile === "smStrictFrozen" ||
+        profile === "smStrictReceiver" || profile === "smStrictReceiverSloppy" ||
+        profile === "intlDurationDigital" || profile === "intlDurationSeparator" ||
+        profile === "temporalRelativeRound" ||
+        profile === "smStrictSlots" ||
+        profile === "regExpSplitTrace" ||
+        profile === "smStrictPut" || profile === "smStrictPutSloppy" ||
+        profile === "intlDurationTemporal" || profile === "intlDurationTemporalParts" ||
+        profile === "regExpReplaceTrace" ||
+        profile === "smStrictGet" ||
+        profile === "smStrictMethod" ||
+        profile === "temporalHalfPoint" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;

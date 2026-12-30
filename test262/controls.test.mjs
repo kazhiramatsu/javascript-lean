@@ -19,6 +19,7 @@ import { coverage, history, queue } from "./coverage.mjs";
 import { arrayInitializer, disagreements, observe, observeDisagreement, receipts, route, scanCandidates } from "./check.mjs";
 import { Script } from "node:vm";
 import { relativePhrasesDelta } from "./intl-relative-phrases.mjs";
+import { unobservedDiagnosticModes, observeDiagnosticSelection } from "./diagnostics.mjs";
 import findings from "./diagnostics.json" with { type: "json" };
 import { realmInventory, compareRealmNames, intrinsicInventory, compareIntrinsicNames, scriptContext, detachHost, foreignArrayHost } from "./realm.mjs";
 import { proxyWithDiagnostics, proxyWithProfile } from "./proxy-with.mjs";
@@ -114,6 +115,60 @@ test("harness self-tests bind both helpers, the original and the required modes"
   assert.throws(()=>requireAssertionHelpers(new Map([["assert.js",""],["sta.js",""]])),
     /unexpected assertion helper assert/);
   assert.throws(()=>observe({row,source:"assert(true);",profile},new Map()));
+});
+
+test("braced regexp eval requires the correct file and array harness", () => {
+  const profile="regExpBraced";
+  const files=[
+    ["test/staging/sm/RegExp/unicode-braced.js","2b147b9784c0818c30aebf65af02898dd5adb330a87d0097deb09564a53e8d75"],
+    ["test/staging/sm/RegExp/unicode-class-braced.js","5499704c0db7568909ce1d55e2d8f2d18b9e18fdf6f4d6eff7be271116d3a8c8"],
+  ];
+  for(const [path,digest] of files) {
+    const row={path,sha256:digest,phase:"positive",type:null,flags:[],features:[],
+      includes:["compareArray.js"],harness:["assert.js","sta.js","compareArray.js"],modes:["sloppy","strict"]};
+    assert.equal(compileProfile(profile),true);
+    route(row,profile);
+    const source="new RegExp('a')";
+    for(const change of [{path:files.find(([k])=>k!==path)[0]},{includes:[]},
+        {sha256:sha256(source)},{harness:["assert.js","sta.js"]},{modes:["sloppy"]}]) {
+      assert.throws(()=>route({...row,...change},profile));
+      assert.throws(()=>constructorScript({...row,...change},profile,source));
+    }
+    assert.throws(()=>constructorScript(row,profile,source));
+    assert.throws(()=>route(row,"stringBraced"));
+  }
+});
+
+test("braced escape eval checks the complete source before parsing individual expressions", () => {
+  const profile="stringBraced", path="test/staging/sm/String/unicode-braced.js";
+  const source='eval("x.split()");';
+  const row={path,sha256:"8c53e10a53448a4026e721b49cb35775c399f010e32d2a53b35deac116124722",
+    phase:"positive",type:null,flags:[],features:[],includes:[],harness:["assert.js","sta.js"],modes:["sloppy","strict"]};
+  assert.equal(compileProfile(profile),true);
+  route(row,profile);
+  for (const change of [{path:path+"x"},{sha256:sha256(source)},{flags:["noStrict"]},{features:["regexp"]},
+    {harness:["assert.js"]},{modes:["strict"]}]) {
+    assert.throws(()=>route({...row,...change},profile));
+    assert.throws(()=>constructorScript({...row,...change},profile,source));
+  }
+  assert.throws(()=>constructorScript(row,profile,source));
+  assert.equal(constructorScript(row,"stringPointBulk",source),false);
+});
+
+test("split eval checks the complete source before parsing individual expressions", () => {
+  const profile="stringSplitEval", path="test/staging/sm/String/split-xregexp.js";
+  const source='eval("x.split()");';
+  const row={path,sha256:"ed619de2714425b88ce69a9fdab0d0dcb3b0e89e5d28d6411eb6058543215f56",
+    phase:"positive",type:null,flags:[],features:[],includes:[],harness:["assert.js","sta.js"],modes:["sloppy","strict"]};
+  assert.equal(compileProfile(profile),true);
+  route(row,profile);
+  for (const change of [{path:path+"x"},{sha256:sha256(source)},{flags:["noStrict"]},{features:["regexp"]},
+    {harness:["assert.js"]},{modes:["strict"]}]) {
+    assert.throws(()=>route({...row,...change},profile));
+    assert.throws(()=>constructorScript({...row,...change},profile,source));
+  }
+  assert.throws(()=>constructorScript(row,profile,source));
+  assert.equal(constructorScript(row,"stringPointBulk",source),false);
 });
 
 test("a RegExp factory payload alone cannot enable string compilation", () => {
@@ -451,7 +506,7 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
       return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],modes:["sloppy","strict"],
         features,includes,harness:[...row.harness,...includes]}];
     }
-    if (f.profile === "smInnerCaller") {
+    if (f.profile === "smInnerCaller" || f.profile === "stringReplaceMath") {
       const includes=[], features=[];
       return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],modes:["sloppy","strict"],
         features,includes,harness:[...row.harness,...includes]}];
@@ -677,7 +732,16 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.divergences.files, 0);
   assert.equal(summary.moduleOutcomes.positive.diagnostics,1);
   assert.equal(summary.moduleOutcomes.positive.matched,0);
-  assert.deepEqual(summary.findings, { files: 495, variants: 937 });
+  assert.deepEqual(summary.findings, { files: 496, variants: 939 });
+  assert.equal(summary.pending["Swallowed assertion"],1);
+  const omitted=reports.filter(f=>f.profile==="stringReplaceMath");
+  assert.equal(omitted.length,1);
+  assert.equal(unobservedDiagnosticModes(reports),2);
+  const isolated=omitted.map(({profile,path})=>({
+    row:files.get(path), profile, get source(){throw new Error("unexpected engine attempt");}
+  }));
+  assert.equal(unobservedDiagnosticModes(isolated),2);
+  assert.equal(observeDiagnosticSelection(isolated,new Map()),0);
   checkDiagnosticTotals(summary.pending);
   assert.equal(summary.pending["Proposal difference"], 139);
   assert.equal(summary.pending["Implementation-defined rendering"], 28);
@@ -852,7 +916,8 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(notes.split("The negative length built from Math.pow(2, 32) must convert to length zero. A positive length would visit the throwing getter at index 0.").length-1,1);
   assert.equal(notes.split("The test assumes that raising 2 to the 32nd power returns 4294967296. At the preceding binary64 value, subtracting one produces a noninteger that fails duration validation.").length-1,1);
   assert.equal(notes.split("Legacy caller access reveals the first async function in sloppy mode. Its failed assertion rejects the first promise. Strict Script evaluation produces two unhandled TypeErrors.").length-1,1);
-  for (const item of reports.filter(f=>f.profile === "smInnerCaller" || f.profile === "intlDurationPower" || f.profile === "numericPower" || f.profile === "intlCanonicalPower")) {
+  assert.equal(notes.split("The replacement would contain 2^35 UTF-16 units. With exact Math.pow the test expects 2^36 and catches its own failed assertion. These two modes have Lean diagnostics only. No engine allocation is attempted.").length-1,1);
+  for (const item of reports.filter(f=>f.profile === "stringReplaceMath" || f.profile === "smInnerCaller" || f.profile === "intlDurationPower" || f.profile === "numericPower" || f.profile === "intlCanonicalPower")) {
     const base=files.get(item.path);
     assert.throws(()=>route(base,"arrayJoinGrowth"),/diagnostic cannot receive coverage/);
     for (const patch of [{features:["Temporal"]},{includes:["not-a-helper.js"]},{sha256:""},{modes:["sloppy"]},{flags:["generated"]},{harness:[]}]) {
