@@ -28527,7 +28527,8 @@
     "test/built-ins/String/prototype/startsWith/searchstring-not-found-with-position.js",
     "test/built-ins/String/prototype/startsWith/searchstring-not-found-without-position.js",
     "test/built-ins/String/prototype/startsWith/this-is-null-throws.js",
-    "test/built-ins/String/prototype/startsWith/this-is-undefined-throws.js"
+    "test/built-ins/String/prototype/startsWith/this-is-undefined-throws.js",
+    "test/staging/sm/String/15.5.4.7.js"
   ],
   "dynamicLeaf": [
     "test/language/expressions/dynamic-import/syntax/valid/nested-block-import-attributes-trailing-comma-first.js",
@@ -54114,5 +54115,43 @@
   ],
   "regExpLineTable": [
     "test/staging/sm/RegExp/7.8.5-01.js"
+  ],
+  "harnessProbe": [
+    "test/harness/propertyhelper-verifyconfigurable-configurable-object.js",
+    "test/harness/propertyhelper-verifyconfigurable-not-configurable.js",
+    "test/harness/propertyhelper-verifyenumerable-not-enumerable-symbol.js",
+    "test/harness/propertyhelper-verifyenumerable-not-enumerable.js",
+    "test/harness/propertyhelper-verifynotconfigurable-configurable.js",
+    "test/harness/propertyhelper-verifynotenumerable-enumerable-symbol.js",
+    "test/harness/propertyhelper-verifynotenumerable-enumerable.js",
+    "test/harness/propertyhelper-verifynotwritable-not-writable-strict.js",
+    "test/harness/propertyhelper-verifynotwritable-writable.js",
+    "test/harness/propertyhelper-verifywritable-array-length.js",
+    "test/harness/propertyhelper-verifywritable-not-writable.js",
+    "test/harness/propertyhelper-verifywritable-writable.js"
+  ],
+  "stringNormalMethod": [
+    "test/staging/sm/String/normalize-generic.js",
+    "test/staging/sm/String/normalize-parameter.js",
+    "test/staging/sm/String/normalize-rope.js"
+  ],
+  "asyncErmDiscard": [
+    "test/staging/explicit-resource-management/async-disposal-from-sync-method-returning-a-promise.js"
+  ],
+  "ermSync": [
+    "test/staging/explicit-resource-management/disposable-stack-move.js",
+    "test/staging/explicit-resource-management/using-with-null-or-undefined.js"
+  ],
+  "intlConstructorLocales": [
+    "test/intl402/DurationFormat/constructor-locales-valid.js",
+    "test/intl402/ListFormat/constructor/constructor/locales-valid.js",
+    "test/intl402/RelativeTimeFormat/constructor/constructor/locales-valid.js",
+    "test/intl402/Segmenter/constructor/constructor/locales-valid.js"
+  ],
+  "stringNormalArgument": [
+    "test/staging/sm/String/normalize-form-non-atom.js"
+  ],
+  "ermAdopt": [
+    "test/staging/explicit-resource-management/disposable-stack-adopt-and-defer.js"
   ]
 }

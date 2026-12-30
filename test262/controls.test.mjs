@@ -49,6 +49,18 @@ test("the RegExp escape table cannot run with a changed host or script", () => {
   assert.throws(()=>route({...row,features:["Reflect"]},profile));
 });
 
+test("property probes pin the key, features, modes and ordered helpers", () => {
+  const profile = "harnessProbe", path = "test/harness/propertyhelper-verifyenumerable-not-enumerable-symbol.js";
+  const row = {path,sha256:"5c503fbc3e68237c1b5f6a3f3134f7c86d21c0e21dcd90c5e87586f8398b6992",
+    features:["Symbol"],flags:[],includes:["propertyHelper.js"],
+    harness:["assert.js","sta.js","propertyHelper.js"],modes:["sloppy","strict"],phase:"positive",type:null};
+  route(row,profile);
+  for (const change of [{sha256:""},{modes:["strict"]},{features:[]},{flags:["noStrict"]},
+    {harness:["assert.js","sta.js"]},{includes:[]},{path:path.replace("-symbol","")}])
+    assert.throws(()=>route({...row,...change},profile));
+  assert.throws(()=>observe({row,source:"verifyEnumerable({}, 'a');",profile},new Map()));
+});
+
 test("array assertion clients require compareArray.js and the exact feature set", () => {
   const profile = "harnessArray", path = "test/harness/compare-array-message.js";
   const row = {path,sha256:"d1a4ca5cd9c76420131acbeff537af6680295a30fa1294e85db259143b5d0f47",

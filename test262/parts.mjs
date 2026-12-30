@@ -777,6 +777,13 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "intlSubclassMethod" ||
         profile === "harnessArray" ||
         profile === "regExpLineTable" ||
+        profile === "harnessProbe" ||
+        profile === "stringNormalMethod" ||
+        profile === "asyncErmDiscard" ||
+        profile === "ermSync" ||
+        profile === "intlConstructorLocales" ||
+        profile === "stringNormalArgument" ||
+        profile === "ermAdopt" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;

@@ -59,6 +59,21 @@ test("derived sort compares the same locale settings in both modes", () => {
   assert.throws(()=>route({...row,includes:[]},profile));
 });
 
+test("constructor locale data count binds the service, profile and features", () => {
+  const profile = "intlConstructorLocales";
+  const path = "test/intl402/Segmenter/constructor/constructor/locales-valid.js";
+  const sha256 = "b251beefe9f9ab299820090bede72f096ae1bbc89851575114d941c22bb4b2c3";
+  const row = {path,sha256,flags:[],features:["Intl.Segmenter","Array.prototype.includes"],includes:[],
+    harness:["assert.js","sta.js"],phase:"positive",type:null,modes:["sloppy","strict"]};
+  route(row,profile);
+  const inventory = {files:new Map([[path,row]]),read:()=>"/*---*/0;"};
+  const proof = {path,profile,sha256,modes:row.modes};
+  assert.deepEqual(coverage(inventory,[proof]).summary.constructorLocaleData,{files:1,variants:2});
+  assert.throws(()=>coverage(inventory,[{...proof,profile:"positive"}]));
+  assert.throws(()=>route({...row,features:["Intl.Segmenter"]},profile));
+  assert.throws(()=>route({...row,sha256:""},profile));
+});
+
 test("subclass result stability excludes the structural Locale check", () => {
   for (const [service,sha256] of [
     ["Locale","8fcd38fa11710ee9f989e20073c352c2c2b916c0b50cea078a6b56c1addb146c"],
