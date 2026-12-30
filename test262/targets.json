@@ -56330,5 +56330,18 @@
   ],
   "smMethodYield": [
     "test/staging/sm/class/methDefnGen.js"
+  ],
+  "dateTextBrand": [
+    "test/staging/sm/Date/toString-generic.js"
+  ],
+  "temporalMonthOverflow": [
+    "test/built-ins/Temporal/PlainDate/prototype/add/overflow-adding-months-to-max-year.js",
+    "test/built-ins/Temporal/PlainDate/prototype/subtract/overflow-subtracting-months-from-min-year.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/add/overflow-adding-months-to-max-year.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/subtract/overflow-subtracting-months-from-min-year.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/add/overflow-adding-months-to-max-year.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/add/throws-if-year-outside-valid-iso-range.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/subtract/overflow-subtracting-months-from-min-year.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/subtract/throws-if-year-outside-valid-iso-range.js"
   ]
 }

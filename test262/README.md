@@ -1116,6 +1116,8 @@ The [Date text wrapper proofs](../lean/Test262DateWrappedText.lean) follow a fre
 
 The [Date prototype chain](../lean/Test262DatePrototypeRoot.lean) uses `OrdinaryHasInstance` plus the inherited `Object.prototype.__proto__` getter. The receiver is `Date.prototype` and the getter returns `Object.prototype`. The proof also rules out self-membership for a closed acyclic chain.
 
+The [Date receiver checks](../lean/Test262DateTextBrand.lean) prove that 13 incompatible values cause `Date.prototype.toString` to throw. A proxy wrapping a valid Date does not acquire the target's time slot, for any admissible clock value.
+
 The [legacy Date year model](../lean/ObjectDateLegacyYear.lean) captures the time slot before argument conversion. A successful setYear overwrites a nested setTime. Abrupt conversion preserves its effects. The [year](../lean/Test262AnnexDateYear.lean) and [reentrant setter](../lean/Test262AnnexDateHook.lean) scripts require UTC. The [throwing conversions](../lean/Test262AnnexDateThrow.lean) are independent of the local time zone.
 
 The [legacy Date receiver checks](../lean/Test262AnnexDateBrand.lean) require an internal DateValue slot before any getYear or setYear operation. Each failed call produces a fresh TypeError and leaves the installed methods in place.
@@ -1161,6 +1163,8 @@ The [month code input proofs](../lean/Test262TemporalMonthType.lean) follow the 
 The [Gregorian option proofs](../lean/Test262TemporalCalendarCoercion.lean) retain the calendar slot through all seven failing `calendarName` conversions and the successful `toString` observer. The reply determines the annotation on the exact result, including the reference year or day for partial dates. The host must supply the Gregorian calendar.
 
 The [rounding increment conversion proofs](../lean/Test262TemporalRoundCoercion.lean) follow all seven inputs to `round`. They prove the early stops, both successful increments and the returned field vectors or BigInt epochs. Duration reads `largestUnit` and `relativeTo` before `roundingIncrement`. Only successful conversions reach `roundingMode` and `smallestUnit`.
+
+The [month overflow proofs](../lean/Test262TemporalMonthOverflow.lean) balance the calendar month, constrain the day, add weeks and days, and test the resulting epoch at noon. They distinguish invalid YearMonth units from an out-of-range first day. The second assertion reuses the first duration and negates it in the same heap.
 
 The [precision option proofs](../lean/Test262TemporalPrecisionCall.lean) cover `since` and `until` for six ISO or UTC families. They distinguish omitted and undefined options from literals and arrow functions. [Increment validation](../lean/ObjectTemporalPrecisionStep.lean) truncates the binary64 value before checking divisibility. Calendar units with an increment of one use the calendar difference model. Larger increments use an exact scale or a short sequence of whole months. Each comparison runs on the heap returned by the preceding one. In a separate realm, [the observer](temporal-precision.mjs) records fresh duration identities, option shapes and the asserted fields.
 

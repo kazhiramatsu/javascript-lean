@@ -182,6 +182,7 @@ import { monthPrioritySite } from "./temporal-month-priority.mjs";
 import { monthTypeSite } from "./temporal-month-type.mjs";
 import { calendarCoercionSite } from "./temporal-calendar-coercion.mjs";
 import { roundCoercionSite } from "./temporal-round-coercion.mjs";
+import { monthOverflowSite } from "./temporal-month-overflow.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -7554,8 +7555,18 @@ const modules = [
   "Test262SmMethodGrammarScan", "Test262SmMethodGrammarPhase", "Test262SmMethodGrammar",
   "Test262SmMethodYieldRead", "Test262SmMethodYieldSlot", "Test262SmMethodYieldBody",
   "Test262SmMethodYieldHistory", "Test262SmMethodYieldCalls", "Test262SmMethodYield",
+  "Test262DateTextBrandSetup", "Test262DateTextBrandReceivers", "Test262DateTextBrandEffects",
+  "Test262DateTextBrandIterator", "Test262DateTextBrandRead", "Test262DateTextBrandRun",
+  "Test262DateTextBrand",
+  "ObjectTemporalMonthOverflowLimit", "ObjectTemporalMonthOverflowFailure",
+  "Test262TemporalMonthOverflowRead", "Test262TemporalMonthOverflowDuration",
+  "Test262TemporalMonthOverflowInvoke", "Test262TemporalMonthOverflowRun",
+  "Test262TemporalMonthOverflow",
 ];
 const checks = [
+  "Test262TemporalMonthOverflowTests",
+  "Test262DateTextBrandAudit", "Test262DateTextBrandOrdinary", "Test262DateTextBrandWrong",
+  "Test262DateTextBrandBoundary",
   "Test262SmMethodYieldTests",
   "Test262SmMethodGrammarTests",
   "Test262DatePrototypeRootAudit", "Test262DatePrototypeRootOrdinary",
@@ -12073,6 +12084,7 @@ const profiles = {
   temporalMonthType: { phase: "positive", template: "TemporalMonthType" },
   temporalCalendarCoercion: { phase: "positive", template: "TemporalCalendarCoercion", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalRoundCoercion: { phase: "positive", template: "TemporalRoundCoercion", includes: ["temporalHelpers.js","compareArray.js"] },
+  temporalMonthOverflow: { phase: "positive", template: "TemporalMonthOverflow" },
   temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
   temporalPrecisionCompare: { phase: "positive", template: "TemporalPrecisionCompare", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
@@ -13046,6 +13058,7 @@ const profiles = {
   datePrecision: { phase: "positive", template: "DatePrecision" },
   dateWrappedText: { phase: "positive", template: "DateWrappedText" },
   datePrototypeRoot: { phase: "positive", template: "DatePrototypeRoot" },
+  dateTextBrand: { phase: "positive", template: "DateTextBrand" },
   dateCopy: { phase: "positive", template: "DateCopy" },
   dateFieldStop: { phase: "positive", template: "DateFieldStop" },
   dateFieldLog: { phase: "positive", template: "DateFieldLog" },
@@ -15405,6 +15418,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/staging/sm/Date/toString-generic.js","dateTextBrand"],
   ["test/staging/sm/Date/prototype-is-not-a-date.js","datePrototypeRoot"],
   ["test/staging/sm/Date/constructor-one-argument.js","dateWrappedText"],
   ["test/built-ins/String/prototype/localeCompare/15.5.4.9_3.js","stringLocaleUnits"],
@@ -16336,6 +16350,7 @@ export function route(row, profile) {
     if (profile === "regExpNegativeIndex") negativeIndexMetadata(row,profile);
     if (profile === "dateWrappedText") assert.deepEqual(row.features,[],row.path);
     if (profile === "datePrototypeRoot") assert.deepEqual(row.features,[],row.path);
+    if (profile === "dateTextBrand") assert.deepEqual(row.features,[],row.path);
     if (profile === "proxyForward") assert.deepEqual(row.features,
       row.path.includes("/construct/trap-") ? ["Proxy","Reflect","Reflect.construct"] : ["Proxy"],row.path);
     if (["dateCoercion","dateArgumentLog","dateArgumentThrow","dateArgumentObject","dateArgumentBypass"].includes(profile))
@@ -20162,6 +20177,7 @@ export function selectorFor(kind) {
   if (kind === "temporalMonthType") return "test262/SuggestPrecision.lean";
   if (kind === "temporalCalendarCoercion") return "test262/SuggestPrecision.lean";
   if (kind === "temporalRoundCoercion") return "test262/SuggestPrecision.lean";
+  if (kind === "temporalMonthOverflow") return "test262/SuggestPrecision.lean";
   if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPrecisionCompare" || kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
@@ -23423,6 +23439,12 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     }
     if (roundCoercionSite(row.path)) {
       const {profile} = roundCoercionSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (monthOverflowSite(row.path)) {
+      const {profile} = monthOverflowSite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;
