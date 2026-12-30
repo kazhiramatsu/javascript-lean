@@ -56282,5 +56282,16 @@
   ],
   "smClassStrict": [
     "test/staging/sm/class/strictExecution.js"
+  ],
+  "intlCase": [
+    "test/intl402/String/prototype/toLocaleLowerCase/capital_I_with_dot.js",
+    "test/intl402/String/prototype/toLocaleLowerCase/special_casing_Azeri.js",
+    "test/intl402/String/prototype/toLocaleLowerCase/special_casing_Lithuanian.js",
+    "test/intl402/String/prototype/toLocaleLowerCase/special_casing_Turkish.js",
+    "test/intl402/String/prototype/toLocaleUpperCase/special_casing_Azeri.js",
+    "test/intl402/String/prototype/toLocaleUpperCase/special_casing_Turkish.js"
+  ],
+  "smClassAccessorSyntax": [
+    "test/staging/sm/class/geterNoExprClosure.js"
   ]
 }
