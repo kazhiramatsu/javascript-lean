@@ -43,6 +43,7 @@ import Test262DirectiveWrite
 import Test262DirectiveEval
 import Test262LanguageWords
 import Test262WordTable
+import Test262IdentifierProps
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -519,6 +520,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := WordTable.lex body | none
     let p ← WordTable.parse ts
     guard (WordTable.approved p)
+    return kind
+  | ["identifierProps"] => do
+    guard (headerOK header)
+    let .ok ts := IdentifierProps.lex body | none
+    let p ← IdentifierProps.parse ts
+    guard (IdentifierProps.approved p)
     return kind
   | _ => none
 

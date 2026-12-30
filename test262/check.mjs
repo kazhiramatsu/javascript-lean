@@ -271,7 +271,9 @@ import { traceIntlConversion } from "./intl-conversion.mjs";
 import { traceIntlReject } from "./intl-reject.mjs";
 import { traceIntlOrder } from "./intl-order.mjs";
 import { traceIntlOrderObserver } from "./intl-order-observer.mjs";
+import { traceIntlChoice } from "./intl-choice.mjs";
 import { traceIntlBrand } from "./intl-brand.mjs";
+import { splitPowers, requireSplitPowers } from "./string-split-power.mjs";
 import { searchPowers, requirePower } from "./search-power.mjs";
 import { publicationProfile, publicationPaths, publicationPath, validatePublication, observePublication } from "./eval-publication.mjs";
 import { callTailProfile, callTailPath, callTailPaths, validateCallTail, observeCallTailDifference } from "./call-tail.mjs";
@@ -5441,8 +5443,21 @@ const modules = [
   "Test262CallableNumericMark", "Test262CallableNumeric", "Test262StringAtPrimitiveFunction",
   "Test262StringAtPrimitiveValue", "Test262StringAtPrimitiveRun", "Test262StringAtPrimitiveRead",
   "Test262StringAtPrimitive",
+  "Test262StringSplitPowerScan", "Test262StringSplitPowerNumeric", "Test262StringSplitPowerLimit",
+  "Test262StringSplitPowerOutcome", "Test262StringSplitPowerRun", "Test262StringSplitPowerSyntax",
+  "Test262StringSplitPowerRead", "Test262StringSplitPower",
+  "ObjectIntlChoiceValue", "ObjectIntlChoice", "ObjectIntlChoiceResolve", "ObjectIntlChoicePair",
+  "Test262IntlChoiceRead", "Test262IntlChoiceRealm", "Test262IntlChoiceExecute",
+  "Test262IntlChoiceRun", "Test262IntlChoice",
+  "Test262IdentifierPropsLayout", "Test262IdentifierPropsBuild", "Test262IdentifierPropsAccess",
+  "Test262IdentifierPropsLoop", "Test262IdentifierPropsLex", "Test262IdentifierPropsParse",
+  "Test262IdentifierPropsParts", "Test262IdentifierProps",
 ];
 const checks = [
+  "Test262IdentifierPropsTests",
+  "Test262IntlChoiceTests",
+  "Test262StringSplitPowerAudit", "Test262StringSplitPowerBoundary",
+  "Test262StringSplitPowerOrdinary", "Test262StringSplitPowerWrong",
   "Test262StringAtPrimitiveAudit", "Test262StringAtPrimitiveBoundary",
   "Test262StringAtPrimitiveOrdinary", "Test262StringAtPrimitiveWrong",
   "Test262IntlOrderObserverTests",
@@ -8169,6 +8184,7 @@ const profiles = {
   languageWords: { phase: "positive", template: "LanguageWords" },
   languageWordsSloppy: { phase: "positive", template: "LanguageWordsSloppy" },
   wordTable: { phase: "positive", template: "WordTable" },
+  identifierProps: { phase: "positive", template: "IdentifierProps" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -9293,6 +9309,7 @@ const profiles = {
   intlOrder: { phase: "positive", template: "IntlOrder", includes: ["compareArray.js"] },
   intlOrderObserver: { phase: "positive", template: "IntlOrderObserver", includes: ["compareArray.js","temporalHelpers.js"] },
   intlOrderObserverPlural: { phase: "positive", template: "IntlOrderObserverPlural", includes: ["compareArray.js","temporalHelpers.js"] },
+  intlChoice: { phase: "positive", template: "IntlChoice" },
   intlProperty: { phase: "positive", template: "IntlProperty", includes: ["propertyHelper.js"] },
   arrayPrepare: { phase: "positive", template: "ArrayPrepare" },
   regExpWide: { phase: "positive", template: "RegExpWide" },
@@ -9658,6 +9675,7 @@ const profiles = {
   stringIndexHooks: { phase: "positive", template: "StringIndexHooks" },
   stringContextReplace: { phase: "positive", template: "StringContextReplace" },
   stringAtPrimitive: { phase: "positive", template: "StringAtPrimitive" },
+  stringSplitPower: { phase: "positive", template: "StringSplitPower" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -10387,6 +10405,12 @@ function methodEdition(path) {
 }
 
 const intlFeaturePaths = new Map([
+  ["test/intl402/DurationFormat/constructor-options-style-valid.js","intlChoice"],
+  ["test/intl402/ListFormat/constructor/constructor/options-style-valid.js","intlChoice"],
+  ["test/intl402/ListFormat/constructor/constructor/options-type-valid.js","intlChoice"],
+  ["test/intl402/RelativeTimeFormat/constructor/constructor/options-numeric-valid.js","intlChoice"],
+  ["test/intl402/RelativeTimeFormat/constructor/constructor/options-style-valid.js","intlChoice"],
+  ["test/intl402/Segmenter/constructor/constructor/options-granularity-valid.js","intlChoice"],
   ["test/intl402/DateTimeFormat/constructor-options-order.js","intlOrderObserver"],
   ["test/intl402/DurationFormat/constructor-options-order.js","intlOrderObserver"],
   ["test/intl402/NumberFormat/constructor-option-read-order.js","intlOrderObserver"],
@@ -10493,7 +10517,7 @@ const intlFeaturePaths = new Map([
   ["test/intl402/PluralRules/undefined-newtarget-throws.js","intlConstructionHelper"],
 ]);
 const intlFeatureProfiles = new Set(intlFeaturePaths.values());
-const intlProfiles = new Set(["intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
+const intlProfiles = new Set(["intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
 
 function validateIntl(row,profile) {
   if (intlFeaturePaths.has(row.path) || intlFeatureProfiles.has(profile))
@@ -10708,6 +10732,8 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/String/prototype/split/separator-undef-limit-custom.js","stringSplitPower"],
+  ["test/built-ins/String/prototype/split/separator-undef-limit-zero.js","stringSplitPower"],
   ["test/built-ins/String/prototype/at/index-non-numeric-argument-tointeger.js","stringAtPrimitive"],
   ["test/built-ins/String/prototype/replace/S15.5.4.11_A5_T1.js","stringContextReplace"],
   ["test/built-ins/String/prototype/indexOf/position-tointeger-toprimitive.js","stringIndexHooks"],
@@ -12122,7 +12148,8 @@ async function batch({ dir, child, src }, cases, offset, prelude) {
       statements.push(code.replaceAll("Case0", id)
         .replaceAll("EXPECT_ASI_REPORT",asiProfile(row.path) ? asiReport(row.path) : "")
         .replaceAll("EXPECT_SEARCH_POWERS", searchPowers(row.path))
-        .replaceAll("EXPECT_POWER", profile === "stringExoticPower" ? "[(2,32)]" : "[]")
+        .replaceAll("EXPECT_POWER", profile === "stringSplitPower" ? splitPowers(row.path)
+          : profile === "stringExoticPower" ? "[(2,32)]" : "[]")
         .replaceAll("EXPECT_HELPER", String(profile === "stringExoticProperties"))
         .replaceAll("OBSERVED_MESSAGE", JSON.stringify(closedMessage))
         .replaceAll("FORWARD_REMOTE", String(profile === "forwardFailureRealm"))
@@ -12506,6 +12533,7 @@ export function observe({ row, source, profile }, harness) {
         const inspect = profile === "unicodeDeclarations"
           ? inspectDeclarations(ctx, row, split(source)[1], mode)
           : profile === "unicodeBindings" ? inspectBindings(ctx, row, split(source)[1], mode) : undefined;
+        if (profile === "stringSplitPower") requireSplitPowers(ctx,row.path);
         if (profile === "stringExoticPower" ||
             (profile === "arraySearch" && searchPowers(row.path) !== "[]")) {
           requirePower(ctx,row.path);
@@ -12560,6 +12588,7 @@ export function observe({ row, source, profile }, harness) {
         if (profile === "intlReject") traceIntlReject(realm(row,harness),script,row.path);
         if (profile === "intlOrder") traceIntlOrder(realm(row,harness),script,row.path);
         if (profile === "intlOrderObserver" || profile === "intlOrderObserverPlural") traceIntlOrderObserver(realm(row,harness),script,row.path);
+        if (profile === "intlChoice") traceIntlChoice(realm(row,harness),script,row.path);
         if (profile === "intlBrand") traceIntlBrand(realm(row,harness),script,row.path);
         verifyFlow?.(result);
         verifyLoop?.(result);
@@ -13736,6 +13765,7 @@ export function selectorFor(kind) {
   if (["directiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["languageWords","languageWordsSloppy"].includes(kind)) return "test262/SuggestScalar.lean";
   if (kind === "wordTable") return "test262/SuggestScalar.lean";
+  if (kind === "identifierProps") return "test262/SuggestScalar.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";
