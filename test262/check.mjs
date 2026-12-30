@@ -6757,7 +6757,7 @@ const modules = [
   "Test262SmIterationGcPlan", "Test262SmIterationGcExpressions", "Test262SmIterationGcBody",
   "Test262SmIterationGcRead", "Test262SmIterationGcFactories", "Test262SmIterationGcHarness",
   "Test262SmIterationGcTry", "Test262SmIterationGcBusy", "Test262SmIterationGc",
-  "ObjectIntlDurationPrevious", "ObjectIntlResultEntries", "Test262IntlDurationTimeLex",
+  "ObjectIntlDurationPrevious", "ObjectIntlResultEntries", "Test262IntlDurationTimeLex", "Test262IntlDurationSplitCut",
   "Test262IntlDurationTimeSyntax", "Test262IntlDurationTimeHelper", "Test262IntlDurationTimeRead",
   "Test262IntlDurationTimeArithmetic", "Test262IntlDurationTimeNumber",
   "Test262IntlDurationTimeTables", "Test262IntlDurationTimeRun", "Test262IntlDurationTime",
