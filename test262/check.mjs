@@ -6245,8 +6245,14 @@ const modules = [
   "Test262ErmExceptionsCall", "Test262ErmExceptionsSingle", "Test262ErmExceptionsPrepare",
   "Test262ErmExceptionsRun", "Test262ErmExceptionsBasic", "Test262ErmExceptionsRead",
   "Test262ErmExceptions",
+  "ObjectRegExpQueryResult", "Test262RegExpSearchTraceScript", "Test262RegExpSearchTraceRealm",
+  "Test262RegExpSearchTraceVars", "Test262RegExpSearchTraceProxy", "Test262RegExpSearchTraceRows",
+  "Test262RegExpSearchTraceCalls", "Test262RegExpSearchTraceAction", "Test262RegExpSearchTraceRun",
+  "Test262RegExpSearchTraceHeader", "Test262RegExpSearchTraceRead", "Test262RegExpSearchTrace",
 ];
 const checks = [
+  "Test262RegExpSearchTraceAudit", "Test262RegExpSearchTraceBoundary",
+  "Test262RegExpSearchTraceOrdinary", "Test262RegExpSearchTraceWrong",
   "Test262ErmExceptionsTests",
   "Test262IntlKeywordTests",
   "Test262HarnessRestoreTests",
@@ -11062,6 +11068,7 @@ const profiles = {
   regExpLineTable: { phase: "positive", template: "RegExpLineTable" },
   stringNormalMethod: { phase: "positive", template: "StringNormalMethod" },
   stringNormalArgument: { phase: "positive", template: "StringNormalArgument" },
+  regExpSearchTrace: { phase: "positive", template: "RegExpSearchTrace" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   tailPositionStrict: { phase: "positive", template: "TailPositionStrict", includes: ["tcoHelper.js"] },
@@ -12662,6 +12669,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/staging/sm/RegExp/search-trace.js","regExpSearchTrace"],
   ["test/staging/sm/String/normalize-form-non-atom.js","stringNormalArgument"],
   ["test/staging/sm/String/normalize-generic.js","stringNormalMethod"],
   ["test/staging/sm/String/normalize-parameter.js","stringNormalMethod"],
@@ -13312,6 +13320,7 @@ const integrityTargets = new Map([
 ]);
 const integrityProfiles = new Set(integrityTargets.values());
 const patternFeatures = new Map([
+  ["regExpSearchTrace",[]],
   ["stringNormalArgument",[]],
   ["stringNormalMethod",[]],
   ["regExpLineTable",[]],

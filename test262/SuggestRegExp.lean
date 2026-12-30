@@ -59,6 +59,7 @@ import Test262RegExpSymbolSplit
 import Test262RegExpCursorStore
 import Test262RegExpCartesian
 import Test262RegExpLineTable
+import Test262RegExpSearchTrace
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -432,6 +433,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := RegExpLineTable.lexAll body | none
     let p ← RegExpLineTable.parse ts
     guard (RegExpLineTable.check p)
+    return kind
+  | ["regExpSearchTrace"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpSearchTrace.lexAll body | none
+    let p ← RegExpSearchTrace.parse ts
+    guard (RegExpSearchTrace.check p)
     return kind
   | _ => none
 

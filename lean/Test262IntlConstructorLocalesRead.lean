@@ -53,12 +53,16 @@ def assertion (f : Family) : Words :=
        .rp,.semi]
   else [.word "const",.word "rtf",.eq] ++ make f ++ [.semi] ++ same "rtf"
 
+-- An ExpressionStatement before } admits automatic semicolon insertion.
+-- Consume at most one explicit terminator and require the closing brace.
+def callbackEnd (t : Tokens) : Option Tokens :=
+  take [.rc,.comma,.word "name",.rp,.semi,.rc,.rc] ((take [.semi] t).getD t)
+
 def loops (f : Family) (ts : Tokens) : Option Tokens := do
   let t ← take (inner f false ++ assertion f ++ [.rc,.rc]) ts
   let t ← take (inner f true ++ [.word "assert",.dot,.word "throws",.lp,.word "RangeError",
       .comma,.word "function",.lp,.rp,.lc] ++ make f) t
-  let t ← if f = .segmenter then take [.semi] t else some t
-  take [.rc,.comma,.word "name",.rp,.semi,.rc,.rc] t
+  callbackEnd t
 
 def each (ts : Tokens) : Option Tokens := do
   let t ← take [.word "for",.lp,.word "const",.lb,.word "locales",.comma,

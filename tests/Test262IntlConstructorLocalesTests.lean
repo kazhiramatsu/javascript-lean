@@ -46,6 +46,16 @@ def head (sep : String) :=
 example : head "/*\n*/" = true := by kernel_rfl
 example : head " " = false := by kernel_rfl
 
+def endAccepted (s : String) : Bool :=
+  match lexAll (s ++ "},name);}}") with
+  | .ok ts => (Read.callbackEnd ts).any List.isEmpty
+  | _ => false
+
+example : endAccepted "" = true := by kernel_rfl
+example : endAccepted ";" = true := by kernel_rfl
+example : endAccepted "extraCall();" = false := by kernel_rfl
+example : endAccepted "; unexpected" = false := by kernel_rfl
+
 def narrow (v : String) :=
   (do
     let .ok ts := lexAll ("[{0:'DE',length:1}," ++ v ++ ",'case'],") | none
