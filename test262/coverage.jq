@@ -63,6 +63,8 @@ def summaryAndTools:
   and .summary.negativeIndexPowers == (.profiles.regExpNegativeIndex | {files,variants})
   and .summary.durationHourWidth == {files:1,variants:2}
   and .summary.durationHourWidth == (.profiles.intlDurationOpts | {files,variants})
+  and .summary.durationFormatPatterns == {files:15,variants:30}
+  and .summary.durationFormatPatterns == (.profiles.intlDurationPattern | {files,variants})
   and .summary.numeralData == {files:6,variants:12}
   and .summary.numeralData.files == .profiles.intlNumeral.files
   and .summary.numeralData.variants == .profiles.intlNumeral.variants
@@ -1352,6 +1354,7 @@ def regularExpressionsAndScopes:
   and .profiles.smStrictPrologueSloppy.files >= 1 and .profiles.smStrictPrologueSloppy.variants == .profiles.smStrictPrologueSloppy.files
   and .profiles.smStrictStatement.files >= 1 and .profiles.smStrictStatement.variants == 2 * .profiles.smStrictStatement.files
   and .profiles.smStrictProperties.files >= 1 and .profiles.smStrictProperties.variants == 2 * .profiles.smStrictProperties.files
+  and .profiles.smStrictArray.files >= 6 and .profiles.smStrictArray.variants == 2 * .profiles.smStrictArray.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -1647,6 +1650,7 @@ def functionsAndEnvironments:
   and .profiles.intlDurationStyles.files >= 3 and .profiles.intlDurationStyles.variants == 2 * .profiles.intlDurationStyles.files
   and .profiles.intlDurationStylesKeys.files >= 1 and .profiles.intlDurationStylesKeys.variants == 2 * .profiles.intlDurationStylesKeys.files
   and .profiles.intlDurationOpts.files >= 1 and .profiles.intlDurationOpts.variants == 2 * .profiles.intlDurationOpts.files
+  and .profiles.intlDurationPattern.files >= 15 and .profiles.intlDurationPattern.variants == 2 * .profiles.intlDurationPattern.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files

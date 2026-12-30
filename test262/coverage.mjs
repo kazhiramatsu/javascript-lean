@@ -23,6 +23,7 @@ import { intlArrayNumberSite, intlArrayNumberMetadata } from "./intl-array-numbe
 import { pointBulkSite, pointBulkMetadata } from "./string-point-bulk.mjs";
 import { negativeIndexSite, negativeIndexMetadata } from "./regexp-negative-index.mjs";
 import { intlDurationOptsSite, intlDurationOptsMetadata } from "./intl-duration-opts.mjs";
+import { intlDurationPatternSite, intlDurationPatternMetadata } from "./intl-duration-pattern.mjs";
 import { numeralSite, numeralMetadata } from "./intl-numeral.mjs";
 import { catalogNumbers } from "./intl-catalog-numbers.mjs";
 import { serviceProfile, serviceDifference, catalogDisplayMetadata, catalogDisplaySite, catalogZoneDifference } from "./intl-catalog-display.mjs";
@@ -327,6 +328,7 @@ const measuredProfiles = [
   [pointBulkSite, ["stringPointBulk"], pointBulkMetadata, "pointBulkCapacity"],
   [negativeIndexSite, ["regExpNegativeIndex"], negativeIndexMetadata, "negativeIndexPowers"],
   [intlDurationOptsSite, ["intlDurationOpts"], intlDurationOptsMetadata, "durationHourWidth"],
+  [intlDurationPatternSite, ["intlDurationPattern"], intlDurationPatternMetadata, "durationFormatPatterns"],
   [numeralSite, ["intlNumeral"], numeralMetadata, "numeralData"],
   [catalogDisplaySite, ["intlCatalogDisplayHelper"], catalogDisplayMetadata, "catalogData"],
   [catalogEntrySite, ["intlCatalogEntry","intlCatalogEntryHelper"], catalogEntryMetadata, "catalogData"],

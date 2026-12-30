@@ -55134,5 +55134,30 @@
   ],
   "stringSplitEval": [
     "test/staging/sm/String/split-xregexp.js"
+  ],
+  "intlDurationPattern": [
+    "test/intl402/DurationFormat/prototype/format/negative-duration-style-default-en.js",
+    "test/intl402/DurationFormat/prototype/format/negative-duration-style-short-en.js",
+    "test/intl402/DurationFormat/prototype/format/negative-duration-with-leading-zero-style-default-en.js",
+    "test/intl402/DurationFormat/prototype/format/negative-duration-with-leading-zero-style-digital-en.js",
+    "test/intl402/DurationFormat/prototype/format/negative-duration-with-leading-zero-style-long-en.js",
+    "test/intl402/DurationFormat/prototype/format/negative-duration-with-leading-zero-style-narrow-en.js",
+    "test/intl402/DurationFormat/prototype/format/negative-duration-with-leading-zero-style-short-en.js",
+    "test/intl402/DurationFormat/prototype/format/negative-durationstyle-digital-en.js",
+    "test/intl402/DurationFormat/prototype/format/negative-durationstyle-long-en.js",
+    "test/intl402/DurationFormat/prototype/format/negative-durationstyle-narrow-en.js",
+    "test/intl402/DurationFormat/prototype/format/style-default-en.js",
+    "test/intl402/DurationFormat/prototype/format/style-digital-en.js",
+    "test/intl402/DurationFormat/prototype/format/style-long-en.js",
+    "test/intl402/DurationFormat/prototype/format/style-narrow-en.js",
+    "test/intl402/DurationFormat/prototype/format/style-short-en.js"
+  ],
+  "smStrictArray": [
+    "test/staging/sm/strict/15.4.4.11.js",
+    "test/staging/sm/strict/15.4.4.12.js",
+    "test/staging/sm/strict/15.4.4.13.js",
+    "test/staging/sm/strict/15.4.4.6.js",
+    "test/staging/sm/strict/15.4.4.8.js",
+    "test/staging/sm/strict/15.4.4.9.js"
   ]
 }
