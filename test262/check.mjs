@@ -14015,7 +14015,7 @@ export function selectorFor(kind) {
   if (["generatorAwait","generatorYieldGlobal"].includes(kind)) return "test262/SuggestYieldSteps.lean";
   if (["generatorGoal","generatorGoalIntrinsic"].includes(kind)) return "test262/SuggestYieldSteps.lean";
   if (integrityProfiles.has(kind) || kind.startsWith("descriptorSymbol/")) {
-    if (kind.startsWith("string")) return "test262/SuggestStringCalls.lean";
+    if (kind.startsWith("string") || kind === "regExpCharacterClasses") return "test262/SuggestStringCalls.lean";
     if (kind.startsWith("date") || kind.startsWith("temporalDate")) return "test262/SuggestDateCases.lean";
     if (kind.startsWith("proxy")) return "test262/SuggestProxyCases.lean";
     return "test262/SuggestIntegrity.lean";
