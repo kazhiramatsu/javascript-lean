@@ -17,7 +17,14 @@ test("calendar years retain their era near the beginning of the common era", () 
   }
   assert.throws(() => civilYear("islamic-umalqura",10001));
   assert.throws(() => civilYear("persian",1502));
-  assert.throws(() => civilYear("dangi",1899));
+  for (const calendar of ["dangi","chinese"]) {
+    assert.throws(() => civilYear(calendar,1898));
+    const p = civilYear(calendar,1899);
+    assert.deepEqual(p.widths,[30,29,30,30,29,30,29,30,29,30,29,30]);
+    assert.equal(p.after,0);
+    assert.equal(p.start,Date.UTC(1899,1,10)/86400000);
+    assert.equal(p.widths.reduce((x,y) => x+y,p.start),civilYear(calendar,1900).start);
+  }
   assert.throws(() => civilYear("chinese",2101));
 });
 

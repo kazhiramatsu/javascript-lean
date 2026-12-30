@@ -43,7 +43,9 @@ theorem across : check .hebrew .date ⟨5784,1,10⟩ {months:=13} false false =
     some (some ⟨5785,1,10⟩) := by kernel_rfl
 theorem era : check g .date ⟨1,1,1⟩ {days:=1} true false =
     some (some ⟨0,12,31⟩) := by kernel_rfl
-theorem outside : check .dangi .date ⟨1900,1,1⟩ {days:=1} true false =
+theorem prior_day : check .dangi .date ⟨1900,1,1⟩ {days:=1} true false =
+    some (some ⟨1899,12,30⟩) := by kernel_rfl
+theorem outside : check .dangi .date ⟨1899,1,1⟩ {days:=1} true false =
     none := by kernel_rfl
 theorem mixed : check g .date ⟨2023,4,8⟩ {months:=1,days:= -1} false false =
     none := by kernel_rfl

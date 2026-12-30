@@ -191,6 +191,12 @@ export function markdown(summary, series, pages) {
       " variants) use [locale alias data](../../lean/Test262IntlTagAlias.lean) for the first replacement " +
       "of `lud` and the current CLDR 48 replacement of `est`. The engine checks the selected values before replay.", "",
     ] : []),
+    ...(summary.transformGrammar?.files ? [
+      "**" + format(summary.transformGrammar.files) + " files** (" + format(summary.transformGrammar.variants) +
+      " variants) assume the [RFC 6497 field grammar](https://www.rfc-editor.org/rfc/rfc6497#section-2.2). " +
+      "Lean also [checks the printed UTS #35 form](../../lean/ObjectIntlTransformDifference.lean), " +
+      "which rejects 22 inputs accepted by the helper and the engine.", "",
+    ] : []),
     ...(summary.languageData?.files ? [
       "**" + format(summary.languageData.files) + " files** (" + format(summary.languageData.variants) +
       " variants) use [finite CLDR 48 tables](../../lean/Test262IntlTagBase.lean) for language tags, " +

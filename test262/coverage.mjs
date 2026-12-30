@@ -13,6 +13,7 @@ import { serviceProfile, serviceDifference, catalogDisplayMetadata, catalogDispl
 import { catalogEntrySite, catalogEntryMetadata } from "./intl-catalog-entry.mjs";
 import { catalogShapeSite, catalogShapeMetadata } from "./intl-catalog-shape.mjs";
 import { intlTagAliasProfile, intlTagAliasMetadata } from "./intl-tag-alias.mjs";
+import { intlTransformSite, intlTransformMetadata } from "./intl-transform.mjs";
 import { intlTagBaseSite, intlTagBaseMetadata } from "./intl-tag-base.mjs";
 import { intlUnicodeKeysSite, unicodeAliasDifference, intlUnicodeKeysMetadata } from "./intl-unicode-keys.mjs";
 import { intlKeywordDifferenceSite, intlKeywordDifferenceMetadata } from "./intl-keyword-difference.mjs";
@@ -288,6 +289,7 @@ const measuredProfiles = [
   [path=>["intlTagAlias","intlTagAliasRegion","intlTagAliasZone"].includes(intlTagAliasProfile(path)),
    ["intlTagAlias","intlTagAliasRegion","intlTagAliasZone"], intlTagAliasMetadata, "aliasData",
    path=>["intlTagAliasRegion","intlTagAliasZone"].includes(intlTagAliasProfile(path))],
+  [intlTransformSite, ["intlTransform","intlTransformRFC"], intlTransformMetadata, "transformGrammar", "intlTransformRFC"],
   [intlTagBaseSite, ["intlTagBase"], intlTagBaseMetadata, "languageData"],
   [intlPreferenceSite, ["intlPreference","intlPreferenceFeature"], intlPreferenceMetadata, "preferenceSupport", "intlPreferenceFeature"],
   [intlConstructorLocalesSite, ["intlConstructorLocales"], intlConstructorLocalesMetadata, "constructorLocaleData"],
