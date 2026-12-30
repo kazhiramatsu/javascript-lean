@@ -5572,8 +5572,16 @@ const modules = [
   "Test262IntlRelativeMatchLoop", "Test262IntlRelativeMatchResult", "Test262IntlRelativeMatchLex",
   "Test262IntlRelativeMatchRead", "Test262IntlRelativeMatchRows", "Test262IntlRelativeMatchRun",
   "Test262IntlRelativeMatch",
+  "Test262IdentifierReadProperty", "Test262IdentifierReadCatch", "Test262IdentifierRead",
+  "Test262RegExpPairKeysEvaluation", "Test262RegExpPairKeysChecks", "Test262RegExpPairKeysList",
+  "Test262RegExpPairKeysRepeat", "Test262RegExpPairKeysOwner", "Test262RegExpPairKeysEnumerate",
+  "Test262RegExpPairKeysRun", "Test262RegExpPairKeysTerms", "Test262RegExpPairKeysRows",
+  "Test262RegExpPairKeysRead", "Test262RegExpPairKeys",
 ];
 const checks = [
+  "Test262RegExpPairKeysAudit", "Test262RegExpPairKeysBoundary", "Test262RegExpPairKeysOrdinary",
+  "Test262RegExpPairKeysWrong",
+  "Test262IdentifierReadTests",
   "Test262IntlRelativeMatchTests",
   "Test262RegExpReferencesAudit", "Test262RegExpReferencesBoundary",
   "Test262RegExpReferencesOrdinary", "Test262RegExpReferencesWrong",
@@ -8370,6 +8378,7 @@ const profiles = {
   globalHelper: { phase: "positive", template: "GlobalHelper", includes: ["propertyHelper.js"] },
   identifierWalk: { phase: "positive", template: "IdentifierWalk" },
   identifierWalkSloppy: { phase: "positive", template: "IdentifierWalkSloppy" },
+  identifierRead: { phase: "positive", template: "IdentifierRead" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -9889,6 +9898,7 @@ const profiles = {
   regExpDirectionalVar: { phase: "positive", template: "RegExpDirectionalVar", includes: ["compareArray.js"] },
   regExpMeasured: { phase: "positive", template: "RegExpMeasured", includes: ["compareArray.js"] },
   regExpReferences: { phase: "positive", template: "RegExpReferences", includes: ["compareArray.js"] },
+  regExpPairKeys: { phase: "positive", template: "RegExpPairKeys", includes: ["compareArray.js"] },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -11038,6 +11048,10 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/RegExp/match-indices/indices-array-unicode-property-names.js","regExpPairKeys"],
+  ["test/built-ins/RegExp/match-indices/indices-groups-object-unmatched.js","regExpPairKeys"],
+  ["test/built-ins/RegExp/named-groups/duplicate-names-group-property-enumeration-order.js","regExpPairKeys"],
+  ["test/built-ins/RegExp/named-groups/duplicate-names-match-indices.js","regExpPairKeys"],
   ["test/built-ins/RegExp/named-groups/non-unicode-match.js","regExpReferences"],
   ["test/built-ins/RegExp/named-groups/non-unicode-references.js","regExpReferences"],
   ["test/built-ins/RegExp/named-groups/unicode-match.js","regExpReferences"],
@@ -11595,6 +11609,7 @@ const integrityTargets = new Map([
 ]);
 const integrityProfiles = new Set(integrityTargets.values());
 const patternFeatures = new Map([
+  ["regExpPairKeys",["regexp-named-groups","regexp-match-indices"]],
   ["regExpReferences",["regexp-named-groups"]],
   ["regExpMeasured",["regexp-duplicate-named-groups"]],
   ["regExpCharacterClasses",["String.fromCodePoint"]],
@@ -11713,7 +11728,11 @@ export function route(row, profile) {
       assert.deepEqual(row.modes,modes(flags),row.path);
     } else if (patternFeatures.has(profile)) {
       assert.deepEqual(row.flags,profile === "regExpCharacterClasses" ? ["generated"] : [],row.path);
-      assert.deepEqual(row.features,patternFeatures.get(profile),row.path);
+      const features = profile === "regExpPairKeys" && row.path.endsWith("/duplicate-names-match-indices.js")
+        ? ["regexp-duplicate-named-groups","regexp-match-indices"]
+        : profile === "regExpPairKeys" && row.path.endsWith("/duplicate-names-group-property-enumeration-order.js")
+        ? ["regexp-duplicate-named-groups"] : patternFeatures.get(profile);
+      assert.deepEqual(row.features,features,row.path);
       assert.deepEqual(row.modes,["sloppy","strict"],row.path);
     } else if (profile === "stringReplaceThis" || profile === "yieldWith") {
       assert.deepEqual(row.flags,["noStrict"],row.path);
@@ -14172,6 +14191,7 @@ export function selectorFor(kind) {
   if (["globalSelected","globalSelectedEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalHelper"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["identifierWalk","identifierWalkSloppy"].includes(kind)) return "test262/SuggestScalar.lean";
+  if (kind === "identifierRead") return "test262/SuggestScalar.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";

@@ -316,6 +316,7 @@ const groups = {
   ReplayGlobalSelected: ["GlobalSelected","GlobalSelectedEval"],
   ReplayGlobalHelper: ["GlobalHelper"],
   ReplayIdentifierWalk: ["IdentifierWalk","IdentifierWalkSloppy"],
+  ReplayIdentifierRead: ["IdentifierRead"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],
@@ -1896,6 +1897,7 @@ const groups = {
   ReplayRegExpDirectionalVar: ["RegExpDirectionalVar"],
   ReplayRegExpMeasured: ["RegExpMeasured"],
   ReplayRegExpReferences: ["RegExpReferences"],
+  ReplayRegExpPairKeys: ["RegExpPairKeys"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
