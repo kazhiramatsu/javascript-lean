@@ -49,6 +49,8 @@ def summaryAndTools:
   and .summary.sanctionedFormatData == (.profiles.intlSanctionedFormat | {files,variants})
   and .summary.currencyBaseData == {files:2,variants:4}
   and .summary.currencyBaseData == (.profiles.intlCurrencyBase | {files,variants})
+  and .summary.dateMirrorData == {files:1,variants:2}
+  and .summary.dateMirrorData == (.profiles.intlDateMirror | {files,variants})
   and .summary.numeralData == {files:6,variants:12}
   and .summary.numeralData.files == .profiles.intlNumeral.files
   and .summary.numeralData.variants == .profiles.intlNumeral.variants
@@ -927,6 +929,7 @@ def classesAndIterators:
   and .profiles.temporalEraValidation.files == 11 and .profiles.temporalEraValidation.variants == 2 * .profiles.temporalEraValidation.files
   and .profiles.temporalInlineOptions.files >= 6 and .profiles.temporalInlineOptions.variants == 2 * .profiles.temporalInlineOptions.files
   and .profiles.temporalInlineOptionsHelper.files >= 13 and .profiles.temporalInlineOptionsHelper.variants == 2 * .profiles.temporalInlineOptionsHelper.files
+  and .profiles.temporalOverflowRead.files >= 11 and .profiles.temporalOverflowRead.variants == 2 * .profiles.temporalOverflowRead.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
   and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
   and .profiles.temporalPrecisionHelper.files >= 111 and .profiles.temporalPrecisionHelper.variants == 2 * .profiles.temporalPrecisionHelper.files
@@ -1594,6 +1597,8 @@ def functionsAndEnvironments:
   and .profiles.intlCurrencyBase.files >= 2 and .profiles.intlCurrencyBase.variants == 2 * .profiles.intlCurrencyBase.files
   and .profiles.intlNumericAbrupt.files >= 3 and .profiles.intlNumericAbrupt.variants == 2 * .profiles.intlNumericAbrupt.files
   and .profiles.intlDateReceiver.files >= 2 and .profiles.intlDateReceiver.variants == 2 * .profiles.intlDateReceiver.files
+  and .profiles.intlDateMirror.files >= 1 and .profiles.intlDateMirror.variants == 2 * .profiles.intlDateMirror.files
+  and .profiles.intlDateOffset.files >= 2 and .profiles.intlDateOffset.variants == 2 * .profiles.intlDateOffset.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files
@@ -2054,6 +2059,7 @@ def callbacksAndDescriptors:
   and .profiles.stringPointApply.files >= 1 and .profiles.stringPointApply.variants == 2 * .profiles.stringPointApply.files
   and .profiles.regExpPrototypeForeign.files >= 1 and .profiles.regExpPrototypeForeign.variants == 2 * .profiles.regExpPrototypeForeign.files
   and .profiles.regExpPrototypeSurface.files >= 1 and .profiles.regExpPrototypeSurface.variants == 2 * .profiles.regExpPrototypeSurface.files
+  and .profiles.stringSplitSequence.files >= 1 and .profiles.stringSplitSequence.variants == 2 * .profiles.stringSplitSequence.files
   and .profiles.descriptorFlow.files >= 18 and .profiles.descriptorFlow.variants == 2 * .profiles.descriptorFlow.files
   and .profiles.descriptorFlowHelper.files >= 14 and .profiles.descriptorFlowHelper.variants == 2 * .profiles.descriptorFlowHelper.files
   and .profiles.statementPair.files >= 32 and .profiles.statementPair.variants == 2 * .profiles.statementPair.files

@@ -54865,5 +54865,28 @@
   ],
   "smFinally": [
     "test/staging/sm/generators/return-finally.js"
+  ],
+  "temporalOverflowRead": [
+    "test/built-ins/Temporal/PlainDate/from/observable-get-overflow-argument-primitive.js",
+    "test/built-ins/Temporal/PlainDate/from/observable-get-overflow-argument-string-invalid.js",
+    "test/built-ins/Temporal/PlainDateTime/from/observable-get-overflow-argument-primitive.js",
+    "test/built-ins/Temporal/PlainDateTime/from/observable-get-overflow-argument-string-invalid.js",
+    "test/built-ins/Temporal/PlainMonthDay/from/observable-get-overflow-argument-primitive.js",
+    "test/built-ins/Temporal/PlainMonthDay/from/observable-get-overflow-argument-string-invalid.js",
+    "test/built-ins/Temporal/PlainTime/from/observable-get-overflow-argument-string-invalid.js",
+    "test/built-ins/Temporal/PlainYearMonth/from/observable-get-overflow-argument-primitive.js",
+    "test/built-ins/Temporal/PlainYearMonth/from/observable-get-overflow-argument-string-invalid.js",
+    "test/built-ins/Temporal/ZonedDateTime/from/observable-get-overflow-argument-primitive.js",
+    "test/built-ins/Temporal/ZonedDateTime/from/observable-get-overflow-argument-string-invalid.js"
+  ],
+  "stringSplitSequence": [
+    "test/staging/sm/String/split-01.js"
+  ],
+  "intlDateMirror": [
+    "test/intl402/Date/prototype/throws-same-exceptions-as-DateTimeFormat.js"
+  ],
+  "intlDateOffset": [
+    "test/intl402/DateTimeFormat/constructor-invalid-offset-timezone.js",
+    "test/intl402/DateTimeFormat/offset-timezone-no-unicode-minus-sign.js"
   ]
 }

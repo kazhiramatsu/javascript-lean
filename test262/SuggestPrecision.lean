@@ -55,6 +55,7 @@ import Test262TemporalMonthCap
 import Test262TemporalMonthExclusion
 import Test262TemporalEraValidation
 import Test262TemporalInlineOptions
+import Test262TemporalOverflowRead
 import Test262TemporalPrecision
 import Lean.Data.Json
 
@@ -464,6 +465,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TemporalInlineOptions.lexAll body | none
     let p ← TemporalInlineOptions.parse ts
     guard (TemporalInlineOptions.check false p)
+    return kind
+  | ["temporalOverflowRead"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalOverflowRead.lexAll body | none
+    let p ← TemporalOverflowRead.parse ts
+    guard (TemporalOverflowRead.check p)
     return kind
   | ["temporalPrecision"] => do
     guard (headerOK header)
