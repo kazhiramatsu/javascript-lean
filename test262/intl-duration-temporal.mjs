@@ -59,7 +59,10 @@ export function preflightIntlDurationTemporal(ctx,path) {
     assert.deepEqual(d,{get:d.get,set:undefined,enumerable:false,configurable:true},path);
   }
   const r=configured(ctx,new ctx.Intl.DurationFormat(),path);
-  if(parts(path)) {
+  if(parts(path)&&!tainted(path)) {
+    for(const key of ["type","value","unit"]) assert.equal(key in ctx.String.prototype,false,path);
+  }
+  if(parts(path)&&tainted(path)) {
     // Capacity.Sized applies only to the emitted number calls. The zero
     // record has no active fields. The full record emits all ten in order.
     for(const [i,k] of units.entries()) {
@@ -102,7 +105,11 @@ export function traceIntlDurationTemporal(ctx,script,path) {
   assert.ok(files.has(path),path);
   const TD=ctx.Temporal.Duration, DF=ctx.Intl.DurationFormat, proto=TD.prototype;
   const poison=tainted(path), string=text(path), compare=parts(path);
-  const method=compare?"formatToParts":"format",n=poison?1:2;
+  // Loop variants use the character helper with two strings. Only
+  // the prototype mutation variant in this directory requests arrays.
+  const arrays=compare&&poison,chars=compare&&!poison;
+  if(chars) for(const key of ["type","value","unit"]) assert.equal(key in ctx.String.prototype,false,path);
+  const method=arrays?"formatToParts":"format",n=poison?1:2;
   const undo=[],seen=new Set(),objects=[],bags=[],prior=new Map(),changed=new Set();
   const hook=(o,k,traps)=>hookNumberUnit(undo,o,k,traps,path);
   const claim=(x,p)=>{
@@ -163,19 +170,31 @@ export function traceIntlDurationTemporal(ctx,script,path) {
             expected=Reflect.apply(fn,self,[watched.proxy]);
             watched.readThrough();
           }
-          observed=observeOutput(ctx,expected,compare,claim,path);
+          observed=observeOutput(ctx,expected,arrays,claim,path);
           phase=poison?"descriptor":"actual";
           return expected;
         }
         assert.equal(phase,"actual",path);
         assert.equal(args[0],string?iso[round]:objects[round],path);
         actual=Reflect.apply(fn,self,args);
-        const other=observeOutput(ctx,actual,compare,claim,path);
+        const other=observeOutput(ctx,actual,arrays,claim,path);
         assert.deepEqual(other,observed,path);
         index=0;
-        if(compare) {
+        if(arrays) {
           assert.notEqual(actual,expected,path);
           left=[actual.length,...other.flat()];
+          assert.equal(left.length,1+3*actual.length,path);
+        } else if(chars) {
+          assert.equal(actual.length,expected.length,path);
+          assert.ok(actual.length<=0xFFFFFFFF,path);
+          left=[actual.length];
+          for(let i=0;i<actual.length;++i) {
+            for(const key of ["type","value","unit"]) {
+              assert.equal(Reflect.get(ctx.Object(actual[i]),key,actual[i]),undefined,path);
+              assert.equal(Reflect.get(ctx.Object(expected[i]),key,expected[i]),undefined,path);
+              left.push(undefined);
+            }
+          }
           assert.equal(left.length,1+3*actual.length,path);
         } else left=[actual];
         assertTotal+=left.length;

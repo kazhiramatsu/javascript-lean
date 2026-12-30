@@ -267,7 +267,7 @@ export function markdown(summary, series, pages) {
     ] : []),
     ...(summary.durationTemporal?.files ? [
       "**" + format(summary.durationTemporal.files) + " files** (" + format(summary.durationTemporal.variants) +
-      " variants) use Temporal duration conversion and consistent formatting patterns. Parts comparisons assume at most 65,536 parts per formatted number.", "",
+      " variants) use Temporal duration conversion and consistent formatting patterns. One compares part arrays with at most 65,536 parts per formatted number. Two use a parts helper on strings and also have a separate equality check.", "",
     ] : []),
     ...(summary.durationDigital?.files ? [
       "**" + format(summary.durationDigital.files) + " files** (" + format(summary.durationDigital.variants) +

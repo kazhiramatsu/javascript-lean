@@ -30,6 +30,8 @@ def compare (parts : Bool) (arg : Option String) : List Lexeme :=
   else [.word "assert",.dot,.word "sameValue",.lp,.word "actual",.comma,.word "expected"] ++
     (match arg with | none => [] | some name => [.comma,.word ("#" ++ name)]) ++ [.rp,.semi]
 
+-- The helper selects the comparison, not the method. Both array loops
+-- deliberately call format even in the presence of assertSameParts.
 def batch (parts : Bool) (ts : Tokens) : Option Command := do
   let t ← take [.word "var",.word "durations",.eq,.lb] ts
   let ⟨.lc,_⟩::⟨.word name,_⟩::_ := t | none
@@ -39,8 +41,8 @@ def batch (parts : Bool) (ts : Tokens) : Option Command := do
   let t ← take formatter t
   let t ← take [.word "for",.lp,.word "var",.lc,.word name,.comma,.word "durationLike",.rc,
     .word "of",.word "durations",.rp,.lc] t
-  let t ← take (call parts "expected" "durationLike") t
-  let t ← take (call parts "actual" name) t
+  let t ← take (call false "expected" "durationLike") t
+  let t ← take (call false "actual" name) t
   let [⟨.rc,_⟩] ← take (compare parts (some name)) t | none
   return .compare isText items
 

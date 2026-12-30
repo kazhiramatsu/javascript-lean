@@ -6919,6 +6919,7 @@ const modules = [
   "Test262IntlDurationTemporalSlots", "Test262IntlDurationTemporalSyntax",
   "Test262IntlDurationTemporalRead", "Test262IntlDurationTemporalArgument",
   "Test262IntlDurationTemporalBatch", "Test262IntlDurationTemporalOutput",
+  "ObjectIntlDurationCharacterLoop", "Test262IntlDurationTemporalText",
   "Test262IntlDurationTemporalRun", "Test262IntlDurationTemporal",
   "Test262RegExpReplaceTraceCallback", "Test262RegExpReplaceTraceRealm",
   "Test262RegExpReplaceTraceRun", "Test262RegExpReplaceTraceHeader",
@@ -6926,8 +6927,11 @@ const modules = [
   "Test262SmStrictGetRead", "Test262SmStrictGetAttach", "Test262SmStrictGetAccess",
   "Test262SmStrictGetProxy", "Test262SmStrictGetRelay", "Test262SmStrictGetRun",
   "Test262SmStrictGet",
+  "Test262SmStrictMethodRead", "Test262SmStrictMethodLookup", "Test262SmStrictMethodArray",
+  "Test262SmStrictMethodRun", "Test262SmStrictMethod",
 ];
 const checks = [
+  "Test262SmStrictMethodTests",
   "Test262SmStrictGetTests",
   "Test262RegExpReplaceTraceAudit", "Test262RegExpReplaceTraceBoundary",
   "Test262RegExpReplaceTraceOrdinary", "Test262RegExpReplaceTraceWrong",
@@ -10365,6 +10369,7 @@ const profiles = {
   smStrictPut: { phase: "positive", template: "SmStrictPut" },
   smStrictPutSloppy: { phase: "positive", template: "SmStrictPutSloppy" },
   smStrictGet: { phase: "positive", template: "SmStrictGet" },
+  smStrictMethod: { phase: "positive", template: "SmStrictMethod" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -18463,6 +18468,7 @@ export function selectorFor(kind) {
   if (kind === "smStrictSlots") return "test262/SuggestSm.lean";
   if (kind === "smStrictPut" || kind === "smStrictPutSloppy") return "test262/SuggestSm.lean";
   if (kind === "smStrictGet") return "test262/SuggestSm.lean";
+  if (kind === "smStrictMethod") return "test262/SuggestSm.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";

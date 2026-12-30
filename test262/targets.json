@@ -55313,5 +55313,8 @@
   ],
   "smStrictGet": [
     "test/staging/sm/strict/primitive-this-getter.js"
+  ],
+  "smStrictMethod": [
+    "test/staging/sm/strict/primitive-this-no-writeback.js"
   ]
 }

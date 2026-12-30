@@ -41,6 +41,7 @@ import Test262SmStrictReceiver
 import Test262SmStrictSlots
 import Test262SmStrictPut
 import Test262SmStrictGet
+import Test262SmStrictMethod
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -337,6 +338,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := SmStrictGet.lex body | none
     let p ← SmStrictGet.parse ts
     guard (SmStrictGet.approved p)
+    return kind
+  | ["smStrictMethod"] => do
+    guard (headerOK header)
+    let .ok ts := SmStrictMethod.lex body | none
+    let p ← SmStrictMethod.parse ts
+    guard (SmStrictMethod.approved false p && SmStrictMethod.approved true p)
     return kind
   | _ => none
 
