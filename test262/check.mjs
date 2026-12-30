@@ -6553,8 +6553,10 @@ const modules = [
   "Test262IntlDisplayCodeRun", "Test262IntlDisplayCode",
   "Test262SmShellFrame", "Test262SmShellRequest", "Test262SmShellRun", "Test262SmShellRead",
   "Test262SmShellArray", "Test262SmShell",
+  "Test262SmPoisonProtocol", "Test262SmPoisonRead", "Test262SmPoison",
 ];
 const checks = [
+  "Test262SmPoisonTests",
   "Test262SmShellTests",
   "Test262IntlDisplayCodeTests",
   "Test262StringAdvanceIndexAudit", "Test262StringAdvanceIndexBoundary",
@@ -9837,6 +9839,7 @@ const profiles = {
   smAsyncString: { phase: "positive", template: "SmAsyncString" },
   smDelegate: { phase: "positive", template: "SmDelegate", includes: ["deepEqual.js"] },
   smShell: { phase: "positive", template: "SmShell", includes: ["sm/non262-generators-shell.js"] },
+  smPoison: { phase: "positive", template: "SmPoison", includes: ["sm/assertThrowsValue.js"] },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -17390,6 +17393,7 @@ export function selectorFor(kind) {
   if (kind === "smAsyncString") return "test262/SuggestSm.lean";
   if (kind === "smDelegate") return "test262/SuggestSm.lean";
   if (kind === "smShell") return "test262/SuggestSm.lean";
+  if (kind === "smPoison") return "test262/SuggestSm.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";
