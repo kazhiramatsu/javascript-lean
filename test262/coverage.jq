@@ -42,6 +42,9 @@ def summaryAndTools:
   and .summary.catalogData.variants == (.profiles.intlCatalogEntry.variants + .profiles.intlCatalogEntryHelper.variants
     + .profiles.intlCatalogShape.variants + .profiles.intlCatalogShapeHelper.variants
     + .profiles.intlCatalogDisplayHelper.variants)
+  and .summary.yearData == {files:1,variants:2}
+  and .summary.yearData.files == .profiles.intlEmptyOptionsYear.files
+  and .summary.yearData.variants == .profiles.intlEmptyOptionsYear.variants
   and .summary.snapshotData == {files:3,variants:6}
   and .summary.snapshotData.files == .profiles.intlSnapshotProperty.files
   and .summary.snapshotData.variants == .profiles.intlSnapshotProperty.variants
@@ -64,7 +67,9 @@ def summaryAndTools:
     .profiles.intlSupportedShape.variants + .profiles.intlSupportedSpecific.variants)
   and .numberingSystems == .summary.numberingSystems
   and .numberingSystems == {node:"v26.15.1",files:10,observations:20}
-  and .intlPlural == .summary.intlPlural and .intlPlural == {node:"v26.15.1",files:3,observations:6}
+  and .intlPlural == .summary.intlPlural and .intlPlural == {node:"v26.15.1",files:4,observations:8}
+  and ([.proofs[] | select(.profile == "intlEmptyOptionsPlural" and .modes == ["sloppy","strict"]) | [.path,.sha256]] ==
+    [["test/intl402/PluralRules/default-options-object-prototype.js","0d8dbc7f575afcee750281c78dac24a78c82042667e80a883c5fdede3b60737d"]])
   and ([.proofs[] | select(.profile == "intlResultOrderNotation" and .modes == ["sloppy","strict"]) | [.path,.sha256]] ==
     [["test/intl402/PluralRules/prototype/resolvedOptions/order.js","4a1fdc7882dc039108fdf5c45ed8bed9ab0b78cf5ac58c56b91dd4b29ac1ca58"]])
   and ([.proofs[] | select(.profile == "intlOrderObserverPlural" and .modes == ["sloppy","strict"]) | [.path,.sha256]] ==
@@ -89,7 +94,7 @@ def summaryAndTools:
   and ((.modules | length) as $moduleCount | all(.moduleBuilds[]; . > 0 and . <= $moduleCount))
   and .workers >= 1 and (.workerMs | length) == .workers
   and .jobs >= 1 and .jobs <= 4 and .jobs == ((env.TEST262_EXPECT_JOBS // (.jobs | tostring)) | tonumber)
-  and .summary.divergences.files == 641 and .summary.divergences.variants == 1018
+  and .summary.divergences.files == 643 and .summary.divergences.variants == 1022
   and (([.differences.proofs[] | select(.profile == "classLabels") |
     select(.modes == ["sloppy","strict"] and (.audit | length) == 1) | [.path,.sha256]] | sort) ==
     [["test/language/statements/class/elements/arrow-body-arguments-label.js","653485e28d375223d109ed09b382f289d07ee4b55ae8176dcc3edaf4d0e831d4"],["test/language/statements/class/static-init-arguments-label.js","d91ea102c6a3f3b53bb13a5b3a2c4ad8d802a3dbb3ad160cd6481a635f3530ee"]])
@@ -1417,6 +1422,9 @@ def functionsAndEnvironments:
   and .profiles.intlCatalogDisplayHelper.files >= 1 and .profiles.intlCatalogDisplayHelper.variants == 2 * .profiles.intlCatalogDisplayHelper.files
   and .profiles.intlSnapshot.files >= 3 and .profiles.intlSnapshot.variants == 2 * .profiles.intlSnapshot.files
   and .profiles.intlSnapshotProperty.files >= 3 and .profiles.intlSnapshotProperty.variants == 2 * .profiles.intlSnapshotProperty.files
+  and .profiles.intlEmptyOptions.files >= 6 and .profiles.intlEmptyOptions.variants == 2 * .profiles.intlEmptyOptions.files
+  and .profiles.intlEmptyOptionsPlural.files >= 1 and .profiles.intlEmptyOptionsPlural.variants == 2 * .profiles.intlEmptyOptionsPlural.files
+  and .profiles.intlEmptyOptionsYear.files >= 1 and .profiles.intlEmptyOptionsYear.variants == 2 * .profiles.intlEmptyOptionsYear.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files
@@ -1844,6 +1852,7 @@ def callbacksAndDescriptors:
   and .profiles.regExpClassCapture.files >= 1 and .profiles.regExpClassCapture.variants == 2 * .profiles.regExpClassCapture.files
   and .profiles.regExpSpaceProbe.files >= 1 and .profiles.regExpSpaceProbe.variants == 2 * .profiles.regExpSpaceProbe.files
   and .profiles.regExpStickyTable.files >= 1 and .profiles.regExpStickyTable.variants == 2 * .profiles.regExpStickyTable.files
+  and .profiles.regExpSymbolCall.files >= 3 and .profiles.regExpSymbolCall.variants == 2 * .profiles.regExpSymbolCall.files
   and .profiles.descriptorFlow.files >= 18 and .profiles.descriptorFlow.variants == 2 * .profiles.descriptorFlow.files
   and .profiles.descriptorFlowHelper.files >= 14 and .profiles.descriptorFlowHelper.variants == 2 * .profiles.descriptorFlowHelper.files
   and .profiles.statementPair.files >= 32 and .profiles.statementPair.variants == 2 * .profiles.statementPair.files
@@ -3245,7 +3254,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 14113 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 14131 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1

@@ -3,7 +3,7 @@ import test from "node:test";
 import { ordinaryScript, observe, route, suggestionInputs } from "./check.mjs";
 import { coverage } from "./coverage.mjs";
 import { noDiagnostic } from "./inventory.mjs";
-import { intlResultOrderPath, intlVariantsPath, kernelLocale, intlLocalePath, intlPluralPath, intlPluralOrderPath, intlOptionRoute } from "./intl-native.mjs";
+import { intlEmptyPluralPath, intlResultOrderPath, intlVariantsPath, kernelLocale, intlLocalePath, intlPluralPath, intlPluralOrderPath, intlOptionRoute } from "./intl-native.mjs";
 import targets from "./targets.json" with { type:"json" };
 
 test("catalog differences stay separate and freshness needs no locale premise", () => {
@@ -44,6 +44,26 @@ test("catalog differences stay separate and freshness needs no locale premise", 
   assert.equal(coverage(inventory,[fresh]).summary.snapshotData.files,0);
   assert.throws(()=>coverage(inventory,[{...fresh,profile:specific.profile}]));
   assert.throws(()=>coverage(inventory,[{...specific,profile:fresh.profile}]));
+});
+
+test("only the default year field uses the date pattern premise", () => {
+  const files = new Map(), receipts = [];
+  for (const [service,profile,sha256] of [
+    ["Collator","intlEmptyOptions","758a142c427460dcc9aae55f366e61d140399d85579e4fa778b47accec24f711"],
+    ["DateTimeFormat","intlEmptyOptionsYear","94bc66c7b79995efedc2e8b71b2cc83118402a362c50f3ca88f11e825c57c951"],
+  ]) {
+    const path = "test/intl402/" + service + "/default-options-object-prototype.js";
+    const row = {path,sha256,flags:[],features:[],includes:[],harness:["assert.js","sta.js"],
+      phase:"positive",type:null,modes:["sloppy","strict"]};
+    route(row,profile);
+    assert.throws(()=>route({...row,sha256:""},profile));
+    files.set(path,row);
+    receipts.push({path,profile,sha256,modes:row.modes});
+  }
+  const inventory = {files,read:()=>"/*---*/0;"};
+  assert.deepEqual(coverage(inventory,receipts).summary.yearData,{files:1,variants:2});
+  assert.equal(coverage(inventory,receipts.slice(0,1)).summary.yearData.files,0);
+  assert.throws(()=>coverage(inventory,[{...receipts[1],profile:"intlEmptyOptions"}]));
 });
 
 test("the numbering system catalog stays on the runtime with all 78 keys", () => {
@@ -249,6 +269,7 @@ test("locale support premises are counted only for complete paired observations"
 
 test("Intl option reads are tied to the selected runtime and source", () => {
   for (const [path,features,sha256] of [
+    [intlEmptyPluralPath,[],"0d8dbc7f575afcee750281c78dac24a78c82042667e80a883c5fdede3b60737d"],
     [intlResultOrderPath,["Intl.NumberFormat-unified"],"4a1fdc7882dc039108fdf5c45ed8bed9ab0b78cf5ac58c56b91dd4b29ac1ca58"],
     [intlVariantsPath,["Intl.Locale"],"b2c1b4589959a1c94ab97ab3049489289a649ef9324e021541250063654a991f"],
     [intlLocalePath,["Intl.Locale","Intl.Locale-info"],"c2b93ea685d76e9d43a1dc4339b298323d1cf8809e1ddf66e2b9e20d07eab882"],

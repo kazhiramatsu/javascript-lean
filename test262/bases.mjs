@@ -212,6 +212,7 @@ const groups = {
   ReplayIntlCatalogKeys: ["IntlCatalogKeys","IntlCatalogKeysCompare"],
   ReplayIntlCatalogDisplay: ["IntlCatalogDisplay","IntlCatalogDisplayHelper","IntlCatalogDisplayCollation","IntlCatalogDisplayZone"],
   ReplayIntlSnapshot: ["IntlSnapshot","IntlSnapshotProperty"],
+  ReplayIntlEmptyOptions: ["IntlEmptyOptions","IntlEmptyOptionsPlural","IntlEmptyOptionsYear"],
   ReplayIntl: ["IntlBound", "IntlBuiltinHelper", "IntlParent", "IntlBuiltin", "IntlBrand", "IntlGetter", "IntlSurface", "IntlProperty"],
   ReplayTemporalNow: ["TemporalClock", "TemporalRegion", "TemporalOverride", "TemporalZoneWrong", "TemporalZone", "TemporalNow"],
   ReplayTemporalDay: ["TemporalDay"],
@@ -2066,6 +2067,7 @@ const groups = {
   ReplayRegExpClassCapture: ["RegExpClassCapture"],
   ReplayRegExpSpaceProbe: ["RegExpSpaceProbe"],
   ReplayRegExpStickyTable: ["RegExpStickyTable"],
+  ReplayRegExpSymbolCall: ["RegExpSymbolCall"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

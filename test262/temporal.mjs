@@ -12,6 +12,7 @@ import { concatMetadata, concatIntrinsics, concatStepPath, concatStepMessage, va
 import { preflightIntlResultOrder, traceIntlResultOrder } from "./intl-result-order.mjs";
 import { traceIntlOrderObserver } from "./intl-order-observer.mjs";
 import { checkPreviousResolution, numberCatalogMetadata, observeNumberCatalog } from "./intl-catalog-numbers.mjs";
+import { preflightIntlEmptyOptions, traceIntlEmptyOptions, emptyOptionsCompletion } from "./intl-empty-options.mjs";
 import { intlPluralProfile, intlOptionMetadata } from "./intl-native.mjs";
 import { traceIntlOptions } from "./intl-options.mjs";
 import { upsertMetadata } from "./upsert.mjs";
@@ -761,6 +762,10 @@ if (process.argv[1] === entry) {
         const script = new Script(text,{ filename:row.path });
         if (catalog) {
           observeNumberCatalog(row,script,ctx,()=>initialized(row));
+        } else if (plural && item.profile === "intlEmptyOptionsPlural") {
+          const n = preflightIntlEmptyOptions(ctx,row.path);
+          emptyOptionsCompletion(ctx,row.path,script.runInContext(ctx,{timeout:1000}));
+          assert.equal(traceIntlEmptyOptions(initialized(row),script,row.path),n,row.path);
         } else if (repeated) {
           observeRepeatedMonth(row,script,ctx,initialized(row));
         } else if (zoneSyntax) {

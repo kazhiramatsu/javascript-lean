@@ -182,6 +182,11 @@ export function markdown(summary, series, pages) {
       " variants) use [catalog data](../../test262/README.md#catalog-data). " +
       "These depend on the advertised identifiers, the services that accept them and the pinned helper data.", "",
     ] : []),
+    ...(summary.yearData?.files ? [
+      "**" + format(summary.yearData.files) + " file** (" + format(summary.yearData.variants) +
+      " variants) checks [omitted DateTimeFormat options](../../lean/Test262IntlEmptyOptions.lean) " +
+      "assuming the default English pattern returns a stable own year field.", "",
+    ] : []),
     ...(summary.snapshotData?.files ? [
       "**" + format(summary.snapshotData.files) + " files** (" + format(summary.snapshotData.variants) +
       " variants) check [fresh resolved option records](../../lean/Test262IntlSnapshot.lean) " +
@@ -221,7 +226,7 @@ export function markdown(summary, series, pages) {
       ...[["Temporal",summary.temporal],["Map and WeakMap insertion",summary.upsert],
           ["Unicode 17 emoji strings",summary.emoji17],
           ["Intl numbering system resolution and catalogs including `tols`",summary.numberingSystems],
-          ["Intl.PluralRules option reads and result order",summary.intlPlural],
+          ["Intl.PluralRules defaults, option reads and result order",summary.intlPlural],
           ["Iterator.concat",summary.iteratorConcat],
           ["ShadowRealm proposal (`--harmony-shadow-realm`)",summary.shadowRealm],
           ["Immutable ArrayBuffer proposal (`--js-immutable-arraybuffer`)",summary.immutable]].filter(([,s]) => s?.files)
