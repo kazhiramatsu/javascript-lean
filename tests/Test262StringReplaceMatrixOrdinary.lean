@@ -170,14 +170,14 @@ theorem full : checked [
     r#"  }"#,
     r#"}"#] = some true := by kernel_rfl
 
-#print axioms metadata
-#print axioms rejections
-#print axioms local_foreign
-#print axioms override
-#print axioms converted
-#print axioms slices
-#print axioms miss
-#print axioms repeated
-#print axioms full
+#print axioms JsProof.Test262.StringReplaceMatrix.Ordinary.metadata
+#print axioms JsProof.Test262.StringReplaceMatrix.Ordinary.rejections
+#print axioms JsProof.Test262.StringReplaceMatrix.Ordinary.local_foreign
+#print axioms JsProof.Test262.StringReplaceMatrix.Ordinary.override
+#print axioms JsProof.Test262.StringReplaceMatrix.Ordinary.converted
+#print axioms JsProof.Test262.StringReplaceMatrix.Ordinary.slices
+#print axioms JsProof.Test262.StringReplaceMatrix.Ordinary.miss
+#print axioms JsProof.Test262.StringReplaceMatrix.Ordinary.repeated
+#print axioms JsProof.Test262.StringReplaceMatrix.Ordinary.full
 
 end JsProof.Test262.StringReplaceMatrix.Ordinary

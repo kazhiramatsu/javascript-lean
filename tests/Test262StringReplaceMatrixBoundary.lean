@@ -392,25 +392,25 @@ theorem excluded_embedded : checked [
     r#"  }"#,
     r#"}"#] = none := by kernel_rfl
 
-#print axioms excluded_late
-#print axioms excluded_wrong_type
-#print axioms excluded_called
-#print axioms excluded_sticky
-#print axioms excluded_foreign
-#print axioms excluded_hook
-#print axioms excluded_invoke
-#print axioms excluded_strict
-#print axioms excluded_same_receiver
-#print axioms excluded_return_line
-#print axioms excluded_alias
-#print axioms excluded_arity
-#print axioms excluded_skips
-#print axioms excluded_wrong_pattern
-#print axioms excluded_callback
-#print axioms excluded_capture
-#print axioms excluded_sparse
-#print axioms excluded_tail
-#print axioms excluded_shadow
-#print axioms excluded_embedded
+#print axioms JsProof.Test262.StringReplaceMatrix.Boundary.excluded_late
+#print axioms JsProof.Test262.StringReplaceMatrix.Boundary.excluded_wrong_type
+#print axioms JsProof.Test262.StringReplaceMatrix.Boundary.excluded_called
+#print axioms JsProof.Test262.StringReplaceMatrix.Boundary.excluded_sticky
+#print axioms JsProof.Test262.StringReplaceMatrix.Boundary.excluded_foreign
+#print axioms JsProof.Test262.StringReplaceMatrix.Boundary.excluded_hook
+#print axioms JsProof.Test262.StringReplaceMatrix.Boundary.excluded_invoke
+#print axioms JsProof.Test262.StringReplaceMatrix.Boundary.excluded_strict
+#print axioms JsProof.Test262.StringReplaceMatrix.Boundary.excluded_same_receiver
+#print axioms JsProof.Test262.StringReplaceMatrix.Boundary.excluded_return_line
+#print axioms JsProof.Test262.StringReplaceMatrix.Boundary.excluded_alias
+#print axioms JsProof.Test262.StringReplaceMatrix.Boundary.excluded_arity
+#print axioms JsProof.Test262.StringReplaceMatrix.Boundary.excluded_skips
+#print axioms JsProof.Test262.StringReplaceMatrix.Boundary.excluded_wrong_pattern
+#print axioms JsProof.Test262.StringReplaceMatrix.Boundary.excluded_callback
+#print axioms JsProof.Test262.StringReplaceMatrix.Boundary.excluded_capture
+#print axioms JsProof.Test262.StringReplaceMatrix.Boundary.excluded_sparse
+#print axioms JsProof.Test262.StringReplaceMatrix.Boundary.excluded_tail
+#print axioms JsProof.Test262.StringReplaceMatrix.Boundary.excluded_shadow
+#print axioms JsProof.Test262.StringReplaceMatrix.Boundary.excluded_embedded
 
 end JsProof.Test262.StringReplaceMatrix.Boundary

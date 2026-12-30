@@ -107,15 +107,15 @@ theorem false_absence : loops [
     r#"  }"#,
     r#"}"#] = some false := by kernel_rfl
 
-#print axioms arity
-#print axioms metadata
-#print axioms flags
-#print axioms nonliteral
-#print axioms missing_hit
-#print axioms override
-#print axioms ignored_value
-#print axioms one_digit
-#print axioms key
-#print axioms false_absence
+#print axioms JsProof.Test262.StringReplaceMatrix.Wrong.arity
+#print axioms JsProof.Test262.StringReplaceMatrix.Wrong.metadata
+#print axioms JsProof.Test262.StringReplaceMatrix.Wrong.flags
+#print axioms JsProof.Test262.StringReplaceMatrix.Wrong.nonliteral
+#print axioms JsProof.Test262.StringReplaceMatrix.Wrong.missing_hit
+#print axioms JsProof.Test262.StringReplaceMatrix.Wrong.override
+#print axioms JsProof.Test262.StringReplaceMatrix.Wrong.ignored_value
+#print axioms JsProof.Test262.StringReplaceMatrix.Wrong.one_digit
+#print axioms JsProof.Test262.StringReplaceMatrix.Wrong.key
+#print axioms JsProof.Test262.StringReplaceMatrix.Wrong.false_absence
 
 end JsProof.Test262.StringReplaceMatrix.Wrong
