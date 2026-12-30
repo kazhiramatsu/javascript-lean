@@ -302,6 +302,7 @@ import { traceIntlTaintedIndex } from "./intl-tainted-index.mjs";
 import { traceIntlIterable } from "./intl-iterable.mjs";
 import { traceIntlLegacy } from "./intl-legacy.mjs";
 import { fallbackRealm, observeFallbackDifference, intlFallbackMetadata, intlFallbackHost, traceIntlFallback } from "./intl-fallback.mjs";
+import { traceIntlSegments } from "./intl-segments.mjs";
 import { traceIntlBrand } from "./intl-brand.mjs";
 import { splitPowers, requireSplitPowers } from "./string-split-power.mjs";
 import { searchPowers, requirePower } from "./search-power.mjs";
@@ -5722,8 +5723,19 @@ const modules = [
   "Test262IntlFallback",
   "Test262DerivedReturnBase", "Test262DerivedReturnWorld", "Test262DerivedReturnAgain",
   "Test262DerivedReturnCalls", "Test262DerivedReturnRead", "Test262DerivedReturn",
+  "ObjectIntlSegments", "Test262IntlSegmentsRealm", "Test262IntlSegmentsProbe",
+  "Test262IntlSegmentsRead", "Test262IntlSegmentsRun", "Test262IntlSegments",
+  "ObjectRegExpReceiver", "ObjectIndexedForEach", "Test262RegExpReceiverRealm",
+  "Test262RegExpReceiverTerms", "Test262RegExpReceiverBody", "Test262RegExpReceiverRun",
+  "Test262RegExpReceiverRead", "Test262RegExpReceiver",
+  "Test262AsyncClassSuperLayout", "Test262AsyncClassSuperLookup", "Test262AsyncClassSuperQueue",
+  "Test262AsyncClassSuperRun", "Test262AsyncClassSuperRead", "Test262AsyncClassSuper",
 ];
 const checks = [
+  "Test262AsyncClassSuperTests",
+  "Test262RegExpReceiverAudit", "Test262RegExpReceiverBoundary", "Test262RegExpReceiverOrdinary",
+  "Test262RegExpReceiverWrong",
+  "Test262IntlSegmentsTests",
   "Test262DerivedReturnTests",
   "Test262IntlFallbackTests",
   "Test262DerivedThisTests",
@@ -8589,6 +8601,8 @@ const profiles = {
   asyncAwaitOrder: { phase: "positive", template: "AwaitOrder", includes: ["compareArray.js"] },
   derivedThis: { phase: "positive", template: "DerivedThis" },
   derivedReturn: { phase: "positive", template: "DerivedReturn" },
+  asyncClassSuper: { phase: "positive", template: "AsyncClassSuper" },
+  classPromise: { phase: "positive", template: "AsyncClassSuperPromise" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -9759,6 +9773,8 @@ const profiles = {
   intlFallback: { phase: "positive", hosts: 0, template: "IntlFallback" },
   intlFallbackProperty: { phase: "positive", hosts: 0, template: "IntlFallbackProperty", includes: ["propertyHelper.js"] },
   intlFallbackRealm: { phase: "positive", hosts: 1, template: "IntlFallbackRealm" },
+  intlSegments: { phase: "positive", template: "IntlSegments" },
+  intlSegmentsProperty: { phase: "positive", template: "IntlSegmentsProperty", includes: ["propertyHelper.js"] },
   intlProperty: { phase: "positive", template: "IntlProperty", includes: ["propertyHelper.js"] },
   arrayPrepare: { phase: "positive", template: "ArrayPrepare" },
   regExpWide: { phase: "positive", template: "RegExpWide" },
@@ -10144,6 +10160,7 @@ const profiles = {
   regExpNamedIterator: { phase: "positive", template: "RegExpNamedIterator", includes: ["compareArray.js","compareIterator.js"] },
   speciesMeta: { phase: "positive", template: "SpeciesMeta", includes: ["propertyHelper.js"] },
   speciesIdentity: { phase: "positive", template: "SpeciesIdentity" },
+  regExpReceiver: { phase: "positive", template: "RegExpReceiver" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -10873,6 +10890,11 @@ function methodEdition(path) {
 }
 
 const intlFeaturePaths = new Map([
+  ["test/intl402/Segmenter/prototype/segment/containing/branding.js","intlSegments"],
+  ["test/intl402/Segmenter/prototype/segment/containing/prop-desc.js","intlSegments"],
+  ["test/intl402/Segmenter/prototype/segment/name_of_symbol_iterator.js","intlSegments"],
+  ["test/intl402/Segmenter/prototype/segment/containing/length.js","intlSegmentsProperty"],
+  ["test/intl402/Segmenter/prototype/segment/containing/name.js","intlSegmentsProperty"],
   ["test/intl402/DateTimeFormat/intl-legacy-constructed-symbol-on-unwrap.js","intlFallback"],
   ["test/intl402/DateTimeFormat/intl-legacy-constructed-symbol.js","intlFallback"],
   ["test/intl402/FallbackSymbol/description.js","intlFallback"],
@@ -11106,7 +11128,7 @@ const intlFeaturePaths = new Map([
   ["test/intl402/PluralRules/undefined-newtarget-throws.js","intlConstructionHelper"],
 ]);
 const intlFeatureProfiles = new Set(intlFeaturePaths.values());
-const intlProfiles = new Set(["intlFallback","intlFallbackProperty","intlFallbackRealm","intlLegacy","intlIterable","intlIterableArray","intlTaintedIndex","intlSupportedOptions","intlSupportedDefault","intlSupportedLists","intlCanonicalReturn","intlCanonicalReturnArray","intlCanonicalReturnProperty","intlCanonicalEffects","intlCanonicalEffectsArray","intlCanonical","intlCanonicalArray","intlRelativeMatch","intlRelative","intlSupportedEmpty","intlSupportedEmptyArray","intlLocaleRange","intlLocaleRangeWeek","intlLocaleRangeVariants","intlLanguageTags","intlLanguageTagsTable","intlLocaleErrors","intlDisplayErrors","intlResolved","intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
+const intlProfiles = new Set(["intlSegments","intlSegmentsProperty","intlFallback","intlFallbackProperty","intlFallbackRealm","intlLegacy","intlIterable","intlIterableArray","intlTaintedIndex","intlSupportedOptions","intlSupportedDefault","intlSupportedLists","intlCanonicalReturn","intlCanonicalReturnArray","intlCanonicalReturnProperty","intlCanonicalEffects","intlCanonicalEffectsArray","intlCanonical","intlCanonicalArray","intlRelativeMatch","intlRelative","intlSupportedEmpty","intlSupportedEmptyArray","intlLocaleRange","intlLocaleRangeWeek","intlLocaleRangeVariants","intlLanguageTags","intlLanguageTagsTable","intlLocaleErrors","intlDisplayErrors","intlResolved","intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
 
 function validateIntl(row,profile) {
   if (intlFeaturePaths.has(row.path) || intlFeatureProfiles.has(profile))
@@ -11152,6 +11174,11 @@ function validateIntl(row,profile) {
   if (profile === "intlRelativeMatch" || profile === "intlRelative" || profile === "intlSupportedEmpty" || profile === "intlSupportedEmptyArray") {
     assert.deepEqual(row.features,["Intl." + row.path.split("/")[2]],row.path);
     assert.deepEqual(row.flags,[],row.path);
+    return;
+  }
+  if (profile === "intlSegments" || profile === "intlSegmentsProperty") {
+    assert.deepEqual(row.flags,[],row.path);
+    assert.deepEqual(row.features,["Intl.Segmenter"],row.path);
     return;
   }
   if (profile === "intlIterable" || profile === "intlIterableArray") {
@@ -11365,6 +11392,10 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/staging/sm/RegExp/match-this.js","regExpReceiver"],
+  ["test/staging/sm/RegExp/replace-this.js","regExpReceiver"],
+  ["test/staging/sm/RegExp/search-this.js","regExpReceiver"],
+  ["test/staging/sm/RegExp/split-this.js","regExpReceiver"],
   ["test/built-ins/Symbol/species/builtin-getter-name.js","speciesIdentity"],
   ["test/built-ins/Symbol/species/subclassing.js","speciesIdentity"],
   ["test/staging/sm/RegExp/getter-name.js","speciesIdentity"],
@@ -11943,6 +11974,7 @@ const integrityTargets = new Map([
 ]);
 const integrityProfiles = new Set(integrityTargets.values());
 const patternFeatures = new Map([
+  ["regExpReceiver",[]],
   ["speciesIdentity",["Symbol.species"]],
   ["speciesMeta",["Symbol.species"]],
   ["regExpNamedIterator",["regexp-duplicate-named-groups"]],
@@ -12373,6 +12405,11 @@ export function route(row, profile) {
     assert.deepEqual(row.features,["async-functions"],row.path);
     assert.deepEqual(row.flags,["async"],row.path);
   }
+  if (profile === "asyncClassSuper") {
+    assert.ok(classSuperPaths.has(row.path),row.path);
+    assert.deepEqual(row.features,["async-functions"],row.path);
+    assert.deepEqual(row.flags,["async"],row.path);
+  }
   if (profile === "asyncTargetUnary") {
     assert.equal(row.path,"test/language/expressions/new.target/unary-expr.js");
     assert.deepEqual(row.features,["new.target","async-functions"],row.path);
@@ -12716,7 +12753,7 @@ export function route(row, profile) {
   if (["Async", "AsyncGen", "AsyncClose", "AsyncBinding", "AsyncForBinding", "AsyncForWrite",
     "AsyncGeneratorGetter", "AsyncGeneratorBrand", "AsyncGeneratorRequests", "AsyncGeneratorAwaitRequests",
     "AsyncForYield", "AsyncTicks", "AsyncGeneratorQueue", "AsyncReturned", "AsyncYieldStar", "AsyncSpread", "AsyncSpreadCompare", "AsyncDelegate", "AsyncReject", "AsyncParams", "AsyncElements",
-    "AsyncClassAll", "AsyncClassBare", "AwaitReaction", "AwaitOrder", "AsyncTargetUnary", "AsyncPrivateCall", "AsyncAtomicNotify", "AsyncAtomicDeadline", "AsyncAtomicImmediate", "AsyncLiteralSuper", "AsyncRelationBrand", "AsyncArgumentCalls", "AsyncHead", "AsyncNull",
+    "AsyncClassAll", "AsyncClassBare", "AwaitReaction", "AwaitOrder", "AsyncClassSuper", "AsyncTargetUnary", "AsyncPrivateCall", "AsyncAtomicNotify", "AsyncAtomicDeadline", "AsyncAtomicImmediate", "AsyncLiteralSuper", "AsyncRelationBrand", "AsyncArgumentCalls", "AsyncHead", "AsyncNull",
     "ResourceEffectAsync", "ResourceEffectMoveAsync", "ResourceEffectOrder", "ResourceReject", "ResourceTurn", "PromiseMethod",
     "AsyncPromiseIter", "AsyncPromiseInvoke", "AsyncPromiseDispatch", "AsyncThenable",
     "AsyncThenableHelper", "AsyncPromiseOrder", "AsyncPromiseOrderCompare", "AsyncPromiseResolve",
@@ -13365,6 +13402,7 @@ export function observe({ row, source, profile }, harness) {
         if (profile === "intlLegacy") traceIntlLegacy(realm(row,harness),script,row.path);
         if (profile === "intlFallback" || profile === "intlFallbackProperty" || profile === "intlFallbackRealm")
           traceIntlFallback(realm(row,harness),script,row,source,profile);
+        if (profile === "intlSegments" || profile === "intlSegmentsProperty") traceIntlSegments(realm(row,harness),script,row.path);
         if (profile === "intlBrand") traceIntlBrand(realm(row,harness),script,row.path);
         verifyFlow?.(result);
         verifyLoop?.(result);
@@ -14405,6 +14443,7 @@ export function selectorFor(kind) {
   if (["typedRABStable","typedRABStableArray","typedRABLocate","typedRABViews","typedRABResult","typedRABAt","typedRABWindow"].includes(kind)) return "test262/SuggestResizable.lean";
   if (kind === "asyncAwaitReaction") return "test262/SuggestScalar.lean";
   if (kind === "asyncAwaitOrder") return "test262/SuggestScalar.lean";
+  if (kind === "asyncClassSuper") return "test262/SuggestScalar.lean";
   if (kind === "asyncTargetUnary") return "test262/SuggestScalar.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
@@ -14618,6 +14657,7 @@ export function selectorFor(kind) {
   if (kind === "awaitName") return "test262/SuggestScalar.lean";
   if (kind === "derivedThis") return "test262/SuggestScalar.lean";
   if (kind === "derivedReturn") return "test262/SuggestScalar.lean";
+  if (kind === "classPromise") return "test262/SuggestScalar.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";
@@ -14826,6 +14866,11 @@ const awaitOrderPaths = new Set([
   "test/language/expressions/await/await-non-promise.js"
 ]);
 
+const classSuperPaths = new Set([
+  "test/language/statements/class/definition/methods-async-super-call-body.js",
+  "test/language/statements/class/definition/methods-async-super-call-param.js"
+]);
+
 export function generalScriptProfile(helpers) {
   if (helpers.length === 0) return "positive";
   if (helpers.length === 1) {
@@ -14851,6 +14896,11 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     if (awaitOrderPaths.has(row.path)) {
       route(row,"asyncAwaitOrder");
       candidates.push(JSON.stringify([row.path,"asyncAwaitOrder",...split(inventory.read(row))]));
+      continue;
+    }
+    if (classSuperPaths.has(row.path)) {
+      route(row,"asyncClassSuper");
+      candidates.push(JSON.stringify([row.path,"asyncClassSuper",...split(inventory.read(row))]));
       continue;
     }
     if (row.path === "test/language/expressions/new.target/unary-expr.js") {
