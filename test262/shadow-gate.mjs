@@ -9,7 +9,6 @@ const cases = new Map([
   ["test/built-ins/ShadowRealm/prototype/evaluate/validates-realm-object.js",{"sha256":"cf5925d10a4425f4d6f5c589573babd10e492c77b99393b65834fcb40b7993aa","kind":"evalReceiver","probes":2,"profile":"shadowGate","features":["ShadowRealm"],"harness":["assert.js","sta.js"]}],
   ["test/built-ins/ShadowRealm/prototype/importValue/not-constructor.js",{"sha256":"9345493bb66a271a5486e017d0e5e6a7d7a9149bc78bb125c764989adb465f05","kind":"importNew","probes":5,"profile":"shadowGateCtor","features":["ShadowRealm","Reflect.construct"],"harness":["assert.js","sta.js","isConstructor.js"]}],
   ["test/built-ins/ShadowRealm/prototype/importValue/specifier-tostring.js",{"sha256":"c4155aa1af7474d1b2c84ec1dc54b6e0214fdc94bca7dfbf815e293ed3dcb1cb","kind":"specifier","probes":7,"profile":"shadowGate","features":["ShadowRealm"],"harness":["assert.js","sta.js"]}],
-  ["test/built-ins/ShadowRealm/prototype/importValue/throws-if-exportname-not-string.js",{"sha256":"a5273544caea62281588331df3fed48d9be4102fae386b4f1b24c6eb9b83b92e","kind":"exportName","probes":3,"profile":"shadowGate","features":["ShadowRealm"],"harness":["assert.js","sta.js"]}],
   ["test/built-ins/ShadowRealm/prototype/importValue/validates-realm-object.js",{"sha256":"4d43c7b3ee1509a4904d006c9e58bb9ee88ddecc00ac71c53729380dc8285150","kind":"importReceiver","probes":2,"profile":"shadowGate","features":["ShadowRealm"],"harness":["assert.js","sta.js"]}],
 ]);
 

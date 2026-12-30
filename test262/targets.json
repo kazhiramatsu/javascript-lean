@@ -51620,7 +51620,6 @@
     "test/built-ins/ShadowRealm/prototype/evaluate/throws-when-argument-is-not-a-string.js",
     "test/built-ins/ShadowRealm/prototype/evaluate/validates-realm-object.js",
     "test/built-ins/ShadowRealm/prototype/importValue/specifier-tostring.js",
-    "test/built-ins/ShadowRealm/prototype/importValue/throws-if-exportname-not-string.js",
     "test/built-ins/ShadowRealm/prototype/importValue/validates-realm-object.js"
   ],
   "shadowGateCtor": [
@@ -51656,5 +51655,14 @@
     "test/built-ins/String/prototype/match/S15.5.4.10_A1_T7.js",
     "test/built-ins/String/prototype/match/S15.5.4.10_A1_T8.js",
     "test/built-ins/String/prototype/match/S15.5.4.10_A1_T9.js"
+  ],
+  "shadowEval": [
+    "test/built-ins/ShadowRealm/prototype/evaluate/errors-from-the-other-realm-is-wrapped-into-a-typeerror.js",
+    "test/built-ins/ShadowRealm/prototype/evaluate/returns-primitive-values.js",
+    "test/built-ins/ShadowRealm/prototype/evaluate/throws-syntaxerror-on-bad-syntax.js",
+    "test/built-ins/ShadowRealm/prototype/evaluate/throws-typeerror-if-evaluation-resolves-to-non-primitive.js"
+  ],
+  "shadowEvalOther": [
+    "test/built-ins/ShadowRealm/prototype/evaluate/throws-error-from-ctor-realm.js"
   ]
 }

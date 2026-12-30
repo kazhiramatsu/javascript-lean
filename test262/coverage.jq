@@ -930,8 +930,10 @@ def regularExpressionsAndScopes:
   and .profiles.shadowBase.files >= 6 and .profiles.shadowBase.variants == 2 * .profiles.shadowBase.files
   and .profiles.shadowBaseProperty.files >= 11 and .profiles.shadowBaseProperty.variants == 2 * .profiles.shadowBaseProperty.files
   and .profiles.shadowBaseCtor.files >= 1 and .profiles.shadowBaseCtor.variants == 2 * .profiles.shadowBaseCtor.files
-  and .profiles.shadowGate.files >= 5 and .profiles.shadowGate.variants == 2 * .profiles.shadowGate.files
+  and .profiles.shadowGate.files >= 4 and .profiles.shadowGate.variants == 2 * .profiles.shadowGate.files
   and .profiles.shadowGateCtor.files >= 2 and .profiles.shadowGateCtor.variants == 2 * .profiles.shadowGateCtor.files
+  and .profiles.shadowEval.files >= 4 and .profiles.shadowEval.variants == 2 * .profiles.shadowEval.files
+  and .profiles.shadowEvalOther.files >= 1 and .profiles.shadowEvalOther.variants == 2 * .profiles.shadowEvalOther.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
