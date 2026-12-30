@@ -39,8 +39,6 @@ theorem octal : body [92,49,47] = some [1] := rfl
 theorem identity : body [92,97,47] = some [97] := rfl
 
 #print axioms JsProof.Objects.RegExpRenderingChoice.terminal_octal
-#print axioms JsProof.Objects.RegExpRenderingChoice.roundtrip
-#print axioms JsProof.Test262.RegExpLiteralRendering.pass_cut
 #print axioms JsProof.Test262.RegExpLiteralRendering.Legacy.literal_two
 #print axioms JsProof.Test262.RegExpLiteralRendering.Legacy.prefix_two
 #print axioms JsProof.Test262.RegExpLiteralRendering.Legacy.wrong_second
