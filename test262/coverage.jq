@@ -1603,6 +1603,7 @@ def regularExpressionsAndScopes:
   and .profiles.smClassMembers.files >= 2 and .profiles.smClassMembers.variants == 2 * .profiles.smClassMembers.files
   and .profiles.smClassConstruct.files >= 2 and .profiles.smClassConstruct.variants == 2 * .profiles.smClassConstruct.files
   and .profiles.smClassOverwrite.files >= 1 and .profiles.smClassOverwrite.variants == 2 * .profiles.smClassOverwrite.files
+  and .profiles.smClassLabels.files >= 1 and .profiles.smClassLabels.variants == 2 * .profiles.smClassLabels.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files

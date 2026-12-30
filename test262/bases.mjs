@@ -718,6 +718,7 @@ const groups = {
   ReplaySmClassMembers: ["SmClassMembers"],
   ReplaySmClassConstruct: ["SmClassConstruct"],
   ReplaySmClassOverwrite: ["SmClassOverwrite"],
+  ReplaySmClassLabels: ["SmClassLabels"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],
