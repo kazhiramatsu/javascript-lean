@@ -56503,5 +56503,22 @@
     "test/built-ins/Temporal/PlainDateTime/prototype/until/basic.js",
     "test/built-ins/Temporal/ZonedDateTime/prototype/since/basic.js",
     "test/built-ins/Temporal/ZonedDateTime/prototype/until/basic.js"
+  ],
+  "intlSpeed": [
+    "test/intl402/NumberFormat/prototype/format/unit-de-DE.js",
+    "test/intl402/NumberFormat/prototype/format/unit-en-US.js",
+    "test/intl402/NumberFormat/prototype/format/unit-ko-KR.js"
+  ],
+  "intlSpeedParts": [
+    "test/intl402/NumberFormat/prototype/formatToParts/unit-de-DE.js",
+    "test/intl402/NumberFormat/prototype/formatToParts/unit-en-US.js",
+    "test/intl402/NumberFormat/prototype/formatToParts/unit-ko-KR.js"
+  ],
+  "intlSpeedMeter": [
+    "test/intl402/NumberFormat/prototype/formatToParts/unit.js"
+  ],
+  "smTypedSearch": [
+    "test/staging/sm/TypedArray/indexOf-never-returns-negative-zero.js",
+    "test/staging/sm/TypedArray/lastIndexOf-never-returns-negative-zero.js"
   ]
 }

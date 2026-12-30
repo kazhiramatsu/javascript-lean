@@ -1,11 +1,10 @@
+import Test262SelectProperties
 import Test262SelectDescriptor
 import Test262SelectValues
 import Test262SelectErrors
 import Test262Methods
 import Test262Class
-import Test262ClassProperties
 import Test262Globals
-import Test262Constants
 import Test262Constructors
 import Test262DirectConstructors
 import Test262Runtime
@@ -63,7 +62,6 @@ import Test262ClassArray
 import Test262ClassDynamic
 import Test262AsyncEvalDefault
 import Test262StringAnnexConstructor
-import Test262StringAnnexProperties
 import Test262StringAnnexSubstr
 import Test262ClassAccessorKeys
 import Test262StringPrimitiveCall
@@ -220,7 +218,6 @@ import Test262SymbolInstance
 import Test262LegacyAccessors
 import Test262WrapperConversion
 import Test262ObjectCreateTail
-import Test262SymbolDescriptor
 import Test262SymbolMethod
 import Test262SymbolWrite
 import Test262SymbolAutoBox
@@ -229,7 +226,6 @@ import Test262SymbolRegistryRealm
 import Test262SymbolRegistry
 import Test262SymbolRealm
 import Test262SyncEvalParams
-import Test262PrimitiveDescriptor
 import Test262PrimitiveProto
 import Test262ObjectLineage
 import Test262AsyncEvalParams
@@ -249,7 +245,6 @@ import Test262Enumerate
 import Test262TypedArrayUpdate
 import Test262PromiseIdentity
 import Test262TypedArrayDirectWrite
-import Test262IntrinsicVerify
 import Test262PromiseFollow
 import Test262TypedArrayIndexRealm
 import Test262IntrinsicType
@@ -307,18 +302,14 @@ import Test262GeneratorMethod
 import Test262SpeciesCapture
 import Test262ObjectLiteral
 import Test262SpeciesProbe
-import Test262SpeciesEditProperty
 import Test262ScopeEval
 import Test262SpeciesEdit
-import Test262SpeciesProperty
 import Test262ArgumentDefaults
 import Test262Species
-import Test262FunctionMetadata
 import Test262Setter
 import Test262Accessor
 import Test262Forward
 import Test262ClassReturn
-import Test262ClassGrammar
 import Test262Frame
 import Test262AsyncPatternThrow
 import Test262SortSplit
@@ -332,9 +323,7 @@ import Test262ClassStamp
 import Test262AsyncLet
 import Test262EditSplit
 import Test262PrivateScope
-import Test262PrivateGenerator
 import Test262Inherited
-import Test262Field
 import Test262CallbackBranch
 import Test262Callback
 import Test262Heritage
@@ -363,33 +352,10 @@ set_option maxHeartbeats 6000000
 set_option maxRecDepth 18000
 open JsProof.Test262 JsProof.Values JsProof.Discovery
 
-private def stringAnnexProperties (body : String) : Bool := Id.run do
-  let .ok ts := StringAnnexProperties.lexAll body | return false
-  let some p := StringAnnexProperties.parse ts | return false
-  return !p.isEmpty && StringAnnexProperties.check p
-
 private def stringAnnexConstructor (body : String) : Bool := Id.run do
   let .ok ts := StringAnnexConstructor.lexAll body | return false
   let some p := StringAnnexConstructor.parse ts | return false
   return !p.isEmpty && StringAnnexConstructor.check p
-
-private def properties (body : String) : Bool := Id.run do
-  let .ok ts := Source.lexAll body | return false
-  let some ss := Properties.parse ts | return false
-  return !ss.isEmpty && Properties.check (Properties.familyWithGlobals ss) ss
-
-private def constants (body : String) : Bool := Id.run do
-  let .ok ts := Source.lexAll body | return false
-  let some ss := Constants.parse ts | return false
-  return !ss.isEmpty && Constants.check ss
-
-private def fieldPropertiesCandidate (body : String) : Bool :=
-  match Classes.Fields.lexAll body with
-  | .error _ => false
-  | .ok ts =>
-    match Classes.Fields.parse ts with
-    | some p => p.check
-    | none => false
 
 private def heritageCandidate (body : String) : Bool :=
   match Heritage.lexAll body with
@@ -575,14 +541,6 @@ private def classReturnCandidate (body : String) : Bool :=
     | some p => p.check
     | none => false
 
-private def classGrammarCandidate (propertyHelper : Bool) (body : String) : Bool :=
-  match Classes.Grammar.lexAll body with
-  | .error _ => false
-  | .ok ts =>
-    match Classes.Grammar.parse ts with
-    | some p => p.check propertyHelper
-    | none => false
-
 private def classElementsCandidate (body : String) : Bool :=
   match Classes.Elements.lexAll body with
   | .error _ => false
@@ -594,11 +552,6 @@ private def classElementsCandidate (body : String) : Bool :=
 private def classes (body : String) : Bool := Id.run do
   let .ok ts := Classes.lexAll body | return false
   let some p := Classes.parse ts | return false
-  return !p.statements.isEmpty && p.check
-
-private def classProperties (body : String) : Bool := Id.run do
-  let .ok ts := Classes.lexAll body | return false
-  let some p := Classes.WithProperties.parse ts | return false
   return !p.statements.isEmpty && p.check
 
 private def evalParams (promise : Bool) (body : String) : Bool := Id.run do
@@ -655,16 +608,6 @@ private def arraySpeciesEdit (body : String) : Option String := do
   let ss ← SpeciesEdits.parse true ts
   guard (SpeciesEdits.check true ss)
   return "arraySpeciesEditRealm"
-
-private def arraySpeciesEditProperty (body : String) : Bool := Id.run do
-  let .ok ts := SpeciesEditProperties.lexAll body | return false
-  let some p := SpeciesEditProperties.parse ts | return false
-  return SpeciesEditProperties.check p
-
-private def arraySpeciesProperty (body : String) : Bool := Id.run do
-  let .ok ts := SpeciesProperties.lexAll body | return false
-  let some p := SpeciesProperties.parse ts | return false
-  return SpeciesProperties.check p
 
 private def arraySpecies (body : String) : Option String := do
   let .ok ts := SpeciesScripts.lexAll body | none
@@ -862,14 +805,6 @@ private def privateScopeCandidate (body : String) : Bool :=
     | some p => p.check
     | none => false
 
-private def privateGeneratorCandidate (helpers : Bool) (body : String) : Bool :=
-  match Classes.PrivateGenerator.lexAll body with
-  | .error _ => false
-  | .ok ts =>
-    match Classes.PrivateGenerator.parse ts with
-    | some p => p.check helpers
-    | none => false
-
 private def arrayJoin (body : String) : Bool := Id.run do
   let .ok tokens := JoinScripts.lexAll body | return false
   let some program := JoinScripts.parse tokens | return false
@@ -925,14 +860,6 @@ private def choosePattern (kind mode header body : String) : Option String := do
   | "bindingCompare" => some "writeCompare"
   | "writeCompareProperties" => some kind
   | _ => none
-
-private def functionMetadataCandidate (body : String) : Bool :=
-  match FunctionMetadata.lexAll body with
-  | .error _ => false
-  | .ok ts =>
-    match FunctionMetadata.parse ts with
-    | some p => p.check
-    | none => false
 
 private def moduleAwait (body : String) : Bool := Id.run do
   let .ok ts := ModuleAwait.lexAll body | return false
@@ -1223,19 +1150,7 @@ private def candidate (kind header body : String) (mode : String := "both") : Op
     else if stringAnnexConstructor body then some "stringAnnexConstructor"
     else if arraySpeciesProbe body then some "arraySpeciesProbe"
     else none
-  | "properties" =>
-    if !headerOK header then none
-    else if properties body then some kind
-    else if stringAnnexProperties body then some "stringAnnexProperties"
-    else if arraySpeciesProperty body then some "arraySpeciesProperty"
-    else if arraySpeciesEditProperty body then some "arraySpeciesEditProperty"
-    else if constants body then some "constants"
-    else if classProperties body then some "classProperties"
-    else if fieldPropertiesCandidate body then some "fieldProperties"
-    else if classGrammarCandidate true body then some "classGrammarProperties"
-    else if functionMetadataCandidate body then some "functionMetadata"
-    else if privateGeneratorCandidate true body then some "privateGeneratorProperties"
-    else none
+  | "properties" => primaryProperties header body
   | _ => match kind.splitOn "/" with
     | [k,m] => choosePattern k m header body
     | _ => none
@@ -1921,14 +1836,6 @@ private def enumerateCandidate (body : String) : Bool :=
     | some p => p.check
     | none => false
 
-private def intrinsicVerifyCandidate (body : String) : Bool :=
-  match IntrinsicVerify.lexAll body with
-  | .error _ => false
-  | .ok ts =>
-    match IntrinsicVerify.parse ts with
-    | some p => p.check
-    | none => false
-
 private def intrinsicTypeCandidate (body : String) : Bool :=
   match IntrinsicType.lexAll body with
   | .error _ => false
@@ -1962,10 +1869,7 @@ private def chooseBase (kind header body : String) : Option String :=
   else chooseExtra kind header body
 
 private def surfaceCandidate (desc : Bool) (body : String) : Bool := Id.run do
-  if desc then
-    let .ok ts := PrimitiveDescriptor.lexAll body | return false
-    let some p := PrimitiveDescriptor.parse ts | return false
-    return PrimitiveDescriptor.check p
+  if desc then return primitiveDescriptorProperty body
   let .ok ts := PrimitiveProto.lexAll body | return false
   let some p := PrimitiveProto.parse ts | return false
   return PrimitiveProto.check p
@@ -2791,9 +2695,7 @@ private def chooseSymbol (kind header body : String) : Option String :=
         guard (SymbolAutoBox.check strict p)
         return if strict then "symbolAutoBoxStrict" else "symbolAutoBoxSloppy"
       if tag == "symbolDescriptor" then
-        let .ok ts := SymbolDescriptor.lexAll body | none
-        let p ← SymbolDescriptor.parse ts
-        guard (SymbolDescriptor.check p)
+        guard (symbolDescriptorProperty body)
         return tag
       symbolCandidate (tag == "symbolShared") body
   else chooseSurface kind header body

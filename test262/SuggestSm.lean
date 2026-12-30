@@ -107,6 +107,7 @@ import Test262SmClassHeritage
 import Test262SmClassBound
 import Test262SmClassBuiltins
 import Test262SmTypedDetach
+import Test262SmTypedSearch
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -827,6 +828,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := SmTypedDetach.lex body | none
     let p ← SmTypedDetach.parse ts
     guard (SmTypedDetach.approved p)
+    return kind
+  | ["smTypedSearch"] => do
+    guard (headerOK header)
+    let .ok ts := SmTypedSearch.lex body | none
+    let p ← SmTypedSearch.parse ts
+    guard (SmTypedSearch.approved p)
     return kind
   | _ => none
 
