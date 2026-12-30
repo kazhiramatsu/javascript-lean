@@ -53787,5 +53787,26 @@
   "groupedRefSloppy": [
     "test/language/expressions/grouping/S11.1.6_A2_T2.js",
     "test/language/expressions/grouping/S11.1.6_A3_T6.js"
+  ],
+  "intlProbeRecord": [
+    "test/intl402/Locale/prototype/getWeekInfo/output-object-keys.js",
+    "test/intl402/PluralRules/prototype/resolvedOptions/pluralCategories.js"
+  ],
+  "intlProbeRecordData": [
+    "test/intl402/DisplayNames/prototype/resolvedOptions/return-object.js",
+    "test/intl402/Locale/prototype/getTextInfo/output-object-keys.js"
+  ],
+  "lineKeyword": [
+    "test/language/expressions/async-arrow-function/async-lineterminator-identifier-throws.js",
+    "test/language/expressions/async-arrow-function/escaped-async-line-terminator.js",
+    "test/language/expressions/async-function/syntax-expression-is-PrimaryExpression.js",
+    "test/language/statements/async-function/syntax-declaration-line-terminators-allowed.js",
+    "test/language/statements/async-function/syntax-declaration-no-line-terminator.js"
+  ],
+  "lineKeywordIntrinsic": [
+    "test/language/expressions/async-arrow-function/prototype.js"
+  ],
+  "regExpSplitOvershoot": [
+    "test/staging/sm/RegExp/split-invalid-lastIndex.js"
   ]
 }

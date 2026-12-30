@@ -45,6 +45,7 @@ import Test262OperatorBoxes
 import Test262OperatorBoxesDynamic
 import Test262OperatorClock
 import Test262GroupedRef
+import Test262AsyncLines
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -527,6 +528,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := GroupedRef.lex body | none
     let p ← GroupedRef.parse ts
     guard (GroupedRef.onlySloppy p)
+    return kind
+  | ["lineKeyword"] => do
+    guard (headerOK header)
+    let .ok ts := AsyncLines.lex body | none
+    let p ← AsyncLines.parse ts
+    guard (AsyncLines.approved false p)
+    return kind
+  | ["lineKeywordIntrinsic"] => do
+    guard (headerOK header)
+    let .ok ts := AsyncLines.lex body | none
+    let p ← AsyncLines.parse ts
+    guard (AsyncLines.approved true p)
     return kind
   | _ => none
 

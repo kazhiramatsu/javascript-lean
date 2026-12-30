@@ -6,6 +6,30 @@ import { noDiagnostic } from "./inventory.mjs";
 import { intlResultOrderPath, intlVariantsPath, kernelLocale, intlLocalePath, intlPluralPath, intlPluralOrderPath, intlOptionRoute } from "./intl-native.mjs";
 import targets from "./targets.json" with { type:"json" };
 
+test("record observations separate locale data from properties of every permitted result", () => {
+  const files = new Map(), receipts = [];
+  for (const [leaf,features,profile,sha256] of [
+    ["Locale/prototype/getTextInfo/output-object-keys.js",["Intl.Locale","Intl.Locale-info"],"intlProbeRecordData",
+      "fee905ebab041ad9d97184b44011515c65debe9675255a74969658060572a916"],
+    ["PluralRules/prototype/resolvedOptions/pluralCategories.js",["Array.prototype.includes"],"intlProbeRecord",
+      "720b41793e3b251667ce19107134e16fb41c7637805b3668d325d3802aadf94d"],
+  ]) {
+    const path = "test/intl402/" + leaf;
+    const includes = ["propertyHelper.js","compareArray.js"];
+    const row = {path,sha256,flags:[],features,includes,harness:["assert.js","sta.js",...includes],
+      phase:"positive",type:null,modes:["sloppy","strict"]};
+    route(row,profile);
+    assert.throws(()=>route({...row,includes:includes.toReversed()},profile));
+    files.set(path,row);
+    receipts.push({path,profile,sha256,modes:row.modes});
+  }
+  const inventory = {files,read:()=>"/*---*/0;"}, [data,independent] = receipts;
+  assert.deepEqual(coverage(inventory,receipts).summary.recordData,{files:1,variants:2});
+  assert.deepEqual(coverage(inventory,[independent]).summary.recordData,{files:0,variants:0});
+  assert.throws(()=>coverage(inventory,[{...data,profile:"intlProbeRecord"}]));
+  assert.throws(()=>coverage(inventory,[{...independent,profile:"intlProbeRecordData"}]));
+});
+
 test("locale ordering can be proved independently of a nonempty result", () => {
   const files = new Map(), receipts = [];
   for (const [leaf,profile,sha256] of [
