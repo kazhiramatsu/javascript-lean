@@ -202,6 +202,10 @@ export function markdown(summary, series, pages) {
       "**" + format(summary.prototypeTaintData.files) + " files** (" + format(summary.prototypeTaintData.variants) +
       " variants) use a verified short canonical default locale and stable lookup results when the setter probes call Intl constructors.", "",
     ] : []),
+    ...(summary.sanctionedFormatData?.files ? [
+      "**" + format(summary.sanctionedFormatData.files) + " files** (" + format(summary.sanctionedFormatData.variants) +
+      " variants) check all sanctioned unit pairs assuming that the default locale keeps the integer part intact and supplies a nonempty unit part. A separate formatToParts pass checks these assumptions.", "",
+    ] : []),
     ...(summary.numeralData?.files ? [
       "**" + format(summary.numeralData.files) + " files** (" + format(summary.numeralData.variants) +
       " variants) assume [English numbering data](../../test262/README.md#english-numbering-data). " +

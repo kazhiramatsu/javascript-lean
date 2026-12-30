@@ -54806,5 +54806,8 @@
   ],
   "intlSanctioned": [
     "test/intl402/NumberFormat/constructor-unit.js"
+  ],
+  "intlSanctionedFormat": [
+    "test/intl402/NumberFormat/prototype/format/units.js"
   ]
 }
