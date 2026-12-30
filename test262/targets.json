@@ -55254,5 +55254,8 @@
     "test/built-ins/Temporal/ZonedDateTime/prototype/until/does-not-include-higher-units-than-necessary.js",
     "test/built-ins/Temporal/ZonedDateTime/prototype/until/negative-epochnanoseconds.js",
     "test/built-ins/Temporal/ZonedDateTime/prototype/until/rounding-increments.js"
+  ],
+  "smStrictFrozen": [
+    "test/staging/sm/strict/8.12.7-2.js"
   ]
 }

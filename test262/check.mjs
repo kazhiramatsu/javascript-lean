@@ -6888,8 +6888,11 @@ const modules = [
   "Test262TemporalSpanSeriesProgram", "Test262TemporalSpanSeriesRead",
   "Test262TemporalSpanSeriesParse", "Test262TemporalSpanSeries",
   "Test262IntlDurationPrecisionRound", "Test262IntlDurationPrecision",
+  "Test262SmStrictFrozenRead", "Test262SmStrictFrozenKey", "Test262SmStrictFrozenDelete",
+  "Test262SmStrictFrozen",
 ];
 const checks = [
+  "Test262SmStrictFrozenTests",
   "Test262IntlDurationPrecisionTests",
   "Test262TemporalSpanSeriesTests",
   "Test262IntlDurationZeroTests",
@@ -10307,6 +10310,7 @@ const profiles = {
   smStrictShrink: { phase: "positive", template: "SmStrictShrink", includes: ["compareArray.js"] },
   smStrictWrites: { phase: "positive", template: "SmStrictWrites", includes: ["sm/non262-strict-shell.js"] },
   smStrictLast: { phase: "positive", template: "SmStrictLast", includes: ["sm/non262-strict-shell.js"] },
+  smStrictFrozen: { phase: "positive", template: "SmStrictFrozen", includes: ["sm/non262-strict-shell.js"] },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -18353,6 +18357,7 @@ export function selectorFor(kind) {
   if (kind === "smStrictShrink") return "test262/SuggestSm.lean";
   if (kind === "smStrictWrites") return "test262/SuggestSm.lean";
   if (kind === "smStrictLast") return "test262/SuggestSm.lean";
+  if (kind === "smStrictFrozen") return "test262/SuggestSm.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";
