@@ -277,6 +277,10 @@ export function markdown(summary, series, pages) {
       "**" + format(summary.dateKind.files) + " files** (" + format(summary.dateKind.variants) +
       " variants) check mixed Temporal and numeric date ranges, including conversion order before a TypeError.", "",
     ] : []),
+    ...(summary.dateZoned?.files ? [
+      "**" + format(summary.dateZoned.files) + " files** (" + format(summary.dateZoned.variants) +
+      " variants) check direct ZonedDateTime rejection and toLocaleString under the pinned default locale.", "",
+    ] : []),
     ...(summary.durationDigital?.files ? [
       "**" + format(summary.durationDigital.files) + " files** (" + format(summary.durationDigital.variants) +
       " variants) assume en with Latin digits, unpadded hours, a colon separator, short day labels and the two-element unit pattern.", "",

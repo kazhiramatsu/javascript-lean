@@ -2,10 +2,11 @@
 # Every group runs against the same receipt and must succeed.
 def summaryAndTools:
   def temporalGroup:
-    startswith("temporal") or . == "intlDurationTemporal" or . == "intlDateKind" or . == "intlDurationTemporalParts";
+    startswith("temporal") or . == "intlDurationTemporal" or . == "intlDateKind" or . == "intlDateZoned" or . == "intlDurationTemporalParts";
   def temporalProgram:
     startswith("test/built-ins/Temporal/") or startswith("test/intl402/Temporal/") or startswith("test/built-ins/Date/prototype/toTemporalInstant/") or
     test("^test/intl402/DateTimeFormat/prototype/(formatRange|formatRangeToParts)/(fails-on-distinct-temporal-types|to-datetime-formattable-with-different-arg-kinds)[.]js$") or
+    test("^test/intl402/DateTimeFormat/prototype/(format|formatToParts|formatRange|formatRangeToParts)/temporal-zoneddatetime-not-supported[.]js$") or
     test("^test/intl402/DurationFormat/prototype/(format|formatToParts)/(taint-temporal-duration-prototype|temporal-duration-(object|string)-arg)[.]js$");
   .schema == "js-lean.test262/1" and .ok and .threads == 1
   and .lean == "4.37.1" and .node == "v25.2.1"
@@ -85,6 +86,8 @@ def summaryAndTools:
   and .summary.durationComponents == (.profiles.intlDurationComponents | {files,variants})
   and .summary.dateKind == {files:4,variants:8}
   and .summary.dateKind.files == .profiles.intlDateKind.files
+  and .summary.dateZoned == {files:4,variants:8}
+  and .summary.dateZoned.files == .profiles.intlDateZoned.files
   and .summary.durationDigital == {files:4,variants:8}
   and .summary.durationDigital == (.profiles.intlDurationDigital | {files,variants})
   and .summary.numeralData == {files:6,variants:12}
@@ -980,6 +983,7 @@ def classesAndIterators:
   and .profiles.temporalHalfPoint.files >= 8 and .profiles.temporalHalfPoint.variants == 2 * .profiles.temporalHalfPoint.files
   and .profiles.temporalRelativeReject.files >= 15 and .profiles.temporalRelativeReject.variants == 2 * .profiles.temporalRelativeReject.files
   and .profiles.temporalRelativeZone.files >= 12 and .profiles.temporalRelativeZone.variants == 2 * .profiles.temporalRelativeZone.files
+  and .profiles.temporalZoneTypes.files >= 14 and .profiles.temporalZoneTypes.variants == 2 * .profiles.temporalZoneTypes.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
   and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
   and .profiles.temporalPrecisionHelper.files >= 111 and .profiles.temporalPrecisionHelper.variants == 2 * .profiles.temporalPrecisionHelper.files
@@ -1399,6 +1403,8 @@ def regularExpressionsAndScopes:
   and .profiles.smStrictRebind.files >= 1 and .profiles.smStrictRebind.variants == 2 * .profiles.smStrictRebind.files
   and .profiles.smStrictEval.files >= 1 and .profiles.smStrictEval.variants == 2 * .profiles.smStrictEval.files
   and .profiles.smStrictOrigin.files >= 1 and .profiles.smStrictOrigin.variants == 2 * .profiles.smStrictOrigin.files
+  and .profiles.smStrictGlobal.files >= 1 and .profiles.smStrictGlobal.variants == 2 * .profiles.smStrictGlobal.files
+  and .profiles.smClassLoop.files >= 6 and .profiles.smClassLoop.variants == 2 * .profiles.smClassLoop.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -1703,6 +1709,7 @@ def functionsAndEnvironments:
   and .profiles.intlDurationTemporalParts.files >= 3 and .profiles.intlDurationTemporalParts.variants == 2 * .profiles.intlDurationTemporalParts.files
   and .profiles.intlDurationComponents.files >= 4 and .profiles.intlDurationComponents.variants == 2 * .profiles.intlDurationComponents.files
   and .profiles.intlDateKind.files >= 4 and .profiles.intlDateKind.variants == 2 * .profiles.intlDateKind.files
+  and .profiles.intlDateZoned.files >= 4 and .profiles.intlDateZoned.variants == 2 * .profiles.intlDateZoned.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files

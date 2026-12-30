@@ -47,6 +47,8 @@ import Test262SmStrictLength
 import Test262SmStrictRebind
 import Test262SmStrictEval
 import Test262SmStrictOrigin
+import Test262SmStrictGlobal
+import Test262SmClassLoop
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -385,6 +387,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := SmStrictOrigin.lex body | none
     let p ← SmStrictOrigin.parse ts
     guard (SmStrictOrigin.approved false p && SmStrictOrigin.approved true p)
+    return kind
+  | ["smStrictGlobal"] => do
+    guard (headerOK header)
+    let .ok ts := SmStrictGlobal.lex body | none
+    let p ← SmStrictGlobal.parse ts
+    guard (SmStrictGlobal.approved p)
+    return kind
+  | ["smClassLoop"] => do
+    guard (headerOK header)
+    let .ok ts := SmClassLoop.lex body | none
+    let p ← SmClassLoop.parse ts
+    guard (SmClassLoop.approved p)
     return kind
   | _ => none
 

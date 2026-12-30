@@ -13,6 +13,8 @@ import { intlDurationTemporalSite, intlDurationTemporalMetadata, intlDurationTem
   preflightIntlDurationTemporal, traceIntlDurationTemporal } from "./intl-duration-temporal.mjs";
 import { intlDateKindSite, intlDateKindMetadata, intlDateKindCount,
   preflightIntlDateKind, traceIntlDateKind } from "./intl-date-kind.mjs";
+import { intlDateZonedSite, intlDateZonedMetadata,
+  preflightIntlDateZoned, traceIntlDateZoned } from "./intl-date-zoned.mjs";
 import { preflightIntlResultOrder, traceIntlResultOrder } from "./intl-result-order.mjs";
 import { traceIntlOrderObserver } from "./intl-order-observer.mjs";
 import { checkPreviousResolution, numberCatalogMetadata, observeNumberCatalog } from "./intl-catalog-numbers.mjs";
@@ -109,6 +111,7 @@ import { relativeRoundSite, observeRelativeRound } from "./temporal-relative-rou
 import { halfPointSite, observeHalfPoint } from "./temporal-half-point.mjs";
 import { relativeRejectSite, observeRelativeReject } from "./temporal-relative-reject.mjs";
 import { relativeZoneSite, observeRelativeZone } from "./temporal-relative-zone.mjs";
+import { zoneTypesSite, observeZoneTypes } from "./temporal-zone-types.mjs";
 import { precisionSite, observePrecision } from "./temporal-precision.mjs";
 import { durationOperandSite, observeDurationOperand } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite, observeFractionalFields } from "./temporal-fractional-fields.mjs";
@@ -133,6 +136,7 @@ import { scriptContext } from "./realm.mjs";
 const entry = fileURLToPath(import.meta.url);
 export const temporalNode = "v26.15.1";
 const profiles = {
+  intlDateZoned: [],
   intlDateKind: [],
   intlDurationTemporal: [],
   intlDurationTemporalParts: [],
@@ -245,6 +249,7 @@ const profiles = {
   temporalHalfPoint: ["temporalHelpers.js"],
   temporalRelativeReject: [],
   temporalRelativeZone: [],
+  temporalZoneTypes: [],
   temporalPrecision: [],
   temporalPrecisionHelper: ["temporalHelpers.js"],
   temporalPrecisionCompare: ["compareArray.js","temporalHelpers.js"],
@@ -303,6 +308,8 @@ export const temporalProfile = profile => Object.hasOwn(profiles,profile);
 export function temporalMetadata(row,profile) {
   const { path } = row;
   assert.ok(temporalProfile(profile),path);
+  if (profile === "intlDateZoned" || intlDateZonedSite(path))
+    return intlDateZonedMetadata(row,profile);
   if (profile === "intlDateKind" || intlDateKindSite(path))
     return intlDateKindMetadata(row,profile);
   if (profile === "intlDurationTemporal" || profile === "intlDurationTemporalParts" || intlDurationTemporalSite(path))
@@ -634,6 +641,10 @@ export function temporalMetadata(row,profile) {
     const site = relativeZoneSite(path);
     assert.equal(site?.profile,profile,path);
     assert.deepEqual(row.features,site.features,path);
+  } else if (zoneTypesSite(path) || profile === "temporalZoneTypes") {
+    const site = zoneTypesSite(path);
+    assert.equal(site?.profile,profile,path);
+    assert.deepEqual(row.features,site.features,path);
   } else if (precisionSite(path) || profile === "temporalPrecisionCompare" || profile === "temporalPrecision" || profile === "temporalPrecisionHelper") {
     const site = precisionSite(path);
     assert.equal(site?.profile,profile,path);
@@ -725,7 +736,7 @@ export function temporalMetadata(row,profile) {
   assert.ok(row.features.includes("Temporal") && row.features.every(feature =>
     (profile.startsWith("temporalDateInstant") && (feature === "BigInt" || feature === "Symbol")) ||
     (["temporalSpanSeries","temporalPrecision","temporalClock","temporalDefault","temporalAccessor","temporalJsonRender","temporalLocaleFormat","temporalStyleCheck","temporalFractionalDigits","temporalDisplayTable"].includes(profile) && feature === "BigInt") ||
-    (["temporalTypes","temporalPrimitiveOptions","temporalCalendar","temporalCalendarInput","temporalWrong","temporalZoneWrong"].includes(profile) && (feature === "Symbol" || feature === "BigInt")) ||
+    (["temporalTypes","temporalPrimitiveOptions","temporalCalendar","temporalCalendarInput","temporalWrong","temporalZoneWrong","temporalZoneTypes"].includes(profile) && (feature === "Symbol" || feature === "BigInt")) ||
     (profile === "temporalIntlCalendar" && feature === "Intl.Locale") ||
     ((profile === "temporalEraValidation" || profile === "temporalMonthExclusion" || profile === "temporalMonthCap" || profile === "temporalMonthBound" || profile === "temporalCalendarFallback" || profile === "temporalWeekFields" || profile === "temporalFuture" || profile === "temporalAlias" || profile === "temporalFault" || profile === "temporalYearTable" || profile === "temporalSpan" || profile === "temporalCycle" || distanceProfiles.has(profile) || moveProfiles.has(profile) || profile === "temporalBoundary" || profile === "temporalChain" || profile === "temporalSeries" || profile === "temporalEnd" || profile === "temporalDay" || profile === "temporalMerge" || profile === "temporalYear" || profile === "temporalMonth") && feature === "Intl.Era-monthcode") ||
     (["temporalBrand","temporalDurationReject"].includes(profile) && feature === "Symbol") ||
@@ -976,6 +987,12 @@ if (process.argv[1] === entry) {
           assert.equal(preflightIntlDateKind(ctx,row.path),true,row.path);
           assert.equal(script.runInContext(ctx,{timeout:3000}),undefined,row.path);
           assert.equal(traceIntlDateKind(initialized(row),script,row.path),intlDateKindCount(row.path),row.path);
+        } else if (intlDateZonedSite(row.path)) {
+          assert.equal(preflightIntlDateZoned(ctx,row.path),true,row.path);
+          assert.equal(script.runInContext(ctx,{timeout:3000}),undefined,row.path);
+          const traced=initialized(row);
+          assert.equal(preflightIntlDateZoned(traced,row.path),true,row.path);
+          assert.equal(traceIntlDateZoned(traced,script,row.path),2,row.path);
         } else if (item.profile === "temporalClock") {
           observeClock(row,script,ctx,initialized(row));
         } else {
@@ -1088,6 +1105,7 @@ if (process.argv[1] === entry) {
           if (item.profile === "temporalHalfPoint") observeHalfPoint(row,script,initialized(row));
           if (item.profile === "temporalRelativeReject") observeRelativeReject(row,script,initialized(row));
           if (item.profile === "temporalRelativeZone") observeRelativeZone(row,script,initialized(row));
+          if (item.profile === "temporalZoneTypes") observeZoneTypes(row,script,initialized(row));
           if (item.profile === "temporalUnitOrder") observeUnitOrder(row,script,initialized(row));
           if (["temporalPrecision","temporalPrecisionHelper","temporalPrecisionCompare"].includes(item.profile))
             observePrecision(row,script,initialized(row));
