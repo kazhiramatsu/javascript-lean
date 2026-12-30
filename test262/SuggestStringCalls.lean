@@ -22,6 +22,7 @@ import Test262StringReplaceConstruct
 import Test262StringReplaceGlobal
 import Test262StringReplaceThis
 import Test262StringReplaceCoerce
+import Test262StringMatchGroups
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -174,6 +175,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := StringReplaceCoerce.lexAll body | none
     let p ← StringReplaceCoerce.parse ts
     guard (StringReplaceCoerce.check p)
+    return kind
+  | ["stringMatchGroups"] => do
+    guard (headerOK header)
+    let .ok ts := StringMatchGroups.lexAll body | none
+    let p ← StringMatchGroups.parse ts
+    guard (StringMatchGroups.check p)
     return kind
   | _ => none
 

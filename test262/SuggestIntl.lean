@@ -5,6 +5,7 @@ import Test262IntlBrand
 import Test262IntlBuiltin
 import Test262IntlParent
 import Test262IntlBound
+import Test262IntlConstruction
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -16,6 +17,18 @@ open JsProof.Test262 JsProof.Values
 
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
+  | ["intlConstruction"] => do
+    guard (headerOK header)
+    let .ok ts := IntlConstruction.lexAll body | none
+    let xs ← IntlConstruction.parse ts
+    guard (IntlConstruction.verify false xs)
+    return kind
+  | ["intlConstructionHelper"] => do
+    guard (headerOK header)
+    let .ok ts := IntlConstruction.lexAll body | none
+    let xs ← IntlConstruction.parse ts
+    guard (IntlConstruction.verify true xs)
+    return kind
   | ["intlSurface"] => do
     guard (headerOK header)
     let .ok ts := IntlSurface.lexAll body | none

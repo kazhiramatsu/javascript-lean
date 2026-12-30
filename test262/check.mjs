@@ -258,6 +258,7 @@ import { compareObjects } from "../tests/compare-objects.mjs";
 import { linePlan } from "./regexp-line.mjs";
 import { quotationPlan, quotationProfile } from "./regexp-quote.mjs";
 import { detached } from "./regexp-detached.mjs";
+import { traceIntlConstruction } from "./intl-construction.mjs";
 import { traceIntlBrand } from "./intl-brand.mjs";
 import { searchPowers, requirePower } from "./search-power.mjs";
 import { publicationProfile, publicationPaths, publicationPath, validatePublication, observePublication } from "./eval-publication.mjs";
@@ -5348,8 +5349,21 @@ const modules = [
   "Test262StringReplaceCoerceCall", "Test262StringReplaceCoerceSetup",
   "Test262StringReplaceCoerceInvoke", "Test262StringReplaceCoerceRun",
   "Test262StringReplaceCoerceSyntax", "Test262StringReplaceCoerceRead", "Test262StringReplaceCoerce",
+  "Test262ShadowCatalogueHeap", "Test262ShadowCatalogueCalls", "Test262ShadowCatalogueOutcomes",
+  "Test262ShadowCatalogueSetup", "Test262ShadowCatalogue",
+  "Test262ShadowSymbolRegistry", "Test262ShadowSymbol",
+  "Test262StringMatchGroupsRoute", "Test262StringMatchGroupsBridge", "Test262StringMatchGroupsRun",
+  "Test262StringMatchGroupsRead", "Test262StringMatchGroups",
+  "ObjectIntlConstruction", "ObjectIntlInstance", "Test262IntlConstructionSyntax",
+  "Test262IntlConstructionRead", "Test262IntlConstructionRealm", "Test262IntlConstructionFacts",
+  "Test262IntlConstructionCalls", "Test262IntlConstructionRun", "Test262IntlConstruction",
 ];
 const checks = [
+  "Test262IntlConstructionTests",
+  "Test262StringMatchGroupsAudit", "Test262StringMatchGroupsBoundary",
+  "Test262StringMatchGroupsOrdinary", "Test262StringMatchGroupsWrong",
+  "Test262ShadowSymbolTests",
+  "Test262ShadowCatalogueTests",
   "Test262StringReplaceCoerceAudit", "Test262StringReplaceCoerceBoundary",
   "Test262StringReplaceCoerceOrdinary", "Test262StringReplaceCoerceWrong",
   "Test262ShadowOriginTests",
@@ -8017,6 +8031,8 @@ const profiles = {
   promiseDictionaryProperties: { phase: "positive", template: "PromiseDictionaryProperties", includes: ["asyncHelpers.js","propertyHelper.js"] },
   shadowRoute: { phase: "positive", template: "ShadowRoute" },
   shadowOrigin: { phase: "positive", template: "ShadowOrigin" },
+  shadowCatalogue: { phase: "positive", template: "ShadowCatalogue" },
+  shadowSymbol: { phase: "positive", template: "ShadowSymbol" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -9123,6 +9139,8 @@ const profiles = {
   arrayThisSloppy: { phase: "positive", template: "ArrayThisSloppy" },
   regExpLexicalMatch: { phase: "positive", template: "RegExpLexicalMatch" },
   ordinaryCompute: { phase: "positive", template: "OrdinaryCompute" },
+  intlConstruction: { phase: "positive", template: "IntlConstruction" },
+  intlConstructionHelper: { phase: "positive", template: "IntlConstructionHelper", includes: ["testIntl.js"] },
   intlProperty: { phase: "positive", template: "IntlProperty", includes: ["propertyHelper.js"] },
   arrayPrepare: { phase: "positive", template: "ArrayPrepare" },
   regExpWide: { phase: "positive", template: "RegExpWide" },
@@ -9476,6 +9494,7 @@ const profiles = {
   stringReplaceGlobal: { phase: "positive", template: "StringReplaceGlobal" },
   stringReplaceThis: { phase: "positive", template: "StringReplaceThis" },
   stringReplaceCoerce: { phase: "positive", template: "StringReplaceCoerce" },
+  stringMatchGroups: { phase: "positive", template: "StringMatchGroups", includes: ["compareArray.js"] },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -10204,9 +10223,34 @@ function methodEdition(path) {
     return ["methodBuiltin26","Array.fromAsync"];
 }
 
-const intlProfiles = new Set(["intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
+const intlFeaturePaths = new Map([
+  ["test/intl402/DisplayNames/ctor-default-prototype.js","intlConstruction"],
+  ["test/intl402/DisplayNames/undefined-newtarget-throws.js","intlConstruction"],
+  ["test/intl402/DurationFormat/newtarget-undefined.js","intlConstruction"],
+  ["test/intl402/DurationFormat/prototype.js","intlConstruction"],
+  ["test/intl402/ListFormat/constructor/constructor/newtarget-undefined.js","intlConstruction"],
+  ["test/intl402/ListFormat/constructor/prototype.js","intlConstruction"],
+  ["test/intl402/ListFormat/instance/extensibility.js","intlConstruction"],
+  ["test/intl402/ListFormat/instance/prototype.js","intlConstruction"],
+  ["test/intl402/Locale/constructor-newtarget-undefined.js","intlConstruction"],
+  ["test/intl402/Locale/function-prototype.js","intlConstruction"],
+  ["test/intl402/PluralRules/prototype/constructor/main.js","intlConstruction"],
+  ["test/intl402/RelativeTimeFormat/constructor/constructor/newtarget-undefined.js","intlConstruction"],
+  ["test/intl402/RelativeTimeFormat/constructor/prototype.js","intlConstruction"],
+  ["test/intl402/RelativeTimeFormat/instance/extensibility.js","intlConstruction"],
+  ["test/intl402/RelativeTimeFormat/instance/prototype.js","intlConstruction"],
+  ["test/intl402/Segmenter/constructor/constructor/newtarget-undefined.js","intlConstruction"],
+  ["test/intl402/Segmenter/constructor/prototype.js","intlConstruction"],
+  ["test/intl402/Segmenter/ctor-default-prototype.js","intlConstruction"],
+  ["test/intl402/Segmenter/instance/extensibility.js","intlConstruction"],
+  ["test/intl402/Segmenter/instance/prototype.js","intlConstruction"],
+  ["test/intl402/PluralRules/undefined-newtarget-throws.js","intlConstructionHelper"],
+]);
+const intlProfiles = new Set(["intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
 
 function validateIntl(row,profile) {
+  if (intlFeaturePaths.has(row.path) || profile.startsWith("intlConstruction"))
+    assert.equal(intlFeaturePaths.get(row.path),profile,row.path);
   const helper = profile === "intlBuiltinHelper" || profile === "intlBound";
   if (helper) {
     assert.ok(row.features.includes("Reflect.construct"),row.path);
@@ -10372,6 +10416,8 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/String/prototype/match/duplicate-named-groups-properties.js","stringMatchGroups"],
+  ["test/built-ins/String/prototype/match/duplicate-named-indices-groups-properties.js","stringMatchGroups"],
   ["test/built-ins/String/prototype/replace/S15.5.4.11_A1_T15.js","stringReplaceCoerce"],
   ["test/built-ins/String/prototype/replace/S15.5.4.11_A1_T16.js","stringReplaceCoerce"],
   ["test/built-ins/String/prototype/replace/15.5.4.11-1.js","stringReplaceThis"],
@@ -12189,6 +12235,7 @@ export function observe({ row, source, profile }, harness) {
         if (asiProfile(row.path)) observeAsi(row,ctx,result,mode);
         if (statementEval) observeStatementEval(ctx,source,result,row.path,mode === "strict");
         if (profile === "regExpStatement") observeRegExpStatement(ctx,source,result,row.path);
+        if (profile === "intlConstruction" || profile === "intlConstructionHelper") traceIntlConstruction(realm(row,harness),script,row.path);
         if (profile === "intlBrand") traceIntlBrand(realm(row,harness),script,row.path);
         verifyFlow?.(result);
         verifyLoop?.(result);
@@ -15415,6 +15462,12 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
         /\/argument-string-date-with-utc-offset\.js$/.test(row.path) &&
         !row.flags.length && (!row.includes.length || row.includes.join(",") === "temporalHelpers.js")) {
       const kind = row.includes.length ? "temporalOffsetHelper" : "temporalOffset";
+      route(row,kind);
+      candidates.push(JSON.stringify([row.path,kind,...split(inventory.read(row))]));
+      continue;
+    }
+    if (intlFeaturePaths.has(row.path)) {
+      const kind = intlFeaturePaths.get(row.path);
       route(row,kind);
       candidates.push(JSON.stringify([row.path,kind,...split(inventory.read(row))]));
       continue;
