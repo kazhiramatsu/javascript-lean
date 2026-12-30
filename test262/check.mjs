@@ -5527,8 +5527,15 @@ const modules = [
   "Test262IntlLocaleRangeRun", "Test262IntlLocaleRange",
   "Test262GlobalLayerCells", "Test262GlobalLayerFlow", "Test262GlobalLayerArray",
   "Test262GlobalLayerNested", "Test262GlobalLayer",
+  "ObjectRegExpDirection", "ObjectRegExpDirectionCapture", "ObjectRegExpDirectional",
+  "ObjectRegExpDirectionalFold", "ObjectRegExpDirectionalSearch", "ObjectRegExpDirectionalExec",
+  "Test262RegExpDirectionalSyntax", "Test262RegExpDirectionalPattern",
+  "Test262RegExpDirectionalRealm", "Test262RegExpDirectionalCall", "Test262RegExpDirectionalRun",
+  "Test262RegExpDirectionalRead", "Test262RegExpDirectional",
 ];
 const checks = [
+  "Test262RegExpDirectionalAudit", "Test262RegExpDirectionalBoundary",
+  "Test262RegExpDirectionalOrdinary", "Test262RegExpDirectionalWrong",
   "Test262GlobalLayerTests",
   "Test262IntlLocaleRangeTests",
   "Test262GlobalTopTests",
@@ -9811,6 +9818,7 @@ const profiles = {
   stringBoundMatch: { phase: "positive", template: "StringBoundMatch" },
   stringBoundSplit: { phase: "positive", template: "StringBoundSplit" },
   regExpCharacterClasses: { phase: "positive", template: "RegExpCharacterClasses", includes: ["regExpUtils.js"] },
+  regExpDirectional: { phase: "positive", template: "RegExpDirectional", includes: ["compareArray.js"] },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -10933,6 +10941,19 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/RegExp/lookBehind/alternations.js","regExpDirectional"],
+  ["test/built-ins/RegExp/lookBehind/back-references-to-captures.js","regExpDirectional"],
+  ["test/built-ins/RegExp/lookBehind/back-references.js","regExpDirectional"],
+  ["test/built-ins/RegExp/lookBehind/captures-negative.js","regExpDirectional"],
+  ["test/built-ins/RegExp/lookBehind/greedy-loop.js","regExpDirectional"],
+  ["test/built-ins/RegExp/lookBehind/misc.js","regExpDirectional"],
+  ["test/built-ins/RegExp/lookBehind/mutual-recursive.js","regExpDirectional"],
+  ["test/built-ins/RegExp/lookBehind/negative.js","regExpDirectional"],
+  ["test/built-ins/RegExp/lookBehind/nested-lookaround.js","regExpDirectional"],
+  ["test/built-ins/RegExp/lookBehind/simple-fixed-length.js","regExpDirectional"],
+  ["test/built-ins/RegExp/lookBehind/start-of-line.js","regExpDirectional"],
+  ["test/built-ins/RegExp/lookBehind/variable-length.js","regExpDirectional"],
+  ["test/built-ins/RegExp/lookBehind/word-boundary.js","regExpDirectional"],
   ["test/built-ins/RegExp/CharacterClassEscapes/character-class-digit-class-escape-negative-cases.js","regExpCharacterClasses"],
   ["test/built-ins/RegExp/CharacterClassEscapes/character-class-digit-class-escape-positive-cases.js","regExpCharacterClasses"],
   ["test/built-ins/RegExp/CharacterClassEscapes/character-class-non-digit-class-escape-negative-cases.js","regExpCharacterClasses"],
@@ -11578,6 +11599,10 @@ export function route(row, profile) {
       const flags = ["generatorFrozenStrict"].includes(profile) ? ["onlyStrict"] : ["noStrict"];
       assert.deepEqual(row.flags,flags,row.path);
       assert.deepEqual(row.modes,modes(flags),row.path);
+    } else if (profile === "regExpDirectional") {
+      assert.deepEqual(row.flags,[],row.path);
+      assert.deepEqual(row.features,["regexp-lookbehind"],row.path);
+      assert.deepEqual(row.modes,["sloppy","strict"],row.path);
     } else if (profile === "regExpCharacterClasses") {
       assert.deepEqual(row.flags,["generated"],row.path);
       assert.deepEqual(row.features,["String.fromCodePoint"],row.path);
@@ -14046,7 +14071,7 @@ export function selectorFor(kind) {
   if (["generatorAwait","generatorYieldGlobal"].includes(kind)) return "test262/SuggestYieldSteps.lean";
   if (["generatorGoal","generatorGoalIntrinsic"].includes(kind)) return "test262/SuggestYieldSteps.lean";
   if (integrityProfiles.has(kind) || kind.startsWith("descriptorSymbol/")) {
-    if (kind.startsWith("string") || kind === "regExpCharacterClasses") return "test262/SuggestStringCalls.lean";
+    if (kind.startsWith("string") || kind === "regExpCharacterClasses" || kind === "regExpDirectional") return "test262/SuggestStringCalls.lean";
     if (kind.startsWith("date") || kind.startsWith("temporalDate")) return "test262/SuggestDateCases.lean";
     if (kind.startsWith("proxy")) return "test262/SuggestProxyCases.lean";
     return "test262/SuggestIntegrity.lean";
