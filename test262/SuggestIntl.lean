@@ -53,6 +53,7 @@ import Test262IntlDigitCoercion
 import Test262IntlDecimalRound
 import Test262IntlListRender
 import Test262IntlLocaleInfo
+import Test262IntlFirstDay
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -501,6 +502,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlLocaleInfo.lexAll body | none
     let xs ← IntlLocaleInfo.parse ts
     guard (IntlLocaleInfo.verify .nonempty xs)
+    return kind
+  | ["intlFirstDay"] => do
+    guard (headerOK header)
+    let .ok ts := IntlFirstDay.lexAll body | none
+    let xs ← IntlFirstDay.parse ts
+    guard (IntlFirstDay.verify xs)
     return kind
   | ["intlSurface"] => do
     guard (headerOK header)

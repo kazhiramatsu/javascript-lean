@@ -43,6 +43,7 @@ import Test262OperatorHooks
 import Test262OperatorEval
 import Test262OperatorBoxes
 import Test262OperatorBoxesDynamic
+import Test262OperatorClock
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -507,6 +508,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := OperatorBoxesDynamic.lex body | none
     let p ← OperatorBoxesDynamic.parse ts
     guard (OperatorBoxesDynamic.approved p)
+    return kind
+  | ["operatorClock"] => do
+    guard (headerOK header)
+    let .ok ts := OperatorClock.lex body | none
+    let p ← OperatorClock.parse ts
+    guard (OperatorClock.approved p)
     return kind
   | _ => none
 
