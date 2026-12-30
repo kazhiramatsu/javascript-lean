@@ -53227,5 +53227,8 @@
     "test/built-ins/Function/15.3.5.4_2-76gs.js",
     "test/built-ins/Function/15.3.5.4_2-77gs.js",
     "test/built-ins/Function/15.3.5.4_2-78gs.js"
+  ],
+  "regExpFoldEdge": [
+    "test/staging/sm/RegExp/unicode-ignoreCase-word-boundary.js"
   ]
 }

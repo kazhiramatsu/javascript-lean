@@ -5770,13 +5770,18 @@ const modules = [
   "Test262IntlLocaleLengthRead", "Test262IntlLocaleLengthRun", "Test262IntlLocaleLength",
   "ObjectRegExpFoldData", "ObjectRegExpSimpleCase", "ObjectRegExpCaseClass",
   "Test262RegExpFoldClassReader", "Test262RegExpFoldClassInvoke", "Test262RegExpFoldClassScript",
-  "Test262RegExpFoldClassTicket", "Test262RegExpFoldClass",
+  "Test262RegExpFoldClassTicket", "Test262RegExpFoldClassCertified",
   "Test262CallerPolicyLex", "Test262CallerPolicySyntax", "Test262CallerPolicyInner",
   "Test262CallerPolicyOwners", "Test262CallerPolicyRead", "Test262CallerPolicyCalls",
   "Test262CallerPolicyStack", "Test262CallerPolicyLookup", "Test262CallerPolicyRun",
   "Test262CallerPolicyExact", "Test262CallerPolicy",
+  "ObjectRegExpFoldEdge", "ObjectRegExpFoldEdgeExec", "Test262RegExpFoldEdgeReader",
+  "Test262RegExpFoldEdgeInvoke", "Test262RegExpFoldEdgeScript", "Test262RegExpFoldEdgeTicket",
+  "Test262RegExpFoldEdge",
 ];
 const checks = [
+  "Test262RegExpFoldEdgeAudit", "Test262RegExpFoldEdgeBoundary", "Test262RegExpFoldEdgeOrdinary",
+  "Test262RegExpFoldEdgeWrong",
   "Test262CallerPolicyTests",
   "Test262RegExpFoldClassAudit", "Test262RegExpFoldClassBoundary", "Test262RegExpFoldClassOrdinary",
   "Test262RegExpFoldClassWrong",
@@ -10243,6 +10248,7 @@ const profiles = {
   regExpUnicodeRows: { phase: "positive", template: "RegExpUnicodeRows", includes: ["compareArray.js"] },
   regExpCaptureReset: { phase: "positive", template: "RegExpCaptureReset", includes: ["compareArray.js"] },
   regExpFoldClass: { phase: "positive", template: "RegExpFoldClass", includes: ["compareArray.js"] },
+  regExpFoldEdge: { phase: "positive", template: "RegExpFoldEdge" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -11500,6 +11506,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/staging/sm/RegExp/unicode-ignoreCase-word-boundary.js","regExpFoldEdge"],
   ["test/staging/sm/RegExp/unicode-ignoreCase-ascii.js","regExpFoldClass"],
   ["test/staging/sm/RegExp/unicode-ignoreCase-escape.js","regExpFoldClass"],
   ["test/staging/sm/RegExp/unicode-ignoreCase-negated.js","regExpFoldClass"],
@@ -12097,6 +12104,7 @@ const integrityTargets = new Map([
 ]);
 const integrityProfiles = new Set(integrityTargets.values());
 const patternFeatures = new Map([
+  ["regExpFoldEdge",[]],
   ["regExpFoldClass",[]],
   ["regExpCaptureReset",[]],
   ["regExpUnicodeRows",[]],

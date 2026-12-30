@@ -1955,6 +1955,7 @@ const groups = {
   ReplayRegExpUnicodeRows: ["RegExpUnicodeRows"],
   ReplayRegExpCaptureReset: ["RegExpCaptureReset"],
   ReplayRegExpFoldClass: ["RegExpFoldClass"],
+  ReplayRegExpFoldEdge: ["RegExpFoldEdge"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
