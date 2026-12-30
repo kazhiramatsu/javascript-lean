@@ -121,7 +121,10 @@ def summaryAndTools:
     if (.profile | startswith("proxyWith")) then .modes == ["sloppy"] else true end)
   and ([.differences.proofs[] | select(.profile == "throwType")] | length) == 2
   and ([.differences.proofs[] | select(.profile == "throwTypeHelper")] | length) == 2
-  and .summary.unobserved.files == 161 and .summary.unobserved.variants == 322
+  and .summary.unobserved.files == 165 and .summary.unobserved.variants == 330
+  and ([.kernelOnly.proofs[] | select(.profile == "promiseDictionaryResolver" and (.audit | length) == 1
+    and .modes == ["sloppy","strict"]) | .path] | sort) ==
+    ["test/built-ins/Promise/allKeyed/invoke-resolve-get-once.js","test/built-ins/Promise/allKeyed/invoke-resolve-return.js","test/built-ins/Promise/allSettledKeyed/invoke-resolve-get-once.js","test/built-ins/Promise/allSettledKeyed/invoke-resolve-return.js"]
   and ([.kernelOnly.proofs[] | select(.profile == "promiseDictionaryCallbacks" and (.audit | length) == 1
     and .modes == ["sloppy","strict"]) | .path] | sort) ==
     ["test/built-ins/Promise/allKeyed/invoke-resolve-custom.js","test/built-ins/Promise/allKeyed/resolve-before-loop-exit.js","test/built-ins/Promise/allKeyed/resolve-from-same-thenable.js","test/built-ins/Promise/allSettledKeyed/invoke-resolve-custom.js","test/built-ins/Promise/allSettledKeyed/reject-from-same-thenable.js","test/built-ins/Promise/allSettledKeyed/resolve-before-loop-exit.js","test/built-ins/Promise/allSettledKeyed/resolve-from-same-thenable.js"]
@@ -1435,6 +1438,7 @@ def callbacksAndDescriptors:
   and .profiles.stringPatternPair.files >= 5 and .profiles.stringPatternPair.variants == 2 * .profiles.stringPatternPair.files
   and .profiles.stringPatternDirect.files >= 6 and .profiles.stringPatternDirect.variants == 2 * .profiles.stringPatternDirect.files
   and .profiles.stringReplacePlain.files >= 4 and .profiles.stringReplacePlain.variants == 2 * .profiles.stringReplacePlain.files
+  and .profiles.stringReplaceConstruct.files >= 2 and .profiles.stringReplaceConstruct.variants == 2 * .profiles.stringReplaceConstruct.files
   and .profiles.descriptorFlow.files >= 18 and .profiles.descriptorFlow.variants == 2 * .profiles.descriptorFlow.files
   and .profiles.descriptorFlowHelper.files >= 14 and .profiles.descriptorFlowHelper.variants == 2 * .profiles.descriptorFlowHelper.files
   and .profiles.statementPair.files >= 32 and .profiles.statementPair.variants == 2 * .profiles.statementPair.files
@@ -2819,7 +2823,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 13055 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 13065 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1

@@ -50112,6 +50112,7 @@
   "promiseDictionaryElements": [],
   "shadowExport": [],
   "promiseDictionaryCallbacks": [],
+  "promiseDictionaryResolver": [],
   "mathSumClose": [],
   "generatorResource": [
     "test/language/statements/using/initializer-disposed-at-end-of-generatorbody.js"
@@ -51691,5 +51692,9 @@
   "shadowWrapProperty": [
     "test/built-ins/ShadowRealm/WrappedFunction/length.js",
     "test/built-ins/ShadowRealm/WrappedFunction/name.js"
+  ],
+  "stringReplaceConstruct": [
+    "test/built-ins/String/prototype/replace/S15.5.4.11_A1_T5.js",
+    "test/built-ins/String/prototype/replace/S15.5.4.11_A1_T6.js"
   ]
 }

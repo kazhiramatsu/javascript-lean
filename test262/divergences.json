@@ -1583,6 +1583,10 @@
     "test/built-ins/Promise/allSettledKeyed/invoke-resolve-custom.js",
     "test/built-ins/Promise/allSettledKeyed/reject-from-same-thenable.js",
     "test/built-ins/Promise/allSettledKeyed/resolve-before-loop-exit.js",
-    "test/built-ins/Promise/allSettledKeyed/resolve-from-same-thenable.js"
+    "test/built-ins/Promise/allSettledKeyed/resolve-from-same-thenable.js",
+    "test/built-ins/Promise/allKeyed/invoke-resolve-get-once.js",
+    "test/built-ins/Promise/allKeyed/invoke-resolve-return.js",
+    "test/built-ins/Promise/allSettledKeyed/invoke-resolve-get-once.js",
+    "test/built-ins/Promise/allSettledKeyed/invoke-resolve-return.js"
   ]
 }
