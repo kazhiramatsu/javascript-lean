@@ -18,8 +18,20 @@ open RegExpQuotation (Admitted Implementation Same wrap)
 def plain (c : Nat) :=
   (32 ≤ c && c ≤ 126 && !RegExpEscape.syntaxOrSolidus c) || c == 0x180e
 
--- Require a closing slash and no flags. Only literal raw characters,
--- two IdentityEscape cases and four-digit UnicodeEscapeSequence occur.
+/-- Annex B.1.2 on a capture-free, non-Unicode pattern. At the
+end of the pattern no following digit can extend the octal escape.
+The admitted lowercase letters exclude CharacterClassEscape,
+ControlEscape, hexadecimal or Unicode escape prefixes and assertions. -/
+def terminal (c : Nat) : Option Nat :=
+  if 49 ≤ c ∧ c ≤ 55 then some (c - 48)
+  else if [97,101,103,104,105,106,108,109,111,113,121,122].contains c then some c
+  else none
+
+theorem terminal_octal (lo : 49 ≤ c) (hi : c ≤ 55) :
+    terminal c = some (c - 48) := ite_eq_left ⟨lo,hi⟩
+
+-- Require a closing slash and no flags. A recording of the
+-- accepted body cannot contain a capturing parenthesis.
 def body : Text → Option Text
   | [47] => some []
   | 92 :: 117 :: a :: b :: c :: d :: rest => do
@@ -27,6 +39,7 @@ def body : Text → Option Text
     return u :: (← body rest)
   | 92 :: 59 :: rest => do return 59 :: (← body rest)
   | 92 :: 32 :: rest => do return 32 :: (← body rest)
+  | [92,c,47] => (terminal c).map (fun x => [x])
   | u :: rest => do
     guard (plain u)
     return u :: (← body rest)

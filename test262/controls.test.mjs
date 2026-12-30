@@ -763,7 +763,7 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.divergences.files, 0);
   assert.equal(summary.moduleOutcomes.positive.diagnostics,1);
   assert.equal(summary.moduleOutcomes.positive.matched,0);
-  assert.deepEqual(summary.findings, { files: 496, variants: 939 });
+  assert.deepEqual(summary.findings, { files: 498, variants: 943 });
   assert.equal(summary.pending["Swallowed assertion"],1);
   const omitted=reports.filter(f=>f.profile==="stringReplaceMath");
   assert.equal(omitted.length,1);
@@ -1144,7 +1144,7 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
     }
   }
   assert.equal(notes.match(/RegExp spelling affects/g).length,2);
-  assert.equal(notes.match(/Equivalent RegExp source spelling changes/g).length,6);
+  assert.equal(notes.match(/Equivalent RegExp source spelling changes/g).length,8);
   for (const item of reports.filter(f => ["regExpLiteralRendering","regExpReplacementRendering"].includes(f.profile))) {
     const base = files.get(item.path);
     assert.throws(() => route(base,"regExpStatementEval"),/diagnostic cannot receive coverage/);
@@ -2251,7 +2251,7 @@ test("a subarray species can distinguish an absent argument from undefined", () 
   assert.equal(differences(summary,rows).match(/buffer, offset, undefined/g).length,2);
 });
 
-test("only the pinned unsupported collation uses the second runtime", () => {
+test("Collator keyword overrides require the second runtime and exclude attributes", () => {
   const profile = "intlCollatorKeysCo";
   const item = {...row,path:collatorResolutionPath,phase:"positive",type:null,section:"intl402",flags:[],
     modes:["sloppy","strict"],features:[],includes:[],harness:["assert.js","sta.js"],
@@ -2259,6 +2259,7 @@ test("only the pinned unsupported collation uses the second runtime", () => {
   const inventory = {...corpus,files:new Map([[item.path,item]]),read:()=>""};
   route(item,profile);
   assert.equal(ordinaryScript({row:item,profile}),false);
+  assert.equal(ordinaryScript({row:{...item,path:"other"},profile:"intlCollatorKeys"}),false);
   assert.equal(ordinaryScript({row:{...item,path:"test/intl402/Collator/unicode-ext-seq-with-attribute.js"},profile:"intlCollatorKeysTag"}),true);
   for (const patch of [{path:item.path+"x"},{modes:["strict"]},{sha256:"1".repeat(64)},{features:["Intl.Locale"]},{includes:["testIntl.js"]}])
     assert.throws(()=>route({...item,...patch},profile));

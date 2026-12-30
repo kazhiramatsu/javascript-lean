@@ -650,6 +650,16 @@
     "sha256": "609f92de6627ab9b791c1f8dfc8bad547df3dd35df65729e478bfd287c1692bd"
   },
   {
+    "path": "test/annexB/built-ins/RegExp/RegExp-leading-escape.js",
+    "profile": "regExpLiteralRendering",
+    "sha256": "05bf959e58f981b5ba882ebfb43c031be73ea61c6a13a5f281527ffcdc6cc636"
+  },
+  {
+    "path": "test/annexB/built-ins/RegExp/RegExp-trailing-escape.js",
+    "profile": "regExpLiteralRendering",
+    "sha256": "36f65342fa9c5872a75b61cc1f276f205fd7f7c7917ffb0ae192b4da2c5b5f12"
+  },
+  {
     "path": "test/language/expressions/compound-assignment/left-hand-side-private-reference-accessor-property-exp.js",
     "profile": "privateExponent",
     "sha256": "d95ef7fe489b34a2db95f4ba2f9f7a4ac76fd947788f4143ca77ba3d0d3131f4"
