@@ -64,6 +64,12 @@ import Test262IntlCatalogDisplay
 import Test262IntlSnapshot
 import Test262IntlEmptyOptions
 import Test262IntlOptionBox
+import Test262IntlSubclass
+import Test262IntlSubclassMethod
+import Test262IntlConstructorLocales
+import Test262IntlKeyword
+import Test262IntlUnicodeKeys
+import Test262IntlPreference
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -638,6 +644,54 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlOptionBox.lexAll body | none
     let xs ← IntlOptionBox.parse ts
     guard (IntlOptionBox.verify xs)
+    return kind
+  | ["intlSubclass"] => do
+    guard (headerOK header)
+    let .ok ts := IntlSubclass.lexAll body | none
+    let xs ← IntlSubclass.parse ts
+    guard (IntlSubclass.verify false xs)
+    return kind
+  | ["intlSubclassCompare"] => do
+    guard (headerOK header)
+    let .ok ts := IntlSubclass.lexAll body | none
+    let xs ← IntlSubclass.parse ts
+    guard (IntlSubclass.verify true xs)
+    return kind
+  | ["intlSubclassMethod"] => do
+    guard (headerOK header)
+    let .ok ts := IntlSubclassMethod.lexAll body | none
+    let xs ← IntlSubclassMethod.parse ts
+    guard (IntlSubclassMethod.verify xs)
+    return kind
+  | ["intlConstructorLocales"] => do
+    guard (headerOK header)
+    let .ok ts := IntlConstructorLocales.lexAll body | none
+    let xs ← IntlConstructorLocales.parse ts
+    guard (IntlConstructorLocales.verify xs)
+    return kind
+  | ["intlKeyword"] | ["intlKeywordDifference"] => do
+    guard (headerOK header)
+    let .ok ts := IntlKeyword.lexAll body | none
+    let xs ← IntlKeyword.parse ts
+    guard (IntlKeyword.verify xs)
+    return kind
+  | ["intlUnicodeKeys"] | ["intlUnicodeKeysDifference"] => do
+    guard (headerOK header)
+    let .ok ts := IntlUnicodeKeys.lexAll body | none
+    let xs ← IntlUnicodeKeys.parse ts
+    guard (IntlUnicodeKeys.verify xs)
+    return kind
+  | ["intlPreference"] => do
+    guard (headerOK header)
+    let .ok ts := IntlPreference.lexAll body | none
+    let xs ← IntlPreference.parse ts
+    guard (IntlPreference.verify false xs)
+    return kind
+  | ["intlPreferenceFeature"] => do
+    guard (headerOK header)
+    let .ok ts := IntlPreference.lexAll body | none
+    let xs ← IntlPreference.parse ts
+    guard (IntlPreference.verify true xs)
     return kind
   | ["intlSurface"] => do
     guard (headerOK header)

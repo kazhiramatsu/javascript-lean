@@ -11,6 +11,16 @@ import { constructors, verifyResizeHelpers } from "./for-of-resize.mjs";
 import { factoryHost, scriptContext } from "./realm.mjs";
 import { regExpSetFoldControls, observeRegExpSetFoldControl } from "./regexp-set-fold.mjs";
 
+// Multi-stage kernel checks split the trace at heap boundaries. Pin the
+// source, proposed snapshot and theorem to the same name in both suites.
+function stagedControls(source,total,file) {
+  const staged = /^private def source_(\w+) := r#"((?:(?!"#)[\s\S])*)"#\nprivate def proposal_\1 : Snapshot := \w+% source_\1\ntheorem \1 : checked source_\1 = some (true|false) := by\n  apply via proposal_\1$/gm;
+  const entries = [...source.matchAll(staged)];
+  assert.equal(entries.length,total,file);
+  assert.equal(new Set(entries.map(m=>m[1])).size,total,file);
+  return entries;
+}
+
 // The controls are the very same strings that Lean checks. Count the
 // observations separately so that they cannot contribute to coverage.
 export function compareAssignments(harness) {
@@ -385,15 +395,8 @@ export function compareAssignments(harness) {
       assert.equal(new Set(parts.map(m => m[1])).size,total,file);
       arrayCases.push(...parts);
     }
-    // Larger matchAll and guest iterator examples split the proof at heap boundaries.
-    // Bind each named source to the same checked verdict as the direct controls.
-    if (file.startsWith("Test262RegExpTextCollect") || file.startsWith("Test262IteratorGuestHelper")) {
-      const staged = /^private def source_(\w+) := r#"((?:(?!"#)[\s\S])*)"#\nprivate def proposal_\1 : Snapshot := \w+% source_\1\ntheorem \1 : checked source_\1 = some (true|false) := by\n  apply via proposal_\1$/gm;
-      const parts = [...arrays.matchAll(staged)];
-      assert.equal(parts.length, total, file);
-      assert.equal(new Set(parts.map(m => m[1])).size, total, file);
-      arrayCases.push(...parts);
-    }
+    if (file.startsWith("Test262RegExpTextCollect") || file.startsWith("Test262IteratorGuestHelper"))
+      arrayCases.push(...stagedControls(arrays,total,file));
     if (file === "Test262StringReplacerBoxed" || file === "Test262StringReplacerShared") {
       const fmt = [...arrays.matchAll(/theorem (\w+) : diagnostic r#"((?:(?!"#)[\s\S])*)"# = some \(\(JsProof\.bytes "([a-z]+)"\)\.map Char\.toNat,(\d+),(\d+)\) := by kernel_rfl/g)];
       assert.equal(fmt.length,1,file);
@@ -778,6 +781,15 @@ export function compareAssignments(harness) {
     ["RegExpSpaceProbe",5,3,false],
     ["RegExpStickyTable",5,3,false],
     ["RegExpSymbolCall",5,4,false],
+    ["RegExpSymbolSplit",4,3,false],
+    ["RegExpCursorStore",4,4,false],
+    ["RegExpCartesian",4,4,false],
+    ["RegExpLineTable",4,3,"eval"],
+    ["StringNormalMethod",4,4,false],
+    ["StringNormalArgument",3,3,false],
+    ["RegExpSearchTrace",4,4,false],
+    ["StringIntrinsicCall",4,3,false],
+    ["StringProtocolOverride",4,4,false],
     ["DescriptorDiagnostic",2,2,"properties"],
   ]) {
     for (const [suffix, total, valid, include = helper] of [
@@ -786,7 +798,9 @@ export function compareAssignments(harness) {
       if (!total) continue;
       const file = "Test262" + group + suffix;
       const src = readFileSync(new URL("../tests/" + file + ".lean", import.meta.url), "utf8");
-      const examples = [...src.matchAll(/theorem (\w+) : checked r#"((?:(?!"#)[\s\S])*)"# = some (true|false) := by kernel_rfl/g)];
+      const examples = group === "RegExpSearchTrace"
+        ? stagedControls(src,total,file)
+        : [...src.matchAll(/theorem (\w+) : checked r#"((?:(?!"#)[\s\S])*)"# = some (true|false) := by kernel_rfl/g)];
       assert.equal(examples.length, total, file);
       for (const [, id, source, result] of examples) {
         assert.equal(result, valid, file + "." + id);

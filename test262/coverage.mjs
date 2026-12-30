@@ -12,6 +12,13 @@ import { catalogNumbers } from "./intl-catalog-numbers.mjs";
 import { serviceProfile, serviceDifference, catalogDisplayMetadata, catalogDisplaySite, catalogZoneDifference } from "./intl-catalog-display.mjs";
 import { catalogEntrySite, catalogEntryMetadata } from "./intl-catalog-entry.mjs";
 import { catalogShapeSite, catalogShapeMetadata } from "./intl-catalog-shape.mjs";
+import { intlUnicodeKeysSite, unicodeAliasDifference, intlUnicodeKeysMetadata } from "./intl-unicode-keys.mjs";
+import { intlKeywordDifferenceSite, intlKeywordDifferenceMetadata } from "./intl-keyword-difference.mjs";
+import { intlKeywordSite, intlKeywordMetadata } from "./intl-keyword.mjs";
+import { intlPreferenceSite, intlPreferenceMetadata } from "./intl-preference.mjs";
+import { intlConstructorLocalesSite, intlConstructorLocalesMetadata } from "./intl-constructor-locales.mjs";
+import { subclassMethodSite, intlSubclassMethodMetadata } from "./intl-subclass-method.mjs";
+import { intlSubclassSite, subclassData, intlSubclassMetadata } from "./intl-subclass.mjs";
 import { optionBoxSite, pairStability, intlOptionBoxMetadata } from "./intl-option-box.mjs";
 import { emptyOptionsSite, intlEmptyOptionsMetadata } from "./intl-empty-options.mjs";
 import { intlSnapshotSite, intlSnapshotMetadata } from "./intl-snapshot.mjs";
@@ -230,6 +237,10 @@ export function differenceMetadata(row,profile) {
   } else if (serviceProfile(profile)) {
     assert.ok(serviceDifference(row.path),row.path);
     catalogDisplayMetadata(row,profile);
+  } else if (profile === "intlUnicodeKeysDifference") {
+    intlUnicodeKeysMetadata(row,profile);
+  } else if (profile === "intlKeywordDifference") {
+    intlKeywordDifferenceMetadata(row,profile);
   } else if (profile === "intlCatalogDisplayZone") {
     assert.ok(catalogZoneDifference(row.path),row.path);
     catalogDisplayMetadata(row,profile);
@@ -267,6 +278,10 @@ const measuredProfiles = [
   [catalogDisplaySite, ["intlCatalogDisplayHelper"], catalogDisplayMetadata, "catalogData"],
   [catalogEntrySite, ["intlCatalogEntry","intlCatalogEntryHelper"], catalogEntryMetadata, "catalogData"],
   [catalogShapeSite, ["intlCatalogShape","intlCatalogShapeHelper"], catalogShapeMetadata, "catalogData"],
+  [intlPreferenceSite, ["intlPreference","intlPreferenceFeature"], intlPreferenceMetadata, "preferenceSupport", "intlPreferenceFeature"],
+  [intlConstructorLocalesSite, ["intlConstructorLocales"], intlConstructorLocalesMetadata, "constructorLocaleData"],
+  [subclassMethodSite, ["intlSubclassMethod"], intlSubclassMethodMetadata, "subclassData"],
+  [intlSubclassSite, ["intlSubclass","intlSubclassCompare"], intlSubclassMetadata, "subclassData", subclassData],
   [optionBoxSite, ["intlOptionBox"], intlOptionBoxMetadata, "boxStability", pairStability],
   [emptyOptionsSite, ["intlEmptyOptions","intlEmptyOptionsYear","intlEmptyOptionsPlural"],
     intlEmptyOptionsMetadata, "yearData", "intlEmptyOptionsYear"],
@@ -294,6 +309,17 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     if (decoratorProfile(row.path) || proof.profile.startsWith("decorator")) {
       assert.ok(separate.includes(proof),"reserved decorator disagreement " + row.path);
       validateDecorator(row,proof.profile);
+    }
+    if (intlUnicodeKeysSite(row.path) || ["intlUnicodeKeys","intlUnicodeKeysDifference"].includes(proof.profile)) {
+      intlUnicodeKeysMetadata(row,proof.profile);
+      assert.ok((unicodeAliasDifference(row.path) ? separate : proofs).includes(proof),row.path);
+    }
+    if (intlKeywordDifferenceSite(row.path) || proof.profile === "intlKeywordDifference") {
+      assert.ok(separate.includes(proof),"reserved locale keyword disagreement " + row.path);
+      intlKeywordDifferenceMetadata(row,proof.profile);
+    } else if (intlKeywordSite(row.path) || proof.profile === "intlKeyword") {
+      assert.ok(proofs.includes(proof),"locale keywords require observations " + row.path);
+      intlKeywordMetadata(row,proof.profile);
     }
     if (serviceDifference(row.path) || serviceProfile(proof.profile) ||
         catalogZoneDifference(row.path) || proof.profile === "intlCatalogDisplayZone") {

@@ -765,6 +765,37 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "regExpSymbolCall" ||
         profile === "asyncErmAbrupt" ||
         profile === "intlOptionBox" ||
+        profile === "asyncErmSuppressed" ||
+        profile === "regExpSymbolSplit" ||
+        profile === "harnessSelf" ||
+        profile === "asyncErmFlow" ||
+        profile === "intlSubclass" || profile === "intlSubclassCompare" ||
+        profile === "regExpCursorStore" ||
+        profile === "asyncErmLoop" ||
+        profile === "regExpCartesian" ||
+        profile === "asyncErmYield" ||
+        profile === "intlSubclassMethod" ||
+        profile === "harnessArray" ||
+        profile === "regExpLineTable" ||
+        profile === "harnessProbe" ||
+        profile === "stringNormalMethod" ||
+        profile === "asyncErmDiscard" ||
+        profile === "ermSync" ||
+        profile === "intlConstructorLocales" ||
+        profile === "stringNormalArgument" ||
+        profile === "ermAdopt" ||
+        profile === "harnessRestore" ||
+        profile === "intlKeyword" || profile === "intlKeywordDifference" ||
+        profile === "ermExceptions" ||
+        profile === "regExpSearchTrace" ||
+        profile === "harnessVerify" ||
+        profile === "intlUnicodeKeys" || profile === "intlUnicodeKeysDifference" ||
+        profile === "stringIntrinsicCall" ||
+        profile === "ermUse" ||
+        profile === "harnessMatrix" ||
+        profile === "intlPreference" || profile === "intlPreferenceFeature" ||
+        profile === "stringProtocolOverride" ||
+        profile === "ermCombined" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;

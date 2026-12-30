@@ -55,6 +55,11 @@ import Test262RegExpClassCapture
 import Test262RegExpSpaceProbe
 import Test262RegExpStickyTable
 import Test262RegExpSymbolCall
+import Test262RegExpSymbolSplit
+import Test262RegExpCursorStore
+import Test262RegExpCartesian
+import Test262RegExpLineTable
+import Test262RegExpSearchTrace
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -404,6 +409,36 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := RegExpSymbolCall.lexAll body | none
     let p ← RegExpSymbolCall.parse ts
     guard (RegExpSymbolCall.check p)
+    return kind
+  | ["regExpSymbolSplit"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpSymbolSplit.lexAll body | none
+    let p ← RegExpSymbolSplit.parse ts
+    guard (RegExpSymbolSplit.check p)
+    return kind
+  | ["regExpCursorStore"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpCursorStore.lexAll body | none
+    let p ← RegExpCursorStore.parse ts
+    guard (RegExpCursorStore.check p)
+    return kind
+  | ["regExpCartesian"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpCartesian.lexAll body | none
+    let p ← RegExpCartesian.parse ts
+    guard (RegExpCartesian.check p)
+    return kind
+  | ["regExpLineTable"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpLineTable.lexAll body | none
+    let p ← RegExpLineTable.parse ts
+    guard (RegExpLineTable.check p)
+    return kind
+  | ["regExpSearchTrace"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpSearchTrace.lexAll body | none
+    let p ← RegExpSearchTrace.parse ts
+    guard (RegExpSearchTrace.check p)
     return kind
   | _ => none
 

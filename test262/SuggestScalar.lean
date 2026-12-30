@@ -50,6 +50,17 @@ import Test262AsyncLines
 import Test262OperatorReference
 import Test262ErmStack
 import Test262ErmLocal
+import Test262HarnessSelf
+import Test262HarnessArray
+import Test262HarnessProbe
+import Test262ErmSync
+import Test262ErmAdopt
+import Test262HarnessRestore
+import Test262ErmExceptions
+import Test262HarnessVerify
+import Test262ErmUse
+import Test262HarnessMatrix
+import Test262ErmCombined
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -592,6 +603,72 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := ErmLocal.lex body | none
     let p ← ErmLocal.parse ts
     guard (ErmLocal.approved true p)
+    return kind
+  | ["harnessSelf"] => do
+    guard (headerOK header)
+    let .ok ts := HarnessSelf.lex body | none
+    let p ← HarnessSelf.parse ts
+    guard (HarnessSelf.approved p)
+    return kind
+  | ["harnessArray"] => do
+    guard (headerOK header)
+    let .ok ts := HarnessArray.lex body | none
+    let p ← HarnessArray.parse ts
+    guard (HarnessArray.approved p)
+    return kind
+  | ["harnessProbe"] => do
+    guard (headerOK header)
+    let .ok ts := HarnessProbe.lex body | none
+    let p ← HarnessProbe.parse ts
+    guard (HarnessProbe.approved p)
+    return kind
+  | ["ermSync"] => do
+    guard (headerOK header)
+    let .ok ts := ErmSync.lex body | none
+    let p ← ErmSync.parse ts
+    guard (ErmSync.approved p)
+    return kind
+  | ["ermAdopt"] => do
+    guard (headerOK header)
+    let .ok ts := ErmAdopt.lex body | none
+    let p ← ErmAdopt.parse ts
+    guard (ErmAdopt.approved p)
+    return kind
+  | ["harnessRestore"] => do
+    guard (headerOK header)
+    let .ok ts := HarnessRestore.lex body | none
+    let p ← HarnessRestore.parse ts
+    guard (HarnessRestore.approved p)
+    return kind
+  | ["ermExceptions"] => do
+    guard (headerOK header)
+    let .ok ts := ErmExceptions.lex body | none
+    let p ← ErmExceptions.parse ts
+    guard (ErmExceptions.approved p)
+    return kind
+  | ["harnessVerify"] => do
+    guard (headerOK header)
+    let .ok ts := HarnessVerify.lex body | none
+    let p ← HarnessVerify.parse ts
+    guard (HarnessVerify.approved p)
+    return kind
+  | ["ermUse"] => do
+    guard (headerOK header)
+    let .ok ts := ErmUse.lex body | none
+    let p ← ErmUse.parse ts
+    guard (ErmUse.approved p)
+    return kind
+  | ["harnessMatrix"] => do
+    guard (headerOK header)
+    let .ok ts := HarnessMatrix.lex body | none
+    let p ← HarnessMatrix.parse ts
+    guard (HarnessMatrix.approved p)
+    return kind
+  | ["ermCombined"] => do
+    guard (headerOK header)
+    let .ok ts := ErmCombined.lex body | none
+    let p ← ErmCombined.parse ts
+    guard (ErmCombined.approved p)
     return kind
   | _ => none
 

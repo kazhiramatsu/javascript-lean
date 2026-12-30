@@ -6,6 +6,46 @@ import { noDiagnostic } from "./inventory.mjs";
 import { intlEmptyPluralPath, intlResultOrderPath, intlVariantsPath, kernelLocale, intlLocalePath, intlPluralPath, intlPluralOrderPath, intlOptionRoute } from "./intl-native.mjs";
 import targets from "./targets.json" with { type:"json" };
 
+test("explicit true and the CLDR yes aliases use disjoint receipt sets", () => {
+  const profile = "intlUnicodeKeysDifference";
+  const path = "test/intl402/Locale/constructor-unicode-extension-uvalue-yes.js";
+  const sha256 = "7d92f2c9873132c035cd40350ddb6fecda724cc43bffc8db4cb1a5fb2d172950";
+  const row = {path,sha256,features:["Intl.Locale"],flags:[],includes:[],harness:["assert.js","sta.js"],
+    phase:"positive",type:null,modes:["sloppy","strict"]};
+  route(row,profile);
+  const inventory = {files:new Map([[path,row]]),read:()=>"/*---*/0;"};
+  const proof = {path,profile,sha256,modes:row.modes};
+  assert.equal(coverage(inventory,[],[proof]).summary.divergences.variants,2);
+  assert.throws(()=>coverage(inventory,[proof]));
+  assert.throws(()=>coverage(inventory,[],[{...proof,profile:"intlUnicodeKeys"}]));
+  assert.throws(()=>route(row,"intlUnicodeKeys"));
+  assert.throws(()=>route({...row,path:path.replace("-yes","-true")},profile));
+});
+
+test("Intl.Locale option case and empty keyword failures require separate receipts", () => {
+  const profile = "intlKeywordDifference";
+  assert.equal(targets.intlKeyword.length,8);
+  assert.deepEqual(targets[profile],[]);
+  for (const [leaf,features,sha256] of [
+    ["calendar/canonicalize-case.js",["Intl.Locale"],
+      "e5685059d997ed885940cfa796c4a12bf5550b4ae0b07ed83690ddbd3f5aa530"],
+    ["getCollations/preferred-from-unicode-extension-true-empty.js",["Intl.Locale","Intl.Locale-info"],
+      "dd26bbd2cbb1cce619bf4f112f9dcebbe3e7b175e2b20f11f0cb5de092e67c10"]
+  ]) {
+    const path = "test/intl402/Locale/prototype/" + leaf;
+    const row = {path,sha256,features,flags:[],includes:[],harness:["assert.js","sta.js"],
+      phase:"positive",type:null,modes:["sloppy","strict"]};
+    route(row,profile);
+    const inventory = {files:new Map([[path,row]]),read:()=>"/*---*/0;"};
+    const proof = {path,profile,sha256,modes:row.modes};
+    assert.equal(coverage(inventory,[],[proof]).summary.divergences.variants,2);
+    assert.throws(()=>coverage(inventory,[proof]));
+    assert.throws(()=>coverage(inventory,[],[{...proof,profile:"intlKeyword"}]));
+    assert.throws(()=>route(row,"intlKeyword"));
+    assert.throws(()=>route({...row,sha256:""},profile));
+  }
+});
+
 test("catalog differences stay separate and freshness needs no locale premise", () => {
   const files = new Map(), receipts = [];
   for (const [leaf,features,includes,profile,sha256] of [
@@ -44,6 +84,74 @@ test("catalog differences stay separate and freshness needs no locale premise", 
   assert.equal(coverage(inventory,[fresh]).summary.snapshotData.files,0);
   assert.throws(()=>coverage(inventory,[{...fresh,profile:specific.profile}]));
   assert.throws(()=>coverage(inventory,[{...specific,profile:fresh.profile}]));
+});
+
+test("derived sort compares the same locale settings in both modes", () => {
+  const path = "test/intl402/Collator/subclassing.js", profile = "intlSubclassMethod";
+  const sha256 = "bb2eba0cf6ef95b50b62e5517749ca975a5c022103f7bb436fa659f15d51d6ff";
+  const row = {path,sha256,flags:[],features:[],includes:["compareArray.js"],
+    harness:["assert.js","sta.js","compareArray.js"],phase:"positive",type:null,modes:["sloppy","strict"]};
+  route(row,profile);
+  const inventory = {files:new Map([[path,row]]),read:()=>"/*---*/0;"};
+  const evidence = {path,profile,sha256,modes:row.modes};
+  assert.deepEqual(coverage(inventory,[evidence]).summary.subclassData,{files:1,variants:2});
+  assert.throws(()=>coverage(inventory,[{...evidence,profile:"intlSubclassCompare"}]));
+  assert.throws(()=>route({...row,includes:[]},profile));
+});
+
+test("the hour cycle does not require either optional preference", () => {
+  for (const [name,feature,sha256] of [
+    ["hourcycle",false,"ab8ee2541c2e2cba74b8c38be7eea57f90cdbd58be1e3ac8c50a6f04851f19b0"],
+    ["casefirst",true,"abb926d4d19763f5a4bf6169b2d156714c8300aac95b73b185026a259eac4449"],
+    ["numeric",true,"1b2f6279e7c2187178a129266f020cece44c1a4e0099c27ddeec46ed8cfb90e0"]
+  ]) {
+    const profile = feature?"intlPreferenceFeature":"intlPreference";
+    const path = "test/intl402/Locale/constructor-options-"+name+"-valid.js";
+    const row = {path,sha256,flags:[],features:["Intl.Locale"],includes:[],harness:["assert.js","sta.js"],
+      phase:"positive",type:null,modes:["sloppy","strict"]};
+    route(row,profile);
+    const inventory = {files:new Map([[path,row]]),read:()=>"/*---*/0;"};
+    const proof = {path,profile,sha256,modes:row.modes};
+    assert.equal(coverage(inventory,[proof]).summary.preferenceSupport.files,Number(feature));
+    assert.throws(()=>coverage(inventory,[{...proof,profile:"positive"}]));
+    assert.throws(()=>route(row,feature?"intlPreference":"intlPreferenceFeature"));
+  }
+});
+
+test("constructor locale data count binds the service, profile and features", () => {
+  const profile = "intlConstructorLocales";
+  const path = "test/intl402/Segmenter/constructor/constructor/locales-valid.js";
+  const sha256 = "b251beefe9f9ab299820090bede72f096ae1bbc89851575114d941c22bb4b2c3";
+  const row = {path,sha256,flags:[],features:["Intl.Segmenter","Array.prototype.includes"],includes:[],
+    harness:["assert.js","sta.js"],phase:"positive",type:null,modes:["sloppy","strict"]};
+  route(row,profile);
+  const inventory = {files:new Map([[path,row]]),read:()=>"/*---*/0;"};
+  const proof = {path,profile,sha256,modes:row.modes};
+  assert.deepEqual(coverage(inventory,[proof]).summary.constructorLocaleData,{files:1,variants:2});
+  assert.throws(()=>coverage(inventory,[{...proof,profile:"positive"}]));
+  assert.throws(()=>route({...row,features:["Intl.Segmenter"]},profile));
+  assert.throws(()=>route({...row,sha256:""},profile));
+});
+
+test("subclass result stability excludes the structural Locale check", () => {
+  for (const [service,sha256] of [
+    ["Locale","8fcd38fa11710ee9f989e20073c352c2c2b916c0b50cea078a6b56c1addb146c"],
+    ["Segmenter","fd706c9f2cd2b33b78e28dfd9c6ea04a2ce56d0ba8358c5ad4a08374b4684ec8"],
+  ]) {
+    const array = service === "Segmenter";
+    const profile = array ? "intlSubclassCompare" : "intlSubclass";
+    const path = "test/intl402/" + service + (array ? "/constructor/constructor" : "") + "/subclassing.js";
+    const includes = array ? ["compareArray.js"] : [];
+    const row = {path,sha256,flags:[],features:["Intl." + service],includes,
+      harness:["assert.js","sta.js",...includes],phase:"positive",type:null,modes:["sloppy","strict"]};
+    route(row,profile);
+    const inventory = {files:new Map([[path,row]]),read:()=>"/*---*/0;"};
+    const proof = {path,profile,sha256,modes:row.modes};
+    const {summary} = coverage(inventory,[proof]);
+    assert.equal(summary.subclassData.files,Number(array));
+    assert.throws(()=>coverage(inventory,[{...proof,profile:"positive"}]));
+    assert.throws(()=>route({...row,harness:[]},profile));
+  }
 });
 
 test("paired option comparisons require stable data only for date and number results", () => {

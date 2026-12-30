@@ -1,0 +1,17 @@
+# temporalStyleCheck · 1–11 of 11
+
+[Test262 proof coverage](coverage.md#proved-files) · [Proof profiles](../../test262/README.md#what-lean-proves)
+
+| Source | Expected outcome | Modes |
+| --- | --- | --- |
+| [<code>intl402/Temporal/Instant/prototype/toLocaleString/options-conflict.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Temporal/Instant/prototype/toLocaleString/options-conflict.js) | Normal completion | sloppy, strict |
+| [<code>intl402/Temporal/PlainDate/prototype/toLocaleString/datestyle-and-timestyle.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Temporal/PlainDate/prototype/toLocaleString/datestyle-and-timestyle.js) | Normal completion | sloppy, strict |
+| [<code>intl402/Temporal/PlainDate/prototype/toLocaleString/options-conflict.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Temporal/PlainDate/prototype/toLocaleString/options-conflict.js) | Normal completion | sloppy, strict |
+| [<code>intl402/Temporal/PlainDateTime/prototype/toLocaleString/options-conflict.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Temporal/PlainDateTime/prototype/toLocaleString/options-conflict.js) | Normal completion | sloppy, strict |
+| [<code>intl402/Temporal/PlainMonthDay/prototype/toLocaleString/datestyle-and-timestyle.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Temporal/PlainMonthDay/prototype/toLocaleString/datestyle-and-timestyle.js) | Normal completion | sloppy, strict |
+| [<code>intl402/Temporal/PlainMonthDay/prototype/toLocaleString/options-conflict.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Temporal/PlainMonthDay/prototype/toLocaleString/options-conflict.js) | Normal completion | sloppy, strict |
+| [<code>intl402/Temporal/PlainTime/prototype/toLocaleString/datestyle-and-timestyle.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Temporal/PlainTime/prototype/toLocaleString/datestyle-and-timestyle.js) | Normal completion | sloppy, strict |
+| [<code>intl402/Temporal/PlainTime/prototype/toLocaleString/options-conflict.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Temporal/PlainTime/prototype/toLocaleString/options-conflict.js) | Normal completion | sloppy, strict |
+| [<code>intl402/Temporal/PlainYearMonth/prototype/toLocaleString/datestyle-and-timestyle.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Temporal/PlainYearMonth/prototype/toLocaleString/datestyle-and-timestyle.js) | Normal completion | sloppy, strict |
+| [<code>intl402/Temporal/PlainYearMonth/prototype/toLocaleString/options-conflict.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Temporal/PlainYearMonth/prototype/toLocaleString/options-conflict.js) | Normal completion | sloppy, strict |
+| [<code>intl402/Temporal/ZonedDateTime/prototype/toLocaleString/options-conflict.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Temporal/ZonedDateTime/prototype/toLocaleString/options-conflict.js) | Normal completion | sloppy, strict |

@@ -1643,6 +1643,28 @@
       "files": [
         "test/intl402/Intl/supportedValuesOf/timeZones-include-non-continental.js"
       ]
+    },
+    {
+      "profile": "intlKeywordDifference",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "files": [
+        "test/intl402/Locale/prototype/calendar/canonicalize-case.js",
+        "test/intl402/Locale/prototype/collation/canonicalize-case.js",
+        "test/intl402/Locale/prototype/getCollations/preferred-from-unicode-extension-true-empty.js",
+        "test/intl402/Locale/prototype/getNumberingSystems/preferred-from-unicode-extension-true-empty.js",
+        "test/intl402/Locale/prototype/numberingSystem/canonicalize-case.js"
+      ]
+    },
+    {
+      "profile": "intlUnicodeKeysDifference",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "files": [
+        "test/intl402/Locale/constructor-unicode-extension-uvalue-yes.js"
+      ]
     }
   ],
   "noDiagnostic": [

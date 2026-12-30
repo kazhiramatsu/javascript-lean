@@ -28527,7 +28527,8 @@
     "test/built-ins/String/prototype/startsWith/searchstring-not-found-with-position.js",
     "test/built-ins/String/prototype/startsWith/searchstring-not-found-without-position.js",
     "test/built-ins/String/prototype/startsWith/this-is-null-throws.js",
-    "test/built-ins/String/prototype/startsWith/this-is-undefined-throws.js"
+    "test/built-ins/String/prototype/startsWith/this-is-undefined-throws.js",
+    "test/staging/sm/String/15.5.4.7.js"
   ],
   "dynamicLeaf": [
     "test/language/expressions/dynamic-import/syntax/valid/nested-block-import-attributes-trailing-comma-first.js",
@@ -54028,5 +54029,193 @@
     "test/intl402/NumberFormat/constructor-options-toobject.js",
     "test/intl402/RelativeTimeFormat/constructor/constructor/options-toobject-prototype.js",
     "test/intl402/RelativeTimeFormat/constructor/constructor/options-toobject.js"
+  ],
+  "asyncErmSuppressed": [
+    "test/staging/explicit-resource-management/await-using-mixed-throws-suppressed-error-from-sync-and-async-disposals.js",
+    "test/staging/explicit-resource-management/await-using-mixed-throws-suppressed-error.js",
+    "test/staging/explicit-resource-management/await-using-throws-suppressed-error-from-disposals.js",
+    "test/staging/explicit-resource-management/await-using-throws-suppressed-error-from-try-and-disposal.js",
+    "test/staging/explicit-resource-management/await-using-throws-suppressed-error-of-undefined.js"
+  ],
+  "regExpSymbolSplit": [
+    "test/staging/sm/RegExp/split.js"
+  ],
+  "harnessSelf": [
+    "test/harness/assert-false.js",
+    "test/harness/assert-notsamevalue-nan.js",
+    "test/harness/assert-notsamevalue-objects.js",
+    "test/harness/assert-notsamevalue-tostring.js",
+    "test/harness/assert-obj.js",
+    "test/harness/assert-samevalue-objects.js",
+    "test/harness/assert-samevalue-same.js",
+    "test/harness/assert-samevalue-tostring.js",
+    "test/harness/assert-samevalue-zeros.js",
+    "test/harness/assert-throws-custom-typeerror.js",
+    "test/harness/assert-throws-custom.js",
+    "test/harness/assert-throws-incorrect-ctor.js",
+    "test/harness/assert-throws-native.js",
+    "test/harness/assert-throws-no-arg.js",
+    "test/harness/assert-throws-no-error.js",
+    "test/harness/assert-throws-null-fn.js",
+    "test/harness/assert-throws-null.js",
+    "test/harness/assert-throws-primitive.js",
+    "test/harness/assert-throws-same-realm.js",
+    "test/harness/assert-throws-single-arg.js",
+    "test/harness/assert-tostring.js",
+    "test/harness/sta.js"
+  ],
+  "asyncErmFlow": [
+    "test/staging/explicit-resource-management/await-using-in-async-function-call-with-await.js",
+    "test/staging/explicit-resource-management/await-using-in-async-function-call-without-await.js",
+    "test/staging/explicit-resource-management/await-using-in-block.js",
+    "test/staging/explicit-resource-management/await-using-with-sync-dispose-method.js",
+    "test/staging/explicit-resource-management/mixed-call-dispose-methods.js"
+  ],
+  "intlSubclass": [
+    "test/intl402/ListFormat/constructor/constructor/subclassing.js",
+    "test/intl402/Locale/subclassing.js",
+    "test/intl402/RelativeTimeFormat/constructor/constructor/subclassing.js"
+  ],
+  "intlSubclassCompare": [
+    "test/intl402/Segmenter/constructor/constructor/subclassing.js"
+  ],
+  "regExpCursorStore": [
+    "test/staging/sm/RegExp/15.10.7.5-01.js"
+  ],
+  "asyncErmLoop": [
+    "test/staging/explicit-resource-management/await-using-in-for-in-statement.js",
+    "test/staging/explicit-resource-management/await-using-in-for-of-statement.js",
+    "test/staging/explicit-resource-management/await-using-in-for-statement.js"
+  ],
+  "regExpCartesian": [
+    "test/staging/sm/RegExp/replace-twoBytes.js"
+  ],
+  "asyncErmYield": [
+    "test/staging/explicit-resource-management/await-using-in-async-generator-body.js"
+  ],
+  "intlSubclassMethod": [
+    "test/intl402/Collator/subclassing.js",
+    "test/intl402/DateTimeFormat/subclassing.js",
+    "test/intl402/NumberFormat/subclassing.js",
+    "test/intl402/PluralRules/can-be-subclassed.js"
+  ],
+  "harnessArray": [
+    "test/harness/compare-array-arguments.js",
+    "test/harness/compare-array-arraylike.js",
+    "test/harness/compare-array-different-elements.js",
+    "test/harness/compare-array-different-length.js",
+    "test/harness/compare-array-empty.js",
+    "test/harness/compare-array-falsy-arguments.js",
+    "test/harness/compare-array-message.js",
+    "test/harness/compare-array-same-elements-different-order.js",
+    "test/harness/compare-array-same-elements-same-order.js",
+    "test/harness/compare-array-samevalue.js",
+    "test/harness/compare-array-sparse.js",
+    "test/harness/compare-array-symbol.js"
+  ],
+  "regExpLineTable": [
+    "test/staging/sm/RegExp/7.8.5-01.js"
+  ],
+  "harnessProbe": [
+    "test/harness/propertyhelper-verifyconfigurable-configurable-object.js",
+    "test/harness/propertyhelper-verifyconfigurable-not-configurable.js",
+    "test/harness/propertyhelper-verifyenumerable-not-enumerable-symbol.js",
+    "test/harness/propertyhelper-verifyenumerable-not-enumerable.js",
+    "test/harness/propertyhelper-verifynotconfigurable-configurable.js",
+    "test/harness/propertyhelper-verifynotenumerable-enumerable-symbol.js",
+    "test/harness/propertyhelper-verifynotenumerable-enumerable.js",
+    "test/harness/propertyhelper-verifynotwritable-not-writable-strict.js",
+    "test/harness/propertyhelper-verifynotwritable-writable.js",
+    "test/harness/propertyhelper-verifywritable-array-length.js",
+    "test/harness/propertyhelper-verifywritable-not-writable.js",
+    "test/harness/propertyhelper-verifywritable-writable.js"
+  ],
+  "stringNormalMethod": [
+    "test/staging/sm/String/normalize-generic.js",
+    "test/staging/sm/String/normalize-parameter.js",
+    "test/staging/sm/String/normalize-rope.js"
+  ],
+  "asyncErmDiscard": [
+    "test/staging/explicit-resource-management/async-disposal-from-sync-method-returning-a-promise.js"
+  ],
+  "ermSync": [
+    "test/staging/explicit-resource-management/disposable-stack-move.js",
+    "test/staging/explicit-resource-management/using-with-null-or-undefined.js"
+  ],
+  "intlConstructorLocales": [
+    "test/intl402/DurationFormat/constructor-locales-valid.js",
+    "test/intl402/ListFormat/constructor/constructor/locales-valid.js",
+    "test/intl402/RelativeTimeFormat/constructor/constructor/locales-valid.js",
+    "test/intl402/Segmenter/constructor/constructor/locales-valid.js"
+  ],
+  "stringNormalArgument": [
+    "test/staging/sm/String/normalize-form-non-atom.js"
+  ],
+  "ermAdopt": [
+    "test/staging/explicit-resource-management/disposable-stack-adopt-and-defer.js"
+  ],
+  "harnessRestore": [
+    "test/harness/verifyProperty-configurable-object.js",
+    "test/harness/verifyProperty-restore-accessor-symbol.js",
+    "test/harness/verifyProperty-restore-accessor.js",
+    "test/harness/verifyProperty-restore-symbol.js",
+    "test/harness/verifyProperty-restore.js"
+  ],
+  "intlKeyword": [
+    "test/intl402/Locale/constructor-options-calendar-valid.js",
+    "test/intl402/Locale/constructor-options-canonicalized.js",
+    "test/intl402/Locale/constructor-options-collation-valid.js",
+    "test/intl402/Locale/constructor-options-numberingsystem-valid.js",
+    "test/intl402/Locale/prototype/calendar/canonicalize.js",
+    "test/intl402/Locale/prototype/getCollations/collation-keyword.js",
+    "test/intl402/Locale/prototype/getCollations/preferred-from-unicode-extension.js",
+    "test/intl402/Locale/prototype/getNumberingSystems/preferred-from-unicode-extension.js"
+  ],
+  "intlKeywordDifference": [],
+  "ermExceptions": [
+    "test/staging/explicit-resource-management/exception-handling.js"
+  ],
+  "regExpSearchTrace": [
+    "test/staging/sm/RegExp/search-trace.js"
+  ],
+  "harnessVerify": [
+    "test/harness/verifyProperty-arguments.js",
+    "test/harness/verifyProperty-desc-is-not-object.js",
+    "test/harness/verifyProperty-noproperty.js",
+    "test/harness/verifyProperty-same-value.js",
+    "test/harness/verifyProperty-undefined-desc.js",
+    "test/harness/verifyProperty-value-error.js"
+  ],
+  "intlUnicodeKeys": [
+    "test/intl402/Locale/constructor-unicode-extension-uvalue-true.js"
+  ],
+  "stringIntrinsicCall": [
+    "test/staging/sm/String/15.5.4.2.js"
+  ],
+  "ermUse": [
+    "test/staging/explicit-resource-management/disposable-stack-use-and-dispose.js"
+  ],
+  "intlUnicodeKeysDifference": [],
+  "harnessMatrix": [
+    "test/harness/verifyProperty-string-prop.js",
+    "test/harness/verifyProperty-symbol-prop.js",
+    "test/harness/verifyProperty-value.js"
+  ],
+  "intlPreference": [
+    "test/intl402/Locale/constructor-options-hourcycle-valid.js"
+  ],
+  "intlPreferenceFeature": [
+    "test/intl402/Locale/constructor-options-casefirst-valid.js",
+    "test/intl402/Locale/constructor-options-numeric-undefined.js",
+    "test/intl402/Locale/constructor-options-numeric-valid.js"
+  ],
+  "stringProtocolOverride": [
+    "test/staging/sm/String/match.js",
+    "test/staging/sm/String/replace.js",
+    "test/staging/sm/String/search.js",
+    "test/staging/sm/String/split.js"
+  ],
+  "ermCombined": [
+    "test/staging/explicit-resource-management/call-dispose-methods.js"
   ]
 }

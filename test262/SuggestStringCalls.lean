@@ -42,6 +42,10 @@ import Test262StringBoundSplit
 import Test262SpeciesMeta
 import Test262SpeciesIdentity
 import Test262StringGetMethod
+import Test262StringNormalMethod
+import Test262StringNormalArgument
+import Test262StringIntrinsicCall
+import Test262StringProtocolOverride
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -326,6 +330,30 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := StringGetMethod.lexAll body | none
     let p ← StringGetMethod.parse ts
     guard (StringGetMethod.check .deepEqual p)
+    return kind
+  | ["stringNormalMethod"] => do
+    guard (headerOK header)
+    let .ok ts := StringNormalMethod.lexAll body | none
+    let p ← StringNormalMethod.parse ts
+    guard (StringNormalMethod.check p)
+    return kind
+  | ["stringNormalArgument"] => do
+    guard (headerOK header)
+    let .ok ts := StringNormalArgument.lexAll body | none
+    let p ← StringNormalArgument.parse ts
+    guard (StringNormalArgument.check p)
+    return kind
+  | ["stringIntrinsicCall"] => do
+    guard (headerOK header)
+    let .ok ts := StringIntrinsicCall.lexAll body | none
+    let p ← StringIntrinsicCall.parse ts
+    guard (StringIntrinsicCall.check p)
+    return kind
+  | ["stringProtocolOverride"] => do
+    guard (headerOK header)
+    let .ok ts := StringProtocolOverride.lexAll body | none
+    let p ← StringProtocolOverride.parse ts
+    guard (StringProtocolOverride.check p)
     return kind
   | _ => none
 
