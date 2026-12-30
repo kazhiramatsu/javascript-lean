@@ -52,6 +52,8 @@ import Test262TailPosition
 import Test262AsyncSum
 import Test262ErmClosed
 import Test262ErmOrder
+import Test262ErmState
+import Test262ErmFailure
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -480,6 +482,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := ErmOrder.lex body | none
     let p ← ErmOrder.parse ts
     guard (ErmOrder.approved p)
+    return kind
+  | ["asyncErmState"] => do
+    guard (headerOK header)
+    let .ok ts := ErmState.lex body | none
+    let p ← ErmState.parse ts
+    guard (ErmState.approved p)
+    return kind
+  | ["asyncErmFailure"] => do
+    guard (headerOK header)
+    let .ok ts := ErmFailure.lex body | none
+    let p ← ErmFailure.parse ts
+    guard (ErmFailure.approved p)
     return kind
   | _ => none
 

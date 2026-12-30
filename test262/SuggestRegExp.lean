@@ -53,6 +53,7 @@ import Test262RegExpArity
 import Test262RegExpVarTest
 import Test262RegExpClassCapture
 import Test262RegExpSpaceProbe
+import Test262RegExpStickyTable
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -390,6 +391,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := RegExpSpaceProbe.lexAll body | none
     let p ← RegExpSpaceProbe.parse ts
     guard (RegExpSpaceProbe.check p)
+    return kind
+  | ["regExpStickyTable"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpStickyTable.lexAll body | none
+    let p ← RegExpStickyTable.parse ts
+    guard (RegExpStickyTable.check p)
     return kind
   | _ => none
 

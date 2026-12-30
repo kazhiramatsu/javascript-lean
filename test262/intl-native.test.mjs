@@ -9,6 +9,12 @@ import targets from "./targets.json" with { type:"json" };
 test("catalog differences stay separate and freshness needs no locale premise", () => {
   const files = new Map(), receipts = [];
   for (const [leaf,features,includes,profile,sha256] of [
+    ["Intl/supportedValuesOf/currencies-accepted-by-DisplayNames.js",
+      ["Intl-enumeration","Intl.DisplayNames","Array.prototype.includes"],[],
+      "intlCatalogDisplay","245daa12b1f421b5aafea721375297eb052dea2d84ebe1ce1d3c55d8f106046f"],
+    ["Intl/supportedValuesOf/collations-accepted-by-Collator.js",
+      ["Intl-enumeration","Array.prototype.includes"],["testIntl.js"],
+      "intlCatalogDisplayCollation","3dfd22c9ec8687820954307961efdf242a6ad9c29c2bca8ee8814ed8109c55e1"],
     ["Intl/supportedValuesOf/timeZones-include-non-continental.js",["Intl-enumeration"],[],
       "intlCatalogDisplayZone","076b7f88f9f86e6fdc0c11684daf0955bd692a87d7e4e476470bf313ee282f31"],
     ["ListFormat/prototype/resolvedOptions/caching.js",["Intl.ListFormat"],[],
@@ -25,13 +31,17 @@ test("catalog differences stay separate and freshness needs no locale premise", 
     receipts.push({path,profile,sha256,modes:row.modes});
   }
   const inventory = {files,read:()=>"/*---*/0;"};
-  const [zone,fresh,specific] = receipts;
-  const {summary} = coverage(inventory,[fresh,specific],[zone]);
+  const [currency,sort,zone,fresh,specific] = receipts;
+  const {summary} = coverage(inventory,[fresh,specific],[currency,sort,zone]);
   assert.deepEqual(summary.snapshotData,{files:1,variants:2});
   assert.deepEqual(summary.catalogData,{files:0,variants:0});
-  assert.equal(summary.divergences.files,1);
+  assert.equal(summary.divergences.files,3);
+  for (const r of [currency,sort,zone]) {
+    assert.throws(()=>coverage(inventory,[r]),/reserved catalog/);
+    assert.throws(()=>coverage(inventory,[],[{...r,profile:"intlCatalogDisplayHelper"}]));
+    assert.throws(()=>coverage(inventory,[{...r,profile:"positive"}]));
+  }
   assert.equal(coverage(inventory,[fresh]).summary.snapshotData.files,0);
-  assert.throws(()=>coverage(inventory,[zone]));
   assert.throws(()=>coverage(inventory,[{...fresh,profile:specific.profile}]));
   assert.throws(()=>coverage(inventory,[{...specific,profile:fresh.profile}]));
 });
