@@ -3449,7 +3449,7 @@ def arraysAndModules:
 
 def diagnosticTotals:
   .summary.pending["Proposal difference"] == 139
-  and .summary.pending["Implementation-defined rendering"] == 34
+  and .summary.pending["Implementation-defined rendering"] == 38
   and .summary.pending["Switch completion"] == 2
   and .summary.pending["Global binding"] == 2
   and .summary.pending["Declaration completion"] == 32
@@ -3526,6 +3526,7 @@ def modesAndDiagnostics:
   and ([.diagnostics.proofs[] | select(.profile == "dynamicDiagnosticSloppy")] | length) == 4
   and ([.diagnostics.proofs[] | select(.profile == "classPrivateClosedStrict")] | length) == 2
   and ([.diagnostics.proofs[] | select(.profile == "regExpCaseRendering")] | length) == 4
+  and ([.diagnostics.proofs[] | select(.profile == "regExpFactoryRendering")] | length) == 4
   and ([.diagnostics.proofs[] | select(.profile == "regExpLiteralRendering")] | length) == 8
   and ([.diagnostics.proofs[] | select(.profile == "regExpReplacementRendering")] | length) == 2
   and ([.diagnostics.proofs[] | select(.profile == "templateDisplay")] | length) == 1
@@ -3857,7 +3858,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 14963 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 14 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 14979 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 14 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1

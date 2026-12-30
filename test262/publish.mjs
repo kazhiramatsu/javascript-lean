@@ -1556,6 +1556,7 @@ export function differences(summary, rows) {
         : r.reason === "Implementation-defined rendering" && r.path.includes("/String/prototype/replace")
           ? "RegExp spelling affects the replacement string or the search string after @@replace is hidden"
         : group === "regExpCaseRendering" ? "Borrowed casing observes different text for two equivalent regular expression sources"
+        : group === "regExpFactoryRendering" ? "Intrinsic RegExp construction exposes alternate equivalent source spellings before any subsequent flag checks"
         : group === "regExpLiteralRendering"
           ? "Equivalent RegExp source spelling changes the literal comparison"
         : r.reason === "Implementation-defined rendering" && r.path.includes("/statementList/eval-")

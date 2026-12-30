@@ -26,9 +26,9 @@ theorem lex : StringLiteralScan.lexCut proposal.1 proposal.2.1 body = .ok tokens
   StringLiteralScan.lex_stages splitText left right joined
 theorem parse : RegExpCaseRendering.parse tokens = some program := by kernel_rfl
 theorem evaluated : RegExpCaseRendering.check program = true := by kernel_rfl
-theorem proved : ∀ strict, RegExpCaseRendering.Pass strict (script strict raw) :=
+theorem diagnostic : ∀ strict, RegExpCaseRendering.Pass strict (script strict raw) :=
   fun strict => RegExpCaseRendering.pass_cut (strict := strict) bind comment lex parse evaluated
 
 end Case0
-#print axioms Case0.proved
+#print axioms Case0.diagnostic
 #eval echo Case0.raw
