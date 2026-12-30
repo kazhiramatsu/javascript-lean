@@ -53819,5 +53819,24 @@
   ],
   "regExpSplitInherited": [
     "test/staging/sm/RegExp/split-flags-on-obj.js"
+  ],
+  "intlRegion": [
+    "test/intl402/Locale/prototype/getCalendars/likely-subtags-region.js",
+    "test/intl402/Locale/prototype/getCalendars/region-override.js",
+    "test/intl402/Locale/prototype/getCalendars/region-priority.js",
+    "test/intl402/Locale/prototype/getCalendars/subdivision-region.js",
+    "test/intl402/Locale/prototype/getHourCycles/language-priority.js",
+    "test/intl402/Locale/prototype/getHourCycles/likely-subtags-region.js",
+    "test/intl402/Locale/prototype/getHourCycles/region-override.js",
+    "test/intl402/Locale/prototype/getWeekInfo/likely-subtags-region.js",
+    "test/intl402/Locale/prototype/getWeekInfo/region-override.js",
+    "test/intl402/Locale/prototype/getWeekInfo/region-priority.js",
+    "test/intl402/Locale/prototype/getWeekInfo/subdivision-region.js"
+  ],
+  "asyncSum": [
+    "test/language/expressions/async-arrow-function/arrow-returns-promise.js"
+  ],
+  "regExpTestCursor": [
+    "test/staging/sm/RegExp/test-emptyMatch.js"
   ]
 }

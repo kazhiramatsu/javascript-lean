@@ -10,6 +10,7 @@ import { asyncClassSuperMetadata, monitorAsyncClassSuper } from "./async-class-s
 import { asyncTargetUnaryMetadata, monitorAsyncTargetUnary } from "./async-target-unary.mjs";
 import { privateCallMetadata, monitorPrivateCall } from "./async-private-call.mjs";
 import assert from "node:assert/strict";
+import { asyncSumMetadata, monitorAsyncSum } from "./async-sum.mjs";
 import { asyncAtomicDeadlineMetadata, monitorAsyncAtomicDeadline } from "./async-atomic-deadline.mjs";
 import { asyncAtomicNotifyMetadata, monitorAsyncAtomicNotify, drainAtomicWait } from "./async-atomic-notify.mjs";
 import { asyncAtomicImmediateMetadata, monitorAsyncAtomicImmediate } from "./async-atomic-immediate.mjs";
@@ -120,6 +121,7 @@ export function observeAsync(cases, harness) {
       atomicImmediate: asyncAtomicImmediateMetadata(row,profile,source,harness),
       relationBrand: relationBrandMetadata(row,profile,source),
       literalSuper: literalSuperMetadata(row,profile,source),
+      sum: asyncSumMetadata(row,profile,source),
       awaitReaction: asyncAwaitReactionMetadata(row,profile,source),
       awaitOrder: asyncAwaitOrderMetadata(row,profile,source),
       classSuper: asyncClassSuperMetadata(row,profile,source),
@@ -280,6 +282,7 @@ async function drain(test, mode, init, inspect = false) {
     : test.atomicNotify ? completionMonitor(ctx,label,false,test.atomicNotify.probes,false,true,1,drainAtomicWait)
     : test.atomicImmediate ? completionMonitor(ctx,label,false,test.atomicImmediate.probes,false,true,1)
     : test.literalSuper ? completionMonitor(ctx,label,false,test.literalSuper.probes,false,true,1)
+    : test.sum ? completionMonitor(ctx,label,false,test.sum.probes,true,true,0)
     : test.awaitReaction ? completionMonitor(ctx,label,false,test.awaitReaction.probes,true,true,0)
     : test.awaitOrder ? completionMonitor(ctx,label,false,test.awaitOrder.probes,false,true,1)
     : test.classSuper ? completionMonitor(ctx,label,false,test.classSuper.probes,false,true,1)
@@ -319,6 +322,7 @@ async function drain(test, mode, init, inspect = false) {
   const verifyForbidden = test.forbidden ? monitorForbidden(ctx, test.path) : null;
   const verifyBrand = test.relationBrand ? monitorRelationBrand(ctx,test.path) : null;
   const verifySuper = test.literalSuper ? monitorLiteralSuper(ctx,test.path) : null;
+  const verifySum = inspect && test.sum ? monitorAsyncSum(ctx,test.path) : null;
   const verifyAwaitReaction = inspect && test.awaitReaction ? monitorAsyncAwaitReaction(ctx,test.path) : null;
   const verifyAwaitOrder = inspect && test.awaitOrder ? monitorAsyncAwaitOrder(ctx,test.path) : null;
   const verifyAsyncClassSuper = inspect && test.classSuper ? monitorAsyncClassSuper(ctx,test.path) : null;
@@ -336,6 +340,7 @@ async function drain(test, mode, init, inspect = false) {
   await check();
   verifyBrand?.(result);
   verifySuper?.(result);
+  verifySum?.(result);
   verifyAwaitReaction?.(result);
   verifyAwaitOrder?.(result);
   verifyAsyncClassSuper?.(result);
@@ -380,7 +385,7 @@ if (process.argv[1] === entry) {
     try {
       await drain(test, mode, init);
       pass = "inspection";
-      if (test.classSuper || test.awaitOrder || test.awaitReaction || test.targetUnary || test.using || test.resources || test.dispose || test.fromAsync || test.resourceEffect || test.atomicImmediate || test.atomicNotify || test.atomicDeadline) await drain(test, mode, init, true);
+      if (test.classSuper || test.awaitOrder || test.awaitReaction || test.sum || test.targetUnary || test.using || test.resources || test.dispose || test.fromAsync || test.resourceEffect || test.atomicImmediate || test.atomicNotify || test.atomicDeadline) await drain(test, mode, init, true);
     } catch (error) {
       console.error("Failed async Script",test.path,mode,pass);
       throw error;

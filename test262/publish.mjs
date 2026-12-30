@@ -49,6 +49,7 @@ import { tailPath } from "./template-tail.mjs";
 import { mathSumProfile, mathSumObservation } from "./math-sum.mjs";
 import { sumPath, sumObservation } from "./sum-precise.mjs";
 import { variantPath, variantField, variantBrandPath } from "./intl-variants.mjs";
+import { regionInfoDifference, intlRegionMessage } from "./intl-region.mjs";
 import { firstDayDifference, firstDayMessage } from "./intl-firstday-difference.mjs";
 import { regExpSetFoldPath, regExpSetFoldMessage } from "./regexp-set-fold.mjs";
 import { unicodeGap } from "./identifiers.mjs";
@@ -163,6 +164,11 @@ export function markdown(summary, series, pages) {
     "The [pinned suite](" + root + ") includes staging and Intl402. " +
       format(fixtures) + " fixtures are dependencies. Node observations do not earn proof credit. " +
       "See the [proof boundary and reproduction steps](../../test262/README.md) for the supported semantics.", "",
+    ...(summary.regionData?.files ? [
+      "**" + format(summary.regionData.files) + " files** (" + format(summary.regionData.variants) +
+      " variants) need distinct reference data for the region search. " +
+      "The [region checks](../../test262/intl-region.mjs) inspect those references separately.", "",
+    ] : []),
     ...(summary.recordData?.files ? [
       "**" + format(summary.recordData.files) + " files** (" + format(summary.recordData.variants) +
       " variants) use [locale data for Intl records](../../test262/README.md#locale-data-for-intl-records). " +
@@ -866,6 +872,18 @@ export function differences(summary, rows) {
         r.modes.join(", ") + " | " + comparison + " |");
     }
   }
+  const regions = normal.filter(r => regionInfoDifference(r.path));
+  if (regions.length) {
+    lines.push("", "## Subdivision region and hour cycles", "",
+      "The two Scripts request the English hour cycle for the subdivision gbeng. " +
+      "The observed h12 differs from the h23 of the corresponding en-GB reference.", "",
+      "| Upstream source | Modes | First Node.js assertion failure |",
+      "| --- | --- | --- |");
+    for (const r of regions) {
+      lines.push("| [`" + r.path.split("/").at(-1) + "`](" + link + r.path + ") | " +
+        r.modes.join(", ") + " | " + intlRegionMessage(r.path) + " |");
+    }
+  }
   const firstDays = normal.filter(r => firstDayDifference(r.path));
   if (firstDays.length) {
     lines.push("", "## First day of the week in Intl.Locale", "",
@@ -910,7 +928,7 @@ export function differences(summary, rows) {
     if (stackAccessProfile(r.path) || typedImmutableUint8Profile(r.path) || uint8LimitDifference(r.path) || r.path === emptySharedPath || r.path === atomicLockFreePath || r.path === annexNestedPath || exportedResource(r.path) || atomicCapturedProfile(r.path) || atomicRevalidateDifference(r.path) || withResizeDifference(r.path) || deferredCallPath(r.path) || r.path === bindingPath || r.path === typedPath ||
         r.path === shadowOrdinaryPath || r.path === shadowExportPath || r.path === usingConstantDifference || r.path === disposeDifference || r.path === wideDuration || classLabelDifferences.includes(r.path) || globalBridgeDifferencePaths.includes(r.path) || timeConflict(r.path) || r.path === fallbackRealm || r.path === repeatedMonth || zoneConflict(r.path) || r.path === concatStepPath || r.path === uninitializedDelete || datePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
         r.path === concatLimit || environmentChange(r.path) || keyProfile(r.path) || changedProperty(r.path) ||
-        publicationPath(r.path) || tailPositionPath(r.path) || callTailPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || mathSumProfile(r.path) || firstDayDifference(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
+        publicationPath(r.path) || tailPositionPath(r.path) || callTailPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || mathSumProfile(r.path) || regionInfoDifference(r.path) || firstDayDifference(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
         proxyWithDiagnostics.has(r.path)) continue;
     const name = r.path.split("/").slice(2).join("/");
     assert.match(name, /^(expressions|statements)\/class\/elements\/escaped-(get|set)-field-asi-before-[a-z-]+\.js$/);

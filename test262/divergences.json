@@ -1030,6 +1030,16 @@
       ]
     },
     {
+      "profile": "intlRegion",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "files": [
+        "test/intl402/Locale/prototype/getHourCycles/region-priority.js",
+        "test/intl402/Locale/prototype/getHourCycles/subdivision-region.js"
+      ]
+    },
+    {
       "profile": "intlFirstDay",
       "phase": "positive",
       "expected": null,

@@ -49,6 +49,7 @@ import Test262AnnexEscapeScalar
 import Test262AnnexEscapeSurface
 import Test262AnnexEscapeHooks
 import Test262TailPosition
+import Test262AsyncSum
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -459,6 +460,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TailPosition.lex body | none
     let p ← TailPosition.parse ts
     guard (TailPosition.succeeds true p)
+    return kind
+  | ["asyncSum"] => do
+    guard (headerOK header)
+    let .ok ts := AsyncSum.lex body | none
+    let p ← AsyncSum.parse ts
+    guard (AsyncSum.approved p)
     return kind
   | _ => none
 
