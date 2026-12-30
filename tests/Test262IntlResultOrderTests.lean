@@ -65,9 +65,9 @@ example : readOk (request "'style'" "i/*\n*/++") = false := by kernel_rfl
 example : readOk (request "'style'" "i++" ++ "actual.pop();") = false := by kernel_rfl
 
 #print axioms JsProof.Test262.IntlResultOrder.passBoth
-#print axioms Ordered.necessary
-#print axioms absent
-#print axioms digit_bounds
-#print axioms Passed.unconditional
-#print axioms Execution.counted
+#print axioms JsProof.Objects.Intl.ResultTable.Ordered.necessary
+#print axioms JsProof.Objects.Intl.ResultTable.absent
+#print axioms JsProof.Objects.Intl.ResultTable.digit_bounds
+#print axioms JsProof.Test262.IntlResultOrder.Passed.unconditional
+#print axioms JsProof.Objects.Intl.ResultTable.Execution.counted
 end JsProof.Test262.IntlResultOrder.Checks
