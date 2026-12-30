@@ -54237,5 +54237,16 @@
   "harnessAsyncSelfArray": [
     "test/harness/asyncHelpers-asyncTest-rejects-non-callable.js",
     "test/harness/asyncHelpers-asyncTest-return-not-thenable.js"
+  ],
+  "intlLanguageId": [
+    "test/intl402/Locale/constructor-apply-options-canonicalizes-twice.js",
+    "test/intl402/Locale/constructor-options-language-valid-undefined.js",
+    "test/intl402/Locale/constructor-options-language-valid.js",
+    "test/intl402/Locale/constructor-options-region-valid.js",
+    "test/intl402/Locale/constructor-options-script-valid-undefined.js",
+    "test/intl402/Locale/constructor-options-script-valid.js"
+  ],
+  "regExpMatchEvents": [
+    "test/staging/sm/RegExp/match-trace.js"
   ]
 }

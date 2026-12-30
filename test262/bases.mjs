@@ -220,6 +220,7 @@ const groups = {
   ReplayIntlKeyword: ["IntlKeyword","IntlKeywordDifference"],
   ReplayIntlUnicodeKeys: ["IntlUnicodeKeys","IntlUnicodeKeysDifference"],
   ReplayIntlPreference: ["IntlPreference","IntlPreferenceFeature"],
+  ReplayIntlLanguageId: ["IntlLanguageId"],
   ReplayIntl: ["IntlBound", "IntlBuiltinHelper", "IntlParent", "IntlBuiltin", "IntlBrand", "IntlGetter", "IntlSurface", "IntlProperty"],
   ReplayTemporalNow: ["TemporalClock", "TemporalRegion", "TemporalOverride", "TemporalZoneWrong", "TemporalZone", "TemporalNow"],
   ReplayTemporalDay: ["TemporalDay"],
@@ -2103,6 +2104,7 @@ const groups = {
   ReplayRegExpSearchTrace: ["RegExpSearchTrace"],
   ReplayStringIntrinsicCall: ["StringIntrinsicCall"],
   ReplayStringProtocolOverride: ["StringProtocolOverride"],
+  ReplayRegExpMatchEvents: ["RegExpMatchEvents"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

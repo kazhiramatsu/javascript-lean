@@ -382,6 +382,7 @@ import { intlKeywordDifferenceSite, intlKeywordDifferenceMetadata, observeIntlKe
 import { intlKeywordMetadata, preflightIntlKeyword, traceIntlKeyword } from "./intl-keyword.mjs";
 import { observeUnicodeAlias, unicodeAliasDifference, intlUnicodeKeysMetadata, preflightIntlUnicodeKeys, traceIntlUnicodeKeys } from "./intl-unicode-keys.mjs";
 import { intlPreferenceMetadata, preflightIntlPreference, traceIntlPreference } from "./intl-preference.mjs";
+import { intlLanguageIdMetadata, preflightIntlLanguageId, traceIntlLanguageId } from "./intl-language-id.mjs";
 import { traceIntlBrand } from "./intl-brand.mjs";
 import { splitPowers, requireSplitPowers } from "./string-split-power.mjs";
 import { searchPowers, requirePower } from "./search-power.mjs";
@@ -6285,8 +6286,23 @@ const modules = [
   "Test262TemporalCalendarFallback",
   "Test262AsyncSelfRealm", "Test262AsyncSelfLog", "Test262AsyncSelfCatch", "Test262AsyncSelfGuard",
   "Test262AsyncSelfInput", "Test262AsyncSelfRun", "Test262AsyncSelfRead", "Test262AsyncSelf",
+  "ObjectIntlLanguageIdParts", "ObjectIntlLanguageIdAlias", "ObjectIntlLanguageIdOption",
+  "ObjectIntlLanguageIdRun", "ObjectIntlLanguageIdLocale", "Test262IntlLanguageIdProgram",
+  "Test262IntlLanguageIdRun", "Test262IntlLanguageIdLex", "Test262IntlLanguageIdDirect",
+  "Test262IntlLanguageIdRead", "Test262IntlLanguageId",
+  "ObjectRegExpMatchLens", "ObjectRegExpMatchLensRun", "Test262RegExpMatchEventsScript",
+  "Test262RegExpMatchEventsRealm", "Test262RegExpMatchEventsVars", "Test262RegExpMatchEventsProxy",
+  "Test262RegExpMatchEventsArrays", "Test262RegExpMatchEventsInit",
+  "Test262RegExpMatchEventsCallbacks", "Test262RegExpMatchEventsOps",
+  "Test262RegExpMatchEventsOpening", "Test262RegExpMatchEventsEngine",
+  "Test262RegExpMatchEventsJSON", "Test262RegExpMatchEventsAction", "Test262RegExpMatchEventsRun",
+  "Test262RegExpMatchEventsHeader", "Test262RegExpMatchEventsTerms", "Test262RegExpMatchEventsRead",
+  "Test262RegExpMatchEventsCuts", "Test262RegExpMatchEvents", "Test262RegExpMatchEventsReplay",
 ];
 const checks = [
+  "Test262RegExpMatchEventsAudit", "Test262RegExpMatchEventsBoundary",
+  "Test262RegExpMatchEventsOrdinary", "Test262RegExpMatchEventsWrong",
+  "Test262IntlLanguageIdTests",
   "Test262AsyncSelfTests",
   "Test262TemporalCalendarFallbackTests",
   "Test262ErmCombinedTests",
@@ -10689,6 +10705,7 @@ const profiles = {
   intlUnicodeKeys: { phase: "positive", template: "IntlUnicodeKeys" },
   intlPreference: { phase: "positive", template: "IntlPreference" },
   intlPreferenceFeature: { phase: "positive", template: "IntlPreferenceFeature" },
+  intlLanguageId: { phase: "positive", template: "IntlLanguageId" },
   intlProperty: { phase: "positive", template: "IntlProperty", includes: ["propertyHelper.js"] },
   arrayPrepare: { phase: "positive", template: "ArrayPrepare" },
   regExpWide: { phase: "positive", template: "RegExpWide" },
@@ -11130,6 +11147,7 @@ const profiles = {
   regExpSearchTrace: { phase: "positive", template: "RegExpSearchTrace" },
   stringIntrinsicCall: { phase: "positive", template: "StringIntrinsicCall" },
   stringProtocolOverride: { phase: "positive", template: "StringProtocolOverride" },
+  regExpMatchEvents: { phase: "positive", template: "RegExpMatchEvents" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   tailPositionStrict: { phase: "positive", template: "TailPositionStrict", includes: ["tcoHelper.js"] },
@@ -11860,6 +11878,12 @@ function methodEdition(path) {
 }
 
 const intlFeaturePaths = new Map([
+  ["test/intl402/Locale/constructor-apply-options-canonicalizes-twice.js","intlLanguageId"],
+  ["test/intl402/Locale/constructor-options-language-valid-undefined.js","intlLanguageId"],
+  ["test/intl402/Locale/constructor-options-language-valid.js","intlLanguageId"],
+  ["test/intl402/Locale/constructor-options-region-valid.js","intlLanguageId"],
+  ["test/intl402/Locale/constructor-options-script-valid-undefined.js","intlLanguageId"],
+  ["test/intl402/Locale/constructor-options-script-valid.js","intlLanguageId"],
   ["test/intl402/Locale/constructor-options-hourcycle-valid.js","intlPreference"],
   ["test/intl402/Locale/constructor-options-casefirst-valid.js","intlPreferenceFeature"],
   ["test/intl402/Locale/constructor-options-numeric-undefined.js","intlPreferenceFeature"],
@@ -12357,7 +12381,7 @@ const intlFeaturePaths = new Map([
   ["test/intl402/PluralRules/undefined-newtarget-throws.js","intlConstructionHelper"],
 ]);
 const intlFeatureProfiles = new Set(intlFeaturePaths.values());
-const intlProfiles = new Set(["intlPreference","intlPreferenceFeature","intlUnicodeKeysDifference","intlUnicodeKeys","intlKeywordDifference","intlKeyword","intlConstructorLocales","intlSubclassMethod","intlSubclass","intlSubclassCompare","intlOptionBox","intlEmptyOptions","intlEmptyOptionsPlural","intlEmptyOptionsYear","intlSnapshot","intlSnapshotProperty","intlCatalogDisplay","intlCatalogDisplayHelper","intlCatalogDisplayCollation","intlCatalogDisplayZone","intlCatalogKeys","intlCatalogKeysCompare","intlCatalogShape","intlCatalogShapeHelper","intlCatalogEntry","intlCatalogEntryHelper","intlNumeral","intlRegion","intlProbeRecord","intlProbeRecordData","intlFirstDay","intlLocaleInfo","intlLocaleInfoCompare","intlLocaleInfoData","intlListRender","intlDecimalRound","intlDigitCoercion","intlDigitReads","intlDigitOptions","intlSupportedShape","intlSupportedSpecific","intlAvailable","intlAvailableHelper","intlDateErrors","intlUnboundMethods","intlInvalidOptions","intlReceiverCalls","intlRangeErrors","intlResultOrder","intlResultOrderExtensions","intlResultOrderMatched","intlResultOrderNotation","intlLocaleLength","intlLocaleLengthArray","intlInstance","intlPoisonTarget","intlSegmentIndex","intlSegments","intlSegmentsProperty","intlFallback","intlFallbackProperty","intlFallbackRealm","intlLegacy","intlIterable","intlIterableArray","intlTaintedIndex","intlSupportedOptions","intlSupportedDefault","intlSupportedLists","intlCanonicalReturn","intlCanonicalReturnArray","intlCanonicalReturnProperty","intlCanonicalEffects","intlCanonicalEffectsArray","intlCanonical","intlCanonicalArray","intlRelativeMatch","intlRelative","intlSupportedEmpty","intlSupportedEmptyArray","intlLocaleRange","intlLocaleRangeWeek","intlLocaleRangeVariants","intlLanguageTags","intlLanguageTagsTable","intlLocaleErrors","intlDisplayErrors","intlResolved","intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
+const intlProfiles = new Set(["intlLanguageId","intlPreference","intlPreferenceFeature","intlUnicodeKeysDifference","intlUnicodeKeys","intlKeywordDifference","intlKeyword","intlConstructorLocales","intlSubclassMethod","intlSubclass","intlSubclassCompare","intlOptionBox","intlEmptyOptions","intlEmptyOptionsPlural","intlEmptyOptionsYear","intlSnapshot","intlSnapshotProperty","intlCatalogDisplay","intlCatalogDisplayHelper","intlCatalogDisplayCollation","intlCatalogDisplayZone","intlCatalogKeys","intlCatalogKeysCompare","intlCatalogShape","intlCatalogShapeHelper","intlCatalogEntry","intlCatalogEntryHelper","intlNumeral","intlRegion","intlProbeRecord","intlProbeRecordData","intlFirstDay","intlLocaleInfo","intlLocaleInfoCompare","intlLocaleInfoData","intlListRender","intlDecimalRound","intlDigitCoercion","intlDigitReads","intlDigitOptions","intlSupportedShape","intlSupportedSpecific","intlAvailable","intlAvailableHelper","intlDateErrors","intlUnboundMethods","intlInvalidOptions","intlReceiverCalls","intlRangeErrors","intlResultOrder","intlResultOrderExtensions","intlResultOrderMatched","intlResultOrderNotation","intlLocaleLength","intlLocaleLengthArray","intlInstance","intlPoisonTarget","intlSegmentIndex","intlSegments","intlSegmentsProperty","intlFallback","intlFallbackProperty","intlFallbackRealm","intlLegacy","intlIterable","intlIterableArray","intlTaintedIndex","intlSupportedOptions","intlSupportedDefault","intlSupportedLists","intlCanonicalReturn","intlCanonicalReturnArray","intlCanonicalReturnProperty","intlCanonicalEffects","intlCanonicalEffectsArray","intlCanonical","intlCanonicalArray","intlRelativeMatch","intlRelative","intlSupportedEmpty","intlSupportedEmptyArray","intlLocaleRange","intlLocaleRangeWeek","intlLocaleRangeVariants","intlLanguageTags","intlLanguageTagsTable","intlLocaleErrors","intlDisplayErrors","intlResolved","intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
 
 function validateIntl(row,profile) {
   if (intlFeaturePaths.has(row.path) || intlFeatureProfiles.has(profile))
@@ -12491,6 +12515,7 @@ function validateIntl(row,profile) {
   if (profile === "intlKeyword") return intlKeywordMetadata(row,profile);
   if (profile === "intlUnicodeKeys" || profile === "intlUnicodeKeysDifference") return intlUnicodeKeysMetadata(row,profile);
   if (profile === "intlPreference" || profile === "intlPreferenceFeature") return intlPreferenceMetadata(row,profile);
+  if (profile === "intlLanguageId") return intlLanguageIdMetadata(row,profile);
   if (profile === "intlSubclassMethod") return intlSubclassMethodMetadata(row,profile);
   if (profile === "intlSubclass" || profile === "intlSubclassCompare") return intlSubclassMetadata(row,profile);
   if (profile === "intlOptionBox") return intlOptionBoxMetadata(row,profile);
@@ -12738,6 +12763,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/staging/sm/RegExp/match-trace.js","regExpMatchEvents"],
   ["test/staging/sm/String/match.js","stringProtocolOverride"],
   ["test/staging/sm/String/replace.js","stringProtocolOverride"],
   ["test/staging/sm/String/search.js","stringProtocolOverride"],
@@ -13394,6 +13420,7 @@ const integrityTargets = new Map([
 ]);
 const integrityProfiles = new Set(integrityTargets.values());
 const patternFeatures = new Map([
+  ["regExpMatchEvents",[]],
   ["stringProtocolOverride",[]],
   ["stringIntrinsicCall",[]],
   ["regExpSearchTrace",[]],
@@ -14906,6 +14933,7 @@ export function observe({ row, source, profile }, harness) {
         const unicodeKeyCount = profile === "intlUnicodeKeys" ? preflightIntlUnicodeKeys(ctx,row.path) : null;
         const preferenceCount = profile === "intlPreference" || profile === "intlPreferenceFeature"
           ? preflightIntlPreference(ctx,row.path) : null;
+        const languageIdCount = profile === "intlLanguageId" ? preflightIntlLanguageId(ctx,row.path) : null;
         const methodCount = profile === "intlSubclassMethod" ? preflightIntlSubclassMethod(ctx,row.path) : null;
         const subclassCount = profile === "intlSubclass" || profile === "intlSubclassCompare"
           ? preflightIntlSubclass(ctx,row.path) : null;
@@ -15097,6 +15125,10 @@ export function observe({ row, source, profile }, harness) {
         if (preferenceCount !== null) {
           assert.equal(result,undefined,row.path);
           assert.equal(traceIntlPreference(realm(row,harness),script,row.path),preferenceCount,row.path);
+        }
+        if (languageIdCount !== null) {
+          assert.equal(result,undefined,row.path);
+          assert.equal(traceIntlLanguageId(realm(row,harness),script,row.path),languageIdCount,row.path);
         }
         if (profile === "intlBrand") traceIntlBrand(realm(row,harness),script,row.path);
         verifyFlow?.(result);
