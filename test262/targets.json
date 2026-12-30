@@ -54546,5 +54546,25 @@
   "intlGroupingOptions": [
     "test/intl402/NumberFormat/test-option-useGrouping-extended.js",
     "test/intl402/NumberFormat/test-option-useGrouping.js"
+  ],
+  "regExpUnitEscape": [
+    "test/staging/sm/RegExp/unicode-class-lead-trail.js",
+    "test/staging/sm/RegExp/unicode-lead-trail.js"
+  ],
+  "temporalMonthBound": [
+    "test/intl402/Temporal/PlainMonthDay/from/buddhist-invalid-month-code-m13.js",
+    "test/intl402/Temporal/PlainMonthDay/from/chinese-invalid-month-code-m13.js",
+    "test/intl402/Temporal/PlainMonthDay/from/coptic-invalid-month-code-m14.js",
+    "test/intl402/Temporal/PlainMonthDay/from/dangi-invalid-month-code-m13.js",
+    "test/intl402/Temporal/PlainMonthDay/from/ethioaa-invalid-month-code-m14.js",
+    "test/intl402/Temporal/PlainMonthDay/from/ethiopic-invalid-month-code-m14.js",
+    "test/intl402/Temporal/PlainMonthDay/from/gregory-invalid-month-code-m13.js",
+    "test/intl402/Temporal/PlainMonthDay/from/indian-invalid-month-code-m13.js",
+    "test/intl402/Temporal/PlainMonthDay/from/islamic-civil-invalid-month-code-m13.js",
+    "test/intl402/Temporal/PlainMonthDay/from/islamic-tbla-invalid-month-code-m13.js",
+    "test/intl402/Temporal/PlainMonthDay/from/islamic-umalqura-invalid-month-code-m13.js",
+    "test/intl402/Temporal/PlainMonthDay/from/japanese-invalid-month-code-m13.js",
+    "test/intl402/Temporal/PlainMonthDay/from/persian-invalid-month-code-m13.js",
+    "test/intl402/Temporal/PlainMonthDay/from/roc-invalid-month-code-m13.js"
   ]
 }

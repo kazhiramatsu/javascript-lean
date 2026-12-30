@@ -84,6 +84,7 @@ import { lunarDeltaSite, observeLunarDelta } from "./temporal-lunar-delta.mjs";
 import { lunarUpdateSite, observeLunarUpdate } from "./temporal-lunar-update.mjs";
 import { lunarReverseSite, observeLunarReverse } from "./temporal-lunar-reverse.mjs";
 import { lunarPairSite, observeLunarPair } from "./temporal-lunar-pair.mjs";
+import { monthBoundSite, observeMonthBound } from "./temporal-month-bound.mjs";
 import { precisionSite, observePrecision } from "./temporal-precision.mjs";
 import { durationOperandSite, observeDurationOperand } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite, observeFractionalFields } from "./temporal-fractional-fields.mjs";
@@ -195,6 +196,7 @@ const profiles = {
   temporalLunarUpdate: ["temporalHelpers.js"],
   temporalLunarReverse: ["temporalHelpers.js"],
   temporalLunarPair: ["temporalHelpers.js"],
+  temporalMonthBound: [],
   temporalPrecision: [],
   temporalPrecisionHelper: ["temporalHelpers.js"],
   temporalPrecisionCompare: ["compareArray.js","temporalHelpers.js"],
@@ -495,6 +497,10 @@ export function temporalMetadata(row,profile) {
     const site = lunarPairSite(path);
     assert.equal(site?.profile,profile,path);
     assert.deepEqual(row.features,site.features,path);
+  } else if (monthBoundSite(path) || profile === "temporalMonthBound") {
+    const site = monthBoundSite(path);
+    assert.equal(site?.profile,profile,path);
+    assert.deepEqual(row.features,site.features,path);
   } else if (precisionSite(path) || profile === "temporalPrecisionCompare" || profile === "temporalPrecision" || profile === "temporalPrecisionHelper") {
     const site = precisionSite(path);
     assert.equal(site?.profile,profile,path);
@@ -588,7 +594,7 @@ export function temporalMetadata(row,profile) {
     (["temporalPrecision","temporalClock","temporalDefault","temporalAccessor","temporalJsonRender","temporalLocaleFormat","temporalStyleCheck","temporalFractionalDigits","temporalDisplayTable"].includes(profile) && feature === "BigInt") ||
     (["temporalTypes","temporalPrimitiveOptions","temporalCalendar","temporalCalendarInput","temporalWrong","temporalZoneWrong"].includes(profile) && (feature === "Symbol" || feature === "BigInt")) ||
     (profile === "temporalIntlCalendar" && feature === "Intl.Locale") ||
-    ((profile === "temporalCalendarFallback" || profile === "temporalWeekFields" || profile === "temporalFuture" || profile === "temporalAlias" || profile === "temporalFault" || profile === "temporalYearTable" || profile === "temporalSpan" || profile === "temporalCycle" || distanceProfiles.has(profile) || moveProfiles.has(profile) || profile === "temporalBoundary" || profile === "temporalChain" || profile === "temporalSeries" || profile === "temporalEnd" || profile === "temporalDay" || profile === "temporalMerge" || profile === "temporalYear" || profile === "temporalMonth") && feature === "Intl.Era-monthcode") ||
+    ((profile === "temporalMonthBound" || profile === "temporalCalendarFallback" || profile === "temporalWeekFields" || profile === "temporalFuture" || profile === "temporalAlias" || profile === "temporalFault" || profile === "temporalYearTable" || profile === "temporalSpan" || profile === "temporalCycle" || distanceProfiles.has(profile) || moveProfiles.has(profile) || profile === "temporalBoundary" || profile === "temporalChain" || profile === "temporalSeries" || profile === "temporalEnd" || profile === "temporalDay" || profile === "temporalMerge" || profile === "temporalYear" || profile === "temporalMonth") && feature === "Intl.Era-monthcode") ||
     (["temporalBrand","temporalDurationReject"].includes(profile) && feature === "Symbol") ||
     ["Temporal","Reflect.construct","arrow-function","Symbol.toStringTag"].includes(feature)),path);
 }
@@ -911,6 +917,7 @@ if (process.argv[1] === entry) {
           if (item.profile === "temporalLunarUpdate") observeLunarUpdate(row,script,initialized(row));
           if (item.profile === "temporalLunarReverse") observeLunarReverse(row,script,initialized(row));
           if (item.profile === "temporalLunarPair") observeLunarPair(row,script,initialized(row));
+          if (item.profile === "temporalMonthBound") observeMonthBound(row,script,initialized(row));
           if (item.profile === "temporalUnitOrder") observeUnitOrder(row,script,initialized(row));
           if (["temporalPrecision","temporalPrecisionHelper","temporalPrecisionCompare"].includes(item.profile))
             observePrecision(row,script,initialized(row));

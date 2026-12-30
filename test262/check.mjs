@@ -127,6 +127,7 @@ import { lunarDeltaSite } from "./temporal-lunar-delta.mjs";
 import { lunarUpdateSite } from "./temporal-lunar-update.mjs";
 import { lunarReverseSite } from "./temporal-lunar-reverse.mjs";
 import { lunarPairSite } from "./temporal-lunar-pair.mjs";
+import { monthBoundSite } from "./temporal-month-bound.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -6450,8 +6451,18 @@ const modules = [
   "Test262HarnessNativeEffects", "Test262HarnessNative",
   "ObjectIntlResultField", "ObjectIntlGroupingOptionsValue", "Test262IntlGroupingOptionsCoerce",
   "Test262IntlGroupingOptionsRead", "Test262IntlGroupingOptionsRun", "Test262IntlGroupingOptions",
+  "Test262RegExpTemplateBlocks", "ObjectRegExpBadFixed", "ObjectRegExpBadFixedScript",
+  "Test262RegExpUnitEscapeParts", "Test262RegExpUnitEscapeRun", "Test262RegExpUnitEscapeRead",
+  "Test262RegExpUnitEscape", "Test262RegExpUnitEscapeCuts",
+  "ObjectTemporalMonthBoundShape", "ObjectTemporalMonthBoundProvider",
+  "ObjectTemporalMonthBoundLimit", "Test262TemporalMonthBoundModel",
+  "Test262TemporalMonthBoundSyntax", "Test262TemporalMonthBoundRead",
+  "Test262TemporalMonthBoundWorld", "Test262TemporalMonthBoundRun", "Test262TemporalMonthBound",
 ];
 const checks = [
+  "Test262TemporalMonthBoundTests",
+  "Test262RegExpUnitEscapeAudit", "Test262RegExpUnitEscapeBoundary",
+  "Test262RegExpUnitEscapeOrdinary", "Test262RegExpUnitEscapeWrong",
   "Test262IntlGroupingOptionsTests",
   "Test262HarnessNativeTests",
   "Test262RegExpRawUnitsAudit", "Test262RegExpRawUnitsBoundary", "Test262RegExpRawUnitsOrdinary",
@@ -10384,6 +10395,7 @@ const profiles = {
   temporalLunarUpdate: { phase: "positive", template: "TemporalLunarUpdate", includes: ["temporalHelpers.js"] },
   temporalLunarReverse: { phase: "positive", template: "TemporalLunarReverse", includes: ["temporalHelpers.js"] },
   temporalLunarPair: { phase: "positive", template: "TemporalLunarPair", includes: ["temporalHelpers.js"] },
+  temporalMonthBound: { phase: "positive", template: "TemporalMonthBound" },
   temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
   temporalPrecisionCompare: { phase: "positive", template: "TemporalPrecisionCompare", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
@@ -11414,6 +11426,7 @@ const profiles = {
   regExpNewTarget: { phase: "positive", template: "RegExpNewTarget" },
   regExpRangeEval: { phase: "positive", template: "RegExpRangeEval" },
   regExpRawUnits: { phase: "positive", template: "RegExpRawUnits", includes: ["compareArray.js"] },
+  regExpUnitEscape: { phase: "positive", template: "RegExpUnitEscape", includes: ["compareArray.js"] },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   tailPositionStrict: { phase: "positive", template: "TailPositionStrict", includes: ["tcoHelper.js"] },
@@ -13142,6 +13155,8 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/staging/sm/RegExp/unicode-class-lead-trail.js","regExpUnitEscape"],
+  ["test/staging/sm/RegExp/unicode-lead-trail.js","regExpUnitEscape"],
   ["test/staging/sm/RegExp/unicode-class-raw.js","regExpRawUnits"],
   ["test/staging/sm/RegExp/unicode-raw.js","regExpRawUnits"],
   ["test/staging/sm/RegExp/unicode-class-range.js","regExpRangeEval"],
@@ -13812,6 +13827,7 @@ const integrityTargets = new Map([
 ]);
 const integrityProfiles = new Set(integrityTargets.values());
 const patternFeatures = new Map([
+  ["regExpUnitEscape",[]],
   ["regExpRawUnits",[]],
   ["regExpRangeEval",[]],
   ["regExpNewTarget",[]],
@@ -15278,7 +15294,7 @@ export function observe({ row, source, profile }, harness) {
     statementMetadata(row,profile);
     assert.equal(sha256(source),row.sha256,row.path);
   }
-  const regExpEval = ["regExpLine","regExpNameEval","regExpLineTable","regExpRangeEval","regExpRawUnits"].includes(profile) ? linePlan(row,profile,source,harness)
+  const regExpEval = ["regExpLine","regExpNameEval","regExpLineTable","regExpRangeEval","regExpRawUnits","regExpUnitEscape"].includes(profile) ? linePlan(row,profile,source,harness)
     : quotationProfile(profile) ? quotationPlan(row,profile,source,harness) : null;
   const loop = forOfProfile(profile) ? forOfPlan(row,source,profile,harness) : null;
   const lookahead = profile === "usingLookaheadDraft" ? usingLookaheadDraftPlan(row,source) : null;
@@ -16968,6 +16984,7 @@ export function selectorFor(kind) {
   if (kind === "temporalLunarUpdate") return "test262/SuggestPrecision.lean";
   if (kind === "temporalLunarReverse") return "test262/SuggestPrecision.lean";
   if (kind === "temporalLunarPair") return "test262/SuggestPrecision.lean";
+  if (kind === "temporalMonthBound") return "test262/SuggestPrecision.lean";
   if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPrecisionCompare" || kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
@@ -19716,6 +19733,12 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     }
     if (lunarPairSite(row.path)) {
       const {profile} = lunarPairSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (monthBoundSite(row.path)) {
+      const {profile} = monthBoundSite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;

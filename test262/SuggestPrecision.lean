@@ -49,6 +49,7 @@ import Test262TemporalLunarDelta
 import Test262TemporalLunarUpdate
 import Test262TemporalLunarReverse
 import Test262TemporalLunarPair
+import Test262TemporalMonthBound
 import Test262TemporalPrecision
 import Lean.Data.Json
 
@@ -416,6 +417,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TemporalLunarPair.lexAll body | none
     let p ← TemporalLunarPair.parse ts
     guard (TemporalLunarPair.check p)
+    return kind
+  | ["temporalMonthBound"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalMonthBound.lexAll body | none
+    let p ← TemporalMonthBound.parse ts
+    guard (TemporalMonthBound.check p)
     return kind
   | ["temporalPrecision"] => do
     guard (headerOK header)
