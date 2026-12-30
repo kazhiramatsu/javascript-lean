@@ -174,6 +174,7 @@ import { partialAccessSite } from "./temporal-partial-access.mjs";
 import { calendarChangeSite } from "./temporal-calendar-change.mjs";
 import { calendarObjectSite } from "./temporal-calendar-object.mjs";
 import { zonePrototypeSite } from "./temporal-zone-prototype.mjs";
+import { fieldCopySite } from "./temporal-field-copy.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -7413,8 +7414,13 @@ const modules = [
   "Test262SmClassMembers",
   "Test262AnnexDateObjectRealm", "Test262AnnexDateObjectRun", "Test262AnnexDateObjectRead",
   "Test262AnnexDateObject",
+  "Test262TemporalFieldCopyBag", "Test262TemporalFieldCopyInput", "Test262TemporalFieldCopyMerge",
+  "Test262TemporalFieldCopyRealm", "Test262TemporalFieldCopyCall",
+  "Test262TemporalFieldCopyAssert", "Test262TemporalFieldCopySteps",
+  "Test262TemporalFieldCopyProgram", "Test262TemporalFieldCopyRead", "Test262TemporalFieldCopy",
 ];
 const checks = [
+  "Test262TemporalFieldCopyTests",
   "Test262AnnexDateObjectAudit", "Test262AnnexDateObjectOrdinary", "Test262AnnexDateObjectWrong",
   "Test262AnnexDateObjectBoundary", "Test262AnnexDateObjectWitnesses",
   "Test262SmClassMembersTests",
@@ -11851,6 +11857,8 @@ const profiles = {
   temporalCalendarChange: { phase: "positive", template: "TemporalCalendarChange" },
   temporalCalendarObject: { phase: "positive", template: "TemporalCalendarObject", includes: ["compareArray.js"] },
   temporalZonePrototype: { phase: "positive", template: "TemporalZonePrototype", includes: ["compareArray.js"] },
+  temporalFieldCopyHelper: { phase: "positive", template: "TemporalFieldCopyHelper", includes: ["temporalHelpers.js"] },
+  temporalFieldCopy: { phase: "positive", template: "TemporalFieldCopy" },
   temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
   temporalPrecisionCompare: { phase: "positive", template: "TemporalPrecisionCompare", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
@@ -19748,6 +19756,7 @@ export function selectorFor(kind) {
   if (kind === "temporalCalendarChange" || kind === "temporalCalendarChangeHelper") return "test262/SuggestPrecision.lean";
   if (kind === "temporalCalendarObject") return "test262/SuggestPrecision.lean";
   if (kind === "temporalZonePrototype") return "test262/SuggestPrecision.lean";
+  if (kind === "temporalFieldCopy" || kind === "temporalFieldCopyHelper") return "test262/SuggestPrecision.lean";
   if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPrecisionCompare" || kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
@@ -22935,6 +22944,12 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     }
     if (zonePrototypeSite(row.path)) {
       const {profile} = zonePrototypeSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (fieldCopySite(row.path)) {
+      const {profile} = fieldCopySite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;
