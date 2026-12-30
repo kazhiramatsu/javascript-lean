@@ -15,6 +15,7 @@ import { fallbackRealm } from "./intl-fallback.mjs";
 import { repeatedMonth } from "./temporal-repeated-month.mjs";
 import { zoneConflict } from "./temporal-zone-conflict.mjs";
 import { timeConflict } from "./temporal-time-designator.mjs";
+import { emptyEraConflict } from "./temporal-era-validation.mjs";
 import { fallbackConflict } from "./temporal-calendar-fallback.mjs";
 import { wideDuration } from "./temporal-duration-limit.mjs";
 import { concatStepPath } from "./iterator-concat.mjs";
@@ -192,6 +193,22 @@ export function markdown(summary, series, pages) {
     ...(summary.groupingData?.files ? [
       "**" + format(summary.groupingData.files) + " files** (" + format(summary.groupingData.variants) +
       " variants) use finite [grouping data](../../lean/ObjectIntlGroupingRender.lean) for English, German and Indian formatting. The host checks grouping widths, punctuation and compact suffixes.", "",
+    ] : []),
+    ...(summary.testOptionsData?.files ? [
+      "**" + format(summary.testOptionsData.files) + " files** (" + format(summary.testOptionsData.variants) +
+      " variants) require checked collation defaults, optional key support or date and time pattern constraints for testOption.", "",
+    ] : []),
+    ...(summary.prototypeTaintData?.files ? [
+      "**" + format(summary.prototypeTaintData.files) + " files** (" + format(summary.prototypeTaintData.variants) +
+      " variants) use a verified short canonical default locale and stable lookup results when the setter probes call Intl constructors.", "",
+    ] : []),
+    ...(summary.sanctionedFormatData?.files ? [
+      "**" + format(summary.sanctionedFormatData.files) + " files** (" + format(summary.sanctionedFormatData.variants) +
+      " variants) check all sanctioned unit pairs assuming that the default locale keeps the integer part intact and supplies a nonempty unit part. A separate formatToParts pass checks these assumptions.", "",
+    ] : []),
+    ...(summary.currencyBaseData?.files ? [
+      "**" + format(summary.currencyBaseData.files) + " files** (" + format(summary.currencyBaseData.variants) +
+      " variants) check currency conversion and missing options with the native default locale restricted to the validated language-tag grammar.", "",
     ] : []),
     ...(summary.numeralData?.files ? [
       "**" + format(summary.numeralData.files) + " files** (" + format(summary.numeralData.variants) +
@@ -642,6 +659,15 @@ export function differences(summary, rows) {
         ") | " + r.modes.join(", ") + " | All helper inputs checked | RangeError |");
     }
   }
+  const emptyEras = normal.filter(r => emptyEraConflict(r.path));
+  if (emptyEras.length) {
+    lines.push("", "## Empty era without an era year", "",
+      "Lean treats an empty string as a supplied era. With no era year the pair is incomplete, " +
+      "and the model derives TypeError. Node.js 26.15.1 returns a Buddhist calendar object on " +
+      "the first conversion. The original Script fails its first assertion. A second realm " +
+      "checks the fields, prototype and date of that returned object.", "",
+      ...emptyEras.map(r => "- ["+r.path.split("/")[3]+"]("+link+r.path+")"));
+  }
   const calendarFallback = normal.filter(r => fallbackConflict(r.path));
   if (calendarFallback.length) {
     lines.push("", "## Temporal calendar annotations", "",
@@ -1087,7 +1113,7 @@ export function differences(summary, rows) {
     "| Upstream source | Modes | Expected and proved | Node.js |", "| --- | --- | --- | --- |");
   for (const r of normal) {
     if (stackAccessProfile(r.path) || typedImmutableUint8Profile(r.path) || uint8LimitDifference(r.path) || r.path === emptySharedPath || r.path === atomicLockFreePath || r.path === annexNestedPath || exportedResource(r.path) || atomicCapturedProfile(r.path) || atomicRevalidateDifference(r.path) || withResizeDifference(r.path) || deferredCallPath(r.path) || r.path === bindingPath || r.path === typedPath ||
-        r.path === shadowOrdinaryPath || r.path === shadowExportPath || r.path === usingConstantDifference || r.path === disposeDifference || fallbackConflict(r.path) || r.path === wideDuration || classLabelDifferences.includes(r.path) || globalBridgeDifferencePaths.includes(r.path) || timeConflict(r.path) || r.path === fallbackRealm || r.path === repeatedMonth || zoneConflict(r.path) || r.path === concatStepPath || r.path === uninitializedDelete || datePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
+        r.path === shadowOrdinaryPath || r.path === shadowExportPath || r.path === usingConstantDifference || r.path === disposeDifference || emptyEraConflict(r.path) || fallbackConflict(r.path) || r.path === wideDuration || classLabelDifferences.includes(r.path) || globalBridgeDifferencePaths.includes(r.path) || timeConflict(r.path) || r.path === fallbackRealm || r.path === repeatedMonth || zoneConflict(r.path) || r.path === concatStepPath || r.path === uninitializedDelete || datePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
         r.path === concatLimit || environmentChange(r.path) || keyProfile(r.path) || changedProperty(r.path) ||
         publicationPath(r.path) || tailPositionPath(r.path) || callTailPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || mathSumProfile(r.path) || regionInfoDifference(r.path) || serviceDifference(r.path) || catalogZoneDifference(r.path) || intlKeywordDifferenceSite(r.path) || intlTagAliasProfile(r.path) === "intlTagAliasYes" || unicodeAliasDifference(r.path) || firstDayDifference(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || decoratorProfile(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
         proxyWithDiagnostics.has(r.path)) continue;

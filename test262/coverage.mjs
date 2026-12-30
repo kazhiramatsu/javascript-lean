@@ -12,6 +12,10 @@ import { intlSignSite, intlSignMetadata } from "./intl-sign.mjs";
 import { intlExponentSite, intlExponentMetadata } from "./intl-exponent.mjs";
 import { intlCompactSite, intlCompactMetadata } from "./intl-compact.mjs";
 import { intlGroupingSite, intlGroupingMetadata } from "./intl-grouping.mjs";
+import { intlTestOptionsSite, intlTestOptionsMetadata } from "./intl-test-options.mjs";
+import { intlPrototypeTaintSite, intlPrototypeTaintMetadata } from "./intl-prototype-taint.mjs";
+import { intlSanctionedFormatSite, intlSanctionedFormatMetadata } from "./intl-sanctioned-format.mjs";
+import { intlCurrencyBaseSite, intlCurrencyBaseMetadata } from "./intl-currency-base.mjs";
 import { numeralSite, numeralMetadata } from "./intl-numeral.mjs";
 import { catalogNumbers } from "./intl-catalog-numbers.mjs";
 import { serviceProfile, serviceDifference, catalogDisplayMetadata, catalogDisplaySite, catalogZoneDifference } from "./intl-catalog-display.mjs";
@@ -40,6 +44,7 @@ import { fallbackRealm, intlFallbackMetadata } from "./intl-fallback.mjs";
 import { repeatedMonth, validateRepeatedMonth } from "./temporal-repeated-month.mjs";
 import { zoneConflict, validateZoneConflict } from "./temporal-zone-conflict.mjs";
 import { timeConflict, validateTimeConflict } from "./temporal-time-designator.mjs";
+import { emptyEraConflict, validateEmptyEra } from "./temporal-era-validation.mjs";
 import { calendarFallbackSite, fallbackConflict, validateCalendarFallback } from "./temporal-calendar-fallback.mjs";
 import { wideDuration, validateWideDuration } from "./temporal-duration-limit.mjs";
 import { concatProfile, concatPath, concatMetadata, concatStepPath, validateConcatStep } from "./iterator-concat.mjs";
@@ -194,6 +199,8 @@ export function differenceMetadata(row,profile) {
     validateZoneConflict(row,profile);
   } else if (profile === "temporalTimeDesignatorHelper") {
     validateTimeConflict(row,profile);
+  } else if (profile === "temporalEraValidation") {
+    validateEmptyEra(row,profile);
   } else if (profile === "temporalCalendarFallback") {
     validateCalendarFallback(row,profile);
   } else if (profile === "temporalDurationLimit") {
@@ -293,6 +300,10 @@ const measuredProfiles = [
   [intlExponentSite, ["intlExponent"], intlExponentMetadata, "exponentData"],
   [intlCompactSite, ["intlCompact"], intlCompactMetadata, "compactData"],
   [intlGroupingSite, ["intlGrouping"], intlGroupingMetadata, "groupingData"],
+  [intlTestOptionsSite, ["intlTestOptions"], intlTestOptionsMetadata, "testOptionsData"],
+  [intlPrototypeTaintSite, ["intlPrototypeTaint"], intlPrototypeTaintMetadata, "prototypeTaintData"],
+  [intlSanctionedFormatSite, ["intlSanctionedFormat"], intlSanctionedFormatMetadata, "sanctionedFormatData"],
+  [intlCurrencyBaseSite, ["intlCurrencyBase"], intlCurrencyBaseMetadata, "currencyBaseData"],
   [numeralSite, ["intlNumeral"], numeralMetadata, "numeralData"],
   [catalogDisplaySite, ["intlCatalogDisplayHelper"], catalogDisplayMetadata, "catalogData"],
   [catalogEntrySite, ["intlCatalogEntry","intlCatalogEntryHelper"], catalogEntryMetadata, "catalogData"],
@@ -450,6 +461,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     assert.notEqual(path,repeatedMonth,"unexpected repeated month credit");
     assert.ok(!zoneConflict(path),"unexpected zone syntax credit");
     assert.ok(!timeConflict(path),"unexpected ambiguous time credit");
+    assert.ok(!emptyEraConflict(path),"unexpected empty era credit");
     assert.ok(!fallbackConflict(path),"unexpected calendar fallback credit");
     assert.notEqual(path,wideDuration,"unexpected large duration credit");
     assert.notEqual(path,annexNestedPath,"unexpected nested declaration credit");

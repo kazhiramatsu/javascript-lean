@@ -1,0 +1,158 @@
+import Test262SmCompile
+import Test262SmEvalSyntax
+import Test262SmGenerated
+import Test262SmAwaitParams
+import Test262SmAwaitArrow
+import Test262SmAsyncConstruct
+import Test262SmAsyncProperty
+import Test262SmAsyncEscape
+import Test262SmAsyncString
+import Test262SmDelegate
+import Test262SmShell
+import Test262SmPoison
+import Test262SmDispatch
+import Test262SmNonObject
+import Test262SmBreak
+import Test262SmClose
+import Test262SmPromiseMeta
+import Test262SmPromiseReaction
+import Lean.Data.Json
+
+set_option Elab.async false
+set_option maxHeartbeats 6000000
+set_option maxRecDepth 28000
+open JsProof.Test262 JsProof.Values
+
+private def choose (kind header body : String) : Option String :=
+  match kind.splitOn "/" with
+  | ["smCompile"] => do
+    guard (headerOK header)
+    let .ok ts := SmCompile.lex body | none
+    let p ← SmCompile.parse ts
+    guard (SmCompile.approved p)
+    return kind
+  | ["smEvalSyntax"] => do
+    guard (headerOK header)
+    let .ok ts := SmEvalSyntax.lex body | none
+    let p ← SmEvalSyntax.parse ts
+    guard (SmEvalSyntax.approved p)
+    return kind
+  | ["smGenerated"] => do
+    guard (headerOK header)
+    let .ok ts := SmGenerated.lex body | none
+    let p ← SmGenerated.parse ts
+    guard (SmGenerated.approved .ordinary p)
+    return kind
+  | ["smGeneratedSloppy"] => do
+    guard (headerOK header)
+    let .ok ts := SmGenerated.lex body | none
+    let p ← SmGenerated.parse ts
+    guard (SmGenerated.approved .generator p)
+    return kind
+  | ["smAwaitParams"] => do
+    guard (headerOK header)
+    let .ok ts := SmAwaitParams.lex body | none
+    let p ← SmAwaitParams.parse ts
+    guard (SmAwaitParams.approved p)
+    return kind
+  | ["smAwaitArrow"] => do
+    guard (headerOK header)
+    let .ok ts := SmAwaitArrow.lex body | none
+    let p ← SmAwaitArrow.parse ts
+    guard (SmAwaitArrow.approved p)
+    return kind
+  | ["smAsyncConstruct"] => do
+    guard (headerOK header)
+    let .ok ts := SmAsyncConstruct.lex body | none
+    let p ← SmAsyncConstruct.parse ts
+    guard (SmAsyncConstruct.approved p)
+    return kind
+  | ["smAsyncProperty"] => do
+    guard (headerOK header)
+    let .ok ts := SmAsyncProperty.lex body | none
+    let p ← SmAsyncProperty.parse ts
+    guard (SmAsyncProperty.approved p)
+    return kind
+  | ["smAsyncEscape"] => do
+    guard (headerOK header)
+    let .ok ts := SmAsyncEscape.lex body | none
+    let p ← SmAsyncEscape.parse ts
+    guard (SmAsyncEscape.approved p)
+    return kind
+  | ["smAsyncString"] => do
+    guard (headerOK header)
+    let .ok ts := SmAsyncString.lex body | none
+    let p ← SmAsyncString.parse ts
+    guard (SmAsyncString.approved p)
+    return kind
+  | ["smDelegate"] => do
+    guard (headerOK header)
+    let .ok ts := SmDelegate.lex body | none
+    let p ← SmDelegate.parse ts
+    guard (SmDelegate.approved p)
+    return kind
+  | ["smShell"] => do
+    guard (headerOK header)
+    let .ok ts := SmShell.lex body | none
+    let p ← SmShell.parse ts
+    guard (SmShell.approved p)
+    return kind
+  | ["smPoison"] => do
+    guard (headerOK header)
+    let .ok ts := SmPoison.lex body | none
+    let p ← SmPoison.parse ts
+    guard (SmPoison.approved p)
+    return kind
+  | ["smDispatch"] => do
+    guard (headerOK header)
+    let .ok ts := SmDispatch.lex body | none
+    let p ← SmDispatch.parse ts
+    guard (SmDispatch.approved p)
+    return kind
+  | ["smNonObject"] => do
+    guard (headerOK header)
+    let .ok ts := SmNonObject.lex body | none
+    let p ← SmNonObject.parse ts
+    guard (SmNonObject.approved p)
+    return kind
+  | ["smBreak"] => do
+    guard (headerOK header)
+    let .ok ts := SmBreak.lex body | none
+    let p ← SmBreak.parse ts
+    guard (SmBreak.approved p)
+    return kind
+  | ["smClose"] => do
+    guard (headerOK header)
+    let .ok ts := SmClose.lex body | none
+    let p ← SmClose.parse ts
+    guard (SmClose.approved p)
+    return kind
+  | ["smPromiseMeta"] => do
+    guard (headerOK header)
+    let .ok ts := SmPromiseMeta.lex body | none
+    let p ← SmPromiseMeta.parse ts
+    guard (SmPromiseMeta.approved p)
+    return kind
+  | ["smPromiseReaction"] => do
+    guard (headerOK header)
+    let .ok ts := SmPromiseReaction.lex body | none
+    let p ← SmPromiseReaction.parse ts
+    guard (SmPromiseReaction.approved false p)
+    return kind
+  | ["smPromiseGetV"] => do
+    guard (headerOK header)
+    let .ok ts := SmPromiseReaction.lex body | none
+    let p ← SmPromiseReaction.parse ts
+    guard (SmPromiseReaction.onlyStrict p && SmPromiseReaction.approved true p)
+    return kind
+  | _ => none
+
+def main : IO Unit := do
+  let stdin ← IO.getStdin
+  repeat
+    let line ← stdin.getLine
+    if line.isEmpty then break
+    let .ok (.arr #[.str id, .str kind, .str header, .str body]) := Lean.Json.parse line
+      | throw (IO.userError "invalid input")
+    if let some profile := choose kind header body then
+      IO.println (Lean.Json.arr #[.str profile, .str id]).compress

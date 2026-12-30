@@ -67,6 +67,11 @@ import Test262RegExpDollarSuffix
 import Test262RegExpNewTarget
 import Test262RegExpRangeEval
 import Test262RegExpRawUnits
+import Test262RegExpUnitEscape
+import Test262RegExpPointReference
+import Test262RegExpUGrammar
+import Test262RegExpPrototypeForeign
+import Test262RegExpPrototypeSurface
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -488,6 +493,36 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := RegExpRawUnits.lexAll body | none
     let p ← RegExpRawUnits.parse ts
     guard (RegExpRawUnits.check p)
+    return kind
+  | ["regExpUnitEscape"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpUnitEscape.lexAll body | none
+    let p ← RegExpUnitEscape.parse ts
+    guard (RegExpUnitEscape.check p)
+    return kind
+  | ["regExpPointReference"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpPointReference.lexAll body | none
+    let p ← RegExpPointReference.parse ts
+    guard (RegExpPointReference.check p)
+    return kind
+  | ["regExpUGrammar"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpUGrammar.lexAll body | none
+    let p ← RegExpUGrammar.parse ts
+    guard (RegExpUGrammar.check p)
+    return kind
+  | ["regExpPrototypeForeign"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpPrototypeForeign.lexAll body | none
+    let p ← RegExpPrototypeForeign.parse ts
+    guard (RegExpPrototypeForeign.check p)
+    return kind
+  | ["regExpPrototypeSurface"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpPrototypeSurface.lexAll body | none
+    let p ← RegExpPrototypeSurface.parse ts
+    guard (RegExpPrototypeSurface.check p)
     return kind
   | _ => none
 

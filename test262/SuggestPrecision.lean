@@ -49,6 +49,12 @@ import Test262TemporalLunarDelta
 import Test262TemporalLunarUpdate
 import Test262TemporalLunarReverse
 import Test262TemporalLunarPair
+import Test262TemporalMonthBound
+import Test262TemporalMonthReference
+import Test262TemporalMonthCap
+import Test262TemporalMonthExclusion
+import Test262TemporalEraValidation
+import Test262TemporalInlineOptions
 import Test262TemporalPrecision
 import Lean.Data.Json
 
@@ -416,6 +422,48 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TemporalLunarPair.lexAll body | none
     let p ← TemporalLunarPair.parse ts
     guard (TemporalLunarPair.check p)
+    return kind
+  | ["temporalMonthBound"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalMonthBound.lexAll body | none
+    let p ← TemporalMonthBound.parse ts
+    guard (TemporalMonthBound.check p)
+    return kind
+  | ["temporalMonthReference"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalMonthReference.lexAll body | none
+    let p ← TemporalMonthReference.parse ts
+    guard (TemporalMonthReference.check p)
+    return kind
+  | ["temporalMonthCap"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalMonthCap.lexAll body | none
+    let p ← TemporalMonthCap.parse ts
+    guard (TemporalMonthCap.check p)
+    return kind
+  | ["temporalMonthExclusion"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalMonthExclusion.lexAll body | none
+    let p ← TemporalMonthExclusion.parse ts
+    guard (TemporalMonthExclusion.check p)
+    return kind
+  | ["temporalEraValidation"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalEraValidation.lexAll body | none
+    let p ← TemporalEraValidation.parse ts
+    guard (TemporalEraValidation.check p)
+    return kind
+  | ["temporalInlineOptionsHelper"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalInlineOptions.lexAll body | none
+    let p ← TemporalInlineOptions.parse ts
+    guard (TemporalInlineOptions.check true p)
+    return kind
+  | ["temporalInlineOptions"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalInlineOptions.lexAll body | none
+    let p ← TemporalInlineOptions.parse ts
+    guard (TemporalInlineOptions.check false p)
     return kind
   | ["temporalPrecision"] => do
     guard (headerOK header)

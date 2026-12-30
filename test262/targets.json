@@ -52889,7 +52889,8 @@
     "test/language/destructuring/binding/syntax/property-list-with-property-list.js",
     "test/language/destructuring/binding/syntax/recursive-array-and-object-patterns.js",
     "test/language/rest-parameters/array-pattern.js",
-    "test/language/rest-parameters/object-pattern.js"
+    "test/language/rest-parameters/object-pattern.js",
+    "test/staging/sm/async-functions/length.js"
   ],
   "intlSupportedOptions": [
     "test/intl402/supportedLocalesOf-test-option-localeMatcher.js"
@@ -54546,5 +54547,313 @@
   "intlGroupingOptions": [
     "test/intl402/NumberFormat/test-option-useGrouping-extended.js",
     "test/intl402/NumberFormat/test-option-useGrouping.js"
+  ],
+  "regExpUnitEscape": [
+    "test/staging/sm/RegExp/unicode-class-lead-trail.js",
+    "test/staging/sm/RegExp/unicode-lead-trail.js"
+  ],
+  "temporalMonthBound": [
+    "test/intl402/Temporal/PlainMonthDay/from/buddhist-invalid-month-code-m13.js",
+    "test/intl402/Temporal/PlainMonthDay/from/chinese-invalid-month-code-m13.js",
+    "test/intl402/Temporal/PlainMonthDay/from/coptic-invalid-month-code-m14.js",
+    "test/intl402/Temporal/PlainMonthDay/from/dangi-invalid-month-code-m13.js",
+    "test/intl402/Temporal/PlainMonthDay/from/ethioaa-invalid-month-code-m14.js",
+    "test/intl402/Temporal/PlainMonthDay/from/ethiopic-invalid-month-code-m14.js",
+    "test/intl402/Temporal/PlainMonthDay/from/gregory-invalid-month-code-m13.js",
+    "test/intl402/Temporal/PlainMonthDay/from/indian-invalid-month-code-m13.js",
+    "test/intl402/Temporal/PlainMonthDay/from/islamic-civil-invalid-month-code-m13.js",
+    "test/intl402/Temporal/PlainMonthDay/from/islamic-tbla-invalid-month-code-m13.js",
+    "test/intl402/Temporal/PlainMonthDay/from/islamic-umalqura-invalid-month-code-m13.js",
+    "test/intl402/Temporal/PlainMonthDay/from/japanese-invalid-month-code-m13.js",
+    "test/intl402/Temporal/PlainMonthDay/from/persian-invalid-month-code-m13.js",
+    "test/intl402/Temporal/PlainMonthDay/from/roc-invalid-month-code-m13.js"
+  ],
+  "smCompile": [
+    "test/staging/sm/AsyncGenerators/create-function-parse-before-getprototype.js",
+    "test/staging/sm/Function/create-function-parse-before-getprototype.js",
+    "test/staging/sm/async-functions/create-function-parse-before-getprototype.js",
+    "test/staging/sm/generators/create-function-parse-before-getprototype.js"
+  ],
+  "regExpPointReference": [
+    "test/staging/sm/RegExp/unicode-back-reference.js"
+  ],
+  "intlOptionsProjected": [
+    "test/intl402/NumberFormat/constructor-compactDisplay-compact.js",
+    "test/intl402/NumberFormat/constructor-compactDisplay-no-compact.js",
+    "test/intl402/NumberFormat/constructor-notation.js",
+    "test/intl402/NumberFormat/constructor-signDisplay.js",
+    "test/intl402/NumberFormat/constructor-unitDisplay.js",
+    "test/intl402/NumberFormat/currencyDisplay-unit.js",
+    "test/intl402/NumberFormat/prototype/resolvedOptions/compactDisplay.js",
+    "test/intl402/NumberFormat/prototype/resolvedOptions/roundingMode.js",
+    "test/intl402/NumberFormat/style-unit.js"
+  ],
+  "intlOptionsProjectedProperty": [
+    "test/intl402/NumberFormat/constructor-signDisplay-negative.js"
+  ],
+  "regExpUGrammar": [
+    "test/staging/sm/RegExp/unicode-disallow-extended.js"
+  ],
+  "smEvalSyntax": [
+    "test/staging/sm/AsyncGenerators/for-await-of-error.js",
+    "test/staging/sm/async-functions/await-error.js",
+    "test/staging/sm/generators/yield-error.js"
+  ],
+  "intlBoundFields": [
+    "test/intl402/Collator/prototype/compare/bound-compare-stored-in-instance.js",
+    "test/intl402/Collator/prototype/constructor/value.js",
+    "test/intl402/DateTimeFormat/prototype/constructor/value.js",
+    "test/intl402/DateTimeFormat/prototype/format/bound-format-stored-in-instance.js",
+    "test/intl402/DurationFormat/prototype/constructor/value.js",
+    "test/intl402/NumberFormat/prototype/constructor/value.js",
+    "test/intl402/NumberFormat/prototype/format/bound-format-stored-in-instance.js"
+  ],
+  "intlBoundFieldsProperty": [
+    "test/intl402/Collator/prototype/compare/compare-function-length.js",
+    "test/intl402/Collator/prototype/compare/compare-function-name.js",
+    "test/intl402/DateTimeFormat/prototype/format/format-function-length.js",
+    "test/intl402/DateTimeFormat/prototype/format/format-function-name.js",
+    "test/intl402/NumberFormat/prototype/format/format-function-length.js",
+    "test/intl402/NumberFormat/prototype/format/format-function-name.js"
+  ],
+  "intlBoundFieldsArray": [
+    "test/intl402/Collator/prototype/compare/compare-function-property-order.js",
+    "test/intl402/DateTimeFormat/prototype/format/format-function-property-order.js",
+    "test/intl402/NumberFormat/prototype/format/format-function-property-order.js"
+  ],
+  "smGenerated": [
+    "test/staging/sm/async-functions/async-property-name-error.js",
+    "test/staging/sm/async-functions/no-expression-closure.js"
+  ],
+  "smGeneratedSloppy": [
+    "test/staging/sm/AsyncGenerators/for-await-bad-syntax.js"
+  ],
+  "intlTestString": [
+    "test/intl402/Collator/test-option-localeMatcher.js",
+    "test/intl402/Collator/test-option-sensitivity.js",
+    "test/intl402/Collator/test-option-usage.js",
+    "test/intl402/DateTimeFormat/test-option-formatMatcher.js",
+    "test/intl402/DateTimeFormat/test-option-localeMatcher.js",
+    "test/intl402/DurationFormat/constructor-options-localeMatcher-valid.js",
+    "test/intl402/NumberFormat/test-option-currencyDisplay.js",
+    "test/intl402/NumberFormat/test-option-localeMatcher.js",
+    "test/intl402/NumberFormat/test-option-roundingPriority.js",
+    "test/intl402/NumberFormat/test-option-style.js"
+  ],
+  "smAwaitParams": [
+    "test/staging/sm/async-functions/await-in-parameters-of-async-func.js"
+  ],
+  "temporalMonthReference": [
+    "test/intl402/Temporal/PlainMonthDay/from/chinese-calendar-dates.js",
+    "test/intl402/Temporal/PlainMonthDay/from/dangi-calendar-dates.js",
+    "test/intl402/Temporal/PlainMonthDay/prototype/monthCode/chinese-calendar-dates.js",
+    "test/intl402/Temporal/PlainMonthDay/prototype/monthCode/dangi-calendar-dates.js"
+  ],
+  "smAwaitArrow": [
+    "test/staging/sm/async-functions/await-in-arrow-parameters.js"
+  ],
+  "intlTestOptions": [
+    "test/intl402/Collator/test-option-ignorePunctuation.js",
+    "test/intl402/Collator/test-option-numeric-and-caseFirst.js",
+    "test/intl402/DateTimeFormat/test-option-date-time-components.js",
+    "test/intl402/DateTimeFormat/test-option-hour12.js"
+  ],
+  "smAsyncConstruct": [
+    "test/staging/sm/async-functions/constructor.js"
+  ],
+  "intlLocaleShapes": [
+    "test/intl402/DateTimeFormat/constructor-default-value.js",
+    "test/intl402/NumberFormat/constructor-default-value.js",
+    "test/intl402/NumberFormat/constructor-locales-arraylike.js",
+    "test/intl402/NumberFormat/constructor-locales-string.js",
+    "test/intl402/NumberFormat/constructor-locales-toobject.js"
+  ],
+  "smAsyncProperty": [
+    "test/staging/sm/async-functions/property.js"
+  ],
+  "intlLocaleTraps": [
+    "test/intl402/NumberFormat/constructor-locales-get-tostring.js",
+    "test/intl402/NumberFormat/constructor-locales-hasproperty.js"
+  ],
+  "temporalMonthCap": [
+    "test/intl402/Temporal/PlainMonthDay/from/buddhist-month-codes.js",
+    "test/intl402/Temporal/PlainMonthDay/from/chinese-30-day-leap-months.js",
+    "test/intl402/Temporal/PlainMonthDay/from/chinese-month-codes.js",
+    "test/intl402/Temporal/PlainMonthDay/from/coptic-month-codes.js",
+    "test/intl402/Temporal/PlainMonthDay/from/dangi-30-day-leap-months.js",
+    "test/intl402/Temporal/PlainMonthDay/from/dangi-month-codes.js",
+    "test/intl402/Temporal/PlainMonthDay/from/ethioaa-month-codes.js",
+    "test/intl402/Temporal/PlainMonthDay/from/ethiopic-month-codes.js",
+    "test/intl402/Temporal/PlainMonthDay/from/gregory-month-codes.js",
+    "test/intl402/Temporal/PlainMonthDay/from/indian-month-codes.js",
+    "test/intl402/Temporal/PlainMonthDay/from/islamic-civil-month-codes.js",
+    "test/intl402/Temporal/PlainMonthDay/from/islamic-tbla-month-codes.js",
+    "test/intl402/Temporal/PlainMonthDay/from/islamic-umalqura-month-codes.js",
+    "test/intl402/Temporal/PlainMonthDay/from/japanese-month-codes.js",
+    "test/intl402/Temporal/PlainMonthDay/from/persian-month-codes.js",
+    "test/intl402/Temporal/PlainMonthDay/from/roc-month-codes.js"
+  ],
+  "smAsyncEscape": [
+    "test/staging/sm/async-functions/async-contains-unicode-escape.js"
+  ],
+  "intlIgnored": [
+    "test/intl402/Collator/this-value-ignored.js",
+    "test/intl402/DateTimeFormat/this-value-ignored.js",
+    "test/intl402/NumberFormat/this-value-ignored.js"
+  ],
+  "temporalMonthExclusion": [
+    "test/intl402/Temporal/PlainDate/from/invalid-month-codes-hebrew.js",
+    "test/intl402/Temporal/PlainDateTime/from/invalid-month-codes-hebrew.js",
+    "test/intl402/Temporal/PlainMonthDay/from/invalid-month-codes-hebrew.js",
+    "test/intl402/Temporal/PlainYearMonth/from/invalid-month-codes-hebrew.js",
+    "test/intl402/Temporal/ZonedDateTime/from/invalid-month-codes-hebrew.js"
+  ],
+  "smAsyncString": [
+    "test/staging/sm/async-functions/toString.js"
+  ],
+  "intlPrototypeTaint": [
+    "test/intl402/Collator/taint-Object-prototype.js",
+    "test/intl402/DateTimeFormat/taint-Object-prototype-date-time-components.js",
+    "test/intl402/DateTimeFormat/taint-Object-prototype-dayPeriod.js",
+    "test/intl402/DateTimeFormat/taint-Object-prototype-fractionalSecondDigits.js",
+    "test/intl402/DateTimeFormat/taint-Object-prototype.js",
+    "test/intl402/NumberFormat/taint-Object-prototype.js",
+    "test/intl402/constructors-taint-Object-prototype-2.js",
+    "test/intl402/constructors-taint-Object-prototype.js",
+    "test/intl402/default-locale-is-canonicalized.js"
+  ],
+  "smDelegate": [
+    "test/staging/sm/generators/delegating-yield-1.js",
+    "test/staging/sm/generators/delegating-yield-11.js",
+    "test/staging/sm/generators/delegating-yield-5.js",
+    "test/staging/sm/generators/delegating-yield-6.js",
+    "test/staging/sm/generators/delegating-yield-7.js",
+    "test/staging/sm/generators/delegating-yield-8.js",
+    "test/staging/sm/generators/delegating-yield-9.js"
+  ],
+  "stringAdvanceIndex": [
+    "test/staging/sm/String/AdvanceStringIndex.js"
+  ],
+  "intlDisplayCode": [
+    "test/intl402/DisplayNames/prototype/of/type-calendar-invalid.js",
+    "test/intl402/DisplayNames/prototype/of/type-calendar-valid.js",
+    "test/intl402/DisplayNames/prototype/of/type-datetimefield-invalid.js",
+    "test/intl402/DisplayNames/prototype/of/type-datetimefield-valid.js",
+    "test/intl402/DisplayNames/prototype/of/type-language-invalid.js",
+    "test/intl402/DisplayNames/prototype/of/type-region-invalid.js"
+  ],
+  "smShell": [
+    "test/staging/sm/generators/delegating-yield-12.js",
+    "test/staging/sm/generators/delegating-yield-3.js",
+    "test/staging/sm/generators/delegating-yield-4.js"
+  ],
+  "smPoison": [
+    "test/staging/sm/generators/delegating-yield-10.js"
+  ],
+  "stringFrameCalls": [
+    "test/staging/sm/String/at.js"
+  ],
+  "smDispatch": [
+    "test/staging/sm/generators/delegating-yield-2.js"
+  ],
+  "intlDisplayVariants": [
+    "test/intl402/DisplayNames/prototype/of/type-language-valid.js"
+  ],
+  "stringRawAssign": [
+    "test/staging/sm/String/raw.js"
+  ],
+  "intlDisplayExtra": [
+    "test/intl402/DisplayNames/options-random-properties-unchecked.js"
+  ],
+  "temporalEraValidation": [
+    "test/intl402/Temporal/PlainDate/from/calendar-invalid-era-case-sensitive.js",
+    "test/intl402/Temporal/PlainDate/from/calendar-invalid-era-with-era-year.js",
+    "test/intl402/Temporal/PlainDate/from/calendar-invalid-era.js",
+    "test/intl402/Temporal/PlainDateTime/from/calendar-invalid-era-case-sensitive.js",
+    "test/intl402/Temporal/PlainDateTime/from/calendar-invalid-era-with-era-year.js",
+    "test/intl402/Temporal/PlainDateTime/from/calendar-invalid-era.js",
+    "test/intl402/Temporal/PlainMonthDay/from/calendar-invalid-era-case-sensitive.js",
+    "test/intl402/Temporal/PlainYearMonth/from/calendar-invalid-era-case-sensitive.js",
+    "test/intl402/Temporal/ZonedDateTime/from/calendar-invalid-era-case-sensitive.js",
+    "test/intl402/Temporal/ZonedDateTime/from/calendar-invalid-era-with-era-year.js",
+    "test/intl402/Temporal/ZonedDateTime/from/calendar-invalid-era.js"
+  ],
+  "smNonObject": [
+    "test/staging/sm/generators/iterator-next-non-object.js",
+    "test/staging/sm/generators/yield-star-iterator-primitive.js"
+  ],
+  "smBreak": [
+    "test/staging/sm/generators/yield-iterator-close.js"
+  ],
+  "stringIteratorForeign": [
+    "test/staging/sm/String/iterator_edge_cases.js"
+  ],
+  "smClose": [
+    "test/staging/sm/generators/yield-star-iterator-close.js"
+  ],
+  "intlNumberUnit": [
+    "test/intl402/NumberFormat/constructor-order.js",
+    "test/intl402/NumberFormat/currency-code-invalid.js",
+    "test/intl402/NumberFormat/currency-code-well-formed.js",
+    "test/intl402/NumberFormat/prototype/format/units-invalid.js"
+  ],
+  "stringPointApply": [
+    "test/staging/sm/String/codePointAt.js"
+  ],
+  "smPromiseMeta": [
+    "test/staging/sm/Promise/methods-non-enumerable.js",
+    "test/staging/sm/Promise/promise-species.js"
+  ],
+  "intlSanctioned": [
+    "test/intl402/NumberFormat/constructor-unit.js"
+  ],
+  "intlSanctionedFormat": [
+    "test/intl402/NumberFormat/prototype/format/units.js"
+  ],
+  "intlCurrencyBase": [
+    "test/intl402/NumberFormat/test-option-currency.js",
+    "test/intl402/NumberFormat/throws-for-currency-style-without-currency-option.js"
+  ],
+  "regExpPrototypeForeign": [
+    "test/staging/sm/RegExp/prototype-different-global.js"
+  ],
+  "temporalInlineOptions": [
+    "test/built-ins/Temporal/Duration/compare/options-object.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/toZonedDateTime/options-object.js",
+    "test/built-ins/Temporal/ZonedDateTime/from/options-object.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/add/options-object.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/subtract/options-object.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/with/options-object.js"
+  ],
+  "temporalInlineOptionsHelper": [
+    "test/built-ins/Temporal/PlainDate/from/options-object.js",
+    "test/built-ins/Temporal/PlainDate/prototype/add/options-object.js",
+    "test/built-ins/Temporal/PlainDate/prototype/subtract/options-object.js",
+    "test/built-ins/Temporal/PlainDate/prototype/with/options-object.js",
+    "test/built-ins/Temporal/PlainDateTime/from/options-object.js",
+    "test/built-ins/Temporal/PlainMonthDay/from/options-object.js",
+    "test/built-ins/Temporal/PlainMonthDay/prototype/with/options-object.js",
+    "test/built-ins/Temporal/PlainTime/from/options-object.js",
+    "test/built-ins/Temporal/PlainTime/prototype/with/options-object.js",
+    "test/built-ins/Temporal/PlainYearMonth/from/options-object.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/add/options-object.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/subtract/options-object.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/with/options-object.js"
+  ],
+  "regExpPrototypeSurface": [
+    "test/staging/sm/RegExp/prototype.js"
+  ],
+  "smPromiseReaction": [
+    "test/staging/sm/Promise/bug-1287334.js",
+    "test/staging/sm/Promise/bug-1288382.js",
+    "test/staging/sm/Promise/bug-1289040.js"
+  ],
+  "smPromiseGetV": [
+    "test/staging/sm/Promise/for-of-iterator-uses-getv.js"
+  ],
+  "intlNumericAbrupt": [
+    "test/intl402/BigInt/prototype/toLocaleString/throws-same-exceptions-as-NumberFormat.js",
+    "test/intl402/Number/prototype/toLocaleString/throws-same-exceptions-as-NumberFormat.js",
+    "test/intl402/String/prototype/localeCompare/throws-same-exceptions-as-Collator.js"
   ]
 }
