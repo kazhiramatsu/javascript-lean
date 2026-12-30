@@ -792,6 +792,8 @@ export function compareAssignments(harness) {
     ["StringProtocolOverride",4,4,false],
     ["RegExpMatchEvents",4,3,false],
     ["RegExpArrayWatcher",4,3,false],
+    ["RegExpGroupArgument",4,3,false],
+    ["RegExpDollarSuffix",4,3,false],
     ["DescriptorDiagnostic",2,2,"properties"],
   ]) {
     for (const [suffix, total, valid, include = helper] of [
