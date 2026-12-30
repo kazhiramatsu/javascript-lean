@@ -1885,6 +1885,7 @@ const groups = {
   ReplayStringBoundSplit: ["StringBoundSplit"],
   ReplayRegExpCharacterClasses: ["RegExpCharacterClasses"],
   ReplayRegExpDirectional: ["RegExpDirectional"],
+  ReplayRegExpDirectionalVar: ["RegExpDirectionalVar"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

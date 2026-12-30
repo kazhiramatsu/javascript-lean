@@ -52495,5 +52495,9 @@
     "test/language/global-code/script-decl-lex-var.js",
     "test/language/global-code/script-decl-var-collision.js",
     "test/language/global-code/script-decl-var-err.js"
+  ],
+  "regExpDirectionalVar": [
+    "test/built-ins/RegExp/lookBehind/captures.js",
+    "test/built-ins/RegExp/lookBehind/sticky.js"
   ]
 }
