@@ -1208,6 +1208,7 @@ def regularExpressionsAndScopes:
   and .profiles.asyncErmDiscard.files >= 1 and .profiles.asyncErmDiscard.variants == 2 * .profiles.asyncErmDiscard.files
   and .profiles.ermSync.files >= 2 and .profiles.ermSync.variants == 2 * .profiles.ermSync.files
   and .profiles.ermAdopt.files >= 1 and .profiles.ermAdopt.variants == 2 * .profiles.ermAdopt.files
+  and .profiles.harnessRestore.files >= 5 and .profiles.harnessRestore.variants == 2 * .profiles.harnessRestore.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -1448,6 +1449,7 @@ def functionsAndEnvironments:
   and .profiles.intlSubclassCompare.files >= 1 and .profiles.intlSubclassCompare.variants == 2 * .profiles.intlSubclassCompare.files
   and .profiles.intlSubclassMethod.files >= 4 and .profiles.intlSubclassMethod.variants == 2 * .profiles.intlSubclassMethod.files
   and .profiles.intlConstructorLocales.files >= 4 and .profiles.intlConstructorLocales.variants == 2 * .profiles.intlConstructorLocales.files
+  and .profiles.intlKeyword.files >= 13 and .profiles.intlKeyword.variants == 2 * .profiles.intlKeyword.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files
