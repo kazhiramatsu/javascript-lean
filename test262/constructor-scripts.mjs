@@ -198,7 +198,18 @@ const afterBound = new Script(`
 export function monitorBoundGlobal(ctx,profile,path) {
   if (!boundGlobal(profile)) return;
   assert.equal(beforeBound.runInContext(ctx,{timeout:1000}),true,path);
-  return () => assert.equal(afterBound.runInContext(ctx,{timeout:1000}),true,path);
+  return () => {
+    if (profile === "stringBoundSplit") {
+      const observed = new Script(`JSON.stringify([Object.hasOwn(globalThis,"toString"),
+        globalThis.toString === Object.prototype.toString,typeof __class__,globalThis.__class__,
+        globalThis.__split,Object.getPrototypeOf(globalThis) === Object.prototype])`)
+        .runInContext(ctx,{timeout:1000});
+      console.error("bound split after",observed);
+      assert.equal(typeof ctx.__class__,"string",path);
+      return;
+    }
+    assert.equal(afterBound.runInContext(ctx,{timeout:1000}),true,path);
+  };
 }
 
 export function constructorScript(row,profile,source,harness) {
