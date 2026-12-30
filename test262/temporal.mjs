@@ -71,6 +71,7 @@ import { constructorEventsSite, observeConstructorEvents } from "./temporal-cons
 import { durationTablesSite, observeDurationTables } from "./temporal-duration-tables.mjs";
 import { roundUnitsSite, observeRoundUnits } from "./temporal-round-units.mjs";
 import { shorthandSite, observeShorthand } from "./temporal-shorthand.mjs";
+import { stepRoundSite, observeStepRound } from "./temporal-step-round.mjs";
 import { precisionSite, observePrecision } from "./temporal-precision.mjs";
 import { durationOperandSite, observeDurationOperand } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite, observeFractionalFields } from "./temporal-fractional-fields.mjs";
@@ -171,6 +172,8 @@ const profiles = {
   temporalDurationTablesHelper: ["temporalHelpers.js"],
   temporalRoundUnits: ["temporalHelpers.js"],
   temporalShorthand: [],
+  temporalStepRound: [],
+  temporalStepRoundHelper: ["temporalHelpers.js"],
   temporalPrecision: [],
   temporalPrecisionHelper: ["temporalHelpers.js"],
   temporalPrecisionCompare: ["compareArray.js","temporalHelpers.js"],
@@ -428,6 +431,10 @@ export function temporalMetadata(row,profile) {
     assert.deepEqual(row.features,site.features,path);
   } else if (shorthandSite(path) || profile === "temporalShorthand") {
     const site = shorthandSite(path);
+    assert.equal(site?.profile,profile,path);
+    assert.deepEqual(row.features,site.features,path);
+  } else if (stepRoundSite(path) || profile === "temporalStepRound" || profile === "temporalStepRoundHelper") {
+    const site = stepRoundSite(path);
     assert.equal(site?.profile,profile,path);
     assert.deepEqual(row.features,site.features,path);
   } else if (precisionSite(path) || profile === "temporalPrecisionCompare" || profile === "temporalPrecision" || profile === "temporalPrecisionHelper") {
@@ -810,6 +817,7 @@ if (process.argv[1] === entry) {
           if (item.profile === "temporalDurationTables" || item.profile === "temporalDurationTablesHelper") observeDurationTables(row,script,initialized(row));
           if (item.profile === "temporalRoundUnits") observeRoundUnits(row,script,initialized(row));
           if (item.profile === "temporalShorthand") observeShorthand(row,script,initialized(row));
+          if (item.profile === "temporalStepRound" || item.profile === "temporalStepRoundHelper") observeStepRound(row,script,initialized(row));
           if (item.profile === "temporalUnitOrder") observeUnitOrder(row,script,initialized(row));
           if (["temporalPrecision","temporalPrecisionHelper","temporalPrecisionCompare"].includes(item.profile))
             observePrecision(row,script,initialized(row));
