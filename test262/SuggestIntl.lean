@@ -56,6 +56,9 @@ import Test262IntlLocaleInfo
 import Test262IntlFirstDay
 import Test262IntlProbeRecord
 import Test262IntlRegion
+import Test262IntlNumeral
+import Test262IntlCatalogEntry
+import Test262IntlCatalogShape
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -528,6 +531,36 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlRegion.lexAll body | none
     let xs ← IntlRegion.parse ts
     guard (IntlRegion.verify xs)
+    return kind
+  | ["intlNumeral"] => do
+    guard (headerOK header)
+    let .ok ts := IntlNumeral.lexAll body | none
+    let xs ← IntlNumeral.parse ts
+    guard (IntlNumeral.verify xs)
+    return kind
+  | ["intlCatalogEntry"] => do
+    guard (headerOK header)
+    let .ok ts := IntlCatalogEntry.lexAll body | none
+    let xs ← IntlCatalogEntry.parse ts
+    guard (IntlCatalogEntry.verify false xs)
+    return kind
+  | ["intlCatalogEntryHelper"] => do
+    guard (headerOK header)
+    let .ok ts := IntlCatalogEntry.lexAll body | none
+    let xs ← IntlCatalogEntry.parse ts
+    guard (IntlCatalogEntry.verify true xs)
+    return kind
+  | ["intlCatalogShape"] => do
+    guard (headerOK header)
+    let .ok ts := IntlCatalogShape.lexAll body | none
+    let xs ← IntlCatalogShape.parse ts
+    guard (IntlCatalogShape.verify false xs)
+    return kind
+  | ["intlCatalogShapeHelper"] => do
+    guard (headerOK header)
+    let .ok ts := IntlCatalogShape.lexAll body | none
+    let xs ← IntlCatalogShape.parse ts
+    guard (IntlCatalogShape.verify true xs)
     return kind
   | ["intlSurface"] => do
     guard (headerOK header)

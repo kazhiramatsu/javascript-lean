@@ -7,6 +7,9 @@ import { exportConflict, validateExport } from "./source-native.mjs";
 import { queueCoverage } from "./queue-proofs.mjs";
 import { classLabelDifferences, validateClassLabelDifference } from "./class-labels.mjs";
 import { globalBridgeDifferencePaths, validateGlobalBridgeDifference } from "./global-bridge-difference.mjs";
+import { numeralSite, numeralMetadata } from "./intl-numeral.mjs";
+import { catalogEntrySite, catalogEntryMetadata } from "./intl-catalog-entry.mjs";
+import { catalogShapeSite, catalogShapeMetadata } from "./intl-catalog-shape.mjs";
 import { probeRecordSite, probeRecordMetadata } from "./intl-probe-record.mjs";
 import { localeInfoSite, localeInfoMetadata } from "./intl-locale-info.mjs";
 import { listRenderSite, listRenderMetadata } from "./intl-list-render.mjs";
@@ -244,6 +247,9 @@ const measuredProfiles = [
   [decimalRoundSite, ["intlDecimalRound"], decimalRoundMetadata, "decimalRounding"],
   [availabilityProfile, ["intlAvailable","intlAvailableHelper","intlSupportedShape","intlSupportedSpecific"],
     availabilityMetadata, "localeAvailability"],
+  [numeralSite, ["intlNumeral"], numeralMetadata, "numeralData"],
+  [catalogEntrySite, ["intlCatalogEntry","intlCatalogEntryHelper"], catalogEntryMetadata, "catalogData"],
+  [catalogShapeSite, ["intlCatalogShape","intlCatalogShapeHelper"], catalogShapeMetadata, "catalogData"],
   [probeRecordSite, ["intlProbeRecord","intlProbeRecordData"], probeRecordMetadata,
     "recordData", "intlProbeRecordData"],
   [localeInfoSite, ["intlLocaleInfo","intlLocaleInfoCompare","intlLocaleInfoData"], localeInfoMetadata,

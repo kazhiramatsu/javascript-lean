@@ -789,6 +789,8 @@ For [different calendars](../lean/Test262TemporalCalendarMismatch.lean), `since`
 
 The [week field proofs](../lean/Test262TemporalWeekFields.lean) read the calendar slot from each newly allocated receiver before projecting `weekOfYear` or `yearOfWeek`. They cover `PlainDate`, `PlainDateTime` and UTC `ZonedDateTime`. The [Intl era and monthCode calendar rules](https://tc39.es/proposal-intl-era-monthcode/) give a locale-independent week system only to ISO among these calendars. The host must provide every calendar requested by the Script.
 
+The [Intl calendar argument proofs](../lean/Test262TemporalIntlCalendar.lean) model successful construction of the English ISO-calendar `Intl.Locale` and `Intl.DateTimeFormat` instances up to prototype and brand. `ToTemporalCalendarIdentifier` rejects both even when a calendar slot is present. The [second realm](temporal-intl-calendar.mjs) checks the order of option reads, rules out ordinary coercion and distinguishes the two freshly thrown `TypeError` objects.
+
 The [precision option proofs](../lean/Test262TemporalPrecisionCall.lean) cover `since` and `until` for six ISO or UTC families. They distinguish omitted and undefined options from literals and arrow functions. [Increment validation](../lean/ObjectTemporalPrecisionStep.lean) truncates the binary64 value before checking divisibility. Calendar units with an increment of one use the calendar difference model. Larger increments use an exact scale or a short sequence of whole months. Each comparison runs on the heap returned by the preceding one. In a separate realm, [the observer](temporal-precision.mjs) records fresh duration identities, option shapes and the asserted fields.
 
 The [default options proofs](../lean/Test262TemporalDefault.lean) distinguish omitted options from explicit values. [Field order](../lean/Test262TemporalFieldOrder.lean) covers observable property reads. [Invalid overflow](../lean/Test262TemporalOverflow.lean) requires every earlier conversion to succeed before an invalid option can explain a RangeError. An invalid receiver cannot serve as evidence that the option was checked.
@@ -1010,6 +1012,32 @@ List formatting depends on locale data in addition to traversal and part constru
 
 - [ListFormat iterators](../lean/Test262IntlListRender.lean) check each read of the old index, its increment and the resulting element, down to the final `done` record. See the [English and Spanish separators](#list-patterns).
 
+<a id="english-numbering-data"></a>
+
+The numbering-system model specializes [ResolveLocale](https://tc39.es/ecma402/2026/#sec-resolvelocale)
+to English and the Unicode `nu` key. It assumes an unchanged base language, a Latin
+default and the tested support pattern for names with no value-changing aliases.
+The host checks the relevant queries in a clean realm and verifies every source
+iteration in another. The positive seconds example assumes shared number parts
+and one numeric placeholder. The theorem proves the substring relationship for
+arbitrary such parts, including directional marks.
+
+<a id="catalog-data"></a>
+
+The catalog model permits bounded nonempty arrays of canonical identifiers.
+For calendars and numbering systems it assumes English options support the
+advertised entries. This includes an additional alignment assumption for
+`DurationFormat`. Time zone names resolve through unique case-folded keys to
+primary records. The pinned helpers supply canonical names where the scripts
+test membership. An unsupported option leaves the supported default in place.
+The Lean model includes the 45 simple units and 78 mandatory digit mappings from
+[ECMA-402](https://tc39.es/ecma402/2026/#sec-identification-of-locales-time-zones-and-currencies).
+The harness checks the actual arrays for order, duplicates, fresh allocation,
+helper contents and full traversal. The shape proofs take the ordered data and
+key-specific membership rules as premises. They quantify over every permitted
+list and derive array and Set behavior independently of the host ICU version.
+Result records describe the fields read by the scripts.
+
 <a id="locale-data-for-intl-records"></a>
 
 The two [Intl record probes](intl-probe-record.mjs) that depend on locale data require
@@ -1027,6 +1055,9 @@ The `getTimeZones` length assertion for `en-US` requires at least one zone. One 
 - [Intl result descriptors](../lean/Test262IntlProbeRecord.lean) model the property helper's writes, reads, restoration and deletion on fresh results. Weekend entries and plural categories are proved for all admitted sequences. The text direction and DisplayNames checks expose their locale data requirements.
 - [Intl region preference](../lean/Test262IntlRegion.lean) checks the choice of region across calendar, hour cycle and week information queries. The [observer](intl-region.mjs) verifies the reference data and candidate search separately from the selected result. Two subdivision cases on Node.js 25 report h12 for en-u-sd-gbeng and h23 for en-GB. Their source failures and fresh probes stay in the engine differences report.
 - [Relative time signs](../lean/Test262IntlRelativePhrases.lean) compare two readings of [PartitionRelativeTimePattern](https://tc39.es/ecma402/2026/#sec-partitionrelativetimepattern) for en-US and pl-PL. Under the measured patterns, the signed-number path differs from the magnitude used by the source on call seven. The 12 diagnostic files remain outside the conformance count.
+- [English numbering systems](../lean/Test262IntlNumeral.lean) proves resolution of the `nu` extension against explicit options and inclusion of independently formatted seconds under the [English numbering data](#english-numbering-data) premises.
+- [Supported values and service options](../lean/Test262IntlCatalogEntry.lean) verifies each traversal of advertised entries, including helper membership checks, with [catalog data](#catalog-data) supplied by the implementation.
+- [Catalog shape](../lean/Test262IntlCatalogShape.lean) proves fresh result arrays, stability after sorting, Set cardinality and key-specific checks under [catalog data](#catalog-data) assumptions.
 - [Intl accessor results](../lean/Test262IntlBound.lean) distinguish the getter read from a descriptor from the function returned through an instance. [The cache](../lean/ObjectIntlBound.lean) preserves both the captured receiver and the returned function's identity on later accesses. The [realm](../lean/Test262IntlBoundRealm.lean) assumes successful default initialization and models the observable slots for [Collator](https://tc39.es/ecma402/2026/#sec-intl.collator.prototype.compare), [DateTimeFormat](https://tc39.es/ecma402/2026/#sec-intl.datetimeformat.prototype.format) and [NumberFormat](https://tc39.es/ecma402/2026/#sec-intl.numberformat.prototype.format). The tests inspect these functions without comparing or formatting locale data.
 - [Intl built-in functions](../lean/Test262IntlBuiltin.lean) resolve each reference from the global object or the Intl namespace. The [constructor check](../lean/Test262IntlBuiltinData.lean) connects the helper's `Reflect.construct` probe to a direct construction attempt on the same method. [Prototype and namespace tests](../lean/Test262IntlParent.lean) use Script `this`, the Object constructor and the original global binding.
 - [Intl receiver checks](../lean/Test262IntlBrand.lean) require evidence that the specified algorithm starts by checking the original receiver. This excludes legacy unwrapping. The [entry rule](../lean/ObjectIntl.lean) proves a TypeError for every continuation when the slot is absent. The [loop](../lean/Test262IntlBrandLoop.lean) consumes the final iterator result. A [second realm](intl-brand.mjs) records the actual receiver and exception for each call. The optional `numeric` and `caseFirst` checks also cover the missing-property branch.

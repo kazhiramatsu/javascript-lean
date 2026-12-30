@@ -32,6 +32,14 @@ def summaryAndTools:
   and .summary.regionData == {files:11,variants:22}
   and .summary.regionData.files == .profiles.intlRegion.files
   and .summary.regionData.variants == .profiles.intlRegion.variants
+  and .summary.numeralData == {files:6,variants:12}
+  and .summary.numeralData.files == .profiles.intlNumeral.files
+  and .summary.numeralData.variants == .profiles.intlNumeral.variants
+  and .summary.catalogData == {files:15,variants:30}
+  and .summary.catalogData.files == (.profiles.intlCatalogEntry.files + .profiles.intlCatalogEntryHelper.files
+    + .profiles.intlCatalogShape.files + .profiles.intlCatalogShapeHelper.files)
+  and .summary.catalogData.variants == (.profiles.intlCatalogEntry.variants + .profiles.intlCatalogEntryHelper.variants
+    + .profiles.intlCatalogShape.variants + .profiles.intlCatalogShapeHelper.variants)
   and .summary.recordData == {files:2,variants:4}
   and .summary.recordData.files == .profiles.intlProbeRecordData.files
   and .summary.recordData.variants == .profiles.intlProbeRecordData.variants
@@ -847,6 +855,7 @@ def classesAndIterators:
   and .profiles.temporalStepRoundHelper.files >= 16 and .profiles.temporalStepRoundHelper.variants == 2 * .profiles.temporalStepRoundHelper.files
   and .profiles.temporalCalendarMismatch.files >= 6 and .profiles.temporalCalendarMismatch.variants == 2 * .profiles.temporalCalendarMismatch.files
   and .profiles.temporalWeekFields.files >= 6 and .profiles.temporalWeekFields.variants == 2 * .profiles.temporalWeekFields.files
+  and .profiles.temporalIntlCalendar.files >= 11 and .profiles.temporalIntlCalendar.variants == 2 * .profiles.temporalIntlCalendar.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
   and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
   and .profiles.temporalPrecisionHelper.files >= 111 and .profiles.temporalPrecisionHelper.variants == 2 * .profiles.temporalPrecisionHelper.files
@@ -1382,6 +1391,11 @@ def functionsAndEnvironments:
   and .profiles.intlProbeRecord.files >= 2 and .profiles.intlProbeRecord.variants == 2 * .profiles.intlProbeRecord.files
   and .profiles.intlProbeRecordData.files >= 2 and .profiles.intlProbeRecordData.variants == 2 * .profiles.intlProbeRecordData.files
   and .profiles.intlRegion.files >= 11 and .profiles.intlRegion.variants == 2 * .profiles.intlRegion.files
+  and .profiles.intlNumeral.files >= 6 and .profiles.intlNumeral.variants == 2 * .profiles.intlNumeral.files
+  and .profiles.intlCatalogEntry.files >= 3 and .profiles.intlCatalogEntry.variants == 2 * .profiles.intlCatalogEntry.files
+  and .profiles.intlCatalogEntryHelper.files >= 6 and .profiles.intlCatalogEntryHelper.variants == 2 * .profiles.intlCatalogEntryHelper.files
+  and .profiles.intlCatalogShape.files >= 4 and .profiles.intlCatalogShape.variants == 2 * .profiles.intlCatalogShape.files
+  and .profiles.intlCatalogShapeHelper.files >= 2 and .profiles.intlCatalogShapeHelper.variants == 2 * .profiles.intlCatalogShapeHelper.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files

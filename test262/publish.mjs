@@ -169,6 +169,16 @@ export function markdown(summary, series, pages) {
       " variants) need distinct reference data for the region search. " +
       "The [region checks](../../test262/intl-region.mjs) inspect those references separately.", "",
     ] : []),
+    ...(summary.numeralData?.files ? [
+      "**" + format(summary.numeralData.files) + " files** (" + format(summary.numeralData.variants) +
+      " variants) assume [English numbering data](../../test262/README.md#english-numbering-data). " +
+      "The harness checks the default system, support and shared formatting results where used.", "",
+    ] : []),
+    ...(summary.catalogData?.files ? [
+      "**" + format(summary.catalogData.files) + " files** (" + format(summary.catalogData.variants) +
+      " variants) use [catalog data](../../test262/README.md#catalog-data). " +
+      "These depend on the advertised identifiers, the services that accept them and the pinned helper data.", "",
+    ] : []),
     ...(summary.recordData?.files ? [
       "**" + format(summary.recordData.files) + " files** (" + format(summary.recordData.variants) +
       " variants) use [locale data for Intl records](../../test262/README.md#locale-data-for-intl-records). " +
@@ -983,9 +993,13 @@ export function differences(summary, rows) {
       r.modes.join(", ") + " |");
   }
   if (summary.findings?.files) {
-    const findings = rows.filter(r => r.status === "pending" &&
-      ["Edition difference", "Unhandled rejection", "Host assumption", "Enumeration order", "Global binding", "Declaration completion", "Switch completion", "Proposal difference", "Implementation-defined rendering",
-        "Implementation-defined approximation"].includes(r.reason));
+    const findings = rows.filter(r => {
+      if (r.status !== "pending") return false;
+      const group = diagnosticProfile(r.path);
+      if (!group) return false;
+      assert.equal(r.reason, diagnosticReason(group), r.path);
+      return true;
+    });
     assert.equal(findings.length, summary.findings.files);
     assert.equal(findings.reduce((n,r) => n + r.modes.length, 0), summary.findings.variants);
     lines.push("", "## Separate diagnostics", "",
