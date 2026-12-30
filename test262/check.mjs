@@ -146,6 +146,7 @@ import { shiftSeriesSite } from "./temporal-shift-series.mjs";
 import { spanSeriesSite } from "./temporal-span-series.mjs";
 import { relativeRoundSite } from "./temporal-relative-round.mjs";
 import { halfPointSite } from "./temporal-half-point.mjs";
+import { relativeRejectSite } from "./temporal-relative-reject.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -6950,8 +6951,20 @@ const modules = [
   "Test262IntlDurationComponentsHalf", "Test262IntlDurationComponentsBatch",
   "Test262IntlDurationComponentsEnumeration", "Test262IntlDurationComponentsBases",
   "Test262IntlDurationComponentsRun", "Test262IntlDurationComponents",
+  "ObjectTemporalRelativeRejectArgument", "Test262TemporalRelativeRejectCase",
+  "Test262TemporalRelativeRejectRealm", "Test262TemporalRelativeRejectAccess",
+  "Test262TemporalRelativeRejectInvoke", "Test262TemporalRelativeRejectVisit",
+  "Test262TemporalRelativeRejectRead", "Test262TemporalRelativeRejectParse",
+  "Test262TemporalRelativeReject",
+  "Test262SmStrictRebindRead", "Test262SmStrictRebindReason", "Test262SmStrictRebindLoop",
+  "Test262SmStrictRebind",
+  "ObjectLiteralCallbackSegment", "ObjectLiteralCallbackTemplate", "ObjectLiteralCallbackInvoke",
+  "ObjectLiteralCallbackApply", "ObjectLiteralCallbackBudget", "ObjectLiteralCallbackExecution",
 ];
 const checks = [
+  "ObjectLiteralCallbackAudit", "ObjectLiteralCallbackTests",
+  "Test262SmStrictRebindTests",
+  "Test262TemporalRelativeRejectTests",
   "Test262IntlDurationComponentsTests",
   "Test262SmStrictLengthTests",
   "ObjectLiteralReplaceAudit", "ObjectLiteralReplaceTests",
@@ -10399,6 +10412,7 @@ const profiles = {
   smStrictBindings: { phase: "positive", template: "SmStrictBindings" },
   smStrictBindingsSloppy: { phase: "positive", template: "SmStrictBindingsSloppy" },
   smStrictLength: { phase: "positive", template: "SmStrictLength" },
+  smStrictRebind: { phase: "positive", template: "SmStrictRebind" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -11115,6 +11129,7 @@ const profiles = {
   temporalSpanSeries: { phase: "positive", template: "TemporalSpanSeries", includes: ["temporalHelpers.js"] },
   temporalRelativeRound: { phase: "positive", template: "TemporalRelativeRound", includes: ["temporalHelpers.js"] },
   temporalHalfPoint: { phase: "positive", template: "TemporalHalfPoint", includes: ["temporalHelpers.js"] },
+  temporalRelativeReject: { phase: "positive", template: "TemporalRelativeReject" },
   temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
   temporalPrecisionCompare: { phase: "positive", template: "TemporalPrecisionCompare", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
@@ -18361,6 +18376,7 @@ export function selectorFor(kind) {
   if (kind === "temporalSpanSeries") return "test262/SuggestPrecision.lean";
   if (kind === "temporalRelativeRound") return "test262/SuggestPrecision.lean";
   if (kind === "temporalHalfPoint") return "test262/SuggestPrecision.lean";
+  if (kind === "temporalRelativeReject") return "test262/SuggestPrecision.lean";
   if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPrecisionCompare" || kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
@@ -18514,6 +18530,7 @@ export function selectorFor(kind) {
   if (kind === "smStrictMethod") return "test262/SuggestSm.lean";
   if (kind === "smStrictBindings" || kind === "smStrictBindingsSloppy") return "test262/SuggestSm.lean";
   if (kind === "smStrictLength") return "test262/SuggestSm.lean";
+  if (kind === "smStrictRebind") return "test262/SuggestSm.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";
@@ -20796,6 +20813,12 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
         candidates.push(JSON.stringify([row.path,kind,...split(inventory.read(row))]));
         continue;
       }
+    }
+    if (relativeRejectSite(row.path)) {
+      const {profile} = relativeRejectSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
     }
     if (row.path.startsWith("test/built-ins/Temporal/") && row.path.endsWith("/builtin.js") &&
         row.phase === "positive" && !row.flags.length && !row.includes.length) {

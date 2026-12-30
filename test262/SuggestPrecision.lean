@@ -68,6 +68,7 @@ import Test262TemporalShiftSeries
 import Test262TemporalSpanSeries
 import Test262TemporalRelativeRound
 import Test262TemporalHalfPoint
+import Test262TemporalRelativeReject
 import Test262TemporalPrecision
 import Lean.Data.Json
 
@@ -554,6 +555,12 @@ private def choose (kind header body : String) : Option String :=
     let parts ← TemporalHalfPoint.chunks body
     let p ← TemporalHalfPoint.assemble (parts.toList.map Prod.snd)
     guard (TemporalHalfPoint.check p)
+    return kind
+  | ["temporalRelativeReject"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalRelativeReject.lexAll body | none
+    let p ← TemporalRelativeReject.parse ts
+    guard (TemporalRelativeReject.check p)
     return kind
   | ["temporalPrecision"] => do
     guard (headerOK header)
