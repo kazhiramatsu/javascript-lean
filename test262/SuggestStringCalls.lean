@@ -80,6 +80,7 @@ import Test262RegExpExecMatrix
 import Test262RegExpReplaceCompile
 import Test262RegExpReplaceGetter
 import Test262RegExpFlagSwap
+import Test262RegExpSplitSwap
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -591,6 +592,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := RegExpFlagSwap.lexAll body | none
     let p ← RegExpFlagSwap.parse ts
     guard (RegExpFlagSwap.check p)
+    return kind
+  | ["regExpSplitSwap"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpSplitSwap.lexAll body | none
+    let p ← RegExpSplitSwap.parse ts
+    guard (RegExpSplitSwap.check p)
     return kind
   | _ => none
 

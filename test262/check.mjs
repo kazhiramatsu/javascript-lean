@@ -104,6 +104,7 @@ import { constructorEventsSite } from "./temporal-constructor-events.mjs";
 import { durationTablesSite } from "./temporal-duration-tables.mjs";
 import { roundUnitsSite } from "./temporal-round-units.mjs";
 import { shorthandSite } from "./temporal-shorthand.mjs";
+import { stepRoundSite } from "./temporal-step-round.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -5997,8 +5998,21 @@ const modules = [
   "Test262RegExpFlagSwapInstall", "Test262RegExpFlagSwapWrite", "Test262RegExpFlagSwapFlags",
   "Test262RegExpFlagSwapMiss", "Test262RegExpFlagSwapRun", "Test262RegExpFlagSwapRead",
   "Test262RegExpFlagSwap",
+  "ObjectTemporalStepRoundWidth", "ObjectTemporalStepRoundTime",
+  "ObjectTemporalStepRoundDuration", "Test262TemporalStepRoundOptions",
+  "Test262TemporalStepRoundInput", "Test262TemporalStepRoundCall", "Test262TemporalStepRoundLoop",
+  "Test262TemporalStepRoundRead", "Test262TemporalStepRoundProgram", "Test262TemporalStepRound",
+  "Test262RegExpSplitSwapLimit", "Test262RegExpSplitSwapMethods", "Test262RegExpSplitSwapClone",
+  "Test262RegExpSplitSwapRun", "Test262RegExpSplitSwapRead", "Test262RegExpSplitSwap",
+  "Test262OperatorBoxesDynamicStore", "Test262OperatorBoxesDynamicRun",
+  "Test262OperatorBoxesDynamicLaws", "Test262OperatorBoxesDynamicRead",
+  "Test262OperatorBoxesDynamic",
 ];
 const checks = [
+  "Test262OperatorBoxesDynamicTests",
+  "Test262RegExpSplitSwapAudit", "Test262RegExpSplitSwapBoundary", "Test262RegExpSplitSwapOrdinary",
+  "Test262RegExpSplitSwapWrong",
+  "Test262TemporalStepRoundTests",
   "Test262RegExpFlagSwapAudit", "Test262RegExpFlagSwapBoundary", "Test262RegExpFlagSwapOrdinary",
   "Test262RegExpFlagSwapWrong",
   "Test262BinaryDeliveryTests",
@@ -9001,6 +9015,7 @@ const profiles = {
   operatorHooks: { phase: "positive", template: "OperatorHooks" },
   operatorEval: { phase: "positive", template: "OperatorEval" },
   operatorBoxes: { phase: "positive", template: "OperatorBoxes" },
+  operatorBoxesDynamic: { phase: "positive", template: "OperatorBoxesDynamic" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -9686,6 +9701,8 @@ const profiles = {
   temporalDurationTables: { phase: "positive", template: "TemporalDurationTables" },
   temporalRoundUnits: { phase: "positive", template: "TemporalRoundUnits", includes: ["temporalHelpers.js"] },
   temporalShorthand: { phase: "positive", template: "TemporalShorthand" },
+  temporalStepRoundHelper: { phase: "positive", template: "TemporalStepRoundHelper", includes: ["temporalHelpers.js"] },
+  temporalStepRound: { phase: "positive", template: "TemporalStepRound" },
   temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
   temporalPrecisionCompare: { phase: "positive", template: "TemporalPrecisionCompare", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
@@ -10626,6 +10643,7 @@ const profiles = {
   regExpReplaceCompile: { phase: "positive", template: "RegExpReplaceCompile" },
   regExpReplaceGetter: { phase: "positive", template: "RegExpReplaceGetter" },
   regExpFlagSwap: { phase: "positive", template: "RegExpFlagSwap" },
+  regExpSplitSwap: { phase: "positive", template: "RegExpSplitSwap" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   tailPositionStrict: { phase: "positive", template: "TailPositionStrict", includes: ["tcoHelper.js"] },
@@ -12116,6 +12134,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/staging/sm/RegExp/split-limit.js","regExpSplitSwap"],
   ["test/staging/sm/RegExp/replace-global-unicode.js","regExpFlagSwap"],
   ["test/staging/sm/RegExp/replace-compile-elembase.js","regExpReplaceGetter"],
   ["test/staging/sm/RegExp/replace-compile.js","regExpReplaceCompile"],
@@ -12737,6 +12756,7 @@ const integrityTargets = new Map([
 ]);
 const integrityProfiles = new Set(integrityTargets.values());
 const patternFeatures = new Map([
+  ["regExpSplitSwap",[]],
   ["regExpFlagSwap",[]],
   ["regExpReplaceGetter",[]],
   ["regExpReplaceCompile",[]],
@@ -15476,6 +15496,7 @@ export function selectorFor(kind) {
   if (kind === "temporalDurationTables" || kind === "temporalDurationTablesHelper") return "test262/SuggestPrecision.lean";
   if (kind === "temporalRoundUnits") return "test262/SuggestPrecision.lean";
   if (kind === "temporalShorthand") return "test262/SuggestPrecision.lean";
+  if (kind === "temporalStepRound" || kind === "temporalStepRoundHelper") return "test262/SuggestPrecision.lean";
   if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPrecisionCompare" || kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
@@ -15552,6 +15573,7 @@ export function selectorFor(kind) {
   if (kind === "operatorHooks") return "test262/SuggestScalar.lean";
   if (["operatorEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (kind === "operatorBoxes") return "test262/SuggestScalar.lean";
+  if (["operatorBoxesDynamic"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";
@@ -18047,6 +18069,12 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     }
     if (shorthandSite(row.path)) {
       const {profile} = shorthandSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (stepRoundSite(row.path)) {
+      const {profile} = stepRoundSite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;

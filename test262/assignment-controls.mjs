@@ -759,6 +759,7 @@ export function compareAssignments(harness) {
     ["RegExpReplaceCompile",3,3,false],
     ["RegExpReplaceGetter",3,3,false],
     ["RegExpFlagSwap",3,3,false],
+    ["RegExpSplitSwap",4,3,false],
     ["DescriptorDiagnostic",2,2,"properties"],
   ]) {
     for (const [suffix, total, valid, include = helper] of [

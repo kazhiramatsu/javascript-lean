@@ -53721,5 +53721,40 @@
   ],
   "regExpFlagSwap": [
     "test/staging/sm/RegExp/replace-global-unicode.js"
+  ],
+  "temporalStepRound": [
+    "test/built-ins/Temporal/Instant/prototype/round/rounding-direction.js",
+    "test/built-ins/Temporal/Instant/prototype/round/roundingincrement-non-integer.js",
+    "test/built-ins/Temporal/Instant/prototype/round/roundingincrement-undefined.js",
+    "test/built-ins/Temporal/Instant/prototype/round/roundingmode-undefined.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/round/negative-epochnanoseconds.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/round/rounding-direction.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/round/roundingincrement-non-integer.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/round/roundingincrement-undefined.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/round/roundingmode-undefined.js"
+  ],
+  "temporalStepRoundHelper": [
+    "test/built-ins/Temporal/Duration/prototype/round/roundingincrement-undefined.js",
+    "test/built-ins/Temporal/Duration/prototype/round/roundingmode-undefined.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/round/rounding-direction.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/round/roundingincrement-non-integer.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/round/roundingincrement-one-day.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/round/roundingincrement-undefined.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/round/roundingmode-basic.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/round/roundingmode-undefined.js",
+    "test/built-ins/Temporal/PlainTime/prototype/round/roundingincrement-hours.js",
+    "test/built-ins/Temporal/PlainTime/prototype/round/roundingincrement-microseconds.js",
+    "test/built-ins/Temporal/PlainTime/prototype/round/roundingincrement-milliseconds.js",
+    "test/built-ins/Temporal/PlainTime/prototype/round/roundingincrement-minutes.js",
+    "test/built-ins/Temporal/PlainTime/prototype/round/roundingincrement-nanoseconds.js",
+    "test/built-ins/Temporal/PlainTime/prototype/round/roundingincrement-non-integer.js",
+    "test/built-ins/Temporal/PlainTime/prototype/round/roundingincrement-seconds.js",
+    "test/built-ins/Temporal/PlainTime/prototype/round/roundingincrement-undefined.js"
+  ],
+  "regExpSplitSwap": [
+    "test/staging/sm/RegExp/split-limit.js"
+  ],
+  "operatorBoxesDynamic": [
+    "test/language/expressions/logical-not/S9.2_A6_T2.js"
   ]
 }
