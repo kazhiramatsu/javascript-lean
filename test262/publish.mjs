@@ -184,6 +184,11 @@ export function markdown(summary, series, pages) {
       " variants) use [catalog data](../../test262/README.md#catalog-data). " +
       "These depend on the advertised identifiers, the services that accept them and the pinned helper data.", "",
     ] : []),
+    ...(summary.preferenceSupport?.files ? [
+      "**" + format(summary.preferenceSupport.files) + " files** (" + format(summary.preferenceSupport.variants) +
+      " variants) require [optional Intl.Locale preferences](../../lean/Test262IntlPreference.lean). " +
+      "The host checks the case order or numeric getter and preservation of its extension before running each Script.", "",
+    ] : []),
     ...(summary.constructorLocaleData?.files ? [
       "**" + format(summary.constructorLocaleData.files) + " files** (" + format(summary.constructorLocaleData.variants) +
       " variants) check [constructor locale lists](../../lean/Test262IntlConstructorLocales.lean). " +

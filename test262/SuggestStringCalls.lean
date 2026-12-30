@@ -45,6 +45,7 @@ import Test262StringGetMethod
 import Test262StringNormalMethod
 import Test262StringNormalArgument
 import Test262StringIntrinsicCall
+import Test262StringProtocolOverride
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -347,6 +348,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := StringIntrinsicCall.lexAll body | none
     let p ← StringIntrinsicCall.parse ts
     guard (StringIntrinsicCall.check p)
+    return kind
+  | ["stringProtocolOverride"] => do
+    guard (headerOK header)
+    let .ok ts := StringProtocolOverride.lexAll body | none
+    let p ← StringProtocolOverride.parse ts
+    guard (StringProtocolOverride.check p)
     return kind
   | _ => none
 
