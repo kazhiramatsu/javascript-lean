@@ -146,12 +146,37 @@ function object(ctx,x,expected,path,proto=ctx.Object.prototype) {
 export function traceDurationPattern(ctx,script,path,parts,compare) {
   const p=durationPatternPlan(path,parts);
   const resolved=checkDurationPattern(ctx,path,p.options,p.duration);
-  const rows=events(resolved,p.duration);
+  return traceDurationCases(ctx,script,path,[{...p,resolved}],parts,compare);
+}
+
+// Each record specifies one complete assertion group. The default is to
+// construct a fresh DurationFormat. A reuse must target the current instance.
+export function traceDurationCases(ctx,script,path,sequence,parts=false,compare=undefined) {
+  assert.ok(sequence.length>0 && !sequence[0].reuse,path);
   const DF=ctx.Intl.DurationFormat,NF=ctx.Intl.NumberFormat,LF=ctx.Intl.ListFormat;
   const undo=[], groups=[], seen=new Set();
   const hook=(obj,k,traps)=>hookNumberUnit(undo,obj,k,traps,path);
   let df,duration,nf,lf,expected,actual,flattened,strings,checks;
-  let phase="construct", cursor=0, count=0;
+  const argumentsByModel=new Map();
+  const observeArgument=(item,model)=>{
+    object(ctx,item,model,path);
+    if(argumentsByModel.has(model)) assert.equal(item,argumentsByModel.get(model),path);
+    else {
+      assert.ok(!seen.has(item),path);
+      seen.add(item);
+      argumentsByModel.set(model,item);
+    }
+  };
+  let p,resolved,rows,cursor,done,phase,round=0,count=0;
+  const start=()=>{
+    p=sequence[round];resolved=p.resolved;
+    groups.length=0;
+    rows=p.empty?[]:events(resolved,p.helper??p.duration);
+    cursor=0;done=0;
+    expected=p.empty?"":undefined;
+    phase=p.reuse?(p.empty?"actual":"helper"):"construct";
+  };
+  start();
   const afterNumber=()=>cursor<rows.length?"number":"list";
   const fresh=(v,proto)=>{
     assert.equal(Object.getPrototypeOf(v),proto,path);
@@ -175,7 +200,7 @@ export function traceDurationPattern(ctx,script,path,parts,compare) {
         df=Reflect.construct(fn,args,target);
         fresh(df,DF.prototype);
         if(args.length===2) assert.deepEqual(reads,allGets,path);
-        phase="helper";
+        phase=p.empty?"actual":"helper";
         return df;
       }
     });
@@ -185,7 +210,7 @@ export function traceDurationPattern(ctx,script,path,parts,compare) {
         assert.equal(args.length,2,path);
         assert.equal(args[0],df,path);
         duration=args[1];
-        object(ctx,duration,p.duration,path);
+        observeArgument(duration,p.helper??p.duration);
         phase="resolve";
         expected=Reflect.apply(fn,self,args);
         assert.equal(phase,"flatten",path);
@@ -285,35 +310,52 @@ export function traceDurationPattern(ctx,script,path,parts,compare) {
         assert.equal(phase,"actual",path);
         assert.equal(self,df,path);
         assert.equal(args.length,1,path);
-        assert.equal(args[0],duration,path);
-        const watched=watchDurationBag(ctx,path,duration,p.duration);
+        observeArgument(args[0],p.duration);
+        const watched=watchDurationBag(ctx,path,args[0],p.duration);
         actual=Reflect.apply(fn,self,[watched.proxy]);
         watched.readThrough();
         if(parts) checks=compare.actual(ctx,actual,expected,flattened,p,path);
         else {
           assert.equal(typeof actual,"string",path);
-          const msg=(p.negative?"":"Assert ")+"DurationFormat format output using "+p.label+" style option";
+          const msg=p.message??((p.negative?"":"Assert ")+"DurationFormat format output using "+p.label+" style option");
           checks=[[expected,expected,msg]];
           assert.equal(actual,expected,path);
         }
-        phase="assert";
+        phase=p.json?"stringify":"assert";
         return actual;
+      }
+    });
+    if(sequence.some(q=>q.json)) hook(ctx.JSON,"stringify",{
+      apply(fn,self,args) {
+        assert.equal(phase,"stringify",path);
+        assert.equal(self,ctx.JSON,path);
+        assert.equal(args.length,1,path);
+        assert.equal(args[0],argumentsByModel.get(p.duration),path);
+        const result=Reflect.apply(fn,self,args);
+        assert.equal(result,JSON.stringify(p.duration),path);
+        phase="assert";
+        return result;
       }
     });
     hook(ctx.assert,"sameValue",{
       apply(fn,self,args) {
         assert.equal(phase,"assert",path);
         assert.equal(self,ctx.assert,path);
-        assert.deepEqual(Array.from(args),checks[count],path);
+        assert.deepEqual(Array.from(args),checks[done],path);
         const result=Reflect.apply(fn,self,args);
-        if(++count===checks.length) phase="done";
+        ++count;
+        if(++done===checks.length) {
+          assert.equal(cursor,rows.length,path);
+          if(++round<sequence.length) start();
+          else phase="done";
+        }
         return result;
       }
     });
     assert.equal(script.runInContext(ctx,{timeout:3000}),undefined,path);
     assert.equal(phase,"done",path);
-    assert.equal(cursor,rows.length,path);
-    assert.equal(count,checks.length,path);
+    assert.equal(round,sequence.length,path);
+    assert.equal(done,checks.length,path);
     return count;
   } finally {
     for(const restore of undo) restore();
