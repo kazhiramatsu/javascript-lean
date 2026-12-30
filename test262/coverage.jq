@@ -2,11 +2,12 @@
 # Every group runs against the same receipt and must succeed.
 def summaryAndTools:
   def temporalGroup:
-    startswith("temporal") or . == "intlDurationTemporal" or . == "intlDateKind" or . == "intlDateZoned" or . == "intlDurationTemporalParts";
+    startswith("temporal") or . == "intlDurationTemporal" or . == "intlDateKind" or . == "intlDateZoned" or . == "intlDatePlainParts" or . == "intlDatePlainText" or . == "intlDurationTemporalParts";
   def temporalProgram:
     startswith("test/built-ins/Temporal/") or startswith("test/intl402/Temporal/") or startswith("test/built-ins/Date/prototype/toTemporalInstant/") or
     test("^test/intl402/DateTimeFormat/prototype/(formatRange|formatRangeToParts)/(fails-on-distinct-temporal-types|to-datetime-formattable-with-different-arg-kinds)[.]js$") or
     test("^test/intl402/DateTimeFormat/prototype/(format|formatToParts|formatRange|formatRangeToParts)/temporal-zoneddatetime-not-supported[.]js$") or
+    test("^test/intl402/DateTimeFormat/prototype/(format|formatToParts|formatRange|formatRangeToParts)/temporal-plain(date|datetime|time|monthday|yearmonth)-formatting-timezonename[.]js$") or
     test("^test/intl402/DurationFormat/prototype/(format|formatToParts)/(taint-temporal-duration-prototype|temporal-duration-(object|string)-arg)[.]js$");
   .schema == "js-lean.test262/1" and .ok and .threads == 1
   and .lean == "4.37.1" and .node == "v25.2.1"
@@ -88,6 +89,8 @@ def summaryAndTools:
   and .summary.dateKind.files == .profiles.intlDateKind.files
   and .summary.dateZoned == {files:4,variants:8}
   and .summary.dateZoned.files == .profiles.intlDateZoned.files
+  and .summary.datePlain == {files:20,variants:40}
+  and .summary.datePlain.files == (.profiles.intlDatePlainParts.files + .profiles.intlDatePlainText.files)
   and .summary.durationDigital == {files:4,variants:8}
   and .summary.durationDigital == (.profiles.intlDurationDigital | {files,variants})
   and .summary.numeralData == {files:6,variants:12}
@@ -1712,6 +1715,8 @@ def functionsAndEnvironments:
   and .profiles.intlDurationComponents.files >= 4 and .profiles.intlDurationComponents.variants == 2 * .profiles.intlDurationComponents.files
   and .profiles.intlDateKind.files >= 4 and .profiles.intlDateKind.variants == 2 * .profiles.intlDateKind.files
   and .profiles.intlDateZoned.files >= 4 and .profiles.intlDateZoned.variants == 2 * .profiles.intlDateZoned.files
+  and .profiles.intlDatePlainParts.files >= 10 and .profiles.intlDatePlainParts.variants == 2 * .profiles.intlDatePlainParts.files
+  and .profiles.intlDatePlainText.files >= 10 and .profiles.intlDatePlainText.variants == 2 * .profiles.intlDatePlainText.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files

@@ -276,6 +276,7 @@ const groups = {
   ReplayIntlDurationComponents: ["IntlDurationComponents"],
   ReplayIntlDateKind: ["IntlDateKind"],
   ReplayIntlDateZoned: ["IntlDateZoned"],
+  ReplayIntlDatePlain: ["IntlDatePlainParts","IntlDatePlainText"],
   ReplayIntl: ["IntlBound", "IntlBuiltinHelper", "IntlParent", "IntlBuiltin", "IntlBrand", "IntlGetter", "IntlSurface", "IntlProperty"],
   ReplayTemporalNow: ["TemporalClock", "TemporalRegion", "TemporalOverride", "TemporalZoneWrong", "TemporalZone", "TemporalNow"],
   ReplayTemporalDay: ["TemporalDay"],
