@@ -75,6 +75,7 @@ import { timeRetrySite } from "./temporal-time-retry.mjs";
 import { transferSite } from "./temporal-transfer.mjs";
 import { zoneBagSite } from "./temporal-zone-bag.mjs";
 import { timeDesignatorSite } from "./temporal-time-designator.mjs";
+import { calendarInputSite } from "./temporal-calendar-input.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -5492,8 +5493,18 @@ const modules = [
   "Test262StringBoundSplitTarget", "Test262StringBoundSplitResult", "Test262StringBoundSplitObserve",
   "Test262StringBoundSplitRun", "Test262StringBoundSplitSyntax", "Test262StringBoundSplitRead",
   "Test262StringBoundSplit",
+  "ObjectTemporalCalendarInputConvert", "Test262TemporalCalendarInputSyntax",
+  "Test262TemporalCalendarInputRealm", "Test262TemporalCalendarInputResult",
+  "Test262TemporalCalendarInputCall", "Test262TemporalCalendarInputLoop",
+  "Test262TemporalCalendarInputValues", "Test262TemporalCalendarInputDefault",
+  "Test262TemporalCalendarInputSpread", "Test262TemporalCalendarInputRun",
+  "Test262TemporalCalendarInputParser", "Test262TemporalCalendarInputRead",
+  "Test262TemporalCalendarInput",
+  "Test262HashbangFunctionBase", "Test262HashbangFunctionRealm", "Test262HashbangFunction",
 ];
 const checks = [
+  "Test262HashbangFunctionTests",
+  "Test262TemporalCalendarInputTests",
   "Test262StringBoundSplitAudit", "Test262StringBoundSplitBoundary",
   "Test262StringBoundSplitOrdinary", "Test262StringBoundSplitWrong",
   "Test262HashbangEvalTests",
@@ -8247,6 +8258,7 @@ const profiles = {
   lineEval: { phase: "positive", template: "LineEval" },
   hashbangScript: { phase: "positive", template: "HashbangScript" },
   hashbangEval: { phase: "positive", template: "HashbangEval" },
+  hashbangFunction: { phase: "positive", template: "HashbangFunction" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -8905,6 +8917,7 @@ const profiles = {
   temporalZoneBag: { phase: "positive", template: "TemporalZoneBag" },
   temporalTimeDesignatorHelper: { phase: "positive", template: "TemporalTimeDesignatorHelper", includes: ["temporalHelpers.js"] },
   temporalTimeDesignator: { phase: "positive", template: "TemporalTimeDesignator" },
+  temporalCalendarInput: { phase: "positive", template: "TemporalCalendarInput" },
   temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
   temporalPrecisionCompare: { phase: "positive", template: "TemporalPrecisionCompare", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
@@ -13848,6 +13861,7 @@ export function selectorFor(kind) {
   if (kind === "temporalTransfer") return "test262/SuggestPrecision.lean";
   if (kind === "temporalZoneBag") return "test262/SuggestPrecision.lean";
   if (kind === "temporalTimeDesignator" || kind === "temporalTimeDesignatorHelper") return "test262/SuggestPrecision.lean";
+  if (kind === "temporalCalendarInput") return "test262/SuggestPrecision.lean";
   if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPrecisionCompare" || kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
@@ -13883,6 +13897,7 @@ export function selectorFor(kind) {
   if (["lineEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (kind === "hashbangScript") return "test262/SuggestScalar.lean";
   if (["hashbangEval"].includes(kind)) return "test262/SuggestScalar.lean";
+  if (["hashbangFunction"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";
@@ -16183,6 +16198,12 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     }
     if (timeDesignatorSite(row.path)) {
       const {profile} = timeDesignatorSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (calendarInputSite(row.path)) {
+      const {profile} = calendarInputSite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;
