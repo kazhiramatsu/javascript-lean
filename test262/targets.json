@@ -53536,5 +53536,16 @@
   ],
   "regExpIndexCounter": [
     "test/staging/sm/RegExp/exec-lastIndex-ToInteger.js"
+  ],
+  "intlDigitReads": [
+    "test/intl402/NumberFormat/default-minimum-singificant-digits.js",
+    "test/intl402/NumberFormat/fraction-digit-options-read-once.js",
+    "test/intl402/NumberFormat/significant-digits-options-get-sequence.js"
+  ],
+  "temporalConstructorEvents": [
+    "test/built-ins/Temporal/PlainDateTime/order-of-operations.js"
+  ],
+  "regExpCompileCommit": [
+    "test/staging/sm/RegExp/compile-lastIndex.js"
   ]
 }

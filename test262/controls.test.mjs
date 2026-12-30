@@ -21,6 +21,7 @@ import { disposeDifference, disposeFailure } from "./async-dispose.mjs";
 import { evalDifferences, evalMissingThrow } from "./eval-arguments.mjs";
 import { evalSpreadPath, validateEvalSpread } from "./call-eval-spread.mjs";
 import { regionPaths, regionProfile, validateRegionArgs } from "./species-region.mjs";
+import { tailPositionPaths, validateTailPosition } from "./tail-position.mjs";
 import { callTailPaths, validateCallTail } from "./call-tail.mjs";
 import { tailPaths, templateTailProfile, validateTemplateTail, stageTailHelper } from "./template-tail.mjs";
 import { datePaths, validateDate, checkDateTrace } from "./date-reentry.mjs";
@@ -2158,6 +2159,32 @@ test("a direct eval scope mismatch requires the exact spread argument and both m
   assert.deepEqual(summary.divergences,{files:1,variants:2});
   assert.equal(summary.totals.proved,0);
   assert.match(differences(summary,rows),/Direct eval with a final spread/);
+});
+
+test("strict tail positions require the pinned helper, source and feature flags", () => {
+  const profile = "tailPositionStrict";
+  const paths = tailPositionPaths(profile);
+  assert.equal(paths.length,26);
+  assert.equal(new Set(paths).size,26);
+  const path = "test/language/expressions/coalesce/tco-pos-null.js";
+  const item = {...row,path,sha256:"ec25ce2e585ccff5748b586fd0cb859676af661166df79f49f083b75ab381488",
+    flags:["onlyStrict"],modes:["strict"],includes:["tcoHelper.js"],
+    features:["tail-call-optimization","coalesce-expression"],harness:["assert.js","sta.js","tcoHelper.js"]};
+  validateTailPosition(item,profile);
+  for (const change of [{flags:[]},{modes:["sloppy"]},{harness:[]},{includes:[]},
+    {sha256:"0".repeat(64)},{features:["tail-call-optimization"]}]) {
+    assert.throws(() => validateTailPosition({...item,...change},profile));
+  }
+  assert.throws(() => validateTailPosition(item,"callTailStrict"));
+  const inventory = {...corpus,files:new Map([[path,item]])};
+  const entry = {...proof,path,profile,sha256:item.sha256,modes:item.modes};
+  assert.throws(() => coverage(inventory,[entry]),/unexpected credit/);
+  const {summary,rows} = coverage(inventory,[],[entry]);
+  assert.equal(summary.totals.proved,0);
+  assert.deepEqual(summary.divergences,{files:1,variants:1});
+  const report = differences(summary,rows);
+  assert.match(report,/Maximum call stack size exceeded/);
+  assert.equal(report.split(path + ")").length,2);
 });
 
 test("ordinary tail calls keep the strict and sloppy disagreements separate", () => {

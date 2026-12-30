@@ -87,6 +87,7 @@ import Test262AnnexEscape
 import Test262AnnexEscapeScalar
 import Test262AnnexEscapeSurface
 import Test262AnnexEscapeHooks
+import Test262TailPosition
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -185,6 +186,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := MathHalf.lex body | none
     let p ← MathHalf.parse ts
     guard (MathHalf.approved p)
+    return kind
+  | ["tailPositionStrict"] => do
+    guard (headerOK header)
+    let .ok ts := TailPosition.lex body | none
+    let p ← TailPosition.parse ts
+    guard (TailPosition.succeeds true p)
     return kind
   | ["globalVisibility"] => do
     guard (headerOK header)

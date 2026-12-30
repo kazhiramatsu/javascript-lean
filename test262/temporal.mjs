@@ -67,6 +67,7 @@ import { durationEventsSite, observeDurationEvents } from "./temporal-duration-e
 import { differenceEventsSite, observeDifferenceEvents } from "./temporal-difference-events.mjs";
 import { composeEventsSite, observeComposeEvents } from "./temporal-compose-events.mjs";
 import { zonedEventsSite, observeZonedEvents } from "./temporal-zoned-events.mjs";
+import { constructorEventsSite, observeConstructorEvents } from "./temporal-constructor-events.mjs";
 import { precisionSite, observePrecision } from "./temporal-precision.mjs";
 import { durationOperandSite, observeDurationOperand } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite, observeFractionalFields } from "./temporal-fractional-fields.mjs";
@@ -162,6 +163,7 @@ const profiles = {
   temporalDifferenceEvents: ["compareArray.js","temporalHelpers.js"],
   temporalComposeEvents: ["compareArray.js","temporalHelpers.js"],
   temporalZonedEvents: ["compareArray.js","temporalHelpers.js"],
+  temporalConstructorEvents: ["compareArray.js","temporalHelpers.js"],
   temporalPrecision: [],
   temporalPrecisionHelper: ["temporalHelpers.js"],
   temporalPrecisionCompare: ["compareArray.js","temporalHelpers.js"],
@@ -403,6 +405,10 @@ export function temporalMetadata(row,profile) {
     assert.deepEqual(row.features,site.features,path);
   } else if (zonedEventsSite(path) || profile === "temporalZonedEvents") {
     const site = zonedEventsSite(path);
+    assert.equal(site?.profile,profile,path);
+    assert.deepEqual(row.features,site.features,path);
+  } else if (constructorEventsSite(path) || profile === "temporalConstructorEvents") {
+    const site = constructorEventsSite(path);
     assert.equal(site?.profile,profile,path);
     assert.deepEqual(row.features,site.features,path);
   } else if (precisionSite(path) || profile === "temporalPrecisionCompare" || profile === "temporalPrecision" || profile === "temporalPrecisionHelper") {
@@ -781,6 +787,7 @@ if (process.argv[1] === entry) {
           if (item.profile === "temporalDifferenceEvents") observeDifferenceEvents(row,script,initialized(row));
           if (item.profile === "temporalComposeEvents") observeComposeEvents(row,script,initialized(row));
           if (item.profile === "temporalZonedEvents") observeZonedEvents(row,script,initialized(row));
+          if (item.profile === "temporalConstructorEvents") observeConstructorEvents(row,script,initialized(row));
           if (item.profile === "temporalUnitOrder") observeUnitOrder(row,script,initialized(row));
           if (["temporalPrecision","temporalPrecisionHelper","temporalPrecisionCompare"].includes(item.profile))
             observePrecision(row,script,initialized(row));

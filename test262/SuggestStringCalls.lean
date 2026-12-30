@@ -72,6 +72,7 @@ import Test262RegExpExecFallback
 import Test262RegExpExecIdentity
 import Test262RegExpFrozen
 import Test262RegExpIndexCounter
+import Test262RegExpCompileCommit
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -535,6 +536,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := RegExpIndexCounter.lexAll body | none
     let p ← RegExpIndexCounter.parse ts
     guard (RegExpIndexCounter.check p)
+    return kind
+  | ["regExpCompileCommit"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpCompileCommit.lexAll body | none
+    let p ← RegExpCompileCommit.parse ts
+    guard (RegExpCompileCommit.check p)
     return kind
   | _ => none
 
