@@ -352,6 +352,12 @@ export function markdown(summary, series, pages) {
       "**" + format(summary.localeDirection.files) + " files** (" + format(summary.localeDirection.variants) +
       " variants) check script direction and maximization assuming the indicated CLDR 48 script metadata and absence of a likely-subtag mapping for the long language tag.", "",
     ] : []),
+    ...(summary.localeLookup?.files ? [
+      "**" + format(summary.localeLookup.files) + " files** (" + format(summary.localeLookup.variants) +
+      " variants) depend on the locale data used for fallback and collation. A preflight checks the " +
+      "required prefix or best-fit matches and data rows. Ordering of the collation list is proved for " +
+      "arbitrary permitted data and is excluded from this count.", "",
+    ] : []),
     ...(summary.durationDigital?.files ? [
       "**" + format(summary.durationDigital.files) + " files** (" + format(summary.durationDigital.variants) +
       " variants) assume en with Latin digits, unpadded hours, a colon separator, short day labels and the two-element unit pattern.", "",
