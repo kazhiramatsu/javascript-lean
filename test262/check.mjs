@@ -5551,8 +5551,15 @@ const modules = [
   "Test262IntlRelativeCtor", "Test262IntlRelativeInput", "Test262IntlRelativeCoerce",
   "Test262IntlRelativeCalls", "Test262IntlRelativeRejectRead", "Test262IntlRelativeRejectProof",
   "Test262IntlRelativeRejectRun", "Test262IntlRelative",
+  "ObjectRegExpMeasuredAtoms", "ObjectRegExpMeasuredMatcher", "ObjectRegExpMeasuredSearch",
+  "ObjectRegExpMeasuredIndices", "ObjectRegExpMeasuredExec", "Test262RegExpMeasuredSyntax",
+  "Test262RegExpMeasuredPattern", "Test262RegExpMeasuredRealm", "Test262RegExpMeasuredCall",
+  "Test262RegExpMeasuredObservation", "Test262RegExpMeasuredRun", "Test262RegExpMeasuredTerms",
+  "Test262RegExpMeasuredRead", "Test262RegExpMeasured",
 ];
 const checks = [
+  "Test262RegExpMeasuredAudit", "Test262RegExpMeasuredBoundary", "Test262RegExpMeasuredOrdinary",
+  "Test262RegExpMeasuredWrong",
   "Test262IntlRelativeTests",
   "Test262GlobalHelperTests",
   "Test262TemporalValueOfTests",
@@ -9855,6 +9862,7 @@ const profiles = {
   regExpCharacterClasses: { phase: "positive", template: "RegExpCharacterClasses", includes: ["regExpUtils.js"] },
   regExpDirectional: { phase: "positive", template: "RegExpDirectional", includes: ["compareArray.js"] },
   regExpDirectionalVar: { phase: "positive", template: "RegExpDirectionalVar", includes: ["compareArray.js"] },
+  regExpMeasured: { phase: "positive", template: "RegExpMeasured", includes: ["compareArray.js"] },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -11000,6 +11008,8 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/RegExp/named-groups/duplicate-names-exec.js","regExpMeasured"],
+  ["test/built-ins/RegExp/named-groups/duplicate-names-match.js","regExpMeasured"],
   ["test/built-ins/RegExp/lookBehind/captures.js","regExpDirectionalVar"],
   ["test/built-ins/RegExp/lookBehind/sticky.js","regExpDirectionalVar"],
   ["test/built-ins/RegExp/lookBehind/alternations.js","regExpDirectional"],
@@ -11550,6 +11560,12 @@ const integrityTargets = new Map([
   ["test/built-ins/Object/defineProperty/symbol-data-property-writable.js","descriptorSymbol"],
 ]);
 const integrityProfiles = new Set(integrityTargets.values());
+const patternFeatures = new Map([
+  ["regExpMeasured",["regexp-duplicate-named-groups"]],
+  ["regExpCharacterClasses",["String.fromCodePoint"]],
+  ["regExpDirectional",["regexp-lookbehind"]],
+  ["regExpDirectionalVar",["regexp-lookbehind"]],
+]);
 const exactJSONTargets = new Map([
   ["test/built-ins/JSON/stringify/replacer-function-arguments.js","jsonReplacerArguments"],
   ["test/built-ins/JSON/stringify/replacer-function-tojson.js","jsonReplacerAppend"],
@@ -11660,13 +11676,9 @@ export function route(row, profile) {
       const flags = ["generatorFrozenStrict"].includes(profile) ? ["onlyStrict"] : ["noStrict"];
       assert.deepEqual(row.flags,flags,row.path);
       assert.deepEqual(row.modes,modes(flags),row.path);
-    } else if (profile === "regExpDirectional" || profile === "regExpDirectionalVar") {
-      assert.deepEqual(row.flags,[],row.path);
-      assert.deepEqual(row.features,["regexp-lookbehind"],row.path);
-      assert.deepEqual(row.modes,["sloppy","strict"],row.path);
-    } else if (profile === "regExpCharacterClasses") {
-      assert.deepEqual(row.flags,["generated"],row.path);
-      assert.deepEqual(row.features,["String.fromCodePoint"],row.path);
+    } else if (patternFeatures.has(profile)) {
+      assert.deepEqual(row.flags,profile === "regExpCharacterClasses" ? ["generated"] : [],row.path);
+      assert.deepEqual(row.features,patternFeatures.get(profile),row.path);
       assert.deepEqual(row.modes,["sloppy","strict"],row.path);
     } else if (profile === "stringReplaceThis" || profile === "yieldWith") {
       assert.deepEqual(row.flags,["noStrict"],row.path);
@@ -14147,8 +14159,7 @@ export function selectorFor(kind) {
   if (["generatorAwait","generatorYieldGlobal"].includes(kind)) return "test262/SuggestYieldSteps.lean";
   if (["generatorGoal","generatorGoalIntrinsic"].includes(kind)) return "test262/SuggestYieldSteps.lean";
   if (integrityProfiles.has(kind) || kind.startsWith("descriptorSymbol/")) {
-    if (kind.startsWith("string") || kind === "regExpCharacterClasses" ||
-        kind === "regExpDirectional" || kind === "regExpDirectionalVar") return "test262/SuggestStringCalls.lean";
+    if (kind.startsWith("string") || patternFeatures.has(kind)) return "test262/SuggestStringCalls.lean";
     if (kind.startsWith("date") || kind.startsWith("temporalDate")) return "test262/SuggestDateCases.lean";
     if (kind.startsWith("proxy")) return "test262/SuggestProxyCases.lean";
     return "test262/SuggestIntegrity.lean";

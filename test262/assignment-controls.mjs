@@ -720,6 +720,7 @@ export function compareAssignments(harness) {
     ["RegExpCharacterClasses",6,4,"regexp"],
     ["RegExpDirectional",10,5,"true"],
     ["RegExpDirectionalVar",5,3,"true"],
+    ["RegExpMeasured",10,4,"true"],
     ["DescriptorDiagnostic",2,2,"properties"],
   ]) {
     for (const [suffix, total, valid, include = helper] of [

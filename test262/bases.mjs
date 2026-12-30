@@ -1891,6 +1891,7 @@ const groups = {
   ReplayRegExpCharacterClasses: ["RegExpCharacterClasses"],
   ReplayRegExpDirectional: ["RegExpDirectional"],
   ReplayRegExpDirectionalVar: ["RegExpDirectionalVar"],
+  ReplayRegExpMeasured: ["RegExpMeasured"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
