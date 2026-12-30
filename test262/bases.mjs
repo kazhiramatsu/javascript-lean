@@ -195,6 +195,7 @@ const groups = {
   ReplayIntlAvailable: ["IntlAvailable","IntlAvailableHelper"],
   ReplayIntlSupportedShape: ["IntlSupportedShape","IntlSupportedSpecific"],
   ReplayIntlDigitOptions: ["IntlDigitOptions"],
+  ReplayIntlDigitReads: ["IntlDigitReads"],
   ReplayIntl: ["IntlBound", "IntlBuiltinHelper", "IntlParent", "IntlBuiltin", "IntlBrand", "IntlGetter", "IntlSurface", "IntlProperty"],
   ReplayTemporalNow: ["TemporalClock", "TemporalRegion", "TemporalOverride", "TemporalZoneWrong", "TemporalZone", "TemporalNow"],
   ReplayTemporalDay: ["TemporalDay"],
@@ -277,6 +278,7 @@ const groups = {
   ReplayTemporalDifferenceEvents: ["TemporalDifferenceEvents"],
   ReplayTemporalComposeEvents: ["TemporalComposeEvents"],
   ReplayTemporalZonedEvents: ["TemporalZonedEvents"],
+  ReplayTemporalConstructorEvents: ["TemporalConstructorEvents"],
   ReplayTemporalPrecision: ["TemporalPrecision","TemporalPrecisionHelper","TemporalPrecisionCompare"],
   ReplayGlobalVisibility: ["GlobalVisibility","GlobalVisibilityEval"],
   ReplayIteratorZipBasic: ["IteratorZipBasic"],
@@ -587,6 +589,7 @@ const groups = {
   ReplayCallCapture: [
     "CallCapture",
   ],
+  ReplayTailPosition: ["TailPositionStrict"],
   ReplayCallTail: ["CallTailStrict", "CallTailSloppy"],
   ReplayCallBase: [
     "CallBaseSloppy",
@@ -1996,6 +1999,7 @@ const groups = {
   ReplayRegExpExecIdentity: ["RegExpExecIdentity"],
   ReplayRegExpFrozen: ["RegExpFrozen"],
   ReplayRegExpIndexCounter: ["RegExpIndexCounter"],
+  ReplayRegExpCompileCommit: ["RegExpCompileCommit"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

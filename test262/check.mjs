@@ -100,6 +100,7 @@ import { durationEventsSite } from "./temporal-duration-events.mjs";
 import { differenceEventsSite } from "./temporal-difference-events.mjs";
 import { composeEventsSite } from "./temporal-compose-events.mjs";
 import { zonedEventsSite } from "./temporal-zoned-events.mjs";
+import { constructorEventsSite } from "./temporal-constructor-events.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -326,10 +327,12 @@ import { traceIntlDateErrors } from "./intl-date-errors.mjs";
 import { availabilityMetadata, preflightIntlAvailable, traceIntlAvailable } from "./intl-available.mjs";
 import { preflightIntlSupportedShape, traceIntlSupportedShape } from "./intl-supported-shape.mjs";
 import { traceIntlDigitOptions } from "./intl-digit-options.mjs";
+import { traceIntlDigitReads } from "./intl-digit-reads.mjs";
 import { traceIntlBrand } from "./intl-brand.mjs";
 import { splitPowers, requireSplitPowers } from "./string-split-power.mjs";
 import { searchPowers, requirePower } from "./search-power.mjs";
 import { publicationProfile, publicationPaths, publicationPath, validatePublication, observePublication } from "./eval-publication.mjs";
+import { tailPositionPath, tailPositionProfile, validateTailPosition, tailPositionPaths, observeTailPositionDifference } from "./tail-position.mjs";
 import { callTailProfile, callTailPath, callTailPaths, validateCallTail, observeCallTailDifference } from "./call-tail.mjs";
 import { dateConstants, stageDateConstants, relativeDate, stageRelativeDate } from "./date-constants.mjs";
 import { templateTailProfile, tailPaths, tailPath, validateTemplateTail, stageTailHelper, observeTailDifference } from "./template-tail.mjs";
@@ -5906,8 +5909,26 @@ const modules = [
   "Test262RegExpIndexCounterUpdate", "Test262RegExpIndexCounterValue",
   "Test262RegExpIndexCounterRealm", "Test262RegExpIndexCounterStep", "Test262RegExpIndexCounterRun",
   "Test262RegExpIndexCounterScan", "Test262RegExpIndexCounterRead", "Test262RegExpIndexCounter",
+  "ObjectIntlDigitsSequence", "ObjectIntlDigitsGetters", "ObjectIntlDigitsGetterEffects",
+  "Test262IntlDigitReadsMethod", "Test262IntlDigitReadsSyntax", "Test262IntlDigitReadsRead",
+  "Test262IntlDigitReadsRun", "Test262IntlDigitReads",
+  "Test262TemporalConstructorEventsRead", "Test262TemporalConstructorEventsConvert",
+  "Test262TemporalConstructorEventsMap", "Test262TemporalConstructorEventsSpread",
+  "Test262TemporalConstructorEventsCheck", "Test262TemporalConstructorEventsExecute",
+  "Test262TemporalConstructorEvents",
+  "ObjectRegExpCompileCommit", "Test262RegExpCompileCommitInvoke",
+  "Test262RegExpCompileCommitFields", "Test262RegExpCompileCommitRun",
+  "Test262RegExpCompileCommitRead", "Test262RegExpCompileCommit",
+  "Test262TailPositionTerm", "Test262TailPositionRoute", "Test262TailPositionExec",
+  "Test262TailPositionTrace", "Test262TailPositionNames", "Test262TailPositionLex",
+  "Test262TailPositionRead", "Test262TailPosition",
 ];
 const checks = [
+  "Test262TailPositionTests",
+  "Test262RegExpCompileCommitAudit", "Test262RegExpCompileCommitBoundary",
+  "Test262RegExpCompileCommitOrdinary", "Test262RegExpCompileCommitWrong",
+  "Test262TemporalConstructorEventsTests",
+  "Test262IntlDigitReadsTests",
   "Test262RegExpIndexCounterAudit", "Test262RegExpIndexCounterBoundary",
   "Test262RegExpIndexCounterOrdinary", "Test262RegExpIndexCounterWrong",
   "Test262AnnexEscapeHooksTests",
@@ -9552,6 +9573,7 @@ const profiles = {
   temporalDifferenceEvents: { phase: "positive", template: "TemporalDifferenceEvents", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalComposeEvents: { phase: "positive", template: "TemporalComposeEvents", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalZonedEvents: { phase: "positive", template: "TemporalZonedEvents", includes: ["compareArray.js","temporalHelpers.js"] },
+  temporalConstructorEvents: { phase: "positive", template: "TemporalConstructorEvents", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
   temporalPrecisionCompare: { phase: "positive", template: "TemporalPrecisionCompare", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
@@ -10072,6 +10094,7 @@ const profiles = {
   intlSupportedShape: { phase: "positive", template: "IntlSupportedShape", includes: ["propertyHelper.js"] },
   intlSupportedSpecific: { phase: "positive", template: "IntlSupportedSpecific", includes: ["compareArray.js"] },
   intlDigitOptions: { phase: "positive", template: "IntlDigitOptions" },
+  intlDigitReads: { phase: "positive", template: "IntlDigitReads" },
   intlProperty: { phase: "positive", template: "IntlProperty", includes: ["propertyHelper.js"] },
   arrayPrepare: { phase: "positive", template: "ArrayPrepare" },
   regExpWide: { phase: "positive", template: "RegExpWide" },
@@ -10477,8 +10500,10 @@ const profiles = {
   regExpExecIdentity: { phase: "positive", template: "RegExpExecIdentity" },
   regExpFrozen: { phase: "positive", template: "RegExpFrozen" },
   regExpIndexCounter: { phase: "positive", template: "RegExpIndexCounter" },
+  regExpCompileCommit: { phase: "positive", template: "RegExpCompileCommit" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
+  tailPositionStrict: { phase: "positive", template: "TailPositionStrict", includes: ["tcoHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
   callTailSloppy: { phase: "positive", template: "CallTailSloppy", includes: ["tcoHelper.js"] },
   templateTailStrict: { phase: "positive", template: "TemplateTailStrict", includes: ["tcoHelper.js"] },
@@ -11206,6 +11231,9 @@ function methodEdition(path) {
 }
 
 const intlFeaturePaths = new Map([
+  ["test/intl402/NumberFormat/default-minimum-singificant-digits.js","intlDigitReads"],
+  ["test/intl402/NumberFormat/fraction-digit-options-read-once.js","intlDigitReads"],
+  ["test/intl402/NumberFormat/significant-digits-options-get-sequence.js","intlDigitReads"],
   ["test/intl402/NumberFormat/constructor-roundingIncrement-invalid.js","intlDigitOptions"],
   ["test/intl402/NumberFormat/dft-currency-mnfd-range-check-mxfd.js","intlDigitOptions"],
   ["test/intl402/NumberFormat/throws-for-maximumFractionDigits-over-limit.js","intlDigitOptions"],
@@ -11542,7 +11570,7 @@ const intlFeaturePaths = new Map([
   ["test/intl402/PluralRules/undefined-newtarget-throws.js","intlConstructionHelper"],
 ]);
 const intlFeatureProfiles = new Set(intlFeaturePaths.values());
-const intlProfiles = new Set(["intlDigitOptions","intlSupportedShape","intlSupportedSpecific","intlAvailable","intlAvailableHelper","intlDateErrors","intlUnboundMethods","intlInvalidOptions","intlReceiverCalls","intlRangeErrors","intlResultOrder","intlResultOrderExtensions","intlResultOrderMatched","intlResultOrderNotation","intlLocaleLength","intlLocaleLengthArray","intlInstance","intlPoisonTarget","intlSegmentIndex","intlSegments","intlSegmentsProperty","intlFallback","intlFallbackProperty","intlFallbackRealm","intlLegacy","intlIterable","intlIterableArray","intlTaintedIndex","intlSupportedOptions","intlSupportedDefault","intlSupportedLists","intlCanonicalReturn","intlCanonicalReturnArray","intlCanonicalReturnProperty","intlCanonicalEffects","intlCanonicalEffectsArray","intlCanonical","intlCanonicalArray","intlRelativeMatch","intlRelative","intlSupportedEmpty","intlSupportedEmptyArray","intlLocaleRange","intlLocaleRangeWeek","intlLocaleRangeVariants","intlLanguageTags","intlLanguageTagsTable","intlLocaleErrors","intlDisplayErrors","intlResolved","intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
+const intlProfiles = new Set(["intlDigitReads","intlDigitOptions","intlSupportedShape","intlSupportedSpecific","intlAvailable","intlAvailableHelper","intlDateErrors","intlUnboundMethods","intlInvalidOptions","intlReceiverCalls","intlRangeErrors","intlResultOrder","intlResultOrderExtensions","intlResultOrderMatched","intlResultOrderNotation","intlLocaleLength","intlLocaleLengthArray","intlInstance","intlPoisonTarget","intlSegmentIndex","intlSegments","intlSegmentsProperty","intlFallback","intlFallbackProperty","intlFallbackRealm","intlLegacy","intlIterable","intlIterableArray","intlTaintedIndex","intlSupportedOptions","intlSupportedDefault","intlSupportedLists","intlCanonicalReturn","intlCanonicalReturnArray","intlCanonicalReturnProperty","intlCanonicalEffects","intlCanonicalEffectsArray","intlCanonical","intlCanonicalArray","intlRelativeMatch","intlRelative","intlSupportedEmpty","intlSupportedEmptyArray","intlLocaleRange","intlLocaleRangeWeek","intlLocaleRangeVariants","intlLanguageTags","intlLanguageTagsTable","intlLocaleErrors","intlDisplayErrors","intlResolved","intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
 
 function validateIntl(row,profile) {
   if (intlFeaturePaths.has(row.path) || intlFeatureProfiles.has(profile))
@@ -11660,6 +11688,11 @@ function validateIntl(row,profile) {
   }
   if (["intlAvailable","intlAvailableHelper","intlSupportedShape","intlSupportedSpecific"].includes(profile)) {
     return availabilityMetadata(row,profile);
+  }
+  if (profile === "intlDigitReads") {
+    assert.deepEqual(row.features,[],row.path);
+    assert.deepEqual(row.flags,[],row.path);
+    return;
   }
   if (profile === "intlDigitOptions") {
     assert.deepEqual(row.features,row.path.endsWith("/constructor-roundingIncrement-invalid.js") ? ["Intl.NumberFormat-v3"] : [],row.path);
@@ -11888,6 +11921,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/staging/sm/RegExp/compile-lastIndex.js","regExpCompileCommit"],
   ["test/staging/sm/RegExp/exec-lastIndex-ToInteger.js","regExpIndexCounter"],
   ["test/staging/sm/RegExp/lastIndex-nonwritable.js","regExpFrozen"],
   ["test/staging/sm/RegExp/RegExpExec-return.js","regExpExecIdentity"],
@@ -12499,6 +12533,7 @@ const integrityTargets = new Map([
 ]);
 const integrityProfiles = new Set(integrityTargets.values());
 const patternFeatures = new Map([
+  ["regExpCompileCommit",[]],
   ["regExpIndexCounter",[]],
   ["regExpFrozen",[]],
   ["regExpExecIdentity",[]],
@@ -12726,6 +12761,7 @@ export function route(row, profile) {
   if (profile === "atomicRevalidate" || atomicRevalidateDifference(row.path)) return validateAtomicRevalidate(row,profile);
   if (withResizeDifference(row.path)) validateWithResizeDifference(row,profile);
   if (profile === regionProfile || regionPath(row.path)) validateRegionArgs(row,profile);
+  if (tailPositionProfile(profile) || tailPositionPath(row.path)) return validateTailPosition(row,profile);
   if (callTailProfile(profile) || callTailPath(row.path)) return validateCallTail(row,profile);
   if (profile === templateTailProfile || tailPath(row.path)) validateTemplateTail(row,profile);
   if (profile === "editionMetadata") {
@@ -13379,6 +13415,7 @@ function inputs(inventory, targets) {
       assert.ok(!atomicRevalidateDifference(path),"reserved atomic revalidation disagreement " + path);
       assert.ok(!withResizeDifference(path),"reserved resize disagreement " + path);
       assert.ok(!regionPath(path), "reserved subarray constructor disagreement " + path);
+      assert.ok(!tailPositionPath(path), "reserved strict tail position " + path);
       assert.ok(!callTailPath(path), "reserved tail call disagreement " + path);
       assert.ok(!tailPath(path), "reserved strict tail call disagreement " + path);
       assert.ok(!stackAccessProfile(path),"reserved stack accessor disagreement " + path);
@@ -13662,6 +13699,7 @@ export function observe({ row, source, profile }, harness) {
   assert.ok(!intlOptionRoute(row.path) && !intlPluralProfile(profile) && !kernelLocale(profile),
     "special Intl option reads require a separate route");
   assert.notEqual(row.path,fallbackRealm,"fallback symbol disagreement requires isolated observation");
+  assert.ok(!tailPositionPath(row.path), "strict tail position needs isolated observation");
   assert.ok(!classLabelDifferences.includes(row.path), "class label disagreement requires isolated observation");
   assert.ok(!globalBridgeDifferencePaths.includes(row.path), "global declaration disagreement requires isolated observation");
   assert.ok(!temporalProfile(profile), "Temporal needs its own native runtime");
@@ -13978,6 +14016,7 @@ export function observe({ row, source, profile }, harness) {
           assert.deepEqual(traceIntlSupportedShape(realm(row,harness),script,row.path),supportedShape,row.path);
         }
         if (profile === "intlDigitOptions") traceIntlDigitOptions(realm(row,harness),script,row.path);
+        if (profile === "intlDigitReads") traceIntlDigitReads(realm(row,harness),script,row.path);
         if (profile === "intlBrand") traceIntlBrand(realm(row,harness),script,row.path);
         verifyFlow?.(result);
         verifyLoop?.(result);
@@ -14108,6 +14147,7 @@ export function disagreements(inventory, cases, manifest) {
       atomicRevalidate: ["positive", null, "Test262Error"],
       typedWithResize: ["positive", null, "Test262Error"],
       [regionProfile]: ["positive", null, "Test262Error"],
+      tailPositionStrict: ["positive", null, "stack-limit"],
       callTailStrict: ["positive", null, "stack-limit"],
       callTailSloppy: ["positive", null, "stack-limit"],
       [templateTailProfile]: ["positive", null, "stack-limit"],
@@ -14279,6 +14319,9 @@ export function disagreements(inventory, cases, manifest) {
     } else if (profile === regionProfile) {
       assert.equal(message,undefined);
       assert.deepEqual(files,regionPaths);
+    } else if (tailPositionProfile(profile)) {
+      assert.equal(message,"Maximum call stack size exceeded");
+      assert.deepEqual(files,tailPositionPaths(profile));
     } else if (callTailProfile(profile)) {
       assert.equal(message,"Maximum call stack size exceeded");
       assert.deepEqual(files,callTailPaths(profile));
@@ -14371,6 +14414,7 @@ export function observeDisagreement({ row, source, profile, dependencies }, harn
   if (profile === "atomicRevalidate") return observeAtomicRevalidate({row,source,profile},harness);
   if (profile === "typedWithResize") return observeWithResizeDifference({row,source,profile},harness);
   if (profile === regionProfile) return observeRegionDifference({row,source,profile},harness);
+  if (tailPositionProfile(profile)) return observeTailPositionDifference({row,source,profile},harness);
   if (callTailProfile(profile)) return observeCallTailDifference({row,source,profile},harness);
   if (profile === templateTailProfile) return observeTailDifference({row,source,profile},harness);
   if (profile === "editionMetadata" || profile === "methodConstructors")
@@ -14509,7 +14553,7 @@ export async function prove(work, worker = 0, onProgress = () => {}, jobs = 1) {
   const result = await checkScheduled(config, jobs, async tools => {
     if (assigned.some(task => task.profile === "dateConstantUse")) stageDateConstants(tools.dir,work.inventory.harness);
     if (assigned.some(task => task.profile === "dateRelative")) stageRelativeDate(tools.dir,work.inventory.harness);
-    if (assigned.some(task => task.profile === templateTailProfile || callTailProfile(task.profile))) stageTailHelper({...tools,harness:work.inventory.harness});
+    if (assigned.some(task => task.profile === templateTailProfile || callTailProfile(task.profile) || tailPositionProfile(task.profile))) stageTailHelper({...tools,harness:work.inventory.harness});
     const harnessProofs = needsConversions(assigned)
       ? proveConversions({ ...tools, harness: work.inventory.harness }) : undefined;
     const prelude = compilePrelude(tools);
@@ -14705,7 +14749,7 @@ export async function probe(work, names, closure, jobs, isolate = false) {
   await checkScheduled({ modules, checks, collectFailures: true }, jobs, async tools => {
     if (tasks.some(task => task.profile === "dateConstantUse")) stageDateConstants(tools.dir,work.inventory.harness);
     if (tasks.some(task => task.profile === "dateRelative")) stageRelativeDate(tools.dir,work.inventory.harness);
-    if (tasks.some(task => task.profile === templateTailProfile || callTailProfile(task.profile))) stageTailHelper({...tools,harness:work.inventory.harness});
+    if (tasks.some(task => task.profile === templateTailProfile || callTailProfile(task.profile) || tailPositionProfile(task.profile))) stageTailHelper({...tools,harness:work.inventory.harness});
     if (needsConversions(tasks)) proveConversions({ ...tools, harness: work.inventory.harness });
     const prelude = compilePrelude(tools);
     for (const task of tasks) prelude(templateFor(task.profile));
@@ -15195,6 +15239,7 @@ export function selectorFor(kind) {
   if (kind === "temporalDifferenceEvents") return "test262/SuggestPrecision.lean";
   if (kind === "temporalComposeEvents") return "test262/SuggestPrecision.lean";
   if (kind === "temporalZonedEvents") return "test262/SuggestPrecision.lean";
+  if (kind === "temporalConstructorEvents") return "test262/SuggestPrecision.lean";
   if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPrecisionCompare" || kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
@@ -15264,6 +15309,7 @@ export function selectorFor(kind) {
   if (kind === "annexEscape") return "test262/SuggestScalar.lean";
   if (kind === "annexEscapeScalar") return "test262/SuggestScalar.lean";
   if (["annexEscapeSurface","annexEscapeSurfaceProperty"].includes(kind)) return "test262/SuggestScalar.lean";
+  if (kind === "tailPositionStrict") return "test262/SuggestScalar.lean";
   if (kind === "annexEscapeHooks") return "test262/SuggestScalar.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
@@ -15521,7 +15567,9 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     if (!proofOnly && [intlLocalePath,intlVariantsPath,shadowConfigPath,shadowOrdinaryPath,shadowExportPath].includes(row.path)) continue;
     if (!proofOnly && globalBridgeDifferencePaths.includes(row.path)) continue;
     if (!proofOnly && classLabelDifferences.includes(row.path)) continue;
-    const exact = (proofOnly && classLabelDifferences.includes(row.path) && "classLabels") ||
+    if (!proofOnly && tailPositionPath(row.path)) continue;
+    const exact = (proofOnly && tailPositionPath(row.path) && "tailPositionStrict") ||
+      (proofOnly && classLabelDifferences.includes(row.path) && "classLabels") ||
       (proofOnly && globalBridgeDifferencePaths.includes(row.path) && "globalBridge") ||
       (proofOnly && intlOptionRoute(row.path)) ||
       shadowConfigProfile(row.path) || shadowOrdinaryProfile(row.path) || shadowExportProfile(row.path) || shadowRealmProfile(row.path) ||
@@ -17734,6 +17782,12 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     }
     if (zonedEventsSite(row.path)) {
       const {profile} = zonedEventsSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (constructorEventsSite(row.path)) {
+      const {profile} = constructorEventsSite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;

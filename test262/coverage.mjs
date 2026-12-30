@@ -42,6 +42,7 @@ import { atomicCapturedProfile, validateAtomicCaptured } from "./atomic-captured
 import { atomicRevalidateDifference, validateAtomicRevalidate } from "./atomic-revalidate.mjs";
 import { withResizeDifference, validateWithResizeDifference } from "./typed-with-resize.mjs";
 import { regionPath, regionProfile, validateRegionArgs } from "./species-region.mjs";
+import { tailPositionPath, tailPositionProfile, validateTailPosition } from "./tail-position.mjs";
 import { callTailPath, callTailProfile, validateCallTail } from "./call-tail.mjs";
 import { tailPath, templateTailProfile, validateTemplateTail } from "./template-tail.mjs";
 import { mathSumProfile, validateMathSum } from "./math-sum.mjs";
@@ -199,6 +200,8 @@ export function differenceMetadata(row,profile) {
     validateWithResizeDifference(row,profile);
   } else if (profile === regionProfile) {
     validateRegionArgs(row,profile);
+  } else if (tailPositionProfile(profile) || tailPositionPath(row.path)) {
+    validateTailPosition(row,profile);
   } else if (callTailProfile(profile) || callTailPath(row.path)) {
     validateCallTail(row,profile);
   } else if (profile === templateTailProfile) {
@@ -327,7 +330,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     assert.ok(!withResizeDifference(path),"unexpected resize credit for " + path);
     assert.ok(path !== exportConflict && !orderDifference(path) && !deferredDifference(path) && !deferredCallPath(path),
       "unexpected import credit for " + path);
-    assert.ok(!callTailPath(path) && path !== evalSpreadPath && path !== bindingPath && path !== typedPath, "unexpected credit for " + path);
+    assert.ok(!tailPositionPath(path) && !callTailPath(path) && path !== evalSpreadPath && path !== bindingPath && path !== typedPath, "unexpected credit for " + path);
     assert.ok(path !== concatStepPath && !reentryPaths.includes(path) && !datePaths.includes(path) && path !== uninitializedDelete && !environmentChange(path) && !changedProperty(path) && !keyProfile(path) && !publicationPath(path) && !tailPath(path) && !regionPath(path) && !sumPath(path) && !variantPath(path) && !regExpSetFoldPath(path) && !unicodeGap.includes(path), "unexpected credit for " + path);
   }
   assert.ok(!byPath.has(shadowOrdinaryPath), "unexpected credit for " + shadowOrdinaryPath);
