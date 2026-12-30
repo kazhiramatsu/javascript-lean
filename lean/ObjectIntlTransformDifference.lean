@@ -22,7 +22,7 @@ theorem Normal.required {s t service} (ok : Normal service s t) : Required .sepa
   refine ⟨ok.spelling.necessary,?_⟩
   intro xs loc
   obtain ⟨ys,_,seen,known,_,matched,_⟩ := ok.extension
-  rw [location loc] at seen
+  rw [loc] at seen
   cases seen
   rw [all_fields known]; exact matched
 

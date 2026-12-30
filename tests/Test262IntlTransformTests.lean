@@ -39,6 +39,16 @@ example : Intl.Transform.Required .separated (ascii "es-t-m0-true") ∧
   Intl.Transform.disagreement
     (Intl.Transform.success (t:=ascii "es-t-m0-true") (by kernel_rfl)) (by kernel_rfl)
 
+-- The first transform can start after an outer script, region and variants.
+example : Intl.Transform.Required .separated (ascii "sr-Latn-BA-1996-t-ja-hani-m0-names") ∧
+    ¬ Intl.Transform.Required .joined (ascii "sr-Latn-BA-1996-t-ja-hani-m0-names") :=
+  Intl.Transform.disagreement
+    (Intl.Transform.success (t:=ascii "sr-Latn-BA-1996-t-ja-hani-m0-prprname")
+      (by kernel_rfl)) (by kernel_rfl)
+example : Intl.Transform.reject .joined (ascii "pt-Latn-t-ja-hani") = false := by kernel_rfl
+example : Intl.Transform.reject .joined (ascii "de-DE-x-t-m0-din") = false := by kernel_rfl
+example : Intl.Transform.reject .joined (ascii "ca-1996-u-ca-gregory-t-m0-din") = false := by kernel_rfl
+
 #print axioms JsProof.Objects.Intl.Transform.keeps_true
 #print axioms JsProof.Objects.Intl.Transform.failure
 #print axioms JsProof.Objects.Intl.Transform.disagreement

@@ -6,6 +6,8 @@ pinned testIntl.js use a separated key and one or more value subtags.
 The displayed UTS #35 production joins the key to the first value and
 requires a further subtag. Either demands at least two consumed tokens.
 A first-field condition deliberately ignores the remaining fields.
+Start at the first extension after language, script, region and variants.
+Do not look through another singleton or private-use material.
 -/
 set_option Elab.async false
 set_option backward.match.sparseCases false
@@ -98,12 +100,12 @@ theorem Necessary.checked (ok : Necessary d xs) : plausible d xs = true := by
     exact .inr ⟨name,Optional.checked (Optional.checked Tail.checked) body⟩
 
 def Required (d : Reading) (s : Text) :=
-  Language.Necessary s ∧ ∀ xs, (Language.parts s).2 = [116]::xs →
+  Language.Necessary s ∧ ∀ xs, (TagOrder.prepare s).2 = [116]::xs →
     Necessary d (TagOrder.span Language.field xs).1
 
 def reject (d : Reading) (s : Text) :=
   Language.rejected s ||
-    match (Language.parts s).2 with
+    match (TagOrder.prepare s).2 with
     | [116]::xs => !plausible d (TagOrder.span Language.field xs).1
     | _ => false
 
