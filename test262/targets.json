@@ -51825,6 +51825,7 @@
   "intlConstruction": [
     "test/intl402/DisplayNames/ctor-default-prototype.js",
     "test/intl402/DisplayNames/undefined-newtarget-throws.js",
+    "test/intl402/DurationFormat/extensibility.js",
     "test/intl402/DurationFormat/newtarget-undefined.js",
     "test/intl402/DurationFormat/prototype.js",
     "test/intl402/ListFormat/constructor/constructor/newtarget-undefined.js",
@@ -55039,5 +55040,9 @@
     "test/staging/sm/strict/11.4.1.js",
     "test/staging/sm/strict/12.10.1.js"
   ],
-  "intlDurationSplit": []
+  "intlDurationSplit": [],
+  "smStrictFormals": [
+    "test/staging/sm/strict/13.1.js",
+    "test/staging/sm/strict/regress-532254.js"
+  ]
 }

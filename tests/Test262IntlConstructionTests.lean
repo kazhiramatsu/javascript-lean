@@ -19,6 +19,8 @@ example : verify false ⟨.locale,.instanceParent (.tag "de") .list⟩ = false :
 example : verify false ⟨.collator,.throws true [.empty] false⟩ = false := by kernel_rfl
 example : verify false ⟨.number,.throws false [.undefinedThis] false⟩ = false := by kernel_rfl
 example : verify false ⟨.dateTime,.throws false [.text []] false⟩ = false := by kernel_rfl
+example : verify false ⟨.duration,.extensible .omitted true⟩ = true := by kernel_rfl
+example : verify false ⟨.duration,.extensible .omitted false⟩ = false := by kernel_rfl
 example : verify false ⟨.segmenter,.extensible .omitted false⟩ = false := by kernel_rfl
 example : verify false ⟨.relative,.constructorParent⟩ = true := by kernel_rfl
 example : verify false ⟨.plural,.back .plural⟩ = true := by kernel_rfl

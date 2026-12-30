@@ -561,6 +561,7 @@ const groups = {
   ReplaySmIterationGc: ["SmIterationGc"],
   ReplaySmStrictSyntax: ["SmStrictSyntax"],
   ReplaySmStrictControl: ["SmStrictControl"],
+  ReplaySmStrictFormals: ["SmStrictFormals"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],

@@ -6790,8 +6790,11 @@ const modules = [
   "Test262IntlDurationSplitLead", "Test262IntlDurationSplitSchedule",
   "Test262IntlDurationSplitControl", "Test262IntlDurationSplitHeap", "Test262IntlDurationSplitRun",
   "Test262IntlDurationSplitContrast", "Test262IntlDurationSplit",
+  "Test262SmStrictFormalsRules", "Test262SmStrictFormalsRead", "Test262SmStrictFormalsDynamic",
+  "Test262SmStrictFormals",
 ];
 const checks = [
+  "Test262SmStrictFormalsTests",
   "Test262IntlDurationSplitTests",
   "Test262SmStrictControlTests",
   "Test262TemporalDisplayCoercionTests",
@@ -10169,6 +10172,7 @@ const profiles = {
   smIterationGc: { phase: "positive", template: "SmIterationGc", includes: ["sm/non262-generators-shell.js"] },
   smStrictSyntax: { phase: "positive", template: "SmStrictSyntax", includes: ["sm/non262-strict-shell.js"] },
   smStrictControl: { phase: "positive", template: "SmStrictControl", includes: ["sm/non262-strict-shell.js"] },
+  smStrictFormals: { phase: "positive", template: "SmStrictFormals", includes: ["sm/non262-strict-shell.js"] },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -13375,6 +13379,7 @@ const intlFeaturePaths = new Map([
   ["test/intl402/Segmenter/prototype/toStringTag/toString.js","intlTag"],
   ["test/intl402/DisplayNames/ctor-default-prototype.js","intlConstruction"],
   ["test/intl402/DisplayNames/undefined-newtarget-throws.js","intlConstruction"],
+  ["test/intl402/DurationFormat/extensibility.js","intlConstruction"],
   ["test/intl402/DurationFormat/newtarget-undefined.js","intlConstruction"],
   ["test/intl402/DurationFormat/prototype.js","intlConstruction"],
   ["test/intl402/ListFormat/constructor/constructor/newtarget-undefined.js","intlConstruction"],
@@ -18052,6 +18057,7 @@ export function selectorFor(kind) {
   if (kind === "smGeneratorRuntime") return "test262/SuggestSm.lean";
   if (kind === "smStrictSyntax") return "test262/SuggestSm.lean";
   if (kind === "smStrictControl") return "test262/SuggestSm.lean";
+  if (kind === "smStrictFormals") return "test262/SuggestSm.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";
