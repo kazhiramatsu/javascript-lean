@@ -71,6 +71,7 @@ import { intlCollatorRequestedSite, intlCollatorRequestedMetadata } from "./intl
 import { intlCollatorIgnoredSite, intlCollatorIgnoredMetadata } from "./intl-collator-ignored.mjs";
 import { intlCollatorResolvedSite, intlCollatorResolvedMetadata } from "./intl-collator-resolved.mjs";
 import { intlCaseSite, intlCaseMetadata } from "./intl-case.mjs";
+import { intlCaseListSite, intlCaseListMetadata } from "./intl-case-list.mjs";
 import { intlDurationDigitalSite, intlDurationDigitalMetadata } from "./intl-duration-digital.mjs";
 import { numeralSite, numeralMetadata } from "./intl-numeral.mjs";
 import { catalogNumbers } from "./intl-catalog-numbers.mjs";
@@ -467,6 +468,7 @@ const measuredProfiles = [
   [intlCollatorIgnoredSite, ["intlCollatorIgnored"], intlCollatorIgnoredMetadata, "collatorIgnored"],
   [intlCollatorResolvedSite, ["intlCollatorResolved"], intlCollatorResolvedMetadata, "collatorResolved"],
   [intlCaseSite, ["intlCase"], intlCaseMetadata, "localeCasing"],
+  [intlCaseListSite, ["intlCaseList"], intlCaseListMetadata, "localeCaseList"],
   [intlDurationDigitalSite, ["intlDurationDigital"], intlDurationDigitalMetadata, "durationDigital"],
   [numeralSite, ["intlNumeral"], numeralMetadata, "numeralData"],
   [catalogDisplaySite, ["intlCatalogDisplayHelper"], catalogDisplayMetadata, "catalogData"],

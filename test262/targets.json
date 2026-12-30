@@ -56293,5 +56293,23 @@
   ],
   "smClassAccessorSyntax": [
     "test/staging/sm/class/geterNoExprClosure.js"
+  ],
+  "dateFieldThrow": [
+    "test/staging/sm/Date/UTC-convert-all-arguments.js",
+    "test/staging/sm/Date/constructor-convert-all-arguments.js"
+  ],
+  "smClassText": [
+    "test/staging/sm/class/parenExprToString.js"
+  ],
+  "temporalCalendarCoercion": [
+    "test/intl402/Temporal/PlainDate/prototype/toString/calendarname-wrong-type.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/toString/calendarname-wrong-type.js",
+    "test/intl402/Temporal/PlainMonthDay/prototype/toString/calendarname-wrong-type.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/toString/calendarname-wrong-type.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/toString/calendarname-wrong-type.js"
+  ],
+  "intlCaseList": [
+    "test/intl402/String/prototype/toLocaleLowerCase/validates-all-locale-identifiers.js",
+    "test/intl402/String/prototype/toLocaleUpperCase/validates-all-locale-identifiers.js"
   ]
 }

@@ -85,10 +85,10 @@ function traceConversion(input,log,path) {
   return proxy;
 }
 
-export function observeStringOption(row,script,ctx) {
+export function observeStringOption(row,script,ctx,pattern = pathShape,inspect) {
   const {path} = row;
   const factory = fromPath.exec(path);
-  const [,type,op,option] = factory ? [null,factory[1],"from",factory[2]] : pathShape.exec(path);
+  const [,type,op,option] = factory ? [null,factory[1],"from",factory[2]] : pattern.exec(path);
   const field = fields[option];
   const {Temporal:T,Object:Obj,RangeError:Range,TypeError:Type} = initial.runInContext(ctx,timeout);
   const proto = T[type].prototype;
@@ -182,6 +182,7 @@ export function observeStringOption(row,script,ctx) {
         expected.push(...keys.slice(keys.indexOf(field)+1));
         const result = Reflect.apply(native,self,args);
         assert.deepEqual(log,expected,path);
+        inspect?.(self,result);
         if (op === "toString") assert.equal(typeof result,"string",path);
         else if (op === "total") assert.equal(typeof result,"number",path);
         else {
