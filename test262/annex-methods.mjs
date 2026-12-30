@@ -7,11 +7,27 @@ const trim = /^String\/prototype\/trim(?:Left|Right)\/(?:length|name|prop-desc)\
 const date = /^Date\/prototype\/(?:(?:getYear|setYear)\/(?:length|name|not-a-constructor)|getYear\/B\.2\.4|setYear\/B\.2\.5|toGMTString\/(?:prop-desc|not-a-constructor))\.js$/;
 const global = /^(?:un)?escape\/(?:length|name)\.js$/;
 
+const legacyDate = new Map([
+  ["Date/prototype/getYear/return-value.js","annexDateYear"],
+  ["Date/prototype/setYear/this-time-valid.js","annexDateYear"],
+  ["Date/prototype/setYear/time-clip.js","annexDateYear"],
+  ["Date/prototype/setYear/year-nan.js","annexDateYear"],
+  ["Date/prototype/setYear/year-number-absolute.js","annexDateYear"],
+  ["Date/prototype/setYear/year-number-relative.js","annexDateYear"],
+  ["Date/prototype/setYear/date-value-read-before-tonumber-time-part-correct-when-set-to-invalid.js","annexDateHook"],
+  ["Date/prototype/setYear/date-value-read-before-tonumber-time-part-correct-when-set-to-valid.js","annexDateHook"],
+  ["Date/prototype/setYear/date-value-read-before-tonumber-when-date-is-invalid.js","annexDateHook"],
+  ["Date/prototype/setYear/date-value-read-before-tonumber-when-date-is-valid.js","annexDateHook"],
+  ["Date/prototype/setYear/year-to-number-err.js","annexDateThrow"],
+]);
+const legacyProfiles = new Set(legacyDate.values());
+
 // A file name selects the optional library and harness. The observed object,
 // key, descriptor fields and arguments must all come from the checked source.
 export function annexMethod(path) {
   if (!path.startsWith(prefix)) return;
   const site = path.slice(prefix.length);
+  if (legacyDate.has(site)) return legacyDate.get(site);
   if (site === "String/prototype/trimLeft/reference-trimStart.js" ||
       site === "String/prototype/trimRight/reference-trimEnd.js" ||
       site === "Date/prototype/toGMTString/value.js") return "annexAlias";
@@ -27,13 +43,14 @@ export function validateAnnexMethod(row,profile) {
   assert.deepEqual(row.flags,[],row.path);
   assert.deepEqual(row.modes,["sloppy","strict"],row.path);
   const features = profile === "annexConstructors" ? ["Reflect.construct","arrow-function"] : [];
+  if (legacyProfiles.has(profile) && /\/year-(?:nan|to-number-err)\.js$/.test(row.path)) features.push("Symbol");
   if (trim.test(row.path.slice(prefix.length)) || (profile === "annexAlias" && row.path.startsWith(prefix+"String/"))) {
     features.push("string-trimming");
     if (row.path.endsWith("/name.js"))
       features.push(row.path.includes("/trimLeft/") ? "String.prototype.trimStart" : "String.prototype.trimEnd");
   }
   assert.deepEqual(row.features,features,row.path);
-  if (profile === "annexHtml" || profile === "annexAlias" || profile === "annexDateBrand") {
+  if (legacyProfiles.has(profile) || profile === "annexHtml" || profile === "annexAlias" || profile === "annexDateBrand") {
     assert.deepEqual(row.includes,[],row.path);
     return;
   }

@@ -992,6 +992,12 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "temporalOffsetTypes" ||
         profile === "annexDateBrand" ||
         profile === "smClassArrow" ||
+        profile === "temporalOffsetMismatch" ||
+        profile === "annexDateYear" || profile === "annexDateHook" || profile === "annexDateThrow" ||
+        profile === "intlDateEdge" ||
+        profile === "intlDateString" ||
+        profile === "smClassStash" ||
+        profile === "smSuperDispatch" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;

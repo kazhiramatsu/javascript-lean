@@ -55482,5 +55482,55 @@
     "test/staging/sm/class/derivedConstructorArrowEvalBinding.js",
     "test/staging/sm/class/derivedConstructorArrowEvalClosed.js",
     "test/staging/sm/class/derivedConstructorArrowEvalEscape.js"
+  ],
+  "temporalOffsetMismatch": [
+    "test/built-ins/Temporal/Duration/compare/relativeto-string-wrong-offset.js",
+    "test/built-ins/Temporal/Duration/prototype/round/relativeto-string-wrong-offset.js",
+    "test/built-ins/Temporal/Duration/prototype/round/throws-on-wrong-offset-for-zoned-date-time-relative-to.js",
+    "test/built-ins/Temporal/Duration/prototype/total/relativeto-string-wrong-offset.js",
+    "test/built-ins/Temporal/Duration/prototype/total/throws-on-wrong-offset-for-zoneddatetime-relativeto.js",
+    "test/built-ins/Temporal/ZonedDateTime/compare/argument-propertybag-offset-not-agreeing-with-timezone.js",
+    "test/built-ins/Temporal/ZonedDateTime/from/argument-propertybag-offset-not-agreeing-with-timezone.js",
+    "test/built-ins/Temporal/ZonedDateTime/from/offset-does-not-match-iana-time-zone.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/equals/argument-propertybag-offset-not-agreeing-with-timezone.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/since/argument-propertybag-offset-not-agreeing-with-timezone.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/until/argument-propertybag-offset-not-agreeing-with-timezone.js"
+  ],
+  "annexDateYear": [
+    "test/annexB/built-ins/Date/prototype/getYear/return-value.js",
+    "test/annexB/built-ins/Date/prototype/setYear/this-time-valid.js",
+    "test/annexB/built-ins/Date/prototype/setYear/time-clip.js",
+    "test/annexB/built-ins/Date/prototype/setYear/year-nan.js",
+    "test/annexB/built-ins/Date/prototype/setYear/year-number-absolute.js",
+    "test/annexB/built-ins/Date/prototype/setYear/year-number-relative.js"
+  ],
+  "annexDateHook": [
+    "test/annexB/built-ins/Date/prototype/setYear/date-value-read-before-tonumber-time-part-correct-when-set-to-invalid.js",
+    "test/annexB/built-ins/Date/prototype/setYear/date-value-read-before-tonumber-time-part-correct-when-set-to-valid.js",
+    "test/annexB/built-ins/Date/prototype/setYear/date-value-read-before-tonumber-when-date-is-invalid.js",
+    "test/annexB/built-ins/Date/prototype/setYear/date-value-read-before-tonumber-when-date-is-valid.js"
+  ],
+  "annexDateThrow": [
+    "test/annexB/built-ins/Date/prototype/setYear/year-to-number-err.js"
+  ],
+  "intlDateEdge": [
+    "test/intl402/DateTimeFormat/prototype/format/time-clip-near-time-boundaries.js",
+    "test/intl402/DateTimeFormat/prototype/formatRange/argument-near-time-boundaries.js",
+    "test/intl402/DateTimeFormat/prototype/formatRangeToParts/argument-near-time-boundaries.js",
+    "test/intl402/DateTimeFormat/prototype/formatToParts/time-clip-near-time-boundaries.js"
+  ],
+  "intlDateString": [
+    "test/intl402/DateTimeFormat/prototype/format/date-constructor-not-called.js",
+    "test/intl402/DateTimeFormat/prototype/formatRange/argument-date-string.js",
+    "test/intl402/DateTimeFormat/prototype/formatRangeToParts/argument-date-string.js",
+    "test/intl402/DateTimeFormat/prototype/formatToParts/date-constructor-not-called.js"
+  ],
+  "smClassStash": [
+    "test/staging/sm/class/derivedConstructorArrowEvalEscapeUninitialized.js"
+  ],
+  "smSuperDispatch": [
+    "test/staging/sm/class/superCallBadDynamicSuperClass.js",
+    "test/staging/sm/class/superCallInvalidBase.js",
+    "test/staging/sm/class/superCallProperBase.js"
   ]
 }

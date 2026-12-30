@@ -1,3 +1,6 @@
+import Test262AnnexDateYear
+import Test262AnnexDateHook
+import Test262AnnexDateThrow
 import Test262AnnexAlias
 import Test262AnnexDateBrand
 import Test262AnnexHtml
@@ -16,6 +19,24 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := AnnexHtml.lexAll body | none
     let p ← AnnexHtml.parse ts
     guard (AnnexHtml.check p)
+    return kind
+  | ["annexDateYear"] => do
+    guard (headerOK header)
+    let .ok ts := AnnexDateYear.lexAll body | none
+    let p ← AnnexDateYear.parse ts
+    guard (AnnexDateYear.check p)
+    return kind
+  | ["annexDateHook"] => do
+    guard (headerOK header)
+    let .ok ts := AnnexDateHook.lexAll body | none
+    let p ← AnnexDateHook.parse ts
+    guard (AnnexDateHook.check p)
+    return kind
+  | ["annexDateThrow"] => do
+    guard (headerOK header)
+    let .ok ts := AnnexDateThrow.lexAll body | none
+    let p ← AnnexDateThrow.parse ts
+    guard (AnnexDateThrow.check p)
     return kind
   | ["annexAlias"] => do
     guard (headerOK header)

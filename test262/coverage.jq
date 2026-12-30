@@ -91,6 +91,10 @@ def summaryAndTools:
   and .summary.dateZoned.files == .profiles.intlDateZoned.files
   and .summary.datePlain == {files:20,variants:40}
   and .summary.datePlain.files == (.profiles.intlDatePlainParts.files + .profiles.intlDatePlainText.files)
+  and .summary.dateEdge == {files:4,variants:8}
+  and .summary.dateEdge == (.profiles.intlDateEdge | {files,variants})
+  and .summary.dateString == {files:4,variants:8}
+  and .summary.dateString == (.profiles.intlDateString | {files,variants})
   and .summary.durationDigital == {files:4,variants:8}
   and .summary.durationDigital == (.profiles.intlDurationDigital | {files,variants})
   and .summary.numeralData == {files:6,variants:12}
@@ -988,6 +992,7 @@ def classesAndIterators:
   and .profiles.temporalRelativeZone.files >= 12 and .profiles.temporalRelativeZone.variants == 2 * .profiles.temporalRelativeZone.files
   and .profiles.temporalZoneTypes.files >= 14 and .profiles.temporalZoneTypes.variants == 2 * .profiles.temporalZoneTypes.files
   and .profiles.temporalOffsetTypes.files >= 8 and .profiles.temporalOffsetTypes.variants == 2 * .profiles.temporalOffsetTypes.files
+  and .profiles.temporalOffsetMismatch.files >= 11 and .profiles.temporalOffsetMismatch.variants == 2 * .profiles.temporalOffsetMismatch.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
   and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
   and .profiles.temporalPrecisionHelper.files >= 111 and .profiles.temporalPrecisionHelper.variants == 2 * .profiles.temporalPrecisionHelper.files
@@ -1413,6 +1418,8 @@ def regularExpressionsAndScopes:
   and .profiles.smClassCatch.files >= 2 and .profiles.smClassCatch.variants == 2 * .profiles.smClassCatch.files
   and .profiles.smClassEval.files >= 4 and .profiles.smClassEval.variants == 2 * .profiles.smClassEval.files
   and .profiles.smClassArrow.files >= 3 and .profiles.smClassArrow.variants == 2 * .profiles.smClassArrow.files
+  and .profiles.smClassStash.files >= 1 and .profiles.smClassStash.variants == 2 * .profiles.smClassStash.files
+  and .profiles.smSuperDispatch.files >= 3 and .profiles.smSuperDispatch.variants == 2 * .profiles.smSuperDispatch.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -1422,6 +1429,9 @@ def regularExpressionsAndScopes:
   and .profiles.keyedResumeMetadata.files >= 6 and .profiles.keyedResumeMetadata.variants == 2 * .profiles.keyedResumeMetadata.files
   and .profiles.annexAlias.files >= 3 and .profiles.annexAlias.variants == 2 * .profiles.annexAlias.files
   and .profiles.annexDateBrand.files >= 2 and .profiles.annexDateBrand.variants == 2 * .profiles.annexDateBrand.files
+  and .profiles.annexDateYear.files >= 6 and .profiles.annexDateYear.variants == 2 * .profiles.annexDateYear.files
+  and .profiles.annexDateHook.files >= 4 and .profiles.annexDateHook.variants == 2 * .profiles.annexDateHook.files
+  and .profiles.annexDateThrow.files >= 1 and .profiles.annexDateThrow.variants == 2 * .profiles.annexDateThrow.files
   and .profiles.annexMethods.files >= 56 and .profiles.annexMethods.variants == 2 * .profiles.annexMethods.files
   and .profiles.annexConstructors.files >= 16 and .profiles.annexConstructors.variants == 2 * .profiles.annexConstructors.files
   and .profiles.temporalAlias.files >= 26 and .profiles.temporalAlias.variants == 2 * .profiles.temporalAlias.files
@@ -1722,6 +1732,8 @@ def functionsAndEnvironments:
   and .profiles.intlDateZoned.files >= 4 and .profiles.intlDateZoned.variants == 2 * .profiles.intlDateZoned.files
   and .profiles.intlDatePlainParts.files >= 10 and .profiles.intlDatePlainParts.variants == 2 * .profiles.intlDatePlainParts.files
   and .profiles.intlDatePlainText.files >= 10 and .profiles.intlDatePlainText.variants == 2 * .profiles.intlDatePlainText.files
+  and .profiles.intlDateEdge.files >= 4 and .profiles.intlDateEdge.variants == 2 * .profiles.intlDateEdge.files
+  and .profiles.intlDateString.files >= 4 and .profiles.intlDateString.variants == 2 * .profiles.intlDateString.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files
