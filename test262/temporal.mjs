@@ -46,6 +46,7 @@ import { timeDesignatorSite, observeTimeDesignator, timeConflict, validateTimeCo
 import { calendarInputSite, observeCalendarInput } from "./temporal-calendar-input.mjs";
 import { calendarClockSite, observeCalendarClock } from "./temporal-calendar-clock.mjs";
 import { valueOfSite, observeValueOf } from "./temporal-value-of.mjs";
+import { jsonRenderSite, observeJsonRender } from "./temporal-json-render.mjs";
 import { precisionSite, observePrecision } from "./temporal-precision.mjs";
 import { durationOperandSite, observeDurationOperand } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite, observeFractionalFields } from "./temporal-fractional-fields.mjs";
@@ -124,6 +125,7 @@ const profiles = {
   temporalCalendarInput: [],
   temporalCalendarClock: [],
   temporalValueOf: [],
+  temporalJsonRender: [],
   temporalPrecision: [],
   temporalPrecisionHelper: ["temporalHelpers.js"],
   temporalPrecisionCompare: ["compareArray.js","temporalHelpers.js"],
@@ -295,6 +297,10 @@ export function temporalMetadata(row,profile) {
     assert.deepEqual(row.features,site.features,path);
   } else if (valueOfSite(path) || profile === "temporalValueOf") {
     const site = valueOfSite(path);
+    assert.equal(site?.profile,profile,path);
+    assert.deepEqual(row.features,site.features,path);
+  } else if (jsonRenderSite(path) || profile === "temporalJsonRender") {
+    const site = jsonRenderSite(path);
     assert.equal(site?.profile,profile,path);
     assert.deepEqual(row.features,site.features,path);
   } else if (precisionSite(path) || profile === "temporalPrecisionCompare" || profile === "temporalPrecision" || profile === "temporalPrecisionHelper") {
@@ -629,6 +635,7 @@ if (process.argv[1] === entry) {
           if (item.profile === "temporalCalendarInput") observeCalendarInput(row,script,initialized(row));
           if (item.profile === "temporalCalendarClock") observeCalendarClock(row,script,initialized(row));
           if (item.profile === "temporalValueOf") observeValueOf(row,script,initialized(row));
+          if (item.profile === "temporalJsonRender") observeJsonRender(row,script,initialized(row));
           if (item.profile === "temporalUnitOrder") observeUnitOrder(row,script,initialized(row));
           if (["temporalPrecision","temporalPrecisionHelper","temporalPrecisionCompare"].includes(item.profile))
             observePrecision(row,script,initialized(row));

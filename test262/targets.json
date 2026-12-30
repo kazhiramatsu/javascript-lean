@@ -52548,5 +52548,50 @@
   "regExpMeasured": [
     "test/built-ins/RegExp/named-groups/duplicate-names-exec.js",
     "test/built-ins/RegExp/named-groups/duplicate-names-match.js"
+  ],
+  "temporalJsonRender": [
+    "test/built-ins/Temporal/Instant/prototype/toJSON/basic.js",
+    "test/built-ins/Temporal/Instant/prototype/toJSON/year-format.js",
+    "test/built-ins/Temporal/Instant/prototype/toString/year-format.js",
+    "test/built-ins/Temporal/PlainDate/prototype/toJSON/basic.js",
+    "test/built-ins/Temporal/PlainDate/prototype/toJSON/year-format.js",
+    "test/built-ins/Temporal/PlainDate/prototype/toString/year-format.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/toJSON/basic.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/toJSON/year-format.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/toString/year-format.js",
+    "test/built-ins/Temporal/PlainMonthDay/prototype/toJSON/basic.js",
+    "test/built-ins/Temporal/PlainTime/prototype/toJSON/basic.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/toJSON/basic.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/toJSON/year-format.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/toString/year-format.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/toJSON/basic.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/toJSON/year-format.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/toString/year-format.js"
+  ],
+  "identifierWalk": [
+    "test/language/identifier-resolution/S10.2.2_A1_T1.js",
+    "test/language/identifier-resolution/S10.2.2_A1_T2.js",
+    "test/language/identifier-resolution/S10.2.2_A1_T3.js",
+    "test/language/identifier-resolution/S10.2.2_A1_T4.js",
+    "test/language/identifier-resolution/unscopables.js"
+  ],
+  "identifierWalkSloppy": [
+    "test/language/identifier-resolution/S10.2.2_A1_T5.js",
+    "test/language/identifier-resolution/S10.2.2_A1_T6.js",
+    "test/language/identifier-resolution/S10.2.2_A1_T7.js",
+    "test/language/identifier-resolution/S10.2.2_A1_T8.js",
+    "test/language/identifier-resolution/S10.2.2_A1_T9.js"
+  ],
+  "regExpReferences": [
+    "test/built-ins/RegExp/named-groups/non-unicode-match.js",
+    "test/built-ins/RegExp/named-groups/non-unicode-references.js",
+    "test/built-ins/RegExp/named-groups/unicode-match.js",
+    "test/built-ins/RegExp/named-groups/unicode-references.js"
+  ],
+  "intlRelativeMatch": [
+    "test/intl402/RelativeTimeFormat/prototype/format/unit-plural.js",
+    "test/intl402/RelativeTimeFormat/prototype/format/value-tonumber.js",
+    "test/intl402/RelativeTimeFormat/prototype/formatToParts/unit-plural.js",
+    "test/intl402/RelativeTimeFormat/prototype/formatToParts/value-tonumber.js"
   ]
 }
