@@ -299,6 +299,7 @@ const groups = {
   ReplayTemporalCalendarMismatch: ["TemporalCalendarMismatch"],
   ReplayTemporalWeekFields: ["TemporalWeekFields"],
   ReplayTemporalIntlCalendar: ["TemporalIntlCalendar"],
+  ReplayTemporalStyleCheck: ["TemporalStyleCheck"],
   ReplayTemporalPrecision: ["TemporalPrecision","TemporalPrecisionHelper","TemporalPrecisionCompare"],
   ReplayGlobalVisibility: ["GlobalVisibility","GlobalVisibilityEval"],
   ReplayIteratorZipBasic: ["IteratorZipBasic"],
@@ -422,6 +423,7 @@ const groups = {
   ReplayOperatorReference: ["OperatorReference"],
   ReplayErmStack: ["ErmStack"],
   ReplayErmLocal: ["ErmLocal","ErmLocalCompare"],
+  ReplayErmClosed: ["ErmClosed"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],
@@ -2055,6 +2057,7 @@ const groups = {
   ReplayRegExpReparse: ["RegExpReparse"],
   ReplayRegExpArity: ["RegExpArity"],
   ReplayRegExpVarTest: ["RegExpVarTest"],
+  ReplayRegExpClassCapture: ["RegExpClassCapture"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

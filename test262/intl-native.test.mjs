@@ -48,6 +48,8 @@ test("the advertised catalogs and English resolution require pinned data in both
   const inventory = {files,read:()=>"/*---*/0;"};
   const {summary} = coverage(inventory,receipts);
   assert.deepEqual(summary.numeralData,{files:1,variants:2});
+  assert.deepEqual(summary.numberingSystems,{node:"v26.15.1",files:1,observations:2});
+  assert.equal(ordinaryScript({row:files.get(receipts[0].path),profile:"intlNumeral"}),false);
   assert.deepEqual(summary.catalogData,{files:2,variants:4});
   for (const receipt of receipts) {
     assert.throws(()=>coverage(inventory,[{...receipt,profile:"intlLocaleInfo"}]));

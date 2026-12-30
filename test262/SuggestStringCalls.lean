@@ -95,6 +95,7 @@ import Test262RegExpFlagArgument
 import Test262RegExpReparse
 import Test262RegExpArity
 import Test262RegExpVarTest
+import Test262RegExpClassCapture
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -696,6 +697,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := RegExpVarTest.lexAll body | none
     let p ← RegExpVarTest.parse ts
     guard (RegExpVarTest.check p)
+    return kind
+  | ["regExpClassCapture"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpClassCapture.lexAll body | none
+    let p ← RegExpClassCapture.parse ts
+    guard (RegExpClassCapture.check p)
     return kind
   | _ => none
 

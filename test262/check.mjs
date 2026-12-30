@@ -51,6 +51,7 @@ import { usingEvalStrings } from "./using-eval.mjs";
 import { monitorUsing, usingMetadata, usingProfile, usingSite } from "./using.mjs";
 import { generatorResourceMetadata, generatorResourceSite } from "./generator-resource.mjs";
 import { usingConstantDifference, usingConstantFailure, observeUsingConstantDifference } from "./using-constant-difference.mjs";
+import { ermClosedSite } from "./erm-closed.mjs";
 import { asyncDisposeMetadata, disposeSite, disposeDifference, disposeFailure, observeDisposeDifference } from "./async-dispose.mjs";
 import { resumeMetadata, resumeSite } from "./keyed-resume.mjs";
 import { annexMethod, validateAnnexMethod } from "./annex-methods.mjs";
@@ -108,6 +109,7 @@ import { stepRoundSite } from "./temporal-step-round.mjs";
 import { calendarMismatchSite } from "./temporal-calendar-mismatch.mjs";
 import { weekFieldsSite } from "./temporal-week-fields.mjs";
 import { intlCalendarSite } from "./temporal-intl-calendar.mjs";
+import { styleCheckSite } from "./temporal-style-check.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -6119,8 +6121,19 @@ const modules = [
   "Test262RegExpArity",
   "ObjectRegExpEmptyAssertion", "Test262RegExpVarTestRun", "Test262RegExpVarTestRead",
   "Test262RegExpVarTest",
+  "Test262TemporalStyleCheckSyntax", "Test262TemporalStyleCheckInvocation",
+  "Test262TemporalStyleCheckTable", "Test262TemporalStyleCheckLoop",
+  "Test262TemporalStyleCheckRun", "Test262TemporalStyleCheckRead", "Test262TemporalStyleCheck",
+  "Test262ErmClosedAttempt", "Test262ErmClosedHarness", "Test262ErmClosedRun",
+  "Test262ErmClosedLaws", "Test262ErmClosedRead", "Test262ErmClosed",
+  "Test262RegExpClassCapturePattern", "Test262RegExpClassCaptureExec",
+  "Test262RegExpClassCaptureRun", "Test262RegExpClassCaptureRead", "Test262RegExpClassCapture",
 ];
 const checks = [
+  "Test262RegExpClassCaptureAudit", "Test262RegExpClassCaptureBoundary",
+  "Test262RegExpClassCaptureOrdinary", "Test262RegExpClassCaptureWrong",
+  "Test262ErmClosedTests",
+  "Test262TemporalStyleCheckTests",
   "Test262RegExpVarTestAudit", "Test262RegExpVarTestBoundary", "Test262RegExpVarTestOrdinary",
   "Test262RegExpVarTestWrong",
   "Test262RegExpArityAudit", "Test262RegExpArityBoundary", "Test262RegExpArityOrdinary",
@@ -9189,6 +9202,7 @@ const profiles = {
   ermStack: { phase: "positive", template: "ErmStack", includes: ["propertyHelper.js"] },
   ermLocal: { phase: "positive", template: "ErmLocal" },
   ermLocalCompare: { phase: "positive", template: "ErmLocalCompare", includes: ["compareArray.js"] },
+  asyncErmClosed: { phase: "positive", template: "ErmClosed", includes: ["asyncHelpers.js"] },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -9879,6 +9893,7 @@ const profiles = {
   temporalCalendarMismatch: { phase: "positive", template: "TemporalCalendarMismatch" },
   temporalWeekFields: { phase: "positive", template: "TemporalWeekFields" },
   temporalIntlCalendar: { phase: "positive", template: "TemporalIntlCalendar" },
+  temporalStyleCheck: { phase: "positive", template: "TemporalStyleCheck" },
   temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
   temporalPrecisionCompare: { phase: "positive", template: "TemporalPrecisionCompare", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
@@ -10845,6 +10860,7 @@ const profiles = {
   regExpReparse: { phase: "positive", template: "RegExpReparse" },
   regExpArity: { phase: "positive", template: "RegExpArity" },
   regExpVarTest: { phase: "positive", template: "RegExpVarTest" },
+  regExpClassCapture: { phase: "positive", template: "RegExpClassCapture" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   tailPositionStrict: { phase: "positive", template: "TailPositionStrict", includes: ["tcoHelper.js"] },
@@ -12389,6 +12405,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/staging/sm/RegExp/class-null.js","regExpClassCapture"],
   ["test/staging/sm/RegExp/empty-lookahead.js","regExpVarTest"],
   ["test/staging/sm/RegExp/15.10.5-01.js","regExpArity"],
   ["test/staging/sm/RegExp/constructor-regexp-unicode.js","regExpReparse"],
@@ -13025,6 +13042,7 @@ const integrityTargets = new Map([
 ]);
 const integrityProfiles = new Set(integrityTargets.values());
 const patternFeatures = new Map([
+  ["regExpClassCapture",[]],
   ["regExpVarTest",[]],
   ["regExpArity",[]],
   ["regExpReparse",[]],
@@ -13491,6 +13509,12 @@ export function route(row, profile) {
   if (profile === "asyncAtomicNotify") assert.deepEqual(row.flags,["async"],row.path);
   if (profile === "asyncAtomicDeadline") assert.deepEqual(row.flags,["async"],row.path);
   if (profile === "asyncAtomicImmediate") assert.deepEqual(row.flags,["async"],row.path);
+  if (profile === "asyncErmClosed" || ermClosedSite(row.path)) {
+    assert.equal(profile,"asyncErmClosed",row.path);
+    assert.ok(ermClosedSite(row.path),row.path);
+    assert.deepEqual(row.features,["explicit-resource-management"],row.path);
+    assert.deepEqual(row.flags,["async"],row.path);
+  }
   if (profile === "asyncSum" || row.path === asyncSumPath) {
     assert.equal(profile,"asyncSum",row.path);
     assert.equal(row.path,asyncSumPath,row.path);
@@ -13855,7 +13879,7 @@ export function route(row, profile) {
   if (["Async", "AsyncGen", "AsyncClose", "AsyncBinding", "AsyncForBinding", "AsyncForWrite",
     "AsyncGeneratorGetter", "AsyncGeneratorBrand", "AsyncGeneratorRequests", "AsyncGeneratorAwaitRequests",
     "AsyncForYield", "AsyncTicks", "AsyncGeneratorQueue", "AsyncReturned", "AsyncYieldStar", "AsyncSpread", "AsyncSpreadCompare", "AsyncDelegate", "AsyncReject", "AsyncParams", "AsyncElements",
-    "AsyncClassAll", "AsyncClassBare", "AsyncSum", "AwaitReaction", "AwaitOrder", "AsyncClassSuper", "AsyncTargetUnary", "AsyncPrivateCall", "AsyncAtomicNotify", "AsyncAtomicDeadline", "AsyncAtomicImmediate", "AsyncLiteralSuper", "AsyncRelationBrand", "AsyncArgumentCalls", "AsyncHead", "AsyncNull",
+    "AsyncClassAll", "AsyncClassBare", "ErmClosed", "AsyncSum", "AwaitReaction", "AwaitOrder", "AsyncClassSuper", "AsyncTargetUnary", "AsyncPrivateCall", "AsyncAtomicNotify", "AsyncAtomicDeadline", "AsyncAtomicImmediate", "AsyncLiteralSuper", "AsyncRelationBrand", "AsyncArgumentCalls", "AsyncHead", "AsyncNull",
     "ResourceEffectAsync", "ResourceEffectMoveAsync", "ResourceEffectOrder", "ResourceReject", "ResourceTurn", "PromiseMethod",
     "AsyncPromiseIter", "AsyncPromiseInvoke", "AsyncPromiseDispatch", "AsyncThenable",
     "AsyncThenableHelper", "AsyncPromiseOrder", "AsyncPromiseOrderCompare", "AsyncPromiseResolve",
@@ -15676,6 +15700,7 @@ export function selectorFor(kind) {
   if (kind === "typedMixedSet") return "test262/SuggestTypedStatic.lean";
   if (spanProfiles.has(kind)) return "test262/SuggestTypedStatic.lean";
   if (["typedRABStable","typedRABStableArray","typedRABLocate","typedRABViews","typedRABResult","typedRABAt","typedRABWindow"].includes(kind)) return "test262/SuggestResizable.lean";
+  if (kind === "asyncErmClosed") return "test262/SuggestScriptBindings.lean";
   if (kind === "asyncSum") return "test262/SuggestScriptBindings.lean";
   if (kind === "asyncAwaitReaction") return "test262/SuggestScriptBindings.lean";
   if (kind === "asyncAwaitOrder") return "test262/SuggestScriptBindings.lean";
@@ -15856,6 +15881,7 @@ export function selectorFor(kind) {
   if (kind === "temporalCalendarMismatch") return "test262/SuggestPrecision.lean";
   if (kind === "temporalWeekFields") return "test262/SuggestPrecision.lean";
   if (kind === "temporalIntlCalendar") return "test262/SuggestPrecision.lean";
+  if (kind === "temporalStyleCheck") return "test262/SuggestPrecision.lean";
   if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPrecisionCompare" || kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
@@ -16171,6 +16197,11 @@ export function generalScriptProfile(helpers) {
 export function suggestionInputs(inventory, {proofOnly = false} = {}) {
   const candidates = [];
   for (const row of inventory.files.values()) {
+    if (ermClosedSite(row.path)) {
+      route(row,"asyncErmClosed");
+      candidates.push(JSON.stringify([row.path,"asyncErmClosed",...split(inventory.read(row))]));
+      continue;
+    }
     if (row.path === asyncSumPath) {
       route(row,"asyncSum");
       candidates.push(JSON.stringify([row.path,"asyncSum",...split(inventory.read(row))]));
@@ -18473,6 +18504,12 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     }
     if (intlCalendarSite(row.path)) {
       const {profile} = intlCalendarSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (styleCheckSite(row.path)) {
+      const {profile} = styleCheckSite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;

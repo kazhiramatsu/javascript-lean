@@ -29,6 +29,9 @@ open TemporalStringPrecision (Saved Bound)
 inductive Bag where
   | absent | missing | emptyNull | iso | zoned
   | date (style : Option Style) | time (style : Option Style)
+  | onDate (part : LocaleFormat.Part) (style : Option Style)
+  | onTime (part : LocaleFormat.Part) (style : Option Style)
+  | both
   deriving DecidableEq, Lean.ToExpr
 
 def Bag.options : Bag → LocaleFormat.Options
@@ -36,14 +39,18 @@ def Bag.options : Bag → LocaleFormat.Options
   | .zoned => LocaleFormat.explicitUTC
   | .date style => {dateStyle := style}
   | .time style => {timeStyle := style}
+  | .onDate p s => {dateStyle := s, components := [p]}
+  | .onTime p s => {timeStyle := s, components := [p]}
+  | .both => {dateStyle := some .full, timeStyle := some .full}
   | _ => {}
 
 inductive LocaleArg where
-  | absent | missing | emptyArray | en
+  | absent | missing | emptyArray | en | enGregory
   deriving DecidableEq, Lean.ToExpr
 
 def LocaleArg.language : LocaleArg → Language
   | .en => .english
+  | .enGregory => .gregorianEnglish
   | _ => .system
 
 structure Formatter where

@@ -44,6 +44,15 @@ def KeyPart.name : KeyPart → String
   | .component .minute => "minute"
   | .component .second => "second"
   | .component .shortZone => "timeZoneName"
+  | .component .shortWeekday => "weekday"
+  | .component .shortEra => "era"
+  | .component .shortPeriod => "dayPeriod"
+  | .component .fractionalThree => "fractionalSecondDigits"
+
+def componentValue : LocaleFormat.Part → V
+  | .shortZone | .shortWeekday | .shortEra | .shortPeriod => text (ascii "short")
+  | .fractionalThree => .primitive (.number (.ofNat 3))
+  | _ => text (ascii "numeric")
 
 def styleText : Style → Text
   | .short => ascii "short"
@@ -57,12 +66,15 @@ def optionValue (o : LocaleFormat.Options) : KeyPart → V
   | .dateStyle => styleValue o.dateStyle
   | .timeStyle => styleValue o.timeStyle
   | .component k => if o.components.contains k then
-      text (if k = .shortZone then ascii "short" else ascii "numeric") else .undef
+      componentValue k else .undef
 
 def Bag.entries : Bag → List (KeyPart × V)
   | .iso => [(.calendar,text ISO.isoId)]
   | .date s => [(.dateStyle,styleValue s)]
   | .time s => [(.timeStyle,styleValue s)]
+  | .onDate p s => [(.component p,componentValue p),(.dateStyle,styleValue s)]
+  | .onTime p s => [(.component p,componentValue p),(.timeStyle,styleValue s)]
+  | .both => [(.dateStyle,styleValue (some .full)),(.timeStyle,styleValue (some .full))]
   | .zoned =>
     [(.component .year,text (ascii "numeric")),(.component .month,text (ascii "numeric")),
      (.component .day,text (ascii "numeric")),(.component .hour,text (ascii "numeric")),
@@ -86,14 +98,26 @@ theorem parent (r : Realm) (b : Bag) : (b.object r).prototype = b.proto r := by
 
 theorem own (r : Realm) (b : Bag) (k : KeyPart) :
     (b.object r).own (key k.name) = (prop b k).map Descriptor.fresh := by
-  cases k with
-  | component p => cases p <;> cases b <;> rfl
-  | _ => cases b <;> rfl
+  cases b with
+  | onDate p _ | onTime p _ =>
+    cases k with
+    | component q => cases p <;> cases q <;> rfl
+    | _ => cases p <;> rfl
+  | _ =>
+    cases k with
+    | component q => cases q <;> rfl
+    | _ => rfl
 
 theorem lookup (b : Bag) (k : KeyPart) :
     (prop b k).getD .undef = optionValue b.options k := by
-  cases k with
-  | component p => cases p <;> cases b <;> rfl
-  | _ => cases b <;> rfl
+  cases b with
+  | onDate p _ | onTime p _ =>
+    cases k with
+    | component q => cases p <;> cases q <;> rfl
+    | _ => cases p <;> rfl
+  | _ =>
+    cases k with
+    | component q => cases q <;> rfl
+    | _ => rfl
 
 end JsProof.Test262.TemporalLocaleFormat

@@ -53934,5 +53934,27 @@
   ],
   "regExpVarTest": [
     "test/staging/sm/RegExp/empty-lookahead.js"
+  ],
+  "temporalStyleCheck": [
+    "test/intl402/Temporal/Instant/prototype/toLocaleString/options-conflict.js",
+    "test/intl402/Temporal/PlainDate/prototype/toLocaleString/datestyle-and-timestyle.js",
+    "test/intl402/Temporal/PlainDate/prototype/toLocaleString/options-conflict.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/toLocaleString/options-conflict.js",
+    "test/intl402/Temporal/PlainMonthDay/prototype/toLocaleString/datestyle-and-timestyle.js",
+    "test/intl402/Temporal/PlainMonthDay/prototype/toLocaleString/options-conflict.js",
+    "test/intl402/Temporal/PlainTime/prototype/toLocaleString/datestyle-and-timestyle.js",
+    "test/intl402/Temporal/PlainTime/prototype/toLocaleString/options-conflict.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/toLocaleString/datestyle-and-timestyle.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/toLocaleString/options-conflict.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/toLocaleString/options-conflict.js"
+  ],
+  "asyncErmClosed": [
+    "test/staging/explicit-resource-management/async-disposable-stack-adopt-on-disposed-stack.js",
+    "test/staging/explicit-resource-management/async-disposable-stack-defer-on-disposed-stack.js",
+    "test/staging/explicit-resource-management/async-disposable-stack-move-on-disposed-stack.js",
+    "test/staging/explicit-resource-management/async-disposable-stack-use-on-disposed-stack.js"
+  ],
+  "regExpClassCapture": [
+    "test/staging/sm/RegExp/class-null.js"
   ]
 }
