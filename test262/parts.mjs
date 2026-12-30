@@ -519,6 +519,10 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "shadowSymbol" ||
         profile === "stringMatchGroups" ||
         profile === "intlConstruction" || profile === "intlConstructionHelper" ||
+        profile === "temporalTimeRetry" ||
+        profile === "temporalTimeRetryHelper" ||
+        profile === "intlTag" ||
+        profile === "intlPrototypeData" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;

@@ -738,6 +738,8 @@ def classesAndIterators:
   and .profiles.temporalOptionalHelper.files >= 9 and .profiles.temporalOptionalHelper.variants == 2 * .profiles.temporalOptionalHelper.files
   and .profiles.temporalTarget.files >= 10 and .profiles.temporalTarget.variants == 2 * .profiles.temporalTarget.files
   and .profiles.temporalTargetHelper.files >= 6 and .profiles.temporalTargetHelper.variants == 2 * .profiles.temporalTargetHelper.files
+  and .profiles.temporalTimeRetry.files >= 4 and .profiles.temporalTimeRetry.variants == 2 * .profiles.temporalTimeRetry.files
+  and .profiles.temporalTimeRetryHelper.files >= 5 and .profiles.temporalTimeRetryHelper.variants == 2 * .profiles.temporalTimeRetryHelper.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
   and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
   and .profiles.temporalPrecisionHelper.files >= 111 and .profiles.temporalPrecisionHelper.variants == 2 * .profiles.temporalPrecisionHelper.files
@@ -1122,6 +1124,8 @@ def functionsAndEnvironments:
   and .profiles.ordinaryDynamic.files >= 1 and .profiles.ordinaryDynamic.variants == 2 * .profiles.ordinaryDynamic.files
   and .profiles.intlConstruction.files >= 20 and .profiles.intlConstruction.variants == 2 * .profiles.intlConstruction.files
   and .profiles.intlConstructionHelper.files >= 1 and .profiles.intlConstructionHelper.variants == 2 * .profiles.intlConstructionHelper.files
+  and .profiles.intlTag.files >= 17 and .profiles.intlTag.variants == 2 * .profiles.intlTag.files
+  and .profiles.intlPrototypeData.files >= 1 and .profiles.intlPrototypeData.variants == 2 * .profiles.intlPrototypeData.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files

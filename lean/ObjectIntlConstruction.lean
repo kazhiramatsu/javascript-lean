@@ -92,7 +92,7 @@ inductive Request where
 
 def Request.allowed : Request → Service → Bool
   | .language, .display => true
-  | .tag x, .locale => x == "en" || x == "de"
+  | .tag x, .locale | .tag x, .relative => x == "en" || x == "de"
   | .omitted, .locale | .omitted, .display => false
   | .omitted, _ => true
   | _, _ => false

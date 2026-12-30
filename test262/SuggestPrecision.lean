@@ -11,6 +11,7 @@ import Test262TemporalEpoch
 import Test262TemporalDisplay
 import Test262TemporalOptional
 import Test262TemporalTarget
+import Test262TemporalTimeRetry
 import Test262TemporalPrecision
 import Lean.Data.Json
 
@@ -128,6 +129,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TemporalTarget.lexAll body | none
     let p ← TemporalTarget.parse ts
     guard (TemporalTarget.check false p)
+    return kind
+  | ["temporalTimeRetryHelper"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalTimeRetry.lexAll body | none
+    let p ← TemporalTimeRetry.parse ts
+    guard (TemporalTimeRetry.check true p)
+    return kind
+  | ["temporalTimeRetry"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalTimeRetry.lexAll body | none
+    let p ← TemporalTimeRetry.parse ts
+    guard (TemporalTimeRetry.check false p)
     return kind
   | ["temporalPrecision"] => do
     guard (headerOK header)
