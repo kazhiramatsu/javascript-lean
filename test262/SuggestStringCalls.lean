@@ -76,6 +76,7 @@ import Test262RegExpCompileCommit
 import Test262RegExpLiveCursor
 import Test262RegExpFlagHook
 import Test262RegExpStickyChain
+import Test262RegExpExecMatrix
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -563,6 +564,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := RegExpStickyChain.lexAll body | none
     let p ← RegExpStickyChain.parse ts
     guard (RegExpStickyChain.check p)
+    return kind
+  | ["regExpExecMatrix"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpExecMatrix.lexAll body | none
+    let p ← RegExpExecMatrix.parse ts
+    guard (RegExpExecMatrix.check p)
     return kind
   | _ => none
 
