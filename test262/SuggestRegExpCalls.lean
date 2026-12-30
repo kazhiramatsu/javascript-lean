@@ -3,6 +3,7 @@ import Test262RegExpDuckApply
 import Test262RegExpExecOrder
 import Test262RegExpBraced
 import Test262RegExpSplitTrace
+import Test262RegExpReplaceTrace
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -41,6 +42,12 @@ private def choose (kind header body : String) : Option String :=
     let pieces ← RegExpSplitTrace.chunks body
     let commands ← RegExpSplitTrace.produced (pieces.toList.map Prod.snd)
     guard (RegExpSplitTrace.all commands)
+    return kind
+  | ["regExpReplaceTrace"] => do
+    guard (headerOK header)
+    let pieces ← RegExpReplaceTrace.chunks body
+    let commands ← RegExpReplaceTrace.produced (pieces.toList.map Prod.snd)
+    guard (RegExpReplaceTrace.all commands)
     return kind
   | _ => none
 

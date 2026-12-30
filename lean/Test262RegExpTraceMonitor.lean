@@ -59,6 +59,7 @@ inductive Event where
   | flags | global | unicode | last | exec | ctor | species
   | setter (index : Nat) (actual : Objects.Value)
   | run (input : Text)
+  | callback (args : List Objects.Value)
   | create (pattern : ObjectId) (flags : Text)
   | result (base : ObjectId) (key : Key)
   deriving DecidableEq, Lean.ToExpr, Repr
@@ -73,6 +74,7 @@ def Event.message : Event → Text
   | .species => Assignments.ascii "get:species,"
   | .setter .. => Assignments.ascii "set:lastIndex,"
   | .run _ => Assignments.ascii "call:exec,"
+  | .callback _ => Assignments.ascii "call:replaceFunc,"
   | .create .. => Assignments.ascii "call:constructor,"
   | .result _ (.string s) => Assignments.ascii "get:result[" ++ s ++ [93,44]
   | .result _ (.symbol _) => []

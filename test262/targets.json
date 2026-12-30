@@ -55307,5 +55307,11 @@
     "test/intl402/DurationFormat/prototype/formatToParts/taint-temporal-duration-prototype.js",
     "test/intl402/DurationFormat/prototype/formatToParts/temporal-duration-object-arg.js",
     "test/intl402/DurationFormat/prototype/formatToParts/temporal-duration-string-arg.js"
+  ],
+  "regExpReplaceTrace": [
+    "test/staging/sm/RegExp/replace-trace.js"
+  ],
+  "smStrictGet": [
+    "test/staging/sm/strict/primitive-this-getter.js"
   ]
 }

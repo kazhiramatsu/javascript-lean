@@ -6920,8 +6920,17 @@ const modules = [
   "Test262IntlDurationTemporalRead", "Test262IntlDurationTemporalArgument",
   "Test262IntlDurationTemporalBatch", "Test262IntlDurationTemporalOutput",
   "Test262IntlDurationTemporalRun", "Test262IntlDurationTemporal",
+  "Test262RegExpReplaceTraceCallback", "Test262RegExpReplaceTraceRealm",
+  "Test262RegExpReplaceTraceRun", "Test262RegExpReplaceTraceHeader",
+  "Test262RegExpReplaceTraceSyntax", "Test262RegExpReplaceTraceRead", "Test262RegExpReplaceTrace",
+  "Test262SmStrictGetRead", "Test262SmStrictGetAttach", "Test262SmStrictGetAccess",
+  "Test262SmStrictGetProxy", "Test262SmStrictGetRelay", "Test262SmStrictGetRun",
+  "Test262SmStrictGet",
 ];
 const checks = [
+  "Test262SmStrictGetTests",
+  "Test262RegExpReplaceTraceAudit", "Test262RegExpReplaceTraceBoundary",
+  "Test262RegExpReplaceTraceOrdinary", "Test262RegExpReplaceTraceWrong",
   "Test262IntlDurationTemporalTests",
   "Test262SmStrictPutTests",
   "Test262RegExpSplitTraceAudit", "Test262RegExpSplitTraceBoundary",
@@ -10355,6 +10364,7 @@ const profiles = {
   smStrictSlots: { phase: "positive", template: "SmStrictSlots", includes: ["sm/non262-strict-shell.js"] },
   smStrictPut: { phase: "positive", template: "SmStrictPut" },
   smStrictPutSloppy: { phase: "positive", template: "SmStrictPutSloppy" },
+  smStrictGet: { phase: "positive", template: "SmStrictGet" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -12170,6 +12180,7 @@ const profiles = {
   stringBraced: { phase: "positive", template: "StringBraced" },
   regExpBraced: { phase: "positive", template: "RegExpBraced", includes: ["compareArray.js"] },
   regExpSplitTrace: { phase: "positive", template: "RegExpSplitTrace" },
+  regExpReplaceTrace: { phase: "positive", template: "RegExpReplaceTrace" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   tailPositionStrict: { phase: "positive", template: "TailPositionStrict", includes: ["tcoHelper.js"] },
@@ -14091,6 +14102,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/staging/sm/RegExp/replace-trace.js","regExpReplaceTrace"],
   ["test/staging/sm/RegExp/split-trace.js","regExpSplitTrace"],
   ["test/staging/sm/RegExp/unicode-braced.js","regExpBraced"],
   ["test/staging/sm/RegExp/unicode-class-braced.js","regExpBraced"],
@@ -14787,6 +14799,7 @@ const integrityTargets = new Map([
 ]);
 const integrityProfiles = new Set(integrityTargets.values());
 const patternFeatures = new Map([
+  ["regExpReplaceTrace",[]],
   ["regExpSplitTrace",[]],
   ["regExpBraced",[]],
   ["stringBraced",[]],
@@ -18449,6 +18462,7 @@ export function selectorFor(kind) {
   if (kind === "smStrictReceiver" || kind === "smStrictReceiverSloppy") return "test262/SuggestSm.lean";
   if (kind === "smStrictSlots") return "test262/SuggestSm.lean";
   if (kind === "smStrictPut" || kind === "smStrictPutSloppy") return "test262/SuggestSm.lean";
+  if (kind === "smStrictGet") return "test262/SuggestSm.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";
@@ -18473,7 +18487,7 @@ export function selectorFor(kind) {
   if (["generatorAwait","generatorYieldGlobal"].includes(kind)) return "test262/SuggestYieldSteps.lean";
   if (["generatorGoal","generatorGoalIntrinsic"].includes(kind)) return "test262/SuggestYieldSteps.lean";
   if (integrityProfiles.has(kind) || kind.startsWith("descriptorSymbol/")) {
-    if (["regExpSplitTrace","regExpBraced","regExpDuckSearch","regExpDuckApply","regExpExecOrder"].includes(kind))
+    if (["regExpReplaceTrace","regExpSplitTrace","regExpBraced","regExpDuckSearch","regExpDuckApply","regExpExecOrder"].includes(kind))
       return "test262/SuggestRegExpCalls.lean";
     if (patternFeatures.has(kind) && kind.startsWith("regExp")) return "test262/SuggestRegExp.lean";
     if ([
