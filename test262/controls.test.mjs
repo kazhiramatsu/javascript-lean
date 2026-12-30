@@ -585,6 +585,11 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
       return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],modes:["sloppy","strict"],
         features,includes,harness:[...row.harness,...includes]}];
     }
+    if (f.profile === "smClassNames") {
+      const features=[], includes=["sm/assertThrowsValue.js"];
+      return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],modes:["sloppy","strict"],
+        features,includes,harness:[...row.harness,...includes]}];
+    }
     if (f.profile === "smClassCallback" || f.profile === "arraySortPairCalls") {
       const features=[], includes=[];
       return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],modes:["sloppy","strict"],
@@ -766,7 +771,7 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.divergences.files, 0);
   assert.equal(summary.moduleOutcomes.positive.diagnostics,1);
   assert.equal(summary.moduleOutcomes.positive.matched,0);
-  assert.deepEqual(summary.findings, { files: 507, variants: 961 });
+  assert.deepEqual(summary.findings, { files: 508, variants: 963 });
   assert.equal(summary.pending["Swallowed assertion"],1);
   const omitted=reports.filter(f=>f.profile==="stringReplaceMath");
   assert.equal(omitted.length,1);
@@ -778,7 +783,7 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(observeDiagnosticSelection(isolated,new Map()),0);
   checkDiagnosticTotals(summary.pending);
   assert.equal(summary.pending["Proposal difference"], 139);
-  assert.equal(summary.pending["Implementation-defined rendering"], 38);
+  assert.equal(summary.pending["Implementation-defined rendering"], 39);
   assert.equal(summary.pending["Implementation-defined approximation"], 26);
   assert.equal(summary.pending["Relative time sign"], 12);
   assert.equal(summary.pending["Host assumption"], 118);
@@ -1013,7 +1018,8 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   }
   assert.equal(notes.split("Counting both object conversions depends on at least one default comparison.").length-1,1);
   assert.equal(notes.split("The class comparator throws on the first call. The second assertion requires at least one comparison.").length-1,1);
-  for (const item of reports.filter(f=>f.profile === "smClassCallback" || f.profile === "arraySortPairCalls")) {
+  assert.equal(notes.split("The final computed setter depends on the spelling of /x/. The equivalent /[x]/ sends the assignment to a different setter.").length-1,1);
+  for (const item of reports.filter(f=>f.profile === "smClassNames" || f.profile === "smClassCallback" || f.profile === "arraySortPairCalls")) {
     const base=files.get(item.path);
     assert.throws(()=>route(base,"arrayJoinGrowth"),/diagnostic cannot receive coverage/);
     for (const patch of [{features:["Temporal"]},{includes:["not-a-helper.js"]},{sha256:""},{modes:["sloppy"]},{flags:["generated"]},{harness:[]}]) {
