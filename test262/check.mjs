@@ -5588,8 +5588,10 @@ const modules = [
   "ObjectIntlCanonicalTrace", "ObjectIntlCanonicalDense", "ObjectIntlCanonicalResult",
   "Test262IntlCanonicalSyntax", "Test262IntlCanonicalRead", "Test262IntlCanonicalData",
   "Test262IntlCanonicalRun", "Test262IntlCanonical",
+  "Test262TargetLinesSteps", "Test262TargetLines",
 ];
 const checks = [
+  "Test262TargetLinesTests",
   "Test262IntlCanonicalTests",
   "Test262CallTargetTests",
   "Test262TemporalStringPrecisionTests",
@@ -8394,6 +8396,7 @@ const profiles = {
   identifierWalkSloppy: { phase: "positive", template: "IdentifierWalkSloppy" },
   identifierRead: { phase: "positive", template: "IdentifierRead" },
   callTarget: { phase: "positive", template: "CallTarget" },
+  targetLines: { phase: "positive", template: "TargetLines" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -14221,6 +14224,7 @@ export function selectorFor(kind) {
   if (["identifierWalk","identifierWalkSloppy"].includes(kind)) return "test262/SuggestScalar.lean";
   if (kind === "identifierRead") return "test262/SuggestScalar.lean";
   if (kind === "callTarget") return "test262/SuggestScalar.lean";
+  if (kind === "targetLines") return "test262/SuggestScalar.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";

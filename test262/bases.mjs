@@ -320,6 +320,7 @@ const groups = {
   ReplayIdentifierWalk: ["IdentifierWalk","IdentifierWalkSloppy"],
   ReplayIdentifierRead: ["IdentifierRead"],
   ReplayCallTarget: ["CallTarget"],
+  ReplayTargetLines: ["TargetLines"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],
