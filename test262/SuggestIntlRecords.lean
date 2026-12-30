@@ -280,7 +280,7 @@ private def choose (kind header body : String) : Option String :=
     let xs ← IntlDurationZero.parse ts
     guard (IntlDurationZero.verify xs)
     return kind
-  | ["intlDurationDigital"] => do
+  | ["intlDurationDigital"] | ["intlDurationSeparator"] => do
     guard (headerOK header)
     let .ok ts := IntlDurationDigital.lexAll body | none
     let xs ← IntlDurationDigital.parse ts

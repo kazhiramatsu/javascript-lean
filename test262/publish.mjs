@@ -58,6 +58,7 @@ import { intlTagAliasProfile, intlTagAliasDifferenceMessage } from "./intl-tag-a
 import { intlDurationMixedSite } from "./intl-duration-mixed.mjs";
 import { intlDurationSplitSite } from "./intl-duration-split.mjs";
 import { intlDurationPrecisionSite } from "./intl-duration-clock.mjs";
+import { intlDurationSeparatorSite } from "./intl-duration-digital.mjs";
 import { intlDateOffsetDifferenceSite, intlDateOffsetDifferenceMessage } from "./intl-date-offset-difference.mjs";
 import { unicodeAliasDifference, aliasMessage } from "./intl-unicode-keys.mjs";
 import { intlKeywordDifferenceSite, intlKeywordDifferenceMessage } from "./intl-keyword-difference.mjs";
@@ -1107,6 +1108,12 @@ export function differences(summary, rows) {
       "At 10,000,000 seconds plus one nanosecond, the helper yields `0:00:10000000.000000001`. " +
       "Node.js 25.2.1 returns `0:00:10000000.000000002` and fails the first assertion in each mode.");
   }
+  for (const r of normal.filter(r => intlDurationSeparatorSite(r.path))) {
+    lines.push("", "## Digital time after a day with no displayed hours", "",
+      "In the [hoursDisplay test](" + link + r.path + "), the first two times agree. " +
+      "When the duration includes a day, the English short unit list joins the day and the clock as " +
+      "`1 day, 01:02`. Node.js 25.2.1 produces `1 day:01:02` and raises Test262Error on the third comparison in each mode.");
+  }
   for (const r of normal.filter(r => intlDateOffsetDifferenceSite(r.path))) {
     lines.push("", "## Unicode minus in time zone offsets", "",
       "The [offset test](" + link + r.path + ") requires RangeError for U+2212 in all three inputs. " +
@@ -1200,7 +1207,7 @@ export function differences(summary, rows) {
     if (stackAccessProfile(r.path) || typedImmutableUint8Profile(r.path) || uint8LimitDifference(r.path) || r.path === emptySharedPath || r.path === atomicLockFreePath || r.path === annexNestedPath || exportedResource(r.path) || atomicCapturedProfile(r.path) || atomicRevalidateDifference(r.path) || withResizeDifference(r.path) || deferredCallPath(r.path) || r.path === bindingPath || r.path === typedPath ||
         r.path === shadowOrdinaryPath || r.path === shadowExportPath || r.path === usingConstantDifference || r.path === disposeDifference || emptyEraConflict(r.path) || fallbackConflict(r.path) || r.path === wideDuration || classLabelDifferences.includes(r.path) || globalBridgeDifferencePaths.includes(r.path) || timeConflict(r.path) || r.path === fallbackRealm || r.path === repeatedMonth || zoneConflict(r.path) || r.path === concatStepPath || r.path === uninitializedDelete || datePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
         r.path === concatLimit || environmentChange(r.path) || keyProfile(r.path) || changedProperty(r.path) ||
-        publicationPath(r.path) || tailPositionPath(r.path) || callTailPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || mathSumProfile(r.path) || regionInfoDifference(r.path) || serviceDifference(r.path) || catalogZoneDifference(r.path) || intlDurationMixedSite(r.path) || intlDurationSplitSite(r.path) || intlDurationPrecisionSite(r.path) || intlDateOffsetDifferenceSite(r.path) || intlKeywordDifferenceSite(r.path) || intlTagAliasProfile(r.path) === "intlTagAliasYes" || unicodeAliasDifference(r.path) || firstDayDifference(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || decoratorProfile(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
+        publicationPath(r.path) || tailPositionPath(r.path) || callTailPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || mathSumProfile(r.path) || regionInfoDifference(r.path) || serviceDifference(r.path) || catalogZoneDifference(r.path) || intlDurationMixedSite(r.path) || intlDurationSplitSite(r.path) || intlDurationPrecisionSite(r.path) || intlDurationSeparatorSite(r.path) || intlDateOffsetDifferenceSite(r.path) || intlKeywordDifferenceSite(r.path) || intlTagAliasProfile(r.path) === "intlTagAliasYes" || unicodeAliasDifference(r.path) || firstDayDifference(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || decoratorProfile(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
         proxyWithDiagnostics.has(r.path)) continue;
     const name = r.path.split("/").slice(2).join("/");
     assert.match(name, /^(expressions|statements)\/class\/elements\/escaped-(get|set)-field-asi-before-[a-z-]+\.js$/);

@@ -73,7 +73,7 @@ def summaryAndTools:
   and .summary.durationClock == (.profiles.intlDurationClock | {files,variants})
   and .summary.durationZero == {files:1,variants:2}
   and .summary.durationZero == (.profiles.intlDurationZero | {files,variants})
-  and .summary.durationDigital == {files:5,variants:10}
+  and .summary.durationDigital == {files:4,variants:8}
   and .summary.durationDigital == (.profiles.intlDurationDigital | {files,variants})
   and .summary.numeralData == {files:6,variants:12}
   and .summary.numeralData.files == .profiles.intlNumeral.files
@@ -152,7 +152,7 @@ def summaryAndTools:
   and ((.modules | length) as $moduleCount | all(.moduleBuilds[]; . > 0 and . <= $moduleCount))
   and .workers >= 1 and (.workerMs | length) == .workers
   and .jobs >= 1 and .jobs <= 4 and .jobs == ((env.TEST262_EXPECT_JOBS // (.jobs | tostring)) | tonumber)
-  and .summary.divergences.files == 664 and .summary.divergences.variants == 1064
+  and .summary.divergences.files == 665 and .summary.divergences.variants == 1066
   and (([.differences.proofs[] | select(.profile == "classLabels") |
     select(.modes == ["sloppy","strict"] and (.audit | length) == 1) | [.path,.sha256]] | sort) ==
     [["test/language/statements/class/elements/arrow-body-arguments-label.js","653485e28d375223d109ed09b382f289d07ee4b55ae8176dcc3edaf4d0e831d4"],["test/language/statements/class/static-init-arguments-label.js","d91ea102c6a3f3b53bb13a5b3a2c4ad8d802a3dbb3ad160cd6481a635f3530ee"]])
@@ -1673,7 +1673,7 @@ def functionsAndEnvironments:
   and .profiles.intlDurationPatternParts.files >= 15 and .profiles.intlDurationPatternParts.variants == 2 * .profiles.intlDurationPatternParts.files
   and .profiles.intlDurationClock.files >= 3 and .profiles.intlDurationClock.variants == 2 * .profiles.intlDurationClock.files
   and .profiles.intlDurationZero.files >= 1 and .profiles.intlDurationZero.variants == 2 * .profiles.intlDurationZero.files
-  and .profiles.intlDurationDigital.files >= 5 and .profiles.intlDurationDigital.variants == 2 * .profiles.intlDurationDigital.files
+  and .profiles.intlDurationDigital.files >= 4 and .profiles.intlDurationDigital.variants == 2 * .profiles.intlDurationDigital.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files
@@ -3603,6 +3603,8 @@ def comparisonsAndAudits:
     [["test/intl402/DurationFormat/prototype/format/duration-out-of-range-3.js","f7118abbb3a8718adbf473ef2ce373d04da10542dabdb81668e70e2663657656"]]
   and ([.differences.proofs[] | select(.profile == "intlDurationPrecision" and .modes == ["sloppy","strict"]) | [.path,.sha256]]) ==
     [["test/intl402/DurationFormat/prototype/format/precision-exact-mathematical-values.js","f3e3768d7b860cbee4215ec15364206ed0b953855a60be1bdf57747df4006f80"]]
+  and ([.differences.proofs[] | select(.profile == "intlDurationSeparator" and .modes == ["sloppy","strict"]) | [.path,.sha256]]) ==
+    [["test/intl402/DurationFormat/prototype/format/digital-style-with-hours-display-auto-with-zero-hour.js","5fcdbe06cd4dadf1777971572cbaed86c1f09fe7151193aacadf1c38dd0a30a7"]]
   and ([.differences.proofs[] | select(.profile == "intlDateOffsetDifference" and .modes == ["sloppy","strict"]) | [.path,.sha256]]) ==
     [["test/intl402/DateTimeFormat/offset-timezone-no-unicode-minus-sign.js","87bef3505e0fb3f739f9d5a12b6d8058841c03df11879942f43d18d859eaf0ba"]]
   and ([.differences.proofs[] | select(.profile == "intlUnicodeKeysDifference" and .modes == ["sloppy","strict"]) | .path]) ==
@@ -3623,7 +3625,7 @@ def comparisonsAndAudits:
   and ([.differences.proofs[] | select(.profile == "arrayConcat")] | length) == 1
   and all(.differences.proofs[];
     (if (.profile == "decoratorGroup" or .profile == "decoratorElement" or .profile == "decoratorPrivate" or .profile == "decoratorAccessor" or
-         .profile == "evalPreflight" or .profile == "editionMetadata" or .profile == "methodConstructors" or .profile == "intlGetter" or .profile == "intlBrand" or .profile == "intlRegion" or .profile == "intlCatalogDisplay" or .profile == "intlCatalogDisplayCollation" or .profile == "intlCatalogDisplayZone" or .profile == "intlKeywordDifference" or .profile == "intlTagAliasYes" or .profile == "intlDurationMixed" or .profile == "intlDurationSplit" or .profile == "intlDurationPrecision" or .profile == "intlDateOffsetDifference" or .profile == "intlUnicodeKeysDifference" or .profile == "intlFirstDay" or .profile == "regExpSetFold" or .profile == "classElements" or .profile == "arrayConcat" or .profile == "unicodeDeclarations" or
+         .profile == "evalPreflight" or .profile == "editionMetadata" or .profile == "methodConstructors" or .profile == "intlGetter" or .profile == "intlBrand" or .profile == "intlRegion" or .profile == "intlCatalogDisplay" or .profile == "intlCatalogDisplayCollation" or .profile == "intlCatalogDisplayZone" or .profile == "intlKeywordDifference" or .profile == "intlTagAliasYes" or .profile == "intlDurationMixed" or .profile == "intlDurationSplit" or .profile == "intlDurationPrecision" or .profile == "intlDurationSeparator" or .profile == "intlDateOffsetDifference" or .profile == "intlUnicodeKeysDifference" or .profile == "intlFirstDay" or .profile == "regExpSetFold" or .profile == "classElements" or .profile == "arrayConcat" or .profile == "unicodeDeclarations" or
          .profile == "classLabels" or .profile == "globalBridge" or .profile == "iteratorResume" or .profile == "iteratorConcatSteps" or .profile == "temporalTimeDesignatorHelper" or .profile == "intlFallbackRealm" or .profile == "temporalRejectText" or .profile == "temporalRejectStrings" or .profile == "temporalRejectHelper" or .profile == "temporalCalendarFallback" or .profile == "temporalEraValidation" or .profile == "temporalDurationLimit" or .profile == "dateMutation" or .profile == "deleteReference" or .profile == "compoundAccess" or .profile == "updateAccess" or .profile == "propertyEscapes" or
          .profile == "dynamicDeferredDormant" or .profile == "dynamicDeferredClosure" or .profile == "dynamicDeferredLeaf" or .profile == "asyncDeferredAbrupt" or
          .profile == "mathSum" or

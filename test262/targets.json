@@ -55266,8 +55266,8 @@
     "test/staging/sm/strict/15.3.4.5.js",
     "test/staging/sm/strict/this-for-function-expression-recursion.js"
   ],
+  "intlDurationSeparator": [],
   "intlDurationDigital": [
-    "test/intl402/DurationFormat/prototype/format/digital-style-with-hours-display-auto-with-zero-hour.js",
     "test/intl402/DurationFormat/prototype/format/style-digital-fractionalDigits-en.js",
     "test/intl402/DurationFormat/prototype/format/style-digital-fractionalDigits-undefined-en.js",
     "test/intl402/DurationFormat/prototype/format/style-digital-large-hms-values.js",
