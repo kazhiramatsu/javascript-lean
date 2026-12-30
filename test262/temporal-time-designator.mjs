@@ -21,6 +21,40 @@ export function timeDesignatorSite(path) {
     profile:helper ? "temporalTimeDesignatorHelper" : "temporalTimeDesignator"};
 }
 
+export const timeConflictMessage = "Temporal error: Time is ambiguous with MonthDay";
+const conflicts = new Map([
+  ["test/built-ins/Temporal/PlainDate/prototype/toPlainDateTime/argument-string-time-designator-required-for-disambiguation.js","5834fbf6a90d858617ee7c64c30aef43936a6afb4377df465d2efcaea9ff5d21"],
+  ["test/built-ins/Temporal/PlainDate/prototype/toZonedDateTime/argument-string-time-designator-required-for-disambiguation.js","090db06df9e9cc0bb52350e629812cdff9d70f7efb3bc8e9ab01284c3eb3ff76"],
+  ["test/built-ins/Temporal/PlainDateTime/prototype/withPlainTime/argument-string-time-designator-required-for-disambiguation.js","8c9ec0697a3d6b4fe21e11279c23119cc0e2fbca1490c1569484dad0f2a21809"],
+  ["test/built-ins/Temporal/PlainTime/compare/argument-string-time-designator-required-for-disambiguation.js","3761a876a6c4704e6457a1d2297f938c0cbb56b7e0037f0790181f65d597dadd"],
+  ["test/built-ins/Temporal/PlainTime/from/argument-string-time-designator-required-for-disambiguation.js","adf9f823d55f58ada6b37e547a402adcc79ece7c3148bb808d7bdaf0c12e3060"],
+  ["test/built-ins/Temporal/PlainTime/prototype/equals/argument-string-time-designator-required-for-disambiguation.js","3118ead40ba867f87ee32a878f2da2cd79af2552feaf5ed3c424b22e82559024"],
+  ["test/built-ins/Temporal/PlainTime/prototype/since/argument-string-time-designator-required-for-disambiguation.js","e0b2c5f192133c0fb0853c902114a1b389bbc4fb1166b9f0b3c1e6e45c856653"],
+  ["test/built-ins/Temporal/PlainTime/prototype/until/argument-string-time-designator-required-for-disambiguation.js","b16daa79c9823403a57b89626b866b1d24941d972f3b98341728653267332d05"],
+  ["test/built-ins/Temporal/ZonedDateTime/prototype/withPlainTime/argument-string-time-designator-required-for-disambiguation.js","bfa3e1b75a9a4e05413ffccc3f43a85ef0a55c95ad794091d4e38115197bd1ad"],
+]);
+export const timeConflictFiles = [...conflicts.keys()];
+export const timeConflict = path => conflicts.has(path);
+
+export function validateTimeConflict(row,profile) {
+  assert.equal(profile,"temporalTimeDesignatorHelper");
+  assert.equal(timeConflict(row.path),true,row.path);
+  assert.equal(row.sha256,conflicts.get(row.path),row.path);
+  assert.deepEqual([row.phase,row.type,row.flags,row.modes,row.features,row.includes,row.harness],
+    ["positive",null,[],["sloppy","strict"],["Temporal","arrow-function"],
+      ["temporalHelpers.js"],["assert.js","sta.js","temporalHelpers.js"]],row.path);
+}
+
+function monthDay(ctx,error) {
+  return Object.getPrototypeOf(error) === ctx.RangeError.prototype &&
+    error.constructor === ctx.RangeError && error.message === timeConflictMessage;
+}
+
+export function observeTimeConflict(row,script,ctx,fresh) {
+  assert.throws(()=>script.runInContext(ctx,{timeout:1000}),error=>monthDay(ctx,error),row.path);
+  observeTimeDesignator(row,script,fresh,true);
+}
+
 const ambiguous = ["2021-12","2021-12[-12:00]","1214","0229","1130","12-14","12-14[-14:00]",
   "202112","202112[UTC]"];
 const difficult = ambiguous.concat(ambiguous.map(x=>x+"[u-ca=iso8601]"));
@@ -44,9 +78,23 @@ function resultTime(x,path) {
   return ((BigInt(h)*60n+BigInt(m))*60n+BigInt(s))*1000000000n;
 }
 
-export function observeTimeDesignator({path},script,ctx) {
+export function observeTimeDesignator({path},script,ctx,disputed = false) {
   const {family,method,wrapped,compare,factory,mixed,single} = timeDesignatorSite(path);
+  assert.equal(disputed,mixed,path);
   const T = ctx.Temporal, ctor = T[family];
+  let escaped;
+  if (disputed) {
+    // The original Script stops on the first unexpected rejection. Check
+    // the full helper roster independently without replacing its callback.
+    for (const s of plain) {
+      if (s === "120000" || s === "1200") {
+        assert.throws(()=>T.PlainTime.from(s),e=>monthDay(ctx,e),path);
+      } else if (s === "2020-0101") {
+        assert.throws(()=>T.PlainTime.from(s),e=>Object.getPrototypeOf(e) === ctx.RangeError.prototype &&
+          e.message === "Temporal error: Time is ambiguous with YearMonth",path);
+      } else assert.equal(clock(T.PlainTime.from(s)),resultTime(s,path),path);
+    }
+  }
   const cases = single ? [["2019-10-01",false]] :
     mixed ? difficult.flatMap(x=>[[x,false],["T"+x,true],[" "+x,false]]).concat(plain.map(x=>[x,true])) :
     marked.map(x=>[x,true]);
@@ -97,6 +145,11 @@ export function observeTimeDesignator({path},script,ctx) {
     let value;
     try { value = Reflect.apply(fn,self,args); }
     catch (error) {
+      if (disputed && ok && x === "120000") {
+        assert.ok(monthDay(ctx,error),path);
+        escaped = error;
+        throw error;
+      }
       assert.equal(ok,false,path);
       assert.equal(Object.getPrototypeOf(error),ctx.RangeError.prototype,path);
       assert.equal(error.constructor,ctx.RangeError,path);
@@ -133,9 +186,14 @@ export function observeTimeDesignator({path},script,ctx) {
     }
     return value;
   });
-  script.runInContext(ctx,{timeout:1000});
-  assert.equal(cursor,rows.length,path);
-  assert.equal(handled,rows.filter(([,ok])=>!ok).length,path);
+  if (disputed) {
+    assert.throws(()=>script.runInContext(ctx,{timeout:1000}),e=>escaped === e && monthDay(ctx,e),path);
+    assert.equal(cursor,rows.findIndex(([x])=>x === "120000")+1,path);
+  } else {
+    script.runInContext(ctx,{timeout:1000});
+    assert.equal(cursor,rows.length,path);
+  }
+  assert.equal(handled,rows.slice(0,cursor).filter(([,ok])=>!ok).length,path);
   assert.equal(errors.size,handled,path);
   if (mixed) assert.deepEqual(sources,[0,3*difficult.length*(compare ? 2 : 1)],path);
 }

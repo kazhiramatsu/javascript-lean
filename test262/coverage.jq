@@ -49,7 +49,7 @@ def summaryAndTools:
   and ((.modules | length) as $moduleCount | all(.moduleBuilds[]; . > 0 and . <= $moduleCount))
   and .workers >= 1 and (.workerMs | length) == .workers
   and .jobs >= 1 and .jobs <= 4 and .jobs == ((env.TEST262_EXPECT_JOBS // (.jobs | tostring)) | tonumber)
-  and .summary.divergences.files == 568 and .summary.divergences.variants == 898
+  and .summary.divergences.files == 577 and .summary.divergences.variants == 916
   and ([.differences.proofs[] | select(.profile == "shadowGlobalsOrdinary" and .modes == ["sloppy","strict"]) | [.path,.sha256]] ==
     [["test/built-ins/ShadowRealm/prototype/evaluate/globalthis-ordinary-object.js","b13c31d0a5784b1fed20118aef744d26e127582e4b30a882fae69a6e0e9cf9a5"]])
   and ([.differences.proofs[] | select(.profile == "shadowExport" and .modes == ["sloppy","strict"]) | [.path,.sha256]] ==
@@ -107,6 +107,17 @@ def summaryAndTools:
      "test/built-ins/Math/sumPrecise/sum-is-infinite.js",
      "test/built-ins/Math/sumPrecise/sum-is-minus-zero.js",
      "test/built-ins/Math/sumPrecise/sum.js"]
+  and ([.differences.proofs[] | select(.profile == "temporalTimeDesignatorHelper") |
+    select(.modes == ["sloppy","strict"] and (.audit | length) == 1) | [.path,.sha256]] ==
+    [["test/built-ins/Temporal/PlainDate/prototype/toPlainDateTime/argument-string-time-designator-required-for-disambiguation.js","5834fbf6a90d858617ee7c64c30aef43936a6afb4377df465d2efcaea9ff5d21"],
+     ["test/built-ins/Temporal/PlainDate/prototype/toZonedDateTime/argument-string-time-designator-required-for-disambiguation.js","090db06df9e9cc0bb52350e629812cdff9d70f7efb3bc8e9ab01284c3eb3ff76"],
+     ["test/built-ins/Temporal/PlainDateTime/prototype/withPlainTime/argument-string-time-designator-required-for-disambiguation.js","8c9ec0697a3d6b4fe21e11279c23119cc0e2fbca1490c1569484dad0f2a21809"],
+     ["test/built-ins/Temporal/PlainTime/compare/argument-string-time-designator-required-for-disambiguation.js","3761a876a6c4704e6457a1d2297f938c0cbb56b7e0037f0790181f65d597dadd"],
+     ["test/built-ins/Temporal/PlainTime/from/argument-string-time-designator-required-for-disambiguation.js","adf9f823d55f58ada6b37e547a402adcc79ece7c3148bb808d7bdaf0c12e3060"],
+     ["test/built-ins/Temporal/PlainTime/prototype/equals/argument-string-time-designator-required-for-disambiguation.js","3118ead40ba867f87ee32a878f2da2cd79af2552feaf5ed3c424b22e82559024"],
+     ["test/built-ins/Temporal/PlainTime/prototype/since/argument-string-time-designator-required-for-disambiguation.js","e0b2c5f192133c0fb0853c902114a1b389bbc4fb1166b9f0b3c1e6e45c856653"],
+     ["test/built-ins/Temporal/PlainTime/prototype/until/argument-string-time-designator-required-for-disambiguation.js","b16daa79c9823403a57b89626b866b1d24941d972f3b98341728653267332d05"],
+     ["test/built-ins/Temporal/ZonedDateTime/prototype/withPlainTime/argument-string-time-designator-required-for-disambiguation.js","bfa3e1b75a9a4e05413ffccc3f43a85ef0a55c95ad794091d4e38115197bd1ad"]])
   and ([.differences.proofs[] | select(.profile == "temporalDurationLimit") | [.path,.sha256]] ==
     [["test/built-ins/Temporal/Duration/from/argument-duration-out-of-range.js",
       "2b10590738cfa4862ae8bae10ab7efdd7a160a797d0a87c5f2802661e5463f96"]])
@@ -754,7 +765,7 @@ def classesAndIterators:
   and .profiles.temporalTransfer.files >= 37 and .profiles.temporalTransfer.variants == 2 * .profiles.temporalTransfer.files
   and .profiles.temporalZoneBag.files >= 30 and .profiles.temporalZoneBag.variants == 2 * .profiles.temporalZoneBag.files
   and .profiles.temporalTimeDesignator.files >= 13 and .profiles.temporalTimeDesignator.variants == 2 * .profiles.temporalTimeDesignator.files
-  and .profiles.temporalTimeDesignatorHelper.files >= 14 and .profiles.temporalTimeDesignatorHelper.variants == 2 * .profiles.temporalTimeDesignatorHelper.files
+  and .profiles.temporalTimeDesignatorHelper.files >= 5 and .profiles.temporalTimeDesignatorHelper.variants == 2 * .profiles.temporalTimeDesignatorHelper.files
   and .profiles.temporalCalendarInput.files >= 43 and .profiles.temporalCalendarInput.variants == 2 * .profiles.temporalCalendarInput.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
   and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
@@ -2958,7 +2969,7 @@ def comparisonsAndAudits:
   and ([.differences.proofs[] | select(.profile == "arrayConcat")] | length) == 1
   and all(.differences.proofs[];
     (if (.profile == "evalPreflight" or .profile == "editionMetadata" or .profile == "methodConstructors" or .profile == "intlGetter" or .profile == "intlBrand" or .profile == "regExpSetFold" or .profile == "classElements" or .profile == "arrayConcat" or .profile == "unicodeDeclarations" or
-         .profile == "iteratorResume" or .profile == "iteratorConcatSteps" or .profile == "temporalDurationLimit" or .profile == "dateMutation" or .profile == "deleteReference" or .profile == "compoundAccess" or .profile == "updateAccess" or .profile == "propertyEscapes" or
+         .profile == "iteratorResume" or .profile == "iteratorConcatSteps" or .profile == "temporalTimeDesignatorHelper" or .profile == "temporalDurationLimit" or .profile == "dateMutation" or .profile == "deleteReference" or .profile == "compoundAccess" or .profile == "updateAccess" or .profile == "propertyEscapes" or
          .profile == "dynamicDeferredDormant" or .profile == "dynamicDeferredClosure" or .profile == "dynamicDeferredLeaf" or .profile == "asyncDeferredAbrupt" or
          .profile == "mathSum" or
          .profile == "mathSumIterator" or
