@@ -29,6 +29,9 @@ def summaryAndTools:
   and .emoji17 == .summary.emoji17 and .emoji17 == {node:"v26.15.1",files:5,observations:10}
   and .emoji17.files == .profiles.emojiSetsNew.files
   and .emoji17.observations == .profiles.emojiSetsNew.variants
+  and .summary.listPatterns == {files:16,variants:32}
+  and .summary.listPatterns.files == .profiles.intlListRender.files
+  and .summary.listPatterns.variants == .profiles.intlListRender.variants
   and .summary.decimalRounding == {files:30,variants:60}
   and .summary.decimalRounding.files == .profiles.intlDecimalRound.files
   and .summary.decimalRounding.variants == .profiles.intlDecimalRound.variants
@@ -1349,6 +1352,7 @@ def functionsAndEnvironments:
   and .profiles.intlDigitReads.files >= 3 and .profiles.intlDigitReads.variants == 2 * .profiles.intlDigitReads.files
   and .profiles.intlDigitCoercion.files >= 2 and .profiles.intlDigitCoercion.variants == 2 * .profiles.intlDigitCoercion.files
   and .profiles.intlDecimalRound.files >= 30 and .profiles.intlDecimalRound.variants == 2 * .profiles.intlDecimalRound.files
+  and .profiles.intlListRender.files >= 16 and .profiles.intlListRender.variants == 2 * .profiles.intlListRender.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files

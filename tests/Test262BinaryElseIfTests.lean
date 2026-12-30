@@ -79,10 +79,8 @@ example : accepts "if ((Number.NaN << 4) !== +0) {throw new Test262Error('bad');
 example : accepts "if ((Number('bad') >>> 9) !== +0) {throw new Test262Error('bad');} else if /* (1/(-0 >>> 3) !== Number.POSITIVE_INFINITY) {throw new Test262Error('bad');}" = none := by kernel_rfl
 end JsProof.Test262.BinaryScript.ElseIf
 open JsProof.Test262.BinaryScript
-#print axioms Read.conditional
-#print axioms parsed
-#print axioms pass
-#print axioms ElseIf.pair_iff
-#print axioms ElseIf.unsigned_zero
-#print axioms ElseIf.exceptional
-#print axioms ElseIf.accepts
+#print axioms JsProof.Test262.BinaryScript.Read.conditional
+#print axioms JsProof.Test262.BinaryScript.ElseIf.pair_iff
+#print axioms JsProof.Test262.BinaryScript.ElseIf.unsigned_zero
+#print axioms JsProof.Test262.BinaryScript.ElseIf.exceptional
+#print axioms JsProof.Test262.BinaryScript.ElseIf.accepts

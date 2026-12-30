@@ -332,6 +332,7 @@ import { traceIntlDigitOptions } from "./intl-digit-options.mjs";
 import { traceIntlDigitReads } from "./intl-digit-reads.mjs";
 import { traceIntlDigitCoercion } from "./intl-digit-coercion.mjs";
 import { decimalRoundMetadata, preflightIntlDecimalRound, traceIntlDecimalRound } from "./intl-decimal-round.mjs";
+import { listRenderMetadata, preflightIntlListRender, traceIntlListRender } from "./intl-list-render.mjs";
 import { traceIntlBrand } from "./intl-brand.mjs";
 import { splitPowers, requireSplitPowers } from "./string-split-power.mjs";
 import { searchPowers, requirePower } from "./search-power.mjs";
@@ -5970,8 +5971,14 @@ const modules = [
   "Test262RegExpExecMatrixRealm", "Test262RegExpExecMatrixSetup", "Test262RegExpExecMatrixBranch",
   "Test262RegExpExecMatrixExecution", "Test262RegExpExecMatrixLoop", "Test262RegExpExecMatrixRead",
   "Test262RegExpExecMatrix",
+  "ObjectIntlListReadback", "ObjectIntlListUser", "ObjectIntlListCursor", "ObjectIntlListResult",
+  "ObjectIntlListDrain", "ObjectIntlListInput", "Test262IntlListRenderLocale",
+  "Test262IntlListRenderLex", "Test262IntlListRenderPrelude", "Test262IntlListRenderRead",
+  "Test262IntlListRenderCall", "Test262IntlListRenderIteration", "Test262IntlListRenderCompare",
+  "Test262IntlListRenderRun", "Test262IntlListRender",
 ];
 const checks = [
+  "Test262IntlListRenderTests",
   "Test262BinaryElseIfTests",
   "Test262RegExpExecMatrixAudit", "Test262RegExpExecMatrixBoundary",
   "Test262RegExpExecMatrixOrdinary", "Test262RegExpExecMatrixWrong",
@@ -10169,6 +10176,7 @@ const profiles = {
   intlDigitReads: { phase: "positive", template: "IntlDigitReads" },
   intlDigitCoercion: { phase: "positive", template: "IntlDigitCoercion", includes: ["compareArray.js"] },
   intlDecimalRound: { phase: "positive", template: "IntlDecimalRound", includes: ["testIntl.js"] },
+  intlListRender: { phase: "positive", template: "IntlListRender" },
   intlProperty: { phase: "positive", template: "IntlProperty", includes: ["propertyHelper.js"] },
   arrayPrepare: { phase: "positive", template: "ArrayPrepare" },
   regExpWide: { phase: "positive", template: "RegExpWide" },
@@ -11309,6 +11317,22 @@ function methodEdition(path) {
 }
 
 const intlFeaturePaths = new Map([
+  ["test/intl402/ListFormat/prototype/format/en-us-default.js","intlListRender"],
+  ["test/intl402/ListFormat/prototype/format/en-us-disjunction.js","intlListRender"],
+  ["test/intl402/ListFormat/prototype/format/en-us-narrow.js","intlListRender"],
+  ["test/intl402/ListFormat/prototype/format/en-us-short.js","intlListRender"],
+  ["test/intl402/ListFormat/prototype/format/en-us-unit.js","intlListRender"],
+  ["test/intl402/ListFormat/prototype/format/es-es-long.js","intlListRender"],
+  ["test/intl402/ListFormat/prototype/format/es-es-narrow.js","intlListRender"],
+  ["test/intl402/ListFormat/prototype/format/es-es-short.js","intlListRender"],
+  ["test/intl402/ListFormat/prototype/formatToParts/en-us-default.js","intlListRender"],
+  ["test/intl402/ListFormat/prototype/formatToParts/en-us-disjunction.js","intlListRender"],
+  ["test/intl402/ListFormat/prototype/formatToParts/en-us-narrow.js","intlListRender"],
+  ["test/intl402/ListFormat/prototype/formatToParts/en-us-short.js","intlListRender"],
+  ["test/intl402/ListFormat/prototype/formatToParts/en-us-unit.js","intlListRender"],
+  ["test/intl402/ListFormat/prototype/formatToParts/es-es-long.js","intlListRender"],
+  ["test/intl402/ListFormat/prototype/formatToParts/es-es-narrow.js","intlListRender"],
+  ["test/intl402/ListFormat/prototype/formatToParts/es-es-short.js","intlListRender"],
   ["test/intl402/NumberFormat/prototype/format/format-fraction-digits-precision.js","intlDecimalRound"],
   ["test/intl402/NumberFormat/prototype/format/format-rounding-increment-1.js","intlDecimalRound"],
   ["test/intl402/NumberFormat/prototype/format/format-rounding-increment-10.js","intlDecimalRound"],
@@ -11680,7 +11704,7 @@ const intlFeaturePaths = new Map([
   ["test/intl402/PluralRules/undefined-newtarget-throws.js","intlConstructionHelper"],
 ]);
 const intlFeatureProfiles = new Set(intlFeaturePaths.values());
-const intlProfiles = new Set(["intlDecimalRound","intlDigitCoercion","intlDigitReads","intlDigitOptions","intlSupportedShape","intlSupportedSpecific","intlAvailable","intlAvailableHelper","intlDateErrors","intlUnboundMethods","intlInvalidOptions","intlReceiverCalls","intlRangeErrors","intlResultOrder","intlResultOrderExtensions","intlResultOrderMatched","intlResultOrderNotation","intlLocaleLength","intlLocaleLengthArray","intlInstance","intlPoisonTarget","intlSegmentIndex","intlSegments","intlSegmentsProperty","intlFallback","intlFallbackProperty","intlFallbackRealm","intlLegacy","intlIterable","intlIterableArray","intlTaintedIndex","intlSupportedOptions","intlSupportedDefault","intlSupportedLists","intlCanonicalReturn","intlCanonicalReturnArray","intlCanonicalReturnProperty","intlCanonicalEffects","intlCanonicalEffectsArray","intlCanonical","intlCanonicalArray","intlRelativeMatch","intlRelative","intlSupportedEmpty","intlSupportedEmptyArray","intlLocaleRange","intlLocaleRangeWeek","intlLocaleRangeVariants","intlLanguageTags","intlLanguageTagsTable","intlLocaleErrors","intlDisplayErrors","intlResolved","intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
+const intlProfiles = new Set(["intlListRender","intlDecimalRound","intlDigitCoercion","intlDigitReads","intlDigitOptions","intlSupportedShape","intlSupportedSpecific","intlAvailable","intlAvailableHelper","intlDateErrors","intlUnboundMethods","intlInvalidOptions","intlReceiverCalls","intlRangeErrors","intlResultOrder","intlResultOrderExtensions","intlResultOrderMatched","intlResultOrderNotation","intlLocaleLength","intlLocaleLengthArray","intlInstance","intlPoisonTarget","intlSegmentIndex","intlSegments","intlSegmentsProperty","intlFallback","intlFallbackProperty","intlFallbackRealm","intlLegacy","intlIterable","intlIterableArray","intlTaintedIndex","intlSupportedOptions","intlSupportedDefault","intlSupportedLists","intlCanonicalReturn","intlCanonicalReturnArray","intlCanonicalReturnProperty","intlCanonicalEffects","intlCanonicalEffectsArray","intlCanonical","intlCanonicalArray","intlRelativeMatch","intlRelative","intlSupportedEmpty","intlSupportedEmptyArray","intlLocaleRange","intlLocaleRangeWeek","intlLocaleRangeVariants","intlLanguageTags","intlLanguageTagsTable","intlLocaleErrors","intlDisplayErrors","intlResolved","intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
 
 function validateIntl(row,profile) {
   if (intlFeaturePaths.has(row.path) || intlFeatureProfiles.has(profile))
@@ -11799,6 +11823,7 @@ function validateIntl(row,profile) {
   if (["intlAvailable","intlAvailableHelper","intlSupportedShape","intlSupportedSpecific"].includes(profile)) {
     return availabilityMetadata(row,profile);
   }
+  if (profile === "intlListRender") return listRenderMetadata(row,profile);
   if (profile === "intlDecimalRound") return decimalRoundMetadata(row,profile);
   if (profile === "intlDigitCoercion") {
     assert.deepEqual(row.features,["Intl.NumberFormat-v3"],row.path);
@@ -14047,6 +14072,7 @@ export function observe({ row, source, profile }, harness) {
         const inspect = profile === "unicodeDeclarations"
           ? inspectDeclarations(ctx, row, split(source)[1], mode)
           : profile === "unicodeBindings" ? inspectBindings(ctx, row, split(source)[1], mode) : undefined;
+        const listData = profile === "intlListRender" ? preflightIntlListRender(ctx,row.path) : null;
         const roundData = profile === "intlDecimalRound" ? preflightIntlDecimalRound(ctx,row.path) : null;
         const availability = profile === "intlAvailable" || profile === "intlAvailableHelper"
           ? preflightIntlAvailable(ctx,row.path) : null;
@@ -14153,6 +14179,10 @@ export function observe({ row, source, profile }, harness) {
         if (roundData) {
           const trace = traceIntlDecimalRound(realm(row,harness),script,row.path);
           assert.deepEqual(trace.preflight,roundData,row.path);
+        }
+        if (listData) {
+          const replay = traceIntlListRender(realm(row,harness),script,row.path);
+          assert.deepEqual(replay,listData,row.path);
         }
         if (profile === "intlBrand") traceIntlBrand(realm(row,harness),script,row.path);
         verifyFlow?.(result);

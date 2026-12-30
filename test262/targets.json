@@ -53664,5 +53664,23 @@
   ],
   "regExpExecMatrix": [
     "test/staging/sm/RegExp/lastIndex-exec.js"
+  ],
+  "intlListRender": [
+    "test/intl402/ListFormat/prototype/format/en-us-default.js",
+    "test/intl402/ListFormat/prototype/format/en-us-disjunction.js",
+    "test/intl402/ListFormat/prototype/format/en-us-narrow.js",
+    "test/intl402/ListFormat/prototype/format/en-us-short.js",
+    "test/intl402/ListFormat/prototype/format/en-us-unit.js",
+    "test/intl402/ListFormat/prototype/format/es-es-long.js",
+    "test/intl402/ListFormat/prototype/format/es-es-narrow.js",
+    "test/intl402/ListFormat/prototype/format/es-es-short.js",
+    "test/intl402/ListFormat/prototype/formatToParts/en-us-default.js",
+    "test/intl402/ListFormat/prototype/formatToParts/en-us-disjunction.js",
+    "test/intl402/ListFormat/prototype/formatToParts/en-us-narrow.js",
+    "test/intl402/ListFormat/prototype/formatToParts/en-us-short.js",
+    "test/intl402/ListFormat/prototype/formatToParts/en-us-unit.js",
+    "test/intl402/ListFormat/prototype/formatToParts/es-es-long.js",
+    "test/intl402/ListFormat/prototype/formatToParts/es-es-narrow.js",
+    "test/intl402/ListFormat/prototype/formatToParts/es-es-short.js"
   ]
 }
