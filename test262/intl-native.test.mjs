@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { ordinaryScript, observe, route } from "./check.mjs";
+import { ordinaryScript, observe, route, suggestionInputs } from "./check.mjs";
 import { noDiagnostic } from "./inventory.mjs";
 import { intlLocalePath, intlPluralPath, intlOptionRoute } from "./intl-native.mjs";
 import targets from "./targets.json" with { type:"json" };
@@ -14,6 +14,10 @@ test("Intl option reads are tied to the selected runtime and source", () => {
     const row = {path,sha256,flags:[],modes:["sloppy","strict"],features,includes:[],
       phase:"positive",type:null,harness:["assert.js","sta.js"]};
     route(row,profile);
+    const inventory = { files:new Map([[path,row]]), read:()=>"/*---*/0;" };
+    const wanted = [JSON.stringify([path,profile,"/*---*/","0;"])];
+    assert.deepEqual(suggestionInputs(inventory,{proofOnly:true}),wanted);
+    assert.deepEqual(suggestionInputs(inventory),path === intlLocalePath ? [] : wanted);
     assert.equal(noDiagnostic.includes(path),path === intlLocalePath);
     assert.deepEqual(targets[profile],path === intlLocalePath ? [] : [path]);
     for (const edit of [{sha256:""}, {flags:["noStrict"]}, {modes:["strict"]}, {harness:[]}, {features:["Reflect"]}])

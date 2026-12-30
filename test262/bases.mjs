@@ -285,6 +285,7 @@ const groups = {
   ReplayDirectiveWrite: ["DirectiveWrite"],
   ReplayDirectiveEval: ["DirectiveEval"],
   ReplayLanguageWords: ["LanguageWords","LanguageWordsSloppy"],
+  ReplayWordTable: ["WordTable"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],
