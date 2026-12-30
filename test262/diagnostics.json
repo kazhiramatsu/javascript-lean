@@ -2370,6 +2370,11 @@
     "sha256": "c0eeae24e4e8ea80a15281a2fbee0a4e5978590b0f4148d8233d7bde045aeea4"
   },
   {
+    "path": "test/staging/sm/async-functions/inner-caller.js",
+    "profile": "smInnerCaller",
+    "sha256": "ecbc4a202b0f7988e9332e1cfd82d48550b9dce140c3316683e3b8f3bb4865f5"
+  },
+  {
     "path": "test/intl402/Intl/getCanonicalLocales/overriden-arg-length.js",
     "profile": "intlCanonicalPower",
     "sha256": "f3e35046b2acb6886ec8e93b5c302235395f7e930f0cf4bbf76de70884ae512f"
