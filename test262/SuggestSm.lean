@@ -84,6 +84,7 @@ import Test262SmSuperHome
 import Test262SmSuperPrimitive
 import Test262SmSuperSelect
 import Test262SmSuperSequence
+import Test262SmSuperBypass
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -661,6 +662,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := SmSuperSequence.lex body | none
     let p ← SmSuperSequence.parse ts
     guard (SmSuperSequence.approved p)
+    return kind
+  | ["smSuperBypass"] => do
+    guard (headerOK header)
+    let .ok ts := SmSuperBypass.lex body | none
+    let p ← SmSuperBypass.parse ts
+    guard (SmSuperBypass.approved p)
     return kind
   | _ => none
 

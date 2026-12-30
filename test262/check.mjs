@@ -7346,8 +7346,13 @@ const modules = [
   "Test262SmSuperSequenceRead", "Test262SmSuperSequenceRealm", "Test262SmSuperSequenceCalls",
   "Test262SmSuperSequenceAssign", "Test262SmSuperSequenceSimple", "Test262SmSuperSequenceCompound",
   "Test262SmSuperSequence",
+  "ObjectRegExpLegacySnapshotRealm", "ObjectRegExpLegacySnapshot",
+  "Test262SmSuperBypassRead", "Test262SmSuperBypassTags", "Test262SmSuperBypassSkip",
+  "Test262SmSuperBypassStatic", "Test262SmSuperBypass",
 ];
 const checks = [
+  "Test262SmSuperBypassTests",
+  "ObjectRegExpLegacySnapshotAudit", "ObjectRegExpLegacySnapshotTests",
   "Test262SmSuperSequenceTests",
   "Test262IntlLocaleNumeralsTests",
   "Test262TemporalCalendarObjectTests",
@@ -11011,6 +11016,7 @@ const profiles = {
   smSuperPrimitive: { phase: "positive", template: "SmSuperPrimitive" },
   smSuperSelect: { phase: "positive", template: "SmSuperSelect" },
   smSuperSequence: { phase: "positive", template: "SmSuperSequence" },
+  smSuperBypass: { phase: "positive", template: "SmSuperBypass" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -19726,6 +19732,7 @@ export function selectorFor(kind) {
   if (kind === "smSuperPrimitive") return "test262/SuggestSm.lean";
   if (kind === "smSuperSelect") return "test262/SuggestSm.lean";
   if (kind === "smSuperSequence") return "test262/SuggestSm.lean";
+  if (kind === "smSuperBypass") return "test262/SuggestSm.lean";
   if (kind === "smClassEval") return "test262/SuggestSm.lean";
   if (kind === "smClassArrow") return "test262/SuggestSm.lean";
   if (kind === "smClassStash") return "test262/SuggestSm.lean";
