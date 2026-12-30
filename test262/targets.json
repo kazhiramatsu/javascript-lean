@@ -52958,5 +52958,30 @@
     "test/language/expressions/await/await-monkey-patched-promise.js",
     "test/language/expressions/await/await-non-promise-thenable.js",
     "test/language/expressions/await/await-non-promise.js"
+  ],
+  "intlLegacy": [
+    "test/intl402/DateTimeFormat/constructor-no-instanceof.js",
+    "test/intl402/DateTimeFormat/prototype/format/no-instanceof.js",
+    "test/intl402/DateTimeFormat/prototype/resolvedOptions/no-instanceof.js",
+    "test/intl402/NumberFormat/constructor-no-instanceof.js",
+    "test/intl402/NumberFormat/prototype/format/no-instanceof.js",
+    "test/intl402/NumberFormat/prototype/resolvedOptions/no-instanceof.js"
+  ],
+  "emojiSets": [
+    "test/built-ins/RegExp/property-escapes/generated/strings/Emoji_Keycap_Sequence.js",
+    "test/built-ins/RegExp/property-escapes/generated/strings/RGI_Emoji_Flag_Sequence.js",
+    "test/built-ins/RegExp/property-escapes/generated/strings/RGI_Emoji_Tag_Sequence.js",
+    "test/built-ins/RegExp/unicodeSets/generated/rgi-emoji-13.1.js",
+    "test/built-ins/RegExp/unicodeSets/generated/rgi-emoji-14.0.js",
+    "test/built-ins/RegExp/unicodeSets/generated/rgi-emoji-15.0.js",
+    "test/built-ins/RegExp/unicodeSets/generated/rgi-emoji-15.1.js",
+    "test/built-ins/RegExp/unicodeSets/generated/rgi-emoji-16.0.js"
+  ],
+  "emojiSetsNew": [
+    "test/built-ins/RegExp/property-escapes/generated/strings/Basic_Emoji.js",
+    "test/built-ins/RegExp/property-escapes/generated/strings/RGI_Emoji.js",
+    "test/built-ins/RegExp/property-escapes/generated/strings/RGI_Emoji_Modifier_Sequence.js",
+    "test/built-ins/RegExp/property-escapes/generated/strings/RGI_Emoji_ZWJ_Sequence.js",
+    "test/built-ins/RegExp/unicodeSets/generated/rgi-emoji-17.0.js"
   ]
 }

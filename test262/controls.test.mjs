@@ -2,6 +2,7 @@ import test from "node:test";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
+import { emojiProfile } from "./emoji-sets.mjs";
 import { validateZoneConflict, zoneConflict, zoneConflictFiles } from "./temporal-zone-conflict.mjs";
 import { timeConflict, validateTimeConflict } from "./temporal-time-designator.mjs";
 import { wideDuration, wideFailure } from "./temporal-duration-limit.mjs";
@@ -1963,6 +1964,25 @@ test("a subarray species can distinguish an absent argument from undefined", () 
   assert.deepEqual(summary.divergences,{files:2,variants:4});
   assert.equal(summary.totals.proved,0);
   assert.equal(differences(summary,rows).match(/buffer, offset, undefined/g).length,2);
+});
+
+test("emoji property coverage pins the edition, harness and Script modes", () => {
+  for (const [version,profile,other] of [["17.0","emojiSetsNew","emojiSets"],["16.0","emojiSets","emojiSetsNew"]]) {
+    const item = {...row,path:"test/built-ins/RegExp/unicodeSets/generated/rgi-emoji-"+version+".js",
+      phase:"positive",type:null,flags:[],section:"built-ins",features:["regexp-unicode-property-escapes","regexp-v-flag"],
+      modes:["sloppy","strict"],includes:["regExpUtils.js"],harness:["assert.js","sta.js","regExpUtils.js"]};
+    const inventory = {...corpus,files:new Map([[item.path,item]]),read:()=>""};
+    assert.equal(emojiProfile(item.path),profile);
+    route(item,profile);
+    assert.throws(()=>route(item,other));
+    for (const change of [{features:[]},{modes:["sloppy"]},{includes:[]},{harness:[]}])
+      assert.throws(()=>route({...item,...change},profile));
+    const receipt = {...proof,path:item.path,sha256:item.sha256,modes:item.modes,profile};
+    assert.throws(()=>coverage(inventory,[{...receipt,profile:other}]));
+    const n = version === "17.0" ? 1 : 0;
+    assert.deepEqual(coverage(inventory,[receipt]).summary.emoji17,
+      {node:"v26.15.1",files:n,observations:2*n});
+  }
 });
 
 test("numeric-leading time-zone components cannot earn ordinary Temporal credit", () => {

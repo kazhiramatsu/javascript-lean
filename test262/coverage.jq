@@ -26,6 +26,9 @@ def summaryAndTools:
   and .immutable.flag == "--js-immutable-arraybuffer"
   and .immutable.files == ([.proofs[] | select(.profile | startswith("typedImmutable"))] | length)
   and .immutable.observations == ([.proofs[] | select(.profile | startswith("typedImmutable")) | .modes | length] | add)
+  and .emoji17 == .summary.emoji17 and .emoji17 == {node:"v26.15.1",files:5,observations:10}
+  and .emoji17.files == .profiles.emojiSetsNew.files
+  and .emoji17.observations == .profiles.emojiSetsNew.variants
   and .intlPlural == .summary.intlPlural and .intlPlural == {node:"v26.15.1",files:2,observations:4}
   and ([.proofs[] | select(.profile == "intlOrderObserverPlural" and .modes == ["sloppy","strict"]) | [.path,.sha256]] ==
     [["test/intl402/PluralRules/constructor-option-read-order.js","6f1c95fa4c37270f9033b0ecd55b6ebdf7b051f137143a75b4b62b31e53e5721"]])
@@ -1257,6 +1260,7 @@ def functionsAndEnvironments:
   and .profiles.intlTaintedIndex.files >= 4 and .profiles.intlTaintedIndex.variants == 2 * .profiles.intlTaintedIndex.files
   and .profiles.intlIterable.files >= 13 and .profiles.intlIterable.variants == 2 * .profiles.intlIterable.files
   and .profiles.intlIterableArray.files >= 1 and .profiles.intlIterableArray.variants == 2 * .profiles.intlIterableArray.files
+  and .profiles.intlLegacy.files >= 6 and .profiles.intlLegacy.variants == 2 * .profiles.intlLegacy.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files
@@ -1634,6 +1638,8 @@ def callbacksAndDescriptors:
   and .profiles.regExpMatchDepth.files >= 2 and .profiles.regExpMatchDepth.variants == 2 * .profiles.regExpMatchDepth.files
   and .profiles.regExpNamedSeparator.files >= 1 and .profiles.regExpNamedSeparator.variants == 2 * .profiles.regExpNamedSeparator.files
   and .profiles.regExpNamedIterator.files >= 1 and .profiles.regExpNamedIterator.variants == 2 * .profiles.regExpNamedIterator.files
+  and .profiles.emojiSets.files >= 8 and .profiles.emojiSets.variants == 2 * .profiles.emojiSets.files
+  and .profiles.emojiSetsNew.files >= 5 and .profiles.emojiSetsNew.variants == 2 * .profiles.emojiSetsNew.files
   and .profiles.descriptorFlow.files >= 18 and .profiles.descriptorFlow.variants == 2 * .profiles.descriptorFlow.files
   and .profiles.descriptorFlowHelper.files >= 14 and .profiles.descriptorFlowHelper.variants == 2 * .profiles.descriptorFlowHelper.files
   and .profiles.statementPair.files >= 32 and .profiles.statementPair.variants == 2 * .profiles.statementPair.files
@@ -3022,7 +3028,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 13577 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 13593 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1

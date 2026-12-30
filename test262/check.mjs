@@ -17,6 +17,7 @@ import { concatLimit, modes, noDiagnostic, rejectedClosePath, pin, sha256 } from
 import { datePaths, validateDate, observeDate, compareDates } from "./date-reentry.mjs";
 import { reentryPaths, reentryMessage, validateReentry, observeReentry, compareReentry } from "./iterator-reentry.mjs";
 import { uninitializedDelete, deleteMessage, deleteReplay, observeDeleteDifference } from "./delete-reference.mjs";
+import { emojiProfile, emojiMetadata, observeEmojiSets } from "./emoji-sets.mjs";
 import { classSetCase, validateClassSets, observeClassSets } from "./class-sets.mjs";
 import { changedProperty, isPropertyScript, propertyReplay, validateProperty,
   observePropertyDifference, propertyFiles } from "./property-proof.mjs";
@@ -106,7 +107,7 @@ import { overflowPath } from "./temporal-overflow.mjs";
 import { defaultProfile } from "./temporal-default.mjs";
 import { fieldOrderPath, observedPath } from "./temporal-observed.mjs";
 import { incrementPath } from "./temporal-increment.mjs";
-import { observeIntlPlural, observeTemporal, observeZoneDifference, observeUpsert, observeConcat, observeConcatStep, observeTimeDifference, observeWideDifference, temporalProfile, temporalMetadata } from "./temporal.mjs";
+import { observeEmoji17, observeIntlPlural, observeTemporal, observeZoneDifference, observeUpsert, observeConcat, observeConcatStep, observeTimeDifference, observeWideDifference, temporalProfile, temporalMetadata } from "./temporal.mjs";
 import { viewLengthProfile, viewLengthMetadata, viewLengthPlan } from "./typed-view-length.mjs";
 import { typedCtorBufferProfile, typedCtorBufferMetadata, typedCtorBufferPlan } from "./typed-ctor-buffer.mjs";
 import { typedCtorCopyProfile, typedCtorCopyMetadata, typedCtorCopyPlan } from "./typed-ctor-copy.mjs";
@@ -298,6 +299,7 @@ import { traceIntlSupportedDefault } from "./intl-supported-default.mjs";
 import { traceIntlSupportedOptions } from "./intl-supported-options.mjs";
 import { traceIntlTaintedIndex } from "./intl-tainted-index.mjs";
 import { traceIntlIterable } from "./intl-iterable.mjs";
+import { traceIntlLegacy } from "./intl-legacy.mjs";
 import { traceIntlBrand } from "./intl-brand.mjs";
 import { splitPowers, requireSplitPowers } from "./string-split-power.mjs";
 import { searchPowers, requirePower } from "./search-power.mjs";
@@ -5699,8 +5701,18 @@ const modules = [
   "Test262IntlIterableRun", "Test262IntlIterable",
   "Test262AwaitOrderData", "Test262AwaitOrderPatch", "Test262AwaitOrderJobs",
   "Test262AwaitOrderLaws", "Test262AwaitOrderRead", "Test262AwaitOrder",
+  "ObjectIntlLegacy", "Test262IntlLegacyRealm", "Test262IntlLegacyPoison",
+  "Test262IntlLegacyConstructor", "Test262IntlLegacyUnwrap", "Test262IntlLegacyRead",
+  "Test262IntlLegacy",
+  "RegExpEmojiTrie", "RegExpEmojiTable", "RegExpEmojiEntry", "RegExpEmojiMatch", "RegExpEmojiInput",
+  "Test262EmojiSetsSource", "Test262EmojiSetsPiece", "Test262EmojiSetsCheck", "Test262EmojiSetsRead",
+  "Test262EmojiSets",
 ];
 const checks = [
+  "Test262EmojiSetsNewData",
+  "Test262EmojiSetsAudit", "Test262EmojiSetsOrdinary", "Test262EmojiSetsWrong",
+  "Test262EmojiSetsBoundary", "Test262EmojiSetsData",
+  "Test262IntlLegacyTests",
   "Test262AwaitOrderTests",
   "Test262IntlIterableTests",
   "Test262TemporalRejectTextTests",
@@ -8907,6 +8919,8 @@ const profiles = {
   compound: { phase: "positive", template: "Compound" },
   stringPosition: { phase: "positive", template: "StringPosition" },
   compoundAccess: { phase: "positive", template: "CompoundAccess" },
+  emojiSets: { phase: "positive", template: "EmojiSets", includes: ["regExpUtils.js"] },
+  emojiSetsNew: { phase: "positive", template: "EmojiSetsNew", includes: ["regExpUtils.js"] },
   classSets: { phase: "positive", template: "ClassSets", includes: ["regExpUtils.js"] },
   propertyEscapes: { phase: "positive", template: "PropertyEscapes", includes: ["regExpUtils.js"] },
   unicodeDeclarations: { phase: "positive", template: "UnicodeDeclarations" },
@@ -9717,6 +9731,7 @@ const profiles = {
   intlTaintedIndex: { phase: "positive", template: "IntlTaintedIndex", includes: ["testIntl.js"] },
   intlIterable: { phase: "positive", template: "IntlIterable" },
   intlIterableArray: { phase: "positive", template: "IntlIterableArray", includes: ["compareArray.js"] },
+  intlLegacy: { phase: "positive", template: "IntlLegacy" },
   intlProperty: { phase: "positive", template: "IntlProperty", includes: ["propertyHelper.js"] },
   arrayPrepare: { phase: "positive", template: "ArrayPrepare" },
   regExpWide: { phase: "positive", template: "RegExpWide" },
@@ -10829,6 +10844,12 @@ function methodEdition(path) {
 }
 
 const intlFeaturePaths = new Map([
+  ["test/intl402/DateTimeFormat/constructor-no-instanceof.js","intlLegacy"],
+  ["test/intl402/DateTimeFormat/prototype/format/no-instanceof.js","intlLegacy"],
+  ["test/intl402/DateTimeFormat/prototype/resolvedOptions/no-instanceof.js","intlLegacy"],
+  ["test/intl402/NumberFormat/constructor-no-instanceof.js","intlLegacy"],
+  ["test/intl402/NumberFormat/prototype/format/no-instanceof.js","intlLegacy"],
+  ["test/intl402/NumberFormat/prototype/resolvedOptions/no-instanceof.js","intlLegacy"],
   ["test/intl402/ListFormat/prototype/format/iterable-getiterator-throw.js","intlIterable"],
   ["test/intl402/ListFormat/prototype/format/iterable-invalid.js","intlIterable"],
   ["test/intl402/ListFormat/prototype/format/iterable-iteratorclose.js","intlIterable"],
@@ -11048,7 +11069,7 @@ const intlFeaturePaths = new Map([
   ["test/intl402/PluralRules/undefined-newtarget-throws.js","intlConstructionHelper"],
 ]);
 const intlFeatureProfiles = new Set(intlFeaturePaths.values());
-const intlProfiles = new Set(["intlIterable","intlIterableArray","intlTaintedIndex","intlSupportedOptions","intlSupportedDefault","intlSupportedLists","intlCanonicalReturn","intlCanonicalReturnArray","intlCanonicalReturnProperty","intlCanonicalEffects","intlCanonicalEffectsArray","intlCanonical","intlCanonicalArray","intlRelativeMatch","intlRelative","intlSupportedEmpty","intlSupportedEmptyArray","intlLocaleRange","intlLocaleRangeWeek","intlLocaleRangeVariants","intlLanguageTags","intlLanguageTagsTable","intlLocaleErrors","intlDisplayErrors","intlResolved","intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
+const intlProfiles = new Set(["intlLegacy","intlIterable","intlIterableArray","intlTaintedIndex","intlSupportedOptions","intlSupportedDefault","intlSupportedLists","intlCanonicalReturn","intlCanonicalReturnArray","intlCanonicalReturnProperty","intlCanonicalEffects","intlCanonicalEffectsArray","intlCanonical","intlCanonicalArray","intlRelativeMatch","intlRelative","intlSupportedEmpty","intlSupportedEmptyArray","intlLocaleRange","intlLocaleRangeWeek","intlLocaleRangeVariants","intlLanguageTags","intlLanguageTagsTable","intlLocaleErrors","intlDisplayErrors","intlResolved","intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
 
 function validateIntl(row,profile) {
   if (intlFeaturePaths.has(row.path) || intlFeatureProfiles.has(profile))
@@ -11085,7 +11106,7 @@ function validateIntl(row,profile) {
     return;
   }
   if (profile === "intlCanonical" || profile === "intlCanonicalArray" ||
-      ["intlCanonicalReturn","intlCanonicalReturnArray","intlCanonicalReturnProperty","intlSupportedLists","intlSupportedDefault","intlSupportedOptions","intlTaintedIndex"].includes(profile)) {
+      ["intlCanonicalReturn","intlCanonicalReturnArray","intlCanonicalReturnProperty","intlSupportedLists","intlSupportedDefault","intlSupportedOptions","intlTaintedIndex","intlLegacy"].includes(profile)) {
     assert.deepEqual(row.features,[],row.path);
     assert.deepEqual(row.flags,[],row.path);
     return;
@@ -12323,6 +12344,7 @@ export function route(row, profile) {
   }
   if (profile === "stringProtocolUnrelated") return validateUnrelated(row);
   if (profile === "assignmentEnv" || environmentProfile(row.path)) return validateEnvironment(row,profile);
+  if (emojiProfile(row.path) || profile === "emojiSets" || profile === "emojiSetsNew") return emojiMetadata(row,profile);
   if (profile === "classSets") return validateClassSets(row);
   if (profile === "propertyEscapes") return validateProperty(row);
   if (profile === "unicodeDeclarations") return validateUnicode(row);
@@ -13004,6 +13026,7 @@ export function observe({ row, source, profile }, harness) {
   assert.ok(!shadowFeature(profile) && !shadowRealmProfile(row.path), "ShadowRealm requires its isolated child");
   assert.ok(!immutableFeature(profile) && !typedImmutableProfile(row.path), "immutable buffers need their native runtime");
   assert.ok(!upsertProfile(profile) && !upsertPath(row.path), "upsert needs the separate native runtime");
+  assert.ok(profile !== "emojiSetsNew" && emojiProfile(row.path) !== "emojiSetsNew","requires Unicode 17");
   assert.ok(!intlOptionRoute(row.path) && !intlPluralProfile(profile) && !kernelLocale(profile),
     "special Intl option reads require a separate route");
   assert.ok(!globalBridgeDifferencePaths.includes(row.path), "global declaration disagreement requires isolated observation");
@@ -13042,6 +13065,7 @@ export function observe({ row, source, profile }, harness) {
     printMetadata(row,profile);
     assert.equal(sha256(source),row.sha256,row.path);
   }
+  if (profile === "emojiSets") assert.equal(observeEmojiSets(row,source,harness),row.modes.length,row.path);
   if (profile === "classSets") observeClassSets(row,source,harness);
   if (profile === "stringProtocolUnrelated") observeUnrelated(row,source,harness);
   if (profile === "legacyCaller") {
@@ -13286,6 +13310,7 @@ export function observe({ row, source, profile }, harness) {
         if (profile === "intlSupportedOptions") traceIntlSupportedOptions(realm(row,harness),script,row.path);
         if (profile === "intlTaintedIndex") traceIntlTaintedIndex(realm(row,harness),script,row.path);
         if (profile === "intlIterable" || profile === "intlIterableArray") traceIntlIterable(realm(row,harness),script,row.path);
+        if (profile === "intlLegacy") traceIntlLegacy(realm(row,harness),script,row.path);
         if (profile === "intlBrand") traceIntlBrand(realm(row,harness),script,row.path);
         verifyFlow?.(result);
         verifyLoop?.(result);
@@ -13837,7 +13862,8 @@ export async function prove(work, worker = 0, onProgress = () => {}, jobs = 1) {
 const usesCache = c => isReuse(c.profile) || isOnce(c.profile);
 
 export function ordinaryScript(c) {
-  return !intlOptionRoute(c.row.path) && !intlPluralProfile(c.profile) && !kernelLocale(c.profile) &&
+  return c.profile !== "emojiSetsNew" && emojiProfile(c.row.path) !== "emojiSetsNew" &&
+    !intlOptionRoute(c.row.path) && !intlPluralProfile(c.profile) && !kernelLocale(c.profile) &&
     c.profile !== "shadowGlobalsConfig" && c.row.path !== shadowConfigPath &&
     c.profile !== "shadowGlobalsOrdinary" && c.row.path !== shadowOrdinaryPath &&
     c.profile !== "shadowExport" && c.row.path !== shadowExportPath &&
@@ -13879,11 +13905,12 @@ function compareCases(work, diagnose = false) {
   const iteratorConcat = observeConcat(work.cases.filter(c => concatProfile(c.profile)), work.inventory.harness);
   const shadowRealm = observeShadow(work.cases.filter(c => shadowFeature(c.profile)),work.inventory.harness);
   const immutable = observeImmutable(work.cases.filter(c => immutableFeature(c.profile)),work.inventory.harness);
+  const emoji17 = observeEmoji17(work.cases.filter(c => c.profile === "emojiSetsNew"),work.inventory.harness);
   const intlPlural = observeIntlPlural(work.cases.filter(c => intlPluralProfile(c.profile)),work.inventory.harness);
   const upsert = observeUpsert(work.cases.filter(c => upsertProfile(c.profile)), work.inventory.harness);
   const temporal = observeTemporal(work.cases.filter(c => temporalProfile(c.profile)), work.inventory.harness);
   let observations = asyncObservations + moduleObservations + dormantObservations +
-    activeObservations + optionObservations + (temporal?.observations ?? 0) + (intlPlural?.observations ?? 0) + (upsert?.observations ?? 0) +
+    activeObservations + optionObservations + (temporal?.observations ?? 0) + (emoji17?.observations ?? 0) + (intlPlural?.observations ?? 0) + (upsert?.observations ?? 0) +
     (iteratorConcat?.observations ?? 0) + (immutable?.observations ?? 0) + (shadowRealm?.observations ?? 0);
   observations += observeAtomicRetry(work.cases.filter(c => atomicRetryProfile(c.profile)),work.inventory.harness);
   const agents = work.cases.filter(c => atomicAgentProfile(c.profile));
@@ -13899,7 +13926,7 @@ function compareCases(work, diagnose = false) {
     }
   }
   if (failures.length) throw new AggregateError(failures, "Script comparisons failed");
-  return { observations, temporal, intlPlural, upsert, immutable, shadowRealm, iteratorConcat, dormantObservations, activeObservations, optionObservations,
+  return { observations, temporal, emoji17, intlPlural, upsert, immutable, shadowRealm, iteratorConcat, dormantObservations, activeObservations, optionObservations,
     asyncObservations, moduleObservations, asyncModuleObservations };
 }
 
@@ -14094,6 +14121,7 @@ const valueSelectors = new Set([
 const errorSelectors = new Set(["strict","sloppy","rawErrors","moduleErrors"]);
 
 export function selectorFor(kind) {
+  if (kind === "emojiSets" || kind === "emojiSetsNew") return "test262/SuggestEmoji.lean";
   if (standardProfiles.has(kind)) return "test262/SuggestStandard.lean";
   if (descriptorRetry.has(kind) || descriptorTags.has(kind) || descriptorComposite.test(kind)) return descriptorSelector;
   if (errorSelectors.has(kind)) return "test262/SuggestErrors.lean";
@@ -17067,6 +17095,12 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     if (scope) {
       route(row,scope);
       candidates.push(JSON.stringify([row.path,scope,...split(inventory.read(row))]));
+      continue;
+    }
+    const emoji = emojiProfile(row.path);
+    if (emoji) {
+      route(row,emoji);
+      candidates.push(JSON.stringify([row.path,emoji,...split(inventory.read(row))]));
       continue;
     }
     if (classSetCase(row.path)) {
