@@ -10,7 +10,7 @@ export function roundUnitsSite(path) {
   const inline = style.startsWith("accepts-");
   if (inline && family !== "Instant") return;
   return {family,inline,paired:style === "smallestunit-plurals-accepted",
-    plural:style.includes("plural"),features:["Temporal"],profile:"temporalRoundUnits"};
+    plural:style.includes("plural"),features:inline ? ["Temporal"] : ["Temporal","arrow-function"],profile:"temporalRoundUnits"};
 }
 
 // The helper compares the plural to the singular. The inline callbacks

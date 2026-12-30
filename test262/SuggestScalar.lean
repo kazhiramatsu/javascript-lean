@@ -90,6 +90,7 @@ import Test262AnnexEscapeHooks
 import Test262TailPosition
 import Test262RelationalEffects
 import Test262AdditionPrimitive
+import Test262OperatorHooks
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -932,6 +933,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := AdditionPrimitive.lex body | none
     let p ← AdditionPrimitive.parse ts
     guard (AdditionPrimitive.approved p)
+    return kind
+  | ["operatorHooks"] => do
+    guard (headerOK header)
+    let .ok ts := OperatorHooks.lex body | none
+    let p ← OperatorHooks.parse ts
+    guard (OperatorHooks.approved p)
     return kind
   | _ => none
 

@@ -394,6 +394,7 @@ const groups = {
   ReplayAnnexEscapeHooks: ["AnnexEscapeHooks"],
   ReplayRelationalEffects: ["RelationalEffects"],
   ReplayAdditionPrimitive: ["AdditionPrimitive"],
+  ReplayOperatorHooks: ["OperatorHooks"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],
@@ -2007,6 +2008,7 @@ const groups = {
   ReplayRegExpCompileCommit: ["RegExpCompileCommit"],
   ReplayRegExpLiveCursor: ["RegExpLiveCursor"],
   ReplayRegExpFlagHook: ["RegExpFlagHook"],
+  ReplayRegExpStickyChain: ["RegExpStickyChain"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
