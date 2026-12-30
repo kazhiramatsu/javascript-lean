@@ -486,6 +486,7 @@ const groups = {
   ReplayHarnessDates: ["HarnessDates"],
   ReplayHarnessRelative: ["HarnessRelative"],
   ReplayHarnessConstruct: ["HarnessConstruct"],
+  ReplayHarnessGlobal: ["HarnessGlobalThis","HarnessGlobalIntrinsic"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],
@@ -2144,6 +2145,7 @@ const groups = {
   ReplayStringSpaceTrim: ["StringSpaceTrim"],
   ReplayRegExpNewTarget: ["RegExpNewTarget"],
   ReplayRegExpRangeEval: ["RegExpRangeEval"],
+  ReplayRegExpRawUnits: ["RegExpRawUnits"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

@@ -72,6 +72,7 @@ import Test262HarnessFacts
 import Test262HarnessDates
 import Test262HarnessRelative
 import Test262HarnessConstruct
+import Test262HarnessGlobal
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -788,6 +789,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := HarnessConstruct.lex body | none
     let p ← HarnessConstruct.parse ts
     guard (HarnessConstruct.approved p)
+    return kind
+  | ["harnessGlobalThis"] => do
+    guard (headerOK header)
+    let .ok ts := HarnessGlobal.lex body | none
+    let p ← HarnessGlobal.parse ts
+    guard (HarnessGlobal.approved .thisObject p)
+    return kind
+  | ["harnessGlobalIntrinsic"] => do
+    guard (headerOK header)
+    let .ok ts := HarnessGlobal.lex body | none
+    let p ← HarnessGlobal.parse ts
+    guard (HarnessGlobal.approved .intrinsic p)
     return kind
   | _ => none
 
