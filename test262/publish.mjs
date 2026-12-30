@@ -166,7 +166,7 @@ export function markdown(summary, series, pages) {
       "| Native feature | Node.js | Files | Executions |", "| --- | --- | ---: | ---: |",
       ...[["Temporal",summary.temporal],["Map and WeakMap insertion",summary.upsert],
           ["Unicode 17 emoji strings",summary.emoji17],
-          ["Intl.PluralRules option getters",summary.intlPlural],
+          ["Intl.PluralRules option reads and result order",summary.intlPlural],
           ["Iterator.concat",summary.iteratorConcat],
           ["ShadowRealm proposal (`--harmony-shadow-realm`)",summary.shadowRealm],
           ["Immutable ArrayBuffer proposal (`--js-immutable-arraybuffer`)",summary.immutable]].filter(([,s]) => s?.files)

@@ -29,7 +29,9 @@ def summaryAndTools:
   and .emoji17 == .summary.emoji17 and .emoji17 == {node:"v26.15.1",files:5,observations:10}
   and .emoji17.files == .profiles.emojiSetsNew.files
   and .emoji17.observations == .profiles.emojiSetsNew.variants
-  and .intlPlural == .summary.intlPlural and .intlPlural == {node:"v26.15.1",files:2,observations:4}
+  and .intlPlural == .summary.intlPlural and .intlPlural == {node:"v26.15.1",files:3,observations:6}
+  and ([.proofs[] | select(.profile == "intlResultOrderNotation" and .modes == ["sloppy","strict"]) | [.path,.sha256]] ==
+    [["test/intl402/PluralRules/prototype/resolvedOptions/order.js","4a1fdc7882dc039108fdf5c45ed8bed9ab0b78cf5ac58c56b91dd4b29ac1ca58"]])
   and ([.proofs[] | select(.profile == "intlOrderObserverPlural" and .modes == ["sloppy","strict"]) | [.path,.sha256]] ==
     [["test/intl402/PluralRules/constructor-option-read-order.js","6f1c95fa4c37270f9033b0ecd55b6ebdf7b051f137143a75b4b62b31e53e5721"]])
   and ([.proofs[] | select(.profile == "intlOptionsPlural" and .modes == ["sloppy","strict"]) | [.path,.sha256]] ==
@@ -1092,6 +1094,7 @@ def regularExpressionsAndScopes:
   and .profiles.callerPolicyDynamic.files >= 6 and .profiles.callerPolicyDynamic.variants == .profiles.callerPolicyDynamic.files
   and .profiles.callerLegacy.files >= 16 and .profiles.callerLegacy.variants == .profiles.callerLegacy.files
   and .profiles.callerLegacyDynamic.files >= 5 and .profiles.callerLegacyDynamic.variants == .profiles.callerLegacyDynamic.files
+  and .profiles.classPoison.files >= 3 and .profiles.classPoison.variants == 2 * .profiles.classPoison.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -1289,6 +1292,10 @@ def functionsAndEnvironments:
   and .profiles.intlInstance.files >= 5 and .profiles.intlInstance.variants == 2 * .profiles.intlInstance.files
   and .profiles.intlLocaleLength.files >= 2 and .profiles.intlLocaleLength.variants == 2 * .profiles.intlLocaleLength.files
   and .profiles.intlLocaleLengthArray.files >= 1 and .profiles.intlLocaleLengthArray.variants == 2 * .profiles.intlLocaleLengthArray.files
+  and .profiles.intlResultOrder.files >= 4 and .profiles.intlResultOrder.variants == 2 * .profiles.intlResultOrder.files
+  and .profiles.intlResultOrderExtensions.files >= 1 and .profiles.intlResultOrderExtensions.variants == 2 * .profiles.intlResultOrderExtensions.files
+  and .profiles.intlResultOrderMatched.files >= 4 and .profiles.intlResultOrderMatched.variants == 2 * .profiles.intlResultOrderMatched.files
+  and .profiles.intlResultOrderNotation.files >= 1 and .profiles.intlResultOrderNotation.variants == 2 * .profiles.intlResultOrderNotation.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files

@@ -53230,5 +53230,28 @@
   ],
   "regExpFoldEdge": [
     "test/staging/sm/RegExp/unicode-ignoreCase-word-boundary.js"
+  ],
+  "intlResultOrder": [
+    "test/intl402/ListFormat/prototype/resolvedOptions/order.js",
+    "test/intl402/NumberFormat/prototype/resolvedOptions/order.js",
+    "test/intl402/RelativeTimeFormat/prototype/resolvedOptions/order.js",
+    "test/intl402/Segmenter/prototype/resolvedOptions/order.js"
+  ],
+  "intlResultOrderExtensions": [
+    "test/intl402/Collator/prototype/resolvedOptions/order.js"
+  ],
+  "intlResultOrderMatched": [
+    "test/intl402/DateTimeFormat/prototype/resolvedOptions/order-dayPeriod.js",
+    "test/intl402/DateTimeFormat/prototype/resolvedOptions/order-fractionalSecondDigits.js",
+    "test/intl402/DateTimeFormat/prototype/resolvedOptions/order-style.js",
+    "test/intl402/DateTimeFormat/prototype/resolvedOptions/order.js"
+  ],
+  "intlResultOrderNotation": [
+    "test/intl402/PluralRules/prototype/resolvedOptions/order.js"
+  ],
+  "classPoison": [
+    "test/language/expressions/class/restricted-properties.js",
+    "test/language/statements/class/restricted-properties.js",
+    "test/language/statements/class/strict-mode/arguments-callee.js"
   ]
 }

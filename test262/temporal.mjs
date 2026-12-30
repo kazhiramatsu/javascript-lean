@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import { Script } from "node:vm";
 import { concatMetadata, concatIntrinsics, concatStepPath, concatStepMessage, validateConcatStep,
   concatStepCapabilities, checkConcatStepCases } from "./iterator-concat.mjs";
+import { preflightIntlResultOrder, traceIntlResultOrder } from "./intl-result-order.mjs";
 import { traceIntlOrderObserver } from "./intl-order-observer.mjs";
 import { intlPluralProfile, intlOptionMetadata } from "./intl-native.mjs";
 import { traceIntlOptions } from "./intl-options.mjs";
@@ -664,9 +665,11 @@ if (process.argv[1] === entry) {
         } else if (item.profile === "temporalClock") {
           observeClock(row,script,ctx,initialized(row));
         } else {
+          if (item.profile === "intlResultOrderNotation") preflightIntlResultOrder(ctx,row.path);
           script.runInContext(ctx,{ timeout:1000 });
           if (plural) {
-            const trace = item.profile === "intlOptionsPlural" ? traceIntlOptions : traceIntlOrderObserver;
+            const trace = item.profile === "intlResultOrderNotation" ? traceIntlResultOrder :
+              item.profile === "intlOptionsPlural" ? traceIntlOptions : traceIntlOrderObserver;
             trace(initialized(row),script,row.path);
           }
           if (item.profile === "temporalDateInstant" || item.profile === "temporalDateInstantBrand")

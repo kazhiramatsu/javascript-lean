@@ -39,6 +39,7 @@ import Test262IntlSegmentIndex
 import Test262IntlPoisonTarget
 import Test262IntlInstance
 import Test262IntlLocaleLength
+import Test262IntlResultOrder
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -361,6 +362,30 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlLocaleLength.lexAll body | none
     let xs ← IntlLocaleLength.parse ts
     guard (IntlLocaleLength.verify true xs)
+    return kind
+  | ["intlResultOrder"] => do
+    guard (headerOK header)
+    let .ok ts := IntlResultOrder.lexAll body | none
+    let xs ← IntlResultOrder.parse ts
+    guard (IntlResultOrder.verify .direct xs)
+    return kind
+  | ["intlResultOrderExtensions"] => do
+    guard (headerOK header)
+    let .ok ts := IntlResultOrder.lexAll body | none
+    let xs ← IntlResultOrder.parse ts
+    guard (IntlResultOrder.verify .extensions xs)
+    return kind
+  | ["intlResultOrderMatched"] => do
+    guard (headerOK header)
+    let .ok ts := IntlResultOrder.lexAll body | none
+    let xs ← IntlResultOrder.parse ts
+    guard (IntlResultOrder.verify .matched xs)
+    return kind
+  | ["intlResultOrderNotation"] => do
+    guard (headerOK header)
+    let .ok ts := IntlResultOrder.lexAll body | none
+    let xs ← IntlResultOrder.parse ts
+    guard (IntlResultOrder.verify .notation xs)
     return kind
   | ["intlSurface"] => do
     guard (headerOK header)
