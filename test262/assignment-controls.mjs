@@ -656,6 +656,7 @@ export function compareAssignments(harness) {
     ["RegExpNameBehind",7,5,"true"],
     ["RegExpExecColumns",4,4,"true"],
     ["RegExpShadowDescriptor",3,3,"properties"],
+    ["RegExpBufferQuantifier",2,2,"false"],
     ["AnnexAlias",3,3],
     ["AnnexDateYear",7,4],
     ["AnnexDateHook",4,3],

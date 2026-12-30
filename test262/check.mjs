@@ -163,6 +163,7 @@ import { roundGuardSite } from "./temporal-round-guard.mjs";
 import { relationsSite } from "./temporal-relations.mjs";
 import { newRequiredSite } from "./temporal-new-required.mjs";
 import { parametersSite } from "./temporal-parameters.mjs";
+import { gregorianSite } from "./temporal-gregorian.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -7233,8 +7234,27 @@ const modules = [
   "Test262IntlPluralTextGrid", "Test262IntlPluralTextRadix", "Test262IntlPluralTextSpace",
   "Test262IntlPluralTextValue", "Test262IntlPluralTextRead", "Test262IntlPluralTextCheck",
   "Test262IntlPluralText",
+  "ObjectTemporalGregorianFields", "Test262TemporalGregorianInput",
+  "Test262TemporalGregorianState", "Test262TemporalGregorianRun", "Test262TemporalGregorian",
+  "Test262SmClassDirectRead", "Test262SmClassDirectDenied", "Test262SmClassDirectReturn",
+  "Test262SmClassDirectStatic", "Test262SmClassDirect",
+  "Test262TemplateLegacyStringRead", "Test262TemplateLegacyStringModel",
+  "Test262TemplateLegacyString",
+  "ObjectRegExpBuffer", "ObjectRegExpBufferSyntax",
+  "Test262DenseLoop", "Test262RegExpBufferQuantifierModel", "Test262RegExpBufferQuantifierRead",
+  "Test262RegExpBufferQuantifier",
+  "Test262SmSuperAccessRead", "Test262SmSuperAccessRealm", "Test262SmSuperAccessEval",
+  "Test262SmSuperAccess",
 ];
 const checks = [
+  "Test262SmSuperAccessTests",
+  "Test262RegExpBufferQuantifierAudit", "Test262RegExpBufferQuantifierOrdinary",
+  "Test262RegExpBufferQuantifierWrong", "Test262RegExpBufferQuantifierBoundary",
+  "ObjectRegExpBufferAudit", "ObjectRegExpBufferTests",
+  "Test262TemplateLegacyStringAudit", "Test262TemplateLegacyStringBoundary",
+  "Test262TemplateLegacyStringOrdinary", "Test262TemplateLegacyStringWrong",
+  "Test262SmClassDirectTests",
+  "Test262TemporalGregorianTests",
   "Test262IntlPluralTextTests",
   "Test262SmArraySubclassTests",
   "Test262RegExpShadowDescriptorAudit", "Test262RegExpShadowDescriptorOrdinary",
@@ -10830,6 +10850,8 @@ const profiles = {
   smTargetRealm: { phase: "positive", template: "SmTargetRealm" },
   smArrayTarget: { phase: "positive", template: "SmArrayTarget" },
   smArraySubclass: { phase: "positive", template: "SmArraySubclass" },
+  smClassDirect: { phase: "positive", template: "SmClassDirect" },
+  smSuperAccess: { phase: "positive", template: "SmSuperAccess" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -11568,6 +11590,7 @@ const profiles = {
   temporalRelations: { phase: "positive", template: "TemporalRelations" },
   temporalNewRequired: { phase: "positive", template: "TemporalNewRequired" },
   temporalParameters: { phase: "positive", template: "TemporalParameters", includes: ["temporalHelpers.js"] },
+  temporalGregorian: { phase: "positive", template: "TemporalGregorian" },
   temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
   temporalPrecisionCompare: { phase: "positive", template: "TemporalPrecisionCompare", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
@@ -12399,6 +12422,7 @@ const profiles = {
   regExpNumberSplit: { phase: "positive", template: "RegExpNumberSplit" },
   arraySortHooks: { phase: "positive", template: "ArraySortHooks" },
   regExpSeparatorObject: { phase: "positive", template: "RegExpSeparatorObject" },
+  templateLegacyString: { phase: "positive", template: "TemplateLegacyString" },
   templateValues: { phase: "positive", template: "TemplateValues" },
   arrayConcatItems: { phase: "positive", template: "ArrayConcatItems" },
   arrayConcatItemsCompare: { phase: "positive", template: "ArrayConcatItemsCompare", includes: ["compareArray.js"] },
@@ -12694,6 +12718,7 @@ const profiles = {
   regExpLegacyCompileForeign: { phase: "positive", template: "RegExpLegacyCompileForeign", hosts: 1 },
   regExpLegacyCompileDerived: { phase: "positive", template: "RegExpLegacyCompileDerived" },
   regExpShadowDescriptor: { phase: "positive", template: "RegExpShadowDescriptor", includes: ["propertyHelper.js"] },
+  regExpBufferQuantifier: { phase: "positive", template: "RegExpBufferQuantifier" },
   regExpPrototypeForeign: { phase: "positive", hosts: 1, template: "RegExpPrototypeForeign" },
   regExpPrototypeSurface: { phase: "positive", template: "RegExpPrototypeSurface", includes: ["compareArray.js"] },
   stringSplitSequence: { phase: "positive", template: "StringSplitSequence", includes: ["compareArray.js"] },
@@ -14743,6 +14768,8 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/RegExp/buffer-boundaries/syntax/quantifier-u-mode.js","regExpBufferQuantifier"],
+  ["test/built-ins/RegExp/buffer-boundaries/syntax/quantifier-v-mode.js","regExpBufferQuantifier"],
   ["test/built-ins/RegExp/named-groups/groups-object-undefined.js","regExpShadowDescriptor"],
   ["test/built-ins/RegExp/prototype/exec/regexp-builtin-exec-v-u-flag.js","regExpExecColumns"],
   ["test/built-ins/RegExp/named-groups/lookbehind.js","regExpNameBehind"],
@@ -15454,6 +15481,7 @@ const integrityTargets = new Map([
 ]);
 const integrityProfiles = new Set(integrityTargets.values());
 const patternFeatures = new Map([
+  ["regExpBufferQuantifier",["regexp-buffer-boundaries"]],
   ["regExpShadowDescriptor",["regexp-named-groups"]],
   ["regExpExecColumns",["regexp-v-flag","regexp-unicode-property-escapes"]],
   ["regExpNameBehind",["regexp-named-groups","regexp-lookbehind"]],
@@ -15993,6 +16021,12 @@ export function route(row, profile) {
   if (profile === "asyncAtomicNotify") assert.deepEqual(row.flags,["async"],row.path);
   if (profile === "asyncAtomicDeadline") assert.deepEqual(row.flags,["async"],row.path);
   if (profile === "asyncAtomicImmediate") assert.deepEqual(row.flags,["async"],row.path);
+  if (profile === "templateLegacyString" || row.path === "test/annexB/language/expressions/template-literal/legacy-octal-escape-sequence-non-strict.js") {
+    assert.equal(profile,"templateLegacyString",row.path);
+    assert.equal(row.path,"test/annexB/language/expressions/template-literal/legacy-octal-escape-sequence-non-strict.js");
+    assert.equal(row.sha256,"14ee968e886c92936df8299f6f4dcf60e63c9abbcc0482ad0c3d97695fe9f153",row.path);
+    assert.deepEqual([row.flags,row.modes,row.features,row.includes],[["noStrict"],["sloppy"],[],[]],row.path);
+  }
   if (profile === "asyncErmClosed" || ermClosedSite(row.path)) {
     assert.equal(profile,"asyncErmClosed",row.path);
     assert.ok(ermClosedSite(row.path),row.path);
@@ -18992,7 +19026,7 @@ export function selectorFor(kind) {
   if (["arrowCapture","arrowCaptureSloppy"].includes(kind)) return "test262/SuggestEval.lean";
   if (["arrowSuper"].includes(kind)) return "test262/SuggestEval.lean";
   if (["arrowEnvironmentSloppy","arrowEnvironment","arrowEnvironmentStrict"].includes(kind)) return "test262/SuggestEval.lean";
-  if (["templateValues"].includes(kind)) return "test262/SuggestEval.lean";
+  if (["templateLegacyString","templateValues"].includes(kind)) return "test262/SuggestEval.lean";
   if (["templateExpressions"].includes(kind)) return "test262/SuggestEval.lean";
   if (["templateSteps"].includes(kind)) return "test262/SuggestEval.lean";
   if (["templateCache","templateCacheCompile"].includes(kind)) return "test262/SuggestEval.lean";
@@ -19183,6 +19217,7 @@ export function selectorFor(kind) {
   if (kind === "temporalRelations") return "test262/SuggestTemporalRelations.lean";
   if (kind === "temporalNewRequired") return "test262/SuggestPrecision.lean";
   if (kind === "temporalParameters") return "test262/SuggestPrecision.lean";
+  if (kind === "temporalGregorian") return "test262/SuggestPrecision.lean";
   if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPrecisionCompare" || kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
@@ -19353,6 +19388,8 @@ export function selectorFor(kind) {
   if (kind === "smTargetRealm") return "test262/SuggestSm.lean";
   if (kind === "smArrayTarget") return "test262/SuggestSm.lean";
   if (kind === "smArraySubclass") return "test262/SuggestSm.lean";
+  if (kind === "smClassDirect") return "test262/SuggestSm.lean";
+  if (kind === "smSuperAccess") return "test262/SuggestSm.lean";
   if (kind === "smClassEval") return "test262/SuggestSm.lean";
   if (kind === "smClassArrow") return "test262/SuggestSm.lean";
   if (kind === "smClassStash") return "test262/SuggestSm.lean";
@@ -19682,6 +19719,11 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
       if (!proofOnly && row.path !== legacyRegExpMatchPath) continue;
       route(row,legacyPattern);
       candidates.push(JSON.stringify([row.path,legacyPattern,...split(inventory.read(row))]));
+      continue;
+    }
+    if (row.path === "test/annexB/language/expressions/template-literal/legacy-octal-escape-sequence-non-strict.js") {
+      route(row,"templateLegacyString");
+      candidates.push(JSON.stringify([row.path,"templateLegacyString",...split(inventory.read(row))]));
       continue;
     }
     if (ermClosedSite(row.path)) {
@@ -22277,6 +22319,12 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     }
     if (parametersSite(row.path)) {
       const {profile} = parametersSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (gregorianSite(row.path)) {
+      const {profile} = gregorianSite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;

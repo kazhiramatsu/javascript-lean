@@ -55898,5 +55898,39 @@
   "intlPluralText": [
     "test/intl402/PluralRules/prototype/select/string.js",
     "test/intl402/PluralRules/prototype/selectRange/string.js"
+  ],
+  "temporalGregorian": [
+    "test/intl402/Temporal/PlainDate/prototype/calendarId/basic.js",
+    "test/intl402/Temporal/PlainDate/prototype/era/basic.js",
+    "test/intl402/Temporal/PlainDate/prototype/eraYear/basic.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/calendarId/basic.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/era/basic.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/eraYear/basic.js",
+    "test/intl402/Temporal/PlainMonthDay/prototype/calendarId/basic.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/calendarId/basic.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/era/basic.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/eraYear/basic.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/calendarId/basic.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/era/basic.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/eraYear/basic.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/timeZoneId/basic.js"
+  ],
+  "smClassDirect": [
+    "test/staging/sm/class/classConstructorNoCall.js",
+    "test/staging/sm/class/derivedConstructorName.js",
+    "test/staging/sm/class/staticConstructor.js",
+    "test/staging/sm/class/stringConstructor.js"
+  ],
+  "templateLegacyString": [
+    "test/annexB/language/expressions/template-literal/legacy-octal-escape-sequence-non-strict.js"
+  ],
+  "regExpBufferQuantifier": [
+    "test/built-ins/RegExp/buffer-boundaries/syntax/quantifier-u-mode.js",
+    "test/built-ins/RegExp/buffer-boundaries/syntax/quantifier-v-mode.js"
+  ],
+  "smSuperAccess": [
+    "test/staging/sm/class/superPropEvalInsideArrow.js",
+    "test/staging/sm/class/superPropEvalInsideNested.js",
+    "test/staging/sm/class/superPropHeavyweightArrow.js"
   ]
 }

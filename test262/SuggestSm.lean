@@ -72,6 +72,8 @@ import Test262SmTargetDefaults
 import Test262SmTargetRealm
 import Test262SmArrayTarget
 import Test262SmArraySubclass
+import Test262SmClassDirect
+import Test262SmSuperAccess
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -571,6 +573,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := SmArraySubclass.lex body | none
     let p ← SmArraySubclass.parse ts
     guard (SmArraySubclass.approved p)
+    return kind
+  | ["smClassDirect"] => do
+    guard (headerOK header)
+    let .ok ts := SmClassDirect.lex body | none
+    let p ← SmClassDirect.parse ts
+    guard (SmClassDirect.approved p)
+    return kind
+  | ["smSuperAccess"] => do
+    guard (headerOK header)
+    let .ok ts := SmSuperAccess.lex body | none
+    let p ← SmSuperAccess.parse ts
+    guard (SmSuperAccess.approved false p && SmSuperAccess.approved true p)
     return kind
   | _ => none
 
