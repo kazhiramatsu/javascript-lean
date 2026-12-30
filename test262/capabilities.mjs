@@ -382,6 +382,18 @@ const source = `
     const calls = { source:await importCalls("source"), defer:await importCalls("defer"), wasm:await sourceObject(), abstract:abstractSource(), graph:await sourceGraph() };
     console.log(JSON.stringify({
     usingWrites,
+    intlOptionGetters:new Script(\`[
+      ["Locale","variants"],["PluralRules","notation"],["PluralRules","compactDisplay"]
+    ].map(([family,key]) => {
+      const marker = {};
+      let calls = 0;
+      try {
+        new Intl[family]("en",{get [key](){ calls++; throw marker; }});
+        return {family,key,calls,completion:"normal"};
+      } catch (error) {
+        return {family,key,calls,completion:error === marker ? "marker" : "other"};
+      }
+    })\`).runInContext(context),
     keyedPromises:new Script(\`["allKeyed","allSettledKeyed","try","withResolvers"].map(name => {
       const value = Promise[name];
       return { name, type:typeof value, length:value && value.length };

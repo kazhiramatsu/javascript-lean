@@ -1833,6 +1833,7 @@ const groups = {
   ReplayStringReplaceCoerce: ["StringReplaceCoerce"],
   ReplayStringMatchGroups: ["StringMatchGroups"],
   ReplayStringSplitFault: ["StringSplitFault"],
+  ReplayStringSplitTagged: ["StringSplitTagged"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

@@ -5373,8 +5373,12 @@ const modules = [
   "Test262ShadowGlobals",
   "Test262IntlTargetSyntax", "Test262IntlTargetRead", "Test262IntlTargetRealm",
   "Test262IntlTargetReflect", "Test262IntlTargetChoose", "Test262IntlTargetRun", "Test262IntlTarget",
+  "Test262StringSplitTaggedRealm", "Test262StringSplitTaggedCall", "Test262StringSplitTaggedObserve",
+  "Test262StringSplitTaggedRun", "Test262StringSplitTaggedRead", "Test262StringSplitTagged",
 ];
 const checks = [
+  "Test262StringSplitTaggedAudit", "Test262StringSplitTaggedBoundary",
+  "Test262StringSplitTaggedOrdinary", "Test262StringSplitTaggedWrong",
   "Test262IntlTargetTests",
   "Test262ShadowGlobalsTests",
   "Test262StringSplitFaultAudit", "Test262StringSplitFaultBoundary",
@@ -9528,6 +9532,7 @@ const profiles = {
   stringReplaceCoerce: { phase: "positive", template: "StringReplaceCoerce" },
   stringMatchGroups: { phase: "positive", template: "StringMatchGroups", includes: ["compareArray.js"] },
   stringSplitFault: { phase: "positive", template: "StringSplitFault" },
+  stringSplitTagged: { phase: "positive", template: "StringSplitTagged" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -10490,6 +10495,8 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/String/prototype/split/instance-is-function.js","stringSplitTagged"],
+  ["test/built-ins/String/prototype/split/instance-is-math.js","stringSplitTagged"],
   ["test/built-ins/String/prototype/split/limit-touint32-error.js","stringSplitFault"],
   ["test/built-ins/String/prototype/split/separator-tostring-error.js","stringSplitFault"],
   ["test/built-ins/String/prototype/split/this-value-tostring-error.js","stringSplitFault"],

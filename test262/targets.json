@@ -51901,5 +51901,9 @@
     "test/intl402/RelativeTimeFormat/constructor/constructor/proto-from-ctor-realm.js",
     "test/intl402/Segmenter/constructor/constructor/proto-from-ctor-realm.js",
     "test/intl402/Segmenter/proto-from-ctor-realm.js"
+  ],
+  "stringSplitTagged": [
+    "test/built-ins/String/prototype/split/instance-is-function.js",
+    "test/built-ins/String/prototype/split/instance-is-math.js"
   ]
 }
