@@ -20,6 +20,7 @@ import { emptyEraConflict } from "./temporal-era-validation.mjs";
 import { fallbackConflict } from "./temporal-calendar-fallback.mjs";
 import { wideDuration } from "./temporal-duration-limit.mjs";
 import { concatStepPath } from "./iterator-concat.mjs";
+import { regExpBufferDifferences, regExpBufferMessage } from "./regexp-buffer-review.mjs";
 import { legacyRegExpDifferences } from "./regexp-legacy-review.mjs";
 import { regExpLegacyAccessRevision } from "./regexp-legacy-access.mjs";
 import { allDatePaths, legacyDatePaths } from "./date-reentry.mjs";
@@ -1252,6 +1253,20 @@ export function differences(summary, rows) {
         r.modes.join(", ") + " | " + firstDayMessage(r.path) + " |");
     }
   }
+  const bufferAssertions = normal.filter(r => regExpBufferDifferences.includes(r.path));
+  if (bufferAssertions.length) {
+    lines.push("", "## RegExp buffer boundary assertions", "",
+      "Lean checks the [Stage 3 grammar and matching rules](https://github.com/tc39/proposal-regexp-buffer-boundaries/blob/23279d1d82df38972fe5fba6029910486b194591/spec/index.html). " +
+      "Both Node.js 25.2.1 and 26.15.1 reject the first literal at parse time. " +
+      "The two quantifier tests throw SyntaxError under both grammars and count separately in proof coverage.", "",
+      "| Upstream source | Modes | First parse error on both runtimes |",
+      "| --- | --- | --- |");
+    for (const r of bufferAssertions) {
+      const name = r.path.split("/buffer-boundaries/")[1];
+      lines.push("| [" + name + "](" + link + r.path + ") | " + r.modes.join(", ") +
+        " | `" + regExpBufferMessage(r.path) + "` |");
+    }
+  }
   const legacyRegexps = normal.filter(r => legacyRegExpDifferences.includes(r.path));
   if (legacyRegexps.length) {
     lines.push("", "## Legacy RegExp proposal", "",
@@ -1322,7 +1337,7 @@ export function differences(summary, rows) {
   for (const r of normal) {
     if (stackAccessProfile(r.path) || typedImmutableUint8Profile(r.path) || uint8LimitDifference(r.path) || r.path === emptySharedPath || r.path === atomicLockFreePath || r.path === annexNestedPath || exportedResource(r.path) || atomicCapturedProfile(r.path) || atomicRevalidateDifference(r.path) || withResizeDifference(r.path) || deferredCallPath(r.path) || r.path === bindingPath || r.path === typedPath ||
         r.path === shadowOrdinaryPath || r.path === shadowExportPath || r.path === usingConstantDifference || r.path === disposeDifference || emptyEraConflict(r.path) || fallbackConflict(r.path) || r.path === wideDuration || r.path === superOrderPath || classLabelDifferences.includes(r.path) || globalBridgeDifferencePaths.includes(r.path) || timeConflict(r.path) || r.path === fallbackRealm || r.path === repeatedMonth || zoneConflict(r.path) || r.path === concatStepPath || r.path === uninitializedDelete || allDatePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
-        legacyRegExpDifferences.includes(r.path) || r.path === concatLimit || environmentChange(r.path) || keyProfile(r.path) || changedProperty(r.path) ||
+        regExpBufferDifferences.includes(r.path) || legacyRegExpDifferences.includes(r.path) || r.path === concatLimit || environmentChange(r.path) || keyProfile(r.path) || changedProperty(r.path) ||
         publicationPath(r.path) || tailPositionPath(r.path) || callTailPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || mathSumProfile(r.path) || regionInfoDifference(r.path) || serviceDifference(r.path) || catalogZoneDifference(r.path) || intlDurationMixedSite(r.path) || intlPluralBigIntDifferenceSite(r.path) || intlPluralDecimalDifferenceSite(r.path) || intlDurationSplitSite(r.path) || intlDurationPrecisionSite(r.path) || intlDurationSeparatorSite(r.path) || intlDateOffsetDifferenceSite(r.path) || intlKeywordDifferenceSite(r.path) || intlTagAliasProfile(r.path) === "intlTagAliasYes" || unicodeAliasDifference(r.path) || firstDayDifference(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || decoratorProfile(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
         proxyWithDiagnostics.has(r.path)) continue;
     const name = r.path.split("/").slice(2).join("/");

@@ -14,6 +14,8 @@ import { evalSpreadPath, validateEvalSpread, observeEvalSpread } from "./call-ev
 import { evalDifferences, evalMetadata, evalMissingThrow, evalPaths, evalProfile, observeEvalDifference } from "./eval-arguments.mjs";
 import { arrayPrintHost, arrayPrintPath, printMetadata } from "./array-print.mjs";
 import { concatLimit, modes, noDiagnostic, rejectedClosePath, pin, sha256 } from "./inventory.mjs";
+import { regExpBufferProfile, regExpBufferProfiles, regExpBufferDifferences,
+  validateRegExpBuffer, observeRegExpBuffer, compareRegExpBuffers } from "./regexp-buffer-review.mjs";
 import { legacyRegExpProfile, legacyRegExpProfiles, legacyRegExpDifferences, legacyRegExpMatchPath,
   validateLegacyRegExp, observeLegacyRegExp, compareLegacyRegExps } from "./regexp-legacy-review.mjs";
 import { datePaths, legacyDatePaths, allDatePaths, validateDate, observeDate, compareDates } from "./date-reentry.mjs";
@@ -7271,8 +7273,23 @@ const modules = [
   "ObjectRegExpBufferEntry", "Test262RegExpBufferMethods",
   "ObjectIntlPluralNotation", "Test262IntlPluralNotationInput", "Test262IntlPluralNotationBox",
   "Test262IntlPluralNotationGate", "Test262IntlPluralNotationRead", "Test262IntlPluralNotation",
+  "Test262RegExpBufferTableExpressions", "Test262RegExpBufferTableProbe",
+  "Test262RegExpBufferTableRead", "Test262RegExpBufferTableLoop", "Test262RegExpBufferTableScript",
+  "Test262RegExpBufferTable", "Test262RegExpBufferTableRows", "Test262RegExpBufferTableReplay",
+  "Test262RegExpBufferStartUpdate", "Test262RegExpBufferStartReplace",
+  "Test262RegExpBufferStartCases", "Test262RegExpBufferStartRead", "Test262RegExpBufferStartRun",
+  "Test262RegExpBufferStart",
 ];
 const checks = [
+  "Test262RegExpBufferEndOrdinary",
+  "Test262RegExpBufferEndWrong",
+  "Test262RegExpBufferEndBoundary",
+  "Test262RegExpBufferFinalOrdinary",
+  "Test262RegExpBufferFinalWrong",
+  "Test262RegExpBufferFinalBoundary",
+  "Test262RegExpBufferStartAudit", "Test262RegExpBufferStartOrdinary",
+  "Test262RegExpBufferStartWrong", "Test262RegExpBufferStartBoundary",
+  "Test262RegExpBufferTableAudit", "Test262RegExpBufferTableTests",
   "Test262IntlPluralNotationTests",
   "Test262RegExpBufferFormsAudit", "Test262RegExpBufferFormsOrdinary",
   "Test262RegExpBufferFormsWrong", "Test262RegExpBufferFormsBoundary",
@@ -12755,6 +12772,10 @@ const profiles = {
   stringLocaleEquivalence: { phase: "positive", template: "StringLocaleEquivalence" },
   regExpNameBehind: { phase: "positive", template: "RegExpNameBehind", includes: ["compareArray.js"] },
   regExpExecColumns: { phase: "positive", template: "RegExpExecColumns", includes: ["compareArray.js"] },
+  regExpBufferForms: { phase:"positive", template:"RegExpBufferForms" },
+  regExpBufferStart: { phase:"positive", template:"RegExpBufferStart" },
+  regExpBufferEnd: { phase:"positive", template:"RegExpBufferEnd" },
+  regExpBufferFinal: { phase:"positive", template:"RegExpBufferFinal" },
   regExpLegacyForeign: { phase: "positive", template: "RegExpLegacyForeign", hosts: 1 },
   regExpLegacyDerived: { phase: "positive", template: "RegExpLegacyDerived" },
   regExpLegacyDescriptor: { phase: "positive", template: "RegExpLegacyDescriptor", includes: ["propertyHelper.js"] },
@@ -15687,6 +15708,7 @@ export function route(row, profile) {
   assert.ok(!isDiagnostic(row.path), "diagnostic cannot receive coverage " + row.path);
   assert.ok(Object.hasOwn(profiles, profile), "unknown proof profile " + profile);
   assert.equal(row.phase, profiles[profile].phase, row.path);
+  if (regExpBufferProfiles.includes(profile) || regExpBufferProfile(row.path)) return validateRegExpBuffer(row,profile);
   if (legacyRegExpProfiles.includes(profile) || legacyRegExpProfile(row.path)) return validateLegacyRegExp(row,profile);
   if (profile === "hashbangScript" || hashbangScriptPaths.includes(row.path)) return validateHashbangScript(row,profile);
   if (decoratorProfile(row.path) || profile.startsWith("decorator")) return validateDecorator(row,profile);
@@ -16630,6 +16652,7 @@ function inputs(inventory, targets) {
       assert.ok(!variantPath(path), "reserved Locale descriptor disagreement " + path);
       assert.ok(!intlPluralBigIntDifferenceSite(path),"reserved PluralRules edition difference " + path);
       assert.ok(!intlPluralDecimalDifferenceSite(path),"reserved intlPluralDecimalDifference " + path);
+      assert.ok(!regExpBufferDifferences.includes(path),"reserved RegExp buffer proposal difference " + path);
       assert.ok(!legacyRegExpDifferences.includes(path),"reserved legacy RegExp proposal difference " + path);
       assert.ok(!regExpSetFoldPath(path), "reserved set folding disagreement " + path);
       assert.ok(!unicodeGap.includes(path), "reserved Unicode disagreement " + path);
@@ -17940,6 +17963,7 @@ export function disagreements(inventory, cases, manifest) {
       intlFirstDay: ["positive", null, "Test262Error"],
       intlBrand: ["positive", null, "missing getter"],
       intlGetter: ["positive", null, "TypeError"],
+      ...Object.fromEntries(regExpBufferProfiles.map(p => [p,["positive", null, "SyntaxError"]])),
       ...Object.fromEntries(legacyRegExpProfiles.map(p => [p,["positive", null, "Test262Error"]])),
       regExpSetFold: ["positive", null, "Test262Error"],
       arrayConcat: ["positive", null, "Test262Error"],
@@ -18194,6 +18218,9 @@ export function disagreements(inventory, cases, manifest) {
     } else if (profile === "intlGetter" || profile === "intlBrand") {
       assert.equal(message,undefined);
       assert.deepEqual(files,profile === "intlBrand" ? [variantBrandPath] : variantPaths);
+    } else if (regExpBufferProfiles.includes(profile)) {
+      assert.equal(message,undefined);
+      assert.deepEqual(files,regExpBufferDifferences.filter(path => regExpBufferProfile(path) === profile));
     } else if (legacyRegExpProfiles.includes(profile)) {
       assert.equal(message,undefined);
       assert.deepEqual(files,legacyRegExpDifferences.filter(path => legacyRegExpProfile(path) === profile));
@@ -18392,6 +18419,10 @@ export function observeDisagreement({ row, source, profile, dependencies }, harn
   if (profile === "intlGetter" || profile === "intlBrand")
     return observeVariant(row,source,() => realm(row,harness),profile);
   if (profile === "regExpSetFold") return observeRegExpSetFold(row,source,() => realm(row,harness));
+  if (regExpBufferProfiles.includes(profile)) {
+    assert.ok(regExpBufferDifferences.includes(row.path),row.path);
+    return observeRegExpBuffer(row,source,harness);
+  }
   if (legacyRegExpProfiles.includes(profile)) {
     assert.ok(legacyRegExpDifferences.includes(row.path),row.path);
     return observeLegacyRegExp(row,source,harness);
@@ -18679,6 +18710,8 @@ export function engineReview(work, names) {
     assert.equal(n,c.row.modes.length,c.row.path);
     disagreements += n;
   });
+  for (const name of regExpBufferProfiles) review(name,() => compareRegExpBuffers(
+    work.separate.filter(c => c.profile === name),work.inventory.harness));
   for (const name of legacyRegExpProfiles) review(name,() => compareLegacyRegExps(
     [...(groups.get(name) ?? []),...work.separate.filter(c => c.profile === name)],work.inventory.harness));
   for (const name of ["dateMutation","annexDateHook"])
@@ -18816,11 +18849,12 @@ function compareRemaining(work, result, allCases = work.cases) {
   const { assignmentChecks, flagOrderChecks, indexedGroupChecks, entryCloseChecks, primitiveSetChecks, resizeJoinChecks, dateClockChecks } = compareAssignments(work.inventory.harness);
   const observations = compareCases(work);
   for (const c of work.separate) result.differences.observations += observeDisagreement(c, work.inventory.harness);
+  const regExpBuffers = compareRegExpBuffers(work.separate,work.inventory.harness);
   const legacyRegExp = compareLegacyRegExps(
     [...allCases.filter(c => c.row.path === legacyRegExpMatchPath),...work.separate],work.inventory.harness);
   const dateReentry = compareDates(work.separate,work.inventory.harness);
   const iteratorReentry = compareReentry(work.separate,work.inventory.harness);
-  return { ...result, globals, ...observations, withResizeChecks: checkWithResizeControls(), deferredKeys: compareDeferredKeys(), foldVersions: compareFolding(), legacyRegExp, dateReentry, iteratorReentry, assignmentChecks, flagOrderChecks, indexedGroupChecks, entryCloseChecks, primitiveSetChecks, resizeJoinChecks, dateClockChecks, proxyChecks,
+  return { ...result, globals, ...observations, withResizeChecks: checkWithResizeControls(), deferredKeys: compareDeferredKeys(), foldVersions: compareFolding(), regExpBuffers, legacyRegExp, dateReentry, iteratorReentry, assignmentChecks, flagOrderChecks, indexedGroupChecks, entryCloseChecks, primitiveSetChecks, resizeJoinChecks, dateClockChecks, proxyChecks,
     moduleChecks };
 }
 
@@ -19515,6 +19549,7 @@ export function selectorFor(kind) {
   if (kind === "generatorFormal") return "test262/SuggestYieldSteps.lean";
   if (["generatorAwait","generatorYieldGlobal"].includes(kind)) return "test262/SuggestYieldSteps.lean";
   if (["generatorGoal","generatorGoalIntrinsic"].includes(kind)) return "test262/SuggestYieldSteps.lean";
+  if (regExpBufferProfiles.includes(kind)) return "test262/SuggestRegExpBuffer.lean";
   if (legacyRegExpProfiles.includes(kind)) return "test262/SuggestRegExpLegacy.lean";
   if (integrityProfiles.has(kind) || kind.startsWith("descriptorSymbol/")) {
     if (["regExpReplaceTrace","regExpSplitTrace","regExpBraced","regExpDuckSearch","regExpDuckApply","regExpExecOrder"].includes(kind))
@@ -19809,6 +19844,13 @@ export function generalScriptProfile(helpers) {
 export function suggestionInputs(inventory, {proofOnly = false} = {}) {
   const candidates = [];
   for (const row of inventory.files.values()) {
+    const buffer = regExpBufferProfile(row.path);
+    if (buffer) {
+      if (!proofOnly) continue;
+      route(row,buffer);
+      candidates.push(JSON.stringify([row.path,buffer,...split(inventory.read(row))]));
+      continue;
+    }
     const legacyPattern = legacyRegExpProfile(row.path);
     if (legacyPattern) {
       if (!proofOnly && row.path !== legacyRegExpMatchPath) continue;
