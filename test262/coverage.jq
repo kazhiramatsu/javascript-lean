@@ -444,7 +444,7 @@ def referencesAndGenerators:
   and .profiles.asyncForbidden.files >= 85 and .profiles.asyncForbidden.variants == .profiles.asyncForbidden.files
   and .profiles.classDefault.files >= 11 and .profiles.classDefault.variants == 2 * .profiles.classDefault.files
   and .profiles.stringMatchIterator.files >= 2 and .profiles.stringMatchIterator.variants == 2 * .profiles.stringMatchIterator.files
-  and .profiles.binary.files >= 637 and .profiles.binary.variants == 2 * .profiles.binary.files
+  and .profiles.binary.files >= 639 and .profiles.binary.variants == 2 * .profiles.binary.files
   and .profiles.binarySloppy.files >= 21 and .profiles.binarySloppy.variants == .profiles.binarySloppy.files
   and .profiles.stringReplacer.files >= 2 and .profiles.stringReplacer.variants == 2 * .profiles.stringReplacer.files
   and .profiles.classSuper.files >= 8 and .profiles.classSuper.variants == 2 * .profiles.classSuper.files
