@@ -56490,5 +56490,18 @@
   ],
   "dateJSONSequence": [
     "test/staging/sm/Date/toJSON-01.js"
+  ],
+  "smTypedDetach": [
+    "test/staging/sm/TypedArray/toReversed-detached.js",
+    "test/staging/sm/TypedArray/toSorted-detached.js",
+    "test/staging/sm/TypedArray/with-detached.js"
+  ],
+  "temporalInterval": [
+    "test/built-ins/Temporal/PlainDate/prototype/since/basic.js",
+    "test/built-ins/Temporal/PlainDate/prototype/until/basic.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/since/basic.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/until/basic.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/since/basic.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/until/basic.js"
   ]
 }

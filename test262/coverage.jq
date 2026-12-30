@@ -1690,6 +1690,7 @@ def regularExpressionsAndScopes:
   and .profiles.smClassHeritage.files >= 1 and .profiles.smClassHeritage.variants == 2 * .profiles.smClassHeritage.files
   and .profiles.smClassBound.files >= 1 and .profiles.smClassBound.variants == 2 * .profiles.smClassBound.files
   and .profiles.smClassBuiltins.files >= 1 and .profiles.smClassBuiltins.variants == 2 * .profiles.smClassBuiltins.files
+  and .profiles.smTypedDetach.files >= 3 and .profiles.smTypedDetach.variants == 2 * .profiles.smTypedDetach.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -1735,6 +1736,7 @@ def regularExpressionsAndScopes:
   and .profiles.temporalMoveMonth.files >= 74 and .profiles.temporalMoveMonth.variants == 2 * .profiles.temporalMoveMonth.files
   and .profiles.temporalOrdinal.files >= 24 and .profiles.temporalOrdinal.variants == 2 * .profiles.temporalOrdinal.files
   and .profiles.temporalRows.files >= 12 and .profiles.temporalRows.variants == 2 * .profiles.temporalRows.files
+  and .profiles.temporalInterval.files == 6 and .profiles.temporalInterval.variants == 12
   and .profiles.temporalDistance.files >= 24 and .profiles.temporalDistance.variants == 2 * .profiles.temporalDistance.files
   and .profiles.temporalPairDate.files >= 20 and .profiles.temporalPairDate.variants == 2 * .profiles.temporalPairDate.files
   and .profiles.temporalPairTime.files >= 20 and .profiles.temporalPairTime.variants == 2 * .profiles.temporalPairTime.files

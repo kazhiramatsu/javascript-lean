@@ -397,7 +397,7 @@ export function temporalMetadata(row,profile) {
     assert.deepEqual(row.features,["Temporal"],path);
   } else if (distanceProfiles.has(profile)) {
     assert.equal(distanceProfile(path),profile,path);
-    assert.deepEqual(row.features,["Temporal","Intl.Era-monthcode"],path);
+    assert.deepEqual(row.features,profile === "temporalInterval" ? ["Temporal"] : ["Temporal","Intl.Era-monthcode"],path);
   } else if (moveProfiles.has(profile)) {
     assert.equal(moveProfile(path),profile,path);
     assert.deepEqual(row.features,profile === "temporalMoveISO" ? ["Temporal"] : ["Temporal","Intl.Era-monthcode"],path);

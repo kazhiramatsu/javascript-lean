@@ -7679,8 +7679,14 @@ const modules = [
   "Test262DateJSONSequenceExecution", "Test262DateJSONSequenceProgram",
   "Test262DateJSONSequenceScan", "Test262DateJSONSequenceTerms", "Test262DateJSONSequenceRead",
   "Test262DateJSONSequenceRun", "Test262DateJSONSequence",
+  "Test262SmTypedDetachRead", "Test262SmTypedDetachInput", "Test262SmTypedDetach",
+  "Test262TemporalIntervalRead", "Test262TemporalIntervalCheck", "Test262TemporalIntervalScope",
+  "Test262TemporalIntervalAlias", "Test262TemporalIntervalResult",
+  "Test262TemporalIntervalExecution", "Test262TemporalInterval",
 ];
 const checks = [
+  "Test262TemporalIntervalTests",
+  "Test262SmTypedDetachTests",
   "Test262DateJSONSequenceAudit", "Test262DateJSONSequenceOrdinary", "Test262DateJSONSequenceWrong",
   "Test262DateJSONSequenceBoundary",
   "Test262IntlPlainSpecialTests",
@@ -11494,6 +11500,7 @@ const profiles = {
   smClassHeritage: { phase: "positive", template: "SmClassHeritage" },
   smClassBound: { phase: "positive", template: "SmClassBound" },
   smClassBuiltins: { phase: "positive", template: "SmClassBuiltins" },
+  smTypedDetach: { phase: "positive", template: "SmTypedDetach", includes: ["detachArrayBuffer.js"] },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -12118,6 +12125,7 @@ const profiles = {
   temporalEnd: { phase: "positive", template: "TemporalEnd" },
   temporalSeries: { phase: "positive", template: "TemporalSeries", includes: ["temporalHelpers.js"] },
   temporalOrdinal: { phase: "positive", template: "TemporalOrdinal" },
+  temporalInterval: { phase: "positive", template: "TemporalInterval", includes: ["temporalHelpers.js"] },
   temporalDistance: { phase: "positive", template: "TemporalDistance", includes: ["temporalHelpers.js"] },
   temporalPairDate: { phase: "positive", template: "TemporalPair", includes: ["temporalHelpers.js"] },
   temporalPairTime: { phase: "positive", template: "TemporalPair", includes: ["temporalHelpers.js"] },
@@ -17857,7 +17865,7 @@ export function observe({ row, source, profile }, harness) {
     ["typedRangeDetach"].includes(profile) ||
     ["typedJoinDetach"].includes(profile) ||
     profile === "typedSearchDetach" || profile === "typedSetDetach";
-  const singleDetach = profile === "atomicWaitReceiverDetach";
+  const singleDetach = profile === "atomicWaitReceiverDetach" || profile === "smTypedDetach";
   const needsDetach = profile === "uint8GuardDetach" || profile === "bufferAttemptDetach" || profile === "bufferSlotsDetach" || detachTyped || singleDetach || profile === "dataViewDetach" || profile === "dataViewConstructDetach" ||
     profile === "dataViewHelpersDetach" || profile === "typedArrayDetach" ||
     profile === "typedArrayIndexDetach" || profile === "typedArrayOrdinaryDetach" ||
@@ -20685,6 +20693,7 @@ export function selectorFor(kind) {
   if (kind === "smClassHeritage") return "test262/SuggestSm.lean";
   if (kind === "smClassBound") return "test262/SuggestSm.lean";
   if (kind === "smClassBuiltins") return "test262/SuggestSm.lean";
+  if (kind === "smTypedDetach") return "test262/SuggestSm.lean";
   if (kind === "smClassEval") return "test262/SuggestSm.lean";
   if (kind === "smClassArrow") return "test262/SuggestSm.lean";
   if (kind === "smClassStash") return "test262/SuggestSm.lean";

@@ -27,6 +27,12 @@ example : excluded "({set [u](a):1})" = true := by kernel_rfl
 example : excluded "({set [u](a){}})" = false := by kernel_rfl
 example : excluded "function f(){set[y](a):7}" = true := by kernel_rfl
 example : excluded "function f(){[y]:8}" = true := by kernel_rfl
+example : excluded "[[k]:8]" = true := by kernel_rfl
+example : excluded "[[k]:4,8]" = true := by kernel_rfl
+example : excluded "[[k],8]" = false := by kernel_rfl
+example : excluded "[[k][8]]" = false := by kernel_rfl
+example : excluded "[[k],[d,8]]" = false := by kernel_rfl
+example : excluded "({[k]:8})" = false := by kernel_rfl
 example : excluded "[set [x]:3]" = true := by kernel_rfl
 example : excluded "a = {set@ [q](p){}}" = true := by kernel_rfl
 example : excluded "a = {x:\"@\"}" = false := by kernel_rfl
