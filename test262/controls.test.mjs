@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { linePlan } from "./regexp-line.mjs";
 import { requireAssertionHelpers } from "./harness-self.mjs";
+import { localeListSample } from "./intl-case-list.mjs";
 import { collatorResolutionPath } from "./intl-collator-keys.mjs";
 import { localeMinimizePath } from "./intl-locale-likely.mjs";
 import { casePlanePath } from "./string-case-plane.mjs";
@@ -2473,6 +2474,42 @@ test("uninitialized derived this retains the observed foreign error constructor"
   assert.equal(summary.totals.proved + summary.temporal.files,0);
   const report = differences(summary,rows);
   for (const path of derivedFiles) assert.equal(report.split(path).length,2);
+});
+
+test("case conversion ignores a later invalid locale in both Script modes", () => {
+  const profile = "intlCaseList";
+  const digests = new Map([
+  ["test/intl402/String/prototype/toLocaleLowerCase/validates-all-locale-identifiers.js","4fb31d201ba0f96e36ef40708119cd799553fde75254400362469826da4d1f47"],
+  ["test/intl402/String/prototype/toLocaleUpperCase/validates-all-locale-identifiers.js","e23a4578079f1d5dda32110f446952441f671ba62c6076191cf64a9d5db67631"]
+]);
+  const files = new Map([...digests].map(([path,sha256])=>[path,{...row,path,sha256,section:"intl402",
+    phase:"positive",type:null,flags:[],features:[],
+    modes:["sloppy","strict"],includes:[],harness:["assert.js","sta.js"]}]));
+  const inventory = {...corpus,files,read:()=>""};
+  const group = {profile,phase:"positive",expected:null,observed:"Test262Error",
+    files:[...files.keys()]};
+  const manifest = {revision:pin.revision,node:process.version,groups:[group]};
+  const disputed = disagreements(inventory,[],manifest);
+  assert.equal(disputed.length,2);
+  const {row:item} = disputed[0];
+  for (const change of [{features:["Temporal"]},{modes:["strict"]},{sha256:"a".repeat(64)}])
+    assert.throws(()=>route({...item,...change},profile));
+  for (const change of [{files:group.files.slice(1)},{message:"failure"},{observed:"TypeError"}])
+    assert.throws(()=>disagreements(inventory,[],{...manifest,groups:[{...group,...change}]}));
+  assert.throws(()=>disagreements(inventory,disputed,manifest));
+  const receipts = disputed.map(({row:r})=>({...proof,path:r.path,sha256:r.sha256,modes:r.modes,profile}));
+  assert.throws(()=>coverage(inventory,receipts));
+  const {summary,rows} = coverage(inventory,[],receipts);
+  assert.deepEqual(summary.divergences,{files:2,variants:4});
+  assert.equal(summary.totals.proved,0);
+  const report = differences(summary,rows);
+  for (const path of group.files) assert.equal(report.split(path).length,2);
+  const results = localeListSample();
+  assert.equal(results.length,4);
+  for (const {method,input,result,reads} of results) {
+    assert.deepEqual(reads,["get length","has 0","get 0"]);
+    assert.equal(result,method === "toLocaleLowerCase" ? input.toLowerCase() : input.toUpperCase());
+  }
 });
 
 test("the missing era year remains a disagreement under both Script modes", () => {

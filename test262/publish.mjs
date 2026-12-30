@@ -436,6 +436,10 @@ export function markdown(summary, series, pages) {
       "**" + format(summary.localeCasing.files) + " files** (" + format(summary.localeCasing.variants) +
       " variants) check 56 locale-specific string conversions per mode against the Unicode 17 case tables.", "",
     ] : []),
+    ...(summary.localeCaseDotted?.files ? [
+      "**" + format(summary.localeCaseDotted.files) + " file** (" + format(summary.localeCaseDotted.variants) +
+      " variants) check 141 Lithuanian casing assertions per mode, including the combining marks between each soft-dotted character and a dot above.", "",
+    ] : []),
     ...(summary.durationDigital?.files ? [
       "**" + format(summary.durationDigital.files) + " files** (" + format(summary.durationDigital.variants) +
       " variants) assume en with Latin digits, unpadded hours, a colon separator, short day labels and the two-element unit pattern.", "",

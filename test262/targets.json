@@ -56314,5 +56314,21 @@
   ],
   "dateWrappedText": [
     "test/staging/sm/Date/constructor-one-argument.js"
+  ],
+  "temporalRoundCoercion": [
+    "test/built-ins/Temporal/Duration/prototype/round/roundingincrement-wrong-type.js",
+    "test/built-ins/Temporal/Instant/prototype/round/roundingincrement-wrong-type.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/round/roundingincrement-wrong-type.js",
+    "test/built-ins/Temporal/PlainTime/prototype/round/roundingincrement-wrong-type.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/round/roundingincrement-wrong-type.js"
+  ],
+  "intlCaseDotted": [
+    "test/intl402/String/prototype/toLocaleUpperCase/special_casing_Lithuanian.js"
+  ],
+  "datePrototypeRoot": [
+    "test/staging/sm/Date/prototype-is-not-a-date.js"
+  ],
+  "smMethodYield": [
+    "test/staging/sm/class/methDefnGen.js"
   ]
 }
