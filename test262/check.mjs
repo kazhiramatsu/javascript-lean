@@ -125,6 +125,7 @@ import { styleCheckSite } from "./temporal-style-check.mjs";
 import { calendarFallbackSite, fallbackConflict, fallbackFailure, fallbackFiles, validateCalendarFallback } from "./temporal-calendar-fallback.mjs";
 import { lunarDeltaSite } from "./temporal-lunar-delta.mjs";
 import { lunarUpdateSite } from "./temporal-lunar-update.mjs";
+import { lunarReverseSite } from "./temporal-lunar-reverse.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -265,6 +266,8 @@ import { traceHarnessMatrix } from "./harness-matrix.mjs";
 import { traceHarnessAsyncSelf } from "./harness-async-self.mjs";
 import { traceHarnessCatch } from "./harness-catch.mjs";
 import { traceHarnessProxy } from "./harness-proxy.mjs";
+import { traceHarnessTyped } from "./harness-typed.mjs";
+import { traceHarnessRoster } from "./harness-roster.mjs";
 import { traceHarnessDeep } from "./harness-deep.mjs";
 import { traceHarnessSelf } from "./harness-self.mjs";
 import { loopProfileFor, forOfProfile, forOfMetadata, forOfPlan } from "./for-of.mjs";
@@ -6385,8 +6388,16 @@ const modules = [
   "Test262HarnessProxy",
   "ObjectStringTrimPadding", "Test262StringSpaceTrimRealm", "Test262StringSpaceTrimRun",
   "Test262StringSpaceTrimRead", "Test262StringSpaceTrim",
+  "Test262TemporalLunarReverseRead", "Test262TemporalLunarReverseBranch",
+  "Test262TemporalLunarReverseCompute", "Test262TemporalLunarReverseCalls",
+  "Test262TemporalLunarReverseRun", "Test262TemporalLunarReverse",
+  "Test262HarnessTypedFill", "Test262HarnessTypedRead", "Test262HarnessTyped",
+  "Test262HarnessRosterCalls", "Test262HarnessRosterRead", "Test262HarnessRoster",
 ];
 const checks = [
+  "Test262HarnessRosterTests",
+  "Test262HarnessTypedTests",
+  "Test262TemporalLunarReverseTests",
   "Test262StringSpaceTrimAudit", "Test262StringSpaceTrimBoundary", "Test262StringSpaceTrimOrdinary",
   "Test262StringSpaceTrimWrong",
   "Test262HarnessProxyTests",
@@ -9587,6 +9598,8 @@ const profiles = {
   harnessCatchOrder: { phase: "positive", template: "HarnessCatchOrder", includes: ["promiseHelper.js"] },
   harnessCatchTyped: { phase: "positive", template: "HarnessCatchTyped", includes: ["testTypedArray.js"] },
   harnessProxy: { phase: "positive", template: "HarnessProxy", includes: ["proxyTrapsHelper.js"] },
+  harnessTyped: { phase: "positive", template: "HarnessTyped", includes: ["testTypedArray.js"] },
+  harnessRoster: { phase: "positive", template: "HarnessRoster", includes: ["compareArray.js","testTypedArray.js"] },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -10281,6 +10294,7 @@ const profiles = {
   temporalCalendarFallback: { phase: "positive", template: "TemporalCalendarFallback" },
   temporalLunarDelta: { phase: "positive", template: "TemporalLunarDelta", includes: ["temporalHelpers.js"] },
   temporalLunarUpdate: { phase: "positive", template: "TemporalLunarUpdate", includes: ["temporalHelpers.js"] },
+  temporalLunarReverse: { phase: "positive", template: "TemporalLunarReverse", includes: ["temporalHelpers.js"] },
   temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
   temporalPrecisionCompare: { phase: "positive", template: "TemporalPrecisionCompare", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
@@ -15392,6 +15406,8 @@ export function observe({ row, source, profile }, harness) {
           traceHarnessAsyncSelf(realm(row,harness),script,row.path);
         if (profile.startsWith("harnessCatch")) traceHarnessCatch(realm(row,harness),script,row.path);
         if (profile === "harnessProxy") traceHarnessProxy(realm(row,harness),script,row.path);
+        if (profile === "harnessTyped") traceHarnessTyped(realm(row,harness),script,row.path);
+        if (profile === "harnessRoster") traceHarnessRoster(realm(row,harness),script,row.path);
         if (profile === "harnessDeep") traceHarnessDeep(realm(row,harness),script,row.path);
         if (profile === "harnessSelf") traceHarnessSelf(realm(row,harness),script,row.path);
         verifyRegExpEval?.();
@@ -16732,6 +16748,7 @@ export function selectorFor(kind) {
   if (kind === "temporalCalendarFallback") return "test262/SuggestPrecision.lean";
   if (kind === "temporalLunarDelta") return "test262/SuggestPrecision.lean";
   if (kind === "temporalLunarUpdate") return "test262/SuggestPrecision.lean";
+  if (kind === "temporalLunarReverse") return "test262/SuggestPrecision.lean";
   if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPrecisionCompare" || kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
@@ -16831,6 +16848,8 @@ export function selectorFor(kind) {
   if (kind === "harnessDeep") return "test262/SuggestScalar.lean";
   if (["harnessCatchDetach","harnessCatchMissing","harnessCatchOrder","harnessCatchTyped"].includes(kind)) return "test262/SuggestScalar.lean";
   if (kind === "harnessProxy") return "test262/SuggestScalar.lean";
+  if (kind === "harnessTyped") return "test262/SuggestScalar.lean";
+  if (kind === "harnessRoster") return "test262/SuggestScalar.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";
@@ -19459,6 +19478,12 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     }
     if (lunarUpdateSite(row.path)) {
       const {profile} = lunarUpdateSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (lunarReverseSite(row.path)) {
+      const {profile} = lunarReverseSite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;

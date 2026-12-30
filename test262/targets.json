@@ -54402,5 +54402,15 @@
   ],
   "stringSpaceTrim": [
     "test/staging/sm/String/string-space-trim.js"
+  ],
+  "temporalLunarReverse": [
+    "test/intl402/Temporal/PlainDate/prototype/subtract/chinese-calendar-dates.js",
+    "test/intl402/Temporal/PlainDate/prototype/subtract/dangi-calendar-dates.js"
+  ],
+  "harnessTyped": [
+    "test/harness/testTypedArray-conversions.js"
+  ],
+  "harnessRoster": [
+    "test/harness/testTypedArray.js"
   ]
 }

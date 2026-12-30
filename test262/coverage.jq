@@ -894,6 +894,7 @@ def classesAndIterators:
   and .profiles.temporalCalendarFallback.files == 5 and .profiles.temporalCalendarFallback.variants == 2 * .profiles.temporalCalendarFallback.files
   and .profiles.temporalLunarDelta.files >= 16 and .profiles.temporalLunarDelta.variants == 2 * .profiles.temporalLunarDelta.files
   and .profiles.temporalLunarUpdate.files >= 8 and .profiles.temporalLunarUpdate.variants == 2 * .profiles.temporalLunarUpdate.files
+  and .profiles.temporalLunarReverse.files >= 2 and .profiles.temporalLunarReverse.variants == 2 * .profiles.temporalLunarReverse.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
   and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
   and .profiles.temporalPrecisionHelper.files >= 111 and .profiles.temporalPrecisionHelper.variants == 2 * .profiles.temporalPrecisionHelper.files
@@ -1245,6 +1246,8 @@ def regularExpressionsAndScopes:
   and .profiles.harnessCatchOrder.files >= 1 and .profiles.harnessCatchOrder.variants == 2 * .profiles.harnessCatchOrder.files
   and .profiles.harnessCatchTyped.files >= 1 and .profiles.harnessCatchTyped.variants == 2 * .profiles.harnessCatchTyped.files
   and .profiles.harnessProxy.files >= 2 and .profiles.harnessProxy.variants == 2 * .profiles.harnessProxy.files
+  and .profiles.harnessTyped.files >= 1 and .profiles.harnessTyped.variants == 2 * .profiles.harnessTyped.files
+  and .profiles.harnessRoster.files >= 1 and .profiles.harnessRoster.variants == 2 * .profiles.harnessRoster.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
