@@ -82,6 +82,7 @@ import { valueOfSite } from "./temporal-value-of.mjs";
 import { jsonRenderSite } from "./temporal-json-render.mjs";
 import { stringPrecisionSite } from "./temporal-string-precision.mjs";
 import { calendarRenderSite } from "./temporal-calendar-render.mjs";
+import { localeFormatSite } from "./temporal-locale-format.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -5623,8 +5624,17 @@ const modules = [
   "Test262RegExpMatchSlotsSlice", "Test262RegExpMatchSlotsWrite", "Test262RegExpMatchSlotsVerify",
   "Test262RegExpMatchSlotsRun", "Test262RegExpMatchSlotsTerms", "Test262RegExpMatchSlotsRead",
   "Test262RegExpMatchSlots",
+  "ObjectTemporalLocaleFormatLayout", "ObjectTemporalLocaleFormatHost",
+  "Test262TemporalLocaleFormatSyntax", "Test262TemporalLocaleFormatBag",
+  "Test262TemporalLocaleFormatRealm", "Test262TemporalLocaleFormatArguments",
+  "Test262TemporalLocaleFormatCall", "Test262TemporalLocaleFormatRun",
+  "Test262TemporalLocaleFormatRead", "Test262TemporalLocaleFormat",
+  "Test262RestCaptureReadList", "Test262RestCaptureWrite", "Test262RestCaptureExec",
+  "Test262RestCapture",
 ];
 const checks = [
+  "Test262RestCaptureTests",
+  "Test262TemporalLocaleFormatTests",
   "Test262RegExpMatchSlotsAudit", "Test262RegExpMatchSlotsBoundary",
   "Test262RegExpMatchSlotsOrdinary", "Test262RegExpMatchSlotsWrong",
   "Test262RestArgumentsTests",
@@ -8448,6 +8458,7 @@ const profiles = {
   targetSuper: { phase: "positive", template: "TargetSuper" },
   asyncTargetUnary: { phase: "positive", template: "AsyncTargetUnary", includes: ["asyncHelpers.js"] },
   restArguments: { phase: "positive", template: "RestArguments" },
+  restCapture: { phase: "positive", template: "RestCapture", includes: ["compareArray.js"] },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -9112,6 +9123,7 @@ const profiles = {
   temporalJsonRender: { phase: "positive", template: "TemporalJsonRender" },
   temporalStringPrecision: { phase: "positive", template: "TemporalStringPrecision" },
   temporalCalendarRender: { phase: "positive", template: "TemporalCalendarRender" },
+  temporalLocaleFormat: { phase: "positive", template: "TemporalLocaleFormat" },
   temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
   temporalPrecisionCompare: { phase: "positive", template: "TemporalPrecisionCompare", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
@@ -14281,6 +14293,7 @@ export function selectorFor(kind) {
   if (kind === "temporalJsonRender") return "test262/SuggestPrecision.lean";
   if (kind === "temporalStringPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "temporalCalendarRender") return "test262/SuggestPrecision.lean";
+  if (kind === "temporalLocaleFormat") return "test262/SuggestPrecision.lean";
   if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPrecisionCompare" || kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
@@ -14329,6 +14342,7 @@ export function selectorFor(kind) {
   if (kind === "targetLines") return "test262/SuggestScalar.lean";
   if (kind === "targetSuper") return "test262/SuggestScalar.lean";
   if (kind === "restArguments") return "test262/SuggestScalar.lean";
+  if (kind === "restCapture") return "test262/SuggestScalar.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";
@@ -16673,6 +16687,12 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     }
     if (calendarRenderSite(row.path)) {
       const {profile} = calendarRenderSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (localeFormatSite(row.path)) {
+      const {profile} = localeFormatSite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;

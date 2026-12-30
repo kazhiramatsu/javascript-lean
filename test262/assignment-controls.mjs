@@ -768,6 +768,7 @@ export function compareAssignments(harness) {
       if (compare === "true" || compare === "emptyFunction") helpers.push("compareArray.js");
       if (compare === "regexp") helpers.push("regExpUtils.js");
       if (compare === "iterator") helpers.push("compareArray.js", "compareIterator.js", "regExpUtils.js");
+      if (compare === "matchDeep") helpers.push("compareArray.js", "propertyHelper.js", "deepEqual.js");
       if (compare === "properties" || compare === "evalProperties") helpers.push("propertyHelper.js");
       if (compare === "relativeDate") {
         assert.equal(Intl.DateTimeFormat("en").resolvedOptions().timeZone, "UTC", "relative Date controls require TZ=UTC");

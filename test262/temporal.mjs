@@ -49,6 +49,7 @@ import { valueOfSite, observeValueOf } from "./temporal-value-of.mjs";
 import { jsonRenderSite, observeJsonRender } from "./temporal-json-render.mjs";
 import { stringPrecisionSite, observeStringPrecision } from "./temporal-string-precision.mjs";
 import { calendarRenderSite, observeCalendarRender } from "./temporal-calendar-render.mjs";
+import { localeFormatSite, observeLocaleFormat } from "./temporal-locale-format.mjs";
 import { precisionSite, observePrecision } from "./temporal-precision.mjs";
 import { durationOperandSite, observeDurationOperand } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite, observeFractionalFields } from "./temporal-fractional-fields.mjs";
@@ -130,6 +131,7 @@ const profiles = {
   temporalJsonRender: [],
   temporalStringPrecision: [],
   temporalCalendarRender: [],
+  temporalLocaleFormat: [],
   temporalPrecision: [],
   temporalPrecisionHelper: ["temporalHelpers.js"],
   temporalPrecisionCompare: ["compareArray.js","temporalHelpers.js"],
@@ -315,6 +317,10 @@ export function temporalMetadata(row,profile) {
     const site = calendarRenderSite(path);
     assert.equal(site?.profile,profile,path);
     assert.deepEqual(row.features,site.features,path);
+  } else if (localeFormatSite(path) || profile === "temporalLocaleFormat") {
+    const site = localeFormatSite(path);
+    assert.equal(site?.profile,profile,path);
+    assert.deepEqual(row.features,site.features,path);
   } else if (precisionSite(path) || profile === "temporalPrecisionCompare" || profile === "temporalPrecision" || profile === "temporalPrecisionHelper") {
     const site = precisionSite(path);
     assert.equal(site?.profile,profile,path);
@@ -405,7 +411,7 @@ export function temporalMetadata(row,profile) {
     ["positive",null,[],["sloppy","strict"],helpers,["assert.js","sta.js",...helpers]],path);
   assert.ok(row.features.includes("Temporal") && row.features.every(feature =>
     (profile.startsWith("temporalDateInstant") && (feature === "BigInt" || feature === "Symbol")) ||
-    (["temporalPrecision","temporalClock","temporalDefault","temporalAccessor","temporalJsonRender"].includes(profile) && feature === "BigInt") ||
+    (["temporalPrecision","temporalClock","temporalDefault","temporalAccessor","temporalJsonRender","temporalLocaleFormat"].includes(profile) && feature === "BigInt") ||
     (["temporalTypes","temporalCalendar","temporalCalendarInput","temporalWrong","temporalZoneWrong"].includes(profile) && (feature === "Symbol" || feature === "BigInt")) ||
     ((profile === "temporalFuture" || profile === "temporalAlias" || profile === "temporalFault" || profile === "temporalYearTable" || profile === "temporalSpan" || profile === "temporalCycle" || distanceProfiles.has(profile) || moveProfiles.has(profile) || profile === "temporalBoundary" || profile === "temporalChain" || profile === "temporalSeries" || profile === "temporalEnd" || profile === "temporalDay" || profile === "temporalMerge" || profile === "temporalYear" || profile === "temporalMonth") && feature === "Intl.Era-monthcode") ||
     (["temporalBrand","temporalDurationReject"].includes(profile) && feature === "Symbol") ||
@@ -512,7 +518,7 @@ if (process.argv[1] === entry) {
   const concatStep = family === "Iterator.concat step";
   const plural = family === "Intl.PluralRules";
   assert.ok(plural || ambiguity || wide || family === "Temporal" || family === "upsert" || family === "Iterator.concat" || concatStep);
-  if (cases.some(c => ["temporalCalendar","temporalCalendarInput","temporalCalendarClock","temporalRecord","temporalRecordHelper","temporalFuture"].includes(c.profile)))
+  if (cases.some(c => ["temporalCalendar","temporalCalendarInput","temporalCalendarClock","temporalCalendarRender","temporalLocaleFormat","temporalRecord","temporalRecordHelper","temporalFuture"].includes(c.profile)))
     checkCalendars(Intl.supportedValuesOf("calendar"));
   if (cases.some(c => c.profile === "temporalAlias")) {
     const calendars = Intl.supportedValuesOf("calendar");
@@ -650,6 +656,7 @@ if (process.argv[1] === entry) {
           if (item.profile === "temporalJsonRender") observeJsonRender(row,script,initialized(row));
           if (item.profile === "temporalStringPrecision") observeStringPrecision(row,script,initialized(row));
           if (item.profile === "temporalCalendarRender") observeCalendarRender(row,script,initialized(row));
+          if (item.profile === "temporalLocaleFormat") observeLocaleFormat(row,script,initialized(row));
           if (item.profile === "temporalUnitOrder") observeUnitOrder(row,script,initialized(row));
           if (["temporalPrecision","temporalPrecisionHelper","temporalPrecisionCompare"].includes(item.profile))
             observePrecision(row,script,initialized(row));
