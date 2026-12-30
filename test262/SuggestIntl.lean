@@ -82,6 +82,7 @@ import Test262IntlSignParts
 import Test262IntlExponent
 import Test262IntlCompact
 import Test262IntlGrouping
+import Test262IntlGroupingOptions
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -806,6 +807,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlGrouping.lexAll body | none
     let xs ← IntlGrouping.parse ts
     guard (IntlGrouping.verify xs)
+    return kind
+  | ["intlGroupingOptions"] => do
+    guard (headerOK header)
+    let .ok ts := IntlGroupingOptions.lexAll body | none
+    let xs ← IntlGroupingOptions.parse ts
+    guard (IntlGroupingOptions.verify xs)
     return kind
   | ["intlSurface"] => do
     guard (headerOK header)
