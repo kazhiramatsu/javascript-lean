@@ -52,7 +52,10 @@ def summaryAndTools:
   and ((.modules | length) as $moduleCount | all(.moduleBuilds[]; . > 0 and . <= $moduleCount))
   and .workers >= 1 and (.workerMs | length) == .workers
   and .jobs >= 1 and .jobs <= 4 and .jobs == ((env.TEST262_EXPECT_JOBS // (.jobs | tostring)) | tonumber)
-  and .summary.divergences.files == 590 and .summary.divergences.variants == 942
+  and .summary.divergences.files == 591 and .summary.divergences.variants == 944
+  and ([.differences.proofs[] | select(.profile == "intlFallbackRealm") |
+    select(.modes == ["sloppy","strict"] and (.audit | length) == 1) | [.path,.sha256]]) ==
+    [["test/intl402/FallbackSymbol/per-realm.js","2d62190c82c9daf3b6b13de507afad0d661e23cbf044f25bedac38eaf9e505da"]]
   and ([.differences.proofs[] | select(.profile == "temporalRejectText") |
     select(.modes == ["sloppy","strict"] and (.audit | length) == 1) | [.path,.sha256]]) ==
     [["test/built-ins/Temporal/Duration/from/argument-string-invalid.js","cb4615d0d4a46eb34526d3e6941123a7e61c0812710cc5ec0e8b0c4ac79c97ac"]]
@@ -1268,7 +1271,6 @@ def functionsAndEnvironments:
   and .profiles.intlLegacy.files >= 6 and .profiles.intlLegacy.variants == 2 * .profiles.intlLegacy.files
   and .profiles.intlFallback.files >= 5 and .profiles.intlFallback.variants == 2 * .profiles.intlFallback.files
   and .profiles.intlFallbackProperty.files >= 2 and .profiles.intlFallbackProperty.variants == 2 * .profiles.intlFallbackProperty.files
-  and .profiles.intlFallbackRealm.files >= 1 and .profiles.intlFallbackRealm.variants == 2 * .profiles.intlFallbackRealm.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files
@@ -3076,7 +3078,7 @@ def comparisonsAndAudits:
   and ([.differences.proofs[] | select(.profile == "arrayConcat")] | length) == 1
   and all(.differences.proofs[];
     (if (.profile == "evalPreflight" or .profile == "editionMetadata" or .profile == "methodConstructors" or .profile == "intlGetter" or .profile == "intlBrand" or .profile == "regExpSetFold" or .profile == "classElements" or .profile == "arrayConcat" or .profile == "unicodeDeclarations" or
-         .profile == "globalBridge" or .profile == "iteratorResume" or .profile == "iteratorConcatSteps" or .profile == "temporalTimeDesignatorHelper" or .profile == "temporalRejectText" or .profile == "temporalRejectStrings" or .profile == "temporalRejectHelper" or .profile == "temporalDurationLimit" or .profile == "dateMutation" or .profile == "deleteReference" or .profile == "compoundAccess" or .profile == "updateAccess" or .profile == "propertyEscapes" or
+         .profile == "globalBridge" or .profile == "iteratorResume" or .profile == "iteratorConcatSteps" or .profile == "temporalTimeDesignatorHelper" or .profile == "intlFallbackRealm" or .profile == "temporalRejectText" or .profile == "temporalRejectStrings" or .profile == "temporalRejectHelper" or .profile == "temporalDurationLimit" or .profile == "dateMutation" or .profile == "deleteReference" or .profile == "compoundAccess" or .profile == "updateAccess" or .profile == "propertyEscapes" or
          .profile == "dynamicDeferredDormant" or .profile == "dynamicDeferredClosure" or .profile == "dynamicDeferredLeaf" or .profile == "asyncDeferredAbrupt" or
          .profile == "mathSum" or
          .profile == "mathSumIterator" or

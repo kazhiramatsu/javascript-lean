@@ -53008,9 +53008,7 @@
     "test/intl402/DateTimeFormat/intl-legacy-constructed-symbol-property.js",
     "test/intl402/NumberFormat/intl-legacy-constructed-symbol-property.js"
   ],
-  "intlFallbackRealm": [
-    "test/intl402/FallbackSymbol/per-realm.js"
-  ],
+  "intlFallbackRealm": [],
   "derivedReturn": [
     "test/language/statements/class/definition/this-access-restriction-2.js"
   ]

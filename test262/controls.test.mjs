@@ -3,6 +3,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { emojiProfile } from "./emoji-sets.mjs";
+import { fallbackRealm, intlFallbackMetadata } from "./intl-fallback.mjs";
 import { repeatedMonth, validateRepeatedMonth } from "./temporal-repeated-month.mjs";
 import { validateZoneConflict, zoneConflict, zoneConflictFiles } from "./temporal-zone-conflict.mjs";
 import { timeConflict, validateTimeConflict } from "./temporal-time-designator.mjs";
@@ -1984,6 +1985,24 @@ test("emoji property coverage pins the edition, harness and Script modes", () =>
     assert.deepEqual(coverage(inventory,[receipt]).summary.emoji17,
       {node:"v26.15.1",files:n,observations:2*n});
   }
+});
+
+test("the fallback symbol must differ between realms for ordinary coverage", () => {
+  const profile = "intlFallbackRealm";
+  const item = {...row,path:fallbackRealm,sha256:"2d62190c82c9daf3b6b13de507afad0d661e23cbf044f25bedac38eaf9e505da",
+    phase:"positive",type:null,flags:[],section:"intl402",features:["intl-normative-optional"],
+    modes:["sloppy","strict"],includes:[],harness:["assert.js","sta.js"]};
+  const inventory = {...corpus,files:new Map([[item.path,item]]),read:()=>""};
+  route(item,profile);
+  for (const change of [{features:[]},{modes:["strict"]},{includes:["propertyHelper.js"]},
+    {harness:[]},{sha256:"0".repeat(64)}]) assert.throws(()=>route({...item,...change},profile));
+  assert.throws(()=>intlFallbackMetadata(item,"intlFallback"));
+  const receipt = {...proof,path:item.path,sha256:item.sha256,modes:item.modes,profile};
+  assert.throws(()=>coverage(inventory,[receipt]),/unexpected fallback symbol credit/);
+  const {summary,rows} = coverage(inventory,[],[receipt]);
+  assert.deepEqual(summary.divergences,{files:1,variants:2});
+  assert.equal(summary.totals.proved,0);
+  assert.equal(differences(summary,rows).split(item.path).length,2);
 });
 
 test("a repeated month has a dedicated disagreement receipt", () => {
