@@ -59,6 +59,7 @@ import Test262RegExpEvalInvalid
 import Test262RegExpEvalMath
 import Test262StringReplaceStatics
 import Test262RegExpForcedIndex
+import Test262RegExpPastEnd
 import Test262RegExpPrototypeForeign
 import Test262RegExpPrototypeSurface
 import Test262RegExpInstanceStorage
@@ -437,6 +438,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := RegExpForcedIndex.lexAll body | none
     let p ← RegExpForcedIndex.parse ts
     guard (RegExpForcedIndex.check p)
+    return kind
+  | ["regExpPastEnd"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpPastEnd.lexAll body | none
+    let p ← RegExpPastEnd.parse ts
+    guard (RegExpPastEnd.check p)
     return kind
   | ["regExpPrototypeForeign"] => do
     guard (headerOK header)

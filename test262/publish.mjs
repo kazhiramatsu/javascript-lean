@@ -255,6 +255,10 @@ export function markdown(summary, series, pages) {
       "**" + format(summary.forcedIndexPowers.files) + " file** (" + format(summary.forcedIndexPowers.variants) +
       " variants) checks Math.pow at (2, 54) and (2, 53) before coercing a replacement cursor, applying ToLength and advancing it by one.", "",
     ] : []),
+    ...(summary.pastEndPowers?.files ? [
+      "**" + format(summary.pastEndPowers.files) + " file** (" + format(summary.pastEndPowers.variants) +
+      " variants) uses exact exponentiation at 2 ** 32 before walking the out-of-range RegExp cursors in both modes.", "",
+    ] : []),
     ...(summary.negativeIndexPowers?.files ? [
       "**" + format(summary.negativeIndexPowers.files) + " file** (" + format(summary.negativeIndexPowers.variants) +
       " variants) checks negative lastIndex with exact Math.pow at (2, 32) and (2, 40). Both values are checked in the test realm.", "",
