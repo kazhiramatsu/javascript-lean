@@ -54511,5 +54511,23 @@
   ],
   "harnessConstruct": [
     "test/harness/isConstructor.js"
+  ],
+  "intlGrouping": [
+    "test/intl402/NumberFormat/prototype/format/useGrouping-de-DE.js",
+    "test/intl402/NumberFormat/prototype/format/useGrouping-en-IN.js",
+    "test/intl402/NumberFormat/prototype/format/useGrouping-en-US.js",
+    "test/intl402/NumberFormat/prototype/format/useGrouping-extended-de-DE.js",
+    "test/intl402/NumberFormat/prototype/format/useGrouping-extended-en-IN.js",
+    "test/intl402/NumberFormat/prototype/format/useGrouping-extended-en-US.js"
+  ],
+  "temporalLunarPair": [
+    "test/intl402/Temporal/PlainDate/prototype/monthCode/chinese-calendar-dates.js",
+    "test/intl402/Temporal/PlainDate/prototype/monthCode/dangi-calendar-dates.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/monthCode/chinese-calendar-dates.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/monthCode/dangi-calendar-dates.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/monthCode/chinese-calendar-dates.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/monthCode/dangi-calendar-dates.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/monthCode/chinese-calendar-dates.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/monthCode/dangi-calendar-dates.js"
   ]
 }

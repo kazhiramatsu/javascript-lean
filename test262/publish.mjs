@@ -189,6 +189,10 @@ export function markdown(summary, series, pages) {
       "**" + format(summary.compactData.files) + " files** (" + format(summary.compactData.variants) +
       " variants) use the [compact notation data](../../lean/ObjectIntlCompactProfile.lean) for five locales. The theorem assumes these affixes, exponent thresholds and punctuation. Host replays check the same fixtures and all 26 calls per file.", "",
     ] : []),
+    ...(summary.groupingData?.files ? [
+      "**" + format(summary.groupingData.files) + " files** (" + format(summary.groupingData.variants) +
+      " variants) use finite [grouping data](../../lean/ObjectIntlGroupingRender.lean) for English, German and Indian formatting. The host checks grouping widths, punctuation and compact suffixes.", "",
+    ] : []),
     ...(summary.numeralData?.files ? [
       "**" + format(summary.numeralData.files) + " files** (" + format(summary.numeralData.variants) +
       " variants) assume [English numbering data](../../test262/README.md#english-numbering-data). " +
