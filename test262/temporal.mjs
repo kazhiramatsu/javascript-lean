@@ -96,6 +96,7 @@ import { shiftErrorSite, observeShiftError } from "./temporal-shift-error.mjs";
 import { displayPluralSite, observeDisplayPlural } from "./temporal-display-plural.mjs";
 import { displayUnitsSite, observeDisplayUnits } from "./temporal-display-units.mjs";
 import { displayRoundSite, observeDisplayRound } from "./temporal-display-round.mjs";
+import { displayCoercionSite, observeDisplayCoercion } from "./temporal-display-coercion.mjs";
 import { precisionSite, observePrecision } from "./temporal-precision.mjs";
 import { durationOperandSite, observeDurationOperand } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite, observeFractionalFields } from "./temporal-fractional-fields.mjs";
@@ -220,6 +221,7 @@ const profiles = {
   temporalDisplayPlural: ["temporalHelpers.js"],
   temporalDisplayUnits: [],
   temporalDisplayRound: [],
+  temporalDisplayCoercion: ["compareArray.js","temporalHelpers.js"],
   temporalPrecision: [],
   temporalPrecisionHelper: ["temporalHelpers.js"],
   temporalPrecisionCompare: ["compareArray.js","temporalHelpers.js"],
@@ -567,6 +569,10 @@ export function temporalMetadata(row,profile) {
     assert.deepEqual(row.features,site.features,path);
   } else if (displayRoundSite(path) || profile === "temporalDisplayRound") {
     const site = displayRoundSite(path);
+    assert.equal(site?.profile,profile,path);
+    assert.deepEqual(row.features,site.features,path);
+  } else if (displayCoercionSite(path) || profile === "temporalDisplayCoercion") {
+    const site = displayCoercionSite(path);
     assert.equal(site?.profile,profile,path);
     assert.deepEqual(row.features,site.features,path);
   } else if (precisionSite(path) || profile === "temporalPrecisionCompare" || profile === "temporalPrecision" || profile === "temporalPrecisionHelper") {
@@ -1006,6 +1012,7 @@ if (process.argv[1] === entry) {
           if (item.profile === "temporalDisplayPlural") observeDisplayPlural(row,script,initialized(row));
           if (item.profile === "temporalDisplayUnits") observeDisplayUnits(row,script,initialized(row));
           if (item.profile === "temporalDisplayRound") observeDisplayRound(row,script,initialized(row));
+          if (item.profile === "temporalDisplayCoercion") observeDisplayCoercion(row,script,initialized(row));
           if (item.profile === "temporalUnitOrder") observeUnitOrder(row,script,initialized(row));
           if (["temporalPrecision","temporalPrecisionHelper","temporalPrecisionCompare"].includes(item.profile))
             observePrecision(row,script,initialized(row));
