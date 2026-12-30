@@ -1,3 +1,5 @@
+import Test262StringRepeatLoop
+import Test262StringLocaleEquivalence
 import Test262StringPatternSearch
 import Test262StringPatternMatch
 import Test262StringPatternCursor
@@ -39,6 +41,18 @@ open JsProof.Test262 JsProof.Values
 
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
+  | ["stringRepeatLoop"] => do
+    guard (headerOK header)
+    let .ok ts := StringRepeatLoop.lexAll body | none
+    let p ← StringRepeatLoop.parse ts
+    guard (StringRepeatLoop.check p)
+    return kind
+  | ["stringLocaleEquivalence"] => do
+    guard (headerOK header)
+    let .ok ts := StringLocaleEquivalence.lexAll body | none
+    let p ← StringLocaleEquivalence.parse ts
+    guard (StringLocaleEquivalence.check p)
+    return kind
   | ["stringPatternSearch"] => do
     guard (headerOK header)
     let .ok ts := StringPatternSearch.lexAll body | none

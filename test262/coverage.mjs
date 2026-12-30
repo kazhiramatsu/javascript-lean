@@ -41,6 +41,8 @@ import { intlDateFractionSite, intlDateFractionMetadata } from "./intl-date-frac
 import { intlDateCollapseSite, intlDateCollapseMetadata } from "./intl-date-collapse.mjs";
 import { intlDateUpdateSite, intlDateUpdateMetadata } from "./intl-date-update.mjs";
 import { intlMathRangeSite, intlMathRangeMetadata } from "./intl-math-range.mjs";
+import { intlMathSingleSite, intlMathSingleMetadata } from "./intl-math-single.mjs";
+import { intlIntrinsicSite, intlIntrinsicMetadata } from "./intl-intrinsic.mjs";
 import { intlDurationDigitalSite, intlDurationDigitalMetadata } from "./intl-duration-digital.mjs";
 import { numeralSite, numeralMetadata } from "./intl-numeral.mjs";
 import { catalogNumbers } from "./intl-catalog-numbers.mjs";
@@ -371,6 +373,8 @@ const measuredProfiles = [
   [intlDateCollapseSite, ["intlDateCollapse"], intlDateCollapseMetadata, "dateCollapse"],
   [intlDateUpdateSite, ["intlDateUpdate"], intlDateUpdateMetadata, "dateUpdate"],
   [intlMathRangeSite, ["intlMathRange"], intlMathRangeMetadata, "mathRange"],
+  [intlMathSingleSite, ["intlMathSingle","intlMathSingleNaN"], intlMathSingleMetadata, "mathNaN", "intlMathSingleNaN"],
+  [intlIntrinsicSite, ["intlIntrinsic","intlIntrinsicPrototype"], intlIntrinsicMetadata, "intrinsicOptions", "intlIntrinsicPrototype"],
   [intlDurationDigitalSite, ["intlDurationDigital"], intlDurationDigitalMetadata, "durationDigital"],
   [numeralSite, ["intlNumeral"], numeralMetadata, "numeralData"],
   [catalogDisplaySite, ["intlCatalogDisplayHelper"], catalogDisplayMetadata, "catalogData"],

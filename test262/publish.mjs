@@ -306,6 +306,14 @@ export function markdown(summary, series, pages) {
       "**" + format(summary.mathRange.files) + " files** (" + format(summary.mathRange.variants) +
       " variants) check both endpoint conversions and the result type independently of localized output.", "",
     ] : []),
+    ...(summary.mathNaN?.files ? [
+      "**" + format(summary.mathNaN.files) + " file** (" + format(summary.mathNaN.variants) +
+      " variants) requires the observed locale to supply the checked NaN parts.", "",
+    ] : []),
+    ...(summary.intrinsicOptions?.files ? [
+      "**" + format(summary.intrinsicOptions.files) + " files** (" + format(summary.intrinsicOptions.variants) +
+      " variants) check null-prototype locale options under explicit locale and collation conditions.", "",
+    ] : []),
     ...(summary.durationDigital?.files ? [
       "**" + format(summary.durationDigital.files) + " files** (" + format(summary.durationDigital.variants) +
       " variants) assume en with Latin digits, unpadded hours, a colon separator, short day labels and the two-element unit pattern.", "",

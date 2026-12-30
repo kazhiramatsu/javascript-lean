@@ -45,6 +45,9 @@ import Test262IntlDateCollapse
 import Test262IntlDateUpdate
 import Test262IntlDateCalendar
 import Test262IntlMathRange
+import Test262IntlMathSingle
+import Test262IntlIntrinsic
+import Test262IntlUnbox
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -381,6 +384,36 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlMathRange.lexAll body | none
     let xs ← IntlMathRange.parse ts
     guard (IntlMathRange.verify xs)
+    return kind
+  | ["intlMathSingle"] => do
+    guard (headerOK header)
+    let .ok ts := IntlMathSingle.lexAll body | none
+    let xs ← IntlMathSingle.parse ts
+    guard (IntlMathSingle.verify false xs)
+    return kind
+  | ["intlMathSingleNaN"] => do
+    guard (headerOK header)
+    let .ok ts := IntlMathSingle.lexAll body | none
+    let xs ← IntlMathSingle.parse ts
+    guard (IntlMathSingle.verify true xs)
+    return kind
+  | ["intlIntrinsic"] => do
+    guard (headerOK header)
+    let .ok ts := IntlIntrinsic.lexAll body | none
+    let xs ← IntlIntrinsic.parse ts
+    guard (IntlIntrinsic.verify false xs)
+    return kind
+  | ["intlIntrinsicPrototype"] => do
+    guard (headerOK header)
+    let .ok ts := IntlIntrinsic.lexAll body | none
+    let xs ← IntlIntrinsic.parse ts
+    guard (IntlIntrinsic.verify true xs)
+    return kind
+  | ["intlUnbox"] => do
+    guard (headerOK header)
+    let .ok ts := IntlUnbox.lexAll body | none
+    let xs ← IntlUnbox.parse ts
+    guard (IntlUnbox.verify xs)
     return kind
   | ["intlIgnored"] => do
     guard (headerOK header)

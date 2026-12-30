@@ -117,6 +117,7 @@ import { zoneTypesSite, observeZoneTypes } from "./temporal-zone-types.mjs";
 import { offsetTypesSite, observeOffsetTypes } from "./temporal-offset-types.mjs";
 import { offsetMismatchSite, observeOffsetMismatch } from "./temporal-offset-mismatch.mjs";
 import { stringSeriesSite, observeStringSeries } from "./temporal-string-series.mjs";
+import { roundGuardSite, observeRoundGuard } from "./temporal-round-guard.mjs";
 import { precisionSite, observePrecision } from "./temporal-precision.mjs";
 import { durationOperandSite, observeDurationOperand } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite, observeFractionalFields } from "./temporal-fractional-fields.mjs";
@@ -262,6 +263,7 @@ const profiles = {
   temporalOffsetMismatch: [],
   temporalStringSeries: [],
   temporalStringSeriesHelper: ["temporalHelpers.js"],
+  temporalRoundGuard: [],
   temporalPrecision: [],
   temporalPrecisionHelper: ["temporalHelpers.js"],
   temporalPrecisionCompare: ["compareArray.js","temporalHelpers.js"],
@@ -670,6 +672,10 @@ export function temporalMetadata(row,profile) {
     assert.deepEqual(row.features,site.features,path);
   } else if (stringSeriesSite(path) || profile === "temporalStringSeries" || profile === "temporalStringSeriesHelper") {
     const site = stringSeriesSite(path);
+    assert.equal(site?.profile,profile,path);
+    assert.deepEqual(row.features,site.features,path);
+  } else if (roundGuardSite(path) || profile === "temporalRoundGuard") {
+    const site = roundGuardSite(path);
     assert.equal(site?.profile,profile,path);
     assert.deepEqual(row.features,site.features,path);
   } else if (precisionSite(path) || profile === "temporalPrecisionCompare" || profile === "temporalPrecision" || profile === "temporalPrecisionHelper") {
@@ -1147,6 +1153,7 @@ if (process.argv[1] === entry) {
           if (item.profile === "temporalOffsetMismatch") observeOffsetMismatch(row,script,initialized(row));
           if (item.profile === "temporalStringSeries" || item.profile === "temporalStringSeriesHelper")
             observeStringSeries(row,script,initialized(row));
+          if (item.profile === "temporalRoundGuard") observeRoundGuard(row,script,initialized(row));
           if (item.profile === "temporalUnitOrder") observeUnitOrder(row,script,initialized(row));
           if (["temporalPrecision","temporalPrecisionHelper","temporalPrecisionCompare"].includes(item.profile))
             observePrecision(row,script,initialized(row));

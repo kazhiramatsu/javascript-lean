@@ -62,6 +62,8 @@ import Test262SmSuperOnce
 import Test262SmSuperSpread
 import Test262SmClassReject
 import Test262SmSuperRoute
+import Test262SmFieldBinding
+import Test262SmClassEnvironments
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -489,6 +491,24 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := SmSuperRoute.lex body | none
     let p ← SmSuperRoute.parse ts
     guard (SmSuperRoute.approved p)
+    return kind
+  | ["smFieldBinding"] => do
+    guard (headerOK header)
+    let .ok ts := SmFieldBinding.lex body | none
+    let p ← SmFieldBinding.parse ts
+    guard (SmFieldBinding.approved false p)
+    return kind
+  | ["smFieldBindingEval"] => do
+    guard (headerOK header)
+    let .ok ts := SmFieldBinding.lex body | none
+    let p ← SmFieldBinding.parse ts
+    guard (SmFieldBinding.approved true p)
+    return kind
+  | ["smClassEnvironments"] => do
+    guard (headerOK header)
+    let .ok ts := SmClassEnvironments.lex body | none
+    let p ← SmClassEnvironments.parse ts
+    guard (SmClassEnvironments.approved p)
     return kind
   | _ => none
 
