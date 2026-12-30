@@ -9,6 +9,7 @@ import { shadowExportPath } from "./shadow-export.mjs";
 import { usingConstantDifference } from "./using-constant-difference.mjs";
 import { disposeDifference } from "./async-dispose.mjs";
 import { evalPaths, evalDifferences } from "./eval-arguments.mjs";
+import { superOrderPath } from "./sm-super-order.mjs";
 import { classLabelDifferences } from "./class-labels.mjs";
 import { globalBridgeDifferencePaths } from "./global-bridge-difference.mjs";
 import { fallbackRealm } from "./intl-fallback.mjs";
@@ -288,6 +289,14 @@ export function markdown(summary, series, pages) {
     ...(summary.dateFraction?.files ? [
       "**" + format(summary.dateFraction.files) + " files** (" + format(summary.dateFraction.variants) +
       " variants) compare the same clipped time within one formatter and assume consistent parts for that time.", "",
+    ] : []),
+    ...(summary.dateCollapse?.files ? [
+      "**" + format(summary.dateCollapse.files) + " files** (" + format(summary.dateCollapse.variants) +
+      " variants) assume the English range pattern scan stops before comparing milliseconds. Preflight checks UTC and visible collapse on a separate pair.", "",
+    ] : []),
+    ...(summary.dateUpdate?.files ? [
+      "**" + format(summary.dateUpdate.files) + " files** (" + format(summary.dateUpdate.variants) +
+      " variants) assume a UTC clock with room for a date update. Both endpoint orders use the mutated Date value.", "",
     ] : []),
     ...(summary.durationDigital?.files ? [
       "**" + format(summary.durationDigital.files) + " files** (" + format(summary.durationDigital.variants) +
@@ -687,6 +696,15 @@ export function differences(summary, rows) {
       lines.push("| [`" + r.path.split("/").slice(-2).join("/") + "`](" + link + r.path +
         ") | " + r.modes.join(", ") + " | " + year + "-01-01 01:02:03.004 | " + result + " | " + result + " |");
     }
+  }
+  const superOrder = normal.find(r => r.path === superOrderPath);
+  if (superOrder) {
+    lines.push("", "## Super constructor lookup", "",
+      "In [superCallOrder.js](" + link + superOrder.path + "), the argument to `super()` " +
+      "sets the derived constructor’s prototype to null. [SuperCall evaluation](https://tc39.es/ecma262/2025/multipage/ecmascript-language-expressions.html#sec-super-keyword-runtime-semantics-evaluation) " +
+      "selects the base before evaluating the arguments. Node.js 25.2.1 throws TypeError at the first " +
+      "call in both modes, leaving the later class uninitialized. Moving the write after the call " +
+      "allows the second argument-order assertion to run as a separate control.");
   }
   const labels = normal.filter(r => classLabelDifferences.includes(r.path));
   if (labels.length) {
@@ -1230,7 +1248,7 @@ export function differences(summary, rows) {
     "| Upstream source | Modes | Expected and proved | Node.js |", "| --- | --- | --- | --- |");
   for (const r of normal) {
     if (stackAccessProfile(r.path) || typedImmutableUint8Profile(r.path) || uint8LimitDifference(r.path) || r.path === emptySharedPath || r.path === atomicLockFreePath || r.path === annexNestedPath || exportedResource(r.path) || atomicCapturedProfile(r.path) || atomicRevalidateDifference(r.path) || withResizeDifference(r.path) || deferredCallPath(r.path) || r.path === bindingPath || r.path === typedPath ||
-        r.path === shadowOrdinaryPath || r.path === shadowExportPath || r.path === usingConstantDifference || r.path === disposeDifference || emptyEraConflict(r.path) || fallbackConflict(r.path) || r.path === wideDuration || classLabelDifferences.includes(r.path) || globalBridgeDifferencePaths.includes(r.path) || timeConflict(r.path) || r.path === fallbackRealm || r.path === repeatedMonth || zoneConflict(r.path) || r.path === concatStepPath || r.path === uninitializedDelete || allDatePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
+        r.path === shadowOrdinaryPath || r.path === shadowExportPath || r.path === usingConstantDifference || r.path === disposeDifference || emptyEraConflict(r.path) || fallbackConflict(r.path) || r.path === wideDuration || r.path === superOrderPath || classLabelDifferences.includes(r.path) || globalBridgeDifferencePaths.includes(r.path) || timeConflict(r.path) || r.path === fallbackRealm || r.path === repeatedMonth || zoneConflict(r.path) || r.path === concatStepPath || r.path === uninitializedDelete || allDatePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
         r.path === concatLimit || environmentChange(r.path) || keyProfile(r.path) || changedProperty(r.path) ||
         publicationPath(r.path) || tailPositionPath(r.path) || callTailPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || mathSumProfile(r.path) || regionInfoDifference(r.path) || serviceDifference(r.path) || catalogZoneDifference(r.path) || intlDurationMixedSite(r.path) || intlDurationSplitSite(r.path) || intlDurationPrecisionSite(r.path) || intlDurationSeparatorSite(r.path) || intlDateOffsetDifferenceSite(r.path) || intlKeywordDifferenceSite(r.path) || intlTagAliasProfile(r.path) === "intlTagAliasYes" || unicodeAliasDifference(r.path) || firstDayDifference(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || decoratorProfile(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
         proxyWithDiagnostics.has(r.path)) continue;
