@@ -50120,6 +50120,8 @@
   "promiseDictionaryRecords": [],
   "promiseDictionaryRecordsArray": [],
   "promiseDictionaryProperties": [],
+  "intlOptionsLocale": [],
+  "intlLocaleRangeVariants": [],
   "mathSumClose": [],
   "generatorResource": [
     "test/language/statements/using/initializer-disposed-at-end-of-generatorbody.js"
@@ -51906,6 +51908,11 @@
     "test/built-ins/String/prototype/split/transferred-to-custom.js"
   ],
   "whiteScript": [
+    "test/language/line-terminators/between-tokens-cr.js",
+    "test/language/line-terminators/between-tokens-lf.js",
+    "test/language/line-terminators/between-tokens-ls.js",
+    "test/language/line-terminators/between-tokens-ps.js",
+    "test/language/line-terminators/comment-multi-cr.js",
     "test/language/white-space/S7.2_A2.1_T2.js",
     "test/language/white-space/S7.2_A2.2_T2.js",
     "test/language/white-space/S7.2_A2.3_T2.js",
@@ -51928,6 +51935,7 @@
     "test/language/white-space/between-vertical-tab.js"
   ],
   "whiteScriptEval": [
+    "test/language/line-terminators/S7.3_A5.4.js",
     "test/language/white-space/comment-multi-form-feed.js",
     "test/language/white-space/comment-multi-horizontal-tab.js",
     "test/language/white-space/comment-multi-nbsp.js",
@@ -51991,5 +51999,768 @@
   "stringSpanCalls": [
     "test/built-ins/String/prototype/lastIndexOf/S15.5.4.8_A1_T4.js",
     "test/built-ins/String/prototype/slice/S15.5.4.13_A1_T10.js"
+  ],
+  "intlOptions": [
+    "test/intl402/Collator/constructor-options-throwing-getters.js",
+    "test/intl402/DateTimeFormat/constructor-options-throwing-getters.js",
+    "test/intl402/DisplayNames/options-fallback-abrupt-throws.js",
+    "test/intl402/DisplayNames/options-languagedisplay-abrupt-throws.js",
+    "test/intl402/DisplayNames/options-localeMatcher-abrupt-throws.js",
+    "test/intl402/DisplayNames/options-style-abrupt-throws.js",
+    "test/intl402/DisplayNames/options-type-abrupt-throws.js",
+    "test/intl402/ListFormat/constructor/constructor/options-throwing-getters.js",
+    "test/intl402/NumberFormat/constructor-options-throwing-getters.js",
+    "test/intl402/Segmenter/constructor/constructor/options-granularity-abrupt-throws.js",
+    "test/intl402/Segmenter/constructor/constructor/options-localeMatcher-abrupt-throws.js",
+    "test/intl402/Segmenter/constructor/constructor/options-throwing-getters.js"
+  ],
+  "intlOptionsPlural": [
+    "test/intl402/PluralRules/constructor-options-throwing-getters.js"
+  ],
+  "directive": [
+    "test/language/directive-prologue/10.1.1-1-s.js",
+    "test/language/directive-prologue/10.1.1-10-s.js",
+    "test/language/directive-prologue/10.1.1-3-s.js",
+    "test/language/directive-prologue/10.1.1-4-s.js",
+    "test/language/directive-prologue/10.1.1-6-s.js",
+    "test/language/directive-prologue/10.1.1-7-s.js",
+    "test/language/directive-prologue/10.1.1-9-s.js",
+    "test/language/directive-prologue/14.1-1-s.js",
+    "test/language/directive-prologue/14.1-10-s.js",
+    "test/language/directive-prologue/14.1-11-s.js",
+    "test/language/directive-prologue/14.1-12-s.js",
+    "test/language/directive-prologue/14.1-13-s.js",
+    "test/language/directive-prologue/14.1-14-s.js",
+    "test/language/directive-prologue/14.1-15-s.js",
+    "test/language/directive-prologue/14.1-16-s.js",
+    "test/language/directive-prologue/14.1-17-s.js",
+    "test/language/directive-prologue/14.1-2-s.js",
+    "test/language/directive-prologue/14.1-3-s.js",
+    "test/language/directive-prologue/14.1-4-s.js",
+    "test/language/directive-prologue/14.1-5-s.js",
+    "test/language/directive-prologue/14.1-6-s.js",
+    "test/language/directive-prologue/14.1-7-s.js",
+    "test/language/directive-prologue/14.1-8-s.js",
+    "test/language/directive-prologue/14.1-9-s.js"
+  ],
+  "stringMethodArity": [
+    "test/built-ins/String/prototype/includes/String.prototype.includes_lengthProp.js"
+  ],
+  "stringMethodProbe": [
+    "test/built-ins/String/prototype/match/length.js"
+  ],
+  "directiveWrite": [
+    "test/language/directive-prologue/10.1.1-28-s.js",
+    "test/language/directive-prologue/func-decl-final-runtime.js",
+    "test/language/directive-prologue/func-decl-inside-func-decl-runtime.js",
+    "test/language/directive-prologue/func-decl-no-semi-runtime.js",
+    "test/language/directive-prologue/func-decl-not-first-runtime.js",
+    "test/language/directive-prologue/func-decl-runtime.js",
+    "test/language/directive-prologue/func-expr-final-runtime.js",
+    "test/language/directive-prologue/func-expr-inside-func-decl-runtime.js",
+    "test/language/directive-prologue/func-expr-no-semi-runtime.js",
+    "test/language/directive-prologue/func-expr-not-first-runtime.js",
+    "test/language/directive-prologue/func-expr-runtime.js",
+    "test/language/directive-prologue/get-accsr-inside-func-expr-runtime.js",
+    "test/language/directive-prologue/get-accsr-not-first-runtime.js",
+    "test/language/directive-prologue/get-accsr-runtime.js",
+    "test/language/directive-prologue/set-accsr-inside-func-expr-runtime.js",
+    "test/language/directive-prologue/set-accsr-not-first-runtime.js",
+    "test/language/directive-prologue/set-accsr-runtime.js"
+  ],
+  "intlConversion": [
+    "test/intl402/DisplayNames/options-fallback-toString-abrupt-throws.js",
+    "test/intl402/DisplayNames/options-languagedisplay-toString-abrupt-throws.js",
+    "test/intl402/DisplayNames/options-localeMatcher-toString-abrupt-throws.js",
+    "test/intl402/DisplayNames/options-style-toString-abrupt-throws.js",
+    "test/intl402/DisplayNames/options-type-toString-abrupt-throws.js",
+    "test/intl402/Segmenter/constructor/constructor/options-granularity-toString-abrupt-throws.js",
+    "test/intl402/Segmenter/constructor/constructor/options-localeMatcher-toString-abrupt-throws.js"
+  ],
+  "intlReject": [
+    "test/intl402/DisplayNames/options-getoptionsobject.js",
+    "test/intl402/DisplayNames/options-null-throws.js",
+    "test/intl402/DurationFormat/constructor-options-invalid.js",
+    "test/intl402/DurationFormat/constructor-options-localeMatcher-invalid.js",
+    "test/intl402/DurationFormat/constructor-options-style-invalid.js",
+    "test/intl402/ListFormat/constructor/constructor/options-getoptionsobject.js",
+    "test/intl402/ListFormat/constructor/constructor/options-invalid.js",
+    "test/intl402/ListFormat/constructor/constructor/options-localeMatcher-invalid.js",
+    "test/intl402/ListFormat/constructor/constructor/options-style-invalid.js",
+    "test/intl402/ListFormat/constructor/constructor/options-type-invalid.js",
+    "test/intl402/ListFormat/constructor/supportedLocalesOf/options-localeMatcher-invalid.js",
+    "test/intl402/ListFormat/constructor/supportedLocalesOf/options-null.js",
+    "test/intl402/RelativeTimeFormat/constructor/constructor/options-invalid.js",
+    "test/intl402/RelativeTimeFormat/constructor/constructor/options-localeMatcher-invalid.js",
+    "test/intl402/RelativeTimeFormat/constructor/constructor/options-numeric-invalid.js",
+    "test/intl402/RelativeTimeFormat/constructor/constructor/options-style-invalid.js",
+    "test/intl402/RelativeTimeFormat/constructor/supportedLocalesOf/options-localeMatcher-invalid.js",
+    "test/intl402/RelativeTimeFormat/constructor/supportedLocalesOf/options-null.js",
+    "test/intl402/Segmenter/constructor/constructor/options-granularity-invalid.js",
+    "test/intl402/Segmenter/constructor/constructor/options-invalid.js",
+    "test/intl402/Segmenter/constructor/constructor/options-localeMatcher-invalid.js",
+    "test/intl402/Segmenter/constructor/constructor/options-null.js",
+    "test/intl402/Segmenter/constructor/supportedLocalesOf/options-localeMatcher-invalid.js",
+    "test/intl402/Segmenter/constructor/supportedLocalesOf/options-null.js"
+  ],
+  "stringArrayIndex": [
+    "test/built-ins/String/prototype/indexOf/S15.5.4.7_A1_T12.js",
+    "test/built-ins/String/prototype/lastIndexOf/S15.5.4.8_A1_T12.js"
+  ],
+  "directiveEval": [
+    "test/language/directive-prologue/10.1.1-11-s.js",
+    "test/language/directive-prologue/10.1.1-12-s.js",
+    "test/language/directive-prologue/10.1.1-13-s.js",
+    "test/language/directive-prologue/10.1.1-29-s.js",
+    "test/language/directive-prologue/10.1.1-30-s.js",
+    "test/language/directive-prologue/10.1.1-31-s.js",
+    "test/language/directive-prologue/10.1.1-32-s.js",
+    "test/language/directive-prologue/10.1.1-8-s.js"
+  ],
+  "stringIndexHooks": [
+    "test/built-ins/String/prototype/indexOf/position-tointeger-toprimitive.js",
+    "test/built-ins/String/prototype/indexOf/searchstring-tostring-toprimitive.js"
+  ],
+  "intlOrder": [
+    "test/intl402/ListFormat/constructor/constructor/options-order.js",
+    "test/intl402/RelativeTimeFormat/constructor/constructor/options-order.js",
+    "test/intl402/RelativeTimeFormat/constructor/constructor/options-throwing-getters.js",
+    "test/intl402/Segmenter/constructor/constructor/options-order.js"
+  ],
+  "stringContextReplace": [
+    "test/built-ins/String/prototype/replace/S15.5.4.11_A5_T1.js"
+  ],
+  "languageWords": [
+    "test/language/future-reserved-words/_implements.js",
+    "test/language/future-reserved-words/abstract.js",
+    "test/language/future-reserved-words/boolean.js",
+    "test/language/future-reserved-words/byte.js",
+    "test/language/future-reserved-words/char.js",
+    "test/language/future-reserved-words/double.js",
+    "test/language/future-reserved-words/final.js",
+    "test/language/future-reserved-words/float.js",
+    "test/language/future-reserved-words/goto.js",
+    "test/language/future-reserved-words/implement.js",
+    "test/language/future-reserved-words/implements-titlecase.js",
+    "test/language/future-reserved-words/implements-uppercase.js",
+    "test/language/future-reserved-words/implements0.js",
+    "test/language/future-reserved-words/implementss.js",
+    "test/language/future-reserved-words/int.js",
+    "test/language/future-reserved-words/long.js",
+    "test/language/future-reserved-words/native.js",
+    "test/language/future-reserved-words/short.js",
+    "test/language/future-reserved-words/synchronized.js",
+    "test/language/future-reserved-words/throws.js",
+    "test/language/future-reserved-words/transient.js",
+    "test/language/future-reserved-words/volatile.js",
+    "test/language/reserved-words/await-script.js"
+  ],
+  "languageWordsSloppy": [
+    "test/language/future-reserved-words/implements.js",
+    "test/language/future-reserved-words/interface.js",
+    "test/language/future-reserved-words/package.js",
+    "test/language/future-reserved-words/private.js",
+    "test/language/future-reserved-words/protected.js",
+    "test/language/future-reserved-words/public.js",
+    "test/language/future-reserved-words/static.js"
+  ],
+  "temporalZoneBag": [
+    "test/built-ins/Temporal/ZonedDateTime/compare/argument-propertybag-timezone-string-datetime.js",
+    "test/built-ins/Temporal/ZonedDateTime/compare/argument-propertybag-timezone-string-leap-second.js",
+    "test/built-ins/Temporal/ZonedDateTime/compare/argument-propertybag-timezone-string-multiple-offsets.js",
+    "test/built-ins/Temporal/ZonedDateTime/compare/argument-propertybag-timezone-string-sub-minute-offset.js",
+    "test/built-ins/Temporal/ZonedDateTime/compare/argument-propertybag-timezone-string-year-zero.js",
+    "test/built-ins/Temporal/ZonedDateTime/compare/argument-propertybag-timezone-string.js",
+    "test/built-ins/Temporal/ZonedDateTime/from/argument-propertybag-timezone-string-datetime.js",
+    "test/built-ins/Temporal/ZonedDateTime/from/argument-propertybag-timezone-string-leap-second.js",
+    "test/built-ins/Temporal/ZonedDateTime/from/argument-propertybag-timezone-string-multiple-offsets.js",
+    "test/built-ins/Temporal/ZonedDateTime/from/argument-propertybag-timezone-string-sub-minute-offset.js",
+    "test/built-ins/Temporal/ZonedDateTime/from/argument-propertybag-timezone-string-year-zero.js",
+    "test/built-ins/Temporal/ZonedDateTime/from/argument-propertybag-timezone-string.js",
+    "test/built-ins/Temporal/ZonedDateTime/from/timezone-case-insensitive.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/equals/argument-propertybag-timezone-string-datetime.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/equals/argument-propertybag-timezone-string-leap-second.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/equals/argument-propertybag-timezone-string-sub-minute-offset.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/equals/argument-propertybag-timezone-string-year-zero.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/equals/argument-propertybag-timezone-string.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/since/argument-propertybag-timezone-string-datetime.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/since/argument-propertybag-timezone-string-leap-second.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/since/argument-propertybag-timezone-string-multiple-offsets.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/since/argument-propertybag-timezone-string-sub-minute-offset.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/since/argument-propertybag-timezone-string-year-zero.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/since/argument-propertybag-timezone-string.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/until/argument-propertybag-timezone-string-datetime.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/until/argument-propertybag-timezone-string-leap-second.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/until/argument-propertybag-timezone-string-multiple-offsets.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/until/argument-propertybag-timezone-string-sub-minute-offset.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/until/argument-propertybag-timezone-string-year-zero.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/until/argument-propertybag-timezone-string.js"
+  ],
+  "wordTable": [
+    "test/language/reserved-words/unreserved-words.js"
+  ],
+  "intlOrderObserver": [
+    "test/intl402/DateTimeFormat/constructor-options-order.js",
+    "test/intl402/DurationFormat/constructor-options-order.js",
+    "test/intl402/NumberFormat/constructor-option-read-order.js"
+  ],
+  "intlOrderObserverPlural": [
+    "test/intl402/PluralRules/constructor-option-read-order.js"
+  ],
+  "stringAtPrimitive": [
+    "test/built-ins/String/prototype/at/index-non-numeric-argument-tointeger.js"
+  ],
+  "stringSplitPower": [
+    "test/built-ins/String/prototype/split/separator-undef-limit-custom.js",
+    "test/built-ins/String/prototype/split/separator-undef-limit-zero.js"
+  ],
+  "intlChoice": [
+    "test/intl402/DurationFormat/constructor-options-style-valid.js",
+    "test/intl402/ListFormat/constructor/constructor/options-style-valid.js",
+    "test/intl402/ListFormat/constructor/constructor/options-type-valid.js",
+    "test/intl402/RelativeTimeFormat/constructor/constructor/options-numeric-valid.js",
+    "test/intl402/RelativeTimeFormat/constructor/constructor/options-style-valid.js",
+    "test/intl402/Segmenter/constructor/constructor/options-granularity-valid.js"
+  ],
+  "identifierProps": [
+    "test/language/reserved-words/ident-name-global-property-accessor.js",
+    "test/language/reserved-words/ident-name-global-property-memberexpr-str.js",
+    "test/language/reserved-words/ident-name-global-property-memberexpr.js",
+    "test/language/reserved-words/ident-name-global-property-prop-name.js",
+    "test/language/reserved-words/ident-name-keyword-accessor.js",
+    "test/language/reserved-words/ident-name-keyword-memberexpr-str.js",
+    "test/language/reserved-words/ident-name-keyword-memberexpr.js",
+    "test/language/reserved-words/ident-name-keyword-prop-name.js",
+    "test/language/reserved-words/ident-name-reserved-word-literal-accessor.js",
+    "test/language/reserved-words/ident-name-reserved-word-literal-memberexpr-str.js",
+    "test/language/reserved-words/ident-name-reserved-word-literal-memberexpr.js",
+    "test/language/reserved-words/ident-name-reserved-word-literal-prop-name.js"
+  ],
+  "lineBreaks": [
+    "test/language/comments/S7.4_A1_T2.js",
+    "test/language/comments/S7.4_A4_T2.js",
+    "test/language/comments/S7.4_A4_T3.js",
+    "test/language/comments/S7.4_A4_T5.js",
+    "test/language/comments/S7.4_A4_T6.js",
+    "test/language/comments/S7.4_A4_T7.js",
+    "test/language/comments/mongolian-vowel-separator-multi.js",
+    "test/language/comments/mongolian-vowel-separator-single.js",
+    "test/language/comments/multi-line-asi-carriage-return.js",
+    "test/language/comments/multi-line-asi-line-feed.js",
+    "test/language/comments/multi-line-asi-line-separator.js",
+    "test/language/comments/multi-line-asi-paragraph-separator.js",
+    "test/language/line-terminators/7.3-15.js",
+    "test/language/line-terminators/7.3-5.js",
+    "test/language/line-terminators/7.3-6.js"
+  ],
+  "stringNumberSplitPower": [
+    "test/built-ins/String/prototype/split/call-split-1-math-pow-2-32-1-instance-is-number.js",
+    "test/built-ins/String/prototype/split/separator-number-limit-math-pow-2-32-1-instance-is-number.js"
+  ],
+  "intlDisplay": [
+    "test/intl402/DisplayNames/options-fallback-valid.js",
+    "test/intl402/DisplayNames/options-languagedisplay-valid.js",
+    "test/intl402/DisplayNames/options-localeMatcher-valid.js",
+    "test/intl402/DisplayNames/options-style-valid.js",
+    "test/intl402/DisplayNames/options-type-valid.js",
+    "test/intl402/Segmenter/constructor/constructor/options-localeMatcher-valid.js"
+  ],
+  "temporalTimeDesignator": [
+    "test/built-ins/Temporal/PlainDate/prototype/toPlainDateTime/argument-string-no-implicit-midnight.js",
+    "test/built-ins/Temporal/PlainDate/prototype/toZonedDateTime/argument-string-no-implicit-midnight.js",
+    "test/built-ins/Temporal/PlainDate/prototype/toZonedDateTime/argument-string-with-time-designator.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/withPlainTime/argument-string-no-implicit-midnight.js",
+    "test/built-ins/Temporal/PlainTime/compare/argument-string-no-implicit-midnight.js",
+    "test/built-ins/Temporal/PlainTime/compare/argument-string-with-time-designator.js",
+    "test/built-ins/Temporal/PlainTime/from/argument-string-no-implicit-midnight.js",
+    "test/built-ins/Temporal/PlainTime/prototype/equals/argument-string-no-implicit-midnight.js",
+    "test/built-ins/Temporal/PlainTime/prototype/equals/argument-string-with-time-designator.js",
+    "test/built-ins/Temporal/PlainTime/prototype/since/argument-string-no-implicit-midnight.js",
+    "test/built-ins/Temporal/PlainTime/prototype/until/argument-string-no-implicit-midnight.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/withPlainTime/argument-string-no-implicit-midnight.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/withPlainTime/argument-string-with-time-designator.js"
+  ],
+  "temporalTimeDesignatorHelper": [
+    "test/built-ins/Temporal/PlainDate/prototype/toPlainDateTime/argument-string-with-time-designator.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/withPlainTime/argument-string-with-time-designator.js",
+    "test/built-ins/Temporal/PlainTime/from/argument-string-with-time-designator.js",
+    "test/built-ins/Temporal/PlainTime/prototype/since/argument-string-with-time-designator.js",
+    "test/built-ins/Temporal/PlainTime/prototype/until/argument-string-with-time-designator.js"
+  ],
+  "commentBinding": [
+    "test/language/comments/S7.4_A1_T1.js",
+    "test/language/comments/S7.4_A2_T1.js"
+  ],
+  "stringFunctionSpan": [
+    "test/built-ins/String/prototype/slice/S15.5.4.13_A1_T5.js",
+    "test/built-ins/String/prototype/substring/S15.5.4.15_A1_T5.js"
+  ],
+  "intlResolved": [
+    "test/intl402/DisplayNames/prototype/resolvedOptions/default-option-values.js",
+    "test/intl402/DisplayNames/prototype/resolvedOptions/option-fallback.js",
+    "test/intl402/DisplayNames/prototype/resolvedOptions/option-languagedisplay.js",
+    "test/intl402/DisplayNames/prototype/resolvedOptions/option-style.js",
+    "test/intl402/DisplayNames/prototype/resolvedOptions/option-type.js"
+  ],
+  "lineEval": [
+    "test/language/comments/mongolian-vowel-separator-single-eval.js",
+    "test/language/line-terminators/S7.3_A7_T1.js",
+    "test/language/line-terminators/S7.3_A7_T2.js",
+    "test/language/line-terminators/S7.3_A7_T3.js",
+    "test/language/line-terminators/S7.3_A7_T4.js",
+    "test/language/line-terminators/S7.3_A7_T5.js",
+    "test/language/line-terminators/S7.3_A7_T6.js",
+    "test/language/line-terminators/S7.3_A7_T7.js",
+    "test/language/line-terminators/S7.3_A7_T8.js"
+  ],
+  "stringBoundMatch": [
+    "test/built-ins/String/prototype/match/S15.5.4.10_A1_T3.js"
+  ],
+  "intlDisplayErrors": [
+    "test/intl402/DisplayNames/options-fallback-invalid-throws.js",
+    "test/intl402/DisplayNames/options-languagedisplay-invalid-throws.js",
+    "test/intl402/DisplayNames/options-localeMatcher-invalid-throws.js",
+    "test/intl402/DisplayNames/options-style-invalid-throws.js",
+    "test/intl402/DisplayNames/options-type-invalid-throws.js"
+  ],
+  "hashbangScript": [
+    "test/language/comments/hashbang/line-terminator-carriage-return.js",
+    "test/language/comments/hashbang/line-terminator-line-separator.js",
+    "test/language/comments/hashbang/line-terminator-paragraph-separator.js",
+    "test/language/comments/hashbang/not-empty.js",
+    "test/language/comments/hashbang/use-strict.js"
+  ],
+  "hashbangEval": [
+    "test/language/comments/hashbang/eval-indirect.js",
+    "test/language/comments/hashbang/eval.js",
+    "test/language/comments/hashbang/no-line-separator.js"
+  ],
+  "stringBoundSplit": [
+    "test/built-ins/String/prototype/split/checking-by-using-eval.js"
+  ],
+  "temporalCalendarInput": [
+    "test/built-ins/Temporal/PlainDate/calendar-case-insensitive.js",
+    "test/built-ins/Temporal/PlainDate/calendar-invalid-iso-string.js",
+    "test/built-ins/Temporal/PlainDate/calendar-string.js",
+    "test/built-ins/Temporal/PlainDate/calendar-undefined.js",
+    "test/built-ins/Temporal/PlainDate/calendar-wrong-type.js",
+    "test/built-ins/Temporal/PlainDate/prototype/withCalendar/calendar-case-insensitive.js",
+    "test/built-ins/Temporal/PlainDate/prototype/withCalendar/calendar-invalid-iso-string.js",
+    "test/built-ins/Temporal/PlainDate/prototype/withCalendar/calendar-iso-string.js",
+    "test/built-ins/Temporal/PlainDate/prototype/withCalendar/calendar-string-leap-second.js",
+    "test/built-ins/Temporal/PlainDate/prototype/withCalendar/calendar-string.js",
+    "test/built-ins/Temporal/PlainDate/prototype/withCalendar/calendar-wrong-type.js",
+    "test/built-ins/Temporal/PlainDateTime/calendar-case-insensitive.js",
+    "test/built-ins/Temporal/PlainDateTime/calendar-invalid-iso-string.js",
+    "test/built-ins/Temporal/PlainDateTime/calendar-string.js",
+    "test/built-ins/Temporal/PlainDateTime/calendar-undefined.js",
+    "test/built-ins/Temporal/PlainDateTime/calendar-wrong-type.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/withCalendar/calendar-case-insensitive.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/withCalendar/calendar-invalid-iso-string.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/withCalendar/calendar-iso-string.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/withCalendar/calendar-string-leap-second.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/withCalendar/calendar-string.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/withCalendar/calendar-wrong-type.js",
+    "test/built-ins/Temporal/PlainMonthDay/calendar-case-insensitive.js",
+    "test/built-ins/Temporal/PlainMonthDay/calendar-invalid-iso-string.js",
+    "test/built-ins/Temporal/PlainMonthDay/calendar-string.js",
+    "test/built-ins/Temporal/PlainMonthDay/calendar-undefined.js",
+    "test/built-ins/Temporal/PlainMonthDay/calendar-wrong-type.js",
+    "test/built-ins/Temporal/PlainYearMonth/calendar-case-insensitive.js",
+    "test/built-ins/Temporal/PlainYearMonth/calendar-invalid-iso-string.js",
+    "test/built-ins/Temporal/PlainYearMonth/calendar-string.js",
+    "test/built-ins/Temporal/PlainYearMonth/calendar-undefined.js",
+    "test/built-ins/Temporal/PlainYearMonth/calendar-wrong-type.js",
+    "test/built-ins/Temporal/ZonedDateTime/calendar-case-insensitive.js",
+    "test/built-ins/Temporal/ZonedDateTime/calendar-invalid-iso-string.js",
+    "test/built-ins/Temporal/ZonedDateTime/calendar-string.js",
+    "test/built-ins/Temporal/ZonedDateTime/calendar-undefined.js",
+    "test/built-ins/Temporal/ZonedDateTime/calendar-wrong-type.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/withCalendar/calendar-case-insensitive.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/withCalendar/calendar-invalid-iso-string.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/withCalendar/calendar-iso-string.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/withCalendar/calendar-string-leap-second.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/withCalendar/calendar-string.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/withCalendar/calendar-wrong-type.js"
+  ],
+  "hashbangFunction": [
+    "test/language/comments/hashbang/function-constructor.js"
+  ],
+  "intlLocaleErrors": [
+    "test/intl402/DurationFormat/constructor-locales-invalid.js",
+    "test/intl402/DurationFormat/supportedLocalesOf/locales-invalid.js",
+    "test/intl402/ListFormat/constructor/constructor/locales-invalid.js",
+    "test/intl402/ListFormat/constructor/supportedLocalesOf/locales-invalid.js",
+    "test/intl402/RelativeTimeFormat/constructor/constructor/locales-invalid.js",
+    "test/intl402/RelativeTimeFormat/constructor/supportedLocalesOf/locales-invalid.js",
+    "test/intl402/Segmenter/constructor/constructor/locales-invalid.js",
+    "test/intl402/Segmenter/constructor/supportedLocalesOf/locales-invalid.js"
+  ],
+  "commentUnits": [
+    "test/language/comments/S7.4_A5.js"
+  ],
+  "commentUnitsHex": [
+    "test/language/comments/S7.4_A6.js"
+  ],
+  "temporalCalendarClock": [
+    "test/built-ins/Temporal/PlainDate/prototype/withCalendar/calendar-time-string.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/withCalendar/calendar-time-string.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/withCalendar/calendar-time-string.js"
+  ],
+  "intlLanguageTags": [
+    "test/intl402/DisplayNames/locales-invalid-throws.js",
+    "test/intl402/Locale/constructor-unicode-ext-invalid.js",
+    "test/intl402/Locale/invalid-tag-throws-boolean.js",
+    "test/intl402/Locale/invalid-tag-throws-null.js",
+    "test/intl402/Locale/invalid-tag-throws-number.js",
+    "test/intl402/Locale/invalid-tag-throws-symbol.js",
+    "test/intl402/Locale/invalid-tag-throws-undefined.js"
+  ],
+  "intlLanguageTagsTable": [
+    "test/intl402/Intl/getCanonicalLocales/invalid-tags.js",
+    "test/intl402/Locale/invalid-tag-throws.js",
+    "test/intl402/language-tags-invalid.js",
+    "test/intl402/language-tags-with-underscore.js"
+  ],
+  "regExpCharacterClasses": [
+    "test/built-ins/RegExp/CharacterClassEscapes/character-class-digit-class-escape-negative-cases.js",
+    "test/built-ins/RegExp/CharacterClassEscapes/character-class-digit-class-escape-positive-cases.js",
+    "test/built-ins/RegExp/CharacterClassEscapes/character-class-non-digit-class-escape-negative-cases.js",
+    "test/built-ins/RegExp/CharacterClassEscapes/character-class-non-digit-class-escape-positive-cases.js",
+    "test/built-ins/RegExp/CharacterClassEscapes/character-class-non-whitespace-class-escape-negative-cases.js",
+    "test/built-ins/RegExp/CharacterClassEscapes/character-class-non-whitespace-class-escape-positive-cases.js",
+    "test/built-ins/RegExp/CharacterClassEscapes/character-class-non-word-class-escape-negative-cases.js",
+    "test/built-ins/RegExp/CharacterClassEscapes/character-class-non-word-class-escape-positive-cases.js",
+    "test/built-ins/RegExp/CharacterClassEscapes/character-class-whitespace-class-escape-negative-cases.js",
+    "test/built-ins/RegExp/CharacterClassEscapes/character-class-whitespace-class-escape-positive-cases.js",
+    "test/built-ins/RegExp/CharacterClassEscapes/character-class-word-class-escape-negative-cases.js",
+    "test/built-ins/RegExp/CharacterClassEscapes/character-class-word-class-escape-positive-cases.js"
+  ],
+  "globalTop": [
+    "test/language/global-code/S10.1.7_A1_T1.js",
+    "test/language/global-code/unscopables-ignored.js"
+  ],
+  "globalTopSloppy": [
+    "test/language/global-code/S10.4.1_A1_T1.js",
+    "test/language/global-code/S10.4.1_A1_T2.js"
+  ],
+  "globalTopStrict": [
+    "test/language/global-code/block-decl-strict.js",
+    "test/language/global-code/switch-case-decl-strict.js",
+    "test/language/global-code/switch-dflt-decl-strict.js"
+  ],
+  "intlLocaleRange": [
+    "test/intl402/Locale/constructor-options-calendar-invalid.js",
+    "test/intl402/Locale/constructor-options-casefirst-invalid.js",
+    "test/intl402/Locale/constructor-options-collation-invalid.js",
+    "test/intl402/Locale/constructor-options-hourcycle-invalid.js",
+    "test/intl402/Locale/constructor-options-language-grandfathered.js",
+    "test/intl402/Locale/constructor-options-language-invalid.js",
+    "test/intl402/Locale/constructor-options-numberingsystem-invalid.js",
+    "test/intl402/Locale/constructor-options-region-invalid.js",
+    "test/intl402/Locale/constructor-options-script-invalid.js"
+  ],
+  "intlLocaleRangeWeek": [
+    "test/intl402/Locale/constructor-options-firstDayOfWeek-invalid.js"
+  ],
+  "globalLayer": [
+    "test/language/global-code/decl-lex-configurable-global.js",
+    "test/language/global-code/decl-lex.js",
+    "test/language/global-code/script-decl-lex.js"
+  ],
+  "globalLayerSloppy": [
+    "test/language/global-code/decl-lex-deletion.js",
+    "test/language/global-code/script-decl-lex-deletion.js"
+  ],
+  "regExpDirectional": [
+    "test/built-ins/RegExp/lookBehind/alternations.js",
+    "test/built-ins/RegExp/lookBehind/back-references-to-captures.js",
+    "test/built-ins/RegExp/lookBehind/back-references.js",
+    "test/built-ins/RegExp/lookBehind/captures-negative.js",
+    "test/built-ins/RegExp/lookBehind/greedy-loop.js",
+    "test/built-ins/RegExp/lookBehind/misc.js",
+    "test/built-ins/RegExp/lookBehind/mutual-recursive.js",
+    "test/built-ins/RegExp/lookBehind/negative.js",
+    "test/built-ins/RegExp/lookBehind/nested-lookaround.js",
+    "test/built-ins/RegExp/lookBehind/simple-fixed-length.js",
+    "test/built-ins/RegExp/lookBehind/start-of-line.js",
+    "test/built-ins/RegExp/lookBehind/variable-length.js",
+    "test/built-ins/RegExp/lookBehind/word-boundary.js"
+  ],
+  "globalBridge": [
+    "test/language/global-code/script-decl-func-err-non-extensible.js",
+    "test/language/global-code/script-decl-lex-lex.js",
+    "test/language/global-code/script-decl-lex-restricted-global.js",
+    "test/language/global-code/script-decl-lex-var.js",
+    "test/language/global-code/script-decl-var-err.js"
+  ],
+  "regExpDirectionalVar": [
+    "test/built-ins/RegExp/lookBehind/captures.js",
+    "test/built-ins/RegExp/lookBehind/sticky.js"
+  ],
+  "intlSupportedEmpty": [
+    "test/intl402/DurationFormat/supportedLocalesOf/branding.js",
+    "test/intl402/ListFormat/constructor/supportedLocalesOf/branding.js",
+    "test/intl402/ListFormat/constructor/supportedLocalesOf/options-toobject.js",
+    "test/intl402/ListFormat/constructor/supportedLocalesOf/options-undefined.js",
+    "test/intl402/RelativeTimeFormat/constructor/supportedLocalesOf/branding.js",
+    "test/intl402/RelativeTimeFormat/constructor/supportedLocalesOf/options-toobject.js",
+    "test/intl402/RelativeTimeFormat/constructor/supportedLocalesOf/options-undefined.js",
+    "test/intl402/Segmenter/constructor/supportedLocalesOf/branding.js",
+    "test/intl402/Segmenter/constructor/supportedLocalesOf/options-toobject.js",
+    "test/intl402/Segmenter/constructor/supportedLocalesOf/options-undefined.js"
+  ],
+  "intlSupportedEmptyArray": [
+    "test/intl402/DurationFormat/supportedLocalesOf/locales-empty.js",
+    "test/intl402/Segmenter/constructor/supportedLocalesOf/locales-empty.js"
+  ],
+  "globalSelected": [
+    "test/language/global-code/decl-func-dup.js",
+    "test/language/global-code/script-decl-func-dups.js"
+  ],
+  "globalSelectedEval": [
+    "test/language/global-code/script-decl-lex-var-declared-via-eval.js"
+  ],
+  "temporalValueOf": [
+    "test/built-ins/Temporal/Duration/prototype/valueOf/basic.js",
+    "test/built-ins/Temporal/Instant/prototype/valueOf/basic.js",
+    "test/built-ins/Temporal/PlainDate/prototype/valueOf/basic.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/valueOf/basic.js",
+    "test/built-ins/Temporal/PlainMonthDay/prototype/valueOf/basic.js",
+    "test/built-ins/Temporal/PlainTime/prototype/valueOf/basic.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/valueOf/basic.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/valueOf/basic.js"
+  ],
+  "globalHelper": [
+    "test/language/global-code/decl-func.js",
+    "test/language/global-code/decl-var.js",
+    "test/language/global-code/script-decl-func.js",
+    "test/language/global-code/script-decl-var.js"
+  ],
+  "intlRelative": [
+    "test/intl402/RelativeTimeFormat/prototype/format/unit-invalid.js",
+    "test/intl402/RelativeTimeFormat/prototype/format/value-non-finite.js",
+    "test/intl402/RelativeTimeFormat/prototype/format/value-symbol.js",
+    "test/intl402/RelativeTimeFormat/prototype/formatToParts/unit-invalid.js",
+    "test/intl402/RelativeTimeFormat/prototype/formatToParts/value-non-finite.js",
+    "test/intl402/RelativeTimeFormat/prototype/formatToParts/value-symbol.js"
+  ],
+  "regExpMeasured": [
+    "test/built-ins/RegExp/named-groups/duplicate-names-exec.js",
+    "test/built-ins/RegExp/named-groups/duplicate-names-match.js"
+  ],
+  "temporalJsonRender": [
+    "test/built-ins/Temporal/Instant/prototype/toJSON/basic.js",
+    "test/built-ins/Temporal/Instant/prototype/toJSON/year-format.js",
+    "test/built-ins/Temporal/Instant/prototype/toString/year-format.js",
+    "test/built-ins/Temporal/PlainDate/prototype/toJSON/basic.js",
+    "test/built-ins/Temporal/PlainDate/prototype/toJSON/year-format.js",
+    "test/built-ins/Temporal/PlainDate/prototype/toString/year-format.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/toJSON/basic.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/toJSON/year-format.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/toString/year-format.js",
+    "test/built-ins/Temporal/PlainMonthDay/prototype/toJSON/basic.js",
+    "test/built-ins/Temporal/PlainTime/prototype/toJSON/basic.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/toJSON/basic.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/toJSON/year-format.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/toString/year-format.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/toJSON/basic.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/toJSON/year-format.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/toString/year-format.js"
+  ],
+  "identifierWalk": [
+    "test/language/identifier-resolution/S10.2.2_A1_T1.js",
+    "test/language/identifier-resolution/S10.2.2_A1_T2.js",
+    "test/language/identifier-resolution/S10.2.2_A1_T3.js",
+    "test/language/identifier-resolution/S10.2.2_A1_T4.js",
+    "test/language/identifier-resolution/unscopables.js"
+  ],
+  "identifierWalkSloppy": [
+    "test/language/identifier-resolution/S10.2.2_A1_T5.js",
+    "test/language/identifier-resolution/S10.2.2_A1_T6.js",
+    "test/language/identifier-resolution/S10.2.2_A1_T7.js",
+    "test/language/identifier-resolution/S10.2.2_A1_T8.js",
+    "test/language/identifier-resolution/S10.2.2_A1_T9.js"
+  ],
+  "regExpReferences": [
+    "test/built-ins/RegExp/named-groups/non-unicode-match.js",
+    "test/built-ins/RegExp/named-groups/non-unicode-references.js",
+    "test/built-ins/RegExp/named-groups/unicode-match.js",
+    "test/built-ins/RegExp/named-groups/unicode-references.js"
+  ],
+  "intlRelativeMatch": [
+    "test/intl402/RelativeTimeFormat/prototype/format/unit-plural.js",
+    "test/intl402/RelativeTimeFormat/prototype/format/value-tonumber.js",
+    "test/intl402/RelativeTimeFormat/prototype/formatToParts/unit-plural.js",
+    "test/intl402/RelativeTimeFormat/prototype/formatToParts/value-tonumber.js"
+  ],
+  "identifierRead": [
+    "test/language/identifier-resolution/S11.1.2_A1_T1.js",
+    "test/language/identifier-resolution/S11.1.2_A1_T2.js"
+  ],
+  "regExpPairKeys": [
+    "test/built-ins/RegExp/match-indices/indices-array-unicode-property-names.js",
+    "test/built-ins/RegExp/match-indices/indices-groups-object-unmatched.js",
+    "test/built-ins/RegExp/named-groups/duplicate-names-group-property-enumeration-order.js",
+    "test/built-ins/RegExp/named-groups/duplicate-names-match-indices.js"
+  ],
+  "temporalStringPrecision": [
+    "test/built-ins/Temporal/Duration/prototype/toString/options-object.js",
+    "test/built-ins/Temporal/Duration/prototype/toString/roundingmode-ceil.js",
+    "test/built-ins/Temporal/Duration/prototype/toString/roundingmode-floor.js",
+    "test/built-ins/Temporal/Duration/prototype/toString/roundingmode-halfExpand.js",
+    "test/built-ins/Temporal/Duration/prototype/toString/roundingmode-trunc.js",
+    "test/built-ins/Temporal/Duration/prototype/toString/roundingmode-undefined.js",
+    "test/built-ins/Temporal/Duration/prototype/toString/smallestunit-undefined.js",
+    "test/built-ins/Temporal/Instant/prototype/toString/options-object.js",
+    "test/built-ins/Temporal/Instant/prototype/toString/roundingmode-ceil.js",
+    "test/built-ins/Temporal/Instant/prototype/toString/roundingmode-expand.js",
+    "test/built-ins/Temporal/Instant/prototype/toString/roundingmode-floor.js",
+    "test/built-ins/Temporal/Instant/prototype/toString/roundingmode-halfCeil.js",
+    "test/built-ins/Temporal/Instant/prototype/toString/roundingmode-halfEven.js",
+    "test/built-ins/Temporal/Instant/prototype/toString/roundingmode-halfExpand.js",
+    "test/built-ins/Temporal/Instant/prototype/toString/roundingmode-halfFloor.js",
+    "test/built-ins/Temporal/Instant/prototype/toString/roundingmode-halfTrunc.js",
+    "test/built-ins/Temporal/Instant/prototype/toString/roundingmode-trunc.js",
+    "test/built-ins/Temporal/Instant/prototype/toString/roundingmode-undefined.js",
+    "test/built-ins/Temporal/Instant/prototype/toString/smallestunit-undefined.js",
+    "test/built-ins/Temporal/PlainDate/prototype/toString/calendarname-always.js",
+    "test/built-ins/Temporal/PlainDate/prototype/toString/calendarname-auto.js",
+    "test/built-ins/Temporal/PlainDate/prototype/toString/calendarname-critical.js",
+    "test/built-ins/Temporal/PlainDate/prototype/toString/calendarname-never.js",
+    "test/built-ins/Temporal/PlainDate/prototype/toString/calendarname-undefined.js",
+    "test/built-ins/Temporal/PlainDate/prototype/toString/options-object.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/toString/calendarname-always.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/toString/calendarname-auto.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/toString/calendarname-critical.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/toString/calendarname-never.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/toString/calendarname-undefined.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/toString/options-object.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/toString/roundingmode-ceil.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/toString/roundingmode-expand.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/toString/roundingmode-floor.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/toString/roundingmode-halfCeil.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/toString/roundingmode-halfEven.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/toString/roundingmode-halfExpand.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/toString/roundingmode-halfFloor.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/toString/roundingmode-halfTrunc.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/toString/roundingmode-trunc.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/toString/roundingmode-undefined.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/toString/smallestunit-undefined.js",
+    "test/built-ins/Temporal/PlainMonthDay/prototype/toString/calendarname-always.js",
+    "test/built-ins/Temporal/PlainMonthDay/prototype/toString/calendarname-auto.js",
+    "test/built-ins/Temporal/PlainMonthDay/prototype/toString/calendarname-critical.js",
+    "test/built-ins/Temporal/PlainMonthDay/prototype/toString/calendarname-never.js",
+    "test/built-ins/Temporal/PlainMonthDay/prototype/toString/calendarname-undefined.js",
+    "test/built-ins/Temporal/PlainMonthDay/prototype/toString/options-object.js",
+    "test/built-ins/Temporal/PlainTime/prototype/toString/options-object.js",
+    "test/built-ins/Temporal/PlainTime/prototype/toString/roundingmode-ceil.js",
+    "test/built-ins/Temporal/PlainTime/prototype/toString/roundingmode-expand.js",
+    "test/built-ins/Temporal/PlainTime/prototype/toString/roundingmode-floor.js",
+    "test/built-ins/Temporal/PlainTime/prototype/toString/roundingmode-halfCeil.js",
+    "test/built-ins/Temporal/PlainTime/prototype/toString/roundingmode-halfEven.js",
+    "test/built-ins/Temporal/PlainTime/prototype/toString/roundingmode-halfExpand.js",
+    "test/built-ins/Temporal/PlainTime/prototype/toString/roundingmode-halfFloor.js",
+    "test/built-ins/Temporal/PlainTime/prototype/toString/roundingmode-halfTrunc.js",
+    "test/built-ins/Temporal/PlainTime/prototype/toString/roundingmode-trunc.js",
+    "test/built-ins/Temporal/PlainTime/prototype/toString/roundingmode-undefined.js",
+    "test/built-ins/Temporal/PlainTime/prototype/toString/smallestunit-undefined.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/toString/calendarname-always.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/toString/calendarname-auto.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/toString/calendarname-critical.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/toString/calendarname-never.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/toString/calendarname-undefined.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/toString/options-object.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/toString/calendarname-always.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/toString/calendarname-auto.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/toString/calendarname-critical.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/toString/calendarname-never.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/toString/calendarname-undefined.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/toString/options-object.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/toString/roundingmode-ceil.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/toString/roundingmode-expand.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/toString/roundingmode-floor.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/toString/roundingmode-halfCeil.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/toString/roundingmode-halfEven.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/toString/roundingmode-halfExpand.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/toString/roundingmode-halfFloor.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/toString/roundingmode-halfTrunc.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/toString/roundingmode-trunc.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/toString/roundingmode-undefined.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/toString/smallestunit-undefined.js"
+  ],
+  "callTarget": [
+    "test/language/expressions/new.target/value-via-call.js",
+    "test/language/expressions/new.target/value-via-fpapply.js",
+    "test/language/expressions/new.target/value-via-fpcall.js",
+    "test/language/expressions/new.target/value-via-member.js",
+    "test/language/expressions/new.target/value-via-new.js",
+    "test/language/expressions/new.target/value-via-reflect-apply.js",
+    "test/language/expressions/new.target/value-via-reflect-construct.js",
+    "test/language/expressions/new.target/value-via-tagged-template.js"
+  ],
+  "intlCanonical": [
+    "test/intl402/Intl/getCanonicalLocales/elements-not-reordered.js"
+  ],
+  "intlCanonicalArray": [
+    "test/intl402/Intl/getCanonicalLocales/duplicates.js",
+    "test/intl402/Intl/getCanonicalLocales/main.js",
+    "test/intl402/Intl/getCanonicalLocales/weird-cases.js"
+  ],
+  "targetLines": [
+    "test/language/expressions/new.target/asi.js"
+  ],
+  "regExpResultProbe": [
+    "test/built-ins/RegExp/match-indices/indices-groups-object-undefined.js",
+    "test/built-ins/RegExp/match-indices/indices-property.js"
+  ],
+  "targetSuper": [
+    "test/language/expressions/new.target/value-via-super-call.js",
+    "test/language/expressions/new.target/value-via-super-property.js"
+  ],
+  "intlCanonicalEffects": [
+    "test/intl402/Intl/getCanonicalLocales/error-cases.js",
+    "test/intl402/Intl/getCanonicalLocales/get-locale.js",
+    "test/intl402/Intl/getCanonicalLocales/has-property.js"
+  ],
+  "intlCanonicalEffectsArray": [
+    "test/intl402/Intl/getCanonicalLocales/locales-is-not-a-string.js",
+    "test/intl402/Intl/getCanonicalLocales/to-string.js"
+  ],
+  "regExpOwnGroups": [
+    "test/built-ins/RegExp/match-indices/indices-groups-object.js",
+    "test/built-ins/RegExp/named-groups/groups-object.js"
+  ],
+  "temporalCalendarRender": [
+    "test/intl402/Temporal/PlainDate/prototype/toJSON/calendarname.js",
+    "test/intl402/Temporal/PlainDate/prototype/toString/calendarname-always.js",
+    "test/intl402/Temporal/PlainDate/prototype/toString/calendarname-auto.js",
+    "test/intl402/Temporal/PlainDate/prototype/toString/calendarname-critical.js",
+    "test/intl402/Temporal/PlainDate/prototype/toString/calendarname-never.js",
+    "test/intl402/Temporal/PlainDate/prototype/toString/calendarname-undefined.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/toJSON/calendarname.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/toString/calendarname-always.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/toString/calendarname-auto.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/toString/calendarname-critical.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/toString/calendarname-never.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/toString/calendarname-undefined.js",
+    "test/intl402/Temporal/PlainMonthDay/prototype/toJSON/calendarname.js",
+    "test/intl402/Temporal/PlainMonthDay/prototype/toString/calendarname-always.js",
+    "test/intl402/Temporal/PlainMonthDay/prototype/toString/calendarname-auto.js",
+    "test/intl402/Temporal/PlainMonthDay/prototype/toString/calendarname-critical.js",
+    "test/intl402/Temporal/PlainMonthDay/prototype/toString/calendarname-never.js",
+    "test/intl402/Temporal/PlainMonthDay/prototype/toString/calendarname-undefined.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/toJSON/calendarname.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/toString/calendarname-always.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/toString/calendarname-auto.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/toString/calendarname-critical.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/toString/calendarname-never.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/toString/calendarname-undefined.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/toJSON/calendarname.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/toString/calendarname-always.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/toString/calendarname-auto.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/toString/calendarname-critical.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/toString/calendarname-never.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/toString/calendarname-undefined.js"
   ]
 }

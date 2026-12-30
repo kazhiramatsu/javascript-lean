@@ -2358,5 +2358,10 @@
     "path": "test/built-ins/Date/S15.9.2.1_A2.js",
     "profile": "dateClockPair",
     "sha256": "62022039623945eb0238f9f7791bc1202ebfbf89cc7955658a535d4a33c37592"
+  },
+  {
+    "path": "test/intl402/Segmenter/constructor/constructor/options-getoptionsobject.js",
+    "profile": "intlMissing",
+    "sha256": "e78942de25bbb4278f64c58d0e25a03b51b032216836976b6dccb54f54d7004e"
   }
 ]

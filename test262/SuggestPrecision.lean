@@ -13,6 +13,14 @@ import Test262TemporalOptional
 import Test262TemporalTarget
 import Test262TemporalTimeRetry
 import Test262TemporalTransfer
+import Test262TemporalZoneBag
+import Test262TemporalTimeDesignator
+import Test262TemporalCalendarInput
+import Test262TemporalCalendarClock
+import Test262TemporalValueOf
+import Test262TemporalJsonRender
+import Test262TemporalStringPrecision
+import Test262TemporalCalendarRender
 import Test262TemporalPrecision
 import Lean.Data.Json
 
@@ -148,6 +156,60 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TemporalTransfer.lexAll body | none
     let p ← TemporalTransfer.parse ts
     guard (TemporalTransfer.check p)
+    return kind
+  | ["temporalZoneBag"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalZoneBag.lexAll body | none
+    let p ← TemporalZoneBag.parse ts
+    guard (TemporalZoneBag.check p)
+    return kind
+  | ["temporalTimeDesignatorHelper"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalTimeDesignator.lexAll body | none
+    let p ← TemporalTimeDesignator.parse ts
+    guard (TemporalTimeDesignator.check true p)
+    return kind
+  | ["temporalTimeDesignator"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalTimeDesignator.lexAll body | none
+    let p ← TemporalTimeDesignator.parse ts
+    guard (TemporalTimeDesignator.check false p)
+    return kind
+  | ["temporalCalendarInput"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalCalendarInput.lexAll body | none
+    let p ← TemporalCalendarInput.parse ts
+    guard (TemporalCalendarInput.check p)
+    return kind
+  | ["temporalCalendarClock"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalCalendarClock.lexAll body | none
+    let p ← TemporalCalendarClock.parse ts
+    guard (TemporalCalendarClock.check p)
+    return kind
+  | ["temporalValueOf"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalValueOf.lexAll body | none
+    let p ← TemporalValueOf.parse ts
+    guard (TemporalValueOf.check p)
+    return kind
+  | ["temporalJsonRender"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalJsonRender.lexAll body | none
+    let p ← TemporalJsonRender.parse ts
+    guard (TemporalJsonRender.check p)
+    return kind
+  | ["temporalStringPrecision"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalStringPrecision.lexAll body | none
+    let p ← TemporalStringPrecision.parse ts
+    guard (TemporalStringPrecision.check p)
+    return kind
+  | ["temporalCalendarRender"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalCalendarRender.lexAll body | none
+    let p ← TemporalCalendarRender.parse ts
+    guard (TemporalCalendarRender.check p)
     return kind
   | ["temporalPrecision"] => do
     guard (headerOK header)

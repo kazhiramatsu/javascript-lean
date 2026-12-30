@@ -3,6 +3,16 @@
   "node": "v25.2.1",
   "groups": [
     {
+      "profile": "globalBridge",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "files": [
+        "test/language/global-code/script-decl-func-err-non-configurable.js",
+        "test/language/global-code/script-decl-var-collision.js"
+      ]
+    },
+    {
       "profile": "mathSumClose",
       "phase": "positive",
       "expected": null,
@@ -43,6 +53,24 @@
       "message": "string with days = 2^64 - 1 is out of range Expected a RangeError to be thrown but no exception was thrown at all",
       "files": [
         "test/built-ins/Temporal/Duration/from/argument-duration-out-of-range.js"
+      ]
+    },
+    {
+      "profile": "temporalTimeDesignatorHelper",
+      "phase": "positive",
+      "expected": null,
+      "observed": "RangeError",
+      "message": "Temporal error: Time is ambiguous with MonthDay",
+      "files": [
+        "test/built-ins/Temporal/PlainDate/prototype/toPlainDateTime/argument-string-time-designator-required-for-disambiguation.js",
+        "test/built-ins/Temporal/PlainDate/prototype/toZonedDateTime/argument-string-time-designator-required-for-disambiguation.js",
+        "test/built-ins/Temporal/PlainDateTime/prototype/withPlainTime/argument-string-time-designator-required-for-disambiguation.js",
+        "test/built-ins/Temporal/PlainTime/compare/argument-string-time-designator-required-for-disambiguation.js",
+        "test/built-ins/Temporal/PlainTime/from/argument-string-time-designator-required-for-disambiguation.js",
+        "test/built-ins/Temporal/PlainTime/prototype/equals/argument-string-time-designator-required-for-disambiguation.js",
+        "test/built-ins/Temporal/PlainTime/prototype/since/argument-string-time-designator-required-for-disambiguation.js",
+        "test/built-ins/Temporal/PlainTime/prototype/until/argument-string-time-designator-required-for-disambiguation.js",
+        "test/built-ins/Temporal/ZonedDateTime/prototype/withPlainTime/argument-string-time-designator-required-for-disambiguation.js"
       ]
     },
     {
@@ -1628,6 +1656,8 @@
     "test/built-ins/Promise/allSettledKeyed/resolves-empty-object.js",
     "test/built-ins/Promise/allKeyed/result-property-descriptors.js",
     "test/built-ins/Promise/allSettledKeyed/result-property-descriptors.js",
-    "test/built-ins/ShadowRealm/prototype/evaluate/globalthis-config-only-properties.js"
+    "test/built-ins/ShadowRealm/prototype/evaluate/globalthis-config-only-properties.js",
+    "test/intl402/Locale/constructor-options-throwing-getters.js",
+    "test/intl402/Locale/constructor-options-variants-invalid.js"
   ]
 }

@@ -38,6 +38,29 @@ import Test262StackTable
 import Test262StackProxy
 import Test262MathSqrt
 import Test262WhiteScript
+import Test262Directive
+import Test262DirectiveWrite
+import Test262DirectiveEval
+import Test262LanguageWords
+import Test262WordTable
+import Test262IdentifierProps
+import Test262LineBreaks
+import Test262CommentBinding
+import Test262LineEval
+import Test262HashbangScript
+import Test262HashbangEval
+import Test262HashbangFunction
+import Test262CommentUnits
+import Test262GlobalTop
+import Test262GlobalLayer
+import Test262GlobalBridge
+import Test262GlobalSelected
+import Test262GlobalHelper
+import Test262IdentifierWalk
+import Test262IdentifierRead
+import Test262CallTarget
+import Test262TargetLines
+import Test262TargetSuper
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -478,6 +501,186 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := WhiteScript.lex body | none
     let p ← WhiteScript.parse ts
     guard (WhiteScript.approved true p)
+    return kind
+  | ["directive"] => do
+    guard (headerOK header)
+    let .ok ts := Directive.lex body | none
+    let p ← Directive.parse ts
+    guard (Directive.approved p)
+    return kind
+  | ["directiveWrite"] => do
+    guard (headerOK header)
+    let .ok ts := DirectiveWrite.lex body | none
+    let p ← DirectiveWrite.parse ts
+    guard (DirectiveWrite.approved p)
+    return kind
+  | ["directiveEval"] => do
+    guard (headerOK header)
+    let .ok ts := DirectiveEval.lex body | none
+    let p ← DirectiveEval.parse ts
+    guard (DirectiveEval.approved p)
+    return kind
+  | ["languageWords"] => do
+    guard (headerOK header)
+    let .ok ts := LanguageWords.lex body | none
+    let p ← LanguageWords.parse ts
+    guard (LanguageWords.approved false p)
+    return kind
+  | ["languageWordsSloppy"] => do
+    guard (headerOK header)
+    let .ok ts := LanguageWords.lex body | none
+    let p ← LanguageWords.parse ts
+    guard (LanguageWords.approved true p)
+    return kind
+  | ["wordTable"] => do
+    guard (headerOK header)
+    let .ok ts := WordTable.lex body | none
+    let p ← WordTable.parse ts
+    guard (WordTable.approved p)
+    return kind
+  | ["identifierProps"] => do
+    guard (headerOK header)
+    let .ok ts := IdentifierProps.lex body | none
+    let p ← IdentifierProps.parse ts
+    guard (IdentifierProps.approved p)
+    return kind
+  | ["lineBreaks"] => do
+    guard (headerOK header)
+    let .ok ts := LineBreaks.lex body | none
+    let p ← LineBreaks.parse ts
+    guard (LineBreaks.approved p)
+    return kind
+  | ["commentBinding"] => do
+    guard (headerOK header)
+    let .ok ts := CommentBinding.lex body | none
+    let p ← CommentBinding.parse ts
+    guard (CommentBinding.approved p)
+    return kind
+  | ["lineEval"] => do
+    guard (headerOK header)
+    let .ok ts := LineEval.lex body | none
+    let p ← LineEval.parse ts
+    guard (LineEval.approved p)
+    return kind
+  | ["hashbangScript"] => do
+    guard (header == "")
+    let .ok ts := HashbangScript.lex body | none
+    let p ← HashbangScript.parse ts
+    guard (HashbangScript.approved p)
+    return kind
+  | ["hashbangEval"] => do
+    guard (headerOK header)
+    let .ok ts := HashbangEval.lex body | none
+    let p ← HashbangEval.parse ts
+    guard (HashbangEval.approved p)
+    return kind
+  | ["hashbangFunction"] => do
+    guard (headerOK header)
+    let .ok ts := HashbangFunction.lex body | none
+    let p ← HashbangFunction.parse ts
+    guard (HashbangFunction.approved p)
+    return kind
+  | ["commentUnits"] => do
+    guard (headerOK header)
+    let .ok ts := CommentUnits.lex body | none
+    let p ← CommentUnits.parse ts
+    guard (CommentUnits.approved p)
+    return kind
+  | ["commentUnitsHex"] => do
+    guard (headerOK header)
+    let .ok ts := CommentUnits.lex body | none
+    let p ← CommentUnits.parse ts
+    guard (CommentUnits.approved p)
+    return kind
+  | ["globalTop"] => do
+    guard (headerOK header)
+    let .ok ts := GlobalTop.lex body | none
+    let p ← GlobalTop.parse ts
+    guard (GlobalTop.approved none p)
+    return kind
+  | ["globalTopSloppy"] => do
+    guard (headerOK header)
+    let .ok ts := GlobalTop.lex body | none
+    let p ← GlobalTop.parse ts
+    guard (GlobalTop.approved (some false) p)
+    return kind
+  | ["globalTopStrict"] => do
+    guard (headerOK header)
+    let .ok ts := GlobalTop.lex body | none
+    let p ← GlobalTop.parse ts
+    guard (GlobalTop.approved (some true) p)
+    return kind
+  | ["globalLayer"] => do
+    guard (headerOK header)
+    let .ok ts := GlobalLayer.lex body | none
+    let p ← GlobalLayer.parse ts
+    guard (GlobalLayer.approved none p)
+    return kind
+  | ["globalLayerSloppy"] => do
+    guard (headerOK header)
+    let .ok ts := GlobalLayer.lex body | none
+    let p ← GlobalLayer.parse ts
+    guard (GlobalLayer.approved (some false) p)
+    return kind
+  | ["globalBridge"] => do
+    guard (headerOK header)
+    let .ok ts := GlobalBridge.lex body | none
+    let p ← GlobalBridge.parse ts
+    guard (GlobalBridge.approved p)
+    return kind
+  | ["globalSelected"] => do
+    guard (headerOK header)
+    let .ok ts := GlobalSelected.lex body | none
+    let p ← GlobalSelected.parse ts
+    guard (GlobalSelected.approved false p)
+    return kind
+  | ["globalSelectedEval"] => do
+    guard (headerOK header)
+    let .ok ts := GlobalSelected.lex body | none
+    let p ← GlobalSelected.parse ts
+    guard (GlobalSelected.approved true p)
+    return kind
+  | ["globalHelper"] => do
+    guard (headerOK header)
+    let .ok ts := GlobalHelper.lex body | none
+    let p ← GlobalHelper.parse ts
+    guard (GlobalHelper.approved p)
+    return kind
+  | ["identifierWalk"] => do
+    guard (headerOK header)
+    let .ok ts := IdentifierWalk.lex body | none
+    let p ← IdentifierWalk.parse ts
+    guard (IdentifierWalk.approved none p)
+    return kind
+  | ["identifierWalkSloppy"] => do
+    guard (headerOK header)
+    let .ok ts := IdentifierWalk.lex body | none
+    let p ← IdentifierWalk.parse ts
+    guard (IdentifierWalk.approved (some false) p)
+    return kind
+  | ["identifierRead"] => do
+    guard (headerOK header)
+    let .ok ts := IdentifierRead.lex body | none
+    let p ← IdentifierRead.parse ts
+    guard (IdentifierRead.approved p)
+    return kind
+  | ["callTarget"] => do
+    guard (headerOK header)
+    let .ok ts := CallTarget.lex body | none
+    let p ← CallTarget.parse ts
+    guard (CallTarget.approved p)
+    return kind
+  | ["targetLines"] => do
+    guard (headerOK header)
+    let .ok ts := TargetLines.lex body | none
+    let p ← TargetLines.parse ts
+    guard (TargetLines.approved p)
+    return kind
+  | ["targetSuper"] => do
+    guard (headerOK header)
+    let .ok ts := TargetSuper.lex body | none
+    let p ← TargetSuper.parse ts
+    guard (TargetSuper.approved p)
     return kind
   | _ => none
 

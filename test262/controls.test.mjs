@@ -2,6 +2,7 @@ import test from "node:test";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
+import { timeConflict, validateTimeConflict } from "./temporal-time-designator.mjs";
 import { wideDuration, wideFailure } from "./temporal-duration-limit.mjs";
 import { temporalMetadata, observeTemporal } from "./temporal.mjs";
 import { cyclePath, cycleProfile, cycleTargets } from "./import-cycle.mjs";
@@ -199,6 +200,7 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
       return [f.path, { ...row, path:f.path, sha256:f.sha256, features:["iterator-helpers"],
         includes, harness:[...row.harness,...includes] }];
     }
+    if (f.profile === "intlMissing") return [f.path, { ...row, path:f.path, sha256:f.sha256, features:["Intl.Segmenter","BigInt"] }];
     if (f.profile === "dateClockPair") return [f.path, {
       ...row,path:f.path,sha256:f.sha256,features:[],
     }];
@@ -517,11 +519,11 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.divergences.files, 0);
   assert.equal(summary.moduleOutcomes.positive.diagnostics,1);
   assert.equal(summary.moduleOutcomes.positive.matched,0);
-  assert.deepEqual(summary.findings, { files: 472, variants: 897 });
+  assert.deepEqual(summary.findings, { files: 473, variants: 899 });
   assert.equal(summary.pending["Proposal difference"], 132);
   assert.equal(summary.pending["Implementation-defined rendering"], 28);
   assert.equal(summary.pending["Implementation-defined approximation"], 24);
-  assert.equal(summary.pending["Host assumption"], 116);
+  assert.equal(summary.pending["Host assumption"], 117);
   assert.equal(summary.pending["Enumeration order"], 2);
   assert.equal(summary.pending["Global binding"], 2);
   assert.equal(summary.pending["Declaration completion"], 32);
@@ -936,6 +938,7 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
       assert.throws(() => coverage({...corpus,files:changed},[],[],[],reports));
     }
   }
+  assert.match(notes,/The source spells Intl\.Segment\./);
   assert.match(notes,/Proxy keys visited as 012/);
   assert.match(notes,/A two-second gap fails the first assertion/);
   const clockPair = reports.find(f => f.profile === "dateClockPair");
@@ -1953,6 +1956,27 @@ test("a subarray species can distinguish an absent argument from undefined", () 
   assert.deepEqual(summary.divergences,{files:2,variants:4});
   assert.equal(summary.totals.proved,0);
   assert.equal(differences(summary,rows).match(/buffer, offset, undefined/g).length,2);
+});
+
+test("time disambiguation proofs cannot enter ordinary Temporal credit", () => {
+  const profile = "temporalTimeDesignatorHelper";
+  const item = {...row,path:"test/built-ins/Temporal/PlainDate/prototype/toPlainDateTime/argument-string-time-designator-required-for-disambiguation.js",
+    sha256:"5834fbf6a90d858617ee7c64c30aef43936a6afb4377df465d2efcaea9ff5d21",phase:"positive",type:null,flags:[],section:"built-ins",
+    features:["Temporal","arrow-function"],modes:["sloppy","strict"],includes:["temporalHelpers.js"],
+    harness:["assert.js","sta.js","temporalHelpers.js"]};
+  const inventory = {...corpus,files:new Map([[item.path,item]]),read:()=>""};
+  assert.equal(timeConflict(item.path),true);
+  route(item,profile);
+  validateTimeConflict(item,profile);
+  for (const change of [{features:[]},{modes:["sloppy"]},{includes:[]},{harness:[]},{sha256:"0".repeat(64)}])
+    assert.throws(()=>route({...item,...change},profile));
+  assert.throws(()=>observeTemporal([{row:item,profile,source:""}],new Map()));
+  const receipt = {...proof,path:item.path,sha256:item.sha256,modes:item.modes,profile};
+  assert.throws(()=>coverage(inventory,[receipt]),/unexpected ambiguous time credit/);
+  const {summary,rows} = coverage(inventory,[],[receipt]);
+  assert.deepEqual(summary.divergences,{files:1,variants:2});
+  assert.equal(summary.totals.proved + summary.temporal.files,0);
+  assert.equal(differences(summary,rows).split(item.path).length,2);
 });
 
 test("a wide Temporal day count needs the pinned failure and stays outside credit", () => {

@@ -3,6 +3,12 @@ import { makeObserver, noFailure, bindings, sameChecks } from "./try-flow.mjs";
 import { pinned, select } from "./function-checked.mjs";
 
 const cases = new Map([
+  ["test/language/line-terminators/S7.3_A5.4.js",{"sha256":"1cabb856757465a17d72950b0b6a0f23ceb69180e41917f8a7658e16c975f1e6","kind":"empty","probes":0,"profile":"whiteScriptEval","dynamic":true,"n":0}],
+  ["test/language/line-terminators/between-tokens-cr.js",{"sha256":"701e94b6644bcbd1494ae7347705a30b825457e173388410b3110398173b276c","kind":"assignment","probes":0,"profile":"whiteScript","dynamic":false,"n":1}],
+  ["test/language/line-terminators/between-tokens-lf.js",{"sha256":"0b5d3ef4efd5b223e63ba6eed0a899d246a2717f2f444f443995bb93dee36361","kind":"between","probes":1,"profile":"whiteScript","dynamic":false,"n":1}],
+  ["test/language/line-terminators/between-tokens-ls.js",{"sha256":"c1280e37ac2eca4893661479ee276e6daf76fd0bda2190f088713a455ff8b11b","kind":"between","probes":1,"profile":"whiteScript","dynamic":false,"n":1}],
+  ["test/language/line-terminators/between-tokens-ps.js",{"sha256":"47456e16b22b809fcdd76e1b7e01fd4df05f5fc6db7f96b69c5c71ecbafd1042","kind":"between","probes":1,"profile":"whiteScript","dynamic":false,"n":1}],
+  ["test/language/line-terminators/comment-multi-cr.js",{"sha256":"d3065658e4df8ff6ccf768d3fc1e96dea7adf8ff35fbaf1cc0b9d14d588163a4","kind":"assignment","probes":0,"profile":"whiteScript","dynamic":false,"n":0}],
   ["test/language/white-space/S7.2_A2.1_T2.js",{"sha256":"968889d824476f415a0542d0fca8f2339b58d3237aa853f728bc6c71728d89c7","kind":"raw","probes":0,"profile":"whiteScript","dynamic":false,"n":null}],
   ["test/language/white-space/S7.2_A2.2_T2.js",{"sha256":"9365a198e52e5f77eceec7f3debe408eeafee8b74df2f38faf14a43c6148f47b","kind":"raw","probes":0,"profile":"whiteScript","dynamic":false,"n":null}],
   ["test/language/white-space/S7.2_A2.3_T2.js",{"sha256":"96bdcc326f95933488ee08b36acc707574d55795ffb7e91ef76cdd284253938f","kind":"raw","probes":0,"profile":"whiteScript","dynamic":false,"n":null}],

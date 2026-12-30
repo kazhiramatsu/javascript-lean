@@ -9,6 +9,23 @@ import Test262IntlConstruction
 import Test262IntlTag
 import Test262IntlPrototypeData
 import Test262IntlTarget
+import Test262IntlOptions
+import Test262IntlConversion
+import Test262IntlReject
+import Test262IntlOrder
+import Test262IntlOrderObserver
+import Test262IntlChoice
+import Test262IntlDisplay
+import Test262IntlResolved
+import Test262IntlDisplayErrors
+import Test262IntlLocaleErrors
+import Test262IntlLanguageTags
+import Test262IntlLocaleRange
+import Test262IntlSupportedEmpty
+import Test262IntlRelative
+import Test262IntlRelativeMatch
+import Test262IntlCanonical
+import Test262IntlCanonicalEffects
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -55,6 +72,162 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlTarget.lexAll body | none
     let xs ← IntlTarget.parse ts
     guard (IntlTarget.verify true xs)
+    return kind
+  | ["intlOptions"] => do
+    guard (headerOK header)
+    let .ok ts := IntlOptions.lexAll body | none
+    let xs ← IntlOptions.parse ts
+    guard (IntlOptions.verify .main xs)
+    return kind
+  | ["intlOptionsPlural"] => do
+    guard (headerOK header)
+    let .ok ts := IntlOptions.lexAll body | none
+    let xs ← IntlOptions.parse ts
+    guard (IntlOptions.verify .plural xs)
+    return kind
+  | ["intlOptionsLocale"] => do
+    guard (headerOK header)
+    let .ok ts := IntlOptions.lexAll body | none
+    let xs ← IntlOptions.parse ts
+    guard (IntlOptions.verify .locale xs)
+    return kind
+  | ["intlConversion"] => do
+    guard (headerOK header)
+    let .ok ts := IntlConversion.lexAll body | none
+    let xs ← IntlConversion.parse ts
+    guard (IntlConversion.verify xs)
+    return kind
+  | ["intlReject"] => do
+    guard (headerOK header)
+    let .ok ts := IntlReject.lexAll body | none
+    let xs ← IntlReject.parse ts
+    guard (IntlReject.verify xs)
+    return kind
+  | ["intlOrder"] => do
+    guard (headerOK header)
+    let .ok ts := IntlOrder.lexAll body | none
+    let xs ← IntlOrder.parse ts
+    guard (IntlOrder.verify xs)
+    return kind
+  | ["intlOrderObserver"] => do
+    guard (headerOK header)
+    let .ok ts := IntlOrderObserver.lexAll body | none
+    let xs ← IntlOrderObserver.parse ts
+    guard (IntlOrderObserver.verify false xs)
+    return kind
+  | ["intlOrderObserverPlural"] => do
+    guard (headerOK header)
+    let .ok ts := IntlOrderObserver.lexAll body | none
+    let xs ← IntlOrderObserver.parse ts
+    guard (IntlOrderObserver.verify true xs)
+    return kind
+  | ["intlChoice"] => do
+    guard (headerOK header)
+    let .ok ts := IntlChoice.lexAll body | none
+    let xs ← IntlChoice.parse ts
+    guard (IntlChoice.verify xs)
+    return kind
+  | ["intlDisplay"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDisplay.lexAll body | none
+    let xs ← IntlDisplay.parse ts
+    guard (IntlDisplay.verify xs)
+    return kind
+  | ["intlResolved"] => do
+    guard (headerOK header)
+    let .ok ts := IntlResolved.lexAll body | none
+    let xs ← IntlResolved.parse ts
+    guard (IntlResolved.verify xs)
+    return kind
+  | ["intlDisplayErrors"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDisplayErrors.lexAll body | none
+    let xs ← IntlDisplayErrors.parse ts
+    guard (IntlDisplayErrors.verify xs)
+    return kind
+  | ["intlLocaleErrors"] => do
+    guard (headerOK header)
+    let .ok ts := IntlLocaleErrors.lexAll body | none
+    let xs ← IntlLocaleErrors.parse ts
+    guard (IntlLocaleErrors.verify xs)
+    return kind
+  | ["intlLanguageTags"] => do
+    guard (headerOK header)
+    let .ok ts := IntlLanguageTags.lexAll body | none
+    let xs ← IntlLanguageTags.parse ts
+    guard (IntlLanguageTags.verify false xs)
+    return kind
+  | ["intlLanguageTagsTable"] => do
+    guard (headerOK header)
+    let .ok ts := IntlLanguageTags.lexAll body | none
+    let xs ← IntlLanguageTags.parse ts
+    guard (IntlLanguageTags.verify true xs)
+    return kind
+  | ["intlLocaleRange"] => do
+    guard (headerOK header)
+    let .ok ts := IntlLocaleRange.lexAll body | none
+    let xs ← IntlLocaleRange.parse ts
+    guard (IntlLocaleRange.verify .ordinary xs)
+    return kind
+  | ["intlLocaleRangeWeek"] => do
+    guard (headerOK header)
+    let .ok ts := IntlLocaleRange.lexAll body | none
+    let xs ← IntlLocaleRange.parse ts
+    guard (IntlLocaleRange.verify .weekday xs)
+    return kind
+  | ["intlLocaleRangeVariants"] => do
+    guard (headerOK header)
+    let .ok ts := IntlLocaleRange.lexAll body | none
+    let xs ← IntlLocaleRange.parse ts
+    guard (IntlLocaleRange.verify .variants xs)
+    return kind
+  | ["intlSupportedEmpty"] => do
+    guard (headerOK header)
+    let .ok ts := IntlSupportedEmpty.lexAll body | none
+    let xs ← IntlSupportedEmpty.parse ts
+    guard (IntlSupportedEmpty.verify false xs)
+    return kind
+  | ["intlSupportedEmptyArray"] => do
+    guard (headerOK header)
+    let .ok ts := IntlSupportedEmpty.lexAll body | none
+    let xs ← IntlSupportedEmpty.parse ts
+    guard (IntlSupportedEmpty.verify true xs)
+    return kind
+  | ["intlRelative"] => do
+    guard (headerOK header)
+    let .ok ts := IntlRelative.lexAll body | none
+    let xs ← IntlRelative.parse ts
+    guard (IntlRelative.verify xs)
+    return kind
+  | ["intlRelativeMatch"] => do
+    guard (headerOK header)
+    let .ok ts := IntlRelativeMatch.lexAll body | none
+    let xs ← IntlRelativeMatch.parse ts
+    guard (IntlRelativeMatch.verify xs)
+    return kind
+  | ["intlCanonical"] => do
+    guard (headerOK header)
+    let .ok ts := IntlCanonical.lexAll body | none
+    let xs ← IntlCanonical.parse ts
+    guard (IntlCanonical.verify false xs)
+    return kind
+  | ["intlCanonicalArray"] => do
+    guard (headerOK header)
+    let .ok ts := IntlCanonical.lexAll body | none
+    let xs ← IntlCanonical.parse ts
+    guard (IntlCanonical.verify true xs)
+    return kind
+  | ["intlCanonicalEffects"] => do
+    guard (headerOK header)
+    let .ok ts := IntlCanonicalEffects.lexAll body | none
+    let xs ← IntlCanonicalEffects.parse ts
+    guard (IntlCanonicalEffects.verify false xs)
+    return kind
+  | ["intlCanonicalEffectsArray"] => do
+    guard (headerOK header)
+    let .ok ts := IntlCanonicalEffects.lexAll body | none
+    let xs ← IntlCanonicalEffects.parse ts
+    guard (IntlCanonicalEffects.verify true xs)
     return kind
   | ["intlSurface"] => do
     guard (headerOK header)

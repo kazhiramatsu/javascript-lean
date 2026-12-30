@@ -1,6 +1,8 @@
 // Pin string-compilation privileges to complete Script bytes and their mode profile.
 // Lean checks the presence of the constructor or eval independently.
 import assert from "node:assert/strict";
+import { Script } from "node:vm";
+import { scriptContext } from "./realm.mjs";
 import { sha256 } from "./inventory.mjs";
 
 const scripts = new Map([
@@ -155,6 +157,10 @@ const scripts = new Map([
   ["test/built-ins/Object/values/tamper-with-global-object.js",["enumerationIntrinsicDynamic","f6ba4fe0aa65d7e7eccd05aa36bbe029e85dc6331387d9dbcf1da425dd146d03"]],
   ["test/built-ins/String/prototype/replace/S15.5.4.11_A1_T5.js",["stringReplaceConstruct","798477ee8ee0dbcb281feb018260e6c8f94eb8f196274cb9e30037f2c44b541d"]],
   ["test/built-ins/String/prototype/replace/S15.5.4.11_A1_T6.js",["stringReplaceConstruct","da753c2f4b7fc41b1cda322cfea889ae3f8d0d6301e485d853337282a7b3adf1"]],
+  ["test/built-ins/String/prototype/slice/S15.5.4.13_A1_T5.js",["stringFunctionSpan","88c5cd7873892684e25279cdd836e80df26d8239c2bcdafb0bd6f46b97463460"]],
+  ["test/built-ins/String/prototype/substring/S15.5.4.15_A1_T5.js",["stringFunctionSpan","767ea009dd9b382eecc480a2b557a4768054c87e777beb0e6c77614757e27d9f"]],
+  ["test/built-ins/String/prototype/match/S15.5.4.10_A1_T3.js",["stringBoundMatch","e9d6fc2985ff3da6cc1d6305b75c3948646652ee02c8054fd8fd2a2eb3f9d6eb"]],
+  ["test/built-ins/String/prototype/split/checking-by-using-eval.js",["stringBoundSplit","dcc5c2fa6cc8c382fa298298528ee4ca62cc0940f882bf429165177e6bb7489d"]],
 ]);
 
 const allowed = new Set(Array.from(scripts.values(), ([profile]) => profile));
@@ -173,12 +179,71 @@ function verifyGoalHarness(row,profile,harness) {
   for (const name of names) assert.equal(sha256(harness.get(name)),goalHarness.get(name),name);
 }
 
+function boundGlobal(profile) {
+  return profile === "stringBoundMatch" || profile === "stringBoundSplit";
+}
+
+const beforeBound = new Script(`
+  Object.isExtensible(globalThis) &&
+  !Object.hasOwn(globalThis, "toString") &&
+  globalThis.toString === Object.prototype.toString &&
+  Object.getOwnPropertyDescriptor(Object.prototype, "toString").writable &&
+  !(Symbol.toStringTag in globalThis) &&
+  Object.prototype.toString.call(globalThis) === "[object Object]"
+`);
+const afterBound = new Script(`
+  Object.hasOwn(globalThis, "toString") &&
+  globalThis.toString === Object.prototype.toString
+`);
+
+const splitParent = new Script(`
+  Object.getPrototypeOf(Object.getPrototypeOf(globalThis)) === Object.prototype &&
+  !Object.hasOwn(Object.getPrototypeOf(globalThis), "toString")
+`);
+const splitResult = new Script(`
+  globalThis.toString === Object.prototype.toString &&
+  __class__ === "[object Undefined]" && Array.isArray(__split) &&
+  __split.length === 2 && __split[0] === "" && __split[1] === "object Object]"
+`);
+
+// Probe only the bare store in another ordinary realm. Script source and
+// its catch block remain unchanged in the primary observation.
+function checkContextualStore(mode,path) {
+  const fresh = scriptContext({codeGeneration:{strings:false,wasm:false}});
+  const strict = mode === "strict";
+  const probe = new Script((strict ? '"use strict";' : '') + `
+    var caught;
+    try { toString = Object.prototype.toString; }
+    catch (e) { caught = e; }
+    [Object.hasOwn(globalThis,"toString"), caught === undefined,
+     caught === undefined ? null : Object.getPrototypeOf(caught) === ReferenceError.prototype,
+     globalThis.toString === Object.prototype.toString]
+  `);
+  assert.equal(beforeBound.runInContext(fresh,{timeout:1000}),true,path);
+  assert.equal(splitParent.runInContext(fresh,{timeout:1000}),true,path);
+  assert.deepEqual(Array.from(probe.runInContext(fresh,{timeout:1000})),
+    strict ? [false,false,true,true] : [true,true,null,true],path);
+}
+
+export function monitorBoundGlobal(ctx,profile,path,mode) {
+  if (!boundGlobal(profile)) return;
+  assert.equal(beforeBound.runInContext(ctx,{timeout:1000}),true,path);
+  if (profile === "stringBoundMatch")
+    return () => assert.equal(afterBound.runInContext(ctx,{timeout:1000}),true,path);
+  assert.equal(splitParent.runInContext(ctx,{timeout:1000}),true,path);
+  checkContextualStore(mode,path);
+  return () => {
+    assert.equal(splitResult.runInContext(ctx,{timeout:1000}),true,path);
+    assert.equal(afterBound.runInContext(ctx,{timeout:1000}),mode !== "strict",path);
+  };
+}
+
 export function constructorScript(row,profile,source,harness) {
   if (!compileProfile(profile)) return false;
   const { path } = row;
   assert.deepEqual(scripts.get(path),[profile,row.sha256],path);
   assert.equal(sha256(source),row.sha256,path);
-  if (profile === "stringReplaceConstruct" || profile === "generatorGoal" || profile === "generatorGoalIntrinsic")
+  if (boundGlobal(profile) || ["stringFunctionSpan","stringReplaceConstruct","generatorGoal","generatorGoalIntrinsic"].includes(profile))
     verifyGoalHarness(row,profile,harness);
   return true;
 }

@@ -5,8 +5,11 @@ import { deferredCall, deferredCallPath, validateDeferredCall } from "./deferred
 import { exportedResource, resourceMetadata as moduleResourceMetadata } from "./module-resource.mjs";
 import { exportConflict, validateExport } from "./source-native.mjs";
 import { queueCoverage } from "./queue-proofs.mjs";
+import { globalBridgeDifferencePaths, validateGlobalBridgeDifference } from "./global-bridge-difference.mjs";
+import { timeConflict, validateTimeConflict } from "./temporal-time-designator.mjs";
 import { wideDuration, validateWideDuration } from "./temporal-duration-limit.mjs";
 import { concatProfile, concatPath, concatMetadata, concatStepPath, validateConcatStep } from "./iterator-concat.mjs";
+import { intlOptionRoute, intlOptionMetadata, intlLocalePath, intlVariantsPath, kernelLocale, intlPluralProfile } from "./intl-native.mjs";
 import { shadowConfigPath, validateShadowConfig, shadowOrdinaryPath, validateShadowOrdinary } from "./shadow-ordinary.mjs";
 import { shadowExportPath, validateShadowExport } from "./shadow-export.mjs";
 import { shadowFeature, shadowRealmProfile, shadowRealmMetadata, shadowNode, shadowFlag } from "./shadow-runtime.mjs";
@@ -137,6 +140,10 @@ export function differenceMetadata(row,profile) {
     assert.equal(row.path, concatLimit);
     assert.deepEqual([row.phase, row.type, row.includes, row.modes],
       ["positive", null, [], ["sloppy", "strict"]]);
+  } else if (profile === "globalBridge") {
+    validateGlobalBridgeDifference(row,profile);
+  } else if (profile === "temporalTimeDesignatorHelper") {
+    validateTimeConflict(row,profile);
   } else if (profile === "temporalDurationLimit") {
     validateWideDuration(row,profile);
   } else if (profile === "iteratorConcatSteps") {
@@ -216,6 +223,10 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     if (concatProfile(proof.profile) || concatPath(row.path)) concatMetadata(row,proof.profile);
     if (shadowFeature(proof.profile) || shadowRealmProfile(row.path)) shadowRealmMetadata(row,proof.profile);
     if (immutableFeature(proof.profile) || typedImmutableProfile(row.path)) typedImmutableMetadata(row,proof.profile);
+    if (intlOptionRoute(row.path) || intlPluralProfile(proof.profile) || kernelLocale(proof.profile)) {
+      assert.ok(intlPluralProfile(proof.profile),row.path);
+      intlOptionMetadata(row,proof.profile);
+    }
     if (upsertProfile(proof.profile) || upsertPath(row.path)) upsertMetadata(row,proof.profile);
     if (temporalProfile(proof.profile) || row.path.startsWith("test/built-ins/Temporal/") ||
       row.path.startsWith("test/built-ins/Date/prototype/toTemporalInstant/")) temporalMetadata(row,proof.profile);
@@ -250,6 +261,8 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
       validateCycle(row,proof.dependencies);
     } else if (row.path === rejectedClosePath) {
       rejectMetadata(row,proof.profile);
+    } else if (row.path === intlLocalePath || row.path === intlVariantsPath) {
+      intlOptionMetadata(row,proof.profile);
     } else if (row.path === shadowConfigPath) {
       validateShadowConfig(row,proof.profile);
     } else if (proposalProfile(row.path)) {
@@ -272,6 +285,8 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     divergences.variants += row.modes.length;
   }
   for (const path of byPath.keys()) {
+    assert.ok(!globalBridgeDifferencePaths.includes(path),"unexpected global declaration credit");
+    assert.ok(!timeConflict(path),"unexpected ambiguous time credit");
     assert.notEqual(path,wideDuration,"unexpected large duration credit");
     assert.notEqual(path,annexNestedPath,"unexpected nested declaration credit");
     assert.ok(!exportedResource(path),"unexpected resource export credit for " + path);
@@ -304,6 +319,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
   const iteratorConcat = { node:temporalNode, files:0, observations:0 };
   const shadowRealm = { node:shadowNode, flag:shadowFlag, files:0, observations:0 };
   const immutable = { node:immutableNode, flag:immutableFlag, files:0, observations:0 };
+  const intlPlural = { node:temporalNode, files:0, observations:0 };
   const upsert = { node:temporalNode, files:0, observations:0 };
   const temporal = { node:temporalNode, files:0, observations:0 };
   for (const row of inventory.files.values()) {
@@ -322,6 +338,10 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     if (proof && immutableFeature(proof.profile)) {
       immutable.files++;
       immutable.observations += row.modes.length;
+    }
+    if (proof && intlPluralProfile(proof.profile)) {
+      intlPlural.files++;
+      intlPlural.observations += row.modes.length;
     }
     if (proof && upsertProfile(proof.profile)) {
       upsert.files++;
@@ -364,7 +384,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     [path, sha256, profile, modes, ...(dependencies ?? [])]).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)));
   const summary = { revision: pin.revision, digest, fixtures: inventory.fixtures,
     queue: queueCoverage(proofs,diagnostics),
-    helpers: inventory.helpers, totals, sections, phases, modes, moduleOutcomes, asyncVariants, temporal, upsert, immutable, shadowRealm, iteratorConcat, pending, divergences, unobserved, findings, kernel };
+    helpers: inventory.helpers, totals, sections, phases, modes, moduleOutcomes, asyncVariants, temporal, intlPlural, upsert, immutable, shadowRealm, iteratorConcat, pending, divergences, unobserved, findings, kernel };
   return { summary, rows };
 }
 

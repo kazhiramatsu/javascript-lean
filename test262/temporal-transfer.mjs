@@ -29,6 +29,8 @@ function expected(kind,construct) {
   }
 }
 
+export { identifier as zoneIdentifier, delta as offsetNS };
+
 function identifier(x,path) {
   // All successful cases have a literal minute offset, UTC or a final
   // annotation. A zero offset identifier and the UTC identifier differ.
