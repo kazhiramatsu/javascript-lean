@@ -1941,6 +1941,18 @@
       "files": [
         "test/intl402/Locale/prototype/getCollations/collations-supported-by-collator.js"
       ]
+    },
+    {
+      "profile": "temporalISOResolution",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "message": "Missing month throws TypeError before out-of-range year throws RangeError Expected a TypeError but got a RangeError",
+      "files": [
+        "test/built-ins/Temporal/PlainDateTime/from/calendarresolvefields-error-ordering.js",
+        "test/built-ins/Temporal/PlainYearMonth/from/calendarresolvefields-error-ordering.js",
+        "test/built-ins/Temporal/ZonedDateTime/from/calendarresolvefields-error-ordering.js"
+      ]
     }
   ],
   "noDiagnostic": [

@@ -262,6 +262,11 @@ def summaryAndTools:
   and ([.differences.proofs[] | select(.profile == "intlFallbackRealm") |
     select(.modes == ["sloppy","strict"] and (.audit | length) == 1) | [.path,.sha256]]) ==
     [["test/intl402/FallbackSymbol/per-realm.js","2d62190c82c9daf3b6b13de507afad0d661e23cbf044f25bedac38eaf9e505da"]]
+  and ([.differences.proofs[] | select(.profile == "temporalISOResolution") |
+    select(.modes == ["sloppy","strict"] and (.audit | length) == 1) | [.path,.sha256]] | sort) ==
+    [["test/built-ins/Temporal/PlainDateTime/from/calendarresolvefields-error-ordering.js","151eb34e1ea5e305ab7d4517fd79a6dc5bf0175d20afa6fb3bd011c4690008b8"],
+     ["test/built-ins/Temporal/PlainYearMonth/from/calendarresolvefields-error-ordering.js","cf84201ad0f88da4488d0294e13acf8d720cd6c7b7595c69de87ba34db9cf2e6"],
+     ["test/built-ins/Temporal/ZonedDateTime/from/calendarresolvefields-error-ordering.js","961acea90953f254226c4c7cff23e4ab57b29ccd6d2abbd8f4a1400ba7bd5589"]]
   and ([.differences.proofs[] | select(.profile == "temporalEraValidation") |
     select(.modes == ["sloppy","strict"] and (.audit | length) == 1) | [.path,.sha256]] | sort) ==
     [["test/intl402/Temporal/PlainDate/from/calendar-invalid-era-empty-string.js","24b0b9333ec7f543cd013bc1faf52dea5851d0a4dd4491a9f8d5c790c57ca85b"],
@@ -1116,7 +1121,7 @@ def classesAndIterators:
   and .profiles.temporalFieldCopy.files >= 1 and .profiles.temporalFieldCopy.variants == 2 * .profiles.temporalFieldCopy.files
   and .profiles.temporalFieldCopyHelper.files >= 11 and .profiles.temporalFieldCopyHelper.variants == 2 * .profiles.temporalFieldCopyHelper.files
   and .profiles.temporalDurationReuse.files >= 3 and .profiles.temporalDurationReuse.variants == 2 * .profiles.temporalDurationReuse.files
-  and .profiles.temporalISOResolution.files >= 5 and .profiles.temporalISOResolution.variants == 2 * .profiles.temporalISOResolution.files
+  and .profiles.temporalISOResolution.files == 2 and .profiles.temporalISOResolution.variants == 2 * .profiles.temporalISOResolution.files
   and .profiles.temporalMonthPriority.files >= 5 and .profiles.temporalMonthPriority.variants == 2 * .profiles.temporalMonthPriority.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
   and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
@@ -3957,7 +3962,7 @@ def comparisonsAndAudits:
   and all(.differences.proofs[];
     (if (.profile == "decoratorGroup" or .profile == "decoratorElement" or .profile == "decoratorPrivate" or .profile == "decoratorAccessor" or
          .profile == "evalPreflight" or .profile == "editionMetadata" or .profile == "methodConstructors" or .profile == "intlGetter" or .profile == "intlBrand" or .profile == "intlRegion" or .profile == "intlCatalogDisplay" or .profile == "intlCatalogDisplayCollation" or .profile == "intlCatalogDisplayZone" or .profile == "intlKeywordDifference" or .profile == "intlTagAliasYes" or .profile == "intlDurationMixed" or .profile == "intlDurationSplit" or .profile == "intlDurationPrecision" or .profile == "intlDurationSeparator" or .profile == "intlDateOffsetDifference" or .profile == "intlUnicodeKeysDifference" or .profile == "intlFirstDay" or .profile == "regExpSetFold" or .profile == "classElements" or .profile == "arrayConcat" or .profile == "unicodeDeclarations" or
-         .profile == "smSuperOrder" or .profile == "smSuperSequence" or .profile == "classLabels" or .profile == "globalBridge" or .profile == "iteratorResume" or .profile == "iteratorConcatSteps" or .profile == "temporalTimeDesignatorHelper" or .profile == "intlFallbackRealm" or .profile == "temporalRejectText" or .profile == "temporalRejectStrings" or .profile == "temporalRejectHelper" or .profile == "temporalCalendarFallback" or .profile == "temporalEraValidation" or .profile == "temporalDurationLimit" or .profile == "dateMutation" or .profile == "annexDateHook" or .profile == "deleteReference" or .profile == "compoundAccess" or .profile == "updateAccess" or .profile == "propertyEscapes" or
+         .profile == "smSuperOrder" or .profile == "smSuperSequence" or .profile == "classLabels" or .profile == "globalBridge" or .profile == "iteratorResume" or .profile == "iteratorConcatSteps" or .profile == "temporalTimeDesignatorHelper" or .profile == "intlFallbackRealm" or .profile == "temporalRejectText" or .profile == "temporalRejectStrings" or .profile == "temporalRejectHelper" or .profile == "temporalCalendarFallback" or .profile == "temporalISOResolution" or .profile == "temporalEraValidation" or .profile == "temporalDurationLimit" or .profile == "dateMutation" or .profile == "annexDateHook" or .profile == "deleteReference" or .profile == "compoundAccess" or .profile == "updateAccess" or .profile == "propertyEscapes" or
          .profile == "dynamicDeferredDormant" or .profile == "dynamicDeferredClosure" or .profile == "dynamicDeferredLeaf" or .profile == "asyncDeferredAbrupt" or
          .profile == "mathSum" or
          .profile == "regExpBufferForms" or

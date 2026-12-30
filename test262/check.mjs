@@ -176,7 +176,7 @@ import { calendarObjectSite } from "./temporal-calendar-object.mjs";
 import { zonePrototypeSite } from "./temporal-zone-prototype.mjs";
 import { fieldCopySite } from "./temporal-field-copy.mjs";
 import { durationReuseSite } from "./temporal-duration-reuse.mjs";
-import { isoResolutionSite } from "./temporal-iso-resolution.mjs";
+import { isoResolutionSite, isoFiles, isoFailure, isoConflict, validateISOConflict } from "./temporal-iso-resolution.mjs";
 import { monthPrioritySite } from "./temporal-month-priority.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
@@ -207,7 +207,7 @@ import { defaultProfile } from "./temporal-default.mjs";
 import { fieldOrderPath, observedPath } from "./temporal-observed.mjs";
 import { incrementPath } from "./temporal-increment.mjs";
 import { catalogNumbers } from "./intl-catalog-numbers.mjs";
-import { observeCatalogNumbers, observeCollatorResolution, observeLocaleMinimize, observeCasePlane17, observeEmoji17, observeIntlPlural, observeTemporal, observeEmptyEraDifference, observeCalendarFallbackDifference, observeMonthDifference, observeZoneDifference, observeUpsert, observeConcat, observeConcatStep, observeTimeDifference, observeWideDifference, temporalProfile, temporalMetadata } from "./temporal.mjs";
+import { observeCatalogNumbers, observeCollatorResolution, observeLocaleMinimize, observeCasePlane17, observeEmoji17, observeIntlPlural, observeTemporal, observeISODifference, observeEmptyEraDifference, observeCalendarFallbackDifference, observeMonthDifference, observeZoneDifference, observeUpsert, observeConcat, observeConcatStep, observeTimeDifference, observeWideDifference, temporalProfile, temporalMetadata } from "./temporal.mjs";
 import { viewLengthProfile, viewLengthMetadata, viewLengthPlan } from "./typed-view-length.mjs";
 import { typedCtorBufferProfile, typedCtorBufferMetadata, typedCtorBufferPlan } from "./typed-ctor-buffer.mjs";
 import { typedCtorCopyProfile, typedCtorCopyMetadata, typedCtorCopyPlan } from "./typed-ctor-copy.mjs";
@@ -17067,6 +17067,7 @@ function inputs(inventory, targets) {
       assert.ok(!zoneConflict(path),"reserved zone syntax disagreement");
       assert.ok(!timeConflict(path),"reserved time disambiguation disagreement");
       assert.notEqual(intlTagAliasProfile(path),"intlTagAliasYes","reserved CLDR yes alias disagreement");
+      assert.ok(!isoConflict(path),"reserved field order disagreement");
       assert.ok(!emptyEraConflict(path),"reserved empty era disagreement");
       assert.ok(!fallbackConflict(path),"reserved calendar fallback disagreement");
       assert.notEqual(path,wideDuration,"reserved large duration disagreement");
@@ -18550,6 +18551,7 @@ export function disagreements(inventory, cases, manifest) {
       temporalRejectStrings: ["positive", null, "Test262Error"],
       temporalRejectHelper: ["positive", null, "Test262Error"],
       temporalTimeDesignatorHelper: ["positive", null, "RangeError"],
+      temporalISOResolution: ["positive", null, "Test262Error"],
       temporalEraValidation: ["positive", null, "Test262Error"],
       temporalCalendarFallback: ["positive", null, "Test262Error"],
       temporalDurationLimit: ["positive", null, "Test262Error"],
@@ -18649,6 +18651,9 @@ export function disagreements(inventory, cases, manifest) {
     } else if (profile === "temporalTimeDesignatorHelper") {
       assert.deepEqual(files,timeConflictFiles);
       assert.equal(message,timeConflictMessage);
+    } else if (profile === "temporalISOResolution") {
+      assert.deepEqual(files,isoFiles);
+      assert.equal(message,isoFailure);
     } else if (profile === "temporalEraValidation") {
       assert.deepEqual(files,emptyEraFiles);
       assert.equal(message,emptyEraFailure);
@@ -18836,6 +18841,7 @@ export function disagreements(inventory, cases, manifest) {
       if (profile === "temporalRejectText") validateRepeatedMonth(row,profile);
       if (profile === "temporalRejectStrings" || profile === "temporalRejectHelper") validateZoneConflict(row,profile);
       if (profile === "temporalTimeDesignatorHelper") validateTimeConflict(row,profile);
+      if (profile === "temporalISOResolution") validateISOConflict(row,profile);
       if (profile === "temporalEraValidation") validateEmptyEra(row,profile);
       if (profile === "temporalCalendarFallback") validateCalendarFallback(row,profile);
       if (profile === "temporalDurationLimit") validateWideDuration(row,profile);
@@ -18871,6 +18877,7 @@ export function observeDisagreement({ row, source, profile, dependencies }, harn
   if (row.path === repeatedMonth) return observeMonthDifference({row,source,profile},harness);
   if (zoneConflict(row.path)) return observeZoneDifference({row,source,profile},harness);
   if (profile === "temporalTimeDesignatorHelper") return observeTimeDifference({row,source,profile},harness);
+  if (isoConflict(row.path)) return observeISODifference({row,source,profile},harness);
   if (emptyEraConflict(row.path)) return observeEmptyEraDifference({row,source,profile},harness);
   if (fallbackConflict(row.path)) return observeCalendarFallbackDifference({row,source,profile},harness);
   if (profile === "temporalDurationLimit") return observeWideDifference({row,source,profile},harness);
@@ -23179,6 +23186,7 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;
     }
+    if (isoConflict(row.path) && !proofOnly) continue;
     if (isoResolutionSite(row.path)) {
       const {profile} = isoResolutionSite(row.path);
       route(row,profile);
