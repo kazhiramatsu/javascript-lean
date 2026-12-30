@@ -204,6 +204,16 @@ function sourceFor(name) {
 async function screen(input, path, jobs) {
   if (input.startsWith("probe/")) {
     const names = probeNames(input);
+    if (input === "probe/Engines,temporalNode,RealmErrors") {
+      const { execFileSync } = await import("node:child_process");
+      const module = new URL("./function-realm-controls.mjs",import.meta.url);
+      const inspect = 'import { constructorSample } from '+JSON.stringify(module.href)+'; console.log(JSON.stringify({node:process.version,outcomes:constructorSample()}));';
+      const results = [process.execPath,process.env.TEST262_TEMPORAL_NODE].map(exe=>
+        JSON.parse(execFileSync(exe,["--input-type=module","-e",inspect],{timeout:15000,encoding:"utf8"})));
+      console.log("Constructor contexts",JSON.stringify(results));
+      writeFileSync(path,JSON.stringify({results,revision:pin.revision},null,2)+"\n");
+      return;
+    }
     if (input === "probe/Engines,temporalFields") {
       const { fieldReview } = await import("./temporal-field-review.mjs");
       const result = fieldReview(inventory());

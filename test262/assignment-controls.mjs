@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { constructorControl } from "./function-realm-controls.mjs";
 import { observeLocaleASCII } from "./string-locale-case.mjs";
 import { readFileSync } from "node:fs";
 import { createContext, Script } from "node:vm";
@@ -668,8 +669,8 @@ export function compareAssignments(harness) {
     ["StringLocaleUnits",3,2,"false"],
     ["RegExpCaseRendering",4,2,"false"],
     ["RegExpFactoryRendering",5,3,"false"],
-    ["FunctionClassThrow",6,4,"false"],
-    ["FunctionProxyThrow",4,4,"false"],
+    ["FunctionClassThrow",6,4,"constructorRealm"],
+    ["FunctionProxyThrow",4,4,"constructorRealm"],
     ["AnnexAlias",3,3],
     ["AnnexDateYear",7,4],
     ["AnnexDateHook",4,3],
@@ -940,7 +941,8 @@ export function compareAssignments(harness) {
             assert.ok(reports[0]?.constructor === error && reports[0] instanceof error, id);
             assert.match(prints[0], /^Test262:AsyncTestFailure:/, id);
           }
-        } else if (compare === "format") {
+        } else if (compare === "constructorRealm") constructorControl(ctx,id,source,valid,run);
+        else if (compare === "format") {
           // An assertion failure formats the actual object first. Its
           // own toString can throw before any Test262Error is created.
           assert.throws(run, error => error === valid.reason, id);
