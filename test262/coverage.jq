@@ -1148,6 +1148,7 @@ def functionsAndEnvironments:
   and .profiles.intlOptionsPlural.files >= 1 and .profiles.intlOptionsPlural.variants == 2 * .profiles.intlOptionsPlural.files
   and .profiles.intlConversion.files >= 7 and .profiles.intlConversion.variants == 2 * .profiles.intlConversion.files
   and .profiles.intlReject.files >= 24 and .profiles.intlReject.variants == 2 * .profiles.intlReject.files
+  and .profiles.intlOrder.files >= 4 and .profiles.intlOrder.variants == 2 * .profiles.intlOrder.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files
@@ -1505,6 +1506,7 @@ def callbacksAndDescriptors:
   and .profiles.stringMethodProbe.files >= 1 and .profiles.stringMethodProbe.variants == 2 * .profiles.stringMethodProbe.files
   and .profiles.stringArrayIndex.files >= 2 and .profiles.stringArrayIndex.variants == 2 * .profiles.stringArrayIndex.files
   and .profiles.stringIndexHooks.files >= 2 and .profiles.stringIndexHooks.variants == 2 * .profiles.stringIndexHooks.files
+  and .profiles.stringContextReplace.files >= 1 and .profiles.stringContextReplace.variants == 2 * .profiles.stringContextReplace.files
   and .profiles.descriptorFlow.files >= 18 and .profiles.descriptorFlow.variants == 2 * .profiles.descriptorFlow.files
   and .profiles.descriptorFlowHelper.files >= 14 and .profiles.descriptorFlowHelper.variants == 2 * .profiles.descriptorFlowHelper.files
   and .profiles.statementPair.files >= 32 and .profiles.statementPair.variants == 2 * .profiles.statementPair.files
@@ -2890,7 +2892,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 13215 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 13227 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1

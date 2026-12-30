@@ -268,6 +268,7 @@ import { intlOptionRoute, intlOptionMetadata, intlLocalePath } from "./intl-nati
 import { traceIntlOptions } from "./intl-options.mjs";
 import { traceIntlConversion } from "./intl-conversion.mjs";
 import { traceIntlReject } from "./intl-reject.mjs";
+import { traceIntlOrder } from "./intl-order.mjs";
 import { traceIntlBrand } from "./intl-brand.mjs";
 import { searchPowers, requirePower } from "./search-power.mjs";
 import { publicationProfile, publicationPaths, publicationPath, validatePublication, observePublication } from "./eval-publication.mjs";
@@ -5421,8 +5422,15 @@ const modules = [
   "Test262StringIndexHooksOrder", "Test262StringIndexHooksRun", "Test262StringIndexHooksSyntax",
   "Test262StringIndexHooksRows", "Test262StringIndexHooksRead", "Test262StringIndexHooksPieces",
   "Test262StringIndexHooks",
+  "ObjectIntlOrder", "ObjectIntlOrderTrace", "ObjectIntlOrderHooks", "ObjectIntlOrderProof",
+  "Test262IntlOrderSyntax", "Test262IntlOrderRead", "Test262IntlOrderRun", "Test262IntlOrder",
+  "Test262StringContextReplaceExec", "Test262StringContextReplaceRun",
+  "Test262StringContextReplaceRead", "Test262StringContextReplace",
 ];
 const checks = [
+  "Test262StringContextReplaceAudit", "Test262StringContextReplaceBoundary",
+  "Test262StringContextReplaceOrdinary", "Test262StringContextReplaceWrong",
+  "Test262IntlOrderTests",
   "Test262StringIndexHooksAudit", "Test262StringIndexHooksBoundary",
   "Test262StringIndexHooksOrdinary", "Test262StringIndexHooksWrong",
   "Test262IntlMissingTests",
@@ -9257,6 +9265,7 @@ const profiles = {
   intlOptionsLocale: { phase: "positive", template: "IntlOptionsLocale" },
   intlConversion: { phase: "positive", template: "IntlConversion" },
   intlReject: { phase: "positive", template: "IntlReject" },
+  intlOrder: { phase: "positive", template: "IntlOrder", includes: ["compareArray.js"] },
   intlProperty: { phase: "positive", template: "IntlProperty", includes: ["propertyHelper.js"] },
   arrayPrepare: { phase: "positive", template: "ArrayPrepare" },
   regExpWide: { phase: "positive", template: "RegExpWide" },
@@ -9620,6 +9629,7 @@ const profiles = {
   stringMethodProbe: { phase: "positive", template: "StringMethodProbe", includes: ["propertyHelper.js"] },
   stringArrayIndex: { phase: "positive", template: "StringArrayIndex" },
   stringIndexHooks: { phase: "positive", template: "StringIndexHooks" },
+  stringContextReplace: { phase: "positive", template: "StringContextReplace" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -10349,6 +10359,10 @@ function methodEdition(path) {
 }
 
 const intlFeaturePaths = new Map([
+  ["test/intl402/ListFormat/constructor/constructor/options-order.js","intlOrder"],
+  ["test/intl402/RelativeTimeFormat/constructor/constructor/options-order.js","intlOrder"],
+  ["test/intl402/RelativeTimeFormat/constructor/constructor/options-throwing-getters.js","intlOrder"],
+  ["test/intl402/Segmenter/constructor/constructor/options-order.js","intlOrder"],
   ["test/intl402/DisplayNames/options-getoptionsobject.js","intlReject"],
   ["test/intl402/DisplayNames/options-null-throws.js","intlReject"],
   ["test/intl402/DurationFormat/constructor-options-invalid.js","intlReject"],
@@ -10447,7 +10461,7 @@ const intlFeaturePaths = new Map([
   ["test/intl402/PluralRules/undefined-newtarget-throws.js","intlConstructionHelper"],
 ]);
 const intlFeatureProfiles = new Set(intlFeaturePaths.values());
-const intlProfiles = new Set(["intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
+const intlProfiles = new Set(["intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
 
 function validateIntl(row,profile) {
   if (intlFeaturePaths.has(row.path) || intlFeatureProfiles.has(profile))
@@ -10652,6 +10666,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/String/prototype/replace/S15.5.4.11_A5_T1.js","stringContextReplace"],
   ["test/built-ins/String/prototype/indexOf/position-tointeger-toprimitive.js","stringIndexHooks"],
   ["test/built-ins/String/prototype/indexOf/searchstring-tostring-toprimitive.js","stringIndexHooks"],
   ["test/built-ins/String/prototype/indexOf/S15.5.4.7_A1_T12.js","stringArrayIndex"],
@@ -12500,6 +12515,7 @@ export function observe({ row, source, profile }, harness) {
         if (profile === "intlOptions") traceIntlOptions(realm(row,harness),script,row.path);
         if (profile === "intlConversion") traceIntlConversion(realm(row,harness),script,row.path);
         if (profile === "intlReject") traceIntlReject(realm(row,harness),script,row.path);
+        if (profile === "intlOrder") traceIntlOrder(realm(row,harness),script,row.path);
         if (profile === "intlBrand") traceIntlBrand(realm(row,harness),script,row.path);
         verifyFlow?.(result);
         verifyLoop?.(result);

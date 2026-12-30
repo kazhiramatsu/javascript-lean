@@ -52113,5 +52113,14 @@
   "stringIndexHooks": [
     "test/built-ins/String/prototype/indexOf/position-tointeger-toprimitive.js",
     "test/built-ins/String/prototype/indexOf/searchstring-tostring-toprimitive.js"
+  ],
+  "intlOrder": [
+    "test/intl402/ListFormat/constructor/constructor/options-order.js",
+    "test/intl402/RelativeTimeFormat/constructor/constructor/options-order.js",
+    "test/intl402/RelativeTimeFormat/constructor/constructor/options-throwing-getters.js",
+    "test/intl402/Segmenter/constructor/constructor/options-order.js"
+  ],
+  "stringContextReplace": [
+    "test/built-ins/String/prototype/replace/S15.5.4.11_A5_T1.js"
   ]
 }
