@@ -5985,8 +5985,12 @@ const modules = [
   "Test262TemporalShorthandLoop", "Test262TemporalShorthandHour",
   "Test262TemporalShorthandOptions", "Test262TemporalShorthandCall",
   "Test262TemporalShorthandExecute", "Test262TemporalShorthandRead", "Test262TemporalShorthand",
+  "Test262RegExpReplaceGetterLookup", "Test262RegExpReplaceGetterScope",
+  "Test262RegExpReplaceGetterRun", "Test262RegExpReplaceGetterRead", "Test262RegExpReplaceGetter",
 ];
 const checks = [
+  "Test262RegExpReplaceGetterAudit", "Test262RegExpReplaceGetterBoundary",
+  "Test262RegExpReplaceGetterOrdinary", "Test262RegExpReplaceGetterWrong",
   "Test262TemporalShorthandTests",
   "Test262RegExpReplaceCompileAudit", "Test262RegExpReplaceCompileBoundary",
   "Test262RegExpReplaceCompileOrdinary", "Test262RegExpReplaceCompileWrong",
@@ -10601,6 +10605,7 @@ const profiles = {
   regExpStickyChain: { phase: "positive", template: "RegExpStickyChain" },
   regExpExecMatrix: { phase: "positive", template: "RegExpExecMatrix" },
   regExpReplaceCompile: { phase: "positive", template: "RegExpReplaceCompile" },
+  regExpReplaceGetter: { phase: "positive", template: "RegExpReplaceGetter" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   tailPositionStrict: { phase: "positive", template: "TailPositionStrict", includes: ["tcoHelper.js"] },
@@ -12076,6 +12081,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/staging/sm/RegExp/replace-compile-elembase.js","regExpReplaceGetter"],
   ["test/staging/sm/RegExp/replace-compile.js","regExpReplaceCompile"],
   ["test/staging/sm/RegExp/lastIndex-exec.js","regExpExecMatrix"],
   ["test/staging/sm/RegExp/replace-sticky-lastIndex.js","regExpStickyChain"],
@@ -12695,6 +12701,7 @@ const integrityTargets = new Map([
 ]);
 const integrityProfiles = new Set(integrityTargets.values());
 const patternFeatures = new Map([
+  ["regExpReplaceGetter",[]],
   ["regExpReplaceCompile",[]],
   ["regExpExecMatrix",[]],
   ["regExpStickyChain",[]],
@@ -15251,10 +15258,10 @@ export function selectorFor(kind) {
   if (kind === "typedMixedSet") return "test262/SuggestTypedStatic.lean";
   if (spanProfiles.has(kind)) return "test262/SuggestTypedStatic.lean";
   if (["typedRABStable","typedRABStableArray","typedRABLocate","typedRABViews","typedRABResult","typedRABAt","typedRABWindow"].includes(kind)) return "test262/SuggestResizable.lean";
-  if (kind === "asyncAwaitReaction") return "test262/SuggestScalar.lean";
-  if (kind === "asyncAwaitOrder") return "test262/SuggestScalar.lean";
-  if (kind === "asyncClassSuper") return "test262/SuggestScalar.lean";
-  if (kind === "asyncTargetUnary") return "test262/SuggestScalar.lean";
+  if (kind === "asyncAwaitReaction") return "test262/SuggestScriptBindings.lean";
+  if (kind === "asyncAwaitOrder") return "test262/SuggestScriptBindings.lean";
+  if (kind === "asyncClassSuper") return "test262/SuggestScriptBindings.lean";
+  if (kind === "asyncTargetUnary") return "test262/SuggestScriptBindings.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
@@ -15449,54 +15456,54 @@ export function selectorFor(kind) {
   if (kind === "mathScalar") return "test262/SuggestScalar.lean";
   if (kind === "mathRandom") return "test262/SuggestScalar.lean";
   if (kind === "mathHalf") return "test262/SuggestScalar.lean";
-  if (["whiteScript","whiteScriptEval"].includes(kind)) return "test262/SuggestScalar.lean";
-  if (kind === "directive") return "test262/SuggestScalar.lean";
-  if (kind === "directiveWrite") return "test262/SuggestScalar.lean";
-  if (["directiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
-  if (["languageWords","languageWordsSloppy"].includes(kind)) return "test262/SuggestScalar.lean";
-  if (kind === "wordTable") return "test262/SuggestScalar.lean";
-  if (kind === "identifierProps") return "test262/SuggestScalar.lean";
-  if (kind === "lineBreaks") return "test262/SuggestScalar.lean";
-  if (kind === "commentBinding") return "test262/SuggestScalar.lean";
-  if (["callerPolicyStrict","callerPolicy","callerPolicyDynamic","callerLegacy","callerLegacyDynamic"].includes(kind)) return "test262/SuggestScalar.lean";
-  if (["lineEval"].includes(kind)) return "test262/SuggestScalar.lean";
-  if (kind === "hashbangScript") return "test262/SuggestScalar.lean";
-  if (["hashbangEval"].includes(kind)) return "test262/SuggestScalar.lean";
-  if (["hashbangFunction"].includes(kind)) return "test262/SuggestScalar.lean";
-  if (["commentUnits","commentUnitsHex"].includes(kind)) return "test262/SuggestScalar.lean";
-  if (["globalTop","globalTopSloppy","globalTopStrict"].includes(kind)) return "test262/SuggestScalar.lean";
-  if (["globalLayer","globalLayerSloppy"].includes(kind)) return "test262/SuggestScalar.lean";
-  if (["globalBridge"].includes(kind)) return "test262/SuggestScalar.lean";
-  if (["globalSelected","globalSelectedEval"].includes(kind)) return "test262/SuggestScalar.lean";
-  if (["globalHelper"].includes(kind)) return "test262/SuggestScalar.lean";
-  if (["identifierWalk","identifierWalkSloppy"].includes(kind)) return "test262/SuggestScalar.lean";
-  if (kind === "identifierRead") return "test262/SuggestScalar.lean";
-  if (kind === "callTarget") return "test262/SuggestScalar.lean";
-  if (kind === "targetLines") return "test262/SuggestScalar.lean";
-  if (kind === "targetSuper") return "test262/SuggestScalar.lean";
-  if (kind === "restArguments") return "test262/SuggestScalar.lean";
-  if (kind === "restCapture") return "test262/SuggestScalar.lean";
-  if (kind === "restSubclass") return "test262/SuggestScalar.lean";
-  if (kind === "formalPatterns") return "test262/SuggestScalar.lean";
-  if (kind === "awaitName") return "test262/SuggestScalar.lean";
-  if (kind === "derivedThis") return "test262/SuggestScalar.lean";
-  if (kind === "derivedReturn") return "test262/SuggestScalar.lean";
-  if (kind === "classPromise") return "test262/SuggestScalar.lean";
-  if (kind === "classInnerName") return "test262/SuggestScalar.lean";
-  if (kind === "classEntry") return "test262/SuggestScalar.lean";
-  if (kind === "classPoison") return "test262/SuggestScalar.lean";
-  if (kind === "classLabels") return "test262/SuggestScalar.lean";
-  if (kind === "classCaptureArgs") return "test262/SuggestScalar.lean";
-  if (kind === "classForwardArgs") return "test262/SuggestScalar.lean";
-  if (["simpleFormal"].includes(kind)) return "test262/SuggestScalar.lean";
-  if (["simpleFormalEval"].includes(kind)) return "test262/SuggestScalar.lean";
-  if (kind === "immediateCalls") return "test262/SuggestScalar.lean";
-  if (["scriptReceiver","scriptReceiverSloppy","scriptReceiverDynamic"].includes(kind)) return "test262/SuggestScalar.lean";
-  if (kind === "annexEscape") return "test262/SuggestScalar.lean";
-  if (kind === "annexEscapeScalar") return "test262/SuggestScalar.lean";
-  if (["annexEscapeSurface","annexEscapeSurfaceProperty"].includes(kind)) return "test262/SuggestScalar.lean";
-  if (kind === "tailPositionStrict") return "test262/SuggestScalar.lean";
-  if (kind === "annexEscapeHooks") return "test262/SuggestScalar.lean";
+  if (["whiteScript","whiteScriptEval"].includes(kind)) return "test262/SuggestScriptBindings.lean";
+  if (kind === "directive") return "test262/SuggestScriptBindings.lean";
+  if (kind === "directiveWrite") return "test262/SuggestScriptBindings.lean";
+  if (["directiveEval"].includes(kind)) return "test262/SuggestScriptBindings.lean";
+  if (["languageWords","languageWordsSloppy"].includes(kind)) return "test262/SuggestScriptBindings.lean";
+  if (kind === "wordTable") return "test262/SuggestScriptBindings.lean";
+  if (kind === "identifierProps") return "test262/SuggestScriptBindings.lean";
+  if (kind === "lineBreaks") return "test262/SuggestScriptBindings.lean";
+  if (kind === "commentBinding") return "test262/SuggestScriptBindings.lean";
+  if (["callerPolicyStrict","callerPolicy","callerPolicyDynamic","callerLegacy","callerLegacyDynamic"].includes(kind)) return "test262/SuggestScriptBindings.lean";
+  if (["lineEval"].includes(kind)) return "test262/SuggestScriptBindings.lean";
+  if (kind === "hashbangScript") return "test262/SuggestScriptBindings.lean";
+  if (["hashbangEval"].includes(kind)) return "test262/SuggestScriptBindings.lean";
+  if (["hashbangFunction"].includes(kind)) return "test262/SuggestScriptBindings.lean";
+  if (["commentUnits","commentUnitsHex"].includes(kind)) return "test262/SuggestScriptBindings.lean";
+  if (["globalTop","globalTopSloppy","globalTopStrict"].includes(kind)) return "test262/SuggestScriptBindings.lean";
+  if (["globalLayer","globalLayerSloppy"].includes(kind)) return "test262/SuggestScriptBindings.lean";
+  if (["globalBridge"].includes(kind)) return "test262/SuggestScriptBindings.lean";
+  if (["globalSelected","globalSelectedEval"].includes(kind)) return "test262/SuggestScriptBindings.lean";
+  if (["globalHelper"].includes(kind)) return "test262/SuggestScriptBindings.lean";
+  if (["identifierWalk","identifierWalkSloppy"].includes(kind)) return "test262/SuggestScriptBindings.lean";
+  if (kind === "identifierRead") return "test262/SuggestScriptBindings.lean";
+  if (kind === "callTarget") return "test262/SuggestScriptBindings.lean";
+  if (kind === "targetLines") return "test262/SuggestScriptBindings.lean";
+  if (kind === "targetSuper") return "test262/SuggestScriptBindings.lean";
+  if (kind === "restArguments") return "test262/SuggestScriptBindings.lean";
+  if (kind === "restCapture") return "test262/SuggestScriptBindings.lean";
+  if (kind === "restSubclass") return "test262/SuggestScriptBindings.lean";
+  if (kind === "formalPatterns") return "test262/SuggestScriptBindings.lean";
+  if (kind === "awaitName") return "test262/SuggestScriptBindings.lean";
+  if (kind === "derivedThis") return "test262/SuggestScriptBindings.lean";
+  if (kind === "derivedReturn") return "test262/SuggestScriptBindings.lean";
+  if (kind === "classPromise") return "test262/SuggestScriptBindings.lean";
+  if (kind === "classInnerName") return "test262/SuggestScriptBindings.lean";
+  if (kind === "classEntry") return "test262/SuggestScriptBindings.lean";
+  if (kind === "classPoison") return "test262/SuggestScriptBindings.lean";
+  if (kind === "classLabels") return "test262/SuggestScriptBindings.lean";
+  if (kind === "classCaptureArgs") return "test262/SuggestScriptBindings.lean";
+  if (kind === "classForwardArgs") return "test262/SuggestScriptBindings.lean";
+  if (["simpleFormal"].includes(kind)) return "test262/SuggestScriptBindings.lean";
+  if (["simpleFormalEval"].includes(kind)) return "test262/SuggestScriptBindings.lean";
+  if (kind === "immediateCalls") return "test262/SuggestScriptBindings.lean";
+  if (["scriptReceiver","scriptReceiverSloppy","scriptReceiverDynamic"].includes(kind)) return "test262/SuggestScriptBindings.lean";
+  if (kind === "annexEscape") return "test262/SuggestScriptBindings.lean";
+  if (kind === "annexEscapeScalar") return "test262/SuggestScriptBindings.lean";
+  if (["annexEscapeSurface","annexEscapeSurfaceProperty"].includes(kind)) return "test262/SuggestScriptBindings.lean";
+  if (kind === "tailPositionStrict") return "test262/SuggestScriptBindings.lean";
+  if (kind === "annexEscapeHooks") return "test262/SuggestScriptBindings.lean";
   if (kind === "relationalEffects") return "test262/SuggestScalar.lean";
   if (kind === "additionPrimitive") return "test262/SuggestScalar.lean";
   if (kind === "operatorHooks") return "test262/SuggestScalar.lean";

@@ -6,6 +6,24 @@ import { readFileSync } from "node:fs";
 import { memoryLimit } from "../tests/lean.mjs";
 import { selectorCosts, selectWithImports, selection, compareSuggestions, probeNames, screenName, screenRows, screenImports, screenBuilds, screenOutput } from "./screen.mjs";
 
+test("discovery routes scalar and binding programs to their own Lean selectors", () => {
+  const seen = new Set();
+  for (const name of ["Scalar","ScriptBindings"]) {
+    const file = "test262/Suggest" + name + ".lean";
+    const text = readFileSync(new URL("../"+file,import.meta.url),"utf8");
+    const arms = [...text.matchAll(/^  \| \["(\w+)"\] => do$/gm)];
+    assert.ok(arms.length > 0,file);
+    for (const [,kind] of arms) {
+      assert.ok(!seen.has(kind),kind);
+      seen.add(kind);
+      assert.equal(selectorFor(kind),file,kind);
+    }
+  }
+  for (const sentinel of ["operatorHooks","operatorEval","whiteScript","tailPositionStrict"]) {
+    assert.ok(seen.has(sentinel),sentinel);
+  }
+});
+
 test("site-specific Annex B profiles leave ordinary descriptor and constructor discovery intact", () => {
   assert.equal(generalScriptProfile([]), "positive");
   for (const [helper,profile,leaf,web] of [
