@@ -18,6 +18,7 @@ import Test262TemporalTimeDesignator
 import Test262TemporalCalendarInput
 import Test262TemporalCalendarClock
 import Test262TemporalValueOf
+import Test262TemporalJsonRender
 import Test262TemporalPrecision
 import Lean.Data.Json
 
@@ -189,6 +190,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TemporalValueOf.lexAll body | none
     let p ← TemporalValueOf.parse ts
     guard (TemporalValueOf.check p)
+    return kind
+  | ["temporalJsonRender"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalJsonRender.lexAll body | none
+    let p ← TemporalJsonRender.parse ts
+    guard (TemporalJsonRender.check p)
     return kind
   | ["temporalPrecision"] => do
     guard (headerOK header)
