@@ -265,6 +265,10 @@ export function markdown(summary, series, pages) {
       "**" + format(summary.durationZero.files) + " file** (" + format(summary.durationZero.variants) +
       " variants) assumes consistent number and list formatting in en, the same numbering system and no mandatory two-digit hours.", "",
     ] : []),
+    ...(summary.durationTemporal?.files ? [
+      "**" + format(summary.durationTemporal.files) + " files** (" + format(summary.durationTemporal.variants) +
+      " variants) use Temporal duration conversion and consistent formatting patterns. Parts comparisons assume at most 65,536 parts per formatted number.", "",
+    ] : []),
     ...(summary.durationDigital?.files ? [
       "**" + format(summary.durationDigital.files) + " files** (" + format(summary.durationDigital.variants) +
       " variants) assume en with Latin digits, unpadded hours, a colon separator, short day labels and the two-element unit pattern.", "",

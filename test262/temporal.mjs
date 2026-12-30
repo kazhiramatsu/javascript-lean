@@ -9,6 +9,8 @@ import { fileURLToPath } from "node:url";
 import { Script } from "node:vm";
 import { concatMetadata, concatIntrinsics, concatStepPath, concatStepMessage, validateConcatStep,
   concatStepCapabilities, checkConcatStepCases } from "./iterator-concat.mjs";
+import { intlDurationTemporalSite, intlDurationTemporalMetadata, intlDurationTemporalCount,
+  preflightIntlDurationTemporal, traceIntlDurationTemporal } from "./intl-duration-temporal.mjs";
 import { preflightIntlResultOrder, traceIntlResultOrder } from "./intl-result-order.mjs";
 import { traceIntlOrderObserver } from "./intl-order-observer.mjs";
 import { checkPreviousResolution, numberCatalogMetadata, observeNumberCatalog } from "./intl-catalog-numbers.mjs";
@@ -126,6 +128,8 @@ import { scriptContext } from "./realm.mjs";
 const entry = fileURLToPath(import.meta.url);
 export const temporalNode = "v26.15.1";
 const profiles = {
+  intlDurationTemporal: [],
+  intlDurationTemporalParts: [],
   temporalDateInstantProperty: ["propertyHelper.js"],
   temporalDateInstantConstructor: ["isConstructor.js"],
   temporalDateInstantBrand: [],
@@ -290,6 +294,8 @@ export const temporalProfile = profile => Object.hasOwn(profiles,profile);
 export function temporalMetadata(row,profile) {
   const { path } = row;
   assert.ok(temporalProfile(profile),path);
+  if (profile === "intlDurationTemporal" || profile === "intlDurationTemporalParts" || intlDurationTemporalSite(path))
+    return intlDurationTemporalMetadata(row,profile);
   if (path === repeatedMonth) validateRepeatedMonth(row,profile);
   if (zoneConflict(path)) validateZoneConflict(row,profile);
   if (profile.startsWith("temporalDateInstant") || instantDate(path)) {
@@ -939,6 +945,10 @@ if (process.argv[1] === entry) {
           assert.throws(() => script.runInContext(ctx,{ timeout:1000 }), error =>
             Object.getPrototypeOf(error) === proto && error.message === concatStepMessage);
           assert.equal(new Script("returnCalls").runInContext(ctx,{ timeout:1000 }),1);
+        } else if (intlDurationTemporalSite(row.path)) {
+          assert.equal(preflightIntlDurationTemporal(ctx,row.path),true,row.path);
+          assert.equal(script.runInContext(ctx,{timeout:3000}),undefined,row.path);
+          assert.equal(traceIntlDurationTemporal(initialized(row),script,row.path),intlDurationTemporalCount(row.path),row.path);
         } else if (item.profile === "temporalClock") {
           observeClock(row,script,ctx,initialized(row));
         } else {
