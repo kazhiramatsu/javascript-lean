@@ -265,11 +265,12 @@ import { quotationPlan, quotationProfile } from "./regexp-quote.mjs";
 import { detached } from "./regexp-detached.mjs";
 import { traceIntlConstruction } from "./intl-construction.mjs";
 import { traceIntlTarget } from "./intl-target.mjs";
-import { intlOptionRoute, intlOptionMetadata, intlLocalePath } from "./intl-native.mjs";
+import { intlOptionRoute, intlOptionMetadata, intlLocalePath, intlPluralProfile } from "./intl-native.mjs";
 import { traceIntlOptions } from "./intl-options.mjs";
 import { traceIntlConversion } from "./intl-conversion.mjs";
 import { traceIntlReject } from "./intl-reject.mjs";
 import { traceIntlOrder } from "./intl-order.mjs";
+import { traceIntlOrderObserver } from "./intl-order-observer.mjs";
 import { traceIntlBrand } from "./intl-brand.mjs";
 import { searchPowers, requirePower } from "./search-power.mjs";
 import { publicationProfile, publicationPaths, publicationPath, validatePublication, observePublication } from "./eval-publication.mjs";
@@ -5435,8 +5436,16 @@ const modules = [
   "Test262TemporalZoneBagRun", "Test262TemporalZoneBagParseCall",
   "Test262TemporalZoneBagParseGroup", "Test262TemporalZoneBagRead", "Test262TemporalZoneBag",
   "Test262WordTableState", "Test262WordTable",
+  "ObjectIntlOrderObserver", "ObjectIntlOrderTrap", "ObjectIntlOrderConvert", "ObjectIntlOrderLog",
+  "Test262IntlOrderObserverRead", "Test262IntlOrderObserverRun", "Test262IntlOrderObserver",
+  "Test262CallableNumericMark", "Test262CallableNumeric", "Test262StringAtPrimitiveFunction",
+  "Test262StringAtPrimitiveValue", "Test262StringAtPrimitiveRun", "Test262StringAtPrimitiveRead",
+  "Test262StringAtPrimitive",
 ];
 const checks = [
+  "Test262StringAtPrimitiveAudit", "Test262StringAtPrimitiveBoundary",
+  "Test262StringAtPrimitiveOrdinary", "Test262StringAtPrimitiveWrong",
+  "Test262IntlOrderObserverTests",
   "Test262WordTableTests",
   "Test262TemporalZoneBagTests",
   "Test262LanguageWordsTests",
@@ -9282,6 +9291,8 @@ const profiles = {
   intlConversion: { phase: "positive", template: "IntlConversion" },
   intlReject: { phase: "positive", template: "IntlReject" },
   intlOrder: { phase: "positive", template: "IntlOrder", includes: ["compareArray.js"] },
+  intlOrderObserver: { phase: "positive", template: "IntlOrderObserver", includes: ["compareArray.js","temporalHelpers.js"] },
+  intlOrderObserverPlural: { phase: "positive", template: "IntlOrderObserverPlural", includes: ["compareArray.js","temporalHelpers.js"] },
   intlProperty: { phase: "positive", template: "IntlProperty", includes: ["propertyHelper.js"] },
   arrayPrepare: { phase: "positive", template: "ArrayPrepare" },
   regExpWide: { phase: "positive", template: "RegExpWide" },
@@ -9646,6 +9657,7 @@ const profiles = {
   stringArrayIndex: { phase: "positive", template: "StringArrayIndex" },
   stringIndexHooks: { phase: "positive", template: "StringIndexHooks" },
   stringContextReplace: { phase: "positive", template: "StringContextReplace" },
+  stringAtPrimitive: { phase: "positive", template: "StringAtPrimitive" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -10375,6 +10387,10 @@ function methodEdition(path) {
 }
 
 const intlFeaturePaths = new Map([
+  ["test/intl402/DateTimeFormat/constructor-options-order.js","intlOrderObserver"],
+  ["test/intl402/DurationFormat/constructor-options-order.js","intlOrderObserver"],
+  ["test/intl402/NumberFormat/constructor-option-read-order.js","intlOrderObserver"],
+  ["test/intl402/PluralRules/constructor-option-read-order.js","intlOrderObserverPlural"],
   ["test/intl402/ListFormat/constructor/constructor/options-order.js","intlOrder"],
   ["test/intl402/RelativeTimeFormat/constructor/constructor/options-order.js","intlOrder"],
   ["test/intl402/RelativeTimeFormat/constructor/constructor/options-throwing-getters.js","intlOrder"],
@@ -10477,11 +10493,21 @@ const intlFeaturePaths = new Map([
   ["test/intl402/PluralRules/undefined-newtarget-throws.js","intlConstructionHelper"],
 ]);
 const intlFeatureProfiles = new Set(intlFeaturePaths.values());
-const intlProfiles = new Set(["intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
+const intlProfiles = new Set(["intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
 
 function validateIntl(row,profile) {
   if (intlFeaturePaths.has(row.path) || intlFeatureProfiles.has(profile))
     assert.equal(intlFeaturePaths.get(row.path),profile,row.path);
+  if (profile === "intlOrderObserver") {
+    const features = {
+      DateTimeFormat:["Intl.DateTimeFormat-dayPeriod","Intl.DateTimeFormat-fractionalSecondDigits","Intl.DateTimeFormat-datetimestyle"],
+      DurationFormat:["Intl.DurationFormat"],
+      NumberFormat:["Intl.NumberFormat-unified","Intl.NumberFormat-v3"],
+    };
+    assert.deepEqual(row.features,features[row.path.split("/")[2]],row.path);
+    assert.deepEqual(row.flags,[],row.path);
+    return;
+  }
   if (profile === "intlReject") {
     const feature = "Intl." + row.path.split("/")[2];
     const big = row.path.endsWith("/options-getoptionsobject.js");
@@ -10682,6 +10708,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/String/prototype/at/index-non-numeric-argument-tointeger.js","stringAtPrimitive"],
   ["test/built-ins/String/prototype/replace/S15.5.4.11_A5_T1.js","stringContextReplace"],
   ["test/built-ins/String/prototype/indexOf/position-tointeger-toprimitive.js","stringIndexHooks"],
   ["test/built-ins/String/prototype/indexOf/searchstring-tostring-toprimitive.js","stringIndexHooks"],
@@ -11354,7 +11381,7 @@ export function route(row, profile) {
   if (asyncAtomicAgentProfile(profile) || asyncAtomicAgentFor(row.path)) return validateAsyncAtomicAgent(row,profile);
   if (temporalProfile(profile) || row.path.startsWith("test/built-ins/Temporal/") ||
       row.path.startsWith("test/built-ins/Date/prototype/toTemporalInstant/")) return temporalMetadata(row,profile);
-  if (intlOptionRoute(row.path) || ["intlOptionsPlural","intlOptionsLocale"].includes(profile)) return intlOptionMetadata(row,profile);
+  if (intlOptionRoute(row.path) || intlPluralProfile(profile) || profile === "intlOptionsLocale") return intlOptionMetadata(row,profile);
   if (intlProfiles.has(profile)) validateIntl(row,profile);
   if (profile === "resourceMetadata") {
     assert.ok(/^test\/built-ins\/(?:(?:(?:Async)?DisposableStack|SuppressedError)\/(?:name|length|prop-desc)|(?:Async)?DisposableStack\/prototype\/(?:adopt|defer|dispose|disposeAsync|move|use)\/(?:length|name|prop-desc))\.js$/.test(row.path),row.path);
@@ -12267,7 +12294,7 @@ export function observe({ row, source, profile }, harness) {
   assert.ok(!shadowFeature(profile) && !shadowRealmProfile(row.path), "ShadowRealm requires its isolated child");
   assert.ok(!immutableFeature(profile) && !typedImmutableProfile(row.path), "immutable buffers need their native runtime");
   assert.ok(!upsertProfile(profile) && !upsertPath(row.path), "upsert needs the separate native runtime");
-  assert.ok(!intlOptionRoute(row.path) && !["intlOptionsPlural","intlOptionsLocale"].includes(profile),
+  assert.ok(!intlOptionRoute(row.path) && !intlPluralProfile(profile) && profile !== "intlOptionsLocale",
     "special Intl option reads require a separate route");
   assert.ok(!temporalProfile(profile), "Temporal needs its own native runtime");
   assert.ok(!noDiagnostic.includes(row.path), row.path);
@@ -12532,6 +12559,7 @@ export function observe({ row, source, profile }, harness) {
         if (profile === "intlConversion") traceIntlConversion(realm(row,harness),script,row.path);
         if (profile === "intlReject") traceIntlReject(realm(row,harness),script,row.path);
         if (profile === "intlOrder") traceIntlOrder(realm(row,harness),script,row.path);
+        if (profile === "intlOrderObserver" || profile === "intlOrderObserverPlural") traceIntlOrderObserver(realm(row,harness),script,row.path);
         if (profile === "intlBrand") traceIntlBrand(realm(row,harness),script,row.path);
         verifyFlow?.(result);
         verifyLoop?.(result);
@@ -13062,7 +13090,7 @@ export async function prove(work, worker = 0, onProgress = () => {}, jobs = 1) {
 const usesCache = c => isReuse(c.profile) || isOnce(c.profile);
 
 export function ordinaryScript(c) {
-  return !intlOptionRoute(c.row.path) && !["intlOptionsPlural","intlOptionsLocale"].includes(c.profile) &&
+  return !intlOptionRoute(c.row.path) && !intlPluralProfile(c.profile) && c.profile !== "intlOptionsLocale" &&
     c.profile !== "shadowGlobalsConfig" && c.row.path !== shadowConfigPath &&
     c.profile !== "shadowGlobalsOrdinary" && c.row.path !== shadowOrdinaryPath &&
     c.profile !== "shadowExport" && c.row.path !== shadowExportPath &&
@@ -13104,7 +13132,7 @@ function compareCases(work, diagnose = false) {
   const iteratorConcat = observeConcat(work.cases.filter(c => concatProfile(c.profile)), work.inventory.harness);
   const shadowRealm = observeShadow(work.cases.filter(c => shadowFeature(c.profile)),work.inventory.harness);
   const immutable = observeImmutable(work.cases.filter(c => immutableFeature(c.profile)),work.inventory.harness);
-  const intlPlural = observeIntlPlural(work.cases.filter(c => c.profile === "intlOptionsPlural"),work.inventory.harness);
+  const intlPlural = observeIntlPlural(work.cases.filter(c => intlPluralProfile(c.profile)),work.inventory.harness);
   const upsert = observeUpsert(work.cases.filter(c => upsertProfile(c.profile)), work.inventory.harness);
   const temporal = observeTemporal(work.cases.filter(c => temporalProfile(c.profile)), work.inventory.harness);
   let observations = asyncObservations + moduleObservations + dormantObservations +

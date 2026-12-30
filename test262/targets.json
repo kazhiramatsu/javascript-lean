@@ -52191,5 +52191,16 @@
   ],
   "wordTable": [
     "test/language/reserved-words/unreserved-words.js"
+  ],
+  "intlOrderObserver": [
+    "test/intl402/DateTimeFormat/constructor-options-order.js",
+    "test/intl402/DurationFormat/constructor-options-order.js",
+    "test/intl402/NumberFormat/constructor-option-read-order.js"
+  ],
+  "intlOrderObserverPlural": [
+    "test/intl402/PluralRules/constructor-option-read-order.js"
+  ],
+  "stringAtPrimitive": [
+    "test/built-ins/String/prototype/at/index-non-numeric-argument-tointeger.js"
   ]
 }

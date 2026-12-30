@@ -33,6 +33,7 @@ import Test262StringMethodProbe
 import Test262StringArrayIndex
 import Test262StringIndexHooks
 import Test262StringContextReplace
+import Test262StringAtPrimitive
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -251,6 +252,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := StringContextReplace.lexAll body | none
     let p ← StringContextReplace.parse ts
     guard (StringContextReplace.check p)
+    return kind
+  | ["stringAtPrimitive"] => do
+    guard (headerOK header)
+    let .ok ts := StringAtPrimitive.lexAll body | none
+    let p ← StringAtPrimitive.parse ts
+    guard (StringAtPrimitive.check p)
     return kind
   | _ => none
 
