@@ -29,9 +29,11 @@ def summaryAndTools:
   and .emoji17 == .summary.emoji17 and .emoji17 == {node:"v26.15.1",files:5,observations:10}
   and .emoji17.files == .profiles.emojiSetsNew.files
   and .emoji17.observations == .profiles.emojiSetsNew.variants
-  and .summary.localeAvailability == {files:10,variants:20}
-  and .summary.localeAvailability.files == (.profiles.intlAvailable.files + .profiles.intlAvailableHelper.files)
-  and .summary.localeAvailability.variants == (.profiles.intlAvailable.variants + .profiles.intlAvailableHelper.variants)
+  and .summary.localeAvailability == {files:15,variants:30}
+  and .summary.localeAvailability.files == (.profiles.intlAvailable.files + .profiles.intlAvailableHelper.files +
+    .profiles.intlSupportedShape.files + .profiles.intlSupportedSpecific.files)
+  and .summary.localeAvailability.variants == (.profiles.intlAvailable.variants + .profiles.intlAvailableHelper.variants +
+    .profiles.intlSupportedShape.variants + .profiles.intlSupportedSpecific.variants)
   and .intlPlural == .summary.intlPlural and .intlPlural == {node:"v26.15.1",files:3,observations:6}
   and ([.proofs[] | select(.profile == "intlResultOrderNotation" and .modes == ["sloppy","strict"]) | [.path,.sha256]] ==
     [["test/intl402/PluralRules/prototype/resolvedOptions/order.js","4a1fdc7882dc039108fdf5c45ed8bed9ab0b78cf5ac58c56b91dd4b29ac1ca58"]])
@@ -820,6 +822,7 @@ def classesAndIterators:
   and .profiles.temporalDurationEvents.files >= 2 and .profiles.temporalDurationEvents.variants == 2 * .profiles.temporalDurationEvents.files
   and .profiles.temporalDifferenceEvents.files >= 12 and .profiles.temporalDifferenceEvents.variants == 2 * .profiles.temporalDifferenceEvents.files
   and .profiles.temporalComposeEvents.files >= 7 and .profiles.temporalComposeEvents.variants == 2 * .profiles.temporalComposeEvents.files
+  and .profiles.temporalZonedEvents.files >= 4 and .profiles.temporalZonedEvents.variants == 2 * .profiles.temporalZonedEvents.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
   and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
   and .profiles.temporalPrecisionHelper.files >= 111 and .profiles.temporalPrecisionHelper.variants == 2 * .profiles.temporalPrecisionHelper.files
@@ -1118,6 +1121,8 @@ def regularExpressionsAndScopes:
   and .profiles.scriptReceiverDynamic.files >= 3 and .profiles.scriptReceiverDynamic.variants == 2 * .profiles.scriptReceiverDynamic.files
   and .profiles.annexEscape.files >= 13 and .profiles.annexEscape.variants == 2 * .profiles.annexEscape.files
   and .profiles.annexEscapeScalar.files >= 4 and .profiles.annexEscapeScalar.variants == 2 * .profiles.annexEscapeScalar.files
+  and .profiles.annexEscapeSurface.files >= 2 and .profiles.annexEscapeSurface.variants == 2 * .profiles.annexEscapeSurface.files
+  and .profiles.annexEscapeSurfaceProperty.files >= 2 and .profiles.annexEscapeSurfaceProperty.variants == .profiles.annexEscapeSurfaceProperty.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -1326,6 +1331,8 @@ def functionsAndEnvironments:
   and .profiles.intlDateErrors.files >= 4 and .profiles.intlDateErrors.variants == 2 * .profiles.intlDateErrors.files
   and .profiles.intlAvailable.files >= 8 and .profiles.intlAvailable.variants == 2 * .profiles.intlAvailable.files
   and .profiles.intlAvailableHelper.files >= 2 and .profiles.intlAvailableHelper.variants == 2 * .profiles.intlAvailableHelper.files
+  and .profiles.intlSupportedShape.files >= 3 and .profiles.intlSupportedShape.variants == 2 * .profiles.intlSupportedShape.files
+  and .profiles.intlSupportedSpecific.files >= 2 and .profiles.intlSupportedSpecific.variants == 2 * .profiles.intlSupportedSpecific.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files

@@ -3,6 +3,7 @@
 // Use traceIntlAvailable in a second clean realm to bind actual arguments.
 import assert from "node:assert/strict";
 import { checkIntlArray, intlServices } from "./intl-supported-lists.mjs";
+import { supportShapeProfile } from "./intl-supported-shape.mjs";
 import { resolveLocale } from "./intl-supported-default.mjs";
 
 const direct = new Map([
@@ -24,14 +25,17 @@ const excluded = "zxx";
 export function availabilityProfile(path) {
   if (direct.has(path)) return "intlAvailable";
   if (path === single || path === both) return "intlAvailableHelper";
+  return supportShapeProfile(path);
 }
 
 export function availabilityMetadata(row,profile) {
   const {path} = row;
   assert.equal(availabilityProfile(path),profile,path);
-  const service = direct.get(path);
+  const service = direct.get(path) ?? path.split("/")[2];
   const feature = ["DurationFormat","ListFormat","RelativeTimeFormat","Segmenter"].includes(service);
-  const includes = profile === "intlAvailableHelper" ? ["testIntl.js"] : [];
+  const includes = profile === "intlAvailableHelper" ? ["testIntl.js"] :
+    profile === "intlSupportedShape" ? ["propertyHelper.js"] :
+    profile === "intlSupportedSpecific" ? ["compareArray.js"] : [];
   assert.deepEqual([row.phase,row.type,row.features,row.includes,row.flags,row.modes,row.harness],
     ["positive",null,feature ? ["Intl." + service] : [],includes,[],["sloppy","strict"],
       ["assert.js","sta.js",...includes]],path);

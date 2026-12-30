@@ -53487,5 +53487,28 @@
     "test/annexB/built-ins/escape/argument_types.js",
     "test/annexB/built-ins/unescape/argument_bigint.js",
     "test/annexB/built-ins/unescape/argument_types.js"
+  ],
+  "annexEscapeSurface": [
+    "test/annexB/built-ins/escape/not-a-constructor.js",
+    "test/annexB/built-ins/unescape/not-a-constructor.js"
+  ],
+  "annexEscapeSurfaceProperty": [
+    "test/annexB/built-ins/escape/prop-desc.js",
+    "test/annexB/built-ins/unescape/prop-desc.js"
+  ],
+  "intlSupportedShape": [
+    "test/intl402/ListFormat/constructor/supportedLocalesOf/result-type.js",
+    "test/intl402/RelativeTimeFormat/constructor/supportedLocalesOf/result-type.js",
+    "test/intl402/Segmenter/constructor/supportedLocalesOf/result-type.js"
+  ],
+  "intlSupportedSpecific": [
+    "test/intl402/DurationFormat/supportedLocalesOf/locales-specific.js",
+    "test/intl402/Segmenter/constructor/supportedLocalesOf/locales-specific.js"
+  ],
+  "temporalZonedEvents": [
+    "test/built-ins/Temporal/ZonedDateTime/compare/order-of-operations.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/equals/order-of-operations.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/getTimeZoneTransition/order-of-operations.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/round/order-of-operations.js"
   ]
 }
