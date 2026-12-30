@@ -2,6 +2,7 @@ import test from "node:test";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
+import { linePlan } from "./regexp-line.mjs";
 import { requireAssertionHelpers } from "./harness-self.mjs";
 import { emojiProfile } from "./emoji-sets.mjs";
 import { fallbackRealm, intlFallbackMetadata } from "./intl-fallback.mjs";
@@ -34,6 +35,31 @@ import { typedIntegrityMetadata, typedIntegrityPlan } from "./typed-integrity.mj
 import { compileProfile, constructorScript } from "./constructor-scripts.mjs";
 import { graph, outcomeGraph } from "./graph.mjs";
 import { differences, explorer, historyTable, moduleTable, sourcePages } from "./publish.mjs";
+
+test("the RegExp escape table cannot run with a changed host or script", () => {
+  const profile = "regExpLineTable", path = "test/staging/sm/RegExp/7.8.5-01.js";
+  const row = {path,sha256:"27405204de9ff6ee731c75ffffc913d2c7c9641bf1a5c99dde4a11b97425ff43",
+    features:[],flags:[],includes:[],harness:["assert.js","sta.js"],
+    modes:["sloppy","strict"],phase:"positive",type:null};
+  route(row,profile);
+  const fake = new Map([["assert.js",""],["sta.js",""]]);
+  assert.throws(()=>linePlan(row,profile,"",fake),{name:"AssertionError"});
+  assert.throws(()=>linePlan({...row,sha256:sha256("")},profile,"",fake),{name:"AssertionError"});
+  assert.throws(()=>linePlan({...row,harness:[]},profile,"",fake),{name:"AssertionError"});
+  assert.throws(()=>route({...row,features:["Reflect"]},profile));
+});
+
+test("array assertion clients require compareArray.js and the exact feature set", () => {
+  const profile = "harnessArray", path = "test/harness/compare-array-message.js";
+  const row = {path,sha256:"d1a4ca5cd9c76420131acbeff537af6680295a30fa1294e85db259143b5d0f47",
+    features:["BigInt","Symbol"],flags:[],includes:["compareArray.js"],
+    harness:["assert.js","sta.js","compareArray.js"],modes:["sloppy","strict"],phase:"positive",type:null};
+  route(row,profile);
+  for (const change of [{sha256:""},{modes:["strict"]},{features:["Symbol"]},
+    {harness:["assert.js","sta.js"]},{includes:[]},{path:"test/harness/compare-array-symbol.js"}])
+    assert.throws(()=>route({...row,...change},profile));
+  assert.throws(()=>observe({row,source:"assert.compareArray([],[]);",profile},new Map()));
+});
 
 test("harness self-tests bind both helpers, the original and the required modes", () => {
   const profile = "harnessSelf", path = "test/harness/assert-notsamevalue-tostring.js";

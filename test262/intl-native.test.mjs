@@ -46,6 +46,19 @@ test("catalog differences stay separate and freshness needs no locale premise", 
   assert.throws(()=>coverage(inventory,[{...specific,profile:fresh.profile}]));
 });
 
+test("derived sort compares the same locale settings in both modes", () => {
+  const path = "test/intl402/Collator/subclassing.js", profile = "intlSubclassMethod";
+  const sha256 = "bb2eba0cf6ef95b50b62e5517749ca975a5c022103f7bb436fa659f15d51d6ff";
+  const row = {path,sha256,flags:[],features:[],includes:["compareArray.js"],
+    harness:["assert.js","sta.js","compareArray.js"],phase:"positive",type:null,modes:["sloppy","strict"]};
+  route(row,profile);
+  const inventory = {files:new Map([[path,row]]),read:()=>"/*---*/0;"};
+  const evidence = {path,profile,sha256,modes:row.modes};
+  assert.deepEqual(coverage(inventory,[evidence]).summary.subclassData,{files:1,variants:2});
+  assert.throws(()=>coverage(inventory,[{...evidence,profile:"intlSubclassCompare"}]));
+  assert.throws(()=>route({...row,includes:[]},profile));
+});
+
 test("subclass result stability excludes the structural Locale check", () => {
   for (const [service,sha256] of [
     ["Locale","8fcd38fa11710ee9f989e20073c352c2c2b916c0b50cea078a6b56c1addb146c"],
