@@ -51907,6 +51907,11 @@
     "test/built-ins/String/prototype/split/transferred-to-custom.js"
   ],
   "whiteScript": [
+    "test/language/line-terminators/between-tokens-cr.js",
+    "test/language/line-terminators/between-tokens-lf.js",
+    "test/language/line-terminators/between-tokens-ls.js",
+    "test/language/line-terminators/between-tokens-ps.js",
+    "test/language/line-terminators/comment-multi-cr.js",
     "test/language/white-space/S7.2_A2.1_T2.js",
     "test/language/white-space/S7.2_A2.2_T2.js",
     "test/language/white-space/S7.2_A2.3_T2.js",
@@ -51929,6 +51934,7 @@
     "test/language/white-space/between-vertical-tab.js"
   ],
   "whiteScriptEval": [
+    "test/language/line-terminators/S7.3_A5.4.js",
     "test/language/white-space/comment-multi-form-feed.js",
     "test/language/white-space/comment-multi-horizontal-tab.js",
     "test/language/white-space/comment-multi-nbsp.js",
@@ -52228,5 +52234,22 @@
     "test/language/reserved-words/ident-name-reserved-word-literal-memberexpr-str.js",
     "test/language/reserved-words/ident-name-reserved-word-literal-memberexpr.js",
     "test/language/reserved-words/ident-name-reserved-word-literal-prop-name.js"
+  ],
+  "lineBreaks": [
+    "test/language/comments/S7.4_A1_T2.js",
+    "test/language/comments/S7.4_A4_T2.js",
+    "test/language/comments/S7.4_A4_T3.js",
+    "test/language/comments/S7.4_A4_T5.js",
+    "test/language/comments/S7.4_A4_T6.js",
+    "test/language/comments/S7.4_A4_T7.js",
+    "test/language/comments/mongolian-vowel-separator-multi.js",
+    "test/language/comments/mongolian-vowel-separator-single.js",
+    "test/language/comments/multi-line-asi-carriage-return.js",
+    "test/language/comments/multi-line-asi-line-feed.js",
+    "test/language/comments/multi-line-asi-line-separator.js",
+    "test/language/comments/multi-line-asi-paragraph-separator.js",
+    "test/language/line-terminators/7.3-15.js",
+    "test/language/line-terminators/7.3-5.js",
+    "test/language/line-terminators/7.3-6.js"
   ]
 }

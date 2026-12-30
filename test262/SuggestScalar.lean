@@ -44,6 +44,7 @@ import Test262DirectiveEval
 import Test262LanguageWords
 import Test262WordTable
 import Test262IdentifierProps
+import Test262LineBreaks
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -526,6 +527,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IdentifierProps.lex body | none
     let p ← IdentifierProps.parse ts
     guard (IdentifierProps.approved p)
+    return kind
+  | ["lineBreaks"] => do
+    guard (headerOK header)
+    let .ok ts := LineBreaks.lex body | none
+    let p ← LineBreaks.parse ts
+    guard (LineBreaks.approved p)
     return kind
   | _ => none
 
