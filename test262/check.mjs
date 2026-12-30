@@ -73,6 +73,7 @@ import { optionalSite } from "./temporal-optional.mjs";
 import { targetSite } from "./temporal-target.mjs";
 import { timeRetrySite } from "./temporal-time-retry.mjs";
 import { transferSite } from "./temporal-transfer.mjs";
+import { zoneBagSite } from "./temporal-zone-bag.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -5426,8 +5427,17 @@ const modules = [
   "Test262IntlOrderSyntax", "Test262IntlOrderRead", "Test262IntlOrderRun", "Test262IntlOrder",
   "Test262StringContextReplaceExec", "Test262StringContextReplaceRun",
   "Test262StringContextReplaceRead", "Test262StringContextReplace",
+  "Test262LanguageWordsLex", "Test262LanguageWordsCells", "Test262LanguageWordsProgram",
+  "Test262LanguageWords",
+  "Test262TemporalZoneBagFields", "Test262TemporalZoneBagReadFields",
+  "Test262TemporalZoneBagSyntax", "Test262TemporalZoneBagRealm", "Test262TemporalZoneBagSource",
+  "Test262TemporalZoneBagResult", "Test262TemporalZoneBagOutcome", "Test262TemporalZoneBagInvoke",
+  "Test262TemporalZoneBagRun", "Test262TemporalZoneBagParseCall",
+  "Test262TemporalZoneBagParseGroup", "Test262TemporalZoneBagRead", "Test262TemporalZoneBag",
 ];
 const checks = [
+  "Test262TemporalZoneBagTests",
+  "Test262LanguageWordsTests",
   "Test262StringContextReplaceAudit", "Test262StringContextReplaceBoundary",
   "Test262StringContextReplaceOrdinary", "Test262StringContextReplaceWrong",
   "Test262IntlOrderTests",
@@ -8145,6 +8155,8 @@ const profiles = {
   directive: { phase: "positive", template: "Directive" },
   directiveWrite: { phase: "positive", template: "DirectiveWrite" },
   directiveEval: { phase: "positive", template: "DirectiveEval" },
+  languageWords: { phase: "positive", template: "LanguageWords" },
+  languageWordsSloppy: { phase: "positive", template: "LanguageWordsSloppy" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -8800,6 +8812,7 @@ const profiles = {
   temporalTimeRetryHelper: { phase: "positive", template: "TemporalTimeRetryHelper", includes: ["temporalHelpers.js"] },
   temporalTimeRetry: { phase: "positive", template: "TemporalTimeRetry" },
   temporalTransfer: { phase: "positive", template: "TemporalTransfer" },
+  temporalZoneBag: { phase: "positive", template: "TemporalZoneBag" },
   temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
   temporalPrecisionCompare: { phase: "positive", template: "TemporalPrecisionCompare", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
@@ -13662,6 +13675,7 @@ export function selectorFor(kind) {
   if (kind === "temporalTarget" || kind === "temporalTargetHelper") return "test262/SuggestPrecision.lean";
   if (kind === "temporalTimeRetry" || kind === "temporalTimeRetryHelper") return "test262/SuggestPrecision.lean";
   if (kind === "temporalTransfer") return "test262/SuggestPrecision.lean";
+  if (kind === "temporalZoneBag") return "test262/SuggestPrecision.lean";
   if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPrecisionCompare" || kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
@@ -13689,6 +13703,7 @@ export function selectorFor(kind) {
   if (kind === "directive") return "test262/SuggestScalar.lean";
   if (kind === "directiveWrite") return "test262/SuggestScalar.lean";
   if (["directiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
+  if (["languageWords","languageWordsSloppy"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";
@@ -15976,6 +15991,12 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     }
     if (transferSite(row.path)) {
       const {profile} = transferSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (zoneBagSite(row.path)) {
+      const {profile} = zoneBagSite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;
