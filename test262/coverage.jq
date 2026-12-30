@@ -1464,6 +1464,7 @@ def functionsAndEnvironments:
   and .profiles.intlPreference.files >= 1 and .profiles.intlPreference.variants == 2 * .profiles.intlPreference.files
   and .profiles.intlPreferenceFeature.files >= 3 and .profiles.intlPreferenceFeature.variants == 2 * .profiles.intlPreferenceFeature.files
   and .profiles.intlLanguageId.files >= 6 and .profiles.intlLanguageId.variants == 2 * .profiles.intlLanguageId.files
+  and .profiles.intlTagOrder.files >= 5 and .profiles.intlTagOrder.variants == 2 * .profiles.intlTagOrder.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files

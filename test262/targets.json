@@ -54248,5 +54248,12 @@
   ],
   "regExpMatchEvents": [
     "test/staging/sm/RegExp/match-trace.js"
+  ],
+  "intlTagOrder": [
+    "test/intl402/Intl/getCanonicalLocales/canonicalized-unicode-ext-seq.js",
+    "test/intl402/Intl/getCanonicalLocales/grandfathered.js",
+    "test/intl402/Intl/getCanonicalLocales/non-iana-canon.js",
+    "test/intl402/Locale/constructor-tag.js",
+    "test/intl402/Locale/constructor-unicode-ext-valid.js"
   ]
 }

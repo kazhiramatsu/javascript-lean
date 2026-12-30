@@ -297,6 +297,11 @@ const source = `
         enumerable:d.enumerable, configurable:d.configurable, brandError};
     })
   \`).runInContext(context);
+  const aliasSpellings = new Script(\`["und-u-tz-est","und-u-rg-lud","und-LU-u-sd-lud","und-u-ka-yes"]
+    .map(id => {
+      try { return [id,Intl.getCanonicalLocales(id)[0],new Intl.Locale(id).toString()]; }
+      catch (e) { return [id,e.constructor.name]; }
+    })\`).runInContext(context);
   const localeInfo = new Script(\`
     ["getCalendars","getHourCycles","getWeekInfo","getTextInfo","getCollations","getNumberingSystems","getTimeZones"].map(name => {
       const d = Object.getOwnPropertyDescriptor(Intl.Locale.prototype,name);
@@ -460,7 +465,7 @@ const source = `
         stack:shape(d), ownStack:shape(own) };
     })()\`).runInContext(context),
     unicode:process.versions.unicode, emoji17:(${emojiProperties.toString()})(),
-    calls, temporalIsolation, calendarPaths, overlappingSlice, iterator, substitutions, regExpPairs, regExpSets, argumentIterators, localeProperties, localeInfo, calendars, node: process.versions.node, v8: process.versions.v8, temporal, module: parses("export {};"),
+    calls, temporalIsolation, calendarPaths, overlappingSlice, iterator, substitutions, regExpPairs, regExpSets, argumentIterators, localeProperties, localeInfo, aliasSpellings, calendars, node: process.versions.node, v8: process.versions.v8, temporal, module: parses("export {};"),
     deferred: parses('import defer * as ns from "./dep.js";'),
     source: parses('import source value from "./dep.js";')
     }));

@@ -221,6 +221,7 @@ const groups = {
   ReplayIntlUnicodeKeys: ["IntlUnicodeKeys","IntlUnicodeKeysDifference"],
   ReplayIntlPreference: ["IntlPreference","IntlPreferenceFeature"],
   ReplayIntlLanguageId: ["IntlLanguageId"],
+  ReplayIntlTagOrder: ["IntlTagOrder"],
   ReplayIntl: ["IntlBound", "IntlBuiltinHelper", "IntlParent", "IntlBuiltin", "IntlBrand", "IntlGetter", "IntlSurface", "IntlProperty"],
   ReplayTemporalNow: ["TemporalClock", "TemporalRegion", "TemporalOverride", "TemporalZoneWrong", "TemporalZone", "TemporalNow"],
   ReplayTemporalDay: ["TemporalDay"],
