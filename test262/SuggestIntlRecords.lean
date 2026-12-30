@@ -66,6 +66,8 @@ import Test262IntlPluralProperties
 import Test262IntlPluralData
 import Test262IntlPluralFrench
 import Test262IntlLocaleConvert
+import Test262IntlLocaleDirection
+import Test262IntlLocaleGetterOrder
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -558,6 +560,24 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlLocaleConvert.lexAll body | none
     let xs ← IntlLocaleConvert.parse ts
     guard (IntlLocaleConvert.verify xs)
+    return kind
+  | ["intlLocaleDirection"] => do
+    guard (headerOK header)
+    let .ok ts := IntlLocaleDirection.lexAll body | none
+    let xs ← IntlLocaleDirection.parse ts
+    guard (IntlLocaleDirection.verify false xs)
+    return kind
+  | ["intlLocaleDirectionDifference"] => do
+    guard (headerOK header)
+    let .ok ts := IntlLocaleDirection.lexAll body | none
+    let xs ← IntlLocaleDirection.parse ts
+    guard (IntlLocaleDirection.verify true xs)
+    return kind
+  | ["intlLocaleGetterOrder"] => do
+    guard (headerOK header)
+    let .ok ts := IntlLocaleGetterOrder.lexAll body | none
+    let xs ← IntlLocaleGetterOrder.parse ts
+    guard (IntlLocaleGetterOrder.verify xs)
     return kind
   | ["intlIgnored"] => do
     guard (headerOK header)

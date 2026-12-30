@@ -12,8 +12,9 @@ export const intlResultOrderPath = "test/intl402/PluralRules/prototype/resolvedO
 export const intlEmptyPluralPath = "test/intl402/PluralRules/default-options-object-prototype.js";
 export const intlPluralProfile = p => p === "intlPluralFrench" || p === "intlPluralProperties" || p === "intlPluralNotation" || p === "intlEmptyOptionsPlural" || p === "intlResultOrderNotation" || p === "intlOptionsPlural" || p === "intlOrderObserverPlural";
 export const intlPluralPath = "test/intl402/PluralRules/constructor-options-throwing-getters.js";
+export const intlGetterOrderPath = "test/intl402/Locale/constructor-getter-order.js";
 export const intlVariantsPath = "test/intl402/Locale/constructor-options-variants-invalid.js";
-export const kernelLocale = p => p === "intlOptionsLocale" || p === "intlLocaleRangeVariants";
+export const kernelLocale = p => p === "intlLocaleGetterOrder" || p === "intlOptionsLocale" || p === "intlLocaleRangeVariants";
 export const intlLocalePath = "test/intl402/Locale/constructor-options-throwing-getters.js";
 
 export function intlOptionRoute(path) {
@@ -24,6 +25,7 @@ export function intlOptionRoute(path) {
   if (path === intlResultOrderPath) return "intlResultOrderNotation";
   if (path === intlPluralOrderPath) return "intlOrderObserverPlural";
   if (path === intlPluralPath) return "intlOptionsPlural";
+  if (path === intlGetterOrderPath) return "intlLocaleGetterOrder";
   if (path === intlVariantsPath) return "intlLocaleRangeVariants";
   if (path === intlLocalePath) return "intlOptionsLocale";
 }
@@ -32,6 +34,13 @@ export function intlOptionMetadata(row,profile) {
   const route = intlOptionRoute(row.path);
   assert.ok(route,row.path);
   assert.equal(profile,route,row.path);
+  if (row.path === intlGetterOrderPath) {
+    assert.equal(row.sha256,"ee7935bd44614b4c2095766bfc328b02c28264e04ac036bc6d93223db32b8044",row.path);
+    assert.deepEqual([row.phase,row.type,row.modes,row.flags,row.features,row.includes,row.harness],
+      ["positive",null,["sloppy","strict"],[],["Intl.Locale"],["compareArray.js"],
+        ["assert.js","sta.js","compareArray.js"]],row.path);
+    return;
+  }
   if (intlPluralNotationSite(row.path)) return intlPluralNotationMetadata(row,profile);
   if (intlPluralPropertiesSite(row.path)) return intlPluralPropertiesMetadata(row,profile);
   if (intlPluralFrenchSite(row.path)) return intlPluralFrenchMetadata(row,profile);

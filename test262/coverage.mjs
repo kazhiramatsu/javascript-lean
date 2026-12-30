@@ -50,6 +50,7 @@ import { intlSegmentOffsetSite, intlSegmentOffsetMetadata } from "./intl-segment
 import { intlSegmentStringSite, intlSegmentStringMetadata } from "./intl-segment-string.mjs";
 import { intlPluralFrenchSite, intlPluralFrenchMetadata } from "./intl-plural-french.mjs";
 import { intlPluralDataSite, intlPluralDataMetadata } from "./intl-plural-data.mjs";
+import { intlLocaleDirectionSite, intlLocaleDirectionMetadata } from "./intl-locale-direction.mjs";
 import { intlDurationDigitalSite, intlDurationDigitalMetadata } from "./intl-duration-digital.mjs";
 import { numeralSite, numeralMetadata } from "./intl-numeral.mjs";
 import { catalogNumbers } from "./intl-catalog-numbers.mjs";
@@ -63,6 +64,7 @@ import { intlUnicodeKeysSite, unicodeAliasDifference, intlUnicodeKeysMetadata } 
 import { intlDurationMixedSite, intlDurationMixedMetadata } from "./intl-duration-mixed.mjs";
 import { intlPluralBigIntDifferenceSite, intlPluralBigIntDifferenceMetadata, intlPluralSpecialSite, intlPluralSpecialMetadata } from "./intl-plural-exact.mjs";
 import { intlPluralDecimalDifferenceSite, intlPluralDecimalDifferenceMetadata } from "./intl-plural-decimal-difference.mjs";
+import { intlLocaleDirectionDifferenceSite, intlLocaleDirectionDifferenceMetadata } from "./intl-locale-direction.mjs";
 import { intlDurationSplitSite, intlDurationSplitMetadata } from "./intl-duration-split.mjs";
 import { intlDurationPrecisionSite, intlDurationPrecisionMetadata } from "./intl-duration-clock.mjs";
 import { intlDurationSeparatorSite, intlDurationSeparatorMetadata } from "./intl-duration-digital.mjs";
@@ -91,7 +93,7 @@ import { emptyEraConflict, validateEmptyEra } from "./temporal-era-validation.mj
 import { calendarFallbackSite, fallbackConflict, validateCalendarFallback } from "./temporal-calendar-fallback.mjs";
 import { wideDuration, validateWideDuration } from "./temporal-duration-limit.mjs";
 import { concatProfile, concatPath, concatMetadata, concatStepPath, validateConcatStep } from "./iterator-concat.mjs";
-import { intlOptionRoute, intlOptionMetadata, intlLocalePath, intlVariantsPath, kernelLocale, intlPluralProfile } from "./intl-native.mjs";
+import { intlOptionRoute, intlOptionMetadata, intlLocalePath, intlVariantsPath, intlGetterOrderPath, kernelLocale, intlPluralProfile } from "./intl-native.mjs";
 import { shadowConfigPath, validateShadowConfig, shadowOrdinaryPath, validateShadowOrdinary } from "./shadow-ordinary.mjs";
 import { shadowExportPath, validateShadowExport } from "./shadow-export.mjs";
 import { shadowFeature, shadowRealmProfile, shadowRealmMetadata, shadowNode, shadowFlag } from "./shadow-runtime.mjs";
@@ -320,6 +322,8 @@ export function differenceMetadata(row,profile) {
     intlPluralBigIntDifferenceMetadata(row,profile);
   } else if (profile === "intlPluralDecimalDifference") {
     intlPluralDecimalDifferenceMetadata(row,profile);
+  } else if (profile === "intlLocaleDirectionDifference") {
+    intlLocaleDirectionDifferenceMetadata(row,profile);
   } else if (profile === "intlDurationSplit") {
     intlDurationSplitMetadata(row,profile);
   } else if (profile === "intlDurationPrecision") {
@@ -408,6 +412,7 @@ const measuredProfiles = [
   [intlSegmentStringSite, ["intlSegmentString"], intlSegmentStringMetadata, "segmentStringData"],
   [intlPluralFrenchSite, ["intlPluralFrench"], intlPluralFrenchMetadata, "pluralFrench"],
   [intlPluralDataSite, ["intlPluralData","intlPluralDataRange"], intlPluralDataMetadata, "pluralData"],
+  [intlLocaleDirectionSite, ["intlLocaleDirection"], intlLocaleDirectionMetadata, "localeDirection"],
   [intlDurationDigitalSite, ["intlDurationDigital"], intlDurationDigitalMetadata, "durationDigital"],
   [numeralSite, ["intlNumeral"], numeralMetadata, "numeralData"],
   [catalogDisplaySite, ["intlCatalogDisplayHelper"], catalogDisplayMetadata, "catalogData"],
@@ -481,6 +486,10 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     if (intlPluralDecimalDifferenceSite(row.path) || proof.profile === "intlPluralDecimalDifference") {
       intlPluralDecimalDifferenceMetadata(row,proof.profile);
       assert.ok(separate.includes(proof),"intlPluralDecimalDifference disagreement " + row.path);
+    }
+    if (intlLocaleDirectionDifferenceSite(row.path) || proof.profile === "intlLocaleDirectionDifference") {
+      intlLocaleDirectionDifferenceMetadata(row,proof.profile);
+      assert.ok(separate.includes(proof),"intlLocaleDirectionDifference disagreement " + row.path);
     }
     if (intlDurationSplitSite(row.path) || proof.profile === "intlDurationSplit") {
       intlDurationSplitMetadata(row,proof.profile);
@@ -580,7 +589,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
       validateCycle(row,proof.dependencies);
     } else if (row.path === rejectedClosePath) {
       rejectMetadata(row,proof.profile);
-    } else if (row.path === intlLocalePath || row.path === intlVariantsPath) {
+    } else if (row.path === intlGetterOrderPath || row.path === intlLocalePath || row.path === intlVariantsPath) {
       intlOptionMetadata(row,proof.profile);
     } else if (row.path === shadowConfigPath) {
       validateShadowConfig(row,proof.profile);

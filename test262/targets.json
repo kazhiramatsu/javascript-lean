@@ -50129,6 +50129,7 @@
   "promiseDictionaryRecordsArray": [],
   "promiseDictionaryProperties": [],
   "intlOptionsLocale": [],
+  "intlLocaleGetterOrder": [],
   "intlLocaleRangeVariants": [],
   "mathSumClose": [],
   "generatorResource": [
@@ -55043,6 +55044,7 @@
   ],
   "intlPluralBigIntDifference": [],
   "intlPluralDecimalDifference": [],
+  "intlLocaleDirectionDifference": [],
   "intlDurationSplit": [],
   "smStrictFormals": [
     "test/staging/sm/strict/13.1.js",
@@ -56041,5 +56043,15 @@
   "smSuperSelect": [
     "test/staging/sm/class/superPropBasicNew.js",
     "test/staging/sm/class/superPropProtoChanges.js"
+  ],
+  "regExpEvalInvalid": [
+    "test/built-ins/RegExp/S15.10.4.1_A5_T3.js"
+  ],
+  "regExpEvalMath": [
+    "test/built-ins/RegExp/S15.10.4.1_A8_T11.js"
+  ],
+  "intlLocaleDirection": [
+    "test/intl402/Locale/prototype/getTextInfo/script-subtag-present.js",
+    "test/intl402/Locale/prototype/maximize/language-subtag-with-more-than-three-letters.js"
   ]
 }
