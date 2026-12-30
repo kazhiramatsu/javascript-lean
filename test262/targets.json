@@ -52996,5 +52996,22 @@
     "test/language/expressions/class/constructor-this-tdz-during-initializers.js",
     "test/language/statements/class/definition/this-access-restriction.js",
     "test/language/statements/class/definition/this-check-ordering.js"
+  ],
+  "intlFallback": [
+    "test/intl402/DateTimeFormat/intl-legacy-constructed-symbol-on-unwrap.js",
+    "test/intl402/DateTimeFormat/intl-legacy-constructed-symbol.js",
+    "test/intl402/FallbackSymbol/description.js",
+    "test/intl402/NumberFormat/intl-legacy-constructed-symbol-on-unwrap.js",
+    "test/intl402/NumberFormat/intl-legacy-constructed-symbol.js"
+  ],
+  "intlFallbackProperty": [
+    "test/intl402/DateTimeFormat/intl-legacy-constructed-symbol-property.js",
+    "test/intl402/NumberFormat/intl-legacy-constructed-symbol-property.js"
+  ],
+  "intlFallbackRealm": [
+    "test/intl402/FallbackSymbol/per-realm.js"
+  ],
+  "derivedReturn": [
+    "test/language/statements/class/definition/this-access-restriction-2.js"
   ]
 }

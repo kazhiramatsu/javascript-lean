@@ -70,6 +70,7 @@ import Test262AwaitName
 import Test262AwaitReaction
 import Test262AwaitOrder
 import Test262DerivedThis
+import Test262DerivedReturn
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -744,6 +745,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := DerivedThis.lex body | none
     let p ← DerivedThis.parse ts
     guard (DerivedThis.approved p)
+    return kind
+  | ["derivedReturn"] => do
+    guard (headerOK header)
+    let .ok ts := DerivedReturn.lex body | none
+    let p ← DerivedReturn.parse ts
+    guard (DerivedReturn.approved p)
     return kind
   | _ => none
 

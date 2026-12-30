@@ -301,6 +301,7 @@ import { traceIntlSupportedOptions } from "./intl-supported-options.mjs";
 import { traceIntlTaintedIndex } from "./intl-tainted-index.mjs";
 import { traceIntlIterable } from "./intl-iterable.mjs";
 import { traceIntlLegacy } from "./intl-legacy.mjs";
+import { intlFallbackMetadata, intlFallbackHost, traceIntlFallback } from "./intl-fallback.mjs";
 import { traceIntlBrand } from "./intl-brand.mjs";
 import { splitPowers, requireSplitPowers } from "./string-split-power.mjs";
 import { searchPowers, requirePower } from "./search-power.mjs";
@@ -5715,8 +5716,16 @@ const modules = [
   "Test262SpeciesIdentity",
   "Test262DerivedThisInvoke", "Test262DerivedThisProbe", "Test262DerivedThisAccess",
   "Test262DerivedThisOrder", "Test262DerivedThisRead", "Test262DerivedThis",
+  "Test262IntlFallbackLink", "Test262IntlFallbackSymbols", "Test262IntlFallbackEnumerate",
+  "Test262IntlFallbackDescriptor", "Test262IntlFallbackProxy", "Test262IntlFallbackUnwrap",
+  "Test262IntlFallbackSyntax", "Test262IntlFallbackRead", "Test262IntlFallbackRun",
+  "Test262IntlFallback",
+  "Test262DerivedReturnBase", "Test262DerivedReturnWorld", "Test262DerivedReturnAgain",
+  "Test262DerivedReturnCalls", "Test262DerivedReturnRead", "Test262DerivedReturn",
 ];
 const checks = [
+  "Test262DerivedReturnTests",
+  "Test262IntlFallbackTests",
   "Test262DerivedThisTests",
   "Test262SpeciesIdentityAudit", "Test262SpeciesIdentityBoundary", "Test262SpeciesIdentityOrdinary",
   "Test262SpeciesIdentityWrong",
@@ -8579,6 +8588,7 @@ const profiles = {
   asyncAwaitReaction: { phase: "positive", template: "AwaitReaction", includes: ["asyncHelpers.js"] },
   asyncAwaitOrder: { phase: "positive", template: "AwaitOrder", includes: ["compareArray.js"] },
   derivedThis: { phase: "positive", template: "DerivedThis" },
+  derivedReturn: { phase: "positive", template: "DerivedReturn" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -9746,6 +9756,9 @@ const profiles = {
   intlIterable: { phase: "positive", template: "IntlIterable" },
   intlIterableArray: { phase: "positive", template: "IntlIterableArray", includes: ["compareArray.js"] },
   intlLegacy: { phase: "positive", template: "IntlLegacy" },
+  intlFallback: { phase: "positive", hosts: 0, template: "IntlFallback" },
+  intlFallbackProperty: { phase: "positive", hosts: 0, template: "IntlFallbackProperty", includes: ["propertyHelper.js"] },
+  intlFallbackRealm: { phase: "positive", hosts: 1, template: "IntlFallbackRealm" },
   intlProperty: { phase: "positive", template: "IntlProperty", includes: ["propertyHelper.js"] },
   arrayPrepare: { phase: "positive", template: "ArrayPrepare" },
   regExpWide: { phase: "positive", template: "RegExpWide" },
@@ -10860,6 +10873,14 @@ function methodEdition(path) {
 }
 
 const intlFeaturePaths = new Map([
+  ["test/intl402/DateTimeFormat/intl-legacy-constructed-symbol-on-unwrap.js","intlFallback"],
+  ["test/intl402/DateTimeFormat/intl-legacy-constructed-symbol.js","intlFallback"],
+  ["test/intl402/FallbackSymbol/description.js","intlFallback"],
+  ["test/intl402/NumberFormat/intl-legacy-constructed-symbol-on-unwrap.js","intlFallback"],
+  ["test/intl402/NumberFormat/intl-legacy-constructed-symbol.js","intlFallback"],
+  ["test/intl402/DateTimeFormat/intl-legacy-constructed-symbol-property.js","intlFallbackProperty"],
+  ["test/intl402/NumberFormat/intl-legacy-constructed-symbol-property.js","intlFallbackProperty"],
+  ["test/intl402/FallbackSymbol/per-realm.js","intlFallbackRealm"],
   ["test/intl402/DateTimeFormat/constructor-no-instanceof.js","intlLegacy"],
   ["test/intl402/DateTimeFormat/prototype/format/no-instanceof.js","intlLegacy"],
   ["test/intl402/DateTimeFormat/prototype/resolvedOptions/no-instanceof.js","intlLegacy"],
@@ -11085,7 +11106,7 @@ const intlFeaturePaths = new Map([
   ["test/intl402/PluralRules/undefined-newtarget-throws.js","intlConstructionHelper"],
 ]);
 const intlFeatureProfiles = new Set(intlFeaturePaths.values());
-const intlProfiles = new Set(["intlLegacy","intlIterable","intlIterableArray","intlTaintedIndex","intlSupportedOptions","intlSupportedDefault","intlSupportedLists","intlCanonicalReturn","intlCanonicalReturnArray","intlCanonicalReturnProperty","intlCanonicalEffects","intlCanonicalEffectsArray","intlCanonical","intlCanonicalArray","intlRelativeMatch","intlRelative","intlSupportedEmpty","intlSupportedEmptyArray","intlLocaleRange","intlLocaleRangeWeek","intlLocaleRangeVariants","intlLanguageTags","intlLanguageTagsTable","intlLocaleErrors","intlDisplayErrors","intlResolved","intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
+const intlProfiles = new Set(["intlFallback","intlFallbackProperty","intlFallbackRealm","intlLegacy","intlIterable","intlIterableArray","intlTaintedIndex","intlSupportedOptions","intlSupportedDefault","intlSupportedLists","intlCanonicalReturn","intlCanonicalReturnArray","intlCanonicalReturnProperty","intlCanonicalEffects","intlCanonicalEffectsArray","intlCanonical","intlCanonicalArray","intlRelativeMatch","intlRelative","intlSupportedEmpty","intlSupportedEmptyArray","intlLocaleRange","intlLocaleRangeWeek","intlLocaleRangeVariants","intlLanguageTags","intlLanguageTagsTable","intlLocaleErrors","intlDisplayErrors","intlResolved","intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
 
 function validateIntl(row,profile) {
   if (intlFeaturePaths.has(row.path) || intlFeatureProfiles.has(profile))
@@ -11114,6 +11135,7 @@ function validateIntl(row,profile) {
     assert.deepEqual(row.flags,[],row.path);
     return;
   }
+  if (profile === "intlFallback" || profile === "intlFallbackProperty" || profile === "intlFallbackRealm") return intlFallbackMetadata(row,profile);
   if (profile === "intlCanonicalEffects" || profile === "intlCanonicalEffectsArray") {
     const features = row.path.endsWith("/has-property.js") ? ["Proxy"] :
       /\/(?:error-cases|locales-is-not-a-string)\.js$/.test(row.path) ? ["Symbol"] : [];
@@ -13245,6 +13267,8 @@ export function observe({ row, source, profile }, harness) {
     if (hosts !== undefined) {
       route(row, profile);
       if (profile === "proxyRevoke") checkRealms = proxyRevokeHost(ctx,row,source);
+      else if (profile === "intlFallback" || profile === "intlFallbackProperty" || profile === "intlFallbackRealm")
+        checkRealms = intlFallbackHost(ctx,row,source,profile);
       else if (hosts > 0) checkRealms = factoryHost(ctx, hosts);
     }
     const filename = row.path;
@@ -13337,6 +13361,8 @@ export function observe({ row, source, profile }, harness) {
         if (profile === "intlTaintedIndex") traceIntlTaintedIndex(realm(row,harness),script,row.path);
         if (profile === "intlIterable" || profile === "intlIterableArray") traceIntlIterable(realm(row,harness),script,row.path);
         if (profile === "intlLegacy") traceIntlLegacy(realm(row,harness),script,row.path);
+        if (profile === "intlFallback" || profile === "intlFallbackProperty" || profile === "intlFallbackRealm")
+          traceIntlFallback(realm(row,harness),script,row,source,profile);
         if (profile === "intlBrand") traceIntlBrand(realm(row,harness),script,row.path);
         verifyFlow?.(result);
         verifyLoop?.(result);
@@ -14582,6 +14608,7 @@ export function selectorFor(kind) {
   if (kind === "formalPatterns") return "test262/SuggestScalar.lean";
   if (kind === "awaitName") return "test262/SuggestScalar.lean";
   if (kind === "derivedThis") return "test262/SuggestScalar.lean";
+  if (kind === "derivedReturn") return "test262/SuggestScalar.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";
