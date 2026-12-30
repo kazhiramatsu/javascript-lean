@@ -190,6 +190,8 @@ def summaryAndTools:
   and .summary.roundingModeErrors == (.profiles.intlModeAbrupt | {files,variants})
   and .summary.systemChoice == {files:2,variants:4}
   and .summary.systemChoice == ([.profiles.intlSystemChoice,.profiles.intlSystemChoiceIncludes] | {files:map(.files)|add,variants:map(.variants)|add})
+  and .summary.systemDigits == {files:1,variants:2}
+  and .summary.systemDigits == (.profiles.intlSystemDigits | {files,variants})
   and .summary.durationDigital == {files:4,variants:8}
   and .summary.durationDigital == (.profiles.intlDurationDigital | {files,variants})
   and .summary.numeralData == {files:6,variants:12}
@@ -241,7 +243,7 @@ def summaryAndTools:
   and .summary.localeAvailability.variants == (.profiles.intlAvailable.variants + .profiles.intlAvailableHelper.variants +
     .profiles.intlSupportedShape.variants + .profiles.intlSupportedSpecific.variants)
   and .numberingSystems == .summary.numberingSystems
-  and .numberingSystems == {node:"v26.15.1",files:10,observations:20}
+  and .numberingSystems == {node:"v26.15.1",files:11,observations:22}
   and .intlPlural == .summary.intlPlural and .intlPlural == {node:"v26.15.1",files:8,observations:16}
   and ([.proofs[] | select(.profile == "intlPluralNotation" and .modes == ["sloppy","strict"]) | .path] | sort) ==
     ["test/intl402/PluralRules/compactDisplay-undefined-unless-notation-compact.js","test/intl402/PluralRules/notation.js"]
@@ -1151,6 +1153,7 @@ def classesAndIterators:
   and .profiles.temporalRoundCoercion.files >= 5 and .profiles.temporalRoundCoercion.variants == 2 * .profiles.temporalRoundCoercion.files
   and .profiles.temporalMonthOverflow.files >= 8 and .profiles.temporalMonthOverflow.variants == 2 * .profiles.temporalMonthOverflow.files
   and .profiles.temporalDayEdge.files >= 7 and .profiles.temporalDayEdge.variants == 2 * .profiles.temporalDayEdge.files
+  and .profiles.temporalDateInstantEdge.files >= 1 and .profiles.temporalDateInstantEdge.variants == 2 * .profiles.temporalDateInstantEdge.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
   and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
   and .profiles.temporalPrecisionHelper.files >= 111 and .profiles.temporalPrecisionHelper.variants == 2 * .profiles.temporalPrecisionHelper.files
@@ -2061,6 +2064,7 @@ def functionsAndEnvironments:
   and .profiles.intlModeAbrupt.files >= 1 and .profiles.intlModeAbrupt.variants == 2 * .profiles.intlModeAbrupt.files
   and .profiles.intlSystemChoice.files >= 1 and .profiles.intlSystemChoice.variants == 2 * .profiles.intlSystemChoice.files
   and .profiles.intlSystemChoiceIncludes.files >= 1 and .profiles.intlSystemChoiceIncludes.variants == 2 * .profiles.intlSystemChoiceIncludes.files
+  and .profiles.intlSystemDigits.files >= 1 and .profiles.intlSystemDigits.variants == 2 * .profiles.intlSystemDigits.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files

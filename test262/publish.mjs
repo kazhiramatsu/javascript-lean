@@ -460,6 +460,10 @@ export function markdown(summary, series, pages) {
       "**" + format(summary.systemChoice.files) + " files** (" + format(summary.systemChoice.variants) +
       " variants) check numbering system selection, casing and precedence", "",
     ] : []),
+    ...(summary.systemDigits?.files ? [
+      "**" + format(summary.systemDigits.files) + " file** (" + format(summary.systemDigits.variants) +
+      " variants) checks all 78 decimal numbering systems with ten digit values each.", "",
+    ] : []),
     ...(summary.durationDigital?.files ? [
       "**" + format(summary.durationDigital.files) + " files** (" + format(summary.durationDigital.variants) +
       " variants) assume en with Latin digits, unpadded hours, a colon separator, short day labels and the two-element unit pattern.", "",

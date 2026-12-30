@@ -56423,5 +56423,11 @@
   ],
   "intlSystemChoiceIncludes": [
     "test/intl402/NumberFormat/casing-numbering-system-options.js"
+  ],
+  "intlSystemDigits": [
+    "test/intl402/NumberFormat/prototype/format/numbering-systems.js"
+  ],
+  "temporalDateInstantEdge": [
+    "test/staging/sm/Date/to-temporal-instant.js"
   ]
 }
