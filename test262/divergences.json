@@ -1576,6 +1576,13 @@
     "test/built-ins/Promise/allSettledKeyed/resolve-missing-reject-with-typeerror.js",
     "test/built-ins/Promise/allSettledKeyed/resolve-not-callable-reject-with-typeerror.js",
     "test/built-ins/Promise/allKeyed/resolve-element-function-properties.js",
-    "test/built-ins/Promise/allSettledKeyed/element-function-properties.js"
+    "test/built-ins/Promise/allSettledKeyed/element-function-properties.js",
+    "test/built-ins/Promise/allKeyed/invoke-resolve-custom.js",
+    "test/built-ins/Promise/allKeyed/resolve-before-loop-exit.js",
+    "test/built-ins/Promise/allKeyed/resolve-from-same-thenable.js",
+    "test/built-ins/Promise/allSettledKeyed/invoke-resolve-custom.js",
+    "test/built-ins/Promise/allSettledKeyed/reject-from-same-thenable.js",
+    "test/built-ins/Promise/allSettledKeyed/resolve-before-loop-exit.js",
+    "test/built-ins/Promise/allSettledKeyed/resolve-from-same-thenable.js"
   ]
 }

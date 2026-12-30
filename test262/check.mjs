@@ -5289,8 +5289,13 @@ const modules = [
   "Test262StringPatternDirectCall", "Test262StringPatternDirectObserve",
   "Test262StringPatternDirectRun", "Test262StringPatternDirectSyntax",
   "Test262StringPatternDirectRead", "Test262StringPatternDirect",
+  "Test262PromiseDictionaryCheckRead", "Test262PromiseDictionaryCheck",
+  "Test262PromiseDictionaryCallbacksSyntax", "Test262PromiseDictionaryCallbacksRead",
+  "Test262PromiseDictionaryCallbacksCalls", "Test262PromiseDictionaryCallbacksRun",
+  "Test262PromiseDictionaryCallbacks",
 ];
 const checks = [
+  "Test262PromiseDictionaryCallbacksTests",
   "Test262StringPatternDirectAudit", "Test262StringPatternDirectBoundary",
   "Test262StringPatternDirectOrdinary", "Test262StringPatternDirectWrong",
   "Test262PromiseDictionaryElementsTests",
@@ -7922,6 +7927,7 @@ const profiles = {
   shadowEval: { phase: "positive", template: "ShadowEval" },
   shadowEvalOther: { phase: "positive", template: "ShadowEvalOther" },
   promiseDictionaryElements: { phase: "positive", template: "PromiseDictionaryElements", includes: ["propertyHelper.js","isConstructor.js"] },
+  promiseDictionaryCallbacks: { phase: "positive", template: "PromiseDictionaryCallbacks" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
