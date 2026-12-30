@@ -804,6 +804,7 @@ def classesAndIterators:
   and .profiles.temporalPrimitiveOptions.files >= 17 and .profiles.temporalPrimitiveOptions.variants == 2 * .profiles.temporalPrimitiveOptions.files
   and .profiles.temporalRejectStrings.files >= 9 and .profiles.temporalRejectStrings.variants == 2 * .profiles.temporalRejectStrings.files
   and .profiles.temporalRejectText.files >= 9 and .profiles.temporalRejectText.variants == 2 * .profiles.temporalRejectText.files
+  and .profiles.temporalFractionalDigits.files >= 29 and .profiles.temporalFractionalDigits.variants == 2 * .profiles.temporalFractionalDigits.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
   and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
   and .profiles.temporalPrecisionHelper.files >= 111 and .profiles.temporalPrecisionHelper.variants == 2 * .profiles.temporalPrecisionHelper.files
@@ -1083,6 +1084,7 @@ def regularExpressionsAndScopes:
   and .profiles.derivedReturn.files >= 1 and .profiles.derivedReturn.variants == 2 * .profiles.derivedReturn.files
   and .profiles.asyncClassSuper.files >= 2 and .profiles.asyncClassSuper.variants == 2 * .profiles.asyncClassSuper.files
   and .profiles.classPromise.files >= 1 and .profiles.classPromise.variants == 2 * .profiles.classPromise.files
+  and .profiles.classInnerName.files >= 3 and .profiles.classInnerName.variants == 2 * .profiles.classInnerName.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -1275,6 +1277,7 @@ def functionsAndEnvironments:
   and .profiles.intlFallbackProperty.files >= 2 and .profiles.intlFallbackProperty.variants == 2 * .profiles.intlFallbackProperty.files
   and .profiles.intlSegments.files >= 3 and .profiles.intlSegments.variants == 2 * .profiles.intlSegments.files
   and .profiles.intlSegmentsProperty.files >= 2 and .profiles.intlSegmentsProperty.variants == 2 * .profiles.intlSegmentsProperty.files
+  and .profiles.intlSegmentIndex.files >= 2 and .profiles.intlSegmentIndex.variants == 2 * .profiles.intlSegmentIndex.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files

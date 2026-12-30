@@ -90,6 +90,7 @@ import { primitiveOptionsSite } from "./temporal-primitive-options.mjs";
 import { rejectStringsSite } from "./temporal-reject-strings.mjs";
 import { rejectHelperSite } from "./temporal-reject-helper.mjs";
 import { rejectTextSite } from "./temporal-reject-text.mjs";
+import { fractionalDigitsSite } from "./temporal-fractional-digits.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -303,6 +304,7 @@ import { traceIntlIterable } from "./intl-iterable.mjs";
 import { traceIntlLegacy } from "./intl-legacy.mjs";
 import { fallbackRealm, observeFallbackDifference, intlFallbackMetadata, intlFallbackHost, traceIntlFallback } from "./intl-fallback.mjs";
 import { traceIntlSegments } from "./intl-segments.mjs";
+import { traceIntlSegmentIndex } from "./intl-segment-index.mjs";
 import { traceIntlBrand } from "./intl-brand.mjs";
 import { splitPowers, requireSplitPowers } from "./string-split-power.mjs";
 import { searchPowers, requirePower } from "./search-power.mjs";
@@ -5730,8 +5732,23 @@ const modules = [
   "Test262RegExpReceiverRead", "Test262RegExpReceiver",
   "Test262AsyncClassSuperLayout", "Test262AsyncClassSuperLookup", "Test262AsyncClassSuperQueue",
   "Test262AsyncClassSuperRun", "Test262AsyncClassSuperRead", "Test262AsyncClassSuper",
+  "ObjectTemporalFractionalDigitsWidth", "ObjectTemporalFractionalDigitsRound",
+  "ObjectTemporalFractionalDigitsRender", "Test262TemporalFractionalDigitsSettings",
+  "Test262TemporalFractionalDigitsTrace", "Test262TemporalFractionalDigitsCall",
+  "Test262TemporalFractionalDigitsVariable", "Test262TemporalFractionalDigitsState",
+  "Test262TemporalFractionalDigitsRun", "Test262TemporalFractionalDigitsRead",
+  "Test262TemporalFractionalDigits",
+  "Test262IntlSegmentIndexLayout", "Test262IntlSegmentIndexRead", "Test262IntlSegmentIndexInputs",
+  "Test262IntlSegmentIndexConversion", "Test262IntlSegmentIndexCheck", "Test262IntlSegmentIndexRun",
+  "Test262IntlSegmentIndex",
+  "Test262ClassInnerNameEnv", "Test262ClassInnerNameLayout", "Test262ClassInnerNameCases",
+  "Test262ClassInnerNameDenied", "Test262ClassInnerNameTrace", "Test262ClassInnerNameRead",
+  "Test262ClassInnerName",
 ];
 const checks = [
+  "Test262ClassInnerNameTests",
+  "Test262IntlSegmentIndexTests",
+  "Test262TemporalFractionalDigitsTests",
   "Test262AsyncClassSuperTests",
   "Test262RegExpReceiverAudit", "Test262RegExpReceiverBoundary", "Test262RegExpReceiverOrdinary",
   "Test262RegExpReceiverWrong",
@@ -8603,6 +8620,7 @@ const profiles = {
   derivedReturn: { phase: "positive", template: "DerivedReturn" },
   asyncClassSuper: { phase: "positive", template: "AsyncClassSuper" },
   classPromise: { phase: "positive", template: "AsyncClassSuperPromise" },
+  classInnerName: { phase: "positive", template: "ClassInnerName" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -9274,6 +9292,7 @@ const profiles = {
   temporalRejectStrings: { phase: "positive", template: "TemporalRejectStrings" },
   temporalRejectHelper: { phase: "positive", template: "TemporalRejectHelper", includes: ["temporalHelpers.js"] },
   temporalRejectText: { phase: "positive", template: "TemporalRejectText" },
+  temporalFractionalDigits: { phase: "positive", template: "TemporalFractionalDigits" },
   temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
   temporalPrecisionCompare: { phase: "positive", template: "TemporalPrecisionCompare", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
@@ -9775,6 +9794,7 @@ const profiles = {
   intlFallbackRealm: { phase: "positive", hosts: 1, template: "IntlFallbackRealm" },
   intlSegments: { phase: "positive", template: "IntlSegments" },
   intlSegmentsProperty: { phase: "positive", template: "IntlSegmentsProperty", includes: ["propertyHelper.js"] },
+  intlSegmentIndex: { phase: "positive", template: "IntlSegmentIndex" },
   intlProperty: { phase: "positive", template: "IntlProperty", includes: ["propertyHelper.js"] },
   arrayPrepare: { phase: "positive", template: "ArrayPrepare" },
   regExpWide: { phase: "positive", template: "RegExpWide" },
@@ -10890,6 +10910,8 @@ function methodEdition(path) {
 }
 
 const intlFeaturePaths = new Map([
+  ["test/intl402/Segmenter/prototype/segment/containing/index-throws.js","intlSegmentIndex"],
+  ["test/intl402/Segmenter/prototype/segment/containing/out-of-bound-index.js","intlSegmentIndex"],
   ["test/intl402/Segmenter/prototype/segment/containing/branding.js","intlSegments"],
   ["test/intl402/Segmenter/prototype/segment/containing/prop-desc.js","intlSegments"],
   ["test/intl402/Segmenter/prototype/segment/name_of_symbol_iterator.js","intlSegments"],
@@ -11128,7 +11150,7 @@ const intlFeaturePaths = new Map([
   ["test/intl402/PluralRules/undefined-newtarget-throws.js","intlConstructionHelper"],
 ]);
 const intlFeatureProfiles = new Set(intlFeaturePaths.values());
-const intlProfiles = new Set(["intlSegments","intlSegmentsProperty","intlFallback","intlFallbackProperty","intlFallbackRealm","intlLegacy","intlIterable","intlIterableArray","intlTaintedIndex","intlSupportedOptions","intlSupportedDefault","intlSupportedLists","intlCanonicalReturn","intlCanonicalReturnArray","intlCanonicalReturnProperty","intlCanonicalEffects","intlCanonicalEffectsArray","intlCanonical","intlCanonicalArray","intlRelativeMatch","intlRelative","intlSupportedEmpty","intlSupportedEmptyArray","intlLocaleRange","intlLocaleRangeWeek","intlLocaleRangeVariants","intlLanguageTags","intlLanguageTagsTable","intlLocaleErrors","intlDisplayErrors","intlResolved","intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
+const intlProfiles = new Set(["intlSegmentIndex","intlSegments","intlSegmentsProperty","intlFallback","intlFallbackProperty","intlFallbackRealm","intlLegacy","intlIterable","intlIterableArray","intlTaintedIndex","intlSupportedOptions","intlSupportedDefault","intlSupportedLists","intlCanonicalReturn","intlCanonicalReturnArray","intlCanonicalReturnProperty","intlCanonicalEffects","intlCanonicalEffectsArray","intlCanonical","intlCanonicalArray","intlRelativeMatch","intlRelative","intlSupportedEmpty","intlSupportedEmptyArray","intlLocaleRange","intlLocaleRangeWeek","intlLocaleRangeVariants","intlLanguageTags","intlLanguageTagsTable","intlLocaleErrors","intlDisplayErrors","intlResolved","intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
 
 function validateIntl(row,profile) {
   if (intlFeaturePaths.has(row.path) || intlFeatureProfiles.has(profile))
@@ -11176,7 +11198,7 @@ function validateIntl(row,profile) {
     assert.deepEqual(row.flags,[],row.path);
     return;
   }
-  if (profile === "intlSegments" || profile === "intlSegmentsProperty") {
+  if (profile === "intlSegments" || profile === "intlSegmentsProperty" || profile === "intlSegmentIndex") {
     assert.deepEqual(row.flags,[],row.path);
     assert.deepEqual(row.features,["Intl.Segmenter"],row.path);
     return;
@@ -13403,6 +13425,7 @@ export function observe({ row, source, profile }, harness) {
         if (profile === "intlFallback" || profile === "intlFallbackProperty" || profile === "intlFallbackRealm")
           traceIntlFallback(realm(row,harness),script,row,source,profile);
         if (profile === "intlSegments" || profile === "intlSegmentsProperty") traceIntlSegments(realm(row,harness),script,row.path);
+        if (profile === "intlSegmentIndex") traceIntlSegmentIndex(realm(row,harness),script,row.path);
         if (profile === "intlBrand") traceIntlBrand(realm(row,harness),script,row.path);
         verifyFlow?.(result);
         verifyLoop?.(result);
@@ -14603,6 +14626,7 @@ export function selectorFor(kind) {
   if (kind === "temporalRejectStrings") return "test262/SuggestPrecision.lean";
   if (kind === "temporalRejectHelper") return "test262/SuggestPrecision.lean";
   if (kind === "temporalRejectText") return "test262/SuggestPrecision.lean";
+  if (kind === "temporalFractionalDigits") return "test262/SuggestPrecision.lean";
   if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPrecisionCompare" || kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
@@ -14658,6 +14682,7 @@ export function selectorFor(kind) {
   if (kind === "derivedThis") return "test262/SuggestScalar.lean";
   if (kind === "derivedReturn") return "test262/SuggestScalar.lean";
   if (kind === "classPromise") return "test262/SuggestScalar.lean";
+  if (kind === "classInnerName") return "test262/SuggestScalar.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";
@@ -17071,6 +17096,12 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     if (row.path === repeatedMonth && !proofOnly) continue;
     if (rejectTextSite(row.path)) {
       const {profile} = rejectTextSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (fractionalDigitsSite(row.path)) {
+      const {profile} = fractionalDigitsSite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;
