@@ -358,6 +358,7 @@ const groups = {
   ReplayAsyncClassSuper: ["AsyncClassSuper","AsyncClassSuperPromise"],
   ReplayClassInnerName: ["ClassInnerName"],
   ReplayClassEntry: ["ClassEntry"],
+  ReplayCallerPolicy: ["CallerPolicyStrict","CallerPolicy","CallerPolicyDynamic","CallerLegacy","CallerLegacyDynamic"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],
@@ -1953,6 +1954,7 @@ const groups = {
   ReplayStringGetMethod: ["StringGetMethod","StringGetMethodCompare","StringGetMethodDeep"],
   ReplayRegExpUnicodeRows: ["RegExpUnicodeRows"],
   ReplayRegExpCaptureReset: ["RegExpCaptureReset"],
+  ReplayRegExpFoldClass: ["RegExpFoldClass"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

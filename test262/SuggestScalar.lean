@@ -74,6 +74,7 @@ import Test262DerivedReturn
 import Test262AsyncClassSuper
 import Test262ClassInnerName
 import Test262ClassEntry
+import Test262CallerPolicy
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -778,6 +779,36 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := ClassEntry.lex body | none
     let p ← ClassEntry.parse ts
     guard (ClassEntry.approved p)
+    return kind
+  | ["callerPolicyStrict"] => do
+    guard (headerOK header)
+    let .ok ts := CallerPolicy.lex body | none
+    let p ← CallerPolicy.parse ts
+    guard (CallerPolicy.approved .strict p)
+    return kind
+  | ["callerPolicy"] => do
+    guard (headerOK header)
+    let .ok ts := CallerPolicy.lex body | none
+    let p ← CallerPolicy.parse ts
+    guard (CallerPolicy.approved .direct p)
+    return kind
+  | ["callerPolicyDynamic"] => do
+    guard (headerOK header)
+    let .ok ts := CallerPolicy.lex body | none
+    let p ← CallerPolicy.parse ts
+    guard (CallerPolicy.approved .generated p)
+    return kind
+  | ["callerLegacy"] => do
+    guard (headerOK header)
+    let .ok ts := CallerPolicy.lex body | none
+    let p ← CallerPolicy.parse ts
+    guard (CallerPolicy.approved .legacy p)
+    return kind
+  | ["callerLegacyDynamic"] => do
+    guard (headerOK header)
+    let .ok ts := CallerPolicy.lex body | none
+    let p ← CallerPolicy.parse ts
+    guard (CallerPolicy.approved .legacyGenerated p)
     return kind
   | _ => none
 

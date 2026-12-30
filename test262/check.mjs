@@ -5768,8 +5768,18 @@ const modules = [
   "ObjectIntlResolveOrder", "Test262IntlLocaleLengthRealm", "Test262IntlLocaleLengthPoison",
   "Test262IntlLocaleLengthWrapper", "Test262IntlLocaleLengthAppend", "Test262IntlLocaleLengthSymbol",
   "Test262IntlLocaleLengthRead", "Test262IntlLocaleLengthRun", "Test262IntlLocaleLength",
+  "ObjectRegExpFoldData", "ObjectRegExpSimpleCase", "ObjectRegExpCaseClass",
+  "Test262RegExpFoldClassReader", "Test262RegExpFoldClassInvoke", "Test262RegExpFoldClassScript",
+  "Test262RegExpFoldClassTicket", "Test262RegExpFoldClass",
+  "Test262CallerPolicyLex", "Test262CallerPolicySyntax", "Test262CallerPolicyInner",
+  "Test262CallerPolicyOwners", "Test262CallerPolicyRead", "Test262CallerPolicyCalls",
+  "Test262CallerPolicyStack", "Test262CallerPolicyLookup", "Test262CallerPolicyRun",
+  "Test262CallerPolicyExact", "Test262CallerPolicy",
 ];
 const checks = [
+  "Test262CallerPolicyTests",
+  "Test262RegExpFoldClassAudit", "Test262RegExpFoldClassBoundary", "Test262RegExpFoldClassOrdinary",
+  "Test262RegExpFoldClassWrong",
   "Test262IntlLocaleLengthTests",
   "Test262TemporalDisplayTableTests",
   "Test262RegExpCaptureResetAudit", "Test262RegExpCaptureResetBoundary",
@@ -8657,6 +8667,11 @@ const profiles = {
   classPromise: { phase: "positive", template: "AsyncClassSuperPromise" },
   classInnerName: { phase: "positive", template: "ClassInnerName" },
   classEntry: { phase: "positive", template: "ClassEntry" },
+  callerPolicyStrict: { phase: "positive", template: "CallerPolicyStrict" },
+  callerPolicy: { phase: "positive", template: "CallerPolicy" },
+  callerPolicyDynamic: { phase: "positive", template: "CallerPolicyDynamic" },
+  callerLegacy: { phase: "positive", template: "CallerLegacy" },
+  callerLegacyDynamic: { phase: "positive", template: "CallerLegacyDynamic" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -10227,6 +10242,7 @@ const profiles = {
   stringGetMethodDeep: { phase: "positive", template: "StringGetMethodDeep", includes: ["deepEqual.js"] },
   regExpUnicodeRows: { phase: "positive", template: "RegExpUnicodeRows", includes: ["compareArray.js"] },
   regExpCaptureReset: { phase: "positive", template: "RegExpCaptureReset", includes: ["compareArray.js"] },
+  regExpFoldClass: { phase: "positive", template: "RegExpFoldClass", includes: ["compareArray.js"] },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -11484,6 +11500,9 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/staging/sm/RegExp/unicode-ignoreCase-ascii.js","regExpFoldClass"],
+  ["test/staging/sm/RegExp/unicode-ignoreCase-escape.js","regExpFoldClass"],
+  ["test/staging/sm/RegExp/unicode-ignoreCase-negated.js","regExpFoldClass"],
   ["test/staging/sm/RegExp/regress-576828.js","regExpCaptureReset"],
   ["test/staging/sm/RegExp/regress-613820-1.js","regExpCaptureReset"],
   ["test/staging/sm/RegExp/regress-613820-2.js","regExpCaptureReset"],
@@ -12078,6 +12097,7 @@ const integrityTargets = new Map([
 ]);
 const integrityProfiles = new Set(integrityTargets.values());
 const patternFeatures = new Map([
+  ["regExpFoldClass",[]],
   ["regExpCaptureReset",[]],
   ["regExpUnicodeRows",[]],
   ["stringGetMethod",[]],
@@ -14754,6 +14774,7 @@ export function selectorFor(kind) {
   if (kind === "identifierProps") return "test262/SuggestScalar.lean";
   if (kind === "lineBreaks") return "test262/SuggestScalar.lean";
   if (kind === "commentBinding") return "test262/SuggestScalar.lean";
+  if (["callerPolicyStrict","callerPolicy","callerPolicyDynamic","callerLegacy","callerLegacyDynamic"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["lineEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (kind === "hashbangScript") return "test262/SuggestScalar.lean";
   if (["hashbangEval"].includes(kind)) return "test262/SuggestScalar.lean";
