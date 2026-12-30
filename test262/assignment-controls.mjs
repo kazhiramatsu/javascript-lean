@@ -729,6 +729,7 @@ export function compareAssignments(harness) {
     ["RegExpMatchSlots",4,4,"properties"],
     ["RegExpMatchDepth",5,5,"matchDeep"],
     ["RegExpNamedSeparator",5,3,"true"],
+    ["RegExpNamedIterator",4,4,"iteratorPair"],
     ["DescriptorDiagnostic",2,2,"properties"],
   ]) {
     for (const [suffix, total, valid, include = helper] of [
@@ -769,6 +770,7 @@ export function compareAssignments(harness) {
       if (compare === "async" || asyncCall) helpers.push("doneprintHandle.js");
       if (compare === "true" || compare === "emptyFunction") helpers.push("compareArray.js");
       if (compare === "regexp") helpers.push("regExpUtils.js");
+      if (compare === "iteratorPair") helpers.push("compareArray.js", "compareIterator.js");
       if (compare === "iterator") helpers.push("compareArray.js", "compareIterator.js", "regExpUtils.js");
       if (compare === "matchDeep") helpers.push("compareArray.js", "propertyHelper.js", "deepEqual.js");
       if (compare === "properties" || compare === "evalProperties") helpers.push("propertyHelper.js");

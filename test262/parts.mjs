@@ -617,6 +617,10 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "formalPatterns" ||
         profile === "intlSupportedOptions" ||
         profile === "temporalRejectStrings" ||
+        profile === "awaitName" ||
+        profile === "intlTaintedIndex" ||
+        profile === "regExpNamedIterator" ||
+        profile === "temporalRejectHelper" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;

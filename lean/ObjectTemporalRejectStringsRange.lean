@@ -30,7 +30,9 @@ def within (family : Family) (f : Fields) (a : Tags) : Bool :=
   | .date => f.date.any Date.date
   | .dateTime => f.date.any fun d => d.dateTime (f.time.getD {})
   | .yearMonth => f.date.any Date.yearMonth
-  | .monthDay => f.date.any Date.date
+  | .monthDay => f.date.any fun d =>
+    -- An ISO month-day discards the source year before the range test.
+    (a.calendar.getD ISO.isoId).map ISO.lowerASCII == ISO.isoId || d.date
   | .zonedDateTime => f.date.isSome && a.zone.isSome
   | .duration => false
 
@@ -83,6 +85,9 @@ theorem exact_offset {d t off a}
     off ≠ .absent ∧ -limit ≤ d.utc t - off.value ∧ d.utc t - off.value ≤ limit := by
   change (decide (off ≠ .absent) && validInstant (d.utc t - off.value)) = true at h
   simpa only [Bool.and_eq_true,decide_eq_true_eq,instant_iff] using h
+
+theorem monthDay_iso (d : Date) (t : Option Time) (off : Offset) :
+    within .monthDay ⟨some d,t,off⟩ {} = true := rfl
 
 theorem ignored (env : CalendarId.Host) (s : Text) (f : Family)
     (ok : f = .instant ∨ f = .time) : possible env f s = possible CalendarId.all f s := by

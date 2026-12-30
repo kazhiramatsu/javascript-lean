@@ -51,6 +51,7 @@ import Test262RegExpGroupOrder
 import Test262RegExpMatchSlots
 import Test262RegExpMatchDepth
 import Test262RegExpNamedSeparator
+import Test262RegExpNamedIterator
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -377,6 +378,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := RegExpNamedSeparator.lexAll body | none
     let p ← RegExpNamedSeparator.parse ts
     guard (RegExpNamedSeparator.check p)
+    return kind
+  | ["regExpNamedIterator"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpNamedIterator.lexAll body | none
+    let p ← RegExpNamedIterator.parse ts
+    guard (RegExpNamedIterator.check p)
     return kind
   | _ => none
 

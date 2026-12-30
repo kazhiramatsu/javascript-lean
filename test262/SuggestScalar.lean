@@ -66,6 +66,7 @@ import Test262RestArguments
 import Test262RestCapture
 import Test262RestSubclass
 import Test262FormalPatterns
+import Test262AwaitName
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -716,6 +717,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := FormalPatterns.lex body | none
     let p ← FormalPatterns.parse ts
     guard (FormalPatterns.approved p)
+    return kind
+  | ["awaitName"] => do
+    guard (headerOK header)
+    let .ok ts := AwaitName.lex body | none
+    let p ← AwaitName.parse ts
+    guard (AwaitName.approved p)
     return kind
   | _ => none
 
