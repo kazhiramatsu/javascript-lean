@@ -1223,6 +1223,9 @@ def functionsAndEnvironments:
   and .profiles.intlCanonicalArray.files >= 3 and .profiles.intlCanonicalArray.variants == 2 * .profiles.intlCanonicalArray.files
   and .profiles.intlCanonicalEffects.files >= 3 and .profiles.intlCanonicalEffects.variants == 2 * .profiles.intlCanonicalEffects.files
   and .profiles.intlCanonicalEffectsArray.files >= 2 and .profiles.intlCanonicalEffectsArray.variants == 2 * .profiles.intlCanonicalEffectsArray.files
+  and .profiles.intlCanonicalReturn.files >= 1 and .profiles.intlCanonicalReturn.variants == 2 * .profiles.intlCanonicalReturn.files
+  and .profiles.intlCanonicalReturnArray.files >= 1 and .profiles.intlCanonicalReturnArray.variants == 2 * .profiles.intlCanonicalReturnArray.files
+  and .profiles.intlCanonicalReturnProperty.files >= 1 and .profiles.intlCanonicalReturnProperty.variants == 2 * .profiles.intlCanonicalReturnProperty.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files

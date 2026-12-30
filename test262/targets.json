@@ -52769,5 +52769,14 @@
   "regExpGroupOrder": [
     "test/built-ins/RegExp/match-indices/indices-groups-properties.js",
     "test/built-ins/RegExp/named-groups/groups-properties.js"
+  ],
+  "intlCanonicalReturn": [
+    "test/intl402/Intl/getCanonicalLocales/returned-object-is-an-array.js"
+  ],
+  "intlCanonicalReturnArray": [
+    "test/intl402/Intl/getCanonicalLocales/overriden-push.js"
+  ],
+  "intlCanonicalReturnProperty": [
+    "test/intl402/Intl/getCanonicalLocales/returned-object-is-mutable.js"
   ]
 }

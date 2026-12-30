@@ -5613,8 +5613,13 @@ const modules = [
   "Test262AsyncTargetUnary",
   "Test262RegExpGroupOrderNames", "Test262RegExpGroupOrderList", "Test262RegExpGroupOrderRun",
   "Test262RegExpGroupOrderCheckpoint", "Test262RegExpGroupOrderRead", "Test262RegExpGroupOrder",
+  "Test262IntlCanonicalReturnSyntax", "Test262IntlCanonicalReturnRead",
+  "Test262IntlCanonicalReturnResult", "Test262IntlCanonicalReturnProperty",
+  "Test262IntlCanonicalReturnShape", "Test262IntlCanonicalReturnLength",
+  "Test262IntlCanonicalReturnRun", "Test262IntlCanonicalReturn",
 ];
 const checks = [
+  "Test262IntlCanonicalReturnTests",
   "Test262RegExpGroupOrderAudit", "Test262RegExpGroupOrderBoundary",
   "Test262RegExpGroupOrderOrdinary", "Test262RegExpGroupOrderWrong",
   "Test262AsyncTargetUnaryTests",
@@ -9583,6 +9588,9 @@ const profiles = {
   intlCanonicalArray: { phase: "positive", template: "IntlCanonicalArray", includes: ["compareArray.js"] },
   intlCanonicalEffects: { phase: "positive", template: "IntlCanonicalEffects" },
   intlCanonicalEffectsArray: { phase: "positive", template: "IntlCanonicalEffectsArray", includes: ["compareArray.js"] },
+  intlCanonicalReturn: { phase: "positive", template: "IntlCanonicalReturn" },
+  intlCanonicalReturnArray: { phase: "positive", template: "IntlCanonicalReturnArray", includes: ["compareArray.js"] },
+  intlCanonicalReturnProperty: { phase: "positive", template: "IntlCanonicalReturnProperty", includes: ["propertyHelper.js"] },
   intlProperty: { phase: "positive", template: "IntlProperty", includes: ["propertyHelper.js"] },
   arrayPrepare: { phase: "positive", template: "ArrayPrepare" },
   regExpWide: { phase: "positive", template: "RegExpWide" },
@@ -10691,6 +10699,9 @@ function methodEdition(path) {
 }
 
 const intlFeaturePaths = new Map([
+  ["test/intl402/Intl/getCanonicalLocales/returned-object-is-an-array.js","intlCanonicalReturn"],
+  ["test/intl402/Intl/getCanonicalLocales/overriden-push.js","intlCanonicalReturnArray"],
+  ["test/intl402/Intl/getCanonicalLocales/returned-object-is-mutable.js","intlCanonicalReturnProperty"],
   ["test/intl402/Intl/getCanonicalLocales/error-cases.js","intlCanonicalEffects"],
   ["test/intl402/Intl/getCanonicalLocales/get-locale.js","intlCanonicalEffects"],
   ["test/intl402/Intl/getCanonicalLocales/has-property.js","intlCanonicalEffects"],
@@ -10880,7 +10891,7 @@ const intlFeaturePaths = new Map([
   ["test/intl402/PluralRules/undefined-newtarget-throws.js","intlConstructionHelper"],
 ]);
 const intlFeatureProfiles = new Set(intlFeaturePaths.values());
-const intlProfiles = new Set(["intlCanonicalEffects","intlCanonicalEffectsArray","intlCanonical","intlCanonicalArray","intlRelativeMatch","intlRelative","intlSupportedEmpty","intlSupportedEmptyArray","intlLocaleRange","intlLocaleRangeWeek","intlLocaleRangeVariants","intlLanguageTags","intlLanguageTagsTable","intlLocaleErrors","intlDisplayErrors","intlResolved","intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
+const intlProfiles = new Set(["intlCanonicalReturn","intlCanonicalReturnArray","intlCanonicalReturnProperty","intlCanonicalEffects","intlCanonicalEffectsArray","intlCanonical","intlCanonicalArray","intlRelativeMatch","intlRelative","intlSupportedEmpty","intlSupportedEmptyArray","intlLocaleRange","intlLocaleRangeWeek","intlLocaleRangeVariants","intlLanguageTags","intlLanguageTagsTable","intlLocaleErrors","intlDisplayErrors","intlResolved","intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
 
 function validateIntl(row,profile) {
   if (intlFeaturePaths.has(row.path) || intlFeatureProfiles.has(profile))
@@ -10916,7 +10927,8 @@ function validateIntl(row,profile) {
     assert.deepEqual(row.flags,[],row.path);
     return;
   }
-  if (profile === "intlCanonical" || profile === "intlCanonicalArray") {
+  if (profile === "intlCanonical" || profile === "intlCanonicalArray" ||
+      ["intlCanonicalReturn","intlCanonicalReturnArray","intlCanonicalReturnProperty"].includes(profile)) {
     assert.deepEqual(row.features,[],row.path);
     assert.deepEqual(row.flags,[],row.path);
     return;
