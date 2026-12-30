@@ -56483,5 +56483,12 @@
     "test/built-ins/Temporal/PlainYearMonth/prototype/daysInMonth/basic.js",
     "test/built-ins/Temporal/ZonedDateTime/prototype/daysInMonth/basic.js",
     "test/built-ins/Temporal/ZonedDateTime/prototype/daysInWeek/basic.js"
+  ],
+  "intlPlainSpecial": [
+    "test/intl402/NumberFormat/prototype/format/format-non-finite-numbers.js",
+    "test/intl402/NumberFormat/prototype/format/value-arg-coerced-to-number.js"
+  ],
+  "dateJSONSequence": [
+    "test/staging/sm/Date/toJSON-01.js"
   ]
 }

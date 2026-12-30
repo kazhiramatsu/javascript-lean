@@ -199,6 +199,8 @@ def summaryAndTools:
   and .summary.roundMatrix == (.profiles.intlRoundMatrix | {files,variants})
   and .summary.plainNumberFormatting == {files:3,variants:6}
   and .summary.plainNumberFormatting == (.profiles.intlPlainNumber | {files,variants})
+  and .summary.plainSpecialFormatting == {files:2,variants:4}
+  and .summary.plainSpecialFormatting == (.profiles.intlPlainSpecial | {files,variants})
   and .summary.durationDigital == {files:4,variants:8}
   and .summary.durationDigital == (.profiles.intlDurationDigital | {files,variants})
   and .summary.numeralData == {files:6,variants:12}
@@ -1367,6 +1369,7 @@ def regularExpressionsAndScopes:
   and .profiles.dateISOEdge.files >= 1 and .profiles.dateISOEdge.variants == 2 * .profiles.dateISOEdge.files
   and .profiles.dateHintMutable.files >= 1 and .profiles.dateHintMutable.variants == 2 * .profiles.dateHintMutable.files
   and .profiles.dateSetterEffects.files >= 1 and .profiles.dateSetterEffects.variants == 2 * .profiles.dateSetterEffects.files
+  and .profiles.dateJSONSequence.files >= 1 and .profiles.dateJSONSequence.variants == 2 * .profiles.dateJSONSequence.files
   and .profiles.annexHtml.files >= 30 and .profiles.annexHtml.variants == 2 * .profiles.annexHtml.files
   and .profiles.yieldRelation.files >= 2 and .profiles.yieldRelation.variants == 2 * .profiles.yieldRelation.files
   and .profiles.yieldWith.files >= 1 and .profiles.yieldWith.variants == .profiles.yieldWith.files
@@ -2081,6 +2084,7 @@ def functionsAndEnvironments:
   and .profiles.intlRoundInput.files >= 3 and .profiles.intlRoundInput.variants == 2 * .profiles.intlRoundInput.files
   and .profiles.intlRoundMatrix.files >= 1 and .profiles.intlRoundMatrix.variants == 2 * .profiles.intlRoundMatrix.files
   and .profiles.intlPlainNumber.files >= 3 and .profiles.intlPlainNumber.variants == 2 * .profiles.intlPlainNumber.files
+  and .profiles.intlPlainSpecial.files >= 2 and .profiles.intlPlainSpecial.variants == 2 * .profiles.intlPlainSpecial.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files
@@ -3980,7 +3984,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 15132 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 14 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 15148 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 14 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1

@@ -23,6 +23,7 @@ import Test262DateBoolean
 import Test262DateISOEdge
 import Test262DateHintMutable
 import Test262DateSetterEffects
+import Test262DateJSONSequence
 import Test262DateCopy
 import Test262DateFieldStop
 import Test262DateFieldLog
@@ -199,6 +200,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := DateSetterEffects.lexAll body | none
     let p ← DateSetterEffects.parse ts
     guard (DateSetterEffects.check p)
+    return kind
+  | ["dateJSONSequence"] => do
+    guard (headerOK header)
+    let .ok ts := DateJSONSequence.lexAll body | none
+    let p ← DateJSONSequence.parse ts
+    guard (DateJSONSequence.check p)
     return kind
   | ["dateCopy"] => do
     guard (headerOK header)
