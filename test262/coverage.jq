@@ -976,6 +976,7 @@ def classesAndIterators:
   and .profiles.temporalRelativeRound.files >= 9 and .profiles.temporalRelativeRound.variants == 2 * .profiles.temporalRelativeRound.files
   and .profiles.temporalHalfPoint.files >= 8 and .profiles.temporalHalfPoint.variants == 2 * .profiles.temporalHalfPoint.files
   and .profiles.temporalRelativeReject.files >= 15 and .profiles.temporalRelativeReject.variants == 2 * .profiles.temporalRelativeReject.files
+  and .profiles.temporalRelativeZone.files >= 12 and .profiles.temporalRelativeZone.variants == 2 * .profiles.temporalRelativeZone.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
   and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
   and .profiles.temporalPrecisionHelper.files >= 111 and .profiles.temporalPrecisionHelper.variants == 2 * .profiles.temporalPrecisionHelper.files
@@ -1393,6 +1394,7 @@ def regularExpressionsAndScopes:
   and .profiles.smStrictBindingsSloppy.files >= 1 and .profiles.smStrictBindingsSloppy.variants == .profiles.smStrictBindingsSloppy.files
   and .profiles.smStrictLength.files >= 1 and .profiles.smStrictLength.variants == 2 * .profiles.smStrictLength.files
   and .profiles.smStrictRebind.files >= 1 and .profiles.smStrictRebind.variants == 2 * .profiles.smStrictRebind.files
+  and .profiles.smStrictEval.files >= 1 and .profiles.smStrictEval.variants == 2 * .profiles.smStrictEval.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
