@@ -55316,5 +55316,15 @@
   ],
   "smStrictMethod": [
     "test/staging/sm/strict/primitive-this-no-writeback.js"
+  ],
+  "temporalHalfPoint": [
+    "test/built-ins/Temporal/PlainDate/prototype/since/roundingmode-half-boundary.js",
+    "test/built-ins/Temporal/PlainDate/prototype/until/roundingmode-half-boundary.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/since/roundingmode-half-boundary.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/until/roundingmode-half-boundary.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/since/roundingmode-half-boundary.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/until/roundingmode-half-boundary.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/since/roundingmode-half-boundary.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/until/roundingmode-half-boundary.js"
   ]
 }
