@@ -230,6 +230,32 @@ async function screen(input, path, jobs) {
       report.caller = callerCapabilities();
       const { dateCapabilities } = await import("./date-reentry.mjs");
       const inv = inventory();
+      const { execFileSync } = await import("node:child_process");
+      const files = ["test/intl402/Locale/prototype/getCalendars/likely-subtags-region.js","test/intl402/Locale/prototype/getCalendars/region-override.js","test/intl402/Locale/prototype/getCalendars/region-priority.js","test/intl402/Locale/prototype/getCalendars/subdivision-region.js","test/intl402/Locale/prototype/getHourCycles/language-priority.js","test/intl402/Locale/prototype/getHourCycles/likely-subtags-region.js","test/intl402/Locale/prototype/getHourCycles/region-override.js","test/intl402/Locale/prototype/getHourCycles/region-priority.js","test/intl402/Locale/prototype/getHourCycles/subdivision-region.js","test/intl402/Locale/prototype/getWeekInfo/likely-subtags-region.js","test/intl402/Locale/prototype/getWeekInfo/region-override.js","test/intl402/Locale/prototype/getWeekInfo/region-priority.js","test/intl402/Locale/prototype/getWeekInfo/subdivision-region.js"].map(path => {
+        const row = inv.files.get(path);
+        return { path, variants:row.modes, helpers:row.harness.map(name => inv.harness.get(name)),
+          source:inv.read(row) };
+      });
+      function inspectRegions() {
+        const { Script,createContext } = require("node:vm");
+        const evidence = [];
+        for (const {path,variants,helpers,source} of JSON.parse(require("node:fs").readFileSync(0,"utf8"))) {
+          for (const mode of variants) {
+            const ctx = createContext();
+            for (const h of helpers) new Script(h).runInContext(ctx,{timeout:1000});
+            try {
+              new Script((mode==="strict"?'"use strict";\n':"")+source,{filename:path}).runInContext(ctx,{timeout:5000});
+              evidence.push({path,mode,ok:true});
+            } catch (e) {
+              evidence.push({path,mode,ok:false,message:String(e)});
+            }
+          }
+        }
+        process.stdout.write(JSON.stringify({node:process.versions.node,icu:process.versions.icu,evidence}));
+      }
+      report.regions = [process.execPath,process.env.TEST262_TEMPORAL_NODE].map(node =>
+        JSON.parse(execFileSync(node,["-e","("+inspectRegions.toString()+")()"],
+          {input:JSON.stringify(files),encoding:"utf8",timeout:45000})));
       report.reentry = await reentryCapabilities(inv);
       report.dateSetters = dateCapabilities(inv);
       const { tailPath, classifyTemplateTail, templateTailProfile } = await import("./template-tail.mjs");
