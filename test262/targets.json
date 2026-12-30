@@ -53533,5 +53533,8 @@
     "test/annexB/built-ins/unescape/to-string-err-symbol.js",
     "test/annexB/built-ins/unescape/to-string-err.js",
     "test/annexB/built-ins/unescape/to-string-observe.js"
+  ],
+  "regExpIndexCounter": [
+    "test/staging/sm/RegExp/exec-lastIndex-ToInteger.js"
   ]
 }
