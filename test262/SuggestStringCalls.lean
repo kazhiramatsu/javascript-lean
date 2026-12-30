@@ -1,4 +1,5 @@
 import Test262StringRepeatLoop
+import Test262StringLocaleUnits
 import Test262StringLocaleEquivalence
 import Test262StringPatternSearch
 import Test262StringPatternMatch
@@ -46,6 +47,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := StringRepeatLoop.lexAll body | none
     let p ← StringRepeatLoop.parse ts
     guard (StringRepeatLoop.check p)
+    return kind
+  | ["stringLocaleUnits"] => do
+    guard (headerOK header)
+    let .ok ts := StringLocaleUnits.lexAll body | none
+    let p ← StringLocaleUnits.parse ts
+    guard (StringLocaleUnits.check p)
     return kind
   | ["stringLocaleEquivalence"] => do
     guard (headerOK header)

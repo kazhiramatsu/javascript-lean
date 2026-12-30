@@ -56154,5 +56154,13 @@
   ],
   "intlCollatorKeysUsage": [
     "test/intl402/Collator/unicode-ext-value-collation.js"
+  ],
+  "stringLocaleUnits": [
+    "test/built-ins/String/prototype/localeCompare/15.5.4.9_3.js",
+    "test/built-ins/String/prototype/localeCompare/S15.5.4.9_A1_T2.js"
+  ],
+  "smClassConstruct": [
+    "test/staging/sm/class/constructorCalled.js",
+    "test/staging/sm/class/defaultConstructorBase.js"
   ]
 }

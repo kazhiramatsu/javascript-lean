@@ -191,6 +191,7 @@ import { splitEvalMetadata, traceSplitEval } from "./string-split-eval.mjs";
 import { pointBulkMetadata, requirePointPower, tracePointBulk } from "./string-point-bulk.mjs";
 import { guardedMetadata, requireGuardedSpelling, traceGuarded } from "./regexp-guarded.mjs";
 import { annexDateObjectMetadata, requireAnnexObjectDate, traceAnnexObjectDate } from "./annex-date-object.mjs";
+import { localeUnitsMetadata, requireLocaleUnits, traceLocaleUnits } from "./string-locale-units.mjs";
 import { forcedIndexMetadata, requireForcedPowers, traceForcedIndex } from "./regexp-forced-index.mjs";
 import { pastEndMetadata, requirePastPower, tracePastEnd } from "./regexp-past-end.mjs";
 import { negativeIndexMetadata, requireIndexPowers, traceNegativeIndex } from "./regexp-negative-index.mjs";
@@ -7422,8 +7423,16 @@ const modules = [
   "ObjectIntlCollatorKeys", "ObjectIntlCollatorKeysInput", "ObjectIntlCollatorKeysRead",
   "ObjectIntlCollatorKeysUsage", "Test262IntlCollatorKeysRun", "Test262IntlCollatorKeysMatrix",
   "Test262IntlCollatorKeysUsage", "Test262IntlCollatorKeysRead", "Test262IntlCollatorKeys",
+  "ObjectStringCollationScale", "Test262StringLocaleUnitsCall", "Test262StringLocaleUnitsLoop",
+  "Test262StringLocaleUnitsRead", "Test262StringLocaleUnits",
+  "Test262SmClassConstructRead", "Test262SmClassConstructBody", "Test262SmClassConstructExplicit",
+  "Test262SmClassConstructGenerate", "Test262SmClassConstructCall", "Test262SmClassConstructGetter",
+  "Test262SmClassConstructImplicit", "Test262SmClassConstruct",
 ];
 const checks = [
+  "Test262SmClassConstructTests",
+  "Test262StringLocaleUnitsAudit", "Test262StringLocaleUnitsOrdinary",
+  "Test262StringLocaleUnitsWrong", "Test262StringLocaleUnitsBoundary",
   "Test262IntlCollatorKeysTests",
   "Test262TemporalFieldCopyTests",
   "Test262AnnexDateObjectAudit", "Test262AnnexDateObjectOrdinary", "Test262AnnexDateObjectWrong",
@@ -11116,6 +11125,7 @@ const profiles = {
   smSuperDepth: { phase: "positive", template: "SmSuperDepth" },
   smSuperProxyChain: { phase: "positive", template: "SmSuperProxyChain" },
   smClassMembers: { phase: "positive", template: "SmClassMembers" },
+  smClassConstruct: { phase: "positive", template: "SmClassConstruct" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -13006,6 +13016,7 @@ const profiles = {
   regExpLocked: { phase: "positive", template: "RegExpLocked", includes: ["propertyHelper.js"] },
   regExpForeignStatic: { phase: "positive", template: "RegExpForeignStatic", hosts: 1 },
   stringRepeatLoop: { phase: "positive", template: "StringRepeatLoop" },
+  stringLocaleUnits: { phase: "positive", template: "StringLocaleUnits" },
   stringLocaleEquivalence: { phase: "positive", template: "StringLocaleEquivalence" },
   regExpNameBehind: { phase: "positive", template: "RegExpNameBehind", includes: ["compareArray.js"] },
   regExpExecColumns: { phase: "positive", template: "RegExpExecColumns", includes: ["compareArray.js"] },
@@ -15137,6 +15148,8 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/String/prototype/localeCompare/15.5.4.9_3.js","stringLocaleUnits"],
+  ["test/built-ins/String/prototype/localeCompare/S15.5.4.9_A1_T2.js","stringLocaleUnits"],
   ["test/staging/sm/RegExp/regress-yarr-regexp.js","regExpGuarded"],
   ["test/built-ins/RegExp/prototype/exec/failure-lastindex-set.js","regExpPastEnd"],
   ["test/built-ins/RegExp/prototype/Symbol.replace/coerce-lastindex.js","regExpForcedIndex"],
@@ -15858,6 +15871,7 @@ const integrityTargets = new Map([
 ]);
 const integrityProfiles = new Set(integrityTargets.values());
 const patternFeatures = new Map([
+  ["stringLocaleUnits",[]],
   ["regExpGuarded",[]],
   ["regExpPastEnd",["exponentiation"]],
   ["regExpForcedIndex",["Symbol.replace"]],
@@ -16057,6 +16071,7 @@ export function route(row, profile) {
     if (profile === "stringSplitEval") splitEvalMetadata(row,profile);
     if (profile === "stringPointBulk") pointBulkMetadata(row,profile);
     if (profile === "regExpGuarded") guardedMetadata(row,profile);
+    if (profile === "stringLocaleUnits") localeUnitsMetadata(row,profile);
     if (profile === "regExpForcedIndex") forcedIndexMetadata(row,profile);
     if (profile === "regExpPastEnd") pastEndMetadata(row,profile);
     if (profile === "regExpNegativeIndex") negativeIndexMetadata(row,profile);
@@ -17583,6 +17598,7 @@ export function observe({ row, source, profile }, harness) {
         if (profile === "stringPointBulk") requirePointPower(ctx);
         if (profile === "regExpGuarded") requireGuardedSpelling(ctx);
         if (profile === "annexDateObject") requireAnnexObjectDate(ctx);
+        if (profile === "stringLocaleUnits") requireLocaleUnits(ctx,row.path);
         if (profile === "regExpForcedIndex") requireForcedPowers(ctx);
         if (profile === "regExpPastEnd") requirePastPower(ctx);
         if (profile === "regExpNegativeIndex") requireIndexPowers(ctx);
@@ -17649,6 +17665,10 @@ export function observe({ row, source, profile }, harness) {
         if (profile === "annexDateObject") {
           assert.equal(result,undefined,row.path);
           traceAnnexObjectDate(realm(row,harness),script,row.path);
+        }
+        if (profile === "stringLocaleUnits") {
+          assert.equal(result,undefined,row.path);
+          traceLocaleUnits(realm(row,harness),script,row.path);
         }
         if (profile === "regExpForcedIndex") {
           assert.equal(result,undefined,row.path);
@@ -19969,6 +19989,7 @@ export function selectorFor(kind) {
   if (kind === "smSuperDepth") return "test262/SuggestSm.lean";
   if (kind === "smSuperProxyChain") return "test262/SuggestSm.lean";
   if (kind === "smClassMembers") return "test262/SuggestSm.lean";
+  if (kind === "smClassConstruct") return "test262/SuggestSm.lean";
   if (kind === "smClassEval") return "test262/SuggestSm.lean";
   if (kind === "smClassArrow") return "test262/SuggestSm.lean";
   if (kind === "smClassStash") return "test262/SuggestSm.lean";

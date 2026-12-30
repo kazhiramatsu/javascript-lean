@@ -259,6 +259,10 @@ export function markdown(summary, series, pages) {
       "**" + format(summary.legacyObjectDates.files) + " files** (" + format(summary.legacyObjectDates.variants) +
       " variants) check the invalid parse of [object Object] and trace getYear and setYear under UTC.", "",
     ] : []),
+    ...(summary.localeUnits?.files ? [
+      "**" + format(summary.localeUnits.files) + " files** (" + format(summary.localeUnits.variants) +
+      " variants) test omitted arguments and reverse comparison across 34 localeCompare calls per mode under an explicit unit-scale premise.", "",
+    ] : []),
     ...(summary.forcedIndexPowers?.files ? [
       "**" + format(summary.forcedIndexPowers.files) + " file** (" + format(summary.forcedIndexPowers.variants) +
       " variants) checks Math.pow at (2, 54) and (2, 53) before coercing a replacement cursor, applying ToLength and advancing it by one.", "",
