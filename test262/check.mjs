@@ -68,6 +68,7 @@ import { fastSite } from "./temporal-fast.mjs";
 import { epochSite } from "./temporal-epoch-conversion.mjs";
 import { displaySite } from "./temporal-display.mjs";
 import { optionalSite } from "./temporal-optional.mjs";
+import { targetSite } from "./temporal-target.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -5338,8 +5339,21 @@ const modules = [
   "Test262PromiseDictionaryPropertiesRun", "Test262PromiseDictionaryProperties",
   "Test262ShadowRouteBridge", "Test262ShadowRouteCounter", "Test262ShadowRouteDecode",
   "Test262ShadowRouteCheck", "Test262ShadowRoute",
+  "ObjectTemporalTargetCreate", "ObjectTemporalTargetInstance", "ObjectTemporalTargetClass",
+  "ObjectTemporalTargetDerived", "ObjectTemporalTargetBound", "ObjectTemporalTargetReflect",
+  "Test262TemporalTargetRealm", "Test262TemporalTargetAbrupt", "Test262TemporalTargetProgram",
+  "Test262TemporalTargetRead", "Test262TemporalTarget",
+  "Test262ShadowOriginCore", "Test262ShadowOriginClaims", "Test262ShadowOrigin",
+  "Test262StringReplaceCoerceBox", "Test262StringReplaceCoerceMember",
+  "Test262StringReplaceCoerceCall", "Test262StringReplaceCoerceSetup",
+  "Test262StringReplaceCoerceInvoke", "Test262StringReplaceCoerceRun",
+  "Test262StringReplaceCoerceSyntax", "Test262StringReplaceCoerceRead", "Test262StringReplaceCoerce",
 ];
 const checks = [
+  "Test262StringReplaceCoerceAudit", "Test262StringReplaceCoerceBoundary",
+  "Test262StringReplaceCoerceOrdinary", "Test262StringReplaceCoerceWrong",
+  "Test262ShadowOriginTests",
+  "Test262TemporalTargetTests",
   "Test262ShadowRouteTests",
   "Test262PromiseDictionaryPropertiesTests",
   "Test262PromiseDictionaryRecordsTests",
@@ -8002,6 +8016,7 @@ const profiles = {
   promiseDictionaryRecordsArray: { phase: "positive", template: "PromiseDictionaryRecordsArray", includes: ["asyncHelpers.js","compareArray.js"] },
   promiseDictionaryProperties: { phase: "positive", template: "PromiseDictionaryProperties", includes: ["asyncHelpers.js","propertyHelper.js"] },
   shadowRoute: { phase: "positive", template: "ShadowRoute" },
+  shadowOrigin: { phase: "positive", template: "ShadowOrigin" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -8652,6 +8667,8 @@ const profiles = {
   temporalDisplay: { phase: "positive", template: "TemporalDisplay" },
   temporalOptionalHelper: { phase: "positive", template: "TemporalOptionalHelper", includes: ["temporalHelpers.js"] },
   temporalOptional: { phase: "positive", template: "TemporalOptional" },
+  temporalTargetHelper: { phase: "positive", template: "TemporalTargetHelper", includes: ["temporalHelpers.js"] },
+  temporalTarget: { phase: "positive", template: "TemporalTarget" },
   temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
   temporalPrecisionCompare: { phase: "positive", template: "TemporalPrecisionCompare", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
@@ -9458,6 +9475,7 @@ const profiles = {
   stringReplaceConstruct: { phase: "positive", template: "StringReplaceConstruct" },
   stringReplaceGlobal: { phase: "positive", template: "StringReplaceGlobal" },
   stringReplaceThis: { phase: "positive", template: "StringReplaceThis" },
+  stringReplaceCoerce: { phase: "positive", template: "StringReplaceCoerce" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -10354,6 +10372,8 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/String/prototype/replace/S15.5.4.11_A1_T15.js","stringReplaceCoerce"],
+  ["test/built-ins/String/prototype/replace/S15.5.4.11_A1_T16.js","stringReplaceCoerce"],
   ["test/built-ins/String/prototype/replace/15.5.4.11-1.js","stringReplaceThis"],
   ["test/built-ins/String/prototype/replace/S15.5.4.11_A12.js","stringReplaceThis"],
   ["test/built-ins/String/prototype/replace/S15.5.4.11_A1_T17.js","stringReplaceGlobal"],
@@ -13303,6 +13323,7 @@ export function selectorFor(kind) {
   if (kind === "temporalEpoch" || kind === "temporalEpochHelper") return "test262/SuggestPrecision.lean";
   if (kind === "temporalDisplay" || kind === "temporalDisplayHelper") return "test262/SuggestPrecision.lean";
   if (kind === "temporalOptional" || kind === "temporalOptionalHelper") return "test262/SuggestPrecision.lean";
+  if (kind === "temporalTarget" || kind === "temporalTargetHelper") return "test262/SuggestPrecision.lean";
   if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPrecisionCompare" || kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
@@ -15589,6 +15610,12 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     }
     if (optionalSite(row.path)) {
       const {profile} = optionalSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (targetSite(row.path)) {
+      const {profile} = targetSite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;

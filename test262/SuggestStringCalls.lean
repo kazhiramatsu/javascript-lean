@@ -21,6 +21,7 @@ import Test262StringReplacePlain
 import Test262StringReplaceConstruct
 import Test262StringReplaceGlobal
 import Test262StringReplaceThis
+import Test262StringReplaceCoerce
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -167,6 +168,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := StringReplaceThis.lexAll body | none
     let p ← StringReplaceThis.parse ts
     guard (StringReplaceThis.check p)
+    return kind
+  | ["stringReplaceCoerce"] => do
+    guard (headerOK header)
+    let .ok ts := StringReplaceCoerce.lexAll body | none
+    let p ← StringReplaceCoerce.parse ts
+    guard (StringReplaceCoerce.check p)
     return kind
   | _ => none
 

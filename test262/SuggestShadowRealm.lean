@@ -5,6 +5,7 @@ import Test262ShadowWrap
 import Test262ShadowCall
 import Test262ShadowEffects
 import Test262ShadowRoute
+import Test262ShadowOrigin
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -85,6 +86,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := ShadowRoute.lex body | none
     let p ← ShadowRoute.parse ts
     guard (ShadowRoute.approved true p)
+    return kind
+  | ["shadowOrigin"] => do
+    guard (headerOK header)
+    let .ok ts := ShadowOrigin.lex body | none
+    let p ← ShadowOrigin.parse ts
+    guard (ShadowOrigin.approved true p)
     return kind
   | _ => none
 
