@@ -1,3 +1,5 @@
+import Test262AccessorSurface
+import Test262ProtocolProperty
 import Test262Properties
 import Test262ClassProperties
 import Test262Constants
@@ -116,9 +118,23 @@ def symbolDescriptorProperty (body : String) : Bool := Id.run do
   let some p := SymbolDescriptor.parse ts | return false
   return SymbolDescriptor.check p
 
+private def specialProperty (kind body : String) : Bool := Id.run do
+  if kind == "accessorSurface" then
+    let .ok ts := AccessorSurface.lexAll body | return false
+    let some p := AccessorSurface.parse ts | return false
+    return AccessorSurface.check p
+  let .ok ts := ProtocolProperty.lexAll body | return false
+  let some p := ProtocolProperty.parse ts | return false
+  return ProtocolProperty.check p
+
 /-- Match complete tags only. Partial matches must go through the
     general selector, which implements the other grammar combinations. -/
 def propertyChain (kind header body : String) : Option String := do
+  guard (headerOK header)
+  if kind == "accessorSurface" || kind == "protocolProperty" then
+    if specialProperty kind body then return kind
+    guard (intrinsicVerifyCandidate body)
+    return "intrinsicVerify"
   let (verify,primitive,symbol) ← match kind with
     | "properties" => some (false,false,false)
     | "intrinsicVerify/properties" => some (true,false,false)
@@ -126,7 +142,6 @@ def propertyChain (kind header body : String) : Option String := do
     | "symbolDescriptor/intrinsicVerify/properties" => some (true,false,true)
     | "symbolDescriptor/primitiveDescriptor/intrinsicVerify/properties" => some (true,true,true)
     | _ => none
-  guard (headerOK header)
   if let some primary := primaryProperties header body then return primary
   if verify && intrinsicVerifyCandidate body then return "intrinsicVerify"
   if primitive && primitiveDescriptorProperty body then return "primitiveDescriptor"

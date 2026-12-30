@@ -56520,5 +56520,23 @@
   "smTypedSearch": [
     "test/staging/sm/TypedArray/indexOf-never-returns-negative-zero.js",
     "test/staging/sm/TypedArray/lastIndexOf-never-returns-negative-zero.js"
+  ],
+  "intlSpeedSpacing": [
+    "test/intl402/NumberFormat/prototype/format/unit-ja-JP.js",
+    "test/intl402/NumberFormat/prototype/format/unit-zh-TW.js"
+  ],
+  "intlSpeedSpacingParts": [
+    "test/intl402/NumberFormat/prototype/formatToParts/unit-ja-JP.js",
+    "test/intl402/NumberFormat/prototype/formatToParts/unit-zh-TW.js"
+  ],
+  "smTypedBuffer": [
+    "test/staging/sm/TypedArray/constructor-undefined-args.js",
+    "test/staging/sm/TypedArray/constructor_bad-args.js"
+  ],
+  "dateDefaultRows": [
+    "test/staging/sm/Date/defaultvalue.js"
+  ],
+  "smTypedCoerce": [
+    "test/staging/sm/TypedArray/write-out-of-bounds-tonumber.js"
   ]
 }

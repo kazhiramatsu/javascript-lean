@@ -139,6 +139,10 @@ export function inventory(dir = checkout()) {
   assert.equal(sha256(harness.get("testIntl.js")),
     "59e38bb88aef3e5135055e3abe85c136d01254e002bb21ad320791b2fb2b0009",
     "review the Intl constructor roster before changing the inventory pin");
+  // The speed-unit proof models the prefix and suffix positions used by getUnitSeparators.
+  assert.equal(sha256(harness.get("testIntlNumberFormat.js")),
+    "d2e52c1e2f37d67b3dce488e7da63d32ce35b9a0adb594fc060e6a0c4e03bd74",
+    "review unit separator sampling before changing the inventory pin");
   // The dense zip proof depends on the exact enumeration of 156 input
   // combinations and the result-descriptor checks of this helper.
   assert.equal(sha256(harness.get("iteratorZipUtils.js")),

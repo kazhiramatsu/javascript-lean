@@ -215,6 +215,7 @@ test("the property driver covers only complete metadata paths", () => {
     "symbolDescriptor/intrinsicVerify/properties","symbolDescriptor/primitiveDescriptor/intrinsicVerify/properties"];
   const source = readFileSync(new URL("../lean/Test262SelectProperties.lean",import.meta.url),"utf8");
   assert.deepEqual([...source.matchAll(/^    [|] "([^"]+)" => some [(]/gm)].map(m=>m[1]),tags);
+  tags.push("accessorSurface","protocolProperty");
   for (const kind of tags) {
     assert.equal(selectorFor(kind),driver,kind);
     assert.notEqual(selectorFor(kind+"/unknown"),driver,kind);

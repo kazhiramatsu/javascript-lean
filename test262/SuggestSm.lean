@@ -108,6 +108,8 @@ import Test262SmClassBound
 import Test262SmClassBuiltins
 import Test262SmTypedDetach
 import Test262SmTypedSearch
+import Test262SmTypedBuffer
+import Test262SmTypedCoerce
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -834,6 +836,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := SmTypedSearch.lex body | none
     let p ← SmTypedSearch.parse ts
     guard (SmTypedSearch.approved p)
+    return kind
+  | ["smTypedBuffer"] => do
+    guard (headerOK header)
+    let .ok ts := SmTypedBuffer.lex body | none
+    let p ← SmTypedBuffer.parse ts
+    guard (SmTypedBuffer.approved p)
+    return kind
+  | ["smTypedCoerce"] => do
+    guard (headerOK header)
+    let .ok ts := SmTypedCoerce.lex body | none
+    let p ← SmTypedCoerce.parse ts
+    guard (SmTypedCoerce.approved p)
     return kind
   | _ => none
 
