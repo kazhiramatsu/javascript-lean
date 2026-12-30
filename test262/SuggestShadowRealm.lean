@@ -2,6 +2,7 @@ import Test262ShadowBase
 import Test262ShadowGate
 import Test262ShadowEval
 import Test262ShadowWrap
+import Test262ShadowCall
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -64,6 +65,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := ShadowWrap.lex body | none
     let p ← ShadowWrap.parse ts
     guard (ShadowWrap.approved true p)
+    return kind
+  | ["shadowCall"] => do
+    guard (headerOK header)
+    let .ok ts := ShadowCall.lex body | none
+    let p ← ShadowCall.parse ts
+    guard (ShadowCall.approved true p)
     return kind
   | _ => none
 

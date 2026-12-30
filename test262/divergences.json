@@ -1587,6 +1587,13 @@
     "test/built-ins/Promise/allKeyed/invoke-resolve-get-once.js",
     "test/built-ins/Promise/allKeyed/invoke-resolve-return.js",
     "test/built-ins/Promise/allSettledKeyed/invoke-resolve-get-once.js",
-    "test/built-ins/Promise/allSettledKeyed/invoke-resolve-return.js"
+    "test/built-ins/Promise/allSettledKeyed/invoke-resolve-return.js",
+    "test/built-ins/Promise/allKeyed/reject-deferred.js",
+    "test/built-ins/Promise/allKeyed/reject-first.js",
+    "test/built-ins/Promise/allKeyed/reject-immed.js",
+    "test/built-ins/Promise/allKeyed/reject-last.js",
+    "test/built-ins/Promise/allKeyed/reject-second.js",
+    "test/built-ins/Promise/allKeyed/key-order-preserved.js",
+    "test/built-ins/Promise/allSettledKeyed/key-order-preserved.js"
   ]
 }

@@ -50113,6 +50113,8 @@
   "shadowExport": [],
   "promiseDictionaryCallbacks": [],
   "promiseDictionaryResolver": [],
+  "promiseDictionaryPending": [],
+  "promiseDictionaryPendingArray": [],
   "mathSumClose": [],
   "generatorResource": [
     "test/language/statements/using/initializer-disposed-at-end-of-generatorbody.js"
@@ -51735,5 +51737,19 @@
     "test/built-ins/Temporal/PlainTime/prototype/until/argument-propertybag-optional-properties.js",
     "test/built-ins/Temporal/ZonedDateTime/prototype/since/argument-propertybag-optional-properties.js",
     "test/built-ins/Temporal/ZonedDateTime/prototype/until/argument-propertybag-optional-properties.js"
+  ],
+  "stringReplaceGlobal": [
+    "test/built-ins/String/prototype/replace/S15.5.4.11_A1_T17.js",
+    "test/built-ins/String/prototype/replace/S15.5.4.11_A1_T8.js"
+  ],
+  "shadowCall": [
+    "test/built-ins/ShadowRealm/prototype/evaluate/no-conditional-strict-mode.js",
+    "test/built-ins/ShadowRealm/prototype/evaluate/returns-proxy-callable-object.js",
+    "test/built-ins/ShadowRealm/prototype/evaluate/wrapped-function-throws-typeerror-on-exceptional-exit.js",
+    "test/built-ins/ShadowRealm/prototype/evaluate/wrapped-function-throws-typeerror-on-non-primitive-arguments.js",
+    "test/built-ins/ShadowRealm/prototype/evaluate/wrapped-function-throws-typeerror-on-non-primitive-returns.js",
+    "test/built-ins/ShadowRealm/prototype/evaluate/wrapped-functions-accepts-callable-objects.js",
+    "test/built-ins/ShadowRealm/prototype/evaluate/wrapped-functions-new-wrapping-on-each-evaluation.js",
+    "test/built-ins/ShadowRealm/prototype/evaluate/wrapped-functions-share-no-properties.js"
   ]
 }

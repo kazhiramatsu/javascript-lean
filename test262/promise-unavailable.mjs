@@ -60,4 +60,11 @@ export const dictionaries = [
   ["allKeyed/invoke-resolve-return.js","promiseDictionaryResolver",["await-dictionary"],[],[],"b59785dd142460902c0dfcacb7485e436be8aa88e196661ad4a3685b507e7426"],
   ["allSettledKeyed/invoke-resolve-get-once.js","promiseDictionaryResolver",["await-dictionary"],[],[],"476b9512bd030baa69783253749b3e9703fc3c3fef23adafc413c7216d0b46a8"],
   ["allSettledKeyed/invoke-resolve-return.js","promiseDictionaryResolver",["await-dictionary"],[],[],"fc3aff67bd7cf9b44783786dd02a1daa06515744fb44e8b328ef88bfce6d4755"],
+  ["allKeyed/reject-deferred.js","promiseDictionaryPending",["await-dictionary"],["asyncHelpers.js"],["async"],"e3342a97c5e6dbae3bbcc9d6980cac26c010f545079d100450925599455d4be4"],
+  ["allKeyed/reject-first.js","promiseDictionaryPending",["await-dictionary"],["asyncHelpers.js"],["async"],"d32e73d1ae95f0b65b62d098685002142e489eb9db542da0173ba8b824bb0dd2"],
+  ["allKeyed/reject-immed.js","promiseDictionaryPending",["await-dictionary"],["asyncHelpers.js"],["async"],"ae25588e94b27031bbcafc5458457b2af1ae171831988e4bfa0442eb241fbc0a"],
+  ["allKeyed/reject-last.js","promiseDictionaryPending",["await-dictionary"],["asyncHelpers.js"],["async"],"74628e92da344372027a27aa8d73cfa91e9bc53992ebc16bcdad8c4d21b3b5ef"],
+  ["allKeyed/reject-second.js","promiseDictionaryPending",["await-dictionary"],["asyncHelpers.js"],["async"],"370c738a366f714af90cd419848807acc3cff791bdcef78b4f3601483523976a"],
+  ["allKeyed/key-order-preserved.js","promiseDictionaryPendingArray",["await-dictionary"],["asyncHelpers.js","compareArray.js"],["async"],"05f0ed5455f27badf97b80620e40931e0056b16ee8e4b2d7d60c0f30154ec32d"],
+  ["allSettledKeyed/key-order-preserved.js","promiseDictionaryPendingArray",["await-dictionary"],["asyncHelpers.js","compareArray.js"],["async"],"b45385f1a72837792adbe5edc5125d13d09a17416613382245d700829dd87e76"],
 ];
