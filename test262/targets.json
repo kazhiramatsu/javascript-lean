@@ -55165,5 +55165,28 @@
   ],
   "stringBraced": [
     "test/staging/sm/String/unicode-braced.js"
+  ],
+  "intlDurationPatternParts": [
+    "test/intl402/DurationFormat/prototype/formatToParts/formatToParts-style-default-en.js",
+    "test/intl402/DurationFormat/prototype/formatToParts/formatToParts-style-digital-en.js",
+    "test/intl402/DurationFormat/prototype/formatToParts/formatToParts-style-long-en.js",
+    "test/intl402/DurationFormat/prototype/formatToParts/formatToParts-style-narrow-en.js",
+    "test/intl402/DurationFormat/prototype/formatToParts/formatToParts-style-short-en.js",
+    "test/intl402/DurationFormat/prototype/formatToParts/negative-duration-formatToParts-style-default-en.js",
+    "test/intl402/DurationFormat/prototype/formatToParts/negative-duration-formatToParts-style-digital-en.js",
+    "test/intl402/DurationFormat/prototype/formatToParts/negative-duration-formatToParts-style-long-en.js",
+    "test/intl402/DurationFormat/prototype/formatToParts/negative-duration-formatToParts-style-narrow-en.js",
+    "test/intl402/DurationFormat/prototype/formatToParts/negative-duration-formatToParts-style-short-en.js",
+    "test/intl402/DurationFormat/prototype/formatToParts/negative-duration-with-leading-zero-style-default-en.js",
+    "test/intl402/DurationFormat/prototype/formatToParts/negative-duration-with-leading-zero-style-digital-en.js",
+    "test/intl402/DurationFormat/prototype/formatToParts/negative-duration-with-leading-zero-style-long-en.js",
+    "test/intl402/DurationFormat/prototype/formatToParts/negative-duration-with-leading-zero-style-narrow-en.js",
+    "test/intl402/DurationFormat/prototype/formatToParts/negative-duration-with-leading-zero-style-short-en.js"
+  ],
+  "smStrictWrites": [
+    "test/staging/sm/strict/15.5.5.1.js",
+    "test/staging/sm/strict/15.5.5.2.js",
+    "test/staging/sm/strict/8.12.5.js",
+    "test/staging/sm/strict/8.12.7.js"
   ]
 }
