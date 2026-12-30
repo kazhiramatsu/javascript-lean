@@ -121,7 +121,10 @@ def summaryAndTools:
     if (.profile | startswith("proxyWith")) then .modes == ["sloppy"] else true end)
   and ([.differences.proofs[] | select(.profile == "throwType")] | length) == 2
   and ([.differences.proofs[] | select(.profile == "throwTypeHelper")] | length) == 2
-  and .summary.unobserved.files == 154 and .summary.unobserved.variants == 308
+  and .summary.unobserved.files == 161 and .summary.unobserved.variants == 322
+  and ([.kernelOnly.proofs[] | select(.profile == "promiseDictionaryCallbacks" and (.audit | length) == 1
+    and .modes == ["sloppy","strict"]) | .path] | sort) ==
+    ["test/built-ins/Promise/allKeyed/invoke-resolve-custom.js","test/built-ins/Promise/allKeyed/resolve-before-loop-exit.js","test/built-ins/Promise/allKeyed/resolve-from-same-thenable.js","test/built-ins/Promise/allSettledKeyed/invoke-resolve-custom.js","test/built-ins/Promise/allSettledKeyed/reject-from-same-thenable.js","test/built-ins/Promise/allSettledKeyed/resolve-before-loop-exit.js","test/built-ins/Promise/allSettledKeyed/resolve-from-same-thenable.js"]
   and ([.kernelOnly.proofs[] | select(.profile == "promiseDictionaryElements" and (.audit | length) == 1
     and .modes == ["sloppy","strict"]) | .path] | sort) ==
     ["test/built-ins/Promise/allKeyed/resolve-element-function-properties.js","test/built-ins/Promise/allSettledKeyed/element-function-properties.js"]
