@@ -59,6 +59,7 @@ import { intlLocaleDirectionSite, intlLocaleDirectionMetadata } from "./intl-loc
 import { intlLocaleLookupProfile, intlLocaleLookupMetadata } from "./intl-locale-lookup.mjs";
 import { localeMinimizePath, intlLocaleLikelySite, intlLocaleLikelyMetadata } from "./intl-locale-likely.mjs";
 import { intlLocaleLegacySite, intlLocaleLegacyMetadata } from "./intl-locale-legacy.mjs";
+import { collatorResolutionPath, intlCollatorKeysSite, intlCollatorKeysMetadata } from "./intl-collator-keys.mjs";
 import { intlDurationDigitalSite, intlDurationDigitalMetadata } from "./intl-duration-digital.mjs";
 import { numeralSite, numeralMetadata } from "./intl-numeral.mjs";
 import { catalogNumbers } from "./intl-catalog-numbers.mjs";
@@ -437,6 +438,7 @@ const measuredProfiles = [
     ["intlLocaleLookup","intlLocaleLookupOrder"], intlLocaleLookupMetadata, "localeLookup", "intlLocaleLookup"],
   [intlLocaleLikelySite, ["intlLocaleLikely"], intlLocaleLikelyMetadata, "localeLikely"],
   [intlLocaleLegacySite, ["intlLocaleLegacy"], intlLocaleLegacyMetadata, "localeLegacy"],
+  [intlCollatorKeysSite, ["intlCollatorKeys","intlCollatorKeysCo","intlCollatorKeysTag","intlCollatorKeysUsage"], intlCollatorKeysMetadata, "collatorKeys"],
   [intlDurationDigitalSite, ["intlDurationDigital"], intlDurationDigitalMetadata, "durationDigital"],
   [numeralSite, ["intlNumeral"], numeralMetadata, "numeralData"],
   [catalogDisplaySite, ["intlCatalogDisplayHelper"], catalogDisplayMetadata, "catalogData"],
@@ -689,6 +691,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
   const iteratorConcat = { node:temporalNode, files:0, observations:0 };
   const shadowRealm = { node:shadowNode, flag:shadowFlag, files:0, observations:0 };
   const immutable = { node:immutableNode, flag:immutableFlag, files:0, observations:0 };
+  const collatorResolution = { node:temporalNode, files:0, observations:0 };
   const localeMinimize = { node:temporalNode, files:0, observations:0 };
   const casePlane = { node:temporalNode, files:0, observations:0 };
   const emoji17 = { node:temporalNode, files:0, observations:0 };
@@ -712,6 +715,10 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     if (proof && immutableFeature(proof.profile)) {
       immutable.files++;
       immutable.observations += row.modes.length;
+    }
+    if (proof?.profile === "intlCollatorKeysCo" && row.path === collatorResolutionPath) {
+      collatorResolution.files++;
+      collatorResolution.observations += row.modes.length;
     }
     if (proof?.profile === "intlLocaleLikely" && row.path === localeMinimizePath) {
       localeMinimize.files++;
@@ -774,7 +781,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     [path, sha256, profile, modes, ...(dependencies ?? [])]).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)));
   const summary = { revision: pin.revision, digest, fixtures: inventory.fixtures,
     queue: queueCoverage(proofs,diagnostics),
-    helpers: inventory.helpers, totals, sections, phases, modes, moduleOutcomes, asyncVariants, temporal, emoji17, casePlane, localeMinimize, intlPlural, numberingSystems, ...measurements, upsert, immutable, shadowRealm, iteratorConcat, pending, divergences, unobserved, findings, kernel };
+    helpers: inventory.helpers, totals, sections, phases, modes, moduleOutcomes, asyncVariants, temporal, emoji17, casePlane, collatorResolution, localeMinimize, intlPlural, numberingSystems, ...measurements, upsert, immutable, shadowRealm, iteratorConcat, pending, divergences, unobserved, findings, kernel };
   return { summary, rows };
 }
 

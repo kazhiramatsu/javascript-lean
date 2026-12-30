@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { linePlan } from "./regexp-line.mjs";
 import { requireAssertionHelpers } from "./harness-self.mjs";
+import { collatorResolutionPath } from "./intl-collator-keys.mjs";
 import { localeMinimizePath } from "./intl-locale-likely.mjs";
 import { casePlanePath } from "./string-case-plane.mjs";
 import { evalFlagPlan } from "./regexp-eval-flags.mjs";
@@ -2248,6 +2249,23 @@ test("a subarray species can distinguish an absent argument from undefined", () 
   assert.deepEqual(summary.divergences,{files:2,variants:4});
   assert.equal(summary.totals.proved,0);
   assert.equal(differences(summary,rows).match(/buffer, offset, undefined/g).length,2);
+});
+
+test("only the pinned unsupported collation uses the second runtime", () => {
+  const profile = "intlCollatorKeysCo";
+  const item = {...row,path:collatorResolutionPath,phase:"positive",type:null,section:"intl402",flags:[],
+    modes:["sloppy","strict"],features:[],includes:[],harness:["assert.js","sta.js"],
+    sha256:"90285ec092e99fa17c3c81762c595281ca07de286c47ba3e012a57ffb3e1e165"};
+  const inventory = {...corpus,files:new Map([[item.path,item]]),read:()=>""};
+  route(item,profile);
+  assert.equal(ordinaryScript({row:item,profile}),false);
+  assert.equal(ordinaryScript({row:{...item,path:"test/intl402/Collator/unicode-ext-seq-with-attribute.js"},profile:"intlCollatorKeysTag"}),true);
+  for (const patch of [{path:item.path+"x"},{modes:["strict"]},{sha256:"1".repeat(64)},{features:["Intl.Locale"]},{includes:["testIntl.js"]}])
+    assert.throws(()=>route({...item,...patch},profile));
+  const receipt = {...proof,path:item.path,sha256:item.sha256,modes:item.modes,profile};
+  const {summary} = coverage(inventory,[receipt]);
+  assert.deepEqual(summary.collatorResolution,{node:"v26.15.1",files:1,observations:2});
+  assert.deepEqual(summary.collatorKeys,{files:1,variants:2});
 });
 
 test("only the pinned locale reduction uses the second runtime", () => {

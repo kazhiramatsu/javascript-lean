@@ -56140,5 +56140,19 @@
     "test/built-ins/Temporal/PlainTime/prototype/with/basic.js",
     "test/built-ins/Temporal/PlainTime/prototype/with/copy-properties-not-undefined.js",
     "test/built-ins/Temporal/PlainYearMonth/prototype/with/copy-properties-not-undefined.js"
+  ],
+  "intlCollatorKeys": [
+    "test/intl402/Collator/prototype/resolvedOptions/resolved-case-first-unicode-extensions-and-options.js",
+    "test/intl402/Collator/prototype/resolvedOptions/resolved-numeric-unicode-extensions-and-options.js"
+  ],
+  "intlCollatorKeysCo": [
+    "test/intl402/Collator/prototype/resolvedOptions/resolved-collation-unicode-extensions-and-options.js"
+  ],
+  "intlCollatorKeysTag": [
+    "test/intl402/Collator/unicode-ext-seq-in-private-tag.js",
+    "test/intl402/Collator/unicode-ext-seq-with-attribute.js"
+  ],
+  "intlCollatorKeysUsage": [
+    "test/intl402/Collator/unicode-ext-value-collation.js"
   ]
 }

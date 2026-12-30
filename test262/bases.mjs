@@ -325,6 +325,7 @@ const groups = {
   ReplayIntlLocaleLikely: ["IntlLocaleLikely"],
   ReplayIntlLocaleLegacy: ["IntlLocaleLegacy"],
   ReplayIntlLocaleVariants: ["IntlLocaleVariants","IntlLocaleVariantsFull"],
+  ReplayIntlCollatorKeys: ["IntlCollatorKeys","IntlCollatorKeysCo","IntlCollatorKeysTag","IntlCollatorKeysUsage"],
   ReplayIntl: ["IntlBound", "IntlBuiltinHelper", "IntlParent", "IntlBuiltin", "IntlBrand", "IntlGetter", "IntlSurface", "IntlProperty"],
   ReplayTemporalNow: ["TemporalClock", "TemporalRegion", "TemporalOverride", "TemporalZoneWrong", "TemporalZone", "TemporalNow"],
   ReplayTemporalDay: ["TemporalDay"],

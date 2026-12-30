@@ -8,6 +8,7 @@ import Test262IntlLocaleLookup
 import Test262IntlLocaleLikely
 import Test262IntlLocaleLegacy
 import Test262IntlLocaleVariants
+import Test262IntlCollatorKeys
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -96,6 +97,30 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlLocaleVariants.lexAll body | none
     let xs ← IntlLocaleVariants.parse ts
     guard (IntlLocaleVariants.verify true xs)
+    return kind
+  | ["intlCollatorKeys"] => do
+    guard (headerOK header)
+    let .ok ts := IntlCollatorKeys.lexAll body | none
+    let xs ← IntlCollatorKeys.parse ts
+    guard (IntlCollatorKeys.verify .optional xs)
+    return kind
+  | ["intlCollatorKeysCo"] => do
+    guard (headerOK header)
+    let .ok ts := IntlCollatorKeys.lexAll body | none
+    let xs ← IntlCollatorKeys.parse ts
+    guard (IntlCollatorKeys.verify .co xs)
+    return kind
+  | ["intlCollatorKeysTag"] => do
+    guard (headerOK header)
+    let .ok ts := IntlCollatorKeys.lexAll body | none
+    let xs ← IntlCollatorKeys.parse ts
+    guard (IntlCollatorKeys.verify .tags xs)
+    return kind
+  | ["intlCollatorKeysUsage"] => do
+    guard (headerOK header)
+    let .ok ts := IntlCollatorKeys.lexAll body | none
+    let xs ← IntlCollatorKeys.parse ts
+    guard (IntlCollatorKeys.verify .usage xs)
     return kind
   | ["intlLocaleLegacy"] => do
     guard (headerOK header)

@@ -37,6 +37,10 @@ def summaryAndTools:
   and .immutable.flag == "--js-immutable-arraybuffer"
   and .immutable.files == ([.proofs[] | select(.profile | startswith("typedImmutable"))] | length)
   and .immutable.observations == ([.proofs[] | select(.profile | startswith("typedImmutable")) | .modes | length] | add)
+  and .collatorResolution == .summary.collatorResolution
+  and .collatorResolution == {node:"v26.15.1",files:1,observations:2}
+  and .collatorResolution.files == .profiles.intlCollatorKeysCo.files
+  and .collatorResolution.observations == .profiles.intlCollatorKeysCo.variants
   and .localeMinimize == .summary.localeMinimize
   and .localeMinimize == {node:"v26.15.1",files:1,observations:2}
   and ([.proofs[] | select(.profile == "intlLocaleLikely" and .modes == ["sloppy","strict"] and
@@ -150,6 +154,8 @@ def summaryAndTools:
   and .summary.localeLikely == (.profiles.intlLocaleLikely | {files,variants})
   and .summary.localeLegacy == {files:1,variants:2}
   and .summary.localeLegacy == (.profiles.intlLocaleLegacy | {files,variants})
+  and .summary.collatorKeys == {files:6,variants:12}
+  and .summary.collatorKeys == ([.profiles.intlCollatorKeys,.profiles.intlCollatorKeysCo,.profiles.intlCollatorKeysTag,.profiles.intlCollatorKeysUsage] | {files:map(.files)|add,variants:map(.variants)|add})
   and .summary.durationDigital == {files:4,variants:8}
   and .summary.durationDigital == (.profiles.intlDurationDigital | {files,variants})
   and .summary.numeralData == {files:6,variants:12}
@@ -1942,6 +1948,10 @@ def functionsAndEnvironments:
   and .profiles.intlLocaleLookupOrder.files >= 1 and .profiles.intlLocaleLookupOrder.variants == 2 * .profiles.intlLocaleLookupOrder.files
   and .profiles.intlLocaleLikely.files >= 3 and .profiles.intlLocaleLikely.variants == 2 * .profiles.intlLocaleLikely.files
   and .profiles.intlLocaleLegacy.files >= 1 and .profiles.intlLocaleLegacy.variants == 2 * .profiles.intlLocaleLegacy.files
+  and .profiles.intlCollatorKeys.files >= 2 and .profiles.intlCollatorKeys.variants == 2 * .profiles.intlCollatorKeys.files
+  and .profiles.intlCollatorKeysCo.files >= 1 and .profiles.intlCollatorKeysCo.variants == 2 * .profiles.intlCollatorKeysCo.files
+  and .profiles.intlCollatorKeysTag.files >= 2 and .profiles.intlCollatorKeysTag.variants == 2 * .profiles.intlCollatorKeysTag.files
+  and .profiles.intlCollatorKeysUsage.files >= 1 and .profiles.intlCollatorKeysUsage.variants == 2 * .profiles.intlCollatorKeysUsage.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files
