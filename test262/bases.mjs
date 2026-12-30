@@ -389,6 +389,7 @@ const groups = {
   ReplayAnnexEscapeScalar: ["AnnexEscapeScalar"],
   ReplayAnnexEscapeSurface: ["AnnexEscapeSurface","AnnexEscapeSurfaceProperty"],
   ReplayAnnexEscapeHooks: ["AnnexEscapeHooks"],
+  ReplayRelationalEffects: ["RelationalEffects"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],

@@ -88,6 +88,7 @@ import Test262AnnexEscapeScalar
 import Test262AnnexEscapeSurface
 import Test262AnnexEscapeHooks
 import Test262TailPosition
+import Test262RelationalEffects
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -918,6 +919,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := AnnexEscapeHooks.lex body | none
     let p ← AnnexEscapeHooks.parse ts
     guard (AnnexEscapeHooks.approved p)
+    return kind
+  | ["relationalEffects"] => do
+    guard (headerOK header)
+    let .ok ts := RelationalEffects.lex body | none
+    let p ← RelationalEffects.parse ts
+    guard (RelationalEffects.approved p)
     return kind
   | _ => none
 
