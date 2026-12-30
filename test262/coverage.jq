@@ -744,6 +744,7 @@ def classesAndIterators:
   and .profiles.temporalTargetHelper.files >= 6 and .profiles.temporalTargetHelper.variants == 2 * .profiles.temporalTargetHelper.files
   and .profiles.temporalTimeRetry.files >= 4 and .profiles.temporalTimeRetry.variants == 2 * .profiles.temporalTimeRetry.files
   and .profiles.temporalTimeRetryHelper.files >= 5 and .profiles.temporalTimeRetryHelper.variants == 2 * .profiles.temporalTimeRetryHelper.files
+  and .profiles.temporalTransfer.files >= 37 and .profiles.temporalTransfer.variants == 2 * .profiles.temporalTransfer.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
   and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
   and .profiles.temporalPrecisionHelper.files >= 111 and .profiles.temporalPrecisionHelper.variants == 2 * .profiles.temporalPrecisionHelper.files
@@ -1486,6 +1487,7 @@ def callbacksAndDescriptors:
   and .profiles.stringSplitFault.files >= 3 and .profiles.stringSplitFault.variants == 2 * .profiles.stringSplitFault.files
   and .profiles.stringSplitTagged.files >= 2 and .profiles.stringSplitTagged.variants == 2 * .profiles.stringSplitTagged.files
   and .profiles.stringSplitConstruct.files >= 1 and .profiles.stringSplitConstruct.variants == 2 * .profiles.stringSplitConstruct.files
+  and .profiles.stringNestedSpan.files >= 2 and .profiles.stringNestedSpan.variants == 2 * .profiles.stringNestedSpan.files
   and .profiles.descriptorFlow.files >= 18 and .profiles.descriptorFlow.variants == 2 * .profiles.descriptorFlow.files
   and .profiles.descriptorFlowHelper.files >= 14 and .profiles.descriptorFlowHelper.variants == 2 * .profiles.descriptorFlowHelper.files
   and .profiles.statementPair.files >= 32 and .profiles.statementPair.variants == 2 * .profiles.statementPair.files
@@ -2870,7 +2872,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 13137 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 13149 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1

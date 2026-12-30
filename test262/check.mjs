@@ -72,6 +72,7 @@ import { displaySite } from "./temporal-display.mjs";
 import { optionalSite } from "./temporal-optional.mjs";
 import { targetSite } from "./temporal-target.mjs";
 import { timeRetrySite } from "./temporal-time-retry.mjs";
+import { transferSite } from "./temporal-transfer.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -5382,8 +5383,18 @@ const modules = [
   "Test262StringSplitConstructRead", "Test262StringSplitConstruct",
   "Test262WhiteLex", "Test262WhiteLexContexts", "Test262WhiteScriptExec",
   "Test262WhiteScriptProgram", "Test262WhiteScriptRead", "Test262WhiteScript",
+  "ObjectTemporalTransferEpoch", "Test262TemporalTransferSyntax", "Test262TemporalTransferRead",
+  "Test262TemporalTransferRealm", "Test262TemporalTransferSource",
+  "Test262TemporalTransferArguments", "Test262TemporalTransferStore",
+  "Test262TemporalTransferInvoke", "Test262TemporalTransferRun", "Test262TemporalTransfer",
+  "Test262StringNestedSpanInvocation", "Test262StringNestedSpanNested",
+  "Test262StringNestedSpanMath", "Test262StringNestedSpanRun", "Test262StringNestedSpanSyntax",
+  "Test262StringNestedSpanRead", "Test262StringNestedSpan",
 ];
 const checks = [
+  "Test262StringNestedSpanAudit", "Test262StringNestedSpanBoundary",
+  "Test262StringNestedSpanOrdinary", "Test262StringNestedSpanWrong",
+  "Test262TemporalTransferTests",
   "Test262WhiteScriptTests",
   "Test262StringSplitConstructAudit", "Test262StringSplitConstructBoundary",
   "Test262StringSplitConstructOrdinary", "Test262StringSplitConstructWrong",
@@ -8729,6 +8740,7 @@ const profiles = {
   temporalTarget: { phase: "positive", template: "TemporalTarget" },
   temporalTimeRetryHelper: { phase: "positive", template: "TemporalTimeRetryHelper", includes: ["temporalHelpers.js"] },
   temporalTimeRetry: { phase: "positive", template: "TemporalTimeRetry" },
+  temporalTransfer: { phase: "positive", template: "TemporalTransfer" },
   temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
   temporalPrecisionCompare: { phase: "positive", template: "TemporalPrecisionCompare", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
@@ -9546,6 +9558,7 @@ const profiles = {
   stringSplitFault: { phase: "positive", template: "StringSplitFault" },
   stringSplitTagged: { phase: "positive", template: "StringSplitTagged" },
   stringSplitConstruct: { phase: "positive", template: "StringSplitConstruct", includes: ["compareArray.js"] },
+  stringNestedSpan: { phase: "positive", template: "StringNestedSpan" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -10508,6 +10521,8 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/String/prototype/substring/S15.5.4.15_A1_T10.js","stringNestedSpan"],
+  ["test/built-ins/String/prototype/substring/S15.5.4.15_A3_T9.js","stringNestedSpan"],
   ["test/built-ins/String/prototype/split/transferred-to-custom.js","stringSplitConstruct"],
   ["test/built-ins/String/prototype/split/instance-is-function.js","stringSplitTagged"],
   ["test/built-ins/String/prototype/split/instance-is-math.js","stringSplitTagged"],
@@ -13483,6 +13498,7 @@ export function selectorFor(kind) {
   if (kind === "temporalOptional" || kind === "temporalOptionalHelper") return "test262/SuggestPrecision.lean";
   if (kind === "temporalTarget" || kind === "temporalTargetHelper") return "test262/SuggestPrecision.lean";
   if (kind === "temporalTimeRetry" || kind === "temporalTimeRetryHelper") return "test262/SuggestPrecision.lean";
+  if (kind === "temporalTransfer") return "test262/SuggestPrecision.lean";
   if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPrecisionCompare" || kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
@@ -15788,6 +15804,12 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     }
     if (timeRetrySite(row.path)) {
       const {profile} = timeRetrySite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (transferSite(row.path)) {
+      const {profile} = transferSite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;
