@@ -69,7 +69,7 @@ theorem called (strict : Bool) (h : Namespace r w f) (s : Source) : Called stric
 structure Constructed (strict : Bool) (r : Realm) (w : World S) (f : Family)
     (s : Source) (i : ObjectId) (t : World S) : Prop where
   invocation : Called strict r w f s
-  reads : ∃ a, Origin f s a ∧ Suitable f a ∧ a.valid = true ∧ a.zone = none ∧
+  reads : ∃ a, extract f s = some a ∧ Origin f s a ∧ Suitable f a ∧ a.valid = true ∧ a.zone = none ∧
     TemporalRound.Created r w (TemporalRelations.point a) i t
   ready : Ready r t f i
   permitted : excluded f = true
@@ -84,7 +84,7 @@ theorem construct (strict : Bool) (live : Home r e f w) {s : Source}
     obtain ⟨read,good⟩ := origin seen hit.1
     obtain ⟨i,t,made,held,ext⟩ := TemporalRound.create r w
       (p := TemporalRelations.point a) good.valid
-    refine ⟨_,_,⟨called strict (live.classes g allowed) _,⟨a,read,good,hit.1,hit.2,made⟩,
+    refine ⟨_,_,⟨called strict (live.classes g allowed) _,⟨a,seen,read,good,hit.1,hit.2,made⟩,
       ?_,allowed⟩,ext⟩
     rw [← good.brand]
     exact held.ready

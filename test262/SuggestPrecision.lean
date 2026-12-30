@@ -78,6 +78,7 @@ import Test262TemporalParameters
 import Test262TemporalGregorian
 import Test262TemporalPartial
 import Test262TemporalPartialAccess
+import Test262TemporalCalendarChange
 import Test262TemporalPrecision
 import Lean.Data.Json
 
@@ -624,6 +625,20 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TemporalPartialAccess.lexAll body | none
     let p ← TemporalPartialAccess.parse ts
     guard (TemporalPartialAccess.check p)
+    return kind
+  | ["temporalCalendarChangeHelper"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalCalendarChange.lexAll body | none
+    let p ← TemporalCalendarChange.parse ts
+    guard (p.expected.isSome)
+    guard (TemporalCalendarChange.check p)
+    return kind
+  | ["temporalCalendarChange"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalCalendarChange.lexAll body | none
+    let p ← TemporalCalendarChange.parse ts
+    guard (!p.expected.isSome)
+    guard (TemporalCalendarChange.check p)
     return kind
   | ["temporalPrecision"] => do
     guard (headerOK header)

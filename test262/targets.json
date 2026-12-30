@@ -56022,5 +56022,17 @@
   ],
   "smSuperHome": [
     "test/staging/sm/class/superPropHomeObject.js"
+  ],
+  "temporalCalendarChange": [
+    "test/built-ins/Temporal/PlainDate/prototype/withCalendar/missing-argument.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/withCalendar/missing-argument.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/withCalendar/missing-argument.js"
+  ],
+  "temporalCalendarChangeHelper": [
+    "test/built-ins/Temporal/PlainDate/prototype/withCalendar/basic.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/withCalendar/basic.js"
+  ],
+  "smSuperPrimitive": [
+    "test/staging/sm/class/superThisStrictNoBoxing.js"
   ]
 }

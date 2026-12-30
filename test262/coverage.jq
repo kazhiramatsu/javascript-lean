@@ -1052,6 +1052,8 @@ def classesAndIterators:
   and .profiles.temporalGregorian.files >= 14 and .profiles.temporalGregorian.variants == 2 * .profiles.temporalGregorian.files
   and .profiles.temporalPartial.files >= 18 and .profiles.temporalPartial.variants == 2 * .profiles.temporalPartial.files
   and .profiles.temporalPartialAccess.files >= 1 and .profiles.temporalPartialAccess.variants == 2 * .profiles.temporalPartialAccess.files
+  and .profiles.temporalCalendarChange.files >= 3 and .profiles.temporalCalendarChange.variants == 2 * .profiles.temporalCalendarChange.files
+  and .profiles.temporalCalendarChangeHelper.files >= 2 and .profiles.temporalCalendarChangeHelper.variants == 2 * .profiles.temporalCalendarChangeHelper.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
   and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
   and .profiles.temporalPrecisionHelper.files >= 111 and .profiles.temporalPrecisionHelper.variants == 2 * .profiles.temporalPrecisionHelper.files
@@ -1522,6 +1524,7 @@ def regularExpressionsAndScopes:
   and .profiles.smSuperUpdate.files >= 1 and .profiles.smSuperUpdate.variants == 2 * .profiles.smSuperUpdate.files
   and .profiles.smSuperPattern.files >= 1 and .profiles.smSuperPattern.variants == 2 * .profiles.smSuperPattern.files
   and .profiles.smSuperHome.files >= 1 and .profiles.smSuperHome.variants == 2 * .profiles.smSuperHome.files
+  and .profiles.smSuperPrimitive.files >= 1 and .profiles.smSuperPrimitive.variants == 2 * .profiles.smSuperPrimitive.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files

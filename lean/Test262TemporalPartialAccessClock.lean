@@ -83,7 +83,7 @@ theorem invoke (strict : Bool) (h : Live r e w) (c : Now.Civil) {s : Source}
   | fromText g x =>
     obtain ⟨j,u,made,wu⟩ := TemporalPartial.construct strict h.host
       (g := g) (s := .fromText x) ok
-    obtain ⟨_,_,_,_,_,alloc⟩ := made.reads
+    obtain ⟨_,_,_,_,_,_,alloc⟩ := made.reads
     exact ⟨_,_,.fromText made,alloc.2.2.1,⟨g,made.permitted,made.ready⟩,wu⟩
   | now k =>
     obtain ⟨now,fn,a,b,call⟩ := h.methods k ok
