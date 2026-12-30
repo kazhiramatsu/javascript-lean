@@ -36,6 +36,7 @@ import Test262StringContextReplace
 import Test262StringAtPrimitive
 import Test262StringSplitPower
 import Test262StringNumberSplitPower
+import Test262StringFunctionSpan
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -272,6 +273,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := StringNumberSplitPower.lexAll body | none
     let p ← StringNumberSplitPower.parse ts
     guard (StringNumberSplitPower.check p)
+    return kind
+  | ["stringFunctionSpan"] => do
+    guard (headerOK header)
+    let .ok ts := StringFunctionSpan.lexAll body | none
+    let p ← StringFunctionSpan.parse ts
+    guard (StringFunctionSpan.check p)
     return kind
   | _ => none
 

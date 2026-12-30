@@ -274,6 +274,7 @@ import { traceIntlOrder } from "./intl-order.mjs";
 import { traceIntlOrderObserver } from "./intl-order-observer.mjs";
 import { traceIntlChoice } from "./intl-choice.mjs";
 import { traceIntlDisplay } from "./intl-display.mjs";
+import { traceIntlResolved } from "./intl-resolved.mjs";
 import { traceIntlBrand } from "./intl-brand.mjs";
 import { splitPowers, requireSplitPowers } from "./string-split-power.mjs";
 import { searchPowers, requirePower } from "./search-power.mjs";
@@ -5467,8 +5468,21 @@ const modules = [
   "Test262TemporalTimeDesignatorCall", "Test262TemporalTimeDesignatorBindings",
   "Test262TemporalTimeDesignatorRun", "Test262TemporalTimeDesignatorParser",
   "Test262TemporalTimeDesignatorRead", "Test262TemporalTimeDesignator",
+  "Test262CommentBindingState", "Test262CommentBinding",
+  "Test262StringFunctionSpanFrame", "Test262StringFunctionSpanRealm",
+  "Test262StringFunctionSpanBorrow", "Test262StringFunctionSpanCoerce",
+  "Test262StringFunctionSpanShape", "Test262StringFunctionSpanCalls",
+  "Test262StringFunctionSpanSlice", "Test262StringFunctionSpanRun",
+  "Test262StringFunctionSpanSyntax", "Test262StringFunctionSpanRead", "Test262StringFunctionSpan",
+  "ObjectIntlResolved", "Test262IntlResolvedSyntax", "Test262IntlResolvedRead",
+  "Test262IntlResolvedProbe", "Test262IntlResolvedRealm", "Test262IntlResolvedSingle",
+  "Test262IntlResolvedRun", "Test262IntlResolved",
 ];
 const checks = [
+  "Test262IntlResolvedTests",
+  "Test262StringFunctionSpanAudit", "Test262StringFunctionSpanBoundary",
+  "Test262StringFunctionSpanOrdinary", "Test262StringFunctionSpanWrong",
+  "Test262CommentBindingTests",
   "Test262TemporalTimeDesignatorTests",
   "Test262IntlDisplayTests",
   "Test262StringNumberSplitPowerAudit", "Test262StringNumberSplitPowerBoundary",
@@ -8206,6 +8220,7 @@ const profiles = {
   wordTable: { phase: "positive", template: "WordTable" },
   identifierProps: { phase: "positive", template: "IdentifierProps" },
   lineBreaks: { phase: "positive", template: "LineBreaks" },
+  commentBinding: { phase: "positive", template: "CommentBinding" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -9334,6 +9349,7 @@ const profiles = {
   intlOrderObserverPlural: { phase: "positive", template: "IntlOrderObserverPlural", includes: ["compareArray.js","temporalHelpers.js"] },
   intlChoice: { phase: "positive", template: "IntlChoice" },
   intlDisplay: { phase: "positive", template: "IntlDisplay" },
+  intlResolved: { phase: "positive", template: "IntlResolved", includes: ["propertyHelper.js"] },
   intlProperty: { phase: "positive", template: "IntlProperty", includes: ["propertyHelper.js"] },
   arrayPrepare: { phase: "positive", template: "ArrayPrepare" },
   regExpWide: { phase: "positive", template: "RegExpWide" },
@@ -9701,6 +9717,7 @@ const profiles = {
   stringAtPrimitive: { phase: "positive", template: "StringAtPrimitive" },
   stringSplitPower: { phase: "positive", template: "StringSplitPower" },
   stringNumberSplitPower: { phase: "positive", template: "StringNumberSplitPower" },
+  stringFunctionSpan: { phase: "positive", template: "StringFunctionSpan" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -10430,6 +10447,11 @@ function methodEdition(path) {
 }
 
 const intlFeaturePaths = new Map([
+  ["test/intl402/DisplayNames/prototype/resolvedOptions/default-option-values.js","intlResolved"],
+  ["test/intl402/DisplayNames/prototype/resolvedOptions/option-fallback.js","intlResolved"],
+  ["test/intl402/DisplayNames/prototype/resolvedOptions/option-languagedisplay.js","intlResolved"],
+  ["test/intl402/DisplayNames/prototype/resolvedOptions/option-style.js","intlResolved"],
+  ["test/intl402/DisplayNames/prototype/resolvedOptions/option-type.js","intlResolved"],
   ["test/intl402/DisplayNames/options-fallback-valid.js","intlDisplay"],
   ["test/intl402/DisplayNames/options-languagedisplay-valid.js","intlDisplay"],
   ["test/intl402/DisplayNames/options-localeMatcher-valid.js","intlDisplay"],
@@ -10548,7 +10570,7 @@ const intlFeaturePaths = new Map([
   ["test/intl402/PluralRules/undefined-newtarget-throws.js","intlConstructionHelper"],
 ]);
 const intlFeatureProfiles = new Set(intlFeaturePaths.values());
-const intlProfiles = new Set(["intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
+const intlProfiles = new Set(["intlResolved","intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
 
 function validateIntl(row,profile) {
   if (intlFeaturePaths.has(row.path) || intlFeatureProfiles.has(profile))
@@ -10570,7 +10592,8 @@ function validateIntl(row,profile) {
     assert.deepEqual(row.flags,[],row.path);
     return;
   }
-  if (profile === "intlDisplay" && row.path.endsWith("/options-languagedisplay-valid.js")) {
+  if ((profile === "intlDisplay" && row.path.endsWith("/options-languagedisplay-valid.js")) ||
+      (profile === "intlResolved" && row.path.endsWith("/option-languagedisplay.js"))) {
     assert.deepEqual(row.features,["Intl.DisplayNames-v2"],row.path);
     assert.deepEqual(row.flags,[],row.path);
     return;
@@ -10768,6 +10791,8 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/String/prototype/slice/S15.5.4.13_A1_T5.js","stringFunctionSpan"],
+  ["test/built-ins/String/prototype/substring/S15.5.4.15_A1_T5.js","stringFunctionSpan"],
   ["test/built-ins/String/prototype/split/call-split-1-math-pow-2-32-1-instance-is-number.js","stringNumberSplitPower"],
   ["test/built-ins/String/prototype/split/separator-number-limit-math-pow-2-32-1-instance-is-number.js","stringNumberSplitPower"],
   ["test/built-ins/String/prototype/split/separator-undef-limit-custom.js","stringSplitPower"],
@@ -12628,6 +12653,7 @@ export function observe({ row, source, profile }, harness) {
         if (profile === "intlOrderObserver" || profile === "intlOrderObserverPlural") traceIntlOrderObserver(realm(row,harness),script,row.path);
         if (profile === "intlChoice") traceIntlChoice(realm(row,harness),script,row.path);
         if (profile === "intlDisplay") traceIntlDisplay(realm(row,harness),script,row.path);
+        if (profile === "intlResolved") traceIntlResolved(realm(row,harness),script,row.path);
         if (profile === "intlBrand") traceIntlBrand(realm(row,harness),script,row.path);
         verifyFlow?.(result);
         verifyLoop?.(result);
@@ -13807,6 +13833,7 @@ export function selectorFor(kind) {
   if (kind === "wordTable") return "test262/SuggestScalar.lean";
   if (kind === "identifierProps") return "test262/SuggestScalar.lean";
   if (kind === "lineBreaks") return "test262/SuggestScalar.lean";
+  if (kind === "commentBinding") return "test262/SuggestScalar.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";
