@@ -6,6 +6,24 @@ import { noDiagnostic } from "./inventory.mjs";
 import { intlResultOrderPath, intlVariantsPath, kernelLocale, intlLocalePath, intlPluralPath, intlPluralOrderPath, intlOptionRoute } from "./intl-native.mjs";
 import targets from "./targets.json" with { type:"json" };
 
+test("the numbering system catalog stays on the runtime with all 78 keys", () => {
+  const path = "test/intl402/DurationFormat/constructor-options-numberingSystem-valid.js";
+  const profile = "intlCatalogEntry";
+  const sha256 = "678b6b59557a096c7f753c979fe6425bff23e6f049c49a38d7246c2a066abbf5";
+  const row = {path,sha256,flags:[],features:["Intl.DurationFormat"],includes:[],
+    harness:["assert.js","sta.js"],phase:"positive",type:null,modes:["sloppy","strict"]};
+  route(row,profile);
+  for (const tag of [profile,"positive"]) {
+    const item = {row,profile:tag,source:""};
+    assert.equal(ordinaryScript(item),false);
+    assert.throws(()=>observe(item,new Map()),/pinned ICU data/);
+  }
+  const inventory = {files:new Map([[path,row]]),read:()=>"/*---*/0;"};
+  const {summary} = coverage(inventory,[{path,sha256,profile,modes:row.modes}]);
+  assert.deepEqual(summary.numberingSystems,{node:"v26.15.1",files:1,observations:2});
+  assert.deepEqual(summary.catalogData,{files:1,variants:2});
+});
+
 test("the advertised catalogs and English resolution require pinned data in both modes", () => {
   const files = new Map(), receipts = [];
   for (const [leaf,features,includes,profile,sha256] of [

@@ -357,6 +357,9 @@ undefined
 - [Generic RegExp flags](../lean/Test262RegExpFlagViews.lean) tracks all eight ordinary or proxied reads in the generic flags getter. A proxy can report both Unicode flags even though compiling that combination fails.
 - [RegExp flag accessors](../lean/Test262RegExpFlagEntries.lean) proves that the individual getters return undefined on the intrinsic prototype and throw on a proxy without probing its properties.
 - [RegExp flag arguments](../lean/Test262RegExpFlagArgument.lean) distinguishes constructor allocation, function-call reuse and in-place `compile`. The derivation follows prototype lookup, flag conversion and initialization in order.
+- [Reparse a RegExp with new flags](../lean/Test262RegExpReparse.lean) preserves the original source and matcher, then derives the syntax error when reparsing a non-Unicode identity escape under the Unicode grammar.
+- [RegExp constructor arity](../lean/Test262RegExpArity.lean) derives constructor length and reference identity via the prototype and global properties.
+- [Empty RegExp assertions](../lean/Test262RegExpVarTest.lean) proves the behavior of empty positive and negative lookaheads at every input string and valid starting position.
 - [RegExp lookbehind](../lean/ObjectRegExpDirectional.lean) preserves the original input and position while changing direction at nested assertions. Captures, backreferences and subsequent forward matching use offsets in that same UTF-16 input.
 - [RegExp character class escapes](../lean/Test262RegExpCharacterClassesRun.lean) use closed intervals for digit, word and whitespace membership. Both positive and negated classes cover ordinary, `u` and `v` patterns, including the separate UTF-16 units of non-BMP characters in ordinary mode.
 - [Date constants](../lean/Test262DateConstants.lean) check the ten dateConstants.js declarations against the year boundaries and the TimeClip limits. The harness text is bound to the source proof, with shadowed names rejected.
@@ -523,6 +526,7 @@ undefined
 - [Async arrow sum](../lean/Test262AsyncSum.lean) follows two suspensions and the consumer reaction through the FIFO job queue. The harness checks the two assertions and the single completion callback, then measures the three job boundaries in a separate realm.
 - [Symbol negation and computed references](../lean/Test262OperatorReference.lean) proves truthiness independently of the symbol registry and orders key evaluation, the nullish base check and property key conversion. A throwing key expression keeps its own effects.
 - [Resource stack constructors](../lean/Test262ErmStack.lean) checks the initial global and prototype properties of `DisposableStack` and `AsyncDisposableStack` against the intrinsic heap.
+- [Local resource bindings](../lean/Test262ErmLocal.lean) follows the lifetime of block-scoped resources, including evaluation and disposal order.
 - [Global function bindings](../lean/Test262NumericBinding.lean) check the name, length and descriptors of numeric built-ins. The model follows deletion and restoration, checks enumeration and proves why invoking these functions with `new` throws.
 - [Typed views in concat](../lean/Test262ArrayViewConcat.lean) check indexed copies, retained holes, unsigned conversions and exact floating-point storage. Both scripts use `Math.pow` for their divisors. Their proofs explicitly require a representable remainder, so the two results remain diagnostics.
 - [Sorting after an exception](../lean/Test262ArraySortAbort.lean) checks the first thrown value, the inherited getter and the absence of later writes. The comparison tests require enough calls to reach the throw. A getter that throws during collection needs no such assumption.
@@ -1028,6 +1032,12 @@ and one numeric placeholder. The theorem proves the substring relationship for
 arbitrary such parts, including directional marks.
 
 <a id="catalog-data"></a>
+
+Six numbering-system catalog files use Node.js 26.15.1 (ICU 78.3).
+[Table 30](https://tc39.es/ecma402/2026/#sec-availablecanonicalnumberingsystems)
+and the pinned helper include `tols`. Node.js 25.2.1 (ICU 77.1) lists 77 of
+the 78 mandatory keys. The six native observations require all 78 keys in
+both Script modes and are counted in the runtime table.
 
 The catalog model permits bounded nonempty arrays of canonical identifiers.
 For calendars and numbering systems it assumes English options support the

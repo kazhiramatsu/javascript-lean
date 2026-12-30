@@ -56,6 +56,7 @@ function at(path) {
   return p;
 }
 
+export const catalogEntryNumbers = path => files.get(path)?.key === "numberingSystem";
 export const catalogEntrySite = path => files.has(path);
 
 export function catalogEntryMetadata(row,profile) {

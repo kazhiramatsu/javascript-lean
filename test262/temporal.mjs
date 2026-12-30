@@ -11,6 +11,7 @@ import { concatMetadata, concatIntrinsics, concatStepPath, concatStepMessage, va
   concatStepCapabilities, checkConcatStepCases } from "./iterator-concat.mjs";
 import { preflightIntlResultOrder, traceIntlResultOrder } from "./intl-result-order.mjs";
 import { traceIntlOrderObserver } from "./intl-order-observer.mjs";
+import { numberCatalogMetadata, observeNumberCatalog } from "./intl-catalog-numbers.mjs";
 import { intlPluralProfile, intlOptionMetadata } from "./intl-native.mjs";
 import { traceIntlOptions } from "./intl-options.mjs";
 import { upsertMetadata } from "./upsert.mjs";
@@ -596,6 +597,7 @@ function checked({ row, source, profile }, family) {
     validateWideDuration(row,profile);
     temporalMetadata(row,profile);
   } else if (family === "Iterator.concat step") validateConcatStep(row,profile);
+  else if (family === "Numbering system catalogs") numberCatalogMetadata(row,profile);
   else if (family === "Intl.PluralRules") {
     assert.ok(intlPluralProfile(profile),row.path);
     intlOptionMetadata(row,profile);
@@ -629,6 +631,7 @@ export const observeConcatStep = (item,harness) =>
   observeNative("Iterator.concat step",[item],harness).observations;
 export const observeConcat = (cases,harness) => observeNative("Iterator.concat",cases,harness);
 export const observeEmoji17 = (cases,harness) => observeNative("Unicode 17 emoji",cases,harness);
+export const observeCatalogNumbers = (cases,harness) => observeNative("Numbering system catalogs",cases,harness);
 export const observeIntlPlural = (cases,harness) => observeNative("Intl.PluralRules",cases,harness);
 export const observeUpsert = (cases,harness) => observeNative("upsert",cases,harness);
 
@@ -672,7 +675,8 @@ if (process.argv[1] === entry) {
   const emoji = family === "Unicode 17 emoji";
   if (emoji) assert.equal(process.versions.unicode,"17.0");
   const plural = family === "Intl.PluralRules";
-  assert.ok(emoji || plural || repeated || zoneSyntax || ambiguity || wide || family === "Temporal" || family === "upsert" || family === "Iterator.concat" || concatStep);
+  const catalog = family === "Numbering system catalogs";
+  assert.ok(emoji || catalog || plural || repeated || zoneSyntax || ambiguity || wide || family === "Temporal" || family === "upsert" || family === "Iterator.concat" || concatStep);
   if (cases.some(c => ["temporalCalendar","temporalCalendarInput","temporalCalendarClock","temporalCalendarRender","temporalCalendarMismatch","temporalWeekFields","temporalLocaleFormat","temporalRejectStrings","temporalRejectHelper","temporalRecord","temporalRecordHelper","temporalFuture"].includes(c.profile)))
     checkCalendars(Intl.supportedValuesOf("calendar"));
   if (cases.some(c => c.profile === "temporalAlias")) {
@@ -688,7 +692,9 @@ if (process.argv[1] === entry) {
     [name,new Script(source,{ filename:"harness/"+name })]));
   // First access must occur in the Script's own realm. A host read of
   // ctx.Temporal can initialize lazy intrinsics under the host context.
-  const init = new Script(emoji ? "[RegExp,RegExp.prototype,RegExp.prototype.test]" : plural ? "[Intl.PluralRules,Intl.PluralRules.prototype]" : concatStep || family === "Iterator.concat" ? concatIntrinsics : family === "upsert" ? `(() => {
+  const init = new Script(catalog ?
+    "[Intl, Intl.supportedValuesOf, Intl.DurationFormat, Intl.DateTimeFormat, Intl.NumberFormat, Intl.RelativeTimeFormat]" :
+    emoji ? "[RegExp,RegExp.prototype,RegExp.prototype.test]" : plural ? "[Intl.PluralRules,Intl.PluralRules.prototype]" : concatStep || family === "Iterator.concat" ? concatIntrinsics : family === "upsert" ? `(() => {
     const result = [];
     for (const ctor of [Map, WeakMap]) {
       result.push(ctor, ctor.prototype);
@@ -744,7 +750,9 @@ if (process.argv[1] === entry) {
         if (item.profile === "temporalCalendarMismatch") requireMismatchCalendars(row,ctx);
         const text = (mode === "strict" ? '"use strict";\n' : "") + source;
         const script = new Script(text,{ filename:row.path });
-        if (repeated) {
+        if (catalog) {
+          observeNumberCatalog(row,script,ctx,()=>initialized(row));
+        } else if (repeated) {
           observeRepeatedMonth(row,script,ctx,initialized(row));
         } else if (zoneSyntax) {
           observeZoneConflict(row,script,ctx,initialized(row));

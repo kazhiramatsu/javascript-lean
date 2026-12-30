@@ -746,6 +746,10 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "regExpFlagEntries" ||
         profile === "regExpFlagArgument" ||
         profile === "intlCatalogKeys" || profile === "intlCatalogKeysCompare" ||
+        profile === "ermLocal" || profile === "ermLocalCompare" ||
+        profile === "regExpReparse" ||
+        profile === "regExpArity" ||
+        profile === "regExpVarTest" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;

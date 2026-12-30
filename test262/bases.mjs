@@ -421,6 +421,7 @@ const groups = {
   ReplayAsyncSum: ["AsyncSum"],
   ReplayOperatorReference: ["OperatorReference"],
   ReplayErmStack: ["ErmStack"],
+  ReplayErmLocal: ["ErmLocal","ErmLocalCompare"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],
@@ -2051,6 +2052,9 @@ const groups = {
   ReplayRegExpFlagViews: ["RegExpFlagViews"],
   ReplayRegExpFlagEntries: ["RegExpFlagEntries"],
   ReplayRegExpFlagArgument: ["RegExpFlagArgument"],
+  ReplayRegExpReparse: ["RegExpReparse"],
+  ReplayRegExpArity: ["RegExpArity"],
+  ReplayRegExpVarTest: ["RegExpVarTest"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

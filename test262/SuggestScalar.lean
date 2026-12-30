@@ -49,6 +49,7 @@ import Test262GroupedRef
 import Test262AsyncLines
 import Test262OperatorReference
 import Test262ErmStack
+import Test262ErmLocal
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -579,6 +580,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := ErmStack.lex body | none
     let p ← ErmStack.parse ts
     guard (ErmStack.approved p)
+    return kind
+  | ["ermLocal"] => do
+    guard (headerOK header)
+    let .ok ts := ErmLocal.lex body | none
+    let p ← ErmLocal.parse ts
+    guard (ErmLocal.approved false p)
+    return kind
+  | ["ermLocalCompare"] => do
+    guard (headerOK header)
+    let .ok ts := ErmLocal.lex body | none
+    let p ← ErmLocal.parse ts
+    guard (ErmLocal.approved true p)
     return kind
   | _ => none
 

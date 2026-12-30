@@ -8,6 +8,7 @@ import { queueCoverage } from "./queue-proofs.mjs";
 import { classLabelDifferences, validateClassLabelDifference } from "./class-labels.mjs";
 import { globalBridgeDifferencePaths, validateGlobalBridgeDifference } from "./global-bridge-difference.mjs";
 import { numeralSite, numeralMetadata } from "./intl-numeral.mjs";
+import { catalogNumbers } from "./intl-catalog-numbers.mjs";
 import { catalogEntrySite, catalogEntryMetadata } from "./intl-catalog-entry.mjs";
 import { catalogShapeSite, catalogShapeMetadata } from "./intl-catalog-shape.mjs";
 import { probeRecordSite, probeRecordMetadata } from "./intl-probe-record.mjs";
@@ -405,6 +406,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
   const shadowRealm = { node:shadowNode, flag:shadowFlag, files:0, observations:0 };
   const immutable = { node:immutableNode, flag:immutableFlag, files:0, observations:0 };
   const emoji17 = { node:temporalNode, files:0, observations:0 };
+  const numberingSystems = { node:temporalNode, files:0, observations:0 };
   const intlPlural = { node:temporalNode, files:0, observations:0 };
   const upsert = { node:temporalNode, files:0, observations:0 };
   const temporal = { node:temporalNode, files:0, observations:0 };
@@ -428,6 +430,10 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     if (proof?.profile === "emojiSetsNew") {
       emoji17.files++;
       emoji17.observations += row.modes.length;
+    }
+    if (proof && catalogNumbers(row.path)) {
+      numberingSystems.files++;
+      numberingSystems.observations += row.modes.length;
     }
     if (proof && intlPluralProfile(proof.profile)) {
       intlPlural.files++;
@@ -474,7 +480,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     [path, sha256, profile, modes, ...(dependencies ?? [])]).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)));
   const summary = { revision: pin.revision, digest, fixtures: inventory.fixtures,
     queue: queueCoverage(proofs,diagnostics),
-    helpers: inventory.helpers, totals, sections, phases, modes, moduleOutcomes, asyncVariants, temporal, emoji17, intlPlural, ...measurements, upsert, immutable, shadowRealm, iteratorConcat, pending, divergences, unobserved, findings, kernel };
+    helpers: inventory.helpers, totals, sections, phases, modes, moduleOutcomes, asyncVariants, temporal, emoji17, intlPlural, numberingSystems, ...measurements, upsert, immutable, shadowRealm, iteratorConcat, pending, divergences, unobserved, findings, kernel };
   return { summary, rows };
 }
 
