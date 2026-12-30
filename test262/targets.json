@@ -54700,5 +54700,15 @@
     "test/intl402/Collator/this-value-ignored.js",
     "test/intl402/DateTimeFormat/this-value-ignored.js",
     "test/intl402/NumberFormat/this-value-ignored.js"
+  ],
+  "temporalMonthExclusion": [
+    "test/intl402/Temporal/PlainDate/from/invalid-month-codes-hebrew.js",
+    "test/intl402/Temporal/PlainDateTime/from/invalid-month-codes-hebrew.js",
+    "test/intl402/Temporal/PlainMonthDay/from/invalid-month-codes-hebrew.js",
+    "test/intl402/Temporal/PlainYearMonth/from/invalid-month-codes-hebrew.js",
+    "test/intl402/Temporal/ZonedDateTime/from/invalid-month-codes-hebrew.js"
+  ],
+  "smAsyncString": [
+    "test/staging/sm/async-functions/toString.js"
   ]
 }

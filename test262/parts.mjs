@@ -864,6 +864,8 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "temporalMonthCap" ||
         profile === "smAsyncEscape" ||
         profile === "intlIgnored" ||
+        profile === "temporalMonthExclusion" ||
+        profile === "smAsyncString" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;
