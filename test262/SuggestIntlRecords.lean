@@ -2,8 +2,6 @@ import Test262IntlOptionsProjected
 import Test262IntlBoundFields
 import Test262IntlTestString
 import Test262IntlTestOptions
-import Test262IntlLocaleShapes
-import Test262IntlLocaleTraps
 import Test262IntlIgnored
 import Test262IntlPrototypeTaint
 import Test262IntlDisplayCode
@@ -61,6 +59,10 @@ import Test262IntlPluralDecimal
 import Test262IntlPluralMembers
 import Test262IntlPluralOrder
 import Test262IntlPluralNotation
+import Test262IntlPluralTaint
+import Test262IntlPluralProperties
+import Test262IntlPluralData
+import Test262IntlPluralFrench
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -113,18 +115,6 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlTestOptions.lexAll body | none
     let xs ← IntlTestOptions.parse ts
     guard (IntlTestOptions.verify xs)
-    return kind
-  | ["intlLocaleShapes"] => do
-    guard (headerOK header)
-    let .ok ts := IntlLocaleShapes.lexAll body | none
-    let xs ← IntlLocaleShapes.parse ts
-    guard (IntlLocaleShapes.verify xs)
-    return kind
-  | ["intlLocaleTraps"] => do
-    guard (headerOK header)
-    let .ok ts := IntlLocaleTraps.lexAll body | none
-    let xs ← IntlLocaleTraps.parse ts
-    guard (IntlLocaleTraps.verify xs)
     return kind
   | ["intlPrototypeTaint"] => do
     guard (headerOK header)
@@ -517,6 +507,36 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlPluralNotation.lexAll body | none
     let xs ← IntlPluralNotation.parse ts
     guard (IntlPluralNotation.verify xs)
+    return kind
+  | ["intlPluralTaint"] => do
+    guard (headerOK header)
+    let .ok ts := IntlPluralTaint.lexAll body | none
+    let xs ← IntlPluralTaint.parse ts
+    guard (IntlPluralTaint.verify xs)
+    return kind
+  | ["intlPluralProperties"] => do
+    guard (headerOK header)
+    let .ok ts := IntlPluralProperties.lexAll body | none
+    let xs ← IntlPluralProperties.parse ts
+    guard (IntlPluralProperties.verify xs)
+    return kind
+  | ["intlPluralData"] => do
+    guard (headerOK header)
+    let .ok ts := IntlPluralData.lexAll body | none
+    let xs ← IntlPluralData.parse ts
+    guard (IntlPluralData.verify false xs)
+    return kind
+  | ["intlPluralDataRange"] => do
+    guard (headerOK header)
+    let .ok ts := IntlPluralData.lexAll body | none
+    let xs ← IntlPluralData.parse ts
+    guard (IntlPluralData.verify true xs)
+    return kind
+  | ["intlPluralFrench"] => do
+    guard (headerOK header)
+    let .ok ts := IntlPluralFrench.lexAll body | none
+    let xs ← IntlPluralFrench.parse ts
+    guard (IntlPluralFrench.verify xs)
     return kind
   | ["intlIgnored"] => do
     guard (headerOK header)

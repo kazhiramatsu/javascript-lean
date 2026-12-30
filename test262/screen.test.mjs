@@ -79,6 +79,7 @@ test("only the stand-alone selector can use the larger memory allowance", () => 
   assert.equal(memoryLimit(["--run","test262/Suggest.lean"]),"-M4096");
   for (const args of [["test262/Suggest.lean"],["--run","tests/Suggest.lean"],["--run","test262/SuggestDirect.lean"],
       ["--run","test262/SuggestControl.lean"],["--run","test262/SuggestAsync.lean"],["--run","test262/SuggestRegExp.lean"],
+      ["--run","test262/SuggestRegExpState.lean"],["--run","test262/SuggestLocale.lean"],
       ["--run","test262/SuggestRegExpCaptures.lean"],["--run","test262/SuggestRegExpUnicode.lean"],
       ["--run","test262/Suggest.lean","input"],["--run","test262/ReplayBasis.lean"],
       ["tests/Check.lean"],["--root=lean","-o","app.olean","lean/App.lean"]]) {
@@ -171,7 +172,7 @@ test("the output has one known decision per input and cannot carry proof receipt
 test("closed routes go to exactly one dedicated selector", () => {
   assert.equal(selectorFor("descriptorSymbol/both"),"test262/SuggestIntegrity.lean");
   const seen = new Set();
-  for (const name of ["Direct","Control","RegExp","FromAsync","Annex","RegExpNames","Functions","Intl","Methods","Resizable","Computed","Species","Eval","Async","Typed",
+  for (const name of ["Direct","Control","RegExp","RegExpState","Locale","FromAsync","Annex","RegExpNames","Functions","Intl","Methods","Resizable","Computed","Species","Eval","Async","Typed",
     "Integrity","DateCases","ProxyCases","StringCalls"]) {
     const file = "test262/Suggest"+name+".lean";
     const text = readFileSync(new URL("../"+file,import.meta.url),"utf8");

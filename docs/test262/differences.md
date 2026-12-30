@@ -310,10 +310,16 @@ The year setter saves the time before calling `valueOf`. The callback writes NaN
 
 | Upstream source | Modes | Expected and proved | Node.js 25.2.1 | Node.js 26.15.1 |
 | --- | --- | --- | --- | --- |
+| [`setYear/date-value-read-before-tonumber-time-part-correct-when-set-to-invalid.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/built-ins/Date/prototype/setYear/date-value-read-before-tonumber-time-part-correct-when-set-to-invalid.js) | sloppy, strict | 1901-01-01 01:02:03.004 | 1901-01-01 00:00:00.000 | 1901-01-01 00:00:00.000 |
+| [`setYear/date-value-read-before-tonumber-time-part-correct-when-set-to-valid.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/built-ins/Date/prototype/setYear/date-value-read-before-tonumber-time-part-correct-when-set-to-valid.js) | sloppy, strict | 1901-01-01 01:02:03.004 | 1901-01-02 12:00:00.000 | 1901-01-02 12:00:00.000 |
 | [`setFullYear/date-value-read-before-tonumber-time-part-correct-when-set-to-invalid.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Date/prototype/setFullYear/date-value-read-before-tonumber-time-part-correct-when-set-to-invalid.js) | sloppy, strict | 0001-01-01 01:02:03.004 | 0001-01-01 00:00:00.000 | 0001-01-01 00:00:00.000 |
 | [`setFullYear/date-value-read-before-tonumber-time-part-correct-when-set-to-valid.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Date/prototype/setFullYear/date-value-read-before-tonumber-time-part-correct-when-set-to-valid.js) | sloppy, strict | 0001-01-01 01:02:03.004 | 0001-01-02 12:00:00.000 | 0001-01-02 12:00:00.000 |
 | [`setUTCFullYear/date-value-read-before-tonumber-time-part-correct-when-set-to-invalid.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Date/prototype/setUTCFullYear/date-value-read-before-tonumber-time-part-correct-when-set-to-invalid.js) | sloppy, strict | 0001-01-01 01:02:03.004 | 0001-01-01 00:00:00.000 | 0001-01-01 00:00:00.000 |
 | [`setUTCFullYear/date-value-read-before-tonumber-time-part-correct-when-set-to-valid.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Date/prototype/setUTCFullYear/date-value-read-before-tonumber-time-part-correct-when-set-to-valid.js) | sloppy, strict | 0001-01-01 01:02:03.004 | 0001-01-02 12:00:00.000 | 0001-01-02 12:00:00.000 |
+
+## Super constructor lookup
+
+In [superCallOrder.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/staging/sm/class/superCallOrder.js), the argument to `super()` sets the derived constructor’s prototype to null. [SuperCall evaluation](https://tc39.es/ecma262/2025/multipage/ecmascript-language-expressions.html#sec-super-keyword-runtime-semantics-evaluation) selects the base before evaluating the arguments. Node.js 25.2.1 throws TypeError at the first call in both modes, leaving the later class uninitialized. Moving the write after the call allows the second argument-order assertion to run as a separate control.
 
 ## Class labels named arguments
 
@@ -864,6 +870,19 @@ Lean checks all ten calls in [this Script](https://github.com/tc39/test262/blob/
 
 The [mixed-unit test](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/DurationFormat/prototype/format/duration-out-of-range-4.js) reaches an exact total 24,576,000 nanoseconds below the limit. Lean verifies all three assertions. Node.js 25.2.1 passes the first two and throws RangeError at the format call before the third assertion. Both modes repeat the failure in fresh realms and check the reads of the duration record.
 
+## PluralRules BigInt arguments
+
+The 2026 edition converts BigInts to exact mathematical values. The 2025 edition uses ToNumber and throws TypeError. Node.js 25.2.1 follows the earlier conversion at the first BigInt argument in each Script mode.
+
+- [select/bigint.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/PluralRules/prototype/select/bigint.js)
+- [selectRange/bigint.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/PluralRules/prototype/selectRange/bigint.js)
+
+## PluralRules and exact decimal strings
+
+With `ceil` and zero fraction digits, the string `1.0000000000000001` rounds to 2 in the 2026 edition. Its Number literal rounds to 1 before plural selection. Node.js 25.2.1 returns `one` for both inputs, following the earlier conversion. The second comparison fails in both Script modes.
+
+- [select/string-rounding-mode.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/PluralRules/prototype/select/string-rounding-mode.js)
+
 ## Split duration fields at the last valid nanosecond
 
 The [split-field test](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/DurationFormat/prototype/format/duration-out-of-range-3.js) checks both signs and 21 ways of decomposing the limit. Lean checks all 84 format calls. Node.js 25.2.1 completes 91 assertions and raises RangeError on call 73, at the first positive millisecond and microsecond split just inside the limit.
@@ -909,6 +928,38 @@ The certificates check the full table of options and Unicode extension values. E
 | [`constructor-options-firstDayOfWeek-valid.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Locale/constructor-options-firstDayOfWeek-valid.js) | sloppy, strict | new Intl.Locale("en", { firstDayOfWeek: yes }).toString() returns "en-u-fw-yes" Expected SameValue(«"en-u-fw"», «"en-u-fw-yes"») to be true |
 | [`valid-id.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Locale/prototype/firstDayOfWeek/valid-id.js) | sloppy, strict | new Intl.Locale("en-u-fw").firstDayOfWeek returns "" Expected SameValue(«"true"», «""») to be true |
 | [`valid-options.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Locale/prototype/firstDayOfWeek/valid-options.js) | sloppy, strict | new Intl.Locale("en", { firstDayOfWeek: NaN }).firstDayOfWeek returns "nan" Expected SameValue(«"NaN"», «"nan"») to be true |
+
+## Legacy RegExp proposal
+
+Lean checks the [pinned proposal](https://github.com/tc39/proposal-regexp-legacy-features/blob/e4257f8e83c4d4b648ef1b6150c01ba5938def37/README.md) for these legacy APIs. Node.js 25.2.1 and 26.15.1 both stop at the same assertion in each Script mode. The table records the first failure. Separate probes continue across all keys and receiver forms.
+
+| Upstream source | Modes | Proposal | Both Node.js runtimes |
+| --- | --- | --- | --- |
+| [index/prop-desc.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/built-ins/RegExp/legacy-accessors/index/prop-desc.js) | sloppy, strict | No setter | Setter is present |
+| [index/this-cross-realm-constructor.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/built-ins/RegExp/legacy-accessors/index/this-cross-realm-constructor.js) | sloppy, strict | TypeError from the calling realm | Getter returns a string |
+| [index/this-not-regexp-constructor.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/built-ins/RegExp/legacy-accessors/index/this-not-regexp-constructor.js) | sloppy, strict | TypeError from the calling realm | Getter returns a string |
+| [index/this-subclass-constructor.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/built-ins/RegExp/legacy-accessors/index/this-subclass-constructor.js) | sloppy, strict | TypeError from the calling realm | Getter returns a string |
+| [input/this-cross-realm-constructor.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/built-ins/RegExp/legacy-accessors/input/this-cross-realm-constructor.js) | sloppy, strict | TypeError from the calling realm | Getter returns a string |
+| [input/this-not-regexp-constructor.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/built-ins/RegExp/legacy-accessors/input/this-not-regexp-constructor.js) | sloppy, strict | TypeError from the calling realm | Getter returns a string |
+| [input/this-subclass-constructor.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/built-ins/RegExp/legacy-accessors/input/this-subclass-constructor.js) | sloppy, strict | TypeError from the calling realm | Getter returns a string |
+| [lastMatch/prop-desc.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/built-ins/RegExp/legacy-accessors/lastMatch/prop-desc.js) | sloppy, strict | No setter | Setter is present |
+| [lastMatch/this-cross-realm-constructor.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/built-ins/RegExp/legacy-accessors/lastMatch/this-cross-realm-constructor.js) | sloppy, strict | TypeError from the calling realm | Getter returns a string |
+| [lastMatch/this-not-regexp-constructor.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/built-ins/RegExp/legacy-accessors/lastMatch/this-not-regexp-constructor.js) | sloppy, strict | TypeError from the calling realm | Getter returns a string |
+| [lastMatch/this-subclass-constructor.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/built-ins/RegExp/legacy-accessors/lastMatch/this-subclass-constructor.js) | sloppy, strict | TypeError from the calling realm | Getter returns a string |
+| [lastParen/prop-desc.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/built-ins/RegExp/legacy-accessors/lastParen/prop-desc.js) | sloppy, strict | No setter | Setter is present |
+| [lastParen/this-cross-realm-constructor.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/built-ins/RegExp/legacy-accessors/lastParen/this-cross-realm-constructor.js) | sloppy, strict | TypeError from the calling realm | Getter returns a string |
+| [lastParen/this-not-regexp-constructor.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/built-ins/RegExp/legacy-accessors/lastParen/this-not-regexp-constructor.js) | sloppy, strict | TypeError from the calling realm | Getter returns a string |
+| [lastParen/this-subclass-constructor.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/built-ins/RegExp/legacy-accessors/lastParen/this-subclass-constructor.js) | sloppy, strict | TypeError from the calling realm | Getter returns a string |
+| [leftContext/prop-desc.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/built-ins/RegExp/legacy-accessors/leftContext/prop-desc.js) | sloppy, strict | No setter | Setter is present |
+| [leftContext/this-cross-realm-constructor.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/built-ins/RegExp/legacy-accessors/leftContext/this-cross-realm-constructor.js) | sloppy, strict | TypeError from the calling realm | Getter returns a string |
+| [leftContext/this-not-regexp-constructor.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/built-ins/RegExp/legacy-accessors/leftContext/this-not-regexp-constructor.js) | sloppy, strict | TypeError from the calling realm | Getter returns a string |
+| [leftContext/this-subclass-constructor.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/built-ins/RegExp/legacy-accessors/leftContext/this-subclass-constructor.js) | sloppy, strict | TypeError from the calling realm | Getter returns a string |
+| [rightContext/prop-desc.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/built-ins/RegExp/legacy-accessors/rightContext/prop-desc.js) | sloppy, strict | No setter | Setter is present |
+| [rightContext/this-cross-realm-constructor.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/built-ins/RegExp/legacy-accessors/rightContext/this-cross-realm-constructor.js) | sloppy, strict | TypeError from the calling realm | Getter returns a string |
+| [rightContext/this-not-regexp-constructor.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/built-ins/RegExp/legacy-accessors/rightContext/this-not-regexp-constructor.js) | sloppy, strict | TypeError from the calling realm | Getter returns a string |
+| [rightContext/this-subclass-constructor.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/built-ins/RegExp/legacy-accessors/rightContext/this-subclass-constructor.js) | sloppy, strict | TypeError from the calling realm | Getter returns a string |
+| [compile/this-cross-realm-instance.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/built-ins/RegExp/prototype/compile/this-cross-realm-instance.js) | sloppy, strict | TypeError from the calling realm | Returns the receiver |
+| [compile/this-subclass-instance.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/built-ins/RegExp/prototype/compile/this-subclass-instance.js) | sloppy, strict | TypeError from the calling realm | Returns the receiver |
 
 ## Case folding with Unicode sets
 

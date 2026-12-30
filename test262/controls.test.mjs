@@ -4,11 +4,17 @@ import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { linePlan } from "./regexp-line.mjs";
 import { requireAssertionHelpers } from "./harness-self.mjs";
+import { collatorResolutionPath } from "./intl-collator-keys.mjs";
+import { localeMinimizePath } from "./intl-locale-likely.mjs";
+import { casePlanePath } from "./string-case-plane.mjs";
+import { evalFlagPlan } from "./regexp-eval-flags.mjs";
 import { emojiProfile } from "./emoji-sets.mjs";
 import { fallbackRealm, intlFallbackMetadata } from "./intl-fallback.mjs";
 import { repeatedMonth, validateRepeatedMonth } from "./temporal-repeated-month.mjs";
 import { validateZoneConflict, zoneConflict, zoneConflictFiles } from "./temporal-zone-conflict.mjs";
 import { timeConflict, validateTimeConflict } from "./temporal-time-designator.mjs";
+import { isoFailure, isoFiles } from "./temporal-iso-resolution.mjs";
+import { derivedFailure, derivedFiles } from "./function-class-throw.mjs";
 import { emptyEraFailure, emptyEraFiles } from "./temporal-era-validation.mjs";
 import { fallbackFailure, fallbackFiles } from "./temporal-calendar-fallback.mjs";
 import { wideDuration, wideFailure } from "./temporal-duration-limit.mjs";
@@ -16,7 +22,7 @@ import { temporalMetadata, observeTemporal } from "./temporal.mjs";
 import { cyclePath, cycleProfile, cycleTargets } from "./import-cycle.mjs";
 import { concatLimit, metadata, modes, noDiagnostic, pin, sha256 } from "./inventory.mjs";
 import { coverage, history, queue } from "./coverage.mjs";
-import { arrayInitializer, disagreements, observe, observeDisagreement, receipts, route, scanCandidates } from "./check.mjs";
+import { arrayInitializer, disagreements, observe, observeDisagreement, ordinaryScript, receipts, route, scanCandidates } from "./check.mjs";
 import { Script } from "node:vm";
 import { relativePhrasesDelta } from "./intl-relative-phrases.mjs";
 import { unobservedDiagnosticModes, observeDiagnosticSelection } from "./diagnostics.mjs";
@@ -30,6 +36,7 @@ import { regionPaths, regionProfile, validateRegionArgs } from "./species-region
 import { tailPositionPaths, validateTailPosition } from "./tail-position.mjs";
 import { callTailPaths, validateCallTail } from "./call-tail.mjs";
 import { tailPaths, templateTailProfile, validateTemplateTail, stageTailHelper } from "./template-tail.mjs";
+import { superSequencePath, superSequenceDigest, validateSuperSequence, superSequenceMessage, observeSuperSequence } from "./sm-super-sequence.mjs";
 import { superOrderPath, smSuperOrder, validateSuperOrder, superOrderMessage, observeSuperOrder } from "./sm-super-order.mjs";
 import { datePaths, legacyDatePaths, validateDate, checkDateTrace } from "./date-reentry.mjs";
 import { reentryPaths, reentryMessage, validateReentry, checkReentryTrace } from "./iterator-reentry.mjs";
@@ -53,6 +60,20 @@ for (const [profile,file,digest] of [
   assert.throws(()=>linePlan({...row,sha256:sha256("")},profile,"",fake),{name:"AssertionError"});
   assert.throws(()=>linePlan({...row,harness:[]},profile,"",fake),{name:"AssertionError"});
   assert.throws(()=>route({...row,features:["Reflect"]},profile));
+});
+
+for (const [profile,file,digest] of [
+  ["regExpEvalInvalid","A5_T3","27aa5356ec57605be4c1aca45a089f83f9527dfc9f3a01fbe59df684dc7b369e"],
+  ["regExpEvalMath","A8_T11","c58da73ed4e9a237b19ddf8e0de9cf462e2128ad83fed642317bda14d5502d71"],
+]) test(profile+" requires the complete source, matching profile and original helpers",()=>{
+  const row = {path:"test/built-ins/RegExp/S15.10.4.1_"+file+".js",sha256:digest,
+    features:[],flags:[],includes:[],harness:["assert.js","sta.js"],
+    modes:["sloppy","strict"],phase:"positive",type:null};
+  route(row,profile);
+  const fake = new Map([["assert.js",""],["sta.js",""]]);
+  for (const change of [{},{sha256:sha256("")},{harness:[]},{modes:["sloppy"]},{features:["Reflect"]}])
+    assert.throws(()=>evalFlagPlan({...row,...change},profile,"",fake),{name:"AssertionError"});
+  assert.throws(()=>route({...row,flags:["noStrict"]},profile));
 });
 
 test("raw Unicode matching requires its exact source and comparison harness", () => {
@@ -717,7 +738,7 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
       features: ["top-level-await", "promise-with-resolvers"], includes: ["compareArray.js"],
       harness: [...row.harness,"doneprintHandle.js","compareArray.js"],
     }];
-    if (["regExpLiteralRendering","regExpReplacementRendering"].includes(f.profile)) return [f.path, {
+    if (["regExpLiteralRendering","regExpReplacementRendering","regExpFactoryRendering","regExpCaseRendering"].includes(f.profile)) return [f.path, {
       ...row, path:f.path, sha256:f.sha256, flags:[], features:f.path.includes("/replaceAll/")
         ? ["String.prototype.replaceAll","Symbol.replace"] : f.path.includes("/mongolian-vowel-") ? ["u180e"] : [],
     }];
@@ -744,7 +765,7 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.divergences.files, 0);
   assert.equal(summary.moduleOutcomes.positive.diagnostics,1);
   assert.equal(summary.moduleOutcomes.positive.matched,0);
-  assert.deepEqual(summary.findings, { files: 496, variants: 939 });
+  assert.deepEqual(summary.findings, { files: 506, variants: 959 });
   assert.equal(summary.pending["Swallowed assertion"],1);
   const omitted=reports.filter(f=>f.profile==="stringReplaceMath");
   assert.equal(omitted.length,1);
@@ -756,7 +777,7 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(observeDiagnosticSelection(isolated,new Map()),0);
   checkDiagnosticTotals(summary.pending);
   assert.equal(summary.pending["Proposal difference"], 139);
-  assert.equal(summary.pending["Implementation-defined rendering"], 28);
+  assert.equal(summary.pending["Implementation-defined rendering"], 38);
   assert.equal(summary.pending["Implementation-defined approximation"], 26);
   assert.equal(summary.pending["Relative time sign"], 12);
   assert.equal(summary.pending["Host assumption"], 117);
@@ -1124,9 +1145,11 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
       assert.throws(() => coverage({...corpus,files:changed},[],[],[],reports));
     }
   }
+  assert.equal(notes.match(/Borrowed casing observes different/g).length,4);
+  assert.equal(notes.match(/Intrinsic RegExp construction exposes/g).length,4);
   assert.equal(notes.match(/RegExp spelling affects/g).length,2);
-  assert.equal(notes.match(/Equivalent RegExp source spelling changes/g).length,6);
-  for (const item of reports.filter(f => ["regExpLiteralRendering","regExpReplacementRendering"].includes(f.profile))) {
+  assert.equal(notes.match(/Equivalent RegExp source spelling changes/g).length,8);
+  for (const item of reports.filter(f => ["regExpLiteralRendering","regExpReplacementRendering","regExpFactoryRendering","regExpCaseRendering"].includes(f.profile))) {
     const base = files.get(item.path);
     assert.throws(() => route(base,"regExpStatementEval"),/diagnostic cannot receive coverage/);
     for (const patch of [{flags:["async"]},{modes:["strict"]},{features:base.features.length ? [] : ["u180e"]},
@@ -2232,6 +2255,62 @@ test("a subarray species can distinguish an absent argument from undefined", () 
   assert.equal(differences(summary,rows).match(/buffer, offset, undefined/g).length,2);
 });
 
+test("Collator keyword overrides require the second runtime and exclude attributes", () => {
+  const profile = "intlCollatorKeysCo";
+  const item = {...row,path:collatorResolutionPath,phase:"positive",type:null,section:"intl402",flags:[],
+    modes:["sloppy","strict"],features:[],includes:[],harness:["assert.js","sta.js"],
+    sha256:"90285ec092e99fa17c3c81762c595281ca07de286c47ba3e012a57ffb3e1e165"};
+  const inventory = {...corpus,files:new Map([[item.path,item]]),read:()=>""};
+  route(item,profile);
+  assert.equal(ordinaryScript({row:item,profile}),false);
+  assert.equal(ordinaryScript({row:{...item,path:"other"},profile:"intlCollatorKeys"}),false);
+  assert.equal(ordinaryScript({row:{...item,path:"test/intl402/Collator/unicode-ext-seq-with-attribute.js"},profile:"intlCollatorKeysTag"}),true);
+  for (const patch of [{path:item.path+"x"},{modes:["strict"]},{sha256:"1".repeat(64)},{features:["Intl.Locale"]},{includes:["testIntl.js"]}])
+    assert.throws(()=>route({...item,...patch},profile));
+  const receipt = {...proof,path:item.path,sha256:item.sha256,modes:item.modes,profile};
+  const {summary} = coverage(inventory,[receipt]);
+  assert.deepEqual(summary.collatorResolution,{node:"v26.15.1",files:1,observations:2});
+  assert.deepEqual(summary.collatorKeys,{files:1,variants:2});
+});
+
+test("only the pinned locale reduction uses the second runtime", () => {
+  const profile = "intlLocaleLikely";
+  const item = {...row,path:localeMinimizePath,phase:"positive",type:null,section:"intl402",flags:[],
+    modes:["sloppy","strict"],features:["Intl.Locale"],includes:[],harness:["assert.js","sta.js"],
+    sha256:"f975ba847107f6564e1bc376c1622671998174afe07c160aec7ec04ce3d11e06"};
+  const inventory = {...corpus,files:new Map([[item.path,item]]),read:()=>""};
+  route(item,profile);
+  assert.equal(ordinaryScript({row:item,profile}),false);
+  assert.equal(ordinaryScript({row:{...item,path:"test/intl402/Locale/likely-subtags.js"},profile}),true);
+  for (const patch of [{path:item.path+"x"},{modes:["strict"]},{sha256:"1".repeat(64)},{features:[]}])
+    assert.throws(()=>route({...item,...patch},profile));
+  const receipt = {...proof,path:item.path,sha256:item.sha256,modes:item.modes,profile};
+  const {summary} = coverage(inventory,[receipt]);
+  assert.deepEqual(summary.localeMinimize,{node:"v26.15.1",files:1,observations:2});
+  assert.deepEqual(summary.localeLikely,{files:1,variants:2});
+});
+
+test("the complete case plane requires a source echo and the Unicode 17 runtime", () => {
+  const profile = "stringCasePlane";
+  const item = {...row,path:casePlanePath,phase:"positive",type:null,section:"staging",flags:[],
+    modes:["sloppy","strict"],features:[],includes:[],harness:["assert.js","sta.js"],
+    sha256:"9a4ddd91a0916bb7b02d96ae8368bf51047b835b8eb04a192f3714b598945ede"};
+  const inventory = {...corpus,files:new Map([[item.path,item]]),read:()=>""};
+  route(item,profile);
+  assert.equal(ordinaryScript({row:item,profile}),false);
+  for (const patch of [{path:item.path+"x"},{modes:["strict"]},{sha256:"1".repeat(64)},{includes:["testIntl.js"]}])
+    assert.throws(()=>route({...item,...patch},profile));
+  const receipt = {...proof,path:item.path,sha256:item.sha256,modes:item.modes,profile};
+  assert.deepEqual(coverage(inventory,[receipt]).summary.casePlane,
+    {node:"v26.15.1",files:1,observations:2});
+  assert.throws(()=>coverage(inventory,[{...receipt,profile:"stringCasePoint"}]));
+  const sent = "x".repeat(4 * 1024 * 1024) + "a";
+  const accept = body => receipts([{row:item,source:sent,profile}],[["Case0.proved"]],
+    ["'Case0.proved' depends on axioms: [propext]","source " + JSON.stringify(body)]);
+  assert.equal(accept(sent).length,1);
+  assert.throws(()=>accept(sent.slice(0,-1)+"b"),/Lean source mismatch/);
+});
+
 test("emoji property coverage pins the edition, harness and Script modes", () => {
   for (const [version,profile,other] of [["17.0","emojiSetsNew","emojiSets"],["16.0","emojiSets","emojiSetsNew"]]) {
     const item = {...row,path:"test/built-ins/RegExp/unicodeSets/generated/rgi-emoji-"+version+".js",
@@ -2331,6 +2410,69 @@ test("time disambiguation proofs cannot enter ordinary Temporal credit", () => {
   assert.deepEqual(summary.divergences,{files:1,variants:2});
   assert.equal(summary.totals.proved + summary.temporal.files,0);
   assert.equal(differences(summary,rows).split(item.path).length,2);
+});
+
+test("field order disagreements keep the exact realm, sources and both Script modes", () => {
+  const profile = "temporalISOResolution";
+  const digests = new Map([
+    ["test/built-ins/Temporal/PlainDateTime/from/calendarresolvefields-error-ordering.js","151eb34e1ea5e305ab7d4517fd79a6dc5bf0175d20afa6fb3bd011c4690008b8"],
+    ["test/built-ins/Temporal/PlainYearMonth/from/calendarresolvefields-error-ordering.js","cf84201ad0f88da4488d0294e13acf8d720cd6c7b7595c69de87ba34db9cf2e6"],
+    ["test/built-ins/Temporal/ZonedDateTime/from/calendarresolvefields-error-ordering.js","961acea90953f254226c4c7cff23e4ab57b29ccd6d2abbd8f4a1400ba7bd5589"],
+  ]);
+  const files = new Map([...digests].map(([path,sha256])=>[path,{...row,path,sha256,section:"built-ins",
+    phase:"positive",type:null,flags:[],features:["Temporal"],
+    modes:["sloppy","strict"],includes:[],harness:["assert.js","sta.js"]}]));
+  const inventory = {...corpus,files,read:()=>""};
+  const group = {profile,phase:"positive",expected:null,observed:"Test262Error",
+    message:isoFailure,files:[...files.keys()]};
+  assert.deepEqual(isoFiles,group.files);
+  const manifest = {revision:pin.revision,node:process.version,groups:[group]};
+  const disputed = disagreements(inventory,[],manifest);
+  assert.equal(disputed.length,3);
+  const {row:item} = disputed[0];
+  for (const change of [{features:[]},{modes:["strict"]},{sha256:"a".repeat(64)}])
+    assert.throws(()=>route({...item,...change},profile));
+  for (const change of [{files:isoFiles.slice(1)},{message:"failure"},{observed:"TypeError"}])
+    assert.throws(()=>disagreements(inventory,[],{...manifest,groups:[{...group,...change}]}));
+  assert.throws(()=>disagreements(inventory,disputed,manifest));
+  assert.throws(()=>observeTemporal(disputed,new Map()));
+  const receipts = disputed.map(({row:r})=>({...proof,path:r.path,sha256:r.sha256,modes:r.modes,profile}));
+  assert.throws(()=>coverage(inventory,receipts),/unexpected field order credit/);
+  const {summary,rows} = coverage(inventory,[],receipts);
+  assert.deepEqual(summary.divergences,{files:3,variants:6});
+  assert.equal(summary.totals.proved + summary.temporal.files,0);
+  const report = differences(summary,rows);
+  for (const path of isoFiles) assert.equal(report.split(path).length,2);
+});
+
+test("uninitialized derived this retains the observed foreign error constructor", () => {
+  const profile = "functionClassThrowRealm";
+  const digests = new Map([
+    ["test/built-ins/Function/internals/Construct/derived-this-uninitialized-realm.js","297dc701fdcb604fba0f218863528f7ea7ecbf04fbbf7e90cf9ed8d5d52de1d8"],
+  ]);
+  const files = new Map([...digests].map(([path,sha256])=>[path,{...row,path,sha256,section:"built-ins",
+    phase:"positive",type:null,flags:[],features:["cross-realm","class"],
+    modes:["sloppy","strict"],includes:[],harness:["assert.js","sta.js"]}]));
+  const inventory = {...corpus,files,read:()=>""};
+  const group = {profile,phase:"positive",expected:null,observed:"Test262Error",
+    message:derivedFailure,files:[...files.keys()]};
+  assert.deepEqual(derivedFiles,group.files);
+  const manifest = {revision:pin.revision,node:process.version,groups:[group]};
+  const disputed = disagreements(inventory,[],manifest);
+  assert.equal(disputed.length,1);
+  const {row:item} = disputed[0];
+  for (const change of [{features:[]},{modes:["strict"]},{sha256:"a".repeat(64)}])
+    assert.throws(()=>route({...item,...change},profile));
+  for (const change of [{files:derivedFiles.slice(1)},{message:"failure"},{observed:"TypeError"}])
+    assert.throws(()=>disagreements(inventory,[],{...manifest,groups:[{...group,...change}]}));
+  assert.throws(()=>disagreements(inventory,disputed,manifest));
+  const receipts = disputed.map(({row:r})=>({...proof,path:r.path,sha256:r.sha256,modes:r.modes,profile}));
+  assert.throws(()=>coverage(inventory,receipts),/unexpected derived class credit/);
+  const {summary,rows} = coverage(inventory,[],receipts);
+  assert.deepEqual(summary.divergences,{files:1,variants:2});
+  assert.equal(summary.totals.proved + summary.temporal.files,0);
+  const report = differences(summary,rows);
+  for (const path of derivedFiles) assert.equal(report.split(path).length,2);
 });
 
 test("the missing era year remains a disagreement under both Script modes", () => {
@@ -2611,6 +2753,29 @@ test("Date changes on conversion stay outside the coverage total", () => {
   assert.match(report,/0001-01-01 01:02:03\.004/);
   assert.match(report,/0001-01-02 12:00:00\.000/);
   for (const path of datePaths) assert.equal(report.split(path).length,2);
+});
+
+test("the super assignment ordering failure is reserved for the exact original and error", () => {
+  const profile = "smSuperSequence", path = superSequencePath;
+  const input = file("class X extends Object { setX() { super.prop = 1; } }");
+  const row = {...input.row,path,sha256:superSequenceDigest};
+  const inventory = {...corpus,files:new Map([[path,row]]),read:() => input.source};
+  const group = {profile,phase:"positive",expected:null,observed:"TypeError",message:superSequenceMessage,files:[path]};
+  const manifest = {revision:pin.revision,node:process.version,groups:[group]};
+  validateSuperSequence(row,profile);
+  const sourceProof = {...proof,path,profile,sha256:row.sha256};
+  assert.throws(() => observeSuperSequence(row,input.source,new Map(),"strict"));
+  for (const change of [{flags:["onlyStrict"]},{modes:["strict"]},{sha256:"other"},{features:["Temporal"]}])
+    assert.throws(() => validateSuperSequence({...row,...change},profile));
+  for (const change of [{observed:"SyntaxError"},{message:"wrong"},{files:[]}])
+    assert.throws(() => disagreements(inventory,[],{...manifest,groups:[{...group,...change}]}));
+  assert.throws(() => coverage(inventory,[sourceProof]),/unexpected super assignment credit/);
+  const {summary,rows} = coverage(inventory,[],[sourceProof]);
+  assert.equal(summary.totals.proved,0);
+  assert.deepEqual(summary.divergences,{files:1,variants:2});
+  const report = differences(summary,rows);
+  assert.match(report,/Super property assignment/);
+  assert.equal(report.split(path).length,2);
 });
 
 test("the super call ordering failure is reserved for the exact original and error", () => {

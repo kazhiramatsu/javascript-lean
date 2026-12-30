@@ -76,6 +76,31 @@ import Test262SmClassDirect
 import Test262SmSuperAccess
 import Test262SmSuperDelete
 import Test262SmSuperAbsent
+import Test262SmSuperRefusal
+import Test262SmSuperIteration
+import Test262SmSuperUpdate
+import Test262SmSuperPattern
+import Test262SmSuperHome
+import Test262SmSuperPrimitive
+import Test262SmSuperSelect
+import Test262SmSuperSequence
+import Test262SmSuperBypass
+import Test262SmSuperEval
+import Test262SmSuperDepth
+import Test262SmSuperProxyChain
+import Test262SmClassMembers
+import Test262SmClassConstruct
+import Test262SmClassOverwrite
+import Test262SmClassLabels
+import Test262FunctionClassThrow
+import Test262FunctionProxyThrow
+import Test262SmClassPrototype
+import Test262SmClassInstalled
+import Test262FunctionEarlyEval
+import Test262SmClassProperty
+import Test262SmClassStrict
+import Test262SmClassAccessorSyntax
+import Test262SmClassText
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -599,6 +624,167 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := SmSuperAbsent.lex body | none
     let p ← SmSuperAbsent.parse ts
     guard (SmSuperAbsent.approved false p && SmSuperAbsent.approved true p)
+    return kind
+  | ["smSuperRefusal"] => do
+    guard (headerOK header)
+    let .ok ts := SmSuperRefusal.lex body | none
+    let p ← SmSuperRefusal.parse ts
+    guard (SmSuperRefusal.approved false p && SmSuperRefusal.approved true p)
+    return kind
+  | ["smSuperRefusalSloppy"] => do
+    guard (headerOK header)
+    let .ok ts := SmSuperRefusal.lex body | none
+    let p ← SmSuperRefusal.parse ts
+    guard (SmSuperRefusal.approved false p)
+    return kind
+  | ["smSuperIteration"] => do
+    guard (headerOK header)
+    let .ok ts := SmSuperIteration.lex body | none
+    let p ← SmSuperIteration.parse ts
+    guard (SmSuperIteration.approved p)
+    return kind
+  | ["smSuperUpdate"] => do
+    guard (headerOK header)
+    let .ok ts := SmSuperUpdate.lex body | none
+    let p ← SmSuperUpdate.parse ts
+    guard (SmSuperUpdate.approved false p && SmSuperUpdate.approved true p)
+    return kind
+  | ["smSuperPattern"] => do
+    guard (headerOK header)
+    let .ok ts := SmSuperPattern.lex body | none
+    let p ← SmSuperPattern.parse ts
+    guard (SmSuperPattern.approved p)
+    return kind
+  | ["smSuperHome"] => do
+    guard (headerOK header)
+    let .ok ts := SmSuperHome.lex body | none
+    let p ← SmSuperHome.parse ts
+    guard (SmSuperHome.approved p)
+    return kind
+  | ["smSuperPrimitive"] => do
+    guard (headerOK header)
+    let .ok ts := SmSuperPrimitive.lex body | none
+    let p ← SmSuperPrimitive.parse ts
+    guard (SmSuperPrimitive.approved p)
+    return kind
+  | ["smSuperSelect"] => do
+    guard (headerOK header)
+    let .ok ts := SmSuperSelect.lex body | none
+    let p ← SmSuperSelect.parse ts
+    guard (SmSuperSelect.approved p)
+    return kind
+  | ["smSuperSequence"] => do
+    guard (headerOK header)
+    let .ok ts := SmSuperSequence.lex body | none
+    let p ← SmSuperSequence.parse ts
+    guard (SmSuperSequence.approved p)
+    return kind
+  | ["smSuperBypass"] => do
+    guard (headerOK header)
+    let .ok ts := SmSuperBypass.lex body | none
+    let p ← SmSuperBypass.parse ts
+    guard (SmSuperBypass.approved p)
+    return kind
+  | ["smSuperEval"] => do
+    guard (headerOK header)
+    let .ok ts := SmSuperEval.lex body | none
+    let p ← SmSuperEval.parse ts
+    guard (SmSuperEval.approved p)
+    return kind
+  | ["smSuperDepth"] => do
+    guard (headerOK header)
+    let .ok ts := SmSuperDepth.lex body | none
+    let p ← SmSuperDepth.parse ts
+    guard (SmSuperDepth.approved p)
+    return kind
+  | ["functionClassThrow"] | ["functionClassThrowRealm"] => do
+    guard (headerOK header)
+    let .ok ts := FunctionClassThrow.lexAll body | none
+    let p ← FunctionClassThrow.parse ts
+    guard (FunctionClassThrow.check p)
+    let remote := match p.route with | .declaration => false | .eval .. => true
+    guard (remote == (kind == "functionClassThrowRealm"))
+    return kind
+  | ["functionProxyThrow"] | ["functionProxyThrowRealm"] => do
+    guard (headerOK header)
+    let .ok ts := FunctionProxyThrow.lexAll body | none
+    let p ← FunctionProxyThrow.parse ts
+    guard (FunctionProxyThrow.check p)
+    let remote := match p.site with | .caller => false | .other => true
+    guard (remote == (kind == "functionProxyThrowRealm"))
+    return kind
+  | ["functionEarlyEval"] | ["functionEarlyEvalSloppy"] => do
+    guard (headerOK header)
+    let .ok ts := FunctionEarlyEval.lex body | none
+    let p ← FunctionEarlyEval.parse ts
+    guard (FunctionEarlyEval.check false p)
+    guard (FunctionEarlyEval.check true p == (kind == "functionEarlyEval"))
+    return kind
+  | ["smSuperProxyChain"] => do
+    guard (headerOK header)
+    let .ok ts := SmSuperProxyChain.lex body | none
+    let p ← SmSuperProxyChain.parse ts
+    guard (SmSuperProxyChain.approved p)
+    return kind
+  | ["smClassMembers"] => do
+    guard (headerOK header)
+    let .ok ts := SmClassMembers.lex body | none
+    let p ← SmClassMembers.parse ts
+    guard (SmClassMembers.approved p)
+    return kind
+  | ["smClassConstruct"] => do
+    guard (headerOK header)
+    let .ok ts := SmClassConstruct.lex body | none
+    let p ← SmClassConstruct.parse ts
+    guard (SmClassConstruct.approved p)
+    return kind
+  | ["smClassOverwrite"] => do
+    guard (headerOK header)
+    let .ok ts := SmClassOverwrite.lex body | none
+    let p ← SmClassOverwrite.parse ts
+    guard (SmClassOverwrite.approved p)
+    return kind
+  | ["smClassLabels"] => do
+    guard (headerOK header)
+    let .ok ts := SmClassLabels.lex body | none
+    let p ← SmClassLabels.parse ts
+    guard (SmClassLabels.approved p)
+    return kind
+  | ["smClassPrototype"] => do
+    guard (headerOK header)
+    let .ok ts := SmClassPrototype.lex body | none
+    let p ← SmClassPrototype.parse ts
+    guard (SmClassPrototype.approved p)
+    return kind
+  | ["smClassInstalled"] => do
+    guard (headerOK header)
+    let .ok ts := SmClassInstalled.lex body | none
+    let p ← SmClassInstalled.parse ts
+    guard (SmClassInstalled.approved p)
+    return kind
+  | ["smClassProperty"] => do
+    guard (headerOK header)
+    let .ok ts := SmClassProperty.lex body | none
+    let p ← SmClassProperty.parse ts
+    guard (SmClassProperty.approved p)
+    return kind
+  | ["smClassStrict"] => do
+    guard (headerOK header)
+    let .ok ts := SmClassStrict.lex body | none
+    let p ← SmClassStrict.parse ts
+    guard (SmClassStrict.approved p)
+    return kind
+  | ["smClassAccessorSyntax"] => do
+    guard (headerOK header)
+    let .ok ts := SmClassAccessorSyntax.lex body | none
+    let p ← SmClassAccessorSyntax.parse ts
+    guard (SmClassAccessorSyntax.approved p)
+    return kind
+  | ["smClassText"] => do
+    guard (headerOK header)
+    let .ok ts := SmClassText.lex body | none
+    let p ← SmClassText.parse ts
+    guard (SmClassText.approved p)
     return kind
   | _ => none
 

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { constructorControl } from "./function-realm-controls.mjs";
 import { observeLocaleASCII } from "./string-locale-case.mjs";
 import { readFileSync } from "node:fs";
 import { createContext, Script } from "node:vm";
@@ -657,6 +658,21 @@ export function compareAssignments(harness) {
     ["RegExpExecColumns",4,4,"true"],
     ["RegExpShadowDescriptor",3,3,"properties"],
     ["RegExpBufferQuantifier",2,2,"false"],
+    ["StringCasePoint",5,3,"false"],
+    ["RegExpEvalInvalid",4,2,"eval"],
+    ["RegExpEvalMath",4,3,"eval"],
+    ["StringReplaceStatics",1,1,"false"],
+    ["RegExpForcedIndex",1,2,"false"],
+    ["RegExpPastEnd",1,1,"false"],
+    ["RegExpGuarded",5,2,"true"],
+    ["AnnexDateObject",3,3,"false"],
+    ["StringLocaleUnits",3,2,"false"],
+    ["RegExpCaseRendering",4,2,"false"],
+    ["RegExpFactoryRendering",5,3,"false"],
+    ["FunctionClassThrow",6,4,"constructorRealm"],
+    ["FunctionProxyThrow",4,4,"constructorRealm"],
+    ["FunctionEarlyEval",6,5,"eval"],
+    ["DateWrappedText",3,2,"false"],
     ["AnnexAlias",3,3],
     ["AnnexDateYear",7,4],
     ["AnnexDateHook",4,3],
@@ -850,7 +866,7 @@ export function compareAssignments(harness) {
           legacyClock.push({id,source,valid:result});
           continue;
         }
-        if (group === "AnnexCallTarget") {
+        if (group === "AnnexCallTarget" || group === "FunctionEarlyEval") {
           cases.push([null, group + "." + id, include, source, result,"sloppy"]);
           continue;
         }
@@ -927,7 +943,8 @@ export function compareAssignments(harness) {
             assert.ok(reports[0]?.constructor === error && reports[0] instanceof error, id);
             assert.match(prints[0], /^Test262:AsyncTestFailure:/, id);
           }
-        } else if (compare === "format") {
+        } else if (compare === "constructorRealm") constructorControl(ctx,id,source,valid,run);
+        else if (compare === "format") {
           // An assertion failure formats the actual object first. Its
           // own toString can throw before any Test262Error is created.
           assert.throws(run, error => error === valid.reason, id);

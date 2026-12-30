@@ -9,6 +9,10 @@ import { expectData } from "./annex-eval-common.mjs";
 
 export const regExpLiteralRenderingProfile = "regExpLiteralRendering";
 const files = new Map([
+  ["test/annexB/built-ins/RegExp/RegExp-leading-escape.js",
+    "05bf959e58f981b5ba882ebfb43c031be73ea61c6a13a5f281527ffcdc6cc636"],
+  ["test/annexB/built-ins/RegExp/RegExp-trailing-escape.js",
+    "36f65342fa9c5872a75b61cc1f276f205fd7f7c7917ffb0ae192b4da2c5b5f12"],
   ["test/language/literals/regexp/S7.8.5_A1.1_T1.js",
     "143373d24d3d76e48d5fc20c4d87a0777dc972989825c77d9ee2dfb8e07a8ac3"],
   ["test/language/literals/regexp/S7.8.5_A1.4_T1.js",
@@ -36,6 +40,8 @@ export function validateRegExpLiteralRendering(row, profile) {
 // Compact spelling, decoded UTF-16 text for the initial comparison.
 // Only that comparison runs to the failure under the escaped policy.
 const patterns = new Map([
+  ["RegExp-leading-escape.js", ["\\1","\\a"]],
+  ["RegExp-trailing-escape.js", ["a\\1","a\\a"]],
   ["S7.8.5_A1.1_T1.js", ["1","a",";"," ","\\u0041"]],
   ["S7.8.5_A1.4_T1.js", ["\\;","\\ "]],
   ["S7.8.5_A2.1_T1.js", ["1a","aa",",;","  ","a\\u0041"]],
@@ -45,9 +51,10 @@ const patterns = new Map([
 ]);
 
 function alternate(first) {
-  // The first comparison has no \u escape and only the two modeled
-  // IdentityEscape characters can be protected by a backslash.
-  const decoded = first.replace(/\\([; ])/g, "$1");
+  // None of the initial comparisons contain a Unicode escape. A
+  // terminal decimal digit in these capture-free cases is octal.
+  const decoded = first.replace(/\\([1-7])$/, (_, d) => String.fromCharCode(+d))
+    .replace(/\\([aeghijlmoqyz])$/, "$1").replace(/\\([; ])/g, "$1");
   assert.ok(!decoded.includes("\\"));
   let out = "";
   for (let i = 0; i < decoded.length; ++i)
@@ -62,7 +69,7 @@ function run(row, mode, source, harness, policy) {
   const names = patterns.get(path.split("/").pop());
   assert.ok(names?.length, label);
   const nested = path.endsWith("-eval.js");
-  const sameValue = path.includes("/mongolian-vowel-");
+  const sameValue = path.includes("/mongolian-vowel-") || path.startsWith("test/annexB/");
   const escaped = policy === "escaped";
   const ctx = scriptContext({codeGeneration:{strings:nested, wasm:false}});
   for (const name of row.harness) {
@@ -98,11 +105,11 @@ function run(row, mode, source, harness, policy) {
       apply(fn, receiver, args) {
         assert.equal(sameValue, true, label);
         assert.equal(receiver, assertions, label);
-        assert.equal(called++, 0, label);
-        assert.equal(seen.size, 1, label);
+        const expected = names[called++];
+        assert.equal(seen.size, called, label);
         assert.equal(args.length, 2, label);
-        assert.equal(args[0], escaped ? other : first, label);
-        assert.equal(args[1], first, label);
+        assert.equal(args[0], escaped ? other : expected, label);
+        assert.equal(args[1], expected, label);
         try {
           const result = Reflect.apply(fn, receiver, args);
           assert.equal(result, undefined, label);
@@ -124,7 +131,7 @@ function run(row, mode, source, harness, policy) {
     assert.equal(Object.getOwnPropertyDescriptor(rx, "source").get, descriptor.get, label);
     return;
   }
-  assert.equal(called, Number(sameValue), label);
+  assert.equal(called, sameValue ? (escaped ? 1 : names.length) : 0, label);
   assert.equal(seen.size, escaped ? 1 : names.length, label);
   if (escaped) {
     assert.equal(Object.getPrototypeOf(caught), base, label);

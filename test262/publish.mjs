@@ -3,12 +3,13 @@ import { decoratorProfile } from "./decorator-groups.mjs";
 import { diagnosticProfile, diagnosticReason } from "./diagnostics.mjs";
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { intlLocalePath, intlVariantsPath } from "./intl-native.mjs";
+import { intlLocalePath, intlVariantsPath, intlGetterOrderPath, kernelLocalePaths } from "./intl-native.mjs";
 import { shadowOrdinaryPath, shadowConfigPath } from "./shadow-ordinary.mjs";
 import { shadowExportPath } from "./shadow-export.mjs";
 import { usingConstantDifference } from "./using-constant-difference.mjs";
 import { disposeDifference } from "./async-dispose.mjs";
 import { evalPaths, evalDifferences } from "./eval-arguments.mjs";
+import { superSequencePath } from "./sm-super-sequence.mjs";
 import { superOrderPath } from "./sm-super-order.mjs";
 import { classLabelDifferences } from "./class-labels.mjs";
 import { globalBridgeDifferencePaths } from "./global-bridge-difference.mjs";
@@ -16,10 +17,13 @@ import { fallbackRealm } from "./intl-fallback.mjs";
 import { repeatedMonth } from "./temporal-repeated-month.mjs";
 import { zoneConflict } from "./temporal-zone-conflict.mjs";
 import { timeConflict } from "./temporal-time-designator.mjs";
+import { derivedConflict } from "./function-class-throw.mjs";
+import { isoConflict } from "./temporal-iso-resolution.mjs";
 import { emptyEraConflict } from "./temporal-era-validation.mjs";
 import { fallbackConflict } from "./temporal-calendar-fallback.mjs";
 import { wideDuration } from "./temporal-duration-limit.mjs";
 import { concatStepPath } from "./iterator-concat.mjs";
+import { regExpBufferDifferences, regExpBufferMessage } from "./regexp-buffer-review.mjs";
 import { legacyRegExpDifferences } from "./regexp-legacy-review.mjs";
 import { regExpLegacyAccessRevision } from "./regexp-legacy-access.mjs";
 import { allDatePaths, legacyDatePaths } from "./date-reentry.mjs";
@@ -61,6 +65,10 @@ import { intlTagAliasProfile, intlTagAliasDifferenceMessage } from "./intl-tag-a
 import { intlDurationMixedSite } from "./intl-duration-mixed.mjs";
 import { intlPluralBigIntDifferenceSite } from "./intl-plural-exact.mjs";
 import { intlPluralDecimalDifferenceSite } from "./intl-plural-decimal-difference.mjs";
+import { intlLocaleDirectionDifferenceSite } from "./intl-locale-direction.mjs";
+import { intlLocaleNumeralsDifferenceSite } from "./intl-locale-numerals.mjs";
+import { intlLocaleLookupResolveSite } from "./intl-locale-lookup-difference.mjs";
+import { intlCaseListSite } from "./intl-case-list.mjs";
 import { intlDurationSplitSite } from "./intl-duration-split.mjs";
 import { intlDurationPrecisionSite } from "./intl-duration-clock.mjs";
 import { intlDurationSeparatorSite } from "./intl-duration-digital.mjs";
@@ -246,6 +254,26 @@ export function markdown(summary, series, pages) {
       " variants) assumes exact Math.pow(2, 15) and capacity for 49,152 arguments and 98,304 UTF-16 units. " +
       "Both bulk calls are checked in each mode.", "",
     ] : []),
+    ...(summary.guardedSpelling?.files ? [
+      "**" + format(summary.guardedSpelling.files) + " file** (" + format(summary.guardedSpelling.variants) +
+      " variants) checks the RegExp source used in string addition and traces the assertions inside all five guarded calls.", "",
+    ] : []),
+    ...(summary.legacyObjectDates?.files ? [
+      "**" + format(summary.legacyObjectDates.files) + " files** (" + format(summary.legacyObjectDates.variants) +
+      " variants) check the invalid parse of [object Object] and trace getYear and setYear under UTC.", "",
+    ] : []),
+    ...(summary.localeUnits?.files ? [
+      "**" + format(summary.localeUnits.files) + " files** (" + format(summary.localeUnits.variants) +
+      " variants) test omitted arguments and reverse comparison across 34 localeCompare calls per mode under an explicit unit-scale premise.", "",
+    ] : []),
+    ...(summary.forcedIndexPowers?.files ? [
+      "**" + format(summary.forcedIndexPowers.files) + " file** (" + format(summary.forcedIndexPowers.variants) +
+      " variants) checks Math.pow at (2, 54) and (2, 53) before coercing a replacement cursor, applying ToLength and advancing it by one.", "",
+    ] : []),
+    ...(summary.pastEndPowers?.files ? [
+      "**" + format(summary.pastEndPowers.files) + " file** (" + format(summary.pastEndPowers.variants) +
+      " variants) uses exact exponentiation at 2 ** 32 before walking the out-of-range RegExp cursors in both modes.", "",
+    ] : []),
     ...(summary.negativeIndexPowers?.files ? [
       "**" + format(summary.negativeIndexPowers.files) + " file** (" + format(summary.negativeIndexPowers.variants) +
       " variants) checks negative lastIndex with exact Math.pow at (2, 32) and (2, 40). Both values are checked in the test realm.", "",
@@ -338,6 +366,76 @@ export function markdown(summary, series, pages) {
       "**" + format(summary.segmentStringData.files) + " files** (" + format(summary.segmentStringData.variants) +
       " variants) depends on the first word boundary of the converted strings for English. Preflight checks those widths.", "",
     ] : []),
+    ...(summary.pluralFrench?.files ? [
+      "The French plural selection proof assumes the CLDR 48 category rule for six rounded values. In a separate probe, Node.js v26.15.1 omits both fraction fields from compact `resolvedOptions()`. The Script checks the selected categories.", "",
+    ] : []),
+    ...(summary.pluralData?.files ? [
+      "**" + format(summary.pluralData.files) + " files** (" + format(summary.pluralData.variants) +
+      " variants) derive the order of cardinal plural categories in seven languages and two English range results under CLDR 48 rules. Both modes probe the required categories and English range entry.", "",
+    ] : []),
+    ...(summary.localeDirection?.files ? [
+      "**" + format(summary.localeDirection.files) + " files** (" + format(summary.localeDirection.variants) +
+      " variants) check script direction and maximization assuming the indicated CLDR 48 script metadata and absence of a likely-subtag mapping for the long language tag.", "",
+    ] : []),
+    ...(summary.localeLookup?.files ? [
+      "**" + format(summary.localeLookup.files) + " files** (" + format(summary.localeLookup.variants) +
+      " variants) depend on the locale data used for fallback and collation. A preflight checks the " +
+      "required prefix or best-fit matches and data rows. Ordering of the collation list is proved for " +
+      "arbitrary permitted data and is excluded from this count.", "",
+    ] : []),
+    ...(summary.localeLikely?.files ? [
+      "**" + format(summary.localeLikely.files) + " files** (" + format(summary.localeLikely.variants) +
+      " variants) check likely subtags under the CLDR 49 rows used by the proof. The preflight and a separate trace cover 318 assertions in each Script mode. " +
+      "Node.js 26.15.1 minimizes und-CW to pap. Node.js 25.2.1 leaves it unchanged, although both maximize it to pap-Latn-CW.", "",
+    ] : []),
+    ...(summary.localeLegacy?.files ? [
+      "**" + format(summary.localeLegacy.files) + " file** (" + format(summary.localeLegacy.variants) +
+      " variants) checks 266 assertions on grandfathered locale identifiers using explicit CLDR 49 data assumptions.", "",
+    ] : []),
+    ...(summary.collatorKeys?.files ? [
+      "**" + format(summary.collatorKeys.files) + " files** (" + format(summary.collatorKeys.variants) +
+      " variants) check Collator keyword resolution with a separate trace of all 59 assertions per mode. Node.js 26 handles caseFirst, numeric and collation overrides.", "",
+    ] : []),
+    ...(summary.legacyMatchReads?.files ? [
+      "**" + format(summary.legacyMatchReads.files) + " files** (" + format(summary.legacyMatchReads.variants) +
+      " variants) trace 20 legacy RegExp properties after each of five Intl constructions and require the absence of $*.", "",
+    ] : []),
+    ...(summary.collatorSorts?.files ? [
+      "**" + format(summary.collatorSorts.files) + " files** (" + format(summary.collatorSorts.variants) +
+      " variants) compare the stable sort order obtained from bound, direct and localeCompare calls. The cross-instance proof requires compatible signs for the 5,202 pairs used by the controls.", "",
+    ] : []),
+    ...(summary.collatorEqual?.files ? [
+      "**" + format(summary.collatorEqual.files) + " file** (" + format(summary.collatorEqual.variants) +
+      " variants) check positive zero on 27 pairs of distinct, canonically equivalent strings.", "",
+    ] : []),
+    ...(summary.collatorPunct?.files ? [
+      "**" + format(summary.collatorPunct.files) + " files** (" + format(summary.collatorPunct.variants) +
+      " variants) check explicit punctuation options, three locale defaults and 18 comparisons under measured weights and result magnitudes.", "",
+    ] : []),
+    ...(summary.collatorData?.files ? [
+      "**" + format(summary.collatorData.files) + " files** (" + format(summary.collatorData.variants) +
+      " variants) compare 1,877 ordered pairs per mode for alphabet, phonebook and search profiles.", "",
+    ] : []),
+    ...(summary.collatorFilter?.files ? [
+      "**" + format(summary.collatorFilter.files) + " file** (" + format(summary.collatorFilter.variants) +
+      " variants) check stable filter results across four locales and four search sensitivities.", "",
+    ] : []),
+    ...(summary.collatorRequested?.files ? [
+      "**" + format(summary.collatorRequested.files) + " files** (" + format(summary.collatorRequested.variants) +
+      " variants) check numeric and case-first preferences, with and without explicit options.", "",
+    ] : []),
+    ...(summary.collatorIgnored?.files ? [
+      "**" + format(summary.collatorIgnored.files) + " file** (" + format(summary.collatorIgnored.variants) +
+      " variants) check repeated sorts and ignored keys under 6,525 measured comparison signs per mode.", "",
+    ] : []),
+    ...(summary.collatorResolved?.files ? [
+      "**" + format(summary.collatorResolved.files) + " file** (" + format(summary.collatorResolved.variants) +
+      " variants) check the descriptors on the resolved settings of an Intl.Collator instance, including restoration and deletion in the property helper.", "",
+    ] : []),
+    ...(summary.localeCasing?.files ? [
+      "**" + format(summary.localeCasing.files) + " files** (" + format(summary.localeCasing.variants) +
+      " variants) check 56 locale-specific string conversions per mode against the Unicode 17 case tables.", "",
+    ] : []),
     ...(summary.durationDigital?.files ? [
       "**" + format(summary.durationDigital.files) + " files** (" + format(summary.durationDigital.variants) +
       " variants) assume en with Latin digits, unpadded hours, a colon separator, short day labels and the two-element unit pattern.", "",
@@ -427,12 +525,15 @@ export function markdown(summary, series, pages) {
       "[measured locale availability](../../test262/README.md#locale-availability). " +
       "The proofs derive filtering from the support of individual tags. The host supplies the locale data.", "",
     ] : []),
-    ...([summary.temporal,summary.emoji17,summary.intlPlural,summary.numberingSystems,summary.upsert,summary.iteratorConcat,summary.immutable,summary.shadowRealm].some(s => s?.files) ? [
+    ...([summary.temporal,summary.emoji17,summary.casePlane,summary.collatorResolution,summary.localeMinimize,summary.intlPlural,summary.numberingSystems,summary.upsert,summary.iteratorConcat,summary.immutable,summary.shadowRealm].some(s => s?.files) ? [
       "The totals combine several specification editions. The following profiles use a separate " +
       "native runtime. Other credited files use Node.js v25.2.1.", "",
       "| Native feature | Node.js | Files | Executions |", "| --- | --- | ---: | ---: |",
       ...[["Temporal",summary.temporal],["Map and WeakMap insertion",summary.upsert],
           ["Unicode 17 emoji strings",summary.emoji17],
+          ["Collation option precedence",summary.collatorResolution],
+          ["Locale minimization after adding likely subtags",summary.localeMinimize],
+          ["Unicode 17 case mappings for all 65,536 UTF-16 code units",summary.casePlane],
           ["Intl numbering system resolution and catalogs including `tols`",summary.numberingSystems],
           ["Intl.PluralRules defaults, option reads and result order",summary.intlPlural],
           ["Iterator.concat",summary.iteratorConcat],
@@ -737,6 +838,15 @@ export function differences(summary, rows) {
         ") | " + r.modes.join(", ") + " | " + year + "-01-01 01:02:03.004 | " + result + " | " + result + " |");
     }
   }
+  const sequence = normal.find(r => r.path === superSequencePath);
+  if (sequence) {
+    lines.push("", "## Super property assignment", "",
+      "In [superPropOrdering.js](" + link + sequence.path + "), the right side of " +
+      "`super[\"prop\"] = ruin()` severs the prototype link. " +
+      "[Assignment evaluation](https://tc39.es/ecma262/2025/multipage/ecmascript-language-expressions.html#sec-assignment-operators-runtime-semantics-evaluation) " +
+      "forms the reference before evaluating the right side, so the captured base still participates " +
+      "in the write. Node.js 25.2.1 instead throws TypeError at this assignment in both modes.");
+  }
   const superOrder = normal.find(r => r.path === superOrderPath);
   if (superOrder) {
     lines.push("", "## Super constructor lookup", "",
@@ -800,6 +910,23 @@ export function differences(summary, rows) {
       lines.push("| [" + r.path.slice("test/built-ins/Temporal/".length,-3) + "](" + link + r.path +
         ") | " + r.modes.join(", ") + " | All helper inputs checked | RangeError |");
     }
+  }
+  const derivedErrors = normal.filter(r => derivedConflict(r.path));
+  if (derivedErrors.length) {
+    lines.push("", "## Derived class without an initialized receiver", "",
+      "The model restores the caller before GetThisBinding raises ReferenceError. " +
+      "The observed exception instead uses the constructor realm’s ReferenceError prototype. " +
+      "The original assertion compares the actual constructors, which have the same name.", "",
+      ...derivedErrors.map(r => "- ["+r.path.split("/").at(-1)+"]("+link+r.path+")"));
+  }
+  const fieldOrder = normal.filter(r => isoConflict(r.path));
+  if (fieldOrder.length) {
+    lines.push("", "## Required ISO fields and range failures", "",
+      "The model checks required fields before regulating dates and times. With no month and " +
+      "year 1000000000, Node.js 26.15.1 raises RangeError where the Script expects TypeError. " +
+      "Separate observations find the same reversal for missing day and hour 25 in both " +
+      "date-time families. Each original Script stops at its third assertion.", "",
+      ...fieldOrder.map(r => "- ["+r.path.split("/")[3]+"]("+link+r.path+")"));
   }
   const emptyEras = normal.filter(r => emptyEraConflict(r.path));
   if (emptyEras.length) {
@@ -1193,6 +1320,34 @@ export function differences(summary, rows) {
     for (const r of intlPluralDecimalDifference)
       lines.push("- [" + r.path.split("/").slice(-2).join("/") + "](" + link + r.path + ")");
   }
+  const intlLocaleDirectionDifference = normal.filter(r => intlLocaleDirectionDifferenceSite(r.path));
+  if (intlLocaleDirectionDifference.length) {
+    lines.push("", "## Unknown text direction", "",
+      "Under the stated CLDR 48 script metadata, ECMA-402 creates an own direction property with value undefined when direction cannot be determined. The pinned engine returns ltr. The separate observer checks the exact first failing comparison and all earlier assertions.", "");
+    for (const r of intlLocaleDirectionDifference)
+      lines.push("- [" + r.path.split("/").slice(-2).join("/") + "](" + link + r.path + ")");
+  }
+  const intlLocaleNumeralsDifference = normal.filter(r => intlLocaleNumeralsDifferenceSite(r.path));
+  if (intlLocaleNumeralsDifference.length) {
+    lines.push("", "## Numbering systems in use", "",
+      "The [pinned test](https://github.com/tc39/test262/commit/44cb9212bee64bec2775f53af2c988662818eb66) targets [a draft](https://github.com/tc39/ecma402/pull/1074) that includes additional numbering systems used in a region. Under the modeled data the pinned engine agrees with [ECMA-402 (2026)](https://tc39.es/ecma402/2026/#sec-numberingsystemsoflocale), which returns the first system. Its third assertion therefore fails on Arabic after two successes.", "");
+    for (const r of intlLocaleNumeralsDifference)
+      lines.push("- [" + r.path.split("/").slice(-2).join("/") + "](" + link + r.path + ")");
+  }
+  const intlLocaleLookupResolve = normal.filter(r => intlLocaleLookupResolveSite(r.path));
+  if (intlLocaleLookupResolve.length) {
+    lines.push("", "## Chinese collation resolution", "",
+      "The locale API returns pinyin for zh. When the same collation is requested in the constructor, Node.js 25.2.1 reports default in resolvedOptions(). Both modes check the preceding comparisons and the precise exception in fresh realms.", "");
+    for (const r of intlLocaleLookupResolve)
+      lines.push("- [" + r.path.split("/").slice(-2).join("/") + "](" + link + r.path + ")");
+  }
+  const intlCaseList = normal.filter(r => intlCaseListSite(r.path));
+  if (intlCaseList.length) {
+    lines.push("", "## Case conversion and invalid locale lists", "",
+      "TransformCase first canonicalizes the complete locale list. The second tag is invalid, so Lean proves a RangeError. Node.js returns the empty string in both cases and the unmodified Test262 assertion fails. A separate realm checks the returned value and confirms that Intl.getCanonicalLocales rejects the same list.", "");
+    for (const r of intlCaseList)
+      lines.push("- [" + r.path.split("/").slice(-2).join("/") + "](" + link + r.path + ")");
+  }
   for (const r of normal.filter(r => intlDurationSplitSite(r.path))) {
     lines.push("", "## Split duration fields at the last valid nanosecond", "",
       "The [split-field test](" + link + r.path + ") checks both signs and 21 ways of decomposing the limit. " +
@@ -1250,6 +1405,20 @@ export function differences(summary, rows) {
     for (const r of firstDays) {
       lines.push("| [`" + r.path.split("/").at(-1) + "`](" + link + r.path + ") | " +
         r.modes.join(", ") + " | " + firstDayMessage(r.path) + " |");
+    }
+  }
+  const bufferAssertions = normal.filter(r => regExpBufferDifferences.includes(r.path));
+  if (bufferAssertions.length) {
+    lines.push("", "## RegExp buffer boundary assertions", "",
+      "Lean checks the [Stage 3 grammar and matching rules](https://github.com/tc39/proposal-regexp-buffer-boundaries/blob/23279d1d82df38972fe5fba6029910486b194591/spec/index.html). " +
+      "Both Node.js 25.2.1 and 26.15.1 reject the first literal at parse time. " +
+      "The two quantifier tests throw SyntaxError under both grammars and count separately in proof coverage.", "",
+      "| Upstream source | Modes | First parse error on both runtimes |",
+      "| --- | --- | --- |");
+    for (const r of bufferAssertions) {
+      const name = r.path.split("/buffer-boundaries/")[1];
+      lines.push("| [" + name + "](" + link + r.path + ") | " + r.modes.join(", ") +
+        " | `" + regExpBufferMessage(r.path) + "` |");
     }
   }
   const legacyRegexps = normal.filter(r => legacyRegExpDifferences.includes(r.path));
@@ -1321,9 +1490,9 @@ export function differences(summary, rows) {
     "| Upstream source | Modes | Expected and proved | Node.js |", "| --- | --- | --- | --- |");
   for (const r of normal) {
     if (stackAccessProfile(r.path) || typedImmutableUint8Profile(r.path) || uint8LimitDifference(r.path) || r.path === emptySharedPath || r.path === atomicLockFreePath || r.path === annexNestedPath || exportedResource(r.path) || atomicCapturedProfile(r.path) || atomicRevalidateDifference(r.path) || withResizeDifference(r.path) || deferredCallPath(r.path) || r.path === bindingPath || r.path === typedPath ||
-        r.path === shadowOrdinaryPath || r.path === shadowExportPath || r.path === usingConstantDifference || r.path === disposeDifference || emptyEraConflict(r.path) || fallbackConflict(r.path) || r.path === wideDuration || r.path === superOrderPath || classLabelDifferences.includes(r.path) || globalBridgeDifferencePaths.includes(r.path) || timeConflict(r.path) || r.path === fallbackRealm || r.path === repeatedMonth || zoneConflict(r.path) || r.path === concatStepPath || r.path === uninitializedDelete || allDatePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
-        legacyRegExpDifferences.includes(r.path) || r.path === concatLimit || environmentChange(r.path) || keyProfile(r.path) || changedProperty(r.path) ||
-        publicationPath(r.path) || tailPositionPath(r.path) || callTailPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || mathSumProfile(r.path) || regionInfoDifference(r.path) || serviceDifference(r.path) || catalogZoneDifference(r.path) || intlDurationMixedSite(r.path) || intlPluralBigIntDifferenceSite(r.path) || intlPluralDecimalDifferenceSite(r.path) || intlDurationSplitSite(r.path) || intlDurationPrecisionSite(r.path) || intlDurationSeparatorSite(r.path) || intlDateOffsetDifferenceSite(r.path) || intlKeywordDifferenceSite(r.path) || intlTagAliasProfile(r.path) === "intlTagAliasYes" || unicodeAliasDifference(r.path) || firstDayDifference(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || decoratorProfile(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
+        r.path === shadowOrdinaryPath || r.path === shadowExportPath || r.path === usingConstantDifference || r.path === disposeDifference || derivedConflict(r.path) || isoConflict(r.path) || emptyEraConflict(r.path) || fallbackConflict(r.path) || r.path === wideDuration || r.path === superOrderPath || r.path === superSequencePath || classLabelDifferences.includes(r.path) || globalBridgeDifferencePaths.includes(r.path) || timeConflict(r.path) || r.path === fallbackRealm || r.path === repeatedMonth || zoneConflict(r.path) || r.path === concatStepPath || r.path === uninitializedDelete || allDatePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
+        regExpBufferDifferences.includes(r.path) || legacyRegExpDifferences.includes(r.path) || r.path === concatLimit || environmentChange(r.path) || keyProfile(r.path) || changedProperty(r.path) ||
+        publicationPath(r.path) || tailPositionPath(r.path) || callTailPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || mathSumProfile(r.path) || regionInfoDifference(r.path) || serviceDifference(r.path) || catalogZoneDifference(r.path) || intlDurationMixedSite(r.path) || intlPluralBigIntDifferenceSite(r.path) || intlPluralDecimalDifferenceSite(r.path) || intlLocaleDirectionDifferenceSite(r.path) || intlLocaleNumeralsDifferenceSite(r.path) || intlLocaleLookupResolveSite(r.path) || intlCaseListSite(r.path) || intlDurationSplitSite(r.path) || intlDurationPrecisionSite(r.path) || intlDurationSeparatorSite(r.path) || intlDateOffsetDifferenceSite(r.path) || intlKeywordDifferenceSite(r.path) || intlTagAliasProfile(r.path) === "intlTagAliasYes" || unicodeAliasDifference(r.path) || firstDayDifference(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || decoratorProfile(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
         proxyWithDiagnostics.has(r.path)) continue;
     const name = r.path.split("/").slice(2).join("/");
     assert.match(name, /^(expressions|statements)\/class\/elements\/escaped-(get|set)-field-asi-before-[a-z-]+\.js$/);
@@ -1360,17 +1529,20 @@ export function differences(summary, rows) {
   lines.push("", "## No engine result", "",
     "The engine returned no usable result for four syntax checks, an asynchronous module cycle and an iterator close. " +
       "The pinned engines also lack Iterator.prototype.join, Iterator.zip, Iterator.zipKeyed, Promise.allKeyed and Promise.allSettledKeyed. " +
+      "Several Locale checks require the variants option or getter. " +
       "CI checks the Lean proof only. These entries do not count as engine disagreements.", "",
     "| Upstream source | Expected and proved | Modes |", "| --- | --- | --- |");
   for (const r of unavailable) {
     const cycle = r.path === cyclePath, closing = r.path === rejectedClosePath;
     const proposal = proposalProfile(r.path);
     const config = r.path === shadowConfigPath;
-    assert.equal(r.phase, cycle || closing || config || r.path === intlLocalePath || r.path === intlVariantsPath || proposal ? "positive" : "parse");
+    assert.equal(r.phase, cycle || closing || config || kernelLocalePaths.includes(r.path) || proposal ? "positive" : "parse");
     const expected = cycle ? "Both imports reject with the same Error"
       : closing ? "The original mapper error survives the close rejection"
+      : r.path === intlGetterOrderPath ? "The Locale constructor reads variants between region and calendar. Both pinned engines skip that getter."
       : r.path === intlVariantsPath ? "Invalid variants produce RangeError. [The pinned engines skip the variants option](https://github.com/kazhiramatsu/javascript-lean/actions/runs/52649354523)."
       : r.path === intlLocalePath ? "Abrupt Locale option access including variants. [Both engines omit that read](https://github.com/kazhiramatsu/javascript-lean/actions/runs/52649354523)."
+      : kernelLocalePaths.includes(r.path) ? "Locale variants and getter results. The pinned engines lack the variants getter."
       : config ? "Deletion on an ordinary global with configurable extensions. [Node.js 25.2.1 aborted during enumeration](https://github.com/kazhiramatsu/javascript-lean/actions/runs/52648915607)."
       : proposal ? "Normal completion with proposal semantics" : "SyntaxError";
     const label = proposal ? r.path.slice("test/built-ins/".length) : r.path.split("/").at(-1);
@@ -1442,7 +1614,9 @@ export function differences(summary, rows) {
           ? "Four arithmetic checks pass. Equivalent RegExp source text can fail the fifth or sixth comparison"
         : r.reason === "Implementation-defined rendering" && r.path.includes("/String/prototype/replace")
           ? "RegExp spelling affects the replacement string or the search string after @@replace is hidden"
-        : r.reason === "Implementation-defined rendering" && r.path.includes("/literals/regexp/")
+        : group === "regExpCaseRendering" ? "Borrowed casing observes different text for two equivalent regular expression sources"
+        : group === "regExpFactoryRendering" ? "Intrinsic RegExp construction exposes alternate equivalent source spellings before any subsequent flag checks"
+        : group === "regExpLiteralRendering"
           ? "Equivalent RegExp source spelling changes the literal comparison"
         : r.reason === "Implementation-defined rendering" && r.path.includes("/statementList/eval-")
           ? "Direct eval returns a RegExp. Equivalent source spelling changes the final toString comparison"

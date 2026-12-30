@@ -5,6 +5,7 @@ import { deferredCall, deferredCallPath, validateDeferredCall } from "./deferred
 import { exportedResource, resourceMetadata as moduleResourceMetadata } from "./module-resource.mjs";
 import { exportConflict, validateExport } from "./source-native.mjs";
 import { queueCoverage } from "./queue-proofs.mjs";
+import { superSequencePath, validateSuperSequence } from "./sm-super-sequence.mjs";
 import { superOrderPath, validateSuperOrder } from "./sm-super-order.mjs";
 import { classLabelDifferences, validateClassLabelDifference } from "./class-labels.mjs";
 import { globalBridgeDifferencePaths, validateGlobalBridgeDifference } from "./global-bridge-difference.mjs";
@@ -23,6 +24,11 @@ import { intlDateStyleSite, intlDateStyleMetadata } from "./intl-date-style.mjs"
 import { intlArrayNumberSite, intlArrayNumberMetadata } from "./intl-array-number.mjs";
 import { bracedSite, bracedMetadata } from "./unicode-braced.mjs";
 import { pointBulkSite, pointBulkMetadata } from "./string-point-bulk.mjs";
+import { guardedSite, guardedMetadata } from "./regexp-guarded.mjs";
+import { annexDateObjectSite, annexDateObjectMetadata } from "./annex-date-object.mjs";
+import { localeUnitsSite, localeUnitsMetadata } from "./string-locale-units.mjs";
+import { forcedIndexSite, forcedIndexMetadata } from "./regexp-forced-index.mjs";
+import { pastEndSite, pastEndMetadata } from "./regexp-past-end.mjs";
 import { negativeIndexSite, negativeIndexMetadata } from "./regexp-negative-index.mjs";
 import { intlDurationOptsSite, intlDurationOptsMetadata } from "./intl-duration-opts.mjs";
 import { intlDurationPatternSite, intlDurationPatternMetadata } from "./intl-duration-pattern.mjs";
@@ -48,6 +54,23 @@ import { intlSegmentWalkSite, intlSegmentWalkMetadata } from "./intl-segment-wal
 import { intlSegmentEdgeSite, intlSegmentEdgeMetadata } from "./intl-segment-edge.mjs";
 import { intlSegmentOffsetSite, intlSegmentOffsetMetadata } from "./intl-segment-offset.mjs";
 import { intlSegmentStringSite, intlSegmentStringMetadata } from "./intl-segment-string.mjs";
+import { intlPluralFrenchSite, intlPluralFrenchMetadata } from "./intl-plural-french.mjs";
+import { intlPluralDataSite, intlPluralDataMetadata } from "./intl-plural-data.mjs";
+import { intlLocaleDirectionSite, intlLocaleDirectionMetadata } from "./intl-locale-direction.mjs";
+import { intlLocaleLookupProfile, intlLocaleLookupMetadata } from "./intl-locale-lookup.mjs";
+import { localeMinimizePath, intlLocaleLikelySite, intlLocaleLikelyMetadata } from "./intl-locale-likely.mjs";
+import { intlLocaleLegacySite, intlLocaleLegacyMetadata } from "./intl-locale-legacy.mjs";
+import { collatorResolutionSite, collatorResolutionProfile, intlCollatorKeysSite, intlCollatorKeysMetadata } from "./intl-collator-keys.mjs";
+import { intlLegacyMatchSite, intlLegacyMatchMetadata } from "./intl-legacy-match.mjs";
+import { intlCollatorSortSite, intlCollatorSortMetadata } from "./intl-collator-sort.mjs";
+import { intlCollatorEqualSite, intlCollatorEqualMetadata } from "./intl-collator-equal.mjs";
+import { intlCollatorPunctSite, intlCollatorPunctMetadata } from "./intl-collator-punct.mjs";
+import { intlCollatorDataSite, intlCollatorDataMetadata } from "./intl-collator-data.mjs";
+import { intlCollatorFilterSite, intlCollatorFilterMetadata } from "./intl-collator-filter.mjs";
+import { intlCollatorRequestedSite, intlCollatorRequestedMetadata } from "./intl-collator-requested.mjs";
+import { intlCollatorIgnoredSite, intlCollatorIgnoredMetadata } from "./intl-collator-ignored.mjs";
+import { intlCollatorResolvedSite, intlCollatorResolvedMetadata } from "./intl-collator-resolved.mjs";
+import { intlCaseSite, intlCaseMetadata } from "./intl-case.mjs";
 import { intlDurationDigitalSite, intlDurationDigitalMetadata } from "./intl-duration-digital.mjs";
 import { numeralSite, numeralMetadata } from "./intl-numeral.mjs";
 import { catalogNumbers } from "./intl-catalog-numbers.mjs";
@@ -61,6 +84,10 @@ import { intlUnicodeKeysSite, unicodeAliasDifference, intlUnicodeKeysMetadata } 
 import { intlDurationMixedSite, intlDurationMixedMetadata } from "./intl-duration-mixed.mjs";
 import { intlPluralBigIntDifferenceSite, intlPluralBigIntDifferenceMetadata, intlPluralSpecialSite, intlPluralSpecialMetadata } from "./intl-plural-exact.mjs";
 import { intlPluralDecimalDifferenceSite, intlPluralDecimalDifferenceMetadata } from "./intl-plural-decimal-difference.mjs";
+import { intlLocaleDirectionDifferenceSite, intlLocaleDirectionDifferenceMetadata } from "./intl-locale-direction.mjs";
+import { intlLocaleNumeralsDifferenceSite, intlLocaleNumeralsDifferenceMetadata } from "./intl-locale-numerals.mjs";
+import { intlLocaleLookupResolveSite, intlLocaleLookupResolveMetadata } from "./intl-locale-lookup-difference.mjs";
+import { intlCaseListSite, intlCaseListMetadata } from "./intl-case-list.mjs";
 import { intlDurationSplitSite, intlDurationSplitMetadata } from "./intl-duration-split.mjs";
 import { intlDurationPrecisionSite, intlDurationPrecisionMetadata } from "./intl-duration-clock.mjs";
 import { intlDurationSeparatorSite, intlDurationSeparatorMetadata } from "./intl-duration-digital.mjs";
@@ -79,16 +106,19 @@ import { localeInfoSite, localeInfoMetadata } from "./intl-locale-info.mjs";
 import { listRenderSite, listRenderMetadata } from "./intl-list-render.mjs";
 import { decimalRoundSite, decimalRoundMetadata } from "./intl-decimal-round.mjs";
 import { availabilityMetadata, availabilityProfile } from "./intl-available.mjs";
+import { casePlaneMetadata, casePlanePath } from "./string-case-plane.mjs";
 import { emojiMetadata, emojiProfile } from "./emoji-sets.mjs";
 import { fallbackRealm, intlFallbackMetadata } from "./intl-fallback.mjs";
 import { repeatedMonth, validateRepeatedMonth } from "./temporal-repeated-month.mjs";
 import { zoneConflict, validateZoneConflict } from "./temporal-zone-conflict.mjs";
 import { timeConflict, validateTimeConflict } from "./temporal-time-designator.mjs";
+import { derivedConflict, validateDerivedConflict } from "./function-class-throw.mjs";
+import { isoConflict, validateISOConflict } from "./temporal-iso-resolution.mjs";
 import { emptyEraConflict, validateEmptyEra } from "./temporal-era-validation.mjs";
 import { calendarFallbackSite, fallbackConflict, validateCalendarFallback } from "./temporal-calendar-fallback.mjs";
 import { wideDuration, validateWideDuration } from "./temporal-duration-limit.mjs";
 import { concatProfile, concatPath, concatMetadata, concatStepPath, validateConcatStep } from "./iterator-concat.mjs";
-import { intlOptionRoute, intlOptionMetadata, intlLocalePath, intlVariantsPath, kernelLocale, intlPluralProfile } from "./intl-native.mjs";
+import { intlOptionRoute, intlOptionMetadata, kernelLocalePaths, kernelLocale, intlPluralProfile } from "./intl-native.mjs";
 import { shadowConfigPath, validateShadowConfig, shadowOrdinaryPath, validateShadowOrdinary } from "./shadow-ordinary.mjs";
 import { shadowExportPath, validateShadowExport } from "./shadow-export.mjs";
 import { shadowFeature, shadowRealmProfile, shadowRealmMetadata, shadowNode, shadowFlag } from "./shadow-runtime.mjs";
@@ -97,6 +127,7 @@ import { immutableFeature, immutableFlag, immutableNode,
 import { upsertProfile, upsertPath, upsertMetadata } from "./upsert.mjs";
 import { temporalNode, temporalProfile, temporalMetadata } from "./temporal.mjs";
 import { cyclePath, cycleProfile, validateCycle } from "./import-cycle.mjs";
+import { regExpBufferProfile, regExpBufferProfiles, regExpBufferDifferences, validateRegExpBuffer } from "./regexp-buffer-review.mjs";
 import { legacyRegExpDifferences, legacyRegExpProfile, legacyRegExpProfiles, validateLegacyRegExp } from "./regexp-legacy-review.mjs";
 import { allDatePaths, validateDate } from "./date-reentry.mjs";
 import { reentryPaths, validateReentry } from "./iterator-reentry.mjs";
@@ -173,6 +204,11 @@ function add(group, row, proved) {
 // Check the same routing policy on source rows before launching proofs
 // and independently on the submitted receipts during collection.
 export function differenceMetadata(row,profile) {
+  if (regExpBufferProfile(row.path) || regExpBufferProfiles.includes(profile)) {
+    validateRegExpBuffer(row,profile);
+    assert.ok(regExpBufferDifferences.includes(row.path),row.path);
+    return;
+  }
   if (legacyRegExpProfile(row.path) || legacyRegExpProfiles.includes(profile)) {
     validateLegacyRegExp(row,profile);
     assert.ok(legacyRegExpDifferences.includes(row.path),row.path);
@@ -233,6 +269,8 @@ export function differenceMetadata(row,profile) {
     assert.equal(row.path, concatLimit);
     assert.deepEqual([row.phase, row.type, row.includes, row.modes],
       ["positive", null, [], ["sloppy", "strict"]]);
+  } else if (profile === "smSuperSequence") {
+    validateSuperSequence(row,profile);
   } else if (profile === "smSuperOrder") {
     validateSuperOrder(row,profile);
   } else if (profile === "classLabels") {
@@ -247,6 +285,10 @@ export function differenceMetadata(row,profile) {
     validateZoneConflict(row,profile);
   } else if (profile === "temporalTimeDesignatorHelper") {
     validateTimeConflict(row,profile);
+  } else if (profile === "functionClassThrowRealm") {
+    validateDerivedConflict(row,profile);
+  } else if (profile === "temporalISOResolution") {
+    validateISOConflict(row,profile);
   } else if (profile === "temporalEraValidation") {
     validateEmptyEra(row,profile);
   } else if (profile === "temporalCalendarFallback") {
@@ -311,6 +353,14 @@ export function differenceMetadata(row,profile) {
     intlPluralBigIntDifferenceMetadata(row,profile);
   } else if (profile === "intlPluralDecimalDifference") {
     intlPluralDecimalDifferenceMetadata(row,profile);
+  } else if (profile === "intlLocaleDirectionDifference") {
+    intlLocaleDirectionDifferenceMetadata(row,profile);
+  } else if (profile === "intlLocaleNumeralsDifference") {
+    intlLocaleNumeralsDifferenceMetadata(row,profile);
+  } else if (profile === "intlLocaleLookupResolve") {
+    intlLocaleLookupResolveMetadata(row,profile);
+  } else if (profile === "intlCaseList") {
+    intlCaseListMetadata(row,profile);
   } else if (profile === "intlDurationSplit") {
     intlDurationSplitMetadata(row,profile);
   } else if (profile === "intlDurationPrecision") {
@@ -372,6 +422,11 @@ const measuredProfiles = [
   [intlArrayNumberSite, ["intlArrayNumber","intlArrayNumberTyped"], intlArrayNumberMetadata, "arrayNumberStability"],
   [bracedSite, ["stringBraced","regExpBraced"], bracedMetadata, "bracedPower"],
   [pointBulkSite, ["stringPointBulk"], pointBulkMetadata, "pointBulkCapacity"],
+  [guardedSite, ["regExpGuarded"], guardedMetadata, "guardedSpelling"],
+  [annexDateObjectSite, ["annexDateObject"], annexDateObjectMetadata, "legacyObjectDates"],
+  [localeUnitsSite, ["stringLocaleUnits"], localeUnitsMetadata, "localeUnits"],
+  [forcedIndexSite, ["regExpForcedIndex"], forcedIndexMetadata, "forcedIndexPowers"],
+  [pastEndSite, ["regExpPastEnd"], pastEndMetadata, "pastEndPowers"],
   [negativeIndexSite, ["regExpNegativeIndex"], negativeIndexMetadata, "negativeIndexPowers"],
   [intlDurationOptsSite, ["intlDurationOpts"], intlDurationOptsMetadata, "durationHourWidth"],
   [intlDurationPatternSite, ["intlDurationPattern"], intlDurationPatternMetadata, "durationFormatPatterns"],
@@ -397,6 +452,24 @@ const measuredProfiles = [
   [intlSegmentEdgeSite, ["intlSegmentEdge"], intlSegmentEdgeMetadata, "segmentEdgeData"],
   [intlSegmentOffsetSite, ["intlSegmentOffset","intlSegmentOffsetOne"], intlSegmentOffsetMetadata, "segmentOffsetData", "intlSegmentOffsetOne"],
   [intlSegmentStringSite, ["intlSegmentString"], intlSegmentStringMetadata, "segmentStringData"],
+  [intlPluralFrenchSite, ["intlPluralFrench"], intlPluralFrenchMetadata, "pluralFrench"],
+  [intlPluralDataSite, ["intlPluralData","intlPluralDataRange"], intlPluralDataMetadata, "pluralData"],
+  [intlLocaleDirectionSite, ["intlLocaleDirection"], intlLocaleDirectionMetadata, "localeDirection"],
+  [path => ["intlLocaleLookup","intlLocaleLookupOrder"].includes(intlLocaleLookupProfile(path)),
+    ["intlLocaleLookup","intlLocaleLookupOrder"], intlLocaleLookupMetadata, "localeLookup", "intlLocaleLookup"],
+  [intlLocaleLikelySite, ["intlLocaleLikely"], intlLocaleLikelyMetadata, "localeLikely"],
+  [intlLocaleLegacySite, ["intlLocaleLegacy"], intlLocaleLegacyMetadata, "localeLegacy"],
+  [intlCollatorKeysSite, ["intlCollatorKeys","intlCollatorKeysCo","intlCollatorKeysTag","intlCollatorKeysUsage"], intlCollatorKeysMetadata, "collatorKeys"],
+  [intlLegacyMatchSite, ["intlLegacyMatch"], intlLegacyMatchMetadata, "legacyMatchReads"],
+  [intlCollatorSortSite, ["intlCollatorSort","intlCollatorSortLocale"], intlCollatorSortMetadata, "collatorSorts"],
+  [intlCollatorEqualSite, ["intlCollatorEqual"], intlCollatorEqualMetadata, "collatorEqual"],
+  [intlCollatorPunctSite, ["intlCollatorPunct","intlCollatorPunctDefaults","intlCollatorPunctScale"], intlCollatorPunctMetadata, "collatorPunct"],
+  [intlCollatorDataSite, ["intlCollatorData","intlCollatorDataPhone","intlCollatorDataUsage"], intlCollatorDataMetadata, "collatorData"],
+  [intlCollatorFilterSite, ["intlCollatorFilter"], intlCollatorFilterMetadata, "collatorFilter"],
+  [intlCollatorRequestedSite, ["intlCollatorRequested","intlCollatorRequestedOptions"], intlCollatorRequestedMetadata, "collatorRequested"],
+  [intlCollatorIgnoredSite, ["intlCollatorIgnored"], intlCollatorIgnoredMetadata, "collatorIgnored"],
+  [intlCollatorResolvedSite, ["intlCollatorResolved"], intlCollatorResolvedMetadata, "collatorResolved"],
+  [intlCaseSite, ["intlCase"], intlCaseMetadata, "localeCasing"],
   [intlDurationDigitalSite, ["intlDurationDigital"], intlDurationDigitalMetadata, "durationDigital"],
   [numeralSite, ["intlNumeral"], numeralMetadata, "numeralData"],
   [catalogDisplaySite, ["intlCatalogDisplayHelper"], catalogDisplayMetadata, "catalogData"],
@@ -435,6 +508,10 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     assert.ok(!byPath.has(proof.path), "duplicate proof " + proof.path);
     const row = inventory.files.get(proof.path);
     assert.ok(row, "foreign proof " + proof.path);
+    if (regExpBufferProfile(row.path) || regExpBufferProfiles.includes(proof.profile)) {
+      validateRegExpBuffer(row,proof.profile);
+      assert.ok(separate.includes(proof),"reserved RegExp buffer disagreement " + row.path);
+    }
     if (legacyRegExpProfile(row.path) || legacyRegExpProfiles.includes(proof.profile)) {
       validateLegacyRegExp(row,proof.profile);
       assert.equal(separate.includes(proof),legacyRegExpDifferences.includes(row.path),row.path);
@@ -466,6 +543,22 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     if (intlPluralDecimalDifferenceSite(row.path) || proof.profile === "intlPluralDecimalDifference") {
       intlPluralDecimalDifferenceMetadata(row,proof.profile);
       assert.ok(separate.includes(proof),"intlPluralDecimalDifference disagreement " + row.path);
+    }
+    if (intlLocaleDirectionDifferenceSite(row.path) || proof.profile === "intlLocaleDirectionDifference") {
+      intlLocaleDirectionDifferenceMetadata(row,proof.profile);
+      assert.ok(separate.includes(proof),"intlLocaleDirectionDifference disagreement " + row.path);
+    }
+    if (intlLocaleNumeralsDifferenceSite(row.path) || proof.profile === "intlLocaleNumeralsDifference") {
+      intlLocaleNumeralsDifferenceMetadata(row,proof.profile);
+      assert.ok(separate.includes(proof),"intlLocaleNumeralsDifference disagreement " + row.path);
+    }
+    if (intlLocaleLookupResolveSite(row.path) || proof.profile === "intlLocaleLookupResolve") {
+      intlLocaleLookupResolveMetadata(row,proof.profile);
+      assert.ok(separate.includes(proof),"intlLocaleLookupResolve disagreement " + row.path);
+    }
+    if (intlCaseListSite(row.path) || proof.profile === "intlCaseList") {
+      intlCaseListMetadata(row,proof.profile);
+      assert.ok(separate.includes(proof),"intlCaseList disagreement " + row.path);
     }
     if (intlDurationSplitSite(row.path) || proof.profile === "intlDurationSplit") {
       intlDurationSplitMetadata(row,proof.profile);
@@ -516,6 +609,10 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
         measurements[name].variants += row.modes.length;
       }
     }
+    if (row.path === casePlanePath || proof.profile === "stringCasePlane") {
+      casePlaneMetadata(row,proof.profile);
+      assert.ok(proofs.includes(proof),row.path);
+    }
     if (emojiProfile(row.path) || ["emojiSets","emojiSetsNew"].includes(proof.profile)) emojiMetadata(row,proof.profile);
     if (concatProfile(proof.profile) || concatPath(row.path)) concatMetadata(row,proof.profile);
     if (shadowFeature(proof.profile) || shadowRealmProfile(row.path)) shadowRealmMetadata(row,proof.profile);
@@ -561,7 +658,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
       validateCycle(row,proof.dependencies);
     } else if (row.path === rejectedClosePath) {
       rejectMetadata(row,proof.profile);
-    } else if (row.path === intlLocalePath || row.path === intlVariantsPath) {
+    } else if (kernelLocalePaths.includes(row.path)) {
       intlOptionMetadata(row,proof.profile);
     } else if (row.path === shadowConfigPath) {
       validateShadowConfig(row,proof.profile);
@@ -585,7 +682,9 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     divergences.variants += row.modes.length;
   }
   for (const path of byPath.keys()) {
+    assert.ok(!regExpBufferDifferences.includes(path),"unexpected buffer assertion credit " + path);
     assert.ok(!legacyRegExpDifferences.includes(path),"unexpected legacy RegExp credit " + path);
+    assert.notEqual(path,superSequencePath,"unexpected super assignment credit");
     assert.notEqual(path,superOrderPath,"unexpected super call credit");
     assert.ok(!classLabelDifferences.includes(path),"unexpected class label credit");
     assert.ok(!globalBridgeDifferencePaths.includes(path),"unexpected global declaration credit");
@@ -593,6 +692,8 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     assert.notEqual(path,repeatedMonth,"unexpected repeated month credit");
     assert.ok(!zoneConflict(path),"unexpected zone syntax credit");
     assert.ok(!timeConflict(path),"unexpected ambiguous time credit");
+    assert.ok(!derivedConflict(path),"unexpected derived class credit");
+    assert.ok(!isoConflict(path),"unexpected field order credit");
     assert.ok(!emptyEraConflict(path),"unexpected empty era credit");
     assert.ok(!fallbackConflict(path),"unexpected calendar fallback credit");
     assert.notEqual(path,wideDuration,"unexpected large duration credit");
@@ -627,6 +728,9 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
   const iteratorConcat = { node:temporalNode, files:0, observations:0 };
   const shadowRealm = { node:shadowNode, flag:shadowFlag, files:0, observations:0 };
   const immutable = { node:immutableNode, flag:immutableFlag, files:0, observations:0 };
+  const collatorResolution = { node:temporalNode, files:0, observations:0 };
+  const localeMinimize = { node:temporalNode, files:0, observations:0 };
+  const casePlane = { node:temporalNode, files:0, observations:0 };
   const emoji17 = { node:temporalNode, files:0, observations:0 };
   const numberingSystems = { node:temporalNode, files:0, observations:0 };
   const intlPlural = { node:temporalNode, files:0, observations:0 };
@@ -648,6 +752,18 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     if (proof && immutableFeature(proof.profile)) {
       immutable.files++;
       immutable.observations += row.modes.length;
+    }
+    if (collatorResolutionProfile(proof?.profile) && collatorResolutionSite(row.path)) {
+      collatorResolution.files++;
+      collatorResolution.observations += row.modes.length;
+    }
+    if (proof?.profile === "intlLocaleLikely" && row.path === localeMinimizePath) {
+      localeMinimize.files++;
+      localeMinimize.observations += row.modes.length;
+    }
+    if (proof?.profile === "stringCasePlane") {
+      casePlane.files++;
+      casePlane.observations += row.modes.length;
     }
     if (proof?.profile === "emojiSetsNew") {
       emoji17.files++;
@@ -702,7 +818,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     [path, sha256, profile, modes, ...(dependencies ?? [])]).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)));
   const summary = { revision: pin.revision, digest, fixtures: inventory.fixtures,
     queue: queueCoverage(proofs,diagnostics),
-    helpers: inventory.helpers, totals, sections, phases, modes, moduleOutcomes, asyncVariants, temporal, emoji17, intlPlural, numberingSystems, ...measurements, upsert, immutable, shadowRealm, iteratorConcat, pending, divergences, unobserved, findings, kernel };
+    helpers: inventory.helpers, totals, sections, phases, modes, moduleOutcomes, asyncVariants, temporal, emoji17, casePlane, collatorResolution, localeMinimize, intlPlural, numberingSystems, ...measurements, upsert, immutable, shadowRealm, iteratorConcat, pending, divergences, unobserved, findings, kernel };
   return { summary, rows };
 }
 

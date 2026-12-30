@@ -44,10 +44,11 @@ jobs:
           path: target/test262/source.tar.gz
           key: test262-archive-v1-${{ hashFiles('test262/pin.json') }}
       - uses: ./.github/actions/lean
+        timeout-minutes: 7
         with:
           node-only: ${{ inputs.preview == 'probe/Capabilities' || inputs.preview == 'probe/Engines' || startsWith(inputs.preview, 'probe/Engines,') }}
       - name: Prepare the separate native runtime
-        if: inputs.preview == 'probe/Capabilities' || inputs.preview == 'probe/Engines' || contains(inputs.preview, ',Controls') || contains(inputs.preview, 'withCapture') || contains(inputs.preview, 'withTyped') || contains(inputs.preview, 'ReplayEnumeration') || contains(inputs.preview, 'typedImmutable') || contains(inputs.preview, 'temporal') || contains(inputs.preview, 'emojiSets') || (contains(inputs.preview, 'intlDate') && !startsWith(inputs.preview, 'probe/Suggest,')) || contains(inputs.preview, 'intlOptions') || contains(inputs.preview, 'ReplayIntlOptions') || contains(inputs.preview, 'intlPlural') || contains(inputs.preview, 'intlEmptyOptionsPlural') || contains(inputs.preview, 'intlResultOrderNotation') || contains(inputs.preview, 'ReplayIntlResultOrder') || contains(inputs.preview, 'intlOrderObserverPlural') || contains(inputs.preview, 'ReplayIntlOrderObserver') || contains(inputs.preview, 'keyed') || contains(inputs.preview, 'ReplayCollections') || contains(inputs.preview, 'iteratorResume') || contains(inputs.preview, 'iteratorConcat') || contains(inputs.preview, 'ReplayIteratorHelpers') || contains(inputs.preview, 'dateMutation') || contains(inputs.preview, 'annexDateHook') || contains(inputs.preview, 'ReplayDates') || contains(inputs.preview, 'moduleDeferred') || contains(inputs.preview, 'moduleText') || contains(inputs.preview, 'moduleBytes') || contains(inputs.preview, 'moduleSchedule') || contains(inputs.preview, 'moduleResource') || contains(inputs.preview, 'ReplayModules')
+        if: inputs.preview == 'probe/Capabilities' || inputs.preview == 'probe/Engines' || contains(inputs.preview, ',Controls') || contains(inputs.preview, 'withCapture') || contains(inputs.preview, 'withTyped') || contains(inputs.preview, 'ReplayEnumeration') || contains(inputs.preview, 'typedImmutable') || contains(inputs.preview, 'temporal') || contains(inputs.preview, 'emojiSets') || contains(inputs.preview, 'stringCasePlane') || contains(inputs.preview, 'intlCollatorKeys') || contains(inputs.preview, 'intlLocaleLikely') || (contains(inputs.preview, 'intlDate') && !startsWith(inputs.preview, 'probe/Suggest,')) || contains(inputs.preview, 'intlOptions') || contains(inputs.preview, 'ReplayIntlOptions') || contains(inputs.preview, 'intlPlural') || contains(inputs.preview, 'intlEmptyOptionsPlural') || contains(inputs.preview, 'intlResultOrderNotation') || contains(inputs.preview, 'ReplayIntlResultOrder') || contains(inputs.preview, 'intlOrderObserverPlural') || contains(inputs.preview, 'ReplayIntlOrderObserver') || contains(inputs.preview, 'keyed') || contains(inputs.preview, 'ReplayCollections') || contains(inputs.preview, 'iteratorResume') || contains(inputs.preview, 'iteratorConcat') || contains(inputs.preview, 'ReplayIteratorHelpers') || contains(inputs.preview, 'dateMutation') || contains(inputs.preview, 'annexDateHook') || contains(inputs.preview, 'ReplayDates') || contains(inputs.preview, 'moduleDeferred') || contains(inputs.preview, 'moduleText') || contains(inputs.preview, 'moduleBytes') || contains(inputs.preview, 'moduleSchedule') || contains(inputs.preview, 'moduleResource') || contains(inputs.preview, 'ReplayModules')
         run: bash scripts/temporal-node.sh
       - name: Check the IsHTMLDDA host on both runtimes
         if: inputs.preview == 'probe/Capabilities' || inputs.preview == 'probe/Engines' || contains(inputs.preview, ',Controls')
@@ -86,6 +87,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/lean
+        timeout-minutes: 7
       - name: Install Rust for the certificate driver
         run: rustup toolchain install 1.93.0 --profile minimal --component rustfmt --component clippy --no-self-update
       - name: Kernel proofs, replay, negative controls and observations
@@ -127,6 +129,7 @@ jobs:
           path: target/test262/source.tar.gz
           key: test262-archive-v1-${{ hashFiles('test262/pin.json') }}
       - uses: ./.github/actions/lean
+        timeout-minutes: 7
       - name: Prove assigned batches and audit their kernel results
         run: ./scripts/test262.sh "$RUNNER_TEMP/parts" --worker "${{ matrix.worker }}" "${{ strategy.job-total }}"
       - name: Save only this worker's checked results
