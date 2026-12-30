@@ -337,6 +337,7 @@ const groups = {
   ReplayTemporalLunarPair: ["TemporalLunarPair"],
   ReplayTemporalMonthBound: ["TemporalMonthBound"],
   ReplayTemporalMonthReference: ["TemporalMonthReference"],
+  ReplayTemporalMonthCap: ["TemporalMonthCap"],
   ReplayTemporalPrecision: ["TemporalPrecision","TemporalPrecisionHelper","TemporalPrecisionCompare"],
   ReplayGlobalVisibility: ["GlobalVisibility","GlobalVisibilityEval"],
   ReplayIteratorZipBasic: ["IteratorZipBasic"],

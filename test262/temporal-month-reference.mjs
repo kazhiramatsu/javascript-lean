@@ -14,10 +14,11 @@ const iso = day => new Date(day*86400000).toISOString().slice(0,10);
 
 // Traverse month starts independently of the kernel's code-to-ordinal
 // lookup. Validate the provider against the engine before the trace.
-function catalogue(calendar) {
+export function monthCatalogue(calendar) {
   const months = new Map();
   let cursor;
-  for (let y=1899;y<=2035;y++) {
+  const anchor = Temporal.PlainDate.from("1900-01-01").withCalendar(calendar).year;
+  for (let y=anchor;y<anchor+145;y++) {
     const plan = validateYear(calendar,y);
     if (cursor === undefined) {
       cursor = plan.start;
@@ -30,19 +31,26 @@ function catalogue(calendar) {
       months.get(key).push({start:cursor,width});
       cursor+=width;
     }
+    if (cursor>=epoch(2036)) break;
   }
   assert.ok(cursor>=epoch(2036));
-  return (code,day)=>{
+  const reference = (code,day)=>{
     const hits = (months.get(code) ?? []).filter(x=>day>=1 && day<=x.width)
       .map(x=>x.start+day-1).filter(x=>epoch(1900)<=x && x<epoch(2036));
     assert.ok(hits.length>0,calendar+" "+code+" "+day);
     return iso(hits.filter(x=>x<epoch(1973)).at(-1) ?? hits[0]);
   };
+  const maximum = code => {
+    const records = months.get(code);
+    assert.ok(records?.length,calendar+" "+code);
+    return Math.max(...records.map(x=>x.width));
+  };
+  return {reference,maximum};
 }
 
 export function observeMonthReference(row,script,ctx) {
   const {path} = row, {calendar,perRow} = monthReferenceSite(path);
-  const C = ctx.Temporal.PlainMonthDay, reference = catalogue(calendar);
+  const C = ctx.Temporal.PlainMonthDay, {reference} = monthCatalogue(calendar);
   const lexical = key => new Script(key).runInContext(ctx,{timeout:1000});
   const helpers = lexical("TemporalHelpers"), seen = new Set(), calls = [], restore = [];
   const invalid = ["codeReject","codeDefault"];

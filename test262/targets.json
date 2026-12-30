@@ -54674,5 +54674,23 @@
   "intlLocaleTraps": [
     "test/intl402/NumberFormat/constructor-locales-get-tostring.js",
     "test/intl402/NumberFormat/constructor-locales-hasproperty.js"
+  ],
+  "temporalMonthCap": [
+    "test/intl402/Temporal/PlainMonthDay/from/buddhist-month-codes.js",
+    "test/intl402/Temporal/PlainMonthDay/from/chinese-30-day-leap-months.js",
+    "test/intl402/Temporal/PlainMonthDay/from/chinese-month-codes.js",
+    "test/intl402/Temporal/PlainMonthDay/from/coptic-month-codes.js",
+    "test/intl402/Temporal/PlainMonthDay/from/dangi-30-day-leap-months.js",
+    "test/intl402/Temporal/PlainMonthDay/from/dangi-month-codes.js",
+    "test/intl402/Temporal/PlainMonthDay/from/ethioaa-month-codes.js",
+    "test/intl402/Temporal/PlainMonthDay/from/ethiopic-month-codes.js",
+    "test/intl402/Temporal/PlainMonthDay/from/gregory-month-codes.js",
+    "test/intl402/Temporal/PlainMonthDay/from/indian-month-codes.js",
+    "test/intl402/Temporal/PlainMonthDay/from/islamic-civil-month-codes.js",
+    "test/intl402/Temporal/PlainMonthDay/from/islamic-tbla-month-codes.js",
+    "test/intl402/Temporal/PlainMonthDay/from/islamic-umalqura-month-codes.js",
+    "test/intl402/Temporal/PlainMonthDay/from/japanese-month-codes.js",
+    "test/intl402/Temporal/PlainMonthDay/from/persian-month-codes.js",
+    "test/intl402/Temporal/PlainMonthDay/from/roc-month-codes.js"
   ]
 }
