@@ -54657,5 +54657,15 @@
     "test/intl402/Collator/test-option-numeric-and-caseFirst.js",
     "test/intl402/DateTimeFormat/test-option-date-time-components.js",
     "test/intl402/DateTimeFormat/test-option-hour12.js"
+  ],
+  "smAsyncConstruct": [
+    "test/staging/sm/async-functions/constructor.js"
+  ],
+  "intlLocaleShapes": [
+    "test/intl402/DateTimeFormat/constructor-default-value.js",
+    "test/intl402/NumberFormat/constructor-default-value.js",
+    "test/intl402/NumberFormat/constructor-locales-arraylike.js",
+    "test/intl402/NumberFormat/constructor-locales-string.js",
+    "test/intl402/NumberFormat/constructor-locales-toobject.js"
   ]
 }

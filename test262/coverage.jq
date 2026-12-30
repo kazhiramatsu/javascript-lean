@@ -1279,6 +1279,7 @@ def regularExpressionsAndScopes:
   and .profiles.smGeneratedSloppy.files >= 1 and .profiles.smGeneratedSloppy.variants == .profiles.smGeneratedSloppy.files
   and .profiles.smAwaitParams.files >= 1 and .profiles.smAwaitParams.variants == 2 * .profiles.smAwaitParams.files
   and .profiles.smAwaitArrow.files >= 1 and .profiles.smAwaitArrow.variants == 2 * .profiles.smAwaitArrow.files
+  and .profiles.smAsyncConstruct.files >= 1 and .profiles.smAsyncConstruct.variants == 2 * .profiles.smAsyncConstruct.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -1547,6 +1548,7 @@ def functionsAndEnvironments:
   and .profiles.intlBoundFieldsArray.files >= 3 and .profiles.intlBoundFieldsArray.variants == 2 * .profiles.intlBoundFieldsArray.files
   and .profiles.intlTestString.files >= 10 and .profiles.intlTestString.variants == 2 * .profiles.intlTestString.files
   and .profiles.intlTestOptions.files >= 4 and .profiles.intlTestOptions.variants == 2 * .profiles.intlTestOptions.files
+  and .profiles.intlLocaleShapes.files >= 5 and .profiles.intlLocaleShapes.variants == 2 * .profiles.intlLocaleShapes.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files

@@ -79,6 +79,7 @@ import Test262SmEvalSyntax
 import Test262SmGenerated
 import Test262SmAwaitParams
 import Test262SmAwaitArrow
+import Test262SmAsyncConstruct
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -849,6 +850,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := SmAwaitArrow.lex body | none
     let p ← SmAwaitArrow.parse ts
     guard (SmAwaitArrow.approved p)
+    return kind
+  | ["smAsyncConstruct"] => do
+    guard (headerOK header)
+    let .ok ts := SmAsyncConstruct.lex body | none
+    let p ← SmAsyncConstruct.parse ts
+    guard (SmAsyncConstruct.approved p)
     return kind
   | _ => none
 
