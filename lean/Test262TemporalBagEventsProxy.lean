@@ -28,6 +28,7 @@ inductive Scalar where
   | integer (z : Int)
   | tenth (coefficient : Nat) (number : Number)
   | flag (v : Bool)
+  | reference (id : ObjectId)
   | text (s : Text)
   | missing
   deriving Repr, Lean.ToExpr
@@ -36,6 +37,7 @@ def Scalar.value : Scalar → V
   | .integer z => .primitive (.number (.ofInt z))
   | .tenth _ n => .primitive (.number n)
   | .flag v => .primitive (.flag v)
+  | .reference id => .object id
   | .text s => .primitive (.text s)
   | .missing => .undef
 
@@ -93,7 +95,12 @@ theorem leaf (xs : Entries) : (table xs).prototype = none := by
 
 def Bag.fetch (b : Bag) (k : Text) := (lookup k b.data).getD .missing
 def Bag.path (b : Bag) (k : Text) := b.label ++ [46] ++ k
-def Bag.skip (b : Bag) (k : Text) := b.direct.any fun x => decide (x = k)
+/-- The pinned propertyBagObserver forwards objects by identity, even
+when the key does not occur in its explicit skip list. -/
+def Bag.skip (b : Bag) (k : Text) :=
+  match b.fetch k with
+  | .reference _ => true
+  | _ => b.direct.any fun x => decide (x = k)
 
 structure State where
   events : Events

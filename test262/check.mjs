@@ -98,6 +98,7 @@ import { displayEventsSite } from "./temporal-display-events.mjs";
 import { fieldEventsSite } from "./temporal-field-events.mjs";
 import { durationEventsSite } from "./temporal-duration-events.mjs";
 import { differenceEventsSite } from "./temporal-difference-events.mjs";
+import { composeEventsSite } from "./temporal-compose-events.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -5863,8 +5864,22 @@ const modules = [
   "Test262TemporalDifferenceEventsSyntax", "Test262TemporalDifferenceEventsRead",
   "Test262TemporalDifferenceEventsCheck", "Test262TemporalDifferenceEventsCall",
   "Test262TemporalDifferenceEventsExecute", "Test262TemporalDifferenceEvents",
+  "Test262RegExpExecValues", "Test262RegExpExecSequence", "ObjectRegExpExecPlain",
+  "Test262RegExpExecFallbackStep", "Test262RegExpExecFallbackAssert",
+  "Test262RegExpExecFallbackRead", "Test262RegExpExecFallback",
+  "Test262AnnexEscapeUnit", "Test262AnnexEscapeDecode", "Test262AnnexEscapeRound",
+  "Test262AnnexEscapeAscii", "Test262AnnexEscapeCall", "Test262AnnexEscapeRead",
+  "Test262AnnexEscape",
+  "Test262TemporalComposeEventsPlan", "Test262TemporalComposeEventsFields",
+  "Test262TemporalComposeEventsResult", "Test262TemporalComposeEventsRead",
+  "Test262TemporalComposeEventsCheck", "Test262TemporalComposeEventsExecute",
+  "Test262TemporalComposeEvents",
 ];
 const checks = [
+  "Test262TemporalComposeEventsTests",
+  "Test262AnnexEscapeTests",
+  "Test262RegExpExecFallbackAudit", "Test262RegExpExecFallbackBoundary",
+  "Test262RegExpExecFallbackOrdinary", "Test262RegExpExecFallbackWrong",
   "Test262TemporalDifferenceEventsTests",
   "Test262RegExpCallableResultAudit", "Test262RegExpCallableResultBoundary",
   "Test262RegExpCallableResultOrdinary", "Test262RegExpCallableResultWrong",
@@ -8807,6 +8822,7 @@ const profiles = {
   scriptReceiver: { phase: "positive", template: "ScriptReceiver" },
   scriptReceiverSloppy: { phase: "positive", template: "ScriptReceiverSloppy" },
   scriptReceiverDynamic: { phase: "positive", template: "ScriptReceiverDynamic" },
+  annexEscape: { phase: "positive", template: "AnnexEscape" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -9485,6 +9501,7 @@ const profiles = {
   temporalFieldEvents: { phase: "positive", template: "TemporalFieldEvents", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalDurationEvents: { phase: "positive", template: "TemporalDurationEvents", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalDifferenceEvents: { phase: "positive", template: "TemporalDifferenceEvents", includes: ["compareArray.js","temporalHelpers.js"] },
+  temporalComposeEvents: { phase: "positive", template: "TemporalComposeEvents", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
   temporalPrecisionCompare: { phase: "positive", template: "TemporalPrecisionCompare", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
@@ -10401,6 +10418,7 @@ const profiles = {
   regExpGlobalUpdate: { phase: "positive", template: "RegExpGlobalUpdate" },
   regExpReplaceCounter: { phase: "positive", template: "RegExpReplaceCounter" },
   regExpCallableResult: { phase: "positive", template: "RegExpCallableResult" },
+  regExpExecFallback: { phase: "positive", template: "RegExpExecFallback" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -11783,6 +11801,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/staging/sm/RegExp/RegExpExec-exec.js","regExpExecFallback"],
   ["test/staging/sm/RegExp/RegExpExec-exec-type-check.js","regExpCallableResult"],
   ["test/staging/sm/String/replace-updates-global-lastIndex.js","regExpReplaceCounter"],
   ["test/staging/sm/String/match-updates-global-lastIndex.js","regExpGlobalUpdate"],
@@ -12390,6 +12409,7 @@ const integrityTargets = new Map([
 ]);
 const integrityProfiles = new Set(integrityTargets.values());
 const patternFeatures = new Map([
+  ["regExpExecFallback",[]],
   ["regExpCallableResult",[]],
   ["regExpReplaceCounter",[]],
   ["regExpGlobalUpdate",[]],
@@ -15068,6 +15088,7 @@ export function selectorFor(kind) {
   if (kind === "temporalFieldEvents") return "test262/SuggestPrecision.lean";
   if (kind === "temporalDurationEvents") return "test262/SuggestPrecision.lean";
   if (kind === "temporalDifferenceEvents") return "test262/SuggestPrecision.lean";
+  if (kind === "temporalComposeEvents") return "test262/SuggestPrecision.lean";
   if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPrecisionCompare" || kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
@@ -15134,6 +15155,7 @@ export function selectorFor(kind) {
   if (["simpleFormalEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (kind === "immediateCalls") return "test262/SuggestScalar.lean";
   if (["scriptReceiver","scriptReceiverSloppy","scriptReceiverDynamic"].includes(kind)) return "test262/SuggestScalar.lean";
+  if (kind === "annexEscape") return "test262/SuggestScalar.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";
@@ -17591,6 +17613,12 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     }
     if (differenceEventsSite(row.path)) {
       const {profile} = differenceEventsSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (composeEventsSite(row.path)) {
+      const {profile} = composeEventsSite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;

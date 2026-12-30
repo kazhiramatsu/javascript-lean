@@ -83,6 +83,7 @@ import Test262SimpleFormal
 import Test262SimpleFormalEval
 import Test262ImmediateCalls
 import Test262ScriptReceiver
+import Test262AnnexEscape
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -877,6 +878,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := ScriptReceiver.lex body | none
     let p ← ScriptReceiver.parse ts
     guard (ScriptReceiver.approved .dynamic p)
+    return kind
+  | ["annexEscape"] => do
+    guard (headerOK header)
+    let .ok ts := AnnexEscape.lex body | none
+    let p ← AnnexEscape.parse ts
+    guard (AnnexEscape.approved p)
     return kind
   | _ => none
 

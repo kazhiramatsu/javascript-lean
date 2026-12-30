@@ -333,6 +333,7 @@ undefined
 - [Global match updates](../lean/Test262RegExpGlobalUpdate.lean) prove all matches and the final `lastIndex` after visiting every array element in order with `forEach`.
 - [Replacement callback counts](../lean/Test262RegExpReplaceCounter.lean) prove the match scan finishes before replacement callbacks update `lastIndex`. Each post-increment is checked against its saved value.
 - [Callable exec results](../lean/Test262RegExpCallableResult.lean) prove that `test` accepts a function returned by a custom `exec` on an ordinary receiver. The result is an object for every input string.
+- [RegExpExec fallback](../lean/Test262RegExpExecFallback.lean) proves that a non-callable own `exec` lets the built-in matcher run on RegExp receivers. An ordinary receiver with the same own value fails the internal-slot check.
 - [RegExp lookbehind](../lean/ObjectRegExpDirectional.lean) preserves the original input and position while changing direction at nested assertions. Captures, backreferences and subsequent forward matching use offsets in that same UTF-16 input.
 - [RegExp character class escapes](../lean/Test262RegExpCharacterClassesRun.lean) use closed intervals for digit, word and whitespace membership. Both positive and negated classes cover ordinary, `u` and `v` patterns, including the separate UTF-16 units of non-BMP characters in ordinary mode.
 - [Date constants](../lean/Test262DateConstants.lean) check the ten dateConstants.js declarations against the year boundaries and the TimeClip limits. The harness text is bound to the source proof, with shadowed names rejected.
@@ -483,6 +484,7 @@ undefined
 - [Strict names inside direct eval](../lean/Test262SimpleFormalEval.lean) connects the parse error of a named function expression to the absence of a write. Its sloppy control reaches the assignment.
 - [Immediate calls](../lean/Test262ImmediateCalls.lean) follow three invoked function expressions, the declaration point and the state of a pending assignment when an earlier call exits abruptly.
 - [Script receivers](../lean/Test262ScriptReceiver.lean) track `this` through direct eval, ordinary calls, generated functions and construction. They follow writes and the inherited string conversion on the original receiver.
+- [Annex B escaping](../lean/Test262AnnexEscape.lean) verifies UTF-16 code units, literal percent handling and malformed sequences. The general round-trip theorem covers every finite sequence of code units including unpaired surrogates.
 - [Global function bindings](../lean/Test262NumericBinding.lean) check the name, length and descriptors of numeric built-ins. The model follows deletion and restoration, checks enumeration and proves why invoking these functions with `new` throws.
 - [Typed views in concat](../lean/Test262ArrayViewConcat.lean) check indexed copies, retained holes, unsigned conversions and exact floating-point storage. Both scripts use `Math.pow` for their divisors. Their proofs explicitly require a representable remainder, so the two results remain diagnostics.
 - [Sorting after an exception](../lean/Test262ArraySortAbort.lean) checks the first thrown value, the inherited getter and the absence of later writes. The comparison tests require enough calls to reach the throw. A getter that throws during collection needs no such assumption.
@@ -735,6 +737,8 @@ The [display order proofs](../lean/Test262TemporalDisplayEvents.lean) use each t
 - [Temporal duration events](../lean/Test262TemporalDurationEvents.lean) connect the observable access order on a complete duration record with the ten fields inspected in constructor order by `assertDuration`.
 
 - [Temporal difference events](../lean/Test262TemporalDifferenceEvents.lean) verify argument conversion, option access, signed arithmetic, and the null retry in `since` and `until`. The identical-input branch rereads the options and returns a zero duration.
+
+- [Temporal compose events](../lean/Test262TemporalComposeEvents.lean) verify which fields are read when combining date and time components. The nested UTC conversion preserves the identity of the `plainTime` proxy returned by the outer bag.
 
 The [precision option proofs](../lean/Test262TemporalPrecisionCall.lean) cover `since` and `until` for six ISO or UTC families. They distinguish omitted and undefined options from literals and arrow functions. [Increment validation](../lean/ObjectTemporalPrecisionStep.lean) truncates the binary64 value before checking divisibility. Calendar units with an increment of one use the calendar difference model. Larger increments use an exact scale or a short sequence of whole months. Each comparison runs on the heap returned by the preceding one. In a separate realm, [the observer](temporal-precision.mjs) records fresh duration identities, option shapes and the asserted fields.
 
