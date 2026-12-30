@@ -6497,8 +6497,11 @@ const modules = [
   "ObjectIntlTestOptionsSites", "ObjectIntlTestOptionsFlags", "ObjectIntlTestOptionsSelection",
   "ObjectIntlTestOptionsProjection", "ObjectIntlTestOptionsHarness", "Test262IntlTestOptionsRead",
   "Test262IntlTestOptionsRun", "Test262IntlTestOptions",
+  "Test262RegExpTemplateSegments", "Test262RegExpTemplateCovered", "Test262RegExpUnitSegments",
+  "Test262RegExpUnitSamples", "Test262RegExpTemplateReplay", "Test262RegExpUnitReplay",
 ];
 const checks = [
+  "Test262RegExpUnitSamplesAudit", "Test262RegExpTemplateSegmentsBoundary",
   "Test262IntlTestOptionsTests",
   "Test262SmAwaitArrowTests",
   "Test262TemporalMonthReferenceTests",
