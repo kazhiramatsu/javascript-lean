@@ -54250,5 +54250,15 @@
     "test/intl402/Intl/getCanonicalLocales/non-iana-canon.js",
     "test/intl402/Locale/constructor-tag.js",
     "test/intl402/Locale/constructor-unicode-ext-valid.js"
+  ],
+  "asyncHarnessDone": [
+    "test/harness/asyncHelpers-asyncTest-returns-undefined.js",
+    "test/harness/asyncHelpers-asyncTest-then-resolves.js"
+  ],
+  "asyncHarnessDoneArray": [
+    "test/harness/asyncHelpers-asyncTest-then-rejects.js"
+  ],
+  "regExpArrayWatcher": [
+    "test/staging/sm/String/match-defines-match-elements.js"
   ]
 }

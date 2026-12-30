@@ -60,6 +60,7 @@ import Test262ErmFlow
 import Test262ErmLoop
 import Test262ErmYield
 import Test262ErmDiscard
+import Test262AsyncSelfDone
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -536,6 +537,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := ErmDiscard.lex body | none
     let p ← ErmDiscard.parse ts
     guard (ErmDiscard.approved p)
+    return kind
+  | ["asyncHarnessDone"] => do
+    guard (headerOK header)
+    let .ok ts := AsyncSelfDone.lex body | none
+    let p ← AsyncSelfDone.parse ts
+    guard (AsyncSelfDone.approved false p)
+    return kind
+  | ["asyncHarnessDoneArray"] => do
+    guard (headerOK header)
+    let .ok ts := AsyncSelfDone.lex body | none
+    let p ← AsyncSelfDone.parse ts
+    guard (AsyncSelfDone.approved true p)
     return kind
   | _ => none
 
