@@ -52069,5 +52069,35 @@
     "test/intl402/DisplayNames/options-type-toString-abrupt-throws.js",
     "test/intl402/Segmenter/constructor/constructor/options-granularity-toString-abrupt-throws.js",
     "test/intl402/Segmenter/constructor/constructor/options-localeMatcher-toString-abrupt-throws.js"
+  ],
+  "intlReject": [
+    "test/intl402/DisplayNames/options-getoptionsobject.js",
+    "test/intl402/DisplayNames/options-null-throws.js",
+    "test/intl402/DurationFormat/constructor-options-invalid.js",
+    "test/intl402/DurationFormat/constructor-options-localeMatcher-invalid.js",
+    "test/intl402/DurationFormat/constructor-options-style-invalid.js",
+    "test/intl402/ListFormat/constructor/constructor/options-getoptionsobject.js",
+    "test/intl402/ListFormat/constructor/constructor/options-invalid.js",
+    "test/intl402/ListFormat/constructor/constructor/options-localeMatcher-invalid.js",
+    "test/intl402/ListFormat/constructor/constructor/options-style-invalid.js",
+    "test/intl402/ListFormat/constructor/constructor/options-type-invalid.js",
+    "test/intl402/ListFormat/constructor/supportedLocalesOf/options-localeMatcher-invalid.js",
+    "test/intl402/ListFormat/constructor/supportedLocalesOf/options-null.js",
+    "test/intl402/RelativeTimeFormat/constructor/constructor/options-invalid.js",
+    "test/intl402/RelativeTimeFormat/constructor/constructor/options-localeMatcher-invalid.js",
+    "test/intl402/RelativeTimeFormat/constructor/constructor/options-numeric-invalid.js",
+    "test/intl402/RelativeTimeFormat/constructor/constructor/options-style-invalid.js",
+    "test/intl402/RelativeTimeFormat/constructor/supportedLocalesOf/options-localeMatcher-invalid.js",
+    "test/intl402/RelativeTimeFormat/constructor/supportedLocalesOf/options-null.js",
+    "test/intl402/Segmenter/constructor/constructor/options-granularity-invalid.js",
+    "test/intl402/Segmenter/constructor/constructor/options-invalid.js",
+    "test/intl402/Segmenter/constructor/constructor/options-localeMatcher-invalid.js",
+    "test/intl402/Segmenter/constructor/constructor/options-null.js",
+    "test/intl402/Segmenter/constructor/supportedLocalesOf/options-localeMatcher-invalid.js",
+    "test/intl402/Segmenter/constructor/supportedLocalesOf/options-null.js"
+  ],
+  "stringArrayIndex": [
+    "test/built-ins/String/prototype/indexOf/S15.5.4.7_A1_T12.js",
+    "test/built-ins/String/prototype/lastIndexOf/S15.5.4.8_A1_T12.js"
   ]
 }

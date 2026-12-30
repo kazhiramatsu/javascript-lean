@@ -267,6 +267,7 @@ import { traceIntlTarget } from "./intl-target.mjs";
 import { intlOptionRoute, intlOptionMetadata, intlLocalePath } from "./intl-native.mjs";
 import { traceIntlOptions } from "./intl-options.mjs";
 import { traceIntlConversion } from "./intl-conversion.mjs";
+import { traceIntlReject } from "./intl-reject.mjs";
 import { traceIntlBrand } from "./intl-brand.mjs";
 import { searchPowers, requirePower } from "./search-power.mjs";
 import { publicationProfile, publicationPaths, publicationPath, validatePublication, observePublication } from "./eval-publication.mjs";
@@ -5408,8 +5409,16 @@ const modules = [
   "ObjectIntlOptionData", "ObjectIntlGetString", "ObjectIntlOptionMethods", "ObjectIntlOptionAbort",
   "ObjectIntlOptionSeries", "Test262IntlConversionSyntax", "Test262IntlConversionRead",
   "Test262IntlConversionRun", "Test262IntlConversion",
+  "ObjectIntlTrials", "ObjectIntlOptionGate", "ObjectIntlOptionRange", "Test262IntlRejectLex",
+  "Test262IntlRejectSyntax", "Test262IntlRejectRead", "Test262IntlRejectSite",
+  "Test262IntlRejectRun", "Test262IntlReject",
+  "Test262StringArrayIndexRealm", "Test262StringArrayIndexCall", "Test262StringArrayIndexRun",
+  "Test262StringArrayIndexSyntax", "Test262StringArrayIndexRead", "Test262StringArrayIndex",
 ];
 const checks = [
+  "Test262StringArrayIndexAudit", "Test262StringArrayIndexBoundary",
+  "Test262StringArrayIndexOrdinary", "Test262StringArrayIndexWrong",
+  "Test262IntlRejectTests",
   "Test262IntlConversionTests",
   "Test262DirectiveWriteTests",
   "Test262StringMethodProbeAudit", "Test262StringMethodProbeBoundary",
@@ -9235,6 +9244,7 @@ const profiles = {
   intlOptionsPlural: { phase: "positive", template: "IntlOptionsPlural" },
   intlOptionsLocale: { phase: "positive", template: "IntlOptionsLocale" },
   intlConversion: { phase: "positive", template: "IntlConversion" },
+  intlReject: { phase: "positive", template: "IntlReject" },
   intlProperty: { phase: "positive", template: "IntlProperty", includes: ["propertyHelper.js"] },
   arrayPrepare: { phase: "positive", template: "ArrayPrepare" },
   regExpWide: { phase: "positive", template: "RegExpWide" },
@@ -9596,6 +9606,7 @@ const profiles = {
   stringSpanCalls: { phase: "positive", template: "StringSpanCalls" },
   stringMethodArity: { phase: "positive", template: "StringMethodArity" },
   stringMethodProbe: { phase: "positive", template: "StringMethodProbe", includes: ["propertyHelper.js"] },
+  stringArrayIndex: { phase: "positive", template: "StringArrayIndex" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -10325,6 +10336,30 @@ function methodEdition(path) {
 }
 
 const intlFeaturePaths = new Map([
+  ["test/intl402/DisplayNames/options-getoptionsobject.js","intlReject"],
+  ["test/intl402/DisplayNames/options-null-throws.js","intlReject"],
+  ["test/intl402/DurationFormat/constructor-options-invalid.js","intlReject"],
+  ["test/intl402/DurationFormat/constructor-options-localeMatcher-invalid.js","intlReject"],
+  ["test/intl402/DurationFormat/constructor-options-style-invalid.js","intlReject"],
+  ["test/intl402/ListFormat/constructor/constructor/options-getoptionsobject.js","intlReject"],
+  ["test/intl402/ListFormat/constructor/constructor/options-invalid.js","intlReject"],
+  ["test/intl402/ListFormat/constructor/constructor/options-localeMatcher-invalid.js","intlReject"],
+  ["test/intl402/ListFormat/constructor/constructor/options-style-invalid.js","intlReject"],
+  ["test/intl402/ListFormat/constructor/constructor/options-type-invalid.js","intlReject"],
+  ["test/intl402/ListFormat/constructor/supportedLocalesOf/options-localeMatcher-invalid.js","intlReject"],
+  ["test/intl402/ListFormat/constructor/supportedLocalesOf/options-null.js","intlReject"],
+  ["test/intl402/RelativeTimeFormat/constructor/constructor/options-invalid.js","intlReject"],
+  ["test/intl402/RelativeTimeFormat/constructor/constructor/options-localeMatcher-invalid.js","intlReject"],
+  ["test/intl402/RelativeTimeFormat/constructor/constructor/options-numeric-invalid.js","intlReject"],
+  ["test/intl402/RelativeTimeFormat/constructor/constructor/options-style-invalid.js","intlReject"],
+  ["test/intl402/RelativeTimeFormat/constructor/supportedLocalesOf/options-localeMatcher-invalid.js","intlReject"],
+  ["test/intl402/RelativeTimeFormat/constructor/supportedLocalesOf/options-null.js","intlReject"],
+  ["test/intl402/Segmenter/constructor/constructor/options-granularity-invalid.js","intlReject"],
+  ["test/intl402/Segmenter/constructor/constructor/options-invalid.js","intlReject"],
+  ["test/intl402/Segmenter/constructor/constructor/options-localeMatcher-invalid.js","intlReject"],
+  ["test/intl402/Segmenter/constructor/constructor/options-null.js","intlReject"],
+  ["test/intl402/Segmenter/constructor/supportedLocalesOf/options-localeMatcher-invalid.js","intlReject"],
+  ["test/intl402/Segmenter/constructor/supportedLocalesOf/options-null.js","intlReject"],
   ["test/intl402/DisplayNames/options-fallback-toString-abrupt-throws.js","intlConversion"],
   ["test/intl402/DisplayNames/options-languagedisplay-toString-abrupt-throws.js","intlConversion"],
   ["test/intl402/DisplayNames/options-localeMatcher-toString-abrupt-throws.js","intlConversion"],
@@ -10399,11 +10434,18 @@ const intlFeaturePaths = new Map([
   ["test/intl402/PluralRules/undefined-newtarget-throws.js","intlConstructionHelper"],
 ]);
 const intlFeatureProfiles = new Set(intlFeaturePaths.values());
-const intlProfiles = new Set(["intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
+const intlProfiles = new Set(["intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
 
 function validateIntl(row,profile) {
   if (intlFeaturePaths.has(row.path) || intlFeatureProfiles.has(profile))
     assert.equal(intlFeaturePaths.get(row.path),profile,row.path);
+  if (profile === "intlReject") {
+    const feature = "Intl." + row.path.split("/")[2];
+    const big = row.path.endsWith("/options-getoptionsobject.js");
+    assert.deepEqual(row.features,big ? [feature,"BigInt"] : [feature],row.path);
+    assert.deepEqual(row.flags,[],row.path);
+    return;
+  }
   if (profile === "intlConversion") {
     const feature = row.path.includes("/Segmenter/") ? "Intl.Segmenter" :
       row.path.includes("languagedisplay") ? "Intl.DisplayNames-v2" : "Intl.DisplayNames";
@@ -10597,6 +10639,8 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/String/prototype/indexOf/S15.5.4.7_A1_T12.js","stringArrayIndex"],
+  ["test/built-ins/String/prototype/lastIndexOf/S15.5.4.8_A1_T12.js","stringArrayIndex"],
   ["test/built-ins/String/prototype/match/length.js","stringMethodProbe"],
   ["test/built-ins/String/prototype/includes/String.prototype.includes_lengthProp.js","stringMethodArity"],
   ["test/built-ins/String/prototype/lastIndexOf/S15.5.4.8_A1_T4.js","stringSpanCalls"],
@@ -12440,6 +12484,7 @@ export function observe({ row, source, profile }, harness) {
         if (profile === "intlTarget" || profile === "intlTargetRealm") traceIntlTarget(realm(row,harness),script,row.path);
         if (profile === "intlOptions") traceIntlOptions(realm(row,harness),script,row.path);
         if (profile === "intlConversion") traceIntlConversion(realm(row,harness),script,row.path);
+        if (profile === "intlReject") traceIntlReject(realm(row,harness),script,row.path);
         if (profile === "intlBrand") traceIntlBrand(realm(row,harness),script,row.path);
         verifyFlow?.(result);
         verifyLoop?.(result);
