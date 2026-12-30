@@ -370,6 +370,16 @@ The complete string must be a valid month-day or year-month to require a time de
 | [PlainTime/prototype/until/argument-string-time-designator-required-for-disambiguation](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Temporal/PlainTime/prototype/until/argument-string-time-designator-required-for-disambiguation.js) | sloppy, strict | All helper inputs checked | RangeError |
 | [ZonedDateTime/prototype/withPlainTime/argument-string-time-designator-required-for-disambiguation](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Temporal/ZonedDateTime/prototype/withPlainTime/argument-string-time-designator-required-for-disambiguation.js) | sloppy, strict | All helper inputs checked | RangeError |
 
+## Empty era without an era year
+
+Lean treats an empty string as a supplied era. With no era year the pair is incomplete, and the model derives TypeError. Node.js 26.15.1 returns a Buddhist calendar object on the first conversion. The original Script fails its first assertion. A second realm checks the fields, prototype and date of that returned object.
+
+- [PlainDate](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Temporal/PlainDate/from/calendar-invalid-era-empty-string.js)
+- [PlainDateTime](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Temporal/PlainDateTime/from/calendar-invalid-era-empty-string.js)
+- [PlainMonthDay](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Temporal/PlainMonthDay/from/calendar-invalid-era-empty-string.js)
+- [PlainYearMonth](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Temporal/PlainYearMonth/from/calendar-invalid-era-empty-string.js)
+- [ZonedDateTime](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Temporal/ZonedDateTime/from/calendar-invalid-era-empty-string.js)
+
 ## Temporal calendar annotations
 
 The Era and MonthCode table omits `islamic`. Lean derives RangeError for the property bag and for the date string under that calendar table. In Node.js 26.15.1 the property bag throws, then the annotated date produces an object with calendarId `islamic-civil`. The two diagnostics are identical. A second realm verifies which call failed the assertion.
@@ -849,6 +859,20 @@ The [upstream time zone check](https://github.com/tc39/test262/blob/3bdf15a6e251
 Lean checks all ten calls in [this Script](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Intl/getCanonicalLocales/unicode-ext-canonicalize-yes-to-true.js). After five matching replacements, the sixth call shortens `und-u-ka-yes` to `und-u-ka` in Node.js. The CLDR 48 alias table leaves the `ka` keyword unchanged. Both modes repeat the exact failure in fresh realms before and after instrumentation.
 
 `Expected SameValue(«"und-u-ka"», «"und-u-ka-yes"») to be true`
+
+## Mixed duration fields near the limit
+
+The [mixed-unit test](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/DurationFormat/prototype/format/duration-out-of-range-4.js) reaches an exact total 24,576,000 nanoseconds below the limit. Lean verifies all three assertions. Node.js 25.2.1 passes the first two and throws RangeError at the format call before the third assertion. Both modes repeat the failure in fresh realms and check the reads of the duration record.
+
+## Split duration fields at the last valid nanosecond
+
+The [split-field test](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/DurationFormat/prototype/format/duration-out-of-range-3.js) checks both signs and 21 ways of decomposing the limit. Lean checks all 84 format calls. Node.js 25.2.1 completes 91 assertions and raises RangeError on call 73, at the first positive millisecond and microsecond split just inside the limit.
+
+## Unicode minus in time zone offsets
+
+The [offset test](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/DateTimeFormat/offset-timezone-no-unicode-minus-sign.js) requires RangeError for U+2212 in all three inputs. Node.js 25.2.1 accepts the first input and the untouched Script stops at the first assertion in both modes. A separate probe compares all three inputs with ASCII offsets and checks the zero forms independently.
+
+The observed assertion is `Expected a RangeError to be thrown but no exception was thrown at all`.
 
 ## Unicode locale key aliases
 
@@ -1645,6 +1669,7 @@ These proofs explain an observation outside the set of conformance claims. They 
 | [`parseInt/S15.1.2.2_A7.2_T1.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/parseInt/S15.1.2.2_A7.2_T1.js) | Implementation-defined approximation | These mixed-case parseInt tests require exact results at implementation-approximated radices. |
 | [`parseInt/S15.1.2.2_A7.3_T1.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/parseInt/S15.1.2.2_A7.3_T1.js) | Implementation-defined approximation | These mixed-case parseInt tests require exact results at implementation-approximated radices. |
 | [`parseInt/S15.1.2.2_A8.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/parseInt/S15.1.2.2_A8.js) | Implementation-defined approximation | This base-36 suffix loop requires parseInt to convert the prefix 1Z to exactly 71. |
+| [`intl402/DurationFormat/prototype/format/duration-out-of-range-1.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/DurationFormat/prototype/format/duration-out-of-range-1.js) | Implementation-defined approximation | The test assumes that raising 2 to the 32nd power returns 4294967296. At the preceding binary64 value, subtracting one produces a noninteger that fails duration validation. |
 | [`intl402/Intl/getCanonicalLocales/overriden-arg-length.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Intl/getCanonicalLocales/overriden-arg-length.js) | Implementation-defined approximation | The negative length built from Math.pow(2, 32) must convert to length zero. A positive length would visit the throwing getter at index 0. |
 | [`intl402/Intl/supportedValuesOf/calendars-required-by-intl-era-monthcode.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Intl/supportedValuesOf/calendars-required-by-intl-era-monthcode.js) | Proposal difference | The proposal yields 16 canonical calendar identifiers. The runtime also returns islamic and islamic-rgsa |
 | [`intl402/RelativeTimeFormat/prototype/format/en-us-numeric-always.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/RelativeTimeFormat/prototype/format/en-us-numeric-always.js) | Relative time sign | Call 7 formats −1 second. The source and Node.js use the magnitude. Passing the signed number to the default formatter adds a minus sign. |
@@ -1720,3 +1745,4 @@ These proofs explain an observation outside the set of conformance claims. They 
 | [`language/types/number/S8.5_A14_T1.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/types/number/S8.5_A14_T1.js) | Implementation-defined approximation | Exact powers pass. The preceding binary64 value of 2^971 changes the product and fails the comparison |
 | [`language/types/number/S8.5_A14_T2.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/types/number/S8.5_A14_T2.js) | Implementation-defined approximation | Exact powers pass. The preceding binary64 value of 2^971 changes the product and fails the comparison |
 | [`staging/sm/Iterator/prototype/map/call-next-on-iterator-while-iterating.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/staging/sm/Iterator/prototype/map/call-next-on-iterator-while-iterating.js) | Implementation-defined approximation | Two mapped values alternate with direct reads of the same iterator. Passing requires exact squares of 1 and 3 |
+| [`staging/sm/async-functions/inner-caller.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/staging/sm/async-functions/inner-caller.js) | Unhandled rejection | Legacy caller access reveals the first async function in sloppy mode. Its failed assertion rejects the first promise. Strict Script evaluation produces two unhandled TypeErrors. |

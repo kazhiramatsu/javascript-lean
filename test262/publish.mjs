@@ -57,6 +57,8 @@ import { serviceDifference, serviceMessage, catalogZoneDifference } from "./intl
 import { intlTagAliasProfile, intlTagAliasDifferenceMessage } from "./intl-tag-alias.mjs";
 import { intlDurationMixedSite } from "./intl-duration-mixed.mjs";
 import { intlDurationSplitSite } from "./intl-duration-split.mjs";
+import { intlDurationPrecisionSite } from "./intl-duration-clock.mjs";
+import { intlDurationSeparatorSite } from "./intl-duration-digital.mjs";
 import { intlDateOffsetDifferenceSite, intlDateOffsetDifferenceMessage } from "./intl-date-offset-difference.mjs";
 import { unicodeAliasDifference, aliasMessage } from "./intl-unicode-keys.mjs";
 import { intlKeywordDifferenceSite, intlKeywordDifferenceMessage } from "./intl-keyword-difference.mjs";
@@ -230,9 +232,46 @@ export function markdown(summary, series, pages) {
       "**" + format(summary.arrayNumberStability.files) + " files** (" + format(summary.arrayNumberStability.variants) +
       " variants) compare array and direct numeric rendering under a stable response for identical requests.", "",
     ] : []),
+    ...(summary.bracedPower?.files ? [
+      "**" + format(summary.bracedPower.files) + " files** (" + format(summary.bracedPower.variants) +
+      " variants) require exact Math.pow(2, 24) and room for braced Unicode escapes with 16,777,216 leading zeroes.", "",
+    ] : []),
+    ...(summary.pointBulkCapacity?.files ? [
+      "**" + format(summary.pointBulkCapacity.files) + " file** (" + format(summary.pointBulkCapacity.variants) +
+      " variants) assumes exact Math.pow(2, 15) and capacity for 49,152 arguments and 98,304 UTF-16 units. " +
+      "Both bulk calls are checked in each mode.", "",
+    ] : []),
     ...(summary.negativeIndexPowers?.files ? [
       "**" + format(summary.negativeIndexPowers.files) + " file** (" + format(summary.negativeIndexPowers.variants) +
       " variants) checks negative lastIndex with exact Math.pow at (2, 32) and (2, 40). Both values are checked in the test realm.", "",
+    ] : []),
+    ...(summary.durationHourWidth?.files ? [
+      "**" + format(summary.durationHourWidth.files) + " file** (" + format(summary.durationHourWidth.variants) +
+      " variants) assumes stable default locale data without forced two-digit hours. Both modes check the hour width before running.", "",
+    ] : []),
+    ...(summary.durationFormatPatterns?.files ? [
+      "**" + format(summary.durationFormatPatterns.files) + " files** (" + format(summary.durationFormatPatterns.variants) +
+      " variants) assume consistent number and list formatting in en, the colon for numeric times and exact 10 to the ninth power when fractional composition requires it.", "",
+    ] : []),
+    ...(summary.durationPatternParts?.files ? [
+      "**" + format(summary.durationPatternParts.files) + " files** (" + format(summary.durationPatternParts.variants) +
+      " variants) assume consistent number and list formatting in en, at most 65,536 parts per number, the colon for numeric times and exact 10 to the ninth power when fractional composition requires it.", "",
+    ] : []),
+    ...(summary.durationClock?.files ? [
+      "**" + format(summary.durationClock.files) + " files** (" + format(summary.durationClock.variants) +
+      " variants) assume consistent number and list formatting in en, the colon for numeric times and exact 10 to the ninth power.", "",
+    ] : []),
+    ...(summary.durationZero?.files ? [
+      "**" + format(summary.durationZero.files) + " file** (" + format(summary.durationZero.variants) +
+      " variants) assumes consistent number and list formatting in en, the same numbering system and no mandatory two-digit hours.", "",
+    ] : []),
+    ...(summary.durationTemporal?.files ? [
+      "**" + format(summary.durationTemporal.files) + " files** (" + format(summary.durationTemporal.variants) +
+      " variants) use Temporal duration conversion and consistent formatting patterns. One compares part arrays with at most 65,536 parts per formatted number. Two use a parts helper on strings and also have a separate equality check.", "",
+    ] : []),
+    ...(summary.durationDigital?.files ? [
+      "**" + format(summary.durationDigital.files) + " files** (" + format(summary.durationDigital.variants) +
+      " variants) assume en with Latin digits, unpadded hours, a colon separator, short day labels and the two-element unit pattern.", "",
     ] : []),
     ...(summary.numeralData?.files ? [
       "**" + format(summary.numeralData.files) + " files** (" + format(summary.numeralData.variants) +
@@ -1066,6 +1105,19 @@ export function differences(summary, rows) {
       "Lean checks all 84 format calls. Node.js 25.2.1 completes 91 assertions and raises RangeError on " +
       "call 73, at the first positive millisecond and microsecond split just inside the limit.");
   }
+  for (const r of normal.filter(r => intlDurationPrecisionSite(r.path))) {
+    lines.push("", "## Precision of fractional seconds", "",
+      "The [digital duration test](" + link + r.path + ") checks three combinations with exact mathematical " +
+      "values, assuming consistent lower-level number and list formatting, a colon separator and exact 10 to the ninth power. " +
+      "At 10,000,000 seconds plus one nanosecond, the helper yields `0:00:10000000.000000001`. " +
+      "Node.js 25.2.1 returns `0:00:10000000.000000002` and fails the first assertion in each mode.");
+  }
+  for (const r of normal.filter(r => intlDurationSeparatorSite(r.path))) {
+    lines.push("", "## Digital time after a day with no displayed hours", "",
+      "In the [hoursDisplay test](" + link + r.path + "), the first two times agree. " +
+      "When the duration includes a day, the English short unit list joins the day and the clock as " +
+      "`1 day, 01:02`. Node.js 25.2.1 produces `1 day:01:02` and raises Test262Error on the third comparison in each mode.");
+  }
   for (const r of normal.filter(r => intlDateOffsetDifferenceSite(r.path))) {
     lines.push("", "## Unicode minus in time zone offsets", "",
       "The [offset test](" + link + r.path + ") requires RangeError for U+2212 in all three inputs. " +
@@ -1159,7 +1211,7 @@ export function differences(summary, rows) {
     if (stackAccessProfile(r.path) || typedImmutableUint8Profile(r.path) || uint8LimitDifference(r.path) || r.path === emptySharedPath || r.path === atomicLockFreePath || r.path === annexNestedPath || exportedResource(r.path) || atomicCapturedProfile(r.path) || atomicRevalidateDifference(r.path) || withResizeDifference(r.path) || deferredCallPath(r.path) || r.path === bindingPath || r.path === typedPath ||
         r.path === shadowOrdinaryPath || r.path === shadowExportPath || r.path === usingConstantDifference || r.path === disposeDifference || emptyEraConflict(r.path) || fallbackConflict(r.path) || r.path === wideDuration || classLabelDifferences.includes(r.path) || globalBridgeDifferencePaths.includes(r.path) || timeConflict(r.path) || r.path === fallbackRealm || r.path === repeatedMonth || zoneConflict(r.path) || r.path === concatStepPath || r.path === uninitializedDelete || datePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
         r.path === concatLimit || environmentChange(r.path) || keyProfile(r.path) || changedProperty(r.path) ||
-        publicationPath(r.path) || tailPositionPath(r.path) || callTailPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || mathSumProfile(r.path) || regionInfoDifference(r.path) || serviceDifference(r.path) || catalogZoneDifference(r.path) || intlDurationMixedSite(r.path) || intlDurationSplitSite(r.path) || intlDateOffsetDifferenceSite(r.path) || intlKeywordDifferenceSite(r.path) || intlTagAliasProfile(r.path) === "intlTagAliasYes" || unicodeAliasDifference(r.path) || firstDayDifference(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || decoratorProfile(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
+        publicationPath(r.path) || tailPositionPath(r.path) || callTailPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || mathSumProfile(r.path) || regionInfoDifference(r.path) || serviceDifference(r.path) || catalogZoneDifference(r.path) || intlDurationMixedSite(r.path) || intlDurationSplitSite(r.path) || intlDurationPrecisionSite(r.path) || intlDurationSeparatorSite(r.path) || intlDateOffsetDifferenceSite(r.path) || intlKeywordDifferenceSite(r.path) || intlTagAliasProfile(r.path) === "intlTagAliasYes" || unicodeAliasDifference(r.path) || firstDayDifference(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || decoratorProfile(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
         proxyWithDiagnostics.has(r.path)) continue;
     const name = r.path.split("/").slice(2).join("/");
     assert.match(name, /^(expressions|statements)\/class\/elements\/escaped-(get|set)-field-asi-before-[a-z-]+\.js$/);
@@ -1224,7 +1276,7 @@ export function differences(summary, rows) {
     assert.equal(findings.length, summary.findings.files);
     assert.equal(findings.reduce((n,r) => n + r.modes.length, 0), summary.findings.variants);
     lines.push("", "## Separate diagnostics", "",
-      "These proofs explain an observation outside the set of conformance claims. " +
+      "These proofs explain behaviors outside the set of conformance claims. " +
       "They contribute to neither proof coverage nor the count of engine disagreements. " +
       "See [the assumptions and comparison procedure](../../test262/README.md#separate-diagnostics).", "",
       "| Upstream source | Reason | Observed in the declared modes |", "| --- | --- | --- |");
@@ -1245,6 +1297,7 @@ export function differences(summary, rows) {
         : group === "intlRelativePhrases" ? "Call 7 formats −1 second. The source and Node.js use the magnitude. Passing the signed number to the default formatter adds a minus sign" + (r.path.includes("/formatToParts/") ? " and one part." : ".")
         : group === "intlCatalogEra" ? "The proposal yields 16 canonical calendar identifiers. The runtime also returns islamic and islamic-rgsa"
         : group === "intlDurationPower" ? "The test assumes that raising 2 to the 32nd power returns 4294967296. At the preceding binary64 value, subtracting one produces a noninteger that fails duration validation."
+        : group === "stringReplaceMath" ? "The replacement would contain 2^35 UTF-16 units. With exact Math.pow the test expects 2^36 and catches its own failed assertion. These two modes have Lean diagnostics only. No engine allocation is attempted."
         : group === "smInnerCaller" ? "Legacy caller access reveals the first async function in sloppy mode. Its failed assertion rejects the first promise. Strict Script evaluation produces two unhandled TypeErrors."
         : group === "intlCanonicalPower" ? "The negative length built from Math.pow(2, 32) must convert to length zero. A positive length would visit the throwing getter at index 0."
         : r.reason === "Implementation-defined approximation" && (r.path.includes("/isFinite/") || r.path.includes("/isNaN/"))

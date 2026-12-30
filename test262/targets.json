@@ -55059,5 +55059,272 @@
     "test/built-ins/Temporal/PlainDateTime/prototype/until/throws-if-rounded-date-outside-valid-iso-range.js",
     "test/built-ins/Temporal/PlainYearMonth/prototype/since/throws-if-rounded-date-outside-valid-iso-range.js",
     "test/built-ins/Temporal/PlainYearMonth/prototype/until/throws-if-rounded-date-outside-valid-iso-range.js"
+  ],
+  "smStrictPrologue": [
+    "test/staging/sm/strict/deprecated-octal-noctal-tokens.js"
+  ],
+  "smStrictPrologueSloppy": [
+    "test/staging/sm/strict/directive-prologue-01.js"
+  ],
+  "smStrictStatement": [
+    "test/staging/sm/strict/strict-function-statements.js"
+  ],
+  "temporalLargeShift": [
+    "test/built-ins/Temporal/PlainDate/prototype/add/makedate-float-arithmetic.js",
+    "test/built-ins/Temporal/PlainDate/prototype/subtract/makedate-float-arithmetic.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/add/makedate-float-arithmetic.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/subtract/makedate-float-arithmetic.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/add/makedate-float-arithmetic.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/subtract/makedate-float-arithmetic.js"
+  ],
+  "intlDurationStyles": [
+    "test/intl402/DurationFormat/constructor-options-fractionalDigits-valid.js",
+    "test/intl402/DurationFormat/constructor-options-style-conflict.js",
+    "test/intl402/DurationFormat/constructor-unit-style-defaults.js"
+  ],
+  "intlDurationStylesKeys": [
+    "test/intl402/DurationFormat/prototype/resolvedOptions/return-keys-order-default.js"
+  ],
+  "stringPointBulk": [
+    "test/staging/sm/String/fromCodePoint.js"
+  ],
+  "smStrictProperties": [
+    "test/staging/sm/strict/11.1.5.js"
+  ],
+  "intlDurationOpts": [
+    "test/intl402/DurationFormat/constructor-options-defaults.js"
+  ],
+  "temporalShiftSeries": [
+    "test/built-ins/Temporal/Duration/prototype/add/balance-negative-result.js",
+    "test/built-ins/Temporal/Duration/prototype/add/balance-negative-time-units.js",
+    "test/built-ins/Temporal/Duration/prototype/add/basic.js",
+    "test/built-ins/Temporal/Duration/prototype/subtract/balance-negative-result.js",
+    "test/built-ins/Temporal/Duration/prototype/subtract/balance-negative-time-units.js",
+    "test/built-ins/Temporal/Duration/prototype/subtract/basic.js",
+    "test/built-ins/Temporal/PlainDate/prototype/add/argument-string.js",
+    "test/built-ins/Temporal/PlainDate/prototype/add/balance-smaller-units-basic.js",
+    "test/built-ins/Temporal/PlainDate/prototype/add/balance-smaller-units.js",
+    "test/built-ins/Temporal/PlainDate/prototype/subtract/argument-string.js",
+    "test/built-ins/Temporal/PlainDate/prototype/subtract/balance-smaller-units-basic.js",
+    "test/built-ins/Temporal/PlainDate/prototype/subtract/balance-smaller-units.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/add/argument-duration.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/add/argument-string.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/add/balance-negative-time-units.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/add/hour-overflow.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/add/negative-duration.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/subtract/argument-duration.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/subtract/argument-string.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/subtract/balance-negative-time-units.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/subtract/hour-overflow.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/subtract/negative-duration.js",
+    "test/built-ins/Temporal/PlainTime/prototype/add/argument-duration.js",
+    "test/built-ins/Temporal/PlainTime/prototype/add/argument-object.js",
+    "test/built-ins/Temporal/PlainTime/prototype/add/argument-string.js",
+    "test/built-ins/Temporal/PlainTime/prototype/add/balance-negative-time-units.js",
+    "test/built-ins/Temporal/PlainTime/prototype/subtract/argument-duration.js",
+    "test/built-ins/Temporal/PlainTime/prototype/subtract/argument-object.js",
+    "test/built-ins/Temporal/PlainTime/prototype/subtract/argument-string.js",
+    "test/built-ins/Temporal/PlainTime/prototype/subtract/balance-negative-time-units.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/add/argument-duration-object.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/add/argument-string.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/add/subtract-from-last-representable-month.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/subtract/argument-duration-object.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/subtract/argument-string.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/subtract/subtract-from-last-representable-month.js"
+  ],
+  "stringSplitEval": [
+    "test/staging/sm/String/split-xregexp.js"
+  ],
+  "intlDurationPattern": [
+    "test/intl402/DurationFormat/prototype/format/negative-duration-style-default-en.js",
+    "test/intl402/DurationFormat/prototype/format/negative-duration-style-short-en.js",
+    "test/intl402/DurationFormat/prototype/format/negative-duration-with-leading-zero-style-default-en.js",
+    "test/intl402/DurationFormat/prototype/format/negative-duration-with-leading-zero-style-digital-en.js",
+    "test/intl402/DurationFormat/prototype/format/negative-duration-with-leading-zero-style-long-en.js",
+    "test/intl402/DurationFormat/prototype/format/negative-duration-with-leading-zero-style-narrow-en.js",
+    "test/intl402/DurationFormat/prototype/format/negative-duration-with-leading-zero-style-short-en.js",
+    "test/intl402/DurationFormat/prototype/format/negative-durationstyle-digital-en.js",
+    "test/intl402/DurationFormat/prototype/format/negative-durationstyle-long-en.js",
+    "test/intl402/DurationFormat/prototype/format/negative-durationstyle-narrow-en.js",
+    "test/intl402/DurationFormat/prototype/format/style-default-en.js",
+    "test/intl402/DurationFormat/prototype/format/style-digital-en.js",
+    "test/intl402/DurationFormat/prototype/format/style-long-en.js",
+    "test/intl402/DurationFormat/prototype/format/style-narrow-en.js",
+    "test/intl402/DurationFormat/prototype/format/style-short-en.js"
+  ],
+  "smStrictArray": [
+    "test/staging/sm/strict/15.4.4.11.js",
+    "test/staging/sm/strict/15.4.4.12.js",
+    "test/staging/sm/strict/15.4.4.13.js",
+    "test/staging/sm/strict/15.4.4.6.js",
+    "test/staging/sm/strict/15.4.4.8.js",
+    "test/staging/sm/strict/15.4.4.9.js"
+  ],
+  "smStrictShrink": [
+    "test/staging/sm/strict/15.4.5.1.js"
+  ],
+  "stringBraced": [
+    "test/staging/sm/String/unicode-braced.js"
+  ],
+  "intlDurationPatternParts": [
+    "test/intl402/DurationFormat/prototype/formatToParts/formatToParts-style-default-en.js",
+    "test/intl402/DurationFormat/prototype/formatToParts/formatToParts-style-digital-en.js",
+    "test/intl402/DurationFormat/prototype/formatToParts/formatToParts-style-long-en.js",
+    "test/intl402/DurationFormat/prototype/formatToParts/formatToParts-style-narrow-en.js",
+    "test/intl402/DurationFormat/prototype/formatToParts/formatToParts-style-short-en.js",
+    "test/intl402/DurationFormat/prototype/formatToParts/negative-duration-formatToParts-style-default-en.js",
+    "test/intl402/DurationFormat/prototype/formatToParts/negative-duration-formatToParts-style-digital-en.js",
+    "test/intl402/DurationFormat/prototype/formatToParts/negative-duration-formatToParts-style-long-en.js",
+    "test/intl402/DurationFormat/prototype/formatToParts/negative-duration-formatToParts-style-narrow-en.js",
+    "test/intl402/DurationFormat/prototype/formatToParts/negative-duration-formatToParts-style-short-en.js",
+    "test/intl402/DurationFormat/prototype/formatToParts/negative-duration-with-leading-zero-style-default-en.js",
+    "test/intl402/DurationFormat/prototype/formatToParts/negative-duration-with-leading-zero-style-digital-en.js",
+    "test/intl402/DurationFormat/prototype/formatToParts/negative-duration-with-leading-zero-style-long-en.js",
+    "test/intl402/DurationFormat/prototype/formatToParts/negative-duration-with-leading-zero-style-narrow-en.js",
+    "test/intl402/DurationFormat/prototype/formatToParts/negative-duration-with-leading-zero-style-short-en.js"
+  ],
+  "smStrictWrites": [
+    "test/staging/sm/strict/15.5.5.1.js",
+    "test/staging/sm/strict/15.5.5.2.js",
+    "test/staging/sm/strict/8.12.5.js",
+    "test/staging/sm/strict/8.12.7.js"
+  ],
+  "regExpBraced": [
+    "test/staging/sm/RegExp/unicode-braced.js",
+    "test/staging/sm/RegExp/unicode-class-braced.js"
+  ],
+  "intlDurationClock": [
+    "test/intl402/DurationFormat/prototype/format/numeric-hour-with-zero-minutes-and-non-zero-seconds-with-auto-display-and-zero-fractional.js",
+    "test/intl402/DurationFormat/prototype/format/numeric-hour-with-zero-minutes-and-non-zero-seconds-with-auto-display.js",
+    "test/intl402/DurationFormat/prototype/format/numeric-hour-with-zero-minutes-and-non-zero-seconds.js"
+  ],
+  "intlDurationPrecision": [],
+  "smStrictLast": [
+    "test/staging/sm/strict/15.10.7.js"
+  ],
+  "intlDurationZero": [
+    "test/intl402/DurationFormat/prototype/format/negative-zero.js"
+  ],
+  "temporalSpanSeries": [
+    "test/built-ins/Temporal/Instant/prototype/since/largest-unit-default.js",
+    "test/built-ins/Temporal/Instant/prototype/since/largestunit.js",
+    "test/built-ins/Temporal/Instant/prototype/since/minutes-and-hours.js",
+    "test/built-ins/Temporal/Instant/prototype/since/options-may-be-function.js",
+    "test/built-ins/Temporal/Instant/prototype/since/rounding-increments.js",
+    "test/built-ins/Temporal/Instant/prototype/until/largestunit-default.js",
+    "test/built-ins/Temporal/Instant/prototype/until/minutes-and-hours.js",
+    "test/built-ins/Temporal/Instant/prototype/until/options-may-be-function.js",
+    "test/built-ins/Temporal/Instant/prototype/until/rounding-increments.js",
+    "test/built-ins/Temporal/PlainDate/prototype/since/largestunit.js",
+    "test/built-ins/Temporal/PlainDate/prototype/since/weeks-months.js",
+    "test/built-ins/Temporal/PlainDate/prototype/until/no-options.js",
+    "test/built-ins/Temporal/PlainDate/prototype/until/weeks-months.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/since/balance-negative-duration.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/since/largestunit.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/since/no-unnecessary-units.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/since/returns-days.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/since/rounding-at-limits.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/since/roundingincrement-basic.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/since/subseconds.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/until/balance-negative-duration.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/until/no-unnecessary-units.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/until/returns-days.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/until/rounding-at-limits.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/until/roundingincrement-basic.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/until/subseconds.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/until/units-changed.js",
+    "test/built-ins/Temporal/PlainTime/prototype/since/largestunit.js",
+    "test/built-ins/Temporal/PlainTime/prototype/since/result-sub-second.js",
+    "test/built-ins/Temporal/PlainTime/prototype/until/largestunit.js",
+    "test/built-ins/Temporal/PlainTime/prototype/until/result-sub-second.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/since/largestunit-auto.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/since/largestunit-months.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/since/largestunit-years.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/until/largestunit-auto.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/until/largestunit-months.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/until/largestunit-years.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/since/can-return-lower-or-higher-units.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/since/defaults-to-returning-hours.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/since/does-not-include-higher-units-than-necessary.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/since/largestunit.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/since/negative-epochnanoseconds.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/since/rounding-increments.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/until/can-return-lower-or-higher-units.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/until/defaults-to-returning-hours.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/until/does-not-include-higher-units-than-necessary.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/until/negative-epochnanoseconds.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/until/rounding-increments.js"
+  ],
+  "smStrictFrozen": [
+    "test/staging/sm/strict/8.12.7-2.js"
+  ],
+  "smStrictReceiver": [
+    "test/staging/sm/strict/strict-this-is-not-truthy.js"
+  ],
+  "smStrictReceiverSloppy": [
+    "test/staging/sm/strict/10.4.3.js",
+    "test/staging/sm/strict/15.3.4.5.js",
+    "test/staging/sm/strict/this-for-function-expression-recursion.js"
+  ],
+  "intlDurationSeparator": [],
+  "intlDurationDigital": [
+    "test/intl402/DurationFormat/prototype/format/style-digital-fractionalDigits-en.js",
+    "test/intl402/DurationFormat/prototype/format/style-digital-fractionalDigits-undefined-en.js",
+    "test/intl402/DurationFormat/prototype/format/style-digital-large-hms-values.js",
+    "test/intl402/DurationFormat/prototype/format/style-digital-largenumber-en.js"
+  ],
+  "temporalRelativeRound": [
+    "test/built-ins/Temporal/Duration/prototype/round/roundingmode-ceil.js",
+    "test/built-ins/Temporal/Duration/prototype/round/roundingmode-expand.js",
+    "test/built-ins/Temporal/Duration/prototype/round/roundingmode-floor.js",
+    "test/built-ins/Temporal/Duration/prototype/round/roundingmode-halfCeil.js",
+    "test/built-ins/Temporal/Duration/prototype/round/roundingmode-halfEven.js",
+    "test/built-ins/Temporal/Duration/prototype/round/roundingmode-halfExpand.js",
+    "test/built-ins/Temporal/Duration/prototype/round/roundingmode-halfFloor.js",
+    "test/built-ins/Temporal/Duration/prototype/round/roundingmode-halfTrunc.js",
+    "test/built-ins/Temporal/Duration/prototype/round/roundingmode-trunc.js"
+  ],
+  "smStrictSlots": [
+    "test/staging/sm/strict/10.6.js",
+    "test/staging/sm/strict/15.3.5.1.js",
+    "test/staging/sm/strict/15.3.5.2.js"
+  ],
+  "regExpSplitTrace": [
+    "test/staging/sm/RegExp/split-trace.js"
+  ],
+  "smStrictPut": [
+    "test/staging/sm/strict/unbrand-this.js"
+  ],
+  "smStrictPutSloppy": [
+    "test/staging/sm/strict/primitive-assignment.js"
+  ],
+  "intlDurationTemporal": [
+    "test/intl402/DurationFormat/prototype/format/taint-temporal-duration-prototype.js",
+    "test/intl402/DurationFormat/prototype/format/temporal-duration-object-arg.js",
+    "test/intl402/DurationFormat/prototype/format/temporal-duration-string-arg.js"
+  ],
+  "intlDurationTemporalParts": [
+    "test/intl402/DurationFormat/prototype/formatToParts/taint-temporal-duration-prototype.js",
+    "test/intl402/DurationFormat/prototype/formatToParts/temporal-duration-object-arg.js",
+    "test/intl402/DurationFormat/prototype/formatToParts/temporal-duration-string-arg.js"
+  ],
+  "regExpReplaceTrace": [
+    "test/staging/sm/RegExp/replace-trace.js"
+  ],
+  "smStrictGet": [
+    "test/staging/sm/strict/primitive-this-getter.js"
+  ],
+  "smStrictMethod": [
+    "test/staging/sm/strict/primitive-this-no-writeback.js"
+  ],
+  "temporalHalfPoint": [
+    "test/built-ins/Temporal/PlainDate/prototype/since/roundingmode-half-boundary.js",
+    "test/built-ins/Temporal/PlainDate/prototype/until/roundingmode-half-boundary.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/since/roundingmode-half-boundary.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/until/roundingmode-half-boundary.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/since/roundingmode-half-boundary.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/until/roundingmode-half-boundary.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/since/roundingmode-half-boundary.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/until/roundingmode-half-boundary.js"
   ]
 }

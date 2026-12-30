@@ -20,7 +20,16 @@ import { smGeneratorGcProfile, validateSmGeneratorGc } from "./sm-generator-gc.m
 import { intlDateMirrorSite, intlDateMirrorMetadata } from "./intl-date-mirror.mjs";
 import { intlDateStyleSite, intlDateStyleMetadata } from "./intl-date-style.mjs";
 import { intlArrayNumberSite, intlArrayNumberMetadata } from "./intl-array-number.mjs";
+import { bracedSite, bracedMetadata } from "./unicode-braced.mjs";
+import { pointBulkSite, pointBulkMetadata } from "./string-point-bulk.mjs";
 import { negativeIndexSite, negativeIndexMetadata } from "./regexp-negative-index.mjs";
+import { intlDurationOptsSite, intlDurationOptsMetadata } from "./intl-duration-opts.mjs";
+import { intlDurationPatternSite, intlDurationPatternMetadata } from "./intl-duration-pattern.mjs";
+import { intlDurationPatternPartsSite, intlDurationPatternPartsMetadata } from "./intl-duration-pattern-parts.mjs";
+import { intlDurationClockSite, intlDurationClockMetadata } from "./intl-duration-clock.mjs";
+import { intlDurationZeroSite, intlDurationZeroMetadata } from "./intl-duration-zero.mjs";
+import { intlDurationTemporalSite, intlDurationTemporalMetadata } from "./intl-duration-temporal.mjs";
+import { intlDurationDigitalSite, intlDurationDigitalMetadata } from "./intl-duration-digital.mjs";
 import { numeralSite, numeralMetadata } from "./intl-numeral.mjs";
 import { catalogNumbers } from "./intl-catalog-numbers.mjs";
 import { serviceProfile, serviceDifference, catalogDisplayMetadata, catalogDisplaySite, catalogZoneDifference } from "./intl-catalog-display.mjs";
@@ -32,6 +41,8 @@ import { intlTagBaseSite, intlTagBaseMetadata } from "./intl-tag-base.mjs";
 import { intlUnicodeKeysSite, unicodeAliasDifference, intlUnicodeKeysMetadata } from "./intl-unicode-keys.mjs";
 import { intlDurationMixedSite, intlDurationMixedMetadata } from "./intl-duration-mixed.mjs";
 import { intlDurationSplitSite, intlDurationSplitMetadata } from "./intl-duration-split.mjs";
+import { intlDurationPrecisionSite, intlDurationPrecisionMetadata } from "./intl-duration-clock.mjs";
+import { intlDurationSeparatorSite, intlDurationSeparatorMetadata } from "./intl-duration-digital.mjs";
 import { intlDateOffsetDifferenceSite, intlDateOffsetDifferenceMetadata } from "./intl-date-offset-difference.mjs";
 import { intlKeywordDifferenceSite, intlKeywordDifferenceMetadata } from "./intl-keyword-difference.mjs";
 import { intlKeywordSite, intlKeywordMetadata } from "./intl-keyword.mjs";
@@ -269,6 +280,10 @@ export function differenceMetadata(row,profile) {
     intlDurationMixedMetadata(row,profile);
   } else if (profile === "intlDurationSplit") {
     intlDurationSplitMetadata(row,profile);
+  } else if (profile === "intlDurationPrecision") {
+    intlDurationPrecisionMetadata(row,profile);
+  } else if (profile === "intlDurationSeparator") {
+    intlDurationSeparatorMetadata(row,profile);
   } else if (profile === "intlDateOffsetDifference") {
     intlDateOffsetDifferenceMetadata(row,profile);
   } else if (profile === "intlUnicodeKeysDifference") {
@@ -322,7 +337,16 @@ const measuredProfiles = [
   [intlDateMirrorSite, ["intlDateMirror"], intlDateMirrorMetadata, "dateMirrorData"],
   [intlDateStyleSite, ["intlDateStyle","intlDateStylePattern"], intlDateStyleMetadata, "dateStylePatternData","intlDateStylePattern"],
   [intlArrayNumberSite, ["intlArrayNumber","intlArrayNumberTyped"], intlArrayNumberMetadata, "arrayNumberStability"],
+  [bracedSite, ["stringBraced","regExpBraced"], bracedMetadata, "bracedPower"],
+  [pointBulkSite, ["stringPointBulk"], pointBulkMetadata, "pointBulkCapacity"],
   [negativeIndexSite, ["regExpNegativeIndex"], negativeIndexMetadata, "negativeIndexPowers"],
+  [intlDurationOptsSite, ["intlDurationOpts"], intlDurationOptsMetadata, "durationHourWidth"],
+  [intlDurationPatternSite, ["intlDurationPattern"], intlDurationPatternMetadata, "durationFormatPatterns"],
+  [intlDurationPatternPartsSite, ["intlDurationPatternParts"], intlDurationPatternPartsMetadata, "durationPatternParts"],
+  [intlDurationClockSite, ["intlDurationClock"], intlDurationClockMetadata, "durationClock"],
+  [intlDurationZeroSite, ["intlDurationZero"], intlDurationZeroMetadata, "durationZero"],
+  [intlDurationTemporalSite, ["intlDurationTemporal","intlDurationTemporalParts"], intlDurationTemporalMetadata, "durationTemporal"],
+  [intlDurationDigitalSite, ["intlDurationDigital"], intlDurationDigitalMetadata, "durationDigital"],
   [numeralSite, ["intlNumeral"], numeralMetadata, "numeralData"],
   [catalogDisplaySite, ["intlCatalogDisplayHelper"], catalogDisplayMetadata, "catalogData"],
   [catalogEntrySite, ["intlCatalogEntry","intlCatalogEntryHelper"], catalogEntryMetadata, "catalogData"],
@@ -379,6 +403,14 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     if (intlDurationSplitSite(row.path) || proof.profile === "intlDurationSplit") {
       intlDurationSplitMetadata(row,proof.profile);
       assert.ok(separate.includes(proof),"mixed duration disagreement " + row.path);
+    }
+    if (intlDurationPrecisionSite(row.path) || proof.profile === "intlDurationPrecision") {
+      intlDurationPrecisionMetadata(row,proof.profile);
+      assert.ok(separate.includes(proof),"duration precision disagreement " + row.path);
+    }
+    if (intlDurationSeparatorSite(row.path) || proof.profile === "intlDurationSeparator") {
+      intlDurationSeparatorMetadata(row,proof.profile);
+      assert.ok(separate.includes(proof),"digital day separator disagreement " + row.path);
     }
     if (intlDateOffsetDifferenceSite(row.path) || proof.profile === "intlDateOffsetDifference") {
       intlDateOffsetDifferenceMetadata(row,proof.profile);

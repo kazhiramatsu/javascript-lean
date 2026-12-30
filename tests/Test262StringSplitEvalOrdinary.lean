@@ -1,0 +1,41 @@
+import Test262StringSplitEval
+import Test262Reflexivity
+
+set_option Elab.async false
+set_option backward.match.sparseCases false
+set_option maxHeartbeats 6000000
+set_option maxRecDepth 24000
+
+namespace JsProof.Test262.StringSplitEval.Ordinary
+
+open Objects
+open PrimitiveHome (key)
+
+private def checked (s : String) : Option Bool := do
+  let .word "assert" :: .dot :: .word "sameValue" :: .lp ::
+      .text subject :: .dot :: .word "split" :: .lp :: rest ← lex (bytes s) | none
+  let (separator,.rp :: tail) ← selector rest | none
+  if let .named := separator then none else
+    let (k,other) ← match tail with
+      | .dot :: .word "length" :: .comma :: xs => some (Assign.lengthKey,xs)
+      | .lb :: .decimal n :: .rb :: .comma :: xs => some (Assign.indexKey n,xs)
+      | _ => none
+    let (expected,[.rp,.semi]) ← value other | none
+    let (i,h) ← run [] ⟨subject,separator,.undef⟩
+    return RegExpExecArguments.read h i k expected
+
+theorem capture : checked r#"assert.sameValue('pxr'.split(/(x)/)[1], 'x');"# = some true := by kernel_rfl
+theorem look : checked r#"assert.sameValue('kvk'.split(/(?=k)/)[1], 'k');"# = some true := by kernel_rfl
+theorem star : checked r#"assert.sameValue('pxr'.split(/x*?/).length, 3);"# = some true := by kernel_rfl
+theorem absent : checked r#"assert.sameValue('pq'.split(/(z)?/)[1], undefined);"# = some true := by kernel_rfl
+theorem plain : checked r#"assert.sameValue('pxr'.split('x')[1], 'r');"# = some true := by kernel_rfl
+theorem number : checked r#"assert.sameValue('p1r'.split(1)[0], 'p');"# = some true := by kernel_rfl
+
+#print axioms JsProof.Test262.StringSplitEval.Ordinary.capture
+#print axioms JsProof.Test262.StringSplitEval.Ordinary.look
+#print axioms JsProof.Test262.StringSplitEval.Ordinary.star
+#print axioms JsProof.Test262.StringSplitEval.Ordinary.absent
+#print axioms JsProof.Test262.StringSplitEval.Ordinary.plain
+#print axioms JsProof.Test262.StringSplitEval.Ordinary.number
+
+end JsProof.Test262.StringSplitEval.Ordinary
