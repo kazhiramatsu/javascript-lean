@@ -5532,8 +5532,11 @@ const modules = [
   "Test262RegExpDirectionalSyntax", "Test262RegExpDirectionalPattern",
   "Test262RegExpDirectionalRealm", "Test262RegExpDirectionalCall", "Test262RegExpDirectionalRun",
   "Test262RegExpDirectionalRead", "Test262RegExpDirectional",
+  "Test262GlobalBridgeGate", "Test262GlobalBridgeBatch", "Test262GlobalBridgeSetup",
+  "Test262GlobalBridgeCases", "Test262GlobalBridge",
 ];
 const checks = [
+  "Test262GlobalBridgeTests",
   "Test262RegExpDirectionalAudit", "Test262RegExpDirectionalBoundary",
   "Test262RegExpDirectionalOrdinary", "Test262RegExpDirectionalWrong",
   "Test262GlobalLayerTests",
@@ -8309,6 +8312,7 @@ const profiles = {
   globalTopStrict: { phase: "positive", template: "GlobalTopStrict" },
   globalLayer: { phase: "positive", template: "GlobalLayer" },
   globalLayerSloppy: { phase: "positive", template: "GlobalLayerSloppy" },
+  globalBridge: { phase: "positive", template: "GlobalBridge" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -14047,6 +14051,7 @@ export function selectorFor(kind) {
   if (["commentUnits","commentUnitsHex"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalTop","globalTopSloppy","globalTopStrict"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalLayer","globalLayerSloppy"].includes(kind)) return "test262/SuggestScalar.lean";
+  if (["globalBridge"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";
