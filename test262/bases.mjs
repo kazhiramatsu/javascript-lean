@@ -349,6 +349,7 @@ const groups = {
   ReplayTemporalMonthCap: ["TemporalMonthCap"],
   ReplayTemporalMonthExclusion: ["TemporalMonthExclusion"],
   ReplayTemporalEraValidation: ["TemporalEraValidation"],
+  ReplayTemporalInlineOptions: ["TemporalInlineOptions","TemporalInlineOptionsHelper"],
   ReplayTemporalPrecision: ["TemporalPrecision","TemporalPrecisionHelper","TemporalPrecisionCompare"],
   ReplayGlobalVisibility: ["GlobalVisibility","GlobalVisibilityEval"],
   ReplayIteratorZipBasic: ["IteratorZipBasic"],

@@ -54816,5 +54816,28 @@
   ],
   "regExpPrototypeForeign": [
     "test/staging/sm/RegExp/prototype-different-global.js"
+  ],
+  "temporalInlineOptions": [
+    "test/built-ins/Temporal/Duration/compare/options-object.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/toZonedDateTime/options-object.js",
+    "test/built-ins/Temporal/ZonedDateTime/from/options-object.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/add/options-object.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/subtract/options-object.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/with/options-object.js"
+  ],
+  "temporalInlineOptionsHelper": [
+    "test/built-ins/Temporal/PlainDate/from/options-object.js",
+    "test/built-ins/Temporal/PlainDate/prototype/add/options-object.js",
+    "test/built-ins/Temporal/PlainDate/prototype/subtract/options-object.js",
+    "test/built-ins/Temporal/PlainDate/prototype/with/options-object.js",
+    "test/built-ins/Temporal/PlainDateTime/from/options-object.js",
+    "test/built-ins/Temporal/PlainMonthDay/from/options-object.js",
+    "test/built-ins/Temporal/PlainMonthDay/prototype/with/options-object.js",
+    "test/built-ins/Temporal/PlainTime/from/options-object.js",
+    "test/built-ins/Temporal/PlainTime/prototype/with/options-object.js",
+    "test/built-ins/Temporal/PlainYearMonth/from/options-object.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/add/options-object.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/subtract/options-object.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/with/options-object.js"
   ]
 }

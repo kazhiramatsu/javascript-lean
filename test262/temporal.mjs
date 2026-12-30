@@ -89,6 +89,7 @@ import { monthReferenceSite, observeMonthReference } from "./temporal-month-refe
 import { monthCapSite, observeMonthCap } from "./temporal-month-cap.mjs";
 import { monthExclusionSite, observeMonthExclusion } from "./temporal-month-exclusion.mjs";
 import { eraValidationSite, observeEraValidation, emptyEraConflict, validateEmptyEra, observeEmptyEraConflict } from "./temporal-era-validation.mjs";
+import { inlineOptionsSite, observeInlineOptions } from "./temporal-inline-options.mjs";
 import { precisionSite, observePrecision } from "./temporal-precision.mjs";
 import { durationOperandSite, observeDurationOperand } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite, observeFractionalFields } from "./temporal-fractional-fields.mjs";
@@ -205,6 +206,8 @@ const profiles = {
   temporalMonthCap: ["temporalHelpers.js"],
   temporalMonthExclusion: [],
   temporalEraValidation: [],
+  temporalInlineOptionsHelper: ["temporalHelpers.js"],
+  temporalInlineOptions: [],
   temporalPrecision: [],
   temporalPrecisionHelper: ["temporalHelpers.js"],
   temporalPrecisionCompare: ["compareArray.js","temporalHelpers.js"],
@@ -524,6 +527,10 @@ export function temporalMetadata(row,profile) {
   } else if (eraValidationSite(path) || profile === "temporalEraValidation") {
     const site = eraValidationSite(path);
     if (emptyEraConflict(path)) validateEmptyEra(row,profile);
+    assert.equal(site?.profile,profile,path);
+    assert.deepEqual(row.features,site.features,path);
+  } else if (inlineOptionsSite(path) || profile === "temporalInlineOptions" || profile === "temporalInlineOptionsHelper") {
+    const site = inlineOptionsSite(path);
     assert.equal(site?.profile,profile,path);
     assert.deepEqual(row.features,site.features,path);
   } else if (precisionSite(path) || profile === "temporalPrecisionCompare" || profile === "temporalPrecision" || profile === "temporalPrecisionHelper") {
@@ -956,6 +963,7 @@ if (process.argv[1] === entry) {
           if (item.profile === "temporalMonthCap") observeMonthCap(row,script,initialized(row));
           if (item.profile === "temporalMonthExclusion") observeMonthExclusion(row,script,initialized(row));
           if (item.profile === "temporalEraValidation") observeEraValidation(row,script,initialized(row));
+          if (item.profile === "temporalInlineOptions" || item.profile === "temporalInlineOptionsHelper") observeInlineOptions(row,script,initialized(row));
           if (item.profile === "temporalUnitOrder") observeUnitOrder(row,script,initialized(row));
           if (["temporalPrecision","temporalPrecisionHelper","temporalPrecisionCompare"].includes(item.profile))
             observePrecision(row,script,initialized(row));
