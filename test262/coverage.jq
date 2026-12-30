@@ -1309,6 +1309,8 @@ def regularExpressionsAndScopes:
   and .profiles.smBreak.files >= 1 and .profiles.smBreak.variants == 2 * .profiles.smBreak.files
   and .profiles.smClose.files >= 1 and .profiles.smClose.variants == 2 * .profiles.smClose.files
   and .profiles.smPromiseMeta.files >= 2 and .profiles.smPromiseMeta.variants == 2 * .profiles.smPromiseMeta.files
+  and .profiles.smPromiseReaction.files >= 3 and .profiles.smPromiseReaction.variants == 2 * .profiles.smPromiseReaction.files
+  and .profiles.smPromiseGetV.files >= 1 and .profiles.smPromiseGetV.variants == .profiles.smPromiseGetV.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -1588,6 +1590,7 @@ def functionsAndEnvironments:
   and .profiles.intlSanctioned.files >= 1 and .profiles.intlSanctioned.variants == 2 * .profiles.intlSanctioned.files
   and .profiles.intlSanctionedFormat.files >= 1 and .profiles.intlSanctionedFormat.variants == 2 * .profiles.intlSanctionedFormat.files
   and .profiles.intlCurrencyBase.files >= 2 and .profiles.intlCurrencyBase.variants == 2 * .profiles.intlCurrencyBase.files
+  and .profiles.intlNumericAbrupt.files >= 3 and .profiles.intlNumericAbrupt.variants == 2 * .profiles.intlNumericAbrupt.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files
@@ -2047,6 +2050,7 @@ def callbacksAndDescriptors:
   and .profiles.stringIteratorForeign.files >= 1 and .profiles.stringIteratorForeign.variants == 2 * .profiles.stringIteratorForeign.files
   and .profiles.stringPointApply.files >= 1 and .profiles.stringPointApply.variants == 2 * .profiles.stringPointApply.files
   and .profiles.regExpPrototypeForeign.files >= 1 and .profiles.regExpPrototypeForeign.variants == 2 * .profiles.regExpPrototypeForeign.files
+  and .profiles.regExpPrototypeSurface.files >= 1 and .profiles.regExpPrototypeSurface.variants == 2 * .profiles.regExpPrototypeSurface.files
   and .profiles.descriptorFlow.files >= 18 and .profiles.descriptorFlow.variants == 2 * .profiles.descriptorFlow.files
   and .profiles.descriptorFlowHelper.files >= 14 and .profiles.descriptorFlowHelper.variants == 2 * .profiles.descriptorFlowHelper.files
   and .profiles.statementPair.files >= 32 and .profiles.statementPair.variants == 2 * .profiles.statementPair.files
