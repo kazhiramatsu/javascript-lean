@@ -239,6 +239,10 @@ export function markdown(summary, series, pages) {
       "**" + format(summary.negativeIndexPowers.files) + " file** (" + format(summary.negativeIndexPowers.variants) +
       " variants) checks negative lastIndex with exact Math.pow at (2, 32) and (2, 40). Both values are checked in the test realm.", "",
     ] : []),
+    ...(summary.durationHourWidth?.files ? [
+      "**" + format(summary.durationHourWidth.files) + " file** (" + format(summary.durationHourWidth.variants) +
+      " variants) assumes stable default locale data without forced two-digit hours. Both modes check the hour width before running.", "",
+    ] : []),
     ...(summary.numeralData?.files ? [
       "**" + format(summary.numeralData.files) + " files** (" + format(summary.numeralData.variants) +
       " variants) assume [English numbering data](../../test262/README.md#english-numbering-data). " +
