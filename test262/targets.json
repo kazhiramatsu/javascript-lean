@@ -51696,5 +51696,44 @@
   "stringReplaceConstruct": [
     "test/built-ins/String/prototype/replace/S15.5.4.11_A1_T5.js",
     "test/built-ins/String/prototype/replace/S15.5.4.11_A1_T6.js"
+  ],
+  "temporalOptional": [
+    "test/built-ins/Temporal/Duration/compare/argument-propertybag-optional-properties.js",
+    "test/built-ins/Temporal/Instant/prototype/add/argument-propertybag-optional-properties.js",
+    "test/built-ins/Temporal/Instant/prototype/subtract/argument-propertybag-optional-properties.js",
+    "test/built-ins/Temporal/PlainDate/prototype/add/argument-propertybag-optional-properties.js",
+    "test/built-ins/Temporal/PlainDate/prototype/subtract/argument-propertybag-optional-properties.js",
+    "test/built-ins/Temporal/PlainDate/prototype/toPlainDateTime/argument-propertybag-optional-properties.js",
+    "test/built-ins/Temporal/PlainDate/prototype/toZonedDateTime/argument-propertybag-optional-properties.js",
+    "test/built-ins/Temporal/PlainDateTime/compare/argument-propertybag-optional-properties.js",
+    "test/built-ins/Temporal/PlainDateTime/from/argument-propertybag-optional-properties.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/add/argument-propertybag-optional-properties.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/equals/argument-propertybag-optional-properties.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/subtract/argument-propertybag-optional-properties.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/withPlainTime/argument-propertybag-optional-properties.js",
+    "test/built-ins/Temporal/PlainTime/compare/argument-propertybag-optional-properties.js",
+    "test/built-ins/Temporal/PlainTime/from/argument-propertybag-optional-properties.js",
+    "test/built-ins/Temporal/PlainTime/prototype/add/argument-propertybag-optional-properties.js",
+    "test/built-ins/Temporal/PlainTime/prototype/equals/argument-propertybag-optional-properties.js",
+    "test/built-ins/Temporal/PlainTime/prototype/subtract/argument-propertybag-optional-properties.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/add/argument-propertybag-optional-properties.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/subtract/argument-propertybag-optional-properties.js",
+    "test/built-ins/Temporal/ZonedDateTime/compare/argument-propertybag-optional-properties.js",
+    "test/built-ins/Temporal/ZonedDateTime/from/argument-propertybag-optional-properties.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/add/argument-propertybag-optional-properties.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/equals/argument-propertybag-optional-properties.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/subtract/argument-propertybag-optional-properties.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/withPlainTime/argument-propertybag-optional-properties.js"
+  ],
+  "temporalOptionalHelper": [
+    "test/built-ins/Temporal/Duration/from/argument-propertybag-optional-properties.js",
+    "test/built-ins/Temporal/Duration/prototype/add/argument-propertybag-optional-properties.js",
+    "test/built-ins/Temporal/Duration/prototype/subtract/argument-propertybag-optional-properties.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/since/argument-propertybag-optional-properties.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/until/argument-propertybag-optional-properties.js",
+    "test/built-ins/Temporal/PlainTime/prototype/since/argument-propertybag-optional-properties.js",
+    "test/built-ins/Temporal/PlainTime/prototype/until/argument-propertybag-optional-properties.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/since/argument-propertybag-optional-properties.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/until/argument-propertybag-optional-properties.js"
   ]
 }

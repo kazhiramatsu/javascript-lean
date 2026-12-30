@@ -719,6 +719,8 @@ def classesAndIterators:
   and .profiles.temporalEpochHelper.files >= 16 and .profiles.temporalEpochHelper.variants == 2 * .profiles.temporalEpochHelper.files
   and .profiles.temporalDisplay.files >= 15 and .profiles.temporalDisplay.variants == 2 * .profiles.temporalDisplay.files
   and .profiles.temporalDisplayHelper.files >= 4 and .profiles.temporalDisplayHelper.variants == 2 * .profiles.temporalDisplayHelper.files
+  and .profiles.temporalOptional.files >= 26 and .profiles.temporalOptional.variants == 2 * .profiles.temporalOptional.files
+  and .profiles.temporalOptionalHelper.files >= 9 and .profiles.temporalOptionalHelper.variants == 2 * .profiles.temporalOptionalHelper.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
   and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
   and .profiles.temporalPrecisionHelper.files >= 111 and .profiles.temporalPrecisionHelper.variants == 2 * .profiles.temporalPrecisionHelper.files

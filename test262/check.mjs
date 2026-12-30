@@ -67,6 +67,7 @@ import { leapSite } from "./temporal-leap.mjs";
 import { fastSite } from "./temporal-fast.mjs";
 import { epochSite } from "./temporal-epoch-conversion.mjs";
 import { displaySite } from "./temporal-display.mjs";
+import { optionalSite } from "./temporal-optional.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -5312,8 +5313,13 @@ const modules = [
   "Test262PromiseDictionaryResolverRead", "Test262PromiseDictionaryResolverGetter",
   "Test262PromiseDictionaryResolverReturned", "Test262PromiseDictionaryResolverRun",
   "Test262PromiseDictionaryResolver",
+  "Test262TemporalOptionalFields", "Test262TemporalOptionalCompute",
+  "Test262TemporalOptionalReadArg", "Test262TemporalOptionalCall", "Test262TemporalOptionalRealm",
+  "Test262TemporalOptionalObserve", "Test262TemporalOptionalProgram",
+  "Test262TemporalOptionalRead", "Test262TemporalOptional",
 ];
 const checks = [
+  "Test262TemporalOptionalTests",
   "Test262PromiseDictionaryResolverTests",
   "Test262StringReplaceConstructAudit", "Test262StringReplaceConstructBoundary",
   "Test262StringReplaceConstructOrdinary", "Test262StringReplaceConstructWrong",
@@ -8605,6 +8611,8 @@ const profiles = {
   temporalEpoch: { phase: "positive", template: "TemporalEpoch" },
   temporalDisplayHelper: { phase: "positive", template: "TemporalDisplayHelper", includes: ["temporalHelpers.js"] },
   temporalDisplay: { phase: "positive", template: "TemporalDisplay" },
+  temporalOptionalHelper: { phase: "positive", template: "TemporalOptionalHelper", includes: ["temporalHelpers.js"] },
+  temporalOptional: { phase: "positive", template: "TemporalOptional" },
   temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
   temporalPrecisionCompare: { phase: "positive", template: "TemporalPrecisionCompare", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
@@ -13249,6 +13257,7 @@ export function selectorFor(kind) {
   if (kind === "temporalFast") return "test262/SuggestPrecision.lean";
   if (kind === "temporalEpoch" || kind === "temporalEpochHelper") return "test262/SuggestPrecision.lean";
   if (kind === "temporalDisplay" || kind === "temporalDisplayHelper") return "test262/SuggestPrecision.lean";
+  if (kind === "temporalOptional" || kind === "temporalOptionalHelper") return "test262/SuggestPrecision.lean";
   if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPrecisionCompare" || kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
@@ -15524,6 +15533,12 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     }
     if (displaySite(row.path)) {
       const {profile} = displaySite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (optionalSite(row.path)) {
+      const {profile} = optionalSite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;
