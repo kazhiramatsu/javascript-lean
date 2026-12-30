@@ -5967,8 +5967,13 @@ const modules = [
   "Test262IntlDecimalRoundRun", "Test262IntlDecimalRound",
   "Test262OperatorEvalStore", "Test262OperatorEvalRun", "Test262OperatorEvalLaws",
   "Test262OperatorEvalRead", "Test262OperatorEval",
+  "Test262RegExpExecMatrixRealm", "Test262RegExpExecMatrixSetup", "Test262RegExpExecMatrixBranch",
+  "Test262RegExpExecMatrixExecution", "Test262RegExpExecMatrixLoop", "Test262RegExpExecMatrixRead",
+  "Test262RegExpExecMatrix",
 ];
 const checks = [
+  "Test262RegExpExecMatrixAudit", "Test262RegExpExecMatrixBoundary",
+  "Test262RegExpExecMatrixOrdinary", "Test262RegExpExecMatrixWrong",
   "Test262OperatorEvalTests",
   "Test262IntlDecimalRoundTests",
   "Test262OperatorHooksTests",
@@ -10572,6 +10577,7 @@ const profiles = {
   regExpLiveCursor: { phase: "positive", template: "RegExpLiveCursor" },
   regExpFlagHook: { phase: "positive", template: "RegExpFlagHook" },
   regExpStickyChain: { phase: "positive", template: "RegExpStickyChain" },
+  regExpExecMatrix: { phase: "positive", template: "RegExpExecMatrix" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   tailPositionStrict: { phase: "positive", template: "TailPositionStrict", includes: ["tcoHelper.js"] },
@@ -12030,6 +12036,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/staging/sm/RegExp/lastIndex-exec.js","regExpExecMatrix"],
   ["test/staging/sm/RegExp/replace-sticky-lastIndex.js","regExpStickyChain"],
   ["test/staging/sm/RegExp/replace-sticky.js","regExpStickyChain"],
   ["test/staging/sm/RegExp/replace-local-tolength-lastindex.js","regExpFlagHook"],
@@ -12647,6 +12654,7 @@ const integrityTargets = new Map([
 ]);
 const integrityProfiles = new Set(integrityTargets.values());
 const patternFeatures = new Map([
+  ["regExpExecMatrix",[]],
   ["regExpStickyChain",[]],
   ["regExpFlagHook",[]],
   ["regExpLiveCursor",[]],

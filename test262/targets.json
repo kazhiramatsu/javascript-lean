@@ -30664,6 +30664,7 @@
     "test/language/expressions/addition/S11.6.1_A2.1_T2.js",
     "test/language/expressions/addition/S11.6.1_A2.1_T3.js",
     "test/language/expressions/addition/S11.6.1_A2.2_T1.js",
+    "test/language/expressions/addition/S11.6.1_A2.2_T3.js",
     "test/language/expressions/addition/S11.6.1_A2.3_T1.js",
     "test/language/expressions/addition/S11.6.1_A2.4_T1.js",
     "test/language/expressions/addition/S11.6.1_A2.4_T2.js",
@@ -31309,6 +31310,8 @@
     "test/language/expressions/left-shift/S11.7.1_A2.4_T4.js",
     "test/language/expressions/less-than-or-equal/S11.8.3_A2.4_T4.js",
     "test/language/expressions/less-than/S11.8.1_A2.4_T4.js",
+    "test/language/expressions/logical-and/S11.11.1_A2.4_T3.js",
+    "test/language/expressions/logical-or/S11.11.2_A2.4_T3.js",
     "test/language/expressions/modulus/S11.5.3_A2.4_T4.js",
     "test/language/expressions/multiplication/S11.5.1_A2.4_T4.js",
     "test/language/expressions/right-shift/S11.7.2_A2.4_T4.js",
@@ -53656,5 +53659,8 @@
     "test/language/expressions/concatenation/S9.8_A1_T2.js",
     "test/language/expressions/logical-not/S9.2_A1_T2.js",
     "test/language/expressions/unary-plus/S9.3_A1_T2.js"
+  ],
+  "regExpExecMatrix": [
+    "test/staging/sm/RegExp/lastIndex-exec.js"
   ]
 }

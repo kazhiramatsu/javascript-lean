@@ -444,8 +444,8 @@ def referencesAndGenerators:
   and .profiles.asyncForbidden.files >= 85 and .profiles.asyncForbidden.variants == .profiles.asyncForbidden.files
   and .profiles.classDefault.files >= 11 and .profiles.classDefault.variants == 2 * .profiles.classDefault.files
   and .profiles.stringMatchIterator.files >= 2 and .profiles.stringMatchIterator.variants == 2 * .profiles.stringMatchIterator.files
-  and .profiles.binary.files >= 636 and .profiles.binary.variants == 2 * .profiles.binary.files
-  and .profiles.binarySloppy.files >= 19 and .profiles.binarySloppy.variants == .profiles.binarySloppy.files
+  and .profiles.binary.files >= 637 and .profiles.binary.variants == 2 * .profiles.binary.files
+  and .profiles.binarySloppy.files >= 21 and .profiles.binarySloppy.variants == .profiles.binarySloppy.files
   and .profiles.stringReplacer.files >= 2 and .profiles.stringReplacer.variants == 2 * .profiles.stringReplacer.files
   and .profiles.classSuper.files >= 8 and .profiles.classSuper.variants == 2 * .profiles.classSuper.files
   and .profiles.operatorGroups.files >= 39 and .profiles.operatorGroups.variants == 2 * .profiles.operatorGroups.files
@@ -1754,6 +1754,7 @@ def callbacksAndDescriptors:
   and .profiles.regExpLiveCursor.files >= 2 and .profiles.regExpLiveCursor.variants == 2 * .profiles.regExpLiveCursor.files
   and .profiles.regExpFlagHook.files >= 1 and .profiles.regExpFlagHook.variants == 2 * .profiles.regExpFlagHook.files
   and .profiles.regExpStickyChain.files >= 2 and .profiles.regExpStickyChain.variants == 2 * .profiles.regExpStickyChain.files
+  and .profiles.regExpExecMatrix.files >= 1 and .profiles.regExpExecMatrix.variants == 2 * .profiles.regExpExecMatrix.files
   and .profiles.descriptorFlow.files >= 18 and .profiles.descriptorFlow.variants == 2 * .profiles.descriptorFlow.files
   and .profiles.descriptorFlowHelper.files >= 14 and .profiles.descriptorFlowHelper.variants == 2 * .profiles.descriptorFlowHelper.files
   and .profiles.statementPair.files >= 32 and .profiles.statementPair.variants == 2 * .profiles.statementPair.files
@@ -3145,7 +3146,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 13871 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 13883 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1
