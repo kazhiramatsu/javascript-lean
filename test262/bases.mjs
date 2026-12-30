@@ -255,6 +255,7 @@ const groups = {
   ReplayShadowEval: ["ShadowEval","ShadowEvalOther"],
   ReplayPromiseDictionaryElements: ["PromiseDictionaryElements"],
   ReplayPromiseDictionaryCallbacks: ["PromiseDictionaryCallbacks"],
+  ReplayShadowWrap: ["ShadowWrap","ShadowWrapProperty"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],

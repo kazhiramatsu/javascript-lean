@@ -942,6 +942,8 @@ def regularExpressionsAndScopes:
   and .profiles.shadowGateCtor.files >= 2 and .profiles.shadowGateCtor.variants == 2 * .profiles.shadowGateCtor.files
   and .profiles.shadowEval.files >= 4 and .profiles.shadowEval.variants == 2 * .profiles.shadowEval.files
   and .profiles.shadowEvalOther.files >= 1 and .profiles.shadowEvalOther.variants == 2 * .profiles.shadowEvalOther.files
+  and .profiles.shadowWrap.files >= 4 and .profiles.shadowWrap.variants == 2 * .profiles.shadowWrap.files
+  and .profiles.shadowWrapProperty.files >= 2 and .profiles.shadowWrapProperty.variants == 2 * .profiles.shadowWrapProperty.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files

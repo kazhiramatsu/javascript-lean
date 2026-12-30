@@ -7,6 +7,7 @@ import { scriptContext } from "./realm.mjs";
 import { sha256 } from "./inventory.mjs";
 import { shadowBase } from "./shadow-base.mjs";
 import { shadowGate } from "./shadow-gate.mjs";
+import { shadowWrap } from "./shadow-wrap.mjs";
 import { shadowEval } from "./shadow-eval.mjs";
 
 // TC39 ShadowRealm, Stage 2.7 (2025-02-10). Only the child enables V8's flag.
@@ -14,7 +15,7 @@ export const shadowFlag = "--harmony-shadow-realm";
 export const shadowNode = "v25.2.1";
 const flags = [shadowFlag,"--unhandled-rejections=strict"];
 const entry = fileURLToPath(import.meta.url);
-const families = [shadowBase,shadowGate,shadowEval];
+const families = [shadowBase,shadowGate,shadowEval,shadowWrap];
 const registry = new Map();
 for (const family of families) {
   for (const [path,record] of family.cases) {

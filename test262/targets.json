@@ -51681,5 +51681,15 @@
     "test/built-ins/String/prototype/replace/S15.5.4.11_A1_T4.js",
     "test/built-ins/String/prototype/replace/S15.5.4.11_A1_T7.js",
     "test/built-ins/String/prototype/replace/S15.5.4.11_A1_T9.js"
+  ],
+  "shadowWrap": [
+    "test/built-ins/ShadowRealm/WrappedFunction/length-throws-typeerror.js",
+    "test/built-ins/ShadowRealm/WrappedFunction/name-throws-typeerror.js",
+    "test/built-ins/ShadowRealm/WrappedFunction/throws-typeerror-on-revoked-proxy.js",
+    "test/built-ins/ShadowRealm/prototype/evaluate/throws-typeerror-wrap-throwing.js"
+  ],
+  "shadowWrapProperty": [
+    "test/built-ins/ShadowRealm/WrappedFunction/length.js",
+    "test/built-ins/ShadowRealm/WrappedFunction/name.js"
   ]
 }
