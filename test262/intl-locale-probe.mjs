@@ -70,9 +70,21 @@ export function localeProbeCapabilities() {
     });
   }
   const collations = {};
-  for (const tag of ["de-u-co-phonebk","de","zh-u-co-pinyin"]) {
-    collations[tag] = [undefined,"pinyin","phonebk","invalid"].map(collation =>
+  for (const tag of ["de-u-co-phonebk","en-u-co-phonebk","de","en","zh-u-co-pinyin"]) {
+    collations[tag] = [undefined,"pinyin","phonebk","invalid","eor"].map(collation =>
       attempt(() => new Intl.Collator(tag,{collation}).resolvedOptions()));
   }
-  return {directions,vars,order,all,collections,french,reductions,collations};
+  const keywords = {};
+  for (const [field,code,values] of [
+    ["numeric","kn",[true,false]], ["caseFirst","kf",["upper","lower","false"]]
+  ]) {
+    for (const value of [undefined,...values]) {
+      const tag = value === undefined ? "en" : "en-u-"+code+"-"+value;
+      keywords[field+" "+tag] = values.map(v => attempt(() => {
+        const resolved = new Intl.Collator(tag,{[field]:v}).resolvedOptions();
+        return [resolved.locale,resolved[field]];
+      }));
+    }
+  }
+  return {directions,vars,order,all,collections,french,reductions,collations,keywords};
 }
