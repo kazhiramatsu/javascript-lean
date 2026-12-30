@@ -223,6 +223,7 @@ const groups = {
   ReplayTemporalTimeRetry: ["TemporalTimeRetry","TemporalTimeRetryHelper"],
   ReplayTemporalTransfer: ["TemporalTransfer"],
   ReplayTemporalZoneBag: ["TemporalZoneBag"],
+  ReplayTemporalTimeDesignator: ["TemporalTimeDesignator","TemporalTimeDesignatorHelper"],
   ReplayTemporalPrecision: ["TemporalPrecision","TemporalPrecisionHelper","TemporalPrecisionCompare"],
   ReplayGlobalVisibility: ["GlobalVisibility","GlobalVisibilityEval"],
   ReplayIteratorZipBasic: ["IteratorZipBasic"],

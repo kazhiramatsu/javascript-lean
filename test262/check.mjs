@@ -74,6 +74,7 @@ import { targetSite } from "./temporal-target.mjs";
 import { timeRetrySite } from "./temporal-time-retry.mjs";
 import { transferSite } from "./temporal-transfer.mjs";
 import { zoneBagSite } from "./temporal-zone-bag.mjs";
+import { timeDesignatorSite } from "./temporal-time-designator.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -5461,8 +5462,14 @@ const modules = [
   "ObjectIntlRecord", "ObjectIntlRecordRead", "ObjectIntlRows", "Test262IntlDisplayRealm",
   "Test262IntlDisplaySyntax", "Test262IntlDisplayRead", "Test262IntlDisplayRun",
   "Test262IntlDisplay",
+  "ObjectTemporalTimeDesignatorParse", "ObjectTemporalTimeDesignatorGrammar",
+  "ObjectTemporalTimeDesignatorClassify", "Test262TemporalTimeDesignatorSyntax",
+  "Test262TemporalTimeDesignatorCall", "Test262TemporalTimeDesignatorBindings",
+  "Test262TemporalTimeDesignatorRun", "Test262TemporalTimeDesignatorParser",
+  "Test262TemporalTimeDesignatorRead", "Test262TemporalTimeDesignator",
 ];
 const checks = [
+  "Test262TemporalTimeDesignatorTests",
   "Test262IntlDisplayTests",
   "Test262StringNumberSplitPowerAudit", "Test262StringNumberSplitPowerBoundary",
   "Test262StringNumberSplitPowerOrdinary", "Test262StringNumberSplitPowerWrong",
@@ -8855,6 +8862,8 @@ const profiles = {
   temporalTimeRetry: { phase: "positive", template: "TemporalTimeRetry" },
   temporalTransfer: { phase: "positive", template: "TemporalTransfer" },
   temporalZoneBag: { phase: "positive", template: "TemporalZoneBag" },
+  temporalTimeDesignatorHelper: { phase: "positive", template: "TemporalTimeDesignatorHelper", includes: ["temporalHelpers.js"] },
+  temporalTimeDesignator: { phase: "positive", template: "TemporalTimeDesignator" },
   temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
   temporalPrecisionCompare: { phase: "positive", template: "TemporalPrecisionCompare", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
@@ -13766,6 +13775,7 @@ export function selectorFor(kind) {
   if (kind === "temporalTimeRetry" || kind === "temporalTimeRetryHelper") return "test262/SuggestPrecision.lean";
   if (kind === "temporalTransfer") return "test262/SuggestPrecision.lean";
   if (kind === "temporalZoneBag") return "test262/SuggestPrecision.lean";
+  if (kind === "temporalTimeDesignator" || kind === "temporalTimeDesignatorHelper") return "test262/SuggestPrecision.lean";
   if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPrecisionCompare" || kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
@@ -16091,6 +16101,12 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     }
     if (zoneBagSite(row.path)) {
       const {profile} = zoneBagSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (timeDesignatorSite(row.path)) {
+      const {profile} = timeDesignatorSite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;
