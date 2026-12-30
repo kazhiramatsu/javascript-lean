@@ -5644,8 +5644,11 @@ const modules = [
   "Test262RegExpMatchDepthSize", "Test262RegExpMatchDepthPair", "Test262RegExpMatchDepthGroup",
   "Test262RegExpMatchDepthRun", "Test262RegExpMatchDepthTerms", "Test262RegExpMatchDepthQueries",
   "Test262RegExpMatchDepthRead", "Test262RegExpMatchDepth",
+  "Test262RestSubclassLoop", "Test262RestSubclassPush", "Test262RestSubclassState",
+  "Test262RestSubclassEffects", "Test262RestSubclass",
 ];
 const checks = [
+  "Test262RestSubclassTests",
   "Test262RegExpMatchDepthAudit", "Test262RegExpMatchDepthBoundary",
   "Test262RegExpMatchDepthOrdinary", "Test262RegExpMatchDepthWrong",
   "Test262IntlSupportedListsTests",
@@ -8476,6 +8479,7 @@ const profiles = {
   asyncTargetUnary: { phase: "positive", template: "AsyncTargetUnary", includes: ["asyncHelpers.js"] },
   restArguments: { phase: "positive", template: "RestArguments" },
   restCapture: { phase: "positive", template: "RestCapture", includes: ["compareArray.js"] },
+  restSubclass: { phase: "positive", template: "RestSubclass", includes: ["compareArray.js"] },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -14370,6 +14374,7 @@ export function selectorFor(kind) {
   if (kind === "targetSuper") return "test262/SuggestScalar.lean";
   if (kind === "restArguments") return "test262/SuggestScalar.lean";
   if (kind === "restCapture") return "test262/SuggestScalar.lean";
+  if (kind === "restSubclass") return "test262/SuggestScalar.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";

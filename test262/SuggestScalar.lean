@@ -64,6 +64,7 @@ import Test262TargetSuper
 import Test262AsyncTargetUnary
 import Test262RestArguments
 import Test262RestCapture
+import Test262RestSubclass
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -702,6 +703,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := RestCapture.lex body | none
     let p ← RestCapture.parse ts
     guard (RestCapture.approved p)
+    return kind
+  | ["restSubclass"] => do
+    guard (headerOK header)
+    let .ok ts := RestSubclass.lex body | none
+    let p ← RestSubclass.parse ts
+    guard (RestSubclass.approved p)
     return kind
   | _ => none
 
