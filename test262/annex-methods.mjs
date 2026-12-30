@@ -8,6 +8,8 @@ const date = /^Date\/prototype\/(?:(?:getYear|setYear)\/(?:length|name|not-a-con
 const global = /^(?:un)?escape\/(?:length|name)\.js$/;
 
 const legacyDate = new Map([
+  ["Date/prototype/getYear/nan.js","annexDateObject"],
+  ["Date/prototype/setYear/this-time-nan.js","annexDateObject"],
   ["Date/prototype/getYear/return-value.js","annexDateYear"],
   ["Date/prototype/setYear/this-time-valid.js","annexDateYear"],
   ["Date/prototype/setYear/time-clip.js","annexDateYear"],

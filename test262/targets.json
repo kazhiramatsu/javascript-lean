@@ -56116,5 +56116,13 @@
   ],
   "regExpGuarded": [
     "test/staging/sm/RegExp/regress-yarr-regexp.js"
+  ],
+  "smClassMembers": [
+    "test/staging/sm/class/methodName.js",
+    "test/staging/sm/class/methodsPrototype.js"
+  ],
+  "annexDateObject": [
+    "test/annexB/built-ins/Date/prototype/getYear/nan.js",
+    "test/annexB/built-ins/Date/prototype/setYear/this-time-nan.js"
   ]
 }

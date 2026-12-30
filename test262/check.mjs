@@ -189,6 +189,7 @@ import { bracedMetadata, bracedProfile, requireBracedPower, traceBraced } from "
 import { splitEvalMetadata, traceSplitEval } from "./string-split-eval.mjs";
 import { pointBulkMetadata, requirePointPower, tracePointBulk } from "./string-point-bulk.mjs";
 import { guardedMetadata, requireGuardedSpelling, traceGuarded } from "./regexp-guarded.mjs";
+import { annexDateObjectMetadata, requireAnnexObjectDate, traceAnnexObjectDate } from "./annex-date-object.mjs";
 import { forcedIndexMetadata, requireForcedPowers, traceForcedIndex } from "./regexp-forced-index.mjs";
 import { pastEndMetadata, requirePastPower, tracePastEnd } from "./regexp-past-end.mjs";
 import { negativeIndexMetadata, requireIndexPowers, traceNegativeIndex } from "./regexp-negative-index.mjs";
@@ -7407,8 +7408,16 @@ const modules = [
   "Test262RegExpGuardedRender", "Test262RegExpGuardedCreate", "Test262RegExpGuardedGuard",
   "Test262RegExpGuardedRun", "Test262RegExpGuardedRead", "Test262RegExpGuardedChain",
   "Test262RegExpGuarded",
+  "Test262SmClassMembersSyntax", "Test262SmClassMembersInstall", "Test262SmClassMembersRead",
+  "Test262SmClassMembersQuery", "Test262SmClassMembersNames", "Test262SmClassMembersLoop",
+  "Test262SmClassMembers",
+  "Test262AnnexDateObjectRealm", "Test262AnnexDateObjectRun", "Test262AnnexDateObjectRead",
+  "Test262AnnexDateObject",
 ];
 const checks = [
+  "Test262AnnexDateObjectAudit", "Test262AnnexDateObjectOrdinary", "Test262AnnexDateObjectWrong",
+  "Test262AnnexDateObjectBoundary", "Test262AnnexDateObjectWitnesses",
+  "Test262SmClassMembersTests",
   "Test262RegExpGuardedAudit", "Test262RegExpGuardedOrdinary", "Test262RegExpGuardedWrong",
   "Test262RegExpGuardedBoundary",
   "Test262IntlLocaleVariantsTests",
@@ -11095,6 +11104,7 @@ const profiles = {
   smSuperEval: { phase: "positive", template: "SmSuperEval" },
   smSuperDepth: { phase: "positive", template: "SmSuperDepth" },
   smSuperProxyChain: { phase: "positive", template: "SmSuperProxyChain" },
+  smClassMembers: { phase: "positive", template: "SmClassMembers" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -11149,6 +11159,7 @@ const profiles = {
   keyedResume: { phase: "positive", template: "KeyedResume" },
   keyedResumeMetadata: { phase: "positive", template: "KeyedResumeMetadata", includes: ["propertyHelper.js"] },
   annexAlias: { phase: "positive", template: "AnnexAlias" },
+  annexDateObject: { phase: "positive", template: "AnnexDateObject" },
   annexDateYear: { phase: "positive", template: "AnnexDateYear" },
   annexDateHook: { phase: "positive", template: "AnnexDateHook" },
   annexDateThrow: { phase: "positive", template: "AnnexDateThrow" },
@@ -16000,6 +16011,7 @@ export function route(row, profile) {
   if (profile === "smSuperOrder" || row.path === superOrderPath) return validateSuperOrder(row,profile);
   if (row.path === casePlanePath || profile === "stringCasePlane") return casePlaneMetadata(row,profile);
   if (localeCaseProfile(profile) || profile === "stringLocaleUnicode" || localeCaseSite(row.path)) return localeCaseMetadata(row,profile);
+  if (profile === "annexDateObject" || annexMethod(row.path) === "annexDateObject") return annexDateObjectMetadata(row,profile);
   if (profile === "annexCallTarget" || annexMethod(row.path) === "annexCallTarget") return validateAnnexMethod(row,profile);
   if (profile === "annexDynamicComment" || profile === "annexHtml" || profile === "annexAlias" ||
       ["annexDateBrand","annexDateYear","annexDateHook","annexDateThrow"].includes(profile)) validateAnnexMethod(row,profile);
@@ -17251,7 +17263,7 @@ export function observe({ row, source, profile }, harness) {
   if (profile === "dateConstantUse" || profile === "intlDateEdge") dateConstants(harness);
   if (profile === "dateRelative") relativeDate(harness);
   if ((profile === "datePattern" && row.path.includes("/toDateString/")) ||
-      ["annexDateYear", "annexDateHook", "dateRoundTrip", "datePatternZone", "dateDisplayYear", "dateDisplayYearZone", "dateReduced", "dateLocalISO", "dateISO", "dateSetGrid", "dateFieldLog", "datePrecision", "dateRelative", "dateConstantUse", "dateAppearance", "dateObjectIdentity", "dateGetter", "dateMutation", "dateSetter", "dateClip", "dateFailure", "dateValue", "dateOrder", "dateOrderArray"].includes(profile)) {
+      ["annexDateObject", "annexDateYear", "annexDateHook", "dateRoundTrip", "datePatternZone", "dateDisplayYear", "dateDisplayYearZone", "dateReduced", "dateLocalISO", "dateISO", "dateSetGrid", "dateFieldLog", "datePrecision", "dateRelative", "dateConstantUse", "dateAppearance", "dateObjectIdentity", "dateGetter", "dateMutation", "dateSetter", "dateClip", "dateFailure", "dateValue", "dateOrder", "dateOrderArray"].includes(profile)) {
     assert.equal(Intl.DateTimeFormat("en").resolvedOptions().timeZone, "UTC", "Date proofs require TZ=UTC");
   }
   if (profile === "datePatternZone") requireDateZonePattern(row.path);
@@ -17544,6 +17556,7 @@ export function observe({ row, source, profile }, harness) {
         if (bracedProfile(profile)) requireBracedPower(ctx,row.path);
         if (profile === "stringPointBulk") requirePointPower(ctx);
         if (profile === "regExpGuarded") requireGuardedSpelling(ctx);
+        if (profile === "annexDateObject") requireAnnexObjectDate(ctx);
         if (profile === "regExpForcedIndex") requireForcedPowers(ctx);
         if (profile === "regExpPastEnd") requirePastPower(ctx);
         if (profile === "regExpNegativeIndex") requireIndexPowers(ctx);
@@ -17606,6 +17619,10 @@ export function observe({ row, source, profile }, harness) {
         if (profile === "regExpGuarded") {
           assert.equal(result,undefined,row.path);
           traceGuarded(realm(row,harness),script);
+        }
+        if (profile === "annexDateObject") {
+          assert.equal(result,undefined,row.path);
+          traceAnnexObjectDate(realm(row,harness),script,row.path);
         }
         if (profile === "regExpForcedIndex") {
           assert.equal(result,undefined,row.path);
@@ -19917,6 +19934,7 @@ export function selectorFor(kind) {
   if (kind === "smSuperEval") return "test262/SuggestSm.lean";
   if (kind === "smSuperDepth") return "test262/SuggestSm.lean";
   if (kind === "smSuperProxyChain") return "test262/SuggestSm.lean";
+  if (kind === "smClassMembers") return "test262/SuggestSm.lean";
   if (kind === "smClassEval") return "test262/SuggestSm.lean";
   if (kind === "smClassArrow") return "test262/SuggestSm.lean";
   if (kind === "smClassStash") return "test262/SuggestSm.lean";
@@ -20023,7 +20041,7 @@ export function selectorFor(kind) {
   if (kind === "annexCallTarget") return "test262/SuggestAnnexMethods.lean";
   if (kind === "annexDynamicComment" || kind === "annexHtml") return "test262/SuggestAnnexMethods.lean";
   if (localeCaseProfile(kind) || kind === "stringLocaleUnicode") return "test262/SuggestStringLocale.lean";
-  if (["annexAlias","annexDateBrand","annexDateYear","annexDateHook","annexDateThrow",
+  if (["annexDateObject","annexAlias","annexDateBrand","annexDateYear","annexDateHook","annexDateThrow",
        "annexMethods","annexConstructors"].includes(kind)) return "test262/SuggestAnnexMethods.lean";
   if (kind === "temporalDurationStringHelper" || kind === "temporalDurationString" || kind === "temporalDurationLimit" || kind === "temporalDurationOperandHelper" || kind === "temporalDurationOperand" || kind === "temporalDurationInfinity" || kind === "temporalFraction" || kind === "temporalDurationReject" || kind === "temporalRejectLoop" || kind === "temporalFuture" || kind === "temporalAlias" || kind === "temporalFault" || kind === "temporalYearTable" || kind === "temporalSpan" || kind === "temporalCycle" || kind === "temporalOrdinal") return "test262/SuggestCivil.lean";
   if (distanceProfiles.has(kind) || moveProfiles.has(kind) || kind === "temporalBoundary" || kind === "temporalChain" || kind === "temporalSeries" || kind === "temporalEnd" || kind === "temporalDay" || kind === "temporalMerge") return "test262/SuggestCivil.lean";
