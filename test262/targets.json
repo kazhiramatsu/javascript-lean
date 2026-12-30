@@ -54730,5 +54730,16 @@
     "test/staging/sm/generators/delegating-yield-7.js",
     "test/staging/sm/generators/delegating-yield-8.js",
     "test/staging/sm/generators/delegating-yield-9.js"
+  ],
+  "stringAdvanceIndex": [
+    "test/staging/sm/String/AdvanceStringIndex.js"
+  ],
+  "intlDisplayCode": [
+    "test/intl402/DisplayNames/prototype/of/type-calendar-invalid.js",
+    "test/intl402/DisplayNames/prototype/of/type-calendar-valid.js",
+    "test/intl402/DisplayNames/prototype/of/type-datetimefield-invalid.js",
+    "test/intl402/DisplayNames/prototype/of/type-datetimefield-valid.js",
+    "test/intl402/DisplayNames/prototype/of/type-language-invalid.js",
+    "test/intl402/DisplayNames/prototype/of/type-region-invalid.js"
   ]
 }

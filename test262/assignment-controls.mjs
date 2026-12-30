@@ -806,6 +806,7 @@ export function compareAssignments(harness) {
     ["RegExpUnitEscape",4,3,"evalArray"],
     ["RegExpPointReference",6,3,"true"],
     ["RegExpUGrammar",6,4,"evalArray"],
+    ["StringAdvanceIndex",5,3,"true"],
     ["DescriptorDiagnostic",2,2,"properties"],
   ]) {
     for (const [suffix, total, valid, include = helper] of [

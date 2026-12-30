@@ -241,6 +241,7 @@ const groups = {
   ReplayIntlLocaleTraps: ["IntlLocaleTraps"],
   ReplayIntlIgnored: ["IntlIgnored"],
   ReplayIntlPrototypeTaint: ["IntlPrototypeTaint"],
+  ReplayIntlDisplayCode: ["IntlDisplayCode"],
   ReplayIntl: ["IntlBound", "IntlBuiltinHelper", "IntlParent", "IntlBuiltin", "IntlBrand", "IntlGetter", "IntlSurface", "IntlProperty"],
   ReplayTemporalNow: ["TemporalClock", "TemporalRegion", "TemporalOverride", "TemporalZoneWrong", "TemporalZone", "TemporalNow"],
   ReplayTemporalDay: ["TemporalDay"],
@@ -2173,6 +2174,7 @@ const groups = {
   ReplayRegExpUnitEscape: ["RegExpUnitEscape"],
   ReplayRegExpPointReference: ["RegExpPointReference"],
   ReplayRegExpUGrammar: ["RegExpUGrammar"],
+  ReplayStringAdvanceIndex: ["StringAdvanceIndex"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
