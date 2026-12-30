@@ -788,6 +788,10 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "intlKeyword" || profile === "intlKeywordDifference" ||
         profile === "ermExceptions" ||
         profile === "regExpSearchTrace" ||
+        profile === "harnessVerify" ||
+        profile === "intlUnicodeKeys" ||
+        profile === "stringIntrinsicCall" ||
+        profile === "ermUse" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;

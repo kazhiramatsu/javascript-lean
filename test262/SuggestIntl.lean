@@ -68,6 +68,7 @@ import Test262IntlSubclass
 import Test262IntlSubclassMethod
 import Test262IntlConstructorLocales
 import Test262IntlKeyword
+import Test262IntlUnicodeKeys
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -672,6 +673,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlKeyword.lexAll body | none
     let xs ← IntlKeyword.parse ts
     guard (IntlKeyword.verify xs)
+    return kind
+  | ["intlUnicodeKeys"] => do
+    guard (headerOK header)
+    let .ok ts := IntlUnicodeKeys.lexAll body | none
+    let xs ← IntlUnicodeKeys.parse ts
+    guard (IntlUnicodeKeys.verify xs)
     return kind
   | ["intlSurface"] => do
     guard (headerOK header)

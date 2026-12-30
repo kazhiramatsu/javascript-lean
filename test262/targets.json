@@ -54177,5 +54177,23 @@
   ],
   "regExpSearchTrace": [
     "test/staging/sm/RegExp/search-trace.js"
+  ],
+  "harnessVerify": [
+    "test/harness/verifyProperty-arguments.js",
+    "test/harness/verifyProperty-desc-is-not-object.js",
+    "test/harness/verifyProperty-noproperty.js",
+    "test/harness/verifyProperty-same-value.js",
+    "test/harness/verifyProperty-undefined-desc.js",
+    "test/harness/verifyProperty-value-error.js"
+  ],
+  "intlUnicodeKeys": [
+    "test/intl402/Locale/constructor-unicode-extension-uvalue-true.js",
+    "test/intl402/Locale/constructor-unicode-extension-uvalue-yes.js"
+  ],
+  "stringIntrinsicCall": [
+    "test/staging/sm/String/15.5.4.2.js"
+  ],
+  "ermUse": [
+    "test/staging/explicit-resource-management/disposable-stack-use-and-dispose.js"
   ]
 }

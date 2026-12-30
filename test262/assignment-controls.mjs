@@ -786,6 +786,7 @@ export function compareAssignments(harness) {
     ["StringNormalMethod",4,4,false],
     ["StringNormalArgument",3,3,false],
     ["RegExpSearchTrace",4,4,false],
+    ["StringIntrinsicCall",4,3,false],
     ["DescriptorDiagnostic",2,2,"properties"],
   ]) {
     for (const [suffix, total, valid, include = helper] of [

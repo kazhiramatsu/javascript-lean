@@ -254,6 +254,7 @@ import { asyncAtomicAgentFor, asyncAtomicAgentProfile, validateAsyncAtomicAgent,
 import { traceHarnessArray } from "./harness-array.mjs";
 import { traceHarnessProbe } from "./harness-probe.mjs";
 import { traceHarnessRestore } from "./harness-restore.mjs";
+import { traceHarnessVerify } from "./harness-verify.mjs";
 import { traceHarnessSelf } from "./harness-self.mjs";
 import { loopProfileFor, forOfProfile, forOfMetadata, forOfPlan } from "./for-of.mjs";
 import { resourceLoopFor, forOfUsingDraftMetadata } from "./for-of-using-draft.mjs";
@@ -376,6 +377,7 @@ import { intlSubclassMethodMetadata, preflightIntlSubclassMethod, traceIntlSubcl
 import { intlConstructorLocalesMetadata, preflightIntlConstructorLocales, traceIntlConstructorLocales } from "./intl-constructor-locales.mjs";
 import { intlKeywordDifferenceSite, intlKeywordDifferenceMetadata, observeIntlKeywordDifference } from "./intl-keyword-difference.mjs";
 import { intlKeywordMetadata, preflightIntlKeyword, traceIntlKeyword } from "./intl-keyword.mjs";
+import { intlUnicodeKeysMetadata, preflightIntlUnicodeKeys, traceIntlUnicodeKeys } from "./intl-unicode-keys.mjs";
 import { traceIntlBrand } from "./intl-brand.mjs";
 import { splitPowers, requireSplitPowers } from "./string-split-power.mjs";
 import { searchPowers, requirePower } from "./search-power.mjs";
@@ -6249,8 +6251,21 @@ const modules = [
   "Test262RegExpSearchTraceVars", "Test262RegExpSearchTraceProxy", "Test262RegExpSearchTraceRows",
   "Test262RegExpSearchTraceCalls", "Test262RegExpSearchTraceAction", "Test262RegExpSearchTraceRun",
   "Test262RegExpSearchTraceHeader", "Test262RegExpSearchTraceRead", "Test262RegExpSearchTrace",
+  "Test262HarnessVerifySetup", "Test262HarnessVerifyJudge", "Test262HarnessVerifyCatch",
+  "Test262HarnessVerifyRun", "Test262HarnessVerifyAtom", "Test262HarnessVerifyRead",
+  "Test262HarnessVerify",
+  "ObjectIntlUnicodeKeysAlphabet", "ObjectIntlUnicodeKeysIndex", "ObjectIntlUnicodeKeysGenerator",
+  "ObjectIntlUnicodeKeysCanonical", "Test262IntlUnicodeKeysRead", "Test262IntlUnicodeKeys",
+  "Test262StringIntrinsicCallRun", "Test262StringIntrinsicCallRead", "Test262StringIntrinsicCall",
+  "Test262ErmUseState", "Test262ErmUseErrors", "Test262ErmUseRun", "Test262ErmUseRead",
+  "Test262ErmUse",
 ];
 const checks = [
+  "Test262ErmUseTests",
+  "Test262StringIntrinsicCallAudit", "Test262StringIntrinsicCallBoundary",
+  "Test262StringIntrinsicCallOrdinary", "Test262StringIntrinsicCallWrong",
+  "Test262IntlUnicodeKeysTests",
+  "Test262HarnessVerifyTests",
   "Test262RegExpSearchTraceAudit", "Test262RegExpSearchTraceBoundary",
   "Test262RegExpSearchTraceOrdinary", "Test262RegExpSearchTraceWrong",
   "Test262ErmExceptionsTests",
@@ -9385,6 +9400,8 @@ const profiles = {
   ermAdopt: { phase: "positive", template: "ErmAdopt", includes: ["compareArray.js"] },
   harnessRestore: { phase: "positive", template: "HarnessRestore", includes: ["propertyHelper.js"] },
   ermExceptions: { phase: "positive", template: "ErmExceptions" },
+  harnessVerify: { phase: "positive", template: "HarnessVerify", includes: ["propertyHelper.js"] },
+  ermUse: { phase: "positive", template: "ErmUse", includes: ["compareArray.js"] },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -10630,6 +10647,7 @@ const profiles = {
   intlConstructorLocales: { phase: "positive", template: "IntlConstructorLocales" },
   intlKeywordDifference: { phase: "positive", template: "IntlKeywordDifference" },
   intlKeyword: { phase: "positive", template: "IntlKeyword" },
+  intlUnicodeKeys: { phase: "positive", template: "IntlUnicodeKeys" },
   intlProperty: { phase: "positive", template: "IntlProperty", includes: ["propertyHelper.js"] },
   arrayPrepare: { phase: "positive", template: "ArrayPrepare" },
   regExpWide: { phase: "positive", template: "RegExpWide" },
@@ -11069,6 +11087,7 @@ const profiles = {
   stringNormalMethod: { phase: "positive", template: "StringNormalMethod" },
   stringNormalArgument: { phase: "positive", template: "StringNormalArgument" },
   regExpSearchTrace: { phase: "positive", template: "RegExpSearchTrace" },
+  stringIntrinsicCall: { phase: "positive", template: "StringIntrinsicCall" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   tailPositionStrict: { phase: "positive", template: "TailPositionStrict", includes: ["tcoHelper.js"] },
@@ -11799,6 +11818,8 @@ function methodEdition(path) {
 }
 
 const intlFeaturePaths = new Map([
+  ["test/intl402/Locale/constructor-unicode-extension-uvalue-true.js","intlUnicodeKeys"],
+  ["test/intl402/Locale/constructor-unicode-extension-uvalue-yes.js","intlUnicodeKeys"],
   ["test/intl402/Locale/constructor-options-calendar-valid.js","intlKeyword"],
   ["test/intl402/Locale/constructor-options-canonicalized.js","intlKeyword"],
   ["test/intl402/Locale/constructor-options-collation-valid.js","intlKeyword"],
@@ -12290,7 +12311,7 @@ const intlFeaturePaths = new Map([
   ["test/intl402/PluralRules/undefined-newtarget-throws.js","intlConstructionHelper"],
 ]);
 const intlFeatureProfiles = new Set(intlFeaturePaths.values());
-const intlProfiles = new Set(["intlKeywordDifference","intlKeyword","intlConstructorLocales","intlSubclassMethod","intlSubclass","intlSubclassCompare","intlOptionBox","intlEmptyOptions","intlEmptyOptionsPlural","intlEmptyOptionsYear","intlSnapshot","intlSnapshotProperty","intlCatalogDisplay","intlCatalogDisplayHelper","intlCatalogDisplayCollation","intlCatalogDisplayZone","intlCatalogKeys","intlCatalogKeysCompare","intlCatalogShape","intlCatalogShapeHelper","intlCatalogEntry","intlCatalogEntryHelper","intlNumeral","intlRegion","intlProbeRecord","intlProbeRecordData","intlFirstDay","intlLocaleInfo","intlLocaleInfoCompare","intlLocaleInfoData","intlListRender","intlDecimalRound","intlDigitCoercion","intlDigitReads","intlDigitOptions","intlSupportedShape","intlSupportedSpecific","intlAvailable","intlAvailableHelper","intlDateErrors","intlUnboundMethods","intlInvalidOptions","intlReceiverCalls","intlRangeErrors","intlResultOrder","intlResultOrderExtensions","intlResultOrderMatched","intlResultOrderNotation","intlLocaleLength","intlLocaleLengthArray","intlInstance","intlPoisonTarget","intlSegmentIndex","intlSegments","intlSegmentsProperty","intlFallback","intlFallbackProperty","intlFallbackRealm","intlLegacy","intlIterable","intlIterableArray","intlTaintedIndex","intlSupportedOptions","intlSupportedDefault","intlSupportedLists","intlCanonicalReturn","intlCanonicalReturnArray","intlCanonicalReturnProperty","intlCanonicalEffects","intlCanonicalEffectsArray","intlCanonical","intlCanonicalArray","intlRelativeMatch","intlRelative","intlSupportedEmpty","intlSupportedEmptyArray","intlLocaleRange","intlLocaleRangeWeek","intlLocaleRangeVariants","intlLanguageTags","intlLanguageTagsTable","intlLocaleErrors","intlDisplayErrors","intlResolved","intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
+const intlProfiles = new Set(["intlUnicodeKeys","intlKeywordDifference","intlKeyword","intlConstructorLocales","intlSubclassMethod","intlSubclass","intlSubclassCompare","intlOptionBox","intlEmptyOptions","intlEmptyOptionsPlural","intlEmptyOptionsYear","intlSnapshot","intlSnapshotProperty","intlCatalogDisplay","intlCatalogDisplayHelper","intlCatalogDisplayCollation","intlCatalogDisplayZone","intlCatalogKeys","intlCatalogKeysCompare","intlCatalogShape","intlCatalogShapeHelper","intlCatalogEntry","intlCatalogEntryHelper","intlNumeral","intlRegion","intlProbeRecord","intlProbeRecordData","intlFirstDay","intlLocaleInfo","intlLocaleInfoCompare","intlLocaleInfoData","intlListRender","intlDecimalRound","intlDigitCoercion","intlDigitReads","intlDigitOptions","intlSupportedShape","intlSupportedSpecific","intlAvailable","intlAvailableHelper","intlDateErrors","intlUnboundMethods","intlInvalidOptions","intlReceiverCalls","intlRangeErrors","intlResultOrder","intlResultOrderExtensions","intlResultOrderMatched","intlResultOrderNotation","intlLocaleLength","intlLocaleLengthArray","intlInstance","intlPoisonTarget","intlSegmentIndex","intlSegments","intlSegmentsProperty","intlFallback","intlFallbackProperty","intlFallbackRealm","intlLegacy","intlIterable","intlIterableArray","intlTaintedIndex","intlSupportedOptions","intlSupportedDefault","intlSupportedLists","intlCanonicalReturn","intlCanonicalReturnArray","intlCanonicalReturnProperty","intlCanonicalEffects","intlCanonicalEffectsArray","intlCanonical","intlCanonicalArray","intlRelativeMatch","intlRelative","intlSupportedEmpty","intlSupportedEmptyArray","intlLocaleRange","intlLocaleRangeWeek","intlLocaleRangeVariants","intlLanguageTags","intlLanguageTagsTable","intlLocaleErrors","intlDisplayErrors","intlResolved","intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
 
 function validateIntl(row,profile) {
   if (intlFeaturePaths.has(row.path) || intlFeatureProfiles.has(profile))
@@ -12422,6 +12443,7 @@ function validateIntl(row,profile) {
   if (profile === "intlConstructorLocales") return intlConstructorLocalesMetadata(row,profile);
   if (profile === "intlKeywordDifference") return intlKeywordDifferenceMetadata(row,profile);
   if (profile === "intlKeyword") return intlKeywordMetadata(row,profile);
+  if (profile === "intlUnicodeKeys") return intlUnicodeKeysMetadata(row,profile);
   if (profile === "intlSubclassMethod") return intlSubclassMethodMetadata(row,profile);
   if (profile === "intlSubclass" || profile === "intlSubclassCompare") return intlSubclassMetadata(row,profile);
   if (profile === "intlOptionBox") return intlOptionBoxMetadata(row,profile);
@@ -12669,6 +12691,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/staging/sm/String/15.5.4.2.js","stringIntrinsicCall"],
   ["test/staging/sm/RegExp/search-trace.js","regExpSearchTrace"],
   ["test/staging/sm/String/normalize-form-non-atom.js","stringNormalArgument"],
   ["test/staging/sm/String/normalize-generic.js","stringNormalMethod"],
@@ -13320,6 +13343,7 @@ const integrityTargets = new Map([
 ]);
 const integrityProfiles = new Set(integrityTargets.values());
 const patternFeatures = new Map([
+  ["stringIntrinsicCall",[]],
   ["regExpSearchTrace",[]],
   ["stringNormalArgument",[]],
   ["stringNormalMethod",[]],
@@ -14827,6 +14851,7 @@ export function observe({ row, source, profile }, harness) {
         const constructorLocaleCount = profile === "intlConstructorLocales"
           ? preflightIntlConstructorLocales(ctx,row.path) : null;
         const keywordCount = profile === "intlKeyword" ? preflightIntlKeyword(ctx,row.path) : null;
+        const unicodeKeyCount = profile === "intlUnicodeKeys" ? preflightIntlUnicodeKeys(ctx,row.path) : null;
         const methodCount = profile === "intlSubclassMethod" ? preflightIntlSubclassMethod(ctx,row.path) : null;
         const subclassCount = profile === "intlSubclass" || profile === "intlSubclassCompare"
           ? preflightIntlSubclass(ctx,row.path) : null;
@@ -15011,12 +15036,17 @@ export function observe({ row, source, profile }, harness) {
           assert.equal(result,undefined,row.path);
           assert.equal(traceIntlKeyword(realm(row,harness),script,row.path),keywordCount,row.path);
         }
+        if (unicodeKeyCount !== null) {
+          assert.equal(result,undefined,row.path);
+          assert.equal(traceIntlUnicodeKeys(realm(row,harness),script,row.path),unicodeKeyCount,row.path);
+        }
         if (profile === "intlBrand") traceIntlBrand(realm(row,harness),script,row.path);
         verifyFlow?.(result);
         verifyLoop?.(result);
         if (profile === "harnessArray") traceHarnessArray(realm(row,harness),script,row.path);
         if (profile === "harnessProbe") traceHarnessProbe(realm(row,harness),script,row.path);
         if (profile === "harnessRestore") traceHarnessRestore(realm(row,harness),script,row.path);
+        if (profile === "harnessVerify") traceHarnessVerify(realm(row,harness),script,row.path);
         if (profile === "harnessSelf") traceHarnessSelf(realm(row,harness),script,row.path);
         verifyRegExpEval?.();
         shield?.(result);
@@ -16415,6 +16445,8 @@ export function selectorFor(kind) {
   if (kind === "ermAdopt") return "test262/SuggestScalar.lean";
   if (kind === "harnessRestore") return "test262/SuggestScalar.lean";
   if (kind === "ermExceptions") return "test262/SuggestScalar.lean";
+  if (kind === "harnessVerify") return "test262/SuggestScalar.lean";
+  if (kind === "ermUse") return "test262/SuggestScalar.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";
