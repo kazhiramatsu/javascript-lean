@@ -54692,5 +54692,13 @@
     "test/intl402/Temporal/PlainMonthDay/from/japanese-month-codes.js",
     "test/intl402/Temporal/PlainMonthDay/from/persian-month-codes.js",
     "test/intl402/Temporal/PlainMonthDay/from/roc-month-codes.js"
+  ],
+  "smAsyncEscape": [
+    "test/staging/sm/async-functions/async-contains-unicode-escape.js"
+  ],
+  "intlIgnored": [
+    "test/intl402/Collator/this-value-ignored.js",
+    "test/intl402/DateTimeFormat/this-value-ignored.js",
+    "test/intl402/NumberFormat/this-value-ignored.js"
   ]
 }
