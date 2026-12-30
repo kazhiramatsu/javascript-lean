@@ -56105,5 +56105,8 @@
   ],
   "smSuperDepth": [
     "test/staging/sm/class/superPropChains.js"
+  ],
+  "intlLocaleLegacy": [
+    "test/intl402/Locale/likely-subtags-grandfathered.js"
   ]
 }

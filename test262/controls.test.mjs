@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { linePlan } from "./regexp-line.mjs";
 import { requireAssertionHelpers } from "./harness-self.mjs";
+import { localeMinimizePath } from "./intl-locale-likely.mjs";
 import { casePlanePath } from "./string-case-plane.mjs";
 import { evalFlagPlan } from "./regexp-eval-flags.mjs";
 import { emojiProfile } from "./emoji-sets.mjs";
@@ -2247,6 +2248,23 @@ test("a subarray species can distinguish an absent argument from undefined", () 
   assert.deepEqual(summary.divergences,{files:2,variants:4});
   assert.equal(summary.totals.proved,0);
   assert.equal(differences(summary,rows).match(/buffer, offset, undefined/g).length,2);
+});
+
+test("only the pinned locale reduction uses the second runtime", () => {
+  const profile = "intlLocaleLikely";
+  const item = {...row,path:localeMinimizePath,phase:"positive",type:null,section:"intl402",flags:[],
+    modes:["sloppy","strict"],features:["Intl.Locale"],includes:[],harness:["assert.js","sta.js"],
+    sha256:"f975ba847107f6564e1bc376c1622671998174afe07c160aec7ec04ce3d11e06"};
+  const inventory = {...corpus,files:new Map([[item.path,item]]),read:()=>""};
+  route(item,profile);
+  assert.equal(ordinaryScript({row:item,profile}),false);
+  assert.equal(ordinaryScript({row:{...item,path:"test/intl402/Locale/likely-subtags.js"},profile}),true);
+  for (const patch of [{path:item.path+"x"},{modes:["strict"]},{sha256:"1".repeat(64)},{features:[]}])
+    assert.throws(()=>route({...item,...patch},profile));
+  const receipt = {...proof,path:item.path,sha256:item.sha256,modes:item.modes,profile};
+  const {summary} = coverage(inventory,[receipt]);
+  assert.deepEqual(summary.localeMinimize,{node:"v26.15.1",files:1,observations:2});
+  assert.deepEqual(summary.localeLikely,{files:1,variants:2});
 });
 
 test("the complete case plane requires a source echo and the Unicode 17 runtime", () => {

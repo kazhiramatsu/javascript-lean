@@ -370,7 +370,12 @@ export function markdown(summary, series, pages) {
     ] : []),
     ...(summary.localeLikely?.files ? [
       "**" + format(summary.localeLikely.files) + " files** (" + format(summary.localeLikely.variants) +
-      " variants) check likely subtags under the CLDR 49 rows used by the proof. The preflight and a separate trace cover 318 assertions in each Script mode.", "",
+      " variants) check likely subtags under the CLDR 49 rows used by the proof. The preflight and a separate trace cover 318 assertions in each Script mode. " +
+      "Node.js 26.15.1 minimizes und-CW to pap. Node.js 25.2.1 leaves it unchanged, although both maximize it to pap-Latn-CW.", "",
+    ] : []),
+    ...(summary.localeLegacy?.files ? [
+      "**" + format(summary.localeLegacy.files) + " file** (" + format(summary.localeLegacy.variants) +
+      " variants) checks 266 assertions on grandfathered locale identifiers using explicit CLDR 49 data assumptions.", "",
     ] : []),
     ...(summary.durationDigital?.files ? [
       "**" + format(summary.durationDigital.files) + " files** (" + format(summary.durationDigital.variants) +
@@ -461,12 +466,13 @@ export function markdown(summary, series, pages) {
       "[measured locale availability](../../test262/README.md#locale-availability). " +
       "The proofs derive filtering from the support of individual tags. The host supplies the locale data.", "",
     ] : []),
-    ...([summary.temporal,summary.emoji17,summary.casePlane,summary.intlPlural,summary.numberingSystems,summary.upsert,summary.iteratorConcat,summary.immutable,summary.shadowRealm].some(s => s?.files) ? [
+    ...([summary.temporal,summary.emoji17,summary.casePlane,summary.localeMinimize,summary.intlPlural,summary.numberingSystems,summary.upsert,summary.iteratorConcat,summary.immutable,summary.shadowRealm].some(s => s?.files) ? [
       "The totals combine several specification editions. The following profiles use a separate " +
       "native runtime. Other credited files use Node.js v25.2.1.", "",
       "| Native feature | Node.js | Files | Executions |", "| --- | --- | ---: | ---: |",
       ...[["Temporal",summary.temporal],["Map and WeakMap insertion",summary.upsert],
           ["Unicode 17 emoji strings",summary.emoji17],
+          ["Locale minimization after adding likely subtags",summary.localeMinimize],
           ["Unicode 17 case mappings for all 65,536 UTF-16 code units",summary.casePlane],
           ["Intl numbering system resolution and catalogs including `tols`",summary.numberingSystems],
           ["Intl.PluralRules defaults, option reads and result order",summary.intlPlural],

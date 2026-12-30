@@ -8,6 +8,7 @@ const entries=[
 ];
 const pins = new Map(entries);
 const [aliases,likely,remove]=entries.map(([k])=>k);
+export const localeMinimizePath = remove;
 export const intlLocaleLikelySite = path => pins.has(path);
 export function intlLocaleLikelyMetadata(row,profile) {
   const {path}=row;
@@ -125,6 +126,13 @@ function plan(path) {
 // claim that ICU exposes its underlying CLDR lookup table.
 export function preflightIntlLocaleLikely(ctx,path) {
   const {Locale}=ctx.Intl;
+  if (path === remove) {
+    for (const tag of ["und-CW","pap"]) {
+      const value=new Locale(tag);
+      assert.equal(value.maximize().toString(),"pap-Latn-CW",path);
+      assert.equal(value.minimize().toString(),"pap",path);
+    }
+  }
   let current,count=0;
   for (const [name,x,y] of plan(path)) {
     if (name==="new") {

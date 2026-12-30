@@ -37,6 +37,10 @@ def summaryAndTools:
   and .immutable.flag == "--js-immutable-arraybuffer"
   and .immutable.files == ([.proofs[] | select(.profile | startswith("typedImmutable"))] | length)
   and .immutable.observations == ([.proofs[] | select(.profile | startswith("typedImmutable")) | .modes | length] | add)
+  and .localeMinimize == .summary.localeMinimize
+  and .localeMinimize == {node:"v26.15.1",files:1,observations:2}
+  and ([.proofs[] | select(.profile == "intlLocaleLikely" and .modes == ["sloppy","strict"] and
+    .path == "test/intl402/Locale/prototype/minimize/removing-likely-subtags-first-adds-likely-subtags.js")]|length) == 1
   and .casePlane == .summary.casePlane and .casePlane == {node:"v26.15.1",files:1,observations:2}
   and .casePlane.files == .profiles.stringCasePlane.files
   and .casePlane.observations == .profiles.stringCasePlane.variants
@@ -140,6 +144,8 @@ def summaryAndTools:
   and .summary.localeLookup == (.profiles.intlLocaleLookup | {files,variants})
   and .summary.localeLikely == {files:3,variants:6}
   and .summary.localeLikely == (.profiles.intlLocaleLikely | {files,variants})
+  and .summary.localeLegacy == {files:1,variants:2}
+  and .summary.localeLegacy == (.profiles.intlLocaleLegacy | {files,variants})
   and .summary.durationDigital == {files:4,variants:8}
   and .summary.durationDigital == (.profiles.intlDurationDigital | {files,variants})
   and .summary.numeralData == {files:6,variants:12}
@@ -1915,6 +1921,7 @@ def functionsAndEnvironments:
   and .profiles.intlLocaleLookup.files >= 5 and .profiles.intlLocaleLookup.variants == 2 * .profiles.intlLocaleLookup.files
   and .profiles.intlLocaleLookupOrder.files >= 1 and .profiles.intlLocaleLookupOrder.variants == 2 * .profiles.intlLocaleLookupOrder.files
   and .profiles.intlLocaleLikely.files >= 3 and .profiles.intlLocaleLikely.variants == 2 * .profiles.intlLocaleLikely.files
+  and .profiles.intlLocaleLegacy.files >= 1 and .profiles.intlLocaleLegacy.variants == 2 * .profiles.intlLocaleLegacy.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files

@@ -55,7 +55,8 @@ import { intlPluralFrenchSite, intlPluralFrenchMetadata } from "./intl-plural-fr
 import { intlPluralDataSite, intlPluralDataMetadata } from "./intl-plural-data.mjs";
 import { intlLocaleDirectionSite, intlLocaleDirectionMetadata } from "./intl-locale-direction.mjs";
 import { intlLocaleLookupProfile, intlLocaleLookupMetadata } from "./intl-locale-lookup.mjs";
-import { intlLocaleLikelySite, intlLocaleLikelyMetadata } from "./intl-locale-likely.mjs";
+import { localeMinimizePath, intlLocaleLikelySite, intlLocaleLikelyMetadata } from "./intl-locale-likely.mjs";
+import { intlLocaleLegacySite, intlLocaleLegacyMetadata } from "./intl-locale-legacy.mjs";
 import { intlDurationDigitalSite, intlDurationDigitalMetadata } from "./intl-duration-digital.mjs";
 import { numeralSite, numeralMetadata } from "./intl-numeral.mjs";
 import { catalogNumbers } from "./intl-catalog-numbers.mjs";
@@ -431,6 +432,7 @@ const measuredProfiles = [
   [path => ["intlLocaleLookup","intlLocaleLookupOrder"].includes(intlLocaleLookupProfile(path)),
     ["intlLocaleLookup","intlLocaleLookupOrder"], intlLocaleLookupMetadata, "localeLookup", "intlLocaleLookup"],
   [intlLocaleLikelySite, ["intlLocaleLikely"], intlLocaleLikelyMetadata, "localeLikely"],
+  [intlLocaleLegacySite, ["intlLocaleLegacy"], intlLocaleLegacyMetadata, "localeLegacy"],
   [intlDurationDigitalSite, ["intlDurationDigital"], intlDurationDigitalMetadata, "durationDigital"],
   [numeralSite, ["intlNumeral"], numeralMetadata, "numeralData"],
   [catalogDisplaySite, ["intlCatalogDisplayHelper"], catalogDisplayMetadata, "catalogData"],
@@ -683,6 +685,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
   const iteratorConcat = { node:temporalNode, files:0, observations:0 };
   const shadowRealm = { node:shadowNode, flag:shadowFlag, files:0, observations:0 };
   const immutable = { node:immutableNode, flag:immutableFlag, files:0, observations:0 };
+  const localeMinimize = { node:temporalNode, files:0, observations:0 };
   const casePlane = { node:temporalNode, files:0, observations:0 };
   const emoji17 = { node:temporalNode, files:0, observations:0 };
   const numberingSystems = { node:temporalNode, files:0, observations:0 };
@@ -705,6 +708,10 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     if (proof && immutableFeature(proof.profile)) {
       immutable.files++;
       immutable.observations += row.modes.length;
+    }
+    if (proof?.profile === "intlLocaleLikely" && row.path === localeMinimizePath) {
+      localeMinimize.files++;
+      localeMinimize.observations += row.modes.length;
     }
     if (proof?.profile === "stringCasePlane") {
       casePlane.files++;
@@ -763,7 +770,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     [path, sha256, profile, modes, ...(dependencies ?? [])]).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)));
   const summary = { revision: pin.revision, digest, fixtures: inventory.fixtures,
     queue: queueCoverage(proofs,diagnostics),
-    helpers: inventory.helpers, totals, sections, phases, modes, moduleOutcomes, asyncVariants, temporal, emoji17, casePlane, intlPlural, numberingSystems, ...measurements, upsert, immutable, shadowRealm, iteratorConcat, pending, divergences, unobserved, findings, kernel };
+    helpers: inventory.helpers, totals, sections, phases, modes, moduleOutcomes, asyncVariants, temporal, emoji17, casePlane, localeMinimize, intlPlural, numberingSystems, ...measurements, upsert, immutable, shadowRealm, iteratorConcat, pending, divergences, unobserved, findings, kernel };
   return { summary, rows };
 }
 
