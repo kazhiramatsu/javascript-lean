@@ -55,6 +55,8 @@ def summaryAndTools:
   and .summary.dateMirrorData == (.profiles.intlDateMirror | {files,variants})
   and .summary.dateStylePatternData == {files:3,variants:6}
   and .summary.dateStylePatternData == (.profiles.intlDateStylePattern | {files,variants})
+  and .summary.arrayNumberStability == {files:2,variants:4}
+  and .summary.arrayNumberStability == ([.profiles.intlArrayNumber,.profiles.intlArrayNumberTyped] | {files:map(.files)|add,variants:map(.variants)|add})
   and .summary.numeralData == {files:6,variants:12}
   and .summary.numeralData.files == .profiles.intlNumeral.files
   and .summary.numeralData.variants == .profiles.intlNumeral.variants
@@ -935,6 +937,7 @@ def classesAndIterators:
   and .profiles.temporalInlineOptionsHelper.files >= 13 and .profiles.temporalInlineOptionsHelper.variants == 2 * .profiles.temporalInlineOptionsHelper.files
   and .profiles.temporalOverflowRead.files >= 11 and .profiles.temporalOverflowRead.variants == 2 * .profiles.temporalOverflowRead.files
   and .profiles.temporalConstructorInfinity.files >= 12 and .profiles.temporalConstructorInfinity.variants == 2 * .profiles.temporalConstructorInfinity.files
+  and .profiles.temporalShiftError.files >= 8 and .profiles.temporalShiftError.variants == 2 * .profiles.temporalShiftError.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
   and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
   and .profiles.temporalPrecisionHelper.files >= 111 and .profiles.temporalPrecisionHelper.variants == 2 * .profiles.temporalPrecisionHelper.files
@@ -1325,6 +1328,7 @@ def regularExpressionsAndScopes:
   and .profiles.smYieldIdentifier.files >= 1 and .profiles.smYieldIdentifier.variants == .profiles.smYieldIdentifier.files
   and .profiles.smCapturedGc.files >= 1 and .profiles.smCapturedGc.variants == 2 * .profiles.smCapturedGc.files
   and .profiles.smGeneratorRows.files >= 1 and .profiles.smGeneratorRows.variants == 2 * .profiles.smGeneratorRows.files
+  and .profiles.smGeneratorSyntax.files >= 1 and .profiles.smGeneratorSyntax.variants == .profiles.smGeneratorSyntax.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -1612,6 +1616,9 @@ def functionsAndEnvironments:
   and .profiles.intlDateZone.files >= 2 and .profiles.intlDateZone.variants == 2 * .profiles.intlDateZone.files
   and .profiles.intlDateStyle.files >= 2 and .profiles.intlDateStyle.variants == 2 * .profiles.intlDateStyle.files
   and .profiles.intlDateStylePattern.files >= 3 and .profiles.intlDateStylePattern.variants == 2 * .profiles.intlDateStylePattern.files
+  and .profiles.intlArrayInvoke.files >= 1 and .profiles.intlArrayInvoke.variants == 2 * .profiles.intlArrayInvoke.files
+  and .profiles.intlArrayNumber.files >= 1 and .profiles.intlArrayNumber.variants == 2 * .profiles.intlArrayNumber.files
+  and .profiles.intlArrayNumberTyped.files >= 1 and .profiles.intlArrayNumberTyped.variants == 2 * .profiles.intlArrayNumberTyped.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files
@@ -2075,6 +2082,7 @@ def callbacksAndDescriptors:
   and .profiles.stringSplitSequence.files >= 1 and .profiles.stringSplitSequence.variants == 2 * .profiles.stringSplitSequence.files
   and .profiles.stringThisFailure.files >= 1 and .profiles.stringThisFailure.variants == 2 * .profiles.stringThisFailure.files
   and .profiles.stringDefaultHint.files >= 1 and .profiles.stringDefaultHint.variants == 2 * .profiles.stringDefaultHint.files
+  and .profiles.stringPaddingLoop.files >= 1 and .profiles.stringPaddingLoop.variants == 2 * .profiles.stringPaddingLoop.files
   and .profiles.descriptorFlow.files >= 18 and .profiles.descriptorFlow.variants == 2 * .profiles.descriptorFlow.files
   and .profiles.descriptorFlowHelper.files >= 14 and .profiles.descriptorFlowHelper.variants == 2 * .profiles.descriptorFlowHelper.files
   and .profiles.statementPair.files >= 32 and .profiles.statementPair.variants == 2 * .profiles.statementPair.files

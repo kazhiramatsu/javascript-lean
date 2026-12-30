@@ -29,6 +29,7 @@ import Test262StringSplitConstruct
 import Test262StringSplitSequence
 import Test262StringThisFailure
 import Test262StringDefaultHint
+import Test262StringPaddingLoop
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -221,6 +222,10 @@ private def choose (kind header body : String) : Option String :=
   | ["stringDefaultHint"] => do
     guard (headerOK header)
     guard (← StringDefaultHint.candidate body)
+    return kind
+  | ["stringPaddingLoop"] => do
+    guard (headerOK header)
+    guard (← StringPaddingLoop.candidate body)
     return kind
   | _ => none
 

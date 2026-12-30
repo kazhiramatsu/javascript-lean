@@ -224,6 +224,10 @@ export function markdown(summary, series, pages) {
       "**" + format(summary.dateStylePatternData.files) + " files** (" + format(summary.dateStylePatternData.variants) +
       " variants) depend on best fit retaining the requested day period, fractional second precision or time zone name. Fresh formatters check that condition in each realm.", "",
     ] : []),
+    ...(summary.arrayNumberStability?.files ? [
+      "**" + format(summary.arrayNumberStability.files) + " files** (" + format(summary.arrayNumberStability.variants) +
+      " variants) compare array and direct numeric rendering under a stable response for identical requests.", "",
+    ] : []),
     ...(summary.numeralData?.files ? [
       "**" + format(summary.numeralData.files) + " files** (" + format(summary.numeralData.variants) +
       " variants) assume [English numbering data](../../test262/README.md#english-numbering-data). " +
