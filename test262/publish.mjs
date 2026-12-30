@@ -243,6 +243,10 @@ export function markdown(summary, series, pages) {
       "**" + format(summary.durationHourWidth.files) + " file** (" + format(summary.durationHourWidth.variants) +
       " variants) assumes stable default locale data without forced two-digit hours. Both modes check the hour width before running.", "",
     ] : []),
+    ...(summary.durationFormatPatterns?.files ? [
+      "**" + format(summary.durationFormatPatterns.files) + " files** (" + format(summary.durationFormatPatterns.variants) +
+      " variants) assume consistent number and list formatting in en, the colon for numeric times and exact 10 to the ninth power when fractional composition requires it.", "",
+    ] : []),
     ...(summary.numeralData?.files ? [
       "**" + format(summary.numeralData.files) + " files** (" + format(summary.numeralData.variants) +
       " variants) assume [English numbering data](../../test262/README.md#english-numbering-data). " +
