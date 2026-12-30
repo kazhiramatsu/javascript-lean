@@ -14,10 +14,26 @@ export const intlPluralProfile = p => p === "intlPluralFrench" || p === "intlPlu
 export const intlPluralPath = "test/intl402/PluralRules/constructor-options-throwing-getters.js";
 export const intlGetterOrderPath = "test/intl402/Locale/constructor-getter-order.js";
 export const intlVariantsPath = "test/intl402/Locale/constructor-options-variants-invalid.js";
-export const kernelLocale = p => p === "intlLocaleGetterOrder" || p === "intlOptionsLocale" || p === "intlLocaleRangeVariants";
 export const intlLocalePath = "test/intl402/Locale/constructor-options-throwing-getters.js";
 
+const localeVariants = new Map([
+  ["test/intl402/Locale/constructor-options-variants-valid.js",
+    {profile:"intlLocaleVariants",sha256:"3f636ca71f4f6a75e8f818b341707ac17ead7ba0e432c3a12877e3dd1cbdaf07"}],
+  ["test/intl402/Locale/getters-grandfathered.js",
+    {profile:"intlLocaleVariants",sha256:"ceeed7dae8982cff3e72b1e7dd4a1418f9d2bcea232db883eaf6364a73b7845a"}],
+  ["test/intl402/Locale/getters-missing.js",
+    {profile:"intlLocaleVariants",sha256:"c2240161788e4a0deffadaff24efc3c43cc031703b4999c9779d5270061ba5e3"}],
+  ["test/intl402/Locale/getters.js",
+    {profile:"intlLocaleVariantsFull",sha256:"8e0b947b19c9ba9b376341462d97391acd7d570dd7143c4c9fcb9b2a2646a615"}],
+]);
+export const kernelLocalePaths = Object.freeze([
+  intlLocalePath,intlVariantsPath,intlGetterOrderPath,...localeVariants.keys()
+]);
+const kernelProfiles = new Set(kernelLocalePaths.map(intlOptionRoute));
+export const kernelLocale = p => kernelProfiles.has(p);
+
 export function intlOptionRoute(path) {
+  if (localeVariants.has(path)) return localeVariants.get(path).profile;
   if (intlPluralNotationSite(path)) return "intlPluralNotation";
   if (intlPluralPropertiesSite(path)) return "intlPluralProperties";
   if (intlPluralFrenchSite(path)) return "intlPluralFrench";
@@ -34,6 +50,12 @@ export function intlOptionMetadata(row,profile) {
   const route = intlOptionRoute(row.path);
   assert.ok(route,row.path);
   assert.equal(profile,route,row.path);
+  if (localeVariants.has(row.path)) {
+    assert.equal(row.sha256,localeVariants.get(row.path).sha256,row.path);
+    assert.deepEqual([row.phase,row.type,row.modes,row.flags,row.features,row.includes,row.harness],
+      ["positive",null,["sloppy","strict"],[],["Intl.Locale"],[],["assert.js","sta.js"]],row.path);
+    return;
+  }
   if (row.path === intlGetterOrderPath) {
     assert.equal(row.sha256,"ee7935bd44614b4c2095766bfc328b02c28264e04ac036bc6d93223db32b8044",row.path);
     assert.deepEqual([row.phase,row.type,row.modes,row.flags,row.features,row.includes,row.harness],

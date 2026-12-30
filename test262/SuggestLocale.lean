@@ -7,6 +7,7 @@ import Test262IntlLocaleNumerals
 import Test262IntlLocaleLookup
 import Test262IntlLocaleLikely
 import Test262IntlLocaleLegacy
+import Test262IntlLocaleVariants
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -83,6 +84,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlLocaleLikely.lexAll body | none
     let xs ← IntlLocaleLikely.parse ts
     guard (IntlLocaleLikely.verify xs)
+    return kind
+  | ["intlLocaleVariants"] => do
+    guard (headerOK header)
+    let .ok ts := IntlLocaleVariants.lexAll body | none
+    let xs ← IntlLocaleVariants.parse ts
+    guard (IntlLocaleVariants.verify false xs)
+    return kind
+  | ["intlLocaleVariantsFull"] => do
+    guard (headerOK header)
+    let .ok ts := IntlLocaleVariants.lexAll body | none
+    let xs ← IntlLocaleVariants.parse ts
+    guard (IntlLocaleVariants.verify true xs)
     return kind
   | ["intlLocaleLegacy"] => do
     guard (headerOK header)
