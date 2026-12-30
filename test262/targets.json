@@ -52593,5 +52593,15 @@
     "test/intl402/RelativeTimeFormat/prototype/format/value-tonumber.js",
     "test/intl402/RelativeTimeFormat/prototype/formatToParts/unit-plural.js",
     "test/intl402/RelativeTimeFormat/prototype/formatToParts/value-tonumber.js"
+  ],
+  "identifierRead": [
+    "test/language/identifier-resolution/S11.1.2_A1_T1.js",
+    "test/language/identifier-resolution/S11.1.2_A1_T2.js"
+  ],
+  "regExpPairKeys": [
+    "test/built-ins/RegExp/match-indices/indices-array-unicode-property-names.js",
+    "test/built-ins/RegExp/match-indices/indices-groups-object-unmatched.js",
+    "test/built-ins/RegExp/named-groups/duplicate-names-group-property-enumeration-order.js",
+    "test/built-ins/RegExp/named-groups/duplicate-names-match-indices.js"
   ]
 }
