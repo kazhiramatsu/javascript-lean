@@ -56062,5 +56062,10 @@
   ],
   "smSuperSequence": [
     "test/staging/sm/class/superPropOrdering.js"
+  ],
+  "smSuperBypass": [
+    "test/staging/sm/class/superPropBasicCalls.js",
+    "test/staging/sm/class/superPropSkips.js",
+    "test/staging/sm/class/superPropStatics.js"
   ]
 }

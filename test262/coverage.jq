@@ -1539,6 +1539,7 @@ def regularExpressionsAndScopes:
   and .profiles.smSuperPrimitive.files >= 1 and .profiles.smSuperPrimitive.variants == 2 * .profiles.smSuperPrimitive.files
   and .profiles.smSuperSelect.files >= 2 and .profiles.smSuperSelect.variants == 2 * .profiles.smSuperSelect.files
   and .profiles.smSuperSequence.files >= 1 and .profiles.smSuperSequence.variants == 2 * .profiles.smSuperSequence.files
+  and .profiles.smSuperBypass.files >= 3 and .profiles.smSuperBypass.variants == 2 * .profiles.smSuperBypass.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files

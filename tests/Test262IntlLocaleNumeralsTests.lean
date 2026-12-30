@@ -36,5 +36,6 @@ example : accepts (localAr "> -01") = false := by kernel_rfl
 example : accepts (localAr "> -1" ++ "x;") = false := by kernel_rfl
 example : accepts "assert.sameValue(ar[0], 'latn');" = false := by kernel_rfl
 
-#print axioms passBoth
+#print axioms JsProof.Test262.IntlLocaleNumerals.passBoth
+#print axioms JsProof.Test262.IntlLocaleNumerals.verified
 end JsProof.Test262.IntlLocaleNumerals.Tests
