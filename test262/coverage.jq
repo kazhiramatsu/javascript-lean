@@ -925,6 +925,8 @@ def classesAndIterators:
   and .profiles.temporalMonthCap.files >= 16 and .profiles.temporalMonthCap.variants == 2 * .profiles.temporalMonthCap.files
   and .profiles.temporalMonthExclusion.files >= 5 and .profiles.temporalMonthExclusion.variants == 2 * .profiles.temporalMonthExclusion.files
   and .profiles.temporalEraValidation.files == 11 and .profiles.temporalEraValidation.variants == 2 * .profiles.temporalEraValidation.files
+  and .profiles.temporalInlineOptions.files >= 6 and .profiles.temporalInlineOptions.variants == 2 * .profiles.temporalInlineOptions.files
+  and .profiles.temporalInlineOptionsHelper.files >= 13 and .profiles.temporalInlineOptionsHelper.variants == 2 * .profiles.temporalInlineOptionsHelper.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
   and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
   and .profiles.temporalPrecisionHelper.files >= 111 and .profiles.temporalPrecisionHelper.variants == 2 * .profiles.temporalPrecisionHelper.files

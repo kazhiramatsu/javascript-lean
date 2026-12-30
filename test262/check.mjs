@@ -132,6 +132,7 @@ import { monthReferenceSite } from "./temporal-month-reference.mjs";
 import { monthCapSite } from "./temporal-month-cap.mjs";
 import { monthExclusionSite } from "./temporal-month-exclusion.mjs";
 import { eraValidationSite, emptyEraConflict, emptyEraFailure, emptyEraFiles, validateEmptyEra } from "./temporal-era-validation.mjs";
+import { inlineOptionsSite } from "./temporal-inline-options.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -6609,8 +6610,17 @@ const modules = [
   "Test262RegExpPrototypeForeignRealm", "Test262RegExpPrototypeForeignGetter",
   "Test262RegExpPrototypeForeignDispatch", "Test262RegExpPrototypeForeignRead",
   "Test262RegExpPrototypeForeignRun", "Test262RegExpPrototypeForeign",
+  "Test262TemporalInlineOptionsSyntax", "Test262TemporalInlineOptionsRead",
+  "Test262TemporalInlineOptionsParse", "Test262TemporalInlineOptionsFactory",
+  "Test262TemporalInlineOptionsCompute", "Test262TemporalInlineOptionsDuration",
+  "Test262TemporalInlineOptionsCalculation", "Test262TemporalInlineOptionsParents",
+  "Test262TemporalInlineOptionsReads", "Test262TemporalInlineOptionsArguments",
+  "Test262TemporalInlineOptionsAccess", "Test262TemporalInlineOptionsResult",
+  "Test262TemporalInlineOptionsBindings", "Test262TemporalInlineOptionsStep",
+  "Test262TemporalInlineOptionsRun", "Test262TemporalInlineOptions",
 ];
 const checks = [
+  "Test262TemporalInlineOptionsTests",
   "Test262RegExpPrototypeForeignAudit", "Test262RegExpPrototypeForeignBoundary",
   "Test262RegExpPrototypeForeignOrdinary", "Test262RegExpPrototypeForeignWrong",
   "Test262IntlCurrencyBaseTests",
@@ -10623,6 +10633,8 @@ const profiles = {
   temporalMonthCap: { phase: "positive", template: "TemporalMonthCap", includes: ["temporalHelpers.js"] },
   temporalMonthExclusion: { phase: "positive", template: "TemporalMonthExclusion" },
   temporalEraValidation: { phase: "positive", template: "TemporalEraValidation" },
+  temporalInlineOptionsHelper: { phase: "positive", template: "TemporalInlineOptionsHelper", includes: ["temporalHelpers.js"] },
+  temporalInlineOptions: { phase: "positive", template: "TemporalInlineOptions" },
   temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
   temporalPrecisionCompare: { phase: "positive", template: "TemporalPrecisionCompare", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
@@ -17447,6 +17459,7 @@ export function selectorFor(kind) {
   if (kind === "temporalMonthCap") return "test262/SuggestPrecision.lean";
   if (kind === "temporalMonthExclusion") return "test262/SuggestPrecision.lean";
   if (kind === "temporalEraValidation") return "test262/SuggestPrecision.lean";
+  if (kind === "temporalInlineOptions" || kind === "temporalInlineOptionsHelper") return "test262/SuggestPrecision.lean";
   if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPrecisionCompare" || kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
@@ -20252,6 +20265,12 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     if (emptyEraConflict(row.path) && !proofOnly) continue;
     if (eraValidationSite(row.path)) {
       const {profile} = eraValidationSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (inlineOptionsSite(row.path)) {
+      const {profile} = inlineOptionsSite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;
