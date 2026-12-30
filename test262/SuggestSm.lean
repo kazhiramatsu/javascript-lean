@@ -44,6 +44,7 @@ import Test262SmStrictGet
 import Test262SmStrictMethod
 import Test262SmStrictBindings
 import Test262SmStrictLength
+import Test262SmStrictRebind
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -364,6 +365,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := SmStrictLength.lex body | none
     let p ← SmStrictLength.parse ts
     guard (SmStrictLength.approved false p && SmStrictLength.approved true p)
+    return kind
+  | ["smStrictRebind"] => do
+    guard (headerOK header)
+    let .ok ts := SmStrictRebind.lex body | none
+    let p ← SmStrictRebind.parse ts
+    guard (SmStrictRebind.approved p)
     return kind
   | _ => none
 

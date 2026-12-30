@@ -55342,5 +55342,25 @@
     "test/intl402/DurationFormat/prototype/format/mixed-non-numeric-styles-es.js",
     "test/intl402/DurationFormat/prototype/format/mixed-short-and-numeric.js",
     "test/intl402/DurationFormat/prototype/format/rounding-mode-trunc-for-seconds.js"
+  ],
+  "temporalRelativeReject": [
+    "test/built-ins/Temporal/Duration/compare/relativeto-argument-propertybag-calendar-invalid-iso-string.js",
+    "test/built-ins/Temporal/Duration/compare/relativeto-argument-string-calendar-invalid-iso-string.js",
+    "test/built-ins/Temporal/Duration/compare/relativeto-no-fractional-minutes-hours.js",
+    "test/built-ins/Temporal/Duration/compare/relativeto-string-invalid.js",
+    "test/built-ins/Temporal/Duration/compare/year-zero.js",
+    "test/built-ins/Temporal/Duration/prototype/round/relativeto-argument-propertybag-calendar-invalid-iso-string.js",
+    "test/built-ins/Temporal/Duration/prototype/round/relativeto-argument-string-calendar-invalid-iso-string.js",
+    "test/built-ins/Temporal/Duration/prototype/round/relativeto-no-fractional-minutes-hours.js",
+    "test/built-ins/Temporal/Duration/prototype/round/relativeto-string-invalid.js",
+    "test/built-ins/Temporal/Duration/prototype/round/year-zero.js",
+    "test/built-ins/Temporal/Duration/prototype/total/relativeto-argument-propertybag-calendar-invalid-iso-string.js",
+    "test/built-ins/Temporal/Duration/prototype/total/relativeto-argument-string-calendar-invalid-iso-string.js",
+    "test/built-ins/Temporal/Duration/prototype/total/relativeto-no-fractional-minutes-hours.js",
+    "test/built-ins/Temporal/Duration/prototype/total/relativeto-string-invalid.js",
+    "test/built-ins/Temporal/Duration/prototype/total/year-zero.js"
+  ],
+  "smStrictRebind": [
+    "test/staging/sm/strict/rebind-eval-should-fail-in-strict-mode.js"
   ]
 }
