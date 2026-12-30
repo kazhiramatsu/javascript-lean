@@ -51770,5 +51770,33 @@
     "test/built-ins/ShadowRealm/prototype/evaluate/nested-realms.js",
     "test/built-ins/ShadowRealm/prototype/evaluate/wrapped-function-multiple-different-realms-nested.js",
     "test/built-ins/ShadowRealm/prototype/evaluate/wrapped-function-multiple-different-realms.js"
+  ],
+  "temporalTarget": [
+    "test/built-ins/Temporal/Duration/get-prototype-from-constructor-throws.js",
+    "test/built-ins/Temporal/Instant/get-prototype-from-constructor-throws.js",
+    "test/built-ins/Temporal/Instant/subclass.js",
+    "test/built-ins/Temporal/PlainDate/get-prototype-from-constructor-throws.js",
+    "test/built-ins/Temporal/PlainDateTime/get-prototype-from-constructor-throws.js",
+    "test/built-ins/Temporal/PlainMonthDay/get-prototype-from-constructor-throws.js",
+    "test/built-ins/Temporal/PlainTime/get-prototype-from-constructor-throws.js",
+    "test/built-ins/Temporal/PlainYearMonth/get-prototype-from-constructor-throws.js",
+    "test/built-ins/Temporal/ZonedDateTime/get-prototype-from-constructor-throws.js",
+    "test/built-ins/Temporal/ZonedDateTime/subclass.js"
+  ],
+  "temporalTargetHelper": [
+    "test/built-ins/Temporal/Duration/subclass.js",
+    "test/built-ins/Temporal/PlainDate/subclass.js",
+    "test/built-ins/Temporal/PlainDateTime/subclass.js",
+    "test/built-ins/Temporal/PlainMonthDay/subclass.js",
+    "test/built-ins/Temporal/PlainTime/subclass.js",
+    "test/built-ins/Temporal/PlainYearMonth/subclass.js"
+  ],
+  "shadowOrigin": [
+    "test/built-ins/ShadowRealm/prototype/evaluate/wrapped-function-proto-from-caller-realm.js",
+    "test/built-ins/ShadowRealm/prototype/evaluate/wrapped-function-throws-typeerror-from-caller-realm.js"
+  ],
+  "stringReplaceCoerce": [
+    "test/built-ins/String/prototype/replace/S15.5.4.11_A1_T15.js",
+    "test/built-ins/String/prototype/replace/S15.5.4.11_A1_T16.js"
   ]
 }

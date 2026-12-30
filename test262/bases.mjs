@@ -208,6 +208,7 @@ const groups = {
   ReplayTemporalEpoch: ["TemporalEpoch","TemporalEpochHelper"],
   ReplayTemporalDisplay: ["TemporalDisplay","TemporalDisplayHelper"],
   ReplayTemporalOptional: ["TemporalOptional","TemporalOptionalHelper"],
+  ReplayTemporalTarget: ["TemporalTarget","TemporalTargetHelper"],
   ReplayTemporalPrecision: ["TemporalPrecision","TemporalPrecisionHelper","TemporalPrecisionCompare"],
   ReplayGlobalVisibility: ["GlobalVisibility","GlobalVisibilityEval"],
   ReplayIteratorZipBasic: ["IteratorZipBasic"],
@@ -264,6 +265,7 @@ const groups = {
   ReplayPromiseDictionaryRecords: ["PromiseDictionaryRecords","PromiseDictionaryRecordsArray"],
   ReplayPromiseDictionaryProperties: ["PromiseDictionaryProperties"],
   ReplayShadowRoute: ["ShadowRoute"],
+  ReplayShadowOrigin: ["ShadowOrigin"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],
@@ -1820,6 +1822,7 @@ const groups = {
   ReplayStringReplaceConstruct: ["StringReplaceConstruct"],
   ReplayStringReplaceGlobal: ["StringReplaceGlobal"],
   ReplayStringReplaceThis: ["StringReplaceThis"],
+  ReplayStringReplaceCoerce: ["StringReplaceCoerce"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
