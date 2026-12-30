@@ -193,6 +193,10 @@ export function markdown(summary, series, pages) {
       "**" + format(summary.groupingData.files) + " files** (" + format(summary.groupingData.variants) +
       " variants) use finite [grouping data](../../lean/ObjectIntlGroupingRender.lean) for English, German and Indian formatting. The host checks grouping widths, punctuation and compact suffixes.", "",
     ] : []),
+    ...(summary.testOptionsData?.files ? [
+      "**" + format(summary.testOptionsData.files) + " files** (" + format(summary.testOptionsData.variants) +
+      " variants) require checked collation defaults, optional key support or date and time pattern constraints for testOption.", "",
+    ] : []),
     ...(summary.numeralData?.files ? [
       "**" + format(summary.numeralData.files) + " files** (" + format(summary.numeralData.variants) +
       " variants) assume [English numbering data](../../test262/README.md#english-numbering-data). " +

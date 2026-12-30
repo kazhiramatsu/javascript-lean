@@ -52889,7 +52889,8 @@
     "test/language/destructuring/binding/syntax/property-list-with-property-list.js",
     "test/language/destructuring/binding/syntax/recursive-array-and-object-patterns.js",
     "test/language/rest-parameters/array-pattern.js",
-    "test/language/rest-parameters/object-pattern.js"
+    "test/language/rest-parameters/object-pattern.js",
+    "test/staging/sm/async-functions/length.js"
   ],
   "intlSupportedOptions": [
     "test/intl402/supportedLocalesOf-test-option-localeMatcher.js"
@@ -54647,5 +54648,14 @@
     "test/intl402/Temporal/PlainMonthDay/from/dangi-calendar-dates.js",
     "test/intl402/Temporal/PlainMonthDay/prototype/monthCode/chinese-calendar-dates.js",
     "test/intl402/Temporal/PlainMonthDay/prototype/monthCode/dangi-calendar-dates.js"
+  ],
+  "smAwaitArrow": [
+    "test/staging/sm/async-functions/await-in-arrow-parameters.js"
+  ],
+  "intlTestOptions": [
+    "test/intl402/Collator/test-option-ignorePunctuation.js",
+    "test/intl402/Collator/test-option-numeric-and-caseFirst.js",
+    "test/intl402/DateTimeFormat/test-option-date-time-components.js",
+    "test/intl402/DateTimeFormat/test-option-hour12.js"
   ]
 }
