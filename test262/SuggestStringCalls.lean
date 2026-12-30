@@ -35,6 +35,7 @@ import Test262StringIndexHooks
 import Test262StringContextReplace
 import Test262StringAtPrimitive
 import Test262StringSplitPower
+import Test262StringNumberSplitPower
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -265,6 +266,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := StringSplitPower.lexAll body | none
     let p ← StringSplitPower.parse ts
     guard (StringSplitPower.check p)
+    return kind
+  | ["stringNumberSplitPower"] => do
+    guard (headerOK header)
+    let .ok ts := StringNumberSplitPower.lexAll body | none
+    let p ← StringNumberSplitPower.parse ts
+    guard (StringNumberSplitPower.check p)
     return kind
   | _ => none
 

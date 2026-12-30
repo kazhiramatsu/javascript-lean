@@ -272,6 +272,7 @@ import { traceIntlReject } from "./intl-reject.mjs";
 import { traceIntlOrder } from "./intl-order.mjs";
 import { traceIntlOrderObserver } from "./intl-order-observer.mjs";
 import { traceIntlChoice } from "./intl-choice.mjs";
+import { traceIntlDisplay } from "./intl-display.mjs";
 import { traceIntlBrand } from "./intl-brand.mjs";
 import { splitPowers, requireSplitPowers } from "./string-split-power.mjs";
 import { searchPowers, requirePower } from "./search-power.mjs";
@@ -5453,8 +5454,18 @@ const modules = [
   "Test262IdentifierPropsLoop", "Test262IdentifierPropsLex", "Test262IdentifierPropsParse",
   "Test262IdentifierPropsParts", "Test262IdentifierProps",
   "Test262LineBreaksSemantics", "Test262LineBreaks",
+  "Test262StringNumberSplitPowerRealm", "Test262StringNumberSplitPowerBuild",
+  "Test262StringNumberSplitPowerResult", "Test262StringNumberSplitPowerStep",
+  "Test262StringNumberSplitPowerRun", "Test262StringNumberSplitPowerSyntax",
+  "Test262StringNumberSplitPowerRead", "Test262StringNumberSplitPower",
+  "ObjectIntlRecord", "ObjectIntlRecordRead", "ObjectIntlRows", "Test262IntlDisplayRealm",
+  "Test262IntlDisplaySyntax", "Test262IntlDisplayRead", "Test262IntlDisplayRun",
+  "Test262IntlDisplay",
 ];
 const checks = [
+  "Test262IntlDisplayTests",
+  "Test262StringNumberSplitPowerAudit", "Test262StringNumberSplitPowerBoundary",
+  "Test262StringNumberSplitPowerOrdinary", "Test262StringNumberSplitPowerWrong",
   "Test262LineBreaksTests",
   "Test262IdentifierPropsTests",
   "Test262IntlChoiceTests",
@@ -9313,6 +9324,7 @@ const profiles = {
   intlOrderObserver: { phase: "positive", template: "IntlOrderObserver", includes: ["compareArray.js","temporalHelpers.js"] },
   intlOrderObserverPlural: { phase: "positive", template: "IntlOrderObserverPlural", includes: ["compareArray.js","temporalHelpers.js"] },
   intlChoice: { phase: "positive", template: "IntlChoice" },
+  intlDisplay: { phase: "positive", template: "IntlDisplay" },
   intlProperty: { phase: "positive", template: "IntlProperty", includes: ["propertyHelper.js"] },
   arrayPrepare: { phase: "positive", template: "ArrayPrepare" },
   regExpWide: { phase: "positive", template: "RegExpWide" },
@@ -9679,6 +9691,7 @@ const profiles = {
   stringContextReplace: { phase: "positive", template: "StringContextReplace" },
   stringAtPrimitive: { phase: "positive", template: "StringAtPrimitive" },
   stringSplitPower: { phase: "positive", template: "StringSplitPower" },
+  stringNumberSplitPower: { phase: "positive", template: "StringNumberSplitPower" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -10408,6 +10421,12 @@ function methodEdition(path) {
 }
 
 const intlFeaturePaths = new Map([
+  ["test/intl402/DisplayNames/options-fallback-valid.js","intlDisplay"],
+  ["test/intl402/DisplayNames/options-languagedisplay-valid.js","intlDisplay"],
+  ["test/intl402/DisplayNames/options-localeMatcher-valid.js","intlDisplay"],
+  ["test/intl402/DisplayNames/options-style-valid.js","intlDisplay"],
+  ["test/intl402/DisplayNames/options-type-valid.js","intlDisplay"],
+  ["test/intl402/Segmenter/constructor/constructor/options-localeMatcher-valid.js","intlDisplay"],
   ["test/intl402/DurationFormat/constructor-options-style-valid.js","intlChoice"],
   ["test/intl402/ListFormat/constructor/constructor/options-style-valid.js","intlChoice"],
   ["test/intl402/ListFormat/constructor/constructor/options-type-valid.js","intlChoice"],
@@ -10520,7 +10539,7 @@ const intlFeaturePaths = new Map([
   ["test/intl402/PluralRules/undefined-newtarget-throws.js","intlConstructionHelper"],
 ]);
 const intlFeatureProfiles = new Set(intlFeaturePaths.values());
-const intlProfiles = new Set(["intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
+const intlProfiles = new Set(["intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
 
 function validateIntl(row,profile) {
   if (intlFeaturePaths.has(row.path) || intlFeatureProfiles.has(profile))
@@ -10539,6 +10558,11 @@ function validateIntl(row,profile) {
     const feature = "Intl." + row.path.split("/")[2];
     const big = row.path.endsWith("/options-getoptionsobject.js");
     assert.deepEqual(row.features,big ? [feature,"BigInt"] : [feature],row.path);
+    assert.deepEqual(row.flags,[],row.path);
+    return;
+  }
+  if (profile === "intlDisplay" && row.path.endsWith("/options-languagedisplay-valid.js")) {
+    assert.deepEqual(row.features,["Intl.DisplayNames-v2"],row.path);
     assert.deepEqual(row.flags,[],row.path);
     return;
   }
@@ -10735,6 +10759,8 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/String/prototype/split/call-split-1-math-pow-2-32-1-instance-is-number.js","stringNumberSplitPower"],
+  ["test/built-ins/String/prototype/split/separator-number-limit-math-pow-2-32-1-instance-is-number.js","stringNumberSplitPower"],
   ["test/built-ins/String/prototype/split/separator-undef-limit-custom.js","stringSplitPower"],
   ["test/built-ins/String/prototype/split/separator-undef-limit-zero.js","stringSplitPower"],
   ["test/built-ins/String/prototype/at/index-non-numeric-argument-tointeger.js","stringAtPrimitive"],
@@ -12152,7 +12178,7 @@ async function batch({ dir, child, src }, cases, offset, prelude) {
         .replaceAll("EXPECT_ASI_REPORT",asiProfile(row.path) ? asiReport(row.path) : "")
         .replaceAll("EXPECT_SEARCH_POWERS", searchPowers(row.path))
         .replaceAll("EXPECT_POWER", profile === "stringSplitPower" ? splitPowers(row.path)
-          : profile === "stringExoticPower" ? "[(2,32)]" : "[]")
+          : (profile === "stringExoticPower" || profile === "stringNumberSplitPower") ? "[(2,32)]" : "[]")
         .replaceAll("EXPECT_HELPER", String(profile === "stringExoticProperties"))
         .replaceAll("OBSERVED_MESSAGE", JSON.stringify(closedMessage))
         .replaceAll("FORWARD_REMOTE", String(profile === "forwardFailureRealm"))
@@ -12537,7 +12563,7 @@ export function observe({ row, source, profile }, harness) {
           ? inspectDeclarations(ctx, row, split(source)[1], mode)
           : profile === "unicodeBindings" ? inspectBindings(ctx, row, split(source)[1], mode) : undefined;
         if (profile === "stringSplitPower") requireSplitPowers(ctx,row.path);
-        if (profile === "stringExoticPower" ||
+        if (profile === "stringExoticPower" || profile === "stringNumberSplitPower" ||
             (profile === "arraySearch" && searchPowers(row.path) !== "[]")) {
           requirePower(ctx,row.path);
         }
@@ -12592,6 +12618,7 @@ export function observe({ row, source, profile }, harness) {
         if (profile === "intlOrder") traceIntlOrder(realm(row,harness),script,row.path);
         if (profile === "intlOrderObserver" || profile === "intlOrderObserverPlural") traceIntlOrderObserver(realm(row,harness),script,row.path);
         if (profile === "intlChoice") traceIntlChoice(realm(row,harness),script,row.path);
+        if (profile === "intlDisplay") traceIntlDisplay(realm(row,harness),script,row.path);
         if (profile === "intlBrand") traceIntlBrand(realm(row,harness),script,row.path);
         verifyFlow?.(result);
         verifyLoop?.(result);
