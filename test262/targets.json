@@ -54746,5 +54746,8 @@
     "test/staging/sm/generators/delegating-yield-12.js",
     "test/staging/sm/generators/delegating-yield-3.js",
     "test/staging/sm/generators/delegating-yield-4.js"
+  ],
+  "smPoison": [
+    "test/staging/sm/generators/delegating-yield-10.js"
   ]
 }

@@ -513,6 +513,7 @@ const groups = {
   ReplaySmAsyncString: ["SmAsyncString"],
   ReplaySmDelegate: ["SmDelegate"],
   ReplaySmShell: ["SmShell"],
+  ReplaySmPoison: ["SmPoison"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],
