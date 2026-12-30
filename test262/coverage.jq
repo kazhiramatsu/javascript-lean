@@ -217,7 +217,7 @@ def summaryAndTools:
   and ((.modules | length) as $moduleCount | all(.moduleBuilds[]; . > 0 and . <= $moduleCount))
   and .workers >= 1 and (.workerMs | length) == .workers
   and .jobs >= 1 and .jobs <= 4 and .jobs == ((env.TEST262_EXPECT_JOBS // (.jobs | tostring)) | tonumber)
-  and .summary.divergences.files == 709 and .summary.divergences.variants == 1154
+  and .summary.divergences.files == 710 and .summary.divergences.variants == 1156
   and (([.differences.proofs[] | select(.profile == "classLabels") |
     select(.modes == ["sloppy","strict"] and (.audit | length) == 1) | [.path,.sha256]] | sort) ==
     [["test/language/statements/class/elements/arrow-body-arguments-label.js","653485e28d375223d109ed09b382f289d07ee4b55ae8176dcc3edaf4d0e831d4"],["test/language/statements/class/static-init-arguments-label.js","d91ea102c6a3f3b53bb13a5b3a2c4ad8d802a3dbb3ad160cd6481a635f3530ee"]])
@@ -1063,6 +1063,7 @@ def classesAndIterators:
   and .profiles.temporalPartialAccess.files >= 1 and .profiles.temporalPartialAccess.variants == 2 * .profiles.temporalPartialAccess.files
   and .profiles.temporalCalendarChange.files >= 3 and .profiles.temporalCalendarChange.variants == 2 * .profiles.temporalCalendarChange.files
   and .profiles.temporalCalendarChangeHelper.files >= 2 and .profiles.temporalCalendarChangeHelper.variants == 2 * .profiles.temporalCalendarChangeHelper.files
+  and .profiles.temporalCalendarObject.files >= 3 and .profiles.temporalCalendarObject.variants == 2 * .profiles.temporalCalendarObject.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
   and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
   and .profiles.temporalPrecisionHelper.files >= 111 and .profiles.temporalPrecisionHelper.variants == 2 * .profiles.temporalPrecisionHelper.files
@@ -1537,6 +1538,7 @@ def regularExpressionsAndScopes:
   and .profiles.smSuperHome.files >= 1 and .profiles.smSuperHome.variants == 2 * .profiles.smSuperHome.files
   and .profiles.smSuperPrimitive.files >= 1 and .profiles.smSuperPrimitive.variants == 2 * .profiles.smSuperPrimitive.files
   and .profiles.smSuperSelect.files >= 2 and .profiles.smSuperSelect.variants == 2 * .profiles.smSuperSelect.files
+  and .profiles.smSuperSequence.files >= 1 and .profiles.smSuperSequence.variants == 2 * .profiles.smSuperSequence.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -3828,6 +3830,8 @@ def comparisonsAndAudits:
     ["test/intl402/PluralRules/prototype/select/string-rounding-mode.js"]
   and ([.differences.proofs[] | select(.profile == "intlLocaleDirectionDifference") | .path] | sort) ==
     ["test/intl402/Locale/prototype/getTextInfo/language-subtag-with-more-than-three-letters.js","test/intl402/Locale/prototype/getTextInfo/script-metadata-rtl-is-unknown.js","test/intl402/Locale/prototype/getTextInfo/script-metadata-unlisted-language-script-is-rtl.js","test/intl402/Locale/prototype/getTextInfo/script-subtag-missing.js","test/intl402/Locale/prototype/getTextInfo/script-unregistered-or-privateuse.js"]
+  and ([.differences.proofs[] | select(.profile == "intlLocaleNumeralsDifference") | .path] | sort) ==
+    ["test/intl402/Locale/prototype/getNumberingSystems/selected-outputs.js"]
   and ([.differences.proofs[] | select(.profile == "intlDurationSplit" and .modes == ["sloppy","strict"]) | [.path,.sha256]]) ==
     [["test/intl402/DurationFormat/prototype/format/duration-out-of-range-3.js","f7118abbb3a8718adbf473ef2ce373d04da10542dabdb81668e70e2663657656"]]
   and ([.differences.proofs[] | select(.profile == "intlDurationPrecision" and .modes == ["sloppy","strict"]) | [.path,.sha256]]) ==
@@ -3871,6 +3875,7 @@ def comparisonsAndAudits:
          .profile == "intlPluralBigIntDifference" or
          .profile == "intlPluralDecimalDifference" or
          .profile == "intlLocaleDirectionDifference" or
+         .profile == "intlLocaleNumeralsDifference" or
          .profile == "mathSumIterator" or
          .profile == "stackAccessGet" or
          .profile == "stackAccessGetCtor" or

@@ -65,6 +65,7 @@ import { intlDurationMixedSite, intlDurationMixedMetadata } from "./intl-duratio
 import { intlPluralBigIntDifferenceSite, intlPluralBigIntDifferenceMetadata, intlPluralSpecialSite, intlPluralSpecialMetadata } from "./intl-plural-exact.mjs";
 import { intlPluralDecimalDifferenceSite, intlPluralDecimalDifferenceMetadata } from "./intl-plural-decimal-difference.mjs";
 import { intlLocaleDirectionDifferenceSite, intlLocaleDirectionDifferenceMetadata } from "./intl-locale-direction.mjs";
+import { intlLocaleNumeralsDifferenceSite, intlLocaleNumeralsDifferenceMetadata } from "./intl-locale-numerals.mjs";
 import { intlDurationSplitSite, intlDurationSplitMetadata } from "./intl-duration-split.mjs";
 import { intlDurationPrecisionSite, intlDurationPrecisionMetadata } from "./intl-duration-clock.mjs";
 import { intlDurationSeparatorSite, intlDurationSeparatorMetadata } from "./intl-duration-digital.mjs";
@@ -324,6 +325,8 @@ export function differenceMetadata(row,profile) {
     intlPluralDecimalDifferenceMetadata(row,profile);
   } else if (profile === "intlLocaleDirectionDifference") {
     intlLocaleDirectionDifferenceMetadata(row,profile);
+  } else if (profile === "intlLocaleNumeralsDifference") {
+    intlLocaleNumeralsDifferenceMetadata(row,profile);
   } else if (profile === "intlDurationSplit") {
     intlDurationSplitMetadata(row,profile);
   } else if (profile === "intlDurationPrecision") {
@@ -490,6 +493,10 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     if (intlLocaleDirectionDifferenceSite(row.path) || proof.profile === "intlLocaleDirectionDifference") {
       intlLocaleDirectionDifferenceMetadata(row,proof.profile);
       assert.ok(separate.includes(proof),"intlLocaleDirectionDifference disagreement " + row.path);
+    }
+    if (intlLocaleNumeralsDifferenceSite(row.path) || proof.profile === "intlLocaleNumeralsDifference") {
+      intlLocaleNumeralsDifferenceMetadata(row,proof.profile);
+      assert.ok(separate.includes(proof),"intlLocaleNumeralsDifference disagreement " + row.path);
     }
     if (intlDurationSplitSite(row.path) || proof.profile === "intlDurationSplit") {
       intlDurationSplitMetadata(row,proof.profile);

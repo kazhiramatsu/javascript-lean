@@ -30,19 +30,20 @@ def WouldRead (w : World S) (i : ObjectId) (k : Key) :=
   ∃ g, w.heap.node g = some {} ∧
     ∀ call, Get call w.heap i k (.object i) 2 (call g (.object i) [] w.heap)
 
-structure Changed (r : Realm) (w : World S) (f : Family) (i : ObjectId) (t : World S) : Prop where
-  update : ∃ o u, Fast.Installed names {prototype := some (r.prototype f)} w o u ∧
+structure Configured (ks : List Key) (r : Realm) (w : World S) (f : Family) (i : ObjectId) (t : World S) : Prop where
+  update : ∃ o u, Fast.Installed ks {prototype := some (r.prototype f)} w o u ∧
     t = replace u i o
   object : ∃ o, t.heap.node i = some o ∧ o.prototype = some (r.prototype f)
-  getter : ∀ k ∈ names, WouldRead t i k
+  getter : ∀ k ∈ ks, WouldRead t i k
   original : ∃ x, t.internal i = some x ∧ x.family = f ∧ x.valid = true
   frame : Outside w i t
 
-theorem define (known : Ready r w f i) : ∃ t, Changed r w f i t := by
+theorem configure (known : Ready r w f i) {ks : List Key} (unique : ks.Nodup) :
+    ∃ t, Configured ks r w f i t := by
   obtain ⟨x,slot,tag,valid,old⟩ := known
   let blank : Object := {prototype := some (r.prototype f)}
-  obtain ⟨o,u,d⟩ := Fast.install w (ks := names) (o := blank) rfl
-    (by decide) (fun _ _ => rfl)
+  obtain ⟨o,u,d⟩ := Fast.install w (ks := ks) (o := blank) rfl
+    unique (fun _ _ => rfl)
   have present := (d.heap.2 _ _ old).1
   have frame := replaced d.heap i o
   have node : (replace u i o).heap.node i = some o := Heap.node_setNode present _
@@ -57,6 +58,12 @@ theorem define (known : Ready r w f i) : ∃ t, Changed r w f i t := by
     cases orig
   exact ⟨g,(Heap.node_setNode_other u.heap different o).trans hit,
     fun _ => ⟨_,Search.own node field,Objects.Read.getter⟩⟩
+
+abbrev Changed (r : Realm) (w : World S) (f : Family) (i : ObjectId) (t : World S) :=
+  Configured names r w f i t
+
+theorem define (known : Ready r w f i) : ∃ t, Changed r w f i t :=
+  configure known (ks := names) (by decide)
 
 theorem Changed.reject (h : Changed r w f i t) (no : excluded f = true) :
     TemporalPartial.Rejected .dateTime t (.object i) := by
