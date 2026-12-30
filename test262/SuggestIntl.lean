@@ -32,6 +32,7 @@ import Test262IntlSupportedDefault
 import Test262IntlSupportedOptions
 import Test262IntlTaintedIndex
 import Test262IntlIterable
+import Test262IntlLegacy
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -288,6 +289,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlIterable.lexAll body | none
     let xs ← IntlIterable.parse ts
     guard (IntlIterable.verify true xs)
+    return kind
+  | ["intlLegacy"] => do
+    guard (headerOK header)
+    let .ok ts := IntlLegacy.lexAll body | none
+    let xs ← IntlLegacy.parse ts
+    guard (IntlLegacy.verify xs)
     return kind
   | ["intlSurface"] => do
     guard (headerOK header)

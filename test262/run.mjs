@@ -59,6 +59,8 @@ if (discover) {
     assert.equal(result.observations, summary.totals.provedVariants, "differential count mismatch");
     assert.deepEqual(result.iteratorConcat,summary.iteratorConcat.files ? summary.iteratorConcat : null,
       "Iterator.concat execution count or runtime mismatch");
+    assert.deepEqual(result.emoji17,summary.emoji17.files ? summary.emoji17 : null,
+      "Unicode 17 emoji execution count or runtime mismatch");
     assert.deepEqual(result.intlPlural,summary.intlPlural.files ? summary.intlPlural : null,
       "Intl.PluralRules execution count or runtime mismatch");
     assert.deepEqual(result.upsert,summary.upsert.files ? summary.upsert : null,

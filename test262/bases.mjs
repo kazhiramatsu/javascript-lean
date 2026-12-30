@@ -179,6 +179,7 @@ const groups = {
   ReplayIntlSupportedOptions: ["IntlSupportedOptions"],
   ReplayIntlTaintedIndex: ["IntlTaintedIndex"],
   ReplayIntlIterable: ["IntlIterable","IntlIterableArray"],
+  ReplayIntlLegacy: ["IntlLegacy"],
   ReplayIntl: ["IntlBound", "IntlBuiltinHelper", "IntlParent", "IntlBuiltin", "IntlBrand", "IntlGetter", "IntlSurface", "IntlProperty"],
   ReplayTemporalNow: ["TemporalClock", "TemporalRegion", "TemporalOverride", "TemporalZoneWrong", "TemporalZone", "TemporalNow"],
   ReplayTemporalDay: ["TemporalDay"],
@@ -1932,6 +1933,7 @@ const groups = {
   ReplayRegExpMatchDepth: ["RegExpMatchDepth"],
   ReplayRegExpNamedSeparator: ["RegExpNamedSeparator"],
   ReplayRegExpNamedIterator: ["RegExpNamedIterator"],
+  ReplayEmojiSets: ["EmojiSets","EmojiSetsNew"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

@@ -42,6 +42,7 @@ import { targetSite, observeTarget } from "./temporal-target.mjs";
 import { timeRetrySite, observeTimeRetry } from "./temporal-time-retry.mjs";
 import { transferSite, observeTransfer } from "./temporal-transfer.mjs";
 import { zoneBagSite, observeZoneBag } from "./temporal-zone-bag.mjs";
+import { emojiMetadata, observeEmojiSets } from "./emoji-sets.mjs";
 import { zoneConflict, observeZoneConflict, validateZoneConflict } from "./temporal-zone-conflict.mjs";
 import { timeDesignatorSite, observeTimeDesignator, timeConflict, validateTimeConflict, observeTimeConflict } from "./temporal-time-designator.mjs";
 import { calendarInputSite, observeCalendarInput } from "./temporal-calendar-input.mjs";
@@ -471,7 +472,10 @@ export function checkRegions(lookup) {
 }
 
 function checked({ row, source, profile }, family) {
-  if (family === "Temporal zone syntax") {
+  if (family === "Unicode 17 emoji") {
+    assert.equal(profile,"emojiSetsNew",row.path);
+    emojiMetadata(row,profile);
+  } else if (family === "Temporal zone syntax") {
     validateZoneConflict(row,profile);
     temporalMetadata(row,profile);
   } else if (family === "Temporal time ambiguity") {
@@ -510,6 +514,7 @@ export const observeWideDifference = (item,harness) =>
 export const observeConcatStep = (item,harness) =>
   observeNative("Iterator.concat step",[item],harness).observations;
 export const observeConcat = (cases,harness) => observeNative("Iterator.concat",cases,harness);
+export const observeEmoji17 = (cases,harness) => observeNative("Unicode 17 emoji",cases,harness);
 export const observeIntlPlural = (cases,harness) => observeNative("Intl.PluralRules",cases,harness);
 export const observeUpsert = (cases,harness) => observeNative("upsert",cases,harness);
 
@@ -549,8 +554,10 @@ if (process.argv[1] === entry) {
   const ambiguity = family === "Temporal time ambiguity";
   const wide = family === "Temporal large duration";
   const concatStep = family === "Iterator.concat step";
+  const emoji = family === "Unicode 17 emoji";
+  if (emoji) assert.equal(process.versions.unicode,"17.0");
   const plural = family === "Intl.PluralRules";
-  assert.ok(plural || zoneSyntax || ambiguity || wide || family === "Temporal" || family === "upsert" || family === "Iterator.concat" || concatStep);
+  assert.ok(emoji || plural || zoneSyntax || ambiguity || wide || family === "Temporal" || family === "upsert" || family === "Iterator.concat" || concatStep);
   if (cases.some(c => ["temporalCalendar","temporalCalendarInput","temporalCalendarClock","temporalCalendarRender","temporalLocaleFormat","temporalRejectStrings","temporalRejectHelper","temporalRecord","temporalRecordHelper","temporalFuture"].includes(c.profile)))
     checkCalendars(Intl.supportedValuesOf("calendar"));
   if (cases.some(c => c.profile === "temporalAlias")) {
@@ -566,7 +573,7 @@ if (process.argv[1] === entry) {
     [name,new Script(source,{ filename:"harness/"+name })]));
   // First access must occur in the Script's own realm. A host read of
   // ctx.Temporal can initialize lazy intrinsics under the host context.
-  const init = new Script(plural ? "[Intl.PluralRules,Intl.PluralRules.prototype]" : concatStep || family === "Iterator.concat" ? concatIntrinsics : family === "upsert" ? `(() => {
+  const init = new Script(emoji ? "[RegExp,RegExp.prototype,RegExp.prototype.test]" : plural ? "[Intl.PluralRules,Intl.PluralRules.prototype]" : concatStep || family === "Iterator.concat" ? concatIntrinsics : family === "upsert" ? `(() => {
     const result = [];
     for (const ctor of [Map, WeakMap]) {
       result.push(ctor, ctor.prototype);
@@ -613,6 +620,7 @@ if (process.argv[1] === entry) {
   for (const item of cases) {
     checked(item,family);
     const { row,source } = item;
+    if (emoji) assert.equal(observeEmojiSets(row,source,new Map(helpers)),row.modes.length,row.path);
     for (const mode of row.modes) {
       const strings = family === "upsert" && item.profile === "keyedExtrasDynamic";
       try {
