@@ -17309,14 +17309,14 @@ export function selectorFor(kind) {
   if (kind === "harnessConstruct") return "test262/SuggestScalar.lean";
   if (["harnessGlobalThis","harnessGlobalIntrinsic"].includes(kind)) return "test262/SuggestScalar.lean";
   if (kind === "harnessNative") return "test262/SuggestScalar.lean";
-  if (kind === "smCompile") return "test262/SuggestScalar.lean";
-  if (kind === "smEvalSyntax") return "test262/SuggestScalar.lean";
-  if (["smGenerated","smGeneratedSloppy"].includes(kind)) return "test262/SuggestScalar.lean";
-  if (kind === "smAwaitParams") return "test262/SuggestScalar.lean";
-  if (kind === "smAwaitArrow") return "test262/SuggestScalar.lean";
-  if (kind === "smAsyncConstruct") return "test262/SuggestScalar.lean";
-  if (kind === "smAsyncProperty") return "test262/SuggestScalar.lean";
-  if (kind === "smAsyncEscape") return "test262/SuggestScalar.lean";
+  if (kind === "smCompile") return "test262/SuggestSm.lean";
+  if (kind === "smEvalSyntax") return "test262/SuggestSm.lean";
+  if (["smGenerated","smGeneratedSloppy"].includes(kind)) return "test262/SuggestSm.lean";
+  if (kind === "smAwaitParams") return "test262/SuggestSm.lean";
+  if (kind === "smAwaitArrow") return "test262/SuggestSm.lean";
+  if (kind === "smAsyncConstruct") return "test262/SuggestSm.lean";
+  if (kind === "smAsyncProperty") return "test262/SuggestSm.lean";
+  if (kind === "smAsyncEscape") return "test262/SuggestSm.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";
@@ -17388,6 +17388,7 @@ export function selectorFor(kind) {
   if ((kind.startsWith("function") || kind.startsWith("ordinary")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";
   if (kind === "regExpPropertyName") return "test262/SuggestRegExpNames.lean";
+  if (["intlOptionsProjected","intlOptionsProjectedProperty","intlBoundFields","intlBoundFieldsProperty","intlBoundFieldsArray","intlTestString","intlTestOptions","intlLocaleShapes","intlLocaleTraps","intlIgnored"].includes(kind)) return "test262/SuggestIntlRecords.lean";
   if (intlProfiles.has(kind)) return "test262/SuggestIntl.lean";
   if (["arrayOf","arrayOfHelper","arrayLocked","arrayLockedSloppy","arrayLockedStrict","arraySize","arraySizeRealm","arraySizeOrder","arraySizeOrderHints","arrayPrimitive","arraySequence","arraySequenceConstructor","arrayThis","arrayThisSloppy","arrayPrepare","arrayEffects","arrayInherited","arrayZero","arraySparse","arrayOrder","arrayBarrierSloppy","arrayDelete","arrayHolder","arrayFormals","arrayCreated","resourceMetadata","arrayLive","editionMetadata","atomicsMetadata","arrayBrands","arrayEdge","arrayEdgeCompare","arrayHost","arrayNeedle","arrayOffset","arrayProbesSloppy","resourceStack","resourceBrand","arrayHas","resourceConstruct","resourceIsConstructor","resourceInspect","arrayIncludes","arrayIncludesCompare","resourceTurn","resourceReject","arrayAt","resourceNewTarget","resourceTargetRealmCase","arrayCopy","arrayCopyCompare","arrayCopyOrder","arrayBorrow","arrayBorrowCompare","arrayHook","resourceEffect","resourceEffectAsync","resourceEffectMove","resourceEffectMoveAsync","resourceEffectOrder","arrayRangeAbrupt","resourceSymbols","resourceSymbolsRealm","resourceSymbolsProperties","arrayCut","arrayFlat","arrayFlatCompare","arrayFlatStrict","arrayFlatSpecies","arrayFlatSpeciesCompare","arrayFlatSpeciesProperties","suppression","suppressionProperties","suppressionConstructor","suppressionRealmCase","arrayFlatProxy","arrayFlatLike","arrayFlatLikeCompare","arrayFlatTyped","arrayAlphabet","arrayRatings","arraySortInvalid","arraySortHooks","arrayConcatItems","arrayConcatItemsCompare","arrayConcatItemsSloppy","arrayConcatProxy","arrayConcatCreate","arrayConcatCreateProperty","arrayConcatClass","arrayConcatAccess","arrayConcatProto","arrayConcatSparse","methodBuiltin","methodBuiltin26","methodConstructors"].includes(kind)) return "test262/SuggestMethods.lean";
   if (["keyedShapeProperties","keyedShapeConstructors","keyedAdderArray",

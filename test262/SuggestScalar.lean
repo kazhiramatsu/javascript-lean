@@ -74,14 +74,6 @@ import Test262HarnessRelative
 import Test262HarnessConstruct
 import Test262HarnessGlobal
 import Test262HarnessNative
-import Test262SmCompile
-import Test262SmEvalSyntax
-import Test262SmGenerated
-import Test262SmAwaitParams
-import Test262SmAwaitArrow
-import Test262SmAsyncConstruct
-import Test262SmAsyncProperty
-import Test262SmAsyncEscape
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -816,60 +808,6 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := HarnessNative.lex body | none
     let p ← HarnessNative.parse ts
     guard (HarnessNative.approved p)
-    return kind
-  | ["smCompile"] => do
-    guard (headerOK header)
-    let .ok ts := SmCompile.lex body | none
-    let p ← SmCompile.parse ts
-    guard (SmCompile.approved p)
-    return kind
-  | ["smEvalSyntax"] => do
-    guard (headerOK header)
-    let .ok ts := SmEvalSyntax.lex body | none
-    let p ← SmEvalSyntax.parse ts
-    guard (SmEvalSyntax.approved p)
-    return kind
-  | ["smGenerated"] => do
-    guard (headerOK header)
-    let .ok ts := SmGenerated.lex body | none
-    let p ← SmGenerated.parse ts
-    guard (SmGenerated.approved .ordinary p)
-    return kind
-  | ["smGeneratedSloppy"] => do
-    guard (headerOK header)
-    let .ok ts := SmGenerated.lex body | none
-    let p ← SmGenerated.parse ts
-    guard (SmGenerated.approved .generator p)
-    return kind
-  | ["smAwaitParams"] => do
-    guard (headerOK header)
-    let .ok ts := SmAwaitParams.lex body | none
-    let p ← SmAwaitParams.parse ts
-    guard (SmAwaitParams.approved p)
-    return kind
-  | ["smAwaitArrow"] => do
-    guard (headerOK header)
-    let .ok ts := SmAwaitArrow.lex body | none
-    let p ← SmAwaitArrow.parse ts
-    guard (SmAwaitArrow.approved p)
-    return kind
-  | ["smAsyncConstruct"] => do
-    guard (headerOK header)
-    let .ok ts := SmAsyncConstruct.lex body | none
-    let p ← SmAsyncConstruct.parse ts
-    guard (SmAsyncConstruct.approved p)
-    return kind
-  | ["smAsyncProperty"] => do
-    guard (headerOK header)
-    let .ok ts := SmAsyncProperty.lex body | none
-    let p ← SmAsyncProperty.parse ts
-    guard (SmAsyncProperty.approved p)
-    return kind
-  | ["smAsyncEscape"] => do
-    guard (headerOK header)
-    let .ok ts := SmAsyncEscape.lex body | none
-    let p ← SmAsyncEscape.parse ts
-    guard (SmAsyncEscape.approved p)
     return kind
   | _ => none
 
