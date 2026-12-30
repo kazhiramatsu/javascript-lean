@@ -83,6 +83,7 @@ import { jsonRenderSite } from "./temporal-json-render.mjs";
 import { stringPrecisionSite } from "./temporal-string-precision.mjs";
 import { calendarRenderSite } from "./temporal-calendar-render.mjs";
 import { localeFormatSite } from "./temporal-locale-format.mjs";
+import { primitiveOptionsSite } from "./temporal-primitive-options.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -5646,8 +5647,19 @@ const modules = [
   "Test262RegExpMatchDepthRead", "Test262RegExpMatchDepth",
   "Test262RestSubclassLoop", "Test262RestSubclassPush", "Test262RestSubclassState",
   "Test262RestSubclassEffects", "Test262RestSubclass",
+  "Test262TemporalPrimitiveOptionsSyntax", "Test262TemporalPrimitiveOptionsOperand",
+  "Test262TemporalPrimitiveOptionsCall", "Test262TemporalPrimitiveOptionsSetup",
+  "Test262TemporalPrimitiveOptionsWalk", "Test262TemporalPrimitiveOptionsRun",
+  "Test262TemporalPrimitiveOptionsRead", "Test262TemporalPrimitiveOptionsParse",
+  "Test262TemporalPrimitiveOptions",
+  "ObjectRegExpNamedSticky", "Test262RegExpNamedSeparatorLiteral",
+  "Test262RegExpNamedSeparatorEntry", "Test262RegExpNamedSeparatorCall",
+  "Test262RegExpNamedSeparatorRun", "Test262RegExpNamedSeparatorRead", "Test262RegExpNamedSeparator",
 ];
 const checks = [
+  "Test262RegExpNamedSeparatorAudit", "Test262RegExpNamedSeparatorBoundary",
+  "Test262RegExpNamedSeparatorOrdinary", "Test262RegExpNamedSeparatorWrong",
+  "Test262TemporalPrimitiveOptionsTests",
   "Test262RestSubclassTests",
   "Test262RegExpMatchDepthAudit", "Test262RegExpMatchDepthBoundary",
   "Test262RegExpMatchDepthOrdinary", "Test262RegExpMatchDepthWrong",
@@ -9145,6 +9157,7 @@ const profiles = {
   temporalStringPrecision: { phase: "positive", template: "TemporalStringPrecision" },
   temporalCalendarRender: { phase: "positive", template: "TemporalCalendarRender" },
   temporalLocaleFormat: { phase: "positive", template: "TemporalLocaleFormat" },
+  temporalPrimitiveOptions: { phase: "positive", template: "TemporalPrimitiveOptions" },
   temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
   temporalPrecisionCompare: { phase: "positive", template: "TemporalPrecisionCompare", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
@@ -10016,6 +10029,7 @@ const profiles = {
   regExpGroupOrder: { phase: "positive", template: "RegExpGroupOrder", includes: ["compareArray.js","propertyHelper.js"] },
   regExpMatchSlots: { phase: "positive", template: "RegExpMatchSlots", includes: ["propertyHelper.js"] },
   regExpMatchDepth: { phase: "positive", template: "RegExpMatchDepth", includes: ["compareArray.js","propertyHelper.js","deepEqual.js"] },
+  regExpNamedSeparator: { phase: "positive", template: "RegExpNamedSeparator", includes: ["compareArray.js"] },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -11194,6 +11208,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/RegExp/named-groups/duplicate-names-split.js","regExpNamedSeparator"],
   ["test/built-ins/RegExp/match-indices/indices-array-non-unicode-match.js","regExpMatchDepth"],
   ["test/built-ins/RegExp/match-indices/indices-array-unicode-match.js","regExpMatchDepth"],
   ["test/built-ins/RegExp/match-indices/indices-array-matched.js","regExpMatchSlots"],
@@ -11765,6 +11780,7 @@ const integrityTargets = new Map([
 ]);
 const integrityProfiles = new Set(integrityTargets.values());
 const patternFeatures = new Map([
+  ["regExpNamedSeparator",["regexp-duplicate-named-groups"]],
   ["regExpMatchDepth",["regexp-named-groups","regexp-match-indices"]],
   ["regExpMatchSlots",["regexp-match-indices"]],
   ["regExpGroupOrder",["regexp-named-groups"]],
@@ -14325,6 +14341,7 @@ export function selectorFor(kind) {
   if (kind === "temporalStringPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "temporalCalendarRender") return "test262/SuggestPrecision.lean";
   if (kind === "temporalLocaleFormat") return "test262/SuggestPrecision.lean";
+  if (kind === "temporalPrimitiveOptions") return "test262/SuggestPrecision.lean";
   if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPrecisionCompare" || kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
@@ -16725,6 +16742,12 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     }
     if (localeFormatSite(row.path)) {
       const {profile} = localeFormatSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (primitiveOptionsSite(row.path)) {
+      const {profile} = primitiveOptionsSite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;
