@@ -269,6 +269,10 @@ export function markdown(summary, series, pages) {
       "**" + format(summary.durationTemporal.files) + " files** (" + format(summary.durationTemporal.variants) +
       " variants) use Temporal duration conversion and consistent formatting patterns. One compares part arrays with at most 65,536 parts per formatted number. Two use a parts helper on strings and also have a separate equality check.", "",
     ] : []),
+    ...(summary.durationComponents?.files ? [
+      "**" + format(summary.durationComponents.files) + " files** (" + format(summary.durationComponents.variants) +
+      " variants) assume consistent formatting in en or es with Latin digits, one-digit hours, a colon clock separator, ungrouped small numbers and preserved list order.", "",
+    ] : []),
     ...(summary.durationDigital?.files ? [
       "**" + format(summary.durationDigital.files) + " files** (" + format(summary.durationDigital.variants) +
       " variants) assume en with Latin digits, unpadded hours, a colon separator, short day labels and the two-element unit pattern.", "",

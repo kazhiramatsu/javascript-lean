@@ -55336,5 +55336,11 @@
   ],
   "smStrictLength": [
     "test/staging/sm/strict/regress-599159.js"
+  ],
+  "intlDurationComponents": [
+    "test/intl402/DurationFormat/prototype/format/fractions-of-subsecond-units-en.js",
+    "test/intl402/DurationFormat/prototype/format/mixed-non-numeric-styles-es.js",
+    "test/intl402/DurationFormat/prototype/format/mixed-short-and-numeric.js",
+    "test/intl402/DurationFormat/prototype/format/rounding-mode-trunc-for-seconds.js"
   ]
 }

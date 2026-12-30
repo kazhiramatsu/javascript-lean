@@ -80,6 +80,8 @@ def summaryAndTools:
   and .summary.durationZero == (.profiles.intlDurationZero | {files,variants})
   and .summary.durationTemporal == {files:6,variants:12}
   and .summary.durationTemporal.files == (.profiles.intlDurationTemporal.files + .profiles.intlDurationTemporalParts.files)
+  and .summary.durationComponents == {files:4,variants:8}
+  and .summary.durationComponents == (.profiles.intlDurationComponents | {files,variants})
   and .summary.durationDigital == {files:4,variants:8}
   and .summary.durationDigital == (.profiles.intlDurationDigital | {files,variants})
   and .summary.numeralData == {files:6,variants:12}
@@ -1691,6 +1693,7 @@ def functionsAndEnvironments:
   and .profiles.intlDurationDigital.files >= 4 and .profiles.intlDurationDigital.variants == 2 * .profiles.intlDurationDigital.files
   and .profiles.intlDurationTemporal.files >= 3 and .profiles.intlDurationTemporal.variants == 2 * .profiles.intlDurationTemporal.files
   and .profiles.intlDurationTemporalParts.files >= 3 and .profiles.intlDurationTemporalParts.variants == 2 * .profiles.intlDurationTemporalParts.files
+  and .profiles.intlDurationComponents.files >= 4 and .profiles.intlDurationComponents.variants == 2 * .profiles.intlDurationComponents.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files
