@@ -204,13 +204,14 @@ function sourceFor(name) {
 async function screen(input, path, jobs) {
   if (input.startsWith("probe/")) {
     const names = probeNames(input);
-    if (input === "probe/Engines,temporalNode,RealmErrors") {
+    if (input === "probe/Engines,temporalNode,LocaleList" || input === "probe/Engines,temporalNode,RealmErrors") {
+      const locales = names.at(-1) === "LocaleList";
       const { execFileSync } = await import("node:child_process");
-      const module = new URL("./function-realm-controls.mjs",import.meta.url);
-      const inspect = 'import { constructorSample } from '+JSON.stringify(module.href)+'; console.log(JSON.stringify({node:process.version,outcomes:constructorSample()}));';
+      const module = new URL(locales ? "./intl-case-list.mjs" : "./function-realm-controls.mjs",import.meta.url);
+      const inspect = 'import { '+(locales ? 'localeListSample' : 'constructorSample')+' as sample } from '+JSON.stringify(module.href)+'; console.log(JSON.stringify({node:process.version,outcomes:sample()}));';
       const results = [process.execPath,process.env.TEST262_TEMPORAL_NODE].map(exe=>
         JSON.parse(execFileSync(exe,["--input-type=module","-e",inspect],{timeout:15000,encoding:"utf8"})));
-      console.log("Constructor contexts",JSON.stringify(results));
+      console.log(locales ? "Locale lists" : "Constructor contexts",JSON.stringify(results));
       writeFileSync(path,JSON.stringify({results,revision:pin.revision},null,2)+"\n");
       return;
     }

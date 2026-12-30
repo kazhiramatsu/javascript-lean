@@ -56308,8 +56308,11 @@
     "test/intl402/Temporal/PlainYearMonth/prototype/toString/calendarname-wrong-type.js",
     "test/intl402/Temporal/ZonedDateTime/prototype/toString/calendarname-wrong-type.js"
   ],
-  "intlCaseList": [
-    "test/intl402/String/prototype/toLocaleLowerCase/validates-all-locale-identifiers.js",
-    "test/intl402/String/prototype/toLocaleUpperCase/validates-all-locale-identifiers.js"
+  "intlCaseList": [],
+  "datePeerCopy": [
+    "test/staging/sm/Date/constructor-one-Date-argument.js"
+  ],
+  "dateWrappedText": [
+    "test/staging/sm/Date/constructor-one-argument.js"
   ]
 }
