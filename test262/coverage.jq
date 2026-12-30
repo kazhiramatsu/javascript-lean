@@ -1548,6 +1548,7 @@ def regularExpressionsAndScopes:
     select(.modes == ["sloppy","strict"] and (.audit | length) == 1) | [.path,.sha256]]) ==
     [["test/staging/sm/class/superPropOrdering.js","0b5d0010120def624d5eea23b5e169cfd7ae5dbaa60ba1d5f1596d661041a019"]]
   and .profiles.smSuperBypass.files >= 3 and .profiles.smSuperBypass.variants == 2 * .profiles.smSuperBypass.files
+  and .profiles.smSuperEval.files >= 2 and .profiles.smSuperEval.variants == 2 * .profiles.smSuperEval.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files

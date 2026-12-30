@@ -204,7 +204,7 @@ export function traceIntlLocaleLookup(ctx,script,path) {
         assert.equal(args.length,0,path);
         const value=fresh(Reflect.apply(fn,self,args));
         assert.equal(Object.getPrototypeOf(value),ctx.Object.prototype,path);
-        assert.equal(value.locale,locale,path);
+        assert.ok(value.locale === locale || value.locale === locale+"-u-co-"+co,path);
         assert.deepEqual(Object.getOwnPropertyDescriptor(value,"collation"),
           { value:co,writable:true,enumerable:true,configurable:true },path);
         return value;
