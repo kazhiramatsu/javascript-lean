@@ -33,6 +33,7 @@ import Test262IntlSupportedOptions
 import Test262IntlTaintedIndex
 import Test262IntlIterable
 import Test262IntlLegacy
+import Test262IntlFallback
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -295,6 +296,24 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlLegacy.lexAll body | none
     let xs ← IntlLegacy.parse ts
     guard (IntlLegacy.verify xs)
+    return kind
+  | ["intlFallback"] => do
+    guard (headerOK header)
+    let .ok ts := IntlFallback.lexAll body | none
+    let xs ← IntlFallback.parse ts
+    guard (IntlFallback.verify .base xs)
+    return kind
+  | ["intlFallbackProperty"] => do
+    guard (headerOK header)
+    let .ok ts := IntlFallback.lexAll body | none
+    let xs ← IntlFallback.parse ts
+    guard (IntlFallback.verify .property xs)
+    return kind
+  | ["intlFallbackRealm"] => do
+    guard (headerOK header)
+    let .ok ts := IntlFallback.lexAll body | none
+    let xs ← IntlFallback.parse ts
+    guard (IntlFallback.verify .realm xs)
     return kind
   | ["intlSurface"] => do
     guard (headerOK header)

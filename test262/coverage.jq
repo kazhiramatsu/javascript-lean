@@ -1077,6 +1077,7 @@ def regularExpressionsAndScopes:
   and .profiles.asyncAwaitReaction.files >= 7 and .profiles.asyncAwaitReaction.variants == 2 * .profiles.asyncAwaitReaction.files
   and .profiles.asyncAwaitOrder.files >= 3 and .profiles.asyncAwaitOrder.variants == 2 * .profiles.asyncAwaitOrder.files
   and .profiles.derivedThis.files >= 3 and .profiles.derivedThis.variants == 2 * .profiles.derivedThis.files
+  and .profiles.derivedReturn.files >= 1 and .profiles.derivedReturn.variants == 2 * .profiles.derivedReturn.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -1265,6 +1266,9 @@ def functionsAndEnvironments:
   and .profiles.intlIterable.files >= 13 and .profiles.intlIterable.variants == 2 * .profiles.intlIterable.files
   and .profiles.intlIterableArray.files >= 1 and .profiles.intlIterableArray.variants == 2 * .profiles.intlIterableArray.files
   and .profiles.intlLegacy.files >= 6 and .profiles.intlLegacy.variants == 2 * .profiles.intlLegacy.files
+  and .profiles.intlFallback.files >= 5 and .profiles.intlFallback.variants == 2 * .profiles.intlFallback.files
+  and .profiles.intlFallbackProperty.files >= 2 and .profiles.intlFallbackProperty.variants == 2 * .profiles.intlFallbackProperty.files
+  and .profiles.intlFallbackRealm.files >= 1 and .profiles.intlFallbackRealm.variants == 2 * .profiles.intlFallbackRealm.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files
