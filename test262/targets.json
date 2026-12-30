@@ -52882,5 +52882,23 @@
     "test/language/destructuring/binding/syntax/recursive-array-and-object-patterns.js",
     "test/language/rest-parameters/array-pattern.js",
     "test/language/rest-parameters/object-pattern.js"
+  ],
+  "intlSupportedOptions": [
+    "test/intl402/supportedLocalesOf-test-option-localeMatcher.js"
+  ],
+  "temporalRejectStrings": [
+    "test/built-ins/Temporal/Instant/compare/argument-string-invalid.js",
+    "test/built-ins/Temporal/Instant/from/argument-string-invalid.js",
+    "test/built-ins/Temporal/Instant/prototype/equals/argument-string-invalid.js",
+    "test/built-ins/Temporal/Instant/prototype/since/argument-string-invalid.js",
+    "test/built-ins/Temporal/Instant/prototype/until/argument-string-invalid.js",
+    "test/built-ins/Temporal/PlainDate/compare/argument-string-invalid.js",
+    "test/built-ins/Temporal/PlainDate/from/argument-string-invalid.js",
+    "test/built-ins/Temporal/PlainDate/prototype/equals/argument-string-invalid.js",
+    "test/built-ins/Temporal/PlainDate/prototype/since/argument-string-invalid.js",
+    "test/built-ins/Temporal/PlainDate/prototype/until/argument-string-invalid.js",
+    "test/built-ins/Temporal/PlainDateTime/from/argument-string-invalid.js",
+    "test/built-ins/Temporal/PlainTime/from/argument-string-invalid.js",
+    "test/built-ins/Temporal/ZonedDateTime/from/argument-string-invalid.js"
   ]
 }
