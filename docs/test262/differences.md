@@ -868,6 +868,14 @@ The [mixed-unit test](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90
 
 The [split-field test](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/DurationFormat/prototype/format/duration-out-of-range-3.js) checks both signs and 21 ways of decomposing the limit. Lean checks all 84 format calls. Node.js 25.2.1 completes 91 assertions and raises RangeError on call 73, at the first positive millisecond and microsecond split just inside the limit.
 
+## Precision of fractional seconds
+
+The [digital duration test](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/DurationFormat/prototype/format/precision-exact-mathematical-values.js) checks three combinations with exact mathematical values, assuming consistent lower-level number and list formatting, a colon separator and exact 10 to the ninth power. At 10,000,000 seconds plus one nanosecond, the helper yields `0:00:10000000.000000001`. Node.js 25.2.1 returns `0:00:10000000.000000002` and fails the first assertion in each mode.
+
+## Digital time after a day with no displayed hours
+
+In the [hoursDisplay test](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/DurationFormat/prototype/format/digital-style-with-hours-display-auto-with-zero-hour.js), the first two times agree. When the duration includes a day, the English short unit list joins the day and the clock as `1 day, 01:02`. Node.js 25.2.1 produces `1 day:01:02` and raises Test262Error on the third comparison in each mode.
+
 ## Unicode minus in time zone offsets
 
 The [offset test](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/DateTimeFormat/offset-timezone-no-unicode-minus-sign.js) requires RangeError for U+2212 in all three inputs. Node.js 25.2.1 accepts the first input and the untouched Script stops at the first assertion in both modes. A separate probe compares all three inputs with ASCII offsets and checks the zero forms independently.
@@ -1247,7 +1255,7 @@ The engine returned no usable result for four syntax checks, an asynchronous mod
 
 ## Separate diagnostics
 
-These proofs explain an observation outside the set of conformance claims. They contribute to neither proof coverage nor the count of engine disagreements. See [the assumptions and comparison procedure](../../test262/README.md#separate-diagnostics).
+These proofs explain behaviors outside the set of conformance claims. They contribute to neither proof coverage nor the count of engine disagreements. See [the assumptions and comparison procedure](../../test262/README.md#separate-diagnostics).
 
 | Upstream source | Reason | Observed in the declared modes |
 | --- | --- | --- |
@@ -1745,4 +1753,5 @@ These proofs explain an observation outside the set of conformance claims. They 
 | [`language/types/number/S8.5_A14_T1.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/types/number/S8.5_A14_T1.js) | Implementation-defined approximation | Exact powers pass. The preceding binary64 value of 2^971 changes the product and fails the comparison |
 | [`language/types/number/S8.5_A14_T2.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/types/number/S8.5_A14_T2.js) | Implementation-defined approximation | Exact powers pass. The preceding binary64 value of 2^971 changes the product and fails the comparison |
 | [`staging/sm/Iterator/prototype/map/call-next-on-iterator-while-iterating.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/staging/sm/Iterator/prototype/map/call-next-on-iterator-while-iterating.js) | Implementation-defined approximation | Two mapped values alternate with direct reads of the same iterator. Passing requires exact squares of 1 and 3 |
+| [`staging/sm/String/replace-math.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/staging/sm/String/replace-math.js) | Swallowed assertion | The replacement would contain 2^35 UTF-16 units. With exact Math.pow the test expects 2^36 and catches its own failed assertion. These two modes have Lean diagnostics only. No engine allocation is attempted. |
 | [`staging/sm/async-functions/inner-caller.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/staging/sm/async-functions/inner-caller.js) | Unhandled rejection | Legacy caller access reveals the first async function in sloppy mode. Its failed assertion rejects the first promise. Strict Script evaluation produces two unhandled TypeErrors. |

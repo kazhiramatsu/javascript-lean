@@ -55326,5 +55326,303 @@
     "test/built-ins/Temporal/PlainYearMonth/prototype/until/roundingmode-half-boundary.js",
     "test/built-ins/Temporal/ZonedDateTime/prototype/since/roundingmode-half-boundary.js",
     "test/built-ins/Temporal/ZonedDateTime/prototype/until/roundingmode-half-boundary.js"
+  ],
+  "smStrictBindings": [
+    "test/staging/sm/strict/8.7.2-01.js",
+    "test/staging/sm/strict/regress-532041.js"
+  ],
+  "smStrictBindingsSloppy": [
+    "test/staging/sm/strict/assign-to-callee-name.js"
+  ],
+  "smStrictLength": [
+    "test/staging/sm/strict/regress-599159.js"
+  ],
+  "intlDurationComponents": [
+    "test/intl402/DurationFormat/prototype/format/fractions-of-subsecond-units-en.js",
+    "test/intl402/DurationFormat/prototype/format/mixed-non-numeric-styles-es.js",
+    "test/intl402/DurationFormat/prototype/format/mixed-short-and-numeric.js",
+    "test/intl402/DurationFormat/prototype/format/rounding-mode-trunc-for-seconds.js"
+  ],
+  "temporalRelativeReject": [
+    "test/built-ins/Temporal/Duration/compare/relativeto-argument-propertybag-calendar-invalid-iso-string.js",
+    "test/built-ins/Temporal/Duration/compare/relativeto-argument-string-calendar-invalid-iso-string.js",
+    "test/built-ins/Temporal/Duration/compare/relativeto-no-fractional-minutes-hours.js",
+    "test/built-ins/Temporal/Duration/compare/relativeto-string-invalid.js",
+    "test/built-ins/Temporal/Duration/compare/year-zero.js",
+    "test/built-ins/Temporal/Duration/prototype/round/relativeto-argument-propertybag-calendar-invalid-iso-string.js",
+    "test/built-ins/Temporal/Duration/prototype/round/relativeto-argument-string-calendar-invalid-iso-string.js",
+    "test/built-ins/Temporal/Duration/prototype/round/relativeto-no-fractional-minutes-hours.js",
+    "test/built-ins/Temporal/Duration/prototype/round/relativeto-string-invalid.js",
+    "test/built-ins/Temporal/Duration/prototype/round/year-zero.js",
+    "test/built-ins/Temporal/Duration/prototype/total/relativeto-argument-propertybag-calendar-invalid-iso-string.js",
+    "test/built-ins/Temporal/Duration/prototype/total/relativeto-argument-string-calendar-invalid-iso-string.js",
+    "test/built-ins/Temporal/Duration/prototype/total/relativeto-no-fractional-minutes-hours.js",
+    "test/built-ins/Temporal/Duration/prototype/total/relativeto-string-invalid.js",
+    "test/built-ins/Temporal/Duration/prototype/total/year-zero.js"
+  ],
+  "smStrictRebind": [
+    "test/staging/sm/strict/rebind-eval-should-fail-in-strict-mode.js"
+  ],
+  "smStrictEval": [
+    "test/staging/sm/strict/eval-variable-environment.js"
+  ],
+  "temporalRelativeZone": [
+    "test/built-ins/Temporal/Duration/compare/relativeto-propertybag-timezone-string-datetime.js",
+    "test/built-ins/Temporal/Duration/compare/relativeto-propertybag-timezone-string-leap-second.js",
+    "test/built-ins/Temporal/Duration/compare/relativeto-propertybag-timezone-string-year-zero.js",
+    "test/built-ins/Temporal/Duration/compare/relativeto-propertybag-timezone-string.js",
+    "test/built-ins/Temporal/Duration/prototype/round/relativeto-propertybag-timezone-string-datetime.js",
+    "test/built-ins/Temporal/Duration/prototype/round/relativeto-propertybag-timezone-string-leap-second.js",
+    "test/built-ins/Temporal/Duration/prototype/round/relativeto-propertybag-timezone-string-year-zero.js",
+    "test/built-ins/Temporal/Duration/prototype/round/relativeto-propertybag-timezone-string.js",
+    "test/built-ins/Temporal/Duration/prototype/total/relativeto-propertybag-timezone-string-datetime.js",
+    "test/built-ins/Temporal/Duration/prototype/total/relativeto-propertybag-timezone-string-leap-second.js",
+    "test/built-ins/Temporal/Duration/prototype/total/relativeto-propertybag-timezone-string-year-zero.js",
+    "test/built-ins/Temporal/Duration/prototype/total/relativeto-propertybag-timezone-string.js"
+  ],
+  "smStrictOrigin": [
+    "test/staging/sm/strict/10.4.2.js"
+  ],
+  "intlDateKind": [
+    "test/intl402/DateTimeFormat/prototype/formatRange/fails-on-distinct-temporal-types.js",
+    "test/intl402/DateTimeFormat/prototype/formatRange/to-datetime-formattable-with-different-arg-kinds.js",
+    "test/intl402/DateTimeFormat/prototype/formatRangeToParts/fails-on-distinct-temporal-types.js",
+    "test/intl402/DateTimeFormat/prototype/formatRangeToParts/to-datetime-formattable-with-different-arg-kinds.js"
+  ],
+  "smStrictGlobal": [
+    "test/staging/sm/strict/8.7.2.js"
+  ],
+  "intlDateZoned": [
+    "test/intl402/DateTimeFormat/prototype/format/temporal-zoneddatetime-not-supported.js",
+    "test/intl402/DateTimeFormat/prototype/formatRange/temporal-zoneddatetime-not-supported.js",
+    "test/intl402/DateTimeFormat/prototype/formatRangeToParts/temporal-zoneddatetime-not-supported.js",
+    "test/intl402/DateTimeFormat/prototype/formatToParts/temporal-zoneddatetime-not-supported.js"
+  ],
+  "temporalZoneTypes": [
+    "test/built-ins/Temporal/Duration/compare/relativeto-propertybag-timezone-wrong-type.js",
+    "test/built-ins/Temporal/Duration/prototype/round/relativeto-propertybag-timezone-wrong-type.js",
+    "test/built-ins/Temporal/Duration/prototype/total/relativeto-propertybag-timezone-wrong-type.js",
+    "test/built-ins/Temporal/Instant/prototype/toString/timezone-wrong-type.js",
+    "test/built-ins/Temporal/Instant/prototype/toZonedDateTimeISO/timezone-wrong-type.js",
+    "test/built-ins/Temporal/PlainDate/prototype/toZonedDateTime/timezone-wrong-type.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/toZonedDateTime/timezone-wrong-type.js",
+    "test/built-ins/Temporal/ZonedDateTime/compare/argument-propertybag-timezone-wrong-type.js",
+    "test/built-ins/Temporal/ZonedDateTime/from/argument-propertybag-timezone-wrong-type.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/equals/argument-propertybag-timezone-wrong-type.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/since/argument-propertybag-timezone-wrong-type.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/until/argument-propertybag-timezone-wrong-type.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/withTimeZone/timezone-wrong-type.js",
+    "test/built-ins/Temporal/ZonedDateTime/timezone-wrong-type.js"
+  ],
+  "smClassLoop": [
+    "test/staging/sm/class/derivedConstructorInlining.js",
+    "test/staging/sm/class/derivedConstructorReturnPrimitive.js",
+    "test/staging/sm/class/derivedConstructorTDZExplicitThis.js",
+    "test/staging/sm/class/derivedConstructorTDZOffEdge.js",
+    "test/staging/sm/class/derivedConstructorTDZReturnObject.js",
+    "test/staging/sm/class/derivedConstructorTDZReturnUndefined.js"
+  ],
+  "stringReplaceMatrix": [
+    "test/staging/sm/String/replaceAll.js"
+  ],
+  "smClassCatch": [
+    "test/staging/sm/class/derivedConstructorTDZReturnAliasedTry.js",
+    "test/staging/sm/class/derivedConstructorTDZReturnTry.js"
+  ],
+  "intlDatePlainParts": [
+    "test/intl402/DateTimeFormat/prototype/formatRangeToParts/temporal-plaindate-formatting-timezonename.js",
+    "test/intl402/DateTimeFormat/prototype/formatRangeToParts/temporal-plaindatetime-formatting-timezonename.js",
+    "test/intl402/DateTimeFormat/prototype/formatRangeToParts/temporal-plainmonthday-formatting-timezonename.js",
+    "test/intl402/DateTimeFormat/prototype/formatRangeToParts/temporal-plaintime-formatting-timezonename.js",
+    "test/intl402/DateTimeFormat/prototype/formatRangeToParts/temporal-plainyearmonth-formatting-timezonename.js",
+    "test/intl402/DateTimeFormat/prototype/formatToParts/temporal-plaindate-formatting-timezonename.js",
+    "test/intl402/DateTimeFormat/prototype/formatToParts/temporal-plaindatetime-formatting-timezonename.js",
+    "test/intl402/DateTimeFormat/prototype/formatToParts/temporal-plainmonthday-formatting-timezonename.js",
+    "test/intl402/DateTimeFormat/prototype/formatToParts/temporal-plaintime-formatting-timezonename.js",
+    "test/intl402/DateTimeFormat/prototype/formatToParts/temporal-plainyearmonth-formatting-timezonename.js"
+  ],
+  "intlDatePlainText": [
+    "test/intl402/DateTimeFormat/prototype/format/temporal-plaindate-formatting-timezonename.js",
+    "test/intl402/DateTimeFormat/prototype/format/temporal-plaindatetime-formatting-timezonename.js",
+    "test/intl402/DateTimeFormat/prototype/format/temporal-plainmonthday-formatting-timezonename.js",
+    "test/intl402/DateTimeFormat/prototype/format/temporal-plaintime-formatting-timezonename.js",
+    "test/intl402/DateTimeFormat/prototype/format/temporal-plainyearmonth-formatting-timezonename.js",
+    "test/intl402/DateTimeFormat/prototype/formatRange/temporal-plaindate-formatting-timezonename.js",
+    "test/intl402/DateTimeFormat/prototype/formatRange/temporal-plaindatetime-formatting-timezonename.js",
+    "test/intl402/DateTimeFormat/prototype/formatRange/temporal-plainmonthday-formatting-timezonename.js",
+    "test/intl402/DateTimeFormat/prototype/formatRange/temporal-plaintime-formatting-timezonename.js",
+    "test/intl402/DateTimeFormat/prototype/formatRange/temporal-plainyearmonth-formatting-timezonename.js"
+  ],
+  "smClassEval": [
+    "test/staging/sm/class/derivedConstructorArrowEvalGetThis.js",
+    "test/staging/sm/class/derivedConstructorArrowEvalNestedSuperCall.js",
+    "test/staging/sm/class/derivedConstructorArrowEvalSuperCall.js",
+    "test/staging/sm/class/uninitializedThisError.js"
+  ],
+  "annexAlias": [
+    "test/annexB/built-ins/Date/prototype/toGMTString/value.js",
+    "test/annexB/built-ins/String/prototype/trimLeft/reference-trimStart.js",
+    "test/annexB/built-ins/String/prototype/trimRight/reference-trimEnd.js"
+  ],
+  "temporalOffsetTypes": [
+    "test/built-ins/Temporal/Duration/compare/relativeto-propertybag-invalid-offset-string.js",
+    "test/built-ins/Temporal/Duration/prototype/round/relativeto-propertybag-invalid-offset-string.js",
+    "test/built-ins/Temporal/Duration/prototype/total/relativeto-propertybag-invalid-offset-string.js",
+    "test/built-ins/Temporal/ZonedDateTime/compare/argument-propertybag-invalid-offset-string.js",
+    "test/built-ins/Temporal/ZonedDateTime/from/argument-propertybag-invalid-offset-string.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/equals/argument-propertybag-invalid-offset-string.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/since/argument-propertybag-invalid-offset-string.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/until/argument-propertybag-invalid-offset-string.js"
+  ],
+  "annexDateBrand": [
+    "test/annexB/built-ins/Date/prototype/getYear/this-not-date.js",
+    "test/annexB/built-ins/Date/prototype/setYear/this-not-date.js"
+  ],
+  "smClassArrow": [
+    "test/staging/sm/class/derivedConstructorArrowEvalBinding.js",
+    "test/staging/sm/class/derivedConstructorArrowEvalClosed.js",
+    "test/staging/sm/class/derivedConstructorArrowEvalEscape.js"
+  ],
+  "temporalOffsetMismatch": [
+    "test/built-ins/Temporal/Duration/compare/relativeto-string-wrong-offset.js",
+    "test/built-ins/Temporal/Duration/prototype/round/relativeto-string-wrong-offset.js",
+    "test/built-ins/Temporal/Duration/prototype/round/throws-on-wrong-offset-for-zoned-date-time-relative-to.js",
+    "test/built-ins/Temporal/Duration/prototype/total/relativeto-string-wrong-offset.js",
+    "test/built-ins/Temporal/Duration/prototype/total/throws-on-wrong-offset-for-zoneddatetime-relativeto.js",
+    "test/built-ins/Temporal/ZonedDateTime/compare/argument-propertybag-offset-not-agreeing-with-timezone.js",
+    "test/built-ins/Temporal/ZonedDateTime/from/argument-propertybag-offset-not-agreeing-with-timezone.js",
+    "test/built-ins/Temporal/ZonedDateTime/from/offset-does-not-match-iana-time-zone.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/equals/argument-propertybag-offset-not-agreeing-with-timezone.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/since/argument-propertybag-offset-not-agreeing-with-timezone.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/until/argument-propertybag-offset-not-agreeing-with-timezone.js"
+  ],
+  "annexDateYear": [
+    "test/annexB/built-ins/Date/prototype/getYear/return-value.js",
+    "test/annexB/built-ins/Date/prototype/setYear/this-time-valid.js",
+    "test/annexB/built-ins/Date/prototype/setYear/time-clip.js",
+    "test/annexB/built-ins/Date/prototype/setYear/year-nan.js",
+    "test/annexB/built-ins/Date/prototype/setYear/year-number-absolute.js",
+    "test/annexB/built-ins/Date/prototype/setYear/year-number-relative.js"
+  ],
+  "annexDateHook": [
+    "test/annexB/built-ins/Date/prototype/setYear/date-value-read-before-tonumber-when-date-is-invalid.js",
+    "test/annexB/built-ins/Date/prototype/setYear/date-value-read-before-tonumber-when-date-is-valid.js"
+  ],
+  "annexDateThrow": [
+    "test/annexB/built-ins/Date/prototype/setYear/year-to-number-err.js"
+  ],
+  "intlDateEdge": [
+    "test/intl402/DateTimeFormat/prototype/format/time-clip-near-time-boundaries.js",
+    "test/intl402/DateTimeFormat/prototype/formatRange/argument-near-time-boundaries.js",
+    "test/intl402/DateTimeFormat/prototype/formatRangeToParts/argument-near-time-boundaries.js",
+    "test/intl402/DateTimeFormat/prototype/formatToParts/time-clip-near-time-boundaries.js"
+  ],
+  "intlDateString": [
+    "test/intl402/DateTimeFormat/prototype/format/date-constructor-not-called.js",
+    "test/intl402/DateTimeFormat/prototype/formatRange/argument-date-string.js",
+    "test/intl402/DateTimeFormat/prototype/formatRangeToParts/argument-date-string.js",
+    "test/intl402/DateTimeFormat/prototype/formatToParts/date-constructor-not-called.js"
+  ],
+  "smClassStash": [
+    "test/staging/sm/class/derivedConstructorArrowEvalEscapeUninitialized.js"
+  ],
+  "smSuperDispatch": [
+    "test/staging/sm/class/superCallBadDynamicSuperClass.js",
+    "test/staging/sm/class/superCallInvalidBase.js",
+    "test/staging/sm/class/superCallProperBase.js"
+  ],
+  "stringLocaleLegacy": [
+    "test/built-ins/String/prototype/toLocaleLowerCase/S15.5.4.17_A1_T1.js",
+    "test/built-ins/String/prototype/toLocaleLowerCase/S15.5.4.17_A1_T10.js",
+    "test/built-ins/String/prototype/toLocaleLowerCase/S15.5.4.17_A1_T2.js",
+    "test/built-ins/String/prototype/toLocaleLowerCase/S15.5.4.17_A1_T5.js",
+    "test/built-ins/String/prototype/toLocaleLowerCase/S15.5.4.17_A1_T6.js",
+    "test/built-ins/String/prototype/toLocaleLowerCase/S15.5.4.17_A1_T7.js",
+    "test/built-ins/String/prototype/toLocaleLowerCase/S15.5.4.17_A1_T8.js",
+    "test/built-ins/String/prototype/toLocaleLowerCase/S15.5.4.17_A2_T1.js",
+    "test/built-ins/String/prototype/toLocaleUpperCase/S15.5.4.19_A1_T1.js",
+    "test/built-ins/String/prototype/toLocaleUpperCase/S15.5.4.19_A1_T10.js",
+    "test/built-ins/String/prototype/toLocaleUpperCase/S15.5.4.19_A1_T2.js",
+    "test/built-ins/String/prototype/toLocaleUpperCase/S15.5.4.19_A1_T5.js",
+    "test/built-ins/String/prototype/toLocaleUpperCase/S15.5.4.19_A1_T6.js",
+    "test/built-ins/String/prototype/toLocaleUpperCase/S15.5.4.19_A1_T7.js",
+    "test/built-ins/String/prototype/toLocaleUpperCase/S15.5.4.19_A1_T8.js",
+    "test/built-ins/String/prototype/toLocaleUpperCase/S15.5.4.19_A2_T1.js"
+  ],
+  "stringLocaleFields": [
+    "test/built-ins/String/prototype/toLocaleLowerCase/S15.5.4.17_A1_T11.js",
+    "test/built-ins/String/prototype/toLocaleLowerCase/S15.5.4.17_A1_T4.js",
+    "test/built-ins/String/prototype/toLocaleLowerCase/S15.5.4.17_A1_T9.js",
+    "test/built-ins/String/prototype/toLocaleUpperCase/S15.5.4.19_A1_T11.js",
+    "test/built-ins/String/prototype/toLocaleUpperCase/S15.5.4.19_A1_T4.js",
+    "test/built-ins/String/prototype/toLocaleUpperCase/S15.5.4.19_A1_T9.js"
+  ],
+  "stringLocaleFallback": [
+    "test/built-ins/String/prototype/toLocaleLowerCase/S15.5.4.17_A1_T12.js",
+    "test/built-ins/String/prototype/toLocaleLowerCase/S15.5.4.17_A1_T13.js",
+    "test/built-ins/String/prototype/toLocaleUpperCase/S15.5.4.19_A1_T12.js",
+    "test/built-ins/String/prototype/toLocaleUpperCase/S15.5.4.19_A1_T13.js"
+  ],
+  "stringLocaleEval": [
+    "test/built-ins/String/prototype/toLocaleLowerCase/S15.5.4.17_A1_T3.js",
+    "test/built-ins/String/prototype/toLocaleUpperCase/S15.5.4.19_A1_T3.js"
+  ],
+  "intlDateFraction": [
+    "test/intl402/DateTimeFormat/prototype/format/time-clip-to-integer.js",
+    "test/intl402/DateTimeFormat/prototype/formatRange/argument-to-integer.js",
+    "test/intl402/DateTimeFormat/prototype/formatRangeToParts/argument-to-integer.js",
+    "test/intl402/DateTimeFormat/prototype/formatToParts/time-clip-to-integer.js"
+  ],
+  "smSuperOrder": [],
+  "smSuperProxy": [
+    "test/staging/sm/class/superCallBadNewTargetPrototype.js"
+  ],
+  "smSuperSyntax": [
+    "test/staging/sm/class/superCallIllegal.js"
+  ],
+  "smSuperOnce": [
+    "test/staging/sm/class/superCallThisInit.js"
+  ],
+  "intlDateCollapse": [
+    "test/intl402/DateTimeFormat/prototype/formatRange/date-same-returns-single-date.js",
+    "test/intl402/DateTimeFormat/prototype/formatRangeToParts/date-same-returns-single-date.js"
+  ],
+  "intlDateUpdate": [
+    "test/intl402/DateTimeFormat/prototype/formatRange/date-x-greater-than-y-not-throws.js",
+    "test/intl402/DateTimeFormat/prototype/formatRangeToParts/date-x-greater-than-y-not-throws.js"
+  ],
+  "stringLocaleUnicode": [
+    "test/built-ins/String/prototype/toLocaleLowerCase/Final_Sigma_U180E.js",
+    "test/built-ins/String/prototype/toLocaleLowerCase/special_casing.js",
+    "test/built-ins/String/prototype/toLocaleLowerCase/special_casing_conditional.js",
+    "test/built-ins/String/prototype/toLocaleLowerCase/supplementary_plane.js",
+    "test/built-ins/String/prototype/toLocaleUpperCase/special_casing.js",
+    "test/built-ins/String/prototype/toLocaleUpperCase/supplementary_plane.js"
+  ],
+  "annexDynamicComment": [
+    "test/annexB/built-ins/Function/createdynfn-html-close-comment-body.js",
+    "test/annexB/built-ins/Function/createdynfn-html-close-comment-params.js",
+    "test/annexB/built-ins/Function/createdynfn-html-open-comment-body.js",
+    "test/annexB/built-ins/Function/createdynfn-html-open-comment-params.js",
+    "test/annexB/built-ins/Function/createdynfn-no-line-terminator-html-close-comment-body.js",
+    "test/annexB/built-ins/Function/createdynfn-no-line-terminator-html-close-comment-params.js"
+  ],
+  "intlDateCalendar": [
+    "test/intl402/DateTimeFormat/prototype/formatRange/temporal-objects-throws-with-different-calendars.js",
+    "test/intl402/DateTimeFormat/prototype/formatRangeToParts/temporal-objects-throws-typeerror-with-dissimilar-types.js",
+    "test/intl402/DateTimeFormat/prototype/formatRangeToParts/temporal-objects-throws-with-different-calendars.js"
+  ],
+  "smSuperSpread": [
+    "test/staging/sm/class/defaultConstructorDerivedSpread.js",
+    "test/staging/sm/class/superCallSpreadCall.js"
+  ],
+  "annexCallTarget": [
+    "test/annexB/language/expressions/assignmenttargettype/callexpression-as-for-in-lhs.js",
+    "test/annexB/language/expressions/assignmenttargettype/callexpression-as-for-of-lhs.js",
+    "test/annexB/language/expressions/assignmenttargettype/callexpression-in-compound-assignment.js",
+    "test/annexB/language/expressions/assignmenttargettype/callexpression-in-postfix-update.js",
+    "test/annexB/language/expressions/assignmenttargettype/callexpression-in-prefix-update.js",
+    "test/annexB/language/expressions/assignmenttargettype/callexpression.js",
+    "test/annexB/language/expressions/assignmenttargettype/cover-callexpression-and-asyncarrowhead.js"
   ]
 }

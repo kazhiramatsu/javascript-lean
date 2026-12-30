@@ -38,6 +38,16 @@
       ]
     },
     {
+      "profile": "smSuperOrder",
+      "phase": "positive",
+      "expected": null,
+      "observed": "TypeError",
+      "message": "Super constructor null of beforeSwizzle is not a constructor",
+      "files": [
+        "test/staging/sm/class/superCallOrder.js"
+      ]
+    },
+    {
       "profile": "classLabels",
       "phase": "positive",
       "expected": null,
@@ -1001,6 +1011,16 @@
         "test/built-ins/Iterator/prototype/map/suspended-yield-iterator-close-calls-return.js",
         "test/built-ins/Iterator/prototype/take/suspended-yield-iterator-close-calls-next.js",
         "test/built-ins/Iterator/prototype/take/suspended-yield-iterator-close-calls-return.js"
+      ]
+    },
+    {
+      "profile": "annexDateHook",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "files": [
+        "test/annexB/built-ins/Date/prototype/setYear/date-value-read-before-tonumber-time-part-correct-when-set-to-invalid.js",
+        "test/annexB/built-ins/Date/prototype/setYear/date-value-read-before-tonumber-time-part-correct-when-set-to-valid.js"
       ]
     },
     {

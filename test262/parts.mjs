@@ -971,6 +971,46 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "smStrictGet" ||
         profile === "smStrictMethod" ||
         profile === "temporalHalfPoint" ||
+        profile === "smStrictBindings" || profile === "smStrictBindingsSloppy" ||
+        profile === "smStrictLength" ||
+        profile === "intlDurationComponents" ||
+        profile === "temporalRelativeReject" ||
+        profile === "smStrictRebind" ||
+        profile === "smStrictEval" ||
+        profile === "temporalRelativeZone" ||
+        profile === "smStrictOrigin" ||
+        profile === "intlDateKind" ||
+        profile === "smStrictGlobal" ||
+        profile === "intlDateZoned" ||
+        profile === "temporalZoneTypes" ||
+        profile === "smClassLoop" ||
+        profile === "stringReplaceMatrix" ||
+        profile === "smClassCatch" ||
+        profile === "intlDatePlainParts" || profile === "intlDatePlainText" ||
+        profile === "smClassEval" ||
+        profile === "annexAlias" ||
+        profile === "temporalOffsetTypes" ||
+        profile === "annexDateBrand" ||
+        profile === "smClassArrow" ||
+        profile === "temporalOffsetMismatch" ||
+        profile === "annexDateYear" || profile === "annexDateHook" || profile === "annexDateThrow" ||
+        profile === "intlDateEdge" ||
+        profile === "intlDateString" ||
+        profile === "smClassStash" ||
+        profile === "smSuperDispatch" ||
+        profile === "stringLocaleLegacy" || profile === "stringLocaleFields" || profile === "stringLocaleFallback" || profile === "stringLocaleEval" ||
+        profile === "intlDateFraction" ||
+        profile === "smSuperOrder" ||
+        profile === "smSuperProxy" ||
+        profile === "smSuperSyntax" ||
+        profile === "smSuperOnce" ||
+        profile === "intlDateCollapse" ||
+        profile === "intlDateUpdate" ||
+        profile === "stringLocaleUnicode" ||
+        profile === "annexDynamicComment" ||
+        profile === "intlDateCalendar" ||
+        profile === "smSuperSpread" ||
+        profile === "annexCallTarget" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;

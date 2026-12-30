@@ -68,6 +68,11 @@ import Test262TemporalShiftSeries
 import Test262TemporalSpanSeries
 import Test262TemporalRelativeRound
 import Test262TemporalHalfPoint
+import Test262TemporalRelativeReject
+import Test262TemporalRelativeZone
+import Test262TemporalZoneTypes
+import Test262TemporalOffsetTypes
+import Test262TemporalOffsetMismatch
 import Test262TemporalPrecision
 import Lean.Data.Json
 
@@ -554,6 +559,36 @@ private def choose (kind header body : String) : Option String :=
     let parts ← TemporalHalfPoint.chunks body
     let p ← TemporalHalfPoint.assemble (parts.toList.map Prod.snd)
     guard (TemporalHalfPoint.check p)
+    return kind
+  | ["temporalRelativeReject"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalRelativeReject.lexAll body | none
+    let p ← TemporalRelativeReject.parse ts
+    guard (TemporalRelativeReject.check p)
+    return kind
+  | ["temporalRelativeZone"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalRelativeZone.lexAll body | none
+    let p ← TemporalRelativeZone.parse ts
+    guard (TemporalRelativeZone.check p)
+    return kind
+  | ["temporalZoneTypes"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalZoneTypes.lexAll body | none
+    let p ← TemporalZoneTypes.parse ts
+    guard (TemporalZoneTypes.check p)
+    return kind
+  | ["temporalOffsetTypes"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalOffsetTypes.lexAll body | none
+    let p ← TemporalOffsetTypes.parse ts
+    guard (TemporalOffsetTypes.approved p)
+    return kind
+  | ["temporalOffsetMismatch"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalOffsetMismatch.lexAll body | none
+    let p ← TemporalOffsetMismatch.parse ts
+    guard (TemporalOffsetMismatch.check p)
     return kind
   | ["temporalPrecision"] => do
     guard (headerOK header)

@@ -34,6 +34,16 @@ import Test262IntlDurationClock
 import Test262IntlDurationZero
 import Test262IntlDurationDigital
 import Test262IntlDurationTemporal
+import Test262IntlDurationComponents
+import Test262IntlDateKind
+import Test262IntlDateZoned
+import Test262IntlDatePlain
+import Test262IntlDateEdge
+import Test262IntlDateString
+import Test262IntlDateFraction
+import Test262IntlDateCollapse
+import Test262IntlDateUpdate
+import Test262IntlDateCalendar
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -298,6 +308,72 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlDurationTemporal.lexAll body | none
     let xs ← IntlDurationTemporal.parse ts
     guard (IntlDurationTemporal.verify true xs)
+    return kind
+  | ["intlDurationComponents"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDurationComponents.lexAll body | none
+    let xs ← IntlDurationComponents.parse ts
+    guard (IntlDurationComponents.verify xs)
+    return kind
+  | ["intlDateKind"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDateKind.lexAll body | none
+    let xs ← IntlDateKind.parse ts
+    guard (IntlDateKind.verify xs)
+    return kind
+  | ["intlDateZoned"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDateZoned.lexAll body | none
+    let xs ← IntlDateZoned.parse ts
+    guard (IntlDateZoned.verify xs)
+    return kind
+  | ["intlDatePlainParts"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDatePlain.lexAll body | none
+    let xs ← IntlDatePlain.parse ts
+    guard (IntlDatePlain.verify true xs)
+    return kind
+  | ["intlDatePlainText"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDatePlain.lexAll body | none
+    let xs ← IntlDatePlain.parse ts
+    guard (IntlDatePlain.verify false xs)
+    return kind
+  | ["intlDateEdge"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDateEdge.lexAll body | none
+    let xs ← IntlDateEdge.parse ts
+    guard (IntlDateEdge.verify xs)
+    return kind
+  | ["intlDateString"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDateString.lexAll body | none
+    let xs ← IntlDateString.parse ts
+    guard (IntlDateString.verify xs)
+    return kind
+  | ["intlDateFraction"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDateFraction.lexAll body | none
+    let xs ← IntlDateFraction.parse ts
+    guard (IntlDateFraction.verify xs)
+    return kind
+  | ["intlDateCollapse"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDateCollapse.lexAll body | none
+    let xs ← IntlDateCollapse.parse ts
+    guard (IntlDateCollapse.verify xs)
+    return kind
+  | ["intlDateUpdate"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDateUpdate.lexAll body | none
+    let xs ← IntlDateUpdate.parse ts
+    guard (IntlDateUpdate.verify xs)
+    return kind
+  | ["intlDateCalendar"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDateCalendar.lexAll body | none
+    let xs ← IntlDateCalendar.parse ts
+    guard (IntlDateCalendar.verify xs)
     return kind
   | ["intlIgnored"] => do
     guard (headerOK header)

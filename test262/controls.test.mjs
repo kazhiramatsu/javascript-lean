@@ -30,7 +30,8 @@ import { regionPaths, regionProfile, validateRegionArgs } from "./species-region
 import { tailPositionPaths, validateTailPosition } from "./tail-position.mjs";
 import { callTailPaths, validateCallTail } from "./call-tail.mjs";
 import { tailPaths, templateTailProfile, validateTemplateTail, stageTailHelper } from "./template-tail.mjs";
-import { datePaths, validateDate, checkDateTrace } from "./date-reentry.mjs";
+import { superOrderPath, smSuperOrder, validateSuperOrder, superOrderMessage, observeSuperOrder } from "./sm-super-order.mjs";
+import { datePaths, legacyDatePaths, validateDate, checkDateTrace } from "./date-reentry.mjs";
 import { reentryPaths, reentryMessage, validateReentry, checkReentryTrace } from "./iterator-reentry.mjs";
 import { arrayPrintHost, arrayPrintPath } from "./array-print.mjs";
 import { throwTypeDiagnostics, throwTypeProfile } from "./throw-type.mjs";
@@ -169,6 +170,17 @@ test("split eval checks the complete source before parsing individual expression
   }
   assert.throws(()=>constructorScript(row,profile,source));
   assert.equal(constructorScript(row,"stringPointBulk",source),false);
+});
+
+test("an HTML comment alone cannot authorize construction in an Annex B Script", () => {
+  const profile = "annexDynamicComment";
+  const path = "test/annexB/built-ins/Function/createdynfn-html-open-comment-body.js";
+  const source = 'Function("<!--");';
+  const row = {path,sha256:"def835fc7c068e6a0546bf0e84a83fe2758295dc45e77140aa551278f1bff38e"};
+  assert.equal(compileProfile(profile),true);
+  assert.throws(() => constructorScript(row,profile,source));
+  assert.throws(() => constructorScript({...row,sha256:sha256(source)},profile,source));
+  assert.throws(() => constructorScript({...row,path:path+"x"},profile,source));
 });
 
 test("a RegExp factory payload alone cannot enable string compilation", () => {
@@ -2147,6 +2159,29 @@ test("only the registered RegExp program may store the realm-local print functio
   assert.ok(!("print" in scriptContext()));
 });
 
+test("Annex B setYear uses the relative year in both reentrant traces", () => {
+  for (const path of legacyDatePaths) {
+    const invalid = path.endsWith("-invalid.js");
+    const ms = invalid ? -2177452800000 : -2177323200000;
+    const replacement = invalid ? "NaN" : 129600000;
+    const hour = invalid ? 0 : 12;
+    const trace = {
+      outcome:"hours value still intact Expected SameValue(«" + hour + "», «1») to be true",
+      state:[1,ms,ms,1901,0,invalid ? 1 : 2,hour,0,0,0],
+      events:[
+        ["setHours","enter",true,0,null,[1,2,3,4]],["setHours","exit",3723004,3723004,null],
+        ["setYear","enter",true,3723004,0,["value"]],["setTime","enter",true,3723004,1,[replacement]],
+        ["setTime","exit",replacement,replacement,1],["setYear","exit",ms,ms,1],
+      ],
+    };
+    checkDateTrace(path,trace);
+    for (const state of [trace.state.with(3,1),trace.state.with(0,2),trace.state.with(6,1)])
+      assert.throws(() => checkDateTrace(path,{...trace,state}));
+    assert.throws(() => checkDateTrace(path,{...trace,events:trace.events.with(2,trace.events[2].with(0,"setFullYear"))}));
+    assert.throws(() => checkDateTrace(datePaths[0],trace));
+  }
+});
+
 test("a Date disagreement requires the receiver, nested call and complete post-state", () => {
   const path = datePaths.find(p => p.includes("setFullYear/") && p.endsWith("-invalid.js"));
   const clock = -62135596800000;
@@ -2576,6 +2611,51 @@ test("Date changes on conversion stay outside the coverage total", () => {
   assert.match(report,/0001-01-01 01:02:03\.004/);
   assert.match(report,/0001-01-02 12:00:00\.000/);
   for (const path of datePaths) assert.equal(report.split(path).length,2);
+});
+
+test("the super call ordering failure is reserved for the exact original and error", () => {
+  const profile = "smSuperOrder", path = superOrderPath;
+  const input = file("new beforeSwizzle();");
+  const row = {...input.row,path,sha256:smSuperOrder.get(path).sha256};
+  const inventory = {...corpus,files:new Map([[path,row]]),read:() => input.source};
+  const group = {profile,phase:"positive",expected:null,observed:"TypeError",message:superOrderMessage,files:[path]};
+  const manifest = {revision:pin.revision,node:process.version,groups:[group]};
+  validateSuperOrder(row,profile);
+  const sourceProof = {...proof,path,profile,sha256:row.sha256};
+  assert.throws(() => observeSuperOrder(row,input.source,new Map(),"strict"));
+  for (const change of [{flags:["onlyStrict"]},{modes:["strict"]},{sha256:"other"},{features:["Temporal"]}])
+    assert.throws(() => validateSuperOrder({...row,...change},profile));
+  for (const change of [{observed:"SyntaxError"},{message:"wrong"},{files:[]}])
+    assert.throws(() => disagreements(inventory,[],{...manifest,groups:[{...group,...change}]}));
+  assert.throws(() => coverage(inventory,[sourceProof]),/unexpected super call credit/);
+  const {summary,rows} = coverage(inventory,[],[sourceProof]);
+  assert.equal(summary.totals.proved,0);
+  assert.deepEqual(summary.divergences,{files:1,variants:2});
+  const report = differences(summary,rows);
+  assert.match(report,/Super constructor lookup/);
+  assert.equal(report.split(path).length,2);
+});
+
+test("a setYear clock disagreement cannot be credited or moved to a full-year profile", () => {
+  const input = file("dt.setYear(value);");
+  const files = new Map(legacyDatePaths.map(path => [path,{...input.row,path}]));
+  const inventory = {...corpus,files,read:() => input.source};
+  const profile = "annexDateHook";
+  const group = {profile,phase:"positive",expected:null,observed:"Test262Error",files:legacyDatePaths};
+  const manifest = {revision:pin.revision,node:process.version,groups:[group]};
+  const selected = disagreements(inventory,[],manifest);
+  assert.equal(selected.length,2);
+  const proofs = selected.map(({row}) => ({...proof,path:row.path,profile,sha256:row.sha256}));
+  assert.throws(() => coverage(inventory,proofs),/unexpected credit/);
+  assert.throws(() => disagreements(inventory,[],{...manifest,groups:[{...group,profile:"dateMutation"}]}));
+  assert.throws(() => validateDate(selected[0].row,"dateMutation"));
+  const {summary,rows} = coverage(inventory,[],proofs);
+  assert.deepEqual(summary.divergences,{files:2,variants:4});
+  assert.equal(summary.totals.proved,0);
+  const report = differences(summary,rows);
+  assert.match(report,/1901-01-01 01:02:03\.004/);
+  assert.match(report,/1901-01-02 12:00:00\.000/);
+  for (const path of legacyDatePaths) assert.equal(report.split(path).length,2);
 });
 
 test("an iterator exception on the wrong call cannot explain a closing failure", () => {

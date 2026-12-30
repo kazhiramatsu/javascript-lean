@@ -5,6 +5,7 @@ import { deferredCall, deferredCallPath, validateDeferredCall } from "./deferred
 import { exportedResource, resourceMetadata as moduleResourceMetadata } from "./module-resource.mjs";
 import { exportConflict, validateExport } from "./source-native.mjs";
 import { queueCoverage } from "./queue-proofs.mjs";
+import { superOrderPath, validateSuperOrder } from "./sm-super-order.mjs";
 import { classLabelDifferences, validateClassLabelDifference } from "./class-labels.mjs";
 import { globalBridgeDifferencePaths, validateGlobalBridgeDifference } from "./global-bridge-difference.mjs";
 import { intlSignPartsSite, intlSignPartsMetadata } from "./intl-sign-parts.mjs";
@@ -29,6 +30,16 @@ import { intlDurationPatternPartsSite, intlDurationPatternPartsMetadata } from "
 import { intlDurationClockSite, intlDurationClockMetadata } from "./intl-duration-clock.mjs";
 import { intlDurationZeroSite, intlDurationZeroMetadata } from "./intl-duration-zero.mjs";
 import { intlDurationTemporalSite, intlDurationTemporalMetadata } from "./intl-duration-temporal.mjs";
+import { intlDurationComponentsSite, intlDurationComponentsMetadata } from "./intl-duration-components.mjs";
+import { intlDateKindSite, intlDateKindMetadata } from "./intl-date-kind.mjs";
+import { intlDateZonedSite, intlDateZonedMetadata } from "./intl-date-zoned.mjs";
+import { intlDateCalendarSite, intlDateCalendarMetadata } from "./intl-date-calendar.mjs";
+import { intlDatePlainProfile, intlDatePlainMetadata } from "./intl-date-plain.mjs";
+import { intlDateEdgeSite, intlDateEdgeMetadata } from "./intl-date-edge.mjs";
+import { intlDateStringSite, intlDateStringMetadata } from "./intl-date-string.mjs";
+import { intlDateFractionSite, intlDateFractionMetadata } from "./intl-date-fraction.mjs";
+import { intlDateCollapseSite, intlDateCollapseMetadata } from "./intl-date-collapse.mjs";
+import { intlDateUpdateSite, intlDateUpdateMetadata } from "./intl-date-update.mjs";
 import { intlDurationDigitalSite, intlDurationDigitalMetadata } from "./intl-duration-digital.mjs";
 import { numeralSite, numeralMetadata } from "./intl-numeral.mjs";
 import { catalogNumbers } from "./intl-catalog-numbers.mjs";
@@ -76,7 +87,7 @@ import { immutableFeature, immutableFlag, immutableNode,
 import { upsertProfile, upsertPath, upsertMetadata } from "./upsert.mjs";
 import { temporalNode, temporalProfile, temporalMetadata } from "./temporal.mjs";
 import { cyclePath, cycleProfile, validateCycle } from "./import-cycle.mjs";
-import { datePaths, validateDate } from "./date-reentry.mjs";
+import { allDatePaths, validateDate } from "./date-reentry.mjs";
 import { reentryPaths, validateReentry } from "./iterator-reentry.mjs";
 import { bindingPath, typedPath, validateBinding } from "./binding-resolution.mjs";
 import { uninitializedDelete, validateDeleteDifference } from "./delete-reference.mjs";
@@ -206,6 +217,8 @@ export function differenceMetadata(row,profile) {
     assert.equal(row.path, concatLimit);
     assert.deepEqual([row.phase, row.type, row.includes, row.modes],
       ["positive", null, [], ["sloppy", "strict"]]);
+  } else if (profile === "smSuperOrder") {
+    validateSuperOrder(row,profile);
   } else if (profile === "classLabels") {
     validateClassLabelDifference(row,profile);
   } else if (profile === "globalBridge") {
@@ -226,8 +239,8 @@ export function differenceMetadata(row,profile) {
     validateWideDuration(row,profile);
   } else if (profile === "iteratorConcatSteps") {
     validateConcatStep(row,profile);
-  } else if (profile === "dateMutation") {
-    validateDate(row);
+  } else if (profile === "dateMutation" || profile === "annexDateHook") {
+    validateDate(row,profile);
   } else if (profile === "iteratorResume") {
     validateReentry(row);
   } else if (profile === "withCapture" || profile === "withTyped") {
@@ -346,6 +359,16 @@ const measuredProfiles = [
   [intlDurationClockSite, ["intlDurationClock"], intlDurationClockMetadata, "durationClock"],
   [intlDurationZeroSite, ["intlDurationZero"], intlDurationZeroMetadata, "durationZero"],
   [intlDurationTemporalSite, ["intlDurationTemporal","intlDurationTemporalParts"], intlDurationTemporalMetadata, "durationTemporal"],
+  [intlDurationComponentsSite, ["intlDurationComponents"], intlDurationComponentsMetadata, "durationComponents"],
+  [intlDateKindSite, ["intlDateKind"], intlDateKindMetadata, "dateKind"],
+  [intlDateZonedSite, ["intlDateZoned"], intlDateZonedMetadata, "dateZoned"],
+  [intlDateCalendarSite, ["intlDateCalendar"], intlDateCalendarMetadata, "dateCalendar"],
+  [intlDatePlainProfile, ["intlDatePlainParts","intlDatePlainText"], intlDatePlainMetadata, "datePlain"],
+  [intlDateEdgeSite, ["intlDateEdge"], intlDateEdgeMetadata, "dateEdge"],
+  [intlDateStringSite, ["intlDateString"], intlDateStringMetadata, "dateString"],
+  [intlDateFractionSite, ["intlDateFraction"], intlDateFractionMetadata, "dateFraction"],
+  [intlDateCollapseSite, ["intlDateCollapse"], intlDateCollapseMetadata, "dateCollapse"],
+  [intlDateUpdateSite, ["intlDateUpdate"], intlDateUpdateMetadata, "dateUpdate"],
   [intlDurationDigitalSite, ["intlDurationDigital"], intlDurationDigitalMetadata, "durationDigital"],
   [numeralSite, ["intlNumeral"], numeralMetadata, "numeralData"],
   [catalogDisplaySite, ["intlCatalogDisplayHelper"], catalogDisplayMetadata, "catalogData"],
@@ -518,6 +541,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     divergences.variants += row.modes.length;
   }
   for (const path of byPath.keys()) {
+    assert.notEqual(path,superOrderPath,"unexpected super call credit");
     assert.ok(!classLabelDifferences.includes(path),"unexpected class label credit");
     assert.ok(!globalBridgeDifferencePaths.includes(path),"unexpected global declaration credit");
     assert.notEqual(path,fallbackRealm,"unexpected fallback symbol credit");
@@ -541,7 +565,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     assert.ok(path !== exportConflict && !orderDifference(path) && !deferredDifference(path) && !deferredCallPath(path),
       "unexpected import credit for " + path);
     assert.ok(!tailPositionPath(path) && !callTailPath(path) && path !== evalSpreadPath && path !== bindingPath && path !== typedPath, "unexpected credit for " + path);
-    assert.ok(path !== concatStepPath && !reentryPaths.includes(path) && !datePaths.includes(path) && path !== uninitializedDelete && !environmentChange(path) && !changedProperty(path) && !keyProfile(path) && !publicationPath(path) && !tailPath(path) && !regionPath(path) && !sumPath(path) && !regionInfoDifference(path) && !firstDayDifference(path) && !variantPath(path) && !regExpSetFoldPath(path) && !unicodeGap.includes(path), "unexpected credit for " + path);
+    assert.ok(path !== concatStepPath && !reentryPaths.includes(path) && !allDatePaths.includes(path) && path !== uninitializedDelete && !environmentChange(path) && !changedProperty(path) && !keyProfile(path) && !publicationPath(path) && !tailPath(path) && !regionPath(path) && !sumPath(path) && !regionInfoDifference(path) && !firstDayDifference(path) && !variantPath(path) && !regExpSetFoldPath(path) && !unicodeGap.includes(path), "unexpected credit for " + path);
   }
   assert.ok(!byPath.has(shadowOrdinaryPath), "unexpected credit for " + shadowOrdinaryPath);
   assert.ok(!byPath.has(shadowExportPath), "unexpected credit for " + shadowExportPath);
