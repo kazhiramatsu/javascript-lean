@@ -6466,8 +6466,15 @@ const modules = [
   "ObjectIntlOptionsProjectedFields", "ObjectIntlOptionsProjectedSelection",
   "ObjectIntlOptionsProjectedReceiver", "Test262IntlOptionsProjectedSyntax",
   "Test262IntlOptionsProjectedRead", "Test262IntlOptionsProjectedRun", "Test262IntlOptionsProjected",
+  "ObjectRegExpEarlyEscape", "ObjectRegExpEarlyShape", "ObjectRegExpEarlyScript",
+  "Test262RegExpUGrammarObserve", "Test262RegExpUGrammarRun", "Test262RegExpUGrammarRead",
+  "Test262RegExpUGrammar", "Test262RegExpUGrammarCuts",
+  "Test262SmEvalSyntaxCaught", "Test262SmEvalSyntaxRead", "Test262SmEvalSyntax",
 ];
 const checks = [
+  "Test262SmEvalSyntaxTests",
+  "Test262RegExpUGrammarAudit", "Test262RegExpUGrammarBoundary", "Test262RegExpUGrammarOrdinary",
+  "Test262RegExpUGrammarWrong",
   "Test262IntlOptionsProjectedTests",
   "Test262RegExpPointReferenceAudit", "Test262RegExpPointReferenceBoundary",
   "Test262RegExpPointReferenceOrdinary", "Test262RegExpPointReferenceWrong",
@@ -9712,6 +9719,7 @@ const profiles = {
   harnessGlobalIntrinsic: { phase: "positive", template: "HarnessGlobalIntrinsic", includes: ["wellKnownIntrinsicObjects.js"] },
   harnessNative: { phase: "positive", template: "HarnessNative", includes: ["nativeFunctionMatcher.js"] },
   smCompile: { phase: "positive", template: "SmCompile" },
+  smEvalSyntax: { phase: "positive", template: "SmEvalSyntax" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -11443,6 +11451,7 @@ const profiles = {
   regExpRawUnits: { phase: "positive", template: "RegExpRawUnits", includes: ["compareArray.js"] },
   regExpUnitEscape: { phase: "positive", template: "RegExpUnitEscape", includes: ["compareArray.js"] },
   regExpPointReference: { phase: "positive", template: "RegExpPointReference", includes: ["compareArray.js"] },
+  regExpUGrammar: { phase: "positive", template: "RegExpUGrammar", includes: ["compareArray.js"] },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   tailPositionStrict: { phase: "positive", template: "TailPositionStrict", includes: ["tcoHelper.js"] },
@@ -13182,6 +13191,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/staging/sm/RegExp/unicode-disallow-extended.js","regExpUGrammar"],
   ["test/staging/sm/RegExp/unicode-back-reference.js","regExpPointReference"],
   ["test/staging/sm/RegExp/unicode-class-lead-trail.js","regExpUnitEscape"],
   ["test/staging/sm/RegExp/unicode-lead-trail.js","regExpUnitEscape"],
@@ -13855,6 +13865,7 @@ const integrityTargets = new Map([
 ]);
 const integrityProfiles = new Set(integrityTargets.values());
 const patternFeatures = new Map([
+  ["regExpUGrammar",[]],
   ["regExpPointReference",[]],
   ["regExpUnitEscape",[]],
   ["regExpRawUnits",[]],
@@ -15323,7 +15334,7 @@ export function observe({ row, source, profile }, harness) {
     statementMetadata(row,profile);
     assert.equal(sha256(source),row.sha256,row.path);
   }
-  const regExpEval = ["regExpLine","regExpNameEval","regExpLineTable","regExpRangeEval","regExpRawUnits","regExpUnitEscape"].includes(profile) ? linePlan(row,profile,source,harness)
+  const regExpEval = ["regExpLine","regExpNameEval","regExpLineTable","regExpRangeEval","regExpRawUnits","regExpUnitEscape","regExpUGrammar"].includes(profile) ? linePlan(row,profile,source,harness)
     : quotationProfile(profile) ? quotationPlan(row,profile,source,harness) : null;
   const loop = forOfProfile(profile) ? forOfPlan(row,source,profile,harness) : null;
   const lookahead = profile === "usingLookaheadDraft" ? usingLookaheadDraftPlan(row,source) : null;
@@ -17134,6 +17145,7 @@ export function selectorFor(kind) {
   if (["harnessGlobalThis","harnessGlobalIntrinsic"].includes(kind)) return "test262/SuggestScalar.lean";
   if (kind === "harnessNative") return "test262/SuggestScalar.lean";
   if (kind === "smCompile") return "test262/SuggestScalar.lean";
+  if (kind === "smEvalSyntax") return "test262/SuggestScalar.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";

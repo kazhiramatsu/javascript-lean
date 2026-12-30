@@ -54589,5 +54589,13 @@
   ],
   "intlOptionsProjectedProperty": [
     "test/intl402/NumberFormat/constructor-signDisplay-negative.js"
+  ],
+  "regExpUGrammar": [
+    "test/staging/sm/RegExp/unicode-disallow-extended.js"
+  ],
+  "smEvalSyntax": [
+    "test/staging/sm/AsyncGenerators/for-await-of-error.js",
+    "test/staging/sm/async-functions/await-error.js",
+    "test/staging/sm/generators/yield-error.js"
   ]
 }
