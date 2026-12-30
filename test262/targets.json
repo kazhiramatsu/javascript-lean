@@ -56406,5 +56406,22 @@
   ],
   "intlModeAbrupt": [
     "test/intl402/NumberFormat/constructor-options-roundingMode-invalid.js"
+  ],
+  "temporalMoveISO": [
+    "test/built-ins/Temporal/PlainDate/prototype/add/basic-arithmetic.js",
+    "test/built-ins/Temporal/PlainDate/prototype/subtract/basic-arithmetic.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/add/basic-arithmetic.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/subtract/basic-arithmetic.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/add/basic-arithmetic.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/subtract/basic-arithmetic.js"
+  ],
+  "smClassBound": [
+    "test/staging/sm/class/boundFunctionSubclassing.js"
+  ],
+  "intlSystemChoice": [
+    "test/intl402/NumberFormat/numbering-system-options.js"
+  ],
+  "intlSystemChoiceIncludes": [
+    "test/intl402/NumberFormat/casing-numbering-system-options.js"
   ]
 }
