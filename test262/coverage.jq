@@ -1036,6 +1036,7 @@ def classesAndIterators:
   and .profiles.temporalRelations.files >= 22 and .profiles.temporalRelations.variants == 2 * .profiles.temporalRelations.files
   and .profiles.temporalNewRequired.files >= 8 and .profiles.temporalNewRequired.variants == 2 * .profiles.temporalNewRequired.files
   and .profiles.temporalParameters.files >= 31 and .profiles.temporalParameters.variants == 2 * .profiles.temporalParameters.files
+  and .profiles.temporalGregorian.files >= 14 and .profiles.temporalGregorian.variants == 2 * .profiles.temporalGregorian.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
   and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
   and .profiles.temporalPrecisionHelper.files >= 111 and .profiles.temporalPrecisionHelper.variants == 2 * .profiles.temporalPrecisionHelper.files
@@ -1217,6 +1218,7 @@ def regularExpressionsAndScopes:
   and .profiles.regExpNameBehind.files >= 1 and .profiles.regExpNameBehind.variants == 2 * .profiles.regExpNameBehind.files
   and .profiles.regExpExecColumns.files >= 1 and .profiles.regExpExecColumns.variants == 2 * .profiles.regExpExecColumns.files
   and .profiles.regExpShadowDescriptor.files >= 1 and .profiles.regExpShadowDescriptor.variants == 2 * .profiles.regExpShadowDescriptor.files
+  and .profiles.regExpBufferQuantifier.files >= 2 and .profiles.regExpBufferQuantifier.variants == 2 * .profiles.regExpBufferQuantifier.files
   and .profiles.annexHtml.files >= 30 and .profiles.annexHtml.variants == 2 * .profiles.annexHtml.files
   and .profiles.yieldRelation.files >= 2 and .profiles.yieldRelation.variants == 2 * .profiles.yieldRelation.files
   and .profiles.yieldWith.files >= 1 and .profiles.yieldWith.variants == .profiles.yieldWith.files
@@ -1494,6 +1496,8 @@ def regularExpressionsAndScopes:
   and .profiles.smTargetRealm.files >= 1 and .profiles.smTargetRealm.variants == 2 * .profiles.smTargetRealm.files
   and .profiles.smArrayTarget.files >= 1 and .profiles.smArrayTarget.variants == 2 * .profiles.smArrayTarget.files
   and .profiles.smArraySubclass.files >= 1 and .profiles.smArraySubclass.variants == 2 * .profiles.smArraySubclass.files
+  and .profiles.smClassDirect.files >= 4 and .profiles.smClassDirect.variants == 2 * .profiles.smClassDirect.files
+  and .profiles.smSuperAccess.files >= 3 and .profiles.smSuperAccess.variants == 2 * .profiles.smSuperAccess.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -2956,6 +2960,7 @@ def typedArraysAndOperators:
   and .profiles.aggregateIter.files >= 1 and .profiles.aggregateIter.variants == 2 * .profiles.aggregateIter.files
   and .profiles.aggregateIterArray.files >= 1 and .profiles.aggregateIterArray.variants == 2 * .profiles.aggregateIterArray.files
   and .profiles.aggregateIterOrder.files >= 1 and .profiles.aggregateIterOrder.variants == 2 * .profiles.aggregateIterOrder.files
+  and .profiles.templateLegacyString.files >= 1 and .profiles.templateLegacyString.variants == .profiles.templateLegacyString.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -3725,7 +3730,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 14851 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 14 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 14859 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 14 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1

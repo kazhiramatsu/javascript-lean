@@ -75,6 +75,7 @@ import Test262TemporalOffsetTypes
 import Test262TemporalOffsetMismatch
 import Test262TemporalNewRequired
 import Test262TemporalParameters
+import Test262TemporalGregorian
 import Test262TemporalPrecision
 import Lean.Data.Json
 
@@ -603,6 +604,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TemporalParameters.lexAll body | none
     let p ← TemporalParameters.parse ts
     guard (TemporalParameters.check p)
+    return kind
+  | ["temporalGregorian"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalGregorian.lexAll body | none
+    let p ← TemporalGregorian.parse ts
+    guard (TemporalGregorian.check p)
     return kind
   | ["temporalPrecision"] => do
     guard (headerOK header)

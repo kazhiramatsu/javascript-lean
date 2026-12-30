@@ -54,6 +54,7 @@ import Test262RegExpLocked
 import Test262RegExpForeignStatic
 import Test262RegExpExecColumns
 import Test262RegExpShadowDescriptor
+import Test262RegExpBufferQuantifier
 import Test262RegExpPrototypeForeign
 import Test262RegExpPrototypeSurface
 import Test262RegExpInstanceStorage
@@ -402,6 +403,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := RegExpShadowDescriptor.lexAll body | none
     let p ← RegExpShadowDescriptor.parse ts
     guard (RegExpShadowDescriptor.check p)
+    return kind
+  | ["regExpBufferQuantifier"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpBufferQuantifier.lexAll body | none
+    let p ← RegExpBufferQuantifier.parse ts
+    guard (RegExpBufferQuantifier.check p)
     return kind
   | ["regExpPrototypeForeign"] => do
     guard (headerOK header)
