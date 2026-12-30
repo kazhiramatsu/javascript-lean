@@ -519,6 +519,25 @@ function shadowCapabilities(flags, executable) {
   });
 }
 
+// Run the fixed-source Annex B probes under each engine itself. The
+// observations describe its features and are separate from Script results.
+function legacyAccess(flags, executable) {
+  const module = new URL("./regexp-legacy-access.mjs", import.meta.url).href;
+  const run = `
+    import { observeRegExpLegacyAccess, regExpLegacyAccessPaths,
+      regExpLegacyAccessStatus } from ${JSON.stringify(module)};
+    const report = observeRegExpLegacyAccess();
+    const status = Object.fromEntries(regExpLegacyAccessPaths.map(path =>
+      [path,regExpLegacyAccessStatus(report,path)]));
+    process.stdout.write(JSON.stringify({...report,status}));
+  `;
+  const child = spawnSync(executable, [...flags,"--input-type=module","-e",run],
+    { encoding:"utf8", timeout:15_000 });
+  if (child.error) throw child.error;
+  if (child.status !== 0) throw new Error("RegExp probe failed " + child.stderr.trim().slice(0,500));
+  return JSON.parse(child.stdout);
+}
+
 function probe(flags, executable = process.execPath) {
   const child = spawnSync(executable, [...flags, "--experimental-vm-modules", "-e", source],
     { encoding: "utf8", timeout: 10_000 });
@@ -532,7 +551,8 @@ function probe(flags, executable = process.execPath) {
     .map(line => line.trim().split(/\s+/)[0]);
   const errorFlags = featureFlags.filter(flag => /error|stack/i.test(flag));
   const shadowRealms = shadowCapabilities(featureFlags, executable);
-  return { flags, errorFlags, featureFlags, shadowRealms, ...JSON.parse(child.stdout) };
+  const regExpLegacyAccess = legacyAccess(flags, executable);
+  return { flags, errorFlags, featureFlags, shadowRealms, regExpLegacyAccess, ...JSON.parse(child.stdout) };
 }
 
 export function capabilities() {

@@ -1027,6 +1027,7 @@ def classesAndIterators:
   and .profiles.temporalStringSeriesHelper.files >= 10 and .profiles.temporalStringSeriesHelper.variants == 2 * .profiles.temporalStringSeriesHelper.files
   and .profiles.temporalRoundGuard.files >= 14 and .profiles.temporalRoundGuard.variants == 2 * .profiles.temporalRoundGuard.files
   and .profiles.temporalRelations.files >= 22 and .profiles.temporalRelations.variants == 2 * .profiles.temporalRelations.files
+  and .profiles.temporalNewRequired.files >= 8 and .profiles.temporalNewRequired.variants == 2 * .profiles.temporalNewRequired.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
   and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
   and .profiles.temporalPrecisionHelper.files >= 111 and .profiles.temporalPrecisionHelper.variants == 2 * .profiles.temporalPrecisionHelper.files
@@ -1478,6 +1479,7 @@ def regularExpressionsAndScopes:
   and .profiles.smTargetCall.files >= 1 and .profiles.smTargetCall.variants == 2 * .profiles.smTargetCall.files
   and .profiles.smTargetCallDynamic.files >= 1 and .profiles.smTargetCallDynamic.variants == 2 * .profiles.smTargetCallDynamic.files
   and .profiles.smTargetLexical.files >= 3 and .profiles.smTargetLexical.variants == 2 * .profiles.smTargetLexical.files
+  and .profiles.smTargetArgs.files >= 1 and .profiles.smTargetArgs.variants == 2 * .profiles.smTargetArgs.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -1805,6 +1807,7 @@ def functionsAndEnvironments:
   and .profiles.intlUnbox.files >= 3 and .profiles.intlUnbox.variants == 2 * .profiles.intlUnbox.files
   and .profiles.intlCompare.files >= 3 and .profiles.intlCompare.variants == 2 * .profiles.intlCompare.files
   and .profiles.intlSegmentWalk.files >= 3 and .profiles.intlSegmentWalk.variants == 2 * .profiles.intlSegmentWalk.files
+  and .profiles.intlSegmentFields.files >= 5 and .profiles.intlSegmentFields.variants == 2 * .profiles.intlSegmentFields.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files

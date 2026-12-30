@@ -119,6 +119,7 @@ import { offsetMismatchSite, observeOffsetMismatch } from "./temporal-offset-mis
 import { stringSeriesSite, observeStringSeries } from "./temporal-string-series.mjs";
 import { roundGuardSite, observeRoundGuard } from "./temporal-round-guard.mjs";
 import { relationsSite, observeRelations } from "./temporal-relations.mjs";
+import { newRequiredSite, observeNewRequired } from "./temporal-new-required.mjs";
 import { precisionSite, observePrecision } from "./temporal-precision.mjs";
 import { durationOperandSite, observeDurationOperand } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite, observeFractionalFields } from "./temporal-fractional-fields.mjs";
@@ -266,6 +267,7 @@ const profiles = {
   temporalStringSeriesHelper: ["temporalHelpers.js"],
   temporalRoundGuard: [],
   temporalRelations: [],
+  temporalNewRequired: [],
   temporalPrecision: [],
   temporalPrecisionHelper: ["temporalHelpers.js"],
   temporalPrecisionCompare: ["compareArray.js","temporalHelpers.js"],
@@ -682,6 +684,10 @@ export function temporalMetadata(row,profile) {
     assert.deepEqual(row.features,site.features,path);
   } else if (relationsSite(path) || profile === "temporalRelations") {
     const site = relationsSite(path);
+    assert.equal(site?.profile,profile,path);
+    assert.deepEqual(row.features,site.features,path);
+  } else if (newRequiredSite(path) || profile === "temporalNewRequired") {
+    const site = newRequiredSite(path);
     assert.equal(site?.profile,profile,path);
     assert.deepEqual(row.features,site.features,path);
   } else if (precisionSite(path) || profile === "temporalPrecisionCompare" || profile === "temporalPrecision" || profile === "temporalPrecisionHelper") {
@@ -1161,6 +1167,7 @@ if (process.argv[1] === entry) {
             observeStringSeries(row,script,initialized(row));
           if (item.profile === "temporalRoundGuard") observeRoundGuard(row,script,initialized(row));
           if (item.profile === "temporalRelations") observeRelations(row,script,initialized(row));
+          if (item.profile === "temporalNewRequired") observeNewRequired(row,script,initialized(row));
           if (item.profile === "temporalUnitOrder") observeUnitOrder(row,script,initialized(row));
           if (["temporalPrecision","temporalPrecisionHelper","temporalPrecisionCompare"].includes(item.profile))
             observePrecision(row,script,initialized(row));
