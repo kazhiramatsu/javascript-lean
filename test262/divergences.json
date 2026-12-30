@@ -1932,6 +1932,15 @@
       "files": [
         "test/staging/sm/class/superPropOrdering.js"
       ]
+    },
+    {
+      "profile": "intlLocaleLookupResolve",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "files": [
+        "test/intl402/Locale/prototype/getCollations/collations-supported-by-collator.js"
+      ]
     }
   ],
   "noDiagnostic": [

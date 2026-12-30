@@ -24,6 +24,7 @@ import { intlDateStyleSite, intlDateStyleMetadata } from "./intl-date-style.mjs"
 import { intlArrayNumberSite, intlArrayNumberMetadata } from "./intl-array-number.mjs";
 import { bracedSite, bracedMetadata } from "./unicode-braced.mjs";
 import { pointBulkSite, pointBulkMetadata } from "./string-point-bulk.mjs";
+import { forcedIndexSite, forcedIndexMetadata } from "./regexp-forced-index.mjs";
 import { negativeIndexSite, negativeIndexMetadata } from "./regexp-negative-index.mjs";
 import { intlDurationOptsSite, intlDurationOptsMetadata } from "./intl-duration-opts.mjs";
 import { intlDurationPatternSite, intlDurationPatternMetadata } from "./intl-duration-pattern.mjs";
@@ -68,6 +69,7 @@ import { intlPluralBigIntDifferenceSite, intlPluralBigIntDifferenceMetadata, int
 import { intlPluralDecimalDifferenceSite, intlPluralDecimalDifferenceMetadata } from "./intl-plural-decimal-difference.mjs";
 import { intlLocaleDirectionDifferenceSite, intlLocaleDirectionDifferenceMetadata } from "./intl-locale-direction.mjs";
 import { intlLocaleNumeralsDifferenceSite, intlLocaleNumeralsDifferenceMetadata } from "./intl-locale-numerals.mjs";
+import { intlLocaleLookupResolveSite, intlLocaleLookupResolveMetadata } from "./intl-locale-lookup-difference.mjs";
 import { intlDurationSplitSite, intlDurationSplitMetadata } from "./intl-duration-split.mjs";
 import { intlDurationPrecisionSite, intlDurationPrecisionMetadata } from "./intl-duration-clock.mjs";
 import { intlDurationSeparatorSite, intlDurationSeparatorMetadata } from "./intl-duration-digital.mjs";
@@ -331,6 +333,8 @@ export function differenceMetadata(row,profile) {
     intlLocaleDirectionDifferenceMetadata(row,profile);
   } else if (profile === "intlLocaleNumeralsDifference") {
     intlLocaleNumeralsDifferenceMetadata(row,profile);
+  } else if (profile === "intlLocaleLookupResolve") {
+    intlLocaleLookupResolveMetadata(row,profile);
   } else if (profile === "intlDurationSplit") {
     intlDurationSplitMetadata(row,profile);
   } else if (profile === "intlDurationPrecision") {
@@ -392,6 +396,7 @@ const measuredProfiles = [
   [intlArrayNumberSite, ["intlArrayNumber","intlArrayNumberTyped"], intlArrayNumberMetadata, "arrayNumberStability"],
   [bracedSite, ["stringBraced","regExpBraced"], bracedMetadata, "bracedPower"],
   [pointBulkSite, ["stringPointBulk"], pointBulkMetadata, "pointBulkCapacity"],
+  [forcedIndexSite, ["regExpForcedIndex"], forcedIndexMetadata, "forcedIndexPowers"],
   [negativeIndexSite, ["regExpNegativeIndex"], negativeIndexMetadata, "negativeIndexPowers"],
   [intlDurationOptsSite, ["intlDurationOpts"], intlDurationOptsMetadata, "durationHourWidth"],
   [intlDurationPatternSite, ["intlDurationPattern"], intlDurationPatternMetadata, "durationFormatPatterns"],
@@ -420,8 +425,8 @@ const measuredProfiles = [
   [intlPluralFrenchSite, ["intlPluralFrench"], intlPluralFrenchMetadata, "pluralFrench"],
   [intlPluralDataSite, ["intlPluralData","intlPluralDataRange"], intlPluralDataMetadata, "pluralData"],
   [intlLocaleDirectionSite, ["intlLocaleDirection"], intlLocaleDirectionMetadata, "localeDirection"],
-  [intlLocaleLookupProfile, ["intlLocaleLookup","intlLocaleLookupOrder","intlLocaleLookupResolve"], intlLocaleLookupMetadata,
-    "localeLookup", path => intlLocaleLookupProfile(path) !== "intlLocaleLookupOrder"],
+  [path => ["intlLocaleLookup","intlLocaleLookupOrder"].includes(intlLocaleLookupProfile(path)),
+    ["intlLocaleLookup","intlLocaleLookupOrder"], intlLocaleLookupMetadata, "localeLookup", "intlLocaleLookup"],
   [intlDurationDigitalSite, ["intlDurationDigital"], intlDurationDigitalMetadata, "durationDigital"],
   [numeralSite, ["intlNumeral"], numeralMetadata, "numeralData"],
   [catalogDisplaySite, ["intlCatalogDisplayHelper"], catalogDisplayMetadata, "catalogData"],
@@ -503,6 +508,10 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     if (intlLocaleNumeralsDifferenceSite(row.path) || proof.profile === "intlLocaleNumeralsDifference") {
       intlLocaleNumeralsDifferenceMetadata(row,proof.profile);
       assert.ok(separate.includes(proof),"intlLocaleNumeralsDifference disagreement " + row.path);
+    }
+    if (intlLocaleLookupResolveSite(row.path) || proof.profile === "intlLocaleLookupResolve") {
+      intlLocaleLookupResolveMetadata(row,proof.profile);
+      assert.ok(separate.includes(proof),"intlLocaleLookupResolve disagreement " + row.path);
     }
     if (intlDurationSplitSite(row.path) || proof.profile === "intlDurationSplit") {
       intlDurationSplitMetadata(row,proof.profile);

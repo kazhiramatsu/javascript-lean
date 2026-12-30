@@ -1,0 +1,25 @@
+import Test262RegExpForcedIndex
+import Test262Reflexivity
+
+set_option Elab.async false
+set_option backward.match.sparseCases false
+set_option maxHeartbeats 6000000
+set_option maxRecDepth 24000
+
+namespace JsProof.Test262.RegExpForcedIndex.Ordinary
+
+private def checked (s : String) : Option Bool := do
+  let .ok ts := RegExpForcedIndex.lexAll s | none
+  let c ← RegExpForcedIndex.parse ts
+  return RegExpForcedIndex.check c
+
+theorem advances : checked r#"var r=/./g;var execWasCalled=false;
+var coercibleIndex={valueOf:function(){return Math.pow(2,54);},};
+var result={length:1,0:"",index:0,};
+r.exec=function(){if(execWasCalled){return null;}r.lastIndex=coercibleIndex;execWasCalled=true;return result;};
+assert.sameValue(r[Symbol.replace]("uv","Y"),"Yuv");
+assert.sameValue(r.lastIndex,Math.pow(2,53));"# = some true := by kernel_rfl
+
+#print axioms JsProof.Test262.RegExpForcedIndex.Ordinary.advances
+
+end JsProof.Test262.RegExpForcedIndex.Ordinary

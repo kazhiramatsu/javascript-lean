@@ -65,6 +65,7 @@ import { intlPluralBigIntDifferenceSite } from "./intl-plural-exact.mjs";
 import { intlPluralDecimalDifferenceSite } from "./intl-plural-decimal-difference.mjs";
 import { intlLocaleDirectionDifferenceSite } from "./intl-locale-direction.mjs";
 import { intlLocaleNumeralsDifferenceSite } from "./intl-locale-numerals.mjs";
+import { intlLocaleLookupResolveSite } from "./intl-locale-lookup-difference.mjs";
 import { intlDurationSplitSite } from "./intl-duration-split.mjs";
 import { intlDurationPrecisionSite } from "./intl-duration-clock.mjs";
 import { intlDurationSeparatorSite } from "./intl-duration-digital.mjs";
@@ -249,6 +250,10 @@ export function markdown(summary, series, pages) {
       "**" + format(summary.pointBulkCapacity.files) + " file** (" + format(summary.pointBulkCapacity.variants) +
       " variants) assumes exact Math.pow(2, 15) and capacity for 49,152 arguments and 98,304 UTF-16 units. " +
       "Both bulk calls are checked in each mode.", "",
+    ] : []),
+    ...(summary.forcedIndexPowers?.files ? [
+      "**" + format(summary.forcedIndexPowers.files) + " file** (" + format(summary.forcedIndexPowers.variants) +
+      " variants) checks Math.pow at (2, 54) and (2, 53) before coercing a replacement cursor, applying ToLength and advancing it by one.", "",
     ] : []),
     ...(summary.negativeIndexPowers?.files ? [
       "**" + format(summary.negativeIndexPowers.files) + " file** (" + format(summary.negativeIndexPowers.variants) +
@@ -1238,6 +1243,13 @@ export function differences(summary, rows) {
     for (const r of intlLocaleNumeralsDifference)
       lines.push("- [" + r.path.split("/").slice(-2).join("/") + "](" + link + r.path + ")");
   }
+  const intlLocaleLookupResolve = normal.filter(r => intlLocaleLookupResolveSite(r.path));
+  if (intlLocaleLookupResolve.length) {
+    lines.push("", "## Chinese collation resolution", "",
+      "The locale API returns pinyin for zh. When the same collation is requested in the constructor, Node.js 25.2.1 reports default in resolvedOptions(). Both modes check the preceding comparisons and the precise exception in fresh realms.", "");
+    for (const r of intlLocaleLookupResolve)
+      lines.push("- [" + r.path.split("/").slice(-2).join("/") + "](" + link + r.path + ")");
+  }
   for (const r of normal.filter(r => intlDurationSplitSite(r.path))) {
     lines.push("", "## Split duration fields at the last valid nanosecond", "",
       "The [split-field test](" + link + r.path + ") checks both signs and 21 ways of decomposing the limit. " +
@@ -1382,7 +1394,7 @@ export function differences(summary, rows) {
     if (stackAccessProfile(r.path) || typedImmutableUint8Profile(r.path) || uint8LimitDifference(r.path) || r.path === emptySharedPath || r.path === atomicLockFreePath || r.path === annexNestedPath || exportedResource(r.path) || atomicCapturedProfile(r.path) || atomicRevalidateDifference(r.path) || withResizeDifference(r.path) || deferredCallPath(r.path) || r.path === bindingPath || r.path === typedPath ||
         r.path === shadowOrdinaryPath || r.path === shadowExportPath || r.path === usingConstantDifference || r.path === disposeDifference || emptyEraConflict(r.path) || fallbackConflict(r.path) || r.path === wideDuration || r.path === superOrderPath || r.path === superSequencePath || classLabelDifferences.includes(r.path) || globalBridgeDifferencePaths.includes(r.path) || timeConflict(r.path) || r.path === fallbackRealm || r.path === repeatedMonth || zoneConflict(r.path) || r.path === concatStepPath || r.path === uninitializedDelete || allDatePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
         regExpBufferDifferences.includes(r.path) || legacyRegExpDifferences.includes(r.path) || r.path === concatLimit || environmentChange(r.path) || keyProfile(r.path) || changedProperty(r.path) ||
-        publicationPath(r.path) || tailPositionPath(r.path) || callTailPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || mathSumProfile(r.path) || regionInfoDifference(r.path) || serviceDifference(r.path) || catalogZoneDifference(r.path) || intlDurationMixedSite(r.path) || intlPluralBigIntDifferenceSite(r.path) || intlPluralDecimalDifferenceSite(r.path) || intlLocaleDirectionDifferenceSite(r.path) || intlLocaleNumeralsDifferenceSite(r.path) || intlDurationSplitSite(r.path) || intlDurationPrecisionSite(r.path) || intlDurationSeparatorSite(r.path) || intlDateOffsetDifferenceSite(r.path) || intlKeywordDifferenceSite(r.path) || intlTagAliasProfile(r.path) === "intlTagAliasYes" || unicodeAliasDifference(r.path) || firstDayDifference(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || decoratorProfile(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
+        publicationPath(r.path) || tailPositionPath(r.path) || callTailPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || mathSumProfile(r.path) || regionInfoDifference(r.path) || serviceDifference(r.path) || catalogZoneDifference(r.path) || intlDurationMixedSite(r.path) || intlPluralBigIntDifferenceSite(r.path) || intlPluralDecimalDifferenceSite(r.path) || intlLocaleDirectionDifferenceSite(r.path) || intlLocaleNumeralsDifferenceSite(r.path) || intlLocaleLookupResolveSite(r.path) || intlDurationSplitSite(r.path) || intlDurationPrecisionSite(r.path) || intlDurationSeparatorSite(r.path) || intlDateOffsetDifferenceSite(r.path) || intlKeywordDifferenceSite(r.path) || intlTagAliasProfile(r.path) === "intlTagAliasYes" || unicodeAliasDifference(r.path) || firstDayDifference(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || decoratorProfile(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
         proxyWithDiagnostics.has(r.path)) continue;
     const name = r.path.split("/").slice(2).join("/");
     assert.match(name, /^(expressions|statements)\/class\/elements\/escaped-(get|set)-field-asi-before-[a-z-]+\.js$/);

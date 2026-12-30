@@ -75,6 +75,8 @@ def summaryAndTools:
   and .summary.bracedPower == ([.profiles.stringBraced,.profiles.regExpBraced] | {files:map(.files)|add,variants:map(.variants)|add})
   and .summary.pointBulkCapacity == {files:1,variants:2}
   and .summary.pointBulkCapacity == (.profiles.stringPointBulk | {files,variants})
+  and .summary.forcedIndexPowers == {files:1,variants:2}
+  and .summary.forcedIndexPowers == (.profiles.regExpForcedIndex | {files,variants})
   and .summary.negativeIndexPowers == {files:1,variants:2}
   and .summary.negativeIndexPowers == (.profiles.regExpNegativeIndex | {files,variants})
   and .summary.durationHourWidth == {files:1,variants:2}
@@ -132,8 +134,8 @@ def summaryAndTools:
     variants:(.profiles.intlPluralData.variants + .profiles.intlPluralDataRange.variants)}
   and .summary.localeDirection == {files:2,variants:4}
   and .summary.localeDirection == (.profiles.intlLocaleDirection | {files,variants})
-  and .summary.localeLookup == {files:6,variants:12}
-  and .summary.localeLookup.files == (.profiles.intlLocaleLookup.files + .profiles.intlLocaleLookupResolve.files)
+  and .summary.localeLookup == {files:5,variants:10}
+  and .summary.localeLookup == (.profiles.intlLocaleLookup | {files,variants})
   and .summary.durationDigital == {files:4,variants:8}
   and .summary.durationDigital == (.profiles.intlDurationDigital | {files,variants})
   and .summary.numeralData == {files:6,variants:12}
@@ -219,7 +221,7 @@ def summaryAndTools:
   and ((.modules | length) as $moduleCount | all(.moduleBuilds[]; . > 0 and . <= $moduleCount))
   and .workers >= 1 and (.workerMs | length) == .workers
   and .jobs >= 1 and .jobs <= 4 and .jobs == ((env.TEST262_EXPECT_JOBS // (.jobs | tostring)) | tonumber)
-  and .summary.divergences.files == 711 and .summary.divergences.variants == 1158
+  and .summary.divergences.files == 712 and .summary.divergences.variants == 1160
   and (([.differences.proofs[] | select(.profile == "classLabels") |
     select(.modes == ["sloppy","strict"] and (.audit | length) == 1) | [.path,.sha256]] | sort) ==
     [["test/language/statements/class/elements/arrow-body-arguments-label.js","653485e28d375223d109ed09b382f289d07ee4b55ae8176dcc3edaf4d0e831d4"],["test/language/statements/class/static-init-arguments-label.js","d91ea102c6a3f3b53bb13a5b3a2c4ad8d802a3dbb3ad160cd6481a635f3530ee"]])
@@ -1252,6 +1254,7 @@ def regularExpressionsAndScopes:
   and .profiles.regExpEvalInvalid.files >= 1 and .profiles.regExpEvalInvalid.variants == 2 * .profiles.regExpEvalInvalid.files
   and .profiles.regExpEvalMath.files >= 1 and .profiles.regExpEvalMath.variants == 2 * .profiles.regExpEvalMath.files
   and .profiles.stringReplaceStatics.files >= 1 and .profiles.stringReplaceStatics.variants == 2 * .profiles.stringReplaceStatics.files
+  and .profiles.regExpForcedIndex.files >= 1 and .profiles.regExpForcedIndex.variants == 2 * .profiles.regExpForcedIndex.files
   and .profiles.annexHtml.files >= 30 and .profiles.annexHtml.variants == 2 * .profiles.annexHtml.files
   and .profiles.yieldRelation.files >= 2 and .profiles.yieldRelation.variants == 2 * .profiles.yieldRelation.files
   and .profiles.yieldWith.files >= 1 and .profiles.yieldWith.variants == .profiles.yieldWith.files
@@ -1903,7 +1906,6 @@ def functionsAndEnvironments:
   and .profiles.intlLocaleDirection.files >= 2 and .profiles.intlLocaleDirection.variants == 2 * .profiles.intlLocaleDirection.files
   and .profiles.intlLocaleLookup.files >= 5 and .profiles.intlLocaleLookup.variants == 2 * .profiles.intlLocaleLookup.files
   and .profiles.intlLocaleLookupOrder.files >= 1 and .profiles.intlLocaleLookupOrder.variants == 2 * .profiles.intlLocaleLookupOrder.files
-  and .profiles.intlLocaleLookupResolve.files >= 1 and .profiles.intlLocaleLookupResolve.variants == 2 * .profiles.intlLocaleLookupResolve.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files
@@ -3795,7 +3797,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 14905 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 14 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 14911 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 14 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1
@@ -3841,6 +3843,8 @@ def comparisonsAndAudits:
     ["test/intl402/Locale/prototype/getTextInfo/language-subtag-with-more-than-three-letters.js","test/intl402/Locale/prototype/getTextInfo/script-metadata-rtl-is-unknown.js","test/intl402/Locale/prototype/getTextInfo/script-metadata-unlisted-language-script-is-rtl.js","test/intl402/Locale/prototype/getTextInfo/script-subtag-missing.js","test/intl402/Locale/prototype/getTextInfo/script-unregistered-or-privateuse.js"]
   and ([.differences.proofs[] | select(.profile == "intlLocaleNumeralsDifference") | .path] | sort) ==
     ["test/intl402/Locale/prototype/getNumberingSystems/selected-outputs.js"]
+  and ([.differences.proofs[] | select(.profile == "intlLocaleLookupResolve") | .path] | sort) ==
+    ["test/intl402/Locale/prototype/getCollations/collations-supported-by-collator.js"]
   and ([.differences.proofs[] | select(.profile == "intlDurationSplit" and .modes == ["sloppy","strict"]) | [.path,.sha256]]) ==
     [["test/intl402/DurationFormat/prototype/format/duration-out-of-range-3.js","f7118abbb3a8718adbf473ef2ce373d04da10542dabdb81668e70e2663657656"]]
   and ([.differences.proofs[] | select(.profile == "intlDurationPrecision" and .modes == ["sloppy","strict"]) | [.path,.sha256]]) ==
@@ -3885,6 +3889,7 @@ def comparisonsAndAudits:
          .profile == "intlPluralDecimalDifference" or
          .profile == "intlLocaleDirectionDifference" or
          .profile == "intlLocaleNumeralsDifference" or
+         .profile == "intlLocaleLookupResolve" or
          .profile == "mathSumIterator" or
          .profile == "stackAccessGet" or
          .profile == "stackAccessGetCtor" or

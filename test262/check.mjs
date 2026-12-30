@@ -187,6 +187,7 @@ import { hashbangScriptPaths, validateHashbangScript, observeHashbangScript } fr
 import { bracedMetadata, bracedProfile, requireBracedPower, traceBraced } from "./unicode-braced.mjs";
 import { splitEvalMetadata, traceSplitEval } from "./string-split-eval.mjs";
 import { pointBulkMetadata, requirePointPower, tracePointBulk } from "./string-point-bulk.mjs";
+import { forcedIndexMetadata, requireForcedPowers, traceForcedIndex } from "./regexp-forced-index.mjs";
 import { negativeIndexMetadata, requireIndexPowers, traceNegativeIndex } from "./regexp-negative-index.mjs";
 import { traceInstanceStorage } from "./regexp-instance-storage.mjs";
 import { compileProfile, constructorScript, monitorBoundGlobal } from "./constructor-scripts.mjs";
@@ -504,6 +505,7 @@ import { intlPluralSpecialSite, intlPluralSpecialMetadata, traceIntlPluralSpecia
 import { intlPluralDecimalDifferenceSite, intlPluralDecimalDifferenceMetadata, observeIntlPluralDecimalDifference } from "./intl-plural-decimal-difference.mjs";
 import { intlLocaleDirectionDifferenceSite, intlLocaleDirectionDifferenceMetadata, observeIntlLocaleDirectionDifference } from "./intl-locale-direction.mjs";
 import { intlLocaleNumeralsDifferenceSite, intlLocaleNumeralsDifferenceMetadata, observeIntlLocaleNumeralsDifference } from "./intl-locale-numerals.mjs";
+import { intlLocaleLookupResolveSite, intlLocaleLookupResolveMetadata, observeIntlLocaleLookupResolve } from "./intl-locale-lookup-difference.mjs";
 import { intlDurationSplitSite, intlDurationSplitMetadata, observeIntlDurationSplit } from "./intl-duration-split.mjs";
 import { intlDurationPrecisionSite, intlDurationPrecisionMetadata, observeIntlDurationPrecision } from "./intl-duration-clock.mjs";
 import { intlDurationSeparatorSite, intlDurationSeparatorMetadata, observeIntlDurationSeparator } from "./intl-duration-digital.mjs";
@@ -7358,8 +7360,13 @@ const modules = [
   "ObjectIntlLocaleLookup", "ObjectIntlLocaleFallback", "ObjectIntlLocaleResolve",
   "ObjectIntlLocaleRuntime", "Test262IntlLocaleLookupCases", "Test262IntlLocaleLookupWitness",
   "Test262IntlLocaleLookupRead", "Test262IntlLocaleLookup",
+  "Test262RegExpForcedIndexPower", "Test262RegExpForcedIndexRealm", "Test262RegExpForcedIndexBody",
+  "Test262RegExpForcedIndexOps", "Test262RegExpForcedIndexRun", "Test262RegExpForcedIndexRead",
+  "Test262RegExpForcedIndex",
 ];
 const checks = [
+  "Test262RegExpForcedIndexAudit", "Test262RegExpForcedIndexOrdinary",
+  "Test262RegExpForcedIndexWrong", "Test262RegExpForcedIndexBoundary",
   "Test262IntlLocaleLookupTests",
   "Test262StringReplaceStaticsAudit", "Test262StringReplaceStaticsOrdinary",
   "Test262StringReplaceStaticsWrong", "Test262StringReplaceStaticsBoundary",
@@ -12927,6 +12934,7 @@ const profiles = {
   regExpEvalInvalid: { phase: "positive", template: "RegExpEvalInvalid" },
   regExpEvalMath: { phase: "positive", template: "RegExpEvalMath" },
   stringReplaceStatics: { phase: "positive", template: "StringReplaceStatics" },
+  regExpForcedIndex: { phase: "positive", template: "RegExpForcedIndex" },
   regExpPrototypeForeign: { phase: "positive", hosts: 1, template: "RegExpPrototypeForeign" },
   regExpPrototypeSurface: { phase: "positive", template: "RegExpPrototypeSurface", includes: ["compareArray.js"] },
   stringSplitSequence: { phase: "positive", template: "StringSplitSequence", includes: ["compareArray.js"] },
@@ -14733,6 +14741,7 @@ function validateIntl(row,profile) {
   if (profile === "intlPluralDecimalDifference" || intlPluralDecimalDifferenceSite(row.path)) return intlPluralDecimalDifferenceMetadata(row,profile);
   if (profile === "intlLocaleDirectionDifference" || intlLocaleDirectionDifferenceSite(row.path)) return intlLocaleDirectionDifferenceMetadata(row,profile);
   if (profile === "intlLocaleNumeralsDifference" || intlLocaleNumeralsDifferenceSite(row.path)) return intlLocaleNumeralsDifferenceMetadata(row,profile);
+  if (profile === "intlLocaleLookupResolve" || intlLocaleLookupResolveSite(row.path)) return intlLocaleLookupResolveMetadata(row,profile);
   if (profile === "intlDurationSplit" || intlDurationSplitSite(row.path)) return intlDurationSplitMetadata(row,profile);
   if (profile === "intlDurationPrecision" || intlDurationPrecisionSite(row.path)) return intlDurationPrecisionMetadata(row,profile);
   if (profile === "intlDurationSeparator" || intlDurationSeparatorSite(row.path)) return intlDurationSeparatorMetadata(row,profile);
@@ -14768,7 +14777,7 @@ function validateIntl(row,profile) {
   if (profile === "intlPluralData" || profile === "intlPluralDataRange") return intlPluralDataMetadata(row,profile);
   if (profile === "intlLocaleConvert") return intlLocaleConvertMetadata(row,profile);
   if (profile === "intlLocaleDirection") return intlLocaleDirectionMetadata(row,profile);
-  if (["intlLocaleLookup","intlLocaleLookupOrder","intlLocaleLookupResolve"].includes(profile)) return intlLocaleLookupMetadata(row,profile);
+  if (["intlLocaleLookup","intlLocaleLookupOrder"].includes(profile)) return intlLocaleLookupMetadata(row,profile);
   if (profile === "intlDurationDigital") return intlDurationDigitalMetadata(row,profile);
   if (profile === "intlSubclassMethod") return intlSubclassMethodMetadata(row,profile);
   if (profile === "intlSubclass" || profile === "intlSubclassCompare") return intlSubclassMetadata(row,profile);
@@ -15017,6 +15026,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/RegExp/prototype/Symbol.replace/coerce-lastindex.js","regExpForcedIndex"],
   ["test/staging/sm/String/15.5.4.11-01.js","stringReplaceStatics"],
   ["test/built-ins/RegExp/S15.10.4.1_A8_T11.js","regExpEvalMath"],
   ["test/built-ins/RegExp/S15.10.4.1_A5_T3.js","regExpEvalInvalid"],
@@ -15735,6 +15745,7 @@ const integrityTargets = new Map([
 ]);
 const integrityProfiles = new Set(integrityTargets.values());
 const patternFeatures = new Map([
+  ["regExpForcedIndex",["Symbol.replace"]],
   ["stringReplaceStatics",[]],
   ["regExpEvalMath",[]],
   ["regExpEvalInvalid",[]],
@@ -15929,6 +15940,7 @@ export function route(row, profile) {
     if (bracedProfile(profile)) bracedMetadata(row,profile);
     if (profile === "stringSplitEval") splitEvalMetadata(row,profile);
     if (profile === "stringPointBulk") pointBulkMetadata(row,profile);
+    if (profile === "regExpForcedIndex") forcedIndexMetadata(row,profile);
     if (profile === "regExpNegativeIndex") negativeIndexMetadata(row,profile);
     if (profile === "proxyForward") assert.deepEqual(row.features,
       row.path.includes("/construct/trap-") ? ["Proxy","Reflect","Reflect.construct"] : ["Proxy"],row.path);
@@ -16840,6 +16852,7 @@ function inputs(inventory, targets) {
       assert.ok(!regExpBufferDifferences.includes(path),"reserved RegExp buffer proposal difference " + path);
       assert.ok(!intlLocaleDirectionDifferenceSite(path),"reserved intlLocaleDirectionDifference " + path);
       assert.ok(!intlLocaleNumeralsDifferenceSite(path),"reserved intlLocaleNumeralsDifference " + path);
+      assert.ok(!intlLocaleLookupResolveSite(path),"reserved intlLocaleLookupResolve " + path);
       assert.ok(!legacyRegExpDifferences.includes(path),"reserved legacy RegExp proposal difference " + path);
       assert.ok(!regExpSetFoldPath(path), "reserved set folding disagreement " + path);
       assert.ok(!unicodeGap.includes(path), "reserved Unicode disagreement " + path);
@@ -17440,11 +17453,12 @@ export function observe({ row, source, profile }, harness) {
         const segmentStringDataCount = profile === "intlSegmentString" ? preflightIntlSegmentString(ctx,row.path) : null;
         if (profile === "intlPluralData" || profile === "intlPluralDataRange") preflightIntlPluralData(ctx,row.path);
         const intlLocaleDirectionCount = profile === "intlLocaleDirection" ? preflightIntlLocaleDirection(ctx,row.path) : null;
-        const localeLookupCount = ["intlLocaleLookup","intlLocaleLookupOrder","intlLocaleLookupResolve"].includes(profile) ? preflightIntlLocaleLookup(ctx,row.path) : null;
+        const localeLookupCount = ["intlLocaleLookup","intlLocaleLookupOrder"].includes(profile) ? preflightIntlLocaleLookup(ctx,row.path) : null;
         if (profile === "intlDurationDigital") assert.equal(preflightIntlDurationDigital(ctx,row.path),true,row.path);
         if (profile === "stringSplitPower") requireSplitPowers(ctx,row.path);
         if (bracedProfile(profile)) requireBracedPower(ctx,row.path);
         if (profile === "stringPointBulk") requirePointPower(ctx);
+        if (profile === "regExpForcedIndex") requireForcedPowers(ctx);
         if (profile === "regExpNegativeIndex") requireIndexPowers(ctx);
         if (profile === "stringExoticPower" || profile === "stringNumberSplitPower" ||
             (profile === "arraySearch" && searchPowers(row.path) !== "[]")) {
@@ -17501,6 +17515,10 @@ export function observe({ row, source, profile }, harness) {
         if (profile === "stringPointBulk") {
           assert.equal(result,undefined,row.path);
           tracePointBulk(realm(row,harness),script);
+        }
+        if (profile === "regExpForcedIndex") {
+          assert.equal(result,undefined,row.path);
+          traceForcedIndex(realm(row,harness),script);
         }
         if (profile === "regExpNegativeIndex") {
           assert.equal(result,undefined,row.path);
@@ -17944,7 +17962,6 @@ export function observe({ row, source, profile }, harness) {
         }
         if (localeLookupCount !== null) {
           if (profile === "intlLocaleLookupOrder") assert.equal(localeLookupCount,15,row.path);
-          if (profile === "intlLocaleLookupResolve") assert.ok(localeLookupCount >= 14,row.path);
           assert.ok(Number.isSafeInteger(localeLookupCount) && localeLookupCount > 0,row.path);
           assert.equal(result,undefined,row.path);
           assert.equal(traceIntlLocaleLookup(realm(row,harness),script,row.path),localeLookupCount,row.path);
@@ -18172,6 +18189,7 @@ export function disagreements(inventory, cases, manifest) {
       intlPluralDecimalDifference: ["positive", null, "Test262Error"],
       intlLocaleDirectionDifference: ["positive", null, "Test262Error"],
       intlLocaleNumeralsDifference: ["positive", null, "Test262Error"],
+      intlLocaleLookupResolve: ["positive", null, "Test262Error"],
       intlDurationSplit: ["positive", null, "RangeError"],
       intlDurationPrecision: ["positive", null, "Test262Error"],
       intlDurationSeparator: ["positive", null, "Test262Error"],
@@ -18411,6 +18429,9 @@ export function disagreements(inventory, cases, manifest) {
     } else if (profile === "intlLocaleNumeralsDifference") {
       assert.equal(message,undefined);
       assert.deepEqual(files,["test/intl402/Locale/prototype/getNumberingSystems/selected-outputs.js"]);
+    } else if (profile === "intlLocaleLookupResolve") {
+      assert.equal(message,undefined);
+      assert.deepEqual(files,["test/intl402/Locale/prototype/getCollations/collations-supported-by-collator.js"]);
     } else if (profile === "intlDurationSplit") {
       assert.equal(message,undefined);
       assert.equal(files.length,1);
@@ -18608,6 +18629,14 @@ export function observeDisagreement({ row, source, profile, dependencies }, harn
     for (const mode of row.modes) {
       const calls = observeIntlLocaleNumeralsDifference(row,source,harness,mode);
       assert.equal(calls,2,row.path);
+    }
+    return row.modes.length;
+  }
+  if (profile === "intlLocaleLookupResolve") {
+    intlLocaleLookupResolveMetadata(row,profile);
+    for (const mode of row.modes) {
+      const calls = observeIntlLocaleLookupResolve(row,source,harness,mode);
+      assert.ok(Number.isSafeInteger(calls) && calls >= 13,row.path);
     }
     return row.modes.length;
   }
@@ -22125,6 +22154,7 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     if (!proofOnly && intlPluralDecimalDifferenceSite(row.path)) continue;
     if (!proofOnly && intlLocaleDirectionDifferenceSite(row.path)) continue;
     if (!proofOnly && intlLocaleNumeralsDifferenceSite(row.path)) continue;
+    if (!proofOnly && intlLocaleLookupResolveSite(row.path)) continue;
     if (intlFeaturePaths.has(row.path)) {
       const kind = intlFeaturePaths.get(row.path);
       route(row,kind);
