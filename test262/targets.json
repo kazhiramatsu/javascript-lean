@@ -54220,15 +54220,10 @@
   ],
   "temporalCalendarFallback": [
     "test/intl402/Temporal/PlainDate/from/islamic-rgsa.js",
-    "test/intl402/Temporal/PlainDate/from/islamic.js",
     "test/intl402/Temporal/PlainDateTime/from/islamic-rgsa.js",
-    "test/intl402/Temporal/PlainDateTime/from/islamic.js",
     "test/intl402/Temporal/PlainMonthDay/from/islamic-rgsa.js",
-    "test/intl402/Temporal/PlainMonthDay/from/islamic.js",
     "test/intl402/Temporal/PlainYearMonth/from/islamic-rgsa.js",
-    "test/intl402/Temporal/PlainYearMonth/from/islamic.js",
-    "test/intl402/Temporal/ZonedDateTime/from/islamic-rgsa.js",
-    "test/intl402/Temporal/ZonedDateTime/from/islamic.js"
+    "test/intl402/Temporal/ZonedDateTime/from/islamic-rgsa.js"
   ],
   "harnessAsyncSelf": [
     "test/harness/asyncHelpers-asyncTest-func-throws-sync.js",

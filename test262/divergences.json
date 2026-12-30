@@ -91,6 +91,20 @@
       ]
     },
     {
+      "profile": "temporalCalendarFallback",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "message": "fallback for calendar ID 'islamic' only supported in Intl.DateTimeFormat constructor, not Temporal Expected a RangeError to be thrown but no exception was thrown at all",
+      "files": [
+        "test/intl402/Temporal/PlainDate/from/islamic.js",
+        "test/intl402/Temporal/PlainDateTime/from/islamic.js",
+        "test/intl402/Temporal/PlainMonthDay/from/islamic.js",
+        "test/intl402/Temporal/PlainYearMonth/from/islamic.js",
+        "test/intl402/Temporal/ZonedDateTime/from/islamic.js"
+      ]
+    },
+    {
       "profile": "temporalDurationLimit",
       "phase": "positive",
       "expected": null,

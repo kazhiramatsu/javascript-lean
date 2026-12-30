@@ -32,6 +32,7 @@ import { fallbackRealm, intlFallbackMetadata } from "./intl-fallback.mjs";
 import { repeatedMonth, validateRepeatedMonth } from "./temporal-repeated-month.mjs";
 import { zoneConflict, validateZoneConflict } from "./temporal-zone-conflict.mjs";
 import { timeConflict, validateTimeConflict } from "./temporal-time-designator.mjs";
+import { calendarFallbackSite, fallbackConflict, validateCalendarFallback } from "./temporal-calendar-fallback.mjs";
 import { wideDuration, validateWideDuration } from "./temporal-duration-limit.mjs";
 import { concatProfile, concatPath, concatMetadata, concatStepPath, validateConcatStep } from "./iterator-concat.mjs";
 import { intlOptionRoute, intlOptionMetadata, intlLocalePath, intlVariantsPath, kernelLocale, intlPluralProfile } from "./intl-native.mjs";
@@ -185,6 +186,8 @@ export function differenceMetadata(row,profile) {
     validateZoneConflict(row,profile);
   } else if (profile === "temporalTimeDesignatorHelper") {
     validateTimeConflict(row,profile);
+  } else if (profile === "temporalCalendarFallback") {
+    validateCalendarFallback(row,profile);
   } else if (profile === "temporalDurationLimit") {
     validateWideDuration(row,profile);
   } else if (profile === "iteratorConcatSteps") {
@@ -359,7 +362,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
       else assert.ok(intlPluralProfile(proof.profile) && proofs.includes(proof),row.path);
     }
     if (upsertProfile(proof.profile) || upsertPath(row.path)) upsertMetadata(row,proof.profile);
-    if (temporalProfile(proof.profile) || row.path.startsWith("test/built-ins/Temporal/") ||
+    if (calendarFallbackSite(row.path) || temporalProfile(proof.profile) || row.path.startsWith("test/built-ins/Temporal/") ||
       row.path.startsWith("test/built-ins/Date/prototype/toTemporalInstant/")) temporalMetadata(row,proof.profile);
     assert.equal(row.sha256, proof.sha256, row.path);
     assert.deepEqual(row.modes, proof.modes, "partial proof " + row.path);
@@ -422,6 +425,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     assert.notEqual(path,repeatedMonth,"unexpected repeated month credit");
     assert.ok(!zoneConflict(path),"unexpected zone syntax credit");
     assert.ok(!timeConflict(path),"unexpected ambiguous time credit");
+    assert.ok(!fallbackConflict(path),"unexpected calendar fallback credit");
     assert.notEqual(path,wideDuration,"unexpected large duration credit");
     assert.notEqual(path,annexNestedPath,"unexpected nested declaration credit");
     assert.ok(!exportedResource(path),"unexpected resource export credit for " + path);
