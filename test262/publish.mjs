@@ -59,6 +59,7 @@ import { regionInfoDifference, intlRegionMessage } from "./intl-region.mjs";
 import { serviceDifference, serviceMessage, catalogZoneDifference } from "./intl-catalog-display.mjs";
 import { intlTagAliasProfile, intlTagAliasDifferenceMessage } from "./intl-tag-alias.mjs";
 import { intlDurationMixedSite } from "./intl-duration-mixed.mjs";
+import { intlPluralBigIntDifferenceSite } from "./intl-plural-exact.mjs";
 import { intlDurationSplitSite } from "./intl-duration-split.mjs";
 import { intlDurationPrecisionSite } from "./intl-duration-clock.mjs";
 import { intlDurationSeparatorSite } from "./intl-duration-digital.mjs";
@@ -1176,6 +1177,14 @@ export function differences(summary, rows) {
       "and throws RangeError at the format call before the third assertion. Both modes repeat the failure " +
       "in fresh realms and check the reads of the duration record.");
   }
+  const pluralBigInts = normal.filter(r => intlPluralBigIntDifferenceSite(r.path));
+  if (pluralBigInts.length) {
+    lines.push("", "## PluralRules BigInt arguments", "",
+      "The 2026 edition converts BigInts to exact mathematical values. The 2025 edition uses ToNumber and throws TypeError. " +
+      "Node.js 25.2.1 follows the earlier conversion at the first BigInt argument in each Script mode.", "");
+    for (const r of pluralBigInts)
+      lines.push("- [" + r.path.split("/").slice(-2).join("/") + "](" + link + r.path + ")");
+  }
   for (const r of normal.filter(r => intlDurationSplitSite(r.path))) {
     lines.push("", "## Split duration fields at the last valid nanosecond", "",
       "The [split-field test](" + link + r.path + ") checks both signs and 21 ways of decomposing the limit. " +
@@ -1306,7 +1315,7 @@ export function differences(summary, rows) {
     if (stackAccessProfile(r.path) || typedImmutableUint8Profile(r.path) || uint8LimitDifference(r.path) || r.path === emptySharedPath || r.path === atomicLockFreePath || r.path === annexNestedPath || exportedResource(r.path) || atomicCapturedProfile(r.path) || atomicRevalidateDifference(r.path) || withResizeDifference(r.path) || deferredCallPath(r.path) || r.path === bindingPath || r.path === typedPath ||
         r.path === shadowOrdinaryPath || r.path === shadowExportPath || r.path === usingConstantDifference || r.path === disposeDifference || emptyEraConflict(r.path) || fallbackConflict(r.path) || r.path === wideDuration || r.path === superOrderPath || classLabelDifferences.includes(r.path) || globalBridgeDifferencePaths.includes(r.path) || timeConflict(r.path) || r.path === fallbackRealm || r.path === repeatedMonth || zoneConflict(r.path) || r.path === concatStepPath || r.path === uninitializedDelete || allDatePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
         legacyRegExpDifferences.includes(r.path) || r.path === concatLimit || environmentChange(r.path) || keyProfile(r.path) || changedProperty(r.path) ||
-        publicationPath(r.path) || tailPositionPath(r.path) || callTailPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || mathSumProfile(r.path) || regionInfoDifference(r.path) || serviceDifference(r.path) || catalogZoneDifference(r.path) || intlDurationMixedSite(r.path) || intlDurationSplitSite(r.path) || intlDurationPrecisionSite(r.path) || intlDurationSeparatorSite(r.path) || intlDateOffsetDifferenceSite(r.path) || intlKeywordDifferenceSite(r.path) || intlTagAliasProfile(r.path) === "intlTagAliasYes" || unicodeAliasDifference(r.path) || firstDayDifference(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || decoratorProfile(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
+        publicationPath(r.path) || tailPositionPath(r.path) || callTailPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || mathSumProfile(r.path) || regionInfoDifference(r.path) || serviceDifference(r.path) || catalogZoneDifference(r.path) || intlDurationMixedSite(r.path) || intlPluralBigIntDifferenceSite(r.path) || intlDurationSplitSite(r.path) || intlDurationPrecisionSite(r.path) || intlDurationSeparatorSite(r.path) || intlDateOffsetDifferenceSite(r.path) || intlKeywordDifferenceSite(r.path) || intlTagAliasProfile(r.path) === "intlTagAliasYes" || unicodeAliasDifference(r.path) || firstDayDifference(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || decoratorProfile(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
         proxyWithDiagnostics.has(r.path)) continue;
     const name = r.path.split("/").slice(2).join("/");
     assert.match(name, /^(expressions|statements)\/class\/elements\/escaped-(get|set)-field-asi-before-[a-z-]+\.js$/);

@@ -59,6 +59,7 @@ import { intlTransformSite, intlTransformMetadata } from "./intl-transform.mjs";
 import { intlTagBaseSite, intlTagBaseMetadata } from "./intl-tag-base.mjs";
 import { intlUnicodeKeysSite, unicodeAliasDifference, intlUnicodeKeysMetadata } from "./intl-unicode-keys.mjs";
 import { intlDurationMixedSite, intlDurationMixedMetadata } from "./intl-duration-mixed.mjs";
+import { intlPluralBigIntDifferenceSite, intlPluralBigIntDifferenceMetadata, intlPluralSpecialSite, intlPluralSpecialMetadata } from "./intl-plural-exact.mjs";
 import { intlDurationSplitSite, intlDurationSplitMetadata } from "./intl-duration-split.mjs";
 import { intlDurationPrecisionSite, intlDurationPrecisionMetadata } from "./intl-duration-clock.mjs";
 import { intlDurationSeparatorSite, intlDurationSeparatorMetadata } from "./intl-duration-digital.mjs";
@@ -305,6 +306,8 @@ export function differenceMetadata(row,profile) {
     intlTagAliasMetadata(row,profile);
   } else if (profile === "intlDurationMixed") {
     intlDurationMixedMetadata(row,profile);
+  } else if (profile === "intlPluralBigIntDifference") {
+    intlPluralBigIntDifferenceMetadata(row,profile);
   } else if (profile === "intlDurationSplit") {
     intlDurationSplitMetadata(row,profile);
   } else if (profile === "intlDurationPrecision") {
@@ -448,6 +451,14 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     if (intlDurationMixedSite(row.path) || proof.profile === "intlDurationMixed") {
       intlDurationMixedMetadata(row,proof.profile);
       assert.ok(separate.includes(proof),"mixed duration disagreement " + row.path);
+    }
+    if (intlPluralBigIntDifferenceSite(row.path) || proof.profile === "intlPluralBigIntDifference") {
+      intlPluralBigIntDifferenceMetadata(row,proof.profile);
+      assert.ok(separate.includes(proof),"PluralRules edition disagreement " + row.path);
+    }
+    if (intlPluralSpecialSite(row.path) || proof.profile === "intlPluralSpecial") {
+      intlPluralSpecialMetadata(row,proof.profile);
+      assert.ok(proofs.includes(proof),row.path);
     }
     if (intlDurationSplitSite(row.path) || proof.profile === "intlDurationSplit") {
       intlDurationSplitMetadata(row,proof.profile);
