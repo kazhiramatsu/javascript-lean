@@ -56079,7 +56079,8 @@
   "intlLocaleLookupOrder": [
     "test/intl402/Locale/prototype/getCollations/output-array-is-sorted.js"
   ],
-  "intlLocaleLookupResolve": [
-    "test/intl402/Locale/prototype/getCollations/collations-supported-by-collator.js"
+  "intlLocaleLookupResolve": [],
+  "regExpForcedIndex": [
+    "test/built-ins/RegExp/prototype/Symbol.replace/coerce-lastindex.js"
   ]
 }

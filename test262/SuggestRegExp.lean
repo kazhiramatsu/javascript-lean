@@ -58,6 +58,7 @@ import Test262RegExpBufferQuantifier
 import Test262RegExpEvalInvalid
 import Test262RegExpEvalMath
 import Test262StringReplaceStatics
+import Test262RegExpForcedIndex
 import Test262RegExpPrototypeForeign
 import Test262RegExpPrototypeSurface
 import Test262RegExpInstanceStorage
@@ -430,6 +431,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := StringReplaceStatics.lexAll body | none
     let p ← StringReplaceStatics.parse ts
     guard (StringReplaceStatics.check p)
+    return kind
+  | ["regExpForcedIndex"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpForcedIndex.lexAll body | none
+    let p ← RegExpForcedIndex.parse ts
+    guard (RegExpForcedIndex.check p)
     return kind
   | ["regExpPrototypeForeign"] => do
     guard (headerOK header)
