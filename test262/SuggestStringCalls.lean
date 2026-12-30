@@ -53,6 +53,7 @@ import Test262StringLookahead
 import Test262StringSearchUnits
 import Test262StringSpaceTrim
 import Test262StringAdvanceIndex
+import Test262StringFrameCalls
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -403,6 +404,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := StringAdvanceIndex.lexAll body | none
     let p ← StringAdvanceIndex.parse ts
     guard (StringAdvanceIndex.check p)
+    return kind
+  | ["stringFrameCalls"] => do
+    guard (headerOK header)
+    let .ok ts := StringFrameCalls.lexAll body | none
+    let p ← StringFrameCalls.parse ts
+    guard (StringFrameCalls.check p)
     return kind
   | _ => none
 

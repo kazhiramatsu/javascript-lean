@@ -2177,6 +2177,7 @@ const groups = {
   ReplayRegExpPointReference: ["RegExpPointReference"],
   ReplayRegExpUGrammar: ["RegExpUGrammar"],
   ReplayStringAdvanceIndex: ["StringAdvanceIndex"],
+  ReplayStringFrameCalls: ["StringFrameCalls"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

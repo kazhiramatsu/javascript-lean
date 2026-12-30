@@ -54749,5 +54749,8 @@
   ],
   "smPoison": [
     "test/staging/sm/generators/delegating-yield-10.js"
+  ],
+  "stringFrameCalls": [
+    "test/staging/sm/String/at.js"
   ]
 }

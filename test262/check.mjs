@@ -6554,8 +6554,11 @@ const modules = [
   "Test262SmShellFrame", "Test262SmShellRequest", "Test262SmShellRun", "Test262SmShellRead",
   "Test262SmShellArray", "Test262SmShell",
   "Test262SmPoisonProtocol", "Test262SmPoisonRead", "Test262SmPoison",
+  "Test262StringFrameCallsRun", "Test262StringFrameCallsRead", "Test262StringFrameCalls",
 ];
 const checks = [
+  "Test262StringFrameCallsAudit", "Test262StringFrameCallsBoundary",
+  "Test262StringFrameCallsOrdinary", "Test262StringFrameCallsWrong",
   "Test262SmPoisonTests",
   "Test262SmShellTests",
   "Test262IntlDisplayCodeTests",
@@ -11586,6 +11589,7 @@ const profiles = {
   regExpPointReference: { phase: "positive", template: "RegExpPointReference", includes: ["compareArray.js"] },
   regExpUGrammar: { phase: "positive", template: "RegExpUGrammar", includes: ["compareArray.js"] },
   stringAdvanceIndex: { phase: "positive", template: "StringAdvanceIndex", includes: ["compareArray.js"] },
+  stringFrameCalls: { phase: "positive", template: "StringFrameCalls" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   tailPositionStrict: { phase: "positive", template: "TailPositionStrict", includes: ["tcoHelper.js"] },
@@ -13388,6 +13392,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/staging/sm/String/at.js","stringFrameCalls"],
   ["test/staging/sm/String/AdvanceStringIndex.js","stringAdvanceIndex"],
   ["test/staging/sm/RegExp/unicode-disallow-extended.js","regExpUGrammar"],
   ["test/staging/sm/RegExp/unicode-back-reference.js","regExpPointReference"],
@@ -14063,6 +14068,7 @@ const integrityTargets = new Map([
 ]);
 const integrityProfiles = new Set(integrityTargets.values());
 const patternFeatures = new Map([
+  ["stringFrameCalls",[]],
   ["stringAdvanceIndex",[]],
   ["regExpUGrammar",[]],
   ["regExpPointReference",[]],
