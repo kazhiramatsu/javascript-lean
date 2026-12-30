@@ -24,6 +24,7 @@ import { powerBoundaryProfile, validatePowerBoundary, observePowerBoundary } fro
 import { diagnoseSine } from "./sine-accuracy.mjs";
 import { runActivationFault, checkActivationFault } from "./activation-fault.mjs";
 import { iteratorEdition, observeIteratorEdition, validateIteratorEdition } from "./iterator-edition.mjs";
+import { validateIntlMissing, observeIntlMissing } from "./intl-missing.mjs";
 import { validateClockPair, observeClockPair } from "./date-clock-pair.mjs";
 import { proxyOrderProfile, validateProxyOrder, observeProxyOrder } from "./proxy-enumerate.mjs";
 import { resizeOrderProfile, validateResizeOrder, observeResizeOrder } from "./for-in-resize.mjs";
@@ -149,6 +150,7 @@ export const diagnosticTemplates = Object.freeze({
   iteratorDraftEffects: "IteratorDraftEffects",
   iteratorDraftGetter: "IteratorDraftGetter",
   iteratorDraftLimit: "IteratorDraftLimit",
+  intlMissing: "IntlMissing",
   dateClockPair: "DateClockPair",
   [proxyOrderProfile]: "ProxyEnumerate",
   [resizeOrderProfile]: "ForInResize",
@@ -217,6 +219,7 @@ export function diagnosticReason(profile) {
     templateDisplayProfile, arrowTemplateProfile, regExpStatementRenderingProfile].includes(profile)) {
     return "Implementation-defined rendering";
   }
+  if (profile === "intlMissing") return "Host assumption";
   if (profile === "dateClockPair") return "Host assumption";
   if (profile === "bufferLimit") return "Host assumption";
   if (profile === "typedJoinFormat") return "Host assumption";
@@ -313,6 +316,7 @@ export function validateDiagnostic(row, profile) {
   if (profile === "annexScriptCompletion") return validateAnnexScriptCompletion(row);
   if (profile === "blockSwitchResult") return validateSwitch(row);
   if (iteratorEdition(profile)) return validateIteratorEdition(row,profile);
+  if (profile === "intlMissing") return validateIntlMissing(row,profile);
   if (profile === "dateClockPair") return validateClockPair(row,profile);
   if (profile === proxyOrderProfile) return validateProxyOrder(row,profile);
   if (profile === resizeOrderProfile) return validateResizeOrder(row,profile);
@@ -374,6 +378,7 @@ const promiseOrEdition = c =>
   c.profile !== "arraySparseExit" &&
   c.profile !== "arraySparseProxy" &&
   c.profile !== "arraySparseSplice" &&
+  c.profile !== "intlMissing" &&
   c.profile !== "dateClockPair" &&
   c.profile !== "mathApprox" &&
   c.profile !== "arrayJoinNumbers" &&
@@ -465,6 +470,7 @@ export function observeDiagnosticSelection(all,harness) {
     + observeImportScripts(all.filter(c => c.profile === clockProfile),harness)
     + observeActive(all.filter(c => importRefusal(c.profile)),harness,true)
     + observeIteratorEdition(all.filter(c => iteratorEdition(c.profile)),harness)
+    + all.filter(c=>c.profile === "intlMissing").reduce((n,c)=>n+observeIntlMissing(c,harness),0)
     + all.filter(c=>c.profile === "dateClockPair").reduce((n,c)=>n+observeClockPair(c,harness),0)
     + observeProxyOrder(all.filter(c => c.profile === proxyOrderProfile),harness)
     + observeResizeOrder(all.filter(c => c.profile === resizeOrderProfile),harness)

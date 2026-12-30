@@ -199,6 +199,7 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
       return [f.path, { ...row, path:f.path, sha256:f.sha256, features:["iterator-helpers"],
         includes, harness:[...row.harness,...includes] }];
     }
+    if (f.profile === "intlMissing") return [f.path, { ...row, path:f.path, sha256:f.sha256, features:["Intl.Segmenter","BigInt"] }];
     if (f.profile === "dateClockPair") return [f.path, {
       ...row,path:f.path,sha256:f.sha256,features:[],
     }];
@@ -517,11 +518,11 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.divergences.files, 0);
   assert.equal(summary.moduleOutcomes.positive.diagnostics,1);
   assert.equal(summary.moduleOutcomes.positive.matched,0);
-  assert.deepEqual(summary.findings, { files: 472, variants: 897 });
+  assert.deepEqual(summary.findings, { files: 473, variants: 899 });
   assert.equal(summary.pending["Proposal difference"], 132);
   assert.equal(summary.pending["Implementation-defined rendering"], 28);
   assert.equal(summary.pending["Implementation-defined approximation"], 24);
-  assert.equal(summary.pending["Host assumption"], 116);
+  assert.equal(summary.pending["Host assumption"], 117);
   assert.equal(summary.pending["Enumeration order"], 2);
   assert.equal(summary.pending["Global binding"], 2);
   assert.equal(summary.pending["Declaration completion"], 32);
@@ -936,6 +937,7 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
       assert.throws(() => coverage({...corpus,files:changed},[],[],[],reports));
     }
   }
+  assert.match(notes,/The source spells Intl\.Segment\./);
   assert.match(notes,/Proxy keys visited as 012/);
   assert.match(notes,/A two-second gap fails the first assertion/);
   const clockPair = reports.find(f => f.profile === "dateClockPair");

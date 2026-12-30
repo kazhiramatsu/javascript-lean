@@ -430,7 +430,7 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "proxyRevoke" ||
         profile === "errorCause" || profile === "errorCauseNative" ||
         profile === "temporalCarry" ||
-        profile === "dateClockPair" ||
+        profile === "intlMissing" || profile === "dateClockPair" ||
         profile === "errorSequence" || profile === "errorSequenceArray" ||
         profile === "usingScope" || profile === "usingScopeAsync" ||
         profile === "usingCheckpoint" ||
@@ -540,6 +540,8 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "intlConversion" ||
         profile === "intlReject" ||
         profile === "stringArrayIndex" ||
+        profile === "directiveEval" ||
+        profile === "stringIndexHooks" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;

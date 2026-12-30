@@ -5414,8 +5414,19 @@ const modules = [
   "Test262IntlRejectRun", "Test262IntlReject",
   "Test262StringArrayIndexRealm", "Test262StringArrayIndexCall", "Test262StringArrayIndexRun",
   "Test262StringArrayIndexSyntax", "Test262StringArrayIndexRead", "Test262StringArrayIndex",
+  "Test262DirectiveEvalEngine", "Test262DirectiveEvalResults", "Test262DirectiveEvalGenerated",
+  "Test262DirectiveEvalProgram", "Test262DirectiveEvalRead", "Test262DirectiveEval",
+  "ObjectIntlMissing", "Test262IntlMissingRead", "Test262IntlMissing",
+  "Test262StringIndexHooksRealm", "Test262StringIndexHooksMethods", "Test262StringIndexHooksResult",
+  "Test262StringIndexHooksOrder", "Test262StringIndexHooksRun", "Test262StringIndexHooksSyntax",
+  "Test262StringIndexHooksRows", "Test262StringIndexHooksRead", "Test262StringIndexHooksPieces",
+  "Test262StringIndexHooks",
 ];
 const checks = [
+  "Test262StringIndexHooksAudit", "Test262StringIndexHooksBoundary",
+  "Test262StringIndexHooksOrdinary", "Test262StringIndexHooksWrong",
+  "Test262IntlMissingTests",
+  "Test262DirectiveEvalTests",
   "Test262StringArrayIndexAudit", "Test262StringArrayIndexBoundary",
   "Test262StringArrayIndexOrdinary", "Test262StringArrayIndexWrong",
   "Test262IntlRejectTests",
@@ -8125,6 +8136,7 @@ const profiles = {
   whiteScriptEval: { phase: "positive", template: "WhiteScriptEval" },
   directive: { phase: "positive", template: "Directive" },
   directiveWrite: { phase: "positive", template: "DirectiveWrite" },
+  directiveEval: { phase: "positive", template: "DirectiveEval" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -9607,6 +9619,7 @@ const profiles = {
   stringMethodArity: { phase: "positive", template: "StringMethodArity" },
   stringMethodProbe: { phase: "positive", template: "StringMethodProbe", includes: ["propertyHelper.js"] },
   stringArrayIndex: { phase: "positive", template: "StringArrayIndex" },
+  stringIndexHooks: { phase: "positive", template: "StringIndexHooks" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -10639,6 +10652,8 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/String/prototype/indexOf/position-tointeger-toprimitive.js","stringIndexHooks"],
+  ["test/built-ins/String/prototype/indexOf/searchstring-tostring-toprimitive.js","stringIndexHooks"],
   ["test/built-ins/String/prototype/indexOf/S15.5.4.7_A1_T12.js","stringArrayIndex"],
   ["test/built-ins/String/prototype/lastIndexOf/S15.5.4.8_A1_T12.js","stringArrayIndex"],
   ["test/built-ins/String/prototype/match/length.js","stringMethodProbe"],
@@ -13657,6 +13672,7 @@ export function selectorFor(kind) {
   if (["whiteScript","whiteScriptEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (kind === "directive") return "test262/SuggestScalar.lean";
   if (kind === "directiveWrite") return "test262/SuggestScalar.lean";
+  if (["directiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";
