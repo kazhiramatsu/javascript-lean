@@ -57,6 +57,7 @@ import Test262RegExpShadowDescriptor
 import Test262RegExpBufferQuantifier
 import Test262RegExpEvalInvalid
 import Test262RegExpEvalMath
+import Test262StringReplaceStatics
 import Test262RegExpPrototypeForeign
 import Test262RegExpPrototypeSurface
 import Test262RegExpInstanceStorage
@@ -423,6 +424,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := RegExpEvalMath.lexAll body | none
     let p ← RegExpEvalMath.parse ts
     guard (RegExpEvalMath.check p)
+    return kind
+  | ["stringReplaceStatics"] => do
+    guard (headerOK header)
+    let .ok ts := StringReplaceStatics.lexAll body | none
+    let p ← StringReplaceStatics.parse ts
+    guard (StringReplaceStatics.check p)
     return kind
   | ["regExpPrototypeForeign"] => do
     guard (headerOK header)

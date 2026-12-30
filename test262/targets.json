@@ -56067,5 +56067,21 @@
     "test/staging/sm/class/superPropBasicCalls.js",
     "test/staging/sm/class/superPropSkips.js",
     "test/staging/sm/class/superPropStatics.js"
+  ],
+  "stringReplaceStatics": [
+    "test/staging/sm/String/15.5.4.11-01.js"
+  ],
+  "intlLocaleLookup": [
+    "test/intl402/Locale/prototype/getCollations/language-subtag-with-more-than-three-letters.js",
+    "test/intl402/Locale/prototype/getCollations/und-language.js",
+    "test/intl402/Locale/prototype/getNumberingSystems/language-subtag-with-more-than-three-letters.js",
+    "test/intl402/Locale/prototype/getNumberingSystems/lookup-locale-by-prefix.js",
+    "test/intl402/Locale/prototype/getNumberingSystems/unsupported-defaults-to-latn.js"
+  ],
+  "intlLocaleLookupOrder": [
+    "test/intl402/Locale/prototype/getCollations/output-array-is-sorted.js"
+  ],
+  "intlLocaleLookupResolve": [
+    "test/intl402/Locale/prototype/getCollations/collations-supported-by-collator.js"
   ]
 }
