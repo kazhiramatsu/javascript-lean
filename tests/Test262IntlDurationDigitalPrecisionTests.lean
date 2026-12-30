@@ -25,5 +25,5 @@ theorem incompatible : ¬Latin.Formatted Latin.english colon slots values (clock
   intro alternate
   exact IntlDurationPrecision.contrast.2.2.2.2.2.2.2 (Latin.unique exactClock alternate)
 
-#print axioms incompatible
+#print axioms JsProof.Test262.IntlDurationDigital.incompatible
 end JsProof.Test262.IntlDurationDigital

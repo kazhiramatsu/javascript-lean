@@ -55272,5 +55272,21 @@
     "test/intl402/DurationFormat/prototype/format/style-digital-fractionalDigits-undefined-en.js",
     "test/intl402/DurationFormat/prototype/format/style-digital-large-hms-values.js",
     "test/intl402/DurationFormat/prototype/format/style-digital-largenumber-en.js"
+  ],
+  "temporalRelativeRound": [
+    "test/built-ins/Temporal/Duration/prototype/round/roundingmode-ceil.js",
+    "test/built-ins/Temporal/Duration/prototype/round/roundingmode-expand.js",
+    "test/built-ins/Temporal/Duration/prototype/round/roundingmode-floor.js",
+    "test/built-ins/Temporal/Duration/prototype/round/roundingmode-halfCeil.js",
+    "test/built-ins/Temporal/Duration/prototype/round/roundingmode-halfEven.js",
+    "test/built-ins/Temporal/Duration/prototype/round/roundingmode-halfExpand.js",
+    "test/built-ins/Temporal/Duration/prototype/round/roundingmode-halfFloor.js",
+    "test/built-ins/Temporal/Duration/prototype/round/roundingmode-halfTrunc.js",
+    "test/built-ins/Temporal/Duration/prototype/round/roundingmode-trunc.js"
+  ],
+  "smStrictSlots": [
+    "test/staging/sm/strict/10.6.js",
+    "test/staging/sm/strict/15.3.5.1.js",
+    "test/staging/sm/strict/15.3.5.2.js"
   ]
 }
