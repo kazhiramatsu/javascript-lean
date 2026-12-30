@@ -8,6 +8,7 @@ import { shadowExportPath } from "./shadow-export.mjs";
 import { usingConstantDifference } from "./using-constant-difference.mjs";
 import { disposeDifference } from "./async-dispose.mjs";
 import { evalPaths, evalDifferences } from "./eval-arguments.mjs";
+import { classLabelDifferences } from "./class-labels.mjs";
 import { globalBridgeDifferencePaths } from "./global-bridge-difference.mjs";
 import { fallbackRealm } from "./intl-fallback.mjs";
 import { repeatedMonth } from "./temporal-repeated-month.mjs";
@@ -468,6 +469,14 @@ export function differences(summary, rows) {
         ") | " + r.modes.join(", ") + " | 0001-01-01 01:02:03.004 | " + result + " | " + result + " |");
     }
   }
+  const labels = normal.filter(r => classLabelDifferences.includes(r.path));
+  if (labels.length) {
+    lines.push("", "## Class labels named arguments", "",
+      "The [ContainsArguments rule](https://tc39.es/ecma262/2025/multipage/ecmascript-language-functions-and-classes.html#sec-static-semantics-containsarguments) " +
+      "tests identifier references. Both scripts use arguments as a label. Node.js 25.2.1 rejects the first labelled loop at parse time. " +
+      "A control with the label renamed executes the loops and assertions. Only the unmodified sources supply proof receipts.", "");
+    for (const r of labels) lines.push("- [" + r.path.split("/").at(-1) + "](" + link + r.path + ") in " + r.modes.join(" and ") + " mode");
+  }
   const declarations = normal.filter(r => globalBridgeDifferencePaths.includes(r.path));
   if (declarations.length) {
     lines.push("", "## Failed global declarations", "",
@@ -845,7 +854,7 @@ export function differences(summary, rows) {
     "| Upstream source | Modes | Expected and proved | Node.js |", "| --- | --- | --- | --- |");
   for (const r of normal) {
     if (stackAccessProfile(r.path) || typedImmutableUint8Profile(r.path) || uint8LimitDifference(r.path) || r.path === emptySharedPath || r.path === atomicLockFreePath || r.path === annexNestedPath || exportedResource(r.path) || atomicCapturedProfile(r.path) || atomicRevalidateDifference(r.path) || withResizeDifference(r.path) || deferredCallPath(r.path) || r.path === bindingPath || r.path === typedPath ||
-        r.path === shadowOrdinaryPath || r.path === shadowExportPath || r.path === usingConstantDifference || r.path === disposeDifference || r.path === wideDuration || globalBridgeDifferencePaths.includes(r.path) || timeConflict(r.path) || r.path === fallbackRealm || r.path === repeatedMonth || zoneConflict(r.path) || r.path === concatStepPath || r.path === uninitializedDelete || datePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
+        r.path === shadowOrdinaryPath || r.path === shadowExportPath || r.path === usingConstantDifference || r.path === disposeDifference || r.path === wideDuration || classLabelDifferences.includes(r.path) || globalBridgeDifferencePaths.includes(r.path) || timeConflict(r.path) || r.path === fallbackRealm || r.path === repeatedMonth || zoneConflict(r.path) || r.path === concatStepPath || r.path === uninitializedDelete || datePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
         r.path === concatLimit || environmentChange(r.path) || keyProfile(r.path) || changedProperty(r.path) ||
         publicationPath(r.path) || callTailPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || mathSumProfile(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
         proxyWithDiagnostics.has(r.path)) continue;

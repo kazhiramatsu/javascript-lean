@@ -3,6 +3,16 @@
   "node": "v25.2.1",
   "groups": [
     {
+      "profile": "classLabels",
+      "phase": "positive",
+      "expected": null,
+      "observed": "SyntaxError",
+      "files": [
+        "test/language/statements/class/elements/arrow-body-arguments-label.js",
+        "test/language/statements/class/static-init-arguments-label.js"
+      ]
+    },
+    {
       "profile": "globalBridge",
       "phase": "positive",
       "expected": null,
