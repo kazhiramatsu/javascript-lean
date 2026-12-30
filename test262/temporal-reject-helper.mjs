@@ -12,7 +12,7 @@ export function rejectHelperSite(path) {
   return {profile:"temporalRejectHelper",family,method,features:["Temporal"]};
 }
 
-function table(md) {
+export function rejectHelperTable(md) {
   const source = readFileSync(new URL("../lean/Test262TemporalRejectHelperSource.lean",import.meta.url),"utf8");
   const data = (md ? /^def monthDayData : List String := (.*)$/m : /^def yearMonthData : List String := (.*)$/m).exec(source);
   assert.ok(data);
@@ -23,7 +23,7 @@ export function observeRejectHelper({path},script,ctx) {
   const { family,method } = rejectHelperSite(path);
   const md = family === "PlainMonthDay", factory = method === "from", pair = method === "compare";
   const ctor = ctx.Temporal[family], proto = ctor.prototype;
-  const helpers = ctx.TemporalHelpers.ISO, expected = table(md);
+  const helpers = ctx.TemporalHelpers.ISO, expected = rejectHelperTable(md);
   let fixture, source, count = 0;
   const errors = new Set(), bags = new Set();
   wrap(helpers,md ? "plainMonthDayStringsInvalid" : "plainYearMonthStringsInvalid",(fn,self,args)=>{

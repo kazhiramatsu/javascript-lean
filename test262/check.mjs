@@ -75,6 +75,7 @@ import { timeRetrySite } from "./temporal-time-retry.mjs";
 import { transferSite } from "./temporal-transfer.mjs";
 import { zoneBagSite } from "./temporal-zone-bag.mjs";
 import { globalBridgeDifferencePaths, validateGlobalBridgeDifference, observeGlobalBridgeDifference } from "./global-bridge-difference.mjs";
+import { zoneConflict, zoneConflictFiles, validateZoneConflict } from "./temporal-zone-conflict.mjs";
 import { timeDesignatorSite, timeConflict, timeConflictFiles, timeConflictMessage, validateTimeConflict } from "./temporal-time-designator.mjs";
 import { calendarInputSite } from "./temporal-calendar-input.mjs";
 import { calendarClockSite } from "./temporal-calendar-clock.mjs";
@@ -105,7 +106,7 @@ import { overflowPath } from "./temporal-overflow.mjs";
 import { defaultProfile } from "./temporal-default.mjs";
 import { fieldOrderPath, observedPath } from "./temporal-observed.mjs";
 import { incrementPath } from "./temporal-increment.mjs";
-import { observeIntlPlural, observeTemporal, observeUpsert, observeConcat, observeConcatStep, observeTimeDifference, observeWideDifference, temporalProfile, temporalMetadata } from "./temporal.mjs";
+import { observeIntlPlural, observeTemporal, observeZoneDifference, observeUpsert, observeConcat, observeConcatStep, observeTimeDifference, observeWideDifference, temporalProfile, temporalMetadata } from "./temporal.mjs";
 import { viewLengthProfile, viewLengthMetadata, viewLengthPlan } from "./typed-view-length.mjs";
 import { typedCtorBufferProfile, typedCtorBufferMetadata, typedCtorBufferPlan } from "./typed-ctor-buffer.mjs";
 import { typedCtorCopyProfile, typedCtorCopyMetadata, typedCtorCopyPlan } from "./typed-ctor-copy.mjs";
@@ -5696,8 +5697,11 @@ const modules = [
   "Test262IntlIterableCounter", "Test262IntlIterableState", "Test262IntlIterableCalls",
   "Test262IntlIterableReceiver", "Test262IntlIterableChecks", "Test262IntlIterableFormat",
   "Test262IntlIterableRun", "Test262IntlIterable",
+  "Test262AwaitOrderData", "Test262AwaitOrderPatch", "Test262AwaitOrderJobs",
+  "Test262AwaitOrderLaws", "Test262AwaitOrderRead", "Test262AwaitOrder",
 ];
 const checks = [
+  "Test262AwaitOrderTests",
   "Test262IntlIterableTests",
   "Test262TemporalRejectTextTests",
   "Test262AwaitReactionTests",
@@ -8548,6 +8552,7 @@ const profiles = {
   formalPatterns: { phase: "positive", template: "FormalPatterns" },
   awaitName: { phase: "positive", template: "AwaitName" },
   asyncAwaitReaction: { phase: "positive", template: "AwaitReaction", includes: ["asyncHelpers.js"] },
+  asyncAwaitOrder: { phase: "positive", template: "AwaitOrder", includes: ["compareArray.js"] },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -12295,6 +12300,11 @@ export function route(row, profile) {
     assert.deepEqual(row.features,[],row.path);
     assert.deepEqual(row.flags,["async"],row.path);
   }
+  if (profile === "asyncAwaitOrder") {
+    assert.ok(awaitOrderPaths.has(row.path),row.path);
+    assert.deepEqual(row.features,["async-functions"],row.path);
+    assert.deepEqual(row.flags,["async"],row.path);
+  }
   if (profile === "asyncTargetUnary") {
     assert.equal(row.path,"test/language/expressions/new.target/unary-expr.js");
     assert.deepEqual(row.features,["new.target","async-functions"],row.path);
@@ -12637,7 +12647,7 @@ export function route(row, profile) {
   if (["Async", "AsyncGen", "AsyncClose", "AsyncBinding", "AsyncForBinding", "AsyncForWrite",
     "AsyncGeneratorGetter", "AsyncGeneratorBrand", "AsyncGeneratorRequests", "AsyncGeneratorAwaitRequests",
     "AsyncForYield", "AsyncTicks", "AsyncGeneratorQueue", "AsyncReturned", "AsyncYieldStar", "AsyncSpread", "AsyncSpreadCompare", "AsyncDelegate", "AsyncReject", "AsyncParams", "AsyncElements",
-    "AsyncClassAll", "AsyncClassBare", "AwaitReaction", "AsyncTargetUnary", "AsyncPrivateCall", "AsyncAtomicNotify", "AsyncAtomicDeadline", "AsyncAtomicImmediate", "AsyncLiteralSuper", "AsyncRelationBrand", "AsyncArgumentCalls", "AsyncHead", "AsyncNull",
+    "AsyncClassAll", "AsyncClassBare", "AwaitReaction", "AwaitOrder", "AsyncTargetUnary", "AsyncPrivateCall", "AsyncAtomicNotify", "AsyncAtomicDeadline", "AsyncAtomicImmediate", "AsyncLiteralSuper", "AsyncRelationBrand", "AsyncArgumentCalls", "AsyncHead", "AsyncNull",
     "ResourceEffectAsync", "ResourceEffectMoveAsync", "ResourceEffectOrder", "ResourceReject", "ResourceTurn", "PromiseMethod",
     "AsyncPromiseIter", "AsyncPromiseInvoke", "AsyncPromiseDispatch", "AsyncThenable",
     "AsyncThenableHelper", "AsyncPromiseOrder", "AsyncPromiseOrderCompare", "AsyncPromiseResolve",
@@ -12692,6 +12702,7 @@ function inputs(inventory, targets) {
       assert.ok(!exportedResource(path),"reserved resource export disagreement " + path);
       assert.notEqual(path,exportConflict,"reserved source export disagreement");
       assert.ok(!globalBridgeDifferencePaths.includes(path),"reserved global declaration disagreement");
+      assert.ok(!zoneConflict(path),"reserved zone syntax disagreement");
       assert.ok(!timeConflict(path),"reserved time disambiguation disagreement");
       assert.notEqual(path,wideDuration,"reserved large duration disagreement");
       assert.notEqual(path,shadowOrdinaryPath,"reserved globalThis disagreement");
@@ -13421,6 +13432,8 @@ export function disagreements(inventory, cases, manifest) {
       classElements: ["positive", null, "parse SyntaxError"],
       unicodeDeclarations: ["positive", null, "parse SyntaxError"],
       globalBridge: ["positive", null, "Test262Error"],
+      temporalRejectStrings: ["positive", null, "Test262Error"],
+      temporalRejectHelper: ["positive", null, "Test262Error"],
       temporalTimeDesignatorHelper: ["positive", null, "RangeError"],
       temporalDurationLimit: ["positive", null, "Test262Error"],
       iteratorConcatSteps: ["positive", null, "Test262Error"],
@@ -13493,6 +13506,9 @@ export function disagreements(inventory, cases, manifest) {
       assert.deepEqual(files, [...linkDiagnostics.keys()].sort());
     } else if (profile === "globalBridge") {
       assert.deepEqual(files,globalBridgeDifferencePaths);
+      assert.equal(message,undefined);
+    } else if (profile === "temporalRejectStrings" || profile === "temporalRejectHelper") {
+      assert.deepEqual(files,zoneConflictFiles(profile));
       assert.equal(message,undefined);
     } else if (profile === "temporalTimeDesignatorHelper") {
       assert.deepEqual(files,timeConflictFiles);
@@ -13600,6 +13616,7 @@ export function disagreements(inventory, cases, manifest) {
       if (profile === "intlGetter" || profile === "intlBrand") validateVariant(row,profile);
       if (profile === "regExpSetFold") validateRegExpSetFold(row);
       if (profile === "iteratorResume") validateReentry(row);
+      if (profile === "temporalRejectStrings" || profile === "temporalRejectHelper") validateZoneConflict(row,profile);
       if (profile === "temporalTimeDesignatorHelper") validateTimeConflict(row,profile);
       if (profile === "temporalDurationLimit") validateWideDuration(row,profile);
       if (profile === "iteratorConcatSteps") validateConcatStep(row,profile);
@@ -13617,6 +13634,7 @@ export function observeDisagreement({ row, source, profile, dependencies }, harn
     validateGlobalBridgeDifference(row,profile);
     return row.modes.reduce((n,mode) => n + observeGlobalBridgeDifference(row,source,harness,mode),0);
   }
+  if (zoneConflict(row.path)) return observeZoneDifference({row,source,profile},harness);
   if (profile === "temporalTimeDesignatorHelper") return observeTimeDifference({row,source,profile},harness);
   if (profile === "temporalDurationLimit") return observeWideDifference({row,source,profile},harness);
   if (profile === "iteratorConcatSteps") return observeConcatStep({row,source,profile},harness);
@@ -14291,6 +14309,7 @@ export function selectorFor(kind) {
   if (spanProfiles.has(kind)) return "test262/SuggestTypedStatic.lean";
   if (["typedRABStable","typedRABStableArray","typedRABLocate","typedRABViews","typedRABResult","typedRABAt","typedRABWindow"].includes(kind)) return "test262/SuggestResizable.lean";
   if (kind === "asyncAwaitReaction") return "test262/SuggestScalar.lean";
+  if (kind === "asyncAwaitOrder") return "test262/SuggestScalar.lean";
   if (kind === "asyncTargetUnary") return "test262/SuggestScalar.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
@@ -14704,6 +14723,12 @@ const awaitReactionPaths = new Set([
   "test/language/expressions/await/syntax-await-in-ConditionalExpression.js"
 ]);
 
+const awaitOrderPaths = new Set([
+  "test/language/expressions/await/await-monkey-patched-promise.js",
+  "test/language/expressions/await/await-non-promise-thenable.js",
+  "test/language/expressions/await/await-non-promise.js"
+]);
+
 export function generalScriptProfile(helpers) {
   if (helpers.length === 0) return "positive";
   if (helpers.length === 1) {
@@ -14724,6 +14749,11 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     if (awaitReactionPaths.has(row.path)) {
       route(row,"asyncAwaitReaction");
       candidates.push(JSON.stringify([row.path,"asyncAwaitReaction",...split(inventory.read(row))]));
+      continue;
+    }
+    if (awaitOrderPaths.has(row.path)) {
+      route(row,"asyncAwaitOrder");
+      candidates.push(JSON.stringify([row.path,"asyncAwaitOrder",...split(inventory.read(row))]));
       continue;
     }
     if (row.path === "test/language/expressions/new.target/unary-expr.js") {
@@ -16877,6 +16907,7 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;
     }
+    if (zoneConflict(row.path) && !proofOnly) continue;
     if (rejectStringsSite(row.path)) {
       const {profile} = rejectStringsSite(row.path);
       route(row,profile);

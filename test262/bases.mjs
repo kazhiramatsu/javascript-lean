@@ -343,6 +343,7 @@ const groups = {
   ReplayFormalPatterns: ["FormalPatterns"],
   ReplayAwaitName: ["AwaitName"],
   ReplayAwaitReaction: ["AwaitReaction"],
+  ReplayAwaitOrder: ["AwaitOrder"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],
