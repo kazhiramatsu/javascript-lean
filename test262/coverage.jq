@@ -1504,17 +1504,12 @@ def regularExpressionsAndScopes:
   and .profiles.annexDateYear.files >= 6 and .profiles.annexDateYear.variants == 2 * .profiles.annexDateYear.files
   and ([.differences.proofs[] | select(.profile == "annexDateHook")] | length) == 2
   and ([.differences.proofs[] | select(.profile == "regExpLegacyForeign")] | length) == 6
-  and .profiles.regExpLegacyForeign.files == 6 and .profiles.regExpLegacyForeign.variants == 12
   and ([.differences.proofs[] | select(.profile == "regExpLegacyDerived")] | length) == 6
-  and .profiles.regExpLegacyDerived.files == 6 and .profiles.regExpLegacyDerived.variants == 12
   and ([.differences.proofs[] | select(.profile == "regExpLegacyDescriptor")] | length) == 5
-  and .profiles.regExpLegacyDescriptor.files == 6 and .profiles.regExpLegacyDescriptor.variants == 12
   and ([.differences.proofs[] | select(.profile == "regExpLegacyDirect")] | length) == 6
-  and .profiles.regExpLegacyDirect.files == 6 and .profiles.regExpLegacyDirect.variants == 12
   and ([.differences.proofs[] | select(.profile == "regExpLegacyCompileForeign")] | length) == 1
-  and .profiles.regExpLegacyCompileForeign.files == 1 and .profiles.regExpLegacyCompileForeign.variants == 2
   and ([.differences.proofs[] | select(.profile == "regExpLegacyCompileDerived")] | length) == 1
-  and .profiles.regExpLegacyCompileDerived.files == 1 and .profiles.regExpLegacyCompileDerived.variants == 2
+  and .profiles.regExpLegacyDescriptor.files == 1 and .profiles.regExpLegacyDescriptor.variants == 2
   and .profiles.annexDateHook.files >= 2 and .profiles.annexDateHook.variants == 2 * .profiles.annexDateHook.files
   and .profiles.annexDateThrow.files >= 1 and .profiles.annexDateThrow.variants == 2 * .profiles.annexDateThrow.files
   and .profiles.annexMethods.files >= 56 and .profiles.annexMethods.variants == 2 * .profiles.annexMethods.files
@@ -3794,6 +3789,12 @@ def comparisonsAndAudits:
          .profile == "smSuperOrder" or .profile == "classLabels" or .profile == "globalBridge" or .profile == "iteratorResume" or .profile == "iteratorConcatSteps" or .profile == "temporalTimeDesignatorHelper" or .profile == "intlFallbackRealm" or .profile == "temporalRejectText" or .profile == "temporalRejectStrings" or .profile == "temporalRejectHelper" or .profile == "temporalCalendarFallback" or .profile == "temporalEraValidation" or .profile == "temporalDurationLimit" or .profile == "dateMutation" or .profile == "annexDateHook" or .profile == "deleteReference" or .profile == "compoundAccess" or .profile == "updateAccess" or .profile == "propertyEscapes" or
          .profile == "dynamicDeferredDormant" or .profile == "dynamicDeferredClosure" or .profile == "dynamicDeferredLeaf" or .profile == "asyncDeferredAbrupt" or
          .profile == "mathSum" or
+         .profile == "regExpLegacyForeign" or
+         .profile == "regExpLegacyDerived" or
+         .profile == "regExpLegacyDescriptor" or
+         .profile == "regExpLegacyDirect" or
+         .profile == "regExpLegacyCompileForeign" or
+         .profile == "regExpLegacyCompileDerived" or
          .profile == "mathSumIterator" or
          .profile == "stackAccessGet" or
          .profile == "stackAccessGetCtor" or

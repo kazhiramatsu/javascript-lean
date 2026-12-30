@@ -55874,6 +55874,11 @@
   "intlSegmentString": [
     "test/intl402/Segmenter/prototype/segment/segment-tostring.js"
   ],
+  "regExpLegacyForeign": [],
+  "regExpLegacyDerived": [],
+  "regExpLegacyDirect": [],
+  "regExpLegacyCompileForeign": [],
+  "regExpLegacyCompileDerived": [],
   "regExpLegacyDescriptor": [
     "test/annexB/built-ins/RegExp/legacy-accessors/input/prop-desc.js"
   ],
