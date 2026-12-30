@@ -26594,7 +26594,8 @@
     "test/built-ins/WeakRef/prototype/deref/prop-desc.js",
     "test/built-ins/WeakSet/prototype/add/add.js",
     "test/built-ins/WeakSet/prototype/delete/delete.js",
-    "test/built-ins/WeakSet/prototype/has/has.js"
+    "test/built-ins/WeakSet/prototype/has/has.js",
+    "test/intl402/BigInt/prototype/toLocaleString/prop-desc.js"
   ],
   "moduleAsyncDynamic": [
     "test/language/expressions/dynamic-import/catch/nested-arrow-import-catch-eval-script-code-target.js",
@@ -56365,5 +56366,11 @@
   "intlBigDecimal": [
     "test/intl402/BigInt/prototype/toLocaleString/de-DE.js",
     "test/intl402/BigInt/prototype/toLocaleString/en-US.js"
+  ],
+  "dateMidnight": [
+    "test/staging/sm/Date/time-components-negative-zero.js"
+  ],
+  "dateFractionWrite": [
+    "test/staging/sm/Date/fractions.js"
   ]
 }

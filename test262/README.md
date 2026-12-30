@@ -1123,6 +1123,10 @@ The [Date invalidation proof](../lean/Test262DateInvalidISO.lean) follows calls 
 
 The [TimeClip boundary proof](../lean/Test262DateInvalidLimit.lean) follows binary64 round-to-nearest ties to even before clipping and checks each assigned Date slot through both getTime and valueOf across six loop entries.
 
+The [midnight proof](../lean/Test262DateMidnight.lean) derives the positive sign of zero for local and UTC time components on both sides of the epoch. The engine and controls use UTC.
+
+The [fractional Date setter proof](../lean/Test262DateFractionWrite.lean) derives three successful updates even though the original makes no assertions. It tracks the returned time values and resulting receiver slots with TZ=UTC.
+
 The [legacy Date year model](../lean/ObjectDateLegacyYear.lean) captures the time slot before argument conversion. A successful setYear overwrites a nested setTime. Abrupt conversion preserves its effects. The [year](../lean/Test262AnnexDateYear.lean) and [reentrant setter](../lean/Test262AnnexDateHook.lean) scripts require UTC. The [throwing conversions](../lean/Test262AnnexDateThrow.lean) are independent of the local time zone.
 
 The [legacy Date receiver checks](../lean/Test262AnnexDateBrand.lean) require an internal DateValue slot before any getYear or setYear operation. Each failed call produces a fresh TypeError and leaves the installed methods in place.

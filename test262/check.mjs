@@ -7580,8 +7580,17 @@ const modules = [
   "Test262DateInvalidLimitRead", "Test262DateInvalidLimitRun", "Test262DateInvalidLimit",
   "ObjectIntlBigDecimalOptions", "ObjectIntlBigDecimal", "ObjectIntlBigDecimalCall",
   "Test262IntlBigDecimalRead", "Test262IntlBigDecimal",
+  "Test262DateMidnightObserve", "Test262DateMidnightRead", "Test262DateMidnightRun",
+  "Test262DateMidnight",
+  "Test262DateFractionWriteAction", "Test262DateFractionWriteHistory",
+  "Test262DateFractionWriteRead", "Test262DateFractionWriteRun", "Test262DateFractionWrite",
 ];
 const checks = [
+  "Test262IntlBigSurfaceTests",
+  "Test262DateFractionWriteAudit", "Test262DateFractionWriteOrdinary",
+  "Test262DateFractionWriteWrong", "Test262DateFractionWriteBoundary",
+  "Test262DateMidnightAudit", "Test262DateMidnightOrdinary", "Test262DateMidnightWrong",
+  "Test262DateMidnightBoundary",
   "Test262IntlBigDecimalTests",
   "Test262DateInvalidLimitAudit", "Test262DateInvalidLimitOrdinary", "Test262DateInvalidLimitWrong",
   "Test262DateInvalidLimitBoundary",
@@ -13091,6 +13100,8 @@ const profiles = {
   dateTextBrand: { phase: "positive", template: "DateTextBrand" },
   dateInvalidISO: { phase: "positive", template: "DateInvalidISO" },
   dateInvalidLimit: { phase: "positive", template: "DateInvalidLimit" },
+  dateMidnight: { phase: "positive", template: "DateMidnight" },
+  dateFractionWrite: { phase: "positive", template: "DateFractionWrite" },
   dateCopy: { phase: "positive", template: "DateCopy" },
   dateFieldStop: { phase: "positive", template: "DateFieldStop" },
   dateFieldLog: { phase: "positive", template: "DateFieldLog" },
@@ -15457,6 +15468,8 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/staging/sm/Date/fractions.js","dateFractionWrite"],
+  ["test/staging/sm/Date/time-components-negative-zero.js","dateMidnight"],
   ["test/staging/sm/Date/timeclip.js","dateInvalidLimit"],
   ["test/staging/sm/Date/toISOString.js","dateInvalidISO"],
   ["test/staging/sm/Date/toString-generic.js","dateTextBrand"],
@@ -16394,6 +16407,8 @@ export function route(row, profile) {
     if (profile === "dateTextBrand") assert.deepEqual(row.features,[],row.path);
     if (profile === "dateInvalidISO") assert.deepEqual(row.features,[],row.path);
     if (profile === "dateInvalidLimit") assert.deepEqual(row.features,[],row.path);
+    if (profile === "dateMidnight") assert.deepEqual(row.features,[],row.path);
+    if (profile === "dateFractionWrite") assert.deepEqual(row.features,[],row.path);
     if (profile === "proxyForward") assert.deepEqual(row.features,
       row.path.includes("/construct/trap-") ? ["Proxy","Reflect","Reflect.construct"] : ["Proxy"],row.path);
     if (["dateCoercion","dateArgumentLog","dateArgumentThrow","dateArgumentObject","dateArgumentBypass"].includes(profile))
@@ -17625,7 +17640,7 @@ export function observe({ row, source, profile }, harness) {
   if (profile === "dateConstantUse" || profile === "intlDateEdge") dateConstants(harness);
   if (profile === "dateRelative") relativeDate(harness);
   if ((profile === "datePattern" && row.path.includes("/toDateString/")) ||
-      ["dateOffsetGrid", "annexDateObject", "annexDateYear", "annexDateHook", "dateRoundTrip", "datePatternZone", "dateDisplayYear", "dateDisplayYearZone", "dateReduced", "dateLocalISO", "dateISO", "dateSetGrid", "dateFieldLog", "datePrecision", "dateRelative", "dateConstantUse", "dateAppearance", "dateObjectIdentity", "dateGetter", "dateMutation", "dateSetter", "dateClip", "dateFailure", "dateValue", "dateOrder", "dateOrderArray"].includes(profile)) {
+      ["dateOffsetGrid", "dateMidnight", "dateFractionWrite", "annexDateObject", "annexDateYear", "annexDateHook", "dateRoundTrip", "datePatternZone", "dateDisplayYear", "dateDisplayYearZone", "dateReduced", "dateLocalISO", "dateISO", "dateSetGrid", "dateFieldLog", "datePrecision", "dateRelative", "dateConstantUse", "dateAppearance", "dateObjectIdentity", "dateGetter", "dateMutation", "dateSetter", "dateClip", "dateFailure", "dateValue", "dateOrder", "dateOrderArray"].includes(profile)) {
     assert.equal(Intl.DateTimeFormat("en").resolvedOptions().timeZone, "UTC", "Date proofs require TZ=UTC");
   }
   if (profile === "datePatternZone") requireDateZonePattern(row.path);
@@ -23868,7 +23883,8 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
       /^\s*(?:void\s*\{|eval\s*\(\s*["']\s*\(\s*\{)/.test(body));
     const intrinsicType = kind === "positive" && !row.flags.length && row.path.startsWith("test/built-ins/") &&
       /\btypeof\b|\.\s*length\b/.test(body);
-    const intrinsicVerify = kind === "properties" && !row.flags.length && row.path.startsWith("test/built-ins/") &&
+    const intrinsicVerify = kind === "properties" && !row.flags.length &&
+      (row.path.startsWith("test/built-ins/") || row.path.startsWith("test/intl402/")) &&
       /\btypeof\b/.test(body) && /\bverify(?:Primordial)?Property\b/.test(body);
     const enumeration = !row.flags.length && ["positive", "assignCompare"].includes(kind) &&
       /^test\/built-ins\/(?:Object\/(?:keys|values|entries|getOwnPropertyNames|getOwnPropertySymbols)|Reflect\/ownKeys)\//.test(row.path);
