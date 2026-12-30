@@ -6,6 +6,34 @@ import { noDiagnostic } from "./inventory.mjs";
 import { intlResultOrderPath, intlVariantsPath, kernelLocale, intlLocalePath, intlPluralPath, intlPluralOrderPath, intlOptionRoute } from "./intl-native.mjs";
 import targets from "./targets.json" with { type:"json" };
 
+test("decimal rounding premises require complete observations in both modes", () => {
+  const files = new Map(), receipts = [];
+  const profile = "intlDecimalRound";
+  for (const [label,features,sha256] of [
+    ["rounding-increment-1",["Intl.NumberFormat-v3"],"611c5889fe7b3d9fab70e3a3571456c541f9208e68238725d979e2ebb8c6eac5"],
+    ["significant-digits",[],"61807ceb4c036f32456673d77ff46d76682668dc07078be1110383302efc42f3"],
+  ]) {
+    const path = "test/intl402/NumberFormat/prototype/format/format-" + label + ".js";
+    const row = {path,sha256,flags:[],features,includes:["testIntl.js"],harness:["assert.js","sta.js","testIntl.js"],
+      phase:"positive",type:null,modes:["sloppy","strict"]};
+    route(row,profile);
+    assert.throws(()=>route({...row,features:features.length ? [] : ["Intl.NumberFormat-v3"]},profile));
+    assert.throws(()=>route({...row,harness:["assert.js","sta.js"]},profile));
+    files.set(path,row);
+    receipts.push({path,profile,sha256,modes:row.modes});
+  }
+  const inventory = {files, read:()=>"/*---*/0;"};
+  const both = coverage(inventory,receipts).summary;
+  assert.deepEqual(both.decimalRounding,{files:2,variants:4});
+  assert.deepEqual(both.localeAvailability,{files:0,variants:0});
+  assert.deepEqual(coverage(inventory,receipts.slice(1)).summary.decimalRounding,{files:1,variants:2});
+  const [one] = receipts;
+  assert.throws(()=>coverage(inventory,[{...one,profile:"intlDigitCoercion"}]));
+  assert.throws(()=>coverage(inventory,[{...one,modes:["strict"]}]));
+  assert.throws(()=>coverage(inventory,[],[one]));
+  assert.throws(()=>coverage(inventory,[],[],[one]));
+});
+
 test("locale support premises are counted only for complete paired observations", () => {
   const files = new Map(), receipts = [];
   for (const [path,profile,sha256] of [

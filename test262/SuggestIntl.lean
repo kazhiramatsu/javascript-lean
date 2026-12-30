@@ -50,6 +50,7 @@ import Test262IntlSupportedShape
 import Test262IntlDigitOptions
 import Test262IntlDigitReads
 import Test262IntlDigitCoercion
+import Test262IntlDecimalRound
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -468,6 +469,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlDigitCoercion.lexAll body | none
     let xs ← IntlDigitCoercion.parse ts
     guard (IntlDigitCoercion.verify xs)
+    return kind
+  | ["intlDecimalRound"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDecimalRound.lexAll body | none
+    let xs ← IntlDecimalRound.parse ts
+    guard (IntlDecimalRound.verify xs)
     return kind
   | ["intlSurface"] => do
     guard (headerOK header)
