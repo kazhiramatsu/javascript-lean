@@ -44,6 +44,7 @@ import Test262SpeciesIdentity
 import Test262StringGetMethod
 import Test262StringNormalMethod
 import Test262StringNormalArgument
+import Test262StringIntrinsicCall
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -340,6 +341,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := StringNormalArgument.lexAll body | none
     let p ← StringNormalArgument.parse ts
     guard (StringNormalArgument.check p)
+    return kind
+  | ["stringIntrinsicCall"] => do
+    guard (headerOK header)
+    let .ok ts := StringIntrinsicCall.lexAll body | none
+    let p ← StringIntrinsicCall.parse ts
+    guard (StringIntrinsicCall.check p)
     return kind
   | _ => none
 

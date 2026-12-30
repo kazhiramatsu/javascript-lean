@@ -1210,6 +1210,8 @@ def regularExpressionsAndScopes:
   and .profiles.ermAdopt.files >= 1 and .profiles.ermAdopt.variants == 2 * .profiles.ermAdopt.files
   and .profiles.harnessRestore.files >= 5 and .profiles.harnessRestore.variants == 2 * .profiles.harnessRestore.files
   and .profiles.ermExceptions.files >= 1 and .profiles.ermExceptions.variants == 2 * .profiles.ermExceptions.files
+  and .profiles.harnessVerify.files >= 6 and .profiles.harnessVerify.variants == 2 * .profiles.harnessVerify.files
+  and .profiles.ermUse.files >= 1 and .profiles.ermUse.variants == 2 * .profiles.ermUse.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -1451,6 +1453,7 @@ def functionsAndEnvironments:
   and .profiles.intlSubclassMethod.files >= 4 and .profiles.intlSubclassMethod.variants == 2 * .profiles.intlSubclassMethod.files
   and .profiles.intlConstructorLocales.files >= 4 and .profiles.intlConstructorLocales.variants == 2 * .profiles.intlConstructorLocales.files
   and .profiles.intlKeyword.files >= 8 and .profiles.intlKeyword.variants == 2 * .profiles.intlKeyword.files
+  and .profiles.intlUnicodeKeys.files >= 2 and .profiles.intlUnicodeKeys.variants == 2 * .profiles.intlUnicodeKeys.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files
@@ -1886,6 +1889,7 @@ def callbacksAndDescriptors:
   and .profiles.stringNormalMethod.files >= 3 and .profiles.stringNormalMethod.variants == 2 * .profiles.stringNormalMethod.files
   and .profiles.stringNormalArgument.files >= 1 and .profiles.stringNormalArgument.variants == 2 * .profiles.stringNormalArgument.files
   and .profiles.regExpSearchTrace.files >= 1 and .profiles.regExpSearchTrace.variants == 2 * .profiles.regExpSearchTrace.files
+  and .profiles.stringIntrinsicCall.files >= 1 and .profiles.stringIntrinsicCall.variants == 2 * .profiles.stringIntrinsicCall.files
   and .profiles.descriptorFlow.files >= 18 and .profiles.descriptorFlow.variants == 2 * .profiles.descriptorFlow.files
   and .profiles.descriptorFlowHelper.files >= 14 and .profiles.descriptorFlowHelper.variants == 2 * .profiles.descriptorFlowHelper.files
   and .profiles.statementPair.files >= 32 and .profiles.statementPair.variants == 2 * .profiles.statementPair.files
@@ -3287,7 +3291,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 14235 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 14249 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1
