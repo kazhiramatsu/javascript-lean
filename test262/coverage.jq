@@ -45,6 +45,8 @@ def summaryAndTools:
   and .summary.testOptionsData == (.profiles.intlTestOptions | {files,variants})
   and .summary.prototypeTaintData == {files:9,variants:18}
   and .summary.prototypeTaintData == (.profiles.intlPrototypeTaint | {files,variants})
+  and .summary.sanctionedFormatData == {files:1,variants:2}
+  and .summary.sanctionedFormatData == (.profiles.intlSanctionedFormat | {files,variants})
   and .summary.numeralData == {files:6,variants:12}
   and .summary.numeralData.files == .profiles.intlNumeral.files
   and .summary.numeralData.variants == .profiles.intlNumeral.variants
@@ -1580,6 +1582,7 @@ def functionsAndEnvironments:
   and .profiles.intlDisplayExtra.files >= 1 and .profiles.intlDisplayExtra.variants == 2 * .profiles.intlDisplayExtra.files
   and .profiles.intlNumberUnit.files >= 4 and .profiles.intlNumberUnit.variants == 2 * .profiles.intlNumberUnit.files
   and .profiles.intlSanctioned.files >= 1 and .profiles.intlSanctioned.variants == 2 * .profiles.intlSanctioned.files
+  and .profiles.intlSanctionedFormat.files >= 1 and .profiles.intlSanctionedFormat.variants == 2 * .profiles.intlSanctionedFormat.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files
