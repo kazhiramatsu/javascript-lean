@@ -64,6 +64,7 @@ import Test262SmClassReject
 import Test262SmSuperRoute
 import Test262SmFieldBinding
 import Test262SmClassEnvironments
+import Test262SmTargetCall
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -509,6 +510,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := SmClassEnvironments.lex body | none
     let p ← SmClassEnvironments.parse ts
     guard (SmClassEnvironments.approved p)
+    return kind
+  | ["smTargetCall"] => do
+    guard (headerOK header)
+    let .ok ts := SmTargetCall.lex body | none
+    let p ← SmTargetCall.parse ts
+    guard (SmTargetCall.approved false p)
+    return kind
+  | ["smTargetCallDynamic"] => do
+    guard (headerOK header)
+    let .ok ts := SmTargetCall.lex body | none
+    let p ← SmTargetCall.parse ts
+    guard (SmTargetCall.approved true p)
     return kind
   | _ => none
 

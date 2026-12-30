@@ -170,7 +170,8 @@ export function observeStringSeries({path},script,ctx) {
     H.assertDuration = new Proxy(H.assertDuration,{apply(fn,self,args) {
       assert.equal(self,H,path);
       assert.equal(args[0],pending.result,path);
-      assert.deepEqual(args.slice(1,11),pending.fields,path);
+      // Proxy trap arguments can have the tested realm's Array prototype.
+      assert.deepEqual(Array.from(args).slice(1,11),pending.fields,path);
       pending = undefined;
       ++completed;
       return Reflect.apply(fn,self,args);

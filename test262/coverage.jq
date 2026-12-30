@@ -1200,6 +1200,7 @@ def regularExpressionsAndScopes:
   and .profiles.regExpForeignStatic.files >= 2 and .profiles.regExpForeignStatic.variants == 2 * .profiles.regExpForeignStatic.files
   and .profiles.stringRepeatLoop.files >= 1 and .profiles.stringRepeatLoop.variants == 2 * .profiles.stringRepeatLoop.files
   and .profiles.stringLocaleEquivalence.files >= 2 and .profiles.stringLocaleEquivalence.variants == 2 * .profiles.stringLocaleEquivalence.files
+  and .profiles.regExpNameBehind.files >= 1 and .profiles.regExpNameBehind.variants == 2 * .profiles.regExpNameBehind.files
   and .profiles.annexHtml.files >= 30 and .profiles.annexHtml.variants == 2 * .profiles.annexHtml.files
   and .profiles.yieldRelation.files >= 2 and .profiles.yieldRelation.variants == 2 * .profiles.yieldRelation.files
   and .profiles.yieldWith.files >= 1 and .profiles.yieldWith.variants == .profiles.yieldWith.files
@@ -1468,6 +1469,8 @@ def regularExpressionsAndScopes:
   and .profiles.smFieldBinding.files >= 2 and .profiles.smFieldBinding.variants == 2 * .profiles.smFieldBinding.files
   and .profiles.smFieldBindingEval.files >= 2 and .profiles.smFieldBindingEval.variants == 2 * .profiles.smFieldBindingEval.files
   and .profiles.smClassEnvironments.files >= 1 and .profiles.smClassEnvironments.variants == 2 * .profiles.smClassEnvironments.files
+  and .profiles.smTargetCall.files >= 1 and .profiles.smTargetCall.variants == 2 * .profiles.smTargetCall.files
+  and .profiles.smTargetCallDynamic.files >= 1 and .profiles.smTargetCallDynamic.variants == 2 * .profiles.smTargetCallDynamic.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -3682,7 +3685,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 14799 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 14 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 14823 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 14 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1

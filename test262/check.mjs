@@ -7143,8 +7143,19 @@ const modules = [
   "Test262IntlIntrinsicFinish", "Test262IntlIntrinsicRead", "Test262IntlIntrinsic",
   "Test262IntlUnboxValues", "Test262IntlUnboxMessages", "Test262IntlUnboxBrand",
   "Test262IntlUnboxRows", "Test262IntlUnboxRead", "Test262IntlUnbox",
+  "ObjectRegExpDirectionNames", "ObjectRegExpDirectionNamesRun",
+  "Test262RegExpNameBehindPattern", "Test262RegExpNameBehindRealm", "Test262RegExpNameBehindCall",
+  "Test262RegExpNameBehindNames", "Test262RegExpNameBehindObserve", "Test262RegExpNameBehindRun",
+  "Test262RegExpNameBehindRead", "Test262RegExpNameBehind",
+  "Test262SmTargetCallRead", "Test262SmTargetCallRealm", "Test262SmTargetCallArguments",
+  "Test262SmTargetCallRounds", "Test262SmTargetCallActivation", "Test262SmTargetCallRepeat",
+  "Test262SmTargetCall",
 ];
 const checks = [
+  "Test262SmTargetCallTests",
+  "Test262RegExpNameBehindAudit", "Test262RegExpNameBehindOrdinary", "Test262RegExpNameBehindWrong",
+  "Test262RegExpNameBehindBoundary",
+  "ObjectRegExpDirectionNamesAudit", "ObjectRegExpDirectionNamesTests",
   "Test262IntlUnboxTests",
   "Test262IntlIntrinsicTests",
   "Test262IntlMathSingleTests",
@@ -10695,6 +10706,8 @@ const profiles = {
   smFieldBinding: { phase: "positive", template: "SmFieldBinding" },
   smFieldBindingEval: { phase: "positive", template: "SmFieldBindingEval" },
   smClassEnvironments: { phase: "positive", template: "SmClassEnvironments" },
+  smTargetCall: { phase: "positive", template: "SmTargetCall" },
+  smTargetCallDynamic: { phase: "positive", template: "SmTargetCallDynamic" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -12536,6 +12549,7 @@ const profiles = {
   regExpForeignStatic: { phase: "positive", template: "RegExpForeignStatic", hosts: 1 },
   stringRepeatLoop: { phase: "positive", template: "StringRepeatLoop" },
   stringLocaleEquivalence: { phase: "positive", template: "StringLocaleEquivalence" },
+  regExpNameBehind: { phase: "positive", template: "RegExpNameBehind", includes: ["compareArray.js"] },
   regExpPrototypeForeign: { phase: "positive", hosts: 1, template: "RegExpPrototypeForeign" },
   regExpPrototypeSurface: { phase: "positive", template: "RegExpPrototypeSurface", includes: ["compareArray.js"] },
   stringSplitSequence: { phase: "positive", template: "StringSplitSequence", includes: ["compareArray.js"] },
@@ -14553,6 +14567,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/RegExp/named-groups/lookbehind.js","regExpNameBehind"],
   ["test/built-ins/String/prototype/localeCompare/15.5.4.9_CE.js","stringLocaleEquivalence"],
   ["test/built-ins/String/prototype/localeCompare/S15.5.4.9_A1_T1.js","stringLocaleEquivalence"],
   ["test/built-ins/String/prototype/repeat/repeat-string-n-times.js","stringRepeatLoop"],
@@ -15261,6 +15276,7 @@ const integrityTargets = new Map([
 ]);
 const integrityProfiles = new Set(integrityTargets.values());
 const patternFeatures = new Map([
+  ["regExpNameBehind",["regexp-named-groups","regexp-lookbehind"]],
   ["stringLocaleEquivalence",[]],
   ["stringRepeatLoop",[]],
   ["regExpForeignStatic",["cross-realm"]],
@@ -19068,6 +19084,7 @@ export function selectorFor(kind) {
   if (kind === "smClassCatch") return "test262/SuggestSm.lean";
   if (kind === "smFieldBinding" || kind === "smFieldBindingEval") return "test262/SuggestSm.lean";
   if (kind === "smClassEnvironments") return "test262/SuggestSm.lean";
+  if (kind === "smTargetCall" || kind === "smTargetCallDynamic") return "test262/SuggestSm.lean";
   if (kind === "smClassEval") return "test262/SuggestSm.lean";
   if (kind === "smClassArrow") return "test262/SuggestSm.lean";
   if (kind === "smClassStash") return "test262/SuggestSm.lean";
