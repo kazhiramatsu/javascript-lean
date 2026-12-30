@@ -796,6 +796,53 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "intlPreference" || profile === "intlPreferenceFeature" ||
         profile === "stringProtocolOverride" ||
         profile === "ermCombined" ||
+        profile === "temporalCalendarFallback" ||
+        profile === "harnessAsyncSelf" || profile === "harnessAsyncSelfArray" ||
+        profile === "intlLanguageId" ||
+        profile === "regExpMatchEvents" ||
+        profile === "intlTagOrder" ||
+        profile === "asyncHarnessDone" || profile === "asyncHarnessDoneArray" ||
+        profile === "regExpArrayWatcher" ||
+        profile === "temporalLunarDelta" ||
+        profile === "asyncHarnessThrow" || profile === "asyncHarnessThrowRealm" ||
+        profile === "regExpGroupArgument" ||
+        profile === "regExpDollarSuffix" ||
+        profile === "intlTagAlias" || profile === "intlTagAliasRegion" || profile === "intlTagAliasZone" || profile === "intlTagAliasYes" ||
+        profile === "intlTagBase" ||
+        profile === "asyncHarnessThrowWait" ||
+        profile === "stringSplitInputs" ||
+        profile === "intlTransform" || profile === "intlTransformRFC" ||
+        profile === "stringSplitLog" ||
+        profile === "intlLocaleSlot" || profile === "intlLocaleSlotArray" ||
+        profile === "harnessDeep" ||
+        profile === "temporalLunarUpdate" ||
+        profile === "stringUnusedFlags" ||
+        profile === "stringLookahead" ||
+        profile === "stringSearchUnits" ||
+        profile === "harnessCatchDetach" || profile === "harnessCatchMissing" || profile === "harnessCatchOrder" || profile === "harnessCatchTyped" ||
+        profile === "intlLocaleOriginal" ||
+        profile === "harnessProxy" ||
+        profile === "stringSpaceTrim" ||
+        profile === "temporalLunarReverse" ||
+        profile === "harnessTyped" ||
+        profile === "harnessRoster" ||
+        profile === "harnessColumns" ||
+        profile === "intlSign" ||
+        profile === "intlSignParts" ||
+        profile === "regExpNewTarget" ||
+        profile === "harnessFactsHex" || profile === "harnessFactsNaN" || profile === "harnessFactsLimit" || profile === "harnessFactsLocale" ||
+        profile === "harnessDates" ||
+        profile === "harnessRelative" ||
+        profile === "intlExponent" ||
+        profile === "regExpRangeEval" ||
+        profile === "intlCompact" ||
+        profile === "harnessConstruct" ||
+        profile === "intlGrouping" ||
+        profile === "temporalLunarPair" ||
+        profile === "harnessGlobalThis" || profile === "harnessGlobalIntrinsic" ||
+        profile === "regExpRawUnits" ||
+        profile === "harnessNative" ||
+        profile === "intlGroupingOptions" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;

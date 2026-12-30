@@ -15,6 +15,7 @@ import { fallbackRealm } from "./intl-fallback.mjs";
 import { repeatedMonth } from "./temporal-repeated-month.mjs";
 import { zoneConflict } from "./temporal-zone-conflict.mjs";
 import { timeConflict } from "./temporal-time-designator.mjs";
+import { fallbackConflict } from "./temporal-calendar-fallback.mjs";
 import { wideDuration } from "./temporal-duration-limit.mjs";
 import { concatStepPath } from "./iterator-concat.mjs";
 import { datePaths } from "./date-reentry.mjs";
@@ -52,6 +53,7 @@ import { sumPath, sumObservation } from "./sum-precise.mjs";
 import { variantPath, variantField, variantBrandPath } from "./intl-variants.mjs";
 import { regionInfoDifference, intlRegionMessage } from "./intl-region.mjs";
 import { serviceDifference, serviceMessage, catalogZoneDifference } from "./intl-catalog-display.mjs";
+import { intlTagAliasProfile, intlTagAliasDifferenceMessage } from "./intl-tag-alias.mjs";
 import { unicodeAliasDifference, aliasMessage } from "./intl-unicode-keys.mjs";
 import { intlKeywordDifferenceSite, intlKeywordDifferenceMessage } from "./intl-keyword-difference.mjs";
 import { catalogZoneMessage } from "./intl-catalog-zone-difference.mjs";
@@ -174,6 +176,23 @@ export function markdown(summary, series, pages) {
       " variants) need distinct reference data for the region search. " +
       "The [region checks](../../test262/intl-region.mjs) inspect those references separately.", "",
     ] : []),
+    ...(summary.signPatterns?.files ? [
+      "**" + format(summary.signPatterns.files) + " files** (" + format(summary.signPatterns.variants) +
+      " variants) assume [locale symbols and sign patterns](../../lean/ObjectIntlSignLocale.lean) " +
+      "for de-DE, en-US, ja-JP, ko-KR and zh-TW. The host checks the patterns with independent numbers.", "",
+    ] : []),
+    ...(summary.exponentData?.files ? [
+      "**" + format(summary.exponentData.files) + " files** (" + format(summary.exponentData.variants) +
+      " variants) use the [scientific and engineering notation data](../../lean/ObjectIntlExponentNotation.lean) for decimal and exponent separators and exponent signs.", "",
+    ] : []),
+    ...(summary.compactData?.files ? [
+      "**" + format(summary.compactData.files) + " files** (" + format(summary.compactData.variants) +
+      " variants) use the [compact notation data](../../lean/ObjectIntlCompactProfile.lean) for five locales. The theorem assumes these affixes, exponent thresholds and punctuation. Host replays check the same fixtures and all 26 calls per file.", "",
+    ] : []),
+    ...(summary.groupingData?.files ? [
+      "**" + format(summary.groupingData.files) + " files** (" + format(summary.groupingData.variants) +
+      " variants) use finite [grouping data](../../lean/ObjectIntlGroupingRender.lean) for English, German and Indian formatting. The host checks grouping widths, punctuation and compact suffixes.", "",
+    ] : []),
     ...(summary.numeralData?.files ? [
       "**" + format(summary.numeralData.files) + " files** (" + format(summary.numeralData.variants) +
       " variants) assume [English numbering data](../../test262/README.md#english-numbering-data). " +
@@ -183,6 +202,22 @@ export function markdown(summary, series, pages) {
       "**" + format(summary.catalogData.files) + " files** (" + format(summary.catalogData.variants) +
       " variants) use [catalog data](../../test262/README.md#catalog-data). " +
       "These depend on the advertised identifiers, the services that accept them and the pinned helper data.", "",
+    ] : []),
+    ...(summary.aliasData?.files ? [
+      "**" + format(summary.aliasData.files) + " files** (" + format(summary.aliasData.variants) +
+      " variants) use [locale alias data](../../lean/Test262IntlTagAlias.lean) for the first replacement " +
+      "of `lud` and the current CLDR 48 replacement of `est`. The engine checks the selected values before replay.", "",
+    ] : []),
+    ...(summary.transformGrammar?.files ? [
+      "**" + format(summary.transformGrammar.files) + " files** (" + format(summary.transformGrammar.variants) +
+      " variants) assume the [RFC 6497 field grammar](https://www.rfc-editor.org/rfc/rfc6497#section-2.2). " +
+      "Lean also [checks the printed UTS #35 form](../../lean/ObjectIntlTransformDifference.lean), " +
+      "which rejects 22 inputs accepted by the helper and the engine.", "",
+    ] : []),
+    ...(summary.languageData?.files ? [
+      "**" + format(summary.languageData.files) + " files** (" + format(summary.languageData.variants) +
+      " variants) use [finite CLDR 48 tables](../../lean/Test262IntlTagBase.lean) for language tags, " +
+      "likely subtags and canonical region replacements.", "",
     ] : []),
     ...(summary.preferenceSupport?.files ? [
       "**" + format(summary.preferenceSupport.files) + " files** (" + format(summary.preferenceSupport.variants) +
@@ -607,6 +642,15 @@ export function differences(summary, rows) {
         ") | " + r.modes.join(", ") + " | All helper inputs checked | RangeError |");
     }
   }
+  const calendarFallback = normal.filter(r => fallbackConflict(r.path));
+  if (calendarFallback.length) {
+    lines.push("", "## Temporal calendar annotations", "",
+      "The Era and MonthCode table omits `islamic`. Lean derives RangeError for the property bag " +
+      "and for the date string under that calendar table. In Node.js 26.15.1 the property bag throws, " +
+      "then the annotated date produces an object with calendarId `islamic-civil`. " +
+      "The two diagnostics are identical. A second realm verifies which call failed the assertion.", "",
+      ...calendarFallback.map(r => "- ["+r.path.split("/")[3]+"]("+link+r.path+")"));
+  }
   const wide = normal.filter(r => r.path === wideDuration);
   if (wide.length) {
     assert.equal(wide.length,1);
@@ -952,6 +996,13 @@ export function differences(summary, rows) {
       "The runtime omits all 27 from the advertised list of 418 identifiers. " +
       "The first failing assertion in both modes reports `" + catalogZoneMessage(r.path) + "`.");
   }
+  for (const r of normal.filter(r => intlTagAliasProfile(r.path) === "intlTagAliasYes")) {
+    lines.push("", "## Unicode extension aliases in Intl.getCanonicalLocales", "",
+      "Lean checks all ten calls in [this Script](" + link + r.path + "). " +
+      "After five matching replacements, the sixth call shortens `und-u-ka-yes` to `und-u-ka` in Node.js. " +
+      "The CLDR 48 alias table leaves the `ka` keyword unchanged. Both modes repeat the exact failure " +
+      "in fresh realms before and after instrumentation.", "", "`" + intlTagAliasDifferenceMessage + "`");
+  }
   for (const r of normal.filter(r => unicodeAliasDifference(r.path))) {
     lines.push("", "## Unicode locale key aliases", "",
       "The [upstream generator](" + link + r.path + ") visits all 936 keys in the Lean proof. " +
@@ -1036,9 +1087,9 @@ export function differences(summary, rows) {
     "| Upstream source | Modes | Expected and proved | Node.js |", "| --- | --- | --- | --- |");
   for (const r of normal) {
     if (stackAccessProfile(r.path) || typedImmutableUint8Profile(r.path) || uint8LimitDifference(r.path) || r.path === emptySharedPath || r.path === atomicLockFreePath || r.path === annexNestedPath || exportedResource(r.path) || atomicCapturedProfile(r.path) || atomicRevalidateDifference(r.path) || withResizeDifference(r.path) || deferredCallPath(r.path) || r.path === bindingPath || r.path === typedPath ||
-        r.path === shadowOrdinaryPath || r.path === shadowExportPath || r.path === usingConstantDifference || r.path === disposeDifference || r.path === wideDuration || classLabelDifferences.includes(r.path) || globalBridgeDifferencePaths.includes(r.path) || timeConflict(r.path) || r.path === fallbackRealm || r.path === repeatedMonth || zoneConflict(r.path) || r.path === concatStepPath || r.path === uninitializedDelete || datePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
+        r.path === shadowOrdinaryPath || r.path === shadowExportPath || r.path === usingConstantDifference || r.path === disposeDifference || fallbackConflict(r.path) || r.path === wideDuration || classLabelDifferences.includes(r.path) || globalBridgeDifferencePaths.includes(r.path) || timeConflict(r.path) || r.path === fallbackRealm || r.path === repeatedMonth || zoneConflict(r.path) || r.path === concatStepPath || r.path === uninitializedDelete || datePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
         r.path === concatLimit || environmentChange(r.path) || keyProfile(r.path) || changedProperty(r.path) ||
-        publicationPath(r.path) || tailPositionPath(r.path) || callTailPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || mathSumProfile(r.path) || regionInfoDifference(r.path) || serviceDifference(r.path) || catalogZoneDifference(r.path) || intlKeywordDifferenceSite(r.path) || unicodeAliasDifference(r.path) || firstDayDifference(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || decoratorProfile(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
+        publicationPath(r.path) || tailPositionPath(r.path) || callTailPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || mathSumProfile(r.path) || regionInfoDifference(r.path) || serviceDifference(r.path) || catalogZoneDifference(r.path) || intlKeywordDifferenceSite(r.path) || intlTagAliasProfile(r.path) === "intlTagAliasYes" || unicodeAliasDifference(r.path) || firstDayDifference(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || decoratorProfile(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
         proxyWithDiagnostics.has(r.path)) continue;
     const name = r.path.split("/").slice(2).join("/");
     assert.match(name, /^(expressions|statements)\/class\/elements\/escaped-(get|set)-field-asi-before-[a-z-]+\.js$/);

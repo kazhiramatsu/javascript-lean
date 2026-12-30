@@ -16,7 +16,8 @@ theorem no_fuel : point (.fixed .gregory) .days 2 2025 (-367) = none := by kerne
 theorem thirteen : point .hebrew .months 2 5784 12 = some (5784,12) := by kernel_rfl
 theorem next : point .hebrew .months 2 5784 13 = some (5785,0) := by kernel_rfl
 theorem previous : point .hebrew .months 2 5785 (-1) = some (5784,12) := by kernel_rfl
-theorem unavailable : point .chinese .months 2 1900 (-1) = none := by kernel_rfl
+theorem prior_month : point .chinese .months 2 1900 (-1) = some (1899,11) := by kernel_rfl
+theorem unavailable : point .chinese .months 2 1899 (-1) = none := by kernel_rfl
 
 end JsProof.Objects.Temporal.Civil.Balance.Control
 

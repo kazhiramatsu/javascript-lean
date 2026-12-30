@@ -1,10 +1,10 @@
 // The unmodified Script runs first. Observe the caught error in an
 // independent realm so that eval itself remains a direct intrinsic call.
 import assert from "node:assert/strict";
-import { pinned } from "./function-checked.mjs";
+import { pinned, scripts } from "./function-checked.mjs";
 
 const prefix = "test/language/literals/regexp/";
-const profiles = new Map(["regExpLine","regExpNameEval","regExpLineTable"].map(p => [p,{flags:[],modes:["sloppy","strict"]}]));
+const profiles = new Map(["regExpLine","regExpNameEval","regExpLineTable","regExpRangeEval"].map(p => [p,{flags:[],modes:["sloppy","strict"]}]));
 const cases = new Map([
   ["7.8.5-1.js","a6be59e7fd42dc2a0120b6feac8da0e2591f6f8a4b248f41213ecaf607a8b8d9"],
   ["S7.8.5_A1.3_T2.js","dd3b70471bac6f4a9394eb0a40fd6fde9fc26092b9b896dead78e7fd3eca3371"],
@@ -34,7 +34,59 @@ cases.set("test/staging/sm/RegExp/7.8.5-01.js",{
   sha256:"27405204de9ff6ee731c75ffffc913d2c7c9641bf1a5c99dde4a11b97425ff43",
   profile:"regExpLineTable",dynamic:true,helper:true,errors:11
 });
-const { verifyEval, requireSource, trace } = pinned(cases,profiles);
+cases.set("test/staging/sm/RegExp/unicode-class-range.js",{
+  sha256:"2fd91c0d87da6fe41f7157f2380dc412efc3caced8120d26630d6842c788f4bf",
+  profile:"regExpRangeEval",dynamic:true,helper:true,errors:18
+});
+const lines = pinned(cases,profiles);
+const raw = new Map([
+  ["unicode-class-raw.js","c363a47e1769b2515f9ad3cd49ca713616a57557979b707d2601410580d009e4",8,8,8],
+  ["unicode-raw.js","711c1413713492c40ae099f23ce855b585c2e32100f00b1a60790360565a13e8",14,24,16],
+].map(([file,sha256,constructs,arrays,nulls])=>["test/staging/sm/RegExp/"+file,
+  {profile:"regExpRawUnits",dynamic:true,sha256,constructs,arrays,nulls}]));
+const units = pinned(raw,new Map([["regExpRawUnits",{
+  flags:[],modes:["sloppy","strict"],includes:["compareArray.js"]
+}]]), new Map([...scripts,["compareArray.js","3330423fe116cd96db70077d194471319ae9767ba1c8e2f73d7c133c5204509d"]]));
+
+function observeUnits(ctx,spec,path) {
+  const intrinsic = ctx.eval, C = ctx.RegExp, seen = new Set();
+  let constructs = 0, arrays = 0, nulls = 0, last;
+  ctx.RegExp = new Proxy(C,{construct(target,args) {
+    constructs++;
+    return Reflect.construct(target,args);
+  }});
+  C.prototype.exec = new Proxy(C.prototype.exec,{apply(fn,self,args) {
+    assert.equal(Object.getPrototypeOf(self),C.prototype,path);
+    assert.ok(!seen.has(self),path);
+    seen.add(self);
+    assert.equal(self.lastIndex,0,path);
+    assert.equal(last,undefined,path);
+    last = Reflect.apply(fn,self,args);
+    assert.equal(self.lastIndex,0,path);
+    return last;
+  }});
+  for (const op of ["compareArray","sameValue"]) {
+    ctx.assert[op] = new Proxy(ctx.assert[op],{apply(fn,self,args) {
+      assert.equal(args[0],last,path);
+      if (op==="compareArray") {
+        assert.equal(Object.getPrototypeOf(last),ctx.Array.prototype,path);
+        assert.notEqual(last,args[1],path);
+        arrays++;
+      } else {
+        assert.equal(last,null,path);
+        nulls++;
+      }
+      last = undefined;
+      return Reflect.apply(fn,self,args);
+    }});
+  }
+  return () => {
+    assert.equal(ctx.eval,intrinsic,path);
+    assert.equal(last,undefined,path);
+    assert.deepEqual([constructs,arrays,nulls,seen.size],
+      [spec.constructs,spec.arrays,spec.nulls,spec.arrays+spec.nulls],path);
+  };
+}
 
 function observe(ctx,spec,path) {
   const caught = new Set();
@@ -68,14 +120,16 @@ function observe(ctx,spec,path) {
 }
 
 export function linePlan(row,profile,source,harness) {
+  const matching = profile === "regExpRawUnits";
+  const {verifyEval,requireSource,trace} = matching ? units : lines;
   assert.equal(verifyEval(row,profile,harness),true,row.path);
-  const spec = cases.get(row.path);
+  const spec = (matching ? raw : cases).get(row.path);
   requireSource(row,spec,source);
   return (ctx,mode) => {
     const intrinsic = ctx.eval;
     return () => {
       assert.equal(ctx.eval,intrinsic,row.path);
-      trace(row,mode,spec,source,other => observe(other,spec,row.path));
+      trace(row,mode,spec,source,other => (matching ? observeUnits : observe)(other,spec,row.path));
     };
   };
 }

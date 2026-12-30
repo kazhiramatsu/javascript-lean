@@ -17,6 +17,7 @@ import Test262StringIterationError
 import Test262KeyedEffects
 import Test262StringIteration
 import Test262KeyedLike
+import Test262StringSearch
 import Test262StringTrimCallable
 import Test262KeyedCombine
 import Test262StringTrimTypes
@@ -238,6 +239,12 @@ private def keyedBrandCandidate (body : String) : Bool :=
     match KeyedBrand.parse ts with
     | some p => p.both
     | none => false
+
+private def searchCandidate (body : String) : Option String := do
+  let .ok ts := StringSearch.lexAll body | none
+  let p ← StringSearch.parse ts
+  guard (StringSearch.check p)
+  return "stringSearch"
 
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
@@ -635,6 +642,9 @@ private def choose (kind header body : String) : Option String :=
     if keyedValidCandidate body then return "keyedValid"
     guard (keyedBrandCandidate body)
     return "keyedBrand"
+  | "stringSearch" :: _ :: _ => do
+    guard (headerOK header)
+    searchCandidate body
   | "stringGuard" :: _ :: _ | "stringExotic" :: _ :: _ | "methodTraits" :: "stringGuard" :: _ :: _ => do
     guard (headerOK header)
     if let .ok ts := StringTrimBox.lexAll body then
@@ -655,6 +665,7 @@ private def choose (kind header body : String) : Option String :=
     if let .ok ts := StringIterationError.lexAll body then
       if let some p := StringIterationError.parse ts then
         if StringIterationError.check p then return "stringIterationError"
+    if kind.startsWith "stringGuard/stringSearch/" then return ← searchCandidate body
     none
   | _ => none
 

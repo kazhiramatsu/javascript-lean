@@ -1,4 +1,4 @@
-# stringSearch · 1–66 of 66
+# stringSearch · 1–67 of 67
 
 [Test262 proof coverage](coverage.md#proved-files) · [Proof profiles](../../test262/README.md#what-lean-proves)
 
@@ -70,3 +70,4 @@
 | [<code>built-ins/String/prototype/startsWith/searchstring-not-found-without-position.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/String/prototype/startsWith/searchstring-not-found-without-position.js) | Normal completion | sloppy, strict |
 | [<code>built-ins/String/prototype/startsWith/this-is-null-throws.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/String/prototype/startsWith/this-is-null-throws.js) | Normal completion | sloppy, strict |
 | [<code>built-ins/String/prototype/startsWith/this-is-undefined-throws.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/String/prototype/startsWith/this-is-undefined-throws.js) | Normal completion | sloppy, strict |
+| [<code>staging/sm/String/15.5.4.7.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/staging/sm/String/15.5.4.7.js) | Normal completion | sloppy, strict |

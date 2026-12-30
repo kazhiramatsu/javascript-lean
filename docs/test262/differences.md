@@ -834,6 +834,24 @@ The conditional proofs require agreement between each service and its advertised
 
 The [upstream time zone check](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Intl/supportedValuesOf/timeZones-include-non-continental.js) expects 26 fixed-offset names and UTC. The runtime omits all 27 from the advertised list of 418 identifiers. The first failing assertion in both modes reports `non-continental timezone Etc/GMT+1 is not supported`.
 
+## Unicode locale key aliases
+
+The [upstream generator](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Locale/constructor-unicode-extension-uvalue-yes.js) visits all 936 keys in the Lean proof. The CLDR 48 alias table shortens `yes` to an implicit `true` for five keys. The first key `aa` falls outside that set. Node.js 25.2.1 drops `yes` and closes the generator on the first assertion in both modes.
+
+The observer checks the generator identity and the error after closing. Its message is `new Intl.Locale("en-u-aa-yes").toString() must be "en-u-aa-yes" Expected SameValue(«"en-u-aa"», «"en-u-aa-yes"») to be true`.
+
+## Intl.Locale keyword values
+
+Lean verifies the complete Scripts. Node.js 25.2.1 preserves the uppercase input `UNKNOWN` for three options and returns the string `true` for two empty extension values. The observer repeats each failure in a fresh realm and checks the earlier successful calls.
+
+| Upstream source | Modes | First Node.js assertion failure |
+| --- | --- | --- |
+| [`calendar/canonicalize-case.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Locale/prototype/calendar/canonicalize-case.js) | sloppy, strict | new Intl.Locale("de", {calendar: "UNKNOWN"}).calendar Expected SameValue(«"UNKNOWN"», «"unknown"») to be true |
+| [`collation/canonicalize-case.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Locale/prototype/collation/canonicalize-case.js) | sloppy, strict | new Intl.Locale("de", {collation: "UNKNOWN"}).collation Expected SameValue(«"UNKNOWN"», «"unknown"») to be true |
+| [`getCollations/preferred-from-unicode-extension-true-empty.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Locale/prototype/getCollations/preferred-from-unicode-extension-true-empty.js) | sloppy, strict | collation with locale "und-u-co" Expected SameValue(«"true"», «""») to be true |
+| [`getNumberingSystems/preferred-from-unicode-extension-true-empty.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Locale/prototype/getNumberingSystems/preferred-from-unicode-extension-true-empty.js) | sloppy, strict | numberingSystem with locale "und-u-nu" Expected SameValue(«"true"», «""») to be true |
+| [`numberingSystem/canonicalize-case.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Locale/prototype/numberingSystem/canonicalize-case.js) | sloppy, strict | new Intl.Locale("de", {numberingSystem: "UNKNOWN"}).numberingSystem Expected SameValue(«"UNKNOWN"», «"unknown"») to be true |
+
 ## First day of the week in Intl.Locale
 
 The certificates check the full table of options and Unicode extension values. Each observation also isolates the first failing comparison in a fresh realm.

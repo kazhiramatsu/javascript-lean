@@ -790,6 +790,19 @@ export function compareAssignments(harness) {
     ["RegExpSearchTrace",4,4,false],
     ["StringIntrinsicCall",4,3,false],
     ["StringProtocolOverride",4,4,false],
+    ["RegExpMatchEvents",4,3,false],
+    ["RegExpArrayWatcher",4,3,false],
+    ["RegExpGroupArgument",4,3,false],
+    ["RegExpDollarSuffix",4,3,false],
+    ["StringSplitInputs",4,3,"true"],
+    ["StringSplitLog",4,3,false],
+    ["StringUnusedFlags",4,3,false],
+    ["StringLookahead",4,3,false],
+    ["StringSearchUnits",4,3,false],
+    ["StringSpaceTrim",4,3,false],
+    ["RegExpNewTarget",4,3,false],
+    ["RegExpRangeEval",4,3,"eval"],
+    ["RegExpRawUnits",5,3,"evalArray"],
     ["DescriptorDiagnostic",2,2,"properties"],
   ]) {
     for (const [suffix, total, valid, include = helper] of [
@@ -798,7 +811,7 @@ export function compareAssignments(harness) {
       if (!total) continue;
       const file = "Test262" + group + suffix;
       const src = readFileSync(new URL("../tests/" + file + ".lean", import.meta.url), "utf8");
-      const examples = group === "RegExpSearchTrace"
+      const examples = ["RegExpSearchTrace","RegExpMatchEvents","RegExpArrayWatcher"].includes(group)
         ? stagedControls(src,total,file)
         : [...src.matchAll(/theorem (\w+) : checked r#"((?:(?!"#)[\s\S])*)"# = some (true|false) := by kernel_rfl/g)];
       assert.equal(examples.length, total, file);
@@ -821,7 +834,7 @@ export function compareAssignments(harness) {
         verifyResizeHelpers({path:id, harness:helpers}, harness, compare === "viewArray");
       }
       const codeGeneration = {
-        strings: resize || ["eval","evalProperties","statementEval","emptyFunction"].includes(compare), wasm: false,
+        strings: resize || ["eval","evalArray","evalProperties","statementEval","emptyFunction"].includes(compare), wasm: false,
       };
       const ctx = asyncCall ? createContext({
         print: value => prints.push(value),
@@ -830,7 +843,7 @@ export function compareAssignments(harness) {
       const checkPrint = compare === "storePrint" ? arrayPrintHost(ctx) : undefined;
       const checkRealms = compare === "realm" ? factoryHost(ctx, 1) : undefined;
       if (compare === "async" || asyncCall) helpers.push("doneprintHandle.js");
-      if (compare === "true" || compare === "emptyFunction") helpers.push("compareArray.js");
+      if (compare === "true" || compare === "evalArray" || compare === "emptyFunction") helpers.push("compareArray.js");
       if (compare === "regexp") helpers.push("regExpUtils.js");
       if (compare === "iteratorPair") helpers.push("compareArray.js", "compareIterator.js");
       if (compare === "iterator") helpers.push("compareArray.js", "compareIterator.js", "regExpUtils.js");

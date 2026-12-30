@@ -19,6 +19,9 @@ import { ermSuppressedMetadata, monitorErmSuppressed } from "./erm-suppressed.mj
 import { ermFlowMetadata, monitorErmFlow } from "./erm-flow.mjs";
 import { ermLoopMetadata, monitorErmLoop } from "./erm-loop.mjs";
 import { ermYieldMetadata, monitorErmYield } from "./erm-yield.mjs";
+import { harnessDoneMetadata, monitorHarnessDone } from "./harness-done.mjs";
+import { harnessThrowMetadata, monitorHarnessThrow, throwRealm } from "./harness-throw.mjs";
+import { harnessWaitMetadata, monitorHarnessWait } from "./harness-wait.mjs";
 import { ermDiscardMetadata, monitorErmDiscard } from "./erm-discard.mjs";
 import { asyncSumMetadata, monitorAsyncSum } from "./async-sum.mjs";
 import { asyncAtomicDeadlineMetadata, monitorAsyncAtomicDeadline } from "./async-atomic-deadline.mjs";
@@ -95,8 +98,11 @@ export function observeAsync(cases, harness) {
     const ermFlow = ermFlowMetadata(row,profile,source);
     const ermLoop = ermLoopMetadata(row,profile,source);
     const ermYield = ermYieldMetadata(row,profile,source);
+    const harnessDone = harnessDoneMetadata(row,profile,source,harness);
+    const harnessThrow = harnessThrowMetadata(row,profile,source,harness);
+    const harnessWait = harnessWaitMetadata(row,profile,source,harness);
     const ermDiscard = ermDiscardMetadata(row,profile,source);
-    assert.ok(ermDiscard || ermYield || ermLoop || ermFlow || ermOrder || resourceEffect || using || constructorProbe || tryArgs || fromAsync || row.includes.length === 0 ||
+    assert.ok(harnessWait || harnessThrow || harnessDone || ermDiscard || ermYield || ermLoop || ermFlow || ermOrder || resourceEffect || using || constructorProbe || tryArgs || fromAsync || row.includes.length === 0 ||
       (row.includes.length === 1 && extras.includes(row.includes[0])) ||
       compareAndSequence(row.includes), row.path);
     assert.deepEqual(row.harness, [...helpers, ...row.includes], row.path);
@@ -145,6 +151,9 @@ export function observeAsync(cases, harness) {
       ermFlow,
       ermLoop,
       ermYield,
+      harnessDone,
+      harnessThrow,
+      harnessWait,
       ermDiscard,
       sum: asyncSumMetadata(row,profile,source),
       awaitReaction: asyncAwaitReactionMetadata(row,profile,source),
@@ -299,6 +308,7 @@ async function drain(test, mode, init, inspect = false) {
   });
   if (test.directEval) assert.equal("arguments" in ctx, false, test.path);
   for (const script of init) script.runInContext(ctx, { timeout: 1000 });
+  const foreignType = test.harnessThrow?.kind === "foreign" ? throwRealm(ctx,test.path) : null;
   const label = test.path + " (" + mode + ")";
   const check = test.fromAsync || test.dispose || test.resources || test.using
     ? completionMonitor(ctx,label,false,undefined,false,true,test.doneArity)
@@ -316,6 +326,9 @@ async function drain(test, mode, init, inspect = false) {
     : test.ermFlow ? completionMonitor(ctx,label,false,test.ermFlow.probes,true,true,0)
     : test.ermLoop ? completionMonitor(ctx,label,false,test.ermLoop.probes,true,true,0)
     : test.ermYield ? completionMonitor(ctx,label,false,test.ermYield.probes,true,true,0)
+    : test.harnessDone ? completionMonitor(ctx,label,false,test.harnessDone.probes,true,true,1)
+    : test.harnessThrow ? completionMonitor(ctx,label,false,test.harnessThrow.probes,true,true,0)
+    : test.harnessWait ? completionMonitor(ctx,label,false,test.harnessWait.probes,true,true,1)
     : test.ermDiscard ? completionMonitor(ctx,label,false,test.ermDiscard.probes,true,true,0)
     : test.sum ? completionMonitor(ctx,label,false,test.sum.probes,true,true,0)
     : test.awaitReaction ? completionMonitor(ctx,label,false,test.awaitReaction.probes,true,true,0)
@@ -366,6 +379,9 @@ async function drain(test, mode, init, inspect = false) {
   const verifyErmFlow = inspect && test.ermFlow ? monitorErmFlow(ctx,test.path) : null;
   const verifyErmLoop = inspect && test.ermLoop ? monitorErmLoop(ctx,test.path) : null;
   const verifyErmYield = inspect && test.ermYield ? monitorErmYield(ctx,test.path) : null;
+  const verifyHarnessDone = inspect && test.harnessDone ? monitorHarnessDone(ctx,test.path,test.harnessDone) : null;
+  const verifyHarnessThrow = inspect && test.harnessThrow ? monitorHarnessThrow(ctx,test.path,test.harnessThrow) : null;
+  const verifyHarnessWait = inspect && test.harnessWait ? monitorHarnessWait(ctx,test.path,test.harnessWait) : null;
   const verifyErmDiscard = inspect && test.ermDiscard ? monitorErmDiscard(ctx,test.path) : null;
   const verifySum = inspect && test.sum ? monitorAsyncSum(ctx,test.path) : null;
   const verifyAwaitReaction = inspect && test.awaitReaction ? monitorAsyncAwaitReaction(ctx,test.path) : null;
@@ -394,6 +410,10 @@ async function drain(test, mode, init, inspect = false) {
   verifyErmFlow?.(result);
   verifyErmLoop?.(result);
   verifyErmYield?.(result);
+  verifyHarnessDone?.(result);
+  const ctor = foreignType?.();
+  verifyHarnessThrow?.(result,ctor);
+  verifyHarnessWait?.(result);
   verifyErmDiscard?.(result);
   verifySum?.(result);
   verifyAwaitReaction?.(result);
@@ -440,7 +460,7 @@ if (process.argv[1] === entry) {
     try {
       await drain(test, mode, init);
       pass = "inspection";
-      if (test.classSuper || test.awaitOrder || test.awaitReaction || test.ermClosed || test.ermOrder || test.ermState || test.ermFailure || test.ermAbrupt || test.ermSuppressed || test.ermFlow || test.ermLoop || test.ermYield || test.ermDiscard || test.sum || test.targetUnary || test.using || test.resources || test.dispose || test.fromAsync || test.resourceEffect || test.atomicImmediate || test.atomicNotify || test.atomicDeadline) await drain(test, mode, init, true);
+      if (test.harnessWait || test.harnessThrow || test.harnessDone || test.classSuper || test.awaitOrder || test.awaitReaction || test.ermClosed || test.ermOrder || test.ermState || test.ermFailure || test.ermAbrupt || test.ermSuppressed || test.ermFlow || test.ermLoop || test.ermYield || test.ermDiscard || test.sum || test.targetUnary || test.using || test.resources || test.dispose || test.fromAsync || test.resourceEffect || test.atomicImmediate || test.atomicNotify || test.atomicDeadline) await drain(test, mode, init, true);
     } catch (error) {
       console.error("Failed async Script",test.path,mode,pass);
       throw error;

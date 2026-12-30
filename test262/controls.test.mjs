@@ -9,6 +9,7 @@ import { fallbackRealm, intlFallbackMetadata } from "./intl-fallback.mjs";
 import { repeatedMonth, validateRepeatedMonth } from "./temporal-repeated-month.mjs";
 import { validateZoneConflict, zoneConflict, zoneConflictFiles } from "./temporal-zone-conflict.mjs";
 import { timeConflict, validateTimeConflict } from "./temporal-time-designator.mjs";
+import { fallbackFailure, fallbackFiles } from "./temporal-calendar-fallback.mjs";
 import { wideDuration, wideFailure } from "./temporal-duration-limit.mjs";
 import { temporalMetadata, observeTemporal } from "./temporal.mjs";
 import { cyclePath, cycleProfile, cycleTargets } from "./import-cycle.mjs";
@@ -36,9 +37,11 @@ import { compileProfile, constructorScript } from "./constructor-scripts.mjs";
 import { graph, outcomeGraph } from "./graph.mjs";
 import { differences, explorer, historyTable, moduleTable, sourcePages } from "./publish.mjs";
 
-test("the RegExp escape table cannot run with a changed host or script", () => {
-  const profile = "regExpLineTable", path = "test/staging/sm/RegExp/7.8.5-01.js";
-  const row = {path,sha256:"27405204de9ff6ee731c75ffffc913d2c7c9641bf1a5c99dde4a11b97425ff43",
+for (const [profile,file,digest] of [
+  ["regExpLineTable","7.8.5-01.js","27405204de9ff6ee731c75ffffc913d2c7c9641bf1a5c99dde4a11b97425ff43"],
+  ["regExpRangeEval","unicode-class-range.js","2fd91c0d87da6fe41f7157f2380dc412efc3caced8120d26630d6842c788f4bf"],
+]) test(`${profile} cannot run with a changed host or script`, () => {
+  const row = {path:"test/staging/sm/RegExp/"+file,sha256:digest,
     features:[],flags:[],includes:[],harness:["assert.js","sta.js"],
     modes:["sloppy","strict"],phase:"positive",type:null};
   route(row,profile);
@@ -47,6 +50,19 @@ test("the RegExp escape table cannot run with a changed host or script", () => {
   assert.throws(()=>linePlan({...row,sha256:sha256("")},profile,"",fake),{name:"AssertionError"});
   assert.throws(()=>linePlan({...row,harness:[]},profile,"",fake),{name:"AssertionError"});
   assert.throws(()=>route({...row,features:["Reflect"]},profile));
+});
+
+test("raw Unicode matching requires its exact source and comparison harness", () => {
+  const profile = "regExpRawUnits", path = "test/staging/sm/RegExp/unicode-raw.js";
+  const row = {path,sha256:"711c1413713492c40ae099f23ce855b585c2e32100f00b1a60790360565a13e8",
+    features:[],flags:[],includes:["compareArray.js"],harness:["assert.js","sta.js","compareArray.js"],
+    modes:["sloppy","strict"],phase:"positive",type:null};
+  route(row,profile);
+  const fake = new Map(row.harness.map(name=>[name,""]));
+  for (const changes of [{},{sha256:sha256("")},{modes:["strict"]},{includes:[]},
+    {path:path.replace("-raw","-class-raw")},{harness:["assert.js","sta.js"]}])
+    assert.throws(()=>linePlan({...row,...changes},profile,"",fake),{name:"AssertionError"});
+  assert.throws(()=>route({...row,features:["RegExp.escape"]},profile));
 });
 
 test("property probes pin the key, features, modes and ordered helpers", () => {
@@ -71,6 +87,18 @@ test("array assertion clients require compareArray.js and the exact feature set"
     {harness:["assert.js","sta.js"]},{includes:[]},{path:"test/harness/compare-array-symbol.js"}])
     assert.throws(()=>route({...row,...change},profile));
   assert.throws(()=>observe({row,source:"assert.compareArray([],[]);",profile},new Map()));
+});
+
+test("structural self-tests bind the specific helper, feature and source", () => {
+  const profile = "harnessDeep", path = "test/harness/deepEqual-primitives-bigint.js";
+  const row = {path,sha256:"a4b8440bb5b7b3cffac654d12b648684e3bbf48e86929602b8e8b435bcaff43f",
+    features:["BigInt"],flags:[],includes:["deepEqual.js"],harness:["assert.js","sta.js","deepEqual.js"],
+    modes:["sloppy","strict"],phase:"positive",type:null};
+  route(row,profile);
+  for (const change of [{sha256:""},{modes:["strict"]},{features:[]},{flags:["async"]},
+    {harness:["sta.js","assert.js","deepEqual.js"]},{includes:["compareArray.js"]}])
+    assert.throws(()=>route({...row,...change},profile));
+  assert.throws(()=>observe({row,source:"assert.deepEqual(0,0);",profile},new Map()));
 });
 
 test("harness self-tests bind both helpers, the original and the required modes", () => {
@@ -2179,6 +2207,41 @@ test("time disambiguation proofs cannot enter ordinary Temporal credit", () => {
   assert.deepEqual(summary.divergences,{files:1,variants:2});
   assert.equal(summary.totals.proved + summary.temporal.files,0);
   assert.equal(differences(summary,rows).split(item.path).length,2);
+});
+
+test("a successful calendar annotation cannot receive credit for the rejecting bag", () => {
+  const profile = "temporalCalendarFallback";
+  const digests = new Map([
+    ["test/intl402/Temporal/PlainDate/from/islamic.js","963e01addf59301fb805eecc3c23608f9b460bf9bb8908fa36db9e99835efaa6"],
+    ["test/intl402/Temporal/PlainDateTime/from/islamic.js","57f0857eb36ab5e20579679d59c1b65cf9795aed1c1bf7543f7d749e78327306"],
+    ["test/intl402/Temporal/PlainMonthDay/from/islamic.js","97567e02b48647eabb4345827c5569558b9d4c9cc6fba62dcb9da09782d67007"],
+    ["test/intl402/Temporal/PlainYearMonth/from/islamic.js","3bea8ece2d4d01d7dd2c3b79046a4c0239179a9427241856ee657d53912d48e2"],
+    ["test/intl402/Temporal/ZonedDateTime/from/islamic.js","378390b97021a13eba315e91f28e684a90ec956a7e4a65157ea8a337be4d1a27"],
+  ]);
+  const files = new Map([...digests].map(([path,sha256])=>[path,{...row,path,sha256,section:"intl402",
+    phase:"positive",type:null,flags:[],features:["Temporal","Intl.Era-monthcode"],
+    modes:["sloppy","strict"],includes:[],harness:["assert.js","sta.js"]}]));
+  const inventory = {...corpus,files,read:()=>""};
+  const group = {profile,phase:"positive",expected:null,observed:"Test262Error",
+    message:fallbackFailure,files:[...files.keys()]};
+  assert.deepEqual(fallbackFiles,group.files);
+  const manifest = {revision:pin.revision,node:process.version,groups:[group]};
+  const disputed = disagreements(inventory,[],manifest);
+  assert.equal(disputed.length,5);
+  const {row:item} = disputed[0];
+  for (const change of [{features:["Temporal"]},{modes:["strict"]},{sha256:"a".repeat(64)}])
+    assert.throws(()=>route({...item,...change},profile));
+  for (const change of [{files:fallbackFiles.slice(1)},{message:"failure"},{observed:"TypeError"}])
+    assert.throws(()=>disagreements(inventory,[],{...manifest,groups:[{...group,...change}]}));
+  assert.throws(()=>disagreements(inventory,disputed,manifest));
+  assert.throws(()=>observeTemporal(disputed,new Map()));
+  const receipts = disputed.map(({row:r})=>({...proof,path:r.path,sha256:r.sha256,modes:r.modes,profile}));
+  assert.throws(()=>coverage(inventory,receipts),/unexpected calendar fallback credit/);
+  const {summary,rows} = coverage(inventory,[],receipts);
+  assert.deepEqual(summary.divergences,{files:5,variants:10});
+  assert.equal(summary.totals.proved + summary.temporal.files,0);
+  const report = differences(summary,rows);
+  for (const path of fallbackFiles) assert.equal(report.split(path).length,2);
 });
 
 test("a wide Temporal day count needs the pinned failure and stays outside credit", () => {

@@ -64,7 +64,7 @@ theorem missingLeap : checked (lunarText "2024" "[]" "timeZone:'UTC',calendar") 
     false := by kernel_rfl
 theorem lunarUnobserved : checked (lunarText "2023" "[2023]" "timeZone:'UTC',calendar") :=
   by kernel_rfl
-theorem unlisted : check ⟨.lunar .dangi false,1899,1900,.date,.months,.literal 12⟩ = false :=
+theorem unlisted : check ⟨.lunar .dangi false,1898,1899,.date,.months,.literal 12⟩ = false :=
   by kernel_rfl
 theorem lastRow : check ⟨.lunar .chinese false,2100,2101,.date,.leap,.includes []⟩ = false :=
   by kernel_rfl

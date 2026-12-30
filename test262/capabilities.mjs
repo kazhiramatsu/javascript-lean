@@ -120,6 +120,27 @@ const source = `
     }
     return values.size === 6;
   }
+  // A calendar listed by Intl can still be unavailable to Temporal.
+  // Check the two argument paths independently of supportedValuesOf.
+  const calendarPaths = new Script(\`(() => {
+    if (typeof Temporal !== "object") return null;
+    const families = ["PlainDate","PlainDateTime","PlainMonthDay","PlainYearMonth","ZonedDateTime"];
+    return ["islamic","islamic-rgsa"].map(calendar => {
+      const inputs = families.map(name => {
+        const zone = name === "ZonedDateTime";
+        const fields = {year:1500,month:1,day:1,calendar};
+        if (zone && calendar === "islamic-rgsa") fields.timeZone="UTC";
+        if (name === "PlainMonthDay" && calendar === "islamic-rgsa") delete fields.year;
+        if (name === "PlainYearMonth" && calendar === "islamic-rgsa") delete fields.day;
+        const date = "1500-01-01" + (zone ? "T00:00:00Z[UTC]" : "");
+        return [name,...[fields,date+"[u-ca="+calendar+"]"].map(arg => {
+          try { return Temporal[name].from(arg).calendarId; }
+          catch (e) { return e.constructor.name; }
+        })];
+      });
+      return {calendar,inputs};
+    });
+  })()\`).runInContext(context);
   const temporalIsolation = temporal && { hostFirst:fresh(true), scriptFirst:fresh(false) };
   const iterator = new Script(\`
     typeof Iterator !== "function" ? null : {
@@ -276,6 +297,11 @@ const source = `
         enumerable:d.enumerable, configurable:d.configurable, brandError};
     })
   \`).runInContext(context);
+  const aliasSpellings = new Script(\`["und-u-tz-est","und-u-rg-lud","und-LU-u-sd-lud","und-u-ka-yes"]
+    .map(id => {
+      try { return [id,Intl.getCanonicalLocales(id)[0],new Intl.Locale(id).toString()]; }
+      catch (e) { return [id,e.constructor.name]; }
+    })\`).runInContext(context);
   const localeInfo = new Script(\`
     ["getCalendars","getHourCycles","getWeekInfo","getTextInfo","getCollations","getNumberingSystems","getTimeZones"].map(name => {
       const d = Object.getOwnPropertyDescriptor(Intl.Locale.prototype,name);
@@ -439,7 +465,7 @@ const source = `
         stack:shape(d), ownStack:shape(own) };
     })()\`).runInContext(context),
     unicode:process.versions.unicode, emoji17:(${emojiProperties.toString()})(),
-    calls, temporalIsolation, overlappingSlice, iterator, substitutions, regExpPairs, regExpSets, argumentIterators, localeProperties, localeInfo, calendars, node: process.versions.node, v8: process.versions.v8, temporal, module: parses("export {};"),
+    calls, temporalIsolation, calendarPaths, overlappingSlice, iterator, substitutions, regExpPairs, regExpSets, argumentIterators, localeProperties, localeInfo, aliasSpellings, calendars, node: process.versions.node, v8: process.versions.v8, temporal, module: parses("export {};"),
     deferred: parses('import defer * as ns from "./dep.js";'),
     source: parses('import source value from "./dep.js";')
     }));
