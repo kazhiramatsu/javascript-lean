@@ -1493,6 +1493,7 @@ def regularExpressionsAndScopes:
   and .profiles.smTargetDefaults.files >= 1 and .profiles.smTargetDefaults.variants == 2 * .profiles.smTargetDefaults.files
   and .profiles.smTargetRealm.files >= 1 and .profiles.smTargetRealm.variants == 2 * .profiles.smTargetRealm.files
   and .profiles.smArrayTarget.files >= 1 and .profiles.smArrayTarget.variants == 2 * .profiles.smArrayTarget.files
+  and .profiles.smArraySubclass.files >= 1 and .profiles.smArraySubclass.variants == 2 * .profiles.smArraySubclass.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -1834,6 +1835,7 @@ def functionsAndEnvironments:
   and .profiles.intlSegmentOptions.files >= 1 and .profiles.intlSegmentOptions.variants == 2 * .profiles.intlSegmentOptions.files
   and .profiles.intlSegmentString.files >= 1 and .profiles.intlSegmentString.variants == 2 * .profiles.intlSegmentString.files
   and .profiles.intlPluralSpecial.files >= 1 and .profiles.intlPluralSpecial.variants == 2 * .profiles.intlPluralSpecial.files
+  and .profiles.intlPluralText.files >= 2 and .profiles.intlPluralText.variants == 2 * .profiles.intlPluralText.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files
