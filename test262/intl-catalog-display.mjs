@@ -24,7 +24,34 @@ const paths=new Map([
 ]);
 
 export const catalogZoneDifference = path => paths.get(path)?.key === "timeZone";
-export const catalogDisplaySite = path => paths.has(path) && !catalogZoneDifference(path);
+export const catalogDisplaySite = path => paths.get(path)?.key === "calendar";
+export const serviceDifference = path => ["currency","collation"].includes(paths.get(path)?.key);
+export const serviceProfile = profile => profile==="intlCatalogDisplay" || profile==="intlCatalogDisplayCollation";
+
+export function serviceMessage(path) {
+  assert.ok(serviceDifference(path),path);
+  return plan(path).key==="currency"
+    ? "ADP supported but not returned by supportedValuesOf"
+    : "pinyin is supported by Collator";
+}
+
+function expectFirst(ctx,script,path) {
+  const proto=ctx.Test262Error.prototype;
+  assert.throws(()=>script.runInContext(ctx,{timeout:4100}),
+    e=>Object.getPrototypeOf(e)===proto && e.message===serviceMessage(path),path);
+}
+
+// Observe the original Script before installing any probes. The replay
+// requires the complete prefix through the failing membership or locale
+// search and the very same exception in a second realm.
+export function observeCatalogDifference(row,profile,script,fresh) {
+  catalogDisplayMetadata(row,profile);
+  assert.ok(serviceDifference(row.path),row.path);
+  expectFirst(fresh(),script,row.path);
+  const traced=traceIntlCatalogDisplay(fresh(),script,row.path);
+  assert.equal(traced.failure,serviceMessage(row.path),row.path);
+  return 1;
+}
 
 function plan(path) {
   const p=paths.get(path);
@@ -62,7 +89,7 @@ export function inventory(ctx,path,actual) {
 
 export function preflightIntlCatalogDisplay(ctx,path) {
   const {key}=plan(path);
-  assert.notEqual(key,"timeZone",path);
+  assert.equal(key,"calendar",path);
   return inventory(ctx,path,ctx.Intl.supportedValuesOf(key)).length;
 }
 
@@ -77,7 +104,7 @@ export function traceIntlCatalogDisplay(ctx,script,path) {
   const xs=inventory(ctx,path,reference), domain=new Set(xs);
   const entries=[], coverage=new Map(), switches=[];
   const undo=[], instances=new Set(), records=new Set();
-  let list,receiver,sample=0,check,cursor=0,probe=0,constructed=false;
+  let failure,list,receiver,sample=0,check,cursor=0,probe=0,constructed=false;
   let rounds=0,locale=0,visits=0,includes=0;
   function patch(object,field,hooks) {
     const d=Object.getOwnPropertyDescriptor(object,field);
@@ -88,10 +115,18 @@ export function traceIntlCatalogDisplay(ctx,script,path) {
   function finish(x,found) {
     assert.equal(typeof found,"boolean",path);
     const second=cursor>=xs.length;
-    if(!second) assert.ok(found,path+": missing "+x);
+    assert.ok(!failure,path);
+    const gap=grid && second && x==="ADP";
+    if(!second && collation && x==="pinyin") {
+      assert.equal(found,false,path);
+      failure=serviceMessage(path);
+    } else if(!second) assert.ok(found,path+": missing "+x);
     if(second && (grid || collation || !found)) {
-      assert.equal(domain.has(x),found,path+": "+x);
-      check={x,found};
+      if(gap) {
+        assert.equal(found,true,path);
+        assert.equal(domain.has(x),false,path);
+      } else assert.equal(domain.has(x),found,path+": "+x);
+      check={x,found:gap?false:found,gap};
     }
     if(coverage.has(x)) assert.equal(coverage.get(x),found,path+": inconsistent "+x);
     coverage.set(x,found);
@@ -117,6 +152,7 @@ export function traceIntlCatalogDisplay(ctx,script,path) {
         assert.ok(check,path);
         assert.deepEqual(Array.from(args),[check.x],path);
         assert.equal(r,check.found,path+": "+check.x);
+        if(check.gap) failure=serviceMessage(path);
         check=undefined;
         includes++;
         return r;
@@ -221,19 +257,40 @@ export function traceIntlCatalogDisplay(ctx,script,path) {
         }
       });
     }
-    assert.equal(script.runInContext(ctx,{timeout:4100}),undefined,path);
+    if(grid || collation) expectFirst(ctx,script,path);
+    else assert.equal(script.runInContext(ctx,{timeout:4100}),undefined,path);
     assert.ok(list && !check && locale===0,path);
     assert.deepEqual(Array.from(list),xs,path);
-    const extra=grid?17576:collation?19:18;
+    if(grid || collation) {
+      assert.equal(failure,serviceMessage(path),path);
+      if(grid) {
+        // AAA through ADP, inclusive.
+        assert.equal(xs.length,162,path);
+        assert.equal(probe,3*26+16,path);
+        assert.equal(includes,probe,path);
+        assert.equal(cursor,xs.length+probe,path);
+        assert.equal(rounds,1,path);
+      } else {
+        assert.equal(xs.length,12,path);
+        assert.equal(xs.indexOf("pinyin"),6,path);
+        assert.equal(cursor,7,path);
+        assert.equal(sample,0,path);
+        assert.equal(includes,0,path);
+        assert.equal(switches.length,cursor,path);
+        assert.equal(switches.at(-1),-1,path);
+        assert.equal(records.size,rounds,path);
+        assert.equal(instances.size,rounds,path);
+        assert.equal(rounds,switches.slice(0,-1).reduce((a,b)=>a+b,locales.length),path);
+        assert.ok(!receiver,path);
+      }
+      assert.equal(visits,cursor,path);
+      return {advertised:xs.length,visits,includes,constructors:rounds,failure};
+    }
+    const extra=18;
     assert.equal(grid?probe:sample,extra,path);
     assert.equal(cursor,xs.length+extra,path);
     assert.equal(visits,cursor,path);
-    if(collation) {
-      assert.ok(!receiver,path);
-      assert.equal(switches.length,visits,path);
-      assert.equal(records.size,rounds,path);
-    } else assert.equal(rounds,1,path);
-    if(collation || grid) assert.equal(includes,extra,path);
+    assert.equal(rounds,1,path);
     return {advertised:xs.length,extra,visits,includes,constructors:rounds};
   } finally {
     for(const reset of undo) reset();

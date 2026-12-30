@@ -51,7 +51,7 @@ import { mathSumProfile, mathSumObservation } from "./math-sum.mjs";
 import { sumPath, sumObservation } from "./sum-precise.mjs";
 import { variantPath, variantField, variantBrandPath } from "./intl-variants.mjs";
 import { regionInfoDifference, intlRegionMessage } from "./intl-region.mjs";
-import { catalogZoneDifference } from "./intl-catalog-display.mjs";
+import { serviceDifference, serviceMessage, catalogZoneDifference } from "./intl-catalog-display.mjs";
 import { catalogZoneMessage } from "./intl-catalog-zone-difference.mjs";
 import { firstDayDifference, firstDayMessage } from "./intl-firstday-difference.mjs";
 import { regExpSetFoldPath, regExpSetFoldMessage } from "./regexp-set-fold.mjs";
@@ -903,6 +903,19 @@ export function differences(summary, rows) {
         r.modes.join(", ") + " | " + intlRegionMessage(r.path) + " |");
     }
   }
+  const serviceGaps = normal.filter(r => serviceDifference(r.path));
+  if (serviceGaps.length) {
+    lines.push("", "## Advertised and usable identifiers", "",
+      "The conditional proofs require agreement between each service and its advertised catalog. " +
+      "The kernel also proves how a missing currency or an exhausted locale search violates that condition.", "");
+    for (const r of serviceGaps) {
+      const detail = r.profile === "intlCatalogDisplay"
+        ? "All 162 listed currencies have names. The 94th uppercase code, ADP, has an English display name but is absent from the list."
+        : "The seventh advertised collation, pinyin, is selected by none of the ten tested locales.";
+      lines.push("- [`" + r.path.split("/").at(-1) + "`](" + link + r.path + ") " + detail +
+        " Both Script modes stop at `" + serviceMessage(r.path) + "`.");
+    }
+  }
   const nonContinental = normal.filter(r => catalogZoneDifference(r.path));
   for (const r of nonContinental) {
     lines.push("", "## Non-continental time zone identifiers", "",
@@ -975,7 +988,7 @@ export function differences(summary, rows) {
     if (stackAccessProfile(r.path) || typedImmutableUint8Profile(r.path) || uint8LimitDifference(r.path) || r.path === emptySharedPath || r.path === atomicLockFreePath || r.path === annexNestedPath || exportedResource(r.path) || atomicCapturedProfile(r.path) || atomicRevalidateDifference(r.path) || withResizeDifference(r.path) || deferredCallPath(r.path) || r.path === bindingPath || r.path === typedPath ||
         r.path === shadowOrdinaryPath || r.path === shadowExportPath || r.path === usingConstantDifference || r.path === disposeDifference || r.path === wideDuration || classLabelDifferences.includes(r.path) || globalBridgeDifferencePaths.includes(r.path) || timeConflict(r.path) || r.path === fallbackRealm || r.path === repeatedMonth || zoneConflict(r.path) || r.path === concatStepPath || r.path === uninitializedDelete || datePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
         r.path === concatLimit || environmentChange(r.path) || keyProfile(r.path) || changedProperty(r.path) ||
-        publicationPath(r.path) || tailPositionPath(r.path) || callTailPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || mathSumProfile(r.path) || regionInfoDifference(r.path) || catalogZoneDifference(r.path) || firstDayDifference(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || decoratorProfile(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
+        publicationPath(r.path) || tailPositionPath(r.path) || callTailPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || mathSumProfile(r.path) || regionInfoDifference(r.path) || serviceDifference(r.path) || catalogZoneDifference(r.path) || firstDayDifference(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || decoratorProfile(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
         proxyWithDiagnostics.has(r.path)) continue;
     const name = r.path.split("/").slice(2).join("/");
     assert.match(name, /^(expressions|statements)\/class\/elements\/escaped-(get|set)-field-asi-before-[a-z-]+\.js$/);

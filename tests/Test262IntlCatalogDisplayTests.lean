@@ -47,5 +47,14 @@ example : header "for(let x=0x41;x <= 0x5A; ++y){" = false := by kernel_rfl
 example : header "for(let x=0x41;x <= 0x5A; + +x){" = false := by kernel_rfl
 example : verify .currency .calendar = false := rfl
 example : verify .collation .collation = true := rfl
+example : ¬ Probe [] (fun _ => some (ascii "visible")) 65 68 80 :=
+  (missingName (xs:=[]) (f:=fun _ => some (ascii "visible")) (i:=65) (j:=68) (k:=80)
+    (name:=ascii "visible") (by decide) rfl (by decide)).1
+example : Tried data (ascii "pinyin") locales false locales :=
+  (missingSort (d:=data) (xs:=[ascii "pinyin"]) (x:=ascii "pinyin")
+    (.head _) (fun _ _ => by decide +revert)).1
+
+#print axioms JsProof.Test262.IntlCatalogDisplay.missingName
+#print axioms JsProof.Test262.IntlCatalogDisplay.missingSort
 #print axioms JsProof.Test262.IntlCatalogDisplay.passBoth
 end JsProof.Test262.IntlCatalogDisplay.Checks

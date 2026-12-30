@@ -9,7 +9,7 @@ import { classLabelDifferences, validateClassLabelDifference } from "./class-lab
 import { globalBridgeDifferencePaths, validateGlobalBridgeDifference } from "./global-bridge-difference.mjs";
 import { numeralSite, numeralMetadata } from "./intl-numeral.mjs";
 import { catalogNumbers } from "./intl-catalog-numbers.mjs";
-import { catalogDisplayMetadata, catalogDisplaySite, catalogZoneDifference } from "./intl-catalog-display.mjs";
+import { serviceProfile, serviceDifference, catalogDisplayMetadata, catalogDisplaySite, catalogZoneDifference } from "./intl-catalog-display.mjs";
 import { catalogEntrySite, catalogEntryMetadata } from "./intl-catalog-entry.mjs";
 import { catalogShapeSite, catalogShapeMetadata } from "./intl-catalog-shape.mjs";
 import { intlSnapshotSite, intlSnapshotMetadata } from "./intl-snapshot.mjs";
@@ -225,6 +225,9 @@ export function differenceMetadata(row,profile) {
     validateTemplateTail(row,profile);
   } else if (profile === "editionMetadata" || profile === "methodConstructors") {
     validateSum(row,profile);
+  } else if (serviceProfile(profile)) {
+    assert.ok(serviceDifference(row.path),row.path);
+    catalogDisplayMetadata(row,profile);
   } else if (profile === "intlCatalogDisplayZone") {
     assert.ok(catalogZoneDifference(row.path),row.path);
     catalogDisplayMetadata(row,profile);
@@ -259,7 +262,7 @@ const measuredProfiles = [
   [availabilityProfile, ["intlAvailable","intlAvailableHelper","intlSupportedShape","intlSupportedSpecific"],
     availabilityMetadata, "localeAvailability"],
   [numeralSite, ["intlNumeral"], numeralMetadata, "numeralData"],
-  [catalogDisplaySite, ["intlCatalogDisplay","intlCatalogDisplayHelper","intlCatalogDisplayCollation"], catalogDisplayMetadata, "catalogData"],
+  [catalogDisplaySite, ["intlCatalogDisplayHelper"], catalogDisplayMetadata, "catalogData"],
   [catalogEntrySite, ["intlCatalogEntry","intlCatalogEntryHelper"], catalogEntryMetadata, "catalogData"],
   [catalogShapeSite, ["intlCatalogShape","intlCatalogShapeHelper"], catalogShapeMetadata, "catalogData"],
   [intlSnapshotSite, ["intlSnapshot","intlSnapshotProperty"], intlSnapshotMetadata,
@@ -287,7 +290,8 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
       assert.ok(separate.includes(proof),"reserved decorator disagreement " + row.path);
       validateDecorator(row,proof.profile);
     }
-    if (catalogZoneDifference(row.path) || proof.profile === "intlCatalogDisplayZone") {
+    if (serviceDifference(row.path) || serviceProfile(proof.profile) ||
+        catalogZoneDifference(row.path) || proof.profile === "intlCatalogDisplayZone") {
       assert.ok(separate.includes(proof),"reserved catalog disagreement " + row.path);
       catalogDisplayMetadata(row,proof.profile);
     }

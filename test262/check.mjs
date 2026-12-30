@@ -53,6 +53,8 @@ import { generatorResourceMetadata, generatorResourceSite } from "./generator-re
 import { usingConstantDifference, usingConstantFailure, observeUsingConstantDifference } from "./using-constant-difference.mjs";
 import { ermClosedSite } from "./erm-closed.mjs";
 import { ermOrderSite } from "./erm-order.mjs";
+import { ermStateSite } from "./erm-state.mjs";
+import { ermFailureSite } from "./erm-failure.mjs";
 import { asyncDisposeMetadata, disposeSite, disposeDifference, disposeFailure, observeDisposeDifference } from "./async-dispose.mjs";
 import { resumeMetadata, resumeSite } from "./keyed-resume.mjs";
 import { annexMethod, validateAnnexMethod } from "./annex-methods.mjs";
@@ -354,7 +356,7 @@ import { catalogEntryMetadata, preflightIntlCatalogEntry, traceIntlCatalogEntry 
 import { catalogShapeMetadata, preflightIntlCatalogShape, traceIntlCatalogShape } from "./intl-catalog-shape.mjs";
 import { catalogKeysMetadata, traceIntlCatalogKeys } from "./intl-catalog-keys.mjs";
 import { observeIntlCatalogZoneDifference } from "./intl-catalog-zone-difference.mjs";
-import { catalogDisplayMetadata, catalogDisplaySite, catalogZoneDifference, preflightIntlCatalogDisplay,
+import { serviceProfile, serviceDifference, observeCatalogDifference, catalogDisplayMetadata, catalogDisplaySite, catalogZoneDifference, preflightIntlCatalogDisplay,
   traceIntlCatalogDisplay } from "./intl-catalog-display.mjs";
 import { intlSnapshotMetadata, preflightIntlSnapshot, traceIntlSnapshot } from "./intl-snapshot.mjs";
 import { traceIntlBrand } from "./intl-brand.mjs";
@@ -6147,8 +6149,19 @@ const modules = [
   "Test262RegExpSpaceProbe",
   "Test262ErmOrderPlan", "Test262ErmOrderPush", "Test262ErmOrderStart", "Test262ErmOrderStep",
   "Test262ErmOrderRun", "Test262ErmOrderLaws", "Test262ErmOrderRead", "Test262ErmOrder",
+  "Test262ErmStateAwait", "Test262ErmStateRun", "Test262ErmStateLaws", "Test262ErmStateRead",
+  "Test262ErmState",
+  "Test262ErmFailureRealm", "Test262ErmFailureThrow", "Test262ErmFailureStart",
+  "Test262ErmFailureCatch", "Test262ErmFailureRun", "Test262ErmFailureRead", "Test262ErmFailure",
+  "Test262RegExpStickyTableInspect", "Test262RegExpStickyTableStart", "Test262RegExpStickyTableLoop",
+  "Test262RegExpStickyTableRun", "Test262RegExpStickyTableHelper", "Test262RegExpStickyTableRead",
+  "Test262RegExpStickyTable",
 ];
 const checks = [
+  "Test262RegExpStickyTableAudit", "Test262RegExpStickyTableBoundary",
+  "Test262RegExpStickyTableOrdinary", "Test262RegExpStickyTableWrong",
+  "Test262ErmFailureTests",
+  "Test262ErmStateTests",
   "Test262ErmOrderTests",
   "Test262RegExpSpaceProbeAudit", "Test262RegExpSpaceProbeBoundary",
   "Test262RegExpSpaceProbeOrdinary", "Test262RegExpSpaceProbeWrong",
@@ -9229,6 +9242,8 @@ const profiles = {
   ermLocalCompare: { phase: "positive", template: "ErmLocalCompare", includes: ["compareArray.js"] },
   asyncErmClosed: { phase: "positive", template: "ErmClosed", includes: ["asyncHelpers.js"] },
   asyncErmOrder: { phase: "positive", template: "ErmOrder", includes: ["asyncHelpers.js","compareArray.js"] },
+  asyncErmState: { phase: "positive", template: "ErmState", includes: ["asyncHelpers.js"] },
+  asyncErmFailure: { phase: "positive", template: "ErmFailure", includes: ["asyncHelpers.js"] },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -10894,6 +10909,7 @@ const profiles = {
   regExpVarTest: { phase: "positive", template: "RegExpVarTest" },
   regExpClassCapture: { phase: "positive", template: "RegExpClassCapture" },
   regExpSpaceProbe: { phase: "positive", template: "RegExpSpaceProbe" },
+  regExpStickyTable: { phase: "positive", template: "RegExpStickyTable" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   tailPositionStrict: { phase: "positive", template: "TailPositionStrict", includes: ["tcoHelper.js"] },
@@ -12450,6 +12466,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/staging/sm/RegExp/sticky.js","regExpStickyTable"],
   ["test/staging/sm/RegExp/character-class-escape-s.js","regExpSpaceProbe"],
   ["test/staging/sm/RegExp/class-null.js","regExpClassCapture"],
   ["test/staging/sm/RegExp/empty-lookahead.js","regExpVarTest"],
@@ -13088,6 +13105,7 @@ const integrityTargets = new Map([
 ]);
 const integrityProfiles = new Set(integrityTargets.values());
 const patternFeatures = new Map([
+  ["regExpStickyTable",[]],
   ["regExpSpaceProbe",[]],
   ["regExpClassCapture",[]],
   ["regExpVarTest",[]],
@@ -13568,6 +13586,18 @@ export function route(row, profile) {
     assert.deepEqual(row.features,["explicit-resource-management"],row.path);
     assert.deepEqual(row.flags,["async"],row.path);
   }
+  if (profile === "asyncErmState" || ermStateSite(row.path)) {
+    assert.equal(profile,"asyncErmState",row.path);
+    assert.ok(ermStateSite(row.path),row.path);
+    assert.deepEqual(row.features,["explicit-resource-management"],row.path);
+    assert.deepEqual(row.flags,["async"],row.path);
+  }
+  if (profile === "asyncErmFailure" || ermFailureSite(row.path)) {
+    assert.equal(profile,"asyncErmFailure",row.path);
+    assert.ok(ermFailureSite(row.path),row.path);
+    assert.deepEqual(row.features,["explicit-resource-management"],row.path);
+    assert.deepEqual(row.flags,["async"],row.path);
+  }
   if (profile === "asyncSum" || row.path === asyncSumPath) {
     assert.equal(profile,"asyncSum",row.path);
     assert.equal(row.path,asyncSumPath,row.path);
@@ -13932,7 +13962,7 @@ export function route(row, profile) {
   if (["Async", "AsyncGen", "AsyncClose", "AsyncBinding", "AsyncForBinding", "AsyncForWrite",
     "AsyncGeneratorGetter", "AsyncGeneratorBrand", "AsyncGeneratorRequests", "AsyncGeneratorAwaitRequests",
     "AsyncForYield", "AsyncTicks", "AsyncGeneratorQueue", "AsyncReturned", "AsyncYieldStar", "AsyncSpread", "AsyncSpreadCompare", "AsyncDelegate", "AsyncReject", "AsyncParams", "AsyncElements",
-    "AsyncClassAll", "AsyncClassBare", "ErmClosed", "ErmOrder", "AsyncSum", "AwaitReaction", "AwaitOrder", "AsyncClassSuper", "AsyncTargetUnary", "AsyncPrivateCall", "AsyncAtomicNotify", "AsyncAtomicDeadline", "AsyncAtomicImmediate", "AsyncLiteralSuper", "AsyncRelationBrand", "AsyncArgumentCalls", "AsyncHead", "AsyncNull",
+    "AsyncClassAll", "AsyncClassBare", "ErmClosed", "ErmOrder", "ErmState", "ErmFailure", "AsyncSum", "AwaitReaction", "AwaitOrder", "AsyncClassSuper", "AsyncTargetUnary", "AsyncPrivateCall", "AsyncAtomicNotify", "AsyncAtomicDeadline", "AsyncAtomicImmediate", "AsyncLiteralSuper", "AsyncRelationBrand", "AsyncArgumentCalls", "AsyncHead", "AsyncNull",
     "ResourceEffectAsync", "ResourceEffectMoveAsync", "ResourceEffectOrder", "ResourceReject", "ResourceTurn", "PromiseMethod",
     "AsyncPromiseIter", "AsyncPromiseInvoke", "AsyncPromiseDispatch", "AsyncThenable",
     "AsyncThenableHelper", "AsyncPromiseOrder", "AsyncPromiseOrderCompare", "AsyncPromiseResolve",
@@ -14026,6 +14056,7 @@ function inputs(inventory, targets) {
       assert.ok(!mathSumProfile(path), "reserved Math.sumPrecise call disagreement " + path);
       assert.ok(!sumPath(path), "reserved Math.sumPrecise disagreement " + path);
       assert.ok(!regionInfoDifference(path), "reserved locale region disagreement " + path);
+      assert.ok(!serviceDifference(path),"reserved catalog service difference " + path);
       assert.ok(!catalogZoneDifference(path),"reserved non-continental time zones " + path);
       assert.ok(!firstDayDifference(path), "reserved first day disagreement " + path);
       assert.ok(!variantPath(path), "reserved Locale descriptor disagreement " + path);
@@ -14303,6 +14334,7 @@ export function observe({ row, source, profile }, harness) {
   assert.ok(!immutableFeature(profile) && !typedImmutableProfile(row.path), "immutable buffers need their native runtime");
   assert.ok(!upsertProfile(profile) && !upsertPath(row.path), "upsert needs the separate native runtime");
   assert.ok(profile !== "emojiSetsNew" && emojiProfile(row.path) !== "emojiSetsNew","requires Unicode 17");
+  assert.ok(!serviceDifference(row.path),"reserved catalog service difference");
   assert.ok(!catalogZoneDifference(row.path),"reserved catalog disagreement");
   assert.ok(!catalogNumbers(row.path),"numbering system catalogs need the pinned ICU data");
   assert.ok(!intlOptionRoute(row.path) && !intlPluralProfile(profile) && !kernelLocale(profile),
@@ -14828,6 +14860,8 @@ export function disagreements(inventory, cases, manifest) {
       methodConstructors: ["positive", null, "missing method"],
       editionMetadata: ["positive", null, "missing method"],
       intlRegion: ["positive", null, "Test262Error"],
+      intlCatalogDisplay: ["positive", null, "Test262Error"],
+      intlCatalogDisplayCollation: ["positive", null, "Test262Error"],
       intlCatalogDisplayZone: ["positive", null, "Test262Error"],
       intlFirstDay: ["positive", null, "Test262Error"],
       intlBrand: ["positive", null, "missing getter"],
@@ -15018,6 +15052,10 @@ export function disagreements(inventory, cases, manifest) {
       assert.equal(message,undefined);
       assert.equal(files.length,2);
       for (const path of files) assert.ok(regionInfoDifference(path),path);
+    } else if (serviceProfile(profile)) {
+      assert.equal(message,undefined);
+      assert.equal(files.length,1);
+      assert.ok(serviceDifference(files[0]),files[0]);
     } else if (profile === "intlCatalogDisplayZone") {
       assert.equal(message,undefined);
       assert.equal(files.length,1);
@@ -15116,6 +15154,16 @@ export function observeDisagreement({ row, source, profile, dependencies }, harn
   if (profile === "intlRegion") {
     assert.ok(regionInfoDifference(row.path),row.path);
     return row.modes.reduce((n,m) => n + observeIntlRegionDifference(row,source,harness,m),0);
+  }
+  if (serviceProfile(profile)) {
+    assert.equal(sha256(source),row.sha256,row.path);
+    const fresh = () => realm(row,harness,scriptContext({codeGeneration:{strings:false,wasm:false}}));
+    let n = 0;
+    for (const mode of row.modes) {
+      const text = (mode === "strict" ? '"use strict";\n' : "") + source;
+      n += observeCatalogDifference(row,profile,new Script(text,{filename:row.path}),fresh);
+    }
+    return n;
   }
   if (profile === "intlCatalogDisplayZone") {
     assert.ok(catalogZoneDifference(row.path),row.path);
@@ -15778,6 +15826,8 @@ export function selectorFor(kind) {
   if (["typedRABStable","typedRABStableArray","typedRABLocate","typedRABViews","typedRABResult","typedRABAt","typedRABWindow"].includes(kind)) return "test262/SuggestResizable.lean";
   if (kind === "asyncErmClosed") return "test262/SuggestScriptBindings.lean";
   if (kind === "asyncErmOrder") return "test262/SuggestScriptBindings.lean";
+  if (kind === "asyncErmState") return "test262/SuggestScriptBindings.lean";
+  if (kind === "asyncErmFailure") return "test262/SuggestScriptBindings.lean";
   if (kind === "asyncSum") return "test262/SuggestScriptBindings.lean";
   if (kind === "asyncAwaitReaction") return "test262/SuggestScriptBindings.lean";
   if (kind === "asyncAwaitOrder") return "test262/SuggestScriptBindings.lean";
@@ -16283,6 +16333,16 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     if (ermOrderSite(row.path)) {
       route(row,"asyncErmOrder");
       candidates.push(JSON.stringify([row.path,"asyncErmOrder",...split(inventory.read(row))]));
+      continue;
+    }
+    if (ermStateSite(row.path)) {
+      route(row,"asyncErmState");
+      candidates.push(JSON.stringify([row.path,"asyncErmState",...split(inventory.read(row))]));
+      continue;
+    }
+    if (ermFailureSite(row.path)) {
+      route(row,"asyncErmFailure");
+      candidates.push(JSON.stringify([row.path,"asyncErmFailure",...split(inventory.read(row))]));
       continue;
     }
     if (row.path === asyncSumPath) {

@@ -53957,15 +53957,11 @@
   "regExpClassCapture": [
     "test/staging/sm/RegExp/class-null.js"
   ],
-  "intlCatalogDisplay": [
-    "test/intl402/Intl/supportedValuesOf/currencies-accepted-by-DisplayNames.js"
-  ],
+  "intlCatalogDisplay": [],
   "intlCatalogDisplayHelper": [
     "test/intl402/Intl/supportedValuesOf/calendars-accepted-by-DisplayNames.js"
   ],
-  "intlCatalogDisplayCollation": [
-    "test/intl402/Intl/supportedValuesOf/collations-accepted-by-Collator.js"
-  ],
+  "intlCatalogDisplayCollation": [],
   "intlCatalogDisplayZone": [],
   "intlSnapshot": [
     "test/intl402/ListFormat/prototype/resolvedOptions/caching.js",
@@ -53986,5 +53982,16 @@
     "test/staging/explicit-resource-management/async-disposable-stack-dispose-on-disposed-stack.js",
     "test/staging/explicit-resource-management/async-disposable-stack-dispose-sync-calls.js",
     "test/staging/explicit-resource-management/async-disposable-stack-dispose.js"
+  ],
+  "asyncErmState": [
+    "test/staging/explicit-resource-management/async-disposable-stack-dispose-async-resolved-by-undefined.js",
+    "test/staging/explicit-resource-management/async-disposable-stack-disposed-getter.js"
+  ],
+  "asyncErmFailure": [
+    "test/staging/explicit-resource-management/async-disposable-stack-async-dispose-symbol-throws.js",
+    "test/staging/explicit-resource-management/async-disposable-stack-dispose-throws-suppressed-error.js"
+  ],
+  "regExpStickyTable": [
+    "test/staging/sm/RegExp/sticky.js"
   ]
 }

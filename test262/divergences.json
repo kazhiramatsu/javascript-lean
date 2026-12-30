@@ -1618,6 +1618,24 @@
       ]
     },
     {
+      "profile": "intlCatalogDisplay",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "files": [
+        "test/intl402/Intl/supportedValuesOf/currencies-accepted-by-DisplayNames.js"
+      ]
+    },
+    {
+      "profile": "intlCatalogDisplayCollation",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "files": [
+        "test/intl402/Intl/supportedValuesOf/collations-accepted-by-Collator.js"
+      ]
+    },
+    {
       "profile": "intlCatalogDisplayZone",
       "phase": "positive",
       "expected": null,
