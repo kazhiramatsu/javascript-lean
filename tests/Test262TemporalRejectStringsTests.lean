@@ -38,6 +38,9 @@ example : accepts "const invalidStrings=[\"--0229\"];for(const arg of invalidStr
 example : accepts "const invalidStrings=[\"198911\"];for(const arg of invalidStrings){assert.throws(RangeError,()=>Temporal.PlainYearMonth.from(arg),`bad ${arg}`);}" = false := by kernel_rfl
 example : accepts "const invalidStrings=[\"1962-01-01[UTC][u-ca=gregory]\"];for(const arg of invalidStrings){assert.throws(RangeError,()=>Temporal.PlainDate.from(arg),`bad ${arg}`);}" = false := by kernel_rfl
 example : accepts "const invalidStrings=[\"2037-03-07T14:59[Etc/GMT+1]\"];for(const arg of invalidStrings){assert.throws(RangeError,()=>Temporal.PlainTime.from(arg),`bad ${arg}`);}" = false := by kernel_rfl
+example : accepts "const invalidStrings=[\"+401810-08-24\"];for(const arg of invalidStrings){assert.throws(RangeError,()=>Temporal.PlainMonthDay.from(arg));}" = false := by kernel_rfl
+example : accepts "const invalidStrings=[\"-502572-04-17[u-ca=ISO8601]\"];for(const arg of invalidStrings){assert.throws(RangeError,()=>Temporal.PlainMonthDay.from(arg));}" = false := by kernel_rfl
+example : accepts "const invalidStrings=[\"+701256-04-11[u-ca=chinese]\"];for(const arg of invalidStrings){assert.throws(RangeError,()=>Temporal.PlainMonthDay.from(arg));}" = true := by kernel_rfl
 
 end JsProof.Test262.TemporalRejectStrings.Examples
 
@@ -47,6 +50,7 @@ end JsProof.Test262.TemporalRejectStrings.Examples
 #print axioms JsProof.Objects.Temporal.RejectStrings.necessary
 #print axioms JsProof.Objects.Temporal.RejectStrings.excluded
 #print axioms JsProof.Objects.Temporal.RejectStrings.exact_offset
+#print axioms JsProof.Objects.Temporal.RejectStrings.monthDay_iso
 #print axioms JsProof.Objects.Temporal.RejectStrings.ignored
 #print axioms JsProof.Test262.TemporalRejectStrings.throws
 #print axioms JsProof.Test262.TemporalRejectStrings.calls

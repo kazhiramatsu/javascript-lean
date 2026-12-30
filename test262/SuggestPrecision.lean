@@ -24,6 +24,7 @@ import Test262TemporalCalendarRender
 import Test262TemporalLocaleFormat
 import Test262TemporalPrimitiveOptions
 import Test262TemporalRejectStrings
+import Test262TemporalRejectHelper
 import Test262TemporalPrecision
 import Lean.Data.Json
 
@@ -231,6 +232,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TemporalRejectStrings.lexAll body | none
     let p ← TemporalRejectStrings.parse ts
     guard (TemporalRejectStrings.check p)
+    return kind
+  | ["temporalRejectHelper"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalRejectHelper.lexAll body | none
+    let p ← TemporalRejectHelper.parse ts
+    guard (TemporalRejectHelper.check p)
     return kind
   | ["temporalPrecision"] => do
     guard (headerOK header)

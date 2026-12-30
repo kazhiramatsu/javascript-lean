@@ -52900,5 +52900,30 @@
     "test/built-ins/Temporal/PlainDateTime/from/argument-string-invalid.js",
     "test/built-ins/Temporal/PlainTime/from/argument-string-invalid.js",
     "test/built-ins/Temporal/ZonedDateTime/from/argument-string-invalid.js"
+  ],
+  "awaitName": [
+    "test/language/expressions/await/await-BindingIdentifier-in-global.js",
+    "test/language/expressions/await/await-in-global.js",
+    "test/language/expressions/class/class-name-ident-await-escaped.js",
+    "test/language/expressions/class/class-name-ident-await.js",
+    "test/language/statements/class/class-name-ident-await-escaped.js",
+    "test/language/statements/class/class-name-ident-await.js"
+  ],
+  "intlTaintedIndex": [
+    "test/intl402/Collator/supportedLocalesOf/taint-Object-prototype.js",
+    "test/intl402/DateTimeFormat/supportedLocalesOf/taint-Object-prototype.js",
+    "test/intl402/NumberFormat/supportedLocalesOf/taint-Object-prototype.js",
+    "test/intl402/PluralRules/supportedLocalesOf/arguments.js"
+  ],
+  "regExpNamedIterator": [
+    "test/built-ins/RegExp/named-groups/duplicate-names-matchall.js"
+  ],
+  "temporalRejectHelper": [
+    "test/built-ins/Temporal/PlainMonthDay/prototype/equals/argument-string-invalid.js",
+    "test/built-ins/Temporal/PlainYearMonth/compare/argument-string-invalid.js",
+    "test/built-ins/Temporal/PlainYearMonth/from/argument-string-invalid.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/equals/argument-string-invalid.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/since/argument-string-invalid.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/until/argument-string-invalid.js"
   ]
 }
