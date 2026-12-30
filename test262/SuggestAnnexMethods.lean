@@ -5,6 +5,7 @@ import Test262AnnexAlias
 import Test262AnnexDateBrand
 import Test262AnnexHtml
 import Test262AnnexMethods
+import Test262AnnexDynamicComment
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -14,6 +15,12 @@ open JsProof.Test262 JsProof.Values
 
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
+  | ["annexDynamicComment"] => do
+    guard (headerOK header)
+    let .ok ts := AnnexDynamicComment.lexAll body | none
+    let p ← AnnexDynamicComment.parse ts
+    guard (AnnexDynamicComment.check p)
+    return kind
   | ["annexHtml"] => do
     guard (headerOK header)
     let .ok ts := AnnexHtml.lexAll body | none

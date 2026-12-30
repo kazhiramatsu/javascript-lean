@@ -621,10 +621,14 @@ def referencesAndGenerators:
   and .profiles.classPrivateOrder.files >= 9 and .profiles.classPrivateOrder.variants == 2 * .profiles.classPrivateOrder.files
   and .profiles.stringCase.files >= 6 and .profiles.stringCase.variants == 2 * .profiles.stringCase.files
   and .profiles.operatorSequence.files >= 12 and .profiles.operatorSequence.variants == 2 * .profiles.operatorSequence.files
+  and (.localeUnicode | .locale == "en-US" and .files == 6 and .variants == 12 and .lower == 326 and .upper == 286)
+  and .localeUnicode.unicode == .localeASCII.unicode
+  and .localeUnicode.files == .profiles.stringLocaleUnicode.files
   and (.localeASCII | .locale == "en-US" and .lower == 15 and .upper == 15 and (.unicode | type) == "string"
        and .files == 28 and .variants == 56)
   and .localeASCII.files == (.profiles.stringLocaleLegacy.files + .profiles.stringLocaleFields.files
     + .profiles.stringLocaleEval.files + .profiles.stringLocaleFallback.files)
+  and .profiles.stringLocaleUnicode.files >= 6 and .profiles.stringLocaleUnicode.variants == 2 * .profiles.stringLocaleUnicode.files
   and .profiles.stringLocaleLegacy.files >= 16 and .profiles.stringLocaleLegacy.variants == 2 * .profiles.stringLocaleLegacy.files
   and .profiles.stringLocaleFields.files >= 6 and .profiles.stringLocaleFields.variants == 2 * .profiles.stringLocaleFields.files
   and .profiles.stringLocaleFallback.files >= 4 and .profiles.stringLocaleFallback.variants == 2 * .profiles.stringLocaleFallback.files
@@ -1178,6 +1182,7 @@ def regularExpressionsAndScopes:
   and .profiles.temporalDurationOperand.files >= 4 and .profiles.temporalDurationOperand.variants == 2 * .profiles.temporalDurationOperand.files
   and .profiles.temporalDurationOperandHelper.files >= 12 and .profiles.temporalDurationOperandHelper.variants == 2 * .profiles.temporalDurationOperandHelper.files
   and .profiles.temporalFraction.files >= 16 and .profiles.temporalFraction.variants == 2 * .profiles.temporalFraction.files
+  and .profiles.annexDynamicComment.files >= 6 and .profiles.annexDynamicComment.variants == 2 * .profiles.annexDynamicComment.files
   and .profiles.annexHtml.files >= 30 and .profiles.annexHtml.variants == 2 * .profiles.annexHtml.files
   and .profiles.yieldRelation.files >= 2 and .profiles.yieldRelation.variants == 2 * .profiles.yieldRelation.files
   and .profiles.yieldWith.files >= 1 and .profiles.yieldWith.variants == .profiles.yieldWith.files
@@ -3647,7 +3652,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 14685 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 14 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 14717 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 14 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1

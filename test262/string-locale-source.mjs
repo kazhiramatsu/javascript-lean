@@ -2,6 +2,18 @@ import assert from "node:assert/strict";
 import { sha256 } from "./inventory.mjs";
 
 const records = new Map([
+  ["test/built-ins/String/prototype/toLocaleLowerCase/Final_Sigma_U180E.js",
+    ["stringLocaleUnicode","5275aec19f97c5a72cdadc464b7467d073c07b4141c70be211ec5fb76f650381"]],
+  ["test/built-ins/String/prototype/toLocaleLowerCase/special_casing.js",
+    ["stringLocaleUnicode","0fd7fed61c2b59252ad69f9f5d13ad46ce7802d93f9b69a241adeea0423747e4"]],
+  ["test/built-ins/String/prototype/toLocaleLowerCase/special_casing_conditional.js",
+    ["stringLocaleUnicode","799c54133365d12ed50cd54f76cccc8fcfd1fc08c560e116e8f6c25118e1005e"]],
+  ["test/built-ins/String/prototype/toLocaleLowerCase/supplementary_plane.js",
+    ["stringLocaleUnicode","a7a3ba936284aeda93738bf487644414c4403104510bdf0fabe3cd470a353d4e"]],
+  ["test/built-ins/String/prototype/toLocaleUpperCase/special_casing.js",
+    ["stringLocaleUnicode","d22c86917ce9c75d6973549125e1a8fb59acf61c36d646de5018e76ff3958e98"]],
+  ["test/built-ins/String/prototype/toLocaleUpperCase/supplementary_plane.js",
+    ["stringLocaleUnicode","6b9ea28edb7d84cc1ca5887c024f3117418975a3791702370d1c7f32d999de08"]],
   ["test/built-ins/String/prototype/toLocaleLowerCase/S15.5.4.17_A1_T1.js",
     ["stringLocaleLegacy","09b6a5e7d91851aa0e33c542288008e962656d3eafc83f8f6d39e62040a28327"]],
   ["test/built-ins/String/prototype/toLocaleLowerCase/S15.5.4.17_A1_T10.js",
@@ -68,7 +80,7 @@ export function localeCaseMetadata(row,profile) {
   const {path} = row;
   assert.deepEqual(records.get(path),[profile,row.sha256],path);
   assert.deepEqual([row.phase,row.type,row.flags,row.features,row.includes,row.harness,row.modes],
-    ["positive",null,[],[],[],["assert.js","sta.js"],["sloppy","strict"]],path);
+    ["positive",null,[],path.endsWith("/Final_Sigma_U180E.js") ? ["u180e"] : [],[],["assert.js","sta.js"],["sloppy","strict"]],path);
 }
 
 // Only two pinned originals contain direct eval. Their literal bodies

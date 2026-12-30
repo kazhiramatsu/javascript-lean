@@ -8,6 +8,12 @@ import { splitEvalInputs } from "./string-split-eval.mjs";
 import { sha256 } from "./inventory.mjs";
 
 const scripts = new Map([
+  ["test/annexB/built-ins/Function/createdynfn-html-close-comment-body.js",["annexDynamicComment","c258bace5084240a9c72c7f9e7b348c0e4776bb1a4ce72142010c4892ebbff7c"]],
+  ["test/annexB/built-ins/Function/createdynfn-html-close-comment-params.js",["annexDynamicComment","5abd79ec3c0879f8919046854332731bc71360c1fa77d2d82228fbbc59a6770b"]],
+  ["test/annexB/built-ins/Function/createdynfn-html-open-comment-body.js",["annexDynamicComment","def835fc7c068e6a0546bf0e84a83fe2758295dc45e77140aa551278f1bff38e"]],
+  ["test/annexB/built-ins/Function/createdynfn-html-open-comment-params.js",["annexDynamicComment","0fe73f31f4e41f3b686e01ef067cfb66092d170b2a3414891b44de611708e176"]],
+  ["test/annexB/built-ins/Function/createdynfn-no-line-terminator-html-close-comment-body.js",["annexDynamicComment","6146dc0af3bbd5514708b42a5d11c6456e0863ac45f869136db5ed5bf3fcdcac"]],
+  ["test/annexB/built-ins/Function/createdynfn-no-line-terminator-html-close-comment-params.js",["annexDynamicComment","c2139dbe42342f3362d21c5bc3b2d14800c5644b75dc93952d68553f4d599fa0"]],
   ["test/staging/sm/RegExp/unicode-braced.js",["regExpBraced","2b147b9784c0818c30aebf65af02898dd5adb330a87d0097deb09564a53e8d75"]],
   ["test/staging/sm/RegExp/unicode-class-braced.js",["regExpBraced","5499704c0db7568909ce1d55e2d8f2d18b9e18fdf6f4d6eff7be271116d3a8c8"]],
   ["test/staging/sm/String/unicode-braced.js",["stringBraced","8c53e10a53448a4026e721b49cb35775c399f010e32d2a53b35deac116124722"]],
@@ -258,7 +264,8 @@ export function constructorScript(row,profile,source,harness) {
     splitEvalInputs(row,profile,source);
     verifyGoalHarness(row,profile,harness);
   }
-  if (profile === "regExpInstanceStorage") {
+  if (profile === "annexDynamicComment") assert.deepEqual(row.includes,[],path);
+  if (profile === "regExpInstanceStorage" || profile === "annexDynamicComment") {
     assert.deepEqual([row.phase,row.type,row.flags,row.features,row.includes,row.modes],
       ["positive",null,[],[],[],["sloppy","strict"]],path);
     verifyGoalHarness(row,profile,harness);

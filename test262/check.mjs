@@ -67,6 +67,7 @@ import { harnessThrowProfile } from "./harness-throw.mjs";
 import { harnessWaitProfile } from "./harness-wait.mjs";
 import { asyncDisposeMetadata, disposeSite, disposeDifference, disposeFailure, observeDisposeDifference } from "./async-dispose.mjs";
 import { resumeMetadata, resumeSite } from "./keyed-resume.mjs";
+import { localeUnicodeCounts, observeLocaleUnicode } from "./string-locale-unicode.mjs";
 import { observeLocaleASCII } from "./string-locale-case.mjs";
 import { localeCaseMetadata, localeCaseSite, localeCaseProfile, localeCaseStrings } from "./string-locale-source.mjs";
 import { annexMethod, validateAnnexMethod } from "./annex-methods.mjs";
@@ -7077,8 +7078,15 @@ const modules = [
   "Test262IntlDateCollapse",
   "ObjectIntlDateUpdate", "ObjectIntlDateUpdateWrite", "Test262IntlDateUpdateRead",
   "Test262IntlDateUpdateState", "Test262IntlDateUpdateRun", "Test262IntlDateUpdate",
+  "Test262StringLocaleUnicodeRead", "Test262StringLocaleUnicode",
+  "ObjectDynamicComment", "Test262AnnexDynamicCommentMachine", "Test262AnnexDynamicCommentRead",
+  "Test262AnnexDynamicComment",
 ];
 const checks = [
+  "Test262AnnexDynamicCommentAudit", "Test262AnnexDynamicCommentOrdinary",
+  "Test262AnnexDynamicCommentWrong", "Test262AnnexDynamicCommentBoundary",
+  "Test262StringLocaleUnicodeAudit", "Test262StringLocaleUnicodeOrdinary",
+  "Test262StringLocaleUnicodeWrong", "Test262StringLocaleUnicodeBoundary",
   "Test262IntlDateUpdateTests",
   "Test262IntlDateCollapseTests",
   "Test262SmSuperOnceTests",
@@ -10273,6 +10281,7 @@ const moduleGraphs = new Set([
 const profiles = {
   positive: { phase: "positive", template: "Positive" },
   classes: { phase: "positive", template: "Class" },
+  annexDynamicComment: { phase: "positive", template: "AnnexDynamicComment" },
   annexHtml: { phase: "positive", template: "AnnexHtml" },
   yieldRelation: { phase: "positive", template: "YieldRelation" },
   yieldWith: { phase: "positive", template: "YieldWith" },
@@ -11121,6 +11130,7 @@ const profiles = {
   asyncSourceText: { phase: "positive", template: "AsyncSourceText", includes: ["nativeFunctionMatcher.js"] },
   asyncSourceDynamic: { phase: "positive", template: "AsyncSourceDynamic", includes: ["nativeFunctionMatcher.js"] },
   asyncNativeError: { phase: "positive", template: "AsyncNativeError" },
+  stringLocaleUnicode: { phase: "positive", template: "StringLocaleUnicode" },
   stringLocaleLegacy: { phase: "positive", template: "StringLocaleLegacy" },
   stringLocaleFields: { phase: "positive", template: "StringLocaleFields" },
   stringLocaleFallback: { phase: "positive", template: "StringLocaleFallback" },
@@ -15262,8 +15272,8 @@ export function route(row, profile) {
   if (profile.startsWith("asyncDispose") || disposeSite(row.path)) return asyncDisposeMetadata(row,profile);
   if (profile === "keyedResume" || profile === "keyedResumeMetadata") resumeMetadata(row,profile);
   if (profile === "smSuperOrder" || row.path === superOrderPath) return validateSuperOrder(row,profile);
-  if (localeCaseProfile(profile) || localeCaseSite(row.path)) return localeCaseMetadata(row,profile);
-  if (profile === "annexHtml" || profile === "annexAlias" ||
+  if (localeCaseProfile(profile) || profile === "stringLocaleUnicode" || localeCaseSite(row.path)) return localeCaseMetadata(row,profile);
+  if (profile === "annexDynamicComment" || profile === "annexHtml" || profile === "annexAlias" ||
       ["annexDateBrand","annexDateYear","annexDateHook","annexDateThrow"].includes(profile)) validateAnnexMethod(row,profile);
   if (profile === "annexMethods" || profile === "annexConstructors") validateAnnexMethod(row,profile);
   if (arrayEffectsProfiles.has(profile)) {
@@ -16632,7 +16642,7 @@ export function observe({ row, source, profile }, harness) {
   const identifier = yieldIdentifierProfile(profile) ? yieldIdentifierMetadata(row,profile) : null;
   const mask = withMaskProfile(profile) ? withMaskMetadata(row,profile) : null;
   const scope = namedScopeProfile(profile) ? namedScopeMetadata(row,profile) : null;
-  const localeCase = localeCaseProfile(profile);
+  const localeCase = localeCaseProfile(profile) || profile === "stringLocaleUnicode";
   const localeEval = localeCase && localeCaseStrings(row,profile,source,harness);
   const usingStrings = usingEvalStrings(row.path,source,profile);
   const syncAdapter = profile === "syncAdapterPromise";
@@ -16650,7 +16660,11 @@ export function observe({ row, source, profile }, harness) {
       : scope ? { codeGeneration: { strings: scope.strings, wasm: false } }
       : syncAdapter || generatorSync ? { microtaskMode: "afterEvaluate" }
       : sourceText ? { codeGeneration: { strings: profile === "asyncSourceDynamic", wasm: false } } : undefined);
-    if (localeCase) {
+    if (profile === "stringLocaleUnicode") {
+      assert.deepEqual(observeLocaleUnicode(ctx,row.path,source),{
+        locale:"en-US", unicode:process.versions.unicode, ...localeUnicodeCounts(row.path),
+      },row.path);
+    } else if (localeCase) {
       assert.deepEqual(observeLocaleASCII(ctx),{
         locale:"en-US", unicode:process.versions.unicode, lower:15, upper:15,
       },row.path);
@@ -16790,6 +16804,16 @@ export function observe({ row, source, profile }, harness) {
         const result = script.runInContext(ctx, { timeout: loop?.timeout ?? 1000 });
         if (record) assert.equal(result,row.path.includes("/PluralRules/") ? true : undefined,row.path);
         boundGlobal?.();
+        if (profile === "annexDynamicComment") {
+          assert.equal(compileConstructor,true,row.path);
+          if (row.path.endsWith("no-line-terminator-html-close-comment-params.js"))
+            assert.equal(result,undefined,row.path);
+          else {
+            assert.equal(typeof result,"function",row.path);
+            assert.equal(Object.getPrototypeOf(result),ctx.Function.prototype,row.path);
+            assert.equal(result.length,0,row.path);
+          }
+        }
         if (bracedProfile(profile)) {
           assert.equal(compileConstructor,true,row.path);
           assert.equal(result,undefined,row.path);
@@ -18057,7 +18081,17 @@ function compareCases(work, diagnose = false) {
     files:localeCases.length, variants:localeCases.reduce((n,c) => n + c.row.modes.length,0),
     locale:"en-US", unicode:process.versions.unicode, lower:15, upper:15,
   } : null;
-  return { observations, localeASCII, temporal, emoji17, intlPlural, numberingSystems, upsert, immutable, shadowRealm, iteratorConcat, dormantObservations, activeObservations, optionObservations,
+  const literals = work.cases.filter(c => c.profile === "stringLocaleUnicode");
+  const localeUnicode = literals.length ? {
+    files:literals.length, variants:0, locale:"en-US", unicode:process.versions.unicode, lower:0, upper:0,
+  } : null;
+  for (const {row} of literals) {
+    const {lower,upper} = localeUnicodeCounts(row.path);
+    localeUnicode.variants += row.modes.length;
+    localeUnicode.lower += lower * row.modes.length;
+    localeUnicode.upper += upper * row.modes.length;
+  }
+  return { observations, localeASCII, localeUnicode, temporal, emoji17, intlPlural, numberingSystems, upsert, immutable, shadowRealm, iteratorConcat, dormantObservations, activeObservations, optionObservations,
     asyncObservations, moduleObservations, asyncModuleObservations };
 }
 
@@ -18935,8 +18969,8 @@ export function selectorFor(kind) {
   if (kind === "generatorResource" || kind === "asyncGeneratorResource") return "test262/SuggestGeneratorResource.lean";
   if (kind.startsWith("asyncDispose")) return "test262/SuggestAsyncDispose.lean";
   if (kind === "keyedResume" || kind === "keyedResumeMetadata") return "test262/SuggestKeyedResume.lean";
-  if (kind === "annexHtml") return "test262/SuggestAnnexMethods.lean";
-  if (localeCaseProfile(kind)) return "test262/SuggestStringLocale.lean";
+  if (kind === "annexDynamicComment" || kind === "annexHtml") return "test262/SuggestAnnexMethods.lean";
+  if (localeCaseProfile(kind) || kind === "stringLocaleUnicode") return "test262/SuggestStringLocale.lean";
   if (["annexAlias","annexDateBrand","annexDateYear","annexDateHook","annexDateThrow",
        "annexMethods","annexConstructors"].includes(kind)) return "test262/SuggestAnnexMethods.lean";
   if (kind === "temporalDurationStringHelper" || kind === "temporalDurationString" || kind === "temporalDurationLimit" || kind === "temporalDurationOperandHelper" || kind === "temporalDurationOperand" || kind === "temporalDurationInfinity" || kind === "temporalFraction" || kind === "temporalDurationReject" || kind === "temporalRejectLoop" || kind === "temporalFuture" || kind === "temporalAlias" || kind === "temporalFault" || kind === "temporalYearTable" || kind === "temporalSpan" || kind === "temporalCycle" || kind === "temporalOrdinal") return "test262/SuggestCivil.lean";

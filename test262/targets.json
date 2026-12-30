@@ -55590,5 +55590,21 @@
   "intlDateUpdate": [
     "test/intl402/DateTimeFormat/prototype/formatRange/date-x-greater-than-y-not-throws.js",
     "test/intl402/DateTimeFormat/prototype/formatRangeToParts/date-x-greater-than-y-not-throws.js"
+  ],
+  "stringLocaleUnicode": [
+    "test/built-ins/String/prototype/toLocaleLowerCase/Final_Sigma_U180E.js",
+    "test/built-ins/String/prototype/toLocaleLowerCase/special_casing.js",
+    "test/built-ins/String/prototype/toLocaleLowerCase/special_casing_conditional.js",
+    "test/built-ins/String/prototype/toLocaleLowerCase/supplementary_plane.js",
+    "test/built-ins/String/prototype/toLocaleUpperCase/special_casing.js",
+    "test/built-ins/String/prototype/toLocaleUpperCase/supplementary_plane.js"
+  ],
+  "annexDynamicComment": [
+    "test/annexB/built-ins/Function/createdynfn-html-close-comment-body.js",
+    "test/annexB/built-ins/Function/createdynfn-html-close-comment-params.js",
+    "test/annexB/built-ins/Function/createdynfn-html-open-comment-body.js",
+    "test/annexB/built-ins/Function/createdynfn-html-open-comment-params.js",
+    "test/annexB/built-ins/Function/createdynfn-no-line-terminator-html-close-comment-body.js",
+    "test/annexB/built-ins/Function/createdynfn-no-line-terminator-html-close-comment-params.js"
   ]
 }
