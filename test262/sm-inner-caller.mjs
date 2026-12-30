@@ -46,10 +46,16 @@ export function runSmInnerCaller(run, script, path, mode) {
   // call chain f -> g -> inherited getter stay intact.
   harness.sameValue = new Proxy(same, {
     apply(fn, self, args) {
-      const result = Reflect.apply(fn, self, args);
-      reads.push({ self, args, result });
+      const read = { self, args };
+      reads.push(read);
       timeline.push("check");
-      return result;
+      try {
+        read.result = Reflect.apply(fn, self, args);
+        return read.result;
+      } catch (reason) {
+        read.reason = reason;
+        throw reason;
+      }
     },
   });
   const stop = promiseHooks.createHook({
@@ -86,17 +92,29 @@ export function runSmInnerCaller(run, script, path, mode) {
   const invocation = strict ? ["init", "settle"] : ["init", "check", "settle"];
   assert.deepEqual(timeline, [...invocation, ...invocation]);
   assert.equal(reads.length, strict ? 0 : 2);
-  for (const { self, args, result } of reads) {
+  for (const { self, args } of reads) {
     assert.equal(self, harness);
     assert.equal(args.length, 2);
-    assert.equal(args[0], null);
     assert.equal(args[1], null);
-    assert.equal(result, undefined);
+  }
+  if (!strict) {
+    const [first,second]=reads;
+    const exposed=first.args[0];
+    assert.equal(types.isAsyncFunction(exposed),true,path);
+    assert.equal(exposed.name,"f",path);
+    assert.equal(exposed.length,0,path);
+    assert.equal(Object.getPrototypeOf(exposed),run("Object.getPrototypeOf(async function(){})"),path);
+    assert.equal(Object.hasOwn(first,"result"),false,path);
+    assert.equal(Object.getPrototypeOf(first.reason),run("Test262Error.prototype"),path);
+    assert.equal(second.args[0],null,path);
+    assert.equal(Object.hasOwn(second,"reason"),false,path);
+    assert.equal(Object.hasOwn(second,"result"),true,path);
+    assert.equal(second.result,undefined,path);
   }
 
   // Invoke after the process has had a full turn to publish rejections.
   return events => {
-    assert.equal(events.length, strict ? 2 : 0, path);
+    assert.equal(events.length, strict ? 2 : 1, path);
     if (strict) {
       const pair = events.splice(0);
       assert.notEqual(pair[0].reason, pair[1].reason);
@@ -106,13 +124,16 @@ export function runSmInnerCaller(run, script, path, mode) {
         assert.equal(reason.constructor, typeError);
       }
     } else {
-      // Both settled and neither rejected. Inspect fulfillment only now.
+      const [event]=events.splice(0);
+      assert.equal(event.promise,made[0][0],path);
+      assert.equal(event.reason,reads[0].reason,path);
+      // The first promise remains unhandled. Inspect only the second one.
       // These new reactions are absent during all source observations.
       const inspect = run("(p,record) => { p.then(x => record(x)); }");
       const values = [];
-      for (const [p] of made) inspect(p, x => values.push(x));
+      inspect(made[1][0], x => values.push(x));
       run("void 0");
-      assert.deepEqual(values, [undefined, undefined]);
+      assert.deepEqual(values, [undefined]);
     }
   };
 }

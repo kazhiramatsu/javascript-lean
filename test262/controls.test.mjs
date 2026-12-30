@@ -851,7 +851,7 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(notes.split("Both calls to Math.pow(2, 53) return finite values. The numeric predicate is checked for every finite output.").length-1,2);
   assert.equal(notes.split("The negative length built from Math.pow(2, 32) must convert to length zero. A positive length would visit the throwing getter at index 0.").length-1,1);
   assert.equal(notes.split("The test assumes that raising 2 to the 32nd power returns 4294967296. At the preceding binary64 value, subtracting one produces a noninteger that fails duration validation.").length-1,1);
-  assert.equal(notes.split("The host hides the sloppy async caller and fulfills twice. In strict mode two separate TypeErrors escape as unhandled promise rejections.").length-1,1);
+  assert.equal(notes.split("Legacy caller access reveals the first async function in sloppy mode. Its failed assertion rejects the first promise. Strict Script evaluation produces two unhandled TypeErrors.").length-1,1);
   for (const item of reports.filter(f=>f.profile === "smInnerCaller" || f.profile === "intlDurationPower" || f.profile === "numericPower" || f.profile === "intlCanonicalPower")) {
     const base=files.get(item.path);
     assert.throws(()=>route(base,"arrayJoinGrowth"),/diagnostic cannot receive coverage/);
