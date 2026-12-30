@@ -1,0 +1,89 @@
+import Test262IntlOptionsProjected
+import Test262IntlBoundFields
+import Test262IntlTestString
+import Test262IntlTestOptions
+import Test262IntlLocaleShapes
+import Test262IntlLocaleTraps
+import Test262IntlIgnored
+import Lean.Data.Json
+
+/- Select only the closed Intl profiles here. The proof worker
+rechecks the original source independently of this selector. -/
+set_option Elab.async false
+set_option maxHeartbeats 6000000
+set_option maxRecDepth 18000
+open JsProof.Test262 JsProof.Values
+
+private def choose (kind header body : String) : Option String :=
+  match kind.splitOn "/" with
+  | ["intlOptionsProjected"] => do
+    guard (headerOK header)
+    let .ok ts := IntlOptionsProjected.lexAll body | none
+    let xs ← IntlOptionsProjected.parse ts
+    guard (IntlOptionsProjected.verify false xs)
+    return kind
+  | ["intlOptionsProjectedProperty"] => do
+    guard (headerOK header)
+    let .ok ts := IntlOptionsProjected.lexAll body | none
+    let xs ← IntlOptionsProjected.parse ts
+    guard (IntlOptionsProjected.verify true xs)
+    return kind
+  | ["intlBoundFields"] => do
+    guard (headerOK header)
+    let .ok ts := IntlBoundFields.lexAll body | none
+    let xs ← IntlBoundFields.parse ts
+    guard (IntlBoundFields.verify .plain xs)
+    return kind
+  | ["intlBoundFieldsProperty"] => do
+    guard (headerOK header)
+    let .ok ts := IntlBoundFields.lexAll body | none
+    let xs ← IntlBoundFields.parse ts
+    guard (IntlBoundFields.verify .property xs)
+    return kind
+  | ["intlBoundFieldsArray"] => do
+    guard (headerOK header)
+    let .ok ts := IntlBoundFields.lexAll body | none
+    let xs ← IntlBoundFields.parse ts
+    guard (IntlBoundFields.verify .array xs)
+    return kind
+  | ["intlTestString"] => do
+    guard (headerOK header)
+    let .ok ts := IntlTestString.lexAll body | none
+    let xs ← IntlTestString.parse ts
+    guard (IntlTestString.verify xs)
+    return kind
+  | ["intlTestOptions"] => do
+    guard (headerOK header)
+    let .ok ts := IntlTestOptions.lexAll body | none
+    let xs ← IntlTestOptions.parse ts
+    guard (IntlTestOptions.verify xs)
+    return kind
+  | ["intlLocaleShapes"] => do
+    guard (headerOK header)
+    let .ok ts := IntlLocaleShapes.lexAll body | none
+    let xs ← IntlLocaleShapes.parse ts
+    guard (IntlLocaleShapes.verify xs)
+    return kind
+  | ["intlLocaleTraps"] => do
+    guard (headerOK header)
+    let .ok ts := IntlLocaleTraps.lexAll body | none
+    let xs ← IntlLocaleTraps.parse ts
+    guard (IntlLocaleTraps.verify xs)
+    return kind
+  | ["intlIgnored"] => do
+    guard (headerOK header)
+    let .ok ts := IntlIgnored.lexAll body | none
+    let xs ← IntlIgnored.parse ts
+    guard (IntlIgnored.verify xs)
+    return kind
+  | _ => none
+
+def main : IO Unit := do
+  let stdin ← IO.getStdin
+  repeat
+    let line ← stdin.getLine
+    if line.isEmpty then break
+    let .ok (.arr #[.str id, .str kind, .str header, .str body]) := Lean.Json.parse line
+      | throw (IO.userError "invalid input")
+    if let some profile := choose kind header body then
+      IO.println (Lean.Json.arr #[.str profile, .str id]).compress
