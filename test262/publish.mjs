@@ -230,6 +230,11 @@ export function markdown(summary, series, pages) {
       "**" + format(summary.arrayNumberStability.files) + " files** (" + format(summary.arrayNumberStability.variants) +
       " variants) compare array and direct numeric rendering under a stable response for identical requests.", "",
     ] : []),
+    ...(summary.pointBulkCapacity?.files ? [
+      "**" + format(summary.pointBulkCapacity.files) + " file** (" + format(summary.pointBulkCapacity.variants) +
+      " variants) assumes exact Math.pow(2, 15) and capacity for 49,152 arguments and 98,304 UTF-16 units. " +
+      "Both bulk calls are checked in each mode.", "",
+    ] : []),
     ...(summary.negativeIndexPowers?.files ? [
       "**" + format(summary.negativeIndexPowers.files) + " file** (" + format(summary.negativeIndexPowers.variants) +
       " variants) checks negative lastIndex with exact Math.pow at (2, 32) and (2, 40). Both values are checked in the test realm.", "",

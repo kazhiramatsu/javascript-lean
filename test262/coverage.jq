@@ -57,6 +57,8 @@ def summaryAndTools:
   and .summary.dateStylePatternData == (.profiles.intlDateStylePattern | {files,variants})
   and .summary.arrayNumberStability == {files:2,variants:4}
   and .summary.arrayNumberStability == ([.profiles.intlArrayNumber,.profiles.intlArrayNumberTyped] | {files:map(.files)|add,variants:map(.variants)|add})
+  and .summary.pointBulkCapacity == {files:1,variants:2}
+  and .summary.pointBulkCapacity == (.profiles.stringPointBulk | {files,variants})
   and .summary.negativeIndexPowers == {files:1,variants:2}
   and .summary.negativeIndexPowers == (.profiles.regExpNegativeIndex | {files,variants})
   and .summary.numeralData == {files:6,variants:12}
@@ -1346,6 +1348,7 @@ def regularExpressionsAndScopes:
   and .profiles.smStrictPrologue.files >= 1 and .profiles.smStrictPrologue.variants == 2 * .profiles.smStrictPrologue.files
   and .profiles.smStrictPrologueSloppy.files >= 1 and .profiles.smStrictPrologueSloppy.variants == .profiles.smStrictPrologueSloppy.files
   and .profiles.smStrictStatement.files >= 1 and .profiles.smStrictStatement.variants == 2 * .profiles.smStrictStatement.files
+  and .profiles.smStrictProperties.files >= 1 and .profiles.smStrictProperties.variants == 2 * .profiles.smStrictProperties.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -2109,6 +2112,7 @@ def callbacksAndDescriptors:
   and .profiles.regExpDuckSearch.files >= 1 and .profiles.regExpDuckSearch.variants == 2 * .profiles.regExpDuckSearch.files
   and .profiles.regExpDuckApply.files >= 1 and .profiles.regExpDuckApply.variants == 2 * .profiles.regExpDuckApply.files
   and .profiles.regExpExecOrder.files >= 1 and .profiles.regExpExecOrder.variants == 2 * .profiles.regExpExecOrder.files
+  and .profiles.stringPointBulk.files >= 1 and .profiles.stringPointBulk.variants == 2 * .profiles.stringPointBulk.files
   and .profiles.descriptorFlow.files >= 18 and .profiles.descriptorFlow.variants == 2 * .profiles.descriptorFlow.files
   and .profiles.descriptorFlowHelper.files >= 14 and .profiles.descriptorFlowHelper.variants == 2 * .profiles.descriptorFlowHelper.files
   and .profiles.statementPair.files >= 32 and .profiles.statementPair.variants == 2 * .profiles.statementPair.files
