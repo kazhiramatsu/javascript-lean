@@ -198,7 +198,7 @@ def summaryAndTools:
   and ((.modules | length) as $moduleCount | all(.moduleBuilds[]; . > 0 and . <= $moduleCount))
   and .workers >= 1 and (.workerMs | length) == .workers
   and .jobs >= 1 and .jobs <= 4 and .jobs == ((env.TEST262_EXPECT_JOBS // (.jobs | tostring)) | tonumber)
-  and .summary.divergences.files == 695 and .summary.divergences.variants == 1126
+  and .summary.divergences.files == 696 and .summary.divergences.variants == 1128
   and (([.differences.proofs[] | select(.profile == "classLabels") |
     select(.modes == ["sloppy","strict"] and (.audit | length) == 1) | [.path,.sha256]] | sort) ==
     [["test/language/statements/class/elements/arrow-body-arguments-label.js","653485e28d375223d109ed09b382f289d07ee4b55ae8176dcc3edaf4d0e831d4"],["test/language/statements/class/static-init-arguments-label.js","d91ea102c6a3f3b53bb13a5b3a2c4ad8d802a3dbb3ad160cd6481a635f3530ee"]])
@@ -1840,6 +1840,7 @@ def functionsAndEnvironments:
   and .profiles.intlSegmentString.files >= 1 and .profiles.intlSegmentString.variants == 2 * .profiles.intlSegmentString.files
   and .profiles.intlPluralSpecial.files >= 1 and .profiles.intlPluralSpecial.variants == 2 * .profiles.intlPluralSpecial.files
   and .profiles.intlPluralText.files >= 2 and .profiles.intlPluralText.variants == 2 * .profiles.intlPluralText.files
+  and .profiles.intlPluralMembers.files >= 4 and .profiles.intlPluralMembers.variants == 2 * .profiles.intlPluralMembers.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files
@@ -3770,6 +3771,8 @@ def comparisonsAndAudits:
     [["test/intl402/DurationFormat/prototype/format/duration-out-of-range-4.js","5788e24e5e270a3dc009d5487e0bb3604ee3cfb62da66630b4cf6bebcad2a5f5"]]
   and ([.differences.proofs[] | select(.profile == "intlPluralBigIntDifference") | .path] | sort) ==
     ["test/intl402/PluralRules/prototype/select/bigint.js","test/intl402/PluralRules/prototype/selectRange/bigint.js"]
+  and ([.differences.proofs[] | select(.profile == "intlPluralDecimalDifference") | .path] | sort) ==
+    ["test/intl402/PluralRules/prototype/select/string-rounding-mode.js"]
   and ([.differences.proofs[] | select(.profile == "intlDurationSplit" and .modes == ["sloppy","strict"]) | [.path,.sha256]]) ==
     [["test/intl402/DurationFormat/prototype/format/duration-out-of-range-3.js","f7118abbb3a8718adbf473ef2ce373d04da10542dabdb81668e70e2663657656"]]
   and ([.differences.proofs[] | select(.profile == "intlDurationPrecision" and .modes == ["sloppy","strict"]) | [.path,.sha256]]) ==
@@ -3807,6 +3810,7 @@ def comparisonsAndAudits:
          .profile == "regExpLegacyCompileForeign" or
          .profile == "regExpLegacyCompileDerived" or
          .profile == "intlPluralBigIntDifference" or
+         .profile == "intlPluralDecimalDifference" or
          .profile == "mathSumIterator" or
          .profile == "stackAccessGet" or
          .profile == "stackAccessGetCtor" or

@@ -308,6 +308,8 @@ const groups = {
   ReplayIntlSegmentString: ["IntlSegmentString"],
   ReplayIntlPluralExact: ["IntlPluralSpecial","IntlPluralBigIntDifference"],
   ReplayIntlPluralText: ["IntlPluralText"],
+  ReplayIntlPluralDecimal: ["IntlPluralDecimalDifference"],
+  ReplayIntlPluralMembers: ["IntlPluralMembers"],
   ReplayIntl: ["IntlBound", "IntlBuiltinHelper", "IntlParent", "IntlBuiltin", "IntlBrand", "IntlGetter", "IntlSurface", "IntlProperty"],
   ReplayTemporalNow: ["TemporalClock", "TemporalRegion", "TemporalOverride", "TemporalZoneWrong", "TemporalZone", "TemporalNow"],
   ReplayTemporalDay: ["TemporalDay"],
