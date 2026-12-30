@@ -51,6 +51,7 @@ import Test262HashbangScript
 import Test262HashbangEval
 import Test262HashbangFunction
 import Test262CommentUnits
+import Test262GlobalTop
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -581,6 +582,24 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := CommentUnits.lex body | none
     let p ← CommentUnits.parse ts
     guard (CommentUnits.approved p)
+    return kind
+  | ["globalTop"] => do
+    guard (headerOK header)
+    let .ok ts := GlobalTop.lex body | none
+    let p ← GlobalTop.parse ts
+    guard (GlobalTop.approved none p)
+    return kind
+  | ["globalTopSloppy"] => do
+    guard (headerOK header)
+    let .ok ts := GlobalTop.lex body | none
+    let p ← GlobalTop.parse ts
+    guard (GlobalTop.approved (some false) p)
+    return kind
+  | ["globalTopStrict"] => do
+    guard (headerOK header)
+    let .ok ts := GlobalTop.lex body | none
+    let p ← GlobalTop.parse ts
+    guard (GlobalTop.approved (some true) p)
     return kind
   | _ => none
 

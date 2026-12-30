@@ -56,8 +56,12 @@ function fields(family,o) {
 // change the argument count and preserve the exact (possibly BigInt)
 // fields. A successful method leaves the receiver's other slots intact.
 export function observeCalendarInput({path},script,ctx) {
-  const site = calendarInputSite(path), {family,method,kind} = site;
-  const rows = plan(site), T = ctx.Temporal, ctor = T[family], proto = ctor.prototype;
+  const site = calendarInputSite(path);
+  runCalendarPlan(path,script,ctx,site,plan(site));
+}
+
+export function runCalendarPlan(path,script,ctx,{family,method,kind},rows,expectedReceiver) {
+  const T = ctx.Temporal, ctor = T[family], proto = ctor.prototype;
   const getter = Object.getOwnPropertyDescriptor(proto,"calendarId");
   const results = new Set(), errors = new Set();
   let cursor = 0, expectedError, pending, peer, reads = 0, handled = 0;
@@ -123,6 +127,7 @@ export function observeCalendarInput({path},script,ctx) {
   }
   if (method) {
     wrap(proto,"withCalendar",(fn,self,args)=>{
+      if (expectedReceiver) assert.equal(self,expectedReceiver(),path);
       peer ??= self;
       assert.equal(self,peer,path);
       assert.equal(Object.getPrototypeOf(self),proto,path);

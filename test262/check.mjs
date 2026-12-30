@@ -76,6 +76,7 @@ import { transferSite } from "./temporal-transfer.mjs";
 import { zoneBagSite } from "./temporal-zone-bag.mjs";
 import { timeDesignatorSite, timeConflict, timeConflictFiles, timeConflictMessage, validateTimeConflict } from "./temporal-time-designator.mjs";
 import { calendarInputSite } from "./temporal-calendar-input.mjs";
+import { calendarClockSite } from "./temporal-calendar-clock.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -279,6 +280,7 @@ import { traceIntlDisplay } from "./intl-display.mjs";
 import { traceIntlResolved } from "./intl-resolved.mjs";
 import { traceIntlDisplayErrors } from "./intl-display-errors.mjs";
 import { traceIntlLocaleErrors } from "./intl-locale-errors.mjs";
+import { traceIntlLanguageTags } from "./intl-language-tags.mjs";
 import { traceIntlBrand } from "./intl-brand.mjs";
 import { splitPowers, requireSplitPowers } from "./string-split-power.mjs";
 import { searchPowers, requirePower } from "./search-power.mjs";
@@ -5494,7 +5496,7 @@ const modules = [
   "Test262StringBoundSplitTarget", "Test262StringBoundSplitResult", "Test262StringBoundSplitObserve",
   "Test262StringBoundSplitRun", "Test262StringBoundSplitSyntax", "Test262StringBoundSplitRead",
   "Test262StringBoundSplit",
-  "ObjectTemporalCalendarInputConvert", "Test262TemporalCalendarInputSyntax",
+  "ObjectTemporalCalendarInputBasic", "ObjectTemporalCalendarInputConvert", "Test262TemporalCalendarInputSyntax",
   "Test262TemporalCalendarInputRealm", "Test262TemporalCalendarInputResult",
   "Test262TemporalCalendarInputCall", "Test262TemporalCalendarInputLoop",
   "Test262TemporalCalendarInputValues", "Test262TemporalCalendarInputDefault",
@@ -5508,8 +5510,24 @@ const modules = [
   "Test262CommentUnitsDigits", "Test262CommentUnitsTable", "Test262CommentUnitsEval",
   "Test262CommentUnitsLoops", "Test262CommentUnits",
   "Test262StringBoundSplitRoutes", "Test262StringBoundSplitPair",
+  "Test262TemporalCalendarClockSyntax", "Test262TemporalCalendarClockRealm",
+  "Test262TemporalCalendarClockRun", "Test262TemporalCalendarClock",
+  "ObjectIntlLanguageEntry", "Test262IntlLanguageTagsLex", "Test262IntlLanguageTagsRead",
+  "Test262IntlLanguageTagsLoop", "Test262IntlLanguageTagsTable", "Test262IntlLanguageTagsSite",
+  "Test262IntlLanguageTagsRun", "Test262IntlLanguageTags",
+  "ObjectRegExpEscapeTable", "ObjectRegExpEscapeMembership", "ObjectRegExpEscapeSymbol",
+  "ObjectRegExpEscapeAll", "ObjectRegExpEscapeMatcher", "Test262RegExpCharacterClassesValidate",
+  "Test262RegExpCharacterClassesRun", "Test262RegExpCharacterClassesTerms",
+  "Test262RegExpCharacterClassesSyntax", "Test262RegExpCharacterClassesRead",
+  "Test262RegExpCharacterClasses",
+  "Test262GlobalTopBase", "Test262GlobalTopRun", "Test262GlobalTop",
 ];
 const checks = [
+  "Test262GlobalTopTests",
+  "Test262RegExpCharacterClassesAudit", "Test262RegExpCharacterClassesBoundary",
+  "Test262RegExpCharacterClassesOrdinary", "Test262RegExpCharacterClassesWrong",
+  "Test262IntlLanguageTagsTests",
+  "Test262TemporalCalendarClockTests",
   "Test262StringBoundSplitPairAudit", "Test262StringBoundSplitPairControls",
   "Test262CommentUnitsTests",
   "Test262IntlLocaleErrorsTests",
@@ -8271,6 +8289,9 @@ const profiles = {
   hashbangFunction: { phase: "positive", template: "HashbangFunction" },
   commentUnits: { phase: "positive", template: "CommentUnits" },
   commentUnitsHex: { phase: "positive", template: "CommentUnits", includes: ["decimalToHexString.js"] },
+  globalTop: { phase: "positive", template: "GlobalTop" },
+  globalTopSloppy: { phase: "positive", template: "GlobalTopSloppy" },
+  globalTopStrict: { phase: "positive", template: "GlobalTopStrict" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -8930,6 +8951,7 @@ const profiles = {
   temporalTimeDesignatorHelper: { phase: "positive", template: "TemporalTimeDesignatorHelper", includes: ["temporalHelpers.js"] },
   temporalTimeDesignator: { phase: "positive", template: "TemporalTimeDesignator" },
   temporalCalendarInput: { phase: "positive", template: "TemporalCalendarInput" },
+  temporalCalendarClock: { phase: "positive", template: "TemporalCalendarClock" },
   temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
   temporalPrecisionCompare: { phase: "positive", template: "TemporalPrecisionCompare", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
@@ -9403,6 +9425,8 @@ const profiles = {
   intlResolved: { phase: "positive", template: "IntlResolved", includes: ["propertyHelper.js"] },
   intlDisplayErrors: { phase: "positive", template: "IntlDisplayErrors" },
   intlLocaleErrors: { phase: "positive", template: "IntlLocaleErrors", includes: ["testIntl.js"] },
+  intlLanguageTags: { phase: "positive", template: "IntlLanguageTags" },
+  intlLanguageTagsTable: { phase: "positive", template: "IntlLanguageTagsTable", includes: ["testIntl.js"] },
   intlProperty: { phase: "positive", template: "IntlProperty", includes: ["propertyHelper.js"] },
   arrayPrepare: { phase: "positive", template: "ArrayPrepare" },
   regExpWide: { phase: "positive", template: "RegExpWide" },
@@ -9773,6 +9797,7 @@ const profiles = {
   stringFunctionSpan: { phase: "positive", template: "StringFunctionSpan" },
   stringBoundMatch: { phase: "positive", template: "StringBoundMatch" },
   stringBoundSplit: { phase: "positive", template: "StringBoundSplit" },
+  regExpCharacterClasses: { phase: "positive", template: "RegExpCharacterClasses", includes: ["regExpUtils.js"] },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -10502,6 +10527,17 @@ function methodEdition(path) {
 }
 
 const intlFeaturePaths = new Map([
+  ["test/intl402/DisplayNames/locales-invalid-throws.js","intlLanguageTags"],
+  ["test/intl402/Locale/constructor-unicode-ext-invalid.js","intlLanguageTags"],
+  ["test/intl402/Locale/invalid-tag-throws-boolean.js","intlLanguageTags"],
+  ["test/intl402/Locale/invalid-tag-throws-null.js","intlLanguageTags"],
+  ["test/intl402/Locale/invalid-tag-throws-number.js","intlLanguageTags"],
+  ["test/intl402/Locale/invalid-tag-throws-symbol.js","intlLanguageTags"],
+  ["test/intl402/Locale/invalid-tag-throws-undefined.js","intlLanguageTags"],
+  ["test/intl402/Intl/getCanonicalLocales/invalid-tags.js","intlLanguageTagsTable"],
+  ["test/intl402/Locale/invalid-tag-throws.js","intlLanguageTagsTable"],
+  ["test/intl402/language-tags-invalid.js","intlLanguageTagsTable"],
+  ["test/intl402/language-tags-with-underscore.js","intlLanguageTagsTable"],
   ["test/intl402/DurationFormat/constructor-locales-invalid.js","intlLocaleErrors"],
   ["test/intl402/DurationFormat/supportedLocalesOf/locales-invalid.js","intlLocaleErrors"],
   ["test/intl402/ListFormat/constructor/constructor/locales-invalid.js","intlLocaleErrors"],
@@ -10638,7 +10674,7 @@ const intlFeaturePaths = new Map([
   ["test/intl402/PluralRules/undefined-newtarget-throws.js","intlConstructionHelper"],
 ]);
 const intlFeatureProfiles = new Set(intlFeaturePaths.values());
-const intlProfiles = new Set(["intlLocaleErrors","intlDisplayErrors","intlResolved","intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
+const intlProfiles = new Set(["intlLanguageTags","intlLanguageTagsTable","intlLocaleErrors","intlDisplayErrors","intlResolved","intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
 
 function validateIntl(row,profile) {
   if (intlFeaturePaths.has(row.path) || intlFeatureProfiles.has(profile))
@@ -10664,6 +10700,14 @@ function validateIntl(row,profile) {
       (profile === "intlDisplayErrors" && row.path.endsWith("/options-languagedisplay-invalid-throws.js")) ||
       (profile === "intlResolved" && row.path.endsWith("/option-languagedisplay.js"))) {
     assert.deepEqual(row.features,["Intl.DisplayNames-v2"],row.path);
+    assert.deepEqual(row.flags,[],row.path);
+    return;
+  }
+  if (profile === "intlLanguageTags" || profile === "intlLanguageTagsTable") {
+    const feature = row.path.includes("/Locale/") ? ["Intl.Locale"] :
+      row.path.includes("/DisplayNames/") ? ["Intl.DisplayNames"] : [];
+    if (row.path.endsWith("/invalid-tag-throws-symbol.js")) feature.push("Symbol");
+    assert.deepEqual(row.features,feature,row.path);
     assert.deepEqual(row.flags,[],row.path);
     return;
   }
@@ -10860,6 +10904,18 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/RegExp/CharacterClassEscapes/character-class-digit-class-escape-negative-cases.js","regExpCharacterClasses"],
+  ["test/built-ins/RegExp/CharacterClassEscapes/character-class-digit-class-escape-positive-cases.js","regExpCharacterClasses"],
+  ["test/built-ins/RegExp/CharacterClassEscapes/character-class-non-digit-class-escape-negative-cases.js","regExpCharacterClasses"],
+  ["test/built-ins/RegExp/CharacterClassEscapes/character-class-non-digit-class-escape-positive-cases.js","regExpCharacterClasses"],
+  ["test/built-ins/RegExp/CharacterClassEscapes/character-class-non-whitespace-class-escape-negative-cases.js","regExpCharacterClasses"],
+  ["test/built-ins/RegExp/CharacterClassEscapes/character-class-non-whitespace-class-escape-positive-cases.js","regExpCharacterClasses"],
+  ["test/built-ins/RegExp/CharacterClassEscapes/character-class-non-word-class-escape-negative-cases.js","regExpCharacterClasses"],
+  ["test/built-ins/RegExp/CharacterClassEscapes/character-class-non-word-class-escape-positive-cases.js","regExpCharacterClasses"],
+  ["test/built-ins/RegExp/CharacterClassEscapes/character-class-whitespace-class-escape-negative-cases.js","regExpCharacterClasses"],
+  ["test/built-ins/RegExp/CharacterClassEscapes/character-class-whitespace-class-escape-positive-cases.js","regExpCharacterClasses"],
+  ["test/built-ins/RegExp/CharacterClassEscapes/character-class-word-class-escape-negative-cases.js","regExpCharacterClasses"],
+  ["test/built-ins/RegExp/CharacterClassEscapes/character-class-word-class-escape-positive-cases.js","regExpCharacterClasses"],
   ["test/built-ins/String/prototype/split/checking-by-using-eval.js","stringBoundSplit"],
   ["test/built-ins/String/prototype/match/S15.5.4.10_A1_T3.js","stringBoundMatch"],
   ["test/built-ins/String/prototype/slice/S15.5.4.13_A1_T5.js","stringFunctionSpan"],
@@ -11493,6 +11549,10 @@ export function route(row, profile) {
       const flags = ["generatorFrozenStrict"].includes(profile) ? ["onlyStrict"] : ["noStrict"];
       assert.deepEqual(row.flags,flags,row.path);
       assert.deepEqual(row.modes,modes(flags),row.path);
+    } else if (profile === "regExpCharacterClasses") {
+      assert.deepEqual(row.flags,["generated"],row.path);
+      assert.deepEqual(row.features,["String.fromCodePoint"],row.path);
+      assert.deepEqual(row.modes,["sloppy","strict"],row.path);
     } else if (profile === "stringReplaceThis" || profile === "yieldWith") {
       assert.deepEqual(row.flags,["noStrict"],row.path);
       assert.deepEqual(row.modes,["sloppy"],row.path);
@@ -12736,6 +12796,7 @@ export function observe({ row, source, profile }, harness) {
         if (profile === "intlResolved") traceIntlResolved(realm(row,harness),script,row.path);
         if (profile === "intlDisplayErrors") traceIntlDisplayErrors(realm(row,harness),script,row.path);
         if (profile === "intlLocaleErrors") traceIntlLocaleErrors(realm(row,harness),script,row.path);
+        if (profile === "intlLanguageTagsTable") traceIntlLanguageTags(realm(row,harness),script,row.path);
         if (profile === "intlBrand") traceIntlBrand(realm(row,harness),script,row.path);
         verifyFlow?.(result);
         verifyLoop?.(result);
@@ -13891,6 +13952,7 @@ export function selectorFor(kind) {
   if (kind === "temporalZoneBag") return "test262/SuggestPrecision.lean";
   if (kind === "temporalTimeDesignator" || kind === "temporalTimeDesignatorHelper") return "test262/SuggestPrecision.lean";
   if (kind === "temporalCalendarInput") return "test262/SuggestPrecision.lean";
+  if (kind === "temporalCalendarClock") return "test262/SuggestPrecision.lean";
   if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPrecisionCompare" || kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
@@ -13928,6 +13990,7 @@ export function selectorFor(kind) {
   if (["hashbangEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["hashbangFunction"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["commentUnits","commentUnitsHex"].includes(kind)) return "test262/SuggestScalar.lean";
+  if (["globalTop","globalTopSloppy","globalTopStrict"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";
@@ -16235,6 +16298,12 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     }
     if (calendarInputSite(row.path)) {
       const {profile} = calendarInputSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (calendarClockSite(row.path)) {
+      const {profile} = calendarClockSite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;

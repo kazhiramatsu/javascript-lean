@@ -717,6 +717,7 @@ export function compareAssignments(harness) {
     ["StringFunctionSpan",4,3,"eval"],
     ["StringBoundMatch",3,2,"eval"],
     ["StringBoundSplit",3,3,"eval"],
+    ["RegExpCharacterClasses",6,4,"regexp"],
     ["DescriptorDiagnostic",2,2,"properties"],
   ]) {
     for (const [suffix, total, valid, include = helper] of [
@@ -756,6 +757,7 @@ export function compareAssignments(harness) {
       const checkRealms = compare === "realm" ? factoryHost(ctx, 1) : undefined;
       if (compare === "async" || asyncCall) helpers.push("doneprintHandle.js");
       if (compare === "true" || compare === "emptyFunction") helpers.push("compareArray.js");
+      if (compare === "regexp") helpers.push("regExpUtils.js");
       if (compare === "iterator") helpers.push("compareArray.js", "compareIterator.js", "regExpUtils.js");
       if (compare === "properties" || compare === "evalProperties") helpers.push("propertyHelper.js");
       if (compare === "relativeDate") {

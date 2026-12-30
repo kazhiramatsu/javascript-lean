@@ -39,6 +39,7 @@ import Test262StringNumberSplitPower
 import Test262StringFunctionSpan
 import Test262StringBoundMatch
 import Test262StringBoundSplit
+import Test262RegExpCharacterClasses
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -293,6 +294,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := StringBoundSplit.lexAll body | none
     let p ← StringBoundSplit.parse ts
     guard (StringBoundSplit.check p)
+    return kind
+  | ["regExpCharacterClasses"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpCharacterClasses.lexAll body | none
+    let p ← RegExpCharacterClasses.parse ts
+    guard (RegExpCharacterClasses.check p)
     return kind
   | _ => none
 
