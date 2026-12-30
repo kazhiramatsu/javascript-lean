@@ -30,7 +30,7 @@ import { regionPaths, regionProfile, validateRegionArgs } from "./species-region
 import { tailPositionPaths, validateTailPosition } from "./tail-position.mjs";
 import { callTailPaths, validateCallTail } from "./call-tail.mjs";
 import { tailPaths, templateTailProfile, validateTemplateTail, stageTailHelper } from "./template-tail.mjs";
-import { datePaths, validateDate, checkDateTrace } from "./date-reentry.mjs";
+import { datePaths, legacyDatePaths, validateDate, checkDateTrace } from "./date-reentry.mjs";
 import { reentryPaths, reentryMessage, validateReentry, checkReentryTrace } from "./iterator-reentry.mjs";
 import { arrayPrintHost, arrayPrintPath } from "./array-print.mjs";
 import { throwTypeDiagnostics, throwTypeProfile } from "./throw-type.mjs";
@@ -2147,6 +2147,29 @@ test("only the registered RegExp program may store the realm-local print functio
   assert.ok(!("print" in scriptContext()));
 });
 
+test("Annex B setYear uses the relative year in both reentrant traces", () => {
+  for (const path of legacyDatePaths) {
+    const invalid = path.endsWith("-invalid.js");
+    const ms = invalid ? -2177452800000 : -2177323200000;
+    const replacement = invalid ? "NaN" : 129600000;
+    const hour = invalid ? 0 : 12;
+    const trace = {
+      outcome:"hours value still intact Expected SameValue(«" + hour + "», «1») to be true",
+      state:[1,ms,ms,1901,0,invalid ? 1 : 2,hour,0,0,0],
+      events:[
+        ["setHours","enter",true,0,null,[1,2,3,4]],["setHours","exit",3723004,3723004,null],
+        ["setYear","enter",true,3723004,0,["value"]],["setTime","enter",true,3723004,1,[replacement]],
+        ["setTime","exit",replacement,replacement,1],["setYear","exit",ms,ms,1],
+      ],
+    };
+    checkDateTrace(path,trace);
+    for (const state of [trace.state.with(3,1),trace.state.with(0,2),trace.state.with(6,1)])
+      assert.throws(() => checkDateTrace(path,{...trace,state}));
+    assert.throws(() => checkDateTrace(path,{...trace,events:trace.events.with(2,trace.events[2].with(0,"setFullYear"))}));
+    assert.throws(() => checkDateTrace(datePaths[0],trace));
+  }
+});
+
 test("a Date disagreement requires the receiver, nested call and complete post-state", () => {
   const path = datePaths.find(p => p.includes("setFullYear/") && p.endsWith("-invalid.js"));
   const clock = -62135596800000;
@@ -2576,6 +2599,28 @@ test("Date changes on conversion stay outside the coverage total", () => {
   assert.match(report,/0001-01-01 01:02:03\.004/);
   assert.match(report,/0001-01-02 12:00:00\.000/);
   for (const path of datePaths) assert.equal(report.split(path).length,2);
+});
+
+test("a setYear clock disagreement cannot be credited or moved to a full-year profile", () => {
+  const input = file("dt.setYear(value);");
+  const files = new Map(legacyDatePaths.map(path => [path,{...input.row,path}]));
+  const inventory = {...corpus,files,read:() => input.source};
+  const profile = "annexDateHook";
+  const group = {profile,phase:"positive",expected:null,observed:"Test262Error",files:legacyDatePaths};
+  const manifest = {revision:pin.revision,node:process.version,groups:[group]};
+  const selected = disagreements(inventory,[],manifest);
+  assert.equal(selected.length,2);
+  const proofs = selected.map(({row}) => ({...proof,path:row.path,profile,sha256:row.sha256}));
+  assert.throws(() => coverage(inventory,proofs),/unexpected credit/);
+  assert.throws(() => disagreements(inventory,[],{...manifest,groups:[{...group,profile:"dateMutation"}]}));
+  assert.throws(() => validateDate(selected[0].row,"dateMutation"));
+  const {summary,rows} = coverage(inventory,[],proofs);
+  assert.deepEqual(summary.divergences,{files:2,variants:4});
+  assert.equal(summary.totals.proved,0);
+  const report = differences(summary,rows);
+  assert.match(report,/1901-01-01 01:02:03\.004/);
+  assert.match(report,/1901-01-02 12:00:00\.000/);
+  for (const path of legacyDatePaths) assert.equal(report.split(path).length,2);
 });
 
 test("an iterator exception on the wrong call cannot explain a closing failure", () => {

@@ -55505,8 +55505,6 @@
     "test/annexB/built-ins/Date/prototype/setYear/year-number-relative.js"
   ],
   "annexDateHook": [
-    "test/annexB/built-ins/Date/prototype/setYear/date-value-read-before-tonumber-time-part-correct-when-set-to-invalid.js",
-    "test/annexB/built-ins/Date/prototype/setYear/date-value-read-before-tonumber-time-part-correct-when-set-to-valid.js",
     "test/annexB/built-ins/Date/prototype/setYear/date-value-read-before-tonumber-when-date-is-invalid.js",
     "test/annexB/built-ins/Date/prototype/setYear/date-value-read-before-tonumber-when-date-is-valid.js"
   ],

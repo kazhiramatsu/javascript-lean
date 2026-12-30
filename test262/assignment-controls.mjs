@@ -27,7 +27,7 @@ export function compareAssignments(harness) {
   const text = readFileSync(new URL("../tests/Test262AssignControls.lean", import.meta.url), "utf8");
   const cases = [...text.matchAll(/theorem (\w+) : checked (true|false) r#"((?:(?!"#)[\s\S])*)"# = (true|false) := by kernel_rfl/g)];
   assert.equal(cases.length, 20);
-  const getterOrder = [], indexedGroups = [], dateClock = [], entryClose = [];
+  const getterOrder = [], indexedGroups = [], dateClock = [], legacyClock = [], entryClose = [];
   const substr = readFileSync(new URL("../tests/Test262StringSubstrReferenceValue.lean",import.meta.url),"utf8");
   const staged = [...substr.matchAll(/namespace (value_\w+)\s*def header[^\n]*\ndef body := r#"((?:(?!"#)[\s\S])*)"#/g)];
   assert.equal(staged.length,2,"substr reference controls");
@@ -829,6 +829,10 @@ export function compareAssignments(harness) {
       assert.equal(examples.length, total, file);
       for (const [, id, source, result] of examples) {
         assert.equal(result, valid, file + "." + id);
+        if (group === "AnnexDateHook" && ["clock","inner_millis","reset_invalid","inner_wins"].includes(id)) {
+          legacyClock.push({id,source,valid:result});
+          continue;
+        }
         cases.push([null, group + "." + id, include, source, result]);
       }
     }
@@ -929,7 +933,41 @@ export function compareAssignments(harness) {
     entryCloseChecks: compareEntryClose(harness,entryClose),
     primitiveSetChecks: comparePrimitiveSet(harness),
     resizeJoinChecks: compareResizeJoin(),
-    dateClockChecks: compareDateClock(harness,dateClock) };
+    dateClockChecks: compareDateClock(harness,dateClock) + compareLegacyClock(harness,legacyClock) };
+}
+
+// The two hour readings disagree for a valid or invalid original date.
+// Keep these controls out of the ordinary engine-agreement counter.
+function compareLegacyClock(harness,cases) {
+  assert.equal(Intl.DateTimeFormat("en").resolvedOptions().timeZone,"UTC");
+  const expected = new Map([
+    ["clock",["true", -1924992000000,1909,1,0,5]],
+    ["inner_millis",["true",568166400000,1988,3,0,5]],
+    ["reset_invalid",["true",94737600000,1973,1,12,0]],
+    ["inner_wins",["false",0,1970,1,0,5]],
+  ]);
+  assert.deepEqual(cases.map(({id}) => id),[...expected.keys()]);
+  let checks = 0;
+  for (const {id,source,valid} of cases) for (const strict of [false,true]) {
+    const [proved,ms,year,day,hour,saved] = expected.get(id);
+    assert.equal(valid,proved,id);
+    const ctx = scriptContext({codeGeneration:{strings:false,wasm:false}});
+    for (const name of ["assert.js","sta.js"])
+      new Script(harness.get(name),{filename:name}).runInContext(ctx,{timeout:1000});
+    const script = new Script((strict ? '"use strict";\n' : "") + source,{filename:id});
+    const run = () => script.runInContext(ctx,{timeout:1000});
+    if (proved === "true") {
+      const text = "reading Hours Expected SameValue(«" + hour + "», «" + saved + "») to be true";
+      assert.throws(run,err => err?.constructor === ctx.Test262Error &&
+        err instanceof ctx.Test262Error && err.message === text,id);
+    } else assert.doesNotThrow(run,id);
+    const state = new Script("[valueOfCalled,result,dt.getTime(),dt.getUTCFullYear(),dt.getUTCMonth()," +
+      "dt.getUTCDate(),dt.getUTCHours(),dt.getUTCMinutes(),dt.getUTCSeconds(),dt.getUTCMilliseconds()]")
+      .runInContext(ctx,{timeout:1000});
+    assert.deepEqual(Array.from(state),[1,ms,ms,year,0,day,hour,0,0,0],id);
+    ++checks;
+  }
+  return checks;
 }
 
 // Separate the two incompatible clock readings. Check the same authored

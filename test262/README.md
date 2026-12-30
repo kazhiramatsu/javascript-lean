@@ -2097,6 +2097,8 @@ in the disagreement count.
 
 [Both pinned runtimes](https://github.com/kazhiramatsu/javascript-lean/actions/runs/52217998806) use midnight on January 1 after the inner write of NaN, or noon on January 2 after the write of 129,600,000 ms. The [observer](date-reentry.mjs) runs every Script mode with and without instrumentation in UTC. It checks the exact failure, receiver identity, call order, argument values, count of conversions, return values and final UTC fields. All eight variants stay outside the coverage total. A changed outcome on either runtime requires review.
 
+Annex B [setYear](https://tc39.es/ecma262/2025/multipage/additional-ecmascript-features-for-web-browsers.html#sec-date.prototype.setyear) also snapshots the time before coercion. Its argument 1 denotes 1901. Two additional scripts in both modes exercise the same nested writes. The expected result is 1901-01-01 01:02:03.004 UTC. The [clock observer](date-reentry.mjs) also checks the reported year, so treating 1 as an absolute year cannot explain this disagreement.
+
 ### Iterator reentry while closing a suspended helper
 
 After a helper yields, its [return method](https://tc39.es/ecma262/2025/multipage/control-abstraction-objects.html#sec-%iteratorhelperprototype%.return) resumes the saved execution. A close callback on the underlying iterator or on a `flatMap` inner iterator can call `next` or `return` on the same helper. [GeneratorValidate](https://tc39.es/ecma262/2025/multipage/control-abstraction-objects.html#sec-generatorvalidate) throws TypeError while it is executing. Closing before the first yield instead marks the helper completed before invoking the callback.

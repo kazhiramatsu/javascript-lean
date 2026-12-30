@@ -1004,6 +1004,16 @@
       ]
     },
     {
+      "profile": "annexDateHook",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "files": [
+        "test/annexB/built-ins/Date/prototype/setYear/date-value-read-before-tonumber-time-part-correct-when-set-to-invalid.js",
+        "test/annexB/built-ins/Date/prototype/setYear/date-value-read-before-tonumber-time-part-correct-when-set-to-valid.js"
+      ]
+    },
+    {
       "profile": "dateMutation",
       "phase": "positive",
       "expected": null,
