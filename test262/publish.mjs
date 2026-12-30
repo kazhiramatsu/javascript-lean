@@ -464,6 +464,10 @@ export function markdown(summary, series, pages) {
       "**" + format(summary.systemDigits.files) + " file** (" + format(summary.systemDigits.variants) +
       " variants) checks all 78 decimal numbering systems with ten digit values each.", "",
     ] : []),
+    ...(summary.roundInput?.files ? [
+      "**" + format(summary.roundInput.files) + " files** (" + format(summary.roundInput.variants) +
+      " variants) check fraction and significant-digit rounding on strings and converted numbers.", "",
+    ] : []),
     ...(summary.durationDigital?.files ? [
       "**" + format(summary.durationDigital.files) + " files** (" + format(summary.durationDigital.variants) +
       " variants) assume en with Latin digits, unpadded hours, a colon separator, short day labels and the two-element unit pattern.", "",

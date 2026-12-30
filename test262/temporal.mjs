@@ -143,6 +143,7 @@ import { roundCoercionSite, observeRoundCoercion } from "./temporal-round-coerci
 import { monthOverflowSite, observeMonthOverflow } from "./temporal-month-overflow.mjs";
 import { dayEdgeSite, observeDayEdge } from "./temporal-day-edge.mjs";
 import { dateInstantEdgeSite, observeDateInstantEdge } from "./temporal-date-instant-edge.mjs";
+import { shiftEdgeSite, observeShiftEdge } from "./temporal-shift-edge.mjs";
 import { precisionSite, observePrecision } from "./temporal-precision.mjs";
 import { durationOperandSite, observeDurationOperand } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite, observeFractionalFields } from "./temporal-fractional-fields.mjs";
@@ -310,6 +311,7 @@ const profiles = {
   temporalMonthOverflow: [],
   temporalDayEdge: [],
   temporalDateInstantEdge: [],
+  temporalShiftEdge: [],
   temporalPrecision: [],
   temporalPrecisionHelper: ["temporalHelpers.js"],
   temporalPrecisionCompare: ["compareArray.js","temporalHelpers.js"],
@@ -802,6 +804,10 @@ export function temporalMetadata(row,profile) {
     assert.deepEqual(row.features,site.features,path);
   } else if (dayEdgeSite(path) || profile === "temporalDayEdge") {
     const site = dayEdgeSite(path);
+    assert.equal(site?.profile,profile,path);
+    assert.deepEqual(row.features,site.features,path);
+  } else if (shiftEdgeSite(path) || profile === "temporalShiftEdge") {
+    const site = shiftEdgeSite(path);
     assert.equal(site?.profile,profile,path);
     assert.deepEqual(row.features,site.features,path);
   } else if (precisionSite(path) || profile === "temporalPrecisionCompare" || profile === "temporalPrecision" || profile === "temporalPrecisionHelper") {
@@ -1349,6 +1355,7 @@ if (process.argv[1] === entry) {
           if (item.profile === "temporalMonthOverflow") observeMonthOverflow(row,script,initialized(row));
           if (item.profile === "temporalDayEdge") observeDayEdge(row,script,initialized(row));
           if (item.profile === "temporalDateInstantEdge") observeDateInstantEdge(row,script,initialized(row));
+          if (item.profile === "temporalShiftEdge") observeShiftEdge(row,script,initialized(row));
           if (item.profile === "temporalUnitOrder") observeUnitOrder(row,script,initialized(row));
           if (["temporalPrecision","temporalPrecisionHelper","temporalPrecisionCompare"].includes(item.profile))
             observePrecision(row,script,initialized(row));
