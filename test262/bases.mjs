@@ -176,6 +176,7 @@ const groups = {
   ReplayDecoratorGroups: ["DecoratorGroup","DecoratorElement","DecoratorPrivate","DecoratorAccessor","DecoratorYield"],
   ReplayIntlRelativePhrases: ["IntlRelativePhrases"],
   ReplayIntlCatalogEra: ["IntlCatalogEra"],
+  ReplayIntlDurationPower: ["IntlDurationPower"],
   ReplayIntlCanonicalPower: ["IntlCanonicalPower"],
   ReplayIntlSupportedLists: ["IntlSupportedLists"],
   ReplayIntlSupportedDefault: ["IntlSupportedDefault"],
@@ -364,6 +365,7 @@ const groups = {
   ReplayTemporalConstructorInfinity: ["TemporalConstructorInfinity"],
   ReplayTemporalShiftError: ["TemporalShiftError"],
   ReplayTemporalDisplayPlural: ["TemporalDisplayPlural"],
+  ReplayTemporalDisplayUnits: ["TemporalDisplayUnits"],
   ReplayTemporalPrecision: ["TemporalPrecision","TemporalPrecisionHelper","TemporalPrecisionCompare"],
   ReplayGlobalVisibility: ["GlobalVisibility","GlobalVisibilityEval"],
   ReplayIteratorZipBasic: ["IteratorZipBasic"],
@@ -2224,6 +2226,7 @@ const groups = {
   ReplayStringDefaultHint: ["StringDefaultHint"],
   ReplayStringPaddingLoop: ["StringPaddingLoop"],
   ReplayRegExpInstanceStorage: ["RegExpInstanceStorage"],
+  ReplayRegExpNegativeIndex: ["RegExpNegativeIndex"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

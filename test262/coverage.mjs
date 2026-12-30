@@ -20,6 +20,7 @@ import { smGeneratorGcProfile, validateSmGeneratorGc } from "./sm-generator-gc.m
 import { intlDateMirrorSite, intlDateMirrorMetadata } from "./intl-date-mirror.mjs";
 import { intlDateStyleSite, intlDateStyleMetadata } from "./intl-date-style.mjs";
 import { intlArrayNumberSite, intlArrayNumberMetadata } from "./intl-array-number.mjs";
+import { negativeIndexSite, negativeIndexMetadata } from "./regexp-negative-index.mjs";
 import { numeralSite, numeralMetadata } from "./intl-numeral.mjs";
 import { catalogNumbers } from "./intl-catalog-numbers.mjs";
 import { serviceProfile, serviceDifference, catalogDisplayMetadata, catalogDisplaySite, catalogZoneDifference } from "./intl-catalog-display.mjs";
@@ -315,6 +316,7 @@ const measuredProfiles = [
   [intlDateMirrorSite, ["intlDateMirror"], intlDateMirrorMetadata, "dateMirrorData"],
   [intlDateStyleSite, ["intlDateStyle","intlDateStylePattern"], intlDateStyleMetadata, "dateStylePatternData","intlDateStylePattern"],
   [intlArrayNumberSite, ["intlArrayNumber","intlArrayNumberTyped"], intlArrayNumberMetadata, "arrayNumberStability"],
+  [negativeIndexSite, ["regExpNegativeIndex"], negativeIndexMetadata, "negativeIndexPowers"],
   [numeralSite, ["intlNumeral"], numeralMetadata, "numeralData"],
   [catalogDisplaySite, ["intlCatalogDisplayHelper"], catalogDisplayMetadata, "catalogData"],
   [catalogEntrySite, ["intlCatalogEntry","intlCatalogEntryHelper"], catalogEntryMetadata, "catalogData"],
