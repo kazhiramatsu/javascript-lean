@@ -28,6 +28,8 @@ import { keyDiagnostics, keyFiles, keyProfile, observeKeyDifference } from "./ke
 import { validateUnrelated, observeUnrelated } from "./string-edition.mjs";
 import { metaPath, metaProfile, validateMeta } from "./import-meta.mjs";
 import { concatProfile, concatPath, concatMetadata, concatStepPath, concatStepMessage, validateConcatStep } from "./iterator-concat.mjs";
+import { shadowOrdinaryPath, shadowOrdinaryProfile, validateShadowOrdinary, observeShadowOrdinary,
+  message as shadowOrdinaryFailure, shadowConfigPath, shadowConfigProfile, validateShadowConfig } from "./shadow-ordinary.mjs";
 import { shadowExportPath, shadowExportProfile, validateShadowExport, observeShadowExport, message as shadowExportFailure } from "./shadow-export.mjs";
 import { shadowFeature, shadowRealmProfile, shadowRealmMetadata, observeShadow } from "./shadow-runtime.mjs";
 import { immutableFeature, typedImmutableProfile, typedImmutableMetadata,
@@ -5370,13 +5372,18 @@ const modules = [
   "Test262StringSplitFault",
   "Test262ShadowGlobalsDelete", "Test262ShadowGlobalsAvailable", "Test262ShadowGlobalsInstall",
   "Test262ShadowGlobalsOrdinary", "Test262ShadowGlobalsResult", "Test262ShadowGlobalsRead",
-  "Test262ShadowGlobals",
+  "Test262ShadowGlobals", "Test262ShadowGlobalsHost",
   "Test262IntlTargetSyntax", "Test262IntlTargetRead", "Test262IntlTargetRealm",
   "Test262IntlTargetReflect", "Test262IntlTargetChoose", "Test262IntlTargetRun", "Test262IntlTarget",
   "Test262StringSplitTaggedRealm", "Test262StringSplitTaggedCall", "Test262StringSplitTaggedObserve",
   "Test262StringSplitTaggedRun", "Test262StringSplitTaggedRead", "Test262StringSplitTagged",
+  "Test262StringSplitConstructRealm", "Test262StringSplitConstructCapture",
+  "Test262StringSplitConstructCall", "Test262StringSplitConstructRun",
+  "Test262StringSplitConstructRead", "Test262StringSplitConstruct",
 ];
 const checks = [
+  "Test262StringSplitConstructAudit", "Test262StringSplitConstructBoundary",
+  "Test262StringSplitConstructOrdinary", "Test262StringSplitConstructWrong",
   "Test262StringSplitTaggedAudit", "Test262StringSplitTaggedBoundary",
   "Test262StringSplitTaggedOrdinary", "Test262StringSplitTaggedWrong",
   "Test262IntlTargetTests",
@@ -9533,6 +9540,7 @@ const profiles = {
   stringMatchGroups: { phase: "positive", template: "StringMatchGroups", includes: ["compareArray.js"] },
   stringSplitFault: { phase: "positive", template: "StringSplitFault" },
   stringSplitTagged: { phase: "positive", template: "StringSplitTagged" },
+  stringSplitConstruct: { phase: "positive", template: "StringSplitConstruct", includes: ["compareArray.js"] },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -10495,6 +10503,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/String/prototype/split/transferred-to-custom.js","stringSplitConstruct"],
   ["test/built-ins/String/prototype/split/instance-is-function.js","stringSplitTagged"],
   ["test/built-ins/String/prototype/split/instance-is-math.js","stringSplitTagged"],
   ["test/built-ins/String/prototype/split/limit-touint32-error.js","stringSplitFault"],
@@ -11142,6 +11151,8 @@ export function route(row, profile) {
   }
   if (profile === "regExpGlobalPrint" || row.path === arrayPrintPath) printMetadata(row,profile);
   if (concatProfile(profile) || concatPath(row.path)) concatMetadata(row,profile);
+  if (profile === "shadowGlobalsConfig" || shadowConfigProfile(row.path)) return validateShadowConfig(row,profile);
+  if (profile === "shadowGlobalsOrdinary" || shadowOrdinaryProfile(row.path)) return validateShadowOrdinary(row,profile);
   if (profile === "shadowExport" || shadowExportProfile(row.path)) return validateShadowExport(row,profile);
   if (shadowFeature(profile) || shadowRealmProfile(row.path)) return shadowRealmMetadata(row,profile);
   if (immutableFeature(profile) || typedImmutableProfile(row.path)) return typedImmutableMetadata(row,profile);
@@ -11772,6 +11783,7 @@ function inputs(inventory, targets) {
       assert.ok(!exportedResource(path),"reserved resource export disagreement " + path);
       assert.notEqual(path,exportConflict,"reserved source export disagreement");
       assert.notEqual(path,wideDuration,"reserved large duration disagreement");
+      assert.notEqual(path,shadowOrdinaryPath,"reserved globalThis disagreement");
       assert.notEqual(path,shadowExportPath,"reserved export-name disagreement");
       assert.notEqual(path,usingConstantDifference,"reserved await using assignment disagreement");
       assert.notEqual(path,disposeDifference,"reserved async iterator disposal disagreement");
@@ -12058,6 +12070,8 @@ function requireCallerFeature() {
 
 export function observe({ row, source, profile }, harness) {
   assert.ok(!concatProfile(profile) && !concatPath(row.path), "Iterator.concat needs the separate native runtime");
+  assert.ok(profile !== "shadowGlobalsConfig" && row.path !== shadowConfigPath, "ShadowRealm enumeration is kernel only");
+  assert.ok(profile !== "shadowGlobalsOrdinary" && row.path !== shadowOrdinaryPath, "ShadowRealm disagreement requires its isolated child");
   assert.ok(profile !== "shadowExport" && row.path !== shadowExportPath, "ShadowRealm discrepancy requires its isolated child");
   assert.ok(!shadowFeature(profile) && !shadowRealmProfile(row.path), "ShadowRealm requires its isolated child");
   assert.ok(!immutableFeature(profile) && !typedImmutableProfile(row.path), "immutable buffers need their native runtime");
@@ -12417,6 +12431,7 @@ export function disagreements(inventory, cases, manifest) {
       stackAccessAround: ["positive", null, "TypeError"],
       stackAccessPair: ["positive", null, "TypeError"],
       mathSumClose: ["positive", null, "Test262Error"],
+      shadowGlobalsOrdinary: ["positive", null, "Test262Error"],
       shadowExport: ["positive", null, "Test262Error"],
       usingConstantAsync: ["positive", null, "Test262Error"],
       asyncDisposeReturn: ["positive", null, "Test262Error"],
@@ -12487,6 +12502,9 @@ export function disagreements(inventory, cases, manifest) {
     } else if (profile.startsWith("mathSum")) {
       assert.deepEqual(files,mathSumPaths(profile));
       assert.deepEqual([observed,message],mathSumDiagnostic(profile));
+    } else if (profile === "shadowGlobalsOrdinary") {
+      assert.deepEqual(files,[shadowOrdinaryPath]);
+      assert.equal(message,shadowOrdinaryFailure);
     } else if (profile === "shadowExport") {
       assert.deepEqual(files,[shadowExportPath]);
       assert.equal(message,shadowExportFailure);
@@ -12655,6 +12673,7 @@ export function observeDisagreement({ row, source, profile, dependencies }, harn
   if (profile === "uint8Limit") return observeUint8LimitDifference({row,source,profile},harness);
   if (stackAccessProfile(row.path)) return observeStackAccessAbsent({row,source,profile},harness);
   if (mathSumProfile(row.path)) return observeMathSumAbsent({row,source,profile},harness);
+  if (profile === "shadowGlobalsOrdinary") return observeShadowOrdinary({row,source,profile},harness);
   if (profile === "shadowExport") return observeShadowExport({row,source,profile},harness);
   if (profile === "usingConstantAsync") return observeUsingConstantDifference({row,source,profile},harness);
   if (profile === "asyncDisposeReturn") return observeDisposeDifference({row,source,profile},harness);
@@ -12773,7 +12792,7 @@ export function prepare(inventory, targets, manifest, workers = 1) {
   const kernelOnly = noDiagnostic.map(path => {
     const row = inventory.files.get(path);
     const profile = path === cyclePath ? cycleProfile
-      : path === rejectedClosePath ? "asyncIteratorClose" : proposalProfile(path) ?? "resourceErrors";
+      : path === rejectedClosePath ? "asyncIteratorClose" : shadowConfigProfile(path) ?? proposalProfile(path) ?? "resourceErrors";
     route(row, profile);
     assert.deepEqual(row.modes, ["sloppy", "strict"]);
     return { row, profile, source: inventory.read(row) };
@@ -12846,7 +12865,9 @@ export async function prove(work, worker = 0, onProgress = () => {}, jobs = 1) {
 const usesCache = c => isReuse(c.profile) || isOnce(c.profile);
 
 export function ordinaryScript(c) {
-  return c.profile !== "shadowExport" && c.row.path !== shadowExportPath &&
+  return c.profile !== "shadowGlobalsConfig" && c.row.path !== shadowConfigPath &&
+    c.profile !== "shadowGlobalsOrdinary" && c.row.path !== shadowOrdinaryPath &&
+    c.profile !== "shadowExport" && c.row.path !== shadowExportPath &&
     !shadowFeature(c.profile) && !shadowRealmProfile(c.row.path) &&
     !immutableFeature(c.profile) && !typedImmutableProfile(c.row.path) &&
     !atomicRetryProfile(c.profile) && !atomicAgentProfile(c.profile) && !concatProfile(c.profile) && !upsertProfile(c.profile) && !temporalProfile(c.profile) &&
@@ -13225,7 +13246,7 @@ export function selectorFor(kind) {
   if (["typedSetCoerce"].includes(kind)) return "test262/SuggestTypedStatic.lean";
   if (["typedSetResize"].includes(kind)) return "test262/SuggestTypedStatic.lean";
   if (["typedSetCastResize"].includes(kind)) return "test262/SuggestTypedStatic.lean";
-  if (shadowFeature(kind) || kind === "shadowExport") return "test262/SuggestShadowRealm.lean";
+  if (shadowFeature(kind) || ["shadowExport","shadowGlobalsConfig","shadowGlobalsOrdinary"].includes(kind)) return "test262/SuggestShadowRealm.lean";
   if (immutableFeature(kind)) return "test262/SuggestTypedStatic.lean";
   if (["typedChangePreserves","typedSetSameResize","typedSliceCast","typedSetRetry",
       "typedNaNCopy","typedNaNOrigin","typedNaNCompare"].includes(kind)) return "test262/SuggestTypedStatic.lean";
@@ -13692,8 +13713,8 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     // The manual selector may validate a reviewed Lean-only source.
     // Regular discovery still excludes the entire noDiagnostic manifest.
     const dictionary = proofOnly && proposalProfile(row.path);
-    if (!proofOnly && row.path === shadowExportPath) continue;
-    const exact = shadowExportProfile(row.path) || shadowRealmProfile(row.path) ||
+    if (!proofOnly && [shadowConfigPath,shadowOrdinaryPath,shadowExportPath].includes(row.path)) continue;
+    const exact = shadowConfigProfile(row.path) || shadowOrdinaryProfile(row.path) || shadowExportProfile(row.path) || shadowRealmProfile(row.path) ||
       (row.path === "test/built-ins/Promise/try/prop-desc.js" ? "promiseDictionarySurfaceTry" : null) ||
       (dictionary && dictionary.startsWith("promiseDictionary") && dictionary);
     if (exact) {

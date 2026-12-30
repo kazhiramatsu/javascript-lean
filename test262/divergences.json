@@ -1420,6 +1420,16 @@
       "files": [
         "test/built-ins/ShadowRealm/prototype/importValue/throws-if-exportname-not-string.js"
       ]
+    },
+    {
+      "profile": "shadowGlobalsOrdinary",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "message": "The [[Prototype]] of globalThis is Object.prototype Expected SameValue(«false», «true») to be true",
+      "files": [
+        "test/built-ins/ShadowRealm/prototype/evaluate/globalthis-ordinary-object.js"
+      ]
     }
   ],
   "noDiagnostic": [
@@ -1617,6 +1627,7 @@
     "test/built-ins/Promise/allSettledKeyed/resolved-all-rejected.js",
     "test/built-ins/Promise/allSettledKeyed/resolves-empty-object.js",
     "test/built-ins/Promise/allKeyed/result-property-descriptors.js",
-    "test/built-ins/Promise/allSettledKeyed/result-property-descriptors.js"
+    "test/built-ins/Promise/allSettledKeyed/result-property-descriptors.js",
+    "test/built-ins/ShadowRealm/prototype/evaluate/globalthis-config-only-properties.js"
   ]
 }

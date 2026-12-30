@@ -7,6 +7,7 @@ import { exportConflict, validateExport } from "./source-native.mjs";
 import { queueCoverage } from "./queue-proofs.mjs";
 import { wideDuration, validateWideDuration } from "./temporal-duration-limit.mjs";
 import { concatProfile, concatPath, concatMetadata, concatStepPath, validateConcatStep } from "./iterator-concat.mjs";
+import { shadowConfigPath, validateShadowConfig, shadowOrdinaryPath, validateShadowOrdinary } from "./shadow-ordinary.mjs";
 import { shadowExportPath, validateShadowExport } from "./shadow-export.mjs";
 import { shadowFeature, shadowRealmProfile, shadowRealmMetadata, shadowNode, shadowFlag } from "./shadow-runtime.mjs";
 import { immutableFeature, immutableFlag, immutableNode,
@@ -103,6 +104,8 @@ export function differenceMetadata(row,profile) {
     validateExport(row,profile);
   } else if (deferredCall(profile)) {
     validateDeferredCall(row,profile);
+  } else if (profile === "shadowGlobalsOrdinary") {
+    validateShadowOrdinary(row,profile);
   } else if (profile === "shadowExport") {
     validateShadowExport(row,profile);
   } else if (profile === "usingConstantAsync") {
@@ -247,6 +250,8 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
       validateCycle(row,proof.dependencies);
     } else if (row.path === rejectedClosePath) {
       rejectMetadata(row,proof.profile);
+    } else if (row.path === shadowConfigPath) {
+      validateShadowConfig(row,proof.profile);
     } else if (proposalProfile(row.path)) {
       proposalMetadata(row,proof.profile);
     } else {
@@ -284,6 +289,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     assert.ok(!callTailPath(path) && path !== evalSpreadPath && path !== bindingPath && path !== typedPath, "unexpected credit for " + path);
     assert.ok(path !== concatStepPath && !reentryPaths.includes(path) && !datePaths.includes(path) && path !== uninitializedDelete && !environmentChange(path) && !changedProperty(path) && !keyProfile(path) && !publicationPath(path) && !tailPath(path) && !regionPath(path) && !sumPath(path) && !variantPath(path) && !regExpSetFoldPath(path) && !unicodeGap.includes(path), "unexpected credit for " + path);
   }
+  assert.ok(!byPath.has(shadowOrdinaryPath), "unexpected credit for " + shadowOrdinaryPath);
   assert.ok(!byPath.has(shadowExportPath), "unexpected credit for " + shadowExportPath);
   assert.ok(!byPath.has(usingConstantDifference), "unexpected credit for " + usingConstantDifference);
   assert.ok(!byPath.has(disposeDifference), "unexpected credit for " + disposeDifference);

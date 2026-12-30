@@ -20,12 +20,15 @@ export const concatLimit = "test/built-ins/Array/prototype/concat/arg-length-nea
 
 export const rejectedClosePath = "test/built-ins/Array/fromAsync/mapfn-throws-close-rejection-not-masked.js";
 
-// These parser probes, a module cycle and an async close did not return
+export const shadowConfigPath = "test/built-ins/ShadowRealm/prototype/evaluate/globalthis-config-only-properties.js";
+
+// The ShadowRealm descriptor enumeration, parser probes, a module cycle
+// and an async close did not return
 // usable engine results. The same exclusion applies to unavailable
 // proposal methods, independently of the editable target lists.
 export const noDiagnostic = Object.freeze(["await-using", "using"].flatMap(kind =>
   ["array", "object"].map(pattern => "test/language/statements/" + kind + "/syntax/" +
-    kind + "-invalid-" + pattern + "bindingpattern-after-bindingidentifier.js")).concat(cyclePath,rejectedClosePath,proposalPaths));
+    kind + "-invalid-" + pattern + "bindingpattern-after-bindingidentifier.js")).concat(cyclePath,rejectedClosePath,proposalPaths,shadowConfigPath));
 
 function fetchArchive(url, path) {
   execFileSync("curl", ["-q", "--proto", "=https", "--fail", "--location",

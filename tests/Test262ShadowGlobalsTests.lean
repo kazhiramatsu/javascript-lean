@@ -1,3 +1,4 @@
+import Test262ShadowGlobalsHost
 import Test262ShadowGlobals
 import Test262Reflexivity
 
@@ -102,3 +103,8 @@ end JsProof.Test262.ShadowGlobals.Tests
 #print axioms JsProof.Test262.ShadowGlobals.Pass
 #print axioms JsProof.Test262.ShadowGlobals.verified
 #print axioms JsProof.Test262.ShadowGlobals.Pass.replay
+#print axioms JsProof.Test262.ShadowGlobals.withThis
+#print axioms JsProof.Test262.ShadowGlobals.probe
+#print axioms JsProof.Test262.ShadowGlobals.host_global
+#print axioms JsProof.Test262.ShadowGlobals.host_choices
+#print axioms JsProof.Test262.ShadowGlobals.observed_choices
