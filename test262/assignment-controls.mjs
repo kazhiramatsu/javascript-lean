@@ -740,6 +740,7 @@ export function compareAssignments(harness) {
     ["RegExpFoldClass",4,2,"true"],
     ["RegExpFoldEdge",3,2,false],
     ["RegExpFoldMatrix",2,2,"true"],
+    ["RegExpFoldIntervals",3,2,"true"],
     ["DescriptorDiagnostic",2,2,"properties"],
   ]) {
     for (const [suffix, total, valid, include = helper] of [
