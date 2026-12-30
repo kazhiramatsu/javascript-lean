@@ -91,6 +91,7 @@ import Test262TailPosition
 import Test262RelationalEffects
 import Test262AdditionPrimitive
 import Test262OperatorHooks
+import Test262OperatorEval
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -939,6 +940,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := OperatorHooks.lex body | none
     let p ← OperatorHooks.parse ts
     guard (OperatorHooks.approved p)
+    return kind
+  | ["operatorEval"] => do
+    guard (headerOK header)
+    let .ok ts := OperatorEval.lex body | none
+    let p ← OperatorEval.parse ts
+    guard (OperatorEval.approved p)
     return kind
   | _ => none
 

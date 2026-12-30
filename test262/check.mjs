@@ -5965,8 +5965,11 @@ const modules = [
   "ObjectIntlRoundFormat", "ObjectIntlRoundSetup", "Test262IntlDecimalRoundInputs",
   "Test262IntlDecimalRoundSyntax", "Test262IntlDecimalRoundRead", "Test262IntlDecimalRoundVenue",
   "Test262IntlDecimalRoundRun", "Test262IntlDecimalRound",
+  "Test262OperatorEvalStore", "Test262OperatorEvalRun", "Test262OperatorEvalLaws",
+  "Test262OperatorEvalRead", "Test262OperatorEval",
 ];
 const checks = [
+  "Test262OperatorEvalTests",
   "Test262IntlDecimalRoundTests",
   "Test262OperatorHooksTests",
   "Test262RegExpStickyChainAudit", "Test262RegExpStickyChainBoundary",
@@ -8952,6 +8955,7 @@ const profiles = {
   relationalEffects: { phase: "positive", template: "RelationalEffects" },
   additionPrimitive: { phase: "positive", template: "AdditionPrimitive" },
   operatorHooks: { phase: "positive", template: "OperatorHooks" },
+  operatorEval: { phase: "positive", template: "OperatorEval" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -15440,6 +15444,7 @@ export function selectorFor(kind) {
   if (kind === "relationalEffects") return "test262/SuggestScalar.lean";
   if (kind === "additionPrimitive") return "test262/SuggestScalar.lean";
   if (kind === "operatorHooks") return "test262/SuggestScalar.lean";
+  if (["operatorEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";
