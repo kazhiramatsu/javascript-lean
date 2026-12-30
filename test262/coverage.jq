@@ -193,6 +193,8 @@ def summaryAndTools:
   and .summary.systemChoice == ([.profiles.intlSystemChoice,.profiles.intlSystemChoiceIncludes] | {files:map(.files)|add,variants:map(.variants)|add})
   and .summary.systemDigits == {files:1,variants:2}
   and .summary.systemDigits == (.profiles.intlSystemDigits | {files,variants})
+  and .summary.roundInput == {files:3,variants:6}
+  and .summary.roundInput == (.profiles.intlRoundInput | {files,variants})
   and .summary.durationDigital == {files:4,variants:8}
   and .summary.durationDigital == (.profiles.intlDurationDigital | {files,variants})
   and .summary.numeralData == {files:6,variants:12}
@@ -1155,6 +1157,7 @@ def classesAndIterators:
   and .profiles.temporalMonthOverflow.files >= 8 and .profiles.temporalMonthOverflow.variants == 2 * .profiles.temporalMonthOverflow.files
   and .profiles.temporalDayEdge.files >= 7 and .profiles.temporalDayEdge.variants == 2 * .profiles.temporalDayEdge.files
   and .profiles.temporalDateInstantEdge.files >= 1 and .profiles.temporalDateInstantEdge.variants == 2 * .profiles.temporalDateInstantEdge.files
+  and .profiles.temporalShiftEdge.files >= 8 and .profiles.temporalShiftEdge.variants == 2 * .profiles.temporalShiftEdge.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
   and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
   and .profiles.temporalPrecisionHelper.files >= 111 and .profiles.temporalPrecisionHelper.variants == 2 * .profiles.temporalPrecisionHelper.files
@@ -1675,6 +1678,7 @@ def regularExpressionsAndScopes:
   and .profiles.smMethodLiteral.files >= 1 and .profiles.smMethodLiteral.variants == 2 * .profiles.smMethodLiteral.files
   and .profiles.smClassHeritage.files >= 1 and .profiles.smClassHeritage.variants == 2 * .profiles.smClassHeritage.files
   and .profiles.smClassBound.files >= 1 and .profiles.smClassBound.variants == 2 * .profiles.smClassBound.files
+  and .profiles.smClassBuiltins.files >= 1 and .profiles.smClassBuiltins.variants == 2 * .profiles.smClassBuiltins.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -2066,6 +2070,7 @@ def functionsAndEnvironments:
   and .profiles.intlSystemChoice.files >= 1 and .profiles.intlSystemChoice.variants == 2 * .profiles.intlSystemChoice.files
   and .profiles.intlSystemChoiceIncludes.files >= 1 and .profiles.intlSystemChoiceIncludes.variants == 2 * .profiles.intlSystemChoiceIncludes.files
   and .profiles.intlSystemDigits.files >= 1 and .profiles.intlSystemDigits.variants == 2 * .profiles.intlSystemDigits.files
+  and .profiles.intlRoundInput.files >= 3 and .profiles.intlRoundInput.variants == 2 * .profiles.intlRoundInput.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files

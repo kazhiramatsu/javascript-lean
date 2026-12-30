@@ -56429,5 +56429,23 @@
   ],
   "temporalDateInstantEdge": [
     "test/staging/sm/Date/to-temporal-instant.js"
+  ],
+  "temporalShiftEdge": [
+    "test/built-ins/Temporal/ZonedDateTime/prototype/add/math-order-of-operations-add-reject.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/add/overflow-adding-months-to-max-year.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/add/throw-when-ambiguous-result-with-reject.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/add/throw-when-intermediate-datetime-outside-valid-limits.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/subtract/math-order-of-operations-subtract-reject.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/subtract/overflow-subtracting-months-from-min-year.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/subtract/throw-when-ambiguous-result-with-reject.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/subtract/throw-when-intermediate-datetime-outside-valid-limits.js"
+  ],
+  "smClassBuiltins": [
+    "test/staging/sm/class/extendBuiltinConstructors.js"
+  ],
+  "intlRoundInput": [
+    "test/intl402/NumberFormat/prototype/format/format-fraction-digits.js",
+    "test/intl402/NumberFormat/prototype/format/format-max-min-fraction-significant-digits.js",
+    "test/intl402/NumberFormat/prototype/format/format-significant-digits-rounding-magnitude.js"
   ]
 }

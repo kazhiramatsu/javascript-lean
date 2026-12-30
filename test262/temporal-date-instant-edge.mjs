@@ -13,7 +13,11 @@ const shifts = [
   ["add",0,1],["subtract",0,2],["add",1,2],["subtract",1,1],
   ["add",0,2],["subtract",0,1],["add",1,1],["subtract",1,2],
 ];
-const captured = new Script("({T:Temporal,H:assert,D:Date,R:RangeError,O:Object,G:globalThis})");
+// Date.prototype.toTemporalInstant allocates in the caller's realm on
+// the pinned runtime. Invoke the intrinsic from the script's context.
+const captured = new Script(`({T:Temporal,H:assert,D:Date,R:RangeError,O:Object,G:globalThis,
+  invoke:(fn,self,args)=>Reflect.apply(fn,self,args),
+  construct:(fn,args,target)=>Reflect.construct(fn,args,target)})`);
 
 export function dateInstantEdgeSite(path) {
   if (path === file) return {family:"Date",method:"toTemporalInstant",
@@ -24,12 +28,12 @@ export function dateInstantEdgeSite(path) {
 // reads used by the observer before replacing the script-visible entry points.
 export function observeDateInstantEdge({path},script,ctx) {
   assert.equal(path,file);
-  const {T,H,D,R,O,G} = captured.runInContext(ctx,{timeout:1000});
+  const {T,H,D,R,O,G,invoke,construct} = captured.runInContext(ctx,{timeout:1000});
   const eq = (actual,want)=>assert.equal(actual,want,path);
   const I = T.Instant, Z = T.ZonedDateTime, U = T.Duration;
   const time = D.prototype.getTime;
   const epoch = Object.getOwnPropertyDescriptor(I.prototype,"epochNanoseconds");
-  const ns = x=>Reflect.apply(epoch.get,x,[]);
+  const ns = x=>invoke(epoch.get,x,[]);
   const fresh = new Set(), errors = new Set(), dates = [], converted = [], direct = [], durations = [];
   const observed = [], expected = [], zoned = [], text = [], comparisons = [...epochs,...displays];
   let expectThrow = false, count = 0, thrown = 0, positive = 0;
@@ -43,7 +47,7 @@ export function observeDateInstantEdge({path},script,ctx) {
     eq(expectThrow,n === undefined);
     let value;
     try {
-      value = Reflect.apply(fn,self,args);
+      value = invoke(fn,self,args);
     } catch (err) {
       eq(n,undefined);
       created(err,R.prototype);
@@ -59,8 +63,8 @@ export function observeDateInstantEdge({path},script,ctx) {
     const ms = dates.length === 3 ? NaN : Number(epochs[dates.length]/1000000n);
     eq(target,G.Date);
     assert.deepEqual(Array.from(args),[ms],path);
-    const d = created(Reflect.construct(fn,args,target),D.prototype);
-    eq(Reflect.apply(time,d,[]),ms);
+    const d = created(construct(fn,args,target),D.prototype);
+    eq(invoke(time,d,[]),ms);
     dates.push(d);
     return d;
   }});
@@ -77,7 +81,7 @@ export function observeDateInstantEdge({path},script,ctx) {
     eq(target,T.Instant);
     eq(converted.length,3);
     assert.deepEqual(Array.from(args),[epochs[direct.length]],path);
-    const v = created(Reflect.construct(fn,args,target),I.prototype);
+    const v = created(construct(fn,args,target),I.prototype);
     eq(ns(v),args[0]);
     expected.push(converted[direct.length],v);
     direct.push(v);
@@ -92,7 +96,7 @@ export function observeDateInstantEdge({path},script,ctx) {
     assert.deepEqual(Object.getOwnPropertyDescriptor(bag,"nanoseconds"),
       {value:n,writable:true,enumerable:true,configurable:true},path);
     const arg = new Proxy(bag,{get(o,k,r) { keys.push(k); return Reflect.get(o,k,r); }});
-    const d = created(Reflect.apply(fn,self,[arg]),U.prototype);
+    const d = created(invoke(fn,self,[arg]),U.prototype);
     assert.deepEqual(keys,getters,path);
     eq(d.nanoseconds,n);
     durations.push(d);
@@ -103,13 +107,13 @@ export function observeDateInstantEdge({path},script,ctx) {
       eq(args.length,0);
       eq(self,expected[observed.length]);
       observed.push(self);
-      return Reflect.apply(fn,self,args);
+      return invoke(fn,self,args);
     },
   })});
   wrap(I.prototype,"toZonedDateTimeISO",(fn,self,args)=>{
     eq(self,expected[zoned.length]);
     assert.deepEqual(Array.from(args),["UTC"],path);
-    const v = created(Reflect.apply(fn,self,args),Z.prototype);
+    const v = created(invoke(fn,self,args),Z.prototype);
     eq(v.epochNanoseconds,ns(self));
     eq(v.calendarId,"iso8601");
     eq(v.timeZoneId,"UTC");
@@ -119,7 +123,7 @@ export function observeDateInstantEdge({path},script,ctx) {
   wrap(Z.prototype,"toString",(fn,self,args)=>{
     eq(self,zoned[text.length]);
     eq(args.length,0);
-    const s = Reflect.apply(fn,self,args);
+    const s = invoke(fn,self,args);
     eq(s,displays[Math.floor(text.length/2)]);
     text.push(s);
     return s;
@@ -144,7 +148,7 @@ export function observeDateInstantEdge({path},script,ctx) {
     const value = comparisons[positive++];
     eq(args[0],value);
     eq(args[1],value);
-    return Reflect.apply(fn,self,args);
+    return invoke(fn,self,args);
   });
   wrap(H,"throws",(fn,self,args)=>{
     eq(self,H);
@@ -153,7 +157,7 @@ export function observeDateInstantEdge({path},script,ctx) {
     eq(typeof args[1],"function");
     eq(expectThrow,false);
     expectThrow = true;
-    const result = Reflect.apply(fn,self,args);
+    const result = invoke(fn,self,args);
     expectThrow = false;
     eq(errors.size,++thrown);
     return result;
@@ -166,6 +170,6 @@ export function observeDateInstantEdge({path},script,ctx) {
     eq(ns(converted[i]),epochs[i]);
     eq(ns(direct[i]),epochs[i]);
     eq(durations[i].nanoseconds,fields[i]);
-    eq(Reflect.apply(time,dates[i],[]),Number(epochs[i]/1000000n));
+    eq(invoke(time,dates[i],[]),Number(epochs[i]/1000000n));
   }
 }

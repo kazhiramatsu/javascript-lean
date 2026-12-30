@@ -91,6 +91,7 @@ import Test262TemporalRoundCoercion
 import Test262TemporalMonthOverflow
 import Test262TemporalDayEdge
 import Test262DateInstantEdge
+import Test262TemporalShiftEdge
 import Test262TemporalPrecision
 import Lean.Data.Json
 
@@ -731,6 +732,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := DateInstantEdge.lexAll body | none
     let p ← DateInstantEdge.parse ts
     guard (DateInstantEdge.check p)
+    return kind
+  | ["temporalShiftEdge"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalShiftEdge.lexAll body | none
+    let p ← TemporalShiftEdge.parse ts
+    guard (TemporalShiftEdge.check p)
     return kind
   | ["temporalPrecision"] => do
     guard (headerOK header)

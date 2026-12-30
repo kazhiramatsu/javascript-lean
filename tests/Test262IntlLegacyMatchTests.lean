@@ -1,4 +1,4 @@
-import Test262IntlLegacyMatchRead
+import Test262IntlLegacyMatch
 import ObjectIntlLegacyMatchSnapshot
 import Test262Reflexivity
 
