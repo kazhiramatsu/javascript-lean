@@ -184,6 +184,7 @@ const groups = {
   ReplayIntlSegments: ["IntlSegments","IntlSegmentsProperty"],
   ReplayIntlSegmentIndex: ["IntlSegmentIndex"],
   ReplayIntlPoisonTarget: ["IntlPoisonTarget"],
+  ReplayIntlInstance: ["IntlInstance"],
   ReplayIntl: ["IntlBound", "IntlBuiltinHelper", "IntlParent", "IntlBuiltin", "IntlBrand", "IntlGetter", "IntlSurface", "IntlProperty"],
   ReplayTemporalNow: ["TemporalClock", "TemporalRegion", "TemporalOverride", "TemporalZoneWrong", "TemporalZone", "TemporalNow"],
   ReplayTemporalDay: ["TemporalDay"],
@@ -354,6 +355,7 @@ const groups = {
   ReplayDerivedReturn: ["DerivedReturn"],
   ReplayAsyncClassSuper: ["AsyncClassSuper","AsyncClassSuperPromise"],
   ReplayClassInnerName: ["ClassInnerName"],
+  ReplayClassEntry: ["ClassEntry"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],
@@ -1947,6 +1949,7 @@ const groups = {
   ReplaySpeciesIdentity: ["SpeciesIdentity"],
   ReplayRegExpReceiver: ["RegExpReceiver"],
   ReplayStringGetMethod: ["StringGetMethod","StringGetMethodCompare","StringGetMethodDeep"],
+  ReplayRegExpUnicodeRows: ["RegExpUnicodeRows"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
