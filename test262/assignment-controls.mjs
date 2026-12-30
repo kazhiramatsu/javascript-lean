@@ -734,6 +734,7 @@ export function compareAssignments(harness) {
     ["SpeciesMeta",3,4,"properties"],
     ["SpeciesIdentity",3,3,false],
     ["RegExpReceiver",4,2,false],
+    ["StringGetMethod",2,2,false],
     ["DescriptorDiagnostic",2,2,"properties"],
   ]) {
     for (const [suffix, total, valid, include = helper] of [

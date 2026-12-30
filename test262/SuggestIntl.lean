@@ -36,6 +36,7 @@ import Test262IntlLegacy
 import Test262IntlFallback
 import Test262IntlSegments
 import Test262IntlSegmentIndex
+import Test262IntlPoisonTarget
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -334,6 +335,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlSegmentIndex.lexAll body | none
     let xs ← IntlSegmentIndex.parse ts
     guard (IntlSegmentIndex.verify xs)
+    return kind
+  | ["intlPoisonTarget"] => do
+    guard (headerOK header)
+    let .ok ts := IntlPoisonTarget.lexAll body | none
+    let xs ← IntlPoisonTarget.parse ts
+    guard (IntlPoisonTarget.verify xs)
     return kind
   | ["intlSurface"] => do
     guard (headerOK header)

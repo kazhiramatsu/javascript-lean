@@ -305,6 +305,7 @@ import { traceIntlLegacy } from "./intl-legacy.mjs";
 import { fallbackRealm, observeFallbackDifference, intlFallbackMetadata, intlFallbackHost, traceIntlFallback } from "./intl-fallback.mjs";
 import { traceIntlSegments } from "./intl-segments.mjs";
 import { traceIntlSegmentIndex } from "./intl-segment-index.mjs";
+import { intlPoisonTargetMetadata, intlPoisonTargetStrings, traceIntlPoisonTarget } from "./intl-poison-target.mjs";
 import { traceIntlBrand } from "./intl-brand.mjs";
 import { splitPowers, requireSplitPowers } from "./string-split-power.mjs";
 import { searchPowers, requirePower } from "./search-power.mjs";
@@ -5744,8 +5745,16 @@ const modules = [
   "Test262ClassInnerNameEnv", "Test262ClassInnerNameLayout", "Test262ClassInnerNameCases",
   "Test262ClassInnerNameDenied", "Test262ClassInnerNameTrace", "Test262ClassInnerNameRead",
   "Test262ClassInnerName",
+  "Test262StringGetMethodList", "Test262StringGetMethodRequest", "Test262StringGetMethodHooks",
+  "Test262StringGetMethodFallback", "Test262StringGetMethodAction", "Test262StringGetMethodRun",
+  "Test262StringGetMethodParser", "Test262StringGetMethodRead", "Test262StringGetMethod",
+  "ObjectIntlPrototype", "Test262IntlPoisonTargetRealm", "Test262IntlPoisonTargetRun",
+  "Test262IntlPoisonTargetRead", "Test262IntlPoisonTarget",
 ];
 const checks = [
+  "Test262IntlPoisonTargetTests",
+  "Test262StringGetMethodAudit", "Test262StringGetMethodBoundary", "Test262StringGetMethodOrdinary",
+  "Test262StringGetMethodWrong", "Test262StringGetMethodHelperTests",
   "Test262ClassInnerNameTests",
   "Test262IntlSegmentIndexTests",
   "Test262TemporalFractionalDigitsTests",
@@ -9795,6 +9804,7 @@ const profiles = {
   intlSegments: { phase: "positive", template: "IntlSegments" },
   intlSegmentsProperty: { phase: "positive", template: "IntlSegmentsProperty", includes: ["propertyHelper.js"] },
   intlSegmentIndex: { phase: "positive", template: "IntlSegmentIndex" },
+  intlPoisonTarget: { phase: "positive", template: "IntlPoisonTarget" },
   intlProperty: { phase: "positive", template: "IntlProperty", includes: ["propertyHelper.js"] },
   arrayPrepare: { phase: "positive", template: "ArrayPrepare" },
   regExpWide: { phase: "positive", template: "RegExpWide" },
@@ -10181,6 +10191,9 @@ const profiles = {
   speciesMeta: { phase: "positive", template: "SpeciesMeta", includes: ["propertyHelper.js"] },
   speciesIdentity: { phase: "positive", template: "SpeciesIdentity" },
   regExpReceiver: { phase: "positive", template: "RegExpReceiver" },
+  stringGetMethod: { phase: "positive", template: "StringGetMethod" },
+  stringGetMethodCompare: { phase: "positive", template: "StringGetMethodCompare", includes: ["compareArray.js"] },
+  stringGetMethodDeep: { phase: "positive", template: "StringGetMethodDeep", includes: ["deepEqual.js"] },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -10910,6 +10923,8 @@ function methodEdition(path) {
 }
 
 const intlFeaturePaths = new Map([
+  ["test/intl402/DisplayNames/ctor-custom-get-prototype-poison-throws.js","intlPoisonTarget"],
+  ["test/intl402/Segmenter/ctor-custom-get-prototype-poison-throws.js","intlPoisonTarget"],
   ["test/intl402/Segmenter/prototype/segment/containing/index-throws.js","intlSegmentIndex"],
   ["test/intl402/Segmenter/prototype/segment/containing/out-of-bound-index.js","intlSegmentIndex"],
   ["test/intl402/Segmenter/prototype/segment/containing/branding.js","intlSegments"],
@@ -11150,7 +11165,7 @@ const intlFeaturePaths = new Map([
   ["test/intl402/PluralRules/undefined-newtarget-throws.js","intlConstructionHelper"],
 ]);
 const intlFeatureProfiles = new Set(intlFeaturePaths.values());
-const intlProfiles = new Set(["intlSegmentIndex","intlSegments","intlSegmentsProperty","intlFallback","intlFallbackProperty","intlFallbackRealm","intlLegacy","intlIterable","intlIterableArray","intlTaintedIndex","intlSupportedOptions","intlSupportedDefault","intlSupportedLists","intlCanonicalReturn","intlCanonicalReturnArray","intlCanonicalReturnProperty","intlCanonicalEffects","intlCanonicalEffectsArray","intlCanonical","intlCanonicalArray","intlRelativeMatch","intlRelative","intlSupportedEmpty","intlSupportedEmptyArray","intlLocaleRange","intlLocaleRangeWeek","intlLocaleRangeVariants","intlLanguageTags","intlLanguageTagsTable","intlLocaleErrors","intlDisplayErrors","intlResolved","intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
+const intlProfiles = new Set(["intlPoisonTarget","intlSegmentIndex","intlSegments","intlSegmentsProperty","intlFallback","intlFallbackProperty","intlFallbackRealm","intlLegacy","intlIterable","intlIterableArray","intlTaintedIndex","intlSupportedOptions","intlSupportedDefault","intlSupportedLists","intlCanonicalReturn","intlCanonicalReturnArray","intlCanonicalReturnProperty","intlCanonicalEffects","intlCanonicalEffectsArray","intlCanonical","intlCanonicalArray","intlRelativeMatch","intlRelative","intlSupportedEmpty","intlSupportedEmptyArray","intlLocaleRange","intlLocaleRangeWeek","intlLocaleRangeVariants","intlLanguageTags","intlLanguageTagsTable","intlLocaleErrors","intlDisplayErrors","intlResolved","intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
 
 function validateIntl(row,profile) {
   if (intlFeaturePaths.has(row.path) || intlFeatureProfiles.has(profile))
@@ -11198,6 +11213,7 @@ function validateIntl(row,profile) {
     assert.deepEqual(row.flags,[],row.path);
     return;
   }
+  if (profile === "intlPoisonTarget") return intlPoisonTargetMetadata(row,profile);
   if (profile === "intlSegments" || profile === "intlSegmentsProperty" || profile === "intlSegmentIndex") {
     assert.deepEqual(row.flags,[],row.path);
     assert.deepEqual(row.features,["Intl.Segmenter"],row.path);
@@ -11414,6 +11430,10 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/staging/sm/String/replace-GetMethod.js","stringGetMethod"],
+  ["test/staging/sm/String/search-GetMethod.js","stringGetMethod"],
+  ["test/staging/sm/String/split-GetMethod.js","stringGetMethodCompare"],
+  ["test/staging/sm/String/match-GetMethod.js","stringGetMethodDeep"],
   ["test/staging/sm/RegExp/match-this.js","regExpReceiver"],
   ["test/staging/sm/RegExp/replace-this.js","regExpReceiver"],
   ["test/staging/sm/RegExp/search-this.js","regExpReceiver"],
@@ -11996,6 +12016,9 @@ const integrityTargets = new Map([
 ]);
 const integrityProfiles = new Set(integrityTargets.values());
 const patternFeatures = new Map([
+  ["stringGetMethod",[]],
+  ["stringGetMethodCompare",[]],
+  ["stringGetMethodDeep",[]],
   ["regExpReceiver",[]],
   ["speciesIdentity",["Symbol.species"]],
   ["speciesMeta",["Symbol.species"]],
@@ -13283,7 +13306,8 @@ export function observe({ row, source, profile }, harness) {
     ? resizePlan(row,source,profile,harness) : null;
   const auditApply = profile === "applyEffects" || profile === "applyEffectsRest"
     ? applyPlan(row,profile,source) : null;
-  const compileConstructor = constructorScript(row,profile,source,harness);
+  const compileConstructor = profile === "intlPoisonTarget" ? intlPoisonTargetStrings(row,source) :
+    constructorScript(row,profile,source,harness);
   if (compileConstructor) route(row,profile);
   const statementEval = profile === "regExpStatementEval";
   if (statementEval) {
@@ -13426,6 +13450,10 @@ export function observe({ row, source, profile }, harness) {
           traceIntlFallback(realm(row,harness),script,row,source,profile);
         if (profile === "intlSegments" || profile === "intlSegmentsProperty") traceIntlSegments(realm(row,harness),script,row.path);
         if (profile === "intlSegmentIndex") traceIntlSegmentIndex(realm(row,harness),script,row.path);
+        if (profile === "intlPoisonTarget") {
+          const traced = scriptContext({codeGeneration:{strings:compileConstructor,wasm:false}});
+          traceIntlPoisonTarget(realm(row,harness,traced),script,row,source);
+        }
         if (profile === "intlBrand") traceIntlBrand(realm(row,harness),script,row.path);
         verifyFlow?.(result);
         verifyLoop?.(result);
