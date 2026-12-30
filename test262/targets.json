@@ -54799,5 +54799,12 @@
   ],
   "stringPointApply": [
     "test/staging/sm/String/codePointAt.js"
+  ],
+  "smPromiseMeta": [
+    "test/staging/sm/Promise/methods-non-enumerable.js",
+    "test/staging/sm/Promise/promise-species.js"
+  ],
+  "intlSanctioned": [
+    "test/intl402/NumberFormat/constructor-unit.js"
   ]
 }

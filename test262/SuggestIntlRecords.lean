@@ -10,6 +10,7 @@ import Test262IntlDisplayCode
 import Test262IntlDisplayVariants
 import Test262IntlDisplayExtra
 import Test262IntlNumberUnit
+import Test262IntlSanctioned
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -104,6 +105,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlNumberUnit.lexAll body | none
     let xs ← IntlNumberUnit.parse ts
     guard (IntlNumberUnit.verify xs)
+    return kind
+  | ["intlSanctioned"] => do
+    guard (headerOK header)
+    let .ok ts := IntlSanctioned.lexAll body | none
+    let xs ← IntlSanctioned.parse ts
+    guard (IntlSanctioned.verify xs)
     return kind
   | ["intlIgnored"] => do
     guard (headerOK header)
