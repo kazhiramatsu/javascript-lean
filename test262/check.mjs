@@ -5617,8 +5617,17 @@ const modules = [
   "Test262IntlCanonicalReturnResult", "Test262IntlCanonicalReturnProperty",
   "Test262IntlCanonicalReturnShape", "Test262IntlCanonicalReturnLength",
   "Test262IntlCanonicalReturnRun", "Test262IntlCanonicalReturn",
+  "Test262RestArgumentsPack", "Test262RestArgumentsFlow", "Test262RestArgumentsRun",
+  "Test262RestArguments",
+  "Test262RegExpMatchSlotsRealm", "Test262RegExpMatchSlotsBinding", "Test262RegExpMatchSlotsLookup",
+  "Test262RegExpMatchSlotsSlice", "Test262RegExpMatchSlotsWrite", "Test262RegExpMatchSlotsVerify",
+  "Test262RegExpMatchSlotsRun", "Test262RegExpMatchSlotsTerms", "Test262RegExpMatchSlotsRead",
+  "Test262RegExpMatchSlots",
 ];
 const checks = [
+  "Test262RegExpMatchSlotsAudit", "Test262RegExpMatchSlotsBoundary",
+  "Test262RegExpMatchSlotsOrdinary", "Test262RegExpMatchSlotsWrong",
+  "Test262RestArgumentsTests",
   "Test262IntlCanonicalReturnTests",
   "Test262RegExpGroupOrderAudit", "Test262RegExpGroupOrderBoundary",
   "Test262RegExpGroupOrderOrdinary", "Test262RegExpGroupOrderWrong",
@@ -8438,6 +8447,7 @@ const profiles = {
   targetLines: { phase: "positive", template: "TargetLines" },
   targetSuper: { phase: "positive", template: "TargetSuper" },
   asyncTargetUnary: { phase: "positive", template: "AsyncTargetUnary", includes: ["asyncHelpers.js"] },
+  restArguments: { phase: "positive", template: "RestArguments" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -9970,6 +9980,7 @@ const profiles = {
   regExpResultProbe: { phase: "positive", template: "RegExpResultProbe", includes: ["propertyHelper.js"] },
   regExpOwnGroups: { phase: "positive", template: "RegExpOwnGroups", includes: ["propertyHelper.js"] },
   regExpGroupOrder: { phase: "positive", template: "RegExpGroupOrder", includes: ["compareArray.js","propertyHelper.js"] },
+  regExpMatchSlots: { phase: "positive", template: "RegExpMatchSlots", includes: ["propertyHelper.js"] },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -11144,6 +11155,8 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/RegExp/match-indices/indices-array-matched.js","regExpMatchSlots"],
+  ["test/built-ins/RegExp/match-indices/indices-array-properties.js","regExpMatchSlots"],
   ["test/built-ins/RegExp/match-indices/indices-groups-properties.js","regExpGroupOrder"],
   ["test/built-ins/RegExp/named-groups/groups-properties.js","regExpGroupOrder"],
   ["test/built-ins/RegExp/match-indices/indices-groups-object.js","regExpOwnGroups"],
@@ -11711,6 +11724,7 @@ const integrityTargets = new Map([
 ]);
 const integrityProfiles = new Set(integrityTargets.values());
 const patternFeatures = new Map([
+  ["regExpMatchSlots",["regexp-match-indices"]],
   ["regExpGroupOrder",["regexp-named-groups"]],
   ["regExpOwnGroups",["regexp-named-groups"]],
   ["regExpResultProbe",["regexp-match-indices"]],
@@ -12495,7 +12509,8 @@ export function route(row, profile) {
     return;
   }
   assert.ok(row.flags.every(f => ["onlyStrict", "noStrict", "generated"].includes(f)), row.path);
-  const helpers = profile === "regExpOwnGroups" && row.path.endsWith("/indices-groups-object.js")
+  const helpers = profile === "regExpMatchSlots" && row.path.endsWith("/indices-array-matched.js")
+    ? ["compareArray.js"] : profile === "regExpOwnGroups" && row.path.endsWith("/indices-groups-object.js")
     ? ["propertyHelper.js","compareArray.js"] : profiles[profile].includes ?? [];
   assert.deepEqual(row.harness, ["assert.js", "sta.js", ...helpers], row.path);
   assert.deepEqual(row.includes, helpers, row.path);
@@ -14313,6 +14328,7 @@ export function selectorFor(kind) {
   if (kind === "callTarget") return "test262/SuggestScalar.lean";
   if (kind === "targetLines") return "test262/SuggestScalar.lean";
   if (kind === "targetSuper") return "test262/SuggestScalar.lean";
+  if (kind === "restArguments") return "test262/SuggestScalar.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";

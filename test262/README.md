@@ -312,6 +312,7 @@ undefined
 - [Match indices descriptors](../lean/Test262RegExpResultProbeVerify.lean) check the absent named groups value and the own indices property, including the observable effects of the descriptor helper.
 - [Own group descriptors](../lean/Test262RegExpOwnGroupsCheckpoint.lean) compare the string and index dictionaries and preserve the state after the descriptor checks.
 - [Named result order](../lean/Test262RegExpGroupOrderNames.lean) checks capture insertion order and descriptors in both result dictionaries.
+- [Match index arrays](../lean/Test262RegExpMatchSlotsSlice.lean) link slices to the captured offsets and follow indexed write, restore and delete operations without changing the array length.
 - [RegExp lookbehind](../lean/ObjectRegExpDirectional.lean) preserves the original input and position while changing direction at nested assertions. Captures, backreferences and subsequent forward matching use offsets in that same UTF-16 input.
 - [RegExp character class escapes](../lean/Test262RegExpCharacterClassesRun.lean) use closed intervals for digit, word and whitespace membership. Both positive and negated classes cover ordinary, `u` and `v` patterns, including the separate UTF-16 units of non-BMP characters in ordinary mode.
 - [Date constants](../lean/Test262DateConstants.lean) check the ten dateConstants.js declarations against the year boundaries and the TimeClip limits. The harness text is bound to the source proof, with shadowed names rejected.
@@ -441,6 +442,7 @@ undefined
 - [Line breaks in `new.target`](../lean/Test262TargetLines.lean) keep the meta-property together across line terminators and track its value through ordinary and constructor calls.
 - [Derived construction](../lean/Test262TargetSuper.lean) keeps the same `new.target` through `super()` and checks both the receiver and the independent `new.target` of a superclass getter.
 - [Unary operators on `new.target`](../lean/Test262AsyncTargetUnary.lean) track function-to-number conversion, the ninth probe suspending on `await`, and the helper's final completion report.
+- [Rest arguments](../lean/Test262RestArguments.lean) allocate a fresh array of trailing values. Applying a sparse list creates an own `undefined` for each hole, and `call` separates the receiver from the arguments.
 - [Global function bindings](../lean/Test262NumericBinding.lean) check the name, length and descriptors of numeric built-ins. The model follows deletion and restoration, checks enumeration and proves why invoking these functions with `new` throws.
 - [Typed views in concat](../lean/Test262ArrayViewConcat.lean) check indexed copies, retained holes, unsigned conversions and exact floating-point storage. Both scripts use `Math.pow` for their divisors. Their proofs explicitly require a representable remainder, so the two results remain diagnostics.
 - [Sorting after an exception](../lean/Test262ArraySortAbort.lean) checks the first thrown value, the inherited getter and the absence of later writes. The comparison tests require enough calls to reach the throw. A getter that throws during collection needs no such assumption.

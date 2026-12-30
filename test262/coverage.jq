@@ -1045,6 +1045,7 @@ def regularExpressionsAndScopes:
   and .profiles.targetLines.files >= 1 and .profiles.targetLines.variants == 2 * .profiles.targetLines.files
   and .profiles.targetSuper.files >= 2 and .profiles.targetSuper.variants == 2 * .profiles.targetSuper.files
   and .profiles.asyncTargetUnary.files >= 1 and .profiles.asyncTargetUnary.variants == 2 * .profiles.asyncTargetUnary.files
+  and .profiles.restArguments.files >= 4 and .profiles.restArguments.variants == 2 * .profiles.restArguments.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -1599,6 +1600,7 @@ def callbacksAndDescriptors:
   and .profiles.regExpResultProbe.files >= 2 and .profiles.regExpResultProbe.variants == 2 * .profiles.regExpResultProbe.files
   and .profiles.regExpOwnGroups.files >= 2 and .profiles.regExpOwnGroups.variants == 2 * .profiles.regExpOwnGroups.files
   and .profiles.regExpGroupOrder.files >= 2 and .profiles.regExpGroupOrder.variants == 2 * .profiles.regExpGroupOrder.files
+  and .profiles.regExpMatchSlots.files >= 2 and .profiles.regExpMatchSlots.variants == 2 * .profiles.regExpMatchSlots.files
   and .profiles.descriptorFlow.files >= 18 and .profiles.descriptorFlow.variants == 2 * .profiles.descriptorFlow.files
   and .profiles.descriptorFlowHelper.files >= 14 and .profiles.descriptorFlowHelper.variants == 2 * .profiles.descriptorFlowHelper.files
   and .profiles.statementPair.files >= 32 and .profiles.statementPair.variants == 2 * .profiles.statementPair.files
@@ -2984,7 +2986,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 13509 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 13525 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1
