@@ -546,13 +546,6 @@ if (process.argv[1] === entry) {
         } else if (item.profile === "temporalClock") {
           observeClock(row,script,ctx,initialized(row));
         } else {
-          if (item.profile === "temporalTimeDesignatorHelper" && timeDesignatorSite(row.path)?.mixed) {
-            const inputs = ctx.TemporalHelpers.ISO.plainTimeStringsUnambiguous();
-            for (const input of inputs) {
-              try { ctx.Temporal.PlainTime.from(input); }
-              catch (error) { console.error("rejected time",input,error.message); }
-            }
-          }
           script.runInContext(ctx,{ timeout:1000 });
           if (plural) {
             const trace = item.profile === "intlOptionsPlural" ? traceIntlOptions : traceIntlOrderObserver;

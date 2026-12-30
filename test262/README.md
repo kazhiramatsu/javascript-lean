@@ -304,6 +304,7 @@ The [callback proof](../lean/Test262TypedCallback.lean) quantifies over the muta
 - [Borrowed string spans on generated functions](../lean/Test262StringFunctionSpanRun.lean) allow any empty function source with the checked `function` prefix and opening parenthesis. Only the two pinned sources can request compilation.
 undefined
 - [A bound string match](../lean/Test262StringBoundMatchRun.lean) uses the ordinary Script global as the receiver. Check the inherited `toString`, the successful own write and the single quoted eval argument.
+- [A bound split](../lean/Test262StringBoundSplitRun.lean) follows a literal separator through direct eval and a bound receiver. The host verifies the own `toString` write on the ordinary global.
 - [Date constants](../lean/Test262DateConstants.lean) check the ten dateConstants.js declarations against the year boundaries and the TimeClip limits. The harness text is bound to the source proof, with shadowed names rejected.
 - [Date construction](../lean/Test262DateAppearance.lean) follows argument evaluation and allocation in the UTC host, then checks the object tag, prototype, constructor and type observations for each row.
 - [Nonenumerable indices](../lean/Test262ArrayHiddenIndex.lean) follow array getter definitions through the length update and subsequent enumeration, with an enumerable control.
@@ -416,6 +417,8 @@ undefined
 - [Line breaks and comments](../lean/Test262LineBreaks.lean) distinguish empty programs from an empty string statement, including automatic semicolon insertion and indexed reads.
 - [Single-line and multiline comments](../lean/Test262CommentBinding.lean) account for hoisted declarations, line boundaries, the write through `this.y++` and the final `isNaN` and string checks.
 - [Direct eval at line boundaries](../lean/Test262LineEvalRun.lean) preserve CR, LF, LS and PS in the inner source. The proof checks which assignments reach outer variables in each Script mode.
+- [Hashbang Scripts](../lean/Test262HashbangScript.lean) start with `#!` at the first source position. The proof consumes every byte including metadata and distinguishes CR, LF, LS and PS. The engine receives the original raw Script without a harness.
+- [Hashbangs inside eval](../lean/Test262HashbangEval.lean) handle both direct and indirect calls. The inner Script starts at the decoded string's first character and can return either an empty completion or a Number.
 - [Global function bindings](../lean/Test262NumericBinding.lean) check the name, length and descriptors of numeric built-ins. The model follows deletion and restoration, checks enumeration and proves why invoking these functions with `new` throws.
 - [Typed views in concat](../lean/Test262ArrayViewConcat.lean) check indexed copies, retained holes, unsigned conversions and exact floating-point storage. Both scripts use `Math.pow` for their divisors. Their proofs explicitly require a representable remainder, so the two results remain diagnostics.
 - [Sorting after an exception](../lean/Test262ArraySortAbort.lean) checks the first thrown value, the inherited getter and the absence of later writes. The comparison tests require enough calls to reach the throw. A getter that throws during collection needs no such assumption.

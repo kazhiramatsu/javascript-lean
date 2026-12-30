@@ -52330,5 +52330,20 @@
     "test/intl402/DisplayNames/options-localeMatcher-invalid-throws.js",
     "test/intl402/DisplayNames/options-style-invalid-throws.js",
     "test/intl402/DisplayNames/options-type-invalid-throws.js"
+  ],
+  "hashbangScript": [
+    "test/language/comments/hashbang/line-terminator-carriage-return.js",
+    "test/language/comments/hashbang/line-terminator-line-separator.js",
+    "test/language/comments/hashbang/line-terminator-paragraph-separator.js",
+    "test/language/comments/hashbang/not-empty.js",
+    "test/language/comments/hashbang/use-strict.js"
+  ],
+  "hashbangEval": [
+    "test/language/comments/hashbang/eval-indirect.js",
+    "test/language/comments/hashbang/eval.js",
+    "test/language/comments/hashbang/no-line-separator.js"
+  ],
+  "stringBoundSplit": [
+    "test/built-ins/String/prototype/split/checking-by-using-eval.js"
   ]
 }
