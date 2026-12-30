@@ -53,14 +53,14 @@ def two (c : Context) (m : Mode) (ts : Tokens) : Option (Statement × Tokens) :=
 
 def statement (c : Context) (ts : Tokens) : Option (Statement × Tokens) := do
   if let some (s,t) := calendar ts then
-    guard (s = c.p.system.name)
+    guard (c.p.system ≠ .iso ∧ s = c.p.system.name)
     return (.calendar,t)
   if let some t := options ts then return (.options,t)
   if let some t := opening c ts then
     if let some (v,u) := call c t then
       let (e,u) ← expected c.p.kind u
       return (.normal v e,u)
-    let (src,t) ← operand (date c.p.kind) t
+    let (src,t) ← operand (dateFor c.p) t
     let (e,t) ← expected c.p.kind t
     return (.inspect src e,t)
   if let some t := take [.word "assert",.dot,.word "throws",.lp,.word "RangeError",
@@ -75,7 +75,7 @@ def statement (c : Context) (ts : Tokens) : Option (Statement × Tokens) := do
     let (k,t) ← reference t
     let t ← take [.eq] t
     if let some (a,t) := amount t then return (.duration k a,← take [.semi] t)
-    let (x,t) ← date c.p.kind t
+    let (x,t) ← dateFor c.p t
     return (.date k x,← take [.semi] t)
 
 end Parser
@@ -102,7 +102,7 @@ def chunks (c : Context) (body : String) : Option (Array (String × Statement)) 
   let last := prev ++ "\n" ++ String.intercalate "\n" pending.reverse
   return parts.pop.push (last, ← read c last)
 
-def context (body : String) : Option Context := do
+def context (body : String) (implicitISO : Bool := false) : Option Context := do
   let k ← if body.contains "Temporal.PlainDateTime.from" then some CalendarYear.Kind.dateTime
     else if body.contains "Temporal.ZonedDateTime.from" then some .zoned
     else if body.contains "Temporal.PlainYearMonth.from" then some .yearMonth
@@ -113,6 +113,9 @@ def context (body : String) : Option Context := do
     let some (name,_) := Parser.calendar ts | continue
     let some s := Civil.ofName name | continue
     return ⟨⟨s,k⟩,body.contains ".subtract("⟩
-  none
+  -- This proposes a context only. Parsing checks every field bag,
+  -- rejecting shorthand calendars and any calendar declaration.
+  guard (implicitISO && k != .yearMonth)
+  return ⟨⟨.iso,k⟩,body.contains ".subtract("⟩
 
 end JsProof.Test262.TemporalMove

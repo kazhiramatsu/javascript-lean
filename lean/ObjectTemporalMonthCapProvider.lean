@@ -51,6 +51,7 @@ theorem umm_fallback (t : Int) : small (arithmetic .civil t) := by
 
 def cap (s : Civil.System) (c : Code) :=
   match s with
+  | .iso => (width (CalendarYear.Pattern.western.widths true) (c.number-1)).getD 0
   | .fixed k => (width (k.pattern.widths true) (c.number-1)).getD 0
   | _ => 30
 
@@ -69,6 +70,10 @@ theorem day_cap (h : s.plan y = some z) : Within s z := by
   unfold System.plan at h
   have hit := MonthBound.guarded h
   cases s with
+  | iso =>
+    change some (arithmetic .gregory y) = some z at hit
+    cases hit
+    exact arithmetic_cap .gregory y
   | fixed c =>
     change (if c = .persian then
         (guard (f:=Option) (y < 1502) >>= fun _ => some (arithmetic c y))

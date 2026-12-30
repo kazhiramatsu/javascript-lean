@@ -22,6 +22,10 @@ import Test262IntlCase
 import Test262IntlCaseList
 import Test262IntlCaseDotted
 import Test262IntlFormat
+import Test262IntlBigDecimal
+import Test262IntlStyleDigits
+import Test262IntlModeAbrupt
+import Test262IntlSystemChoice
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -260,6 +264,36 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlFormat.lexAll body | none
     let xs ← IntlFormat.parse ts
     guard (IntlFormat.verify .bound xs)
+    return kind
+  | ["intlBigDecimal"] => do
+    guard (headerOK header)
+    let .ok ts := IntlBigDecimal.lexAll body | none
+    let xs ← IntlBigDecimal.parse ts
+    guard (IntlBigDecimal.verify xs)
+    return kind
+  | ["intlStyleDigits"] => do
+    guard (headerOK header)
+    let .ok ts := IntlStyleDigits.lexAll body | none
+    let xs ← IntlStyleDigits.parse ts
+    guard (IntlStyleDigits.verify xs)
+    return kind
+  | ["intlModeAbrupt"] => do
+    guard (headerOK header)
+    let .ok ts := IntlModeAbrupt.lexAll body | none
+    let xs ← IntlModeAbrupt.parse ts
+    guard (IntlModeAbrupt.verify xs)
+    return kind
+  | ["intlSystemChoice"] => do
+    guard (headerOK header)
+    let .ok ts := IntlSystemChoice.lexAll body | none
+    let xs ← IntlSystemChoice.parse ts
+    guard (IntlSystemChoice.verify false xs)
+    return kind
+  | ["intlSystemChoiceIncludes"] => do
+    guard (headerOK header)
+    let .ok ts := IntlSystemChoice.lexAll body | none
+    let xs ← IntlSystemChoice.parse ts
+    guard (IntlSystemChoice.verify true xs)
     return kind
   | ["intlLocaleLegacy"] => do
     guard (headerOK header)

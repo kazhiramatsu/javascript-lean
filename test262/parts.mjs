@@ -111,6 +111,7 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "typedImmutableDefine" ||
         profile === "typedChangePreserves" ||
         profile === "typedImmutableAtomic" ||
+        profile === "temporalMoveISO" ||
         profile === "temporalMoveDate" || profile === "temporalMoveTime" || profile === "temporalMoveZoned" || profile === "temporalMoveMonth" ||
         profile === "typedSetSameResize" ||
         profile === "typedSliceCast" ||
@@ -1150,6 +1151,20 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "temporalMonthOverflow" ||
         profile === "dateInvalidISO" ||
         profile === "intlFormatBig" || profile === "intlFormatMap" || profile === "intlFormatBound" ||
+        profile === "smMethodLiteral" ||
+        profile === "dateInvalidLimit" ||
+        profile === "intlBigDecimal" ||
+        profile === "dateMidnight" ||
+        profile === "dateFractionWrite" ||
+        profile === "temporalDayEdge" ||
+        profile === "dateCarryOverflow" ||
+        profile === "smClassHeritage" ||
+        profile === "intlStyleDigits" ||
+        profile === "dateBoolean" ||
+        profile === "dateISOEdge" ||
+        profile === "intlModeAbrupt" ||
+        profile === "smClassBound" ||
+        profile === "intlSystemChoice" || profile === "intlSystemChoiceIncludes" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;

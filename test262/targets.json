@@ -26594,7 +26594,8 @@
     "test/built-ins/WeakRef/prototype/deref/prop-desc.js",
     "test/built-ins/WeakSet/prototype/add/add.js",
     "test/built-ins/WeakSet/prototype/delete/delete.js",
-    "test/built-ins/WeakSet/prototype/has/has.js"
+    "test/built-ins/WeakSet/prototype/has/has.js",
+    "test/intl402/BigInt/prototype/toLocaleString/prop-desc.js"
   ],
   "moduleAsyncDynamic": [
     "test/language/expressions/dynamic-import/catch/nested-arrow-import-catch-eval-script-code-target.js",
@@ -47258,6 +47259,12 @@
     "test/built-ins/TypedArrayConstructors/of/custom-ctor-returns-immutable-arraybuffer.js"
   ],
   "temporalBoundary": [
+    "test/built-ins/Temporal/PlainDate/prototype/add/month-boundary.js",
+    "test/built-ins/Temporal/PlainDate/prototype/subtract/month-boundary.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/add/month-boundary.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/subtract/month-boundary.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/add/month-boundary.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/subtract/month-boundary.js",
     "test/intl402/Temporal/PlainDate/prototype/add/month-boundary-buddhist.js",
     "test/intl402/Temporal/PlainDate/prototype/add/month-boundary-chinese.js",
     "test/intl402/Temporal/PlainDate/prototype/add/month-boundary-coptic.js",
@@ -56355,5 +56362,66 @@
   ],
   "intlFormatBound": [
     "test/intl402/NumberFormat/prototype/format/bound-to-numberformat-instance.js"
+  ],
+  "smMethodLiteral": [
+    "test/staging/sm/class/methDefn.js"
+  ],
+  "dateInvalidLimit": [
+    "test/staging/sm/Date/timeclip.js"
+  ],
+  "intlBigDecimal": [
+    "test/intl402/BigInt/prototype/toLocaleString/de-DE.js",
+    "test/intl402/BigInt/prototype/toLocaleString/en-US.js"
+  ],
+  "dateMidnight": [
+    "test/staging/sm/Date/time-components-negative-zero.js"
+  ],
+  "dateFractionWrite": [
+    "test/staging/sm/Date/fractions.js"
+  ],
+  "temporalDayEdge": [
+    "test/built-ins/Temporal/ZonedDateTime/prototype/hoursInDay/get-start-of-day-throws.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/hoursInDay/next-day-out-of-range.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/round/get-start-of-day-throws.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/round/rounded-date-time-outside-valid-limits.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/startOfDay/throws-if-epoch-nanoseconds-outside-valid-limits.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/withPlainTime/get-start-of-day-throws.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/withPlainTime/throws-if-epoch-nanoseconds-outside-valid-limits.js"
+  ],
+  "dateCarryOverflow": [
+    "test/staging/sm/Date/makeday-year-month-is-infinity.js"
+  ],
+  "smClassHeritage": [
+    "test/staging/sm/class/classHeritage.js"
+  ],
+  "intlStyleDigits": [
+    "test/intl402/NumberFormat/currency-digits-nonstandard-notation.js",
+    "test/intl402/NumberFormat/currency-digits.js"
+  ],
+  "dateBoolean": [
+    "test/staging/sm/Date/equality-to-boolean.js"
+  ],
+  "dateISOEdge": [
+    "test/staging/sm/Date/toISOString-01.js"
+  ],
+  "intlModeAbrupt": [
+    "test/intl402/NumberFormat/constructor-options-roundingMode-invalid.js"
+  ],
+  "temporalMoveISO": [
+    "test/built-ins/Temporal/PlainDate/prototype/add/basic-arithmetic.js",
+    "test/built-ins/Temporal/PlainDate/prototype/subtract/basic-arithmetic.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/add/basic-arithmetic.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/subtract/basic-arithmetic.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/add/basic-arithmetic.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/subtract/basic-arithmetic.js"
+  ],
+  "smClassBound": [
+    "test/staging/sm/class/boundFunctionSubclassing.js"
+  ],
+  "intlSystemChoice": [
+    "test/intl402/NumberFormat/numbering-system-options.js"
+  ],
+  "intlSystemChoiceIncludes": [
+    "test/intl402/NumberFormat/casing-numbering-system-options.js"
   ]
 }

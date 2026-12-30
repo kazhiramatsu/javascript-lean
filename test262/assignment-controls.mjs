@@ -675,6 +675,12 @@ export function compareAssignments(harness) {
     ["DateWrappedText",3,2,"false"],
     ["DateTextBrand",1,2,"false"],
     ["DateInvalidISO",2,3,"false"],
+    ["DateInvalidLimit",2,3,"false"],
+    ["DateMidnight",1,3,"false"],
+    ["DateFractionWrite",4,3,"false"],
+    ["DateCarryOverflow",1,3,"false"],
+    ["DateBoolean",2,2,"false"],
+    ["DateISOEdge",3,3,"false"],
     ["AnnexAlias",3,3],
     ["AnnexDateYear",7,4],
     ["AnnexDateHook",4,3],
@@ -856,6 +862,9 @@ export function compareAssignments(harness) {
       ["Ordinary", pass, "true"], ["Wrong", fail, "false", wrong], ["Helper", positiveWithHelper, "true", "properties"],
     ]) {
       if (!total) continue;
+      if (["DateMidnight", "DateFractionWrite"].includes(group)) {
+        assert.equal(Intl.DateTimeFormat("en").resolvedOptions().timeZone, "UTC", group + " controls require TZ=UTC");
+      }
       const file = "Test262" + group + suffix;
       const src = readFileSync(new URL("../tests/" + file + ".lean", import.meta.url), "utf8");
       const examples = ["RegExpSearchTrace","RegExpMatchEvents","RegExpArrayWatcher"].includes(group)

@@ -97,7 +97,42 @@ theorem providerEdge : verify ethiopic [.calendar,.options,atAA (-4500) (-10000)
 theorem providerMissing : verify ethiopic [.calendar,.options,atAA (-4501) (-10001)] = false :=
   by kernel_rfl
 
+def isoContext : Context := ⟨⟨.iso,.date⟩,false⟩
+
+def bareMove (start test : String) :=
+  match read isoContext start,read isoContext test with
+  | some a,some b => verify isoContext [a,b]
+  | _,_ => false
+
+def daySource (more : String) :=
+  "const newYear = Temporal.PlainDate.from({year:2020,monthCode:'M01',day:31" ++ more ++ "});"
+
+def leapProbe (more : String) :=
+  "TemporalHelpers.assertPlainDate(newYear.add(new Temporal.Duration(0,1)),2020,2,'M02',29,'clamp" ++
+    "'" ++ more ++ ");"
+
+theorem iso_clamp : bareMove (daySource "") (leapProbe "") = true := by kernel_rfl
+example : bareMove (daySource ",calendar") (leapProbe "") = false := by kernel_rfl
+example : bareMove (daySource "") (leapProbe ",'ce',2020") = false := by kernel_rfl
+example : (read isoContext "const calendar='iso8601';").isNone = true := by kernel_rfl
+example : (read isoContext "const x=Temporal.PlainDate.from({year:2020,monthCode:'M01',day:31,era:'ce'});").isNone = true := by kernel_rfl
+
+def zone : Context := ⟨⟨.iso,.zoned⟩,true⟩
+def zoneShift (id : String) :=
+  "TemporalHelpers.assertPlainDateTime(Temporal.ZonedDateTime.from({year:2024,monthCode:'M01',day:2," ++
+  "hour:12,minute:34,timeZone:'" ++ id ++ "'}).subtract(new Temporal.Duration(0,0,0,3)).toPlainDateTime()," ++
+  "2023,12,'M12',30,12,34,0,0,0,0,'December');"
+
+theorem iso_utc : ((read zone (zoneShift "UTC")).any fun x => verify zone [x]) = true := by kernel_rfl
+example : (read zone (zoneShift "+01:00")).isNone = true := by kernel_rfl
+
+example : (read (Context.mk ⟨.fixed .gregory,.date⟩ false) (daySource "")).isNone =
+    true := by kernel_rfl
+
 end JsProof.Test262.TemporalMove.Control
+
+#print axioms JsProof.Test262.TemporalMove.Control.iso_clamp
+#print axioms JsProof.Test262.TemporalMove.Control.iso_utc
 #print axioms JsProof.Test262.TemporalMove.Control.readDirect
 #print axioms JsProof.Test262.TemporalMove.Control.evaluateNamed
 #print axioms JsProof.Test262.TemporalMove.Control.evaluateInline
