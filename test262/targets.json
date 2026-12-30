@@ -53682,5 +53682,8 @@
     "test/intl402/ListFormat/prototype/formatToParts/es-es-long.js",
     "test/intl402/ListFormat/prototype/formatToParts/es-es-narrow.js",
     "test/intl402/ListFormat/prototype/formatToParts/es-es-short.js"
+  ],
+  "regExpReplaceCompile": [
+    "test/staging/sm/RegExp/replace-compile.js"
   ]
 }

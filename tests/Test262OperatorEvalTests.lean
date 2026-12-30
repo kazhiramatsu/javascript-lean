@@ -44,6 +44,12 @@ example : inspect "if (!(undefined) !== true) { throw new Test262Error('countere
 example : inspect "if (!(undefined) !== true) { throw new Test262Error('counterexample' + (!(undefined))); }\nif (!(void 0) !== true) { throw new Test262Error('counterexample' + (!(void 0))); }\nif (!(eval(\"var y\")) !== true) { throw new Test262Error('counterexample' + (!(eval(\"var x\")))); }" = none := by kernel_rfl
 example : inspect "if (isNaN(+(undefined)) !== true) { throw new Test262Error('counterexample' + (+(undefined))); }\nif (isNaN(+(void 0)) !== true) { throw new Test262Error('counterexample' + (+(void 0))); }\nif (isNaN(+(eval(\"var y\"))) !== true) { throw new Test262Error('counterexample' + (+(eval(\"var x\")))); }" = none := by kernel_rfl
 example : inspect "if (undefined + '' !== 'undefined') { throw new Test262Error('counterexample' + (undefined + '')); }\nif (void 1 + '' !== 'undefined') { throw new Test262Error('counterexample' + (void 1 + '')); }\nif (eval(\"var x\") + '' !== 'undefined') { throw new Test262Error('counterexample' + (eval(\"var x\") + '')); }" = none := by kernel_rfl
+example : inspect "if (!(undefined) !== true) { throw new Test262Error('counterexample' + (!(undefined))); }\nif (!(void 0) !== true) { throw new Test262Error('counterexample' + (!(undefined))); }\nif (!(eval(\"var x\")) !== true) { throw new Test262Error('counterexample' + (!(eval(\"var x\")))); }" = some true := by kernel_rfl
+example : inspect "if (!(undefined) !== true) { throw new Test262Error('counterexample' + (!(undefined))); }\nif (!(void 0) !== false) { throw new Test262Error('counterexample' + (!(undefined))); }\nif (!(eval(\"var x\")) !== true) { throw new Test262Error('counterexample' + (!(eval(\"var x\")))); }" = some false := by kernel_rfl
+example : inspect "if (!(undefined) !== true) { throw new Test262Error('counterexample' + (!(undefined))); }\nif (!(undefined) !== true) { throw new Test262Error('counterexample' + (!(undefined))); }\nif (!(eval(\"var x\")) !== true) { throw new Test262Error('counterexample' + (!(eval(\"var x\")))); }" = none := by kernel_rfl
+example : inspect "if (!(undefined) !== true) { throw new Test262Error('counterexample' + (!(undefined))); }\nif (!(void 0) !== true) { throw new Test262Error('counterexample' + (!(eval(\"var x\")))); }\nif (!(eval(\"var x\")) !== true) { throw new Test262Error('counterexample' + (!(eval(\"var x\")))); }" = none := by kernel_rfl
+example : inspect "if (!(undefined) !== true) { throw new Test262Error('counterexample' + (!(undefined))); }\nif (!(void 0) !== true) { throw new Test262Error('counterexample' + (!(undefined))); }\nif (!(eval(\"var x\")) !== true) { throw new Test262Error('counterexample' + (!(undefined))); }" = none := by kernel_rfl
+example : inspect "if (!(undefined) !== true) { throw new Test262Error('counterexample' + (!(undefined))); }\nif (!(void 0) !== true) { throw new Test262Error('counterexample' + (!(undefined))); }\nif (!(eval(\"var x\")) !== true) { throw new Test262Error('counterexample' + (!(eval(\"var y\")))); }" = none := by kernel_rfl
 
 end JsProof.Test262.OperatorEval.Tests
 
@@ -93,6 +99,8 @@ end JsProof.Test262.OperatorEval.Tests
 #print axioms JsProof.Test262.OperatorEval.Read.operation
 #print axioms JsProof.Test262.OperatorEval.Read.expected
 #print axioms JsProof.Test262.OperatorEval.Read.same
+#print axioms JsProof.Test262.OperatorEval.Read.diagnostic
+#print axioms JsProof.Test262.OperatorEval.Read.diagnostic_equivalent
 #print axioms JsProof.Test262.OperatorEval.Read.row
 #print axioms JsProof.Test262.OperatorEval.parse
 #print axioms JsProof.Test262.OperatorEval.Pass
