@@ -43,7 +43,7 @@ example (now : Clock) :
   rw [correct_iff]
   exact Bool.noConfusion
 
-#print axioms passBoth
-#print axioms Intl.DateClip.agrees
-#print axioms correct_iff
+#print axioms JsProof.Test262.IntlDateEdge.passBoth
+#print axioms JsProof.Objects.Intl.DateClip.agrees
+#print axioms JsProof.Test262.IntlDateEdge.correct_iff
 end JsProof.Test262.IntlDateEdge.Checks

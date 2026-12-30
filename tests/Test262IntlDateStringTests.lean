@@ -43,7 +43,7 @@ example (w : Dates.World Unit) :
     Identity.same (.object w.heap.nodes.length) (.primitive (.number .nan)) = false :=
   (Intl.DateString.allocated w 2 .invalid).2.2.2.2
 
-#print axioms passBoth
-#print axioms Intl.DateString.overrides
-#print axioms both
+#print axioms JsProof.Test262.IntlDateString.passBoth
+#print axioms JsProof.Objects.Intl.DateString.overrides
+#print axioms JsProof.Test262.IntlDateString.both
 end JsProof.Test262.IntlDateString.Checks

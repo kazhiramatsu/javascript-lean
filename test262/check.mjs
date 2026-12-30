@@ -7036,7 +7036,7 @@ const modules = [
   "Test262AnnexDateExecution", "Test262AnnexDateYearTerms", "Test262AnnexDateYearRun",
   "Test262AnnexDateYearRead", "Test262AnnexDateYear",
   "Test262AnnexDateHookRead", "Test262AnnexDateHookRun", "Test262AnnexDateHook",
-  "Test262AnnexDateThrowEffects", "Test262AnnexDateThrowRead", "Test262AnnexDateThrowRun",
+  "Test262AnnexDateThrowEffects", "Test262AnnexDateThrowRun", "Test262AnnexDateThrowRead",
   "Test262AnnexDateThrow",
   "ObjectIntlDateClip", "ObjectIntlDateClipResult", "Test262IntlDateEdgeRead",
   "Test262IntlDateEdgeArithmetic", "Test262IntlDateEdgeRun", "Test262IntlDateEdge",
