@@ -1,5 +1,7 @@
 import ReplayBasis
 import Test262IntlRoundInput
+import Test262IntlRoundMatrix
+import Test262IntlRoundMatrixParts
 import Test262IntlLocaleCut
 
 set_option backward.match.sparseCases false
@@ -18,66 +20,75 @@ elab "intlRoundInputSnapshot%" filename:str : term => do
 
 namespace IntlRoundInputCuts
 
-open Lean Meta IntlLocaleCut
+open Lean Meta IntlLocaleCut IntlRoundMatrix.Parts
 
 structure Boundary where
-  before : String
+  source : String
   line : Bool
+  endLine : Bool
   steps : Nat
   tokens : IntlRoundInput.Tokens
 
-/-- This only suggests cuts. The kernel checks all boundaries with the full
-    suffix and the final certificate has the original unsliced lexer type. -/
+/-- Cut before a real LF at a token boundary. The kernel universally quantifies
+    the suffix, so the cut cannot hide a longer token. -/
 def certify (s : String) : MetaM Expr := do
   let lexer := mkConst ``IntlRoundInput.next
   let mut raw := s
   let mut line := false
   let mut segments : List Boundary := []
   let mut fuel := s.utf8ByteSize+1
+  let mut endTokens : IntlRoundInput.Tokens := []
   while !raw.isEmpty do
     let mut bytes := JsProof.bytes raw
     let mut state := line
     let mut tokens := []
     let mut n := 0
-    for _ in [:96] do
+    while !bytes.isEmpty do
       let c::cs := bytes | break
-      let some (part,more) := IntlRoundInput.next state c cs | throwError "unsupported locale token"
+      if c == '\n' && n >= 64 then break
+      let some (part,more) := IntlRoundInput.next state c cs | throwError "unsupported numeric token"
       tokens := part.emit state tokens
       state := part.after
       bytes := more
       n := n+1
-    let some suffix := String.fromUTF8? ⟨(bytes.map (fun c => c.toNat.toUInt8)).toArray⟩
-      | throwError "invalid suffix"
-    unless n ≤ fuel && suffix.utf8ByteSize < raw.utf8ByteSize do
-      throwError "invalid locale cut"
-    segments := ⟨raw,line,n,tokens.reverse⟩::segments
+    if bytes.isEmpty then
+      endTokens := tokens.reverse
+      break
+    let '\n'::tail := bytes | throwError "expected line break"
+    unless n < fuel do throwError "invalid line cut"
+    let some fragment := String.fromUTF8? (raw.toUTF8.extract 0 (raw.utf8ByteSize-bytes.length))
+      | throwError "invalid source cut"
+    let some suffix := String.fromUTF8? ⟨(tail.map (fun c => c.toNat.toUInt8)).toArray⟩
+      | throwError "invalid source tail"
+    segments := ⟨fragment,line,state,n,tokens.reverse⟩::segments
     raw := suffix
-    line := state
-    fuel := fuel-n
-  let mut checked := mkApp3 (mkConst ``eof) lexer (toExpr fuel) (toExpr line)
-  let mut rest : IntlRoundInput.Tokens := []
+    line := true
+    fuel := fuel-n-1
+  let mut body := toExpr raw
+  let mut acc := ShareCommon.shareCommon (toExpr endTokens)
+  let endType := mkApp5 (mkConst ``complete) lexer (toExpr fuel) (toExpr line) body acc
+  let mut checked := mkConst (← mkAuxLemma [] endType (← mkEqRefl (toExpr (some endTokens))))
   for segment in segments do
     let n := toExpr segment.steps
-    let before := toExpr segment.before
+    let front := toExpr segment.source
     let start := toExpr segment.line
-    let after := toExpr raw
-    let stop := toExpr line
     let chunk := ShareCommon.shareCommon (toExpr segment.tokens)
-    let acc := ShareCommon.shareCommon (toExpr rest)
-    let lhs := mkApp4 (mkConst ``slice) lexer n start before
-    let rhs := mkApp3 (mkConst ``result) stop after chunk
-    let block := mkConst (← mkAuxLemma [] (← mkEq lhs rhs) (← mkEqRefl rhs))
-    let joined := mkAppN (mkConst ``IntlLocaleCut.append)
-      #[lexer,n,start,before,stop,after,chunk,toExpr fuel,acc,block,checked]
-    rest := segment.tokens ++ rest
-    fuel := fuel+segment.steps
-    line := segment.line
-    raw := segment.before
-    let ty := mkApp5 (mkConst ``complete) lexer (toExpr fuel) start before
-      (ShareCommon.shareCommon (toExpr rest))
+    let prior := mkApp3 (mkConst ``pre) n start front
+    let postLine := mkApp2 (mkConst ``post) (toExpr segment.endLine) chunk
+    let block := mkConst (← mkAuxLemma [] (← mkEq prior postLine) (← mkEqRefl postLine))
+    let joined := mkAppN (mkConst ``IntlRoundMatrix.Parts.extend)
+      #[n,start,front,toExpr segment.endLine,body,chunk,toExpr fuel,acc,block,checked]
+    fuel := fuel+1+segment.steps
+    body := mkApp2 (mkConst ``IntlRoundMatrix.Parts.join) front body
+    acc := mkApp2 (mkConst ``IntlRoundMatrix.Parts.prepend) chunk acc
+    let ty := mkApp5 (mkConst ``complete) lexer (toExpr fuel) start body acc
     checked := mkConst (← mkAuxLemma [] ty joined)
-  return mkApp5 (mkConst ``finish) lexer (toExpr s) (ShareCommon.shareCommon (toExpr rest))
-    (← mkEqRefl (toExpr false)) checked
+  let .ok ts := IntlRoundInput.lexAll s | throwError "invalid numeric syntax"
+  let out := ShareCommon.shareCommon (toExpr ts)
+  let bind := mkConst (← mkAuxLemma [] (← mkEq body (toExpr s)) (← mkEqRefl (toExpr s)))
+  let same := mkConst (← mkAuxLemma [] (← mkEq acc out) (← mkEqRefl out))
+  return mkAppN (mkConst ``IntlRoundMatrix.Parts.confirm)
+    #[toExpr s,body,out,acc,bind,same,← mkEqRefl (toExpr false),checked]
 
 end IntlRoundInputCuts
 
@@ -122,3 +133,49 @@ elab "intlRoundInputGroups%" filename:str : term => do
   let .ok ts := IntlRoundInput.lexAll body | throwError "unsupported intlRoundInput token"
   let some p := IntlRoundInput.parse ts | throwError "unsupported intlRoundInput script"
   IntlRoundInputGroups.checked p
+
+
+
+elab "intlRoundMatrixSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IntlRoundMatrix.lexAll body | throwError "unsupported intlRoundMatrix token"
+  let some p := IntlRoundMatrix.parse ts | throwError "unsupported intlRoundMatrix script"
+  return Lean.ShareCommon.shareCommon (Lean.toExpr (ts,p))
+
+
+
+namespace IntlRoundMatrixGroups
+open Lean Meta IntlRoundMatrix
+
+theorem cons (r : Row) (rs : Program) (spread : spreads r.bag = true)
+    (tail : copyAll rs = true) : copyAll (r::rs) = true :=
+  Bool.and_eq_true_iff.mpr ⟨spread,tail⟩
+
+theorem finish (p : Program) (ok : header p = true) (copies : copyAll p = true)
+    (checked : IntlRoundInput.verify (applyAll p) = true) : verify p = true :=
+  Bool.and_eq_true_iff.mpr ⟨Bool.and_eq_true_iff.mpr ⟨ok,copies⟩,checked⟩
+
+def checked (p : Program) : MetaM Expr := do
+  let mut tail : Program := []
+  let mut proof ← IntlRoundInputGroups.equation (mkApp (mkConst ``copyAll) (toExpr tail))
+  for r in p.reverse do
+    let first := ShareCommon.shareCommon (toExpr r)
+    let rest := ShareCommon.shareCommon (toExpr tail)
+    let arg := ShareCommon.shareCommon (toExpr r.bag)
+    let spread ← IntlRoundInputGroups.equation (mkApp (mkConst ``spreads) arg)
+    let done := mkApp4 (mkConst ``cons) first rest spread proof
+    tail := r::tail
+    let lhs := mkApp (mkConst ``copyAll) (ShareCommon.shareCommon (toExpr tail))
+    proof := mkConst (← mkAuxLemma [] (← mkEq lhs (toExpr true)) done)
+  let input := ShareCommon.shareCommon (toExpr p)
+  let names ← IntlRoundInputGroups.equation (mkApp (mkConst ``header) input)
+  let phases ← IntlRoundInputGroups.checked (applyAll p)
+  return mkApp4 (mkConst ``finish) input names proof phases
+
+end IntlRoundMatrixGroups
+
+elab "intlRoundMatrixGroups%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IntlRoundMatrix.lexAll body | throwError "unsupported intlRoundMatrix token"
+  let some p := IntlRoundMatrix.parse ts | throwError "unsupported intlRoundMatrix script"
+  IntlRoundMatrixGroups.checked p

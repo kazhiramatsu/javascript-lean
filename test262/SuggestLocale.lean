@@ -28,6 +28,7 @@ import Test262IntlModeAbrupt
 import Test262IntlSystemChoice
 import Test262IntlSystemDigits
 import Test262IntlRoundInput
+import Test262IntlRoundMatrix
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -308,6 +309,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlRoundInput.lexAll body | none
     let xs ← IntlRoundInput.parse ts
     guard (IntlRoundInput.verify xs)
+    return kind
+  | ["intlRoundMatrix"] => do
+    guard (headerOK header)
+    let .ok ts := IntlRoundMatrix.lexAll body | none
+    let xs ← IntlRoundMatrix.parse ts
+    guard (IntlRoundMatrix.verify xs)
     return kind
   | ["intlLocaleLegacy"] => do
     guard (headerOK header)
