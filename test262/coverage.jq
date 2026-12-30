@@ -73,6 +73,8 @@ def summaryAndTools:
   and .summary.durationClock == (.profiles.intlDurationClock | {files,variants})
   and .summary.durationZero == {files:1,variants:2}
   and .summary.durationZero == (.profiles.intlDurationZero | {files,variants})
+  and .summary.durationDigital == {files:5,variants:10}
+  and .summary.durationDigital == (.profiles.intlDurationDigital | {files,variants})
   and .summary.numeralData == {files:6,variants:12}
   and .summary.numeralData.files == .profiles.intlNumeral.files
   and .summary.numeralData.variants == .profiles.intlNumeral.variants
@@ -1368,6 +1370,8 @@ def regularExpressionsAndScopes:
   and .profiles.smStrictWrites.files >= 4 and .profiles.smStrictWrites.variants == 2 * .profiles.smStrictWrites.files
   and .profiles.smStrictLast.files >= 1 and .profiles.smStrictLast.variants == 2 * .profiles.smStrictLast.files
   and .profiles.smStrictFrozen.files >= 1 and .profiles.smStrictFrozen.variants == 2 * .profiles.smStrictFrozen.files
+  and .profiles.smStrictReceiver.files >= 1 and .profiles.smStrictReceiver.variants == 2 * .profiles.smStrictReceiver.files
+  and .profiles.smStrictReceiverSloppy.files >= 3 and .profiles.smStrictReceiverSloppy.variants == .profiles.smStrictReceiverSloppy.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -1667,6 +1671,7 @@ def functionsAndEnvironments:
   and .profiles.intlDurationPatternParts.files >= 15 and .profiles.intlDurationPatternParts.variants == 2 * .profiles.intlDurationPatternParts.files
   and .profiles.intlDurationClock.files >= 3 and .profiles.intlDurationClock.variants == 2 * .profiles.intlDurationClock.files
   and .profiles.intlDurationZero.files >= 1 and .profiles.intlDurationZero.variants == 2 * .profiles.intlDurationZero.files
+  and .profiles.intlDurationDigital.files >= 5 and .profiles.intlDurationDigital.variants == 2 * .profiles.intlDurationDigital.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files
