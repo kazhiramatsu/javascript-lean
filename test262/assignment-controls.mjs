@@ -739,6 +739,18 @@ export function compareAssignments(harness) {
     ["RegExpCaptureReset",4,2,"true"],
     ["RegExpFoldClass",4,2,"true"],
     ["RegExpFoldEdge",3,2,false],
+    ["RegExpFoldMatrix",2,2,"true"],
+    ["RegExpFoldIntervals",3,2,"true"],
+    ["RegExpCaseProbe",3,2,false],
+    ["RegExpCaseTable",3,2,false],
+    ["RegExpStrictReset",4,2,false],
+    ["RegExpGlobalUpdate",3,3,false],
+    ["RegExpReplaceCounter",3,3,false],
+    ["RegExpCallableResult",2,2,false],
+    ["RegExpExecFallback",3,2,false],
+    ["RegExpExecIdentity",3,2,false],
+    ["RegExpFrozen",4,3,false],
+    ["RegExpIndexCounter",4,3,false],
     ["DescriptorDiagnostic",2,2,"properties"],
   ]) {
     for (const [suffix, total, valid, include = helper] of [

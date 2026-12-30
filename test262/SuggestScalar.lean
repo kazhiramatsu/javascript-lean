@@ -75,6 +75,18 @@ import Test262AsyncClassSuper
 import Test262ClassInnerName
 import Test262ClassEntry
 import Test262CallerPolicy
+import Test262ClassPoison
+import Test262ClassLabels
+import Test262ClassCaptureArgs
+import Test262ClassForwardArgs
+import Test262SimpleFormal
+import Test262SimpleFormalEval
+import Test262ImmediateCalls
+import Test262ScriptReceiver
+import Test262AnnexEscape
+import Test262AnnexEscapeScalar
+import Test262AnnexEscapeSurface
+import Test262AnnexEscapeHooks
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -809,6 +821,96 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := CallerPolicy.lex body | none
     let p ← CallerPolicy.parse ts
     guard (CallerPolicy.approved .legacyGenerated p)
+    return kind
+  | ["classPoison"] => do
+    guard (headerOK header)
+    let .ok ts := ClassPoison.lex body | none
+    let p ← ClassPoison.parse ts
+    guard (ClassPoison.approved p)
+    return kind
+  | ["classLabels"] => do
+    guard (headerOK header)
+    let .ok ts := ClassLabels.lex body | none
+    let p ← ClassLabels.parse ts
+    guard (ClassLabels.approved p)
+    return kind
+  | ["classCaptureArgs"] => do
+    guard (headerOK header)
+    let .ok ts := ClassCaptureArgs.lex body | none
+    let p ← ClassCaptureArgs.parse ts
+    guard (ClassCaptureArgs.approved p)
+    return kind
+  | ["classForwardArgs"] => do
+    guard (headerOK header)
+    let .ok ts := ClassForwardArgs.lex body | none
+    let p ← ClassForwardArgs.parse ts
+    guard (ClassForwardArgs.approved p)
+    return kind
+  | ["simpleFormal"] => do
+    guard (headerOK header)
+    let .ok ts := SimpleFormal.lex body | none
+    let p ← SimpleFormal.parse ts
+    guard (SimpleFormal.approved p)
+    return kind
+  | ["simpleFormalEval"] => do
+    guard (headerOK header)
+    let .ok ts := SimpleFormalEval.lex body | none
+    let p ← SimpleFormalEval.parse ts
+    guard (SimpleFormalEval.approved p)
+    return kind
+  | ["immediateCalls"] => do
+    guard (headerOK header)
+    let .ok ts := ImmediateCalls.lex body | none
+    let p ← ImmediateCalls.parse ts
+    guard (ImmediateCalls.approved p)
+    return kind
+  | ["scriptReceiver"] => do
+    guard (headerOK header)
+    let .ok ts := ScriptReceiver.lex body | none
+    let p ← ScriptReceiver.parse ts
+    guard (ScriptReceiver.approved .plain p)
+    return kind
+  | ["scriptReceiverSloppy"] => do
+    guard (headerOK header)
+    let .ok ts := ScriptReceiver.lex body | none
+    let p ← ScriptReceiver.parse ts
+    guard (ScriptReceiver.approved .sloppy p)
+    return kind
+  | ["scriptReceiverDynamic"] => do
+    guard (headerOK header)
+    let .ok ts := ScriptReceiver.lex body | none
+    let p ← ScriptReceiver.parse ts
+    guard (ScriptReceiver.approved .dynamic p)
+    return kind
+  | ["annexEscape"] => do
+    guard (headerOK header)
+    let .ok ts := AnnexEscape.lex body | none
+    let p ← AnnexEscape.parse ts
+    guard (AnnexEscape.approved p)
+    return kind
+  | ["annexEscapeScalar"] => do
+    guard (headerOK header)
+    let .ok ts := AnnexEscapeScalar.lex body | none
+    let p ← AnnexEscapeScalar.parse ts
+    guard (AnnexEscapeScalar.approved p)
+    return kind
+  | ["annexEscapeSurface"] => do
+    guard (headerOK header)
+    let .ok ts := AnnexEscapeSurface.lex body | none
+    let p ← AnnexEscapeSurface.parse ts
+    guard (AnnexEscapeSurface.approved false p)
+    return kind
+  | ["annexEscapeSurfaceProperty"] => do
+    guard (headerOK header)
+    let .ok ts := AnnexEscapeSurface.lex body | none
+    let p ← AnnexEscapeSurface.parse ts
+    guard (AnnexEscapeSurface.approved true p)
+    return kind
+  | ["annexEscapeHooks"] => do
+    guard (headerOK header)
+    let .ok ts := AnnexEscapeHooks.lex body | none
+    let p ← AnnexEscapeHooks.parse ts
+    guard (AnnexEscapeHooks.approved p)
     return kind
   | _ => none
 

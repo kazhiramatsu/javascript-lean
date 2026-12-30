@@ -1,0 +1,24 @@
+import Test262RegExpIndexCounter
+import Test262Reflexivity
+
+set_option Elab.async false
+set_option backward.match.sparseCases false
+set_option maxHeartbeats 6000000
+set_option maxRecDepth 24000
+
+namespace JsProof.Test262.RegExpIndexCounter.Wrong
+
+private def checked (s : String) : Option Bool := do
+  let .ok ts := RegExpIndexCounter.lexAll s | none
+  let c ← RegExpIndexCounter.parse ts
+  return RegExpIndexCounter.check c
+
+theorem both_called : checked r#"var a=/./,n=2;a.lastIndex={valueOf:function(){n++;return 4;},toString:function(){n--;}};a.exec("");assert.sameValue(n,2,"counter "+n);"# = some false := by kernel_rfl
+theorem omitted : checked r#"var a=/./,n=2;a.lastIndex={toString:function(){n++;return '0';}};a.exec("");assert.sameValue(n,2,"counter "+n);"# = some false := by kernel_rfl
+theorem start_zero : checked r#"var a=/./,n=2;a.lastIndex={valueOf:function(){n++;return 4;}};a.exec("");assert.sameValue(n,0,"counter "+n);"# = some false := by kernel_rfl
+
+#print axioms JsProof.Test262.RegExpIndexCounter.Wrong.both_called
+#print axioms JsProof.Test262.RegExpIndexCounter.Wrong.omitted
+#print axioms JsProof.Test262.RegExpIndexCounter.Wrong.start_zero
+
+end JsProof.Test262.RegExpIndexCounter.Wrong

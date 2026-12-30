@@ -39,6 +39,15 @@ import Test262IntlSegmentIndex
 import Test262IntlPoisonTarget
 import Test262IntlInstance
 import Test262IntlLocaleLength
+import Test262IntlResultOrder
+import Test262IntlRangeErrors
+import Test262IntlReceiverCalls
+import Test262IntlInvalidOptions
+import Test262IntlUnboundMethods
+import Test262IntlDateErrors
+import Test262IntlAvailable
+import Test262IntlSupportedShape
+import Test262IntlDigitOptions
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -361,6 +370,90 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlLocaleLength.lexAll body | none
     let xs ← IntlLocaleLength.parse ts
     guard (IntlLocaleLength.verify true xs)
+    return kind
+  | ["intlResultOrder"] => do
+    guard (headerOK header)
+    let .ok ts := IntlResultOrder.lexAll body | none
+    let xs ← IntlResultOrder.parse ts
+    guard (IntlResultOrder.verify .direct xs)
+    return kind
+  | ["intlResultOrderExtensions"] => do
+    guard (headerOK header)
+    let .ok ts := IntlResultOrder.lexAll body | none
+    let xs ← IntlResultOrder.parse ts
+    guard (IntlResultOrder.verify .extensions xs)
+    return kind
+  | ["intlResultOrderMatched"] => do
+    guard (headerOK header)
+    let .ok ts := IntlResultOrder.lexAll body | none
+    let xs ← IntlResultOrder.parse ts
+    guard (IntlResultOrder.verify .matched xs)
+    return kind
+  | ["intlResultOrderNotation"] => do
+    guard (headerOK header)
+    let .ok ts := IntlResultOrder.lexAll body | none
+    let xs ← IntlResultOrder.parse ts
+    guard (IntlResultOrder.verify .notation xs)
+    return kind
+  | ["intlRangeErrors"] => do
+    guard (headerOK header)
+    let .ok ts := IntlRangeErrors.lexAll body | none
+    let xs ← IntlRangeErrors.parse ts
+    guard (IntlRangeErrors.verify xs)
+    return kind
+  | ["intlReceiverCalls"] => do
+    guard (headerOK header)
+    let .ok ts := IntlReceiverCalls.lexAll body | none
+    let xs ← IntlReceiverCalls.parse ts
+    guard (IntlReceiverCalls.verify xs)
+    return kind
+  | ["intlInvalidOptions"] => do
+    guard (headerOK header)
+    let .ok ts := IntlInvalidOptions.lexAll body | none
+    let xs ← IntlInvalidOptions.parse ts
+    guard (IntlInvalidOptions.verify xs)
+    return kind
+  | ["intlUnboundMethods"] => do
+    guard (headerOK header)
+    let .ok ts := IntlUnboundMethods.lexAll body | none
+    let xs ← IntlUnboundMethods.parse ts
+    guard (IntlUnboundMethods.verify xs)
+    return kind
+  | ["intlDateErrors"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDateErrors.lexAll body | none
+    let xs ← IntlDateErrors.parse ts
+    guard (IntlDateErrors.verify xs)
+    return kind
+  | ["intlAvailable"] => do
+    guard (headerOK header)
+    let .ok ts := IntlAvailable.lexAll body | none
+    let xs ← IntlAvailable.parse ts
+    guard (IntlAvailable.verify false xs)
+    return kind
+  | ["intlAvailableHelper"] => do
+    guard (headerOK header)
+    let .ok ts := IntlAvailable.lexAll body | none
+    let xs ← IntlAvailable.parse ts
+    guard (IntlAvailable.verify true xs)
+    return kind
+  | ["intlSupportedShape"] => do
+    guard (headerOK header)
+    let .ok ts := IntlSupportedShape.lexAll body | none
+    let xs ← IntlSupportedShape.parse ts
+    guard (IntlSupportedShape.verify false xs)
+    return kind
+  | ["intlSupportedSpecific"] => do
+    guard (headerOK header)
+    let .ok ts := IntlSupportedShape.lexAll body | none
+    let xs ← IntlSupportedShape.parse ts
+    guard (IntlSupportedShape.verify true xs)
+    return kind
+  | ["intlDigitOptions"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDigitOptions.lexAll body | none
+    let xs ← IntlDigitOptions.parse ts
+    guard (IntlDigitOptions.verify xs)
     return kind
   | ["intlSurface"] => do
     guard (headerOK header)

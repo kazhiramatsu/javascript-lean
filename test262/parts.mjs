@@ -649,6 +649,46 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "regExpFoldClass" ||
         profile === "callerPolicyStrict" || profile === "callerPolicy" || profile === "callerPolicyDynamic" || profile === "callerLegacy" || profile === "callerLegacyDynamic" ||
         profile === "regExpFoldEdge" ||
+        profile === "intlResultOrder" || profile === "intlResultOrderExtensions" || profile === "intlResultOrderMatched" || profile === "intlResultOrderNotation" ||
+        profile === "classPoison" ||
+        profile === "temporalBagEvents" ||
+        profile === "regExpFoldMatrix" ||
+        profile === "temporalDisplayEvents" ||
+        profile === "regExpFoldIntervals" ||
+        profile === "classLabels" ||
+        profile === "intlRangeErrors" ||
+        profile === "regExpCaseProbe" ||
+        profile === "classCaptureArgs" ||
+        profile === "regExpCaseTable" ||
+        profile === "classForwardArgs" ||
+        profile === "intlReceiverCalls" ||
+        profile === "simpleFormal" ||
+        profile === "regExpStrictReset" ||
+        profile === "simpleFormalEval" ||
+        profile === "intlInvalidOptions" ||
+        profile === "temporalFieldEvents" ||
+        profile === "regExpGlobalUpdate" ||
+        profile === "immediateCalls" ||
+        profile === "intlUnboundMethods" ||
+        profile === "temporalDurationEvents" ||
+        profile === "regExpReplaceCounter" ||
+        profile === "scriptReceiver" || profile === "scriptReceiverSloppy" || profile === "scriptReceiverDynamic" ||
+        profile === "intlDateErrors" ||
+        profile === "regExpCallableResult" ||
+        profile === "temporalDifferenceEvents" ||
+        profile === "regExpExecFallback" ||
+        profile === "annexEscape" ||
+        profile === "temporalComposeEvents" ||
+        profile === "intlAvailable" || profile === "intlAvailableHelper" ||
+        profile === "regExpExecIdentity" ||
+        profile === "annexEscapeScalar" ||
+        profile === "annexEscapeSurface" || profile === "annexEscapeSurfaceProperty" ||
+        profile === "intlSupportedShape" || profile === "intlSupportedSpecific" ||
+        profile === "temporalZonedEvents" ||
+        profile === "regExpFrozen" ||
+        profile === "intlDigitOptions" ||
+        profile === "annexEscapeHooks" ||
+        profile === "regExpIndexCounter" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;

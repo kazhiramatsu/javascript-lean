@@ -180,6 +180,19 @@ test("module outcomes partition roots without granting credit for an unchecked f
   assert.deepEqual(moduleTable(scriptsOnly),[]);
 });
 
+// Apply the collector's exact diagnostic counts to the isolated inventory.
+function checkDiagnosticTotals(pending) {
+  const script = readFileSync(new URL("./coverage.jq", import.meta.url), "utf8");
+  const rule = script.match(/^def diagnosticTotals:[^]*?;$/m)?.[0];
+  assert.ok(rule);
+  const reasons = Object.keys(pending);
+  const cases = [pending, ...reasons.map(k => ({...pending, [k]: pending[k] + 1}))];
+  const accepted = JSON.parse(execFileSync("jq", ["-c", rule +
+    "\nmap({summary:{pending:.}} | diagnosticTotals)"], {input:JSON.stringify(cases)}));
+  assert.equal(accepted[0], true, JSON.stringify(pending));
+  for (const [i,k] of reasons.entries()) assert.equal(accepted[i+1], false, k);
+}
+
 // Exercise the same global rule as the final collector before a full run.
 // Evaluate every mode list in one jq process, including the wrong variants.
 function checkDiagnosticModes(reports) {
@@ -529,6 +542,7 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.moduleOutcomes.positive.diagnostics,1);
   assert.equal(summary.moduleOutcomes.positive.matched,0);
   assert.deepEqual(summary.findings, { files: 474, variants: 901 });
+  checkDiagnosticTotals(summary.pending);
   assert.equal(summary.pending["Proposal difference"], 132);
   assert.equal(summary.pending["Implementation-defined rendering"], 28);
   assert.equal(summary.pending["Implementation-defined approximation"], 25);

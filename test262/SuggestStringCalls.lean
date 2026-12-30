@@ -60,6 +60,18 @@ import Test262RegExpUnicodeRows
 import Test262RegExpCaptureReset
 import Test262RegExpFoldClassCertified
 import Test262RegExpFoldEdge
+import Test262RegExpFoldMatrix
+import Test262RegExpFoldIntervals
+import Test262RegExpCaseProbe
+import Test262RegExpCaseTable
+import Test262RegExpStrictReset
+import Test262RegExpGlobalUpdate
+import Test262RegExpReplaceCounter
+import Test262RegExpCallableResult
+import Test262RegExpExecFallback
+import Test262RegExpExecIdentity
+import Test262RegExpFrozen
+import Test262RegExpIndexCounter
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -452,6 +464,77 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := RegExpFoldEdge.lexAll body | none
     let p ← RegExpFoldEdge.parse ts
     guard (RegExpFoldEdge.check p)
+    return kind
+  | ["regExpFoldMatrix"] => do
+    guard (headerOK header)
+    let ok ← RegExpFoldMatrix.candidate body
+    guard ok
+    return kind
+  | ["regExpFoldIntervals"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpFoldIntervals.lexAll body | none
+    let p ← RegExpFoldIntervals.parse ts
+    guard (RegExpFoldIntervals.check p)
+    return kind
+  | ["regExpCaseProbe"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpCaseProbe.lexAll body | none
+    let p ← RegExpCaseProbe.parse ts
+    guard (RegExpCaseProbe.check p)
+    return kind
+  | ["regExpCaseTable"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpCaseTable.lexAll body | none
+    let p ← RegExpCaseTable.parse ts
+    guard (RegExpCaseTable.check p)
+    return kind
+  | ["regExpStrictReset"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpStrictReset.lexAll body | none
+    let p ← RegExpStrictReset.parse ts
+    guard (RegExpStrictReset.check p)
+    return kind
+  | ["regExpGlobalUpdate"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpGlobalUpdate.lexAll body | none
+    let p ← RegExpGlobalUpdate.parse ts
+    guard (RegExpGlobalUpdate.check p)
+    return kind
+  | ["regExpReplaceCounter"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpReplaceCounter.lexAll body | none
+    let p ← RegExpReplaceCounter.parse ts
+    guard (RegExpReplaceCounter.check p)
+    return kind
+  | ["regExpCallableResult"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpCallableResult.lexAll body | none
+    let p ← RegExpCallableResult.parse ts
+    guard (RegExpCallableResult.check p)
+    return kind
+  | ["regExpExecFallback"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpExecFallback.lexAll body | none
+    let p ← RegExpExecFallback.parse ts
+    guard (RegExpExecFallback.check p)
+    return kind
+  | ["regExpExecIdentity"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpExecIdentity.lexAll body | none
+    let p ← RegExpExecIdentity.parse ts
+    guard (RegExpExecIdentity.check p)
+    return kind
+  | ["regExpFrozen"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpFrozen.lexAll body | none
+    let p ← RegExpFrozen.parse ts
+    guard (RegExpFrozen.check p)
+    return kind
+  | ["regExpIndexCounter"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpIndexCounter.lexAll body | none
+    let p ← RegExpIndexCounter.parse ts
+    guard (RegExpIndexCounter.check p)
     return kind
   | _ => none
 

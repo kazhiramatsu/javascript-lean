@@ -28,6 +28,13 @@ import Test262TemporalRejectHelper
 import Test262TemporalRejectText
 import Test262TemporalFractionalDigits
 import Test262TemporalDisplayTable
+import Test262TemporalBagEvents
+import Test262TemporalDisplayEvents
+import Test262TemporalFieldEvents
+import Test262TemporalDurationEvents
+import Test262TemporalDifferenceEvents
+import Test262TemporalComposeEvents
+import Test262TemporalZonedEvents
 import Test262TemporalPrecision
 import Lean.Data.Json
 
@@ -259,6 +266,48 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TemporalDisplayTable.lexAll body | none
     let p ← TemporalDisplayTable.parse ts
     guard (TemporalDisplayTable.check p)
+    return kind
+  | ["temporalBagEvents"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalBagEvents.lexAll body | none
+    let p ← TemporalBagEvents.parse ts
+    guard (TemporalBagEvents.check p)
+    return kind
+  | ["temporalDisplayEvents"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalDisplayEvents.lexAll body | none
+    let p ← TemporalDisplayEvents.parse ts
+    guard (TemporalDisplayEvents.check p)
+    return kind
+  | ["temporalFieldEvents"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalFieldEvents.lexAll body | none
+    let p ← TemporalFieldEvents.parse ts
+    guard (TemporalFieldEvents.check p)
+    return kind
+  | ["temporalDurationEvents"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalDurationEvents.lexAll body | none
+    let p ← TemporalDurationEvents.parse ts
+    guard (TemporalDurationEvents.check p)
+    return kind
+  | ["temporalDifferenceEvents"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalDifferenceEvents.lexAll body | none
+    let p ← TemporalDifferenceEvents.parse ts
+    guard (TemporalDifferenceEvents.check p)
+    return kind
+  | ["temporalComposeEvents"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalComposeEvents.lexAll body | none
+    let p ← TemporalComposeEvents.parse ts
+    guard (TemporalComposeEvents.check p)
+    return kind
+  | ["temporalZonedEvents"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalZonedEvents.lexAll body | none
+    let p ← TemporalZonedEvents.parse ts
+    guard (TemporalZonedEvents.check p)
     return kind
   | ["temporalPrecision"] => do
     guard (headerOK header)
