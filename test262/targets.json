@@ -52925,5 +52925,44 @@
     "test/built-ins/Temporal/PlainYearMonth/prototype/equals/argument-string-invalid.js",
     "test/built-ins/Temporal/PlainYearMonth/prototype/since/argument-string-invalid.js",
     "test/built-ins/Temporal/PlainYearMonth/prototype/until/argument-string-invalid.js"
+  ],
+  "asyncAwaitReaction": [
+    "test/language/expressions/await/await-awaits-thenable-not-callable.js",
+    "test/language/expressions/await/await-awaits-thenables-that-throw.js",
+    "test/language/expressions/await/await-awaits-thenables.js",
+    "test/language/expressions/await/await-throws-rejections.js",
+    "test/language/expressions/await/syntax-await-has-UnaryExpression-with-MultiplicativeExpression.js",
+    "test/language/expressions/await/syntax-await-has-UnaryExpression.js",
+    "test/language/expressions/await/syntax-await-in-ConditionalExpression.js"
+  ],
+  "temporalRejectText": [
+    "test/built-ins/Temporal/Duration/from/argument-string-fractional-with-zero-subparts.js",
+    "test/built-ins/Temporal/Duration/from/argument-string-invalid.js",
+    "test/built-ins/Temporal/Duration/from/argument-string-is-infinity.js",
+    "test/built-ins/Temporal/PlainDate/from/argument-string-trailing-junk.js",
+    "test/built-ins/Temporal/PlainDate/prototype/add/argument-string-invalid.js",
+    "test/built-ins/Temporal/PlainDateTime/compare/argument-string-invalid.js",
+    "test/built-ins/Temporal/PlainTime/from/argument-string-trailing-junk.js",
+    "test/built-ins/Temporal/PlainTime/prototype/add/argument-string-duration-too-large.js",
+    "test/built-ins/Temporal/PlainTime/prototype/subtract/argument-string-duration-too-large.js",
+    "test/built-ins/Temporal/PlainYearMonth/from/argument-string-trailing-junk.js"
+  ],
+  "intlIterable": [
+    "test/intl402/ListFormat/prototype/format/iterable-getiterator-throw.js",
+    "test/intl402/ListFormat/prototype/format/iterable-invalid.js",
+    "test/intl402/ListFormat/prototype/format/iterable-iteratorclose.js",
+    "test/intl402/ListFormat/prototype/format/iterable-iteratorstep-throw.js",
+    "test/intl402/ListFormat/prototype/format/iterable-iteratorvalue-throw.js",
+    "test/intl402/ListFormat/prototype/format/iterable-undefined.js",
+    "test/intl402/ListFormat/prototype/format/iterable.js",
+    "test/intl402/ListFormat/prototype/formatToParts/iterable-getiterator-throw.js",
+    "test/intl402/ListFormat/prototype/formatToParts/iterable-invalid.js",
+    "test/intl402/ListFormat/prototype/formatToParts/iterable-iteratorclose.js",
+    "test/intl402/ListFormat/prototype/formatToParts/iterable-iteratorstep-throw.js",
+    "test/intl402/ListFormat/prototype/formatToParts/iterable-iteratorvalue-throw.js",
+    "test/intl402/ListFormat/prototype/formatToParts/iterable.js"
+  ],
+  "intlIterableArray": [
+    "test/intl402/ListFormat/prototype/formatToParts/iterable-undefined.js"
   ]
 }
