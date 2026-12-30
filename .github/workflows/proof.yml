@@ -44,6 +44,7 @@ jobs:
           path: target/test262/source.tar.gz
           key: test262-archive-v1-${{ hashFiles('test262/pin.json') }}
       - uses: ./.github/actions/lean
+        timeout-minutes: 7
         with:
           node-only: ${{ inputs.preview == 'probe/Capabilities' || inputs.preview == 'probe/Engines' || startsWith(inputs.preview, 'probe/Engines,') }}
       - name: Prepare the separate native runtime
@@ -86,6 +87,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/lean
+        timeout-minutes: 7
       - name: Install Rust for the certificate driver
         run: rustup toolchain install 1.93.0 --profile minimal --component rustfmt --component clippy --no-self-update
       - name: Kernel proofs, replay, negative controls and observations
@@ -127,6 +129,7 @@ jobs:
           path: target/test262/source.tar.gz
           key: test262-archive-v1-${{ hashFiles('test262/pin.json') }}
       - uses: ./.github/actions/lean
+        timeout-minutes: 7
       - name: Prove assigned batches and audit their kernel results
         run: ./scripts/test262.sh "$RUNNER_TEMP/parts" --worker "${{ matrix.worker }}" "${{ strategy.job-total }}"
       - name: Save only this worker's checked results

@@ -702,6 +702,7 @@ const groups = {
   ReplaySmSuperBypass: ["SmSuperBypass"],
   ReplaySmSuperEval: ["SmSuperEval"],
   ReplaySmSuperDepth: ["SmSuperDepth"],
+  ReplaySmSuperProxyChain: ["SmSuperProxyChain"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],

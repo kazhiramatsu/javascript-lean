@@ -19,7 +19,10 @@ runs:
       run: |
         set -euo pipefail
         archive=lean-4.37.1-linux.tar.zst
-        curl --fail --location --retry 3 --silent --show-error \
+        # Restart a stalled release transfer before it can consume the proof budget.
+        curl --fail --location --silent --show-error \
+          --connect-timeout 15 --speed-limit 262144 --speed-time 30 --max-time 90 \
+          --retry 3 --retry-all-errors --retry-delay 2 --retry-max-time 240 \
           "https://github.com/leanprover/lean4/releases/download/v4.37.1/$archive" -o "$archive"
         echo "dd354d8f12414de3ca9c53290c70c38f4272bd6d6c9b659da24fd3438873bea1  $archive" | sha256sum --check -
         tar --zstd -xf "$archive"
