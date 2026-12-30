@@ -53956,5 +53956,35 @@
   ],
   "regExpClassCapture": [
     "test/staging/sm/RegExp/class-null.js"
+  ],
+  "intlCatalogDisplay": [
+    "test/intl402/Intl/supportedValuesOf/currencies-accepted-by-DisplayNames.js"
+  ],
+  "intlCatalogDisplayHelper": [
+    "test/intl402/Intl/supportedValuesOf/calendars-accepted-by-DisplayNames.js"
+  ],
+  "intlCatalogDisplayCollation": [
+    "test/intl402/Intl/supportedValuesOf/collations-accepted-by-Collator.js"
+  ],
+  "intlCatalogDisplayZone": [],
+  "intlSnapshot": [
+    "test/intl402/ListFormat/prototype/resolvedOptions/caching.js",
+    "test/intl402/RelativeTimeFormat/prototype/resolvedOptions/caching.js",
+    "test/intl402/Segmenter/prototype/resolvedOptions/caching.js"
+  ],
+  "intlSnapshotProperty": [
+    "test/intl402/ListFormat/prototype/resolvedOptions/type.js",
+    "test/intl402/RelativeTimeFormat/prototype/resolvedOptions/type.js",
+    "test/intl402/Segmenter/prototype/resolvedOptions/type-without-lbs.js"
+  ],
+  "regExpSpaceProbe": [
+    "test/staging/sm/RegExp/character-class-escape-s.js"
+  ],
+  "asyncErmOrder": [
+    "test/staging/explicit-resource-management/async-disposable-stack-adopt.js",
+    "test/staging/explicit-resource-management/async-disposable-stack-defer.js",
+    "test/staging/explicit-resource-management/async-disposable-stack-dispose-on-disposed-stack.js",
+    "test/staging/explicit-resource-management/async-disposable-stack-dispose-sync-calls.js",
+    "test/staging/explicit-resource-management/async-disposable-stack-dispose.js"
   ]
 }

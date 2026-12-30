@@ -51,6 +51,7 @@ import Test262AnnexEscapeHooks
 import Test262TailPosition
 import Test262AsyncSum
 import Test262ErmClosed
+import Test262ErmOrder
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -473,6 +474,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := ErmClosed.lex body | none
     let p ← ErmClosed.parse ts
     guard (ErmClosed.approved p)
+    return kind
+  | ["asyncErmOrder"] => do
+    guard (headerOK header)
+    let .ok ts := ErmOrder.lex body | none
+    let p ← ErmOrder.parse ts
+    guard (ErmOrder.approved p)
     return kind
   | _ => none
 

@@ -1616,6 +1616,15 @@
         "test/language/expressions/class/elements/syntax/valid/grammar-field-accessor.js",
         "test/language/statements/class/elements/syntax/valid/grammar-field-accessor.js"
       ]
+    },
+    {
+      "profile": "intlCatalogDisplayZone",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "files": [
+        "test/intl402/Intl/supportedValuesOf/timeZones-include-non-continental.js"
+      ]
     }
   ],
   "noDiagnostic": [
