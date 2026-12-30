@@ -52471,5 +52471,20 @@
   "globalLayerSloppy": [
     "test/language/global-code/decl-lex-deletion.js",
     "test/language/global-code/script-decl-lex-deletion.js"
+  ],
+  "regExpDirectional": [
+    "test/built-ins/RegExp/lookBehind/alternations.js",
+    "test/built-ins/RegExp/lookBehind/back-references-to-captures.js",
+    "test/built-ins/RegExp/lookBehind/back-references.js",
+    "test/built-ins/RegExp/lookBehind/captures-negative.js",
+    "test/built-ins/RegExp/lookBehind/greedy-loop.js",
+    "test/built-ins/RegExp/lookBehind/misc.js",
+    "test/built-ins/RegExp/lookBehind/mutual-recursive.js",
+    "test/built-ins/RegExp/lookBehind/negative.js",
+    "test/built-ins/RegExp/lookBehind/nested-lookaround.js",
+    "test/built-ins/RegExp/lookBehind/simple-fixed-length.js",
+    "test/built-ins/RegExp/lookBehind/start-of-line.js",
+    "test/built-ins/RegExp/lookBehind/variable-length.js",
+    "test/built-ins/RegExp/lookBehind/word-boundary.js"
   ]
 }

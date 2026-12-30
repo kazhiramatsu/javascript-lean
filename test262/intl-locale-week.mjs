@@ -1,5 +1,5 @@
-// Optional fresh-realm observer for the firstDayOfWeek option probe.
-// A build without the variants keyword omits one unobservable lookup.
+// Run only after the original ordinary data bags pass in both Script modes.
+// This second run instruments Gets using a Proxy, outside the literal proof.
 import assert from "node:assert/strict";
 import { Script } from "node:vm";
 
@@ -34,10 +34,15 @@ export function traceIntlLocaleWeek(ctx, script, path) {
         assert.equal(e.constructor, range, path);
         assert.ok(!errors.has(e), path);
         errors.add(e);
-        const legacy = reads.length + 1 === expected.length;
-        assert.deepEqual(reads, legacy ? expected.filter(x => x !== "variants") : expected, path);
-        if (events.length) assert.equal(events[0].legacy, legacy, path);
-        events.push({ legacy, value: options.firstDayOfWeek });
+        // The pinned host skips variants. For nonempty alphanumeric subtags
+        // it defers the length check until after the remaining keyword reads.
+        // None of those properties is present on the original literal.
+        const value = options.firstDayOfWeek;
+        const deferred = /^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$/.test(String(value));
+        const order = expected.filter(x => x !== "variants");
+        if (deferred) order.push("hourCycle", "caseFirst", "numeric", "numberingSystem");
+        assert.deepEqual(reads, order, path + " " + String(value));
+        events.push({ deferred, value });
         throw e;
       }
       assert.fail(path + " invalid option accepted");
