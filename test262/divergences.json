@@ -1900,6 +1900,19 @@
         "test/built-ins/RegExp/buffer-boundaries/slash-upper-case-z-matches-lineterminatorsequence-end-of-buffer-u-mode.js",
         "test/built-ins/RegExp/buffer-boundaries/slash-upper-case-z-matches-lineterminatorsequence-end-of-buffer-v-mode.js"
       ]
+    },
+    {
+      "profile": "intlLocaleDirectionDifference",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "files": [
+        "test/intl402/Locale/prototype/getTextInfo/language-subtag-with-more-than-three-letters.js",
+        "test/intl402/Locale/prototype/getTextInfo/script-metadata-rtl-is-unknown.js",
+        "test/intl402/Locale/prototype/getTextInfo/script-metadata-unlisted-language-script-is-rtl.js",
+        "test/intl402/Locale/prototype/getTextInfo/script-subtag-missing.js",
+        "test/intl402/Locale/prototype/getTextInfo/script-unregistered-or-privateuse.js"
+      ]
     }
   ],
   "noDiagnostic": [
@@ -2100,6 +2113,7 @@
     "test/built-ins/Promise/allSettledKeyed/result-property-descriptors.js",
     "test/built-ins/ShadowRealm/prototype/evaluate/globalthis-config-only-properties.js",
     "test/intl402/Locale/constructor-options-throwing-getters.js",
-    "test/intl402/Locale/constructor-options-variants-invalid.js"
+    "test/intl402/Locale/constructor-options-variants-invalid.js",
+    "test/intl402/Locale/constructor-getter-order.js"
   ]
 }

@@ -3,7 +3,7 @@ import { decoratorProfile } from "./decorator-groups.mjs";
 import { diagnosticProfile, diagnosticReason } from "./diagnostics.mjs";
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { intlLocalePath, intlVariantsPath } from "./intl-native.mjs";
+import { intlLocalePath, intlVariantsPath, intlGetterOrderPath } from "./intl-native.mjs";
 import { shadowOrdinaryPath, shadowConfigPath } from "./shadow-ordinary.mjs";
 import { shadowExportPath } from "./shadow-export.mjs";
 import { usingConstantDifference } from "./using-constant-difference.mjs";
@@ -62,6 +62,7 @@ import { intlTagAliasProfile, intlTagAliasDifferenceMessage } from "./intl-tag-a
 import { intlDurationMixedSite } from "./intl-duration-mixed.mjs";
 import { intlPluralBigIntDifferenceSite } from "./intl-plural-exact.mjs";
 import { intlPluralDecimalDifferenceSite } from "./intl-plural-decimal-difference.mjs";
+import { intlLocaleDirectionDifferenceSite } from "./intl-locale-direction.mjs";
 import { intlDurationSplitSite } from "./intl-duration-split.mjs";
 import { intlDurationPrecisionSite } from "./intl-duration-clock.mjs";
 import { intlDurationSeparatorSite } from "./intl-duration-digital.mjs";
@@ -345,6 +346,10 @@ export function markdown(summary, series, pages) {
     ...(summary.pluralData?.files ? [
       "**" + format(summary.pluralData.files) + " files** (" + format(summary.pluralData.variants) +
       " variants) derive the order of cardinal plural categories in seven languages and two English range results under CLDR 48 rules. Both modes probe the required categories and English range entry.", "",
+    ] : []),
+    ...(summary.localeDirection?.files ? [
+      "**" + format(summary.localeDirection.files) + " files** (" + format(summary.localeDirection.variants) +
+      " variants) check script direction and maximization assuming the indicated CLDR 48 script metadata and absence of a likely-subtag mapping for the long language tag.", "",
     ] : []),
     ...(summary.durationDigital?.files ? [
       "**" + format(summary.durationDigital.files) + " files** (" + format(summary.durationDigital.variants) +
@@ -1202,6 +1207,13 @@ export function differences(summary, rows) {
     for (const r of intlPluralDecimalDifference)
       lines.push("- [" + r.path.split("/").slice(-2).join("/") + "](" + link + r.path + ")");
   }
+  const intlLocaleDirectionDifference = normal.filter(r => intlLocaleDirectionDifferenceSite(r.path));
+  if (intlLocaleDirectionDifference.length) {
+    lines.push("", "## Unknown text direction", "",
+      "Under the stated CLDR 48 script metadata, ECMA-402 creates an own direction property with value undefined when direction cannot be determined. The pinned engine returns ltr. The separate observer checks the exact first failing comparison and all earlier assertions.", "");
+    for (const r of intlLocaleDirectionDifference)
+      lines.push("- [" + r.path.split("/").slice(-2).join("/") + "](" + link + r.path + ")");
+  }
   for (const r of normal.filter(r => intlDurationSplitSite(r.path))) {
     lines.push("", "## Split duration fields at the last valid nanosecond", "",
       "The [split-field test](" + link + r.path + ") checks both signs and 21 ways of decomposing the limit. " +
@@ -1346,7 +1358,7 @@ export function differences(summary, rows) {
     if (stackAccessProfile(r.path) || typedImmutableUint8Profile(r.path) || uint8LimitDifference(r.path) || r.path === emptySharedPath || r.path === atomicLockFreePath || r.path === annexNestedPath || exportedResource(r.path) || atomicCapturedProfile(r.path) || atomicRevalidateDifference(r.path) || withResizeDifference(r.path) || deferredCallPath(r.path) || r.path === bindingPath || r.path === typedPath ||
         r.path === shadowOrdinaryPath || r.path === shadowExportPath || r.path === usingConstantDifference || r.path === disposeDifference || emptyEraConflict(r.path) || fallbackConflict(r.path) || r.path === wideDuration || r.path === superOrderPath || classLabelDifferences.includes(r.path) || globalBridgeDifferencePaths.includes(r.path) || timeConflict(r.path) || r.path === fallbackRealm || r.path === repeatedMonth || zoneConflict(r.path) || r.path === concatStepPath || r.path === uninitializedDelete || allDatePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
         regExpBufferDifferences.includes(r.path) || legacyRegExpDifferences.includes(r.path) || r.path === concatLimit || environmentChange(r.path) || keyProfile(r.path) || changedProperty(r.path) ||
-        publicationPath(r.path) || tailPositionPath(r.path) || callTailPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || mathSumProfile(r.path) || regionInfoDifference(r.path) || serviceDifference(r.path) || catalogZoneDifference(r.path) || intlDurationMixedSite(r.path) || intlPluralBigIntDifferenceSite(r.path) || intlPluralDecimalDifferenceSite(r.path) || intlDurationSplitSite(r.path) || intlDurationPrecisionSite(r.path) || intlDurationSeparatorSite(r.path) || intlDateOffsetDifferenceSite(r.path) || intlKeywordDifferenceSite(r.path) || intlTagAliasProfile(r.path) === "intlTagAliasYes" || unicodeAliasDifference(r.path) || firstDayDifference(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || decoratorProfile(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
+        publicationPath(r.path) || tailPositionPath(r.path) || callTailPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || mathSumProfile(r.path) || regionInfoDifference(r.path) || serviceDifference(r.path) || catalogZoneDifference(r.path) || intlDurationMixedSite(r.path) || intlPluralBigIntDifferenceSite(r.path) || intlPluralDecimalDifferenceSite(r.path) || intlLocaleDirectionDifferenceSite(r.path) || intlDurationSplitSite(r.path) || intlDurationPrecisionSite(r.path) || intlDurationSeparatorSite(r.path) || intlDateOffsetDifferenceSite(r.path) || intlKeywordDifferenceSite(r.path) || intlTagAliasProfile(r.path) === "intlTagAliasYes" || unicodeAliasDifference(r.path) || firstDayDifference(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || decoratorProfile(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
         proxyWithDiagnostics.has(r.path)) continue;
     const name = r.path.split("/").slice(2).join("/");
     assert.match(name, /^(expressions|statements)\/class\/elements\/escaped-(get|set)-field-asi-before-[a-z-]+\.js$/);
@@ -1389,9 +1401,10 @@ export function differences(summary, rows) {
     const cycle = r.path === cyclePath, closing = r.path === rejectedClosePath;
     const proposal = proposalProfile(r.path);
     const config = r.path === shadowConfigPath;
-    assert.equal(r.phase, cycle || closing || config || r.path === intlLocalePath || r.path === intlVariantsPath || proposal ? "positive" : "parse");
+    assert.equal(r.phase, cycle || closing || config || r.path === intlGetterOrderPath || r.path === intlLocalePath || r.path === intlVariantsPath || proposal ? "positive" : "parse");
     const expected = cycle ? "Both imports reject with the same Error"
       : closing ? "The original mapper error survives the close rejection"
+      : r.path === intlGetterOrderPath ? "The Locale constructor reads variants between region and calendar. Both pinned engines skip that getter."
       : r.path === intlVariantsPath ? "Invalid variants produce RangeError. [The pinned engines skip the variants option](https://github.com/kazhiramatsu/javascript-lean/actions/runs/52649354523)."
       : r.path === intlLocalePath ? "Abrupt Locale option access including variants. [Both engines omit that read](https://github.com/kazhiramatsu/javascript-lean/actions/runs/52649354523)."
       : config ? "Deletion on an ordinary global with configurable extensions. [Node.js 25.2.1 aborted during enumeration](https://github.com/kazhiramatsu/javascript-lean/actions/runs/52648915607)."

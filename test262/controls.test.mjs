@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { linePlan } from "./regexp-line.mjs";
 import { requireAssertionHelpers } from "./harness-self.mjs";
 import { casePlanePath } from "./string-case-plane.mjs";
+import { evalFlagPlan } from "./regexp-eval-flags.mjs";
 import { emojiProfile } from "./emoji-sets.mjs";
 import { fallbackRealm, intlFallbackMetadata } from "./intl-fallback.mjs";
 import { repeatedMonth, validateRepeatedMonth } from "./temporal-repeated-month.mjs";
@@ -54,6 +55,20 @@ for (const [profile,file,digest] of [
   assert.throws(()=>linePlan({...row,sha256:sha256("")},profile,"",fake),{name:"AssertionError"});
   assert.throws(()=>linePlan({...row,harness:[]},profile,"",fake),{name:"AssertionError"});
   assert.throws(()=>route({...row,features:["Reflect"]},profile));
+});
+
+for (const [profile,file,digest] of [
+  ["regExpEvalInvalid","A5_T3","27aa5356ec57605be4c1aca45a089f83f9527dfc9f3a01fbe59df684dc7b369e"],
+  ["regExpEvalMath","A8_T11","c58da73ed4e9a237b19ddf8e0de9cf462e2128ad83fed642317bda14d5502d71"],
+]) test(profile+" requires the complete source, matching profile and original helpers",()=>{
+  const row = {path:"test/built-ins/RegExp/S15.10.4.1_"+file+".js",sha256:digest,
+    features:[],flags:[],includes:[],harness:["assert.js","sta.js"],
+    modes:["sloppy","strict"],phase:"positive",type:null};
+  route(row,profile);
+  const fake = new Map([["assert.js",""],["sta.js",""]]);
+  for (const change of [{},{sha256:sha256("")},{harness:[]},{modes:["sloppy"]},{features:["Reflect"]}])
+    assert.throws(()=>evalFlagPlan({...row,...change},profile,"",fake),{name:"AssertionError"});
+  assert.throws(()=>route({...row,flags:["noStrict"]},profile));
 });
 
 test("raw Unicode matching requires its exact source and comparison harness", () => {
