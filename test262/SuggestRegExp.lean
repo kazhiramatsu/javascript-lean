@@ -71,6 +71,7 @@ import Test262RegExpUnitEscape
 import Test262RegExpPointReference
 import Test262RegExpUGrammar
 import Test262RegExpPrototypeForeign
+import Test262RegExpPrototypeSurface
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -516,6 +517,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := RegExpPrototypeForeign.lexAll body | none
     let p ← RegExpPrototypeForeign.parse ts
     guard (RegExpPrototypeForeign.check p)
+    return kind
+  | ["regExpPrototypeSurface"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpPrototypeSurface.lexAll body | none
+    let p ← RegExpPrototypeSurface.parse ts
+    guard (RegExpPrototypeSurface.check p)
     return kind
   | _ => none
 

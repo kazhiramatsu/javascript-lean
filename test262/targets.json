@@ -54839,5 +54839,21 @@
     "test/built-ins/Temporal/PlainYearMonth/prototype/add/options-object.js",
     "test/built-ins/Temporal/PlainYearMonth/prototype/subtract/options-object.js",
     "test/built-ins/Temporal/PlainYearMonth/prototype/with/options-object.js"
+  ],
+  "regExpPrototypeSurface": [
+    "test/staging/sm/RegExp/prototype.js"
+  ],
+  "smPromiseReaction": [
+    "test/staging/sm/Promise/bug-1287334.js",
+    "test/staging/sm/Promise/bug-1288382.js",
+    "test/staging/sm/Promise/bug-1289040.js"
+  ],
+  "smPromiseGetV": [
+    "test/staging/sm/Promise/for-of-iterator-uses-getv.js"
+  ],
+  "intlNumericAbrupt": [
+    "test/intl402/BigInt/prototype/toLocaleString/throws-same-exceptions-as-NumberFormat.js",
+    "test/intl402/Number/prototype/toLocaleString/throws-same-exceptions-as-NumberFormat.js",
+    "test/intl402/String/prototype/localeCompare/throws-same-exceptions-as-Collator.js"
   ]
 }
