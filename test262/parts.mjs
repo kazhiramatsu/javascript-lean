@@ -1037,6 +1037,10 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "temporalNewRequired" ||
         profile === "smTargetArgs" ||
         profile === "intlSegmentFields" ||
+        profile === "smTargetMethods" ||
+        profile === "intlSegmentEdge" ||
+        profile === "intlSegmentOffset" || profile === "intlSegmentOffsetOne" ||
+        profile === "smTargetDefaults" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;

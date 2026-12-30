@@ -439,6 +439,10 @@ const source = `
     const calls = { source:await importCalls("source"), defer:await importCalls("defer"), wasm:await sourceObject(), abstract:abstractSource(), graph:await sourceGraph() };
     console.log(JSON.stringify({
     usingWrites,
+    legacySetterText:new Script(\`["$1","lastMatch","lastParen","leftContext","rightContext"].map(key => {
+      const desc = Object.getOwnPropertyDescriptor(RegExp,key);
+      return {key, source:desc && typeof desc.set === "function" ? String(desc.set) : null};
+    })\`).runInContext(context),
     intlOptionGetters:new Script(\`[
       ["Locale","variants"],["PluralRules","notation"],["PluralRules","compactDisplay"]
     ].map(([family,key]) => {

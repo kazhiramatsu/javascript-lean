@@ -322,6 +322,14 @@ export function markdown(summary, series, pages) {
       "**" + format(summary.segmentWalkData.files) + " files** (" + format(summary.segmentWalkData.variants) +
       " variants) check independent Segmenter iterators on one-unit ASCII boundaries.", "",
     ] : []),
+    ...(summary.segmentEdgeData?.files ? [
+      "**" + format(summary.segmentEdgeData.files) + " files** (" + format(summary.segmentEdgeData.variants) +
+      " variants) depend on the number of spans at the requested segment granularities. Preflight checks these conditions for the default locale.", "",
+    ] : []),
+    ...(summary.segmentOffsetData?.files ? [
+      "**" + format(summary.segmentOffsetData.files) + " file** (" + format(summary.segmentOffsetData.variants) +
+      " variants) depends on the segmentation of `a c` in the default locale. Preflight checks the span lengths for all four calls.", "",
+    ] : []),
     ...(summary.durationDigital?.files ? [
       "**" + format(summary.durationDigital.files) + " files** (" + format(summary.durationDigital.variants) +
       " variants) assume en with Latin digits, unpadded hours, a colon separator, short day labels and the two-element unit pattern.", "",

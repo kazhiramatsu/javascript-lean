@@ -55815,5 +55815,21 @@
     "test/intl402/Segmenter/prototype/segment/segment-grapheme-iterable.js",
     "test/intl402/Segmenter/prototype/segment/segment-sentence-iterable.js",
     "test/intl402/Segmenter/prototype/segment/segment-word-iterable.js"
+  ],
+  "smTargetMethods": [
+    "test/staging/sm/class/newTargetMethods.js"
+  ],
+  "intlSegmentEdge": [
+    "test/intl402/Segmenter/prototype/segment/containing/breakable-input.js",
+    "test/intl402/Segmenter/prototype/segment/containing/unbreakable-input.js"
+  ],
+  "intlSegmentOffset": [
+    "test/intl402/Segmenter/prototype/segment/containing/zero-index.js"
+  ],
+  "intlSegmentOffsetOne": [
+    "test/intl402/Segmenter/prototype/segment/containing/one-index.js"
+  ],
+  "smTargetDefaults": [
+    "test/staging/sm/class/newTargetDefaults.js"
   ]
 }

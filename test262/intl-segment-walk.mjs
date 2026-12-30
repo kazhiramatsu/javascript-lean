@@ -120,7 +120,8 @@ export function monitorSegments(ctx,path,hook,observer) {
     const source=sources.get(self);
     assert.ok(source,path);
     assert.equal(args.length,1,path);
-    const n=args[0], value=Reflect.apply(fn,self,args);
+    const n=observer.index ? observer.index(source.id,args[0]) : args[0];
+    const value=Reflect.apply(fn,self,args);
     assert.ok(Number.isSafeInteger(n)&&n>=0&&n<source.input.length,path);
     data(ctx,seen,source,value,path);
     assert.ok(value.index<=n&&n<value.index+value.segment.length,path);
