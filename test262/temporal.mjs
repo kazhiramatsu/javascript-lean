@@ -11,6 +11,8 @@ import { concatMetadata, concatIntrinsics, concatStepPath, concatStepMessage, va
   concatStepCapabilities, checkConcatStepCases } from "./iterator-concat.mjs";
 import { intlDurationTemporalSite, intlDurationTemporalMetadata, intlDurationTemporalCount,
   preflightIntlDurationTemporal, traceIntlDurationTemporal } from "./intl-duration-temporal.mjs";
+import { intlDateKindSite, intlDateKindMetadata, intlDateKindCount,
+  preflightIntlDateKind, traceIntlDateKind } from "./intl-date-kind.mjs";
 import { preflightIntlResultOrder, traceIntlResultOrder } from "./intl-result-order.mjs";
 import { traceIntlOrderObserver } from "./intl-order-observer.mjs";
 import { checkPreviousResolution, numberCatalogMetadata, observeNumberCatalog } from "./intl-catalog-numbers.mjs";
@@ -131,6 +133,7 @@ import { scriptContext } from "./realm.mjs";
 const entry = fileURLToPath(import.meta.url);
 export const temporalNode = "v26.15.1";
 const profiles = {
+  intlDateKind: [],
   intlDurationTemporal: [],
   intlDurationTemporalParts: [],
   temporalDateInstantProperty: ["propertyHelper.js"],
@@ -300,6 +303,8 @@ export const temporalProfile = profile => Object.hasOwn(profiles,profile);
 export function temporalMetadata(row,profile) {
   const { path } = row;
   assert.ok(temporalProfile(profile),path);
+  if (profile === "intlDateKind" || intlDateKindSite(path))
+    return intlDateKindMetadata(row,profile);
   if (profile === "intlDurationTemporal" || profile === "intlDurationTemporalParts" || intlDurationTemporalSite(path))
     return intlDurationTemporalMetadata(row,profile);
   if (path === repeatedMonth) validateRepeatedMonth(row,profile);
@@ -967,6 +972,10 @@ if (process.argv[1] === entry) {
           assert.equal(preflightIntlDurationTemporal(ctx,row.path),true,row.path);
           assert.equal(script.runInContext(ctx,{timeout:3000}),undefined,row.path);
           assert.equal(traceIntlDurationTemporal(initialized(row),script,row.path),intlDurationTemporalCount(row.path),row.path);
+        } else if (intlDateKindSite(row.path)) {
+          assert.equal(preflightIntlDateKind(ctx,row.path),true,row.path);
+          assert.equal(script.runInContext(ctx,{timeout:3000}),undefined,row.path);
+          assert.equal(traceIntlDateKind(initialized(row),script,row.path),intlDateKindCount(row.path),row.path);
         } else if (item.profile === "temporalClock") {
           observeClock(row,script,ctx,initialized(row));
         } else {
