@@ -322,6 +322,7 @@ const groups = {
   ReplayIntlLocaleNumerals: ["IntlLocaleNumerals"],
   ReplayIntlLocaleLookup: ["IntlLocaleLookup","IntlLocaleLookupOrder","IntlLocaleLookupResolve"],
   ReplayIntlLocaleLikely: ["IntlLocaleLikely"],
+  ReplayIntlLocaleLegacy: ["IntlLocaleLegacy"],
   ReplayIntl: ["IntlBound", "IntlBuiltinHelper", "IntlParent", "IntlBuiltin", "IntlBrand", "IntlGetter", "IntlSurface", "IntlProperty"],
   ReplayTemporalNow: ["TemporalClock", "TemporalRegion", "TemporalOverride", "TemporalZoneWrong", "TemporalZone", "TemporalNow"],
   ReplayTemporalDay: ["TemporalDay"],
