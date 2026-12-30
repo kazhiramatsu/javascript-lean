@@ -178,6 +178,8 @@ def summaryAndTools:
   and .summary.collatorResolved == (.profiles.intlCollatorResolved | {files,variants})
   and .summary.localeCasing == {files:6,variants:12}
   and .summary.localeCasing == (.profiles.intlCase | {files,variants})
+  and .summary.localeCaseDotted == {files:1,variants:2}
+  and .summary.localeCaseDotted == (.profiles.intlCaseDotted | {files,variants})
   and .summary.durationDigital == {files:4,variants:8}
   and .summary.durationDigital == (.profiles.intlDurationDigital | {files,variants})
   and .summary.numeralData == {files:6,variants:12}
@@ -1136,6 +1138,7 @@ def classesAndIterators:
   and .profiles.temporalMonthPriority.files >= 5 and .profiles.temporalMonthPriority.variants == 2 * .profiles.temporalMonthPriority.files
   and .profiles.temporalMonthType.files >= 4 and .profiles.temporalMonthType.variants == 2 * .profiles.temporalMonthType.files
   and .profiles.temporalCalendarCoercion.files >= 5 and .profiles.temporalCalendarCoercion.variants == 2 * .profiles.temporalCalendarCoercion.files
+  and .profiles.temporalRoundCoercion.files >= 5 and .profiles.temporalRoundCoercion.variants == 2 * .profiles.temporalRoundCoercion.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
   and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
   and .profiles.temporalPrecisionHelper.files >= 111 and .profiles.temporalPrecisionHelper.variants == 2 * .profiles.temporalPrecisionHelper.files
@@ -1328,6 +1331,7 @@ def regularExpressionsAndScopes:
   and .profiles.annexDateObject.files >= 2 and .profiles.annexDateObject.variants == 2 * .profiles.annexDateObject.files
   and .profiles.stringLocaleUnits.files >= 2 and .profiles.stringLocaleUnits.variants == 2 * .profiles.stringLocaleUnits.files
   and .profiles.dateWrappedText.files >= 1 and .profiles.dateWrappedText.variants == 2 * .profiles.dateWrappedText.files
+  and .profiles.datePrototypeRoot.files >= 1 and .profiles.datePrototypeRoot.variants == 2 * .profiles.datePrototypeRoot.files
   and .profiles.annexHtml.files >= 30 and .profiles.annexHtml.variants == 2 * .profiles.annexHtml.files
   and .profiles.yieldRelation.files >= 2 and .profiles.yieldRelation.variants == 2 * .profiles.yieldRelation.files
   and .profiles.yieldWith.files >= 1 and .profiles.yieldWith.variants == .profiles.yieldWith.files
@@ -1643,6 +1647,7 @@ def regularExpressionsAndScopes:
   and .profiles.dateFieldThrow.files >= 2 and .profiles.dateFieldThrow.variants == 2 * .profiles.dateFieldThrow.files
   and .profiles.smClassText.files >= 1 and .profiles.smClassText.variants == 2 * .profiles.smClassText.files
   and .profiles.datePeerCopy.files >= 1 and .profiles.datePeerCopy.variants == 2 * .profiles.datePeerCopy.files
+  and .profiles.smMethodYield.files >= 1 and .profiles.smMethodYield.variants == 2 * .profiles.smMethodYield.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -2023,6 +2028,7 @@ def functionsAndEnvironments:
   and .profiles.intlCollatorIgnored.files >= 1 and .profiles.intlCollatorIgnored.variants == 2 * .profiles.intlCollatorIgnored.files
   and .profiles.intlCollatorResolved.files >= 1 and .profiles.intlCollatorResolved.variants == 2 * .profiles.intlCollatorResolved.files
   and .profiles.intlCase.files >= 6 and .profiles.intlCase.variants == 2 * .profiles.intlCase.files
+  and .profiles.intlCaseDotted.files >= 1 and .profiles.intlCaseDotted.variants == 2 * .profiles.intlCaseDotted.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files
