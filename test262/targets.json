@@ -54566,5 +54566,14 @@
     "test/intl402/Temporal/PlainMonthDay/from/japanese-invalid-month-code-m13.js",
     "test/intl402/Temporal/PlainMonthDay/from/persian-invalid-month-code-m13.js",
     "test/intl402/Temporal/PlainMonthDay/from/roc-invalid-month-code-m13.js"
+  ],
+  "smCompile": [
+    "test/staging/sm/AsyncGenerators/create-function-parse-before-getprototype.js",
+    "test/staging/sm/Function/create-function-parse-before-getprototype.js",
+    "test/staging/sm/async-functions/create-function-parse-before-getprototype.js",
+    "test/staging/sm/generators/create-function-parse-before-getprototype.js"
+  ],
+  "regExpPointReference": [
+    "test/staging/sm/RegExp/unicode-back-reference.js"
   ]
 }
