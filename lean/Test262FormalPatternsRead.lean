@@ -100,10 +100,20 @@ def expression (ts : Tokens) : Option ((GeneratorArity.Kind × Bool × Params) �
   let (ps,t) ← formals t
   pure ((.arrow,asyncFn,ps),← take [.arrow,.lc,.rc] (← AsyncFromSync.tight t))
 
+/-- The left operand may be a bare async function expression. An arrow
+without enclosing parentheses would not have the same parse as a member base. -/
+def lengthSubject : Reader (GeneratorArity.Kind × Bool × Params)
+  | ⟨.lp,_⟩::ts => do
+    let (subject,t) ← expression ts
+    pure (subject,←take [.rp] t)
+  | ts => do
+    let ((.function,true,ps),t) ← expression ts | none
+    pure ((.function,true,ps),t)
+
 def test (ts : Tokens) : Option (Query × Tokens) := do
-  let t ← take [.word "assert",.dot,.word "sameValue",.lp,.lp] ts
-  let ((kind,asyncFn,ps),t) ← expression t
-  let t ← take [.rp,.dot,.word "length",.comma] t
+  let t ← take [.word "assert",.dot,.word "sameValue",.lp] ts
+  let ((kind,asyncFn,ps),t) ← lengthSubject t
+  let t ← take [.dot,.word "length",.comma] t
   let (n,t) ← AsyncFromSync.numberToken t
   pure (⟨kind,asyncFn,ps,n⟩,← take [.rp,.semi] t)
 

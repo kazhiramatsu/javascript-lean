@@ -1,0 +1,248 @@
+import Test262IntlOptionsProjected
+import Test262IntlBoundFields
+import Test262IntlTestString
+import Test262IntlTestOptions
+import Test262IntlLocaleShapes
+import Test262IntlLocaleTraps
+import Test262IntlIgnored
+import Test262IntlPrototypeTaint
+import Test262IntlDisplayCode
+import Test262IntlDisplayVariants
+import Test262IntlDisplayExtra
+import Test262IntlNumberUnit
+import Test262IntlSanctioned
+import Test262IntlSanctionedFormat
+import Test262IntlCurrencyBase
+import Test262IntlNumericAbrupt
+import Test262IntlDateReceiver
+import Test262IntlDateMirror
+import Test262IntlDateOffset
+import Test262IntlDateConflict
+import Test262IntlDateZone
+import Test262IntlDateStyle
+import Test262IntlArrayInvoke
+import Test262IntlArrayNumber
+import Test262IntlDurationReject
+import Test262IntlDurationTime
+import Test262IntlDurationMixed
+import Test262IntlDurationSplit
+import Lean.Data.Json
+
+/- Select only the closed Intl profiles here. The proof worker
+rechecks the original source independently of this selector. -/
+set_option Elab.async false
+set_option maxHeartbeats 6000000
+set_option maxRecDepth 18000
+open JsProof.Test262 JsProof.Values
+
+private def choose (kind header body : String) : Option String :=
+  match kind.splitOn "/" with
+  | ["intlOptionsProjected"] => do
+    guard (headerOK header)
+    let .ok ts := IntlOptionsProjected.lexAll body | none
+    let xs ← IntlOptionsProjected.parse ts
+    guard (IntlOptionsProjected.verify false xs)
+    return kind
+  | ["intlOptionsProjectedProperty"] => do
+    guard (headerOK header)
+    let .ok ts := IntlOptionsProjected.lexAll body | none
+    let xs ← IntlOptionsProjected.parse ts
+    guard (IntlOptionsProjected.verify true xs)
+    return kind
+  | ["intlBoundFields"] => do
+    guard (headerOK header)
+    let .ok ts := IntlBoundFields.lexAll body | none
+    let xs ← IntlBoundFields.parse ts
+    guard (IntlBoundFields.verify .plain xs)
+    return kind
+  | ["intlBoundFieldsProperty"] => do
+    guard (headerOK header)
+    let .ok ts := IntlBoundFields.lexAll body | none
+    let xs ← IntlBoundFields.parse ts
+    guard (IntlBoundFields.verify .property xs)
+    return kind
+  | ["intlBoundFieldsArray"] => do
+    guard (headerOK header)
+    let .ok ts := IntlBoundFields.lexAll body | none
+    let xs ← IntlBoundFields.parse ts
+    guard (IntlBoundFields.verify .array xs)
+    return kind
+  | ["intlTestString"] => do
+    guard (headerOK header)
+    let .ok ts := IntlTestString.lexAll body | none
+    let xs ← IntlTestString.parse ts
+    guard (IntlTestString.verify xs)
+    return kind
+  | ["intlTestOptions"] => do
+    guard (headerOK header)
+    let .ok ts := IntlTestOptions.lexAll body | none
+    let xs ← IntlTestOptions.parse ts
+    guard (IntlTestOptions.verify xs)
+    return kind
+  | ["intlLocaleShapes"] => do
+    guard (headerOK header)
+    let .ok ts := IntlLocaleShapes.lexAll body | none
+    let xs ← IntlLocaleShapes.parse ts
+    guard (IntlLocaleShapes.verify xs)
+    return kind
+  | ["intlLocaleTraps"] => do
+    guard (headerOK header)
+    let .ok ts := IntlLocaleTraps.lexAll body | none
+    let xs ← IntlLocaleTraps.parse ts
+    guard (IntlLocaleTraps.verify xs)
+    return kind
+  | ["intlPrototypeTaint"] => do
+    guard (headerOK header)
+    let .ok ts := IntlPrototypeTaint.lexAll body | none
+    let xs ← IntlPrototypeTaint.parse ts
+    guard (IntlPrototypeTaint.verify xs)
+    return kind
+  | ["intlDisplayCode"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDisplayCode.lexAll body | none
+    let xs ← IntlDisplayCode.parse ts
+    guard (IntlDisplayCode.verify xs)
+    return kind
+  | ["intlDisplayVariants"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDisplayVariants.lexAll body | none
+    let xs ← IntlDisplayVariants.parse ts
+    guard (IntlDisplayVariants.verify xs)
+    return kind
+  | ["intlDisplayExtra"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDisplayExtra.lexAll body | none
+    let xs ← IntlDisplayExtra.parse ts
+    guard (IntlDisplayExtra.verify xs)
+    return kind
+  | ["intlNumberUnit"] => do
+    guard (headerOK header)
+    let .ok ts := IntlNumberUnit.lexAll body | none
+    let xs ← IntlNumberUnit.parse ts
+    guard (IntlNumberUnit.verify xs)
+    return kind
+  | ["intlSanctioned"] => do
+    guard (headerOK header)
+    let .ok ts := IntlSanctioned.lexAll body | none
+    let xs ← IntlSanctioned.parse ts
+    guard (IntlSanctioned.verify xs)
+    return kind
+  | ["intlSanctionedFormat"] => do
+    guard (headerOK header)
+    let .ok ts := IntlSanctionedFormat.lexAll body | none
+    let xs ← IntlSanctionedFormat.parse ts
+    guard (IntlSanctionedFormat.verify xs)
+    return kind
+  | ["intlCurrencyBase"] => do
+    guard (headerOK header)
+    let .ok ts := IntlCurrencyBase.lexAll body | none
+    let xs ← IntlCurrencyBase.parse ts
+    guard (IntlCurrencyBase.verify xs)
+    return kind
+  | ["intlNumericAbrupt"] => do
+    guard (headerOK header)
+    let .ok ts := IntlNumericAbrupt.lexAll body | none
+    let xs ← IntlNumericAbrupt.parse ts
+    guard (IntlNumericAbrupt.verify xs)
+    return kind
+  | ["intlDateReceiver"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDateReceiver.lexAll body | none
+    let xs ← IntlDateReceiver.parse ts
+    guard (IntlDateReceiver.verify xs)
+    return kind
+  | ["intlDateMirror"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDateMirror.lexAll body | none
+    let xs ← IntlDateMirror.parse ts
+    guard (IntlDateMirror.verify xs)
+    return kind
+  | ["intlDateOffset"] | ["intlDateOffsetDifference"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDateOffset.lexAll body | none
+    let xs ← IntlDateOffset.parse ts
+    guard (IntlDateOffset.verify xs)
+    return kind
+  | ["intlDateConflict"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDateConflict.lexAll body | none
+    let xs ← IntlDateConflict.parse ts
+    guard (IntlDateConflict.verify xs)
+    return kind
+  | ["intlDateZone"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDateZone.lexAll body | none
+    let xs ← IntlDateZone.parse ts
+    guard (IntlDateZone.verify xs)
+    return kind
+  | ["intlDateStyle"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDateStyle.lexAll body | none
+    let xs ← IntlDateStyle.parse ts
+    guard (IntlDateStyle.verify .direct xs)
+    return kind
+  | ["intlDateStylePattern"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDateStyle.lexAll body | none
+    let xs ← IntlDateStyle.parse ts
+    guard (IntlDateStyle.verify .pattern xs)
+    return kind
+  | ["intlArrayInvoke"] => do
+    guard (headerOK header)
+    let .ok ts := IntlArrayInvoke.lexAll body | none
+    let xs ← IntlArrayInvoke.parse ts
+    guard (IntlArrayInvoke.verify xs)
+    return kind
+  | ["intlArrayNumber"] => do
+    guard (headerOK header)
+    let .ok ts := IntlArrayNumber.lexAll body | none
+    let xs ← IntlArrayNumber.parse ts
+    guard (IntlArrayNumber.verify false xs)
+    return kind
+  | ["intlArrayNumberTyped"] => do
+    guard (headerOK header)
+    let .ok ts := IntlArrayNumber.lexAll body | none
+    let xs ← IntlArrayNumber.parse ts
+    guard (IntlArrayNumber.verify true xs)
+    return kind
+  | ["intlDurationReject"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDurationReject.lexAll body | none
+    let xs ← IntlDurationReject.parse ts
+    guard (IntlDurationReject.verify xs)
+    return kind
+  | ["intlDurationTime"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDurationTime.lexAll body | none
+    let xs ← IntlDurationTime.parse ts
+    guard (IntlDurationTime.verify xs)
+    return kind
+  | ["intlDurationMixed"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDurationMixed.lexAll body | none
+    let xs ← IntlDurationMixed.parse ts
+    guard (IntlDurationMixed.verify xs)
+    return kind
+  | ["intlDurationSplit"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDurationSplit.lexAll body | none
+    let xs ← IntlDurationSplit.parse ts
+    guard (IntlDurationSplit.verify xs)
+    return kind
+  | ["intlIgnored"] => do
+    guard (headerOK header)
+    let .ok ts := IntlIgnored.lexAll body | none
+    let xs ← IntlIgnored.parse ts
+    guard (IntlIgnored.verify xs)
+    return kind
+  | _ => none
+
+def main : IO Unit := do
+  let stdin ← IO.getStdin
+  repeat
+    let line ← stdin.getLine
+    if line.isEmpty then break
+    let .ok (.arr #[.str id, .str kind, .str header, .str body]) := Lean.Json.parse line
+      | throw (IO.userError "invalid input")
+    if let some profile := choose kind header body then
+      IO.println (Lean.Json.arr #[.str profile, .str id]).compress

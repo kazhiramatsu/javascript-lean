@@ -843,6 +843,101 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "regExpRawUnits" ||
         profile === "harnessNative" ||
         profile === "intlGroupingOptions" ||
+        profile === "regExpUnitEscape" ||
+        profile === "temporalMonthBound" ||
+        profile === "smCompile" ||
+        profile === "regExpPointReference" ||
+        profile === "intlOptionsProjected" || profile === "intlOptionsProjectedProperty" ||
+        profile === "regExpUGrammar" ||
+        profile === "smEvalSyntax" ||
+        profile === "intlBoundFields" || profile === "intlBoundFieldsProperty" || profile === "intlBoundFieldsArray" ||
+        profile === "smGenerated" || profile === "smGeneratedSloppy" ||
+        profile === "intlTestString" ||
+        profile === "smAwaitParams" ||
+        profile === "temporalMonthReference" ||
+        profile === "smAwaitArrow" ||
+        profile === "intlTestOptions" ||
+        profile === "smAsyncConstruct" ||
+        profile === "intlLocaleShapes" ||
+        profile === "smAsyncProperty" ||
+        profile === "intlLocaleTraps" ||
+        profile === "temporalMonthCap" ||
+        profile === "smAsyncEscape" ||
+        profile === "intlIgnored" ||
+        profile === "temporalMonthExclusion" ||
+        profile === "smAsyncString" ||
+        profile === "intlPrototypeTaint" ||
+        profile === "smDelegate" ||
+        profile === "stringAdvanceIndex" ||
+        profile === "intlDisplayCode" ||
+        profile === "smShell" ||
+        profile === "smPoison" ||
+        profile === "stringFrameCalls" ||
+        profile === "smDispatch" ||
+        profile === "intlDisplayVariants" ||
+        profile === "stringRawAssign" ||
+        profile === "intlDisplayExtra" ||
+        profile === "temporalEraValidation" ||
+        profile === "smNonObject" ||
+        profile === "smBreak" ||
+        profile === "stringIteratorForeign" ||
+        profile === "smClose" ||
+        profile === "intlNumberUnit" ||
+        profile === "stringPointApply" ||
+        profile === "smPromiseMeta" ||
+        profile === "intlSanctioned" ||
+        profile === "intlSanctionedFormat" ||
+        profile === "intlCurrencyBase" ||
+        profile === "regExpPrototypeForeign" ||
+        profile === "temporalInlineOptions" ||
+        profile === "temporalInlineOptionsHelper" ||
+        profile === "regExpPrototypeSurface" ||
+        profile === "smPromiseReaction" || profile === "smPromiseGetV" ||
+        profile === "intlNumericAbrupt" ||
+        profile === "smGeneratorJob" ||
+        profile === "intlDateReceiver" ||
+        profile === "smFinally" ||
+        profile === "temporalOverflowRead" ||
+        profile === "stringSplitSequence" ||
+        profile === "intlDateMirror" ||
+        profile === "intlDateOffset" || profile === "intlDateOffsetDifference" ||
+        profile === "smGeneratorObjects" ||
+        profile === "intlDateConflict" ||
+        profile === "smYieldIdentifier" ||
+        profile === "stringThisFailure" ||
+        profile === "smCapturedGc" ||
+        profile === "intlDateZone" ||
+        profile === "smGeneratorRows" ||
+        profile === "stringDefaultHint" ||
+        profile === "intlDateStyle" || profile === "intlDateStylePattern" ||
+        profile === "temporalConstructorInfinity" ||
+        profile === "smGeneratorSyntax" ||
+        profile === "stringPaddingLoop" ||
+        profile === "intlArrayInvoke" ||
+        profile === "temporalShiftError" ||
+        profile === "intlArrayNumber" || profile === "intlArrayNumberTyped" ||
+        profile === "smGeneratorRuntime" ||
+        profile === "temporalDisplayPlural" ||
+        profile === "intlDurationReject" ||
+        profile === "regExpInstanceStorage" ||
+        profile === "temporalDisplayUnits" ||
+        profile === "intlDurationPower" ||
+        profile === "regExpNegativeIndex" ||
+        profile === "smIterationGc" ||
+        profile === "intlDurationTime" ||
+        profile === "temporalDisplayRound" ||
+        profile === "smInnerCaller" ||
+        profile === "regExpDuckSearch" ||
+        profile === "intlDurationMixed" ||
+        profile === "regExpDuckApply" ||
+        profile === "smStrictSyntax" ||
+        profile === "temporalDisplayCoercion" ||
+        profile === "smStrictControl" ||
+        profile === "intlDurationSplit" ||
+        profile === "smStrictFormals" ||
+        profile === "regExpExecOrder" ||
+        profile === "smStrictLegacy" ||
+        profile === "temporalNudgeLimit" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;

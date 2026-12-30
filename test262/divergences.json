@@ -91,6 +91,20 @@
       ]
     },
     {
+      "profile": "temporalEraValidation",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "message": "missing eraYear with era present in calendar buddhist Expected a TypeError to be thrown but no exception was thrown at all",
+      "files": [
+        "test/intl402/Temporal/PlainDate/from/calendar-invalid-era-empty-string.js",
+        "test/intl402/Temporal/PlainDateTime/from/calendar-invalid-era-empty-string.js",
+        "test/intl402/Temporal/PlainMonthDay/from/calendar-invalid-era-empty-string.js",
+        "test/intl402/Temporal/PlainYearMonth/from/calendar-invalid-era-empty-string.js",
+        "test/intl402/Temporal/ZonedDateTime/from/calendar-invalid-era-empty-string.js"
+      ]
+    },
+    {
       "profile": "temporalCalendarFallback",
       "phase": "positive",
       "expected": null,
@@ -1679,6 +1693,33 @@
       "message": "Expected SameValue(«\"und-u-ka\"», «\"und-u-ka-yes\"») to be true",
       "files": [
         "test/intl402/Intl/getCanonicalLocales/unicode-ext-canonicalize-yes-to-true.js"
+      ]
+    },
+    {
+      "profile": "intlDurationMixed",
+      "phase": "positive",
+      "expected": null,
+      "observed": "RangeError",
+      "files": [
+        "test/intl402/DurationFormat/prototype/format/duration-out-of-range-4.js"
+      ]
+    },
+    {
+      "profile": "intlDurationSplit",
+      "phase": "positive",
+      "expected": null,
+      "observed": "RangeError",
+      "files": [
+        "test/intl402/DurationFormat/prototype/format/duration-out-of-range-3.js"
+      ]
+    },
+    {
+      "profile": "intlDateOffsetDifference",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "files": [
+        "test/intl402/DateTimeFormat/offset-timezone-no-unicode-minus-sign.js"
       ]
     },
     {

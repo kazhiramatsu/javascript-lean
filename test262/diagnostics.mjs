@@ -52,6 +52,8 @@ import { observeArraySortAdjust, validateArraySortAdjust } from "./typed-sort-ad
 import { observeArrayLocale, validateArrayLocale } from "./array-locale-elements.mjs";
 import { observeArrayReserve, validateArrayReserve } from "./array-reserve.mjs";
 import { observeArrayHigh, validateArrayHigh } from "./array-high.mjs";
+import { observeIntlDurationPower, validateIntlDurationPower } from "./intl-duration-power.mjs";
+import { runSmInnerCaller, validateSmInnerCaller } from "./sm-inner-caller.mjs";
 import { observeIntlCanonicalPower, validateIntlCanonicalPower } from "./intl-canonical-power.mjs";
 import { observeNumericPower, validateNumericPower } from "./numeric-power.mjs";
 import { observeArrayViewConcat, validateArrayViewConcat } from "./array-view-concat.mjs";
@@ -114,6 +116,8 @@ export const diagnosticTemplates = Object.freeze({
   decoratorYield: "DecoratorYield",
   intlRelativePhrases: "IntlRelativePhrases",
   intlCatalogEra: "IntlCatalogEra",
+  intlDurationPower: "IntlDurationPower",
+  smInnerCaller: "SmInnerCaller",
   intlCanonicalPower: "IntlCanonicalPower",
   numericPower: "NumericInputPower",
   arrayViewConcat: "ArrayViewConcat",
@@ -245,6 +249,8 @@ export function diagnosticReason(profile) {
   if (profile === "arrayReserve") return "Host assumption";
   if (profile === "arrayHigh" || profile === "arrayHighList") return "Host assumption";
   if (profile === "mathApprox") return "Implementation-defined approximation";
+  if (profile === "smInnerCaller") return "Unhandled rejection";
+  if (profile === "intlDurationPower") return "Implementation-defined approximation";
   if (profile === "numericPower" || profile === "intlCanonicalPower") return "Implementation-defined approximation";
   if (profile === "arrayViewConcat") return "Implementation-defined approximation";
   if (profile === "numericRadix") return "Implementation-defined approximation";
@@ -291,6 +297,8 @@ export function validateDiagnostic(row, profile) {
   if (profile === "arrayLocaleElements" || profile === "arrayLocaleStrict") return validateArrayLocale(row,profile);
   if (profile === "arrayReserve") return validateArrayReserve(row,profile);
   if (profile === "arrayHigh" || profile === "arrayHighList") return validateArrayHigh(row,profile);
+  if (profile === "intlDurationPower") return validateIntlDurationPower(row,profile);
+  if (profile === "smInnerCaller") return validateSmInnerCaller(row,profile);
   if (profile === "intlCanonicalPower") return validateIntlCanonicalPower(row,profile);
   if (profile === "numericPower") return validateNumericPower(row,profile);
   if (profile === "arrayViewConcat") return validateArrayViewConcat(row,profile);
@@ -384,6 +392,7 @@ const promiseOrEdition = c =>
   c.profile !== "decoratorYield" &&
   c.profile !== "intlRelativePhrases" &&
   c.profile !== "intlCatalogEra" &&
+  c.profile !== "intlDurationPower" &&
   c.profile !== "intlCanonicalPower" &&
   c.profile !== "numericPower" &&
   c.profile !== "arrayViewConcat" &&
@@ -468,6 +477,7 @@ export function observeDiagnosticSelection(all,harness) {
         n + c.row.modes.reduce((m,mode)=>m+observeCatalogEraDifference(c.row,c.source,harness,mode),0),0)
     + all.filter(c=>c.profile === "intlRelativePhrases").reduce((n,c)=>
         n + c.row.modes.reduce((m,mode)=>m+observeRelativePhrases(c.row,c.source,harness,mode),0),0)
+    + all.filter(c=>c.profile === "intlDurationPower").reduce((n,c)=>n+observeIntlDurationPower(c,harness),0)
     + all.filter(c=>c.profile === "intlCanonicalPower").reduce((n,c)=>n+observeIntlCanonicalPower(c,harness),0)
     + all.filter(c=>c.profile === "numericPower").reduce((n,c)=>n+observeNumericPower(c,harness),0)
     + all.filter(c=>c.profile === "arrayViewConcat").reduce((n,c)=>n+observeArrayViewConcat(c,harness),0)
@@ -554,7 +564,10 @@ async function compare({ cases, helpers }) {
       const made = [];
       const script = (mode === "strict" ? '"use strict";\n' : "") + source;
       if (profile === "promiseFlowRejected") assert.equal(run('"err" in globalThis'), false, path);
-      if (detached) {
+      let checkCaller;
+      if (profile === "smInnerCaller") {
+        checkCaller = runSmInnerCaller(run,script,path,mode);
+      } else if (detached) {
         const cause = run("TypeError");
         assert.throws(() => run(script, path), err => err.constructor === cause, path);
         detached(1);
@@ -603,7 +616,9 @@ async function compare({ cases, helpers }) {
         run(script, path);
       }
       await setImmediate();
-      if (profile === "asyncChainRejected") {
+      if (profile === "smInnerCaller") {
+        checkCaller(events);
+      } else if (profile === "asyncChainRejected") {
         assert.equal(events.length,1,path);
         const [{reason,promise}] = events.splice(0);
         assert.equal(reason,undefined,path);
