@@ -13,8 +13,11 @@ const names = new Set(["year","month","monthCode","day","hour","timeZone"]);
 
 // Check the error actually raised by the original call in this realm. Track the
 // original input objects without installing accessors on them.
-export function observeISOResolution({path},script,ctx) {
-  const {family,count} = isoResolutionSite(path);
+export function observeISOResolution(row,script,ctx) {
+  return observeFromThrows(row,script,ctx,isoResolutionSite(row.path));
+}
+
+export function observeFromThrows({path},script,ctx,{family,count},inspect) {
   const {T,H,O,TypeError,RangeError} = globals.runInContext(ctx,{timeout:1000});
   const ctor = T[family], pending = new Set(), thrown = new Set(), inputs = new Map();
   const snapshot = record => Reflect.ownKeys(record).map(k => [k,Object.getOwnPropertyDescriptor(record,k)]);
@@ -34,6 +37,7 @@ export function observeISOResolution({path},script,ctx) {
     assert.ok(expected && pending.size === 0 && checked === thrown.size,path);
     assert.ok(args.length === 1 || args.length === 2,path);
     remember(args[0]);
+    inspect?.(args[0],expected,args.length);
     for (const k of Reflect.ownKeys(args[0])) assert.ok(names.has(k),path);
     if (family === "ZonedDateTime") assert.equal(args[0].timeZone,"UTC",path);
     if (args.length === 2) {

@@ -669,6 +669,7 @@ export function compareAssignments(harness) {
     ["RegExpCaseRendering",4,2,"false"],
     ["RegExpFactoryRendering",5,3,"false"],
     ["FunctionClassThrow",6,4,"false"],
+    ["FunctionProxyThrow",4,4,"false"],
     ["AnnexAlias",3,3],
     ["AnnexDateYear",7,4],
     ["AnnexDateHook",4,3],

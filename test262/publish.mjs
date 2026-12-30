@@ -413,6 +413,10 @@ export function markdown(summary, series, pages) {
       "**" + format(summary.collatorData.files) + " files** (" + format(summary.collatorData.variants) +
       " variants) compare 1,877 ordered pairs per mode for alphabet, phonebook and search profiles.", "",
     ] : []),
+    ...(summary.collatorFilter?.files ? [
+      "**" + format(summary.collatorFilter.files) + " file** (" + format(summary.collatorFilter.variants) +
+      " variants) check stable filter results across four locales and four search sensitivities.", "",
+    ] : []),
     ...(summary.durationDigital?.files ? [
       "**" + format(summary.durationDigital.files) + " files** (" + format(summary.durationDigital.variants) +
       " variants) assume en with Latin digits, unpadded hours, a colon separator, short day labels and the two-element unit pattern.", "",

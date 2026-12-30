@@ -93,6 +93,8 @@ import Test262SmClassConstruct
 import Test262SmClassOverwrite
 import Test262SmClassLabels
 import Test262FunctionClassThrow
+import Test262FunctionProxyThrow
+import Test262SmClassPrototype
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -697,6 +699,14 @@ private def choose (kind header body : String) : Option String :=
     let remote := match p.route with | .declaration => false | .eval .. => true
     guard (remote == (kind == "functionClassThrowRealm"))
     return kind
+  | ["functionProxyThrow"] | ["functionProxyThrowRealm"] => do
+    guard (headerOK header)
+    let .ok ts := FunctionProxyThrow.lexAll body | none
+    let p ← FunctionProxyThrow.parse ts
+    guard (FunctionProxyThrow.check p)
+    let remote := match p.site with | .caller => false | .other => true
+    guard (remote == (kind == "functionProxyThrowRealm"))
+    return kind
   | ["smSuperProxyChain"] => do
     guard (headerOK header)
     let .ok ts := SmSuperProxyChain.lex body | none
@@ -726,6 +736,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := SmClassLabels.lex body | none
     let p ← SmClassLabels.parse ts
     guard (SmClassLabels.approved p)
+    return kind
+  | ["smClassPrototype"] => do
+    guard (headerOK header)
+    let .ok ts := SmClassPrototype.lex body | none
+    let p ← SmClassPrototype.parse ts
+    guard (SmClassPrototype.approved p)
     return kind
   | _ => none
 
