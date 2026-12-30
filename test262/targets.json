@@ -54174,5 +54174,8 @@
   "intlKeywordDifference": [],
   "ermExceptions": [
     "test/staging/explicit-resource-management/exception-handling.js"
+  ],
+  "regExpSearchTrace": [
+    "test/staging/sm/RegExp/search-trace.js"
   ]
 }

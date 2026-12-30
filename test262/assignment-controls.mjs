@@ -387,7 +387,8 @@ export function compareAssignments(harness) {
     }
     // Larger matchAll and guest iterator examples split the proof at heap boundaries.
     // Bind each named source to the same checked verdict as the direct controls.
-    if (file.startsWith("Test262RegExpTextCollect") || file.startsWith("Test262IteratorGuestHelper")) {
+    if (file.startsWith("Test262RegExpTextCollect") || file.startsWith("Test262RegExpSearchTrace") ||
+        file.startsWith("Test262IteratorGuestHelper")) {
       const staged = /^private def source_(\w+) := r#"((?:(?!"#)[\s\S])*)"#\nprivate def proposal_\1 : Snapshot := \w+% source_\1\ntheorem \1 : checked source_\1 = some (true|false) := by\n  apply via proposal_\1$/gm;
       const parts = [...arrays.matchAll(staged)];
       assert.equal(parts.length, total, file);
@@ -784,6 +785,7 @@ export function compareAssignments(harness) {
     ["RegExpLineTable",4,3,"eval"],
     ["StringNormalMethod",4,4,false],
     ["StringNormalArgument",3,3,false],
+    ["RegExpSearchTrace",4,4,false],
     ["DescriptorDiagnostic",2,2,"properties"],
   ]) {
     for (const [suffix, total, valid, include = helper] of [

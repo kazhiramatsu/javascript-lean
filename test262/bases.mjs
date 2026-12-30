@@ -2092,6 +2092,7 @@ const groups = {
   ReplayRegExpLineTable: ["RegExpLineTable"],
   ReplayStringNormalMethod: ["StringNormalMethod"],
   ReplayStringNormalArgument: ["StringNormalArgument"],
+  ReplayRegExpSearchTrace: ["RegExpSearchTrace"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
