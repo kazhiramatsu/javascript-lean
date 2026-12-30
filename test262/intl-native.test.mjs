@@ -46,6 +46,27 @@ test("catalog differences stay separate and freshness needs no locale premise", 
   assert.throws(()=>coverage(inventory,[{...specific,profile:fresh.profile}]));
 });
 
+test("subclass result stability excludes the structural Locale check", () => {
+  for (const [service,sha256] of [
+    ["Locale","8fcd38fa11710ee9f989e20073c352c2c2b916c0b50cea078a6b56c1addb146c"],
+    ["Segmenter","fd706c9f2cd2b33b78e28dfd9c6ea04a2ce56d0ba8358c5ad4a08374b4684ec8"],
+  ]) {
+    const array = service === "Segmenter";
+    const profile = array ? "intlSubclassCompare" : "intlSubclass";
+    const path = "test/intl402/" + service + (array ? "/constructor/constructor" : "") + "/subclassing.js";
+    const includes = array ? ["compareArray.js"] : [];
+    const row = {path,sha256,flags:[],features:["Intl." + service],includes,
+      harness:["assert.js","sta.js",...includes],phase:"positive",type:null,modes:["sloppy","strict"]};
+    route(row,profile);
+    const inventory = {files:new Map([[path,row]]),read:()=>"/*---*/0;"};
+    const proof = {path,profile,sha256,modes:row.modes};
+    const {summary} = coverage(inventory,[proof]);
+    assert.equal(summary.subclassData.files,Number(array));
+    assert.throws(()=>coverage(inventory,[{...proof,profile:"positive"}]));
+    assert.throws(()=>route({...row,harness:[]},profile));
+  }
+});
+
 test("paired option comparisons require stable data only for date and number results", () => {
   for (const [leaf,sha256,stable] of [
     ["NumberFormat/constructor-options-toobject.js","033f9254291f8d045a0769deb5231059389e1dc255d6fe05bb57df9eb060a2f9",1],

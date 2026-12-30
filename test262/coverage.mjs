@@ -12,6 +12,7 @@ import { catalogNumbers } from "./intl-catalog-numbers.mjs";
 import { serviceProfile, serviceDifference, catalogDisplayMetadata, catalogDisplaySite, catalogZoneDifference } from "./intl-catalog-display.mjs";
 import { catalogEntrySite, catalogEntryMetadata } from "./intl-catalog-entry.mjs";
 import { catalogShapeSite, catalogShapeMetadata } from "./intl-catalog-shape.mjs";
+import { intlSubclassSite, subclassData, intlSubclassMetadata } from "./intl-subclass.mjs";
 import { optionBoxSite, pairStability, intlOptionBoxMetadata } from "./intl-option-box.mjs";
 import { emptyOptionsSite, intlEmptyOptionsMetadata } from "./intl-empty-options.mjs";
 import { intlSnapshotSite, intlSnapshotMetadata } from "./intl-snapshot.mjs";
@@ -267,6 +268,7 @@ const measuredProfiles = [
   [catalogDisplaySite, ["intlCatalogDisplayHelper"], catalogDisplayMetadata, "catalogData"],
   [catalogEntrySite, ["intlCatalogEntry","intlCatalogEntryHelper"], catalogEntryMetadata, "catalogData"],
   [catalogShapeSite, ["intlCatalogShape","intlCatalogShapeHelper"], catalogShapeMetadata, "catalogData"],
+  [intlSubclassSite, ["intlSubclass","intlSubclassCompare"], intlSubclassMetadata, "subclassData", subclassData],
   [optionBoxSite, ["intlOptionBox"], intlOptionBoxMetadata, "boxStability", pairStability],
   [emptyOptionsSite, ["intlEmptyOptions","intlEmptyOptionsYear","intlEmptyOptionsPlural"],
     intlEmptyOptionsMetadata, "yearData", "intlEmptyOptionsYear"],

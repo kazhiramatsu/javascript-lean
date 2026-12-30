@@ -56,6 +56,7 @@ import Test262ErmState
 import Test262ErmFailure
 import Test262ErmAbrupt
 import Test262ErmSuppressed
+import Test262ErmFlow
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -508,6 +509,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := ErmSuppressed.lex body | none
     let p ← ErmSuppressed.parse ts
     guard (ErmSuppressed.approved p)
+    return kind
+  | ["asyncErmFlow"] => do
+    guard (headerOK header)
+    let .ok ts := ErmFlow.lex body | none
+    let p ← ErmFlow.parse ts
+    guard (ErmFlow.approved p)
     return kind
   | _ => none
 

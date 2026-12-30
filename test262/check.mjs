@@ -57,6 +57,7 @@ import { ermStateSite } from "./erm-state.mjs";
 import { ermFailureSite } from "./erm-failure.mjs";
 import { ermAbruptSite } from "./erm-abrupt.mjs";
 import { ermSuppressedSite } from "./erm-suppressed.mjs";
+import { ermFlowSite } from "./erm-flow.mjs";
 import { asyncDisposeMetadata, disposeSite, disposeDifference, disposeFailure, observeDisposeDifference } from "./async-dispose.mjs";
 import { resumeMetadata, resumeSite } from "./keyed-resume.mjs";
 import { annexMethod, validateAnnexMethod } from "./annex-methods.mjs";
@@ -247,6 +248,7 @@ import { htmlDDAFor, htmlDDAMetadata, usesHTMLDDA } from "./html-dda-plan.mjs";
 import { atomicRetryFor, atomicRetryProfile, validateAtomicRetry, observeAtomicRetry } from "./atomic-retry.mjs";
 import { atomicAgentFor, atomicAgentProfile, validateAtomicAgent, observeAtomicAgent } from "./atomic-agent.mjs";
 import { asyncAtomicAgentFor, asyncAtomicAgentProfile, validateAsyncAtomicAgent, observeAsyncAtomicAgent } from "./async-atomic-agent.mjs";
+import { traceHarnessSelf } from "./harness-self.mjs";
 import { loopProfileFor, forOfProfile, forOfMetadata, forOfPlan } from "./for-of.mjs";
 import { resourceLoopFor, forOfUsingDraftMetadata } from "./for-of-using-draft.mjs";
 import { usingLookaheadFor, usingLookaheadDraftPlan, usingLookaheadDraftMetadata,
@@ -363,6 +365,7 @@ import { serviceProfile, serviceDifference, observeCatalogDifference, catalogDis
 import { intlSnapshotMetadata, preflightIntlSnapshot, traceIntlSnapshot } from "./intl-snapshot.mjs";
 import { intlEmptyOptionsMetadata, preflightIntlEmptyOptions, traceIntlEmptyOptions, emptyOptionsCompletion } from "./intl-empty-options.mjs";
 import { intlOptionBoxMetadata, preflightIntlOptionBox, traceIntlOptionBox } from "./intl-option-box.mjs";
+import { intlSubclassMetadata, preflightIntlSubclass, traceIntlSubclass } from "./intl-subclass.mjs";
 import { traceIntlBrand } from "./intl-brand.mjs";
 import { splitPowers, requireSplitPowers } from "./string-split-power.mjs";
 import { searchPowers, requirePower } from "./search-power.mjs";
@@ -6178,8 +6181,25 @@ const modules = [
   "Test262RegExpSymbolSplitScan", "Test262RegExpSymbolSplitClone", "Test262RegExpSymbolSplitJSON",
   "Test262RegExpSymbolSplitRun", "Test262RegExpSymbolSplitCuts", "Test262RegExpSymbolSplitRead",
   "Test262RegExpSymbolSplit",
+  "Test262HarnessSelfValue", "Test262HarnessSelfMachine", "Test262HarnessSelfFormat",
+  "Test262HarnessSelfThrows", "Test262HarnessSelfCatch", "Test262HarnessSelfRun",
+  "Test262HarnessSelfAtom", "Test262HarnessSelfRead", "Test262HarnessSelf",
+  "Test262ErmFlowEntry", "Test262ErmFlowCalls", "Test262ErmFlowClients", "Test262ErmFlowRun",
+  "Test262ErmFlowRead", "Test262ErmFlow",
+  "ObjectIntlSubclassKinds", "ObjectIntlSubclassSetup", "ObjectIntlSubclassMarked",
+  "ObjectIntlSubclassArguments", "ObjectIntlSubclassEntry", "ObjectIntlSubclassRendering",
+  "ObjectIntlSubclassSpread", "ObjectIntlSubclassSegment", "Test262IntlSubclassRead",
+  "Test262IntlSubclass",
+  "Test262RegExpCursorStoreEnvironment", "Test262RegExpCursorStoreSlot",
+  "Test262RegExpCursorStoreCall", "Test262RegExpCursorStoreLine", "Test262RegExpCursorStoreRun",
+  "Test262RegExpCursorStoreRead", "Test262RegExpCursorStore",
 ];
 const checks = [
+  "Test262RegExpCursorStoreAudit", "Test262RegExpCursorStoreBoundary",
+  "Test262RegExpCursorStoreOrdinary", "Test262RegExpCursorStoreWrong",
+  "Test262IntlSubclassTests",
+  "Test262ErmFlowTests",
+  "Test262HarnessSelfTests",
   "Test262RegExpSymbolSplitAudit", "Test262RegExpSymbolSplitBoundary",
   "Test262RegExpSymbolSplitOrdinary", "Test262RegExpSymbolSplitWrong",
   "Test262ErmSuppressedTests",
@@ -9276,6 +9296,8 @@ const profiles = {
   asyncErmFailure: { phase: "positive", template: "ErmFailure", includes: ["asyncHelpers.js"] },
   asyncErmAbrupt: { phase: "positive", template: "ErmAbrupt", includes: ["asyncHelpers.js"] },
   asyncErmSuppressed: { phase: "positive", template: "ErmSuppressed", includes: ["asyncHelpers.js"] },
+  harnessSelf: { phase: "positive", template: "HarnessSelf" },
+  asyncErmFlow: { phase: "positive", template: "ErmFlow", includes: ["asyncHelpers.js","compareArray.js"] },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -10515,6 +10537,8 @@ const profiles = {
   intlEmptyOptionsPlural: { phase: "positive", template: "IntlEmptyOptionsPlural" },
   intlEmptyOptionsYear: { phase: "positive", template: "IntlEmptyOptionsYear" },
   intlOptionBox: { phase: "positive", template: "IntlOptionBox" },
+  intlSubclass: { phase: "positive", template: "IntlSubclass" },
+  intlSubclassCompare: { phase: "positive", template: "IntlSubclassCompare", includes: ["compareArray.js"] },
   intlProperty: { phase: "positive", template: "IntlProperty", includes: ["propertyHelper.js"] },
   arrayPrepare: { phase: "positive", template: "ArrayPrepare" },
   regExpWide: { phase: "positive", template: "RegExpWide" },
@@ -10948,6 +10972,7 @@ const profiles = {
   regExpStickyTable: { phase: "positive", template: "RegExpStickyTable" },
   regExpSymbolCall: { phase: "positive", template: "RegExpSymbolCall" },
   regExpSymbolSplit: { phase: "positive", template: "RegExpSymbolSplit" },
+  regExpCursorStore: { phase: "positive", template: "RegExpCursorStore" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   tailPositionStrict: { phase: "positive", template: "TailPositionStrict", includes: ["tcoHelper.js"] },
@@ -11678,6 +11703,10 @@ function methodEdition(path) {
 }
 
 const intlFeaturePaths = new Map([
+  ["test/intl402/ListFormat/constructor/constructor/subclassing.js","intlSubclass"],
+  ["test/intl402/Locale/subclassing.js","intlSubclass"],
+  ["test/intl402/RelativeTimeFormat/constructor/constructor/subclassing.js","intlSubclass"],
+  ["test/intl402/Segmenter/constructor/constructor/subclassing.js","intlSubclassCompare"],
   ["test/intl402/DateTimeFormat/constructor-options-toobject.js","intlOptionBox"],
   ["test/intl402/NumberFormat/constructor-options-toobject.js","intlOptionBox"],
   ["test/intl402/RelativeTimeFormat/constructor/constructor/options-toobject-prototype.js","intlOptionBox"],
@@ -12144,7 +12173,7 @@ const intlFeaturePaths = new Map([
   ["test/intl402/PluralRules/undefined-newtarget-throws.js","intlConstructionHelper"],
 ]);
 const intlFeatureProfiles = new Set(intlFeaturePaths.values());
-const intlProfiles = new Set(["intlOptionBox","intlEmptyOptions","intlEmptyOptionsPlural","intlEmptyOptionsYear","intlSnapshot","intlSnapshotProperty","intlCatalogDisplay","intlCatalogDisplayHelper","intlCatalogDisplayCollation","intlCatalogDisplayZone","intlCatalogKeys","intlCatalogKeysCompare","intlCatalogShape","intlCatalogShapeHelper","intlCatalogEntry","intlCatalogEntryHelper","intlNumeral","intlRegion","intlProbeRecord","intlProbeRecordData","intlFirstDay","intlLocaleInfo","intlLocaleInfoCompare","intlLocaleInfoData","intlListRender","intlDecimalRound","intlDigitCoercion","intlDigitReads","intlDigitOptions","intlSupportedShape","intlSupportedSpecific","intlAvailable","intlAvailableHelper","intlDateErrors","intlUnboundMethods","intlInvalidOptions","intlReceiverCalls","intlRangeErrors","intlResultOrder","intlResultOrderExtensions","intlResultOrderMatched","intlResultOrderNotation","intlLocaleLength","intlLocaleLengthArray","intlInstance","intlPoisonTarget","intlSegmentIndex","intlSegments","intlSegmentsProperty","intlFallback","intlFallbackProperty","intlFallbackRealm","intlLegacy","intlIterable","intlIterableArray","intlTaintedIndex","intlSupportedOptions","intlSupportedDefault","intlSupportedLists","intlCanonicalReturn","intlCanonicalReturnArray","intlCanonicalReturnProperty","intlCanonicalEffects","intlCanonicalEffectsArray","intlCanonical","intlCanonicalArray","intlRelativeMatch","intlRelative","intlSupportedEmpty","intlSupportedEmptyArray","intlLocaleRange","intlLocaleRangeWeek","intlLocaleRangeVariants","intlLanguageTags","intlLanguageTagsTable","intlLocaleErrors","intlDisplayErrors","intlResolved","intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
+const intlProfiles = new Set(["intlSubclass","intlSubclassCompare","intlOptionBox","intlEmptyOptions","intlEmptyOptionsPlural","intlEmptyOptionsYear","intlSnapshot","intlSnapshotProperty","intlCatalogDisplay","intlCatalogDisplayHelper","intlCatalogDisplayCollation","intlCatalogDisplayZone","intlCatalogKeys","intlCatalogKeysCompare","intlCatalogShape","intlCatalogShapeHelper","intlCatalogEntry","intlCatalogEntryHelper","intlNumeral","intlRegion","intlProbeRecord","intlProbeRecordData","intlFirstDay","intlLocaleInfo","intlLocaleInfoCompare","intlLocaleInfoData","intlListRender","intlDecimalRound","intlDigitCoercion","intlDigitReads","intlDigitOptions","intlSupportedShape","intlSupportedSpecific","intlAvailable","intlAvailableHelper","intlDateErrors","intlUnboundMethods","intlInvalidOptions","intlReceiverCalls","intlRangeErrors","intlResultOrder","intlResultOrderExtensions","intlResultOrderMatched","intlResultOrderNotation","intlLocaleLength","intlLocaleLengthArray","intlInstance","intlPoisonTarget","intlSegmentIndex","intlSegments","intlSegmentsProperty","intlFallback","intlFallbackProperty","intlFallbackRealm","intlLegacy","intlIterable","intlIterableArray","intlTaintedIndex","intlSupportedOptions","intlSupportedDefault","intlSupportedLists","intlCanonicalReturn","intlCanonicalReturnArray","intlCanonicalReturnProperty","intlCanonicalEffects","intlCanonicalEffectsArray","intlCanonical","intlCanonicalArray","intlRelativeMatch","intlRelative","intlSupportedEmpty","intlSupportedEmptyArray","intlLocaleRange","intlLocaleRangeWeek","intlLocaleRangeVariants","intlLanguageTags","intlLanguageTagsTable","intlLocaleErrors","intlDisplayErrors","intlResolved","intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
 
 function validateIntl(row,profile) {
   if (intlFeaturePaths.has(row.path) || intlFeatureProfiles.has(profile))
@@ -12273,6 +12302,7 @@ function validateIntl(row,profile) {
   if (profile === "intlCatalogShape" || profile === "intlCatalogShapeHelper") return catalogShapeMetadata(row,profile);
   if (profile === "intlCatalogKeys" || profile === "intlCatalogKeysCompare") return catalogKeysMetadata(row,profile);
   if (profile.startsWith("intlCatalogDisplay")) return catalogDisplayMetadata(row,profile);
+  if (profile === "intlSubclass" || profile === "intlSubclassCompare") return intlSubclassMetadata(row,profile);
   if (profile === "intlOptionBox") return intlOptionBoxMetadata(row,profile);
   if (profile.startsWith("intlEmptyOptions")) return intlEmptyOptionsMetadata(row,profile);
   if (profile === "intlSnapshot" || profile === "intlSnapshotProperty") return intlSnapshotMetadata(row,profile);
@@ -12518,6 +12548,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/staging/sm/RegExp/15.10.7.5-01.js","regExpCursorStore"],
   ["test/staging/sm/RegExp/split.js","regExpSymbolSplit"],
   ["test/staging/sm/RegExp/match.js","regExpSymbolCall"],
   ["test/staging/sm/RegExp/replace.js","regExpSymbolCall"],
@@ -13161,6 +13192,7 @@ const integrityTargets = new Map([
 ]);
 const integrityProfiles = new Set(integrityTargets.values());
 const patternFeatures = new Map([
+  ["regExpCursorStore",[]],
   ["regExpSymbolSplit",[]],
   ["regExpSymbolCall",[]],
   ["regExpStickyTable",[]],
@@ -13668,6 +13700,12 @@ export function route(row, profile) {
     assert.deepEqual(row.features,["explicit-resource-management"],row.path);
     assert.deepEqual(row.flags,["async"],row.path);
   }
+  if (profile === "asyncErmFlow" || ermFlowSite(row.path)) {
+    assert.equal(profile,"asyncErmFlow",row.path);
+    assert.ok(ermFlowSite(row.path),row.path);
+    assert.deepEqual(row.features,["explicit-resource-management"],row.path);
+    assert.deepEqual(row.flags,["async"],row.path);
+  }
   if (profile === "asyncSum" || row.path === asyncSumPath) {
     assert.equal(profile,"asyncSum",row.path);
     assert.equal(row.path,asyncSumPath,row.path);
@@ -14032,7 +14070,7 @@ export function route(row, profile) {
   if (["Async", "AsyncGen", "AsyncClose", "AsyncBinding", "AsyncForBinding", "AsyncForWrite",
     "AsyncGeneratorGetter", "AsyncGeneratorBrand", "AsyncGeneratorRequests", "AsyncGeneratorAwaitRequests",
     "AsyncForYield", "AsyncTicks", "AsyncGeneratorQueue", "AsyncReturned", "AsyncYieldStar", "AsyncSpread", "AsyncSpreadCompare", "AsyncDelegate", "AsyncReject", "AsyncParams", "AsyncElements",
-    "AsyncClassAll", "AsyncClassBare", "ErmClosed", "ErmOrder", "ErmState", "ErmFailure", "ErmAbrupt", "ErmSuppressed", "AsyncSum", "AwaitReaction", "AwaitOrder", "AsyncClassSuper", "AsyncTargetUnary", "AsyncPrivateCall", "AsyncAtomicNotify", "AsyncAtomicDeadline", "AsyncAtomicImmediate", "AsyncLiteralSuper", "AsyncRelationBrand", "AsyncArgumentCalls", "AsyncHead", "AsyncNull",
+    "AsyncClassAll", "AsyncClassBare", "ErmClosed", "ErmOrder", "ErmState", "ErmFailure", "ErmAbrupt", "ErmSuppressed", "ErmFlow", "AsyncSum", "AwaitReaction", "AwaitOrder", "AsyncClassSuper", "AsyncTargetUnary", "AsyncPrivateCall", "AsyncAtomicNotify", "AsyncAtomicDeadline", "AsyncAtomicImmediate", "AsyncLiteralSuper", "AsyncRelationBrand", "AsyncArgumentCalls", "AsyncHead", "AsyncNull",
     "ResourceEffectAsync", "ResourceEffectMoveAsync", "ResourceEffectOrder", "ResourceReject", "ResourceTurn", "PromiseMethod",
     "AsyncPromiseIter", "AsyncPromiseInvoke", "AsyncPromiseDispatch", "AsyncThenable",
     "AsyncThenableHelper", "AsyncPromiseOrder", "AsyncPromiseOrderCompare", "AsyncPromiseResolve",
@@ -14635,6 +14673,8 @@ export function observe({ row, source, profile }, harness) {
           ? preflightIntlCatalogEntry(ctx,row.path) : null;
         const catalogShapeCount = profile === "intlCatalogShape" || profile === "intlCatalogShapeHelper"
           ? preflightIntlCatalogShape(ctx,row.path) : null;
+        const subclassCount = profile === "intlSubclass" || profile === "intlSubclassCompare"
+          ? preflightIntlSubclass(ctx,row.path) : null;
         const boxCount = profile === "intlOptionBox" ? preflightIntlOptionBox(ctx,row.path) : null;
         const emptyCount = profile === "intlEmptyOptions" || profile === "intlEmptyOptionsYear"
           ? preflightIntlEmptyOptions(ctx,row.path) : null;
@@ -14800,9 +14840,14 @@ export function observe({ row, source, profile }, harness) {
           assert.equal(result,undefined,row.path);
           assert.equal(traceIntlOptionBox(realm(row,harness),script,row.path),boxCount,row.path);
         }
+        if (subclassCount !== null) {
+          assert.equal(result,undefined,row.path);
+          assert.equal(traceIntlSubclass(realm(row,harness),script,row.path),subclassCount,row.path);
+        }
         if (profile === "intlBrand") traceIntlBrand(realm(row,harness),script,row.path);
         verifyFlow?.(result);
         verifyLoop?.(result);
+        if (profile === "harnessSelf") traceHarnessSelf(realm(row,harness),script,row.path);
         verifyRegExpEval?.();
         shield?.(result);
         detachedCall?.(script,realm(row,harness));
@@ -15911,6 +15956,7 @@ export function selectorFor(kind) {
   if (kind === "asyncErmFailure") return "test262/SuggestScriptBindings.lean";
   if (kind === "asyncErmAbrupt") return "test262/SuggestScriptBindings.lean";
   if (kind === "asyncErmSuppressed") return "test262/SuggestScriptBindings.lean";
+  if (kind === "asyncErmFlow") return "test262/SuggestScriptBindings.lean";
   if (kind === "asyncSum") return "test262/SuggestScriptBindings.lean";
   if (kind === "asyncAwaitReaction") return "test262/SuggestScriptBindings.lean";
   if (kind === "asyncAwaitOrder") return "test262/SuggestScriptBindings.lean";
@@ -16176,6 +16222,7 @@ export function selectorFor(kind) {
   if (kind === "operatorReference") return "test262/SuggestScalar.lean";
   if (kind === "ermStack") return "test262/SuggestScalar.lean";
   if (["ermLocal","ermLocalCompare"].includes(kind)) return "test262/SuggestScalar.lean";
+  if (kind === "harnessSelf") return "test262/SuggestScalar.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";
@@ -16436,6 +16483,11 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     if (ermSuppressedSite(row.path)) {
       route(row,"asyncErmSuppressed");
       candidates.push(JSON.stringify([row.path,"asyncErmSuppressed",...split(inventory.read(row))]));
+      continue;
+    }
+    if (ermFlowSite(row.path)) {
+      route(row,"asyncErmFlow");
+      candidates.push(JSON.stringify([row.path,"asyncErmFlow",...split(inventory.read(row))]));
       continue;
     }
     if (row.path === asyncSumPath) {

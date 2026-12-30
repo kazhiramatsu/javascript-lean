@@ -779,6 +779,7 @@ export function compareAssignments(harness) {
     ["RegExpStickyTable",5,3,false],
     ["RegExpSymbolCall",5,4,false],
     ["RegExpSymbolSplit",4,3,false],
+    ["RegExpCursorStore",4,4,false],
     ["DescriptorDiagnostic",2,2,"properties"],
   ]) {
     for (const [suffix, total, valid, include = helper] of [
