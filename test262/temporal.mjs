@@ -78,6 +78,7 @@ import { calendarMismatchSite, observeCalendarMismatch, requireMismatchCalendars
 import { weekFieldsSite, observeWeekFields, requireWeekCalendars } from "./temporal-week-fields.mjs";
 import { intlCalendarSite, observeIntlCalendar } from "./temporal-intl-calendar.mjs";
 import { styleCheckSite, observeStyleCheck } from "./temporal-style-check.mjs";
+import { calendarFallbackSite, observeCalendarFallback } from "./temporal-calendar-fallback.mjs";
 import { precisionSite, observePrecision } from "./temporal-precision.mjs";
 import { durationOperandSite, observeDurationOperand } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite, observeFractionalFields } from "./temporal-fractional-fields.mjs";
@@ -184,6 +185,7 @@ const profiles = {
   temporalWeekFields: [],
   temporalIntlCalendar: [],
   temporalStyleCheck: [],
+  temporalCalendarFallback: [],
   temporalPrecision: [],
   temporalPrecisionHelper: ["temporalHelpers.js"],
   temporalPrecisionCompare: ["compareArray.js","temporalHelpers.js"],
@@ -463,6 +465,10 @@ export function temporalMetadata(row,profile) {
     const site = styleCheckSite(path);
     assert.equal(site?.profile,profile,path);
     assert.deepEqual(row.features,site.features,path);
+  } else if (calendarFallbackSite(path) || profile === "temporalCalendarFallback") {
+    const site = calendarFallbackSite(path);
+    assert.equal(site?.profile,profile,path);
+    assert.deepEqual(row.features,site.features,path);
   } else if (precisionSite(path) || profile === "temporalPrecisionCompare" || profile === "temporalPrecision" || profile === "temporalPrecisionHelper") {
     const site = precisionSite(path);
     assert.equal(site?.profile,profile,path);
@@ -556,7 +562,7 @@ export function temporalMetadata(row,profile) {
     (["temporalPrecision","temporalClock","temporalDefault","temporalAccessor","temporalJsonRender","temporalLocaleFormat","temporalStyleCheck","temporalFractionalDigits","temporalDisplayTable"].includes(profile) && feature === "BigInt") ||
     (["temporalTypes","temporalPrimitiveOptions","temporalCalendar","temporalCalendarInput","temporalWrong","temporalZoneWrong"].includes(profile) && (feature === "Symbol" || feature === "BigInt")) ||
     (profile === "temporalIntlCalendar" && feature === "Intl.Locale") ||
-    ((profile === "temporalWeekFields" || profile === "temporalFuture" || profile === "temporalAlias" || profile === "temporalFault" || profile === "temporalYearTable" || profile === "temporalSpan" || profile === "temporalCycle" || distanceProfiles.has(profile) || moveProfiles.has(profile) || profile === "temporalBoundary" || profile === "temporalChain" || profile === "temporalSeries" || profile === "temporalEnd" || profile === "temporalDay" || profile === "temporalMerge" || profile === "temporalYear" || profile === "temporalMonth") && feature === "Intl.Era-monthcode") ||
+    ((profile === "temporalCalendarFallback" || profile === "temporalWeekFields" || profile === "temporalFuture" || profile === "temporalAlias" || profile === "temporalFault" || profile === "temporalYearTable" || profile === "temporalSpan" || profile === "temporalCycle" || distanceProfiles.has(profile) || moveProfiles.has(profile) || profile === "temporalBoundary" || profile === "temporalChain" || profile === "temporalSeries" || profile === "temporalEnd" || profile === "temporalDay" || profile === "temporalMerge" || profile === "temporalYear" || profile === "temporalMonth") && feature === "Intl.Era-monthcode") ||
     (["temporalBrand","temporalDurationReject"].includes(profile) && feature === "Symbol") ||
     ["Temporal","Reflect.construct","arrow-function","Symbol.toStringTag"].includes(feature)),path);
 }
@@ -865,6 +871,7 @@ if (process.argv[1] === entry) {
           if (item.profile === "temporalWeekFields") observeWeekFields(row,script,initialized(row));
           if (item.profile === "temporalIntlCalendar") observeIntlCalendar(row,script,initialized(row));
           if (item.profile === "temporalStyleCheck") observeStyleCheck(row,script,initialized(row));
+          if (item.profile === "temporalCalendarFallback") observeCalendarFallback(row,script,initialized(row));
           if (item.profile === "temporalUnitOrder") observeUnitOrder(row,script,initialized(row));
           if (["temporalPrecision","temporalPrecisionHelper","temporalPrecisionCompare"].includes(item.profile))
             observePrecision(row,script,initialized(row));

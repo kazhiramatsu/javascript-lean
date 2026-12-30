@@ -119,6 +119,7 @@ import { calendarMismatchSite } from "./temporal-calendar-mismatch.mjs";
 import { weekFieldsSite } from "./temporal-week-fields.mjs";
 import { intlCalendarSite } from "./temporal-intl-calendar.mjs";
 import { styleCheckSite } from "./temporal-style-check.mjs";
+import { calendarFallbackSite } from "./temporal-calendar-fallback.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -256,6 +257,7 @@ import { traceHarnessProbe } from "./harness-probe.mjs";
 import { traceHarnessRestore } from "./harness-restore.mjs";
 import { traceHarnessVerify } from "./harness-verify.mjs";
 import { traceHarnessMatrix } from "./harness-matrix.mjs";
+import { traceHarnessAsyncSelf } from "./harness-async-self.mjs";
 import { traceHarnessSelf } from "./harness-self.mjs";
 import { loopProfileFor, forOfProfile, forOfMetadata, forOfPlan } from "./for-of.mjs";
 import { resourceLoopFor, forOfUsingDraftMetadata } from "./for-of-using-draft.mjs";
@@ -6278,8 +6280,15 @@ const modules = [
   "Test262ErmCombinedYield", "Test262ErmCombinedGenerator", "Test262ErmCombinedClass",
   "Test262ErmCombinedConstruction", "Test262ErmCombinedRun", "Test262ErmCombinedRead",
   "Test262ErmCombinedSnapshots", "Test262ErmCombined",
+  "Test262TemporalCalendarFallbackEntry", "Test262TemporalCalendarFallbackRealm",
+  "Test262TemporalCalendarFallbackRead", "Test262TemporalCalendarFallbackEval",
+  "Test262TemporalCalendarFallback",
+  "Test262AsyncSelfRealm", "Test262AsyncSelfLog", "Test262AsyncSelfCatch", "Test262AsyncSelfGuard",
+  "Test262AsyncSelfInput", "Test262AsyncSelfRun", "Test262AsyncSelfRead", "Test262AsyncSelf",
 ];
 const checks = [
+  "Test262AsyncSelfTests",
+  "Test262TemporalCalendarFallbackTests",
   "Test262ErmCombinedTests",
   "Test262StringProtocolOverrideAudit", "Test262StringProtocolOverrideBoundary",
   "Test262StringProtocolOverrideOrdinary", "Test262StringProtocolOverrideWrong",
@@ -9428,6 +9437,8 @@ const profiles = {
   ermUse: { phase: "positive", template: "ErmUse", includes: ["compareArray.js"] },
   harnessMatrix: { phase: "positive", template: "HarnessMatrix", includes: ["propertyHelper.js"] },
   ermCombined: { phase: "positive", template: "ErmCombined", includes: ["compareArray.js"] },
+  harnessAsyncSelf: { phase: "positive", template: "AsyncSelf", includes: ["asyncHelpers.js"] },
+  harnessAsyncSelfArray: { phase: "positive", template: "AsyncSelf", includes: ["asyncHelpers.js","compareArray.js"] },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -10119,6 +10130,7 @@ const profiles = {
   temporalWeekFields: { phase: "positive", template: "TemporalWeekFields" },
   temporalIntlCalendar: { phase: "positive", template: "TemporalIntlCalendar" },
   temporalStyleCheck: { phase: "positive", template: "TemporalStyleCheck" },
+  temporalCalendarFallback: { phase: "positive", template: "TemporalCalendarFallback" },
   temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
   temporalPrecisionCompare: { phase: "positive", template: "TemporalPrecisionCompare", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
@@ -15094,6 +15106,8 @@ export function observe({ row, source, profile }, harness) {
         if (profile === "harnessRestore") traceHarnessRestore(realm(row,harness),script,row.path);
         if (profile === "harnessVerify") traceHarnessVerify(realm(row,harness),script,row.path);
         if (profile === "harnessMatrix") traceHarnessMatrix(realm(row,harness),script,row.path);
+        if (profile === "harnessAsyncSelf" || profile === "harnessAsyncSelfArray")
+          traceHarnessAsyncSelf(realm(row,harness),script,row.path);
         if (profile === "harnessSelf") traceHarnessSelf(realm(row,harness),script,row.path);
         verifyRegExpEval?.();
         shield?.(result);
@@ -16409,6 +16423,7 @@ export function selectorFor(kind) {
   if (kind === "temporalWeekFields") return "test262/SuggestPrecision.lean";
   if (kind === "temporalIntlCalendar") return "test262/SuggestPrecision.lean";
   if (kind === "temporalStyleCheck") return "test262/SuggestPrecision.lean";
+  if (kind === "temporalCalendarFallback") return "test262/SuggestPrecision.lean";
   if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPrecisionCompare" || kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
@@ -16493,6 +16508,7 @@ export function selectorFor(kind) {
   if (kind === "operatorReference") return "test262/SuggestScalar.lean";
   if (kind === "ermStack") return "test262/SuggestScalar.lean";
   if (["ermLocal","ermLocalCompare"].includes(kind)) return "test262/SuggestScalar.lean";
+  if (kind === "harnessAsyncSelf" || kind === "harnessAsyncSelfArray") return "test262/SuggestScalar.lean";
   if (kind === "harnessSelf") return "test262/SuggestScalar.lean";
   if (kind === "harnessArray") return "test262/SuggestScalar.lean";
   if (kind === "harnessProbe") return "test262/SuggestScalar.lean";
@@ -19094,6 +19110,12 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     }
     if (styleCheckSite(row.path)) {
       const {profile} = styleCheckSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (calendarFallbackSite(row.path)) {
+      const {profile} = calendarFallbackSite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;

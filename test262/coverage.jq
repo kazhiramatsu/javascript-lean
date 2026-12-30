@@ -878,6 +878,7 @@ def classesAndIterators:
   and .profiles.temporalWeekFields.files >= 6 and .profiles.temporalWeekFields.variants == 2 * .profiles.temporalWeekFields.files
   and .profiles.temporalIntlCalendar.files >= 11 and .profiles.temporalIntlCalendar.variants == 2 * .profiles.temporalIntlCalendar.files
   and .profiles.temporalStyleCheck.files >= 11 and .profiles.temporalStyleCheck.variants == 2 * .profiles.temporalStyleCheck.files
+  and .profiles.temporalCalendarFallback.files >= 10 and .profiles.temporalCalendarFallback.variants == 2 * .profiles.temporalCalendarFallback.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
   and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
   and .profiles.temporalPrecisionHelper.files >= 111 and .profiles.temporalPrecisionHelper.variants == 2 * .profiles.temporalPrecisionHelper.files
@@ -1216,6 +1217,8 @@ def regularExpressionsAndScopes:
   and .profiles.ermUse.files >= 1 and .profiles.ermUse.variants == 2 * .profiles.ermUse.files
   and .profiles.harnessMatrix.files >= 3 and .profiles.harnessMatrix.variants == 2 * .profiles.harnessMatrix.files
   and .profiles.ermCombined.files >= 1 and .profiles.ermCombined.variants == 2 * .profiles.ermCombined.files
+  and .profiles.harnessAsyncSelf.files >= 2 and .profiles.harnessAsyncSelf.variants == 2 * .profiles.harnessAsyncSelf.files
+  and .profiles.harnessAsyncSelfArray.files >= 2 and .profiles.harnessAsyncSelfArray.variants == 2 * .profiles.harnessAsyncSelfArray.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
