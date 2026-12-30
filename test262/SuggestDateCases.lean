@@ -15,6 +15,7 @@ import Test262DateWrappedText
 import Test262DatePrototypeRoot
 import Test262DateTextBrand
 import Test262DateInvalidISO
+import Test262DateInvalidLimit
 import Test262DateCopy
 import Test262DateFieldStop
 import Test262DateFieldLog
@@ -143,6 +144,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := DateInvalidISO.lexAll body | none
     let p ← DateInvalidISO.parse ts
     guard (DateInvalidISO.check p)
+    return kind
+  | ["dateInvalidLimit"] => do
+    guard (headerOK header)
+    let .ok ts := DateInvalidLimit.lexAll body | none
+    let p ← DateInvalidLimit.parse ts
+    guard (DateInvalidLimit.check p)
     return kind
   | ["dateCopy"] => do
     guard (headerOK header)
