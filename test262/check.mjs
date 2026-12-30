@@ -5609,8 +5609,15 @@ const modules = [
   "Test262TemporalCalendarRenderCall", "Test262TemporalCalendarRenderTable",
   "Test262TemporalCalendarRenderRun", "Test262TemporalCalendarRenderRead",
   "Test262TemporalCalendarRender",
+  "Test262AsyncTargetUnarySpelling", "Test262AsyncTargetUnaryRun", "Test262AsyncTargetUnaryJobs",
+  "Test262AsyncTargetUnary",
+  "Test262RegExpGroupOrderNames", "Test262RegExpGroupOrderList", "Test262RegExpGroupOrderRun",
+  "Test262RegExpGroupOrderCheckpoint", "Test262RegExpGroupOrderRead", "Test262RegExpGroupOrder",
 ];
 const checks = [
+  "Test262RegExpGroupOrderAudit", "Test262RegExpGroupOrderBoundary",
+  "Test262RegExpGroupOrderOrdinary", "Test262RegExpGroupOrderWrong",
+  "Test262AsyncTargetUnaryTests",
   "Test262TemporalCalendarRenderTests",
   "Test262RegExpOwnGroupsAudit", "Test262RegExpOwnGroupsBoundary", "Test262RegExpOwnGroupsOrdinary",
   "Test262RegExpOwnGroupsWrong",
@@ -8425,6 +8432,7 @@ const profiles = {
   callTarget: { phase: "positive", template: "CallTarget" },
   targetLines: { phase: "positive", template: "TargetLines" },
   targetSuper: { phase: "positive", template: "TargetSuper" },
+  asyncTargetUnary: { phase: "positive", template: "AsyncTargetUnary", includes: ["asyncHelpers.js"] },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -9953,6 +9961,7 @@ const profiles = {
   regExpPairKeys: { phase: "positive", template: "RegExpPairKeys", includes: ["compareArray.js"] },
   regExpResultProbe: { phase: "positive", template: "RegExpResultProbe", includes: ["propertyHelper.js"] },
   regExpOwnGroups: { phase: "positive", template: "RegExpOwnGroups", includes: ["propertyHelper.js"] },
+  regExpGroupOrder: { phase: "positive", template: "RegExpGroupOrder", includes: ["compareArray.js","propertyHelper.js"] },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -11123,6 +11132,8 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/RegExp/match-indices/indices-groups-properties.js","regExpGroupOrder"],
+  ["test/built-ins/RegExp/named-groups/groups-properties.js","regExpGroupOrder"],
   ["test/built-ins/RegExp/match-indices/indices-groups-object.js","regExpOwnGroups"],
   ["test/built-ins/RegExp/named-groups/groups-object.js","regExpOwnGroups"],
   ["test/built-ins/RegExp/match-indices/indices-groups-object-undefined.js","regExpResultProbe"],
@@ -11688,6 +11699,7 @@ const integrityTargets = new Map([
 ]);
 const integrityProfiles = new Set(integrityTargets.values());
 const patternFeatures = new Map([
+  ["regExpGroupOrder",["regexp-named-groups"]],
   ["regExpOwnGroups",["regexp-named-groups"]],
   ["regExpResultProbe",["regexp-match-indices"]],
   ["regExpPairKeys",["regexp-named-groups","regexp-match-indices"]],
@@ -11809,7 +11821,8 @@ export function route(row, profile) {
       assert.deepEqual(row.modes,modes(flags),row.path);
     } else if (patternFeatures.has(profile)) {
       assert.deepEqual(row.flags,profile === "regExpCharacterClasses" ? ["generated"] : [],row.path);
-      const features = (profile === "regExpOwnGroups" && row.path.endsWith("/indices-groups-object.js")) ||
+      const features = (profile === "regExpGroupOrder" && row.path.endsWith("/indices-groups-properties.js")) ||
+        (profile === "regExpOwnGroups" && row.path.endsWith("/indices-groups-object.js")) ||
         (profile === "regExpResultProbe" && row.path.endsWith("/indices-groups-object-undefined.js"))
         ? ["regexp-named-groups","regexp-match-indices"]
         : profile === "regExpPairKeys" && row.path.endsWith("/duplicate-names-match-indices.js")
@@ -12098,6 +12111,11 @@ export function route(row, profile) {
   if (profile === "asyncAtomicNotify") assert.deepEqual(row.flags,["async"],row.path);
   if (profile === "asyncAtomicDeadline") assert.deepEqual(row.flags,["async"],row.path);
   if (profile === "asyncAtomicImmediate") assert.deepEqual(row.flags,["async"],row.path);
+  if (profile === "asyncTargetUnary") {
+    assert.equal(row.path,"test/language/expressions/new.target/unary-expr.js");
+    assert.deepEqual(row.features,["new.target","async-functions"],row.path);
+    assert.deepEqual(row.flags,["async"],row.path);
+  }
   if (profile === "asyncLiteralSuper") assert.deepEqual(row.flags,["async"],row.path);
   if (profile === "asyncReturned" || profile === "asyncYieldStar" || profile === "asyncSpread" || profile === "asyncSpreadCompare" ||
       profile === "asyncDelegate" || profile === "asyncReject" || profile === "asyncParams" ||
@@ -12435,7 +12453,7 @@ export function route(row, profile) {
   if (["Async", "AsyncGen", "AsyncClose", "AsyncBinding", "AsyncForBinding", "AsyncForWrite",
     "AsyncGeneratorGetter", "AsyncGeneratorBrand", "AsyncGeneratorRequests", "AsyncGeneratorAwaitRequests",
     "AsyncForYield", "AsyncTicks", "AsyncGeneratorQueue", "AsyncReturned", "AsyncYieldStar", "AsyncSpread", "AsyncSpreadCompare", "AsyncDelegate", "AsyncReject", "AsyncParams", "AsyncElements",
-    "AsyncClassAll", "AsyncClassBare", "AsyncPrivateCall", "AsyncAtomicNotify", "AsyncAtomicDeadline", "AsyncAtomicImmediate", "AsyncLiteralSuper", "AsyncRelationBrand", "AsyncArgumentCalls", "AsyncHead", "AsyncNull",
+    "AsyncClassAll", "AsyncClassBare", "AsyncTargetUnary", "AsyncPrivateCall", "AsyncAtomicNotify", "AsyncAtomicDeadline", "AsyncAtomicImmediate", "AsyncLiteralSuper", "AsyncRelationBrand", "AsyncArgumentCalls", "AsyncHead", "AsyncNull",
     "ResourceEffectAsync", "ResourceEffectMoveAsync", "ResourceEffectOrder", "ResourceReject", "ResourceTurn", "PromiseMethod",
     "AsyncPromiseIter", "AsyncPromiseInvoke", "AsyncPromiseDispatch", "AsyncThenable",
     "AsyncThenableHelper", "AsyncPromiseOrder", "AsyncPromiseOrderCompare", "AsyncPromiseResolve",
@@ -14082,6 +14100,7 @@ export function selectorFor(kind) {
   if (kind === "typedMixedSet") return "test262/SuggestTypedStatic.lean";
   if (spanProfiles.has(kind)) return "test262/SuggestTypedStatic.lean";
   if (["typedRABStable","typedRABStableArray","typedRABLocate","typedRABViews","typedRABResult","typedRABAt","typedRABWindow"].includes(kind)) return "test262/SuggestResizable.lean";
+  if (kind === "asyncTargetUnary") return "test262/SuggestScalar.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
@@ -14491,6 +14510,11 @@ export function generalScriptProfile(helpers) {
 export function suggestionInputs(inventory, {proofOnly = false} = {}) {
   const candidates = [];
   for (const row of inventory.files.values()) {
+    if (row.path === "test/language/expressions/new.target/unary-expr.js") {
+      route(row,"asyncTargetUnary");
+      candidates.push(JSON.stringify([row.path,"asyncTargetUnary",...split(inventory.read(row))]));
+      continue;
+    }
     // The manual selector may validate a reviewed Lean-only source.
     // Regular discovery still excludes the entire noDiagnostic manifest.
     const dictionary = proofOnly && proposalProfile(row.path);

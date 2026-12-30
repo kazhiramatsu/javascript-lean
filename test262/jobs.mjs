@@ -4,6 +4,7 @@
 // outside this profile.
 import { relationBrandMetadata, monitorRelationBrand } from "./async-relation-brand.mjs";
 import { literalSuperMetadata, monitorLiteralSuper } from "./async-literal-super.mjs";
+import { asyncTargetUnaryMetadata, monitorAsyncTargetUnary } from "./async-target-unary.mjs";
 import { privateCallMetadata, monitorPrivateCall } from "./async-private-call.mjs";
 import assert from "node:assert/strict";
 import { asyncAtomicDeadlineMetadata, monitorAsyncAtomicDeadline } from "./async-atomic-deadline.mjs";
@@ -116,6 +117,7 @@ export function observeAsync(cases, harness) {
       atomicImmediate: asyncAtomicImmediateMetadata(row,profile,source,harness),
       relationBrand: relationBrandMetadata(row,profile,source),
       literalSuper: literalSuperMetadata(row,profile,source),
+      targetUnary: asyncTargetUnaryMetadata(row,profile,source),
       privateCall: privateCallMetadata(row,profile,source),
       doneArity: profile === "asyncIteratorFinally" ? 1 : 0, named, mask,
       activation: activationProfile(profile) ? activationMetadata(row,profile) : null,
@@ -272,6 +274,7 @@ async function drain(test, mode, init, inspect = false) {
     : test.atomicNotify ? completionMonitor(ctx,label,false,test.atomicNotify.probes,false,true,1,drainAtomicWait)
     : test.atomicImmediate ? completionMonitor(ctx,label,false,test.atomicImmediate.probes,false,true,1)
     : test.literalSuper ? completionMonitor(ctx,label,false,test.literalSuper.probes,false,true,1)
+    : test.targetUnary ? completionMonitor(ctx,label,false,test.targetUnary.probes,false,true,0)
     : test.privateCall ? completionMonitor(ctx,label,false,test.privateCall.probes,false,true,1)
     : test.chainAwait ? completionMonitor(ctx,label,false,test.chainAwait.probes,false,true,test.chainAwait.helper ? 0 : 1)
     : test.named ? completionMonitor(ctx,label,false,test.named.checks,true,true)
@@ -307,6 +310,7 @@ async function drain(test, mode, init, inspect = false) {
   const verifyForbidden = test.forbidden ? monitorForbidden(ctx, test.path) : null;
   const verifyBrand = test.relationBrand ? monitorRelationBrand(ctx,test.path) : null;
   const verifySuper = test.literalSuper ? monitorLiteralSuper(ctx,test.path) : null;
+  const verifyUnary = inspect && test.targetUnary ? monitorAsyncTargetUnary(ctx,test.path) : null;
   const verifyPrivateCall = test.privateCall ? monitorPrivateCall(ctx,test.path,test.privateCall) : null;
   const verifyDeadline = inspect && test.atomicDeadline ?
     monitorAsyncAtomicDeadline(ctx,test.path,test.atomicDeadline) : null;
@@ -320,6 +324,7 @@ async function drain(test, mode, init, inspect = false) {
   await check();
   verifyBrand?.(result);
   verifySuper?.(result);
+  verifyUnary?.(result);
   verifyPrivateCall?.(result);
   verifyDeadline?.(result);
   verifyNotify?.(result);
@@ -360,7 +365,7 @@ if (process.argv[1] === entry) {
     try {
       await drain(test, mode, init);
       pass = "inspection";
-      if (test.using || test.resources || test.dispose || test.fromAsync || test.resourceEffect || test.atomicImmediate || test.atomicNotify || test.atomicDeadline) await drain(test, mode, init, true);
+      if (test.targetUnary || test.using || test.resources || test.dispose || test.fromAsync || test.resourceEffect || test.atomicImmediate || test.atomicNotify || test.atomicDeadline) await drain(test, mode, init, true);
     } catch (error) {
       console.error("Failed async Script",test.path,mode,pass);
       throw error;
