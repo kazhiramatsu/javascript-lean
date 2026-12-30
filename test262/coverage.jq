@@ -1302,6 +1302,7 @@ def regularExpressionsAndScopes:
   and .profiles.smNonObject.files >= 2 and .profiles.smNonObject.variants == 2 * .profiles.smNonObject.files
   and .profiles.smBreak.files >= 1 and .profiles.smBreak.variants == 2 * .profiles.smBreak.files
   and .profiles.smClose.files >= 1 and .profiles.smClose.variants == 2 * .profiles.smClose.files
+  and .profiles.smPromiseMeta.files >= 2 and .profiles.smPromiseMeta.variants == 2 * .profiles.smPromiseMeta.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -1578,6 +1579,7 @@ def functionsAndEnvironments:
   and .profiles.intlDisplayVariants.files >= 1 and .profiles.intlDisplayVariants.variants == 2 * .profiles.intlDisplayVariants.files
   and .profiles.intlDisplayExtra.files >= 1 and .profiles.intlDisplayExtra.variants == 2 * .profiles.intlDisplayExtra.files
   and .profiles.intlNumberUnit.files >= 4 and .profiles.intlNumberUnit.variants == 2 * .profiles.intlNumberUnit.files
+  and .profiles.intlSanctioned.files >= 1 and .profiles.intlSanctioned.variants == 2 * .profiles.intlSanctioned.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files
