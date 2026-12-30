@@ -9,6 +9,7 @@ import { usingConstantDifference } from "./using-constant-difference.mjs";
 import { disposeDifference } from "./async-dispose.mjs";
 import { evalPaths, evalDifferences } from "./eval-arguments.mjs";
 import { globalBridgeDifferencePaths } from "./global-bridge-difference.mjs";
+import { fallbackRealm } from "./intl-fallback.mjs";
 import { repeatedMonth } from "./temporal-repeated-month.mjs";
 import { zoneConflict } from "./temporal-zone-conflict.mjs";
 import { timeConflict } from "./temporal-time-designator.mjs";
@@ -475,6 +476,14 @@ export function differences(summary, rows) {
       "The observer checks the new property descriptor, the exception and the remaining bindings in a second realm.", "");
     for (const r of declarations) lines.push("- [" + r.path.split("/").at(-1) + "](" + link + r.path + ") in " + r.modes.join(" and ") + " mode");
   }
+  const fallback = normal.find(r=>r.path === fallbackRealm);
+  if (fallback) {
+    lines.push("", "## Intl fallback symbol identity", "",
+      "[ECMA-402](https://tc39.es/ecma402/#sec-intl-object) gives each realm its own fallback symbol. " +
+      "Lean proves distinct identities when legacy chaining is enabled. Node.js 25.2.1 vm contexts share the symbol " +
+      "even though their constructors differ. The final assertion in the [original Script](" + link + fallback.path +
+      ") fails in " + fallback.modes.join(" and ") + " mode. A separate run verifies both receivers and the symbol returned from the other realm.");
+  }
   const repeated = normal.find(r=>r.path === repeatedMonth);
   if (repeated) {
     lines.push("", "## Repeated month designator", "",
@@ -836,7 +845,7 @@ export function differences(summary, rows) {
     "| Upstream source | Modes | Expected and proved | Node.js |", "| --- | --- | --- | --- |");
   for (const r of normal) {
     if (stackAccessProfile(r.path) || typedImmutableUint8Profile(r.path) || uint8LimitDifference(r.path) || r.path === emptySharedPath || r.path === atomicLockFreePath || r.path === annexNestedPath || exportedResource(r.path) || atomicCapturedProfile(r.path) || atomicRevalidateDifference(r.path) || withResizeDifference(r.path) || deferredCallPath(r.path) || r.path === bindingPath || r.path === typedPath ||
-        r.path === shadowOrdinaryPath || r.path === shadowExportPath || r.path === usingConstantDifference || r.path === disposeDifference || r.path === wideDuration || globalBridgeDifferencePaths.includes(r.path) || timeConflict(r.path) || r.path === repeatedMonth || zoneConflict(r.path) || r.path === concatStepPath || r.path === uninitializedDelete || datePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
+        r.path === shadowOrdinaryPath || r.path === shadowExportPath || r.path === usingConstantDifference || r.path === disposeDifference || r.path === wideDuration || globalBridgeDifferencePaths.includes(r.path) || timeConflict(r.path) || r.path === fallbackRealm || r.path === repeatedMonth || zoneConflict(r.path) || r.path === concatStepPath || r.path === uninitializedDelete || datePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
         r.path === concatLimit || environmentChange(r.path) || keyProfile(r.path) || changedProperty(r.path) ||
         publicationPath(r.path) || callTailPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || mathSumProfile(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
         proxyWithDiagnostics.has(r.path)) continue;

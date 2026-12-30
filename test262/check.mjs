@@ -301,7 +301,7 @@ import { traceIntlSupportedOptions } from "./intl-supported-options.mjs";
 import { traceIntlTaintedIndex } from "./intl-tainted-index.mjs";
 import { traceIntlIterable } from "./intl-iterable.mjs";
 import { traceIntlLegacy } from "./intl-legacy.mjs";
-import { intlFallbackMetadata, intlFallbackHost, traceIntlFallback } from "./intl-fallback.mjs";
+import { fallbackRealm, observeFallbackDifference, intlFallbackMetadata, intlFallbackHost, traceIntlFallback } from "./intl-fallback.mjs";
 import { traceIntlBrand } from "./intl-brand.mjs";
 import { splitPowers, requireSplitPowers } from "./string-split-power.mjs";
 import { searchPowers, requirePower } from "./search-power.mjs";
@@ -12771,6 +12771,7 @@ function inputs(inventory, targets) {
       assert.ok(!exportedResource(path),"reserved resource export disagreement " + path);
       assert.notEqual(path,exportConflict,"reserved source export disagreement");
       assert.ok(!globalBridgeDifferencePaths.includes(path),"reserved global declaration disagreement");
+      assert.notEqual(path,fallbackRealm,"reserved fallback symbol disagreement");
       assert.notEqual(path,repeatedMonth,"reserved repeated month disagreement");
       assert.ok(!zoneConflict(path),"reserved zone syntax disagreement");
       assert.ok(!timeConflict(path),"reserved time disambiguation disagreement");
@@ -13077,6 +13078,7 @@ export function observe({ row, source, profile }, harness) {
   assert.ok(profile !== "emojiSetsNew" && emojiProfile(row.path) !== "emojiSetsNew","requires Unicode 17");
   assert.ok(!intlOptionRoute(row.path) && !intlPluralProfile(profile) && !kernelLocale(profile),
     "special Intl option reads require a separate route");
+  assert.notEqual(row.path,fallbackRealm,"fallback symbol disagreement requires isolated observation");
   assert.ok(!globalBridgeDifferencePaths.includes(row.path), "global declaration disagreement requires isolated observation");
   assert.ok(!temporalProfile(profile), "Temporal needs its own native runtime");
   assert.ok(!noDiagnostic.includes(row.path), row.path);
@@ -13509,6 +13511,7 @@ export function disagreements(inventory, cases, manifest) {
       classElements: ["positive", null, "parse SyntaxError"],
       unicodeDeclarations: ["positive", null, "parse SyntaxError"],
       globalBridge: ["positive", null, "Test262Error"],
+      intlFallbackRealm: ["positive", null, "Test262Error"],
       temporalRejectText: ["positive", null, "Test262Error"],
       temporalRejectStrings: ["positive", null, "Test262Error"],
       temporalRejectHelper: ["positive", null, "Test262Error"],
@@ -13584,6 +13587,9 @@ export function disagreements(inventory, cases, manifest) {
       assert.deepEqual(files, [...linkDiagnostics.keys()].sort());
     } else if (profile === "globalBridge") {
       assert.deepEqual(files,globalBridgeDifferencePaths);
+      assert.equal(message,undefined);
+    } else if (profile === "intlFallbackRealm") {
+      assert.deepEqual(files,[fallbackRealm]);
       assert.equal(message,undefined);
     } else if (profile === "temporalRejectText") {
       assert.deepEqual(files,[repeatedMonth]);
@@ -13697,6 +13703,7 @@ export function disagreements(inventory, cases, manifest) {
       if (profile === "intlGetter" || profile === "intlBrand") validateVariant(row,profile);
       if (profile === "regExpSetFold") validateRegExpSetFold(row);
       if (profile === "iteratorResume") validateReentry(row);
+      if (profile === "intlFallbackRealm") intlFallbackMetadata(row,profile);
       if (profile === "temporalRejectText") validateRepeatedMonth(row,profile);
       if (profile === "temporalRejectStrings" || profile === "temporalRejectHelper") validateZoneConflict(row,profile);
       if (profile === "temporalTimeDesignatorHelper") validateTimeConflict(row,profile);
@@ -13716,6 +13723,8 @@ export function observeDisagreement({ row, source, profile, dependencies }, harn
     validateGlobalBridgeDifference(row,profile);
     return row.modes.reduce((n,mode) => n + observeGlobalBridgeDifference(row,source,harness,mode),0);
   }
+  if (profile === "intlFallbackRealm")
+    return row.modes.reduce((n,mode) => n + observeFallbackDifference(row,source,harness,mode),0);
   if (row.path === repeatedMonth) return observeMonthDifference({row,source,profile},harness);
   if (zoneConflict(row.path)) return observeZoneDifference({row,source,profile},harness);
   if (profile === "temporalTimeDesignatorHelper") return observeTimeDifference({row,source,profile},harness);
@@ -16715,6 +16724,7 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
       candidates.push(JSON.stringify([row.path,kind,...split(inventory.read(row))]));
       continue;
     }
+    if (!proofOnly && row.path === fallbackRealm) continue;
     if (intlFeaturePaths.has(row.path)) {
       const kind = intlFeaturePaths.get(row.path);
       route(row,kind);

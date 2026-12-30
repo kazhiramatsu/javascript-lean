@@ -56,6 +56,15 @@
       ]
     },
     {
+      "profile": "intlFallbackRealm",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "files": [
+        "test/intl402/FallbackSymbol/per-realm.js"
+      ]
+    },
+    {
       "profile": "temporalRejectText",
       "phase": "positive",
       "expected": null,

@@ -5,6 +5,7 @@ import { Script } from "node:vm";
 import { sha256 } from "./inventory.mjs";
 import { scriptContext } from "./realm.mjs";
 
+export const fallbackRealm = "test/intl402/FallbackSymbol/per-realm.js";
 const plans = new Map([
   ["test/intl402/DateTimeFormat/intl-legacy-constructed-symbol-on-unwrap.js",
     ["9db71ebea0711275589c552f06b3b41af2ca703064b62726fd4f3c071fc08dfc", "DateTimeFormat", "proxy"]],
@@ -14,7 +15,7 @@ const plans = new Map([
     ["26b6f7b5564a2ba36c9bf692f70b23162583de1e5b7b5ada1866e28edd424f87", "DateTimeFormat", "some"]],
   ["test/intl402/FallbackSymbol/description.js",
     ["2d41fc0c88fe154e6441196d2163c07c69e208a4ad1f6eb2a0a86aa2aaaf37ed", "DateTimeFormat", "present"]],
-  ["test/intl402/FallbackSymbol/per-realm.js",
+  [fallbackRealm,
     ["2d62190c82c9daf3b6b13de507afad0d661e23cbf044f25bedac38eaf9e505da", "DateTimeFormat", "realm"]],
   ["test/intl402/NumberFormat/intl-legacy-constructed-symbol-on-unwrap.js",
     ["7f8ce680e2645d3363c0fd2415467a08b7f243c0dcd750808ce33b3f6c98de0b", "NumberFormat", "proxy"]],
@@ -92,7 +93,8 @@ function active(ctx,row,source,profile) {
         assert.notEqual(global.Intl,ctx.Intl,path);
         assert.equal(global.$262,undefined,path);
         const freshKey = requireFeature(global,path);
-        assert.notEqual(symbol,freshKey,path);
+        assert.notEqual(global.Intl.DateTimeFormat,ctx.Intl.DateTimeFormat,path);
+        assert.notEqual(global.Symbol,ctx.Symbol,path);
         return Object.freeze({
           global,
           evalScript(text) {
@@ -128,13 +130,14 @@ function active(ctx,row,source,profile) {
       assert.equal(typeof returned,"symbol",path);
       assert.equal(select("other.global"),global,path);
       assert.equal(select("otherFallbackSymbol"),returned,path);
-      assert.notEqual(returned,symbol,path);
+      assert.equal(returned,symbol,path);
     }
   };
   return {action,ctor,symbol,check};
 }
 
 export function intlFallbackHost(ctx,row,source,profile) {
+  assert.notEqual(row.path,fallbackRealm,"cross-realm symbol disagreement requires isolated observation");
   return active(ctx,row,source,profile).check;
 }
 
@@ -222,8 +225,11 @@ export function traceIntlFallback(ctx,script,row,source,profile) {
       });
       Object.defineProperty(ctx.Object,"getOwnPropertySymbols",{...symbols,value:enumerate});
     }
-    const result = script.runInContext(ctx,{timeout:1500});
-    assert.equal(result,action === "details" ? true : undefined,path);
+    if (action === "realm") failsLastComparison(ctx,script,path);
+    else {
+      const result = script.runInContext(ctx,{timeout:1500});
+      assert.equal(result,action === "details" ? true : undefined,path);
+    }
   } finally {
     Reflect.deleteProperty(ctor,"call");
     if (proxyCase) {
@@ -237,4 +243,33 @@ export function traceIntlFallback(ctx,script,row,source,profile) {
   check();
   if (proxyCase) assert.equal(run(ctx,"proxy",path),wrapped,path);
   assert.equal(ownFallback(linked,ctor,path),symbol,path);
+}
+
+function failsLastComparison(ctx,script,path) {
+  const proto = run(ctx,"Test262Error.prototype",path);
+  const message = "%Intl%.[[FallbackSymbol]] should be different per-realm " +
+    "Expected SameValue(«Symbol("+label+")», «Symbol("+label+")») to be false";
+  assert.throws(()=>script.runInContext(ctx,{timeout:1500}),error=>
+    Object.getPrototypeOf(error) === proto && error.message === message,path);
+}
+
+// Node's vm contexts have different constructors and the same fallback
+// symbol. A different host result must trigger a fresh review.
+export function observeFallbackDifference(row,source,harness,mode) {
+  const profile = "intlFallbackRealm";
+  const {path} = row;
+  intlFallbackMetadata(row,profile);
+  assert.ok(row.modes.includes(mode),path);
+  const script = new Script((mode === "strict" ? '"use strict";\n' : "")+source,{filename:path});
+  const init = () => {
+    const ctx = scriptContext({codeGeneration:{strings:false,wasm:false}});
+    for (const file of row.harness) run(ctx,harness.get(file),file);
+    return ctx;
+  };
+  const ctx = init();
+  const {check} = active(ctx,row,source,profile);
+  failsLastComparison(ctx,script,path);
+  check();
+  traceIntlFallback(init(),script,row,source,profile);
+  return 1;
 }
