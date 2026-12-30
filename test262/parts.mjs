@@ -998,6 +998,10 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "intlDateString" ||
         profile === "smClassStash" ||
         profile === "smSuperDispatch" ||
+        profile === "stringLocaleLegacy" || profile === "stringLocaleFields" || profile === "stringLocaleFallback" || profile === "stringLocaleEval" ||
+        profile === "intlDateFraction" ||
+        profile === "smSuperOrder" ||
+        profile === "smSuperProxy" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;

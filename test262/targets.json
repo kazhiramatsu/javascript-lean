@@ -55530,5 +55530,53 @@
     "test/staging/sm/class/superCallBadDynamicSuperClass.js",
     "test/staging/sm/class/superCallInvalidBase.js",
     "test/staging/sm/class/superCallProperBase.js"
+  ],
+  "stringLocaleLegacy": [
+    "test/built-ins/String/prototype/toLocaleLowerCase/S15.5.4.17_A1_T1.js",
+    "test/built-ins/String/prototype/toLocaleLowerCase/S15.5.4.17_A1_T10.js",
+    "test/built-ins/String/prototype/toLocaleLowerCase/S15.5.4.17_A1_T2.js",
+    "test/built-ins/String/prototype/toLocaleLowerCase/S15.5.4.17_A1_T5.js",
+    "test/built-ins/String/prototype/toLocaleLowerCase/S15.5.4.17_A1_T6.js",
+    "test/built-ins/String/prototype/toLocaleLowerCase/S15.5.4.17_A1_T7.js",
+    "test/built-ins/String/prototype/toLocaleLowerCase/S15.5.4.17_A1_T8.js",
+    "test/built-ins/String/prototype/toLocaleLowerCase/S15.5.4.17_A2_T1.js",
+    "test/built-ins/String/prototype/toLocaleUpperCase/S15.5.4.19_A1_T1.js",
+    "test/built-ins/String/prototype/toLocaleUpperCase/S15.5.4.19_A1_T10.js",
+    "test/built-ins/String/prototype/toLocaleUpperCase/S15.5.4.19_A1_T2.js",
+    "test/built-ins/String/prototype/toLocaleUpperCase/S15.5.4.19_A1_T5.js",
+    "test/built-ins/String/prototype/toLocaleUpperCase/S15.5.4.19_A1_T6.js",
+    "test/built-ins/String/prototype/toLocaleUpperCase/S15.5.4.19_A1_T7.js",
+    "test/built-ins/String/prototype/toLocaleUpperCase/S15.5.4.19_A1_T8.js",
+    "test/built-ins/String/prototype/toLocaleUpperCase/S15.5.4.19_A2_T1.js"
+  ],
+  "stringLocaleFields": [
+    "test/built-ins/String/prototype/toLocaleLowerCase/S15.5.4.17_A1_T11.js",
+    "test/built-ins/String/prototype/toLocaleLowerCase/S15.5.4.17_A1_T4.js",
+    "test/built-ins/String/prototype/toLocaleLowerCase/S15.5.4.17_A1_T9.js",
+    "test/built-ins/String/prototype/toLocaleUpperCase/S15.5.4.19_A1_T11.js",
+    "test/built-ins/String/prototype/toLocaleUpperCase/S15.5.4.19_A1_T4.js",
+    "test/built-ins/String/prototype/toLocaleUpperCase/S15.5.4.19_A1_T9.js"
+  ],
+  "stringLocaleFallback": [
+    "test/built-ins/String/prototype/toLocaleLowerCase/S15.5.4.17_A1_T12.js",
+    "test/built-ins/String/prototype/toLocaleLowerCase/S15.5.4.17_A1_T13.js",
+    "test/built-ins/String/prototype/toLocaleUpperCase/S15.5.4.19_A1_T12.js",
+    "test/built-ins/String/prototype/toLocaleUpperCase/S15.5.4.19_A1_T13.js"
+  ],
+  "stringLocaleEval": [
+    "test/built-ins/String/prototype/toLocaleLowerCase/S15.5.4.17_A1_T3.js",
+    "test/built-ins/String/prototype/toLocaleUpperCase/S15.5.4.19_A1_T3.js"
+  ],
+  "intlDateFraction": [
+    "test/intl402/DateTimeFormat/prototype/format/time-clip-to-integer.js",
+    "test/intl402/DateTimeFormat/prototype/formatRange/argument-to-integer.js",
+    "test/intl402/DateTimeFormat/prototype/formatRangeToParts/argument-to-integer.js",
+    "test/intl402/DateTimeFormat/prototype/formatToParts/time-clip-to-integer.js"
+  ],
+  "smSuperOrder": [
+    "test/staging/sm/class/superCallOrder.js"
+  ],
+  "smSuperProxy": [
+    "test/staging/sm/class/superCallBadNewTargetPrototype.js"
   ]
 }

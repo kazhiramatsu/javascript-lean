@@ -95,6 +95,8 @@ def summaryAndTools:
   and .summary.dateEdge == (.profiles.intlDateEdge | {files,variants})
   and .summary.dateString == {files:4,variants:8}
   and .summary.dateString == (.profiles.intlDateString | {files,variants})
+  and .summary.dateFraction == {files:4,variants:8}
+  and .summary.dateFraction == (.profiles.intlDateFraction | {files,variants})
   and .summary.durationDigital == {files:4,variants:8}
   and .summary.durationDigital == (.profiles.intlDurationDigital | {files,variants})
   and .summary.numeralData == {files:6,variants:12}
@@ -615,6 +617,14 @@ def referencesAndGenerators:
   and .profiles.classPrivateOrder.files >= 9 and .profiles.classPrivateOrder.variants == 2 * .profiles.classPrivateOrder.files
   and .profiles.stringCase.files >= 6 and .profiles.stringCase.variants == 2 * .profiles.stringCase.files
   and .profiles.operatorSequence.files >= 12 and .profiles.operatorSequence.variants == 2 * .profiles.operatorSequence.files
+  and (.localeASCII | .locale == "en-US" and .lower == 15 and .upper == 15 and (.unicode | type) == "string"
+       and .files == 28 and .variants == 56)
+  and .localeASCII.files == (.profiles.stringLocaleLegacy.files + .profiles.stringLocaleFields.files
+    + .profiles.stringLocaleEval.files + .profiles.stringLocaleFallback.files)
+  and .profiles.stringLocaleLegacy.files >= 16 and .profiles.stringLocaleLegacy.variants == 2 * .profiles.stringLocaleLegacy.files
+  and .profiles.stringLocaleFields.files >= 6 and .profiles.stringLocaleFields.variants == 2 * .profiles.stringLocaleFields.files
+  and .profiles.stringLocaleFallback.files >= 4 and .profiles.stringLocaleFallback.variants == 2 * .profiles.stringLocaleFallback.files
+  and .profiles.stringLocaleEval.files >= 2 and .profiles.stringLocaleEval.variants == 2 * .profiles.stringLocaleEval.files
   and .profiles.stringCaseLegacy.files >= 16 and .profiles.stringCaseLegacy.variants == 2 * .profiles.stringCaseLegacy.files
   and .profiles.classPrivateBase.files >= 2 and .profiles.classPrivateBase.variants == 2 * .profiles.classPrivateBase.files
   and .profiles.generatorAsyncFactory.files >= 8 and .profiles.generatorAsyncFactory.variants == 2 * .profiles.generatorAsyncFactory.files
@@ -1420,6 +1430,8 @@ def regularExpressionsAndScopes:
   and .profiles.smClassArrow.files >= 3 and .profiles.smClassArrow.variants == 2 * .profiles.smClassArrow.files
   and .profiles.smClassStash.files >= 1 and .profiles.smClassStash.variants == 2 * .profiles.smClassStash.files
   and .profiles.smSuperDispatch.files >= 3 and .profiles.smSuperDispatch.variants == 2 * .profiles.smSuperDispatch.files
+  and .profiles.smSuperOrder.files >= 1 and .profiles.smSuperOrder.variants == 2 * .profiles.smSuperOrder.files
+  and .profiles.smSuperProxy.files >= 1 and .profiles.smSuperProxy.variants == 2 * .profiles.smSuperProxy.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -1735,6 +1747,7 @@ def functionsAndEnvironments:
   and .profiles.intlDatePlainText.files >= 10 and .profiles.intlDatePlainText.variants == 2 * .profiles.intlDatePlainText.files
   and .profiles.intlDateEdge.files >= 4 and .profiles.intlDateEdge.variants == 2 * .profiles.intlDateEdge.files
   and .profiles.intlDateString.files >= 4 and .profiles.intlDateString.variants == 2 * .profiles.intlDateString.files
+  and .profiles.intlDateFraction.files >= 4 and .profiles.intlDateFraction.variants == 2 * .profiles.intlDateFraction.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files
@@ -3624,7 +3637,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 14627 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 14 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 14685 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 14 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1
