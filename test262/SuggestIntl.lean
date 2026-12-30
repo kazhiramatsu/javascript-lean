@@ -88,6 +88,7 @@ import Test262IntlBoundFields
 import Test262IntlTestString
 import Test262IntlTestOptions
 import Test262IntlLocaleShapes
+import Test262IntlLocaleTraps
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -866,6 +867,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlLocaleShapes.lexAll body | none
     let xs ← IntlLocaleShapes.parse ts
     guard (IntlLocaleShapes.verify xs)
+    return kind
+  | ["intlLocaleTraps"] => do
+    guard (headerOK header)
+    let .ok ts := IntlLocaleTraps.lexAll body | none
+    let xs ← IntlLocaleTraps.parse ts
+    guard (IntlLocaleTraps.verify xs)
     return kind
   | ["intlSurface"] => do
     guard (headerOK header)

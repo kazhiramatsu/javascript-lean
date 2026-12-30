@@ -54667,5 +54667,12 @@
     "test/intl402/NumberFormat/constructor-locales-arraylike.js",
     "test/intl402/NumberFormat/constructor-locales-string.js",
     "test/intl402/NumberFormat/constructor-locales-toobject.js"
+  ],
+  "smAsyncProperty": [
+    "test/staging/sm/async-functions/property.js"
+  ],
+  "intlLocaleTraps": [
+    "test/intl402/NumberFormat/constructor-locales-get-tostring.js",
+    "test/intl402/NumberFormat/constructor-locales-hasproperty.js"
   ]
 }
