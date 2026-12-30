@@ -12,6 +12,11 @@ const global = /^(?:un)?escape\/(?:length|name)\.js$/;
 export function annexMethod(path) {
   if (!path.startsWith(prefix)) return;
   const site = path.slice(prefix.length);
+  if (site === "String/prototype/trimLeft/reference-trimStart.js" ||
+      site === "String/prototype/trimRight/reference-trimEnd.js" ||
+      site === "Date/prototype/toGMTString/value.js") return "annexAlias";
+  if (site === "Date/prototype/getYear/this-not-date.js" ||
+      site === "Date/prototype/setYear/this-not-date.js") return "annexDateBrand";
   if (html.test(site)) return "annexHtml";
   if (string.test(site) || trim.test(site) || date.test(site) || global.test(site))
     return site.endsWith("/not-a-constructor.js") ? "annexConstructors" : "annexMethods";
@@ -22,13 +27,13 @@ export function validateAnnexMethod(row,profile) {
   assert.deepEqual(row.flags,[],row.path);
   assert.deepEqual(row.modes,["sloppy","strict"],row.path);
   const features = profile === "annexConstructors" ? ["Reflect.construct","arrow-function"] : [];
-  if (trim.test(row.path.slice(prefix.length))) {
+  if (trim.test(row.path.slice(prefix.length)) || (profile === "annexAlias" && row.path.startsWith(prefix+"String/"))) {
     features.push("string-trimming");
     if (row.path.endsWith("/name.js"))
       features.push(row.path.includes("/trimLeft/") ? "String.prototype.trimStart" : "String.prototype.trimEnd");
   }
   assert.deepEqual(row.features,features,row.path);
-  if (profile === "annexHtml") {
+  if (profile === "annexHtml" || profile === "annexAlias" || profile === "annexDateBrand") {
     assert.deepEqual(row.includes,[],row.path);
     return;
   }

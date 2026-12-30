@@ -1,3 +1,5 @@
+import Test262AnnexAlias
+import Test262AnnexDateBrand
 import Test262AnnexHtml
 import Test262AnnexMethods
 import Lean.Data.Json
@@ -14,6 +16,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := AnnexHtml.lexAll body | none
     let p ← AnnexHtml.parse ts
     guard (AnnexHtml.check p)
+    return kind
+  | ["annexAlias"] => do
+    guard (headerOK header)
+    let .ok ts := AnnexAlias.lexAll body | none
+    let p ← AnnexAlias.parse ts
+    guard (AnnexAlias.check p)
+    return kind
+  | ["annexDateBrand"] => do
+    guard (headerOK header)
+    let .ok ts := AnnexDateBrand.lexAll body | none
+    let p ← AnnexDateBrand.parse ts
+    guard (AnnexDateBrand.check p)
     return kind
   | ["annexMethods"] => do
     guard (headerOK header)

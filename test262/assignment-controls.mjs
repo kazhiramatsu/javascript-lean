@@ -640,6 +640,8 @@ export function compareAssignments(harness) {
     ["ErrorReceiverBag",1,1,"false"],
     ["ErrorCreateCopy",2,2,"false"],
     ["DocumentFormHook",2,1,"false"],
+    ["AnnexAlias",3,3],
+    ["AnnexDateBrand",4,3],
     ["DateAppearance",3,3,"false"],
     ["DateConstantUse",2,1,"dateConstants"],
     ["DatePoison",3,1,"false"],

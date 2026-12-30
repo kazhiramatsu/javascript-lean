@@ -72,7 +72,9 @@ function entries(ctx,items,pair,path,fresh) {
   if(fresh) fresh(items);
   assert.deepEqual(Reflect.ownKeys(items),Array.from({length:items.length},(_,i)=>String(i)).concat("length"),path);
   const keys=pair?["type","value","source"]:["type","value"];
-  return Array.from(items,(item,i)=>{
+  // Avoid invoking the instrumented iterator while inspecting guest arrays.
+  return Array.from({length:items.length},(_,i)=>{
+    const item=items[i];
     assert.deepEqual(Object.getOwnPropertyDescriptor(items,String(i)),field(item),path);
     assert.equal(Object.getPrototypeOf(item),ctx.Object.prototype,path);
     if(fresh) fresh(item);

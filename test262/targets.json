@@ -55452,5 +55452,35 @@
     "test/intl402/DateTimeFormat/prototype/formatRange/temporal-plainmonthday-formatting-timezonename.js",
     "test/intl402/DateTimeFormat/prototype/formatRange/temporal-plaintime-formatting-timezonename.js",
     "test/intl402/DateTimeFormat/prototype/formatRange/temporal-plainyearmonth-formatting-timezonename.js"
+  ],
+  "smClassEval": [
+    "test/staging/sm/class/derivedConstructorArrowEvalGetThis.js",
+    "test/staging/sm/class/derivedConstructorArrowEvalNestedSuperCall.js",
+    "test/staging/sm/class/derivedConstructorArrowEvalSuperCall.js",
+    "test/staging/sm/class/uninitializedThisError.js"
+  ],
+  "annexAlias": [
+    "test/annexB/built-ins/Date/prototype/toGMTString/value.js",
+    "test/annexB/built-ins/String/prototype/trimLeft/reference-trimStart.js",
+    "test/annexB/built-ins/String/prototype/trimRight/reference-trimEnd.js"
+  ],
+  "temporalOffsetTypes": [
+    "test/built-ins/Temporal/Duration/compare/relativeto-propertybag-invalid-offset-string.js",
+    "test/built-ins/Temporal/Duration/prototype/round/relativeto-propertybag-invalid-offset-string.js",
+    "test/built-ins/Temporal/Duration/prototype/total/relativeto-propertybag-invalid-offset-string.js",
+    "test/built-ins/Temporal/ZonedDateTime/compare/argument-propertybag-invalid-offset-string.js",
+    "test/built-ins/Temporal/ZonedDateTime/from/argument-propertybag-invalid-offset-string.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/equals/argument-propertybag-invalid-offset-string.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/since/argument-propertybag-invalid-offset-string.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/until/argument-propertybag-invalid-offset-string.js"
+  ],
+  "annexDateBrand": [
+    "test/annexB/built-ins/Date/prototype/getYear/this-not-date.js",
+    "test/annexB/built-ins/Date/prototype/setYear/this-not-date.js"
+  ],
+  "smClassArrow": [
+    "test/staging/sm/class/derivedConstructorArrowEvalBinding.js",
+    "test/staging/sm/class/derivedConstructorArrowEvalClosed.js",
+    "test/staging/sm/class/derivedConstructorArrowEvalEscape.js"
   ]
 }

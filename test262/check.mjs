@@ -150,6 +150,7 @@ import { halfPointSite } from "./temporal-half-point.mjs";
 import { relativeRejectSite } from "./temporal-relative-reject.mjs";
 import { relativeZoneSite } from "./temporal-relative-zone.mjs";
 import { zoneTypesSite } from "./temporal-zone-types.mjs";
+import { offsetTypesSite } from "./temporal-offset-types.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -7007,8 +7008,30 @@ const modules = [
   "Test262IntlDatePlainSyntax", "Test262IntlDatePlainRead", "Test262IntlDatePlainOperand",
   "Test262IntlDatePlainInput", "Test262IntlDatePlainValues", "Test262IntlDatePlainPattern",
   "Test262IntlDatePlainRun", "Test262IntlDatePlain",
+  "Test262SmClassEvalRead", "Test262SmClassEvalThis", "Test262SmClassEvalPath",
+  "Test262SmClassEvalBody", "Test262SmClassEvalLinks", "Test262SmClassEvalEntry",
+  "Test262SmClassEval",
+  "Test262AnnexAliasModel", "Test262AnnexAliasRun", "Test262AnnexAlias",
+  "Test262TemporalOffsetTypesCase", "Test262TemporalOffsetTypesRealm",
+  "Test262TemporalOffsetTypesConversion", "Test262TemporalOffsetTypesFixtures",
+  "Test262TemporalOffsetTypesAccess", "Test262TemporalOffsetTypesEnter",
+  "Test262TemporalOffsetTypesLabel", "Test262TemporalOffsetTypesCall",
+  "Test262TemporalOffsetTypesArray", "Test262TemporalOffsetTypesRun",
+  "Test262TemporalOffsetTypesProof", "Test262TemporalOffsetTypesRead",
+  "Test262TemporalOffsetTypesParse", "Test262TemporalOffsetTypes",
+  "Test262AnnexDateRealm", "Test262AnnexDateBrandRun", "Test262AnnexDateBrandRead",
+  "Test262AnnexDateBrand",
+  "Test262SmClassArrowBind", "Test262SmClassArrowRead", "Test262SmClassArrowSetup",
+  "Test262SmClassArrowRun", "Test262SmClassArrow",
 ];
 const checks = [
+  "Test262SmClassArrowTests",
+  "Test262AnnexDateBrandAudit", "Test262AnnexDateBrandOrdinary", "Test262AnnexDateBrandWrong",
+  "Test262AnnexDateBrandBoundary",
+  "Test262TemporalOffsetTypesTests",
+  "Test262AnnexAliasAudit", "Test262AnnexAliasOrdinary", "Test262AnnexAliasWrong",
+  "Test262AnnexAliasBoundary",
+  "Test262SmClassEvalTests",
   "Test262IntlDatePlainTests",
   "Test262SmClassCatchTests",
   "Test262StringReplaceMatrixAudit", "Test262StringReplaceMatrixOrdinary",
@@ -10480,6 +10503,8 @@ const profiles = {
   smStrictGlobal: { phase: "positive", template: "SmStrictGlobal", includes: ["sm/non262-strict-shell.js"] },
   smClassLoop: { phase: "positive", template: "SmClassLoop" },
   smClassCatch: { phase: "positive", template: "SmClassCatch" },
+  smClassEval: { phase: "positive", template: "SmClassEval" },
+  smClassArrow: { phase: "positive", template: "SmClassArrow" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -10533,6 +10558,8 @@ const profiles = {
   asyncDisposeReturn: { phase: "positive", template: "AsyncDisposeReturn", includes: ["asyncHelpers.js"] },
   keyedResume: { phase: "positive", template: "KeyedResume" },
   keyedResumeMetadata: { phase: "positive", template: "KeyedResumeMetadata", includes: ["propertyHelper.js"] },
+  annexAlias: { phase: "positive", template: "AnnexAlias" },
+  annexDateBrand: { phase: "positive", template: "AnnexDateBrand" },
   annexMethods: { phase: "positive", template: "AnnexMethods", includes: ["propertyHelper.js"] },
   annexConstructors: { phase: "positive", template: "AnnexConstructors", includes: ["isConstructor.js"] },
   properties: { phase: "positive", template: "Properties", includes: ["propertyHelper.js"] },
@@ -11200,6 +11227,7 @@ const profiles = {
   temporalRelativeReject: { phase: "positive", template: "TemporalRelativeReject" },
   temporalRelativeZone: { phase: "positive", template: "TemporalRelativeZone" },
   temporalZoneTypes: { phase: "positive", template: "TemporalZoneTypes" },
+  temporalOffsetTypes: { phase: "positive", template: "TemporalOffsetTypes" },
   temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
   temporalPrecisionCompare: { phase: "positive", template: "TemporalPrecisionCompare", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
@@ -15111,7 +15139,7 @@ export function route(row, profile) {
     return generatorResourceMetadata(row,profile);
   if (profile.startsWith("asyncDispose") || disposeSite(row.path)) return asyncDisposeMetadata(row,profile);
   if (profile === "keyedResume" || profile === "keyedResumeMetadata") resumeMetadata(row,profile);
-  if (profile === "annexHtml") validateAnnexMethod(row,profile);
+  if (profile === "annexHtml" || profile === "annexAlias" || profile === "annexDateBrand") validateAnnexMethod(row,profile);
   if (profile === "annexMethods" || profile === "annexConstructors") validateAnnexMethod(row,profile);
   if (arrayEffectsProfiles.has(profile)) {
     assert.equal(arrayEffectsTargets.get(row.path),profile,row.path);
@@ -18489,6 +18517,7 @@ export function selectorFor(kind) {
   if (kind === "temporalRelativeReject") return "test262/SuggestPrecision.lean";
   if (kind === "temporalRelativeZone") return "test262/SuggestPrecision.lean";
   if (kind === "temporalZoneTypes") return "test262/SuggestPrecision.lean";
+  if (kind === "temporalOffsetTypes") return "test262/SuggestPrecision.lean";
   if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPrecisionCompare" || kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
@@ -18649,6 +18678,8 @@ export function selectorFor(kind) {
   if (kind === "smStrictGlobal") return "test262/SuggestSm.lean";
   if (kind === "smClassLoop") return "test262/SuggestSm.lean";
   if (kind === "smClassCatch") return "test262/SuggestSm.lean";
+  if (kind === "smClassEval") return "test262/SuggestSm.lean";
+  if (kind === "smClassArrow") return "test262/SuggestSm.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";
@@ -18723,7 +18754,7 @@ export function selectorFor(kind) {
   if (kind.startsWith("asyncDispose")) return "test262/SuggestAsyncDispose.lean";
   if (kind === "keyedResume" || kind === "keyedResumeMetadata") return "test262/SuggestKeyedResume.lean";
   if (kind === "annexHtml") return "test262/SuggestAnnexMethods.lean";
-  if (kind === "annexMethods" || kind === "annexConstructors") return "test262/SuggestAnnexMethods.lean";
+  if (kind === "annexAlias" || kind === "annexDateBrand" || kind === "annexMethods" || kind === "annexConstructors") return "test262/SuggestAnnexMethods.lean";
   if (kind === "temporalDurationStringHelper" || kind === "temporalDurationString" || kind === "temporalDurationLimit" || kind === "temporalDurationOperandHelper" || kind === "temporalDurationOperand" || kind === "temporalDurationInfinity" || kind === "temporalFraction" || kind === "temporalDurationReject" || kind === "temporalRejectLoop" || kind === "temporalFuture" || kind === "temporalAlias" || kind === "temporalFault" || kind === "temporalYearTable" || kind === "temporalSpan" || kind === "temporalCycle" || kind === "temporalOrdinal") return "test262/SuggestCivil.lean";
   if (distanceProfiles.has(kind) || moveProfiles.has(kind) || kind === "temporalBoundary" || kind === "temporalChain" || kind === "temporalSeries" || kind === "temporalEnd" || kind === "temporalDay" || kind === "temporalMerge") return "test262/SuggestCivil.lean";
   if (["atomicViews"].includes(kind)) return "test262/SuggestCall.lean";
@@ -21470,6 +21501,12 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     }
     if (zoneTypesSite(row.path)) {
       const {profile} = zoneTypesSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (offsetTypesSite(row.path)) {
+      const {profile} = offsetTypesSite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;
