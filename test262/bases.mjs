@@ -2038,6 +2038,8 @@ const groups = {
   ReplayRegExpSplitOvershoot: ["RegExpSplitOvershoot"],
   ReplayRegExpSplitInherited: ["RegExpSplitInherited"],
   ReplayRegExpTestCursor: ["RegExpTestCursor"],
+  ReplayRegExpTestTrailing: ["RegExpTestTrailing"],
+  ReplayRegExpInventory: ["RegExpInventory"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
