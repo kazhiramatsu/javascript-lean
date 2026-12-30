@@ -337,6 +337,7 @@ import { traceIntlDigitCoercion } from "./intl-digit-coercion.mjs";
 import { decimalRoundMetadata, preflightIntlDecimalRound, traceIntlDecimalRound } from "./intl-decimal-round.mjs";
 import { listRenderMetadata, preflightIntlListRender, traceIntlListRender } from "./intl-list-render.mjs";
 import { localeInfoMetadata, preflightIntlLocaleInfo, traceIntlLocaleInfo } from "./intl-locale-info.mjs";
+import { firstDayDifference, firstDayDifferenceMetadata, observeFirstDayDifference } from "./intl-firstday-difference.mjs";
 import { firstDayMetadata, traceIntlFirstDay } from "./intl-firstday.mjs";
 import { traceIntlBrand } from "./intl-brand.mjs";
 import { splitPowers, requireSplitPowers } from "./string-split-power.mjs";
@@ -6022,13 +6023,26 @@ const modules = [
   "Test262RegExpSplitDeleted",
   "Test262OperatorClockWorld", "Test262OperatorClockRun", "Test262OperatorClockLaws",
   "Test262OperatorClockUTC", "Test262OperatorClockRead", "Test262OperatorClock",
+  "Test262RegExpSplitCollect", "Test262RegExpSplitIsRegExpSetup", "Test262RegExpSplitIsRegExpGetter",
+  "Test262RegExpSplitIsRegExpClone", "Test262RegExpSplitIsRegExpRun",
+  "Test262RegExpSplitIsRegExpRead", "Test262RegExpSplitIsRegExp",
+  "Test262RegExpSplitBorrowedRealm", "Test262RegExpSplitBorrowedConvert",
+  "Test262RegExpSplitBorrowedClone", "Test262RegExpSplitBorrowedRun",
+  "Test262RegExpSplitBorrowedRead", "Test262RegExpSplitBorrowed",
+  "Test262GroupedRefReference", "Test262GroupedRefExecute", "Test262GroupedRefLaws",
+  "Test262GroupedRefRead", "Test262GroupedRef",
 ];
 const checks = [
+  "Test262GroupedRefTests",
+  "Test262RegExpSplitBorrowedAudit", "Test262RegExpSplitBorrowedBoundary",
+  "Test262RegExpSplitBorrowedOrdinary", "Test262RegExpSplitBorrowedWrong",
+  "Test262RegExpSplitIsRegExpAudit", "Test262RegExpSplitIsRegExpBoundary",
+  "Test262RegExpSplitIsRegExpOrdinary", "Test262RegExpSplitIsRegExpWrong",
   "Test262OperatorClockTests",
   "Test262RegExpSplitDeletedAudit", "Test262RegExpSplitDeletedBoundary",
   "Test262RegExpSplitDeletedOrdinary", "Test262RegExpSplitDeletedWrong",
   "Test262TemporalCalendarMismatchTests",
-  "Test262IntlFirstDayTests",
+  "Test262IntlFirstDayTests", "Test262IntlFirstDayDeltaTests",
   "Test262OperatorBoxesDynamicTests",
   "Test262RegExpSplitSwapAudit", "Test262RegExpSplitSwapBoundary", "Test262RegExpSplitSwapOrdinary",
   "Test262RegExpSplitSwapWrong",
@@ -9037,6 +9051,8 @@ const profiles = {
   operatorBoxes: { phase: "positive", template: "OperatorBoxes" },
   operatorBoxesDynamic: { phase: "positive", template: "OperatorBoxesDynamic" },
   operatorClock: { phase: "positive", template: "OperatorClock" },
+  groupedRef: { phase: "positive", template: "GroupedRef" },
+  groupedRefSloppy: { phase: "positive", template: "GroupedRefSloppy" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -10668,6 +10684,8 @@ const profiles = {
   regExpFlagSwap: { phase: "positive", template: "RegExpFlagSwap" },
   regExpSplitSwap: { phase: "positive", template: "RegExpSplitSwap" },
   regExpSplitDeleted: { phase: "positive", template: "RegExpSplitDeleted" },
+  regExpSplitIsRegExp: { phase: "positive", template: "RegExpSplitIsRegExp" },
+  regExpSplitBorrowed: { phase: "positive", template: "RegExpSplitBorrowed", includes: ["compareArray.js"] },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   tailPositionStrict: { phase: "positive", template: "TailPositionStrict", includes: ["tcoHelper.js"] },
@@ -12164,6 +12182,8 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/staging/sm/RegExp/split-obj.js","regExpSplitBorrowed"],
+  ["test/staging/sm/RegExp/split-prop-access.js","regExpSplitIsRegExp"],
   ["test/staging/sm/RegExp/split-deleted-flags.js","regExpSplitDeleted"],
   ["test/staging/sm/RegExp/split-limit.js","regExpSplitSwap"],
   ["test/staging/sm/RegExp/replace-global-unicode.js","regExpFlagSwap"],
@@ -12787,6 +12807,8 @@ const integrityTargets = new Map([
 ]);
 const integrityProfiles = new Set(integrityTargets.values());
 const patternFeatures = new Map([
+  ["regExpSplitBorrowed",[]],
+  ["regExpSplitIsRegExp",[]],
   ["regExpSplitDeleted",[]],
   ["regExpSplitSwap",[]],
   ["regExpFlagSwap",[]],
@@ -13689,6 +13711,7 @@ function inputs(inventory, targets) {
       assert.ok(!stackAccessProfile(path),"reserved stack accessor disagreement " + path);
       assert.ok(!mathSumProfile(path), "reserved Math.sumPrecise call disagreement " + path);
       assert.ok(!sumPath(path), "reserved Math.sumPrecise disagreement " + path);
+      assert.ok(!firstDayDifference(path), "reserved first day disagreement " + path);
       assert.ok(!variantPath(path), "reserved Locale descriptor disagreement " + path);
       assert.ok(!regExpSetFoldPath(path), "reserved set folding disagreement " + path);
       assert.ok(!unicodeGap.includes(path), "reserved Unicode disagreement " + path);
@@ -14439,6 +14462,7 @@ export function disagreements(inventory, cases, manifest) {
       [templateTailProfile]: ["positive", null, "stack-limit"],
       methodConstructors: ["positive", null, "missing method"],
       editionMetadata: ["positive", null, "missing method"],
+      intlFirstDay: ["positive", null, "Test262Error"],
       intlBrand: ["positive", null, "missing getter"],
       intlGetter: ["positive", null, "TypeError"],
       regExpSetFold: ["positive", null, "Test262Error"],
@@ -14620,6 +14644,10 @@ export function disagreements(inventory, cases, manifest) {
     } else if (profile === "editionMetadata") {
       assert.equal(message,undefined);
       assert.deepEqual(files,sumPaths);
+    } else if (profile === "intlFirstDay") {
+      assert.equal(message,undefined);
+      assert.equal(files.length,3);
+      for (const path of files) assert.ok(firstDayDifference(path),path);
     } else if (profile === "intlGetter" || profile === "intlBrand") {
       assert.equal(message,undefined);
       assert.deepEqual(files,profile === "intlBrand" ? [variantBrandPath] : variantPaths);
@@ -14646,6 +14674,7 @@ export function disagreements(inventory, cases, manifest) {
       route(row, profile);
       if (publicationProfile(profile)) validatePublication(row,profile);
       if (profile === "editionMetadata" || profile === "methodConstructors") validateSum(row,profile);
+      if (profile === "intlFirstDay") firstDayDifferenceMetadata(row,profile);
       if (profile === "intlGetter" || profile === "intlBrand") validateVariant(row,profile);
       if (profile === "regExpSetFold") validateRegExpSetFold(row);
       if (profile === "iteratorResume") validateReentry(row);
@@ -14705,6 +14734,10 @@ export function observeDisagreement({ row, source, profile, dependencies }, harn
   if (profile === templateTailProfile) return observeTailDifference({row,source,profile},harness);
   if (profile === "editionMetadata" || profile === "methodConstructors")
     return observeSum(row,source,() => realm(row,harness),profile);
+  if (profile === "intlFirstDay") {
+    firstDayDifferenceMetadata(row,profile);
+    return row.modes.reduce((n,m) => n + observeFirstDayDifference(row,source,harness,m),0);
+  }
   if (profile === "intlGetter" || profile === "intlBrand")
     return observeVariant(row,source,() => realm(row,harness),profile);
   if (profile === "regExpSetFold") return observeRegExpSetFold(row,source,() => realm(row,harness));
@@ -15132,6 +15165,7 @@ const asyncSelectors = new Set([
 // Keep composite tags on the general route unless the short driver
 // implements the complete precedence chain, including metadata fallbacks.
 const valueSelectors = new Set([
+  "binary/positive", "binary/classComputed", "binarySloppy/positive", "binarySloppy/classComputed",
   "positive", "classComputed", "argumentCalls", "valueScripts/positive", "valueScripts/classComputed",
   "positive/generatorMeta/positive", "classComputed/generatorMeta/positive",
   "generatorSyncPromise/classComputed/generatorMeta/positive",
@@ -15609,6 +15643,7 @@ export function selectorFor(kind) {
   if (kind === "operatorBoxes") return "test262/SuggestScalar.lean";
   if (["operatorBoxesDynamic"].includes(kind)) return "test262/SuggestScalar.lean";
   if (kind === "operatorClock") return "test262/SuggestScalar.lean";
+  if (["groupedRef","groupedRefSloppy"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";
@@ -18512,7 +18547,7 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
       if (kind === "properties") specialized = "generatorAsyncMetaProperty/";
     }
     if (kind === "positive" && !row.features.includes("cross-realm") &&
-        /^test\/language\/expressions\/(?:addition|bitwise-and|bitwise-or|bitwise-xor|division|does-not-equals|equals|exponentiation|greater-than-or-equal|greater-than|left-shift|less-than-or-equal|less-than|modulus|multiplication|right-shift|strict-does-not-equals|strict-equals|subtraction|unsigned-right-shift)\//.test(row.path)) {
+        /^test\/language\/expressions\/(?:addition|bitwise-and|bitwise-or|bitwise-xor|division|does-not-equals|equals|exponentiation|greater-than-or-equal|greater-than|left-shift|less-than-or-equal|less-than|logical-and|logical-or|modulus|multiplication|right-shift|strict-does-not-equals|strict-equals|subtraction|unsigned-right-shift)\//.test(row.path)) {
       if (!row.flags.length) specialized = "binary/";
       else if (row.flags.join(",") === "noStrict") specialized = "binarySloppy/";
     }

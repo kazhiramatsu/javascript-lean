@@ -86,7 +86,6 @@ import Test262StringConcat
 import Test262StringAbrupt
 import Test262AsyncNamedScope
 import Test262ClassFieldValue
-import Test262OperatorTables
 import Test262StringCaseProjection
 import Test262ClassPrivateShared
 import Test262StringCaseFallback
@@ -2331,19 +2330,7 @@ private def chooseSymbol (kind header body : String) : Option String :=
         guard (asyncFromSyncCandidate body)
         return tag
       if tag == "binary" || tag == "binarySloppy" then
-        let .ok ts := BinaryScript.lexAll body | none
-        if tag == "binary" then
-          if let some table := OperatorTable.parse ts then
-            guard (OperatorTable.check table)
-            return "operatorTables"
-        let p ← BinaryScript.parse false ts
-        guard (BinaryScript.check false p)
-        if tag == "binary" then
-          let q ← BinaryScript.parse true ts
-          guard (BinaryScript.check true q)
-          if p.any (fun st => st matches .hoisted ..) then
-            return if body.utf8ByteSize > 5000 then "operatorSequence" else "binaryEffects"
-        return tag
+        return ← selectOperator tag header body
       if tag == "numeral" || tag == "numeralSloppy" || tag == "numeralEval" then
         let .ok ts := Numeral.lexAll body | none
         if tag == "numeralEval" then

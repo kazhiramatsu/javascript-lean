@@ -1030,6 +1030,17 @@
       ]
     },
     {
+      "profile": "intlFirstDay",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "files": [
+        "test/intl402/Locale/constructor-options-firstDayOfWeek-valid.js",
+        "test/intl402/Locale/prototype/firstDayOfWeek/valid-id.js",
+        "test/intl402/Locale/prototype/firstDayOfWeek/valid-options.js"
+      ]
+    },
+    {
       "profile": "intlBrand",
       "phase": "positive",
       "expected": null,

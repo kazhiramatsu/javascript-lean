@@ -82,6 +82,8 @@ import Test262RegExpReplaceGetter
 import Test262RegExpFlagSwap
 import Test262RegExpSplitSwap
 import Test262RegExpSplitDeleted
+import Test262RegExpSplitIsRegExp
+import Test262RegExpSplitBorrowed
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -605,6 +607,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := RegExpSplitDeleted.lexAll body | none
     let p ← RegExpSplitDeleted.parse ts
     guard (RegExpSplitDeleted.check p)
+    return kind
+  | ["regExpSplitIsRegExp"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpSplitIsRegExp.lexAll body | none
+    let p ← RegExpSplitIsRegExp.parse ts
+    guard (RegExpSplitIsRegExp.check p)
+    return kind
+  | ["regExpSplitBorrowed"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpSplitBorrowed.lexAll body | none
+    let p ← RegExpSplitBorrowed.parse ts
+    guard (RegExpSplitBorrowed.check p)
     return kind
   | _ => none
 

@@ -44,6 +44,7 @@ import Test262OperatorEval
 import Test262OperatorBoxes
 import Test262OperatorBoxesDynamic
 import Test262OperatorClock
+import Test262GroupedRef
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -514,6 +515,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := OperatorClock.lex body | none
     let p ← OperatorClock.parse ts
     guard (OperatorClock.approved p)
+    return kind
+  | ["groupedRef"] => do
+    guard (headerOK header)
+    let .ok ts := GroupedRef.lex body | none
+    let p ← GroupedRef.parse ts
+    guard (GroupedRef.both p)
+    return kind
+  | ["groupedRefSloppy"] => do
+    guard (headerOK header)
+    let .ok ts := GroupedRef.lex body | none
+    let p ← GroupedRef.parse ts
+    guard (GroupedRef.onlySloppy p)
     return kind
   | _ => none
 
