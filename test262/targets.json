@@ -53559,5 +53559,25 @@
     "test/language/expressions/less-than-or-equal/11.8.3-3.js",
     "test/language/expressions/less-than-or-equal/11.8.3-4.js",
     "test/language/expressions/relational/S9.1_A1_T4.js"
+  ],
+  "temporalDurationTables": [
+    "test/built-ins/Temporal/Instant/prototype/add/argument-duration-max.js",
+    "test/built-ins/Temporal/Instant/prototype/subtract/argument-duration-max.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/add/argument-duration-max.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/subtract/argument-duration-max.js"
+  ],
+  "temporalDurationTablesHelper": [
+    "test/built-ins/Temporal/PlainDate/prototype/add/argument-duration-max.js",
+    "test/built-ins/Temporal/PlainDate/prototype/subtract/argument-duration-max.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/add/argument-duration-max.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/subtract/argument-duration-max.js",
+    "test/built-ins/Temporal/PlainTime/prototype/add/argument-duration-max.js",
+    "test/built-ins/Temporal/PlainTime/prototype/subtract/argument-duration-max.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/add/argument-duration-max.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/subtract/argument-duration-max.js"
+  ],
+  "intlDigitCoercion": [
+    "test/intl402/NumberFormat/constructor-roundingIncrement.js",
+    "test/intl402/NumberFormat/constructor-trailingZeroDisplay.js"
   ]
 }

@@ -49,6 +49,7 @@ import Test262IntlAvailable
 import Test262IntlSupportedShape
 import Test262IntlDigitOptions
 import Test262IntlDigitReads
+import Test262IntlDigitCoercion
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -461,6 +462,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlDigitReads.lexAll body | none
     let xs ← IntlDigitReads.parse ts
     guard (IntlDigitReads.verify xs)
+    return kind
+  | ["intlDigitCoercion"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDigitCoercion.lexAll body | none
+    let xs ← IntlDigitCoercion.parse ts
+    guard (IntlDigitCoercion.verify xs)
     return kind
   | ["intlSurface"] => do
     guard (headerOK header)

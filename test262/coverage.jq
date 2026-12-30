@@ -824,6 +824,8 @@ def classesAndIterators:
   and .profiles.temporalComposeEvents.files >= 7 and .profiles.temporalComposeEvents.variants == 2 * .profiles.temporalComposeEvents.files
   and .profiles.temporalZonedEvents.files >= 4 and .profiles.temporalZonedEvents.variants == 2 * .profiles.temporalZonedEvents.files
   and .profiles.temporalConstructorEvents.files >= 1 and .profiles.temporalConstructorEvents.variants == 2 * .profiles.temporalConstructorEvents.files
+  and .profiles.temporalDurationTables.files >= 4 and .profiles.temporalDurationTables.variants == 2 * .profiles.temporalDurationTables.files
+  and .profiles.temporalDurationTablesHelper.files >= 8 and .profiles.temporalDurationTablesHelper.variants == 2 * .profiles.temporalDurationTablesHelper.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
   and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
   and .profiles.temporalPrecisionHelper.files >= 111 and .profiles.temporalPrecisionHelper.variants == 2 * .profiles.temporalPrecisionHelper.files
@@ -1338,6 +1340,7 @@ def functionsAndEnvironments:
   and .profiles.intlSupportedSpecific.files >= 2 and .profiles.intlSupportedSpecific.variants == 2 * .profiles.intlSupportedSpecific.files
   and .profiles.intlDigitOptions.files >= 6 and .profiles.intlDigitOptions.variants == 2 * .profiles.intlDigitOptions.files
   and .profiles.intlDigitReads.files >= 3 and .profiles.intlDigitReads.variants == 2 * .profiles.intlDigitReads.files
+  and .profiles.intlDigitCoercion.files >= 2 and .profiles.intlDigitCoercion.variants == 2 * .profiles.intlDigitCoercion.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files
