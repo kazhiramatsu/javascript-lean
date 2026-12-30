@@ -116,6 +116,17 @@ test("harness self-tests bind both helpers, the original and the required modes"
   assert.throws(()=>observe({row,source:"assert(true);",profile},new Map()));
 });
 
+test("a RegExp factory payload alone cannot enable string compilation", () => {
+  const profile = "regExpInstanceStorage";
+  const path = "test/staging/sm/RegExp/instance-property-storage-introspection.js";
+  const changed = 'Function("return /(?:)/;")()';
+  const row = {path,sha256:"526ebc379874ba84dd085fc24e4621ed3f866955f981df72e76b797260316b5c"};
+  assert.equal(compileProfile(profile),true);
+  assert.throws(()=>constructorScript(row,profile,changed));
+  assert.throws(()=>constructorScript({...row,sha256:sha256(changed)},profile,changed));
+  assert.throws(()=>constructorScript({...row,path:path+"x"},profile,changed));
+});
+
 test("a constructor in a descriptor test needs both the pinned path and original script", () => {
   const profile = "functionDescriptorDynamic";
   const path = "test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-187.js";

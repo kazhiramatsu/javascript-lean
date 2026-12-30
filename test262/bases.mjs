@@ -2223,6 +2223,7 @@ const groups = {
   ReplayStringThisFailure: ["StringThisFailure"],
   ReplayStringDefaultHint: ["StringDefaultHint"],
   ReplayStringPaddingLoop: ["StringPaddingLoop"],
+  ReplayRegExpInstanceStorage: ["RegExpInstanceStorage"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

@@ -54978,5 +54978,8 @@
     "test/intl402/DurationFormat/prototype/format/invalid-negative-duration-throws.js",
     "test/intl402/DurationFormat/prototype/formatToParts/invalid-arguments-throws.js",
     "test/intl402/DurationFormat/prototype/formatToParts/invalid-negative-duration-throws.js"
+  ],
+  "regExpInstanceStorage": [
+    "test/staging/sm/RegExp/instance-property-storage-introspection.js"
   ]
 }

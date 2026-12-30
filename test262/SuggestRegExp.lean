@@ -72,6 +72,7 @@ import Test262RegExpPointReference
 import Test262RegExpUGrammar
 import Test262RegExpPrototypeForeign
 import Test262RegExpPrototypeSurface
+import Test262RegExpInstanceStorage
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -523,6 +524,11 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := RegExpPrototypeSurface.lexAll body | none
     let p ← RegExpPrototypeSurface.parse ts
     guard (RegExpPrototypeSurface.check p)
+    return kind
+  | ["regExpInstanceStorage"] => do
+    guard (headerOK header)
+    let chunks ← RegExpInstanceStorage.chunks body
+    guard (RegExpInstanceStorage.check (chunks.toList.map Prod.snd))
     return kind
   | _ => none
 

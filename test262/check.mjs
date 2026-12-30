@@ -148,6 +148,7 @@ import { isMonthLoop, spanProfile as temporalSpanProfile } from "./temporal-mont
 import { cycleProfile as temporalCycleProfile, yearTableProfile } from "./temporal-cycle.mjs";
 import { isCalendarLoop } from "./temporal-year.mjs";
 import { hashbangScriptPaths, validateHashbangScript, observeHashbangScript } from "./hashbang-script.mjs";
+import { traceInstanceStorage } from "./regexp-instance-storage.mjs";
 import { compileProfile, constructorScript, monitorBoundGlobal } from "./constructor-scripts.mjs";
 import { accessorPath } from "./temporal-accessor.mjs";
 import { stringOptionPath, factoryOptionPath } from "./temporal-string-option.mjs";
@@ -6727,8 +6728,16 @@ const modules = [
   "Test262IntlDurationRejectRead", "Test262IntlDurationRejectProbe",
   "Test262IntlDurationRejectState", "Test262IntlDurationRejectLoop", "Test262IntlDurationRejectRun",
   "Test262IntlDurationReject",
+  "Test262RegExpInstanceStorageDescriptor", "Test262RegExpInstanceStorageSyntax",
+  "Test262RegExpInstanceStorageCode", "Test262RegExpInstanceStorageObject",
+  "Test262RegExpInstanceStorageOperations", "Test262RegExpInstanceStorageStep",
+  "Test262RegExpInstanceStorageProbe", "Test262RegExpInstanceStorageRead",
+  "Test262RegExpInstanceStorageLayout", "Test262RegExpInstanceStorageRun",
+  "Test262RegExpInstanceStorage",
 ];
 const checks = [
+  "Test262RegExpInstanceStorageAudit", "Test262RegExpInstanceStorageBoundary",
+  "Test262RegExpInstanceStorageOrdinary", "Test262RegExpInstanceStorageWrong",
   "Test262IntlDurationRejectTests",
   "Test262TemporalDisplayPluralTests",
   "Test262SmGeneratorRuntimeTests",
@@ -11866,6 +11875,7 @@ const profiles = {
   stringThisFailure: { phase: "positive", template: "StringThisFailure" },
   stringDefaultHint: { phase: "positive", template: "StringDefaultHint" },
   stringPaddingLoop: { phase: "positive", template: "StringPaddingLoop" },
+  regExpInstanceStorage: { phase: "positive", template: "RegExpInstanceStorage" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   tailPositionStrict: { phase: "positive", template: "TailPositionStrict", includes: ["tcoHelper.js"] },
@@ -13719,6 +13729,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/staging/sm/RegExp/instance-property-storage-introspection.js","regExpInstanceStorage"],
   ["test/staging/sm/String/string-pad-start-end.js","stringPaddingLoop"],
   ["test/staging/sm/String/defaultvalue.js","stringDefaultHint"],
   ["test/staging/sm/String/thisv-error.js","stringThisFailure"],
@@ -14404,6 +14415,7 @@ const integrityTargets = new Map([
 ]);
 const integrityProfiles = new Set(integrityTargets.values());
 const patternFeatures = new Map([
+  ["regExpInstanceStorage",[]],
   ["stringPaddingLoop",[]],
   ["stringDefaultHint",[]],
   ["stringThisFailure",[]],
@@ -16036,6 +16048,12 @@ export function observe({ row, source, profile }, harness) {
         const result = script.runInContext(ctx, { timeout: loop?.timeout ?? 1000 });
         if (record) assert.equal(result,row.path.includes("/PluralRules/") ? true : undefined,row.path);
         boundGlobal?.();
+        if (profile === "regExpInstanceStorage") {
+          assert.equal(compileConstructor,true,row.path);
+          assert.equal(result,undefined,row.path);
+          const traced = scriptContext({codeGeneration:{strings:compileConstructor,wasm:false}});
+          traceInstanceStorage(realm(row,harness,traced),script,row.path);
+        }
         if (profile === "promiseDictionarySurfaceTry") {
           assert.equal(result,true,row.path);
           const traced = realm(row,harness);
