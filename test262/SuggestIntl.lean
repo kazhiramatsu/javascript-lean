@@ -71,6 +71,7 @@ import Test262IntlKeyword
 import Test262IntlUnicodeKeys
 import Test262IntlPreference
 import Test262IntlLanguageId
+import Test262IntlTagOrder
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -699,6 +700,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlLanguageId.lexAll body | none
     let xs ← IntlLanguageId.parse ts
     guard (IntlLanguageId.verify xs)
+    return kind
+  | ["intlTagOrder"] => do
+    guard (headerOK header)
+    let .ok ts := IntlTagOrder.lexAll body | none
+    let xs ← IntlTagOrder.parse ts
+    guard (IntlTagOrder.verify xs)
     return kind
   | ["intlSurface"] => do
     guard (headerOK header)
