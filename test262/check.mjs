@@ -85,6 +85,7 @@ import { isMerge } from "./temporal-merge.mjs";
 import { isMonthLoop, spanProfile as temporalSpanProfile } from "./temporal-month.mjs";
 import { cycleProfile as temporalCycleProfile, yearTableProfile } from "./temporal-cycle.mjs";
 import { isCalendarLoop } from "./temporal-year.mjs";
+import { hashbangScriptPaths, validateHashbangScript, observeHashbangScript } from "./hashbang-script.mjs";
 import { compileProfile, constructorScript, monitorBoundGlobal } from "./constructor-scripts.mjs";
 import { accessorPath } from "./temporal-accessor.mjs";
 import { stringOptionPath, factoryOptionPath } from "./temporal-string-option.mjs";
@@ -5485,8 +5486,18 @@ const modules = [
   "ObjectIntlArrayJoin", "ObjectIntlArrayValue", "ObjectIntlArrayRange", "ObjectIntlArrayCases",
   "ObjectIntlArraySequence", "ObjectIntlRequired", "Test262IntlDisplayErrorsSyntax",
   "Test262IntlDisplayErrorsRead", "Test262IntlDisplayErrorsRun", "Test262IntlDisplayErrors",
+  "Test262HashbangScriptLex", "Test262HashbangScript",
+  "Test262HashbangEval",
+  "Test262StringBoundSplitInput", "Test262StringBoundSplitBind", "Test262StringBoundSplitEval",
+  "Test262StringBoundSplitTarget", "Test262StringBoundSplitResult", "Test262StringBoundSplitObserve",
+  "Test262StringBoundSplitRun", "Test262StringBoundSplitSyntax", "Test262StringBoundSplitRead",
+  "Test262StringBoundSplit",
 ];
 const checks = [
+  "Test262StringBoundSplitAudit", "Test262StringBoundSplitBoundary",
+  "Test262StringBoundSplitOrdinary", "Test262StringBoundSplitWrong",
+  "Test262HashbangEvalTests",
+  "Test262HashbangScriptTests",
   "Test262IntlDisplayErrorsTests",
   "Test262StringBoundMatchAudit", "Test262StringBoundMatchBoundary",
   "Test262StringBoundMatchOrdinary", "Test262StringBoundMatchWrong",
@@ -8234,6 +8245,8 @@ const profiles = {
   lineBreaks: { phase: "positive", template: "LineBreaks" },
   commentBinding: { phase: "positive", template: "CommentBinding" },
   lineEval: { phase: "positive", template: "LineEval" },
+  hashbangScript: { phase: "positive", template: "HashbangScript" },
+  hashbangEval: { phase: "positive", template: "HashbangEval" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -9733,6 +9746,7 @@ const profiles = {
   stringNumberSplitPower: { phase: "positive", template: "StringNumberSplitPower" },
   stringFunctionSpan: { phase: "positive", template: "StringFunctionSpan" },
   stringBoundMatch: { phase: "positive", template: "StringBoundMatch" },
+  stringBoundSplit: { phase: "positive", template: "StringBoundSplit" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -10812,6 +10826,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/String/prototype/split/checking-by-using-eval.js","stringBoundSplit"],
   ["test/built-ins/String/prototype/match/S15.5.4.10_A1_T3.js","stringBoundMatch"],
   ["test/built-ins/String/prototype/slice/S15.5.4.13_A1_T5.js","stringFunctionSpan"],
   ["test/built-ins/String/prototype/substring/S15.5.4.15_A1_T5.js","stringFunctionSpan"],
@@ -11365,6 +11380,7 @@ export function route(row, profile) {
   assert.ok(!isDiagnostic(row.path), "diagnostic cannot receive coverage " + row.path);
   assert.ok(Object.hasOwn(profiles, profile), "unknown proof profile " + profile);
   assert.equal(row.phase, profiles[profile].phase, row.path);
+  if (profile === "hashbangScript" || hashbangScriptPaths.includes(row.path)) return validateHashbangScript(row,profile);
   if (stackAccessProfile(row.path) || profile.startsWith("stackAccess")) return validateStackAccess(row,profile);
   if (mathSumProfile(row.path) || profile.startsWith("mathSum")) return validateMathSum(row,profile);
   if (profile === "asiFlow" || profile === "asiCall" || asiProfile(row.path)) return asiMetadata(row,profile);
@@ -12210,6 +12226,9 @@ async function batch({ dir, child, src }, cases, offset, prelude) {
         statements.push(template.replace("EXPECTED", expected).replace("GRAPH", files.join(",\n  ")));
         audits.push([id + ".module"]);
       }
+    } else if (profile === "hashbangScript") {
+      statements.push(src("test262/HashbangScript.lean").replaceAll("Case0", id));
+      audits.push(theoremNames(row,offset+i,"review",profile));
     } else if (profile === "moduleErrors" || profile === "rawErrors") {
       statements.push(src("test262/" + profiles[profile].template + ".lean").replaceAll("Case0", id));
       audits.push([id + "." + row.modes[0]]);
@@ -12399,6 +12418,8 @@ function requireCallerFeature() {
 }
 
 export function observe({ row, source, profile }, harness) {
+  if (profile === "hashbangScript" || hashbangScriptPaths.includes(row.path))
+    return observeHashbangScript({row,source,profile});
   assert.ok(!concatProfile(profile) && !concatPath(row.path), "Iterator.concat needs the separate native runtime");
   assert.ok(profile !== "shadowGlobalsConfig" && row.path !== shadowConfigPath, "ShadowRealm enumeration is kernel only");
   assert.ok(profile !== "shadowGlobalsOrdinary" && row.path !== shadowOrdinaryPath, "ShadowRealm disagreement requires its isolated child");
@@ -13860,6 +13881,8 @@ export function selectorFor(kind) {
   if (kind === "lineBreaks") return "test262/SuggestScalar.lean";
   if (kind === "commentBinding") return "test262/SuggestScalar.lean";
   if (["lineEval"].includes(kind)) return "test262/SuggestScalar.lean";
+  if (kind === "hashbangScript") return "test262/SuggestScalar.lean";
+  if (["hashbangEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";
@@ -16419,6 +16442,11 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
       const dependencies = dependenciesFor(inventory, row, graphInputs[row.path], profile);
       const graph = graphSources({ row, source, dependencies });
       candidates.push(JSON.stringify([row.path, profile, row.type ?? "", JSON.stringify(graph)]));
+      continue;
+    }
+    if (hashbangScriptPaths.includes(row.path)) {
+      route(row,"hashbangScript");
+      candidates.push(JSON.stringify([row.path,"hashbangScript","",inventory.read(row)]));
       continue;
     }
     if (row.phase === "parse" && row.type === "SyntaxError" && !row.includes.length &&

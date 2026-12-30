@@ -47,6 +47,8 @@ import Test262IdentifierProps
 import Test262LineBreaks
 import Test262CommentBinding
 import Test262LineEval
+import Test262HashbangScript
+import Test262HashbangEval
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -547,6 +549,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := LineEval.lex body | none
     let p ← LineEval.parse ts
     guard (LineEval.approved p)
+    return kind
+  | ["hashbangScript"] => do
+    guard (header == "")
+    let .ok ts := HashbangScript.lex body | none
+    let p ← HashbangScript.parse ts
+    guard (HashbangScript.approved p)
+    return kind
+  | ["hashbangEval"] => do
+    guard (headerOK header)
+    let .ok ts := HashbangEval.lex body | none
+    let p ← HashbangEval.parse ts
+    guard (HashbangEval.approved p)
     return kind
   | _ => none
 

@@ -296,6 +296,8 @@ const groups = {
   ReplayLineBreaks: ["LineBreaks"],
   ReplayCommentBinding: ["CommentBinding"],
   ReplayLineEval: ["LineEval"],
+  ReplayHashbangScript: ["HashbangScript"],
+  ReplayHashbangEval: ["HashbangEval"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],
@@ -1870,6 +1872,7 @@ const groups = {
   ReplayStringNumberSplitPower: ["StringNumberSplitPower"],
   ReplayStringFunctionSpan: ["StringFunctionSpan"],
   ReplayStringBoundMatch: ["StringBoundMatch"],
+  ReplayStringBoundSplit: ["StringBoundSplit"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

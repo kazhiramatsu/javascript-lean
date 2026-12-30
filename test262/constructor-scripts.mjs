@@ -159,6 +159,7 @@ const scripts = new Map([
   ["test/built-ins/String/prototype/slice/S15.5.4.13_A1_T5.js",["stringFunctionSpan","88c5cd7873892684e25279cdd836e80df26d8239c2bcdafb0bd6f46b97463460"]],
   ["test/built-ins/String/prototype/substring/S15.5.4.15_A1_T5.js",["stringFunctionSpan","767ea009dd9b382eecc480a2b557a4768054c87e777beb0e6c77614757e27d9f"]],
   ["test/built-ins/String/prototype/match/S15.5.4.10_A1_T3.js",["stringBoundMatch","e9d6fc2985ff3da6cc1d6305b75c3948646652ee02c8054fd8fd2a2eb3f9d6eb"]],
+  ["test/built-ins/String/prototype/split/checking-by-using-eval.js",["stringBoundSplit","dcc5c2fa6cc8c382fa298298528ee4ca62cc0940f882bf429165177e6bb7489d"]],
 ]);
 
 const allowed = new Set(Array.from(scripts.values(), ([profile]) => profile));
@@ -178,7 +179,7 @@ function verifyGoalHarness(row,profile,harness) {
 }
 
 function boundGlobal(profile) {
-  return profile === "stringBoundMatch";
+  return profile === "stringBoundMatch" || profile === "stringBoundSplit";
 }
 
 const beforeBound = new Script(`
