@@ -54529,5 +54529,15 @@
     "test/intl402/Temporal/PlainYearMonth/prototype/monthCode/dangi-calendar-dates.js",
     "test/intl402/Temporal/ZonedDateTime/prototype/monthCode/chinese-calendar-dates.js",
     "test/intl402/Temporal/ZonedDateTime/prototype/monthCode/dangi-calendar-dates.js"
+  ],
+  "harnessGlobalThis": [
+    "test/harness/fnGlobalObject.js"
+  ],
+  "harnessGlobalIntrinsic": [
+    "test/harness/wellKnownIntrinsicObjects.js"
+  ],
+  "regExpRawUnits": [
+    "test/staging/sm/RegExp/unicode-class-raw.js",
+    "test/staging/sm/RegExp/unicode-raw.js"
   ]
 }

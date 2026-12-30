@@ -52,6 +52,19 @@ for (const [profile,file,digest] of [
   assert.throws(()=>route({...row,features:["Reflect"]},profile));
 });
 
+test("raw Unicode matching requires its exact source and comparison harness", () => {
+  const profile = "regExpRawUnits", path = "test/staging/sm/RegExp/unicode-raw.js";
+  const row = {path,sha256:"711c1413713492c40ae099f23ce855b585c2e32100f00b1a60790360565a13e8",
+    features:[],flags:[],includes:["compareArray.js"],harness:["assert.js","sta.js","compareArray.js"],
+    modes:["sloppy","strict"],phase:"positive",type:null};
+  route(row,profile);
+  const fake = new Map(row.harness.map(name=>[name,""]));
+  for (const changes of [{},{sha256:sha256("")},{modes:["strict"]},{includes:[]},
+    {path:path.replace("-raw","-class-raw")},{harness:["assert.js","sta.js"]}])
+    assert.throws(()=>linePlan({...row,...changes},profile,"",fake),{name:"AssertionError"});
+  assert.throws(()=>route({...row,features:["RegExp.escape"]},profile));
+});
+
 test("property probes pin the key, features, modes and ordered helpers", () => {
   const profile = "harnessProbe", path = "test/harness/propertyhelper-verifyenumerable-not-enumerable-symbol.js";
   const row = {path,sha256:"5c503fbc3e68237c1b5f6a3f3134f7c86d21c0e21dcd90c5e87586f8398b6992",

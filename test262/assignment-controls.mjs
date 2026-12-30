@@ -802,6 +802,7 @@ export function compareAssignments(harness) {
     ["StringSpaceTrim",4,3,false],
     ["RegExpNewTarget",4,3,false],
     ["RegExpRangeEval",4,3,"eval"],
+    ["RegExpRawUnits",5,3,"evalArray"],
     ["DescriptorDiagnostic",2,2,"properties"],
   ]) {
     for (const [suffix, total, valid, include = helper] of [
@@ -833,7 +834,7 @@ export function compareAssignments(harness) {
         verifyResizeHelpers({path:id, harness:helpers}, harness, compare === "viewArray");
       }
       const codeGeneration = {
-        strings: resize || ["eval","evalProperties","statementEval","emptyFunction"].includes(compare), wasm: false,
+        strings: resize || ["eval","evalArray","evalProperties","statementEval","emptyFunction"].includes(compare), wasm: false,
       };
       const ctx = asyncCall ? createContext({
         print: value => prints.push(value),
@@ -842,7 +843,7 @@ export function compareAssignments(harness) {
       const checkPrint = compare === "storePrint" ? arrayPrintHost(ctx) : undefined;
       const checkRealms = compare === "realm" ? factoryHost(ctx, 1) : undefined;
       if (compare === "async" || asyncCall) helpers.push("doneprintHandle.js");
-      if (compare === "true" || compare === "emptyFunction") helpers.push("compareArray.js");
+      if (compare === "true" || compare === "evalArray" || compare === "emptyFunction") helpers.push("compareArray.js");
       if (compare === "regexp") helpers.push("regExpUtils.js");
       if (compare === "iteratorPair") helpers.push("compareArray.js", "compareIterator.js");
       if (compare === "iterator") helpers.push("compareArray.js", "compareIterator.js", "regExpUtils.js");

@@ -6440,8 +6440,15 @@ const modules = [
   "Test262TemporalLunarPairInterpret", "Test262TemporalLunarPairArray",
   "Test262TemporalLunarPairFactory", "Test262TemporalLunarPairCalls",
   "Test262TemporalLunarPairRun", "Test262TemporalLunarPairFragments", "Test262TemporalLunarPair",
+  "Test262HarnessGlobalLookup", "Test262HarnessGlobalRun", "Test262HarnessGlobal",
+  "ObjectRegExpUnitParts", "Test262RegExpUnitSequence", "Test262RegExpRawUnitsCompile",
+  "Test262RegExpRawUnitsSource", "Test262RegExpRawUnitsRun", "Test262RegExpRawUnitsProgram",
+  "Test262RegExpRawUnitsRead", "Test262RegExpRawUnits", "Test262RegExpRawUnitsCuts",
 ];
 const checks = [
+  "Test262RegExpRawUnitsAudit", "Test262RegExpRawUnitsBoundary", "Test262RegExpRawUnitsOrdinary",
+  "Test262RegExpRawUnitsWrong",
+  "Test262HarnessGlobalTests",
   "Test262TemporalLunarPairTests",
   "Test262IntlGroupingTests",
   "Test262HarnessConstructTests",
@@ -9670,6 +9677,8 @@ const profiles = {
   harnessDates: { phase: "positive", template: "HarnessDates", includes: ["dateConstants.js"] },
   harnessRelative: { phase: "positive", template: "HarnessRelative", includes: ["assertRelativeDateMs.js"] },
   harnessConstruct: { phase: "positive", template: "HarnessConstruct", includes: ["isConstructor.js"] },
+  harnessGlobalThis: { phase: "positive", template: "HarnessGlobalThis", includes: ["fnGlobalObject.js"] },
+  harnessGlobalIntrinsic: { phase: "positive", template: "HarnessGlobalIntrinsic", includes: ["wellKnownIntrinsicObjects.js"] },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -11394,6 +11403,7 @@ const profiles = {
   stringSpaceTrim: { phase: "positive", template: "StringSpaceTrim" },
   regExpNewTarget: { phase: "positive", template: "RegExpNewTarget" },
   regExpRangeEval: { phase: "positive", template: "RegExpRangeEval" },
+  regExpRawUnits: { phase: "positive", template: "RegExpRawUnits", includes: ["compareArray.js"] },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   tailPositionStrict: { phase: "positive", template: "TailPositionStrict", includes: ["tcoHelper.js"] },
@@ -13119,6 +13129,8 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/staging/sm/RegExp/unicode-class-raw.js","regExpRawUnits"],
+  ["test/staging/sm/RegExp/unicode-raw.js","regExpRawUnits"],
   ["test/staging/sm/RegExp/unicode-class-range.js","regExpRangeEval"],
   ["test/staging/sm/RegExp/constructor-ordering-2.js","regExpNewTarget"],
   ["test/staging/sm/String/string-space-trim.js","stringSpaceTrim"],
@@ -13787,6 +13799,7 @@ const integrityTargets = new Map([
 ]);
 const integrityProfiles = new Set(integrityTargets.values());
 const patternFeatures = new Map([
+  ["regExpRawUnits",[]],
   ["regExpRangeEval",[]],
   ["regExpNewTarget",[]],
   ["stringSpaceTrim",[]],
@@ -15252,7 +15265,7 @@ export function observe({ row, source, profile }, harness) {
     statementMetadata(row,profile);
     assert.equal(sha256(source),row.sha256,row.path);
   }
-  const regExpEval = ["regExpLine","regExpNameEval","regExpLineTable","regExpRangeEval"].includes(profile) ? linePlan(row,profile,source,harness)
+  const regExpEval = ["regExpLine","regExpNameEval","regExpLineTable","regExpRangeEval","regExpRawUnits"].includes(profile) ? linePlan(row,profile,source,harness)
     : quotationProfile(profile) ? quotationPlan(row,profile,source,harness) : null;
   const loop = forOfProfile(profile) ? forOfPlan(row,source,profile,harness) : null;
   const lookahead = profile === "usingLookaheadDraft" ? usingLookaheadDraftPlan(row,source) : null;
@@ -17043,6 +17056,7 @@ export function selectorFor(kind) {
   if (kind === "harnessDates") return "test262/SuggestScalar.lean";
   if (kind === "harnessRelative") return "test262/SuggestScalar.lean";
   if (kind === "harnessConstruct") return "test262/SuggestScalar.lean";
+  if (["harnessGlobalThis","harnessGlobalIntrinsic"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";
