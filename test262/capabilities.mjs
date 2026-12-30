@@ -439,6 +439,22 @@ const source = `
     const calls = { source:await importCalls("source"), defer:await importCalls("defer"), wasm:await sourceObject(), abstract:abstractSource(), graph:await sourceGraph() };
     console.log(JSON.stringify({
     usingWrites,
+    pluralMath:new Script(\`(() => {
+      const plain = new Intl.PluralRules("en");
+      const ceil = new Intl.PluralRules("en",{roundingMode:"ceil",maximumFractionDigits:0});
+      function observe(fn) {
+        try { return {value:fn()}; }
+        catch (error) { return {error:error.name,message:error.message}; }
+      }
+      return {
+        bigint:observe(() => plain.select(1n)),
+        range:observe(() => plain.selectRange(1n,2n)),
+        decimal:observe(() => ceil.select("1.0000000000000001")),
+        number:observe(() => ceil.select(1.0000000000000001)),
+        decimalRange:observe(() => ceil.selectRange("0.9999999999999999","1.0000000000000001")),
+        resolved:ceil.resolvedOptions()
+      };
+    })()\`).runInContext(context),
     legacySetterText:new Script(\`["$1","lastMatch","lastParen","leftContext","rightContext"].map(key => {
       const desc = Object.getOwnPropertyDescriptor(RegExp,key);
       return {key, source:desc && typeof desc.set === "function" ? String(desc.set) : null};
