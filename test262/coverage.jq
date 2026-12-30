@@ -1040,6 +1040,7 @@ def regularExpressionsAndScopes:
   and .profiles.identifierWalk.files >= 5 and .profiles.identifierWalk.variants == 2 * .profiles.identifierWalk.files
   and .profiles.identifierWalkSloppy.files >= 5 and .profiles.identifierWalkSloppy.variants == .profiles.identifierWalkSloppy.files
   and .profiles.identifierRead.files >= 2 and .profiles.identifierRead.variants == 2 * .profiles.identifierRead.files
+  and .profiles.callTarget.files >= 8 and .profiles.callTarget.variants == 2 * .profiles.callTarget.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -1214,6 +1215,8 @@ def functionsAndEnvironments:
   and .profiles.intlSupportedEmptyArray.files >= 2 and .profiles.intlSupportedEmptyArray.variants == 2 * .profiles.intlSupportedEmptyArray.files
   and .profiles.intlRelative.files >= 6 and .profiles.intlRelative.variants == 2 * .profiles.intlRelative.files
   and .profiles.intlRelativeMatch.files >= 4 and .profiles.intlRelativeMatch.variants == 2 * .profiles.intlRelativeMatch.files
+  and .profiles.intlCanonical.files >= 1 and .profiles.intlCanonical.variants == 2 * .profiles.intlCanonical.files
+  and .profiles.intlCanonicalArray.files >= 3 and .profiles.intlCanonicalArray.variants == 2 * .profiles.intlCanonicalArray.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files
