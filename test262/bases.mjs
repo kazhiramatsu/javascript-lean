@@ -253,6 +253,7 @@ const groups = {
   ReplayShadowGate: ["ShadowGate","ShadowGateCtor"],
   ReplayPromiseDictionaryTypes: ["PromiseDictionaryTypes"],
   ReplayShadowEval: ["ShadowEval","ShadowEvalOther"],
+  ReplayPromiseDictionaryElements: ["PromiseDictionaryElements"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],
@@ -1804,6 +1805,7 @@ const groups = {
   ReplayStringRawGetter: ["StringRawGetter"],
   ReplayStringRawTag: ["StringRawTag"],
   ReplayStringPatternPair: ["StringPatternPair"],
+  ReplayStringPatternDirect: ["StringPatternDirect"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

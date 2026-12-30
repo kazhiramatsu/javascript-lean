@@ -2,6 +2,7 @@ import Test262PromiseDictionarySurface
 import Test262PromiseDictionaryGate
 import Test262PromiseDictionaryAbrupt
 import Test262PromiseDictionaryTypes
+import Test262PromiseDictionaryElements
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -52,6 +53,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := PromiseDictionaryTypes.lexAll body | none
     let xs ← PromiseDictionaryTypes.parse ts
     guard (PromiseDictionaryTypes.verify xs)
+    return kind
+  | ["promiseDictionaryElements"] => do
+    guard (headerOK header)
+    let .ok ts := PromiseDictionaryElements.lexAll body | none
+    let xs ← PromiseDictionaryElements.parse ts
+    guard (PromiseDictionaryElements.verify xs)
     return kind
   | _ => none
 

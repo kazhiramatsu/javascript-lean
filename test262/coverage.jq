@@ -119,7 +119,10 @@ def summaryAndTools:
     if (.profile | startswith("proxyWith")) then .modes == ["sloppy"] else true end)
   and ([.differences.proofs[] | select(.profile == "throwType")] | length) == 2
   and ([.differences.proofs[] | select(.profile == "throwTypeHelper")] | length) == 2
-  and .summary.unobserved.files == 152 and .summary.unobserved.variants == 304
+  and .summary.unobserved.files == 154 and .summary.unobserved.variants == 308
+  and ([.kernelOnly.proofs[] | select(.profile == "promiseDictionaryElements" and (.audit | length) == 1
+    and .modes == ["sloppy","strict"]) | .path] | sort) ==
+    ["test/built-ins/Promise/allKeyed/resolve-element-function-properties.js","test/built-ins/Promise/allSettledKeyed/element-function-properties.js"]
   and ([.kernelOnly.proofs[] | select(.profile == "promiseDictionaryTypes" and (.audit | length) == 1
     and .modes == ["sloppy","strict"]) | .path] | sort) ==
     ["test/built-ins/Promise/allKeyed/arg-not-object-reject-bigint.js","test/built-ins/Promise/allKeyed/arg-not-object-reject.js","test/built-ins/Promise/allKeyed/invoke-then-not-callable-reject.js","test/built-ins/Promise/allKeyed/resolve-missing-reject-with-typeerror.js","test/built-ins/Promise/allKeyed/resolve-not-callable-reject-with-typeerror.js","test/built-ins/Promise/allSettledKeyed/arg-not-object-reject-bigint.js","test/built-ins/Promise/allSettledKeyed/arg-not-object-reject.js","test/built-ins/Promise/allSettledKeyed/invoke-then-not-callable-reject.js","test/built-ins/Promise/allSettledKeyed/resolve-missing-reject-with-typeerror.js","test/built-ins/Promise/allSettledKeyed/resolve-not-callable-reject-with-typeerror.js"]
@@ -1423,6 +1426,7 @@ def callbacksAndDescriptors:
   and .profiles.stringRawGetter.files >= 3 and .profiles.stringRawGetter.variants == 2 * .profiles.stringRawGetter.files
   and .profiles.stringRawTag.files >= 4 and .profiles.stringRawTag.variants == 2 * .profiles.stringRawTag.files
   and .profiles.stringPatternPair.files >= 5 and .profiles.stringPatternPair.variants == 2 * .profiles.stringPatternPair.files
+  and .profiles.stringPatternDirect.files >= 6 and .profiles.stringPatternDirect.variants == 2 * .profiles.stringPatternDirect.files
   and .profiles.descriptorFlow.files >= 18 and .profiles.descriptorFlow.variants == 2 * .profiles.descriptorFlow.files
   and .profiles.descriptorFlowHelper.files >= 14 and .profiles.descriptorFlowHelper.variants == 2 * .profiles.descriptorFlowHelper.files
   and .profiles.statementPair.files >= 32 and .profiles.statementPair.variants == 2 * .profiles.statementPair.files
@@ -2807,7 +2811,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 13027 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 13041 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1
