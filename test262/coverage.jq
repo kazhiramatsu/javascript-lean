@@ -913,6 +913,7 @@ def classesAndIterators:
   and .profiles.temporalMonthReference.files >= 4 and .profiles.temporalMonthReference.variants == 2 * .profiles.temporalMonthReference.files
   and .profiles.temporalMonthCap.files >= 16 and .profiles.temporalMonthCap.variants == 2 * .profiles.temporalMonthCap.files
   and .profiles.temporalMonthExclusion.files >= 5 and .profiles.temporalMonthExclusion.variants == 2 * .profiles.temporalMonthExclusion.files
+  and .profiles.temporalEraValidation.files >= 16 and .profiles.temporalEraValidation.variants == 2 * .profiles.temporalEraValidation.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
   and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
   and .profiles.temporalPrecisionHelper.files >= 111 and .profiles.temporalPrecisionHelper.variants == 2 * .profiles.temporalPrecisionHelper.files
@@ -1291,6 +1292,8 @@ def regularExpressionsAndScopes:
   and .profiles.smShell.files >= 3 and .profiles.smShell.variants == 2 * .profiles.smShell.files
   and .profiles.smPoison.files >= 1 and .profiles.smPoison.variants == 2 * .profiles.smPoison.files
   and .profiles.smDispatch.files >= 1 and .profiles.smDispatch.variants == 2 * .profiles.smDispatch.files
+  and .profiles.smNonObject.files >= 2 and .profiles.smNonObject.variants == 2 * .profiles.smNonObject.files
+  and .profiles.smBreak.files >= 1 and .profiles.smBreak.variants == 2 * .profiles.smBreak.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files

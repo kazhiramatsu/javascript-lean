@@ -53,6 +53,7 @@ import Test262TemporalMonthBound
 import Test262TemporalMonthReference
 import Test262TemporalMonthCap
 import Test262TemporalMonthExclusion
+import Test262TemporalEraValidation
 import Test262TemporalPrecision
 import Lean.Data.Json
 
@@ -444,6 +445,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TemporalMonthExclusion.lexAll body | none
     let p ← TemporalMonthExclusion.parse ts
     guard (TemporalMonthExclusion.check p)
+    return kind
+  | ["temporalEraValidation"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalEraValidation.lexAll body | none
+    let p ← TemporalEraValidation.parse ts
+    guard (TemporalEraValidation.check p)
     return kind
   | ["temporalPrecision"] => do
     guard (headerOK header)
