@@ -5937,8 +5937,19 @@ const modules = [
   "Test262IntlDigitCoercionSyntax", "Test262IntlDigitCoercionRead",
   "Test262IntlDigitCoercionObserve", "Test262IntlDigitCoercionOutcome",
   "Test262IntlDigitCoercionRun", "Test262IntlDigitCoercion",
+  "ObjectRegExpReload", "ObjectRegExpReloadDispatch", "Test262RegExpLiveCursorRealm",
+  "Test262RegExpLiveCursorHook", "Test262RegExpLiveCursorConversion", "Test262RegExpLiveCursorMatch",
+  "Test262RegExpLiveCursorReplace", "Test262RegExpLiveCursorCall", "Test262RegExpLiveCursorRow",
+  "Test262RegExpLiveCursorRun", "Test262RegExpLiveCursorReader", "Test262RegExpLiveCursorRead",
+  "Test262RegExpLiveCursor",
+  "Test262AdditionPrimitiveStore", "Test262AdditionPrimitiveOps", "Test262AdditionPrimitiveLaws",
+  "Test262AdditionPrimitiveProgram", "Test262AdditionPrimitiveRead",
+  "Test262AdditionPrimitivePayload", "Test262AdditionPrimitive",
 ];
 const checks = [
+  "Test262AdditionPrimitiveTests",
+  "Test262RegExpLiveCursorAudit", "Test262RegExpLiveCursorBoundary",
+  "Test262RegExpLiveCursorOrdinary", "Test262RegExpLiveCursorWrong",
   "Test262IntlDigitCoercionTests",
   "Test262TemporalDurationTablesTests",
   "Test262RelationalEffectsTests",
@@ -8912,6 +8923,7 @@ const profiles = {
   annexEscapeSurfaceProperty: { phase: "positive", template: "AnnexEscapeSurfaceProperty", includes: ["propertyHelper.js"] },
   annexEscapeHooks: { phase: "positive", template: "AnnexEscapeHooks" },
   relationalEffects: { phase: "positive", template: "RelationalEffects" },
+  additionPrimitive: { phase: "positive", template: "AdditionPrimitive" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -10523,6 +10535,7 @@ const profiles = {
   regExpFrozen: { phase: "positive", template: "RegExpFrozen" },
   regExpIndexCounter: { phase: "positive", template: "RegExpIndexCounter" },
   regExpCompileCommit: { phase: "positive", template: "RegExpCompileCommit" },
+  regExpLiveCursor: { phase: "positive", template: "RegExpLiveCursor" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   tailPositionStrict: { phase: "positive", template: "TailPositionStrict", includes: ["tcoHelper.js"] },
@@ -11950,6 +11963,8 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/staging/sm/RegExp/match-local-tolength-recompilation.js","regExpLiveCursor"],
+  ["test/staging/sm/RegExp/replace-local-tolength-recompilation.js","regExpLiveCursor"],
   ["test/staging/sm/RegExp/compile-lastIndex.js","regExpCompileCommit"],
   ["test/staging/sm/RegExp/exec-lastIndex-ToInteger.js","regExpIndexCounter"],
   ["test/staging/sm/RegExp/lastIndex-nonwritable.js","regExpFrozen"],
@@ -12562,6 +12577,7 @@ const integrityTargets = new Map([
 ]);
 const integrityProfiles = new Set(integrityTargets.values());
 const patternFeatures = new Map([
+  ["regExpLiveCursor",[]],
   ["regExpCompileCommit",[]],
   ["regExpIndexCounter",[]],
   ["regExpFrozen",[]],
@@ -15348,6 +15364,7 @@ export function selectorFor(kind) {
   if (kind === "tailPositionStrict") return "test262/SuggestScalar.lean";
   if (kind === "annexEscapeHooks") return "test262/SuggestScalar.lean";
   if (kind === "relationalEffects") return "test262/SuggestScalar.lean";
+  if (kind === "additionPrimitive") return "test262/SuggestScalar.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";

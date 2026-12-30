@@ -53579,5 +53579,16 @@
   "intlDigitCoercion": [
     "test/intl402/NumberFormat/constructor-roundingIncrement.js",
     "test/intl402/NumberFormat/constructor-trailingZeroDisplay.js"
+  ],
+  "regExpLiveCursor": [
+    "test/staging/sm/RegExp/match-local-tolength-recompilation.js",
+    "test/staging/sm/RegExp/replace-local-tolength-recompilation.js"
+  ],
+  "additionPrimitive": [
+    "test/language/expressions/addition/coerce-symbol-to-prim-err.js",
+    "test/language/expressions/addition/coerce-symbol-to-prim-invocation.js",
+    "test/language/expressions/addition/coerce-symbol-to-prim-return-obj.js",
+    "test/language/expressions/addition/coerce-symbol-to-prim-return-prim.js",
+    "test/language/expressions/addition/get-symbol-to-prim-err.js"
   ]
 }
