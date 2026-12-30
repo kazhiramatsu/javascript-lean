@@ -55038,5 +55038,6 @@
   "smStrictControl": [
     "test/staging/sm/strict/11.4.1.js",
     "test/staging/sm/strict/12.10.1.js"
-  ]
+  ],
+  "intlDurationSplit": []
 }

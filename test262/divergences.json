@@ -1705,6 +1705,15 @@
       ]
     },
     {
+      "profile": "intlDurationSplit",
+      "phase": "positive",
+      "expected": null,
+      "observed": "RangeError",
+      "files": [
+        "test/intl402/DurationFormat/prototype/format/duration-out-of-range-3.js"
+      ]
+    },
+    {
       "profile": "intlDateOffsetDifference",
       "phase": "positive",
       "expected": null,
