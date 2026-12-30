@@ -84,6 +84,7 @@ import Test262SimpleFormalEval
 import Test262ImmediateCalls
 import Test262ScriptReceiver
 import Test262AnnexEscape
+import Test262AnnexEscapeScalar
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -884,6 +885,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := AnnexEscape.lex body | none
     let p ← AnnexEscape.parse ts
     guard (AnnexEscape.approved p)
+    return kind
+  | ["annexEscapeScalar"] => do
+    guard (headerOK header)
+    let .ok ts := AnnexEscapeScalar.lex body | none
+    let p ← AnnexEscapeScalar.parse ts
+    guard (AnnexEscapeScalar.approved p)
     return kind
   | _ => none
 

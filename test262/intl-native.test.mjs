@@ -6,6 +6,32 @@ import { noDiagnostic } from "./inventory.mjs";
 import { intlResultOrderPath, intlVariantsPath, kernelLocale, intlLocalePath, intlPluralPath, intlPluralOrderPath, intlOptionRoute } from "./intl-native.mjs";
 import targets from "./targets.json" with { type:"json" };
 
+test("locale support premises are counted only for complete paired observations", () => {
+  const files = new Map(), receipts = [];
+  for (const [path,profile,sha256] of [
+    ["test/intl402/PluralRules/supportedLocalesOf/main.js","intlAvailable",
+      "ddd5e1ff0d02c637da4af67cf47dabf32824f8f58582506d5cd40a0f148b2036"],
+    ["test/intl402/default-locale-is-supported.js","intlAvailableHelper",
+      "e75270b02d25cba9a8eaa0d7949a1634772f301712ac572dbdbee1f99f53b94a"],
+  ]) {
+    const includes = profile === "intlAvailableHelper" ? ["testIntl.js"] : [];
+    const row = {path,sha256,flags:[],features:[],includes,harness:["assert.js","sta.js",...includes],
+      phase:"positive",type:null,modes:["sloppy","strict"]};
+    route(row,profile);
+    files.set(path,row);
+    receipts.push({path,profile,sha256,modes:row.modes});
+  }
+  const inventory = {files, read:()=>"/*---*/0;"};
+  assert.deepEqual(coverage(inventory,receipts).summary.localeAvailability,{files:2,variants:4});
+  assert.deepEqual(coverage(inventory,receipts.slice(1)).summary.localeAvailability,{files:1,variants:2});
+  const [one] = receipts;
+  assert.throws(()=>coverage(inventory,[{...one,profile:"intlAvailableHelper"}]));
+  assert.throws(()=>coverage(inventory,[{...one,profile:"intlSupportedDefault"}]));
+  assert.throws(()=>coverage(inventory,[{...one,modes:["strict"]}]));
+  assert.throws(()=>coverage(inventory,[],[one]));
+  assert.throws(()=>coverage(inventory,[],[],[one]));
+});
+
 test("Intl option reads are tied to the selected runtime and source", () => {
   for (const [path,features,sha256] of [
     [intlResultOrderPath,["Intl.NumberFormat-unified"],"4a1fdc7882dc039108fdf5c45ed8bed9ab0b78cf5ac58c56b91dd4b29ac1ca58"],

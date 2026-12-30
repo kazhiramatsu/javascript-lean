@@ -53464,5 +53464,28 @@
     "test/built-ins/Temporal/PlainMonthDay/prototype/toPlainDate/order-of-operations.js",
     "test/built-ins/Temporal/PlainYearMonth/prototype/toPlainDate/order-of-operations.js",
     "test/built-ins/Temporal/ZonedDateTime/prototype/withPlainTime/order-of-operations.js"
+  ],
+  "intlAvailable": [
+    "test/intl402/Collator/supportedLocalesOf/basic.js",
+    "test/intl402/DateTimeFormat/supportedLocalesOf/basic.js",
+    "test/intl402/DurationFormat/supportedLocalesOf/basic.js",
+    "test/intl402/ListFormat/constructor/supportedLocalesOf/basic.js",
+    "test/intl402/NumberFormat/supportedLocalesOf/basic.js",
+    "test/intl402/PluralRules/supportedLocalesOf/main.js",
+    "test/intl402/RelativeTimeFormat/constructor/supportedLocalesOf/basic.js",
+    "test/intl402/Segmenter/constructor/supportedLocalesOf/basic.js"
+  ],
+  "intlAvailableHelper": [
+    "test/intl402/default-locale-is-supported.js",
+    "test/intl402/supportedLocalesOf-default-locale-and-zxx-locale.js"
+  ],
+  "regExpExecIdentity": [
+    "test/staging/sm/RegExp/RegExpExec-return.js"
+  ],
+  "annexEscapeScalar": [
+    "test/annexB/built-ins/escape/argument_bigint.js",
+    "test/annexB/built-ins/escape/argument_types.js",
+    "test/annexB/built-ins/unescape/argument_bigint.js",
+    "test/annexB/built-ins/unescape/argument_types.js"
   ]
 }

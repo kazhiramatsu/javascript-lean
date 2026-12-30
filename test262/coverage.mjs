@@ -7,6 +7,7 @@ import { exportConflict, validateExport } from "./source-native.mjs";
 import { queueCoverage } from "./queue-proofs.mjs";
 import { classLabelDifferences, validateClassLabelDifference } from "./class-labels.mjs";
 import { globalBridgeDifferencePaths, validateGlobalBridgeDifference } from "./global-bridge-difference.mjs";
+import { availabilityMetadata, availabilityProfile } from "./intl-available.mjs";
 import { emojiMetadata, emojiProfile } from "./emoji-sets.mjs";
 import { fallbackRealm, intlFallbackMetadata } from "./intl-fallback.mjs";
 import { repeatedMonth, validateRepeatedMonth } from "./temporal-repeated-month.mjs";
@@ -233,6 +234,10 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     assert.ok(!byPath.has(proof.path), "duplicate proof " + proof.path);
     const row = inventory.files.get(proof.path);
     assert.ok(row, "foreign proof " + proof.path);
+    if (availabilityProfile(row.path) || ["intlAvailable","intlAvailableHelper"].includes(proof.profile)) {
+      availabilityMetadata(row,proof.profile);
+      assert.ok(proofs.includes(proof),"locale support requires both engine observations " + row.path);
+    }
     if (emojiProfile(row.path) || ["emojiSets","emojiSetsNew"].includes(proof.profile)) emojiMetadata(row,proof.profile);
     if (concatProfile(proof.profile) || concatPath(row.path)) concatMetadata(row,proof.profile);
     if (shadowFeature(proof.profile) || shadowRealmProfile(row.path)) shadowRealmMetadata(row,proof.profile);
@@ -341,6 +346,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
   const shadowRealm = { node:shadowNode, flag:shadowFlag, files:0, observations:0 };
   const immutable = { node:immutableNode, flag:immutableFlag, files:0, observations:0 };
   const emoji17 = { node:temporalNode, files:0, observations:0 };
+  const localeAvailability = {files:0,variants:0};
   const intlPlural = { node:temporalNode, files:0, observations:0 };
   const upsert = { node:temporalNode, files:0, observations:0 };
   const temporal = { node:temporalNode, files:0, observations:0 };
@@ -364,6 +370,10 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     if (proof?.profile === "emojiSetsNew") {
       emoji17.files++;
       emoji17.observations += row.modes.length;
+    }
+    if (proof && availabilityProfile(row.path)) {
+      localeAvailability.files++;
+      localeAvailability.variants += row.modes.length;
     }
     if (proof && intlPluralProfile(proof.profile)) {
       intlPlural.files++;
@@ -410,7 +420,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     [path, sha256, profile, modes, ...(dependencies ?? [])]).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)));
   const summary = { revision: pin.revision, digest, fixtures: inventory.fixtures,
     queue: queueCoverage(proofs,diagnostics),
-    helpers: inventory.helpers, totals, sections, phases, modes, moduleOutcomes, asyncVariants, temporal, emoji17, intlPlural, upsert, immutable, shadowRealm, iteratorConcat, pending, divergences, unobserved, findings, kernel };
+    helpers: inventory.helpers, totals, sections, phases, modes, moduleOutcomes, asyncVariants, temporal, emoji17, intlPlural, localeAvailability, upsert, immutable, shadowRealm, iteratorConcat, pending, divergences, unobserved, findings, kernel };
   return { summary, rows };
 }
 

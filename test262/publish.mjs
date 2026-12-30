@@ -161,6 +161,12 @@ export function markdown(summary, series, pages) {
     "The [pinned suite](" + root + ") includes staging and Intl402. " +
       format(fixtures) + " fixtures are dependencies. Node observations do not earn proof credit. " +
       "See the [proof boundary and reproduction steps](../../test262/README.md) for the supported semantics.", "",
+    ...(summary.localeAvailability?.files ? [
+      "Within these totals, **" + format(summary.localeAvailability.files) + " files** (" +
+      format(summary.localeAvailability.variants) + " variants) on `supportedLocalesOf` require " +
+      "[measured locale availability](../../test262/README.md#locale-availability). " +
+      "The proofs derive filtering from the support of individual tags. The host supplies the locale data.", "",
+    ] : []),
     ...([summary.temporal,summary.emoji17,summary.intlPlural,summary.upsert,summary.iteratorConcat,summary.immutable,summary.shadowRealm].some(s => s?.files) ? [
       "The totals combine several specification editions. The following profiles use a separate " +
       "native runtime. Other credited files use Node.js v25.2.1.", "",
