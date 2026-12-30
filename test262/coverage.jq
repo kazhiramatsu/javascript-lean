@@ -1594,6 +1594,7 @@ def regularExpressionsAndScopes:
   and .profiles.smSuperProxyChain.files >= 1 and .profiles.smSuperProxyChain.variants == 2 * .profiles.smSuperProxyChain.files
   and .profiles.smClassMembers.files >= 2 and .profiles.smClassMembers.variants == 2 * .profiles.smClassMembers.files
   and .profiles.smClassConstruct.files >= 2 and .profiles.smClassConstruct.variants == 2 * .profiles.smClassConstruct.files
+  and .profiles.smClassOverwrite.files >= 1 and .profiles.smClassOverwrite.variants == 2 * .profiles.smClassOverwrite.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -3443,7 +3444,7 @@ def arraysAndModules:
 
 def diagnosticTotals:
   .summary.pending["Proposal difference"] == 139
-  and .summary.pending["Implementation-defined rendering"] == 28
+  and .summary.pending["Implementation-defined rendering"] == 30
   and .summary.pending["Switch completion"] == 2
   and .summary.pending["Global binding"] == 2
   and .summary.pending["Declaration completion"] == 32

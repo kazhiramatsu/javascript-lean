@@ -56167,5 +56167,8 @@
     "test/intl402/Collator/legacy-regexp-statics-not-modified.js",
     "test/intl402/DateTimeFormat/legacy-regexp-statics-not-modified.js",
     "test/intl402/NumberFormat/legacy-regexp-statics-not-modified.js"
+  ],
+  "smClassOverwrite": [
+    "test/staging/sm/class/methodOverwrites.js"
   ]
 }

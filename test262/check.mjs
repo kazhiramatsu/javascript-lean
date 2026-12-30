@@ -7432,8 +7432,12 @@ const modules = [
   "ObjectIntlLegacyMatchState", "ObjectIntlLegacyMatchArgs", "ObjectIntlLegacyMatchSnapshot",
   "ObjectIntlLegacyMatchCall", "Test262IntlLegacyMatchPattern", "Test262IntlLegacyMatchRead",
   "Test262IntlLegacyMatchRun", "Test262IntlLegacyMatch",
+  "Test262SmClassOverwriteSyntax", "Test262SmClassOverwriteRead", "Test262SmClassOverwriteClass",
+  "Test262SmClassOverwriteCode", "Test262SmClassOverwriteStep", "Test262SmClassOverwriteDispatch",
+  "Test262SmClassOverwrite",
 ];
 const checks = [
+  "Test262SmClassOverwriteTests",
   "Test262IntlLegacyMatchTests",
   "Test262SmClassConstructTests",
   "Test262StringLocaleUnitsAudit", "Test262StringLocaleUnitsOrdinary",
@@ -11131,6 +11135,7 @@ const profiles = {
   smSuperProxyChain: { phase: "positive", template: "SmSuperProxyChain" },
   smClassMembers: { phase: "positive", template: "SmClassMembers" },
   smClassConstruct: { phase: "positive", template: "SmClassConstruct" },
+  smClassOverwrite: { phase: "positive", template: "SmClassOverwrite" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -20006,6 +20011,7 @@ export function selectorFor(kind) {
   if (kind === "smSuperProxyChain") return "test262/SuggestSm.lean";
   if (kind === "smClassMembers") return "test262/SuggestSm.lean";
   if (kind === "smClassConstruct") return "test262/SuggestSm.lean";
+  if (kind === "smClassOverwrite") return "test262/SuggestSm.lean";
   if (kind === "smClassEval") return "test262/SuggestSm.lean";
   if (kind === "smClassArrow") return "test262/SuggestSm.lean";
   if (kind === "smClassStash") return "test262/SuggestSm.lean";
