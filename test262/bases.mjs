@@ -188,6 +188,7 @@ const groups = {
   ReplayIntlLocaleLength: ["IntlLocaleLength","IntlLocaleLengthArray"],
   ReplayIntlResultOrder: ["IntlResultOrder","IntlResultOrderExtensions","IntlResultOrderMatched","IntlResultOrderNotation"],
   ReplayIntlRangeErrors: ["IntlRangeErrors"],
+  ReplayIntlReceiverCalls: ["IntlReceiverCalls"],
   ReplayIntl: ["IntlBound", "IntlBuiltinHelper", "IntlParent", "IntlBuiltin", "IntlBrand", "IntlGetter", "IntlSurface", "IntlProperty"],
   ReplayTemporalNow: ["TemporalClock", "TemporalRegion", "TemporalOverride", "TemporalZoneWrong", "TemporalZone", "TemporalNow"],
   ReplayTemporalDay: ["TemporalDay"],
@@ -366,6 +367,7 @@ const groups = {
   ReplayClassPoison: ["ClassPoison"],
   ReplayClassLabels: ["ClassLabels"],
   ReplayClassCaptureArgs: ["ClassCaptureArgs"],
+  ReplayClassForwardArgs: ["ClassForwardArgs"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],
@@ -1966,6 +1968,7 @@ const groups = {
   ReplayRegExpFoldMatrix: ["RegExpFoldMatrix"],
   ReplayRegExpFoldIntervals: ["RegExpFoldIntervals"],
   ReplayRegExpCaseProbe: ["RegExpCaseProbe"],
+  ReplayRegExpCaseTable: ["RegExpCaseTable"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

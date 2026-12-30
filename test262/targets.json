@@ -53314,5 +53314,27 @@
   "classCaptureArgs": [
     "test/language/statements/class/static-init-arguments-functions.js",
     "test/language/statements/class/static-init-arguments-methods.js"
+  ],
+  "regExpCaseTable": [
+    "test/staging/sm/RegExp/ignoreCase-multiple.js"
+  ],
+  "classForwardArgs": [
+    "test/language/statements/class/arguments/access.js"
+  ],
+  "intlReceiverCalls": [
+    "test/intl402/Collator/prototype/this-value-collator-prototype.js",
+    "test/intl402/Collator/prototype/this-value-not-collator.js",
+    "test/intl402/DateTimeFormat/prototype/formatRange/this-is-not-object-throws.js",
+    "test/intl402/DateTimeFormat/prototype/formatRangeToParts/this-is-not-object-throws.js",
+    "test/intl402/DateTimeFormat/prototype/formatToParts/this-has-not-internal-throws.js",
+    "test/intl402/DateTimeFormat/prototype/formatToParts/this-is-not-object-throws.js",
+    "test/intl402/DateTimeFormat/prototype/this-value-datetimeformat-prototype.js",
+    "test/intl402/DateTimeFormat/prototype/this-value-not-datetimeformat.js",
+    "test/intl402/DisplayNames/prototype/resolvedOptions/this-not-object-throws.js",
+    "test/intl402/DisplayNames/prototype/resolvedOptions/this-object-lacks-internal-throws.js",
+    "test/intl402/NumberFormat/prototype/format/this-value-not-numberformat.js",
+    "test/intl402/NumberFormat/prototype/formatToParts/this-value-not-numberformat.js",
+    "test/intl402/NumberFormat/prototype/resolvedOptions/this-value-not-numberformat.js",
+    "test/intl402/NumberFormat/prototype/this-value-numberformat-prototype.js"
   ]
 }
