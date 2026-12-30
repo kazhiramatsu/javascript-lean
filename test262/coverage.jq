@@ -1017,6 +1017,8 @@ def regularExpressionsAndScopes:
   and .profiles.hashbangScript.files >= 5 and .profiles.hashbangScript.variants == .profiles.hashbangScript.files
   and .profiles.hashbangEval.files >= 3 and .profiles.hashbangEval.variants == 2 * .profiles.hashbangEval.files
   and .profiles.hashbangFunction.files >= 1 and .profiles.hashbangFunction.variants == 2 * .profiles.hashbangFunction.files
+  and .profiles.commentUnits.files >= 1 and .profiles.commentUnits.variants == 2 * .profiles.commentUnits.files
+  and .profiles.commentUnitsHex.files >= 1 and .profiles.commentUnitsHex.variants == 2 * .profiles.commentUnitsHex.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -1182,6 +1184,7 @@ def functionsAndEnvironments:
   and .profiles.intlDisplay.files >= 6 and .profiles.intlDisplay.variants == 2 * .profiles.intlDisplay.files
   and .profiles.intlResolved.files >= 5 and .profiles.intlResolved.variants == 2 * .profiles.intlResolved.files
   and .profiles.intlDisplayErrors.files >= 5 and .profiles.intlDisplayErrors.variants == 2 * .profiles.intlDisplayErrors.files
+  and .profiles.intlLocaleErrors.files >= 8 and .profiles.intlLocaleErrors.variants == 2 * .profiles.intlLocaleErrors.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files

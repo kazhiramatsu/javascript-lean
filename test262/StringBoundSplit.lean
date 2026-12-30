@@ -26,8 +26,17 @@ theorem lex : RegExpScan.lexCut proposal.1 proposal.2.1 body = .ok tokens :=
   RegExpScan.lex_stages splitText left right joined
 theorem parse : StringBoundSplit.parse tokens = some program := by kernel_rfl
 theorem evaluated : StringBoundSplit.check program = true := by kernel_rfl
-theorem proved : ∀ strict, StringBoundSplit.Pass strict (script strict raw) :=
+theorem standard : ∀ strict, StringBoundSplit.Pass strict (script strict raw) :=
   fun strict => StringBoundSplit.pass_cut (strict := strict) bind comment lex parse evaluated
+
+def elements : List JsProof.Values.Text := [[],JsProof.Objects.Tagging.ascii "object Object]"]
+theorem written : (StringBoundSplit.branch true program elements).isSome = true := by kernel_rfl
+theorem caught : (StringBoundSplit.branch false program elements).isSome = true := by kernel_rfl
+theorem both : ∀ strict, StringBoundSplit.Both strict (script strict raw) elements :=
+  fun strict => StringBoundSplit.both_cut (strict := strict) bind comment lex parse evaluated written caught
+
+theorem proved : (∀ strict, StringBoundSplit.Pass strict (script strict raw)) ∧
+    (∀ strict, StringBoundSplit.Both strict (script strict raw) elements) := ⟨standard,both⟩
 
 end Case0
 #print axioms Case0.proved

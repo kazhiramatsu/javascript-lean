@@ -52384,5 +52384,21 @@
   ],
   "hashbangFunction": [
     "test/language/comments/hashbang/function-constructor.js"
+  ],
+  "intlLocaleErrors": [
+    "test/intl402/DurationFormat/constructor-locales-invalid.js",
+    "test/intl402/DurationFormat/supportedLocalesOf/locales-invalid.js",
+    "test/intl402/ListFormat/constructor/constructor/locales-invalid.js",
+    "test/intl402/ListFormat/constructor/supportedLocalesOf/locales-invalid.js",
+    "test/intl402/RelativeTimeFormat/constructor/constructor/locales-invalid.js",
+    "test/intl402/RelativeTimeFormat/constructor/supportedLocalesOf/locales-invalid.js",
+    "test/intl402/Segmenter/constructor/constructor/locales-invalid.js",
+    "test/intl402/Segmenter/constructor/supportedLocalesOf/locales-invalid.js"
+  ],
+  "commentUnits": [
+    "test/language/comments/S7.4_A5.js"
+  ],
+  "commentUnitsHex": [
+    "test/language/comments/S7.4_A6.js"
   ]
 }
