@@ -1030,6 +1030,16 @@
       ]
     },
     {
+      "profile": "intlRegion",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "files": [
+        "test/intl402/Locale/prototype/getHourCycles/region-priority.js",
+        "test/intl402/Locale/prototype/getHourCycles/subdivision-region.js"
+      ]
+    },
+    {
       "profile": "intlFirstDay",
       "phase": "positive",
       "expected": null,
@@ -1557,6 +1567,81 @@
       "message": "The [[Prototype]] of globalThis is Object.prototype Expected SameValue(«false», «true») to be true",
       "files": [
         "test/built-ins/ShadowRealm/prototype/evaluate/globalthis-ordinary-object.js"
+      ]
+    },
+    {
+      "profile": "decoratorGroup",
+      "phase": "positive",
+      "expected": null,
+      "observed": "parse SyntaxError",
+      "files": [
+        "test/language/expressions/class/decorator/syntax/valid/decorator-call-expr-identifier-reference.js",
+        "test/language/expressions/class/decorator/syntax/valid/decorator-member-expr-decorator-member-expr.js",
+        "test/language/expressions/class/decorator/syntax/valid/decorator-member-expr-identifier-reference.js",
+        "test/language/expressions/class/decorator/syntax/valid/decorator-parenthesized-expr-identifier-reference.js",
+        "test/language/statements/class/decorator/syntax/valid/decorator-call-expr-identifier-reference.js",
+        "test/language/statements/class/decorator/syntax/valid/decorator-member-expr-decorator-member-expr.js",
+        "test/language/statements/class/decorator/syntax/valid/decorator-member-expr-identifier-reference.js",
+        "test/language/statements/class/decorator/syntax/valid/decorator-parenthesized-expr-identifier-reference.js"
+      ]
+    },
+    {
+      "profile": "decoratorElement",
+      "phase": "positive",
+      "expected": null,
+      "observed": "parse SyntaxError",
+      "files": [
+        "test/language/statements/class/decorator/syntax/valid/class-element-decorator-call-expr-identifier-reference.js",
+        "test/language/statements/class/decorator/syntax/valid/class-element-decorator-member-expr-decorator-member-expr.js",
+        "test/language/statements/class/decorator/syntax/valid/class-element-decorator-member-expr-identifier-reference.js",
+        "test/language/statements/class/decorator/syntax/valid/class-element-decorator-parenthesized-expr-identifier-reference.js"
+      ]
+    },
+    {
+      "profile": "decoratorPrivate",
+      "phase": "positive",
+      "expected": null,
+      "observed": "parse SyntaxError",
+      "files": [
+        "test/language/expressions/class/decorator/syntax/class-valid/decorator-member-expr-private-identifier.js",
+        "test/language/statements/class/decorator/syntax/class-valid/decorator-member-expr-private-identifier.js"
+      ]
+    },
+    {
+      "profile": "decoratorAccessor",
+      "phase": "positive",
+      "expected": null,
+      "observed": "parse SyntaxError",
+      "files": [
+        "test/language/expressions/class/elements/syntax/valid/grammar-field-accessor.js",
+        "test/language/statements/class/elements/syntax/valid/grammar-field-accessor.js"
+      ]
+    },
+    {
+      "profile": "intlCatalogDisplay",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "files": [
+        "test/intl402/Intl/supportedValuesOf/currencies-accepted-by-DisplayNames.js"
+      ]
+    },
+    {
+      "profile": "intlCatalogDisplayCollation",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "files": [
+        "test/intl402/Intl/supportedValuesOf/collations-accepted-by-Collator.js"
+      ]
+    },
+    {
+      "profile": "intlCatalogDisplayZone",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "files": [
+        "test/intl402/Intl/supportedValuesOf/timeZones-include-non-continental.js"
       ]
     }
   ],

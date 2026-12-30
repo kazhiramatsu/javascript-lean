@@ -49,6 +49,12 @@ import Test262AnnexEscapeScalar
 import Test262AnnexEscapeSurface
 import Test262AnnexEscapeHooks
 import Test262TailPosition
+import Test262AsyncSum
+import Test262ErmClosed
+import Test262ErmOrder
+import Test262ErmState
+import Test262ErmFailure
+import Test262ErmAbrupt
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -459,6 +465,42 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TailPosition.lex body | none
     let p ← TailPosition.parse ts
     guard (TailPosition.succeeds true p)
+    return kind
+  | ["asyncSum"] => do
+    guard (headerOK header)
+    let .ok ts := AsyncSum.lex body | none
+    let p ← AsyncSum.parse ts
+    guard (AsyncSum.approved p)
+    return kind
+  | ["asyncErmClosed"] => do
+    guard (headerOK header)
+    let .ok ts := ErmClosed.lex body | none
+    let p ← ErmClosed.parse ts
+    guard (ErmClosed.approved p)
+    return kind
+  | ["asyncErmOrder"] => do
+    guard (headerOK header)
+    let .ok ts := ErmOrder.lex body | none
+    let p ← ErmOrder.parse ts
+    guard (ErmOrder.approved p)
+    return kind
+  | ["asyncErmState"] => do
+    guard (headerOK header)
+    let .ok ts := ErmState.lex body | none
+    let p ← ErmState.parse ts
+    guard (ErmState.approved p)
+    return kind
+  | ["asyncErmFailure"] => do
+    guard (headerOK header)
+    let .ok ts := ErmFailure.lex body | none
+    let p ← ErmFailure.parse ts
+    guard (ErmFailure.approved p)
+    return kind
+  | ["asyncErmAbrupt"] => do
+    guard (headerOK header)
+    let .ok ts := ErmAbrupt.lex body | none
+    let p ← ErmAbrupt.parse ts
+    guard (ErmAbrupt.approved p)
     return kind
   | _ => none
 

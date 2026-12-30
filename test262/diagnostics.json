@@ -2368,5 +2368,100 @@
     "path": "test/intl402/Intl/getCanonicalLocales/overriden-arg-length.js",
     "profile": "intlCanonicalPower",
     "sha256": "f3e35046b2acb6886ec8e93b5c302235395f7e930f0cf4bbf76de70884ae512f"
+  },
+  {
+    "path": "test/intl402/RelativeTimeFormat/prototype/format/en-us-numeric-always.js",
+    "profile": "intlRelativePhrases",
+    "sha256": "7537769bbb879e07f15779c7b19f594f0cb3c40b2a91f38c223e4d8d503c4f7f"
+  },
+  {
+    "path": "test/intl402/RelativeTimeFormat/prototype/format/en-us-numeric-auto.js",
+    "profile": "intlRelativePhrases",
+    "sha256": "080300d6c3ee5aab6da717a9af019aec670af23ca5d84272a965a5dcb1db3900"
+  },
+  {
+    "path": "test/intl402/RelativeTimeFormat/prototype/format/en-us-style-short.js",
+    "profile": "intlRelativePhrases",
+    "sha256": "d3268eeff6f92cb2fe438c9a3204f6d9bfaf2758410284d31011a9fb786effbc"
+  },
+  {
+    "path": "test/intl402/RelativeTimeFormat/prototype/format/pl-pl-style-long.js",
+    "profile": "intlRelativePhrases",
+    "sha256": "0cb5c158924c843c31ebf6585dd8f435cd1554b0dcb3ac36cce9f105858b46dc"
+  },
+  {
+    "path": "test/intl402/RelativeTimeFormat/prototype/format/pl-pl-style-narrow.js",
+    "profile": "intlRelativePhrases",
+    "sha256": "cfbfca69594912dae5a0807a367a0339f9580a788e4e3d1e2f7d0ed8ff11b219"
+  },
+  {
+    "path": "test/intl402/RelativeTimeFormat/prototype/format/pl-pl-style-short.js",
+    "profile": "intlRelativePhrases",
+    "sha256": "d41a6bdf9c4d7f2521c4681ad33d2e1ab5170d359dd9acdc2854029b2e3ca236"
+  },
+  {
+    "path": "test/intl402/RelativeTimeFormat/prototype/formatToParts/en-us-numeric-always.js",
+    "profile": "intlRelativePhrases",
+    "sha256": "5272b651c3386b5680d5970fccdc59142a91709b3a6569a17d2f60698c1c1c0d"
+  },
+  {
+    "path": "test/intl402/RelativeTimeFormat/prototype/formatToParts/en-us-numeric-auto.js",
+    "profile": "intlRelativePhrases",
+    "sha256": "c79b78d7a9b59b0e705c8e994e8e9c72951728acec48a87e3e637810682c10f2"
+  },
+  {
+    "path": "test/intl402/RelativeTimeFormat/prototype/formatToParts/en-us-style-short.js",
+    "profile": "intlRelativePhrases",
+    "sha256": "058a602273c9b9d6a41ba9ef6b3988b41879eef6d5fecdaddd75d9fb4c072372"
+  },
+  {
+    "path": "test/intl402/RelativeTimeFormat/prototype/formatToParts/pl-pl-style-long.js",
+    "profile": "intlRelativePhrases",
+    "sha256": "5cc4003660d3e5319b7a79e041a6262f92b8630d7e9e1ed05c04e83772e818f5"
+  },
+  {
+    "path": "test/intl402/RelativeTimeFormat/prototype/formatToParts/pl-pl-style-narrow.js",
+    "profile": "intlRelativePhrases",
+    "sha256": "d323211b9db0368a48fa210bcbcb5321c84328b6f42e6f39c3182f9d4ba7c5c4"
+  },
+  {
+    "path": "test/intl402/RelativeTimeFormat/prototype/formatToParts/pl-pl-style-short.js",
+    "profile": "intlRelativePhrases",
+    "sha256": "030b65eedd81208f61ca119e9b45e00a897fbf213b6e5b9be83a506bf23b8339"
+  },
+  {
+    "path": "test/language/expressions/class/decorator/syntax/valid/decorator-call-expr-identifier-reference-yield.js",
+    "profile": "decoratorYield",
+    "sha256": "2b6d11d988633a4c186510313ca7a66ea88d6a365ead3743926766e2025c5ffd"
+  },
+  {
+    "path": "test/language/expressions/class/decorator/syntax/valid/decorator-member-expr-identifier-reference-yield.js",
+    "profile": "decoratorYield",
+    "sha256": "ed3d1d6d52bd9adf50a16a67f1e6522c15bff5f48f285180e42196506c19614f"
+  },
+  {
+    "path": "test/language/expressions/class/decorator/syntax/valid/decorator-parenthesized-expr-identifier-reference-yield.js",
+    "profile": "decoratorYield",
+    "sha256": "6faf9241d5f932b4bd3e3d1c8d8a60e3e7b97f4a142eff8c4e5ba00b8a5bbe8c"
+  },
+  {
+    "path": "test/language/statements/class/decorator/syntax/valid/decorator-call-expr-identifier-reference-yield.js",
+    "profile": "decoratorYield",
+    "sha256": "4f90e853d182bf3ac134a82be4ab73d742c49d7ca2ba7d3426be1ef6e8db6ec9"
+  },
+  {
+    "path": "test/language/statements/class/decorator/syntax/valid/decorator-member-expr-identifier-reference-yield.js",
+    "profile": "decoratorYield",
+    "sha256": "a22aec810baac0558de53e9906b8658e5332f138ffa293f34649f33ab2ae8db5"
+  },
+  {
+    "path": "test/language/statements/class/decorator/syntax/valid/decorator-parenthesized-expr-identifier-reference-yield.js",
+    "profile": "decoratorYield",
+    "sha256": "6ed3b486ea1d857758745097732316fa4d387f4df6fe23a4bcfa438e22a8b84f"
+  },
+  {
+    "path": "test/intl402/Intl/supportedValuesOf/calendars-required-by-intl-era-monthcode.js",
+    "profile": "intlCatalogEra",
+    "sha256": "19a58d17a8953e228a10e28e0da5bc3f80c52ea662151650f71667efa13a9616"
   }
 ]

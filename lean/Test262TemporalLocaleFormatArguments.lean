@@ -38,6 +38,7 @@ def LocaleArg.args (id : ObjectId) : LocaleArg → List V
   | .missing => [.undef]
   | .emptyArray => [.object id]
   | .en => [text (ascii "en")]
+  | .enGregory => [text (ascii "en-u-ca-gregory")]
 
 def LocaleReady (r : Realm) (w : World S) (i : ObjectId) (t : World S) : LocaleArg → Prop
   | .emptyArray => TemporalTypes.Literal r w [] i t ∧ Reads t.heap i lengthKey

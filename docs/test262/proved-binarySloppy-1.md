@@ -1,4 +1,4 @@
-# binarySloppy · 1–19 of 19
+# binarySloppy · 1–21 of 21
 
 [Test262 proof coverage](coverage.md#proved-files) · [Proof profiles](../../test262/README.md#what-lean-proves)
 
@@ -16,6 +16,8 @@
 | [<code>language/expressions/left-shift/S11.7.1_A2.4_T4.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/left-shift/S11.7.1_A2.4_T4.js) | Normal completion | sloppy |
 | [<code>language/expressions/less-than-or-equal/S11.8.3_A2.4_T4.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/less-than-or-equal/S11.8.3_A2.4_T4.js) | Normal completion | sloppy |
 | [<code>language/expressions/less-than/S11.8.1_A2.4_T4.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/less-than/S11.8.1_A2.4_T4.js) | Normal completion | sloppy |
+| [<code>language/expressions/logical-and/S11.11.1_A2.4_T3.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/logical-and/S11.11.1_A2.4_T3.js) | Normal completion | sloppy |
+| [<code>language/expressions/logical-or/S11.11.2_A2.4_T3.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/logical-or/S11.11.2_A2.4_T3.js) | Normal completion | sloppy |
 | [<code>language/expressions/modulus/S11.5.3_A2.4_T4.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/modulus/S11.5.3_A2.4_T4.js) | Normal completion | sloppy |
 | [<code>language/expressions/multiplication/S11.5.1_A2.4_T4.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/multiplication/S11.5.1_A2.4_T4.js) | Normal completion | sloppy |
 | [<code>language/expressions/right-shift/S11.7.2_A2.4_T4.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/right-shift/S11.7.2_A2.4_T4.js) | Normal completion | sloppy |
