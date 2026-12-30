@@ -53696,5 +53696,30 @@
   ],
   "regExpReplaceGetter": [
     "test/staging/sm/RegExp/replace-compile-elembase.js"
+  ],
+  "intlLocaleInfo": [
+    "test/intl402/Locale/prototype/getCalendars/output-array.js",
+    "test/intl402/Locale/prototype/getCollations/output-array-sorted.js",
+    "test/intl402/Locale/prototype/getCollations/output-array.js",
+    "test/intl402/Locale/prototype/getHourCycles/output-array-values.js",
+    "test/intl402/Locale/prototype/getHourCycles/output-array.js",
+    "test/intl402/Locale/prototype/getNumberingSystems/output-array.js",
+    "test/intl402/Locale/prototype/getTextInfo/output-object.js",
+    "test/intl402/Locale/prototype/getTimeZones/output-array-undefined.js",
+    "test/intl402/Locale/prototype/getWeekInfo/output-object.js"
+  ],
+  "intlLocaleInfoCompare": [
+    "test/intl402/Locale/prototype/getTimeZones/output-array-sorted.js"
+  ],
+  "intlLocaleInfoData": [
+    "test/intl402/Locale/prototype/getCollations/output-array-values.js",
+    "test/intl402/Locale/prototype/getTimeZones/output-array.js"
+  ],
+  "operatorBoxes": [
+    "test/language/expressions/concatenation/S9.8_A5_T2.js",
+    "test/language/expressions/unary-plus/S9.3_A5_T2.js"
+  ],
+  "regExpFlagSwap": [
+    "test/staging/sm/RegExp/replace-global-unicode.js"
   ]
 }

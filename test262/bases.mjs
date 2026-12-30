@@ -199,6 +199,7 @@ const groups = {
   ReplayIntlDigitCoercion: ["IntlDigitCoercion"],
   ReplayIntlDecimalRound: ["IntlDecimalRound"],
   ReplayIntlListRender: ["IntlListRender"],
+  ReplayIntlLocaleInfo: ["IntlLocaleInfo","IntlLocaleInfoCompare","IntlLocaleInfoData"],
   ReplayIntl: ["IntlBound", "IntlBuiltinHelper", "IntlParent", "IntlBuiltin", "IntlBrand", "IntlGetter", "IntlSurface", "IntlProperty"],
   ReplayTemporalNow: ["TemporalClock", "TemporalRegion", "TemporalOverride", "TemporalZoneWrong", "TemporalZone", "TemporalNow"],
   ReplayTemporalDay: ["TemporalDay"],
@@ -399,6 +400,7 @@ const groups = {
   ReplayAdditionPrimitive: ["AdditionPrimitive"],
   ReplayOperatorHooks: ["OperatorHooks"],
   ReplayOperatorEval: ["OperatorEval"],
+  ReplayOperatorBoxes: ["OperatorBoxes"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],
@@ -2016,6 +2018,7 @@ const groups = {
   ReplayRegExpExecMatrix: ["RegExpExecMatrix"],
   ReplayRegExpReplaceCompile: ["RegExpReplaceCompile"],
   ReplayRegExpReplaceGetter: ["RegExpReplaceGetter"],
+  ReplayRegExpFlagSwap: ["RegExpFlagSwap"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

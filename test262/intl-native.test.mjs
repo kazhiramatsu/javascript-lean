@@ -6,6 +6,30 @@ import { noDiagnostic } from "./inventory.mjs";
 import { intlResultOrderPath, intlVariantsPath, kernelLocale, intlLocalePath, intlPluralPath, intlPluralOrderPath, intlOptionRoute } from "./intl-native.mjs";
 import targets from "./targets.json" with { type:"json" };
 
+test("locale ordering can be proved independently of a nonempty result", () => {
+  const files = new Map(), receipts = [];
+  for (const [leaf,profile,sha256] of [
+    ["output-array","intlLocaleInfoData","86873684eed707e05dea5090fcfc661d1edc77a79d120b96370383682377755f"],
+    ["output-array-sorted","intlLocaleInfoCompare","9da185ea867c9b003be4a2186151186e07d1a60a68d200a5640a3eeca3176616"],
+  ]) {
+    const path = "test/intl402/Locale/prototype/getTimeZones/" + leaf + ".js";
+    const includes = profile.endsWith("Compare") ? ["compareArray.js"] : [];
+    const row = {path,sha256,flags:[],features:["Intl.Locale","Intl.Locale-info"],includes,
+      harness:["assert.js","sta.js",...includes],phase:"positive",type:null,modes:["sloppy","strict"]};
+    route(row,profile);
+    assert.throws(()=>route({...row,features:["Intl.Locale"]},profile));
+    files.set(path,row);
+    receipts.push({path,profile,sha256,modes:row.modes});
+  }
+  const inventory = {files, read:()=>"/*---*/0;"};
+  const [data,ordered] = receipts;
+  assert.deepEqual(coverage(inventory,receipts).summary.localeNonempty,{files:1,variants:2});
+  assert.deepEqual(coverage(inventory,[ordered]).summary.localeNonempty,{files:0,variants:0});
+  assert.throws(()=>coverage(inventory,[{...data,profile:"intlLocaleInfo"}]));
+  assert.throws(()=>coverage(inventory,[{...ordered,profile:data.profile}]));
+  assert.throws(()=>coverage(inventory,[],[],[data]));
+});
+
 test("list separators belong to the exact locale profiles and observed modes", () => {
   const files = new Map(), receipts = [];
   const profile = "intlListRender";
