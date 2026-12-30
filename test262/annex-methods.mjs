@@ -27,6 +27,8 @@ const legacyProfiles = new Set(legacyDate.values());
 export function annexMethod(path) {
   if (!path.startsWith(prefix)) return;
   const site = path.slice(prefix.length);
+  if (/^Function\/createdynfn-(?:(?:no-line-terminator-)?html-close|html-open)-comment-(?:body|params)\.js$/.test(site))
+    return "annexDynamicComment";
   if (legacyDate.has(site)) return legacyDate.get(site);
   if (site === "String/prototype/trimLeft/reference-trimStart.js" ||
       site === "String/prototype/trimRight/reference-trimEnd.js" ||
@@ -50,7 +52,7 @@ export function validateAnnexMethod(row,profile) {
       features.push(row.path.includes("/trimLeft/") ? "String.prototype.trimStart" : "String.prototype.trimEnd");
   }
   assert.deepEqual(row.features,features,row.path);
-  if (legacyProfiles.has(profile) || profile === "annexHtml" || profile === "annexAlias" || profile === "annexDateBrand") {
+  if (legacyProfiles.has(profile) || profile === "annexDynamicComment" || profile === "annexHtml" || profile === "annexAlias" || profile === "annexDateBrand") {
     assert.deepEqual(row.includes,[],row.path);
     return;
   }

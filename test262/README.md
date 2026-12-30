@@ -1014,6 +1014,10 @@ The [Annex B aliases](../lean/Test262AnnexAlias.lean) share their initial functi
 
 The [locale case proofs](../lean/ObjectStringLocaleCase.lean) require the default locale to be en-US and the initial functions to agree with the [finite table](../lean/ObjectStringLocaleASCII.lean) of ASCII inputs. The reference uses Unicode 17.0.0. The [observer](string-locale-case.mjs) checks each direction on 15 inputs in the fresh realm before loading the harness. The receipt records the runtime Unicode version. The scripts exercise borrowed methods, indexed reads, conversion fallback and literal eval.
 
+The [Unicode locale scripts](../lean/Test262StringLocaleUnicode.lean) assume agreement on the actual string receivers. Before running the original in each realm, [the observer](string-locale-unicode.mjs) compares the intrinsic methods with the pinned Unicode 17.0.0 tables on those inputs, independently of assertion values. The six scripts cover 326 lower-case and 286 upper-case calls across both modes, including final sigma, expansions and supplementary characters. The report records the host Unicode version.
+
+The [Function comment checks](../lean/Test262AnnexDynamicComment.lean) assume Annex B Script comments and host permission for the six pinned calls. The model parses the formal parameters separately from the line-feed-wrapped body. Refusal by the host cannot witness SyntaxError. The returned functions are never invoked.
+
 The [legacy Date year model](../lean/ObjectDateLegacyYear.lean) captures the time slot before argument conversion. A successful setYear overwrites a nested setTime. Abrupt conversion preserves its effects. The [year](../lean/Test262AnnexDateYear.lean) and [reentrant setter](../lean/Test262AnnexDateHook.lean) scripts require UTC. The [throwing conversions](../lean/Test262AnnexDateThrow.lean) are independent of the local time zone.
 
 The [legacy Date receiver checks](../lean/Test262AnnexDateBrand.lean) require an internal DateValue slot before any getYear or setYear operation. Each failed call produces a fresh TypeError and leaves the installed methods in place.

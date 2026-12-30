@@ -172,6 +172,17 @@ test("split eval checks the complete source before parsing individual expression
   assert.equal(constructorScript(row,"stringPointBulk",source),false);
 });
 
+test("an HTML comment alone cannot authorize construction in an Annex B Script", () => {
+  const profile = "annexDynamicComment";
+  const path = "test/annexB/built-ins/Function/createdynfn-html-open-comment-body.js";
+  const source = 'Function("<!--");';
+  const row = {path,sha256:"def835fc7c068e6a0546bf0e84a83fe2758295dc45e77140aa551278f1bff38e"};
+  assert.equal(compileProfile(profile),true);
+  assert.throws(() => constructorScript(row,profile,source));
+  assert.throws(() => constructorScript({...row,sha256:sha256(source)},profile,source));
+  assert.throws(() => constructorScript({...row,path:path+"x"},profile,source));
+});
+
 test("a RegExp factory payload alone cannot enable string compilation", () => {
   const profile = "regExpInstanceStorage";
   const path = "test/staging/sm/RegExp/instance-property-storage-introspection.js";

@@ -2,6 +2,7 @@ import Test262StringLocaleLegacy
 import Test262StringLocaleFields
 import Test262StringLocaleFallback
 import Test262StringLocaleEval
+import Test262StringLocaleUnicode
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -11,6 +12,10 @@ open JsProof.Test262 JsProof.Values
 
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
+  | ["stringLocaleUnicode"] => do
+    guard (headerOK header)
+    guard (StringLocaleUnicode.validate body)
+    return kind
   | ["stringLocaleLegacy"] => do
     guard (headerOK header)
     let .ok ts := StringLocaleLegacy.lexAll body | none
