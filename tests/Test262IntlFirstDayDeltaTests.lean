@@ -35,7 +35,7 @@ example : fromOption (ascii "True") = some [] := by kernel_rfl
 example : parseId (ascii "EN-U-FW") = some [] := by kernel_rfl
 example : merge (ascii "en-u-fw-WED") (some (ascii "NaN")) = some (ascii "nan") := by kernel_rfl
 
-#print axioms typeYes
-#print axioms bareKey
-#print axioms numberNaN
+#print axioms JsProof.Test262.IntlFirstDay.DeltaChecks.typeYes
+#print axioms JsProof.Test262.IntlFirstDay.DeltaChecks.bareKey
+#print axioms JsProof.Test262.IntlFirstDay.DeltaChecks.numberNaN
 end JsProof.Test262.IntlFirstDay.DeltaChecks
