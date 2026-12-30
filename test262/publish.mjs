@@ -207,12 +207,13 @@ export function markdown(summary, series, pages) {
       "[measured locale availability](../../test262/README.md#locale-availability). " +
       "The proofs derive filtering from the support of individual tags. The host supplies the locale data.", "",
     ] : []),
-    ...([summary.temporal,summary.emoji17,summary.intlPlural,summary.upsert,summary.iteratorConcat,summary.immutable,summary.shadowRealm].some(s => s?.files) ? [
+    ...([summary.temporal,summary.emoji17,summary.intlPlural,summary.numberingSystems,summary.upsert,summary.iteratorConcat,summary.immutable,summary.shadowRealm].some(s => s?.files) ? [
       "The totals combine several specification editions. The following profiles use a separate " +
       "native runtime. Other credited files use Node.js v25.2.1.", "",
       "| Native feature | Node.js | Files | Executions |", "| --- | --- | ---: | ---: |",
       ...[["Temporal",summary.temporal],["Map and WeakMap insertion",summary.upsert],
           ["Unicode 17 emoji strings",summary.emoji17],
+          ["Intl numbering system catalogs including `tols`",summary.numberingSystems],
           ["Intl.PluralRules option reads and result order",summary.intlPlural],
           ["Iterator.concat",summary.iteratorConcat],
           ["ShadowRealm proposal (`--harmony-shadow-realm`)",summary.shadowRealm],

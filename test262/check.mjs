@@ -126,7 +126,8 @@ import { overflowPath } from "./temporal-overflow.mjs";
 import { defaultProfile } from "./temporal-default.mjs";
 import { fieldOrderPath, observedPath } from "./temporal-observed.mjs";
 import { incrementPath } from "./temporal-increment.mjs";
-import { observeEmoji17, observeIntlPlural, observeTemporal, observeMonthDifference, observeZoneDifference, observeUpsert, observeConcat, observeConcatStep, observeTimeDifference, observeWideDifference, temporalProfile, temporalMetadata } from "./temporal.mjs";
+import { catalogNumbers } from "./intl-catalog-numbers.mjs";
+import { observeCatalogNumbers, observeEmoji17, observeIntlPlural, observeTemporal, observeMonthDifference, observeZoneDifference, observeUpsert, observeConcat, observeConcatStep, observeTimeDifference, observeWideDifference, temporalProfile, temporalMetadata } from "./temporal.mjs";
 import { viewLengthProfile, viewLengthMetadata, viewLengthPlan } from "./typed-view-length.mjs";
 import { typedCtorBufferProfile, typedCtorBufferMetadata, typedCtorBufferPlan } from "./typed-ctor-buffer.mjs";
 import { typedCtorCopyProfile, typedCtorCopyMetadata, typedCtorCopyPlan } from "./typed-ctor-copy.mjs";
@@ -6110,8 +6111,23 @@ const modules = [
   "ObjectIntlCatalogKeyRealm", "ObjectIntlCatalogKeyReturn", "ObjectIntlCatalogKeyValue",
   "ObjectIntlCatalogKeyNumber", "ObjectIntlCatalogKeyReject", "Test262IntlCatalogKeysRead",
   "Test262IntlCatalogKeysRun", "Test262IntlCatalogKeys",
+  "Test262ErmLocalScope", "Test262ErmLocalRead", "Test262ErmLocalReject", "Test262ErmLocalState",
+  "Test262ErmLocalReentry", "Test262ErmLocalNested", "Test262ErmLocal",
+  "Test262RegExpReparseEntry", "Test262RegExpReparseRun", "Test262RegExpReparseRead",
+  "Test262RegExpReparse",
+  "Test262RegExpArityLookup", "Test262RegExpArityRun", "Test262RegExpArityRead",
+  "Test262RegExpArity",
+  "ObjectRegExpEmptyAssertion", "Test262RegExpVarTestRun", "Test262RegExpVarTestRead",
+  "Test262RegExpVarTest",
 ];
 const checks = [
+  "Test262RegExpVarTestAudit", "Test262RegExpVarTestBoundary", "Test262RegExpVarTestOrdinary",
+  "Test262RegExpVarTestWrong",
+  "Test262RegExpArityAudit", "Test262RegExpArityBoundary", "Test262RegExpArityOrdinary",
+  "Test262RegExpArityWrong",
+  "Test262RegExpReparseAudit", "Test262RegExpReparseBoundary", "Test262RegExpReparseOrdinary",
+  "Test262RegExpReparseWrong",
+  "Test262ErmLocalTests",
   "Test262IntlCatalogKeysTests",
   "Test262RegExpFlagArgumentAudit", "Test262RegExpFlagArgumentBoundary",
   "Test262RegExpFlagArgumentOrdinary", "Test262RegExpFlagArgumentWrong",
@@ -9171,6 +9187,8 @@ const profiles = {
   asyncSum: { phase: "positive", template: "AsyncSum" },
   operatorReference: { phase: "positive", template: "OperatorReference" },
   ermStack: { phase: "positive", template: "ErmStack", includes: ["propertyHelper.js"] },
+  ermLocal: { phase: "positive", template: "ErmLocal" },
+  ermLocalCompare: { phase: "positive", template: "ErmLocalCompare", includes: ["compareArray.js"] },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -10824,6 +10842,9 @@ const profiles = {
   regExpFlagViews: { phase: "positive", template: "RegExpFlagViews" },
   regExpFlagEntries: { phase: "positive", template: "RegExpFlagEntries" },
   regExpFlagArgument: { phase: "positive", template: "RegExpFlagArgument" },
+  regExpReparse: { phase: "positive", template: "RegExpReparse" },
+  regExpArity: { phase: "positive", template: "RegExpArity" },
+  regExpVarTest: { phase: "positive", template: "RegExpVarTest" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   tailPositionStrict: { phase: "positive", template: "TailPositionStrict", includes: ["tcoHelper.js"] },
@@ -12368,6 +12389,9 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/staging/sm/RegExp/empty-lookahead.js","regExpVarTest"],
+  ["test/staging/sm/RegExp/15.10.5-01.js","regExpArity"],
+  ["test/staging/sm/RegExp/constructor-regexp-unicode.js","regExpReparse"],
   ["test/staging/sm/RegExp/flags-param-handling.js","regExpFlagArgument"],
   ["test/staging/sm/RegExp/flag-accessors.js","regExpFlagEntries"],
   ["test/staging/sm/RegExp/flags.js","regExpFlagViews"],
@@ -13001,6 +13025,9 @@ const integrityTargets = new Map([
 ]);
 const integrityProfiles = new Set(integrityTargets.values());
 const patternFeatures = new Map([
+  ["regExpVarTest",[]],
+  ["regExpArity",[]],
+  ["regExpReparse",[]],
   ["regExpFlagArgument",[]],
   ["regExpFlagEntries",[]],
   ["regExpFlagViews",[]],
@@ -14198,6 +14225,7 @@ export function observe({ row, source, profile }, harness) {
   assert.ok(!immutableFeature(profile) && !typedImmutableProfile(row.path), "immutable buffers need their native runtime");
   assert.ok(!upsertProfile(profile) && !upsertPath(row.path), "upsert needs the separate native runtime");
   assert.ok(profile !== "emojiSetsNew" && emojiProfile(row.path) !== "emojiSetsNew","requires Unicode 17");
+  assert.ok(!catalogNumbers(row.path),"numbering system catalogs need the pinned ICU data");
   assert.ok(!intlOptionRoute(row.path) && !intlPluralProfile(profile) && !kernelLocale(profile),
     "special Intl option reads require a separate route");
   assert.notEqual(row.path,fallbackRealm,"fallback symbol disagreement requires isolated observation");
@@ -15173,7 +15201,7 @@ const usesCache = c => isReuse(c.profile) || isOnce(c.profile);
 
 export function ordinaryScript(c) {
   return c.profile !== "emojiSetsNew" && emojiProfile(c.row.path) !== "emojiSetsNew" &&
-    !intlOptionRoute(c.row.path) && !intlPluralProfile(c.profile) && !kernelLocale(c.profile) &&
+    !catalogNumbers(c.row.path) && !intlOptionRoute(c.row.path) && !intlPluralProfile(c.profile) && !kernelLocale(c.profile) &&
     c.profile !== "shadowGlobalsConfig" && c.row.path !== shadowConfigPath &&
     c.profile !== "shadowGlobalsOrdinary" && c.row.path !== shadowOrdinaryPath &&
     c.profile !== "shadowExport" && c.row.path !== shadowExportPath &&
@@ -15216,11 +15244,12 @@ function compareCases(work, diagnose = false) {
   const shadowRealm = observeShadow(work.cases.filter(c => shadowFeature(c.profile)),work.inventory.harness);
   const immutable = observeImmutable(work.cases.filter(c => immutableFeature(c.profile)),work.inventory.harness);
   const emoji17 = observeEmoji17(work.cases.filter(c => c.profile === "emojiSetsNew"),work.inventory.harness);
+  const numberingSystems = observeCatalogNumbers(work.cases.filter(c => catalogNumbers(c.row.path)),work.inventory.harness);
   const intlPlural = observeIntlPlural(work.cases.filter(c => intlPluralProfile(c.profile)),work.inventory.harness);
   const upsert = observeUpsert(work.cases.filter(c => upsertProfile(c.profile)), work.inventory.harness);
   const temporal = observeTemporal(work.cases.filter(c => temporalProfile(c.profile)), work.inventory.harness);
   let observations = asyncObservations + moduleObservations + dormantObservations +
-    activeObservations + optionObservations + (temporal?.observations ?? 0) + (emoji17?.observations ?? 0) + (intlPlural?.observations ?? 0) + (upsert?.observations ?? 0) +
+    activeObservations + optionObservations + (temporal?.observations ?? 0) + (emoji17?.observations ?? 0) + (intlPlural?.observations ?? 0) + (numberingSystems?.observations ?? 0) + (upsert?.observations ?? 0) +
     (iteratorConcat?.observations ?? 0) + (immutable?.observations ?? 0) + (shadowRealm?.observations ?? 0);
   observations += observeAtomicRetry(work.cases.filter(c => atomicRetryProfile(c.profile)),work.inventory.harness);
   const agents = work.cases.filter(c => atomicAgentProfile(c.profile));
@@ -15236,7 +15265,7 @@ function compareCases(work, diagnose = false) {
     }
   }
   if (failures.length) throw new AggregateError(failures, "Script comparisons failed");
-  return { observations, temporal, emoji17, intlPlural, upsert, immutable, shadowRealm, iteratorConcat, dormantObservations, activeObservations, optionObservations,
+  return { observations, temporal, emoji17, intlPlural, numberingSystems, upsert, immutable, shadowRealm, iteratorConcat, dormantObservations, activeObservations, optionObservations,
     asyncObservations, moduleObservations, asyncModuleObservations };
 }
 
@@ -15910,6 +15939,7 @@ export function selectorFor(kind) {
   if (["lineKeyword","lineKeywordIntrinsic"].includes(kind)) return "test262/SuggestScalar.lean";
   if (kind === "operatorReference") return "test262/SuggestScalar.lean";
   if (kind === "ermStack") return "test262/SuggestScalar.lean";
+  if (["ermLocal","ermLocalCompare"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";

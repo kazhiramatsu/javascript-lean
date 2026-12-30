@@ -53915,5 +53915,24 @@
   ],
   "intlCatalogKeysCompare": [
     "test/intl402/Intl/supportedValuesOf/coerced-to-string.js"
+  ],
+  "ermLocal": [
+    "test/staging/explicit-resource-management/async-disposable-stack-adopt-and-defer-not-callable.js",
+    "test/staging/explicit-resource-management/async-disposable-stack-move.js",
+    "test/staging/explicit-resource-management/async-disposable-stack-use.js",
+    "test/staging/explicit-resource-management/disposable-stack-dispose-return-undefined.js",
+    "test/staging/explicit-resource-management/disposable-stack-disposed-getter.js"
+  ],
+  "ermLocalCompare": [
+    "test/staging/explicit-resource-management/disposable-stack-re-entry.js"
+  ],
+  "regExpReparse": [
+    "test/staging/sm/RegExp/constructor-regexp-unicode.js"
+  ],
+  "regExpArity": [
+    "test/staging/sm/RegExp/15.10.5-01.js"
+  ],
+  "regExpVarTest": [
+    "test/staging/sm/RegExp/empty-lookahead.js"
   ]
 }

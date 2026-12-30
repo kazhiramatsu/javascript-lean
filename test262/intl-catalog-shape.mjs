@@ -39,6 +39,7 @@ function at(path) {
   return p;
 }
 
+export const catalogShapeNumbers = path => files.get(path)?.key === "numberingSystem";
 export const catalogShapeSite = path => files.has(path);
 
 export function catalogShapeMetadata(row,profile) {
