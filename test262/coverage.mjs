@@ -132,6 +132,7 @@ import { shadowFeature, shadowRealmProfile, shadowRealmMetadata, shadowNode, sha
 import { immutableFeature, immutableFlag, immutableNode,
   typedImmutableProfile, typedImmutableMetadata } from "./immutable-runtime.mjs";
 import { upsertProfile, upsertPath, upsertMetadata } from "./upsert.mjs";
+import { dateInstantEdgeSite } from "./temporal-date-instant-edge.mjs";
 import { temporalNode, temporalProfile, temporalMetadata } from "./temporal.mjs";
 import { cyclePath, cycleProfile, validateCycle } from "./import-cycle.mjs";
 import { regExpBufferProfile, regExpBufferProfiles, regExpBufferDifferences, validateRegExpBuffer } from "./regexp-buffer-review.mjs";
@@ -639,7 +640,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
       else assert.ok(intlPluralProfile(proof.profile) && proofs.includes(proof),row.path);
     }
     if (upsertProfile(proof.profile) || upsertPath(row.path)) upsertMetadata(row,proof.profile);
-    if (calendarFallbackSite(row.path) || temporalProfile(proof.profile) || row.path.startsWith("test/built-ins/Temporal/") ||
+    if (dateInstantEdgeSite(row.path) || calendarFallbackSite(row.path) || temporalProfile(proof.profile) || row.path.startsWith("test/built-ins/Temporal/") ||
       row.path.startsWith("test/built-ins/Date/prototype/toTemporalInstant/")) temporalMetadata(row,proof.profile);
     assert.equal(row.sha256, proof.sha256, row.path);
     assert.deepEqual(row.modes, proof.modes, "partial proof " + row.path);
