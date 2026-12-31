@@ -115,6 +115,7 @@ import { intlLocaleDirectionDifferenceSite, intlLocaleDirectionDifferenceMetadat
 import { intlLocaleNumeralsDifferenceSite, intlLocaleNumeralsDifferenceMetadata } from "./intl-locale-numerals.mjs";
 import { intlLocaleLookupResolveSite, intlLocaleLookupResolveMetadata } from "./intl-locale-lookup-difference.mjs";
 import { intlCaseListSite, intlCaseListMetadata } from "./intl-case-list.mjs";
+import { intlNamedZoneMetadata, intlNamedZoneSite } from "./intl-named-zone.mjs";
 import { intlDurationSplitSite, intlDurationSplitMetadata } from "./intl-duration-split.mjs";
 import { intlDurationPrecisionSite, intlDurationPrecisionMetadata } from "./intl-duration-clock.mjs";
 import { intlDurationSeparatorSite, intlDurationSeparatorMetadata } from "./intl-duration-digital.mjs";
@@ -395,6 +396,8 @@ export function differenceMetadata(row,profile) {
     intlLocaleLookupResolveMetadata(row,profile);
   } else if (profile === "intlCaseList") {
     intlCaseListMetadata(row,profile);
+  } else if (profile === "intlNamedZoneDifference") {
+    intlNamedZoneMetadata(row,profile);
   } else if (profile === "intlDurationSplit") {
     intlDurationSplitMetadata(row,profile);
   } else if (profile === "intlDurationPrecision") {
@@ -628,6 +631,10 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     if (smTypedSealProfile(row.path) || proof.profile === "smTypedSeal") {
       validateSmTypedSeal(row,proof.profile);
       assert.ok(separate.includes(proof),"SmTypedSeal disagreement " + row.path);
+    }
+    if (intlNamedZoneSite(row.path) || proof.profile === "intlNamedZone" || proof.profile === "intlNamedZoneDifference") {
+      intlNamedZoneMetadata(row,proof.profile);
+      assert.ok((proof.profile === "intlNamedZone" ? proofs : separate).includes(proof),row.path);
     }
     if (intlDurationSplitSite(row.path) || proof.profile === "intlDurationSplit") {
       intlDurationSplitMetadata(row,proof.profile);

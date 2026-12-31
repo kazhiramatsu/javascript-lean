@@ -51,7 +51,7 @@ export const functionAnonymousBinding = makeObserver(cases,(ctx,row,mode,site,so
       apply() { assert.fail(path); },
       construct(target,args) {
         assert.ok(unique.size < bodies.length,path);
-        assert.deepEqual(args,[bodies[unique.size]],path);
+        assert.deepEqual(Array.from(args),[bodies[unique.size]],path);
         const fn = Reflect.construct(target,args,target);
         assert.deepEqual(Object.getOwnPropertyDescriptor(fn,"name"),{
           value:"anonymous",writable:false,enumerable:false,configurable:true
