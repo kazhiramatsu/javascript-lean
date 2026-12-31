@@ -60,7 +60,17 @@ theorem lex : SmTypedIncludes.lex body = .ok tokens :=
     (SmScanner.Piece.join b10
     (SmScanner.Piece.endOfInput b11))))))))))))
 theorem parse : SmTypedIncludes.parse tokens = some proposal.program := by kernel_rfl
-theorem evaluated : SmTypedIncludes.approved proposal.program = true := by kernel_rfl
+theorem included0 : SmTypedIncludes.setup proposal.program = true := by kernel_rfl
+theorem included1 : SmTypedIncludes.pairAt proposal.program 0 = true := by kernel_rfl
+theorem included2 : SmTypedIncludes.pairAt proposal.program 1 = true := by kernel_rfl
+theorem included3 : SmTypedIncludes.pairAt proposal.program 2 = true := by kernel_rfl
+theorem included4 : SmTypedIncludes.pairAt proposal.program 3 = true := by kernel_rfl
+theorem included5 : SmTypedIncludes.pairAt proposal.program 4 = true := by kernel_rfl
+theorem included6 : SmTypedIncludes.pairs 5 proposal.program.calls = [] := by kernel_rfl
+theorem included7 : SmTypedIncludes.checkQuery proposal.program.input proposal.program.across = true := by kernel_rfl
+theorem included8 : SmTypedIncludes.checkQuery proposal.program.input proposal.program.last = true := by kernel_rfl
+theorem evaluated : SmTypedIncludes.approved proposal.program = true :=
+  SmTypedIncludes.assembled included0 included1 included2 included3 included4 included5 included6 included7 included8
 theorem proved : ∀ strict, SmTypedIncludes.Pass strict (script strict raw) :=
   SmTypedIncludes.verified bind comment lex parse evaluated
 

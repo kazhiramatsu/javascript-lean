@@ -40,7 +40,17 @@ elab "includesExample%" : term => do
 def inputs : Runtime.Tokens × Program := includesExample%
 example : lex synthetic = .ok inputs.1 := by kernel_rfl
 example : parse inputs.1 = some inputs.2 := by kernel_rfl
-example : approved inputs.2 = true := by kernel_rfl
+theorem included0 : setup inputs.2 = true := by kernel_rfl
+theorem included1 : pairAt inputs.2 0 = true := by kernel_rfl
+theorem included2 : pairAt inputs.2 1 = true := by kernel_rfl
+theorem included3 : pairAt inputs.2 2 = true := by kernel_rfl
+theorem included4 : pairAt inputs.2 3 = true := by kernel_rfl
+theorem included5 : pairAt inputs.2 4 = true := by kernel_rfl
+theorem included6 : pairs 5 inputs.2.calls = [] := by kernel_rfl
+theorem included7 : checkQuery inputs.2.input inputs.2.across = true := by kernel_rfl
+theorem included8 : checkQuery inputs.2.input inputs.2.last = true := by kernel_rfl
+theorem evaluated : approved inputs.2 = true :=
+  assembled included0 included1 included2 included3 included4 included5 included6 included7 included8
 example : approved {inputs.2 with arity:=2} = false := by kernel_rfl
 example : approved {inputs.2 with calls:=[]} = false := by kernel_rfl
 
@@ -115,3 +125,8 @@ end JsProof.Test262.SmTypedIncludes.Tests
 #print axioms JsProof.Test262.SmTypedIncludes.Pass
 #print axioms JsProof.Test262.SmTypedIncludes.verified
 #print axioms JsProof.Test262.SmTypedIncludes.Pass.replay
+#print axioms JsProof.Test262.SmTypedIncludes.pairs
+#print axioms JsProof.Test262.SmTypedIncludes.pairAt
+#print axioms JsProof.Test262.SmTypedIncludes.setup
+#print axioms JsProof.Test262.SmTypedIncludes.prependPair
+#print axioms JsProof.Test262.SmTypedIncludes.assembled
