@@ -1271,6 +1271,8 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "intlClockAlias" ||
         profile === "functionParameterCuts" ||
         profile === "smTypedShadow" ||
+        profile === "functionCapturedThis" ||
+        profile === "functionStrictCaller" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;
