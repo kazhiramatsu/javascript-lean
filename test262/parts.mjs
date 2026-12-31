@@ -1206,6 +1206,9 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "smTypedShell" ||
         profile === "functionComputedName" ||
         profile === "intlRelativeResult" ||
+        profile === "argumentLoopEdit" ||
+        profile === "temporalReplica" ||
+        profile === "temporalReplicaHelper" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;

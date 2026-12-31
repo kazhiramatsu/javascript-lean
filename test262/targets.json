@@ -56626,5 +56626,19 @@
   ],
   "intlRelativeResult": [
     "test/intl402/RelativeTimeFormat/prototype/formatToParts/result-type.js"
+  ],
+  "argumentLoopEdit": [
+    "test/staging/sm/Function/arguments-extra-property.js"
+  ],
+  "temporalReplica": [
+    "test/built-ins/Temporal/Instant/from/argument-instant.js",
+    "test/built-ins/Temporal/ZonedDateTime/from/argument-zoneddatetime.js"
+  ],
+  "temporalReplicaHelper": [
+    "test/built-ins/Temporal/PlainDate/from/argument-plaindate.js",
+    "test/built-ins/Temporal/PlainDateTime/from/argument-plaindatetime.js",
+    "test/built-ins/Temporal/PlainMonthDay/from/argument-plainmonthday.js",
+    "test/built-ins/Temporal/PlainTime/from/argument-plaintime.js",
+    "test/built-ins/Temporal/PlainYearMonth/from/argument-plainyearmonth.js"
   ]
 }

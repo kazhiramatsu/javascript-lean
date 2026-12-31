@@ -690,6 +690,7 @@ export function compareAssignments(harness) {
     ["FunctionNameEdits",2,2,"false"],
     ["FunctionStaticName",4,4,"false"],
     ["FunctionComputedName",4,4,"false"],
+    ["ArgumentLoopEdit",4,4,"false"],
     ["AnnexAlias",3,3],
     ["AnnexDateYear",7,4],
     ["AnnexDateHook",4,3],

@@ -191,6 +191,7 @@ import { monthGridSite } from "./temporal-month-grid.mjs";
 import { monthLoopSite } from "./temporal-month-loop.mjs";
 import { instantInputSite } from "./temporal-instant-input.mjs";
 import { instantBoundsSite } from "./temporal-instant-bounds.mjs";
+import { replicaSite } from "./temporal-replica.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -7777,8 +7778,17 @@ const modules = [
   "Test262FunctionComputedNameRead", "Test262FunctionComputedNameRun", "Test262FunctionComputedName",
   "Test262IntlRelativeResultInput", "Test262IntlRelativeResultProbes",
   "Test262IntlRelativeResultState", "Test262IntlRelativeResultRead", "Test262IntlRelativeResult",
+  "Test262ArgumentLoopEditSyntax", "Test262ArgumentLoopEditCount", "Test262ArgumentLoopEditExecute",
+  "Test262ArgumentLoopEditRule", "Test262ArgumentLoopEditOuter", "Test262ArgumentLoopEditTokens",
+  "Test262ArgumentLoopEditRead", "Test262ArgumentLoopEditRun", "Test262ArgumentLoopEdit",
+  "Test262TemporalReplicaReference", "Test262TemporalReplicaRealm",
+  "Test262TemporalReplicaEffects", "Test262TemporalReplicaObserve", "Test262TemporalReplicaGet",
+  "Test262TemporalReplicaRead", "Test262TemporalReplicaRun", "Test262TemporalReplica",
 ];
 const checks = [
+  "Test262TemporalReplicaTests",
+  "Test262ArgumentLoopEditAudit", "Test262ArgumentLoopEditOrdinary", "Test262ArgumentLoopEditWrong",
+  "Test262ArgumentLoopEditBoundary",
   "Test262IntlRelativeResultTests",
   "Test262FunctionComputedNameAudit", "Test262FunctionComputedNameOrdinary",
   "Test262FunctionComputedNameWrong", "Test262FunctionComputedNameBoundary",
@@ -12404,6 +12414,8 @@ const profiles = {
   temporalMonthLoop: { phase: "positive", template: "TemporalMonthLoop" },
   temporalInstantInput: { phase: "positive", template: "TemporalInstantInput" },
   temporalInstantBounds: { phase: "positive", template: "TemporalInstantBounds", includes: ["temporalHelpers.js"] },
+  temporalReplicaHelper: { phase: "positive", template: "TemporalReplicaHelper", includes: ["temporalHelpers.js"] },
+  temporalReplica: { phase: "positive", template: "TemporalReplica" },
   temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
   temporalPrecisionCompare: { phase: "positive", template: "TemporalPrecisionCompare", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
@@ -13421,6 +13433,7 @@ const profiles = {
   functionNameEdits: { phase: "positive", template: "FunctionNameEdits" },
   functionStaticName: { phase: "positive", template: "FunctionStaticName" },
   functionComputedName: { phase: "positive", template: "FunctionComputedName" },
+  argumentLoopEdit: { phase: "positive", template: "ArgumentLoopEdit" },
   dateCopy: { phase: "positive", template: "DateCopy" },
   dateFieldStop: { phase: "positive", template: "DateFieldStop" },
   dateFieldLog: { phase: "positive", template: "DateFieldLog" },
@@ -15839,6 +15852,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/staging/sm/Function/arguments-extra-property.js","argumentLoopEdit"],
   ["test/staging/sm/Function/function-name-computed-01.js","functionComputedName"],
   ["test/staging/sm/Function/function-name-computed-02.js","functionComputedName"],
   ["test/staging/sm/Function/function-name-class.js","functionStaticName"],
@@ -16805,6 +16819,7 @@ export function route(row, profile) {
     if (profile === "functionNameEdits") assert.deepEqual(row.features,[],row.path);
     if (profile === "functionStaticName") assert.deepEqual(row.features,[],row.path);
     if (profile === "functionComputedName") assert.deepEqual(row.features,[],row.path);
+    if (profile === "argumentLoopEdit") assert.deepEqual(row.features,[],row.path);
     if (profile === "proxyForward") assert.deepEqual(row.features,
       row.path.includes("/construct/trap-") ? ["Proxy","Reflect","Reflect.construct"] : ["Proxy"],row.path);
     if (["dateCoercion","dateArgumentLog","dateArgumentThrow","dateArgumentObject","dateArgumentBypass"].includes(profile))
@@ -20746,6 +20761,7 @@ export function selectorFor(kind) {
   if (kind === "temporalMonthLoop") return "test262/SuggestCivil.lean";
   if (kind === "temporalInstantInput") return "test262/SuggestInstant.lean";
   if (kind === "temporalInstantBounds") return "test262/SuggestInstant.lean";
+  if (kind === "temporalReplica" || kind === "temporalReplicaHelper") return "test262/SuggestInstant.lean";
   if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPrecisionCompare" || kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
@@ -24093,6 +24109,12 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     }
     if (instantBoundsSite(row.path)) {
       const {profile} = instantBoundsSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (replicaSite(row.path)) {
+      const {profile} = replicaSite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;
