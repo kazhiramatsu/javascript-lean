@@ -42,6 +42,7 @@ import Test262IntlZoneClock
 import Test262IntlClockDigits
 import Test262IntlLunarFields
 import Test262IntlLunarCycle
+import Test262IntlLunarMonth
 import Lean.Data.Json
 
 /- Select Intl date, time and duration profiles here. The proof worker
@@ -354,6 +355,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlLunarCycle.lexAll body | none
     let xs ← IntlLunarCycle.parse ts
     guard (IntlLunarCycle.verify .counts xs)
+    return kind
+  | ["intlLunarMonth"] => do
+    guard (headerOK header)
+    let .ok ts := IntlLunarMonth.lexAll body | none
+    let xs ← IntlLunarMonth.parse ts
+    guard (IntlLunarMonth.verify xs)
     return kind
   | ["intlDateKind"] => do
     guard (headerOK header)

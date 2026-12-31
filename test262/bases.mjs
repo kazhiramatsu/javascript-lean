@@ -387,6 +387,7 @@ const groups = {
   ReplayIntlClockDigits: ["IntlClockDigits"],
   ReplayIntlLunarFields: ["IntlLunarFields","IntlLunarFieldsTemporal"],
   ReplayIntlLunarCycle: ["IntlLunarCycle","IntlLunarCycleParts","IntlLunarCycleCount"],
+  ReplayIntlLunarMonth: ["IntlLunarMonth"],
   ReplayIntl: ["IntlBound", "IntlBuiltinHelper", "IntlParent", "IntlBuiltin", "IntlBrand", "IntlGetter", "IntlSurface", "IntlProperty"],
   ReplayTemporalNow: ["TemporalClock", "TemporalRegion", "TemporalOverride", "TemporalZoneWrong", "TemporalZone", "TemporalNow"],
   ReplayTemporalDay: ["TemporalDay"],
