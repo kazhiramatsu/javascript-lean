@@ -57003,5 +57003,17 @@
   "temporalStringSum": [
     "test/built-ins/Temporal/Duration/prototype/add/argument-string.js",
     "test/built-ins/Temporal/Duration/prototype/subtract/argument-string.js"
+  ],
+  "smTypedReverse": [
+    "test/staging/sm/TypedArray/reverse.js"
+  ],
+  "intlLunarCycle": [
+    "test/intl402/DateTimeFormat/prototype/format/related-year-zh.js"
+  ],
+  "intlLunarCycleParts": [
+    "test/intl402/DateTimeFormat/prototype/formatToParts/related-year-zh.js"
+  ],
+  "intlLunarCycleCount": [
+    "test/intl402/DateTimeFormat/prototype/formatToParts/related-year.js"
   ]
 }

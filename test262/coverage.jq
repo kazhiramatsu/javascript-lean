@@ -1826,6 +1826,7 @@ def regularExpressionsAndScopes:
   and .profiles.smTypedIncludes.files >= 1 and .profiles.smTypedIncludes.variants == 2 * .profiles.smTypedIncludes.files
   and .profiles.smTypedFind.files >= 2 and .profiles.smTypedFind.variants == 2 * .profiles.smTypedFind.files
   and .profiles.smTypedRelative.files >= 1 and .profiles.smTypedRelative.variants == 2 * .profiles.smTypedRelative.files
+  and .profiles.smTypedReverse.files >= 1 and .profiles.smTypedReverse.variants == 2 * .profiles.smTypedReverse.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -2263,6 +2264,9 @@ def functionsAndEnvironments:
   and .profiles.intlClockDigits.files >= 1 and .profiles.intlClockDigits.variants == 2 * .profiles.intlClockDigits.files
   and .profiles.intlLunarFields.files >= 3 and .profiles.intlLunarFields.variants == 2 * .profiles.intlLunarFields.files
   and .profiles.intlLunarFieldsTemporal.files >= 1 and .profiles.intlLunarFieldsTemporal.variants == 2 * .profiles.intlLunarFieldsTemporal.files
+  and .profiles.intlLunarCycle.files >= 1 and .profiles.intlLunarCycle.variants == 2 * .profiles.intlLunarCycle.files
+  and .profiles.intlLunarCycleParts.files >= 1 and .profiles.intlLunarCycleParts.variants == 2 * .profiles.intlLunarCycleParts.files
+  and .profiles.intlLunarCycleCount.files >= 1 and .profiles.intlLunarCycleCount.variants == 2 * .profiles.intlLunarCycleCount.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files

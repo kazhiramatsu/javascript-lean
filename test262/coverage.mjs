@@ -125,6 +125,7 @@ import { intlDateTaintSite, intlDateTaintMetadata } from "./intl-date-taint.mjs"
 import { intlZoneClockSite, intlZoneClockMetadata } from "./intl-zone-clock.mjs";
 import { intlClockDigitsSite, intlClockDigitsMetadata } from "./intl-clock-digits.mjs";
 import { intlLunarFieldsSite, intlLunarFieldsMetadata } from "./intl-lunar-fields.mjs";
+import { intlLunarCycleSite, intlLunarCycleMetadata } from "./intl-lunar-cycle.mjs";
 import { intlNamedZoneMetadata, intlNamedZoneSite } from "./intl-named-zone.mjs";
 import { intlDurationSplitSite, intlDurationSplitMetadata } from "./intl-duration-split.mjs";
 import { intlDurationPrecisionSite, intlDurationPrecisionMetadata } from "./intl-duration-clock.mjs";
@@ -675,6 +676,10 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     if (intlLunarFieldsSite(row.path) || proof.profile === "intlLunarFields") {
       intlLunarFieldsMetadata(row,proof.profile);
       assert.ok(!separate.includes(proof),"intlLunarFields " + row.path);
+    }
+    if (intlLunarCycleSite(row.path) || ["intlLunarCycle","intlLunarCycleParts","intlLunarCycleCount"].includes(proof.profile)) {
+      intlLunarCycleMetadata(row,proof.profile);
+      assert.ok(!separate.includes(proof),"intlLunarCycle " + row.path);
     }
     if (intlNamedZoneSite(row.path) || proof.profile === "intlNamedZone" || proof.profile === "intlNamedZoneDifference") {
       intlNamedZoneMetadata(row,proof.profile);
