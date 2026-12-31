@@ -37,6 +37,8 @@ import { intlDurationClockSite, intlDurationClockMetadata } from "./intl-duratio
 import { intlDurationZeroSite, intlDurationZeroMetadata } from "./intl-duration-zero.mjs";
 import { intlDurationTemporalSite, intlDurationTemporalMetadata } from "./intl-duration-temporal.mjs";
 import { intlDurationComponentsSite, intlDurationComponentsMetadata } from "./intl-duration-components.mjs";
+import { intlTemporalEraSite, intlTemporalEraMetadata } from "./intl-temporal-era.mjs";
+import { intlTemporalOverlapSite, intlTemporalOverlapMetadata } from "./intl-temporal-overlap.mjs";
 import { intlDateKindSite, intlDateKindMetadata } from "./intl-date-kind.mjs";
 import { intlDateZonedSite, intlDateZonedMetadata } from "./intl-date-zoned.mjs";
 import { intlDateCalendarSite, intlDateCalendarMetadata } from "./intl-date-calendar.mjs";
@@ -88,6 +90,11 @@ import { intlInertKeysSite, intlInertKeysMetadata } from "./intl-inert-keys.mjs"
 import { intlPrecisionPartsSite, intlPrecisionPartsMetadata } from "./intl-precision-parts.mjs";
 import { intlNumberSpanSite, intlNumberSpanMetadata } from "./intl-number-span.mjs";
 import { intlNumberRebuildSite, intlNumberRebuildMetadata } from "./intl-number-rebuild.mjs";
+import { intlNumberResolvedSite, intlNumberResolvedMetadata } from "./intl-number-resolved.mjs";
+import { intlRelativeResultSite, intlRelativeResultMetadata } from "./intl-relative-result.mjs";
+import { intlDayPeriodSite, intlDayPeriodMetadata } from "./intl-day-period.mjs";
+import { intlSubsecondSite, intlSubsecondMetadata } from "./intl-subsecond.mjs";
+import { intlSubsecondRangeSite, intlSubsecondRangeMetadata } from "./intl-subsecond-range.mjs";
 import { intlDurationDigitalSite, intlDurationDigitalMetadata } from "./intl-duration-digital.mjs";
 import { numeralSite, numeralMetadata } from "./intl-numeral.mjs";
 import { catalogNumbers } from "./intl-catalog-numbers.mjs";
@@ -453,6 +460,8 @@ const measuredProfiles = [
   [intlDurationZeroSite, ["intlDurationZero"], intlDurationZeroMetadata, "durationZero"],
   [intlDurationTemporalSite, ["intlDurationTemporal","intlDurationTemporalParts"], intlDurationTemporalMetadata, "durationTemporal"],
   [intlDurationComponentsSite, ["intlDurationComponents"], intlDurationComponentsMetadata, "durationComponents"],
+  [intlTemporalEraSite, ["intlTemporalEra"], intlTemporalEraMetadata, "dateTemporalEra"],
+  [intlTemporalOverlapSite, ["intlTemporalOverlap"], intlTemporalOverlapMetadata, "dateTemporalOverlap"],
   [intlDateKindSite, ["intlDateKind"], intlDateKindMetadata, "dateKind"],
   [intlDateZonedSite, ["intlDateZoned"], intlDateZonedMetadata, "dateZoned"],
   [intlDateCalendarSite, ["intlDateCalendar"], intlDateCalendarMetadata, "dateCalendar"],
@@ -505,6 +514,11 @@ const measuredProfiles = [
   [intlPrecisionPartsSite, ["intlPrecisionParts","intlPrecisionPartsDeep"], intlPrecisionPartsMetadata, "precisionPartFields"],
   [intlNumberSpanSite, ["intlNumberSpan","intlNumberSpanParts"], intlNumberSpanMetadata, "numberSpanSources"],
   [intlNumberRebuildSite, ["intlNumberRebuild"], intlNumberRebuildMetadata, "rebuildNumberParts"],
+  [intlNumberResolvedSite, ["intlNumberResolved"], intlNumberResolvedMetadata, "numberResolvedFields"],
+  [intlRelativeResultSite, ["intlRelativeResult"], intlRelativeResultMetadata, "relativeResultFields"],
+  [intlDayPeriodSite, ["intlDayPeriod"], intlDayPeriodMetadata, "dateDayPeriod"],
+  [intlSubsecondSite, ["intlSubsecond"], intlSubsecondMetadata, "dateSubsecond"],
+  [intlSubsecondRangeSite, ["intlSubsecondRange"], intlSubsecondRangeMetadata, "dateSubsecondRange"],
   [intlDurationDigitalSite, ["intlDurationDigital"], intlDurationDigitalMetadata, "durationDigital"],
   [numeralSite, ["intlNumeral"], numeralMetadata, "numeralData"],
   [catalogDisplaySite, ["intlCatalogDisplayHelper"], catalogDisplayMetadata, "catalogData"],

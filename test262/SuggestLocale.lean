@@ -37,6 +37,11 @@ import Test262IntlInertKeys
 import Test262IntlPrecisionParts
 import Test262IntlNumberSpan
 import Test262IntlNumberRebuild
+import Test262IntlNumberResolved
+import Test262IntlRelativeResult
+import Test262IntlDayPeriod
+import Test262IntlSubsecond
+import Test262IntlSubsecondRange
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -407,6 +412,36 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlNumberRebuild.lexAll body | none
     let xs ← IntlNumberRebuild.parse ts
     guard (IntlNumberRebuild.verify xs)
+    return kind
+  | ["intlNumberResolved"] => do
+    guard (headerOK header)
+    let .ok ts := IntlNumberResolved.lexAll body | none
+    let xs ← IntlNumberResolved.parse ts
+    guard (IntlNumberResolved.verify xs)
+    return kind
+  | ["intlRelativeResult"] => do
+    guard (headerOK header)
+    let .ok ts := IntlRelativeResult.lexAll body | none
+    let xs ← IntlRelativeResult.parse ts
+    guard (IntlRelativeResult.verify xs)
+    return kind
+  | ["intlDayPeriod"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDayPeriod.lexAll body | none
+    let xs ← IntlDayPeriod.parse ts
+    guard (IntlDayPeriod.verify xs)
+    return kind
+  | ["intlSubsecond"] => do
+    guard (headerOK header)
+    let .ok ts := IntlSubsecond.lexAll body | none
+    let xs ← IntlSubsecond.parse ts
+    guard (IntlSubsecond.verify xs)
+    return kind
+  | ["intlSubsecondRange"] => do
+    guard (headerOK header)
+    let .ok ts := IntlSubsecondRange.lexAll body | none
+    let xs ← IntlSubsecondRange.parse ts
+    guard (IntlSubsecondRange.verify xs)
     return kind
   | ["intlLocaleLegacy"] => do
     guard (headerOK header)

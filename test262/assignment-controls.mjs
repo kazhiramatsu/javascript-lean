@@ -689,6 +689,17 @@ export function compareAssignments(harness) {
     ["FunctionScriptLength",4,5,"false"],
     ["FunctionNameEdits",2,2,"false"],
     ["FunctionStaticName",4,4,"false"],
+    ["FunctionComputedName",4,4,"false"],
+    ["ArgumentLoopEdit",4,4,"false"],
+    ["ArgumentParamShadow",3,3,"false"],
+    ["ArgumentOwnAttributes",3,3,"false"],
+    ["ArgumentIsolation",8,6,"evalArray"],
+    ["ArgumentIteratorFrames",9,7,"deep"],
+    ["ArgumentCallee",2,4,"false"],
+    ["ArgumentPoisonMetadata",2,4,"properties"],
+    ["FunctionSpreadPrimitive",3,2,"false"],
+    ["FunctionFinallyReturn",11,5,"false"],
+    ["FunctionRestNames",6,4,"false"],
     ["AnnexAlias",3,3],
     ["AnnexDateYear",7,4],
     ["AnnexDateHook",4,3],
@@ -885,7 +896,7 @@ export function compareAssignments(harness) {
           legacyClock.push({id,source,valid:result});
           continue;
         }
-        if (group === "FunctionBuiltinLength" || group === "FunctionScriptLength" || group === "FunctionNameEdits" || group === "AnnexCallTarget" || group === "FunctionEarlyEval") {
+        if (group === "FunctionBuiltinLength" || group === "FunctionScriptLength" || group === "FunctionNameEdits" || group === "ArgumentParamShadow" || group === "ArgumentOwnAttributes" || group === "ArgumentIsolation" || group === "ArgumentIteratorFrames" || group === "ArgumentCallee" || group === "FunctionRestNames" || group === "AnnexCallTarget" || group === "FunctionEarlyEval") {
           cases.push([null, group + "." + id, include, source, result,"sloppy"]);
           continue;
         }
@@ -920,6 +931,7 @@ export function compareAssignments(harness) {
       if (compare === "regexp") helpers.push("regExpUtils.js");
       if (compare === "iteratorPair") helpers.push("compareArray.js", "compareIterator.js");
       if (compare === "iterator") helpers.push("compareArray.js", "compareIterator.js", "regExpUtils.js");
+      if (compare === "deep") helpers.push("deepEqual.js");
       if (compare === "matchDeep") helpers.push("compareArray.js", "propertyHelper.js", "deepEqual.js");
       if (compare === "properties" || compare === "evalProperties") helpers.push("propertyHelper.js");
       if (compare === "relativeDate") {

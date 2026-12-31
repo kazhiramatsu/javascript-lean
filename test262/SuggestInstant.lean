@@ -1,3 +1,9 @@
+import Test262TemporalReplica
+import Test262TemporalFactoryDefaults
+import Test262TemporalEarlyFields
+import Test262TemporalRelativeShape
+import Test262TemporalRelativeCalendar
+import Test262TemporalRelativeType
 import Test262TemporalInstantInput
 import Test262TemporalInstantBounds
 import Lean.Data.Json
@@ -9,6 +15,44 @@ open JsProof.Test262 JsProof.Values
 
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
+  | ["temporalReplica"] | ["temporalReplicaHelper"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalReplica.lexAll body | none
+    let p ← TemporalReplica.parse ts
+    guard (p.expect.usesHelper == (kind == "temporalReplicaHelper"))
+    guard (TemporalReplica.check p)
+    return kind
+  | ["temporalFactoryDefaults"] | ["temporalFactoryDefaultsHelper"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalFactoryDefaults.lexAll body | none
+    let p ← TemporalFactoryDefaults.parse ts
+    guard (p.helper == (kind == "temporalFactoryDefaultsHelper"))
+    guard (TemporalFactoryDefaults.check p)
+    return kind
+  | ["temporalEarlyFields"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalEarlyFields.lexAll body | none
+    let p ← TemporalEarlyFields.parse ts
+    guard (TemporalEarlyFields.check p)
+    return kind
+  | ["temporalRelativeShape"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalRelativeShape.lexAll body | none
+    let p ← TemporalRelativeShape.parse ts
+    guard (TemporalRelativeShape.check p)
+    return kind
+  | ["temporalRelativeCalendar"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalRelativeCalendar.lexAll body | none
+    let p ← TemporalRelativeCalendar.parse ts
+    guard (TemporalRelativeCalendar.check p)
+    return kind
+  | ["temporalRelativeType"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalRelativeType.lexAll body | none
+    let p ← TemporalRelativeType.parse ts
+    guard (TemporalRelativeType.check p)
+    return kind
   | ["temporalInstantInput"] => do
     guard (headerOK header)
     let .ok ts := TemporalInstantInput.lexAll body | none

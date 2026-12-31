@@ -4,6 +4,17 @@ import Test262FunctionBuiltinLength
 import Test262FunctionScriptLength
 import Test262FunctionNameEdits
 import Test262FunctionStaticName
+import Test262FunctionComputedName
+import Test262ArgumentLoopEdit
+import Test262ArgumentParamShadow
+import Test262ArgumentOwnAttributes
+import Test262ArgumentIsolation
+import Test262ArgumentIteratorFrames
+import Test262ArgumentCallee
+import Test262ArgumentPoisonMetadata
+import Test262FunctionSpreadPrimitive
+import Test262FunctionFinallyReturn
+import Test262FunctionRestNames
 import Test262DescriptorSetter
 import Test262DescriptorSymbol
 import Test262DescriptorCapture
@@ -86,6 +97,72 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := FunctionStaticName.lexAll body | none
     let p ← FunctionStaticName.parse ts
     guard (FunctionStaticName.check p)
+    return kind
+  | ["functionComputedName"] => do
+    guard (headerOK header)
+    let .ok ts := FunctionComputedName.lexAll body | none
+    let p ← FunctionComputedName.parse ts
+    guard (FunctionComputedName.check p)
+    return kind
+  | ["argumentLoopEdit"] => do
+    guard (headerOK header)
+    let .ok ts := ArgumentLoopEdit.lexAll body | none
+    let p ← ArgumentLoopEdit.parse ts
+    guard (ArgumentLoopEdit.check p)
+    return kind
+  | ["argumentParamShadow"] => do
+    guard (headerOK header)
+    let .ok ts := ArgumentParamShadow.lexAll body | none
+    let p ← ArgumentParamShadow.parse ts
+    guard (ArgumentParamShadow.check p)
+    return kind
+  | ["argumentOwnAttributes"] => do
+    guard (headerOK header)
+    let .ok ts := ArgumentOwnAttributes.lexAll body | none
+    let p ← ArgumentOwnAttributes.parse ts
+    guard (ArgumentOwnAttributes.check p)
+    return kind
+  | ["argumentIsolation"] => do
+    guard (headerOK header)
+    let .ok ts := ArgumentIsolation.lexAll body | none
+    let p ← ArgumentIsolation.parse ts
+    guard (ArgumentIsolation.check p)
+    return kind
+  | ["argumentIteratorFrames"] => do
+    guard (headerOK header)
+    let .ok ts := ArgumentIteratorFrames.lexAll body | none
+    let p ← ArgumentIteratorFrames.parse ts
+    guard (ArgumentIteratorFrames.check p)
+    return kind
+  | ["argumentCallee"] => do
+    guard (headerOK header)
+    let .ok ts := ArgumentCallee.lexAll body | none
+    let p ← ArgumentCallee.parse ts
+    guard (ArgumentCallee.check p)
+    return kind
+  | ["argumentPoisonMetadata"] => do
+    guard (headerOK header)
+    let .ok ts := ArgumentPoisonMetadata.lexAll body | none
+    let p ← ArgumentPoisonMetadata.parse ts
+    guard (ArgumentPoisonMetadata.check p)
+    return kind
+  | ["functionSpreadPrimitive"] => do
+    guard (headerOK header)
+    let .ok ts := FunctionSpreadPrimitive.lexAll body | none
+    let p ← FunctionSpreadPrimitive.parse ts
+    guard (FunctionSpreadPrimitive.check p)
+    return kind
+  | ["functionFinallyReturn"] => do
+    guard (headerOK header)
+    let .ok ts := FunctionFinallyReturn.lexAll body | none
+    let p ← FunctionFinallyReturn.parse ts
+    guard (FunctionFinallyReturn.check p)
+    return kind
+  | ["functionRestNames"] => do
+    guard (headerOK header)
+    let .ok ts := FunctionRestNames.lexAll body | none
+    let p ← FunctionRestNames.parse ts
+    guard (FunctionRestNames.check p)
     return kind
   | ["descriptorSetter"] => do
     guard (headerOK header)

@@ -6,6 +6,15 @@ import Test262SmTypedFill
 import Test262SmTypedReplace
 import Test262SmTypedSet
 import Test262SmTypedPoison
+import Test262SmTypedShell
+import Test262SmTypedEntry
+import Test262SmTypedEmpty
+import Test262SmTypedAccessor
+import Test262SmTypedOwn
+import Test262SmTypedClone
+import Test262SmTypedForeign
+import Test262SmTypedWrap
+import Test262SmTypedAcross
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -70,6 +79,68 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := SmTypedPoison.lex body | none
     let p ← SmTypedPoison.parse ts
     guard (SmTypedPoison.approved p)
+    return kind
+  | ["smTypedShell"] => do
+    guard (headerOK header)
+    let .ok ts := SmTypedShell.lex body | none
+    let p ← SmTypedShell.parse ts
+    guard (SmTypedShell.approved p)
+    return kind
+  | ["smTypedEntry"] => do
+    guard (headerOK header)
+    let .ok ts := SmTypedEntry.lex body | none
+    let p ← SmTypedEntry.parse ts
+    guard (SmTypedEntry.approved p)
+    return kind
+  | ["smTypedEmpty"] => do
+    guard (headerOK header)
+    let .ok ts := SmTypedEmpty.lex body | none
+    let p ← SmTypedEmpty.parse ts
+    guard (SmTypedEmpty.approved p)
+    return kind
+  | ["smTypedAccessor"] => do
+    guard (headerOK header)
+    let .ok ts := SmTypedAccessor.lex body | none
+    let p ← SmTypedAccessor.parse ts
+    guard (p.needsRealm == false)
+    guard (SmTypedAccessor.approved p)
+    return kind
+  | ["smTypedAccessorRealm"] => do
+    guard (headerOK header)
+    let .ok ts := SmTypedAccessor.lex body | none
+    let p ← SmTypedAccessor.parse ts
+    guard (p.needsRealm == true)
+    guard (SmTypedAccessor.approved p)
+    return kind
+  | ["smTypedOwn"] => do
+    guard (headerOK header)
+    let .ok ts := SmTypedOwn.lex body | none
+    let p ← SmTypedOwn.parse ts
+    guard (SmTypedOwn.approved p)
+    return kind
+  | ["smTypedClone"] => do
+    guard (headerOK header)
+    let .ok ts := SmTypedClone.lex body | none
+    let p ← SmTypedClone.parse ts
+    guard (SmTypedClone.approved p)
+    return kind
+  | ["smTypedForeign"] => do
+    guard (headerOK header)
+    let .ok ts := SmTypedForeign.lex body | none
+    let p ← SmTypedForeign.parse ts
+    guard (SmTypedForeign.approved p)
+    return kind
+  | ["smTypedWrap"] => do
+    guard (headerOK header)
+    let .ok ts := SmTypedWrap.lex body | none
+    let p ← SmTypedWrap.parse ts
+    guard (SmTypedWrap.approved p)
+    return kind
+  | ["smTypedAcross"] => do
+    guard (headerOK header)
+    let .ok ts := SmTypedAcross.lex body | none
+    let p ← SmTypedAcross.parse ts
+    guard (SmTypedAcross.approved p)
     return kind
   | _ => none
 

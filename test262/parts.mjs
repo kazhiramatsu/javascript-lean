@@ -1202,6 +1202,41 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "functionStaticName" ||
         profile === "intlNumberRebuild" ||
         profile === "temporalInstantBounds" ||
+        profile === "intlNumberResolved" ||
+        profile === "smTypedShell" ||
+        profile === "functionComputedName" ||
+        profile === "intlRelativeResult" ||
+        profile === "argumentLoopEdit" ||
+        profile === "temporalReplica" ||
+        profile === "temporalReplicaHelper" ||
+        profile === "smTypedEntry" ||
+        profile === "argumentParamShadow" ||
+        profile === "smTypedEmpty" ||
+        profile === "argumentOwnAttributes" ||
+        profile === "temporalFactoryDefaults" ||
+        profile === "temporalFactoryDefaultsHelper" ||
+        profile === "intlDayPeriod" ||
+        profile === "smTypedAccessor" || profile === "smTypedAccessorRealm" ||
+        profile === "temporalEarlyFields" ||
+        profile === "intlSubsecond" ||
+        profile === "argumentIsolation" ||
+        profile === "smTypedOwn" ||
+        profile === "intlSubsecondRange" ||
+        profile === "smTypedClone" ||
+        profile === "smTypedForeign" ||
+        profile === "argumentIteratorFrames" ||
+        profile === "temporalRelativeShape" ||
+        profile === "argumentCallee" ||
+        profile === "argumentPoisonMetadata" ||
+        profile === "smTypedWrap" ||
+        profile === "temporalRelativeCalendar" ||
+        profile === "functionSpreadPrimitive" ||
+        profile === "intlTemporalEra" ||
+        profile === "functionFinallyReturn" ||
+        profile === "smTypedAcross" ||
+        profile === "intlTemporalOverlap" ||
+        profile === "temporalRelativeType" ||
+        profile === "functionRestNames" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;
