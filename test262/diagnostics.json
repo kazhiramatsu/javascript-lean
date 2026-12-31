@@ -390,6 +390,46 @@
     "sha256": "6a72aa469045685b7ebf49a27f1b260f7eaff95a6ab6a1b02799acdb7de4a2f1"
   },
   {
+    "path": "test/intl402/Temporal/Duration/compare/relativeto-string-dst-gap-out-of-range.js",
+    "profile": "temporalWallLimit",
+    "sha256": "70c5c7ac435d7926e9ef1ae819f4c64c0a4ca74d0d5d410815616c38d73f92b2"
+  },
+  {
+    "path": "test/intl402/Temporal/Duration/prototype/round/relativeto-string-dst-gap-out-of-range.js",
+    "profile": "temporalWallLimit",
+    "sha256": "f697c6467b74464ad8b99898f1588a35948ca27978f5e8c9622bcc2e9f24c5aa"
+  },
+  {
+    "path": "test/intl402/Temporal/Duration/prototype/total/relativeto-string-dst-gap-out-of-range.js",
+    "profile": "temporalWallLimit",
+    "sha256": "97f605de6e115cb4eeb9c1a6c85397a871550ed450a2f2fcf497aebd5378c7c4"
+  },
+  {
+    "path": "test/intl402/Temporal/ZonedDateTime/compare/argument-string-dst-gap-out-of-range.js",
+    "profile": "temporalWallLimit",
+    "sha256": "cdf3c4d5688ccb9ff8932b1625788236b147deed726b6f5dfecb89d59345f306"
+  },
+  {
+    "path": "test/intl402/Temporal/ZonedDateTime/from/argument-string-dst-gap-out-of-range.js",
+    "profile": "temporalWallLimit",
+    "sha256": "6bc14a5a86741f14d36c3a80b6783f113b05601e3b3996dbf7d01a7423ab7919"
+  },
+  {
+    "path": "test/intl402/Temporal/ZonedDateTime/prototype/equals/argument-string-dst-gap-out-of-range.js",
+    "profile": "temporalWallLimit",
+    "sha256": "aeb31a5be453bd7dea951acf2bebd8e36b7f4ef0b7bedfa08fad83e417a3ebd2"
+  },
+  {
+    "path": "test/intl402/Temporal/ZonedDateTime/prototype/since/argument-string-dst-gap-out-of-range.js",
+    "profile": "temporalWallLimit",
+    "sha256": "cf691b85f6508ebc95b277fa0660dd9062c7e69437e1bd6d6d9bfac9eb08d567"
+  },
+  {
+    "path": "test/intl402/Temporal/ZonedDateTime/prototype/until/argument-string-dst-gap-out-of-range.js",
+    "profile": "temporalWallLimit",
+    "sha256": "5fd5d223197447014860975bb8121b9bd5e79f8d1fdc47789299409f62366475"
+  },
+  {
     "path": "test/built-ins/Temporal/Now/instant/return-value-value.js",
     "profile": "temporalClock",
     "sha256": "6675e5fc82bd229817e657576a6530fa7a0ae968eb95461e7c17ce246874f711"

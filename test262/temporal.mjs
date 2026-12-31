@@ -151,6 +151,7 @@ import { instantInputSite, observeInstantInput } from "./temporal-instant-input.
 import { instantBoundsSite, observeInstantBounds } from "./temporal-instant-bounds.mjs";
 import { replicaSite, observeReplica } from "./temporal-replica.mjs";
 import { factoryDefaultsSite, observeFactoryDefaults } from "./temporal-factory-defaults.mjs";
+import { wallLimitSite, observeWallLimit } from "./temporal-wall-limit.mjs";
 import { earlyFieldsSite, observeEarlyFields } from "./temporal-early-fields.mjs";
 import { precisionSite, observePrecision } from "./temporal-precision.mjs";
 import { durationOperandSite, observeDurationOperand } from "./temporal-duration-operand.mjs";
@@ -194,6 +195,7 @@ const profiles = {
   temporalZoneWrong: [],
   temporalOverride: ["compareArray.js"],
   temporalRegion: [],
+  temporalWallLimit: [],
   temporalClock: [],
   temporalDelta: ["temporalHelpers.js"],
   temporalRoundHelper: ["temporalHelpers.js"],
@@ -856,6 +858,10 @@ export function temporalMetadata(row,profile) {
     const site = factoryDefaultsSite(path);
     assert.equal(site?.profile,profile,path);
     assert.deepEqual(row.features,site.features,path);
+  } else if (wallLimitSite(path) || profile === "temporalWallLimit") {
+    const site = wallLimitSite(path);
+    assert.equal(site?.profile,profile,path);
+    assert.deepEqual(row.features,site.features,path);
   } else if (earlyFieldsSite(path) || profile === "temporalEarlyFields") {
     const site = earlyFieldsSite(path);
     assert.equal(site?.profile,profile,path);
@@ -1413,6 +1419,7 @@ if (process.argv[1] === entry) {
           if (item.profile === "temporalInstantBounds") observeInstantBounds(row,script,initialized(row));
           if (item.profile === "temporalReplica" || item.profile === "temporalReplicaHelper") observeReplica(row,script,initialized(row));
           if (item.profile === "temporalFactoryDefaults" || item.profile === "temporalFactoryDefaultsHelper") observeFactoryDefaults(row,script,initialized(row));
+          if (item.profile === "temporalWallLimit") observeWallLimit(row,script,initialized(row));
           if (item.profile === "temporalEarlyFields") observeEarlyFields(row,script,initialized(row));
           if (item.profile === "temporalUnitOrder") observeUnitOrder(row,script,initialized(row));
           if (["temporalPrecision","temporalPrecisionHelper","temporalPrecisionCompare"].includes(item.profile))

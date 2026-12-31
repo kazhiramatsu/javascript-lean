@@ -182,6 +182,7 @@ export const diagnosticTemplates = Object.freeze({
   [closedProfile]: "ClassPrivateClosedStrict",
   [renderingProfile]: "AsyncRendering",
   [clockProfile]: "AsyncDynamicClock",
+  temporalWallLimit: "TemporalWallLimit",
   temporalClock: "TemporalClock",
   iteratorProposalProperties: "IteratorProposalProperties",
   iteratorProposalSurface: "IteratorProposalSurface",
@@ -246,7 +247,7 @@ export function diagnosticReason(profile) {
   }
   if (profile === "decoratorYield") return "Proposal difference";
   if (profile === "intlRelativePhrases") return "Relative time sign";
-  if (profile === "intlCatalogEra") return "Proposal difference";
+  if (profile === "temporalWallLimit" || profile === "intlCatalogEra") return "Proposal difference";
   if (profile === "intlMissing") return "Host assumption";
   if (profile === "dateClockPair") return "Host assumption";
   if (profile === "bufferLimit") return "Host assumption";
@@ -378,7 +379,7 @@ export function validateDiagnostic(row, profile) {
   if (profile === renderingProfile) return validateRendering(row,profile);
   if (profile === clockProfile) return validateClock(row);
   if (profile === "sineAccuracyDiagnostic") assert.deepEqual(row.features,[],row.path);
-  if (profile === "temporalClock") return temporalMetadata(row,profile);
+  if (profile === "temporalWallLimit" || profile === "temporalClock") return temporalMetadata(row,profile);
   if (importRefusal(profile)) return validateActive(row, profile);
   if (regExpPairEdition(profile)) return validateRegExpPairEdition(row,profile);
   if (stringEdition(profile)) return validateStringEdition(row,profile);
@@ -466,7 +467,7 @@ const promiseOrEdition = c =>
   c.profile !== regExpStatementRenderingProfile &&
   c.profile !== templateDisplayProfile && c.profile !== arrowTemplateProfile && c.profile !== sortShortProfile && c.profile !== "blockSwitchResult" && c.profile !== "annexScriptCompletion" && c.profile !== "annexGlobalCompletion" && c.profile !== "annexDuplicate" &&
   !iteratorEdition(c.profile) && c.profile !== proxyOrderProfile && c.profile !== resizeOrderProfile && c.profile !== closedProfile && c.profile !== renderingProfile && c.profile !== clockProfile &&
-  c.profile !== iteratorPowerProfile && c.profile !== powerBoundaryProfile && c.profile !== privateExponentProfile && c.profile !== "sineAccuracyDiagnostic" && c.profile !== "temporalClock" && c.profile !== "moduleOrderEdition" && !importRefusal(c.profile) && !stringEdition(c.profile) &&
+  c.profile !== iteratorPowerProfile && c.profile !== powerBoundaryProfile && c.profile !== privateExponentProfile && c.profile !== "sineAccuracyDiagnostic" && c.profile !== "temporalClock" && c.profile !== "temporalWallLimit" && c.profile !== "moduleOrderEdition" && !importRefusal(c.profile) && !stringEdition(c.profile) &&
   !regExpPairEdition(c.profile);
 
 export function observeDiagnostics(all, harness) {
@@ -550,7 +551,7 @@ export function observeDiagnosticSelection(all,harness) {
     + observeAtomicTimeout2023(all.filter(c => c.profile === "atomicTimeout2023"),harness)
     + observeAtomicWatch2023(all.filter(c => c.profile === "atomicWatch2023"),harness)
     + observePrivateExponent(all.filter(c => c.profile === privateExponentProfile),harness)
-    + (observeTemporal(all.filter(c => c.profile === "temporalClock"),harness)?.observations ?? 0)
+    + (observeTemporal(all.filter(c => c.profile === "temporalWallLimit" || c.profile === "temporalClock"),harness)?.observations ?? 0)
     + observeImportScripts(all.filter(c => c.profile === clockProfile),harness)
     + observeActive(all.filter(c => importRefusal(c.profile)),harness,true)
     + observeIteratorEdition(all.filter(c => iteratorEdition(c.profile)),harness)

@@ -514,6 +514,7 @@ const groups = {
   ReplayTemporalInstantBounds: ["TemporalInstantBounds"],
   ReplayTemporalReplica: ["TemporalReplica","TemporalReplicaHelper"],
   ReplayTemporalFactoryDefaults: ["TemporalFactoryDefaults","TemporalFactoryDefaultsHelper"],
+  ReplayTemporalWallLimit: ["TemporalWallLimit"],
   ReplayTemporalEarlyFields: ["TemporalEarlyFields"],
   ReplayTemporalPrecision: ["TemporalPrecision","TemporalPrecisionHelper","TemporalPrecisionCompare"],
   ReplayGlobalVisibility: ["GlobalVisibility","GlobalVisibilityEval"],
