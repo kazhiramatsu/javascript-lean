@@ -221,6 +221,8 @@ def summaryAndTools:
   and .summary.dateDayPeriod == (.profiles.intlDayPeriod | {files,variants})
   and .summary.dateSubsecond == {files:2,variants:4}
   and .summary.dateSubsecond == (.profiles.intlSubsecond | {files,variants})
+  and .summary.dateSubsecondRange == {files:2,variants:4}
+  and .summary.dateSubsecondRange == (.profiles.intlSubsecondRange | {files,variants})
   and .summary.durationDigital == {files:4,variants:8}
   and .summary.durationDigital == (.profiles.intlDurationDigital | {files,variants})
   and .summary.numeralData == {files:6,variants:12}
@@ -1744,6 +1746,7 @@ def regularExpressionsAndScopes:
   and .profiles.smTypedAccessor.files >= 1 and .profiles.smTypedAccessor.variants == 2 * .profiles.smTypedAccessor.files
   and .profiles.smTypedAccessorRealm.files >= 1 and .profiles.smTypedAccessorRealm.variants == 2 * .profiles.smTypedAccessorRealm.files
   and .profiles.smTypedOwn.files >= 1 and .profiles.smTypedOwn.variants == 2 * .profiles.smTypedOwn.files
+  and .profiles.smTypedClone.files >= 1 and .profiles.smTypedClone.variants == 2 * .profiles.smTypedClone.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -2156,6 +2159,7 @@ def functionsAndEnvironments:
   and .profiles.intlRelativeResult.files >= 1 and .profiles.intlRelativeResult.variants == 2 * .profiles.intlRelativeResult.files
   and .profiles.intlDayPeriod.files >= 6 and .profiles.intlDayPeriod.variants == 2 * .profiles.intlDayPeriod.files
   and .profiles.intlSubsecond.files >= 2 and .profiles.intlSubsecond.variants == 2 * .profiles.intlSubsecond.files
+  and .profiles.intlSubsecondRange.files >= 2 and .profiles.intlSubsecondRange.variants == 2 * .profiles.intlSubsecondRange.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files

@@ -56694,5 +56694,12 @@
   ],
   "smTypedOwn": [
     "test/staging/sm/TypedArray/prototype-constructor-identity.js"
+  ],
+  "intlSubsecondRange": [
+    "test/intl402/DateTimeFormat/prototype/formatRange/fractionalSecondDigits.js",
+    "test/intl402/DateTimeFormat/prototype/formatRangeToParts/fractionalSecondDigits.js"
+  ],
+  "smTypedClone": [
+    "test/staging/sm/TypedArray/constructor-ArrayBuffer-species.js"
   ]
 }
