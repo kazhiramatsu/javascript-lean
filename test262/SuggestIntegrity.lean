@@ -15,6 +15,30 @@ import Test262ArgumentPoisonMetadata
 import Test262FunctionSpreadPrimitive
 import Test262FunctionFinallyReturn
 import Test262FunctionRestNames
+import Test262FunctionHeritage
+import Test262FunctionLiteralClosure
+import Test262FunctionQueuedSearch
+import Test262FunctionMembership
+import Test262FunctionMembershipLoops
+import Test262FunctionProxyMetadata
+import Test262FunctionBoundFactory
+import Test262FunctionBodyConversion
+import Test262FunctionAnonymousBinding
+import Test262FunctionEvalWithParam
+import Test262FunctionParameterCuts
+import Test262FunctionCapturedThis
+import Test262FunctionStrictCaller
+import Test262FunctionEvalDeclaration
+import Test262ArgumentLengthView
+import Test262FunctionCallVectors
+import Test262FunctionApplyVectors
+import Test262FunctionNameFor
+import Test262FunctionNameBinding
+import Test262FunctionNameAssignment
+import Test262FunctionNameProperty
+import Test262FunctionNameMethod
+import Test262FunctionBuiltinPrototype
+import Test262FunctionBuiltinConstruct
 import Test262DescriptorSetter
 import Test262DescriptorSymbol
 import Test262DescriptorCapture
@@ -163,6 +187,150 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := FunctionRestNames.lexAll body | none
     let p ← FunctionRestNames.parse ts
     guard (FunctionRestNames.check p)
+    return kind
+  | ["functionHeritage"] => do
+    guard (headerOK header)
+    let .ok ts := FunctionHeritage.lexAll body | none
+    let p ← FunctionHeritage.parse ts
+    guard (FunctionHeritage.check p)
+    return kind
+  | ["functionLiteralClosure"] => do
+    guard (headerOK header)
+    let .ok ts := FunctionLiteralClosure.lexAll body | none
+    let p ← FunctionLiteralClosure.parse ts
+    guard (FunctionLiteralClosure.check p)
+    return kind
+  | ["functionQueuedSearch"] => do
+    guard (headerOK header)
+    let .ok ts := FunctionQueuedSearch.lexAll body | none
+    let p ← FunctionQueuedSearch.parse ts
+    guard (FunctionQueuedSearch.check p)
+    return kind
+  | ["functionMembership"] => do
+    guard (headerOK header)
+    let .ok ts := FunctionMembership.lexAll body | none
+    let p ← FunctionMembership.parse ts
+    guard (FunctionMembership.check p)
+    return kind
+  | ["functionMembershipLoops"] => do
+    guard (headerOK header)
+    let .ok ts := FunctionMembershipLoops.lexAll body | none
+    let p ← FunctionMembershipLoops.parse ts
+    guard (FunctionMembershipLoops.check p)
+    return kind
+  | ["functionProxyMetadata"] => do
+    guard (headerOK header)
+    let .ok ts := FunctionProxyMetadata.lexAll body | none
+    let p ← FunctionProxyMetadata.parse ts
+    guard (FunctionProxyMetadata.check p)
+    return kind
+  | ["functionBoundFactory"] => do
+    guard (headerOK header)
+    let .ok ts := FunctionBoundFactory.lexAll body | none
+    let p ← FunctionBoundFactory.parse ts
+    guard (FunctionBoundFactory.check p)
+    return kind
+  | ["functionBodyConversion"] => do
+    guard (headerOK header)
+    let .ok ts := FunctionBodyConversion.lexAll body | none
+    let p ← FunctionBodyConversion.parse ts
+    guard (FunctionBodyConversion.check p)
+    return kind
+  | ["functionAnonymousBinding"] => do
+    guard (headerOK header)
+    let .ok ts := FunctionAnonymousBinding.lexAll body | none
+    let p ← FunctionAnonymousBinding.parse ts
+    guard (FunctionAnonymousBinding.check p)
+    return kind
+  | ["functionEvalWithParam"] => do
+    guard (headerOK header)
+    let .ok ts := FunctionEvalWithParam.lexAll body | none
+    let p ← FunctionEvalWithParam.parse ts
+    guard (FunctionEvalWithParam.check p)
+    return kind
+  | ["functionParameterCuts"] => do
+    guard (headerOK header)
+    let .ok ts := FunctionParameterCuts.lexAll body | none
+    let p ← FunctionParameterCuts.parse ts
+    guard (FunctionParameterCuts.check p)
+    return kind
+  | ["functionCapturedThis"] => do
+    guard (headerOK header)
+    let .ok ts := FunctionCapturedThis.lexAll body | none
+    let p ← FunctionCapturedThis.parse ts
+    guard (FunctionCapturedThis.check p)
+    return kind
+  | ["functionStrictCaller"] => do
+    guard (headerOK header)
+    let .ok ts := FunctionStrictCaller.lexAll body | none
+    let p ← FunctionStrictCaller.parse ts
+    guard (FunctionStrictCaller.check p)
+    return kind
+  | ["functionEvalDeclaration"] => do
+    guard (headerOK header)
+    let .ok ts := FunctionEvalDeclaration.lexAll body | none
+    let p ← FunctionEvalDeclaration.parse ts
+    guard (FunctionEvalDeclaration.check p)
+    return kind
+  | ["argumentLengthView"] => do
+    guard (headerOK header)
+    let .ok ts := ArgumentLengthView.lexAll body | none
+    let p ← ArgumentLengthView.parse ts
+    guard (ArgumentLengthView.check p)
+    return kind
+  | ["functionCallVectors"] => do
+    guard (headerOK header)
+    let .ok ts := FunctionCallVectors.lexAll body | none
+    let p ← FunctionCallVectors.parse ts
+    guard (FunctionCallVectors.check p)
+    return kind
+  | ["functionApplyVectors"] => do
+    guard (headerOK header)
+    let .ok ts := FunctionApplyVectors.lexAll body | none
+    let p ← FunctionApplyVectors.parse ts
+    guard (FunctionApplyVectors.check p)
+    return kind
+  | ["functionNameFor"] => do
+    guard (headerOK header)
+    let .ok ts := FunctionNameFor.lexAll body | none
+    let p ← FunctionNameFor.parse ts
+    guard (FunctionNameFor.check p)
+    return kind
+  | ["functionNameBinding"] => do
+    guard (headerOK header)
+    let .ok ts := FunctionNameBinding.lexAll body | none
+    let p ← FunctionNameBinding.parse ts
+    guard (FunctionNameBinding.check p)
+    return kind
+  | ["functionNameAssignment"] => do
+    guard (headerOK header)
+    let .ok ts := FunctionNameAssignment.lexAll body | none
+    let p ← FunctionNameAssignment.parse ts
+    guard (FunctionNameAssignment.check p)
+    return kind
+  | ["functionNameProperty"] => do
+    guard (headerOK header)
+    let .ok ts := FunctionNameProperty.lexAll body | none
+    let p ← FunctionNameProperty.parse ts
+    guard (FunctionNameProperty.check p)
+    return kind
+  | ["functionNameMethod"] => do
+    guard (headerOK header)
+    let .ok ts := FunctionNameMethod.lexAll body | none
+    let p ← FunctionNameMethod.parse ts
+    guard (FunctionNameMethod.check p)
+    return kind
+  | ["functionBuiltinPrototype"] => do
+    guard (headerOK header)
+    let .ok ts := FunctionBuiltinPrototype.lexAll body | none
+    let p ← FunctionBuiltinPrototype.parse ts
+    guard (FunctionBuiltinPrototype.check p)
+    return kind
+  | ["functionBuiltinConstruct"] => do
+    guard (headerOK header)
+    let .ok ts := FunctionBuiltinConstruct.lexAll body | none
+    let p ← FunctionBuiltinConstruct.parse ts
+    guard (FunctionBuiltinConstruct.check p)
     return kind
   | ["descriptorSetter"] => do
     guard (headerOK header)

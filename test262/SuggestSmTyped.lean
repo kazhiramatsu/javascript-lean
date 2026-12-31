@@ -15,6 +15,23 @@ import Test262SmTypedClone
 import Test262SmTypedForeign
 import Test262SmTypedWrap
 import Test262SmTypedAcross
+import Test262SmTypedFixed
+import Test262SmTypedSeal
+import Test262SmTypedCompare
+import Test262SmTypedBridge
+import Test262SmTypedSorted
+import Test262SmTypedOffset
+import Test262SmTypedPoisonBuffer
+import Test262SmTypedTies
+import Test262SmTypedShadow
+import Test262SmTypedWalk
+import Test262SmTypedEnd
+import Test262SmTypedIncludes
+import Test262SmTypedFind
+import Test262SmTypedRelative
+import Test262SmTypedReverse
+import Test262SmTypedLocate
+import Test262SmTypedSpecies
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -141,6 +158,116 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := SmTypedAcross.lex body | none
     let p ← SmTypedAcross.parse ts
     guard (SmTypedAcross.approved p)
+    return kind
+  | ["smTypedFixed"] => do
+    guard (headerOK header)
+    let .ok ts := SmTypedFixed.lex body | none
+    let p ← SmTypedFixed.parse ts
+    guard (!p.detached)
+    guard (SmTypedFixed.approved p)
+    return kind
+  | ["smTypedFixedDetach"] => do
+    guard (headerOK header)
+    let .ok ts := SmTypedFixed.lex body | none
+    let p ← SmTypedFixed.parse ts
+    guard (p.detached)
+    guard (SmTypedFixed.approved p)
+    return kind
+  | ["smTypedSeal"] => do
+    guard (headerOK header)
+    let .ok ts := SmTypedSeal.lex body | none
+    let p ← SmTypedSeal.parse ts
+    guard (SmTypedSeal.approved p)
+    return kind
+  | ["smTypedCompare"] => do
+    guard (headerOK header)
+    let .ok ts := SmTypedCompare.lex body | none
+    let p ← SmTypedCompare.parse ts
+    guard (SmTypedCompare.approved p)
+    return kind
+  | ["smTypedBridge"] => do
+    guard (headerOK header)
+    let .ok ts := SmTypedBridge.lex body | none
+    let p ← SmTypedBridge.parse ts
+    guard (SmTypedBridge.approved p)
+    return kind
+  | ["smTypedSorted"] => do
+    guard (headerOK header)
+    let .ok ts := SmTypedSorted.lex body | none
+    let p ← SmTypedSorted.parse ts
+    guard (SmTypedSorted.approved p)
+    return kind
+  | ["smTypedOffset"] => do
+    guard (headerOK header)
+    let .ok ts := SmTypedOffset.lex body | none
+    let p ← SmTypedOffset.parse ts
+    guard (SmTypedOffset.approved p)
+    return kind
+  | ["smTypedPoisonBuffer"] => do
+    guard (headerOK header)
+    let .ok ts := SmTypedPoisonBuffer.lex body | none
+    let p ← SmTypedPoisonBuffer.parse ts
+    guard (SmTypedPoisonBuffer.approved p)
+    return kind
+  | ["smTypedTies"] => do
+    guard (headerOK header)
+    let .ok ts := SmTypedTies.lex body | none
+    let p ← SmTypedTies.parse ts
+    guard (SmTypedTies.approved p)
+    return kind
+  | ["smTypedShadow"] => do
+    guard (headerOK header)
+    let .ok ts := SmTypedShadow.lex body | none
+    let p ← SmTypedShadow.parse ts
+    guard (SmTypedShadow.approved p)
+    return kind
+  | ["smTypedWalk"] => do
+    guard (headerOK header)
+    let .ok ts := SmTypedWalk.lex body | none
+    let p ← SmTypedWalk.parse ts
+    guard (SmTypedWalk.approved p)
+    return kind
+  | ["smTypedEnd"] => do
+    guard (headerOK header)
+    let .ok ts := SmTypedEnd.lex body | none
+    let p ← SmTypedEnd.parse ts
+    guard (SmTypedEnd.approved p)
+    return kind
+  | ["smTypedIncludes"] => do
+    guard (headerOK header)
+    let .ok ts := SmTypedIncludes.lex body | none
+    let p ← SmTypedIncludes.parse ts
+    guard (SmTypedIncludes.approved p)
+    return kind
+  | ["smTypedFind"] => do
+    guard (headerOK header)
+    let .ok ts := SmTypedFind.lex body | none
+    let p ← SmTypedFind.parse ts
+    guard (SmTypedFind.approved p)
+    return kind
+  | ["smTypedRelative"] => do
+    guard (headerOK header)
+    let .ok ts := SmTypedRelative.lex body | none
+    let p ← SmTypedRelative.parse ts
+    guard (SmTypedRelative.approved p)
+    return kind
+  | ["smTypedReverse"] => do
+    guard (headerOK header)
+    let .ok ts := SmTypedReverse.lex body | none
+    let p ← SmTypedReverse.parse ts
+    guard (SmTypedReverse.approved p)
+    return kind
+  | ["smTypedLocate"] => do
+    guard (headerOK header)
+    let .ok ts := SmTypedLocate.lex body | none
+    let p ← SmTypedLocate.parse ts
+    guard (SmTypedLocate.approved p)
+    return kind
+  | ["smTypedSpecies"] => do
+    guard (headerOK header)
+    let .ok ts := SmTypedSpecies.lex body | none
+    let p ← SmTypedSpecies.parse ts
+    guard (SmTypedSpecies.approved p)
     return kind
   | _ => none
 

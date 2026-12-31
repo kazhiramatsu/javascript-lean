@@ -39,6 +39,11 @@ import { intlDurationTemporalSite, intlDurationTemporalMetadata } from "./intl-d
 import { intlDurationComponentsSite, intlDurationComponentsMetadata } from "./intl-duration-components.mjs";
 import { intlTemporalEraSite, intlTemporalEraMetadata } from "./intl-temporal-era.mjs";
 import { intlTemporalOverlapSite, intlTemporalOverlapMetadata } from "./intl-temporal-overlap.mjs";
+import { intlTemporalStyleSite, intlTemporalStyleMetadata } from "./intl-temporal-style.mjs";
+import { intlTemporalZoneSite, intlTemporalZoneMetadata } from "./intl-temporal-zone.mjs";
+import { intlTemporalLongDaySite, intlTemporalLongDayMetadata } from "./intl-temporal-longday.mjs";
+import { intlLunarFieldsTemporalSite, intlLunarFieldsTemporalMetadata } from "./intl-lunar-fields.mjs";
+import { intlLunarCompareSite, intlLunarCompareMetadata } from "./intl-lunar-compare.mjs";
 import { intlDateKindSite, intlDateKindMetadata } from "./intl-date-kind.mjs";
 import { intlDateZonedSite, intlDateZonedMetadata } from "./intl-date-zoned.mjs";
 import { intlDateCalendarSite, intlDateCalendarMetadata } from "./intl-date-calendar.mjs";
@@ -78,6 +83,7 @@ import { intlFormatSite, intlFormatMetadata } from "./intl-format.mjs";
 import { intlBigDecimalSite, intlBigDecimalMetadata } from "./intl-big-decimal.mjs";
 import { intlStyleDigitsSite, intlStyleDigitsMetadata } from "./intl-style-digits.mjs";
 import { intlModeAbruptSite, intlModeAbruptMetadata } from "./intl-mode-abrupt.mjs";
+import { intlDateSystemsSite, intlDateSystemsMetadata } from "./intl-date-systems.mjs";
 import { intlSystemChoiceSite, intlSystemChoiceMetadata } from "./intl-system-choice.mjs";
 import { intlSystemDigitsSite, intlSystemDigitsMetadata } from "./intl-system-digits.mjs";
 import { intlRoundInputSite, intlRoundInputMetadata } from "./intl-round-input.mjs";
@@ -112,6 +118,17 @@ import { intlLocaleDirectionDifferenceSite, intlLocaleDirectionDifferenceMetadat
 import { intlLocaleNumeralsDifferenceSite, intlLocaleNumeralsDifferenceMetadata } from "./intl-locale-numerals.mjs";
 import { intlLocaleLookupResolveSite, intlLocaleLookupResolveMetadata } from "./intl-locale-lookup-difference.mjs";
 import { intlCaseListSite, intlCaseListMetadata } from "./intl-case-list.mjs";
+import { intlCalendarChoiceMetadata, intlCalendarChoiceSite } from "./intl-calendar-choice.mjs";
+import { intlHourCycleSite, intlHourCycleMetadata } from "./intl-hour-cycle.mjs";
+import { intlDateGettersSite, intlDateGettersMetadata } from "./intl-date-getters.mjs";
+import { intlDateCaptureSite, intlDateCaptureMetadata } from "./intl-date-capture.mjs";
+import { intlDateTaintSite, intlDateTaintMetadata } from "./intl-date-taint.mjs";
+import { intlZoneClockSite, intlZoneClockMetadata } from "./intl-zone-clock.mjs";
+import { intlClockDigitsSite, intlClockDigitsMetadata } from "./intl-clock-digits.mjs";
+import { intlLunarFieldsSite, intlLunarFieldsMetadata } from "./intl-lunar-fields.mjs";
+import { intlLunarCycleSite, intlLunarCycleMetadata } from "./intl-lunar-cycle.mjs";
+import { intlLunarMonthSite, intlLunarMonthMetadata } from "./intl-lunar-month.mjs";
+import { intlNamedZoneMetadata, intlNamedZoneSite } from "./intl-named-zone.mjs";
 import { intlDurationSplitSite, intlDurationSplitMetadata } from "./intl-duration-split.mjs";
 import { intlDurationPrecisionSite, intlDurationPrecisionMetadata } from "./intl-duration-clock.mjs";
 import { intlDurationSeparatorSite, intlDurationSeparatorMetadata } from "./intl-duration-digital.mjs";
@@ -171,6 +188,8 @@ import { emptySharedPath, validateEmptyShared } from "./buffer-slice-difference.
 import { atomicLockFreePath, validateAtomicLockFree } from "./atomic-lock-free-difference.mjs";
 import { atomicCapturedProfile, validateAtomicCaptured } from "./atomic-captured.mjs";
 import { atomicRevalidateDifference, validateAtomicRevalidate } from "./atomic-revalidate.mjs";
+import { smTypedIntegrityProfile, validateSmTypedIntegrity } from "./sm-typed-integrity.mjs";
+import { smTypedSealProfile, validateSmTypedSeal } from "./sm-typed-seal.mjs";
 import { withResizeDifference, validateWithResizeDifference } from "./typed-with-resize.mjs";
 import { regionPath, regionProfile, validateRegionArgs } from "./species-region.mjs";
 import { tailPositionPath, tailPositionProfile, validateTailPosition } from "./tail-position.mjs";
@@ -355,6 +374,10 @@ export function differenceMetadata(row,profile) {
     validateAtomicCaptured(row,profile);
   } else if (profile === "atomicRevalidate") {
     validateAtomicRevalidate(row,profile);
+  } else if (profile === "smTypedFixed" || profile === "smTypedFixedDetach") {
+    validateSmTypedIntegrity(row,profile);
+  } else if (profile === "smTypedSeal") {
+    validateSmTypedSeal(row,profile);
   } else if (profile === "typedWithResize") {
     validateWithResizeDifference(row,profile);
   } else if (profile === regionProfile) {
@@ -386,6 +409,8 @@ export function differenceMetadata(row,profile) {
     intlLocaleLookupResolveMetadata(row,profile);
   } else if (profile === "intlCaseList") {
     intlCaseListMetadata(row,profile);
+  } else if (profile === "intlNamedZoneDifference") {
+    intlNamedZoneMetadata(row,profile);
   } else if (profile === "intlDurationSplit") {
     intlDurationSplitMetadata(row,profile);
   } else if (profile === "intlDurationPrecision") {
@@ -462,6 +487,11 @@ const measuredProfiles = [
   [intlDurationComponentsSite, ["intlDurationComponents"], intlDurationComponentsMetadata, "durationComponents"],
   [intlTemporalEraSite, ["intlTemporalEra"], intlTemporalEraMetadata, "dateTemporalEra"],
   [intlTemporalOverlapSite, ["intlTemporalOverlap"], intlTemporalOverlapMetadata, "dateTemporalOverlap"],
+  [intlTemporalStyleSite, ["intlTemporalStyle"], intlTemporalStyleMetadata, "dateTemporalStyle"],
+  [intlTemporalZoneSite, ["intlTemporalZone","intlTemporalZoneParts"], intlTemporalZoneMetadata, "dateTemporalZone"],
+  [intlTemporalLongDaySite, ["intlTemporalLongDay"], intlTemporalLongDayMetadata, "dateTemporalLongDay"],
+  [intlLunarFieldsTemporalSite, ["intlLunarFieldsTemporal"], intlLunarFieldsTemporalMetadata, "lunarDangiYear"],
+  [intlLunarCompareSite, ["intlLunarCompare"], intlLunarCompareMetadata, "dateLunarCompare"],
   [intlDateKindSite, ["intlDateKind"], intlDateKindMetadata, "dateKind"],
   [intlDateZonedSite, ["intlDateZoned"], intlDateZonedMetadata, "dateZoned"],
   [intlDateCalendarSite, ["intlDateCalendar"], intlDateCalendarMetadata, "dateCalendar"],
@@ -502,6 +532,7 @@ const measuredProfiles = [
   [intlBigDecimalSite, ["intlBigDecimal"], intlBigDecimalMetadata, "bigDecimalAgreement"],
   [intlStyleDigitsSite, ["intlStyleDigits"], intlStyleDigitsMetadata, "numberStyleDigits"],
   [intlModeAbruptSite, ["intlModeAbrupt"], intlModeAbruptMetadata, "roundingModeErrors"],
+  [intlDateSystemsSite, ["intlDateSystems","intlDateSystemsCasing"], intlDateSystemsMetadata, "dateSystems"],
   [intlSystemChoiceSite, ["intlSystemChoice","intlSystemChoiceIncludes"], intlSystemChoiceMetadata, "systemChoice"],
   [intlSystemDigitsSite, ["intlSystemDigits"], intlSystemDigitsMetadata, "systemDigits"],
   [intlRoundInputSite, ["intlRoundInput"], intlRoundInputMetadata, "roundInput"],
@@ -608,6 +639,58 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     if (intlCaseListSite(row.path) || proof.profile === "intlCaseList") {
       intlCaseListMetadata(row,proof.profile);
       assert.ok(separate.includes(proof),"intlCaseList disagreement " + row.path);
+    }
+    if (smTypedIntegrityProfile(row.path) || proof.profile === "smTypedFixed" || proof.profile === "smTypedFixedDetach") {
+      validateSmTypedIntegrity(row,proof.profile);
+      assert.ok(separate.includes(proof),"SmTypedIntegrity disagreement " + row.path);
+    }
+    if (smTypedSealProfile(row.path) || proof.profile === "smTypedSeal") {
+      validateSmTypedSeal(row,proof.profile);
+      assert.ok(separate.includes(proof),"SmTypedSeal disagreement " + row.path);
+    }
+    if (intlCalendarChoiceSite(row.path) || ["intlCalendarChoice","intlCalendarFuture","intlCalendarOverride"].includes(proof.profile)) {
+      intlCalendarChoiceMetadata(row,proof.profile);
+      assert.ok(!separate.includes(proof),"calendar selection " + row.path);
+    }
+    if (intlHourCycleSite(row.path) || ["intlHourCycle","intlHourTime","intlHourDate","intlHourLocale","intlHourHelper"].includes(proof.profile)) {
+      intlHourCycleMetadata(row,proof.profile);
+      assert.ok(!separate.includes(proof),"hour cycle selection " + row.path);
+    }
+    if (intlDateGettersSite(row.path) || proof.profile === "intlDateGetters") {
+      intlDateGettersMetadata(row,proof.profile);
+      assert.ok(!separate.includes(proof),"intlDateGetters " + row.path);
+    }
+    if (intlDateCaptureSite(row.path) || proof.profile === "intlDateCapture") {
+      intlDateCaptureMetadata(row,proof.profile);
+      assert.ok(!separate.includes(proof),"intlDateCapture " + row.path);
+    }
+    if (intlDateTaintSite(row.path) || proof.profile === "intlDateTaint") {
+      intlDateTaintMetadata(row,proof.profile);
+      assert.ok(!separate.includes(proof),"intlDateTaint " + row.path);
+    }
+    if (intlZoneClockSite(row.path) || proof.profile === "intlZoneClock") {
+      intlZoneClockMetadata(row,proof.profile);
+      assert.ok(!separate.includes(proof),"intlZoneClock " + row.path);
+    }
+    if (intlClockDigitsSite(row.path) || proof.profile === "intlClockDigits") {
+      intlClockDigitsMetadata(row,proof.profile);
+      assert.ok(!separate.includes(proof),"intlClockDigits " + row.path);
+    }
+    if (intlLunarFieldsSite(row.path) || proof.profile === "intlLunarFields") {
+      intlLunarFieldsMetadata(row,proof.profile);
+      assert.ok(!separate.includes(proof),"intlLunarFields " + row.path);
+    }
+    if (intlLunarCycleSite(row.path) || ["intlLunarCycle","intlLunarCycleParts","intlLunarCycleCount"].includes(proof.profile)) {
+      intlLunarCycleMetadata(row,proof.profile);
+      assert.ok(!separate.includes(proof),"intlLunarCycle " + row.path);
+    }
+    if (intlLunarMonthSite(row.path) || proof.profile === "intlLunarMonth") {
+      intlLunarMonthMetadata(row,proof.profile);
+      assert.ok(!separate.includes(proof),"intlLunarMonth " + row.path);
+    }
+    if (intlNamedZoneSite(row.path) || proof.profile === "intlNamedZone" || proof.profile === "intlNamedZoneDifference") {
+      intlNamedZoneMetadata(row,proof.profile);
+      assert.ok((proof.profile === "intlNamedZone" ? proofs : separate).includes(proof),row.path);
     }
     if (intlDurationSplitSite(row.path) || proof.profile === "intlDurationSplit") {
       intlDurationSplitMetadata(row,proof.profile);
@@ -756,6 +839,8 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     assert.ok(!mathSumProfile(path),"unexpected precise sum credit for " + path);
     assert.ok(!atomicCapturedProfile(path),"unexpected atomic length credit for " + path);
     assert.ok(!atomicRevalidateDifference(path),"unexpected atomics credit for " + path);
+    assert.ok(!smTypedIntegrityProfile(path),"unexpected SmTypedIntegrity credit for " + path);
+    assert.ok(!smTypedSealProfile(path),"unexpected SmTypedSeal credit for " + path);
     assert.ok(!withResizeDifference(path),"unexpected resize credit for " + path);
     assert.ok(path !== exportConflict && !orderDifference(path) && !deferredDifference(path) && !deferredCallPath(path),
       "unexpected import credit for " + path);

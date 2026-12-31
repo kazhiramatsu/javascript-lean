@@ -4,6 +4,17 @@ import Test262TemporalEarlyFields
 import Test262TemporalRelativeShape
 import Test262TemporalRelativeCalendar
 import Test262TemporalRelativeType
+import Test262TemporalAnchorRequired
+import Test262TemporalDurationOrder
+import Test262TemporalCalendarOrder
+import Test262TemporalBinaryDuration
+import Test262TemporalSubsecondShift
+import Test262TemporalDurationExcess
+import Test262TemporalDurationExactSum
+import Test262TemporalDurationRoundedSum
+import Test262TemporalCalendarSum
+import Test262TemporalStringSum
+import Test262TemporalDurationPeak
 import Test262TemporalInstantInput
 import Test262TemporalInstantBounds
 import Lean.Data.Json
@@ -52,6 +63,73 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TemporalRelativeType.lexAll body | none
     let p ← TemporalRelativeType.parse ts
     guard (TemporalRelativeType.check p)
+    return kind
+  | ["temporalAnchorRequired"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalAnchorRequired.lexAll body | none
+    let p ← TemporalAnchorRequired.parse ts
+    guard (TemporalAnchorRequired.check p)
+    return kind
+  | ["temporalDurationOrder"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalDurationOrder.lexAll body | none
+    let p ← TemporalDurationOrder.parse ts
+    guard (TemporalDurationOrder.check p)
+    return kind
+  | ["temporalCalendarOrder"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalCalendarOrder.lexAll body | none
+    let p ← TemporalCalendarOrder.parse ts
+    guard (TemporalCalendarOrder.check p)
+    return kind
+  | ["temporalBinaryDuration"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalBinaryDuration.lexAll body | none
+    let p ← TemporalBinaryDuration.parse ts
+    guard (TemporalBinaryDuration.check p)
+    return kind
+  | ["temporalSubsecondShift"] | ["temporalSubsecondShiftPlain"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalSubsecondShift.lexAll body | none
+    let p ← TemporalSubsecondShift.parse ts
+    guard ((TemporalSubsecondShift.Read.helper p.family).isSome == (kind == "temporalSubsecondShiftPlain"))
+    guard (TemporalSubsecondShift.check p)
+    return kind
+  | ["temporalDurationExcess"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalDurationExcess.lexAll body | none
+    let p ← TemporalDurationExcess.parse ts
+    guard (TemporalDurationExcess.check p)
+    return kind
+  | ["temporalDurationExactSum"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalDurationExactSum.lexAll body | none
+    let p ← TemporalDurationExactSum.parse ts
+    guard (TemporalDurationExactSum.check p)
+    return kind
+  | ["temporalDurationRoundedSum"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalDurationRoundedSum.lexAll body | none
+    let p ← TemporalDurationRoundedSum.parse ts
+    guard (TemporalDurationRoundedSum.check p)
+    return kind
+  | ["temporalCalendarSum"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalCalendarSum.lexAll body | none
+    let p ← TemporalCalendarSum.parse ts
+    guard (TemporalCalendarSum.check p)
+    return kind
+  | ["temporalStringSum"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalStringSum.lexAll body | none
+    let p ← TemporalStringSum.parse ts
+    guard (TemporalStringSum.check p)
+    return kind
+  | ["temporalDurationPeak"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalDurationPeak.lexAll body | none
+    let p ← TemporalDurationPeak.parse ts
+    guard (TemporalDurationPeak.check p)
     return kind
   | ["temporalInstantInput"] => do
     guard (headerOK header)

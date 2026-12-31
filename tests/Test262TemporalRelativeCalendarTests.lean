@@ -28,6 +28,7 @@ end JsProof.Test262.TemporalRelativeCalendar.Examples
 
 #print axioms JsProof.Test262.TemporalRelativeCalendar.Scope.keep
 #print axioms JsProof.Test262.TemporalRelativeCalendar.Example.blank
+#print axioms JsProof.Test262.TemporalRelativeCalendar.Example.blankDate
 #print axioms JsProof.Test262.TemporalRelativeCalendar.Example.getter
 #print axioms JsProof.Test262.TemporalRelativeCalendar.Example.plain
 #print axioms JsProof.Test262.TemporalRelativeCalendar.Example.zoned

@@ -51,6 +51,8 @@ import { emptySharedPath } from "./buffer-slice-difference.mjs";
 import { atomicLockFreePath } from "./atomic-lock-free-difference.mjs";
 import { atomicCapturedProfile, atomicCapturedPaths } from "./atomic-captured.mjs";
 import { atomicRevalidateDifference } from "./atomic-revalidate.mjs";
+import { smTypedIntegrityProfile } from "./sm-typed-integrity.mjs";
+import { smTypedSealProfile } from "./sm-typed-seal.mjs";
 import { withResizeDifference } from "./typed-with-resize.mjs";
 import { regionPath } from "./species-region.mjs";
 import { tailPositionPath } from "./tail-position.mjs";
@@ -314,6 +316,26 @@ export function markdown(summary, series, pages) {
       "**" + format(summary.dateTemporalOverlap.files) + " files** (" + format(summary.dateTemporalOverlap.variants) +
       " variants) compare Date and Temporal projections across seven formatter settings for single values and equal ranges.", "",
     ] : []),
+    ...(summary.dateTemporalStyle?.files ? [
+      "**" + format(summary.dateTemporalStyle.files) + " files** (" + format(summary.dateTemporalStyle.variants) +
+      " variants) check 120 calls per mode for single and combined styles on five Temporal inputs, conditional on the selected en-US patterns and Pacific/Apia support.", "",
+    ] : []),
+    ...(summary.dateTemporalZone?.files ? [
+      "**" + format(summary.dateTemporalZone.files) + " files** (" + format(summary.dateTemporalZone.variants) +
+      " variants) compare single and range formatting of plain Temporal values against reference controls in a UTC host, with Pacific/Apia specified explicitly.", "",
+    ] : []),
+    ...(summary.dateTemporalLongDay?.files ? [
+      "**" + format(summary.dateTemporalLongDay.files) + " files** (" + format(summary.dateTemporalLongDay.variants) +
+      " variants) verify the availability guard and long weekday comparisons against the UTC legacy date.", "",
+    ] : []),
+    ...(summary.lunarDangiYear?.files ? [
+      "**" + format(summary.lunarDangiYear.files) + " files** (" + format(summary.lunarDangiYear.variants) +
+      " variants) check Dangi related years through Temporal and Intl with the same UTC anchors.", "",
+    ] : []),
+    ...(summary.dateLunarCompare?.files ? [
+      "**" + format(summary.dateLunarCompare.files) + " files** (" + format(summary.dateLunarCompare.variants) +
+      " variants) compare UTC calendar fields in 12 calendars over 101 January seeds. The proof assumes the shared calendar and presentation data described by the model.", "",
+    ] : []),
     ...(summary.dateKind?.files ? [
       "**" + format(summary.dateKind.files) + " files** (" + format(summary.dateKind.variants) +
       " variants) check mixed Temporal and numeric date ranges, including conversion order before a TypeError.", "",
@@ -463,6 +485,10 @@ export function markdown(summary, series, pages) {
     ...(summary.roundingModeErrors?.files ? [
       "**" + format(summary.roundingModeErrors.files) + " file** (" + format(summary.roundingModeErrors.variants) +
       " variants) checks each failure stage and the original exception identity for NumberFormat rounding options.", "",
+    ] : []),
+    ...(summary.dateSystems?.files ? [
+      "**" + format(summary.dateSystems.files) + " files** (" + format(summary.dateSystems.variants) +
+      " variants) check both supported calendar and numbering-system options after locale filtering.", "",
     ] : []),
     ...(summary.systemChoice?.files ? [
       "**" + format(summary.systemChoice.files) + " files** (" + format(summary.systemChoice.variants) +
@@ -1259,6 +1285,20 @@ export function differences(summary, rows) {
       lines.push("- [Atomics." + r.path.split("/").at(-2) + "](" + link + r.path + ")");
     }
   }
+  const smTypedFixed = normal.filter(r => smTypedIntegrityProfile(r.path));
+  if (smTypedFixed.length) {
+    lines.push("", "## Integrity of live and detached fixed typed arrays", "",
+      "Preventing extensions precedes the first indexed descriptor change. On a live nonempty view, sealing or freezing throws and leaves the view nonextensible. The configurable index keeps both integrity checks false. A detached view without extra keys passes both checks after prevention. The pinned engine reports a different result for each Script. Fresh realms check the original assertion and all nine transitions.", "");
+    for (const r of smTypedFixed)
+      lines.push("- [" + r.path.split("/").slice(-2).join("/") + "](" + link + r.path + ")");
+  }
+  const smTypedSeal = normal.filter(r => smTypedSealProfile(r.path));
+  if (smTypedSeal.length) {
+    lines.push("", "## Strict writes after sealing an indexed view", "",
+      "This case adds ordinary properties to the view. The first indexed descriptor prevents sealing a live nonempty view. Separate observations verify the precise failed assertion and the effect of strict writes on existing and new properties.", "");
+    for (const r of smTypedSeal)
+      lines.push("- [" + r.path.split("/").slice(-2).join("/") + "](" + link + r.path + ")");
+  }
   const negativeIndex = normal.filter(r => withResizeDifference(r.path));
   if (negativeIndex.length) {
     lines.push("", "## TypedArray.with and a changing length", "",
@@ -1444,6 +1484,12 @@ export function differences(summary, rows) {
     for (const r of intlCaseList)
       lines.push("- [" + r.path.split("/").slice(-2).join("/") + "](" + link + r.path + ")");
   }
+  for (const r of normal.filter(r => r.path === "test/intl402/DateTimeFormat/timezone-legacy-non-iana.js")) {
+    lines.push("", "## Legacy time zone names", "",
+      "The [legacy name test](" + link + r.path + ") expects 25 invalid identifiers. " +
+      "In both modes Node.js 25.2.1 accepts the first, ACT, and resolves it to Australia/Darwin. " +
+      "Both the untouched and observed runs must reach that exact assertion failure.");
+  }
   for (const r of normal.filter(r => intlDurationSplitSite(r.path))) {
     lines.push("", "## Split duration fields at the last valid nanosecond", "",
       "The [split-field test](" + link + r.path + ") checks both signs and 21 ways of decomposing the limit. " +
@@ -1585,10 +1631,10 @@ export function differences(summary, rows) {
       "Lean proves normal completion. Node.js rejects the source during parsing.", "",
     "| Upstream source | Modes | Expected and proved | Node.js |", "| --- | --- | --- | --- |");
   for (const r of normal) {
-    if (stackAccessProfile(r.path) || typedImmutableUint8Profile(r.path) || uint8LimitDifference(r.path) || r.path === emptySharedPath || r.path === atomicLockFreePath || r.path === annexNestedPath || exportedResource(r.path) || atomicCapturedProfile(r.path) || atomicRevalidateDifference(r.path) || withResizeDifference(r.path) || deferredCallPath(r.path) || r.path === bindingPath || r.path === typedPath ||
+    if (stackAccessProfile(r.path) || typedImmutableUint8Profile(r.path) || uint8LimitDifference(r.path) || r.path === emptySharedPath || r.path === atomicLockFreePath || r.path === annexNestedPath || exportedResource(r.path) || atomicCapturedProfile(r.path) || atomicRevalidateDifference(r.path) || smTypedIntegrityProfile(r.path) || smTypedSealProfile(r.path) || withResizeDifference(r.path) || deferredCallPath(r.path) || r.path === bindingPath || r.path === typedPath ||
         r.path === shadowOrdinaryPath || r.path === shadowExportPath || r.path === usingConstantDifference || r.path === disposeDifference || derivedConflict(r.path) || isoConflict(r.path) || emptyEraConflict(r.path) || fallbackConflict(r.path) || r.path === wideDuration || r.path === superOrderPath || r.path === superSequencePath || classLabelDifferences.includes(r.path) || globalBridgeDifferencePaths.includes(r.path) || timeConflict(r.path) || r.path === fallbackRealm || r.path === repeatedMonth || zoneConflict(r.path) || r.path === concatStepPath || r.path === uninitializedDelete || allDatePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
         regExpBufferDifferences.includes(r.path) || legacyRegExpDifferences.includes(r.path) || r.path === concatLimit || environmentChange(r.path) || keyProfile(r.path) || changedProperty(r.path) ||
-        publicationPath(r.path) || tailPositionPath(r.path) || callTailPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || mathSumProfile(r.path) || regionInfoDifference(r.path) || serviceDifference(r.path) || catalogZoneDifference(r.path) || intlDurationMixedSite(r.path) || intlPluralBigIntDifferenceSite(r.path) || intlPluralDecimalDifferenceSite(r.path) || intlLocaleDirectionDifferenceSite(r.path) || intlLocaleNumeralsDifferenceSite(r.path) || intlLocaleLookupResolveSite(r.path) || intlCaseListSite(r.path) || intlDurationSplitSite(r.path) || intlDurationPrecisionSite(r.path) || intlDurationSeparatorSite(r.path) || intlDateOffsetDifferenceSite(r.path) || intlKeywordDifferenceSite(r.path) || intlTagAliasProfile(r.path) === "intlTagAliasYes" || unicodeAliasDifference(r.path) || firstDayDifference(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || decoratorProfile(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
+        publicationPath(r.path) || tailPositionPath(r.path) || callTailPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || mathSumProfile(r.path) || regionInfoDifference(r.path) || serviceDifference(r.path) || catalogZoneDifference(r.path) || intlDurationMixedSite(r.path) || intlPluralBigIntDifferenceSite(r.path) || intlPluralDecimalDifferenceSite(r.path) || intlLocaleDirectionDifferenceSite(r.path) || intlLocaleNumeralsDifferenceSite(r.path) || intlLocaleLookupResolveSite(r.path) || intlCaseListSite(r.path) || r.path === "test/intl402/DateTimeFormat/timezone-legacy-non-iana.js" || intlDurationSplitSite(r.path) || intlDurationPrecisionSite(r.path) || intlDurationSeparatorSite(r.path) || intlDateOffsetDifferenceSite(r.path) || intlKeywordDifferenceSite(r.path) || intlTagAliasProfile(r.path) === "intlTagAliasYes" || unicodeAliasDifference(r.path) || firstDayDifference(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || decoratorProfile(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
         proxyWithDiagnostics.has(r.path)) continue;
     const name = r.path.split("/").slice(2).join("/");
     assert.match(name, /^(expressions|statements)\/class\/elements\/escaped-(get|set)-field-asi-before-[a-z-]+\.js$/);
@@ -1676,12 +1722,25 @@ export function differences(summary, rows) {
           ? "Node.js rejects @ before yield. The draft forbids yield in strict class code. The modeled alternative permitting the reference completes."
         : group === "intlRelativePhrases" ? "Call 7 formats −1 second. The source and Node.js use the magnitude. Passing the signed number to the default formatter adds a minus sign" + (r.path.includes("/formatToParts/") ? " and one part." : ".")
         : group === "intlTemporalEraDifference" ? "The first PlainDate assertion requires a string beginning with 11. This host returns only the narrow era A. The separate parts assertions test for the presence of the era."
+        : group === "intlTemporalWallDifference" ? "The first assertion requires day 30 for a plain December 2011 date and time. The observed display for Pacific/Apia has day 31. A UTC control checks the formatter pattern."
+        : group === "intlTemporalLimitDifference" ? "Formatting the minimum ISO PlainDate throws RangeError before the first display assertion. The civil projection uses the year of the era and does not clip the input to the legacy Date range."
+        : group === "intlTemporalWeekdayDifference" ? "These weekday cases stop at the first lower-bound formatting call with RangeError. Independent checks use dates separated from the endpoints by whole Gregorian cycles."
+        : group === "intlTemporalArabicDifference" ? "The maximum date is rendered with Arabic-Indic digits and passes both checks. The first lower-bound request then throws RangeError."
+        : group === "intlNamedZoneAlias" ? "The canonical-tz tests retain the registered input identifier. With primary identifiers the first mismatches are Australia/Sydney for Australia/Canberra and UTC for Etc/GMT."
+        : group === "intlClockAlias" ? "Kolkata and Calcutta give the same formatted instant. The old primary name fails the third check, the new primary name would fail the second and preserving each identifier satisfies all three."
+        : group === "intlZoneCase" ? "After 66 matching spellings the primary-name implementation replaces America/Argentina/Buenos_Aires with America/Buenos_Aires."
+        : group === "intlCalendarFallback" ? "Calendar replacement maps islamic to islamic-tbla in the proposal. The runtime keeps islamic, outside the test’s accepted set."
+        : group === "intlCalendarExtra" ? "The English locale accepts islamic-rgsa as an additional calendar. Keeping it changes the second assertion even with calendar replacement enabled."
+        : group === "intlHourDefault" ? "The Japanese locale uses h12 with hour12 enabled. The test assumes h11. Its first 23 assertions succeed before this preference affects the result."
+        : group === "intlCivilEra" ? "Two distinct islamic-civil era codes share the displayed label AH on this host. A Set of those labels has size one. The uniqueness check needs distinct translations for the two codes."
+        : group === "intlLunarCompareDifference" ? "Intl displays day 30 while Temporal reports day 29 on 2030-03-03 in the Chinese calendar. The first mismatch follows 1,186 passing assertions. The two APIs need matching calendar data for the comparison to hold."
         : group === "intlCatalogEra" ? "The proposal yields 16 canonical calendar identifiers. The runtime also returns islamic and islamic-rgsa"
         : group === "intlDurationPower" ? "The test assumes that raising 2 to the 32nd power returns 4294967296. At the preceding binary64 value, subtracting one produces a noninteger that fails duration validation."
         : group === "stringReplaceMath" ? "The replacement would contain 2^35 UTF-16 units. With exact Math.pow the test expects 2^36 and catches its own failed assertion. These two modes have Lean diagnostics only. No engine allocation is attempted."
         : group === "smInnerCaller" ? "Legacy caller access reveals the first async function in sloppy mode. Its failed assertion rejects the first promise. Strict Script evaluation produces two unhandled TypeErrors."
         : group === "temporalWallLimit" ? "The draft needs valid times on both sides of an empty gap. At least one side is impossible here. The guarded interpretation and the observed engine throw RangeError for every call."
         : group === "intlNumberLimits" ? "The same boundary integer formats as infinity in decimal and as a finite value in hexadecimal. The first six comparisons pass before the hexadecimal assertion fails. The proof characterizes the rounding choices that would satisfy all twelve comparisons."
+        : group === "smTypedStable" ? "For all integer lengths from 3 through 4096, stable sorting preserves the original order of the first three equal-key elements. The Script computes each length with an implementation-approximated power. An unconstrained length of zero would invalidate the first assertion."
         : group === "smTypedPower" ? "With exact powers of two at exponents 31 and 32 all 160 constructors throw RangeError. An alternative approximation can let the first Int8Array construction succeed."
         : group === "intlCanonicalPower" ? "The negative length built from Math.pow(2, 32) must convert to length zero. A positive length would visit the throwing getter at index 0."
         : r.reason === "Implementation-defined approximation" && (r.path.includes("/isFinite/") || r.path.includes("/isNaN/"))
@@ -1722,6 +1781,7 @@ export function differences(summary, rows) {
           ? "Equivalent RegExp source spelling changes the literal comparison"
         : r.reason === "Implementation-defined rendering" && r.path.includes("/statementList/eval-")
           ? "Direct eval returns a RegExp. Equivalent source spelling changes the final toString comparison"
+        : group === "functionNativeSpellings" ? "V8 matches all 11 functions. Another permitted spelling of the first bound function fails the matcher."
         : r.reason === "Implementation-defined rendering" ? "V8 spelling accepted, another permitted NativeFunction spelling rejected by the matcher"
         : r.path.includes("/Iterator/prototype/") ? (r.path.endsWith("/argument-validation-failure-closes-underlying.js")
           ? "At 2^53 the engine reaches the throwing next getter, the draft closes first"

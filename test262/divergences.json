@@ -1973,6 +1973,45 @@
         "test/intl402/String/prototype/toLocaleLowerCase/validates-all-locale-identifiers.js",
         "test/intl402/String/prototype/toLocaleUpperCase/validates-all-locale-identifiers.js"
       ]
+    },
+    {
+      "profile": "smTypedFixed",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "message": "Expected SameValue(«true», «false») to be true",
+      "files": [
+        "test/staging/sm/TypedArray/test-integrity-level.js"
+      ]
+    },
+    {
+      "profile": "smTypedFixedDetach",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "message": "Expected SameValue(«false», «true») to be true",
+      "files": [
+        "test/staging/sm/TypedArray/test-integrity-level-detached.js"
+      ]
+    },
+    {
+      "profile": "smTypedSeal",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "message": "Expected SameValue(«true», «false») to be true",
+      "files": [
+        "test/staging/sm/TypedArray/seal-and-freeze.js"
+      ]
+    },
+    {
+      "profile": "intlNamedZoneDifference",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "files": [
+        "test/intl402/DateTimeFormat/timezone-legacy-non-iana.js"
+      ]
     }
   ],
   "noDiagnostic": [

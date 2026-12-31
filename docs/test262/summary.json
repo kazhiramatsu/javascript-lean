@@ -1,6 +1,6 @@
 {
   "revision": "3bdf15a6e251c469fea90cc613486b84272785a7",
-  "digest": "dd6db38c0b270acc190ab9869f9a2cca91d97aa0cdfc044e03c76db14fa01703",
+  "digest": "abb11776f6a4f4c61b6c04b875d805b7cc8f174c85e5e788226402da8e27da23",
   "fixtures": 314,
   "queue": {
     "native": {
@@ -23,10 +23,10 @@
   "helpers": 44,
   "totals": {
     "files": 54112,
-    "proved": 50621,
-    "remaining": 3491,
+    "proved": 50750,
+    "remaining": 3362,
     "variants": 103972,
-    "provedVariants": 97455
+    "provedVariants": 97707
   },
   "sections": {
     "annexB": {
@@ -38,10 +38,10 @@
     },
     "built-ins": {
       "files": 24008,
-      "proved": 22476,
-      "remaining": 1532,
+      "proved": 22522,
+      "remaining": 1486,
       "variants": 47703,
-      "provedVariants": 44646
+      "provedVariants": 44738
     },
     "harness": {
       "files": 119,
@@ -52,10 +52,10 @@
     },
     "intl402": {
       "files": 3436,
-      "proved": 2905,
-      "remaining": 531,
+      "proved": 2944,
+      "remaining": 492,
       "variants": 6872,
-      "provedVariants": 5810
+      "provedVariants": 5888
     },
     "language": {
       "files": 23988,
@@ -66,19 +66,19 @@
     },
     "staging": {
       "files": 1487,
-      "proved": 645,
-      "remaining": 842,
+      "proved": 689,
+      "remaining": 798,
       "variants": 2791,
-      "provedVariants": 1253
+      "provedVariants": 1335
     }
   },
   "phases": {
     "positive": {
       "files": 49225,
-      "proved": 45795,
-      "remaining": 3430,
+      "proved": 45924,
+      "remaining": 3301,
       "variants": 94907,
-      "provedVariants": 88498
+      "provedVariants": 88750
     },
     "runtime": {
       "files": 40,
@@ -105,11 +105,11 @@
   "modes": {
     "sloppy": {
       "required": 52552,
-      "proved": 49139
+      "proved": 49268
     },
     "strict": {
       "required": 50543,
-      "proved": 47459
+      "proved": 47582
     },
     "raw": {
       "required": 30,
@@ -156,8 +156,8 @@
   },
   "temporal": {
     "node": "v26.15.1",
-    "files": 5625,
-    "observations": 11250
+    "files": 5685,
+    "observations": 11370
   },
   "emoji17": {
     "node": "v26.15.1",
@@ -317,6 +317,26 @@
     "files": 4,
     "variants": 8
   },
+  "dateTemporalStyle": {
+    "files": 5,
+    "variants": 10
+  },
+  "dateTemporalZone": {
+    "files": 4,
+    "variants": 8
+  },
+  "dateTemporalLongDay": {
+    "files": 1,
+    "variants": 2
+  },
+  "lunarDangiYear": {
+    "files": 1,
+    "variants": 2
+  },
+  "dateLunarCompare": {
+    "files": 1,
+    "variants": 2
+  },
   "dateKind": {
     "files": 4,
     "variants": 8
@@ -473,6 +493,10 @@
     "files": 1,
     "variants": 2
   },
+  "dateSystems": {
+    "files": 2,
+    "variants": 4
+  },
   "systemChoice": {
     "files": 2,
     "variants": 4
@@ -624,17 +648,17 @@
     "observations": 78
   },
   "pending": {
-    "Engine disagreement": 718,
-    "Synchronous script": 1348,
-    "Implementation-defined rendering": 41,
+    "Engine disagreement": 722,
+    "Synchronous script": 1233,
+    "Implementation-defined rendering": 42,
     "Global binding": 2,
     "Declaration completion": 32,
     "No engine result": 203,
-    "Implementation-defined approximation": 28,
-    "Host assumption": 118,
+    "Implementation-defined approximation": 29,
+    "Host assumption": 122,
     "Edition difference": 83,
-    "Additional harness": 700,
-    "Proposal difference": 147,
+    "Additional harness": 658,
+    "Proposal difference": 165,
     "Unhandled rejection": 52,
     "Enumeration order": 2,
     "Relative time sign": 12,
@@ -643,24 +667,24 @@
     "Swallowed assertion": 1
   },
   "divergences": {
-    "files": 718,
-    "variants": 1172
+    "files": 722,
+    "variants": 1179
   },
   "unobserved": {
     "files": 203,
     "variants": 406
   },
   "findings": {
-    "files": 520,
-    "variants": 987
+    "files": 544,
+    "variants": 1035
   },
   "kernel": {
-    "files": 51542,
-    "variants": 99033,
+    "files": 51675,
+    "variants": 99292,
     "phases": {
       "positive": {
-        "files": 46655,
-        "variants": 89968
+        "files": 46788,
+        "variants": 90227
       },
       "parse": {
         "files": 4813,

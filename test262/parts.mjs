@@ -1237,6 +1237,88 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "intlTemporalOverlap" ||
         profile === "temporalRelativeType" ||
         profile === "functionRestNames" ||
+        profile === "functionHeritage" ||
+        profile === "smTypedFixed" || profile === "smTypedFixedDetach" ||
+        profile === "intlTemporalWallDifference" ||
+        profile === "smTypedSeal" ||
+        profile === "functionLiteralClosure" ||
+        profile === "smTypedCompare" ||
+        profile === "temporalAnchorRequired" ||
+        profile === "functionQueuedSearch" ||
+        profile === "smTypedBridge" ||
+        profile === "intlTemporalLimitDifference" ||
+        profile === "temporalDurationOrder" ||
+        profile === "functionMembership" ||
+        profile === "intlTemporalWeekdayDifference" ||
+        profile === "intlTemporalArabicDifference" ||
+        profile === "temporalCalendarOrder" ||
+        profile === "functionMembershipLoops" ||
+        profile === "smTypedSorted" ||
+        profile === "intlTemporalStyle" ||
+        profile === "functionProxyMetadata" ||
+        profile === "intlTemporalZone" || profile === "intlTemporalZoneParts" ||
+        profile === "functionBoundFactory" ||
+        profile === "functionBodyConversion" ||
+        profile === "smTypedOffset" ||
+        profile === "temporalBinaryDuration" ||
+        profile === "intlTemporalLongDay" ||
+        profile === "smTypedPoisonBuffer" ||
+        profile === "functionAnonymousBinding" ||
+        profile === "smTypedTies" ||
+        profile === "functionEvalWithParam" ||
+        profile === "intlNamedZone" || profile === "intlNamedZoneDifference" ||
+        profile === "intlNamedZoneAlias" ||
+        profile === "intlClockAlias" ||
+        profile === "functionParameterCuts" ||
+        profile === "smTypedShadow" ||
+        profile === "functionCapturedThis" ||
+        profile === "functionStrictCaller" ||
+        profile === "temporalSubsecondShift" ||
+        profile === "temporalSubsecondShiftPlain" ||
+        profile === "intlZoneCase" ||
+        profile === "functionEvalDeclaration" ||
+        profile === "intlCalendarChoice" || profile === "intlCalendarFuture" || profile === "intlCalendarOverride" ||
+        profile === "intlCalendarFallback" ||
+        profile === "intlCalendarExtra" ||
+        profile === "argumentLengthView" ||
+        profile === "smTypedWalk" ||
+        profile === "intlDateSystems" || profile === "intlDateSystemsCasing" ||
+        profile === "temporalDurationExcess" ||
+        profile === "functionCallVectors" ||
+        profile === "smTypedEnd" ||
+        profile === "intlHourCycle" || profile === "intlHourTime" || profile === "intlHourDate" || profile === "intlHourLocale" || profile === "intlHourHelper" ||
+        profile === "intlHourDefault" ||
+        profile === "intlDateGetters" ||
+        profile === "functionApplyVectors" ||
+        profile === "intlDateCapture" ||
+        profile === "temporalDurationExactSum" ||
+        profile === "intlDateTaint" ||
+        profile === "smTypedIncludes" ||
+        profile === "functionNameFor" ||
+        profile === "functionNameBinding" ||
+        profile === "intlZoneClock" ||
+        profile === "smTypedFind" ||
+        profile === "temporalDurationRoundedSum" ||
+        profile === "intlClockDigits" ||
+        profile === "smTypedRelative" ||
+        profile === "functionNameAssignment" ||
+        profile === "temporalCalendarSum" ||
+        profile === "intlLunarFields" || profile === "intlLunarFieldsTemporal" ||
+        profile === "functionNameProperty" ||
+        profile === "temporalStringSum" ||
+        profile === "smTypedReverse" ||
+        profile === "intlLunarCycle" || profile === "intlLunarCycleParts" || profile === "intlLunarCycleCount" ||
+        profile === "functionNameMethod" ||
+        profile === "intlLunarMonth" ||
+        profile === "smTypedLocate" ||
+        profile === "intlCivilEra" ||
+        profile === "functionBuiltinPrototype" ||
+        profile === "temporalDurationPeak" ||
+        profile === "functionBuiltinConstruct" ||
+        profile === "smTypedSpecies" ||
+        profile === "intlLunarCompare" ||
+        profile === "intlLunarCompareDifference" ||
+        profile === "functionNativeSpellings" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;
