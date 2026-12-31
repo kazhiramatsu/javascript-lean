@@ -196,6 +196,7 @@ import { factoryDefaultsSite } from "./temporal-factory-defaults.mjs";
 import { earlyFieldsSite } from "./temporal-early-fields.mjs";
 import { relativeShapeSite } from "./temporal-relative-shape.mjs";
 import { relativeCalendarSite } from "./temporal-relative-calendar.mjs";
+import { relativeTypeSite } from "./temporal-relative-type.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -7897,8 +7898,14 @@ const modules = [
   "ObjectIntlTemporalOverlapLegacy", "Test262IntlTemporalOverlapBind",
   "Test262IntlTemporalOverlapRender", "Test262IntlTemporalOverlapSyntax",
   "Test262IntlTemporalOverlapRead", "Test262IntlTemporalOverlapRun", "Test262IntlTemporalOverlap",
+  "ObjectTemporalRelativeTypeUnits", "Test262TemporalRelativeTypeInstance",
+  "Test262TemporalRelativeTypeNoDate", "Test262TemporalRelativeTypeUndefined",
+  "Test262TemporalRelativeTypeObject", "Test262TemporalRelativeTypeCondition",
+  "Test262TemporalRelativeTypeRows", "Test262TemporalRelativeTypeRead",
+  "Test262TemporalRelativeTypeRun", "Test262TemporalRelativeType",
 ];
 const checks = [
+  "Test262TemporalRelativeTypeTests",
   "Test262IntlTemporalOverlapTests", "Test262IntlTemporalOverlapWitness",
   "Test262SmTypedAcrossTests",
   "Test262FunctionFinallyReturnAudit", "Test262FunctionFinallyReturnOrdinary",
@@ -12580,6 +12587,7 @@ const profiles = {
   temporalEarlyFields: { phase: "positive", template: "TemporalEarlyFields" },
   temporalRelativeShape: { phase: "positive", template: "TemporalRelativeShape" },
   temporalRelativeCalendar: { phase: "positive", template: "TemporalRelativeCalendar" },
+  temporalRelativeType: { phase: "positive", template: "TemporalRelativeType" },
   temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
   temporalPrecisionCompare: { phase: "positive", template: "TemporalPrecisionCompare", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
@@ -20990,6 +20998,7 @@ export function selectorFor(kind) {
   if (kind === "temporalEarlyFields") return "test262/SuggestInstant.lean";
   if (kind === "temporalRelativeShape") return "test262/SuggestInstant.lean";
   if (kind === "temporalRelativeCalendar") return "test262/SuggestInstant.lean";
+  if (kind === "temporalRelativeType") return "test262/SuggestInstant.lean";
   if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPrecisionCompare" || kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
@@ -24382,6 +24391,12 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     }
     if (relativeCalendarSite(row.path)) {
       const {profile} = relativeCalendarSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (relativeTypeSite(row.path)) {
+      const {profile} = relativeTypeSite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;

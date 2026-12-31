@@ -1204,6 +1204,7 @@ def classesAndIterators:
   and .profiles.temporalEarlyFields.files >= 5 and .profiles.temporalEarlyFields.variants == 2 * .profiles.temporalEarlyFields.files
   and .profiles.temporalRelativeShape.files >= 5 and .profiles.temporalRelativeShape.variants == 2 * .profiles.temporalRelativeShape.files
   and .profiles.temporalRelativeCalendar.files >= 2 and .profiles.temporalRelativeCalendar.variants == 2 * .profiles.temporalRelativeCalendar.files
+  and .profiles.temporalRelativeType.files >= 2 and .profiles.temporalRelativeType.variants == 2 * .profiles.temporalRelativeType.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
   and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
   and .profiles.temporalPrecisionHelper.files >= 111 and .profiles.temporalPrecisionHelper.variants == 2 * .profiles.temporalPrecisionHelper.files

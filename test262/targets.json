@@ -56746,5 +56746,9 @@
     "test/intl402/DateTimeFormat/prototype/formatRange/temporal-objects-not-overlapping-options.js",
     "test/intl402/DateTimeFormat/prototype/formatRangeToParts/temporal-objects-not-overlapping-options.js",
     "test/intl402/DateTimeFormat/prototype/formatToParts/temporal-objects-not-overlapping-options.js"
+  ],
+  "temporalRelativeType": [
+    "test/built-ins/Temporal/Duration/prototype/round/relativeto-wrong-type.js",
+    "test/built-ins/Temporal/Duration/prototype/total/relativeto-wrong-type.js"
   ]
 }
