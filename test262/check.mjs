@@ -7969,8 +7969,16 @@ const modules = [
   "Test262FunctionMembershipRead", "Test262FunctionMembershipDirectRead",
   "Test262FunctionMembershipSuffix", "Test262FunctionMembershipParse",
   "Test262FunctionMembershipRun", "Test262FunctionMembership",
+  "ObjectIntlTemporalWeekdayValue", "ObjectIntlTemporalWeekdayFilter",
+  "ObjectIntlTemporalWeekdayProof", "Test262IntlTemporalWeekdaySyntax",
+  "Test262IntlTemporalWeekdayStrings", "Test262IntlTemporalWeekdayParts",
+  "Test262IntlTemporalWeekdayRead", "Test262IntlTemporalWeekdayRun", "Test262IntlTemporalWeekday",
+  "ObjectIntlTemporalArabicDigits", "Test262IntlTemporalArabicRead", "Test262IntlTemporalArabicRun",
+  "Test262IntlTemporalArabic",
 ];
 const checks = [
+  "Test262IntlTemporalArabicTests",
+  "Test262IntlTemporalWeekdayTests",
   "Test262FunctionMembershipAudit", "Test262FunctionMembershipOrdinary",
   "Test262FunctionMembershipWrong", "Test262FunctionMembershipBoundary",
   "Test262TemporalDurationOrderTests",
