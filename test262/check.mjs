@@ -184,6 +184,13 @@ import { calendarCoercionSite } from "./temporal-calendar-coercion.mjs";
 import { roundCoercionSite } from "./temporal-round-coercion.mjs";
 import { monthOverflowSite } from "./temporal-month-overflow.mjs";
 import { dayEdgeSite } from "./temporal-day-edge.mjs";
+import { dateInstantEdgeSite } from "./temporal-date-instant-edge.mjs";
+import { shiftEdgeSite } from "./temporal-shift-edge.mjs";
+import { weekGridSite } from "./temporal-week-grid.mjs";
+import { monthGridSite } from "./temporal-month-grid.mjs";
+import { monthLoopSite } from "./temporal-month-loop.mjs";
+import { instantInputSite } from "./temporal-instant-input.mjs";
+import { instantBoundsSite } from "./temporal-instant-bounds.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -212,6 +219,7 @@ import { overflowPath } from "./temporal-overflow.mjs";
 import { defaultProfile } from "./temporal-default.mjs";
 import { fieldOrderPath, observedPath } from "./temporal-observed.mjs";
 import { incrementPath } from "./temporal-increment.mjs";
+import { intlSystemDigitsMetadata } from "./intl-system-digits.mjs";
 import { catalogNumbers } from "./intl-catalog-numbers.mjs";
 import { observeCatalogNumbers, observeCollatorResolution, observeLocaleMinimize, observeCasePlane17, observeEmoji17, observeIntlPlural, observeTemporal, observeISODifference, observeEmptyEraDifference, observeCalendarFallbackDifference, observeMonthDifference, observeZoneDifference, observeUpsert, observeConcat, observeConcatStep, observeTimeDifference, observeWideDifference, temporalProfile, temporalMetadata } from "./temporal.mjs";
 import { viewLengthProfile, viewLengthMetadata, viewLengthPlan } from "./typed-view-length.mjs";
@@ -569,6 +577,16 @@ import { preflightIntlBigDecimal, intlBigDecimalMetadata, traceIntlBigDecimal } 
 import { preflightIntlStyleDigits, intlStyleDigitsMetadata, traceIntlStyleDigits } from "./intl-style-digits.mjs";
 import { preflightIntlModeAbrupt, intlModeAbruptMetadata, traceIntlModeAbrupt } from "./intl-mode-abrupt.mjs";
 import { intlSystemChoiceSite, preflightIntlSystemChoice, intlSystemChoiceMetadata, traceIntlSystemChoice } from "./intl-system-choice.mjs";
+import { preflightIntlRoundInput, intlRoundInputMetadata, traceIntlRoundInput } from "./intl-round-input.mjs";
+import { preflightIntlRoundMatrix, intlRoundMatrixMetadata, traceIntlRoundMatrix } from "./intl-round-matrix.mjs";
+import { preflightIntlPlainNumber, intlPlainNumberMetadata, traceIntlPlainNumber } from "./intl-plain-number.mjs";
+import { preflightIntlPlainSpecial, intlPlainSpecialMetadata, traceIntlPlainSpecial } from "./intl-plain-special.mjs";
+import { intlSpeedSite, preflightIntlSpeed, intlSpeedMetadata, traceIntlSpeed } from "./intl-speed.mjs";
+import { intlSpeedSpacingSite, preflightIntlSpeedSpacing, intlSpeedSpacingMetadata, traceIntlSpeedSpacing } from "./intl-speed-spacing.mjs";
+import { intlInertKeysSite, preflightIntlInertKeys, intlInertKeysMetadata, traceIntlInertKeys } from "./intl-inert-keys.mjs";
+import { intlPrecisionPartsSite, preflightIntlPrecisionParts, intlPrecisionPartsMetadata, traceIntlPrecisionParts } from "./intl-precision-parts.mjs";
+import { intlNumberSpanSite, preflightIntlNumberSpan, intlNumberSpanMetadata, traceIntlNumberSpan } from "./intl-number-span.mjs";
+import { preflightIntlNumberRebuild, intlNumberRebuildMetadata, traceIntlNumberRebuild } from "./intl-number-rebuild.mjs";
 import { preflightIntlDurationDigital, intlDurationDigitalCount, intlDurationDigitalMetadata, traceIntlDurationDigital } from "./intl-duration-digital.mjs";
 import { traceIntlSegmentFields, intlSegmentFieldsMetadata, intlSegmentFieldsCount } from "./intl-segment-fields.mjs";
 import { traceIntlSegmentOptions, intlSegmentOptionsMetadata, intlSegmentOptionsCount } from "./intl-segment-options.mjs";
@@ -7611,8 +7629,191 @@ const modules = [
   "Test262SmClassBoundConstruct", "Test262SmClassBound",
   "ObjectIntlSystemChoice", "ObjectIntlSystemChoiceLoop", "ObjectIntlSystemChoiceResults",
   "Test262IntlSystemChoiceRead", "Test262IntlSystemChoiceRun", "Test262IntlSystemChoice",
+  "ObjectIntlSystemDigitsTable", "ObjectIntlSystemDigitsSpread", "ObjectIntlSystemDigitsAmount",
+  "ObjectIntlSystemDigitsEntry", "ObjectIntlSystemDigitsSeries", "ObjectIntlSystemDigitsModel",
+  "Test262IntlSystemDigitsRead", "Test262IntlSystemDigitsRun", "Test262IntlSystemDigits",
+  "ObjectTemporalInstantShift", "Test262DateInstantEdgeRealm", "Test262DateInstantEdgeAllocation",
+  "Test262DateInstantEdgeDuration", "Test262DateInstantEdgeDeclarations",
+  "Test262DateInstantEdgeAccess", "Test262DateInstantEdgeArithmetic",
+  "Test262DateInstantEdgeOperation", "Test262DateInstantEdgeRead",
+  "Test262DateInstantEdgeStatements", "Test262DateInstantEdgeRun", "Test262DateInstantEdge",
+  "ObjectTemporalShiftEdgeArithmetic", "Test262TemporalShiftEdgeRead",
+  "Test262TemporalShiftEdgeSource", "Test262TemporalShiftEdgeCheck",
+  "Test262TemporalShiftEdgeRealm", "Test262TemporalShiftEdgeProject",
+  "Test262TemporalShiftEdgeInit", "Test262TemporalShiftEdgeArgs",
+  "Test262TemporalShiftEdgeInvoke", "Test262TemporalShiftEdgeRun", "Test262TemporalShiftEdge",
+  "Test262SmClassBuiltinsSyntax", "Test262SmClassBuiltinsHelpers", "Test262SmClassBuiltinsRead",
+  "Test262SmClassBuiltinsArguments", "Test262SmClassBuiltinsRequests", "Test262SmClassBuiltinsRealm",
+  "Test262SmClassBuiltinsFields", "Test262SmClassBuiltinsChecks", "Test262SmClassBuiltinsRest",
+  "Test262SmClassBuiltinsCalls", "Test262SmClassBuiltinsTyped", "Test262SmClassBuiltins",
+  "Test262IntlRoundInputNumber", "Test262IntlRoundInputLex", "Test262IntlRoundInputRead",
+  "Test262IntlRoundInputRun", "Test262IntlRoundInput",
+  "Test262DateHintMutableRealm", "Test262DateHintMutableBodies", "Test262DateHintMutableLiteral",
+  "Test262DateHintMutableHints", "Test262DateHintMutableApply", "Test262DateHintMutableWrites",
+  "ObjectLooseNumber", "Test262DateHintMutableEquality", "Test262DateHintMutableDescriptor",
+  "Test262DateHintMutableProgram", "Test262DateHintMutableScan", "Test262DateHintMutableRead",
+  "Test262DateHintMutable",
+  "Test262SmClassCallbackRead", "Test262SmClassCallbackMatch", "Test262SmClassCallbackDeny",
+  "Test262SmClassCallbackSort", "Test262SmClassCallback",
+  "Test262IntlRoundMatrixSyntax", "Test262IntlRoundMatrixParts", "Test262IntlRoundMatrixSpread",
+  "Test262IntlRoundMatrixEntries", "Test262IntlRoundMatrixRead", "Test262IntlRoundMatrixKeys",
+  "Test262IntlRoundMatrixRun", "Test262IntlRoundMatrix",
+  "Test262DateSetterEffectsCore", "Test262DateSetterEffectsLayout", "Test262DateSetterEffectsScope",
+  "Test262DateSetterEffectsConvert", "Test262DateSetterEffectsCalls", "Test262DateSetterEffectsEdit",
+  "Test262DateSetterEffectsApply", "Test262DateSetterEffectsPost", "Test262DateSetterEffectsHistory",
+  "Test262DateSetterEffectsRead", "Test262DateSetterEffectsRun", "Test262DateSetterEffects",
+  "Test262TemporalWeekGridSyntax", "Test262TemporalWeekGridLoop", "Test262TemporalWeekGridRead",
+  "Test262TemporalWeekGridValue", "Test262TemporalWeekGridCheck", "Test262TemporalWeekGridRealm",
+  "Test262TemporalWeekGridConvert", "Test262TemporalWeekGridStep",
+  "Test262TemporalWeekGridCounter", "Test262TemporalWeekGridRun", "Test262TemporalWeekGrid",
+  "ObjectIntlPlainNumberOptions", "ObjectIntlPlainNumberLayout", "ObjectIntlPlainNumberCall",
+  "Test262IntlPlainNumberLex", "Test262IntlPlainNumberRead", "Test262IntlPlainNumberInput",
+  "Test262IntlPlainNumberRun", "Test262IntlPlainNumberAssertions", "Test262IntlPlainNumber",
+  "Test262TemporalMonthGridSyntax", "Test262TemporalMonthGridRead",
+  "Test262TemporalMonthGridCheck", "Test262TemporalMonthGridCell",
+  "Test262TemporalMonthGridBuild", "Test262TemporalMonthGridSelect",
+  "Test262TemporalMonthGridStep", "Test262TemporalMonthGridRun", "Test262TemporalMonthGrid",
+  "Test262SmClassNamesScan", "Test262SmClassNamesPhase", "Test262SmClassNamesErrors",
+  "Test262SmClassNamesScope", "Test262SmClassNamesProtected", "Test262SmClassNamesDynamic",
+  "Test262SmClassNamesStorage", "Test262SmClassNamesAccess", "Test262SmClassNamesDisplay",
+  "Test262SmClassNamesHead", "Test262SmClassNamesMiddle", "Test262SmClassNamesRead",
+  "Test262SmClassNamesSequence", "Test262SmClassNamesCheck", "Test262SmClassNames",
+  "ObjectIntlPlainSpecialRegex", "ObjectIntlPlainSpecialNamed", "ObjectIntlPlainSpecialPrimitive",
+  "Test262IntlPlainSpecialLex", "Test262IntlPlainSpecialRead", "Test262IntlPlainSpecialValue",
+  "Test262IntlPlainSpecialLoop", "Test262IntlPlainSpecial",
+  "Test262DateJSONSequenceRealm", "Test262DateJSONSequenceInvalid",
+  "Test262DateJSONSequenceStringify", "Test262DateJSONSequenceObjects",
+  "Test262DateJSONSequenceBodies", "Test262DateJSONSequenceHooks", "Test262DateJSONSequenceCall",
+  "Test262DateJSONSequenceResults", "Test262DateJSONSequenceChecks",
+  "Test262DateJSONSequenceExecution", "Test262DateJSONSequenceProgram",
+  "Test262DateJSONSequenceScan", "Test262DateJSONSequenceTerms", "Test262DateJSONSequenceRead",
+  "Test262DateJSONSequenceRun", "Test262DateJSONSequence",
+  "Test262SmTypedDetachRead", "Test262SmTypedDetachInput", "Test262SmTypedDetach",
+  "Test262TemporalIntervalRead", "Test262TemporalIntervalCheck", "Test262TemporalIntervalScope",
+  "Test262TemporalIntervalAlias", "Test262TemporalIntervalResult",
+  "Test262TemporalIntervalExecution", "Test262TemporalInterval",
+  "ObjectIntlSpeedInput", "ObjectIntlSpeedSetup", "ObjectIntlSpeedRealm", "ObjectIntlSpeedPattern",
+  "ObjectIntlSpeedMeter", "ObjectIntlSpeedEntries", "Test262IntlSpeedSample",
+  "Test262IntlSpeedParts", "Test262IntlSpeedLex", "Test262IntlSpeedRead", "Test262IntlSpeedRun",
+  "Test262IntlSpeed",
+  "Test262SelectProperties",
+  "Test262SmTypedSearchWrite", "Test262SmTypedSearchRead", "Test262SmTypedSearchRun",
+  "Test262SmTypedSearch",
+  "ObjectIntlSpeedSpacingData", "ObjectIntlSpeedSpacingProbe", "ObjectIntlSpeedSpacingExpansion",
+  "ObjectIntlSpeedSpacingFits", "Test262IntlSpeedSpacingLex", "Test262IntlSpeedSpacingHelper",
+  "Test262IntlSpeedSpacingRead", "Test262IntlSpeedSpacingRun", "Test262IntlSpeedSpacing",
+  "Test262SmTypedBufferRead", "Test262SmTypedBufferRun", "Test262SmTypedBuffer",
+  "Test262DateDefaultRowsHost", "Test262DateDefaultRowsWorld", "Test262DateDefaultRowsCall",
+  "Test262DateDefaultRowsConverts", "Test262DateDefaultRowsTable", "Test262DateDefaultRowsKey",
+  "Test262DateDefaultRowsAdd", "Test262DateDefaultRowsArithmetic", "Test262DateDefaultRowsLaw",
+  "Test262DateDefaultRowsProgram", "Test262DateDefaultRowsLex", "Test262DateDefaultRowsNames",
+  "Test262DateDefaultRowsReader", "Test262DateDefaultRowsTerms", "Test262DateDefaultRowsRead",
+  "Test262DateDefaultRowsRun", "Test262DateDefaultRows",
+  "Test262SmTypedCoerceRead", "Test262SmTypedCoerceEffects", "Test262SmTypedCoerceCalls",
+  "Test262SmTypedCoerce",
+  "ObjectTemporalMonthLoopCode", "Test262TemporalMonthLoopRead", "Test262TemporalMonthLoopAccess",
+  "Test262TemporalMonthLoopTrace", "Test262TemporalMonthLoopRun", "Test262TemporalMonthLoopVisit",
+  "Test262TemporalMonthLoopExecute", "Test262TemporalMonthLoopCertificate",
+  "Test262SmTypedFillIterator", "Test262SmTypedFillGate", "Test262SmTypedFillRead",
+  "Test262SmTypedFillRun", "Test262SmTypedFill",
+  "ObjectIntlInertKeysRule", "ObjectIntlInertKeysCompare", "Test262IntlInertKeysRead",
+  "Test262IntlInertKeysRun", "Test262IntlInertKeys",
+  "Test262FunctionProtoFieldsRealm", "Test262FunctionProtoFieldsAccess",
+  "Test262FunctionProtoFieldsProgram", "Test262FunctionProtoFieldsRead",
+  "Test262FunctionProtoFields",
+  "Test262SmTypedReplaceGate", "Test262SmTypedReplaceMessage", "Test262SmTypedReplaceRead",
+  "Test262SmTypedReplaceRun", "Test262SmTypedReplace",
+  "ObjectIntlPrecisionPartsOptions", "ObjectIntlPrecisionPartsLayout",
+  "Test262IntlPrecisionPartsCompare", "Test262IntlPrecisionPartsRead",
+  "Test262IntlPrecisionPartsRun", "Test262IntlPrecisionParts",
+  "ObjectFunctionSurface", "Test262FunctionBuiltinLengthRealm", "Test262FunctionBuiltinLengthEdits",
+  "Test262FunctionBuiltinLengthLoop", "Test262FunctionBuiltinLengthRead",
+  "Test262FunctionBuiltinLengthRun", "Test262FunctionBuiltinLength",
+  "Test262TemporalInstantInputConvert", "Test262TemporalInstantInputRealm",
+  "Test262TemporalInstantInputExample", "Test262TemporalInstantInputRows",
+  "Test262TemporalInstantInputNumeric", "Test262TemporalInstantInputRead",
+  "Test262TemporalInstantInputEffect", "Test262TemporalInstantInputRun",
+  "Test262TemporalInstantInput",
+  "Test262SmTypedSetGate", "Test262SmTypedSetRun", "Test262SmTypedSetOffset", "Test262SmTypedSet",
+  "Test262FunctionStorage", "Test262FunctionScriptLengthSyntax", "Test262FunctionScriptLengthLoad",
+  "Test262FunctionScriptLengthState", "Test262FunctionScriptLengthTest",
+  "Test262FunctionScriptLengthStep", "Test262FunctionScriptLengthTokens",
+  "Test262FunctionScriptLengthRead", "Test262FunctionScriptLengthRun", "Test262FunctionScriptLength",
+  "ObjectIntlNumberSpanOptions", "ObjectIntlNumberSpanTemplate", "ObjectIntlNumberSpanSplit",
+  "ObjectIntlNumberSpanRestore", "ObjectIntlNumberSpanRange", "ObjectIntlNumberSpanArrays",
+  "Test262IntlNumberSpanLex", "Test262IntlNumberSpanHelper", "Test262IntlNumberSpanRead",
+  "Test262IntlNumberSpanEndpoints", "Test262IntlNumberSpanProbe", "Test262IntlNumberSpanLive",
+  "Test262IntlNumberSpanZip", "Test262IntlNumberSpanRun", "Test262IntlNumberSpan",
+  "Test262SmTypedPoisonRead", "Test262SmTypedPoisonRegion", "Test262SmTypedPoisonFrom",
+  "Test262SmTypedPoisonRun", "Test262SmTypedPoison",
+  "Test262FunctionNameEditsRealm", "Test262FunctionNameEditsSource",
+  "Test262FunctionNameEditsSyntax", "Test262FunctionNameEditsDescriptor",
+  "Test262FunctionNameEditsWrite", "Test262FunctionNameEditsBody", "Test262FunctionNameEditsRules",
+  "Test262FunctionNameEditsRun", "Test262FunctionNameEditsParse", "Test262FunctionNameEditsRead",
+  "Test262FunctionNameEdits",
+  "Test262FunctionMemberOrigin", "Test262FunctionMemberProjection", "Test262FunctionStaticNameBuild",
+  "Test262FunctionStaticNameFields", "Test262FunctionStaticNameAccess",
+  "Test262FunctionStaticNameProgram", "Test262FunctionStaticNameRead",
+  "Test262FunctionStaticNameRun", "Test262FunctionStaticName",
+  "ObjectIntlNumberRebuildProjection", "ObjectIntlNumberRebuildJoin",
+  "ObjectIntlNumberRebuildOptions", "ObjectIntlNumberRebuildService", "Test262IntlNumberRebuildLex",
+  "Test262IntlNumberRebuildRead", "Test262IntlNumberRebuildRun", "Test262IntlNumberRebuild",
+  "Test262TemporalInstantBoundsEdge", "Test262TemporalInstantBoundsRealm",
+  "Test262TemporalInstantBoundsEquals", "Test262TemporalInstantBoundsRead",
+  "Test262TemporalInstantBoundsCalls", "Test262TemporalInstantBoundsRun",
+  "Test262TemporalInstantBounds",
 ];
 const checks = [
+  "Test262TemporalInstantBoundsTests",
+  "Test262IntlNumberRebuildTests",
+  "Test262FunctionStaticNameAudit", "Test262FunctionStaticNameOrdinary",
+  "Test262FunctionStaticNameWrong", "Test262FunctionStaticNameBoundary",
+  "Test262FunctionNameEditsAudit", "Test262FunctionNameEditsOrdinary",
+  "Test262FunctionNameEditsWrong", "Test262FunctionNameEditsBoundary",
+  "Test262SmTypedPoisonTests",
+  "Test262IntlNumberSpanTests",
+  "Test262FunctionScriptLengthAudit", "Test262FunctionScriptLengthOrdinary",
+  "Test262FunctionScriptLengthWrong", "Test262FunctionScriptLengthBoundary",
+  "Test262SmTypedSetTests",
+  "Test262TemporalInstantInputTests",
+  "Test262FunctionBuiltinLengthAudit", "Test262FunctionBuiltinLengthOrdinary",
+  "Test262FunctionBuiltinLengthWrong", "Test262FunctionBuiltinLengthBoundary",
+  "Test262IntlPrecisionPartsTests",
+  "Test262SmTypedReplaceTests",
+  "Test262FunctionProtoFieldsAudit", "Test262FunctionProtoFieldsOrdinary",
+  "Test262FunctionProtoFieldsWrong", "Test262FunctionProtoFieldsBoundary",
+  "Test262IntlInertKeysTests",
+  "Test262SmTypedFillTests",
+  "Test262TemporalMonthLoopTests",
+  "Test262SmTypedCoerceTests",
+  "Test262DateDefaultRowsAudit", "Test262DateDefaultRowsOrdinary", "Test262DateDefaultRowsWrong",
+  "Test262DateDefaultRowsBoundary",
+  "Test262SmTypedBufferTests",
+  "Test262IntlSpeedSpacingTests",
+  "Test262SmTypedSearchTests",
+  "Test262SelectPropertiesTests",
+  "Test262IntlSpeedTests",
+  "Test262TemporalIntervalTests",
+  "Test262SmTypedDetachTests",
+  "Test262DateJSONSequenceAudit", "Test262DateJSONSequenceOrdinary", "Test262DateJSONSequenceWrong",
+  "Test262DateJSONSequenceBoundary",
+  "Test262IntlPlainSpecialTests",
+  "Test262SmClassNamesTests",
+  "Test262TemporalMonthGridTests",
+  "Test262IntlPlainNumberTests",
+  "Test262TemporalWeekGridTests",
+  "Test262DateSetterEffectsAudit", "Test262DateSetterEffectsOrdinary",
+  "Test262DateSetterEffectsWrong", "Test262DateSetterEffectsBoundary",
+  "Test262IntlRoundMatrixTests",
+  "Test262SmClassCallbackTests",
+  "Test262DateHintMutableAudit", "Test262DateHintMutableOrdinary", "Test262DateHintMutableWrong",
+  "Test262DateHintMutableBoundary", "Test262DateHintMutableSequences",
+  "Test262IntlRoundInputTests",
+  "Test262SmClassBuiltinsTests",
+  "Test262TemporalShiftEdgeTests",
+  "Test262DateInstantEdgeAudit", "Test262DateInstantEdgeOrdinary", "Test262DateInstantEdgeWrong",
+  "Test262DateInstantEdgeBoundary",
+  "Test262IntlSystemDigitsTests",
   "Test262IntlSystemChoiceTests",
   "Test262SmClassBoundTests",
   "Test262IntlModeAbruptTests",
@@ -11406,6 +11607,17 @@ const profiles = {
   smMethodLiteral: { phase: "positive", template: "SmMethodLiteral" },
   smClassHeritage: { phase: "positive", template: "SmClassHeritage" },
   smClassBound: { phase: "positive", template: "SmClassBound" },
+  smClassBuiltins: { phase: "positive", template: "SmClassBuiltins" },
+  smTypedDetach: { phase: "positive", template: "SmTypedDetach", includes: ["detachArrayBuffer.js"] },
+  smTypedSearch: { phase: "positive", template: "SmTypedSearch" },
+  smTypedBuffer: { phase: "positive", template: "SmTypedBuffer" },
+  dateDefaultRows: { phase: "positive", template: "DateDefaultRows" },
+  smTypedCoerce: { phase: "positive", template: "SmTypedCoerce" },
+  smTypedFill: { phase: "positive", template: "SmTypedFill", includes: ["detachArrayBuffer.js"] },
+  smTypedReplace: { phase: "positive", template: "SmTypedReplace", includes: ["detachArrayBuffer.js"] },
+  smTypedSet: { phase: "positive", template: "SmTypedSet" },
+  smTypedSetDetach: { phase: "positive", template: "SmTypedSetDetach", includes: ["detachArrayBuffer.js"] },
+  smTypedPoison: { phase: "positive", template: "SmTypedPoison", includes: ["detachArrayBuffer.js"] },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -12030,6 +12242,7 @@ const profiles = {
   temporalEnd: { phase: "positive", template: "TemporalEnd" },
   temporalSeries: { phase: "positive", template: "TemporalSeries", includes: ["temporalHelpers.js"] },
   temporalOrdinal: { phase: "positive", template: "TemporalOrdinal" },
+  temporalInterval: { phase: "positive", template: "TemporalInterval", includes: ["temporalHelpers.js"] },
   temporalDistance: { phase: "positive", template: "TemporalDistance", includes: ["temporalHelpers.js"] },
   temporalPairDate: { phase: "positive", template: "TemporalPair", includes: ["temporalHelpers.js"] },
   temporalPairTime: { phase: "positive", template: "TemporalPair", includes: ["temporalHelpers.js"] },
@@ -12163,6 +12376,13 @@ const profiles = {
   temporalRoundCoercion: { phase: "positive", template: "TemporalRoundCoercion", includes: ["temporalHelpers.js","compareArray.js"] },
   temporalMonthOverflow: { phase: "positive", template: "TemporalMonthOverflow" },
   temporalDayEdge: { phase: "positive", template: "TemporalDayEdge" },
+  temporalDateInstantEdge: { phase: "positive", template: "DateInstantEdge" },
+  temporalShiftEdge: { phase: "positive", template: "TemporalShiftEdge" },
+  temporalWeekGrid: { phase: "positive", template: "TemporalWeekGrid" },
+  temporalMonthGrid: { phase: "positive", template: "TemporalMonthGrid" },
+  temporalMonthLoop: { phase: "positive", template: "TemporalMonthLoop" },
+  temporalInstantInput: { phase: "positive", template: "TemporalInstantInput" },
+  temporalInstantBounds: { phase: "positive", template: "TemporalInstantBounds", includes: ["temporalHelpers.js"] },
   temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
   temporalPrecisionCompare: { phase: "positive", template: "TemporalPrecisionCompare", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
@@ -12864,6 +13084,23 @@ const profiles = {
   intlModeAbrupt: { phase: "positive", template: "IntlModeAbrupt" },
   intlSystemChoice: { phase: "positive", template: "IntlSystemChoice", includes: ["testIntl.js"] },
   intlSystemChoiceIncludes: { phase: "positive", template: "IntlSystemChoiceIncludes", includes: ["testIntl.js"] },
+  intlSystemDigits: { phase: "positive", template: "IntlSystemDigits", includes: ["testIntl.js"] },
+  intlRoundInput: { phase: "positive", template: "IntlRoundInput", includes: ["testIntl.js"] },
+  intlRoundMatrix: { phase: "positive", template: "IntlRoundMatrix", includes: ["testIntl.js"] },
+  intlPlainNumber: { phase: "positive", template: "IntlPlainNumber" },
+  intlPlainSpecial: { phase: "positive", template: "IntlPlainSpecial" },
+  intlSpeed: { phase: "positive", template: "IntlSpeed" },
+  intlSpeedParts: { phase: "positive", template: "IntlSpeedParts" },
+  intlSpeedMeter: { phase: "positive", template: "IntlSpeedMeter" },
+  intlSpeedSpacing: { phase: "positive", template: "IntlSpeedSpacing", includes: ["testIntlNumberFormat.js"] },
+  intlSpeedSpacingParts: { phase: "positive", template: "IntlSpeedSpacingParts", includes: ["testIntlNumberFormat.js"] },
+  intlInertKeys: { phase: "positive", template: "IntlInertKeys" },
+  intlInertKeysDate: { phase: "positive", template: "IntlInertKeysDate" },
+  intlPrecisionParts: { phase: "positive", template: "IntlPrecisionParts" },
+  intlPrecisionPartsDeep: { phase: "positive", template: "IntlPrecisionPartsDeep", includes: ["deepEqual.js"] },
+  intlNumberSpan: { phase: "positive", template: "IntlNumberSpan" },
+  intlNumberSpanParts: { phase: "positive", template: "IntlNumberSpanParts", includes: ["propertyHelper.js"] },
+  intlNumberRebuild: { phase: "positive", template: "IntlNumberRebuild" },
   intlProperty: { phase: "positive", template: "IntlProperty", includes: ["propertyHelper.js"] },
   arrayPrepare: { phase: "positive", template: "ArrayPrepare" },
   regExpWide: { phase: "positive", template: "RegExpWide" },
@@ -13152,6 +13389,14 @@ const profiles = {
   dateCarryOverflow: { phase: "positive", template: "DateCarryOverflow" },
   dateBoolean: { phase: "positive", template: "DateBoolean" },
   dateISOEdge: { phase: "positive", template: "DateISOEdge" },
+  dateHintMutable: { phase: "positive", template: "DateHintMutable" },
+  dateSetterEffects: { phase: "positive", template: "DateSetterEffects" },
+  dateJSONSequence: { phase: "positive", template: "DateJSONSequence" },
+  functionProtoFields: { phase: "positive", template: "FunctionProtoFields", includes: ["propertyHelper.js"] },
+  functionBuiltinLength: { phase: "positive", template: "FunctionBuiltinLength" },
+  functionScriptLength: { phase: "positive", template: "FunctionScriptLength" },
+  functionNameEdits: { phase: "positive", template: "FunctionNameEdits" },
+  functionStaticName: { phase: "positive", template: "FunctionStaticName" },
   dateCopy: { phase: "positive", template: "DateCopy" },
   dateFieldStop: { phase: "positive", template: "DateFieldStop" },
   dateFieldLog: { phase: "positive", template: "DateFieldLog" },
@@ -14112,6 +14357,35 @@ function methodEdition(path) {
 }
 
 const intlFeaturePaths = new Map([
+  ["test/intl402/NumberFormat/prototype/formatToParts/main.js","intlNumberRebuild"],
+  ["test/intl402/NumberFormat/prototype/formatRange/en-US.js","intlNumberSpan"],
+  ["test/intl402/NumberFormat/prototype/formatRange/pt-PT.js","intlNumberSpan"],
+  ["test/intl402/NumberFormat/prototype/formatRangeToParts/en-US.js","intlNumberSpanParts"],
+  ["test/intl402/NumberFormat/prototype/formatToParts/percent-en-US.js","intlPrecisionParts"],
+  ["test/intl402/NumberFormat/prototype/formatToParts/significant-digits-rounding-magnitude-en-US.js","intlPrecisionPartsDeep"],
+  ["test/intl402/NumberFormat/ignore-invalid-unicode-ext-values.js","intlInertKeys"],
+  ["test/intl402/DateTimeFormat/ignore-invalid-unicode-ext-values.js","intlInertKeysDate"],
+  ["test/intl402/NumberFormat/prototype/format/unit-ja-JP.js","intlSpeedSpacing"],
+  ["test/intl402/NumberFormat/prototype/format/unit-zh-TW.js","intlSpeedSpacing"],
+  ["test/intl402/NumberFormat/prototype/formatToParts/unit-ja-JP.js","intlSpeedSpacingParts"],
+  ["test/intl402/NumberFormat/prototype/formatToParts/unit-zh-TW.js","intlSpeedSpacingParts"],
+  ["test/intl402/NumberFormat/prototype/format/unit-de-DE.js","intlSpeed"],
+  ["test/intl402/NumberFormat/prototype/format/unit-en-US.js","intlSpeed"],
+  ["test/intl402/NumberFormat/prototype/format/unit-ko-KR.js","intlSpeed"],
+  ["test/intl402/NumberFormat/prototype/formatToParts/unit-de-DE.js","intlSpeedParts"],
+  ["test/intl402/NumberFormat/prototype/formatToParts/unit-en-US.js","intlSpeedParts"],
+  ["test/intl402/NumberFormat/prototype/formatToParts/unit-ko-KR.js","intlSpeedParts"],
+  ["test/intl402/NumberFormat/prototype/formatToParts/unit.js","intlSpeedMeter"],
+  ["test/intl402/NumberFormat/prototype/format/format-non-finite-numbers.js","intlPlainSpecial"],
+  ["test/intl402/NumberFormat/prototype/format/value-arg-coerced-to-number.js","intlPlainSpecial"],
+  ["test/intl402/NumberFormat/prototype/format/format-negative-numbers.js","intlPlainNumber"],
+  ["test/intl402/NumberFormat/prototype/format/percent-formatter.js","intlPlainNumber"],
+  ["test/intl402/NumberFormat/prototype/format/value-decimal-string.js","intlPlainNumber"],
+  ["test/intl402/NumberFormat/test-option-roundingPriority-mixed-options.js","intlRoundMatrix"],
+  ["test/intl402/NumberFormat/prototype/format/format-fraction-digits.js","intlRoundInput"],
+  ["test/intl402/NumberFormat/prototype/format/format-max-min-fraction-significant-digits.js","intlRoundInput"],
+  ["test/intl402/NumberFormat/prototype/format/format-significant-digits-rounding-magnitude.js","intlRoundInput"],
+  ["test/intl402/NumberFormat/prototype/format/numbering-systems.js","intlSystemDigits"],
   ["test/intl402/NumberFormat/numbering-system-options.js","intlSystemChoice"],
   ["test/intl402/NumberFormat/casing-numbering-system-options.js","intlSystemChoiceIncludes"],
   ["test/intl402/NumberFormat/constructor-options-roundingMode-invalid.js","intlModeAbrupt"],
@@ -15041,7 +15315,7 @@ const intlFeaturePaths = new Map([
   ["test/intl402/PluralRules/undefined-newtarget-throws.js","intlConstructionHelper"],
 ]);
 const intlFeatureProfiles = new Set(intlFeaturePaths.values());
-const intlProfiles = new Set(["intlSystemChoice","intlSystemChoiceIncludes","intlModeAbrupt","intlStyleDigits","intlBigDecimal","intlFormatBig","intlFormatMap","intlFormatBound","intlCaseDotted","intlCaseList","intlCase","intlCollatorResolved","intlCollatorIgnored","intlCollatorRequested","intlCollatorRequestedOptions","intlCollatorFilter","intlCollatorData","intlCollatorDataPhone","intlCollatorDataUsage","intlCollatorPunct","intlCollatorPunctDefaults","intlCollatorPunctScale","intlCollatorEqual","intlCollatorSort","intlCollatorSortLocale","intlLegacyMatch","intlCollatorKeys","intlCollatorKeysCo","intlCollatorKeysTag","intlCollatorKeysUsage","intlLocaleVariants","intlLocaleVariantsFull","intlLocaleLegacy","intlLocaleLikely","intlLocaleLookup","intlLocaleLookupOrder","intlLocaleLookupResolve","intlLocaleNumeralsDifference","intlLocaleGetterOrder","intlLocaleDirection","intlLocaleDirectionDifference","intlLocaleConvert","intlPluralFrench","intlPluralData","intlPluralDataRange","intlPluralProperties","intlPluralTaint","intlPluralNotation","intlPluralOrder","intlPluralMembers","intlPluralDecimalDifference","intlPluralText","intlPluralSpecial","intlPluralBigIntDifference","intlSegmentString","intlSegmentOptions","intlSegmentOffset","intlSegmentOffsetOne","intlSegmentEdge","intlSegmentFields","intlSegmentWalk","intlCompare","intlUnbox","intlIntrinsic","intlIntrinsicPrototype","intlMathSingle","intlMathSingleNaN","intlMathRange","intlDateCalendar","intlDateUpdate","intlDateCollapse","intlDateFraction","intlDateString","intlDateEdge","intlDatePlainParts","intlDatePlainText","intlDateZoned","intlDateKind","intlDurationComponents","intlDurationTemporal","intlDurationTemporalParts","intlDurationSeparator","intlDurationDigital","intlDurationZero","intlDurationPrecision","intlDurationClock","intlDurationPatternParts","intlDurationPattern","intlDurationOpts","intlDurationStyles","intlDurationStylesKeys","intlDurationSplit","intlDurationMixed","intlDurationTime","intlDurationReject","intlArrayNumber","intlArrayNumberTyped","intlArrayInvoke","intlDateStyle","intlDateStylePattern","intlDateZone","intlDateOffsetDifference","intlDateConflict","intlDateOffset","intlDateMirror","intlDateReceiver","intlNumericAbrupt","intlCurrencyBase","intlSanctionedFormat","intlSanctioned","intlNumberUnit","intlDisplayExtra","intlDisplayVariants","intlDisplayCode","intlPrototypeTaint","intlIgnored","intlLocaleTraps","intlLocaleShapes","intlTestOptions","intlTestString","intlBoundFields","intlBoundFieldsProperty","intlBoundFieldsArray","intlOptionsProjected","intlOptionsProjectedProperty","intlGroupingOptions","intlGrouping","intlCompact","intlExponent","intlSignParts","intlSign","intlLocaleOriginal","intlLocaleSlot","intlLocaleSlotArray","intlTransform","intlTransformRFC","intlTagBase","intlTagAlias","intlTagAliasRegion","intlTagAliasZone","intlTagAliasYes","intlTagOrder","intlLanguageId","intlPreference","intlPreferenceFeature","intlUnicodeKeysDifference","intlUnicodeKeys","intlKeywordDifference","intlKeyword","intlConstructorLocales","intlSubclassMethod","intlSubclass","intlSubclassCompare","intlOptionBox","intlEmptyOptions","intlEmptyOptionsPlural","intlEmptyOptionsYear","intlSnapshot","intlSnapshotProperty","intlCatalogDisplay","intlCatalogDisplayHelper","intlCatalogDisplayCollation","intlCatalogDisplayZone","intlCatalogKeys","intlCatalogKeysCompare","intlCatalogShape","intlCatalogShapeHelper","intlCatalogEntry","intlCatalogEntryHelper","intlNumeral","intlRegion","intlProbeRecord","intlProbeRecordData","intlFirstDay","intlLocaleInfo","intlLocaleInfoCompare","intlLocaleInfoData","intlListRender","intlDecimalRound","intlDigitCoercion","intlDigitReads","intlDigitOptions","intlSupportedShape","intlSupportedSpecific","intlAvailable","intlAvailableHelper","intlDateErrors","intlUnboundMethods","intlInvalidOptions","intlReceiverCalls","intlRangeErrors","intlResultOrder","intlResultOrderExtensions","intlResultOrderMatched","intlResultOrderNotation","intlLocaleLength","intlLocaleLengthArray","intlInstance","intlPoisonTarget","intlSegmentIndex","intlSegments","intlSegmentsProperty","intlFallback","intlFallbackProperty","intlFallbackRealm","intlLegacy","intlIterable","intlIterableArray","intlTaintedIndex","intlSupportedOptions","intlSupportedDefault","intlSupportedLists","intlCanonicalReturn","intlCanonicalReturnArray","intlCanonicalReturnProperty","intlCanonicalEffects","intlCanonicalEffectsArray","intlCanonical","intlCanonicalArray","intlRelativeMatch","intlRelative","intlSupportedEmpty","intlSupportedEmptyArray","intlLocaleRange","intlLocaleRangeWeek","intlLocaleRangeVariants","intlLanguageTags","intlLanguageTagsTable","intlLocaleErrors","intlDisplayErrors","intlResolved","intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
+const intlProfiles = new Set(["intlNumberRebuild","intlNumberSpan","intlNumberSpanParts","intlPrecisionParts","intlPrecisionPartsDeep","intlInertKeys","intlInertKeysDate","intlSpeedSpacing","intlSpeedSpacingParts","intlSpeed","intlSpeedParts","intlSpeedMeter","intlPlainSpecial","intlPlainNumber","intlRoundMatrix","intlRoundInput","intlSystemDigits","intlSystemChoice","intlSystemChoiceIncludes","intlModeAbrupt","intlStyleDigits","intlBigDecimal","intlFormatBig","intlFormatMap","intlFormatBound","intlCaseDotted","intlCaseList","intlCase","intlCollatorResolved","intlCollatorIgnored","intlCollatorRequested","intlCollatorRequestedOptions","intlCollatorFilter","intlCollatorData","intlCollatorDataPhone","intlCollatorDataUsage","intlCollatorPunct","intlCollatorPunctDefaults","intlCollatorPunctScale","intlCollatorEqual","intlCollatorSort","intlCollatorSortLocale","intlLegacyMatch","intlCollatorKeys","intlCollatorKeysCo","intlCollatorKeysTag","intlCollatorKeysUsage","intlLocaleVariants","intlLocaleVariantsFull","intlLocaleLegacy","intlLocaleLikely","intlLocaleLookup","intlLocaleLookupOrder","intlLocaleLookupResolve","intlLocaleNumeralsDifference","intlLocaleGetterOrder","intlLocaleDirection","intlLocaleDirectionDifference","intlLocaleConvert","intlPluralFrench","intlPluralData","intlPluralDataRange","intlPluralProperties","intlPluralTaint","intlPluralNotation","intlPluralOrder","intlPluralMembers","intlPluralDecimalDifference","intlPluralText","intlPluralSpecial","intlPluralBigIntDifference","intlSegmentString","intlSegmentOptions","intlSegmentOffset","intlSegmentOffsetOne","intlSegmentEdge","intlSegmentFields","intlSegmentWalk","intlCompare","intlUnbox","intlIntrinsic","intlIntrinsicPrototype","intlMathSingle","intlMathSingleNaN","intlMathRange","intlDateCalendar","intlDateUpdate","intlDateCollapse","intlDateFraction","intlDateString","intlDateEdge","intlDatePlainParts","intlDatePlainText","intlDateZoned","intlDateKind","intlDurationComponents","intlDurationTemporal","intlDurationTemporalParts","intlDurationSeparator","intlDurationDigital","intlDurationZero","intlDurationPrecision","intlDurationClock","intlDurationPatternParts","intlDurationPattern","intlDurationOpts","intlDurationStyles","intlDurationStylesKeys","intlDurationSplit","intlDurationMixed","intlDurationTime","intlDurationReject","intlArrayNumber","intlArrayNumberTyped","intlArrayInvoke","intlDateStyle","intlDateStylePattern","intlDateZone","intlDateOffsetDifference","intlDateConflict","intlDateOffset","intlDateMirror","intlDateReceiver","intlNumericAbrupt","intlCurrencyBase","intlSanctionedFormat","intlSanctioned","intlNumberUnit","intlDisplayExtra","intlDisplayVariants","intlDisplayCode","intlPrototypeTaint","intlIgnored","intlLocaleTraps","intlLocaleShapes","intlTestOptions","intlTestString","intlBoundFields","intlBoundFieldsProperty","intlBoundFieldsArray","intlOptionsProjected","intlOptionsProjectedProperty","intlGroupingOptions","intlGrouping","intlCompact","intlExponent","intlSignParts","intlSign","intlLocaleOriginal","intlLocaleSlot","intlLocaleSlotArray","intlTransform","intlTransformRFC","intlTagBase","intlTagAlias","intlTagAliasRegion","intlTagAliasZone","intlTagAliasYes","intlTagOrder","intlLanguageId","intlPreference","intlPreferenceFeature","intlUnicodeKeysDifference","intlUnicodeKeys","intlKeywordDifference","intlKeyword","intlConstructorLocales","intlSubclassMethod","intlSubclass","intlSubclassCompare","intlOptionBox","intlEmptyOptions","intlEmptyOptionsPlural","intlEmptyOptionsYear","intlSnapshot","intlSnapshotProperty","intlCatalogDisplay","intlCatalogDisplayHelper","intlCatalogDisplayCollation","intlCatalogDisplayZone","intlCatalogKeys","intlCatalogKeysCompare","intlCatalogShape","intlCatalogShapeHelper","intlCatalogEntry","intlCatalogEntryHelper","intlNumeral","intlRegion","intlProbeRecord","intlProbeRecordData","intlFirstDay","intlLocaleInfo","intlLocaleInfoCompare","intlLocaleInfoData","intlListRender","intlDecimalRound","intlDigitCoercion","intlDigitReads","intlDigitOptions","intlSupportedShape","intlSupportedSpecific","intlAvailable","intlAvailableHelper","intlDateErrors","intlUnboundMethods","intlInvalidOptions","intlReceiverCalls","intlRangeErrors","intlResultOrder","intlResultOrderExtensions","intlResultOrderMatched","intlResultOrderNotation","intlLocaleLength","intlLocaleLengthArray","intlInstance","intlPoisonTarget","intlSegmentIndex","intlSegments","intlSegmentsProperty","intlFallback","intlFallbackProperty","intlFallbackRealm","intlLegacy","intlIterable","intlIterableArray","intlTaintedIndex","intlSupportedOptions","intlSupportedDefault","intlSupportedLists","intlCanonicalReturn","intlCanonicalReturnArray","intlCanonicalReturnProperty","intlCanonicalEffects","intlCanonicalEffectsArray","intlCanonical","intlCanonicalArray","intlRelativeMatch","intlRelative","intlSupportedEmpty","intlSupportedEmptyArray","intlLocaleRange","intlLocaleRangeWeek","intlLocaleRangeVariants","intlLanguageTags","intlLanguageTagsTable","intlLocaleErrors","intlDisplayErrors","intlResolved","intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
 
 function validateIntl(row,profile) {
   if (intlFeaturePaths.has(row.path) || intlFeatureProfiles.has(profile))
@@ -15278,6 +15552,17 @@ function validateIntl(row,profile) {
   if (profile === "intlStyleDigits") return intlStyleDigitsMetadata(row,profile);
   if (profile === "intlModeAbrupt") return intlModeAbruptMetadata(row,profile);
   if (intlSystemChoiceSite(row.path) || ["intlSystemChoice","intlSystemChoiceIncludes"].includes(profile)) return intlSystemChoiceMetadata(row,profile);
+  if (profile === "intlSystemDigits") return intlSystemDigitsMetadata(row,profile);
+  if (profile === "intlRoundInput") return intlRoundInputMetadata(row,profile);
+  if (profile === "intlRoundMatrix") return intlRoundMatrixMetadata(row,profile);
+  if (profile === "intlPlainNumber") return intlPlainNumberMetadata(row,profile);
+  if (profile === "intlPlainSpecial") return intlPlainSpecialMetadata(row,profile);
+  if (intlSpeedSite(row.path) || ["intlSpeed","intlSpeedParts","intlSpeedMeter"].includes(profile)) return intlSpeedMetadata(row,profile);
+  if (intlSpeedSpacingSite(row.path) || ["intlSpeedSpacing","intlSpeedSpacingParts"].includes(profile)) return intlSpeedSpacingMetadata(row,profile);
+  if (intlInertKeysSite(row.path) || ["intlInertKeys","intlInertKeysDate"].includes(profile)) return intlInertKeysMetadata(row,profile);
+  if (intlPrecisionPartsSite(row.path) || ["intlPrecisionParts","intlPrecisionPartsDeep"].includes(profile)) return intlPrecisionPartsMetadata(row,profile);
+  if (intlNumberSpanSite(row.path) || ["intlNumberSpan","intlNumberSpanParts"].includes(profile)) return intlNumberSpanMetadata(row,profile);
+  if (profile === "intlNumberRebuild") return intlNumberRebuildMetadata(row,profile);
   if (profile === "intlDurationDigital") return intlDurationDigitalMetadata(row,profile);
   if (profile === "intlSubclassMethod") return intlSubclassMethodMetadata(row,profile);
   if (profile === "intlSubclass" || profile === "intlSubclassCompare") return intlSubclassMetadata(row,profile);
@@ -15526,6 +15811,14 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/staging/sm/Function/function-name-class.js","functionStaticName"],
+  ["test/staging/sm/Function/function-name.js","functionNameEdits"],
+  ["test/staging/sm/Function/configurable-length.js","functionScriptLength"],
+  ["test/staging/sm/Function/configurable-length-builtins.js","functionBuiltinLength"],
+  ["test/staging/sm/Function/Function-prototype.js","functionProtoFields"],
+  ["test/staging/sm/Date/toJSON-01.js","dateJSONSequence"],
+  ["test/staging/sm/Date/setTime-argument-shortcircuiting.js","dateSetterEffects"],
+  ["test/staging/sm/Date/toPrimitive.js","dateHintMutable"],
   ["test/staging/sm/Date/toISOString-01.js","dateISOEdge"],
   ["test/staging/sm/Date/equality-to-boolean.js","dateBoolean"],
   ["test/staging/sm/Date/makeday-year-month-is-infinity.js","dateCarryOverflow"],
@@ -16473,6 +16766,14 @@ export function route(row, profile) {
     if (profile === "dateCarryOverflow") assert.deepEqual(row.features,[],row.path);
     if (profile === "dateBoolean") assert.deepEqual(row.features,[],row.path);
     if (profile === "dateISOEdge") assert.deepEqual(row.features,[],row.path);
+    if (profile === "dateHintMutable") assert.deepEqual(row.features,[],row.path);
+    if (profile === "dateSetterEffects") assert.deepEqual(row.features,[],row.path);
+    if (profile === "dateJSONSequence") assert.deepEqual(row.features,[],row.path);
+    if (profile === "functionProtoFields") assert.deepEqual(row.features,[],row.path);
+    if (profile === "functionBuiltinLength") assert.deepEqual(row.features,[],row.path);
+    if (profile === "functionScriptLength") assert.deepEqual(row.features,[],row.path);
+    if (profile === "functionNameEdits") assert.deepEqual(row.features,[],row.path);
+    if (profile === "functionStaticName") assert.deepEqual(row.features,[],row.path);
     if (profile === "proxyForward") assert.deepEqual(row.features,
       row.path.includes("/construct/trap-") ? ["Proxy","Reflect","Reflect.construct"] : ["Proxy"],row.path);
     if (["dateCoercion","dateArgumentLog","dateArgumentThrow","dateArgumentObject","dateArgumentBypass"].includes(profile))
@@ -16541,7 +16842,7 @@ export function route(row, profile) {
         ? [] : profile === "regExpForeignStatic" && row.path.includes("/escape/") ? ["RegExp.escape","cross-realm"] : patternFeatures.get(profile);
       assert.deepEqual(row.features,features,row.path);
       assert.deepEqual(row.modes,["sloppy","strict"],row.path);
-    } else if (profile === "stringReplaceThis" || profile === "yieldWith") {
+    } else if (profile === "functionBuiltinLength" || profile === "functionScriptLength" || profile === "functionNameEdits" || profile === "stringReplaceThis" || profile === "yieldWith") {
       assert.deepEqual(row.flags,["noStrict"],row.path);
       assert.deepEqual(row.modes,["sloppy"],row.path);
     } else if (profile === "descriptorSymbol") {
@@ -16588,7 +16889,7 @@ export function route(row, profile) {
   if (atomicRetryProfile(profile) || atomicRetryFor(row.path)) return validateAtomicRetry(row,profile);
   if (atomicAgentProfile(profile) || atomicAgentFor(row.path)) return validateAtomicAgent(row,profile);
   if (asyncAtomicAgentProfile(profile) || asyncAtomicAgentFor(row.path)) return validateAsyncAtomicAgent(row,profile);
-  if (calendarFallbackSite(row.path) || temporalProfile(profile) || row.path.startsWith("test/built-ins/Temporal/") ||
+  if (dateInstantEdgeSite(row.path) || calendarFallbackSite(row.path) || temporalProfile(profile) || row.path.startsWith("test/built-ins/Temporal/") ||
       row.path.startsWith("test/built-ins/Date/prototype/toTemporalInstant/")) return temporalMetadata(row,profile);
   if (intlOptionRoute(row.path) || intlPluralProfile(profile) || kernelLocale(profile)) return intlOptionMetadata(row,profile);
   if (intlProfiles.has(profile)) validateIntl(row,profile);
@@ -17704,7 +18005,7 @@ export function observe({ row, source, profile }, harness) {
   if (profile === "dateConstantUse" || profile === "intlDateEdge") dateConstants(harness);
   if (profile === "dateRelative") relativeDate(harness);
   if ((profile === "datePattern" && row.path.includes("/toDateString/")) ||
-      ["dateOffsetGrid", "dateMidnight", "dateFractionWrite", "annexDateObject", "annexDateYear", "annexDateHook", "dateRoundTrip", "datePatternZone", "dateDisplayYear", "dateDisplayYearZone", "dateReduced", "dateLocalISO", "dateISO", "dateSetGrid", "dateFieldLog", "datePrecision", "dateRelative", "dateConstantUse", "dateAppearance", "dateObjectIdentity", "dateGetter", "dateMutation", "dateSetter", "dateClip", "dateFailure", "dateValue", "dateOrder", "dateOrderArray"].includes(profile)) {
+      ["dateOffsetGrid", "dateMidnight", "dateFractionWrite", "dateSetterEffects", "dateDefaultRows", "annexDateObject", "annexDateYear", "annexDateHook", "dateRoundTrip", "datePatternZone", "dateDisplayYear", "dateDisplayYearZone", "dateReduced", "dateLocalISO", "dateISO", "dateSetGrid", "dateFieldLog", "datePrecision", "dateRelative", "dateConstantUse", "dateAppearance", "dateObjectIdentity", "dateGetter", "dateMutation", "dateSetter", "dateClip", "dateFailure", "dateValue", "dateOrder", "dateOrderArray"].includes(profile)) {
     assert.equal(Intl.DateTimeFormat("en").resolvedOptions().timeZone, "UTC", "Date proofs require TZ=UTC");
   }
   if (profile === "datePatternZone") requireDateZonePattern(row.path);
@@ -17736,8 +18037,8 @@ export function observe({ row, source, profile }, harness) {
     ["typedRangeDetach"].includes(profile) ||
     ["typedJoinDetach"].includes(profile) ||
     profile === "typedSearchDetach" || profile === "typedSetDetach";
-  const singleDetach = profile === "atomicWaitReceiverDetach";
-  const needsDetach = profile === "uint8GuardDetach" || profile === "bufferAttemptDetach" || profile === "bufferSlotsDetach" || detachTyped || singleDetach || profile === "dataViewDetach" || profile === "dataViewConstructDetach" ||
+  const singleDetach = profile === "smTypedPoison" || profile === "smTypedSetDetach" || profile === "atomicWaitReceiverDetach" || profile === "smTypedDetach";
+  const needsDetach = profile === "smTypedReplace" || profile === "smTypedFill" || profile === "uint8GuardDetach" || profile === "bufferAttemptDetach" || profile === "bufferSlotsDetach" || detachTyped || singleDetach || profile === "dataViewDetach" || profile === "dataViewConstructDetach" ||
     profile === "dataViewHelpersDetach" || profile === "typedArrayDetach" ||
     profile === "typedArrayIndexDetach" || profile === "typedArrayOrdinaryDetach" ||
     profile === "typedArrayDeleteDetach" || profile === "iteratorDetach";
@@ -17880,7 +18181,9 @@ export function observe({ row, source, profile }, harness) {
     }
     const checkPrint = profile === "regExpGlobalPrint" ? arrayPrintHost(ctx) : undefined;
     const checkDetach = needsDetach ? detachHost(ctx) : undefined;
-    let detachCount = profile === "uint8GuardDetach" ? uint8GuardDetach.get(row.path).detach :
+    let detachCount = profile === "smTypedReplace" ? 9 :
+      profile === "smTypedFill" ? 8 :
+      profile === "uint8GuardDetach" ? uint8GuardDetach.get(row.path).detach :
       profile === "bufferAttemptDetach" ? bufferAttemptDetach.get(row.path).detach :
       profile === "bufferSlotsDetach" ? bufferSlotsDetach.get(row.path).detach :
       singleDetach ? 1 : undefined;
@@ -18009,6 +18312,16 @@ export function observe({ row, source, profile }, harness) {
         const intlStyleDigitsCount = profile === "intlStyleDigits" ? preflightIntlStyleDigits(ctx,row.path) : null;
         const intlModeAbruptCount = profile === "intlModeAbrupt" ? preflightIntlModeAbrupt(ctx,row.path) : null;
         const intlSystemChoiceCount = intlSystemChoiceSite(row.path) ? preflightIntlSystemChoice(ctx,row.path) : null;
+        const intlRoundInputCount = profile === "intlRoundInput" ? preflightIntlRoundInput(ctx,row.path) : null;
+        const intlRoundMatrixCount = profile === "intlRoundMatrix" ? preflightIntlRoundMatrix(ctx,row.path) : null;
+        const intlPlainNumberCount = profile === "intlPlainNumber" ? preflightIntlPlainNumber(ctx,row.path) : null;
+        const intlPlainSpecialCount = profile === "intlPlainSpecial" ? preflightIntlPlainSpecial(ctx,row.path) : null;
+        const intlSpeedCount = intlSpeedSite(row.path) ? preflightIntlSpeed(ctx,row.path) : null;
+        const intlSpeedSpacingCount = intlSpeedSpacingSite(row.path) ? preflightIntlSpeedSpacing(ctx,row.path) : null;
+        const intlInertKeysCount = intlInertKeysSite(row.path) ? preflightIntlInertKeys(ctx,row.path) : null;
+        const intlPrecisionPartsCount = intlPrecisionPartsSite(row.path) ? preflightIntlPrecisionParts(ctx,row.path) : null;
+        const intlNumberSpanCount = intlNumberSpanSite(row.path) ? preflightIntlNumberSpan(ctx,row.path) : null;
+        const intlNumberRebuildCount = profile === "intlNumberRebuild" ? preflightIntlNumberRebuild(ctx,row.path) : null;
         if (profile === "intlDurationDigital") assert.equal(preflightIntlDurationDigital(ctx,row.path),true,row.path);
         if (profile === "stringSplitPower") requireSplitPowers(ctx,row.path);
         if (bracedProfile(profile)) requireBracedPower(ctx,row.path);
@@ -18635,6 +18948,55 @@ export function observe({ row, source, profile }, harness) {
           assert.equal(intlSystemChoiceCount,(intlSystemChoiceCount === 1 ? 1 : profile === "intlSystemChoiceIncludes" ? 2 : 4),row.path);
           assert.equal(result,undefined,row.path);
           assert.equal(traceIntlSystemChoice(realm(row,harness),script,row.path),intlSystemChoiceCount,row.path);
+        }
+        if (profile === "intlRoundInput") {
+          const trace = traceIntlRoundInput(realm(row,harness),script,row.path);
+          assert.deepEqual(trace.preflight,intlRoundInputCount,row.path);
+        }
+        if (profile === "intlRoundMatrix") {
+          const trace = traceIntlRoundMatrix(realm(row,harness),script,row.path);
+          assert.deepEqual(trace.preflight,intlRoundMatrixCount,row.path);
+        }
+        if (profile === "intlPlainNumber") {
+          assert.equal(intlPlainNumberCount,(row.path.endsWith("/value-decimal-string.js") ? 6 : 2),row.path);
+          assert.equal(result,undefined,row.path);
+          assert.equal(traceIntlPlainNumber(realm(row,harness),script,row.path),intlPlainNumberCount,row.path);
+        }
+        if (profile === "intlPlainSpecial") {
+          assert.equal(intlPlainSpecialCount,(row.path.endsWith("/format-non-finite-numbers.js") ? 6 : 5),row.path);
+          assert.equal(result,undefined,row.path);
+          assert.equal(traceIntlPlainSpecial(realm(row,harness),script,row.path),intlPlainSpecialCount,row.path);
+        }
+        if (intlSpeedCount !== null) {
+          assert.equal(intlSpeedCount,(profile === "intlSpeed" ? 18 : profile === "intlSpeedMeter" ? 36 : row.path.endsWith("/unit-de-DE.js") ? 204 : 192),row.path);
+          assert.equal(result,undefined,row.path);
+          assert.equal(traceIntlSpeed(realm(row,harness),script,row.path),intlSpeedCount,row.path);
+        }
+        if (intlSpeedSpacingCount !== null) {
+          if (profile === "intlSpeedSpacing") assert.equal(intlSpeedSpacingCount,18,row.path);
+          else assert.ok([180,192,204,216,228].includes(intlSpeedSpacingCount),row.path);
+          assert.equal(result,undefined,row.path);
+          assert.equal(traceIntlSpeedSpacing(realm(row,harness),script,row.path),intlSpeedSpacingCount,row.path);
+        }
+        if (intlInertKeysCount !== null) {
+          assert.equal(intlInertKeysCount,(profile === "intlInertKeysDate" ? 153 : 90),row.path);
+          assert.equal(result,undefined,row.path);
+          assert.equal(traceIntlInertKeys(realm(row,harness),script,row.path),intlInertKeysCount,row.path);
+        }
+        if (intlPrecisionPartsCount !== null) {
+          assert.equal(intlPrecisionPartsCount,(profile === "intlPrecisionPartsDeep" ? 13 : 22),row.path);
+          assert.equal(result,undefined,row.path);
+          assert.equal(traceIntlPrecisionParts(realm(row,harness),script,row.path),intlPrecisionPartsCount,row.path);
+        }
+        if (intlNumberSpanCount !== null) {
+          assert.equal(intlNumberSpanCount,(profile === "intlNumberSpanParts" ? 80 : 4),row.path);
+          assert.equal(result,undefined,row.path);
+          assert.equal(traceIntlNumberSpan(realm(row,harness),script,row.path),intlNumberSpanCount,row.path);
+        }
+        if (profile === "intlNumberRebuild") {
+          assert.equal(intlNumberRebuildCount,18,row.path);
+          assert.equal(result,undefined,row.path);
+          assert.equal(traceIntlNumberRebuild(realm(row,harness),script,row.path),intlNumberRebuildCount,row.path);
         }
         if (profile === "intlDurationDigital") {
           assert.equal(result,undefined,row.path);
@@ -19869,6 +20231,12 @@ const valueSelectors = new Set([
   "positive/generatorMeta/positive", "classComputed/generatorMeta/positive",
   "generatorSyncPromise/classComputed/generatorMeta/positive",
 ]);
+const propertySelectors = new Set([
+  "accessorSurface", "protocolProperty",
+  "properties", "intrinsicVerify/properties", "primitiveDescriptor/intrinsicVerify/properties",
+  "symbolDescriptor/intrinsicVerify/properties",
+  "symbolDescriptor/primitiveDescriptor/intrinsicVerify/properties",
+]);
 const errorSelectors = new Set(["strict","sloppy","rawErrors","moduleErrors"]);
 
 export function selectorFor(kind) {
@@ -19876,6 +20244,7 @@ export function selectorFor(kind) {
   if (kind === "stringCasePlane" || kind === "emojiSets" || kind === "emojiSetsNew") return "test262/SuggestEmoji.lean";
   if (standardProfiles.has(kind)) return "test262/SuggestStandard.lean";
   if (descriptorRetry.has(kind) || descriptorTags.has(kind) || descriptorComposite.test(kind)) return descriptorSelector;
+  if (propertySelectors.has(kind)) return "test262/SuggestProperties.lean";
   if (errorSelectors.has(kind)) return "test262/SuggestErrors.lean";
   if (valueSelectors.has(kind)) return "test262/SuggestValues.lean";
   if (["typedCallback","typedCallbackGate"].includes(kind)) return "test262/SuggestTyped.lean";
@@ -19896,7 +20265,6 @@ export function selectorFor(kind) {
   if (["dynamicMetadata","dynamicMetadataHelper"].includes(kind)) return "test262/SuggestDynamicMetadata.lean";
   if (["prototypeGlobals","prototypeGuards","prototypeGuardsHelper"].includes(kind)) return "test262/SuggestPrototypeGlobals.lean";
   if (kind === "throwerRealm") return "test262/SuggestThrowerRealm.lean";
-  if (kind === "accessorSurface") return "test262/SuggestAccessorSurface.lean";
   if (kind === "wrapperInheritance") return "test262/SuggestWrapperInheritance.lean";
   if (kind === "wrapperBindings") return "test262/SuggestWrapperBindings.lean";
   if (kind === "wrapperTag") return "test262/SuggestWrapperTag.lean";
@@ -20331,6 +20699,13 @@ export function selectorFor(kind) {
   if (kind === "temporalRoundCoercion") return "test262/SuggestPrecision.lean";
   if (kind === "temporalMonthOverflow") return "test262/SuggestPrecision.lean";
   if (kind === "temporalDayEdge") return "test262/SuggestPrecision.lean";
+  if (kind === "temporalDateInstantEdge") return "test262/SuggestPrecision.lean";
+  if (kind === "temporalShiftEdge") return "test262/SuggestPrecision.lean";
+  if (kind === "temporalWeekGrid") return "test262/SuggestPrecision.lean";
+  if (kind === "temporalMonthGrid") return "test262/SuggestPrecision.lean";
+  if (kind === "temporalMonthLoop") return "test262/SuggestCivil.lean";
+  if (kind === "temporalInstantInput") return "test262/SuggestInstant.lean";
+  if (kind === "temporalInstantBounds") return "test262/SuggestInstant.lean";
   if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPrecisionCompare" || kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
@@ -20437,6 +20812,7 @@ export function selectorFor(kind) {
   if (kind === "dateOffsetGrid") return "test262/SuggestDateCases.lean";
   if (kind === "dateFieldThrow") return "test262/SuggestDateCases.lean";
   if (kind === "datePeerCopy") return "test262/SuggestDateCases.lean";
+  if (kind === "dateDefaultRows") return "test262/SuggestDateCases.lean";
   if (kind === "harnessDates") return "test262/SuggestScalar.lean";
   if (kind === "harnessRelative") return "test262/SuggestScalar.lean";
   if (kind === "harnessConstruct") return "test262/SuggestScalar.lean";
@@ -20537,6 +20913,15 @@ export function selectorFor(kind) {
   if (kind === "smMethodLiteral") return "test262/SuggestSm.lean";
   if (kind === "smClassHeritage") return "test262/SuggestSm.lean";
   if (kind === "smClassBound") return "test262/SuggestSm.lean";
+  if (kind === "smClassBuiltins") return "test262/SuggestSm.lean";
+  if (kind === "smTypedDetach") return "test262/SuggestSmTyped.lean";
+  if (kind === "smTypedSearch") return "test262/SuggestSmTyped.lean";
+  if (kind === "smTypedBuffer") return "test262/SuggestSmTyped.lean";
+  if (kind === "smTypedCoerce") return "test262/SuggestSmTyped.lean";
+  if (kind === "smTypedFill") return "test262/SuggestSmTyped.lean";
+  if (kind === "smTypedReplace") return "test262/SuggestSmTyped.lean";
+  if (kind === "smTypedSet" || kind === "smTypedSetDetach") return "test262/SuggestSmTyped.lean";
+  if (kind === "smTypedPoison") return "test262/SuggestSmTyped.lean";
   if (kind === "smClassEval") return "test262/SuggestSm.lean";
   if (kind === "smClassArrow") return "test262/SuggestSm.lean";
   if (kind === "smClassStash") return "test262/SuggestSm.lean";
@@ -20740,6 +21125,17 @@ export function selectorFor(kind) {
   if (["intlStyleDigits"].includes(kind)) return "test262/SuggestLocale.lean";
   if (["intlModeAbrupt"].includes(kind)) return "test262/SuggestLocale.lean";
   if (["intlSystemChoice","intlSystemChoiceIncludes"].includes(kind)) return "test262/SuggestLocale.lean";
+  if (["intlSystemDigits"].includes(kind)) return "test262/SuggestLocale.lean";
+  if (["intlRoundInput"].includes(kind)) return "test262/SuggestLocale.lean";
+  if (["intlRoundMatrix"].includes(kind)) return "test262/SuggestLocale.lean";
+  if (["intlPlainNumber"].includes(kind)) return "test262/SuggestLocale.lean";
+  if (["intlPlainSpecial"].includes(kind)) return "test262/SuggestLocale.lean";
+  if (["intlSpeed","intlSpeedParts","intlSpeedMeter"].includes(kind)) return "test262/SuggestLocale.lean";
+  if (["intlSpeedSpacing","intlSpeedSpacingParts"].includes(kind)) return "test262/SuggestLocale.lean";
+  if (["intlInertKeys","intlInertKeysDate"].includes(kind)) return "test262/SuggestLocale.lean";
+  if (["intlPrecisionParts","intlPrecisionPartsDeep"].includes(kind)) return "test262/SuggestLocale.lean";
+  if (["intlNumberSpan","intlNumberSpanParts"].includes(kind)) return "test262/SuggestLocale.lean";
+  if (["intlNumberRebuild"].includes(kind)) return "test262/SuggestLocale.lean";
   if (intlProfiles.has(kind)) return "test262/SuggestIntl.lean";
   if (["arrayOf","arrayOfHelper","arrayLocked","arrayLockedSloppy","arrayLockedStrict","arraySize","arraySizeRealm","arraySizeOrder","arraySizeOrderHints","arrayPrimitive","arraySequence","arraySequenceConstructor","arrayThis","arrayThisSloppy","arrayPrepare","arrayEffects","arrayInherited","arrayZero","arraySparse","arrayOrder","arrayBarrierSloppy","arrayDelete","arrayHolder","arrayFormals","arrayCreated","resourceMetadata","arrayLive","editionMetadata","atomicsMetadata","arrayBrands","arrayEdge","arrayEdgeCompare","arrayHost","arrayNeedle","arrayOffset","arrayProbesSloppy","resourceStack","resourceBrand","arrayHas","resourceConstruct","resourceIsConstructor","resourceInspect","arrayIncludes","arrayIncludesCompare","resourceTurn","resourceReject","arrayAt","resourceNewTarget","resourceTargetRealmCase","arrayCopy","arrayCopyCompare","arrayCopyOrder","arrayBorrow","arrayBorrowCompare","arrayHook","resourceEffect","resourceEffectAsync","resourceEffectMove","resourceEffectMoveAsync","resourceEffectOrder","arrayRangeAbrupt","resourceSymbols","resourceSymbolsRealm","resourceSymbolsProperties","arrayCut","arrayFlat","arrayFlatCompare","arrayFlatStrict","arrayFlatSpecies","arrayFlatSpeciesCompare","arrayFlatSpeciesProperties","suppression","suppressionProperties","suppressionConstructor","suppressionRealmCase","arrayFlatProxy","arrayFlatLike","arrayFlatLikeCompare","arrayFlatTyped","arrayAlphabet","arrayRatings","arraySortInvalid","arraySortHooks","arrayConcatItems","arrayConcatItemsCompare","arrayConcatItemsSloppy","arrayConcatProxy","arrayConcatCreate","arrayConcatCreateProperty","arrayConcatClass","arrayConcatAccess","arrayConcatProto","arrayConcatSparse","methodBuiltin","methodBuiltin26","methodConstructors"].includes(kind)) return "test262/SuggestMethods.lean";
   if (["keyedShapeProperties","keyedShapeConstructors","keyedAdderArray",
@@ -20755,7 +21151,7 @@ export function selectorFor(kind) {
   return temporalProfile(kind) || forOfProfile(kind) ||
     kind === "asyncForOfUsingDraft" || kind === "moduleAsyncForOfUsingDraft" ||
     ["usingLookaheadDraft","asyncOptionalAwait","asyncInterleaved","keyedGroup","keyedGroupArray","keyedGroupStrict",
-      "protocolProperty","protocolConstructor","iteratorBrand","iteratorLineage",
+      "protocolConstructor","iteratorBrand","iteratorLineage",
       "iteratorProperty","arrayIteratorTag","arrayIteratorProperty",
       "dateBrand","dateGetter","dateMutation","dateSetter","dateClip","dateFailure","dateValue","dateOrder","dateOrderArray"].includes(kind)
     ? "test262/SuggestDirect.lean" : generalSelector;
@@ -23612,6 +24008,48 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     }
     if (dayEdgeSite(row.path)) {
       const {profile} = dayEdgeSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (dateInstantEdgeSite(row.path)) {
+      const {profile} = dateInstantEdgeSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (shiftEdgeSite(row.path)) {
+      const {profile} = shiftEdgeSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (weekGridSite(row.path)) {
+      const {profile} = weekGridSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (monthGridSite(row.path)) {
+      const {profile} = monthGridSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (monthLoopSite(row.path)) {
+      const {profile} = monthLoopSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (instantInputSite(row.path)) {
+      const {profile} = instantInputSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (instantBoundsSite(row.path)) {
+      const {profile} = instantBoundsSite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;

@@ -4,6 +4,7 @@ def summaryAndTools:
   def temporalGroup:
     startswith("temporal") or . == "intlDurationTemporal" or . == "intlDateKind" or . == "intlDateZoned" or . == "intlDateCalendar" or . == "intlDatePlainParts" or . == "intlDatePlainText" or . == "intlDurationTemporalParts";
   def temporalProgram:
+    . == "test/staging/sm/Date/to-temporal-instant.js" or
     startswith("test/built-ins/Temporal/") or startswith("test/intl402/Temporal/") or startswith("test/built-ins/Date/prototype/toTemporalInstant/") or
     (startswith("test/intl402/") and (
     test("^test/intl402/DateTimeFormat/prototype/(formatRange|formatRangeToParts)/(fails-on-distinct-temporal-types|to-datetime-formattable-with-different-arg-kinds)[.]js$") or
@@ -190,6 +191,28 @@ def summaryAndTools:
   and .summary.roundingModeErrors == (.profiles.intlModeAbrupt | {files,variants})
   and .summary.systemChoice == {files:2,variants:4}
   and .summary.systemChoice == ([.profiles.intlSystemChoice,.profiles.intlSystemChoiceIncludes] | {files:map(.files)|add,variants:map(.variants)|add})
+  and .summary.systemDigits == {files:1,variants:2}
+  and .summary.systemDigits == (.profiles.intlSystemDigits | {files,variants})
+  and .summary.roundInput == {files:3,variants:6}
+  and .summary.roundInput == (.profiles.intlRoundInput | {files,variants})
+  and .summary.roundMatrix == {files:1,variants:2}
+  and .summary.roundMatrix == (.profiles.intlRoundMatrix | {files,variants})
+  and .summary.plainNumberFormatting == {files:3,variants:6}
+  and .summary.plainNumberFormatting == (.profiles.intlPlainNumber | {files,variants})
+  and .summary.plainSpecialFormatting == {files:2,variants:4}
+  and .summary.plainSpecialFormatting == (.profiles.intlPlainSpecial | {files,variants})
+  and .summary.speedFormatting == {files:7,variants:14}
+  and .summary.speedFormatting == ([.profiles.intlSpeed,.profiles.intlSpeedParts,.profiles.intlSpeedMeter] | {files:map(.files)|add,variants:map(.variants)|add})
+  and .summary.speedSpacing == {files:4,variants:8}
+  and .summary.speedSpacing == ([.profiles.intlSpeedSpacing,.profiles.intlSpeedSpacingParts] | {files:map(.files)|add,variants:map(.variants)|add})
+  and .summary.inertExtensionKeys == {files:2,variants:4}
+  and .summary.inertExtensionKeys == ([.profiles.intlInertKeys,.profiles.intlInertKeysDate] | {files:map(.files)|add,variants:map(.variants)|add})
+  and .summary.precisionPartFields == {files:2,variants:4}
+  and .summary.precisionPartFields == ([.profiles.intlPrecisionParts,.profiles.intlPrecisionPartsDeep] | {files:map(.files)|add,variants:map(.variants)|add})
+  and .summary.numberSpanSources == {files:3,variants:6}
+  and .summary.numberSpanSources == ([.profiles.intlNumberSpan,.profiles.intlNumberSpanParts] | {files:map(.files)|add,variants:map(.variants)|add})
+  and .summary.rebuildNumberParts == {files:1,variants:2}
+  and .summary.rebuildNumberParts == (.profiles.intlNumberRebuild | {files,variants})
   and .summary.durationDigital == {files:4,variants:8}
   and .summary.durationDigital == (.profiles.intlDurationDigital | {files,variants})
   and .summary.numeralData == {files:6,variants:12}
@@ -241,7 +264,7 @@ def summaryAndTools:
   and .summary.localeAvailability.variants == (.profiles.intlAvailable.variants + .profiles.intlAvailableHelper.variants +
     .profiles.intlSupportedShape.variants + .profiles.intlSupportedSpecific.variants)
   and .numberingSystems == .summary.numberingSystems
-  and .numberingSystems == {node:"v26.15.1",files:10,observations:20}
+  and .numberingSystems == {node:"v26.15.1",files:11,observations:22}
   and .intlPlural == .summary.intlPlural and .intlPlural == {node:"v26.15.1",files:8,observations:16}
   and ([.proofs[] | select(.profile == "intlPluralNotation" and .modes == ["sloppy","strict"]) | .path] | sort) ==
     ["test/intl402/PluralRules/compactDisplay-undefined-unless-notation-compact.js","test/intl402/PluralRules/notation.js"]
@@ -1151,6 +1174,13 @@ def classesAndIterators:
   and .profiles.temporalRoundCoercion.files >= 5 and .profiles.temporalRoundCoercion.variants == 2 * .profiles.temporalRoundCoercion.files
   and .profiles.temporalMonthOverflow.files >= 8 and .profiles.temporalMonthOverflow.variants == 2 * .profiles.temporalMonthOverflow.files
   and .profiles.temporalDayEdge.files >= 7 and .profiles.temporalDayEdge.variants == 2 * .profiles.temporalDayEdge.files
+  and .profiles.temporalDateInstantEdge.files >= 1 and .profiles.temporalDateInstantEdge.variants == 2 * .profiles.temporalDateInstantEdge.files
+  and .profiles.temporalShiftEdge.files >= 8 and .profiles.temporalShiftEdge.variants == 2 * .profiles.temporalShiftEdge.files
+  and .profiles.temporalWeekGrid.files >= 11 and .profiles.temporalWeekGrid.variants == 2 * .profiles.temporalWeekGrid.files
+  and .profiles.temporalMonthGrid.files >= 7 and .profiles.temporalMonthGrid.variants == 2 * .profiles.temporalMonthGrid.files
+  and .profiles.temporalMonthLoop.files >= 4 and .profiles.temporalMonthLoop.variants == 2 * .profiles.temporalMonthLoop.files
+  and .profiles.temporalInstantInput.files >= 8 and .profiles.temporalInstantInput.variants == 2 * .profiles.temporalInstantInput.files
+  and .profiles.temporalInstantBounds.files >= 3 and .profiles.temporalInstantBounds.variants == 2 * .profiles.temporalInstantBounds.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
   and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
   and .profiles.temporalPrecisionHelper.files >= 111 and .profiles.temporalPrecisionHelper.variants == 2 * .profiles.temporalPrecisionHelper.files
@@ -1352,6 +1382,14 @@ def regularExpressionsAndScopes:
   and .profiles.dateCarryOverflow.files >= 1 and .profiles.dateCarryOverflow.variants == 2 * .profiles.dateCarryOverflow.files
   and .profiles.dateBoolean.files >= 1 and .profiles.dateBoolean.variants == 2 * .profiles.dateBoolean.files
   and .profiles.dateISOEdge.files >= 1 and .profiles.dateISOEdge.variants == 2 * .profiles.dateISOEdge.files
+  and .profiles.dateHintMutable.files >= 1 and .profiles.dateHintMutable.variants == 2 * .profiles.dateHintMutable.files
+  and .profiles.dateSetterEffects.files >= 1 and .profiles.dateSetterEffects.variants == 2 * .profiles.dateSetterEffects.files
+  and .profiles.dateJSONSequence.files >= 1 and .profiles.dateJSONSequence.variants == 2 * .profiles.dateJSONSequence.files
+  and .profiles.functionProtoFields.files >= 1 and .profiles.functionProtoFields.variants == 2 * .profiles.functionProtoFields.files
+  and .profiles.functionBuiltinLength.files >= 1 and .profiles.functionBuiltinLength.variants == .profiles.functionBuiltinLength.files
+  and .profiles.functionScriptLength.files >= 1 and .profiles.functionScriptLength.variants == .profiles.functionScriptLength.files
+  and .profiles.functionNameEdits.files >= 1 and .profiles.functionNameEdits.variants == .profiles.functionNameEdits.files
+  and .profiles.functionStaticName.files >= 1 and .profiles.functionStaticName.variants == 2 * .profiles.functionStaticName.files
   and .profiles.annexHtml.files >= 30 and .profiles.annexHtml.variants == 2 * .profiles.annexHtml.files
   and .profiles.yieldRelation.files >= 2 and .profiles.yieldRelation.variants == 2 * .profiles.yieldRelation.files
   and .profiles.yieldWith.files >= 1 and .profiles.yieldWith.variants == .profiles.yieldWith.files
@@ -1671,6 +1709,17 @@ def regularExpressionsAndScopes:
   and .profiles.smMethodLiteral.files >= 1 and .profiles.smMethodLiteral.variants == 2 * .profiles.smMethodLiteral.files
   and .profiles.smClassHeritage.files >= 1 and .profiles.smClassHeritage.variants == 2 * .profiles.smClassHeritage.files
   and .profiles.smClassBound.files >= 1 and .profiles.smClassBound.variants == 2 * .profiles.smClassBound.files
+  and .profiles.smClassBuiltins.files >= 1 and .profiles.smClassBuiltins.variants == 2 * .profiles.smClassBuiltins.files
+  and .profiles.smTypedDetach.files >= 3 and .profiles.smTypedDetach.variants == 2 * .profiles.smTypedDetach.files
+  and .profiles.smTypedSearch.files >= 2 and .profiles.smTypedSearch.variants == 2 * .profiles.smTypedSearch.files
+  and .profiles.smTypedBuffer.files >= 2 and .profiles.smTypedBuffer.variants == 2 * .profiles.smTypedBuffer.files
+  and .profiles.dateDefaultRows.files >= 1 and .profiles.dateDefaultRows.variants == 2 * .profiles.dateDefaultRows.files
+  and .profiles.smTypedCoerce.files >= 1 and .profiles.smTypedCoerce.variants == 2 * .profiles.smTypedCoerce.files
+  and .profiles.smTypedFill.files >= 1 and .profiles.smTypedFill.variants == 2 * .profiles.smTypedFill.files
+  and .profiles.smTypedReplace.files >= 1 and .profiles.smTypedReplace.variants == 2 * .profiles.smTypedReplace.files
+  and .profiles.smTypedSet.files >= 1 and .profiles.smTypedSet.variants == 2 * .profiles.smTypedSet.files
+  and .profiles.smTypedSetDetach.files >= 1 and .profiles.smTypedSetDetach.variants == 2 * .profiles.smTypedSetDetach.files
+  and .profiles.smTypedPoison.files >= 2 and .profiles.smTypedPoison.variants == 2 * .profiles.smTypedPoison.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -1716,6 +1765,7 @@ def regularExpressionsAndScopes:
   and .profiles.temporalMoveMonth.files >= 74 and .profiles.temporalMoveMonth.variants == 2 * .profiles.temporalMoveMonth.files
   and .profiles.temporalOrdinal.files >= 24 and .profiles.temporalOrdinal.variants == 2 * .profiles.temporalOrdinal.files
   and .profiles.temporalRows.files >= 12 and .profiles.temporalRows.variants == 2 * .profiles.temporalRows.files
+  and .profiles.temporalInterval.files == 6 and .profiles.temporalInterval.variants == 12
   and .profiles.temporalDistance.files >= 24 and .profiles.temporalDistance.variants == 2 * .profiles.temporalDistance.files
   and .profiles.temporalPairDate.files >= 20 and .profiles.temporalPairDate.variants == 2 * .profiles.temporalPairDate.files
   and .profiles.temporalPairTime.files >= 20 and .profiles.temporalPairTime.variants == 2 * .profiles.temporalPairTime.files
@@ -2061,6 +2111,23 @@ def functionsAndEnvironments:
   and .profiles.intlModeAbrupt.files >= 1 and .profiles.intlModeAbrupt.variants == 2 * .profiles.intlModeAbrupt.files
   and .profiles.intlSystemChoice.files >= 1 and .profiles.intlSystemChoice.variants == 2 * .profiles.intlSystemChoice.files
   and .profiles.intlSystemChoiceIncludes.files >= 1 and .profiles.intlSystemChoiceIncludes.variants == 2 * .profiles.intlSystemChoiceIncludes.files
+  and .profiles.intlSystemDigits.files >= 1 and .profiles.intlSystemDigits.variants == 2 * .profiles.intlSystemDigits.files
+  and .profiles.intlRoundInput.files >= 3 and .profiles.intlRoundInput.variants == 2 * .profiles.intlRoundInput.files
+  and .profiles.intlRoundMatrix.files >= 1 and .profiles.intlRoundMatrix.variants == 2 * .profiles.intlRoundMatrix.files
+  and .profiles.intlPlainNumber.files >= 3 and .profiles.intlPlainNumber.variants == 2 * .profiles.intlPlainNumber.files
+  and .profiles.intlPlainSpecial.files >= 2 and .profiles.intlPlainSpecial.variants == 2 * .profiles.intlPlainSpecial.files
+  and .profiles.intlSpeed.files >= 3 and .profiles.intlSpeed.variants == 2 * .profiles.intlSpeed.files
+  and .profiles.intlSpeedParts.files >= 3 and .profiles.intlSpeedParts.variants == 2 * .profiles.intlSpeedParts.files
+  and .profiles.intlSpeedMeter.files >= 1 and .profiles.intlSpeedMeter.variants == 2 * .profiles.intlSpeedMeter.files
+  and .profiles.intlSpeedSpacing.files >= 2 and .profiles.intlSpeedSpacing.variants == 2 * .profiles.intlSpeedSpacing.files
+  and .profiles.intlSpeedSpacingParts.files >= 2 and .profiles.intlSpeedSpacingParts.variants == 2 * .profiles.intlSpeedSpacingParts.files
+  and .profiles.intlInertKeys.files >= 1 and .profiles.intlInertKeys.variants == 2 * .profiles.intlInertKeys.files
+  and .profiles.intlInertKeysDate.files >= 1 and .profiles.intlInertKeysDate.variants == 2 * .profiles.intlInertKeysDate.files
+  and .profiles.intlPrecisionParts.files >= 1 and .profiles.intlPrecisionParts.variants == 2 * .profiles.intlPrecisionParts.files
+  and .profiles.intlPrecisionPartsDeep.files >= 1 and .profiles.intlPrecisionPartsDeep.variants == 2 * .profiles.intlPrecisionPartsDeep.files
+  and .profiles.intlNumberSpan.files >= 2 and .profiles.intlNumberSpan.variants == 2 * .profiles.intlNumberSpan.files
+  and .profiles.intlNumberSpanParts.files >= 1 and .profiles.intlNumberSpanParts.variants == 2 * .profiles.intlNumberSpanParts.files
+  and .profiles.intlNumberRebuild.files >= 1 and .profiles.intlNumberRebuild.variants == 2 * .profiles.intlNumberRebuild.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files
@@ -3545,7 +3612,7 @@ def arraysAndModules:
 
 def diagnosticTotals:
   .summary.pending["Proposal difference"] == 139
-  and .summary.pending["Implementation-defined rendering"] == 38
+  and .summary.pending["Implementation-defined rendering"] == 39
   and .summary.pending["Switch completion"] == 2
   and .summary.pending["Global binding"] == 2
   and .summary.pending["Declaration completion"] == 32
@@ -3553,7 +3620,7 @@ def diagnosticTotals:
   and .summary.pending["Implementation-defined approximation"] == 26
   and .summary.pending["Relative time sign"] == 12
   and .summary.pending["Swallowed assertion"] == 1
-  and .summary.pending["Host assumption"] == 117
+  and .summary.pending["Host assumption"] == 118
   and .summary.pending["Edition difference"] == 83
   and .summary.pending["Unhandled rejection"] == 52;
 
@@ -3832,6 +3899,12 @@ def modesAndDiagnostics:
   and ([.diagnostics.proofs[] | select(.profile == "numericUnitsRadix")] as $cases
     | ($cases | length) == 1 and all($cases[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "smClassCallback")] as $cases
+    | ($cases | length) == 1 and all($cases[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "smClassNames")] as $cases
+    | ($cases | length) == 1 and all($cases[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "arraySortPairCalls")] as $cases
     | ($cases | length) == 1 and all($cases[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
@@ -3954,7 +4027,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 15112 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 14 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 15197 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 14 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1

@@ -56423,5 +56423,194 @@
   ],
   "intlSystemChoiceIncludes": [
     "test/intl402/NumberFormat/casing-numbering-system-options.js"
+  ],
+  "intlSystemDigits": [
+    "test/intl402/NumberFormat/prototype/format/numbering-systems.js"
+  ],
+  "temporalDateInstantEdge": [
+    "test/staging/sm/Date/to-temporal-instant.js"
+  ],
+  "temporalShiftEdge": [
+    "test/built-ins/Temporal/ZonedDateTime/prototype/add/math-order-of-operations-add-reject.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/add/overflow-adding-months-to-max-year.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/add/throw-when-ambiguous-result-with-reject.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/add/throw-when-intermediate-datetime-outside-valid-limits.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/subtract/math-order-of-operations-subtract-reject.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/subtract/overflow-subtracting-months-from-min-year.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/subtract/throw-when-ambiguous-result-with-reject.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/subtract/throw-when-intermediate-datetime-outside-valid-limits.js"
+  ],
+  "smClassBuiltins": [
+    "test/staging/sm/class/extendBuiltinConstructors.js"
+  ],
+  "intlRoundInput": [
+    "test/intl402/NumberFormat/prototype/format/format-fraction-digits.js",
+    "test/intl402/NumberFormat/prototype/format/format-max-min-fraction-significant-digits.js",
+    "test/intl402/NumberFormat/prototype/format/format-significant-digits-rounding-magnitude.js"
+  ],
+  "dateHintMutable": [
+    "test/staging/sm/Date/toPrimitive.js"
+  ],
+  "intlRoundMatrix": [
+    "test/intl402/NumberFormat/test-option-roundingPriority-mixed-options.js"
+  ],
+  "dateSetterEffects": [
+    "test/staging/sm/Date/setTime-argument-shortcircuiting.js"
+  ],
+  "temporalWeekGrid": [
+    "test/built-ins/Temporal/PlainDate/prototype/dayOfWeek/basic.js",
+    "test/built-ins/Temporal/PlainDate/prototype/dayOfYear/basic.js",
+    "test/built-ins/Temporal/PlainDate/prototype/weekOfYear/basic.js",
+    "test/built-ins/Temporal/PlainDate/prototype/yearOfWeek/basic.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/weekOfYear/basic.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/yearOfWeek/basic.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/dayOfYear/basic.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/daysInYear/basic.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/inLeapYear/basic.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/weekOfYear/basic.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/yearOfWeek/basic.js"
+  ],
+  "intlPlainNumber": [
+    "test/intl402/NumberFormat/prototype/format/format-negative-numbers.js",
+    "test/intl402/NumberFormat/prototype/format/percent-formatter.js",
+    "test/intl402/NumberFormat/prototype/format/value-decimal-string.js"
+  ],
+  "temporalMonthGrid": [
+    "test/built-ins/Temporal/PlainDate/prototype/daysInMonth/basic.js",
+    "test/built-ins/Temporal/PlainDate/prototype/daysInWeek/basic.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/daysInMonth/basic.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/daysInWeek/basic.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/daysInMonth/basic.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/daysInMonth/basic.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/daysInWeek/basic.js"
+  ],
+  "intlPlainSpecial": [
+    "test/intl402/NumberFormat/prototype/format/format-non-finite-numbers.js",
+    "test/intl402/NumberFormat/prototype/format/value-arg-coerced-to-number.js"
+  ],
+  "dateJSONSequence": [
+    "test/staging/sm/Date/toJSON-01.js"
+  ],
+  "smTypedDetach": [
+    "test/staging/sm/TypedArray/toReversed-detached.js",
+    "test/staging/sm/TypedArray/toSorted-detached.js",
+    "test/staging/sm/TypedArray/with-detached.js"
+  ],
+  "temporalInterval": [
+    "test/built-ins/Temporal/PlainDate/prototype/since/basic.js",
+    "test/built-ins/Temporal/PlainDate/prototype/until/basic.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/since/basic.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/until/basic.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/since/basic.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/until/basic.js"
+  ],
+  "intlSpeed": [
+    "test/intl402/NumberFormat/prototype/format/unit-de-DE.js",
+    "test/intl402/NumberFormat/prototype/format/unit-en-US.js",
+    "test/intl402/NumberFormat/prototype/format/unit-ko-KR.js"
+  ],
+  "intlSpeedParts": [
+    "test/intl402/NumberFormat/prototype/formatToParts/unit-de-DE.js",
+    "test/intl402/NumberFormat/prototype/formatToParts/unit-en-US.js",
+    "test/intl402/NumberFormat/prototype/formatToParts/unit-ko-KR.js"
+  ],
+  "intlSpeedMeter": [
+    "test/intl402/NumberFormat/prototype/formatToParts/unit.js"
+  ],
+  "smTypedSearch": [
+    "test/staging/sm/TypedArray/indexOf-never-returns-negative-zero.js",
+    "test/staging/sm/TypedArray/lastIndexOf-never-returns-negative-zero.js"
+  ],
+  "intlSpeedSpacing": [
+    "test/intl402/NumberFormat/prototype/format/unit-ja-JP.js",
+    "test/intl402/NumberFormat/prototype/format/unit-zh-TW.js"
+  ],
+  "intlSpeedSpacingParts": [
+    "test/intl402/NumberFormat/prototype/formatToParts/unit-ja-JP.js",
+    "test/intl402/NumberFormat/prototype/formatToParts/unit-zh-TW.js"
+  ],
+  "smTypedBuffer": [
+    "test/staging/sm/TypedArray/constructor-undefined-args.js",
+    "test/staging/sm/TypedArray/constructor_bad-args.js"
+  ],
+  "dateDefaultRows": [
+    "test/staging/sm/Date/defaultvalue.js"
+  ],
+  "smTypedCoerce": [
+    "test/staging/sm/TypedArray/write-out-of-bounds-tonumber.js"
+  ],
+  "temporalMonthLoop": [
+    "test/built-ins/Temporal/PlainDate/prototype/monthCode/no-leap-months.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/monthCode/no-leap-months.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/monthCode/no-leap-months.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/monthCode/no-leap-months.js"
+  ],
+  "smTypedFill": [
+    "test/staging/sm/TypedArray/fill-detached.js"
+  ],
+  "intlInertKeys": [
+    "test/intl402/NumberFormat/ignore-invalid-unicode-ext-values.js"
+  ],
+  "intlInertKeysDate": [
+    "test/intl402/DateTimeFormat/ignore-invalid-unicode-ext-values.js"
+  ],
+  "functionProtoFields": [
+    "test/staging/sm/Function/Function-prototype.js"
+  ],
+  "smTypedReplace": [
+    "test/staging/sm/TypedArray/with.js"
+  ],
+  "intlPrecisionParts": [
+    "test/intl402/NumberFormat/prototype/formatToParts/percent-en-US.js"
+  ],
+  "intlPrecisionPartsDeep": [
+    "test/intl402/NumberFormat/prototype/formatToParts/significant-digits-rounding-magnitude-en-US.js"
+  ],
+  "functionBuiltinLength": [
+    "test/staging/sm/Function/configurable-length-builtins.js"
+  ],
+  "temporalInstantInput": [
+    "test/built-ins/Temporal/Instant/argument.js",
+    "test/built-ins/Temporal/Instant/basic.js",
+    "test/built-ins/Temporal/Instant/fromEpochMilliseconds/argument.js",
+    "test/built-ins/Temporal/Instant/fromEpochMilliseconds/basic.js",
+    "test/built-ins/Temporal/Instant/fromEpochMilliseconds/non-integer.js",
+    "test/built-ins/Temporal/Instant/fromEpochNanoseconds/argument.js",
+    "test/built-ins/Temporal/Instant/fromEpochNanoseconds/basic.js",
+    "test/built-ins/Temporal/Instant/large-bigint.js"
+  ],
+  "smTypedSet": [
+    "test/staging/sm/TypedArray/set-negative-offset.js"
+  ],
+  "smTypedSetDetach": [
+    "test/staging/sm/TypedArray/set-detached-bigint.js"
+  ],
+  "functionScriptLength": [
+    "test/staging/sm/Function/configurable-length.js"
+  ],
+  "intlNumberSpan": [
+    "test/intl402/NumberFormat/prototype/formatRange/en-US.js",
+    "test/intl402/NumberFormat/prototype/formatRange/pt-PT.js"
+  ],
+  "intlNumberSpanParts": [
+    "test/intl402/NumberFormat/prototype/formatRangeToParts/en-US.js"
+  ],
+  "smTypedPoison": [
+    "test/staging/sm/TypedArray/detached-array-buffer-checks.js",
+    "test/staging/sm/TypedArray/from_typedarray_fastpath_detached.js"
+  ],
+  "functionNameEdits": [
+    "test/staging/sm/Function/function-name.js"
+  ],
+  "functionStaticName": [
+    "test/staging/sm/Function/function-name-class.js"
+  ],
+  "intlNumberRebuild": [
+    "test/intl402/NumberFormat/prototype/formatToParts/main.js"
+  ],
+  "temporalInstantBounds": [
+    "test/built-ins/Temporal/Instant/fromEpochMilliseconds/limits.js",
+    "test/built-ins/Temporal/Instant/fromEpochNanoseconds/limits.js",
+    "test/built-ins/Temporal/Instant/limits.js"
   ]
 }

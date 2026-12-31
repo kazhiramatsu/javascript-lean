@@ -1,9 +1,15 @@
-# temporalBoundary · 1–90 of 90
+# temporalBoundary · 1–96 of 96
 
 [Test262 proof coverage](coverage.md#proved-files) · [Proof profiles](../../test262/README.md#what-lean-proves)
 
 | Source | Expected outcome | Modes |
 | --- | --- | --- |
+| [<code>built-ins/Temporal/PlainDate/prototype/add/month-boundary.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Temporal/PlainDate/prototype/add/month-boundary.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Temporal/PlainDate/prototype/subtract/month-boundary.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Temporal/PlainDate/prototype/subtract/month-boundary.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Temporal/PlainDateTime/prototype/add/month-boundary.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Temporal/PlainDateTime/prototype/add/month-boundary.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Temporal/PlainDateTime/prototype/subtract/month-boundary.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Temporal/PlainDateTime/prototype/subtract/month-boundary.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Temporal/ZonedDateTime/prototype/add/month-boundary.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Temporal/ZonedDateTime/prototype/add/month-boundary.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Temporal/ZonedDateTime/prototype/subtract/month-boundary.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Temporal/ZonedDateTime/prototype/subtract/month-boundary.js) | Normal completion | sloppy, strict |
 | [<code>intl402/Temporal/PlainDate/prototype/add/month-boundary-buddhist.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Temporal/PlainDate/prototype/add/month-boundary-buddhist.js) | Normal completion | sloppy, strict |
 | [<code>intl402/Temporal/PlainDate/prototype/add/month-boundary-chinese.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Temporal/PlainDate/prototype/add/month-boundary-chinese.js) | Normal completion | sloppy, strict |
 | [<code>intl402/Temporal/PlainDate/prototype/add/month-boundary-coptic.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Temporal/PlainDate/prototype/add/month-boundary-coptic.js) | Normal completion | sloppy, strict |

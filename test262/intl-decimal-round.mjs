@@ -1,5 +1,5 @@
 // The helper uses four BMP alphabets, two Number calibration calls and
-// exact decimal *strings* for the rows. Check local data independently,
+// string property keys, with optional explicit Number conversion. Check local data independently,
 // then observe the actual testIntl.js call graph in a second realm.
 import assert from "node:assert/strict";
 
@@ -80,13 +80,19 @@ function fields(formatter, x, digits, path) {
 }
 
 export function preflightIntlDecimalRound(ctx,path) {
-  expect(path);
+  return preflightIntlRoundGroups(ctx,path,expect(path));
+}
+
+export function preflightIntlRoundGroups(ctx,path,profile) {
+  const alphabet=profile.order??Object.keys(tables);
+  assert.deepEqual([...alphabet].sort(),Object.keys(tables).sort(),path);
   const ctor = ctx.Intl.NumberFormat;
   const locales = [new ctor().resolvedOptions().locale,"ar","de","th","ja"];
   const counts = count(), grid = [];
   for (const locale of locales) {
     assert.equal(ctx.getLocaleBaseName(locale),locale,path);
-    for (const [name, digits] of Object.entries(tables)) {
+    for (const name of alphabet) {
+      const digits=tables[name];
       assert.equal(ctx.numberingSystemDigits[name],digits,path);
       const requested = locale + "-u-nu-" + name;
       const formatter = new ctor(requested,{useGrouping:false,minimumFractionDigits:1,
@@ -130,8 +136,11 @@ function expected(raw,digits,sample) {
 }
 
 export function traceIntlDecimalRound(ctx,script,path) {
-  const profile = expect(path);
-  const preflight = preflightIntlDecimalRound(ctx,path);
+  return traceIntlRoundGroups(ctx,script,path,expect(path));
+}
+
+export function traceIntlRoundGroups(ctx,script,path,profile) {
+  const preflight = preflightIntlRoundGroups(ctx,path,profile);
   const calls = [];
   const source = Object.getOwnPropertyDescriptor(ctx.Intl,"NumberFormat");
   const ctor = source.value, proto = ctor.prototype;
@@ -164,7 +173,7 @@ export function traceIntlDecimalRound(ctx,script,path) {
         assert.equal(args.length,2,path);
         assert.equal(args[0],slot.requested,path);
         assert.equal(args[1],meter.bag,path);
-        input = [1.1,-1.1,...meter.keys];
+        input = [1.1,-1.1,...meter.values];
       }
       const owner = Reflect.construct(fn,args);
       assert.equal(Object.getPrototypeOf(owner),proto,path);
@@ -210,6 +219,10 @@ export function traceIntlDecimalRound(ctx,script,path) {
           assert.equal(params.length,1,path);
           const x = params[0];
           assert.equal(x,ref.input[index],path);
+          if(index>=2 && meter.numeric) {
+            assert.equal(ref.converted,index,path);
+            ref.converted=undefined;
+          }
           const actual = Reflect.apply(method,receiver,params);
           const {name,parts} = ref.slot;
           const digits = tables[name];
@@ -218,7 +231,7 @@ export function traceIntlDecimalRound(ctx,script,path) {
             assert.notEqual(inspected.separator,undefined,path);
             rendered(inspected,parts[index],actual,path);
           } else {
-            const raw = meter.rows[x];
+            const raw = meter.rows[meter.keys[index-2]];
             assert.equal(typeof raw,"string",path);
             const sample = parts[raw.startsWith("-") ? 1 : 0];
             rendered(inspected,sample,actual,path);
@@ -233,18 +246,49 @@ export function traceIntlDecimalRound(ctx,script,path) {
   const replay = new Proxy(helper,{
     apply(fn,self,args) {
       assert.ok(first?.done && meter === undefined,path);
-      assert.equal(args.length,4,path);
-      const [locales,order,bag,rows] = args;
+      const group=profile.groups?.[calls.length];
+      const numeric=group?.number===true;
+      assert.equal(args.length,numeric?5:4,path);
+      const [locales,order,bag,rows,custom] = args;
       assert.deepEqual(Array.from(locales),preflight.locales,path);
-      assert.deepEqual(Array.from(order),Object.keys(tables),path);
+      assert.deepEqual(Array.from(order),profile.order??Object.keys(tables),path);
       assert.equal(Object.getPrototypeOf(bag),ctx.Object.prototype,path);
       assert.equal(Object.getPrototypeOf(rows),ctx.Object.prototype,path);
       const keys = Object.getOwnPropertyNames(rows);
       assert.ok(keys.length > 0,path);
       if (profile.rows !== undefined) assert.equal(keys.length,profile.rows,path);
+      if(group) {
+        assert.equal(keys.length,group.size,path);
+        if(group.field!==undefined) assert.deepEqual(keys,[group.field],path);
+      }
+      if(profile.options) profile.options(calls.length,bag,rows,ctx,path);
       const stats = count();
-      meter = {bag,rows,keys,stats,index:0};
-      const result = Reflect.apply(fn,self,args);
+      const values=numeric?keys.map(x=>Number(x)):keys;
+      meter = {bag,rows,keys,values,numeric,stats,index:0};
+      let original;
+      if(numeric) {
+        assert.equal(Object.getPrototypeOf(custom),ctx.Object.prototype,path);
+        assert.deepEqual(Reflect.ownKeys(custom),["makeInput"],path);
+        original=Object.getOwnPropertyDescriptor(custom,"makeInput");
+        assert.deepEqual(original,{value:ctx.Number,writable:true,enumerable:true,configurable:true},path);
+        const observed=new Proxy(original.value,{apply(convert,that,argv) {
+          // Evaluation of formatter.format precedes evaluation of makeInput(input).
+          const i=current.seen;
+          assert.equal(that,undefined,path);
+          assert.equal(current.got,i+1,path);
+          assert.ok(current.slot.enabled && i>=2 && i<current.input.length,path);
+          assert.equal(current.converted,undefined,path);
+          assert.deepEqual(Array.from(argv),[keys[i-2]],path);
+          const v=Reflect.apply(convert,that,argv);
+          assert.equal(v,values[i-2],path);
+          current.converted=i;
+          return v;
+        }});
+        Object.defineProperty(custom,"makeInput",{...original,value:observed});
+      }
+      let result;
+      try { result = Reflect.apply(fn,self,args); }
+      finally { if(numeric) Object.defineProperty(custom,"makeInput",original); }
       assert.equal(result,undefined,path);
       finish();
       assert.equal(meter.index,20,path);

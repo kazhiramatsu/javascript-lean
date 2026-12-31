@@ -142,6 +142,13 @@ import { calendarCoercionSite, observeCalendarCoercion } from "./temporal-calend
 import { roundCoercionSite, observeRoundCoercion } from "./temporal-round-coercion.mjs";
 import { monthOverflowSite, observeMonthOverflow } from "./temporal-month-overflow.mjs";
 import { dayEdgeSite, observeDayEdge } from "./temporal-day-edge.mjs";
+import { dateInstantEdgeSite, observeDateInstantEdge } from "./temporal-date-instant-edge.mjs";
+import { shiftEdgeSite, observeShiftEdge } from "./temporal-shift-edge.mjs";
+import { weekGridSite, observeWeekGrid } from "./temporal-week-grid.mjs";
+import { monthGridSite, observeMonthGrid } from "./temporal-month-grid.mjs";
+import { monthLoopSite, observeMonthLoop } from "./temporal-month-loop.mjs";
+import { instantInputSite, observeInstantInput } from "./temporal-instant-input.mjs";
+import { instantBoundsSite, observeInstantBounds } from "./temporal-instant-bounds.mjs";
 import { precisionSite, observePrecision } from "./temporal-precision.mjs";
 import { durationOperandSite, observeDurationOperand } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite, observeFractionalFields } from "./temporal-fractional-fields.mjs";
@@ -308,6 +315,13 @@ const profiles = {
   temporalRoundCoercion: ["temporalHelpers.js","compareArray.js"],
   temporalMonthOverflow: [],
   temporalDayEdge: [],
+  temporalDateInstantEdge: [],
+  temporalShiftEdge: [],
+  temporalWeekGrid: [],
+  temporalMonthGrid: [],
+  temporalMonthLoop: [],
+  temporalInstantInput: [],
+  temporalInstantBounds: ["temporalHelpers.js"],
   temporalPrecision: [],
   temporalPrecisionHelper: ["temporalHelpers.js"],
   temporalPrecisionCompare: ["compareArray.js","temporalHelpers.js"],
@@ -378,14 +392,18 @@ export function temporalMetadata(row,profile) {
     return intlDurationTemporalMetadata(row,profile);
   if (path === repeatedMonth) validateRepeatedMonth(row,profile);
   if (zoneConflict(path)) validateZoneConflict(row,profile);
-  if (profile.startsWith("temporalDateInstant") || instantDate(path)) {
+  if (dateInstantEdgeSite(path) || profile === "temporalDateInstantEdge") {
+    const site = dateInstantEdgeSite(path);
+    assert.equal(site?.profile,profile,path);
+    assert.deepEqual(row.features,site.features,path);
+  } else if (profile.startsWith("temporalDateInstant") || instantDate(path)) {
     checkInstantDate(row,profile);
   } else if (profile === "temporalOrdinal") {
     assert.ok(isOrdinal(path),path);
     assert.deepEqual(row.features,["Temporal"],path);
   } else if (distanceProfiles.has(profile)) {
     assert.equal(distanceProfile(path),profile,path);
-    assert.deepEqual(row.features,["Temporal","Intl.Era-monthcode"],path);
+    assert.deepEqual(row.features,profile === "temporalInterval" ? ["Temporal"] : ["Temporal","Intl.Era-monthcode"],path);
   } else if (moveProfiles.has(profile)) {
     assert.equal(moveProfile(path),profile,path);
     assert.deepEqual(row.features,profile === "temporalMoveISO" ? ["Temporal"] : ["Temporal","Intl.Era-monthcode"],path);
@@ -798,6 +816,30 @@ export function temporalMetadata(row,profile) {
     const site = dayEdgeSite(path);
     assert.equal(site?.profile,profile,path);
     assert.deepEqual(row.features,site.features,path);
+  } else if (shiftEdgeSite(path) || profile === "temporalShiftEdge") {
+    const site = shiftEdgeSite(path);
+    assert.equal(site?.profile,profile,path);
+    assert.deepEqual(row.features,site.features,path);
+  } else if (weekGridSite(path) || profile === "temporalWeekGrid") {
+    const site = weekGridSite(path);
+    assert.equal(site?.profile,profile,path);
+    assert.deepEqual(row.features,site.features,path);
+  } else if (monthGridSite(path) || profile === "temporalMonthGrid") {
+    const site = monthGridSite(path);
+    assert.equal(site?.profile,profile,path);
+    assert.deepEqual(row.features,site.features,path);
+  } else if (monthLoopSite(path) || profile === "temporalMonthLoop") {
+    const site = monthLoopSite(path);
+    assert.equal(site?.profile,profile,path);
+    assert.deepEqual(row.features,site.features,path);
+  } else if (instantInputSite(path) || profile === "temporalInstantInput") {
+    const site = instantInputSite(path);
+    assert.equal(site?.profile,profile,path);
+    assert.deepEqual(row.features,site.features,path);
+  } else if (instantBoundsSite(path) || profile === "temporalInstantBounds") {
+    const site = instantBoundsSite(path);
+    assert.equal(site?.profile,profile,path);
+    assert.deepEqual(row.features,site.features,path);
   } else if (precisionSite(path) || profile === "temporalPrecisionCompare" || profile === "temporalPrecision" || profile === "temporalPrecisionHelper") {
     const site = precisionSite(path);
     assert.equal(site?.profile,profile,path);
@@ -890,7 +932,7 @@ export function temporalMetadata(row,profile) {
   assert.ok(row.features.includes("Temporal") && row.features.every(feature =>
     (profile.startsWith("temporalDateInstant") && (feature === "BigInt" || feature === "Symbol")) ||
     (["temporalSpanSeries","temporalPrecision","temporalClock","temporalDefault","temporalAccessor","temporalJsonRender","temporalLocaleFormat","temporalStyleCheck","temporalFractionalDigits","temporalDisplayTable"].includes(profile) && feature === "BigInt") ||
-    (["temporalTypes","temporalPrimitiveOptions","temporalCalendar","temporalCalendarInput","temporalWrong","temporalZoneWrong","temporalZoneTypes"].includes(profile) && (feature === "Symbol" || feature === "BigInt")) ||
+    (["temporalInstantInput","temporalTypes","temporalPrimitiveOptions","temporalCalendar","temporalCalendarInput","temporalWrong","temporalZoneWrong","temporalZoneTypes"].includes(profile) && (feature === "Symbol" || feature === "BigInt")) ||
     (profile === "temporalIntlCalendar" && feature === "Intl.Locale") ||
     ((profile === "temporalGregorian" || profile === "temporalEraValidation" || profile === "temporalMonthExclusion" || profile === "temporalMonthCap" || profile === "temporalMonthBound" || profile === "temporalCalendarFallback" || profile === "temporalWeekFields" || profile === "temporalFuture" || profile === "temporalAlias" || profile === "temporalFault" || profile === "temporalYearTable" || profile === "temporalSpan" || profile === "temporalCycle" || distanceProfiles.has(profile) || moveProfiles.has(profile) || profile === "temporalBoundary" || profile === "temporalChain" || profile === "temporalSeries" || profile === "temporalEnd" || profile === "temporalDay" || profile === "temporalMerge" || profile === "temporalYear" || profile === "temporalMonth") && feature === "Intl.Era-monthcode") ||
     (["temporalBrand","temporalDurationReject"].includes(profile) && feature === "Symbol") ||
@@ -1342,6 +1384,13 @@ if (process.argv[1] === entry) {
           if (item.profile === "temporalRoundCoercion") observeRoundCoercion(row,script,initialized(row));
           if (item.profile === "temporalMonthOverflow") observeMonthOverflow(row,script,initialized(row));
           if (item.profile === "temporalDayEdge") observeDayEdge(row,script,initialized(row));
+          if (item.profile === "temporalDateInstantEdge") observeDateInstantEdge(row,script,initialized(row));
+          if (item.profile === "temporalShiftEdge") observeShiftEdge(row,script,initialized(row));
+          if (item.profile === "temporalWeekGrid") observeWeekGrid(row,script,initialized(row));
+          if (item.profile === "temporalMonthGrid") observeMonthGrid(row,script,initialized(row));
+          if (item.profile === "temporalMonthLoop") observeMonthLoop(row,script,initialized(row));
+          if (item.profile === "temporalInstantInput") observeInstantInput(row,script,initialized(row));
+          if (item.profile === "temporalInstantBounds") observeInstantBounds(row,script,initialized(row));
           if (item.profile === "temporalUnitOrder") observeUnitOrder(row,script,initialized(row));
           if (["temporalPrecision","temporalPrecisionHelper","temporalPrecisionCompare"].includes(item.profile))
             observePrecision(row,script,initialized(row));

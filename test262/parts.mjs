@@ -1165,6 +1165,43 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "intlModeAbrupt" ||
         profile === "smClassBound" ||
         profile === "intlSystemChoice" || profile === "intlSystemChoiceIncludes" ||
+        profile === "intlSystemDigits" ||
+        profile === "temporalDateInstantEdge" ||
+        profile === "temporalShiftEdge" ||
+        profile === "smClassBuiltins" ||
+        profile === "intlRoundInput" ||
+        profile === "dateHintMutable" ||
+        profile === "intlRoundMatrix" ||
+        profile === "dateSetterEffects" ||
+        profile === "temporalWeekGrid" ||
+        profile === "intlPlainNumber" ||
+        profile === "temporalMonthGrid" ||
+        profile === "intlPlainSpecial" ||
+        profile === "dateJSONSequence" ||
+        profile === "smTypedDetach" ||
+        profile === "temporalInterval" ||
+        profile === "intlSpeed" || profile === "intlSpeedParts" || profile === "intlSpeedMeter" ||
+        profile === "smTypedSearch" ||
+        profile === "intlSpeedSpacing" || profile === "intlSpeedSpacingParts" ||
+        profile === "smTypedBuffer" ||
+        profile === "dateDefaultRows" ||
+        profile === "smTypedCoerce" ||
+        profile === "temporalMonthLoop" ||
+        profile === "smTypedFill" ||
+        profile === "intlInertKeys" || profile === "intlInertKeysDate" ||
+        profile === "functionProtoFields" ||
+        profile === "smTypedReplace" ||
+        profile === "intlPrecisionParts" || profile === "intlPrecisionPartsDeep" ||
+        profile === "functionBuiltinLength" ||
+        profile === "temporalInstantInput" ||
+        profile === "smTypedSet" || profile === "smTypedSetDetach" ||
+        profile === "functionScriptLength" ||
+        profile === "intlNumberSpan" || profile === "intlNumberSpanParts" ||
+        profile === "smTypedPoison" ||
+        profile === "functionNameEdits" ||
+        profile === "functionStaticName" ||
+        profile === "intlNumberRebuild" ||
+        profile === "temporalInstantBounds" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;
