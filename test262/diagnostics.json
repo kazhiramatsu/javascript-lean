@@ -2445,6 +2445,11 @@
     "sha256": "f3e35046b2acb6886ec8e93b5c302235395f7e930f0cf4bbf76de70884ae512f"
   },
   {
+    "path": "test/staging/sm/TypedArray/constructor-byteoffsets-bounds.js",
+    "profile": "smTypedPower",
+    "sha256": "8ead6aa2d7f1b0f98328656ccc9a024e2fcdfa8499ee43c8726a758de2f0c1f4"
+  },
+  {
     "path": "test/intl402/NumberFormat/prototype/format/intl-mathematical-bounds.js",
     "profile": "intlNumberLimits",
     "sha256": "82298ac6aceb5d07c9f286d3ae292fafc7e320f96ef6acc1f8326873f58dd9e0"

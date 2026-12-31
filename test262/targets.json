@@ -56650,5 +56650,8 @@
   ],
   "smTypedEmpty": [
     "test/staging/sm/TypedArray/constructor-non-detached.js"
+  ],
+  "argumentOwnAttributes": [
+    "test/staging/sm/Function/arguments-property-attributes.js"
   ]
 }

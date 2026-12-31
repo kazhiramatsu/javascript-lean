@@ -7794,8 +7794,18 @@ const modules = [
   "ObjectIntlNumberLimitsRound", "ObjectIntlNumberLimitsChoice", "Test262IntlNumberLimitsLex",
   "Test262IntlNumberLimitsRead", "Test262IntlNumberLimitsRun", "Test262IntlNumberLimits",
   "Test262IntlNumberLimitsObserved",
+  "Test262ArgumentOwnAttributesLex", "Test262ArgumentOwnAttributesOrigin",
+  "Test262ArgumentOwnAttributesNames", "Test262ArgumentOwnAttributesCapture",
+  "Test262ArgumentOwnAttributesQuery", "Test262ArgumentOwnAttributesLoop",
+  "Test262ArgumentOwnAttributesTokens", "Test262ArgumentOwnAttributesRead",
+  "Test262ArgumentOwnAttributesRun", "Test262ArgumentOwnAttributes",
+  "Test262SmTypedPowerNumbers", "Test262SmTypedPowerRange", "Test262SmTypedPowerIteration",
+  "Test262SmTypedPower",
 ];
 const checks = [
+  "Test262SmTypedPowerTests",
+  "Test262ArgumentOwnAttributesAudit", "Test262ArgumentOwnAttributesOrdinary",
+  "Test262ArgumentOwnAttributesWrong", "Test262ArgumentOwnAttributesBoundary",
   "Test262IntlNumberLimitsObservedTests",
   "Test262IntlNumberLimitsTests",
   "Test262SmTypedEmptyTests",
@@ -13453,6 +13463,7 @@ const profiles = {
   functionComputedName: { phase: "positive", template: "FunctionComputedName" },
   argumentLoopEdit: { phase: "positive", template: "ArgumentLoopEdit" },
   argumentParamShadow: { phase: "positive", template: "ArgumentParamShadow" },
+  argumentOwnAttributes: { phase: "positive", template: "ArgumentOwnAttributes" },
   dateCopy: { phase: "positive", template: "DateCopy" },
   dateFieldStop: { phase: "positive", template: "DateFieldStop" },
   dateFieldLog: { phase: "positive", template: "DateFieldLog" },
@@ -15871,6 +15882,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/staging/sm/Function/arguments-property-attributes.js","argumentOwnAttributes"],
   ["test/staging/sm/Function/arguments-parameter-shadowing.js","argumentParamShadow"],
   ["test/staging/sm/Function/arguments-extra-property.js","argumentLoopEdit"],
   ["test/staging/sm/Function/function-name-computed-01.js","functionComputedName"],
@@ -16841,6 +16853,7 @@ export function route(row, profile) {
     if (profile === "functionComputedName") assert.deepEqual(row.features,[],row.path);
     if (profile === "argumentLoopEdit") assert.deepEqual(row.features,[],row.path);
     if (profile === "argumentParamShadow") assert.deepEqual(row.features,[],row.path);
+    if (profile === "argumentOwnAttributes") assert.deepEqual(row.features,[],row.path);
     if (profile === "proxyForward") assert.deepEqual(row.features,
       row.path.includes("/construct/trap-") ? ["Proxy","Reflect","Reflect.construct"] : ["Proxy"],row.path);
     if (["dateCoercion","dateArgumentLog","dateArgumentThrow","dateArgumentObject","dateArgumentBypass"].includes(profile))
@@ -16909,7 +16922,7 @@ export function route(row, profile) {
         ? [] : profile === "regExpForeignStatic" && row.path.includes("/escape/") ? ["RegExp.escape","cross-realm"] : patternFeatures.get(profile);
       assert.deepEqual(row.features,features,row.path);
       assert.deepEqual(row.modes,["sloppy","strict"],row.path);
-    } else if (profile === "functionBuiltinLength" || profile === "functionScriptLength" || profile === "functionNameEdits" || profile === "argumentParamShadow" || profile === "stringReplaceThis" || profile === "yieldWith") {
+    } else if (profile === "functionBuiltinLength" || profile === "functionScriptLength" || profile === "functionNameEdits" || profile === "argumentParamShadow" || profile === "argumentOwnAttributes" || profile === "stringReplaceThis" || profile === "yieldWith") {
       assert.deepEqual(row.flags,["noStrict"],row.path);
       assert.deepEqual(row.modes,["sloppy"],row.path);
     } else if (profile === "descriptorSymbol") {
