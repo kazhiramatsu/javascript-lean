@@ -7708,7 +7708,7 @@ const modules = [
   "Test262SmTypedCoerce",
   "ObjectTemporalMonthLoopCode", "Test262TemporalMonthLoopRead", "Test262TemporalMonthLoopAccess",
   "Test262TemporalMonthLoopTrace", "Test262TemporalMonthLoopRun", "Test262TemporalMonthLoopVisit",
-  "Test262TemporalMonthLoopExecute", "Test262TemporalMonthLoop",
+  "Test262TemporalMonthLoopExecute", "Test262TemporalMonthLoopCertificate",
   "Test262SmTypedFillIterator", "Test262SmTypedFillGate", "Test262SmTypedFillRead",
   "Test262SmTypedFillRun", "Test262SmTypedFill",
   "ObjectIntlInertKeysRule", "ObjectIntlInertKeysCompare", "Test262IntlInertKeysRead",

@@ -8,7 +8,7 @@ import Test262TemporalMoveStaged
 import Test262TemporalOrdinal
 import Test262TemporalRows
 import Test262TemporalInterval
-import Test262TemporalMonthLoop
+import Test262TemporalMonthLoopCertificate
 import Test262TemporalDistance
 import Test262TemporalPair
 import Test262TemporalMatrix
