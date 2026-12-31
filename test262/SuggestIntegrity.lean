@@ -5,6 +5,7 @@ import Test262FunctionScriptLength
 import Test262FunctionNameEdits
 import Test262FunctionStaticName
 import Test262FunctionComputedName
+import Test262ArgumentLoopEdit
 import Test262DescriptorSetter
 import Test262DescriptorSymbol
 import Test262DescriptorCapture
@@ -93,6 +94,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := FunctionComputedName.lexAll body | none
     let p ← FunctionComputedName.parse ts
     guard (FunctionComputedName.check p)
+    return kind
+  | ["argumentLoopEdit"] => do
+    guard (headerOK header)
+    let .ok ts := ArgumentLoopEdit.lexAll body | none
+    let p ← ArgumentLoopEdit.parse ts
+    guard (ArgumentLoopEdit.check p)
     return kind
   | ["descriptorSetter"] => do
     guard (headerOK header)

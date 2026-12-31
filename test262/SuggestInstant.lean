@@ -1,3 +1,4 @@
+import Test262TemporalReplica
 import Test262TemporalInstantInput
 import Test262TemporalInstantBounds
 import Lean.Data.Json
@@ -9,6 +10,13 @@ open JsProof.Test262 JsProof.Values
 
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
+  | ["temporalReplica"] | ["temporalReplicaHelper"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalReplica.lexAll body | none
+    let p ← TemporalReplica.parse ts
+    guard (p.expect.usesHelper == (kind == "temporalReplicaHelper"))
+    guard (TemporalReplica.check p)
+    return kind
   | ["temporalInstantInput"] => do
     guard (headerOK header)
     let .ok ts := TemporalInstantInput.lexAll body | none
