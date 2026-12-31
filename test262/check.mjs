@@ -288,6 +288,7 @@ import { atomicLockFreePath, validateAtomicLockFree, observeAtomicLockFree } fro
 import { atomicCapturedPaths, atomicCapturedProfile, validateAtomicCaptured, observeAtomicCaptured } from "./atomic-captured.mjs";
 import { atomicRevalidatePaths, atomicRevalidateDifference, validateAtomicRevalidate, observeAtomicRevalidate } from "./atomic-revalidate.mjs";
 import { smTypedIntegrityProfile, validateSmTypedIntegrity, smTypedIntegrityMessage, observeSmTypedIntegrity } from "./sm-typed-integrity.mjs";
+import { smTypedSealProfile, validateSmTypedSeal, smTypedSealMessage, observeSmTypedSeal } from "./sm-typed-seal.mjs";
 import { withResizePaths, withResizeDifference, validateWithResizeDifference, observeWithResizeDifference, checkWithResizeControls } from "./typed-with-resize.mjs";
 import { typedWithResizeProfile, typedWithResizeMetadata, typedWithResizePlan } from "./typed-with-resize.mjs";
 import { typedChangeProfile, typedChangeMetadata, typedChangePlan } from "./typed-change.mjs";
@@ -7921,8 +7922,21 @@ const modules = [
   "ObjectIntlTemporalWallText", "ObjectIntlTemporalWallPattern", "ObjectIntlTemporalWallAssertions",
   "Test262IntlTemporalWallBind", "Test262IntlTemporalWallSyntax", "Test262IntlTemporalWallRead",
   "Test262IntlTemporalWallRun", "Test262IntlTemporalWall",
+  "Test262SmTypedSealSlots", "Test262SmTypedSealPhase", "Test262SmTypedSealAction",
+  "Test262SmTypedSealRun", "Test262SmTypedSealRead", "Test262SmTypedSeal",
+  "Test262FunctionLiteralClosureRealm", "Test262FunctionLiteralClosureMembers",
+  "Test262FunctionLiteralClosureAccess", "Test262FunctionLiteralClosureProduct",
+  "Test262FunctionLiteralClosureCaptured", "Test262FunctionLiteralClosureNested",
+  "Test262FunctionLiteralClosureTag", "Test262FunctionLiteralClosureConvert",
+  "Test262FunctionLiteralClosureTables", "Test262FunctionLiteralClosureFields",
+  "Test262FunctionLiteralClosureRead", "Test262FunctionLiteralClosureCaptureRead",
+  "Test262FunctionLiteralClosureTableRead", "Test262FunctionLiteralClosureParse",
+  "Test262FunctionLiteralClosureRun", "Test262FunctionLiteralClosure",
 ];
 const checks = [
+  "Test262FunctionLiteralClosureAudit", "Test262FunctionLiteralClosureOrdinary",
+  "Test262FunctionLiteralClosureWrong", "Test262FunctionLiteralClosureBoundary",
+  "Test262SmTypedSealTests",
   "Test262IntlTemporalWallTests",
   "Test262SmTypedFixedTests",
   "Test262FunctionHeritageAudit", "Test262FunctionHeritageOrdinary", "Test262FunctionHeritageWrong",
@@ -11841,6 +11855,7 @@ const profiles = {
   smTypedAcross: { phase: "positive", template: "SmTypedAcross", includes: ["sm/non262-TypedArray-shell.js"] },
   smTypedFixed: { phase: "positive", template: "SmTypedFixed" },
   smTypedFixedDetach: { phase: "positive", template: "SmTypedFixed", includes: ["detachArrayBuffer.js"] },
+  smTypedSeal: { phase: "positive", template: "SmTypedSeal" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -13647,6 +13662,7 @@ const profiles = {
   functionFinallyReturn: { phase: "positive", template: "FunctionFinallyReturn" },
   functionRestNames: { phase: "positive", template: "FunctionRestNames" },
   functionHeritage: { phase: "positive", template: "FunctionHeritage" },
+  functionLiteralClosure: { phase: "positive", template: "FunctionLiteralClosure" },
   dateCopy: { phase: "positive", template: "DateCopy" },
   dateFieldStop: { phase: "positive", template: "DateFieldStop" },
   dateFieldLog: { phase: "positive", template: "DateFieldLog" },
@@ -16084,6 +16100,9 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/staging/sm/Function/regress-524826.js","functionLiteralClosure"],
+  ["test/staging/sm/Function/regress-528082.js","functionLiteralClosure"],
+  ["test/staging/sm/Function/regress-533254.js","functionLiteralClosure"],
   ["test/staging/sm/Function/regress-518103.js","functionHeritage"],
   ["test/staging/sm/Function/return-finally.js","functionFinallyReturn"],
   ["test/staging/sm/Function/spread-iterator-primitive.js","functionSpreadPrimitive"],
@@ -17066,6 +17085,7 @@ export function route(row, profile) {
     if (profile === "functionSpreadPrimitive") assert.deepEqual(row.features,[],row.path);
     if (profile === "functionFinallyReturn") assert.deepEqual(row.features,[],row.path);
     if (profile === "functionHeritage") assert.deepEqual(row.features,[],row.path);
+    if (profile === "functionLiteralClosure") assert.deepEqual(row.features,[],row.path);
     if (profile === "proxyForward") assert.deepEqual(row.features,
       row.path.includes("/construct/trap-") ? ["Proxy","Reflect","Reflect.construct"] : ["Proxy"],row.path);
     if (["dateCoercion","dateArgumentLog","dateArgumentThrow","dateArgumentObject","dateArgumentBypass"].includes(profile))
@@ -17200,6 +17220,7 @@ export function route(row, profile) {
   }
   if (profile === "atomicRevalidate" || atomicRevalidateDifference(row.path)) return validateAtomicRevalidate(row,profile);
   if (profile === "smTypedFixed" || profile === "smTypedFixedDetach" || smTypedIntegrityProfile(row.path)) return validateSmTypedIntegrity(row,profile);
+  if (profile === "smTypedSeal" || smTypedSealProfile(row.path)) return validateSmTypedSeal(row,profile);
   if (withResizeDifference(row.path)) validateWithResizeDifference(row,profile);
   if (profile === regionProfile || regionPath(row.path)) validateRegionArgs(row,profile);
   if (tailPositionProfile(profile) || tailPositionPath(row.path)) return validateTailPosition(row,profile);
@@ -17961,6 +17982,7 @@ function inputs(inventory, targets) {
       assert.ok(!atomicCapturedProfile(path),"reserved atomic length disagreement " + path);
       assert.ok(!atomicRevalidateDifference(path),"reserved atomic revalidation disagreement " + path);
       assert.ok(!smTypedIntegrityProfile(path),"reserved SmTypedIntegrity " + path);
+      assert.ok(!smTypedSealProfile(path),"reserved SmTypedSeal " + path);
       assert.ok(!withResizeDifference(path),"reserved resize disagreement " + path);
       assert.ok(!regionPath(path), "reserved subarray constructor disagreement " + path);
       assert.ok(!tailPositionPath(path), "reserved strict tail position " + path);
@@ -19525,6 +19547,7 @@ export function disagreements(inventory, cases, manifest) {
       atomicRevalidate: ["positive", null, "Test262Error"],
       smTypedFixed: ["positive", null, "Test262Error"],
       smTypedFixedDetach: ["positive", null, "Test262Error"],
+      smTypedSeal: ["positive", null, "Test262Error"],
       typedWithResize: ["positive", null, "Test262Error"],
       [regionProfile]: ["positive", null, "Test262Error"],
       tailPositionStrict: ["positive", null, "stack-limit"],
@@ -19748,6 +19771,9 @@ export function disagreements(inventory, cases, manifest) {
     } else if (profile === "smTypedFixedDetach") {
       assert.deepEqual(files,["test/staging/sm/TypedArray/test-integrity-level-detached.js"]);
       assert.equal(message,smTypedIntegrityMessage(files[0]));
+    } else if (profile === "smTypedSeal") {
+      assert.deepEqual(files,["test/staging/sm/TypedArray/seal-and-freeze.js"]);
+      assert.equal(message,smTypedSealMessage(files[0]));
     } else if (profile === "typedWithResize") {
       assert.equal(message,undefined);
       assert.deepEqual(files,withResizePaths);
@@ -19939,6 +19965,7 @@ export function observeDisagreement({ row, source, profile, dependencies }, harn
   }
   if (profile === "atomicRevalidate") return observeAtomicRevalidate({row,source,profile},harness);
   if (profile === "smTypedFixed" || profile === "smTypedFixedDetach") return observeSmTypedIntegrity({row,source,profile},harness);
+  if (profile === "smTypedSeal") return observeSmTypedSeal({row,source,profile},harness);
   if (profile === "typedWithResize") return observeWithResizeDifference({row,source,profile},harness);
   if (profile === regionProfile) return observeRegionDifference({row,source,profile},harness);
   if (tailPositionProfile(profile)) return observeTailPositionDifference({row,source,profile},harness);
@@ -21268,6 +21295,7 @@ export function selectorFor(kind) {
   if (kind === "smTypedForeign") return "test262/SuggestSmTyped.lean";
   if (kind === "smTypedWrap") return "test262/SuggestSmTyped.lean";
   if (kind === "smTypedFixed" || kind === "smTypedFixedDetach") return "test262/SuggestSmTyped.lean";
+  if (kind === "smTypedSeal") return "test262/SuggestSmTyped.lean";
   if (kind === "smTypedAcross") return "test262/SuggestSmTyped.lean";
   if (kind === "smClassEval") return "test262/SuggestSm.lean";
   if (kind === "smClassArrow") return "test262/SuggestSm.lean";
@@ -21656,6 +21684,13 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
       if (!proofOnly) continue;
       route(row,smTypedFixed);
       candidates.push(JSON.stringify([row.path,smTypedFixed,...split(inventory.read(row))]));
+      continue;
+    }
+    const smTypedSeal = smTypedSealProfile(row.path);
+    if (smTypedSeal) {
+      if (!proofOnly) continue;
+      route(row,smTypedSeal);
+      candidates.push(JSON.stringify([row.path,smTypedSeal,...split(inventory.read(row))]));
       continue;
     }
     const buffer = regExpBufferProfile(row.path);
