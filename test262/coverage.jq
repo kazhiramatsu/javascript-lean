@@ -314,7 +314,7 @@ def summaryAndTools:
   and ((.modules | length) as $moduleCount | all(.moduleBuilds[]; . > 0 and . <= $moduleCount))
   and .workers >= 1 and (.workerMs | length) == .workers
   and .jobs >= 1 and .jobs <= 4 and .jobs == ((env.TEST262_EXPECT_JOBS // (.jobs | tostring)) | tonumber)
-  and .summary.divergences.files == 720 and .summary.divergences.variants == 1176
+  and .summary.divergences.files == 721 and .summary.divergences.variants == 1177
   and (([.differences.proofs[] | select(.profile == "classLabels") |
     select(.modes == ["sloppy","strict"] and (.audit | length) == 1) | [.path,.sha256]] | sort) ==
     [["test/language/statements/class/elements/arrow-body-arguments-label.js","653485e28d375223d109ed09b382f289d07ee4b55ae8176dcc3edaf4d0e831d4"],["test/language/statements/class/static-init-arguments-label.js","d91ea102c6a3f3b53bb13a5b3a2c4ad8d802a3dbb3ad160cd6481a635f3530ee"]])
@@ -1426,6 +1426,7 @@ def regularExpressionsAndScopes:
   and .profiles.functionFinallyReturn.files >= 1 and .profiles.functionFinallyReturn.variants == 2 * .profiles.functionFinallyReturn.files
   and .profiles.functionRestNames.files >= 1 and .profiles.functionRestNames.variants == .profiles.functionRestNames.files
   and .profiles.functionHeritage.files >= 1 and .profiles.functionHeritage.variants == 2 * .profiles.functionHeritage.files
+  and .profiles.functionLiteralClosure.files >= 3 and .profiles.functionLiteralClosure.variants == 2 * .profiles.functionLiteralClosure.files
   and .profiles.annexHtml.files >= 30 and .profiles.annexHtml.variants == 2 * .profiles.annexHtml.files
   and .profiles.yieldRelation.files >= 2 and .profiles.yieldRelation.variants == 2 * .profiles.yieldRelation.files
   and .profiles.yieldWith.files >= 1 and .profiles.yieldWith.variants == .profiles.yieldWith.files
@@ -4095,7 +4096,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 15357 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 14 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 15381 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 14 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1
@@ -4151,6 +4152,9 @@ def comparisonsAndAudits:
   and ([.differences.proofs[] | select(.profile == "smTypedFixedDetach") |
     select(.modes == ["sloppy","strict"] and (.audit | length) == 1) | [.path,.sha256]] | sort) ==
     [["test/staging/sm/TypedArray/test-integrity-level-detached.js","8b2ed79e5a9465c88c970f79a79bc6f3c553995f2100eea8bceb7d1171f1c0af"]]
+  and ([.differences.proofs[] | select(.profile == "smTypedSeal") |
+    select(.modes == ["strict"] and (.audit | length) == 1) | [.path,.sha256]] | sort) ==
+    [["test/staging/sm/TypedArray/seal-and-freeze.js","fc1c857e81d7704a428ce5852b18c5f573d982448f7d3a8e7ce2b794e19becfb"]]
   and ([.differences.proofs[] | select(.profile == "intlDurationSplit" and .modes == ["sloppy","strict"]) | [.path,.sha256]]) ==
     [["test/intl402/DurationFormat/prototype/format/duration-out-of-range-3.js","f7118abbb3a8718adbf473ef2ce373d04da10542dabdb81668e70e2663657656"]]
   and ([.differences.proofs[] | select(.profile == "intlDurationPrecision" and .modes == ["sloppy","strict"]) | [.path,.sha256]]) ==
@@ -4198,6 +4202,7 @@ def comparisonsAndAudits:
          .profile == "intlLocaleLookupResolve" or
          .profile == "intlCaseList" or
          .profile == "smTypedFixed" or .profile == "smTypedFixedDetach" or
+         .profile == "smTypedSeal" or
          .profile == "mathSumIterator" or
          .profile == "stackAccessGet" or
          .profile == "stackAccessGetCtor" or

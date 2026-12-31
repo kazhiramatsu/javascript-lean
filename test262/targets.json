@@ -56740,6 +56740,7 @@
   ],
   "smTypedFixed": [],
   "smTypedFixedDetach": [],
+  "smTypedSeal": [],
   "smTypedAcross": [
     "test/staging/sm/TypedArray/Tconstructor-fromTypedArray-byteLength.js"
   ],
@@ -56758,5 +56759,10 @@
   ],
   "functionHeritage": [
     "test/staging/sm/Function/regress-518103.js"
+  ],
+  "functionLiteralClosure": [
+    "test/staging/sm/Function/regress-524826.js",
+    "test/staging/sm/Function/regress-528082.js",
+    "test/staging/sm/Function/regress-533254.js"
   ]
 }

@@ -172,6 +172,7 @@ import { atomicLockFreePath, validateAtomicLockFree } from "./atomic-lock-free-d
 import { atomicCapturedProfile, validateAtomicCaptured } from "./atomic-captured.mjs";
 import { atomicRevalidateDifference, validateAtomicRevalidate } from "./atomic-revalidate.mjs";
 import { smTypedIntegrityProfile, validateSmTypedIntegrity } from "./sm-typed-integrity.mjs";
+import { smTypedSealProfile, validateSmTypedSeal } from "./sm-typed-seal.mjs";
 import { withResizeDifference, validateWithResizeDifference } from "./typed-with-resize.mjs";
 import { regionPath, regionProfile, validateRegionArgs } from "./species-region.mjs";
 import { tailPositionPath, tailPositionProfile, validateTailPosition } from "./tail-position.mjs";
@@ -358,6 +359,8 @@ export function differenceMetadata(row,profile) {
     validateAtomicRevalidate(row,profile);
   } else if (profile === "smTypedFixed" || profile === "smTypedFixedDetach") {
     validateSmTypedIntegrity(row,profile);
+  } else if (profile === "smTypedSeal") {
+    validateSmTypedSeal(row,profile);
   } else if (profile === "typedWithResize") {
     validateWithResizeDifference(row,profile);
   } else if (profile === regionProfile) {
@@ -616,6 +619,10 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
       validateSmTypedIntegrity(row,proof.profile);
       assert.ok(separate.includes(proof),"SmTypedIntegrity disagreement " + row.path);
     }
+    if (smTypedSealProfile(row.path) || proof.profile === "smTypedSeal") {
+      validateSmTypedSeal(row,proof.profile);
+      assert.ok(separate.includes(proof),"SmTypedSeal disagreement " + row.path);
+    }
     if (intlDurationSplitSite(row.path) || proof.profile === "intlDurationSplit") {
       intlDurationSplitMetadata(row,proof.profile);
       assert.ok(separate.includes(proof),"mixed duration disagreement " + row.path);
@@ -764,6 +771,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     assert.ok(!atomicCapturedProfile(path),"unexpected atomic length credit for " + path);
     assert.ok(!atomicRevalidateDifference(path),"unexpected atomics credit for " + path);
     assert.ok(!smTypedIntegrityProfile(path),"unexpected SmTypedIntegrity credit for " + path);
+    assert.ok(!smTypedSealProfile(path),"unexpected SmTypedSeal credit for " + path);
     assert.ok(!withResizeDifference(path),"unexpected resize credit for " + path);
     assert.ok(path !== exportConflict && !orderDifference(path) && !deferredDifference(path) && !deferredCallPath(path),
       "unexpected import credit for " + path);
