@@ -324,6 +324,10 @@ export function markdown(summary, series, pages) {
       "**" + format(summary.dateTemporalZone.files) + " files** (" + format(summary.dateTemporalZone.variants) +
       " variants) compare single and range formatting of plain Temporal values against reference controls in a UTC host, with Pacific/Apia specified explicitly.", "",
     ] : []),
+    ...(summary.dateTemporalLongDay?.files ? [
+      "**" + format(summary.dateTemporalLongDay.files) + " files** (" + format(summary.dateTemporalLongDay.variants) +
+      " variants) verify the availability guard and long weekday comparisons against the UTC legacy date.", "",
+    ] : []),
     ...(summary.dateKind?.files ? [
       "**" + format(summary.dateKind.files) + " files** (" + format(summary.dateKind.variants) +
       " variants) check mixed Temporal and numeric date ranges, including conversion order before a TypeError.", "",

@@ -41,6 +41,7 @@ import { intlTemporalEraSite, intlTemporalEraMetadata } from "./intl-temporal-er
 import { intlTemporalOverlapSite, intlTemporalOverlapMetadata } from "./intl-temporal-overlap.mjs";
 import { intlTemporalStyleSite, intlTemporalStyleMetadata } from "./intl-temporal-style.mjs";
 import { intlTemporalZoneSite, intlTemporalZoneMetadata } from "./intl-temporal-zone.mjs";
+import { intlTemporalLongDaySite, intlTemporalLongDayMetadata } from "./intl-temporal-longday.mjs";
 import { intlDateKindSite, intlDateKindMetadata } from "./intl-date-kind.mjs";
 import { intlDateZonedSite, intlDateZonedMetadata } from "./intl-date-zoned.mjs";
 import { intlDateCalendarSite, intlDateCalendarMetadata } from "./intl-date-calendar.mjs";
@@ -472,6 +473,7 @@ const measuredProfiles = [
   [intlTemporalOverlapSite, ["intlTemporalOverlap"], intlTemporalOverlapMetadata, "dateTemporalOverlap"],
   [intlTemporalStyleSite, ["intlTemporalStyle"], intlTemporalStyleMetadata, "dateTemporalStyle"],
   [intlTemporalZoneSite, ["intlTemporalZone","intlTemporalZoneParts"], intlTemporalZoneMetadata, "dateTemporalZone"],
+  [intlTemporalLongDaySite, ["intlTemporalLongDay"], intlTemporalLongDayMetadata, "dateTemporalLongDay"],
   [intlDateKindSite, ["intlDateKind"], intlDateKindMetadata, "dateKind"],
   [intlDateZonedSite, ["intlDateZoned"], intlDateZonedMetadata, "dateZoned"],
   [intlDateCalendarSite, ["intlDateCalendar"], intlDateCalendarMetadata, "dateCalendar"],
