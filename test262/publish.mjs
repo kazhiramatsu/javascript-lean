@@ -310,6 +310,10 @@ export function markdown(summary, series, pages) {
       "**" + format(summary.dateTemporalEra.files) + " files** (" + format(summary.dateTemporalEra.variants) +
       " variants) check the first era part or its absence for six Temporal values, both singly and in ranges.", "",
     ] : []),
+    ...(summary.dateTemporalOverlap?.files ? [
+      "**" + format(summary.dateTemporalOverlap.files) + " files** (" + format(summary.dateTemporalOverlap.variants) +
+      " variants) compare Date and Temporal projections across seven formatter settings for single values and equal ranges.", "",
+    ] : []),
     ...(summary.dateKind?.files ? [
       "**" + format(summary.dateKind.files) + " files** (" + format(summary.dateKind.variants) +
       " variants) check mixed Temporal and numeric date ranges, including conversion order before a TypeError.", "",
