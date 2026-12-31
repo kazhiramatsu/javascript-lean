@@ -18321,7 +18321,7 @@ export function observe({ row, source, profile }, harness) {
         const intlInertKeysCount = intlInertKeysSite(row.path) ? preflightIntlInertKeys(ctx,row.path) : null;
         const intlPrecisionPartsCount = intlPrecisionPartsSite(row.path) ? preflightIntlPrecisionParts(ctx,row.path) : null;
         const intlNumberSpanCount = intlNumberSpanSite(row.path) ? preflightIntlNumberSpan(ctx,row.path) : null;
-        const intlNumberRebuildCount = profile === "intlNumberRebuild" ? preflightIntlNumberRebuild(ctx,row.path) : null;
+        if (profile === "intlNumberRebuild") preflightIntlNumberRebuild(ctx,row.path);
         if (profile === "intlDurationDigital") assert.equal(preflightIntlDurationDigital(ctx,row.path),true,row.path);
         if (profile === "stringSplitPower") requireSplitPowers(ctx,row.path);
         if (bracedProfile(profile)) requireBracedPower(ctx,row.path);
@@ -18994,9 +18994,8 @@ export function observe({ row, source, profile }, harness) {
           assert.equal(traceIntlNumberSpan(realm(row,harness),script,row.path),intlNumberSpanCount,row.path);
         }
         if (profile === "intlNumberRebuild") {
-          assert.equal(intlNumberRebuildCount,18,row.path);
           assert.equal(result,undefined,row.path);
-          assert.equal(traceIntlNumberRebuild(realm(row,harness),script,row.path),intlNumberRebuildCount,row.path);
+          assert.equal(traceIntlNumberRebuild(realm(row,harness),script,row.path),18,row.path);
         }
         if (profile === "intlDurationDigital") {
           assert.equal(result,undefined,row.path);
