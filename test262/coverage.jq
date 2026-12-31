@@ -2,13 +2,14 @@
 # Every group runs against the same receipt and must succeed.
 def summaryAndTools:
   def temporalGroup:
-    startswith("temporal") or . == "intlDurationTemporal" or . == "intlTemporalEra" or . == "intlTemporalOverlap" or . == "intlDateKind" or . == "intlDateZoned" or . == "intlDateCalendar" or . == "intlDatePlainParts" or . == "intlDatePlainText" or . == "intlDurationTemporalParts";
+    startswith("temporal") or . == "intlDurationTemporal" or . == "intlTemporalEra" or . == "intlTemporalOverlap" or . == "intlTemporalStyle" or . == "intlDateKind" or . == "intlDateZoned" or . == "intlDateCalendar" or . == "intlDatePlainParts" or . == "intlDatePlainText" or . == "intlDurationTemporalParts";
   def temporalProgram:
     . == "test/staging/sm/Date/to-temporal-instant.js" or
     startswith("test/built-ins/Temporal/") or startswith("test/intl402/Temporal/") or startswith("test/built-ins/Date/prototype/toTemporalInstant/") or
     (startswith("test/intl402/") and (
     test("^test/intl402/DateTimeFormat/prototype/(formatToParts|formatRangeToParts)/temporal-objects-format-with-era[.]js$") or
     test("^test/intl402/DateTimeFormat/prototype/(format|formatToParts|formatRange|formatRangeToParts)/temporal-objects-not-overlapping-options[.]js$") or
+    test("^test/intl402/DateTimeFormat/prototype/format/temporal-plain(date|datetime|monthday|time|yearmonth)-formatting-datetime-style[.]js$") or
     test("^test/intl402/DateTimeFormat/prototype/(formatRange|formatRangeToParts)/(fails-on-distinct-temporal-types|to-datetime-formattable-with-different-arg-kinds)[.]js$") or
     test("^test/intl402/DateTimeFormat/prototype/(formatRange|formatRangeToParts)/temporal-objects-throws-with-different-calendars[.]js$") or
     test("^test/intl402/DateTimeFormat/prototype/formatRangeToParts/temporal-objects-throws-typeerror-with-dissimilar-types[.]js$") or
@@ -116,6 +117,8 @@ def summaryAndTools:
   and .summary.dateTemporalEra == (.profiles.intlTemporalEra | {files,variants})
   and .summary.dateTemporalOverlap == {files:4,variants:8}
   and .summary.dateTemporalOverlap == (.profiles.intlTemporalOverlap | {files,variants})
+  and .summary.dateTemporalStyle == {files:5,variants:10}
+  and .summary.dateTemporalStyle == (.profiles.intlTemporalStyle | {files,variants})
   and .summary.dateKind == {files:4,variants:8}
   and .summary.dateKind.files == .profiles.intlDateKind.files
   and .summary.dateZoned == {files:4,variants:8}
@@ -1433,6 +1436,7 @@ def regularExpressionsAndScopes:
   and .profiles.functionQueuedSearch.files >= 1 and .profiles.functionQueuedSearch.variants == 2 * .profiles.functionQueuedSearch.files
   and .profiles.functionMembership.files >= 1 and .profiles.functionMembership.variants == 2 * .profiles.functionMembership.files
   and .profiles.functionMembershipLoops.files >= 1 and .profiles.functionMembershipLoops.variants == 2 * .profiles.functionMembershipLoops.files
+  and .profiles.functionProxyMetadata.files >= 1 and .profiles.functionProxyMetadata.variants == 2 * .profiles.functionProxyMetadata.files
   and .profiles.annexHtml.files >= 30 and .profiles.annexHtml.variants == 2 * .profiles.annexHtml.files
   and .profiles.yieldRelation.files >= 2 and .profiles.yieldRelation.variants == 2 * .profiles.yieldRelation.files
   and .profiles.yieldWith.files >= 1 and .profiles.yieldWith.variants == .profiles.yieldWith.files
@@ -2191,6 +2195,7 @@ def functionsAndEnvironments:
   and .profiles.intlSubsecondRange.files >= 2 and .profiles.intlSubsecondRange.variants == 2 * .profiles.intlSubsecondRange.files
   and .profiles.intlTemporalEra.files >= 2 and .profiles.intlTemporalEra.variants == 2 * .profiles.intlTemporalEra.files
   and .profiles.intlTemporalOverlap.files >= 4 and .profiles.intlTemporalOverlap.variants == 2 * .profiles.intlTemporalOverlap.files
+  and .profiles.intlTemporalStyle.files >= 5 and .profiles.intlTemporalStyle.variants == 2 * .profiles.intlTemporalStyle.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files
@@ -4117,7 +4122,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 15451 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 14 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 15477 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 14 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1

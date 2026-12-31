@@ -23,6 +23,7 @@ import { intlTemporalWeekdayDifferenceSite, intlTemporalWeekdayDifferenceMetadat
   observeIntlTemporalWeekdayDifference } from "./intl-temporal-weekday-difference.mjs";
 import { intlTemporalArabicDifferenceSite, intlTemporalArabicDifferenceMetadata,
   observeIntlTemporalArabicDifference } from "./intl-temporal-arabic-difference.mjs";
+import { intlTemporalStyleSite, intlTemporalStyleMetadata, observeIntlTemporalStyle } from "./intl-temporal-style.mjs";
 import { intlDateKindSite, intlDateKindMetadata, intlDateKindCount,
   preflightIntlDateKind, traceIntlDateKind } from "./intl-date-kind.mjs";
 import { intlDateZonedSite, intlDateZonedMetadata,
@@ -206,6 +207,7 @@ const profiles = {
   intlTemporalLimitDifference: [],
   intlTemporalWeekdayDifference: [],
   intlTemporalArabicDifference: [],
+  intlTemporalStyle: [],
   intlDateKind: [],
   intlDurationTemporal: [],
   intlDurationTemporalParts: [],
@@ -439,6 +441,7 @@ export function temporalMetadata(row,profile) {
     return intlTemporalWeekdayDifferenceMetadata(row,profile);
   if (profile === "intlTemporalArabicDifference" || intlTemporalArabicDifferenceSite(path))
     return intlTemporalArabicDifferenceMetadata(row,profile);
+  if (profile === "intlTemporalStyle" || intlTemporalStyleSite(path)) return intlTemporalStyleMetadata(row,profile);
   if (profile === "intlDateKind" || intlDateKindSite(path))
     return intlDateKindMetadata(row,profile);
   if (profile === "intlDurationTemporal" || profile === "intlDurationTemporalParts" || intlDurationTemporalSite(path))
@@ -1337,6 +1340,10 @@ if (process.argv[1] === entry) {
           assert.equal(observeIntlTemporalWeekdayDifference(row,script,()=>initialized(row)),1,row.path);
         } else if (intlTemporalArabicDifferenceSite(row.path)) {
           assert.equal(observeIntlTemporalArabicDifference(row,script,()=>initialized(row)),1,row.path);
+        } else if (intlTemporalStyleSite(row.path)) {
+          assert.equal(script.runInContext(ctx,{timeout:3000}),undefined,row.path);
+          assert.equal(observeIntlTemporalStyle(row,script,initialized(row)),
+            /-plaindatetime-/.test(row.path)?221:/-plaintime-/.test(row.path)?44:32,row.path);
         } else if (intlDateKindSite(row.path)) {
           assert.equal(preflightIntlDateKind(ctx,row.path),true,row.path);
           assert.equal(script.runInContext(ctx,{timeout:3000}),undefined,row.path);

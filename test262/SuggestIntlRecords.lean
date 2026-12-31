@@ -65,6 +65,7 @@ import Test262IntlPluralData
 import Test262IntlPluralFrench
 import Test262IntlTemporalEraDifference
 import Test262IntlTemporalOverlap
+import Test262IntlTemporalStyle
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -335,6 +336,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlTemporalOverlap.lexAll body | none
     let xs ← IntlTemporalOverlap.parse ts
     guard (IntlTemporalOverlap.verify xs)
+    return kind
+  | ["intlTemporalStyle"] => do
+    guard (headerOK header)
+    let .ok ts := IntlTemporalStyle.lexAll body | none
+    let xs ← IntlTemporalStyle.parse ts
+    guard (IntlTemporalStyle.verify xs)
     return kind
   | ["intlDateKind"] => do
     guard (headerOK header)

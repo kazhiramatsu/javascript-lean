@@ -316,6 +316,10 @@ export function markdown(summary, series, pages) {
       "**" + format(summary.dateTemporalOverlap.files) + " files** (" + format(summary.dateTemporalOverlap.variants) +
       " variants) compare Date and Temporal projections across seven formatter settings for single values and equal ranges.", "",
     ] : []),
+    ...(summary.dateTemporalStyle?.files ? [
+      "**" + format(summary.dateTemporalStyle.files) + " files** (" + format(summary.dateTemporalStyle.variants) +
+      " variants) check 120 calls per mode for single and combined styles on five Temporal inputs, conditional on the selected en-US patterns and Pacific/Apia support.", "",
+    ] : []),
     ...(summary.dateKind?.files ? [
       "**" + format(summary.dateKind.files) + " files** (" + format(summary.dateKind.variants) +
       " variants) check mixed Temporal and numeric date ranges, including conversion order before a TypeError.", "",

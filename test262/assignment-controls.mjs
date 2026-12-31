@@ -705,6 +705,7 @@ export function compareAssignments(harness) {
     ["FunctionQueuedSearch",3,3,"false"],
     ["FunctionMembership",8,7,"false"],
     ["FunctionMembershipLoops",6,8,"false"],
+    ["FunctionProxyMetadata",7,6,"false"],
     ["AnnexAlias",3,3],
     ["AnnexDateYear",7,4],
     ["AnnexDateHook",4,3],
