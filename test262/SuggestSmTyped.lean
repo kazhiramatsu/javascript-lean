@@ -13,6 +13,7 @@ import Test262SmTypedAccessor
 import Test262SmTypedOwn
 import Test262SmTypedClone
 import Test262SmTypedForeign
+import Test262SmTypedWrap
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -127,6 +128,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := SmTypedForeign.lex body | none
     let p ← SmTypedForeign.parse ts
     guard (SmTypedForeign.approved p)
+    return kind
+  | ["smTypedWrap"] => do
+    guard (headerOK header)
+    let .ok ts := SmTypedWrap.lex body | none
+    let p ← SmTypedWrap.parse ts
+    guard (SmTypedWrap.approved p)
     return kind
   | _ => none
 

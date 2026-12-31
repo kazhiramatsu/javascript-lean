@@ -7864,8 +7864,20 @@ const modules = [
   "Test262TemporalRelativeShapeFields", "Test262TemporalRelativeShapeList",
   "Test262TemporalRelativeShapeSyntax", "Test262TemporalRelativeShapeRead",
   "Test262TemporalRelativeShapeRun", "Test262TemporalRelativeShape",
+  "Test262ArgumentCalleeSlots", "Test262ArgumentCalleeAccess", "Test262ArgumentCalleeIdentity",
+  "Test262ArgumentCalleeChecks", "Test262ArgumentCalleeTerms", "Test262ArgumentCalleeRead",
+  "Test262ArgumentCalleeRun", "Test262ArgumentCallee",
+  "Test262ArgumentPoisonMetadataCase", "Test262ArgumentPoisonMetadataRead",
+  "Test262ArgumentPoisonMetadataRun", "Test262ArgumentPoisonMetadata",
+  "Test262SmTypedWrapRead", "Test262SmTypedWrapDescriptor", "Test262SmTypedWrapDynamic",
+  "Test262SmTypedWrapGlobal", "Test262SmTypedWrapRun", "Test262SmTypedWrap",
 ];
 const checks = [
+  "Test262SmTypedWrapTests",
+  "Test262ArgumentPoisonMetadataAudit", "Test262ArgumentPoisonMetadataOrdinary",
+  "Test262ArgumentPoisonMetadataWrong", "Test262ArgumentPoisonMetadataBoundary",
+  "Test262ArgumentCalleeAudit", "Test262ArgumentCalleeOrdinary", "Test262ArgumentCalleeWrong",
+  "Test262ArgumentCalleeBoundary",
   "Test262TemporalRelativeShapeTests",
   "Test262ArgumentIteratorFramesAudit", "Test262ArgumentIteratorFramesOrdinary",
   "Test262ArgumentIteratorFramesWrong", "Test262ArgumentIteratorFramesBoundary",
@@ -11760,6 +11772,7 @@ const profiles = {
   smTypedOwn: { phase: "positive", template: "SmTypedOwn", includes: ["sm/non262-TypedArray-shell.js"] },
   smTypedClone: { phase: "positive", template: "SmTypedClone", includes: ["sm/non262-TypedArray-shell.js"] },
   smTypedForeign: { phase: "positive", template: "SmTypedForeign", includes: ["sm/non262-TypedArray-shell.js"] },
+  smTypedWrap: { phase: "positive", template: "SmTypedWrap", includes: ["sm/non262-TypedArray-shell.js"] },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -13556,6 +13569,8 @@ const profiles = {
   argumentOwnAttributes: { phase: "positive", template: "ArgumentOwnAttributes" },
   argumentIsolation: { phase: "positive", template: "ArgumentIsolation", includes: ["compareArray.js"] },
   argumentIteratorFrames: { phase: "positive", template: "ArgumentIteratorFrames", includes: ["deepEqual.js"] },
+  argumentCallee: { phase: "positive", template: "ArgumentCallee" },
+  argumentPoisonMetadata: { phase: "positive", template: "ArgumentPoisonMetadata", includes: ["propertyHelper.js"] },
   dateCopy: { phase: "positive", template: "DateCopy" },
   dateFieldStop: { phase: "positive", template: "DateFieldStop" },
   dateFieldLog: { phase: "positive", template: "DateFieldLog" },
@@ -15987,6 +16002,8 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/staging/sm/Function/throw-type-error.js","argumentPoisonMetadata"],
+  ["test/staging/sm/Function/arguments-caller-callee.js","argumentCallee"],
   ["test/staging/sm/Function/arguments-property-attributes.js","argumentOwnAttributes"],
   ["test/staging/sm/Function/arguments-parameter-shadowing.js","argumentParamShadow"],
   ["test/staging/sm/Function/arguments-extra-property.js","argumentLoopEdit"],
@@ -16959,6 +16976,8 @@ export function route(row, profile) {
     if (profile === "argumentLoopEdit") assert.deepEqual(row.features,[],row.path);
     if (profile === "argumentParamShadow") assert.deepEqual(row.features,[],row.path);
     if (profile === "argumentOwnAttributes") assert.deepEqual(row.features,[],row.path);
+    if (profile === "argumentCallee") assert.deepEqual(row.features,[],row.path);
+    if (profile === "argumentPoisonMetadata") assert.deepEqual(row.features,[],row.path);
     if (profile === "proxyForward") assert.deepEqual(row.features,
       row.path.includes("/construct/trap-") ? ["Proxy","Reflect","Reflect.construct"] : ["Proxy"],row.path);
     if (["dateCoercion","dateArgumentLog","dateArgumentThrow","dateArgumentObject","dateArgumentBypass"].includes(profile))
@@ -17027,7 +17046,7 @@ export function route(row, profile) {
         ? [] : profile === "regExpForeignStatic" && row.path.includes("/escape/") ? ["RegExp.escape","cross-realm"] : patternFeatures.get(profile);
       assert.deepEqual(row.features,features,row.path);
       assert.deepEqual(row.modes,["sloppy","strict"],row.path);
-    } else if (profile === "functionBuiltinLength" || profile === "functionScriptLength" || profile === "functionNameEdits" || profile === "argumentParamShadow" || profile === "argumentOwnAttributes" || profile === "stringReplaceThis" || profile === "yieldWith") {
+    } else if (profile === "functionBuiltinLength" || profile === "functionScriptLength" || profile === "functionNameEdits" || profile === "argumentParamShadow" || profile === "argumentOwnAttributes" || profile === "argumentCallee" || profile === "stringReplaceThis" || profile === "yieldWith") {
       assert.deepEqual(row.flags,["noStrict"],row.path);
       assert.deepEqual(row.modes,["sloppy"],row.path);
     } else if (profile === "descriptorSymbol") {
@@ -21145,6 +21164,7 @@ export function selectorFor(kind) {
   if (kind === "smTypedOwn") return "test262/SuggestSmTyped.lean";
   if (kind === "smTypedClone") return "test262/SuggestSmTyped.lean";
   if (kind === "smTypedForeign") return "test262/SuggestSmTyped.lean";
+  if (kind === "smTypedWrap") return "test262/SuggestSmTyped.lean";
   if (kind === "smClassEval") return "test262/SuggestSm.lean";
   if (kind === "smClassArrow") return "test262/SuggestSm.lean";
   if (kind === "smClassStash") return "test262/SuggestSm.lean";

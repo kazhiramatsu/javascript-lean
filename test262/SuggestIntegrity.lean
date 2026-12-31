@@ -10,6 +10,8 @@ import Test262ArgumentParamShadow
 import Test262ArgumentOwnAttributes
 import Test262ArgumentIsolation
 import Test262ArgumentIteratorFrames
+import Test262ArgumentCallee
+import Test262ArgumentPoisonMetadata
 import Test262DescriptorSetter
 import Test262DescriptorSymbol
 import Test262DescriptorCapture
@@ -128,6 +130,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := ArgumentIteratorFrames.lexAll body | none
     let p ← ArgumentIteratorFrames.parse ts
     guard (ArgumentIteratorFrames.check p)
+    return kind
+  | ["argumentCallee"] => do
+    guard (headerOK header)
+    let .ok ts := ArgumentCallee.lexAll body | none
+    let p ← ArgumentCallee.parse ts
+    guard (ArgumentCallee.check p)
+    return kind
+  | ["argumentPoisonMetadata"] => do
+    guard (headerOK header)
+    let .ok ts := ArgumentPoisonMetadata.lexAll body | none
+    let p ← ArgumentPoisonMetadata.parse ts
+    guard (ArgumentPoisonMetadata.check p)
     return kind
   | ["descriptorSetter"] => do
     guard (headerOK header)
