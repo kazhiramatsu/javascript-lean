@@ -56819,5 +56819,11 @@
   ],
   "functionBoundFactory": [
     "test/staging/sm/Function/bound-non-constructable.js"
+  ],
+  "functionBodyConversion": [
+    "test/staging/sm/Function/function-constructor-toString-arguments-before-parsing-params.js"
+  ],
+  "smTypedOffset": [
+    "test/staging/sm/TypedArray/sort_byteoffset.js"
   ]
 }

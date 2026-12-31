@@ -20,6 +20,7 @@ import Test262SmTypedSeal
 import Test262SmTypedCompare
 import Test262SmTypedBridge
 import Test262SmTypedSorted
+import Test262SmTypedOffset
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -184,6 +185,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := SmTypedSorted.lex body | none
     let p ← SmTypedSorted.parse ts
     guard (SmTypedSorted.approved p)
+    return kind
+  | ["smTypedOffset"] => do
+    guard (headerOK header)
+    let .ok ts := SmTypedOffset.lex body | none
+    let p ← SmTypedOffset.parse ts
+    guard (SmTypedOffset.approved p)
     return kind
   | _ => none
 

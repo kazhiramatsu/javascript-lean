@@ -755,6 +755,7 @@ The first error in the new-target script is a call to a missing Reflect.consruct
 - [Arabic-Indic date digits](../lean/Test262IntlTemporalArabic.lean) checks the upper-limit date and its two digit assertions before the first lower-bound RangeError. The diagnostic records the successful prefix separately from the failing call.
 - [Stability of typed array sorting](../lean/Test262SmTypedStable.lean) follows equal-key elements across all admitted comparison orders and every integer length from 3 through 4096. The diagnostic separates this guarantee from the approximation of the nine exponentiations used for array lengths.
 - [Sorting monotone inputs](../lean/Test262SmTypedSorted.lean) handles the ascending and descending families for every size from 0 through 255. The proof checks the elements after 512 sorts and all 65,280 comparison assertions without assuming a particular comparison schedule.
+- [Sorting with a byte offset](../lean/Test262SmTypedOffset.lean) checks twenty constructors in two realms. Each sort preserves the leading bytes outside the view, including the independent SharedArrayBuffer wrappers.
 - [Global function bindings](../lean/Test262NumericBinding.lean) check the name, length and descriptors of numeric built-ins. The model follows deletion and restoration, checks enumeration and proves why invoking these functions with `new` throws.
 - [Typed views in concat](../lean/Test262ArrayViewConcat.lean) check indexed copies, retained holes, unsigned conversions and exact floating-point storage. Both scripts use `Math.pow` for their divisors. Their proofs explicitly require a representable remainder, so the two results remain diagnostics.
 - [Class callbacks](../lean/Test262SmClassCallback.lean) checks TypeError before either class body can run. The replacement receives three arguments. The sort assertion depends on at least one comparator call, so the file stays in the host-assumption diagnostics even when the observed engine calls it.
@@ -1217,6 +1218,8 @@ The [repeated instance tests](../lean/Test262FunctionMembershipLoops.lean) assum
 - [Proxy metadata during bind](../lean/Test262FunctionProxyMetadata.lean) accounts for prototype lookup, the descriptor trap, distinct reads of length and name, and later rebindings. A control gives the descriptor and the subsequent read different values.
 
 - [Binding non-constructors](../lean/Test262FunctionBoundFactory.lean) follows three factories, successful calls and array comparisons. Attempts to construct the bound functions must produce TypeError.
+
+- [Abrupt Function body conversion](../lean/Test262FunctionBodyConversion.lean) checks argument coercion up to a throw during body conversion. The constructor exits before either the host compilation check or parameter parsing. String compilation remains disabled.
 
 The [legacy Date year model](../lean/ObjectDateLegacyYear.lean) captures the time slot before argument conversion. A successful setYear overwrites a nested setTime. Abrupt conversion preserves its effects. The [year](../lean/Test262AnnexDateYear.lean) and [reentrant setter](../lean/Test262AnnexDateHook.lean) scripts require UTC. The [throwing conversions](../lean/Test262AnnexDateThrow.lean) are independent of the local time zone.
 
