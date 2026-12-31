@@ -698,6 +698,7 @@ export function compareAssignments(harness) {
     ["ArgumentCallee",2,4,"false"],
     ["ArgumentPoisonMetadata",2,4,"properties"],
     ["FunctionSpreadPrimitive",3,2,"false"],
+    ["FunctionFinallyReturn",11,5,"false"],
     ["AnnexAlias",3,3],
     ["AnnexDateYear",7,4],
     ["AnnexDateHook",4,3],

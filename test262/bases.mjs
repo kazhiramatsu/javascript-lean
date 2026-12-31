@@ -2322,6 +2322,7 @@ const groups = {
   ReplayArgumentCallee: ["ArgumentCallee"],
   ReplayArgumentPoisonMetadata: ["ArgumentPoisonMetadata"],
   ReplayFunctionSpreadPrimitive: ["FunctionSpreadPrimitive"],
+  ReplayFunctionFinallyReturn: ["FunctionFinallyReturn"],
   ReplayDateCopy: ["DateCopy"],
   ReplayDateFieldStop: ["DateFieldStop"],
   ReplayDateFieldLog: ["DateFieldLog"],

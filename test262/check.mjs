@@ -7883,8 +7883,16 @@ const modules = [
   "Test262IntlTemporalEraInput", "Test262IntlTemporalEraConstruct", "Test262IntlTemporalEraValues",
   "Test262IntlTemporalEraEpoch", "Test262IntlTemporalEraRead", "Test262IntlTemporalEraRun",
   "Test262IntlTemporalEra", "Test262IntlTemporalEraDifference",
+  "Test262FunctionFinallyReturnControl", "Test262FunctionFinallyReturnIteration",
+  "Test262FunctionFinallyReturnTerms", "Test262FunctionFinallyReturnRules",
+  "Test262FunctionFinallyReturnInvoke", "Test262FunctionFinallyReturnObserve",
+  "Test262FunctionFinallyReturnTokens", "Test262FunctionFinallyReturnSyntax",
+  "Test262FunctionFinallyReturnRead", "Test262FunctionFinallyReturnRun",
+  "Test262FunctionFinallyReturn",
 ];
 const checks = [
+  "Test262FunctionFinallyReturnAudit", "Test262FunctionFinallyReturnOrdinary",
+  "Test262FunctionFinallyReturnWrong", "Test262FunctionFinallyReturnBoundary",
   "Test262IntlTemporalEraTests", "Test262IntlTemporalEraDifferenceTests",
   "Test262FunctionSpreadPrimitiveAudit", "Test262FunctionSpreadPrimitiveOrdinary",
   "Test262FunctionSpreadPrimitiveWrong", "Test262FunctionSpreadPrimitiveBoundary",
@@ -13590,6 +13598,7 @@ const profiles = {
   argumentCallee: { phase: "positive", template: "ArgumentCallee" },
   argumentPoisonMetadata: { phase: "positive", template: "ArgumentPoisonMetadata", includes: ["propertyHelper.js"] },
   functionSpreadPrimitive: { phase: "positive", template: "FunctionSpreadPrimitive" },
+  functionFinallyReturn: { phase: "positive", template: "FunctionFinallyReturn" },
   dateCopy: { phase: "positive", template: "DateCopy" },
   dateFieldStop: { phase: "positive", template: "DateFieldStop" },
   dateFieldLog: { phase: "positive", template: "DateFieldLog" },
@@ -16023,6 +16032,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/staging/sm/Function/return-finally.js","functionFinallyReturn"],
   ["test/staging/sm/Function/spread-iterator-primitive.js","functionSpreadPrimitive"],
   ["test/staging/sm/Function/throw-type-error.js","argumentPoisonMetadata"],
   ["test/staging/sm/Function/arguments-caller-callee.js","argumentCallee"],
@@ -17001,6 +17011,7 @@ export function route(row, profile) {
     if (profile === "argumentCallee") assert.deepEqual(row.features,[],row.path);
     if (profile === "argumentPoisonMetadata") assert.deepEqual(row.features,[],row.path);
     if (profile === "functionSpreadPrimitive") assert.deepEqual(row.features,[],row.path);
+    if (profile === "functionFinallyReturn") assert.deepEqual(row.features,[],row.path);
     if (profile === "proxyForward") assert.deepEqual(row.features,
       row.path.includes("/construct/trap-") ? ["Proxy","Reflect","Reflect.construct"] : ["Proxy"],row.path);
     if (["dateCoercion","dateArgumentLog","dateArgumentThrow","dateArgumentObject","dateArgumentBypass"].includes(profile))

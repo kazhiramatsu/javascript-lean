@@ -306,6 +306,10 @@ export function markdown(summary, series, pages) {
       "**" + format(summary.durationComponents.files) + " files** (" + format(summary.durationComponents.variants) +
       " variants) assume consistent formatting in en or es with Latin digits, one-digit hours, a colon clock separator, ungrouped small numbers and preserved list order.", "",
     ] : []),
+    ...(summary.dateTemporalEra?.files ? [
+      "**" + format(summary.dateTemporalEra.files) + " files** (" + format(summary.dateTemporalEra.variants) +
+      " variants) check the first era part or its absence for six Temporal values, both singly and in ranges.", "",
+    ] : []),
     ...(summary.dateKind?.files ? [
       "**" + format(summary.dateKind.files) + " files** (" + format(summary.dateKind.variants) +
       " variants) check mixed Temporal and numeric date ranges, including conversion order before a TypeError.", "",

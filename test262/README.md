@@ -1189,6 +1189,8 @@ The [thrower metadata proof](../lean/Test262ArgumentPoisonMetadata.lean) reads t
 
 The [spread call proof](../lean/ObjectSpreadAbort.lean) follows GetIteratorFromMethod when an iterator method returns a primitive. A TypeError occurs before the next lookup and before the target function can run. The same result holds for arbitrary receivers and continuation behavior, with six observed primitive values per mode.
 
+The [finally proof](../lean/Test262FunctionFinallyReturn.lean) relates nested try statements and labeled loops to completion records. It follows eleven replacements of the same function, observes twelve calls, and distinguishes normal cleanup preserving a return from abrupt cleanup overriding it.
+
 The [legacy Date year model](../lean/ObjectDateLegacyYear.lean) captures the time slot before argument conversion. A successful setYear overwrites a nested setTime. Abrupt conversion preserves its effects. The [year](../lean/Test262AnnexDateYear.lean) and [reentrant setter](../lean/Test262AnnexDateHook.lean) scripts require UTC. The [throwing conversions](../lean/Test262AnnexDateThrow.lean) are independent of the local time zone.
 
 The [legacy Date receiver checks](../lean/Test262AnnexDateBrand.lean) require an internal DateValue slot before any getYear or setYear operation. Each failed call produces a fresh TypeError and leaves the installed methods in place.
