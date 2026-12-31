@@ -711,6 +711,8 @@ export function compareAssignments(harness) {
     ["FunctionAnonymousBinding",6,4,"eval"],
     ["FunctionEvalWithParam",6,4,"eval"],
     ["FunctionParameterCuts",6,4,"eval"],
+    ["FunctionCapturedThis",5,4,"false"],
+    ["FunctionStrictCaller",5,4,"false"],
     ["AnnexAlias",3,3],
     ["AnnexDateYear",7,4],
     ["AnnexDateHook",4,3],
@@ -907,7 +909,7 @@ export function compareAssignments(harness) {
           legacyClock.push({id,source,valid:result});
           continue;
         }
-        if (group === "FunctionBuiltinLength" || group === "FunctionScriptLength" || group === "FunctionNameEdits" || group === "ArgumentParamShadow" || group === "ArgumentOwnAttributes" || group === "ArgumentIsolation" || group === "ArgumentIteratorFrames" || group === "ArgumentCallee" || group === "FunctionRestNames" || group === "FunctionEvalWithParam" || group === "AnnexCallTarget" || group === "FunctionEarlyEval") {
+        if (group === "FunctionBuiltinLength" || group === "FunctionScriptLength" || group === "FunctionNameEdits" || group === "ArgumentParamShadow" || group === "ArgumentOwnAttributes" || group === "ArgumentIsolation" || group === "ArgumentIteratorFrames" || group === "ArgumentCallee" || group === "FunctionRestNames" || group === "FunctionEvalWithParam" || group === "FunctionCapturedThis" || group === "AnnexCallTarget" || group === "FunctionEarlyEval") {
           cases.push([null, group + "." + id, include, source, result,"sloppy"]);
           continue;
         }

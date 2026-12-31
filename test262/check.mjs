@@ -8075,8 +8075,20 @@ const modules = [
   "Test262FunctionParameterCutsRun", "Test262FunctionParameterCuts",
   "Test262SmTypedShadowHeap", "Test262SmTypedShadowRoute", "Test262SmTypedShadowTrace",
   "Test262SmTypedShadowWalk", "Test262SmTypedShadowCopy", "Test262SmTypedShadow",
+  "Test262FunctionCapturedThisHeap", "Test262FunctionCapturedThisLookup",
+  "Test262FunctionCapturedThisTransfer", "Test262FunctionCapturedThisBlock",
+  "Test262FunctionCapturedThisTokens", "Test262FunctionCapturedThisRead",
+  "Test262FunctionCapturedThisRun", "Test262FunctionCapturedThis",
+  "Test262FunctionStrictCallerAccess", "Test262FunctionStrictCallerEvents",
+  "Test262FunctionStrictCallerTrace", "Test262FunctionStrictCallerBox",
+  "Test262FunctionStrictCallerTokens", "Test262FunctionStrictCallerRead",
+  "Test262FunctionStrictCallerRun", "Test262FunctionStrictCaller",
 ];
 const checks = [
+  "Test262FunctionStrictCallerAudit", "Test262FunctionStrictCallerOrdinary",
+  "Test262FunctionStrictCallerWrong", "Test262FunctionStrictCallerBoundary",
+  "Test262FunctionCapturedThisAudit", "Test262FunctionCapturedThisOrdinary",
+  "Test262FunctionCapturedThisWrong", "Test262FunctionCapturedThisBoundary",
   "Test262SmTypedShadowTests",
   "Test262FunctionParameterCutsAudit", "Test262FunctionParameterCutsOrdinary",
   "Test262FunctionParameterCutsWrong", "Test262FunctionParameterCutsBoundary",
@@ -13870,6 +13882,8 @@ const profiles = {
   functionAnonymousBinding: { phase: "positive", template: "FunctionAnonymousBinding" },
   functionEvalWithParam: { phase: "positive", template: "FunctionEvalWithParam" },
   functionParameterCuts: { phase: "positive", template: "FunctionParameterCuts" },
+  functionCapturedThis: { phase: "positive", template: "FunctionCapturedThis" },
+  functionStrictCaller: { phase: "positive", template: "FunctionStrictCaller" },
   dateCopy: { phase: "positive", template: "DateCopy" },
   dateFieldStop: { phase: "positive", template: "DateFieldStop" },
   dateFieldLog: { phase: "positive", template: "DateFieldLog" },
@@ -16321,6 +16335,8 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/staging/sm/Function/function-caller.js","functionStrictCaller"],
+  ["test/staging/sm/Function/10.2.1.1.6.js","functionCapturedThis"],
   ["test/staging/sm/Function/function-constructor-toString-arguments-before-parsing-params.js","functionBodyConversion"],
   ["test/staging/sm/Function/bound-non-constructable.js","functionBoundFactory"],
   ["test/staging/sm/Function/bound-length-and-name.js","functionProxyMetadata"],
@@ -17319,6 +17335,8 @@ export function route(row, profile) {
     if (profile === "functionProxyMetadata") assert.deepEqual(row.features,[],row.path);
     if (profile === "functionBoundFactory") assert.deepEqual(row.features,[],row.path);
     if (profile === "functionBodyConversion") assert.deepEqual(row.features,[],row.path);
+    if (profile === "functionCapturedThis") assert.deepEqual(row.features,[],row.path);
+    if (profile === "functionStrictCaller") assert.deepEqual(row.features,[],row.path);
     if (profile === "proxyForward") assert.deepEqual(row.features,
       row.path.includes("/construct/trap-") ? ["Proxy","Reflect","Reflect.construct"] : ["Proxy"],row.path);
     if (["dateCoercion","dateArgumentLog","dateArgumentThrow","dateArgumentObject","dateArgumentBypass"].includes(profile))
@@ -17387,7 +17405,7 @@ export function route(row, profile) {
         ? [] : profile === "regExpForeignStatic" && row.path.includes("/escape/") ? ["RegExp.escape","cross-realm"] : patternFeatures.get(profile);
       assert.deepEqual(row.features,features,row.path);
       assert.deepEqual(row.modes,["sloppy","strict"],row.path);
-    } else if (profile === "functionBuiltinLength" || profile === "functionScriptLength" || profile === "functionNameEdits" || profile === "argumentParamShadow" || profile === "argumentOwnAttributes" || profile === "argumentCallee" || profile === "functionEvalWithParam" || profile === "stringReplaceThis" || profile === "yieldWith") {
+    } else if (profile === "functionBuiltinLength" || profile === "functionScriptLength" || profile === "functionNameEdits" || profile === "argumentParamShadow" || profile === "argumentOwnAttributes" || profile === "argumentCallee" || profile === "functionEvalWithParam" || profile === "functionCapturedThis" || profile === "stringReplaceThis" || profile === "yieldWith") {
       assert.deepEqual(row.flags,["noStrict"],row.path);
       assert.deepEqual(row.modes,["sloppy"],row.path);
     } else if (profile === "descriptorSymbol") {

@@ -26,6 +26,8 @@ import Test262FunctionBodyConversion
 import Test262FunctionAnonymousBinding
 import Test262FunctionEvalWithParam
 import Test262FunctionParameterCuts
+import Test262FunctionCapturedThis
+import Test262FunctionStrictCaller
 import Test262DescriptorSetter
 import Test262DescriptorSymbol
 import Test262DescriptorCapture
@@ -240,6 +242,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := FunctionParameterCuts.lexAll body | none
     let p ← FunctionParameterCuts.parse ts
     guard (FunctionParameterCuts.check p)
+    return kind
+  | ["functionCapturedThis"] => do
+    guard (headerOK header)
+    let .ok ts := FunctionCapturedThis.lexAll body | none
+    let p ← FunctionCapturedThis.parse ts
+    guard (FunctionCapturedThis.check p)
+    return kind
+  | ["functionStrictCaller"] => do
+    guard (headerOK header)
+    let .ok ts := FunctionStrictCaller.lexAll body | none
+    let p ← FunctionStrictCaller.parse ts
+    guard (FunctionStrictCaller.check p)
     return kind
   | ["descriptorSetter"] => do
     guard (headerOK header)

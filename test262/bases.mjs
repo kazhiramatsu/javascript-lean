@@ -2361,6 +2361,8 @@ const groups = {
   ReplayFunctionAnonymousBinding: ["FunctionAnonymousBinding"],
   ReplayFunctionEvalWithParam: ["FunctionEvalWithParam"],
   ReplayFunctionParameterCuts: ["FunctionParameterCuts"],
+  ReplayFunctionCapturedThis: ["FunctionCapturedThis"],
+  ReplayFunctionStrictCaller: ["FunctionStrictCaller"],
   ReplayDateCopy: ["DateCopy"],
   ReplayDateFieldStop: ["DateFieldStop"],
   ReplayDateFieldLog: ["DateFieldLog"],

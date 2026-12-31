@@ -1230,6 +1230,10 @@ The [parameter initializer eval proof](../lean/Test262FunctionEvalWithParam.lean
 
 The [dynamic parameter boundary checks](../lean/Test262FunctionParameterCuts.lean) compare five complete direct eval declarations with their Function constructor counterparts. The expected SyntaxErrors include a line comment that changes the body boundary.
 
+The [captured receiver proof](../lean/Test262FunctionCapturedThis.lean) handles closure lookup across a with environment and arbitrary enclosing declaration records in a sloppy script.
+
+The [strict caller proof](../lean/Test262FunctionStrictCaller.lean) derives the access trace and TypeError for both shared and distinct throwing accessors.
+
 The [legacy Date year model](../lean/ObjectDateLegacyYear.lean) captures the time slot before argument conversion. A successful setYear overwrites a nested setTime. Abrupt conversion preserves its effects. The [year](../lean/Test262AnnexDateYear.lean) and [reentrant setter](../lean/Test262AnnexDateHook.lean) scripts require UTC. The [throwing conversions](../lean/Test262AnnexDateThrow.lean) are independent of the local time zone.
 
 The [legacy Date receiver checks](../lean/Test262AnnexDateBrand.lean) require an internal DateValue slot before any getYear or setYear operation. Each failed call produces a fresh TypeError and leaves the installed methods in place.

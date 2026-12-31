@@ -56859,5 +56859,11 @@
   ],
   "smTypedShadow": [
     "test/staging/sm/TypedArray/iterator.js"
+  ],
+  "functionCapturedThis": [
+    "test/staging/sm/Function/10.2.1.1.6.js"
+  ],
+  "functionStrictCaller": [
+    "test/staging/sm/Function/function-caller.js"
   ]
 }
