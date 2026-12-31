@@ -1251,6 +1251,8 @@ The [for-in function name proof](../lean/Test262FunctionNameFor.lean) checks ten
 
 The [binding name proof](../lean/Test262FunctionNameBinding.lean) evaluates five default binding templates over ten expressions. It derives inferred and explicit function names through destructuring and checks the order of fifty direct eval inputs in each mode.
 
+The [assignment name proof](../lean/Test262FunctionNameAssignment.lean) checks eight eval templates with ten different function expressions. It tracks name inference through assignments, including with-environment lookup and ignored sloppy writes to an inner name. The engine checks the seventy generated sources and 190 comparisons in execution order.
+
 The [legacy Date year model](../lean/ObjectDateLegacyYear.lean) captures the time slot before argument conversion. A successful setYear overwrites a nested setTime. Abrupt conversion preserves its effects. The [year](../lean/Test262AnnexDateYear.lean) and [reentrant setter](../lean/Test262AnnexDateHook.lean) scripts require UTC. The [throwing conversions](../lean/Test262AnnexDateThrow.lean) are independent of the local time zone.
 
 The [legacy Date receiver checks](../lean/Test262AnnexDateBrand.lean) require an internal DateValue slot before any getYear or setYear operation. Each failed call produces a fresh TypeError and leaves the installed methods in place.
@@ -1344,6 +1346,8 @@ The [duration overflow proofs](../lean/Test262TemporalDurationExcess.lean) separ
 The [exact duration sum proofs](../lean/Test262TemporalDurationExactSum.lean) evaluate both duration literals and the independent BigInt reference expression. They establish exact binary64 conversions, all ten result fields and preservation of both inputs across addition and subtraction. The engine trace checks field access order, receiver identity, fresh results and the value of the BigInt binding.
 
 The [rounded duration sum proofs](../lean/Test262TemporalDurationRoundedSum.lean) show a loss of precision at two successive microsecond boundaries. The getter, string conversion, second arithmetic operation and comparison all consume the first stored value. The second result has distinct identity and the same ten slots. The observer uses BigInt to check both precision losses and traces the field reads on each input.
+
+The [calendar unit exclusion proofs](../lean/Test262TemporalCalendarSum.lean) preserve every constructor binding and distinguish the receiver, a branded argument, a property bag and an ISO string. Each input is valid on its own. A nonzero year, month or week rules out a time-only sum. The observer checks all twelve fresh RangeErrors in order per arithmetic method and mode.
 
 The [precision option proofs](../lean/Test262TemporalPrecisionCall.lean) cover `since` and `until` for six ISO or UTC families. They distinguish omitted and undefined options from literals and arrow functions. [Increment validation](../lean/ObjectTemporalPrecisionStep.lean) truncates the binary64 value before checking divisibility. Calendar units with an increment of one use the calendar difference model. Larger increments use an exact scale or a short sequence of whole months. Each comparison runs on the heap returned by the preceding one. In a separate realm, [the observer](temporal-precision.mjs) records fresh duration identities, option shapes and the asserted fields.
 

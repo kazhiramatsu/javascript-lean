@@ -56981,5 +56981,12 @@
   ],
   "smTypedRelative": [
     "test/staging/sm/TypedArray/at.js"
+  ],
+  "functionNameAssignment": [
+    "test/staging/sm/Function/function-name-assignment.js"
+  ],
+  "temporalCalendarSum": [
+    "test/built-ins/Temporal/Duration/prototype/add/no-calendar-units.js",
+    "test/built-ins/Temporal/Duration/prototype/subtract/no-calendar-units.js"
   ]
 }
