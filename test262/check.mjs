@@ -193,6 +193,7 @@ import { instantInputSite } from "./temporal-instant-input.mjs";
 import { instantBoundsSite } from "./temporal-instant-bounds.mjs";
 import { replicaSite } from "./temporal-replica.mjs";
 import { factoryDefaultsSite } from "./temporal-factory-defaults.mjs";
+import { earlyFieldsSite } from "./temporal-early-fields.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -7814,8 +7815,11 @@ const modules = [
   "Test262IntlDayPeriodCollect", "Test262IntlDayPeriodRead", "Test262IntlDayPeriodRun",
   "Test262IntlDayPeriod",
   "Test262SmTypedAccessorRealm", "Test262SmTypedAccessorCall", "Test262SmTypedAccessor",
+  "Test262TemporalEarlyFieldsRead", "Test262TemporalEarlyFieldsFailure",
+  "Test262TemporalEarlyFieldsRun", "Test262TemporalEarlyFields",
 ];
 const checks = [
+  "Test262TemporalEarlyFieldsTests",
   "Test262SmTypedAccessorTests",
   "Test262IntlDayPeriodTests",
   "Test262TemporalFactoryDefaultsTests",
@@ -12464,6 +12468,7 @@ const profiles = {
   temporalReplica: { phase: "positive", template: "TemporalReplica" },
   temporalFactoryDefaultsHelper: { phase: "positive", template: "TemporalFactoryDefaultsHelper", includes: ["temporalHelpers.js"] },
   temporalFactoryDefaults: { phase: "positive", template: "TemporalFactoryDefaults" },
+  temporalEarlyFields: { phase: "positive", template: "TemporalEarlyFields" },
   temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
   temporalPrecisionCompare: { phase: "positive", template: "TemporalPrecisionCompare", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
@@ -20831,6 +20836,7 @@ export function selectorFor(kind) {
   if (kind === "temporalInstantBounds") return "test262/SuggestInstant.lean";
   if (kind === "temporalReplica" || kind === "temporalReplicaHelper") return "test262/SuggestInstant.lean";
   if (kind === "temporalFactoryDefaults" || kind === "temporalFactoryDefaultsHelper") return "test262/SuggestInstant.lean";
+  if (kind === "temporalEarlyFields") return "test262/SuggestInstant.lean";
   if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPrecisionCompare" || kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
@@ -24194,6 +24200,12 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     }
     if (factoryDefaultsSite(row.path)) {
       const {profile} = factoryDefaultsSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (earlyFieldsSite(row.path)) {
+      const {profile} = earlyFieldsSite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;
