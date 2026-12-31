@@ -1192,6 +1192,8 @@ The [spread call proof](../lean/ObjectSpreadAbort.lean) follows GetIteratorFromM
 
 The [finally proof](../lean/Test262FunctionFinallyReturn.lean) relates nested try statements and labeled loops to completion records. It follows eleven replacements of the same function, observes twelve calls, and distinguishes normal cleanup preserving a return from abrupt cleanup overriding it.
 
+The [rest parameter name proof](../lean/Test262FunctionRestNames.lean) derives the six generated sources and the early errors for strict direct eval. The observer leaves eval in place and verifies the nine call results and the six caught SyntaxErrors in the original realm. The source and harness digests gate string compilation.
+
 The [legacy Date year model](../lean/ObjectDateLegacyYear.lean) captures the time slot before argument conversion. A successful setYear overwrites a nested setTime. Abrupt conversion preserves its effects. The [year](../lean/Test262AnnexDateYear.lean) and [reentrant setter](../lean/Test262AnnexDateHook.lean) scripts require UTC. The [throwing conversions](../lean/Test262AnnexDateThrow.lean) are independent of the local time zone.
 
 The [legacy Date receiver checks](../lean/Test262AnnexDateBrand.lean) require an internal DateValue slot before any getYear or setYear operation. Each failed call produces a fresh TypeError and leaves the installed methods in place.

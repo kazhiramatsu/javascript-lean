@@ -7903,8 +7903,16 @@ const modules = [
   "Test262TemporalRelativeTypeObject", "Test262TemporalRelativeTypeCondition",
   "Test262TemporalRelativeTypeRows", "Test262TemporalRelativeTypeRead",
   "Test262TemporalRelativeTypeRun", "Test262TemporalRelativeType",
+  "Test262FunctionRestNamesNames", "Test262FunctionRestNamesNumber", "Test262FunctionRestNamesArray",
+  "Test262FunctionRestNamesStringify", "Test262FunctionRestNamesConcat",
+  "Test262FunctionRestNamesInvoke", "Test262FunctionRestNamesEvalPlan",
+  "Test262FunctionRestNamesRequests", "Test262FunctionRestNamesTokens",
+  "Test262FunctionRestNamesTemplate", "Test262FunctionRestNamesCalls",
+  "Test262FunctionRestNamesRead", "Test262FunctionRestNamesRun", "Test262FunctionRestNames",
 ];
 const checks = [
+  "Test262FunctionRestNamesAudit", "Test262FunctionRestNamesOrdinary",
+  "Test262FunctionRestNamesWrong", "Test262FunctionRestNamesBoundary",
   "Test262TemporalRelativeTypeTests",
   "Test262IntlTemporalOverlapTests", "Test262IntlTemporalOverlapWitness",
   "Test262SmTypedAcrossTests",
@@ -13619,6 +13627,7 @@ const profiles = {
   argumentPoisonMetadata: { phase: "positive", template: "ArgumentPoisonMetadata", includes: ["propertyHelper.js"] },
   functionSpreadPrimitive: { phase: "positive", template: "FunctionSpreadPrimitive" },
   functionFinallyReturn: { phase: "positive", template: "FunctionFinallyReturn" },
+  functionRestNames: { phase: "positive", template: "FunctionRestNames" },
   dateCopy: { phase: "positive", template: "DateCopy" },
   dateFieldStop: { phase: "positive", template: "DateFieldStop" },
   dateFieldLog: { phase: "positive", template: "DateFieldLog" },
@@ -21192,6 +21201,7 @@ export function selectorFor(kind) {
   if (kind === "functionProxyThrow" || kind === "functionProxyThrowRealm") return "test262/SuggestSm.lean";
   if (kind === "argumentIsolation") return "test262/SuggestIntegrity.lean";
   if (kind === "argumentIteratorFrames") return "test262/SuggestIntegrity.lean";
+  if (kind === "functionRestNames") return "test262/SuggestIntegrity.lean";
   if (kind === "functionEarlyEval" || kind === "functionEarlyEvalSloppy") return "test262/SuggestSm.lean";
   if (kind === "smSuperProxyChain") return "test262/SuggestSm.lean";
   if (kind === "smClassMembers") return "test262/SuggestSm.lean";
