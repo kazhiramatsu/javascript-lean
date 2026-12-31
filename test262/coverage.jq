@@ -1227,6 +1227,7 @@ def classesAndIterators:
   and .profiles.temporalSubsecondShiftPlain.files >= 4 and .profiles.temporalSubsecondShiftPlain.variants == 2 * .profiles.temporalSubsecondShiftPlain.files
   and .profiles.temporalDurationExcess.files >= 6 and .profiles.temporalDurationExcess.variants == 2 * .profiles.temporalDurationExcess.files
   and .profiles.temporalDurationExactSum.files >= 6 and .profiles.temporalDurationExactSum.variants == 2 * .profiles.temporalDurationExactSum.files
+  and .profiles.temporalDurationRoundedSum.files >= 2 and .profiles.temporalDurationRoundedSum.variants == 2 * .profiles.temporalDurationRoundedSum.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
   and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
   and .profiles.temporalPrecisionHelper.files >= 111 and .profiles.temporalPrecisionHelper.variants == 2 * .profiles.temporalPrecisionHelper.files
@@ -1816,6 +1817,7 @@ def regularExpressionsAndScopes:
   and .profiles.smTypedWalk.files >= 3 and .profiles.smTypedWalk.variants == 2 * .profiles.smTypedWalk.files
   and .profiles.smTypedEnd.files >= 1 and .profiles.smTypedEnd.variants == 2 * .profiles.smTypedEnd.files
   and .profiles.smTypedIncludes.files >= 1 and .profiles.smTypedIncludes.variants == 2 * .profiles.smTypedIncludes.files
+  and .profiles.smTypedFind.files >= 2 and .profiles.smTypedFind.variants == 2 * .profiles.smTypedFind.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
