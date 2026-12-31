@@ -102,6 +102,44 @@ def parse (ts : Tokens) : Option Program := do
   let [] ← take [.rc] t | none
   pure ⟨arity,xs,q::qs,other,last,msg⟩
 
+/-- Check two adjacent queries at a time under the ordinary kernel memory limit. -/
+def pairs : Nat → List Query → List Query
+  | 0,qs => qs
+  | n+1,qs => (pairs n qs).drop 2
+
+def pairAt (p : Program) (n : Nat) :=
+  ((pairs n p.calls).take 2).all (checkQuery p.input)
+
+def setup (p : Program) :=
+  decide (p.arity = entry.arity ∧ p.calls.length = 10) && SmTypedWalk.checkInput p.input
+
+theorem prependPair {f : Query → Bool} {qs : List Query}
+    (front : (qs.take 2).all f = true) (back : (qs.drop 2).all f = true) :
+    qs.all f = true := by
+  cases qs with
+  | nil => rfl
+  | cons q qs =>
+    cases qs with
+    | nil => exact front
+    | cons r rest =>
+      change (f q && (f r && true)) = true at front
+      change rest.all f = true at back
+      change (f q && (f r && rest.all f)) = true
+      rw [back]
+      exact front
+
+theorem assembled {p : Program}
+    (shape : setup p = true) (q0 : pairAt p 0 = true) (q1 : pairAt p 1 = true)
+    (q2 : pairAt p 2 = true) (q3 : pairAt p 3 = true) (q4 : pairAt p 4 = true)
+    (tail : pairs 5 p.calls = []) (other : checkQuery p.input p.across = true)
+    (last : checkQuery p.input p.last = true) : approved p = true := by
+  have endOfList : (pairs 5 p.calls).all (checkQuery p.input) = true := by rw [tail]; rfl
+  have all : p.calls.all (checkQuery p.input) = true :=
+    prependPair q0 (prependPair q1 (prependPair q2 (prependPair q3 (prependPair q4 endOfList))))
+  change (((setup p && p.calls.all (checkQuery p.input)) && _) && _) = true
+  rw [shape,all,other,last]
+  rfl
+
 def Pass (strict : Bool) (source : String) :=
   ∃ ts p, LexedWith lex strict source ts ∧ parse ts = some p ∧ Runs p
 
