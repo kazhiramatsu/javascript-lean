@@ -57021,5 +57021,8 @@
   ],
   "intlLunarMonth": [
     "test/intl402/DateTimeFormat/prototype/formatToParts/lunisolar-leap-months.js"
+  ],
+  "smTypedLocate": [
+    "test/staging/sm/TypedArray/indexOf-and-lastIndexOf.js"
   ]
 }

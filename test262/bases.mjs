@@ -856,6 +856,7 @@ const groups = {
   ReplaySmTypedFind: ["SmTypedFind"],
   ReplaySmTypedRelative: ["SmTypedRelative"],
   ReplaySmTypedReverse: ["SmTypedReverse"],
+  ReplaySmTypedLocate: ["SmTypedLocate"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],
