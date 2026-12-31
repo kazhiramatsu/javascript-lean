@@ -112,6 +112,7 @@ import Test262SmTypedBuffer
 import Test262SmTypedCoerce
 import Test262SmTypedFill
 import Test262SmTypedReplace
+import Test262SmTypedSet
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -862,6 +863,20 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := SmTypedReplace.lex body | none
     let p ← SmTypedReplace.parse ts
     guard (SmTypedReplace.approved p)
+    return kind
+  | ["smTypedSet"] => do
+    guard (headerOK header)
+    let .ok ts := SmTypedSet.lex body | none
+    let p ← SmTypedSet.parse ts
+    guard (p.needsDetach == false)
+    guard (SmTypedSet.approved p)
+    return kind
+  | ["smTypedSetDetach"] => do
+    guard (headerOK header)
+    let .ok ts := SmTypedSet.lex body | none
+    let p ← SmTypedSet.parse ts
+    guard (p.needsDetach == true)
+    guard (SmTypedSet.approved p)
     return kind
   | _ => none
 

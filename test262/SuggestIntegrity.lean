@@ -1,6 +1,7 @@
 import Test262DescriptorDiagnostic
 import Test262FunctionProtoFields
 import Test262FunctionBuiltinLength
+import Test262FunctionScriptLength
 import Test262DescriptorSetter
 import Test262DescriptorSymbol
 import Test262DescriptorCapture
@@ -65,6 +66,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := FunctionBuiltinLength.lexAll body | none
     let p ← FunctionBuiltinLength.parse ts
     guard (FunctionBuiltinLength.check p)
+    return kind
+  | ["functionScriptLength"] => do
+    guard (headerOK header)
+    let .ok ts := FunctionScriptLength.lexAll body | none
+    let p ← FunctionScriptLength.parse ts
+    guard (FunctionScriptLength.check p)
     return kind
   | ["descriptorSetter"] => do
     guard (headerOK header)
