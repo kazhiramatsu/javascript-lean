@@ -379,6 +379,7 @@ const groups = {
   ReplayIntlNamedZone: ["IntlNamedZone","IntlNamedZoneDifference","IntlNamedZoneAlias"],
   ReplayIntlCalendarChoice: ["IntlCalendarChoice","IntlCalendarFuture","IntlCalendarOverride","IntlCalendarFallback","IntlCalendarExtra"],
   ReplayIntlDateSystems: ["IntlDateSystems","IntlDateSystemsCasing"],
+  ReplayIntlHourCycle: ["IntlHourCycle","IntlHourTime","IntlHourDate","IntlHourLocale","IntlHourHelper","IntlHourDefault"],
   ReplayIntl: ["IntlBound", "IntlBuiltinHelper", "IntlParent", "IntlBuiltin", "IntlBrand", "IntlGetter", "IntlSurface", "IntlProperty"],
   ReplayTemporalNow: ["TemporalClock", "TemporalRegion", "TemporalOverride", "TemporalZoneWrong", "TemporalZone", "TemporalNow"],
   ReplayTemporalDay: ["TemporalDay"],
