@@ -81,6 +81,7 @@ import { intlFormatSite, intlFormatMetadata } from "./intl-format.mjs";
 import { intlBigDecimalSite, intlBigDecimalMetadata } from "./intl-big-decimal.mjs";
 import { intlStyleDigitsSite, intlStyleDigitsMetadata } from "./intl-style-digits.mjs";
 import { intlModeAbruptSite, intlModeAbruptMetadata } from "./intl-mode-abrupt.mjs";
+import { intlDateSystemsSite, intlDateSystemsMetadata } from "./intl-date-systems.mjs";
 import { intlSystemChoiceSite, intlSystemChoiceMetadata } from "./intl-system-choice.mjs";
 import { intlSystemDigitsSite, intlSystemDigitsMetadata } from "./intl-system-digits.mjs";
 import { intlRoundInputSite, intlRoundInputMetadata } from "./intl-round-input.mjs";
@@ -518,6 +519,7 @@ const measuredProfiles = [
   [intlBigDecimalSite, ["intlBigDecimal"], intlBigDecimalMetadata, "bigDecimalAgreement"],
   [intlStyleDigitsSite, ["intlStyleDigits"], intlStyleDigitsMetadata, "numberStyleDigits"],
   [intlModeAbruptSite, ["intlModeAbrupt"], intlModeAbruptMetadata, "roundingModeErrors"],
+  [intlDateSystemsSite, ["intlDateSystems","intlDateSystemsCasing"], intlDateSystemsMetadata, "dateSystems"],
   [intlSystemChoiceSite, ["intlSystemChoice","intlSystemChoiceIncludes"], intlSystemChoiceMetadata, "systemChoice"],
   [intlSystemDigitsSite, ["intlSystemDigits"], intlSystemDigitsMetadata, "systemDigits"],
   [intlRoundInputSite, ["intlRoundInput"], intlRoundInputMetadata, "roundInput"],
