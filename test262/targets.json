@@ -56825,5 +56825,16 @@
   ],
   "smTypedOffset": [
     "test/staging/sm/TypedArray/sort_byteoffset.js"
+  ],
+  "temporalBinaryDuration": [
+    "test/built-ins/Temporal/Duration/compare/argument-duration-precision-exact-numerical-values.js",
+    "test/built-ins/Temporal/Duration/from/argument-duration-precision-exact-numerical-values.js",
+    "test/built-ins/Temporal/Duration/prototype/add/argument-duration-precision-exact-numerical-values.js",
+    "test/built-ins/Temporal/Duration/prototype/subtract/argument-duration-precision-exact-numerical-values.js",
+    "test/built-ins/Temporal/PlainTime/prototype/add/argument-duration-precision-exact-numerical-values.js",
+    "test/built-ins/Temporal/PlainTime/prototype/subtract/argument-duration-precision-exact-numerical-values.js"
+  ],
+  "intlTemporalLongDay": [
+    "test/intl402/DateTimeFormat/prototype/format/temporal-objects-format-weekday-long.js"
   ]
 }

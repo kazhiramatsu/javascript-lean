@@ -25,6 +25,7 @@ import { intlTemporalArabicDifferenceSite, intlTemporalArabicDifferenceMetadata,
   observeIntlTemporalArabicDifference } from "./intl-temporal-arabic-difference.mjs";
 import { intlTemporalStyleSite, intlTemporalStyleMetadata, observeIntlTemporalStyle } from "./intl-temporal-style.mjs";
 import { intlTemporalZoneSite, intlTemporalZoneMetadata, observeIntlTemporalZone } from "./intl-temporal-zone.mjs";
+import { intlTemporalLongDaySite, intlTemporalLongDayMetadata, observeIntlTemporalLongDay } from "./intl-temporal-longday.mjs";
 import { intlDateKindSite, intlDateKindMetadata, intlDateKindCount,
   preflightIntlDateKind, traceIntlDateKind } from "./intl-date-kind.mjs";
 import { intlDateZonedSite, intlDateZonedMetadata,
@@ -173,6 +174,7 @@ import { relativeTypeSite, observeRelativeType } from "./temporal-relative-type.
 import { anchorRequiredSite, observeAnchorRequired } from "./temporal-anchor-required.mjs";
 import { durationOrderSite, observeDurationOrder } from "./temporal-duration-order.mjs";
 import { calendarOrderSite, observeCalendarOrder } from "./temporal-calendar-order.mjs";
+import { binaryDurationSite, observeBinaryDuration } from "./temporal-binary-duration.mjs";
 import { precisionSite, observePrecision } from "./temporal-precision.mjs";
 import { durationOperandSite, observeDurationOperand } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite, observeFractionalFields } from "./temporal-fractional-fields.mjs";
@@ -211,6 +213,7 @@ const profiles = {
   intlTemporalStyle: [],
   intlTemporalZone: [],
   intlTemporalZoneParts: ["deepEqual.js"],
+  intlTemporalLongDay: [],
   intlDateKind: [],
   intlDurationTemporal: [],
   intlDurationTemporalParts: [],
@@ -368,6 +371,7 @@ const profiles = {
   temporalAnchorRequired: [],
   temporalDurationOrder: [],
   temporalCalendarOrder: [],
+  temporalBinaryDuration: [],
   temporalPrecision: [],
   temporalPrecisionHelper: ["temporalHelpers.js"],
   temporalPrecisionCompare: ["compareArray.js","temporalHelpers.js"],
@@ -446,6 +450,7 @@ export function temporalMetadata(row,profile) {
     return intlTemporalArabicDifferenceMetadata(row,profile);
   if (profile === "intlTemporalStyle" || intlTemporalStyleSite(path)) return intlTemporalStyleMetadata(row,profile);
   if (profile === "intlTemporalZone" || profile === "intlTemporalZoneParts" || intlTemporalZoneSite(path)) return intlTemporalZoneMetadata(row,profile);
+  if (profile === "intlTemporalLongDay" || intlTemporalLongDaySite(path)) return intlTemporalLongDayMetadata(row,profile);
   if (profile === "intlDateKind" || intlDateKindSite(path))
     return intlDateKindMetadata(row,profile);
   if (profile === "intlDurationTemporal" || profile === "intlDurationTemporalParts" || intlDurationTemporalSite(path))
@@ -940,6 +945,10 @@ export function temporalMetadata(row,profile) {
     const site = calendarOrderSite(path);
     assert.equal(site?.profile,profile,path);
     assert.deepEqual(row.features,site.features,path);
+  } else if (binaryDurationSite(path) || profile === "temporalBinaryDuration") {
+    const site = binaryDurationSite(path);
+    assert.equal(site?.profile,profile,path);
+    assert.deepEqual(row.features,site.features,path);
   } else if (precisionSite(path) || profile === "temporalPrecisionCompare" || profile === "temporalPrecision" || profile === "temporalPrecisionHelper") {
     const site = precisionSite(path);
     assert.equal(site?.profile,profile,path);
@@ -1353,6 +1362,9 @@ if (process.argv[1] === entry) {
         } else if (intlTemporalZoneSite(row.path)) {
           assert.equal(script.runInContext(ctx,{timeout:3000}),undefined,row.path);
           assert.equal(observeIntlTemporalZone(row,script,initialized(row)),row.path.includes("/formatRange")?5:7,row.path);
+        } else if (intlTemporalLongDaySite(row.path)) {
+          assert.equal(script.runInContext(ctx,{timeout:3000}),undefined,row.path);
+          assert.equal(observeIntlTemporalLongDay(row,script,initialized(row)),3,row.path);
         } else if (intlDateKindSite(row.path)) {
           assert.equal(preflightIntlDateKind(ctx,row.path),true,row.path);
           assert.equal(script.runInContext(ctx,{timeout:3000}),undefined,row.path);
@@ -1526,6 +1538,7 @@ if (process.argv[1] === entry) {
           if (item.profile === "temporalAnchorRequired") observeAnchorRequired(row,script,initialized(row));
           if (item.profile === "temporalDurationOrder") observeDurationOrder(row,script,initialized(row));
           if (item.profile === "temporalCalendarOrder") observeCalendarOrder(row,script,initialized(row));
+          if (item.profile === "temporalBinaryDuration") observeBinaryDuration(row,script,initialized(row));
           if (item.profile === "temporalUnitOrder") observeUnitOrder(row,script,initialized(row));
           if (["temporalPrecision","temporalPrecisionHelper","temporalPrecisionCompare"].includes(item.profile))
             observePrecision(row,script,initialized(row));
