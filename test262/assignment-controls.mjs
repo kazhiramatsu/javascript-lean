@@ -704,6 +704,7 @@ export function compareAssignments(harness) {
     ["FunctionLiteralClosure",7,5,"false"],
     ["FunctionQueuedSearch",3,3,"false"],
     ["FunctionMembership",8,7,"false"],
+    ["FunctionMembershipLoops",6,8,"false"],
     ["AnnexAlias",3,3],
     ["AnnexDateYear",7,4],
     ["AnnexDateHook",4,3],

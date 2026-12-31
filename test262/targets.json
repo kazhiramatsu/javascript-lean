@@ -56792,5 +56792,8 @@
     "test/built-ins/Temporal/Duration/compare/calendar-possibly-required.js",
     "test/built-ins/Temporal/Duration/compare/relativeto-month.js",
     "test/built-ins/Temporal/Duration/compare/relativeto-year.js"
+  ],
+  "functionMembershipLoops": [
+    "test/staging/sm/Function/has-instance-jitted.js"
   ]
 }

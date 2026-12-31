@@ -2343,6 +2343,7 @@ const groups = {
   ReplayFunctionLiteralClosure: ["FunctionLiteralClosure"],
   ReplayFunctionQueuedSearch: ["FunctionQueuedSearch"],
   ReplayFunctionMembership: ["FunctionMembership"],
+  ReplayFunctionMembershipLoops: ["FunctionMembershipLoops"],
   ReplayDateCopy: ["DateCopy"],
   ReplayDateFieldStop: ["DateFieldStop"],
   ReplayDateFieldLog: ["DateFieldLog"],
