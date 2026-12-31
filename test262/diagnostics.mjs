@@ -58,6 +58,7 @@ import { observeArrayReserve, validateArrayReserve } from "./array-reserve.mjs";
 import { observeArrayHigh, validateArrayHigh } from "./array-high.mjs";
 import { observeIntlDurationPower, validateIntlDurationPower } from "./intl-duration-power.mjs";
 import { runSmInnerCaller, validateSmInnerCaller } from "./sm-inner-caller.mjs";
+import { intlNamedZoneMetadata, observeZoneFailure } from "./intl-named-zone.mjs";
 import { observeIntlNumberLimits, intlNumberLimitsMetadata } from "./intl-number-limits-difference.mjs";
 import { observeSmTypedStable, validateSmTypedStable } from "./sm-typed-stable.mjs";
 import { observeSmTypedPower, validateSmTypedPower } from "./sm-typed-power.mjs";
@@ -127,6 +128,7 @@ export const diagnosticTemplates = Object.freeze({
   intlTemporalLimitDifference: "IntlTemporalLimit",
   intlTemporalWeekdayDifference: "IntlTemporalWeekday",
   intlTemporalArabicDifference: "IntlTemporalArabic",
+  intlNamedZoneAlias: "IntlNamedZoneAlias",
   intlCatalogEra: "IntlCatalogEra",
   intlDurationPower: "IntlDurationPower",
   stringReplaceMath: "StringReplaceMath",
@@ -260,6 +262,7 @@ export function diagnosticReason(profile) {
   if (profile === "intlTemporalLimitDifference") return "Proposal difference";
   if (profile === "intlTemporalWeekdayDifference") return "Proposal difference";
   if (profile === "intlTemporalArabicDifference") return "Proposal difference";
+  if (profile === "intlNamedZoneAlias") return "Proposal difference";
   if (profile === "intlMissing") return "Host assumption";
   if (profile === "dateClockPair") return "Host assumption";
   if (profile === "bufferLimit") return "Host assumption";
@@ -338,6 +341,7 @@ export function validateDiagnostic(row, profile) {
     return;
   }
   if (profile === "smInnerCaller") return validateSmInnerCaller(row,profile);
+  if (profile === "intlNamedZoneAlias") return intlNamedZoneMetadata(row,profile);
   if (profile === "intlNumberLimits") return intlNumberLimitsMetadata(row,profile);
   if (profile === "smTypedStable") return validateSmTypedStable(row,profile);
   if (profile === "smTypedPower") return validateSmTypedPower(row,profile);
@@ -442,6 +446,7 @@ const promiseOrEdition = c =>
   c.profile !== "intlTemporalLimitDifference" &&
   c.profile !== "intlTemporalWeekdayDifference" &&
   c.profile !== "intlTemporalArabicDifference" &&
+  c.profile !== "intlNamedZoneAlias" &&
   c.profile !== "intlCatalogEra" &&
   c.profile !== "intlDurationPower" &&
   c.profile !== "intlNumberLimits" &&
@@ -545,6 +550,7 @@ export function observeDiagnosticSelection(all,harness) {
     + all.filter(c=>c.profile === "intlRelativePhrases").reduce((n,c)=>
         n + c.row.modes.reduce((m,mode)=>m+observeRelativePhrases(c.row,c.source,harness,mode),0),0)
     + all.filter(c=>c.profile === "intlDurationPower").reduce((n,c)=>n+observeIntlDurationPower(c,harness),0)
+    + all.filter(c=>c.profile === "intlNamedZoneAlias").reduce((n,c)=>n+observeZoneFailure(c.row,c.source,harness),0)
     + all.filter(c=>c.profile === "intlNumberLimits").reduce((n,c)=>
         n + c.row.modes.reduce((m,mode)=>m+observeIntlNumberLimits(c.row,c.source,harness,mode),0),0)
     + all.filter(c=>c.profile === "smTypedStable").reduce((n,c)=>n+observeSmTypedStable(c,harness),0)

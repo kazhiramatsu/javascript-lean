@@ -2003,6 +2003,15 @@
       "files": [
         "test/staging/sm/TypedArray/seal-and-freeze.js"
       ]
+    },
+    {
+      "profile": "intlNamedZoneDifference",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "files": [
+        "test/intl402/DateTimeFormat/timezone-legacy-non-iana.js"
+      ]
     }
   ],
   "noDiagnostic": [

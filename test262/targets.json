@@ -55055,6 +55055,7 @@
   "intlLocaleNumeralsDifference": [],
   "intlLocaleVariants": [],
   "intlLocaleVariantsFull": [],
+  "intlNamedZoneDifference": [],
   "intlDurationSplit": [],
   "smStrictFormals": [
     "test/staging/sm/strict/13.1.js",
@@ -56848,5 +56849,9 @@
   ],
   "functionEvalWithParam": [
     "test/staging/sm/Function/implicit-this-in-parameter-expression.js"
+  ],
+  "intlNamedZone": [
+    "test/intl402/DateTimeFormat/timezone-invalid.js",
+    "test/intl402/DateTimeFormat/timezone-utc.js"
   ]
 }

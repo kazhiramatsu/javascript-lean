@@ -374,6 +374,7 @@ const groups = {
   ReplayIntlTemporalStyle: ["IntlTemporalStyle"],
   ReplayIntlTemporalZone: ["IntlTemporalZone","IntlTemporalZoneParts"],
   ReplayIntlTemporalLongDay: ["IntlTemporalLongDay"],
+  ReplayIntlNamedZone: ["IntlNamedZone","IntlNamedZoneDifference","IntlNamedZoneAlias"],
   ReplayIntl: ["IntlBound", "IntlBuiltinHelper", "IntlParent", "IntlBuiltin", "IntlBrand", "IntlGetter", "IntlSurface", "IntlProperty"],
   ReplayTemporalNow: ["TemporalClock", "TemporalRegion", "TemporalOverride", "TemporalZoneWrong", "TemporalZone", "TemporalNow"],
   ReplayTemporalDay: ["TemporalDay"],
