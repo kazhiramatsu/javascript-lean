@@ -69,6 +69,7 @@ import Test262IntlTemporalStyle
 import Test262IntlTemporalZone
 import Test262IntlTemporalLongDay
 import Test262IntlNamedZone
+import Test262IntlCalendarChoice
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -375,6 +376,24 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlNamedZone.lexAll body | none
     let xs ← IntlNamedZone.parse ts
     guard (IntlNamedZone.verify .legacy xs)
+    return kind
+  | ["intlCalendarChoice"] => do
+    guard (headerOK header)
+    let .ok ts := IntlCalendarChoice.lexAll body | none
+    let xs ← IntlCalendarChoice.parse ts
+    guard (IntlCalendarChoice.verify .usual xs)
+    return kind
+  | ["intlCalendarFuture"] => do
+    guard (headerOK header)
+    let .ok ts := IntlCalendarChoice.lexAll body | none
+    let xs ← IntlCalendarChoice.parse ts
+    guard (IntlCalendarChoice.verify .helper xs)
+    return kind
+  | ["intlCalendarOverride"] => do
+    guard (headerOK header)
+    let .ok ts := IntlCalendarChoice.lexAll body | none
+    let xs ← IntlCalendarChoice.parse ts
+    guard (IntlCalendarChoice.verify .override xs)
     return kind
   | ["intlDateKind"] => do
     guard (headerOK header)

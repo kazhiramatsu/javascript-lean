@@ -56880,5 +56880,18 @@
   ],
   "functionEvalDeclaration": [
     "test/staging/sm/Function/Function-with-eval.js"
+  ],
+  "intlCalendarChoice": [
+    "test/intl402/DateTimeFormat/canonicalize-calendar.js",
+    "test/intl402/DateTimeFormat/prototype/resolvedOptions/calendar.js"
+  ],
+  "intlCalendarFuture": [
+    "test/intl402/DateTimeFormat/constructor-options-calendar-future-fallback.js"
+  ],
+  "intlCalendarOverride": [
+    "test/intl402/DateTimeFormat/prototype/resolvedOptions/resolved-calendar-unicode-extensions-and-options.js"
+  ],
+  "argumentLengthView": [
+    "test/staging/sm/Function/redefine-arguments-length.js"
   ]
 }

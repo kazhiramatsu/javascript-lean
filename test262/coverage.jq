@@ -2,13 +2,15 @@
 # Every group runs against the same receipt and must succeed.
 def summaryAndTools:
   def temporalGroup:
-    startswith("temporal") or . == "intlDurationTemporal" or . == "intlTemporalEra" or . == "intlTemporalOverlap" or . == "intlTemporalStyle" or . == "intlTemporalZoneParts" or . == "intlTemporalZone" or . == "intlTemporalLongDay" or . == "intlDateKind" or . == "intlDateZoned" or . == "intlDateCalendar" or . == "intlDatePlainParts" or . == "intlDatePlainText" or . == "intlDurationTemporalParts";
+    startswith("temporal") or . == "intlDurationTemporal" or . == "intlTemporalEra" or . == "intlTemporalOverlap" or . == "intlTemporalStyle" or . == "intlTemporalZoneParts" or . == "intlTemporalZone" or . == "intlTemporalLongDay" or . == "intlCalendarFuture" or . == "intlCalendarOverride" or . == "intlDateKind" or . == "intlDateZoned" or . == "intlDateCalendar" or . == "intlDatePlainParts" or . == "intlDatePlainText" or . == "intlDurationTemporalParts";
   def temporalProgram:
     . == "test/staging/sm/Date/to-temporal-instant.js" or
     startswith("test/built-ins/Temporal/") or startswith("test/intl402/Temporal/") or startswith("test/built-ins/Date/prototype/toTemporalInstant/") or
     (startswith("test/intl402/") and (
     test("^test/intl402/DateTimeFormat/prototype/(formatToParts|formatRangeToParts)/temporal-objects-format-with-era[.]js$") or
     test("^test/intl402/DateTimeFormat/prototype/(format|formatToParts|formatRange|formatRangeToParts)/temporal-objects-not-overlapping-options[.]js$") or
+    . == "test/intl402/DateTimeFormat/constructor-options-calendar-future-fallback.js" or
+    . == "test/intl402/DateTimeFormat/prototype/resolvedOptions/resolved-calendar-unicode-extensions-and-options.js" or
     test("^test/intl402/DateTimeFormat/prototype/format/temporal-plain(date|datetime|monthday|time|yearmonth)-formatting-datetime-style[.]js$") or
     test("^test/intl402/DateTimeFormat/prototype/(format|formatToParts|formatRange|formatRangeToParts)/temporal-objects-resolved-time-zone[.]js$") or
     test("^test/intl402/DateTimeFormat/prototype/format/temporal-objects-format-weekday-long[.]js$") or
@@ -1455,6 +1457,7 @@ def regularExpressionsAndScopes:
   and .profiles.functionCapturedThis.files >= 1 and .profiles.functionCapturedThis.variants == .profiles.functionCapturedThis.files
   and .profiles.functionStrictCaller.files >= 1 and .profiles.functionStrictCaller.variants == 2 * .profiles.functionStrictCaller.files
   and .profiles.functionEvalDeclaration.files >= 1 and .profiles.functionEvalDeclaration.variants == 2 * .profiles.functionEvalDeclaration.files
+  and .profiles.argumentLengthView.files >= 1 and .profiles.argumentLengthView.variants == 2 * .profiles.argumentLengthView.files
   and .profiles.annexHtml.files >= 30 and .profiles.annexHtml.variants == 2 * .profiles.annexHtml.files
   and .profiles.yieldRelation.files >= 2 and .profiles.yieldRelation.variants == 2 * .profiles.yieldRelation.files
   and .profiles.yieldWith.files >= 1 and .profiles.yieldWith.variants == .profiles.yieldWith.files
@@ -2222,6 +2225,9 @@ def functionsAndEnvironments:
   and .profiles.intlTemporalZoneParts.files >= 2 and .profiles.intlTemporalZoneParts.variants == 2 * .profiles.intlTemporalZoneParts.files
   and .profiles.intlTemporalLongDay.files >= 1 and .profiles.intlTemporalLongDay.variants == 2 * .profiles.intlTemporalLongDay.files
   and .profiles.intlNamedZone.files >= 2 and .profiles.intlNamedZone.variants == 2 * .profiles.intlNamedZone.files
+  and .profiles.intlCalendarChoice.files >= 2 and .profiles.intlCalendarChoice.variants == 2 * .profiles.intlCalendarChoice.files
+  and .profiles.intlCalendarFuture.files >= 1 and .profiles.intlCalendarFuture.variants == 2 * .profiles.intlCalendarFuture.files
+  and .profiles.intlCalendarOverride.files >= 1 and .profiles.intlCalendarOverride.variants == 2 * .profiles.intlCalendarOverride.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files
@@ -3705,7 +3711,7 @@ def arraysAndModules:
   and .profiles.asyncSpaceStrict.files >= 8 and .profiles.asyncSpaceStrict.files == .profiles.asyncSpaceStrict.variants;
 
 def diagnosticTotals:
-  .summary.pending["Proposal difference"] == 164
+  .summary.pending["Proposal difference"] == 165
   and .summary.pending["Implementation-defined rendering"] == 41
   and .summary.pending["Switch completion"] == 2
   and .summary.pending["Global binding"] == 2
@@ -3714,7 +3720,7 @@ def diagnosticTotals:
   and .summary.pending["Implementation-defined approximation"] == 29
   and .summary.pending["Relative time sign"] == 12
   and .summary.pending["Swallowed assertion"] == 1
-  and .summary.pending["Host assumption"] == 118
+  and .summary.pending["Host assumption"] == 119
   and .summary.pending["Edition difference"] == 83
   and .summary.pending["Unhandled rejection"] == 52;
 
@@ -3996,6 +4002,12 @@ def modesAndDiagnostics:
   and ([.diagnostics.proofs[] | select(.profile == "intlZoneCase")] as $cases
     | ($cases | length) == 1 and all($cases[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "intlCalendarFallback")] as $cases
+    | ($cases | length) == 1 and all($cases[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "intlCalendarExtra")] as $cases
+    | ($cases | length) == 1 and all($cases[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "intlNumberLimits")] as $cases
     | ($cases | length) == 1 and all($cases[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
@@ -4157,7 +4169,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 15612 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 14 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 15624 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 14 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1
