@@ -57036,5 +57036,8 @@
   ],
   "functionBuiltinConstruct": [
     "test/staging/sm/Function/builtin-no-construct.js"
+  ],
+  "smTypedSpecies": [
+    "test/staging/sm/TypedArray/slice-species.js"
   ]
 }

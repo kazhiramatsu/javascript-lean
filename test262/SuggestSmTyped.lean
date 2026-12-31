@@ -31,6 +31,7 @@ import Test262SmTypedFind
 import Test262SmTypedRelative
 import Test262SmTypedReverse
 import Test262SmTypedLocate
+import Test262SmTypedSpecies
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -261,6 +262,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := SmTypedLocate.lex body | none
     let p ← SmTypedLocate.parse ts
     guard (SmTypedLocate.approved p)
+    return kind
+  | ["smTypedSpecies"] => do
+    guard (headerOK header)
+    let .ok ts := SmTypedSpecies.lex body | none
+    let p ← SmTypedSpecies.parse ts
+    guard (SmTypedSpecies.approved p)
     return kind
   | _ => none
 
