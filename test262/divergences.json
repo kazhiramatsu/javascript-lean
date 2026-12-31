@@ -1860,6 +1860,119 @@
       "files": [
         "test/intl402/PluralRules/prototype/select/string-rounding-mode.js"
       ]
+    },
+    {
+      "profile": "regExpBufferForms",
+      "phase": "positive",
+      "expected": null,
+      "observed": "SyntaxError",
+      "files": [
+        "test/built-ins/RegExp/buffer-boundaries/syntax/u-mode.js",
+        "test/built-ins/RegExp/buffer-boundaries/syntax/v-mode.js"
+      ]
+    },
+    {
+      "profile": "regExpBufferStart",
+      "phase": "positive",
+      "expected": null,
+      "observed": "SyntaxError",
+      "files": [
+        "test/built-ins/RegExp/buffer-boundaries/slash-upper-case-a-matches-start-of-buffer-u-mode.js",
+        "test/built-ins/RegExp/buffer-boundaries/slash-upper-case-a-matches-start-of-buffer-v-mode.js"
+      ]
+    },
+    {
+      "profile": "regExpBufferEnd",
+      "phase": "positive",
+      "expected": null,
+      "observed": "SyntaxError",
+      "files": [
+        "test/built-ins/RegExp/buffer-boundaries/slash-lower-case-z-matches-end-of-buffer-u-mode.js",
+        "test/built-ins/RegExp/buffer-boundaries/slash-lower-case-z-matches-end-of-buffer-v-mode.js"
+      ]
+    },
+    {
+      "profile": "regExpBufferFinal",
+      "phase": "positive",
+      "expected": null,
+      "observed": "SyntaxError",
+      "files": [
+        "test/built-ins/RegExp/buffer-boundaries/slash-upper-case-z-matches-lineterminatorsequence-end-of-buffer-u-mode.js",
+        "test/built-ins/RegExp/buffer-boundaries/slash-upper-case-z-matches-lineterminatorsequence-end-of-buffer-v-mode.js"
+      ]
+    },
+    {
+      "profile": "intlLocaleDirectionDifference",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "files": [
+        "test/intl402/Locale/prototype/getTextInfo/language-subtag-with-more-than-three-letters.js",
+        "test/intl402/Locale/prototype/getTextInfo/script-metadata-rtl-is-unknown.js",
+        "test/intl402/Locale/prototype/getTextInfo/script-metadata-unlisted-language-script-is-rtl.js",
+        "test/intl402/Locale/prototype/getTextInfo/script-subtag-missing.js",
+        "test/intl402/Locale/prototype/getTextInfo/script-unregistered-or-privateuse.js"
+      ]
+    },
+    {
+      "profile": "intlLocaleNumeralsDifference",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "files": [
+        "test/intl402/Locale/prototype/getNumberingSystems/selected-outputs.js"
+      ]
+    },
+    {
+      "profile": "smSuperSequence",
+      "phase": "positive",
+      "expected": null,
+      "observed": "TypeError",
+      "message": "Cannot set properties of null (setting 'prop')",
+      "files": [
+        "test/staging/sm/class/superPropOrdering.js"
+      ]
+    },
+    {
+      "profile": "intlLocaleLookupResolve",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "files": [
+        "test/intl402/Locale/prototype/getCollations/collations-supported-by-collator.js"
+      ]
+    },
+    {
+      "profile": "temporalISOResolution",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "message": "Missing month throws TypeError before out-of-range year throws RangeError Expected a TypeError but got a RangeError",
+      "files": [
+        "test/built-ins/Temporal/PlainDateTime/from/calendarresolvefields-error-ordering.js",
+        "test/built-ins/Temporal/PlainYearMonth/from/calendarresolvefields-error-ordering.js",
+        "test/built-ins/Temporal/ZonedDateTime/from/calendarresolvefields-error-ordering.js"
+      ]
+    },
+    {
+      "profile": "functionClassThrowRealm",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "message": "Expected a ReferenceError but got a different error constructor with the same name",
+      "files": [
+        "test/built-ins/Function/internals/Construct/derived-this-uninitialized-realm.js"
+      ]
+    },
+    {
+      "profile": "intlCaseList",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "files": [
+        "test/intl402/String/prototype/toLocaleLowerCase/validates-all-locale-identifiers.js",
+        "test/intl402/String/prototype/toLocaleUpperCase/validates-all-locale-identifiers.js"
+      ]
     }
   ],
   "noDiagnostic": [
@@ -2060,6 +2173,11 @@
     "test/built-ins/Promise/allSettledKeyed/result-property-descriptors.js",
     "test/built-ins/ShadowRealm/prototype/evaluate/globalthis-config-only-properties.js",
     "test/intl402/Locale/constructor-options-throwing-getters.js",
-    "test/intl402/Locale/constructor-options-variants-invalid.js"
+    "test/intl402/Locale/constructor-options-variants-invalid.js",
+    "test/intl402/Locale/constructor-getter-order.js",
+    "test/intl402/Locale/constructor-options-variants-valid.js",
+    "test/intl402/Locale/getters-grandfathered.js",
+    "test/intl402/Locale/getters-missing.js",
+    "test/intl402/Locale/getters.js"
   ]
 }

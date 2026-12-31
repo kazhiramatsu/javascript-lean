@@ -77,6 +77,19 @@ import Test262TemporalNewRequired
 import Test262TemporalParameters
 import Test262TemporalGregorian
 import Test262TemporalPartial
+import Test262TemporalPartialAccess
+import Test262TemporalCalendarChange
+import Test262TemporalCalendarObject
+import Test262TemporalZonePrototype
+import Test262TemporalFieldCopy
+import Test262TemporalDurationReuse
+import Test262TemporalISOResolution
+import Test262TemporalMonthPriority
+import Test262TemporalMonthType
+import Test262TemporalCalendarCoercion
+import Test262TemporalRoundCoercion
+import Test262TemporalMonthOverflow
+import Test262TemporalDayEdge
 import Test262TemporalPrecision
 import Lean.Data.Json
 
@@ -617,6 +630,100 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TemporalPartial.lexAll body | none
     let p ← TemporalPartial.parse ts
     guard (TemporalPartial.check p)
+    return kind
+  | ["temporalPartialAccess"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalPartialAccess.lexAll body | none
+    let p ← TemporalPartialAccess.parse ts
+    guard (TemporalPartialAccess.check p)
+    return kind
+  | ["temporalCalendarChangeHelper"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalCalendarChange.lexAll body | none
+    let p ← TemporalCalendarChange.parse ts
+    guard (p.expected.isSome)
+    guard (TemporalCalendarChange.check p)
+    return kind
+  | ["temporalCalendarChange"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalCalendarChange.lexAll body | none
+    let p ← TemporalCalendarChange.parse ts
+    guard (!p.expected.isSome)
+    guard (TemporalCalendarChange.check p)
+    return kind
+  | ["temporalCalendarObject"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalCalendarObject.lexAll body | none
+    let p ← TemporalCalendarObject.parse ts
+    guard (TemporalCalendarObject.check p)
+    return kind
+  | ["temporalZonePrototype"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalZonePrototype.lexAll body | none
+    let p ← TemporalZonePrototype.parse ts
+    guard (TemporalZonePrototype.check p)
+    return kind
+  | ["temporalFieldCopyHelper"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalFieldCopy.lexAll body | none
+    let p ← TemporalFieldCopy.parse ts
+    guard (p.helper)
+    guard (TemporalFieldCopy.check p)
+    return kind
+  | ["temporalFieldCopy"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalFieldCopy.lexAll body | none
+    let p ← TemporalFieldCopy.parse ts
+    guard (!p.helper)
+    guard (TemporalFieldCopy.check p)
+    return kind
+  | ["temporalDurationReuse"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalDurationReuse.lexAll body | none
+    let p ← TemporalDurationReuse.parse ts
+    guard (TemporalDurationReuse.check p)
+    return kind
+  | ["temporalISOResolution"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalISOResolution.lexAll body | none
+    let p ← TemporalISOResolution.parse ts
+    guard (TemporalISOResolution.check p)
+    return kind
+  | ["temporalMonthPriority"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalMonthPriority.lexAll body | none
+    let p ← TemporalMonthPriority.parse ts
+    guard (TemporalMonthPriority.check p)
+    return kind
+  | ["temporalMonthType"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalMonthType.lexAll body | none
+    let p ← TemporalMonthType.parse ts
+    guard (TemporalMonthType.check p)
+    return kind
+  | ["temporalCalendarCoercion"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalCalendarCoercion.lexAll body | none
+    let p ← TemporalCalendarCoercion.parse ts
+    guard (TemporalCalendarCoercion.check p)
+    return kind
+  | ["temporalRoundCoercion"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalRoundCoercion.lexAll body | none
+    let p ← TemporalRoundCoercion.parse ts
+    guard (TemporalRoundCoercion.check p)
+    return kind
+  | ["temporalMonthOverflow"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalMonthOverflow.lexAll body | none
+    let p ← TemporalMonthOverflow.parse ts
+    guard (TemporalMonthOverflow.check p)
+    return kind
+  | ["temporalDayEdge"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalDayEdge.lexAll body | none
+    let p ← TemporalDayEdge.parse ts
+    guard (TemporalDayEdge.check p)
     return kind
   | ["temporalPrecision"] => do
     guard (headerOK header)

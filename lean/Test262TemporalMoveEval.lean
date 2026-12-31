@@ -66,8 +66,14 @@ def fromBag (p : Params) (x : Start) : Option DateValue :=
   | some v => some v
   | none => constrainDay p x >>= createDate p.system p.kind
 
+def calendarReady (p : Params) (st : Store) : Bool :=
+  if p.system = .iso then true else
+    match seek cal st.refs with
+    | some .calendar => true
+    | _ => false
+
 def make (c : Context) (st : Store) (x : Start) : Option DateValue := do
-  let some .calendar := seek cal st.refs | none
+  guard (calendarReady c.p st)
   guard (ready st x.reject)
   fromBag c.p x
 

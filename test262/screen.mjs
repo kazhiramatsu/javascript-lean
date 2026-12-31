@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkScheduled } from "../tests/lean.mjs";
 import { importNames, imports, modelImport, schedule, slots } from "../tests/lean-schedule.mjs";
-import { intlLocalePath, intlVariantsPath } from "./intl-native.mjs";
+import { kernelLocale, kernelLocalePaths, intlOptionRoute } from "./intl-native.mjs";
 import { proposalPaths, proposalProfile } from "./iterator-unavailable.mjs";
 import { inventory, pin, project, shadowConfigPath, sha256 } from "./inventory.mjs";
 
@@ -93,8 +93,7 @@ export function selection(files, targets, profiles, differences = []) {
     assert.ok(Object.hasOwn(targets,name),"unknown profile " + name);
     // Check approved paths without moving them into observed targets.
     const paths = targets[name].length ? targets[name] :
-      name === "intlLocaleRangeVariants" ? [intlVariantsPath] :
-      name === "intlOptionsLocale" ? [intlLocalePath] :
+      kernelLocale(name) ? kernelLocalePaths.filter(p => intlOptionRoute(p) === name) :
       name === "shadowGlobalsConfig" ? [shadowConfigPath] :
       name.startsWith("promiseDictionary") ? proposalPaths.filter(p => proposalProfile(p) === name) :
       differences.filter(g => g.profile === name).flatMap(g => g.files);
@@ -205,6 +204,24 @@ function sourceFor(name) {
 async function screen(input, path, jobs) {
   if (input.startsWith("probe/")) {
     const names = probeNames(input);
+    if (input === "probe/Engines,temporalNode,LocaleList" || input === "probe/Engines,temporalNode,RealmErrors") {
+      const locales = names.at(-1) === "LocaleList";
+      const { execFileSync } = await import("node:child_process");
+      const module = new URL(locales ? "./intl-case-list.mjs" : "./function-realm-controls.mjs",import.meta.url);
+      const inspect = 'import { '+(locales ? 'localeListSample' : 'constructorSample')+' as sample } from '+JSON.stringify(module.href)+'; console.log(JSON.stringify({node:process.version,outcomes:sample()}));';
+      const results = [process.execPath,process.env.TEST262_TEMPORAL_NODE].map(exe=>
+        JSON.parse(execFileSync(exe,["--input-type=module","-e",inspect],{timeout:15000,encoding:"utf8"})));
+      console.log(locales ? "Locale lists" : "Constructor contexts",JSON.stringify(results));
+      writeFileSync(path,JSON.stringify({results,revision:pin.revision},null,2)+"\n");
+      return;
+    }
+    if (input === "probe/Engines,temporalFields") {
+      const { fieldReview } = await import("./temporal-field-review.mjs");
+      const result = fieldReview(inventory());
+      for (const r of result.rows) console.log("Field trace",JSON.stringify(r));
+      writeFileSync(path,JSON.stringify({...result,revision:pin.revision},null,2)+"\n");
+      return;
+    }
     if (names[0] === "Plan") {
       const { selectorFor, suggestionInputs } = await import("./check.mjs");
       const corpus = inventory();

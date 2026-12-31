@@ -28,13 +28,16 @@ open TopLevel (find)
 open TemporalDay (unique)
 
 def keys (xs : List (String × α)) := xs.map (fun x => key x.1)
+def calendarBinding (p : Params) : Bindings :=
+  if p.system = .iso then [] else [(key "calendar",str p.system.name)]
+
 def Program.lexical (p : Program) : List Key :=
-  [key "calendar",key "options"] ++ keys p.durations ++ [key "durations"] ++
+  (calendarBinding p.params).map Prod.fst ++ [key "options"] ++ keys p.durations ++ [key "durations"] ++
   keys p.dates ++ [key "dates"]
 
 def bindings (p : Params) (opt i j : ObjectId) (ds : List (Entry Amount))
     (xs : List (Entry Start)) : Bindings :=
-  [(key "calendar",str p.system.name),(key "options",.object opt)] ++ ds.map Entry.binding ++
+  calendarBinding p ++ [(key "options",.object opt)] ++ ds.map Entry.binding ++
     [(key "durations",.object i)] ++ xs.map Entry.binding ++ [(key "dates",.object j)]
 
 variable {q : Key} {e f : Env} {strict : Bool} {names : List Key} {bs : Bindings}

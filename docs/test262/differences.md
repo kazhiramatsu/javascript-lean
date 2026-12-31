@@ -317,6 +317,10 @@ The year setter saves the time before calling `valueOf`. The callback writes NaN
 | [`setUTCFullYear/date-value-read-before-tonumber-time-part-correct-when-set-to-invalid.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Date/prototype/setUTCFullYear/date-value-read-before-tonumber-time-part-correct-when-set-to-invalid.js) | sloppy, strict | 0001-01-01 01:02:03.004 | 0001-01-01 00:00:00.000 | 0001-01-01 00:00:00.000 |
 | [`setUTCFullYear/date-value-read-before-tonumber-time-part-correct-when-set-to-valid.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Date/prototype/setUTCFullYear/date-value-read-before-tonumber-time-part-correct-when-set-to-valid.js) | sloppy, strict | 0001-01-01 01:02:03.004 | 0001-01-02 12:00:00.000 | 0001-01-02 12:00:00.000 |
 
+## Super property assignment
+
+In [superPropOrdering.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/staging/sm/class/superPropOrdering.js), the right side of `super["prop"] = ruin()` severs the prototype link. [Assignment evaluation](https://tc39.es/ecma262/2025/multipage/ecmascript-language-expressions.html#sec-assignment-operators-runtime-semantics-evaluation) forms the reference before evaluating the right side, so the captured base still participates in the write. Node.js 25.2.1 instead throws TypeError at this assignment in both modes.
+
 ## Super constructor lookup
 
 In [superCallOrder.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/staging/sm/class/superCallOrder.js), the argument to `super()` sets the derived constructor’s prototype to null. [SuperCall evaluation](https://tc39.es/ecma262/2025/multipage/ecmascript-language-expressions.html#sec-super-keyword-runtime-semantics-evaluation) selects the base before evaluating the arguments. Node.js 25.2.1 throws TypeError at the first call in both modes, leaving the later class uninitialized. Moving the write after the call allows the second argument-order assertion to run as a separate control.
@@ -375,6 +379,20 @@ The complete string must be a valid month-day or year-month to require a time de
 | [PlainTime/prototype/since/argument-string-time-designator-required-for-disambiguation](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Temporal/PlainTime/prototype/since/argument-string-time-designator-required-for-disambiguation.js) | sloppy, strict | All helper inputs checked | RangeError |
 | [PlainTime/prototype/until/argument-string-time-designator-required-for-disambiguation](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Temporal/PlainTime/prototype/until/argument-string-time-designator-required-for-disambiguation.js) | sloppy, strict | All helper inputs checked | RangeError |
 | [ZonedDateTime/prototype/withPlainTime/argument-string-time-designator-required-for-disambiguation](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Temporal/ZonedDateTime/prototype/withPlainTime/argument-string-time-designator-required-for-disambiguation.js) | sloppy, strict | All helper inputs checked | RangeError |
+
+## Derived class without an initialized receiver
+
+The model restores the caller before GetThisBinding raises ReferenceError. The observed exception instead uses the constructor realm’s ReferenceError prototype. The original assertion compares the actual constructors, which have the same name.
+
+- [derived-this-uninitialized-realm.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Function/internals/Construct/derived-this-uninitialized-realm.js)
+
+## Required ISO fields and range failures
+
+The model checks required fields before regulating dates and times. With no month and year 1000000000, Node.js 26.15.1 raises RangeError where the Script expects TypeError. Separate observations find the same reversal for missing day and hour 25 in both date-time families. Each original Script stops at its third assertion.
+
+- [PlainDateTime](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Temporal/PlainDateTime/from/calendarresolvefields-error-ordering.js)
+- [PlainYearMonth](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Temporal/PlainYearMonth/from/calendarresolvefields-error-ordering.js)
+- [ZonedDateTime](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Temporal/ZonedDateTime/from/calendarresolvefields-error-ordering.js)
 
 ## Empty era without an era year
 
@@ -883,6 +901,35 @@ With `ceil` and zero fraction digits, the string `1.0000000000000001` rounds to 
 
 - [select/string-rounding-mode.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/PluralRules/prototype/select/string-rounding-mode.js)
 
+## Unknown text direction
+
+Under the stated CLDR 48 script metadata, ECMA-402 creates an own direction property with value undefined when direction cannot be determined. The pinned engine returns ltr. The separate observer checks the exact first failing comparison and all earlier assertions.
+
+- [getTextInfo/language-subtag-with-more-than-three-letters.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Locale/prototype/getTextInfo/language-subtag-with-more-than-three-letters.js)
+- [getTextInfo/script-metadata-rtl-is-unknown.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Locale/prototype/getTextInfo/script-metadata-rtl-is-unknown.js)
+- [getTextInfo/script-metadata-unlisted-language-script-is-rtl.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Locale/prototype/getTextInfo/script-metadata-unlisted-language-script-is-rtl.js)
+- [getTextInfo/script-subtag-missing.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Locale/prototype/getTextInfo/script-subtag-missing.js)
+- [getTextInfo/script-unregistered-or-privateuse.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Locale/prototype/getTextInfo/script-unregistered-or-privateuse.js)
+
+## Numbering systems in use
+
+The [pinned test](https://github.com/tc39/test262/commit/44cb9212bee64bec2775f53af2c988662818eb66) targets [a draft](https://github.com/tc39/ecma402/pull/1074) that includes additional numbering systems used in a region. Under the modeled data the pinned engine agrees with [ECMA-402 (2026)](https://tc39.es/ecma402/2026/#sec-numberingsystemsoflocale), which returns the first system. Its third assertion therefore fails on Arabic after two successes.
+
+- [getNumberingSystems/selected-outputs.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Locale/prototype/getNumberingSystems/selected-outputs.js)
+
+## Chinese collation resolution
+
+The locale API returns pinyin for zh. When the same collation is requested in the constructor, Node.js 25.2.1 reports default in resolvedOptions(). Both modes check the preceding comparisons and the precise exception in fresh realms.
+
+- [getCollations/collations-supported-by-collator.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Locale/prototype/getCollations/collations-supported-by-collator.js)
+
+## Case conversion and invalid locale lists
+
+TransformCase first canonicalizes the complete locale list. The second tag is invalid, so Lean proves a RangeError. Node.js returns the empty string in both cases and the unmodified Test262 assertion fails. A separate realm checks the returned value and confirms that Intl.getCanonicalLocales rejects the same list.
+
+- [toLocaleLowerCase/validates-all-locale-identifiers.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/String/prototype/toLocaleLowerCase/validates-all-locale-identifiers.js)
+- [toLocaleUpperCase/validates-all-locale-identifiers.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/String/prototype/toLocaleUpperCase/validates-all-locale-identifiers.js)
+
 ## Split duration fields at the last valid nanosecond
 
 The [split-field test](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/DurationFormat/prototype/format/duration-out-of-range-3.js) checks both signs and 21 ways of decomposing the limit. Lean checks all 84 format calls. Node.js 25.2.1 completes 91 assertions and raises RangeError on call 73, at the first positive millisecond and microsecond split just inside the limit.
@@ -928,6 +975,21 @@ The certificates check the full table of options and Unicode extension values. E
 | [`constructor-options-firstDayOfWeek-valid.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Locale/constructor-options-firstDayOfWeek-valid.js) | sloppy, strict | new Intl.Locale("en", { firstDayOfWeek: yes }).toString() returns "en-u-fw-yes" Expected SameValue(«"en-u-fw"», «"en-u-fw-yes"») to be true |
 | [`valid-id.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Locale/prototype/firstDayOfWeek/valid-id.js) | sloppy, strict | new Intl.Locale("en-u-fw").firstDayOfWeek returns "" Expected SameValue(«"true"», «""») to be true |
 | [`valid-options.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Locale/prototype/firstDayOfWeek/valid-options.js) | sloppy, strict | new Intl.Locale("en", { firstDayOfWeek: NaN }).firstDayOfWeek returns "nan" Expected SameValue(«"NaN"», «"nan"») to be true |
+
+## RegExp buffer boundary assertions
+
+Lean checks the [Stage 3 grammar and matching rules](https://github.com/tc39/proposal-regexp-buffer-boundaries/blob/23279d1d82df38972fe5fba6029910486b194591/spec/index.html). Both Node.js 25.2.1 and 26.15.1 reject the first literal at parse time. The two quantifier tests throw SyntaxError under both grammars and count separately in proof coverage.
+
+| Upstream source | Modes | First parse error on both runtimes |
+| --- | --- | --- |
+| [slash-lower-case-z-matches-end-of-buffer-u-mode.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/RegExp/buffer-boundaries/slash-lower-case-z-matches-end-of-buffer-u-mode.js) | sloppy, strict | `Invalid regular expression: /x\z/u: Invalid escape` |
+| [slash-lower-case-z-matches-end-of-buffer-v-mode.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/RegExp/buffer-boundaries/slash-lower-case-z-matches-end-of-buffer-v-mode.js) | sloppy, strict | `Invalid regular expression: /x\z/v: Invalid escape` |
+| [slash-upper-case-a-matches-start-of-buffer-u-mode.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/RegExp/buffer-boundaries/slash-upper-case-a-matches-start-of-buffer-u-mode.js) | sloppy, strict | `Invalid regular expression: /\Ax/u: Invalid escape` |
+| [slash-upper-case-a-matches-start-of-buffer-v-mode.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/RegExp/buffer-boundaries/slash-upper-case-a-matches-start-of-buffer-v-mode.js) | sloppy, strict | `Invalid regular expression: /\Ax/v: Invalid escape` |
+| [slash-upper-case-z-matches-lineterminatorsequence-end-of-buffer-u-mode.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/RegExp/buffer-boundaries/slash-upper-case-z-matches-lineterminatorsequence-end-of-buffer-u-mode.js) | sloppy, strict | `Invalid regular expression: /x\Z/u: Invalid escape` |
+| [slash-upper-case-z-matches-lineterminatorsequence-end-of-buffer-v-mode.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/RegExp/buffer-boundaries/slash-upper-case-z-matches-lineterminatorsequence-end-of-buffer-v-mode.js) | sloppy, strict | `Invalid regular expression: /x\Z/v: Invalid escape` |
+| [syntax/u-mode.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/RegExp/buffer-boundaries/syntax/u-mode.js) | sloppy, strict | `Invalid regular expression: /\A/u: Invalid escape` |
+| [syntax/v-mode.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/RegExp/buffer-boundaries/syntax/v-mode.js) | sloppy, strict | `Invalid regular expression: /\A/v: Invalid escape` |
 
 ## Legacy RegExp proposal
 
@@ -1101,7 +1163,7 @@ The Lean proof expects a syntax error during parsing. Node.js accepts these Scri
 
 ## No engine result
 
-The engine returned no usable result for four syntax checks, an asynchronous module cycle and an iterator close. The pinned engines also lack Iterator.prototype.join, Iterator.zip, Iterator.zipKeyed, Promise.allKeyed and Promise.allSettledKeyed. CI checks the Lean proof only. These entries do not count as engine disagreements.
+The engine returned no usable result for four syntax checks, an asynchronous module cycle and an iterator close. The pinned engines also lack Iterator.prototype.join, Iterator.zip, Iterator.zipKeyed, Promise.allKeyed and Promise.allSettledKeyed. Several Locale checks require the variants option or getter. CI checks the Lean proof only. These entries do not count as engine disagreements.
 
 | Upstream source | Expected and proved | Modes |
 | --- | --- | --- |
@@ -1296,8 +1358,13 @@ The engine returned no usable result for four syntax checks, an asynchronous mod
 | [`Promise/allSettledKeyed/result-property-descriptors.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/allSettledKeyed/result-property-descriptors.js) | Normal completion with proposal semantics | sloppy, strict |
 | [`Promise/allSettledKeyed/symbol-keys.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/allSettledKeyed/symbol-keys.js) | Normal completion with proposal semantics | sloppy, strict |
 | [`globalthis-config-only-properties.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/ShadowRealm/prototype/evaluate/globalthis-config-only-properties.js) | Deletion on an ordinary global with configurable extensions. [Node.js 25.2.1 aborted during enumeration](https://github.com/kazhiramatsu/javascript-lean/actions/runs/52648915607). | sloppy, strict |
+| [`constructor-getter-order.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Locale/constructor-getter-order.js) | The Locale constructor reads variants between region and calendar. Both pinned engines skip that getter. | sloppy, strict |
 | [`constructor-options-throwing-getters.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Locale/constructor-options-throwing-getters.js) | Abrupt Locale option access including variants. [Both engines omit that read](https://github.com/kazhiramatsu/javascript-lean/actions/runs/52649354523). | sloppy, strict |
 | [`constructor-options-variants-invalid.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Locale/constructor-options-variants-invalid.js) | Invalid variants produce RangeError. [The pinned engines skip the variants option](https://github.com/kazhiramatsu/javascript-lean/actions/runs/52649354523). | sloppy, strict |
+| [`constructor-options-variants-valid.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Locale/constructor-options-variants-valid.js) | Locale variants and getter results. The pinned engines lack the variants getter. | sloppy, strict |
+| [`getters-grandfathered.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Locale/getters-grandfathered.js) | Locale variants and getter results. The pinned engines lack the variants getter. | sloppy, strict |
+| [`getters-missing.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Locale/getters-missing.js) | Locale variants and getter results. The pinned engines lack the variants getter. | sloppy, strict |
+| [`getters.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Locale/getters.js) | Locale variants and getter results. The pinned engines lack the variants getter. | sloppy, strict |
 | [`import-fulfilled-member-of-errored-cycle.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/dynamic-import/import-fulfilled-member-of-errored-cycle.js) | Both imports reject with the same Error | sloppy, strict |
 | [`await-using-invalid-arraybindingpattern-after-bindingidentifier.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/await-using/syntax/await-using-invalid-arraybindingpattern-after-bindingidentifier.js) | SyntaxError | sloppy, strict |
 | [`await-using-invalid-objectbindingpattern-after-bindingidentifier.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/await-using/syntax/await-using-invalid-objectbindingpattern-after-bindingidentifier.js) | SyntaxError | sloppy, strict |
@@ -1310,6 +1377,8 @@ These proofs explain behaviors outside the set of conformance claims. They contr
 
 | Upstream source | Reason | Observed in the declared modes |
 | --- | --- | --- |
+| [`annexB/built-ins/RegExp/RegExp-leading-escape.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/built-ins/RegExp/RegExp-leading-escape.js) | Implementation-defined rendering | Equivalent RegExp source spelling changes the literal comparison |
+| [`annexB/built-ins/RegExp/RegExp-trailing-escape.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/built-ins/RegExp/RegExp-trailing-escape.js) | Implementation-defined rendering | Equivalent RegExp source spelling changes the literal comparison |
 | [`annexB/language/function-code/function-redeclaration-block.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/language/function-code/function-redeclaration-block.js) | Global binding | The host publishes the duplicate function as a global property and returns it as the completion value |
 | [`annexB/language/function-code/function-redeclaration-switch.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/language/function-code/function-redeclaration-switch.js) | Global binding | Both declarations are skipped. The host exposes an extra global property with value undefined |
 | [`annexB/language/global-code/block-decl-global-existing-block-fn-no-init.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB/language/global-code/block-decl-global-existing-block-fn-no-init.js) | Declaration completion | All assertions pass. The final statement completes with the newly published global function in sloppy mode |
@@ -1664,6 +1733,10 @@ These proofs explain behaviors outside the set of conformance claims. They contr
 | [`Promise/try/avoids-wrap-for-subclass.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/try/avoids-wrap-for-subclass.js) | Edition difference | A new promise wraps the callback result |
 | [`Promise/try/avoids-wrap.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/try/avoids-wrap.js) | Edition difference | A new promise wraps the callback result |
 | [`Proxy/enumerate/removed-does-not-trigger.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Proxy/enumerate/removed-does-not-trigger.js) | Enumeration order | Proxy keys visited as 012. Swapping the first two breaks the for-in check while the iterator still returns the same values. |
+| [`RegExp/S15.10.3.1_A3_T1.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/RegExp/S15.10.3.1_A3_T1.js) | Implementation-defined rendering | Intrinsic RegExp construction exposes alternate equivalent source spellings before any subsequent flag checks |
+| [`RegExp/S15.10.3.1_A3_T2.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/RegExp/S15.10.3.1_A3_T2.js) | Implementation-defined rendering | Intrinsic RegExp construction exposes alternate equivalent source spellings before any subsequent flag checks |
+| [`RegExp/S15.10.4.1_A4_T1.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/RegExp/S15.10.4.1_A4_T1.js) | Implementation-defined rendering | Intrinsic RegExp construction exposes alternate equivalent source spellings before any subsequent flag checks |
+| [`RegExp/S15.10.4.1_A4_T4.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/RegExp/S15.10.4.1_A4_T4.js) | Implementation-defined rendering | Intrinsic RegExp construction exposes alternate equivalent source spellings before any subsequent flag checks |
 | [`RegExp/prototype/exec/u-lastindex-mid-surrogate-indices.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/RegExp/prototype/exec/u-lastindex-mid-surrogate-indices.js) | Edition difference | Whole surrogate pair as match 0 (TC39 #4111) |
 | [`RegExp/prototype/exec/u-lastindex-mid-surrogate-sticky.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/RegExp/prototype/exec/u-lastindex-mid-surrogate-sticky.js) | Edition difference | Whole surrogate pair as match 0 (TC39 #4111) |
 | [`RegExp/prototype/exec/u-lastindex-mid-surrogate.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/RegExp/prototype/exec/u-lastindex-mid-surrogate.js) | Edition difference | Whole surrogate pair as match 0 (TC39 #4111) |
@@ -1695,6 +1768,10 @@ These proofs explain behaviors outside the set of conformance claims. They contr
 | [`String/prototype/split/cstm-split-on-boolean-primitive.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/String/prototype/split/cstm-split-on-boolean-primitive.js) | Edition difference | Test262Error from the Symbol.split getter (ES2025) |
 | [`String/prototype/split/cstm-split-on-number-primitive.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/String/prototype/split/cstm-split-on-number-primitive.js) | Edition difference | Test262Error from the Symbol.split getter (ES2025) |
 | [`String/prototype/split/cstm-split-on-string-primitive.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/String/prototype/split/cstm-split-on-string-primitive.js) | Edition difference | Test262Error from the Symbol.split getter (ES2025) |
+| [`String/prototype/toLocaleLowerCase/S15.5.4.17_A1_T14.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/String/prototype/toLocaleLowerCase/S15.5.4.17_A1_T14.js) | Implementation-defined rendering | Borrowed casing observes different text for two equivalent regular expression sources |
+| [`String/prototype/toLocaleUpperCase/S15.5.4.19_A1_T14.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/String/prototype/toLocaleUpperCase/S15.5.4.19_A1_T14.js) | Implementation-defined rendering | Borrowed casing observes different text for two equivalent regular expression sources |
+| [`String/prototype/toLowerCase/S15.5.4.16_A1_T14.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/String/prototype/toLowerCase/S15.5.4.16_A1_T14.js) | Implementation-defined rendering | Borrowed casing observes different text for two equivalent regular expression sources |
+| [`String/prototype/toUpperCase/S15.5.4.18_A1_T14.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/String/prototype/toUpperCase/S15.5.4.18_A1_T14.js) | Implementation-defined rendering | Borrowed casing observes different text for two equivalent regular expression sources |
 | [`Temporal/Now/instant/return-value-value.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Temporal/Now/instant/return-value-value.js) | Host assumption | Clock enclosure checked per sample. Rewinding or rounding before 1970 can invalidate it |
 | [`TypedArray/prototype/join/custom-separator-result-from-tostring-on-each-value.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/TypedArray/prototype/join/custom-separator-result-from-tostring-on-each-value.js) | Host assumption | Both joins agree if Number formatting stays consistent across calls, including the value 2^53 |
 | [`TypedArray/prototype/join/result-from-tostring-on-each-value.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/TypedArray/prototype/join/result-from-tostring-on-each-value.js) | Host assumption | Both joins agree if Number formatting stays consistent across calls, including the value 2^53 |

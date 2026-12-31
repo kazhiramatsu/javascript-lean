@@ -24,7 +24,7 @@ def stopDay := beforeYear 2036
 def startYear : Civil.System → Int
   | .chinese | .dangi => 1899
   | .hebrew => 5660
-  | .fixed .gregory | .fixed .japanese => 1900
+  | .iso | .fixed .gregory | .fixed .japanese => 1900
   | .fixed .buddhist => 2443
   | .fixed .roc => -11
   | .fixed .indian => 1821

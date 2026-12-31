@@ -111,6 +111,7 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "typedImmutableDefine" ||
         profile === "typedChangePreserves" ||
         profile === "typedImmutableAtomic" ||
+        profile === "temporalMoveISO" ||
         profile === "temporalMoveDate" || profile === "temporalMoveTime" || profile === "temporalMoveZoned" || profile === "temporalMoveMonth" ||
         profile === "typedSetSameResize" ||
         profile === "typedSliceCast" ||
@@ -1066,6 +1067,104 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "smSuperAbsent" ||
         profile === "intlPluralOrder" ||
         profile === "intlPluralNotation" ||
+        profile === "regExpBufferForms" || profile === "regExpBufferStart" || profile === "regExpBufferEnd" || profile === "regExpBufferFinal" ||
+        profile === "smSuperRefusal" || profile === "smSuperRefusalSloppy" ||
+        profile === "smSuperIteration" ||
+        profile === "smSuperUpdate" ||
+        profile === "intlPluralTaint" ||
+        profile === "intlPluralProperties" ||
+        profile === "temporalPartialAccess" ||
+        profile === "intlPluralData" || profile === "intlPluralDataRange" ||
+        profile === "intlPluralFrench" ||
+        profile === "stringCasePoint" ||
+        profile === "smSuperPattern" ||
+        profile === "intlLocaleConvert" ||
+        profile === "smSuperHome" ||
+        profile === "temporalCalendarChange" ||
+        profile === "temporalCalendarChangeHelper" ||
+        profile === "smSuperPrimitive" ||
+        profile === "stringCasePlane" ||
+        profile === "smSuperSelect" ||
+        profile === "regExpEvalInvalid" ||
+        profile === "regExpEvalMath" ||
+        profile === "intlLocaleDirection" || profile === "intlLocaleDirectionDifference" ||
+        profile === "intlLocaleGetterOrder" ||
+        profile === "temporalCalendarObject" ||
+        profile === "intlLocaleNumeralsDifference" ||
+        profile === "smSuperSequence" ||
+        profile === "smSuperBypass" ||
+        profile === "stringReplaceStatics" ||
+        profile === "intlLocaleLookup" || profile === "intlLocaleLookupOrder" || profile === "intlLocaleLookupResolve" ||
+        profile === "regExpForcedIndex" ||
+        profile === "smSuperEval" ||
+        profile === "intlLocaleLikely" ||
+        profile === "temporalZonePrototype" ||
+        profile === "regExpPastEnd" ||
+        profile === "smSuperDepth" ||
+        profile === "intlLocaleLegacy" ||
+        profile === "smSuperProxyChain" ||
+        profile === "intlLocaleVariants" || profile === "intlLocaleVariantsFull" ||
+        profile === "regExpGuarded" ||
+        profile === "smClassMembers" ||
+        profile === "annexDateObject" ||
+        profile === "temporalFieldCopy" ||
+        profile === "temporalFieldCopyHelper" ||
+        profile === "intlCollatorKeys" || profile === "intlCollatorKeysCo" || profile === "intlCollatorKeysTag" || profile === "intlCollatorKeysUsage" ||
+        profile === "stringLocaleUnits" ||
+        profile === "smClassConstruct" ||
+        profile === "intlLegacyMatch" ||
+        profile === "smClassOverwrite" ||
+        profile === "temporalDurationReuse" ||
+        profile === "intlCollatorSort" || profile === "intlCollatorSortLocale" ||
+        profile === "intlCollatorEqual" ||
+        profile === "intlCollatorPunct" || profile === "intlCollatorPunctDefaults" || profile === "intlCollatorPunctScale" ||
+        profile === "temporalISOResolution" ||
+        profile === "smClassLabels" ||
+        profile === "functionClassThrow" || profile === "functionClassThrowRealm" ||
+        profile === "intlCollatorData" || profile === "intlCollatorDataPhone" || profile === "intlCollatorDataUsage" ||
+        profile === "functionProxyThrow" || profile === "functionProxyThrowRealm" ||
+        profile === "smClassPrototype" ||
+        profile === "intlCollatorFilter" ||
+        profile === "temporalMonthPriority" ||
+        profile === "intlCollatorRequested" || profile === "intlCollatorRequestedOptions" ||
+        profile === "smClassInstalled" ||
+        profile === "functionEarlyEval" || profile === "functionEarlyEvalSloppy" ||
+        profile === "intlCollatorIgnored" ||
+        profile === "intlCollatorResolved" ||
+        profile === "smClassProperty" ||
+        profile === "temporalMonthType" ||
+        profile === "dateOffsetGrid" ||
+        profile === "smClassStrict" ||
+        profile === "intlCase" ||
+        profile === "smClassAccessorSyntax" ||
+        profile === "dateFieldThrow" ||
+        profile === "smClassText" ||
+        profile === "temporalCalendarCoercion" ||
+        profile === "intlCaseList" ||
+        profile === "datePeerCopy" ||
+        profile === "dateWrappedText" ||
+        profile === "temporalRoundCoercion" ||
+        profile === "intlCaseDotted" ||
+        profile === "datePrototypeRoot" ||
+        profile === "smMethodYield" ||
+        profile === "dateTextBrand" ||
+        profile === "temporalMonthOverflow" ||
+        profile === "dateInvalidISO" ||
+        profile === "intlFormatBig" || profile === "intlFormatMap" || profile === "intlFormatBound" ||
+        profile === "smMethodLiteral" ||
+        profile === "dateInvalidLimit" ||
+        profile === "intlBigDecimal" ||
+        profile === "dateMidnight" ||
+        profile === "dateFractionWrite" ||
+        profile === "temporalDayEdge" ||
+        profile === "dateCarryOverflow" ||
+        profile === "smClassHeritage" ||
+        profile === "intlStyleDigits" ||
+        profile === "dateBoolean" ||
+        profile === "dateISOEdge" ||
+        profile === "intlModeAbrupt" ||
+        profile === "smClassBound" ||
+        profile === "intlSystemChoice" || profile === "intlSystemChoiceIncludes" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;

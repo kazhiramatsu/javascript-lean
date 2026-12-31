@@ -37,6 +37,17 @@ def summaryAndTools:
   and .immutable.flag == "--js-immutable-arraybuffer"
   and .immutable.files == ([.proofs[] | select(.profile | startswith("typedImmutable"))] | length)
   and .immutable.observations == ([.proofs[] | select(.profile | startswith("typedImmutable")) | .modes | length] | add)
+  and .collatorResolution == .summary.collatorResolution
+  and .collatorResolution == {node:"v26.15.1",files:3,observations:6}
+  and .collatorResolution.files == (.profiles.intlCollatorKeysCo.files + .profiles.intlCollatorKeys.files)
+  and .collatorResolution.observations == (.profiles.intlCollatorKeysCo.variants + .profiles.intlCollatorKeys.variants)
+  and .localeMinimize == .summary.localeMinimize
+  and .localeMinimize == {node:"v26.15.1",files:1,observations:2}
+  and ([.proofs[] | select(.profile == "intlLocaleLikely" and .modes == ["sloppy","strict"] and
+    .path == "test/intl402/Locale/prototype/minimize/removing-likely-subtags-first-adds-likely-subtags.js")]|length) == 1
+  and .casePlane == .summary.casePlane and .casePlane == {node:"v26.15.1",files:1,observations:2}
+  and .casePlane.files == .profiles.stringCasePlane.files
+  and .casePlane.observations == .profiles.stringCasePlane.variants
   and .emoji17 == .summary.emoji17 and .emoji17 == {node:"v26.15.1",files:5,observations:10}
   and .emoji17.files == .profiles.emojiSetsNew.files
   and .emoji17.observations == .profiles.emojiSetsNew.variants
@@ -72,6 +83,16 @@ def summaryAndTools:
   and .summary.bracedPower == ([.profiles.stringBraced,.profiles.regExpBraced] | {files:map(.files)|add,variants:map(.variants)|add})
   and .summary.pointBulkCapacity == {files:1,variants:2}
   and .summary.pointBulkCapacity == (.profiles.stringPointBulk | {files,variants})
+  and .summary.guardedSpelling == {files:1,variants:2}
+  and .summary.guardedSpelling == (.profiles.regExpGuarded | {files,variants})
+  and .summary.legacyObjectDates == {files:2,variants:4}
+  and .summary.legacyObjectDates == (.profiles.annexDateObject | {files,variants})
+  and .summary.localeUnits == {files:2,variants:4}
+  and .summary.localeUnits == (.profiles.stringLocaleUnits | {files,variants})
+  and .summary.forcedIndexPowers == {files:1,variants:2}
+  and .summary.forcedIndexPowers == (.profiles.regExpForcedIndex | {files,variants})
+  and .summary.pastEndPowers == {files:1,variants:2}
+  and .summary.pastEndPowers == (.profiles.regExpPastEnd | {files,variants})
   and .summary.negativeIndexPowers == {files:1,variants:2}
   and .summary.negativeIndexPowers == (.profiles.regExpNegativeIndex | {files,variants})
   and .summary.durationHourWidth == {files:1,variants:2}
@@ -122,6 +143,53 @@ def summaryAndTools:
   and .summary.segmentOffsetData == (.profiles.intlSegmentOffsetOne | {files,variants})
   and .summary.segmentStringData == {files:1,variants:2}
   and .summary.segmentStringData == (.profiles.intlSegmentString | {files,variants})
+  and .summary.pluralFrench == {files:1,variants:2}
+  and .summary.pluralFrench == (.profiles.intlPluralFrench | {files,variants})
+  and .summary.pluralData == {files:2,variants:4}
+  and .summary.pluralData == {files:(.profiles.intlPluralData.files + .profiles.intlPluralDataRange.files),
+    variants:(.profiles.intlPluralData.variants + .profiles.intlPluralDataRange.variants)}
+  and .summary.localeDirection == {files:2,variants:4}
+  and .summary.localeDirection == (.profiles.intlLocaleDirection | {files,variants})
+  and .summary.localeLookup == {files:5,variants:10}
+  and .summary.localeLookup == (.profiles.intlLocaleLookup | {files,variants})
+  and .summary.localeLikely == {files:3,variants:6}
+  and .summary.localeLikely == (.profiles.intlLocaleLikely | {files,variants})
+  and .summary.localeLegacy == {files:1,variants:2}
+  and .summary.localeLegacy == (.profiles.intlLocaleLegacy | {files,variants})
+  and .summary.collatorKeys == {files:6,variants:12}
+  and .summary.collatorKeys == ([.profiles.intlCollatorKeys,.profiles.intlCollatorKeysCo,.profiles.intlCollatorKeysTag,.profiles.intlCollatorKeysUsage] | {files:map(.files)|add,variants:map(.variants)|add})
+  and .summary.legacyMatchReads == {files:3,variants:6}
+  and .summary.legacyMatchReads == (.profiles.intlLegacyMatch | {files,variants})
+  and .summary.collatorSorts == {files:2,variants:4}
+  and .summary.collatorSorts == ([.profiles.intlCollatorSort,.profiles.intlCollatorSortLocale] | {files:map(.files)|add,variants:map(.variants)|add})
+  and .summary.collatorEqual == {files:1,variants:2}
+  and .summary.collatorEqual == (.profiles.intlCollatorEqual | {files,variants})
+  and .summary.collatorPunct == {files:3,variants:6}
+  and .summary.collatorPunct == ([.profiles.intlCollatorPunct,.profiles.intlCollatorPunctDefaults,.profiles.intlCollatorPunctScale] | {files:map(.files)|add,variants:map(.variants)|add})
+  and .summary.collatorData == {files:3,variants:6}
+  and .summary.collatorData == ([.profiles.intlCollatorData,.profiles.intlCollatorDataPhone,.profiles.intlCollatorDataUsage] | {files:map(.files)|add,variants:map(.variants)|add})
+  and .summary.collatorFilter == {files:1,variants:2}
+  and .summary.collatorFilter == (.profiles.intlCollatorFilter | {files,variants})
+  and .summary.collatorRequested == {files:2,variants:4}
+  and .summary.collatorRequested == ([.profiles.intlCollatorRequested,.profiles.intlCollatorRequestedOptions] | {files:map(.files)|add,variants:map(.variants)|add})
+  and .summary.collatorIgnored == {files:1,variants:2}
+  and .summary.collatorIgnored == (.profiles.intlCollatorIgnored | {files,variants})
+  and .summary.collatorResolved == {files:1,variants:2}
+  and .summary.collatorResolved == (.profiles.intlCollatorResolved | {files,variants})
+  and .summary.localeCasing == {files:6,variants:12}
+  and .summary.localeCasing == (.profiles.intlCase | {files,variants})
+  and .summary.localeCaseDotted == {files:1,variants:2}
+  and .summary.localeCaseDotted == (.profiles.intlCaseDotted | {files,variants})
+  and .summary.numberFormatAgreement == {files:3,variants:6}
+  and .summary.numberFormatAgreement == ([.profiles.intlFormatBig,.profiles.intlFormatMap,.profiles.intlFormatBound] | {files:map(.files)|add,variants:map(.variants)|add})
+  and .summary.bigDecimalAgreement == {files:2,variants:4}
+  and .summary.bigDecimalAgreement == (.profiles.intlBigDecimal | {files,variants})
+  and .summary.numberStyleDigits == {files:2,variants:4}
+  and .summary.numberStyleDigits == (.profiles.intlStyleDigits | {files,variants})
+  and .summary.roundingModeErrors == {files:1,variants:2}
+  and .summary.roundingModeErrors == (.profiles.intlModeAbrupt | {files,variants})
+  and .summary.systemChoice == {files:2,variants:4}
+  and .summary.systemChoice == ([.profiles.intlSystemChoice,.profiles.intlSystemChoiceIncludes] | {files:map(.files)|add,variants:map(.variants)|add})
   and .summary.durationDigital == {files:4,variants:8}
   and .summary.durationDigital == (.profiles.intlDurationDigital | {files,variants})
   and .summary.numeralData == {files:6,variants:12}
@@ -174,9 +242,13 @@ def summaryAndTools:
     .profiles.intlSupportedShape.variants + .profiles.intlSupportedSpecific.variants)
   and .numberingSystems == .summary.numberingSystems
   and .numberingSystems == {node:"v26.15.1",files:10,observations:20}
-  and .intlPlural == .summary.intlPlural and .intlPlural == {node:"v26.15.1",files:6,observations:12}
+  and .intlPlural == .summary.intlPlural and .intlPlural == {node:"v26.15.1",files:8,observations:16}
   and ([.proofs[] | select(.profile == "intlPluralNotation" and .modes == ["sloppy","strict"]) | .path] | sort) ==
     ["test/intl402/PluralRules/compactDisplay-undefined-unless-notation-compact.js","test/intl402/PluralRules/notation.js"]
+  and ([.proofs[] | select(.profile == "intlPluralProperties" and .modes == ["sloppy","strict"]) | .path] | sort) ==
+    ["test/intl402/PluralRules/prototype/resolvedOptions/properties.js"]
+  and ([.proofs[] | select(.profile == "intlPluralFrench" and .modes == ["sloppy","strict"]) | .path] | sort) ==
+    ["test/intl402/PluralRules/prototype/select/notation.js"]
   and ([.proofs[] | select(.profile == "intlEmptyOptionsPlural" and .modes == ["sloppy","strict"]) | [.path,.sha256]] ==
     [["test/intl402/PluralRules/default-options-object-prototype.js","0d8dbc7f575afcee750281c78dac24a78c82042667e80a883c5fdede3b60737d"]])
   and ([.proofs[] | select(.profile == "intlResultOrderNotation" and .modes == ["sloppy","strict"]) | [.path,.sha256]] ==
@@ -203,13 +275,21 @@ def summaryAndTools:
   and ((.modules | length) as $moduleCount | all(.moduleBuilds[]; . > 0 and . <= $moduleCount))
   and .workers >= 1 and (.workerMs | length) == .workers
   and .jobs >= 1 and .jobs <= 4 and .jobs == ((env.TEST262_EXPECT_JOBS // (.jobs | tostring)) | tonumber)
-  and .summary.divergences.files == 696 and .summary.divergences.variants == 1128
+  and .summary.divergences.files == 718 and .summary.divergences.variants == 1172
   and (([.differences.proofs[] | select(.profile == "classLabels") |
     select(.modes == ["sloppy","strict"] and (.audit | length) == 1) | [.path,.sha256]] | sort) ==
     [["test/language/statements/class/elements/arrow-body-arguments-label.js","653485e28d375223d109ed09b382f289d07ee4b55ae8176dcc3edaf4d0e831d4"],["test/language/statements/class/static-init-arguments-label.js","d91ea102c6a3f3b53bb13a5b3a2c4ad8d802a3dbb3ad160cd6481a635f3530ee"]])
   and ([.differences.proofs[] | select(.profile == "intlFallbackRealm") |
     select(.modes == ["sloppy","strict"] and (.audit | length) == 1) | [.path,.sha256]]) ==
     [["test/intl402/FallbackSymbol/per-realm.js","2d62190c82c9daf3b6b13de507afad0d661e23cbf044f25bedac38eaf9e505da"]]
+  and ([.differences.proofs[] | select(.profile == "temporalISOResolution") |
+    select(.modes == ["sloppy","strict"] and (.audit | length) == 1) | [.path,.sha256]] | sort) ==
+    [["test/built-ins/Temporal/PlainDateTime/from/calendarresolvefields-error-ordering.js","151eb34e1ea5e305ab7d4517fd79a6dc5bf0175d20afa6fb3bd011c4690008b8"],
+     ["test/built-ins/Temporal/PlainYearMonth/from/calendarresolvefields-error-ordering.js","cf84201ad0f88da4488d0294e13acf8d720cd6c7b7595c69de87ba34db9cf2e6"],
+     ["test/built-ins/Temporal/ZonedDateTime/from/calendarresolvefields-error-ordering.js","961acea90953f254226c4c7cff23e4ab57b29ccd6d2abbd8f4a1400ba7bd5589"]]
+  and ([.differences.proofs[] | select(.profile == "functionClassThrowRealm") |
+    select(.modes == ["sloppy","strict"] and (.audit | length) == 1) | [.path,.sha256]] | sort) ==
+    [["test/built-ins/Function/internals/Construct/derived-this-uninitialized-realm.js","297dc701fdcb604fba0f218863528f7ea7ecbf04fbbf7e90cf9ed8d5d52de1d8"]]
   and ([.differences.proofs[] | select(.profile == "temporalEraValidation") |
     select(.modes == ["sloppy","strict"] and (.audit | length) == 1) | [.path,.sha256]] | sort) ==
     [["test/intl402/Temporal/PlainDate/from/calendar-invalid-era-empty-string.js","24b0b9333ec7f543cd013bc1faf52dea5851d0a4dd4491a9f8d5c790c57ca85b"],
@@ -333,7 +413,19 @@ def summaryAndTools:
     if (.profile | startswith("proxyWith")) then .modes == ["sloppy"] else true end)
   and ([.differences.proofs[] | select(.profile == "throwType")] | length) == 2
   and ([.differences.proofs[] | select(.profile == "throwTypeHelper")] | length) == 2
-  and .summary.unobserved.files == 198 and .summary.unobserved.variants == 396
+  and .summary.unobserved.files == 203 and .summary.unobserved.variants == 406
+  and ([.kernelOnly.proofs[] | select(.profile == "intlLocaleVariants" and (.audit | length) == 1 and .modes == ["sloppy","strict"]) | [.path,.sha256]] | sort) ==
+    [
+      ["test/intl402/Locale/constructor-options-variants-valid.js","3f636ca71f4f6a75e8f818b341707ac17ead7ba0e432c3a12877e3dd1cbdaf07"],
+      ["test/intl402/Locale/getters-grandfathered.js","ceeed7dae8982cff3e72b1e7dd4a1418f9d2bcea232db883eaf6364a73b7845a"],
+      ["test/intl402/Locale/getters-missing.js","c2240161788e4a0deffadaff24efc3c43cc031703b4999c9779d5270061ba5e3"]
+    ]
+  and ([.kernelOnly.proofs[] | select(.profile == "intlLocaleVariantsFull" and (.audit | length) == 1 and .modes == ["sloppy","strict"]) | [.path,.sha256]] | sort) ==
+    [
+      ["test/intl402/Locale/getters.js","8e0b947b19c9ba9b376341462d97391acd7d570dd7143c4c9fcb9b2a2646a615"]
+    ]
+  and ([.kernelOnly.proofs[] | select(.profile == "intlLocaleGetterOrder" and (.audit | length) == 1 and .modes == ["sloppy","strict"]) | [.path,.sha256]] ==
+    [["test/intl402/Locale/constructor-getter-order.js","ee7935bd44614b4c2095766bfc328b02c28264e04ac036bc6d93223db32b8044"]])
   and ([.kernelOnly.proofs[] | select(.profile == "intlLocaleRangeVariants" and (.audit | length) == 1 and .modes == ["sloppy","strict"]) | [.path,.sha256]] ==
     [["test/intl402/Locale/constructor-options-variants-invalid.js","b2c1b4589959a1c94ab97ab3049489289a649ef9324e021541250063654a991f"]])
   and ([.kernelOnly.proofs[] | select(.profile == "intlOptionsLocale" and (.audit | length) == 1 and .modes == ["sloppy","strict"]) | [.path,.sha256]] ==
@@ -512,7 +604,7 @@ def syntaxAndObjects:
   and .profiles.enumerateProxy.files >= 12 and .profiles.enumerateProxy.variants >= 24
   and .profiles.enumerate.files >= 55 and .profiles.enumerate.variants >= 110
   and .profiles.enumerateCompare.files >= 21 and .profiles.enumerateCompare.variants >= 42
-  and .profiles.intrinsicVerify.files >= 129 and .profiles.intrinsicVerify.variants >= 258
+  and .profiles.intrinsicVerify.files >= 130 and .profiles.intrinsicVerify.variants >= 260
   and .profiles.primitiveProto.files >= 30 and .profiles.primitiveProto.variants >= 60
   and .profiles.primitiveDescriptor.files >= 29 and .profiles.primitiveDescriptor.variants >= 58
   and .profiles.legacyAccessors.files >= 38 and .profiles.legacyAccessors.variants == 2 * .profiles.legacyAccessors.files
@@ -906,6 +998,7 @@ def classesAndIterators:
   and .profiles.classicForEmpty.files >= 2 and .profiles.classicForEmpty.variants == 2 * .profiles.classicForEmpty.files
   and .profiles.classicForEval.files >= 2 and .profiles.classicForEval.variants == 2 * .profiles.classicForEval.files
   and ([.differences.proofs[] | select(.profile == "iteratorResume")] | length) == 12
+  and .regExpBuffers == {"node":"v26.15.1","files":8,"observations":16,"probes":40,"unsupported":32}
   and .legacyRegExp == {"node":"v26.15.1","files":26,"observations":52,"records":788,"differences":588}
   and .dateReentry == {"node":"v26.15.1","files":6,"observations":12}
   and .iteratorReentry == {"node":"v26.15.1","files":12,"observations":24}
@@ -1043,6 +1136,21 @@ def classesAndIterators:
   and .profiles.temporalParameters.files >= 31 and .profiles.temporalParameters.variants == 2 * .profiles.temporalParameters.files
   and .profiles.temporalGregorian.files >= 14 and .profiles.temporalGregorian.variants == 2 * .profiles.temporalGregorian.files
   and .profiles.temporalPartial.files >= 18 and .profiles.temporalPartial.variants == 2 * .profiles.temporalPartial.files
+  and .profiles.temporalPartialAccess.files >= 1 and .profiles.temporalPartialAccess.variants == 2 * .profiles.temporalPartialAccess.files
+  and .profiles.temporalCalendarChange.files >= 3 and .profiles.temporalCalendarChange.variants == 2 * .profiles.temporalCalendarChange.files
+  and .profiles.temporalCalendarChangeHelper.files >= 2 and .profiles.temporalCalendarChangeHelper.variants == 2 * .profiles.temporalCalendarChangeHelper.files
+  and .profiles.temporalCalendarObject.files >= 3 and .profiles.temporalCalendarObject.variants == 2 * .profiles.temporalCalendarObject.files
+  and .profiles.temporalZonePrototype.files >= 6 and .profiles.temporalZonePrototype.variants == 2 * .profiles.temporalZonePrototype.files
+  and .profiles.temporalFieldCopy.files >= 1 and .profiles.temporalFieldCopy.variants == 2 * .profiles.temporalFieldCopy.files
+  and .profiles.temporalFieldCopyHelper.files >= 11 and .profiles.temporalFieldCopyHelper.variants == 2 * .profiles.temporalFieldCopyHelper.files
+  and .profiles.temporalDurationReuse.files >= 3 and .profiles.temporalDurationReuse.variants == 2 * .profiles.temporalDurationReuse.files
+  and .profiles.temporalISOResolution.files == 2 and .profiles.temporalISOResolution.variants == 2 * .profiles.temporalISOResolution.files
+  and .profiles.temporalMonthPriority.files >= 5 and .profiles.temporalMonthPriority.variants == 2 * .profiles.temporalMonthPriority.files
+  and .profiles.temporalMonthType.files >= 4 and .profiles.temporalMonthType.variants == 2 * .profiles.temporalMonthType.files
+  and .profiles.temporalCalendarCoercion.files >= 5 and .profiles.temporalCalendarCoercion.variants == 2 * .profiles.temporalCalendarCoercion.files
+  and .profiles.temporalRoundCoercion.files >= 5 and .profiles.temporalRoundCoercion.variants == 2 * .profiles.temporalRoundCoercion.files
+  and .profiles.temporalMonthOverflow.files >= 8 and .profiles.temporalMonthOverflow.variants == 2 * .profiles.temporalMonthOverflow.files
+  and .profiles.temporalDayEdge.files >= 7 and .profiles.temporalDayEdge.variants == 2 * .profiles.temporalDayEdge.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
   and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
   and .profiles.temporalPrecisionHelper.files >= 111 and .profiles.temporalPrecisionHelper.variants == 2 * .profiles.temporalPrecisionHelper.files
@@ -1225,6 +1333,25 @@ def regularExpressionsAndScopes:
   and .profiles.regExpExecColumns.files >= 1 and .profiles.regExpExecColumns.variants == 2 * .profiles.regExpExecColumns.files
   and .profiles.regExpShadowDescriptor.files >= 1 and .profiles.regExpShadowDescriptor.variants == 2 * .profiles.regExpShadowDescriptor.files
   and .profiles.regExpBufferQuantifier.files >= 2 and .profiles.regExpBufferQuantifier.variants == 2 * .profiles.regExpBufferQuantifier.files
+  and .profiles.stringCasePoint.files >= 1 and .profiles.stringCasePoint.variants == 2 * .profiles.stringCasePoint.files
+  and .profiles.regExpEvalInvalid.files >= 1 and .profiles.regExpEvalInvalid.variants == 2 * .profiles.regExpEvalInvalid.files
+  and .profiles.regExpEvalMath.files >= 1 and .profiles.regExpEvalMath.variants == 2 * .profiles.regExpEvalMath.files
+  and .profiles.stringReplaceStatics.files >= 1 and .profiles.stringReplaceStatics.variants == 2 * .profiles.stringReplaceStatics.files
+  and .profiles.regExpForcedIndex.files >= 1 and .profiles.regExpForcedIndex.variants == 2 * .profiles.regExpForcedIndex.files
+  and .profiles.regExpPastEnd.files >= 1 and .profiles.regExpPastEnd.variants == 2 * .profiles.regExpPastEnd.files
+  and .profiles.regExpGuarded.files >= 1 and .profiles.regExpGuarded.variants == 2 * .profiles.regExpGuarded.files
+  and .profiles.annexDateObject.files >= 2 and .profiles.annexDateObject.variants == 2 * .profiles.annexDateObject.files
+  and .profiles.stringLocaleUnits.files >= 2 and .profiles.stringLocaleUnits.variants == 2 * .profiles.stringLocaleUnits.files
+  and .profiles.dateWrappedText.files >= 1 and .profiles.dateWrappedText.variants == 2 * .profiles.dateWrappedText.files
+  and .profiles.datePrototypeRoot.files >= 1 and .profiles.datePrototypeRoot.variants == 2 * .profiles.datePrototypeRoot.files
+  and .profiles.dateTextBrand.files >= 1 and .profiles.dateTextBrand.variants == 2 * .profiles.dateTextBrand.files
+  and .profiles.dateInvalidISO.files >= 1 and .profiles.dateInvalidISO.variants == 2 * .profiles.dateInvalidISO.files
+  and .profiles.dateInvalidLimit.files >= 1 and .profiles.dateInvalidLimit.variants == 2 * .profiles.dateInvalidLimit.files
+  and .profiles.dateMidnight.files >= 1 and .profiles.dateMidnight.variants == 2 * .profiles.dateMidnight.files
+  and .profiles.dateFractionWrite.files >= 1 and .profiles.dateFractionWrite.variants == 2 * .profiles.dateFractionWrite.files
+  and .profiles.dateCarryOverflow.files >= 1 and .profiles.dateCarryOverflow.variants == 2 * .profiles.dateCarryOverflow.files
+  and .profiles.dateBoolean.files >= 1 and .profiles.dateBoolean.variants == 2 * .profiles.dateBoolean.files
+  and .profiles.dateISOEdge.files >= 1 and .profiles.dateISOEdge.variants == 2 * .profiles.dateISOEdge.files
   and .profiles.annexHtml.files >= 30 and .profiles.annexHtml.variants == 2 * .profiles.annexHtml.files
   and .profiles.yieldRelation.files >= 2 and .profiles.yieldRelation.variants == 2 * .profiles.yieldRelation.files
   and .profiles.yieldWith.files >= 1 and .profiles.yieldWith.variants == .profiles.yieldWith.files
@@ -1506,6 +1633,44 @@ def regularExpressionsAndScopes:
   and .profiles.smSuperAccess.files >= 3 and .profiles.smSuperAccess.variants == 2 * .profiles.smSuperAccess.files
   and .profiles.smSuperDelete.files >= 2 and .profiles.smSuperDelete.variants == 2 * .profiles.smSuperDelete.files
   and .profiles.smSuperAbsent.files >= 3 and .profiles.smSuperAbsent.variants == 2 * .profiles.smSuperAbsent.files
+  and .profiles.smSuperRefusal.files >= 1 and .profiles.smSuperRefusal.variants == 2 * .profiles.smSuperRefusal.files
+  and .profiles.smSuperRefusalSloppy.files >= 1 and .profiles.smSuperRefusalSloppy.variants == .profiles.smSuperRefusalSloppy.files
+  and .profiles.smSuperIteration.files >= 1 and .profiles.smSuperIteration.variants == 2 * .profiles.smSuperIteration.files
+  and .profiles.smSuperUpdate.files >= 1 and .profiles.smSuperUpdate.variants == 2 * .profiles.smSuperUpdate.files
+  and .profiles.smSuperPattern.files >= 1 and .profiles.smSuperPattern.variants == 2 * .profiles.smSuperPattern.files
+  and .profiles.smSuperHome.files >= 1 and .profiles.smSuperHome.variants == 2 * .profiles.smSuperHome.files
+  and .profiles.smSuperPrimitive.files >= 1 and .profiles.smSuperPrimitive.variants == 2 * .profiles.smSuperPrimitive.files
+  and .profiles.smSuperSelect.files >= 2 and .profiles.smSuperSelect.variants == 2 * .profiles.smSuperSelect.files
+  and ([.differences.proofs[] | select(.profile == "smSuperSequence") |
+    select(.modes == ["sloppy","strict"] and (.audit | length) == 1) | [.path,.sha256]]) ==
+    [["test/staging/sm/class/superPropOrdering.js","0b5d0010120def624d5eea23b5e169cfd7ae5dbaa60ba1d5f1596d661041a019"]]
+  and .profiles.smSuperBypass.files >= 3 and .profiles.smSuperBypass.variants == 2 * .profiles.smSuperBypass.files
+  and .profiles.smSuperEval.files >= 2 and .profiles.smSuperEval.variants == 2 * .profiles.smSuperEval.files
+  and .profiles.smSuperDepth.files >= 1 and .profiles.smSuperDepth.variants == 2 * .profiles.smSuperDepth.files
+  and .profiles.smSuperProxyChain.files >= 1 and .profiles.smSuperProxyChain.variants == 2 * .profiles.smSuperProxyChain.files
+  and .profiles.smClassMembers.files >= 2 and .profiles.smClassMembers.variants == 2 * .profiles.smClassMembers.files
+  and .profiles.smClassConstruct.files >= 2 and .profiles.smClassConstruct.variants == 2 * .profiles.smClassConstruct.files
+  and .profiles.smClassOverwrite.files >= 1 and .profiles.smClassOverwrite.variants == 2 * .profiles.smClassOverwrite.files
+  and .profiles.smClassLabels.files >= 1 and .profiles.smClassLabels.variants == 2 * .profiles.smClassLabels.files
+  and .profiles.functionClassThrow.files >= 1 and .profiles.functionClassThrow.variants == 2 * .profiles.functionClassThrow.files
+  and .profiles.functionClassThrowRealm.files == 2 and .profiles.functionClassThrowRealm.variants == 2 * .profiles.functionClassThrowRealm.files
+  and .profiles.functionProxyThrow.files >= 1 and .profiles.functionProxyThrow.variants == 2 * .profiles.functionProxyThrow.files
+  and .profiles.functionProxyThrowRealm.files >= 1 and .profiles.functionProxyThrowRealm.variants == 2 * .profiles.functionProxyThrowRealm.files
+  and .profiles.smClassPrototype.files >= 1 and .profiles.smClassPrototype.variants == 2 * .profiles.smClassPrototype.files
+  and .profiles.smClassInstalled.files >= 1 and .profiles.smClassInstalled.variants == 2 * .profiles.smClassInstalled.files
+  and .profiles.functionEarlyEval.files >= 3 and .profiles.functionEarlyEval.variants == 2 * .profiles.functionEarlyEval.files
+  and .profiles.functionEarlyEvalSloppy.files >= 2 and .profiles.functionEarlyEvalSloppy.variants == .profiles.functionEarlyEvalSloppy.files
+  and .profiles.smClassProperty.files >= 2 and .profiles.smClassProperty.variants == 2 * .profiles.smClassProperty.files
+  and .profiles.dateOffsetGrid.files >= 8 and .profiles.dateOffsetGrid.variants == 2 * .profiles.dateOffsetGrid.files
+  and .profiles.smClassStrict.files >= 1 and .profiles.smClassStrict.variants == 2 * .profiles.smClassStrict.files
+  and .profiles.smClassAccessorSyntax.files >= 1 and .profiles.smClassAccessorSyntax.variants == 2 * .profiles.smClassAccessorSyntax.files
+  and .profiles.dateFieldThrow.files >= 2 and .profiles.dateFieldThrow.variants == 2 * .profiles.dateFieldThrow.files
+  and .profiles.smClassText.files >= 1 and .profiles.smClassText.variants == 2 * .profiles.smClassText.files
+  and .profiles.datePeerCopy.files >= 1 and .profiles.datePeerCopy.variants == 2 * .profiles.datePeerCopy.files
+  and .profiles.smMethodYield.files >= 1 and .profiles.smMethodYield.variants == 2 * .profiles.smMethodYield.files
+  and .profiles.smMethodLiteral.files >= 1 and .profiles.smMethodLiteral.variants == 2 * .profiles.smMethodLiteral.files
+  and .profiles.smClassHeritage.files >= 1 and .profiles.smClassHeritage.variants == 2 * .profiles.smClassHeritage.files
+  and .profiles.smClassBound.files >= 1 and .profiles.smClassBound.variants == 2 * .profiles.smClassBound.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -1517,6 +1682,10 @@ def regularExpressionsAndScopes:
   and .profiles.annexDateBrand.files >= 2 and .profiles.annexDateBrand.variants == 2 * .profiles.annexDateBrand.files
   and .profiles.annexDateYear.files >= 6 and .profiles.annexDateYear.variants == 2 * .profiles.annexDateYear.files
   and ([.differences.proofs[] | select(.profile == "annexDateHook")] | length) == 2
+  and ([.differences.proofs[] | select(.profile == "regExpBufferForms" and .modes == ["sloppy","strict"])] | length) == 2
+  and ([.differences.proofs[] | select(.profile == "regExpBufferStart" and .modes == ["sloppy","strict"])] | length) == 2
+  and ([.differences.proofs[] | select(.profile == "regExpBufferEnd" and .modes == ["sloppy","strict"])] | length) == 2
+  and ([.differences.proofs[] | select(.profile == "regExpBufferFinal" and .modes == ["sloppy","strict"])] | length) == 2
   and ([.differences.proofs[] | select(.profile == "regExpLegacyForeign")] | length) == 6
   and ([.differences.proofs[] | select(.profile == "regExpLegacyDerived")] | length) == 6
   and ([.differences.proofs[] | select(.profile == "regExpLegacyDescriptor")] | length) == 5
@@ -1535,11 +1704,12 @@ def regularExpressionsAndScopes:
   and .profiles.temporalEnd.files >= 18 and .profiles.temporalEnd.variants == 2 * .profiles.temporalEnd.files
   and .profiles.temporalSeries.files >= 6 and .profiles.temporalSeries.variants == 2 * .profiles.temporalSeries.files
   and .profiles.temporalChain.files >= 52 and .profiles.temporalChain.variants == 2 * .profiles.temporalChain.files
-  and .profiles.temporalBoundary.files >= 90 and .profiles.temporalBoundary.variants == 2 * .profiles.temporalBoundary.files
+  and .profiles.temporalBoundary.files >= 96 and .profiles.temporalBoundary.variants == 2 * .profiles.temporalBoundary.files
   and .profiles.temporalCycle.files >= 52 and .profiles.temporalCycle.variants == 2 * .profiles.temporalCycle.files
   and .profiles.temporalSpan.files >= 16 and .profiles.temporalSpan.variants == 2 * .profiles.temporalSpan.files
   and .profiles.temporalYearTable.files >= 12 and .profiles.temporalYearTable.variants == 2 * .profiles.temporalYearTable.files
   and .profiles.temporalFrom.files >= 32 and .profiles.temporalFrom.variants == 2 * .profiles.temporalFrom.files
+  and .profiles.temporalMoveISO.files == 6 and .profiles.temporalMoveISO.variants == 12
   and .profiles.temporalMoveDate.files >= 108 and .profiles.temporalMoveDate.variants == 2 * .profiles.temporalMoveDate.files
   and .profiles.temporalMoveTime.files >= 108 and .profiles.temporalMoveTime.variants == 2 * .profiles.temporalMoveTime.files
   and .profiles.temporalMoveZoned.files >= 108 and .profiles.temporalMoveZoned.variants == 2 * .profiles.temporalMoveZoned.files
@@ -1851,6 +2021,46 @@ def functionsAndEnvironments:
   and .profiles.intlPluralMembers.files >= 4 and .profiles.intlPluralMembers.variants == 2 * .profiles.intlPluralMembers.files
   and .profiles.intlPluralOrder.files >= 2 and .profiles.intlPluralOrder.variants == 2 * .profiles.intlPluralOrder.files
   and .profiles.intlPluralNotation.files >= 2 and .profiles.intlPluralNotation.variants == 2 * .profiles.intlPluralNotation.files
+  and .profiles.intlPluralTaint.files >= 1 and .profiles.intlPluralTaint.variants == 2 * .profiles.intlPluralTaint.files
+  and .profiles.intlPluralProperties.files >= 1 and .profiles.intlPluralProperties.variants == 2 * .profiles.intlPluralProperties.files
+  and .profiles.intlPluralData.files >= 1 and .profiles.intlPluralData.variants == 2 * .profiles.intlPluralData.files
+  and .profiles.intlPluralDataRange.files >= 1 and .profiles.intlPluralDataRange.variants == 2 * .profiles.intlPluralDataRange.files
+  and .profiles.intlPluralFrench.files >= 1 and .profiles.intlPluralFrench.variants == 2 * .profiles.intlPluralFrench.files
+  and .profiles.intlLocaleConvert.files >= 1 and .profiles.intlLocaleConvert.variants == 2 * .profiles.intlLocaleConvert.files
+  and .profiles.intlLocaleDirection.files >= 2 and .profiles.intlLocaleDirection.variants == 2 * .profiles.intlLocaleDirection.files
+  and .profiles.intlLocaleLookup.files >= 5 and .profiles.intlLocaleLookup.variants == 2 * .profiles.intlLocaleLookup.files
+  and .profiles.intlLocaleLookupOrder.files >= 1 and .profiles.intlLocaleLookupOrder.variants == 2 * .profiles.intlLocaleLookupOrder.files
+  and .profiles.intlLocaleLikely.files >= 3 and .profiles.intlLocaleLikely.variants == 2 * .profiles.intlLocaleLikely.files
+  and .profiles.intlLocaleLegacy.files >= 1 and .profiles.intlLocaleLegacy.variants == 2 * .profiles.intlLocaleLegacy.files
+  and .profiles.intlCollatorKeys.files >= 2 and .profiles.intlCollatorKeys.variants == 2 * .profiles.intlCollatorKeys.files
+  and .profiles.intlCollatorKeysCo.files >= 1 and .profiles.intlCollatorKeysCo.variants == 2 * .profiles.intlCollatorKeysCo.files
+  and .profiles.intlCollatorKeysTag.files >= 2 and .profiles.intlCollatorKeysTag.variants == 2 * .profiles.intlCollatorKeysTag.files
+  and .profiles.intlCollatorKeysUsage.files >= 1 and .profiles.intlCollatorKeysUsage.variants == 2 * .profiles.intlCollatorKeysUsage.files
+  and .profiles.intlLegacyMatch.files >= 3 and .profiles.intlLegacyMatch.variants == 2 * .profiles.intlLegacyMatch.files
+  and .profiles.intlCollatorSort.files >= 1 and .profiles.intlCollatorSort.variants == 2 * .profiles.intlCollatorSort.files
+  and .profiles.intlCollatorSortLocale.files >= 1 and .profiles.intlCollatorSortLocale.variants == 2 * .profiles.intlCollatorSortLocale.files
+  and .profiles.intlCollatorEqual.files >= 1 and .profiles.intlCollatorEqual.variants == 2 * .profiles.intlCollatorEqual.files
+  and .profiles.intlCollatorPunct.files >= 1 and .profiles.intlCollatorPunct.variants == 2 * .profiles.intlCollatorPunct.files
+  and .profiles.intlCollatorPunctDefaults.files >= 1 and .profiles.intlCollatorPunctDefaults.variants == 2 * .profiles.intlCollatorPunctDefaults.files
+  and .profiles.intlCollatorPunctScale.files >= 1 and .profiles.intlCollatorPunctScale.variants == 2 * .profiles.intlCollatorPunctScale.files
+  and .profiles.intlCollatorData.files >= 1 and .profiles.intlCollatorData.variants == 2 * .profiles.intlCollatorData.files
+  and .profiles.intlCollatorDataPhone.files >= 1 and .profiles.intlCollatorDataPhone.variants == 2 * .profiles.intlCollatorDataPhone.files
+  and .profiles.intlCollatorDataUsage.files >= 1 and .profiles.intlCollatorDataUsage.variants == 2 * .profiles.intlCollatorDataUsage.files
+  and .profiles.intlCollatorFilter.files >= 1 and .profiles.intlCollatorFilter.variants == 2 * .profiles.intlCollatorFilter.files
+  and .profiles.intlCollatorRequested.files >= 1 and .profiles.intlCollatorRequested.variants == 2 * .profiles.intlCollatorRequested.files
+  and .profiles.intlCollatorRequestedOptions.files >= 1 and .profiles.intlCollatorRequestedOptions.variants == 2 * .profiles.intlCollatorRequestedOptions.files
+  and .profiles.intlCollatorIgnored.files >= 1 and .profiles.intlCollatorIgnored.variants == 2 * .profiles.intlCollatorIgnored.files
+  and .profiles.intlCollatorResolved.files >= 1 and .profiles.intlCollatorResolved.variants == 2 * .profiles.intlCollatorResolved.files
+  and .profiles.intlCase.files >= 6 and .profiles.intlCase.variants == 2 * .profiles.intlCase.files
+  and .profiles.intlCaseDotted.files >= 1 and .profiles.intlCaseDotted.variants == 2 * .profiles.intlCaseDotted.files
+  and .profiles.intlFormatBig.files >= 1 and .profiles.intlFormatBig.variants == 2 * .profiles.intlFormatBig.files
+  and .profiles.intlFormatMap.files >= 1 and .profiles.intlFormatMap.variants == 2 * .profiles.intlFormatMap.files
+  and .profiles.intlFormatBound.files >= 1 and .profiles.intlFormatBound.variants == 2 * .profiles.intlFormatBound.files
+  and .profiles.intlBigDecimal.files >= 2 and .profiles.intlBigDecimal.variants == 2 * .profiles.intlBigDecimal.files
+  and .profiles.intlStyleDigits.files >= 2 and .profiles.intlStyleDigits.variants == 2 * .profiles.intlStyleDigits.files
+  and .profiles.intlModeAbrupt.files >= 1 and .profiles.intlModeAbrupt.variants == 2 * .profiles.intlModeAbrupt.files
+  and .profiles.intlSystemChoice.files >= 1 and .profiles.intlSystemChoice.variants == 2 * .profiles.intlSystemChoice.files
+  and .profiles.intlSystemChoiceIncludes.files >= 1 and .profiles.intlSystemChoiceIncludes.variants == 2 * .profiles.intlSystemChoiceIncludes.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files
@@ -2228,6 +2438,7 @@ def callbacksAndDescriptors:
   and .profiles.regExpMatchDepth.files >= 2 and .profiles.regExpMatchDepth.variants == 2 * .profiles.regExpMatchDepth.files
   and .profiles.regExpNamedSeparator.files >= 1 and .profiles.regExpNamedSeparator.variants == 2 * .profiles.regExpNamedSeparator.files
   and .profiles.regExpNamedIterator.files >= 1 and .profiles.regExpNamedIterator.variants == 2 * .profiles.regExpNamedIterator.files
+  and .profiles.stringCasePlane.files >= 1 and .profiles.stringCasePlane.variants == 2 * .profiles.stringCasePlane.files
   and .profiles.emojiSets.files >= 8 and .profiles.emojiSets.variants == 2 * .profiles.emojiSets.files
   and .profiles.emojiSetsNew.files >= 5 and .profiles.emojiSetsNew.variants == 2 * .profiles.emojiSetsNew.files
   and .profiles.speciesMeta.files >= 2 and .profiles.speciesMeta.variants == 2 * .profiles.speciesMeta.files
@@ -3334,7 +3545,7 @@ def arraysAndModules:
 
 def diagnosticTotals:
   .summary.pending["Proposal difference"] == 139
-  and .summary.pending["Implementation-defined rendering"] == 28
+  and .summary.pending["Implementation-defined rendering"] == 38
   and .summary.pending["Switch completion"] == 2
   and .summary.pending["Global binding"] == 2
   and .summary.pending["Declaration completion"] == 32
@@ -3410,7 +3621,9 @@ def modesAndDiagnostics:
   and ([.diagnostics.proofs[] | select(.profile == "dynamicDiagnostic")] | length) == 18
   and ([.diagnostics.proofs[] | select(.profile == "dynamicDiagnosticSloppy")] | length) == 4
   and ([.diagnostics.proofs[] | select(.profile == "classPrivateClosedStrict")] | length) == 2
-  and ([.diagnostics.proofs[] | select(.profile == "regExpLiteralRendering")] | length) == 6
+  and ([.diagnostics.proofs[] | select(.profile == "regExpCaseRendering")] | length) == 4
+  and ([.diagnostics.proofs[] | select(.profile == "regExpFactoryRendering")] | length) == 4
+  and ([.diagnostics.proofs[] | select(.profile == "regExpLiteralRendering")] | length) == 8
   and ([.diagnostics.proofs[] | select(.profile == "regExpReplacementRendering")] | length) == 2
   and ([.diagnostics.proofs[] | select(.profile == "templateDisplay")] | length) == 1
   and ([.diagnostics.proofs[] | select(.profile == "regExpStatementRendering")] | length) == 6
@@ -3741,7 +3954,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 14859 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 14 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 15112 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 14 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1
@@ -3783,6 +3996,14 @@ def comparisonsAndAudits:
     ["test/intl402/PluralRules/prototype/select/bigint.js","test/intl402/PluralRules/prototype/selectRange/bigint.js"]
   and ([.differences.proofs[] | select(.profile == "intlPluralDecimalDifference") | .path] | sort) ==
     ["test/intl402/PluralRules/prototype/select/string-rounding-mode.js"]
+  and ([.differences.proofs[] | select(.profile == "intlLocaleDirectionDifference") | .path] | sort) ==
+    ["test/intl402/Locale/prototype/getTextInfo/language-subtag-with-more-than-three-letters.js","test/intl402/Locale/prototype/getTextInfo/script-metadata-rtl-is-unknown.js","test/intl402/Locale/prototype/getTextInfo/script-metadata-unlisted-language-script-is-rtl.js","test/intl402/Locale/prototype/getTextInfo/script-subtag-missing.js","test/intl402/Locale/prototype/getTextInfo/script-unregistered-or-privateuse.js"]
+  and ([.differences.proofs[] | select(.profile == "intlLocaleNumeralsDifference") | .path] | sort) ==
+    ["test/intl402/Locale/prototype/getNumberingSystems/selected-outputs.js"]
+  and ([.differences.proofs[] | select(.profile == "intlLocaleLookupResolve") | .path] | sort) ==
+    ["test/intl402/Locale/prototype/getCollations/collations-supported-by-collator.js"]
+  and ([.differences.proofs[] | select(.profile == "intlCaseList") | .path] | sort) ==
+    ["test/intl402/String/prototype/toLocaleLowerCase/validates-all-locale-identifiers.js","test/intl402/String/prototype/toLocaleUpperCase/validates-all-locale-identifiers.js"]
   and ([.differences.proofs[] | select(.profile == "intlDurationSplit" and .modes == ["sloppy","strict"]) | [.path,.sha256]]) ==
     [["test/intl402/DurationFormat/prototype/format/duration-out-of-range-3.js","f7118abbb3a8718adbf473ef2ce373d04da10542dabdb81668e70e2663657656"]]
   and ([.differences.proofs[] | select(.profile == "intlDurationPrecision" and .modes == ["sloppy","strict"]) | [.path,.sha256]]) ==
@@ -3810,9 +4031,13 @@ def comparisonsAndAudits:
   and all(.differences.proofs[];
     (if (.profile == "decoratorGroup" or .profile == "decoratorElement" or .profile == "decoratorPrivate" or .profile == "decoratorAccessor" or
          .profile == "evalPreflight" or .profile == "editionMetadata" or .profile == "methodConstructors" or .profile == "intlGetter" or .profile == "intlBrand" or .profile == "intlRegion" or .profile == "intlCatalogDisplay" or .profile == "intlCatalogDisplayCollation" or .profile == "intlCatalogDisplayZone" or .profile == "intlKeywordDifference" or .profile == "intlTagAliasYes" or .profile == "intlDurationMixed" or .profile == "intlDurationSplit" or .profile == "intlDurationPrecision" or .profile == "intlDurationSeparator" or .profile == "intlDateOffsetDifference" or .profile == "intlUnicodeKeysDifference" or .profile == "intlFirstDay" or .profile == "regExpSetFold" or .profile == "classElements" or .profile == "arrayConcat" or .profile == "unicodeDeclarations" or
-         .profile == "smSuperOrder" or .profile == "classLabels" or .profile == "globalBridge" or .profile == "iteratorResume" or .profile == "iteratorConcatSteps" or .profile == "temporalTimeDesignatorHelper" or .profile == "intlFallbackRealm" or .profile == "temporalRejectText" or .profile == "temporalRejectStrings" or .profile == "temporalRejectHelper" or .profile == "temporalCalendarFallback" or .profile == "temporalEraValidation" or .profile == "temporalDurationLimit" or .profile == "dateMutation" or .profile == "annexDateHook" or .profile == "deleteReference" or .profile == "compoundAccess" or .profile == "updateAccess" or .profile == "propertyEscapes" or
+         .profile == "smSuperOrder" or .profile == "smSuperSequence" or .profile == "classLabels" or .profile == "globalBridge" or .profile == "iteratorResume" or .profile == "iteratorConcatSteps" or .profile == "temporalTimeDesignatorHelper" or .profile == "intlFallbackRealm" or .profile == "temporalRejectText" or .profile == "temporalRejectStrings" or .profile == "temporalRejectHelper" or .profile == "temporalCalendarFallback" or .profile == "temporalISOResolution" or .profile == "functionClassThrowRealm" or .profile == "temporalEraValidation" or .profile == "temporalDurationLimit" or .profile == "dateMutation" or .profile == "annexDateHook" or .profile == "deleteReference" or .profile == "compoundAccess" or .profile == "updateAccess" or .profile == "propertyEscapes" or
          .profile == "dynamicDeferredDormant" or .profile == "dynamicDeferredClosure" or .profile == "dynamicDeferredLeaf" or .profile == "asyncDeferredAbrupt" or
          .profile == "mathSum" or
+         .profile == "regExpBufferForms" or
+         .profile == "regExpBufferStart" or
+         .profile == "regExpBufferEnd" or
+         .profile == "regExpBufferFinal" or
          .profile == "regExpLegacyForeign" or
          .profile == "regExpLegacyDerived" or
          .profile == "regExpLegacyDescriptor" or
@@ -3821,6 +4046,10 @@ def comparisonsAndAudits:
          .profile == "regExpLegacyCompileDerived" or
          .profile == "intlPluralBigIntDifference" or
          .profile == "intlPluralDecimalDifference" or
+         .profile == "intlLocaleDirectionDifference" or
+         .profile == "intlLocaleNumeralsDifference" or
+         .profile == "intlLocaleLookupResolve" or
+         .profile == "intlCaseList" or
          .profile == "mathSumIterator" or
          .profile == "stackAccessGet" or
          .profile == "stackAccessGetCtor" or

@@ -30,7 +30,7 @@ variable {e : Env} {q : World S} {n m : ObjectId}
 
 def exampleEnv : Env :=
   ⟨⟨⟨0,1,2,3,fun f => if f = .duration then 9 else 4,5,
-    fun i => i == 3 || i == 5 || i == 7 || i == 8 || i == 10⟩,6,7⟩,10,8,11⟩
+    fun i => i == 3 || i == 5 || i == 7 || i == 8 || i == 10 || i == 12⟩,6,7⟩,10,8,11⟩
 
 def namespaceObject (f : Family) :=
   (box "Duration" 8).put (key f.name) (.data (.object 3) true false true)
@@ -39,7 +39,7 @@ def methods := (box "add" 5).put (key "subtract") (.data (.object 10) true false
 def numbers := ({} : Object).put safeKey (.data safeValue false false false)
 
 def world (f : Family) : World Unit :=
-  ⟨⟨[namespaceObject f,{}, {},owner 4,methods,{},box "constructor" 7,{},owner 9,{},{},numbers],
+  ⟨⟨[namespaceObject f,{}, {},owner 4,methods,{},box "constructor" 7,{},owner 9,box "negated" 12,{},numbers,{}],
     ()⟩,fun _ => none,0⟩
 
 theorem possible (ok : admitted f = true) : Context exampleEnv f (world f) := by

@@ -4,12 +4,14 @@ import { Script } from "node:vm";
 import { monthCode, verifyDate, validateYear } from "./temporal-merge.mjs";
 
 const pattern = /^test\/intl402\/Temporal\/(PlainDate|PlainDateTime|PlainYearMonth|ZonedDateTime)\/prototype\/(add|subtract)\/(basic|era-boundary|proleptic|constrain-day|leap-year|leap-months)-(buddhist|chinese|coptic|dangi|ethioaa|ethiopic|gregory|hebrew|indian|islamic-civil|islamic-tbla|islamic-umalqura|japanese|persian|roc)\.js$/;
+const bareISO = /^test\/built-ins\/Temporal\/(PlainDate|PlainDateTime|ZonedDateTime)\/prototype\/(add|subtract)\/basic-arithmetic\.js$/;
 const kinds = new Map([
   ["PlainDate","temporalMoveDate"],["PlainDateTime","temporalMoveTime"],
   ["PlainYearMonth","temporalMoveMonth"],["ZonedDateTime","temporalMoveZoned"],
 ]);
-export const moveProfiles = new Set([...kinds.values(),"temporalRows","temporalFrom"]);
+export const moveProfiles = new Set([...kinds.values(),"temporalMoveISO","temporalRows","temporalFrom"]);
 export function moveProfile(path) {
+  if (bareISO.test(path)) return "temporalMoveISO";
   if (isFrom(path)) return "temporalFrom";
   const p = pattern.exec(path);
   if (!p) return;
@@ -62,8 +64,13 @@ export function destination(calendar,start,amount,reject,provider=validateYear) 
 export function observeMove(row,script,original,ctx) {
   if (isFrom(row.path)) return observeFrom(row,script,original,ctx);
   const {path}=row;
-  const [,family,method,,calendar] = pattern.exec(path);
-  assert.equal(lexical(original,"calendar"),calendar,path);
+  const iso = bareISO.test(path);
+  const [,family,method,,calendar="iso8601"] = (iso ? bareISO : pattern).exec(path);
+  const checkCalendar = realm => {
+    if (iso) assert.equal(lexical(realm,"typeof calendar"),"undefined",path);
+    else assert.equal(lexical(realm,"calendar"),calendar,path);
+  };
+  checkCalendar(original);
   const zoned=family==="ZonedDateTime", ym=family==="PlainYearMonth";
   const helperFamily=zoned?"PlainDateTime":family;
   const direction=method==="subtract"?-1:1;
@@ -71,7 +78,7 @@ export function observeMove(row,script,original,ctx) {
   const C=owner.prototype;
   const values=new Map(), amounts=new Map(), pending=new Set(), projected=new Set();
   const errors=[], checked=[];
-  let uses=0, caught=0, option;
+  let uses=0, caught=0, constructed=0, option;
   const remember=(x,kind=family)=>{
     assert.equal(Object.getPrototypeOf(x),ctx.Temporal[kind].prototype,path);
     assert.ok(!values.has(x),path);
@@ -108,7 +115,9 @@ export function observeMove(row,script,original,ctx) {
       assert.equal(self,owner,path);
       const strict=reject(args);
       const bag=args[0];
-      assert.equal(bag.calendar,calendar,path);
+      if (iso) assert.equal("calendar" in bag,false,path);
+      else assert.equal(bag.calendar,calendar,path);
+      constructed++;
       const v=remember(Reflect.apply(fn,self,args));
       for (const k of ["year","monthCode","month"]) {
         if (Object.hasOwn(bag,k)) assert.equal(v[k],bag[k],path);
@@ -181,7 +190,8 @@ export function observeMove(row,script,original,ctx) {
     }
   });
   script.runInContext(ctx,{timeout:3000});
-  assert.equal(lexical(ctx,"calendar"),calendar,path);
+  checkCalendar(ctx);
+  if (iso) assert.deepEqual([constructed,amounts.size,uses,checked.length,caught],[39,30,68,64,0],path);
   if (option) assert.equal(lexical(ctx,"options"),option,path);
   assert.ok(checked.length+caught>0 && uses>=checked.length+caught,path);
   assert.deepEqual([pending.size,projected.size,caught],[0,0,errors.length],path);

@@ -650,6 +650,56 @@
     "sha256": "609f92de6627ab9b791c1f8dfc8bad547df3dd35df65729e478bfd287c1692bd"
   },
   {
+    "path": "test/annexB/built-ins/RegExp/RegExp-leading-escape.js",
+    "profile": "regExpLiteralRendering",
+    "sha256": "05bf959e58f981b5ba882ebfb43c031be73ea61c6a13a5f281527ffcdc6cc636"
+  },
+  {
+    "path": "test/annexB/built-ins/RegExp/RegExp-trailing-escape.js",
+    "profile": "regExpLiteralRendering",
+    "sha256": "36f65342fa9c5872a75b61cc1f276f205fd7f7c7917ffb0ae192b4da2c5b5f12"
+  },
+  {
+    "path": "test/built-ins/RegExp/S15.10.3.1_A3_T1.js",
+    "profile": "regExpFactoryRendering",
+    "sha256": "727e4690240840849b51397c21c9e6e4b4b0e4d7b6e3458263ce81cdb190d1bf"
+  },
+  {
+    "path": "test/built-ins/RegExp/S15.10.3.1_A3_T2.js",
+    "profile": "regExpFactoryRendering",
+    "sha256": "2760fff7bf3410df323bb0d6a4892f430303d0f17eb2f16c42e1ddb2aa93d370"
+  },
+  {
+    "path": "test/built-ins/RegExp/S15.10.4.1_A4_T1.js",
+    "profile": "regExpFactoryRendering",
+    "sha256": "9008de443d6454e89e6ba3c35b3d4c7db8a9d94dcc8373ead3fd64db8fb966b8"
+  },
+  {
+    "path": "test/built-ins/RegExp/S15.10.4.1_A4_T4.js",
+    "profile": "regExpFactoryRendering",
+    "sha256": "8bc34ad2daaed4bd1e0fa66de83d809fe583b91054e0014cdec4a331fd53f5ac"
+  },
+  {
+    "path": "test/built-ins/String/prototype/toLocaleLowerCase/S15.5.4.17_A1_T14.js",
+    "profile": "regExpCaseRendering",
+    "sha256": "07665f4fab59291cc856d95cd2b98e60221a4c7c21421809dc6f95590273862a"
+  },
+  {
+    "path": "test/built-ins/String/prototype/toLocaleUpperCase/S15.5.4.19_A1_T14.js",
+    "profile": "regExpCaseRendering",
+    "sha256": "51b34057fa00a48fc88e35e4cf9c4ace3e1ea2b0c5dd3bcf33f08e98f682815d"
+  },
+  {
+    "path": "test/built-ins/String/prototype/toLowerCase/S15.5.4.16_A1_T14.js",
+    "profile": "regExpCaseRendering",
+    "sha256": "2d9342d1661c047b39dc5e125c1a7ebfe89e006c0877fdc3aca487be12f375e4"
+  },
+  {
+    "path": "test/built-ins/String/prototype/toUpperCase/S15.5.4.18_A1_T14.js",
+    "profile": "regExpCaseRendering",
+    "sha256": "e6032dbd64e644e386c8c583a8274d545f395470b0b419f0067b0e1219e1be50"
+  },
+  {
     "path": "test/language/expressions/compound-assignment/left-hand-side-private-reference-accessor-property-exp.js",
     "profile": "privateExponent",
     "sha256": "d95ef7fe489b34a2db95f4ba2f9f7a4ac76fd947788f4143ca77ba3d0d3131f4"

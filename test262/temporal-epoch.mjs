@@ -5,7 +5,7 @@
 const midnight = (year,day=1) => new Date(0).setUTCFullYear(year,0,day)/86400000;
 export function firstDay(calendar,y) {
   switch (calendar) {
-    case "gregory": case "japanese": return midnight(y);
+    case "iso8601": case "gregory": case "japanese": return midnight(y);
     case "buddhist": return midnight(y-543);
     case "roc": return midnight(y+1911);
     case "indian": return midnight(y+78,81);

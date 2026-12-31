@@ -83,14 +83,21 @@ def loops (k : CalendarYear.Kind) (ts : Tokens) : Option Bool := do
 
 end Parser
 
+def setup (ts : Tokens) : Option (Civil.System × Tokens) := do
+  if let some t := TemporalLex.take [.word "const",.word "options",.eq,.lc,.word "overflow",.colon] ts then
+    let (policy,t) ← TemporalLex.name t
+    guard (policy = "reject")
+    return (.iso,← TemporalLex.take [.rc,.semi] t)
+  TemporalDay.Parser.setup ts
+
 def parse (ts : Tokens) : Option Program := do
-  let (s,t) ← TemporalDay.Parser.setup ts
+  let (s,t) ← setup ts
   let (ds,t) ← Parser.table "durations" Parser.duration t
   let (_,after) ← Parser.binding t
   let (family,_) ← TemporalLex.family after
   let k ← CalendarYear.ofFamily family
   guard (k ≠ .yearMonth)
-  let (xs,t) ← Parser.table "dates" (Parser.date k) t
+  let (xs,t) ← Parser.table "dates" (Parser.date s k) t
   let sub ← Parser.loops k t
   return ⟨⟨s,k⟩,sub,ds,xs⟩
 

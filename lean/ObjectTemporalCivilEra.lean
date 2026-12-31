@@ -20,7 +20,7 @@ inductive Eras where
   deriving Repr, DecidableEq, Lean.ToExpr
 
 def System.eras : System → Eras
-  | .chinese | .dangi => .absent
+  | .iso | .chinese | .dangi => .absent
   | .fixed .gregory => .paired "ce" "bce"
   | .fixed .japanese => .japanese
   | .fixed .buddhist => .single "be"

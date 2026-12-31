@@ -2,8 +2,22 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import test from "node:test";
 import { execFileSync } from "node:child_process";
+import { isBoundary, isISOBoundary } from "./temporal-boundary.mjs";
 import { civilYear, isMerge } from "./temporal-merge.mjs";
 import { observeTemporal, temporalMetadata, temporalNode } from "./temporal.mjs";
+
+test("ISO month boundaries keep the default calendar separate from explicit Intl cases", () => {
+  const path = "test/built-ins/Temporal/PlainDate/prototype/add/month-boundary.js";
+  const gregory = path.replace("built-ins","intl402").replace(".js","-gregory.js");
+  assert.ok(isBoundary(path) && isISOBoundary(path));
+  assert.ok(isBoundary(gregory) && !isISOBoundary(gregory));
+  assert.ok(!isBoundary(path.replace("built-ins","intl402")));
+  assert.ok(!isBoundary(gregory.replace("intl402","built-ins")));
+  assert.ok(!isBoundary(path.replace("PlainDate","PlainYearMonth")));
+  for (const year of [-1,0,99,1900,2000,2100]) {
+    assert.deepEqual(civilYear("iso8601",year),civilYear("gregory",year));
+  }
+});
 
 test("calendar years retain their era near the beginning of the common era", () => {
   const iso = y => new Date(86400000*civilYear("gregory",y).start).toISOString().split("T")[0];

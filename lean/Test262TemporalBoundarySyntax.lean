@@ -70,15 +70,26 @@ def duration (ts : Tokens) : Option ((String × Amount) × Tokens) := do
   let (n,t) ← number t
   return ((id,{months:=n}),← take [.rp,.semi] t)
 
-def date (k : CalendarYear.Kind) (ts : Tokens) : Option ((String × Start) × Tokens) := do
+/-- Bare ISO date bags have no calendar shorthand, including after a
+    clock or zone. Consume the closing brace here in all three cases. -/
+def closeISO (k : CalendarYear.Kind) (ts : Tokens) : Option Tokens := do
+  if k = .date then return ← take [.rc] ts
+  let t ← take [.word "hour",.colon,.number 12,.comma,.word "minute",.colon,.number 34] ts
+  if k = .dateTime then return ← take [.rc] t
+  guard (k = .zoned)
+  let (z,t) ← TemporalLex.name (← take [.comma,.word "timeZone",.colon] t)
+  guard (z = "UTC")
+  take [.rc] t
+
+def date (s : Civil.System) (k : CalendarYear.Kind) (ts : Tokens) : Option ((String × Start) × Tokens) := do
   let (id,t) ← binding ts
   let (f,t) ← family t
   guard (CalendarYear.ofFamily f = some k)
   let (input,t) ← properties 7 {} (← take [.dot,.word "from",.lp,.lc] t)
   guard (input.year.isSome && input.monthCode.isSome && input.month.isNone &&
     !input.anyEra && input.day == some 1)
-  let t ← fixedClock k t
-  let t ← take [.word "calendar",.rc] t
+  let t ← if s = .iso then closeISO k t else do
+    take [.word "calendar",.rc] (← fixedClock k t)
   let opts := take [.comma,.word "options"] t
   return ((id,⟨input,opts.isSome⟩),← take [.rp,.semi] (opts.getD t))
 

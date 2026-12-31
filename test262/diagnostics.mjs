@@ -10,6 +10,8 @@ import { promiseHooks } from "node:v8";
 import { regExpStatementRenderingProfile, validateRegExpStatementRendering, observeRegExpStatementRendering } from "./regexp-statement-rendering.mjs";
 import { templateDisplayProfile, validateTemplateDisplay, observeTemplateDisplay } from "./template-display.mjs";
 import { regExpReplacementRenderingProfile, validateRegExpReplacementRendering, observeRegExpReplacementRendering } from "./regexp-replacement-rendering.mjs";
+import { regExpCaseRenderingProfile, validateRegExpCaseRendering, observeRegExpCaseRendering } from "./regexp-case-rendering.mjs";
+import { regExpFactoryRenderingProfile, validateRegExpFactoryRendering, observeRegExpFactoryRendering } from "./regexp-factory-rendering.mjs";
 import { regExpLiteralRenderingProfile, validateRegExpLiteralRendering, observeRegExpLiteralRendering } from "./regexp-literal-rendering.mjs";
 import { arrowTemplateProfile, validateArrowTemplate, observeArrowTemplate } from "./arrow-template.mjs";
 import { sortShortProfile, validateSortShort, observeSortShort } from "./array-sort-short.mjs";
@@ -153,6 +155,8 @@ export const diagnosticTemplates = Object.freeze({
   [regExpStatementRenderingProfile]: "RegExpStatementRendering",
   [templateDisplayProfile]: "TemplateDisplay",
   [regExpReplacementRenderingProfile]: "RegExpReplacementRendering",
+  [regExpCaseRenderingProfile]: "RegExpCaseRendering",
+  [regExpFactoryRenderingProfile]: "RegExpFactoryRendering",
   [regExpLiteralRenderingProfile]: "RegExpLiteralRendering",
   [arrowTemplateProfile]: "ArrowTemplate",
   [sortShortProfile]: "ArraySortShort",
@@ -228,7 +232,7 @@ export function diagnosticReason(profile) {
   if (profile === "annexGlobalCompletion" || profile === "annexScriptCompletion") return "Declaration completion";
   if (profile === "blockSwitchResult") return "Switch completion";
   if (profile === closedProfile || iteratorProposalProfiles.has(profile) || immutableSet(profile)) return "Proposal difference";
-  if ([renderingProfile, regExpLiteralRenderingProfile, regExpReplacementRenderingProfile,
+  if ([renderingProfile, regExpCaseRenderingProfile, regExpFactoryRenderingProfile, regExpLiteralRenderingProfile, regExpReplacementRenderingProfile,
     templateDisplayProfile, arrowTemplateProfile, regExpStatementRenderingProfile].includes(profile)) {
     return "Implementation-defined rendering";
   }
@@ -337,6 +341,8 @@ export function validateDiagnostic(row, profile) {
   if (profile === regExpStatementRenderingProfile) return validateRegExpStatementRendering(row,profile);
   if (profile === templateDisplayProfile) return validateTemplateDisplay(row,profile);
   if (profile === regExpReplacementRenderingProfile) return validateRegExpReplacementRendering(row,profile);
+  if (profile === regExpCaseRenderingProfile) return validateRegExpCaseRendering(row,profile);
+  if (profile === regExpFactoryRenderingProfile) return validateRegExpFactoryRendering(row,profile);
   if (profile === regExpLiteralRenderingProfile) return validateRegExpLiteralRendering(row,profile);
   if (profile === arrowTemplateProfile) return validateArrowTemplate(row,profile);
   if (profile === sortShortProfile) return validateSortShort(row,profile);
@@ -434,6 +440,8 @@ const promiseOrEdition = c =>
   c.profile !== "asyncAtomicPair" &&
   c.profile !== "asyncAtomicRace" &&
   c.profile !== regExpReplacementRenderingProfile &&
+  c.profile !== regExpCaseRenderingProfile &&
+  c.profile !== regExpFactoryRenderingProfile &&
   c.profile !== regExpLiteralRenderingProfile &&
   c.profile !== regExpStatementRenderingProfile &&
   c.profile !== templateDisplayProfile && c.profile !== arrowTemplateProfile && c.profile !== sortShortProfile && c.profile !== "blockSwitchResult" && c.profile !== "annexScriptCompletion" && c.profile !== "annexGlobalCompletion" && c.profile !== "annexDuplicate" &&
@@ -530,6 +538,8 @@ export function observeDiagnosticSelection(all,harness) {
     + observeRegExpStatementRendering(all.filter(c => c.profile === regExpStatementRenderingProfile),harness)
     + observeTemplateDisplay(all.filter(c => c.profile === templateDisplayProfile),harness)
     + observeRegExpReplacementRendering(all.filter(c => c.profile === regExpReplacementRenderingProfile),harness)
+    + observeRegExpCaseRendering(all.filter(c => c.profile === regExpCaseRenderingProfile),harness)
+    + observeRegExpFactoryRendering(all.filter(c => c.profile === regExpFactoryRenderingProfile),harness)
     + observeRegExpLiteralRendering(all.filter(c => c.profile === regExpLiteralRenderingProfile),harness)
     + observePowerBoundary(all.filter(c => c.profile === powerBoundaryProfile),harness)
     + observeArrowTemplate(all.filter(c => c.profile === arrowTemplateProfile),harness)

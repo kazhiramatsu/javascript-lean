@@ -57,7 +57,51 @@ theorem swappedOperands : parsed (Parser.bounded "x" "y" false)
 theorem unfinished : (Fragments.read "const x = 1; /* swallowed").isNone := by kernel_rfl
 theorem incomplete : (Fragments.read "`not finished").isNone := by kernel_rfl
 
+def isoData : Program :=
+  ⟨⟨.iso,.date⟩,false,[("forward",{months:=2}),("back",{months:=-2})],
+    [("autumn",⟨{year:=some 1999,monthCode:=some ⟨12,false⟩,day:=some 1},true⟩)]⟩
+
+example : ready isoData := by kernel_rfl
+example : ready {isoData with params:=⟨.iso,.dateTime⟩,sub:=true} := by kernel_rfl
+example : ready {isoData with params:=⟨.iso,.zoned⟩} := by kernel_rfl
+
+theorem iso_calendar_input (fields : Fields) (kind : CalendarYear.Kind) :
+    source ⟨.iso,kind⟩ fields .calendar = none := rfl
+
+theorem iso_era (v : DateValue) (kind : CalendarYear.Kind) :
+    (v.read .iso kind).era = none := rfl
+
+theorem iso_plan (year : Int) :
+    Civil.System.iso.plan year = (Civil.System.fixed .gregory).plan year := rfl
+
+theorem iso_scope (kind : CalendarYear.Kind) :
+    calendarBinding ⟨.iso,kind⟩ = [] := rfl
+
+def dateRead (system : Civil.System) (k : CalendarYear.Kind) (s : String) :=
+  match lexAll s with
+  | .ok ts => match Parser.date system k ts with
+    | some (_,[]) => true
+    | _ => false
+  | _ => false
+
+def midnight := "const a=Temporal.PlainDate.from({year:2033,monthCode:'M02',day:1"
+example : dateRead .iso .date (midnight ++ "},options);") = true := by kernel_rfl
+example : dateRead .iso .date (midnight ++ ",calendar},options);") = false := by kernel_rfl
+example : dateRead (.fixed .gregory) .date (midnight ++ "},options);") = false := by kernel_rfl
+
+def zoneInput (z : String) :=
+  "const event=Temporal.ZonedDateTime.from({year:2001,monthCode:'M09',day:1," ++
+    "hour:12,minute:34,timeZone:'" ++ z ++ "'},options);"
+
+example : dateRead .iso .zoned (zoneInput "UTC") = true := by kernel_rfl
+example : dateRead .iso .zoned (zoneInput "+01:00") = false := by kernel_rfl
+
 end JsProof.Test262.TemporalBoundary.Control
+
+#print axioms JsProof.Test262.TemporalBoundary.Control.iso_calendar_input
+#print axioms JsProof.Test262.TemporalBoundary.Control.iso_era
+#print axioms JsProof.Test262.TemporalBoundary.Control.iso_plan
+#print axioms JsProof.Test262.TemporalBoundary.Control.iso_scope
 
 #print axioms JsProof.Test262.TemporalBoundary.each
 #print axioms JsProof.Test262.TemporalBoundary.entryMem

@@ -469,6 +469,10 @@ test("Intl option reads are tied to the selected runtime and source", () => {
   for (const [path,features,sha256] of [
     [intlEmptyPluralPath,[],"0d8dbc7f575afcee750281c78dac24a78c82042667e80a883c5fdede3b60737d"],
     [intlResultOrderPath,["Intl.NumberFormat-unified"],"4a1fdc7882dc039108fdf5c45ed8bed9ab0b78cf5ac58c56b91dd4b29ac1ca58"],
+    ["test/intl402/Locale/constructor-options-variants-valid.js",["Intl.Locale"],"3f636ca71f4f6a75e8f818b341707ac17ead7ba0e432c3a12877e3dd1cbdaf07"],
+    ["test/intl402/Locale/getters-grandfathered.js",["Intl.Locale"],"ceeed7dae8982cff3e72b1e7dd4a1418f9d2bcea232db883eaf6364a73b7845a"],
+    ["test/intl402/Locale/getters-missing.js",["Intl.Locale"],"c2240161788e4a0deffadaff24efc3c43cc031703b4999c9779d5270061ba5e3"],
+    ["test/intl402/Locale/getters.js",["Intl.Locale"],"8e0b947b19c9ba9b376341462d97391acd7d570dd7143c4c9fcb9b2a2646a615"],
     [intlVariantsPath,["Intl.Locale"],"b2c1b4589959a1c94ab97ab3049489289a649ef9324e021541250063654a991f"],
     [intlLocalePath,["Intl.Locale","Intl.Locale-info"],"c2b93ea685d76e9d43a1dc4339b298323d1cf8809e1ddf66e2b9e20d07eab882"],
     [intlPluralOrderPath,["Intl.NumberFormat-v3"],"6f1c95fa4c37270f9033b0ecd55b6ebdf7b051f137143a75b4b62b31e53e5721"],

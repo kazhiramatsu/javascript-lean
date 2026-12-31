@@ -1,3 +1,6 @@
+import Test262DateOffsetGrid
+import Test262DateFieldThrow
+import Test262DatePeerCopy
 import Test262DateInheritedProperty
 import Test262DateObjectIdentity
 import Test262DateAppearance
@@ -8,6 +11,16 @@ import Test262DateRelative
 import Test262DateStatics
 import Test262DateUtc
 import Test262DatePrecision
+import Test262DateWrappedText
+import Test262DatePrototypeRoot
+import Test262DateTextBrand
+import Test262DateInvalidISO
+import Test262DateInvalidLimit
+import Test262DateMidnight
+import Test262DateFractionWrite
+import Test262DateCarryOverflow
+import Test262DateBoolean
+import Test262DateISOEdge
 import Test262DateCopy
 import Test262DateFieldStop
 import Test262DateFieldLog
@@ -112,6 +125,66 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := DatePrecision.lexAll body | none
     let p ← DatePrecision.parse ts
     guard (DatePrecision.check p)
+    return kind
+  | ["dateWrappedText"] => do
+    guard (headerOK header)
+    let .ok ts := DateWrappedText.lexAll body | none
+    let p ← DateWrappedText.parse ts
+    guard (DateWrappedText.check p)
+    return kind
+  | ["datePrototypeRoot"] => do
+    guard (headerOK header)
+    let .ok ts := DatePrototypeRoot.lexAll body | none
+    let p ← DatePrototypeRoot.parse ts
+    guard (DatePrototypeRoot.check p)
+    return kind
+  | ["dateTextBrand"] => do
+    guard (headerOK header)
+    let .ok ts := DateTextBrand.lexAll body | none
+    let p ← DateTextBrand.parse ts
+    guard (DateTextBrand.check p)
+    return kind
+  | ["dateInvalidISO"] => do
+    guard (headerOK header)
+    let .ok ts := DateInvalidISO.lexAll body | none
+    let p ← DateInvalidISO.parse ts
+    guard (DateInvalidISO.check p)
+    return kind
+  | ["dateInvalidLimit"] => do
+    guard (headerOK header)
+    let .ok ts := DateInvalidLimit.lexAll body | none
+    let p ← DateInvalidLimit.parse ts
+    guard (DateInvalidLimit.check p)
+    return kind
+  | ["dateMidnight"] => do
+    guard (headerOK header)
+    let .ok ts := DateMidnight.lexAll body | none
+    let p ← DateMidnight.parse ts
+    guard (DateMidnight.check p)
+    return kind
+  | ["dateFractionWrite"] => do
+    guard (headerOK header)
+    let .ok ts := DateFractionWrite.lexAll body | none
+    let p ← DateFractionWrite.parse ts
+    guard (DateFractionWrite.check p)
+    return kind
+  | ["dateCarryOverflow"] => do
+    guard (headerOK header)
+    let .ok ts := DateCarryOverflow.lexAll body | none
+    let p ← DateCarryOverflow.parse ts
+    guard (DateCarryOverflow.check p)
+    return kind
+  | ["dateBoolean"] => do
+    guard (headerOK header)
+    let .ok ts := DateBoolean.lexAll body | none
+    let p ← DateBoolean.parse ts
+    guard (DateBoolean.check p)
+    return kind
+  | ["dateISOEdge"] => do
+    guard (headerOK header)
+    let .ok ts := DateISOEdge.lexAll body | none
+    let p ← DateISOEdge.parse ts
+    guard (DateISOEdge.check p)
     return kind
   | ["dateCopy"] => do
     guard (headerOK header)
@@ -328,6 +401,24 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := DateRoundTrip.lexAll body | none
     let p ← DateRoundTrip.parse ts
     guard (DateRoundTrip.check p)
+    return kind
+  | ["dateOffsetGrid"] => do
+    guard (headerOK header)
+    let .ok ts := DateOffsetGrid.lexAll body | none
+    let p ← DateOffsetGrid.parse ts
+    guard (DateOffsetGrid.check p)
+    return kind
+  | ["dateFieldThrow"] => do
+    guard (headerOK header)
+    let .ok ts := DateFieldThrow.lexAll body | none
+    let p ← DateFieldThrow.parse ts
+    guard (DateFieldThrow.check p)
+    return kind
+  | ["datePeerCopy"] => do
+    guard (headerOK header)
+    let .ok ts := DatePeerCopy.lexAll body | none
+    let p ← DatePeerCopy.parse ts
+    guard (DatePeerCopy.check p)
     return kind
   | _ => none
 

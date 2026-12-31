@@ -80,14 +80,22 @@ def close (ts : Tokens) : Option (Bool × Tokens) := do
   let opt := take [.comma,.word "options"] ts
   return (opt.isSome,← take [.rp] (opt.getD ts))
 
-def date (k : CalendarYear.Kind) (ts : Tokens) : Option (Start × Tokens) := do
+def dateFields (k : CalendarYear.Kind) (iso : Bool) (ts : Tokens) : Option (Start × Tokens) := do
   let (family,t) ← family ts
   guard (CalendarYear.ofFamily family = some k)
   let (fields,t) ← properties 7 {} (← take [.dot,.word "from",.lp,.lc] t)
   guard (fields.anyMonth && fields.day.isSome == (k != .yearMonth))
-  let t ← fixedClock k t
-  let (b,t) ← close (← take [.word "calendar",.rc] t)
+  let t ← if iso then do
+      guard (!fields.anyEra && fields.year.isSome && fields.monthCode.isSome && fields.month.isNone)
+      TemporalBoundary.Parser.closeISO k t
+    else do
+      take [.word "calendar",.rc] (← fixedClock k t)
+  let (b,t) ← close t
   return (⟨fields,b⟩,t)
+
+def date (k : CalendarYear.Kind) := dateFields k false
+
+def dateFor (p : Params) := dateFields p.kind (decide (p.system = .iso))
 
 def operand (read : Reader α) (ts : Tokens) : Option (Operand α × Tokens) := do
   if let some (v,t) := read ts then return (.inlineValue v,t)
@@ -97,7 +105,7 @@ def operand (read : Reader α) (ts : Tokens) : Option (Operand α × Tokens) := 
 def method (c : Context) := take [.dot,.word (TemporalBoundary.Parser.method c.sub),.lp]
 
 def call (c : Context) (ts : Tokens) : Option (Call × Tokens) := do
-  let (src,t) ← operand (date c.p.kind) ts
+  let (src,t) ← operand (dateFor c.p) ts
   let (d,t) ← operand amount (← method c t)
   let (reject,t) ← close t
   return (⟨src,d,reject⟩,t)

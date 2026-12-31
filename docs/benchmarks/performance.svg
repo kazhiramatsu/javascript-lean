@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="848" height="4496" viewBox="0 0 848 4496" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="848" height="4564" viewBox="0 0 848 4564" role="img" aria-labelledby="title desc">
 <title id="title">Test262 CI performance</title>
-<desc id="desc">91e0993 checked 100 modes with 1 workers and up to 1 Lean processes per worker at 2.68 modes per second. f1e980e checked 741 modes with 1 workers and up to 1 Lean processes per worker at 4.43 modes per second. d5b1fbe checked 2998 modes with 1 workers and up to 1 Lean processes per worker at 3.60 modes per second. 014a283 checked 3738 modes with 1 workers and up to 1 Lean processes per worker at 4.67 modes per second. 2f3047b checked 8778 modes with 4 workers and up to 1 Lean processes per worker at 11.07 modes per second. 57aed40 checked 10862 modes with 4 workers and up to 1 Lean processes per worker at 9.84 modes per second. 0654ace checked 13710 modes with 4 workers and up to 1 Lean processes per worker at 8.45 modes per second. 751d774 checked 13710 modes with 4 workers and up to 1 Lean processes per worker at 10.03 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.72, 1.62, 1.16. 12c1535 checked 13710 modes with 4 workers and up to 1 Lean processes per worker at 10.00 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.33, 1.30, 1.11. 9539993 checked 26427 modes with 10 workers and up to 1 Lean processes per worker at 14.93 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.80, 1.45, 1.27. 9d4caff checked 26427 modes with 10 workers and up to 1 Lean processes per worker at 13.99 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.52, 1.58, 1.17. ccecf77 checked 26427 modes with 10 workers and up to 1 Lean processes per worker at 18.11 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.51, 1.34, 1.15. f52b3d7 checked 30236 modes with 12 workers and up to 1 Lean processes per worker at 19.22 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.73, 1.61, 1.13. bc57395 checked 39636 modes with 16 workers and up to 1 Lean processes per worker at 18.31 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.80, 1.75, 1.16. ae9eca4 checked 48042 modes with 16 workers and up to 1 Lean processes per worker at 17.96 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.75, 1.61, 1.18. d1e568d checked 50070 modes with 16 workers and up to 1 Lean processes per worker at 16.28 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.58, 1.44, 1.21. 419cd20 checked 50070 modes with 16 workers and up to 4 Lean processes per worker at 35.80 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.64, 1.70, 1.19. 0c05411 checked 51202 modes with 16 workers and up to 4 Lean processes per worker at 35.31 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.66, 1.74, 1.14. 130bd80 checked 51202 modes with 16 workers and up to 4 Lean processes per worker at 45.66 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.78, 1.67, 1.19. a4b9864 checked 57310 modes with 16 workers and up to 4 Lean processes per worker at 41.62 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.74, 1.61, 1.24. e1f130d checked 58732 modes with 16 workers and up to 4 Lean processes per worker at 40.64 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.76, 1.63, 1.32. 1d643c8 checked 59512 modes with 16 workers and up to 4 Lean processes per worker at 38.35 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.62, 1.61, 1.26. 1068c67 checked 60811 modes with 16 workers and up to 4 Lean processes per worker at 39.81 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.63, 1.69, 1.18. 3d9a7d4 checked 62775 modes with 16 workers and up to 4 Lean processes per worker at 40.77 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.60, 1.65, 1.24. b325094 checked 64126 modes with 16 workers and up to 4 Lean processes per worker at 38.11 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.76, 1.66, 1.24. 0a04f8c checked 65056 modes with 16 workers and up to 4 Lean processes per worker at 41.40 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.63, 1.75, 1.20. 5da0ed3 checked 65689 modes with 16 workers and up to 4 Lean processes per worker at 39.50 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.60, 1.68, 1.21. ac825ea checked 66129 modes with 16 workers and up to 4 Lean processes per worker at 39.93 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.71, 1.64, 1.22. 9b79fd7 checked 66477 modes with 16 workers and up to 4 Lean processes per worker at 39.58 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.71, 1.76, 1.20. 7feeabd checked 67351 modes with 16 workers and up to 4 Lean processes per worker at 38.33 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.67, 1.88, 1.43. 76f5635 checked 68284 modes with 16 workers and up to 4 Lean processes per worker at 36.62 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.82, 1.66, 1.25. 59efd73 checked 69078 modes with 16 workers and up to 4 Lean processes per worker at 38.67 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.55, 1.61, 1.15. 99100fe checked 69945 modes with 16 workers and up to 4 Lean processes per worker at 36.15 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.69, 1.81, 1.16. 29a5f34 checked 72154 modes with 16 workers and up to 4 Lean processes per worker at 36.28 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.75, 1.61, 1.26. b8d28d5 checked 73395 modes with 16 workers and up to 4 Lean processes per worker at 37.05 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.64, 1.76, 1.29. f308e79 checked 74172 modes with 16 workers and up to 4 Lean processes per worker at 31.89 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.78, 1.90, 1.26. 12e389b checked 74984 modes with 16 workers and up to 4 Lean processes per worker at 36.33 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.58, 1.63, 1.26. 4357951 checked 75215 modes with 16 workers and up to 4 Lean processes per worker at 37.32 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.75, 1.66, 1.21. 773d26a checked 75402 modes with 16 workers and up to 4 Lean processes per worker at 38.06 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.54, 1.62, 1.27. f2f3483 checked 76748 modes with 16 workers and up to 4 Lean processes per worker at 36.27 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.54, 1.66, 1.34. af66c1d checked 77871 modes with 16 workers and up to 4 Lean processes per worker at 35.87 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.70, 1.72, 1.23. 90cf8ec checked 79396 modes with 16 workers and up to 4 Lean processes per worker at 36.09 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.64, 1.61, 1.23. c19e178 checked 81856 modes with 16 workers and up to 4 Lean processes per worker at 34.25 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.73, 1.64, 1.16. 49dcbe5 checked 82685 modes with 16 workers and up to 4 Lean processes per worker at 34.50 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.66, 1.59, 1.25. af6b3ec checked 83095 modes with 16 workers and up to 4 Lean processes per worker at 32.63 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.80, 1.67, 1.25. 34d0058 checked 83474 modes with 16 workers and up to 4 Lean processes per worker at 35.37 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.56, 1.56, 1.22. 55c09a5 checked 83742 modes with 16 workers and up to 4 Lean processes per worker at 31.56 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.68, 1.59, 1.28. 29c5758 checked 83904 modes with 16 workers and up to 4 Lean processes per worker at 32.57 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.63, 1.65, 1.30. b4fcbb6 checked 84112 modes with 16 workers and up to 4 Lean processes per worker at 33.09 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.57, 1.62, 1.26. 8a27ccc checked 85682 modes with 16 workers and up to 4 Lean processes per worker at 27.35 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.72, 1.70, 1.22. 41b0b1e checked 87258 modes with 16 workers and up to 4 Lean processes per worker at 25.93 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.84, 1.67, 1.22. 9c0d5c9 checked 87678 modes with 16 workers and up to 4 Lean processes per worker at 25.34 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.83, 1.78, 1.20. 0dffe62 checked 88567 modes with 16 workers and up to 4 Lean processes per worker at 27.40 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.57, 1.61, 1.29. 073a1c4 checked 88975 modes with 16 workers and up to 4 Lean processes per worker at 25.21 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.71, 1.62, 1.20. ad55cae checked 89384 modes with 16 workers and up to 4 Lean processes per worker at 25.08 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.78, 1.70, 1.25. 3869425 checked 90006 modes with 16 workers and up to 4 Lean processes per worker at 26.64 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.61, 1.59, 1.30. b6190ca checked 90787 modes with 16 workers and up to 4 Lean processes per worker at 23.99 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.81, 1.74, 1.18. 4b48767 checked 91393 modes with 16 workers and up to 4 Lean processes per worker at 25.39 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.62, 1.68, 1.22. 1ebfeb6 checked 93553 modes with 16 workers and up to 4 Lean processes per worker at 23.33 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.86, 1.68, 1.31. b9c90b1 checked 93923 modes with 16 workers and up to 4 Lean processes per worker at 26.20 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.65, 1.59, 1.30. e2b9440 checked 94181 modes with 16 workers and up to 4 Lean processes per worker at 23.69 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.70, 1.72, 1.40. 70d549d checked 94423 modes with 16 workers and up to 4 Lean processes per worker at 25.24 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.75, 1.63, 1.21. df795e1 checked 94835 modes with 16 workers and up to 4 Lean processes per worker at 23.53 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.74, 1.84, 1.26. d9fb62e checked 95458 modes with 16 workers and up to 4 Lean processes per worker at 24.88 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.62, 1.70, 1.25. ef9a9e2 checked 95834 modes with 16 workers and up to 4 Lean processes per worker at 23.40 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.81, 1.74, 1.26.</desc>
+<desc id="desc">91e0993 checked 100 modes with 1 workers and up to 1 Lean processes per worker at 2.68 modes per second. f1e980e checked 741 modes with 1 workers and up to 1 Lean processes per worker at 4.43 modes per second. d5b1fbe checked 2998 modes with 1 workers and up to 1 Lean processes per worker at 3.60 modes per second. 014a283 checked 3738 modes with 1 workers and up to 1 Lean processes per worker at 4.67 modes per second. 2f3047b checked 8778 modes with 4 workers and up to 1 Lean processes per worker at 11.07 modes per second. 57aed40 checked 10862 modes with 4 workers and up to 1 Lean processes per worker at 9.84 modes per second. 0654ace checked 13710 modes with 4 workers and up to 1 Lean processes per worker at 8.45 modes per second. 751d774 checked 13710 modes with 4 workers and up to 1 Lean processes per worker at 10.03 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.72, 1.62, 1.16. 12c1535 checked 13710 modes with 4 workers and up to 1 Lean processes per worker at 10.00 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.33, 1.30, 1.11. 9539993 checked 26427 modes with 10 workers and up to 1 Lean processes per worker at 14.93 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.80, 1.45, 1.27. 9d4caff checked 26427 modes with 10 workers and up to 1 Lean processes per worker at 13.99 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.52, 1.58, 1.17. ccecf77 checked 26427 modes with 10 workers and up to 1 Lean processes per worker at 18.11 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.51, 1.34, 1.15. f52b3d7 checked 30236 modes with 12 workers and up to 1 Lean processes per worker at 19.22 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.73, 1.61, 1.13. bc57395 checked 39636 modes with 16 workers and up to 1 Lean processes per worker at 18.31 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.80, 1.75, 1.16. ae9eca4 checked 48042 modes with 16 workers and up to 1 Lean processes per worker at 17.96 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.75, 1.61, 1.18. d1e568d checked 50070 modes with 16 workers and up to 1 Lean processes per worker at 16.28 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.58, 1.44, 1.21. 419cd20 checked 50070 modes with 16 workers and up to 4 Lean processes per worker at 35.80 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.64, 1.70, 1.19. 0c05411 checked 51202 modes with 16 workers and up to 4 Lean processes per worker at 35.31 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.66, 1.74, 1.14. 130bd80 checked 51202 modes with 16 workers and up to 4 Lean processes per worker at 45.66 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.78, 1.67, 1.19. a4b9864 checked 57310 modes with 16 workers and up to 4 Lean processes per worker at 41.62 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.74, 1.61, 1.24. e1f130d checked 58732 modes with 16 workers and up to 4 Lean processes per worker at 40.64 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.76, 1.63, 1.32. 1d643c8 checked 59512 modes with 16 workers and up to 4 Lean processes per worker at 38.35 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.62, 1.61, 1.26. 1068c67 checked 60811 modes with 16 workers and up to 4 Lean processes per worker at 39.81 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.63, 1.69, 1.18. 3d9a7d4 checked 62775 modes with 16 workers and up to 4 Lean processes per worker at 40.77 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.60, 1.65, 1.24. b325094 checked 64126 modes with 16 workers and up to 4 Lean processes per worker at 38.11 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.76, 1.66, 1.24. 0a04f8c checked 65056 modes with 16 workers and up to 4 Lean processes per worker at 41.40 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.63, 1.75, 1.20. 5da0ed3 checked 65689 modes with 16 workers and up to 4 Lean processes per worker at 39.50 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.60, 1.68, 1.21. ac825ea checked 66129 modes with 16 workers and up to 4 Lean processes per worker at 39.93 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.71, 1.64, 1.22. 9b79fd7 checked 66477 modes with 16 workers and up to 4 Lean processes per worker at 39.58 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.71, 1.76, 1.20. 7feeabd checked 67351 modes with 16 workers and up to 4 Lean processes per worker at 38.33 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.67, 1.88, 1.43. 76f5635 checked 68284 modes with 16 workers and up to 4 Lean processes per worker at 36.62 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.82, 1.66, 1.25. 59efd73 checked 69078 modes with 16 workers and up to 4 Lean processes per worker at 38.67 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.55, 1.61, 1.15. 99100fe checked 69945 modes with 16 workers and up to 4 Lean processes per worker at 36.15 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.69, 1.81, 1.16. 29a5f34 checked 72154 modes with 16 workers and up to 4 Lean processes per worker at 36.28 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.75, 1.61, 1.26. b8d28d5 checked 73395 modes with 16 workers and up to 4 Lean processes per worker at 37.05 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.64, 1.76, 1.29. f308e79 checked 74172 modes with 16 workers and up to 4 Lean processes per worker at 31.89 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.78, 1.90, 1.26. 12e389b checked 74984 modes with 16 workers and up to 4 Lean processes per worker at 36.33 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.58, 1.63, 1.26. 4357951 checked 75215 modes with 16 workers and up to 4 Lean processes per worker at 37.32 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.75, 1.66, 1.21. 773d26a checked 75402 modes with 16 workers and up to 4 Lean processes per worker at 38.06 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.54, 1.62, 1.27. f2f3483 checked 76748 modes with 16 workers and up to 4 Lean processes per worker at 36.27 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.54, 1.66, 1.34. af66c1d checked 77871 modes with 16 workers and up to 4 Lean processes per worker at 35.87 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.70, 1.72, 1.23. 90cf8ec checked 79396 modes with 16 workers and up to 4 Lean processes per worker at 36.09 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.64, 1.61, 1.23. c19e178 checked 81856 modes with 16 workers and up to 4 Lean processes per worker at 34.25 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.73, 1.64, 1.16. 49dcbe5 checked 82685 modes with 16 workers and up to 4 Lean processes per worker at 34.50 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.66, 1.59, 1.25. af6b3ec checked 83095 modes with 16 workers and up to 4 Lean processes per worker at 32.63 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.80, 1.67, 1.25. 34d0058 checked 83474 modes with 16 workers and up to 4 Lean processes per worker at 35.37 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.56, 1.56, 1.22. 55c09a5 checked 83742 modes with 16 workers and up to 4 Lean processes per worker at 31.56 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.68, 1.59, 1.28. 29c5758 checked 83904 modes with 16 workers and up to 4 Lean processes per worker at 32.57 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.63, 1.65, 1.30. b4fcbb6 checked 84112 modes with 16 workers and up to 4 Lean processes per worker at 33.09 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.57, 1.62, 1.26. 8a27ccc checked 85682 modes with 16 workers and up to 4 Lean processes per worker at 27.35 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.72, 1.70, 1.22. 41b0b1e checked 87258 modes with 16 workers and up to 4 Lean processes per worker at 25.93 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.84, 1.67, 1.22. 9c0d5c9 checked 87678 modes with 16 workers and up to 4 Lean processes per worker at 25.34 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.83, 1.78, 1.20. 0dffe62 checked 88567 modes with 16 workers and up to 4 Lean processes per worker at 27.40 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.57, 1.61, 1.29. 073a1c4 checked 88975 modes with 16 workers and up to 4 Lean processes per worker at 25.21 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.71, 1.62, 1.20. ad55cae checked 89384 modes with 16 workers and up to 4 Lean processes per worker at 25.08 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.78, 1.70, 1.25. 3869425 checked 90006 modes with 16 workers and up to 4 Lean processes per worker at 26.64 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.61, 1.59, 1.30. b6190ca checked 90787 modes with 16 workers and up to 4 Lean processes per worker at 23.99 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.81, 1.74, 1.18. 4b48767 checked 91393 modes with 16 workers and up to 4 Lean processes per worker at 25.39 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.62, 1.68, 1.22. 1ebfeb6 checked 93553 modes with 16 workers and up to 4 Lean processes per worker at 23.33 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.86, 1.68, 1.31. b9c90b1 checked 93923 modes with 16 workers and up to 4 Lean processes per worker at 26.20 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.65, 1.59, 1.30. e2b9440 checked 94181 modes with 16 workers and up to 4 Lean processes per worker at 23.69 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.70, 1.72, 1.40. 70d549d checked 94423 modes with 16 workers and up to 4 Lean processes per worker at 25.24 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.75, 1.63, 1.21. df795e1 checked 94835 modes with 16 workers and up to 4 Lean processes per worker at 23.53 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.74, 1.84, 1.26. d9fb62e checked 95458 modes with 16 workers and up to 4 Lean processes per worker at 24.88 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.62, 1.70, 1.25. ef9a9e2 checked 95834 modes with 16 workers and up to 4 Lean processes per worker at 23.40 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.81, 1.74, 1.26. f7c650f checked 96701 modes with 16 workers and up to 4 Lean processes per worker at 23.92 modes per second. Worker elapsed, shared CPU and adjusted ratios were 1.70, 1.66, 1.17.</desc>
 <style>
     svg { --bg:#fff; --ink:#172733; --muted:#516470; --line:#dae2e7; --green:#087655; --blue:#205f9e }
     @media(prefers-color-scheme: dark) {
@@ -607,659 +607,679 @@
 <text x="244" y="2416" class="" text-anchor="end">95,834</text>
 <text x="364" y="2416" class="" text-anchor="end">16 × 4</text>
 <rect x="383" y="2405" width="177" height="11" rx="3" class="track"/>
-<rect x="383" y="2405" width="90.72" height="11" rx="3" class="green"/>
-<text x="637" y="2416" class="green" text-anchor="end">23.40</text>
+<rect x="383" y="2405" width="90.72" height="11" rx="3" class="blue"/>
+<text x="637" y="2416" class="blue" text-anchor="end">23.40</text>
 <text x="723" y="2416" class="" text-anchor="end">68:15</text>
 <text x="820" y="2416" class="" text-anchor="end">1,312</text>
-<path d="M26 2443 H820" class="grid"/>
-<text x="26" y="2472" class="label" text-anchor="start">One run per commit. Time is minutes and seconds. A dash means peak RSS was not recorded.</text>
-<text x="26" y="2518" class="heading" text-anchor="start">Worker variation</text>
-<text x="820" y="2518" class="label" text-anchor="end">Largest / smallest value across workers</text>
-<path d="M26 2535 H820" class="grid"/>
-<text x="26" y="2560" class="label" text-anchor="start">Commit</text>
-<text x="174" y="2560" class="label" text-anchor="end">Modules</text>
-<text x="282" y="2560" class="label" text-anchor="end">Fastest</text>
-<text x="367" y="2560" class="label" text-anchor="end">Slowest</text>
-<text x="550" y="2560" class="label" text-anchor="end">Elapsed</text>
-<text x="648" y="2560" class="label" text-anchor="end">Shared CPU</text>
-<text x="820" y="2560" class="label" text-anchor="end">Adjusted</text>
-<text x="26" y="2592" class="" text-anchor="start">751d774</text>
-<text x="174" y="2592" class="" text-anchor="end">201</text>
-<text x="282" y="2592" class="" text-anchor="end">13:02</text>
-<text x="367" y="2592" class="" text-anchor="end">22:28</text>
-<rect x="383" y="2581" width="96" height="11" rx="3" class="track"/>
-<rect x="383" y="2581" width="69.43" height="11" rx="3" class="blue"/>
-<rect x="668" y="2581" width="96" height="11" rx="3" class="track"/>
-<rect x="668" y="2581" width="15.52" height="11" rx="3" class="green"/>
-<text x="550" y="2592" class="blue" text-anchor="end">1.72×</text>
-<text x="648" y="2592" class="" text-anchor="end">1.62×</text>
-<text x="820" y="2592" class="green" text-anchor="end">1.16×</text>
-<text x="26" y="2624" class="" text-anchor="start">12c1535</text>
-<text x="174" y="2624" class="" text-anchor="end">201</text>
-<text x="282" y="2624" class="" text-anchor="end">16:53</text>
-<text x="367" y="2624" class="" text-anchor="end">22:25</text>
-<rect x="383" y="2613" width="96" height="11" rx="3" class="track"/>
-<rect x="383" y="2613" width="31.45" height="11" rx="3" class="blue"/>
-<rect x="668" y="2613" width="96" height="11" rx="3" class="track"/>
-<rect x="668" y="2613" width="10.89" height="11" rx="3" class="green"/>
-<text x="550" y="2624" class="blue" text-anchor="end">1.33×</text>
-<text x="648" y="2624" class="" text-anchor="end">1.30×</text>
-<text x="820" y="2624" class="green" text-anchor="end">1.11×</text>
-<text x="26" y="2656" class="" text-anchor="start">9539993</text>
-<text x="174" y="2656" class="" text-anchor="end">278</text>
-<text x="282" y="2656" class="" text-anchor="end">16:01</text>
-<text x="367" y="2656" class="" text-anchor="end">28:48</text>
-<rect x="383" y="2645" width="96" height="11" rx="3" class="track"/>
-<rect x="383" y="2645" width="76.63" height="11" rx="3" class="blue"/>
-<rect x="668" y="2645" width="96" height="11" rx="3" class="track"/>
-<rect x="668" y="2645" width="26.07" height="11" rx="3" class="green"/>
-<text x="550" y="2656" class="blue" text-anchor="end">1.80×</text>
-<text x="648" y="2656" class="" text-anchor="end">1.45×</text>
-<text x="820" y="2656" class="green" text-anchor="end">1.27×</text>
-<text x="26" y="2688" class="" text-anchor="start">9d4caff</text>
-<text x="174" y="2688" class="" text-anchor="end">278</text>
-<text x="282" y="2688" class="" text-anchor="end">20:21</text>
-<text x="367" y="2688" class="" text-anchor="end">31:02</text>
-<rect x="383" y="2677" width="96" height="11" rx="3" class="track"/>
-<rect x="383" y="2677" width="50.36" height="11" rx="3" class="blue"/>
-<rect x="668" y="2677" width="96" height="11" rx="3" class="track"/>
-<rect x="668" y="2677" width="16.79" height="11" rx="3" class="green"/>
-<text x="550" y="2688" class="blue" text-anchor="end">1.52×</text>
-<text x="648" y="2688" class="" text-anchor="end">1.58×</text>
-<text x="820" y="2688" class="green" text-anchor="end">1.17×</text>
-<text x="26" y="2720" class="" text-anchor="start">ccecf77</text>
-<text x="174" y="2720" class="" text-anchor="end">278</text>
-<text x="282" y="2720" class="" text-anchor="end">15:41</text>
-<text x="367" y="2720" class="" text-anchor="end">23:45</text>
-<rect x="383" y="2709" width="96" height="11" rx="3" class="track"/>
-<rect x="383" y="2709" width="49.30" height="11" rx="3" class="blue"/>
-<rect x="668" y="2709" width="96" height="11" rx="3" class="track"/>
-<rect x="668" y="2709" width="14.68" height="11" rx="3" class="green"/>
-<text x="550" y="2720" class="blue" text-anchor="end">1.51×</text>
-<text x="648" y="2720" class="" text-anchor="end">1.34×</text>
-<text x="820" y="2720" class="green" text-anchor="end">1.15×</text>
-<text x="26" y="2752" class="" text-anchor="start">f52b3d7</text>
-<text x="174" y="2752" class="" text-anchor="end">368</text>
-<text x="282" y="2752" class="" text-anchor="end">14:39</text>
-<text x="367" y="2752" class="" text-anchor="end">25:24</text>
-<rect x="383" y="2741" width="96" height="11" rx="3" class="track"/>
-<rect x="383" y="2741" width="70.51" height="11" rx="3" class="blue"/>
-<rect x="668" y="2741" width="96" height="11" rx="3" class="track"/>
-<rect x="668" y="2741" width="12.49" height="11" rx="3" class="green"/>
-<text x="550" y="2752" class="blue" text-anchor="end">1.73×</text>
-<text x="648" y="2752" class="" text-anchor="end">1.61×</text>
-<text x="820" y="2752" class="green" text-anchor="end">1.13×</text>
-<text x="26" y="2784" class="" text-anchor="start">bc57395</text>
-<text x="174" y="2784" class="" text-anchor="end">689</text>
-<text x="282" y="2784" class="" text-anchor="end">19:31</text>
-<text x="367" y="2784" class="" text-anchor="end">35:06</text>
-<rect x="383" y="2773" width="96" height="11" rx="3" class="track"/>
-<rect x="383" y="2773" width="76.61" height="11" rx="3" class="blue"/>
-<rect x="668" y="2773" width="96" height="11" rx="3" class="track"/>
-<rect x="668" y="2773" width="15.25" height="11" rx="3" class="green"/>
-<text x="550" y="2784" class="blue" text-anchor="end">1.80×</text>
-<text x="648" y="2784" class="" text-anchor="end">1.75×</text>
-<text x="820" y="2784" class="green" text-anchor="end">1.16×</text>
-<text x="26" y="2816" class="" text-anchor="start">ae9eca4</text>
-<text x="174" y="2816" class="" text-anchor="end">1,459</text>
-<text x="282" y="2816" class="" text-anchor="end">25:05</text>
-<text x="367" y="2816" class="" text-anchor="end">43:48</text>
-<rect x="383" y="2805" width="96" height="11" rx="3" class="track"/>
-<rect x="383" y="2805" width="71.62" height="11" rx="3" class="blue"/>
-<rect x="668" y="2805" width="96" height="11" rx="3" class="track"/>
-<rect x="668" y="2805" width="17.57" height="11" rx="3" class="green"/>
-<text x="550" y="2816" class="blue" text-anchor="end">1.75×</text>
-<text x="648" y="2816" class="" text-anchor="end">1.61×</text>
-<text x="820" y="2816" class="green" text-anchor="end">1.18×</text>
-<text x="26" y="2848" class="" text-anchor="start">d1e568d</text>
-<text x="174" y="2848" class="" text-anchor="end">1,805</text>
-<text x="282" y="2848" class="" text-anchor="end">31:48</text>
-<text x="367" y="2848" class="" text-anchor="end">50:07</text>
-<rect x="383" y="2837" width="96" height="11" rx="3" class="track"/>
-<rect x="383" y="2837" width="55.34" height="11" rx="3" class="blue"/>
-<rect x="668" y="2837" width="96" height="11" rx="3" class="track"/>
-<rect x="668" y="2837" width="20.25" height="11" rx="3" class="green"/>
-<text x="550" y="2848" class="blue" text-anchor="end">1.58×</text>
-<text x="648" y="2848" class="" text-anchor="end">1.44×</text>
-<text x="820" y="2848" class="green" text-anchor="end">1.21×</text>
-<text x="26" y="2880" class="" text-anchor="start">419cd20</text>
-<text x="174" y="2880" class="" text-anchor="end">1,805</text>
-<text x="282" y="2880" class="" text-anchor="end">13:35</text>
-<text x="367" y="2880" class="" text-anchor="end">22:17</text>
-<rect x="383" y="2869" width="96" height="11" rx="3" class="track"/>
-<rect x="383" y="2869" width="61.47" height="11" rx="3" class="blue"/>
-<rect x="668" y="2869" width="96" height="11" rx="3" class="track"/>
-<rect x="668" y="2869" width="18.70" height="11" rx="3" class="green"/>
-<text x="550" y="2880" class="blue" text-anchor="end">1.64×</text>
-<text x="648" y="2880" class="" text-anchor="end">1.70×</text>
-<text x="820" y="2880" class="green" text-anchor="end">1.19×</text>
-<text x="26" y="2912" class="" text-anchor="start">0c05411</text>
-<text x="174" y="2912" class="" text-anchor="end">1,932</text>
-<text x="282" y="2912" class="" text-anchor="end">13:53</text>
-<text x="367" y="2912" class="" text-anchor="end">23:02</text>
-<rect x="383" y="2901" width="96" height="11" rx="3" class="track"/>
-<rect x="383" y="2901" width="63.32" height="11" rx="3" class="blue"/>
-<rect x="668" y="2901" width="96" height="11" rx="3" class="track"/>
-<rect x="668" y="2901" width="13.67" height="11" rx="3" class="green"/>
-<text x="550" y="2912" class="blue" text-anchor="end">1.66×</text>
-<text x="648" y="2912" class="" text-anchor="end">1.74×</text>
-<text x="820" y="2912" class="green" text-anchor="end">1.14×</text>
-<text x="26" y="2944" class="" text-anchor="start">130bd80</text>
-<text x="174" y="2944" class="" text-anchor="end">286</text>
-<text x="282" y="2944" class="" text-anchor="end">9:50</text>
-<text x="367" y="2944" class="" text-anchor="end">17:32</text>
-<rect x="383" y="2933" width="96" height="11" rx="3" class="track"/>
-<rect x="383" y="2933" width="75.08" height="11" rx="3" class="blue"/>
-<rect x="668" y="2933" width="96" height="11" rx="3" class="track"/>
-<rect x="668" y="2933" width="18.41" height="11" rx="3" class="green"/>
-<text x="550" y="2944" class="blue" text-anchor="end">1.78×</text>
-<text x="648" y="2944" class="" text-anchor="end">1.67×</text>
-<text x="820" y="2944" class="green" text-anchor="end">1.19×</text>
-<text x="26" y="2976" class="" text-anchor="start">a4b9864</text>
-<text x="174" y="2976" class="" text-anchor="end">236</text>
-<text x="282" y="2976" class="" text-anchor="end">12:03</text>
-<text x="367" y="2976" class="" text-anchor="end">20:55</text>
-<rect x="383" y="2965" width="96" height="11" rx="3" class="track"/>
-<rect x="383" y="2965" width="70.75" height="11" rx="3" class="blue"/>
-<rect x="668" y="2965" width="96" height="11" rx="3" class="track"/>
-<rect x="668" y="2965" width="23.19" height="11" rx="3" class="green"/>
-<text x="550" y="2976" class="blue" text-anchor="end">1.74×</text>
-<text x="648" y="2976" class="" text-anchor="end">1.61×</text>
-<text x="820" y="2976" class="green" text-anchor="end">1.24×</text>
-<text x="26" y="3008" class="" text-anchor="start">e1f130d</text>
-<text x="174" y="3008" class="" text-anchor="end">216</text>
-<text x="282" y="3008" class="" text-anchor="end">12:43</text>
-<text x="367" y="3008" class="" text-anchor="end">22:26</text>
-<rect x="383" y="2997" width="96" height="11" rx="3" class="track"/>
-<rect x="383" y="2997" width="73.21" height="11" rx="3" class="blue"/>
-<rect x="668" y="2997" width="96" height="11" rx="3" class="track"/>
-<rect x="668" y="2997" width="30.75" height="11" rx="3" class="green"/>
-<text x="550" y="3008" class="blue" text-anchor="end">1.76×</text>
-<text x="648" y="3008" class="" text-anchor="end">1.63×</text>
-<text x="820" y="3008" class="green" text-anchor="end">1.32×</text>
-<text x="26" y="3040" class="" text-anchor="start">1d643c8</text>
-<text x="174" y="3040" class="" text-anchor="end">219</text>
-<text x="282" y="3040" class="" text-anchor="end">14:40</text>
-<text x="367" y="3040" class="" text-anchor="end">23:45</text>
-<rect x="383" y="3029" width="96" height="11" rx="3" class="track"/>
-<rect x="383" y="3029" width="59.45" height="11" rx="3" class="blue"/>
-<rect x="668" y="3029" width="96" height="11" rx="3" class="track"/>
-<rect x="668" y="3029" width="25.41" height="11" rx="3" class="green"/>
-<text x="550" y="3040" class="blue" text-anchor="end">1.62×</text>
-<text x="648" y="3040" class="" text-anchor="end">1.61×</text>
-<text x="820" y="3040" class="green" text-anchor="end">1.26×</text>
-<text x="26" y="3072" class="" text-anchor="start">1068c67</text>
-<text x="174" y="3072" class="" text-anchor="end">222</text>
-<text x="282" y="3072" class="" text-anchor="end">14:39</text>
-<text x="367" y="3072" class="" text-anchor="end">23:51</text>
-<rect x="383" y="3061" width="96" height="11" rx="3" class="track"/>
-<rect x="383" y="3061" width="60.23" height="11" rx="3" class="blue"/>
-<rect x="668" y="3061" width="96" height="11" rx="3" class="track"/>
-<rect x="668" y="3061" width="17.38" height="11" rx="3" class="green"/>
-<text x="550" y="3072" class="blue" text-anchor="end">1.63×</text>
-<text x="648" y="3072" class="" text-anchor="end">1.69×</text>
-<text x="820" y="3072" class="green" text-anchor="end">1.18×</text>
-<text x="26" y="3104" class="" text-anchor="start">3d9a7d4</text>
-<text x="174" y="3104" class="" text-anchor="end">221</text>
-<text x="282" y="3104" class="" text-anchor="end">14:55</text>
-<text x="367" y="3104" class="" text-anchor="end">23:51</text>
-<rect x="383" y="3093" width="96" height="11" rx="3" class="track"/>
-<rect x="383" y="3093" width="57.49" height="11" rx="3" class="blue"/>
-<rect x="668" y="3093" width="96" height="11" rx="3" class="track"/>
-<rect x="668" y="3093" width="22.75" height="11" rx="3" class="green"/>
-<text x="550" y="3104" class="blue" text-anchor="end">1.60×</text>
-<text x="648" y="3104" class="" text-anchor="end">1.65×</text>
-<text x="820" y="3104" class="green" text-anchor="end">1.24×</text>
-<text x="26" y="3136" class="" text-anchor="start">b325094</text>
-<text x="174" y="3136" class="" text-anchor="end">219</text>
-<text x="282" y="3136" class="" text-anchor="end">15:09</text>
-<text x="367" y="3136" class="" text-anchor="end">26:39</text>
-<rect x="383" y="3125" width="96" height="11" rx="3" class="track"/>
-<rect x="383" y="3125" width="72.83" height="11" rx="3" class="blue"/>
-<rect x="668" y="3125" width="96" height="11" rx="3" class="track"/>
-<rect x="668" y="3125" width="22.84" height="11" rx="3" class="green"/>
-<text x="550" y="3136" class="blue" text-anchor="end">1.76×</text>
-<text x="648" y="3136" class="" text-anchor="end">1.66×</text>
-<text x="820" y="3136" class="green" text-anchor="end">1.24×</text>
-<text x="26" y="3168" class="" text-anchor="start">0a04f8c</text>
-<text x="174" y="3168" class="" text-anchor="end">212</text>
-<text x="282" y="3168" class="" text-anchor="end">15:11</text>
-<text x="367" y="3168" class="" text-anchor="end">24:42</text>
-<rect x="383" y="3157" width="96" height="11" rx="3" class="track"/>
-<rect x="383" y="3157" width="60.14" height="11" rx="3" class="blue"/>
-<rect x="668" y="3157" width="96" height="11" rx="3" class="track"/>
-<rect x="668" y="3157" width="18.83" height="11" rx="3" class="green"/>
-<text x="550" y="3168" class="blue" text-anchor="end">1.63×</text>
-<text x="648" y="3168" class="" text-anchor="end">1.75×</text>
-<text x="820" y="3168" class="green" text-anchor="end">1.20×</text>
-<text x="26" y="3200" class="" text-anchor="start">5da0ed3</text>
-<text x="174" y="3200" class="" text-anchor="end">226</text>
-<text x="282" y="3200" class="" text-anchor="end">16:26</text>
-<text x="367" y="3200" class="" text-anchor="end">26:15</text>
-<rect x="383" y="3189" width="96" height="11" rx="3" class="track"/>
-<rect x="383" y="3189" width="57.35" height="11" rx="3" class="blue"/>
-<rect x="668" y="3189" width="96" height="11" rx="3" class="track"/>
-<rect x="668" y="3189" width="20.20" height="11" rx="3" class="green"/>
-<text x="550" y="3200" class="blue" text-anchor="end">1.60×</text>
-<text x="648" y="3200" class="" text-anchor="end">1.68×</text>
-<text x="820" y="3200" class="green" text-anchor="end">1.21×</text>
-<text x="26" y="3232" class="" text-anchor="start">ac825ea</text>
-<text x="174" y="3232" class="" text-anchor="end">231</text>
-<text x="282" y="3232" class="" text-anchor="end">15:19</text>
-<text x="367" y="3232" class="" text-anchor="end">26:07</text>
-<rect x="383" y="3221" width="96" height="11" rx="3" class="track"/>
-<rect x="383" y="3221" width="67.77" height="11" rx="3" class="blue"/>
-<rect x="668" y="3221" width="96" height="11" rx="3" class="track"/>
-<rect x="668" y="3221" width="21.55" height="11" rx="3" class="green"/>
-<text x="550" y="3232" class="blue" text-anchor="end">1.71×</text>
-<text x="648" y="3232" class="" text-anchor="end">1.64×</text>
-<text x="820" y="3232" class="green" text-anchor="end">1.22×</text>
-<text x="26" y="3264" class="" text-anchor="start">9b79fd7</text>
-<text x="174" y="3264" class="" text-anchor="end">238</text>
-<text x="282" y="3264" class="" text-anchor="end">15:26</text>
-<text x="367" y="3264" class="" text-anchor="end">26:25</text>
-<rect x="383" y="3253" width="96" height="11" rx="3" class="track"/>
-<rect x="383" y="3253" width="68.29" height="11" rx="3" class="blue"/>
-<rect x="668" y="3253" width="96" height="11" rx="3" class="track"/>
-<rect x="668" y="3253" width="18.95" height="11" rx="3" class="green"/>
-<text x="550" y="3264" class="blue" text-anchor="end">1.71×</text>
-<text x="648" y="3264" class="" text-anchor="end">1.76×</text>
-<text x="820" y="3264" class="green" text-anchor="end">1.20×</text>
-<text x="26" y="3296" class="" text-anchor="start">7feeabd</text>
-<text x="174" y="3296" class="" text-anchor="end">240</text>
-<text x="282" y="3296" class="" text-anchor="end">16:34</text>
-<text x="367" y="3296" class="" text-anchor="end">27:44</text>
-<rect x="383" y="3285" width="96" height="11" rx="3" class="track"/>
-<rect x="383" y="3285" width="64.70" height="11" rx="3" class="blue"/>
-<rect x="668" y="3285" width="96" height="11" rx="3" class="track"/>
-<rect x="668" y="3285" width="41.41" height="11" rx="3" class="green"/>
-<text x="550" y="3296" class="blue" text-anchor="end">1.67×</text>
-<text x="648" y="3296" class="" text-anchor="end">1.88×</text>
-<text x="820" y="3296" class="green" text-anchor="end">1.43×</text>
-<text x="26" y="3328" class="" text-anchor="start">76f5635</text>
-<text x="174" y="3328" class="" text-anchor="end">262</text>
-<text x="282" y="3328" class="" text-anchor="end">16:11</text>
-<text x="367" y="3328" class="" text-anchor="end">29:30</text>
-<rect x="383" y="3317" width="96" height="11" rx="3" class="track"/>
-<rect x="383" y="3317" width="78.95" height="11" rx="3" class="blue"/>
-<rect x="668" y="3317" width="96" height="11" rx="3" class="track"/>
-<rect x="668" y="3317" width="23.65" height="11" rx="3" class="green"/>
-<text x="550" y="3328" class="blue" text-anchor="end">1.82×</text>
-<text x="648" y="3328" class="" text-anchor="end">1.66×</text>
-<text x="820" y="3328" class="green" text-anchor="end">1.25×</text>
-<text x="26" y="3360" class="" text-anchor="start">59efd73</text>
-<text x="174" y="3360" class="" text-anchor="end">244</text>
-<text x="282" y="3360" class="" text-anchor="end">17:47</text>
-<text x="367" y="3360" class="" text-anchor="end">27:33</text>
-<rect x="383" y="3349" width="96" height="11" rx="3" class="track"/>
-<rect x="383" y="3349" width="52.70" height="11" rx="3" class="blue"/>
-<rect x="668" y="3349" width="96" height="11" rx="3" class="track"/>
-<rect x="668" y="3349" width="14.02" height="11" rx="3" class="green"/>
-<text x="550" y="3360" class="blue" text-anchor="end">1.55×</text>
-<text x="648" y="3360" class="" text-anchor="end">1.61×</text>
-<text x="820" y="3360" class="green" text-anchor="end">1.15×</text>
-<text x="26" y="3392" class="" text-anchor="start">99100fe</text>
-<text x="174" y="3392" class="" text-anchor="end">237</text>
-<text x="282" y="3392" class="" text-anchor="end">17:46</text>
-<text x="367" y="3392" class="" text-anchor="end">29:58</text>
-<rect x="383" y="3381" width="96" height="11" rx="3" class="track"/>
-<rect x="383" y="3381" width="65.93" height="11" rx="3" class="blue"/>
-<rect x="668" y="3381" width="96" height="11" rx="3" class="track"/>
-<rect x="668" y="3381" width="15.52" height="11" rx="3" class="green"/>
-<text x="550" y="3392" class="blue" text-anchor="end">1.69×</text>
-<text x="648" y="3392" class="" text-anchor="end">1.81×</text>
-<text x="820" y="3392" class="green" text-anchor="end">1.16×</text>
-<text x="26" y="3424" class="" text-anchor="start">29a5f34</text>
-<text x="174" y="3424" class="" text-anchor="end">259</text>
-<text x="282" y="3424" class="" text-anchor="end">17:59</text>
-<text x="367" y="3424" class="" text-anchor="end">31:29</text>
-<rect x="383" y="3413" width="96" height="11" rx="3" class="track"/>
-<rect x="383" y="3413" width="72.01" height="11" rx="3" class="blue"/>
-<rect x="668" y="3413" width="96" height="11" rx="3" class="track"/>
-<rect x="668" y="3413" width="25.02" height="11" rx="3" class="green"/>
-<text x="550" y="3424" class="blue" text-anchor="end">1.75×</text>
-<text x="648" y="3424" class="" text-anchor="end">1.61×</text>
-<text x="820" y="3424" class="green" text-anchor="end">1.26×</text>
-<text x="26" y="3456" class="" text-anchor="start">b8d28d5</text>
-<text x="174" y="3456" class="" text-anchor="end">270</text>
-<text x="282" y="3456" class="" text-anchor="end">18:48</text>
-<text x="367" y="3456" class="" text-anchor="end">30:52</text>
-<rect x="383" y="3445" width="96" height="11" rx="3" class="track"/>
-<rect x="383" y="3445" width="61.67" height="11" rx="3" class="blue"/>
-<rect x="668" y="3445" width="96" height="11" rx="3" class="track"/>
-<rect x="668" y="3445" width="27.63" height="11" rx="3" class="green"/>
-<text x="550" y="3456" class="blue" text-anchor="end">1.64×</text>
-<text x="648" y="3456" class="" text-anchor="end">1.76×</text>
-<text x="820" y="3456" class="green" text-anchor="end">1.29×</text>
-<text x="26" y="3488" class="" text-anchor="start">f308e79</text>
-<text x="174" y="3488" class="" text-anchor="end">254</text>
-<text x="282" y="3488" class="" text-anchor="end">20:16</text>
-<text x="367" y="3488" class="" text-anchor="end">36:03</text>
-<rect x="383" y="3477" width="96" height="11" rx="3" class="track"/>
-<rect x="383" y="3477" width="74.75" height="11" rx="3" class="blue"/>
-<rect x="668" y="3477" width="96" height="11" rx="3" class="track"/>
-<rect x="668" y="3477" width="24.86" height="11" rx="3" class="green"/>
-<text x="550" y="3488" class="blue" text-anchor="end">1.78×</text>
-<text x="648" y="3488" class="" text-anchor="end">1.90×</text>
-<text x="820" y="3488" class="green" text-anchor="end">1.26×</text>
-<text x="26" y="3520" class="" text-anchor="start">12e389b</text>
-<text x="174" y="3520" class="" text-anchor="end">301</text>
-<text x="282" y="3520" class="" text-anchor="end">20:11</text>
-<text x="367" y="3520" class="" text-anchor="end">31:56</text>
-<rect x="383" y="3509" width="96" height="11" rx="3" class="track"/>
-<rect x="383" y="3509" width="55.88" height="11" rx="3" class="blue"/>
-<rect x="668" y="3509" width="96" height="11" rx="3" class="track"/>
-<rect x="668" y="3509" width="24.84" height="11" rx="3" class="green"/>
-<text x="550" y="3520" class="blue" text-anchor="end">1.58×</text>
-<text x="648" y="3520" class="" text-anchor="end">1.63×</text>
-<text x="820" y="3520" class="green" text-anchor="end">1.26×</text>
-<text x="26" y="3552" class="" text-anchor="start">4357951</text>
-<text x="174" y="3552" class="" text-anchor="end">337</text>
-<text x="282" y="3552" class="" text-anchor="end">18:37</text>
-<text x="367" y="3552" class="" text-anchor="end">32:36</text>
-<rect x="383" y="3541" width="96" height="11" rx="3" class="track"/>
-<rect x="383" y="3541" width="72.09" height="11" rx="3" class="blue"/>
-<rect x="668" y="3541" width="96" height="11" rx="3" class="track"/>
-<rect x="668" y="3541" width="20.04" height="11" rx="3" class="green"/>
-<text x="550" y="3552" class="blue" text-anchor="end">1.75×</text>
-<text x="648" y="3552" class="" text-anchor="end">1.66×</text>
-<text x="820" y="3552" class="green" text-anchor="end">1.21×</text>
-<text x="26" y="3584" class="" text-anchor="start">773d26a</text>
-<text x="174" y="3584" class="" text-anchor="end">341</text>
-<text x="282" y="3584" class="" text-anchor="end">20:47</text>
-<text x="367" y="3584" class="" text-anchor="end">32:00</text>
-<rect x="383" y="3573" width="96" height="11" rx="3" class="track"/>
-<rect x="383" y="3573" width="51.79" height="11" rx="3" class="blue"/>
-<rect x="668" y="3573" width="96" height="11" rx="3" class="track"/>
-<rect x="668" y="3573" width="25.58" height="11" rx="3" class="green"/>
-<text x="550" y="3584" class="blue" text-anchor="end">1.54×</text>
-<text x="648" y="3584" class="" text-anchor="end">1.62×</text>
-<text x="820" y="3584" class="green" text-anchor="end">1.27×</text>
-<text x="26" y="3616" class="" text-anchor="start">f2f3483</text>
-<text x="174" y="3616" class="" text-anchor="end">342</text>
-<text x="282" y="3616" class="" text-anchor="end">22:01</text>
-<text x="367" y="3616" class="" text-anchor="end">33:51</text>
-<rect x="383" y="3605" width="96" height="11" rx="3" class="track"/>
-<rect x="383" y="3605" width="51.55" height="11" rx="3" class="blue"/>
-<rect x="668" y="3605" width="96" height="11" rx="3" class="track"/>
-<rect x="668" y="3605" width="32.20" height="11" rx="3" class="green"/>
-<text x="550" y="3616" class="blue" text-anchor="end">1.54×</text>
-<text x="648" y="3616" class="" text-anchor="end">1.66×</text>
-<text x="820" y="3616" class="green" text-anchor="end">1.34×</text>
-<text x="26" y="3648" class="" text-anchor="start">af66c1d</text>
-<text x="174" y="3648" class="" text-anchor="end">328</text>
-<text x="282" y="3648" class="" text-anchor="end">20:28</text>
-<text x="367" y="3648" class="" text-anchor="end">34:52</text>
-<rect x="383" y="3637" width="96" height="11" rx="3" class="track"/>
-<rect x="383" y="3637" width="67.60" height="11" rx="3" class="blue"/>
-<rect x="668" y="3637" width="96" height="11" rx="3" class="track"/>
-<rect x="668" y="3637" width="22.44" height="11" rx="3" class="green"/>
-<text x="550" y="3648" class="blue" text-anchor="end">1.70×</text>
-<text x="648" y="3648" class="" text-anchor="end">1.72×</text>
-<text x="820" y="3648" class="green" text-anchor="end">1.23×</text>
-<text x="26" y="3680" class="" text-anchor="start">90cf8ec</text>
-<text x="174" y="3680" class="" text-anchor="end">350</text>
-<text x="282" y="3680" class="" text-anchor="end">21:42</text>
-<text x="367" y="3680" class="" text-anchor="end">35:36</text>
-<rect x="383" y="3669" width="96" height="11" rx="3" class="track"/>
-<rect x="383" y="3669" width="61.44" height="11" rx="3" class="blue"/>
-<rect x="668" y="3669" width="96" height="11" rx="3" class="track"/>
-<rect x="668" y="3669" width="21.67" height="11" rx="3" class="green"/>
-<text x="550" y="3680" class="blue" text-anchor="end">1.64×</text>
-<text x="648" y="3680" class="" text-anchor="end">1.61×</text>
-<text x="820" y="3680" class="green" text-anchor="end">1.23×</text>
-<text x="26" y="3712" class="" text-anchor="start">c19e178</text>
-<text x="174" y="3712" class="" text-anchor="end">362</text>
-<text x="282" y="3712" class="" text-anchor="end">21:53</text>
-<text x="367" y="3712" class="" text-anchor="end">37:50</text>
-<rect x="383" y="3701" width="96" height="11" rx="3" class="track"/>
-<rect x="383" y="3701" width="69.94" height="11" rx="3" class="blue"/>
-<rect x="668" y="3701" width="96" height="11" rx="3" class="track"/>
-<rect x="668" y="3701" width="15.59" height="11" rx="3" class="green"/>
-<text x="550" y="3712" class="blue" text-anchor="end">1.73×</text>
-<text x="648" y="3712" class="" text-anchor="end">1.64×</text>
-<text x="820" y="3712" class="green" text-anchor="end">1.16×</text>
-<text x="26" y="3744" class="" text-anchor="start">49dcbe5</text>
-<text x="174" y="3744" class="" text-anchor="end">333</text>
-<text x="282" y="3744" class="" text-anchor="end">22:51</text>
-<text x="367" y="3744" class="" text-anchor="end">37:51</text>
-<rect x="383" y="3733" width="96" height="11" rx="3" class="track"/>
-<rect x="383" y="3733" width="63.03" height="11" rx="3" class="blue"/>
-<rect x="668" y="3733" width="96" height="11" rx="3" class="track"/>
-<rect x="668" y="3733" width="24.39" height="11" rx="3" class="green"/>
-<text x="550" y="3744" class="blue" text-anchor="end">1.66×</text>
-<text x="648" y="3744" class="" text-anchor="end">1.59×</text>
-<text x="820" y="3744" class="green" text-anchor="end">1.25×</text>
-<text x="26" y="3776" class="" text-anchor="start">af6b3ec</text>
-<text x="174" y="3776" class="" text-anchor="end">361</text>
-<text x="282" y="3776" class="" text-anchor="end">22:49</text>
-<text x="367" y="3776" class="" text-anchor="end">41:05</text>
-<rect x="383" y="3765" width="96" height="11" rx="3" class="track"/>
-<rect x="383" y="3765" width="76.78" height="11" rx="3" class="blue"/>
-<rect x="668" y="3765" width="96" height="11" rx="3" class="track"/>
-<rect x="668" y="3765" width="23.89" height="11" rx="3" class="green"/>
-<text x="550" y="3776" class="blue" text-anchor="end">1.80×</text>
-<text x="648" y="3776" class="" text-anchor="end">1.67×</text>
-<text x="820" y="3776" class="green" text-anchor="end">1.25×</text>
-<text x="26" y="3808" class="" text-anchor="start">34d0058</text>
-<text x="174" y="3808" class="" text-anchor="end">334</text>
-<text x="282" y="3808" class="" text-anchor="end">24:12</text>
-<text x="367" y="3808" class="" text-anchor="end">37:47</text>
-<rect x="383" y="3797" width="96" height="11" rx="3" class="track"/>
-<rect x="383" y="3797" width="53.96" height="11" rx="3" class="blue"/>
-<rect x="668" y="3797" width="96" height="11" rx="3" class="track"/>
-<rect x="668" y="3797" width="21.18" height="11" rx="3" class="green"/>
-<text x="550" y="3808" class="blue" text-anchor="end">1.56×</text>
-<text x="648" y="3808" class="" text-anchor="end">1.56×</text>
-<text x="820" y="3808" class="green" text-anchor="end">1.22×</text>
-<text x="26" y="3840" class="" text-anchor="start">55c09a5</text>
-<text x="174" y="3840" class="" text-anchor="end">354</text>
-<text x="282" y="3840" class="" text-anchor="end">24:56</text>
-<text x="367" y="3840" class="" text-anchor="end">41:46</text>
-<rect x="383" y="3829" width="96" height="11" rx="3" class="track"/>
-<rect x="383" y="3829" width="64.82" height="11" rx="3" class="blue"/>
-<rect x="668" y="3829" width="96" height="11" rx="3" class="track"/>
-<rect x="668" y="3829" width="26.46" height="11" rx="3" class="green"/>
-<text x="550" y="3840" class="blue" text-anchor="end">1.68×</text>
-<text x="648" y="3840" class="" text-anchor="end">1.59×</text>
-<text x="820" y="3840" class="green" text-anchor="end">1.28×</text>
-<text x="26" y="3872" class="" text-anchor="start">29c5758</text>
-<text x="174" y="3872" class="" text-anchor="end">359</text>
-<text x="282" y="3872" class="" text-anchor="end">24:23</text>
-<text x="367" y="3872" class="" text-anchor="end">39:43</text>
-<rect x="383" y="3861" width="96" height="11" rx="3" class="track"/>
-<rect x="383" y="3861" width="60.35" height="11" rx="3" class="blue"/>
-<rect x="668" y="3861" width="96" height="11" rx="3" class="track"/>
-<rect x="668" y="3861" width="28.78" height="11" rx="3" class="green"/>
-<text x="550" y="3872" class="blue" text-anchor="end">1.63×</text>
-<text x="648" y="3872" class="" text-anchor="end">1.65×</text>
-<text x="820" y="3872" class="green" text-anchor="end">1.30×</text>
-<text x="26" y="3904" class="" text-anchor="start">b4fcbb6</text>
-<text x="174" y="3904" class="" text-anchor="end">352</text>
-<text x="282" y="3904" class="" text-anchor="end">24:49</text>
-<text x="367" y="3904" class="" text-anchor="end">39:01</text>
-<rect x="383" y="3893" width="96" height="11" rx="3" class="track"/>
-<rect x="383" y="3893" width="54.94" height="11" rx="3" class="blue"/>
-<rect x="668" y="3893" width="96" height="11" rx="3" class="track"/>
-<rect x="668" y="3893" width="25.21" height="11" rx="3" class="green"/>
-<text x="550" y="3904" class="blue" text-anchor="end">1.57×</text>
-<text x="648" y="3904" class="" text-anchor="end">1.62×</text>
-<text x="820" y="3904" class="green" text-anchor="end">1.26×</text>
-<text x="26" y="3936" class="" text-anchor="start">8a27ccc</text>
-<text x="174" y="3936" class="" text-anchor="end">446</text>
-<text x="282" y="3936" class="" text-anchor="end">27:21</text>
-<text x="367" y="3936" class="" text-anchor="end">47:05</text>
-<rect x="383" y="3925" width="96" height="11" rx="3" class="track"/>
-<rect x="383" y="3925" width="69.21" height="11" rx="3" class="blue"/>
-<rect x="668" y="3925" width="96" height="11" rx="3" class="track"/>
-<rect x="668" y="3925" width="21.36" height="11" rx="3" class="green"/>
-<text x="550" y="3936" class="blue" text-anchor="end">1.72×</text>
-<text x="648" y="3936" class="" text-anchor="end">1.70×</text>
-<text x="820" y="3936" class="green" text-anchor="end">1.22×</text>
-<text x="26" y="3968" class="" text-anchor="start">41b0b1e</text>
-<text x="174" y="3968" class="" text-anchor="end">571</text>
-<text x="282" y="3968" class="" text-anchor="end">26:52</text>
-<text x="367" y="3968" class="" text-anchor="end">49:33</text>
-<rect x="383" y="3957" width="96" height="11" rx="3" class="track"/>
-<rect x="383" y="3957" width="81.02" height="11" rx="3" class="blue"/>
-<rect x="668" y="3957" width="96" height="11" rx="3" class="track"/>
-<rect x="668" y="3957" width="21.49" height="11" rx="3" class="green"/>
-<text x="550" y="3968" class="blue" text-anchor="end">1.84×</text>
-<text x="648" y="3968" class="" text-anchor="end">1.67×</text>
-<text x="820" y="3968" class="green" text-anchor="end">1.22×</text>
-<text x="26" y="4000" class="" text-anchor="start">9c0d5c9</text>
-<text x="174" y="4000" class="" text-anchor="end">581</text>
-<text x="282" y="4000" class="" text-anchor="end">27:58</text>
-<text x="367" y="4000" class="" text-anchor="end">51:06</text>
-<rect x="383" y="3989" width="96" height="11" rx="3" class="track"/>
-<rect x="383" y="3989" width="79.40" height="11" rx="3" class="blue"/>
-<rect x="668" y="3989" width="96" height="11" rx="3" class="track"/>
-<rect x="668" y="3989" width="19.13" height="11" rx="3" class="green"/>
-<text x="550" y="4000" class="blue" text-anchor="end">1.83×</text>
-<text x="648" y="4000" class="" text-anchor="end">1.78×</text>
-<text x="820" y="4000" class="green" text-anchor="end">1.20×</text>
-<text x="26" y="4032" class="" text-anchor="start">0dffe62</text>
-<text x="174" y="4032" class="" text-anchor="end">496</text>
-<text x="282" y="4032" class="" text-anchor="end">29:56</text>
-<text x="367" y="4032" class="" text-anchor="end">47:07</text>
-<rect x="383" y="4021" width="96" height="11" rx="3" class="track"/>
-<rect x="383" y="4021" width="55.11" height="11" rx="3" class="blue"/>
-<rect x="668" y="4021" width="96" height="11" rx="3" class="track"/>
-<rect x="668" y="4021" width="27.38" height="11" rx="3" class="green"/>
-<text x="550" y="4032" class="blue" text-anchor="end">1.57×</text>
-<text x="648" y="4032" class="" text-anchor="end">1.61×</text>
-<text x="820" y="4032" class="green" text-anchor="end">1.29×</text>
-<text x="26" y="4064" class="" text-anchor="start">073a1c4</text>
-<text x="174" y="4064" class="" text-anchor="end">549</text>
-<text x="282" y="4064" class="" text-anchor="end">30:56</text>
-<text x="367" y="4064" class="" text-anchor="end">52:52</text>
-<rect x="383" y="4053" width="96" height="11" rx="3" class="track"/>
-<rect x="383" y="4053" width="68.11" height="11" rx="3" class="blue"/>
-<rect x="668" y="4053" width="96" height="11" rx="3" class="track"/>
-<rect x="668" y="4053" width="18.82" height="11" rx="3" class="green"/>
-<text x="550" y="4064" class="blue" text-anchor="end">1.71×</text>
-<text x="648" y="4064" class="" text-anchor="end">1.62×</text>
-<text x="820" y="4064" class="green" text-anchor="end">1.20×</text>
-<text x="26" y="4096" class="" text-anchor="start">ad55cae</text>
-<text x="174" y="4096" class="" text-anchor="end">507</text>
-<text x="282" y="4096" class="" text-anchor="end">29:32</text>
-<text x="367" y="4096" class="" text-anchor="end">52:41</text>
-<rect x="383" y="4085" width="96" height="11" rx="3" class="track"/>
-<rect x="383" y="4085" width="75.26" height="11" rx="3" class="blue"/>
-<rect x="668" y="4085" width="96" height="11" rx="3" class="track"/>
-<rect x="668" y="4085" width="23.74" height="11" rx="3" class="green"/>
-<text x="550" y="4096" class="blue" text-anchor="end">1.78×</text>
-<text x="648" y="4096" class="" text-anchor="end">1.70×</text>
-<text x="820" y="4096" class="green" text-anchor="end">1.25×</text>
-<text x="26" y="4128" class="" text-anchor="start">3869425</text>
-<text x="174" y="4128" class="" text-anchor="end">554</text>
-<text x="282" y="4128" class="" text-anchor="end">31:35</text>
-<text x="367" y="4128" class="" text-anchor="end">50:51</text>
-<rect x="383" y="4117" width="96" height="11" rx="3" class="track"/>
-<rect x="383" y="4117" width="58.50" height="11" rx="3" class="blue"/>
-<rect x="668" y="4117" width="96" height="11" rx="3" class="track"/>
-<rect x="668" y="4117" width="28.81" height="11" rx="3" class="green"/>
-<text x="550" y="4128" class="blue" text-anchor="end">1.61×</text>
-<text x="648" y="4128" class="" text-anchor="end">1.59×</text>
-<text x="820" y="4128" class="green" text-anchor="end">1.30×</text>
-<text x="26" y="4160" class="" text-anchor="start">b6190ca</text>
-<text x="174" y="4160" class="" text-anchor="end">543</text>
-<text x="282" y="4160" class="" text-anchor="end">31:36</text>
-<text x="367" y="4160" class="" text-anchor="end">57:20</text>
-<rect x="383" y="4149" width="96" height="11" rx="3" class="track"/>
-<rect x="383" y="4149" width="78.16" height="11" rx="3" class="blue"/>
-<rect x="668" y="4149" width="96" height="11" rx="3" class="track"/>
-<rect x="668" y="4149" width="17.66" height="11" rx="3" class="green"/>
-<text x="550" y="4160" class="blue" text-anchor="end">1.81×</text>
-<text x="648" y="4160" class="" text-anchor="end">1.74×</text>
-<text x="820" y="4160" class="green" text-anchor="end">1.18×</text>
-<text x="26" y="4192" class="" text-anchor="start">4b48767</text>
-<text x="174" y="4192" class="" text-anchor="end">557</text>
-<text x="282" y="4192" class="" text-anchor="end">33:06</text>
-<text x="367" y="4192" class="" text-anchor="end">53:44</text>
-<rect x="383" y="4181" width="96" height="11" rx="3" class="track"/>
-<rect x="383" y="4181" width="59.82" height="11" rx="3" class="blue"/>
-<rect x="668" y="4181" width="96" height="11" rx="3" class="track"/>
-<rect x="668" y="4181" width="21.31" height="11" rx="3" class="green"/>
-<text x="550" y="4192" class="blue" text-anchor="end">1.62×</text>
-<text x="648" y="4192" class="" text-anchor="end">1.68×</text>
-<text x="820" y="4192" class="green" text-anchor="end">1.22×</text>
-<text x="26" y="4224" class="" text-anchor="start">1ebfeb6</text>
-<text x="174" y="4224" class="" text-anchor="end">567</text>
-<text x="282" y="4224" class="" text-anchor="end">32:45</text>
-<text x="367" y="4224" class="" text-anchor="end">60:49</text>
-<rect x="383" y="4213" width="96" height="11" rx="3" class="track"/>
-<rect x="383" y="4213" width="82.28" height="11" rx="3" class="blue"/>
-<rect x="668" y="4213" width="96" height="11" rx="3" class="track"/>
-<rect x="668" y="4213" width="29.64" height="11" rx="3" class="green"/>
-<text x="550" y="4224" class="blue" text-anchor="end">1.86×</text>
-<text x="648" y="4224" class="" text-anchor="end">1.68×</text>
-<text x="820" y="4224" class="green" text-anchor="end">1.31×</text>
-<text x="26" y="4256" class="" text-anchor="start">b9c90b1</text>
-<text x="174" y="4256" class="" text-anchor="end">570</text>
-<text x="282" y="4256" class="" text-anchor="end">32:36</text>
-<text x="367" y="4256" class="" text-anchor="end">53:45</text>
-<rect x="383" y="4245" width="96" height="11" rx="3" class="track"/>
-<rect x="383" y="4245" width="62.29" height="11" rx="3" class="blue"/>
-<rect x="668" y="4245" width="96" height="11" rx="3" class="track"/>
-<rect x="668" y="4245" width="28.70" height="11" rx="3" class="green"/>
-<text x="550" y="4256" class="blue" text-anchor="end">1.65×</text>
-<text x="648" y="4256" class="" text-anchor="end">1.59×</text>
-<text x="820" y="4256" class="green" text-anchor="end">1.30×</text>
-<text x="26" y="4288" class="" text-anchor="start">e2b9440</text>
-<text x="174" y="4288" class="" text-anchor="end">537</text>
-<text x="282" y="4288" class="" text-anchor="end">34:49</text>
-<text x="367" y="4288" class="" text-anchor="end">59:20</text>
-<rect x="383" y="4277" width="96" height="11" rx="3" class="track"/>
-<rect x="383" y="4277" width="67.58" height="11" rx="3" class="blue"/>
-<rect x="668" y="4277" width="96" height="11" rx="3" class="track"/>
-<rect x="668" y="4277" width="38.70" height="11" rx="3" class="green"/>
-<text x="550" y="4288" class="blue" text-anchor="end">1.70×</text>
-<text x="648" y="4288" class="" text-anchor="end">1.72×</text>
-<text x="820" y="4288" class="green" text-anchor="end">1.40×</text>
-<text x="26" y="4320" class="" text-anchor="start">70d549d</text>
-<text x="174" y="4320" class="" text-anchor="end">562</text>
-<text x="282" y="4320" class="" text-anchor="end">31:40</text>
-<text x="367" y="4320" class="" text-anchor="end">55:22</text>
-<rect x="383" y="4309" width="96" height="11" rx="3" class="track"/>
-<rect x="383" y="4309" width="71.80" height="11" rx="3" class="blue"/>
-<rect x="668" y="4309" width="96" height="11" rx="3" class="track"/>
-<rect x="668" y="4309" width="20.64" height="11" rx="3" class="green"/>
-<text x="550" y="4320" class="blue" text-anchor="end">1.75×</text>
-<text x="648" y="4320" class="" text-anchor="end">1.63×</text>
-<text x="820" y="4320" class="green" text-anchor="end">1.21×</text>
-<text x="26" y="4352" class="" text-anchor="start">df795e1</text>
-<text x="174" y="4352" class="" text-anchor="end">600</text>
-<text x="282" y="4352" class="" text-anchor="end">34:17</text>
-<text x="367" y="4352" class="" text-anchor="end">59:36</text>
-<rect x="383" y="4341" width="96" height="11" rx="3" class="track"/>
-<rect x="383" y="4341" width="70.90" height="11" rx="3" class="blue"/>
-<rect x="668" y="4341" width="96" height="11" rx="3" class="track"/>
-<rect x="668" y="4341" width="25.21" height="11" rx="3" class="green"/>
-<text x="550" y="4352" class="blue" text-anchor="end">1.74×</text>
-<text x="648" y="4352" class="" text-anchor="end">1.84×</text>
-<text x="820" y="4352" class="green" text-anchor="end">1.26×</text>
-<text x="26" y="4384" class="" text-anchor="start">d9fb62e</text>
-<text x="174" y="4384" class="" text-anchor="end">572</text>
-<text x="282" y="4384" class="" text-anchor="end">34:40</text>
-<text x="367" y="4384" class="" text-anchor="end">56:18</text>
-<rect x="383" y="4373" width="96" height="11" rx="3" class="track"/>
-<rect x="383" y="4373" width="59.88" height="11" rx="3" class="blue"/>
-<rect x="668" y="4373" width="96" height="11" rx="3" class="track"/>
-<rect x="668" y="4373" width="23.76" height="11" rx="3" class="green"/>
-<text x="550" y="4384" class="blue" text-anchor="end">1.62×</text>
-<text x="648" y="4384" class="" text-anchor="end">1.70×</text>
-<text x="820" y="4384" class="green" text-anchor="end">1.25×</text>
-<text x="26" y="4416" class="" text-anchor="start">ef9a9e2</text>
-<text x="174" y="4416" class="" text-anchor="end">588</text>
-<text x="282" y="4416" class="" text-anchor="end">34:01</text>
-<text x="367" y="4416" class="" text-anchor="end">61:34</text>
-<rect x="383" y="4405" width="96" height="11" rx="3" class="track"/>
-<rect x="383" y="4405" width="77.78" height="11" rx="3" class="blue"/>
-<rect x="668" y="4405" width="96" height="11" rx="3" class="track"/>
-<rect x="668" y="4405" width="25.06" height="11" rx="3" class="green"/>
-<text x="550" y="4416" class="blue" text-anchor="end">1.81×</text>
-<text x="648" y="4416" class="" text-anchor="end">1.74×</text>
-<text x="820" y="4416" class="green" text-anchor="end">1.26×</text>
-<text x="26" y="4472" class="label" text-anchor="start">Bars start at 1×. Adjusted values divide each worker’s elapsed time by its CPU time on shared modules.</text>
+<text x="26" y="2452" class="" text-anchor="start">f7c650f</text>
+<text x="165" y="2452" class="" text-anchor="end">50,238</text>
+<text x="244" y="2452" class="" text-anchor="end">96,701</text>
+<text x="364" y="2452" class="" text-anchor="end">16 × 4</text>
+<rect x="383" y="2441" width="177" height="11" rx="3" class="track"/>
+<rect x="383" y="2441" width="92.73" height="11" rx="3" class="green"/>
+<text x="637" y="2452" class="green" text-anchor="end">23.92</text>
+<text x="723" y="2452" class="" text-anchor="end">67:23</text>
+<text x="820" y="2452" class="" text-anchor="end">1,309</text>
+<path d="M26 2479 H820" class="grid"/>
+<text x="26" y="2508" class="label" text-anchor="start">One run per commit. Time is minutes and seconds. A dash means peak RSS was not recorded.</text>
+<text x="26" y="2554" class="heading" text-anchor="start">Worker variation</text>
+<text x="820" y="2554" class="label" text-anchor="end">Largest / smallest value across workers</text>
+<path d="M26 2571 H820" class="grid"/>
+<text x="26" y="2596" class="label" text-anchor="start">Commit</text>
+<text x="174" y="2596" class="label" text-anchor="end">Modules</text>
+<text x="282" y="2596" class="label" text-anchor="end">Fastest</text>
+<text x="367" y="2596" class="label" text-anchor="end">Slowest</text>
+<text x="550" y="2596" class="label" text-anchor="end">Elapsed</text>
+<text x="648" y="2596" class="label" text-anchor="end">Shared CPU</text>
+<text x="820" y="2596" class="label" text-anchor="end">Adjusted</text>
+<text x="26" y="2628" class="" text-anchor="start">751d774</text>
+<text x="174" y="2628" class="" text-anchor="end">201</text>
+<text x="282" y="2628" class="" text-anchor="end">13:02</text>
+<text x="367" y="2628" class="" text-anchor="end">22:28</text>
+<rect x="383" y="2617" width="96" height="11" rx="3" class="track"/>
+<rect x="383" y="2617" width="69.43" height="11" rx="3" class="blue"/>
+<rect x="668" y="2617" width="96" height="11" rx="3" class="track"/>
+<rect x="668" y="2617" width="15.52" height="11" rx="3" class="green"/>
+<text x="550" y="2628" class="blue" text-anchor="end">1.72×</text>
+<text x="648" y="2628" class="" text-anchor="end">1.62×</text>
+<text x="820" y="2628" class="green" text-anchor="end">1.16×</text>
+<text x="26" y="2660" class="" text-anchor="start">12c1535</text>
+<text x="174" y="2660" class="" text-anchor="end">201</text>
+<text x="282" y="2660" class="" text-anchor="end">16:53</text>
+<text x="367" y="2660" class="" text-anchor="end">22:25</text>
+<rect x="383" y="2649" width="96" height="11" rx="3" class="track"/>
+<rect x="383" y="2649" width="31.45" height="11" rx="3" class="blue"/>
+<rect x="668" y="2649" width="96" height="11" rx="3" class="track"/>
+<rect x="668" y="2649" width="10.89" height="11" rx="3" class="green"/>
+<text x="550" y="2660" class="blue" text-anchor="end">1.33×</text>
+<text x="648" y="2660" class="" text-anchor="end">1.30×</text>
+<text x="820" y="2660" class="green" text-anchor="end">1.11×</text>
+<text x="26" y="2692" class="" text-anchor="start">9539993</text>
+<text x="174" y="2692" class="" text-anchor="end">278</text>
+<text x="282" y="2692" class="" text-anchor="end">16:01</text>
+<text x="367" y="2692" class="" text-anchor="end">28:48</text>
+<rect x="383" y="2681" width="96" height="11" rx="3" class="track"/>
+<rect x="383" y="2681" width="76.63" height="11" rx="3" class="blue"/>
+<rect x="668" y="2681" width="96" height="11" rx="3" class="track"/>
+<rect x="668" y="2681" width="26.07" height="11" rx="3" class="green"/>
+<text x="550" y="2692" class="blue" text-anchor="end">1.80×</text>
+<text x="648" y="2692" class="" text-anchor="end">1.45×</text>
+<text x="820" y="2692" class="green" text-anchor="end">1.27×</text>
+<text x="26" y="2724" class="" text-anchor="start">9d4caff</text>
+<text x="174" y="2724" class="" text-anchor="end">278</text>
+<text x="282" y="2724" class="" text-anchor="end">20:21</text>
+<text x="367" y="2724" class="" text-anchor="end">31:02</text>
+<rect x="383" y="2713" width="96" height="11" rx="3" class="track"/>
+<rect x="383" y="2713" width="50.36" height="11" rx="3" class="blue"/>
+<rect x="668" y="2713" width="96" height="11" rx="3" class="track"/>
+<rect x="668" y="2713" width="16.79" height="11" rx="3" class="green"/>
+<text x="550" y="2724" class="blue" text-anchor="end">1.52×</text>
+<text x="648" y="2724" class="" text-anchor="end">1.58×</text>
+<text x="820" y="2724" class="green" text-anchor="end">1.17×</text>
+<text x="26" y="2756" class="" text-anchor="start">ccecf77</text>
+<text x="174" y="2756" class="" text-anchor="end">278</text>
+<text x="282" y="2756" class="" text-anchor="end">15:41</text>
+<text x="367" y="2756" class="" text-anchor="end">23:45</text>
+<rect x="383" y="2745" width="96" height="11" rx="3" class="track"/>
+<rect x="383" y="2745" width="49.30" height="11" rx="3" class="blue"/>
+<rect x="668" y="2745" width="96" height="11" rx="3" class="track"/>
+<rect x="668" y="2745" width="14.68" height="11" rx="3" class="green"/>
+<text x="550" y="2756" class="blue" text-anchor="end">1.51×</text>
+<text x="648" y="2756" class="" text-anchor="end">1.34×</text>
+<text x="820" y="2756" class="green" text-anchor="end">1.15×</text>
+<text x="26" y="2788" class="" text-anchor="start">f52b3d7</text>
+<text x="174" y="2788" class="" text-anchor="end">368</text>
+<text x="282" y="2788" class="" text-anchor="end">14:39</text>
+<text x="367" y="2788" class="" text-anchor="end">25:24</text>
+<rect x="383" y="2777" width="96" height="11" rx="3" class="track"/>
+<rect x="383" y="2777" width="70.51" height="11" rx="3" class="blue"/>
+<rect x="668" y="2777" width="96" height="11" rx="3" class="track"/>
+<rect x="668" y="2777" width="12.49" height="11" rx="3" class="green"/>
+<text x="550" y="2788" class="blue" text-anchor="end">1.73×</text>
+<text x="648" y="2788" class="" text-anchor="end">1.61×</text>
+<text x="820" y="2788" class="green" text-anchor="end">1.13×</text>
+<text x="26" y="2820" class="" text-anchor="start">bc57395</text>
+<text x="174" y="2820" class="" text-anchor="end">689</text>
+<text x="282" y="2820" class="" text-anchor="end">19:31</text>
+<text x="367" y="2820" class="" text-anchor="end">35:06</text>
+<rect x="383" y="2809" width="96" height="11" rx="3" class="track"/>
+<rect x="383" y="2809" width="76.61" height="11" rx="3" class="blue"/>
+<rect x="668" y="2809" width="96" height="11" rx="3" class="track"/>
+<rect x="668" y="2809" width="15.25" height="11" rx="3" class="green"/>
+<text x="550" y="2820" class="blue" text-anchor="end">1.80×</text>
+<text x="648" y="2820" class="" text-anchor="end">1.75×</text>
+<text x="820" y="2820" class="green" text-anchor="end">1.16×</text>
+<text x="26" y="2852" class="" text-anchor="start">ae9eca4</text>
+<text x="174" y="2852" class="" text-anchor="end">1,459</text>
+<text x="282" y="2852" class="" text-anchor="end">25:05</text>
+<text x="367" y="2852" class="" text-anchor="end">43:48</text>
+<rect x="383" y="2841" width="96" height="11" rx="3" class="track"/>
+<rect x="383" y="2841" width="71.62" height="11" rx="3" class="blue"/>
+<rect x="668" y="2841" width="96" height="11" rx="3" class="track"/>
+<rect x="668" y="2841" width="17.57" height="11" rx="3" class="green"/>
+<text x="550" y="2852" class="blue" text-anchor="end">1.75×</text>
+<text x="648" y="2852" class="" text-anchor="end">1.61×</text>
+<text x="820" y="2852" class="green" text-anchor="end">1.18×</text>
+<text x="26" y="2884" class="" text-anchor="start">d1e568d</text>
+<text x="174" y="2884" class="" text-anchor="end">1,805</text>
+<text x="282" y="2884" class="" text-anchor="end">31:48</text>
+<text x="367" y="2884" class="" text-anchor="end">50:07</text>
+<rect x="383" y="2873" width="96" height="11" rx="3" class="track"/>
+<rect x="383" y="2873" width="55.34" height="11" rx="3" class="blue"/>
+<rect x="668" y="2873" width="96" height="11" rx="3" class="track"/>
+<rect x="668" y="2873" width="20.25" height="11" rx="3" class="green"/>
+<text x="550" y="2884" class="blue" text-anchor="end">1.58×</text>
+<text x="648" y="2884" class="" text-anchor="end">1.44×</text>
+<text x="820" y="2884" class="green" text-anchor="end">1.21×</text>
+<text x="26" y="2916" class="" text-anchor="start">419cd20</text>
+<text x="174" y="2916" class="" text-anchor="end">1,805</text>
+<text x="282" y="2916" class="" text-anchor="end">13:35</text>
+<text x="367" y="2916" class="" text-anchor="end">22:17</text>
+<rect x="383" y="2905" width="96" height="11" rx="3" class="track"/>
+<rect x="383" y="2905" width="61.47" height="11" rx="3" class="blue"/>
+<rect x="668" y="2905" width="96" height="11" rx="3" class="track"/>
+<rect x="668" y="2905" width="18.70" height="11" rx="3" class="green"/>
+<text x="550" y="2916" class="blue" text-anchor="end">1.64×</text>
+<text x="648" y="2916" class="" text-anchor="end">1.70×</text>
+<text x="820" y="2916" class="green" text-anchor="end">1.19×</text>
+<text x="26" y="2948" class="" text-anchor="start">0c05411</text>
+<text x="174" y="2948" class="" text-anchor="end">1,932</text>
+<text x="282" y="2948" class="" text-anchor="end">13:53</text>
+<text x="367" y="2948" class="" text-anchor="end">23:02</text>
+<rect x="383" y="2937" width="96" height="11" rx="3" class="track"/>
+<rect x="383" y="2937" width="63.32" height="11" rx="3" class="blue"/>
+<rect x="668" y="2937" width="96" height="11" rx="3" class="track"/>
+<rect x="668" y="2937" width="13.67" height="11" rx="3" class="green"/>
+<text x="550" y="2948" class="blue" text-anchor="end">1.66×</text>
+<text x="648" y="2948" class="" text-anchor="end">1.74×</text>
+<text x="820" y="2948" class="green" text-anchor="end">1.14×</text>
+<text x="26" y="2980" class="" text-anchor="start">130bd80</text>
+<text x="174" y="2980" class="" text-anchor="end">286</text>
+<text x="282" y="2980" class="" text-anchor="end">9:50</text>
+<text x="367" y="2980" class="" text-anchor="end">17:32</text>
+<rect x="383" y="2969" width="96" height="11" rx="3" class="track"/>
+<rect x="383" y="2969" width="75.08" height="11" rx="3" class="blue"/>
+<rect x="668" y="2969" width="96" height="11" rx="3" class="track"/>
+<rect x="668" y="2969" width="18.41" height="11" rx="3" class="green"/>
+<text x="550" y="2980" class="blue" text-anchor="end">1.78×</text>
+<text x="648" y="2980" class="" text-anchor="end">1.67×</text>
+<text x="820" y="2980" class="green" text-anchor="end">1.19×</text>
+<text x="26" y="3012" class="" text-anchor="start">a4b9864</text>
+<text x="174" y="3012" class="" text-anchor="end">236</text>
+<text x="282" y="3012" class="" text-anchor="end">12:03</text>
+<text x="367" y="3012" class="" text-anchor="end">20:55</text>
+<rect x="383" y="3001" width="96" height="11" rx="3" class="track"/>
+<rect x="383" y="3001" width="70.75" height="11" rx="3" class="blue"/>
+<rect x="668" y="3001" width="96" height="11" rx="3" class="track"/>
+<rect x="668" y="3001" width="23.19" height="11" rx="3" class="green"/>
+<text x="550" y="3012" class="blue" text-anchor="end">1.74×</text>
+<text x="648" y="3012" class="" text-anchor="end">1.61×</text>
+<text x="820" y="3012" class="green" text-anchor="end">1.24×</text>
+<text x="26" y="3044" class="" text-anchor="start">e1f130d</text>
+<text x="174" y="3044" class="" text-anchor="end">216</text>
+<text x="282" y="3044" class="" text-anchor="end">12:43</text>
+<text x="367" y="3044" class="" text-anchor="end">22:26</text>
+<rect x="383" y="3033" width="96" height="11" rx="3" class="track"/>
+<rect x="383" y="3033" width="73.21" height="11" rx="3" class="blue"/>
+<rect x="668" y="3033" width="96" height="11" rx="3" class="track"/>
+<rect x="668" y="3033" width="30.75" height="11" rx="3" class="green"/>
+<text x="550" y="3044" class="blue" text-anchor="end">1.76×</text>
+<text x="648" y="3044" class="" text-anchor="end">1.63×</text>
+<text x="820" y="3044" class="green" text-anchor="end">1.32×</text>
+<text x="26" y="3076" class="" text-anchor="start">1d643c8</text>
+<text x="174" y="3076" class="" text-anchor="end">219</text>
+<text x="282" y="3076" class="" text-anchor="end">14:40</text>
+<text x="367" y="3076" class="" text-anchor="end">23:45</text>
+<rect x="383" y="3065" width="96" height="11" rx="3" class="track"/>
+<rect x="383" y="3065" width="59.45" height="11" rx="3" class="blue"/>
+<rect x="668" y="3065" width="96" height="11" rx="3" class="track"/>
+<rect x="668" y="3065" width="25.41" height="11" rx="3" class="green"/>
+<text x="550" y="3076" class="blue" text-anchor="end">1.62×</text>
+<text x="648" y="3076" class="" text-anchor="end">1.61×</text>
+<text x="820" y="3076" class="green" text-anchor="end">1.26×</text>
+<text x="26" y="3108" class="" text-anchor="start">1068c67</text>
+<text x="174" y="3108" class="" text-anchor="end">222</text>
+<text x="282" y="3108" class="" text-anchor="end">14:39</text>
+<text x="367" y="3108" class="" text-anchor="end">23:51</text>
+<rect x="383" y="3097" width="96" height="11" rx="3" class="track"/>
+<rect x="383" y="3097" width="60.23" height="11" rx="3" class="blue"/>
+<rect x="668" y="3097" width="96" height="11" rx="3" class="track"/>
+<rect x="668" y="3097" width="17.38" height="11" rx="3" class="green"/>
+<text x="550" y="3108" class="blue" text-anchor="end">1.63×</text>
+<text x="648" y="3108" class="" text-anchor="end">1.69×</text>
+<text x="820" y="3108" class="green" text-anchor="end">1.18×</text>
+<text x="26" y="3140" class="" text-anchor="start">3d9a7d4</text>
+<text x="174" y="3140" class="" text-anchor="end">221</text>
+<text x="282" y="3140" class="" text-anchor="end">14:55</text>
+<text x="367" y="3140" class="" text-anchor="end">23:51</text>
+<rect x="383" y="3129" width="96" height="11" rx="3" class="track"/>
+<rect x="383" y="3129" width="57.49" height="11" rx="3" class="blue"/>
+<rect x="668" y="3129" width="96" height="11" rx="3" class="track"/>
+<rect x="668" y="3129" width="22.75" height="11" rx="3" class="green"/>
+<text x="550" y="3140" class="blue" text-anchor="end">1.60×</text>
+<text x="648" y="3140" class="" text-anchor="end">1.65×</text>
+<text x="820" y="3140" class="green" text-anchor="end">1.24×</text>
+<text x="26" y="3172" class="" text-anchor="start">b325094</text>
+<text x="174" y="3172" class="" text-anchor="end">219</text>
+<text x="282" y="3172" class="" text-anchor="end">15:09</text>
+<text x="367" y="3172" class="" text-anchor="end">26:39</text>
+<rect x="383" y="3161" width="96" height="11" rx="3" class="track"/>
+<rect x="383" y="3161" width="72.83" height="11" rx="3" class="blue"/>
+<rect x="668" y="3161" width="96" height="11" rx="3" class="track"/>
+<rect x="668" y="3161" width="22.84" height="11" rx="3" class="green"/>
+<text x="550" y="3172" class="blue" text-anchor="end">1.76×</text>
+<text x="648" y="3172" class="" text-anchor="end">1.66×</text>
+<text x="820" y="3172" class="green" text-anchor="end">1.24×</text>
+<text x="26" y="3204" class="" text-anchor="start">0a04f8c</text>
+<text x="174" y="3204" class="" text-anchor="end">212</text>
+<text x="282" y="3204" class="" text-anchor="end">15:11</text>
+<text x="367" y="3204" class="" text-anchor="end">24:42</text>
+<rect x="383" y="3193" width="96" height="11" rx="3" class="track"/>
+<rect x="383" y="3193" width="60.14" height="11" rx="3" class="blue"/>
+<rect x="668" y="3193" width="96" height="11" rx="3" class="track"/>
+<rect x="668" y="3193" width="18.83" height="11" rx="3" class="green"/>
+<text x="550" y="3204" class="blue" text-anchor="end">1.63×</text>
+<text x="648" y="3204" class="" text-anchor="end">1.75×</text>
+<text x="820" y="3204" class="green" text-anchor="end">1.20×</text>
+<text x="26" y="3236" class="" text-anchor="start">5da0ed3</text>
+<text x="174" y="3236" class="" text-anchor="end">226</text>
+<text x="282" y="3236" class="" text-anchor="end">16:26</text>
+<text x="367" y="3236" class="" text-anchor="end">26:15</text>
+<rect x="383" y="3225" width="96" height="11" rx="3" class="track"/>
+<rect x="383" y="3225" width="57.35" height="11" rx="3" class="blue"/>
+<rect x="668" y="3225" width="96" height="11" rx="3" class="track"/>
+<rect x="668" y="3225" width="20.20" height="11" rx="3" class="green"/>
+<text x="550" y="3236" class="blue" text-anchor="end">1.60×</text>
+<text x="648" y="3236" class="" text-anchor="end">1.68×</text>
+<text x="820" y="3236" class="green" text-anchor="end">1.21×</text>
+<text x="26" y="3268" class="" text-anchor="start">ac825ea</text>
+<text x="174" y="3268" class="" text-anchor="end">231</text>
+<text x="282" y="3268" class="" text-anchor="end">15:19</text>
+<text x="367" y="3268" class="" text-anchor="end">26:07</text>
+<rect x="383" y="3257" width="96" height="11" rx="3" class="track"/>
+<rect x="383" y="3257" width="67.77" height="11" rx="3" class="blue"/>
+<rect x="668" y="3257" width="96" height="11" rx="3" class="track"/>
+<rect x="668" y="3257" width="21.55" height="11" rx="3" class="green"/>
+<text x="550" y="3268" class="blue" text-anchor="end">1.71×</text>
+<text x="648" y="3268" class="" text-anchor="end">1.64×</text>
+<text x="820" y="3268" class="green" text-anchor="end">1.22×</text>
+<text x="26" y="3300" class="" text-anchor="start">9b79fd7</text>
+<text x="174" y="3300" class="" text-anchor="end">238</text>
+<text x="282" y="3300" class="" text-anchor="end">15:26</text>
+<text x="367" y="3300" class="" text-anchor="end">26:25</text>
+<rect x="383" y="3289" width="96" height="11" rx="3" class="track"/>
+<rect x="383" y="3289" width="68.29" height="11" rx="3" class="blue"/>
+<rect x="668" y="3289" width="96" height="11" rx="3" class="track"/>
+<rect x="668" y="3289" width="18.95" height="11" rx="3" class="green"/>
+<text x="550" y="3300" class="blue" text-anchor="end">1.71×</text>
+<text x="648" y="3300" class="" text-anchor="end">1.76×</text>
+<text x="820" y="3300" class="green" text-anchor="end">1.20×</text>
+<text x="26" y="3332" class="" text-anchor="start">7feeabd</text>
+<text x="174" y="3332" class="" text-anchor="end">240</text>
+<text x="282" y="3332" class="" text-anchor="end">16:34</text>
+<text x="367" y="3332" class="" text-anchor="end">27:44</text>
+<rect x="383" y="3321" width="96" height="11" rx="3" class="track"/>
+<rect x="383" y="3321" width="64.70" height="11" rx="3" class="blue"/>
+<rect x="668" y="3321" width="96" height="11" rx="3" class="track"/>
+<rect x="668" y="3321" width="41.41" height="11" rx="3" class="green"/>
+<text x="550" y="3332" class="blue" text-anchor="end">1.67×</text>
+<text x="648" y="3332" class="" text-anchor="end">1.88×</text>
+<text x="820" y="3332" class="green" text-anchor="end">1.43×</text>
+<text x="26" y="3364" class="" text-anchor="start">76f5635</text>
+<text x="174" y="3364" class="" text-anchor="end">262</text>
+<text x="282" y="3364" class="" text-anchor="end">16:11</text>
+<text x="367" y="3364" class="" text-anchor="end">29:30</text>
+<rect x="383" y="3353" width="96" height="11" rx="3" class="track"/>
+<rect x="383" y="3353" width="78.95" height="11" rx="3" class="blue"/>
+<rect x="668" y="3353" width="96" height="11" rx="3" class="track"/>
+<rect x="668" y="3353" width="23.65" height="11" rx="3" class="green"/>
+<text x="550" y="3364" class="blue" text-anchor="end">1.82×</text>
+<text x="648" y="3364" class="" text-anchor="end">1.66×</text>
+<text x="820" y="3364" class="green" text-anchor="end">1.25×</text>
+<text x="26" y="3396" class="" text-anchor="start">59efd73</text>
+<text x="174" y="3396" class="" text-anchor="end">244</text>
+<text x="282" y="3396" class="" text-anchor="end">17:47</text>
+<text x="367" y="3396" class="" text-anchor="end">27:33</text>
+<rect x="383" y="3385" width="96" height="11" rx="3" class="track"/>
+<rect x="383" y="3385" width="52.70" height="11" rx="3" class="blue"/>
+<rect x="668" y="3385" width="96" height="11" rx="3" class="track"/>
+<rect x="668" y="3385" width="14.02" height="11" rx="3" class="green"/>
+<text x="550" y="3396" class="blue" text-anchor="end">1.55×</text>
+<text x="648" y="3396" class="" text-anchor="end">1.61×</text>
+<text x="820" y="3396" class="green" text-anchor="end">1.15×</text>
+<text x="26" y="3428" class="" text-anchor="start">99100fe</text>
+<text x="174" y="3428" class="" text-anchor="end">237</text>
+<text x="282" y="3428" class="" text-anchor="end">17:46</text>
+<text x="367" y="3428" class="" text-anchor="end">29:58</text>
+<rect x="383" y="3417" width="96" height="11" rx="3" class="track"/>
+<rect x="383" y="3417" width="65.93" height="11" rx="3" class="blue"/>
+<rect x="668" y="3417" width="96" height="11" rx="3" class="track"/>
+<rect x="668" y="3417" width="15.52" height="11" rx="3" class="green"/>
+<text x="550" y="3428" class="blue" text-anchor="end">1.69×</text>
+<text x="648" y="3428" class="" text-anchor="end">1.81×</text>
+<text x="820" y="3428" class="green" text-anchor="end">1.16×</text>
+<text x="26" y="3460" class="" text-anchor="start">29a5f34</text>
+<text x="174" y="3460" class="" text-anchor="end">259</text>
+<text x="282" y="3460" class="" text-anchor="end">17:59</text>
+<text x="367" y="3460" class="" text-anchor="end">31:29</text>
+<rect x="383" y="3449" width="96" height="11" rx="3" class="track"/>
+<rect x="383" y="3449" width="72.01" height="11" rx="3" class="blue"/>
+<rect x="668" y="3449" width="96" height="11" rx="3" class="track"/>
+<rect x="668" y="3449" width="25.02" height="11" rx="3" class="green"/>
+<text x="550" y="3460" class="blue" text-anchor="end">1.75×</text>
+<text x="648" y="3460" class="" text-anchor="end">1.61×</text>
+<text x="820" y="3460" class="green" text-anchor="end">1.26×</text>
+<text x="26" y="3492" class="" text-anchor="start">b8d28d5</text>
+<text x="174" y="3492" class="" text-anchor="end">270</text>
+<text x="282" y="3492" class="" text-anchor="end">18:48</text>
+<text x="367" y="3492" class="" text-anchor="end">30:52</text>
+<rect x="383" y="3481" width="96" height="11" rx="3" class="track"/>
+<rect x="383" y="3481" width="61.67" height="11" rx="3" class="blue"/>
+<rect x="668" y="3481" width="96" height="11" rx="3" class="track"/>
+<rect x="668" y="3481" width="27.63" height="11" rx="3" class="green"/>
+<text x="550" y="3492" class="blue" text-anchor="end">1.64×</text>
+<text x="648" y="3492" class="" text-anchor="end">1.76×</text>
+<text x="820" y="3492" class="green" text-anchor="end">1.29×</text>
+<text x="26" y="3524" class="" text-anchor="start">f308e79</text>
+<text x="174" y="3524" class="" text-anchor="end">254</text>
+<text x="282" y="3524" class="" text-anchor="end">20:16</text>
+<text x="367" y="3524" class="" text-anchor="end">36:03</text>
+<rect x="383" y="3513" width="96" height="11" rx="3" class="track"/>
+<rect x="383" y="3513" width="74.75" height="11" rx="3" class="blue"/>
+<rect x="668" y="3513" width="96" height="11" rx="3" class="track"/>
+<rect x="668" y="3513" width="24.86" height="11" rx="3" class="green"/>
+<text x="550" y="3524" class="blue" text-anchor="end">1.78×</text>
+<text x="648" y="3524" class="" text-anchor="end">1.90×</text>
+<text x="820" y="3524" class="green" text-anchor="end">1.26×</text>
+<text x="26" y="3556" class="" text-anchor="start">12e389b</text>
+<text x="174" y="3556" class="" text-anchor="end">301</text>
+<text x="282" y="3556" class="" text-anchor="end">20:11</text>
+<text x="367" y="3556" class="" text-anchor="end">31:56</text>
+<rect x="383" y="3545" width="96" height="11" rx="3" class="track"/>
+<rect x="383" y="3545" width="55.88" height="11" rx="3" class="blue"/>
+<rect x="668" y="3545" width="96" height="11" rx="3" class="track"/>
+<rect x="668" y="3545" width="24.84" height="11" rx="3" class="green"/>
+<text x="550" y="3556" class="blue" text-anchor="end">1.58×</text>
+<text x="648" y="3556" class="" text-anchor="end">1.63×</text>
+<text x="820" y="3556" class="green" text-anchor="end">1.26×</text>
+<text x="26" y="3588" class="" text-anchor="start">4357951</text>
+<text x="174" y="3588" class="" text-anchor="end">337</text>
+<text x="282" y="3588" class="" text-anchor="end">18:37</text>
+<text x="367" y="3588" class="" text-anchor="end">32:36</text>
+<rect x="383" y="3577" width="96" height="11" rx="3" class="track"/>
+<rect x="383" y="3577" width="72.09" height="11" rx="3" class="blue"/>
+<rect x="668" y="3577" width="96" height="11" rx="3" class="track"/>
+<rect x="668" y="3577" width="20.04" height="11" rx="3" class="green"/>
+<text x="550" y="3588" class="blue" text-anchor="end">1.75×</text>
+<text x="648" y="3588" class="" text-anchor="end">1.66×</text>
+<text x="820" y="3588" class="green" text-anchor="end">1.21×</text>
+<text x="26" y="3620" class="" text-anchor="start">773d26a</text>
+<text x="174" y="3620" class="" text-anchor="end">341</text>
+<text x="282" y="3620" class="" text-anchor="end">20:47</text>
+<text x="367" y="3620" class="" text-anchor="end">32:00</text>
+<rect x="383" y="3609" width="96" height="11" rx="3" class="track"/>
+<rect x="383" y="3609" width="51.79" height="11" rx="3" class="blue"/>
+<rect x="668" y="3609" width="96" height="11" rx="3" class="track"/>
+<rect x="668" y="3609" width="25.58" height="11" rx="3" class="green"/>
+<text x="550" y="3620" class="blue" text-anchor="end">1.54×</text>
+<text x="648" y="3620" class="" text-anchor="end">1.62×</text>
+<text x="820" y="3620" class="green" text-anchor="end">1.27×</text>
+<text x="26" y="3652" class="" text-anchor="start">f2f3483</text>
+<text x="174" y="3652" class="" text-anchor="end">342</text>
+<text x="282" y="3652" class="" text-anchor="end">22:01</text>
+<text x="367" y="3652" class="" text-anchor="end">33:51</text>
+<rect x="383" y="3641" width="96" height="11" rx="3" class="track"/>
+<rect x="383" y="3641" width="51.55" height="11" rx="3" class="blue"/>
+<rect x="668" y="3641" width="96" height="11" rx="3" class="track"/>
+<rect x="668" y="3641" width="32.20" height="11" rx="3" class="green"/>
+<text x="550" y="3652" class="blue" text-anchor="end">1.54×</text>
+<text x="648" y="3652" class="" text-anchor="end">1.66×</text>
+<text x="820" y="3652" class="green" text-anchor="end">1.34×</text>
+<text x="26" y="3684" class="" text-anchor="start">af66c1d</text>
+<text x="174" y="3684" class="" text-anchor="end">328</text>
+<text x="282" y="3684" class="" text-anchor="end">20:28</text>
+<text x="367" y="3684" class="" text-anchor="end">34:52</text>
+<rect x="383" y="3673" width="96" height="11" rx="3" class="track"/>
+<rect x="383" y="3673" width="67.60" height="11" rx="3" class="blue"/>
+<rect x="668" y="3673" width="96" height="11" rx="3" class="track"/>
+<rect x="668" y="3673" width="22.44" height="11" rx="3" class="green"/>
+<text x="550" y="3684" class="blue" text-anchor="end">1.70×</text>
+<text x="648" y="3684" class="" text-anchor="end">1.72×</text>
+<text x="820" y="3684" class="green" text-anchor="end">1.23×</text>
+<text x="26" y="3716" class="" text-anchor="start">90cf8ec</text>
+<text x="174" y="3716" class="" text-anchor="end">350</text>
+<text x="282" y="3716" class="" text-anchor="end">21:42</text>
+<text x="367" y="3716" class="" text-anchor="end">35:36</text>
+<rect x="383" y="3705" width="96" height="11" rx="3" class="track"/>
+<rect x="383" y="3705" width="61.44" height="11" rx="3" class="blue"/>
+<rect x="668" y="3705" width="96" height="11" rx="3" class="track"/>
+<rect x="668" y="3705" width="21.67" height="11" rx="3" class="green"/>
+<text x="550" y="3716" class="blue" text-anchor="end">1.64×</text>
+<text x="648" y="3716" class="" text-anchor="end">1.61×</text>
+<text x="820" y="3716" class="green" text-anchor="end">1.23×</text>
+<text x="26" y="3748" class="" text-anchor="start">c19e178</text>
+<text x="174" y="3748" class="" text-anchor="end">362</text>
+<text x="282" y="3748" class="" text-anchor="end">21:53</text>
+<text x="367" y="3748" class="" text-anchor="end">37:50</text>
+<rect x="383" y="3737" width="96" height="11" rx="3" class="track"/>
+<rect x="383" y="3737" width="69.94" height="11" rx="3" class="blue"/>
+<rect x="668" y="3737" width="96" height="11" rx="3" class="track"/>
+<rect x="668" y="3737" width="15.59" height="11" rx="3" class="green"/>
+<text x="550" y="3748" class="blue" text-anchor="end">1.73×</text>
+<text x="648" y="3748" class="" text-anchor="end">1.64×</text>
+<text x="820" y="3748" class="green" text-anchor="end">1.16×</text>
+<text x="26" y="3780" class="" text-anchor="start">49dcbe5</text>
+<text x="174" y="3780" class="" text-anchor="end">333</text>
+<text x="282" y="3780" class="" text-anchor="end">22:51</text>
+<text x="367" y="3780" class="" text-anchor="end">37:51</text>
+<rect x="383" y="3769" width="96" height="11" rx="3" class="track"/>
+<rect x="383" y="3769" width="63.03" height="11" rx="3" class="blue"/>
+<rect x="668" y="3769" width="96" height="11" rx="3" class="track"/>
+<rect x="668" y="3769" width="24.39" height="11" rx="3" class="green"/>
+<text x="550" y="3780" class="blue" text-anchor="end">1.66×</text>
+<text x="648" y="3780" class="" text-anchor="end">1.59×</text>
+<text x="820" y="3780" class="green" text-anchor="end">1.25×</text>
+<text x="26" y="3812" class="" text-anchor="start">af6b3ec</text>
+<text x="174" y="3812" class="" text-anchor="end">361</text>
+<text x="282" y="3812" class="" text-anchor="end">22:49</text>
+<text x="367" y="3812" class="" text-anchor="end">41:05</text>
+<rect x="383" y="3801" width="96" height="11" rx="3" class="track"/>
+<rect x="383" y="3801" width="76.78" height="11" rx="3" class="blue"/>
+<rect x="668" y="3801" width="96" height="11" rx="3" class="track"/>
+<rect x="668" y="3801" width="23.89" height="11" rx="3" class="green"/>
+<text x="550" y="3812" class="blue" text-anchor="end">1.80×</text>
+<text x="648" y="3812" class="" text-anchor="end">1.67×</text>
+<text x="820" y="3812" class="green" text-anchor="end">1.25×</text>
+<text x="26" y="3844" class="" text-anchor="start">34d0058</text>
+<text x="174" y="3844" class="" text-anchor="end">334</text>
+<text x="282" y="3844" class="" text-anchor="end">24:12</text>
+<text x="367" y="3844" class="" text-anchor="end">37:47</text>
+<rect x="383" y="3833" width="96" height="11" rx="3" class="track"/>
+<rect x="383" y="3833" width="53.96" height="11" rx="3" class="blue"/>
+<rect x="668" y="3833" width="96" height="11" rx="3" class="track"/>
+<rect x="668" y="3833" width="21.18" height="11" rx="3" class="green"/>
+<text x="550" y="3844" class="blue" text-anchor="end">1.56×</text>
+<text x="648" y="3844" class="" text-anchor="end">1.56×</text>
+<text x="820" y="3844" class="green" text-anchor="end">1.22×</text>
+<text x="26" y="3876" class="" text-anchor="start">55c09a5</text>
+<text x="174" y="3876" class="" text-anchor="end">354</text>
+<text x="282" y="3876" class="" text-anchor="end">24:56</text>
+<text x="367" y="3876" class="" text-anchor="end">41:46</text>
+<rect x="383" y="3865" width="96" height="11" rx="3" class="track"/>
+<rect x="383" y="3865" width="64.82" height="11" rx="3" class="blue"/>
+<rect x="668" y="3865" width="96" height="11" rx="3" class="track"/>
+<rect x="668" y="3865" width="26.46" height="11" rx="3" class="green"/>
+<text x="550" y="3876" class="blue" text-anchor="end">1.68×</text>
+<text x="648" y="3876" class="" text-anchor="end">1.59×</text>
+<text x="820" y="3876" class="green" text-anchor="end">1.28×</text>
+<text x="26" y="3908" class="" text-anchor="start">29c5758</text>
+<text x="174" y="3908" class="" text-anchor="end">359</text>
+<text x="282" y="3908" class="" text-anchor="end">24:23</text>
+<text x="367" y="3908" class="" text-anchor="end">39:43</text>
+<rect x="383" y="3897" width="96" height="11" rx="3" class="track"/>
+<rect x="383" y="3897" width="60.35" height="11" rx="3" class="blue"/>
+<rect x="668" y="3897" width="96" height="11" rx="3" class="track"/>
+<rect x="668" y="3897" width="28.78" height="11" rx="3" class="green"/>
+<text x="550" y="3908" class="blue" text-anchor="end">1.63×</text>
+<text x="648" y="3908" class="" text-anchor="end">1.65×</text>
+<text x="820" y="3908" class="green" text-anchor="end">1.30×</text>
+<text x="26" y="3940" class="" text-anchor="start">b4fcbb6</text>
+<text x="174" y="3940" class="" text-anchor="end">352</text>
+<text x="282" y="3940" class="" text-anchor="end">24:49</text>
+<text x="367" y="3940" class="" text-anchor="end">39:01</text>
+<rect x="383" y="3929" width="96" height="11" rx="3" class="track"/>
+<rect x="383" y="3929" width="54.94" height="11" rx="3" class="blue"/>
+<rect x="668" y="3929" width="96" height="11" rx="3" class="track"/>
+<rect x="668" y="3929" width="25.21" height="11" rx="3" class="green"/>
+<text x="550" y="3940" class="blue" text-anchor="end">1.57×</text>
+<text x="648" y="3940" class="" text-anchor="end">1.62×</text>
+<text x="820" y="3940" class="green" text-anchor="end">1.26×</text>
+<text x="26" y="3972" class="" text-anchor="start">8a27ccc</text>
+<text x="174" y="3972" class="" text-anchor="end">446</text>
+<text x="282" y="3972" class="" text-anchor="end">27:21</text>
+<text x="367" y="3972" class="" text-anchor="end">47:05</text>
+<rect x="383" y="3961" width="96" height="11" rx="3" class="track"/>
+<rect x="383" y="3961" width="69.21" height="11" rx="3" class="blue"/>
+<rect x="668" y="3961" width="96" height="11" rx="3" class="track"/>
+<rect x="668" y="3961" width="21.36" height="11" rx="3" class="green"/>
+<text x="550" y="3972" class="blue" text-anchor="end">1.72×</text>
+<text x="648" y="3972" class="" text-anchor="end">1.70×</text>
+<text x="820" y="3972" class="green" text-anchor="end">1.22×</text>
+<text x="26" y="4004" class="" text-anchor="start">41b0b1e</text>
+<text x="174" y="4004" class="" text-anchor="end">571</text>
+<text x="282" y="4004" class="" text-anchor="end">26:52</text>
+<text x="367" y="4004" class="" text-anchor="end">49:33</text>
+<rect x="383" y="3993" width="96" height="11" rx="3" class="track"/>
+<rect x="383" y="3993" width="81.02" height="11" rx="3" class="blue"/>
+<rect x="668" y="3993" width="96" height="11" rx="3" class="track"/>
+<rect x="668" y="3993" width="21.49" height="11" rx="3" class="green"/>
+<text x="550" y="4004" class="blue" text-anchor="end">1.84×</text>
+<text x="648" y="4004" class="" text-anchor="end">1.67×</text>
+<text x="820" y="4004" class="green" text-anchor="end">1.22×</text>
+<text x="26" y="4036" class="" text-anchor="start">9c0d5c9</text>
+<text x="174" y="4036" class="" text-anchor="end">581</text>
+<text x="282" y="4036" class="" text-anchor="end">27:58</text>
+<text x="367" y="4036" class="" text-anchor="end">51:06</text>
+<rect x="383" y="4025" width="96" height="11" rx="3" class="track"/>
+<rect x="383" y="4025" width="79.40" height="11" rx="3" class="blue"/>
+<rect x="668" y="4025" width="96" height="11" rx="3" class="track"/>
+<rect x="668" y="4025" width="19.13" height="11" rx="3" class="green"/>
+<text x="550" y="4036" class="blue" text-anchor="end">1.83×</text>
+<text x="648" y="4036" class="" text-anchor="end">1.78×</text>
+<text x="820" y="4036" class="green" text-anchor="end">1.20×</text>
+<text x="26" y="4068" class="" text-anchor="start">0dffe62</text>
+<text x="174" y="4068" class="" text-anchor="end">496</text>
+<text x="282" y="4068" class="" text-anchor="end">29:56</text>
+<text x="367" y="4068" class="" text-anchor="end">47:07</text>
+<rect x="383" y="4057" width="96" height="11" rx="3" class="track"/>
+<rect x="383" y="4057" width="55.11" height="11" rx="3" class="blue"/>
+<rect x="668" y="4057" width="96" height="11" rx="3" class="track"/>
+<rect x="668" y="4057" width="27.38" height="11" rx="3" class="green"/>
+<text x="550" y="4068" class="blue" text-anchor="end">1.57×</text>
+<text x="648" y="4068" class="" text-anchor="end">1.61×</text>
+<text x="820" y="4068" class="green" text-anchor="end">1.29×</text>
+<text x="26" y="4100" class="" text-anchor="start">073a1c4</text>
+<text x="174" y="4100" class="" text-anchor="end">549</text>
+<text x="282" y="4100" class="" text-anchor="end">30:56</text>
+<text x="367" y="4100" class="" text-anchor="end">52:52</text>
+<rect x="383" y="4089" width="96" height="11" rx="3" class="track"/>
+<rect x="383" y="4089" width="68.11" height="11" rx="3" class="blue"/>
+<rect x="668" y="4089" width="96" height="11" rx="3" class="track"/>
+<rect x="668" y="4089" width="18.82" height="11" rx="3" class="green"/>
+<text x="550" y="4100" class="blue" text-anchor="end">1.71×</text>
+<text x="648" y="4100" class="" text-anchor="end">1.62×</text>
+<text x="820" y="4100" class="green" text-anchor="end">1.20×</text>
+<text x="26" y="4132" class="" text-anchor="start">ad55cae</text>
+<text x="174" y="4132" class="" text-anchor="end">507</text>
+<text x="282" y="4132" class="" text-anchor="end">29:32</text>
+<text x="367" y="4132" class="" text-anchor="end">52:41</text>
+<rect x="383" y="4121" width="96" height="11" rx="3" class="track"/>
+<rect x="383" y="4121" width="75.26" height="11" rx="3" class="blue"/>
+<rect x="668" y="4121" width="96" height="11" rx="3" class="track"/>
+<rect x="668" y="4121" width="23.74" height="11" rx="3" class="green"/>
+<text x="550" y="4132" class="blue" text-anchor="end">1.78×</text>
+<text x="648" y="4132" class="" text-anchor="end">1.70×</text>
+<text x="820" y="4132" class="green" text-anchor="end">1.25×</text>
+<text x="26" y="4164" class="" text-anchor="start">3869425</text>
+<text x="174" y="4164" class="" text-anchor="end">554</text>
+<text x="282" y="4164" class="" text-anchor="end">31:35</text>
+<text x="367" y="4164" class="" text-anchor="end">50:51</text>
+<rect x="383" y="4153" width="96" height="11" rx="3" class="track"/>
+<rect x="383" y="4153" width="58.50" height="11" rx="3" class="blue"/>
+<rect x="668" y="4153" width="96" height="11" rx="3" class="track"/>
+<rect x="668" y="4153" width="28.81" height="11" rx="3" class="green"/>
+<text x="550" y="4164" class="blue" text-anchor="end">1.61×</text>
+<text x="648" y="4164" class="" text-anchor="end">1.59×</text>
+<text x="820" y="4164" class="green" text-anchor="end">1.30×</text>
+<text x="26" y="4196" class="" text-anchor="start">b6190ca</text>
+<text x="174" y="4196" class="" text-anchor="end">543</text>
+<text x="282" y="4196" class="" text-anchor="end">31:36</text>
+<text x="367" y="4196" class="" text-anchor="end">57:20</text>
+<rect x="383" y="4185" width="96" height="11" rx="3" class="track"/>
+<rect x="383" y="4185" width="78.16" height="11" rx="3" class="blue"/>
+<rect x="668" y="4185" width="96" height="11" rx="3" class="track"/>
+<rect x="668" y="4185" width="17.66" height="11" rx="3" class="green"/>
+<text x="550" y="4196" class="blue" text-anchor="end">1.81×</text>
+<text x="648" y="4196" class="" text-anchor="end">1.74×</text>
+<text x="820" y="4196" class="green" text-anchor="end">1.18×</text>
+<text x="26" y="4228" class="" text-anchor="start">4b48767</text>
+<text x="174" y="4228" class="" text-anchor="end">557</text>
+<text x="282" y="4228" class="" text-anchor="end">33:06</text>
+<text x="367" y="4228" class="" text-anchor="end">53:44</text>
+<rect x="383" y="4217" width="96" height="11" rx="3" class="track"/>
+<rect x="383" y="4217" width="59.82" height="11" rx="3" class="blue"/>
+<rect x="668" y="4217" width="96" height="11" rx="3" class="track"/>
+<rect x="668" y="4217" width="21.31" height="11" rx="3" class="green"/>
+<text x="550" y="4228" class="blue" text-anchor="end">1.62×</text>
+<text x="648" y="4228" class="" text-anchor="end">1.68×</text>
+<text x="820" y="4228" class="green" text-anchor="end">1.22×</text>
+<text x="26" y="4260" class="" text-anchor="start">1ebfeb6</text>
+<text x="174" y="4260" class="" text-anchor="end">567</text>
+<text x="282" y="4260" class="" text-anchor="end">32:45</text>
+<text x="367" y="4260" class="" text-anchor="end">60:49</text>
+<rect x="383" y="4249" width="96" height="11" rx="3" class="track"/>
+<rect x="383" y="4249" width="82.28" height="11" rx="3" class="blue"/>
+<rect x="668" y="4249" width="96" height="11" rx="3" class="track"/>
+<rect x="668" y="4249" width="29.64" height="11" rx="3" class="green"/>
+<text x="550" y="4260" class="blue" text-anchor="end">1.86×</text>
+<text x="648" y="4260" class="" text-anchor="end">1.68×</text>
+<text x="820" y="4260" class="green" text-anchor="end">1.31×</text>
+<text x="26" y="4292" class="" text-anchor="start">b9c90b1</text>
+<text x="174" y="4292" class="" text-anchor="end">570</text>
+<text x="282" y="4292" class="" text-anchor="end">32:36</text>
+<text x="367" y="4292" class="" text-anchor="end">53:45</text>
+<rect x="383" y="4281" width="96" height="11" rx="3" class="track"/>
+<rect x="383" y="4281" width="62.29" height="11" rx="3" class="blue"/>
+<rect x="668" y="4281" width="96" height="11" rx="3" class="track"/>
+<rect x="668" y="4281" width="28.70" height="11" rx="3" class="green"/>
+<text x="550" y="4292" class="blue" text-anchor="end">1.65×</text>
+<text x="648" y="4292" class="" text-anchor="end">1.59×</text>
+<text x="820" y="4292" class="green" text-anchor="end">1.30×</text>
+<text x="26" y="4324" class="" text-anchor="start">e2b9440</text>
+<text x="174" y="4324" class="" text-anchor="end">537</text>
+<text x="282" y="4324" class="" text-anchor="end">34:49</text>
+<text x="367" y="4324" class="" text-anchor="end">59:20</text>
+<rect x="383" y="4313" width="96" height="11" rx="3" class="track"/>
+<rect x="383" y="4313" width="67.58" height="11" rx="3" class="blue"/>
+<rect x="668" y="4313" width="96" height="11" rx="3" class="track"/>
+<rect x="668" y="4313" width="38.70" height="11" rx="3" class="green"/>
+<text x="550" y="4324" class="blue" text-anchor="end">1.70×</text>
+<text x="648" y="4324" class="" text-anchor="end">1.72×</text>
+<text x="820" y="4324" class="green" text-anchor="end">1.40×</text>
+<text x="26" y="4356" class="" text-anchor="start">70d549d</text>
+<text x="174" y="4356" class="" text-anchor="end">562</text>
+<text x="282" y="4356" class="" text-anchor="end">31:40</text>
+<text x="367" y="4356" class="" text-anchor="end">55:22</text>
+<rect x="383" y="4345" width="96" height="11" rx="3" class="track"/>
+<rect x="383" y="4345" width="71.80" height="11" rx="3" class="blue"/>
+<rect x="668" y="4345" width="96" height="11" rx="3" class="track"/>
+<rect x="668" y="4345" width="20.64" height="11" rx="3" class="green"/>
+<text x="550" y="4356" class="blue" text-anchor="end">1.75×</text>
+<text x="648" y="4356" class="" text-anchor="end">1.63×</text>
+<text x="820" y="4356" class="green" text-anchor="end">1.21×</text>
+<text x="26" y="4388" class="" text-anchor="start">df795e1</text>
+<text x="174" y="4388" class="" text-anchor="end">600</text>
+<text x="282" y="4388" class="" text-anchor="end">34:17</text>
+<text x="367" y="4388" class="" text-anchor="end">59:36</text>
+<rect x="383" y="4377" width="96" height="11" rx="3" class="track"/>
+<rect x="383" y="4377" width="70.90" height="11" rx="3" class="blue"/>
+<rect x="668" y="4377" width="96" height="11" rx="3" class="track"/>
+<rect x="668" y="4377" width="25.21" height="11" rx="3" class="green"/>
+<text x="550" y="4388" class="blue" text-anchor="end">1.74×</text>
+<text x="648" y="4388" class="" text-anchor="end">1.84×</text>
+<text x="820" y="4388" class="green" text-anchor="end">1.26×</text>
+<text x="26" y="4420" class="" text-anchor="start">d9fb62e</text>
+<text x="174" y="4420" class="" text-anchor="end">572</text>
+<text x="282" y="4420" class="" text-anchor="end">34:40</text>
+<text x="367" y="4420" class="" text-anchor="end">56:18</text>
+<rect x="383" y="4409" width="96" height="11" rx="3" class="track"/>
+<rect x="383" y="4409" width="59.88" height="11" rx="3" class="blue"/>
+<rect x="668" y="4409" width="96" height="11" rx="3" class="track"/>
+<rect x="668" y="4409" width="23.76" height="11" rx="3" class="green"/>
+<text x="550" y="4420" class="blue" text-anchor="end">1.62×</text>
+<text x="648" y="4420" class="" text-anchor="end">1.70×</text>
+<text x="820" y="4420" class="green" text-anchor="end">1.25×</text>
+<text x="26" y="4452" class="" text-anchor="start">ef9a9e2</text>
+<text x="174" y="4452" class="" text-anchor="end">588</text>
+<text x="282" y="4452" class="" text-anchor="end">34:01</text>
+<text x="367" y="4452" class="" text-anchor="end">61:34</text>
+<rect x="383" y="4441" width="96" height="11" rx="3" class="track"/>
+<rect x="383" y="4441" width="77.78" height="11" rx="3" class="blue"/>
+<rect x="668" y="4441" width="96" height="11" rx="3" class="track"/>
+<rect x="668" y="4441" width="25.06" height="11" rx="3" class="green"/>
+<text x="550" y="4452" class="blue" text-anchor="end">1.81×</text>
+<text x="648" y="4452" class="" text-anchor="end">1.74×</text>
+<text x="820" y="4452" class="green" text-anchor="end">1.26×</text>
+<text x="26" y="4484" class="" text-anchor="start">f7c650f</text>
+<text x="174" y="4484" class="" text-anchor="end">585</text>
+<text x="282" y="4484" class="" text-anchor="end">35:33</text>
+<text x="367" y="4484" class="" text-anchor="end">60:31</text>
+<rect x="383" y="4473" width="96" height="11" rx="3" class="track"/>
+<rect x="383" y="4473" width="67.45" height="11" rx="3" class="blue"/>
+<rect x="668" y="4473" width="96" height="11" rx="3" class="track"/>
+<rect x="668" y="4473" width="16.72" height="11" rx="3" class="green"/>
+<text x="550" y="4484" class="blue" text-anchor="end">1.70×</text>
+<text x="648" y="4484" class="" text-anchor="end">1.66×</text>
+<text x="820" y="4484" class="green" text-anchor="end">1.17×</text>
+<text x="26" y="4540" class="label" text-anchor="start">Bars start at 1×. Adjusted values divide each worker’s elapsed time by its CPU time on shared modules.</text>
 </svg>

@@ -1,4 +1,4 @@
-# intrinsicVerify · 1–129 of 129
+# intrinsicVerify · 1–130 of 130
 
 [Test262 proof coverage](coverage.md#proved-files) · [Proof profiles](../../test262/README.md#what-lean-proves)
 
@@ -133,3 +133,4 @@
 | [<code>built-ins/WeakSet/prototype/add/add.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/WeakSet/prototype/add/add.js) | Normal completion | sloppy, strict |
 | [<code>built-ins/WeakSet/prototype/delete/delete.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/WeakSet/prototype/delete/delete.js) | Normal completion | sloppy, strict |
 | [<code>built-ins/WeakSet/prototype/has/has.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/WeakSet/prototype/has/has.js) | Normal completion | sloppy, strict |
+| [<code>intl402/BigInt/prototype/toLocaleString/prop-desc.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/BigInt/prototype/toLocaleString/prop-desc.js) | Normal completion | sloppy, strict |
