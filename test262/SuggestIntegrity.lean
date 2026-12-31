@@ -20,6 +20,7 @@ import Test262FunctionLiteralClosure
 import Test262FunctionQueuedSearch
 import Test262FunctionMembership
 import Test262FunctionMembershipLoops
+import Test262FunctionProxyMetadata
 import Test262DescriptorSetter
 import Test262DescriptorSymbol
 import Test262DescriptorCapture
@@ -198,6 +199,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := FunctionMembershipLoops.lexAll body | none
     let p ← FunctionMembershipLoops.parse ts
     guard (FunctionMembershipLoops.check p)
+    return kind
+  | ["functionProxyMetadata"] => do
+    guard (headerOK header)
+    let .ok ts := FunctionProxyMetadata.lexAll body | none
+    let p ← FunctionProxyMetadata.parse ts
+    guard (FunctionProxyMetadata.check p)
     return kind
   | ["descriptorSetter"] => do
     guard (headerOK header)

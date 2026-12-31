@@ -56798,5 +56798,15 @@
   ],
   "smTypedSorted": [
     "test/staging/sm/TypedArray/sort_sorted.js"
+  ],
+  "intlTemporalStyle": [
+    "test/intl402/DateTimeFormat/prototype/format/temporal-plaindate-formatting-datetime-style.js",
+    "test/intl402/DateTimeFormat/prototype/format/temporal-plaindatetime-formatting-datetime-style.js",
+    "test/intl402/DateTimeFormat/prototype/format/temporal-plainmonthday-formatting-datetime-style.js",
+    "test/intl402/DateTimeFormat/prototype/format/temporal-plaintime-formatting-datetime-style.js",
+    "test/intl402/DateTimeFormat/prototype/format/temporal-plainyearmonth-formatting-datetime-style.js"
+  ],
+  "functionProxyMetadata": [
+    "test/staging/sm/Function/bound-length-and-name.js"
   ]
 }
