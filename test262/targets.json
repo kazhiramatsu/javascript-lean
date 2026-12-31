@@ -56601,5 +56601,16 @@
   ],
   "functionNameEdits": [
     "test/staging/sm/Function/function-name.js"
+  ],
+  "functionStaticName": [
+    "test/staging/sm/Function/function-name-class.js"
+  ],
+  "intlNumberRebuild": [
+    "test/intl402/NumberFormat/prototype/formatToParts/main.js"
+  ],
+  "temporalInstantBounds": [
+    "test/built-ins/Temporal/Instant/fromEpochMilliseconds/limits.js",
+    "test/built-ins/Temporal/Instant/fromEpochNanoseconds/limits.js",
+    "test/built-ins/Temporal/Instant/limits.js"
   ]
 }
