@@ -328,6 +328,10 @@ export function markdown(summary, series, pages) {
       "**" + format(summary.dateTemporalLongDay.files) + " files** (" + format(summary.dateTemporalLongDay.variants) +
       " variants) verify the availability guard and long weekday comparisons against the UTC legacy date.", "",
     ] : []),
+    ...(summary.lunarDangiYear?.files ? [
+      "**" + format(summary.lunarDangiYear.files) + " files** (" + format(summary.lunarDangiYear.variants) +
+      " variants) check Dangi related years through Temporal and Intl with the same UTC anchors.", "",
+    ] : []),
     ...(summary.dateKind?.files ? [
       "**" + format(summary.dateKind.files) + " files** (" + format(summary.dateKind.variants) +
       " variants) check mixed Temporal and numeric date ranges, including conversion order before a TypeError.", "",

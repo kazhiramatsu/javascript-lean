@@ -42,6 +42,7 @@ import { intlTemporalOverlapSite, intlTemporalOverlapMetadata } from "./intl-tem
 import { intlTemporalStyleSite, intlTemporalStyleMetadata } from "./intl-temporal-style.mjs";
 import { intlTemporalZoneSite, intlTemporalZoneMetadata } from "./intl-temporal-zone.mjs";
 import { intlTemporalLongDaySite, intlTemporalLongDayMetadata } from "./intl-temporal-longday.mjs";
+import { intlLunarFieldsTemporalSite, intlLunarFieldsTemporalMetadata } from "./intl-lunar-fields.mjs";
 import { intlDateKindSite, intlDateKindMetadata } from "./intl-date-kind.mjs";
 import { intlDateZonedSite, intlDateZonedMetadata } from "./intl-date-zoned.mjs";
 import { intlDateCalendarSite, intlDateCalendarMetadata } from "./intl-date-calendar.mjs";
@@ -123,6 +124,7 @@ import { intlDateCaptureSite, intlDateCaptureMetadata } from "./intl-date-captur
 import { intlDateTaintSite, intlDateTaintMetadata } from "./intl-date-taint.mjs";
 import { intlZoneClockSite, intlZoneClockMetadata } from "./intl-zone-clock.mjs";
 import { intlClockDigitsSite, intlClockDigitsMetadata } from "./intl-clock-digits.mjs";
+import { intlLunarFieldsSite, intlLunarFieldsMetadata } from "./intl-lunar-fields.mjs";
 import { intlNamedZoneMetadata, intlNamedZoneSite } from "./intl-named-zone.mjs";
 import { intlDurationSplitSite, intlDurationSplitMetadata } from "./intl-duration-split.mjs";
 import { intlDurationPrecisionSite, intlDurationPrecisionMetadata } from "./intl-duration-clock.mjs";
@@ -485,6 +487,7 @@ const measuredProfiles = [
   [intlTemporalStyleSite, ["intlTemporalStyle"], intlTemporalStyleMetadata, "dateTemporalStyle"],
   [intlTemporalZoneSite, ["intlTemporalZone","intlTemporalZoneParts"], intlTemporalZoneMetadata, "dateTemporalZone"],
   [intlTemporalLongDaySite, ["intlTemporalLongDay"], intlTemporalLongDayMetadata, "dateTemporalLongDay"],
+  [intlLunarFieldsTemporalSite, ["intlLunarFieldsTemporal"], intlLunarFieldsTemporalMetadata, "lunarDangiYear"],
   [intlDateKindSite, ["intlDateKind"], intlDateKindMetadata, "dateKind"],
   [intlDateZonedSite, ["intlDateZoned"], intlDateZonedMetadata, "dateZoned"],
   [intlDateCalendarSite, ["intlDateCalendar"], intlDateCalendarMetadata, "dateCalendar"],
@@ -668,6 +671,10 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     if (intlClockDigitsSite(row.path) || proof.profile === "intlClockDigits") {
       intlClockDigitsMetadata(row,proof.profile);
       assert.ok(!separate.includes(proof),"intlClockDigits " + row.path);
+    }
+    if (intlLunarFieldsSite(row.path) || proof.profile === "intlLunarFields") {
+      intlLunarFieldsMetadata(row,proof.profile);
+      assert.ok(!separate.includes(proof),"intlLunarFields " + row.path);
     }
     if (intlNamedZoneSite(row.path) || proof.profile === "intlNamedZone" || proof.profile === "intlNamedZoneDifference") {
       intlNamedZoneMetadata(row,proof.profile);
