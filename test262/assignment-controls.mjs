@@ -715,6 +715,7 @@ export function compareAssignments(harness) {
     ["FunctionStrictCaller",5,4,"false"],
     ["FunctionEvalDeclaration",7,5,"eval"],
     ["ArgumentLengthView",3,3,"false"],
+    ["FunctionCallVectors",3,3,"false"],
     ["AnnexAlias",3,3],
     ["AnnexDateYear",7,4],
     ["AnnexDateHook",4,3],
@@ -911,7 +912,7 @@ export function compareAssignments(harness) {
           legacyClock.push({id,source,valid:result});
           continue;
         }
-        if (group === "FunctionBuiltinLength" || group === "FunctionScriptLength" || group === "FunctionNameEdits" || group === "ArgumentParamShadow" || group === "ArgumentOwnAttributes" || group === "ArgumentIsolation" || group === "ArgumentIteratorFrames" || group === "ArgumentCallee" || group === "FunctionRestNames" || group === "FunctionEvalWithParam" || group === "FunctionCapturedThis" || group === "AnnexCallTarget" || group === "FunctionEarlyEval") {
+        if (group === "FunctionBuiltinLength" || group === "FunctionScriptLength" || group === "FunctionNameEdits" || group === "ArgumentParamShadow" || group === "ArgumentOwnAttributes" || group === "ArgumentIsolation" || group === "ArgumentIteratorFrames" || group === "ArgumentCallee" || group === "FunctionRestNames" || group === "FunctionEvalWithParam" || group === "FunctionCapturedThis" || group === "FunctionCallVectors" || group === "AnnexCallTarget" || group === "FunctionEarlyEval") {
           cases.push([null, group + "." + id, include, source, result,"sloppy"]);
           continue;
         }
