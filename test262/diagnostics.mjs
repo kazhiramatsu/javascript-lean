@@ -121,6 +121,7 @@ export const diagnosticTemplates = Object.freeze({
   arrayHighList: "ArrayHighList",
   decoratorYield: "DecoratorYield",
   intlRelativePhrases: "IntlRelativePhrases",
+  intlTemporalEraDifference: "IntlTemporalEraDifference",
   intlCatalogEra: "IntlCatalogEra",
   intlDurationPower: "IntlDurationPower",
   stringReplaceMath: "StringReplaceMath",
@@ -248,6 +249,7 @@ export function diagnosticReason(profile) {
   if (profile === "decoratorYield") return "Proposal difference";
   if (profile === "intlRelativePhrases") return "Relative time sign";
   if (profile === "temporalWallLimit" || profile === "intlCatalogEra") return "Proposal difference";
+  if (profile === "intlTemporalEraDifference") return "Implementation-defined rendering";
   if (profile === "intlMissing") return "Host assumption";
   if (profile === "dateClockPair") return "Host assumption";
   if (profile === "bufferLimit") return "Host assumption";
@@ -379,7 +381,7 @@ export function validateDiagnostic(row, profile) {
   if (profile === renderingProfile) return validateRendering(row,profile);
   if (profile === clockProfile) return validateClock(row);
   if (profile === "sineAccuracyDiagnostic") assert.deepEqual(row.features,[],row.path);
-  if (profile === "temporalWallLimit" || profile === "temporalClock") return temporalMetadata(row,profile);
+  if (profile === "intlTemporalEraDifference" || profile === "temporalWallLimit" || profile === "temporalClock") return temporalMetadata(row,profile);
   if (importRefusal(profile)) return validateActive(row, profile);
   if (regExpPairEdition(profile)) return validateRegExpPairEdition(row,profile);
   if (stringEdition(profile)) return validateStringEdition(row,profile);
@@ -423,6 +425,7 @@ const promiseOrEdition = c =>
   c.profile !== "arrayHigh" && c.profile !== "arrayHighList" &&
   c.profile !== "decoratorYield" &&
   c.profile !== "intlRelativePhrases" &&
+  c.profile !== "intlTemporalEraDifference" &&
   c.profile !== "intlCatalogEra" &&
   c.profile !== "intlDurationPower" &&
   c.profile !== "intlNumberLimits" &&
@@ -551,7 +554,7 @@ export function observeDiagnosticSelection(all,harness) {
     + observeAtomicTimeout2023(all.filter(c => c.profile === "atomicTimeout2023"),harness)
     + observeAtomicWatch2023(all.filter(c => c.profile === "atomicWatch2023"),harness)
     + observePrivateExponent(all.filter(c => c.profile === privateExponentProfile),harness)
-    + (observeTemporal(all.filter(c => c.profile === "temporalWallLimit" || c.profile === "temporalClock"),harness)?.observations ?? 0)
+    + (observeTemporal(all.filter(c => c.profile === "intlTemporalEraDifference" || c.profile === "temporalWallLimit" || c.profile === "temporalClock"),harness)?.observations ?? 0)
     + observeImportScripts(all.filter(c => c.profile === clockProfile),harness)
     + observeActive(all.filter(c => importRefusal(c.profile)),harness,true)
     + observeIteratorEdition(all.filter(c => iteratorEdition(c.profile)),harness)

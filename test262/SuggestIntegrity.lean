@@ -12,6 +12,7 @@ import Test262ArgumentIsolation
 import Test262ArgumentIteratorFrames
 import Test262ArgumentCallee
 import Test262ArgumentPoisonMetadata
+import Test262FunctionSpreadPrimitive
 import Test262DescriptorSetter
 import Test262DescriptorSymbol
 import Test262DescriptorCapture
@@ -142,6 +143,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := ArgumentPoisonMetadata.lexAll body | none
     let p ← ArgumentPoisonMetadata.parse ts
     guard (ArgumentPoisonMetadata.check p)
+    return kind
+  | ["functionSpreadPrimitive"] => do
+    guard (headerOK header)
+    let .ok ts := FunctionSpreadPrimitive.lexAll body | none
+    let p ← FunctionSpreadPrimitive.parse ts
+    guard (FunctionSpreadPrimitive.check p)
     return kind
   | ["descriptorSetter"] => do
     guard (headerOK header)
