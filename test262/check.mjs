@@ -8229,8 +8229,11 @@ const modules = [
   "Test262FunctionNameMethod",
   "ObjectIntlLunarMonthCivil", "ObjectIntlLunarMonthProjection", "ObjectIntlLunarMonthRun",
   "Test262IntlLunarMonthRead", "Test262IntlLunarMonth",
+  "Test262SmTypedLocateQuery", "Test262SmTypedLocateCases", "Test262SmTypedLocateRun",
+  "Test262SmTypedLocateRead", "Test262SmTypedLocate",
 ];
 const checks = [
+  "Test262SmTypedLocateTests",
   "Test262IntlLunarMonthTests",
   "Test262FunctionNameMethodAudit", "Test262FunctionNameMethodOrdinary",
   "Test262FunctionNameMethodWrong", "Test262FunctionNameMethodBoundary",
@@ -12250,6 +12253,7 @@ const profiles = {
   smTypedFind: { phase: "positive", template: "SmTypedFind", includes: ["sm/non262-TypedArray-shell.js"] },
   smTypedRelative: { phase: "positive", hosts: 1, template: "SmTypedRelative", includes: ["sm/non262-TypedArray-shell.js"] },
   smTypedReverse: { phase: "positive", hosts: 1, template: "SmTypedReverse", includes: ["sm/non262-TypedArray-shell.js","deepEqual.js"] },
+  smTypedLocate: { phase: "positive", template: "SmTypedLocate", includes: ["sm/non262-TypedArray-shell.js"] },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -21919,6 +21923,7 @@ export function selectorFor(kind) {
   if (kind === "smTypedFind") return "test262/SuggestSmTyped.lean";
   if (kind === "smTypedRelative") return "test262/SuggestSmTyped.lean";
   if (kind === "smTypedReverse") return "test262/SuggestSmTyped.lean";
+  if (kind === "smTypedLocate") return "test262/SuggestSmTyped.lean";
   if (kind === "smClassEval") return "test262/SuggestSm.lean";
   if (kind === "smClassArrow") return "test262/SuggestSm.lean";
   if (kind === "smClassStash") return "test262/SuggestSm.lean";
