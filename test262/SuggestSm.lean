@@ -106,13 +106,6 @@ import Test262SmMethodLiteral
 import Test262SmClassHeritage
 import Test262SmClassBound
 import Test262SmClassBuiltins
-import Test262SmTypedDetach
-import Test262SmTypedSearch
-import Test262SmTypedBuffer
-import Test262SmTypedCoerce
-import Test262SmTypedFill
-import Test262SmTypedReplace
-import Test262SmTypedSet
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -827,56 +820,6 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := SmClassBuiltins.lex body | none
     let p ← SmClassBuiltins.parse ts
     guard (SmClassBuiltins.approved p)
-    return kind
-  | ["smTypedDetach"] => do
-    guard (headerOK header)
-    let .ok ts := SmTypedDetach.lex body | none
-    let p ← SmTypedDetach.parse ts
-    guard (SmTypedDetach.approved p)
-    return kind
-  | ["smTypedSearch"] => do
-    guard (headerOK header)
-    let .ok ts := SmTypedSearch.lex body | none
-    let p ← SmTypedSearch.parse ts
-    guard (SmTypedSearch.approved p)
-    return kind
-  | ["smTypedBuffer"] => do
-    guard (headerOK header)
-    let .ok ts := SmTypedBuffer.lex body | none
-    let p ← SmTypedBuffer.parse ts
-    guard (SmTypedBuffer.approved p)
-    return kind
-  | ["smTypedCoerce"] => do
-    guard (headerOK header)
-    let .ok ts := SmTypedCoerce.lex body | none
-    let p ← SmTypedCoerce.parse ts
-    guard (SmTypedCoerce.approved p)
-    return kind
-  | ["smTypedFill"] => do
-    guard (headerOK header)
-    let .ok ts := SmTypedFill.lex body | none
-    let p ← SmTypedFill.parse ts
-    guard (SmTypedFill.approved p)
-    return kind
-  | ["smTypedReplace"] => do
-    guard (headerOK header)
-    let .ok ts := SmTypedReplace.lex body | none
-    let p ← SmTypedReplace.parse ts
-    guard (SmTypedReplace.approved p)
-    return kind
-  | ["smTypedSet"] => do
-    guard (headerOK header)
-    let .ok ts := SmTypedSet.lex body | none
-    let p ← SmTypedSet.parse ts
-    guard (p.needsDetach == false)
-    guard (SmTypedSet.approved p)
-    return kind
-  | ["smTypedSetDetach"] => do
-    guard (headerOK header)
-    let .ok ts := SmTypedSet.lex body | none
-    let p ← SmTypedSet.parse ts
-    guard (p.needsDetach == true)
-    guard (SmTypedSet.approved p)
     return kind
   | _ => none
 
