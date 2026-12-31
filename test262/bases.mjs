@@ -821,6 +821,7 @@ const groups = {
   ReplaySmTypedSeal: ["SmTypedSeal"],
   ReplaySmTypedCompare: ["SmTypedCompare"],
   ReplaySmTypedBridge: ["SmTypedBridge"],
+  ReplaySmTypedSorted: ["SmTypedSorted"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],
