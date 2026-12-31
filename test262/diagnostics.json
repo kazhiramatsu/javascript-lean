@@ -2485,6 +2485,11 @@
     "sha256": "f3e35046b2acb6886ec8e93b5c302235395f7e930f0cf4bbf76de70884ae512f"
   },
   {
+    "path": "test/staging/sm/TypedArray/sort_stable.js",
+    "profile": "smTypedStable",
+    "sha256": "e534a877f441f5d4eb472d8da6d0bb1f53a5ecdb95b07be86eeb34f8fa25bcb2"
+  },
+  {
     "path": "test/staging/sm/TypedArray/constructor-byteoffsets-bounds.js",
     "profile": "smTypedPower",
     "sha256": "8ead6aa2d7f1b0f98328656ccc9a024e2fcdfa8499ee43c8726a758de2f0c1f4"
@@ -2593,6 +2598,101 @@
     "path": "test/intl402/DateTimeFormat/prototype/formatRange/temporal-objects-format-with-era.js",
     "profile": "intlTemporalEraDifference",
     "sha256": "88bd9eb2a1879367b9ff9a3535e3b5690d57b14016e313c8186e3ca7cfcb723d"
+  },
+  {
+    "path": "test/intl402/DateTimeFormat/prototype/format/temporal-objects-ignore-timezone.js",
+    "profile": "intlTemporalWallDifference",
+    "sha256": "c7f7974a948f006987f4c045e23f4810bcd29cc9744e58138eb35a96ede7bebe"
+  },
+  {
+    "path": "test/intl402/DateTimeFormat/prototype/formatRange/temporal-objects-ignore-timezone.js",
+    "profile": "intlTemporalWallDifference",
+    "sha256": "d094b04237847bd500d4601bb199deb9e67d812b75b75a6e112039f155823caa"
+  },
+  {
+    "path": "test/intl402/DateTimeFormat/prototype/formatRangeToParts/temporal-objects-ignore-timezone.js",
+    "profile": "intlTemporalWallDifference",
+    "sha256": "95d8c03782daf4fbd2f4cfe4e0e46445318bdaaafceabe314f18df8a42bee112"
+  },
+  {
+    "path": "test/intl402/DateTimeFormat/prototype/formatToParts/temporal-objects-ignore-timezone.js",
+    "profile": "intlTemporalWallDifference",
+    "sha256": "1c31e5c570d3a3a8b3c23addb7bc8d7b12ddd68912b9f56a7451c47ebb61aac9"
+  },
+  {
+    "path": "test/intl402/DateTimeFormat/prototype/format/temporal-objects-no-time-clip.js",
+    "profile": "intlTemporalLimitDifference",
+    "sha256": "e508bf0fb692a8d7230b8a16a69deb28cd57cb0864819653d76f79ad01e2de05"
+  },
+  {
+    "path": "test/intl402/DateTimeFormat/prototype/formatRange/temporal-objects-no-time-clip.js",
+    "profile": "intlTemporalLimitDifference",
+    "sha256": "d70a52f7376ef3bee2e88c5023149e6781d6b3c9df533fd4202775bd5387b72e"
+  },
+  {
+    "path": "test/intl402/DateTimeFormat/prototype/formatRangeToParts/temporal-objects-no-time-clip.js",
+    "profile": "intlTemporalLimitDifference",
+    "sha256": "e6fd51c6fd5ea3e2c67169480525f6634f13d1b5d8a14d3fa390cf1872c52e1a"
+  },
+  {
+    "path": "test/intl402/DateTimeFormat/prototype/formatToParts/temporal-objects-no-time-clip.js",
+    "profile": "intlTemporalLimitDifference",
+    "sha256": "0ed099e670fed599096ccd92eaa933b1d86f55f3e6caa9bf94fb05a79c64f43f"
+  },
+  {
+    "path": "test/intl402/DateTimeFormat/prototype/format/temporal-objects-no-time-clip-weekday.js",
+    "profile": "intlTemporalWeekdayDifference",
+    "sha256": "faf5b4b4d8ffc6bde14c13a52963b20529085857a975f4d83814c6704a52be72"
+  },
+  {
+    "path": "test/intl402/DateTimeFormat/prototype/formatRange/temporal-objects-no-time-clip-weekday.js",
+    "profile": "intlTemporalWeekdayDifference",
+    "sha256": "605ce4eaac1288ec7a798448a0755b2050e1fead674d1d24b93035d7483456dc"
+  },
+  {
+    "path": "test/intl402/DateTimeFormat/prototype/formatRangeToParts/temporal-objects-no-time-clip-weekday.js",
+    "profile": "intlTemporalWeekdayDifference",
+    "sha256": "71c420e73715c90a445b03aa82c07783b5e761e2593b2cb80769671f03100a0f"
+  },
+  {
+    "path": "test/intl402/DateTimeFormat/prototype/formatToParts/temporal-objects-no-time-clip-weekday.js",
+    "profile": "intlTemporalWeekdayDifference",
+    "sha256": "945843be16bf5718ab921e9bb9268eee47f219b5a0513564c787e27fa8cd9c73"
+  },
+  {
+    "path": "test/intl402/DateTimeFormat/prototype/format/temporal-objects-no-time-clip-non-latin-numerals.js",
+    "profile": "intlTemporalArabicDifference",
+    "sha256": "62a5a45883efdc6137c85a0a6d4b6289f66c8376be371dac9980fcf033357d0b"
+  },
+  {
+    "path": "test/intl402/DateTimeFormat/canonicalize-timezone.js",
+    "profile": "intlNamedZoneAlias",
+    "sha256": "da7f3f0788d890ef5cb4ab6933292173a27f60e09d019f1e4ddb13178237fc0e"
+  },
+  {
+    "path": "test/intl402/DateTimeFormat/canonicalize-utc-timezone.js",
+    "profile": "intlNamedZoneAlias",
+    "sha256": "ef506ec6b87791db2a6cc14c2ab757473c033e4b0e9c33482fa30a9f6a469f94"
+  },
+  {
+    "path": "test/intl402/DateTimeFormat/timezone-not-canonicalized.js",
+    "profile": "intlClockAlias",
+    "sha256": "54e16be11bf11bf91a14ae48aedffc40a9f80d4f3a4acb1cd3bbddbca60595c6"
+  },
+  {
+    "path": "test/intl402/DateTimeFormat/timezone-case-insensitive.js",
+    "profile": "intlZoneCase",
+    "sha256": "6d515b19d93696d0a118dd727feeea44ed20ad4b9367a1215ddfb7c06c966db6"
+  },
+  {
+    "path": "test/intl402/DateTimeFormat/constructor-options-calendar-islamic-fallback.js",
+    "profile": "intlCalendarFallback",
+    "sha256": "f6915bf8ab652ce2602068df6abdc9dec319752724c664deb63e96eb3fb7da66"
+  },
+  {
+    "path": "test/intl402/DateTimeFormat/constructor-options-calendar-islamic-rgsa-ignored.js",
+    "profile": "intlCalendarExtra",
+    "sha256": "cf9449a66a8b8cd2eaad2d4f9b4eef5a30ea856ffd6d1c85b3b04c3e0ce88058"
   },
   {
     "path": "test/intl402/Intl/supportedValuesOf/calendars-required-by-intl-era-monthcode.js",

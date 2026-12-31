@@ -540,13 +540,38 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
       return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],modes:["sloppy","strict"],
         features,includes,harness:[...row.harness,...includes]}];
     }
-    if (f.profile === "intlNumberLimits" || f.profile === "smInnerCaller" || f.profile === "stringReplaceMath") {
+    if (f.profile === "smTypedStable" || f.profile === "intlNumberLimits" || f.profile === "smInnerCaller" || f.profile === "stringReplaceMath") {
       const includes=[], features=[];
       return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],modes:["sloppy","strict"],
         features,includes,harness:[...row.harness,...includes]}];
     }
     if (f.profile === "smTypedPower") {
       const features=[], includes=["sm/non262-TypedArray-shell.js"];
+      return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],modes:["sloppy","strict"],
+        features,includes,harness:[...row.harness,...includes]}];
+    }
+    if (f.profile === "intlNamedZoneAlias") {
+      const includes=[], features=["canonical-tz"];
+      return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],modes:["sloppy","strict"],
+        features,includes,harness:[...row.harness,...includes]}];
+    }
+    if (f.profile === "intlClockAlias") {
+      const includes=[], features=["canonical-tz"];
+      return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],modes:["sloppy","strict"],
+        features,includes,harness:[...row.harness,...includes]}];
+    }
+    if (f.profile === "intlZoneCase") {
+      const includes=[], features=["canonical-tz"];
+      return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],modes:["sloppy","strict"],
+        features,includes,harness:[...row.harness,...includes]}];
+    }
+    if (f.profile === "intlCalendarFallback") {
+      const includes=[], features=["Intl.Era-monthcode"];
+      return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],modes:["sloppy","strict"],
+        features,includes,harness:[...row.harness,...includes]}];
+    }
+    if (f.profile === "intlCalendarExtra") {
+      const includes=[], features=["Intl.Era-monthcode"];
       return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],modes:["sloppy","strict"],
         features,includes,harness:[...row.harness,...includes]}];
     }
@@ -715,7 +740,7 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
           ...(f.path.includes("/bigint/") ? ["BigInt"] : []),"arrow-function","async-functions"],
       includes:["atomicsHelper.js"],harness:[...row.harness,"doneprintHandle.js","atomicsHelper.js"],
     }];
-    if (f.profile === "intlTemporalEraDifference" || f.profile === "temporalWallLimit") return [f.path, {
+    if (f.profile === "intlTemporalLimitDifference" || f.profile === "intlTemporalWeekdayDifference" || f.profile === "intlTemporalArabicDifference" || f.profile === "intlTemporalWallDifference" || f.profile === "intlTemporalEraDifference" || f.profile === "temporalWallLimit") return [f.path, {
       ...row, path:f.path, sha256:f.sha256, features:["Temporal"],
     }];
     if (f.profile === "temporalClock") return [f.path, {
@@ -779,7 +804,7 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.divergences.files, 0);
   assert.equal(summary.moduleOutcomes.positive.diagnostics,1);
   assert.equal(summary.moduleOutcomes.positive.matched,0);
-  assert.deepEqual(summary.findings, { files: 520, variants: 987 });
+  assert.deepEqual(summary.findings, { files: 540, variants: 1027 });
   assert.equal(summary.pending["Swallowed assertion"],1);
   const omitted=reports.filter(f=>f.profile==="stringReplaceMath");
   assert.equal(omitted.length,1);
@@ -790,11 +815,11 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(unobservedDiagnosticModes(isolated),2);
   assert.equal(observeDiagnosticSelection(isolated,new Map()),0);
   checkDiagnosticTotals(summary.pending);
-  assert.equal(summary.pending["Proposal difference"], 147);
+  assert.equal(summary.pending["Proposal difference"], 165);
   assert.equal(summary.pending["Implementation-defined rendering"], 41);
-  assert.equal(summary.pending["Implementation-defined approximation"], 28);
+  assert.equal(summary.pending["Implementation-defined approximation"], 29);
   assert.equal(summary.pending["Relative time sign"], 12);
-  assert.equal(summary.pending["Host assumption"], 118);
+  assert.equal(summary.pending["Host assumption"], 119);
   assert.equal(summary.pending["Enumeration order"], 2);
   assert.equal(summary.pending["Global binding"], 2);
   assert.equal(summary.pending["Declaration completion"], 32);
@@ -960,15 +985,25 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
     }
   }
   assert.equal(notes.split("The same boundary integer formats as infinity in decimal and as a finite value in hexadecimal. The first six comparisons pass before the hexadecimal assertion fails. The proof characterizes the rounding choices that would satisfy all twelve comparisons.").length-1,1);
+  assert.equal(notes.split("For all integer lengths from 3 through 4096, stable sorting preserves the original order of the first three equal-key elements. The Script computes each length with an implementation-approximated power. An unconstrained length of zero would invalidate the first assertion.").length-1,1);
   assert.equal(notes.split("With exact powers of two at exponents 31 and 32 all 160 constructors throw RangeError. An alternative approximation can let the first Int8Array construction succeed.").length-1,1);
   assert.equal(notes.split("The draft needs valid times on both sides of an empty gap. At least one side is impossible here. The guarded interpretation and the observed engine throw RangeError for every call.").length-1,8);
   assert.equal(notes.split("The first PlainDate assertion requires a string beginning with 11. This host returns only the narrow era A. The separate parts assertions test for the presence of the era.").length-1,2);
+  assert.equal(notes.split("The first assertion requires day 30 for a plain December 2011 date and time. The observed display for Pacific/Apia has day 31. A UTC control checks the formatter pattern.").length-1,4);
+  assert.equal(notes.split("Formatting the minimum ISO PlainDate throws RangeError before the first display assertion. The civil projection uses the year of the era and does not clip the input to the legacy Date range.").length-1,4);
+  assert.equal(notes.split("These weekday cases stop at the first lower-bound formatting call with RangeError. Independent checks use dates separated from the endpoints by whole Gregorian cycles.").length-1,4);
+  assert.equal(notes.split("The maximum date is rendered with Arabic-Indic digits and passes both checks. The first lower-bound request then throws RangeError.").length-1,1);
+  assert.equal(notes.split("The canonical-tz tests retain the registered input identifier. With primary identifiers the first mismatches are Australia/Sydney for Australia/Canberra and UTC for Etc/GMT.").length-1,2);
+  assert.equal(notes.split("Kolkata and Calcutta give the same formatted instant. The old primary name fails the third check, the new primary name would fail the second and preserving each identifier satisfies all three.").length-1,1);
+  assert.equal(notes.split("After 66 matching spellings the primary-name implementation replaces America/Argentina/Buenos_Aires with America/Buenos_Aires.").length-1,1);
+  assert.equal(notes.split("Calendar replacement maps islamic to islamic-tbla in the proposal. The runtime keeps islamic, outside the test’s accepted set.").length-1,1);
+  assert.equal(notes.split("The English locale accepts islamic-rgsa as an additional calendar. Keeping it changes the second assertion even with calendar replacement enabled.").length-1,1);
   assert.equal(notes.split("Both calls to Math.pow(2, 53) return finite values. The numeric predicate is checked for every finite output.").length-1,2);
   assert.equal(notes.split("The negative length built from Math.pow(2, 32) must convert to length zero. A positive length would visit the throwing getter at index 0.").length-1,1);
   assert.equal(notes.split("The test assumes that raising 2 to the 32nd power returns 4294967296. At the preceding binary64 value, subtracting one produces a noninteger that fails duration validation.").length-1,1);
   assert.equal(notes.split("Legacy caller access reveals the first async function in sloppy mode. Its failed assertion rejects the first promise. Strict Script evaluation produces two unhandled TypeErrors.").length-1,1);
   assert.equal(notes.split("The replacement would contain 2^35 UTF-16 units. With exact Math.pow the test expects 2^36 and catches its own failed assertion. These two modes have Lean diagnostics only. No engine allocation is attempted.").length-1,1);
-  for (const item of reports.filter(f=>f.profile === "stringReplaceMath" || f.profile === "smInnerCaller" || f.profile === "intlDurationPower" || f.profile === "numericPower" || f.profile === "intlNumberLimits" || f.profile === "smTypedPower" || f.profile === "intlTemporalEraDifference" || f.profile === "temporalWallLimit" || f.profile === "intlCanonicalPower")) {
+  for (const item of reports.filter(f=>f.profile === "stringReplaceMath" || f.profile === "smInnerCaller" || f.profile === "intlDurationPower" || f.profile === "numericPower" || f.profile === "intlNumberLimits" || f.profile === "smTypedStable" || f.profile === "smTypedPower" || f.profile === "intlTemporalLimitDifference" || f.profile === "intlTemporalWeekdayDifference" || f.profile === "intlTemporalArabicDifference" || f.profile === "intlTemporalWallDifference" || f.profile === "intlTemporalEraDifference" || f.profile === "temporalWallLimit" || f.profile === "intlNamedZoneAlias" || f.profile === "intlClockAlias" || f.profile === "intlZoneCase" || f.profile === "intlCalendarFallback" || f.profile === "intlCalendarExtra" || f.profile === "intlCanonicalPower")) {
     const base=files.get(item.path);
     assert.throws(()=>route(base,"arrayJoinGrowth"),/diagnostic cannot receive coverage/);
     for (const patch of [{features:[base.features.includes("Temporal") ? "BigInt" : "Temporal"]},{includes:["not-a-helper.js"]},{sha256:""},{modes:["sloppy"]},{flags:["generated"]},{harness:[]}]) {

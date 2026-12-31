@@ -55055,6 +55055,7 @@
   "intlLocaleNumeralsDifference": [],
   "intlLocaleVariants": [],
   "intlLocaleVariantsFull": [],
+  "intlNamedZoneDifference": [],
   "intlDurationSplit": [],
   "smStrictFormals": [
     "test/staging/sm/strict/13.1.js",
@@ -56738,6 +56739,9 @@
   "functionFinallyReturn": [
     "test/staging/sm/Function/return-finally.js"
   ],
+  "smTypedFixed": [],
+  "smTypedFixedDetach": [],
+  "smTypedSeal": [],
   "smTypedAcross": [
     "test/staging/sm/TypedArray/Tconstructor-fromTypedArray-byteLength.js"
   ],
@@ -56753,5 +56757,146 @@
   ],
   "functionRestNames": [
     "test/staging/sm/Function/rest-parameter-names.js"
+  ],
+  "functionHeritage": [
+    "test/staging/sm/Function/regress-518103.js"
+  ],
+  "functionLiteralClosure": [
+    "test/staging/sm/Function/regress-524826.js",
+    "test/staging/sm/Function/regress-528082.js",
+    "test/staging/sm/Function/regress-533254.js"
+  ],
+  "smTypedCompare": [
+    "test/staging/sm/TypedArray/sort-non-function.js"
+  ],
+  "temporalAnchorRequired": [
+    "test/built-ins/Temporal/Duration/prototype/round/relativeto-required-for-rounding-durations-with-calendar-units.js",
+    "test/built-ins/Temporal/Duration/prototype/round/relativeto-required-to-round-calendar-units.js"
+  ],
+  "functionQueuedSearch": [
+    "test/staging/sm/Function/regress-545980.js"
+  ],
+  "smTypedBridge": [
+    "test/staging/sm/TypedArray/sort_globals.js"
+  ],
+  "temporalDurationOrder": [
+    "test/built-ins/Temporal/Duration/compare/compare-no-precision-loss.js",
+    "test/built-ins/Temporal/Duration/compare/instances-identical.js",
+    "test/built-ins/Temporal/Duration/compare/options-undefined.js",
+    "test/built-ins/Temporal/Duration/compare/relativeto-undefined-throw-on-calendar-units.js"
+  ],
+  "functionMembership": [
+    "test/staging/sm/Function/has-instance.js"
+  ],
+  "temporalCalendarOrder": [
+    "test/built-ins/Temporal/Duration/compare/basic.js",
+    "test/built-ins/Temporal/Duration/compare/calendar-possibly-required.js",
+    "test/built-ins/Temporal/Duration/compare/relativeto-month.js",
+    "test/built-ins/Temporal/Duration/compare/relativeto-year.js"
+  ],
+  "functionMembershipLoops": [
+    "test/staging/sm/Function/has-instance-jitted.js"
+  ],
+  "smTypedSorted": [
+    "test/staging/sm/TypedArray/sort_sorted.js"
+  ],
+  "intlTemporalStyle": [
+    "test/intl402/DateTimeFormat/prototype/format/temporal-plaindate-formatting-datetime-style.js",
+    "test/intl402/DateTimeFormat/prototype/format/temporal-plaindatetime-formatting-datetime-style.js",
+    "test/intl402/DateTimeFormat/prototype/format/temporal-plainmonthday-formatting-datetime-style.js",
+    "test/intl402/DateTimeFormat/prototype/format/temporal-plaintime-formatting-datetime-style.js",
+    "test/intl402/DateTimeFormat/prototype/format/temporal-plainyearmonth-formatting-datetime-style.js"
+  ],
+  "functionProxyMetadata": [
+    "test/staging/sm/Function/bound-length-and-name.js"
+  ],
+  "intlTemporalZone": [
+    "test/intl402/DateTimeFormat/prototype/format/temporal-objects-resolved-time-zone.js",
+    "test/intl402/DateTimeFormat/prototype/formatRange/temporal-objects-resolved-time-zone.js"
+  ],
+  "intlTemporalZoneParts": [
+    "test/intl402/DateTimeFormat/prototype/formatRangeToParts/temporal-objects-resolved-time-zone.js",
+    "test/intl402/DateTimeFormat/prototype/formatToParts/temporal-objects-resolved-time-zone.js"
+  ],
+  "functionBoundFactory": [
+    "test/staging/sm/Function/bound-non-constructable.js"
+  ],
+  "functionBodyConversion": [
+    "test/staging/sm/Function/function-constructor-toString-arguments-before-parsing-params.js"
+  ],
+  "smTypedOffset": [
+    "test/staging/sm/TypedArray/sort_byteoffset.js"
+  ],
+  "temporalBinaryDuration": [
+    "test/built-ins/Temporal/Duration/compare/argument-duration-precision-exact-numerical-values.js",
+    "test/built-ins/Temporal/Duration/from/argument-duration-precision-exact-numerical-values.js",
+    "test/built-ins/Temporal/Duration/prototype/add/argument-duration-precision-exact-numerical-values.js",
+    "test/built-ins/Temporal/Duration/prototype/subtract/argument-duration-precision-exact-numerical-values.js",
+    "test/built-ins/Temporal/PlainTime/prototype/add/argument-duration-precision-exact-numerical-values.js",
+    "test/built-ins/Temporal/PlainTime/prototype/subtract/argument-duration-precision-exact-numerical-values.js"
+  ],
+  "intlTemporalLongDay": [
+    "test/intl402/DateTimeFormat/prototype/format/temporal-objects-format-weekday-long.js"
+  ],
+  "smTypedPoisonBuffer": [
+    "test/staging/sm/TypedArray/sorting_buffer_access.js"
+  ],
+  "functionAnonymousBinding": [
+    "test/staging/sm/Function/constructor-binding.js"
+  ],
+  "smTypedTies": [
+    "test/staging/sm/TypedArray/sort_compare_nan.js"
+  ],
+  "functionEvalWithParam": [
+    "test/staging/sm/Function/implicit-this-in-parameter-expression.js"
+  ],
+  "intlNamedZone": [
+    "test/intl402/DateTimeFormat/timezone-invalid.js",
+    "test/intl402/DateTimeFormat/timezone-utc.js"
+  ],
+  "functionParameterCuts": [
+    "test/staging/sm/Function/invalid-parameter-list.js"
+  ],
+  "smTypedShadow": [
+    "test/staging/sm/TypedArray/iterator.js"
+  ],
+  "functionCapturedThis": [
+    "test/staging/sm/Function/10.2.1.1.6.js"
+  ],
+  "functionStrictCaller": [
+    "test/staging/sm/Function/function-caller.js"
+  ],
+  "temporalSubsecondShift": [
+    "test/built-ins/Temporal/Instant/prototype/add/add-large-subseconds.js",
+    "test/built-ins/Temporal/Instant/prototype/subtract/subtract-large-subseconds.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/add/add-large-subseconds.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/subtract/subtract-large-subseconds.js"
+  ],
+  "temporalSubsecondShiftPlain": [
+    "test/built-ins/Temporal/PlainDateTime/prototype/add/add-large-subseconds.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/subtract/subtract-large-subseconds.js",
+    "test/built-ins/Temporal/PlainTime/prototype/add/add-large-subseconds.js",
+    "test/built-ins/Temporal/PlainTime/prototype/subtract/subtract-large-subseconds.js"
+  ],
+  "functionEvalDeclaration": [
+    "test/staging/sm/Function/Function-with-eval.js"
+  ],
+  "intlCalendarChoice": [
+    "test/intl402/DateTimeFormat/canonicalize-calendar.js",
+    "test/intl402/DateTimeFormat/prototype/resolvedOptions/calendar.js"
+  ],
+  "intlCalendarFuture": [
+    "test/intl402/DateTimeFormat/constructor-options-calendar-future-fallback.js"
+  ],
+  "intlCalendarOverride": [
+    "test/intl402/DateTimeFormat/prototype/resolvedOptions/resolved-calendar-unicode-extensions-and-options.js"
+  ],
+  "argumentLengthView": [
+    "test/staging/sm/Function/redefine-arguments-length.js"
+  ],
+  "smTypedWalk": [
+    "test/staging/sm/TypedArray/entries.js",
+    "test/staging/sm/TypedArray/keys.js",
+    "test/staging/sm/TypedArray/values.js"
   ]
 }

@@ -700,6 +700,21 @@ export function compareAssignments(harness) {
     ["FunctionSpreadPrimitive",3,2,"false"],
     ["FunctionFinallyReturn",11,5,"false"],
     ["FunctionRestNames",6,4,"false"],
+    ["FunctionHeritage",4,4,"false"],
+    ["FunctionLiteralClosure",7,5,"false"],
+    ["FunctionQueuedSearch",3,3,"false"],
+    ["FunctionMembership",8,7,"false"],
+    ["FunctionMembershipLoops",6,8,"false"],
+    ["FunctionProxyMetadata",7,6,"false"],
+    ["FunctionBoundFactory",3,4,"true"],
+    ["FunctionBodyConversion",6,4,"throwsValue"],
+    ["FunctionAnonymousBinding",6,4,"eval"],
+    ["FunctionEvalWithParam",6,4,"eval"],
+    ["FunctionParameterCuts",6,4,"eval"],
+    ["FunctionCapturedThis",5,4,"false"],
+    ["FunctionStrictCaller",5,4,"false"],
+    ["FunctionEvalDeclaration",7,5,"eval"],
+    ["ArgumentLengthView",3,3,"false"],
     ["AnnexAlias",3,3],
     ["AnnexDateYear",7,4],
     ["AnnexDateHook",4,3],
@@ -896,7 +911,7 @@ export function compareAssignments(harness) {
           legacyClock.push({id,source,valid:result});
           continue;
         }
-        if (group === "FunctionBuiltinLength" || group === "FunctionScriptLength" || group === "FunctionNameEdits" || group === "ArgumentParamShadow" || group === "ArgumentOwnAttributes" || group === "ArgumentIsolation" || group === "ArgumentIteratorFrames" || group === "ArgumentCallee" || group === "FunctionRestNames" || group === "AnnexCallTarget" || group === "FunctionEarlyEval") {
+        if (group === "FunctionBuiltinLength" || group === "FunctionScriptLength" || group === "FunctionNameEdits" || group === "ArgumentParamShadow" || group === "ArgumentOwnAttributes" || group === "ArgumentIsolation" || group === "ArgumentIteratorFrames" || group === "ArgumentCallee" || group === "FunctionRestNames" || group === "FunctionEvalWithParam" || group === "FunctionCapturedThis" || group === "AnnexCallTarget" || group === "FunctionEarlyEval") {
           cases.push([null, group + "." + id, include, source, result,"sloppy"]);
           continue;
         }
@@ -944,6 +959,7 @@ export function compareAssignments(harness) {
         helpers.push("dateConstants.js");
       }
       if (compare === "nans") helpers.push("nans.js");
+      if (compare === "throwsValue") helpers.push("sm/assertThrowsValue.js");
       if (compare === "traps") helpers.push("proxyTrapsHelper.js");
       if (compare === "constructor") helpers.push("isConstructor.js");
       for (const name of helpers) {

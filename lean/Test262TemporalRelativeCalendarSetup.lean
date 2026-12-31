@@ -27,8 +27,8 @@ namespace Example
 open TemporalInvalid.Example (box ctor)
 
 theorem plain (s : Site) : Library (world s) realm .date 12 14 := by
-  exact ⟨⟨{},rfl,rfl,fun _ => rfl⟩,⟨root,rfl,rfl⟩,⟨TemporalBuiltin.Example.owner 13,rfl,rfl⟩,
-    blank s 12 13 rfl,getter s 13 14 .date rfl rfl rfl,rfl,rfl⟩
+  exact ⟨⟨{},rfl,rfl,fun _ => rfl⟩,⟨root,rfl,rfl⟩,⟨dateOwner,rfl,rfl⟩,
+    blankDate s,getter s 13 14 .date rfl rfl rfl,rfl,rfl⟩
 
 theorem zoned (s : Site) : Library (world s) realm .zonedDateTime 15 17 := by
   exact ⟨⟨{},rfl,rfl,fun _ => rfl⟩,⟨root,rfl,rfl⟩,⟨TemporalBuiltin.Example.owner 16,rfl,rfl⟩,

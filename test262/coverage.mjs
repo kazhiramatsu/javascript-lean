@@ -39,6 +39,9 @@ import { intlDurationTemporalSite, intlDurationTemporalMetadata } from "./intl-d
 import { intlDurationComponentsSite, intlDurationComponentsMetadata } from "./intl-duration-components.mjs";
 import { intlTemporalEraSite, intlTemporalEraMetadata } from "./intl-temporal-era.mjs";
 import { intlTemporalOverlapSite, intlTemporalOverlapMetadata } from "./intl-temporal-overlap.mjs";
+import { intlTemporalStyleSite, intlTemporalStyleMetadata } from "./intl-temporal-style.mjs";
+import { intlTemporalZoneSite, intlTemporalZoneMetadata } from "./intl-temporal-zone.mjs";
+import { intlTemporalLongDaySite, intlTemporalLongDayMetadata } from "./intl-temporal-longday.mjs";
 import { intlDateKindSite, intlDateKindMetadata } from "./intl-date-kind.mjs";
 import { intlDateZonedSite, intlDateZonedMetadata } from "./intl-date-zoned.mjs";
 import { intlDateCalendarSite, intlDateCalendarMetadata } from "./intl-date-calendar.mjs";
@@ -112,6 +115,8 @@ import { intlLocaleDirectionDifferenceSite, intlLocaleDirectionDifferenceMetadat
 import { intlLocaleNumeralsDifferenceSite, intlLocaleNumeralsDifferenceMetadata } from "./intl-locale-numerals.mjs";
 import { intlLocaleLookupResolveSite, intlLocaleLookupResolveMetadata } from "./intl-locale-lookup-difference.mjs";
 import { intlCaseListSite, intlCaseListMetadata } from "./intl-case-list.mjs";
+import { intlCalendarChoiceMetadata, intlCalendarChoiceSite } from "./intl-calendar-choice.mjs";
+import { intlNamedZoneMetadata, intlNamedZoneSite } from "./intl-named-zone.mjs";
 import { intlDurationSplitSite, intlDurationSplitMetadata } from "./intl-duration-split.mjs";
 import { intlDurationPrecisionSite, intlDurationPrecisionMetadata } from "./intl-duration-clock.mjs";
 import { intlDurationSeparatorSite, intlDurationSeparatorMetadata } from "./intl-duration-digital.mjs";
@@ -171,6 +176,8 @@ import { emptySharedPath, validateEmptyShared } from "./buffer-slice-difference.
 import { atomicLockFreePath, validateAtomicLockFree } from "./atomic-lock-free-difference.mjs";
 import { atomicCapturedProfile, validateAtomicCaptured } from "./atomic-captured.mjs";
 import { atomicRevalidateDifference, validateAtomicRevalidate } from "./atomic-revalidate.mjs";
+import { smTypedIntegrityProfile, validateSmTypedIntegrity } from "./sm-typed-integrity.mjs";
+import { smTypedSealProfile, validateSmTypedSeal } from "./sm-typed-seal.mjs";
 import { withResizeDifference, validateWithResizeDifference } from "./typed-with-resize.mjs";
 import { regionPath, regionProfile, validateRegionArgs } from "./species-region.mjs";
 import { tailPositionPath, tailPositionProfile, validateTailPosition } from "./tail-position.mjs";
@@ -355,6 +362,10 @@ export function differenceMetadata(row,profile) {
     validateAtomicCaptured(row,profile);
   } else if (profile === "atomicRevalidate") {
     validateAtomicRevalidate(row,profile);
+  } else if (profile === "smTypedFixed" || profile === "smTypedFixedDetach") {
+    validateSmTypedIntegrity(row,profile);
+  } else if (profile === "smTypedSeal") {
+    validateSmTypedSeal(row,profile);
   } else if (profile === "typedWithResize") {
     validateWithResizeDifference(row,profile);
   } else if (profile === regionProfile) {
@@ -386,6 +397,8 @@ export function differenceMetadata(row,profile) {
     intlLocaleLookupResolveMetadata(row,profile);
   } else if (profile === "intlCaseList") {
     intlCaseListMetadata(row,profile);
+  } else if (profile === "intlNamedZoneDifference") {
+    intlNamedZoneMetadata(row,profile);
   } else if (profile === "intlDurationSplit") {
     intlDurationSplitMetadata(row,profile);
   } else if (profile === "intlDurationPrecision") {
@@ -462,6 +475,9 @@ const measuredProfiles = [
   [intlDurationComponentsSite, ["intlDurationComponents"], intlDurationComponentsMetadata, "durationComponents"],
   [intlTemporalEraSite, ["intlTemporalEra"], intlTemporalEraMetadata, "dateTemporalEra"],
   [intlTemporalOverlapSite, ["intlTemporalOverlap"], intlTemporalOverlapMetadata, "dateTemporalOverlap"],
+  [intlTemporalStyleSite, ["intlTemporalStyle"], intlTemporalStyleMetadata, "dateTemporalStyle"],
+  [intlTemporalZoneSite, ["intlTemporalZone","intlTemporalZoneParts"], intlTemporalZoneMetadata, "dateTemporalZone"],
+  [intlTemporalLongDaySite, ["intlTemporalLongDay"], intlTemporalLongDayMetadata, "dateTemporalLongDay"],
   [intlDateKindSite, ["intlDateKind"], intlDateKindMetadata, "dateKind"],
   [intlDateZonedSite, ["intlDateZoned"], intlDateZonedMetadata, "dateZoned"],
   [intlDateCalendarSite, ["intlDateCalendar"], intlDateCalendarMetadata, "dateCalendar"],
@@ -608,6 +624,22 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     if (intlCaseListSite(row.path) || proof.profile === "intlCaseList") {
       intlCaseListMetadata(row,proof.profile);
       assert.ok(separate.includes(proof),"intlCaseList disagreement " + row.path);
+    }
+    if (smTypedIntegrityProfile(row.path) || proof.profile === "smTypedFixed" || proof.profile === "smTypedFixedDetach") {
+      validateSmTypedIntegrity(row,proof.profile);
+      assert.ok(separate.includes(proof),"SmTypedIntegrity disagreement " + row.path);
+    }
+    if (smTypedSealProfile(row.path) || proof.profile === "smTypedSeal") {
+      validateSmTypedSeal(row,proof.profile);
+      assert.ok(separate.includes(proof),"SmTypedSeal disagreement " + row.path);
+    }
+    if (intlCalendarChoiceSite(row.path) || ["intlCalendarChoice","intlCalendarFuture","intlCalendarOverride"].includes(proof.profile)) {
+      intlCalendarChoiceMetadata(row,proof.profile);
+      assert.ok(!separate.includes(proof),"calendar selection " + row.path);
+    }
+    if (intlNamedZoneSite(row.path) || proof.profile === "intlNamedZone" || proof.profile === "intlNamedZoneDifference") {
+      intlNamedZoneMetadata(row,proof.profile);
+      assert.ok((proof.profile === "intlNamedZone" ? proofs : separate).includes(proof),row.path);
     }
     if (intlDurationSplitSite(row.path) || proof.profile === "intlDurationSplit") {
       intlDurationSplitMetadata(row,proof.profile);
@@ -756,6 +788,8 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     assert.ok(!mathSumProfile(path),"unexpected precise sum credit for " + path);
     assert.ok(!atomicCapturedProfile(path),"unexpected atomic length credit for " + path);
     assert.ok(!atomicRevalidateDifference(path),"unexpected atomics credit for " + path);
+    assert.ok(!smTypedIntegrityProfile(path),"unexpected SmTypedIntegrity credit for " + path);
+    assert.ok(!smTypedSealProfile(path),"unexpected SmTypedSeal credit for " + path);
     assert.ok(!withResizeDifference(path),"unexpected resize credit for " + path);
     assert.ok(path !== exportConflict && !orderDifference(path) && !deferredDifference(path) && !deferredCallPath(path),
       "unexpected import credit for " + path);

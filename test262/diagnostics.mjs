@@ -58,7 +58,12 @@ import { observeArrayReserve, validateArrayReserve } from "./array-reserve.mjs";
 import { observeArrayHigh, validateArrayHigh } from "./array-high.mjs";
 import { observeIntlDurationPower, validateIntlDurationPower } from "./intl-duration-power.mjs";
 import { runSmInnerCaller, validateSmInnerCaller } from "./sm-inner-caller.mjs";
+import { intlNamedZoneMetadata, observeZoneFailure } from "./intl-named-zone.mjs";
+import { intlClockAliasMetadata, checkIntlClockAlias } from "./intl-clock-alias.mjs";
+import { intlZoneCaseMetadata, checkIntlZoneCase } from "./intl-zone-case.mjs";
+import { intlCalendarChoiceMetadata, checkIntlCalendarFailure } from "./intl-calendar-choice.mjs";
 import { observeIntlNumberLimits, intlNumberLimitsMetadata } from "./intl-number-limits-difference.mjs";
+import { observeSmTypedStable, validateSmTypedStable } from "./sm-typed-stable.mjs";
 import { observeSmTypedPower, validateSmTypedPower } from "./sm-typed-power.mjs";
 import { observeIntlCanonicalPower, validateIntlCanonicalPower } from "./intl-canonical-power.mjs";
 import { observeNumericPower, validateNumericPower } from "./numeric-power.mjs";
@@ -122,11 +127,21 @@ export const diagnosticTemplates = Object.freeze({
   decoratorYield: "DecoratorYield",
   intlRelativePhrases: "IntlRelativePhrases",
   intlTemporalEraDifference: "IntlTemporalEraDifference",
+  intlTemporalWallDifference: "IntlTemporalWall",
+  intlTemporalLimitDifference: "IntlTemporalLimit",
+  intlTemporalWeekdayDifference: "IntlTemporalWeekday",
+  intlTemporalArabicDifference: "IntlTemporalArabic",
+  intlNamedZoneAlias: "IntlNamedZoneAlias",
+  intlClockAlias: "IntlClockAlias",
+  intlZoneCase: "IntlZoneCase",
+  intlCalendarFallback: "IntlCalendarFallback",
+  intlCalendarExtra: "IntlCalendarExtra",
   intlCatalogEra: "IntlCatalogEra",
   intlDurationPower: "IntlDurationPower",
   stringReplaceMath: "StringReplaceMath",
   smInnerCaller: "SmInnerCaller",
   intlNumberLimits: "IntlNumberLimits",
+  smTypedStable: "SmTypedStable",
   smTypedPower: "SmTypedPower",
   intlCanonicalPower: "IntlCanonicalPower",
   numericPower: "NumericInputPower",
@@ -250,6 +265,15 @@ export function diagnosticReason(profile) {
   if (profile === "intlRelativePhrases") return "Relative time sign";
   if (profile === "temporalWallLimit" || profile === "intlCatalogEra") return "Proposal difference";
   if (profile === "intlTemporalEraDifference") return "Implementation-defined rendering";
+  if (profile === "intlTemporalWallDifference") return "Proposal difference";
+  if (profile === "intlTemporalLimitDifference") return "Proposal difference";
+  if (profile === "intlTemporalWeekdayDifference") return "Proposal difference";
+  if (profile === "intlTemporalArabicDifference") return "Proposal difference";
+  if (profile === "intlNamedZoneAlias") return "Proposal difference";
+  if (profile === "intlClockAlias") return "Proposal difference";
+  if (profile === "intlZoneCase") return "Proposal difference";
+  if (profile === "intlCalendarFallback") return "Proposal difference";
+  if (profile === "intlCalendarExtra") return "Host assumption";
   if (profile === "intlMissing") return "Host assumption";
   if (profile === "dateClockPair") return "Host assumption";
   if (profile === "bufferLimit") return "Host assumption";
@@ -269,6 +293,7 @@ export function diagnosticReason(profile) {
   if (profile === "smInnerCaller") return "Unhandled rejection";
   if (profile === "intlDurationPower") return "Implementation-defined approximation";
   if (profile === "intlNumberLimits") return "Implementation-defined approximation";
+  if (profile === "smTypedStable") return "Implementation-defined approximation";
   if (profile === "smTypedPower") return "Implementation-defined approximation";
   if (profile === "numericPower" || profile === "intlCanonicalPower") return "Implementation-defined approximation";
   if (profile === "arrayViewConcat") return "Implementation-defined approximation";
@@ -327,7 +352,13 @@ export function validateDiagnostic(row, profile) {
     return;
   }
   if (profile === "smInnerCaller") return validateSmInnerCaller(row,profile);
+  if (profile === "intlNamedZoneAlias") return intlNamedZoneMetadata(row,profile);
+  if (profile === "intlClockAlias") return intlClockAliasMetadata(row,profile);
+  if (profile === "intlZoneCase") return intlZoneCaseMetadata(row,profile);
+  if (profile === "intlCalendarFallback") return intlCalendarChoiceMetadata(row,profile);
+  if (profile === "intlCalendarExtra") return intlCalendarChoiceMetadata(row,profile);
   if (profile === "intlNumberLimits") return intlNumberLimitsMetadata(row,profile);
+  if (profile === "smTypedStable") return validateSmTypedStable(row,profile);
   if (profile === "smTypedPower") return validateSmTypedPower(row,profile);
   if (profile === "intlCanonicalPower") return validateIntlCanonicalPower(row,profile);
   if (profile === "numericPower") return validateNumericPower(row,profile);
@@ -381,7 +412,7 @@ export function validateDiagnostic(row, profile) {
   if (profile === renderingProfile) return validateRendering(row,profile);
   if (profile === clockProfile) return validateClock(row);
   if (profile === "sineAccuracyDiagnostic") assert.deepEqual(row.features,[],row.path);
-  if (profile === "intlTemporalEraDifference" || profile === "temporalWallLimit" || profile === "temporalClock") return temporalMetadata(row,profile);
+  if (profile === "intlTemporalLimitDifference" || profile === "intlTemporalWeekdayDifference" || profile === "intlTemporalArabicDifference" || profile === "intlTemporalWallDifference" || profile === "intlTemporalEraDifference" || profile === "temporalWallLimit" || profile === "temporalClock") return temporalMetadata(row,profile);
   if (importRefusal(profile)) return validateActive(row, profile);
   if (regExpPairEdition(profile)) return validateRegExpPairEdition(row,profile);
   if (stringEdition(profile)) return validateStringEdition(row,profile);
@@ -426,9 +457,19 @@ const promiseOrEdition = c =>
   c.profile !== "decoratorYield" &&
   c.profile !== "intlRelativePhrases" &&
   c.profile !== "intlTemporalEraDifference" &&
+  c.profile !== "intlTemporalWallDifference" &&
+  c.profile !== "intlTemporalLimitDifference" &&
+  c.profile !== "intlTemporalWeekdayDifference" &&
+  c.profile !== "intlTemporalArabicDifference" &&
+  c.profile !== "intlNamedZoneAlias" &&
+  c.profile !== "intlClockAlias" &&
+  c.profile !== "intlZoneCase" &&
+  c.profile !== "intlCalendarFallback" &&
+  c.profile !== "intlCalendarExtra" &&
   c.profile !== "intlCatalogEra" &&
   c.profile !== "intlDurationPower" &&
   c.profile !== "intlNumberLimits" &&
+  c.profile !== "smTypedStable" &&
   c.profile !== "smTypedPower" &&
   c.profile !== "intlCanonicalPower" &&
   c.profile !== "numericPower" &&
@@ -528,8 +569,14 @@ export function observeDiagnosticSelection(all,harness) {
     + all.filter(c=>c.profile === "intlRelativePhrases").reduce((n,c)=>
         n + c.row.modes.reduce((m,mode)=>m+observeRelativePhrases(c.row,c.source,harness,mode),0),0)
     + all.filter(c=>c.profile === "intlDurationPower").reduce((n,c)=>n+observeIntlDurationPower(c,harness),0)
+    + all.filter(c=>c.profile === "intlNamedZoneAlias").reduce((n,c)=>n+observeZoneFailure(c.row,c.source,harness),0)
+    + all.filter(c=>c.profile === "intlClockAlias").reduce((n,c)=>n+checkIntlClockAlias(c.row,c.source,harness),0)
+    + all.filter(c=>c.profile === "intlZoneCase").reduce((n,c)=>n+checkIntlZoneCase(c.row,c.source,harness),0)
+    + all.filter(c=>c.profile === "intlCalendarFallback").reduce((n,c)=>n+checkIntlCalendarFailure(c.row,c.source,harness),0)
+    + all.filter(c=>c.profile === "intlCalendarExtra").reduce((n,c)=>n+checkIntlCalendarFailure(c.row,c.source,harness),0)
     + all.filter(c=>c.profile === "intlNumberLimits").reduce((n,c)=>
         n + c.row.modes.reduce((m,mode)=>m+observeIntlNumberLimits(c.row,c.source,harness,mode),0),0)
+    + all.filter(c=>c.profile === "smTypedStable").reduce((n,c)=>n+observeSmTypedStable(c,harness),0)
     + all.filter(c=>c.profile === "smTypedPower").reduce((n,c)=>n+observeSmTypedPower(c,harness),0)
     + all.filter(c=>c.profile === "intlCanonicalPower").reduce((n,c)=>n+observeIntlCanonicalPower(c,harness),0)
     + all.filter(c=>c.profile === "numericPower").reduce((n,c)=>n+observeNumericPower(c,harness),0)
@@ -554,7 +601,7 @@ export function observeDiagnosticSelection(all,harness) {
     + observeAtomicTimeout2023(all.filter(c => c.profile === "atomicTimeout2023"),harness)
     + observeAtomicWatch2023(all.filter(c => c.profile === "atomicWatch2023"),harness)
     + observePrivateExponent(all.filter(c => c.profile === privateExponentProfile),harness)
-    + (observeTemporal(all.filter(c => c.profile === "intlTemporalEraDifference" || c.profile === "temporalWallLimit" || c.profile === "temporalClock"),harness)?.observations ?? 0)
+    + (observeTemporal(all.filter(c => c.profile === "intlTemporalLimitDifference" || c.profile === "intlTemporalWeekdayDifference" || c.profile === "intlTemporalArabicDifference" || c.profile === "intlTemporalWallDifference" || c.profile === "intlTemporalEraDifference" || c.profile === "temporalWallLimit" || c.profile === "temporalClock"),harness)?.observations ?? 0)
     + observeImportScripts(all.filter(c => c.profile === clockProfile),harness)
     + observeActive(all.filter(c => importRefusal(c.profile)),harness,true)
     + observeIteratorEdition(all.filter(c => iteratorEdition(c.profile)),harness)
