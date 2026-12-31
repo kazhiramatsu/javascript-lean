@@ -204,6 +204,7 @@ import { binaryDurationSite } from "./temporal-binary-duration.mjs";
 import { subsecondShiftSite } from "./temporal-subsecond-shift.mjs";
 import { durationExcessSite } from "./temporal-duration-excess.mjs";
 import { durationExactSumSite } from "./temporal-duration-exact-sum.mjs";
+import { durationRoundedSumSite } from "./temporal-duration-rounded-sum.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -8176,8 +8177,17 @@ const modules = [
   "ObjectIntlZoneClockTable", "ObjectIntlZoneClockTime", "ObjectIntlZoneClockFilter",
   "ObjectIntlZoneClockEqual", "ObjectIntlZoneClockRun", "Test262IntlZoneClockSyntax",
   "Test262IntlZoneClockRead", "Test262IntlZoneClock",
+  "Test262SmTypedFindColumns", "Test262SmTypedFindVisits", "Test262SmTypedFindGate",
+  "Test262SmTypedFindSearch", "Test262SmTypedFindFilter", "Test262SmTypedFindRun",
+  "Test262SmTypedFindRead", "Test262SmTypedFind",
+  "ObjectTemporalDurationRoundedSumStep", "Test262TemporalDurationRoundedSumRealm",
+  "Test262TemporalDurationRoundedSumInput", "Test262TemporalDurationRoundedSumCall",
+  "Test262TemporalDurationRoundedSumCompare", "Test262TemporalDurationRoundedSumRun",
+  "Test262TemporalDurationRoundedSumRead", "Test262TemporalDurationRoundedSum",
 ];
 const checks = [
+  "Test262TemporalDurationRoundedSumTests",
+  "Test262SmTypedFindTests",
   "Test262IntlZoneClockTests",
   "Test262FunctionNameBindingAudit", "Test262FunctionNameBindingOrdinary",
   "Test262FunctionNameBindingWrong", "Test262FunctionNameBindingBoundary",
@@ -12178,6 +12188,7 @@ const profiles = {
   smTypedWalk: { phase: "positive", hosts: 1, template: "SmTypedWalk", includes: ["sm/non262-TypedArray-shell.js","deepEqual.js"] },
   smTypedEnd: { phase: "positive", template: "SmTypedEnd", includes: ["sm/non262-TypedArray-shell.js"] },
   smTypedIncludes: { phase: "positive", hosts: 1, template: "SmTypedIncludes", includes: ["sm/non262-TypedArray-shell.js"] },
+  smTypedFind: { phase: "positive", template: "SmTypedFind", includes: ["sm/non262-TypedArray-shell.js"] },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -12959,6 +12970,7 @@ const profiles = {
   temporalSubsecondShift: { phase: "positive", template: "TemporalSubsecondShift" },
   temporalDurationExcess: { phase: "positive", template: "TemporalDurationExcess" },
   temporalDurationExactSum: { phase: "positive", template: "TemporalDurationExactSum", includes: ["temporalHelpers.js"] },
+  temporalDurationRoundedSum: { phase: "positive", template: "TemporalDurationRoundedSum" },
   temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
   temporalPrecisionCompare: { phase: "positive", template: "TemporalPrecisionCompare", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
@@ -21545,6 +21557,7 @@ export function selectorFor(kind) {
   if (kind === "temporalSubsecondShift" || kind === "temporalSubsecondShiftPlain") return "test262/SuggestInstant.lean";
   if (kind === "temporalDurationExcess") return "test262/SuggestInstant.lean";
   if (kind === "temporalDurationExactSum") return "test262/SuggestInstant.lean";
+  if (kind === "temporalDurationRoundedSum") return "test262/SuggestInstant.lean";
   if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPrecisionCompare" || kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
@@ -21794,6 +21807,7 @@ export function selectorFor(kind) {
   if (kind === "smTypedWalk") return "test262/SuggestSmTyped.lean";
   if (kind === "smTypedEnd") return "test262/SuggestSmTyped.lean";
   if (kind === "smTypedIncludes") return "test262/SuggestSmTyped.lean";
+  if (kind === "smTypedFind") return "test262/SuggestSmTyped.lean";
   if (kind === "smClassEval") return "test262/SuggestSm.lean";
   if (kind === "smClassArrow") return "test262/SuggestSm.lean";
   if (kind === "smClassStash") return "test262/SuggestSm.lean";
@@ -25032,6 +25046,12 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     }
     if (durationExactSumSite(row.path)) {
       const {profile} = durationExactSumSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (durationRoundedSumSite(row.path)) {
+      const {profile} = durationRoundedSumSite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;
