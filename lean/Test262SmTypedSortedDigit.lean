@@ -1,6 +1,6 @@
 import Test262SmTypedSortedBlock
 import Test262TypedSortStableCodec
-import Test262SmTypedStableSort
+import Test262SmTypedCell
 
 /-!
 The same canonical numeric spelling supports a property read and the decimal interpolation in the optional assertion message.
@@ -12,18 +12,8 @@ set_option exponentiation.threshold 4096
 
 namespace JsProof.Test262.SmTypedSorted
 open Objects
-open Values (Number Datum)
-open GeneratorMeta (flag key num V unpack repack guarded)
-open JsProof.Test262.Runtime (Lexeme Tokens)
-open AsyncFromSync (take)
-open TypedArrayStates (target targetId)
-open TypedArrays (Element Witness)
-open TypedColumn (Built Writes Normalized)
-open ByteConversions (Column atIndex)
-open DataViews (Encoding Update Admits History)
-open TypedArrayIndex (Snapshot Valid Classified)
-open TypedArrayWrite (fromHeap fromView ElementWrite)
-open SmTypedSet (config live bytesOf)
+open Values (Number)
+open TypedColumn (Normalized)
 open SmTypedSeries
 
 
@@ -58,10 +48,20 @@ theorem decimal {i : Nat} (small : i < 256) :
   | symbol _ => cases route
   | string s =>
     refine ⟨s,rfl,?_⟩
-    have nz := (IteratorFloat.exact_index (Nat.le_trans (Nat.le_of_lt small) (by decide))).2
+    have nz : Number.ofNat i ≠ .negZero := by
+      unfold Number.ofNat Number.fromMagnitude
+      split <;> intro equality <;> cases equality
     generalize Number.ofNat i = n at nz route ⊢
     cases route with
     | minus => exact False.elim (nz rfl)
     | exact _ number rendered => exact ⟨rendered,number⟩
+
+def digits (n : Nat) : Values.Text := (Nat.toDigits 10 n).map Char.toNat
+
+theorem render (small : n < 256) : NumberText.render (.ofNat n) = some (digits n) := by
+  obtain ⟨s,key,printed,_⟩ := decimal small
+  have eq : digits n = s := Key.string.inj key
+  rw [eq]
+  exact printed
 
 end JsProof.Test262.SmTypedSorted

@@ -1,3 +1,5 @@
+import Test262SmTypedStableSort
+import Test262SmTypedViewCore
 import Test262SmTypedOffsetKeys
 import Test262SmTypedSortedDigit
 
@@ -33,30 +35,6 @@ theorem keyAt (small : i < 1024) : TypedSearch.KeyProof i := by
   · exact (SmTypedSorted.digit low).1
   exact TypedIndices.key (TypedSortStable.in_window window.valid (Nat.le_of_not_lt low) small)
 
-def blank (n : Nat) := List.replicate n (cell 0)
-
-theorem size (n : Nat) : (blank n).length = n := List.length_replicate
-
-theorem found {x : Datum} (matchAt : atIndex (blank n) i = some x) : x = cell 0 := by
-  unfold blank at matchAt
-  induction n generalizing i with
-  | zero => cases matchAt
-  | succ n ih =>
-    rw [List.replicate_succ] at matchAt
-    cases i with
-    | zero => cases matchAt;rfl
-    | succ i => exact ih matchAt
-
-structure Numeric (e : Element) : Prop where
-  number : big e = false
-  allowed : TypedArrayFamily.Family.numeric.contains e = true
-  encode : (format e).encode (converted e (cell 0)) = some (0,false)
-  decode : (format e).decode 0 = .primitive (cell 0)
-
-theorem numeric (e : Element) (noBig : big e = false) : Numeric e := by
-  cases e <;> first | cases noBig | skip
-  all_goals exact ⟨rfl,rfl,rfl,rfl⟩
-
 theorem normal (ok : Numeric e) : Normalized e (blank n) (blank n) := by
   induction n with
   | zero => exact .nil
@@ -77,9 +55,6 @@ theorem replicated (w : Witness) (ok : Numeric w.view.element) (le : Bool) (i n 
   | succ n ih =>
     rw [blank,List.replicate_succ]
     exact .cons ok.encode ok.decode (kept _) (ih _)
-
-theorem zero_read (a : Span) : a.read zeros = 0 :=
-  DataViews.pack_zero (bytes:=zeros) (fun _ => rfl) _ _ _
 
 variable {w : Witness} {h : History}
 

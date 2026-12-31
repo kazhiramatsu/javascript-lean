@@ -35,14 +35,6 @@ theorem positions (down : Bool) (yes : i < n) :
   rw [Nat.zero_add] at get
   exact ⟨by cases down;exact get;exact desc_index yes,get⟩
 
-def digits (n : Nat) : Values.Text := (Nat.toDigits 10 n).map Char.toNat
-
-theorem render (small : n < 256) : NumberText.render (.ofNat n) = some (digits n) := by
-  obtain ⟨s,key,printed,_⟩ := decimal small
-  have eq : digits n = s := Key.string.inj key
-  rw [eq]
-  exact printed
-
 def message (i n : Nat) : Values.Text :=
   GeneratorMeta.ascii "Mismatch at index=" ++ digits i ++
     GeneratorMeta.ascii ", length=" ++ digits n
