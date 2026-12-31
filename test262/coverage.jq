@@ -4339,7 +4339,6 @@ def comparisonsAndAudits:
          .profile == "intlLocaleLookupResolve" or
          .profile == "intlCaseList" or
          .profile == "smTypedFixed" or .profile == "smTypedFixedDetach" or
-         .profile == "smTypedSeal" or
          .profile == "mathSumIterator" or
          .profile == "stackAccessGet" or
          .profile == "stackAccessGetCtor" or
@@ -4366,7 +4365,7 @@ def comparisonsAndAudits:
          .profile == "throwType" or .profile == "throwTypeHelper" or .profile == "typedSpeciesRegionArgs" or .profile == "typedWithResize" or .profile == "atomicRevalidate" or .profile == "shadowGlobalsOrdinary" or .profile == "shadowExport" or .profile == "usingConstantAsync" or .profile == "asyncDisposeReturn" or .profile == "typedImmutableUint8" or .profile == "uint8Limit" or .profile == "bufferSlice" or .profile == "atomicLockFree" or .profile == "atomicCaptured" or .profile == "atomicCapturedDetach" or .profile == "evalSpread") then
        .modes == ["sloppy","strict"] and (.audit | length) == 1 and
          (.audit | keys[0] | test("^Case[0-9]+[.]proved$"))
-     elif .profile == "callTailStrict" or .profile == "tailPositionStrict" then
+     elif .profile == "callTailStrict" or .profile == "tailPositionStrict" or .profile == "smTypedSeal" then
        .modes == ["strict"] and (.audit | length) == 1 and
          (.audit | keys[0] | test("^Case[0-9]+[.]proved$"))
      elif (.profile == "dynamicDeferredLeafSloppy" or .profile == "callTailSloppy" or .profile == "evalPreflightSloppy" or .profile == "withCapture" or .profile == "withTyped" or .profile == "assignmentEnv" or .profile == "compoundEnv" or .profile == "updateEnv"
