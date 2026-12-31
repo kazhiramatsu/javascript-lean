@@ -496,6 +496,10 @@ export function markdown(summary, series, pages) {
       "**" + format(summary.precisionPartFields.files) + " files** (" + format(summary.precisionPartFields.variants) +
       " variants) check percent scaling and precision in number parts", "",
     ] : []),
+    ...(summary.numberSpanSources?.files ? [
+      "**" + format(summary.numberSpanSources.files) + " files** (" + format(summary.numberSpanSources.variants) +
+      " variants) track number range collapse and part origins", "",
+    ] : []),
     ...(summary.durationDigital?.files ? [
       "**" + format(summary.durationDigital.files) + " files** (" + format(summary.durationDigital.variants) +
       " variants) assume en with Latin digits, unpadded hours, a colon separator, short day labels and the two-element unit pattern.", "",

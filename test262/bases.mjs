@@ -355,6 +355,7 @@ const groups = {
   ReplayIntlSpeedSpacing: ["IntlSpeedSpacing","IntlSpeedSpacingParts"],
   ReplayIntlInertKeys: ["IntlInertKeys","IntlInertKeysDate"],
   ReplayIntlPrecisionParts: ["IntlPrecisionParts","IntlPrecisionPartsDeep"],
+  ReplayIntlNumberSpan: ["IntlNumberSpan","IntlNumberSpanParts"],
   ReplayIntl: ["IntlBound", "IntlBuiltinHelper", "IntlParent", "IntlBuiltin", "IntlBrand", "IntlGetter", "IntlSurface", "IntlProperty"],
   ReplayTemporalNow: ["TemporalClock", "TemporalRegion", "TemporalOverride", "TemporalZoneWrong", "TemporalZone", "TemporalNow"],
   ReplayTemporalDay: ["TemporalDay"],
