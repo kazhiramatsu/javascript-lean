@@ -508,6 +508,10 @@ export function markdown(summary, series, pages) {
       "**" + format(summary.numberResolvedFields.files) + " file** (" + format(summary.numberResolvedFields.variants) +
       " variants) inspect default number format descriptors", "",
     ] : []),
+    ...(summary.relativeResultFields?.files ? [
+      "**" + format(summary.relativeResultFields.files) + " file** (" + format(summary.relativeResultFields.variants) +
+      " variants) inspect relative time part descriptors", "",
+    ] : []),
     ...(summary.durationDigital?.files ? [
       "**" + format(summary.durationDigital.files) + " files** (" + format(summary.durationDigital.variants) +
       " variants) assume en with Latin digits, unpadded hours, a colon separator, short day labels and the two-element unit pattern.", "",
