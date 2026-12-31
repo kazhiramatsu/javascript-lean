@@ -17,6 +17,8 @@ import { intlTemporalEraDifferenceSite, intlTemporalEraDifferenceMetadata,
 import { intlTemporalOverlapSite, intlTemporalOverlapMetadata, observeIntlTemporalOverlap } from "./intl-temporal-overlap.mjs";
 import { intlTemporalWallDifferenceSite, intlTemporalWallDifferenceMetadata,
   observeIntlTemporalWallDifference } from "./intl-temporal-wall-difference.mjs";
+import { intlTemporalLimitDifferenceSite, intlTemporalLimitDifferenceMetadata,
+  observeIntlTemporalLimitDifference } from "./intl-temporal-limit-difference.mjs";
 import { intlDateKindSite, intlDateKindMetadata, intlDateKindCount,
   preflightIntlDateKind, traceIntlDateKind } from "./intl-date-kind.mjs";
 import { intlDateZonedSite, intlDateZonedMetadata,
@@ -163,6 +165,7 @@ import { relativeShapeSite, observeRelativeShape } from "./temporal-relative-sha
 import { relativeCalendarSite, observeRelativeCalendar } from "./temporal-relative-calendar.mjs";
 import { relativeTypeSite, observeRelativeType } from "./temporal-relative-type.mjs";
 import { anchorRequiredSite, observeAnchorRequired } from "./temporal-anchor-required.mjs";
+import { durationOrderSite, observeDurationOrder } from "./temporal-duration-order.mjs";
 import { precisionSite, observePrecision } from "./temporal-precision.mjs";
 import { durationOperandSite, observeDurationOperand } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite, observeFractionalFields } from "./temporal-fractional-fields.mjs";
@@ -195,6 +198,7 @@ const profiles = {
   intlTemporalEraDifference: [],
   intlTemporalOverlap: [],
   intlTemporalWallDifference: [],
+  intlTemporalLimitDifference: [],
   intlDateKind: [],
   intlDurationTemporal: [],
   intlDurationTemporalParts: [],
@@ -350,6 +354,7 @@ const profiles = {
   temporalRelativeCalendar: [],
   temporalRelativeType: [],
   temporalAnchorRequired: [],
+  temporalDurationOrder: [],
   temporalPrecision: [],
   temporalPrecisionHelper: ["temporalHelpers.js"],
   temporalPrecisionCompare: ["compareArray.js","temporalHelpers.js"],
@@ -420,6 +425,8 @@ export function temporalMetadata(row,profile) {
   if (profile === "intlTemporalOverlap" || intlTemporalOverlapSite(path)) return intlTemporalOverlapMetadata(row,profile);
   if (profile === "intlTemporalWallDifference" || intlTemporalWallDifferenceSite(path))
     return intlTemporalWallDifferenceMetadata(row,profile);
+  if (profile === "intlTemporalLimitDifference" || intlTemporalLimitDifferenceSite(path))
+    return intlTemporalLimitDifferenceMetadata(row,profile);
   if (profile === "intlDateKind" || intlDateKindSite(path))
     return intlDateKindMetadata(row,profile);
   if (profile === "intlDurationTemporal" || profile === "intlDurationTemporalParts" || intlDurationTemporalSite(path))
@@ -906,6 +913,10 @@ export function temporalMetadata(row,profile) {
     const site = anchorRequiredSite(path);
     assert.equal(site?.profile,profile,path);
     assert.deepEqual(row.features,site.features,path);
+  } else if (durationOrderSite(path) || profile === "temporalDurationOrder") {
+    const site = durationOrderSite(path);
+    assert.equal(site?.profile,profile,path);
+    assert.deepEqual(row.features,site.features,path);
   } else if (precisionSite(path) || profile === "temporalPrecisionCompare" || profile === "temporalPrecision" || profile === "temporalPrecisionHelper") {
     const site = precisionSite(path);
     assert.equal(site?.profile,profile,path);
@@ -1304,6 +1315,8 @@ if (process.argv[1] === entry) {
           assert.equal(observeIntlTemporalOverlap(row,script,initialized(row)),36,row.path);
         } else if (intlTemporalWallDifferenceSite(row.path)) {
           assert.equal(observeIntlTemporalWallDifference(row,script,()=>initialized(row)),1,row.path);
+        } else if (intlTemporalLimitDifferenceSite(row.path)) {
+          assert.equal(observeIntlTemporalLimitDifference(row,script,()=>initialized(row)),1,row.path);
         } else if (intlDateKindSite(row.path)) {
           assert.equal(preflightIntlDateKind(ctx,row.path),true,row.path);
           assert.equal(script.runInContext(ctx,{timeout:3000}),undefined,row.path);
@@ -1475,6 +1488,7 @@ if (process.argv[1] === entry) {
           if (item.profile === "temporalRelativeCalendar") observeRelativeCalendar(row,script,initialized(row));
           if (item.profile === "temporalRelativeType") observeRelativeType(row,script,initialized(row));
           if (item.profile === "temporalAnchorRequired") observeAnchorRequired(row,script,initialized(row));
+          if (item.profile === "temporalDurationOrder") observeDurationOrder(row,script,initialized(row));
           if (item.profile === "temporalUnitOrder") observeUnitOrder(row,script,initialized(row));
           if (["temporalPrecision","temporalPrecisionHelper","temporalPrecisionCompare"].includes(item.profile))
             observePrecision(row,script,initialized(row));

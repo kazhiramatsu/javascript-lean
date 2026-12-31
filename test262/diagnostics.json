@@ -2615,6 +2615,26 @@
     "sha256": "1c31e5c570d3a3a8b3c23addb7bc8d7b12ddd68912b9f56a7451c47ebb61aac9"
   },
   {
+    "path": "test/intl402/DateTimeFormat/prototype/format/temporal-objects-no-time-clip.js",
+    "profile": "intlTemporalLimitDifference",
+    "sha256": "e508bf0fb692a8d7230b8a16a69deb28cd57cb0864819653d76f79ad01e2de05"
+  },
+  {
+    "path": "test/intl402/DateTimeFormat/prototype/formatRange/temporal-objects-no-time-clip.js",
+    "profile": "intlTemporalLimitDifference",
+    "sha256": "d70a52f7376ef3bee2e88c5023149e6781d6b3c9df533fd4202775bd5387b72e"
+  },
+  {
+    "path": "test/intl402/DateTimeFormat/prototype/formatRangeToParts/temporal-objects-no-time-clip.js",
+    "profile": "intlTemporalLimitDifference",
+    "sha256": "e6fd51c6fd5ea3e2c67169480525f6634f13d1b5d8a14d3fa390cf1872c52e1a"
+  },
+  {
+    "path": "test/intl402/DateTimeFormat/prototype/formatToParts/temporal-objects-no-time-clip.js",
+    "profile": "intlTemporalLimitDifference",
+    "sha256": "0ed099e670fed599096ccd92eaa933b1d86f55f3e6caa9bf94fb05a79c64f43f"
+  },
+  {
     "path": "test/intl402/Intl/supportedValuesOf/calendars-required-by-intl-era-monthcode.js",
     "profile": "intlCatalogEra",
     "sha256": "19a58d17a8953e228a10e28e0da5bc3f80c52ea662151650f71667efa13a9616"
