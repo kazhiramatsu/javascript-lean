@@ -35,13 +35,6 @@ theorem keyAt (small : i < 1024) : TypedSearch.KeyProof i := by
   · exact (SmTypedSorted.digit low).1
   exact TypedIndices.key (TypedSortStable.in_window window.valid (Nat.le_of_not_lt low) small)
 
-theorem normal (ok : Numeric e) : Normalized e (blank n) (blank n) := by
-  induction n with
-  | zero => exact .nil
-  | succ n ih =>
-    rw [blank,List.replicate_succ]
-    exact .cons (TypedSortStable.exact (TypedSortStable.lossless ok.allowed) (by decide : 0 < 128)) ih
-
 theorem kept (a : Span) : Stores a 0 zeros zeros := by
   refine ⟨?_,fun _ _ _ => rfl⟩
   intro i _
