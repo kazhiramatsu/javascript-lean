@@ -2241,6 +2241,7 @@ def functionsAndEnvironments:
   and .profiles.intlHourDate.files >= 1 and .profiles.intlHourDate.variants == 2 * .profiles.intlHourDate.files
   and .profiles.intlHourLocale.files >= 1 and .profiles.intlHourLocale.variants == 2 * .profiles.intlHourLocale.files
   and .profiles.intlHourHelper.files >= 1 and .profiles.intlHourHelper.variants == 2 * .profiles.intlHourHelper.files
+  and .profiles.intlDateGetters.files >= 1 and .profiles.intlDateGetters.variants == 2 * .profiles.intlDateGetters.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files

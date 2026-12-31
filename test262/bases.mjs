@@ -380,6 +380,7 @@ const groups = {
   ReplayIntlCalendarChoice: ["IntlCalendarChoice","IntlCalendarFuture","IntlCalendarOverride","IntlCalendarFallback","IntlCalendarExtra"],
   ReplayIntlDateSystems: ["IntlDateSystems","IntlDateSystemsCasing"],
   ReplayIntlHourCycle: ["IntlHourCycle","IntlHourTime","IntlHourDate","IntlHourLocale","IntlHourHelper","IntlHourDefault"],
+  ReplayIntlDateGetters: ["IntlDateGetters"],
   ReplayIntl: ["IntlBound", "IntlBuiltinHelper", "IntlParent", "IntlBuiltin", "IntlBrand", "IntlGetter", "IntlSurface", "IntlProperty"],
   ReplayTemporalNow: ["TemporalClock", "TemporalRegion", "TemporalOverride", "TemporalZoneWrong", "TemporalZone", "TemporalNow"],
   ReplayTemporalDay: ["TemporalDay"],

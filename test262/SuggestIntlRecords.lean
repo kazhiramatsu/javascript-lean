@@ -72,6 +72,7 @@ import Test262IntlNamedZone
 import Test262IntlCalendarChoice
 import Test262IntlDateSystems
 import Test262IntlHourCycle
+import Test262IntlDateGetters
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -438,6 +439,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlHourCycle.lexAll body | none
     let xs ← IntlHourCycle.parse ts
     guard (IntlHourCycle.verify .helper xs)
+    return kind
+  | ["intlDateGetters"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDateGetters.lexAll body | none
+    let xs ← IntlDateGetters.parse ts
+    guard (IntlDateGetters.verify xs)
     return kind
   | ["intlDateKind"] => do
     guard (headerOK header)
