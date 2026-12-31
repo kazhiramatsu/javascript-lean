@@ -1225,6 +1225,8 @@ The [repeated instance tests](../lean/Test262FunctionMembershipLoops.lean) assum
 
 The [dynamic function binding proof](../lean/Test262FunctionAnonymousBinding.lean) separates the own name of a constructed function from lexical lookup in its body and nested closures. It covers the empty direct eval, with dynamic compilation confined to pinned scripts and the independent controls.
 
+The [parameter initializer eval proof](../lean/Test262FunctionEvalWithParam.lean) follows the sloppy direct eval, declaration and reference lookup through a with environment. It checks the implicit receiver for the final call. Only the registered source and control cases request string compilation.
+
 The [legacy Date year model](../lean/ObjectDateLegacyYear.lean) captures the time slot before argument conversion. A successful setYear overwrites a nested setTime. Abrupt conversion preserves its effects. The [year](../lean/Test262AnnexDateYear.lean) and [reentrant setter](../lean/Test262AnnexDateHook.lean) scripts require UTC. The [throwing conversions](../lean/Test262AnnexDateThrow.lean) are independent of the local time zone.
 
 The [legacy Date receiver checks](../lean/Test262AnnexDateBrand.lean) require an internal DateValue slot before any getYear or setYear operation. Each failed call produces a fresh TypeError and leaves the installed methods in place.

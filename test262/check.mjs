@@ -8056,8 +8056,15 @@ const modules = [
   "Test262FunctionAnonymousBindingTokens", "Test262FunctionAnonymousBindingRead",
   "Test262FunctionAnonymousBindingRun", "Test262FunctionAnonymousBinding",
   "Test262SmTypedTiesConstant", "Test262SmTypedTiesRun", "Test262SmTypedTies",
+  "Test262FunctionEvalWithParamContext", "Test262FunctionEvalWithParamResolution",
+  "Test262FunctionEvalWithParamCall", "Test262FunctionEvalWithParamReturn",
+  "Test262FunctionEvalWithParamInner", "Test262FunctionEvalWithParamTokens",
+  "Test262FunctionEvalWithParamRead", "Test262FunctionEvalWithParamRun",
+  "Test262FunctionEvalWithParam",
 ];
 const checks = [
+  "Test262FunctionEvalWithParamAudit", "Test262FunctionEvalWithParamOrdinary",
+  "Test262FunctionEvalWithParamWrong", "Test262FunctionEvalWithParamBoundary",
   "Test262SmTypedTiesTests",
   "Test262FunctionAnonymousBindingAudit", "Test262FunctionAnonymousBindingOrdinary",
   "Test262FunctionAnonymousBindingWrong", "Test262FunctionAnonymousBindingBoundary",
@@ -13839,6 +13846,7 @@ const profiles = {
   functionBoundFactory: { phase: "positive", template: "FunctionBoundFactory", includes: ["compareArray.js"] },
   functionBodyConversion: { phase: "positive", template: "FunctionBodyConversion", includes: ["sm/assertThrowsValue.js"] },
   functionAnonymousBinding: { phase: "positive", template: "FunctionAnonymousBinding" },
+  functionEvalWithParam: { phase: "positive", template: "FunctionEvalWithParam" },
   dateCopy: { phase: "positive", template: "DateCopy" },
   dateFieldStop: { phase: "positive", template: "DateFieldStop" },
   dateFieldLog: { phase: "positive", template: "DateFieldLog" },
@@ -17352,7 +17360,7 @@ export function route(row, profile) {
         ? [] : profile === "regExpForeignStatic" && row.path.includes("/escape/") ? ["RegExp.escape","cross-realm"] : patternFeatures.get(profile);
       assert.deepEqual(row.features,features,row.path);
       assert.deepEqual(row.modes,["sloppy","strict"],row.path);
-    } else if (profile === "functionBuiltinLength" || profile === "functionScriptLength" || profile === "functionNameEdits" || profile === "argumentParamShadow" || profile === "argumentOwnAttributes" || profile === "argumentCallee" || profile === "stringReplaceThis" || profile === "yieldWith") {
+    } else if (profile === "functionBuiltinLength" || profile === "functionScriptLength" || profile === "functionNameEdits" || profile === "argumentParamShadow" || profile === "argumentOwnAttributes" || profile === "argumentCallee" || profile === "functionEvalWithParam" || profile === "stringReplaceThis" || profile === "yieldWith") {
       assert.deepEqual(row.flags,["noStrict"],row.path);
       assert.deepEqual(row.modes,["sloppy"],row.path);
     } else if (profile === "descriptorSymbol") {
@@ -21466,6 +21474,7 @@ export function selectorFor(kind) {
   if (kind === "functionClassThrow" || kind === "functionClassThrowRealm") return "test262/SuggestSm.lean";
   if (kind === "functionProxyThrow" || kind === "functionProxyThrowRealm") return "test262/SuggestSm.lean";
   if (kind === "functionAnonymousBinding") return "test262/SuggestIntegrity.lean";
+  if (kind === "functionEvalWithParam") return "test262/SuggestIntegrity.lean";
   if (kind === "argumentIsolation") return "test262/SuggestIntegrity.lean";
   if (kind === "argumentIteratorFrames") return "test262/SuggestIntegrity.lean";
   if (kind === "functionRestNames") return "test262/SuggestIntegrity.lean";

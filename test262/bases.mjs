@@ -2356,6 +2356,7 @@ const groups = {
   ReplayFunctionBoundFactory: ["FunctionBoundFactory"],
   ReplayFunctionBodyConversion: ["FunctionBodyConversion"],
   ReplayFunctionAnonymousBinding: ["FunctionAnonymousBinding"],
+  ReplayFunctionEvalWithParam: ["FunctionEvalWithParam"],
   ReplayDateCopy: ["DateCopy"],
   ReplayDateFieldStop: ["DateFieldStop"],
   ReplayDateFieldLog: ["DateFieldLog"],
