@@ -57039,5 +57039,8 @@
   ],
   "smTypedSpecies": [
     "test/staging/sm/TypedArray/slice-species.js"
+  ],
+  "intlLunarCompare": [
+    "test/intl402/DateTimeFormat/prototype/formatToParts/compare-to-temporal.js"
   ]
 }

@@ -332,6 +332,10 @@ export function markdown(summary, series, pages) {
       "**" + format(summary.lunarDangiYear.files) + " files** (" + format(summary.lunarDangiYear.variants) +
       " variants) check Dangi related years through Temporal and Intl with the same UTC anchors.", "",
     ] : []),
+    ...(summary.dateLunarCompare?.files ? [
+      "**" + format(summary.dateLunarCompare.files) + " files** (" + format(summary.dateLunarCompare.variants) +
+      " variants) compare UTC calendar fields in 12 calendars over 101 January seeds. The proof assumes the shared calendar and presentation data described by the model.", "",
+    ] : []),
     ...(summary.dateKind?.files ? [
       "**" + format(summary.dateKind.files) + " files** (" + format(summary.dateKind.variants) +
       " variants) check mixed Temporal and numeric date ranges, including conversion order before a TypeError.", "",
@@ -1729,6 +1733,7 @@ export function differences(summary, rows) {
         : group === "intlCalendarExtra" ? "The English locale accepts islamic-rgsa as an additional calendar. Keeping it changes the second assertion even with calendar replacement enabled."
         : group === "intlHourDefault" ? "The Japanese locale uses h12 with hour12 enabled. The test assumes h11. Its first 23 assertions succeed before this preference affects the result."
         : group === "intlCivilEra" ? "Two distinct islamic-civil era codes share the displayed label AH on this host. A Set of those labels has size one. The uniqueness check needs distinct translations for the two codes."
+        : group === "intlLunarCompareDifference" ? "Intl displays day 30 while Temporal reports day 29 on 2030-03-03 in the Chinese calendar. The first mismatch follows 1,186 passing assertions. The two APIs need matching calendar data for the comparison to hold."
         : group === "intlCatalogEra" ? "The proposal yields 16 canonical calendar identifiers. The runtime also returns islamic and islamic-rgsa"
         : group === "intlDurationPower" ? "The test assumes that raising 2 to the 32nd power returns 4294967296. At the preceding binary64 value, subtracting one produces a noninteger that fails duration validation."
         : group === "stringReplaceMath" ? "The replacement would contain 2^35 UTF-16 units. With exact Math.pow the test expects 2^36 and catches its own failed assertion. These two modes have Lean diagnostics only. No engine allocation is attempted."

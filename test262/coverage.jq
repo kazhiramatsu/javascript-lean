@@ -2,7 +2,7 @@
 # Every group runs against the same receipt and must succeed.
 def summaryAndTools:
   def temporalGroup:
-    startswith("temporal") or . == "intlDurationTemporal" or . == "intlTemporalEra" or . == "intlTemporalOverlap" or . == "intlTemporalStyle" or . == "intlTemporalZoneParts" or . == "intlTemporalZone" or . == "intlTemporalLongDay" or . == "intlCalendarFuture" or . == "intlCalendarOverride" or . == "intlLunarFieldsTemporal" or . == "intlDateKind" or . == "intlDateZoned" or . == "intlDateCalendar" or . == "intlDatePlainParts" or . == "intlDatePlainText" or . == "intlDurationTemporalParts";
+    startswith("temporal") or . == "intlDurationTemporal" or . == "intlTemporalEra" or . == "intlTemporalOverlap" or . == "intlTemporalStyle" or . == "intlTemporalZoneParts" or . == "intlTemporalZone" or . == "intlTemporalLongDay" or . == "intlCalendarFuture" or . == "intlCalendarOverride" or . == "intlLunarFieldsTemporal" or . == "intlLunarCompare" or . == "intlDateKind" or . == "intlDateZoned" or . == "intlDateCalendar" or . == "intlDatePlainParts" or . == "intlDatePlainText" or . == "intlDurationTemporalParts";
   def temporalProgram:
     . == "test/staging/sm/Date/to-temporal-instant.js" or
     startswith("test/built-ins/Temporal/") or startswith("test/intl402/Temporal/") or startswith("test/built-ins/Date/prototype/toTemporalInstant/") or
@@ -15,6 +15,7 @@ def summaryAndTools:
     test("^test/intl402/DateTimeFormat/prototype/(format|formatToParts|formatRange|formatRangeToParts)/temporal-objects-resolved-time-zone[.]js$") or
     test("^test/intl402/DateTimeFormat/prototype/format/temporal-objects-format-weekday-long[.]js$") or
     test("^test/intl402/DateTimeFormat/prototype/formatToParts/dangi-calendar-dates[.]js$") or
+    test("^test/intl402/DateTimeFormat/prototype/(format|formatToParts|formatRange|formatRangeToParts)/compare-to-temporal[.]js$") or
     test("^test/intl402/DateTimeFormat/prototype/(formatRange|formatRangeToParts)/(fails-on-distinct-temporal-types|to-datetime-formattable-with-different-arg-kinds)[.]js$") or
     test("^test/intl402/DateTimeFormat/prototype/(formatRange|formatRangeToParts)/temporal-objects-throws-with-different-calendars[.]js$") or
     test("^test/intl402/DateTimeFormat/prototype/formatRangeToParts/temporal-objects-throws-typeerror-with-dissimilar-types[.]js$") or
@@ -131,6 +132,8 @@ def summaryAndTools:
   and .summary.dateTemporalLongDay == (.profiles.intlTemporalLongDay | {files,variants})
   and .summary.lunarDangiYear == {files:1,variants:2}
   and .summary.lunarDangiYear == (.profiles.intlLunarFieldsTemporal | {files,variants})
+  and .summary.dateLunarCompare == {files:1,variants:2}
+  and .summary.dateLunarCompare == (.profiles.intlLunarCompare | {files,variants})
   and .summary.dateKind == {files:4,variants:8}
   and .summary.dateKind.files == .profiles.intlDateKind.files
   and .summary.dateZoned == {files:4,variants:8}
@@ -2274,6 +2277,7 @@ def functionsAndEnvironments:
   and .profiles.intlLunarCycleParts.files >= 1 and .profiles.intlLunarCycleParts.variants == 2 * .profiles.intlLunarCycleParts.files
   and .profiles.intlLunarCycleCount.files >= 1 and .profiles.intlLunarCycleCount.variants == 2 * .profiles.intlLunarCycleCount.files
   and .profiles.intlLunarMonth.files >= 1 and .profiles.intlLunarMonth.variants == 2 * .profiles.intlLunarMonth.files
+  and .profiles.intlLunarCompare.files >= 1 and .profiles.intlLunarCompare.variants == 2 * .profiles.intlLunarCompare.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files
@@ -3766,7 +3770,7 @@ def diagnosticTotals:
   and .summary.pending["Implementation-defined approximation"] == 29
   and .summary.pending["Relative time sign"] == 12
   and .summary.pending["Swallowed assertion"] == 1
-  and .summary.pending["Host assumption"] == 121
+  and .summary.pending["Host assumption"] == 122
   and .summary.pending["Edition difference"] == 83
   and .summary.pending["Unhandled rejection"] == 52;
 
@@ -4058,6 +4062,9 @@ def modesAndDiagnostics:
     | ($cases | length) == 1 and all($cases[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "intlCivilEra")] as $cases
+    | ($cases | length) == 1 and all($cases[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "intlLunarCompareDifference")] as $cases
     | ($cases | length) == 1 and all($cases[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "intlNumberLimits")] as $cases

@@ -28,6 +28,8 @@ import { intlTemporalZoneSite, intlTemporalZoneMetadata, observeIntlTemporalZone
 import { intlTemporalLongDaySite, intlTemporalLongDayMetadata, observeIntlTemporalLongDay } from "./intl-temporal-longday.mjs";
 import { intlCalendarChoiceMetadata, intlCalendarChoiceSite, observeIntlCalendarChoice } from "./intl-calendar-choice.mjs";
 import { intlLunarFieldsTemporalSite, intlLunarFieldsTemporalMetadata, observeIntlLunarFields } from "./intl-lunar-fields.mjs";
+import { intlLunarCompareDifferenceSite, observeIntlLunarCompareDifference,
+  intlLunarCompareSite, intlLunarCompareMetadata, observeIntlLunarCompare } from "./intl-lunar-compare.mjs";
 import { intlDateKindSite, intlDateKindMetadata, intlDateKindCount,
   preflightIntlDateKind, traceIntlDateKind } from "./intl-date-kind.mjs";
 import { intlDateZonedSite, intlDateZonedMetadata,
@@ -226,6 +228,8 @@ const profiles = {
   intlCalendarFuture: ["temporalHelpers.js"],
   intlCalendarOverride: [],
   intlLunarFieldsTemporal: [],
+  intlLunarCompareDifference: [],
+  intlLunarCompare: [],
   intlDateKind: [],
   intlDurationTemporal: [],
   intlDurationTemporalParts: [],
@@ -474,6 +478,9 @@ export function temporalMetadata(row,profile) {
   if (profile === "intlCalendarFuture" || profile === "intlCalendarOverride" || intlCalendarChoiceSite(path)) return intlCalendarChoiceMetadata(row,profile);
   if (profile === "intlLunarFieldsTemporal" || intlLunarFieldsTemporalSite(path))
     return intlLunarFieldsTemporalMetadata(row,profile);
+  if (profile === "intlLunarCompareDifference" || intlLunarCompareDifferenceSite(path))
+    return intlLunarCompareMetadata(row,profile);
+  if (profile === "intlLunarCompare" || intlLunarCompareSite(path)) return intlLunarCompareMetadata(row,profile);
   if (profile === "intlDateKind" || intlDateKindSite(path))
     return intlDateKindMetadata(row,profile);
   if (profile === "intlDurationTemporal" || profile === "intlDurationTemporalParts" || intlDurationTemporalSite(path))
@@ -1422,6 +1429,11 @@ if (process.argv[1] === entry) {
         } else if (intlLunarFieldsTemporalSite(row.path)) {
           assert.equal(script.runInContext(ctx,{timeout:3000}),undefined,row.path);
           assert.equal(observeIntlLunarFields(row,script,initialized(row)),27,row.path);
+        } else if (intlLunarCompareDifferenceSite(row.path)) {
+          assert.equal(observeIntlLunarCompareDifference(row,script,()=>initialized(row)),1,row.path);
+        } else if (intlLunarCompareSite(row.path)) {
+          assert.equal(script.runInContext(ctx,{timeout:30000}),undefined,row.path);
+          assert.equal(observeIntlLunarCompare(row,script,initialized(row)),87264,row.path);
         } else if (intlDateKindSite(row.path)) {
           assert.equal(preflightIntlDateKind(ctx,row.path),true,row.path);
           assert.equal(script.runInContext(ctx,{timeout:3000}),undefined,row.path);

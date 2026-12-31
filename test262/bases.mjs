@@ -389,6 +389,7 @@ const groups = {
   ReplayIntlLunarFields: ["IntlLunarFields","IntlLunarFieldsTemporal"],
   ReplayIntlLunarCycle: ["IntlLunarCycle","IntlLunarCycleParts","IntlLunarCycleCount"],
   ReplayIntlLunarMonth: ["IntlLunarMonth"],
+  ReplayIntlLunarCompare: ["IntlLunarCompare","IntlLunarCompareDifference"],
   ReplayIntl: ["IntlBound", "IntlBuiltinHelper", "IntlParent", "IntlBuiltin", "IntlBrand", "IntlGetter", "IntlSurface", "IntlProperty"],
   ReplayTemporalNow: ["TemporalClock", "TemporalRegion", "TemporalOverride", "TemporalZoneWrong", "TemporalZone", "TemporalNow"],
   ReplayTemporalDay: ["TemporalDay"],
