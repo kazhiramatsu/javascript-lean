@@ -2403,6 +2403,7 @@ const groups = {
   ReplayFunctionNameMethod: ["FunctionNameMethod"],
   ReplayFunctionBuiltinPrototype: ["FunctionBuiltinPrototype"],
   ReplayFunctionBuiltinConstruct: ["FunctionBuiltinConstruct"],
+  ReplayFunctionNativeSpellings: ["FunctionNativeSpellings"],
   ReplayDateCopy: ["DateCopy"],
   ReplayDateFieldStop: ["DateFieldStop"],
   ReplayDateFieldLog: ["DateFieldLog"],

@@ -3762,7 +3762,7 @@ def arraysAndModules:
 
 def diagnosticTotals:
   .summary.pending["Proposal difference"] == 165
-  and .summary.pending["Implementation-defined rendering"] == 41
+  and .summary.pending["Implementation-defined rendering"] == 42
   and .summary.pending["Switch completion"] == 2
   and .summary.pending["Global binding"] == 2
   and .summary.pending["Declaration completion"] == 32
@@ -4065,6 +4065,9 @@ def modesAndDiagnostics:
     | ($cases | length) == 1 and all($cases[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "intlLunarCompareDifference")] as $cases
+    | ($cases | length) == 1 and all($cases[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "functionNativeSpellings")] as $cases
     | ($cases | length) == 1 and all($cases[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "intlNumberLimits")] as $cases

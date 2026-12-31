@@ -88,6 +88,7 @@ import { validateAtomicSuspend, observeAtomicSuspend, atomicSuspendProfile } fro
 import { validateAtomicSleep2023, observeAtomicSleep2023 } from "./atomic-sleep2023.mjs";
 import { validateAtomicTimeout2023, observeAtomicTimeout2023 } from "./atomic-timeout2023.mjs";
 import { validateAtomicWatch2023, observeAtomicWatch2023 } from "./atomic-watch2023.mjs";
+import { spellingsProfile, validateSpellings, observeSpellings } from "./function-native-spellings.mjs";
 import { renderingProfile, validateRendering, observeRendering } from "./async-rendering.mjs";
 import { clockProfile, validateClock } from "./import-clock.mjs";
 import { observeTemporal, temporalMetadata } from "./temporal.mjs";
@@ -201,6 +202,7 @@ export const diagnosticTemplates = Object.freeze({
   [proxyOrderProfile]: "ProxyEnumerate",
   [resizeOrderProfile]: "ForInResize",
   [closedProfile]: "ClassPrivateClosedStrict",
+  [spellingsProfile]: "FunctionNativeSpellings",
   [renderingProfile]: "AsyncRendering",
   [clockProfile]: "AsyncDynamicClock",
   temporalWallLimit: "TemporalWallLimit",
@@ -262,6 +264,7 @@ export function diagnosticReason(profile) {
   if (profile === "annexGlobalCompletion" || profile === "annexScriptCompletion") return "Declaration completion";
   if (profile === "blockSwitchResult") return "Switch completion";
   if (profile === closedProfile || iteratorProposalProfiles.has(profile) || immutableSet(profile)) return "Proposal difference";
+  if (profile === spellingsProfile) return "Implementation-defined rendering";
   if ([renderingProfile, regExpCaseRenderingProfile, regExpFactoryRenderingProfile, regExpLiteralRenderingProfile, regExpReplacementRenderingProfile,
     templateDisplayProfile, arrowTemplateProfile, regExpStatementRenderingProfile].includes(profile)) {
     return "Implementation-defined rendering";
@@ -419,6 +422,7 @@ export function validateDiagnostic(row, profile) {
   if (profile === proxyOrderProfile) return validateProxyOrder(row,profile);
   if (profile === resizeOrderProfile) return validateResizeOrder(row,profile);
   if (profile === closedProfile) return validateClosed(row);
+  if (profile === spellingsProfile) return validateSpellings(row,profile);
   if (profile === renderingProfile) return validateRendering(row,profile);
   if (profile === clockProfile) return validateClock(row);
   if (profile === "sineAccuracyDiagnostic") assert.deepEqual(row.features,[],row.path);
@@ -479,6 +483,7 @@ const promiseOrEdition = c =>
   c.profile !== "intlHourDefault" &&
   c.profile !== "intlCivilEra" &&
   c.profile !== "intlLunarCompareDifference" &&
+  c.profile !== spellingsProfile &&
   c.profile !== "intlCatalogEra" &&
   c.profile !== "intlDurationPower" &&
   c.profile !== "intlNumberLimits" &&
@@ -640,6 +645,7 @@ export function observeDiagnosticSelection(all,harness) {
     + observeAnnexScriptCompletion(all.filter(c => c.profile === "annexScriptCompletion"),harness)
     + observeSwitch(all.filter(c => c.profile === "blockSwitchResult"),harness)
     + observeClosed(all.filter(c => c.profile === closedProfile),harness)
+    + observeSpellings(all.filter(c => c.profile === spellingsProfile),harness)
     + observeRendering(all.filter(c => c.profile === renderingProfile),harness)
     + observeRegExpPairEdition(all.filter(c => regExpPairEdition(c.profile)),harness)
     + observeStringEdition(all.filter(c => stringEdition(c.profile)),harness);

@@ -30,6 +30,11 @@
     "sha256": "551d072893e24fb1f02b47e8d7bbdae384a23eda7e04898cd67e1bce0f0ad7d4"
   },
   {
+    "path": "test/staging/sm/Function/function-toString-builtin.js",
+    "profile": "functionNativeSpellings",
+    "sha256": "1a6b48fa652f429a6041b7478862dba3cd35155ce7b63c8c2ec1aee75a1fd652"
+  },
+  {
     "path": "test/built-ins/Function/prototype/toString/bound-function.js",
     "profile": "asyncRendering",
     "sha256": "b5ec76054aacafc24f8d86fa5f10565be3938d94a3903b0b2603791a9b04fd14"
