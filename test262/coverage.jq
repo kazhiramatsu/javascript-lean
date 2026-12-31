@@ -1832,6 +1832,7 @@ def regularExpressionsAndScopes:
   and .profiles.smTypedRelative.files >= 1 and .profiles.smTypedRelative.variants == 2 * .profiles.smTypedRelative.files
   and .profiles.smTypedReverse.files >= 1 and .profiles.smTypedReverse.variants == 2 * .profiles.smTypedReverse.files
   and .profiles.smTypedLocate.files >= 1 and .profiles.smTypedLocate.variants == 2 * .profiles.smTypedLocate.files
+  and .profiles.smTypedSpecies.files >= 1 and .profiles.smTypedSpecies.variants == 2 * .profiles.smTypedSpecies.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files

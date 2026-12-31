@@ -8254,8 +8254,12 @@ const modules = [
   "Test262FunctionBuiltinConstructSurface", "Test262FunctionBuiltinConstructRealm",
   "Test262FunctionBuiltinConstructRead", "Test262FunctionBuiltinConstructRun",
   "Test262FunctionBuiltinConstruct",
+  "Test262SmTypedSpeciesRealm", "Test262SmTypedSpeciesCreate", "Test262SmTypedSpeciesCopy",
+  "Test262SmTypedSpeciesDelivery", "Test262SmTypedSpeciesObserve", "Test262SmTypedSpeciesRead",
+  "Test262SmTypedSpeciesWindow", "Test262SmTypedSpeciesRun", "Test262SmTypedSpecies",
 ];
 const checks = [
+  "Test262SmTypedSpeciesTests",
   "Test262FunctionBuiltinConstructAudit", "Test262FunctionBuiltinConstructOrdinary",
   "Test262FunctionBuiltinConstructWrong", "Test262FunctionBuiltinConstructBoundary",
   "Test262TemporalDurationPeakTests",
@@ -12283,6 +12287,7 @@ const profiles = {
   smTypedRelative: { phase: "positive", hosts: 1, template: "SmTypedRelative", includes: ["sm/non262-TypedArray-shell.js"] },
   smTypedReverse: { phase: "positive", hosts: 1, template: "SmTypedReverse", includes: ["sm/non262-TypedArray-shell.js","deepEqual.js"] },
   smTypedLocate: { phase: "positive", template: "SmTypedLocate", includes: ["sm/non262-TypedArray-shell.js"] },
+  smTypedSpecies: { phase: "positive", template: "SmTypedSpecies", includes: ["sm/non262-TypedArray-shell.js","deepEqual.js"] },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -21959,6 +21964,7 @@ export function selectorFor(kind) {
   if (kind === "smTypedRelative") return "test262/SuggestSmTyped.lean";
   if (kind === "smTypedReverse") return "test262/SuggestSmTyped.lean";
   if (kind === "smTypedLocate") return "test262/SuggestSmTyped.lean";
+  if (kind === "smTypedSpecies") return "test262/SuggestSmTyped.lean";
   if (kind === "smClassEval") return "test262/SuggestSm.lean";
   if (kind === "smClassArrow") return "test262/SuggestSm.lean";
   if (kind === "smClassStash") return "test262/SuggestSm.lean";
