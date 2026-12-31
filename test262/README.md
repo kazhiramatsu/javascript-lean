@@ -1242,6 +1242,8 @@ The [arguments length proof](../lean/Test262ArgumentLengthView.lean) traces rede
 
 The [call argument proof](../lean/Test262FunctionCallVectors.lean) follows the supplied receiver, boxing and the argument vector in sloppy functions, including checks that throw while reading or displaying a value.
 
+The [apply argument proof](../lean/Test262FunctionApplyVectors.lean) connects creation of the argument list to property access, conversion hooks and abrupt completion. The getter group carries the modified prototype and the accumulated log through the third call.
+
 The [legacy Date year model](../lean/ObjectDateLegacyYear.lean) captures the time slot before argument conversion. A successful setYear overwrites a nested setTime. Abrupt conversion preserves its effects. The [year](../lean/Test262AnnexDateYear.lean) and [reentrant setter](../lean/Test262AnnexDateHook.lean) scripts require UTC. The [throwing conversions](../lean/Test262AnnexDateThrow.lean) are independent of the local time zone.
 
 The [legacy Date receiver checks](../lean/Test262AnnexDateBrand.lean) require an internal DateValue slot before any getYear or setYear operation. Each failed call produces a fresh TypeError and leaves the installed methods in place.
