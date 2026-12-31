@@ -57033,5 +57033,8 @@
     "test/built-ins/Temporal/Duration/from/argument-duration-max.js",
     "test/built-ins/Temporal/Duration/prototype/add/argument-duration-max.js",
     "test/built-ins/Temporal/Duration/prototype/subtract/argument-duration-max.js"
+  ],
+  "functionBuiltinConstruct": [
+    "test/staging/sm/Function/builtin-no-construct.js"
   ]
 }
