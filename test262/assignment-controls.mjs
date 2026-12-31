@@ -718,6 +718,7 @@ export function compareAssignments(harness) {
     ["FunctionCallVectors",3,3,"false"],
     ["FunctionApplyVectors",1,1,"false"],
     ["FunctionNameFor",3,3,"eval"],
+    ["FunctionNameBinding",3,3,"eval"],
     ["AnnexAlias",3,3],
     ["AnnexDateYear",7,4],
     ["AnnexDateHook",4,3],

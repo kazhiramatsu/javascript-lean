@@ -56960,5 +56960,12 @@
   ],
   "functionNameFor": [
     "test/staging/sm/Function/function-name-for.js"
+  ],
+  "functionNameBinding": [
+    "test/staging/sm/Function/function-name-binding.js"
+  ],
+  "intlZoneClock": [
+    "test/intl402/DateTimeFormat/prototype/format/offset-timezone-gmt-same.js",
+    "test/intl402/DateTimeFormat/prototype/formatToParts/offset-timezone-correct.js"
   ]
 }

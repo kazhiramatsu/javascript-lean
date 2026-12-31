@@ -30,6 +30,36 @@ example : parse [] = none := by kernel_rfl
 
 end HourCycleExamples
 
+set_option maxRecDepth 10000
+
+namespace IntlDateHelperCases
+open JsProof.Test262.IntlHourCycle
+
+def row (ext keep : Bool) (fields note : String) : String :=
+  let base := "defaultLocale"
+  let tag := base ++ "WithHourCycle"
+  "assertLocale(" ++ (if ext then tag else base) ++ "," ++
+    (if keep then tag else base) ++ ",{" ++ fields ++ "},'" ++ note ++ "');"
+
+def cycle := "hourCycle:'h23',"
+def flag := "hour12:false,"
+
+def check (ext : Bool) (middle other : String) (keep : Bool) : Bool :=
+  let src := row ext false (flag ++ cycle) "both" ++
+    row ext false middle "repeat" ++ row ext false other "repeat" ++ row ext keep "" "none"
+  match lexAll src with
+  | .ok ts => match helperBlock ext "both" "repeat" "repeat" "none" ts with
+    | some [] => true
+    | _ => false
+  | _ => false
+
+example : check false flag cycle false = true := by kernel_rfl
+example : check true flag cycle true = true := by kernel_rfl
+example : check true "" (flag ++ cycle) true = false := by kernel_rfl
+example : check false cycle flag false = false := by kernel_rfl
+example : check true flag cycle false = false := by kernel_rfl
+end IntlDateHelperCases
+
 #print axioms JsProof.Test262.IntlHourCycle.passBoth
 #print axioms JsProof.Test262.IntlHourCycle.verified
 #print axioms JsProof.Objects.Intl.HourCycle.firstFailure
