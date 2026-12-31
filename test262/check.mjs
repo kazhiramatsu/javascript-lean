@@ -8073,8 +8073,11 @@ const modules = [
   "Test262FunctionParameterCutsReason", "Test262FunctionParameterCutsCompile",
   "Test262FunctionParameterCutsTokens", "Test262FunctionParameterCutsRead",
   "Test262FunctionParameterCutsRun", "Test262FunctionParameterCuts",
+  "Test262SmTypedShadowHeap", "Test262SmTypedShadowRoute", "Test262SmTypedShadowTrace",
+  "Test262SmTypedShadowWalk", "Test262SmTypedShadowCopy", "Test262SmTypedShadow",
 ];
 const checks = [
+  "Test262SmTypedShadowTests",
   "Test262FunctionParameterCutsAudit", "Test262FunctionParameterCutsOrdinary",
   "Test262FunctionParameterCutsWrong", "Test262FunctionParameterCutsBoundary",
   "Test262IntlClockAliasTests",
@@ -12040,6 +12043,7 @@ const profiles = {
   smTypedOffset: { phase: "positive", hosts: 1, template: "SmTypedOffset", includes: ["sm/non262-TypedArray-shell.js"] },
   smTypedPoisonBuffer: { phase: "positive", template: "SmTypedPoisonBuffer", includes: ["sm/non262-TypedArray-shell.js"] },
   smTypedTies: { phase: "positive", template: "SmTypedTies" },
+  smTypedShadow: { phase: "positive", hosts: 1, template: "SmTypedShadow" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -21557,6 +21561,7 @@ export function selectorFor(kind) {
   if (kind === "smTypedOffset") return "test262/SuggestSmTyped.lean";
   if (kind === "smTypedPoisonBuffer") return "test262/SuggestSmTyped.lean";
   if (kind === "smTypedTies") return "test262/SuggestSmTyped.lean";
+  if (kind === "smTypedShadow") return "test262/SuggestSmTyped.lean";
   if (kind === "smClassEval") return "test262/SuggestSm.lean";
   if (kind === "smClassArrow") return "test262/SuggestSm.lean";
   if (kind === "smClassStash") return "test262/SuggestSm.lean";

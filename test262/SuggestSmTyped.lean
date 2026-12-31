@@ -23,6 +23,7 @@ import Test262SmTypedSorted
 import Test262SmTypedOffset
 import Test262SmTypedPoisonBuffer
 import Test262SmTypedTies
+import Test262SmTypedShadow
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -205,6 +206,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := SmTypedTies.lex body | none
     let p ← SmTypedTies.parse ts
     guard (SmTypedTies.approved p)
+    return kind
+  | ["smTypedShadow"] => do
+    guard (headerOK header)
+    let .ok ts := SmTypedShadow.lex body | none
+    let p ← SmTypedShadow.parse ts
+    guard (SmTypedShadow.approved p)
     return kind
   | _ => none
 

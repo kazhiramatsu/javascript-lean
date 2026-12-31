@@ -831,6 +831,7 @@ const groups = {
   ReplaySmTypedOffset: ["SmTypedOffset"],
   ReplaySmTypedPoisonBuffer: ["SmTypedPoisonBuffer"],
   ReplaySmTypedTies: ["SmTypedTies"],
+  ReplaySmTypedShadow: ["SmTypedShadow"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],
