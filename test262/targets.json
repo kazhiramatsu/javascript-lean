@@ -56612,5 +56612,146 @@
     "test/built-ins/Temporal/Instant/fromEpochMilliseconds/limits.js",
     "test/built-ins/Temporal/Instant/fromEpochNanoseconds/limits.js",
     "test/built-ins/Temporal/Instant/limits.js"
+  ],
+  "intlNumberResolved": [
+    "test/intl402/NumberFormat/prototype/resolvedOptions/basic.js"
+  ],
+  "smTypedShell": [
+    "test/staging/sm/TypedArray/constructor-not-callable.js",
+    "test/staging/sm/TypedArray/from_surfaces.js"
+  ],
+  "functionComputedName": [
+    "test/staging/sm/Function/function-name-computed-01.js",
+    "test/staging/sm/Function/function-name-computed-02.js"
+  ],
+  "intlRelativeResult": [
+    "test/intl402/RelativeTimeFormat/prototype/formatToParts/result-type.js"
+  ],
+  "argumentLoopEdit": [
+    "test/staging/sm/Function/arguments-extra-property.js"
+  ],
+  "temporalReplica": [
+    "test/built-ins/Temporal/Instant/from/argument-instant.js",
+    "test/built-ins/Temporal/ZonedDateTime/from/argument-zoneddatetime.js"
+  ],
+  "temporalReplicaHelper": [
+    "test/built-ins/Temporal/PlainDate/from/argument-plaindate.js",
+    "test/built-ins/Temporal/PlainDateTime/from/argument-plaindatetime.js",
+    "test/built-ins/Temporal/PlainMonthDay/from/argument-plainmonthday.js",
+    "test/built-ins/Temporal/PlainTime/from/argument-plaintime.js",
+    "test/built-ins/Temporal/PlainYearMonth/from/argument-plainyearmonth.js"
+  ],
+  "smTypedEntry": [
+    "test/staging/sm/TypedArray/bug1526838.js",
+    "test/staging/sm/TypedArray/constructor-iterator-primitive.js"
+  ],
+  "argumentParamShadow": [
+    "test/staging/sm/Function/arguments-parameter-shadowing.js"
+  ],
+  "smTypedEmpty": [
+    "test/staging/sm/TypedArray/constructor-non-detached.js"
+  ],
+  "argumentOwnAttributes": [
+    "test/staging/sm/Function/arguments-property-attributes.js"
+  ],
+  "temporalFactoryDefaults": [
+    "test/built-ins/Temporal/ZonedDateTime/from/overflow-undefined.js"
+  ],
+  "temporalFactoryDefaultsHelper": [
+    "test/built-ins/Temporal/PlainDate/from/overflow-undefined.js",
+    "test/built-ins/Temporal/PlainDateTime/from/overflow-undefined.js",
+    "test/built-ins/Temporal/PlainMonthDay/from/overflow-undefined.js",
+    "test/built-ins/Temporal/PlainTime/from/overflow-undefined.js",
+    "test/built-ins/Temporal/PlainYearMonth/from/overflow-undefined.js"
+  ],
+  "intlDayPeriod": [
+    "test/intl402/DateTimeFormat/prototype/format/dayPeriod-long-en.js",
+    "test/intl402/DateTimeFormat/prototype/format/dayPeriod-narrow-en.js",
+    "test/intl402/DateTimeFormat/prototype/format/dayPeriod-short-en.js",
+    "test/intl402/DateTimeFormat/prototype/formatToParts/dayPeriod-long-en.js",
+    "test/intl402/DateTimeFormat/prototype/formatToParts/dayPeriod-narrow-en.js",
+    "test/intl402/DateTimeFormat/prototype/formatToParts/dayPeriod-short-en.js"
+  ],
+  "smTypedAccessor": [
+    "test/staging/sm/TypedArray/getter-name.js"
+  ],
+  "smTypedAccessorRealm": [
+    "test/staging/sm/TypedArray/toStringTag-cross-compartment.js"
+  ],
+  "temporalEarlyFields": [
+    "test/built-ins/Temporal/PlainDate/from/negative-month-or-day.js",
+    "test/built-ins/Temporal/PlainDateTime/from/negative-month-or-day.js",
+    "test/built-ins/Temporal/PlainMonthDay/from/negative-month-or-day.js",
+    "test/built-ins/Temporal/PlainYearMonth/from/negative-month.js",
+    "test/built-ins/Temporal/ZonedDateTime/from/negative-month-or-day.js"
+  ],
+  "intlSubsecond": [
+    "test/intl402/DateTimeFormat/prototype/format/fractionalSecondDigits.js",
+    "test/intl402/DateTimeFormat/prototype/formatToParts/fractionalSecondDigits.js"
+  ],
+  "argumentIsolation": [
+    "test/staging/sm/Function/strict-arguments.js"
+  ],
+  "smTypedOwn": [
+    "test/staging/sm/TypedArray/prototype-constructor-identity.js"
+  ],
+  "intlSubsecondRange": [
+    "test/intl402/DateTimeFormat/prototype/formatRange/fractionalSecondDigits.js",
+    "test/intl402/DateTimeFormat/prototype/formatRangeToParts/fractionalSecondDigits.js"
+  ],
+  "smTypedClone": [
+    "test/staging/sm/TypedArray/constructor-ArrayBuffer-species.js"
+  ],
+  "smTypedForeign": [
+    "test/staging/sm/TypedArray/constructor-typedarray-species-other-global.js"
+  ],
+  "argumentIteratorFrames": [
+    "test/staging/sm/Function/arguments-iterator.js"
+  ],
+  "temporalRelativeShape": [
+    "test/built-ins/Temporal/Duration/compare/relativeto-propertybag-invalid.js",
+    "test/built-ins/Temporal/Duration/prototype/round/relativeto-number.js",
+    "test/built-ins/Temporal/Duration/prototype/round/relativeto-required-properties.js",
+    "test/built-ins/Temporal/Duration/prototype/total/relativeto-must-have-required-properties.js",
+    "test/built-ins/Temporal/Duration/prototype/total/relativeto-number.js"
+  ],
+  "argumentCallee": [
+    "test/staging/sm/Function/arguments-caller-callee.js"
+  ],
+  "argumentPoisonMetadata": [
+    "test/staging/sm/Function/throw-type-error.js"
+  ],
+  "smTypedWrap": [
+    "test/staging/sm/TypedArray/constructor-ArrayBuffer-species-wrap.js"
+  ],
+  "temporalRelativeCalendar": [
+    "test/built-ins/Temporal/Duration/prototype/round/relativeto-propertybag-calendar-wrong-type.js",
+    "test/built-ins/Temporal/Duration/prototype/total/relativeto-propertybag-calendar-wrong-type.js"
+  ],
+  "functionSpreadPrimitive": [
+    "test/staging/sm/Function/spread-iterator-primitive.js"
+  ],
+  "intlTemporalEra": [
+    "test/intl402/DateTimeFormat/prototype/formatRangeToParts/temporal-objects-format-with-era.js",
+    "test/intl402/DateTimeFormat/prototype/formatToParts/temporal-objects-format-with-era.js"
+  ],
+  "functionFinallyReturn": [
+    "test/staging/sm/Function/return-finally.js"
+  ],
+  "smTypedAcross": [
+    "test/staging/sm/TypedArray/Tconstructor-fromTypedArray-byteLength.js"
+  ],
+  "intlTemporalOverlap": [
+    "test/intl402/DateTimeFormat/prototype/format/temporal-objects-not-overlapping-options.js",
+    "test/intl402/DateTimeFormat/prototype/formatRange/temporal-objects-not-overlapping-options.js",
+    "test/intl402/DateTimeFormat/prototype/formatRangeToParts/temporal-objects-not-overlapping-options.js",
+    "test/intl402/DateTimeFormat/prototype/formatToParts/temporal-objects-not-overlapping-options.js"
+  ],
+  "temporalRelativeType": [
+    "test/built-ins/Temporal/Duration/prototype/round/relativeto-wrong-type.js",
+    "test/built-ins/Temporal/Duration/prototype/total/relativeto-wrong-type.js"
+  ],
+  "functionRestNames": [
+    "test/staging/sm/Function/rest-parameter-names.js"
   ]
 }

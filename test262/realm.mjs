@@ -29,8 +29,8 @@ function factory(ctx, count, register) {
   return { host, check: () => assert.equal(constructors.size, count + 1, "missing factory realm") };
 }
 
-export function factoryHost(ctx, count) {
-  const { host, check } = factory(ctx, count);
+export function factoryHost(ctx, count, register) {
+  const { host, check } = factory(ctx, count, register);
   Object.defineProperty(ctx, "$262", { value: host });
   return check;
 }
