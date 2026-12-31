@@ -7731,8 +7731,16 @@ const modules = [
   "Test262TemporalInstantInputNumeric", "Test262TemporalInstantInputRead",
   "Test262TemporalInstantInputEffect", "Test262TemporalInstantInputRun",
   "Test262TemporalInstantInput",
+  "Test262SmTypedSetGate", "Test262SmTypedSetRun", "Test262SmTypedSetOffset", "Test262SmTypedSet",
+  "Test262FunctionStorage", "Test262FunctionScriptLengthSyntax", "Test262FunctionScriptLengthLoad",
+  "Test262FunctionScriptLengthState", "Test262FunctionScriptLengthTest",
+  "Test262FunctionScriptLengthStep", "Test262FunctionScriptLengthTokens",
+  "Test262FunctionScriptLengthRead", "Test262FunctionScriptLengthRun", "Test262FunctionScriptLength",
 ];
 const checks = [
+  "Test262FunctionScriptLengthAudit", "Test262FunctionScriptLengthOrdinary",
+  "Test262FunctionScriptLengthWrong", "Test262FunctionScriptLengthBoundary",
+  "Test262SmTypedSetTests",
   "Test262TemporalInstantInputTests",
   "Test262FunctionBuiltinLengthAudit", "Test262FunctionBuiltinLengthOrdinary",
   "Test262FunctionBuiltinLengthWrong", "Test262FunctionBuiltinLengthBoundary",
@@ -11573,6 +11581,8 @@ const profiles = {
   smTypedCoerce: { phase: "positive", template: "SmTypedCoerce" },
   smTypedFill: { phase: "positive", template: "SmTypedFill", includes: ["detachArrayBuffer.js"] },
   smTypedReplace: { phase: "positive", template: "SmTypedReplace", includes: ["detachArrayBuffer.js"] },
+  smTypedSet: { phase: "positive", template: "SmTypedSet" },
+  smTypedSetDetach: { phase: "positive", template: "SmTypedSetDetach", includes: ["detachArrayBuffer.js"] },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -13345,6 +13355,7 @@ const profiles = {
   dateJSONSequence: { phase: "positive", template: "DateJSONSequence" },
   functionProtoFields: { phase: "positive", template: "FunctionProtoFields", includes: ["propertyHelper.js"] },
   functionBuiltinLength: { phase: "positive", template: "FunctionBuiltinLength" },
+  functionScriptLength: { phase: "positive", template: "FunctionScriptLength" },
   dateCopy: { phase: "positive", template: "DateCopy" },
   dateFieldStop: { phase: "positive", template: "DateFieldStop" },
   dateFieldLog: { phase: "positive", template: "DateFieldLog" },
@@ -15753,6 +15764,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/staging/sm/Function/configurable-length.js","functionScriptLength"],
   ["test/staging/sm/Function/configurable-length-builtins.js","functionBuiltinLength"],
   ["test/staging/sm/Function/Function-prototype.js","functionProtoFields"],
   ["test/staging/sm/Date/toJSON-01.js","dateJSONSequence"],
@@ -16710,6 +16722,7 @@ export function route(row, profile) {
     if (profile === "dateJSONSequence") assert.deepEqual(row.features,[],row.path);
     if (profile === "functionProtoFields") assert.deepEqual(row.features,[],row.path);
     if (profile === "functionBuiltinLength") assert.deepEqual(row.features,[],row.path);
+    if (profile === "functionScriptLength") assert.deepEqual(row.features,[],row.path);
     if (profile === "proxyForward") assert.deepEqual(row.features,
       row.path.includes("/construct/trap-") ? ["Proxy","Reflect","Reflect.construct"] : ["Proxy"],row.path);
     if (["dateCoercion","dateArgumentLog","dateArgumentThrow","dateArgumentObject","dateArgumentBypass"].includes(profile))
@@ -16778,7 +16791,7 @@ export function route(row, profile) {
         ? [] : profile === "regExpForeignStatic" && row.path.includes("/escape/") ? ["RegExp.escape","cross-realm"] : patternFeatures.get(profile);
       assert.deepEqual(row.features,features,row.path);
       assert.deepEqual(row.modes,["sloppy","strict"],row.path);
-    } else if (profile === "functionBuiltinLength" || profile === "stringReplaceThis" || profile === "yieldWith") {
+    } else if (profile === "functionBuiltinLength" || profile === "functionScriptLength" || profile === "stringReplaceThis" || profile === "yieldWith") {
       assert.deepEqual(row.flags,["noStrict"],row.path);
       assert.deepEqual(row.modes,["sloppy"],row.path);
     } else if (profile === "descriptorSymbol") {
@@ -17973,7 +17986,7 @@ export function observe({ row, source, profile }, harness) {
     ["typedRangeDetach"].includes(profile) ||
     ["typedJoinDetach"].includes(profile) ||
     profile === "typedSearchDetach" || profile === "typedSetDetach";
-  const singleDetach = profile === "atomicWaitReceiverDetach" || profile === "smTypedDetach";
+  const singleDetach = profile === "smTypedSetDetach" || profile === "atomicWaitReceiverDetach" || profile === "smTypedDetach";
   const needsDetach = profile === "smTypedReplace" || profile === "smTypedFill" || profile === "uint8GuardDetach" || profile === "bufferAttemptDetach" || profile === "bufferSlotsDetach" || detachTyped || singleDetach || profile === "dataViewDetach" || profile === "dataViewConstructDetach" ||
     profile === "dataViewHelpersDetach" || profile === "typedArrayDetach" ||
     profile === "typedArrayIndexDetach" || profile === "typedArrayOrdinaryDetach" ||
@@ -20843,6 +20856,7 @@ export function selectorFor(kind) {
   if (kind === "smTypedCoerce") return "test262/SuggestSm.lean";
   if (kind === "smTypedFill") return "test262/SuggestSm.lean";
   if (kind === "smTypedReplace") return "test262/SuggestSm.lean";
+  if (kind === "smTypedSet" || kind === "smTypedSetDetach") return "test262/SuggestSm.lean";
   if (kind === "smClassEval") return "test262/SuggestSm.lean";
   if (kind === "smClassArrow") return "test262/SuggestSm.lean";
   if (kind === "smClassStash") return "test262/SuggestSm.lean";

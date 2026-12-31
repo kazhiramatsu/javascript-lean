@@ -56578,5 +56578,14 @@
     "test/built-ins/Temporal/Instant/fromEpochNanoseconds/argument.js",
     "test/built-ins/Temporal/Instant/fromEpochNanoseconds/basic.js",
     "test/built-ins/Temporal/Instant/large-bigint.js"
+  ],
+  "smTypedSet": [
+    "test/staging/sm/TypedArray/set-negative-offset.js"
+  ],
+  "smTypedSetDetach": [
+    "test/staging/sm/TypedArray/set-detached-bigint.js"
+  ],
+  "functionScriptLength": [
+    "test/staging/sm/Function/configurable-length.js"
   ]
 }
