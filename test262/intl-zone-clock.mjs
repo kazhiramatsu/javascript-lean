@@ -83,13 +83,15 @@ export function observeIntlZoneClock(row,script,ctx) {
   const fp=ctx.Intl.DateTimeFormat.prototype;
   const undo=[],seen=new Set(),queue=[];
   const hook=(obj,k,h)=>hookNumberUnit(undo,obj,k,h,path);
-  let date,entries,active,fmt,received,previous;
+  const formatters=[];
+  let date,entries,active,received,previous;
   let entered=0,started=0,calls=0,filters=0,reads=0,checked=0;
   function format(fn,self,args) {
-    assert.equal(self,fmt,path);
+    assert.equal(self,formatters[calls],path);
     assert.equal(args.length,1,path);
     assert.equal(args[0],date,path);
-    assert.equal(started,calls+1,path);
+    assert.equal(started,entered*(pair?2:1),path);
+    if (pair) assert.equal(reads,calls+1,path);
     const {zone,expected,other,render}=active;
     const value=Reflect.apply(fn,self,args);
     if(pair) {
@@ -165,14 +167,17 @@ export function observeIntlZoneClock(row,script,ctx) {
       assert.equal(target,ctx.Intl.DateTimeFormat,path);
       assert.equal(args.length,2,path);
       assert.equal(args[0],"en",path);
-      assert.equal(calls,started,path);
+      // The named-zone case constructs both formatters before the first read.
+      assert.equal(calls,(entered-1)*(pair?2:1),path);
+      assert.ok(started<entered*(pair?2:1),path);
       const second=pair&&started%2===1;
       const key=second?active.other:active.zone;
       const audit=checkedDateOptions(ctx,path,args[1],style(key,pair));
-      fmt=Reflect.construct(fn,["en",audit.proxy],target);
+      const fmt=Reflect.construct(fn,["en",audit.proxy],target);
       audit.at(dateOptionKeys.length);
       assert.ok(!seen.has(fmt),path);
       seen.add(fmt);
+      formatters.push(fmt);
       resolved(path,fmt,second?key:active.local,pair);
       started++;
       return fmt;
@@ -180,7 +185,8 @@ export function observeIntlZoneClock(row,script,ctx) {
     if(pair) {
       const d=Object.getOwnPropertyDescriptor(fp,"format");
       const get=new Proxy(d.get,{apply(fn,self,args) {
-        assert.equal(self,fmt,path);
+        assert.equal(self,formatters[calls],path);
+        assert.equal(reads,calls,path);
         assert.equal(args.length,0,path);
         reads++;
         return new Proxy(Reflect.apply(fn,self,args),{apply:format});
