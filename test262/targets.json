@@ -57018,5 +57018,8 @@
   ],
   "functionNameMethod": [
     "test/staging/sm/Function/function-name-method.js"
+  ],
+  "intlLunarMonth": [
+    "test/intl402/DateTimeFormat/prototype/formatToParts/lunisolar-leap-months.js"
   ]
 }

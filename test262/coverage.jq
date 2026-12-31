@@ -2268,6 +2268,7 @@ def functionsAndEnvironments:
   and .profiles.intlLunarCycle.files >= 1 and .profiles.intlLunarCycle.variants == 2 * .profiles.intlLunarCycle.files
   and .profiles.intlLunarCycleParts.files >= 1 and .profiles.intlLunarCycleParts.variants == 2 * .profiles.intlLunarCycleParts.files
   and .profiles.intlLunarCycleCount.files >= 1 and .profiles.intlLunarCycleCount.variants == 2 * .profiles.intlLunarCycleCount.files
+  and .profiles.intlLunarMonth.files >= 1 and .profiles.intlLunarMonth.variants == 2 * .profiles.intlLunarMonth.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files
