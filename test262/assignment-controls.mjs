@@ -723,6 +723,7 @@ export function compareAssignments(harness) {
     ["FunctionNameProperty",3,3,"eval"],
     ["FunctionNameMethod",3,3,"eval"],
     ["FunctionBuiltinPrototype",2,4,"nativeErrors"],
+    ["FunctionBuiltinConstruct",2,3,"nativeErrors"],
     ["AnnexAlias",3,3],
     ["AnnexDateYear",7,4],
     ["AnnexDateHook",4,3],

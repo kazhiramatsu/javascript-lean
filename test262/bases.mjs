@@ -2400,6 +2400,7 @@ const groups = {
   ReplayFunctionNameProperty: ["FunctionNameProperty"],
   ReplayFunctionNameMethod: ["FunctionNameMethod"],
   ReplayFunctionBuiltinPrototype: ["FunctionBuiltinPrototype"],
+  ReplayFunctionBuiltinConstruct: ["FunctionBuiltinConstruct"],
   ReplayDateCopy: ["DateCopy"],
   ReplayDateFieldStop: ["DateFieldStop"],
   ReplayDateFieldLog: ["DateFieldLog"],

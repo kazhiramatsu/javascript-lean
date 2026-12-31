@@ -8249,8 +8249,15 @@ const modules = [
   "Test262TemporalDurationPeakVisit", "Test262TemporalDurationPeakLoop",
   "Test262TemporalDurationPeakRun", "Test262TemporalDurationPeakLex",
   "Test262TemporalDurationPeakRead", "Test262TemporalDurationPeak",
+  "Test262FunctionBuiltinConstructCatalog", "Test262FunctionBuiltinConstructNew",
+  "Test262FunctionBuiltinConstructSkip", "Test262FunctionBuiltinConstructSlot",
+  "Test262FunctionBuiltinConstructSurface", "Test262FunctionBuiltinConstructRealm",
+  "Test262FunctionBuiltinConstructRead", "Test262FunctionBuiltinConstructRun",
+  "Test262FunctionBuiltinConstruct",
 ];
 const checks = [
+  "Test262FunctionBuiltinConstructAudit", "Test262FunctionBuiltinConstructOrdinary",
+  "Test262FunctionBuiltinConstructWrong", "Test262FunctionBuiltinConstructBoundary",
   "Test262TemporalDurationPeakTests",
   "Test262FunctionBuiltinPrototypeAudit", "Test262FunctionBuiltinPrototypeOrdinary",
   "Test262FunctionBuiltinPrototypeWrong", "Test262FunctionBuiltinPrototypeBoundary",
@@ -14143,6 +14150,7 @@ const profiles = {
   functionNameProperty: { phase: "positive", template: "FunctionNameProperty" },
   functionNameMethod: { phase: "positive", template: "FunctionNameMethod" },
   functionBuiltinPrototype: { phase: "positive", template: "FunctionBuiltinPrototype", includes: ["nativeErrors.js"] },
+  functionBuiltinConstruct: { phase: "positive", template: "FunctionBuiltinConstruct", includes: ["nativeErrors.js"] },
   dateCopy: { phase: "positive", template: "DateCopy" },
   dateFieldStop: { phase: "positive", template: "DateFieldStop" },
   dateFieldLog: { phase: "positive", template: "DateFieldLog" },
@@ -21897,6 +21905,7 @@ export function selectorFor(kind) {
   if (kind === "functionNameProperty") return "test262/SuggestIntegrity.lean";
   if (kind === "functionNameMethod") return "test262/SuggestIntegrity.lean";
   if (kind === "functionBuiltinPrototype") return "test262/SuggestIntegrity.lean";
+  if (kind === "functionBuiltinConstruct") return "test262/SuggestIntegrity.lean";
   if (kind === "argumentIsolation") return "test262/SuggestIntegrity.lean";
   if (kind === "argumentIteratorFrames") return "test262/SuggestIntegrity.lean";
   if (kind === "functionRestNames") return "test262/SuggestIntegrity.lean";

@@ -1261,6 +1261,8 @@ The [method name proof](../lean/Test262FunctionNameMethod.lean) follows computed
 
 The [built-in prototype checks](../lean/Test262FunctionBuiltinPrototype.lean) walk the global functions, native errors, constructors and Math functions. The harness and the runtime inventory are checked before comparing every prototype.
 
+The [built-in construction checks](../lean/Test262FunctionBuiltinConstruct.lean) select own function properties after skipping the named exclusions. Each attempt to construct a non-constructor must throw a fresh TypeError. The host inventory includes Node’s `Error.captureStackTrace`.
+
 The [legacy Date year model](../lean/ObjectDateLegacyYear.lean) captures the time slot before argument conversion. A successful setYear overwrites a nested setTime. Abrupt conversion preserves its effects. The [year](../lean/Test262AnnexDateYear.lean) and [reentrant setter](../lean/Test262AnnexDateHook.lean) scripts require UTC. The [throwing conversions](../lean/Test262AnnexDateThrow.lean) are independent of the local time zone.
 
 The [legacy Date receiver checks](../lean/Test262AnnexDateBrand.lean) require an internal DateValue slot before any getYear or setYear operation. Each failed call produces a fresh TypeError and leaves the installed methods in place.
