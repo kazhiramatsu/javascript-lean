@@ -37,6 +37,7 @@ import Test262IntlInertKeys
 import Test262IntlPrecisionParts
 import Test262IntlNumberSpan
 import Test262IntlNumberRebuild
+import Test262IntlNumberResolved
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -407,6 +408,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlNumberRebuild.lexAll body | none
     let xs ← IntlNumberRebuild.parse ts
     guard (IntlNumberRebuild.verify xs)
+    return kind
+  | ["intlNumberResolved"] => do
+    guard (headerOK header)
+    let .ok ts := IntlNumberResolved.lexAll body | none
+    let xs ← IntlNumberResolved.parse ts
+    guard (IntlNumberResolved.verify xs)
     return kind
   | ["intlLocaleLegacy"] => do
     guard (headerOK header)

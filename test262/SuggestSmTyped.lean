@@ -6,6 +6,7 @@ import Test262SmTypedFill
 import Test262SmTypedReplace
 import Test262SmTypedSet
 import Test262SmTypedPoison
+import Test262SmTypedShell
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -70,6 +71,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := SmTypedPoison.lex body | none
     let p ← SmTypedPoison.parse ts
     guard (SmTypedPoison.approved p)
+    return kind
+  | ["smTypedShell"] => do
+    guard (headerOK header)
+    let .ok ts := SmTypedShell.lex body | none
+    let p ← SmTypedShell.parse ts
+    guard (SmTypedShell.approved p)
     return kind
   | _ => none
 
