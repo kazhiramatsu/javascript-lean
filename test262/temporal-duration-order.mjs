@@ -36,9 +36,12 @@ export function durationOrderSite(path) {
 // Revisit the same values by identity. Rejected pairs must raise a distinct
 // local RangeError on every call, including the explicit undefined case.
 export function observeDurationOrder({path},script,ctx) {
-  const {D,H,R} = relativeEnvironment(ctx);
-  const {plan:[inputs,steps]} = durationOrderSite(path);
-  const refs = new Map(), errors = new Set();
+  return observeOrder(path,script,ctx,durationOrderSite(path).plan);
+}
+
+export function observeOrder(path,script,ctx,[inputs,steps]) {
+  const {D,H,R,P,O} = relativeEnvironment(ctx);
+  const refs = new Map(), errors = new Set(), dates = new Map(), bags = new Set();
   let index = 0, enabled = false, observed = false;
   function inspect(id,obj) {
     assert.equal(Object.getPrototypeOf(obj),D.prototype,path);
@@ -56,7 +59,26 @@ export function observeDurationOrder({path},script,ctx) {
     const [left,right,result,,explicit] = steps[index];
     assert.equal(enabled,result === null,path);
     assert.equal(args.length,explicit ? 3 : 2,path);
-    assert.equal(args[2],undefined,path);
+    const reads = [], passed = [...args];
+    if (typeof explicit === "string") {
+      const opts = args[2];
+      assert.equal(Object.getPrototypeOf(opts),O,path);
+      assert.ok(!bags.has(opts),path);
+      bags.add(opts);
+      assert.deepEqual(Reflect.ownKeys(opts),["relativeTo"],path);
+      const date = opts.relativeTo;
+      assert.equal(Object.getPrototypeOf(date),P.prototype,path);
+      assert.equal(date.toString(),explicit,path);
+      assert.equal(date.calendarId,"iso8601",path);
+      if (dates.has(explicit)) assert.equal(dates.get(explicit),date,path);
+      dates.set(explicit,date);
+      passed[2] = new Proxy(opts,{get(obj,key,receiver) {
+        reads.push(key);
+        return Reflect.get(obj,key,receiver);
+      }});
+    } else {
+      assert.equal(args[2],undefined,path);
+    }
     inspect(left,args[0]);
     inspect(right,args[1]);
     if (enabled) {
@@ -71,7 +93,8 @@ export function observeDurationOrder({path},script,ctx) {
       }
       assert.fail(path+" compared distinct calendar records without relativeTo");
     }
-    const n = Reflect.apply(fn,self,args);
+    const n = Reflect.apply(fn,self,passed);
+    assert.deepEqual(reads,typeof explicit === "string" ? ["relativeTo"] : [],path);
     assert.equal(n,result,path);
     observed = true;
     return n;
@@ -101,6 +124,7 @@ export function observeDurationOrder({path},script,ctx) {
   assert.equal(script.runInContext(ctx,{timeout:2000}),undefined,path);
   assert.equal(index,steps.length,path);
   assert.equal(refs.size,inputs.length,path);
+  assert.equal(bags.size,steps.filter(step=>typeof step[4] === "string").length,path);
   assert.equal(errors.size,steps.filter(([,,v])=>v === null).length,path);
   for (const [id,value] of refs) inspect(id,value);
 }

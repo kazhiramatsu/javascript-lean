@@ -56786,5 +56786,11 @@
   ],
   "functionMembership": [
     "test/staging/sm/Function/has-instance.js"
+  ],
+  "temporalCalendarOrder": [
+    "test/built-ins/Temporal/Duration/compare/basic.js",
+    "test/built-ins/Temporal/Duration/compare/calendar-possibly-required.js",
+    "test/built-ins/Temporal/Duration/compare/relativeto-month.js",
+    "test/built-ins/Temporal/Duration/compare/relativeto-year.js"
   ]
 }
