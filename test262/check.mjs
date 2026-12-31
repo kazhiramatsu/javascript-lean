@@ -8066,8 +8066,18 @@ const modules = [
   "ObjectIntlNamedZoneOptions", "ObjectIntlNamedZonePremises", "ObjectIntlNamedZoneProjection",
   "ObjectIntlNamedZoneCounter", "ObjectIntlNamedZoneLoop", "Test262IntlNamedZoneRows",
   "Test262IntlNamedZoneRead", "Test262IntlNamedZoneRun", "Test262IntlNamedZone",
+  "ObjectIntlClockAliasChoice", "ObjectIntlClockAliasSpread", "ObjectIntlClockAliasCompare",
+  "Test262IntlClockAliasRead", "Test262IntlClockAlias",
+  "Test262FunctionParameterCutsSpread", "Test262FunctionParameterCutsAssemble",
+  "Test262FunctionParameterCutsGrammar", "Test262FunctionParameterCutsParameters",
+  "Test262FunctionParameterCutsReason", "Test262FunctionParameterCutsCompile",
+  "Test262FunctionParameterCutsTokens", "Test262FunctionParameterCutsRead",
+  "Test262FunctionParameterCutsRun", "Test262FunctionParameterCuts",
 ];
 const checks = [
+  "Test262FunctionParameterCutsAudit", "Test262FunctionParameterCutsOrdinary",
+  "Test262FunctionParameterCutsWrong", "Test262FunctionParameterCutsBoundary",
+  "Test262IntlClockAliasTests",
   "Test262IntlNamedZoneTests",
   "Test262FunctionEvalWithParamAudit", "Test262FunctionEvalWithParamOrdinary",
   "Test262FunctionEvalWithParamWrong", "Test262FunctionEvalWithParamBoundary",
@@ -13855,6 +13865,7 @@ const profiles = {
   functionBodyConversion: { phase: "positive", template: "FunctionBodyConversion", includes: ["sm/assertThrowsValue.js"] },
   functionAnonymousBinding: { phase: "positive", template: "FunctionAnonymousBinding" },
   functionEvalWithParam: { phase: "positive", template: "FunctionEvalWithParam" },
+  functionParameterCuts: { phase: "positive", template: "FunctionParameterCuts" },
   dateCopy: { phase: "positive", template: "DateCopy" },
   dateFieldStop: { phase: "positive", template: "DateFieldStop" },
   dateFieldLog: { phase: "positive", template: "DateFieldLog" },
@@ -21500,6 +21511,7 @@ export function selectorFor(kind) {
   if (kind === "functionProxyThrow" || kind === "functionProxyThrowRealm") return "test262/SuggestSm.lean";
   if (kind === "functionAnonymousBinding") return "test262/SuggestIntegrity.lean";
   if (kind === "functionEvalWithParam") return "test262/SuggestIntegrity.lean";
+  if (kind === "functionParameterCuts") return "test262/SuggestIntegrity.lean";
   if (kind === "argumentIsolation") return "test262/SuggestIntegrity.lean";
   if (kind === "argumentIteratorFrames") return "test262/SuggestIntegrity.lean";
   if (kind === "functionRestNames") return "test262/SuggestIntegrity.lean";

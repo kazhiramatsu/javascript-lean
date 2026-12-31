@@ -56853,5 +56853,8 @@
   "intlNamedZone": [
     "test/intl402/DateTimeFormat/timezone-invalid.js",
     "test/intl402/DateTimeFormat/timezone-utc.js"
+  ],
+  "functionParameterCuts": [
+    "test/staging/sm/Function/invalid-parameter-list.js"
   ]
 }

@@ -218,11 +218,11 @@ export function observeIntlNamedZoneFailure(row,script,fresh) {
   return 1;
 }
 
-export function observeZoneFailure(row,source,harness) {
+export function observeZoneFailure(row,source,harness,observe=observeIntlNamedZoneFailure) {
   let seen=0;
   for(const mode of row.modes) {
     const script=new Script((mode==="strict"?'"use strict";\n':"")+source,{filename:row.path});
-    seen+=observeIntlNamedZoneFailure(row,script,()=>{
+    seen+=observe(row,script,()=>{
       const ctx=scriptContext({codeGeneration:{strings:false,wasm:false}});
       for(const file of row.harness)
         new Script(harness.get(file),{filename:"harness/"+file}).runInContext(ctx,{timeout:1000});
