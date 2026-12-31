@@ -153,6 +153,7 @@ import { replicaSite, observeReplica } from "./temporal-replica.mjs";
 import { factoryDefaultsSite, observeFactoryDefaults } from "./temporal-factory-defaults.mjs";
 import { wallLimitSite, observeWallLimit } from "./temporal-wall-limit.mjs";
 import { earlyFieldsSite, observeEarlyFields } from "./temporal-early-fields.mjs";
+import { relativeShapeSite, observeRelativeShape } from "./temporal-relative-shape.mjs";
 import { precisionSite, observePrecision } from "./temporal-precision.mjs";
 import { durationOperandSite, observeDurationOperand } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite, observeFractionalFields } from "./temporal-fractional-fields.mjs";
@@ -332,6 +333,7 @@ const profiles = {
   temporalFactoryDefaults: [],
   temporalFactoryDefaultsHelper: ["temporalHelpers.js"],
   temporalEarlyFields: [],
+  temporalRelativeShape: [],
   temporalPrecision: [],
   temporalPrecisionHelper: ["temporalHelpers.js"],
   temporalPrecisionCompare: ["compareArray.js","temporalHelpers.js"],
@@ -864,6 +866,10 @@ export function temporalMetadata(row,profile) {
     assert.deepEqual(row.features,site.features,path);
   } else if (earlyFieldsSite(path) || profile === "temporalEarlyFields") {
     const site = earlyFieldsSite(path);
+    assert.equal(site?.profile,profile,path);
+    assert.deepEqual(row.features,site.features,path);
+  } else if (relativeShapeSite(path) || profile === "temporalRelativeShape") {
+    const site = relativeShapeSite(path);
     assert.equal(site?.profile,profile,path);
     assert.deepEqual(row.features,site.features,path);
   } else if (precisionSite(path) || profile === "temporalPrecisionCompare" || profile === "temporalPrecision" || profile === "temporalPrecisionHelper") {
@@ -1421,6 +1427,7 @@ if (process.argv[1] === entry) {
           if (item.profile === "temporalFactoryDefaults" || item.profile === "temporalFactoryDefaultsHelper") observeFactoryDefaults(row,script,initialized(row));
           if (item.profile === "temporalWallLimit") observeWallLimit(row,script,initialized(row));
           if (item.profile === "temporalEarlyFields") observeEarlyFields(row,script,initialized(row));
+          if (item.profile === "temporalRelativeShape") observeRelativeShape(row,script,initialized(row));
           if (item.profile === "temporalUnitOrder") observeUnitOrder(row,script,initialized(row));
           if (["temporalPrecision","temporalPrecisionHelper","temporalPrecisionCompare"].includes(item.profile))
             observePrecision(row,script,initialized(row));

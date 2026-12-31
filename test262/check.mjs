@@ -194,6 +194,7 @@ import { instantBoundsSite } from "./temporal-instant-bounds.mjs";
 import { replicaSite } from "./temporal-replica.mjs";
 import { factoryDefaultsSite } from "./temporal-factory-defaults.mjs";
 import { earlyFieldsSite } from "./temporal-early-fields.mjs";
+import { relativeShapeSite } from "./temporal-relative-shape.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -7843,8 +7844,32 @@ const modules = [
   "Test262TemporalWallLimitSyntax", "Test262TemporalWallLimitRead",
   "Test262TemporalWallLimitBranch", "Test262TemporalWallLimitRelative",
   "Test262TemporalWallLimitFactory", "Test262TemporalWallLimitRun", "Test262TemporalWallLimit",
+  "Test262SmTypedForeignRead", "Test262SmTypedForeignRealm", "Test262SmTypedForeignShield",
+  "Test262SmTypedForeignRows", "Test262SmTypedForeign",
+  "Test262ArgumentIteratorFramesOrigin", "Test262ArgumentIteratorFramesEnter",
+  "Test262ArgumentIteratorFramesLayout", "Test262ArgumentIteratorFramesMethods",
+  "Test262ArgumentIteratorFramesMutation", "Test262ArgumentIteratorFramesSnapshot",
+  "Test262ArgumentIteratorFramesOwn", "Test262ArgumentIteratorFramesProjection",
+  "Test262ArgumentIteratorFramesDeep", "Test262ArgumentIteratorFramesCursor",
+  "Test262ArgumentIteratorFramesNext", "Test262ArgumentIteratorFramesYield",
+  "Test262ArgumentIteratorFramesSpread", "Test262ArgumentIteratorFramesCase",
+  "Test262ArgumentIteratorFramesCases", "Test262ArgumentIteratorFramesForeign",
+  "Test262ArgumentIteratorFramesList", "Test262ArgumentIteratorFramesResults",
+  "Test262ArgumentIteratorFramesTokens", "Test262ArgumentIteratorFramesInput",
+  "Test262ArgumentIteratorFramesExpected", "Test262ArgumentIteratorFramesReadCases",
+  "Test262ArgumentIteratorFramesRead", "Test262ArgumentIteratorFramesRun",
+  "Test262ArgumentIteratorFrames", "Test262ArgumentIteratorFramesAssembly",
+  "Test262ArgumentIteratorFramesReplay",
+  "Test262TemporalRelativeShapeEntry", "Test262TemporalRelativeShapeCall",
+  "Test262TemporalRelativeShapeFields", "Test262TemporalRelativeShapeList",
+  "Test262TemporalRelativeShapeSyntax", "Test262TemporalRelativeShapeRead",
+  "Test262TemporalRelativeShapeRun", "Test262TemporalRelativeShape",
 ];
 const checks = [
+  "Test262TemporalRelativeShapeTests",
+  "Test262ArgumentIteratorFramesAudit", "Test262ArgumentIteratorFramesOrdinary",
+  "Test262ArgumentIteratorFramesWrong", "Test262ArgumentIteratorFramesBoundary",
+  "Test262SmTypedForeignTests",
   "Test262TemporalWallLimitTests",
   "Test262SmTypedCloneTests",
   "Test262IntlSubsecondRangeTests",
@@ -11734,6 +11759,7 @@ const profiles = {
   smTypedAccessorRealm: { phase: "positive", hosts: 1, template: "SmTypedAccessorRealm", includes: ["sm/non262-TypedArray-shell.js"] },
   smTypedOwn: { phase: "positive", template: "SmTypedOwn", includes: ["sm/non262-TypedArray-shell.js"] },
   smTypedClone: { phase: "positive", template: "SmTypedClone", includes: ["sm/non262-TypedArray-shell.js"] },
+  smTypedForeign: { phase: "positive", template: "SmTypedForeign", includes: ["sm/non262-TypedArray-shell.js"] },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -12504,6 +12530,7 @@ const profiles = {
   temporalFactoryDefaultsHelper: { phase: "positive", template: "TemporalFactoryDefaultsHelper", includes: ["temporalHelpers.js"] },
   temporalFactoryDefaults: { phase: "positive", template: "TemporalFactoryDefaults" },
   temporalEarlyFields: { phase: "positive", template: "TemporalEarlyFields" },
+  temporalRelativeShape: { phase: "positive", template: "TemporalRelativeShape" },
   temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
   temporalPrecisionCompare: { phase: "positive", template: "TemporalPrecisionCompare", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
@@ -13528,6 +13555,7 @@ const profiles = {
   argumentParamShadow: { phase: "positive", template: "ArgumentParamShadow" },
   argumentOwnAttributes: { phase: "positive", template: "ArgumentOwnAttributes" },
   argumentIsolation: { phase: "positive", template: "ArgumentIsolation", includes: ["compareArray.js"] },
+  argumentIteratorFrames: { phase: "positive", template: "ArgumentIteratorFrames", includes: ["deepEqual.js"] },
   dateCopy: { phase: "positive", template: "DateCopy" },
   dateFieldStop: { phase: "positive", template: "DateFieldStop" },
   dateFieldLog: { phase: "positive", template: "DateFieldLog" },
@@ -20891,6 +20919,7 @@ export function selectorFor(kind) {
   if (kind === "temporalReplica" || kind === "temporalReplicaHelper") return "test262/SuggestInstant.lean";
   if (kind === "temporalFactoryDefaults" || kind === "temporalFactoryDefaultsHelper") return "test262/SuggestInstant.lean";
   if (kind === "temporalEarlyFields") return "test262/SuggestInstant.lean";
+  if (kind === "temporalRelativeShape") return "test262/SuggestInstant.lean";
   if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPrecisionCompare" || kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
@@ -21083,6 +21112,7 @@ export function selectorFor(kind) {
   if (kind === "functionClassThrow" || kind === "functionClassThrowRealm") return "test262/SuggestSm.lean";
   if (kind === "functionProxyThrow" || kind === "functionProxyThrowRealm") return "test262/SuggestSm.lean";
   if (kind === "argumentIsolation") return "test262/SuggestIntegrity.lean";
+  if (kind === "argumentIteratorFrames") return "test262/SuggestIntegrity.lean";
   if (kind === "functionEarlyEval" || kind === "functionEarlyEvalSloppy") return "test262/SuggestSm.lean";
   if (kind === "smSuperProxyChain") return "test262/SuggestSm.lean";
   if (kind === "smClassMembers") return "test262/SuggestSm.lean";
@@ -21114,6 +21144,7 @@ export function selectorFor(kind) {
   if (kind === "smTypedAccessor" || kind === "smTypedAccessorRealm") return "test262/SuggestSmTyped.lean";
   if (kind === "smTypedOwn") return "test262/SuggestSmTyped.lean";
   if (kind === "smTypedClone") return "test262/SuggestSmTyped.lean";
+  if (kind === "smTypedForeign") return "test262/SuggestSmTyped.lean";
   if (kind === "smClassEval") return "test262/SuggestSm.lean";
   if (kind === "smClassArrow") return "test262/SuggestSm.lean";
   if (kind === "smClassStash") return "test262/SuggestSm.lean";
@@ -24265,6 +24296,12 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     }
     if (earlyFieldsSite(row.path)) {
       const {profile} = earlyFieldsSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (relativeShapeSite(row.path)) {
+      const {profile} = relativeShapeSite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;

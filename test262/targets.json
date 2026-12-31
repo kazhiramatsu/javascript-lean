@@ -56701,5 +56701,18 @@
   ],
   "smTypedClone": [
     "test/staging/sm/TypedArray/constructor-ArrayBuffer-species.js"
+  ],
+  "smTypedForeign": [
+    "test/staging/sm/TypedArray/constructor-typedarray-species-other-global.js"
+  ],
+  "argumentIteratorFrames": [
+    "test/staging/sm/Function/arguments-iterator.js"
+  ],
+  "temporalRelativeShape": [
+    "test/built-ins/Temporal/Duration/compare/relativeto-propertybag-invalid.js",
+    "test/built-ins/Temporal/Duration/prototype/round/relativeto-number.js",
+    "test/built-ins/Temporal/Duration/prototype/round/relativeto-required-properties.js",
+    "test/built-ins/Temporal/Duration/prototype/total/relativeto-must-have-required-properties.js",
+    "test/built-ins/Temporal/Duration/prototype/total/relativeto-number.js"
   ]
 }
