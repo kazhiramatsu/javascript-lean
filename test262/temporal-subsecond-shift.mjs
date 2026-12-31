@@ -107,8 +107,9 @@ export function observeSubsecondShift({path},script,ctx) {
     const {obj,slots,delta} = input;
     input = undefined;
     const start = coordinate(family,self,path);
+    const midnight = family==="PlainDateTime" ? BigInt(Date.UTC(2020,1,29))*1000000n : 0n;
     const initial = late ? (family==="PlainDateTime"?-62167219200000000000n:0n)
-      : clock ? 3447747612578n : 1582966647747612578n;
+      : plain ? midnight+3447747612578n : 1582966647747612578n;
     assert.equal(start,initial,path);
     const ns = start + (op==="add"?delta:-delta);
     const abs = ns<0n ? -ns : ns;
