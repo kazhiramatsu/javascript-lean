@@ -33,6 +33,7 @@ import Test262IntlPlainNumber
 import Test262IntlPlainSpecial
 import Test262IntlSpeed
 import Test262IntlSpeedSpacing
+import Test262IntlInertKeys
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -361,6 +362,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlSpeedSpacing.lexAll body | none
     let xs ← IntlSpeedSpacing.parse ts
     guard (IntlSpeedSpacing.verify true xs)
+    return kind
+  | ["intlInertKeys"] => do
+    guard (headerOK header)
+    let .ok ts := IntlInertKeys.lexAll body | none
+    let xs ← IntlInertKeys.parse ts
+    guard (IntlInertKeys.verify false xs)
+    return kind
+  | ["intlInertKeysDate"] => do
+    guard (headerOK header)
+    let .ok ts := IntlInertKeys.lexAll body | none
+    let xs ← IntlInertKeys.parse ts
+    guard (IntlInertKeys.verify true xs)
     return kind
   | ["intlLocaleLegacy"] => do
     guard (headerOK header)

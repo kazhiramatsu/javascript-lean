@@ -84,6 +84,7 @@ import { intlPlainNumberSite, intlPlainNumberMetadata } from "./intl-plain-numbe
 import { intlPlainSpecialSite, intlPlainSpecialMetadata } from "./intl-plain-special.mjs";
 import { intlSpeedSite, intlSpeedMetadata } from "./intl-speed.mjs";
 import { intlSpeedSpacingSite, intlSpeedSpacingMetadata } from "./intl-speed-spacing.mjs";
+import { intlInertKeysSite, intlInertKeysMetadata } from "./intl-inert-keys.mjs";
 import { intlDurationDigitalSite, intlDurationDigitalMetadata } from "./intl-duration-digital.mjs";
 import { numeralSite, numeralMetadata } from "./intl-numeral.mjs";
 import { catalogNumbers } from "./intl-catalog-numbers.mjs";
@@ -497,6 +498,7 @@ const measuredProfiles = [
   [intlPlainSpecialSite, ["intlPlainSpecial"], intlPlainSpecialMetadata, "plainSpecialFormatting"],
   [intlSpeedSite, ["intlSpeed","intlSpeedParts","intlSpeedMeter"], intlSpeedMetadata, "speedFormatting"],
   [intlSpeedSpacingSite, ["intlSpeedSpacing","intlSpeedSpacingParts"], intlSpeedSpacingMetadata, "speedSpacing"],
+  [intlInertKeysSite, ["intlInertKeys","intlInertKeysDate"], intlInertKeysMetadata, "inertExtensionKeys"],
   [intlDurationDigitalSite, ["intlDurationDigital"], intlDurationDigitalMetadata, "durationDigital"],
   [numeralSite, ["intlNumeral"], numeralMetadata, "numeralData"],
   [catalogDisplaySite, ["intlCatalogDisplayHelper"], catalogDisplayMetadata, "catalogData"],

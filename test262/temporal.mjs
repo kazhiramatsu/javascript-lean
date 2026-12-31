@@ -146,6 +146,7 @@ import { dateInstantEdgeSite, observeDateInstantEdge } from "./temporal-date-ins
 import { shiftEdgeSite, observeShiftEdge } from "./temporal-shift-edge.mjs";
 import { weekGridSite, observeWeekGrid } from "./temporal-week-grid.mjs";
 import { monthGridSite, observeMonthGrid } from "./temporal-month-grid.mjs";
+import { monthLoopSite, observeMonthLoop } from "./temporal-month-loop.mjs";
 import { precisionSite, observePrecision } from "./temporal-precision.mjs";
 import { durationOperandSite, observeDurationOperand } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite, observeFractionalFields } from "./temporal-fractional-fields.mjs";
@@ -316,6 +317,7 @@ const profiles = {
   temporalShiftEdge: [],
   temporalWeekGrid: [],
   temporalMonthGrid: [],
+  temporalMonthLoop: [],
   temporalPrecision: [],
   temporalPrecisionHelper: ["temporalHelpers.js"],
   temporalPrecisionCompare: ["compareArray.js","temporalHelpers.js"],
@@ -820,6 +822,10 @@ export function temporalMetadata(row,profile) {
     assert.deepEqual(row.features,site.features,path);
   } else if (monthGridSite(path) || profile === "temporalMonthGrid") {
     const site = monthGridSite(path);
+    assert.equal(site?.profile,profile,path);
+    assert.deepEqual(row.features,site.features,path);
+  } else if (monthLoopSite(path) || profile === "temporalMonthLoop") {
+    const site = monthLoopSite(path);
     assert.equal(site?.profile,profile,path);
     assert.deepEqual(row.features,site.features,path);
   } else if (precisionSite(path) || profile === "temporalPrecisionCompare" || profile === "temporalPrecision" || profile === "temporalPrecisionHelper") {
@@ -1370,6 +1376,7 @@ if (process.argv[1] === entry) {
           if (item.profile === "temporalShiftEdge") observeShiftEdge(row,script,initialized(row));
           if (item.profile === "temporalWeekGrid") observeWeekGrid(row,script,initialized(row));
           if (item.profile === "temporalMonthGrid") observeMonthGrid(row,script,initialized(row));
+          if (item.profile === "temporalMonthLoop") observeMonthLoop(row,script,initialized(row));
           if (item.profile === "temporalUnitOrder") observeUnitOrder(row,script,initialized(row));
           if (["temporalPrecision","temporalPrecisionHelper","temporalPrecisionCompare"].includes(item.profile))
             observePrecision(row,script,initialized(row));
