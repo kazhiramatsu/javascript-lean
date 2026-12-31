@@ -171,6 +171,7 @@ import { emptySharedPath, validateEmptyShared } from "./buffer-slice-difference.
 import { atomicLockFreePath, validateAtomicLockFree } from "./atomic-lock-free-difference.mjs";
 import { atomicCapturedProfile, validateAtomicCaptured } from "./atomic-captured.mjs";
 import { atomicRevalidateDifference, validateAtomicRevalidate } from "./atomic-revalidate.mjs";
+import { smTypedIntegrityProfile, validateSmTypedIntegrity } from "./sm-typed-integrity.mjs";
 import { withResizeDifference, validateWithResizeDifference } from "./typed-with-resize.mjs";
 import { regionPath, regionProfile, validateRegionArgs } from "./species-region.mjs";
 import { tailPositionPath, tailPositionProfile, validateTailPosition } from "./tail-position.mjs";
@@ -355,6 +356,8 @@ export function differenceMetadata(row,profile) {
     validateAtomicCaptured(row,profile);
   } else if (profile === "atomicRevalidate") {
     validateAtomicRevalidate(row,profile);
+  } else if (profile === "smTypedFixed" || profile === "smTypedFixedDetach") {
+    validateSmTypedIntegrity(row,profile);
   } else if (profile === "typedWithResize") {
     validateWithResizeDifference(row,profile);
   } else if (profile === regionProfile) {
@@ -609,6 +612,10 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
       intlCaseListMetadata(row,proof.profile);
       assert.ok(separate.includes(proof),"intlCaseList disagreement " + row.path);
     }
+    if (smTypedIntegrityProfile(row.path) || proof.profile === "smTypedFixed" || proof.profile === "smTypedFixedDetach") {
+      validateSmTypedIntegrity(row,proof.profile);
+      assert.ok(separate.includes(proof),"SmTypedIntegrity disagreement " + row.path);
+    }
     if (intlDurationSplitSite(row.path) || proof.profile === "intlDurationSplit") {
       intlDurationSplitMetadata(row,proof.profile);
       assert.ok(separate.includes(proof),"mixed duration disagreement " + row.path);
@@ -756,6 +763,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     assert.ok(!mathSumProfile(path),"unexpected precise sum credit for " + path);
     assert.ok(!atomicCapturedProfile(path),"unexpected atomic length credit for " + path);
     assert.ok(!atomicRevalidateDifference(path),"unexpected atomics credit for " + path);
+    assert.ok(!smTypedIntegrityProfile(path),"unexpected SmTypedIntegrity credit for " + path);
     assert.ok(!withResizeDifference(path),"unexpected resize credit for " + path);
     assert.ok(path !== exportConflict && !orderDifference(path) && !deferredDifference(path) && !deferredCallPath(path),
       "unexpected import credit for " + path);

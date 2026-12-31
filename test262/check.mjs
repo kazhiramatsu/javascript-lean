@@ -287,6 +287,7 @@ import { emptySharedPath, emptySharedMessage, validateEmptyShared, observeEmptyS
 import { atomicLockFreePath, validateAtomicLockFree, observeAtomicLockFree } from "./atomic-lock-free-difference.mjs";
 import { atomicCapturedPaths, atomicCapturedProfile, validateAtomicCaptured, observeAtomicCaptured } from "./atomic-captured.mjs";
 import { atomicRevalidatePaths, atomicRevalidateDifference, validateAtomicRevalidate, observeAtomicRevalidate } from "./atomic-revalidate.mjs";
+import { smTypedIntegrityProfile, validateSmTypedIntegrity, smTypedIntegrityMessage, observeSmTypedIntegrity } from "./sm-typed-integrity.mjs";
 import { withResizePaths, withResizeDifference, validateWithResizeDifference, observeWithResizeDifference, checkWithResizeControls } from "./typed-with-resize.mjs";
 import { typedWithResizeProfile, typedWithResizeMetadata, typedWithResizePlan } from "./typed-with-resize.mjs";
 import { typedChangeProfile, typedChangeMetadata, typedChangePlan } from "./typed-change.mjs";
@@ -7909,8 +7910,18 @@ const modules = [
   "Test262FunctionRestNamesRequests", "Test262FunctionRestNamesTokens",
   "Test262FunctionRestNamesTemplate", "Test262FunctionRestNamesCalls",
   "Test262FunctionRestNamesRead", "Test262FunctionRestNamesRun", "Test262FunctionRestNames",
+  "Test262FunctionHeritageStorage", "Test262FunctionHeritageBridge", "Test262FunctionHeritageWorld",
+  "Test262FunctionHeritageBind", "Test262FunctionHeritageConstruct", "Test262FunctionHeritageReport",
+  "Test262FunctionHeritageCheck", "Test262FunctionHeritageRead", "Test262FunctionHeritageRun",
+  "Test262FunctionHeritage",
+  "Test262SmTypedFixedCore", "Test262SmTypedFixedReject", "Test262SmTypedFixedChange",
+  "Test262SmTypedFixedRead", "Test262SmTypedFixedCreate", "Test262SmTypedFixedRun",
+  "Test262SmTypedFixed",
 ];
 const checks = [
+  "Test262SmTypedFixedTests",
+  "Test262FunctionHeritageAudit", "Test262FunctionHeritageOrdinary", "Test262FunctionHeritageWrong",
+  "Test262FunctionHeritageBoundary",
   "Test262FunctionRestNamesAudit", "Test262FunctionRestNamesOrdinary",
   "Test262FunctionRestNamesWrong", "Test262FunctionRestNamesBoundary",
   "Test262TemporalRelativeTypeTests",
@@ -11823,6 +11834,8 @@ const profiles = {
   smTypedForeign: { phase: "positive", template: "SmTypedForeign", includes: ["sm/non262-TypedArray-shell.js"] },
   smTypedWrap: { phase: "positive", template: "SmTypedWrap", includes: ["sm/non262-TypedArray-shell.js"] },
   smTypedAcross: { phase: "positive", template: "SmTypedAcross", includes: ["sm/non262-TypedArray-shell.js"] },
+  smTypedFixed: { phase: "positive", template: "SmTypedFixed" },
+  smTypedFixedDetach: { phase: "positive", template: "SmTypedFixed", includes: ["detachArrayBuffer.js"] },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -13628,6 +13641,7 @@ const profiles = {
   functionSpreadPrimitive: { phase: "positive", template: "FunctionSpreadPrimitive" },
   functionFinallyReturn: { phase: "positive", template: "FunctionFinallyReturn" },
   functionRestNames: { phase: "positive", template: "FunctionRestNames" },
+  functionHeritage: { phase: "positive", template: "FunctionHeritage" },
   dateCopy: { phase: "positive", template: "DateCopy" },
   dateFieldStop: { phase: "positive", template: "DateFieldStop" },
   dateFieldLog: { phase: "positive", template: "DateFieldLog" },
@@ -16065,6 +16079,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/staging/sm/Function/regress-518103.js","functionHeritage"],
   ["test/staging/sm/Function/return-finally.js","functionFinallyReturn"],
   ["test/staging/sm/Function/spread-iterator-primitive.js","functionSpreadPrimitive"],
   ["test/staging/sm/Function/throw-type-error.js","argumentPoisonMetadata"],
@@ -17045,6 +17060,7 @@ export function route(row, profile) {
     if (profile === "argumentPoisonMetadata") assert.deepEqual(row.features,[],row.path);
     if (profile === "functionSpreadPrimitive") assert.deepEqual(row.features,[],row.path);
     if (profile === "functionFinallyReturn") assert.deepEqual(row.features,[],row.path);
+    if (profile === "functionHeritage") assert.deepEqual(row.features,[],row.path);
     if (profile === "proxyForward") assert.deepEqual(row.features,
       row.path.includes("/construct/trap-") ? ["Proxy","Reflect","Reflect.construct"] : ["Proxy"],row.path);
     if (["dateCoercion","dateArgumentLog","dateArgumentThrow","dateArgumentObject","dateArgumentBypass"].includes(profile))
@@ -17178,6 +17194,7 @@ export function route(row, profile) {
     return validateAtomicCaptured(row,profile);
   }
   if (profile === "atomicRevalidate" || atomicRevalidateDifference(row.path)) return validateAtomicRevalidate(row,profile);
+  if (profile === "smTypedFixed" || profile === "smTypedFixedDetach" || smTypedIntegrityProfile(row.path)) return validateSmTypedIntegrity(row,profile);
   if (withResizeDifference(row.path)) validateWithResizeDifference(row,profile);
   if (profile === regionProfile || regionPath(row.path)) validateRegionArgs(row,profile);
   if (tailPositionProfile(profile) || tailPositionPath(row.path)) return validateTailPosition(row,profile);
@@ -17938,6 +17955,7 @@ function inputs(inventory, targets) {
       assert.notEqual(path,atomicLockFreePath,"reserved fractional atomic size disagreement");
       assert.ok(!atomicCapturedProfile(path),"reserved atomic length disagreement " + path);
       assert.ok(!atomicRevalidateDifference(path),"reserved atomic revalidation disagreement " + path);
+      assert.ok(!smTypedIntegrityProfile(path),"reserved SmTypedIntegrity " + path);
       assert.ok(!withResizeDifference(path),"reserved resize disagreement " + path);
       assert.ok(!regionPath(path), "reserved subarray constructor disagreement " + path);
       assert.ok(!tailPositionPath(path), "reserved strict tail position " + path);
@@ -19500,6 +19518,8 @@ export function disagreements(inventory, cases, manifest) {
       atomicCaptured: ["positive", null, observed === "RangeError" ? "RangeError" : "Test262Error"],
       atomicCapturedDetach: ["positive", null, "RangeError"],
       atomicRevalidate: ["positive", null, "Test262Error"],
+      smTypedFixed: ["positive", null, "Test262Error"],
+      smTypedFixedDetach: ["positive", null, "Test262Error"],
       typedWithResize: ["positive", null, "Test262Error"],
       [regionProfile]: ["positive", null, "Test262Error"],
       tailPositionStrict: ["positive", null, "stack-limit"],
@@ -19717,6 +19737,12 @@ export function disagreements(inventory, cases, manifest) {
     } else if (profile === "atomicRevalidate") {
       assert.equal(message,undefined);
       assert.deepEqual(files,atomicRevalidatePaths);
+    } else if (profile === "smTypedFixed") {
+      assert.deepEqual(files,["test/staging/sm/TypedArray/test-integrity-level.js"]);
+      assert.equal(message,smTypedIntegrityMessage(files[0]));
+    } else if (profile === "smTypedFixedDetach") {
+      assert.deepEqual(files,["test/staging/sm/TypedArray/test-integrity-level-detached.js"]);
+      assert.equal(message,smTypedIntegrityMessage(files[0]));
     } else if (profile === "typedWithResize") {
       assert.equal(message,undefined);
       assert.deepEqual(files,withResizePaths);
@@ -19907,6 +19933,7 @@ export function observeDisagreement({ row, source, profile, dependencies }, harn
     return observeAtomicCaptured({row,source,profile},harness);
   }
   if (profile === "atomicRevalidate") return observeAtomicRevalidate({row,source,profile},harness);
+  if (profile === "smTypedFixed" || profile === "smTypedFixedDetach") return observeSmTypedIntegrity({row,source,profile},harness);
   if (profile === "typedWithResize") return observeWithResizeDifference({row,source,profile},harness);
   if (profile === regionProfile) return observeRegionDifference({row,source,profile},harness);
   if (tailPositionProfile(profile)) return observeTailPositionDifference({row,source,profile},harness);
@@ -21235,6 +21262,7 @@ export function selectorFor(kind) {
   if (kind === "smTypedClone") return "test262/SuggestSmTyped.lean";
   if (kind === "smTypedForeign") return "test262/SuggestSmTyped.lean";
   if (kind === "smTypedWrap") return "test262/SuggestSmTyped.lean";
+  if (kind === "smTypedFixed" || kind === "smTypedFixedDetach") return "test262/SuggestSmTyped.lean";
   if (kind === "smTypedAcross") return "test262/SuggestSmTyped.lean";
   if (kind === "smClassEval") return "test262/SuggestSm.lean";
   if (kind === "smClassArrow") return "test262/SuggestSm.lean";
@@ -21618,6 +21646,13 @@ export function generalScriptProfile(helpers) {
 export function suggestionInputs(inventory, {proofOnly = false} = {}) {
   const candidates = [];
   for (const row of inventory.files.values()) {
+    const smTypedFixed = smTypedIntegrityProfile(row.path);
+    if (smTypedFixed) {
+      if (!proofOnly) continue;
+      route(row,smTypedFixed);
+      candidates.push(JSON.stringify([row.path,smTypedFixed,...split(inventory.read(row))]));
+      continue;
+    }
     const buffer = regExpBufferProfile(row.path);
     if (buffer) {
       if (!proofOnly) continue;

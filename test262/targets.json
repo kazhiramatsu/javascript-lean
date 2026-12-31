@@ -56738,6 +56738,8 @@
   "functionFinallyReturn": [
     "test/staging/sm/Function/return-finally.js"
   ],
+  "smTypedFixed": [],
+  "smTypedFixedDetach": [],
   "smTypedAcross": [
     "test/staging/sm/TypedArray/Tconstructor-fromTypedArray-byteLength.js"
   ],
@@ -56753,5 +56755,8 @@
   ],
   "functionRestNames": [
     "test/staging/sm/Function/rest-parameter-names.js"
+  ],
+  "functionHeritage": [
+    "test/staging/sm/Function/regress-518103.js"
   ]
 }
