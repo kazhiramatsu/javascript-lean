@@ -23,6 +23,7 @@ import Test262FunctionMembershipLoops
 import Test262FunctionProxyMetadata
 import Test262FunctionBoundFactory
 import Test262FunctionBodyConversion
+import Test262FunctionAnonymousBinding
 import Test262DescriptorSetter
 import Test262DescriptorSymbol
 import Test262DescriptorCapture
@@ -219,6 +220,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := FunctionBodyConversion.lexAll body | none
     let p ← FunctionBodyConversion.parse ts
     guard (FunctionBodyConversion.check p)
+    return kind
+  | ["functionAnonymousBinding"] => do
+    guard (headerOK header)
+    let .ok ts := FunctionAnonymousBinding.lexAll body | none
+    let p ← FunctionAnonymousBinding.parse ts
+    guard (FunctionAnonymousBinding.check p)
     return kind
   | ["descriptorSetter"] => do
     guard (headerOK header)
