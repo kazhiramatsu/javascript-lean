@@ -9,6 +9,7 @@ import Test262TemporalDurationOrder
 import Test262TemporalCalendarOrder
 import Test262TemporalBinaryDuration
 import Test262TemporalSubsecondShift
+import Test262TemporalDurationExcess
 import Test262TemporalInstantInput
 import Test262TemporalInstantBounds
 import Lean.Data.Json
@@ -88,6 +89,12 @@ private def choose (kind header body : String) : Option String :=
     let p ← TemporalSubsecondShift.parse ts
     guard ((TemporalSubsecondShift.Read.helper p.family).isSome == (kind == "temporalSubsecondShiftPlain"))
     guard (TemporalSubsecondShift.check p)
+    return kind
+  | ["temporalDurationExcess"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalDurationExcess.lexAll body | none
+    let p ← TemporalDurationExcess.parse ts
+    guard (TemporalDurationExcess.check p)
     return kind
   | ["temporalInstantInput"] => do
     guard (headerOK header)

@@ -202,6 +202,7 @@ import { durationOrderSite } from "./temporal-duration-order.mjs";
 import { calendarOrderSite } from "./temporal-calendar-order.mjs";
 import { binaryDurationSite } from "./temporal-binary-duration.mjs";
 import { subsecondShiftSite } from "./temporal-subsecond-shift.mjs";
+import { durationExcessSite } from "./temporal-duration-excess.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -8115,8 +8116,16 @@ const modules = [
   "Test262SmTypedWalkRun", "Test262SmTypedWalkRead", "Test262SmTypedWalk",
   "ObjectIntlDateSystemsFilter", "ObjectIntlDateSystemsLoops", "ObjectIntlDateSystemsTrials",
   "Test262IntlDateSystemsRead", "Test262IntlDateSystemsRun", "Test262IntlDateSystems",
+  "ObjectTemporalDurationExcessBound", "ObjectTemporalDurationExcessInput",
+  "Test262TemporalDurationExcessRealm", "Test262TemporalDurationExcessFactory",
+  "Test262TemporalDurationExcessCall", "Test262TemporalDurationExcessPrepare",
+  "Test262TemporalDurationExcessArray", "Test262TemporalDurationExcessLoop",
+  "Test262TemporalDurationExcessPairs", "Test262TemporalDurationExcessRun",
+  "Test262TemporalDurationExcessLex", "Test262TemporalDurationExcessTable",
+  "Test262TemporalDurationExcessRead", "Test262TemporalDurationExcess",
 ];
 const checks = [
+  "Test262TemporalDurationExcessTests",
   "Test262IntlDateSystemsTests",
   "Test262SmTypedWalkTests",
   "Test262ArgumentLengthViewAudit", "Test262ArgumentLengthViewOrdinary",
@@ -12877,6 +12886,7 @@ const profiles = {
   temporalBinaryDuration: { phase: "positive", template: "TemporalBinaryDuration" },
   temporalSubsecondShiftPlain: { phase: "positive", template: "TemporalSubsecondShift", includes: ["temporalHelpers.js"] },
   temporalSubsecondShift: { phase: "positive", template: "TemporalSubsecondShift" },
+  temporalDurationExcess: { phase: "positive", template: "TemporalDurationExcess" },
   temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
   temporalPrecisionCompare: { phase: "positive", template: "TemporalPrecisionCompare", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
@@ -21411,6 +21421,7 @@ export function selectorFor(kind) {
   if (kind === "temporalCalendarOrder") return "test262/SuggestInstant.lean";
   if (kind === "temporalBinaryDuration") return "test262/SuggestInstant.lean";
   if (kind === "temporalSubsecondShift" || kind === "temporalSubsecondShiftPlain") return "test262/SuggestInstant.lean";
+  if (kind === "temporalDurationExcess") return "test262/SuggestInstant.lean";
   if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPrecisionCompare" || kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
@@ -24875,6 +24886,12 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     }
     if (subsecondShiftSite(row.path)) {
       const {profile} = subsecondShiftSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (durationExcessSite(row.path)) {
+      const {profile} = durationExcessSite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;
