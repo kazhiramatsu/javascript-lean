@@ -56845,5 +56845,8 @@
   ],
   "smTypedTies": [
     "test/staging/sm/TypedArray/sort_compare_nan.js"
+  ],
+  "functionEvalWithParam": [
+    "test/staging/sm/Function/implicit-this-in-parameter-expression.js"
   ]
 }
