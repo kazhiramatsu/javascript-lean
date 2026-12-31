@@ -159,6 +159,7 @@ import { wallLimitSite, observeWallLimit } from "./temporal-wall-limit.mjs";
 import { earlyFieldsSite, observeEarlyFields } from "./temporal-early-fields.mjs";
 import { relativeShapeSite, observeRelativeShape } from "./temporal-relative-shape.mjs";
 import { relativeCalendarSite, observeRelativeCalendar } from "./temporal-relative-calendar.mjs";
+import { relativeTypeSite, observeRelativeType } from "./temporal-relative-type.mjs";
 import { precisionSite, observePrecision } from "./temporal-precision.mjs";
 import { durationOperandSite, observeDurationOperand } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite, observeFractionalFields } from "./temporal-fractional-fields.mjs";
@@ -343,6 +344,7 @@ const profiles = {
   temporalEarlyFields: [],
   temporalRelativeShape: [],
   temporalRelativeCalendar: [],
+  temporalRelativeType: [],
   temporalPrecision: [],
   temporalPrecisionHelper: ["temporalHelpers.js"],
   temporalPrecisionCompare: ["compareArray.js","temporalHelpers.js"],
@@ -889,6 +891,10 @@ export function temporalMetadata(row,profile) {
     const site = relativeCalendarSite(path);
     assert.equal(site?.profile,profile,path);
     assert.deepEqual(row.features,site.features,path);
+  } else if (relativeTypeSite(path) || profile === "temporalRelativeType") {
+    const site = relativeTypeSite(path);
+    assert.equal(site?.profile,profile,path);
+    assert.deepEqual(row.features,site.features,path);
   } else if (precisionSite(path) || profile === "temporalPrecisionCompare" || profile === "temporalPrecision" || profile === "temporalPrecisionHelper") {
     const site = precisionSite(path);
     assert.equal(site?.profile,profile,path);
@@ -981,7 +987,7 @@ export function temporalMetadata(row,profile) {
   assert.ok(row.features.includes("Temporal") && row.features.every(feature =>
     (profile.startsWith("temporalDateInstant") && (feature === "BigInt" || feature === "Symbol")) ||
     (["temporalSpanSeries","temporalPrecision","temporalClock","temporalDefault","temporalAccessor","temporalJsonRender","temporalLocaleFormat","temporalStyleCheck","temporalFractionalDigits","temporalDisplayTable"].includes(profile) && feature === "BigInt") ||
-    (["temporalRelativeCalendar","temporalInstantInput","temporalTypes","temporalPrimitiveOptions","temporalCalendar","temporalCalendarInput","temporalWrong","temporalZoneWrong","temporalZoneTypes"].includes(profile) && (feature === "Symbol" || feature === "BigInt")) ||
+    (["temporalRelativeType","temporalRelativeCalendar","temporalInstantInput","temporalTypes","temporalPrimitiveOptions","temporalCalendar","temporalCalendarInput","temporalWrong","temporalZoneWrong","temporalZoneTypes"].includes(profile) && (feature === "Symbol" || feature === "BigInt")) ||
     (profile === "temporalIntlCalendar" && feature === "Intl.Locale") ||
     ((profile === "temporalGregorian" || profile === "temporalEraValidation" || profile === "temporalMonthExclusion" || profile === "temporalMonthCap" || profile === "temporalMonthBound" || profile === "temporalCalendarFallback" || profile === "temporalWeekFields" || profile === "temporalFuture" || profile === "temporalAlias" || profile === "temporalFault" || profile === "temporalYearTable" || profile === "temporalSpan" || profile === "temporalCycle" || distanceProfiles.has(profile) || moveProfiles.has(profile) || profile === "temporalBoundary" || profile === "temporalChain" || profile === "temporalSeries" || profile === "temporalEnd" || profile === "temporalDay" || profile === "temporalMerge" || profile === "temporalYear" || profile === "temporalMonth") && feature === "Intl.Era-monthcode") ||
     (["temporalBrand","temporalDurationReject"].includes(profile) && feature === "Symbol") ||
@@ -1454,6 +1460,7 @@ if (process.argv[1] === entry) {
           if (item.profile === "temporalEarlyFields") observeEarlyFields(row,script,initialized(row));
           if (item.profile === "temporalRelativeShape") observeRelativeShape(row,script,initialized(row));
           if (item.profile === "temporalRelativeCalendar") observeRelativeCalendar(row,script,initialized(row));
+          if (item.profile === "temporalRelativeType") observeRelativeType(row,script,initialized(row));
           if (item.profile === "temporalUnitOrder") observeUnitOrder(row,script,initialized(row));
           if (["temporalPrecision","temporalPrecisionHelper","temporalPrecisionCompare"].includes(item.profile))
             observePrecision(row,script,initialized(row));

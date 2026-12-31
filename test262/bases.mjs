@@ -520,6 +520,7 @@ const groups = {
   ReplayTemporalEarlyFields: ["TemporalEarlyFields"],
   ReplayTemporalRelativeShape: ["TemporalRelativeShape"],
   ReplayTemporalRelativeCalendar: ["TemporalRelativeCalendar"],
+  ReplayTemporalRelativeType: ["TemporalRelativeType"],
   ReplayTemporalPrecision: ["TemporalPrecision","TemporalPrecisionHelper","TemporalPrecisionCompare"],
   ReplayGlobalVisibility: ["GlobalVisibility","GlobalVisibilityEval"],
   ReplayIteratorZipBasic: ["IteratorZipBasic"],
