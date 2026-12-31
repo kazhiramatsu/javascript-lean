@@ -2680,6 +2680,11 @@
     "sha256": "54e16be11bf11bf91a14ae48aedffc40a9f80d4f3a4acb1cd3bbddbca60595c6"
   },
   {
+    "path": "test/intl402/DateTimeFormat/timezone-case-insensitive.js",
+    "profile": "intlZoneCase",
+    "sha256": "6d515b19d93696d0a118dd727feeea44ed20ad4b9367a1215ddfb7c06c966db6"
+  },
+  {
     "path": "test/intl402/Intl/supportedValuesOf/calendars-required-by-intl-era-monthcode.js",
     "profile": "intlCatalogEra",
     "sha256": "19a58d17a8953e228a10e28e0da5bc3f80c52ea662151650f71667efa13a9616"

@@ -1716,6 +1716,7 @@ export function differences(summary, rows) {
         : group === "intlTemporalArabicDifference" ? "The maximum date is rendered with Arabic-Indic digits and passes both checks. The first lower-bound request then throws RangeError."
         : group === "intlNamedZoneAlias" ? "The canonical-tz tests retain the registered input identifier. With primary identifiers the first mismatches are Australia/Sydney for Australia/Canberra and UTC for Etc/GMT."
         : group === "intlClockAlias" ? "Kolkata and Calcutta give the same formatted instant. The old primary name fails the third check, the new primary name would fail the second and preserving each identifier satisfies all three."
+        : group === "intlZoneCase" ? "After 66 matching spellings the primary-name implementation replaces America/Argentina/Buenos_Aires with America/Buenos_Aires."
         : group === "intlCatalogEra" ? "The proposal yields 16 canonical calendar identifiers. The runtime also returns islamic and islamic-rgsa"
         : group === "intlDurationPower" ? "The test assumes that raising 2 to the 32nd power returns 4294967296. At the preceding binary64 value, subtracting one produces a noninteger that fails duration validation."
         : group === "stringReplaceMath" ? "The replacement would contain 2^35 UTF-16 units. With exact Math.pow the test expects 2^36 and catches its own failed assertion. These two modes have Lean diagnostics only. No engine allocation is attempted."

@@ -56865,5 +56865,20 @@
   ],
   "functionStrictCaller": [
     "test/staging/sm/Function/function-caller.js"
+  ],
+  "temporalSubsecondShift": [
+    "test/built-ins/Temporal/Instant/prototype/add/add-large-subseconds.js",
+    "test/built-ins/Temporal/Instant/prototype/subtract/subtract-large-subseconds.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/add/add-large-subseconds.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/subtract/subtract-large-subseconds.js"
+  ],
+  "temporalSubsecondShiftPlain": [
+    "test/built-ins/Temporal/PlainDateTime/prototype/add/add-large-subseconds.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/subtract/subtract-large-subseconds.js",
+    "test/built-ins/Temporal/PlainTime/prototype/add/add-large-subseconds.js",
+    "test/built-ins/Temporal/PlainTime/prototype/subtract/subtract-large-subseconds.js"
+  ],
+  "functionEvalDeclaration": [
+    "test/staging/sm/Function/Function-with-eval.js"
   ]
 }

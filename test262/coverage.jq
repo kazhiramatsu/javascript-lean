@@ -1219,6 +1219,8 @@ def classesAndIterators:
   and .profiles.temporalDurationOrder.files >= 4 and .profiles.temporalDurationOrder.variants == 2 * .profiles.temporalDurationOrder.files
   and .profiles.temporalCalendarOrder.files >= 4 and .profiles.temporalCalendarOrder.variants == 2 * .profiles.temporalCalendarOrder.files
   and .profiles.temporalBinaryDuration.files >= 6 and .profiles.temporalBinaryDuration.variants == 2 * .profiles.temporalBinaryDuration.files
+  and .profiles.temporalSubsecondShift.files >= 4 and .profiles.temporalSubsecondShift.variants == 2 * .profiles.temporalSubsecondShift.files
+  and .profiles.temporalSubsecondShiftPlain.files >= 4 and .profiles.temporalSubsecondShiftPlain.variants == 2 * .profiles.temporalSubsecondShiftPlain.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
   and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
   and .profiles.temporalPrecisionHelper.files >= 111 and .profiles.temporalPrecisionHelper.variants == 2 * .profiles.temporalPrecisionHelper.files
@@ -1452,6 +1454,7 @@ def regularExpressionsAndScopes:
   and .profiles.functionParameterCuts.files >= 1 and .profiles.functionParameterCuts.variants == 2 * .profiles.functionParameterCuts.files
   and .profiles.functionCapturedThis.files >= 1 and .profiles.functionCapturedThis.variants == .profiles.functionCapturedThis.files
   and .profiles.functionStrictCaller.files >= 1 and .profiles.functionStrictCaller.variants == 2 * .profiles.functionStrictCaller.files
+  and .profiles.functionEvalDeclaration.files >= 1 and .profiles.functionEvalDeclaration.variants == 2 * .profiles.functionEvalDeclaration.files
   and .profiles.annexHtml.files >= 30 and .profiles.annexHtml.variants == 2 * .profiles.annexHtml.files
   and .profiles.yieldRelation.files >= 2 and .profiles.yieldRelation.variants == 2 * .profiles.yieldRelation.files
   and .profiles.yieldWith.files >= 1 and .profiles.yieldWith.variants == .profiles.yieldWith.files
@@ -3702,7 +3705,7 @@ def arraysAndModules:
   and .profiles.asyncSpaceStrict.files >= 8 and .profiles.asyncSpaceStrict.files == .profiles.asyncSpaceStrict.variants;
 
 def diagnosticTotals:
-  .summary.pending["Proposal difference"] == 163
+  .summary.pending["Proposal difference"] == 164
   and .summary.pending["Implementation-defined rendering"] == 41
   and .summary.pending["Switch completion"] == 2
   and .summary.pending["Global binding"] == 2
@@ -3990,6 +3993,9 @@ def modesAndDiagnostics:
   and ([.diagnostics.proofs[] | select(.profile == "intlClockAlias")] as $cases
     | ($cases | length) == 1 and all($cases[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "intlZoneCase")] as $cases
+    | ($cases | length) == 1 and all($cases[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "intlNumberLimits")] as $cases
     | ($cases | length) == 1 and all($cases[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
@@ -4151,7 +4157,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 15588 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 14 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 15612 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 14 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1
