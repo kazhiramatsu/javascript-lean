@@ -1,4 +1,5 @@
 import Test262SmTypedShadowHeap
+import Test262SmTypedPoisonBufferTrap
 
 /-!
 SetTypedArrayFromTypedArray takes the source length from its witness. Model the real ToIntegerOrInfinity offset, disconnected stores and raw byte transfer. The ordinary read exposes the fake length even if it would fail the range check.

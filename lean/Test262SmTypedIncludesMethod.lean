@@ -1,6 +1,7 @@
 import Test262SmTypedWalkReject
 import Test262SmTypedWalkMethod
 import Test262SmTypedShadowHeap
+import Test262SmTypedGetter
 import Test262TypedSearchConvert
 
 /-!

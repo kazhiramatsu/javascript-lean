@@ -2700,6 +2700,11 @@
     "sha256": "8667903fa2969dc801b45e2505d96c878b2c15e278bad0af3b2a25c64ee749a3"
   },
   {
+    "path": "test/intl402/DateTimeFormat/prototype/formatToParts/era.js",
+    "profile": "intlCivilEra",
+    "sha256": "90e53949e1ba1da401c94706a73ad05526bb4dbf243463ce42c5c4c94f832794"
+  },
+  {
     "path": "test/intl402/Intl/supportedValuesOf/calendars-required-by-intl-era-monthcode.js",
     "profile": "intlCatalogEra",
     "sha256": "19a58d17a8953e228a10e28e0da5bc3f80c52ea662151650f71667efa13a9616"

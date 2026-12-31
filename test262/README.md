@@ -1259,6 +1259,8 @@ The [property name proof](../lean/Test262FunctionNameProperty.lean) tracks prope
 
 The [method name proof](../lean/Test262FunctionNameMethod.lean) follows computed keys and property descriptors for fifteen expansions. It checks how RegExp source spelling affects the inferred name. The observer validates the original direct eval inputs and 135 descriptor reads per mode.
 
+The [built-in prototype checks](../lean/Test262FunctionBuiltinPrototype.lean) walk the global functions, native errors, constructors and Math functions. The harness and the runtime inventory are checked before comparing every prototype.
+
 The [legacy Date year model](../lean/ObjectDateLegacyYear.lean) captures the time slot before argument conversion. A successful setYear overwrites a nested setTime. Abrupt conversion preserves its effects. The [year](../lean/Test262AnnexDateYear.lean) and [reentrant setter](../lean/Test262AnnexDateHook.lean) scripts require UTC. The [throwing conversions](../lean/Test262AnnexDateThrow.lean) are independent of the local time zone.
 
 The [legacy Date receiver checks](../lean/Test262AnnexDateBrand.lean) require an internal DateValue slot before any getYear or setYear operation. Each failed call produces a fresh TypeError and leaves the installed methods in place.
@@ -1792,6 +1794,7 @@ The `getTimeZones` length assertion for `en-US` requires at least one zone. One 
 - [Long weekday formatting](../lean/Test262IntlTemporalLongDay.lean) checks all eight availability lookups and three comparisons, conditional on the UTC host for the legacy date. The comparison covers the hour difference between the two instant coordinates.
 - [Calcutta and Kolkata](../lean/Test262IntlClockAlias.lean) checks the common civil time and three distinct identifier policies. The diagnostic records the first mismatch with each primary name without inferring why the engine chooses its name.
 - [Case-insensitive zone lookup](../lean/Test262IntlZoneCase.lean) tracks the iteration order and three spellings per name. The diagnostic proves the first mismatch after 66 successful comparisons independently of the remaining names.
+- [Calendar era labels](../lean/Test262IntlCivilEra.lean) proves the cardinality check for distinct translations and traces its first failure when two Islamic civil era codes both render as AH. This is a host assumption in diagnostics.
 - [Named time zones](../lean/Test262IntlNamedZone.lean) model ASCII-case-insensitive lookup on a finite projection of a consistent registry. The UTC and invalid-name checks are ordinary proofs. Acceptance of ACT is an engine difference. Two alias cases have edition-specific diagnostics for primary names versus preserved identifiers.
 - [Calendar resolution](../lean/Test262IntlCalendarChoice.lean) follows aliases, casing, option precedence and locale extensions through DateTimeFormat and resolvedOptions. The diagnostics distinguish a proposed calendar replacement from the effect of extra locale data.
 - [Date and time options](../lean/Test262IntlDateSystems.lean) prove the filter and option loops over numbering systems and calendars. Both candidates on each axis must be active in the observed locale.

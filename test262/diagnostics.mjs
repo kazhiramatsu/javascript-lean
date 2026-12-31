@@ -63,6 +63,7 @@ import { intlClockAliasMetadata, checkIntlClockAlias } from "./intl-clock-alias.
 import { intlZoneCaseMetadata, checkIntlZoneCase } from "./intl-zone-case.mjs";
 import { intlCalendarChoiceMetadata, checkIntlCalendarFailure } from "./intl-calendar-choice.mjs";
 import { intlHourCycleMetadata, checkIntlHourDefault } from "./intl-hour-cycle.mjs";
+import { intlCivilEraMetadata, checkIntlCivilEra } from "./intl-civil-era.mjs";
 import { observeIntlNumberLimits, intlNumberLimitsMetadata } from "./intl-number-limits-difference.mjs";
 import { observeSmTypedStable, validateSmTypedStable } from "./sm-typed-stable.mjs";
 import { observeSmTypedPower, validateSmTypedPower } from "./sm-typed-power.mjs";
@@ -138,6 +139,7 @@ export const diagnosticTemplates = Object.freeze({
   intlCalendarFallback: "IntlCalendarFallback",
   intlCalendarExtra: "IntlCalendarExtra",
   intlHourDefault: "IntlHourDefault",
+  intlCivilEra: "IntlCivilEra",
   intlCatalogEra: "IntlCatalogEra",
   intlDurationPower: "IntlDurationPower",
   stringReplaceMath: "StringReplaceMath",
@@ -277,6 +279,7 @@ export function diagnosticReason(profile) {
   if (profile === "intlCalendarFallback") return "Proposal difference";
   if (profile === "intlCalendarExtra") return "Host assumption";
   if (profile === "intlHourDefault") return "Host assumption";
+  if (profile === "intlCivilEra") return "Host assumption";
   if (profile === "intlMissing") return "Host assumption";
   if (profile === "dateClockPair") return "Host assumption";
   if (profile === "bufferLimit") return "Host assumption";
@@ -361,6 +364,7 @@ export function validateDiagnostic(row, profile) {
   if (profile === "intlCalendarFallback") return intlCalendarChoiceMetadata(row,profile);
   if (profile === "intlCalendarExtra") return intlCalendarChoiceMetadata(row,profile);
   if (profile === "intlHourDefault") return intlHourCycleMetadata(row,profile);
+  if (profile === "intlCivilEra") return intlCivilEraMetadata(row,profile);
   if (profile === "intlNumberLimits") return intlNumberLimitsMetadata(row,profile);
   if (profile === "smTypedStable") return validateSmTypedStable(row,profile);
   if (profile === "smTypedPower") return validateSmTypedPower(row,profile);
@@ -471,6 +475,7 @@ const promiseOrEdition = c =>
   c.profile !== "intlCalendarFallback" &&
   c.profile !== "intlCalendarExtra" &&
   c.profile !== "intlHourDefault" &&
+  c.profile !== "intlCivilEra" &&
   c.profile !== "intlCatalogEra" &&
   c.profile !== "intlDurationPower" &&
   c.profile !== "intlNumberLimits" &&
@@ -580,6 +585,7 @@ export function observeDiagnosticSelection(all,harness) {
     + all.filter(c=>c.profile === "intlCalendarFallback").reduce((n,c)=>n+checkIntlCalendarFailure(c.row,c.source,harness),0)
     + all.filter(c=>c.profile === "intlCalendarExtra").reduce((n,c)=>n+checkIntlCalendarFailure(c.row,c.source,harness),0)
     + all.filter(c=>c.profile === "intlHourDefault").reduce((n,c)=>n+checkIntlHourDefault(c.row,c.source,harness),0)
+    + all.filter(c=>c.profile === "intlCivilEra").reduce((n,c)=>n+checkIntlCivilEra(c.row,c.source,harness),0)
     + all.filter(c=>c.profile === "intlNumberLimits").reduce((n,c)=>
         n + c.row.modes.reduce((m,mode)=>m+observeIntlNumberLimits(c.row,c.source,harness,mode),0),0)
     + all.filter(c=>c.profile === "smTypedStable").reduce((n,c)=>n+observeSmTypedStable(c,harness),0)

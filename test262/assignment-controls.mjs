@@ -722,6 +722,7 @@ export function compareAssignments(harness) {
     ["FunctionNameAssignment",3,3,"eval"],
     ["FunctionNameProperty",3,3,"eval"],
     ["FunctionNameMethod",3,3,"eval"],
+    ["FunctionBuiltinPrototype",2,4,"nativeErrors"],
     ["AnnexAlias",3,3],
     ["AnnexDateYear",7,4],
     ["AnnexDateHook",4,3],
@@ -966,6 +967,7 @@ export function compareAssignments(harness) {
         helpers.push("dateConstants.js");
       }
       if (compare === "nans") helpers.push("nans.js");
+      if (compare === "nativeErrors") helpers.push("nativeErrors.js");
       if (compare === "throwsValue") helpers.push("sm/assertThrowsValue.js");
       if (compare === "traps") helpers.push("proxyTrapsHelper.js");
       if (compare === "constructor") helpers.push("isConstructor.js");
