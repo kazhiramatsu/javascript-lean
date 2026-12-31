@@ -722,6 +722,11 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
       ...row, path: f.path, sha256: f.sha256, flags: ["onlyStrict"], modes: ["strict"],
       features: ["class","class-fields-private","class-fields-public","nonextensible-applies-to-private"],
     }];
+    if (f.profile === "functionNativeSpellings") {
+      const includes=["nativeFunctionMatcher.js"];
+      return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],modes:["sloppy","strict"],
+        features:[],includes,harness:[...row.harness,...includes]}];
+    }
     if (f.profile === "asyncRendering") return [f.path, {
       ...row, path: f.path, sha256: f.sha256, includes: ["nativeFunctionMatcher.js"],
       harness: [...row.harness, "nativeFunctionMatcher.js"],
@@ -819,7 +824,7 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.divergences.files, 0);
   assert.equal(summary.moduleOutcomes.positive.diagnostics,1);
   assert.equal(summary.moduleOutcomes.positive.matched,0);
-  assert.deepEqual(summary.findings, { files: 543, variants: 1033 });
+  assert.deepEqual(summary.findings, { files: 544, variants: 1035 });
   assert.equal(summary.pending["Swallowed assertion"],1);
   const omitted=reports.filter(f=>f.profile==="stringReplaceMath");
   assert.equal(omitted.length,1);
@@ -831,7 +836,7 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(observeDiagnosticSelection(isolated,new Map()),0);
   checkDiagnosticTotals(summary.pending);
   assert.equal(summary.pending["Proposal difference"], 165);
-  assert.equal(summary.pending["Implementation-defined rendering"], 41);
+  assert.equal(summary.pending["Implementation-defined rendering"], 42);
   assert.equal(summary.pending["Implementation-defined approximation"], 29);
   assert.equal(summary.pending["Relative time sign"], 12);
   assert.equal(summary.pending["Host assumption"], 122);
@@ -1317,6 +1322,12 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
     const changed = new Map(files);
     changed.set(closed.path, { ...files.get(closed.path), ...patch });
     assert.throws(() => coverage({ ...corpus, files: changed }, [], [], [], reports));
+  }
+  const spellings = reports.find(f => f.profile === "functionNativeSpellings");
+  for (const patch of [{flags:["raw"]},{features:["Proxy"]},{modes:["strict"]},{harness:[]}]) {
+    const changed = new Map(files);
+    changed.set(spellings.path, {...files.get(spellings.path), ...patch});
+    assert.throws(() => coverage({...corpus, files:changed},[],[],[],reports));
   }
   const rendering = reports.find(f => f.profile === "asyncRendering");
   for (const patch of [{ flags: ["async"] }, { includes: [] }, { harness: row.harness },

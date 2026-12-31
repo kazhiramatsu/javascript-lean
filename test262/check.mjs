@@ -8261,8 +8261,13 @@ const modules = [
   "ObjectIntlLunarCompareFormat", "ObjectIntlLunarCompareTrace", "ObjectIntlLunarCompareCounter",
   "Test262IntlLunarCompareSyntax", "Test262IntlLunarCompareRead", "Test262IntlLunarCompareRun",
   "Test262IntlLunarCompare",
+  "Test262FunctionNativeSpellingsTargets", "Test262FunctionNativeSpellingsLookup",
+  "Test262FunctionNativeSpellingsGrammar", "Test262FunctionNativeSpellingsConvert",
+  "Test262FunctionNativeSpellingsWitness", "Test262FunctionNativeSpellingsRead",
+  "Test262FunctionNativeSpellingsRun", "Test262FunctionNativeSpellings",
 ];
 const checks = [
+  "Test262FunctionNativeSpellingsAudit", "Test262FunctionNativeSpellingsBoundary",
   "Test262IntlLunarCompareTests",
   "Test262SmTypedSpeciesTests",
   "Test262FunctionBuiltinConstructAudit", "Test262FunctionBuiltinConstructOrdinary",
