@@ -687,6 +687,7 @@ export function compareAssignments(harness) {
     ["FunctionProtoFields",3,3,"properties"],
     ["FunctionBuiltinLength",3,5,"false"],
     ["FunctionScriptLength",4,5,"false"],
+    ["FunctionNameEdits",2,2,"false"],
     ["AnnexAlias",3,3],
     ["AnnexDateYear",7,4],
     ["AnnexDateHook",4,3],
@@ -883,7 +884,7 @@ export function compareAssignments(harness) {
           legacyClock.push({id,source,valid:result});
           continue;
         }
-        if (group === "FunctionBuiltinLength" || group === "FunctionScriptLength" || group === "AnnexCallTarget" || group === "FunctionEarlyEval") {
+        if (group === "FunctionBuiltinLength" || group === "FunctionScriptLength" || group === "FunctionNameEdits" || group === "AnnexCallTarget" || group === "FunctionEarlyEval") {
           cases.push([null, group + "." + id, include, source, result,"sloppy"]);
           continue;
         }
