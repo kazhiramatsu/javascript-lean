@@ -56774,5 +56774,17 @@
   ],
   "functionQueuedSearch": [
     "test/staging/sm/Function/regress-545980.js"
+  ],
+  "smTypedBridge": [
+    "test/staging/sm/TypedArray/sort_globals.js"
+  ],
+  "temporalDurationOrder": [
+    "test/built-ins/Temporal/Duration/compare/compare-no-precision-loss.js",
+    "test/built-ins/Temporal/Duration/compare/instances-identical.js",
+    "test/built-ins/Temporal/Duration/compare/options-undefined.js",
+    "test/built-ins/Temporal/Duration/compare/relativeto-undefined-throw-on-calendar-units.js"
+  ],
+  "functionMembership": [
+    "test/staging/sm/Function/has-instance.js"
   ]
 }
