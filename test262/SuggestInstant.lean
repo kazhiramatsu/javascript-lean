@@ -2,6 +2,7 @@ import Test262TemporalReplica
 import Test262TemporalFactoryDefaults
 import Test262TemporalEarlyFields
 import Test262TemporalRelativeShape
+import Test262TemporalRelativeCalendar
 import Test262TemporalInstantInput
 import Test262TemporalInstantBounds
 import Lean.Data.Json
@@ -38,6 +39,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TemporalRelativeShape.lexAll body | none
     let p ← TemporalRelativeShape.parse ts
     guard (TemporalRelativeShape.check p)
+    return kind
+  | ["temporalRelativeCalendar"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalRelativeCalendar.lexAll body | none
+    let p ← TemporalRelativeCalendar.parse ts
+    guard (TemporalRelativeCalendar.check p)
     return kind
   | ["temporalInstantInput"] => do
     guard (headerOK header)

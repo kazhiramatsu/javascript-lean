@@ -2585,6 +2585,16 @@
     "sha256": "6ed3b486ea1d857758745097732316fa4d387f4df6fe23a4bcfa438e22a8b84f"
   },
   {
+    "path": "test/intl402/DateTimeFormat/prototype/format/temporal-objects-format-with-era.js",
+    "profile": "intlTemporalEraDifference",
+    "sha256": "529dde29e5b706d120781405cb777dd92e963536f5e8ed03fc037dbe6d7b21e0"
+  },
+  {
+    "path": "test/intl402/DateTimeFormat/prototype/formatRange/temporal-objects-format-with-era.js",
+    "profile": "intlTemporalEraDifference",
+    "sha256": "88bd9eb2a1879367b9ff9a3535e3b5690d57b14016e313c8186e3ca7cfcb723d"
+  },
+  {
     "path": "test/intl402/Intl/supportedValuesOf/calendars-required-by-intl-era-monthcode.js",
     "profile": "intlCatalogEra",
     "sha256": "19a58d17a8953e228a10e28e0da5bc3f80c52ea662151650f71667efa13a9616"

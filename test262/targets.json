@@ -56723,5 +56723,16 @@
   ],
   "smTypedWrap": [
     "test/staging/sm/TypedArray/constructor-ArrayBuffer-species-wrap.js"
+  ],
+  "temporalRelativeCalendar": [
+    "test/built-ins/Temporal/Duration/prototype/round/relativeto-propertybag-calendar-wrong-type.js",
+    "test/built-ins/Temporal/Duration/prototype/total/relativeto-propertybag-calendar-wrong-type.js"
+  ],
+  "functionSpreadPrimitive": [
+    "test/staging/sm/Function/spread-iterator-primitive.js"
+  ],
+  "intlTemporalEra": [
+    "test/intl402/DateTimeFormat/prototype/formatRangeToParts/temporal-objects-format-with-era.js",
+    "test/intl402/DateTimeFormat/prototype/formatToParts/temporal-objects-format-with-era.js"
   ]
 }
