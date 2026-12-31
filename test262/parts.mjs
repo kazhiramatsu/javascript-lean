@@ -1290,6 +1290,11 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "intlHourDefault" ||
         profile === "intlDateGetters" ||
         profile === "functionApplyVectors" ||
+        profile === "intlDateCapture" ||
+        profile === "temporalDurationExactSum" ||
+        profile === "intlDateTaint" ||
+        profile === "smTypedIncludes" ||
+        profile === "functionNameFor" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;
