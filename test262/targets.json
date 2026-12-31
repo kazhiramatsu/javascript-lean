@@ -56912,5 +56912,11 @@
     "test/built-ins/Temporal/Duration/prototype/subtract/result-out-of-range-1.js",
     "test/built-ins/Temporal/Duration/prototype/subtract/result-out-of-range-2.js",
     "test/built-ins/Temporal/Duration/prototype/subtract/result-out-of-range-3.js"
+  ],
+  "functionCallVectors": [
+    "test/staging/sm/Function/function-call.js"
+  ],
+  "smTypedEnd": [
+    "test/staging/sm/TypedArray/iterator-next-with-detached.js"
   ]
 }

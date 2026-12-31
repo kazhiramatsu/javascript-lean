@@ -8123,8 +8123,20 @@ const modules = [
   "Test262TemporalDurationExcessPairs", "Test262TemporalDurationExcessRun",
   "Test262TemporalDurationExcessLex", "Test262TemporalDurationExcessTable",
   "Test262TemporalDurationExcessRead", "Test262TemporalDurationExcess",
+  "Test262FunctionCallVectorsArrays", "Test262FunctionCallVectorsChecks",
+  "Test262FunctionCallVectorsObserve", "Test262FunctionCallVectorsBody",
+  "Test262FunctionCallVectorsFailure", "Test262FunctionCallVectorsTokens",
+  "Test262FunctionCallVectorsRead", "Test262FunctionCallVectorsCalls",
+  "Test262FunctionCallVectorsFrame", "Test262FunctionCallVectorsScript",
+  "Test262FunctionCallVectorsRun", "Test262FunctionCallVectors",
+  "Test262SmTypedEndMemory", "Test262SmTypedEndCut", "Test262SmTypedEndSteps",
+  "Test262SmTypedEndBinding", "Test262SmTypedEndSite", "Test262SmTypedEndChecks",
+  "Test262SmTypedEndObserved", "Test262SmTypedEndLoop", "Test262SmTypedEndRead", "Test262SmTypedEnd",
 ];
 const checks = [
+  "Test262SmTypedEndTests",
+  "Test262FunctionCallVectorsAudit", "Test262FunctionCallVectorsOrdinary",
+  "Test262FunctionCallVectorsWrong", "Test262FunctionCallVectorsBoundary",
   "Test262TemporalDurationExcessTests",
   "Test262IntlDateSystemsTests",
   "Test262SmTypedWalkTests",
@@ -12107,6 +12119,7 @@ const profiles = {
   smTypedTies: { phase: "positive", template: "SmTypedTies" },
   smTypedShadow: { phase: "positive", hosts: 1, template: "SmTypedShadow" },
   smTypedWalk: { phase: "positive", hosts: 1, template: "SmTypedWalk", includes: ["sm/non262-TypedArray-shell.js","deepEqual.js"] },
+  smTypedEnd: { phase: "positive", template: "SmTypedEnd", includes: ["sm/non262-TypedArray-shell.js"] },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -13945,6 +13958,7 @@ const profiles = {
   functionStrictCaller: { phase: "positive", template: "FunctionStrictCaller" },
   functionEvalDeclaration: { phase: "positive", template: "FunctionEvalDeclaration" },
   argumentLengthView: { phase: "positive", template: "ArgumentLengthView" },
+  functionCallVectors: { phase: "positive", template: "FunctionCallVectors" },
   dateCopy: { phase: "positive", template: "DateCopy" },
   dateFieldStop: { phase: "positive", template: "DateFieldStop" },
   dateFieldLog: { phase: "positive", template: "DateFieldLog" },
@@ -17474,7 +17488,7 @@ export function route(row, profile) {
         ? [] : profile === "regExpForeignStatic" && row.path.includes("/escape/") ? ["RegExp.escape","cross-realm"] : patternFeatures.get(profile);
       assert.deepEqual(row.features,features,row.path);
       assert.deepEqual(row.modes,["sloppy","strict"],row.path);
-    } else if (profile === "functionBuiltinLength" || profile === "functionScriptLength" || profile === "functionNameEdits" || profile === "argumentParamShadow" || profile === "argumentOwnAttributes" || profile === "argumentCallee" || profile === "functionEvalWithParam" || profile === "functionCapturedThis" || profile === "stringReplaceThis" || profile === "yieldWith") {
+    } else if (profile === "functionBuiltinLength" || profile === "functionScriptLength" || profile === "functionNameEdits" || profile === "argumentParamShadow" || profile === "argumentOwnAttributes" || profile === "argumentCallee" || profile === "functionEvalWithParam" || profile === "functionCapturedThis" || profile === "functionCallVectors" || profile === "stringReplaceThis" || profile === "yieldWith") {
       assert.deepEqual(row.flags,["noStrict"],row.path);
       assert.deepEqual(row.modes,["sloppy"],row.path);
     } else if (profile === "descriptorSymbol") {
@@ -21618,6 +21632,7 @@ export function selectorFor(kind) {
   if (kind === "functionParameterCuts") return "test262/SuggestIntegrity.lean";
   if (kind === "functionEvalDeclaration") return "test262/SuggestIntegrity.lean";
   if (kind === "argumentLengthView") return "test262/SuggestIntegrity.lean";
+  if (kind === "functionCallVectors") return "test262/SuggestIntegrity.lean";
   if (kind === "argumentIsolation") return "test262/SuggestIntegrity.lean";
   if (kind === "argumentIteratorFrames") return "test262/SuggestIntegrity.lean";
   if (kind === "functionRestNames") return "test262/SuggestIntegrity.lean";
@@ -21665,6 +21680,7 @@ export function selectorFor(kind) {
   if (kind === "smTypedTies") return "test262/SuggestSmTyped.lean";
   if (kind === "smTypedShadow") return "test262/SuggestSmTyped.lean";
   if (kind === "smTypedWalk") return "test262/SuggestSmTyped.lean";
+  if (kind === "smTypedEnd") return "test262/SuggestSmTyped.lean";
   if (kind === "smClassEval") return "test262/SuggestSm.lean";
   if (kind === "smClassArrow") return "test262/SuggestSm.lean";
   if (kind === "smClassStash") return "test262/SuggestSm.lean";

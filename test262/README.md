@@ -760,6 +760,7 @@ The first error in the new-target script is a call to a missing Reflect.consruct
 - [Sort comparisons returning NaN](../lean/Test262SmTypedTies.lean) follows comparator results through ToNumber to positive zero. The proof covers any finite sequence of comparisons and the stable positions of repeated elements.
 - [Typed array iterators with a shadowed length](../lean/Test262SmTypedShadow.lean) distinguish the own length from the internal length. The proof covers cross-realm next methods, byte transfer through set, the thrown constructor itself and fifteen done checks.
 - [Typed array iteration](../lean/Test262SmTypedWalk.lean) tracks each entry, key and value through iterator exhaustion, distinguishing brand errors from successful traversal.
+- [Typed array iterator completion](../lean/Test262SmTypedEnd.lean) distinguishes detachment after returning the last value from detachment after observing completion, with separate local and foreign buffers.
 - [Global function bindings](../lean/Test262NumericBinding.lean) check the name, length and descriptors of numeric built-ins. The model follows deletion and restoration, checks enumeration and proves why invoking these functions with `new` throws.
 - [Typed views in concat](../lean/Test262ArrayViewConcat.lean) check indexed copies, retained holes, unsigned conversions and exact floating-point storage. Both scripts use `Math.pow` for their divisors. Their proofs explicitly require a representable remainder, so the two results remain diagnostics.
 - [Class callbacks](../lean/Test262SmClassCallback.lean) checks TypeError before either class body can run. The replacement receives three arguments. The sort assertion depends on at least one comparator call, so the file stays in the host-assumption diagnostics even when the observed engine calls it.
@@ -1238,6 +1239,8 @@ The [strict caller proof](../lean/Test262FunctionStrictCaller.lean) derives the 
 The [eval declaration proof](../lean/Test262FunctionEvalDeclaration.lean) follows binding creation and resolution in functions constructed dynamically.
 
 The [arguments length proof](../lean/Test262ArgumentLengthView.lean) traces redefinition through generic array operations and calls. Its locale-dependent observation assumes the default number formatter returns `1` for one.
+
+The [call argument proof](../lean/Test262FunctionCallVectors.lean) follows the supplied receiver, boxing and the argument vector in sloppy functions, including checks that throw while reading or displaying a value.
 
 The [legacy Date year model](../lean/ObjectDateLegacyYear.lean) captures the time slot before argument conversion. A successful setYear overwrites a nested setTime. Abrupt conversion preserves its effects. The [year](../lean/Test262AnnexDateYear.lean) and [reentrant setter](../lean/Test262AnnexDateHook.lean) scripts require UTC. The [throwing conversions](../lean/Test262AnnexDateThrow.lean) are independent of the local time zone.
 
