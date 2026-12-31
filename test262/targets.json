@@ -56978,5 +56978,8 @@
   ],
   "intlClockDigits": [
     "test/intl402/DateTimeFormat/prototype/format/numbering-system.js"
+  ],
+  "smTypedRelative": [
+    "test/staging/sm/TypedArray/at.js"
   ]
 }

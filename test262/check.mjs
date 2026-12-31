@@ -8188,8 +8188,10 @@ const modules = [
   "ObjectIntlBindFields", "ObjectIntlClockDigitsAlphabet", "ObjectIntlClockDigitsClock",
   "ObjectIntlClockDigitsRows", "Test262IntlClockDigitsSyntax", "Test262IntlClockDigitsRead",
   "Test262IntlClockDigits",
+  "Test262SmTypedRelativeLookup", "Test262SmTypedRelativeRun", "Test262SmTypedRelative",
 ];
 const checks = [
+  "Test262SmTypedRelativeTests",
   "Test262IntlClockDigitsTests",
   "Test262TemporalDurationRoundedSumTests",
   "Test262SmTypedFindTests",
@@ -12194,6 +12196,7 @@ const profiles = {
   smTypedEnd: { phase: "positive", template: "SmTypedEnd", includes: ["sm/non262-TypedArray-shell.js"] },
   smTypedIncludes: { phase: "positive", hosts: 1, template: "SmTypedIncludes", includes: ["sm/non262-TypedArray-shell.js"] },
   smTypedFind: { phase: "positive", template: "SmTypedFind", includes: ["sm/non262-TypedArray-shell.js"] },
+  smTypedRelative: { phase: "positive", hosts: 1, template: "SmTypedRelative", includes: ["sm/non262-TypedArray-shell.js"] },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -21820,6 +21823,7 @@ export function selectorFor(kind) {
   if (kind === "smTypedEnd") return "test262/SuggestSmTyped.lean";
   if (kind === "smTypedIncludes") return "test262/SuggestSmTyped.lean";
   if (kind === "smTypedFind") return "test262/SuggestSmTyped.lean";
+  if (kind === "smTypedRelative") return "test262/SuggestSmTyped.lean";
   if (kind === "smClassEval") return "test262/SuggestSm.lean";
   if (kind === "smClassArrow") return "test262/SuggestSm.lean";
   if (kind === "smClassStash") return "test262/SuggestSm.lean";
