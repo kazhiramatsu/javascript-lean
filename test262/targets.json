@@ -56594,5 +56594,12 @@
   ],
   "intlNumberSpanParts": [
     "test/intl402/NumberFormat/prototype/formatRangeToParts/en-US.js"
+  ],
+  "smTypedPoison": [
+    "test/staging/sm/TypedArray/detached-array-buffer-checks.js",
+    "test/staging/sm/TypedArray/from_typedarray_fastpath_detached.js"
+  ],
+  "functionNameEdits": [
+    "test/staging/sm/Function/function-name.js"
   ]
 }
