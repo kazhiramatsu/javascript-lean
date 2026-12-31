@@ -56856,5 +56856,8 @@
   ],
   "functionParameterCuts": [
     "test/staging/sm/Function/invalid-parameter-list.js"
+  ],
+  "smTypedShadow": [
+    "test/staging/sm/TypedArray/iterator.js"
   ]
 }
