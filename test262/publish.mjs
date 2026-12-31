@@ -500,6 +500,10 @@ export function markdown(summary, series, pages) {
       "**" + format(summary.numberSpanSources.files) + " files** (" + format(summary.numberSpanSources.variants) +
       " variants) track number range collapse and part origins", "",
     ] : []),
+    ...(summary.rebuildNumberParts?.files ? [
+      "**" + format(summary.rebuildNumberParts.files) + " file** (" + format(summary.rebuildNumberParts.variants) +
+      " variants) rebuild formatted numbers from their parts", "",
+    ] : []),
     ...(summary.durationDigital?.files ? [
       "**" + format(summary.durationDigital.files) + " files** (" + format(summary.durationDigital.variants) +
       " variants) assume en with Latin digits, unpadded hours, a colon separator, short day labels and the two-element unit pattern.", "",
