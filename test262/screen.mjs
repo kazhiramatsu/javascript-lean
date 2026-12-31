@@ -278,6 +278,7 @@ async function screen(input, path, jobs) {
     const { checkDifferenceLinks } = await import("./publish.mjs");
     checkDifferenceLinks(work);
     const closure = (roots, groups) => screenBuilds(roots, groups, read, sourceFor);
+    if (names[0] === "Engines") console.log("sampleIgnoreZone", JSON.stringify((await import("./ignore-zone.mjs")).sampleIgnoreZone(globalThis)));
     const report = names.length === 2 && names[0] === "Engines" && names[1] === "Scripts" ? await scriptReview(work)
       : names[0] === "Engines" ? engineReview(work,names.slice(1))
       : names[0] === "Isolate" ? await probe(work,names.slice(1),closure,jobs,true)
