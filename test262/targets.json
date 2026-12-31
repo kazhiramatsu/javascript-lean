@@ -56556,5 +56556,17 @@
   ],
   "functionProtoFields": [
     "test/staging/sm/Function/Function-prototype.js"
+  ],
+  "smTypedReplace": [
+    "test/staging/sm/TypedArray/with.js"
+  ],
+  "intlPrecisionParts": [
+    "test/intl402/NumberFormat/prototype/formatToParts/percent-en-US.js"
+  ],
+  "intlPrecisionPartsDeep": [
+    "test/intl402/NumberFormat/prototype/formatToParts/significant-digits-rounding-magnitude-en-US.js"
+  ],
+  "functionBuiltinLength": [
+    "test/staging/sm/Function/configurable-length-builtins.js"
   ]
 }
