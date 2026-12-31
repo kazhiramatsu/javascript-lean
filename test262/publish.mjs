@@ -1781,6 +1781,7 @@ export function differences(summary, rows) {
           ? "Equivalent RegExp source spelling changes the literal comparison"
         : r.reason === "Implementation-defined rendering" && r.path.includes("/statementList/eval-")
           ? "Direct eval returns a RegExp. Equivalent source spelling changes the final toString comparison"
+        : group === "functionNativeSpellings" ? "V8 matches all 11 functions. Another permitted spelling of the first bound function fails the matcher."
         : r.reason === "Implementation-defined rendering" ? "V8 spelling accepted, another permitted NativeFunction spelling rejected by the matcher"
         : r.path.includes("/Iterator/prototype/") ? (r.path.endsWith("/argument-validation-failure-closes-underlying.js")
           ? "At 2^53 the engine reaches the throwing next getter, the draft closes first"

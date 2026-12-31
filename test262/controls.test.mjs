@@ -1315,6 +1315,7 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   }
   assert.match(notes, /Missing Promise executor leaves a TypeError rejection/);
   assert.equal(notes.match(/another permitted NativeFunction spelling/g).length, 12);
+  assert.equal(notes.match(/V8 matches all 11 functions/g).length, 1);
   assert.equal(notes.match(/Private field installed on a nonextensible receiver/g).length, 2);
   const closed = reports.find(f => f.profile === "classPrivateClosedStrict");
   for (const patch of [{ modes: ["sloppy"] }, { flags: [] }, { features: ["class"] },

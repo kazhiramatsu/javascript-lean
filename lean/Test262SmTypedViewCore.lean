@@ -68,6 +68,17 @@ theorem numeric (e : Element) (noBig : big e = false) : Numeric e := by
   cases e <;> first | cases noBig | skip
   all_goals exact ⟨rfl,rfl,rfl,rfl⟩
 
+theorem normal {e : Element} (ok : Numeric e) :
+    TypedColumn.Normalized e (blank n) (blank n) := by
+  have numeric : TypedArrayWrite.isBig e = false := by
+    have valid := ok.number
+    cases e <;> first | rfl | cases valid
+  induction n with
+  | zero => exact .nil
+  | succ n ih =>
+    rw [blank,List.replicate_succ]
+    exact .cons (.primitive (by rw [numeric]; rfl) ok.encode ok.decode) ih
+
 theorem zero_read (a : Span) : a.read zeros = 0 :=
   DataViews.pack_zero (bytes:=zeros) (fun _ => rfl) _ _ _
 
