@@ -8055,8 +8055,10 @@ const modules = [
   "Test262FunctionAnonymousBindingAllocation", "Test262FunctionAnonymousBindingInvocation",
   "Test262FunctionAnonymousBindingTokens", "Test262FunctionAnonymousBindingRead",
   "Test262FunctionAnonymousBindingRun", "Test262FunctionAnonymousBinding",
+  "Test262SmTypedTiesConstant", "Test262SmTypedTiesRun", "Test262SmTypedTies",
 ];
 const checks = [
+  "Test262SmTypedTiesTests",
   "Test262FunctionAnonymousBindingAudit", "Test262FunctionAnonymousBindingOrdinary",
   "Test262FunctionAnonymousBindingWrong", "Test262FunctionAnonymousBindingBoundary",
   "Test262SmTypedPoisonBufferTests",
@@ -12014,6 +12016,7 @@ const profiles = {
   smTypedSorted: { phase: "positive", template: "SmTypedSorted" },
   smTypedOffset: { phase: "positive", hosts: 1, template: "SmTypedOffset", includes: ["sm/non262-TypedArray-shell.js"] },
   smTypedPoisonBuffer: { phase: "positive", template: "SmTypedPoisonBuffer", includes: ["sm/non262-TypedArray-shell.js"] },
+  smTypedTies: { phase: "positive", template: "SmTypedTies" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -21462,6 +21465,7 @@ export function selectorFor(kind) {
   if (kind === "smSuperDepth") return "test262/SuggestSm.lean";
   if (kind === "functionClassThrow" || kind === "functionClassThrowRealm") return "test262/SuggestSm.lean";
   if (kind === "functionProxyThrow" || kind === "functionProxyThrowRealm") return "test262/SuggestSm.lean";
+  if (kind === "functionAnonymousBinding") return "test262/SuggestIntegrity.lean";
   if (kind === "argumentIsolation") return "test262/SuggestIntegrity.lean";
   if (kind === "argumentIteratorFrames") return "test262/SuggestIntegrity.lean";
   if (kind === "functionRestNames") return "test262/SuggestIntegrity.lean";
@@ -21506,6 +21510,7 @@ export function selectorFor(kind) {
   if (kind === "smTypedSorted") return "test262/SuggestSmTyped.lean";
   if (kind === "smTypedOffset") return "test262/SuggestSmTyped.lean";
   if (kind === "smTypedPoisonBuffer") return "test262/SuggestSmTyped.lean";
+  if (kind === "smTypedTies") return "test262/SuggestSmTyped.lean";
   if (kind === "smClassEval") return "test262/SuggestSm.lean";
   if (kind === "smClassArrow") return "test262/SuggestSm.lean";
   if (kind === "smClassStash") return "test262/SuggestSm.lean";

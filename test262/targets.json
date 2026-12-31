@@ -56842,5 +56842,8 @@
   ],
   "functionAnonymousBinding": [
     "test/staging/sm/Function/constructor-binding.js"
+  ],
+  "smTypedTies": [
+    "test/staging/sm/TypedArray/sort_compare_nan.js"
   ]
 }
