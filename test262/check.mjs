@@ -203,6 +203,7 @@ import { calendarOrderSite } from "./temporal-calendar-order.mjs";
 import { binaryDurationSite } from "./temporal-binary-duration.mjs";
 import { subsecondShiftSite } from "./temporal-subsecond-shift.mjs";
 import { durationExcessSite } from "./temporal-duration-excess.mjs";
+import { durationExactSumSite } from "./temporal-duration-exact-sum.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -548,6 +549,8 @@ import { intlCaseListSite, intlCaseListMetadata, observeIntlCaseList } from "./i
 import { intlCalendarChoiceMetadata, intlCalendarChoiceSite, observeIntlCalendarChoice } from "./intl-calendar-choice.mjs";
 import { intlHourCycleSite, intlHourCycleMetadata, observeIntlHourCycle } from "./intl-hour-cycle.mjs";
 import { intlDateGettersSite, intlDateGettersMetadata, observeIntlDateGetters } from "./intl-date-getters.mjs";
+import { intlDateCaptureSite, intlDateCaptureMetadata, observeIntlDateCapture } from "./intl-date-capture.mjs";
+import { intlDateTaintSite, intlDateTaintMetadata, observeIntlDateTaint } from "./intl-date-taint.mjs";
 import { intlNamedZoneSite, intlNamedZoneMetadata, observeIntlNamedZone, observeZoneFailure } from "./intl-named-zone.mjs";
 import { intlDurationSplitSite, intlDurationSplitMetadata, observeIntlDurationSplit } from "./intl-duration-split.mjs";
 import { intlDurationPrecisionSite, intlDurationPrecisionMetadata, observeIntlDurationPrecision } from "./intl-duration-clock.mjs";
@@ -8150,8 +8153,28 @@ const modules = [
   "Test262FunctionApplyVectorsExpect", "Test262FunctionApplyVectorsProgram",
   "Test262FunctionApplyVectorsVerify", "Test262FunctionApplyVectorsRun",
   "Test262FunctionApplyVectors",
+  "ObjectIntlDateCaptureRead", "ObjectIntlDateCaptureBound", "ObjectIntlDateCaptureRun",
+  "Test262IntlDateCaptureSyntax", "Test262IntlDateCaptureRead", "Test262IntlDateCapture",
+  "Test262TemporalDurationExactSumFields", "Test262TemporalDurationExactSumBig",
+  "Test262TemporalDurationExactSumExpected", "Test262TemporalDurationExactSumInput",
+  "Test262TemporalDurationExactSumAdd", "Test262TemporalDurationExactSumRun",
+  "Test262TemporalDurationExactSumLex", "Test262TemporalDurationExactSumFormula",
+  "Test262TemporalDurationExactSumRead", "Test262TemporalDurationExactSum",
+  "ObjectIntlDateTaintNow", "Test262IntlDateTaintRun", "Test262IntlDateTaint",
+  "Test262SmTypedIncludesMethod", "Test262SmTypedIncludesPoison", "Test262SmTypedIncludesSyntax",
+  "Test262SmTypedIncludesRun", "Test262SmTypedIncludes",
+  "Test262FunctionNameForForm", "Test262FunctionNameForMetadata", "Test262FunctionNameForLex",
+  "Test262FunctionNameForTemplate", "Test262FunctionNameForTable", "Test262FunctionNameForIterator",
+  "Test262FunctionNameForHead", "Test262FunctionNameForRead", "Test262FunctionNameForExecute",
+  "Test262FunctionNameForRun", "Test262FunctionNameFor",
 ];
 const checks = [
+  "Test262FunctionNameForAudit", "Test262FunctionNameForOrdinary", "Test262FunctionNameForWrong",
+  "Test262FunctionNameForBoundary",
+  "Test262SmTypedIncludesTests",
+  "Test262IntlDateTaintTests",
+  "Test262TemporalDurationExactSumTests",
+  "Test262IntlDateCaptureTests",
   "Test262FunctionApplyVectorsAudit", "Test262FunctionApplyVectorsOrdinary",
   "Test262FunctionApplyVectorsWrong", "Test262FunctionApplyVectorsBoundary",
   "Test262IntlDateGettersTests",
@@ -12142,6 +12165,7 @@ const profiles = {
   smTypedShadow: { phase: "positive", hosts: 1, template: "SmTypedShadow" },
   smTypedWalk: { phase: "positive", hosts: 1, template: "SmTypedWalk", includes: ["sm/non262-TypedArray-shell.js","deepEqual.js"] },
   smTypedEnd: { phase: "positive", template: "SmTypedEnd", includes: ["sm/non262-TypedArray-shell.js"] },
+  smTypedIncludes: { phase: "positive", hosts: 1, template: "SmTypedIncludes", includes: ["sm/non262-TypedArray-shell.js"] },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -12922,6 +12946,7 @@ const profiles = {
   temporalSubsecondShiftPlain: { phase: "positive", template: "TemporalSubsecondShift", includes: ["temporalHelpers.js"] },
   temporalSubsecondShift: { phase: "positive", template: "TemporalSubsecondShift" },
   temporalDurationExcess: { phase: "positive", template: "TemporalDurationExcess" },
+  temporalDurationExactSum: { phase: "positive", template: "TemporalDurationExactSum", includes: ["temporalHelpers.js"] },
   temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
   temporalPrecisionCompare: { phase: "positive", template: "TemporalPrecisionCompare", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
@@ -13664,6 +13689,8 @@ const profiles = {
   intlHourLocale: { phase: "positive", template: "IntlHourLocale" },
   intlHourHelper: { phase: "positive", template: "IntlHourHelper", includes: ["testIntl.js"] },
   intlDateGetters: { phase: "positive", template: "IntlDateGetters", includes: ["compareArray.js"] },
+  intlDateCapture: { phase: "positive", template: "IntlDateCapture" },
+  intlDateTaint: { phase: "positive", template: "IntlDateTaint", includes: ["testIntl.js"] },
   intlProperty: { phase: "positive", template: "IntlProperty", includes: ["propertyHelper.js"] },
   arrayPrepare: { phase: "positive", template: "ArrayPrepare" },
   regExpWide: { phase: "positive", template: "RegExpWide" },
@@ -13988,6 +14015,7 @@ const profiles = {
   argumentLengthView: { phase: "positive", template: "ArgumentLengthView" },
   functionCallVectors: { phase: "positive", template: "FunctionCallVectors" },
   functionApplyVectors: { phase: "positive", template: "FunctionApplyVectors" },
+  functionNameFor: { phase: "positive", template: "FunctionNameFor" },
   dateCopy: { phase: "positive", template: "DateCopy" },
   dateFieldStop: { phase: "positive", template: "DateFieldStop" },
   dateFieldLog: { phase: "positive", template: "DateFieldLog" },
@@ -14948,6 +14976,9 @@ function methodEdition(path) {
 }
 
 const intlFeaturePaths = new Map([
+  ["test/intl402/DateTimeFormat/prototype/format/taint-Object-prototype.js","intlDateTaint"],
+  ["test/intl402/DateTimeFormat/prototype/format/bound-to-datetimeformat-instance.js","intlDateCapture"],
+  ["test/intl402/DateTimeFormat/prototype/format/exotic-options.js","intlDateCapture"],
   ["test/intl402/DateTimeFormat/constructor-calendar-numberingSystem-order.js","intlDateGetters"],
   ["test/intl402/DateTimeFormat/prototype/resolvedOptions/hourCycle.js","intlHourCycle"],
   ["test/intl402/DateTimeFormat/prototype/resolvedOptions/hourCycle-timeStyle.js","intlHourTime"],
@@ -15949,7 +15980,7 @@ const intlFeaturePaths = new Map([
   ["test/intl402/PluralRules/undefined-newtarget-throws.js","intlConstructionHelper"],
 ]);
 const intlFeatureProfiles = new Set(intlFeaturePaths.values());
-const intlProfiles = new Set(["intlDateGetters","intlHourCycle","intlHourTime","intlHourDate","intlHourLocale","intlHourHelper","intlDateSystems","intlDateSystemsCasing","intlCalendarChoice","intlCalendarFuture","intlCalendarOverride","intlNamedZone","intlNamedZoneDifference","intlTemporalLongDay","intlTemporalZone","intlTemporalZoneParts","intlTemporalStyle","intlTemporalOverlap","intlTemporalEra","intlSubsecondRange","intlSubsecond","intlDayPeriod","intlRelativeResult","intlNumberResolved","intlNumberRebuild","intlNumberSpan","intlNumberSpanParts","intlPrecisionParts","intlPrecisionPartsDeep","intlInertKeys","intlInertKeysDate","intlSpeedSpacing","intlSpeedSpacingParts","intlSpeed","intlSpeedParts","intlSpeedMeter","intlPlainSpecial","intlPlainNumber","intlRoundMatrix","intlRoundInput","intlSystemDigits","intlSystemChoice","intlSystemChoiceIncludes","intlModeAbrupt","intlStyleDigits","intlBigDecimal","intlFormatBig","intlFormatMap","intlFormatBound","intlCaseDotted","intlCaseList","intlCase","intlCollatorResolved","intlCollatorIgnored","intlCollatorRequested","intlCollatorRequestedOptions","intlCollatorFilter","intlCollatorData","intlCollatorDataPhone","intlCollatorDataUsage","intlCollatorPunct","intlCollatorPunctDefaults","intlCollatorPunctScale","intlCollatorEqual","intlCollatorSort","intlCollatorSortLocale","intlLegacyMatch","intlCollatorKeys","intlCollatorKeysCo","intlCollatorKeysTag","intlCollatorKeysUsage","intlLocaleVariants","intlLocaleVariantsFull","intlLocaleLegacy","intlLocaleLikely","intlLocaleLookup","intlLocaleLookupOrder","intlLocaleLookupResolve","intlLocaleNumeralsDifference","intlLocaleGetterOrder","intlLocaleDirection","intlLocaleDirectionDifference","intlLocaleConvert","intlPluralFrench","intlPluralData","intlPluralDataRange","intlPluralProperties","intlPluralTaint","intlPluralNotation","intlPluralOrder","intlPluralMembers","intlPluralDecimalDifference","intlPluralText","intlPluralSpecial","intlPluralBigIntDifference","intlSegmentString","intlSegmentOptions","intlSegmentOffset","intlSegmentOffsetOne","intlSegmentEdge","intlSegmentFields","intlSegmentWalk","intlCompare","intlUnbox","intlIntrinsic","intlIntrinsicPrototype","intlMathSingle","intlMathSingleNaN","intlMathRange","intlDateCalendar","intlDateUpdate","intlDateCollapse","intlDateFraction","intlDateString","intlDateEdge","intlDatePlainParts","intlDatePlainText","intlDateZoned","intlDateKind","intlDurationComponents","intlDurationTemporal","intlDurationTemporalParts","intlDurationSeparator","intlDurationDigital","intlDurationZero","intlDurationPrecision","intlDurationClock","intlDurationPatternParts","intlDurationPattern","intlDurationOpts","intlDurationStyles","intlDurationStylesKeys","intlDurationSplit","intlDurationMixed","intlDurationTime","intlDurationReject","intlArrayNumber","intlArrayNumberTyped","intlArrayInvoke","intlDateStyle","intlDateStylePattern","intlDateZone","intlDateOffsetDifference","intlDateConflict","intlDateOffset","intlDateMirror","intlDateReceiver","intlNumericAbrupt","intlCurrencyBase","intlSanctionedFormat","intlSanctioned","intlNumberUnit","intlDisplayExtra","intlDisplayVariants","intlDisplayCode","intlPrototypeTaint","intlIgnored","intlLocaleTraps","intlLocaleShapes","intlTestOptions","intlTestString","intlBoundFields","intlBoundFieldsProperty","intlBoundFieldsArray","intlOptionsProjected","intlOptionsProjectedProperty","intlGroupingOptions","intlGrouping","intlCompact","intlExponent","intlSignParts","intlSign","intlLocaleOriginal","intlLocaleSlot","intlLocaleSlotArray","intlTransform","intlTransformRFC","intlTagBase","intlTagAlias","intlTagAliasRegion","intlTagAliasZone","intlTagAliasYes","intlTagOrder","intlLanguageId","intlPreference","intlPreferenceFeature","intlUnicodeKeysDifference","intlUnicodeKeys","intlKeywordDifference","intlKeyword","intlConstructorLocales","intlSubclassMethod","intlSubclass","intlSubclassCompare","intlOptionBox","intlEmptyOptions","intlEmptyOptionsPlural","intlEmptyOptionsYear","intlSnapshot","intlSnapshotProperty","intlCatalogDisplay","intlCatalogDisplayHelper","intlCatalogDisplayCollation","intlCatalogDisplayZone","intlCatalogKeys","intlCatalogKeysCompare","intlCatalogShape","intlCatalogShapeHelper","intlCatalogEntry","intlCatalogEntryHelper","intlNumeral","intlRegion","intlProbeRecord","intlProbeRecordData","intlFirstDay","intlLocaleInfo","intlLocaleInfoCompare","intlLocaleInfoData","intlListRender","intlDecimalRound","intlDigitCoercion","intlDigitReads","intlDigitOptions","intlSupportedShape","intlSupportedSpecific","intlAvailable","intlAvailableHelper","intlDateErrors","intlUnboundMethods","intlInvalidOptions","intlReceiverCalls","intlRangeErrors","intlResultOrder","intlResultOrderExtensions","intlResultOrderMatched","intlResultOrderNotation","intlLocaleLength","intlLocaleLengthArray","intlInstance","intlPoisonTarget","intlSegmentIndex","intlSegments","intlSegmentsProperty","intlFallback","intlFallbackProperty","intlFallbackRealm","intlLegacy","intlIterable","intlIterableArray","intlTaintedIndex","intlSupportedOptions","intlSupportedDefault","intlSupportedLists","intlCanonicalReturn","intlCanonicalReturnArray","intlCanonicalReturnProperty","intlCanonicalEffects","intlCanonicalEffectsArray","intlCanonical","intlCanonicalArray","intlRelativeMatch","intlRelative","intlSupportedEmpty","intlSupportedEmptyArray","intlLocaleRange","intlLocaleRangeWeek","intlLocaleRangeVariants","intlLanguageTags","intlLanguageTagsTable","intlLocaleErrors","intlDisplayErrors","intlResolved","intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
+const intlProfiles = new Set(["intlDateTaint","intlDateCapture","intlDateGetters","intlHourCycle","intlHourTime","intlHourDate","intlHourLocale","intlHourHelper","intlDateSystems","intlDateSystemsCasing","intlCalendarChoice","intlCalendarFuture","intlCalendarOverride","intlNamedZone","intlNamedZoneDifference","intlTemporalLongDay","intlTemporalZone","intlTemporalZoneParts","intlTemporalStyle","intlTemporalOverlap","intlTemporalEra","intlSubsecondRange","intlSubsecond","intlDayPeriod","intlRelativeResult","intlNumberResolved","intlNumberRebuild","intlNumberSpan","intlNumberSpanParts","intlPrecisionParts","intlPrecisionPartsDeep","intlInertKeys","intlInertKeysDate","intlSpeedSpacing","intlSpeedSpacingParts","intlSpeed","intlSpeedParts","intlSpeedMeter","intlPlainSpecial","intlPlainNumber","intlRoundMatrix","intlRoundInput","intlSystemDigits","intlSystemChoice","intlSystemChoiceIncludes","intlModeAbrupt","intlStyleDigits","intlBigDecimal","intlFormatBig","intlFormatMap","intlFormatBound","intlCaseDotted","intlCaseList","intlCase","intlCollatorResolved","intlCollatorIgnored","intlCollatorRequested","intlCollatorRequestedOptions","intlCollatorFilter","intlCollatorData","intlCollatorDataPhone","intlCollatorDataUsage","intlCollatorPunct","intlCollatorPunctDefaults","intlCollatorPunctScale","intlCollatorEqual","intlCollatorSort","intlCollatorSortLocale","intlLegacyMatch","intlCollatorKeys","intlCollatorKeysCo","intlCollatorKeysTag","intlCollatorKeysUsage","intlLocaleVariants","intlLocaleVariantsFull","intlLocaleLegacy","intlLocaleLikely","intlLocaleLookup","intlLocaleLookupOrder","intlLocaleLookupResolve","intlLocaleNumeralsDifference","intlLocaleGetterOrder","intlLocaleDirection","intlLocaleDirectionDifference","intlLocaleConvert","intlPluralFrench","intlPluralData","intlPluralDataRange","intlPluralProperties","intlPluralTaint","intlPluralNotation","intlPluralOrder","intlPluralMembers","intlPluralDecimalDifference","intlPluralText","intlPluralSpecial","intlPluralBigIntDifference","intlSegmentString","intlSegmentOptions","intlSegmentOffset","intlSegmentOffsetOne","intlSegmentEdge","intlSegmentFields","intlSegmentWalk","intlCompare","intlUnbox","intlIntrinsic","intlIntrinsicPrototype","intlMathSingle","intlMathSingleNaN","intlMathRange","intlDateCalendar","intlDateUpdate","intlDateCollapse","intlDateFraction","intlDateString","intlDateEdge","intlDatePlainParts","intlDatePlainText","intlDateZoned","intlDateKind","intlDurationComponents","intlDurationTemporal","intlDurationTemporalParts","intlDurationSeparator","intlDurationDigital","intlDurationZero","intlDurationPrecision","intlDurationClock","intlDurationPatternParts","intlDurationPattern","intlDurationOpts","intlDurationStyles","intlDurationStylesKeys","intlDurationSplit","intlDurationMixed","intlDurationTime","intlDurationReject","intlArrayNumber","intlArrayNumberTyped","intlArrayInvoke","intlDateStyle","intlDateStylePattern","intlDateZone","intlDateOffsetDifference","intlDateConflict","intlDateOffset","intlDateMirror","intlDateReceiver","intlNumericAbrupt","intlCurrencyBase","intlSanctionedFormat","intlSanctioned","intlNumberUnit","intlDisplayExtra","intlDisplayVariants","intlDisplayCode","intlPrototypeTaint","intlIgnored","intlLocaleTraps","intlLocaleShapes","intlTestOptions","intlTestString","intlBoundFields","intlBoundFieldsProperty","intlBoundFieldsArray","intlOptionsProjected","intlOptionsProjectedProperty","intlGroupingOptions","intlGrouping","intlCompact","intlExponent","intlSignParts","intlSign","intlLocaleOriginal","intlLocaleSlot","intlLocaleSlotArray","intlTransform","intlTransformRFC","intlTagBase","intlTagAlias","intlTagAliasRegion","intlTagAliasZone","intlTagAliasYes","intlTagOrder","intlLanguageId","intlPreference","intlPreferenceFeature","intlUnicodeKeysDifference","intlUnicodeKeys","intlKeywordDifference","intlKeyword","intlConstructorLocales","intlSubclassMethod","intlSubclass","intlSubclassCompare","intlOptionBox","intlEmptyOptions","intlEmptyOptionsPlural","intlEmptyOptionsYear","intlSnapshot","intlSnapshotProperty","intlCatalogDisplay","intlCatalogDisplayHelper","intlCatalogDisplayCollation","intlCatalogDisplayZone","intlCatalogKeys","intlCatalogKeysCompare","intlCatalogShape","intlCatalogShapeHelper","intlCatalogEntry","intlCatalogEntryHelper","intlNumeral","intlRegion","intlProbeRecord","intlProbeRecordData","intlFirstDay","intlLocaleInfo","intlLocaleInfoCompare","intlLocaleInfoData","intlListRender","intlDecimalRound","intlDigitCoercion","intlDigitReads","intlDigitOptions","intlSupportedShape","intlSupportedSpecific","intlAvailable","intlAvailableHelper","intlDateErrors","intlUnboundMethods","intlInvalidOptions","intlReceiverCalls","intlRangeErrors","intlResultOrder","intlResultOrderExtensions","intlResultOrderMatched","intlResultOrderNotation","intlLocaleLength","intlLocaleLengthArray","intlInstance","intlPoisonTarget","intlSegmentIndex","intlSegments","intlSegmentsProperty","intlFallback","intlFallbackProperty","intlFallbackRealm","intlLegacy","intlIterable","intlIterableArray","intlTaintedIndex","intlSupportedOptions","intlSupportedDefault","intlSupportedLists","intlCanonicalReturn","intlCanonicalReturnArray","intlCanonicalReturnProperty","intlCanonicalEffects","intlCanonicalEffectsArray","intlCanonical","intlCanonicalArray","intlRelativeMatch","intlRelative","intlSupportedEmpty","intlSupportedEmptyArray","intlLocaleRange","intlLocaleRangeWeek","intlLocaleRangeVariants","intlLanguageTags","intlLanguageTagsTable","intlLocaleErrors","intlDisplayErrors","intlResolved","intlDisplay","intlChoice","intlOrderObserver","intlOrderObserverPlural","intlOrder","intlReject","intlConversion","intlOptions","intlOptionsPlural","intlOptionsLocale","intlTarget","intlTargetRealm","intlPrototypeData","intlTag","intlConstruction","intlConstructionHelper","intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlBound","intlParent"]);
 
 function validateIntl(row,profile) {
   if (intlFeaturePaths.has(row.path) || intlFeatureProfiles.has(profile))
@@ -16134,6 +16165,8 @@ function validateIntl(row,profile) {
   if (profile === "intlCalendarChoice" || intlCalendarChoiceSite(row.path)) return intlCalendarChoiceMetadata(row,profile);
   if (["intlHourCycle","intlHourTime","intlHourDate","intlHourLocale","intlHourHelper"].includes(profile) || intlHourCycleSite(row.path)) return intlHourCycleMetadata(row,profile);
   if (profile === "intlDateGetters" || intlDateGettersSite(row.path)) return intlDateGettersMetadata(row,profile);
+  if (profile === "intlDateCapture" || intlDateCaptureSite(row.path)) return intlDateCaptureMetadata(row,profile);
+  if (profile === "intlDateTaint" || intlDateTaintSite(row.path)) return intlDateTaintMetadata(row,profile);
   if (profile === "intlNamedZone" || profile === "intlNamedZoneDifference" || intlNamedZoneSite(row.path)) return intlNamedZoneMetadata(row,profile);
   if (profile === "intlDurationSplit" || intlDurationSplitSite(row.path)) return intlDurationSplitMetadata(row,profile);
   if (profile === "intlDurationPrecision" || intlDurationPrecisionSite(row.path)) return intlDurationPrecisionMetadata(row,profile);
@@ -17525,7 +17558,7 @@ export function route(row, profile) {
         ? [] : profile === "regExpForeignStatic" && row.path.includes("/escape/") ? ["RegExp.escape","cross-realm"] : patternFeatures.get(profile);
       assert.deepEqual(row.features,features,row.path);
       assert.deepEqual(row.modes,["sloppy","strict"],row.path);
-    } else if (profile === "functionBuiltinLength" || profile === "functionScriptLength" || profile === "functionNameEdits" || profile === "argumentParamShadow" || profile === "argumentOwnAttributes" || profile === "argumentCallee" || profile === "functionEvalWithParam" || profile === "functionCapturedThis" || profile === "functionCallVectors" || profile === "functionApplyVectors" || profile === "stringReplaceThis" || profile === "yieldWith") {
+    } else if (profile === "functionBuiltinLength" || profile === "functionScriptLength" || profile === "functionNameEdits" || profile === "argumentParamShadow" || profile === "argumentOwnAttributes" || profile === "argumentCallee" || profile === "functionEvalWithParam" || profile === "functionCapturedThis" || profile === "functionCallVectors" || profile === "functionApplyVectors" || profile === "functionNameFor" || profile === "stringReplaceThis" || profile === "yieldWith") {
       assert.deepEqual(row.flags,["noStrict"],row.path);
       assert.deepEqual(row.modes,["sloppy"],row.path);
     } else if (profile === "descriptorSymbol") {
@@ -19403,6 +19436,14 @@ export function observe({ row, source, profile }, harness) {
         if (profile === "intlDateGetters") {
           assert.equal(result,undefined,row.path);
           assert.equal(observeIntlDateGetters(row,script,realm(row,harness)),1,row.path);
+        }
+        if (profile === "intlDateCapture") {
+          assert.equal(result,undefined,row.path);
+          assert.equal(observeIntlDateCapture(row,script,realm(row,harness)),row.path.endsWith("/exotic-options.js") ? 6 : 54,row.path);
+        }
+        if (profile === "intlDateTaint") {
+          assert.equal(result,undefined,row.path);
+          assert.equal(observeIntlDateTaint(row,script,realm(row,harness)),45,row.path);
         }
         if (profile === "intlNamedZone") {
           assert.equal(result,undefined,row.path);
@@ -21482,6 +21523,7 @@ export function selectorFor(kind) {
   if (kind === "temporalBinaryDuration") return "test262/SuggestInstant.lean";
   if (kind === "temporalSubsecondShift" || kind === "temporalSubsecondShiftPlain") return "test262/SuggestInstant.lean";
   if (kind === "temporalDurationExcess") return "test262/SuggestInstant.lean";
+  if (kind === "temporalDurationExactSum") return "test262/SuggestInstant.lean";
   if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPrecisionCompare" || kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
@@ -21680,6 +21722,7 @@ export function selectorFor(kind) {
   if (kind === "argumentLengthView") return "test262/SuggestIntegrity.lean";
   if (kind === "functionCallVectors") return "test262/SuggestIntegrity.lean";
   if (kind === "functionApplyVectors") return "test262/SuggestIntegrity.lean";
+  if (kind === "functionNameFor") return "test262/SuggestIntegrity.lean";
   if (kind === "argumentIsolation") return "test262/SuggestIntegrity.lean";
   if (kind === "argumentIteratorFrames") return "test262/SuggestIntegrity.lean";
   if (kind === "functionRestNames") return "test262/SuggestIntegrity.lean";
@@ -21728,6 +21771,7 @@ export function selectorFor(kind) {
   if (kind === "smTypedShadow") return "test262/SuggestSmTyped.lean";
   if (kind === "smTypedWalk") return "test262/SuggestSmTyped.lean";
   if (kind === "smTypedEnd") return "test262/SuggestSmTyped.lean";
+  if (kind === "smTypedIncludes") return "test262/SuggestSmTyped.lean";
   if (kind === "smClassEval") return "test262/SuggestSm.lean";
   if (kind === "smClassArrow") return "test262/SuggestSm.lean";
   if (kind === "smClassStash") return "test262/SuggestSm.lean";
@@ -21957,6 +22001,8 @@ export function selectorFor(kind) {
   if (["intlDateSystems","intlDateSystemsCasing"].includes(kind)) return "test262/SuggestIntlRecords.lean";
   if (["intlHourCycle","intlHourTime","intlHourDate","intlHourLocale","intlHourHelper"].includes(kind)) return "test262/SuggestIntlRecords.lean";
   if (["intlDateGetters"].includes(kind)) return "test262/SuggestIntlRecords.lean";
+  if (["intlDateCapture"].includes(kind)) return "test262/SuggestIntlRecords.lean";
+  if (["intlDateTaint"].includes(kind)) return "test262/SuggestIntlRecords.lean";
   if (intlProfiles.has(kind)) return "test262/SuggestIntl.lean";
   if (["arrayOf","arrayOfHelper","arrayLocked","arrayLockedSloppy","arrayLockedStrict","arraySize","arraySizeRealm","arraySizeOrder","arraySizeOrderHints","arrayPrimitive","arraySequence","arraySequenceConstructor","arrayThis","arrayThisSloppy","arrayPrepare","arrayEffects","arrayInherited","arrayZero","arraySparse","arrayOrder","arrayBarrierSloppy","arrayDelete","arrayHolder","arrayFormals","arrayCreated","resourceMetadata","arrayLive","editionMetadata","atomicsMetadata","arrayBrands","arrayEdge","arrayEdgeCompare","arrayHost","arrayNeedle","arrayOffset","arrayProbesSloppy","resourceStack","resourceBrand","arrayHas","resourceConstruct","resourceIsConstructor","resourceInspect","arrayIncludes","arrayIncludesCompare","resourceTurn","resourceReject","arrayAt","resourceNewTarget","resourceTargetRealmCase","arrayCopy","arrayCopyCompare","arrayCopyOrder","arrayBorrow","arrayBorrowCompare","arrayHook","resourceEffect","resourceEffectAsync","resourceEffectMove","resourceEffectMoveAsync","resourceEffectOrder","arrayRangeAbrupt","resourceSymbols","resourceSymbolsRealm","resourceSymbolsProperties","arrayCut","arrayFlat","arrayFlatCompare","arrayFlatStrict","arrayFlatSpecies","arrayFlatSpeciesCompare","arrayFlatSpeciesProperties","suppression","suppressionProperties","suppressionConstructor","suppressionRealmCase","arrayFlatProxy","arrayFlatLike","arrayFlatLikeCompare","arrayFlatTyped","arrayAlphabet","arrayRatings","arraySortInvalid","arraySortHooks","arrayConcatItems","arrayConcatItemsCompare","arrayConcatItemsSloppy","arrayConcatProxy","arrayConcatCreate","arrayConcatCreateProperty","arrayConcatClass","arrayConcatAccess","arrayConcatProto","arrayConcatSparse","methodBuiltin","methodBuiltin26","methodConstructors"].includes(kind)) return "test262/SuggestMethods.lean";
   if (["keyedShapeProperties","keyedShapeConstructors","keyedAdderArray",
@@ -24957,6 +25003,12 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     }
     if (durationExcessSite(row.path)) {
       const {profile} = durationExcessSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (durationExactSumSite(row.path)) {
+      const {profile} = durationExactSumSite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;

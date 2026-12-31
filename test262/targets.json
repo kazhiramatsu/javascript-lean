@@ -56939,5 +56939,26 @@
   ],
   "functionApplyVectors": [
     "test/staging/sm/Function/15.3.4.3-01.js"
+  ],
+  "intlDateCapture": [
+    "test/intl402/DateTimeFormat/prototype/format/bound-to-datetimeformat-instance.js",
+    "test/intl402/DateTimeFormat/prototype/format/exotic-options.js"
+  ],
+  "temporalDurationExactSum": [
+    "test/built-ins/Temporal/Duration/prototype/add/nanoseconds-is-number-max-safe-integer.js",
+    "test/built-ins/Temporal/Duration/prototype/add/precision-exact-mathematical-values.js",
+    "test/built-ins/Temporal/Duration/prototype/add/precision-no-floating-point-loss.js",
+    "test/built-ins/Temporal/Duration/prototype/subtract/nanoseconds-is-number-max-safe-integer.js",
+    "test/built-ins/Temporal/Duration/prototype/subtract/precision-exact-mathematical-values.js",
+    "test/built-ins/Temporal/Duration/prototype/subtract/precision-no-floating-point-loss.js"
+  ],
+  "intlDateTaint": [
+    "test/intl402/DateTimeFormat/prototype/format/taint-Object-prototype.js"
+  ],
+  "smTypedIncludes": [
+    "test/staging/sm/TypedArray/includes.js"
+  ],
+  "functionNameFor": [
+    "test/staging/sm/Function/function-name-for.js"
   ]
 }
