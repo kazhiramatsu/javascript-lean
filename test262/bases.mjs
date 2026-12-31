@@ -384,6 +384,7 @@ const groups = {
   ReplayIntlDateCapture: ["IntlDateCapture"],
   ReplayIntlDateTaint: ["IntlDateTaint"],
   ReplayIntlZoneClock: ["IntlZoneClock"],
+  ReplayIntlClockDigits: ["IntlClockDigits"],
   ReplayIntl: ["IntlBound", "IntlBuiltinHelper", "IntlParent", "IntlBuiltin", "IntlBrand", "IntlGetter", "IntlSurface", "IntlProperty"],
   ReplayTemporalNow: ["TemporalClock", "TemporalRegion", "TemporalOverride", "TemporalZoneWrong", "TemporalZone", "TemporalNow"],
   ReplayTemporalDay: ["TemporalDay"],

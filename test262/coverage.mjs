@@ -122,6 +122,7 @@ import { intlDateGettersSite, intlDateGettersMetadata } from "./intl-date-getter
 import { intlDateCaptureSite, intlDateCaptureMetadata } from "./intl-date-capture.mjs";
 import { intlDateTaintSite, intlDateTaintMetadata } from "./intl-date-taint.mjs";
 import { intlZoneClockSite, intlZoneClockMetadata } from "./intl-zone-clock.mjs";
+import { intlClockDigitsSite, intlClockDigitsMetadata } from "./intl-clock-digits.mjs";
 import { intlNamedZoneMetadata, intlNamedZoneSite } from "./intl-named-zone.mjs";
 import { intlDurationSplitSite, intlDurationSplitMetadata } from "./intl-duration-split.mjs";
 import { intlDurationPrecisionSite, intlDurationPrecisionMetadata } from "./intl-duration-clock.mjs";
@@ -663,6 +664,10 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     if (intlZoneClockSite(row.path) || proof.profile === "intlZoneClock") {
       intlZoneClockMetadata(row,proof.profile);
       assert.ok(!separate.includes(proof),"intlZoneClock " + row.path);
+    }
+    if (intlClockDigitsSite(row.path) || proof.profile === "intlClockDigits") {
+      intlClockDigitsMetadata(row,proof.profile);
+      assert.ok(!separate.includes(proof),"intlClockDigits " + row.path);
     }
     if (intlNamedZoneSite(row.path) || proof.profile === "intlNamedZone" || proof.profile === "intlNamedZoneDifference") {
       intlNamedZoneMetadata(row,proof.profile);

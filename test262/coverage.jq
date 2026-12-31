@@ -2252,6 +2252,7 @@ def functionsAndEnvironments:
   and .profiles.intlDateCapture.files >= 2 and .profiles.intlDateCapture.variants == 2 * .profiles.intlDateCapture.files
   and .profiles.intlDateTaint.files >= 1 and .profiles.intlDateTaint.variants == 2 * .profiles.intlDateTaint.files
   and .profiles.intlZoneClock.files >= 2 and .profiles.intlZoneClock.variants == 2 * .profiles.intlZoneClock.files
+  and .profiles.intlClockDigits.files >= 1 and .profiles.intlClockDigits.variants == 2 * .profiles.intlClockDigits.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files
