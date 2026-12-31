@@ -1805,6 +1805,7 @@ def regularExpressionsAndScopes:
   and .profiles.smTypedPoisonBuffer.files >= 1 and .profiles.smTypedPoisonBuffer.variants == 2 * .profiles.smTypedPoisonBuffer.files
   and .profiles.smTypedTies.files >= 1 and .profiles.smTypedTies.variants == 2 * .profiles.smTypedTies.files
   and .profiles.smTypedShadow.files >= 1 and .profiles.smTypedShadow.variants == 2 * .profiles.smTypedShadow.files
+  and .profiles.smTypedWalk.files >= 3 and .profiles.smTypedWalk.variants == 2 * .profiles.smTypedWalk.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files

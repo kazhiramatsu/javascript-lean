@@ -24,6 +24,7 @@ import Test262SmTypedOffset
 import Test262SmTypedPoisonBuffer
 import Test262SmTypedTies
 import Test262SmTypedShadow
+import Test262SmTypedWalk
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -212,6 +213,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := SmTypedShadow.lex body | none
     let p ← SmTypedShadow.parse ts
     guard (SmTypedShadow.approved p)
+    return kind
+  | ["smTypedWalk"] => do
+    guard (headerOK header)
+    let .ok ts := SmTypedWalk.lex body | none
+    let p ← SmTypedWalk.parse ts
+    guard (SmTypedWalk.approved p)
     return kind
   | _ => none
 
