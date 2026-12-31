@@ -492,6 +492,10 @@ export function markdown(summary, series, pages) {
       "**" + format(summary.inertExtensionKeys.files) + " files** (" + format(summary.inertExtensionKeys.variants) +
       " variants) compare ignored Unicode extensions against base requests", "",
     ] : []),
+    ...(summary.precisionPartFields?.files ? [
+      "**" + format(summary.precisionPartFields.files) + " files** (" + format(summary.precisionPartFields.variants) +
+      " variants) check percent scaling and precision in number parts", "",
+    ] : []),
     ...(summary.durationDigital?.files ? [
       "**" + format(summary.durationDigital.files) + " files** (" + format(summary.durationDigital.variants) +
       " variants) assume en with Latin digits, unpadded hours, a colon separator, short day labels and the two-element unit pattern.", "",
