@@ -56737,5 +56737,14 @@
   ],
   "functionFinallyReturn": [
     "test/staging/sm/Function/return-finally.js"
+  ],
+  "smTypedAcross": [
+    "test/staging/sm/TypedArray/Tconstructor-fromTypedArray-byteLength.js"
+  ],
+  "intlTemporalOverlap": [
+    "test/intl402/DateTimeFormat/prototype/format/temporal-objects-not-overlapping-options.js",
+    "test/intl402/DateTimeFormat/prototype/formatRange/temporal-objects-not-overlapping-options.js",
+    "test/intl402/DateTimeFormat/prototype/formatRangeToParts/temporal-objects-not-overlapping-options.js",
+    "test/intl402/DateTimeFormat/prototype/formatToParts/temporal-objects-not-overlapping-options.js"
   ]
 }

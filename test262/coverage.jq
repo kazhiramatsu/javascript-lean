@@ -2,12 +2,13 @@
 # Every group runs against the same receipt and must succeed.
 def summaryAndTools:
   def temporalGroup:
-    startswith("temporal") or . == "intlDurationTemporal" or . == "intlTemporalEra" or . == "intlDateKind" or . == "intlDateZoned" or . == "intlDateCalendar" or . == "intlDatePlainParts" or . == "intlDatePlainText" or . == "intlDurationTemporalParts";
+    startswith("temporal") or . == "intlDurationTemporal" or . == "intlTemporalEra" or . == "intlTemporalOverlap" or . == "intlDateKind" or . == "intlDateZoned" or . == "intlDateCalendar" or . == "intlDatePlainParts" or . == "intlDatePlainText" or . == "intlDurationTemporalParts";
   def temporalProgram:
     . == "test/staging/sm/Date/to-temporal-instant.js" or
     startswith("test/built-ins/Temporal/") or startswith("test/intl402/Temporal/") or startswith("test/built-ins/Date/prototype/toTemporalInstant/") or
     (startswith("test/intl402/") and (
     test("^test/intl402/DateTimeFormat/prototype/(formatToParts|formatRangeToParts)/temporal-objects-format-with-era[.]js$") or
+    test("^test/intl402/DateTimeFormat/prototype/(format|formatToParts|formatRange|formatRangeToParts)/temporal-objects-not-overlapping-options[.]js$") or
     test("^test/intl402/DateTimeFormat/prototype/(formatRange|formatRangeToParts)/(fails-on-distinct-temporal-types|to-datetime-formattable-with-different-arg-kinds)[.]js$") or
     test("^test/intl402/DateTimeFormat/prototype/(formatRange|formatRangeToParts)/temporal-objects-throws-with-different-calendars[.]js$") or
     test("^test/intl402/DateTimeFormat/prototype/formatRangeToParts/temporal-objects-throws-typeerror-with-dissimilar-types[.]js$") or
@@ -113,6 +114,8 @@ def summaryAndTools:
   and .summary.durationComponents == (.profiles.intlDurationComponents | {files,variants})
   and .summary.dateTemporalEra == {files:2,variants:4}
   and .summary.dateTemporalEra == (.profiles.intlTemporalEra | {files,variants})
+  and .summary.dateTemporalOverlap == {files:4,variants:8}
+  and .summary.dateTemporalOverlap == (.profiles.intlTemporalOverlap | {files,variants})
   and .summary.dateKind == {files:4,variants:8}
   and .summary.dateKind.files == .profiles.intlDateKind.files
   and .summary.dateZoned == {files:4,variants:8}
@@ -1759,6 +1762,7 @@ def regularExpressionsAndScopes:
   and .profiles.smTypedClone.files >= 1 and .profiles.smTypedClone.variants == 2 * .profiles.smTypedClone.files
   and .profiles.smTypedForeign.files >= 1 and .profiles.smTypedForeign.variants == 2 * .profiles.smTypedForeign.files
   and .profiles.smTypedWrap.files >= 1 and .profiles.smTypedWrap.variants == 2 * .profiles.smTypedWrap.files
+  and .profiles.smTypedAcross.files >= 1 and .profiles.smTypedAcross.variants == 2 * .profiles.smTypedAcross.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -2173,6 +2177,7 @@ def functionsAndEnvironments:
   and .profiles.intlSubsecond.files >= 2 and .profiles.intlSubsecond.variants == 2 * .profiles.intlSubsecond.files
   and .profiles.intlSubsecondRange.files >= 2 and .profiles.intlSubsecondRange.variants == 2 * .profiles.intlSubsecondRange.files
   and .profiles.intlTemporalEra.files >= 2 and .profiles.intlTemporalEra.variants == 2 * .profiles.intlTemporalEra.files
+  and .profiles.intlTemporalOverlap.files >= 4 and .profiles.intlTemporalOverlap.variants == 2 * .profiles.intlTemporalOverlap.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files
