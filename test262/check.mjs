@@ -8221,8 +8221,15 @@ const modules = [
   "ObjectIntlLunarCycleYear", "ObjectIntlLunarCycleWalk", "ObjectIntlLunarCycleShift",
   "ObjectIntlLunarCycleCount", "ObjectIntlLunarCycleRun", "Test262IntlLunarCycleRead",
   "Test262IntlLunarCycle",
+  "Test262FunctionNameMethodSite", "Test262FunctionNameMethodPlacement",
+  "Test262FunctionNameMethodReading", "Test262FunctionNameMethodView",
+  "Test262FunctionNameMethodPlan", "Test262FunctionNameMethodLex", "Test262FunctionNameMethodScan",
+  "Test262FunctionNameMethodCalls", "Test262FunctionNameMethodRead", "Test262FunctionNameMethodRun",
+  "Test262FunctionNameMethod",
 ];
 const checks = [
+  "Test262FunctionNameMethodAudit", "Test262FunctionNameMethodOrdinary",
+  "Test262FunctionNameMethodWrong", "Test262FunctionNameMethodBoundary",
   "Test262IntlLunarCycleTests",
   "Test262SmTypedReverseTests",
   "Test262TemporalStringSumTests",
@@ -14102,6 +14109,7 @@ const profiles = {
   functionNameBinding: { phase: "positive", template: "FunctionNameBinding" },
   functionNameAssignment: { phase: "positive", template: "FunctionNameAssignment" },
   functionNameProperty: { phase: "positive", template: "FunctionNameProperty" },
+  functionNameMethod: { phase: "positive", template: "FunctionNameMethod" },
   dateCopy: { phase: "positive", template: "DateCopy" },
   dateFieldStop: { phase: "positive", template: "DateFieldStop" },
   dateFieldLog: { phase: "positive", template: "DateFieldLog" },
@@ -21847,6 +21855,7 @@ export function selectorFor(kind) {
   if (kind === "functionNameBinding") return "test262/SuggestIntegrity.lean";
   if (kind === "functionNameAssignment") return "test262/SuggestIntegrity.lean";
   if (kind === "functionNameProperty") return "test262/SuggestIntegrity.lean";
+  if (kind === "functionNameMethod") return "test262/SuggestIntegrity.lean";
   if (kind === "argumentIsolation") return "test262/SuggestIntegrity.lean";
   if (kind === "argumentIteratorFrames") return "test262/SuggestIntegrity.lean";
   if (kind === "functionRestNames") return "test262/SuggestIntegrity.lean";

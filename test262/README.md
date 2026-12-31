@@ -1256,6 +1256,8 @@ The [assignment name proof](../lean/Test262FunctionNameAssignment.lean) checks e
 
 The [property name proof](../lean/Test262FunctionNameProperty.lean) tracks property keys through name inference, using an enabled legacy prototype accessor and the observed RegExp source spelling. A second valid spelling gives a different key. Engine checks cover both premises, all ten direct eval sources and 110 comparisons per mode.
 
+The [method name proof](../lean/Test262FunctionNameMethod.lean) follows computed keys and property descriptors for fifteen expansions. It checks how RegExp source spelling affects the inferred name. The observer validates the original direct eval inputs and 135 descriptor reads per mode.
+
 The [legacy Date year model](../lean/ObjectDateLegacyYear.lean) captures the time slot before argument conversion. A successful setYear overwrites a nested setTime. Abrupt conversion preserves its effects. The [year](../lean/Test262AnnexDateYear.lean) and [reentrant setter](../lean/Test262AnnexDateHook.lean) scripts require UTC. The [throwing conversions](../lean/Test262AnnexDateThrow.lean) are independent of the local time zone.
 
 The [legacy Date receiver checks](../lean/Test262AnnexDateBrand.lean) require an internal DateValue slot before any getYear or setYear operation. Each failed call produces a fresh TypeError and leaves the installed methods in place.

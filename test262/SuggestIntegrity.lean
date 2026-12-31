@@ -36,6 +36,7 @@ import Test262FunctionNameFor
 import Test262FunctionNameBinding
 import Test262FunctionNameAssignment
 import Test262FunctionNameProperty
+import Test262FunctionNameMethod
 import Test262DescriptorSetter
 import Test262DescriptorSymbol
 import Test262DescriptorCapture
@@ -310,6 +311,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := FunctionNameProperty.lexAll body | none
     let p ← FunctionNameProperty.parse ts
     guard (FunctionNameProperty.check p)
+    return kind
+  | ["functionNameMethod"] => do
+    guard (headerOK header)
+    let .ok ts := FunctionNameMethod.lexAll body | none
+    let p ← FunctionNameMethod.parse ts
+    guard (FunctionNameMethod.check p)
     return kind
   | ["descriptorSetter"] => do
     guard (headerOK header)
