@@ -215,6 +215,8 @@ def summaryAndTools:
   and .summary.rebuildNumberParts == (.profiles.intlNumberRebuild | {files,variants})
   and .summary.numberResolvedFields == {files:1,variants:2}
   and .summary.numberResolvedFields == (.profiles.intlNumberResolved | {files,variants})
+  and .summary.relativeResultFields == {files:1,variants:2}
+  and .summary.relativeResultFields == (.profiles.intlRelativeResult | {files,variants})
   and .summary.durationDigital == {files:4,variants:8}
   and .summary.durationDigital == (.profiles.intlDurationDigital | {files,variants})
   and .summary.numeralData == {files:6,variants:12}
@@ -2133,6 +2135,7 @@ def functionsAndEnvironments:
   and .profiles.intlNumberSpanParts.files >= 1 and .profiles.intlNumberSpanParts.variants == 2 * .profiles.intlNumberSpanParts.files
   and .profiles.intlNumberRebuild.files >= 1 and .profiles.intlNumberRebuild.variants == 2 * .profiles.intlNumberRebuild.files
   and .profiles.intlNumberResolved.files >= 1 and .profiles.intlNumberResolved.variants == 2 * .profiles.intlNumberResolved.files
+  and .profiles.intlRelativeResult.files >= 1 and .profiles.intlRelativeResult.variants == 2 * .profiles.intlRelativeResult.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files

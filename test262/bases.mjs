@@ -358,6 +358,7 @@ const groups = {
   ReplayIntlNumberSpan: ["IntlNumberSpan","IntlNumberSpanParts"],
   ReplayIntlNumberRebuild: ["IntlNumberRebuild"],
   ReplayIntlNumberResolved: ["IntlNumberResolved"],
+  ReplayIntlRelativeResult: ["IntlRelativeResult"],
   ReplayIntl: ["IntlBound", "IntlBuiltinHelper", "IntlParent", "IntlBuiltin", "IntlBrand", "IntlGetter", "IntlSurface", "IntlProperty"],
   ReplayTemporalNow: ["TemporalClock", "TemporalRegion", "TemporalOverride", "TemporalZoneWrong", "TemporalZone", "TemporalNow"],
   ReplayTemporalDay: ["TemporalDay"],
