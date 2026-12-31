@@ -37,7 +37,20 @@ elab "walkExample%" : term => do
 def exampleInput : JsProof.Test262.Runtime.Tokens × Program := walkExample%
 example : lex source = .ok exampleInput.1 := by kernel_rfl
 example : parse exampleInput.1 = some exampleInput.2 := by kernel_rfl
-example : approved exampleInput.2 = true := by kernel_rfl
+theorem walked0 : layoutOk exampleInput.2 = true := by kernel_rfl
+theorem walked1 : sampleAt exampleInput.2 0 = true := by kernel_rfl
+theorem walked2 : sampleAt exampleInput.2 1 = true := by kernel_rfl
+theorem walked3 : sampleAt exampleInput.2 2 = true := by kernel_rfl
+theorem walked4 : sampleAt exampleInput.2 3 = true := by kernel_rfl
+theorem walked5 : live exampleInput.2 = true := by kernel_rfl
+theorem walked6 : stepAt exampleInput.2 0 = true := by kernel_rfl
+theorem walked7 : stepAt exampleInput.2 1 = true := by kernel_rfl
+theorem walked8 : stepAt exampleInput.2 2 = true := by kernel_rfl
+theorem walked9 : stepAt exampleInput.2 3 = true := by kernel_rfl
+theorem walked10 : outbound exampleInput.2 = true := by kernel_rfl
+theorem walked11 : inbound exampleInput.2 = true := by kernel_rfl
+theorem evaluated : approved exampleInput.2 = true :=
+  assembled walked0 walked1 walked2 walked3 walked4 walked5 walked6 walked7 walked8 walked9 walked10 walked11
 
 
 end JsProof.Test262.SmTypedWalk.Tests
@@ -151,3 +164,29 @@ end JsProof.Test262.SmTypedWalk.Tests
 #print axioms JsProof.Test262.SmTypedWalk.Pass
 #print axioms JsProof.Test262.SmTypedWalk.verified
 #print axioms JsProof.Test262.SmTypedWalk.Pass.replay
+#print axioms JsProof.Test262.SmTypedWalk.layoutOk
+#print axioms JsProof.Test262.SmTypedWalk.inspectAt
+#print axioms JsProof.Test262.SmTypedWalk.spreadAt
+#print axioms JsProof.Test262.SmTypedWalk.rowAt
+#print axioms JsProof.Test262.SmTypedWalk.all_spreads
+#print axioms JsProof.Test262.SmTypedWalk.three_rows
+#print axioms JsProof.Test262.SmTypedWalk.all_rows
+#print axioms JsProof.Test262.SmTypedWalk.sampleAt
+#print axioms JsProof.Test262.SmTypedWalk.live
+#print axioms JsProof.Test262.SmTypedWalk.stepAt
+#print axioms JsProof.Test262.SmTypedWalk.outbound
+#print axioms JsProof.Test262.SmTypedWalk.inbound
+#print axioms JsProof.Test262.SmTypedWalk.assembled
+#print axioms JsProof.Test262.SmTypedWalk.Tests.walked0
+#print axioms JsProof.Test262.SmTypedWalk.Tests.walked1
+#print axioms JsProof.Test262.SmTypedWalk.Tests.walked2
+#print axioms JsProof.Test262.SmTypedWalk.Tests.walked3
+#print axioms JsProof.Test262.SmTypedWalk.Tests.walked4
+#print axioms JsProof.Test262.SmTypedWalk.Tests.walked5
+#print axioms JsProof.Test262.SmTypedWalk.Tests.walked6
+#print axioms JsProof.Test262.SmTypedWalk.Tests.walked7
+#print axioms JsProof.Test262.SmTypedWalk.Tests.walked8
+#print axioms JsProof.Test262.SmTypedWalk.Tests.walked9
+#print axioms JsProof.Test262.SmTypedWalk.Tests.walked10
+#print axioms JsProof.Test262.SmTypedWalk.Tests.walked11
+#print axioms JsProof.Test262.SmTypedWalk.Tests.evaluated

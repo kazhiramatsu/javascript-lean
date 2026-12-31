@@ -1,3 +1,4 @@
+import Test262SmTypedViewCore
 import Test262SmTypedOffsetRun
 import Test262SmGeneratorSyntaxGoal
 
@@ -69,22 +70,5 @@ def parse (ts : Tokens) : Option Program := do
   let (expected,t) ← numberToken t
   let [] ← take [.rp,.semi,.rc,.rc] t | none
   pure ⟨slots,n,expected⟩
-
-def widths (count : Nat) :=
-  fits .int8 count && fits .int16 count && fits .int32 count && fits .float64 count
-
-theorem widths_iff {n} : widths n = true ↔ ∀ e, Fits e n := by
-  rw [widths,Bool.and_eq_true,Bool.and_eq_true,Bool.and_eq_true,
-    fits_iff,fits_iff,fits_iff,fits_iff]
-  constructor
-  · rintro ⟨⟨⟨a,b⟩,c⟩,d⟩ e
-    have byBytes : ∀ x y : Element, x.bytes = y.bytes → Fits y n → Fits x n := by
-      intro x y eq f
-      apply fits_iff.mp
-      rw [fits,eq]
-      exact fits_iff.mpr f
-    cases e <;> first | exact byBytes _ .int8 rfl a | exact byBytes _ .int16 rfl b |
-      exact byBytes _ .int32 rfl c | exact byBytes _ .float64 rfl d
-  · intro f;exact ⟨⟨⟨f _,f _⟩,f _⟩,f _⟩
 
 end JsProof.Test262.SmTypedOffset

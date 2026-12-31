@@ -30,6 +30,8 @@ import Test262FunctionCapturedThis
 import Test262FunctionStrictCaller
 import Test262FunctionEvalDeclaration
 import Test262ArgumentLengthView
+import Test262FunctionCallVectors
+import Test262FunctionApplyVectors
 import Test262DescriptorSetter
 import Test262DescriptorSymbol
 import Test262DescriptorCapture
@@ -268,6 +270,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := ArgumentLengthView.lexAll body | none
     let p ← ArgumentLengthView.parse ts
     guard (ArgumentLengthView.check p)
+    return kind
+  | ["functionCallVectors"] => do
+    guard (headerOK header)
+    let .ok ts := FunctionCallVectors.lexAll body | none
+    let p ← FunctionCallVectors.parse ts
+    guard (FunctionCallVectors.check p)
+    return kind
+  | ["functionApplyVectors"] => do
+    guard (headerOK header)
+    let .ok ts := FunctionApplyVectors.lexAll body | none
+    let p ← FunctionApplyVectors.parse ts
+    guard (FunctionApplyVectors.check p)
     return kind
   | ["descriptorSetter"] => do
     guard (headerOK header)

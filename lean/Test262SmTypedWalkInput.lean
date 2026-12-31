@@ -1,6 +1,5 @@
 import Test262SmTypedAcrossBytes
-import Test262SmTypedOffsetRead
-import Test262SmTypedPoisonBufferRun
+import Test262SmTypedViewCore
 import Test262TypedIterCoreRun
 
 /-!

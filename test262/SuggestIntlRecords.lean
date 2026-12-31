@@ -70,6 +70,9 @@ import Test262IntlTemporalZone
 import Test262IntlTemporalLongDay
 import Test262IntlNamedZone
 import Test262IntlCalendarChoice
+import Test262IntlDateSystems
+import Test262IntlHourCycle
+import Test262IntlDateGetters
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -394,6 +397,54 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlCalendarChoice.lexAll body | none
     let xs ← IntlCalendarChoice.parse ts
     guard (IntlCalendarChoice.verify .override xs)
+    return kind
+  | ["intlDateSystems"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDateSystems.lexAll body | none
+    let xs ← IntlDateSystems.parse ts
+    guard (IntlDateSystems.verify false xs)
+    return kind
+  | ["intlDateSystemsCasing"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDateSystems.lexAll body | none
+    let xs ← IntlDateSystems.parse ts
+    guard (IntlDateSystems.verify true xs)
+    return kind
+  | ["intlHourCycle"] => do
+    guard (headerOK header)
+    let .ok ts := IntlHourCycle.lexAll body | none
+    let xs ← IntlHourCycle.parse ts
+    guard (IntlHourCycle.verify .numeric xs)
+    return kind
+  | ["intlHourTime"] => do
+    guard (headerOK header)
+    let .ok ts := IntlHourCycle.lexAll body | none
+    let xs ← IntlHourCycle.parse ts
+    guard (IntlHourCycle.verify .time xs)
+    return kind
+  | ["intlHourDate"] => do
+    guard (headerOK header)
+    let .ok ts := IntlHourCycle.lexAll body | none
+    let xs ← IntlHourCycle.parse ts
+    guard (IntlHourCycle.verify .date xs)
+    return kind
+  | ["intlHourLocale"] => do
+    guard (headerOK header)
+    let .ok ts := IntlHourCycle.lexAll body | none
+    let xs ← IntlHourCycle.parse ts
+    guard (IntlHourCycle.verify .locale xs)
+    return kind
+  | ["intlHourHelper"] => do
+    guard (headerOK header)
+    let .ok ts := IntlHourCycle.lexAll body | none
+    let xs ← IntlHourCycle.parse ts
+    guard (IntlHourCycle.verify .helper xs)
+    return kind
+  | ["intlDateGetters"] => do
+    guard (headerOK header)
+    let .ok ts := IntlDateGetters.lexAll body | none
+    let xs ← IntlDateGetters.parse ts
+    guard (IntlDateGetters.verify xs)
     return kind
   | ["intlDateKind"] => do
     guard (headerOK header)

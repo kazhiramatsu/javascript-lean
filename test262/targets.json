@@ -56898,5 +56898,46 @@
     "test/staging/sm/TypedArray/entries.js",
     "test/staging/sm/TypedArray/keys.js",
     "test/staging/sm/TypedArray/values.js"
+  ],
+  "intlDateSystems": [
+    "test/intl402/DateTimeFormat/numbering-system-calendar-options.js"
+  ],
+  "intlDateSystemsCasing": [
+    "test/intl402/DateTimeFormat/casing-numbering-system-calendar-options.js"
+  ],
+  "temporalDurationExcess": [
+    "test/built-ins/Temporal/Duration/prototype/add/result-out-of-range-1.js",
+    "test/built-ins/Temporal/Duration/prototype/add/result-out-of-range-2.js",
+    "test/built-ins/Temporal/Duration/prototype/add/result-out-of-range-3.js",
+    "test/built-ins/Temporal/Duration/prototype/subtract/result-out-of-range-1.js",
+    "test/built-ins/Temporal/Duration/prototype/subtract/result-out-of-range-2.js",
+    "test/built-ins/Temporal/Duration/prototype/subtract/result-out-of-range-3.js"
+  ],
+  "functionCallVectors": [
+    "test/staging/sm/Function/function-call.js"
+  ],
+  "smTypedEnd": [
+    "test/staging/sm/TypedArray/iterator-next-with-detached.js"
+  ],
+  "intlHourCycle": [
+    "test/intl402/DateTimeFormat/prototype/resolvedOptions/hourCycle.js"
+  ],
+  "intlHourTime": [
+    "test/intl402/DateTimeFormat/prototype/resolvedOptions/hourCycle-timeStyle.js"
+  ],
+  "intlHourDate": [
+    "test/intl402/DateTimeFormat/prototype/resolvedOptions/hourCycle-dateStyle.js"
+  ],
+  "intlHourLocale": [
+    "test/intl402/DateTimeFormat/prototype/resolvedOptions/resolved-hour-cycle-unicode-extensions-and-options.js"
+  ],
+  "intlHourHelper": [
+    "test/intl402/DateTimeFormat/prototype/resolvedOptions/resolved-locale-with-hc-unicode.js"
+  ],
+  "intlDateGetters": [
+    "test/intl402/DateTimeFormat/constructor-calendar-numberingSystem-order.js"
+  ],
+  "functionApplyVectors": [
+    "test/staging/sm/Function/15.3.4.3-01.js"
   ]
 }
