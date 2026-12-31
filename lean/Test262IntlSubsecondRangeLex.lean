@@ -36,7 +36,9 @@ def literal (cs : List Char) : Option (Runtime.Lex.Part × List Char) := do
   return (.symbol (.word (String.ofList ('#'::first ++ '#'::second))),rest)
 
 def next : IntlLocaleCut.Step := fun line c cs =>
-  if c = '`' then literal cs <|> IntlDateFraction.next line c cs
+  if c = '`' then
+    literal cs <|> IntlDateFraction.next line c cs <|>
+      IntlDateFraction.extra (IntlDateFraction.template false "source") (c::cs)
   else IntlDateFraction.next line c cs
 
 def lexAll := IntlLocaleCut.lexAll next

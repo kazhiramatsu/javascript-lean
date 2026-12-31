@@ -56714,5 +56714,14 @@
     "test/built-ins/Temporal/Duration/prototype/round/relativeto-required-properties.js",
     "test/built-ins/Temporal/Duration/prototype/total/relativeto-must-have-required-properties.js",
     "test/built-ins/Temporal/Duration/prototype/total/relativeto-number.js"
+  ],
+  "argumentCallee": [
+    "test/staging/sm/Function/arguments-caller-callee.js"
+  ],
+  "argumentPoisonMetadata": [
+    "test/staging/sm/Function/throw-type-error.js"
+  ],
+  "smTypedWrap": [
+    "test/staging/sm/TypedArray/constructor-ArrayBuffer-species-wrap.js"
   ]
 }
