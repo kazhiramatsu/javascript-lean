@@ -2375,6 +2375,7 @@ const groups = {
   ReplayFunctionEvalDeclaration: ["FunctionEvalDeclaration"],
   ReplayArgumentLengthView: ["ArgumentLengthView"],
   ReplayFunctionCallVectors: ["FunctionCallVectors"],
+  ReplayFunctionApplyVectors: ["FunctionApplyVectors"],
   ReplayDateCopy: ["DateCopy"],
   ReplayDateFieldStop: ["DateFieldStop"],
   ReplayDateFieldLog: ["DateFieldLog"],

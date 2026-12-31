@@ -716,6 +716,7 @@ export function compareAssignments(harness) {
     ["FunctionEvalDeclaration",7,5,"eval"],
     ["ArgumentLengthView",3,3,"false"],
     ["FunctionCallVectors",3,3,"false"],
+    ["FunctionApplyVectors",1,1,"false"],
     ["AnnexAlias",3,3],
     ["AnnexDateYear",7,4],
     ["AnnexDateHook",4,3],
@@ -902,7 +903,7 @@ export function compareAssignments(harness) {
       }
       const file = "Test262" + group + suffix;
       const src = readFileSync(new URL("../tests/" + file + ".lean", import.meta.url), "utf8");
-      const examples = ["RegExpSearchTrace","RegExpMatchEvents","RegExpArrayWatcher"].includes(group)
+      const examples = ["FunctionApplyVectors","RegExpSearchTrace","RegExpMatchEvents","RegExpArrayWatcher"].includes(group)
         ? stagedControls(src,total,file)
         : [...src.matchAll(/theorem (\w+) : checked r#"((?:(?!"#)[\s\S])*)"# = some (true|false) := by kernel_rfl/g)];
       assert.equal(examples.length, total, file);
@@ -912,7 +913,7 @@ export function compareAssignments(harness) {
           legacyClock.push({id,source,valid:result});
           continue;
         }
-        if (group === "FunctionBuiltinLength" || group === "FunctionScriptLength" || group === "FunctionNameEdits" || group === "ArgumentParamShadow" || group === "ArgumentOwnAttributes" || group === "ArgumentIsolation" || group === "ArgumentIteratorFrames" || group === "ArgumentCallee" || group === "FunctionRestNames" || group === "FunctionEvalWithParam" || group === "FunctionCapturedThis" || group === "FunctionCallVectors" || group === "AnnexCallTarget" || group === "FunctionEarlyEval") {
+        if (group === "FunctionBuiltinLength" || group === "FunctionScriptLength" || group === "FunctionNameEdits" || group === "ArgumentParamShadow" || group === "ArgumentOwnAttributes" || group === "ArgumentIsolation" || group === "ArgumentIteratorFrames" || group === "ArgumentCallee" || group === "FunctionRestNames" || group === "FunctionEvalWithParam" || group === "FunctionCapturedThis" || group === "FunctionCallVectors" || group === "FunctionApplyVectors" || group === "AnnexCallTarget" || group === "FunctionEarlyEval") {
           cases.push([null, group + "." + id, include, source, result,"sloppy"]);
           continue;
         }

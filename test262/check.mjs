@@ -8140,8 +8140,20 @@ const modules = [
   "Test262IntlHourCycleLocale", "Test262IntlHourCycleOrder", "Test262IntlHourCycleTokens",
   "Test262IntlHourCycleLocaleRead", "Test262IntlHourCycleRead", "Test262IntlHourCycle",
   "Test262IntlDateGettersRead", "Test262IntlDateGettersRun", "Test262IntlDateGetters",
+  "Test262FunctionApplyVectorsHeap", "Test262FunctionApplyVectorsFailure",
+  "Test262FunctionApplyVectorsReject", "Test262FunctionApplyVectorsCoerce",
+  "Test262FunctionApplyVectorsConverted", "Test262FunctionApplyVectorsMapped",
+  "Test262FunctionApplyVectorsProbe", "Test262FunctionApplyVectorsTrace",
+  "Test262FunctionApplyVectorsResults", "Test262FunctionApplyVectorsSyntax",
+  "Test262FunctionApplyVectorsRead", "Test262FunctionApplyVectorsBox",
+  "Test262FunctionApplyVectorsHooks", "Test262FunctionApplyVectorsMap",
+  "Test262FunctionApplyVectorsExpect", "Test262FunctionApplyVectorsProgram",
+  "Test262FunctionApplyVectorsVerify", "Test262FunctionApplyVectorsRun",
+  "Test262FunctionApplyVectors",
 ];
 const checks = [
+  "Test262FunctionApplyVectorsAudit", "Test262FunctionApplyVectorsOrdinary",
+  "Test262FunctionApplyVectorsWrong", "Test262FunctionApplyVectorsBoundary",
   "Test262IntlDateGettersTests",
   "Test262IntlHourCycleTests",
   "Test262SmTypedEndTests",
@@ -13975,6 +13987,7 @@ const profiles = {
   functionEvalDeclaration: { phase: "positive", template: "FunctionEvalDeclaration" },
   argumentLengthView: { phase: "positive", template: "ArgumentLengthView" },
   functionCallVectors: { phase: "positive", template: "FunctionCallVectors" },
+  functionApplyVectors: { phase: "positive", template: "FunctionApplyVectors" },
   dateCopy: { phase: "positive", template: "DateCopy" },
   dateFieldStop: { phase: "positive", template: "DateFieldStop" },
   dateFieldLog: { phase: "positive", template: "DateFieldLog" },
@@ -17512,7 +17525,7 @@ export function route(row, profile) {
         ? [] : profile === "regExpForeignStatic" && row.path.includes("/escape/") ? ["RegExp.escape","cross-realm"] : patternFeatures.get(profile);
       assert.deepEqual(row.features,features,row.path);
       assert.deepEqual(row.modes,["sloppy","strict"],row.path);
-    } else if (profile === "functionBuiltinLength" || profile === "functionScriptLength" || profile === "functionNameEdits" || profile === "argumentParamShadow" || profile === "argumentOwnAttributes" || profile === "argumentCallee" || profile === "functionEvalWithParam" || profile === "functionCapturedThis" || profile === "functionCallVectors" || profile === "stringReplaceThis" || profile === "yieldWith") {
+    } else if (profile === "functionBuiltinLength" || profile === "functionScriptLength" || profile === "functionNameEdits" || profile === "argumentParamShadow" || profile === "argumentOwnAttributes" || profile === "argumentCallee" || profile === "functionEvalWithParam" || profile === "functionCapturedThis" || profile === "functionCallVectors" || profile === "functionApplyVectors" || profile === "stringReplaceThis" || profile === "yieldWith") {
       assert.deepEqual(row.flags,["noStrict"],row.path);
       assert.deepEqual(row.modes,["sloppy"],row.path);
     } else if (profile === "descriptorSymbol") {
@@ -21666,6 +21679,7 @@ export function selectorFor(kind) {
   if (kind === "functionEvalDeclaration") return "test262/SuggestIntegrity.lean";
   if (kind === "argumentLengthView") return "test262/SuggestIntegrity.lean";
   if (kind === "functionCallVectors") return "test262/SuggestIntegrity.lean";
+  if (kind === "functionApplyVectors") return "test262/SuggestIntegrity.lean";
   if (kind === "argumentIsolation") return "test262/SuggestIntegrity.lean";
   if (kind === "argumentIteratorFrames") return "test262/SuggestIntegrity.lean";
   if (kind === "functionRestNames") return "test262/SuggestIntegrity.lean";
