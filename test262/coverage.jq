@@ -1233,6 +1233,7 @@ def classesAndIterators:
   and .profiles.temporalDurationRoundedSum.files >= 2 and .profiles.temporalDurationRoundedSum.variants == 2 * .profiles.temporalDurationRoundedSum.files
   and .profiles.temporalCalendarSum.files >= 2 and .profiles.temporalCalendarSum.variants == 2 * .profiles.temporalCalendarSum.files
   and .profiles.temporalStringSum.files >= 2 and .profiles.temporalStringSum.variants == 2 * .profiles.temporalStringSum.files
+  and .profiles.temporalDurationPeak.files >= 4 and .profiles.temporalDurationPeak.variants == 2 * .profiles.temporalDurationPeak.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
   and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
   and .profiles.temporalPrecisionHelper.files >= 111 and .profiles.temporalPrecisionHelper.variants == 2 * .profiles.temporalPrecisionHelper.files

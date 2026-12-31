@@ -207,6 +207,7 @@ import { durationExactSumSite } from "./temporal-duration-exact-sum.mjs";
 import { durationRoundedSumSite } from "./temporal-duration-rounded-sum.mjs";
 import { calendarSumSite } from "./temporal-calendar-sum.mjs";
 import { stringSumSite } from "./temporal-string-sum.mjs";
+import { durationPeakSite } from "./temporal-duration-peak.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -8241,8 +8242,16 @@ const modules = [
   "Test262FunctionBuiltinPrototypeInventory", "Test262FunctionBuiltinPrototypeLex",
   "Test262FunctionBuiltinPrototypeRead", "Test262FunctionBuiltinPrototypeChecks",
   "Test262FunctionBuiltinPrototypeRun", "Test262FunctionBuiltinPrototype",
+  "Test262TemporalDurationPeakAmount", "Test262TemporalDurationPeakPlan",
+  "Test262TemporalDurationPeakRealm", "Test262TemporalDurationPeakPatch",
+  "Test262TemporalDurationPeakMeasure", "Test262TemporalDurationPeakInput",
+  "Test262TemporalDurationPeakCompare", "Test262TemporalDurationPeakArithmetic",
+  "Test262TemporalDurationPeakVisit", "Test262TemporalDurationPeakLoop",
+  "Test262TemporalDurationPeakRun", "Test262TemporalDurationPeakLex",
+  "Test262TemporalDurationPeakRead", "Test262TemporalDurationPeak",
 ];
 const checks = [
+  "Test262TemporalDurationPeakTests",
   "Test262FunctionBuiltinPrototypeAudit", "Test262FunctionBuiltinPrototypeOrdinary",
   "Test262FunctionBuiltinPrototypeWrong", "Test262FunctionBuiltinPrototypeBoundary",
   "Test262IntlCivilEraTests",
@@ -13051,6 +13060,7 @@ const profiles = {
   temporalDurationRoundedSum: { phase: "positive", template: "TemporalDurationRoundedSum" },
   temporalCalendarSum: { phase: "positive", template: "TemporalCalendarSum" },
   temporalStringSum: { phase: "positive", template: "TemporalStringSum", includes: ["temporalHelpers.js"] },
+  temporalDurationPeak: { phase: "positive", template: "TemporalDurationPeak" },
   temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
   temporalPrecisionCompare: { phase: "positive", template: "TemporalPrecisionCompare", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
@@ -21682,6 +21692,7 @@ export function selectorFor(kind) {
   if (kind === "temporalDurationRoundedSum") return "test262/SuggestInstant.lean";
   if (kind === "temporalCalendarSum") return "test262/SuggestInstant.lean";
   if (kind === "temporalStringSum") return "test262/SuggestInstant.lean";
+  if (kind === "temporalDurationPeak") return "test262/SuggestInstant.lean";
   if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPrecisionCompare" || kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
@@ -25199,6 +25210,12 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     }
     if (stringSumSite(row.path)) {
       const {profile} = stringSumSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (durationPeakSite(row.path)) {
+      const {profile} = durationPeakSite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;
