@@ -2635,6 +2635,31 @@
     "sha256": "0ed099e670fed599096ccd92eaa933b1d86f55f3e6caa9bf94fb05a79c64f43f"
   },
   {
+    "path": "test/intl402/DateTimeFormat/prototype/format/temporal-objects-no-time-clip-weekday.js",
+    "profile": "intlTemporalWeekdayDifference",
+    "sha256": "faf5b4b4d8ffc6bde14c13a52963b20529085857a975f4d83814c6704a52be72"
+  },
+  {
+    "path": "test/intl402/DateTimeFormat/prototype/formatRange/temporal-objects-no-time-clip-weekday.js",
+    "profile": "intlTemporalWeekdayDifference",
+    "sha256": "605ce4eaac1288ec7a798448a0755b2050e1fead674d1d24b93035d7483456dc"
+  },
+  {
+    "path": "test/intl402/DateTimeFormat/prototype/formatRangeToParts/temporal-objects-no-time-clip-weekday.js",
+    "profile": "intlTemporalWeekdayDifference",
+    "sha256": "71c420e73715c90a445b03aa82c07783b5e761e2593b2cb80769671f03100a0f"
+  },
+  {
+    "path": "test/intl402/DateTimeFormat/prototype/formatToParts/temporal-objects-no-time-clip-weekday.js",
+    "profile": "intlTemporalWeekdayDifference",
+    "sha256": "945843be16bf5718ab921e9bb9268eee47f219b5a0513564c787e27fa8cd9c73"
+  },
+  {
+    "path": "test/intl402/DateTimeFormat/prototype/format/temporal-objects-no-time-clip-non-latin-numerals.js",
+    "profile": "intlTemporalArabicDifference",
+    "sha256": "62a5a45883efdc6137c85a0a6d4b6289f66c8376be371dac9980fcf033357d0b"
+  },
+  {
     "path": "test/intl402/Intl/supportedValuesOf/calendars-required-by-intl-era-monthcode.js",
     "profile": "intlCatalogEra",
     "sha256": "19a58d17a8953e228a10e28e0da5bc3f80c52ea662151650f71667efa13a9616"

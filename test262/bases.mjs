@@ -366,6 +366,8 @@ const groups = {
   ReplayIntlSubsecondRange: ["IntlSubsecondRange"],
   ReplayIntlTemporalWall: ["IntlTemporalWall"],
   ReplayIntlTemporalLimit: ["IntlTemporalLimit"],
+  ReplayIntlTemporalWeekday: ["IntlTemporalWeekday"],
+  ReplayIntlTemporalArabic: ["IntlTemporalArabic"],
   ReplayIntlTemporalEra: ["IntlTemporalEra","IntlTemporalEraDifference"],
   ReplayIntlTemporalOverlap: ["IntlTemporalOverlap"],
   ReplayIntl: ["IntlBound", "IntlBuiltinHelper", "IntlParent", "IntlBuiltin", "IntlBrand", "IntlGetter", "IntlSurface", "IntlProperty"],
