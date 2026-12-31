@@ -516,6 +516,10 @@ export function markdown(summary, series, pages) {
       "**" + format(summary.dateDayPeriod.files) + " files** (" + format(summary.dateDayPeriod.variants) +
       " variants) cover English day periods over 24 UTC hours and five transitions in each width.", "",
     ] : []),
+    ...(summary.dateSubsecond?.files ? [
+      "**" + format(summary.dateSubsecond.files) + " files** (" + format(summary.dateSubsecond.variants) +
+      " variants) check English fractional seconds and the ordered UTC minute and second parts.", "",
+    ] : []),
     ...(summary.durationDigital?.files ? [
       "**" + format(summary.durationDigital.files) + " files** (" + format(summary.durationDigital.variants) +
       " variants) assume en with Latin digits, unpadded hours, a colon separator, short day labels and the two-element unit pattern.", "",

@@ -56684,5 +56684,15 @@
     "test/built-ins/Temporal/PlainMonthDay/from/negative-month-or-day.js",
     "test/built-ins/Temporal/PlainYearMonth/from/negative-month.js",
     "test/built-ins/Temporal/ZonedDateTime/from/negative-month-or-day.js"
+  ],
+  "intlSubsecond": [
+    "test/intl402/DateTimeFormat/prototype/format/fractionalSecondDigits.js",
+    "test/intl402/DateTimeFormat/prototype/formatToParts/fractionalSecondDigits.js"
+  ],
+  "argumentIsolation": [
+    "test/staging/sm/Function/strict-arguments.js"
+  ],
+  "smTypedOwn": [
+    "test/staging/sm/TypedArray/prototype-constructor-identity.js"
   ]
 }

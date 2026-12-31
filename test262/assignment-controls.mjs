@@ -693,6 +693,7 @@ export function compareAssignments(harness) {
     ["ArgumentLoopEdit",4,4,"false"],
     ["ArgumentParamShadow",3,3,"false"],
     ["ArgumentOwnAttributes",3,3,"false"],
+    ["ArgumentIsolation",8,6,"evalArray"],
     ["AnnexAlias",3,3],
     ["AnnexDateYear",7,4],
     ["AnnexDateHook",4,3],
@@ -889,7 +890,7 @@ export function compareAssignments(harness) {
           legacyClock.push({id,source,valid:result});
           continue;
         }
-        if (group === "FunctionBuiltinLength" || group === "FunctionScriptLength" || group === "FunctionNameEdits" || group === "ArgumentParamShadow" || group === "ArgumentOwnAttributes" || group === "AnnexCallTarget" || group === "FunctionEarlyEval") {
+        if (group === "FunctionBuiltinLength" || group === "FunctionScriptLength" || group === "FunctionNameEdits" || group === "ArgumentParamShadow" || group === "ArgumentOwnAttributes" || group === "ArgumentIsolation" || group === "AnnexCallTarget" || group === "FunctionEarlyEval") {
           cases.push([null, group + "." + id, include, source, result,"sloppy"]);
           continue;
         }

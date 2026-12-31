@@ -10,6 +10,7 @@ import Test262SmTypedShell
 import Test262SmTypedEntry
 import Test262SmTypedEmpty
 import Test262SmTypedAccessor
+import Test262SmTypedOwn
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -106,6 +107,12 @@ private def choose (kind header body : String) : Option String :=
     let p ← SmTypedAccessor.parse ts
     guard (p.needsRealm == true)
     guard (SmTypedAccessor.approved p)
+    return kind
+  | ["smTypedOwn"] => do
+    guard (headerOK header)
+    let .ok ts := SmTypedOwn.lex body | none
+    let p ← SmTypedOwn.parse ts
+    guard (SmTypedOwn.approved p)
     return kind
   | _ => none
 
