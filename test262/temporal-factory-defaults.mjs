@@ -33,6 +33,10 @@ const bags = {
   PlainDateTime:["calendar",...[...times,...dates].sort()],
   ZonedDateTime:["calendar",...[...times,...dates,"offset","timeZone"].sort()],
 };
+export function calendarFields(family) {
+  return [...bags[family]];
+}
+
 const globals = new Script("({T:Temporal,H:assert,A:Array.prototype,O:Object.prototype,F:Function.prototype})");
 const getHelpers = new Script("TemporalHelpers");
 

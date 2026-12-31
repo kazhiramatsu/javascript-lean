@@ -1191,6 +1191,7 @@ def classesAndIterators:
   and .profiles.temporalReplicaHelper.files >= 5 and .profiles.temporalReplicaHelper.variants == 2 * .profiles.temporalReplicaHelper.files
   and .profiles.temporalFactoryDefaults.files >= 1 and .profiles.temporalFactoryDefaults.variants == 2 * .profiles.temporalFactoryDefaults.files
   and .profiles.temporalFactoryDefaultsHelper.files >= 5 and .profiles.temporalFactoryDefaultsHelper.variants == 2 * .profiles.temporalFactoryDefaultsHelper.files
+  and .profiles.temporalEarlyFields.files >= 5 and .profiles.temporalEarlyFields.variants == 2 * .profiles.temporalEarlyFields.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
   and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
   and .profiles.temporalPrecisionHelper.files >= 111 and .profiles.temporalPrecisionHelper.variants == 2 * .profiles.temporalPrecisionHelper.files

@@ -512,6 +512,7 @@ const groups = {
   ReplayTemporalInstantBounds: ["TemporalInstantBounds"],
   ReplayTemporalReplica: ["TemporalReplica","TemporalReplicaHelper"],
   ReplayTemporalFactoryDefaults: ["TemporalFactoryDefaults","TemporalFactoryDefaultsHelper"],
+  ReplayTemporalEarlyFields: ["TemporalEarlyFields"],
   ReplayTemporalPrecision: ["TemporalPrecision","TemporalPrecisionHelper","TemporalPrecisionCompare"],
   ReplayGlobalVisibility: ["GlobalVisibility","GlobalVisibilityEval"],
   ReplayIteratorZipBasic: ["IteratorZipBasic"],

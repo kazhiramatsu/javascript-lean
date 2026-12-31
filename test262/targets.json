@@ -56677,5 +56677,12 @@
   ],
   "smTypedAccessorRealm": [
     "test/staging/sm/TypedArray/toStringTag-cross-compartment.js"
+  ],
+  "temporalEarlyFields": [
+    "test/built-ins/Temporal/PlainDate/from/negative-month-or-day.js",
+    "test/built-ins/Temporal/PlainDateTime/from/negative-month-or-day.js",
+    "test/built-ins/Temporal/PlainMonthDay/from/negative-month-or-day.js",
+    "test/built-ins/Temporal/PlainYearMonth/from/negative-month.js",
+    "test/built-ins/Temporal/ZonedDateTime/from/negative-month-or-day.js"
   ]
 }

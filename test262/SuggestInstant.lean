@@ -1,5 +1,6 @@
 import Test262TemporalReplica
 import Test262TemporalFactoryDefaults
+import Test262TemporalEarlyFields
 import Test262TemporalInstantInput
 import Test262TemporalInstantBounds
 import Lean.Data.Json
@@ -24,6 +25,12 @@ private def choose (kind header body : String) : Option String :=
     let p ← TemporalFactoryDefaults.parse ts
     guard (p.helper == (kind == "temporalFactoryDefaultsHelper"))
     guard (TemporalFactoryDefaults.check p)
+    return kind
+  | ["temporalEarlyFields"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalEarlyFields.lexAll body | none
+    let p ← TemporalEarlyFields.parse ts
+    guard (TemporalEarlyFields.check p)
     return kind
   | ["temporalInstantInput"] => do
     guard (headerOK header)
