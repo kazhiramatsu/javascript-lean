@@ -56898,5 +56898,11 @@
     "test/staging/sm/TypedArray/entries.js",
     "test/staging/sm/TypedArray/keys.js",
     "test/staging/sm/TypedArray/values.js"
+  ],
+  "intlDateSystems": [
+    "test/intl402/DateTimeFormat/numbering-system-calendar-options.js"
+  ],
+  "intlDateSystemsCasing": [
+    "test/intl402/DateTimeFormat/casing-numbering-system-calendar-options.js"
   ]
 }

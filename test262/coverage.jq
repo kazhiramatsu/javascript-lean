@@ -207,6 +207,8 @@ def summaryAndTools:
   and .summary.numberStyleDigits == (.profiles.intlStyleDigits | {files,variants})
   and .summary.roundingModeErrors == {files:1,variants:2}
   and .summary.roundingModeErrors == (.profiles.intlModeAbrupt | {files,variants})
+  and .summary.dateSystems == {files:2,variants:4}
+  and .summary.dateSystems == ([.profiles.intlDateSystems,.profiles.intlDateSystemsCasing] | {files:map(.files)|add,variants:map(.variants)|add})
   and .summary.systemChoice == {files:2,variants:4}
   and .summary.systemChoice == ([.profiles.intlSystemChoice,.profiles.intlSystemChoiceIncludes] | {files:map(.files)|add,variants:map(.variants)|add})
   and .summary.systemDigits == {files:1,variants:2}
@@ -2229,6 +2231,8 @@ def functionsAndEnvironments:
   and .profiles.intlCalendarChoice.files >= 2 and .profiles.intlCalendarChoice.variants == 2 * .profiles.intlCalendarChoice.files
   and .profiles.intlCalendarFuture.files >= 1 and .profiles.intlCalendarFuture.variants == 2 * .profiles.intlCalendarFuture.files
   and .profiles.intlCalendarOverride.files >= 1 and .profiles.intlCalendarOverride.variants == 2 * .profiles.intlCalendarOverride.files
+  and .profiles.intlDateSystems.files >= 1 and .profiles.intlDateSystems.variants == 2 * .profiles.intlDateSystems.files
+  and .profiles.intlDateSystemsCasing.files >= 1 and .profiles.intlDateSystemsCasing.variants == 2 * .profiles.intlDateSystemsCasing.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files

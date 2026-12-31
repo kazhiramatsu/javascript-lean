@@ -478,6 +478,10 @@ export function markdown(summary, series, pages) {
       "**" + format(summary.roundingModeErrors.files) + " file** (" + format(summary.roundingModeErrors.variants) +
       " variants) checks each failure stage and the original exception identity for NumberFormat rounding options.", "",
     ] : []),
+    ...(summary.dateSystems?.files ? [
+      "**" + format(summary.dateSystems.files) + " files** (" + format(summary.dateSystems.variants) +
+      " variants) check both supported calendar and numbering-system options after locale filtering.", "",
+    ] : []),
     ...(summary.systemChoice?.files ? [
       "**" + format(summary.systemChoice.files) + " files** (" + format(summary.systemChoice.variants) +
       " variants) check numbering system selection, casing and precedence", "",
