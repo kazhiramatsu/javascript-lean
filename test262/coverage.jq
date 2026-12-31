@@ -3664,7 +3664,7 @@ def arraysAndModules:
   and .profiles.asyncSpaceStrict.files >= 8 and .profiles.asyncSpaceStrict.files == .profiles.asyncSpaceStrict.variants;
 
 def diagnosticTotals:
-  .summary.pending["Proposal difference"] == 147
+  .summary.pending["Proposal difference"] == 151
   and .summary.pending["Implementation-defined rendering"] == 41
   and .summary.pending["Switch completion"] == 2
   and .summary.pending["Global binding"] == 2
@@ -3933,6 +3933,9 @@ def modesAndDiagnostics:
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "intlTemporalEraDifference")] as $cases
     | ($cases | length) == 2 and all($cases[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "intlTemporalWallDifference")] as $cases
+    | ($cases | length) == 4 and all($cases[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "intlNumberLimits")] as $cases
     | ($cases | length) == 1 and all($cases[]; .modes == ["sloppy","strict"]

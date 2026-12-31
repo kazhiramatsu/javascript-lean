@@ -15,6 +15,8 @@ import { intlTemporalEraSite, intlTemporalEraMetadata, observeIntlTemporalEra } 
 import { intlTemporalEraDifferenceSite, intlTemporalEraDifferenceMetadata,
   observeIntlTemporalEraDifference } from "./intl-temporal-era-difference.mjs";
 import { intlTemporalOverlapSite, intlTemporalOverlapMetadata, observeIntlTemporalOverlap } from "./intl-temporal-overlap.mjs";
+import { intlTemporalWallDifferenceSite, intlTemporalWallDifferenceMetadata,
+  observeIntlTemporalWallDifference } from "./intl-temporal-wall-difference.mjs";
 import { intlDateKindSite, intlDateKindMetadata, intlDateKindCount,
   preflightIntlDateKind, traceIntlDateKind } from "./intl-date-kind.mjs";
 import { intlDateZonedSite, intlDateZonedMetadata,
@@ -191,6 +193,7 @@ const profiles = {
   intlTemporalEra: [],
   intlTemporalEraDifference: [],
   intlTemporalOverlap: [],
+  intlTemporalWallDifference: [],
   intlDateKind: [],
   intlDurationTemporal: [],
   intlDurationTemporalParts: [],
@@ -413,6 +416,8 @@ export function temporalMetadata(row,profile) {
   if (profile === "intlTemporalEraDifference" || intlTemporalEraDifferenceSite(path))
     return intlTemporalEraDifferenceMetadata(row,profile);
   if (profile === "intlTemporalOverlap" || intlTemporalOverlapSite(path)) return intlTemporalOverlapMetadata(row,profile);
+  if (profile === "intlTemporalWallDifference" || intlTemporalWallDifferenceSite(path))
+    return intlTemporalWallDifferenceMetadata(row,profile);
   if (profile === "intlDateKind" || intlDateKindSite(path))
     return intlDateKindMetadata(row,profile);
   if (profile === "intlDurationTemporal" || profile === "intlDurationTemporalParts" || intlDurationTemporalSite(path))
@@ -1291,6 +1296,8 @@ if (process.argv[1] === entry) {
         } else if (intlTemporalOverlapSite(row.path)) {
           assert.equal(script.runInContext(ctx,{timeout:3000}),undefined,row.path);
           assert.equal(observeIntlTemporalOverlap(row,script,initialized(row)),36,row.path);
+        } else if (intlTemporalWallDifferenceSite(row.path)) {
+          assert.equal(observeIntlTemporalWallDifference(row,script,()=>initialized(row)),1,row.path);
         } else if (intlDateKindSite(row.path)) {
           assert.equal(preflightIntlDateKind(ctx,row.path),true,row.path);
           assert.equal(script.runInContext(ctx,{timeout:3000}),undefined,row.path);

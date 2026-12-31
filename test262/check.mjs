@@ -7917,8 +7917,13 @@ const modules = [
   "Test262SmTypedFixedCore", "Test262SmTypedFixedReject", "Test262SmTypedFixedChange",
   "Test262SmTypedFixedRead", "Test262SmTypedFixedCreate", "Test262SmTypedFixedRun",
   "Test262SmTypedFixed",
+  "ObjectIntlTemporalWallClock", "ObjectIntlTemporalWallOrder", "ObjectIntlTemporalWallFind",
+  "ObjectIntlTemporalWallText", "ObjectIntlTemporalWallPattern", "ObjectIntlTemporalWallAssertions",
+  "Test262IntlTemporalWallBind", "Test262IntlTemporalWallSyntax", "Test262IntlTemporalWallRead",
+  "Test262IntlTemporalWallRun", "Test262IntlTemporalWall",
 ];
 const checks = [
+  "Test262IntlTemporalWallTests",
   "Test262SmTypedFixedTests",
   "Test262FunctionHeritageAudit", "Test262FunctionHeritageOrdinary", "Test262FunctionHeritageWrong",
   "Test262FunctionHeritageBoundary",
