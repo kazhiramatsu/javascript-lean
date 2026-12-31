@@ -2394,6 +2394,7 @@ const groups = {
   ReplayFunctionNameBinding: ["FunctionNameBinding"],
   ReplayFunctionNameAssignment: ["FunctionNameAssignment"],
   ReplayFunctionNameProperty: ["FunctionNameProperty"],
+  ReplayFunctionNameMethod: ["FunctionNameMethod"],
   ReplayDateCopy: ["DateCopy"],
   ReplayDateFieldStop: ["DateFieldStop"],
   ReplayDateFieldLog: ["DateFieldLog"],

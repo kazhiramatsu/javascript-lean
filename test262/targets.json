@@ -57015,5 +57015,8 @@
   ],
   "intlLunarCycleCount": [
     "test/intl402/DateTimeFormat/prototype/formatToParts/related-year.js"
+  ],
+  "functionNameMethod": [
+    "test/staging/sm/Function/function-name-method.js"
   ]
 }
