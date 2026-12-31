@@ -8049,8 +8049,17 @@ const modules = [
   "ObjectIntlTemporalLongDayLegacy", "ObjectIntlTemporalLongDayCalls",
   "ObjectIntlTemporalLongDayGuard", "Test262IntlTemporalLongDayRead",
   "Test262IntlTemporalLongDayRun", "Test262IntlTemporalLongDay",
+  "Test262SmTypedPoisonBufferTrap", "Test262SmTypedPoisonBufferPreserve",
+  "Test262SmTypedPoisonBufferRun", "Test262SmTypedPoisonBuffer",
+  "Test262FunctionAnonymousBindingBody", "Test262FunctionAnonymousBindingLexical",
+  "Test262FunctionAnonymousBindingAllocation", "Test262FunctionAnonymousBindingInvocation",
+  "Test262FunctionAnonymousBindingTokens", "Test262FunctionAnonymousBindingRead",
+  "Test262FunctionAnonymousBindingRun", "Test262FunctionAnonymousBinding",
 ];
 const checks = [
+  "Test262FunctionAnonymousBindingAudit", "Test262FunctionAnonymousBindingOrdinary",
+  "Test262FunctionAnonymousBindingWrong", "Test262FunctionAnonymousBindingBoundary",
+  "Test262SmTypedPoisonBufferTests",
   "Test262IntlTemporalLongDayTests",
   "Test262TemporalBinaryDurationTests",
   "Test262SmTypedOffsetTests",
@@ -12003,7 +12012,8 @@ const profiles = {
   smTypedCompare: { phase: "positive", template: "SmTypedCompare" },
   smTypedBridge: { phase: "positive", hosts: 1, template: "SmTypedBridge", includes: ["compareArray.js"] },
   smTypedSorted: { phase: "positive", template: "SmTypedSorted" },
-  smTypedOffset: { phase: "positive", template: "SmTypedOffset", includes: ["sm/non262-TypedArray-shell.js"] },
+  smTypedOffset: { phase: "positive", hosts: 1, template: "SmTypedOffset", includes: ["sm/non262-TypedArray-shell.js"] },
+  smTypedPoisonBuffer: { phase: "positive", template: "SmTypedPoisonBuffer", includes: ["sm/non262-TypedArray-shell.js"] },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -13825,6 +13835,7 @@ const profiles = {
   functionProxyMetadata: { phase: "positive", template: "FunctionProxyMetadata" },
   functionBoundFactory: { phase: "positive", template: "FunctionBoundFactory", includes: ["compareArray.js"] },
   functionBodyConversion: { phase: "positive", template: "FunctionBodyConversion", includes: ["sm/assertThrowsValue.js"] },
+  functionAnonymousBinding: { phase: "positive", template: "FunctionAnonymousBinding" },
   dateCopy: { phase: "positive", template: "DateCopy" },
   dateFieldStop: { phase: "positive", template: "DateFieldStop" },
   dateFieldLog: { phase: "positive", template: "DateFieldLog" },
@@ -21494,6 +21505,7 @@ export function selectorFor(kind) {
   if (kind === "smTypedBridge") return "test262/SuggestSmTyped.lean";
   if (kind === "smTypedSorted") return "test262/SuggestSmTyped.lean";
   if (kind === "smTypedOffset") return "test262/SuggestSmTyped.lean";
+  if (kind === "smTypedPoisonBuffer") return "test262/SuggestSmTyped.lean";
   if (kind === "smClassEval") return "test262/SuggestSm.lean";
   if (kind === "smClassArrow") return "test262/SuggestSm.lean";
   if (kind === "smClassStash") return "test262/SuggestSm.lean";

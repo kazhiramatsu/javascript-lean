@@ -56836,5 +56836,11 @@
   ],
   "intlTemporalLongDay": [
     "test/intl402/DateTimeFormat/prototype/format/temporal-objects-format-weekday-long.js"
+  ],
+  "smTypedPoisonBuffer": [
+    "test/staging/sm/TypedArray/sorting_buffer_access.js"
+  ],
+  "functionAnonymousBinding": [
+    "test/staging/sm/Function/constructor-binding.js"
   ]
 }

@@ -708,6 +708,7 @@ export function compareAssignments(harness) {
     ["FunctionProxyMetadata",7,6,"false"],
     ["FunctionBoundFactory",3,4,"true"],
     ["FunctionBodyConversion",6,4,"throwsValue"],
+    ["FunctionAnonymousBinding",6,4,"eval"],
     ["AnnexAlias",3,3],
     ["AnnexDateYear",7,4],
     ["AnnexDateHook",4,3],
