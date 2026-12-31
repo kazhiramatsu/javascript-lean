@@ -7985,6 +7985,7 @@ const modules = [
   "Test262IntlTemporalWeekdayRead", "Test262IntlTemporalWeekdayRun", "Test262IntlTemporalWeekday",
   "ObjectIntlTemporalArabicDigits", "Test262IntlTemporalArabicRead", "Test262IntlTemporalArabicRun",
   "Test262IntlTemporalArabic",
+  "Test262SmTypedCell", "Test262SmTypedViewCore",
   "Test262SmTypedStableSeries", "Test262SmTypedStableSort", "Test262SmTypedStableEqual",
   "Test262SmTypedStablePower", "Test262SmTypedStableZero", "Test262SmTypedStableRead",
   "Test262SmTypedStable",

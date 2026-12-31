@@ -1,3 +1,4 @@
+import Test262SmTypedCell
 import Test262SmTypedStableSeries
 import ObjectTypedNatSchedule
 import Test262HarnessSelfValue
@@ -29,8 +30,6 @@ open TypedArrays.NatSort (Sorted Grade datum)
 open TypedSort (Opens)
 open TypedArraySetup (Request)
 
-def view (e : Element) (n : Nat) := (config e n).record (live e n)
-def cell := datum false
 abbrev Callback := V → V → Option Int
 
 structure Positioned (w : Witness) (le : Bool) (contents : Column) (s t : History) : Prop where

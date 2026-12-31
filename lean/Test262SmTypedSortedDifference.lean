@@ -1,3 +1,4 @@
+import Test262SmTypedStableSort
 import Test262SmTypedSortedDigit
 import Test262TypedSortStableComparator
 

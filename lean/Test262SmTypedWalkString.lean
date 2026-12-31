@@ -1,6 +1,6 @@
 import Test262SmTypedWalkTrace
 import ObjectArrayJoinTrace
-import Test262SmTypedSortedObserve
+import Test262SmTypedSortedDigit
 
 /-!
 Array.prototype.toString on a pristine dense array reaches join with a comma separator. Entries trigger a nested join. Every integer shown as a decimal has an exact binary64 rendering proof.
