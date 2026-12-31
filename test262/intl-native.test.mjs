@@ -285,6 +285,8 @@ test("the numbering system catalog stays on the runtime with all 78 keys", () =>
 test("the advertised catalogs and English resolution require pinned data in both modes", () => {
   const files = new Map(), receipts = [];
   for (const [leaf,features,includes,profile,sha256] of [
+    ["NumberFormat/prototype/format/numbering-systems.js",[],["testIntl.js"],
+      "intlSystemDigits","950e64611362f51b4eea467e544aac96b6be134b6db623b33578a70f846036a3"],
     ["NumberFormat/prototype/resolvedOptions/resolved-numbering-system-unicode-extensions-and-options.js",[],[],
       "intlNumeral","76404d83cf394d06b0f675c51d381842daf9f95296f33dc9cc42a4c4f265b843"],
     ["Intl/supportedValuesOf/calendars-accepted-by-DateTimeFormat.js",
@@ -306,8 +308,10 @@ test("the advertised catalogs and English resolution require pinned data in both
   const inventory = {files,read:()=>"/*---*/0;"};
   const {summary} = coverage(inventory,receipts);
   assert.deepEqual(summary.numeralData,{files:1,variants:2});
-  assert.deepEqual(summary.numberingSystems,{node:"v26.15.1",files:1,observations:2});
-  assert.equal(ordinaryScript({row:files.get(receipts[0].path),profile:"intlNumeral"}),false);
+  assert.deepEqual(summary.systemDigits,{files:1,variants:2});
+  assert.deepEqual(summary.numberingSystems,{node:"v26.15.1",files:2,observations:4});
+  for (const {path,profile} of receipts.slice(0,2))
+    assert.equal(ordinaryScript({row:files.get(path),profile}),false);
   assert.deepEqual(summary.catalogData,{files:2,variants:4});
   for (const receipt of receipts) {
     assert.throws(()=>coverage(inventory,[{...receipt,profile:"intlLocaleInfo"}]));

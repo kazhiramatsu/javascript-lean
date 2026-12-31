@@ -2340,6 +2340,16 @@
     "sha256": "08e0aec81605b917b442ea8e8ae6789ee1e49214121b8a540d04cfdcf464cf34"
   },
   {
+    "path": "test/staging/sm/class/compPropNames.js",
+    "profile": "smClassNames",
+    "sha256": "629948c709af73a5098cd124e4b8f3a1c80223cec27d1921272694fb8905f4c7"
+  },
+  {
+    "path": "test/staging/sm/class/bytecodePatternMatching.js",
+    "profile": "smClassCallback",
+    "sha256": "982d83b9f608dbe25d290764ecc8fd5ddabc50bdab9d0383cc72e5b52b65fdd5"
+  },
+  {
     "path": "test/built-ins/Array/prototype/sort/delete-holes.js",
     "profile": "arraySortDelete",
     "sha256": "c82e0f572cb0aa632af7265e17e1b69adeebab94491a11a976f483d7195d75f3"

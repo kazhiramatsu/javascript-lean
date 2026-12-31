@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { intlSystemDigitsSite, intlSystemDigitsMetadata, preflightIntlSystemDigits, traceIntlSystemDigits } from "./intl-system-digits.mjs";
 import { numeralDifference, observeNumeralDifference } from "./intl-numeral-difference.mjs";
 import { numeralMetadata, preflightIntlNumeral, traceIntlNumeral } from "./intl-numeral.mjs";
 import { catalogEntryNumbers, catalogEntryMetadata, preflightIntlCatalogEntry, traceIntlCatalogEntry } from "./intl-catalog-entry.mjs";
@@ -6,7 +7,7 @@ import { catalogShapeNumbers, catalogShapeMetadata, preflightIntlCatalogShape, t
 
 // Table 30 includes tols. The base runtime has only 77 of the 78 keys.
 // Keep the exact same preconditions, observers and source on the newer runtime.
-export const catalogNumbers = path => catalogEntryNumbers(path) || catalogShapeNumbers(path) || numeralDifference(path);
+export const catalogNumbers = path => catalogEntryNumbers(path) || catalogShapeNumbers(path) || numeralDifference(path) || intlSystemDigitsSite(path);
 
 // A separate v25 trace guards the documented version difference. These
 // observations have no independent effect on credited files or modes.
@@ -20,12 +21,19 @@ export function checkPreviousResolution(cases,harness) {
 }
 
 export function numberCatalogMetadata(row,profile) {
+  if (intlSystemDigitsSite(row.path)) return intlSystemDigitsMetadata(row,profile);
   if (numeralDifference(row.path)) return numeralMetadata(row,profile);
   assert.ok(catalogNumbers(row.path),row.path);
   (catalogEntryNumbers(row.path) ? catalogEntryMetadata : catalogShapeMetadata)(row,profile);
 }
 
 export function observeNumberCatalog({path},script,ctx,fresh) {
+  if (intlSystemDigitsSite(path)) {
+    assert.equal(preflightIntlSystemDigits(ctx,path),858,path);
+    assert.equal(script.runInContext(ctx,{timeout:3000}),undefined,path);
+    assert.equal(traceIntlSystemDigits(fresh(),script,path),858,path);
+    return;
+  }
   if (numeralDifference(path)) {
     const expected = preflightIntlNumeral(ctx,path);
     script.runInContext(ctx,{timeout:1800});

@@ -1,0 +1,84 @@
+import Test262SmTypedDetach
+import Test262SmTypedSearch
+import Test262SmTypedBuffer
+import Test262SmTypedCoerce
+import Test262SmTypedFill
+import Test262SmTypedReplace
+import Test262SmTypedSet
+import Test262SmTypedPoison
+import Lean.Data.Json
+
+set_option Elab.async false
+set_option maxHeartbeats 6000000
+set_option maxRecDepth 28000
+open JsProof.Test262 JsProof.Values
+
+private def choose (kind header body : String) : Option String :=
+  match kind.splitOn "/" with
+  | ["smTypedDetach"] => do
+    guard (headerOK header)
+    let .ok ts := SmTypedDetach.lex body | none
+    let p ← SmTypedDetach.parse ts
+    guard (SmTypedDetach.approved p)
+    return kind
+  | ["smTypedSearch"] => do
+    guard (headerOK header)
+    let .ok ts := SmTypedSearch.lex body | none
+    let p ← SmTypedSearch.parse ts
+    guard (SmTypedSearch.approved p)
+    return kind
+  | ["smTypedBuffer"] => do
+    guard (headerOK header)
+    let .ok ts := SmTypedBuffer.lex body | none
+    let p ← SmTypedBuffer.parse ts
+    guard (SmTypedBuffer.approved p)
+    return kind
+  | ["smTypedCoerce"] => do
+    guard (headerOK header)
+    let .ok ts := SmTypedCoerce.lex body | none
+    let p ← SmTypedCoerce.parse ts
+    guard (SmTypedCoerce.approved p)
+    return kind
+  | ["smTypedFill"] => do
+    guard (headerOK header)
+    let .ok ts := SmTypedFill.lex body | none
+    let p ← SmTypedFill.parse ts
+    guard (SmTypedFill.approved p)
+    return kind
+  | ["smTypedReplace"] => do
+    guard (headerOK header)
+    let .ok ts := SmTypedReplace.lex body | none
+    let p ← SmTypedReplace.parse ts
+    guard (SmTypedReplace.approved p)
+    return kind
+  | ["smTypedSet"] => do
+    guard (headerOK header)
+    let .ok ts := SmTypedSet.lex body | none
+    let p ← SmTypedSet.parse ts
+    guard (p.needsDetach == false)
+    guard (SmTypedSet.approved p)
+    return kind
+  | ["smTypedSetDetach"] => do
+    guard (headerOK header)
+    let .ok ts := SmTypedSet.lex body | none
+    let p ← SmTypedSet.parse ts
+    guard (p.needsDetach == true)
+    guard (SmTypedSet.approved p)
+    return kind
+  | ["smTypedPoison"] => do
+    guard (headerOK header)
+    let .ok ts := SmTypedPoison.lex body | none
+    let p ← SmTypedPoison.parse ts
+    guard (SmTypedPoison.approved p)
+    return kind
+  | _ => none
+
+def main : IO Unit := do
+  let stdin ← IO.getStdin
+  repeat
+    let line ← stdin.getLine
+    if line.isEmpty then break
+    let .ok (.arr #[.str id, .str kind, .str header, .str body]) := Lean.Json.parse line
+      | throw (IO.userError "invalid input")
+    if let some profile := choose kind header body then
+      IO.println (Lean.Json.arr #[.str profile, .str id]).compress

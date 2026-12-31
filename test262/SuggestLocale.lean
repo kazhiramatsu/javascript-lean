@@ -26,6 +26,17 @@ import Test262IntlBigDecimal
 import Test262IntlStyleDigits
 import Test262IntlModeAbrupt
 import Test262IntlSystemChoice
+import Test262IntlSystemDigits
+import Test262IntlRoundInput
+import Test262IntlRoundMatrix
+import Test262IntlPlainNumber
+import Test262IntlPlainSpecial
+import Test262IntlSpeed
+import Test262IntlSpeedSpacing
+import Test262IntlInertKeys
+import Test262IntlPrecisionParts
+import Test262IntlNumberSpan
+import Test262IntlNumberRebuild
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -294,6 +305,108 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlSystemChoice.lexAll body | none
     let xs ← IntlSystemChoice.parse ts
     guard (IntlSystemChoice.verify true xs)
+    return kind
+  | ["intlSystemDigits"] => do
+    guard (headerOK header)
+    let .ok ts := IntlSystemDigits.lexAll body | none
+    let xs ← IntlSystemDigits.parse ts
+    guard (IntlSystemDigits.verify xs)
+    return kind
+  | ["intlRoundInput"] => do
+    guard (headerOK header)
+    let .ok ts := IntlRoundInput.lexAll body | none
+    let xs ← IntlRoundInput.parse ts
+    guard (IntlRoundInput.verify xs)
+    return kind
+  | ["intlRoundMatrix"] => do
+    guard (headerOK header)
+    let .ok ts := IntlRoundMatrix.lexAll body | none
+    let xs ← IntlRoundMatrix.parse ts
+    guard (IntlRoundMatrix.verify xs)
+    return kind
+  | ["intlPlainNumber"] => do
+    guard (headerOK header)
+    let .ok ts := IntlPlainNumber.lexAll body | none
+    let xs ← IntlPlainNumber.parse ts
+    guard (IntlPlainNumber.verify xs)
+    return kind
+  | ["intlPlainSpecial"] => do
+    guard (headerOK header)
+    let .ok ts := IntlPlainSpecial.lexAll body | none
+    let xs ← IntlPlainSpecial.parse ts
+    guard (IntlPlainSpecial.verify xs)
+    return kind
+  | ["intlSpeed"] => do
+    guard (headerOK header)
+    let .ok ts := IntlSpeed.lexAll body | none
+    let xs ← IntlSpeed.parse ts
+    guard (IntlSpeed.verify .string xs)
+    return kind
+  | ["intlSpeedParts"] => do
+    guard (headerOK header)
+    let .ok ts := IntlSpeed.lexAll body | none
+    let xs ← IntlSpeed.parse ts
+    guard (IntlSpeed.verify .parts xs)
+    return kind
+  | ["intlSpeedMeter"] => do
+    guard (headerOK header)
+    let .ok ts := IntlSpeed.lexAll body | none
+    let xs ← IntlSpeed.parse ts
+    guard (IntlSpeed.verify .meter xs)
+    return kind
+  | ["intlSpeedSpacing"] => do
+    guard (headerOK header)
+    let .ok ts := IntlSpeedSpacing.lexAll body | none
+    let xs ← IntlSpeedSpacing.parse ts
+    guard (IntlSpeedSpacing.verify false xs)
+    return kind
+  | ["intlSpeedSpacingParts"] => do
+    guard (headerOK header)
+    let .ok ts := IntlSpeedSpacing.lexAll body | none
+    let xs ← IntlSpeedSpacing.parse ts
+    guard (IntlSpeedSpacing.verify true xs)
+    return kind
+  | ["intlInertKeys"] => do
+    guard (headerOK header)
+    let .ok ts := IntlInertKeys.lexAll body | none
+    let xs ← IntlInertKeys.parse ts
+    guard (IntlInertKeys.verify false xs)
+    return kind
+  | ["intlInertKeysDate"] => do
+    guard (headerOK header)
+    let .ok ts := IntlInertKeys.lexAll body | none
+    let xs ← IntlInertKeys.parse ts
+    guard (IntlInertKeys.verify true xs)
+    return kind
+  | ["intlPrecisionParts"] => do
+    guard (headerOK header)
+    let .ok ts := IntlPrecisionParts.lexAll body | none
+    let xs ← IntlPrecisionParts.parse ts
+    guard (IntlPrecisionParts.verify false xs)
+    return kind
+  | ["intlPrecisionPartsDeep"] => do
+    guard (headerOK header)
+    let .ok ts := IntlPrecisionParts.lexAll body | none
+    let xs ← IntlPrecisionParts.parse ts
+    guard (IntlPrecisionParts.verify true xs)
+    return kind
+  | ["intlNumberSpan"] => do
+    guard (headerOK header)
+    let .ok ts := IntlNumberSpan.lexAll body | none
+    let xs ← IntlNumberSpan.parse ts
+    guard (IntlNumberSpan.verify false xs)
+    return kind
+  | ["intlNumberSpanParts"] => do
+    guard (headerOK header)
+    let .ok ts := IntlNumberSpan.lexAll body | none
+    let xs ← IntlNumberSpan.parse ts
+    guard (IntlNumberSpan.verify true xs)
+    return kind
+  | ["intlNumberRebuild"] => do
+    guard (headerOK header)
+    let .ok ts := IntlNumberRebuild.lexAll body | none
+    let xs ← IntlNumberRebuild.parse ts
+    guard (IntlNumberRebuild.verify xs)
     return kind
   | ["intlLocaleLegacy"] => do
     guard (headerOK header)

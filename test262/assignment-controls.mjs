@@ -681,6 +681,14 @@ export function compareAssignments(harness) {
     ["DateCarryOverflow",1,3,"false"],
     ["DateBoolean",2,2,"false"],
     ["DateISOEdge",3,3,"false"],
+    ["DateHintMutable",2,2,"false"],
+    ["DateSetterEffects",3,3,"false"],
+    ["DateJSONSequence",4,4,"false"],
+    ["FunctionProtoFields",3,3,"properties"],
+    ["FunctionBuiltinLength",3,5,"false"],
+    ["FunctionScriptLength",4,5,"false"],
+    ["FunctionNameEdits",2,2,"false"],
+    ["FunctionStaticName",4,4,"false"],
     ["AnnexAlias",3,3],
     ["AnnexDateYear",7,4],
     ["AnnexDateHook",4,3],
@@ -862,7 +870,7 @@ export function compareAssignments(harness) {
       ["Ordinary", pass, "true"], ["Wrong", fail, "false", wrong], ["Helper", positiveWithHelper, "true", "properties"],
     ]) {
       if (!total) continue;
-      if (["DateMidnight", "DateFractionWrite"].includes(group)) {
+      if (["DateMidnight", "DateFractionWrite", "DateSetterEffects"].includes(group)) {
         assert.equal(Intl.DateTimeFormat("en").resolvedOptions().timeZone, "UTC", group + " controls require TZ=UTC");
       }
       const file = "Test262" + group + suffix;
@@ -877,7 +885,7 @@ export function compareAssignments(harness) {
           legacyClock.push({id,source,valid:result});
           continue;
         }
-        if (group === "AnnexCallTarget" || group === "FunctionEarlyEval") {
+        if (group === "FunctionBuiltinLength" || group === "FunctionScriptLength" || group === "FunctionNameEdits" || group === "AnnexCallTarget" || group === "FunctionEarlyEval") {
           cases.push([null, group + "." + id, include, source, result,"sloppy"]);
           continue;
         }

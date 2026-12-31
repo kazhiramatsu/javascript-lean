@@ -77,6 +77,17 @@ import { intlBigDecimalSite, intlBigDecimalMetadata } from "./intl-big-decimal.m
 import { intlStyleDigitsSite, intlStyleDigitsMetadata } from "./intl-style-digits.mjs";
 import { intlModeAbruptSite, intlModeAbruptMetadata } from "./intl-mode-abrupt.mjs";
 import { intlSystemChoiceSite, intlSystemChoiceMetadata } from "./intl-system-choice.mjs";
+import { intlSystemDigitsSite, intlSystemDigitsMetadata } from "./intl-system-digits.mjs";
+import { intlRoundInputSite, intlRoundInputMetadata } from "./intl-round-input.mjs";
+import { intlRoundMatrixSite, intlRoundMatrixMetadata } from "./intl-round-matrix.mjs";
+import { intlPlainNumberSite, intlPlainNumberMetadata } from "./intl-plain-number.mjs";
+import { intlPlainSpecialSite, intlPlainSpecialMetadata } from "./intl-plain-special.mjs";
+import { intlSpeedSite, intlSpeedMetadata } from "./intl-speed.mjs";
+import { intlSpeedSpacingSite, intlSpeedSpacingMetadata } from "./intl-speed-spacing.mjs";
+import { intlInertKeysSite, intlInertKeysMetadata } from "./intl-inert-keys.mjs";
+import { intlPrecisionPartsSite, intlPrecisionPartsMetadata } from "./intl-precision-parts.mjs";
+import { intlNumberSpanSite, intlNumberSpanMetadata } from "./intl-number-span.mjs";
+import { intlNumberRebuildSite, intlNumberRebuildMetadata } from "./intl-number-rebuild.mjs";
 import { intlDurationDigitalSite, intlDurationDigitalMetadata } from "./intl-duration-digital.mjs";
 import { numeralSite, numeralMetadata } from "./intl-numeral.mjs";
 import { catalogNumbers } from "./intl-catalog-numbers.mjs";
@@ -131,6 +142,7 @@ import { shadowFeature, shadowRealmProfile, shadowRealmMetadata, shadowNode, sha
 import { immutableFeature, immutableFlag, immutableNode,
   typedImmutableProfile, typedImmutableMetadata } from "./immutable-runtime.mjs";
 import { upsertProfile, upsertPath, upsertMetadata } from "./upsert.mjs";
+import { dateInstantEdgeSite } from "./temporal-date-instant-edge.mjs";
 import { temporalNode, temporalProfile, temporalMetadata } from "./temporal.mjs";
 import { cyclePath, cycleProfile, validateCycle } from "./import-cycle.mjs";
 import { regExpBufferProfile, regExpBufferProfiles, regExpBufferDifferences, validateRegExpBuffer } from "./regexp-buffer-review.mjs";
@@ -482,6 +494,17 @@ const measuredProfiles = [
   [intlStyleDigitsSite, ["intlStyleDigits"], intlStyleDigitsMetadata, "numberStyleDigits"],
   [intlModeAbruptSite, ["intlModeAbrupt"], intlModeAbruptMetadata, "roundingModeErrors"],
   [intlSystemChoiceSite, ["intlSystemChoice","intlSystemChoiceIncludes"], intlSystemChoiceMetadata, "systemChoice"],
+  [intlSystemDigitsSite, ["intlSystemDigits"], intlSystemDigitsMetadata, "systemDigits"],
+  [intlRoundInputSite, ["intlRoundInput"], intlRoundInputMetadata, "roundInput"],
+  [intlRoundMatrixSite, ["intlRoundMatrix"], intlRoundMatrixMetadata, "roundMatrix"],
+  [intlPlainNumberSite, ["intlPlainNumber"], intlPlainNumberMetadata, "plainNumberFormatting"],
+  [intlPlainSpecialSite, ["intlPlainSpecial"], intlPlainSpecialMetadata, "plainSpecialFormatting"],
+  [intlSpeedSite, ["intlSpeed","intlSpeedParts","intlSpeedMeter"], intlSpeedMetadata, "speedFormatting"],
+  [intlSpeedSpacingSite, ["intlSpeedSpacing","intlSpeedSpacingParts"], intlSpeedSpacingMetadata, "speedSpacing"],
+  [intlInertKeysSite, ["intlInertKeys","intlInertKeysDate"], intlInertKeysMetadata, "inertExtensionKeys"],
+  [intlPrecisionPartsSite, ["intlPrecisionParts","intlPrecisionPartsDeep"], intlPrecisionPartsMetadata, "precisionPartFields"],
+  [intlNumberSpanSite, ["intlNumberSpan","intlNumberSpanParts"], intlNumberSpanMetadata, "numberSpanSources"],
+  [intlNumberRebuildSite, ["intlNumberRebuild"], intlNumberRebuildMetadata, "rebuildNumberParts"],
   [intlDurationDigitalSite, ["intlDurationDigital"], intlDurationDigitalMetadata, "durationDigital"],
   [numeralSite, ["intlNumeral"], numeralMetadata, "numeralData"],
   [catalogDisplaySite, ["intlCatalogDisplayHelper"], catalogDisplayMetadata, "catalogData"],
@@ -637,7 +660,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
       else assert.ok(intlPluralProfile(proof.profile) && proofs.includes(proof),row.path);
     }
     if (upsertProfile(proof.profile) || upsertPath(row.path)) upsertMetadata(row,proof.profile);
-    if (calendarFallbackSite(row.path) || temporalProfile(proof.profile) || row.path.startsWith("test/built-ins/Temporal/") ||
+    if (dateInstantEdgeSite(row.path) || calendarFallbackSite(row.path) || temporalProfile(proof.profile) || row.path.startsWith("test/built-ins/Temporal/") ||
       row.path.startsWith("test/built-ins/Date/prototype/toTemporalInstant/")) temporalMetadata(row,proof.profile);
     assert.equal(row.sha256, proof.sha256, row.path);
     assert.deepEqual(row.modes, proof.modes, "partial proof " + row.path);

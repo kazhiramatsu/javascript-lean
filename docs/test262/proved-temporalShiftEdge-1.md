@@ -1,0 +1,14 @@
+# temporalShiftEdge · 1–8 of 8
+
+[Test262 proof coverage](coverage.md#proved-files) · [Proof profiles](../../test262/README.md#what-lean-proves)
+
+| Source | Expected outcome | Modes |
+| --- | --- | --- |
+| [<code>built-ins/Temporal/ZonedDateTime/prototype/add/math-order-of-operations-add-reject.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Temporal/ZonedDateTime/prototype/add/math-order-of-operations-add-reject.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Temporal/ZonedDateTime/prototype/add/overflow-adding-months-to-max-year.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Temporal/ZonedDateTime/prototype/add/overflow-adding-months-to-max-year.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Temporal/ZonedDateTime/prototype/add/throw-when-ambiguous-result-with-reject.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Temporal/ZonedDateTime/prototype/add/throw-when-ambiguous-result-with-reject.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Temporal/ZonedDateTime/prototype/add/throw-when-intermediate-datetime-outside-valid-limits.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Temporal/ZonedDateTime/prototype/add/throw-when-intermediate-datetime-outside-valid-limits.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Temporal/ZonedDateTime/prototype/subtract/math-order-of-operations-subtract-reject.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Temporal/ZonedDateTime/prototype/subtract/math-order-of-operations-subtract-reject.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Temporal/ZonedDateTime/prototype/subtract/overflow-subtracting-months-from-min-year.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Temporal/ZonedDateTime/prototype/subtract/overflow-subtracting-months-from-min-year.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Temporal/ZonedDateTime/prototype/subtract/throw-when-ambiguous-result-with-reject.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Temporal/ZonedDateTime/prototype/subtract/throw-when-ambiguous-result-with-reject.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Temporal/ZonedDateTime/prototype/subtract/throw-when-intermediate-datetime-outside-valid-limits.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Temporal/ZonedDateTime/prototype/subtract/throw-when-intermediate-datetime-outside-valid-limits.js) | Normal completion | sloppy, strict |

@@ -2,7 +2,7 @@
 
 ![File counts by milestone and section](progress.svg)
 
-Lean and Node.js agreed in every required mode for **50,451 of 54,112 files** (93.2344%). The 3,661 remaining files include unselected tests and unsupported features.
+Lean and Node.js agreed in every required mode for **50,552 of 54,112 files** (93.4211%). The 3,560 remaining files include unselected tests and unsupported features.
 
 The [pinned suite](https://github.com/tc39/test262/tree/3bdf15a6e251c469fea90cc613486b84272785a7/test) includes staging and Intl402. 314 fixtures are dependencies. Node observations do not earn proof credit. See the [proof boundary and reproduction steps](../../test262/README.md) for the supported semantics.
 
@@ -138,6 +138,28 @@ The French plural selection proof assumes the CLDR 48 category rule for six roun
 
 **2 files** (4 variants) check numbering system selection, casing and precedence
 
+**1 file** (2 variants) checks all 78 decimal numbering systems with ten digit values each.
+
+**3 files** (6 variants) check fraction and significant-digit rounding on strings and converted numbers.
+
+**1 file** (2 variants) checks all 42 combinations of rounding priority and digit options.
+
+**3 files** (6 variants) exercise decimal strings, signed zero and percent scaling with English locale data.
+
+**2 files** (4 variants) check non-finite English output, regular expression searches and argument coercion.
+
+**7 files** (14 variants) verify speed unit formatting and the relationship between text and parts under checked locale data.
+
+**4 files** (8 variants) check Japanese and Traditional Chinese speed formats with sampled separators.
+
+**2 files** (4 variants) compare ignored Unicode extensions against base requests
+
+**2 files** (4 variants) check percent scaling and precision in number parts
+
+**3 files** (6 variants) track number range collapse and part origins
+
+**1 file** (2 variants) rebuild formatted numbers from their parts
+
 **4 files** (8 variants) assume en with Latin digits, unpadded hours, a colon separator, short day labels and the two-element unit pattern.
 
 **6 files** (12 variants) assume [English numbering data](../../test262/README.md#english-numbering-data). The harness checks the default system, support and shared formatting results where used.
@@ -176,13 +198,13 @@ The totals combine several specification editions. The following profiles use a 
 
 | Native feature | Node.js | Files | Executions |
 | --- | --- | ---: | ---: |
-| Temporal | v26.15.1 | 5,544 | 11,088 |
+| Temporal | v26.15.1 | 5,592 | 11,184 |
 | Map and WeakMap insertion | v26.15.1 | 72 | 142 |
 | Unicode 17 emoji strings | v26.15.1 | 5 | 10 |
 | Collation option precedence | v26.15.1 | 3 | 6 |
 | Locale minimization after adding likely subtags | v26.15.1 | 1 | 2 |
 | Unicode 17 case mappings for all 65,536 UTF-16 code units | v26.15.1 | 1 | 2 |
-| Intl numbering system resolution and catalogs including `tols` | v26.15.1 | 10 | 20 |
+| Intl numbering system resolution and catalogs including `tols` | v26.15.1 | 11 | 22 |
 | Intl.PluralRules defaults, option reads and result order | v26.15.1 | 8 | 16 |
 | Iterator.concat | v26.15.1 | 39 | 78 |
 | ShadowRealm proposal (`--harmony-shadow-realm`) | v25.2.1 | 57 | 114 |
@@ -192,23 +214,23 @@ The totals combine several specification editions. The following profiles use a 
 
 | Section | Proved files | Remaining | Total | Coverage | Proved variants | Required variants |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| [built-ins](https://github.com/tc39/test262/tree/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins) | 22,402 | 1,606 | 24,008 | 93.3106% | 44,498 | 47,703 |
+| [built-ins](https://github.com/tc39/test262/tree/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins) | 22,449 | 1,559 | 24,008 | 93.5063% | 44,592 | 47,703 |
 | [language](https://github.com/tc39/test262/tree/3bdf15a6e251c469fea90cc613486b84272785a7/test/language) | 23,469 | 519 | 23,988 | 97.8364% | 44,256 | 45,017 |
-| [intl402](https://github.com/tc39/test262/tree/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402) | 2,858 | 578 | 3,436 | 83.1781% | 5,716 | 6,872 |
-| [staging](https://github.com/tc39/test262/tree/3bdf15a6e251c469fea90cc613486b84272785a7/test/staging) | 596 | 891 | 1,487 | 40.0807% | 1,164 | 2,791 |
+| [intl402](https://github.com/tc39/test262/tree/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402) | 2,887 | 549 | 3,436 | 84.0221% | 5,774 | 6,872 |
+| [staging](https://github.com/tc39/test262/tree/3bdf15a6e251c469fea90cc613486b84272785a7/test/staging) | 621 | 866 | 1,487 | 41.7619% | 1,211 | 2,791 |
 | [annexB](https://github.com/tc39/test262/tree/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB) | 1,007 | 67 | 1,074 | 93.7616% | 1,254 | 1,353 |
 | [harness](https://github.com/tc39/test262/tree/3bdf15a6e251c469fea90cc613486b84272785a7/test/harness) | 119 | 0 | 119 | 100.0000% | 236 | 236 |
-| **All files** | 50,451 | 3,661 | 54,112 | 93.2344% | 97,124 | 103,972 |
+| **All files** | 50,552 | 3,560 | 54,112 | 93.4211% | 97,323 | 103,972 |
 
 ## Expected outcomes
 
 ![Proved share of files by expected outcome](outcomes.svg)
 
-Lean checked **51,372 files** (98,702 mode variants) including those with a missing or differing engine result. The table and milestone history count only files with a matching result in every required mode.
+Lean checked **51,473 files** (98,901 mode variants) including those with a missing or differing engine result. The table and milestone history count only files with a matching result in every required mode.
 
 | Outcome | Proved files | Remaining | Total | Coverage | Proved variants | Required variants |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Normal completion | 45,625 | 3,600 | 49,225 | 92.6866% | 88,167 | 94,907 |
+| Normal completion | 45,726 | 3,499 | 49,225 | 92.8918% | 88,366 | 94,907 |
 | Syntax or early error | 4,754 | 59 | 4,813 | 98.7742% | 8,859 | 8,965 |
 | Resolution error | 33 | 1 | 34 | 97.0588% | 33 | 34 |
 | Runtime exception | 39 | 1 | 40 | 97.5000% | 65 | 66 |
@@ -229,8 +251,8 @@ Separate [diagnostics](differences.md#separate-diagnostics) with verified callba
 
 | Mode | Proved | Remaining | Required |
 | --- | ---: | ---: | ---: |
-| sloppy | 48,969 | 3,583 | 52,552 |
-| strict | 47,298 | 3,245 | 50,543 |
+| sloppy | 49,070 | 3,482 | 52,552 |
+| strict | 47,396 | 3,147 | 50,543 |
 | raw | 30 | 0 | 30 |
 | module | 827 | 20 | 847 |
 
@@ -252,15 +274,15 @@ The first matching group determines the row. A test can require more than one ne
 
 | Group | Files |
 | --- | ---: |
-| Synchronous script | 1,469 |
-| Additional harness | 763 |
+| Synchronous script | 1,396 |
+| Additional harness | 733 |
 | Engine disagreement | 718 |
 | No engine result | 203 |
 | Proposal difference | 139 |
-| Host assumption | 117 |
+| Host assumption | 118 |
 | Edition difference | 83 |
 | Unhandled rejection | 52 |
-| Implementation-defined rendering | 38 |
+| Implementation-defined rendering | 39 |
 | Declaration completion | 32 |
 | Implementation-defined approximation | 26 |
 | Relative time sign | 12 |
@@ -276,7 +298,7 @@ Lean proves the expected outcome for **718 additional files** (1,172 variants) w
 
 The [Lean-only cases](differences.md#no-engine-result) add **203 files** (406 variants) for which the pinned engine provided no usable diagnostic. They also remain pending.
 
-[Separate diagnostics](differences.md#separate-diagnostics) cover **506 files** (959 variants). These proofs explain a different edition or a remaining effect. The files stay pending.
+[Separate diagnostics](differences.md#separate-diagnostics) cover **508 files** (963 variants). These proofs explain a different edition or a remaining effect. The files stay pending.
 
 ## History
 
@@ -346,6 +368,7 @@ The graph shows every milestone from the [empty baseline](https://github.com/kaz
 | 59 | 2026-12-31 | 49800 files and 95834 modes | 49,800 | 95,834 |
 | 60 | 2026-12-31 | 50238 files and 96701 modes | 50,238 | 96,701 |
 | 61 | 2026-12-31 | 50451 files and 97124 modes | 50,451 | 97,124 |
+| 62 | 2026-12-31 | 50552 files and 97323 modes | 50,552 | 97,323 |
 
 ## Proved files
 
@@ -972,6 +995,7 @@ Each page lists complete sources for one proof profile. Links point to the pinne
 | dateCoercion | [1–3](proved-dateCoercion-1.md) | 3 | 6 |
 | dateConstantUse | [1–4](proved-dateConstantUse-1.md) | 4 | 8 |
 | dateCopy | [1–1](proved-dateCopy-1.md) | 1 | 2 |
+| dateDefaultRows | [1–1](proved-dateDefaultRows-1.md) | 1 | 2 |
 | dateDisplayInvalid | [1–4](proved-dateDisplayInvalid-1.md) | 4 | 8 |
 | dateDisplayYear | [1–2](proved-dateDisplayYear-1.md) | 2 | 4 |
 | dateDisplayYearZone | [1–1](proved-dateDisplayYearZone-1.md) | 1 | 2 |
@@ -984,6 +1008,7 @@ Each page lists complete sources for one proof profile. Links point to the pinne
 | dateFractionWrite | [1–1](proved-dateFractionWrite-1.md) | 1 | 2 |
 | dateGetter | [1–36](proved-dateGetter-1.md) | 36 | 72 |
 | dateHint | [1–12](proved-dateHint-1.md) | 12 | 24 |
+| dateHintMutable | [1–1](proved-dateHintMutable-1.md) | 1 | 2 |
 | dateHintReject | [1–2](proved-dateHintReject-1.md) | 2 | 4 |
 | dateISO | [1–8](proved-dateISO-1.md) | 8 | 16 |
 | dateISOEdge | [1–1](proved-dateISOEdge-1.md) | 1 | 2 |
@@ -993,6 +1018,7 @@ Each page lists complete sources for one proof profile. Links point to the pinne
 | dateJSONAbrupt | [1–2](proved-dateJSONAbrupt-1.md) | 2 | 4 |
 | dateJSONBox | [1–2](proved-dateJSONBox-1.md) | 2 | 4 |
 | dateJSONResult | [1–1](proved-dateJSONResult-1.md) | 1 | 2 |
+| dateJSONSequence | [1–1](proved-dateJSONSequence-1.md) | 1 | 2 |
 | dateJSONTrack | [1–3](proved-dateJSONTrack-1.md) | 3 | 6 |
 | dateLocalISO | [1–1](proved-dateLocalISO-1.md) | 1 | 2 |
 | dateMidnight | [1–1](proved-dateMidnight-1.md) | 1 | 2 |
@@ -1014,6 +1040,7 @@ Each page lists complete sources for one proof profile. Links point to the pinne
 | dateRoundTrip | [1–1](proved-dateRoundTrip-1.md) | 1 | 2 |
 | dateSetGrid | [1–15](proved-dateSetGrid-1.md) | 15 | 30 |
 | dateSetter | [1–33](proved-dateSetter-1.md) | 33 | 66 |
+| dateSetterEffects | [1–1](proved-dateSetterEffects-1.md) | 1 | 2 |
 | dateStatics | [1–6](proved-dateStatics-1.md) | 6 | 12 |
 | dateSubclass | [1–1](proved-dateSubclass-1.md) | 1 | 2 |
 | dateTextBrand | [1–1](proved-dateTextBrand-1.md) | 1 | 2 |
@@ -1224,6 +1251,7 @@ Each page lists complete sources for one proof profile. Links point to the pinne
 | functionAccess | [1–13](proved-functionAccess-1.md) | 13 | 26 |
 | functionAccessSloppy | [1–14](proved-functionAccessSloppy-1.md) | 14 | 14 |
 | functionAccessStrict | [1–9](proved-functionAccessStrict-1.md) | 9 | 9 |
+| functionBuiltinLength | [1–1](proved-functionBuiltinLength-1.md) | 1 | 1 |
 | functionClassThrow | [1–1](proved-functionClassThrow-1.md) | 1 | 2 |
 | functionClassThrowRealm | [1–2](proved-functionClassThrowRealm-1.md) | 2 | 4 |
 | functionConsistency | [1–2](proved-functionConsistency-1.md) | 2 | 4 |
@@ -1236,12 +1264,16 @@ Each page lists complete sources for one proof profile. Links point to the pinne
 | functionGateDynamic | [1–6](proved-functionGateDynamic-1.md) | 6 | 12 |
 | functionInstance | [1–8](proved-functionInstance-1.md) | 8 | 16 |
 | functionMetadata | [1–69](proved-functionMetadata-1.md) | 69 | 138 |
+| functionNameEdits | [1–1](proved-functionNameEdits-1.md) | 1 | 1 |
 | functionOrigin1 | [1–1](proved-functionOrigin1-1.md) | 1 | 2 |
 | functionOrigin2 | [1–2](proved-functionOrigin2-1.md) | 2 | 4 |
 | functionOrigin3 | [1–2](proved-functionOrigin3-1.md) | 2 | 4 |
 | functionOrigin4 | [1–2](proved-functionOrigin4-1.md) | 2 | 4 |
+| functionProtoFields | [1–1](proved-functionProtoFields-1.md) | 1 | 2 |
 | functionProxyThrow | [1–1](proved-functionProxyThrow-1.md) | 1 | 2 |
 | functionProxyThrowRealm | [1–1](proved-functionProxyThrowRealm-1.md) | 1 | 2 |
+| functionScriptLength | [1–1](proved-functionScriptLength-1.md) | 1 | 1 |
+| functionStaticName | [1–1](proved-functionStaticName-1.md) | 1 | 2 |
 | functionThisRealm | [1–2](proved-functionThisRealm-1.md) | 2 | 4 |
 | functionThisStrict | [1–6](proved-functionThisStrict-1.md) | 6 | 6 |
 | functions | [1–274](proved-functions-1.md) | 274 | 475 |
@@ -1466,6 +1498,8 @@ Each page lists complete sources for one proof profile. Links point to the pinne
 | intlGrouping | [1–6](proved-intlGrouping-1.md) | 6 | 12 |
 | intlGroupingOptions | [1–2](proved-intlGroupingOptions-1.md) | 2 | 4 |
 | intlIgnored | [1–3](proved-intlIgnored-1.md) | 3 | 6 |
+| intlInertKeys | [1–1](proved-intlInertKeys-1.md) | 1 | 2 |
+| intlInertKeysDate | [1–1](proved-intlInertKeysDate-1.md) | 1 | 2 |
 | intlInstance | [1–5](proved-intlInstance-1.md) | 5 | 10 |
 | intlIntrinsic | [1–4](proved-intlIntrinsic-1.md) | 4 | 8 |
 | intlIntrinsicPrototype | [1–4](proved-intlIntrinsicPrototype-1.md) | 4 | 8 |
@@ -1502,6 +1536,9 @@ Each page lists complete sources for one proof profile. Links point to the pinne
 | intlMathSingle | [1–3](proved-intlMathSingle-1.md) | 3 | 6 |
 | intlMathSingleNaN | [1–1](proved-intlMathSingleNaN-1.md) | 1 | 2 |
 | intlModeAbrupt | [1–1](proved-intlModeAbrupt-1.md) | 1 | 2 |
+| intlNumberRebuild | [1–1](proved-intlNumberRebuild-1.md) | 1 | 2 |
+| intlNumberSpan | [1–2](proved-intlNumberSpan-1.md) | 2 | 4 |
+| intlNumberSpanParts | [1–1](proved-intlNumberSpanParts-1.md) | 1 | 2 |
 | intlNumberUnit | [1–4](proved-intlNumberUnit-1.md) | 4 | 8 |
 | intlNumeral | [1–6](proved-intlNumeral-1.md) | 6 | 12 |
 | intlNumericAbrupt | [1–3](proved-intlNumericAbrupt-1.md) | 3 | 6 |
@@ -1514,6 +1551,8 @@ Each page lists complete sources for one proof profile. Links point to the pinne
 | intlOrderObserver | [1–3](proved-intlOrderObserver-1.md) | 3 | 6 |
 | intlOrderObserverPlural | [1–1](proved-intlOrderObserverPlural-1.md) | 1 | 2 |
 | intlParent | [1–4](proved-intlParent-1.md) | 4 | 8 |
+| intlPlainNumber | [1–3](proved-intlPlainNumber-1.md) | 3 | 6 |
+| intlPlainSpecial | [1–2](proved-intlPlainSpecial-1.md) | 2 | 4 |
 | intlPluralData | [1–1](proved-intlPluralData-1.md) | 1 | 2 |
 | intlPluralDataRange | [1–1](proved-intlPluralDataRange-1.md) | 1 | 2 |
 | intlPluralFrench | [1–1](proved-intlPluralFrench-1.md) | 1 | 2 |
@@ -1525,6 +1564,8 @@ Each page lists complete sources for one proof profile. Links point to the pinne
 | intlPluralTaint | [1–1](proved-intlPluralTaint-1.md) | 1 | 2 |
 | intlPluralText | [1–2](proved-intlPluralText-1.md) | 2 | 4 |
 | intlPoisonTarget | [1–2](proved-intlPoisonTarget-1.md) | 2 | 4 |
+| intlPrecisionParts | [1–1](proved-intlPrecisionParts-1.md) | 1 | 2 |
+| intlPrecisionPartsDeep | [1–1](proved-intlPrecisionPartsDeep-1.md) | 1 | 2 |
 | intlPreference | [1–1](proved-intlPreference-1.md) | 1 | 2 |
 | intlPreferenceFeature | [1–3](proved-intlPreferenceFeature-1.md) | 3 | 6 |
 | intlProbeRecord | [1–2](proved-intlProbeRecord-1.md) | 2 | 4 |
@@ -1543,6 +1584,8 @@ Each page lists complete sources for one proof profile. Links point to the pinne
 | intlResultOrderExtensions | [1–1](proved-intlResultOrderExtensions-1.md) | 1 | 2 |
 | intlResultOrderMatched | [1–4](proved-intlResultOrderMatched-1.md) | 4 | 8 |
 | intlResultOrderNotation | [1–1](proved-intlResultOrderNotation-1.md) | 1 | 2 |
+| intlRoundInput | [1–3](proved-intlRoundInput-1.md) | 3 | 6 |
+| intlRoundMatrix | [1–1](proved-intlRoundMatrix-1.md) | 1 | 2 |
 | intlSanctioned | [1–1](proved-intlSanctioned-1.md) | 1 | 2 |
 | intlSanctionedFormat | [1–1](proved-intlSanctionedFormat-1.md) | 1 | 2 |
 | intlSegmentEdge | [1–2](proved-intlSegmentEdge-1.md) | 2 | 4 |
@@ -1559,6 +1602,11 @@ Each page lists complete sources for one proof profile. Links point to the pinne
 | intlSignParts | [1–20](proved-intlSignParts-1.md) | 20 | 40 |
 | intlSnapshot | [1–3](proved-intlSnapshot-1.md) | 3 | 6 |
 | intlSnapshotProperty | [1–3](proved-intlSnapshotProperty-1.md) | 3 | 6 |
+| intlSpeed | [1–3](proved-intlSpeed-1.md) | 3 | 6 |
+| intlSpeedMeter | [1–1](proved-intlSpeedMeter-1.md) | 1 | 2 |
+| intlSpeedParts | [1–3](proved-intlSpeedParts-1.md) | 3 | 6 |
+| intlSpeedSpacing | [1–2](proved-intlSpeedSpacing-1.md) | 2 | 4 |
+| intlSpeedSpacingParts | [1–2](proved-intlSpeedSpacingParts-1.md) | 2 | 4 |
 | intlStyleDigits | [1–2](proved-intlStyleDigits-1.md) | 2 | 4 |
 | intlSubclass | [1–3](proved-intlSubclass-1.md) | 3 | 6 |
 | intlSubclassCompare | [1–1](proved-intlSubclassCompare-1.md) | 1 | 2 |
@@ -1573,6 +1621,7 @@ Each page lists complete sources for one proof profile. Links point to the pinne
 | intlSurface | [1–34](proved-intlSurface-1.md) | 34 | 68 |
 | intlSystemChoice | [1–1](proved-intlSystemChoice-1.md) | 1 | 2 |
 | intlSystemChoiceIncludes | [1–1](proved-intlSystemChoiceIncludes-1.md) | 1 | 2 |
+| intlSystemDigits | [1–1](proved-intlSystemDigits-1.md) | 1 | 2 |
 | intlTag | [1–17](proved-intlTag-1.md) | 17 | 34 |
 | intlTagAlias | [1–4](proved-intlTagAlias-1.md) | 4 | 8 |
 | intlTagAliasRegion | [1–2](proved-intlTagAliasRegion-1.md) | 2 | 4 |
@@ -2426,6 +2475,7 @@ Each page lists complete sources for one proof profile. Links point to the pinne
 | smClassAccessorSyntax | [1–1](proved-smClassAccessorSyntax-1.md) | 1 | 2 |
 | smClassArrow | [1–3](proved-smClassArrow-1.md) | 3 | 6 |
 | smClassBound | [1–1](proved-smClassBound-1.md) | 1 | 2 |
+| smClassBuiltins | [1–1](proved-smClassBuiltins-1.md) | 1 | 2 |
 | smClassCatch | [1–2](proved-smClassCatch-1.md) | 2 | 4 |
 | smClassConstruct | [1–2](proved-smClassConstruct-1.md) | 2 | 4 |
 | smClassDirect | [1–4](proved-smClassDirect-1.md) | 4 | 8 |
@@ -2522,6 +2572,15 @@ Each page lists complete sources for one proof profile. Links point to the pinne
 | smTargetLexical | [1–3](proved-smTargetLexical-1.md) | 3 | 6 |
 | smTargetMethods | [1–1](proved-smTargetMethods-1.md) | 1 | 2 |
 | smTargetRealm | [1–1](proved-smTargetRealm-1.md) | 1 | 2 |
+| smTypedBuffer | [1–2](proved-smTypedBuffer-1.md) | 2 | 4 |
+| smTypedCoerce | [1–1](proved-smTypedCoerce-1.md) | 1 | 2 |
+| smTypedDetach | [1–3](proved-smTypedDetach-1.md) | 3 | 6 |
+| smTypedFill | [1–1](proved-smTypedFill-1.md) | 1 | 2 |
+| smTypedPoison | [1–2](proved-smTypedPoison-1.md) | 2 | 4 |
+| smTypedReplace | [1–1](proved-smTypedReplace-1.md) | 1 | 2 |
+| smTypedSearch | [1–2](proved-smTypedSearch-1.md) | 2 | 4 |
+| smTypedSet | [1–1](proved-smTypedSet-1.md) | 1 | 2 |
+| smTypedSetDetach | [1–1](proved-smTypedSetDetach-1.md) | 1 | 2 |
 | smYieldIdentifier | [1–1](proved-smYieldIdentifier-1.md) | 1 | 1 |
 | speciesIdentity | [1–3](proved-speciesIdentity-1.md) | 3 | 6 |
 | speciesMeta | [1–2](proved-speciesMeta-1.md) | 2 | 4 |
@@ -2774,6 +2833,7 @@ Each page lists complete sources for one proof profile. Links point to the pinne
 | temporalDateInstant | [1–2](proved-temporalDateInstant-1.md) | 2 | 4 |
 | temporalDateInstantBrand | [1–2](proved-temporalDateInstantBrand-1.md) | 2 | 4 |
 | temporalDateInstantConstructor | [1–1](proved-temporalDateInstantConstructor-1.md) | 1 | 2 |
+| temporalDateInstantEdge | [1–1](proved-temporalDateInstantEdge-1.md) | 1 | 2 |
 | temporalDateInstantProperty | [1–3](proved-temporalDateInstantProperty-1.md) | 3 | 6 |
 | temporalDay | [1–84](proved-temporalDay-1.md) | 84 | 168 |
 | temporalDayEdge | [1–7](proved-temporalDayEdge-1.md) | 7 | 14 |
@@ -2825,6 +2885,9 @@ Each page lists complete sources for one proof profile. Links point to the pinne
 | temporalInfinity | [1–31](proved-temporalInfinity-1.md) | 31 | 62 |
 | temporalInlineOptions | [1–6](proved-temporalInlineOptions-1.md) | 6 | 12 |
 | temporalInlineOptionsHelper | [1–13](proved-temporalInlineOptionsHelper-1.md) | 13 | 26 |
+| temporalInstantBounds | [1–3](proved-temporalInstantBounds-1.md) | 3 | 6 |
+| temporalInstantInput | [1–8](proved-temporalInstantInput-1.md) | 8 | 16 |
+| temporalInterval | [1–6](proved-temporalInterval-1.md) | 6 | 12 |
 | temporalIntlCalendar | [1–11](proved-temporalIntlCalendar-1.md) | 11 | 22 |
 | temporalInvalid | [1–278](proved-temporalInvalid-1.md) | 278 | 556 |
 | temporalJsonRender | [1–17](proved-temporalJsonRender-1.md) | 17 | 34 |
@@ -2846,6 +2909,8 @@ Each page lists complete sources for one proof profile. Links point to the pinne
 | temporalMonthBound | [1–14](proved-temporalMonthBound-1.md) | 14 | 28 |
 | temporalMonthCap | [1–16](proved-temporalMonthCap-1.md) | 16 | 32 |
 | temporalMonthExclusion | [1–5](proved-temporalMonthExclusion-1.md) | 5 | 10 |
+| temporalMonthGrid | [1–7](proved-temporalMonthGrid-1.md) | 7 | 14 |
+| temporalMonthLoop | [1–4](proved-temporalMonthLoop-1.md) | 4 | 8 |
 | temporalMonthOverflow | [1–8](proved-temporalMonthOverflow-1.md) | 8 | 16 |
 | temporalMonthPriority | [1–5](proved-temporalMonthPriority-1.md) | 5 | 10 |
 | temporalMonthReference | [1–4](proved-temporalMonthReference-1.md) | 4 | 8 |
@@ -2901,6 +2966,7 @@ Each page lists complete sources for one proof profile. Links point to the pinne
 | temporalRoundUnits | [1–10](proved-temporalRoundUnits-1.md) | 10 | 20 |
 | temporalRows | [1–12](proved-temporalRows-1.md) | 12 | 24 |
 | temporalSeries | [1–6](proved-temporalSeries-1.md) | 6 | 12 |
+| temporalShiftEdge | [1–8](proved-temporalShiftEdge-1.md) | 8 | 16 |
 | temporalShiftError | [1–8](proved-temporalShiftError-1.md) | 8 | 16 |
 | temporalShiftSeries | [1–36](proved-temporalShiftSeries-1.md) | 36 | 72 |
 | temporalShorthand | [1–6](proved-temporalShorthand-1.md) | 6 | 12 |
@@ -2930,6 +2996,7 @@ Each page lists complete sources for one proof profile. Links point to the pinne
 | temporalValueOf | [1–8](proved-temporalValueOf-1.md) | 8 | 16 |
 | temporalWall | [1–1](proved-temporalWall-1.md) | 1 | 2 |
 | temporalWeekFields | [1–6](proved-temporalWeekFields-1.md) | 6 | 12 |
+| temporalWeekGrid | [1–11](proved-temporalWeekGrid-1.md) | 11 | 22 |
 | temporalWide | [1–6](proved-temporalWide-1.md) | 6 | 12 |
 | temporalWrap | [1–90](proved-temporalWrap-1.md) | 90 | 180 |
 | temporalWrong | [1–31](proved-temporalWrong-1.md) | 31 | 62 |

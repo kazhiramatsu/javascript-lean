@@ -1,6 +1,7 @@
 import Test262DateOffsetGrid
 import Test262DateFieldThrow
 import Test262DatePeerCopy
+import Test262DateDefaultRows
 import Test262DateInheritedProperty
 import Test262DateObjectIdentity
 import Test262DateAppearance
@@ -21,6 +22,9 @@ import Test262DateFractionWrite
 import Test262DateCarryOverflow
 import Test262DateBoolean
 import Test262DateISOEdge
+import Test262DateHintMutable
+import Test262DateSetterEffects
+import Test262DateJSONSequence
 import Test262DateCopy
 import Test262DateFieldStop
 import Test262DateFieldLog
@@ -185,6 +189,24 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := DateISOEdge.lexAll body | none
     let p ← DateISOEdge.parse ts
     guard (DateISOEdge.check p)
+    return kind
+  | ["dateHintMutable"] => do
+    guard (headerOK header)
+    let .ok ts := DateHintMutable.lexAll body | none
+    let p ← DateHintMutable.parse ts
+    guard (DateHintMutable.check p)
+    return kind
+  | ["dateSetterEffects"] => do
+    guard (headerOK header)
+    let .ok ts := DateSetterEffects.lexAll body | none
+    let p ← DateSetterEffects.parse ts
+    guard (DateSetterEffects.check p)
+    return kind
+  | ["dateJSONSequence"] => do
+    guard (headerOK header)
+    let .ok ts := DateJSONSequence.lexAll body | none
+    let p ← DateJSONSequence.parse ts
+    guard (DateJSONSequence.check p)
     return kind
   | ["dateCopy"] => do
     guard (headerOK header)
@@ -419,6 +441,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := DatePeerCopy.lexAll body | none
     let p ← DatePeerCopy.parse ts
     guard (DatePeerCopy.check p)
+    return kind
+  | ["dateDefaultRows"] => do
+    guard (headerOK header)
+    let .ok ts := DateDefaultRows.lexAll body | none
+    let p ← DateDefaultRows.parse ts
+    guard (DateDefaultRows.check p)
     return kind
   | _ => none
 

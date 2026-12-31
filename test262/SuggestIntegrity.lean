@@ -1,4 +1,9 @@
 import Test262DescriptorDiagnostic
+import Test262FunctionProtoFields
+import Test262FunctionBuiltinLength
+import Test262FunctionScriptLength
+import Test262FunctionNameEdits
+import Test262FunctionStaticName
 import Test262DescriptorSetter
 import Test262DescriptorSymbol
 import Test262DescriptorCapture
@@ -51,6 +56,36 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := DescriptorDiagnostic.lexAll body | none
     let p ← DescriptorDiagnostic.parse ts
     guard (DescriptorDiagnostic.check p)
+    return kind
+  | ["functionProtoFields"] => do
+    guard (headerOK header)
+    let .ok ts := FunctionProtoFields.lexAll body | none
+    let p ← FunctionProtoFields.parse ts
+    guard (FunctionProtoFields.check p)
+    return kind
+  | ["functionBuiltinLength"] => do
+    guard (headerOK header)
+    let .ok ts := FunctionBuiltinLength.lexAll body | none
+    let p ← FunctionBuiltinLength.parse ts
+    guard (FunctionBuiltinLength.check p)
+    return kind
+  | ["functionScriptLength"] => do
+    guard (headerOK header)
+    let .ok ts := FunctionScriptLength.lexAll body | none
+    let p ← FunctionScriptLength.parse ts
+    guard (FunctionScriptLength.check p)
+    return kind
+  | ["functionNameEdits"] => do
+    guard (headerOK header)
+    let .ok ts := FunctionNameEdits.lexAll body | none
+    let p ← FunctionNameEdits.parse ts
+    guard (FunctionNameEdits.check p)
+    return kind
+  | ["functionStaticName"] => do
+    guard (headerOK header)
+    let .ok ts := FunctionStaticName.lexAll body | none
+    let p ← FunctionStaticName.parse ts
+    guard (FunctionStaticName.check p)
     return kind
   | ["descriptorSetter"] => do
     guard (headerOK header)
