@@ -7839,8 +7839,13 @@ const modules = [
   "Test262IntlSubsecondRange",
   "Test262SmTypedCloneBytes", "Test262SmTypedCloneInput", "Test262SmTypedCloneBuild",
   "Test262SmTypedCloneBuffer", "Test262SmTypedClonePoison", "Test262SmTypedClone",
+  "ObjectTemporalWallLimitBounds", "ObjectTemporalWallLimitChoice", "ObjectTemporalWallLimitRead",
+  "Test262TemporalWallLimitSyntax", "Test262TemporalWallLimitRead",
+  "Test262TemporalWallLimitBranch", "Test262TemporalWallLimitRelative",
+  "Test262TemporalWallLimitFactory", "Test262TemporalWallLimitRun", "Test262TemporalWallLimit",
 ];
 const checks = [
+  "Test262TemporalWallLimitTests",
   "Test262SmTypedCloneTests",
   "Test262IntlSubsecondRangeTests",
   "Test262SmTypedOwnTests",
