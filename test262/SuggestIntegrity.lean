@@ -1,4 +1,5 @@
 import Test262DescriptorDiagnostic
+import Test262FunctionProtoFields
 import Test262DescriptorSetter
 import Test262DescriptorSymbol
 import Test262DescriptorCapture
@@ -51,6 +52,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := DescriptorDiagnostic.lexAll body | none
     let p ← DescriptorDiagnostic.parse ts
     guard (DescriptorDiagnostic.check p)
+    return kind
+  | ["functionProtoFields"] => do
+    guard (headerOK header)
+    let .ok ts := FunctionProtoFields.lexAll body | none
+    let p ← FunctionProtoFields.parse ts
+    guard (FunctionProtoFields.check p)
     return kind
   | ["descriptorSetter"] => do
     guard (headerOK header)

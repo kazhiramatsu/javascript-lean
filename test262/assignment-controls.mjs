@@ -684,6 +684,7 @@ export function compareAssignments(harness) {
     ["DateHintMutable",2,2,"false"],
     ["DateSetterEffects",3,3,"false"],
     ["DateJSONSequence",4,4,"false"],
+    ["FunctionProtoFields",3,3,"properties"],
     ["AnnexAlias",3,3],
     ["AnnexDateYear",7,4],
     ["AnnexDateHook",4,3],

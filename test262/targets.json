@@ -56538,5 +56538,23 @@
   ],
   "smTypedCoerce": [
     "test/staging/sm/TypedArray/write-out-of-bounds-tonumber.js"
+  ],
+  "temporalMonthLoop": [
+    "test/built-ins/Temporal/PlainDate/prototype/monthCode/no-leap-months.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/monthCode/no-leap-months.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/monthCode/no-leap-months.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/monthCode/no-leap-months.js"
+  ],
+  "smTypedFill": [
+    "test/staging/sm/TypedArray/fill-detached.js"
+  ],
+  "intlInertKeys": [
+    "test/intl402/NumberFormat/ignore-invalid-unicode-ext-values.js"
+  ],
+  "intlInertKeysDate": [
+    "test/intl402/DateTimeFormat/ignore-invalid-unicode-ext-values.js"
+  ],
+  "functionProtoFields": [
+    "test/staging/sm/Function/Function-prototype.js"
   ]
 }

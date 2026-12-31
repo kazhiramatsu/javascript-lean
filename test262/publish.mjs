@@ -488,6 +488,10 @@ export function markdown(summary, series, pages) {
       "**" + format(summary.speedSpacing.files) + " files** (" + format(summary.speedSpacing.variants) +
       " variants) check Japanese and Traditional Chinese speed formats with sampled separators.", "",
     ] : []),
+    ...(summary.inertExtensionKeys?.files ? [
+      "**" + format(summary.inertExtensionKeys.files) + " files** (" + format(summary.inertExtensionKeys.variants) +
+      " variants) compare ignored Unicode extensions against base requests", "",
+    ] : []),
     ...(summary.durationDigital?.files ? [
       "**" + format(summary.durationDigital.files) + " files** (" + format(summary.durationDigital.variants) +
       " variants) assume en with Latin digits, unpadded hours, a colon separator, short day labels and the two-element unit pattern.", "",

@@ -8,6 +8,7 @@ import Test262TemporalMoveStaged
 import Test262TemporalOrdinal
 import Test262TemporalRows
 import Test262TemporalInterval
+import Test262TemporalMonthLoop
 import Test262TemporalDistance
 import Test262TemporalPair
 import Test262TemporalMatrix
@@ -59,6 +60,12 @@ private def choose (kind header body : String) : Option String :=
   | ["temporalInterval"] => do
     guard (headerOK header)
     guard (TemporalInterval.candidate body)
+    return kind
+  | ["temporalMonthLoop"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalMonthLoop.lexAll body | none
+    let p ← TemporalMonthLoop.parse ts
+    guard (TemporalMonthLoop.check p)
     return kind
   | ["temporalDistance"] => do
     guard (headerOK header)
