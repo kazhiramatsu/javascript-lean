@@ -7784,8 +7784,17 @@ const modules = [
   "Test262TemporalReplicaReference", "Test262TemporalReplicaRealm",
   "Test262TemporalReplicaEffects", "Test262TemporalReplicaObserve", "Test262TemporalReplicaGet",
   "Test262TemporalReplicaRead", "Test262TemporalReplicaRun", "Test262TemporalReplica",
+  "Test262SmTypedEntryPrimitive", "Test262SmTypedEntryLoop", "Test262SmTypedEntryValues",
+  "Test262SmTypedEntryTrace", "Test262SmTypedEntryForward", "Test262SmTypedEntryRead",
+  "Test262SmTypedEntry",
+  "Test262ArgumentParamShadowOrigin", "Test262ArgumentParamShadowScope",
+  "Test262ArgumentParamShadowProjection", "Test262ArgumentParamShadowBody",
+  "Test262ArgumentParamShadowRead", "Test262ArgumentParamShadowRun", "Test262ArgumentParamShadow",
 ];
 const checks = [
+  "Test262ArgumentParamShadowAudit", "Test262ArgumentParamShadowOrdinary",
+  "Test262ArgumentParamShadowWrong", "Test262ArgumentParamShadowBoundary",
+  "Test262SmTypedEntryTests",
   "Test262TemporalReplicaTests",
   "Test262ArgumentLoopEditAudit", "Test262ArgumentLoopEditOrdinary", "Test262ArgumentLoopEditWrong",
   "Test262ArgumentLoopEditBoundary",
@@ -11649,6 +11658,7 @@ const profiles = {
   smTypedSetDetach: { phase: "positive", template: "SmTypedSetDetach", includes: ["detachArrayBuffer.js"] },
   smTypedPoison: { phase: "positive", template: "SmTypedPoison", includes: ["detachArrayBuffer.js"] },
   smTypedShell: { phase: "positive", template: "SmTypedShell", includes: ["sm/non262-TypedArray-shell.js"] },
+  smTypedEntry: { phase: "positive", template: "SmTypedEntry", includes: ["sm/non262-TypedArray-shell.js"] },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -13434,6 +13444,7 @@ const profiles = {
   functionStaticName: { phase: "positive", template: "FunctionStaticName" },
   functionComputedName: { phase: "positive", template: "FunctionComputedName" },
   argumentLoopEdit: { phase: "positive", template: "ArgumentLoopEdit" },
+  argumentParamShadow: { phase: "positive", template: "ArgumentParamShadow" },
   dateCopy: { phase: "positive", template: "DateCopy" },
   dateFieldStop: { phase: "positive", template: "DateFieldStop" },
   dateFieldLog: { phase: "positive", template: "DateFieldLog" },
@@ -15852,6 +15863,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/staging/sm/Function/arguments-parameter-shadowing.js","argumentParamShadow"],
   ["test/staging/sm/Function/arguments-extra-property.js","argumentLoopEdit"],
   ["test/staging/sm/Function/function-name-computed-01.js","functionComputedName"],
   ["test/staging/sm/Function/function-name-computed-02.js","functionComputedName"],
@@ -16820,6 +16832,7 @@ export function route(row, profile) {
     if (profile === "functionStaticName") assert.deepEqual(row.features,[],row.path);
     if (profile === "functionComputedName") assert.deepEqual(row.features,[],row.path);
     if (profile === "argumentLoopEdit") assert.deepEqual(row.features,[],row.path);
+    if (profile === "argumentParamShadow") assert.deepEqual(row.features,[],row.path);
     if (profile === "proxyForward") assert.deepEqual(row.features,
       row.path.includes("/construct/trap-") ? ["Proxy","Reflect","Reflect.construct"] : ["Proxy"],row.path);
     if (["dateCoercion","dateArgumentLog","dateArgumentThrow","dateArgumentObject","dateArgumentBypass"].includes(profile))
@@ -16888,7 +16901,7 @@ export function route(row, profile) {
         ? [] : profile === "regExpForeignStatic" && row.path.includes("/escape/") ? ["RegExp.escape","cross-realm"] : patternFeatures.get(profile);
       assert.deepEqual(row.features,features,row.path);
       assert.deepEqual(row.modes,["sloppy","strict"],row.path);
-    } else if (profile === "functionBuiltinLength" || profile === "functionScriptLength" || profile === "functionNameEdits" || profile === "stringReplaceThis" || profile === "yieldWith") {
+    } else if (profile === "functionBuiltinLength" || profile === "functionScriptLength" || profile === "functionNameEdits" || profile === "argumentParamShadow" || profile === "stringReplaceThis" || profile === "yieldWith") {
       assert.deepEqual(row.flags,["noStrict"],row.path);
       assert.deepEqual(row.modes,["sloppy"],row.path);
     } else if (profile === "descriptorSymbol") {
@@ -20979,6 +20992,7 @@ export function selectorFor(kind) {
   if (kind === "smTypedSet" || kind === "smTypedSetDetach") return "test262/SuggestSmTyped.lean";
   if (kind === "smTypedPoison") return "test262/SuggestSmTyped.lean";
   if (kind === "smTypedShell") return "test262/SuggestSmTyped.lean";
+  if (kind === "smTypedEntry") return "test262/SuggestSmTyped.lean";
   if (kind === "smClassEval") return "test262/SuggestSm.lean";
   if (kind === "smClassArrow") return "test262/SuggestSm.lean";
   if (kind === "smClassStash") return "test262/SuggestSm.lean";
