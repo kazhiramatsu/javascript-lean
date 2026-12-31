@@ -41,6 +41,7 @@ import Test262IntlNumberResolved
 import Test262IntlRelativeResult
 import Test262IntlDayPeriod
 import Test262IntlSubsecond
+import Test262IntlSubsecondRange
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -435,6 +436,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlSubsecond.lexAll body | none
     let xs ← IntlSubsecond.parse ts
     guard (IntlSubsecond.verify xs)
+    return kind
+  | ["intlSubsecondRange"] => do
+    guard (headerOK header)
+    let .ok ts := IntlSubsecondRange.lexAll body | none
+    let xs ← IntlSubsecondRange.parse ts
+    guard (IntlSubsecondRange.verify xs)
     return kind
   | ["intlLocaleLegacy"] => do
     guard (headerOK header)

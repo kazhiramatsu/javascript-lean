@@ -520,6 +520,10 @@ export function markdown(summary, series, pages) {
       "**" + format(summary.dateSubsecond.files) + " files** (" + format(summary.dateSubsecond.variants) +
       " variants) check English fractional seconds and the ordered UTC minute and second parts.", "",
     ] : []),
+    ...(summary.dateSubsecondRange?.files ? [
+      "**" + format(summary.dateSubsecondRange.files) + " files** (" + format(summary.dateSubsecondRange.variants) +
+      " variants) check fractional seconds across ranges under an observed English separator policy.", "",
+    ] : []),
     ...(summary.durationDigital?.files ? [
       "**" + format(summary.durationDigital.files) + " files** (" + format(summary.durationDigital.variants) +
       " variants) assume en with Latin digits, unpadded hours, a colon separator, short day labels and the two-element unit pattern.", "",
