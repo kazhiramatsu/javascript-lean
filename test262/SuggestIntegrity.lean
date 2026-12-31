@@ -6,6 +6,7 @@ import Test262FunctionNameEdits
 import Test262FunctionStaticName
 import Test262FunctionComputedName
 import Test262ArgumentLoopEdit
+import Test262ArgumentParamShadow
 import Test262DescriptorSetter
 import Test262DescriptorSymbol
 import Test262DescriptorCapture
@@ -100,6 +101,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := ArgumentLoopEdit.lexAll body | none
     let p ← ArgumentLoopEdit.parse ts
     guard (ArgumentLoopEdit.check p)
+    return kind
+  | ["argumentParamShadow"] => do
+    guard (headerOK header)
+    let .ok ts := ArgumentParamShadow.lexAll body | none
+    let p ← ArgumentParamShadow.parse ts
+    guard (ArgumentParamShadow.check p)
     return kind
   | ["descriptorSetter"] => do
     guard (headerOK header)

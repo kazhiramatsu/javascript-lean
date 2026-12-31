@@ -56640,5 +56640,12 @@
     "test/built-ins/Temporal/PlainMonthDay/from/argument-plainmonthday.js",
     "test/built-ins/Temporal/PlainTime/from/argument-plaintime.js",
     "test/built-ins/Temporal/PlainYearMonth/from/argument-plainyearmonth.js"
+  ],
+  "smTypedEntry": [
+    "test/staging/sm/TypedArray/bug1526838.js",
+    "test/staging/sm/TypedArray/constructor-iterator-primitive.js"
+  ],
+  "argumentParamShadow": [
+    "test/staging/sm/Function/arguments-parameter-shadowing.js"
   ]
 }
