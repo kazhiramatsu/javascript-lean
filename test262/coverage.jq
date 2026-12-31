@@ -1196,6 +1196,7 @@ def classesAndIterators:
   and .profiles.temporalFactoryDefaults.files >= 1 and .profiles.temporalFactoryDefaults.variants == 2 * .profiles.temporalFactoryDefaults.files
   and .profiles.temporalFactoryDefaultsHelper.files >= 5 and .profiles.temporalFactoryDefaultsHelper.variants == 2 * .profiles.temporalFactoryDefaultsHelper.files
   and .profiles.temporalEarlyFields.files >= 5 and .profiles.temporalEarlyFields.variants == 2 * .profiles.temporalEarlyFields.files
+  and .profiles.temporalRelativeShape.files >= 5 and .profiles.temporalRelativeShape.variants == 2 * .profiles.temporalRelativeShape.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
   and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
   and .profiles.temporalPrecisionHelper.files >= 111 and .profiles.temporalPrecisionHelper.variants == 2 * .profiles.temporalPrecisionHelper.files
@@ -1410,6 +1411,7 @@ def regularExpressionsAndScopes:
   and .profiles.argumentParamShadow.files >= 1 and .profiles.argumentParamShadow.variants == .profiles.argumentParamShadow.files
   and .profiles.argumentOwnAttributes.files >= 1 and .profiles.argumentOwnAttributes.variants == .profiles.argumentOwnAttributes.files
   and .profiles.argumentIsolation.files >= 1 and .profiles.argumentIsolation.variants == .profiles.argumentIsolation.files
+  and .profiles.argumentIteratorFrames.files >= 1 and .profiles.argumentIteratorFrames.variants == .profiles.argumentIteratorFrames.files
   and .profiles.annexHtml.files >= 30 and .profiles.annexHtml.variants == 2 * .profiles.annexHtml.files
   and .profiles.yieldRelation.files >= 2 and .profiles.yieldRelation.variants == 2 * .profiles.yieldRelation.files
   and .profiles.yieldWith.files >= 1 and .profiles.yieldWith.variants == .profiles.yieldWith.files
@@ -1747,6 +1749,7 @@ def regularExpressionsAndScopes:
   and .profiles.smTypedAccessorRealm.files >= 1 and .profiles.smTypedAccessorRealm.variants == 2 * .profiles.smTypedAccessorRealm.files
   and .profiles.smTypedOwn.files >= 1 and .profiles.smTypedOwn.variants == 2 * .profiles.smTypedOwn.files
   and .profiles.smTypedClone.files >= 1 and .profiles.smTypedClone.variants == 2 * .profiles.smTypedClone.files
+  and .profiles.smTypedForeign.files >= 1 and .profiles.smTypedForeign.variants == 2 * .profiles.smTypedForeign.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -4068,7 +4071,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 15255 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 14 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 15271 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 14 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1

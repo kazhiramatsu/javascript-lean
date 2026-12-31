@@ -56,12 +56,25 @@ export function preflightIntlSubsecondRange(ctx,path) {
   for(const n of [undefined,1,2,3]) {
     const df=new ctx.Intl.DateTimeFormat("en",dateOptions(n));
     const t=Date.UTC(2020,0,4,12,8,7,0);
-    for(const [d,collapse] of [[1,!n||n<3],[30,!n||n<2],[250,!n],[1000,false]]) {
+    // The source requests equal seconds without fractions, and
+    // *different displayed* endpoints at each explicit precision.
+    // Distinct instants with an equal displayed fraction form a
+    // separate diagnostic. They are never reached by either Script.
+    const quantum=n===undefined?1000:10**(3-n);
+    const samples=[[0,0,true],[0,250,!n],[0,1000,false],
+      [quantum-1,quantum,false],[151,735,!n],[151,1135,false]];
+    if(!n) samples.push([0,1,true],[0,30,true]);
+    if(n>=2) samples.push([0,30,false]);
+    if(n===3) samples.push([0,1,false]);
+    for(const [a,b,collapse] of samples) {
       const ps=x=>Array.from(df.formatToParts(x),p=>[p.type,p.value]);
-      const expected=collapse?mark(ps(t),"shared"):[...mark(ps(t),"startRange"),
-        ["literal",sep,"shared"],...mark(ps(t+d),"endRange")];
-      assert.deepEqual(rows(ctx,path,df.formatRangeToParts(t,t+d)),expected,path);
-      assert.equal(df.formatRange(t,t+d),expected.map(x=>x[1]).join(""),path);
+      const first=ps(t+a),last=ps(t+b);
+      if(collapse) assert.deepEqual(first,last,path);
+      else assert.notDeepEqual(first,last,path);
+      const expected=collapse?mark(first,"shared"):[...mark(first,"startRange"),
+        ["literal",sep,"shared"],...mark(last,"endRange")];
+      assert.deepEqual(rows(ctx,path,df.formatRangeToParts(t+a,t+b)),expected,path);
+      assert.equal(df.formatRange(t+a,t+b),expected.map(x=>x[1]).join(""),path);
     }
   }
   return sep;
