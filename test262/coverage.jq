@@ -2236,6 +2236,11 @@ def functionsAndEnvironments:
   and .profiles.intlCalendarOverride.files >= 1 and .profiles.intlCalendarOverride.variants == 2 * .profiles.intlCalendarOverride.files
   and .profiles.intlDateSystems.files >= 1 and .profiles.intlDateSystems.variants == 2 * .profiles.intlDateSystems.files
   and .profiles.intlDateSystemsCasing.files >= 1 and .profiles.intlDateSystemsCasing.variants == 2 * .profiles.intlDateSystemsCasing.files
+  and .profiles.intlHourCycle.files >= 1 and .profiles.intlHourCycle.variants == 2 * .profiles.intlHourCycle.files
+  and .profiles.intlHourTime.files >= 1 and .profiles.intlHourTime.variants == 2 * .profiles.intlHourTime.files
+  and .profiles.intlHourDate.files >= 1 and .profiles.intlHourDate.variants == 2 * .profiles.intlHourDate.files
+  and .profiles.intlHourLocale.files >= 1 and .profiles.intlHourLocale.variants == 2 * .profiles.intlHourLocale.files
+  and .profiles.intlHourHelper.files >= 1 and .profiles.intlHourHelper.variants == 2 * .profiles.intlHourHelper.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files
@@ -3728,7 +3733,7 @@ def diagnosticTotals:
   and .summary.pending["Implementation-defined approximation"] == 29
   and .summary.pending["Relative time sign"] == 12
   and .summary.pending["Swallowed assertion"] == 1
-  and .summary.pending["Host assumption"] == 119
+  and .summary.pending["Host assumption"] == 120
   and .summary.pending["Edition difference"] == 83
   and .summary.pending["Unhandled rejection"] == 52;
 
@@ -4014,6 +4019,9 @@ def modesAndDiagnostics:
     | ($cases | length) == 1 and all($cases[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "intlCalendarExtra")] as $cases
+    | ($cases | length) == 1 and all($cases[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "intlHourDefault")] as $cases
     | ($cases | length) == 1 and all($cases[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "intlNumberLimits")] as $cases

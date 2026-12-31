@@ -117,6 +117,7 @@ import { intlLocaleNumeralsDifferenceSite, intlLocaleNumeralsDifferenceMetadata 
 import { intlLocaleLookupResolveSite, intlLocaleLookupResolveMetadata } from "./intl-locale-lookup-difference.mjs";
 import { intlCaseListSite, intlCaseListMetadata } from "./intl-case-list.mjs";
 import { intlCalendarChoiceMetadata, intlCalendarChoiceSite } from "./intl-calendar-choice.mjs";
+import { intlHourCycleSite, intlHourCycleMetadata } from "./intl-hour-cycle.mjs";
 import { intlNamedZoneMetadata, intlNamedZoneSite } from "./intl-named-zone.mjs";
 import { intlDurationSplitSite, intlDurationSplitMetadata } from "./intl-duration-split.mjs";
 import { intlDurationPrecisionSite, intlDurationPrecisionMetadata } from "./intl-duration-clock.mjs";
@@ -638,6 +639,10 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     if (intlCalendarChoiceSite(row.path) || ["intlCalendarChoice","intlCalendarFuture","intlCalendarOverride"].includes(proof.profile)) {
       intlCalendarChoiceMetadata(row,proof.profile);
       assert.ok(!separate.includes(proof),"calendar selection " + row.path);
+    }
+    if (intlHourCycleSite(row.path) || ["intlHourCycle","intlHourTime","intlHourDate","intlHourLocale","intlHourHelper"].includes(proof.profile)) {
+      intlHourCycleMetadata(row,proof.profile);
+      assert.ok(!separate.includes(proof),"hour cycle selection " + row.path);
     }
     if (intlNamedZoneSite(row.path) || proof.profile === "intlNamedZone" || proof.profile === "intlNamedZoneDifference") {
       intlNamedZoneMetadata(row,proof.profile);

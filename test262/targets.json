@@ -56918,5 +56918,20 @@
   ],
   "smTypedEnd": [
     "test/staging/sm/TypedArray/iterator-next-with-detached.js"
+  ],
+  "intlHourCycle": [
+    "test/intl402/DateTimeFormat/prototype/resolvedOptions/hourCycle.js"
+  ],
+  "intlHourTime": [
+    "test/intl402/DateTimeFormat/prototype/resolvedOptions/hourCycle-timeStyle.js"
+  ],
+  "intlHourDate": [
+    "test/intl402/DateTimeFormat/prototype/resolvedOptions/hourCycle-dateStyle.js"
+  ],
+  "intlHourLocale": [
+    "test/intl402/DateTimeFormat/prototype/resolvedOptions/resolved-hour-cycle-unicode-extensions-and-options.js"
+  ],
+  "intlHourHelper": [
+    "test/intl402/DateTimeFormat/prototype/resolvedOptions/resolved-locale-with-hc-unicode.js"
   ]
 }
