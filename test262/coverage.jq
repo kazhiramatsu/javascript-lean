@@ -1175,6 +1175,7 @@ def classesAndIterators:
   and .profiles.temporalWeekGrid.files >= 11 and .profiles.temporalWeekGrid.variants == 2 * .profiles.temporalWeekGrid.files
   and .profiles.temporalMonthGrid.files >= 7 and .profiles.temporalMonthGrid.variants == 2 * .profiles.temporalMonthGrid.files
   and .profiles.temporalMonthLoop.files >= 4 and .profiles.temporalMonthLoop.variants == 2 * .profiles.temporalMonthLoop.files
+  and .profiles.temporalInstantInput.files >= 8 and .profiles.temporalInstantInput.variants == 2 * .profiles.temporalInstantInput.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
   and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
   and .profiles.temporalPrecisionHelper.files >= 111 and .profiles.temporalPrecisionHelper.variants == 2 * .profiles.temporalPrecisionHelper.files

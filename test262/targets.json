@@ -56568,5 +56568,15 @@
   ],
   "functionBuiltinLength": [
     "test/staging/sm/Function/configurable-length-builtins.js"
+  ],
+  "temporalInstantInput": [
+    "test/built-ins/Temporal/Instant/argument.js",
+    "test/built-ins/Temporal/Instant/basic.js",
+    "test/built-ins/Temporal/Instant/fromEpochMilliseconds/argument.js",
+    "test/built-ins/Temporal/Instant/fromEpochMilliseconds/basic.js",
+    "test/built-ins/Temporal/Instant/fromEpochMilliseconds/non-integer.js",
+    "test/built-ins/Temporal/Instant/fromEpochNanoseconds/argument.js",
+    "test/built-ins/Temporal/Instant/fromEpochNanoseconds/basic.js",
+    "test/built-ins/Temporal/Instant/large-bigint.js"
   ]
 }
