@@ -26,6 +26,12 @@ import Test262SmTypedTies
 import Test262SmTypedShadow
 import Test262SmTypedWalk
 import Test262SmTypedEnd
+import Test262SmTypedIncludes
+import Test262SmTypedFind
+import Test262SmTypedRelative
+import Test262SmTypedReverse
+import Test262SmTypedLocate
+import Test262SmTypedSpecies
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -226,6 +232,42 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := SmTypedEnd.lex body | none
     let p ← SmTypedEnd.parse ts
     guard (SmTypedEnd.approved p)
+    return kind
+  | ["smTypedIncludes"] => do
+    guard (headerOK header)
+    let .ok ts := SmTypedIncludes.lex body | none
+    let p ← SmTypedIncludes.parse ts
+    guard (SmTypedIncludes.approved p)
+    return kind
+  | ["smTypedFind"] => do
+    guard (headerOK header)
+    let .ok ts := SmTypedFind.lex body | none
+    let p ← SmTypedFind.parse ts
+    guard (SmTypedFind.approved p)
+    return kind
+  | ["smTypedRelative"] => do
+    guard (headerOK header)
+    let .ok ts := SmTypedRelative.lex body | none
+    let p ← SmTypedRelative.parse ts
+    guard (SmTypedRelative.approved p)
+    return kind
+  | ["smTypedReverse"] => do
+    guard (headerOK header)
+    let .ok ts := SmTypedReverse.lex body | none
+    let p ← SmTypedReverse.parse ts
+    guard (SmTypedReverse.approved p)
+    return kind
+  | ["smTypedLocate"] => do
+    guard (headerOK header)
+    let .ok ts := SmTypedLocate.lex body | none
+    let p ← SmTypedLocate.parse ts
+    guard (SmTypedLocate.approved p)
+    return kind
+  | ["smTypedSpecies"] => do
+    guard (headerOK header)
+    let .ok ts := SmTypedSpecies.lex body | none
+    let p ← SmTypedSpecies.parse ts
+    guard (SmTypedSpecies.approved p)
     return kind
   | _ => none
 

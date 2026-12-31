@@ -328,6 +328,14 @@ export function markdown(summary, series, pages) {
       "**" + format(summary.dateTemporalLongDay.files) + " files** (" + format(summary.dateTemporalLongDay.variants) +
       " variants) verify the availability guard and long weekday comparisons against the UTC legacy date.", "",
     ] : []),
+    ...(summary.lunarDangiYear?.files ? [
+      "**" + format(summary.lunarDangiYear.files) + " files** (" + format(summary.lunarDangiYear.variants) +
+      " variants) check Dangi related years through Temporal and Intl with the same UTC anchors.", "",
+    ] : []),
+    ...(summary.dateLunarCompare?.files ? [
+      "**" + format(summary.dateLunarCompare.files) + " files** (" + format(summary.dateLunarCompare.variants) +
+      " variants) compare UTC calendar fields in 12 calendars over 101 January seeds. The proof assumes the shared calendar and presentation data described by the model.", "",
+    ] : []),
     ...(summary.dateKind?.files ? [
       "**" + format(summary.dateKind.files) + " files** (" + format(summary.dateKind.variants) +
       " variants) check mixed Temporal and numeric date ranges, including conversion order before a TypeError.", "",
@@ -1724,6 +1732,8 @@ export function differences(summary, rows) {
         : group === "intlCalendarFallback" ? "Calendar replacement maps islamic to islamic-tbla in the proposal. The runtime keeps islamic, outside the test’s accepted set."
         : group === "intlCalendarExtra" ? "The English locale accepts islamic-rgsa as an additional calendar. Keeping it changes the second assertion even with calendar replacement enabled."
         : group === "intlHourDefault" ? "The Japanese locale uses h12 with hour12 enabled. The test assumes h11. Its first 23 assertions succeed before this preference affects the result."
+        : group === "intlCivilEra" ? "Two distinct islamic-civil era codes share the displayed label AH on this host. A Set of those labels has size one. The uniqueness check needs distinct translations for the two codes."
+        : group === "intlLunarCompareDifference" ? "Intl displays day 30 while Temporal reports day 29 on 2030-03-03 in the Chinese calendar. The first mismatch follows 1,186 passing assertions. The two APIs need matching calendar data for the comparison to hold."
         : group === "intlCatalogEra" ? "The proposal yields 16 canonical calendar identifiers. The runtime also returns islamic and islamic-rgsa"
         : group === "intlDurationPower" ? "The test assumes that raising 2 to the 32nd power returns 4294967296. At the preceding binary64 value, subtracting one produces a noninteger that fails duration validation."
         : group === "stringReplaceMath" ? "The replacement would contain 2^35 UTF-16 units. With exact Math.pow the test expects 2^36 and catches its own failed assertion. These two modes have Lean diagnostics only. No engine allocation is attempted."
@@ -1771,6 +1781,7 @@ export function differences(summary, rows) {
           ? "Equivalent RegExp source spelling changes the literal comparison"
         : r.reason === "Implementation-defined rendering" && r.path.includes("/statementList/eval-")
           ? "Direct eval returns a RegExp. Equivalent source spelling changes the final toString comparison"
+        : group === "functionNativeSpellings" ? "V8 matches all 11 functions. Another permitted spelling of the first bound function fails the matcher."
         : r.reason === "Implementation-defined rendering" ? "V8 spelling accepted, another permitted NativeFunction spelling rejected by the matcher"
         : r.path.includes("/Iterator/prototype/") ? (r.path.endsWith("/argument-validation-failure-closes-underlying.js")
           ? "At 2^53 the engine reaches the throwing next getter, the draft closes first"

@@ -60,6 +60,15 @@ def invoke (ext hc flag : Bool) (note : String) : Words :=
   (if hc then [.word "hourCycle",.colon,q "h23",.comma] else []) ++
   [.rc,.comma,q note,.rp,.semi]
 
+/-- For either locale argument the four requests are both properties,
+hour12 only, hourCycle only and neither, in that order. Message text is
+not used to infer a property. The last group repeats one message. -/
+def helperBlock (ext : Bool) (both flag clock neither : String) (ts : Tokens) : Option Tokens := do
+  let t ← take (invoke ext true true both) ts
+  let t ← take (invoke ext false true flag) t
+  let t ← take (invoke ext true false clock) t
+  take (invoke ext false false neither) t
+
 def saved (ts : Tokens) : Option Program := do
   let t ← take [.word "var",.word "defaultLocale",.eq,.word "getLocaleBaseName",.lp,.word "new",.word "Intl",
     .dot,.word "DateTimeFormat",.lp,.rp,.dot,.word "resolvedOptions",.lp,.rp,.dot,.word "locale",
@@ -68,22 +77,16 @@ def saved (ts : Tokens) : Option Program := do
   let t ← take [.word "function",.word "assertLocale",.lp,.word "locale",.comma,.word "expectedLocale",.comma,
     .word "options",.comma,.word "message",.rp,.lc] t
   let t ← take (helperCall true ++ helperCall false ++ [.rc]) t
-  let t ← take (invoke true true true
-    "hour12 and hourCycle options and hc Unicode extension value are present.") t
-  let t ← take (invoke true false false
-    "hour12 option and hc Unicode extension value are present.") t
-  let t ← take (invoke true true true
-    "hourCycle option and hc Unicode extension value are present.") t
-  let t ← take (invoke true false false
-    "Only hc Unicode extension value is present.") t
-  let t ← take (invoke false true true
-    "hour12 and hourCycle options are present, but no hc Unicode extension value.") t
-  let t ← take (invoke false false false
-    "hourCycle option is present, but no hc Unicode extension value.") t
-  let t ← take (invoke false true true
-    "hourCycle option is present, but no hc Unicode extension value.") t
-  let [] ← take (invoke false false false
-    "No options are present and no hc Unicode extension value.") t | none
+  let t ← helperBlock true
+    "hour12 and hourCycle options and hc Unicode extension value are present."
+    "hour12 option and hc Unicode extension value are present."
+    "hourCycle option and hc Unicode extension value are present."
+    "Only hc Unicode extension value is present." t
+  let [] ← helperBlock false
+    "hour12 and hourCycle options are present, but no hc Unicode extension value."
+    "hourCycle option is present, but no hc Unicode extension value."
+    "hourCycle option is present, but no hc Unicode extension value."
+    "No options are present and no hc Unicode extension value." t | none
   return .helper
 
 end JsProof.Test262.IntlHourCycle

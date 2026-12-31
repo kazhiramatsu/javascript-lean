@@ -1290,6 +1290,35 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "intlHourDefault" ||
         profile === "intlDateGetters" ||
         profile === "functionApplyVectors" ||
+        profile === "intlDateCapture" ||
+        profile === "temporalDurationExactSum" ||
+        profile === "intlDateTaint" ||
+        profile === "smTypedIncludes" ||
+        profile === "functionNameFor" ||
+        profile === "functionNameBinding" ||
+        profile === "intlZoneClock" ||
+        profile === "smTypedFind" ||
+        profile === "temporalDurationRoundedSum" ||
+        profile === "intlClockDigits" ||
+        profile === "smTypedRelative" ||
+        profile === "functionNameAssignment" ||
+        profile === "temporalCalendarSum" ||
+        profile === "intlLunarFields" || profile === "intlLunarFieldsTemporal" ||
+        profile === "functionNameProperty" ||
+        profile === "temporalStringSum" ||
+        profile === "smTypedReverse" ||
+        profile === "intlLunarCycle" || profile === "intlLunarCycleParts" || profile === "intlLunarCycleCount" ||
+        profile === "functionNameMethod" ||
+        profile === "intlLunarMonth" ||
+        profile === "smTypedLocate" ||
+        profile === "intlCivilEra" ||
+        profile === "functionBuiltinPrototype" ||
+        profile === "temporalDurationPeak" ||
+        profile === "functionBuiltinConstruct" ||
+        profile === "smTypedSpecies" ||
+        profile === "intlLunarCompare" ||
+        profile === "intlLunarCompareDifference" ||
+        profile === "functionNativeSpellings" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;

@@ -717,6 +717,13 @@ export function compareAssignments(harness) {
     ["ArgumentLengthView",3,3,"false"],
     ["FunctionCallVectors",3,3,"false"],
     ["FunctionApplyVectors",1,1,"false"],
+    ["FunctionNameFor",3,3,"eval"],
+    ["FunctionNameBinding",3,3,"eval"],
+    ["FunctionNameAssignment",3,3,"eval"],
+    ["FunctionNameProperty",3,3,"eval"],
+    ["FunctionNameMethod",3,3,"eval"],
+    ["FunctionBuiltinPrototype",2,4,"nativeErrors"],
+    ["FunctionBuiltinConstruct",2,3,"nativeErrors"],
     ["AnnexAlias",3,3],
     ["AnnexDateYear",7,4],
     ["AnnexDateHook",4,3],
@@ -903,7 +910,7 @@ export function compareAssignments(harness) {
       }
       const file = "Test262" + group + suffix;
       const src = readFileSync(new URL("../tests/" + file + ".lean", import.meta.url), "utf8");
-      const examples = ["FunctionApplyVectors","RegExpSearchTrace","RegExpMatchEvents","RegExpArrayWatcher"].includes(group)
+      const examples = ["FunctionNameAssignment","FunctionApplyVectors","RegExpSearchTrace","RegExpMatchEvents","RegExpArrayWatcher"].includes(group)
         ? stagedControls(src,total,file)
         : [...src.matchAll(/theorem (\w+) : checked r#"((?:(?!"#)[\s\S])*)"# = some (true|false) := by kernel_rfl/g)];
       assert.equal(examples.length, total, file);
@@ -913,7 +920,7 @@ export function compareAssignments(harness) {
           legacyClock.push({id,source,valid:result});
           continue;
         }
-        if (group === "FunctionBuiltinLength" || group === "FunctionScriptLength" || group === "FunctionNameEdits" || group === "ArgumentParamShadow" || group === "ArgumentOwnAttributes" || group === "ArgumentIsolation" || group === "ArgumentIteratorFrames" || group === "ArgumentCallee" || group === "FunctionRestNames" || group === "FunctionEvalWithParam" || group === "FunctionCapturedThis" || group === "FunctionCallVectors" || group === "FunctionApplyVectors" || group === "AnnexCallTarget" || group === "FunctionEarlyEval") {
+        if (group === "FunctionBuiltinLength" || group === "FunctionScriptLength" || group === "FunctionNameEdits" || group === "ArgumentParamShadow" || group === "ArgumentOwnAttributes" || group === "ArgumentIsolation" || group === "ArgumentIteratorFrames" || group === "ArgumentCallee" || group === "FunctionRestNames" || group === "FunctionEvalWithParam" || group === "FunctionCapturedThis" || group === "FunctionCallVectors" || group === "FunctionApplyVectors" || group === "FunctionNameFor" || group === "FunctionNameAssignment" || group === "AnnexCallTarget" || group === "FunctionEarlyEval") {
           cases.push([null, group + "." + id, include, source, result,"sloppy"]);
           continue;
         }
@@ -961,6 +968,7 @@ export function compareAssignments(harness) {
         helpers.push("dateConstants.js");
       }
       if (compare === "nans") helpers.push("nans.js");
+      if (compare === "nativeErrors") helpers.push("nativeErrors.js");
       if (compare === "throwsValue") helpers.push("sm/assertThrowsValue.js");
       if (compare === "traps") helpers.push("proxyTrapsHelper.js");
       if (compare === "constructor") helpers.push("isConstructor.js");

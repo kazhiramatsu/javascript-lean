@@ -32,6 +32,13 @@ import Test262FunctionEvalDeclaration
 import Test262ArgumentLengthView
 import Test262FunctionCallVectors
 import Test262FunctionApplyVectors
+import Test262FunctionNameFor
+import Test262FunctionNameBinding
+import Test262FunctionNameAssignment
+import Test262FunctionNameProperty
+import Test262FunctionNameMethod
+import Test262FunctionBuiltinPrototype
+import Test262FunctionBuiltinConstruct
 import Test262DescriptorSetter
 import Test262DescriptorSymbol
 import Test262DescriptorCapture
@@ -282,6 +289,48 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := FunctionApplyVectors.lexAll body | none
     let p ← FunctionApplyVectors.parse ts
     guard (FunctionApplyVectors.check p)
+    return kind
+  | ["functionNameFor"] => do
+    guard (headerOK header)
+    let .ok ts := FunctionNameFor.lexAll body | none
+    let p ← FunctionNameFor.parse ts
+    guard (FunctionNameFor.check p)
+    return kind
+  | ["functionNameBinding"] => do
+    guard (headerOK header)
+    let .ok ts := FunctionNameBinding.lexAll body | none
+    let p ← FunctionNameBinding.parse ts
+    guard (FunctionNameBinding.check p)
+    return kind
+  | ["functionNameAssignment"] => do
+    guard (headerOK header)
+    let .ok ts := FunctionNameAssignment.lexAll body | none
+    let p ← FunctionNameAssignment.parse ts
+    guard (FunctionNameAssignment.check p)
+    return kind
+  | ["functionNameProperty"] => do
+    guard (headerOK header)
+    let .ok ts := FunctionNameProperty.lexAll body | none
+    let p ← FunctionNameProperty.parse ts
+    guard (FunctionNameProperty.check p)
+    return kind
+  | ["functionNameMethod"] => do
+    guard (headerOK header)
+    let .ok ts := FunctionNameMethod.lexAll body | none
+    let p ← FunctionNameMethod.parse ts
+    guard (FunctionNameMethod.check p)
+    return kind
+  | ["functionBuiltinPrototype"] => do
+    guard (headerOK header)
+    let .ok ts := FunctionBuiltinPrototype.lexAll body | none
+    let p ← FunctionBuiltinPrototype.parse ts
+    guard (FunctionBuiltinPrototype.check p)
+    return kind
+  | ["functionBuiltinConstruct"] => do
+    guard (headerOK header)
+    let .ok ts := FunctionBuiltinConstruct.lexAll body | none
+    let p ← FunctionBuiltinConstruct.parse ts
+    guard (FunctionBuiltinConstruct.check p)
     return kind
   | ["descriptorSetter"] => do
     guard (headerOK header)

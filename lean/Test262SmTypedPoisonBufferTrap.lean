@@ -1,5 +1,6 @@
 import Test262SmTypedOffsetWrapper
 import ObjectDefineProperty
+import Test262SmTypedGetter
 
 /-!
 Define an own accessor using the actual descriptor object. Only the getter is supplied. The original accessor would return the backing object. The new non-configurable, non-enumerable property throws a fresh error on an ordinary read with the exact receiver. The sort function still resolves along the prototype chain.
@@ -60,14 +61,6 @@ def realm (o : Objects.Object) : Store :=
 
 def before := realm holder
 def installed := realm locked
-
-def trap (message : Text) : Calls Unit := fun i v args h =>
-  if i = 5 ∧ v = target ∧ args = [] then
-    let (j,u) := h.allocate (SmTypedClone.thrown message)
-    (.throwValue (.object j),u)
-  else if i = 37 ∧ v = target ∧ args = [] then
-    (.normal (.object bufferId),h)
-  else (.typeError,h)
 
 def hooks : Objects.Properties.Hooks Unit := ⟨deny,fun _ i => i == 5⟩
 def requested : Objects.Properties.Fields := {getter:=some (some 5)}

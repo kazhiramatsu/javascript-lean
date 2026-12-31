@@ -56939,5 +56939,108 @@
   ],
   "functionApplyVectors": [
     "test/staging/sm/Function/15.3.4.3-01.js"
+  ],
+  "intlDateCapture": [
+    "test/intl402/DateTimeFormat/prototype/format/bound-to-datetimeformat-instance.js",
+    "test/intl402/DateTimeFormat/prototype/format/exotic-options.js"
+  ],
+  "temporalDurationExactSum": [
+    "test/built-ins/Temporal/Duration/prototype/add/nanoseconds-is-number-max-safe-integer.js",
+    "test/built-ins/Temporal/Duration/prototype/add/precision-exact-mathematical-values.js",
+    "test/built-ins/Temporal/Duration/prototype/add/precision-no-floating-point-loss.js",
+    "test/built-ins/Temporal/Duration/prototype/subtract/nanoseconds-is-number-max-safe-integer.js",
+    "test/built-ins/Temporal/Duration/prototype/subtract/precision-exact-mathematical-values.js",
+    "test/built-ins/Temporal/Duration/prototype/subtract/precision-no-floating-point-loss.js"
+  ],
+  "intlDateTaint": [
+    "test/intl402/DateTimeFormat/prototype/format/taint-Object-prototype.js"
+  ],
+  "smTypedIncludes": [
+    "test/staging/sm/TypedArray/includes.js"
+  ],
+  "functionNameFor": [
+    "test/staging/sm/Function/function-name-for.js"
+  ],
+  "functionNameBinding": [
+    "test/staging/sm/Function/function-name-binding.js"
+  ],
+  "intlZoneClock": [
+    "test/intl402/DateTimeFormat/prototype/format/offset-timezone-gmt-same.js",
+    "test/intl402/DateTimeFormat/prototype/formatToParts/offset-timezone-correct.js"
+  ],
+  "smTypedFind": [
+    "test/staging/sm/TypedArray/find-and-findIndex.js",
+    "test/staging/sm/TypedArray/findLast-and-findLastIndex.js"
+  ],
+  "temporalDurationRoundedSum": [
+    "test/built-ins/Temporal/Duration/prototype/add/float64-representable-integer.js",
+    "test/built-ins/Temporal/Duration/prototype/subtract/float64-representable-integer.js"
+  ],
+  "intlClockDigits": [
+    "test/intl402/DateTimeFormat/prototype/format/numbering-system.js"
+  ],
+  "smTypedRelative": [
+    "test/staging/sm/TypedArray/at.js"
+  ],
+  "functionNameAssignment": [
+    "test/staging/sm/Function/function-name-assignment.js"
+  ],
+  "temporalCalendarSum": [
+    "test/built-ins/Temporal/Duration/prototype/add/no-calendar-units.js",
+    "test/built-ins/Temporal/Duration/prototype/subtract/no-calendar-units.js"
+  ],
+  "intlLunarFields": [
+    "test/intl402/DateTimeFormat/prototype/formatRangeToParts/chinese-calendar-dates.js",
+    "test/intl402/DateTimeFormat/prototype/formatRangeToParts/dangi-calendar-dates.js",
+    "test/intl402/DateTimeFormat/prototype/formatToParts/chinese-calendar-dates.js"
+  ],
+  "intlLunarFieldsTemporal": [
+    "test/intl402/DateTimeFormat/prototype/formatToParts/dangi-calendar-dates.js"
+  ],
+  "functionNameProperty": [
+    "test/staging/sm/Function/function-name-property.js"
+  ],
+  "temporalStringSum": [
+    "test/built-ins/Temporal/Duration/prototype/add/argument-string.js",
+    "test/built-ins/Temporal/Duration/prototype/subtract/argument-string.js"
+  ],
+  "smTypedReverse": [
+    "test/staging/sm/TypedArray/reverse.js"
+  ],
+  "intlLunarCycle": [
+    "test/intl402/DateTimeFormat/prototype/format/related-year-zh.js"
+  ],
+  "intlLunarCycleParts": [
+    "test/intl402/DateTimeFormat/prototype/formatToParts/related-year-zh.js"
+  ],
+  "intlLunarCycleCount": [
+    "test/intl402/DateTimeFormat/prototype/formatToParts/related-year.js"
+  ],
+  "functionNameMethod": [
+    "test/staging/sm/Function/function-name-method.js"
+  ],
+  "intlLunarMonth": [
+    "test/intl402/DateTimeFormat/prototype/formatToParts/lunisolar-leap-months.js"
+  ],
+  "smTypedLocate": [
+    "test/staging/sm/TypedArray/indexOf-and-lastIndexOf.js"
+  ],
+  "functionBuiltinPrototype": [
+    "test/staging/sm/Function/builtin-no-prototype.js"
+  ],
+  "temporalDurationPeak": [
+    "test/built-ins/Temporal/Duration/compare/argument-duration-max.js",
+    "test/built-ins/Temporal/Duration/from/argument-duration-max.js",
+    "test/built-ins/Temporal/Duration/prototype/add/argument-duration-max.js",
+    "test/built-ins/Temporal/Duration/prototype/subtract/argument-duration-max.js"
+  ],
+  "functionBuiltinConstruct": [
+    "test/staging/sm/Function/builtin-no-construct.js"
+  ],
+  "smTypedSpecies": [
+    "test/staging/sm/TypedArray/slice-species.js"
+  ],
+  "intlLunarCompare": [
+    "test/intl402/DateTimeFormat/prototype/formatToParts/compare-to-temporal.js"
   ]
 }
