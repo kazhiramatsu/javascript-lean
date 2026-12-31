@@ -34,6 +34,10 @@ def invoke (range : Bool) : List Lexeme :=
       .word "findAll",.lp,.word "list",.comma,.word "sourceVal",.comma,.word "isoString",.rp,.lc]
   else [.word "formatToParts",.lp,.word "date",.rp,.semi]
 
+def loopHead : List Lexeme :=
+  [.word "for",.lp,.word "let",.lb,.word "expectedType",.comma,.word "expectedValue",.rb,
+    .word "of",.word "Object",.dot,.word "entries",.lp]
+
 def callback (range : Bool) : List Lexeme :=
   if range then [.word "list",.rp,.rp,.lc,.word "const",.word "part",.eq,.word "actualComponents",.dot,
       .word "find",.lp,.lp,.lc,.word "type",.comma,.word "source",.rc,.rp]
@@ -56,8 +60,7 @@ def helper (range : Bool) (ts : Tokens) : Option Tokens := do
       .word locale,.comma,.lc,.word "timeZone",.colon,.str (ascii "UTC"),.rc,.rp,.semi,
       .word "const",.word "actualComponents",.eq,.word "formatter",.dot] t
   let t ← take (invoke range) t
-  let t ← take [.word "for",.lp,.word "let",.lb,.word "expectedType",.comma,.word "expectedValue",.rb,
-      .word "of"] t
+  let t ← take loopHead t
   let t ← arrow (← take (callback range) t)
   let t ← take [.word "type",.same,.word "expectedType"] t
   let t ← if range then take [.both,.word "source",.word "==",.word "sourceVal"] t else some t

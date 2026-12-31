@@ -29,8 +29,30 @@ def read (s : String) := match IntlLunarFields.lexAll s with
 example : read "compareFormatRangeToPartsSnapshot(\"2050-01-01T00:00Z\",\"1900-01-01T00:00Z\", {relatedYear:1,month:2,day:3},{relatedYear:4,month:5,day:6});" = true := by kernel_rfl
 example : read "compareFormatRangeToPartsSnapshot(\"2050-01-01T01:00Z\",\"1900-01-01T00:00Z\", {relatedYear:1,month:2,day:3},{relatedYear:4,month:5,day:6});" = false := by kernel_rfl
 
-end LunarFieldsExamples
+/-- The loop receiver and both parentheses are part of the source contract. -/
+def loop (range : Bool) (s : String) : Bool := Id.run do
+  let .ok ts := IntlLunarFields.lexAll s | return false
+  let some [] := IntlDateFraction.take
+    (IntlLunarFields.loopHead ++ IntlLunarFields.callback range) ts | return false
+  return true
 
+example : loop true
+  "for(let [expectedType,expectedValue] of Object.entries(list)){const part=actualComponents.find(({type,source})" =
+    true := by kernel_rfl
+example : loop false
+  "for(let [expectedType,expectedValue] of Object.entries(expectedComponents)){const part=actualComponents.find(({type})" =
+    true := by kernel_rfl
+example : loop true
+  "for(let [expectedType,expectedValue] of list)){const part=actualComponents.find(({type,source})" =
+    false := by kernel_rfl
+example : loop false
+  "for(let [expectedType,expectedValue] of Object.keys(expectedComponents)){const part=actualComponents.find(({type})" =
+    false := by kernel_rfl
+example : loop true
+  "for(let [expectedType,expectedValue] of Object.entries(expectedComponents)){const part=actualComponents.find(({type,source})" =
+    false := by kernel_rfl
+
+end LunarFieldsExamples
 #print axioms JsProof.Test262.IntlLunarFields.passBoth
 #print axioms JsProof.Test262.IntlLunarFields.verified
 #print axioms JsProof.Objects.Intl.LunarFields.verified
