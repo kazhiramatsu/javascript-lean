@@ -14,6 +14,7 @@ import Test262TemporalDurationExactSum
 import Test262TemporalDurationRoundedSum
 import Test262TemporalCalendarSum
 import Test262TemporalStringSum
+import Test262TemporalDurationPeak
 import Test262TemporalInstantInput
 import Test262TemporalInstantBounds
 import Lean.Data.Json
@@ -123,6 +124,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TemporalStringSum.lexAll body | none
     let p ← TemporalStringSum.parse ts
     guard (TemporalStringSum.check p)
+    return kind
+  | ["temporalDurationPeak"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalDurationPeak.lexAll body | none
+    let p ← TemporalDurationPeak.parse ts
+    guard (TemporalDurationPeak.check p)
     return kind
   | ["temporalInstantInput"] => do
     guard (headerOK header)

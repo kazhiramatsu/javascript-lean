@@ -554,6 +554,7 @@ const groups = {
   ReplayTemporalDurationRoundedSum: ["TemporalDurationRoundedSum"],
   ReplayTemporalCalendarSum: ["TemporalCalendarSum"],
   ReplayTemporalStringSum: ["TemporalStringSum"],
+  ReplayTemporalDurationPeak: ["TemporalDurationPeak"],
   ReplayTemporalPrecision: ["TemporalPrecision","TemporalPrecisionHelper","TemporalPrecisionCompare"],
   ReplayGlobalVisibility: ["GlobalVisibility","GlobalVisibilityEval"],
   ReplayIteratorZipBasic: ["IteratorZipBasic"],

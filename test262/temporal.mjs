@@ -183,6 +183,7 @@ import { durationExactSumSite, observeDurationExactSum } from "./temporal-durati
 import { durationRoundedSumSite, observeDurationRoundedSum } from "./temporal-duration-rounded-sum.mjs";
 import { calendarSumSite, observeCalendarSum } from "./temporal-calendar-sum.mjs";
 import { stringSumSite, observeStringSum } from "./temporal-string-sum.mjs";
+import { durationPeakSite, observeDurationPeak } from "./temporal-duration-peak.mjs";
 import { precisionSite, observePrecision } from "./temporal-precision.mjs";
 import { durationOperandSite, observeDurationOperand } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite, observeFractionalFields } from "./temporal-fractional-fields.mjs";
@@ -390,6 +391,7 @@ const profiles = {
   temporalDurationRoundedSum: [],
   temporalCalendarSum: [],
   temporalStringSum: ["temporalHelpers.js"],
+  temporalDurationPeak: [],
   temporalPrecision: [],
   temporalPrecisionHelper: ["temporalHelpers.js"],
   temporalPrecisionCompare: ["compareArray.js","temporalHelpers.js"],
@@ -994,6 +996,10 @@ export function temporalMetadata(row,profile) {
     const site = stringSumSite(path);
     assert.equal(site?.profile,profile,path);
     assert.deepEqual(row.features,site.features,path);
+  } else if (durationPeakSite(path) || profile === "temporalDurationPeak") {
+    const site = durationPeakSite(path);
+    assert.equal(site?.profile,profile,path);
+    assert.deepEqual(row.features,site.features,path);
   } else if (precisionSite(path) || profile === "temporalPrecisionCompare" || profile === "temporalPrecision" || profile === "temporalPrecisionHelper") {
     const site = precisionSite(path);
     assert.equal(site?.profile,profile,path);
@@ -1596,6 +1602,7 @@ if (process.argv[1] === entry) {
           if (item.profile === "temporalDurationRoundedSum") observeDurationRoundedSum(row,script,initialized(row));
           if (item.profile === "temporalCalendarSum") observeCalendarSum(row,script,initialized(row));
           if (item.profile === "temporalStringSum") observeStringSum(row,script,initialized(row));
+          if (item.profile === "temporalDurationPeak") observeDurationPeak(row,script,initialized(row));
           if (item.profile === "temporalUnitOrder") observeUnitOrder(row,script,initialized(row));
           if (["temporalPrecision","temporalPrecisionHelper","temporalPrecisionCompare"].includes(item.profile))
             observePrecision(row,script,initialized(row));
