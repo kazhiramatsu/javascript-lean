@@ -1211,6 +1211,8 @@ The [queued search callback](../lean/Test262FunctionQueuedSearch.lean) keeps the
 
 The [instance tests](../lean/Test262FunctionMembership.lean) follow `instanceof` and direct calls to `Function.prototype[Symbol.hasInstance]` through ordinary, bound and proxy functions. The noncallable loops contribute nine additional comparisons, for 31 comparisons and two throws per mode.
 
+The [repeated instance tests](../lean/Test262FunctionMembershipLoops.lean) assume the inherited `Object.prototype.__proto__` setter is present. An [iterator proof](../lean/ObjectArraySparseDrain.lean) covers every length of a fresh sparse array. The complete execution accounts for 90,109 `instanceof` evaluations per mode, including short-circuiting and two changes to the effective method. A separate observation checks the 50,111 comparisons and counts calls to each custom predicate.
+
 The [legacy Date year model](../lean/ObjectDateLegacyYear.lean) captures the time slot before argument conversion. A successful setYear overwrites a nested setTime. Abrupt conversion preserves its effects. The [year](../lean/Test262AnnexDateYear.lean) and [reentrant setter](../lean/Test262AnnexDateHook.lean) scripts require UTC. The [throwing conversions](../lean/Test262AnnexDateThrow.lean) are independent of the local time zone.
 
 The [legacy Date receiver checks](../lean/Test262AnnexDateBrand.lean) require an internal DateValue slot before any getYear or setYear operation. Each failed call produces a fresh TypeError and leaves the installed methods in place.

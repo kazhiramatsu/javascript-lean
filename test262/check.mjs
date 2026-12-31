@@ -292,6 +292,7 @@ import { atomicCapturedPaths, atomicCapturedProfile, validateAtomicCaptured, obs
 import { atomicRevalidatePaths, atomicRevalidateDifference, validateAtomicRevalidate, observeAtomicRevalidate } from "./atomic-revalidate.mjs";
 import { smTypedIntegrityProfile, validateSmTypedIntegrity, smTypedIntegrityMessage, observeSmTypedIntegrity } from "./sm-typed-integrity.mjs";
 import { smTypedSealProfile, validateSmTypedSeal, smTypedSealMessage, observeSmTypedSeal } from "./sm-typed-seal.mjs";
+import { traceMembershipLoops } from "./function-membership-loops.mjs";
 import { withResizePaths, withResizeDifference, validateWithResizeDifference, observeWithResizeDifference, checkWithResizeControls } from "./typed-with-resize.mjs";
 import { typedWithResizeProfile, typedWithResizeMetadata, typedWithResizePlan } from "./typed-with-resize.mjs";
 import { typedChangeProfile, typedChangeMetadata, typedChangePlan } from "./typed-change.mjs";
@@ -7984,8 +7985,22 @@ const modules = [
   "Test262TemporalCalendarOrderOptions", "Test262TemporalCalendarOrderCompare",
   "Test262TemporalCalendarOrderProgram", "Test262TemporalCalendarOrderRun",
   "Test262TemporalCalendarOrderRead", "Test262TemporalCalendarOrder",
+  "ObjectArraySparseIterator", "ObjectArraySparseDrain", "Test262FunctionMembershipLoopsCount",
+  "Test262FunctionMembershipLoopsTally", "Test262FunctionMembershipLoopsLegacy",
+  "Test262FunctionMembershipLoopsPhases", "Test262FunctionMembershipLoopsRemainder",
+  "Test262FunctionMembershipLoopsEpochs", "Test262FunctionMembershipLoopsConstruction",
+  "Test262FunctionMembershipLoopsChained", "Test262FunctionMembershipLoopsShort",
+  "Test262FunctionMembershipLoopsGroup", "Test262FunctionMembershipLoopsRepeated",
+  "Test262FunctionMembershipLoopsRounds", "Test262FunctionMembershipLoopsFlags",
+  "Test262FunctionMembershipLoopsProgram", "Test262FunctionMembershipLoopsTokens",
+  "Test262FunctionMembershipLoopsSetup", "Test262FunctionMembershipLoopsMove",
+  "Test262FunctionMembershipLoopsPair", "Test262FunctionMembershipLoopsQuartet",
+  "Test262FunctionMembershipLoopsRead", "Test262FunctionMembershipLoopsRun",
+  "Test262FunctionMembershipLoops",
 ];
 const checks = [
+  "Test262FunctionMembershipLoopsAudit", "Test262FunctionMembershipLoopsOrdinary",
+  "Test262FunctionMembershipLoopsWrong", "Test262FunctionMembershipLoopsBoundary",
   "Test262TemporalCalendarOrderTests",
   "Test262SmTypedStableTests",
   "Test262IntlTemporalArabicTests",
@@ -13735,6 +13750,7 @@ const profiles = {
   functionLiteralClosure: { phase: "positive", template: "FunctionLiteralClosure" },
   functionQueuedSearch: { phase: "positive", template: "FunctionQueuedSearch" },
   functionMembership: { phase: "positive", template: "FunctionMembership" },
+  functionMembershipLoops: { phase: "positive", template: "FunctionMembershipLoops" },
   dateCopy: { phase: "positive", template: "DateCopy" },
   dateFieldStop: { phase: "positive", template: "DateFieldStop" },
   dateFieldLog: { phase: "positive", template: "DateFieldLog" },
@@ -16172,6 +16188,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/staging/sm/Function/has-instance-jitted.js","functionMembershipLoops"],
   ["test/staging/sm/Function/has-instance.js","functionMembership"],
   ["test/staging/sm/Function/regress-545980.js","functionQueuedSearch"],
   ["test/staging/sm/Function/regress-524826.js","functionLiteralClosure"],
@@ -17162,6 +17179,7 @@ export function route(row, profile) {
     if (profile === "functionLiteralClosure") assert.deepEqual(row.features,[],row.path);
     if (profile === "functionQueuedSearch") assert.deepEqual(row.features,[],row.path);
     if (profile === "functionMembership") assert.deepEqual(row.features,[],row.path);
+    if (profile === "functionMembershipLoops") assert.deepEqual(row.features,[],row.path);
     if (profile === "proxyForward") assert.deepEqual(row.features,
       row.path.includes("/construct/trap-") ? ["Proxy","Reflect","Reflect.construct"] : ["Proxy"],row.path);
     if (["dateCoercion","dateArgumentLog","dateArgumentThrow","dateArgumentObject","dateArgumentBypass"].includes(profile))
@@ -19484,6 +19502,11 @@ export function observe({ row, source, profile }, harness) {
           const done = foreignRegExpHost(traced,row,source,true);
           assert.equal(script.runInContext(traced,{timeout:1000}),undefined,row.path);
           done();
+        }
+        if (profile === "functionMembershipLoops") {
+          assert.equal(result,undefined,row.path);
+          const traced = realm(row,harness,scriptContext({codeGeneration:{strings:false,wasm:false}}));
+          traceMembershipLoops(traced,script,row.path);
         }
         if (profile === "stringIteratorForeign") {
           assert.equal(result,undefined,row.path);
