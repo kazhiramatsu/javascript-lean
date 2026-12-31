@@ -1225,6 +1225,7 @@ def classesAndIterators:
   and .profiles.temporalBinaryDuration.files >= 6 and .profiles.temporalBinaryDuration.variants == 2 * .profiles.temporalBinaryDuration.files
   and .profiles.temporalSubsecondShift.files >= 4 and .profiles.temporalSubsecondShift.variants == 2 * .profiles.temporalSubsecondShift.files
   and .profiles.temporalSubsecondShiftPlain.files >= 4 and .profiles.temporalSubsecondShiftPlain.variants == 2 * .profiles.temporalSubsecondShiftPlain.files
+  and .profiles.temporalDurationExcess.files >= 6 and .profiles.temporalDurationExcess.variants == 2 * .profiles.temporalDurationExcess.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
   and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
   and .profiles.temporalPrecisionHelper.files >= 111 and .profiles.temporalPrecisionHelper.variants == 2 * .profiles.temporalPrecisionHelper.files

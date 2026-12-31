@@ -539,6 +539,7 @@ const groups = {
   ReplayTemporalCalendarOrder: ["TemporalCalendarOrder"],
   ReplayTemporalBinaryDuration: ["TemporalBinaryDuration"],
   ReplayTemporalSubsecondShift: ["TemporalSubsecondShift"],
+  ReplayTemporalDurationExcess: ["TemporalDurationExcess"],
   ReplayTemporalPrecision: ["TemporalPrecision","TemporalPrecisionHelper","TemporalPrecisionCompare"],
   ReplayGlobalVisibility: ["GlobalVisibility","GlobalVisibilityEval"],
   ReplayIteratorZipBasic: ["IteratorZipBasic"],
