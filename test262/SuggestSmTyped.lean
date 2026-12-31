@@ -8,6 +8,7 @@ import Test262SmTypedSet
 import Test262SmTypedPoison
 import Test262SmTypedShell
 import Test262SmTypedEntry
+import Test262SmTypedEmpty
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -84,6 +85,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := SmTypedEntry.lex body | none
     let p ← SmTypedEntry.parse ts
     guard (SmTypedEntry.approved p)
+    return kind
+  | ["smTypedEmpty"] => do
+    guard (headerOK header)
+    let .ok ts := SmTypedEmpty.lex body | none
+    let p ← SmTypedEmpty.parse ts
+    guard (SmTypedEmpty.approved p)
     return kind
   | _ => none
 
