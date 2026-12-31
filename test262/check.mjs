@@ -8068,6 +8068,7 @@ const modules = [
   "ObjectIntlTemporalLongDayLegacy", "ObjectIntlTemporalLongDayCalls",
   "ObjectIntlTemporalLongDayGuard", "Test262IntlTemporalLongDayRead",
   "Test262IntlTemporalLongDayRun", "Test262IntlTemporalLongDay",
+  "Test262SmTypedGetter",
   "Test262SmTypedPoisonBufferTrap", "Test262SmTypedPoisonBufferPreserve",
   "Test262SmTypedPoisonBufferRun", "Test262SmTypedPoisonBuffer",
   "Test262FunctionAnonymousBindingBody", "Test262FunctionAnonymousBindingLexical",
@@ -8231,8 +8232,20 @@ const modules = [
   "Test262IntlLunarMonthRead", "Test262IntlLunarMonth",
   "Test262SmTypedLocateQuery", "Test262SmTypedLocateCases", "Test262SmTypedLocateRun",
   "Test262SmTypedLocateRead", "Test262SmTypedLocate",
+  "ObjectIntlCivilEraDate", "ObjectIntlCivilEraCodes", "ObjectIntlCivilEraSet",
+  "ObjectIntlCivilEraParts", "ObjectIntlCivilEraGroup", "ObjectIntlCivilEraPrefix",
+  "ObjectIntlCivilEraRun", "Test262IntlCivilEraSyntax", "Test262IntlCivilEraRead",
+  "Test262IntlCivilEra",
+  "Test262FunctionBuiltinPrototypeWalk", "Test262FunctionBuiltinPrototypeClass",
+  "Test262FunctionBuiltinPrototypeMember", "Test262FunctionBuiltinPrototypeMath",
+  "Test262FunctionBuiltinPrototypeInventory", "Test262FunctionBuiltinPrototypeLex",
+  "Test262FunctionBuiltinPrototypeRead", "Test262FunctionBuiltinPrototypeChecks",
+  "Test262FunctionBuiltinPrototypeRun", "Test262FunctionBuiltinPrototype",
 ];
 const checks = [
+  "Test262FunctionBuiltinPrototypeAudit", "Test262FunctionBuiltinPrototypeOrdinary",
+  "Test262FunctionBuiltinPrototypeWrong", "Test262FunctionBuiltinPrototypeBoundary",
+  "Test262IntlCivilEraTests",
   "Test262SmTypedLocateTests",
   "Test262IntlLunarMonthTests",
   "Test262FunctionNameMethodAudit", "Test262FunctionNameMethodOrdinary",
@@ -14119,6 +14132,7 @@ const profiles = {
   functionNameAssignment: { phase: "positive", template: "FunctionNameAssignment" },
   functionNameProperty: { phase: "positive", template: "FunctionNameProperty" },
   functionNameMethod: { phase: "positive", template: "FunctionNameMethod" },
+  functionBuiltinPrototype: { phase: "positive", template: "FunctionBuiltinPrototype", includes: ["nativeErrors.js"] },
   dateCopy: { phase: "positive", template: "DateCopy" },
   dateFieldStop: { phase: "positive", template: "DateFieldStop" },
   dateFieldLog: { phase: "positive", template: "DateFieldLog" },
@@ -21871,6 +21885,7 @@ export function selectorFor(kind) {
   if (kind === "functionNameAssignment") return "test262/SuggestIntegrity.lean";
   if (kind === "functionNameProperty") return "test262/SuggestIntegrity.lean";
   if (kind === "functionNameMethod") return "test262/SuggestIntegrity.lean";
+  if (kind === "functionBuiltinPrototype") return "test262/SuggestIntegrity.lean";
   if (kind === "argumentIsolation") return "test262/SuggestIntegrity.lean";
   if (kind === "argumentIteratorFrames") return "test262/SuggestIntegrity.lean";
   if (kind === "functionRestNames") return "test262/SuggestIntegrity.lean";

@@ -57024,5 +57024,8 @@
   ],
   "smTypedLocate": [
     "test/staging/sm/TypedArray/indexOf-and-lastIndexOf.js"
+  ],
+  "functionBuiltinPrototype": [
+    "test/staging/sm/Function/builtin-no-prototype.js"
   ]
 }

@@ -1,4 +1,5 @@
 import Test262SmTypedShadowHeap
+import Test262SmTypedPoisonBufferTrap
 
 /-!
 Resolve the symbol alias on the masked receiver. Obtain the other realm's next method from the iterator of Array.prototype. The write creates an own method on the local iterator and preserves its receiver and original cursor. Iterator method IDs are independent of the typed view IDs.

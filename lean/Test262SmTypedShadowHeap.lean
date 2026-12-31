@@ -1,4 +1,5 @@
-import Test262SmTypedPoisonBufferTrap
+import Test262SmTypedViewCore
+import ObjectDefineProperty
 import Test262TypedIterCoreRun
 import Test262TypedSetCopyRaw
 
