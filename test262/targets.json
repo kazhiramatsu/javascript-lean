@@ -56587,5 +56587,12 @@
   ],
   "functionScriptLength": [
     "test/staging/sm/Function/configurable-length.js"
+  ],
+  "intlNumberSpan": [
+    "test/intl402/NumberFormat/prototype/formatRange/en-US.js",
+    "test/intl402/NumberFormat/prototype/formatRange/pt-PT.js"
+  ],
+  "intlNumberSpanParts": [
+    "test/intl402/NumberFormat/prototype/formatRangeToParts/en-US.js"
   ]
 }

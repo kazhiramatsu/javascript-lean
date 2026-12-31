@@ -209,6 +209,8 @@ def summaryAndTools:
   and .summary.inertExtensionKeys == ([.profiles.intlInertKeys,.profiles.intlInertKeysDate] | {files:map(.files)|add,variants:map(.variants)|add})
   and .summary.precisionPartFields == {files:2,variants:4}
   and .summary.precisionPartFields == ([.profiles.intlPrecisionParts,.profiles.intlPrecisionPartsDeep] | {files:map(.files)|add,variants:map(.variants)|add})
+  and .summary.numberSpanSources == {files:3,variants:6}
+  and .summary.numberSpanSources == ([.profiles.intlNumberSpan,.profiles.intlNumberSpanParts] | {files:map(.files)|add,variants:map(.variants)|add})
   and .summary.durationDigital == {files:4,variants:8}
   and .summary.durationDigital == (.profiles.intlDurationDigital | {files,variants})
   and .summary.numeralData == {files:6,variants:12}
@@ -2117,6 +2119,8 @@ def functionsAndEnvironments:
   and .profiles.intlInertKeysDate.files >= 1 and .profiles.intlInertKeysDate.variants == 2 * .profiles.intlInertKeysDate.files
   and .profiles.intlPrecisionParts.files >= 1 and .profiles.intlPrecisionParts.variants == 2 * .profiles.intlPrecisionParts.files
   and .profiles.intlPrecisionPartsDeep.files >= 1 and .profiles.intlPrecisionPartsDeep.variants == 2 * .profiles.intlPrecisionPartsDeep.files
+  and .profiles.intlNumberSpan.files >= 2 and .profiles.intlNumberSpan.variants == 2 * .profiles.intlNumberSpan.files
+  and .profiles.intlNumberSpanParts.files >= 1 and .profiles.intlNumberSpanParts.variants == 2 * .profiles.intlNumberSpanParts.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files
