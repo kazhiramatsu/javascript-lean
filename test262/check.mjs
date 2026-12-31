@@ -205,6 +205,7 @@ import { subsecondShiftSite } from "./temporal-subsecond-shift.mjs";
 import { durationExcessSite } from "./temporal-duration-excess.mjs";
 import { durationExactSumSite } from "./temporal-duration-exact-sum.mjs";
 import { durationRoundedSumSite } from "./temporal-duration-rounded-sum.mjs";
+import { calendarSumSite } from "./temporal-calendar-sum.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -8189,8 +8190,21 @@ const modules = [
   "ObjectIntlClockDigitsRows", "Test262IntlClockDigitsSyntax", "Test262IntlClockDigitsRead",
   "Test262IntlClockDigits",
   "Test262SmTypedRelativeLookup", "Test262SmTypedRelativeRun", "Test262SmTypedRelative",
+  "Test262FunctionNameAssignmentBindings", "Test262FunctionNameAssignmentResolution",
+  "Test262FunctionNameAssignmentSite", "Test262FunctionNameAssignmentEffect",
+  "Test262FunctionNameAssignmentObservation", "Test262FunctionNameAssignmentSplice",
+  "Test262FunctionNameAssignmentTemplate", "Test262FunctionNameAssignmentSyntax",
+  "Test262FunctionNameAssignmentFragments", "Test262FunctionNameAssignmentRead",
+  "Test262FunctionNameAssignmentChecks", "Test262FunctionNameAssignmentRun",
+  "Test262FunctionNameAssignment",
+  "ObjectTemporalCalendarSumReason", "Test262TemporalCalendarSumBindings",
+  "Test262TemporalCalendarSumConvert", "Test262TemporalCalendarSumReject",
+  "Test262TemporalCalendarSumRun", "Test262TemporalCalendarSumRead", "Test262TemporalCalendarSum",
 ];
 const checks = [
+  "Test262TemporalCalendarSumTests",
+  "Test262FunctionNameAssignmentAudit", "Test262FunctionNameAssignmentOrdinary",
+  "Test262FunctionNameAssignmentWrong", "Test262FunctionNameAssignmentBoundary",
   "Test262SmTypedRelativeTests",
   "Test262IntlClockDigitsTests",
   "Test262TemporalDurationRoundedSumTests",
@@ -12979,6 +12993,7 @@ const profiles = {
   temporalDurationExcess: { phase: "positive", template: "TemporalDurationExcess" },
   temporalDurationExactSum: { phase: "positive", template: "TemporalDurationExactSum", includes: ["temporalHelpers.js"] },
   temporalDurationRoundedSum: { phase: "positive", template: "TemporalDurationRoundedSum" },
+  temporalCalendarSum: { phase: "positive", template: "TemporalCalendarSum" },
   temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
   temporalPrecisionCompare: { phase: "positive", template: "TemporalPrecisionCompare", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
@@ -14051,6 +14066,7 @@ const profiles = {
   functionApplyVectors: { phase: "positive", template: "FunctionApplyVectors" },
   functionNameFor: { phase: "positive", template: "FunctionNameFor" },
   functionNameBinding: { phase: "positive", template: "FunctionNameBinding" },
+  functionNameAssignment: { phase: "positive", template: "FunctionNameAssignment" },
   dateCopy: { phase: "positive", template: "DateCopy" },
   dateFieldStop: { phase: "positive", template: "DateFieldStop" },
   dateFieldLog: { phase: "positive", template: "DateFieldLog" },
@@ -17598,7 +17614,7 @@ export function route(row, profile) {
         ? [] : profile === "regExpForeignStatic" && row.path.includes("/escape/") ? ["RegExp.escape","cross-realm"] : patternFeatures.get(profile);
       assert.deepEqual(row.features,features,row.path);
       assert.deepEqual(row.modes,["sloppy","strict"],row.path);
-    } else if (profile === "functionBuiltinLength" || profile === "functionScriptLength" || profile === "functionNameEdits" || profile === "argumentParamShadow" || profile === "argumentOwnAttributes" || profile === "argumentCallee" || profile === "functionEvalWithParam" || profile === "functionCapturedThis" || profile === "functionCallVectors" || profile === "functionApplyVectors" || profile === "functionNameFor" || profile === "stringReplaceThis" || profile === "yieldWith") {
+    } else if (profile === "functionBuiltinLength" || profile === "functionScriptLength" || profile === "functionNameEdits" || profile === "argumentParamShadow" || profile === "argumentOwnAttributes" || profile === "argumentCallee" || profile === "functionEvalWithParam" || profile === "functionCapturedThis" || profile === "functionCallVectors" || profile === "functionApplyVectors" || profile === "functionNameFor" || profile === "functionNameAssignment" || profile === "stringReplaceThis" || profile === "yieldWith") {
       assert.deepEqual(row.flags,["noStrict"],row.path);
       assert.deepEqual(row.modes,["sloppy"],row.path);
     } else if (profile === "descriptorSymbol") {
@@ -21573,6 +21589,7 @@ export function selectorFor(kind) {
   if (kind === "temporalDurationExcess") return "test262/SuggestInstant.lean";
   if (kind === "temporalDurationExactSum") return "test262/SuggestInstant.lean";
   if (kind === "temporalDurationRoundedSum") return "test262/SuggestInstant.lean";
+  if (kind === "temporalCalendarSum") return "test262/SuggestInstant.lean";
   if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPrecisionCompare" || kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
@@ -21773,6 +21790,7 @@ export function selectorFor(kind) {
   if (kind === "functionApplyVectors") return "test262/SuggestIntegrity.lean";
   if (kind === "functionNameFor") return "test262/SuggestIntegrity.lean";
   if (kind === "functionNameBinding") return "test262/SuggestIntegrity.lean";
+  if (kind === "functionNameAssignment") return "test262/SuggestIntegrity.lean";
   if (kind === "argumentIsolation") return "test262/SuggestIntegrity.lean";
   if (kind === "argumentIteratorFrames") return "test262/SuggestIntegrity.lean";
   if (kind === "functionRestNames") return "test262/SuggestIntegrity.lean";
@@ -25069,6 +25087,12 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     }
     if (durationRoundedSumSite(row.path)) {
       const {profile} = durationRoundedSumSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (calendarSumSite(row.path)) {
+      const {profile} = calendarSumSite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;
