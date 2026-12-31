@@ -56653,5 +56653,29 @@
   ],
   "argumentOwnAttributes": [
     "test/staging/sm/Function/arguments-property-attributes.js"
+  ],
+  "temporalFactoryDefaults": [
+    "test/built-ins/Temporal/ZonedDateTime/from/overflow-undefined.js"
+  ],
+  "temporalFactoryDefaultsHelper": [
+    "test/built-ins/Temporal/PlainDate/from/overflow-undefined.js",
+    "test/built-ins/Temporal/PlainDateTime/from/overflow-undefined.js",
+    "test/built-ins/Temporal/PlainMonthDay/from/overflow-undefined.js",
+    "test/built-ins/Temporal/PlainTime/from/overflow-undefined.js",
+    "test/built-ins/Temporal/PlainYearMonth/from/overflow-undefined.js"
+  ],
+  "intlDayPeriod": [
+    "test/intl402/DateTimeFormat/prototype/format/dayPeriod-long-en.js",
+    "test/intl402/DateTimeFormat/prototype/format/dayPeriod-narrow-en.js",
+    "test/intl402/DateTimeFormat/prototype/format/dayPeriod-short-en.js",
+    "test/intl402/DateTimeFormat/prototype/formatToParts/dayPeriod-long-en.js",
+    "test/intl402/DateTimeFormat/prototype/formatToParts/dayPeriod-narrow-en.js",
+    "test/intl402/DateTimeFormat/prototype/formatToParts/dayPeriod-short-en.js"
+  ],
+  "smTypedAccessor": [
+    "test/staging/sm/TypedArray/getter-name.js"
+  ],
+  "smTypedAccessorRealm": [
+    "test/staging/sm/TypedArray/toStringTag-cross-compartment.js"
   ]
 }

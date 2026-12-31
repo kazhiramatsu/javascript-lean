@@ -512,6 +512,10 @@ export function markdown(summary, series, pages) {
       "**" + format(summary.relativeResultFields.files) + " file** (" + format(summary.relativeResultFields.variants) +
       " variants) inspect relative time part descriptors", "",
     ] : []),
+    ...(summary.dateDayPeriod?.files ? [
+      "**" + format(summary.dateDayPeriod.files) + " files** (" + format(summary.dateDayPeriod.variants) +
+      " variants) cover English day periods over 24 UTC hours and five transitions in each width.", "",
+    ] : []),
     ...(summary.durationDigital?.files ? [
       "**" + format(summary.durationDigital.files) + " files** (" + format(summary.durationDigital.variants) +
       " variants) assume en with Latin digits, unpadded hours, a colon separator, short day labels and the two-element unit pattern.", "",

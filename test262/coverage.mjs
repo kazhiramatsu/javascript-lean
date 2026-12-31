@@ -90,6 +90,7 @@ import { intlNumberSpanSite, intlNumberSpanMetadata } from "./intl-number-span.m
 import { intlNumberRebuildSite, intlNumberRebuildMetadata } from "./intl-number-rebuild.mjs";
 import { intlNumberResolvedSite, intlNumberResolvedMetadata } from "./intl-number-resolved.mjs";
 import { intlRelativeResultSite, intlRelativeResultMetadata } from "./intl-relative-result.mjs";
+import { intlDayPeriodSite, intlDayPeriodMetadata } from "./intl-day-period.mjs";
 import { intlDurationDigitalSite, intlDurationDigitalMetadata } from "./intl-duration-digital.mjs";
 import { numeralSite, numeralMetadata } from "./intl-numeral.mjs";
 import { catalogNumbers } from "./intl-catalog-numbers.mjs";
@@ -509,6 +510,7 @@ const measuredProfiles = [
   [intlNumberRebuildSite, ["intlNumberRebuild"], intlNumberRebuildMetadata, "rebuildNumberParts"],
   [intlNumberResolvedSite, ["intlNumberResolved"], intlNumberResolvedMetadata, "numberResolvedFields"],
   [intlRelativeResultSite, ["intlRelativeResult"], intlRelativeResultMetadata, "relativeResultFields"],
+  [intlDayPeriodSite, ["intlDayPeriod"], intlDayPeriodMetadata, "dateDayPeriod"],
   [intlDurationDigitalSite, ["intlDurationDigital"], intlDurationDigitalMetadata, "durationDigital"],
   [numeralSite, ["intlNumeral"], numeralMetadata, "numeralData"],
   [catalogDisplaySite, ["intlCatalogDisplayHelper"], catalogDisplayMetadata, "catalogData"],
