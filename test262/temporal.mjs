@@ -162,6 +162,7 @@ import { earlyFieldsSite, observeEarlyFields } from "./temporal-early-fields.mjs
 import { relativeShapeSite, observeRelativeShape } from "./temporal-relative-shape.mjs";
 import { relativeCalendarSite, observeRelativeCalendar } from "./temporal-relative-calendar.mjs";
 import { relativeTypeSite, observeRelativeType } from "./temporal-relative-type.mjs";
+import { anchorRequiredSite, observeAnchorRequired } from "./temporal-anchor-required.mjs";
 import { precisionSite, observePrecision } from "./temporal-precision.mjs";
 import { durationOperandSite, observeDurationOperand } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite, observeFractionalFields } from "./temporal-fractional-fields.mjs";
@@ -348,6 +349,7 @@ const profiles = {
   temporalRelativeShape: [],
   temporalRelativeCalendar: [],
   temporalRelativeType: [],
+  temporalAnchorRequired: [],
   temporalPrecision: [],
   temporalPrecisionHelper: ["temporalHelpers.js"],
   temporalPrecisionCompare: ["compareArray.js","temporalHelpers.js"],
@@ -898,6 +900,10 @@ export function temporalMetadata(row,profile) {
     assert.deepEqual(row.features,site.features,path);
   } else if (relativeTypeSite(path) || profile === "temporalRelativeType") {
     const site = relativeTypeSite(path);
+    assert.equal(site?.profile,profile,path);
+    assert.deepEqual(row.features,site.features,path);
+  } else if (anchorRequiredSite(path) || profile === "temporalAnchorRequired") {
+    const site = anchorRequiredSite(path);
     assert.equal(site?.profile,profile,path);
     assert.deepEqual(row.features,site.features,path);
   } else if (precisionSite(path) || profile === "temporalPrecisionCompare" || profile === "temporalPrecision" || profile === "temporalPrecisionHelper") {
@@ -1468,6 +1474,7 @@ if (process.argv[1] === entry) {
           if (item.profile === "temporalRelativeShape") observeRelativeShape(row,script,initialized(row));
           if (item.profile === "temporalRelativeCalendar") observeRelativeCalendar(row,script,initialized(row));
           if (item.profile === "temporalRelativeType") observeRelativeType(row,script,initialized(row));
+          if (item.profile === "temporalAnchorRequired") observeAnchorRequired(row,script,initialized(row));
           if (item.profile === "temporalUnitOrder") observeUnitOrder(row,script,initialized(row));
           if (["temporalPrecision","temporalPrecisionHelper","temporalPrecisionCompare"].includes(item.profile))
             observePrecision(row,script,initialized(row));

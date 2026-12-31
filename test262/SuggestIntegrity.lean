@@ -17,6 +17,7 @@ import Test262FunctionFinallyReturn
 import Test262FunctionRestNames
 import Test262FunctionHeritage
 import Test262FunctionLiteralClosure
+import Test262FunctionQueuedSearch
 import Test262DescriptorSetter
 import Test262DescriptorSymbol
 import Test262DescriptorCapture
@@ -177,6 +178,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := FunctionLiteralClosure.lexAll body | none
     let p ← FunctionLiteralClosure.parse ts
     guard (FunctionLiteralClosure.check p)
+    return kind
+  | ["functionQueuedSearch"] => do
+    guard (headerOK header)
+    let .ok ts := FunctionQueuedSearch.lexAll body | none
+    let p ← FunctionQueuedSearch.parse ts
+    guard (FunctionQueuedSearch.check p)
     return kind
   | ["descriptorSetter"] => do
     guard (headerOK header)

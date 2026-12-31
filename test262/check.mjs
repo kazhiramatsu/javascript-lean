@@ -197,6 +197,7 @@ import { earlyFieldsSite } from "./temporal-early-fields.mjs";
 import { relativeShapeSite } from "./temporal-relative-shape.mjs";
 import { relativeCalendarSite } from "./temporal-relative-calendar.mjs";
 import { relativeTypeSite } from "./temporal-relative-type.mjs";
+import { anchorRequiredSite } from "./temporal-anchor-required.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -7932,8 +7933,25 @@ const modules = [
   "Test262FunctionLiteralClosureRead", "Test262FunctionLiteralClosureCaptureRead",
   "Test262FunctionLiteralClosureTableRead", "Test262FunctionLiteralClosureParse",
   "Test262FunctionLiteralClosureRun", "Test262FunctionLiteralClosure",
+  "Test262SmTypedCompareGate", "Test262SmTypedCompareRead", "Test262SmTypedCompareSort",
+  "Test262SmTypedCompare",
+  "ObjectTemporalAnchorRequiredChoice", "Test262TemporalAnchorRequiredOptions",
+  "Test262TemporalAnchorRequiredRead", "Test262TemporalAnchorRequiredRun",
+  "Test262TemporalAnchorRequired",
+  "Test262FunctionQueuedSearchHeap", "Test262FunctionQueuedSearchSetup",
+  "Test262FunctionQueuedSearchScope", "Test262FunctionQueuedSearchPost",
+  "Test262FunctionQueuedSearchTimer", "Test262FunctionQueuedSearchPush",
+  "Test262FunctionQueuedSearchTransfer", "Test262FunctionQueuedSearchWalk",
+  "Test262FunctionQueuedSearchTrace", "Test262FunctionQueuedSearchRead",
+  "Test262FunctionQueuedSearchResult", "Test262FunctionQueuedSearchCallback",
+  "Test262FunctionQueuedSearchParse", "Test262FunctionQueuedSearchRun",
+  "Test262FunctionQueuedSearch",
 ];
 const checks = [
+  "Test262FunctionQueuedSearchAudit", "Test262FunctionQueuedSearchOrdinary",
+  "Test262FunctionQueuedSearchWrong", "Test262FunctionQueuedSearchBoundary",
+  "Test262TemporalAnchorRequiredTests",
+  "Test262SmTypedCompareTests",
   "Test262FunctionLiteralClosureAudit", "Test262FunctionLiteralClosureOrdinary",
   "Test262FunctionLiteralClosureWrong", "Test262FunctionLiteralClosureBoundary",
   "Test262SmTypedSealTests",
@@ -11856,6 +11874,7 @@ const profiles = {
   smTypedFixed: { phase: "positive", template: "SmTypedFixed" },
   smTypedFixedDetach: { phase: "positive", template: "SmTypedFixed", includes: ["detachArrayBuffer.js"] },
   smTypedSeal: { phase: "positive", template: "SmTypedSeal" },
+  smTypedCompare: { phase: "positive", template: "SmTypedCompare" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -12629,6 +12648,7 @@ const profiles = {
   temporalRelativeShape: { phase: "positive", template: "TemporalRelativeShape" },
   temporalRelativeCalendar: { phase: "positive", template: "TemporalRelativeCalendar" },
   temporalRelativeType: { phase: "positive", template: "TemporalRelativeType" },
+  temporalAnchorRequired: { phase: "positive", template: "TemporalAnchorRequired" },
   temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
   temporalPrecisionCompare: { phase: "positive", template: "TemporalPrecisionCompare", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
@@ -13663,6 +13683,7 @@ const profiles = {
   functionRestNames: { phase: "positive", template: "FunctionRestNames" },
   functionHeritage: { phase: "positive", template: "FunctionHeritage" },
   functionLiteralClosure: { phase: "positive", template: "FunctionLiteralClosure" },
+  functionQueuedSearch: { phase: "positive", template: "FunctionQueuedSearch" },
   dateCopy: { phase: "positive", template: "DateCopy" },
   dateFieldStop: { phase: "positive", template: "DateFieldStop" },
   dateFieldLog: { phase: "positive", template: "DateFieldLog" },
@@ -16100,6 +16121,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/staging/sm/Function/regress-545980.js","functionQueuedSearch"],
   ["test/staging/sm/Function/regress-524826.js","functionLiteralClosure"],
   ["test/staging/sm/Function/regress-528082.js","functionLiteralClosure"],
   ["test/staging/sm/Function/regress-533254.js","functionLiteralClosure"],
@@ -17086,6 +17108,7 @@ export function route(row, profile) {
     if (profile === "functionFinallyReturn") assert.deepEqual(row.features,[],row.path);
     if (profile === "functionHeritage") assert.deepEqual(row.features,[],row.path);
     if (profile === "functionLiteralClosure") assert.deepEqual(row.features,[],row.path);
+    if (profile === "functionQueuedSearch") assert.deepEqual(row.features,[],row.path);
     if (profile === "proxyForward") assert.deepEqual(row.features,
       row.path.includes("/construct/trap-") ? ["Proxy","Reflect","Reflect.construct"] : ["Proxy"],row.path);
     if (["dateCoercion","dateArgumentLog","dateArgumentThrow","dateArgumentObject","dateArgumentBypass"].includes(profile))
@@ -21067,6 +21090,7 @@ export function selectorFor(kind) {
   if (kind === "temporalRelativeShape") return "test262/SuggestInstant.lean";
   if (kind === "temporalRelativeCalendar") return "test262/SuggestInstant.lean";
   if (kind === "temporalRelativeType") return "test262/SuggestInstant.lean";
+  if (kind === "temporalAnchorRequired") return "test262/SuggestInstant.lean";
   if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPrecisionCompare" || kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
@@ -21297,6 +21321,7 @@ export function selectorFor(kind) {
   if (kind === "smTypedFixed" || kind === "smTypedFixedDetach") return "test262/SuggestSmTyped.lean";
   if (kind === "smTypedSeal") return "test262/SuggestSmTyped.lean";
   if (kind === "smTypedAcross") return "test262/SuggestSmTyped.lean";
+  if (kind === "smTypedCompare") return "test262/SuggestSmTyped.lean";
   if (kind === "smClassEval") return "test262/SuggestSm.lean";
   if (kind === "smClassArrow") return "test262/SuggestSm.lean";
   if (kind === "smClassStash") return "test262/SuggestSm.lean";
@@ -24482,6 +24507,12 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     }
     if (relativeTypeSite(row.path)) {
       const {profile} = relativeTypeSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (anchorRequiredSite(row.path)) {
+      const {profile} = anchorRequiredSite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;
