@@ -1207,6 +1207,7 @@ def classesAndIterators:
   and .profiles.temporalRelativeType.files >= 2 and .profiles.temporalRelativeType.variants == 2 * .profiles.temporalRelativeType.files
   and .profiles.temporalAnchorRequired.files >= 2 and .profiles.temporalAnchorRequired.variants == 2 * .profiles.temporalAnchorRequired.files
   and .profiles.temporalDurationOrder.files >= 4 and .profiles.temporalDurationOrder.variants == 2 * .profiles.temporalDurationOrder.files
+  and .profiles.temporalCalendarOrder.files >= 4 and .profiles.temporalCalendarOrder.variants == 2 * .profiles.temporalCalendarOrder.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
   and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
   and .profiles.temporalPrecisionHelper.files >= 111 and .profiles.temporalPrecisionHelper.variants == 2 * .profiles.temporalPrecisionHelper.files
@@ -3677,7 +3678,7 @@ def diagnosticTotals:
   and .summary.pending["Global binding"] == 2
   and .summary.pending["Declaration completion"] == 32
   and .summary.pending["Enumeration order"] == 2
-  and .summary.pending["Implementation-defined approximation"] == 28
+  and .summary.pending["Implementation-defined approximation"] == 29
   and .summary.pending["Relative time sign"] == 12
   and .summary.pending["Swallowed assertion"] == 1
   and .summary.pending["Host assumption"] == 118
@@ -3954,6 +3955,9 @@ def modesAndDiagnostics:
     | ($cases | length) == 1 and all($cases[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "intlNumberLimits")] as $cases
+    | ($cases | length) == 1 and all($cases[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "smTypedStable")] as $cases
     | ($cases | length) == 1 and all($cases[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "smTypedPower")] as $cases

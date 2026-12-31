@@ -6,6 +6,7 @@ import Test262TemporalRelativeCalendar
 import Test262TemporalRelativeType
 import Test262TemporalAnchorRequired
 import Test262TemporalDurationOrder
+import Test262TemporalCalendarOrder
 import Test262TemporalInstantInput
 import Test262TemporalInstantBounds
 import Lean.Data.Json
@@ -66,6 +67,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TemporalDurationOrder.lexAll body | none
     let p ← TemporalDurationOrder.parse ts
     guard (TemporalDurationOrder.check p)
+    return kind
+  | ["temporalCalendarOrder"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalCalendarOrder.lexAll body | none
+    let p ← TemporalCalendarOrder.parse ts
+    guard (TemporalCalendarOrder.check p)
     return kind
   | ["temporalInstantInput"] => do
     guard (headerOK header)

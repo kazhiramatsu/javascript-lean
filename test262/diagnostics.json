@@ -2485,6 +2485,11 @@
     "sha256": "f3e35046b2acb6886ec8e93b5c302235395f7e930f0cf4bbf76de70884ae512f"
   },
   {
+    "path": "test/staging/sm/TypedArray/sort_stable.js",
+    "profile": "smTypedStable",
+    "sha256": "e534a877f441f5d4eb472d8da6d0bb1f53a5ecdb95b07be86eeb34f8fa25bcb2"
+  },
+  {
     "path": "test/staging/sm/TypedArray/constructor-byteoffsets-bounds.js",
     "profile": "smTypedPower",
     "sha256": "8ead6aa2d7f1b0f98328656ccc9a024e2fcdfa8499ee43c8726a758de2f0c1f4"

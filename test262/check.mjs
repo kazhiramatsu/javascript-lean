@@ -199,6 +199,7 @@ import { relativeCalendarSite } from "./temporal-relative-calendar.mjs";
 import { relativeTypeSite } from "./temporal-relative-type.mjs";
 import { anchorRequiredSite } from "./temporal-anchor-required.mjs";
 import { durationOrderSite } from "./temporal-duration-order.mjs";
+import { calendarOrderSite } from "./temporal-calendar-order.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -7975,8 +7976,18 @@ const modules = [
   "Test262IntlTemporalWeekdayRead", "Test262IntlTemporalWeekdayRun", "Test262IntlTemporalWeekday",
   "ObjectIntlTemporalArabicDigits", "Test262IntlTemporalArabicRead", "Test262IntlTemporalArabicRun",
   "Test262IntlTemporalArabic",
+  "Test262SmTypedStableSeries", "Test262SmTypedStableSort", "Test262SmTypedStableEqual",
+  "Test262SmTypedStablePower", "Test262SmTypedStableZero", "Test262SmTypedStableRead",
+  "Test262SmTypedStable",
+  "ObjectTemporalCalendarOrderDays", "ObjectTemporalCalendarOrderRule",
+  "Test262TemporalCalendarOrderSource", "Test262TemporalCalendarOrderCreate",
+  "Test262TemporalCalendarOrderOptions", "Test262TemporalCalendarOrderCompare",
+  "Test262TemporalCalendarOrderProgram", "Test262TemporalCalendarOrderRun",
+  "Test262TemporalCalendarOrderRead", "Test262TemporalCalendarOrder",
 ];
 const checks = [
+  "Test262TemporalCalendarOrderTests",
+  "Test262SmTypedStableTests",
   "Test262IntlTemporalArabicTests",
   "Test262IntlTemporalWeekdayTests",
   "Test262FunctionMembershipAudit", "Test262FunctionMembershipOrdinary",
@@ -12687,6 +12698,7 @@ const profiles = {
   temporalRelativeType: { phase: "positive", template: "TemporalRelativeType" },
   temporalAnchorRequired: { phase: "positive", template: "TemporalAnchorRequired" },
   temporalDurationOrder: { phase: "positive", template: "TemporalDurationOrder" },
+  temporalCalendarOrder: { phase: "positive", template: "TemporalCalendarOrder" },
   temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
   temporalPrecisionCompare: { phase: "positive", template: "TemporalPrecisionCompare", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
@@ -21133,6 +21145,7 @@ export function selectorFor(kind) {
   if (kind === "temporalRelativeType") return "test262/SuggestInstant.lean";
   if (kind === "temporalAnchorRequired") return "test262/SuggestInstant.lean";
   if (kind === "temporalDurationOrder") return "test262/SuggestInstant.lean";
+  if (kind === "temporalCalendarOrder") return "test262/SuggestInstant.lean";
   if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPrecisionCompare" || kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
@@ -24562,6 +24575,12 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     }
     if (durationOrderSite(row.path)) {
       const {profile} = durationOrderSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (calendarOrderSite(row.path)) {
+      const {profile} = calendarOrderSite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;

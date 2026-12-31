@@ -59,6 +59,7 @@ import { observeArrayHigh, validateArrayHigh } from "./array-high.mjs";
 import { observeIntlDurationPower, validateIntlDurationPower } from "./intl-duration-power.mjs";
 import { runSmInnerCaller, validateSmInnerCaller } from "./sm-inner-caller.mjs";
 import { observeIntlNumberLimits, intlNumberLimitsMetadata } from "./intl-number-limits-difference.mjs";
+import { observeSmTypedStable, validateSmTypedStable } from "./sm-typed-stable.mjs";
 import { observeSmTypedPower, validateSmTypedPower } from "./sm-typed-power.mjs";
 import { observeIntlCanonicalPower, validateIntlCanonicalPower } from "./intl-canonical-power.mjs";
 import { observeNumericPower, validateNumericPower } from "./numeric-power.mjs";
@@ -131,6 +132,7 @@ export const diagnosticTemplates = Object.freeze({
   stringReplaceMath: "StringReplaceMath",
   smInnerCaller: "SmInnerCaller",
   intlNumberLimits: "IntlNumberLimits",
+  smTypedStable: "SmTypedStable",
   smTypedPower: "SmTypedPower",
   intlCanonicalPower: "IntlCanonicalPower",
   numericPower: "NumericInputPower",
@@ -277,6 +279,7 @@ export function diagnosticReason(profile) {
   if (profile === "smInnerCaller") return "Unhandled rejection";
   if (profile === "intlDurationPower") return "Implementation-defined approximation";
   if (profile === "intlNumberLimits") return "Implementation-defined approximation";
+  if (profile === "smTypedStable") return "Implementation-defined approximation";
   if (profile === "smTypedPower") return "Implementation-defined approximation";
   if (profile === "numericPower" || profile === "intlCanonicalPower") return "Implementation-defined approximation";
   if (profile === "arrayViewConcat") return "Implementation-defined approximation";
@@ -336,6 +339,7 @@ export function validateDiagnostic(row, profile) {
   }
   if (profile === "smInnerCaller") return validateSmInnerCaller(row,profile);
   if (profile === "intlNumberLimits") return intlNumberLimitsMetadata(row,profile);
+  if (profile === "smTypedStable") return validateSmTypedStable(row,profile);
   if (profile === "smTypedPower") return validateSmTypedPower(row,profile);
   if (profile === "intlCanonicalPower") return validateIntlCanonicalPower(row,profile);
   if (profile === "numericPower") return validateNumericPower(row,profile);
@@ -441,6 +445,7 @@ const promiseOrEdition = c =>
   c.profile !== "intlCatalogEra" &&
   c.profile !== "intlDurationPower" &&
   c.profile !== "intlNumberLimits" &&
+  c.profile !== "smTypedStable" &&
   c.profile !== "smTypedPower" &&
   c.profile !== "intlCanonicalPower" &&
   c.profile !== "numericPower" &&
@@ -542,6 +547,7 @@ export function observeDiagnosticSelection(all,harness) {
     + all.filter(c=>c.profile === "intlDurationPower").reduce((n,c)=>n+observeIntlDurationPower(c,harness),0)
     + all.filter(c=>c.profile === "intlNumberLimits").reduce((n,c)=>
         n + c.row.modes.reduce((m,mode)=>m+observeIntlNumberLimits(c.row,c.source,harness,mode),0),0)
+    + all.filter(c=>c.profile === "smTypedStable").reduce((n,c)=>n+observeSmTypedStable(c,harness),0)
     + all.filter(c=>c.profile === "smTypedPower").reduce((n,c)=>n+observeSmTypedPower(c,harness),0)
     + all.filter(c=>c.profile === "intlCanonicalPower").reduce((n,c)=>n+observeIntlCanonicalPower(c,harness),0)
     + all.filter(c=>c.profile === "numericPower").reduce((n,c)=>n+observeNumericPower(c,harness),0)

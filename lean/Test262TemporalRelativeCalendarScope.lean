@@ -44,7 +44,7 @@ def prototype : Family → ObjectId
   | _ => 4
 
 def realm : Realm :=
-  ⟨⟨0,1,10,3,prototype,5,fun i => [3,5,7,9,11,12,14,15,17].contains i⟩,6,7⟩
+  ⟨⟨0,1,10,3,prototype,5,fun i => [3,5,7,9,11,12,14,15,17,18].contains i⟩,6,7⟩
 
 def root : Object :=
   let obj := box "Duration" 3
@@ -54,11 +54,15 @@ def root : Object :=
 def getters (f : ObjectId) : Object :=
   ({prototype := some 1} : Object).put Part.day.key (TemporalWrong.descriptor f)
 
+-- Keep PlainDate.from available together with the prototype getter.
+def dateOwner : Object :=
+  (TemporalBuiltin.Example.owner 13).put (key "from") (.data (.object 18) true false true)
+
 def world (s : Site) : World Unit :=
   ⟨⟨[root,{}, {},ctor s,box s.op.name 5,{},box "constructor" 7,{},
       box "constructor" 9,{},{prototype := some 1},{prototype := some 1},
-      TemporalBuiltin.Example.owner 13,getters 14,{},
-      TemporalBuiltin.Example.owner 16,getters 17,{}],()⟩,fun _ => none,0⟩
+      dateOwner,getters 14,{},
+      TemporalBuiltin.Example.owner 16,getters 17,{},{}],()⟩,fun _ => none,0⟩
 
 theorem blank (s : Site) (i n : ObjectId)
     (hit : (world s).heap.node i = some (TemporalBuiltin.Example.owner n)) :
@@ -69,6 +73,21 @@ theorem blank (s : Site) (i n : ObjectId)
     (.missing (show (world s).heap.node 2 = some {} from rfl) rfl rfl)⟩
   unfold TemporalBuiltin.Example.owner
   rw [Object.own_put_other _ (TemporalWrong.Example.notProto k)]
+  rfl
+
+theorem blankDate (s : Site) : Blank (world s) 12 := by
+  have hit : (world s).heap.node 12 = some dateOwner := rfl
+  refine ⟨⟨_,hit⟩,rfl,?_⟩
+  intro k
+  refine ⟨2,.parent hit ?_ (show dateOwner.prototype = some 2 from rfl)
+    (.missing (show (world s).heap.node 2 = some {} from rfl) rfl rfl)⟩
+  have apart : k.key ≠ key "from" := by
+    intro eq
+    have known := TemporalTypes.named_key k
+    rw [eq] at known
+    cases known
+  rw [dateOwner,Object.own_put_other _ apart,TemporalBuiltin.Example.owner,
+    Object.own_put_other _ (TemporalWrong.Example.notProto k)]
   rfl
 
 theorem getter (s : Site) (i g : ObjectId) (t : Target) (day : TemporalWrong.first t = .day)
