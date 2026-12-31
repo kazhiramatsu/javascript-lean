@@ -56795,5 +56795,8 @@
   ],
   "functionMembershipLoops": [
     "test/staging/sm/Function/has-instance-jitted.js"
+  ],
+  "smTypedSorted": [
+    "test/staging/sm/TypedArray/sort_sorted.js"
   ]
 }

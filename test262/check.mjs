@@ -7997,8 +7997,12 @@ const modules = [
   "Test262FunctionMembershipLoopsPair", "Test262FunctionMembershipLoopsQuartet",
   "Test262FunctionMembershipLoopsRead", "Test262FunctionMembershipLoopsRun",
   "Test262FunctionMembershipLoops",
+  "Test262SmTypedSortedBlock", "Test262SmTypedSortedDigit", "Test262SmTypedSortedDifference",
+  "Test262SmTypedSortedOrder", "Test262SmTypedSortedObserve", "Test262SmTypedSortedSeries",
+  "Test262SmTypedSortedRead", "Test262SmTypedSorted",
 ];
 const checks = [
+  "Test262SmTypedSortedTests",
   "Test262FunctionMembershipLoopsAudit", "Test262FunctionMembershipLoopsOrdinary",
   "Test262FunctionMembershipLoopsWrong", "Test262FunctionMembershipLoopsBoundary",
   "Test262TemporalCalendarOrderTests",
@@ -11938,6 +11942,7 @@ const profiles = {
   smTypedSeal: { phase: "positive", template: "SmTypedSeal" },
   smTypedCompare: { phase: "positive", template: "SmTypedCompare" },
   smTypedBridge: { phase: "positive", hosts: 1, template: "SmTypedBridge", includes: ["compareArray.js"] },
+  smTypedSorted: { phase: "positive", template: "SmTypedSorted" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -21401,6 +21406,7 @@ export function selectorFor(kind) {
   if (kind === "smTypedAcross") return "test262/SuggestSmTyped.lean";
   if (kind === "smTypedCompare") return "test262/SuggestSmTyped.lean";
   if (kind === "smTypedBridge") return "test262/SuggestSmTyped.lean";
+  if (kind === "smTypedSorted") return "test262/SuggestSmTyped.lean";
   if (kind === "smClassEval") return "test262/SuggestSm.lean";
   if (kind === "smClassArrow") return "test262/SuggestSm.lean";
   if (kind === "smClassStash") return "test262/SuggestSm.lean";

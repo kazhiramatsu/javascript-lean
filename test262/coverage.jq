@@ -1775,6 +1775,7 @@ def regularExpressionsAndScopes:
   and .profiles.smTypedAcross.files >= 1 and .profiles.smTypedAcross.variants == 2 * .profiles.smTypedAcross.files
   and .profiles.smTypedCompare.files >= 1 and .profiles.smTypedCompare.variants == 2 * .profiles.smTypedCompare.files
   and .profiles.smTypedBridge.files >= 1 and .profiles.smTypedBridge.variants == 2 * .profiles.smTypedBridge.files
+  and .profiles.smTypedSorted.files >= 1 and .profiles.smTypedSorted.variants == 2 * .profiles.smTypedSorted.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
