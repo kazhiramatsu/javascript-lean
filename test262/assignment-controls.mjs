@@ -710,6 +710,7 @@ export function compareAssignments(harness) {
     ["FunctionBodyConversion",6,4,"throwsValue"],
     ["FunctionAnonymousBinding",6,4,"eval"],
     ["FunctionEvalWithParam",6,4,"eval"],
+    ["FunctionParameterCuts",6,4,"eval"],
     ["AnnexAlias",3,3],
     ["AnnexDateYear",7,4],
     ["AnnexDateHook",4,3],
