@@ -2685,6 +2685,16 @@
     "sha256": "6d515b19d93696d0a118dd727feeea44ed20ad4b9367a1215ddfb7c06c966db6"
   },
   {
+    "path": "test/intl402/DateTimeFormat/constructor-options-calendar-islamic-fallback.js",
+    "profile": "intlCalendarFallback",
+    "sha256": "f6915bf8ab652ce2602068df6abdc9dec319752724c664deb63e96eb3fb7da66"
+  },
+  {
+    "path": "test/intl402/DateTimeFormat/constructor-options-calendar-islamic-rgsa-ignored.js",
+    "profile": "intlCalendarExtra",
+    "sha256": "cf9449a66a8b8cd2eaad2d4f9b4eef5a30ea856ffd6d1c85b3b04c3e0ce88058"
+  },
+  {
     "path": "test/intl402/Intl/supportedValuesOf/calendars-required-by-intl-era-monthcode.js",
     "profile": "intlCatalogEra",
     "sha256": "19a58d17a8953e228a10e28e0da5bc3f80c52ea662151650f71667efa13a9616"
