@@ -8029,8 +8029,19 @@ const modules = [
   "Test262FunctionBoundFactoryBoth", "Test262FunctionBoundFactoryCallsAll",
   "Test262FunctionBoundFactoryLex", "Test262FunctionBoundFactoryTokens",
   "Test262FunctionBoundFactoryRead", "Test262FunctionBoundFactoryRun", "Test262FunctionBoundFactory",
+  "Test262FunctionBodyConversionArguments", "Test262FunctionBodyConversionHost",
+  "Test262FunctionBodyConversionObject", "Test262FunctionBodyConversionConnect",
+  "Test262FunctionBodyConversionTokens", "Test262FunctionBodyConversionRead",
+  "Test262FunctionBodyConversionRun", "Test262FunctionBodyConversion",
+  "Test262SmTypedOffsetKeys", "Test262SmTypedOffsetDense", "Test262SmTypedOffsetDefault",
+  "Test262SmTypedOffsetView", "Test262SmTypedOffsetWrapper", "Test262SmTypedOffsetFrame",
+  "Test262SmTypedOffsetSignal", "Test262SmTypedOffsetMethods", "Test262SmTypedOffsetRun",
+  "Test262SmTypedOffsetRead", "Test262SmTypedOffset",
 ];
 const checks = [
+  "Test262SmTypedOffsetTests",
+  "Test262FunctionBodyConversionAudit", "Test262FunctionBodyConversionOrdinary",
+  "Test262FunctionBodyConversionWrong", "Test262FunctionBodyConversionBoundary",
   "Test262FunctionBoundFactoryAudit", "Test262FunctionBoundFactoryOrdinary",
   "Test262FunctionBoundFactoryWrong", "Test262FunctionBoundFactoryBoundary",
   "Test262IntlTemporalZoneTests",
@@ -11978,6 +11989,7 @@ const profiles = {
   smTypedCompare: { phase: "positive", template: "SmTypedCompare" },
   smTypedBridge: { phase: "positive", hosts: 1, template: "SmTypedBridge", includes: ["compareArray.js"] },
   smTypedSorted: { phase: "positive", template: "SmTypedSorted" },
+  smTypedOffset: { phase: "positive", template: "SmTypedOffset", includes: ["sm/non262-TypedArray-shell.js"] },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -13796,6 +13808,7 @@ const profiles = {
   functionMembershipLoops: { phase: "positive", template: "FunctionMembershipLoops" },
   functionProxyMetadata: { phase: "positive", template: "FunctionProxyMetadata" },
   functionBoundFactory: { phase: "positive", template: "FunctionBoundFactory", includes: ["compareArray.js"] },
+  functionBodyConversion: { phase: "positive", template: "FunctionBodyConversion", includes: ["sm/assertThrowsValue.js"] },
   dateCopy: { phase: "positive", template: "DateCopy" },
   dateFieldStop: { phase: "positive", template: "DateFieldStop" },
   dateFieldLog: { phase: "positive", template: "DateFieldLog" },
@@ -16242,6 +16255,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/staging/sm/Function/function-constructor-toString-arguments-before-parsing-params.js","functionBodyConversion"],
   ["test/staging/sm/Function/bound-non-constructable.js","functionBoundFactory"],
   ["test/staging/sm/Function/bound-length-and-name.js","functionProxyMetadata"],
   ["test/staging/sm/Function/has-instance-jitted.js","functionMembershipLoops"],
@@ -17238,6 +17252,7 @@ export function route(row, profile) {
     if (profile === "functionMembershipLoops") assert.deepEqual(row.features,[],row.path);
     if (profile === "functionProxyMetadata") assert.deepEqual(row.features,[],row.path);
     if (profile === "functionBoundFactory") assert.deepEqual(row.features,[],row.path);
+    if (profile === "functionBodyConversion") assert.deepEqual(row.features,[],row.path);
     if (profile === "proxyForward") assert.deepEqual(row.features,
       row.path.includes("/construct/trap-") ? ["Proxy","Reflect","Reflect.construct"] : ["Proxy"],row.path);
     if (["dateCoercion","dateArgumentLog","dateArgumentThrow","dateArgumentObject","dateArgumentBypass"].includes(profile))
@@ -21460,6 +21475,7 @@ export function selectorFor(kind) {
   if (kind === "smTypedCompare") return "test262/SuggestSmTyped.lean";
   if (kind === "smTypedBridge") return "test262/SuggestSmTyped.lean";
   if (kind === "smTypedSorted") return "test262/SuggestSmTyped.lean";
+  if (kind === "smTypedOffset") return "test262/SuggestSmTyped.lean";
   if (kind === "smClassEval") return "test262/SuggestSm.lean";
   if (kind === "smClassArrow") return "test262/SuggestSm.lean";
   if (kind === "smClassStash") return "test262/SuggestSm.lean";

@@ -707,6 +707,7 @@ export function compareAssignments(harness) {
     ["FunctionMembershipLoops",6,8,"false"],
     ["FunctionProxyMetadata",7,6,"false"],
     ["FunctionBoundFactory",3,4,"true"],
+    ["FunctionBodyConversion",6,4,"throwsValue"],
     ["AnnexAlias",3,3],
     ["AnnexDateYear",7,4],
     ["AnnexDateHook",4,3],
@@ -951,6 +952,7 @@ export function compareAssignments(harness) {
         helpers.push("dateConstants.js");
       }
       if (compare === "nans") helpers.push("nans.js");
+      if (compare === "throwsValue") helpers.push("sm/assertThrowsValue.js");
       if (compare === "traps") helpers.push("proxyTrapsHelper.js");
       if (compare === "constructor") helpers.push("isConstructor.js");
       for (const name of helpers) {

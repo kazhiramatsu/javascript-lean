@@ -22,6 +22,7 @@ import Test262FunctionMembership
 import Test262FunctionMembershipLoops
 import Test262FunctionProxyMetadata
 import Test262FunctionBoundFactory
+import Test262FunctionBodyConversion
 import Test262DescriptorSetter
 import Test262DescriptorSymbol
 import Test262DescriptorCapture
@@ -212,6 +213,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := FunctionBoundFactory.lexAll body | none
     let p ← FunctionBoundFactory.parse ts
     guard (FunctionBoundFactory.check p)
+    return kind
+  | ["functionBodyConversion"] => do
+    guard (headerOK header)
+    let .ok ts := FunctionBodyConversion.lexAll body | none
+    let p ← FunctionBodyConversion.parse ts
+    guard (FunctionBodyConversion.check p)
     return kind
   | ["descriptorSetter"] => do
     guard (headerOK header)
