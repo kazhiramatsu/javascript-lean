@@ -175,6 +175,7 @@ import { anchorRequiredSite, observeAnchorRequired } from "./temporal-anchor-req
 import { durationOrderSite, observeDurationOrder } from "./temporal-duration-order.mjs";
 import { calendarOrderSite, observeCalendarOrder } from "./temporal-calendar-order.mjs";
 import { binaryDurationSite, observeBinaryDuration } from "./temporal-binary-duration.mjs";
+import { subsecondShiftSite, observeSubsecondShift } from "./temporal-subsecond-shift.mjs";
 import { precisionSite, observePrecision } from "./temporal-precision.mjs";
 import { durationOperandSite, observeDurationOperand } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite, observeFractionalFields } from "./temporal-fractional-fields.mjs";
@@ -372,6 +373,8 @@ const profiles = {
   temporalDurationOrder: [],
   temporalCalendarOrder: [],
   temporalBinaryDuration: [],
+  temporalSubsecondShift: [],
+  temporalSubsecondShiftPlain: ["temporalHelpers.js"],
   temporalPrecision: [],
   temporalPrecisionHelper: ["temporalHelpers.js"],
   temporalPrecisionCompare: ["compareArray.js","temporalHelpers.js"],
@@ -947,6 +950,10 @@ export function temporalMetadata(row,profile) {
     assert.deepEqual(row.features,site.features,path);
   } else if (binaryDurationSite(path) || profile === "temporalBinaryDuration") {
     const site = binaryDurationSite(path);
+    assert.equal(site?.profile,profile,path);
+    assert.deepEqual(row.features,site.features,path);
+  } else if (subsecondShiftSite(path) || profile === "temporalSubsecondShift" || profile === "temporalSubsecondShiftPlain") {
+    const site = subsecondShiftSite(path);
     assert.equal(site?.profile,profile,path);
     assert.deepEqual(row.features,site.features,path);
   } else if (precisionSite(path) || profile === "temporalPrecisionCompare" || profile === "temporalPrecision" || profile === "temporalPrecisionHelper") {
@@ -1539,6 +1546,7 @@ if (process.argv[1] === entry) {
           if (item.profile === "temporalDurationOrder") observeDurationOrder(row,script,initialized(row));
           if (item.profile === "temporalCalendarOrder") observeCalendarOrder(row,script,initialized(row));
           if (item.profile === "temporalBinaryDuration") observeBinaryDuration(row,script,initialized(row));
+          if (item.profile === "temporalSubsecondShift" || item.profile === "temporalSubsecondShiftPlain") observeSubsecondShift(row,script,initialized(row));
           if (item.profile === "temporalUnitOrder") observeUnitOrder(row,script,initialized(row));
           if (["temporalPrecision","temporalPrecisionHelper","temporalPrecisionCompare"].includes(item.profile))
             observePrecision(row,script,initialized(row));

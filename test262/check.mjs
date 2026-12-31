@@ -201,6 +201,7 @@ import { anchorRequiredSite } from "./temporal-anchor-required.mjs";
 import { durationOrderSite } from "./temporal-duration-order.mjs";
 import { calendarOrderSite } from "./temporal-calendar-order.mjs";
 import { binaryDurationSite } from "./temporal-binary-duration.mjs";
+import { subsecondShiftSite } from "./temporal-subsecond-shift.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -8083,8 +8084,25 @@ const modules = [
   "Test262FunctionStrictCallerTrace", "Test262FunctionStrictCallerBox",
   "Test262FunctionStrictCallerTokens", "Test262FunctionStrictCallerRead",
   "Test262FunctionStrictCallerRun", "Test262FunctionStrictCaller",
+  "ObjectTemporalSubsecondShiftSpan", "ObjectTemporalSubsecondShiftNumber",
+  "ObjectTemporalSubsecondShiftMove", "Test262TemporalSubsecondShiftCheck",
+  "Test262TemporalSubsecondShiftRealm", "Test262TemporalSubsecondShiftLocals",
+  "Test262TemporalSubsecondShiftArgument", "Test262TemporalSubsecondShiftInvoke",
+  "Test262TemporalSubsecondShiftTrace", "Test262TemporalSubsecondShiftRun",
+  "Test262TemporalSubsecondShiftRead", "Test262TemporalSubsecondShift",
+  "ObjectIntlZoneCaseSet", "ObjectIntlZoneCaseOrder", "ObjectIntlZoneCaseCalls",
+  "ObjectIntlZoneCaseAll", "ObjectIntlZoneCaseFirst", "Test262IntlZoneCaseRows",
+  "Test262IntlZoneCaseRead", "Test262IntlZoneCase",
+  "Test262FunctionEvalDeclarationPlan", "Test262FunctionEvalDeclarationBinding",
+  "Test262FunctionEvalDeclarationExecute", "Test262FunctionEvalDeclarationOrdered",
+  "Test262FunctionEvalDeclarationTokens", "Test262FunctionEvalDeclarationRead",
+  "Test262FunctionEvalDeclarationRun", "Test262FunctionEvalDeclaration",
 ];
 const checks = [
+  "Test262FunctionEvalDeclarationAudit", "Test262FunctionEvalDeclarationOrdinary",
+  "Test262FunctionEvalDeclarationWrong", "Test262FunctionEvalDeclarationBoundary",
+  "Test262IntlZoneCaseTests",
+  "Test262TemporalSubsecondShiftTests",
   "Test262FunctionStrictCallerAudit", "Test262FunctionStrictCallerOrdinary",
   "Test262FunctionStrictCallerWrong", "Test262FunctionStrictCallerBoundary",
   "Test262FunctionCapturedThisAudit", "Test262FunctionCapturedThisOrdinary",
@@ -12833,6 +12851,8 @@ const profiles = {
   temporalDurationOrder: { phase: "positive", template: "TemporalDurationOrder" },
   temporalCalendarOrder: { phase: "positive", template: "TemporalCalendarOrder" },
   temporalBinaryDuration: { phase: "positive", template: "TemporalBinaryDuration" },
+  temporalSubsecondShiftPlain: { phase: "positive", template: "TemporalSubsecondShift", includes: ["temporalHelpers.js"] },
+  temporalSubsecondShift: { phase: "positive", template: "TemporalSubsecondShift" },
   temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
   temporalPrecisionCompare: { phase: "positive", template: "TemporalPrecisionCompare", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
@@ -13884,6 +13904,7 @@ const profiles = {
   functionParameterCuts: { phase: "positive", template: "FunctionParameterCuts" },
   functionCapturedThis: { phase: "positive", template: "FunctionCapturedThis" },
   functionStrictCaller: { phase: "positive", template: "FunctionStrictCaller" },
+  functionEvalDeclaration: { phase: "positive", template: "FunctionEvalDeclaration" },
   dateCopy: { phase: "positive", template: "DateCopy" },
   dateFieldStop: { phase: "positive", template: "DateFieldStop" },
   dateFieldLog: { phase: "positive", template: "DateFieldLog" },
@@ -21340,6 +21361,7 @@ export function selectorFor(kind) {
   if (kind === "temporalDurationOrder") return "test262/SuggestInstant.lean";
   if (kind === "temporalCalendarOrder") return "test262/SuggestInstant.lean";
   if (kind === "temporalBinaryDuration") return "test262/SuggestInstant.lean";
+  if (kind === "temporalSubsecondShift" || kind === "temporalSubsecondShiftPlain") return "test262/SuggestInstant.lean";
   if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPrecisionCompare" || kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
@@ -21534,6 +21556,7 @@ export function selectorFor(kind) {
   if (kind === "functionAnonymousBinding") return "test262/SuggestIntegrity.lean";
   if (kind === "functionEvalWithParam") return "test262/SuggestIntegrity.lean";
   if (kind === "functionParameterCuts") return "test262/SuggestIntegrity.lean";
+  if (kind === "functionEvalDeclaration") return "test262/SuggestIntegrity.lean";
   if (kind === "argumentIsolation") return "test262/SuggestIntegrity.lean";
   if (kind === "argumentIteratorFrames") return "test262/SuggestIntegrity.lean";
   if (kind === "functionRestNames") return "test262/SuggestIntegrity.lean";
@@ -24793,6 +24816,12 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     }
     if (binaryDurationSite(row.path)) {
       const {profile} = binaryDurationSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (subsecondShiftSite(row.path)) {
+      const {profile} = subsecondShiftSite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;

@@ -28,6 +28,7 @@ import Test262FunctionEvalWithParam
 import Test262FunctionParameterCuts
 import Test262FunctionCapturedThis
 import Test262FunctionStrictCaller
+import Test262FunctionEvalDeclaration
 import Test262DescriptorSetter
 import Test262DescriptorSymbol
 import Test262DescriptorCapture
@@ -254,6 +255,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := FunctionStrictCaller.lexAll body | none
     let p ← FunctionStrictCaller.parse ts
     guard (FunctionStrictCaller.check p)
+    return kind
+  | ["functionEvalDeclaration"] => do
+    guard (headerOK header)
+    let .ok ts := FunctionEvalDeclaration.lexAll body | none
+    let p ← FunctionEvalDeclaration.parse ts
+    guard (FunctionEvalDeclaration.check p)
     return kind
   | ["descriptorSetter"] => do
     guard (headerOK header)

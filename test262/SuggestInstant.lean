@@ -8,6 +8,7 @@ import Test262TemporalAnchorRequired
 import Test262TemporalDurationOrder
 import Test262TemporalCalendarOrder
 import Test262TemporalBinaryDuration
+import Test262TemporalSubsecondShift
 import Test262TemporalInstantInput
 import Test262TemporalInstantBounds
 import Lean.Data.Json
@@ -80,6 +81,13 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TemporalBinaryDuration.lexAll body | none
     let p ← TemporalBinaryDuration.parse ts
     guard (TemporalBinaryDuration.check p)
+    return kind
+  | ["temporalSubsecondShift"] | ["temporalSubsecondShiftPlain"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalSubsecondShift.lexAll body | none
+    let p ← TemporalSubsecondShift.parse ts
+    guard ((TemporalSubsecondShift.Read.helper p.family).isSome == (kind == "temporalSubsecondShiftPlain"))
+    guard (TemporalSubsecondShift.check p)
     return kind
   | ["temporalInstantInput"] => do
     guard (headerOK header)
