@@ -1213,6 +1213,10 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "argumentParamShadow" ||
         profile === "smTypedEmpty" ||
         profile === "argumentOwnAttributes" ||
+        profile === "temporalFactoryDefaults" ||
+        profile === "temporalFactoryDefaultsHelper" ||
+        profile === "intlDayPeriod" ||
+        profile === "smTypedAccessor" || profile === "smTypedAccessorRealm" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;

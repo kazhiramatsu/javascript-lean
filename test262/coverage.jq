@@ -217,6 +217,8 @@ def summaryAndTools:
   and .summary.numberResolvedFields == (.profiles.intlNumberResolved | {files,variants})
   and .summary.relativeResultFields == {files:1,variants:2}
   and .summary.relativeResultFields == (.profiles.intlRelativeResult | {files,variants})
+  and .summary.dateDayPeriod == {files:6,variants:12}
+  and .summary.dateDayPeriod == (.profiles.intlDayPeriod | {files,variants})
   and .summary.durationDigital == {files:4,variants:8}
   and .summary.durationDigital == (.profiles.intlDurationDigital | {files,variants})
   and .summary.numeralData == {files:6,variants:12}
@@ -1187,6 +1189,8 @@ def classesAndIterators:
   and .profiles.temporalInstantBounds.files >= 3 and .profiles.temporalInstantBounds.variants == 2 * .profiles.temporalInstantBounds.files
   and .profiles.temporalReplica.files >= 2 and .profiles.temporalReplica.variants == 2 * .profiles.temporalReplica.files
   and .profiles.temporalReplicaHelper.files >= 5 and .profiles.temporalReplicaHelper.variants == 2 * .profiles.temporalReplicaHelper.files
+  and .profiles.temporalFactoryDefaults.files >= 1 and .profiles.temporalFactoryDefaults.variants == 2 * .profiles.temporalFactoryDefaults.files
+  and .profiles.temporalFactoryDefaultsHelper.files >= 5 and .profiles.temporalFactoryDefaultsHelper.variants == 2 * .profiles.temporalFactoryDefaultsHelper.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
   and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
   and .profiles.temporalPrecisionHelper.files >= 111 and .profiles.temporalPrecisionHelper.variants == 2 * .profiles.temporalPrecisionHelper.files
@@ -1733,6 +1737,8 @@ def regularExpressionsAndScopes:
   and .profiles.smTypedShell.files >= 2 and .profiles.smTypedShell.variants == 2 * .profiles.smTypedShell.files
   and .profiles.smTypedEntry.files >= 2 and .profiles.smTypedEntry.variants == 2 * .profiles.smTypedEntry.files
   and .profiles.smTypedEmpty.files >= 1 and .profiles.smTypedEmpty.variants == 2 * .profiles.smTypedEmpty.files
+  and .profiles.smTypedAccessor.files >= 1 and .profiles.smTypedAccessor.variants == 2 * .profiles.smTypedAccessor.files
+  and .profiles.smTypedAccessorRealm.files >= 1 and .profiles.smTypedAccessorRealm.variants == 2 * .profiles.smTypedAccessorRealm.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -2143,6 +2149,7 @@ def functionsAndEnvironments:
   and .profiles.intlNumberRebuild.files >= 1 and .profiles.intlNumberRebuild.variants == 2 * .profiles.intlNumberRebuild.files
   and .profiles.intlNumberResolved.files >= 1 and .profiles.intlNumberResolved.variants == 2 * .profiles.intlNumberResolved.files
   and .profiles.intlRelativeResult.files >= 1 and .profiles.intlRelativeResult.variants == 2 * .profiles.intlRelativeResult.files
+  and .profiles.intlDayPeriod.files >= 6 and .profiles.intlDayPeriod.variants == 2 * .profiles.intlDayPeriod.files
   and .profiles.intlGetter.files >= 31 and .profiles.intlGetter.variants == 2 * .profiles.intlGetter.files
   and .profiles.arrayInherited.files >= 14 and .profiles.arrayInherited.variants == 2 * .profiles.arrayInherited.files
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files
