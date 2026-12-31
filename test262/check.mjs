@@ -8109,8 +8109,12 @@ const modules = [
   "Test262ArgumentLengthViewLocal", "Test262ArgumentLengthViewSlice",
   "Test262ArgumentLengthViewTokens", "Test262ArgumentLengthViewRead", "Test262ArgumentLengthViewRun",
   "Test262ArgumentLengthView",
+  "Test262SmTypedWalkInput", "Test262SmTypedWalkTrace", "Test262SmTypedWalkMethod",
+  "Test262SmTypedWalkReject", "Test262SmTypedWalkDeep", "Test262SmTypedWalkString",
+  "Test262SmTypedWalkRun", "Test262SmTypedWalkRead", "Test262SmTypedWalk",
 ];
 const checks = [
+  "Test262SmTypedWalkTests",
   "Test262ArgumentLengthViewAudit", "Test262ArgumentLengthViewOrdinary",
   "Test262ArgumentLengthViewWrong", "Test262ArgumentLengthViewBoundary",
   "Test262IntlCalendarChoiceTests",
@@ -12089,6 +12093,7 @@ const profiles = {
   smTypedPoisonBuffer: { phase: "positive", template: "SmTypedPoisonBuffer", includes: ["sm/non262-TypedArray-shell.js"] },
   smTypedTies: { phase: "positive", template: "SmTypedTies" },
   smTypedShadow: { phase: "positive", hosts: 1, template: "SmTypedShadow" },
+  smTypedWalk: { phase: "positive", hosts: 1, template: "SmTypedWalk", includes: ["sm/non262-TypedArray-shell.js","deepEqual.js"] },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -21633,6 +21638,7 @@ export function selectorFor(kind) {
   if (kind === "smTypedPoisonBuffer") return "test262/SuggestSmTyped.lean";
   if (kind === "smTypedTies") return "test262/SuggestSmTyped.lean";
   if (kind === "smTypedShadow") return "test262/SuggestSmTyped.lean";
+  if (kind === "smTypedWalk") return "test262/SuggestSmTyped.lean";
   if (kind === "smClassEval") return "test262/SuggestSm.lean";
   if (kind === "smClassArrow") return "test262/SuggestSm.lean";
   if (kind === "smClassStash") return "test262/SuggestSm.lean";

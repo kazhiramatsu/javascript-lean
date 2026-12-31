@@ -56893,5 +56893,10 @@
   ],
   "argumentLengthView": [
     "test/staging/sm/Function/redefine-arguments-length.js"
+  ],
+  "smTypedWalk": [
+    "test/staging/sm/TypedArray/entries.js",
+    "test/staging/sm/TypedArray/keys.js",
+    "test/staging/sm/TypedArray/values.js"
   ]
 }
