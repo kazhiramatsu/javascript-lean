@@ -24,6 +24,7 @@ import { intlTemporalWeekdayDifferenceSite, intlTemporalWeekdayDifferenceMetadat
 import { intlTemporalArabicDifferenceSite, intlTemporalArabicDifferenceMetadata,
   observeIntlTemporalArabicDifference } from "./intl-temporal-arabic-difference.mjs";
 import { intlTemporalStyleSite, intlTemporalStyleMetadata, observeIntlTemporalStyle } from "./intl-temporal-style.mjs";
+import { intlTemporalZoneSite, intlTemporalZoneMetadata, observeIntlTemporalZone } from "./intl-temporal-zone.mjs";
 import { intlDateKindSite, intlDateKindMetadata, intlDateKindCount,
   preflightIntlDateKind, traceIntlDateKind } from "./intl-date-kind.mjs";
 import { intlDateZonedSite, intlDateZonedMetadata,
@@ -208,6 +209,8 @@ const profiles = {
   intlTemporalWeekdayDifference: [],
   intlTemporalArabicDifference: [],
   intlTemporalStyle: [],
+  intlTemporalZone: [],
+  intlTemporalZoneParts: ["deepEqual.js"],
   intlDateKind: [],
   intlDurationTemporal: [],
   intlDurationTemporalParts: [],
@@ -442,6 +445,7 @@ export function temporalMetadata(row,profile) {
   if (profile === "intlTemporalArabicDifference" || intlTemporalArabicDifferenceSite(path))
     return intlTemporalArabicDifferenceMetadata(row,profile);
   if (profile === "intlTemporalStyle" || intlTemporalStyleSite(path)) return intlTemporalStyleMetadata(row,profile);
+  if (profile === "intlTemporalZone" || profile === "intlTemporalZoneParts" || intlTemporalZoneSite(path)) return intlTemporalZoneMetadata(row,profile);
   if (profile === "intlDateKind" || intlDateKindSite(path))
     return intlDateKindMetadata(row,profile);
   if (profile === "intlDurationTemporal" || profile === "intlDurationTemporalParts" || intlDurationTemporalSite(path))
@@ -1161,6 +1165,8 @@ function observeNative(family,cases,harness) {
     for (const name of row.harness) {
       const source = harness.get(name);
       assert.equal(typeof source,"string",name);
+      if (name === "deepEqual.js") assert.equal(createHash("sha256").update(source).digest("hex"),
+        "b884b27b927d91c62eb9fc7d2ff9d76050d524d8179b9993eda3d5a2d9f86525",name);
       helpers.set(name,source);
     }
     for (const mode of row.modes) expected.push([row.path,row.sha256,mode]);
@@ -1344,6 +1350,9 @@ if (process.argv[1] === entry) {
           assert.equal(script.runInContext(ctx,{timeout:3000}),undefined,row.path);
           assert.equal(observeIntlTemporalStyle(row,script,initialized(row)),
             /-plaindatetime-/.test(row.path)?221:/-plaintime-/.test(row.path)?44:32,row.path);
+        } else if (intlTemporalZoneSite(row.path)) {
+          assert.equal(script.runInContext(ctx,{timeout:3000}),undefined,row.path);
+          assert.equal(observeIntlTemporalZone(row,script,initialized(row)),row.path.includes("/formatRange")?5:7,row.path);
         } else if (intlDateKindSite(row.path)) {
           assert.equal(preflightIntlDateKind(ctx,row.path),true,row.path);
           assert.equal(script.runInContext(ctx,{timeout:3000}),undefined,row.path);

@@ -56808,5 +56808,16 @@
   ],
   "functionProxyMetadata": [
     "test/staging/sm/Function/bound-length-and-name.js"
+  ],
+  "intlTemporalZone": [
+    "test/intl402/DateTimeFormat/prototype/format/temporal-objects-resolved-time-zone.js",
+    "test/intl402/DateTimeFormat/prototype/formatRange/temporal-objects-resolved-time-zone.js"
+  ],
+  "intlTemporalZoneParts": [
+    "test/intl402/DateTimeFormat/prototype/formatRangeToParts/temporal-objects-resolved-time-zone.js",
+    "test/intl402/DateTimeFormat/prototype/formatToParts/temporal-objects-resolved-time-zone.js"
+  ],
+  "functionBoundFactory": [
+    "test/staging/sm/Function/bound-non-constructable.js"
   ]
 }

@@ -320,6 +320,10 @@ export function markdown(summary, series, pages) {
       "**" + format(summary.dateTemporalStyle.files) + " files** (" + format(summary.dateTemporalStyle.variants) +
       " variants) check 120 calls per mode for single and combined styles on five Temporal inputs, conditional on the selected en-US patterns and Pacific/Apia support.", "",
     ] : []),
+    ...(summary.dateTemporalZone?.files ? [
+      "**" + format(summary.dateTemporalZone.files) + " files** (" + format(summary.dateTemporalZone.variants) +
+      " variants) compare single and range formatting of plain Temporal values against reference controls in a UTC host, with Pacific/Apia specified explicitly.", "",
+    ] : []),
     ...(summary.dateKind?.files ? [
       "**" + format(summary.dateKind.files) + " files** (" + format(summary.dateKind.variants) +
       " variants) check mixed Temporal and numeric date ranges, including conversion order before a TypeError.", "",
