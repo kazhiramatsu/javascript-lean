@@ -56975,5 +56975,8 @@
   "temporalDurationRoundedSum": [
     "test/built-ins/Temporal/Duration/prototype/add/float64-representable-integer.js",
     "test/built-ins/Temporal/Duration/prototype/subtract/float64-representable-integer.js"
+  ],
+  "intlClockDigits": [
+    "test/intl402/DateTimeFormat/prototype/format/numbering-system.js"
   ]
 }

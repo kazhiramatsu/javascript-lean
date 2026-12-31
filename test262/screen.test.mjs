@@ -6,12 +6,12 @@ import { readFileSync } from "node:fs";
 import { memoryLimit } from "../tests/lean.mjs";
 import { selectorCosts, selectWithImports, selection, compareSuggestions, probeNames, screenName, screenRows, screenImports, screenBuilds, screenOutput } from "./screen.mjs";
 
-test("discovery routes scalar and binding programs to their own Lean selectors", () => {
+test("discovery routes scalar, binding and Intl programs to their own Lean selectors", () => {
   const seen = new Set();
-  for (const name of ["Scalar","ScriptBindings"]) {
+  for (const name of ["Scalar","ScriptBindings","IntlRecords","IntlTime"]) {
     const file = "test262/Suggest" + name + ".lean";
     const text = readFileSync(new URL("../"+file,import.meta.url),"utf8");
-    const arms = [...text.matchAll(/^  \| \["(\w+)"\] => do$/gm)];
+    const arms = [...text.matchAll(/\| \["(\w+)"\](?= \| | => do$)/gm)];
     assert.ok(arms.length > 0,file);
     for (const [,kind] of arms) {
       assert.ok(!seen.has(kind),kind);
@@ -19,7 +19,8 @@ test("discovery routes scalar and binding programs to their own Lean selectors",
       assert.equal(selectorFor(kind),file,kind);
     }
   }
-  for (const sentinel of ["operatorHooks","operatorEval","whiteScript","tailPositionStrict"]) {
+  for (const sentinel of ["operatorHooks","operatorEval","whiteScript","tailPositionStrict",
+    "intlPluralSpecial","intlDateOffset","intlHourHelper","intlDurationTemporal"]) {
     assert.ok(seen.has(sentinel),sentinel);
   }
 });
