@@ -1659,6 +1659,7 @@ export function differences(summary, rows) {
         : group === "intlDurationPower" ? "The test assumes that raising 2 to the 32nd power returns 4294967296. At the preceding binary64 value, subtracting one produces a noninteger that fails duration validation."
         : group === "stringReplaceMath" ? "The replacement would contain 2^35 UTF-16 units. With exact Math.pow the test expects 2^36 and catches its own failed assertion. These two modes have Lean diagnostics only. No engine allocation is attempted."
         : group === "smInnerCaller" ? "Legacy caller access reveals the first async function in sloppy mode. Its failed assertion rejects the first promise. Strict Script evaluation produces two unhandled TypeErrors."
+        : group === "intlNumberLimits" ? "The same boundary integer formats as infinity in decimal and as a finite value in hexadecimal. The first six comparisons pass before the hexadecimal assertion fails. The proof characterizes the rounding choices that would satisfy all twelve comparisons."
         : group === "intlCanonicalPower" ? "The negative length built from Math.pow(2, 32) must convert to length zero. A positive length would visit the throwing getter at index 0."
         : r.reason === "Implementation-defined approximation" && (r.path.includes("/isFinite/") || r.path.includes("/isNaN/"))
           ? "Both calls to Math.pow(2, 53) return finite values. The numeric predicate is checked for every finite output."

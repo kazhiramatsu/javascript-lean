@@ -56647,5 +56647,8 @@
   ],
   "argumentParamShadow": [
     "test/staging/sm/Function/arguments-parameter-shadowing.js"
+  ],
+  "smTypedEmpty": [
+    "test/staging/sm/TypedArray/constructor-non-detached.js"
   ]
 }

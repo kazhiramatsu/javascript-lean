@@ -7790,8 +7790,15 @@ const modules = [
   "Test262ArgumentParamShadowOrigin", "Test262ArgumentParamShadowScope",
   "Test262ArgumentParamShadowProjection", "Test262ArgumentParamShadowBody",
   "Test262ArgumentParamShadowRead", "Test262ArgumentParamShadowRun", "Test262ArgumentParamShadow",
+  "Test262SmTypedEmptyView", "Test262SmTypedEmptyRaw", "Test262SmTypedEmpty",
+  "ObjectIntlNumberLimitsRound", "ObjectIntlNumberLimitsChoice", "Test262IntlNumberLimitsLex",
+  "Test262IntlNumberLimitsRead", "Test262IntlNumberLimitsRun", "Test262IntlNumberLimits",
+  "Test262IntlNumberLimitsObserved",
 ];
 const checks = [
+  "Test262IntlNumberLimitsObservedTests",
+  "Test262IntlNumberLimitsTests",
+  "Test262SmTypedEmptyTests",
   "Test262ArgumentParamShadowAudit", "Test262ArgumentParamShadowOrdinary",
   "Test262ArgumentParamShadowWrong", "Test262ArgumentParamShadowBoundary",
   "Test262SmTypedEntryTests",
@@ -11659,6 +11666,7 @@ const profiles = {
   smTypedPoison: { phase: "positive", template: "SmTypedPoison", includes: ["detachArrayBuffer.js"] },
   smTypedShell: { phase: "positive", template: "SmTypedShell", includes: ["sm/non262-TypedArray-shell.js"] },
   smTypedEntry: { phase: "positive", template: "SmTypedEntry", includes: ["sm/non262-TypedArray-shell.js"] },
+  smTypedEmpty: { phase: "positive", template: "SmTypedEmpty", includes: ["sm/non262-TypedArray-shell.js","detachArrayBuffer.js"] },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -18097,7 +18105,7 @@ export function observe({ row, source, profile }, harness) {
     ["typedJoinDetach"].includes(profile) ||
     profile === "typedSearchDetach" || profile === "typedSetDetach";
   const singleDetach = profile === "smTypedPoison" || profile === "smTypedSetDetach" || profile === "atomicWaitReceiverDetach" || profile === "smTypedDetach";
-  const needsDetach = profile === "smTypedReplace" || profile === "smTypedFill" || profile === "uint8GuardDetach" || profile === "bufferAttemptDetach" || profile === "bufferSlotsDetach" || detachTyped || singleDetach || profile === "dataViewDetach" || profile === "dataViewConstructDetach" ||
+  const needsDetach = profile === "smTypedEmpty" || profile === "smTypedReplace" || profile === "smTypedFill" || profile === "uint8GuardDetach" || profile === "bufferAttemptDetach" || profile === "bufferSlotsDetach" || detachTyped || singleDetach || profile === "dataViewDetach" || profile === "dataViewConstructDetach" ||
     profile === "dataViewHelpersDetach" || profile === "typedArrayDetach" ||
     profile === "typedArrayIndexDetach" || profile === "typedArrayOrdinaryDetach" ||
     profile === "typedArrayDeleteDetach" || profile === "iteratorDetach";
@@ -18240,7 +18248,8 @@ export function observe({ row, source, profile }, harness) {
     }
     const checkPrint = profile === "regExpGlobalPrint" ? arrayPrintHost(ctx) : undefined;
     const checkDetach = needsDetach ? detachHost(ctx) : undefined;
-    let detachCount = profile === "smTypedReplace" ? 9 :
+    let detachCount = profile === "smTypedEmpty" ? 20 :
+      profile === "smTypedReplace" ? 9 :
       profile === "smTypedFill" ? 8 :
       profile === "uint8GuardDetach" ? uint8GuardDetach.get(row.path).detach :
       profile === "bufferAttemptDetach" ? bufferAttemptDetach.get(row.path).detach :
@@ -20993,6 +21002,7 @@ export function selectorFor(kind) {
   if (kind === "smTypedPoison") return "test262/SuggestSmTyped.lean";
   if (kind === "smTypedShell") return "test262/SuggestSmTyped.lean";
   if (kind === "smTypedEntry") return "test262/SuggestSmTyped.lean";
+  if (kind === "smTypedEmpty") return "test262/SuggestSmTyped.lean";
   if (kind === "smClassEval") return "test262/SuggestSm.lean";
   if (kind === "smClassArrow") return "test262/SuggestSm.lean";
   if (kind === "smClassStash") return "test262/SuggestSm.lean";

@@ -58,6 +58,7 @@ import { observeArrayReserve, validateArrayReserve } from "./array-reserve.mjs";
 import { observeArrayHigh, validateArrayHigh } from "./array-high.mjs";
 import { observeIntlDurationPower, validateIntlDurationPower } from "./intl-duration-power.mjs";
 import { runSmInnerCaller, validateSmInnerCaller } from "./sm-inner-caller.mjs";
+import { observeIntlNumberLimits, intlNumberLimitsMetadata } from "./intl-number-limits-difference.mjs";
 import { observeIntlCanonicalPower, validateIntlCanonicalPower } from "./intl-canonical-power.mjs";
 import { observeNumericPower, validateNumericPower } from "./numeric-power.mjs";
 import { observeArrayViewConcat, validateArrayViewConcat } from "./array-view-concat.mjs";
@@ -123,6 +124,7 @@ export const diagnosticTemplates = Object.freeze({
   intlDurationPower: "IntlDurationPower",
   stringReplaceMath: "StringReplaceMath",
   smInnerCaller: "SmInnerCaller",
+  intlNumberLimits: "IntlNumberLimits",
   intlCanonicalPower: "IntlCanonicalPower",
   numericPower: "NumericInputPower",
   arrayViewConcat: "ArrayViewConcat",
@@ -261,6 +263,7 @@ export function diagnosticReason(profile) {
   if (profile === "stringReplaceMath") return "Swallowed assertion";
   if (profile === "smInnerCaller") return "Unhandled rejection";
   if (profile === "intlDurationPower") return "Implementation-defined approximation";
+  if (profile === "intlNumberLimits") return "Implementation-defined approximation";
   if (profile === "numericPower" || profile === "intlCanonicalPower") return "Implementation-defined approximation";
   if (profile === "arrayViewConcat") return "Implementation-defined approximation";
   if (profile === "numericRadix") return "Implementation-defined approximation";
@@ -318,6 +321,7 @@ export function validateDiagnostic(row, profile) {
     return;
   }
   if (profile === "smInnerCaller") return validateSmInnerCaller(row,profile);
+  if (profile === "intlNumberLimits") return intlNumberLimitsMetadata(row,profile);
   if (profile === "intlCanonicalPower") return validateIntlCanonicalPower(row,profile);
   if (profile === "numericPower") return validateNumericPower(row,profile);
   if (profile === "arrayViewConcat") return validateArrayViewConcat(row,profile);
@@ -416,6 +420,7 @@ const promiseOrEdition = c =>
   c.profile !== "intlRelativePhrases" &&
   c.profile !== "intlCatalogEra" &&
   c.profile !== "intlDurationPower" &&
+  c.profile !== "intlNumberLimits" &&
   c.profile !== "intlCanonicalPower" &&
   c.profile !== "numericPower" &&
   c.profile !== "arrayViewConcat" &&
@@ -514,6 +519,8 @@ export function observeDiagnosticSelection(all,harness) {
     + all.filter(c=>c.profile === "intlRelativePhrases").reduce((n,c)=>
         n + c.row.modes.reduce((m,mode)=>m+observeRelativePhrases(c.row,c.source,harness,mode),0),0)
     + all.filter(c=>c.profile === "intlDurationPower").reduce((n,c)=>n+observeIntlDurationPower(c,harness),0)
+    + all.filter(c=>c.profile === "intlNumberLimits").reduce((n,c)=>
+        n + c.row.modes.reduce((m,mode)=>m+observeIntlNumberLimits(c.row,c.source,harness,mode),0),0)
     + all.filter(c=>c.profile === "intlCanonicalPower").reduce((n,c)=>n+observeIntlCanonicalPower(c,harness),0)
     + all.filter(c=>c.profile === "numericPower").reduce((n,c)=>n+observeNumericPower(c,harness),0)
     + all.filter(c=>c.profile === "arrayViewConcat").reduce((n,c)=>n+observeArrayViewConcat(c,harness),0)

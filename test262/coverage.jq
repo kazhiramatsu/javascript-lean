@@ -1731,6 +1731,7 @@ def regularExpressionsAndScopes:
   and .profiles.smTypedPoison.files >= 2 and .profiles.smTypedPoison.variants == 2 * .profiles.smTypedPoison.files
   and .profiles.smTypedShell.files >= 2 and .profiles.smTypedShell.variants == 2 * .profiles.smTypedShell.files
   and .profiles.smTypedEntry.files >= 2 and .profiles.smTypedEntry.variants == 2 * .profiles.smTypedEntry.files
+  and .profiles.smTypedEmpty.files >= 1 and .profiles.smTypedEmpty.variants == 2 * .profiles.smTypedEmpty.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -3630,7 +3631,7 @@ def diagnosticTotals:
   and .summary.pending["Global binding"] == 2
   and .summary.pending["Declaration completion"] == 32
   and .summary.pending["Enumeration order"] == 2
-  and .summary.pending["Implementation-defined approximation"] == 26
+  and .summary.pending["Implementation-defined approximation"] == 27
   and .summary.pending["Relative time sign"] == 12
   and .summary.pending["Swallowed assertion"] == 1
   and .summary.pending["Host assumption"] == 118
@@ -3886,6 +3887,9 @@ def modesAndDiagnostics:
     | ($cases | length) == 1 and all($cases[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "smInnerCaller")] as $cases
+    | ($cases | length) == 1 and all($cases[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "intlNumberLimits")] as $cases
     | ($cases | length) == 1 and all($cases[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "intlCanonicalPower")] as $cases

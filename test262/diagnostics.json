@@ -2445,6 +2445,11 @@
     "sha256": "f3e35046b2acb6886ec8e93b5c302235395f7e930f0cf4bbf76de70884ae512f"
   },
   {
+    "path": "test/intl402/NumberFormat/prototype/format/intl-mathematical-bounds.js",
+    "profile": "intlNumberLimits",
+    "sha256": "82298ac6aceb5d07c9f286d3ae292fafc7e320f96ef6acc1f8326873f58dd9e0"
+  },
+  {
     "path": "test/intl402/RelativeTimeFormat/prototype/format/en-us-numeric-always.js",
     "profile": "intlRelativePhrases",
     "sha256": "7537769bbb879e07f15779c7b19f594f0cb3c40b2a91f38c223e4d8d503c4f7f"
