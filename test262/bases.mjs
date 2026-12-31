@@ -501,6 +501,7 @@ const groups = {
   ReplayTemporalWeekGrid: ["TemporalWeekGrid"],
   ReplayTemporalMonthGrid: ["TemporalMonthGrid"],
   ReplayTemporalMonthLoop: ["TemporalMonthLoop"],
+  ReplayTemporalInstantInput: ["TemporalInstantInput"],
   ReplayTemporalPrecision: ["TemporalPrecision","TemporalPrecisionHelper","TemporalPrecisionCompare"],
   ReplayGlobalVisibility: ["GlobalVisibility","GlobalVisibilityEval"],
   ReplayIteratorZipBasic: ["IteratorZipBasic"],

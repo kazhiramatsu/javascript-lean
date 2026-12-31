@@ -189,6 +189,7 @@ import { shiftEdgeSite } from "./temporal-shift-edge.mjs";
 import { weekGridSite } from "./temporal-week-grid.mjs";
 import { monthGridSite } from "./temporal-month-grid.mjs";
 import { monthLoopSite } from "./temporal-month-loop.mjs";
+import { instantInputSite } from "./temporal-instant-input.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -7725,8 +7726,14 @@ const modules = [
   "ObjectFunctionSurface", "Test262FunctionBuiltinLengthRealm", "Test262FunctionBuiltinLengthEdits",
   "Test262FunctionBuiltinLengthLoop", "Test262FunctionBuiltinLengthRead",
   "Test262FunctionBuiltinLengthRun", "Test262FunctionBuiltinLength",
+  "Test262TemporalInstantInputConvert", "Test262TemporalInstantInputRealm",
+  "Test262TemporalInstantInputExample", "Test262TemporalInstantInputRows",
+  "Test262TemporalInstantInputNumeric", "Test262TemporalInstantInputRead",
+  "Test262TemporalInstantInputEffect", "Test262TemporalInstantInputRun",
+  "Test262TemporalInstantInput",
 ];
 const checks = [
+  "Test262TemporalInstantInputTests",
   "Test262FunctionBuiltinLengthAudit", "Test262FunctionBuiltinLengthOrdinary",
   "Test262FunctionBuiltinLengthWrong", "Test262FunctionBuiltinLengthBoundary",
   "Test262IntlPrecisionPartsTests",
@@ -12329,6 +12336,7 @@ const profiles = {
   temporalWeekGrid: { phase: "positive", template: "TemporalWeekGrid" },
   temporalMonthGrid: { phase: "positive", template: "TemporalMonthGrid" },
   temporalMonthLoop: { phase: "positive", template: "TemporalMonthLoop" },
+  temporalInstantInput: { phase: "positive", template: "TemporalInstantInput" },
   temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
   temporalPrecisionCompare: { phase: "positive", template: "TemporalPrecisionCompare", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
@@ -20620,6 +20628,7 @@ export function selectorFor(kind) {
   if (kind === "temporalWeekGrid") return "test262/SuggestPrecision.lean";
   if (kind === "temporalMonthGrid") return "test262/SuggestPrecision.lean";
   if (kind === "temporalMonthLoop") return "test262/SuggestCivil.lean";
+  if (kind === "temporalInstantInput") return "test262/SuggestPrecision.lean";
   if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPrecisionCompare" || kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
@@ -23948,6 +23957,12 @@ export function suggestionInputs(inventory, {proofOnly = false} = {}) {
     }
     if (monthLoopSite(row.path)) {
       const {profile} = monthLoopSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (instantInputSite(row.path)) {
+      const {profile} = instantInputSite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;

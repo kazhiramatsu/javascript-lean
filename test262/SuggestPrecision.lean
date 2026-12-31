@@ -94,6 +94,7 @@ import Test262DateInstantEdge
 import Test262TemporalShiftEdge
 import Test262TemporalWeekGrid
 import Test262TemporalMonthGrid
+import Test262TemporalInstantInput
 import Test262TemporalPrecision
 import Lean.Data.Json
 
@@ -752,6 +753,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TemporalMonthGrid.lexAll body | none
     let p ← TemporalMonthGrid.parse ts
     guard (TemporalMonthGrid.check p)
+    return kind
+  | ["temporalInstantInput"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalInstantInput.lexAll body | none
+    let p ← TemporalInstantInput.parse ts
+    guard (TemporalInstantInput.check p)
     return kind
   | ["temporalPrecision"] => do
     guard (headerOK header)
