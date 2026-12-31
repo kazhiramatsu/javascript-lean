@@ -56933,5 +56933,8 @@
   ],
   "intlHourHelper": [
     "test/intl402/DateTimeFormat/prototype/resolvedOptions/resolved-locale-with-hc-unicode.js"
+  ],
+  "intlDateGetters": [
+    "test/intl402/DateTimeFormat/constructor-calendar-numberingSystem-order.js"
   ]
 }
