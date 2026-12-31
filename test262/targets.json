@@ -56750,5 +56750,8 @@
   "temporalRelativeType": [
     "test/built-ins/Temporal/Duration/prototype/round/relativeto-wrong-type.js",
     "test/built-ins/Temporal/Duration/prototype/total/relativeto-wrong-type.js"
+  ],
+  "functionRestNames": [
+    "test/staging/sm/Function/rest-parameter-names.js"
   ]
 }

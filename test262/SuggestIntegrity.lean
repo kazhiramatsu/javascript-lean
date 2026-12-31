@@ -14,6 +14,7 @@ import Test262ArgumentCallee
 import Test262ArgumentPoisonMetadata
 import Test262FunctionSpreadPrimitive
 import Test262FunctionFinallyReturn
+import Test262FunctionRestNames
 import Test262DescriptorSetter
 import Test262DescriptorSymbol
 import Test262DescriptorCapture
@@ -156,6 +157,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := FunctionFinallyReturn.lexAll body | none
     let p ← FunctionFinallyReturn.parse ts
     guard (FunctionFinallyReturn.check p)
+    return kind
+  | ["functionRestNames"] => do
+    guard (headerOK header)
+    let .ok ts := FunctionRestNames.lexAll body | none
+    let p ← FunctionRestNames.parse ts
+    guard (FunctionRestNames.check p)
     return kind
   | ["descriptorSetter"] => do
     guard (headerOK header)
