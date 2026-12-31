@@ -56988,5 +56988,20 @@
   "temporalCalendarSum": [
     "test/built-ins/Temporal/Duration/prototype/add/no-calendar-units.js",
     "test/built-ins/Temporal/Duration/prototype/subtract/no-calendar-units.js"
+  ],
+  "intlLunarFields": [
+    "test/intl402/DateTimeFormat/prototype/formatRangeToParts/chinese-calendar-dates.js",
+    "test/intl402/DateTimeFormat/prototype/formatRangeToParts/dangi-calendar-dates.js",
+    "test/intl402/DateTimeFormat/prototype/formatToParts/chinese-calendar-dates.js"
+  ],
+  "intlLunarFieldsTemporal": [
+    "test/intl402/DateTimeFormat/prototype/formatToParts/dangi-calendar-dates.js"
+  ],
+  "functionNameProperty": [
+    "test/staging/sm/Function/function-name-property.js"
+  ],
+  "temporalStringSum": [
+    "test/built-ins/Temporal/Duration/prototype/add/argument-string.js",
+    "test/built-ins/Temporal/Duration/prototype/subtract/argument-string.js"
   ]
 }
