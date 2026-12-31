@@ -88,7 +88,7 @@ export const smTypedSpecies=makeObserver(cases,(ctx,{path},mode,spec)=>{
   }
   assert.equal(tasks.length,spec.probes,path);
   const views=new Set(), storage=new Set();
-  function fresh(v,k,n) {
+  function fresh(v,k,n,assigned=false) {
     assert.equal(Object.getPrototypeOf(v),k.prototype,path);
     const b=Reflect.apply(buffer,v,[]);
     assert.equal(Object.getPrototypeOf(b),ctx.ArrayBuffer.prototype,path);
@@ -96,12 +96,16 @@ export const smTypedSpecies=makeObserver(cases,(ctx,{path},mode,spec)=>{
     assert.ok(!views.has(v)&&!storage.has(b),path);
     views.add(v);
     storage.add(b);
-    contents(v,n);
+    contents(v,n,assigned);
   }
-  function contents(v,n) {
+  function contents(v,n,assigned) {
     assert.equal(Reflect.apply(length,v,[]),n,path);
     for(let i=0;i<n;i++) assert.equal(v[i],0,path);
-    assert.deepEqual(Object.keys(v),Array.from({length:n},(_,i)=>String(i)),path);
+    const keys=Array.from({length:n},(_,i)=>String(i));
+    // Assignment shadows the inherited constructor with an enumerable
+    // own property. Neither fresh result acquires that property.
+    if(assigned) keys.push("constructor");
+    assert.deepEqual(Object.keys(v),keys,path);
     assert.deepEqual([...Reflect.apply(iterate,v,[])],Array(n).fill(0),path);
   }
   let cursor=0, pending, catching=false, failure;
@@ -115,7 +119,7 @@ export const smTypedSpecies=makeObserver(cases,(ctx,{path},mode,spec)=>{
     if(name?.startsWith("modified")) assert.equal(ctx.constructor2,k,path);
     assert.equal(args.length,1,path);
     assert.equal(args[0],start,path);
-    fresh(self,c,n);
+    fresh(self,c,n,true);
     species.begin(self,choice,v);
     let result;
     try {
@@ -127,7 +131,7 @@ export const smTypedSpecies=makeObserver(cases,(ctx,{path},mode,spec)=>{
       throw error;
     } finally {
       species.end();
-      contents(self,n);
+      contents(self,n,true);
     }
     assert.ok(k,path);
     fresh(result,k,n-start);

@@ -43,6 +43,7 @@ import { intlTemporalStyleSite, intlTemporalStyleMetadata } from "./intl-tempora
 import { intlTemporalZoneSite, intlTemporalZoneMetadata } from "./intl-temporal-zone.mjs";
 import { intlTemporalLongDaySite, intlTemporalLongDayMetadata } from "./intl-temporal-longday.mjs";
 import { intlLunarFieldsTemporalSite, intlLunarFieldsTemporalMetadata } from "./intl-lunar-fields.mjs";
+import { intlLunarCompareSite, intlLunarCompareMetadata } from "./intl-lunar-compare.mjs";
 import { intlDateKindSite, intlDateKindMetadata } from "./intl-date-kind.mjs";
 import { intlDateZonedSite, intlDateZonedMetadata } from "./intl-date-zoned.mjs";
 import { intlDateCalendarSite, intlDateCalendarMetadata } from "./intl-date-calendar.mjs";
@@ -490,6 +491,7 @@ const measuredProfiles = [
   [intlTemporalZoneSite, ["intlTemporalZone","intlTemporalZoneParts"], intlTemporalZoneMetadata, "dateTemporalZone"],
   [intlTemporalLongDaySite, ["intlTemporalLongDay"], intlTemporalLongDayMetadata, "dateTemporalLongDay"],
   [intlLunarFieldsTemporalSite, ["intlLunarFieldsTemporal"], intlLunarFieldsTemporalMetadata, "lunarDangiYear"],
+  [intlLunarCompareSite, ["intlLunarCompare"], intlLunarCompareMetadata, "dateLunarCompare"],
   [intlDateKindSite, ["intlDateKind"], intlDateKindMetadata, "dateKind"],
   [intlDateZonedSite, ["intlDateZoned"], intlDateZonedMetadata, "dateZoned"],
   [intlDateCalendarSite, ["intlDateCalendar"], intlDateCalendarMetadata, "dateCalendar"],
