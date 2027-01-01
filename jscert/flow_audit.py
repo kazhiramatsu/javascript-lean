@@ -47,7 +47,7 @@ def dependencies(src):
         ordered[module] = sha256(data).hexdigest()
         pending.remove(module)
 
-    for name in ("FlowSpecs", "Test262Reflexivity"):
+    for name in ("FlowSpecs", "Test262Reflexivity", "FlowCallbackVariants", "FlowCompletionFile"):
         visit(name)
     return ordered
 

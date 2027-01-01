@@ -4,6 +4,8 @@ import JModelClass
 import JModelRuntime
 import JModelModule
 import JModelRejects
+import JModelFiles
+import JModelStrings
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
@@ -47,3 +49,9 @@ import JModelRejects
 #print axioms JsProof.JSCert.Registered.rejects_names
 #print axioms JsProof.JSCert.Registered.rejects_parse
 #print axioms JsProof.JSCert.Registered.rejects_assignment
+#print axioms JsProof.JSCert.Registered.Files.callbacks
+#print axioms JsProof.JSCert.Registered.Files.branches
+#print axioms JsProof.JSCert.Registered.Files.accessors
+#print axioms JsProof.JSCert.Registered.Files.completions
+#print axioms JsProof.JSCert.Registered.Strings.file
+#print axioms JsProof.JSCert.Registered.Strings.paired

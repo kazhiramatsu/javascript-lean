@@ -24,6 +24,8 @@ import sites_dispatch
 import sites_composition
 import sites_witness
 import sites_rejected
+import sites_matching
+import sites_execution
 
 
 @dataclass(frozen=True)
@@ -64,14 +66,15 @@ def variable_names(src):
 
 class TermMap:
     """Keep the occurrence positions and fully typed parenthesization."""
-    def __init__(self, ops, edges, env):
+    def __init__(self, ops, edges, env, predicates=()):
+        self.predicates = predicates
         self.ops, self.edges, self.env = ops, edges, env
         self.scopes = {}
         self.nodes = {}
         self.terms = {}
 
     def start(self, i, role, x):
-        self.resolver = calls.Resolve(self.ops, self.edges, ())
+        self.resolver = calls.Resolve(self.ops, self.edges, self.predicates)
         tree = self.resolver.tree(x, self.env, "Prop" if role == "guard" else "Judgment")
         self.location = str(i), role
         return self.visit(tree, ())
@@ -182,6 +185,7 @@ class Solver:
     over shorter proof terms. No guard/child is available before its premise.
     """
     def __init__(self, totals, projection=None):
+        self.execution = False
         self.projection = projection
         self.representations = {}
         self.totals = totals
@@ -274,7 +278,8 @@ class Solver:
             for child, hyp in self.children:
                 args = [self.known.get(x.text) for x in child.children[:-1]]
                 if all(args):
-                    term = "(" + hyp.proof + ".answer ⟨" + ", ".join(p.proof for p in args) + "⟩)"
+                    use = "previousAnswer " + hyp.proof if self.execution else hyp.proof + ".answer"
+                    term = "(" + use + " ⟨" + ", ".join(p.proof for p in args) + "⟩)"
                     self.offer(child.children[-1], derived(term, hyp, *args))
 
     def hypothesis(self, label, condition):
@@ -314,7 +319,8 @@ class Solver:
         if role == "guard":
             self.accept_guard(expr, self.hypothesis(f"g{i}", expr.text))
         else:
-            self.children.append((expr, self.hypothesis(f"d{i}", "Earlier cfg " + expr.text)))
+            relation = "Previous" if self.execution else "Earlier"
+            self.children.append((expr, self.hypothesis(f"d{i}", relation + " cfg " + expr.text)))
 
     def evidence(self, expr):
         fact = self.known.get(expr.text)
@@ -495,7 +501,7 @@ def scoped(expr, declarations, solver):
     return temp.known.get(expr.text)
 
 
-def obligation(site, terms, solver, binders):
+def obligation(site, terms, solver, binders, prior=None):
     if site["proof"]:
         return None
     scope = ()
@@ -520,9 +526,12 @@ def obligation(site, terms, solver, binders):
             calls.require(all(k[0] in ("i", "r") for k in deps), f"late input: {key(site)}")
             if deps:
                 calls.require("." in site["path"], f"self-dependent input: {key(site)}")
-    else:
+    elif prior is None:
         calls.require(all(k[0] in ("i", "r", "e") or int(k[1:]) < int(site["premise"]) for k in deps),
                       f"future premise: {key(site)}")
+    if prior is not None:
+        calls.require(all(k[0] in ("i", "r", "e") or k in prior for k in deps),
+                      f"unavailable premise: {key(site)}")
     conditions = "".join(f" ({label} : {solver.conditions[label]})" for label in deps)
     # An earlier guard is the whole, scope-checked proposition supplied by
     # TermMap. No quantified fact escapes its proposition. The only
@@ -540,7 +549,7 @@ def obligation(site, terms, solver, binders):
     return RANKS[evidence.priority[0]], variables + conditions + " : " + goal, evidence.proof, deps
 
 
-def candidates(rows, closure=None):
+def candidates(rows, closure=None, *, execution=None):
     entries = calls.table("totality.csv")
     ops = calls.signatures(entries)
     edges = calls.coercions(ops)
@@ -549,27 +558,35 @@ def candidates(rows, closure=None):
     by_key = defaultdict(list)
     for site in rows:
         by_key[site["constructor"], site["premise"], site["slot"] if site["role"] == "conclusion" else ""].append(site)
-    source = calls.constructors(Path("JTyped.lean"))
+    original = Path("JTyped.lean")
+    source = calls.constructors(original if execution is None else execution)
+    reference, predicates = {}, ()
+    if execution is not None:
+        reference = {clause[0]: clause[2] for _, clause, _ in calls.constructors(original)}
+        predicates = ("canPropagate", "validEvalFlag")
     for rule, (_, expressions, _) in zip(calls.table("rules.csv"), source, strict=True):
         name, binders, _, _, _ = expressions
-        terms = TermMap(ops, edges, calls.bind({}, binders))
+        terms = TermMap(ops, edges, calls.bind({}, binders), predicates)
         solver = Solver(totals, projection) if closure is None else Composition(totals, projection, closure, terms.env)
-        schedule = list(calls.schedule(rule, expressions))
+        solver.execution = execution is not None
+        prior = set()
+        schedule = list(calls.schedule(rule, expressions, reference.get(name)))
         goal = terms.start(*schedule[-1])
         solver.start(goal)
         for site in by_key[name, "0", "input"]:
-            yield site, obligation(site, terms, solver, binders)
+            yield site, obligation(site, terms, solver, binders, prior)
         for i, role, x in schedule[:-1]:
             expr = terms.start(i, role, x)
             solver.add(expr)
             solver.close()
             for site in by_key[name, str(i), ""]:
-                yield site, obligation(site, terms, solver, binders)
+                yield site, obligation(site, terms, solver, binders, prior)
             solver.accept(i, role, expr)
+            prior.add(("g" if role == "guard" else "d") + str(i))
         solver.add(goal.children[-1])
         solver.close()
         for site in by_key[name, "0", "result"]:
-            yield site, obligation(site, terms, solver, binders)
+            yield site, obligation(site, terms, solver, binders, prior)
 
 
 NS = "JsProof.JSCert.Typed.Total.Site"
@@ -861,6 +878,11 @@ def artifacts():
     sources.update(failed)
     indexes[sites_rejected.TABLE] = rejected
     audits[sites_rejected.AUDIT] = names
+    matches, branches, tests = sites_matching.build(indexes, ops, calls.coercions(ops),
+                                                      TermMap, Composition, variable_names)
+    sources.update(matches)
+    indexes.update(branches)
+    audits[sites_matching.AUDIT] = tests
     sources.update(additions)
     dispatch, names = sites_dispatch.build()
     sources.update(dispatch)
@@ -872,6 +894,10 @@ def artifacts():
     public, checks = sites_composition.build()
     sources.update(public)
     audits.update(checks)
+    live, ledger, names = sites_execution.build(indexes, sources, candidates, RANKS, CALL_COLUMNS, NS)
+    sources.update(live)
+    indexes[sites_execution.TABLE] = ledger
+    audits[sites_execution.AUDIT] = names
     return sources, indexes, audits
 
 
@@ -919,6 +945,8 @@ def main():
                         print(unit)
                 if name == sites_witness.AUDIT + ".lean":
                     print(sites_witness.MODULE + "Counter")
+                if name == sites_matching.MODULE + ".lean":
+                    print(sites_matching.BASE)
                 if name == sites_rejected.MODULE + ".lean":
                     print(sites_rejected.BASE)
                 if name == sites_abort.MODULE + ".lean":

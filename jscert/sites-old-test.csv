@@ -1,0 +1,3 @@
+constructor,premise,role,path,origin,step,slot,function,symbol,domain,goal,condition,module,lean_line,proof,revised,status
+red_spec_call_array_new_single_not_prim_number,1,guard,2,explicit,0,condition,value_prim_1,value_prim,clean,Safe (@F.value_prim_1 (@F.prim_number_1 v6)),(v5 ≠ (F.value_prim_1 (F.prim_number_1 v6))),JSiteMatching,51,JsProof.JSCert.Typed.Matching.oldNumberTest,JsProof.JSCert.Typed.Matching.separated,accepted_failure
+red_spec_call_array_new_single_not_prim_number,1,guard,2.1,explicit,0,condition,prim_number_1,prim_number,clean,Safe (@F.prim_number_1 v6),(v5 ≠ (F.value_prim_1 (F.prim_number_1 v6))),JSiteMatching,51,JsProof.JSCert.Typed.Matching.oldNumberTest,JsProof.JSCert.Typed.Matching.separated,accepted_failure

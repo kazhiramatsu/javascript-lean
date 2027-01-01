@@ -193,6 +193,15 @@ import JPreservationBridgeOuterEffect
 import JPreservationBridgeOuterEntry
 import JPreservationBridgeOuterExamples
 import JPreservationBridgeOuterUse
+import JPreservationSwitch
+import JPreservationSwitchInput
+import JPreservationSwitchFields
+import JPreservationSwitchReport
+import JPreservationSwitchSearch
+import JPreservationSwitchFall
+import JPreservationSwitchMerge
+import JPreservationSwitchFinish
+import JPreservationSwitchEntry
 #print axioms JsProof.JSCert.Typed.Invariant.Result.target
 #print axioms JsProof.JSCert.Typed.Invariant.Outcome.target
 #print axioms JsProof.JSCert.Typed.Invariant.BooleanCall.leaked_eq
@@ -1465,3 +1474,64 @@ import JPreservationBridgeOuterUse
 #print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Outer.excludes_tail
 #print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Outer.all_agreement
 #print axioms JsProof.JSCert.Typed.Invariant.Script.Comparison.Outer.replay_all
+#print axioms JsProof.JSCert.Typed.Invariant.Switch.Exact.iff
+#print axioms JsProof.JSCert.Typed.Invariant.Switch.rule
+#print axioms JsProof.JSCert.Typed.Invariant.Switch.direct
+#print axioms JsProof.JSCert.Typed.Invariant.Switch.received
+#print axioms JsProof.JSCert.Typed.Invariant.Switch.nil_rows
+#print axioms JsProof.JSCert.Typed.Invariant.Switch.cons_data
+#print axioms JsProof.JSCert.Typed.Invariant.Switch.cons_ne_nil
+#print axioms JsProof.JSCert.Typed.Invariant.Switch.cons_inj
+#print axioms JsProof.JSCert.Typed.Invariant.Switch.key_read
+#print axioms JsProof.JSCert.Typed.Invariant.Switch.block_exact
+#print axioms JsProof.JSCert.Typed.Invariant.Switch.bit_val
+#print axioms JsProof.JSCert.Typed.Invariant.Switch.bit_clean
+#print axioms JsProof.JSCert.Typed.Invariant.Switch.bit_distinct
+#print axioms JsProof.JSCert.Typed.Invariant.Switch.strict_test
+#print axioms JsProof.JSCert.Typed.Invariant.Switch.ret_clean
+#print axioms JsProof.JSCert.Typed.Invariant.Switch.ret_inj
+#print axioms JsProof.JSCert.Typed.Invariant.Switch.empty_val
+#print axioms JsProof.JSCert.Typed.Invariant.Switch.row_clean
+#print axioms JsProof.JSCert.Typed.Invariant.Switch.first_eq
+#print axioms JsProof.JSCert.Typed.Invariant.Switch.fields2
+#print axioms JsProof.JSCert.Typed.Invariant.Switch.fields3
+#print axioms JsProof.JSCert.Typed.Invariant.Switch.fields4
+#print axioms JsProof.JSCert.Typed.Invariant.Switch.fields5
+#print axioms JsProof.JSCert.Typed.Invariant.Switch.fields6
+#print axioms JsProof.JSCert.Typed.Invariant.Switch.fields7
+#print axioms JsProof.JSCert.Typed.Invariant.Switch.Report.clean
+#print axioms JsProof.JSCert.Typed.Invariant.Switch.Report.identify
+#print axioms JsProof.JSCert.Typed.Invariant.Switch.Report.read
+#print axioms JsProof.JSCert.Typed.Invariant.Switch.Regular.value
+#print axioms JsProof.JSCert.Typed.Invariant.Switch.Regular.identify
+#print axioms JsProof.JSCert.Typed.Invariant.Switch.Regular.recover
+#print axioms JsProof.JSCert.Typed.Invariant.Switch.Regular.normal
+#print axioms JsProof.JSCert.Typed.Invariant.Switch.abrupt_iff
+#print axioms JsProof.JSCert.Typed.Invariant.Switch.Transfer.reject
+#print axioms JsProof.JSCert.Typed.Invariant.Switch.Transfer.not_normal
+#print axioms JsProof.JSCert.Typed.Invariant.Switch.Transfer.not_throw
+#print axioms JsProof.JSCert.Typed.Invariant.Switch.Transfer.caught
+#print axioms JsProof.JSCert.Typed.Invariant.Switch.Transfer.write
+#print axioms JsProof.JSCert.Typed.Invariant.Switch.search_end
+#print axioms JsProof.JSCert.Typed.Invariant.Switch.search_more
+#print axioms JsProof.JSCert.Typed.Invariant.Switch.search_test
+#print axioms JsProof.JSCert.Typed.Invariant.Switch.search_miss
+#print axioms JsProof.JSCert.Typed.Invariant.Switch.search_hit
+#print axioms JsProof.JSCert.Typed.Invariant.Switch.bypass
+#print axioms JsProof.JSCert.Typed.Invariant.Switch.first_normal
+#print axioms JsProof.JSCert.Typed.Invariant.Switch.first_jump
+#print axioms JsProof.JSCert.Typed.Invariant.Switch.fall_end
+#print axioms JsProof.JSCert.Typed.Invariant.Switch.fall_next
+#print axioms JsProof.JSCert.Typed.Invariant.Switch.chosen
+#print axioms JsProof.JSCert.Typed.Invariant.Switch.fall_normal
+#print axioms JsProof.JSCert.Typed.Invariant.Switch.fall_jump
+#print axioms JsProof.JSCert.Typed.Invariant.Switch.break_result
+#print axioms JsProof.JSCert.Typed.Invariant.Switch.finish_normal
+#print axioms JsProof.JSCert.Typed.Invariant.Switch.finish_break
+#print axioms JsProof.JSCert.Typed.Invariant.Switch.finish_continue
+#print axioms JsProof.JSCert.Typed.Invariant.Switch.dispatch
+#print axioms JsProof.JSCert.Typed.Invariant.Switch.plain_body
+#print axioms JsProof.JSCert.Typed.Invariant.Switch.default_body
+#print axioms JsProof.JSCert.Typed.Invariant.Switch.plain_begin
+#print axioms JsProof.JSCert.Typed.Invariant.Switch.default_begin
+#print axioms JsProof.JSCert.Typed.Invariant.Switch.effect

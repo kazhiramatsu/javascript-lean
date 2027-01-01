@@ -65,6 +65,72 @@ class Safety(unittest.TestCase):
                     else:
                         self.assertLess(idx, int(r["premise"]))
 
+    def test_execution_order_and_scope(self):
+        executions = self.indexes["sites-execution.csv"]
+        rows = calls.scan(Path("JExecution.lean"))
+        self.assertEqual(len(executions), 6519)
+        old = {sites.key(r) for r in self.rows}
+        current = {sites.key(r) for r in executions}
+        self.assertEqual((len(old - current), len(current - old)), (18, 12))
+        self.assertEqual(Counter(r["basis"] for r in executions),
+                         {"Original": 5, "Closed": 2134, "Guard": 274, "Child": 308,
+                          "Entry": 22, "Input": 2658, "Parser": 3, "Open": 1115})
+        proved = {r["proof"] for r in self.indexes["sites-repairs.csv"]}
+        self.assertTrue(proved <= {r["proof"] for r in executions})
+        modules = {}
+        for row, use in zip(rows, executions, strict=True):
+            self.assertEqual(use["scope"], "JExecution")
+            for col in sites.CALL_COLUMNS:
+                self.assertEqual(row[col], use[col])
+            if use["status"] == "open":
+                self.assertFalse(use["proof"])
+                self.assertTrue(use["support"])
+                self.assertEqual(bool(use["failure"]), use["role"] == "guard")
+                continue
+            self.assertFalse(use["support"] or use["failure"])
+            if use["module"] not in modules:
+                modules[use["module"]] = Path(use["module"] + ".lean").read_text().splitlines()
+            i = int(use["lean_line"]) - 1
+            header, body = modules[use["module"]][i:i+2]
+            self.assertTrue(header.startswith("theorem " + use["proof"].split(".")[-1]))
+            self.assertNotIn("Earlier cfg", header + body)
+            if use["basis"] == "Child":
+                self.assertIn("Previous cfg", header)
+                self.assertEqual(use["status"], "conditional")
+            if use["module"] == "JSiteExecution":
+                self.assertTrue(header.endswith(" : " + use["goal"] + " :="))
+                self.assertEqual("previousAnswer" in body, use["basis"] == "Child")
+        self.assertTrue(all(r["proof"] for r in executions if sites.key(r) not in old))
+        self.assertEqual(Counter(r["boundary"] for r in executions if r["status"] == "open"),
+                         {"inversion": 878, "after_true": 162, "matched_iff": 69, "clean_domain_iff": 6})
+        self.assertFalse(any(r["boundary"] == "accepted_failure" for r in executions))
+
+    def test_execution_rejects_stale_guards(self):
+        check = sites.sites_execution
+        contexts = check.contexts(Path("JExecution.lean"))
+        rows = self.indexes["sites-execution.csv"]
+        first, = [r for r in rows if r["constructor"] == "red_stat_switch_nodefault_6_normal"
+                  and r["premise"] == "extra1" and r["function"] == "res_type_1"]
+        base, altered = contexts[first["constructor"]]
+        with self.assertRaisesRegex(ValueError, "not earlier"):
+            altered.order(first, ["gextra1"])
+        with self.assertRaisesRegex(ValueError, "revised premise"):
+            altered.support(base, first, {"assumptions": ""})
+        # A formerly unconstrained state cannot be chosen freely if a
+        # rewrite has begun to consume it in a prior premise.
+        candidate, = [r for r in self.indexes["sites-rejected.csv"]
+                      if r["constructor"] == "red_spec_call_array_new_single_not_prim_number"
+                      and r["function"] == "object_set_property_5" and r["premise"] == "2"]
+        _, changed = contexts[candidate["constructor"]]
+        changed.candidate(candidate, candidate)
+        changed.conditions["gextra1"] = [candidate["candidate"]]
+        with self.assertRaisesRegex(ValueError, "revised dependence"):
+            changed.candidate(candidate, candidate)
+        root = next(r for r in rows if r["boundary"] == "inversion")
+        _, rule = contexts[root["constructor"]]
+        with self.assertRaisesRegex(ValueError, "self-dependent"):
+            rule.order(root, ["i3"])
+
     def test_patterns_are_not_safety_evidence(self):
         patterns = self.indexes["sites-patterns.csv"]
         roots = [r for r in self.rows if r["slot"] == "input" and r["role"] == "conclusion"
@@ -319,6 +385,44 @@ class Safety(unittest.TestCase):
             sites.sites_rejected.partition(self.indexes, rejected[1:])
         with self.assertRaisesRegex(ValueError, "duplicate"):
             sites.sites_rejected.partition(self.indexes, rejected + rejected[:1])
+
+    def test_successful_alternatives(self):
+        # These are independent of the pre-test ledger. Exhaust all
+        # candidate examples and forbid any overlap or late hypothesis.
+        rejected = {sites.key(r) for r in self.indexes["sites-rejected.csv"]}
+        groups = [self.indexes[k] for k in
+                  ("sites-accepted.csv", "sites-negative.csv", "sites-matching.csv", "sites-old-test.csv")]
+        seen = Counter(sites.key(r) for group in groups for r in group if sites.key(r) in rejected)
+        self.assertEqual(seen, Counter(rejected))
+        matches, legacy = groups[-2:]
+        self.assertEqual(len(set(r["proof"] for r in matches)), 51)
+        self.assertEqual(Counter(r["alternative"] for r in matches),
+                         {"root": 44, "2.1": 11, "2": 7, "1.1": 7})
+        src = Path("JSiteMatchingCases.lean").read_text().splitlines()
+        for r in matches:
+            path = r["alternative"]
+            self.assertTrue(path == "root" or r["path"].startswith(path + "."))
+            i = int(r["lean_line"]) - 1
+            lhs, rhs = src[i].split(" ↔ ")
+            self.assertTrue(lhs.startswith("theorem " + r["proof"].split(".")[-1] + " "))
+            self.assertNotIn("Safe ", lhs)
+            self.assertIn(r["goal"], rhs)
+            self.assertIn("Matching.attach", src[i+1])
+            if path != "root":
+                self.assertIn("Matching.cases", src[i+1])
+            labels = re.findall(r"\(([gidre]\d+) : ", lhs)
+            self.assertEqual(";".join(labels), r["assumptions"])
+            for k in labels:
+                if k[0] in "gd":
+                    self.assertLess(int(k[1:]), int(r["premise"]))
+            if "local0" in r["goal"]:
+                self.assertIn("Matching.binds", src[i+1])
+                self.assertIn("∃ (local0", rhs)
+        self.assertEqual([r["function"] for r in legacy], ["value_prim_1", "prim_number_1"])
+        self.assertTrue(all(r["constructor"] == "red_spec_call_array_new_single_not_prim_number"
+                            and r["status"] == "accepted_failure" for r in legacy))
+        self.assertFalse(any(r["constructor"] == legacy[0]["constructor"] and r["premise"] == "1"
+                             for r in calls.scan(Path("JExecution.lean"))))
 
     def test_choice_needs_two_failing_branches(self):
         x, y, test = (sites.Expr(v, []) for v in ("x", "y", "p"))

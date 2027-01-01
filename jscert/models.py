@@ -21,7 +21,7 @@ PIN = {
     "test262/check.mjs": "2829dffd921b2eac93c4ae7c50e97aec6c089cc5ff49d2a9506fd54352526087",
 }
 UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
-         "JModelModule", "JModelRejects")
+         "JModelModule", "JModelRejects", "JModelFiles", "JModelStrings")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -194,6 +194,20 @@ def mapped(r):
         return "module-graph", NAMESPACE + "ModuleGraph.graph_iff", (
             "link failure or scheduled execution with the stated error; event trace retained"), (
             "profile host and certified Links witness for the exact input graph")
+    callback = {"CallbackScripts.Pass": "callbacks", "BranchScripts.Pass": "branches",
+                "AccessorScripts.Pass": "accessors"}
+    if r.judgment in callback:
+        return "callback-file", NAMESPACE + "Files." + callback[r.judgment], (
+            "stack-machine evaluation of every statement with the same final profile heap"), (
+            "profile reader and declaration instantiation, callback primitive operations and trace budget")
+    if r.judgment == "Completions.Pass":
+        return "direct-eval", NAMESPACE + "Files.completions", (
+            "ordered raw completions, comparison values, events, messages and final caller bindings"), (
+            "the registered driver's parser, lexical mode and evaluator for each nested script")
+    if r.judgment == "StringExotic.Pass":
+        return "string-index", NAMESPACE + "Strings.file", (
+            "ordered indexed string observations and descriptor checks from the same program"), (
+            "registered helper mode and power operands. JSCert replay additionally requires the same-parse gate")
     return "", "", "", ""
 
 
@@ -237,6 +251,9 @@ def ledgers(rows, definitions):
                        "assertions": "extension to user-defined intrinsics",
                        "runtime-script": "extension to effects outside the runtime grammar",
                        "module-graph": "extension to arbitrary module hosts and live bindings",
+                       "callback-file": "independent proof of every supplied callback and property primitive",
+                       "direct-eval": "correspondence for each selected nested evaluator",
+                       "string-index": "unrestricted signed conversion and exotic-object traces outside the gate",
                        "": "no translation of this profile to the common machine"}[common]))
     groups = []
     for name in sorted(counts):
@@ -290,7 +307,9 @@ def verify_tables(ledger, judgments, names):
     counts = Counter(e["common_judgment"] for e in entries)
     require(counts["screen"] == 19 and counts["class-store"] == 1
             and counts["assertions"] == 1 and counts["runtime-script"] == 1
-            and counts["module-graph"] == 2 and counts[""] == 2205, "program adapters")
+            and counts["module-graph"] == 2 and counts["callback-file"] == 3
+            and counts["direct-eval"] == 4 and counts["string-index"] == 3
+            and counts[""] == 2195, "program adapters")
     return counts
 
 

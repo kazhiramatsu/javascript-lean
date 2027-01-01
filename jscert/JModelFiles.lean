@@ -1,0 +1,54 @@
+import JModelPipeline
+import FlowCallbackVariants
+import FlowCompletionFile
+
+/-!
+A source-bound continuation can use every final heap and trace result
+of the callback and direct-eval profiles. Here the parsing machine is
+arbitrary. The execution witness uses the profile's own input realm.
+-/
+set_option backward.match.sparseCases false
+set_option Elab.async false
+namespace JsProof.JSCert.Registered.Files
+open Test262
+variable {W Q R : Type} {sys : Flow.System W Q R} {s : W}
+  {mode : Bool} {src : String}
+
+theorem callbacks :
+    CallbackScripts.Pass mode src ↔
+      Accepted sys s CallbackScripts.lexAll CallbackScripts.parse mode src
+        (fun ss => ss ≠ [] ∧ CallbackComposition.Complete ss) := by
+  rw [accepted_iff]
+  exact CallbackComposition.pass_iff.symm
+
+theorem branches :
+    BranchScripts.Pass mode src ↔
+      Accepted sys s BranchScripts.lexAll BranchScripts.parse mode src
+        (fun ss => ss ≠ [] ∧ ss.any BranchScripts.conditional = true ∧
+          CallbackComposition.Complete ss) := by
+  rw [accepted_iff]
+  exact CallbackComposition.branch_iff.symm
+
+theorem accessors :
+    AccessorScripts.Pass mode src ↔
+      ∃ a b, Accepted sys s (AccessorScan.lexCut a b) AccessorScripts.parse mode src
+        (fun ss => ss.any AccessorScripts.defines = true ∧ CallbackComposition.Complete ss) := by
+  rw [← CallbackComposition.accessors_iff]
+  constructor
+  · rintro ⟨a,b,rest⟩
+    exact ⟨a,b,accepted_iff.mpr rest⟩
+  · rintro ⟨a,b,rest⟩
+    exact ⟨a,b,accepted_iff.mp rest⟩
+
+theorem completions {α : Type} {d : Completions.Driver α} :
+    Completions.Pass d mode src ↔
+      Accepted sys s Completions.lexAll Completions.parse mode src
+        (fun tests => ∃ os t, CompletionComposition.Evaluates d mode {} tests os t) := by
+  rw [accepted_iff,← CompletionComposition.pass_iff]
+  constructor
+  · rintro ⟨ts,tests,os,t,lex,parsed,run⟩
+    exact ⟨ts,tests,lex,parsed,os,t,run⟩
+  · rintro ⟨ts,tests,lex,parsed,os,t,run⟩
+    exact ⟨ts,tests,os,t,lex,parsed,run⟩
+
+end JsProof.JSCert.Registered.Files

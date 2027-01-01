@@ -31,6 +31,28 @@ inductive Tag where
   | stat_while_4
   | stat_while_5
   | stat_while_6
+  | stat_switch
+  | stat_switch_1
+  | stat_switch_2
+  | stat_switch_nodefault_1
+  | stat_switch_nodefault_2
+  | stat_switch_nodefault_3
+  | stat_switch_nodefault_4
+  | stat_switch_nodefault_5
+  | stat_switch_nodefault_6
+  | stat_switch_default_A_1
+  | stat_switch_default_A_2
+  | stat_switch_default_A_3
+  | stat_switch_default_A_4
+  | stat_switch_default_A_5
+  | stat_switch_default_B_1
+  | stat_switch_default_B_2
+  | stat_switch_default_B_3
+  | stat_switch_default_B_4
+  | stat_switch_default_5
+  | stat_switch_default_6
+  | stat_switch_default_7
+  | stat_switch_default_8
   | stat_label
   | stat_label_1
   | stat_try
@@ -61,6 +83,28 @@ def tag : String → Tag
   | "stat_while_4" => .stat_while_4
   | "stat_while_5" => .stat_while_5
   | "stat_while_6" => .stat_while_6
+  | "stat_switch" => .stat_switch
+  | "stat_switch_1" => .stat_switch_1
+  | "stat_switch_2" => .stat_switch_2
+  | "stat_switch_nodefault_1" => .stat_switch_nodefault_1
+  | "stat_switch_nodefault_2" => .stat_switch_nodefault_2
+  | "stat_switch_nodefault_3" => .stat_switch_nodefault_3
+  | "stat_switch_nodefault_4" => .stat_switch_nodefault_4
+  | "stat_switch_nodefault_5" => .stat_switch_nodefault_5
+  | "stat_switch_nodefault_6" => .stat_switch_nodefault_6
+  | "stat_switch_default_A_1" => .stat_switch_default_A_1
+  | "stat_switch_default_A_2" => .stat_switch_default_A_2
+  | "stat_switch_default_A_3" => .stat_switch_default_A_3
+  | "stat_switch_default_A_4" => .stat_switch_default_A_4
+  | "stat_switch_default_A_5" => .stat_switch_default_A_5
+  | "stat_switch_default_B_1" => .stat_switch_default_B_1
+  | "stat_switch_default_B_2" => .stat_switch_default_B_2
+  | "stat_switch_default_B_3" => .stat_switch_default_B_3
+  | "stat_switch_default_B_4" => .stat_switch_default_B_4
+  | "stat_switch_default_5" => .stat_switch_default_5
+  | "stat_switch_default_6" => .stat_switch_default_6
+  | "stat_switch_default_7" => .stat_switch_default_7
+  | "stat_switch_default_8" => .stat_switch_default_8
   | "stat_label" => .stat_label
   | "stat_label_1" => .stat_label_1
   | "stat_try" => .stat_try
@@ -190,6 +234,138 @@ inductive Layer (child : Judgment → Prop) :
       ((F.res_type_1 v6) = (F.restype_normal_0)) →
       child (.stat v0 v1 (F.stat_while_1_4 v2 v3 v4 v5) v7) →
       Layer child .stat_while_6 v0 v1 (F.stat_while_6_5 v2 v3 v4 v5 v6) v7
+  | red_stat_switch (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_expr) (v3 : E .t_out) (v4 : E .t_switchbody) (v5 : E (.seq .t_label)) (v6 : E (.reply .t_value)) :
+      child (.spec v0 v1 (F.spec_expr_get_value_1 v2) v6) →
+      child (.stat v0 v1 (F.stat_switch_1_3 v6 v5 v4) v3) →
+      Layer child .stat_switch v0 v1 (F.stat_switch_3 v5 v2 v4) v3
+  | red_stat_switch_1_nodefault (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E .t_value) (v4 : E .t_out) (v5 : E .t_out) (v6 : E (.seq .t_switchclause)) (v7 : E (.seq .t_label)) :
+      child (.stat v0 v2 (F.stat_switch_nodefault_1_3 v3 (F.resvalue_empty_0) v6) v5) →
+      child (.stat v0 v2 (F.stat_switch_2_2 v5 v7) v4) →
+      Layer child .stat_switch_1 v1 v2 (F.stat_switch_1_3 (F.ret_2 v0 v3) v7 (F.switchbody_nodefault_1 v6)) v4
+  | red_stat_switch_1_default (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E .t_out) (v4 : E .t_out) (v5 : E .t_value) (v6 : E (.seq .t_switchclause)) (v7 : E (.seq .t_switchclause)) (v8 : E (.seq .t_stat)) (v9 : E (.seq .t_label)) :
+      child (.stat v0 v2 (F.stat_switch_default_A_1_6 (F.false_0) v5 (F.resvalue_empty_0) v6 v8 v7) v4) →
+      child (.stat v0 v2 (F.stat_switch_2_2 v4 v9) v3) →
+      Layer child .stat_switch_1 v1 v2 (F.stat_switch_1_3 (F.ret_2 v0 v5) v9 (F.switchbody_withdefault_3 v6 v8 v7)) v3
+  | red_stat_switch_2_break (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E .t_res) (v4 : E .t_resvalue) (v5 : E .t_label) (v6 : E (.seq .t_label)) :
+      (v3 = (F.res_intro_3 (F.restype_break_0) v4 v5)) →
+      (holds (F.res_label_in_2 v3 v6)) →
+      Layer child .stat_switch_2 v1 v2 (F.stat_switch_2_2 (F.out_ter_2 v0 v3) v6) (F.out_ter_2 v0 (F.res_normal_1 v4))
+  | red_stat_switch_2_normal (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E .t_resvalue) (v4 : E (.seq .t_label)) :
+      Layer child .stat_switch_2 v0 v2 (F.stat_switch_2_2 (F.out_ter_2 v1 v3) v4) (F.out_ter_2 v1 v3)
+  | red_stat_switch_nodefault_1_nil (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_value) (v3 : E .t_resvalue) (v4 : E .t_out) :
+      child (.stat v0 v1 (F.stat_switch_nodefault_5_2 v3 (F.nil_0)) v4) →
+      Layer child .stat_switch_nodefault_1 v0 v1 (F.stat_switch_nodefault_1_3 v2 v3 (F.nil_0)) v4
+  | red_stat_switch_nodefault_1_cons (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_expr) (v3 : E .t_value) (v4 : E .t_resvalue) (v5 : E (.seq .t_stat)) (v6 : E (.seq .t_switchclause)) (v7 : E .t_out) (v8 : E (.reply .t_value)) :
+      child (.spec v0 v1 (F.spec_expr_get_value_1 v2) v8) →
+      child (.stat v0 v1 (F.stat_switch_nodefault_2_5 v8 v3 v4 v5 v6) v7) →
+      Layer child .stat_switch_nodefault_1 v0 v1 (F.stat_switch_nodefault_1_3 v3 v4 (F.sym47 (F.switchclause_intro_2 v2 v5) v6)) v7
+  | red_stat_switch_nodefault_2 (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E .t_bool) (v4 : E .t_value) (v5 : E .t_value) (v6 : E .t_resvalue) (v7 : E (.seq .t_stat)) (v8 : E (.seq .t_switchclause)) (v9 : E .t_out) :
+      (v3 = (F.strict_equality_test_2 v5 v4)) →
+      child (.stat v1 v2 (F.stat_switch_nodefault_3_5 v3 v4 v6 v7 v8) v9) →
+      Layer child .stat_switch_nodefault_2 v0 v2 (F.stat_switch_nodefault_2_5 (F.ret_2 v1 v5) v4 v6 v7 v8) v9
+  | red_stat_switch_nodefault_3_false (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_value) (v3 : E .t_resvalue) (v4 : E (.seq .t_switchclause)) (v5 : E (.seq .t_stat)) (v6 : E .t_out) :
+      child (.stat v0 v1 (F.stat_switch_nodefault_1_3 v2 v3 v4) v6) →
+      Layer child .stat_switch_nodefault_3 v0 v1 (F.stat_switch_nodefault_3_5 (F.false_0) v2 v3 v5 v4) v6
+  | red_stat_switch_nodefault_3_true (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E (.seq .t_stat)) (v3 : E .t_out) (v4 : E .t_out) (v5 : E (.seq .t_switchclause)) (v6 : E .t_value) (v7 : E .t_resvalue) :
+      child (.stat v0 v1 (F.stat_block_1 v2) v4) →
+      child (.stat v0 v1 (F.stat_switch_nodefault_4_2 v4 v5) v3) →
+      Layer child .stat_switch_nodefault_3 v0 v1 (F.stat_switch_nodefault_3_5 (F.true_0) v6 v7 v2 v5) v3
+  | red_stat_switch_nodefault_4 (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E .t_resvalue) (v4 : E (.seq .t_switchclause)) (v5 : E .t_out) :
+      child (.stat v1 v2 (F.stat_switch_nodefault_5_2 v3 v4) v5) →
+      Layer child .stat_switch_nodefault_4 v0 v2 (F.stat_switch_nodefault_4_2 (F.out_ter_2 v1 v3) v4) v5
+  | red_stat_switch_nodefault_5_nil (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_resvalue) :
+      Layer child .stat_switch_nodefault_5 v0 v1 (F.stat_switch_nodefault_5_2 v2 (F.nil_0)) (F.out_ter_2 v0 v2)
+  | red_stat_switch_nodefault_5_cons (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E (.seq .t_stat)) (v3 : E .t_out) (v4 : E .t_out) (v5 : E (.seq .t_switchclause)) (v6 : E .t_resvalue) (v7 : E .t_expr) :
+      child (.stat v0 v1 (F.stat_block_1 v2) v4) →
+      child (.stat v0 v1 (F.stat_switch_nodefault_6_3 v6 v4 v5) v3) →
+      Layer child .stat_switch_nodefault_5 v0 v1 (F.stat_switch_nodefault_5_2 v6 (F.sym47 (F.switchclause_intro_2 v7 v2) v5)) v3
+  | red_stat_switch_nodefault_6_normal (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E .t_res) (v4 : E .t_resvalue) (v5 : E .t_resvalue) (v6 : E (.seq .t_switchclause)) (v7 : E .t_out) :
+      ((F.res_type_1 v3) = (F.restype_normal_0)) →
+      (v5 = (choose ((F.res_value_1 v3) ≠ (F.resvalue_empty_0)) (F.res_value_1 v3) v4)) →
+      child (.stat v1 v2 (F.stat_switch_nodefault_5_2 v5 v6) v7) →
+      Layer child .stat_switch_nodefault_6 v0 v2 (F.stat_switch_nodefault_6_3 v4 (F.out_ter_2 v1 v3) v6) v7
+  | red_stat_switch_nodefault_6_abrupt (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E .t_res) (v4 : E .t_res) (v5 : E (.seq .t_switchclause)) (v6 : E .t_resvalue) :
+      (holds (F.abrupt_res_1 v3)) →
+      ((F.res_type_1 v3) ≠ (F.restype_throw_0)) →
+      (v4 = (F.res_overwrite_value_if_empty_2 v6 v3)) →
+      Layer child .stat_switch_nodefault_6 v1 v2 (F.stat_switch_nodefault_6_3 v6 (F.out_ter_2 v0 v3) v5) (F.out_ter_2 v0 v4)
+  | red_stat_switch_default_A_1_nil_true (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_value) (v3 : E .t_resvalue) (v4 : E (.seq .t_stat)) (v5 : E (.seq .t_switchclause)) (v6 : E .t_out) :
+      child (.stat v0 v1 (F.stat_switch_default_5_4 v2 v3 v4 v5) v6) →
+      Layer child .stat_switch_default_A_1 v0 v1 (F.stat_switch_default_A_1_6 (F.true_0) v2 v3 (F.nil_0) v4 v5) v6
+  | red_stat_switch_default_A_1_nil_false (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_value) (v3 : E .t_resvalue) (v4 : E (.seq .t_stat)) (v5 : E (.seq .t_switchclause)) (v6 : E .t_out) :
+      child (.stat v0 v1 (F.stat_switch_default_B_1_4 v2 v3 v4 v5) v6) →
+      Layer child .stat_switch_default_A_1 v0 v1 (F.stat_switch_default_A_1_6 (F.false_0) v2 v3 (F.nil_0) v4 v5) v6
+  | red_stat_switch_default_A_1_cons_true (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_expr) (v3 : E .t_out) (v4 : E .t_value) (v5 : E .t_resvalue) (v6 : E (.seq .t_stat)) (v7 : E (.seq .t_stat)) (v8 : E (.seq .t_switchclause)) (v9 : E (.seq .t_switchclause)) :
+      child (.stat v0 v1 (F.stat_switch_default_A_4_6 v5 v4 v6 v8 v7 v9) v3) →
+      Layer child .stat_switch_default_A_1 v0 v1 (F.stat_switch_default_A_1_6 (F.true_0) v4 v5 (F.sym47 (F.switchclause_intro_2 v2 v6) v8) v7 v9) v3
+  | red_stat_switch_default_A_1_cons_false (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_expr) (v3 : E .t_value) (v4 : E .t_resvalue) (v5 : E (.seq .t_stat)) (v6 : E (.seq .t_stat)) (v7 : E (.seq .t_switchclause)) (v8 : E (.seq .t_switchclause)) (v9 : E (.reply .t_value)) (v10 : E .t_out) :
+      child (.spec v0 v1 (F.spec_expr_get_value_1 v2) v9) →
+      child (.stat v0 v1 (F.stat_switch_default_A_2_7 v9 v3 v4 v5 v7 v6 v8) v10) →
+      Layer child .stat_switch_default_A_1 v0 v1 (F.stat_switch_default_A_1_6 (F.false_0) v3 v4 (F.sym47 (F.switchclause_intro_2 v2 v5) v7) v6 v8) v10
+  | red_stat_switch_default_A_2 (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E .t_bool) (v4 : E .t_value) (v5 : E .t_value) (v6 : E .t_resvalue) (v7 : E (.seq .t_stat)) (v8 : E (.seq .t_switchclause)) (v9 : E (.seq .t_stat)) (v10 : E (.seq .t_switchclause)) (v11 : E .t_out) :
+      (v3 = (F.strict_equality_test_2 v5 v4)) →
+      child (.stat v1 v2 (F.stat_switch_default_A_3_7 v3 v4 v6 v7 v8 v9 v10) v11) →
+      Layer child .stat_switch_default_A_2 v0 v2 (F.stat_switch_default_A_2_7 (F.ret_2 v1 v5) v4 v6 v7 v8 v9 v10) v11
+  | red_stat_switch_default_A_3_false (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_value) (v3 : E .t_resvalue) (v4 : E (.seq .t_switchclause)) (v5 : E (.seq .t_stat)) (v6 : E (.seq .t_stat)) (v7 : E (.seq .t_switchclause)) (v8 : E .t_out) :
+      child (.stat v0 v1 (F.stat_switch_default_A_1_6 (F.false_0) v2 v3 v4 v6 v7) v8) →
+      Layer child .stat_switch_default_A_3 v0 v1 (F.stat_switch_default_A_3_7 (F.false_0) v2 v3 v5 v4 v6 v7) v8
+  | red_stat_switch_default_A_3_true (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_value) (v3 : E .t_resvalue) (v4 : E (.seq .t_switchclause)) (v5 : E (.seq .t_stat)) (v6 : E (.seq .t_stat)) (v7 : E (.seq .t_switchclause)) (v8 : E .t_out) :
+      child (.stat v0 v1 (F.stat_switch_default_A_4_6 v3 v2 v5 v4 v6 v7) v8) →
+      Layer child .stat_switch_default_A_3 v0 v1 (F.stat_switch_default_A_3_7 (F.true_0) v2 v3 v5 v4 v6 v7) v8
+  | red_stat_switch_default_A_4 (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_out) (v3 : E .t_resvalue) (v4 : E (.seq .t_stat)) (v5 : E (.seq .t_switchclause)) (v6 : E (.seq .t_stat)) (v7 : E (.seq .t_switchclause)) (v8 : E .t_out) (v9 : E .t_value) :
+      child (.stat v0 v1 (F.stat_block_1 v4) v2) →
+      child (.stat v0 v1 (F.stat_switch_default_A_5_6 v3 v2 v9 v5 v6 v7) v8) →
+      Layer child .stat_switch_default_A_4 v0 v1 (F.stat_switch_default_A_4_6 v3 v9 v4 v5 v6 v7) v8
+  | red_stat_switch_default_A_5 (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E .t_value) (v4 : E .t_resvalue) (v5 : E .t_resvalue) (v6 : E .t_resvalue) (v7 : E (.seq .t_switchclause)) (v8 : E (.seq .t_switchclause)) (v9 : E (.seq .t_stat)) (v10 : E .t_out) :
+      (v6 = (choose (v5 ≠ (F.resvalue_empty_0)) v5 v4)) →
+      child (.stat v0 v2 (F.stat_switch_default_A_1_6 (F.true_0) v3 v6 v7 v9 v8) v10) →
+      Layer child .stat_switch_default_A_5 v1 v2 (F.stat_switch_default_A_5_6 v4 (F.out_ter_2 v0 v5) v3 v7 v9 v8) v10
+  | red_stat_switch_default_A_5_abrupt (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E .t_value) (v4 : E .t_resvalue) (v5 : E .t_res) (v6 : E (.seq .t_switchclause)) (v7 : E (.seq .t_switchclause)) (v8 : E (.seq .t_stat)) :
+      (holds (F.abrupt_res_1 v5)) →
+      ((F.res_type_1 v5) ≠ (F.restype_throw_0)) →
+      Layer child .stat_switch_default_A_5 v1 v2 (F.stat_switch_default_A_5_6 v4 (F.out_ter_2 v0 v5) v3 v6 v8 v7) (F.out_ter_2 v0 (F.res_overwrite_value_if_empty_2 v4 v5))
+  | red_stat_switch_default_B_1_nil (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_value) (v3 : E .t_resvalue) (v4 : E (.seq .t_stat)) (v5 : E .t_out) :
+      child (.stat v0 v1 (F.stat_switch_default_5_4 v2 v3 v4 (F.nil_0)) v5) →
+      Layer child .stat_switch_default_B_1 v0 v1 (F.stat_switch_default_B_1_4 v2 v3 v4 (F.nil_0)) v5
+  | red_stat_switch_default_B_1_cons (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_expr) (v3 : E .t_out) (v4 : E .t_value) (v5 : E .t_resvalue) (v6 : E (.seq .t_stat)) (v7 : E (.seq .t_stat)) (v8 : E (.seq .t_switchclause)) (v9 : E (.reply .t_value)) :
+      child (.spec v0 v1 (F.spec_expr_get_value_1 v2) v9) →
+      child (.stat v0 v1 (F.stat_switch_default_B_2_6 v9 v4 v5 v6 v7 v8) v3) →
+      Layer child .stat_switch_default_B_1 v0 v1 (F.stat_switch_default_B_1_4 v4 v5 v7 (F.sym47 (F.switchclause_intro_2 v2 v6) v8)) v3
+  | red_stat_switch_default_B_2 (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E .t_bool) (v4 : E .t_value) (v5 : E .t_value) (v6 : E .t_resvalue) (v7 : E (.seq .t_stat)) (v8 : E (.seq .t_switchclause)) (v9 : E (.seq .t_stat)) (v10 : E .t_out) :
+      (v3 = (F.strict_equality_test_2 v5 v4)) →
+      child (.stat v0 v2 (F.stat_switch_default_B_3_6 v3 v4 v6 v7 v9 v8) v10) →
+      Layer child .stat_switch_default_B_2 v1 v2 (F.stat_switch_default_B_2_6 (F.ret_2 v0 v5) v4 v6 v7 v9 v8) v10
+  | red_stat_switch_default_B_3_false (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_value) (v3 : E .t_resvalue) (v4 : E (.seq .t_switchclause)) (v5 : E (.seq .t_stat)) (v6 : E (.seq .t_stat)) (v7 : E .t_out) :
+      child (.stat v0 v1 (F.stat_switch_default_B_1_4 v2 v3 v6 v4) v7) →
+      Layer child .stat_switch_default_B_3 v0 v1 (F.stat_switch_default_B_3_6 (F.false_0) v2 v3 v5 v6 v4) v7
+  | red_stat_switch_default_B_3_true (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_out) (v3 : E .t_resvalue) (v4 : E (.seq .t_stat)) (v5 : E (.seq .t_switchclause)) (v6 : E (.seq .t_stat)) (v7 : E .t_out) (v8 : E .t_value) :
+      child (.stat v0 v1 (F.stat_block_1 v4) v2) →
+      child (.stat v0 v1 (F.stat_switch_default_B_4_3 v2 v6 v5) v7) →
+      Layer child .stat_switch_default_B_3 v0 v1 (F.stat_switch_default_B_3_6 (F.true_0) v8 v3 v4 v6 v5) v7
+  | red_stat_switch_default_B_4 (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E .t_resvalue) (v4 : E (.seq .t_switchclause)) (v5 : E (.seq .t_stat)) (v6 : E .t_out) :
+      child (.stat v0 v2 (F.stat_switch_default_7_2 v3 v4) v6) →
+      Layer child .stat_switch_default_B_4 v1 v2 (F.stat_switch_default_B_4_3 (F.out_ter_2 v0 v3) v5 v4) v6
+  | red_stat_switch_default_5 (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_out) (v3 : E .t_out) (v4 : E (.seq .t_stat)) (v5 : E .t_value) (v6 : E .t_resvalue) (v7 : E (.seq .t_switchclause)) :
+      child (.stat v0 v1 (F.stat_block_1 v4) v3) →
+      child (.stat v0 v1 (F.stat_switch_default_6_2 v3 v7) v2) →
+      Layer child .stat_switch_default_5 v0 v1 (F.stat_switch_default_5_4 v5 v6 v4 v7) v2
+  | red_stat_switch_default_6 (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E .t_out) (v4 : E .t_resvalue) (v5 : E (.seq .t_switchclause)) :
+      child (.stat v0 v2 (F.stat_switch_default_7_2 v4 v5) v3) →
+      Layer child .stat_switch_default_6 v1 v2 (F.stat_switch_default_6_2 (F.out_ter_2 v0 v4) v5) v3
+  | red_stat_switch_default_7_nil (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_resvalue) :
+      Layer child .stat_switch_default_7 v0 v1 (F.stat_switch_default_7_2 v2 (F.nil_0)) (F.out_ter_2 v0 v2)
+  | red_stat_switch_default_7_cons (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E (.seq .t_stat)) (v3 : E .t_resvalue) (v4 : E .t_out) (v5 : E .t_out) (v6 : E (.seq .t_switchclause)) (v7 : E .t_expr) :
+      child (.stat v0 v1 (F.stat_block_1 v2) v5) →
+      child (.stat v0 v1 (F.stat_switch_default_8_3 v3 v5 v6) v4) →
+      Layer child .stat_switch_default_7 v0 v1 (F.stat_switch_default_7_2 v3 (F.sym47 (F.switchclause_intro_2 v7 v2) v6)) v4
+  | red_stat_switch_default_8_normal (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E .t_resvalue) (v4 : E .t_resvalue) (v5 : E .t_resvalue) (v6 : E (.seq .t_switchclause)) (v7 : E .t_out) :
+      (v5 = (choose (v4 ≠ (F.resvalue_empty_0)) v4 v3)) →
+      child (.stat v0 v2 (F.stat_switch_default_7_2 v5 v6) v7) →
+      Layer child .stat_switch_default_8 v1 v2 (F.stat_switch_default_8_3 v3 (F.out_ter_2 v0 v4) v6) v7
+  | red_stat_switch_default_8_abrupt (v0 : E .t_state) (v1 : E .t_state) (v2 : E .t_execution_ctx) (v3 : E .t_res) (v4 : E (.seq .t_switchclause)) (v5 : E .t_resvalue) :
+      (holds (F.abrupt_res_1 v3)) →
+      ((F.res_type_1 v3) ≠ (F.restype_throw_0)) →
+      Layer child .stat_switch_default_8 v1 v2 (F.stat_switch_default_8_3 v5 (F.out_ter_2 v0 v3) v4) (F.out_ter_2 v0 (F.res_overwrite_value_if_empty_2 v5 v3))
   | red_stat_label (v0 : E .t_state) (v1 : E .t_execution_ctx) (v2 : E .t_string) (v3 : E .t_stat) (v4 : E .t_out) (v5 : E .t_out) :
       child (.stat v0 v1 v3 v4) →
       child (.stat v0 v1 (F.stat_label_1_2 (F.label_string_1 v2) v4) v5) →
@@ -409,7 +585,7 @@ private theorem family02 (h : Execution.Family02 cfg (.stat s c e o) xs)
     exact listed (k := "stat_return") [(F.None_0).val] r936 rfl .untracked
 
 private theorem family03 (h : Execution.Family03 cfg (.stat s c e o) xs)
-    (_children : ∀ x ∈ xs, child x) : ViewAt child s c e o := by
+    (children : ∀ x ∈ xs, child x) : ViewAt child s c e o := by
   cases h with
   | red_stat_return_some v0 v1 v2 v3 v4 =>
     exact listed (k := "stat_return") [(F.Some_1 v2).val] r936 rfl .untracked
@@ -420,83 +596,83 @@ private theorem family03 (h : Execution.Family03 cfg (.stat s c e o) xs)
   | red_stat_with_1 v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 h0 h1 h2 =>
     exact listed (k := "stat_with_1") [v4.val, (F.vret_2 v1 v5).val] r982 rfl .untracked
   | red_stat_switch v0 v1 v2 v3 v4 v5 v6 =>
-    exact listed (k := "stat_switch") [v5.val, v2.val, v4.val] r938 rfl .untracked
+    exact listed (k := "stat_switch") [v5.val, v2.val, v4.val] r938 rfl (.red_stat_switch s c v2 o v4 v5 v6 (first children) (second children))
   | red_stat_switch_1_nodefault v0 v1 v2 v3 v4 v5 v6 v7 =>
-    exact listed (k := "stat_switch_1") [(F.ret_2 v0 v3).val, v7.val, (F.switchbody_nodefault_1 v6).val] r939 rfl .untracked
+    exact listed (k := "stat_switch_1") [(F.ret_2 v0 v3).val, v7.val, (F.switchbody_nodefault_1 v6).val] r939 rfl (.red_stat_switch_1_nodefault v0 s c v3 o v5 v6 v7 (first children) (second children))
   | red_stat_switch_1_default v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 =>
-    exact listed (k := "stat_switch_1") [(F.ret_2 v0 v5).val, v9.val, (F.switchbody_withdefault_3 v6 v8 v7).val] r939 rfl .untracked
+    exact listed (k := "stat_switch_1") [(F.ret_2 v0 v5).val, v9.val, (F.switchbody_withdefault_3 v6 v8 v7).val] r939 rfl (.red_stat_switch_1_default v0 s c o v4 v5 v6 v7 v8 v9 (first children) (second children))
   | red_stat_switch_2_break v0 v1 v2 v3 v4 v5 v6 h0 h1 =>
-    exact listed (k := "stat_switch_2") [(F.out_ter_2 v0 v3).val, v6.val] r940 rfl .untracked
+    exact listed (k := "stat_switch_2") [(F.out_ter_2 v0 v3).val, v6.val] r940 rfl (.red_stat_switch_2_break v0 s c v3 v4 v5 v6 h0 h1)
   | red_stat_switch_2_normal v0 v1 v2 v3 v4 =>
-    exact listed (k := "stat_switch_2") [(F.out_ter_2 v1 v3).val, v4.val] r940 rfl .untracked
+    exact listed (k := "stat_switch_2") [(F.out_ter_2 v1 v3).val, v4.val] r940 rfl (.red_stat_switch_2_normal s v1 c v3 v4)
   | red_stat_switch_nodefault_1_nil v0 v1 v2 v3 v4 =>
-    exact listed (k := "stat_switch_nodefault_1") [v2.val, v3.val, (F.nil_0).val] r954 rfl .untracked
+    exact listed (k := "stat_switch_nodefault_1") [v2.val, v3.val, (F.nil_0).val] r954 rfl (.red_stat_switch_nodefault_1_nil s c v2 v3 o (first children))
   | red_stat_switch_nodefault_1_cons v0 v1 v2 v3 v4 v5 v6 v7 v8 =>
-    exact listed (k := "stat_switch_nodefault_1") [v3.val, v4.val, (F.sym47 (F.switchclause_intro_2 v2 v5) v6).val] r954 rfl .untracked
+    exact listed (k := "stat_switch_nodefault_1") [v3.val, v4.val, (F.sym47 (F.switchclause_intro_2 v2 v5) v6).val] r954 rfl (.red_stat_switch_nodefault_1_cons s c v2 v3 v4 v5 v6 o v8 (first children) (second children))
   | red_stat_switch_nodefault_2 v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 h0 =>
-    exact listed (k := "stat_switch_nodefault_2") [(F.ret_2 v1 v5).val, v4.val, v6.val, v7.val, v8.val] r955 rfl .untracked
+    exact listed (k := "stat_switch_nodefault_2") [(F.ret_2 v1 v5).val, v4.val, v6.val, v7.val, v8.val] r955 rfl (.red_stat_switch_nodefault_2 s v1 c v3 v4 v5 v6 v7 v8 o h0 (first children))
   | red_stat_switch_nodefault_3_false v0 v1 v2 v3 v4 v5 v6 =>
-    exact listed (k := "stat_switch_nodefault_3") [(F.false_0).val, v2.val, v3.val, v5.val, v4.val] r956 rfl .untracked
+    exact listed (k := "stat_switch_nodefault_3") [(F.false_0).val, v2.val, v3.val, v5.val, v4.val] r956 rfl (.red_stat_switch_nodefault_3_false s c v2 v3 v4 v5 o (first children))
   | red_stat_switch_nodefault_3_true v0 v1 v2 v3 v4 v5 v6 v7 =>
-    exact listed (k := "stat_switch_nodefault_3") [(F.true_0).val, v6.val, v7.val, v2.val, v5.val] r956 rfl .untracked
+    exact listed (k := "stat_switch_nodefault_3") [(F.true_0).val, v6.val, v7.val, v2.val, v5.val] r956 rfl (.red_stat_switch_nodefault_3_true s c v2 o v4 v5 v6 v7 (first children) (second children))
   | red_stat_switch_nodefault_4 v0 v1 v2 v3 v4 v5 =>
-    exact listed (k := "stat_switch_nodefault_4") [(F.out_ter_2 v1 v3).val, v4.val] r957 rfl .untracked
+    exact listed (k := "stat_switch_nodefault_4") [(F.out_ter_2 v1 v3).val, v4.val] r957 rfl (.red_stat_switch_nodefault_4 s v1 c v3 v4 o (first children))
   | red_stat_switch_nodefault_5_nil v0 v1 v2 =>
-    exact listed (k := "stat_switch_nodefault_5") [v2.val, (F.nil_0).val] r958 rfl .untracked
+    exact listed (k := "stat_switch_nodefault_5") [v2.val, (F.nil_0).val] r958 rfl (.red_stat_switch_nodefault_5_nil s c v2)
   | red_stat_switch_nodefault_5_cons v0 v1 v2 v3 v4 v5 v6 v7 =>
-    exact listed (k := "stat_switch_nodefault_5") [v6.val, (F.sym47 (F.switchclause_intro_2 v7 v2) v5).val] r958 rfl .untracked
+    exact listed (k := "stat_switch_nodefault_5") [v6.val, (F.sym47 (F.switchclause_intro_2 v7 v2) v5).val] r958 rfl (.red_stat_switch_nodefault_5_cons s c v2 o v4 v5 v6 v7 (first children) (second children))
   | red_stat_switch_nodefault_6_normal v0 v1 v2 v3 v4 v5 v6 v7 h0 h1 =>
-    exact listed (k := "stat_switch_nodefault_6") [v4.val, (F.out_ter_2 v1 v3).val, v6.val] r959 rfl .untracked
+    exact listed (k := "stat_switch_nodefault_6") [v4.val, (F.out_ter_2 v1 v3).val, v6.val] r959 rfl (.red_stat_switch_nodefault_6_normal s v1 c v3 v4 v5 v6 o h0 h1 (first children))
   | red_stat_switch_nodefault_6_abrupt v0 v1 v2 v3 v4 v5 v6 h0 h1 h2 =>
-    exact listed (k := "stat_switch_nodefault_6") [v6.val, (F.out_ter_2 v0 v3).val, v5.val] r959 rfl .untracked
+    exact listed (k := "stat_switch_nodefault_6") [v6.val, (F.out_ter_2 v0 v3).val, v5.val] r959 rfl (.red_stat_switch_nodefault_6_abrupt v0 s c v3 v4 v5 v6 h0 h1 h2)
   | red_stat_switch_default_A_1_nil_true v0 v1 v2 v3 v4 v5 v6 =>
-    exact listed (k := "stat_switch_default_A_1") [(F.true_0).val, v2.val, v3.val, (F.nil_0).val, v4.val, v5.val] r945 rfl .untracked
+    exact listed (k := "stat_switch_default_A_1") [(F.true_0).val, v2.val, v3.val, (F.nil_0).val, v4.val, v5.val] r945 rfl (.red_stat_switch_default_A_1_nil_true s c v2 v3 v4 v5 o (first children))
   | red_stat_switch_default_A_1_nil_false v0 v1 v2 v3 v4 v5 v6 =>
-    exact listed (k := "stat_switch_default_A_1") [(F.false_0).val, v2.val, v3.val, (F.nil_0).val, v4.val, v5.val] r945 rfl .untracked
+    exact listed (k := "stat_switch_default_A_1") [(F.false_0).val, v2.val, v3.val, (F.nil_0).val, v4.val, v5.val] r945 rfl (.red_stat_switch_default_A_1_nil_false s c v2 v3 v4 v5 o (first children))
   | red_stat_switch_default_A_1_cons_true v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 =>
-    exact listed (k := "stat_switch_default_A_1") [(F.true_0).val, v4.val, v5.val, (F.sym47 (F.switchclause_intro_2 v2 v6) v8).val, v7.val, v9.val] r945 rfl .untracked
+    exact listed (k := "stat_switch_default_A_1") [(F.true_0).val, v4.val, v5.val, (F.sym47 (F.switchclause_intro_2 v2 v6) v8).val, v7.val, v9.val] r945 rfl (.red_stat_switch_default_A_1_cons_true s c v2 o v4 v5 v6 v7 v8 v9 (first children))
   | red_stat_switch_default_A_1_cons_false v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 =>
-    exact listed (k := "stat_switch_default_A_1") [(F.false_0).val, v3.val, v4.val, (F.sym47 (F.switchclause_intro_2 v2 v5) v7).val, v6.val, v8.val] r945 rfl .untracked
+    exact listed (k := "stat_switch_default_A_1") [(F.false_0).val, v3.val, v4.val, (F.sym47 (F.switchclause_intro_2 v2 v5) v7).val, v6.val, v8.val] r945 rfl (.red_stat_switch_default_A_1_cons_false s c v2 v3 v4 v5 v6 v7 v8 v9 o (first children) (second children))
   | red_stat_switch_default_A_2 v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 h0 =>
-    exact listed (k := "stat_switch_default_A_2") [(F.ret_2 v1 v5).val, v4.val, v6.val, v7.val, v8.val, v9.val, v10.val] r946 rfl .untracked
+    exact listed (k := "stat_switch_default_A_2") [(F.ret_2 v1 v5).val, v4.val, v6.val, v7.val, v8.val, v9.val, v10.val] r946 rfl (.red_stat_switch_default_A_2 s v1 c v3 v4 v5 v6 v7 v8 v9 v10 o h0 (first children))
 
 private theorem family04 (h : Execution.Family04 cfg (.stat s c e o) xs)
     (children : ∀ x ∈ xs, child x) : ViewAt child s c e o := by
   cases h with
   | red_stat_switch_default_A_3_false v0 v1 v2 v3 v4 v5 v6 v7 v8 =>
-    exact listed (k := "stat_switch_default_A_3") [(F.false_0).val, v2.val, v3.val, v5.val, v4.val, v6.val, v7.val] r947 rfl .untracked
+    exact listed (k := "stat_switch_default_A_3") [(F.false_0).val, v2.val, v3.val, v5.val, v4.val, v6.val, v7.val] r947 rfl (.red_stat_switch_default_A_3_false s c v2 v3 v4 v5 v6 v7 o (first children))
   | red_stat_switch_default_A_3_true v0 v1 v2 v3 v4 v5 v6 v7 v8 =>
-    exact listed (k := "stat_switch_default_A_3") [(F.true_0).val, v2.val, v3.val, v5.val, v4.val, v6.val, v7.val] r947 rfl .untracked
+    exact listed (k := "stat_switch_default_A_3") [(F.true_0).val, v2.val, v3.val, v5.val, v4.val, v6.val, v7.val] r947 rfl (.red_stat_switch_default_A_3_true s c v2 v3 v4 v5 v6 v7 o (first children))
   | red_stat_switch_default_A_4 v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 =>
-    exact listed (k := "stat_switch_default_A_4") [v3.val, v9.val, v4.val, v5.val, v6.val, v7.val] r948 rfl .untracked
+    exact listed (k := "stat_switch_default_A_4") [v3.val, v9.val, v4.val, v5.val, v6.val, v7.val] r948 rfl (.red_stat_switch_default_A_4 s c v2 v3 v4 v5 v6 v7 o v9 (first children) (second children))
   | red_stat_switch_default_A_5 v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 h0 =>
-    exact listed (k := "stat_switch_default_A_5") [v4.val, (F.out_ter_2 v0 v5).val, v3.val, v7.val, v9.val, v8.val] r949 rfl .untracked
+    exact listed (k := "stat_switch_default_A_5") [v4.val, (F.out_ter_2 v0 v5).val, v3.val, v7.val, v9.val, v8.val] r949 rfl (.red_stat_switch_default_A_5 v0 s c v3 v4 v5 v6 v7 v8 v9 o h0 (first children))
   | red_stat_switch_default_A_5_abrupt v0 v1 v2 v3 v4 v5 v6 v7 v8 h0 h1 =>
-    exact listed (k := "stat_switch_default_A_5") [v4.val, (F.out_ter_2 v0 v5).val, v3.val, v6.val, v8.val, v7.val] r949 rfl .untracked
+    exact listed (k := "stat_switch_default_A_5") [v4.val, (F.out_ter_2 v0 v5).val, v3.val, v6.val, v8.val, v7.val] r949 rfl (.red_stat_switch_default_A_5_abrupt v0 s c v3 v4 v5 v6 v7 v8 h0 h1)
   | red_stat_switch_default_B_1_nil v0 v1 v2 v3 v4 v5 =>
-    exact listed (k := "stat_switch_default_B_1") [v2.val, v3.val, v4.val, (F.nil_0).val] r950 rfl .untracked
+    exact listed (k := "stat_switch_default_B_1") [v2.val, v3.val, v4.val, (F.nil_0).val] r950 rfl (.red_stat_switch_default_B_1_nil s c v2 v3 v4 o (first children))
   | red_stat_switch_default_B_1_cons v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 =>
-    exact listed (k := "stat_switch_default_B_1") [v4.val, v5.val, v7.val, (F.sym47 (F.switchclause_intro_2 v2 v6) v8).val] r950 rfl .untracked
+    exact listed (k := "stat_switch_default_B_1") [v4.val, v5.val, v7.val, (F.sym47 (F.switchclause_intro_2 v2 v6) v8).val] r950 rfl (.red_stat_switch_default_B_1_cons s c v2 o v4 v5 v6 v7 v8 v9 (first children) (second children))
   | red_stat_switch_default_B_2 v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 h0 =>
-    exact listed (k := "stat_switch_default_B_2") [(F.ret_2 v0 v5).val, v4.val, v6.val, v7.val, v9.val, v8.val] r951 rfl .untracked
+    exact listed (k := "stat_switch_default_B_2") [(F.ret_2 v0 v5).val, v4.val, v6.val, v7.val, v9.val, v8.val] r951 rfl (.red_stat_switch_default_B_2 v0 s c v3 v4 v5 v6 v7 v8 v9 o h0 (first children))
   | red_stat_switch_default_B_3_false v0 v1 v2 v3 v4 v5 v6 v7 =>
-    exact listed (k := "stat_switch_default_B_3") [(F.false_0).val, v2.val, v3.val, v5.val, v6.val, v4.val] r952 rfl .untracked
+    exact listed (k := "stat_switch_default_B_3") [(F.false_0).val, v2.val, v3.val, v5.val, v6.val, v4.val] r952 rfl (.red_stat_switch_default_B_3_false s c v2 v3 v4 v5 v6 o (first children))
   | red_stat_switch_default_B_3_true v0 v1 v2 v3 v4 v5 v6 v7 v8 =>
-    exact listed (k := "stat_switch_default_B_3") [(F.true_0).val, v8.val, v3.val, v4.val, v6.val, v5.val] r952 rfl .untracked
+    exact listed (k := "stat_switch_default_B_3") [(F.true_0).val, v8.val, v3.val, v4.val, v6.val, v5.val] r952 rfl (.red_stat_switch_default_B_3_true s c v2 v3 v4 v5 v6 o v8 (first children) (second children))
   | red_stat_switch_default_B_4 v0 v1 v2 v3 v4 v5 v6 =>
-    exact listed (k := "stat_switch_default_B_4") [(F.out_ter_2 v0 v3).val, v5.val, v4.val] r953 rfl .untracked
+    exact listed (k := "stat_switch_default_B_4") [(F.out_ter_2 v0 v3).val, v5.val, v4.val] r953 rfl (.red_stat_switch_default_B_4 v0 s c v3 v4 v5 o (first children))
   | red_stat_switch_default_5 v0 v1 v2 v3 v4 v5 v6 v7 =>
-    exact listed (k := "stat_switch_default_5") [v5.val, v6.val, v4.val, v7.val] r941 rfl .untracked
+    exact listed (k := "stat_switch_default_5") [v5.val, v6.val, v4.val, v7.val] r941 rfl (.red_stat_switch_default_5 s c o v3 v4 v5 v6 v7 (first children) (second children))
   | red_stat_switch_default_6 v0 v1 v2 v3 v4 v5 =>
-    exact listed (k := "stat_switch_default_6") [(F.out_ter_2 v0 v4).val, v5.val] r942 rfl .untracked
+    exact listed (k := "stat_switch_default_6") [(F.out_ter_2 v0 v4).val, v5.val] r942 rfl (.red_stat_switch_default_6 v0 s c o v4 v5 (first children))
   | red_stat_switch_default_7_nil v0 v1 v2 =>
-    exact listed (k := "stat_switch_default_7") [v2.val, (F.nil_0).val] r943 rfl .untracked
+    exact listed (k := "stat_switch_default_7") [v2.val, (F.nil_0).val] r943 rfl (.red_stat_switch_default_7_nil s c v2)
   | red_stat_switch_default_7_cons v0 v1 v2 v3 v4 v5 v6 v7 =>
-    exact listed (k := "stat_switch_default_7") [v3.val, (F.sym47 (F.switchclause_intro_2 v7 v2) v6).val] r943 rfl .untracked
+    exact listed (k := "stat_switch_default_7") [v3.val, (F.sym47 (F.switchclause_intro_2 v7 v2) v6).val] r943 rfl (.red_stat_switch_default_7_cons s c v2 v3 o v5 v6 v7 (first children) (second children))
   | red_stat_switch_default_8_normal v0 v1 v2 v3 v4 v5 v6 v7 h0 =>
-    exact listed (k := "stat_switch_default_8") [v3.val, (F.out_ter_2 v0 v4).val, v6.val] r944 rfl .untracked
+    exact listed (k := "stat_switch_default_8") [v3.val, (F.out_ter_2 v0 v4).val, v6.val] r944 rfl (.red_stat_switch_default_8_normal v0 s c v3 v4 v5 v6 o h0 (first children))
   | red_stat_switch_default_8_abrupt v0 v1 v2 v3 v4 v5 h0 h1 =>
-    exact listed (k := "stat_switch_default_8") [v5.val, (F.out_ter_2 v0 v3).val, v4.val] r944 rfl .untracked
+    exact listed (k := "stat_switch_default_8") [v5.val, (F.out_ter_2 v0 v3).val, v4.val] r944 rfl (.red_stat_switch_default_8_abrupt v0 s c v3 v4 v5 h0 h1)
   | red_stat_label v0 v1 v2 v3 v4 v5 =>
     exact listed (k := "stat_label") [v2.val, v3.val] r934 rfl (.red_stat_label s c v2 v3 v4 o (first children) (second children))
   | red_stat_label_1_normal v0 v1 v2 v3 v4 h0 =>
