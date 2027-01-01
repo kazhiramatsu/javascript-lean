@@ -624,6 +624,11 @@ DOMAIN_UNITS = {
 
 DATA_UNITS = {
     "JSiteDataAudit": ("Invariant", ("JSiteData", "JSiteDataExact", "JSiteDataTyped")),
+    "JSiteDataPolicyAudit": ("Invariant", (
+        "JSiteDataPolicy", "JSiteDataKeep", "JSiteDataInitial", "JSiteDataResult")),
+    "JSiteDataReadAudit": ("Invariant.PropertyRead", (
+        "JSiteDataRead", "JSiteDataLimit", "JSiteDataOwn", "JSiteDataGlobal", "JSiteDataKey",
+        "JSiteDataStatement", "JSiteDataChecked")),
 }
 
 

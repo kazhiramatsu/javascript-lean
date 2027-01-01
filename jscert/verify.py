@@ -148,3 +148,5 @@ import source_define
 source_define.check(audit)
 import source_reject
 source_reject.check(audit)
+import source_put
+source_put.check(audit)

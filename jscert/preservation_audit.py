@@ -148,6 +148,12 @@ MODULES = (
     "JPreservationPropertyView", "JPreservationPropertySelect", "JPreservationPropertyField",
     "JPreservationPropertyCan", "JPreservationPropertyPost", "JPreservationPropertyBranch",
     "JPreservationPropertyPut",
+    "JPreservationPropertyEdit", "JPreservationPropertyCommit", "JPreservationPropertyRoute",
+    "JPreservationPropertyDefine", "JPreservationPropertyAssign", "JPreservationPropertyFrame",
+    "JPreservationPropertyOrdinary",
+    "JPreservationPropertyRead", "JPreservationPropertyHas", "JPreservationPropertyObject",
+    "JPreservationPropertyGet", "JPreservationPropertySet",
+    "JPreservationPropertyFresh", "JPreservationPropertyCreate", "JPreservationPropertySeed",
 )
 
 
