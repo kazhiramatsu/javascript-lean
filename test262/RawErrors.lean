@@ -7,9 +7,9 @@ theorem detected : Negative.RawErrors.rejects source = true := by kernel_rfl
 theorem raw : Negative.RawErrors.SyntaxError source :=
   Negative.RawErrors.rejects_sound detected
 
-theorem rawStop : Early.NoEntry (Negative.RawErrors.SyntaxError source)
+theorem rawStop : JsProof.Flow.Early.NoEntry (Negative.RawErrors.SyntaxError source)
     (Negative.RawErrors.rejects source) :=
-  Early.noEntry detected raw
+  JsProof.Flow.Early.noEntry detected raw
 
 end Case0
 #print axioms Case0.raw

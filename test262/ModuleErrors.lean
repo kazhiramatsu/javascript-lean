@@ -7,9 +7,9 @@ theorem detected : Negative.ModuleErrors.rejects source = true := by kernel_rfl
 theorem «module» : Negative.ModuleErrors.SyntaxError source :=
   Negative.ModuleErrors.rejects_sound detected
 
-theorem moduleStop : Early.NoEntry (Negative.ModuleErrors.SyntaxError source)
+theorem moduleStop : JsProof.Flow.Early.NoEntry (Negative.ModuleErrors.SyntaxError source)
     (Negative.ModuleErrors.rejects source) :=
-  Early.noEntry detected «module»
+  JsProof.Flow.Early.noEntry detected «module»
 
 end Case0
 #print axioms Case0.module
