@@ -3,9 +3,37 @@
   "digest": "abb11776f6a4f4c61b6c04b875d805b7cc8f174c85e5e788226402da8e27da23",
   "fixtures": 314,
   "composition": {
-    "files": 26142,
-    "variants": 51176,
+    "files": 26600,
+    "variants": 52088,
     "profiles": {
+      "searchEffects": {
+        "files": 149,
+        "variants": 298
+      },
+      "dataViewRange": {
+        "files": 140,
+        "variants": 280
+      },
+      "dataViewDetach": {
+        "files": 74,
+        "variants": 148
+      },
+      "dataViewBytes": {
+        "files": 90,
+        "variants": 180
+      },
+      "asyncIteratorThis": {
+        "files": 1,
+        "variants": 2
+      },
+      "asyncIteratorThisSloppy": {
+        "files": 2,
+        "variants": 2
+      },
+      "asyncIteratorThisStrict": {
+        "files": 2,
+        "variants": 2
+      },
       "chainFlow": {
         "files": 5,
         "variants": 10
