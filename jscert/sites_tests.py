@@ -211,6 +211,25 @@ class Safety(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "positive guard"):
             sites.sites_guards.accepted(sites.Solver({}), negated, {"z"})
 
+    def test_heap_operands(self):
+        tracked = {"object_alloc_2", "object_write_3", "env_record_write_decl_env_5",
+                   "prealloc_native_error_proto_1"}
+        discharged = [r for n in ("local", "conditional") for r in self.indexes[f"sites-{n}.csv"]
+                      if r["function"] in tracked]
+        self.assertEqual(Counter(r["function"] for r in discharged),
+                         Counter(r["function"] for r in self.rows if r["function"] in tracked))
+        # This particular object_write no longer needs a shape assumption
+        # about the starting state. Its first two guards provide the operands.
+        update, = [r for r in discharged if r["constructor"] ==
+                   "red_spec_call_object_prevent_extensions_object"]
+        self.assertEqual((update["premise"], update["assumptions"]), ("3", "g1;g2"))
+        declarations = [r for r in discharged if r["function"] == "env_record_write_decl_env_5"]
+        self.assertEqual(len(declarations), 4)
+        self.assertTrue(all(r["basis"] == "Input" for r in declarations))
+        # Typed keys say nothing about allocation or a post-state argument.
+        self.assertTrue(any(r["function"] == "object_set_property_5"
+                            for r in self.indexes["sites-open.csv"]))
+
     def test_apply_overloads(self):
         rows = [r for r in self.indexes["sites-conditional.csv"] if r["symbol"] == "apply"]
         self.assertEqual(Counter(r["function"] for r in rows),

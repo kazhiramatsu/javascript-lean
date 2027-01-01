@@ -116,3 +116,5 @@ import source_bits
 source_bits.check(audit)
 import source_fields
 source_fields.check(audit)
+import source_global
+source_global.check(audit)

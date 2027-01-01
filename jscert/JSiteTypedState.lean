@@ -1,0 +1,116 @@
+import JSiteTypedObjects
+
+/-!
+All constructors yielding a state, environment record, or context. The
+fresh allocation lemmas cover both components of the returned pair.
+The context theorem fixes the four payload positions only.
+-/
+namespace JsProof.JSCert.Typed.Stored
+open Concrete Total
+set_option maxRecDepth 16000
+set_option maxHeartbeats 3500000
+set_option Elab.async false
+set_option backward.match.sparseCases false
+
+theorem writeObject : Produces "object_write" [.t_state,.t_object_loc,.t_object] .t_state := by
+  apply assembled r373
+  intro s frame hs l _ _ obj entry ok
+  exact Frame.write frame hs l (entry ok)
+
+theorem writeEnv : Produces "env_record_write" [.t_state,.t_env_loc,.t_env_record] .t_state := by
+  apply assembled r182
+  intro s frame hs l _ _ e entry _
+  exact Frame.assign frame hs l entry
+
+theorem writeDeclaration : Produces "env_record_write_decl_env"
+    [.t_state,.t_env_loc,.t_string,.t_mutability,.t_value] .t_state := by
+  apply assembled r183
+  intro s frame hs l _ _ x _ _ m _ _ v _ _
+  let e := getKey (s.atN 1) l
+  change Frame (if e.tag == "env_record_decl" then
+    envWrite s l (envDecl (putKey (e.atN 0) x (pair m v))) else s)
+  split
+  · exact Frame.assign frame hs l (.decl _)
+  · exact frame
+
+theorem decl : Produces "env_record_decl" [.t_decl_env_record] .t_env_record := by
+  intro _ args
+  cases args with
+  | @cons _ d _ _ _ tail =>
+    cases tail
+    exact stored (xs:=[d]) r180 (EnvEntry.decl d)
+
+theorem envObject : Produces "env_record_object" [.t_object_loc,.t_bool] .t_env_record := by
+  intro _ args
+  cases args with
+  | @cons _ l _ _ locOk tail =>
+    cases tail with
+    | @cons _ b _ _ _ last =>
+      cases last
+      cases clean : l.ok with
+      | false => simp [op,clean]; exact EnvEntry.rejected _
+      | true => exact stored (xs:=[l,b]) r181 (EnvEntry.object l b (locOk clean))
+
+theorem bothStable {a b : Ty} {x y : T} (left : Stable a x) (right : Stable b y) :
+    Stable (.pair a b) (pair x y) := by
+  intro u v eq
+  cases eq
+  exact ⟨left,right⟩
+
+theorem newEnvironment {s entry : T} (frame : Frame s) (hs : s.ok = true) (lex : T)
+    (valid : EnvEntry entry) : Stable (.pair (.seq .t_env_loc) .t_state) (allocEnv s lex entry) := by
+  obtain ⟨o,e,i,rfl,heap,env⟩ := frame.isLive hs
+  let chain := ls (.z i :: lex.args)
+  let next := T.node "state" [o,putKey e (.z i) entry,.z (i+1)]
+  change Stable (.pair (.seq .t_env_loc) .t_state) (pair chain next)
+  exact bothStable (irrelevant (a:=.seq .t_env_loc) rfl)
+    (show Frame next from Frame.live (i+1) heap (env.put (.z i) valid))
+
+theorem allocDecl : Produces "lexical_env_alloc_decl" [.t_state,.seq .t_env_loc]
+    (.pair (.seq .t_env_loc) .t_state) := by
+  apply assembled r306
+  intro s frame hs lex _ _
+  exact newEnvironment frame hs lex (.decl nilV)
+
+theorem allocEnvObject : Produces "lexical_env_alloc_object" [.t_state,.seq .t_env_loc,
+    .t_object_loc,.t_bool] (.pair (.seq .t_env_loc) .t_state) := by
+  apply assembled r307
+  intro s frame hs lex _ _ l locOk hl b _ _
+  exact newEnvironment frame hs lex (.object l b (locOk hl))
+
+theorem allocObject : Produces "object_alloc" [.t_state,.t_object] (.pair .t_object_loc .t_state) := by
+  apply assembled r323
+  intro s frame hs obj valid ho
+  obtain ⟨o,e,i,rfl,heap,env⟩ := Frame.isLive frame hs
+  let l := loc (i.toNat+65536)
+  let next := T.node "state" [putKey o l obj,e,.z (i+1)]
+  change Stable (.pair .t_object_loc .t_state) (pair l next)
+  exact bothStable (a:=.t_object_loc) (b:=.t_state) (fun _ => ⟨_,rfl⟩)
+    (Frame.live (i+1) (heap.put l (valid ho)) env)
+
+theorem initialContext : Produces "execution_ctx_initial" [.t_bool] .t_execution_ctx := by
+  apply unary r186
+  intro b _ _ _
+  exact ⟨rootLex,rootLex,pre "prealloc_global",b,rfl⟩
+
+theorem sameContext : Produces "execution_ctx_intro_same"
+    [.seq .t_env_loc,.t_value,.t_bool] .t_execution_ctx := by
+  apply triple r187
+  intro l v b _
+  exact ⟨l,l,v,b,rfl⟩
+
+theorem lexical : Produces "execution_ctx_with_lex" [.t_execution_ctx,.seq .t_env_loc]
+    .t_execution_ctx := by
+  apply binary r192
+  intro c lex layout _ hc _ _
+  obtain ⟨_,v,t,b,rfl⟩ := layout hc
+  exact ⟨lex,v,t,b,rfl⟩
+
+theorem lexicalBoth : Produces "execution_ctx_with_lex_same" [.t_execution_ctx,.seq .t_env_loc]
+    .t_execution_ctx := by
+  apply binary r193
+  intro c lex layout _ hc _ _
+  obtain ⟨_,_,t,b,rfl⟩ := layout hc
+  exact ⟨lex,lex,t,b,rfl⟩
+
+end JsProof.JSCert.Typed.Stored

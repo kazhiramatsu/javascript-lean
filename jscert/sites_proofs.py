@@ -376,7 +376,7 @@ class Composition(Solver):
 
     def forward(self, expr):
         super().forward(expr)
-        if name := sites_forward.APPLICATIONS.get(expr.fn):
+        if name := sites_forward.CLEAN_ARGS.get(expr.fn):
             proofs = [self.known.get(x.text) for x in expr.children]
             if all(proofs):
                 term = apply(name, [*(x.text for x in expr.children), *(p.proof for p in proofs)])
@@ -486,7 +486,11 @@ CSV_FILES = ("sites-local.csv", "sites-conditional.csv", "sites-open.csv", "site
 HEADER = [f"namespace {NS}", "open Concrete Objects Values",
           "set_option maxRecDepth 16000", "set_option maxHeartbeats 4000000"]
 CHUNK = 360
-TYPED_UNITS = ("JSiteTypedShape", "JSiteTypedSteps", "JSiteTypedFields", "JSiteTypedNumbers", "JSiteTyped")
+TYPED_UNITS = (
+    "JSiteTypedLayout", "JSiteTypedShape", "JSiteTypedSteps", "JSiteTypedFields",
+    "JSiteTypedNumbers", "JSiteTypedObjects", "JSiteTypedState", "JSiteTypedAddress",
+    "JSiteTyped", "JSiteTypedRecord",
+)
 SIDE_UNITS = {
     "JSiteCallerAudit": ("CallerSite", ("JSiteCaller", "JSiteCallerExamples")),
     "JSiteFaultAudit": ("FaultCollision", (
@@ -625,7 +629,7 @@ def modules(uniques):
             if level == "Representation":
                 imports = ["import JSiteForms", "import JProofSyntaxOps", "import JProofStore"]
             if level == "Derived":
-                imports = ["import JSiteConvert", "import JProofSyntaxOps", "import JProofStore"]
+                imports = ["import JSiteConvert", "import JSiteTypedRecord"]
             sources[title] = [*imports, "", *HEADER]
             for name, statement, proof in ordinary[offset:offset + CHUNK]:
                 positions[name] = title, len(sources[title]) + 1

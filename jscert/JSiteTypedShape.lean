@@ -1,4 +1,4 @@
-import JSiteClosure
+import JSiteTypedLayout
 
 /-!
 A fragment of shape information already follows from the *construction*
@@ -20,6 +20,8 @@ def valueList : Ty → Bool
   | _ => false
 
 def tracked : Ty → Bool
+  | .t_state | .t_object | .t_execution_ctx | .t_env_record => true
+  | .t_object_loc | .t_prealloc | .t_native_error => true
   | .t_int | .t_number | .t_unary | .t_math | .t_bits | .t_specfn | .t_conv => true
   | .t_ref | .t_res | .t_descriptor | .t_attributes | .t_attributes_data | .t_attributes_accessor => true
   | .opt a => tracked a
@@ -33,6 +35,14 @@ def Stable : Ty → T → Prop
       ∀ y ∈ x.args, Stable a y
   | .opt a, x => ∀ y ∈ x.args, Stable a y
   | .pair a b, x => ∀ y z, x = pair y z → Stable a y ∧ Stable b z
+  | .t_state, x => Frame x
+  | .t_object, x => x.ok = true → Record x
+  | .t_execution_ctx, x => x.ok = true → ∃ l v t b, x = ctx l v t b
+  | .t_env_record, x => EnvEntry x
+  | .t_object_loc, x | .t_prealloc, x => x.ok = true → Address x
+  | .t_native_error, x => x.ok = true → ∃ k, x = atom k ∧
+      k ∈ ["native_error_eval","native_error_ref","native_error_range",
+           "native_error_syntax","native_error_type","native_error_uri"]
   | .t_int, x => x.ok = true → ∃ i, x = .z i
   | .t_number, x => x.ok = true → ∃ n, x = num n
   | .t_unary, x => x.ok = true → ∃ k, x = atom k ∧ k ∈ ["add_one","sub_one"]
@@ -71,7 +81,11 @@ theorem unrelated (h : tracked a = false) : Produces k ts a :=
   fun _ => irrelevant h
 
 theorem fault (a : Ty) (k : String) : Stable a (.fault k) := by
-  cases a <;> first | exact True.intro | simp [Stable, T.ok, T.args, pair]
+  cases a <;> first
+    | exact True.intro
+    | exact Frame.rejected k
+    | exact EnvEntry.rejected k
+    | simp [Stable, T.ok, T.args, pair]
 
 theorem computed (r : route k xs.length = some (k,xs.length,"compute"))
     (h : xs.all T.ok = true → Stable a ((compute {} k xs).getD (.fault k))) :

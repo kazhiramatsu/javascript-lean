@@ -1,4 +1,4 @@
-import JSiteTypedNumbers
+import JSiteTypedAddress
 
 /-!
 Only typed operations producing a tracked type require a transfer rule.
@@ -74,11 +74,27 @@ theorem signatures {k ts s} (sig : Signature k ts s) : Produces k ts s := by
     | _ => exact unrelated rfl
   | group4 h =>
     cases h with
+    | lexical_env_alloc_decl_2 => exact allocDecl
+    | lexical_env_alloc_object_4 => exact allocEnvObject
+    | object_alloc_2 => exact allocObject
+    | object_for_args_object_6 => exact objectArgs
+    | object_for_array_2 => exact objectSlot r340 "object_define_own_prop_" (fun _ _ => rfl)
+    | object_new_2 => exact objectNew
+    | object_set_class_2 => exact objectClass
+    | object_set_extensible_2 => exact objectFlag r363 (fun _ _ => rfl)
+    | object_with_extension_2 => exact objectFlag r368 (fun _ _ => rfl)
+    | object_set_proto_2 => exact objectPrototype
     | length_1 => exact unary r305 fun x _ _ => integer x.args.length
     | nil_0 => exact nilRule
     | _ => exact unrelated rfl
   | group5 h =>
     cases h with
+    | object_with_primitive_value_2 => exact objectPrimitive
+    | object_with_details_8 => exact objectDetails
+    | object_with_get_2 => exact objectSlot r369 "object_get_" (fun _ _ => rfl)
+    | object_with_get_own_property_2 => exact objectSlot r370 "object_get_own_prop_" (fun _ _ => rfl)
+    | object_with_invokation_4 => exact objectCalls
+    | object_write_3 => exact writeObject
     | ref_create_env_loc_3 => exact envRef
     | ref_create_value_3 => exact valueRef
     | res_break_1 => exact breakRes
@@ -88,6 +104,7 @@ theorem signatures {k ts s} (sig : Signature k ts s) : Produces k ts s := by
     | _ => exact unrelated rfl
   | group6 h =>
     cases h with
+    | state_initial_0 => exact nullary (s:=.t_state) r983 bootFrame
     | res_normal_1 => exact normalRes
     | res_overwrite_value_if_empty_2 => exact overwriteRes
     | res_return_1 => exact returnRes
@@ -100,15 +117,87 @@ theorem signatures {k ts s} (sig : Signature k ts s) : Produces k ts s := by
     | attributes_accessor_of_1 => exact eraseAccessor
     | attributes_data_of_1 => exact eraseData
     | _ => exact unrelated rfl
-  | group3 h => cases h <;> exact unrelated rfl
+  | group3 h =>
+    cases h with
+    | env_record_write_3 => exact writeEnv
+    | env_record_write_decl_env_5 => exact writeDeclaration
+    | execution_ctx_initial_1 => exact initialContext
+    | execution_ctx_intro_same_3 => exact sameContext
+    | execution_ctx_with_lex_2 => exact lexical
+    | execution_ctx_with_lex_same_2 => exact lexicalBoth
+    | _ => exact unrelated rfl
   | group7 h => cases h <;> exact unrelated rfl
   | group9 h => cases h <;> exact unrelated rfl
-  | group10 h => cases h <;> exact unrelated rfl
+  | group10 h =>
+    cases h with
+    | env_record_decl_1 => exact decl
+    | env_record_object_2 => exact envObject
+    | _ => exact unrelated rfl
   | group11 h => cases h <;> exact unrelated rfl
   | group12 h => cases h <;> exact unrelated rfl
-  | group13 h => cases h <;> exact unrelated rfl
-  | group14 h => cases h <;> exact unrelated rfl
-  | group15 h => cases h <;> exact unrelated rfl
+  | group13 h =>
+    cases h with
+    | native_error_range_0 => exact simple (s:=.t_native_error) r315 (fun _ => ⟨"native_error_range",rfl,by decide⟩)
+    | native_error_ref_0 => exact simple (s:=.t_native_error) r316 (fun _ => ⟨"native_error_ref",rfl,by decide⟩)
+    | native_error_syntax_0 => exact simple (s:=.t_native_error) r317 (fun _ => ⟨"native_error_syntax",rfl,by decide⟩)
+    | native_error_type_0 => exact simple (s:=.t_native_error) r318 (fun _ => ⟨"native_error_type",rfl,by decide⟩)
+    | prealloc_array_0 => exact preset r382
+    | prealloc_array_is_array_0 => exact preset r383
+    | prealloc_array_proto_0 => exact preset r384
+    | prealloc_array_proto_join_0 => exact preset r385
+    | prealloc_array_proto_pop_0 => exact preset r386
+    | prealloc_array_proto_push_0 => exact preset r387
+    | prealloc_array_proto_to_string_0 => exact preset r388
+    | prealloc_bool_0 => exact preset r389
+    | prealloc_bool_proto_0 => exact preset r390
+    | prealloc_bool_proto_to_string_0 => exact preset r391
+    | prealloc_bool_proto_value_of_0 => exact preset r392
+    | prealloc_error_0 => exact preset r393
+    | prealloc_error_proto_0 => exact preset r394
+    | prealloc_error_proto_to_string_0 => exact preset r395
+    | prealloc_function_proto_0 => exact preset r396
+    | prealloc_function_proto_apply_0 => exact preset r397
+    | prealloc_function_proto_bind_0 => exact preset r398
+    | _ => exact unrelated rfl
+  | group14 h =>
+    cases h with
+    | prealloc_function_proto_call_0 => exact preset r399
+    | prealloc_function_proto_to_string_0 => exact preset r400
+    | prealloc_global_0 => exact preset r401
+    | prealloc_global_eval_0 => exact preset r402
+    | prealloc_global_is_finite_0 => exact preset r403
+    | prealloc_global_is_nan_0 => exact preset r404
+    | prealloc_native_error_1 => exact errorAddress
+    | prealloc_native_error_proto_1 => exact errorProto
+    | prealloc_number_0 => exact preset r407
+    | prealloc_number_proto_0 => exact preset r408
+    | prealloc_number_proto_value_of_0 => exact preset r409
+    | prealloc_object_0 => exact preset r410
+    | prealloc_object_create_0 => exact preset r411
+    | prealloc_object_define_prop_0 => exact preset r412
+    | prealloc_object_define_props_0 => exact preset r413
+    | prealloc_object_freeze_0 => exact preset r414
+    | prealloc_object_get_own_prop_descriptor_0 => exact preset r415
+    | prealloc_object_get_proto_of_0 => exact preset r416
+    | prealloc_object_is_extensible_0 => exact preset r417
+    | prealloc_object_is_frozen_0 => exact preset r418
+    | prealloc_object_is_sealed_0 => exact preset r419
+    | prealloc_object_prevent_extensions_0 => exact preset r420
+    | prealloc_object_proto_0 => exact preset r421
+    | prealloc_object_proto_has_own_prop_0 => exact preset r422
+    | prealloc_object_proto_is_prototype_of_0 => exact preset r423
+    | prealloc_object_proto_prop_is_enumerable_0 => exact preset r424
+    | prealloc_object_proto_to_string_0 => exact preset r425
+    | prealloc_object_proto_value_of_0 => exact preset r426
+    | prealloc_object_seal_0 => exact preset r427
+    | prealloc_string_0 => exact preset r428
+    | prealloc_string_proto_0 => exact preset r429
+    | prealloc_string_proto_to_string_0 => exact preset r430
+  | group15 h =>
+    cases h with
+    | prealloc_string_proto_value_of_0 => exact preset r431
+    | prealloc_throw_type_error_0 => exact preset r432
+    | _ => exact unrelated rfl
   | group16 h => cases h <;> exact unrelated rfl
   | group17 h => cases h <;> exact unrelated rfl
   | group18 h => cases h <;> exact unrelated rfl
@@ -149,6 +238,15 @@ theorem typed {a x} (h : Has a x) : Stable a x := by
   | unbox _ h => exact h _ (List.mem_singleton_self _)
   | member _ pos h => exact h.2 _ pos
     -- The sequence stores its elements even if the full list isn't clean.
+  | readObj _ _ found state _ => exact fun _ => Frame.objectAt state found
+  | readEnv _ _ found state _ => exact Frame.envAt state found
+  | objPart _ row => exact fun _ => fromEnv row
+  | objectId i => exact fun _ => ⟨i,rfl⟩
+  | builtin _ h => exact h
+  | allocated i _ => exact fun _ => ⟨i,rfl⟩
+  | native s seen =>
+    simp at seen
+    rcases seen with rfl|rfl <;> exact fun _ => ⟨_,rfl,by decide⟩
   | own _ _ _ => exact makeAttr _
   | fields f => exact field f
   | integer i => exact integer i

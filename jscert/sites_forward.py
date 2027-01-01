@@ -96,9 +96,21 @@ APPLICATIONS = {
     "alt1": "intRequest",
 }
 
+CLEAN_ARGS = {
+    **APPLICATIONS,
+    "prealloc_native_error_1": "Stored.safeError",
+    "prealloc_native_error_proto_1": "Stored.safeErrorProto",
+    "env_record_write_decl_env_5": "Stored.safeDeclare",
+}
+
 # Each listed theorem takes a typed term and *independent* evidence that
 # it is clean. No representation can be manufactured from typing alone.
 TYPED = {
+    ".t_state": "stateFits",
+    ".t_object": "objectFits",
+    ".t_execution_ctx": "contextFits",
+    ".t_object_loc": "locationFits",
+    ".t_prealloc": "preFits",
     ".t_int": "integerFits",
     ".t_number": "numberFits",
     ".t_descriptor": "fieldsFits",
