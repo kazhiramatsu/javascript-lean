@@ -49,7 +49,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelScopeJobs",
          "JModelObservedIterators",
          "JModelOptionalSearch",
-         "JModelViewAccess")
+         "JModelViewAccess",
+         "JModelIteratorOrder")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -1175,6 +1176,34 @@ def mapped(r):
         return "view-effects", NAMESPACE + "Files.iterator_this", (
             "strict and sloppy mapper receivers"), (
             "a script split and assembled loop sequence in the selected mode")
+    if r.judgment == "EditScripts.Pass":
+        return "array-order", NAMESPACE + "Files.edit_script", (
+            "array mutation and partial updates across callbacks"), (
+            "the source cut and retained mutation prefix")
+    if r.judgment == "DataViewShared.Pass":
+        return "array-order", NAMESPACE + "Files.view_shared", (
+            "single-agent reads of shared buffers"), (
+            "an admissible byte history and final state")
+    if r.judgment == "DataViewBrand.Pass":
+        return "array-order", NAMESPACE + "Files.view_brand", (
+            "receiver rejection before view coercions"), (
+            "a receiver trace and completed assertions")
+    if r.judgment == "TypedArrayBrands.Pass":
+        return "array-order", NAMESPACE + "Files.typed_brand", (
+            "argument effects and typed receiver checks"), (
+            "a typed invocation with the resulting events and store")
+    if r.judgment == "AsyncIteratorTwin.Pass":
+        return "array-order", NAMESPACE + "Files.adapter_twin", (
+            "two independent consumer jobs"), (
+            "the observed ownership and final state")
+    if r.judgment == "AsyncIteratorNames.Pass":
+        return "array-order", NAMESPACE + "Files.adapter_names", (
+            "callback dispatch and thenable lookup order"), (
+            "the completed queue and observations")
+    if r.judgment == "AsyncIteratorProxy.Pass":
+        return "array-order", NAMESPACE + "Files.adapter_proxy", (
+            "the array proxy log across both invocations"), (
+            "a second traversal using the first traversal log reset")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -1280,6 +1309,7 @@ def ledgers(rows, definitions):
                        "observed-iterators": "Provide the surrounding job queue, parameter state or shared registry before composing another call.",
                        "optional-search": "Link the reached query, receiver or queue to a source expression with a matching state.",
                        "view-effects": "the exact receiver, event order and final state for the chosen script mode",
+                       "array-order": "the order of mutation, receiver checks, reads and iterator effects",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -1374,7 +1404,8 @@ def verify_tables(ledger, judgments, names):
             and counts["observed-iterators"] == 8
             and counts["optional-search"] == 8
             and counts["view-effects"] == 7
-            and counts[""] == 1821, "program adapters")
+            and counts["array-order"] == 7
+            and counts[""] == 1814, "program adapters")
     return counts
 
 

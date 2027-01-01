@@ -36,6 +36,7 @@ import JModelScopeJobs
 import JModelObservedIterators
 import JModelOptionalSearch
 import JModelViewAccess
+import JModelIteratorOrder
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
@@ -372,3 +373,11 @@ import JModelViewAccess
 #print axioms JsProof.JSCert.Registered.Files.view_detach
 #print axioms JsProof.JSCert.Registered.Files.view_bytes
 #print axioms JsProof.JSCert.Registered.Files.search_hooks
+#print axioms JsProof.JSCert.Registered.Files.execution_pair
+#print axioms JsProof.JSCert.Registered.Files.edit_script
+#print axioms JsProof.JSCert.Registered.Files.view_shared
+#print axioms JsProof.JSCert.Registered.Files.view_brand
+#print axioms JsProof.JSCert.Registered.Files.typed_brand
+#print axioms JsProof.JSCert.Registered.Files.adapter_twin
+#print axioms JsProof.JSCert.Registered.Files.adapter_names
+#print axioms JsProof.JSCert.Registered.Files.adapter_proxy
