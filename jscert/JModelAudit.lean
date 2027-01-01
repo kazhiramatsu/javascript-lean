@@ -33,6 +33,7 @@ import JModelPendingJobs
 import JModelContinuations
 import JModelTrapJobs
 import JModelScopeJobs
+import JModelObservedIterators
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
@@ -354,3 +355,8 @@ import JModelScopeJobs
 #print axioms JsProof.JSCert.Registered.Files.adapter_close
 #print axioms JsProof.JSCert.Registered.Files.adapter_wait
 #print axioms JsProof.JSCert.Registered.Files.temporal_numeric
+#print axioms JsProof.JSCert.Registered.Files.symbol_method
+#print axioms JsProof.JSCert.Registered.Files.iterator_thenable
+#print axioms JsProof.JSCert.Registered.Files.iterator_copy
+#print axioms JsProof.JSCert.Registered.Files.iterator_observe
+#print axioms JsProof.JSCert.Registered.Files.temporal_wrong

@@ -46,7 +46,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelPendingJobs",
          "JModelContinuations",
          "JModelTrapJobs",
-         "JModelScopeJobs")
+         "JModelScopeJobs",
+         "JModelObservedIterators")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -1112,6 +1113,26 @@ def mapped(r):
         return "lookup-jobs", NAMESPACE + "Files.temporal_numeric", (
             "numeric comparison, conversion failures and allocation counts"), (
             "the admitted value and receiver cases")
+    if r.judgment == "SymbolMethod.Pass":
+        return "observed-iterators", NAMESPACE + "Files.symbol_method", (
+            "symbol receiver, method lookup and execution for each initial registry"), (
+            "an admitted method receiver and a complete registry trace")
+    if r.judgment == "AsyncIteratorThenable.Pass":
+        return "observed-iterators", NAMESPACE + "Files.iterator_thenable", (
+            "retrieval and invocation of then, rejection and cleanup"), (
+            "the requested assertion profile and an ordered job queue")
+    if r.judgment == "AsyncIteratorCopy.Pass":
+        return "observed-iterators", NAMESPACE + "Files.iterator_copy", (
+            "array order and consumption while reactions are pending"), (
+            "the chosen iteration order with a complete copy trace")
+    if r.judgment == "AsyncIteratorObserve.Pass":
+        return "observed-iterators", NAMESPACE + "Files.iterator_observe", (
+            "copy results and an independent event sequence"), (
+            "an observable result and event trace")
+    if r.judgment == "TemporalWrong.Pass":
+        return "observed-iterators", NAMESPACE + "Files.temporal_wrong", (
+            "wrong receiver, type checks and thrown completion"), (
+            "a complete parameter table and error trace")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -1214,6 +1235,7 @@ def ledgers(rows, definitions):
                        "source-continuation": "Connect the selected scanner, saved receiver and resumed computation to the caller.",
                        "trap-jobs": "Link the handler or iterator record and the active queue to the enclosing program.",
                        "lookup-jobs": "Connect the active scope, registry or execution queue to the enclosing realm.",
+                       "observed-iterators": "Provide the surrounding job queue, parameter state or shared registry before composing another call.",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -1305,7 +1327,8 @@ def verify_tables(ledger, judgments, names):
             and counts["source-continuation"] == 7
             and counts["trap-jobs"] == 4
             and counts["lookup-jobs"] == 10
-            and counts[""] == 1844, "program adapters")
+            and counts["observed-iterators"] == 8
+            and counts[""] == 1836, "program adapters")
     return counts
 
 
