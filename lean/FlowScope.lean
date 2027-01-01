@@ -1,8 +1,8 @@
 import FlowSyntax
 
 /-! Static checks for every function and every branch, including code after
-a transfer. An uninitialized lexical reference is rejected rather than
-falling through to an outer binding with the same name. -/
+a transfer. An early lexical reference must have a reserved cell. Its runtime
+access checks initialization instead of falling through to an outer name. -/
 set_option backward.match.sparseCases false
 namespace JsProof.Flow.Scope
 
@@ -87,10 +87,11 @@ private def sequence (step : Visit) (env : Env) : List Stmt → Result Unit
 private def frame (step : Visit) (outer : Env) (params : List String)
     (body : List Stmt) : Result Unit := do
   let locals := body.filterMap fun s => match s with
-    | .declare _ name _ => some name
+    | .declare _ name _ => some (name, Status.pending)
+    | .reserve _ name => some (name, Status.localVar)
     | _ => none
-  unique [] (params ++ locals)
-  let env := locals.map (·, Status.pending) ++ params.map (·, Status.localVar) ++ outer
+  unique [] (params ++ locals.map Prod.fst)
+  let env := locals ++ params.map (·, Status.localVar) ++ outer
   sequence step env body
 
 private def statement (budget : Nat) : Nat → Bool → Visit
@@ -100,6 +101,8 @@ private def statement (budget : Nat) : Nat → Bool → Visit
     let expr := expression (frame (statement budget n false)) env budget
     match stmt with
     | .skip => return ()
+    | .reserve _ name => reference name false env
+    | .initLexical name e => reference name true env; expr e
     | .expr e | .declare _ _ e | .ret e | .raise e => expr e
     | .block body => frame visit env [] body
     | .branch test yes no => expr test; visit env yes; visit env no

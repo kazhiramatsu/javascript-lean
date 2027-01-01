@@ -24,7 +24,7 @@ def cleanup (body after : Action Unit) : Action Unit :=
 def handler (body : Action Unit) (name : Option String) (handle : Action Unit) : Action Unit :=
   body.bind fun
   | .error (.throwValue v) => scope (name.toList.map fun x => ⟨x,v,true⟩) handle
-  | .error .typeError | .error .rangeError =>
+  | .error .typeError | .error .rangeError | .error .referenceError =>
     if name.isSome then .blocked "native error object" else scope [] handle
   | other => .done other
 
@@ -41,6 +41,8 @@ mutual
   def exec (m : Module) : Stmt → Action Unit
     | .skip => Act.pure ()
     | .expr e => Act.discard (eval m e)
+    | .reserve writable name => Act.reserve writable name
+    | .initLexical name init => Act.bind (eval m init) (Act.initLexical name)
     | .declare writable name init => Act.bind (eval m init) (Act.declare writable name)
     | .block stmts => Act.scope [] (execList m stmts)
     | .branch test yes no =>

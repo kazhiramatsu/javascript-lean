@@ -60,7 +60,7 @@ theorem Runs.caught (first : Runs sys body s (.error (.throwValue v)) u)
 
 def handlerStep (name : Option String) (after : Action Unit) : Exit Unit → Action Unit
   | .error (.throwValue v) => Act.scope (caughtFrame name v) after
-  | .error .typeError | .error .rangeError =>
+  | .error .typeError | .error .rangeError | .error .referenceError =>
     if name.isSome then .blocked "native error object" else Act.scope [] after
   | v => .done v
 

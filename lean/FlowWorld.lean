@@ -41,8 +41,8 @@ def find (name : String) : List Frame → Option Cell
     | some cell => some cell
     | none => find name rest
 
-def read (cells : List Val) : Place → Option Val
-  | .direct v => some v
+def read (cells : CellStore) : Place → Option (Option Val)
+  | .direct v => some (some v)
   | .shared i => Module.entryAt cells i
 
 /-- Return the location of a captured binding separately. In that case the
@@ -64,8 +64,19 @@ def write (name : String) (v : Val) : List Frame → Option (Exit (List Frame ×
     | none => (write name v rest).map fun r => r.map fun (fs,id) => (frame :: fs,id)
     | some r => some (r.map fun (f,id) => (f :: rest,id))
 
+/-- Evaluate an assignment's RHS before checking an uninitialized
+location. The read of a compound assignment still precedes the RHS. -/
+def assignment (s : World) (name : String) (v : Val) : Option (Exit (List Frame × Option Nat)) :=
+  match find name s.frames with
+  | none => none
+  | some c =>
+    match read s.heap.extra.cells c.place with
+    | none => none
+    | some none => some (.error .referenceError)
+    | some (some _) => write name v s.frames
+
 def replaceCell (h : Heap) (i : Nat) (v : Val) : Heap :=
-  {h with extra := {h.extra with cells := h.extra.cells.set i v}}
+  {h with extra := {h.extra with cells := h.extra.cells.set i (some v)}}
 
 end Env
 
@@ -79,10 +90,20 @@ def resolve (m : Module) (name : String) := address name m 1
 
 def initial (m : Module) : World := { heap := initialHeap m }
 
-def lookup (m : Module) (s : World) (x : String) : Option Val :=
+def reference (m : Module) (s : World) (x : String) : Option (Option Val) :=
   match Env.find x s.frames with
   | some c => Env.read s.heap.extra.cells c.place
-  | none => (resolve m x).map Objects.Value.object
+  | none => (resolve m x).map (fun i => some (Objects.Value.object i))
+
+def lookup (m : Module) (s : World) (x : String) : Option Val :=
+  (reference m s x).join
+
+theorem lookup_iff {m s x v} :
+    lookup m s x = some v ↔ reference m s x = some (some v) := by
+  unfold lookup
+  cases reference m s x with
+  | none => simp
+  | some val => cases val <;> simp
 
 def typeName (m : Module) (h : Heap) : Val → String
   | .primitive .undef => "undefined"
@@ -121,9 +142,32 @@ def invoke (fn receiver : Val) (args : List Val) : Action Val :=
 
 def localValue (m : Module) (x : String) : Action Val :=
   .read fun s =>
-    match Module.lookup m s x with
-    | some v => pure v
+    match Module.reference m s x with
+    | some (some v) => pure v
+    | some none => stop .referenceError
     | none => .blocked "unbound identifier"
+
+def reserve (mutable : Bool) (name : String) : Action Unit :=
+  .read fun s =>
+    match s.frames with
+    | [] => .blocked "missing lexical scope"
+    | frame :: rest =>
+      let vs := s.heap.extra.cells
+      let h := {s.heap with extra := {s.heap.extra with cells := vs ++ [none]}}
+      let c : Cell := ⟨name,.shared vs.length,mutable⟩
+      .write {s with heap := h,frames := (c :: frame) :: rest} (pure ())
+
+def initLexical (name : String) (v : Val) : Action Unit :=
+  .read fun s =>
+    match s.frames with
+    | [] => .blocked "missing lexical scope"
+    | frame :: _ =>
+      match frame.find? (fun c => c.name == name) with
+      | some ⟨_,.shared i,_⟩ =>
+        match Module.entryAt s.heap.extra.cells i with
+        | some none => .write {s with heap := Env.replaceCell s.heap i v} (pure ())
+        | _ => .blocked "invalid lexical initialization"
+      | _ => .blocked "missing lexical location"
 
 def declare (mutable : Bool) (name : String) (v : Val) : Action Unit :=
   .read fun s =>
@@ -134,7 +178,7 @@ def declare (mutable : Bool) (name : String) (v : Val) : Action Unit :=
 
 def assignLocal (name : String) (v : Val) : Action Val :=
   .read fun s =>
-    match Env.write name v s.frames with
+    match Env.assignment s name v with
     | none => .blocked "invalid assignment reference"
     | some (.error e) => stop e
     | some (.ok (frames,none)) => .write {s with frames} (pure v)

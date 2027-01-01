@@ -41,6 +41,12 @@ import FlowSpecs
 #print axioms JsProof.Flow.Closure.enter
 #print axioms JsProof.Flow.CallableMeets
 #print axioms JsProof.Flow.fieldValue
+#print axioms JsProof.Flow.Lexical.prepare
+#print axioms JsProof.Flow.Lexical.header
+#print axioms JsProof.Flow.Module.reference
+#print axioms JsProof.Flow.Act.reserve
+#print axioms JsProof.Flow.Act.initLexical
+#print axioms JsProof.Flow.Env.assignment
 #print axioms JsProof.Flow.ArrayStore.modify
 #print axioms JsProof.Flow.ArrayStore.fresh
 #print axioms JsProof.Flow.Callback.execute
@@ -90,6 +96,7 @@ import FlowSpecs
 #print axioms JsProof.Flow.Bridge.projection
 #print axioms JsProof.Flow.Bridge.arithmetic
 #print axioms JsProof.Flow.Module.static_callable
+#print axioms JsProof.Flow.Module.lookup_iff
 #print axioms JsProof.Flow.staticKey
 #print axioms JsProof.Flow.numeric_string
 #print axioms JsProof.Flow.incremented_big
@@ -485,6 +492,7 @@ import FlowSpecs
 #print axioms JsProof.Flow.Env.writeFrame_shared
 #print axioms JsProof.Flow.Env.writeFrame_miss
 #print axioms JsProof.Flow.Env.write_shared
+#print axioms JsProof.Flow.Closure.reference
 #print axioms JsProof.Flow.Closure.lookup
 #print axioms JsProof.Flow.Runs.write_shared
 #print axioms JsProof.Flow.Closure.read_write
@@ -492,6 +500,15 @@ import FlowSpecs
 #print axioms JsProof.Flow.CallableMeets.closure
 #print axioms JsProof.Flow.CallableMeets.correct
 #print axioms JsProof.Flow.CallableMeets.apply
+#print axioms JsProof.Flow.Runs.reserve
+#print axioms JsProof.Flow.Env.before_init
+#print axioms JsProof.Flow.Runs.before_init
+#print axioms JsProof.Flow.Runs.before_write
+#print axioms JsProof.Flow.Runs.before_assign
+#print axioms JsProof.Flow.Runs.initLexical
+#print axioms JsProof.Flow.Env.entryBound
+#print axioms JsProof.Flow.Closure.after_init
+#print axioms JsProof.Flow.Runs.starting
 #print axioms JsProof.Flow.single_live
 #print axioms JsProof.Flow.bigint_live
 #print axioms JsProof.Flow.single_body

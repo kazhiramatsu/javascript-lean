@@ -4,6 +4,7 @@ import FlowGraph
 import FlowCopy
 import FlowInstall
 import FlowCallable
+import FlowLexicalFacts
 
 /-! Convenience contracts for a single argument and an unchanged heap. -/
 set_option Elab.async false

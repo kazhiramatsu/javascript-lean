@@ -66,9 +66,14 @@ theorem invalidAlias :
     fails [a "import {id as go} from './b.js'; export function go(){}",target] = true :=
   by kernel_rfl
 
-theorem unreachableTDZ :
-    fails [a "import {id} from './b.js'; export function go(){return id; const id=3;}",target] = true :=
-  by kernel_rfl
+theorem earlyLocal :
+    runEntry [a "import {id} from './b.js'; export function go(){return id; const id=3;}",target]
+      = some (.error .referenceError) := by kernel_rfl
+
+theorem importedClosure :
+    runEntry [a "import {make} from './b.js'; export function go(){const f=make();return f()===1n && f()===2n}",
+      b "export function make(){const f=()=>++x;let x=0n;return f}"]
+      = some (.ok (flag true)) := by kernel_rfl
 
 theorem traversal :
     fails [a "import {id} from '../b.js'; export function go(){return id;}",target] = true :=
@@ -89,5 +94,6 @@ end JsProof.Flow.GraphTests
 #print axioms JsProof.Flow.GraphTests.duplicate
 #print axioms JsProof.Flow.GraphTests.writes
 #print axioms JsProof.Flow.GraphTests.invalidAlias
-#print axioms JsProof.Flow.GraphTests.unreachableTDZ
+#print axioms JsProof.Flow.GraphTests.earlyLocal
+#print axioms JsProof.Flow.GraphTests.importedClosure
 #print axioms JsProof.Flow.GraphTests.traversal

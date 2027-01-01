@@ -12,7 +12,7 @@ namespace JsProof.Flow
 variable {m : Module} {sys : Machine} {s u t : World} {out : Reply}
 
 theorem Runs.objectMethod {method : ObjectMethod} {es : List Expr} {vs : List Val}
-    (intrinsic : Module.lookup m s "Object" = none)
+    (intrinsic : Module.reference m s "Object" = none)
     (args : Runs sys (arguments m es) s (.ok vs) u)
     (call : Runs sys (Act.intrinsicCall m method vs) u out t) :
     Runs sys (eval m (.objectCall method es)) s out t := by

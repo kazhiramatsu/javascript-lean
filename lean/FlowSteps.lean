@@ -11,7 +11,7 @@ variable {m : Module} {sys : Machine} {s t u : World} {a : Stmt} {ss : List Stmt
   {name : String} {out : Exit Unit} {e : Expr} {v : Val} {frames : List Frame}
 
 theorem Runs.assignLocal (rhs : Runs sys (eval m e) s (.ok v) t)
-    (write : Env.write name v t.frames = some (.ok (frames,none))) :
+    (write : Env.assignment t name v = some (.ok (frames,none))) :
     Runs sys (eval m (.assign (.ident name) e)) s (.ok v) {t with frames := frames} := by
   apply Runs.value
   rw [evaluate,evaluate]
@@ -50,7 +50,7 @@ theorem Runs.block {localFrame : Frame}
   exact body.bind (.read (.write .done))
 
 theorem Runs.returnedError {err : Abrupt}
-    (exception : err = .typeError ∨ err = .rangeError ∨ ∃ x, err = .throwValue x)
+    (exception : err = .typeError ∨ err = .rangeError ∨ err = .referenceError ∨ ∃ x, err = .throwValue x)
     (value : Runs sys (eval m e) s (.error err) t) :
     Runs sys (Act.finishCall (execList m (.ret e :: ss))) s (.error err) t := by
   have stmt : Runs sys (exec m (.ret e)) s (.error err) t := by
@@ -58,7 +58,7 @@ theorem Runs.returnedError {err : Abrupt}
     exact value.bind .done
   have body := stmt.abrupt (ss := ss)
   unfold Act.finishCall
-  rcases exception with rfl | rfl | ⟨x,rfl⟩ <;> exact body.bind .done
+  rcases exception with rfl | rfl | rfl | ⟨x,rfl⟩ <;> exact body.bind .done
 
 theorem Runs.return_throw (err : Runs sys (eval m e) s (.error (.throwValue v)) t) :
     Runs sys (Act.finishCall (execList m (.ret e :: ss))) s (.error (.throwValue v)) t := by

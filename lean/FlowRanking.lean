@@ -125,7 +125,7 @@ theorem Runs.namedCall {sys : Machine} {s u t : World}
   refine Runs.callValue (target := .ref (.localVar name)) (u := s) .done ?_ args call
   change Runs sys (Act.localValue m name) s _ s
   apply Runs.read
-  rw [lookup]
+  rw [Module.lookup_iff.mp lookup]
   exact .done
 
 end JsProof.Flow

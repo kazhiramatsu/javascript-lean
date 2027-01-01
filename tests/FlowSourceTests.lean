@@ -50,6 +50,14 @@ theorem assignment :
         (.choose x y (.assign z (.unary .voidOp (.lit (num 0))))))) := by kernel_rfl
 
 
+theorem reserve_lexical :
+    body "const fn=()=>n;let n=x;return fn()" =
+      some [.reserve true "n",
+        .declare false "fn" ((Expr.arrow [] [.ret (.ident "n")] (some [])).namedLocal "fn"),
+        .initLexical "n" x,.ret (.call (.ident "fn") [])] ∧
+    body "let i=i" = some [.reserve true "i",.initLexical "i" (.ident "i")] := by
+  exact ⟨by kernel_rfl,by kernel_rfl⟩
+
 theorem arrow_names :
     returned "x=() => y" =
       some (.assign x ((Expr.arrow [] [.ret y] (some [])).namedLocal "x")) ∧
@@ -144,7 +152,7 @@ theorem grammar_rejections :
 
 theorem scope_rejections :
     [ "break", "continue", "if(false){return missing}", "return; x = absent",
-      "let x", "let i=i;", "{x;let x;}", "f=x", "let a;const a=1",
+      "let x", "const x=1;", "f=x", "let a;const a=1",
       "for(let i=1;;){break}return i", "try{}catch(e){let e;}",
       "return (a,a)=>a", "return eval=>eval", "return (x)=>{let x}",
       "return x=>missing", "for(;;){let f=()=>{break}}", "while(x){let f=()=>{continue}}",
@@ -163,6 +171,7 @@ end JsProof.Flow.SourceTests
 #print axioms JsProof.Flow.SourceTests.precedence
 #print axioms JsProof.Flow.SourceTests.calls_and_keys
 #print axioms JsProof.Flow.SourceTests.assignment
+#print axioms JsProof.Flow.SourceTests.reserve_lexical
 #print axioms JsProof.Flow.SourceTests.arrow_names
 #print axioms JsProof.Flow.SourceTests.loop_and_cleanup
 #print axioms JsProof.Flow.SourceTests.empty_for

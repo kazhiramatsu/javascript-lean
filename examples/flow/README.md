@@ -47,6 +47,7 @@ Fill every `?_` in the draft. The driver refuses to overwrite a file and reports
 | [install](install.mjs) | [Install](Install.lean) | Given an extensible ordinary object without an own `x`, install a getter and setter from a literal. Reading `box.x` returns the receiver. Assigning `box.x.x = value` then throws the exact argument. The descriptor stays installed and other keys survive. |
 | [map](map.mjs) | [Map](Map.lean) | Each present value `x` yields `120n / x` at its original index. Holes remain holes, the output is fresh and all old objects are unchanged. |
 | [counter](counter.mjs) | [Counter](Counter.lean) | For any initial BigInt and any finite list of calls to the returned arrow, the values are consecutive and the shared binding holds the last result. |
+| [sum](sum.mjs) | [Sum](Sum.lean) | The factory returns a self-recursive closure. For any nonnegative BigInt `n`, the client terminates and returns a value `v` satisfying `2n * v === n * (n + 1n)`. |
 | [parity](parity.mjs) | [Parity](Parity.lean) | `even` and `odd` call one another. Both terminate for every nonnegative BigInt and classify the input by the remainder modulo two. |
 
 In `quotient`, the contract for `apply` takes a reference to the first
@@ -173,10 +174,22 @@ and shares writable locations with the surrounding scope and sibling
 closures. Returning and throwing both restore the caller's frames while
 retaining heap updates. A `for (let i = …)` header creates a fresh binding
 before each update, including after `continue`. Immutable initialized
-bindings can be captured directly. The parser rejects references to
-pending lexical bindings, even inside an arrow, so delayed recursion
-currently uses `let f; f = x => …;`. Symbol descriptions, caller-injected
-closures in the initial realm and function prototype chains remain
+bindings can be captured directly.
+
+[A lexical reservation](../../lean/FlowLexical.lean) makes the location
+available before the initializer runs. A self-recursive arrow can refer
+to itself once initialized. An earlier call that actually reads that
+location gets a `ReferenceError`. This includes reads by `typeof` and
+shadowing declarations named `Array` or `Object`. [The proof rules](../../lean/FlowLexicalFacts.lean)
+distinguish the uninitialized state from a binding containing `undefined`.
+[Sum.lean](Sum.lean) uses this rule to reserve `sum`, allocate its arrow,
+initialize its own captured location, and call the result from another
+function. Induction over the input proves termination and the arithmetic
+identity for every nonnegative BigInt. The model has unbounded logical
+call depth. A host engine may hit its physical stack limit.
+
+Symbol descriptions, caller-injected closures in the initial realm and
+function prototype chains remain
 outside this profile.
 
 ## Calls made by array methods
@@ -317,8 +330,8 @@ single-statement and braced control flow, ordinary calls through values, `this`,
 (including shorthand, computed keys and a prototype setter), property
 reads, simple and compound assignments, prefix and postfix updates,
 arithmetic, strict comparisons, short-circuit operators, `typeof`, conditionals, loops, exceptions and cleanup. The reader
-uses a restricted lexical grammar and rejects unresolved names and early
-lexical reads. The heap can contain externally supplied ordinary objects
+uses a restricted lexical grammar and rejects unresolved names.
+Accessing a lexical binding before initialization throws at run time. The heap can contain externally supplied ordinary objects
 with data or accessor descriptors. The fresh realm reserves slot zero for
 the ordinary object prototype and subsequent slots for module functions,
 the array methods and Array.prototype. Array literals support holes.

@@ -11,9 +11,9 @@ namespace JsProof.Flow
 
 namespace Env
 
-variable {v : Val} {vs : List Val} {i : Nat}
+variable {v : Option Val} {vs : CellStore} {i : Nat}
 
-theorem kept (found : Module.entryAt vs i = some v) (ys : List Val) :
+theorem kept (found : Module.entryAt vs i = some v) (ys : CellStore) :
     Module.entryAt (vs ++ ys) i = some v := by
   induction vs generalizing i with
   | nil => cases found
@@ -22,13 +22,13 @@ theorem kept (found : Module.entryAt vs i = some v) (ys : List Val) :
     | zero => exact found
     | succ j => exact ih found
 
-theorem newest (vs : List Val) (x : Val) :
+theorem newest (vs : CellStore) (x : Option Val) :
     Module.entryAt (vs ++ [x]) vs.length = some x := by
   induction vs with
   | nil => rfl
   | cons _ _ ih => exact ih
 
-theorem replaced (valid : i < vs.length) (x : Val) :
+theorem replaced (valid : i < vs.length) (x : Option Val) :
     Module.entryAt (vs.set i x) i = some x := by
   induction vs generalizing i with
   | nil => exact False.elim (Nat.not_lt_zero _ valid)
@@ -37,7 +37,7 @@ theorem replaced (valid : i < vs.length) (x : Val) :
     | zero => rfl
     | succ j => exact ih (Nat.lt_of_succ_lt_succ valid)
 
-theorem unaffected {j : Nat} (other : j ≠ i) (vs : List Val) (x : Val) :
+theorem unaffected {j : Nat} (other : j ≠ i) (vs : CellStore) (x : Option Val) :
     Module.entryAt (vs.set i x) j = Module.entryAt vs j := by
   induction vs generalizing i j with
   | nil => rfl
@@ -48,7 +48,7 @@ theorem unaffected {j : Nat} (other : j ≠ i) (vs : List Val) (x : Val) :
     · rfl
     · exact ih (fun h => other (congrArg Nat.succ h))
 
-theorem frame_extension (f : Frame) (vs : List Val) :
+theorem frame_extension (f : Frame) (vs : CellStore) :
     ∃ more, (shareFrame f vs).2 = vs ++ more := by
   induction f generalizing vs with
   | nil => exact ⟨[],(List.append_nil _).symm⟩
@@ -60,10 +60,10 @@ theorem frame_extension (f : Frame) (vs : List Val) :
       cases canWrite with
       | false => exact ih vs
       | true =>
-        obtain ⟨more,eq⟩ := ih (vs ++ [v])
-        exact ⟨v :: more,eq.trans (List.append_assoc _ _ _)⟩
+        obtain ⟨more,eq⟩ := ih (vs ++ [some v])
+        exact ⟨some v :: more,eq.trans (List.append_assoc _ _ _)⟩
 
-theorem extension (fs : List Frame) (vs : List Val) :
+theorem extension (fs : List Frame) (vs : CellStore) :
     ∃ more, (share fs vs).2 = vs ++ more := by
   induction fs generalizing vs with
   | nil => exact ⟨[],(List.append_nil _).symm⟩
@@ -72,24 +72,24 @@ theorem extension (fs : List Frame) (vs : List Val) :
     obtain ⟨b,tail⟩ := ih (shareFrame f vs).2
     exact ⟨a ++ b,tail.trans ((congrArg (· ++ b) front).trans (List.append_assoc _ _ _))⟩
 
-theorem reshareFrame (f : Frame) (vs now : List Val) :
+theorem reshareFrame (f : Frame) (vs now : CellStore) :
     shareFrame (shareFrame f vs).1 now = ((shareFrame f vs).1,now) := by
   induction f generalizing vs with
   | nil => rfl
   | cons c cs ih =>
     obtain ⟨x,place,canWrite⟩ := c
-    have lift (c : Cell) (us : List Val) :
+    have lift (c : Cell) (us : CellStore) :
         (c :: (shareFrame (shareFrame cs us).1 now).1,
           (shareFrame (shareFrame cs us).1 now).2) = (c :: (shareFrame cs us).1,now) := by
       rw [ih]
     cases place with
     | direct v =>
       cases canWrite with
-      | true => exact lift ⟨x,.shared vs.length,true⟩ (vs ++ [v])
+      | true => exact lift ⟨x,.shared vs.length,true⟩ (vs ++ [some v])
       | false => exact lift ⟨x,.direct v,false⟩ vs
     | shared i => exact lift ⟨x,.shared i,canWrite⟩ vs
 
-theorem reshare (fs : List Frame) (vs now : List Val) :
+theorem reshare (fs : List Frame) (vs now : CellStore) :
     share (share fs vs).1 now = ((share fs vs).1,now) := by
   induction fs generalizing vs with
   | nil => rfl
@@ -97,12 +97,12 @@ theorem reshare (fs : List Frame) (vs now : List Val) :
 
 /-- The hypothesis on an existing read excludes out-of-bounds locations
 in fabricated states. It is automatic for a binding still in its frame. -/
-inductive Same (vs us : List Val) : Option Cell → Option Cell → Prop where
+inductive Same (vs us : CellStore) : Option Cell → Option Cell → Prop where
   | absent : Same vs us none none
   | found {x a b w} (keeps : ∀ v, read vs a = some v → read us b = some v) :
       Same vs us (some ⟨x,a,w⟩) (some ⟨x,b,w⟩)
 
-theorem extend_read {a : Place} (ok : read vs a = some v) (tail : List Val) :
+theorem extend_read {a : Place} (ok : read vs a = some v) (tail : CellStore) :
     read (vs ++ tail) a = some v := by
   cases a with
   | direct => exact ok
@@ -122,7 +122,7 @@ theorem Same.weaken {us ps p q} (same : Same vs us p q)
   | absent => exact .absent
   | found h => exact .found fun _ ok => h _ (extend_read ok _)
 
-theorem frame_lookup (f : Frame) (vs : List Val) (name : String) :
+theorem frame_lookup (f : Frame) (vs : CellStore) (name : String) :
     Same vs (shareFrame f vs).2 (f.find? (fun c => c.name == name))
       ((shareFrame f vs).1.find? (fun c => c.name == name)) := by
   induction f generalizing vs with
@@ -137,13 +137,13 @@ theorem frame_lookup (f : Frame) (vs : List Val) (name : String) :
       cases w with
       | true =>
         cases hit : (x == name) <;> simp only [shareFrame,List.find?_cons,hit]
-        · exact (ih (vs ++ [v])).weaken ⟨[v],rfl⟩
+        · exact (ih (vs ++ [some v])).weaken ⟨[some v],rfl⟩
         · apply Same.found
           intro y eq
           cases Option.some.inj eq
-          obtain ⟨tail,e⟩ := frame_extension cs (vs ++ [v])
+          obtain ⟨tail,e⟩ := frame_extension cs (vs ++ [some v])
           rw [e]
-          exact kept (newest vs v) tail
+          exact kept (newest vs (some v)) tail
       | false =>
         cases hit : (x == name) <;> simp only [shareFrame,List.find?_cons,hit]
         · exact ih vs
@@ -153,7 +153,7 @@ theorem frame_lookup (f : Frame) (vs : List Val) (name : String) :
       · exact ih vs
       · exact old _ _
 
-theorem lookup (fs : List Frame) (vs : List Val) (name : String) :
+theorem lookup (fs : List Frame) (vs : CellStore) (name : String) :
     Same vs (share fs vs).2 (find name fs) (find name (share fs vs).1) := by
   induction fs generalizing vs with
   | nil => exact .absent
@@ -225,13 +225,13 @@ end Env
 
 variable {m : Module} {s : World} {name x : String} {i : Nat} {v : Val}
 
-theorem Closure.lookup (found : Module.lookup m s x = some v) (ps body hint) :
-    Module.lookup m (allocate s ps body hint) x = some v := by
-  change Module.lookup m {s with
+theorem Closure.reference {value : Option Val} (found : Module.reference m s x = some value) (ps body hint) :
+    Module.reference m (allocate s ps body hint) x = some value := by
+  change Module.reference m {s with
     frames := (Env.share s.frames s.heap.extra.cells).1
     heap := {s.heap with extra := {s.heap.extra with
       cells := (Env.share s.frames s.heap.extra.cells).2}}} x = _
-  rw [Module.lookup] at found ⊢
+  rw [Module.reference] at found ⊢
   dsimp only
   have same := Env.lookup s.frames s.heap.extra.cells x
   generalize Env.find x s.frames = a at found same
@@ -240,12 +240,19 @@ theorem Closure.lookup (found : Module.lookup m s x = some v) (ps body hint) :
   | absent => exact found
   | found preserve => exact preserve _ found
 
-theorem Runs.write_shared {sys : Machine}
+theorem Closure.lookup (found : Module.lookup m s x = some v) (ps body hint) :
+    Module.lookup m (allocate s ps body hint) x = some v :=
+  Module.lookup_iff.mpr (reference (Module.lookup_iff.mp found) ps body hint)
+
+theorem Runs.write_shared {sys : Machine} {old : Val}
     (found : Env.find name s.frames = some ⟨x,.shared i,true⟩)
-    (valid : i < s.heap.extra.cells.length) (v : Val) :
+    (valid : i < s.heap.extra.cells.length)
+    (ready : Module.entryAt s.heap.extra.cells i = some (some old)) (v : Val) :
     Runs sys (Act.assignLocal name v) s (.ok v)
       {s with heap := Env.replaceCell s.heap i v} := by
-  rw [Act.assignLocal,Runs.read_iff,Env.write_shared found]
+  rw [Act.assignLocal,Runs.read_iff,Env.assignment,found]
+  dsimp only [Env.read]
+  rw [ready,Env.write_shared found]
   dsimp only
   rw [ite_eq_left valid]
   exact .write .done
@@ -256,9 +263,9 @@ theorem Closure.read_write {observer : World} {w}
     (same : Env.find name observer.frames = some ⟨x,.shared i,w⟩)
     (valid : i < s.heap.extra.cells.length) (v : Val) :
     Module.lookup m {observer with heap := Env.replaceCell s.heap i v} name = some v := by
-  rw [Module.lookup]
+  rw [Module.lookup_iff,Module.reference]
   dsimp only
   rw [same]
-  exact Env.replaced valid v
+  exact Env.replaced valid (some v)
 
 end JsProof.Flow

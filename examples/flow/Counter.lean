@@ -16,7 +16,7 @@ structure Ready (h : Heap) (id j : Nat) (n : Int) : Prop where
   fresh : Module.callableAt m id = none
   saved : ∃ r, closureAt h id = some (counter j r)
   valid : j < h.extra.cells.length
-  value : Module.entryAt h.extra.cells j = some (big n)
+  value : Module.entryAt h.extra.cells j = some (some (big n))
 
 def tick (id j : Nat) : Contract where
   name := ""
@@ -35,11 +35,11 @@ theorem tick_ok (cs : Contracts) (id j : Nat) : CallableMeets m cs id (tick id j
   obtain ⟨r,found⟩ := ok.saved
   let s := (counter j r).start args h
   have read : Runs (guarded m cs) (Act.localValue m "n") s (.ok (big n)) s := by
-    have now : Module.lookup m s "n" = some (big n) := ok.value
+    have now : Module.reference m s "n" = some (some (big n)) := ok.value
     rw [Act.localValue,Runs.read_iff,now]
     exact .done
   have write := Runs.write_shared (s := s) (sys := guarded m cs) (name := "n")
-    (x := "n") (i := j) rfl ok.valid (big (n+1))
+    (x := "n") (i := j) rfl ok.valid ok.value (big (n+1))
   refine ⟨ok.fresh,_,found,.ok (big (n+1)),_,Runs.returned
     (Runs.updateBig (b := true) (keep := false) (lhs := .ident "n")
       (ref := .localVar "n") .done (n := n) read write),?_⟩
@@ -113,7 +113,7 @@ theorem factory_ok : Satisfies m contracts factory makeCounter := by
     cases (List.cons.inj eq).1
     refine ⟨Module.past_builtins (Nat.le_of_lt large),
       ⟨r,Closure.saved s [] increment (some [])⟩,?_,Env.newest _ _⟩
-    change h.extra.cells.length < (h.extra.cells ++ [big n]).length
+    change h.extra.cells.length < (h.extra.cells ++ [some (big n)]).length
     rw [List.length_append]
     exact Nat.lt_succ_self _
 

@@ -38,7 +38,7 @@ theorem Runs.localValue {x : Val} {name : String}
     Runs sys (eval m (.ident name)) s (.ok x) s := by
   change Runs sys (Act.localValue m name) s _ _
   apply Runs.read
-  rw [h]
+  rw [Module.lookup_iff.mp h]
   exact .done
 
 theorem Runs.binary {op : Binary} {e f : Expr} {x y z : Val}

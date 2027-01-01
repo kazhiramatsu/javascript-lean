@@ -12,16 +12,16 @@ namespace JsProof.Flow
 
 namespace Env
 
-def shareFrame : Frame → List Val → Frame × List Val
+def shareFrame : Frame → CellStore → Frame × CellStore
   | [], vs => ([],vs)
   | ⟨x,.direct v,true⟩ :: rest, vs =>
-    let t := shareFrame rest (vs ++ [v])
+    let t := shareFrame rest (vs ++ [some v])
     (⟨x,.shared vs.length,true⟩ :: t.1,t.2)
   | c :: rest, vs =>
     let t := shareFrame rest vs
     (c :: t.1,t.2)
 
-def share : List Frame → List Val → List Frame × List Val
+def share : List Frame → CellStore → List Frame × CellStore
   | [], vs => ([],vs)
   | frame :: fs, vs =>
     let t := shareFrame frame vs
@@ -33,7 +33,7 @@ iteration. The update runs after the copy, even on continue. -/
 def advance (x : String) (s : World) : Option World := do
   let [⟨name,place,true⟩] :: fs := s.frames | none
   if name ≠ x then none else
-    let v ← read s.heap.extra.cells place
+    let v ← (read s.heap.extra.cells place).join
     some {s with frames := [⟨name,.direct v,true⟩] :: fs}
 
 end Env

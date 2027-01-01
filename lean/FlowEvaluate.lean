@@ -75,18 +75,20 @@ def callTarget (m : Module) (target : Operand) (args : Action (List Val)) : Acti
 original receiver before the arguments are evaluated. -/
 def objectCall (m : Module) (method : ObjectMethod) (args : Action (List Val)) : Action Val :=
   .read fun s =>
-    match Module.lookup m s "Object" with
+    match Module.reference m s "Object" with
     | none => Act.bind args (Act.intrinsicCall m method)
-    | some v => callTarget m (.ref (.member v (keyValue method.property))) args
+    | some none => Act.stop .referenceError
+    | some (some v) => callTarget m (.ref (.member v (keyValue method.property))) args
 
 def checkArray (m : Module) (args : Action (List Val)) : Action Val :=
   .read fun s =>
-    match Module.lookup m s "Array" with
+    match Module.reference m s "Array" with
     | none => Act.bind args fun vs => .read fun t =>
       Act.pure (flag (match vs.headD .undef with
         | .object i => isArray t.heap i
         | _ => false))
-    | some v => callTarget m (.ref (.member v (keyValue (key "isArray")))) args
+    | some none => Act.stop .referenceError
+    | some (some v) => callTarget m (.ref (.member v (keyValue (key "isArray")))) args
 
 /-- A computed property key becomes available before evaluating the field.
 Only a syntactically anonymous definition receives the name. Symbol

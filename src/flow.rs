@@ -114,6 +114,7 @@ const MODEL: &[Module] = embedded!(
     FlowLex,
     FlowExpr,
     FlowScope,
+    FlowLexical,
     FlowSource,
     FlowCompletion,
     ObjectArrayCallbackStep,
@@ -177,6 +178,7 @@ const MODEL: &[Module] = embedded!(
     FlowInstall,
     FlowSharing,
     FlowCallable,
+    FlowLexicalFacts,
     FlowSpecs,
     Test262Reflexivity,
 );

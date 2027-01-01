@@ -1,5 +1,6 @@
 import FlowExpr
 import FlowScope
+import FlowLexical
 
 /-! A closed strict module of named function declarations. Parse a single
 statement or block for each control-flow body. Check the entire program
@@ -81,7 +82,7 @@ private def forStmt (expr : Read Expr) (block : Read Stmt) (ts : Tokens) :
     | _ => update
   let loop := Stmt.forLoop test step body
   match init with
-  | some stmt => return (.block [stmt, loop], more)
+  | some stmt => return (.block (Lexical.header stmt loop), more)
   | none => return (loop, more)
 
 private def catchName : Read (Option String)
@@ -147,8 +148,11 @@ private def statements : Nat → Read (List Stmt)
   | n+1, ts => do
     let block : Read Stmt := fun more => do
       let (body, rest) ← statements n (← expect .lc "expected a braced block" more)
-      return (.block body, rest)
-    let expr := expression (statements n) (n+1)
+      return (.block (Lexical.prepare body), rest)
+    let arrow : Read (List Stmt) := fun more => do
+      let (body, rest) ← statements n more
+      return (Lexical.prepare body,rest)
+    let expr := expression arrow (n+1)
     let (head, rest) ← statement expr block (nested expr block n) ts
     let (tail, rest) ← statements n rest
     return (head :: tail, rest)
@@ -172,7 +176,7 @@ private def declaration (budget : Nat) (ts : Tokens) : Result (Decl × Tokens) :
   let (fn, ts) ← name (← expect (.word "function") "expected a function declaration" ts)
   let (params, ts) ← parameters budget (← expect .lp "expected '(' after function name" ts)
   let (body, ts) ← statements budget (← expect .lc "expected a function body" ts)
-  return (⟨fn, params, exported, body⟩, ts)
+  return (⟨fn, params, exported, Lexical.prepare body⟩, ts)
 
 private def declarations : Nat → Tokens → Result Module
   | _, [] => .ok []

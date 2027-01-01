@@ -83,6 +83,10 @@ mutual
   inductive Stmt where
     | skip
     | expr (value : Expr)
+    /-- Internal operations for a lexical binding that can be reached
+    before its declaration, including from nested functions. -/
+    | reserve (writable : Bool) (name : String)
+    | initLexical (name : String) (init : Expr)
     | declare (writable : Bool) (name : String) (init : Expr)
     | block (body : List Stmt)
     | branch (test : Expr) (yes no : Stmt)
@@ -130,6 +134,7 @@ inductive Abrupt where
   | throwValue (value : Val)
   | typeError
   | rangeError
+  | referenceError
   | breakLoop
   | nextLoop
   deriving Repr, DecidableEq, Lean.ToExpr

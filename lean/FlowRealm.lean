@@ -39,12 +39,16 @@ structure Closure where
   frames : List Frame
   deriving Repr, Lean.ToExpr
 
+/-- A valid slot can still be uninitialized. This is different from a
+slot initialized to the value undefined or a dangling location. -/
+abbrev CellStore := List (Option Val)
+
 /-- Array brands, function bodies and shared binding cells are internal.
 Only object allocation chooses a new function identity. -/
 structure Slots where
   arrays : List Nat := []
   closures : List (Nat × Closure) := []
-  cells : List Val := []
+  cells : CellStore := []
   deriving Repr, Lean.ToExpr
 
 abbrev Heap := Objects.Heap Slots
