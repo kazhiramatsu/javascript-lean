@@ -65,7 +65,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelBufferAttempts",
          "JModelBufferWindow",
          "JModelBufferViews",
-         "JModelKeyedState")
+         "JModelKeyedState",
+         "JModelStringIndices")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -1495,6 +1496,38 @@ def mapped(r):
         return "keyed-observations", NAMESPACE + "Files.typed_big_conversion", (
             "typed array conversions with BigInt inputs"), (
             "all factory observations for both byte orders")
+    if r.judgment == "TypedCtorRealm.Pass":
+        return "string-indices", NAMESPACE + "Files.typed_ctor_realm", (
+            "the foreign default prototype at a constructor boundary"), (
+            "the selected realm and prototype effects")
+    if r.judgment == "TypedCtorProto.Pass":
+        return "string-indices", NAMESPACE + "Files.typed_ctor_proto", (
+            "a getter and object or default constructor prototype"), (
+            "the installed heap and lookup observations")
+    if r.judgment == "TypedCtorNew.Pass":
+        return "string-indices", NAMESPACE + "Files.typed_ctor_new", (
+            "new-target validation and typed allocation"), (
+            "the resulting buffer, prototype and indexed values")
+    if r.judgment == "KeyedRecord.Pass":
+        return "string-indices", NAMESPACE + "Files.keyed_record", (
+            "record property observation and early failure"), (
+            "the resulting state up to the first failure")
+    if r.judgment == "StringSearch.Pass":
+        return "string-indices", NAMESPACE + "Files.string_search", (
+            "string search with exact length arguments"), (
+            "the complete trace in the precise domain")
+    if r.judgment == "StringPosition.Pass":
+        return "string-indices", NAMESPACE + "Files.string_position", (
+            "position conversion in string methods"), (
+            "the position library and all observations")
+    if r.judgment == "StringForm.Pass":
+        return "string-indices", NAMESPACE + "Files.string_form", (
+            "string method arguments and receiver conversion"), (
+            "the specified method library and its trace")
+    if r.judgment == "StringSplit.Pass":
+        return "string-indices", NAMESPACE + "Files.string_split", (
+            "split dispatch and the resulting array contents"), (
+            "an observed result for every segment")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -1616,6 +1649,7 @@ def ledgers(rows, definitions):
                        "buffer-regions": "Buffer observations and regular expression result comparisons",
                        "typed-view-inputs": "Typed array constructors, buffer views and regular expression errors",
                        "keyed-observations": "Keyed state, byte conversions and modifier scope",
+                       "string-indices": "String observations, record access and constructor realms",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -1726,7 +1760,8 @@ def verify_tables(ledger, judgments, names):
             and counts["buffer-regions"] == 3
             and counts["typed-view-inputs"] == 11
             and counts["keyed-observations"] == 6
-            and counts[""] == 1725, "program adapters")
+            and counts["string-indices"] == 8
+            and counts[""] == 1717, "program adapters")
     return counts
 
 
