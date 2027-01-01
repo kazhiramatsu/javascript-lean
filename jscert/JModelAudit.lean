@@ -32,6 +32,7 @@ import JModelArgumentLinks
 import JModelPendingJobs
 import JModelContinuations
 import JModelTrapJobs
+import JModelScopeJobs
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
@@ -345,3 +346,11 @@ import JModelTrapJobs
 #print axioms JsProof.JSCert.Registered.Files.temporal_increment
 #print axioms JsProof.JSCert.Registered.Files.reflected_call
 #print axioms JsProof.JSCert.Registered.Files.adapter_jobs
+#print axioms JsProof.JSCert.Registered.Files.proxy_scope
+#print axioms JsProof.JSCert.Registered.Files.symbol_realm
+#print axioms JsProof.JSCert.Registered.Files.symbol_registry
+#print axioms JsProof.JSCert.Registered.Files.symbol_registry_realm
+#print axioms JsProof.JSCert.Registered.Files.adapter_reject
+#print axioms JsProof.JSCert.Registered.Files.adapter_close
+#print axioms JsProof.JSCert.Registered.Files.adapter_wait
+#print axioms JsProof.JSCert.Registered.Files.temporal_numeric

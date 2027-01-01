@@ -45,7 +45,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelArgumentLinks",
          "JModelPendingJobs",
          "JModelContinuations",
-         "JModelTrapJobs")
+         "JModelTrapJobs",
+         "JModelScopeJobs")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -1079,6 +1080,38 @@ def mapped(r):
         return "trap-jobs", NAMESPACE + "Files.adapter_jobs", (
             "iterator adaptation, resumption jobs and reaction delivery"), (
             "a matching adapter flag and a completed queue trace")
+    if r.judgment == "ProxyWith.Pass":
+        return "lookup-jobs", NAMESPACE + "Files.proxy_scope", (
+            "sloppy name resolution and proxy traps with a recorded observation"), (
+            "an observable with statement in a sloppy Script")
+    if r.judgment == "SymbolRealm.Pass":
+        return "lookup-jobs", NAMESPACE + "Files.symbol_realm", (
+            "cross-realm Symbol reads on arbitrary getter expansions"), (
+            "the well-known symbols of the modeled realms")
+    if r.judgment == "SymbolRegistry.Pass":
+        return "lookup-jobs", NAMESPACE + "Files.symbol_registry", (
+            "registry reads, reuse and publication"), (
+            "the local registry and a complete scanner cut")
+    if r.judgment == "SymbolRegistryRealm.Pass":
+        return "lookup-jobs", NAMESPACE + "Files.symbol_registry_realm", (
+            "shared registry across home and foreign realms"), (
+            "a cross-realm symbol script with a matching cut")
+    if r.judgment == "AsyncIteratorReject.Pass":
+        return "lookup-jobs", NAMESPACE + "Files.adapter_reject", (
+            "iterator reject effects and reaction delivery"), (
+            "a complete iterator assertion trace")
+    if r.judgment == "AsyncIteratorClose.Pass":
+        return "lookup-jobs", NAMESPACE + "Files.adapter_close", (
+            "iterator close effects and reaction delivery"), (
+            "a complete iterator assertion trace")
+    if r.judgment == "AsyncIteratorWait.Pass":
+        return "lookup-jobs", NAMESPACE + "Files.adapter_wait", (
+            "iterator wait effects and reaction delivery"), (
+            "a complete iterator assertion trace")
+    if r.judgment == "TemporalNumeric.Pass":
+        return "lookup-jobs", NAMESPACE + "Files.temporal_numeric", (
+            "numeric comparison, conversion failures and allocation counts"), (
+            "the admitted value and receiver cases")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -1180,6 +1213,7 @@ def ledgers(rows, definitions):
                        "pending-jobs": "Recover argument state and the finite trace of the pending module graph",
                        "source-continuation": "Connect the selected scanner, saved receiver and resumed computation to the caller.",
                        "trap-jobs": "Link the handler or iterator record and the active queue to the enclosing program.",
+                       "lookup-jobs": "Connect the active scope, registry or execution queue to the enclosing realm.",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -1270,7 +1304,8 @@ def verify_tables(ledger, judgments, names):
             and counts["pending-jobs"] == 7
             and counts["source-continuation"] == 7
             and counts["trap-jobs"] == 4
-            and counts[""] == 1854, "program adapters")
+            and counts["lookup-jobs"] == 10
+            and counts[""] == 1844, "program adapters")
     return counts
 
 
