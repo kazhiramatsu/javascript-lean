@@ -114,6 +114,10 @@ In [keyedInput](examples/flow/keyedinput.mjs), a user-defined
 after that write and preserves the symbol it returns as a property key.
 It covers every argument list in the initial realm.
 
+The [present proof](examples/flow/Present.lean) covers every input to
+[`x != null`](examples/flow/present.mjs) in any modeled heap, including
+revoked proxies. The comparison cannot run a conversion hook.
+
 In [roundedKey](examples/flow/roundedkey.mjs) a Number literal rounds down
 while the corresponding BigInt stays exact. The
 [proof](examples/flow/RoundedKey.lean) recovers the input for every argument

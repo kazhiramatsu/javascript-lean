@@ -103,6 +103,11 @@ theorem asi :
     body "return/*\r\n*/x // note\ny\n(z)" =
       some [.ret (.lit .undef), .expr x, .expr (.call y [z])] := by kernel_rfl
 
+theorem equality_group :
+    returned "x < y == z != x === y" =
+      some (.binary .eq (.binary (.loose true)
+        (.binary (.loose false) (.binary .lt x y) z) x) y) := by kernel_rfl
+
 theorem record :
     returned "{default:null, 'a': '😀', a: '\\uD800',}" =
       some (.record [(some (.lit (keyValue (key "default"))), .lit (.primitive .null)),
@@ -146,7 +151,7 @@ theorem grammar_rejections :
       "return {[x]}", "return {missing}", "return {default}", "return {[missing]:x}",
       "return x\n=>x", "return (x)/*\n*/=>x", "return (x+y)=>x",
       "return (x,,)=>x", "return x=>", "return ()=>{return x}()",
-      "return x()=x", "return x==x", "try{}", "const c;", "for(;;++1){}",
+      "return x()=x", "return x===>x", "try{}", "const c;", "for(;;++1){}",
       "x++=1", "x++.a", "(x+x)++", "return ++x++", "f++", "x ??= missing" ].all bad = true := by
   kernel_rfl
 
@@ -179,6 +184,7 @@ end JsProof.Flow.SourceTests
 #print axioms JsProof.Flow.SourceTests.nested_if
 #print axioms JsProof.Flow.SourceTests.unbraced
 #print axioms JsProof.Flow.SourceTests.asi
+#print axioms JsProof.Flow.SourceTests.equality_group
 #print axioms JsProof.Flow.SourceTests.record
 #print axioms JsProof.Flow.SourceTests.mixed_fields
 #print axioms JsProof.Flow.SourceTests.update_precedence

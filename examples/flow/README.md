@@ -808,6 +808,28 @@ before the observable tag lookup. A revoked proxy fails at that first step.
 A string-valued getter can override the tag. A different value leaves the
 original tag in place.
 
+## Equality and conversion effects
+
+[Present](present.mjs) uses `x != null`. Its [contract](Present.lean)
+quantifies over every heap, receiver and argument list. The result is
+false exactly for null and undefined, including an absent argument.
+A revoked proxy still produces true. There is no property read, user
+call or heap change.
+
+The [equality plan](../../lean/FlowLoosePlan.lean) selects identity,
+a nullish comparison, a primitive comparison or a single default-hint
+conversion. For mixed Number and BigInt inputs the comparison is exact
+in units of 2⁻¹⁰⁷⁴. A string paired with BigInt uses the integer grammar,
+so `1n == "1"` and `1n != "1.0"` are both true. A selected hook may
+terminate abruptly. The [execution theorem](../../lean/FlowLooseMatch.lean)
+retains the thrown value and preceding writes.
+
+[The Test262 comparison](../../jscert/JFlowEquality.lean) relates the two
+machines under a projection from the module heap to the test realm.
+The projected conversion must agree for the selected object. All
+comparisons that skip user code have no such premise. This realm
+excludes host objects with the legacy HTMLDDA behavior.
+
 ## Numeric literals and unary plus
 
 [RoundedKey](roundedkey.mjs) uses two distinct integer keys. The Number
@@ -847,7 +869,7 @@ single-statement and braced control flow, ordinary calls through values, `this`,
 `super()` in derived constructors, `super.x` and `super[k]` inside methods, data record literals
 (including shorthand, computed keys, concise methods, getters, setters and a prototype setter), property
 reads, `delete`, simple and compound assignments, prefix and postfix updates,
-arithmetic, strict comparisons, short-circuit operators, `typeof`, conditionals, loops, exceptions and cleanup. The reader
+arithmetic, strict and loose equality, relational comparisons, short-circuit operators, `typeof`, conditionals, loops, exceptions and cleanup. The reader
 uses a restricted lexical grammar and rejects unresolved names.
 Accessing a lexical binding before initialization throws at run time. The heap can contain externally supplied ordinary objects
 with data or accessor descriptors. The fresh realm reserves slot zero for

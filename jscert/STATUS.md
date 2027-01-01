@@ -253,6 +253,12 @@ source projections. A required execution mode remains part of the selected input
 against each other for matching primitive observations. A successful conversion or a thrown
 value must agree on the post-heap and preserve the caller's frames and receiver.
 
+[JFlowEquality](JFlowEquality.lean) compares source equality against the
+Test262 binary-expression machine. The primitive result is unconditional.
+For object conversions the heap projection must preserve the selected
+default-hint observation. An unsupported computation remains unsupported
+on both sides of the projection.
+
 [JModelTrapEffects](JModelTrapEffects.lean) connects creation observations,
 proxy trap effects, promise capability, finally, prototype changes and
 duration strings to the shared parsing continuation. The async witnesses

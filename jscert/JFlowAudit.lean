@@ -3,6 +3,7 @@ import JFlowFinally
 import JFlowSource
 import JFlowSymbols
 import JFlowConversion
+import JFlowEquality
 #print axioms JsProof.JSCert.FlowBridge.data_get
 #print axioms JsProof.JSCert.FlowBridge.accessor_get
 #print axioms JsProof.JSCert.FlowBridge.replace_read
@@ -27,3 +28,12 @@ import JFlowConversion
 #print axioms JsProof.JSCert.FlowBridge.try_conversion
 #print axioms JsProof.JSCert.FlowBridge.ordinary_conversion
 #print axioms JsProof.JSCert.FlowBridge.convert_value
+#print axioms JsProof.JSCert.FlowBridge.Equality.strict
+#print axioms JsProof.JSCert.FlowBridge.Equality.normalized
+#print axioms JsProof.JSCert.FlowBridge.Equality.primitive
+#print axioms JsProof.JSCert.FlowBridge.Equality.routes
+#print axioms JsProof.JSCert.FlowBridge.Equality.finalStep
+#print axioms JsProof.JSCert.FlowBridge.Equality.chain
+#print axioms JsProof.JSCert.FlowBridge.Equality.projection
+#print axioms JsProof.JSCert.FlowBridge.Equality.comparison
+#print axioms JsProof.JSCert.FlowBridge.Equality.equal_execution

@@ -64,7 +64,7 @@ before numeric conversion. Subtraction, multiplication, division and
 remainder must complete ToNumeric on the left before touching the right. -/
 def operands (m : Module) (op : Binary) : Val → Action Val :=
   match op with
-  | .add => primitive m none
+  | .add | .loose _ => primitive m none
   | .lt | .gt | .le | .ge => primitive m (some .number)
   | .sub | .mul | .div | .rem => numberOf m
   | .eq | .ne | .orOp | .andOp | .coalesce => Act.pure

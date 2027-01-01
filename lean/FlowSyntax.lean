@@ -129,6 +129,7 @@ inductive Unary where
 inductive Binary where
   | add | sub | mul | div | rem
   | eq | ne | lt | le | gt | ge
+  | loose (invert : Bool)
   | andOp | orOp | coalesce
   deriving Repr, DecidableEq, Lean.ToExpr
 

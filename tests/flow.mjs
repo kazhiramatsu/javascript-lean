@@ -17,6 +17,7 @@ import { captureThis, makeFunction, makeObject } from "../examples/flow/receiver
 import { inherited } from "../examples/flow/inherited.mjs";
 import { privateItem } from "../examples/flow/privateitem.mjs";
 import { relay } from "../examples/flow/relay.mjs";
+import { present } from "../examples/flow/present.mjs";
 import { roundedKey } from "../examples/flow/roundedkey.mjs";
 import { keyedInput } from "../examples/flow/keyedinput.mjs";
 import { wrapFailure } from "../examples/flow/wrapfailure.mjs";
@@ -54,7 +55,7 @@ for (const deps of Object.values({ ...report.modelAudit, ...report.proofAudit })
 }
 
 const batch = JSON.parse(readFileSync(process.argv[3], "utf8"));
-const fixtures = ["Identity", "Quotient", "Replace", "Count", "Accessors", "Bump", "Assign", "Install", "Map", "Parity", "Counter", "Sum", "Receiver", "Forward", "Bound", "Construct", "Inherited", "PrivateItem", "Relay", "Dispatch", "InheritedTraps", "ThroughBound", "WrapFailure", "KeyedInput", "RoundedKey", "Linked"];
+const fixtures = ["Identity", "Quotient", "Replace", "Count", "Accessors", "Bump", "Assign", "Install", "Map", "Parity", "Counter", "Sum", "Receiver", "Forward", "Bound", "Construct", "Inherited", "PrivateItem", "Relay", "Dispatch", "InheritedTraps", "ThroughBound", "WrapFailure", "KeyedInput", "RoundedKey", "Present", "Linked"];
 assert.equal(batch.schema, "js-lean.flow-batch/1");
 assert.equal(batch.command, "batch");
 assert.equal(batch.ok, true);
@@ -88,6 +89,7 @@ const arbitrary = [undefined, null, true, false, 0, -0, NaN, Infinity, -Infinity
   0n, 10n ** 200n, "", "\ud800", Symbol("x"), {}, id];
 for (const x of arbitrary) {
   assert(Object.is(x, id(x)));
+  assert.equal(present.call(x, x, 1), x !== null && x !== undefined);
   assert(Object.is(roundedKey.call(x, x, 0), x));
   const record = keyedInput.call(x, x, 0);
   assert.equal(record.order, "rhs-string");
@@ -123,6 +125,7 @@ for (const x of arbitrary) {
 assert.equal(inherited(), undefined);
 assert.equal(privateItem(), undefined);
 assert.equal(relay(), undefined);
+assert.equal(present(), false);
 assert.equal(roundedKey(), undefined);
 assert.equal(keyedInput()[Symbol.toStringTag], undefined);
 assert.equal(wrapFailure().input, undefined);
@@ -238,6 +241,7 @@ const controls = [
   "FlowNativeErrorTests", "FlowErrorCreationTests", "FlowErrorSurfaceTests",
   "FlowCoercionTests", "FlowObjectTagTests", "FlowCoercionMathTests", "FlowCoercionKeyTests",
   "FlowNumeralTests", "FlowNumeralBadTests", "FlowPlusTests",
+  "FlowLooseTests", "FlowEqualityHookTests",
 ].map(name =>
   readFileSync("tests/" + name + ".lean", "utf8")).join("\n");
 let compared = 0;
@@ -355,7 +359,7 @@ for (const [, name, quoted, result] of controls.matchAll(
   }
   ++compared;
 }
-assert.equal(compared + conversionDifferences.length + syntaxDifferences.length + superDifferences.length + descriptorDifferences.length, 1329);
+assert.equal(compared + conversionDifferences.length + syntaxDifferences.length + superDifferences.length + descriptorDifferences.length, 1375);
 console.log("Flow conversion differences", conversionDifferences);
 console.log("Flow super differences", superDifferences);
 console.log("Flow descriptor differences", descriptorDifferences);
@@ -439,6 +443,11 @@ const proxyCalls = 6 * arbitrary.length + 3;
 const membershipCalls = 2 * arbitrary.length + 1;
 const catchCalls = arbitrary.length + 1;
 const keyCalls = 2 * (arbitrary.length + 1);
-const observations = compared + proxyCalls + membershipCalls + catchCalls + keyCalls + argumentCalls + forwardCalls + receiverCalls + counterCalls + cases.length + 2 + installPrototypes.length * arbitrary.length + 3 * arbitrary.length * keys.length + 4 * depths.length + 3 * prototypes.length * inputs.length + unknownCases.length + 2 * arbitrary.length + 2 * inputs.length + totals.length + children.length * (1 + arbitrary.length);
+const revokedArgument = Proxy.revocable({}, {});
+revokedArgument.revoke();
+assert.equal(present(revokedArgument.proxy), true);
+assert.equal(present({ [Symbol.toPrimitive]() { throw new Error("unreachable"); } }), true);
+const presentCalls = arbitrary.length + 3;
+const observations = compared + proxyCalls + membershipCalls + catchCalls + keyCalls + presentCalls + argumentCalls + forwardCalls + receiverCalls + counterCalls + cases.length + 2 + installPrototypes.length * arbitrary.length + 3 * arbitrary.length * keys.length + 4 * depths.length + 3 * prototypes.length * inputs.length + unknownCases.length + 2 * arbitrary.length + 2 * inputs.length + totals.length + children.length * (1 + arbitrary.length);
 console.log("Flow", declarations.length, "kernel audit entries,", observations, "Node observations,", report.run);
 console.log("Batch", batch.summary, batch.run, batch.cases.map(({module,inputMs,proofMs}) => ({module,inputMs,proofMs})));

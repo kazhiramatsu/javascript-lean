@@ -1,6 +1,6 @@
 import FlowWorld
 import Test262NumberText
-import Test262StringInteger
+import FlowLooseEquality
 
 /-!
 Pure conversions. String-to-number and String-to-BigInt share the
@@ -62,6 +62,7 @@ once when either input is text. Relational operators preserve text pairs. -/
 def primitiveBinary (op : Binary) (x y : Val) : Option Reply :=
   match op with
   | .eq | .ne | .andOp | .orOp | .coalesce => binary op x y
+  | .loose invert => Loose.result invert x y
   | .add =>
     match x,y with
     | .primitive (.text a),.primitive b => do binary .add (text a) (text (← primitiveText b))

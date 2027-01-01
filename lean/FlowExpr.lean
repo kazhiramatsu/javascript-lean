@@ -21,7 +21,7 @@ private def conflicts : Option Bool → Option Bool → Bool
 private def precedence : Binary → Nat
   | .orOp | .coalesce => 3
   | .andOp => 4
-  | .eq | .ne => 5
+  | .eq | .ne | .loose _ => 5
   | .lt | .le | .gt | .ge => 6
   | .add | .sub => 7
   | .mul | .div | .rem => 8

@@ -79,6 +79,8 @@ private def token (p : Nat) (c : Char) (cs : List Char) :
   match c, cs with
   | '=', '=' :: '=' :: xs => return (.op .eq, p+3, xs)
   | '!', '=' :: '=' :: xs => return (.op .ne, p+3, xs)
+  | '=', '=' :: xs => return (.op (.loose false), p+2, xs)
+  | '!', '=' :: xs => return (.op (.loose true), p+2, xs)
   | '<', '=' :: xs => return (.op .le, p+2, xs)
   | '>', '=' :: xs => return (.op .ge, p+2, xs)
   | '&', '&' :: '=' :: xs => return (.modify .andOp, p+3, xs)
@@ -95,8 +97,7 @@ private def token (p : Nat) (c : Char) (cs : List Char) :
   | '|', '|' :: xs => return (.op .orOp, p+2, xs)
   | '?', '?' :: xs => return (.op .coalesce, p+2, xs)
   | '=', '>' :: xs => return (.arrow, p+2, xs)
-  | '*', '*' :: _
-  | '=', '=' :: _ | '!', '=' :: _ =>
+  | '*', '*' :: _ =>
     reject "flow-token" "unsupported operator" p
   | _, _ =>
     let k ← match c with
