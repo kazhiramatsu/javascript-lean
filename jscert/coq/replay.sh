@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Use the historical native binaries in a private directory on the runner.
-# No package installation, extracted interpreter or modified proof sources.
+# No system packages are installed. The 8.4 job uses the original proof sources.
 set -euo pipefail
 export LC_ALL=C.UTF-8
 here=$(cd "$(dirname "$0")" && pwd)
@@ -111,6 +111,10 @@ if [[ "$version" == "8.4pl4" ]]; then
 else
   flags=(-coqlib "$COQLIB" -R coq "" -R tlc "" -R flocq/src Flocq)
   compat=(-compat 8.4)
+  # Keep large prealloc_comparable case analysis within the VM budget.
+  # Leave room for the runner to report errors and archive artifacts.
+  export OCAMLRUNPARAM='o=20,O=100'
+  ulimit -Sv 8500000
 fi
 printf 'exec coqc -q' > compile.sh
 printf ' %q' "${compat[@]}" "${flags[@]}" >> compile.sh
@@ -118,7 +122,7 @@ printf ' "$@"\n' >> compile.sh
 coqdep "${flags[@]}" tlc/*.v flocq/src/*.v flocq/src/*/*.v coq/*.v > deps.mk
 cat >> deps.mk <<'RULES'
 %.vo: %.v
-	bash compile.sh "$<"
+	if [ "$<" = coq/JsSyntaxAux.v ]; then bash compile.sh -time "$<"; else bash compile.sh "$<"; fi
 RULES
 # Use the dependency graph, bypassing the upstream fast target which
 # strips proofs. The input hash check also covers all compiled .v files.
@@ -159,4 +163,4 @@ sha256sum --check --quiet inputs.sha256
 find coq tlc flocq/src -name '*.vo' -type f | sort > compiled.txt
 wc -l compiled.txt inventory.txt projected.txt bits.txt
 if ((status)); then exit "$status"; fi
-echo "Checked JsPrettyRules, five judgments, 938 constructor queries, 24 helper bodies , 10 binary64 and 6 descriptor checks"
+echo "Checked JsPrettyRules, five judgments, 938 constructor queries, 24 helper bodies, 10 binary64 and 6 descriptor checks"
