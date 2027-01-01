@@ -336,6 +336,7 @@ completeness result for the rest of the grammar.
 
 | Run | Revision | Result |
 |---|---|---|
+| [Async module continuations, computed keys, escaped arguments, reflection and rounding increments](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53202193329) | `7d9836ec` | 271 files in 329 modes, including 213 module observations and 68 Temporal observations. No disagreements. |
 | [Arguments observations, pending module jobs and zone property bags](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53200940832) | `1a194350` | 65 files in 107 modes, 107 observations including 9 async module observations. No disagreements. |
 | [Repaired JSCert and shared Test262 revalidation](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53193031539) | `a4c55566` | Rebuilt the pinned source trees, checked 938 constructors, 28 independent mutation controls and 317 projections in 2,229 registrations. |
 | [Full JSCert replay on main](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53193851595) | `36c00005` | Rebuilt and compared all three pinned source trees. |

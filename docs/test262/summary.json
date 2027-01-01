@@ -3,9 +3,37 @@
   "digest": "abb11776f6a4f4c61b6c04b875d805b7cc8f174c85e5e788226402da8e27da23",
   "fixtures": 314,
   "composition": {
-    "files": 25378,
-    "variants": 49881,
+    "files": 25649,
+    "variants": 50210,
     "profiles": {
+      "argumentEscape": {
+        "files": 2,
+        "variants": 4
+      },
+      "reflectData": {
+        "files": 18,
+        "variants": 36
+      },
+      "reflectDataHelper": {
+        "files": 1,
+        "variants": 2
+      },
+      "reflectDataCompare": {
+        "files": 3,
+        "variants": 6
+      },
+      "moduleAwait": {
+        "files": 204,
+        "variants": 204
+      },
+      "moduleAsyncKeys": {
+        "files": 9,
+        "variants": 9
+      },
+      "temporalIncrement": {
+        "files": 34,
+        "variants": 68
+      },
       "argumentProbes": {
         "files": 18,
         "variants": 27
