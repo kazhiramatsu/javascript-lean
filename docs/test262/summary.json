@@ -3,9 +3,109 @@
   "digest": "abb11776f6a4f4c61b6c04b875d805b7cc8f174c85e5e788226402da8e27da23",
   "fixtures": 314,
   "composition": {
-    "files": 21004,
-    "variants": 41561,
+    "files": 21814,
+    "variants": 43153,
     "profiles": {
+      "temporalInfinity": {
+        "files": 31,
+        "variants": 62
+      },
+      "classPrivateOrder": {
+        "files": 9,
+        "variants": 18
+      },
+      "computedOrder": {
+        "files": 17,
+        "variants": 34
+      },
+      "computedReserved": {
+        "files": 15,
+        "variants": 30
+      },
+      "computedPower": {
+        "files": 18,
+        "variants": 36
+      },
+      "computedAccess": {
+        "files": 8,
+        "variants": 16
+      },
+      "asyncDynamic": {
+        "files": 80,
+        "variants": 160
+      },
+      "asyncMissing": {
+        "files": 16,
+        "variants": 32
+      },
+      "moduleAsyncDynamic": {
+        "files": 16,
+        "variants": 16
+      },
+      "asyncSourceReject": {
+        "files": 48,
+        "variants": 96
+      },
+      "asyncThen": {
+        "files": 90,
+        "variants": 180
+      },
+      "asyncThenGlobal": {
+        "files": 18,
+        "variants": 36
+      },
+      "moduleAsyncThen": {
+        "files": 12,
+        "variants": 12
+      },
+      "dynamicDormant": {
+        "files": 40,
+        "variants": 80
+      },
+      "dynamicClosure": {
+        "files": 10,
+        "variants": 20
+      },
+      "dynamicSourceDormant": {
+        "files": 16,
+        "variants": 32
+      },
+      "dynamicSourceClosure": {
+        "files": 4,
+        "variants": 8
+      },
+      "dynamicDeferredDormant": {
+        "files": 0,
+        "variants": 0
+      },
+      "dynamicDeferredClosure": {
+        "files": 0,
+        "variants": 0
+      },
+      "asyncSourceText": {
+        "files": 51,
+        "variants": 102
+      },
+      "asyncSourceDynamic": {
+        "files": 4,
+        "variants": 8
+      },
+      "temporalText": {
+        "files": 68,
+        "variants": 136
+      },
+      "temporalTextHelper": {
+        "files": 76,
+        "variants": 152
+      },
+      "temporalOptions": {
+        "files": 75,
+        "variants": 150
+      },
+      "temporalCalendar": {
+        "files": 88,
+        "variants": 176
+      },
       "classPrivateMembers": {
         "files": 9,
         "variants": 18

@@ -263,10 +263,35 @@ Lean checked **51,675 files** (99,292 mode variants) including those with a miss
 
 ## Composed executions
 
-For **21,004 files** (41,561 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
+For **21,814 files** (43,153 mode variants), Lean also checked a [Flow stack machine execution](../../examples/flow/README.md#test262-script-agreement) on the same source. Each file contributes once to the totals above.
 
 | Test262 profile | Files | Mode variants |
 | --- | ---: | ---: |
+| `temporalInfinity` | 31 | 62 |
+| `classPrivateOrder` | 9 | 18 |
+| `computedOrder` | 17 | 34 |
+| `computedReserved` | 15 | 30 |
+| `computedPower` | 18 | 36 |
+| `computedAccess` | 8 | 16 |
+| `asyncDynamic` | 80 | 160 |
+| `asyncMissing` | 16 | 32 |
+| `moduleAsyncDynamic` | 16 | 16 |
+| `asyncSourceReject` | 48 | 96 |
+| `asyncThen` | 90 | 180 |
+| `asyncThenGlobal` | 18 | 36 |
+| `moduleAsyncThen` | 12 | 12 |
+| `dynamicDormant` | 40 | 80 |
+| `dynamicClosure` | 10 | 20 |
+| `dynamicSourceDormant` | 16 | 32 |
+| `dynamicSourceClosure` | 4 | 8 |
+| `dynamicDeferredDormant` | 0 | 0 |
+| `dynamicDeferredClosure` | 0 | 0 |
+| `asyncSourceText` | 51 | 102 |
+| `asyncSourceDynamic` | 4 | 8 |
+| `temporalText` | 68 | 136 |
+| `temporalTextHelper` | 76 | 152 |
+| `temporalOptions` | 75 | 150 |
+| `temporalCalendar` | 88 | 176 |
 | `classPrivateMembers` | 9 | 18 |
 | `classPrivateShared` | 18 | 36 |
 | `classPrivateFields` | 9 | 18 |

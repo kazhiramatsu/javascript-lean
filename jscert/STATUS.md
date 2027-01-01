@@ -206,6 +206,8 @@ Flocq or the other four former floating-point operations is assumed.
 
 | Run | Revision | Result |
 |---|---|---|
+| [Dynamic imports, computed methods and calendar arguments](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53176239430) | `470e127e` | 810 files and 1,592 mode variants across 143 batches, including 338 Temporal files. The 20 deferred-import disagreements (40 modes) are excluded from the composed totals. |
+| [Proxy internal methods and revocation](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53176273063) | `b2642b59` | 20 source-bound clients, 963 audit entries, 40 Rust tests and 2,556 Node observations. The 162 additional controls exercise ordinary and revoked targets, reflective access, descriptors, key order and post-trap invariants. |
 | [Private receivers, generator metadata and precision](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53173606151) | `f734bb93` | 560 files and 1,010 modes in 252 batches, all matching. Precision, accessors and differences account for 315 Temporal files. |
 | [Invocation and generator completion](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53171720494) | `2431781d` | 839 files, 1,669 modes and 174 batches agreed. Both original and composed judgments used the same source. |
 | [Class contexts, calendar operations and async calls](https://github.com/kazhiramatsu/javascript-lean/actions/runs/53166982617) | `ad4fa175` | 1,490 files in 623 batches and 2,959 modes agreed. The run included 713 Temporal files and 724 asynchronous observations. |
