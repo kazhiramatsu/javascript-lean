@@ -44,7 +44,8 @@ UNITS = ("JModelPipeline", "JModelAssertions", "JModelClass", "JModelRuntime",
          "JModelInitialization",
          "JModelArgumentLinks",
          "JModelPendingJobs",
-         "JModelContinuations")
+         "JModelContinuations",
+         "JModelTrapJobs")
 AUDIT = "JModelAudit"
 NAMESPACE = "JsProof.JSCert.Registered."
 EXPECTED = {"positive": 2207, "parse": 19, "runtime": 2, "resolution": 1}
@@ -1070,6 +1071,14 @@ def mapped(r):
         return "source-continuation", NAMESPACE + "Files.temporal_increment", (
             "rounding increment option reads, calls and observations"), (
             "a complete option and receiver trace")
+    if r.judgment == "ProxyCall.Pass":
+        return "trap-jobs", NAMESPACE + "Files.reflected_call", (
+            "resolved trap calls with argument order and audited forwarding"), (
+            "a supported trap and a complete effect log")
+    if r.judgment == "AsyncFromSync.Pass":
+        return "trap-jobs", NAMESPACE + "Files.adapter_jobs", (
+            "iterator adaptation, resumption jobs and reaction delivery"), (
+            "a matching adapter flag and a completed queue trace")
     if r.judgment == "ApplyEffects.Pass":
         return "apply-file", NAMESPACE + "Files.apply_effects", (
             "array-like reads, abrupt completion, receiver, target calls, counters and final heap"), (
@@ -1170,6 +1179,7 @@ def ledgers(rows, definitions):
                        "argument-links": "Keep argument links, initialization and module delivery observable",
                        "pending-jobs": "Recover argument state and the finite trace of the pending module graph",
                        "source-continuation": "Connect the selected scanner, saved receiver and resumed computation to the caller.",
+                       "trap-jobs": "Link the handler or iterator record and the active queue to the enclosing program.",
                        "apply-file": "arbitrary call targets and external realms",
                        "variable-file": "arbitrary environment chains and external globals",
                        "function-metadata": "general function bodies, proxies and inherited inspection",
@@ -1259,7 +1269,8 @@ def verify_tables(ledger, judgments, names):
             and counts["argument-links"] == 4
             and counts["pending-jobs"] == 7
             and counts["source-continuation"] == 7
-            and counts[""] == 1858, "program adapters")
+            and counts["trap-jobs"] == 4
+            and counts[""] == 1854, "program adapters")
     return counts
 
 

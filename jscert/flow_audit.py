@@ -117,7 +117,8 @@ TARGETS = ("FlowSpecs", "Test262NumberSurfaceRealm", "Test262SymbolIdentity", "F
            "FlowClassProbeAccess", "FlowClassSlotContext", "FlowModuleJobsFile",
            "FlowModuleTreeFile", "FlowTemporalZoneBagFile",
            "FlowClassEscapeFile", "FlowClassDataFile", "FlowTlaFile", "FlowTlaKeyFile",
-           "FlowTemporalIncrementFile")
+           "FlowTemporalIncrementFile",
+           "FlowClassTrapFrameFile", "FlowAsyncFromFile")
 
 
 # The pinned profile owns its internal ArithmeticNumber implementation.

@@ -31,6 +31,7 @@ import JModelInitialization
 import JModelArgumentLinks
 import JModelPendingJobs
 import JModelContinuations
+import JModelTrapJobs
 #print axioms JsProof.JSCert.Registered.decode_iff
 #print axioms JsProof.JSCert.Registered.accepted_iff
 #print axioms JsProof.JSCert.Registered.Accepted.bind
@@ -342,3 +343,5 @@ import JModelContinuations
 #print axioms JsProof.JSCert.Registered.Files.top_level_continuation
 #print axioms JsProof.JSCert.Registered.Files.awaited_keys
 #print axioms JsProof.JSCert.Registered.Files.temporal_increment
+#print axioms JsProof.JSCert.Registered.Files.reflected_call
+#print axioms JsProof.JSCert.Registered.Files.adapter_jobs
