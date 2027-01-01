@@ -185,6 +185,44 @@ def ReflectMethod.parse (k : Key) : Option ReflectMethod :=
   [.read,.write,.has,.remove,.keys,.own,.define,.getProto,.setProto,.extensible,
     .preventExtensions].find? fun tag => decide (tag.property = k)
 
+/-- Direct conversion calls and the four non-coercing Number tests.
+A local binding for the base name takes ordinary call semantics. -/
+inductive ConversionCall where
+  | number | bigint | string | boolean | isFinite | isNaN
+  | finite | nan | integer | safe
+  deriving Repr, DecidableEq, Lean.ToExpr
+
+namespace ConversionCall
+
+def base : ConversionCall → String
+  | .number | .finite | .nan | .integer | .safe => "Number"
+  | .bigint => "BigInt"
+  | .string => "String"
+  | .boolean => "Boolean"
+  | .isFinite => "isFinite"
+  | .isNaN => "isNaN"
+
+def method : ConversionCall → Option Key
+  | .finite => some (key "isFinite")
+  | .nan => some (key "isNaN")
+  | .integer => some (key "isInteger")
+  | .safe => some (key "isSafeInteger")
+  | _ => none
+
+def direct : String → Option ConversionCall
+  | "Number" => some .number
+  | "BigInt" => some .bigint
+  | "String" => some .string
+  | "Boolean" => some .boolean
+  | "isFinite" => some .isFinite
+  | "isNaN" => some .isNaN
+  | _ => none
+
+def property (k : Key) : Option ConversionCall :=
+  [.finite,.nan,.integer,.safe].find? fun c => decide (c.method = some k)
+
+end ConversionCall
+
 inductive MethodKind where
   | plain | getter | setter
   deriving Repr, DecidableEq, Lean.ToExpr
@@ -232,6 +270,7 @@ mutual
     | construct (target : Expr) (args : List Expr)
     | objectCall (method : ObjectMethod) (args : List Expr)
     | isArrayCall (args : List Expr)
+    | conversionCall (use : ConversionCall) (args : List Expr)
     | proxy (use : ProxyUse) (args : List Expr)
     | reflect (op : ReflectMethod) (args : List Expr)
     | reflectApply (args : List Expr)
@@ -282,8 +321,13 @@ def Expr.construction (callee : Expr) (args : List Expr) : Expr :=
   | .ident "Proxy" => .proxy .create args
   | _ => .construct callee args
 
+/-- Only a string literal can supply a computed intrinsic name here.
+The fallback retains the original reference for every ordinary call. -/
 def Expr.application (callee : Expr) (args : List Expr) : Expr :=
-  match callee with
+  let target : Expr := match callee with
+    | .index (.ident name) (.lit (.primitive (.text xs))) => .get (.ident name) (.string xs)
+    | _ => callee
+  match target with
   | .get (.ident "Reflect") k =>
     if k = key "apply" then .reflectApply args
     else if k = key "construct" then .reflectConstruct args
@@ -291,6 +335,14 @@ def Expr.application (callee : Expr) (args : List Expr) : Expr :=
       | some op => .reflect op args
       | none => .call callee args
   | .ident "Proxy" => .proxy .call args
+  | .ident name =>
+    match ConversionCall.direct name with
+    | some op => .conversionCall op args
+    | none => .call callee args
+  | .get (.ident "Number") k =>
+    match ConversionCall.property k with
+    | some op => .conversionCall op args
+    | none => .call callee args
   | .get (.ident "Proxy") k =>
     if k = key "revocable" then .proxy .revocable args else .call callee args
   | .get (.ident "Array") k =>
@@ -316,6 +368,7 @@ inductive Abrupt where
   | typeError
   | rangeError
   | referenceError
+  | syntaxError
   | breakLoop
   | nextLoop
   deriving Repr, DecidableEq, Lean.ToExpr

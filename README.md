@@ -114,6 +114,11 @@ In [keyedInput](examples/flow/keyedinput.mjs), a user-defined
 after that write and preserves the symbol it returns as a property key.
 It covers every argument list in the initial realm.
 
+The [exact proof](examples/flow/Exact.lean) covers every input to
+[a guarded BigInt conversion](examples/flow/exact.mjs). A Number equal
+to an integer in the safe range returns that integer as a BigInt. All
+other inputs return `null` without invoking a user conversion hook.
+
 The [present proof](examples/flow/Present.lean) covers every input to
 [`x != null`](examples/flow/present.mjs) in any modeled heap, including
 revoked proxies. The comparison cannot run a conversion hook.

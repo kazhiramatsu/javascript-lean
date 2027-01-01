@@ -28,6 +28,7 @@ def handler (m : Module) (body : Action Unit) (name : Option String) (handle : A
   | .error .typeError => Errors.handle m .typeError name handle
   | .error .rangeError => Errors.handle m .range name handle
   | .error .referenceError => Errors.handle m .reference name handle
+  | .error .syntaxError => Errors.handle m .syntaxError name handle
   | other => .done other
 
 def finishCall (p : Action Unit) : Action Val :=

@@ -1,3 +1,4 @@
+import FlowConversionRules
 import FlowLooseMatch
 import FlowNumeralRules
 import FlowCoercionPlus

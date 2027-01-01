@@ -103,6 +103,7 @@ check_driver() {
     examples/flow/keyedinput.mjs --trusted-proof examples/flow/KeyedInput.lean \
     examples/flow/roundedkey.mjs --trusted-proof examples/flow/RoundedKey.lean \
     examples/flow/present.mjs --trusted-proof examples/flow/Present.lean \
+    examples/flow/exact.mjs --trusted-proof examples/flow/Exact.lean \
     examples/flow/linked.mjs --with examples/flow/ratio.mjs --with examples/flow/invoke.mjs \
       --trusted-proof examples/flow/Linked.lean \
     --json > "$artifacts/flow-batch.json" \

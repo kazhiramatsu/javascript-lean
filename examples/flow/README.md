@@ -808,6 +808,34 @@ before the observable tag lookup. A revoked proxy fails at that first step.
 A string-valued getter can override the tag. A different value leaves the
 original tag in place.
 
+## Converting a value under a guard
+
+[Exact](exact.mjs) accepts any arguments in any modeled heap. Its
+[contract](Exact.lean) returns a BigInt exactly when the first argument
+represents an integer with absolute value at most 2⁵³ − 1 as a Number.
+All other arguments, including missing arguments and revoked proxies,
+give `null`. The proof splits on the guard, recovers the integer from
+[the Number relation](../../lean/Test262Number.lean), then uses
+[the BigInt conversion relation](../../lean/FlowConversionBig.lean) to
+prove that the call returns the same integer. Neither path mutates the heap.
+
+[Direct calls](../../lean/FlowConversionCall.lean) include `Number`,
+`BigInt`, `String`, `Boolean`, the global `isFinite` and `isNaN`, and
+the four tests `Number.isFinite`, `Number.isNaN`, `Number.isInteger`
+and `Number.isSafeInteger`. The Number tests skip conversion. The
+global tests coerce their input, including any user hooks. For example
+`Number(1n)` succeeds while `isFinite(1n)` throws a TypeError.
+`BigInt("1.5")` throws a catchable SyntaxError during execution.
+`BigInt(1.5)` throws a RangeError.
+
+[Call rules](../../lean/FlowConversionRules.lean) resolve a shadowing
+binding and capture the target before evaluating arguments. Ignored
+arguments still execute before conversion. A computed name given by a
+string literal can select the same intrinsic as a dotted name. The
+model retains well-known symbol names for `String(symbol)` and blocks
+unavailable symbol descriptions. Object conversion that yields a symbol
+follows ordinary ToString and throws.
+
 ## Equality and conversion effects
 
 [Present](present.mjs) uses `x != null`. Its [contract](Present.lean)

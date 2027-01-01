@@ -19,6 +19,7 @@ inductive NativeFault : Abrupt → ErrorKind → Prop where
   | typeError : NativeFault .typeError .typeError
   | rangeError : NativeFault .rangeError .range
   | referenceError : NativeFault .referenceError .reference
+  | syntaxError : NativeFault .syntaxError .syntaxError
 
 theorem native_iff (tag : NativeFault fault kind) (first : Runs sys body s (.error fault) u) :
     Runs sys (Act.handler m body name after) s out t ↔

@@ -17,6 +17,7 @@ import { captureThis, makeFunction, makeObject } from "../examples/flow/receiver
 import { inherited } from "../examples/flow/inherited.mjs";
 import { privateItem } from "../examples/flow/privateitem.mjs";
 import { relay } from "../examples/flow/relay.mjs";
+import { exact } from "../examples/flow/exact.mjs";
 import { present } from "../examples/flow/present.mjs";
 import { roundedKey } from "../examples/flow/roundedkey.mjs";
 import { keyedInput } from "../examples/flow/keyedinput.mjs";
@@ -55,7 +56,7 @@ for (const deps of Object.values({ ...report.modelAudit, ...report.proofAudit })
 }
 
 const batch = JSON.parse(readFileSync(process.argv[3], "utf8"));
-const fixtures = ["Identity", "Quotient", "Replace", "Count", "Accessors", "Bump", "Assign", "Install", "Map", "Parity", "Counter", "Sum", "Receiver", "Forward", "Bound", "Construct", "Inherited", "PrivateItem", "Relay", "Dispatch", "InheritedTraps", "ThroughBound", "WrapFailure", "KeyedInput", "RoundedKey", "Present", "Linked"];
+const fixtures = ["Identity", "Quotient", "Replace", "Count", "Accessors", "Bump", "Assign", "Install", "Map", "Parity", "Counter", "Sum", "Receiver", "Forward", "Bound", "Construct", "Inherited", "PrivateItem", "Relay", "Dispatch", "InheritedTraps", "ThroughBound", "WrapFailure", "KeyedInput", "RoundedKey", "Present", "Exact", "Linked"];
 assert.equal(batch.schema, "js-lean.flow-batch/1");
 assert.equal(batch.command, "batch");
 assert.equal(batch.ok, true);
@@ -89,6 +90,7 @@ const arbitrary = [undefined, null, true, false, 0, -0, NaN, Infinity, -Infinity
   0n, 10n ** 200n, "", "\ud800", Symbol("x"), {}, id];
 for (const x of arbitrary) {
   assert(Object.is(x, id(x)));
+  assert.equal(exact.call(x, x, 0), Number.isSafeInteger(x) ? BigInt(x) : null);
   assert.equal(present.call(x, x, 1), x !== null && x !== undefined);
   assert(Object.is(roundedKey.call(x, x, 0), x));
   const record = keyedInput.call(x, x, 0);
@@ -125,6 +127,7 @@ for (const x of arbitrary) {
 assert.equal(inherited(), undefined);
 assert.equal(privateItem(), undefined);
 assert.equal(relay(), undefined);
+assert.equal(exact(), null);
 assert.equal(present(), false);
 assert.equal(roundedKey(), undefined);
 assert.equal(keyedInput()[Symbol.toStringTag], undefined);
@@ -242,6 +245,7 @@ const controls = [
   "FlowCoercionTests", "FlowObjectTagTests", "FlowCoercionMathTests", "FlowCoercionKeyTests",
   "FlowNumeralTests", "FlowNumeralBadTests", "FlowPlusTests",
   "FlowLooseTests", "FlowEqualityHookTests",
+  "FlowConversionTests", "FlowConversionHookTests",
 ].map(name =>
   readFileSync("tests/" + name + ".lean", "utf8")).join("\n");
 let compared = 0;
@@ -353,13 +357,14 @@ for (const [, name, quoted, result] of controls.matchAll(
   if (result === ".done (.error .typeError)") assert.throws(check, TypeError, name);
   else if (result === ".done (.error .referenceError)") assert.throws(check, ReferenceError, name);
   else if (result === ".done (.error .rangeError)") assert.throws(check, RangeError, name);
+  else if (result === ".done (.error .syntaxError)") assert.throws(check, SyntaxError, name);
   else {
     assert.equal(result, ".done (.ok (flag true))", name);
     assert.doesNotThrow(() => assert.equal(check(), true, name), name);
   }
   ++compared;
 }
-assert.equal(compared + conversionDifferences.length + syntaxDifferences.length + superDifferences.length + descriptorDifferences.length, 1375);
+assert.equal(compared + conversionDifferences.length + syntaxDifferences.length + superDifferences.length + descriptorDifferences.length, 1428);
 console.log("Flow conversion differences", conversionDifferences);
 console.log("Flow super differences", superDifferences);
 console.log("Flow descriptor differences", descriptorDifferences);
@@ -448,6 +453,15 @@ revokedArgument.revoke();
 assert.equal(present(revokedArgument.proxy), true);
 assert.equal(present({ [Symbol.toPrimitive]() { throw new Error("unreachable"); } }), true);
 const presentCalls = arbitrary.length + 3;
-const observations = compared + proxyCalls + membershipCalls + catchCalls + keyCalls + presentCalls + argumentCalls + forwardCalls + receiverCalls + counterCalls + cases.length + 2 + installPrototypes.length * arbitrary.length + 3 * arbitrary.length * keys.length + 4 * depths.length + 3 * prototypes.length * inputs.length + unknownCases.length + 2 * arbitrary.length + 2 * inputs.length + totals.length + children.length * (1 + arbitrary.length);
+assert.equal(exact(revokedArgument.proxy), null);
+assert.equal(exact({ get valueOf() { throw new Error("unreachable"); } }), null);
+const boundaries = [
+  -0, 1, -1, Number.MIN_SAFE_INTEGER, Number.MAX_SAFE_INTEGER,
+  -(2 ** 53), 2 ** 53, Number.MIN_VALUE, -0.5, Number.NaN, Number.POSITIVE_INFINITY,
+];
+for (const x of boundaries)
+  assert.equal(exact(x), Number.isSafeInteger(x) ? BigInt(x) : null);
+const exactCalls = arbitrary.length + 3 + boundaries.length;
+const observations = compared + proxyCalls + membershipCalls + catchCalls + keyCalls + presentCalls + exactCalls + argumentCalls + forwardCalls + receiverCalls + counterCalls + cases.length + 2 + installPrototypes.length * arbitrary.length + 3 * arbitrary.length * keys.length + 4 * depths.length + 3 * prototypes.length * inputs.length + unknownCases.length + 2 * arbitrary.length + 2 * inputs.length + totals.length + children.length * (1 + arbitrary.length);
 console.log("Flow", declarations.length, "kernel audit entries,", observations, "Node observations,", report.run);
 console.log("Batch", batch.summary, batch.run, batch.cases.map(({module,inputMs,proofMs}) => ({module,inputMs,proofMs})));

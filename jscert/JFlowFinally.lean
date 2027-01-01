@@ -20,6 +20,7 @@ inductive Payload where
   | typeError
   | rangeError
   | referenceError
+  | syntaxError
 
 def undef := Payload.js .undef
 
@@ -30,6 +31,7 @@ def control : Exit Unit → TryFlow.Result Payload
   | .error .typeError => .thrown .typeError
   | .error .rangeError => .thrown .rangeError
   | .error .referenceError => .thrown .referenceError
+  | .error .syntaxError => .thrown .syntaxError
   | .error .breakLoop => .stop none (some undef)
   | .error .nextLoop => .next none (some undef)
 
@@ -40,6 +42,7 @@ def decode : TryFlow.Result Payload → Option (Exit Unit)
   | .thrown .typeError => some (.error .typeError)
   | .thrown .rangeError => some (.error .rangeError)
   | .thrown .referenceError => some (.error .referenceError)
+  | .thrown .syntaxError => some (.error .syntaxError)
   | .stop none (some (.js (.primitive .undef))) => some (.error .breakLoop)
   | .next none (some (.js (.primitive .undef))) => some (.error .nextLoop)
   | _ => none

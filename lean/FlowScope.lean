@@ -151,6 +151,9 @@ private def expression (nested : ClosureCheck) (env : Env) : Nat → Expr → Re
     | .reflect _ args | .reflectApply args | .reflectConstruct args =>
       if env.any (fun p => p.1 == "Reflect") then reference "Reflect" false env
       args.forM visit
+    | .conversionCall op args =>
+      if env.any (fun p => p.1 == op.base) then reference op.base false env
+      args.forM visit
     | .isArrayCall args =>
       if env.any (fun p => p.1 == "Array") then reference "Array" false env
       args.forM visit

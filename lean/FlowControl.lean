@@ -65,6 +65,7 @@ def handlerStep (m : Module) (name : Option String) (after : Action Unit) : Exit
   | .error .typeError => Errors.handle m .typeError name after
   | .error .rangeError => Errors.handle m .range name after
   | .error .referenceError => Errors.handle m .reference name after
+  | .error .syntaxError => Errors.handle m .syntaxError name after
   | v => .done v
 
 theorem handler_eq (body : Action Unit) (name : Option String) (after : Action Unit) :

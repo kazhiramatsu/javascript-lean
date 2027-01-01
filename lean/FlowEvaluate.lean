@@ -2,6 +2,7 @@ import FlowProxyReflect
 import FlowOrdinaryFunction
 import FlowDelete
 import FlowSuperCall
+import FlowConversionCall
 
 /-!
 An expression can yield a reference until its enclosing operation
@@ -124,6 +125,18 @@ def objectCall (m : Module) (method : ObjectMethod) (args : Action (List Val)) :
     | none => Act.bind args (Act.intrinsicCall m method)
     | some none => Act.stop .referenceError
     | some (some v) => callTarget m (.ref (.member v (keyValue method.property))) args
+
+/-- Capture the binding (or its method) before evaluating arguments.
+The intrinsic continuation sees the entire list after evaluation. -/
+def conversionCall (m : Module) (op : ConversionCall) (args : Action (List Val)) : Action Val :=
+  .read fun s =>
+    match Module.reference m s op.base with
+    | none => Act.bind args (ConversionCall.invoke m op)
+    | some none => Act.stop .referenceError
+    | some (some v) =>
+      match op.method with
+      | none => callTarget m (.value v) args
+      | some k => callTarget m (.ref (.member v (keyValue k))) args
 
 def reflectCall (m : Module) (method : ReflectMethod) (args : Action (List Val)) : Action Val :=
   .read fun s =>
@@ -260,6 +273,7 @@ mutual
     | .reflectApply xs => rvalue (reflectApply m (arguments m xs))
     | .reflectConstruct xs => rvalue (reflectConstruct m (arguments m xs))
     | .isArrayCall xs => rvalue (checkArray m (arguments m xs))
+    | .conversionCall op xs => rvalue (conversionCall m op (arguments m xs))
     | .array items =>
       Act.bind (ArrayStore.allocate m 0) fun id =>
         Act.bind (elements m id 0 items) fun _ => Act.pure (.value (.object id))

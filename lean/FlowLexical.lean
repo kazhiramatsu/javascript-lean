@@ -29,6 +29,7 @@ mutual
       inParent x parent || inConstructor x ctor || inClass x members
     | .proxy _ args => x == "Proxy" || inArgs x args
     | .reflect _ args | .reflectApply args | .reflectConstruct args => x == "Reflect" || inArgs x args
+    | .conversionCall op args => x == op.base || inArgs x args
     | .isArrayCall args => x == "Array" || inArgs x args
     | .objectCall _ args => x == "Object" || inArgs x args
     | .array items => inItems x items
