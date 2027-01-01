@@ -645,6 +645,9 @@ DATA_UNITS = {
     "JSiteDataAccessAllAudit": ("Invariant.PropertyRead", (
         "JSiteDataAccessHosted", "JSiteDataAccessAll", "JSiteDataAccessMachine")),
     "JSiteDataAccessUseAudit": ("Invariant.PropertyRead", ("JSiteDataAccessUse",)),
+    "JSiteProtoAudit": ("Invariant.Prototype", (
+        "JSiteProtoWrite", "JSiteProtoEntry", "JSiteProtoCycle", "JSiteProtoCounter", "JSiteProtoInsert",
+        "JSiteProtoFresh", "JSiteProtoSelectOnly", "JSiteProtoCreate", "JSiteProtoSafe", "JSiteProtoContrast")),
 }
 
 
@@ -957,7 +960,7 @@ def artifacts():
     sources.update(stores)
     indexes[sites_reach.TABLE] = reached
     audits[sites_reach.AUDIT] = names
-    for selection in (sites_projection.references, sites_projection.members):
+    for selection in (sites_projection.references, sites_projection.members, sites_projection.create):
         views, select_audit, names = selection()
         sources.update(views)
         audits[select_audit] = names

@@ -49,6 +49,55 @@ def checked(path, expected):
     return data.decode("utf-8")
 
 
+def reconstructed(write):
+    # This replacement of the bound receiver by 'this' is an additional
+    # proof about the setup. It never adds an entry to the source vectors.
+    source = "JsProof.JSCert.Source"
+    typed = "JsProof.JSCert.Typed"
+    operand = "empty" if write == "none" else "numeric (by decide)"
+    result = f"""theorem access_operand : {source}.StringAccess.Operand program.setup.write := by
+  rw [write_operand]
+  exact {source}.StringAccess.{operand}
+theorem receiver_compared (cfg : JsProof.JSCert.Concrete.Input)
+    (cx : {typed}.E .t_execution_ctx) (mode : Bool) :
+    {source}.StringAccess.Compared cfg cx mode EXPECT_HELPER program :=
+  {source}.StringAccess.compared_iff.mpr ⟨reference_compared cfg cx mode,access_operand⟩
+"""
+    if write == "none":
+        return result
+    return result + f"""theorem same_written_value : program.tests =
+    [.same (.literal (.text [102,111,111])) (.number (JsProof.Values.Number.ofNat 1))] := by kernel_rfl
+theorem bound_receiver (cfg : JsProof.JSCert.Concrete.Input)
+    (cx : {typed}.E .t_execution_ctx) (mode : Bool) :
+    ∃ p : {source}.StringAccess,
+      p.job.text = program.setup.text ∧
+      program.setup.write = some (p.job.word,p.job.value) ∧
+      program.tests = [.same (.literal (.text p.job.word)) p.job.value] ∧
+      p.job.world true = program.setup.after ∧
+      ∃ result, p.Run cfg mode true result ∧
+        {typed}.Execution.Derives cfg (.expr p.job.before (p.environment mode)
+          ({typed}.F.expr_assign_3 p.member {typed}.F.None_0 p.rhs) result) ∧
+        p.statement cfg mode true p.lhs result := by
+  obtain ⟨_,post,_,frame,perWrite,_⟩ := receiver_compared cfg cx mode
+  obtain ⟨base,p,job,installed⟩ := perWrite _ _ write_operand
+  obtain ⟨run,_,previous,_,saved,_,_,read⟩ := installed
+  have normal := ((run _ _).mp saved).2
+  refine ⟨p,?_,?_,?_,?_,_,saved,(previous _).mpr ⟨?_,normal⟩,
+    ((read p.lhs (.inl rfl)).2 _).mpr normal⟩
+  · rw [job]
+    rfl
+  · rw [job]
+    exact write_operand
+  · rw [job]
+    exact same_written_value
+  · rw [job]
+    exact base.2.1
+  · rw [job]
+    change ([102,111,111] : List Nat) ≠ JsProof.JSCert.Restore.decimalUnits
+    decide
+"""
+
+
 def strings(case):
     require(case["sloppy"] == case["strict"] and set(case["strict"]) == {"T"},
             "StringExotic expects identical matching reads in both modes")
@@ -113,7 +162,7 @@ theorem reference_compared (cfg : JsProof.JSCert.Concrete.Input)
     (cx : JsProof.JSCert.Typed.E .t_execution_ctx) (mode : Bool) :
     JsProof.JSCert.Source.StringRef.Compared cfg cx mode EXPECT_HELPER program :=
   JsProof.JSCert.Source.StringRef.compared_iff.mpr (put_compared cfg cx mode)
-theorem earlier (cfg : JsProof.JSCert.Concrete.Input)
+{reconstructed(write)}theorem earlier (cfg : JsProof.JSCert.Concrete.Input)
     (cx : JsProof.JSCert.Typed.E .t_execution_ctx) (mode : Bool) :
     JsProof.JSCert.Source.StringWrite.Earlier cfg cx mode EXPECT_HELPER program :=
   JsProof.JSCert.Source.StringWrite.paired (put_compared cfg cx mode) domain
@@ -260,7 +309,7 @@ class Adapter:
 
 
 ADAPTERS = {
-    name: Adapter("JSourceRefFrame", "ReplayOrdinary", "stringExoticSnapshot", strings, n)
+    name: Adapter("JSourceAccessUse", "ReplayOrdinary", "stringExoticSnapshot", strings, n)
     for name, n in (("stringExotic", 12), ("stringExoticPower", 2), ("stringExoticProperties", 1))
 }
 ADAPTERS["completionFlow"] = Adapter("JPreservationBridgeEvalUse", "ReplayInvocation",

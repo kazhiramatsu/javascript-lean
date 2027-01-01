@@ -107,6 +107,15 @@ proof for the write starts with the bound property reference and
 the evaluated right operand, and determines the result of the
 assignment as well as the subsequent property read.
 
+The [expression comparison](source-access.md) uses the parsed
+write to reconstruct a second expression with the same receiver
+bound as `this`. The `bound_receiver` theorem in the single write
+case checks the assignment, the result and the next read against
+the parsed assertion. This separate control does not derive the
+Script's declaration or resolution of `s`. Neither the reconstructed
+expression nor its read contributes any file, mode or assertion
+to the comparison totals.
+
 CompletionFlow uses the same parsed assertion list in both models.
 The `Counted` and `WithScopes` bridges check their domain and the
 complete `List (Option Bool)` by kernel reduction. Three additional
