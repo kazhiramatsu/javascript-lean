@@ -14,6 +14,10 @@ theorem evaluated : AsyncFromSync.checkFor true proposal.2 = true := by kernel_r
 theorem proved : ∀ strict, AsyncFromSync.Pass true strict (script strict raw) :=
   AsyncFromSync.pass bind comment lex parse evaluated
 
+theorem composed : ∀ strict, FromSyncComposition.Pass true strict (script strict raw) :=
+  fun mode => FromSyncComposition.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

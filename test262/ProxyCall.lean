@@ -15,6 +15,10 @@ theorem evaluated : proposal.2.check helper = true := by kernel_rfl
 theorem proved : ∀ strict, ProxyCall.Pass helper strict (script strict raw) :=
   ProxyCall.pass bind comment lex parse evaluated
 
+theorem composed : ∀ strict, ProxyCall.TrapFlow.Pass helper strict (script strict raw) :=
+  fun mode => ProxyCall.TrapFlow.pass_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

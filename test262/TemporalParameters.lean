@@ -13,6 +13,10 @@ theorem evaluated : TemporalParameters.check proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, TemporalParameters.Certified strict (script strict raw) :=
   TemporalParameters.prove bind comment lex parse evaluated
 
+theorem composed : ∀ strict, TemporalParametersComposition.Certified strict (script strict raw) :=
+  fun mode => TemporalParametersComposition.certified_iff.mpr (proved mode)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.composed
 #eval echo Case0.raw

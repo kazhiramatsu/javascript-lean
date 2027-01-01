@@ -1,0 +1,34 @@
+import FlowAsyncFromFile
+
+#print axioms JsProof.Test262.FromSyncComposition.settle_eq
+#print axioms JsProof.Test262.FromSyncComposition.allocate_eq
+#print axioms JsProof.Test262.FromSyncComposition.on_eq
+#print axioms JsProof.Test262.FromSyncComposition.link_eq
+#print axioms JsProof.Test262.FromSyncComposition.pause_eq
+#print axioms JsProof.Test262.FromSyncComposition.paused
+#print axioms JsProof.Test262.FromSyncComposition.drive_eq
+#print axioms JsProof.Test262.FromSyncComposition.submit_eq
+#print axioms JsProof.Test262.FromSyncComposition.request_eq
+#print axioms JsProof.Test262.FromSyncComposition.idle
+#print axioms JsProof.Test262.FromSyncComposition.resume_eq
+#print axioms JsProof.Test262.FromSyncComposition.accepted
+#print axioms JsProof.Test262.FromSyncComposition.Handles.dispatch_eq
+#print axioms JsProof.Test262.FromSyncComposition.trace_iff
+#print axioms JsProof.Test262.FromSyncComposition.Trace.budget
+#print axioms JsProof.Test262.FromSyncComposition.Trace.unique
+#print axioms JsProof.Test262.FromSyncComposition.Trace.quiet
+#print axioms JsProof.Test262.FromSyncComposition.checked_iff
+#print axioms JsProof.Test262.FromSyncComposition.attach_eq
+#print axioms JsProof.Test262.FromSyncComposition.chain_eq
+#print axioms JsProof.Test262.FromSyncComposition.followed_eq
+#print axioms JsProof.Test262.FromSyncComposition.notice_eq
+#print axioms JsProof.Test262.FromSyncComposition.request_then
+#print axioms JsProof.Test262.FromSyncComposition.checks_eq
+#print axioms JsProof.Test262.FromSyncComposition.client_ok
+#print axioms JsProof.Test262.FromSyncComposition.launch_eq
+#print axioms JsProof.Test262.FromSyncComposition.run_iff
+#print axioms JsProof.Test262.FromSyncComposition.Run.events
+#print axioms JsProof.Test262.FromSyncComposition.within_iff
+#print axioms JsProof.Test262.FromSyncComposition.passed_iff
+#print axioms JsProof.Test262.FromSyncComposition.pass_iff
+#print axioms JsProof.Test262.FromSyncComposition.pass
