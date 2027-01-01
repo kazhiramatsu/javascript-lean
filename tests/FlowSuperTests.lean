@@ -163,8 +163,8 @@ theorem key_once :
       .done (.ok (flag true)) := by kernel_rfl
 
 theorem rhs_base :
-    observe "function go(){let n=0;const a={__proto__:{set x(v){n=1}},f(){super.x=this.g()},g(){Object.setPrototypeOf(this,{set x(v){n=2}});return 4}};a.f();return n===1}" =
-      .done (.ok (flag true)) := by kernel_rfl
+    observe "function go(){let n=0;const a={__proto__:{set x(v){n=1}},f(){super.x=this.g()},g(){Object.setPrototypeOf(this,{set x(v){n=2}});return 4}};a.f();return n}" =
+      .done (.ok (num 1)) := by kernel_rfl
 
 theorem resolver_store :
     observe "function go(){const a={__proto__:{x:3},f(){return super.x+=this.g()},g(){Object.setPrototypeOf(this,null);return 1}};return a.f()===4&&a.x===4}" =

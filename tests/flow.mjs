@@ -186,6 +186,7 @@ const controls = [
   readFileSync("tests/" + name + ".lean", "utf8")).join("\n");
 let compared = 0;
 const syntaxDifferences = [];
+const superDifferences = [];
 for (const [, name, quoted, result] of controls.matchAll(
   /^theorem (\w+) :\n    observe (".*") =\n      (.*?) := by kernel_rfl$/gm,
 )) {
@@ -210,6 +211,34 @@ for (const [, name, quoted, result] of controls.matchAll(
     continue;
   }
   const check = Function(source);
+  // SuperProperty fixes the base when creating the reference, before the
+  // RHS changes the home prototype. Keep both concrete V8 results distinct
+  // from the specification, and bind each exception to just this source.
+  if (name === "rhs_base") {
+    assert.equal(JSON.parse(quoted), "function go(){let n=0;const a={__proto__:{set x(v){n=1}},f(){super.x=this.g()},g(){Object.setPrototypeOf(this,{set x(v){n=2}});return 4}};a.f();return n}");
+    assert.equal(result, ".done (.ok (num 1))");
+    const observed = check();
+    if (observed === 2) {
+      superDifferences.push([name, observed]);
+      continue;
+    }
+    assert.equal(observed, 1);
+    ++compared;
+    continue;
+  }
+  if (name === "resolver_store") {
+    assert.equal(JSON.parse(quoted), "function go(){const a={__proto__:{x:3},f(){return super.x+=this.g()},g(){Object.setPrototypeOf(this,null);return 1}};return a.f()===4&&a.x===4}");
+    assert.equal(result, ".done (.ok (flag true))");
+    try {
+      assert.equal(check(), true);
+    } catch (err) {
+      assert(err instanceof TypeError);
+      superDifferences.push([name, err.name]);
+      continue;
+    }
+    ++compared;
+    continue;
+  }
   if (result === ".done (.error .typeError)") assert.throws(check, TypeError, name);
   else if (result === ".done (.error .referenceError)") assert.throws(check, ReferenceError, name);
   else if (result === ".done (.error .rangeError)") assert.throws(check, RangeError, name);
@@ -219,9 +248,11 @@ for (const [, name, quoted, result] of controls.matchAll(
   }
   ++compared;
 }
-assert.equal(compared + syntaxDifferences.length, 372);
+assert.equal(compared + syntaxDifferences.length + superDifferences.length, 372);
+console.log("Flow super differences", superDifferences);
 if (process.versions.node === "25.2.1") {
   assert.deepEqual(syntaxDifferences, ["setter_trailing"]);
+  assert.deepEqual(superDifferences, [["rhs_base", 2], ["resolver_store", "TypeError"]]);
 }
 console.log("Flow syntax differences", syntaxDifferences);
 let forwardCalls = 0;
