@@ -3,9 +3,21 @@
   "digest": "abb11776f6a4f4c61b6c04b875d805b7cc8f174c85e5e788226402da8e27da23",
   "fixtures": 314,
   "composition": {
-    "files": 26925,
-    "variants": 52738,
+    "files": 27409,
+    "variants": 53706,
     "profiles": {
+      "propertyEscapes": {
+        "files": 362,
+        "variants": 724
+      },
+      "typedArrayProperty": {
+        "files": 119,
+        "variants": 238
+      },
+      "typedArrayPropertyReverse": {
+        "files": 3,
+        "variants": 6
+      },
       "arrayEdit": {
         "files": 132,
         "variants": 264
